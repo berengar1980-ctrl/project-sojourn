@@ -3,7 +3,7 @@ import type {
   StrategicCombatRuntime,
   StrategicCombatSide,
 } from './strategic-combat-types';
-import { tetherAxis } from '../../core/tether-geometry';
+import { projectTetherRadialVelocity, tetherAxis } from '../../core/tether-geometry';
 
 /** A limited tractor pulse disrupts a nearby target without teleporting it. */
 export function pulseCombatTractor(
@@ -23,8 +23,13 @@ export function pulseCombatTractor(
   if (separation < 130 || separation > range || (ship.tractorPulseCooldown ?? 0) > 0) return;
   // A fleeing ship can repel a close pursuer; a chasing ship brakes a departing target.
   const away = tether.normal;
-  const radial =
-    (enemy.velocity.x - ship.velocity.x) * away.x + (enemy.velocity.y - ship.velocity.y) * away.y;
+  const radial = projectTetherRadialVelocity(
+    {
+      x: enemy.velocity.x - ship.velocity.x,
+      y: enemy.velocity.y - ship.velocity.y,
+    },
+    tether
+  );
   const repel =
     (ship.tactic === 'flee' || ship.hullHp < ship.hullMaxHp * 0.4) &&
     radial < -18 &&

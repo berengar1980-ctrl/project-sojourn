@@ -25,6 +25,14 @@ assert.deepEqual(tetherGeometry.tetherAxis(sourcePoint, targetPoint), {
   distance: 600,
   normal: { x: 1, y: 0 },
 });
+assert.equal(
+  tetherGeometry.projectTetherRadialVelocity(
+    { x: 3, y: 4 },
+    tetherGeometry.tetherAxis({ x: 0, y: 0 }, { x: 0, y: 1 })
+  ),
+  4,
+  'grapple and other tether systems share radial velocity projection'
+);
 const exactTetherDistance = tetherGeometry.tetherAxis(sourcePoint, targetPoint).distance;
 const hook = fireCombatGrapple('attacker', sourcePoint, targetPoint, 0, 100, 100, false, () => 0);
 assert(hook && hook.success);

@@ -1,6 +1,6 @@
 import type { CombatGrapple, MutableCombatant } from './strategic-combat-types';
 import { shipContact } from './combat-ship-contact-geometry';
-import { tetherAxis } from '../../core/tether-geometry';
+import { projectTetherRadialVelocity, tetherAxis } from '../../core/tether-geometry';
 import { evaluateTetherConstraint } from '../../core/tether-constraint';
 
 const DOCKING_CLEARANCE = 4;
@@ -52,9 +52,13 @@ export function advanceCombatGrappleTether(
     grapple.ropeLength - reelRate * deltaSeconds
   );
 
-  const separatingSpeed =
-    (target.velocity.x - source.velocity.x) * normalX +
-    (target.velocity.y - source.velocity.y) * normalY;
+  const separatingSpeed = projectTetherRadialVelocity(
+    {
+      x: target.velocity.x - source.velocity.x,
+      y: target.velocity.y - source.velocity.y,
+    },
+    tether
+  );
   const { extension: stretched, force: tension } = evaluateTetherConstraint(
     separation,
     ropeLength,

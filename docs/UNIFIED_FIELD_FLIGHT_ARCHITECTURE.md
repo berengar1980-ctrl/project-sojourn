@@ -1035,6 +1035,12 @@ Auch die Startreichweite der Distress-Schleppung und das gemeinsame
 Spieler-/Wrack-Fenster am Ausgang verwenden `tetherAxis` für ihre Distanztests.
 Die bisherigen Grenzwerte bleiben unverändert.
 
+Alle drei Pfade projizieren die Relativgeschwindigkeit nun zusätzlich über
+`projectTetherRadialVelocity` auf dieselbe Tether-Normale. Dadurch messen
+Distress-Schleppung, Combat-Greifhaken und Combat-Traktorimpuls das radiale
+Tempo in derselben Orientierung; ihre Kraft-, Richtungs- und Taktikregeln
+bleiben erhalten. Die Regressionstests prüfen die gemeinsame Projektion.
+
 Mininglaser, Mining-Traktor und beide Bergungswerkzeuge zeichnen ihre
 zweischichtige Strahlgeometrie nun über `drawWorkBeam` in
 `ui/local-operations/work-beam-visual.ts`. Werkzeugfarben, Pulswerte,

@@ -15,3 +15,11 @@ export function tetherAxis(from: WorldPoint, to: WorldPoint): TetherAxis {
     normal: { x: dx / distance, y: dy / distance },
   };
 }
+
+/** Project a relative velocity onto the tether's radial direction. */
+export function projectTetherRadialVelocity(
+  relativeVelocity: WorldPoint,
+  axis: Pick<TetherAxis, 'normal'>
+): number {
+  return relativeVelocity.x * axis.normal.x + relativeVelocity.y * axis.normal.y;
+}

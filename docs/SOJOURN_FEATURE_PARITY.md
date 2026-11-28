@@ -2308,7 +2308,8 @@ verwenden nun ebenfalls die gemeinsame Zyklus- und Ertragsrundung. Beim NPC
 bestimmen das installierte Mining-Modul, die physischen Laser und der
 Crewfortschritt Zyklusdauer und Menge; Tests vergleichen den ersten echten
 Förderzyklus und die angeforderte Menge. Weitere F08-Arbeit an
-Zug-/Schlepppfade teilen jetzt `tetherAxis` für Tether-Richtung und Abstand;
+Zug-/Schlepppfade teilen jetzt `tetherAxis` für Tether-Richtung und Abstand
+sowie `projectTetherRadialVelocity` für die radiale Relativgeschwindigkeit;
 die unterschiedlichen Kraft-, Trägheits- und Dockingregeln bleiben unverändert.
 Mining- und Wrack-Zielscans teilen nun auch die kameraabhängige Darstellung
 über `drawTargetDetailScanAtWorld`; NPC-Mining verwendet denselben Detail-Sweep

@@ -19,6 +19,14 @@ assert.deepEqual(tetherGeometry.tetherAxis({ x: 10, y: 5 }, { x: 10, y: 15 }), {
   distance: 10,
   normal: { x: 0, y: 1 },
 });
+assert.equal(
+  tetherGeometry.projectTetherRadialVelocity(
+    { x: 3, y: 4 },
+    tetherGeometry.tetherAxis({ x: 0, y: 0 }, { x: 0, y: 1 })
+  ),
+  4,
+  'radial velocity is projected onto the shared tether axis'
+);
 assert.equal(distressTowWithinRange({ x: 0, y: 0 }, { x: 320, y: 0 }), true);
 assert.equal(distressTowWithinRange({ x: 0, y: 0 }, { x: 321, y: 0 }), false);
 assert.equal(distressTowWithinRange({ x: 0, y: 0 }, { x: 0, y: 1900 }), false);
