@@ -6,6 +6,7 @@ import type { SectorNpcState } from '../../core/npc-types';
 import type { SalvageField, SalvageWreck } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
 import { getShipDefinition, resolveShipRuntimeSetup, stationFactor } from '../ships';
+import { workPointFromDirection } from '../local-space/local-space-navigation';
 
 export const APPROACH_DISTANCE = 120;
 export const FLIGHT_SPEED = 82;
@@ -45,11 +46,10 @@ export function chooseWreck(
 
 export function workPoint(npcId: string, wreck: SalvageWreck): WorldPoint {
   const angle = ((hashId(npcId + ':' + wreck.id) % 6283) / 1000) % (Math.PI * 2);
-  const range = wreck.radius + APPROACH_DISTANCE;
-  return {
-    x: wreck.position.x + Math.cos(angle) * range,
-    y: wreck.position.y + Math.sin(angle) * range,
-  };
+  return workPointFromDirection(wreck.position, wreck.radius, APPROACH_DISTANCE, {
+    x: Math.cos(angle),
+    y: Math.sin(angle),
+  });
 }
 
 export function recoveryAmount(npc: SectorNpcState, wreck: SalvageWreck): number {

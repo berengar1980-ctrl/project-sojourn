@@ -2,7 +2,12 @@ import type { WorldPoint } from '../../core/world-types';
 import type { LocalShipState } from '../../core/local-space-types';
 import { seededLocalGate } from '../../core/local-space-exit';
 import type { SalvageField, SalvageWreck } from '../../core/salvage-types';
-import { planPointRoute, type RouteObstacle } from '../local-space/local-space-navigation';
+import {
+  planPointRoute,
+  type RouteObstacle,
+  withinWorkRange,
+  workPointFromDirection,
+} from '../local-space/local-space-navigation';
 import { salvageFieldPhysicsBodies } from './salvage-container-motion';
 import {
   fieldTrafficObstacles,
@@ -23,29 +28,18 @@ export function clampPoint(point: WorldPoint, width: number, height: number): Wo
 export function workPoint(ship: LocalShipState, wreck: SalvageWreck): WorldPoint {
   const dx = ship.position.x - wreck.position.x;
   const dy = ship.position.y - wreck.position.y;
-  const length = Math.hypot(dx, dy) || 1;
   const standoff = wreck.id.startsWith('event-wreck-salvage-distress-')
     ? DISTRESS_DIAGNOSIS_STANDOFF
     : WORK_STANDOFF;
-  const range = wreck.radius + standoff;
-  return {
-    x: wreck.position.x + (dx / length) * range,
-    y: wreck.position.y + (dy / length) * range,
-  };
+  return workPointFromDirection(wreck.position, wreck.radius, standoff, { x: dx, y: dy });
 }
 
 export function salvageWorkInRange(ship: WorldPoint, wreck: SalvageWreck): boolean {
-  return (
-    Math.hypot(ship.x - wreck.position.x, ship.y - wreck.position.y) <=
-    wreck.radius + WORK_STANDOFF + 6
-  );
+  return withinWorkRange(ship, wreck.position, wreck.radius, WORK_STANDOFF, 6);
 }
 
 export function distressDiagnosisInRange(ship: WorldPoint, wreck: SalvageWreck): boolean {
-  return (
-    Math.hypot(ship.x - wreck.position.x, ship.y - wreck.position.y) <=
-    wreck.radius + DISTRESS_DIAGNOSIS_STANDOFF + 6
-  );
+  return withinWorkRange(ship, wreck.position, wreck.radius, DISTRESS_DIAGNOSIS_STANDOFF, 6);
 }
 
 function salvageRouteBodies(field: SalvageField): RouteObstacle[] {
@@ -147,34 +141,4 @@ export function reviewSalvageTrafficRoute(
   index: number,
   shipLengthMeters: number
 ): { readonly route: readonly WorldPoint[]; readonly index: number } {
-  return reviewFieldTrafficRoute(
-    {
-      start: from,
-      asteroids: salvageRouteBodies(field),
-      clearance: Math.max(32, shipLengthMeters * 0.46),
-      width: field.width,
-      height: field.height,
-    },
-    route,
-    index,
-    fieldTrafficObstacles(field, 'player')
-  );
-}
-
-export function createInitialSalvageShip(field: SalvageField): LocalShipState {
-  return {
-    position: seededLocalGate(field.width, field.height, field.seed),
-    velocity: { x: 0, y: 0 },
-    headingRadians: 0,
-    get speed() {
-      return (
-        this.velocity.x * Math.cos(this.headingRadians) +
-        this.velocity.y * Math.sin(this.headingRadians)
-      );
-    },
-    turnRateRadiansPerSecond: 0,
-    angularThrust: 0,
-    lateralThrust: 0,
-    longitudinalThrust: 0,
-  };
-}
+  retur

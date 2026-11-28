@@ -20,6 +20,7 @@ import {
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { MiningEventCheckpoint } from '../local-space/mining-event-checkpoint';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
+import { workPointFromDirection } from '../local-space/local-space-navigation';
 
 export type LocalNpcMiningPhase = 'entering' | 'approaching' | 'scanning' | 'mining' | 'exiting';
 
@@ -130,99 +131,4 @@ export function edgePoint(id: string, width: number, height: number, outside = f
   return { x: width * (0.15 + t * 0.7), y: height - (outside ? -margin : margin) };
 }
 
-export function chooseAsteroid(
-  npc: SectorNpcState,
-  asteroids: readonly LocalAsteroid[],
-  occupied: ReadonlySet<string>,
-  knownOnly = false
-): LocalAsteroid | null {
-  const preferred = asteroids.filter(
-    (asteroid) =>
-      asteroid.kind === 'resource' &&
-      !occupied.has(asteroid.id) &&
-      (!knownOnly || asteroid.scanLevel === 'analyzed') &&
-      asteroid.deposits.some(
-        (deposit) =>
-          deposit.oreRemaining > 0 &&
-          (npc.workResourceIds.length === 0 || npc.workResourceIds.includes(deposit.resourceId))
-      )
-  );
-  const fallback = asteroids.filter(
-    (asteroid) =>
-      asteroid.kind === 'resource' &&
-      !occupied.has(asteroid.id) &&
-      asteroid.deposits.some((deposit) => deposit.oreRemaining > 0)
-  );
-  const pool = preferred.length > 0 ? preferred : fallback;
-  if (pool.length === 0) return null;
-  return (
-    [...pool].sort(
-      (first, second) =>
-        distance(first.position, { x: 2200, y: 1285 }) -
-          distance(second.position, { x: 2200, y: 1285 }) || first.id.localeCompare(second.id)
-    )[hashId(npc.id) % Math.min(8, pool.length)] ??
-    pool[0] ??
-    null
-  );
-}
-
-export function approachPoint(npcId: string, asteroid: LocalAsteroid): WorldPoint {
-  const angle = ((hashId(npcId + ':' + asteroid.id) % 6283) / 1000) % (Math.PI * 2);
-  const radius = asteroid.radius + NPC_MINING_SURFACE_DISTANCE;
-  return {
-    x: asteroid.position.x + Math.cos(angle) * radius,
-    y: asteroid.position.y + Math.sin(angle) * radius,
-  };
-}
-
-export function eligibleMiner(npc: SectorNpcState, locationId: string): boolean {
-  return (
-    npcOperationalRoleAllowed(npc, 'mining') &&
-    workerAtAssignment(npc, locationId) &&
-    !workerCargoFull(npc)
-  );
-}
-
-/** Maintain working distance on the current side of a drifting asteroid. */
-export function holdMinerWorkRange(
-  ship: LocalNpcMinerState,
-  rocks: readonly LocalAsteroid[],
-  dt: number,
-  performance?: ShipFlightPerformance,
-  bounds?: ShipFlightBounds
-): void {
-  if (ship.phase !== 'scanning' && ship.phase !== 'mining') return;
-  const rock = rocks.find((body) => body.id === ship.targetAsteroidId);
-  if (!rock) return;
-  const dx = ship.position.x - rock.position.x;
-  const dy = ship.position.y - rock.position.y;
-  const centerDistance = Math.hypot(dx, dy);
-  const offset = centerDistance - rock.radius - NPC_MINING_SURFACE_DISTANCE;
-  if (offset > 16) {
-    ship.phase = 'approaching';
-    ship.laserActive = false;
-    ship.scanProgress = 0;
-    delete ship.routeState;
-    delete ship.oreCollection;
-    return;
-  }
-  if (centerDistance === 0) return;
-  const radial = { x: dx / centerDistance, y: dy / centerDistance };
-  const direction = offset > 0 ? { x: -radial.x, y: -radial.y } : radial;
-  const desiredHeading = Math.atan2(-dy, -dx);
-  turnShipTowardHeading(ship, desiredHeading, performance?.turnRateRadiansPerSecond ?? 1.15, dt);
-  const acceleration = performance?.accelerationMetersPerSecond2 ?? 30;
-  const targetSpeed = Math.min(16, Math.sqrt(2 * acceleration * Math.abs(offset)));
-  const forwardX = Math.cos(ship.headingRadians);
-  const forwardY = Math.sin(ship.headingRadians);
-  ship.longitudinalThrust = direction.x * forwardX + direction.y * forwardY;
-  ship.lateralThrust = direction.x * -forwardY + direction.y * forwardX;
-  applyShipVelocityCommand(ship, {
-    direction,
-    targetSpeed,
-    acceleration,
-    deltaSeconds: dt,
-    maxSpeed: 16,
-    ...(bounds ? { bounds } : {}),
-  });
-}
+e
