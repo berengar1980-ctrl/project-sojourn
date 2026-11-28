@@ -2350,3 +2350,5 @@ NPC-Schiffe in normalen Mining- und Bergungsfeldern teilen nun auch den
 Renderer für Sprite/Pivot, Engine-Effekte ober- und unterhalb des Rumpfs,
 Combat-Schildtreffer und Kampftelemetrie. Job-Thruster, Piratenmarker,
 Auswahl-/Arbeits-Overlays und NPC-Kampfzuständigkeit bleiben erhalten.
+Auch der Lade-Fallback für Spieler und NPCs in Mining, Bergung und Combat
+kommt jetzt aus einer gemeinsamen Farbkonstante.

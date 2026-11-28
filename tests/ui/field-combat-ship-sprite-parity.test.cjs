@@ -7,7 +7,9 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
-const { drawFieldShipSprite, projectFieldShipGeometry } = load('src/ui/ships/field-ship-sprite.ts');
+const { drawFieldShipSprite, projectFieldShipGeometry, FIELD_SHIP_FALLBACK_COLOR } = load(
+  'src/ui/ships/field-ship-sprite.ts'
+);
 const { MapCamera } = load('src/ui/map/map-camera.ts');
 const { drawCombatShipBody } = load('src/ui/combat/combat-ship-detail-renderer.ts');
 const localRenderer = fs.readFileSync(
@@ -18,11 +20,24 @@ const salvageRenderer = fs.readFileSync(
   path.join(root, 'src/ui/salvage/salvage-space-renderer.ts'),
   'utf8'
 );
+const fieldNpcShip = fs.readFileSync(
+  path.join(root, 'src/ui/ships/field-npc-ship-renderer.ts'),
+  'utf8'
+);
+const combatShip = fs.readFileSync(
+  path.join(root, 'src/ui/combat/combat-ship-detail-renderer.ts'),
+  'utf8'
+);
 
 assert(localRenderer.includes('drawFieldShipSprite('));
 assert(salvageRenderer.includes('drawFieldShipSprite('));
 assert(localRenderer.includes('projectFieldShipGeometry('));
 assert(salvageRenderer.includes('projectFieldShipGeometry('));
+assert.equal(FIELD_SHIP_FALLBACK_COLOR, '#a4b2ba');
+assert(fieldNpcShip.includes('FIELD_SHIP_FALLBACK_COLOR'));
+assert(combatShip.includes('FIELD_SHIP_FALLBACK_COLOR'));
+assert(!localRenderer.includes("'#a4b2ba'"));
+assert(!salvageRenderer.includes("'#a4b2ba'"));
 
 const camera = new MapCamera(2400, 1400);
 camera.fit(1280, 720);
@@ -79,13 +94,13 @@ const hardpoints = {
 };
 const image = { complete: true, naturalWidth: 512 };
 const field = (ctx, lighting) =>
-  drawFieldShipSprite(ctx, lighting, image, hardpoints, geometry, '#a4b2ba');
+  drawFieldShipSprite(ctx, lighting, image, hardpoints, geometry, FIELD_SHIP_FALLBACK_COLOR);
 const combat = (ctx, lighting) => drawCombatShipBody(ctx, geometry, 1, image, hardpoints, lighting);
 
 assert.deepEqual(captureDraw(field), captureDraw(combat));
 
 const fallbackField = (ctx, lighting) =>
-  drawFieldShipSprite(ctx, lighting, null, hardpoints, geometry, '#a4b2ba');
+  drawFieldShipSprite(ctx, lighting, null, hardpoints, geometry, FIELD_SHIP_FALLBACK_COLOR);
 const fallbackCombat = (ctx, lighting) =>
   drawCombatShipBody(ctx, geometry, 1, null, hardpoints, lighting);
 assert.deepEqual(captureDraw(fallbackField), captureDraw(fallbackCombat));

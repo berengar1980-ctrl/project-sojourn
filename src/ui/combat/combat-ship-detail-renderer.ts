@@ -2,7 +2,7 @@ import type { ShipHardpoints } from '../../core/ship-types';
 import type { CombatMineSnapshot } from '../../systems/combat/strategic-combat-service';
 import { type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
-import { drawFieldShipSprite } from '../ships/field-ship-sprite';
+import { drawFieldShipSprite, FIELD_SHIP_FALLBACK_COLOR } from '../ships/field-ship-sprite';
 
 interface Point {
   readonly x: number;
@@ -43,7 +43,15 @@ export function drawCombatShipBody(
   hardpoints: ShipHardpoints | undefined,
   lighting: ShipLightingRenderer
 ): void {
-  drawFieldShipSprite(context, lighting, image, hardpoints, geometry, '#a4b2ba', hullRatio);
+  drawFieldShipSprite(
+    context,
+    lighting,
+    image,
+    hardpoints,
+    geometry,
+    FIELD_SHIP_FALLBACK_COLOR,
+    hullRatio
+  );
 }
 
 export function drawCombatShipCaption(

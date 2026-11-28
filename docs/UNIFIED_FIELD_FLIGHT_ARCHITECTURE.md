@@ -1042,6 +1042,9 @@ erhaltene Paletten/Animation.
 NPC-Schiffkörper in Mining- und Bergungsfeldern teilen jetzt außerdem
 `drawFieldNpcShipBase`: Projektion, untere/obere Engine-Effekte, Sprite,
 Combat-Schildtreffer und Combat-Telemetrie laufen durch denselben Zeichenpfad.
-Job-spezifische Thrusterprofile, Fallback-Farben, Piratenmarkierungen,
-Auswahlringe, Arbeitsanzeigen und NPC-Kämpfe bleiben Szenenparameter bzw.
-Szenen-Overlays.
+Job-spezifische Thrusterprofile, Piratenmarkierungen, Auswahlringe,
+Arbeitsanzeigen und NPC-Kämpfe bleiben Szenenparameter bzw. Szenen-Overlays.
+
+Der Lade-Fallback ist nun ebenfalls vereinheitlicht: Spieler- und
+NPC-Schiffkörper in Mining, Bergung und Combat beziehen `FIELD_SHIP_FALLBACK_COLOR`
+aus dem gemeinsamen Schiffsrenderer.

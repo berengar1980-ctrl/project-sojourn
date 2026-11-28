@@ -108,8 +108,7 @@ export abstract class LocalSpaceSceneLayers {
         this.shipLighting,
         this.shieldImpacts,
         this.combatDisplay,
-        'mining',
-        '#8597a1'
+        'mining'
       );
 
       hits.push({

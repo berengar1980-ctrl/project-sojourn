@@ -443,14 +443,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
         'salvage'
       );
     drawThrusters('below');
-    drawFieldShipSprite(
-      this.context,
-      this.shipLighting,
-      this.shipImage,
-      source,
-      geometry,
-      '#a4b2ba'
-    );
+    drawFieldShipSprite(this.context, this.shipLighting, this.shipImage, source, geometry);
     drawThrusters('above');
     this.shieldImpacts.draw(
       this.context,

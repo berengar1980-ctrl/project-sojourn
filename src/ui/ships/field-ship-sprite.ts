@@ -2,6 +2,8 @@ import { spriteDrawOffset, type ShipScreenGeometry } from './ship-hardpoint-proj
 import type { ShipLightingRenderer } from './ship-lighting-renderer';
 import type { MapCamera } from '../map/map-camera';
 
+export const FIELD_SHIP_FALLBACK_COLOR = '#a4b2ba';
+
 export interface FieldShipGeometrySource {
   readonly position: { readonly x: number; readonly y: number };
   readonly nominalLengthMeters: number;
@@ -36,7 +38,7 @@ export function drawFieldShipSprite(
   image: HTMLImageElement | null,
   hardpoints: Parameters<typeof spriteDrawOffset>[0] | undefined,
   geometry: ShipScreenGeometry,
-  fallback: string,
+  fallback: string = FIELD_SHIP_FALLBACK_COLOR,
   hullRatio = 1
 ) {
   ctx.save();

@@ -3,7 +3,7 @@ import type { StrategicCombatantSnapshot } from '../../systems/combat/strategic-
 import type { PvPMapCamera } from '../combat/pvp-map-camera';
 import { drawEmbeddedCombatShipTelemetry } from '../combat/embedded-combat-ship-telemetry';
 import { drawFieldNpcThrusters } from '../combat/embedded-combat-thrusters';
-import { drawFieldShipSprite } from './field-ship-sprite';
+import { drawFieldShipSprite, FIELD_SHIP_FALLBACK_COLOR } from './field-ship-sprite';
 import { type FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import type { ShipEngineEffectsRenderer } from './ship-engine-effects-renderer';
 import type { ShieldImpactRenderer } from './shield-impact-renderer';
@@ -39,8 +39,7 @@ export function drawFieldNpcShipBase(
   shipLighting: ShipLightingRenderer,
   shieldImpacts: ShieldImpactRenderer,
   display: FleetDisplayPreferences,
-  kind: 'mining' | 'salvage',
-  fallbackColor: string
+  kind: 'mining' | 'salvage'
 ): FieldNpcShipRenderResult {
   const point = camera.worldToScreen(npc.position, width, height);
   const shipWidth = camera.scale(npc.nominalLengthMeters);
@@ -61,7 +60,14 @@ export function drawFieldNpcShipBase(
     engineEffects,
     kind
   );
-  drawFieldShipSprite(context, shipLighting, image, npc.hardpoints, geometry, fallbackColor);
+  drawFieldShipSprite(
+    context,
+    shipLighting,
+    image,
+    npc.hardpoints,
+    geometry,
+    FIELD_SHIP_FALLBACK_COLOR
+  );
   drawFieldNpcThrusters(
     context,
     npc.hardpoints,
