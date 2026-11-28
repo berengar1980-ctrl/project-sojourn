@@ -2319,5 +2319,10 @@ Die normalen lokalen Mining- und Bergungsszenen verwenden außerdem denselben
 Renderer für NPC-Auswahlringe und Namenszüge. Farbe, Textposition, Schrift und
 die Zoomschwelle von 1,55 sind damit gleich. Combat-Schiffzustände und die
 feldspezifischen Overlays bleiben eigene Darstellungsparameter.
+Spieler-Schiffkörper in Mining und Bergung verwenden jetzt ebenfalls
+`drawFieldShipSprite`, denselben Renderer, den bereits lokale NPCs und Combat
+verwenden. Damit sind Sprite-Pivot, Beleuchtung und Lade-Fallback auch für das
+Spielerschiff identisch; feldspezifische Thruster, Treffer und Distress-Effekte
+bleiben getrennt.
 Weitere F08-Arbeit an Constraint-Parität, Werkzeug-/Arbeits-Effekten und
 sonstigen Szenen-/Combat-Anzeigeunterschieden ist noch offen.

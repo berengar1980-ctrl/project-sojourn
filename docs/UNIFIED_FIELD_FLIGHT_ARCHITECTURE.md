@@ -990,5 +990,16 @@ Farbe, Schrift, Textposition und Zoomschwelle für beide lokalen Modi identisch.
 Zeichenpfad und die Sichtbarkeit an der Schwelle. Der vollständige lokale
 Quality Gate besteht mit 415/415 Tests, einschließlich Formatierung, Lint,
 Typecheck, Abhängigkeits- und Persistenzprüfung. Der Produktionsbuild besteht;
-die bereits bekannte große-Bundle-Warnung bleibt. Die CI für den vorherigen
-Kamerastand läuft noch; dieser neue Annotation-Stand ist noch nicht publiziert.
+die bereits bekannte große-Bundle-Warnung bleibt. Kamerastand `8b2e5a0e` und
+Annotation-Stand `9cd5e8c8` bestehen beide die GitHub-CI.
+
+Die Bergungsansicht zeichnet das Spielerschiff nun ebenfalls über
+`drawFieldShipSprite`, wie Mining, lokale NPCs und Combat. Dadurch entfallen die
+separate Pivot-/Licht-Zeichenroutine und der fehlende Sprite-Lade-Fallback in
+`salvage-space-renderer.ts`. Der Fallback und die geladenen Sprites bleiben
+durch `tests/ui/field-combat-ship-sprite-parity.test.cjs` abgedeckt, das jetzt
+auch beide normalen Spieleransichten auf denselben Renderer festlegt. Für
+diesen Folgeschritt bestanden gezielte UI-Tests, `npm run check:quick`
+(415/415), Build, Formatprüfung und `git diff --check`. Die CI des vorigen
+Annotation-Commits `9cd5e8c8` ist erfolgreich; dieser Bergungsrenderer-Commit
+ist noch zu publizieren.

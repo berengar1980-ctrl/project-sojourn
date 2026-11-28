@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
@@ -8,6 +9,17 @@ const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { drawFieldShipSprite } = load('src/ui/ships/field-ship-sprite.ts');
 const { drawCombatShipBody } = load('src/ui/combat/combat-ship-detail-renderer.ts');
+const localRenderer = fs.readFileSync(
+  path.join(root, 'src/ui/local-space/local-space-renderer.ts'),
+  'utf8'
+);
+const salvageRenderer = fs.readFileSync(
+  path.join(root, 'src/ui/salvage/salvage-space-renderer.ts'),
+  'utf8'
+);
+
+assert(localRenderer.includes('drawFieldShipSprite('));
+assert(salvageRenderer.includes('drawFieldShipSprite('));
 
 function captureDraw(draw) {
   const calls = [];

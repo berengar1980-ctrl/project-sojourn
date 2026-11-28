@@ -22,7 +22,8 @@ import { type ScreenPoint } from '../map/map-camera';
 import { PvPMapCamera } from '../combat/pvp-map-camera';
 import { ShieldImpactRenderer } from '../ships/shield-impact-renderer';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
-import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { drawFieldShipSprite } from '../ships/field-ship-sprite';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import { SpaceBackgroundRenderer } from '../space/space-background-renderer';
@@ -453,23 +454,14 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
         'salvage'
       );
     drawThrusters('below');
-    this.context.save();
-    this.context.translate(geometry.center.x, geometry.center.y);
-    this.context.rotate(geometry.angle);
-    if (this.shipImage.complete && this.shipImage.naturalWidth > 0) {
-      const offset = spriteDrawOffset(source, geometry);
-      this.shipLighting.draw(this.context, {
-        image: this.shipImage,
-        width: geometry.width,
-        height: geometry.height,
-        angle: geometry.angle,
-        light: { x: -0.72, y: -0.56 },
-        offsetX: offset.x,
-        offsetY: offset.y,
-        directionalStrength: 2.05,
-      });
-    }
-    this.context.restore();
+    drawFieldShipSprite(
+      this.context,
+      this.shipLighting,
+      this.shipImage,
+      source,
+      geometry,
+      '#a4b2ba'
+    );
     drawThrusters('above');
     this.shieldImpacts.draw(
       this.context,
