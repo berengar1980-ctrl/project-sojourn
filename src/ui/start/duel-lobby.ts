@@ -253,16 +253,38 @@ function logSlowDuelFrame(
   });
 }
 
-function initialDuelDrafts(
-  ships: ReturnType<typeof getAllShipDefinitions>
-): [DuelDraft, DuelDraft] {
+function initialDuelDrafts(): [DuelDraft, DuelDraft] {
   return [
-    { shipId: ships[0]!.id, weapons: [], mines: [], crewId: crewDefinitions[0]!.id },
     {
-      shipId: ships.find((ship) => ship.role === 'patrol')?.id ?? ships[1]!.id,
-      weapons: [],
+      shipId: 'patrol-60m-variant-04',
+      // Slot order: front, port, starboard, universal, universal, front.
+      weapons: [
+        'weapon-railgun-1',
+        'weapon-ion-cannon-1',
+        'weapon-ion-cannon-1',
+        'weapon-ion-laser-1',
+        'weapon-ion-laser-1',
+        'weapon-railgun-1',
+      ],
+      mines: [],
+      crewId: crewDefinitions[0]!.id,
+      reactorId: 'reactor6',
+      armorId: 'armor-front-6',
+    },
+    {
+      shipId: 'patrol-60m-variant-01',
+      weapons: [
+        'weapon-front-repeater-1',
+        'weapon-plasma-battery-1',
+        'weapon-plasma-battery-1',
+        'weapon-ion-laser-1',
+        'weapon-ion-laser-1',
+        'weapon-front-repeater-1',
+      ],
       mines: [],
       crewId: crewDefinitions[1]!.id,
+      reactorId: 'reactor6',
+      armorId: 'armor-all-6',
     },
   ];
 }
@@ -291,7 +313,7 @@ export function createDuelLobby(
   onCombatActiveChange: (active: boolean) => void = () => {}
 ): { destroy(): void } {
   const ships = getAllShipDefinitions();
-  const drafts = initialDuelDrafts(ships);
+  const drafts = initialDuelDrafts();
   const { mapLabel, mapSelect } = createDuelMapSelector();
   const shell = document.createElement('section');
   shell.className = 'harrow-duel';
