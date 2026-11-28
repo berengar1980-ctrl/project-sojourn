@@ -8,6 +8,11 @@ const { pulseCombatTractor } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/combat/combat-tractor-pulse.ts'
 );
+const { tetherAxis } = loadStandaloneTypeScriptModule(root, 'src/core/tether-geometry.ts');
+assert.deepEqual(tetherAxis({ x: 10, y: 5 }, { x: 22, y: 21 }), {
+  distance: 20,
+  normal: { x: 0.6, y: 0.8 },
+});
 const mkShip = (range) => ({
   position: { x: 500, y: 500 },
   velocity: { x: 0, y: 0 },

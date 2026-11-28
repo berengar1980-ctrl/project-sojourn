@@ -2339,3 +2339,7 @@ Die Werkzeuge übergeben weiterhin ihre eigenen Farben, Puls-, Breiten- und
 Dash-Parameter; Erschütterungen, Partikel und Einschläge behalten ihre
 werkzeugspezifische Darstellung. Damit ist der Strahlaufbau vereinheitlicht,
 nicht die gesamte Werkzeug- oder Kampfdarstellung.
+
+Der PvP-Traktorimpuls teilt nun mit Distress-Schleppung und Combat-Greifhaken
+die zentrale Tether-Richtung und Abstandsberechnung. Der Impuls bleibt ein
+diskreter Combat-Effekt und verwendet keine Schleppfeder.

@@ -1023,6 +1023,10 @@ Distress- und Grapple-Physiktests bestehen gezielt. Der vollständige Quality
 Gate besteht nun mit 416/416 Tests und der Produktionsbuild besteht; die
 bekannte Bundle-Warnung bleibt.
 
+Der Combat-Traktorimpuls nutzt ebenfalls `tetherAxis` für Distanz und
+Impulsrichtung. Reichweite, Abwehr-/Abfangentscheidung, Cooldown und
+Geschwindigkeitsimpuls bleiben Combat-Regeln.
+
 Mininglaser, Mining-Traktor und beide Bergungswerkzeuge zeichnen ihre
 zweischichtige Strahlgeometrie nun über `drawWorkBeam` in
 `ui/local-operations/work-beam-visual.ts`. Werkzeugfarben, Pulswerte,
