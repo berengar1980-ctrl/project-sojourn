@@ -1695,3 +1695,11 @@ Flankensuchfunktionen. Die berechneten Wegpunkte werden von den bestehenden
 Combat- und Feldschiff-Objekten gehalten; der neue Helfer erhält weder eine
 eigene Save-Autorität noch zusätzliche Checkpoint-Felder. Bestehende
 `routeState`-Besitzer und deren Wiederherstellung bleiben unverändert.
+
+### 1v1-PvP-Testausrüstungen
+
+Die voreingestellten Ausrüstungen für die beiden 1v1-PvP-Testschiffe sind
+flüchtige Duel-Entwürfe aus dem Startbildschirm. Waffen, Minen und Komponenten
+werden für das jeweilige Duell konfiguriert; sie ändern weder den Career-Snapshot
+noch die gespeicherte Karriereausrüstung. Es entstehen keine zusätzlichen
+Checkpoint-Felder und keine Save-Migration.
