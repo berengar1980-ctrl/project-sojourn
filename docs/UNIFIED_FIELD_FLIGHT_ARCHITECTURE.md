@@ -937,6 +937,17 @@ Der erste tatsächliche NPC-Bergungszyklus wird numerisch mit dem gemeinsamen
 Zyklus verglichen. Ein noch laufender NPC-Scan-Checkpoint speichert weiterhin
 normierten Fortschritt; nach Restore läuft nur dessen Restzeit mit der
 gemeinsamen 2,8-s-Regel. Das Save-Schema bleibt unverändert. Vollständiges
-Für diesen lokalen Salvage-Abgleich bestanden `npm run check:quick` mit 413/413
-Tests und `npm run build`; `git diff --check` ist sauber. Die Prüfung der
-aktualisierten PR-CI steht nach Veröffentlichung dieses Commits noch aus.
+Für den Salvage-Abgleich bestanden `npm run check:quick` mit 413/413 Tests und
+`npm run build`; die CI dieses PR-Heads war ebenfalls erfolgreich. In der
+Fortsetzung teilen Spieler-Mining und NPC-Mining die Zyklus- und
+Ertragsrundungsfunktionen. Die NPC-Zyklusdauer berücksichtigt das echte
+Mining-Loadout samt physischer Laserzahl und den Crewfortschritt; die Menge
+berücksichtigt dieselbe Mining-Ausbeutungsformel wie der Spieler. Die
+NPC-Mining-Regression prüft den ersten realen Arbeitszyklus und die angefragte
+Fördermenge, die Ship-Integration prüft den gemeinsamen Helfer im Spielerpfad.
+Mining- und Salvage-Akkumulatoren behalten ihren vorhandenen Checkpoint-Besitz;
+Save-Schema oder Runtime-Checkpoint wurden nicht erweitert. `npm run check:quick`
+bestanden mit 413/413 Tests; `npm run build`, `npm run format:check` und
+`git diff --check` bestanden ebenfalls. Der Build weist weiterhin auf das
+bereits bestehende 1,22-MB-JS-Bundle hin. CI für den Mining-Commit steht nach
+Veröffentlichung noch aus.

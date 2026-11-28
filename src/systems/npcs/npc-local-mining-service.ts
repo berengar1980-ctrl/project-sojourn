@@ -25,6 +25,7 @@ import {
   syncLocalNpcWorkerPose,
 } from './npc-local-physical-pose';
 import { resolveMinerCollisions } from './npc-local-mining-contacts';
+import { miningWorkerCycleSeconds, miningWorkerYieldAmount } from './npc-local-mining-helpers';
 
 import {
   type NpcLocalMiningOptions,
@@ -33,12 +34,10 @@ import {
   eligibleMiner,
   FLIGHT_SPEED,
   chooseAsteroid,
-  MINING_AMOUNT,
   NPC_MINING_SURFACE_DISTANCE,
   holdMinerWorkRange,
   chooseEventChoice,
   approachPoint,
-  MINING_CYCLE_SECONDS,
   type NpcLocalMiningService,
   hashId,
 } from './npc-mining-targets';
@@ -172,7 +171,8 @@ function mine(
   runtime: MinerRuntime,
   ship: LocalNpcMinerState,
   npc: SectorNpcState,
-  asteroid: LocalAsteroid
+  asteroid: LocalAsteroid,
+  cycleSeconds: number
 ): void {
   const deposits = asteroid.deposits.filter((candidate) => candidate.oreRemaining > 0);
   const deposit =
@@ -184,15 +184,15 @@ function mine(
     return;
   }
 
-  const requested = Math.min(MINING_AMOUNT, deposit.oreRemaining);
+  const requested = Math.min(miningWorkerYieldAmount(npc), deposit.oreRemaining);
   const accepted = runtime.options.mine(npc, deposit.resourceId, requested, asteroid.id);
   if (accepted > 0) {
     // A real successful mining cycle spawns one collecting ore fragment.
     // The existing player chunk/tractor visualizer renders its travel.
     ship.oreCollection = {
       resourceId: deposit.resourceId,
-      remainingSeconds: MINING_CYCLE_SECONDS,
-      durationSeconds: MINING_CYCLE_SECONDS,
+      remainingSeconds: cycleSeconds,
+      durationSeconds: cycleSeconds,
     };
     deposit.oreRemaining = Math.max(0, deposit.oreRemaining - accepted);
     runtime.options.onAsteroidMined?.(npc, asteroid, deposit.resourceId, accepted);
@@ -333,10 +333,11 @@ function advanceMining(
     }
     ship.laserActive = true;
     ship.miningAccumulator += dt;
-    const cycle = controller?.cycleSeconds(MINING_CYCLE_SECONDS) ?? MINING_CYCLE_SECONDS;
+    const baseCycle = miningWorkerCycleSeconds(npc);
+    const cycle = controller?.cycleSeconds(baseCycle) ?? baseCycle;
     while (ship.miningAccumulator >= cycle && ship.phase === 'mining') {
       ship.miningAccumulator -= cycle;
-      mine(runtime, ship, npc, asteroid);
+      mine(runtime, ship, npc, asteroid, cycle);
     }
     return;
   }

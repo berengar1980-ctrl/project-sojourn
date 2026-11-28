@@ -5,6 +5,7 @@ import type {
   MiningResourceSelection,
 } from '../../core/local-space-types';
 import type { ShipHardpoints } from '../../core/ship-types';
+import { miningResourceYieldAmount } from './mining-operation-progress';
 import type { WorldPoint } from '../../core/world-types';
 import { distance } from './local-space-motion';
 import { calculateMiningImpact } from './mining-impact';
@@ -88,7 +89,7 @@ export function createMiningChunk(
 
   const deposit = activeDeposits[chunkCounter % activeDeposits.length]!;
   const impact = calculateMiningImpact(ship, asteroid, hardpoints, nominalLengthMeters);
-  const amountPerChunk = Math.max(1, Math.round(6 * Math.max(0, yieldMultiplier)));
+  const amountPerChunk = miningResourceYieldAmount(6, yieldMultiplier);
   const amount = Math.min(amountPerChunk, deposit.oreRemaining);
   deposit.oreRemaining -= amount;
 

@@ -5,6 +5,7 @@ import type { WorldLocation } from '../core/world-types';
 import { miningResourceById } from '../data/resources/mining-resources';
 import type { AsteroidClaimRegistry } from '../systems/operations/asteroid-claim-registry';
 import type { MiningEconomyService } from '../systems/economy/mining-economy-service';
+import { miningWorkCycleSeconds } from '../systems/local-space/mining-operation-progress';
 import {
   createLocalSpaceService,
   generateMiningSpace,
@@ -56,7 +57,10 @@ export function createMiningLocalSpace(
     ...(onNavigationNotice ? { onNavigationNotice } : {}),
     mining: {
       enabled: runtime.mining.available,
-      cycleSeconds: runtime.mining.cycleSeconds * runtime.crewEffects.mining.workTimeMultiplier,
+      cycleSeconds: miningWorkCycleSeconds(
+        runtime.mining.cycleSeconds,
+        runtime.crewEffects.mining.workTimeMultiplier
+      ),
       yieldMultiplier: runtime.mining.yieldMultiplier * runtime.crewEffects.mining.yieldMultiplier,
     },
     systems: {

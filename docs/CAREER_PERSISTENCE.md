@@ -1720,4 +1720,8 @@ normierten Fortschritt weiter im vorhandenen NPC-Checkpoint. Die gemeinsame
 Inspektionsdauer ändert die Restzeit laufender Scans beim Restore; der
 gespeicherte Arbeitsakkumulator behält seine bestehende Eigentümerschaft und
 wird mit der aus aktuellem Schiff, Komponenten und Crew berechneten gemeinsamen
-Zyklusdauer fortgesetzt. Save-Shape und Persistenzzuständigkeit bleiben gleich.
+Zyklusdauer fortgesetzt. Mining-NPC-Checkpoints bewahren ihren vorhandenen
+`miningAccumulator` ebenfalls unverändert; die verbleibende Arbeit läuft nach
+Restore mit der Zyklusdauer aus dem aktuellen Mining-Modul, der Laserzahl und
+dem Crewfortschritt weiter. Save-Shape und Persistenzzuständigkeit bleiben
+gleich.

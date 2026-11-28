@@ -2303,6 +2303,10 @@ eine getrennte Missionsregel. NPC- und Spieler-Salvage nutzen nun dieselbe
 Ertragsformel aus installierter Ausrüstung und Crew sowie dieselbe Crew-
 Arbeitszeitformel für Bergungszyklen. Produktionspfade werden zeitlich in
 `tests/salvage/real-salvager-action.test.cjs` und
-`tests/salvage/npc-salvage-traffic.test.cjs` verglichen. Weitere F08-Arbeit an
-Mining-Ertrag/-Zyklus, Scan-/Arbeits-Effekten und Szenen-/Zoom-Parität ist noch
-offen.
+`tests/salvage/npc-salvage-traffic.test.cjs` verglichen. Mining-Spieler und NPCs
+verwenden nun ebenfalls die gemeinsame Zyklus- und Ertragsrundung. Beim NPC
+bestimmen das installierte Mining-Modul, die physischen Laser und der
+Crewfortschritt Zyklusdauer und Menge; Tests vergleichen den ersten echten
+Förderzyklus und die angeforderte Menge. Weitere F08-Arbeit an
+Zug-/Schlepp-/Andock-Constraints, Scan-/Arbeits-Effekten und Szenen-/Zoom-
+Parität ist noch offen.
