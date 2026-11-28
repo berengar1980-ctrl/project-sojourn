@@ -1036,7 +1036,8 @@ Spieler-/Wrack-Fenster am Ausgang verwenden `tetherAxis` für ihre Distanztests.
 Die bisherigen Grenzwerte bleiben unverändert.
 
 Alle drei Pfade projizieren die Relativgeschwindigkeit nun zusätzlich über
-`projectTetherRadialVelocity` auf dieselbe Tether-Normale. Dadurch messen
+`relativeVelocity` und `projectTetherRadialVelocity` auf dieselbe Tether-Normale;
+die Combat-Andockprüfung nutzt außerdem `relativeSpeed`. Dadurch messen
 Distress-Schleppung, Combat-Greifhaken und Combat-Traktorimpuls das radiale
 Tempo in derselben Orientierung; ihre Kraft-, Richtungs- und Taktikregeln
 bleiben erhalten. Die Regressionstests prüfen die gemeinsame Projektion.

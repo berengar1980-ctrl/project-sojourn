@@ -21,6 +21,11 @@ const { createStrategicCombatService } = loadStandaloneTypeScriptModule(
 
 const sourcePoint = { x: 300, y: 400 };
 const targetPoint = { x: 900, y: 400 };
+assert.deepEqual(tetherGeometry.relativeVelocity({ x: 5, y: 8 }, { x: 12, y: 3 }), {
+  x: 7,
+  y: -5,
+});
+assert.equal(tetherGeometry.relativeSpeed({ x: 5, y: 8 }, { x: 12, y: 3 }), Math.hypot(7, -5));
 assert.deepEqual(tetherGeometry.tetherAxis(sourcePoint, targetPoint), {
   distance: 600,
   normal: { x: 1, y: 0 },

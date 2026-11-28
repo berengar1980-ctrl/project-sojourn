@@ -1,6 +1,11 @@
 import type { CombatGrapple, MutableCombatant } from './strategic-combat-types';
 import { shipContact } from './combat-ship-contact-geometry';
-import { projectTetherRadialVelocity, tetherAxis } from '../../core/tether-geometry';
+import {
+  projectTetherRadialVelocity,
+  relativeSpeed,
+  relativeVelocity,
+  tetherAxis,
+} from '../../core/tether-geometry';
 import { evaluateTetherConstraint } from '../../core/tether-constraint';
 
 const DOCKING_CLEARANCE = 4;
@@ -15,11 +20,7 @@ export function canDockGrappledShips(
   const contact = shipContact(source, target);
   const separation = contact.distance;
   const couplingRange = contact.required + DOCKING_CLEARANCE;
-  const relativeSpeed = Math.hypot(
-    source.velocity.x - target.velocity.x,
-    source.velocity.y - target.velocity.y
-  );
-  return separation <= couplingRange && relativeSpeed <= 22;
+  return separation <= couplingRange && relativeSpeed(source.velocity, target.velocity) <= 22;
 }
 const WINCH_REEL_METERS_PER_SECOND = 84;
 const TRACTOR_REEL_BONUS = 76;
@@ -52,13 +53,8 @@ export function advanceCombatGrappleTether(
     grapple.ropeLength - reelRate * deltaSeconds
   );
 
-  const separatingSpeed = projectTetherRadialVelocity(
-    {
-      x: target.velocity.x - source.velocity.x,
-      y: target.velocity.y - source.velocity.y,
-    },
-    tether
-  );
+  const relativeMotion = relativeVelocity(source.velocity, target.velocity);
+  const separatingSpeed = projectTetherRadialVelocity(relativeMotion, tether);
   const { extension: stretched, force: tension } = evaluateTetherConstraint(
     separation,
     ropeLength,
@@ -91,8 +87,8 @@ export function advanceCombatGrappleTether(
   // teleportation or destroying the pair's shared center-of-mass velocity.
   if (separation < contact.required + 42) {
     const smoothing = Math.min(0.22, deltaSeconds * 2.8);
-    const diffX = (target.velocity.x - source.velocity.x) * smoothing * 0.5;
-    const diffY = (target.velocity.y - source.velocity.y) * smoothing * 0.5;
+    const diffX = relativeMotion.x * smoothing * 0.5;
+    const diffY = relativeMotion.y * smoothing * 0.5;
     source.velocity.x += diffX;
     source.velocity.y += diffY;
     target.velocity.x -= diffX;
