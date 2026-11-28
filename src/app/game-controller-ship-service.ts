@@ -4,6 +4,7 @@ import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import { controllerShipRuntimeOptions } from './game-controller-models';
 import { resolveShipRuntimeSetup } from '../systems/ships';
 import type { ShipDefinition } from '../core/ship-types';
+import type { ControllerRuntimeState } from './game-controller-runtime-types';
 import type { CrewRosterService } from '../systems/crew';
 import type { ShipLoadoutService } from '../systems/ships';
 import type { ShipOperatingService } from '../systems/ships/ship-operating-costs';
@@ -106,7 +107,8 @@ export function servicedPlayerCombatant(
   ship: ShipDefinition,
   crew: CrewRosterService,
   loadouts: ShipLoadoutService,
-  operations: ShipOperatingService
+  operations: ShipOperatingService,
+  fieldCondition?: { readonly shieldHp: number; readonly hullHp: number }
 ) {
   const setup = createPlayerCombatant(ship, {
     ...crew.runtimeOptions(ship),
@@ -114,8 +116,27 @@ export function servicedPlayerCombatant(
   });
   return {
     ...setup,
-    hullHp: Math.max(1, operations.snapshot(ship, setup.hullHp).hullHp),
+    shieldHp: Math.max(0, fieldCondition?.shieldHp ?? setup.shieldHp),
+    shieldMaxHp: setup.shieldHp,
+    hullHp: Math.max(1, fieldCondition?.hullHp ?? operations.snapshot(ship, setup.hullHp).hullHp),
+    hullMaxHp: setup.hullHp,
   };
+}
+
+export function controllerPlayerCombatant(
+  state: ControllerRuntimeState,
+  crew: CrewRosterService,
+  loadouts: ShipLoadoutService,
+  operations: ShipOperatingService
+) {
+  const local = state.mode === 'local-space' ? state.localSpace?.getSnapshot() : undefined;
+  return servicedPlayerCombatant(
+    state.activeShip,
+    crew,
+    loadouts,
+    operations,
+    local ? { shieldHp: local.shield.currentHp, hullHp: local.hull.currentHp } : undefined
+  );
 }
 
 /** Starts every planned refueling leg instead of blocking long but serviceable routes. */

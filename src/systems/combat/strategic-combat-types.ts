@@ -90,8 +90,12 @@ export interface StrategicCombatantSetup {
   readonly shipId: string;
   readonly nominalLengthMeters?: number;
   readonly shieldHp: number;
+  /** Maximum capacity is separate so a damaged shield stays damaged, not smaller. */
+  readonly shieldMaxHp?: number;
   readonly shieldGeometry?: CombatShieldGeometry;
   readonly hullHp: number;
+  /** Maximum capacity is separate so persistent hull damage is not normalized away. */
+  readonly hullMaxHp?: number;
   readonly armor?: ShipArmorProtection;
   readonly power?: CombatPowerBudget;
   readonly weapons: readonly ShipComponentDefinition[];

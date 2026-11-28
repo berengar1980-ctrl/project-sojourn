@@ -584,6 +584,25 @@ Verhaltenstests und Architektur-Tests sind zwingend.
   Restore-/Wrack-Lifecycle sind noch nicht abgenommen. Nächster Schritt:
   Feldkörper-Übergaben zwischen zivilem Owner und Combat weiter prüfen.
 
+- 28.11.2026: F07-Fortsetzung prüft jetzt auch Schild-/Hüllenzustand beim
+  Mining-Kampfeintritt. Bisher startete der Kampf mit vollen Schilden und der
+  aktuellen Hülle als neuer Maximal-Kapazität; nach Kampfende wurde beides
+  nicht in den Local-Space-Owner zurückgeschrieben. Setup und Combat-Actor
+  führen aktuellen Wert und Maximal-Kapazität nun getrennt. Beim Eintritt wird
+  der tatsächliche Mining-Zustand übernommen, beim normalen oder Boarding-
+  Rückweg in denselben Owner synchronisiert und dort begrenzt. Geprüft durch
+  `tests/local-space/engineering-shield-regeneration.test.cjs`,
+  `tests/combat/duel-map-combat-parity.test.cjs` und
+  `tests/combat/controller-combat-resolution.test.cjs`. Das Career-Schema
+  bleibt unverändert; die Persistenz- und Feature-Paritätsreviews sind ergänzt.
+  Auf lokalem Commit `88ddc730` bestanden Format, Lint, Typprüfung,
+  Architektur-, Persistenz- und Paritätsprüfungen, die vollständige
+  Quick-Suite (412/412) sowie der Produktionsbuild. Der erste Remote-Lauf auf
+  dem vorherigen Zwischenstand scheiterte an der fehlenden
+  Persistenz-Review-Notiz; der Browser-Restart-Smoke bestand. PR #411 bleibt
+  offen, F07 ist weiterhin nicht abgenommen. Branch-Update und erneuter
+  Quality-Gate-Lauf stehen noch aus.
+
 - 28.11.2026: F06 gemeinsames Schiffs-Kampfprofil umgesetzt und abgenommen. Player-, NPC- und
   Duell-Setup delegieren Rumpf-/Komponentenwerte, Crew-Kampfwerte, Bewegung,
   Sensoren, Energie, Traktor und Panzerung jetzt an

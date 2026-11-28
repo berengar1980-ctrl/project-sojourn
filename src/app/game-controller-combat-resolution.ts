@@ -99,6 +99,19 @@ function explosionStillVisible(
   return false;
 }
 
+function syncLocalPlayerCombatReturn(
+  context: ControllerRuntimeContext,
+  snapshot: StrategicCombatSnapshot
+): void {
+  context.state.localSpace?.syncCombatPose(
+    snapshot.attacker.position,
+    snapshot.attacker.headingRadians,
+    snapshot.attacker.velocity,
+    snapshot.attacker,
+    { shieldHp: snapshot.attacker.shieldHp, hullHp: snapshot.attacker.hullHp }
+  );
+}
+
 function startEmbeddedBoarding(
   context: ControllerRuntimeContext,
   snapshot: StrategicCombatSnapshot,
@@ -109,12 +122,7 @@ function startEmbeddedBoarding(
   const preservedSalvageField =
     origin === 'salvage-space' ? state.salvageScene?.getField() : undefined;
   if (origin === 'local-space') {
-    state.localSpace?.syncCombatPose(
-      snapshot.attacker.position,
-      snapshot.attacker.headingRadians,
-      snapshot.attacker.velocity,
-      snapshot.attacker
-    );
+    syncLocalPlayerCombatReturn(context, snapshot);
     synchronizeLocalDefender(context, snapshot.defender);
   }
   startCombatBoarding(
@@ -191,12 +199,7 @@ export function resolveControllerCombat(
       ? state.localSpace?.getSnapshot().instance.sourceLocationId
       : state.salvageScene?.getField().sourceLocationId;
   if (state.embeddedCombat === 'local-space') {
-    state.localSpace?.syncCombatPose(
-      snapshot.attacker.position,
-      snapshot.attacker.headingRadians,
-      snapshot.attacker.velocity,
-      snapshot.attacker
-    );
+    syncLocalPlayerCombatReturn(context, snapshot);
     synchronizeLocalDefender(context, snapshot.defender);
   } else {
     state.salvageScene?.finishCombat(snapshot);

@@ -82,7 +82,7 @@ import {
   tickPlayerFuelJourney,
   refuelAtPort,
   emergencyRefuelPlayer,
-  servicedPlayerCombatant,
+  controllerPlayerCombatant,
 } from './game-controller-ship-service';
 export type { GameController } from './game-controller-types';
 function mountControllerSwitcher(context: ControllerRuntimeContext): void {
@@ -436,8 +436,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     mayInterceptPlayer: () =>
       state.mode === 'star-map' && !state.combatResultPending && state.combatReengageSeconds <= 0,
     getPlayerShip: () => state.activeShip,
-    getPlayerCombatant: () =>
-      servicedPlayerCombatant(state.activeShip, crew, loadouts, shipOperations),
+    getPlayerCombatant: () => controllerPlayerCombatant(state, crew, loadouts, shipOperations),
     log: (message) => systemLog.write(message),
   });
   if (saved?.combat) {

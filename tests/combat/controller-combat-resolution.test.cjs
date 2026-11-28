@@ -36,6 +36,8 @@ function combatantPose(id, name, hullHp, position, velocity, headingRadians) {
     ...(name ? { name } : {}),
     hullHp,
     hullMaxHp: 100,
+    shieldHp: 31,
+    shieldMaxHp: 80,
     position,
     velocity,
     headingRadians,
@@ -169,6 +171,7 @@ for (const origin of ['local-space', 'salvage-space']) {
         1,
         s.snapshot.attacker.velocity,
         s.snapshot.attacker,
+        { shieldHp: 31, hullHp: 72 },
       ]
     );
     assert.deepEqual(

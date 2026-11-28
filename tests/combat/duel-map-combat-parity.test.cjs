@@ -53,6 +53,25 @@ for (const seed of [11, 106, 173, 1001, 4242]) {
   }
 }
 
+const damagedSetup = {
+  ...setup('damaged-player'),
+  shieldHp: 17,
+  shieldMaxHp: 119,
+  hullHp: 63,
+  hullMaxHp: 96,
+};
+const damageArena = createDuelArena('asteroid_field', 51);
+const damagedCombat = createStrategicCombatService(
+  damagedSetup,
+  setup('damaged-opponent'),
+  51,
+  damageArena
+).getSnapshot().attacker;
+assert.equal(damagedCombat.shieldHp, 17);
+assert.equal(damagedCombat.shieldMaxHp, 119, 'combat preserves shield capacity with damage');
+assert.equal(damagedCombat.hullHp, 63);
+assert.equal(damagedCombat.hullMaxHp, 96, 'combat preserves hull capacity with damage');
+
 const snapshotArena = createDuelArena('scrap_field', 73);
 const snapshotCombat = createStrategicCombatService(
   setup('snapshot-a'),

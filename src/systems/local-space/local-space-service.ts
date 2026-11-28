@@ -111,7 +111,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     );
   }
 
-  /** Preserve the complete instantaneous inertial velocity when entering combat. */
   getShipWorldVelocity(): WorldPoint {
     return localShipVelocity(this.instance.ship);
   }
@@ -241,7 +240,8 @@ class LocalSpaceRuntime implements LocalSpaceService {
     position: WorldPoint,
     headingRadians: number,
     velocity: WorldPoint,
-    maneuvering?: Partial<ManeuveringShipControls>
+    maneuvering?: Partial<ManeuveringShipControls>,
+    condition?: { readonly shieldHp: number; readonly hullHp: number }
   ): LocalSpaceSnapshot {
     this.instance.ship.position = {
       x: Math.max(0, Math.min(this.instance.width, position.x)),
@@ -265,10 +265,10 @@ class LocalSpaceRuntime implements LocalSpaceService {
       this.instance.ship.angularThrust = maneuvering.angularThrust ?? 0;
       this.instance.ship.lateralThrust = maneuvering.lateralThrust ?? 0;
     }
+    if (condition) this.shipSystems.syncCombatCondition(condition.shieldHp, condition.hullHp);
     return this.getSnapshot();
   }
 
-  /** Advance non-flight systems while combat owns both ship and asteroid physics. */
   tickCombatEnvironment(deltaSeconds: number): LocalSpaceSnapshot {
     const clamped = boundedSimulationStep(deltaSeconds, LOCAL_PHYSICS_STEP_SECONDS);
     this.shipSystems.advance(clamped);
