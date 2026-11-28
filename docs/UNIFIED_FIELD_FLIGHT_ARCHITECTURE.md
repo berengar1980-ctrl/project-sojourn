@@ -982,3 +982,13 @@ Zoomfaktor. Der Ersteinstieg zentriert jetzt beide Szenen mit
 wurde. Ein neuer Regressionstest prüft mehrere unterschiedliche Weltpositionen
 und beide Szenenpfade. Weitere Startausschnitte nach unterschiedlichen
 Ereignis- oder Combat-Rückkehrpfaden bleiben im F08-Darstellungsvergleich offen.
+
+Nächster Darstellungsabgleich: normale Mining- und Bergungsszenen delegieren
+NPC-Auswahlringe und Namenszüge an `field-ship-annotations.ts`. Damit sind
+Farbe, Schrift, Textposition und Zoomschwelle für beide lokalen Modi identisch.
+`tests/ui/field-scene-annotation-parity.test.cjs` prüft den gemeinsamen
+Zeichenpfad und die Sichtbarkeit an der Schwelle. Der vollständige lokale
+Quality Gate besteht mit 415/415 Tests, einschließlich Formatierung, Lint,
+Typecheck, Abhängigkeits- und Persistenzprüfung. Der Produktionsbuild besteht;
+die bereits bekannte große-Bundle-Warnung bleibt. Die CI für den vorherigen
+Kamerastand läuft noch; dieser neue Annotation-Stand ist noch nicht publiziert.

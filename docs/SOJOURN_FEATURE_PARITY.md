@@ -2315,5 +2315,9 @@ Mining- und Wrack-Zielscans teilen nun auch die kameraabhängige Darstellung
 wie die Spielerpfade und NPC-Bergung. Mining und Bergung verwenden auch dieselbe
 `PvPMapCamera`, dieselbe Zoomkurve und beim Einstieg denselben
 spielerschiffzentrierten Ausschnitt. Die Scanzeitregeln bleiben unverändert.
+Die normalen lokalen Mining- und Bergungsszenen verwenden außerdem denselben
+Renderer für NPC-Auswahlringe und Namenszüge. Farbe, Textposition, Schrift und
+die Zoomschwelle von 1,55 sind damit gleich. Combat-Schiffzustände und die
+feldspezifischen Overlays bleiben eigene Darstellungsparameter.
 Weitere F08-Arbeit an Constraint-Parität, Werkzeug-/Arbeits-Effekten und
 sonstigen Szenen-/Combat-Anzeigeunterschieden ist noch offen.

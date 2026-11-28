@@ -2,6 +2,7 @@ import { drawCombatPlayerMarker } from '../combat/combat-ship-detail-renderer';
 import { DEFAULT_COMBAT_DISPLAY, type FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
 import { drawFieldShipSprite } from '../ships/field-ship-sprite';
+import { drawFieldNpcName, drawFieldNpcSelection } from '../ships/field-ship-annotations';
 import { isStationedDrone } from '../../systems/npcs/npc-combat-ai';
 import type { PvPMapCamera } from '../combat/pvp-map-camera';
 import { drawTargetDetailScanAtWorld } from '../local-operations/scan-effects';
@@ -77,19 +78,7 @@ export abstract class SalvageSceneLayers {
     );
   }
   protected drawNpcSelection(point: ScreenPoint, geometry: ShipScreenGeometry): void {
-    this.context.save();
-    this.context.strokeStyle = 'rgba(235, 91, 76, 0.95)';
-    this.context.lineWidth = 2;
-    this.context.beginPath();
-    this.context.arc(
-      point.x,
-      point.y,
-      Math.max(geometry.width, geometry.height) * 0.65 + 7,
-      0,
-      Math.PI * 2
-    );
-    this.context.stroke();
-    this.context.restore();
+    drawFieldNpcSelection(this.context, point, geometry);
   }
   protected drawNpcShips(
     width: number,
@@ -175,12 +164,7 @@ export abstract class SalvageSceneLayers {
 
       this.drawNpcWork(npc, point, geometry, width, height, timeSeconds);
 
-      if (this.combatDisplay.names && this.camera.getRelativeZoom() >= 1.55) {
-        this.context.fillStyle = 'rgba(215, 202, 168, 0.8)';
-        this.context.font = '9px ui-monospace, monospace';
-        this.context.textAlign = 'center';
-        this.context.fillText(npc.name, point.x, point.y + geometry.height / 2 + 12);
-      }
+      this.drawNpcName(npc.name, point, geometry);
     }
     drawLocalNpcCombatEffects(
       this.context,
@@ -191,6 +175,16 @@ export abstract class SalvageSceneLayers {
     );
     this.drawStationedDrone(width, height, timeSeconds, excludedIds);
     return hits;
+  }
+  private drawNpcName(name: string, point: ScreenPoint, geometry: ShipScreenGeometry): void {
+    drawFieldNpcName(
+      this.context,
+      name,
+      point,
+      geometry,
+      this.combatDisplay.names,
+      this.camera.getRelativeZoom()
+    );
   }
   private drawStationedDrone(
     width: number,

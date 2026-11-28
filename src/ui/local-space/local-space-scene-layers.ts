@@ -2,6 +2,7 @@ import { drawCombatPlayerMarker } from '../combat/combat-ship-detail-renderer';
 import { DEFAULT_COMBAT_DISPLAY, type FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
 import { drawFieldShipSprite } from '../ships/field-ship-sprite';
+import { drawFieldNpcName, drawFieldNpcSelection } from '../ships/field-ship-annotations';
 import { drawFieldEscort } from './local-security-drone-visual';
 import type { PvPMapCamera } from '../combat/pvp-map-camera';
 import { drawTargetDetailScanAtWorld } from '../local-operations/scan-effects';
@@ -50,19 +51,7 @@ export abstract class LocalSpaceSceneLayers {
     if (this.combatDisplay.playerMarker) drawCombatPlayerMarker(this.context, geometry);
   }
   protected drawNpcSelection(point: ScreenPoint, geometry: ShipScreenGeometry): void {
-    this.context.save();
-    this.context.strokeStyle = 'rgba(235, 91, 76, .95)';
-    this.context.lineWidth = 2;
-    this.context.beginPath();
-    this.context.arc(
-      point.x,
-      point.y,
-      Math.max(geometry.width, geometry.height) * 0.65 + 7,
-      0,
-      Math.PI * 2
-    );
-    this.context.stroke();
-    this.context.restore();
+    drawFieldNpcSelection(this.context, point, geometry);
   }
   protected drawPirateMarker(point: ScreenPoint, geometry: ShipScreenGeometry): void {
     // Always identify corsairs, even below the regular NPC-name zoom threshold.
@@ -168,13 +157,14 @@ export abstract class LocalSpaceSceneLayers {
 
       this.drawNpcWorkEffects(npc, point, geometry, width, height, timeSeconds);
 
-      const zoom = this.camera.getRelativeZoom();
-      if (this.combatDisplay.names && zoom >= 1.55) {
-        this.context.fillStyle = 'rgba(184, 210, 216, .78)';
-        this.context.font = '9px ui-monospace, monospace';
-        this.context.textAlign = 'center';
-        this.context.fillText(npc.name, point.x, point.y + geometry.height / 2 + 12);
-      }
+      drawFieldNpcName(
+        this.context,
+        npc.name,
+        point,
+        geometry,
+        this.combatDisplay.names,
+        this.camera.getRelativeZoom()
+      );
     }
     return hits;
   }
