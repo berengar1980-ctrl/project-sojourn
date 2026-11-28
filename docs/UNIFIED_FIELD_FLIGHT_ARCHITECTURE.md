@@ -923,3 +923,20 @@ Tests und `npm run build`; `git diff --check` ist sauber. Der Build meldet die
 bereits bestehende Vite-Warnung zum 1,22-MB-Bundle. Die CI-Prüfung des
 aktualisierten PR-Heads steht noch aus. Nächster Schritt: CI auf dem neuen Head,
 danach Arbeitszyklen/Leistung und Zug-/Schlepp-Constraints untersuchen.
+
+Fortsetzung derselben F08-Arbeitslinie: Mining-Scans behalten die gemeinsame
+5-s-Dauer für Spieler und NPC. Wrackinspektionen verwenden nun auch auf dem
+NPC-Salvage-Pfad dieselbe `INSPECTION_SECONDS`-Regel (2,8 s) wie der Spieler;
+die separate 3-s-Distress-Diagnose bleibt eine eigene Missionsregel. Die
+Produktionspfade werden in `tests/salvage/real-salvager-action.test.cjs` und
+`tests/salvage/npc-salvage-traffic.test.cjs` zeitlich verglichen. Beide Tests
+bestanden gezielt lokal. NPC- und Spieler-Salvage nutzen außerdem dieselbe
+Crew-Arbeitszeit- und Ertragsformel: reale installierte Komponenten bestimmen
+die Ausrüstungsausbeute, die Salvage-Crew bestimmt Ausbeute und Zyklusdauer.
+Der erste tatsächliche NPC-Bergungszyklus wird numerisch mit dem gemeinsamen
+Zyklus verglichen. Ein noch laufender NPC-Scan-Checkpoint speichert weiterhin
+normierten Fortschritt; nach Restore läuft nur dessen Restzeit mit der
+gemeinsamen 2,8-s-Regel. Das Save-Schema bleibt unverändert. Vollständiges
+Für diesen lokalen Salvage-Abgleich bestanden `npm run check:quick` mit 413/413
+Tests und `npm run build`; `git diff --check` ist sauber. Die Prüfung der
+aktualisierten PR-CI steht nach Veröffentlichung dieses Commits noch aus.

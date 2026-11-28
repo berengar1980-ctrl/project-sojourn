@@ -1715,4 +1715,9 @@ Parameter. Die Funktionen besitzen keinen eigenen Zustand; es gibt keine
 Änderung am Career-Snapshot, an Checkpoints oder am Save-Schema. Der gemeinsame
 Schiffskörper-Renderer unter `src/ui/ships/field-ship-sprite.ts` zeichnet nur
 Canvas-Pixel aus dem existierenden View-/Combat-Zustand und besitzt ebenfalls
-keinen persistierbaren Zustand.
+keinen persistierbaren Zustand. NPC-Salvage speichert den laufenden Scan als
+normierten Fortschritt weiter im vorhandenen NPC-Checkpoint. Die gemeinsame
+Inspektionsdauer ändert die Restzeit laufender Scans beim Restore; der
+gespeicherte Arbeitsakkumulator behält seine bestehende Eigentümerschaft und
+wird mit der aus aktuellem Schiff, Komponenten und Crew berechneten gemeinsamen
+Zyklusdauer fortgesetzt. Save-Shape und Persistenzzuständigkeit bleiben gleich.

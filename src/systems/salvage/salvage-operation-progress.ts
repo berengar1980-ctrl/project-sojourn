@@ -1,7 +1,23 @@
 import type { SalvageLocalPhase } from '../../core/salvage-types';
+import { salvageWorkTimeMultiplier, salvageYieldMultiplier } from '../crew/crew-skill-effects';
 
 export const INSPECTION_SECONDS = 2.8;
 export const DISTRESS_DIAGNOSIS_SECONDS = 3;
+
+export function salvageWorkCycleSeconds(baseSeconds: number, crewSkill: number): number {
+  return Math.max(0.05, baseSeconds * salvageWorkTimeMultiplier(crewSkill));
+}
+
+export function salvageResourceYieldAmount(
+  baseAmount: number,
+  equipmentMultiplier: number,
+  crewSkill: number
+): number {
+  return Math.max(
+    1,
+    Math.round(baseAmount * equipmentMultiplier * salvageYieldMultiplier(crewSkill))
+  );
+}
 
 export function salvageOperationProgress(
   phase: SalvageLocalPhase,

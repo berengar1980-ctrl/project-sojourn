@@ -74,7 +74,9 @@ const collisionLoop = npcModule.createNpcLocalSalvageService({
 
 service.selectWreck(wreck.id);
 service.startInspect(wreck.id);
+let playerInspectionSeconds = 0;
 for (let index = 0; index < 1200 && !wreck.inspected; index += 1) {
+  if (service.getSnapshot().phase === 'inspecting') playerInspectionSeconds += 0.05;
   service.tick(0.05);
   collisionLoop.tick(0.05);
 }
@@ -82,6 +84,10 @@ assert.equal(
   wreck.inspected,
   true,
   'real salvager must reach a wreck and finish scanning even with wreck shield collisions active'
+);
+assert(
+  Math.abs(playerInspectionSeconds - 2.8) <= 0.05,
+  'player wreck inspection must retain its 2.8-second scan time'
 );
 
 let snapshot = service.getSnapshot();

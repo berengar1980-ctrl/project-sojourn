@@ -21,6 +21,7 @@ import { advanceSalvageLongRangeScan } from './salvage-field-scan';
 import {
   INSPECTION_SECONDS,
   DISTRESS_DIAGNOSIS_SECONDS,
+  salvageWorkCycleSeconds,
   salvageOperationProgress,
 } from './salvage-operation-progress';
 import { createLocalSpaceShipSystems } from '../local-space/local-space-ship-systems';
@@ -34,7 +35,6 @@ import type { EconomyResourceId } from '../../core/economy-types';
 import type { WorldPoint } from '../../core/world-types';
 import { advanceAutopilotRoute, resetAutopilotMotion } from '../local-space/local-space-autopilot';
 import { fieldTrafficObstacles } from '../navigation/field-traffic-obstacles';
-import { salvageWorkTimeMultiplier } from '../crew/crew-skill-effects';
 import { createSalvageEventController } from './salvage-event-service';
 import { createSalvageFieldService, type SalvageFieldService } from './salvage-field-service';
 
@@ -468,10 +468,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   private salvageCycleSeconds(): number {
-    return Math.max(
-      0.05,
-      this.options.setup.cycleSeconds * salvageWorkTimeMultiplier(this.options.crewSkill)
-    );
+    return salvageWorkCycleSeconds(this.options.setup.cycleSeconds, this.options.crewSkill);
   }
 
   private componentCycleSeconds(): number {

@@ -2297,4 +2297,12 @@ bleiben sichtbar und bewusst parametriert. Dies entfernt keine Gameplay- oder
 Missionseffekte. `tests/ui/field-combat-ship-sprite-parity.test.cjs` vergleicht
 die tatsächlichen gemeinsamen Zeichenaufrufe einschließlich des Sprite-
 Lade-Fallbacks. Weitere F08-Arbeit an Arbeitsleistung, Zug-/Schleppphysik,
-Scan-/Arbeits-Effekten und Szenen-/Zoom-Parität ist noch offen.
+Mining-Scans behalten die gemeinsame 5-s-Dauer. NPC-Wrack-Inspektion verwendet
+nun dieselbe 2,8-s-Regel wie Spielerinspektion; die 3-s-Distress-Diagnose bleibt
+eine getrennte Missionsregel. NPC- und Spieler-Salvage nutzen nun dieselbe
+Ertragsformel aus installierter Ausrüstung und Crew sowie dieselbe Crew-
+Arbeitszeitformel für Bergungszyklen. Produktionspfade werden zeitlich in
+`tests/salvage/real-salvager-action.test.cjs` und
+`tests/salvage/npc-salvage-traffic.test.cjs` verglichen. Weitere F08-Arbeit an
+Mining-Ertrag/-Zyklus, Scan-/Arbeits-Effekten und Szenen-/Zoom-Parität ist noch
+offen.

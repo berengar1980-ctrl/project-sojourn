@@ -27,6 +27,7 @@ import type { SalvageWreck } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
 import { shipFlightBounds, turnShipTowardHeading } from '../../core/ship-flight-physics';
 import { createSalvageEventController } from '../salvage/salvage-event-service';
+import { INSPECTION_SECONDS } from '../salvage/salvage-operation-progress';
 import { createSalvageFieldService } from '../salvage/salvage-field-service';
 import { ensurePhysicalShipVelocity } from '../../core/physical-ship-state';
 import {
@@ -40,7 +41,7 @@ import { getShipDefinition, resolveShipRuntimeSetup } from '../ships';
 import { ensureNpcInstalledComponents } from './npc-upgrade-service';
 import {
   FLIGHT_SPEED,
-  BASE_CYCLE_SECONDS,
+  salvageWorkerCycleSeconds,
   hashId,
   cargoUsed,
   eligible,
@@ -315,7 +316,7 @@ class LocalSalvageService implements NpcLocalSalvageService {
       localNpcFlightPerformance(npc, FLIGHT_SPEED).turnRateRadiansPerSecond,
       dt
     );
-    if (!advanceWorkerScan(ship, dt)) return;
+    if (!advanceWorkerScan(ship, dt, INSPECTION_SECONDS)) return;
     wreck.inspected = true;
     wreck.scanLevel = 'analyzed';
     if (this.options.registerWreck && !this.options.registerWreck(npc, wreck)) {
@@ -349,8 +350,9 @@ class LocalSalvageService implements NpcLocalSalvageService {
     );
     ship.workAccumulator += dt;
     if (ship.workAccumulator < 0) return;
-    while (ship.workAccumulator >= BASE_CYCLE_SECONDS && ship.phase === 'salvaging') {
-      ship.workAccumulator -= BASE_CYCLE_SECONDS;
+    const cycleSeconds = salvageWorkerCycleSeconds(npc);
+    while (ship.workAccumulator >= cycleSeconds && ship.phase === 'salvaging') {
+      ship.workAccumulator -= cycleSeconds;
       this.recover(ship, npc, wreck);
     }
     return;
