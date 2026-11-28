@@ -34,6 +34,54 @@ const fitting = [
   'weapon-railgun-1',
 ];
 
+const duelDefaults = duel.createDefaultDuelDrafts(['crew-default-1', 'crew-default-2']);
+assert.deepEqual(
+  duelDefaults.map((draft) => draft.shipId),
+  ['patrol-60m-variant-04', 'patrol-60m-variant-01'],
+  '1vs1 starts with the screenshot patrol variants'
+);
+assert.deepEqual(
+  duelDefaults.map((draft) => draft.weapons),
+  [
+    [
+      'weapon-railgun-1',
+      'weapon-ion-cannon-1',
+      'weapon-ion-cannon-1',
+      'weapon-ion-laser-1',
+      'weapon-ion-laser-1',
+      'weapon-railgun-1',
+    ],
+    [
+      'weapon-front-repeater-1',
+      'weapon-plasma-battery-1',
+      'weapon-plasma-battery-1',
+      'weapon-ion-laser-1',
+      'weapon-ion-laser-1',
+      'weapon-front-repeater-1',
+    ],
+  ],
+  'each default weapon is assigned to the correct hardpoint slot'
+);
+for (const [index, draft] of duelDefaults.entries()) {
+  const ship = ships.getShipDefinition(draft.shipId);
+  assert(ship);
+  const setup = duel.duelCombatant(index, draft, ship);
+  assert.deepEqual(
+    setup.weapons.map((weapon) => weapon.id),
+    draft.weapons,
+    'screenshot weapon configuration must resolve into combat'
+  );
+  assert.equal(draft.reactorId, 'reactor6');
+  assert.equal(draft.engineId, 'engine1');
+  assert.equal(draft.shieldId, 'shield1');
+  assert.equal(draft.hullId, 'hull1');
+  assert.equal(draft.sensorId, 'sensor1');
+  assert.equal(draft.tractorId, 'tractor1');
+  assert.equal(draft.mines.length, 0);
+}
+assert.equal(duelDefaults[0].armorId, 'armor-front-6');
+assert.equal(duelDefaults[1].armorId, 'armor-all-6');
+
 for (const ship of ships.getAllShipDefinitions()) {
   const role = ship.role;
   assert.deepEqual(

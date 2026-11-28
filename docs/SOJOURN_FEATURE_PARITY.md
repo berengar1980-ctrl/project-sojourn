@@ -2273,3 +2273,12 @@ Bergungsschilde sowie Hüllen gehen mit unveränderter Maximal-Kapazität in den
 Combat-Actor über und bei Kampfende zurück an denselben Local-Space-Owner. Die
 F07-Abnahme bleibt offen, bis parallele Feldkontakte, Asteroidenzustand und
 alle Kampfgrenzen vollständig geprüft sind.
+
+## Review-Log (2026-11-28): PvP-Standardausrüstung für 1vs1
+
+**Keine Statusänderung** an den historischen Feature-IDs. Die Startentwürfe der
+beiden 1vs1-PvP-Schiffe verwenden die gezeigten Testausrüstungen als bequemere
+Defaults. Das ändert nur die Vorbelegung im Duell-Startbildschirm; die Spieler
+können sie weiterhin manuell anpassen. Es kommen keine neuen Waffenregeln,
+Schiffsfunktionen oder Karriereausrüstung hinzu. Die Slot-Zuordnung ist durch
+`tests/combat/combat-ship-role-loadouts.test.cjs` abgedeckt.

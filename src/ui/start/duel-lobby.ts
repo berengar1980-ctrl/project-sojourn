@@ -1,5 +1,10 @@
 import { recordPerformance } from '../../core/performance-diagnostics';
-import { duelCombatant, duelInstalledComponents, type DuelDraft } from './duel-combatant-setup';
+import {
+  createDefaultDuelDrafts,
+  duelCombatant,
+  duelInstalledComponents,
+  type DuelDraft,
+} from './duel-combatant-setup';
 import { calculateShipModeEnergy } from '../../systems/ships/ship-component-service';
 import type { ShipComponentType } from '../../core/ship-types';
 import { buildDuelWeaponSections } from './duel-weapon-cards';
@@ -161,7 +166,11 @@ function crewSelector(draft: DuelDraft): HTMLLabelElement {
   return createLabel('Crew / Kommandant', select);
 }
 
-function campaignPresetSelector(draft: DuelDraft, rerender: () => void): HTMLLabelElement {
+function campaignPresetSelector(
+  draft: DuelDraft,
+  index: number,
+  rerender: () => void
+): HTMLLabelElement {
   const select = document.createElement('select');
   select.append(new Option('Manuelle Konfiguration', ''));
   for (const npc of campaignCombatPresets()) {
@@ -173,11 +182,10 @@ function campaignPresetSelector(draft: DuelDraft, rerender: () => void): HTMLLab
     if (select.value) Object.assign(draft, campaignPresetDraft(select.value));
     else {
       delete draft.campaignNpcId;
-      draft.shipId = getAllShipDefinitions()[0]!.id;
-      draft.crewId = crewDefinitions[0]!.id;
-      draft.weapons = [];
-      draft.mines = [];
-      for (const [, key] of COMPONENT_SELECTORS) delete draft[key];
+      Object.assign(
+        draft,
+        createDefaultDuelDrafts([crewDefinitions[0]!.id, crewDefinitions[1]!.id])[index]
+      );
     }
     rerender();
   });
@@ -195,7 +203,7 @@ function playerCard(
   const heading = document.createElement('h2');
   heading.textContent = 'Spieler ' + (index + 1);
   const ship = ships.find((entry) => entry.id === draft.shipId) ?? ships[0]!;
-  card.append(heading, campaignPresetSelector(draft, rerender));
+  card.append(heading, campaignPresetSelector(draft, index, rerender));
   if (draft.campaignNpcId) {
     const setup = duelCombatant(index, draft, getShipDefinition(draft.shipId)!);
     const summary = document.createElement('p');
@@ -253,20 +261,6 @@ function logSlowDuelFrame(
   });
 }
 
-function initialDuelDrafts(
-  ships: ReturnType<typeof getAllShipDefinitions>
-): [DuelDraft, DuelDraft] {
-  return [
-    { shipId: ships[0]!.id, weapons: [], mines: [], crewId: crewDefinitions[0]!.id },
-    {
-      shipId: ships.find((ship) => ship.role === 'patrol')?.id ?? ships[1]!.id,
-      weapons: [],
-      mines: [],
-      crewId: crewDefinitions[1]!.id,
-    },
-  ];
-}
-
 function duelSetups(
   drafts: [DuelDraft, DuelDraft],
   ships: ReturnType<typeof getAllShipDefinitions>
@@ -291,7 +285,7 @@ export function createDuelLobby(
   onCombatActiveChange: (active: boolean) => void = () => {}
 ): { destroy(): void } {
   const ships = getAllShipDefinitions();
-  const drafts = initialDuelDrafts(ships);
+  const drafts = createDefaultDuelDrafts([crewDefinitions[0]!.id, crewDefinitions[1]!.id]);
   const { mapLabel, mapSelect } = createDuelMapSelector();
   const shell = document.createElement('section');
   shell.className = 'harrow-duel';

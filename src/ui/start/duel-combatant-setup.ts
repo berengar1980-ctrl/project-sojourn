@@ -28,6 +28,53 @@ export interface DuelDraft {
   cargoId?: string;
 }
 
+export function createDefaultDuelDrafts(
+  crewIds: readonly [string, string]
+): [DuelDraft, DuelDraft] {
+  return [
+    {
+      shipId: 'patrol-60m-variant-04',
+      weapons: [
+        'weapon-railgun-1',
+        'weapon-ion-cannon-1',
+        'weapon-ion-cannon-1',
+        'weapon-ion-laser-1',
+        'weapon-ion-laser-1',
+        'weapon-railgun-1',
+      ],
+      mines: [],
+      crewId: crewIds[0],
+      reactorId: 'reactor6',
+      engineId: 'engine1',
+      shieldId: 'shield1',
+      hullId: 'hull1',
+      armorId: 'armor-front-6',
+      sensorId: 'sensor1',
+      tractorId: 'tractor1',
+    },
+    {
+      shipId: 'patrol-60m-variant-01',
+      weapons: [
+        'weapon-front-repeater-1',
+        'weapon-plasma-battery-1',
+        'weapon-plasma-battery-1',
+        'weapon-ion-laser-1',
+        'weapon-ion-laser-1',
+        'weapon-front-repeater-1',
+      ],
+      mines: [],
+      crewId: crewIds[1],
+      reactorId: 'reactor6',
+      engineId: 'engine1',
+      shieldId: 'shield1',
+      hullId: 'hull1',
+      armorId: 'armor-all-6',
+      sensorId: 'sensor1',
+      tractorId: 'tractor1',
+    },
+  ];
+}
+
 /** A single canonical installed loadout powers both the UI readout and combat. */
 export function duelInstalledComponents(draft: DuelDraft) {
   const one = (id: string | undefined): string[] => (id ? [id] : []);
