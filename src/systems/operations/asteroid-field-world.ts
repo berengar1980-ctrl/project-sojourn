@@ -264,14 +264,15 @@ export class AsteroidFieldWorld {
 
   reconcileCombatWrecks(locationId: string, wrecks: readonly SalvageWreck[]): void {
     const recorded = this.combatWrecksByLocation.get(locationId) ?? [];
-    recorded.splice(
-      0,
-      recorded.length,
-      ...wrecks.filter((wreck) => wreck.combatWreckVariant !== undefined)
-    );
+    const live = wrecks.filter((wreck) => wreck.combatWreckVariant !== undefined);
+    const changed =
+      recorded.length !== live.length || recorded.some((wreck, index) => wreck !== live[index]);
+    if (changed) recorded.splice(0, recorded.length, ...live);
     this.combatWrecksByLocation.set(locationId, recorded);
-    const field = this.wreckMotionFields.get(locationId);
-    if (field) invalidateSalvagePhysics(field);
+    if (changed) {
+      const field = this.wreckMotionFields.get(locationId);
+      if (field) invalidateSalvagePhysics(field);
+    }
   }
 
   advanceCombatWreckLifetime(

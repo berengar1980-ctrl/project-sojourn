@@ -5,6 +5,7 @@ import {
   advanceControllerFieldWorld,
   fieldEngagementHooks,
   fieldWorldFor,
+  salvageCombatWreckSyncOptions,
 } from './game-controller-field-world-bridge';
 import {
   inspectLegalDockArrival,
@@ -310,8 +311,7 @@ function mountControllerSalvage(
     location,
     ...(sceneField ? { field: sceneField } : {}),
     ...(sectorEvent ? { sectorEvent } : {}),
-    onLeaveField: (field) =>
-      fieldWorldFor(context).reconcileCombatWrecks(field.sourceLocationId, field.wrecks),
+    ...salvageCombatWreckSyncOptions(context),
     economy: economy.salvage,
     npcEconomy: economy.npcs,
     sectorNpcs: economy.sectorNpcs.npcs,

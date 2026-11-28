@@ -11,6 +11,8 @@ const { AsteroidClaimRegistry } = load('src/systems/operations/asteroid-claim-re
 const { AsteroidFieldWorld } = load('src/systems/operations/asteroid-field-world.ts');
 const { createNpcLocalMiningService } = load('src/systems/npcs/npc-local-mining-service.ts');
 const { SectorLegalRegistry } = load('src/systems/operations/sector-legal-registry.ts');
+const { syncSalvageCombatField } = load('src/systems/combat/field-combat-arena.ts');
+const { syncMiningCombatField } = load('src/systems/combat/field-combat-arena.ts');
 const { captureCareerFieldLegalSession, stageCareerFieldLegalSession } = load(
   'src/systems/persistence/career-field-legal-session.ts'
 );
@@ -175,6 +177,55 @@ age();
 assert.deepEqual(removed, [emptyWreck.id, restoredWreck.id], 'wreck expires at ten minutes');
 combatRestore.reconcileCombatWrecks(fieldId, []);
 assert.equal(combatRestore.combatWrecks(fieldId).length, 0);
+const activeSalvageField = {
+  id: 'active-salvage-' + fieldId,
+  sourceLocationId: fieldId,
+  seed: originalField.instance.seed,
+  width: originalField.instance.width,
+  height: originalField.instance.height,
+  wrecks: [restoredWreck],
+};
+combatRestore.reconcileCombatWrecks(fieldId, [restoredWreck]);
+syncSalvageCombatField(activeSalvageField, {
+  arena: { backdropSeed: activeSalvageField.seed, asteroids: [] },
+});
+assert.equal(
+  activeSalvageField.wrecks.length,
+  0,
+  'combat removal updates the mounted salvage field'
+);
+combatRestore.reconcileCombatWrecks(fieldId, activeSalvageField.wrecks);
+const removedWreckSave = combatRestore.exportState();
+const removedWreckRestore = new AsteroidFieldWorld(
+  narrowsSector.locations,
+  freshClaims,
+  factory,
+  JSON.parse(JSON.stringify(removedWreckSave)),
+  []
+);
+assert.equal(
+  removedWreckRestore.combatWrecks(fieldId).length,
+  0,
+  'a combat wreck removed before leaving salvage stays removed after career restore'
+);
+const emptyMiningBodies = new Map();
+syncMiningCombatField(originalField.instance.asteroids, emptyMiningBodies);
+first.reconcileCombatWrecks(
+  fieldId,
+  originalField.combatWrecks.filter((wreck) => emptyMiningBodies.has(wreck.id))
+);
+const removedMiningWreckRestore = new AsteroidFieldWorld(
+  narrowsSector.locations,
+  freshClaims,
+  factory,
+  JSON.parse(JSON.stringify(first.exportState())),
+  []
+);
+assert.equal(
+  removedMiningWreckRestore.combatWrecks(fieldId).length,
+  0,
+  'a combat wreck removed in a mining field stays removed after career restore'
+);
 const invalidWreckSave = JSON.parse(JSON.stringify(combatSave));
 invalidWreckSave.combatWrecksByLocation[fieldId][0].position.x = Infinity;
 assert.throws(

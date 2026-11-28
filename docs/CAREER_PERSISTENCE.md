@@ -9,7 +9,10 @@ mit unveränderter Maximal-Kapazität an den Combat-Actor übergeben; bei der
 Rückkehr schreibt der Combat-Actor Schild- und Hüllenzustand in denselben
 Owner zurück. Die bestehende persistente Hülle bleibt weiterhin beim
 ShipOperatingService. Asteroidenidentität und Ressourcen bleiben in den
-bestehenden Feld-/Claim-Checkpoint-Adaptern.
+bestehenden Feld-/Claim-Checkpoint-Adaptern. Kampfwrack-Entfernungen werden
+sofort in den bestehenden Feldowner zurückgespiegelt, damit geworfene oder
+zerstörte Wracks beim nächsten Career-Restore nicht wieder auftauchen. Das
+Save-Schema bleibt unverändert.
 
 ## Status
 

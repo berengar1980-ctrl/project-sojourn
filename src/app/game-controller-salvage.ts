@@ -265,7 +265,10 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
     (duel) => duel.arena.backdropSeed === context.field.seed
   );
   const fieldCombat = combat ?? duels[0];
-  if (fieldCombat) syncSalvageCombatField(context.field, fieldCombat);
+  if (fieldCombat) {
+    syncSalvageCombatField(context.field, fieldCombat);
+    options.onSyncCombatWrecks?.(context.field);
+  }
   tickSalvageTraffic(context, deltaSeconds, combat, duels);
   if (combat) {
     service.syncCombatPose(
@@ -476,6 +479,7 @@ function sceneController(context: SalvageSceneRuntime): SalvageSceneController {
     },
     finishCombat(snapshot) {
       finishSalvageCombat(context.field, context.service, context.npcSalvage, snapshot);
+      options.onSyncCombatWrecks?.(context.field);
       refreshSalvageScene(context);
     },
     tick(deltaSeconds) {

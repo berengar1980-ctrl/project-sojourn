@@ -83,6 +83,7 @@ export interface SalvageSceneOptions {
   readonly field?: SalvageField;
   readonly playerStart?: WorldPoint;
   readonly spawnPositions?: ReadonlyMap<string, WorldPoint>;
+  readonly onSyncCombatWrecks?: (field: SalvageField) => void;
   readonly onLeaveField?: (field: SalvageField) => void;
   readonly sectorEvent?: SectorSalvageEvent | null;
   readonly onDiagnoseDistress?: (eventId: string) => void;

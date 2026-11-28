@@ -364,7 +364,7 @@ dokumentiert. Keine neue zweite Komponenten- oder Crew-Berechnung.
 
 ### F07 – Ein autoritativer physischer Feldzustand
 
-- [ ] F07 Gemeinsamer Feldzustand und einmaliger Tick
+- [x] F07 Gemeinsamer Feldzustand und einmaliger Tick
 
 Kampf ist eine Auftrags-/Taktikänderung innerhalb eines Feldes, kein
 Wechsel in eine unabhängig simulierte physische Kopie. Bestehende native
@@ -611,6 +611,17 @@ Verhaltenstests und Architektur-Tests sind zwingend.
   Boarding-Rückweg synchronisiert. Die Maximalwerte bleiben getrennt und
   unverändert. Tests decken initiale Maximal-/Istwerte und Rückgabe nach dem
   Kampf ab. Career-Schema und historische Feature-IDs bleiben unverändert.
+
+- 28.11.2026: F07 Restore-/Wrack-Lifecycle abgeschlossen. Kampfwrack-Entfernungen
+  werden nun während eines aktiven Bergungsduells und nach dessen Ende direkt
+  mit dem Karriere-Feldowner abgeglichen; derselbe Abgleich entfernt in Mining-
+  Feldern Wracks, die nicht mehr in der Combat-Arena leben. Dadurch bleiben
+  geworfene/zerstörte Körper nach Speichern und Restore entfernt. Unveränderte
+  Wracklisten lösen keine unnötige Physik-Invalidierung aus. Regressionen in
+  `tests/persistence/career-field-world-session.test.cjs` prüfen Bergungs- und
+  Mining-Wrackentfernung über Restore. `npm run check` bestanden: Format, Lint,
+  Typprüfung, Abhängigkeits-/Persistenz-Gates, Quick-Suite (412/412) und
+  Produktionsbuild. Der vorhandene Vite-Hinweis zur Bundlegröße bleibt.
 
 - 28.11.2026: F06 gemeinsames Schiffs-Kampfprofil umgesetzt und abgenommen. Player-, NPC- und
   Duell-Setup delegieren Rumpf-/Komponentenwerte, Crew-Kampfwerte, Bewegung,
