@@ -1,6 +1,7 @@
 import type { CombatGrapple, MutableCombatant } from './strategic-combat-types';
 import { shipContact } from './combat-ship-contact-geometry';
 import { tetherAxis } from '../../core/tether-geometry';
+import { evaluateTetherConstraint } from '../../core/tether-constraint';
 
 const DOCKING_CLEARANCE = 4;
 
@@ -54,9 +55,12 @@ export function advanceCombatGrappleTether(
   const separatingSpeed =
     (target.velocity.x - source.velocity.x) * normalX +
     (target.velocity.y - source.velocity.y) * normalY;
-  const stretched = Math.max(0, separation - ropeLength);
-  const tension =
-    stretched > 0 ? Math.min(130, stretched * 0.9 + Math.max(0, separatingSpeed) * 1.3) : 0;
+  const { extension: stretched, force: tension } = evaluateTetherConstraint(
+    separation,
+    ropeLength,
+    separatingSpeed,
+    { stiffness: 0.9, damping: 1.3, maximumForce: 130, velocityPolicy: 'separation-only' }
+  );
 
   if (stretched > 0) {
     // A taut rope cannot be longer than the length reached by the winch.
