@@ -14,6 +14,7 @@ import type {
 } from '../../features/local-space/local-space-view-model';
 import { drawFieldPlayerThrusters } from '../combat/embedded-combat-thrusters';
 import { type ScreenPoint } from '../map/map-camera';
+import { centerLocalFieldCamera } from '../map/local-field-camera-centering';
 import { PvPMapCamera } from '../combat/pvp-map-camera';
 import { drawLocalSpaceExitGate } from '../map/local-space-exit-gate';
 import { ShieldImpactRenderer } from '../ships/shield-impact-renderer';
@@ -150,7 +151,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
 
     this.camera.setViewDimensions(rect.width, rect.height);
     if (!this.hasFitted) {
-      this.camera.fit(rect.width, rect.height);
+      centerLocalFieldCamera(this.camera, this.model.ship.position, rect.width, rect.height);
       this.hasFitted = true;
     }
 

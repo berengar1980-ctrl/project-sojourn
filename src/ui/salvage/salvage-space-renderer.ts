@@ -1,5 +1,5 @@
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
-import { centerSalvageCamera } from './salvage-camera-centering';
+import { centerLocalFieldCamera } from '../map/local-field-camera-centering';
 import { FleetNativeCombatRenderer } from '../combat/fleet-native-combat-renderer';
 import { pickNearestHitArea } from './salvage-hit-test';
 import { drawPlayerSalvageWorkEffect } from './salvage-work-effect-renderer';
@@ -119,7 +119,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
     this.camera.setViewDimensions(rect.width, rect.height);
     if (!this.hasFitted) {
-      centerSalvageCamera(this.camera, this.model.ship.position, rect.width, rect.height);
+      centerLocalFieldCamera(this.camera, this.model.ship.position, rect.width, rect.height);
       this.hasFitted = true;
     }
     this.ensureShipImage(this.model.ship.spriteUrl);

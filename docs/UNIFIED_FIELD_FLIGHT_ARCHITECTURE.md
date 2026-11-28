@@ -964,12 +964,21 @@ besitzt ebenfalls keinen Checkpoint. Der vorherige Mining-PR-Head `97f52dc4`
 scheiterte ausschließlich an den fehlenden Mining-Einträgen im Owner-Register.
 Diese sind nun ergänzt. Für den vorherigen Mining-/Tether-Stand bestanden
 Persistenzprüfung, `npm run check:quick` (413/413), Build, Formatprüfung und
-`git diff --check`. Die neue Scan-Renderer-Vereinheitlichung hat gezielte Tests
-für Mining, Salvage und NPC-Arbeit bestanden; vollständiger Quality-Gate-Lauf,
-Build und CI für diesen neuesten UI-Stand stehen noch aus.
+`git diff --check`. Scan-Renderer und gemeinsamer Einstiegsausschnitt bestehen
+nun auch den vollständigen lokalen Quality Gate mit 414/414 Tests und den
+Produktionsbuild. Formatprüfung, Typecheck und `git diff --check` bestehen
+ebenfalls. Der Build weist weiterhin auf das bekannte große JS-Bundle hin. CI
+für diesen neuesten Kamerastand steht nach Veröffentlichung noch aus.
 
 Fortsetzung: Spieler-Mining, NPC-Mining, Spieler-Bergung und NPC-Bergung
 verwenden denselben `drawTargetDetailScanAtWorld`-Pfad. Position und Radius
 werden über die aktuelle Szenenkamera projiziert und skaliert. Damit hat
 NPC-Mining denselben Detail-Sweep und Zoombezug wie die anderen Zielscans; die
 eigene 5-s-Scanzeit und separate Distress-Diagnose bleiben unverändert.
+
+Mining und Bergung benutzen außerdem dieselbe `PvPMapCamera` und denselben
+Zoomfaktor. Der Ersteinstieg zentriert jetzt beide Szenen mit
+`centerLocalFieldCamera` auf das Spielerschiff, nachdem die Feldgröße eingepasst
+wurde. Ein neuer Regressionstest prüft mehrere unterschiedliche Weltpositionen
+und beide Szenenpfade. Weitere Startausschnitte nach unterschiedlichen
+Ereignis- oder Combat-Rückkehrpfaden bleiben im F08-Darstellungsvergleich offen.

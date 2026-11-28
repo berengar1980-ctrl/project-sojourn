@@ -1,8 +1,8 @@
 import type { WorldPoint } from '../../core/world-types';
-import type { MapCamera } from '../map/map-camera';
+import type { MapCamera } from './map-camera';
 
-/** Keep the player's salvage scan centered with the native PvP projection. */
-export function centerSalvageCamera(
+/** Fit a local operation field, then place the player's ship at viewport center. */
+export function centerLocalFieldCamera(
   camera: MapCamera,
   ship: WorldPoint,
   width: number,

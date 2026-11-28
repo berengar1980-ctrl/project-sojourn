@@ -2312,6 +2312,8 @@ Zug-/Schlepppfade teilen jetzt `tetherAxis` für Tether-Richtung und Abstand;
 die unterschiedlichen Kraft-, Trägheits- und Dockingregeln bleiben unverändert.
 Mining- und Wrack-Zielscans teilen nun auch die kameraabhängige Darstellung
 über `drawTargetDetailScanAtWorld`; NPC-Mining verwendet denselben Detail-Sweep
-wie die Spielerpfade und NPC-Bergung. Die Scanzeitregeln bleiben unverändert.
+wie die Spielerpfade und NPC-Bergung. Mining und Bergung verwenden auch dieselbe
+`PvPMapCamera`, dieselbe Zoomkurve und beim Einstieg denselben
+spielerschiffzentrierten Ausschnitt. Die Scanzeitregeln bleiben unverändert.
 Weitere F08-Arbeit an Constraint-Parität, Werkzeug-/Arbeits-Effekten und
-Szenen-/Zoom-Parität ist noch offen.
+sonstigen Szenen-/Combat-Anzeigeunterschieden ist noch offen.
