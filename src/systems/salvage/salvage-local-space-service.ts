@@ -78,16 +78,18 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     });
     this.events = createSalvageEventController(options.field.seed);
     this.collisionShields = options.hardpoints
-      ? createLocalSpaceShipSystems(undefined, options.hardpoints)
+      ? createLocalSpaceShipSystems(options.systems, options.hardpoints)
       : null;
     this.ship = createInitialSalvageShip(options.field);
   }
 
   getSnapshot(): SalvageLocalSpaceSnapshot {
+    const systems = this.collisionShields?.snapshot();
     return {
       field: this.options.field,
       ship: this.ship,
-      shieldImpacts: this.collisionShields?.snapshot().shieldImpacts ?? [],
+      ...(systems ? { shield: systems.shield, hull: systems.hull } : {}),
+      shieldImpacts: systems?.shieldImpacts ?? [],
       selectedWreckId: this.selectedWreckId,
       workTargetId: this.workTargetId,
       navigationTarget: this.navigationTarget,
@@ -244,7 +246,8 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     position: WorldPoint,
     headingRadians: number,
     velocity: WorldPoint,
-    maneuvering?: Partial<ManeuveringShipControls>
+    maneuvering?: Partial<ManeuveringShipControls>,
+    condition?: { readonly shieldHp: number; readonly hullHp: number }
   ): SalvageLocalSpaceSnapshot {
     this.ship.position = clampPoint(position, this.options.field.width, this.options.field.height);
     this.ship.headingRadians = headingRadians;
@@ -255,6 +258,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.ship.angularThrust = maneuvering.angularThrust ?? 0;
       this.ship.lateralThrust = maneuvering.lateralThrust ?? 0;
     }
+    if (condition) this.collisionShields?.syncCombatCondition(condition.shieldHp, condition.hullHp);
     return this.getSnapshot();
   }
 

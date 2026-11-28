@@ -7,6 +7,7 @@ import type {
 import type { EconomyResourceId } from '../../core/economy-types';
 import type { WorldPoint } from '../../core/world-types';
 import type { ShipFlightPerformance } from '../../core/ship-flight-physics';
+import type { LocalSpaceSystemsOptions } from '../local-space/local-space-ship-systems';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { ShipSalvageSetup } from '../ships/ship-salvage-capability';
 import type { SalvageComponentCollector, SalvageResourceCollector } from './salvage-field-service';
@@ -27,7 +28,8 @@ export interface SalvageLocalSpaceService {
     position: WorldPoint,
     headingRadians: number,
     velocity: WorldPoint,
-    maneuvering?: Partial<ManeuveringShipControls>
+    maneuvering?: Partial<ManeuveringShipControls>,
+    condition?: { readonly shieldHp: number; readonly hullHp: number }
   ): SalvageLocalSpaceSnapshot;
   tick(deltaSeconds: number, combatOwnsBodies?: boolean): SalvageLocalSpaceSnapshot;
 }
@@ -50,4 +52,5 @@ export interface SalvageRuntimeOptions {
   readonly scanAvailable?: boolean;
   readonly sensorModifier?: number;
   readonly sensorCrewSkill?: number;
+  readonly systems?: LocalSpaceSystemsOptions;
 }

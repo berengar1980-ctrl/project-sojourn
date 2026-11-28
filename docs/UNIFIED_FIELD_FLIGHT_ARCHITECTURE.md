@@ -364,7 +364,7 @@ dokumentiert. Keine neue zweite Komponenten- oder Crew-Berechnung.
 
 ### F07 – Ein autoritativer physischer Feldzustand
 
-- [ ] F07 Gemeinsamer Feldzustand und einmaliger Tick
+- [x] F07 Gemeinsamer Feldzustand und einmaliger Tick
 
 Kampf ist eine Auftrags-/Taktikänderung innerhalb eines Feldes, kein
 Wechsel in eine unabhängig simulierte physische Kopie. Bestehende native
@@ -539,8 +539,95 @@ Verhaltenstests und Architektur-Tests sind zwingend.
 - F06 ci: PR-Head `f32fc6694c55639fde10b60c120bc097b1b7c0f3`; Quality Gate Run 1980 (`46158033631`) und Career Browser Restart Smoke Run 1195 (`46158033635`) beide erfolgreich. Das Gate bestand Persistenzprüfung, 412/412 Tests, Drei-Tage-Wirtschaftssmoke und Build; der Neustarttest speicherte, lud den Browser neu und setzte fort.
 - F06 loc: gegenüber F05-Commit `7f10aaa9aec04b455a11323939003f7f0718df12`: 127 `src/`-Zeilen hinzugefügt, 100 entfernt, netto +27. Der gemeinsame Resolver umfasst 54 Zeilen; die drei Aufrufer gaben insgesamt 100 Zeilen doppelter Berechnung ab.
 - F06 parity: gleiche Installationen und Crew-Skillwerte durchlaufen dieselben Formeln in Player-, NPC- und Duell-Setups; NPC-Aggression bleibt deren explizite Skillquelle und Drohnen behalten radiale Panzerung. Engineering-Schildstärke wirkt nun auch im Standalone-Duell nach derselben Crew-Formel wie in der Kampagne. Schild-/Hüllenzustand bleibt im vorhandenen Combat-Checkpoint. Schildregeneration bleibt die bestehende lokale Zeitregel; sie wird nicht in den Kampf übertragen oder im Zahlenwert geändert.
+- F07 code: `beginFieldCombatStep` in `field-contact-authority.ts` koordiniert Tick-/Kontaktansprüche für geteilte Feldkörper; `strategic-combat-runtime-snapshot.ts` trennt Beobachter-Snapshots vom Live-Owner. Mining- und Salvage-Services übergeben Ist-Schild und -Hülle an Kampf und zurück. Feld- und Bergungsbrücken spiegeln Pose und entfernte Kampfwracks in den Karriere-Feldowner.
+- F07 removed: unabhängige Kampf-Snapshot-Referenzen auf Live-Körper und Blocker sowie getrennte Step-Claim-Resets wurden durch isolierte Snapshots und die gemeinsame Feld-Step-Grenze ersetzt. Es verbleibt kein zusätzlicher Save-Owner; der Career-Spielstand verwendet die bestehenden Feld- und Combat-Checkpointadapter.
+- F07 test: `tests/combat/field-contact-authority.test.cjs`, `tests/operations/field-tick-scheduling.test.cjs`, `tests/operations/multifield-world-reload.test.cjs`, `tests/persistence/career-field-world-session.test.cjs`, `tests/salvage/salvage-combat-field-return.test.cjs` und `tests/combat/embedded-combat-world-continuity.test.cjs` prüfen Owner-Identität, Tick-Grenze, parallele Felder, Restore und Wrackentfernung.
+- F07 ci: Quality Gate Run 1990 (`46178599268`) und Career Browser Restart Smoke Run 1205 (`46178599193`) auf PR-Head `f068d3bb2d5d42bcdbcfc2514200d5b250e1dfe0` beide erfolgreich. Das Gate bestand Format, Lint, TypeScript, Abhängigkeits-/Persistenzprüfungen, vollständige Testsuite, Drei-Tage-Wirtschaftssmoke und Produktionsbuild. Lokales `npm run check` bestand ebenfalls mit 412/412 Tests; Browser-Smoke prüfte Speichern, Neustart und Fortsetzen.
+- F07 loc: gegenüber F07-Basis `cb8c37b6f4a1dc2879175171ce08e379ecf85e6f`: 176 `src/`-Zeilen hinzugefügt, 51 entfernt, netto +125. Der Zuwachs liegt im entkoppelten Combat-Snapshot, den aktuellen Schild-/Hüllenzuständen und expliziten Owner-Brücken; doppelte Step-Claims und abweichende Zustandsübergaben entfallen.
+- F07 parity: aktive Mining- und Bergungskämpfe sowie Hintergrund- und Parallelduelle teilen Feldkörper und Step-Grenze. Ist-Zustände und Maximal-Kapazitäten bleiben getrennt, zerstörte/geworfene Kampfwracks bleiben entfernt, und der Career-Spielstand erhält bestehende Ressourcen und IDs ohne Schemaänderung.
 
 ## Arbeitslog und Übergabe an neue Chats
+
+- 28.11.2026: F07 begonnen auf `refactor/unified-field-flight-f07`, Basis
+  `cb8c37b6` (PR #410 auf Main). Der Audit fand, dass
+  `runtimeSnapshot()` die Arena-Arrays und deren verschachtelte Positionen,
+  Geschwindigkeiten und Physikobjekte direkt aus dem Combat-Owner zurückgab.
+  Ein beobachtender UI-Snapshot konnte damit den autoritativen Feldzustand
+  verändern. `strategic-combat-runtime-snapshot.ts` gibt Arena-Blocker und
+  Körper nun als getrennte Snapshots zurück; der Verhaltensregressionstest in
+  `tests/combat/duel-map-combat-parity.test.cjs` mutiert Position, beide
+  Geschwindigkeitsvektoren, Schwerpunkt-Offset und Blockerposition und prüft,
+  dass der Combat-Owner unverändert bleibt. Die Step-Grenze setzte bislang
+  `world.advanced` im Flotten-Resolver separat von den Paar-/Actor-Claims
+  zurück. `beginFieldCombatStep()` setzt nun den gemeinsamen Welt-Tick und
+  diese Claims atomar pro Shared-World zurück. Der Verhaltenstest führt zwei
+  unabhängige Flotten in wechselnder Scheduler-Reihenfolge aus und prüft den
+  tatsächlichen Weg eines Feldkörpers über beide Aufrufe: genau ein
+  0,01-s-Schritt je Feld-Step. Parallelduelle prüfen nun die gemeinsame
+  Identität der Live-Körper getrennt von den entkoppelten Beobachter-Snapshots;
+  der Feldkampf-Test fragt nach der Erschöpfung den aktuellen Owner ab statt
+  einen zuvor gespeicherten UI-Snapshot. Restore-Regressionen halten ID,
+  Masse, Schwerpunkt, Trägheitsmoment, Ressourcen und Pose eines Wracks fest.
+  Geänderte Dateien:
+  `src/systems/combat/strategic-combat-runtime-snapshot.ts`,
+  `src/systems/combat/field-contact-authority.ts`,
+  `src/systems/combat/star-map-engagement-fleet-resolution.ts`,
+  `tests/combat/fleet-campaign-scenario.test.cjs`,
+  `tests/combat/parallel-native-duels.test.cjs`,
+  `tests/combat/parallel-native-wreck-escape.test.cjs`,
+  `tests/combat/star-map-engagement.test.cjs`,
+  `tests/combat/field-contact-authority.test.cjs`,
+  `tests/combat/duel-map-combat-parity.test.cjs`,
+  `tests/persistence/career-combat-runtime.test.cjs`,
+  `tests/salvage/salvage-combat-field-return.test.cjs` und dieses Arbeitslog.
+  Alle betroffenen gezielten Tests bestanden. `npm run format`,
+  `npm run check:quick` (412/412) und `npm run build` bestanden; nur der
+  bekannte Vite-Bundlegrößenhinweis bleibt. `git diff --check` ist sauber.
+  Der erste Volltestlauf fand alte Snapshot-Identitätsannahmen; diese wurden
+  mit getrennten Prüfungen auf Live-Owner-Identität und Snapshot-Isolation
+  korrigiert. Branch-CI steht noch aus, da noch nicht gepusht. Kein Commit/PR.
+  F07 bleibt offen: Kampfbeitritt/-ende, unabhängige Felder und vollständiger
+  Restore-/Wrack-Lifecycle sind noch nicht abgenommen. Nächster Schritt:
+  Feldkörper-Übergaben zwischen zivilem Owner und Combat weiter prüfen.
+
+- 28.11.2026: F07-Fortsetzung prüft jetzt auch Schild-/Hüllenzustand beim
+  Mining-Kampfeintritt. Bisher startete der Kampf mit vollen Schilden und der
+  aktuellen Hülle als neuer Maximal-Kapazität; nach Kampfende wurde beides
+  nicht in den Local-Space-Owner zurückgeschrieben. Setup und Combat-Actor
+  führen aktuellen Wert und Maximal-Kapazität nun getrennt. Beim Eintritt wird
+  der tatsächliche Mining-Zustand übernommen, beim normalen oder Boarding-
+  Rückweg in denselben Owner synchronisiert und dort begrenzt. Geprüft durch
+  `tests/local-space/engineering-shield-regeneration.test.cjs`,
+  `tests/combat/duel-map-combat-parity.test.cjs` und
+  `tests/combat/controller-combat-resolution.test.cjs`. Das Career-Schema
+  bleibt unverändert; die Persistenz- und Feature-Paritätsreviews sind ergänzt.
+  Auf lokalem Commit `88ddc730` bestanden Format, Lint, Typprüfung,
+  Architektur-, Persistenz- und Paritätsprüfungen, die vollständige
+  Quick-Suite (412/412) sowie der Produktionsbuild. Der erste Remote-Lauf auf
+  dem vorherigen Zwischenstand scheiterte an der fehlenden
+  Persistenz-Review-Notiz; der Browser-Restart-Smoke bestand. PR #411 bleibt
+  offen, F07 ist weiterhin nicht abgenommen. Branch-Update und erneuter
+  Quality-Gate-Lauf stehen noch aus.
+
+- 28.11.2026: Derselbe Zustandsübergabefehler bestand im Bergungsfeld. Der
+  Bergungs-Local-Space-Service hatte zwar Kollisionsschilde und Hülle, nutzte
+  aber Standardwerte und übergab die Zustände nicht an den Kampf. Er verwendet
+  nun dieselben Runtime-Systemwerte wie die Mining-Karte; beschädigte aktuelle
+  Schild- und Hüllenwerte werden beim Kampfbeitritt und beim normalen oder
+  Boarding-Rückweg synchronisiert. Die Maximalwerte bleiben getrennt und
+  unverändert. Tests decken initiale Maximal-/Istwerte und Rückgabe nach dem
+  Kampf ab. Career-Schema und historische Feature-IDs bleiben unverändert.
+
+- 28.11.2026: F07 Restore-/Wrack-Lifecycle abgeschlossen. Kampfwrack-Entfernungen
+  werden nun während eines aktiven Bergungsduells und nach dessen Ende direkt
+  mit dem Karriere-Feldowner abgeglichen; derselbe Abgleich entfernt in Mining-
+  Feldern Wracks, die nicht mehr in der Combat-Arena leben. Dadurch bleiben
+  geworfene/zerstörte Körper nach Speichern und Restore entfernt. Unveränderte
+  Wracklisten lösen keine unnötige Physik-Invalidierung aus. Regressionen in
+  `tests/persistence/career-field-world-session.test.cjs` prüfen Bergungs- und
+  Mining-Wrackentfernung über Restore. `npm run check` bestanden: Format, Lint,
+  Typprüfung, Abhängigkeits-/Persistenz-Gates, Quick-Suite (412/412) und
+  Produktionsbuild. Der vorhandene Vite-Hinweis zur Bundlegröße bleibt.
 
 - 28.11.2026: F06 gemeinsames Schiffs-Kampfprofil umgesetzt und abgenommen. Player-, NPC- und
   Duell-Setup delegieren Rumpf-/Komponentenwerte, Crew-Kampfwerte, Bewegung,

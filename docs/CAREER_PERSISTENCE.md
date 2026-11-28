@@ -1,5 +1,19 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## F07-Feldkampf-Review (PR #411)
+
+Die F07-Änderungen fügen kein neues Career-Speicherfeld und keine neue
+Checkpoint-Version hinzu. Mining- und Bergungsfeldschilde und -hülle bleiben Laufzeitzustand
+ihres bestehenden Local-Space-Owners. Beim Kampfbeitritt werden aktuelle Werte
+mit unveränderter Maximal-Kapazität an den Combat-Actor übergeben; bei der
+Rückkehr schreibt der Combat-Actor Schild- und Hüllenzustand in denselben
+Owner zurück. Die bestehende persistente Hülle bleibt weiterhin beim
+ShipOperatingService. Asteroidenidentität und Ressourcen bleiben in den
+bestehenden Feld-/Claim-Checkpoint-Adaptern. Kampfwrack-Entfernungen werden
+sofort in den bestehenden Feldowner zurückgespiegelt, damit geworfene oder
+zerstörte Wracks beim nächsten Career-Restore nicht wieder auftauchen. Das
+Save-Schema bleibt unverändert.
+
 ## Status
 
 **Noch kein benutzbarer vollständiger Spielstand.** Diese erste Scheibe legt

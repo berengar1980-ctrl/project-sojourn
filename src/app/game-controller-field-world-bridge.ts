@@ -26,6 +26,8 @@ import {
   type AsteroidFieldRuntime,
 } from '../systems/operations/asteroid-field-world';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
+import type { SalvageField } from '../core/salvage-types';
+import type { SalvageSceneOptions } from './game-controller-salvage-types';
 import {
   registerNpcAsteroidClaim,
   recordNpcAsteroidTheft,
@@ -287,6 +289,14 @@ export function fieldWorldFor(
   return fields;
 }
 
+export function salvageCombatWreckSyncOptions(
+  context: ControllerRuntimeContext
+): Pick<SalvageSceneOptions, 'onLeaveField' | 'onSyncCombatWrecks'> {
+  const sync = (field: SalvageField): void =>
+    fieldWorldFor(context).reconcileCombatWrecks(field.sourceLocationId, field.wrecks);
+  return { onLeaveField: sync, onSyncCombatWrecks: sync };
+}
+
 /** NPC versus NPC duels have one PvP movement authority; mirror those poses
  * into the local world so civilians never freeze at the combat start point.
  */
@@ -400,6 +410,10 @@ export function advanceControllerFieldWorld(
       const bodies = new Map((fieldCombat.arena.asteroids ?? []).map((body) => [body.id, body]));
       syncMiningCombatField(field.instance.asteroids, bodies);
       syncCombatWreckPoses(field, bodies);
+      fieldWorld.reconcileCombatWrecks(
+        field.locationId,
+        field.combatWrecks.filter((wreck) => bodies.has(wreck.id))
+      );
     }
     if (activeCombat) {
       context.state.localSpace?.syncCombatPose(

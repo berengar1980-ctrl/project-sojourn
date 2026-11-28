@@ -75,6 +75,8 @@ export function createCombatant(
   side: StrategicCombatSide,
   arena: StrategicCombatArenaOptions
 ): MutableCombatant {
+  const shieldMaxHp = Math.max(0, setup.shieldMaxHp ?? setup.shieldHp);
+  const hullMaxHp = Math.max(1, setup.hullMaxHp ?? setup.hullHp);
   const configured = side === 'attacker' ? arena.attackerPosition : arena.defenderPosition;
   const startX = configured?.x ?? (side === 'attacker' ? arena.width * 0.28 : arena.width * 0.72);
   const startY = configured?.y ?? arena.height * (side === 'attacker' ? 0.46 : 0.54);
@@ -84,14 +86,14 @@ export function createCombatant(
     side === 'attacker' ? arena.attackerHeadingRadians : arena.defenderHeadingRadians;
   return {
     setup,
-    shieldMaxHp: Math.max(0, setup.shieldHp),
-    hullMaxHp: Math.max(1, setup.hullHp),
+    shieldMaxHp,
+    hullMaxHp,
     shieldHp: Math.max(0, setup.shieldHp),
     hullHp: Math.max(1, setup.hullHp),
     subsystems: {
-      engine: Math.max(1, setup.hullHp),
-      tractor: setup.tractorRangeMeters ? Math.max(1, setup.hullHp) : 0,
-      maximum: Math.max(1, setup.hullHp),
+      engine: hullMaxHp,
+      tractor: setup.tractorRangeMeters ? hullMaxHp : 0,
+      maximum: hullMaxHp,
     },
     cooldowns: setup.weapons.map((_, index) => 0.7 + index * 0.18),
     weaponTelemetry: createWeaponTelemetry({ setup }),

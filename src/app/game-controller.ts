@@ -5,6 +5,7 @@ import {
   advanceControllerFieldWorld,
   fieldEngagementHooks,
   fieldWorldFor,
+  salvageCombatWreckSyncOptions,
 } from './game-controller-field-world-bridge';
 import {
   inspectLegalDockArrival,
@@ -82,7 +83,8 @@ import {
   tickPlayerFuelJourney,
   refuelAtPort,
   emergencyRefuelPlayer,
-  servicedPlayerCombatant,
+  controllerPlayerCombatant,
+  currentPlayerHullHp,
 } from './game-controller-ship-service';
 export type { GameController } from './game-controller-types';
 function mountControllerSwitcher(context: ControllerRuntimeContext): void {
@@ -309,8 +311,7 @@ function mountControllerSalvage(
     location,
     ...(sceneField ? { field: sceneField } : {}),
     ...(sectorEvent ? { sectorEvent } : {}),
-    onLeaveField: (field) =>
-      fieldWorldFor(context).reconcileCombatWrecks(field.sourceLocationId, field.wrecks),
+    ...salvageCombatWreckSyncOptions(context),
     economy: economy.salvage,
     npcEconomy: economy.npcs,
     sectorNpcs: economy.sectorNpcs.npcs,
@@ -320,6 +321,7 @@ function mountControllerSalvage(
     player: economy.trade.player,
     componentInventory: economy.components,
     runtimeOptions: controllerShipRuntimeOptions(context, state.activeShip),
+    currentHullHp: currentPlayerHullHp(context),
     log: context.systemLog,
     audio: context.audio,
     selectedNpcId: state.selectedNpcId,
@@ -397,7 +399,6 @@ function tickController(context: ControllerRuntimeContext, deltaSeconds: number)
     mountControllerStarMap(context);
   }
 }
-
 function mountInitialScene(context: ControllerRuntimeContext, options: GameControllerOptions) {
   const exercise = options.fieldExercise;
   if (!exercise) return mountControllerStarMap(context);
@@ -436,8 +437,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     mayInterceptPlayer: () =>
       state.mode === 'star-map' && !state.combatResultPending && state.combatReengageSeconds <= 0,
     getPlayerShip: () => state.activeShip,
-    getPlayerCombatant: () =>
-      servicedPlayerCombatant(state.activeShip, crew, loadouts, shipOperations),
+    getPlayerCombatant: () => controllerPlayerCombatant(state, crew, loadouts, shipOperations),
     log: (message) => systemLog.write(message),
   });
   if (saved?.combat) {

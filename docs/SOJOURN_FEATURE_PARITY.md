@@ -2263,3 +2263,13 @@ Integrations- und Migrationsprüfungen in
 `tests/persistence/career-local-pirate-checkpoint.test.cjs`,
 `tests/persistence/career-npc-checkpoint.test.cjs` und
 `tests/persistence/career-security-drone.test.cjs`.
+
+## Review-Log (2026-11-28): F07 – gemeinsamer Feldzustand
+
+Keine Statusänderung an den historischen Voidbound-Feature-IDs. F07 erhält
+die bestehenden nativen 1vs1- und FleetCombat-Abläufe und vereinheitlicht
+den autoritativen physischen Feldzustand. Beschädigte Mining- und
+Bergungsschilde sowie Hüllen gehen mit unveränderter Maximal-Kapazität in den
+Combat-Actor über und bei Kampfende zurück an denselben Local-Space-Owner. Die
+F07-Abnahme bleibt offen, bis parallele Feldkontakte, Asteroidenzustand und
+alle Kampfgrenzen vollständig geprüft sind.

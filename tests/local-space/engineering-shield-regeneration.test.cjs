@@ -92,4 +92,11 @@ assert(
   'collapsed shields must resume the base Voidbound regeneration after seven seconds'
 );
 
+systems.syncCombatCondition(17, 63);
+assert.equal(systems.snapshot().shield.currentHp, 17);
+assert.equal(systems.snapshot().hull.currentHp, 63);
+systems.syncCombatCondition(1000, -20);
+assert.equal(systems.snapshot().shield.currentHp, 100, 'combat return clamps shield to capacity');
+assert.equal(systems.snapshot().hull.currentHp, 0, 'combat return clamps hull to zero');
+
 console.log('PASS engineering skill drives Voidbound shield regeneration and recovery locks');

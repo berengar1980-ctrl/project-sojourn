@@ -25,7 +25,8 @@ export interface LocalSpaceService {
     position: WorldPoint,
     headingRadians: number,
     velocity: WorldPoint,
-    maneuvering?: Partial<ManeuveringShipControls>
+    maneuvering?: Partial<ManeuveringShipControls>,
+    condition?: { readonly shieldHp: number; readonly hullHp: number }
   ): LocalSpaceSnapshot;
   tickCombatEnvironment(deltaSeconds: number): LocalSpaceSnapshot;
   tick(deltaSeconds: number, combatOwnsBodies?: boolean): LocalSpaceSnapshot;

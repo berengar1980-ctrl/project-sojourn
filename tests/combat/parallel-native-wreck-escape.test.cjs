@@ -67,8 +67,9 @@ assert.equal(wrecks.length, 1, 'a destroyed ship turns into one persistent real 
 assert.equal(wrecks[0].kind, 'resource', 'wrecks must block routes and resist impacts');
 assert(wrecks[0].combatWreckVariant, 'the actual salvage wreck mesh is selected');
 assert(wrecks[0].collisionRadius > 0, 'the wreck remains a physical obstacle');
+const liveWreck = fleet.duels[0].getArena().asteroids.find((rock) => rock.id === 'fleet-wreck:b-2');
 assert(
-  state.duels[1].arena.asteroids.includes(wrecks[0]),
+  fleet.duels[1].getArena().asteroids.includes(liveWreck),
   'all parallel duels must share one physical wreck rather than making duplicates'
 );
 const visibility = nativeFleetVisibility(

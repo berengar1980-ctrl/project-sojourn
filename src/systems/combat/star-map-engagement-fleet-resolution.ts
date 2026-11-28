@@ -11,7 +11,7 @@ import type { SectorNpcState } from '../../core/npc-types';
 import type { BoardingOutcome } from '../../core/boarding-types';
 import { settleNpcCombatPirateLoot } from './npc-combatant-setup';
 import type { EngagementRuntime } from './star-map-engagement-runtime-types';
-import { registerFieldCombatActors, resetFieldContactStep } from './field-contact-authority';
+import { beginFieldCombatStep, registerFieldCombatActors } from './field-contact-authority';
 
 function fieldCombatServices(runtime: EngagementRuntime, locationId: string, seed: number) {
   const services: CareerFleetEncounter[] = [];
@@ -124,8 +124,7 @@ export function resetFieldCombatSteps(runtime: EngagementRuntime): void {
     if (!world) continue;
     if (!reset.has(world)) {
       reset.add(world);
-      world.advanced = false;
-      resetFieldContactStep(world);
+      beginFieldCombatStep(world);
     }
     registerFieldCombatActors(world, encounter.fleet.fieldActors(), (id) =>
       encounter.fleet.hasEscaped(id)

@@ -20,6 +20,7 @@ export interface SalvageSceneController {
   body(id: string): { position: WorldPoint; headingRadians: number; speed: number } | undefined;
   attackNpc(id: string, playerInitiated?: boolean): void;
   getField(): SalvageField;
+  getCombatCondition(): { readonly shieldHp: number; readonly hullHp: number } | undefined;
   beginDistressTow(event: SectorSalvageEvent): void;
   canAttachDistressTow(): boolean;
   updateSectorEvent(event: SectorSalvageEvent | null): void;
@@ -42,6 +43,7 @@ export interface SalvageSceneOptions {
   readonly player: PlayerEconomyState;
   readonly componentInventory: ShipComponentInventoryService;
   readonly runtimeOptions?: ShipRuntimeOptions;
+  readonly currentHullHp?: number;
   readonly log: SystemLogService;
   readonly audio: GameAudioService;
   readonly onReturnToStarMap: () => void;
@@ -81,6 +83,7 @@ export interface SalvageSceneOptions {
   readonly field?: SalvageField;
   readonly playerStart?: WorldPoint;
   readonly spawnPositions?: ReadonlyMap<string, WorldPoint>;
+  readonly onSyncCombatWrecks?: (field: SalvageField) => void;
   readonly onLeaveField?: (field: SalvageField) => void;
   readonly sectorEvent?: SectorSalvageEvent | null;
   readonly onDiagnoseDistress?: (eventId: string) => void;

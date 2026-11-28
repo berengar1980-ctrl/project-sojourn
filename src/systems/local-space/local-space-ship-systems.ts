@@ -32,6 +32,7 @@ export interface LocalSpaceShipSystems {
   readonly sensorCrewSkill: number;
   snapshot(): ShipSystemsSnapshot;
   advance(deltaSeconds: number): void;
+  syncCombatCondition(shieldHp: number, hullHp: number): void;
   damageHullFraction(fraction: number): number;
   applyCollision(collision: ShieldCollisionImpact): void;
 }
@@ -93,6 +94,12 @@ export function createLocalSpaceShipSystems(
           shield.currentHp + 0.4 * shieldRegenMultiplier * regenSeconds
         );
       }
+    },
+
+    syncCombatCondition(shieldHp, hullHp) {
+      shield.currentHp = Math.max(0, Math.min(shield.maxHp, shieldHp));
+      hull.currentHp = Math.max(0, Math.min(hull.maxHp, hullHp));
+      shieldRegenBlockedSeconds = 0;
     },
 
     damageHullFraction(fraction) {
