@@ -2,12 +2,8 @@ import type { WorldPoint } from '../../core/world-types';
 import type { LocalShipState } from '../../core/local-space-types';
 import { seededLocalGate } from '../../core/local-space-exit';
 import type { SalvageField, SalvageWreck } from '../../core/salvage-types';
-import {
-  planPointRoute,
-  type RouteObstacle,
-  withinWorkRange,
-  workPointFromDirection,
-} from '../local-space/local-space-navigation';
+import { planPointRoute, type RouteObstacle } from '../local-space/local-space-navigation';
+import { withinWorkRange, workPointFromDirection } from '../local-space/local-space-work-geometry';
 import { salvageFieldPhysicsBodies } from './salvage-container-motion';
 import {
   fieldTrafficObstacles,

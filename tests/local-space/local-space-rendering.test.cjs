@@ -8,6 +8,8 @@ const path = require('path');
 
 const root = path.resolve(__dirname, '../..');
 const renderer = readModuleSource(root, 'src/ui/local-space/local-space-renderer.ts');
+const shipSprite = readModuleSource(root, 'src/ui/ships/field-ship-sprite.ts');
+const combatShip = readModuleSource(root, 'src/ui/combat/combat-ship-detail-renderer.ts');
 const fieldThrust = readModuleSource(root, 'src/ui/combat/embedded-combat-thrusters.ts');
 const effects = fs.readFileSync(
   path.join(root, 'src/ui/local-space/mining-effects-renderer.ts'),
@@ -183,7 +185,9 @@ assert(
   shieldImpact.includes('projectShieldGeometry'),
   'shield impacts must use shared ship projection'
 );
-assert(renderer.includes('spriteDrawOffset'), 'ship sprite must use shared pivot projection');
+assert(renderer.includes('drawFieldShipSprite('), 'field ship body must use the shared painter');
+assert(shipSprite.includes('spriteDrawOffset'), 'shared ship painter must use pivot projection');
+assert(combatShip.includes('drawFieldShipSprite('), 'combat ship body must use the shared painter');
 assert(renderer.includes("asteroid.kind === 'debris'"), 'renderer must distinguish small debris');
 assert(
   renderer.includes('point.x < -cullPadding'),

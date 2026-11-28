@@ -892,8 +892,34 @@ konkrete Differenz dokumentieren, nicht verdeckt alte Unterschiede bewahren.
 Spieler- und NPC-Mining sowie Spieler- und NPC-Bergung delegieren ihre lokalen
 Arbeitsabstände und Zielpunkte an `workSurfaceDistance`,
 `workPointFromDirection` und `withinWorkRange` in
-`local-space-navigation.ts`. Die bestehenden Radius-, Standoff- und
+`local-space-work-geometry.ts`. Der Navigationsplaner verwendet dieselben
+Arbeitsdistanz- und Anflugpunktfunktionen. Die bestehenden Radius-, Standoff- und
 Diagnose-Toleranzwerte bleiben erhalten. Das beseitigt doppelte
-Geometrieformeln; der F08-Haken bleibt offen, bis Leistung, Zug-/Schlepp-
-Constraints und die Darstellung über Combat und normales lokales Spiel
-abgenommen sind.
+Geometrieformeln. Für die Darstellung verwenden normales lokales Spiel und
+Combat nun denselben `drawFieldShipSprite`-Pfad für Schiffskörper, Licht,
+Hardpoint-Offset und den Sprite-Lade-Fallback. NPC- und Spielerschiffe im
+normalen Feld sowie native Combat-Schiffe delegieren an diesen Renderer;
+Kampfzustands-Alpha, Thruster, Schilde, Schadensfeedback und Szenen-Overlays
+bleiben getrennte Darstellungsparameter. `tests/ui/field-combat-ship-sprite-parity.test.cjs`
+vergleicht die Zeichenaufrufe für geladenen Sprite und Lade-Fallback. Damit ist eine weitere konkrete
+Körperdarstellungs-Doppelung entfernt, aber die Darstellung insgesamt noch
+nicht abgenommen. Der F08-Haken bleibt offen, bis Leistung, Zug-/Schlepp-
+Constraints, Scan-/Arbeits-Effekte, Zoom und alle betroffenen Szenen
+einschließlich Combat und normalem lokalem Spiel verglichen sind.
+
+F08-Fortsetzung, 28.11.2026, Branch `refactor/unified-field-flight-f08`, PR #413:
+Der erste Quality-Gate-Lauf auf PR-Head `695d1919` schlug beim bestehenden
+Architekturtest fehl, weil `local-space-navigation.ts` durch die neuen Helfer
+über 500 Zeilen wuchs; die übrigen 411 Tests bestanden. Die Geometrie liegt nun
+in `local-space-work-geometry.ts`, im Navigationsmodul verbleiben 473 Zeilen.
+Zusätzlich verwenden lokale Spieler-/NPC-Schiffe und native Combat-Schiffe
+`drawFieldShipSprite` für Sprite, Pivot-Offset, Beleuchtung und Lade-Fallback.
+`tests/ui/field-combat-ship-sprite-parity.test.cjs` vergleicht beide echten
+Zeichenaufrufe; vorhandene Rendering-Verträge wurden auf den neuen gemeinsamen
+Eigentümer umgestellt. Arbeits- und Kampf-Overlays bleiben getrennte Policies.
+Quellenänderung dieses Teilschritts: 64 Zeilen hinzugefügt, 91 entfernt,
+netto -27 `src/`-Zeilen. Lokal bestanden `npm run check:quick` mit 413/413
+Tests und `npm run build`; `git diff --check` ist sauber. Der Build meldet die
+bereits bestehende Vite-Warnung zum 1,22-MB-Bundle. Die CI-Prüfung des
+aktualisierten PR-Heads steht noch aus. Nächster Schritt: CI auf dem neuen Head,
+danach Arbeitszyklen/Leistung und Zug-/Schlepp-Constraints untersuchen.

@@ -20,7 +20,7 @@ import {
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { MiningEventCheckpoint } from '../local-space/mining-event-checkpoint';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
-import { workPointFromDirection } from '../local-space/local-space-navigation';
+import { workPointFromDirection } from '../local-space/local-space-work-geometry';
 
 export type LocalNpcMiningPhase = 'entering' | 'approaching' | 'scanning' | 'mining' | 'exiting';
 

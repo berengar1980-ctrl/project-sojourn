@@ -1706,9 +1706,13 @@ Checkpoint-Felder und keine Save-Migration.
 
 ## F08 – Gemeinsame lokale Arbeitsgeometrie (Teilschritt)
 
-`workSurfaceDistance`, `workPointFromDirection` und `withinWorkRange` sind
+`src/systems/local-space/local-space-work-geometry.ts` mit
+`workSurfaceDistance`, `workPointFromDirection` und `withinWorkRange` enthält
 zustandslose Geometrie für Arbeitspositionen. Spieler- und NPC-Mining sowie
 Spieler- und NPC-Bergung verwenden dieselbe Berechnung für Oberflächenabstand
 und Reichweitenprüfung. Zielradius, Standoff und Toleranz bleiben fachliche
 Parameter. Die Funktionen besitzen keinen eigenen Zustand; es gibt keine
-Änderung am Career-Snapshot, an Checkpoints oder am Save-Schema.
+Änderung am Career-Snapshot, an Checkpoints oder am Save-Schema. Der gemeinsame
+Schiffskörper-Renderer unter `src/ui/ships/field-ship-sprite.ts` zeichnet nur
+Canvas-Pixel aus dem existierenden View-/Combat-Zustand und besitzt ebenfalls
+keinen persistierbaren Zustand.

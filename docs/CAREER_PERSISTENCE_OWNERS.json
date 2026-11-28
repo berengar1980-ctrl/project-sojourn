@@ -287,6 +287,10 @@
       "mode": "derived",
       "reason": "Pure shared route geometry and flank search; waypoint commitment remains on existing ship state and no checkpoint authority is introduced."
     },
+    "src/systems/local-space/local-space-work-geometry.ts": {
+      "mode": "derived",
+      "reason": "Pure worksite distance, approach-point, and range geometry shared by player and NPC mining and salvage; no independent state or checkpoint."
+    },
     "src/systems/local-space/local-space-wreck-navigation.ts": {
       "mode": "derived",
       "reason": "Builds local route planning options from current asteroid and saved wreck physics; the helper holds no independent state or checkpoint."

@@ -1,7 +1,8 @@
 import type { ShipHardpoints } from '../../core/ship-types';
 import type { CombatMineSnapshot } from '../../systems/combat/strategic-combat-service';
-import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
+import { drawFieldShipSprite } from '../ships/field-ship-sprite';
 
 interface Point {
   readonly x: number;
@@ -33,7 +34,7 @@ export function drawCombatMineMarker(
   context.restore();
 }
 
-/** Existing ship silhouette and lighting, extracted unchanged from the main renderer. */
+/** Combat and field scenes share the same ship sprite, hardpoint offset, and lighting. */
 export function drawCombatShipBody(
   context: CanvasRenderingContext2D,
   geometry: ShipScreenGeometry,
@@ -42,35 +43,7 @@ export function drawCombatShipBody(
   hardpoints: ShipHardpoints | undefined,
   lighting: ShipLightingRenderer
 ): void {
-  context.save();
-  context.translate(geometry.center.x, geometry.center.y);
-  context.rotate(geometry.angle);
-  context.globalAlpha = hullRatio <= 0 ? 0.28 : 1;
-  if (image && image.complete && image.naturalWidth > 0 && hardpoints) {
-    const offset = spriteDrawOffset(hardpoints, geometry);
-    lighting.draw(context, {
-      image,
-      width: geometry.width,
-      height: geometry.height,
-      angle: geometry.angle,
-      light: { x: -0.72, y: -0.56 },
-      offsetX: offset.x,
-      offsetY: offset.y,
-      directionalStrength: 2.05,
-    });
-  } else if (image && image.complete && image.naturalWidth > 0) {
-    context.drawImage(
-      image,
-      -geometry.width / 2,
-      -geometry.height / 2,
-      geometry.width,
-      geometry.height
-    );
-  } else {
-    context.fillStyle = '#a4b2ba';
-    context.fillRect(-geometry.width / 2, -geometry.height / 2, geometry.width, geometry.height);
-  }
-  context.restore();
+  drawFieldShipSprite(context, lighting, image, hardpoints, geometry, '#a4b2ba', hullRatio);
 }
 
 export function drawCombatShipCaption(

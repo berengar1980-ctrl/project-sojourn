@@ -6,7 +6,7 @@ import type { SectorNpcState } from '../../core/npc-types';
 import type { SalvageField, SalvageWreck } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
 import { getShipDefinition, resolveShipRuntimeSetup, stationFactor } from '../ships';
-import { workPointFromDirection } from '../local-space/local-space-navigation';
+import { workPointFromDirection } from '../local-space/local-space-work-geometry';
 
 export const APPROACH_DISTANCE = 120;
 export const FLIGHT_SPEED = 82;

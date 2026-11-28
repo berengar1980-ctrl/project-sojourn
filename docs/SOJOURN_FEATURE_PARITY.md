@@ -2287,7 +2287,14 @@ Schiffsfunktionen oder Karriereausrüstung hinzu. Die Slot-Zuordnung ist durch
 
 **Keine Statusänderung** an den historischen Feature-IDs. Spieler- und
 NPC-Mining sowie Spieler- und NPC-Bergung verwenden nun dieselbe reine
-Berechnung für Arbeitsabstände, Anflugpunkte und Reichweiten. Die vorhandenen
+Berechnung in `local-space-work-geometry.ts` für Arbeitsabstände, Anflugpunkte
+und Reichweiten. Die vorhandenen
 Werkzeug-/Ereignisregeln sowie Mining-Oberflächenabstand, Bergungs-Standoff und
-die Diagnose-Reichweite bleiben als Parameter erhalten. Weitere F08-Arbeit an
-Arbeitsleistung, Zug-/Schleppphysik und Darstellung ist noch offen.
+die Diagnose-Reichweite bleiben als Parameter erhalten. Normales lokales Spiel
+und Combat teilen jetzt außerdem denselben Schiffs-Sprite-/Licht-/Hardpoint-
+Renderer. Unterschiede durch Combat-Zustand, Thruster, Schilde und Overlays
+bleiben sichtbar und bewusst parametriert. Dies entfernt keine Gameplay- oder
+Missionseffekte. `tests/ui/field-combat-ship-sprite-parity.test.cjs` vergleicht
+die tatsächlichen gemeinsamen Zeichenaufrufe einschließlich des Sprite-
+Lade-Fallbacks. Weitere F08-Arbeit an Arbeitsleistung, Zug-/Schleppphysik,
+Scan-/Arbeits-Effekten und Szenen-/Zoom-Parität ist noch offen.
