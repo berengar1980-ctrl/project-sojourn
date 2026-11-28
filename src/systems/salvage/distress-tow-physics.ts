@@ -1,4 +1,5 @@
 import type { WorldPoint } from '../../core/world-types';
+import { tetherAxis } from '../../core/tether-geometry';
 
 export interface DistressTowState {
   readonly position: WorldPoint;
@@ -42,18 +43,14 @@ function advanceTowStep(
     x: ship.x - Math.cos(heading) * 70,
     y: ship.y - Math.sin(heading) * 70,
   };
-  const dx = stern.x - state.position.x;
-  const dy = stern.y - state.position.y;
-  const length = Math.max(0.001, Math.hypot(dx, dy));
-  const nx = dx / length;
-  const ny = dy / length;
-  const extension = Math.max(0, length - state.cableLength);
-  const radialVelocity = state.velocity.x * nx + state.velocity.y * ny;
+  const tether = tetherAxis(state.position, stern);
+  const extension = Math.max(0, tether.distance - state.cableLength);
+  const radialVelocity = state.velocity.x * tether.normal.x + state.velocity.y * tether.normal.y;
   const tensionForce = Math.max(0, Math.min(620, extension * 3.4 - radialVelocity * 1.6));
   const drag = Math.exp(-0.22 * dt);
   const velocity = {
-    x: (state.velocity.x + nx * tensionForce * dt) * drag,
-    y: (state.velocity.y + ny * tensionForce * dt) * drag,
+    x: (state.velocity.x + tether.normal.x * tensionForce * dt) * drag,
+    y: (state.velocity.y + tether.normal.y * tensionForce * dt) * drag,
   };
   const position = {
     x: state.position.x + velocity.x * dt,

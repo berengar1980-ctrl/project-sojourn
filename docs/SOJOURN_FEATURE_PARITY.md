@@ -2308,5 +2308,7 @@ verwenden nun ebenfalls die gemeinsame Zyklus- und Ertragsrundung. Beim NPC
 bestimmen das installierte Mining-Modul, die physischen Laser und der
 Crewfortschritt Zyklusdauer und Menge; Tests vergleichen den ersten echten
 Förderzyklus und die angeforderte Menge. Weitere F08-Arbeit an
-Zug-/Schlepp-/Andock-Constraints, Scan-/Arbeits-Effekten und Szenen-/Zoom-
-Parität ist noch offen.
+Zug-/Schlepppfade teilen jetzt `tetherAxis` für Tether-Richtung und Abstand;
+die unterschiedlichen Kraft-, Trägheits- und Dockingregeln bleiben unverändert.
+Weitere F08-Arbeit an Constraint-Parität, Scan-/Arbeits-Effekten und
+Szenen-/Zoom-Parität ist noch offen.

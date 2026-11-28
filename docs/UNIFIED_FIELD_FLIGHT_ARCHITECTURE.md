@@ -951,3 +951,18 @@ bestanden mit 413/413 Tests; `npm run build`, `npm run format:check` und
 `git diff --check` bestanden ebenfalls. Der Build weist weiterhin auf das
 bereits bestehende 1,22-MB-JS-Bundle hin. CI für den Mining-Commit steht nach
 Veröffentlichung noch aus.
+
+Fortsetzung: Distress-Schleppung und Combat-Greifhaken verwenden nun
+`core/tether-geometry.ts` für denselben Kabelvektor und dieselbe
+Mindestdistanz. Die tatsächlichen Schleppkräfte auf Wracks, symmetrischen
+Grapple-Impulse auf zwei Schiffe, Seilverkürzung und Dockinggrenzen bleiben
+unterschiedliche Mechanikparameter. Bestehende Tests prüfen weiter Trägheit,
+Tension, Impulserhaltung und Andockverhalten; neue direkte Geometrieassertions
+liegen in denselben Testpfaden. Das Save-Owner-Register führt die Mining-
+Berechnungshelfer als abgeleitet und zustandslos; die reine Core-Tethergeometrie
+besitzt ebenfalls keinen Checkpoint. Der vorherige Mining-PR-Head `97f52dc4`
+scheiterte ausschließlich an den fehlenden Mining-Einträgen im Owner-Register.
+Diese sind nun ergänzt. Für den aktuellen lokalen Stand bestehen
+Persistenzprüfung, `npm run check:quick` (413/413), Build, Formatprüfung und
+`git diff --check`. Die CI des aktualisierten Commits steht nach
+Veröffentlichung noch aus.

@@ -6,6 +6,7 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
+const tetherGeometry = loadStandaloneTypeScriptModule(root, 'src/core/tether-geometry.ts');
 const {
   createDistressTowState,
   advanceDistressTow,
@@ -14,6 +15,10 @@ const {
   DISTRESS_TOW_ATTACH_RANGE,
 } = loadStandaloneTypeScriptModule(root, 'src/systems/salvage/distress-tow-physics.ts');
 assert.equal(DISTRESS_TOW_ATTACH_RANGE, 320);
+assert.deepEqual(tetherGeometry.tetherAxis({ x: 10, y: 5 }, { x: 10, y: 15 }), {
+  distance: 10,
+  normal: { x: 0, y: 1 },
+});
 assert.equal(distressTowWithinRange({ x: 0, y: 0 }, { x: 320, y: 0 }), true);
 assert.equal(distressTowWithinRange({ x: 0, y: 0 }, { x: 321, y: 0 }), false);
 assert.equal(distressTowWithinRange({ x: 0, y: 0 }, { x: 0, y: 1900 }), false);

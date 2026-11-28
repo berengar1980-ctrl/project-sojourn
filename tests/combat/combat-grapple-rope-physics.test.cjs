@@ -5,6 +5,7 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
+const tetherGeometry = loadStandaloneTypeScriptModule(root, 'src/core/tether-geometry.ts');
 const { fireCombatGrapple, advanceCombatGrapple } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/combat/combat-grapple-service.ts'
@@ -20,6 +21,10 @@ const { createStrategicCombatService } = loadStandaloneTypeScriptModule(
 
 const sourcePoint = { x: 300, y: 400 };
 const targetPoint = { x: 900, y: 400 };
+assert.deepEqual(tetherGeometry.tetherAxis(sourcePoint, targetPoint), {
+  distance: 600,
+  normal: { x: 1, y: 0 },
+});
 const hook = fireCombatGrapple('attacker', sourcePoint, targetPoint, 0, 100, 100, false, () => 0);
 assert(hook && hook.success);
 const attached = advanceCombatGrapple(hook, sourcePoint, targetPoint, 0.65);

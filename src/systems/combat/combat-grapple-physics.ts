@@ -1,5 +1,6 @@
 import type { CombatGrapple, MutableCombatant } from './strategic-combat-types';
 import { shipContact } from './combat-ship-contact-geometry';
+import { tetherAxis } from '../../core/tether-geometry';
 
 const DOCKING_CLEARANCE = 4;
 
@@ -34,11 +35,9 @@ export function advanceCombatGrappleTether(
 ): CombatGrapple {
   if (!grapple.success || !grapple.resolved || deltaSeconds <= 0) return grapple;
 
-  const dx = target.position.x - source.position.x;
-  const dy = target.position.y - source.position.y;
-  const separation = Math.max(0.001, Math.hypot(dx, dy));
-  const normalX = dx / separation;
-  const normalY = dy / separation;
+  const tether = tetherAxis(source.position, target.position);
+  const separation = tether.distance;
+  const { x: normalX, y: normalY } = tether.normal;
   const tractorAssisted =
     source.hullHp > 0 &&
     source.subsystems.tractor > 0 &&
