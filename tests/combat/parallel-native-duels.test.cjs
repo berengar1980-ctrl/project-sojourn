@@ -56,8 +56,26 @@ assert.deepEqual(
 );
 assert.equal(view.elapsedSeconds, 0);
 assert.notStrictEqual(view.duels[0].arena.asteroids, arena.asteroids);
-assert.strictEqual(view.duels[0].arena.asteroids, view.duels[1].arena.asteroids);
-assert.strictEqual(view.duels[0].arena.asteroids[0], arena.asteroids[0]);
+assert.strictEqual(
+  world.duels[0].getArena().asteroids,
+  world.duels[1].getArena().asteroids,
+  'parallel duels share one live asteroid array'
+);
+assert.strictEqual(
+  world.duels[0].getArena().asteroids[0],
+  world.duels[1].getArena().asteroids[0],
+  'parallel duels share one live physical body'
+);
+assert.notStrictEqual(
+  view.duels[0].arena.asteroids[0],
+  world.duels[0].getArena().asteroids[0],
+  'observed asteroid state is detached from its live owner'
+);
+assert.notStrictEqual(
+  view.duels[0].arena.asteroids[0],
+  view.duels[1].arena.asteroids[0],
+  'duel views do not alias mutable asteroid snapshots'
+);
 assert.equal(new Set(view.duels.flatMap((duel) => [duel.attacker.id, duel.defender.id])).size, 4);
 
 let bystanders = [];

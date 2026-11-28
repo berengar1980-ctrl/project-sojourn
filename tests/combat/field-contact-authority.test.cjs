@@ -34,7 +34,29 @@ function entry(id, team, x, y) {
   };
 }
 
-const field = { asteroids: [], removedIds: new Set(), advanced: false };
+const field = {
+  asteroids: [
+    {
+      id: 'shared-rock',
+      kind: 'resource',
+      routeBlocking: true,
+      position: { x: 3500, y: 2200 },
+      velocity: { x: 20, y: 0 },
+      angularVelocity: 0,
+      physics: {
+        mass: 100,
+        centerOfMassOffset: { x: 0, y: 0 },
+        velocity: { x: 20, y: 0 },
+        angularVelocity: 0,
+        momentOfInertia: 5000,
+      },
+      radius: 10,
+      rotation: 0,
+    },
+  ],
+  removedIds: new Set(),
+  advanced: false,
+};
 const arena = { width: 4200, height: 2600, fieldWorld: field, obstacles: [] };
 const first = createParallelNativeDuels(
   [entry('a', 'a', 1000, 1000), entry('b', 'b', 2200, 1000)],
@@ -51,7 +73,7 @@ const c = second.getActor('c');
 a.position = { x: 1000, y: 1000 };
 c.position = { x: 1010, y: 1000 };
 const before = { ...c.position };
-authority.resetFieldContactStep(field);
+authority.beginFieldCombatStep(field);
 authority.registerFieldCombatActors(field, first.fieldActors(), (id) => first.hasEscaped(id));
 authority.registerFieldCombatActors(field, second.fieldActors(), (id) => second.hasEscaped(id));
 assert.equal(authority.fieldCombatActors(field).size, 4);
@@ -87,25 +109,27 @@ assert.equal(second.getSnapshot().elapsedSeconds, 0.01);
 c.hullHp = 0;
 assert(!authority.fieldCombatActors(field).has('c'));
 assert(authority.fieldCombatOwnedIds(field).has('c'), 'stale field mirrors must stay excluded');
-authority.resetFieldContactStep(field);
+authority.beginFieldCombatStep(field);
 assert.equal(authority.fieldCombatActors(field).size, 0);
 assert(authority.claimFieldContact(field, 'a', 'c'));
 const other = { ...field };
 assert(!authority.hasFieldContactStep(other));
-authority.resetFieldContactStep(other);
+authority.beginFieldCombatStep(other);
 assert(authority.claimFieldContact(other, 'a', 'c'));
 // Repeated contested pairs in both scheduler orders must still have a single
 // contact claim per step. Every new step admits the same physical pair again.
 for (let index = 0; index < 20; index++) {
-  authority.resetFieldContactStep(field);
-  field.advanced = false;
+  authority.beginFieldCombatStep(field);
   c.hullHp = 3000;
   a.position = { x: 1000, y: 1000 };
   c.position = { x: 1010, y: 1000 };
   authority.registerFieldCombatActors(field, first.fieldActors(), (id) => first.hasEscaped(id));
   authority.registerFieldCombatActors(field, second.fieldActors(), (id) => second.hasEscaped(id));
   const order = index % 2 === 0 ? [first, second] : [second, first];
+  const rockXBefore = field.asteroids[0].position.x;
   for (const fleet of order) fleet.advance(0.01);
+  assert.equal(field.asteroids[0].position.x, rockXBefore + 0.2);
+  assert.equal(field.advanced, true, 'shared field body advances once per combat step');
   assert.equal(authority.claimFieldContact(field, 'a', 'c'), false);
   assert(Math.abs(first.getSnapshot().elapsedSeconds - (index + 2) * 0.01) < 1e-9);
   assert(Math.abs(second.getSnapshot().elapsedSeconds - (index + 2) * 0.01) < 1e-9);

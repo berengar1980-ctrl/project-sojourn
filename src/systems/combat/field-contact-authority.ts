@@ -31,7 +31,9 @@ export function claimContactPair(pairs: Set<string>, first: string, second: stri
   return true;
 }
 
-export function resetFieldContactStep(world: SharedFieldCombatWorld): void {
+/** Start one authoritative field step and clear its actor/contact claims. */
+export function beginFieldCombatStep(world: SharedFieldCombatWorld): void {
+  world.advanced = false;
   const entry = step(world);
   entry.sources.clear();
   entry.claimed.clear();

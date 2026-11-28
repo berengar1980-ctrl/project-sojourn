@@ -3,6 +3,27 @@ import { snapshot, distance } from './strategic-combat-geometry';
 import { runtimeEnemy } from './strategic-combat-runtime';
 import { mineDetection } from './strategic-combat-movement';
 
+function snapshotArenaAsteroid(
+  rock: NonNullable<StrategicCombatRuntime['arena']['asteroids']>[number]
+) {
+  return {
+    ...rock,
+    position: { ...rock.position },
+    velocity: { ...rock.velocity },
+    ...(rock.physics
+      ? {
+          physics: {
+            ...rock.physics,
+            centerOfMassOffset: { ...rock.physics.centerOfMassOffset },
+            velocity: { ...rock.physics.velocity },
+          },
+        }
+      : {}),
+    ...(rock.rotation3d ? { rotation3d: { ...rock.rotation3d } } : {}),
+    ...(rock.spin3d ? { spin3d: { ...rock.spin3d } } : {}),
+  };
+}
+
 export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicCombatSnapshot {
   const escapeGate =
     runtime.attacker.escapeGate ?? runtime.defender.escapeGate ?? runtime.arena.exitPoint!;
@@ -87,8 +108,11 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
     arena: {
       width: runtime.arena.width,
       height: runtime.arena.height,
-      obstacles: runtime.arena.obstacles ?? [],
-      asteroids: runtime.arena.asteroids ?? [],
+      obstacles: (runtime.arena.obstacles ?? []).map((obstacle) => ({
+        ...obstacle,
+        position: { ...obstacle.position },
+      })),
+      asteroids: (runtime.arena.asteroids ?? []).map(snapshotArenaAsteroid),
       ...(runtime.arena.backdropSeed !== undefined
         ? { backdropSeed: runtime.arena.backdropSeed }
         : {}),

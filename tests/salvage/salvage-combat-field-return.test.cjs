@@ -8,6 +8,7 @@ const load = (name) => loadStandaloneTypeScriptModule(root, name);
 
 const { generateSalvageField } = load('src/systems/salvage/salvage-field-generator.ts');
 const { salvageFieldCombatArena } = load('src/systems/combat/field-combat-arena.ts');
+const { salvageFieldPhysicsBodies } = load('src/systems/salvage/salvage-container-motion.ts');
 const { finishSalvageCombat } = load('src/app/game-controller-salvage-combat-return.ts');
 
 const field = generateSalvageField('wreck-test', 4242, 2);
@@ -16,6 +17,10 @@ const container = field.wrecks.find((part) => part.containerVariant);
 const section = field.wrecks.find((part) => part.sectionVariant);
 const debris = field.debris[0];
 assert(container && section && debris, 'campaign generator must supply all native body types');
+const sectionResourcesBefore = structuredClone(section.resources);
+const sectionPhysicsBefore = structuredClone(
+  salvageFieldPhysicsBodies(field).find((body) => body.id === section.id).physics
+);
 
 const remaining = original.asteroids
   .filter((part) => part.id !== container.id && part.id !== debris.id)
@@ -51,10 +56,17 @@ const trackedSection = field.wrecks.find((part) => part.id === section.id);
 assert(trackedSection, 'large section survives the battle');
 assert.deepEqual(trackedSection.position, sectionInCombat.position);
 assert.deepEqual(trackedSection.driftVelocity, sectionInCombat.velocity);
+assert.deepEqual(trackedSection.resources, sectionResourcesBefore);
 const restored = salvageFieldCombatArena(field);
 assert(!restored.asteroids.some((part) => part.id === container.id || part.id === debris.id));
 const restoredSection = restored.asteroids.find((part) => part.id === section.id);
 assert.equal(restoredSection.rotation, sectionInCombat.rotation);
 assert.equal(restoredSection.rotation3d.x, sectionInCombat.rotation3d.x);
 assert.equal(restoredSection.rotation3d.y, sectionInCombat.rotation3d.y);
+const restoredPhysics = salvageFieldPhysicsBodies(field).find(
+  (body) => body.id === section.id
+).physics;
+assert.equal(restoredPhysics.mass, sectionPhysicsBefore.mass);
+assert.equal(restoredPhysics.momentOfInertia, sectionPhysicsBefore.momentOfInertia);
+assert.deepEqual(restoredPhysics.centerOfMassOffset, sectionPhysicsBefore.centerOfMassOffset);
 console.log('PASS native wreck/debris removal and section motion survive combat return');

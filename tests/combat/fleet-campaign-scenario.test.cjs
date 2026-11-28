@@ -276,7 +276,8 @@ for (const map of ['asteroid_field', 'scrap_field']) {
   const expectedRadius = getShipDefinition(defeated.setup.shipId).nominalLengthMeters * 0.6;
   defeated.hullHp = 0;
   advance(1);
-  const arena = panels[mining ? 'mining' : 'salvage'].combat.arena;
+  const combatPanel = panels[mining ? 'mining' : 'salvage'];
+  const arena = combatPanel.combat.arena;
   const wrecks = arena.asteroids.filter((rock) => rock.destroyedShipId === 'npc-1');
   assert.equal(wrecks.length, 1, 'defeated ship becomes one physical wreck on the same tick');
   assert.match(wrecks[0].id, /^combat-wreck-/);
@@ -291,8 +292,11 @@ for (const map of ['asteroid_field', 'scrap_field']) {
   advance(1);
   assert(!salvageWrecks.some((wreck) => wreck.id === recoverable.id));
   assert(
-    !arena.asteroids.some((rock) => rock.id === recoverable.id),
-    'depletion removes the live combat collider'
+    !ctx.engagements
+      .activePlayerCombat()
+      .getArena()
+      .asteroids.some((rock) => rock.id === recoverable.id),
+    'depletion removes the live combat collider from its field owner'
   );
   game.destroy();
 }

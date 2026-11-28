@@ -52,6 +52,33 @@ for (const seed of [11, 106, 173, 1001, 4242]) {
     assert.equal(new Set(arena.asteroids.map((rock) => rock.id)).size, arena.asteroids.length);
   }
 }
+
+const snapshotArena = createDuelArena('scrap_field', 73);
+const snapshotCombat = createStrategicCombatService(
+  setup('snapshot-a'),
+  setup('snapshot-b'),
+  73,
+  snapshotArena
+);
+const ownedRock = snapshotCombat.getArena().asteroids[0];
+const ownedObstacle = snapshotCombat.getArena().obstacles[0];
+assert(ownedRock?.physics && ownedObstacle, 'scrap arena exposes physical state');
+const ownedRockBefore = structuredClone(ownedRock);
+const ownedObstacleBefore = structuredClone(ownedObstacle);
+const observed = snapshotCombat.getSnapshot();
+observed.arena.asteroids[0].position.x += 1;
+observed.arena.asteroids[0].velocity.y += 1;
+observed.arena.asteroids[0].physics.velocity.x += 1;
+observed.arena.asteroids[0].physics.centerOfMassOffset.y += 1;
+observed.arena.obstacles[0].position.x += 1;
+assert.deepEqual(ownedRock, ownedRockBefore, 'observed asteroid cannot mutate combat physics');
+assert.deepEqual(
+  ownedObstacle,
+  ownedObstacleBefore,
+  'observed blocker cannot mutate combat physics'
+);
+assert.notStrictEqual(snapshotCombat.getSnapshot().arena.asteroids[0], observed.arena.asteroids[0]);
+
 const lobby = readModuleSource(root, 'src/ui/start/duel-lobby.ts');
 const contacts = readModuleSource(root, 'src/systems/combat/combat-asteroid-contacts.ts');
 const tractor = readModuleSource(root, 'src/systems/combat/combat-tractor-asteroid-throw.ts');

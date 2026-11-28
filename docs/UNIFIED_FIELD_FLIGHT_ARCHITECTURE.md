@@ -542,6 +542,48 @@ Verhaltenstests und Architektur-Tests sind zwingend.
 
 ## Arbeitslog und Übergabe an neue Chats
 
+- 28.11.2026: F07 begonnen auf `refactor/unified-field-flight-f07`, Basis
+  `cb8c37b6` (PR #410 auf Main). Der Audit fand, dass
+  `runtimeSnapshot()` die Arena-Arrays und deren verschachtelte Positionen,
+  Geschwindigkeiten und Physikobjekte direkt aus dem Combat-Owner zurückgab.
+  Ein beobachtender UI-Snapshot konnte damit den autoritativen Feldzustand
+  verändern. `strategic-combat-runtime-snapshot.ts` gibt Arena-Blocker und
+  Körper nun als getrennte Snapshots zurück; der Verhaltensregressionstest in
+  `tests/combat/duel-map-combat-parity.test.cjs` mutiert Position, beide
+  Geschwindigkeitsvektoren, Schwerpunkt-Offset und Blockerposition und prüft,
+  dass der Combat-Owner unverändert bleibt. Die Step-Grenze setzte bislang
+  `world.advanced` im Flotten-Resolver separat von den Paar-/Actor-Claims
+  zurück. `beginFieldCombatStep()` setzt nun den gemeinsamen Welt-Tick und
+  diese Claims atomar pro Shared-World zurück. Der Verhaltenstest führt zwei
+  unabhängige Flotten in wechselnder Scheduler-Reihenfolge aus und prüft den
+  tatsächlichen Weg eines Feldkörpers über beide Aufrufe: genau ein
+  0,01-s-Schritt je Feld-Step. Parallelduelle prüfen nun die gemeinsame
+  Identität der Live-Körper getrennt von den entkoppelten Beobachter-Snapshots;
+  der Feldkampf-Test fragt nach der Erschöpfung den aktuellen Owner ab statt
+  einen zuvor gespeicherten UI-Snapshot. Restore-Regressionen halten ID,
+  Masse, Schwerpunkt, Trägheitsmoment, Ressourcen und Pose eines Wracks fest.
+  Geänderte Dateien:
+  `src/systems/combat/strategic-combat-runtime-snapshot.ts`,
+  `src/systems/combat/field-contact-authority.ts`,
+  `src/systems/combat/star-map-engagement-fleet-resolution.ts`,
+  `tests/combat/fleet-campaign-scenario.test.cjs`,
+  `tests/combat/parallel-native-duels.test.cjs`,
+  `tests/combat/parallel-native-wreck-escape.test.cjs`,
+  `tests/combat/star-map-engagement.test.cjs`,
+  `tests/combat/field-contact-authority.test.cjs`,
+  `tests/combat/duel-map-combat-parity.test.cjs`,
+  `tests/persistence/career-combat-runtime.test.cjs`,
+  `tests/salvage/salvage-combat-field-return.test.cjs` und dieses Arbeitslog.
+  Alle betroffenen gezielten Tests bestanden. `npm run format`,
+  `npm run check:quick` (412/412) und `npm run build` bestanden; nur der
+  bekannte Vite-Bundlegrößenhinweis bleibt. `git diff --check` ist sauber.
+  Der erste Volltestlauf fand alte Snapshot-Identitätsannahmen; diese wurden
+  mit getrennten Prüfungen auf Live-Owner-Identität und Snapshot-Isolation
+  korrigiert. Branch-CI steht noch aus, da noch nicht gepusht. Kein Commit/PR.
+  F07 bleibt offen: Kampfbeitritt/-ende, unabhängige Felder und vollständiger
+  Restore-/Wrack-Lifecycle sind noch nicht abgenommen. Nächster Schritt:
+  Feldkörper-Übergaben zwischen zivilem Owner und Combat weiter prüfen.
+
 - 28.11.2026: F06 gemeinsames Schiffs-Kampfprofil umgesetzt und abgenommen. Player-, NPC- und
   Duell-Setup delegieren Rumpf-/Komponentenwerte, Crew-Kampfwerte, Bewegung,
   Sensoren, Energie, Traktor und Panzerung jetzt an

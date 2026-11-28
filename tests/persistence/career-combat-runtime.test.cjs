@@ -41,7 +41,32 @@ const setup = (id) => ({
   aiControlled: true,
   preferredTactic: 'fight',
 });
-const arena = { width: 1800, height: 1200 };
+const rockPosition = { x: 150, y: 175 };
+const arena = {
+  width: 1800,
+  height: 1200,
+  obstacles: [{ id: 'career-rock', position: rockPosition, radius: 28 }],
+  asteroids: [
+    {
+      id: 'career-rock',
+      kind: 'resource',
+      routeBlocking: true,
+      position: rockPosition,
+      velocity: { x: 12, y: -4 },
+      angularVelocity: 0.2,
+      physics: {
+        mass: 7200,
+        centerOfMassOffset: { x: 3, y: -2 },
+        velocity: { x: 12, y: -4 },
+        angularVelocity: 0.2,
+        momentOfInertia: 1_440_000,
+      },
+      radius: 32,
+      collisionRadius: 28,
+      rotation: 0.4,
+    },
+  ],
+};
 const attacker = setup('career-player');
 const defender = setup('career-pirate');
 const initial = createStrategicCombatService(attacker, defender, 431, arena);
@@ -52,6 +77,12 @@ initial.getParallelActor('attacker').angularThrust = 0.38;
 initial.getParallelActor('attacker').lateralThrust = -0.54;
 const saved = initial.exportCareerState();
 assert(saved.randomCalls >= 0);
+assert.equal(saved.runtime.arena.asteroids[0].id, 'career-rock');
+assert.equal(saved.runtime.arena.asteroids[0].physics.mass, 7200);
+assert.deepEqual(
+  { ...saved.runtime.arena.asteroids[0].physics.centerOfMassOffset },
+  { x: 3, y: -2 }
+);
 const restored = createStrategicCombatService(
   attacker,
   defender,

@@ -199,12 +199,13 @@ assert(sharedEngagements.engageNpcsInArena(sharedNpcs[0].id, sharedNpcs[1].id, s
 assert(sharedEngagements.engageNpcsInArena(sharedNpcs[2].id, sharedNpcs[3].id, sameField()));
 sharedEngagements.tick(0.08);
 const [one, two] = sharedEngagements.activeNpcCombatSnapshots();
-assert.strictEqual(one.arena.asteroids, two.arena.asteroids);
+assert.notStrictEqual(one.arena.asteroids, two.arena.asteroids);
+assert.notStrictEqual(one.arena.asteroids[0], two.arena.asteroids[0]);
+assert.deepEqual(one.arena.asteroids[0], two.arena.asteroids[0]);
 assert(
   one.arena.asteroids[0].position.x > 3006 && one.arena.asteroids[0].position.x < 3009,
   'both engagements together integrate the asteroid exactly once'
 );
-assert.strictEqual(
-  sharedEngagements.fieldCombat(fieldLocation, arena.backdropSeed).arena.asteroids,
-  one.arena.asteroids
-);
+const fieldView = sharedEngagements.fieldCombat(fieldLocation, arena.backdropSeed);
+assert.notStrictEqual(fieldView.arena.asteroids, one.arena.asteroids);
+assert.deepEqual(fieldView.arena.asteroids[0], one.arena.asteroids[0]);
