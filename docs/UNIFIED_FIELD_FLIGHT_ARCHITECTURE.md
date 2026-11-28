@@ -1003,3 +1003,14 @@ diesen Folgeschritt bestanden gezielte UI-Tests, `npm run check:quick`
 (415/415), Build, Formatprüfung und `git diff --check`. Die CI des vorigen
 Annotation-Commits `9cd5e8c8` ist erfolgreich; dieser Bergungsrenderer-Commit
 ist noch zu publizieren.
+
+Die doppelte Spieler-Schiffsprojektion in Mining und Bergung ist durch
+`projectFieldShipGeometry` in `field-ship-sprite.ts` ersetzt. Beide Renderer
+verwenden so dieselbe Kameraprojektion, Weltlänge, Heading und das tatsächliche
+Sprite-Seitenverhältnis; während des Bildladens greift derselbe View-Model-
+Fallback. `tests/ui/field-combat-ship-sprite-parity.test.cjs` prüft geladene
+Sprites und den Fallback. Ein vorhandener lokaler Rendering-Vertrag wurde auf
+den neuen Funktionsbesitzer umgestellt. Der erste vollständige Gate-Lauf
+bestand mit 414 Tests und fand diesen veralteten Quelltextvertrag; nach seiner
+Korrektur besteht der betroffene gezielte Test. Vollständiger Gate und Build
+für den Geometrie-Folgeschritt stehen noch aus.

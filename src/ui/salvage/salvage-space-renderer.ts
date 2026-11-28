@@ -23,7 +23,7 @@ import { PvPMapCamera } from '../combat/pvp-map-camera';
 import { ShieldImpactRenderer } from '../ships/shield-impact-renderer';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
 import { type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
-import { drawFieldShipSprite } from '../ships/field-ship-sprite';
+import { drawFieldShipSprite, projectFieldShipGeometry } from '../ships/field-ship-sprite';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import { SpaceBackgroundRenderer } from '../space/space-background-renderer';
@@ -425,18 +425,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     this.context.restore();
   }
   protected shipGeometry(width: number, height: number): ShipScreenGeometry {
-    const center = this.camera.worldToScreen(this.model.ship.position, width, height);
-    const shipWidth = this.camera.scale(this.model.ship.nominalLengthMeters);
-    const aspectRatio =
-      this.shipImage.complete && this.shipImage.naturalHeight > 0
-        ? this.shipImage.naturalWidth / this.shipImage.naturalHeight
-        : this.model.ship.spriteAspectRatio;
-    return {
-      center,
-      width: shipWidth,
-      height: shipWidth / aspectRatio,
-      angle: this.model.ship.headingRadians,
-    };
+    return projectFieldShipGeometry(this.camera, this.model.ship, this.shipImage, width, height);
   }
   protected drawShip(geometry: ShipScreenGeometry, timeSeconds: number): void {
     const source = this.model.ship.hardpoints;

@@ -7,7 +7,8 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
-const { drawFieldShipSprite } = load('src/ui/ships/field-ship-sprite.ts');
+const { drawFieldShipSprite, projectFieldShipGeometry } = load('src/ui/ships/field-ship-sprite.ts');
+const { MapCamera } = load('src/ui/map/map-camera.ts');
 const { drawCombatShipBody } = load('src/ui/combat/combat-ship-detail-renderer.ts');
 const localRenderer = fs.readFileSync(
   path.join(root, 'src/ui/local-space/local-space-renderer.ts'),
@@ -20,6 +21,33 @@ const salvageRenderer = fs.readFileSync(
 
 assert(localRenderer.includes('drawFieldShipSprite('));
 assert(salvageRenderer.includes('drawFieldShipSprite('));
+assert(localRenderer.includes('projectFieldShipGeometry('));
+assert(salvageRenderer.includes('projectFieldShipGeometry('));
+
+const camera = new MapCamera(2400, 1400);
+camera.fit(1280, 720);
+const ship = {
+  position: { x: 800, y: 420 },
+  nominalLengthMeters: 60,
+  spriteAspectRatio: 2.5,
+  headingRadians: Math.PI / 5,
+};
+const sprite = { complete: true, naturalWidth: 512, naturalHeight: 256 };
+assert.deepEqual(
+  projectFieldShipGeometry(camera, ship, sprite, 1280, 720),
+  {
+    center: camera.worldToScreen(ship.position, 1280, 720),
+    width: camera.scale(ship.nominalLengthMeters),
+    height: camera.scale(ship.nominalLengthMeters) / 2,
+    angle: ship.headingRadians,
+  },
+  'loaded sprites determine the shared field ship aspect ratio'
+);
+assert.equal(
+  projectFieldShipGeometry(camera, ship, null, 1280, 720).height,
+  camera.scale(ship.nominalLengthMeters) / ship.spriteAspectRatio,
+  'the view model aspect ratio is used while the sprite is loading'
+);
 
 function captureDraw(draw) {
   const calls = [];

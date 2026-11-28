@@ -1,5 +1,35 @@
 import { spriteDrawOffset, type ShipScreenGeometry } from './ship-hardpoint-projector';
 import type { ShipLightingRenderer } from './ship-lighting-renderer';
+import type { MapCamera } from '../map/map-camera';
+
+export interface FieldShipGeometrySource {
+  readonly position: { readonly x: number; readonly y: number };
+  readonly nominalLengthMeters: number;
+  readonly spriteAspectRatio: number;
+  readonly headingRadians: number;
+}
+
+export function projectFieldShipGeometry(
+  camera: Pick<MapCamera, 'worldToScreen' | 'scale'>,
+  ship: FieldShipGeometrySource,
+  image: HTMLImageElement | null,
+  width: number,
+  height: number
+): ShipScreenGeometry {
+  const center = camera.worldToScreen(ship.position, width, height);
+  const shipWidth = camera.scale(ship.nominalLengthMeters);
+  const aspectRatio =
+    image?.complete && image.naturalHeight > 0
+      ? image.naturalWidth / image.naturalHeight
+      : ship.spriteAspectRatio;
+  return {
+    center,
+    width: shipWidth,
+    height: shipWidth / aspectRatio,
+    angle: ship.headingRadians,
+  };
+}
+
 export function drawFieldShipSprite(
   ctx: CanvasRenderingContext2D,
   lighting: ShipLightingRenderer,

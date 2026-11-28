@@ -2324,5 +2324,8 @@ Spieler-Schiffkörper in Mining und Bergung verwenden jetzt ebenfalls
 verwenden. Damit sind Sprite-Pivot, Beleuchtung und Lade-Fallback auch für das
 Spielerschiff identisch; feldspezifische Thruster, Treffer und Distress-Effekte
 bleiben getrennt.
+Die Projektionsgeometrie des Spielerschiffs (Weltposition, Maßstab, Sprite-
+Seitenverhältnis und Heading) stammt in Mining und Bergung nun ebenfalls aus
+`projectFieldShipGeometry`.
 Weitere F08-Arbeit an Constraint-Parität, Werkzeug-/Arbeits-Effekten und
 sonstigen Szenen-/Combat-Anzeigeunterschieden ist noch offen.

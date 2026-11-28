@@ -9,6 +9,7 @@ const path = require('path');
 const root = path.resolve(__dirname, '../..');
 const renderer = readModuleSource(root, 'src/ui/local-space/local-space-renderer.ts');
 const shipSprite = readModuleSource(root, 'src/ui/ships/field-ship-sprite.ts');
+const salvageRenderer = readModuleSource(root, 'src/ui/salvage/salvage-space-renderer.ts');
 const combatShip = readModuleSource(root, 'src/ui/combat/combat-ship-detail-renderer.ts');
 const fieldThrust = readModuleSource(root, 'src/ui/combat/embedded-combat-thrusters.ts');
 const effects = fs.readFileSync(
@@ -199,8 +200,10 @@ assert(
   'only resource asteroids should be selectable'
 );
 assert(
-  renderer.includes('camera.scale(this.model.ship.nominalLengthMeters)'),
-  'local ship visuals must use world scale'
+  renderer.includes('projectFieldShipGeometry(this.camera, this.model.ship') &&
+    salvageRenderer.includes('projectFieldShipGeometry(this.camera, this.model.ship') &&
+    shipSprite.includes('camera.scale(ship.nominalLengthMeters)'),
+  'local and salvage player ship visuals must share camera world scale geometry'
 );
 assert(projector.includes('projectHardpoint'), 'shared projector must expose hardpoint projection');
 assert(
