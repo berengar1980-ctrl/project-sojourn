@@ -2343,6 +2343,8 @@ nicht die gesamte Werkzeug- oder Kampfdarstellung.
 Der PvP-Traktorimpuls teilt nun mit Distress-Schleppung und Combat-Greifhaken
 die zentrale Tether-Richtung und Abstandsberechnung. Der Impuls bleibt ein
 diskreter Combat-Effekt und verwendet keine Schleppfeder.
+Auch Greifhaken-Flug und -Befestigung verwenden diese gemeinsame Seildistanz;
+ihre Mindestlängen und übrigen Combat-Regeln bleiben erhalten.
 
 NPC-Schiffe in normalen Mining- und Bergungsfeldern teilen nun auch den
 Renderer für Sprite/Pivot, Engine-Effekte ober- und unterhalb des Rumpfs,

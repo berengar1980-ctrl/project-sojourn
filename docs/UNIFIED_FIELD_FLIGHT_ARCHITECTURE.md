@@ -1027,6 +1027,10 @@ Der Combat-Traktorimpuls nutzt ebenfalls `tetherAxis` für Distanz und
 Impulsrichtung. Reichweite, Abwehr-/Abfangentscheidung, Cooldown und
 Geschwindigkeitsimpuls bleiben Combat-Regeln.
 
+Greifhaken-Flug und Seilbefestigung verwenden `tetherAxis` auch für die
+Seillänge. Die bisherigen Mindestlängen von 92 m beim Start und 140 m beim
+erfolgreichen Einhaken bleiben bestehen.
+
 Mininglaser, Mining-Traktor und beide Bergungswerkzeuge zeichnen ihre
 zweischichtige Strahlgeometrie nun über `drawWorkBeam` in
 `ui/local-operations/work-beam-visual.ts`. Werkzeugfarben, Pulswerte,

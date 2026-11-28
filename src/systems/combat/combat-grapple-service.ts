@@ -1,4 +1,5 @@
 import type { CombatGrapple, CombatPoint, StrategicCombatSide } from './strategic-combat-types';
+import { tetherAxis } from '../../core/tether-geometry';
 
 export type { CombatGrapple } from './strategic-combat-types';
 export function grappleChance(hull: number, hullMax: number): number {
@@ -27,7 +28,7 @@ export function fireCombatGrapple(
     origin: { ...attacker },
     target: { ...defender },
     resolved: false,
-    ropeLength: Math.max(92, Math.hypot(defender.x - attacker.x, defender.y - attacker.y)),
+    ropeLength: Math.max(92, tetherAxis(attacker, defender).distance),
     tension: 0,
     tractorAssisted: false,
   };
@@ -51,7 +52,7 @@ export function advanceCombatGrapple(
     // recorded when the hook was fired while both ships were still moving.
     ropeLength:
       hook.success && resolved && !hook.resolved
-        ? Math.max(140, Math.hypot(defender.x - attacker.x, defender.y - attacker.y))
+        ? Math.max(140, tetherAxis(attacker, defender).distance)
         : hook.ropeLength,
   };
 }

@@ -25,8 +25,14 @@ assert.deepEqual(tetherGeometry.tetherAxis(sourcePoint, targetPoint), {
   distance: 600,
   normal: { x: 1, y: 0 },
 });
+const exactTetherDistance = tetherGeometry.tetherAxis(sourcePoint, targetPoint).distance;
 const hook = fireCombatGrapple('attacker', sourcePoint, targetPoint, 0, 100, 100, false, () => 0);
 assert(hook && hook.success);
+assert.equal(
+  hook.ropeLength,
+  exactTetherDistance,
+  'hook flight starts from shared tether distance'
+);
 const attached = advanceCombatGrapple(hook, sourcePoint, targetPoint, 0.65);
 assert(attached.resolved);
 
