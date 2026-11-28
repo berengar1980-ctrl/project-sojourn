@@ -2345,6 +2345,8 @@ die zentrale Tether-Richtung und Abstandsberechnung. Der Impuls bleibt ein
 diskreter Combat-Effekt und verwendet keine Schleppfeder.
 Auch Greifhaken-Flug und -Befestigung verwenden diese gemeinsame Seildistanz;
 ihre Mindestlängen und übrigen Combat-Regeln bleiben erhalten.
+Distress-Startreichweite und Schlepp-Ausgangsprüfung verwenden denselben
+Tether-Abstand auch für das Spielernetz und das Wrack.
 
 NPC-Schiffe in normalen Mining- und Bergungsfeldern teilen nun auch den
 Renderer für Sprite/Pivot, Engine-Effekte ober- und unterhalb des Rumpfs,

@@ -16,7 +16,7 @@ export interface DistressTowState {
 export const DISTRESS_TOW_ATTACH_RANGE = 320;
 
 export function distressTowWithinRange(ship: WorldPoint, wreck: WorldPoint): boolean {
-  return Math.hypot(ship.x - wreck.x, ship.y - wreck.y) <= DISTRESS_TOW_ATTACH_RANGE;
+  return tetherAxis(ship, wreck).distance <= DISTRESS_TOW_ATTACH_RANGE;
 }
 
 export function createDistressTowState(position: WorldPoint, headingRadians = 0): DistressTowState {
@@ -102,7 +102,7 @@ export function towShipAtExit(
 ): boolean {
   return (
     tow.attached &&
-    Math.hypot(ship.x - exit.x, ship.y - exit.y) <= range &&
-    Math.hypot(tow.position.x - exit.x, tow.position.y - exit.y) <= range + 380
+    tetherAxis(ship, exit).distance <= range &&
+    tetherAxis(tow.position, exit).distance <= range + 380
   );
 }

@@ -1031,6 +1031,10 @@ Greifhaken-Flug und Seilbefestigung verwenden `tetherAxis` auch für die
 Seillänge. Die bisherigen Mindestlängen von 92 m beim Start und 140 m beim
 erfolgreichen Einhaken bleiben bestehen.
 
+Auch die Startreichweite der Distress-Schleppung und das gemeinsame
+Spieler-/Wrack-Fenster am Ausgang verwenden `tetherAxis` für ihre Distanztests.
+Die bisherigen Grenzwerte bleiben unverändert.
+
 Mininglaser, Mining-Traktor und beide Bergungswerkzeuge zeichnen ihre
 zweischichtige Strahlgeometrie nun über `drawWorkBeam` in
 `ui/local-operations/work-beam-visual.ts`. Werkzeugfarben, Pulswerte,
