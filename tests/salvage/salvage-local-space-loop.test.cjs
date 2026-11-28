@@ -107,6 +107,44 @@ assert(
   'slow frames must advance elapsed scan time instead of dropping everything above 50ms'
 );
 
+const combatReturn = local.createSalvageLocalSpaceService({
+  field: generator.generateSalvageField('combat-condition', 302, 1),
+  setup: {
+    available: true,
+    yieldMultiplier: 1,
+    chanceBonus: 0,
+    cycleSeconds: 0.1,
+    cargoCapacityTons: 260,
+    reactorOutput: 40,
+    continuousPowerUsed: 16,
+  },
+  crewSkill: 60,
+  approachSpeed: 400,
+  hardpoints: { shield: { maxHp: 100, modifier: 1 } },
+  systems: {
+    shieldMaxHp: 140,
+    shieldModifier: 1.2,
+    hullMaxHp: 240,
+    hullCurrentHp: 190,
+    scanAvailable: true,
+    sensorModifier: 1,
+    sensorCrewSkill: 0,
+    reactorOutput: 40,
+    reactorContinuousUsed: 16,
+  },
+  collect() {
+    return 0;
+  },
+});
+assert.equal(combatReturn.getSnapshot().shield.maxHp, 140);
+assert.equal(combatReturn.getSnapshot().hull.currentHp, 190);
+combatReturn.syncCombatPose({ x: 100, y: 120 }, 0.4, { x: 4, y: -2 }, undefined, {
+  shieldHp: 27,
+  hullHp: 83,
+});
+assert.equal(combatReturn.getSnapshot().shield.currentHp, 27);
+assert.equal(combatReturn.getSnapshot().hull.currentHp, 83);
+
 const firstDeposit = wreck.resources[0];
 const before = firstDeposit.remainingAmount;
 service.startStrip(wreck.id, firstDeposit.resourceId);

@@ -129,14 +129,27 @@ export function controllerPlayerCombatant(
   loadouts: ShipLoadoutService,
   operations: ShipOperatingService
 ) {
-  const local = state.mode === 'local-space' ? state.localSpace?.getSnapshot() : undefined;
-  return servicedPlayerCombatant(
-    state.activeShip,
-    crew,
-    loadouts,
-    operations,
-    local ? { shieldHp: local.shield.currentHp, hullHp: local.hull.currentHp } : undefined
-  );
+  const fieldCondition =
+    state.mode === 'local-space'
+      ? (() => {
+          const snapshot = state.localSpace?.getSnapshot();
+          return snapshot
+            ? { shieldHp: snapshot.shield.currentHp, hullHp: snapshot.hull.currentHp }
+            : undefined;
+        })()
+      : state.mode === 'salvage-space'
+        ? state.salvageScene?.getCombatCondition()
+        : undefined;
+  return servicedPlayerCombatant(state.activeShip, crew, loadouts, operations, fieldCondition);
+}
+
+export function currentPlayerHullHp(context: ControllerRuntimeContext): number {
+  const { activeShip: ship } = context.state;
+  const setup = createPlayerCombatant(ship, {
+    ...context.crew.runtimeOptions(ship),
+    installed: context.loadouts.get(ship),
+  });
+  return context.shipOperations.snapshot(ship, setup.hullHp).hullHp;
 }
 
 /** Starts every planned refueling leg instead of blocking long but serviceable routes. */

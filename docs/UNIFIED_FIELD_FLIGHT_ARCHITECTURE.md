@@ -603,6 +603,15 @@ Verhaltenstests und Architektur-Tests sind zwingend.
   offen, F07 ist weiterhin nicht abgenommen. Branch-Update und erneuter
   Quality-Gate-Lauf stehen noch aus.
 
+- 28.11.2026: Derselbe Zustandsübergabefehler bestand im Bergungsfeld. Der
+  Bergungs-Local-Space-Service hatte zwar Kollisionsschilde und Hülle, nutzte
+  aber Standardwerte und übergab die Zustände nicht an den Kampf. Er verwendet
+  nun dieselben Runtime-Systemwerte wie die Mining-Karte; beschädigte aktuelle
+  Schild- und Hüllenwerte werden beim Kampfbeitritt und beim normalen oder
+  Boarding-Rückweg synchronisiert. Die Maximalwerte bleiben getrennt und
+  unverändert. Tests decken initiale Maximal-/Istwerte und Rückgabe nach dem
+  Kampf ab. Career-Schema und historische Feature-IDs bleiben unverändert.
+
 - 28.11.2026: F06 gemeinsames Schiffs-Kampfprofil umgesetzt und abgenommen. Player-, NPC- und
   Duell-Setup delegieren Rumpf-/Komponentenwerte, Crew-Kampfwerte, Bewegung,
   Sensoren, Energie, Traktor und Panzerung jetzt an

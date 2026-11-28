@@ -1,7 +1,7 @@
 import type { EconomyResourceId } from './economy-types';
 import type { AsteroidScanLevel } from './resource-types';
-import type { ShieldImpactEffect } from './shield-types';
-import type { LocalShipState } from './local-space-types';
+import type { ShieldImpactEffect, ShieldState } from './shield-types';
+import type { LocalHullState, LocalShipState } from './local-space-types';
 import type { ShipComponentType } from './ship-types';
 import type { WorldPoint } from './world-types';
 
@@ -172,6 +172,8 @@ export type SalvageLocalPhase =
 export interface SalvageLocalSpaceSnapshot {
   readonly field: SalvageField;
   readonly ship: LocalShipState;
+  readonly shield?: ShieldState;
+  readonly hull?: LocalHullState;
   readonly shieldImpacts?: readonly ShieldImpactEffect[];
   readonly selectedWreckId: string | null;
   readonly workTargetId: string | null;

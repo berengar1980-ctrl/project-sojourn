@@ -1,2275 +1,192 @@
-# Project Sojourn ‚Äì Feature-Parit√§tsmatrix
-
-**Snapshot:** 2026-10-06  
-**Historischer Referenzstand (Voidbound):** `830ff178cb94eec1da7ded77888a922f51af944c`  
-**Project Sojourn baseline:** `a19a3e8c4818aa9aef5bc17cd9030937e657a379`
-
-## Zweck
-
-Diese Datei ist die dauerhafte Entscheidungs- und Portierungsbasis f√ºr den Funktionsumfang von Voidbound.
-Grundlage ist der autoritative Voidbound-Katalog `tests/feature-catalog.cjs` / `tests/FEATURE_MATRIX.md`:
-**241 katalogisierte Features in 27 Bereichen; 117/117 Voidbound-Runtime-Dateien sind diesem Katalog zugeordnet.**
-
-Die Sojourn-Bewertung ist absichtlich konservativ:
-
-- **‚úÖ Umgesetzt** ‚Äì √§quivalentes Kernverhalten ist auf Sojourn `main` vorhanden.
-- **üü® Teilweise** ‚Äì Unterbau oder Teilverhalten existiert, aber nicht die vollst√§ndige Voidbound-Funktion.
-- **‚¨ú Offen** ‚Äì kein vollst√§ndiges √Ñquivalent auf Sojourn `main`.
-- **üîÅ Bewusst anders** ‚Äì Architekturziel wird in Sojourn absichtlich anders gel√∂st.
-
-‚ÄûOffen‚Äú bedeutet nicht automatisch ‚Äûmuss portiert werden‚Äú. In **Entscheidung** wird sp√§ter pro Feature `√ºbernehmen`, `√§ndern`, `verwerfen` oder `sp√§ter` festgelegt.
-
-## Verbindliche Merge-Regel
-
-**Jeder Pull Request gegen `main`, der `src/`, `tests/` oder `resources/` ver√§ndert, muss diese Datei ebenfalls pr√ºfen und ver√§ndern.**
-
-Dabei gilt:
-
-1. Pr√ºfen, welche Voidbound-Feature-IDs vom PR betroffen sind.
-2. Status und Sojourn-Bewertung anpassen, wenn sich die Parit√§t ge√§ndert hat.
-3. Wenn sich kein Feature-Status √§ndert, im Review-Log ausdr√ºcklich `keine Status√§nderung` dokumentieren.
-4. Neue Sojourn-Features, die kein Voidbound-Gegenst√ºck haben, werden im Review-Log genannt; die 241 Voidbound-IDs bleiben unver√§ndert.
-5. Erst danach darf der PR gemergt werden.
-
-Automatisiert wird das durch `scripts/check-feature-parity.cjs` und `tests/quality/feature-parity.test.cjs`. Der normale `npm test`-/`npm run check`-Lauf erkennt auf Feature-Branches den Diff zu `main` und schl√§gt fehl, wenn `src/`, `tests/` oder `resources/` ge√§ndert wurden, diese Matrix aber unver√§ndert blieb. Zus√§tzlich validiert der Test 241 eindeutige Feature-IDs und die erlaubten Status-/Entscheidungswerte.
-
-## Gesamtstatus
-
-| Status            |  Anzahl |
-| ----------------- | ------: |
-| ‚úÖ Umgesetzt      |      60 |
-| üü® Teilweise      |      73 |
-| ‚¨ú Offen          |     105 |
-| üîÅ Bewusst anders |       3 |
-| **Gesamt**        | **241** |
-
-## Status nach Bereich
-
-| Bereich    | ‚úÖ Umgesetzt | üü® Teilweise | ‚¨ú Offen | üîÅ Bewusst anders | Gesamt |
-| ---------- | -----------: | -----------: | -------: | ----------------: | -----: |
-| runtime    |            1 |            3 |        1 |                 1 |      6 |
-| character  |            4 |            1 |        3 |                 0 |      8 |
-| prologue   |            0 |            0 |        6 |                 0 |      6 |
-| dialogue   |            0 |            0 |        1 |                 0 |      1 |
-| world      |            2 |            0 |        1 |                 0 |      3 |
-| map        |            2 |            4 |        3 |                 0 |      9 |
-| travel     |            3 |            3 |        3 |                 0 |      9 |
-| settings   |            0 |            0 |        2 |                 0 |      2 |
-| ui         |            2 |            2 |        8 |                 1 |     13 |
-| smuggling  |            3 |            6 |        3 |                 0 |     12 |
-| trade      |           10 |           12 |        5 |                 0 |     27 |
-| npc        |            7 |           10 |        5 |                 0 |     22 |
-| salvage    |            0 |            1 |        0 |                 0 |      1 |
-| ship       |            7 |            4 |        6 |                 0 |     17 |
-| equipment  |            0 |            0 |        4 |                 0 |      4 |
-| crew       |            4 |            8 |       11 |                 0 |     23 |
-| operations |            5 |            7 |        7 |                 0 |     19 |
-| patrol     |            1 |            2 |        4 |                 0 |      7 |
-| customs    |            6 |            3 |        1 |                 0 |     10 |
-| combat     |            2 |            1 |       10 |                 1 |     14 |
-| boarding   |            1 |            5 |        0 |                 0 |      6 |
-| save       |            0 |            0 |        5 |                 0 |      5 |
-| audio      |            0 |            1 |        1 |                 0 |      2 |
-| banner     |            0 |            0 |        4 |                 0 |      4 |
-| factions   |            0 |            0 |        1 |                 0 |      1 |
-| pirate     |            0 |            0 |        1 |                 0 |      1 |
-| campaign   |            0 |            0 |        9 |                 0 |      9 |
-
-## Aktuell wichtigste L√ºcken / Entscheidungsbl√∂cke
-
-1. **NPC-Verhalten und √ñkonomie-Reife:** Denk-/Liegezeiten, unvollst√§ndige Marktkenntnis, Kapital-Sinks, Population-Recovery und Piraten-/Risiko√∂kologie.
-2. **Save/Persistence:** Autosave, Export/Import, Schema, Rollback und persistente Karriere.
-3. **Crew-Tiefe:** Beziehungen, Gespr√§che, Moralentscheidungen, Storys, Abg√§nge und Heilungsloop.
-4. **Ship Combat:** vollst√§ndiger taktischer/strategischer Schiffskampf.
-5. **Smuggling / Customs / Factions / Patrol:** gro√üer noch offener Designblock.
-6. **Campaign / Character / Prologues:** als Sojourn-eigene Systeme neu entwerfen statt Inhalte 1:1 zu kopieren.
-7. **Mining Depth:** Claims, Prospecting-Seams, Deep Inclusions und Claim-Tactics.
-8. **Salvage Depth:** Distress-Rescue, Relics, Boarding-Wreck-Integration und Progression.
-
-## Review-Log (PR #311: M√§rkte; PR #312: Ressourcen-Pools; keine Status√§nderung)
-
-- Physischer Ressourcenkreislauf: optionale persistente Bestands- und Puffertransaktionen als Grundlage; Weltintegration noch offen. Keine Status√§nderung.
-
-- Wracks zerst√∂rter Schiffe bleiben f√ºr Spieler und NPCs ohne Konzession bergbar. Keine Status√§nderung.
-- Die gemeinsame Kampfanzeige erlaubt in Duellen, FleetCombat und Kampagne einzeln schaltbare Schiffsbeschriftungen, Waffenstatistiken und eine Spielerschiffmarkierung. Keine Status√§nderung.
-- Minen- und Bergungsfelder staffeln die Sicherheitsdrohnen nach Gefahrenstufe. Ersatzdrohnen kommen nach drei Minuten vom Kartenrand. Kampfwracks bleiben f√ºr Kollisionen aktiv, bis sie leer sind oder zehn Minuten verstrichen sind. Keine Status√§nderung.
-- Sicherheitsdrohnen k√∂nnen einen sichtbaren Piraten innerhalb ihres Sensorbereichs abfangen. Keine Status√§nderung.
-- FleetCombat und Kampagne √ºbernehmen zerst√∂rte Schiffe direkt als Wracks in der Feldwelt, inklusive Gr√∂√üe und Drehung. Feldgefechte zeigen dieselben Autokanonen-Salven wie die direkte Kampfansicht. Keine Status√§nderung.
-
-| 2026-11-17 | PR #329: Treibstoff-Routenplanung ‚Äì unerreichbare Tankstopps | **Keine Status√§nderung** der 241 Voidbound-Feature-IDs. Eine Luftlinien-Untergrenze zwischen tats√§chlichen Orbitalpositionen verwirft sicher unerreichbare Teilstrecken, bevor der Gefahrzonen-Pathfinder aufgerufen wird. Erreichbare Routen, Tankreserven und Spielregeln bleiben unver√§ndert; keine Save/Load-Schema-√Ñnderung. |
-
-| 2026-11-17 | Karteninteraktion und Render-Performance | **Keine Status√§nderung** der Voidbound-Feature-IDs. Schiff-/NPC-Simulation bleibt voll getaktet; Stern-/Mining-/Bergungs-/Kampf-Darstellungen werden begrenzt, statische Berichte zwischengespeichert und wiederholte Treibstoff-Teilrouten innerhalb einer Suche wiederverwendet. Auftragsschaltfl√§che erscheint nur in strategischer Sternkarte und Hafen, nicht in lokalen Arbeits- oder Kampfgebieten. Keine Save-Schema-√Ñnderung. |
-
-| 2026-11-17 | Echte Weltereignisse, Schiffsrelevanz, persistente Filter | **Keine Status√§nderung** der 241 Voidbound-IDs. Darstellung bereits erzeugter Handelslagen, Konzessionen, Patrouillenaktivit√§ten und Blockaden, ohne Fake-Auftr√§ge oder Informationsleck zu nicht sichtbaren Korsaren. Schiffsrollen-basierte Vorauswahl und Relevanzsortierung, Checkboxen und Dropdown bleiben w√§hrend der UI-Ticks stabil. Keine √Ñnderung an Wirtschaftslogik, Einsatzregeln oder Save-Schema. |
-
-| 2026-11-16 | Korrektur vermeintlicher Notsignale | **Keine Status√§nderung** an den 241 Voidbound-Features. Missionsf√§hige normale Planeten, Monde und Stationen werden nicht l√§nger als aktive Notsignale gelistet. Nur echte dynamische Notf√§lle (Wrackkontakt mit Missionsereignis) erscheinen als Notsignal; bestehende Wrackfelder weiterhin als Bergung. Keine √Ñnderung an Auftrags- oder Simulationslogik. |
-
-| 2026-11-16 | Sternkarten-Eventfilter und Farbleisten | **Keine Status√§nderung** der 241 Voidbound-Features. Sojourn-UI zeigt echte Bergungs- und Notsignale als farblich codierte Listeneintr√§ge, bietet Checkboxfilter plus Kampagnenjournal-Schalter, eine Schiffsrollen-Vorauswahl und Entfernung-/Gefahr-/Namenssortierung. Filter werden ausschlie√ülich als lokale UI-Pr√§ferenzen gehalten; keine √Ñnderung von Events, Missionslogik, Simulation oder Career-Save. |
-
-| 2026-11-16 | Schiffsrollen und Wrackanspr√ºche (Folge-PR nach #323) | **Neue Sojourn-Funktion; keine Status√§nderung** der 241 Voidbound-IDs. Auftragsbereiche h√§ngen von der aktiven Schiffsh√ºlle ab; NPC-Miner, NPC-Bergung und NPC-Patrouillen ber√ºcksichtigen die tats√§chliche Schiffsklasse. Beanspruchte Wracks erhalten einen Eigent√ºmer und eine Ablaufzeit; Registrierungen und Feldzust√§nde werden als optionale Erweiterung der Career-Claims gespeichert, ohne einen neuen Slot anzulegen. Die Sternkarten-HUDs und Formularspalten wurden getrennt angeordnet. |
-
-| 2026-11-16 | PR #323 ‚Äì Auftragsfenster und Best√§tigungsdialoge | keine Status√§nderung der 241 Voidbound-Feature-IDs. Ausschlie√ülich UI: Auftragszugang oben rechts auf der Sternkarte, besser lesbare Blockade- und Patrouillenhinweise, optimierte Tabs und responsive Darstellung. Browser-Best√§tigungen f√ºr Career-Laden und R√ºckkehr ins Hauptmen√º werden durch die vorhandene Systemkonsole ersetzt. Unver√§ndert bleiben Game-/Economy-Services, NPCs, Operationen, Career-Save-Format und Restore-Ablauf; Eventpositionierung und Filter werden separat geplant. |
-
-| 2026-11-14 | Issue #300 / PR #310 ‚Äì lokale Miner-Checkpoints | Keine Status√§nderung der 241 Parit√§ts-IDs. Lokale Minerschiffe k√∂nnen Scan-/Abbauphasen und Ereigniscontroller inklusive deterministischer Zufallsfolge in neue Dienste √ºbernehmen. Erzreserven und Fracht bleiben ihren bisherigen Autorit√§ten zugeordnet; alle drei sind noch nicht atomar mit dem vollst√§ndigen Career-Save verbunden. Keine Save/Load-UI. |
-
-| 2026-11-14 | Issue #300 ‚Äì Sicherheitsdrohnen-Snapshot | Keine Status√§nderung der 241 Parit√§ts-IDs. Drohnenposition, Patrouillen-Wegpunkt, Betriebszustand und bereits erkannte Kontakte k√∂nnen versioniert erfasst und in neue Drohneninstanzen √ºbernommen werden. Noch kein vollst√§ndiger Karriererestore oder Save/Load-UI. |
-
-| 2026-11-14 | Issue #300 ‚Äì lokale Piraten-Checkpoint-Instanzen | Keine Status√§nderung der 241 Parit√§ts-IDs. Lokale Piratenpositionen, Geschwindigkeit, Kampfwartestatus und R√ºckkehrpositionen sind nun als gesonderter validierter Checkpoint f√ºr neue Instanzen vorbereitet. Noch keine Karriere-Gesamtspeicherung, lokalen Miner- oder Drohnen-Checkpoints und keine UI-Freischaltung. |
-
-| 2026-11-14 | Issue #300 ‚Äì NPC-Populationsfonds | Keine Status√§nderung der 241 Parit√§ts-IDs. Der Versicherungsfonds und die Ersatzschiff-Z√§hlung werden nun als eigenst√§ndige versionierte NPC-Nebenregister erfasst und in einem frischen Dienst vorbereitet. Ersatztermine bleiben am NPC-Sektorstatus; vollst√§ndige Wirtschafts-/Karrierespeicherung und UI fehlen weiter. |
-
-| 2026-11-14 | Issue #300 / NPC-Sektor-Checkpoint | Keine Status√§nderung der 241 Parit√§ts-IDs. Ein isolierter NPC-Snapshot sichert sektorweite NPC-Objekte mit Handelsladung, Routenfortschritt, Treibstoff und Kampfbeteiligung und validiert Verweise vor einer neuen Instanz. Markt, Population, lokale Minerschiffe, Piraten und Drohnen sind noch nicht atomar gekoppelt. Deshalb weiterhin keine vollst√§ndige Career-Persistenz. |
-
-| 2026-11-14 | Issue #300 / PR #305 ‚Äì Navigations-Checkpoint | Keine Status√§nderung der 241 Parit√§ts-IDs. Ein versionierter Navigations-Checkpoint erfasst laufende Spielerfl√ºge, Routenfortschritt, Geschwindigkeit, Verfolgung und Kartenbindung und kann die Navigation in einer frischen Serviceinstanz vorbereiten. Die vollst√§ndige Karriere einschlie√ülich NPCs, Wirtschaft, Kampf und UI wird weiterhin nicht gespeichert oder geladen; daher bleibt Save/Persistence offen. |
-
-| 2026-11-14 | Issue #300 / PR 3 ‚Äì Career-Save-Fundament | Keine Status√§nderung der 241 Parit√§ts-IDs. Eine versionierte, atomare und auf Vollst√§ndigkeit gepr√ºfte Career-Save-H√ºlle verhindert die irrt√ºmliche Speicherung nur einzelner Dienste. Der erste echte Adapter erfasst Rechts- und Konzessionsregister zusammen mit den Erzbest√§nden aller persistenten Asteroidenfelder und bereitet das Laden in neue Register vor. Noch **kein** benutzbarer vollst√§ndiger Spielstand und daher bewusst noch keine UI-Freischaltung; fehlende Pflichtadapter in `docs/CAREER_PERSISTENCE.md`. |
-
-| 2026-11-13 | Asteroidengebundene Mining-Konzessionen, Ersatz der gebietsweiten Sonderlogik | Der in PR #290 neu erfundene MiningConcessionService und seine automatischen 10%-Gebietsgeb√ºhren wurden aus dem aktiven Wirtschaftssystem entfernt. F√∂rderrechte werden jetzt nur auf einen tats√§chlich vollst√§ndig gescannten einzelnen Asteroiden erhoben, und der Eigent√ºmer des Asteroiden wird direkt im lokalen Mining-Panel angezeigt. Derselbe Feld-Seed und Restmengen-/Scanstatus gelten bei erneuter Anreise; NPC-Miner k√∂nnen wertvolle Asteroiden registrieren und nicht eigene Vorkommen f√∂rdern, wobei erkannter Fremdabbau einen dokumentierten Konflikt anlegt. **Noch nicht vollst√§ndig Voidbound-parit√§tisch:** aktive Schadensersatz-/Kampfentscheidungen, Sensor-Gegenma√ünahmen, vorget√§uschte Abfl√ºge und persistente Savegames sind in diesem Branch noch offen. Die 241 Statuswerte werden deshalb nicht pauschal angehoben. |
-
-| 2026-11-13 | Roter Sternkartennebel und scrollende Charaktererstellung | Kleine UI-Nachbesserung nach Browser-Screenshots: Das rote Ambient-Gradient auf der Sternkarte erh√§lt eine moderat st√§rkere, weiterhin vollst√§ndig bildschirmf√ºllende Transparenz (ohne zus√§tzliche Rotkreise, ge√§nderte Zonenr√§nder oder Gameplay-Eingriffe). Im Charaktereditor wird die dunkle Hintergrund√ºberlagerung an den Viewport gebunden, damit sie bei innerhalb des Editors scrollendem Formular nicht nach einer Bildschirmh√∂he endet. Die beiden Darstellungsfehler sind durch UI-Quelltests abgesichert. Keine √Ñnderungen an Voidbound-Featureparit√§t, Navigations-/Piratenlogik oder den 241 Katalogstatuswerten. |
-
-| 2026-11-13 | PR #296 ¬∑ Organischer Gefahrennebel ohne Kartengrenzen | Direkter Vergleich mit `voidbound/map3d.js` (`drawDangerCloudLobe`, `drawDangerOverlay`) und Nachpr√ºfung von `map.curated_progression_regions` und `map.player_relative_danger_overlay`: Die vorherige Sojourn-√úberlagerung kolorierte jedes Rasterpixel mit exakt einer Kategorie, verdunkelte explizite rote Piratengebiete nochmals und endete hart an den technischen Weltgrenzen. Der rote Grundnebel deckt nun den gesamten sichtbaren Canvas ab; Gr√ºn/Gelb werden als weich ineinander √ºbergehende, langsam verzerrte Wolkenfelder √ºber dieselben festen Region-Lobes und Korridor-Geometrien interpoliert. Rote Piratentaschen schneiden die anderen Farben weich aus, ohne ein zweites dunkles Rot aufzutragen. Der einmal erzeugte Nebelatlas reicht weit √ºber die Weltgrenzen hinaus, und die Regionsgrenzen werden beim Sampling r√§umlich vorgefiltert. **Reine Darstellungskorrektur**: Keine √Ñnderung an Gefahrenstufen, Navigation, NPCs, Gegnern oder Wirtschaft; 241 Parit√§tsstatuswerte bleiben unver√§ndert. |
-
-| 2026-11-13 | PR #295 ¬∑ Kuratierte Korridorgefahr nach Voidbound-Vergleich | Nachpr√ºfung von `map.curated_progression_regions`, `map.player_relative_danger_overlay`, `travel.route_profiles` und `npc.travel_corsair_risk`: Die √ºberdimensionierten unabh√§ngigen Kreisfelder wurden durch feste elliptische Gefahrenr√§ume mit realen, durchg√§ngigen Gr√ºn-/Gelb-Korridoren und roten Piraten-Sperrgebieten ersetzt, an Voidbounds Wolken-/Transitmethode angelehnt. Die Weltfl√§chen werden auf etwa je ein Drittel pro Band kuratiert, und UI, Spieler-/NPC-Routen sowie Piratengebietsauswertung verwenden dieselbe statische Geometrie. Der Wegfinder nutzt echte Korridorpunkte, gewichtet rote Abschnitte weiter je Routenprofil und beschr√§nkt sichere Umwege, sodass ein roter Abschnitt bei andernfalls √ºberm√§√üigem Umweg passierbar bleibt. Das Raster der √úberlagerung ist gecacht, die Farben und Zonen lassen sich weiterhin filtern. Die 241 Katalogstatuswerte werden durch diese gezielte Kartenverbesserung **nicht automatisch** pauschal hochgestuft; insbesondere bleibt die Handelspreis-Kopplung an Gefahrenzonen au√üerhalb des Umfangs dieses PR. |
-
-| 2026-11-13 | PR #293 ¬∑ Gefahrenregionen und Korsarenklassen | Nachpr√ºfung der Voidbound-Punkte `map.player_relative_danger_overlay`, `map.curated_progression_regions`, `travel.route_profiles`, `travel.fuel_cost`, `npc.personal_route_planning`, `npc.travel_corsair_risk`: **keine automatische Statusanhebung aller 241 Feature-IDs**. Sojourn erweitert die bereits festen gr√ºnen/gelben/roten Zonen um drei tats√§chlich unterschiedlich gro√üe, ausger√ºstete Korsarenr√ºmpfe (60/80/120 m) und bevorzugt leichte Raider √ºberall, Reaver ab Gefahr 2 und Marauder ab Gefahr 3. Es gibt keine Spieler-Level-Skalierung. Zivile H√§fen in sicheren Zonen erhalten sichtbare feste Anflug-Sicherheitsbereiche, in denen passive √úberf√§lle unterbleiben. Die Sternkarte zeigt neben der dauerhaften Grundgefahr eine qualitative, schiffs- und crewabh√§ngige Risikoanzeige mit verf√ºgbarer Treibstoffroute, Ankunftsreserve und ungef√§hrer Flugdauer. Unterwegs befindliche zivile NPCs pr√ºfen √Ñnderungen der realen Piraten-/Patrouillenlage in begrenzten Zeitabst√§nden und √§ndern nur bei deutlichem Sicherheitsgewinn sowie ausreichendem Resttreibstoff den Kurs. Keine Behauptung einer vollst√§ndigen 1:1-Parit√§t: exklusive Piratenartworks, vollst√§ndige Voidbound-Ereignisvarianten und eine probabilistisch kalibrierte √úberfallquote sind nicht Bestandteil von PR #293. |
-
-| 2026-11-13 | PR #291 ¬∑ Sichtbare Gefahrenzonen, dynamische Routenwahl und Besatzungs-Ausweichman√∂ver | Voidbound-Funktionen `map.player_relative_danger_overlay`, `map.curated_progression_regions`, `travel.route_profiles`, `travel.fuel_cost`, `npc.personal_route_planning` und `npc.travel_corsair_risk` gepr√ºft: **keine Status√§nderung** der 241 Katalog-IDs. Die Sojourn-Sternkarte zeigt nun die unver√§nderlichen Welt-Gefahrenregionen gr√ºn/gelb/rot mit separaten Sichtbarkeitsschaltern, aber noch **keine pers√∂nliche** Gefahrenf√§rbung abh√§ngig von Schiff oder Crew. Der Spieler kann Schnell/Ausgewogen/Sicher w√§hlen; Vorschau, Treibstoffetappen und tats√§chlicher Flug beziehen das Profil ein. Bewegte reale Piraten- und Patrouillenkontakte beeinflussen die Routenbewertung sowie wirtschaftliche NPC-Routen; das Grund-Gefahrenlevel der Orte bleibt unver√§ndert. Auf neuer Bedrohung ist eine begrenzte Umplanung einer laufenden Spielerroute m√∂glich, ohne zus√§tzlichen synthetischen Treibstoffverbrauch. In Asteroidenfeldern prognostiziert der lokale Autopilot bewegte Hindernisse: Sensorstation und Steuermann w√ºrfeln separat anhand der vorhandenen Crew-Station-Skills; nur bei beiden Erfolgen wird die betroffene Teilstrecke angepasst. Die bisherige 5-Sekunden-Lang- und Nahscanlogik bleibt unver√§ndert, wird aber in einem getrennten Scanner-Zeitmodul ausgef√ºhrt. Testabdeckung f√ºr Routenprofile, Kontaktgewichtung, Umplanung, Sensor-/Pilotenw√ºrfe und Scanzeit vorhanden. Die vollst√§ndige Voidbound-Parit√§t (pers√∂nliche Gefahrenskala, abgestufte Korsaren-Interzeption, Safe-Destination-Ringe und vollst√§ndige Risiko-/Fuel-Vorschau) wird ausdr√ºcklich **nicht** beansprucht. Alle 241 Statuswerte bleiben daher bestehen; die neuen √Ñnderungen sind zun√§chst PR-Stand bis zum Merge. |
-
-| 2026-11-13 | Erweiterung nach PR #289 ¬∑ Enterkampf-Parit√§t | `boarding.weapon_profiles` und `salvage.boarding_wreck` nun **umgesetzt**; `boarding.ship`, `boarding.wreck` und `boarding.save_restore` von offen auf **teilweise**. Die Voidbound-Taktikprofile umfassen 22 Fern- und 9 Nahkampfwaffen mit Spezialbergungsvarianten. Gekoppelte Raumgefechte werden nach einem Enter-R√ºckzug mit vorhandenen Schiffswerten fortgesetzt; Boarding-Siege flie√üen in Sieg-/Kampagnensysteme ein. Gro√üe Wracksektionen und bewachte Sektorfunde erhalten echte taktische Eins√§tze und k√∂nnen erst nach Sieg gepl√ºndert werden. Ein versionierter Browser-Checkpoint speichert den aktiven Hex-Kampf und pr√ºft Kampfkennung, Einheiten und Feldzustand vor dem Laden. **Einschr√§nkung:** Die √ºbrige Welt/Karriere wird nicht mitgespeichert; kompletter Spielstand-Restore sowie s√§mtliche Voidbound-Prisen- und Pr√§sentationsregeln sind nicht als abgeschlossen ausgewiesen. Die 241 Feature-IDs bleiben vollst√§ndig erhalten. |
-
-| 2026-11-13 | PR #289 ¬∑ Voidbound-Taktik-Boarding und Wrack-Entereinsatz | Voidbound-Parit√§t anhand der sechs `boarding.*`-IDs sowie `salvage.boarding_wreck`, `crew.combat_training` und `crew.injury_healing` gepr√ºft: **keine Status√§nderung** der 241 Katalog-IDs. Auf der PR-Branch erg√§nzt Sojourn gerichtete Feuerbereitschaft mit Reaktionsschuss beim Betreten eines Schusssektors, Unterdr√ºckungszonen, Reaktionen beim L√∂sen aus Nahkampf, Deckung halten, optionale Piercing-Schadensboni, taktische Aktionsbuttons und Schott√∂ffnung. Analysierte Spezialwracks k√∂nnen einen Hex-Enterkampf starten; ein Sieg markiert das vorhandene Wrack als gesichert, ohne Credits oder Beute k√ºnstlich zu erzeugen. Bestehendes Crew-Verletzungs-/Training-System bleibt der Auswertungspfad; der taktische Zustand inklusive Zufallsfolge kann als Snapshot rekonstruiert werden. **Weiterhin unvollst√§ndig** sind der vollst√§ndige Voidbound-Personalwaffenkatalog, ein dauerhaftes Savegame f√ºr laufende Entergefechte, die l√ºckenlose Kopplung aller Wrack-/Schiffseinstiege und -Konsequenzen sowie die Fortsetzung eines gekoppelten Raumgefechts nach abgebrochenem Schiff-Boarding. `boarding.ship`, `boarding.wreck` und `boarding.save_restore` sind deshalb nicht als vollst√§ndige Voidbound-Parit√§t ausgewiesen; `boarding.tactical_hex`, `boarding.simulation`, `boarding.weapon_profiles` und `salvage.boarding_wreck` bleiben teilweise. Diese Einstufung bezieht sich auf den noch nicht gemergten PR, nicht auf bereits in `main` verf√ºgbare Funktionen. |
-
-| 2026-10-19 | PR Charakterwerte und Schiffsstation | Von Voidbound √ºbernommen: genau 130 Kampf- und 245 Stationspunkte. Der spielbare Kapit√§n erscheint als Crewmitglied `player`, besetzt eine frei gew√§hlte Startstation und kann √ºber die vorhandene Crewoberfl√§che versetzt werden. Keine sozialen Traits, keine parallele Stationsmechanik oder Savegames. `character.combat_points` und `character.station_points` jetzt umgesetzt; die √ºbrigen 239 Feature-IDs behalten ihre Statusbewertung. |
-
-| 2026-10-19 | PR #255 ¬∑ Sojourn-Charaktereditor vor Kampagnenstart | Voidbound-Parit√§t √ºberpr√ºft: `character.start_screen` und `character.custom_ship_name` nun **umgesetzt**, `character.portraits` **teilweise** (Portr√§ts 2 und 3 weiterhin Platzhalter). Sojourn er√∂ffnet neue Kampagnendurchl√§ufe mit Portr√§t, Kapit√§ns- und Schiffsnamen, validiert die Eingaben und √ºbernimmt die Identit√§t in einen vom UI getrennten Laufzeitzustand. Berufs-, Sozial- und Fertigkeitsauswahl sowie savegamepersistente Profile sind weiterhin nicht implementiert. Die √ºbrigen 238 Katalog-IDs bleiben ohne Status√§nderung. |
-
-| 2026-10-19 | PR #253 ¬∑ Ramm-Bugeffekt und Ausblenden nach Kampfende | Voidbound-Parit√§t gepr√ºft: **keine Status√§nderung** der 241 bestehenden Katalog-IDs. Der wei√üe Rammblitz wird nur bei tats√§chlich eingeleitetem Ramm-Endanflug am Bug des angreifenden Schiffs markiert, nicht pauschal bei beiden Schiffen. Das getroffene Schiff erh√§lt einen gew√∂hnlichen, lokalen Kontaktfunken aus dem rein visuellen Trefferereignis, ohne zus√§tzliche Schadensberechnung oder Kampflog-Duplikat. Der separate Effekt-Timer l√§uft nach Kampfende weiter, sodass Ramm- und Trefferanimationen ausblenden, auch wenn die Simulationszeit stillsteht. |
-
-| 2026-10-19 | Ram-Interzeption gegen kreisende Ziele und vollst√§ndiger Boost | Voidbound-Parit√§t √ºberpr√ºft: **keine Status√§nderung** f√ºr die vorhandenen 241 Katalog-IDs. Sojourn l√§sst aktivierte Boost-Sch√ºbe auch unter 0,8 Sekunden Restladung weiterlaufen und vollst√§ndig verbrauchen; taktische Sicherheitsabbr√ºche bleiben bestehen. Beim Rammen wird bei deutlich drehenden und bewegten Gegnern eine vorausberechnete Kollisionsposition anstelle eines jede Simulationseinheit rotierenden Flankenpunkts angesteuert; die Rammabsicht bleibt bis zum Kontakt erhalten. Bei langsam drehenden Zielen bleibt die Flankenanflug-Logik erhalten, ihr Richtungsvektor ist innerhalb eines Anflugs stabil. Die bestehende Ramm-Schadensberechnung bleibt unver√§ndert. |
-
-| 2026-10-19 | PR #251 ¬∑ Frontsalven, Flux Projector und Repeater-Rebalance | Voidbound-Parit√§t gepr√ºft: **keine Status√§nderung** f√ºr die 241 Katalog-IDs. Repeater Mk I verursacht nun 1,75 Schild-/H√ºllenschaden pro Schuss; Mk II‚ÄìVI skalieren entsprechend. Ein schiffweiter Feuerleitentscheid alle 0,65 s erlaubt gemeinsame Frontsalven und weiterhin unabh√§ngige Waffen-Cooldowns. Flux Projector Mk I‚ÄìVI erg√§nzt eine schildorientierte Frontwaffe mit eigenem visuellen Effekt und Freigaben in 28 Schiffs-Hardpoint-Konfigurationen. Taktikbewertung ber√ºcksichtigt die tats√§chlich durch den Feuerleittakt begrenzte Schussfrequenz; Schadensvarianten wirken auch im Raumkampf. `combat.fire_control` bleibt bewusst anders (nicht Voidbounds slotbasierte Feuerleit-Impulse), `combat.weapon_fire` teilweise (u. a. keine vollst√§ndige Munitionspersistenz), `ship.weapon_roles` umgesetzt. Die Testf√§lle f√ºr Salven, Repeater-Werte und Hardpoints sind an die beabsichtigten Mechaniken angepasst. |
-
-| 2026-10-19 | PR #250 ¬∑ Alle Schiffskomponenten im Duell, mode-aware Energie, shieldless Ramme, Fehlschuss-Tiefe | Voidbound-Parit√§t kontrolliert: **keine Status√§nderung** der vorhandenen Katalog-IDs. Die bestehenden Sojourn-Mk-Komponenten aus dem Kanon-Katalog werden im PvP-Duell samt Schild-/H√ºllenwerten, Antrieb und Sensoren konfigurierbar. Die gemeinsame Leistungsauswertung trennt Kampfbetrieb (Antrieb, Schilde, Waffen, Sensoren, Traktor) von Industriearbeit (Antrieb, Sensoren, Traktor, Mining-/Bergungsmodul). √úberr√ºstung ist erlaubt; ein zu hoher aktiver Kampfverbrauch f√ºhrt im vorhandenen Kampf-Simulator deterministisch zu zeitweiligem Waffen- oder vollst√§ndigem Energieausfall. Die separate Industrie-Betriebsart wird im Loadout kalkuliert; eine Laufzeitschaltung f√ºr Mining-/Bergungs-Szenen ist kein Bestandteil dieses PR. Stark gepanzerte Bugrammen ben√∂tigen keine Schilde, wenn die gesch√§tzten Eigenverluste akzeptabel sind. Fehlsch√ºsse behalten eine zentrierte 2D-Ziellinie und werden visuell √ºber/unter dem Schiff gezeichnet; Trefferregeln bleiben unver√§ndert. Kein neuer Voidbound-Port und keine ver√§nderten Statuskennungen. |
-
-| 2026-10-18 | PR #249 ¬∑ Triebwerke, RCS, richtungsabh√§ngige H√ºllenpanzerung und zivile Flucht-KI | Voidbound-Parit√§t gepr√ºft: **keine Status√§nderung** der 241 Katalog-IDs. Bestehende Sojourn-Triebwerksstufen Mk I‚ÄìVI werden f√ºr Spieler und NPCs auf Sternkarte, in Mining-/Bergungsfeldern und im Kampf auf Fluggeschwindigkeit und RCS-Drehung angewendet; der Frachter erh√§lt eine rollenbasierte Grundgeschwindigkeit von 69 lokal/im Kampf und 195 auf der Sternkarte. Ein separater H√ºllenpanzerungsslot mit Bug, Heck, beiden Seiten oder Rundumschutz verteilt 15‚Äì50 % Schutzbudget je Stufe auf die getroffenen Richtungen und mindert nur H√ºllen-HP-Schaden nach Schilddurchbruch; Subsystemtreffer behalten ihr eigenes Balancing. PvP-Duelle w√§hlen Triebwerk und Panzerung separat. Die bestehende Fluchtentscheidung nutzt tats√§chliche Bewaffnung, Minen, H√ºllenzustand, Aggressivit√§t und gegnerische St√§rke f√ºr Frachter, Miner und Bergungsschiffe; gef√§hrdete Schiffe k√∂nnen weiterhin fliehen. Kein 1:1-Port einer zus√§tzlichen Voidbound-Mechanik, daher insbesondere `combat.flee` und `combat.weapon_fire` ohne neue Statuswertung; neue Regressionstests sowie Validierung der vorhandenen Qualit√§tsgrenzen erg√§nzen den Review. Erg√§nzung 19.10.: Das automatische Boosting nutzt nur noch einen realen gegnerischen Reichweitenvorteil oder ein sinnvolles Repositionierungsfenster w√§hrend des Hauptwaffen-Cooldowns; beim Rammen wird Boost f√ºr den Endanflug aufgespart. Die Waffendoktrin und das aktuelle Flugman√∂ver werden getrennt angezeigt. Der grafische Rammindikator zeichnet schlanke Bug-Verdichtungsfronten w√§hrend des Anflugs und einen kurzen Trefferblitz bei echter Kollision. Keine zus√§tzliche Voidbound-Feature-ID und keine Status√§nderung. Erg√§nzung 19.10.: Bugpanzerung f√∂rdert bewusstes Rammen, die KI steuert bevorzugt Flanken an und nutzt den vorhandenen Boost w√§hrend des finalen Anflugs. Der Schaden steigt mit der tats√§chlichen Ann√§herungsgeschwindigkeit, seitliche Treffer verursachen zus√§tzlich 50 %. Physisch geschleuderte Asteroiden und Wrackteile erhalten ein Drittel ihres bisherigen Schadens, geschleuderte Minen bleiben unver√§ndert. |
-
-| 2026-10-18 | PR #242 ¬∑ Bergungskampagne: Positionskontinuit√§t, Schlepphakenreichweite und Mining-Event-Feedback | Voidbound-Parit√§t gepr√ºft: **keine Status√§nderung**. Die Notrufaktionen aktualisieren das bestehende Wrackfeld ohne R√ºcksetzung der Schiffposition auf den Ausgang; bei gew√§hrten Bergungsrechten wird das bestehende Feld aktualisiert. Der Bergungs-Greifhaken ben√∂tigt jetzt h√∂chstens 320 m Entfernung zum Havaristen und zeigt bei zu gro√üem Abstand einen Anflughinweis. Risikoentscheidungen beim Mining zeigen eine laufende Verarbeitungsanzeige und gegebenenfalls den bereits bestehenden System-Neustart-Countdown; weder Mining-Ergebnislogik noch Raumkampf-Enterseil werden ver√§ndert. `salvage.distress_rescue` bleibt **teilweise**; die 241 Voidbound-IDs bleiben unver√§ndert. |
-
-| 2026-10-18 | PR #241 ¬∑ Settings-Men√º und R√ºckkehr zum Hauptmen√º | Voidbound-Parit√§t gepr√ºft: keine Status√§nderung. Der Settings-Schalter wird in Sternkarten- und Planetenansicht aus dem oberen rechten Aktionsbereich verlegt; das Settings-Panel erh√§lt eine R√ºckkehr zum Hauptmen√º mit sauberem Abbau der Kampagnenansicht und des Audiodienstes. Ausschlie√ülich Sojourn-UI-/Men√ºnavigation, keine neue Voidbound-Feature-ID. |
-
-| 2026-10-17 | Angriffspassagen in dichten Asteroidenfeldern | Nav/Steering-Korrektur ohne neue KI-Schicht: Ein verbindlicher Asteroiden-Wegpunkt hat Vorrang vor lokaler radialer Absto√üung. Frontwaffen nutzen einen echten Ann√§herungskurs, statt innerhalb ihrer Reichweite dauerhaft seitlich zu kreisen; Orbitman√∂ver f√ºr andere Waffen erfordern eine freie Schusslinie. Angriffspassagen besitzen einen stabilen Weltzielpunkt hinter dem Gegner, der von der bestehenden Asteroiden-Navigation angefahren wird. Keine √Ñnderung an Projektil-, Feuerleit- oder Schadenberechnung. |
-
-| 2026-10-17 | Sojourn Asteroiden-Kampf-KI, Railgun und Repeater-Darstellung | Vorhandene Routenf√ºhrung erh√§lt stabilen Gegner-Zielpunkt und verbindliche Umwegpunkte gegen lokale Endlosschleifen auf dichten Asteroidenkarten. Frontalwaffen richten sich w√§hrend Passagen und Distanzvergr√∂√üerung weiter auf den Gegner, w√§hrend RCS die Flugbahn getrennt korrigiert. Railgun-Reservierung entf√§llt; die regul√§re Waffenlagenwertung ber√ºcksichtigt neben DPS auch kurzfristige Einzeltreffer-Wirkung. Ein Repeater-Kampfschuss zeigt vier gestaffelte ultraviolette Flechetten und einen violetten prismatischen Einschlag ohne zus√§tzlichen Gameplay-Schaden. Kein weiteres Kampfsteuerungssystem hinzugef√ºgt; Voidbound-Parit√§tsstatus unver√§ndert. |
-
-| 2026-10-17 | Sojourn Front-Repeater-Schadensbalance | **Keine weitere Voidbound-Status√§nderung.** Der Front Repeater erh√§lt √ºber den kanonischen Waffenkatalog f√ºr Mk I‚ÄìVI jeweils halbierten nativen Schild- und H√ºllenschaden (Mk I: 1 pro Treffer, statt 2); die Rohwerte f√ºr Nicht-Kampfnutzung werden entsprechend angen√§hert halbiert. Reichweite, Feuerwinkel und unabh√§ngige Ladezeiten bleiben unver√§ndert, ebenso die √ºbrigen Waffenfamilien. Die bewusste Abweichung bei `combat.fire_control` bleibt bestehen. Der Mk-I-Repeater hat damit theoretisch 5 Schild-/H√ºllen-DPS pro Hardpoint bei idealer Trefferquote. |
-
-| 2026-10-17 | Sojourn sechs Hardpoints, Front Repeater und unabh√§ngige Feuersteuerung | Voidbound-Parit√§t bewusst ge√§ndert: `combat.fire_control` ist **bewusst anders** (keine gemeinsame Impulsbegrenzung, sondern unabh√§ngiger Cooldown je Waffe). Alle 28 Schiffvarianten erhalten zwei Front-, zwei Breitseite- und zwei 360¬∞-Universalpl√§tze, die beide Laser und Raketen zulassen; Repeater einschlie√ülich eigenst√§ndiger Feuer-/Aufprallvisualisierung erg√§nzt. Die vorhandene Waffenlageanalyse bewertet diskrete Reichweiten statt gemittelter Reichweite. `combat.weapon_fire` bleibt **teilweise**, da persistente Munition/Energielimits weiterhin nicht vollst√§ndig umgesetzt sind. Bestehende Voidbound-Funktions-IDs unver√§ndert; die √Ñnderungen sind Sojourn-spezifisch und ben√∂tigen Spiel-/Balanceabnahme. |
-
-| 2026-10-16 | PR #238 ¬∑ Sojourn-Waffeneffekte (acht Waffenfamilien) | Voidbound-Parit√§t √ºberpr√ºft: **keine Status√§nderung**. Die acht Sojourn-Waffenfamilien erhalten ausschlie√ülich neue Flug-/Schuss- und Einschlaganimationen, darunter die getrennten Ionen-Effekte, das Railgun-Nachgl√ºhen und die sieben rein visuellen Autocannon-Tracer. Kampfaufl√∂sung, Reichweiten, Trefferchancen, Munition, Feuerrate, Schilde und H√ºllenschaden bleiben in der Spiellogik unver√§ndert. Die Waffenfamilie wird f√ºr die visuelle Trefferzuordnung im Snapshot √ºbergeben. Dies ist eine Sojourn-spezifische Pr√§sentation ohne neue Voidbound-Feature-ID; `combat.weapon_fire` bleibt **teilweise**, `ship.weapon_roles` bleibt **umgesetzt**. Die Verschiebung der Strahl-, Minen- und Schiffbeleuchtungs-Zeichenlogik in kleinere Renderer √§ndert keine Feature-Bewertung. |
-
-| 2026-10-10 | Bedingungsabh√§ngige Kampfpl√§ne und Kampflog | Voidbound-Parit√§t √ºberpr√ºft: **keine Status√§nderung**. Harrowdrift erweitert den Kampfplan um Doktrin/Phasen, Seed-bestimmte Reihenfolge f√ºr initiale 0-/4-Sekunden-Analyse, 8-Sekunden-Kadenz, sofortige Umplanung nach Schilddurchbruch und maschinenlesbare Kampftelemetrie mit UI-Export. Folgeschritte: vollst√§ndige Doktrin-Unterpl√§ne und reproduzierbare Massen-Balancings. |
-
-| 2026-10-10 | HARROWDRIFT Startmen√º / PvP-Duell | Voidbound-Startscreen in `js/ui/character.js` und `style.css` gepr√ºft: linksb√ºndige Navigation, dunkle Fl√§chen, goldener Selektionsakzent, Originalhintergrund `assets/ui/startscreen-background.webp`. Harrowdrift √∂ffnet beim Boot ein Hauptmen√º, f√ºhrt √ºber Kampagnenspiel in das bisherige Sojourn-Spiel und bietet ein lokales Zwei-Spieler-Duell auf Basis des bestehenden Strategiekampfes. Kampagnenverwaltung und Spielst√§nde sind sichtbar deaktiviert, da keine Persistenz vorhanden ist. Men√º-Asset muss bin√§r separat √ºbernommen werden. |
-
-| 2026-10-10 | Kampfstrategie und Komponentenziele | Voidbound-Parit√§t √ºberpr√ºft: **keine Status√§nderung**. Sojourn erweitert waffenbasierte, um vier Sekunden versetzte Acht-Sekunden-Kampfpl√§ne um Front-/Backbord-/Steuerbord-Reichweitenbewertung und anvisierbare H√ºlle, Hauptantrieb und Traktorstrahl. Nach zerst√∂rtem Hauptantrieb kein Schub, RCS-Drehung bleibt m√∂glich; zerst√∂rter Traktor kann keine Traktorunterst√ºtzung mehr leisten. Spezialziele werden erst nach Schildabbau getroffen, Triebwerke nur von Seite/Heck. `combat.weapon_fire` bleibt teilweise. |
-
-| 2026-10-10 | Standard-Waffenpl√§tze f√ºr 28 Schiffe | Voidbound-Parit√§t √ºberpr√ºft: **keine Status√§nderung**. Alle 28 Sojourn-Schiffsvarianten definieren per JSON Front-Railgun (60¬∞), je eine Backbord- und Steuerbord-Breitseite (90¬∞) und einen Laserturm (360¬∞); sieben Patrouillen erhalten zus√§tzlich einen Lenkwaffenplatz (360¬∞). Einbau und Schusswinkel gelten durch den JSON-Hardpoint-Mechanismus; nur passende Starterwaffen sind vorinstalliert. Die Feinpositionierung an den jeweiligen Sprites bleibt im Editor √ºberpr√ºfbar. |
-
-| 2026-10-10 | Waffen-Hardpoints im Editor und Werft-Kompatibilit√§t | Voidbound-Parit√§t gepr√ºft: **keine Status√§nderung**. Sojourn-Schiffs-JSONs sind nun die autoritative Grundlage f√ºr Waffen-Slots, erlaubte Montageklassen und maximale Feuerwinkel. Der Hardpoint-Editor kann Position, Richtung, Winkel und erlaubte Klassen kalibrieren; Werftangebote und Einbau pr√ºfen die tats√§chlichen Einbaupl√§tze, Kampfprojektion nutzt JSON-Limits, leere Waffenslots verschieben keine M√ºndungen. Bestehende JSONs ohne explizite Erlaubnisliste behalten vorl√§ufig ihr bisheriges kompatibles Verhalten bis zur Neukalibrierung. `combat.weapon_fire` bleibt teilweise. |
-
-| 2026-10-10 | PR #188 ¬∑ Strategieplanung im Raumkampf | Voidbound-Parit√§t gepr√ºft: **keine Status√§nderung**. Sojourn-eigene strategische Kampfplanung: Spieler- und NPC-Kampfseite beurteilen Bewaffnung, Schild-/H√ºllenlage, Reichweite, Geschwindigkeit und Wendigkeit in unabh√§ngigen achtsek√ºndigen Zyklen mit vier Sekunden Phasenversatz. Bestehende Pl√§ne werden mit Wechselhysterese bevorzugt; Flugsteuerung f√ºhrt die gew√§hlte Front-, Breitseiten-, Distanz- oder Minenstrategie kontinuierlich aus. `combat.weapon_fire` bleibt teilweise und `combat.flee` umgesetzt. Keine neue Voidbound-Feature-ID. |
-
-| 2026-10-10 | PR #187 ¬∑ Taktische Breitseiten-Sicherheit und Railgun-Reserve | Voidbound-Parit√§t gepr√ºft: **keine Status√§nderung**. Sojourn-spezifische Korrektur: Breitseitensteuerung √ºberschreibt die anschlie√üende Minen-, Hindernis- und Randvermeidung nicht mehr. Bei fliehenden Zielen ohne Schilde kann eine geladene Railgun f√ºr den sp√§teren Langstreckenschuss zur√ºckgehalten werden, solange k√ºrzere Waffen noch effektiv wirken; Regressionstests f√ºr beide Verhaltensweisen erg√§nzt. `combat.weapon_fire` bleibt teilweise, `combat.flee` bleibt umgesetzt. Dies ist noch keine vollst√§ndig ausgebaute taktische Kampf-KI. |
-
-| 2026-10-10 | Voidbound Feuerleit-Impulse und taktische Waffenmontagen | `combat.fire_control` offen ‚Üí **umgesetzt**: gemeinsame schiffweite Feuerleit-Impulse, sequenzielles Laden, freie Auswahl derselben verf√ºgbaren Waffe und Mindestschussabstand bei weiterhin eigener Lafettenladezeit. `combat.weapon_fire` bleibt **teilweise** (keine persistente Munitionsverwaltung und keine vollst√§ndige Kampf-Energie√ºberlastung). Neue Sojourn-spezifische feste Front- und Backbord-/Steuerbord-Schusswinkel, echte Waffenhardpoints aller 28 Schiffvarianten, ungelenkte kinetische Geschosse, lenkende Raketen, angepasste Railgun-/Autokanonenbalance, taktische Ausrichtung beider Schiffs-Autopiloten und abgetrennte Feuerleit-Snapshots. |
-
-| 2026-10-10 | Raumkampf Phase 1B ‚Äì Enterseilphysik | Voidbound-Parit√§t gepr√ºft: **keine Status√§nderung**. Der einmalige Combat-Greifhakenversuch sowie die bestehende Schild- und Trefferchance bleiben unver√§ndert. Nach erfolgreichem Haken zieht eine Winde das Seil ein, Seilspannung √ºbertr√§gt gleich gro√üe entgegengesetzte Impulse bei weiterlaufender Tr√§gheit und ein verf√ºgbarer Traktorstrahl erh√∂ht die Einholgeschwindigkeit; Fehlschl√§ge koppeln nicht. Spieler/NPC-Verhalten und Snapshots sind symmetrisch. Nur der Sojourn-Raumkampf wird erweitert, nicht das Voidbound-Missionsbergungssystem. |
-
-| 2026-10-10 | Raumkampf Phase 1 ‚Äì gemeinsame Bewegungswerte und Tr√§gheit | Voidbound-Parit√§t gepr√ºft: **keine Status√§nderung**. Kampfbewegungswerte werden f√ºr Spieler/NPC aus demselben Schiffstyp abgeleitet; die physikalische Kampfbewegung nutzt eine gespeicherte Geschwindigkeitsrichtung, die beim Drehen nicht sofort rotiert. Kollisionsd√§mpfung, Traktorsperre und Snapshot werden konsistent aktualisiert. `combat.flee` bleibt umgesetzt; `combat.weapon_fire` bleibt teilweise. Sojourn-eigene physikalische Grundlage f√ºr zuk√ºnftige Waffenwinkel und Crew-/Werftboni. |
-
-| 2026-10-09 | Paket D ¬∑ Combat Grapple und Boarding | Bei Schild 0 kann jedes Schiff pro Gefecht genau einen Greifhakenversuch bei h√∂chstens 900 m Entfernung unternehmen: Erfolgswahrscheinlichkeit 30 % bei voller H√ºlle, linear auf 60 % bis 15 % H√ºlle. Misserfolg zeigt Haken und Abpraller; Erfolg koppelt die Schiffe, beendet den Raumkampf und f√ºhrt zum taktischen Enterkampf. NPCs handeln symmetrisch, der Spieler verteidigt gegen NPC-Enterangriffe. Pers√∂nliche Ausr√ºstung wird nur nach gewonnenem Enterkampf erbeutet und im Crew-Inventar registriert, nicht bei gew√∂hnlichen Raumkampfsiegen. Neue Regressionstests. Keine √Ñnderung an bestehenden Schiffshardpoints. |
-
-| 2026-10-09 | Paket C ¬∑ Schleppphysik-Feinschliff | Voidbound-Parit√§t √ºberpr√ºft: keine Status√§nderung. Paket-C-Schleppbewegung verwendet feste Simulations-Teilschritte f√ºr stabileres Verhalten bei schwankender Framerate; die Drehung des schweren Havaristen folgt seiner Bewegungsrichtung verz√∂gert, statt sofort einzurasten. Regressionstest vergleicht variable und konstante Zeitschritte. |
-
-| 2026-10-09 | Paket B ¬∑ Greifhaken und Schleppseil | Voidbound-Parit√§t gepr√ºft: `salvage.distress_rescue` bleibt teilweise; nach Abschleppannahme startet der Greifhaken mit sichtbarem Anflug vom eigenen Mount, der Havarist bekommt Tr√§gheit, das flexible Seil reagiert auf Kurven, Spannung und Bremsen. Der lokale Austritt verlangt beide Fahrzeuge im Exit-Bereich, die Route zur Werft startet erst nach manuellem Verlassen. Bestehende Schiffshardpoints unver√§ndert. Keine Status√§nderung der Voidbound-Feature-Matrix. |
-
-| 2026-10-09 | Paket A ¬∑ Notruf-Inszenierung, Schiffshardpoints und Karten-Austritte | Voidbound-Parit√§t gepr√ºft: `salvage.distress_rescue` bleibt teilweise; Notrufdiagnose erzeugt einen sichtbaren verz√∂gerten Scan, gef√§lschte Notrufe k√∂nnen zu taktischem Boarding f√ºhren und Credits werden nach Hilfeleistung direkt angezeigt. Havaristen nutzen passende vorhandene Schiffssprites; jeder registrierte Schiffstyp erh√§lt fehlende Traktorstrahl- und Greifhaken-Montagepunkte, ohne bestehende Hardpoints zu ver√§ndern. Lokale Bergungs- und Mining-Karten erhalten einen markierten Austrittspunkt; Kampf-Flucht erfolgt nur an einem markierten Punkt. Der Abschleppauftrag startet die Sternkarten-Reise erst am lokalen Ausgang. Greifhaken-Seilphysik bleibt Paket B; keine Status√§nderung der Voidbound-Feature-Matrix. |
-
-| 2026-10-09 | Diagnosebutton f√ºr Notrufereignisse | Voidbound-Parit√§t gepr√ºft: keine Status√§nderung. Sojourn-Bergungsoberfl√§che verarbeitet Diagnose, Notreparatur, Abschleppen und Evakuierung konsistent √ºber `pointerdown` mit unterbundener Ereignisweitergabe, damit lokale Szeneneingaben den Einsatz nicht √ºberlagern. `salvage.distress_rescue` bleibt teilweise. |
-
-| 2026-10-09 | PR #177 ¬∑ Notruf-Parit√§t und zeitgesteuerte Sektor-Events | Voidbound-Parit√§t gepr√ºft: `salvage.distress_rescue` bleibt **teilweise**, da trotz erweiterten Schadenprofilen, Crew-Diagnose, physischer Abschleppfahrt zur Werft, Auszahlung bei √úbergabe und NPC-Rettungsabschl√ºssen noch nicht alle Voidbound-Einsatzvarianten und Integrationen nachgewiesen sind; `salvage.special_events` bleibt **umgesetzt**. Spieler erhalten eine Annahme- und Bearbeitungsfrist, danach verschwinden unvollst√§ndige Signale aus der Spielerkarte und werden NPC-Salvagern freigegeben. Die Erweiterung betrifft keine anderen Voidbound-Feature-IDs; keine Status√§nderung. Siehe `tests/salvage/distress-rescue-parity.test.cjs` und `tests/salvage/sector-salvage-events.test.cjs`. |
-
-| Datum      | PR/√Ñnderung                                                           | Ergebnis                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ---------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-10-09 | CircleCI-Mehrfachdiagnostik (Nachfolge PR #118)                       | Voidbound-Parit√§t gepr√ºft: keine Status√§nderung. Reine CI-Infrastrukturverbesserung: fehlgeschlagene CircleCI-Schritte melden mehrere konkrete Fehlerzeilen als GitHub-Commit-Status. GitHub Actions werden nicht verwendet.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| 2026-10-09 | Cargo-Routenklick und farbige Handelsmarker                           | Voidbound-Parit√§t gepr√ºft: keine Status√§nderung. Sojourn-spezifische visuelle Hervorhebung bekannter Marktchancen und Nachfrageprofile; Route bleibt eine explizite Navigation ohne automatischen Flug.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| 2026-10-09 | PR #175 ¬∑ Traktorstrahl, Abfanggeschwindigkeit und Laser-Pr√§zisierung | Voidbound-Parit√§t gepr√ºft: keine Status√§nderung. Sojourn-spezifische Komponente Traktorstrahl Mk I‚ÄìVI mit Slot f√ºr alle Schiffstypen, Standardausr√ºstung f√ºr Miner/Bergung, Spieler- und NPC-Kampfausr√ºstung sowie schildabh√§ngige Fluchtsperre und reduzierte Zielgeschwindigkeit bei Traktorbindung; schnellere Patrouillen- und Piratenschiffe; d√ºnnere Laserstrahlen mit Hardpoint-M√ºndungsblitz. `combat.flee` bleibt umgesetzt und `combat.weapon_fire` teilweise; kein neues Voidbound-Feature eingef√ºhrt.                                                                                                                                                                     | \n  | 2026-10-09 | Sternkarten-Fracht: Gesamtmarkt und Routenwahl | Voidbound-Parit√§t gepr√ºft: keine Status√§nderung. Sojourn-spezifische Anzeige des besten bekannten Gesamterl√∂ses beziehungsweise einer ausdr√ºcklich unbepreisten Nachfrageempfehlung; K√§ufer und M√§rkte sind direkt als Navigationsziel anw√§hlbar. |
-| 2026-10-09 | Erweiterung Frachthandel: niedriger Grundankauf und Nachfragehinweise | Voidbound-Parit√§t gepr√ºft: keine Status√§nderung. Sojourn-eigene Erg√§nzung der Hafenm√§rkte f√ºr legale Waren und strukturierte K√§uferhinweise ohne fingierte Livepreise.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| 2026-10-09 | Sichtbarkeit des Sternkarten-Frachtbuttons (Nacharbeit zu PR #170)    | Voidbound-Parit√§t gepr√ºft: keine Status√§nderung. Ausschlie√ülich CSS-Positionierung des bereits vorhandenen optionalen Frachtmarkt-Scanners; keine √Ñnderung an Handels- oder Navigationslogik.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| 2026-10-09 | PR #170 ¬∑ Sternkarten-Frachtmarkt-Scanner                             | Voidbound-Parit√§t gepr√ºft: keine Status√§nderung. Die optionale Fracht- und Verkaufsortanalyse auf der Sternkarte ist eine Sojourn-spezifische Erweiterung auf Basis vorhandener Markt-Intel, Verkaufspreise und Frachtdaten. Keine neue Voidbound-Feature-ID; Handel erfolgt weiterhin beim Andocken.                                                                                                                                                                                                                                                                                                                                                                                 |
-| 2026-10-09 | PR #169 ¬∑ Werft-Navigation und Schiffsvorschau                        | Voidbound-Parit√§t gepr√ºft: keine Status√§nderung. Die getrennte Schiffskauf-/Komponentenansicht, Rollenfilter und Schiffsdatenvorschau sind Sojourn-spezifische UI-Erweiterungen; bestehende Voidbound-Feature-IDs bleiben unver√§ndert.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| 2026-10-06 | Baseline-Migration der Voidbound-Feature-Matrix                       | 241 Features erstmals gegen Sojourn main klassifiziert: 33 umgesetzt, 47 teilweise, 159 offen, 2 bewusst anders.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| 2026-10-06 | PR #67 ¬∑ Docked location visuals                                      | Gepr√ºft: angedockte Orte verwenden Sternkarten-Visuals; keine Parity-Status√§nderung erforderlich (`ui.port_local_hub` bleibt umgesetzt).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| 2026-10-06 | PR #68 ¬∑ Feature parity baseline und Merge-Regel                      | Matrix eingecheckt; Branch-Diff-Gate und Regressionstest eingef√ºhrt; keine zus√§tzliche Feature-Status√§nderung.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| 2026-10-06 | PR #70 ¬∑ Voidbound Crew-Skill-Effekte                                 | Alle sieben Stationsskill-Effekte als zentrale Runtime-Formeln portiert; Mining/Bergung/Piloting/Logistics an vorhandene Sojourn-Systeme verdrahtet; `trade.logistics_fee` offen ‚Üí umgesetzt.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| 2026-10-06 | Ship weapons + mines Mk I‚ÄìVI                                          | Acht Waffenfamilien und drei Minentypen jeweils Mk I‚ÄìVI erg√§nzt; Schild/H√ºllen/Allround-Rollen, geschichtete Schadensaufl√∂sung und crew-/sensorabh√§ngige Minenerkennung getestet. `ship.weapon_roles` offen ‚Üí umgesetzt; `combat.weapon_fire` offen ‚Üí teilweise. Minen sind eine neue Sojourn-Erweiterung ohne eigene Voidbound-ID.                                                                                                                                                                                                                                                                                                                                                   |
-| 2026-10-07 | Sternkarten-Verfolgung und Schiffskampf                               | Spieler kann reale NPC-Schiffe auf der Sternkarte ausw√§hlen und angreifen; bewegliche Ziele werden physisch verfolgt, Verteidiger fliehen oder gehen zum Gegenangriff √ºber, Kontakt startet den strategischen Waffenloop. Aggressive Patrol-NPCs k√∂nnen andere NPC-Schiffe eigenst√§ndig abfangen. `travel.chase` offen ‚Üí umgesetzt; `combat.start` offen ‚Üí umgesetzt; `combat.weapon_fire` bleibt teilweise. Vor-Kontakt-Flucht ist neu, `combat.flee` bleibt bis zum vollst√§ndigen In-Combat-Retreat offen.                                                                                                                                                                          |
-| 2026-10-07 | Crew-Skill Runtime Audit                                              | Alle Voidbound-Verwendungen der sieben Stationsskills auditiert. Sensorik live an NPC-Kontakte, Transponder und echte historische Markt-Intel gekoppelt; Engineering-Schildregeneration mit 3/7-s Sperren portiert. Fehlende Parent-Systeme bleiben ausdr√ºcklich READY/OPEN statt f√§lschlich umgesetzt.                                                                                                                                                                                                                                                                                                                                                                               |
-| 2026-10-07 | Pers√∂nliches NPC-Markt-Intel                                          | H√§ndler, Miner und Salvager besitzen eigene Markt-Snapshots. Lokale M√§rkte werden beim Aufenthalt exakt aktualisiert, entfernte Berichte altern und unbekannte M√§rkte beeinflussen keine Route. `npc.trade_routes` und `npc.resource_side_trade` bleiben umgesetzt; keine Status√§nderung.                                                                                                                                                                                                                                                                                                                                                                                             |
-| 2026-10-07 | NPC-Autonomie State Machine                                           | H√§ndler, Miner, Salvager und Patrol teilen eine sekundengenaue Activity-State-Machine mit Dock-/Liege-/Denk-/Lade-/Startzeiten. Persistente Pers√∂nlichkeit beeinflusst Timing und Entscheidungen; Patrols erhalten echte Ruhephasen. Bestehende NPC-Features bleiben umgesetzt; keine Status√§nderung.                                                                                                                                                                                                                                                                                                                                                                                 |
-| 2026-10-07 | PR #80 ¬∑ R√§umlicher Raumkampf                                         | Raumkampf auf echte Top-Down-Karten umgestellt: Verfolgung f√ºhrt in lokale Gefechte; in Mining-/Bergungsfeldern bleibt der Kampf in derselben Karte. Waffen fliegen r√§umlich mit Cooldowns, Schild/H√ºlle und Impact-Effekten; NPC-KI k√§mpft, kitet, legt Minen oder flieht. Drei Minentypen nutzen Sensor-Erkennung, Hunter-Minen verfolgen Ziele; Asteroiden und Wracks blockieren Kampfbewegung. `combat.flee` offen ‚Üí umgesetzt; `combat.weapon_fire` bleibt teilweise wegen noch fehlender vollst√§ndiger Munitions-/Fire-Control-Persistenz.                                                                                                                                      |
-| 2026-10-07 | Sternkarten-Layout und Zoom                                           | Zoom-Out auf die gefittete Sternkartenansicht begrenzt und Initial-Fit gegen transient kleine Viewports stabilisiert; innere K√∂rper von Solis wegger√ºckt, Pale Reach nach oben mittig verschoben und optisch klar von Leviathan getrennt; Stations√∂ffnungen auf der Sternkarte transparent und Schiff-LOD dort deaktiviert. Keine Voidbound-Parity-Status√§nderung.                                                                                                                                                                                                                                                                                                                    |
-| 2026-10-07 | Raumkampf-Physik, Waffen- und Schildkorrektur                         | Raumkampf auf tr√§ge Schiffsbewegung mit Turnrate/Beschleunigung umgestellt; Laser/Railgun als kurzlebige Hardpoint-Beams, Raketen/Plasma/Autocannon als physische Projektile. Asteroiden/Wracks blockieren Schiffe und Feuer. Kampf verwendet wieder den gemeinsamen ShieldImpactRenderer/Shield-Service mit korrekter Einschlagseite. Schadenstempo auf beobachtbare ~30‚Äì60-s-Gefechte abgestimmt. `combat.weapon_fire` bleibt teilweise, da vollst√§ndige Munitions-/Fire-Control-Persistenz weiter fehlt.                                                                                                                                                                           |
-| 2026-10-07 | Voidbound-√§quivalente Piraten-NPCs                                    | Neun physische Korsaren-NPCs in zwei rivalisierenden Banden (5/4) erg√§nzt. Bis eigene Assets existieren verwenden sie Patrol-R√ºmpfe, tragen aber unterschiedliche Vektor-Abzeichen. Strategisch w√§hlen sie verkehrsreiche Jagdreviere, vermeiden starke Piratenballung und Patrouillendruck, verfolgen Frachter/Miner/Berger und reisende Spieler, rauben nach gewonnenen NPC-Gefechten reale Fracht und nutzen die vorhandene Raumkampf-KI. Sicherheitspatrouillen priorisieren Piratenkontakte. Wie bei Voidbound bedeutet 0 H√ºlle nicht Tod: Spieler, Piraten, Patrouillen und zivile NPCs werden kampfunf√§hig, geborgen und repariert; die persistente Identit√§t bleibt erhalten. |
-| 2026-10-07 | Selektives Mining, Sternkarten-Schiffsma√üstab und Local-Lighting      | Analysierte Asteroiden k√∂nnen komplett oder gezielt nach 1‚Äì2 Ressourcen abgebaut werden; ungew√§hlte Vorkommen schwinden dabei mit 50 % der individuellen Zielressourcenrate ohne Frachtertrag. Spieler-/NPC-Schiffe nutzen auf der Sternkarte dieselbe vergr√∂√üerte Ma√üstabsfunktion. Mining-, Bergungs- und Kampfmap erhalten st√§rkeres Richtungslicht, die Sternkarte unver√§ndert. `mining.run` bleibt teilweise; keine Parity-Status√§nderung.                                                                                                                                                                                                                                       |
-| 2026-10-07 | Fix selektives Mining und Ressourcen-Reveal                           | Zielressourcen werden pro Asteroid persistent gespeichert; zwei Ressourcen lassen sich zuverl√§ssig markieren/wechseln. Mining-Start analysiert unbekannte Vorkommen nicht mehr automatisch; ein Ressourcenname wird erst nach tats√§chlich angenommener Frachtprobe sichtbar, Nahbereichsscan identifiziert weiterhin alle Vorkommen. Keine Parity-Status√§nderung.                                                                                                                                                                                                                                                                                                                     |
-| 2026-10-07 | PR #93 ¬∑ Voidbound-Bergungsereignisse und Werftforschung              | Maximal drei zeitlich begrenzte Bergungsevents (davon h√∂chstens ein Hilferuf) erscheinen als dynamische Sternkartenziele. Sonderwracks liefern ausschlie√ülich modifizierbare Schiffssysteme; normale Wracks keine Schiffskomponenten mehr. Hilferufe unterst√ºtzen Diagnose, Reparatur, Abschleppen, Evakuierung und Boarding-Hinterhalte. Spieler und Salvager-NPCs k√∂nnen Sonderkomponenten bergen und an Werften verkaufen; der gemeinsame Forschungsstand schaltet verbesserte Werftvarianten frei. `salvage.special_events`, `salvage.component_value` und `ship.salvage_research` ‚Üí umgesetzt; `salvage.distress_rescue` ‚Üí teilweise.                                            |
-
-| 2026-10-08 | PR #160 ¬∑ Audio-Einstellungen und Bergungs-Scan-Kegel | Review gegen Voidbound abgeschlossen: Die CSS-Darstellung vorhandener Umgebungs-/RCS-Lautst√§rkeregler wird wiederhergestellt und die Bergungsinspektion visualisiert einen zeitlich gesteuerten Scan-Kegel vom Traktor-Hardpoint zum Wrack. Keine √Ñnderung an Ressourcenlogik, Bergungsfortschritt oder Voidbound-Parity-Status; keine Status√§nderung. |
-
-| 2026-10-08 | PR #161 ¬∑ Zeitgesteuerte und sichtbare Welt-Events | Voidbound-Parity gepr√ºft: Ereignis-/√ñkonomie-Tagesfortschritt wird in der Demo anhand verstrichener Spielzeit statt Ortswechsel ausgel√∂st. Sonderwracks und Notrufe bleiben unabh√§ngig vom Spielerschiff aktiv und erhalten erkennbare Kartenmarkierungen. `salvage.special_events` bleibt umgesetzt und `salvage.distress_rescue` bleibt teilweise; keine Status√§nderung. |
-
-| 2026-10-08 | PR #162 ¬∑ NPC-Triebwerks- und RCS-Effekte auf der Sternkarte | Voidbound-Parity gepr√ºft: NPC-Schiffe zeigen auf der Sternkarte Haupttriebwerksabgas bei Reisebewegung und RCS-Man√∂vereffekte bei Richtungs√§nderungen anhand der Schiffshardpoints. Bestehende NPC-Bewegungs- und Darstellungsmechanik bleibt erhalten; keine Status√§nderung in der Feature-Matrix. |
-
-| 2026-10-08 | Kampf-Flucht an Kartenr√§ndern | Parity-Review f√ºr `combat.flee`: Fliehende Schiffe werden am Arenarand nicht mehr durch normale Randvermeidung zur√ºckgelenkt; bei ausreichendem Abstand beendet das Erreichen des Randes die Flucht. `combat.flee` bleibt umgesetzt; keine Status√§nderung. |
-
-| 2026-10-08 | Werft: Schiffshandel, Komponenten Mk I‚ÄìVI und einzelner Kaufbonus | Parity-Review: Kaufbare Schiffsr√ºmpfe werden gegen Credits freigeschaltet; Mk-I‚ÄìVI-Komponenten erhalten beim Kauf genau eine gew√§hlte Effizienz- oder Leistungsvariante und werden √ºber das Komponenten-Inventar ausger√ºstet. Bestehende Forschungs-/Bergungskomponenten bleiben getrennt; `ship.salvage_research` bleibt umgesetzt, √ºbrige Schiffsausr√ºstung erh√§lt neue Sojourn-Funktionalit√§t ohne Status√§nderung der bestehenden Matrix. |
-
-## Vollst√§ndige Matrix
-
-### runtime
-
-| Status            | Feature-ID                    | Voidbound-Feature                                                                                                  | Sojourn-Bewertung                                                                                              | Entscheidung |
-| ----------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚úÖ Umgesetzt      | `runtime.canonical_modules`   | Runtime uses canonical modules without version patch chains                                                        | Strict TypeScript/ES-module architecture with canonical owners; no patch-chain runtime.                        | offen        |
-| üîÅ Bewusst anders | `runtime.function_layers`     | Cross-cutting extensions use the explicit function-layer registry                                                  | Bewusst nicht portiert: Sojourn verbietet Function-Layer/Monkey-Patching und nutzt explizite APIs/Komposition. | offen        |
-| üü® Teilweise      | `runtime.integrity_audit`     | Runtime integrity audit detects invalid NPC/market/player state and repairs NPC anchors lost with temporary wrecks | Starke Invarianten und Tests vorhanden; ein Voidbound-artiger Runtime-Audit/Repair-Pass fehlt noch.            | offen        |
-| üü® Teilweise      | `runtime.main_views_render`   | All main screens render valid markup                                                                               | Grundlage ist vorhanden, aber das vollst√§ndige Voidbound-Verhalten ist noch nicht erreicht.                    | offen        |
-| üü® Teilweise      | `runtime.state_model`         | Canonical runtime state globals initialize and remain save-compatible                                              | Typed State/Domain Services vorhanden; vollst√§ndige persistente Karriere-/Save-Kompatibilit√§t fehlt.           | offen        |
-| ‚¨ú Offen          | `runtime.build_save_versions` | Build version and persistent save-schema version are separate diagnostics                                          | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                            | offen        |
-
-### character
-
-| Status       | Feature-ID                   | Voidbound-Feature                                   | Sojourn-Bewertung                                                                                                                                                                                                    | Entscheidung |
-| ------------ | ---------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚úÖ Umgesetzt | `character.start_screen`     | Character creation start screen                     | Vor einem neuen Kampagnendurchlauf erscheint ein Sojourn-eigener Charaktereditor mit Portr√§tauswahl, Charakter- und Schiffsnamen sowie Zur√ºck-/Start-Aktion.                                                         | √§ndern       |
-| üü® Teilweise | `character.portraits`        | Portrait selection remains available                | F√ºnf ausw√§hlbare Portr√§tpl√§tze vorhanden: drei echte Portr√§ts (1, 4, 5), f√ºr 2 und 3 vorl√§ufig Platzhalter; Profilanzeige in der Systemleiste.                                                                       | √§ndern       |
-| ‚¨ú Offen     | `character.four_careers`     | Four starter careers remain selectable              | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden.                                                                                               | offen        |
-| ‚¨ú Offen     | `character.social_questions` | Character social questions produce profile traits   | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden.                                                                                               | offen        |
-| ‚¨ú Offen     | `character.social_points`    | Completed social profile totals exactly 12 points   | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden.                                                                                               | offen        |
-| ‚úÖ Umgesetzt | `character.combat_points`    | Combat skill allocation totals 130 points           | Kapit√§n verteilt 130 Punkte (Fern-/Nahkampf je 30‚Äì100); das Crew-System nutzt die Werte direkt.                                                                                                                      | √§ndern       |
-| ‚úÖ Umgesetzt | `character.station_points`   | Station skill allocation totals 245 points          | 245 Punkte f√ºr sieben F√§higkeiten (je 10‚Äì75), Kapit√§n wird einer echten Schiffsstation zugewiesen und √ºber bestehendes Crew-System ausgewertet.                                                                      | √§ndern       |
-| ‚úÖ Umgesetzt | `character.custom_ship_name` | Custom player and ship names survive initialization | Kapit√§ns- und Schiffsname werden validiert, bei Kampagnenstart √ºbernommen und im laufenden Durchlauf angezeigt; der gew√§hlte Startschiffname bleibt auch beim Testschiffwechsel erhalten. Keine Savegame-Persistenz. | √§ndern       |
-
-### prologue
-
-| Status   | Feature-ID                    | Voidbound-Feature                                                             | Sojourn-Bewertung                                                                                                      | Entscheidung |
-| -------- | ----------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen | `prologue.trader`             | Trader prologue flow                                                          | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `prologue.trader_otto`        | Trader prologue can recruit or leave Otto                                     | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `prologue.patrol`             | Patrol prologue and crew choice                                               | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `prologue.miner`              | Miner prologue and Hagen outcome                                              | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `prologue.salvager`           | Salvager prologue and Gerrit outcome                                          | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `prologue.story_presentation` | All four career prologues retain story-heavy narration and character dialogue | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-
-### dialogue
-
-| Status   | Feature-ID                 | Voidbound-Feature                                                                         | Sojourn-Bewertung                                                   | Entscheidung |
-| -------- | -------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen | `dialogue.player_portrait` | Whenever the captain speaks in rendered dialogue, the selected character portrait is used | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden. | offen        |
-
-### world
-
-| Status       | Feature-ID                | Voidbound-Feature                                    | Sojourn-Bewertung                                                                               | Entscheidung |
-| ------------ | ------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------ |
-| ‚úÖ Umgesetzt | `world.locations`         | Sector locations remain populated and categorized    | The Narrows ist als gro√üer Sektor mit Planeten, Stationen, Mining- und Salvage-Orten umgesetzt. | offen        |
-| ‚¨ú Offen     | `world.faction_control`   | Every relevant location has faction control          | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                             | offen        |
-| ‚úÖ Umgesetzt | `world.structural_demand` | Structural demand profiles exist for trade resources | 56 Ressourcen mit Produzenten-/Bedarfsabdeckung √ºber die Sektorh√§fen.                           | offen        |
-
-### map
-
-| Status       | Feature-ID                           | Voidbound-Feature                                                                                                                                                                                        | Sojourn-Bewertung                                                                                    | Entscheidung |
-| ------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------ |
-| üü® Teilweise | `map.compact_layout`                 | Compact star-map UI remains available                                                                                                                                                                    | Grundlage ist vorhanden, aber das vollst√§ndige Voidbound-Verhalten ist noch nicht erreicht.          | offen        |
-| ‚úÖ Umgesetzt | `map.names`                          | Planet/location names remain visible at normal zoom                                                                                                                                                      | Ortsnamen werden gerendert und k√∂nnen inzwischen ausgeblendet werden.                                | offen        |
-| ‚úÖ Umgesetzt | `map.navigation_line`                | Navigation line supports selectable map locations                                                                                                                                                        | Ziele sind ausw√§hlbar; Route/Preview-Linie ist vorhanden.                                            | offen        |
-| ‚¨ú Offen     | `map.faction_legend`                 | Faction layer includes a visible legend                                                                                                                                                                  | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                  | offen        |
-| üü® Teilweise | `map.target_summary`                 | Target strip shows control, law, distance, services and economy                                                                                                                                          | Grundlage ist vorhanden, aber das vollst√§ndige Voidbound-Verhalten ist noch nicht erreicht.          | offen        |
-| ‚¨ú Offen     | `map.options_popup`                  | Map options/help popup retains explicit open/close behavior                                                                                                                                              | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                  | offen        |
-| üü® Teilweise | `map.player_relative_danger_overlay` | System map renders cached fixed green/yellow/red world-zone clouds; ship, crew, condition and Mk progression are tracked separately as personal threat assessment                                        | Danger-aware Routing existiert, aber nicht Voidbounds sichtbares pers√∂nliches Gr√ºn/Gelb/Rot-Overlay. | offen        |
-| ‚¨ú Offen     | `map.safe_destination_rings`         | Star map can highlight personally safe planet destinations whose safe route avoids red space; route planning is cached outside the render loop                                                           | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                  | offen        |
-| üü® Teilweise | `map.curated_progression_regions`    | A broad red base cloud is overlaid by irregular yellow/green corridors and islands; base regions and locations stay approximately one-third green/yellow/red while preserving role progression corridors | Grundlage ist vorhanden, aber das vollst√§ndige Voidbound-Verhalten ist noch nicht erreicht.          | offen        |
-
-### travel
-
-| Status       | Feature-ID                       | Voidbound-Feature                                                                                                                                                                                         | Sojourn-Bewertung                                                                                                                                                                                          | Entscheidung |
-| ------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| üü® Teilweise | `travel.route_profiles`          | Phase-3 route planner provides Fast/Balanced/Safe geometric courses through fixed world zones, previews risk/detour/fuel and executes the chosen polyline during travel without automatic refuel stops    | NPCs nutzen safe/balanced/fast; f√ºr den Spieler fehlt die vollst√§ndige Voidbound-Auswahl inkl. Risiko/Fuel-Preview.                                                                                        | offen        |
-| ‚úÖ Umgesetzt | `travel.start`                   | Travel can start to another location                                                                                                                                                                      | √Ñquivalentes Kernverhalten ist in Sojourn main vorhanden.                                                                                                                                                  | offen        |
-| üü® Teilweise | `travel.fuel_cost`               | Travel consumes the displayed fuel cost                                                                                                                                                                   | Persistenter NPC-Treibstoff ist umgesetzt; Player-Strategic-Travel spiegelt Voidbounds Fuel-Logik noch nicht vollst√§ndig.                                                                                  | offen        |
-| ‚úÖ Umgesetzt | `travel.arrival`                 | Arrival restores normal location state and opens the local Aufenthalt hub                                                                                                                                 | √Ñquivalentes Kernverhalten ist in Sojourn main vorhanden.                                                                                                                                                  | offen        |
-| üü® Teilweise | `travel.market_lock`             | Trading/port services are blocked while in flight                                                                                                                                                         | Grundlage ist vorhanden, aber das vollst√§ndige Voidbound-Verhalten ist noch nicht erreicht.                                                                                                                | offen        |
-| ‚úÖ Umgesetzt | `travel.chase`                   | NPC pursuit/chase state remains functional                                                                                                                                                                | Spieler und NPCs besitzen einen physischen Moving-Target-Chase-State auf der Sternkarte; Ziele werden dynamisch nachgef√ºhrt, Flucht/Gegenverfolgung und Deep-Space-R√ºckkehr bleiben navigationskonsistent. | √ºbernehmen   |
-| ‚¨ú Offen     | `travel.emergency_fuel`          | Emergency fuel assistance works when stranded                                                                                                                                                             | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                        | offen        |
-| ‚¨ú Offen     | `travel.corsair_grace`           | Passive player corsair interception is zone-driven from the start of a career: green lowers contact pressure, yellow is baseline and red increases both interception pressure and heavy-corsair weighting | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                        | offen        |
-| ‚¨ú Offen     | `travel.stationary_fast_forward` | Stationary play can toggle a realtime x10 game-hour fast-forward without the old +1h wait button                                                                                                          | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                        | offen        |
-
-### settings
-
-| Status   | Feature-ID                      | Voidbound-Feature                                         | Sojourn-Bewertung                                                   | Entscheidung |
-| -------- | ------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen | `settings.navigation_speed`     | Navigation speed setting persists and drives travel scale | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden. | offen        |
-| ‚¨ú Offen | `settings.notification_filters` | Trade/patrol/salvage/crew notification toggles work       | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden. | offen        |
-
-### ui
-
-| Status            | Feature-ID                   | Voidbound-Feature                                                                                                       | Sojourn-Bewertung                                                                                    | Entscheidung |
-| ----------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------ |
-| üü® Teilweise      | `ui.responsive_navigation`   | Responsive navigation keeps all primary destinations and exposes Operations as a first-class main item                  | Grundlage ist vorhanden, aber das vollst√§ndige Voidbound-Verhalten ist noch nicht erreicht.          | offen        |
-| ‚úÖ Umgesetzt      | `ui.current_place`           | Current location is visible in the shell                                                                                | √Ñquivalentes Kernverhalten ist in Sojourn main vorhanden.                                            | offen        |
-| ‚¨ú Offen          | `ui.scroll_preservation`     | Repeated renders preserve pane/nested scroll positions                                                                  | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                  | offen        |
-| ‚¨ú Offen          | `ui.events_screen`           | Events screen exposes filtered world events                                                                             | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                  | offen        |
-| üü® Teilweise      | `ui.logbook`                 | Logbook remains available and bounded                                                                                   | Retro/System-Log existiert; kein vollst√§ndiges Voidbound Logbook/Events-Modell.                      | offen        |
-| ‚¨ú Offen          | `ui.live_event_refresh`      | Realtime loop refreshes event UI without full rerender                                                                  | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                  | offen        |
-| üîÅ Bewusst anders | `ui.action_bindings`         | Canonical UI binder dispatch keeps interactive controls wired                                                           | Gleiches Architekturziel wird √ºber typed Controller/Input-Adapter statt zentralem DOM-Binder gel√∂st. | offen        |
-| ‚¨ú Offen          | `ui.info_hover`              | Compact hover info icons reveal secondary detail and disappear when pointer/focus leaves                                | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                  | offen        |
-| ‚úÖ Umgesetzt      | `ui.port_local_hub`          | Aufenthalt is a location-aware hub with local situation and focused on-site venues                                      | Docked-Port-UI mit echtem Markt, Crew und Ship/Loadout-Kontext ist vorhanden.                        | offen        |
-| ‚¨ú Offen          | `ui.hive_tavern_placeholder` | Makropolwelten expose an Unterdeck-Schankstube whose rumor contact unlocks after day 21 while gambling remains inactive | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                  | offen        |
-
-### smuggling
-
-| Status       | Feature-ID                             | Voidbound-Feature                                                                                                                                                          | Sojourn-Bewertung                                                                                                               | Entscheidung |
-| ------------ | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| üü® Teilweise | `smuggling.hidden_hold_intel`          | The concealed cargo hold is completely hidden from UI until the paid tavern rumor unlocks its pirate-yard installation channel                                             | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| ‚¨ú Offen     | `smuggling.hidden_hold_intel_staged`   | The tavern informant teases an illegal opportunity, deferral preserves secrecy, return dialogue changes, and the actual hidden-hold channel is revealed only after payment | Schmuggel-/Zoll-Unterbau fehlt abgesehen von Ressourcen-Legalit√§tsdaten.                                                        | offen        |
-| üü® Teilweise | `smuggling.hidden_hold_payment_action` | The 3000-Thrones tavern payment is reliably handled after modal rerenders and reveals the hidden-hold contacts only on successful payment                                  | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-
-### trade
-
-| Status       | Feature-ID                           | Voidbound-Feature                                                                                                                                                                                          | Sojourn-Bewertung                                                                                                                                                                                                                                          | Entscheidung |
-| ------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| üü® Teilweise | `trade.charter_gate`                 | Commodity commerce requires a trade charter                                                                                                                                                                | Handelsmandate steuern Hafenhandel; Startkapit√§ne besitzen ein unabh√§ngiges Grundmandat.                                                                                                                                                                   | offen        |
-| üü® Teilweise | `trade.independent_charter`          | Independent charter costs Thrones and supports custom identity                                                                                                                                             | Unabh√§ngiges Mandat mit Geb√ºhr beim erneuten Erwerb; freie Namenswahl fehlt.                                                                                                                                                                               | offen        |
-| üü® Teilweise | `trade.house_charters`               | Veylan/Mercator house charters apply house rules                                                                                                                                                           | Veylan und Mercator haben reale Beitrittskosten, Geb√ºhren und Schutzvertr√§ge.                                                                                                                                                                              | offen        |
-| ‚úÖ Umgesetzt | `trade.house_exit`                   | House charter can be cancelled                                                                                                                                                                             | Mitgliedschaft kann ohne R√ºckerstattung beendet werden.                                                                                                                                                                                                    | offen        |
-| ‚úÖ Umgesetzt | `trade.independent_exit`             | Independent charter can be dissolved without refund                                                                                                                                                        | Unabh√§ngiges Mandat kann ohne R√ºckerstattung gek√ºndigt werden.                                                                                                                                                                                             | offen        |
-| üü® Teilweise | `trade.house_protection`             | House charter reduces passive corsair interceptions                                                                                                                                                        | Hausvertrag sch√ºtzt gegen die vereinbarte Piratenfraktion bei passiver Jagd.                                                                                                                                                                               | offen        |
-| ‚úÖ Umgesetzt | `trade.local_buy`                    | Local commodity purchase changes credits, cargo and stock                                                                                                                                                  | K√§ufe ver√§ndern Credits, Cargo und Marktbestand.                                                                                                                                                                                                           | offen        |
-| ‚úÖ Umgesetzt | `trade.local_sell`                   | Local commodity sale produces authoritative payout                                                                                                                                                         | Verk√§ufe ver√§ndern Cargo, Credits und Marktbestand.                                                                                                                                                                                                        | offen        |
-| üü® Teilweise | `trade.sell_all`                     | Sell-all flow clears eligible cargo                                                                                                                                                                        | Grundlage ist vorhanden, aber das vollst√§ndige Voidbound-Verhalten ist noch nicht erreicht.                                                                                                                                                                | offen        |
-| ‚úÖ Umgesetzt | `trade.cargo_direct_sale`            | Cargo tab exposes direct sell controls                                                                                                                                                                     | Cargo-first Trading erlaubt direkten Verkauf aus dem angedockten UI.                                                                                                                                                                                       | offen        |
-| üü® Teilweise | `trade.navigation_tabs`              | Trade tabs and responsive main navigation preserve cargo-first trade access                                                                                                                                | Grundlage ist vorhanden, aber das vollst√§ndige Voidbound-Verhalten ist noch nicht erreicht.                                                                                                                                                                | offen        |
-| ‚úÖ Umgesetzt | `trade.system_market`                | System market compares known/estimated prices                                                                                                                                                              | Systemmarkt/Intel mit Routenm√∂glichkeiten und alternden Informationen vorhanden.                                                                                                                                                                           | offen        |
-| ‚¨ú Offen     | `trade.danger_region_filter`         | System-market and cargo route comparisons can independently hide fixed green/yellow/red world-zone destinations; personal progression never recolors the geography                                         | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                        | offen        |
-| üü® Teilweise | `trade.risk_economy`                 | Dangerous trade regions carry a logistics price premium while high-value ores concentrate in dangerous mining regions                                                                                      | Grundlage ist vorhanden, aber das vollst√§ndige Voidbound-Verhalten ist noch nicht erreicht.                                                                                                                                                                | offen        |
-| üü® Teilweise | `trade.system_market_route_intent`   | System-market route buttons are visible without opening details and carry buy/sell arrival intent to the destination trade screen                                                                          | Grundlage ist vorhanden, aber das vollst√§ndige Voidbound-Verhalten ist noch nicht erreicht.                                                                                                                                                                | offen        |
-| ‚¨ú Offen     | `trade.price_colors`                 | Effective purchase prices retain five price bands/legend                                                                                                                                                   | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                        | offen        |
-| ‚úÖ Umgesetzt | `trade.logistics_fee`                | Logistics skill changes sale fee                                                                                                                                                                           | Logistik-Stationsleistung steuert die tats√§chliche Verkaufsgeb√ºhr und die im Port/Systemmarkt angezeigten Nettoverkaufspreise; Schiffe ohne Logistikstation erhalten keinen Bonus.                                                                         | √ºbernehmen   |
-| ‚¨ú Offen     | `trade.restricted_fees`              | Restricted goods pay local regulatory fees                                                                                                                                                                 | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                        | offen        |
-| ‚úÖ Umgesetzt | `trade.market_situations`            | Market situations modify affected prices and expire                                                                                                                                                        | Zeitlich begrenzte lokale/sektorweite Marktsituationen ver√§ndern Preise und laufen aus.                                                                                                                                                                    | offen        |
-| ‚úÖ Umgesetzt | `trade.market_simulation`            | Market simulation preserves resource circulation                                                                                                                                                           | T√§gliche Produktion/Verbrauch/Nachfrage/Resource-Circulation ist umgesetzt.                                                                                                                                                                                | offen        |
-| üü® Teilweise | `trade.market_sabotage`              | Frachter can hire exclusive existing corsairs to sabotage a needed import resource; blockade start produces a live price/status overlay and world event, while civilian NPC routing reacts to the blockade | Reale exklusive Korsarenauftr√§ge (7/10/14 Tage), Start nach vollst√§ndiger Ankunft, Depotverluste mit Ressourcenbilanz, Handelsumleitung und Livepreise im Auftragsfenster. Eigenst√§ndiger Karten-Event-Overlay und Voidbound-Prognosemodell bleiben offen. | √§ndern       |
-| üü® Teilweise | `economy.career_progression_balance` | Legal market spreads are constrained so trade remains lucrative without collapsing hull progression into a few oracle-perfect routes                                                                       | Grundlage ist vorhanden, aber das vollst√§ndige Voidbound-Verhalten ist noch nicht erreicht.                                                                                                                                                                | offen        |
-| ‚úÖ Umgesetzt | `trade.market_intel`                 | Sensor market intel stores age/history rather than fabricating data                                                                                                                                        | Sensorcrew und Sensorhardware bestimmen Reichweite und Alter der Marktinformationen; alte Daten stammen aus echten historischen Snapshots und fehlende Historie wird nicht erfunden.                                                                       | √ºbernehmen   |
-| ‚¨ú Offen     | `trade.port_intel_broker`            | Paid local trade intelligence reveals and refreshes targeted best buy/sell market data                                                                                                                     | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                        | offen        |
-| üü® Teilweise | `trade.route_profit`                 | Best-sale route uses actual fees/fuel/charter effects                                                                                                                                                      | Routenfinder ber√ºcksichtigt nun die aktive Logistikgeb√ºhr; Player-Fuel und Chartereffekte sind noch nicht vollst√§ndig √§quivalent.                                                                                                                          | offen        |
-| üü® Teilweise | `trade.crew_profit_share`            | Crew profit shares are charged on realised income                                                                                                                                                          | Crew-Anteile existieren als Daten/Share-Rate; vollst√§ndige Belastung realisierter Gewinne ist noch nicht √§quivalent abgesichert.                                                                                                                           | offen        |
-| ‚¨ú Offen     | `trade.faction_reputation`           | Trading/faction actions can change reputation                                                                                                                                                              | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                        | offen        |
-
-### npc
-
-| Status       | Feature-ID                  | Voidbound-Feature                                                                                                                                                                      | Sojourn-Bewertung                                                                        | Entscheidung |
-| ------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------ |
-| üü® Teilweise | `npc.population`            | Civilian and corsair NPC populations spawn                                                                                                                                             | Persistente zivile/patrol NPCs vorhanden; vollst√§ndige zivile + Corsair-√ñkologie fehlt.  | offen        |
-| üü® Teilweise | `npc.population_continuity` | Destroyed trader, miner and salvager traffic is replaced after a delayed registration window so long-term corsair losses cannot permanently collapse the civilian economy              | Bei mehrfachen unbezahlbaren Niederlagen zeitverz√∂gerte Nachfolger aus begrenztem Fonds. | offen        |
-| üü® Teilweise | `npc.ship_progression`      | Established civilian captains can spend accumulated profits on their role-specific Mk-IV hull at a real shipyard; subsequent route policy automatically re-evaluates the stronger ship | Zivile NPCs k√∂nnen in echten Werften bezahlte Mk-IV-R√ºmpfe erwerben.                     | offen        |
-| ‚úÖ Umgesetzt | `npc.component_progression` | Civilian NPCs purchase persistent reactor/engine/shield/hull/sensor/weapon upgrades at real shipyards; derived speed, fuel efficiency and route capability use the installed loadout   | NPCs kaufen persistente, rollenpriorisierte Komponenten-Upgrades an Werften.             | offen        |
-| ‚úÖ Umgesetzt | `npc.physical_fuel`         | Civilian NPC travel consumes persistent fuel, plans refuelling legs through real service locations and resumes the final economic destination after intermediate stops                 | NPC-Fl√ºge verbrauchen Fuel, planen Tankstopps und setzen das Endziel danach fort.        | offen        |
-| üü® Teilweise | `npc.capital_sinks`         | Long-running civilian profits pay crew, maintenance, insurance and periodic reinvestment/dividends so liquid cash does not compound without bound                                      | T√§gliche NPC-Betriebskosten werden abgezogen; Versicherungen und Dividenden fehlen.      | offen        |
-
-### salvage
-
-| Status       | Feature-ID                | Voidbound-Feature                                                                                                                                                                            | Sojourn-Bewertung                                                                                                                                                                                                                                                                      | Entscheidung |
-| ------------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| üü® Teilweise | `salvage.distress_rescue` | Salvage ships receive distress calls with variable technical damage, best-technician diagnosis, repair or physical towing, critical evacuation and rare zone-weighted corsair boarding traps | Dynamische Hilferufe erzeugen variable Schadenslagen mit Diagnose √ºber Engineering, Reparatur, Abschleppentscheidung, kritischer Evakuierung und seltenem taktischem Boarding-Hinterhalt. Voidbounds physische Schleppreise/volle Zonengewichtung ist noch nicht vollst√§ndig portiert. | √ºbernehmen   |
-
-### npc
-
-| Status       | Feature-ID                     | Voidbound-Feature                                                                                                                                                                                        | Sojourn-Bewertung                                                                                                                                                                                                                                                                                                       | Entscheidung |
-| ------------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚úÖ Umgesetzt | `npc.civilian_visibility`      | Civilian traffic remains visible through transponders                                                                                                                                                    | Zivile NPC-Schiffe werden √ºber eine sensor- und hardwareabh√§ngige Transponderreichweite sichtbar; die Sternkarte zeigt nicht mehr global alle NPCs.                                                                                                                                                                     | √ºbernehmen   |
-| üü® Teilweise | `npc.corsair_stealth`          | Corsairs retain shorter tactical detection range                                                                                                                                                         | Voidbounds verk√ºrzte Corsair-Erfassungs- und Identifikationsreichweiten sind im Sensor-Contact-Service exakt portiert; eine echte Corsair-Population fehlt noch.                                                                                                                                                        | √ºbernehmen   |
-| üü® Teilweise | `npc.trade_charters`           | Civilian NPCs receive Veylan/Mercator trade charters                                                                                                                                                     | NPC-Frachter erhalten Veylan-, Mercator- oder unabh√§ngige Charter mit realen Preisfolgen.                                                                                                                                                                                                                               | offen        |
-| ‚úÖ Umgesetzt | `npc.trade_routes`             | Civilian NPCs buy, move and sell cargo                                                                                                                                                                   | NPC-H√§ndler kaufen physisch, reisen und verkaufen gegen denselben Marktstate wie der Spieler; Zielwahl nutzt pers√∂nliches, alterndes Markt-Intel und l√§uft √ºber Andocken, Liegezeit, Denken, Laden, Startvorbereitung und Flug statt Sofortentscheidungen.                                                              | √ºbernehmen   |
-| ‚úÖ Umgesetzt | `npc.resource_side_trade`      | Miner and salvager NPCs choose their work destination first, then may use only ordinary cargo space for one profitable low-detour trade stop before continuing to the original job                       | Mining-/Salvage-NPCs k√∂nnen auf dem Weg zum Job profitablen Nebenhandel durchf√ºhren; auch dieser verwendet ausschlie√ülich das pers√∂nliche Markt-Intel des NPCs.                                                                                                                                                         | √ºbernehmen   |
-| ‚úÖ Umgesetzt | `npc.personal_route_planning`  | Civilian NPCs use the shared geometric route planner with capability- and temperament-dependent safe/balanced/fast policies that automatically adapt when their ship strength changes                    | NPC-Routenpolitik nutzt den gemeinsamen Planner und wird zus√§tzlich durch persistente Risikobereitschaft, Geduld, Profitfokus, Routinen und bevorzugte M√§rkte beeinflusst.                                                                                                                                              | √ºbernehmen   |
-| ‚¨ú Offen     | `npc.travel_corsair_risk`      | Existing corsair NPCs can intercept travelling NPCs along their actual route; personal red space increases contact range and attack pressure while stronger NPCs can treat the same world space as safer | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                                                                                     | offen        |
-| ‚¨ú Offen     | `npc.travel_raid_repair_delay` | NPCs damaged by a strategic corsair interception actually pause for field repairs before resuming the stored route                                                                                       | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                                                                                     | offen        |
-| üü® Teilweise | `npc.financial_integrity`      | NPC accounts cannot remain invalid/negative                                                                                                                                                              | Transaktionen sch√ºtzen viele Invarianten; der vollst√§ndige Voidbound Audit/Repair-Unterbau fehlt.                                                                                                                                                                                                                       | offen        |
-| ‚úÖ Umgesetzt | `npc.resource_work`            | Miner and salvager NPCs select sites and complete persistent work cycles                                                                                                                                 | NPC-Miner/Salvager verwenden dieselbe Autonomie-State-Machine wie H√§ndler: Arbeitsflug, Working-Phase, sichtbarer Scan/Abbau bzw. Bergung, volle Fracht, Denk-/Startphase und Verkaufsflug.                                                                                                                             | √ºbernehmen   |
-| üü® Teilweise | `npc.market_sabotage`          | NPC traders can finance anonymous corsair blockades from profitable opportunities; hired corsairs are exclusive and other civilians weigh blockade risk before routing there                             | NPC-Frachter finanzieren opportunistische Blockaden aus eigener Kasse; dieselben exklusiven Korsaren und realen Reisen. Vollst√§ndiger spekulativer Einkauf-/Verkaufsplan aus Voidbound bleibt offen.                                                                                                                    | √§ndern       |
-| üü® Teilweise | `npc.smuggling_inspections`    | NPC contraband concealment, Fleet scans, inspection choices, fines and confiscation remain deterministic and bounded                                                                                     | Drei physische Frachter betreiben risikobehafteten Handel mit illegaler Fracht; Hafenankunft und Patrouillen-N√§he l√∂sen probabilistische Kontrollen aus. Flucht, Widerstand, Beschlagnahmung, Bu√ügelder und Verdachtsverfall existieren; Voidbounds vollst√§ndige strategische Zollgefechte, Markt- und Rufdruck fehlen. | offen        |
-| ‚¨ú Offen     | `npc.corsair_hulls`            | Corsairs use corsair hull classes, not civilian freighters                                                                                                                                               | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                                                                                     | offen        |
-| üü® Teilweise | `npc.simulation_performance`   | NPC simulation reuses ship-derived data and avoids redundant hourly patrol cargo scans                                                                                                                   | Service-Struktur reduziert redundante Arbeit; Voidbounds spezifischer Performance-Vertrag ist nicht vollst√§ndig portiert.                                                                                                                                                                                               | offen        |
-| ‚¨ú Offen     | `npc.recovery`                 | Defeated patrol targets enter persistent recovery state                                                                                                                                                  | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                                                                                     | offen        |
-
-### ship
-
-| Status       | Feature-ID                 | Voidbound-Feature                                                    | Sojourn-Bewertung                                                                                                                                                                                                                   | Entscheidung |
-| ------------ | -------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚úÖ Umgesetzt | `ship.starter_classes`     | Starter hulls keep class-specific slot counts and roles              | Mining, Freighter, Salvage und Patrol mit rollenspezifischen Stats/Hardpoints und Varianten vorhanden.                                                                                                                              | offen        |
-| ‚¨ú Offen     | `ship.medium_classes`      | Mk4 hulls remain shipyard-only and arrive operational                | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                 | offen        |
-| ‚úÖ Umgesetzt | `ship.slot_normalization`  | Installed component layout survives normalization                    | Persistenter Loadout-Service h√§lt typisierte Komponenten-Slots pro Schiff.                                                                                                                                                          | offen        |
-| üü® Teilweise | `ship.component_picker`    | Component picker shows true before/after effects                     | Loadout-Konsole/Slot-Wechsel vorhanden; vollst√§ndige Vorher/Nachher-Picker-UX fehlt.                                                                                                                                                | offen        |
-| ‚¨ú Offen     | `ship.weapon_configurator` | Weapon configurator preserves series/tier/modifiers                  | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                 | offen        |
-| üü® Teilweise | `ship.weapon_tiers`        | Small/medium hull weapon tier limits remain enforced                 | Mk I‚ÄìVI sind f√ºr alle acht Waffenfamilien definiert und Loadout-Tierlimits bleiben erzwungen; mittlere/Mk4-H√ºllen und vollst√§ndige Configurator-UX fehlen noch.                                                                     | √ºbernehmen   |
-| ‚úÖ Umgesetzt | `ship.weapon_roles`        | Shield/hull/allround weapon roles remain mechanically distinct       | Zehn Waffenfamilien besitzen explizite Allround-/Schild-/H√ºllenrollen mit getrennten Schild-/H√ºllensch√§den; Spezialwaffen sind mechanisch mindestens etwa vierfach auf ihren Zieltyp fokussiert.                                    | √ºbernehmen   |
-| ‚úÖ Umgesetzt | `ship.energy`              | Ship energy reports permanent and combat load separately             | Reaktoroutput sowie Base/Shield/Weapon/Combat-Last werden getrennt berechnet.                                                                                                                                                       | offen        |
-| üü® Teilweise | `ship.energy_overfit`      | Combat-only systems may overfit while permanent load may not         | Energy-Snapshot bildet Combat-Last ab; vollst√§ndige Voidbound-Validierungsregeln fehlen.                                                                                                                                            | offen        |
-| ‚¨ú Offen     | `ship.refuel`              | Port refuel charges correct credits and fills fuel                   | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                 | offen        |
-| ‚¨ú Offen     | `ship.repair`              | Port repair quote and service restore hull                           | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                 | offen        |
-| ‚¨ú Offen     | `ship.port_service_lock`   | Refuel/repair/shipyard actions reject travel/chase/combat/deep space | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                 | offen        |
-| ‚¨ú Offen     | `ship.hull_purchase`       | Hull purchase migrates crew stations and capacities safely           | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                 | offen        |
-| üü® Teilweise | `ship.loose_components`    | Loose ship components occupy cargo and can be stored                 | Salvage-Komponenten-Inventar vorhanden; Voidbounds Component-as-Cargo/Storage-Modell noch nicht vollst√§ndig.                                                                                                                        | offen        |
-| ‚úÖ Umgesetzt | `ship.salvage_research`    | Salvaged special components unlock meaningful variants               | Verkauf modifizierter Bergungskomponenten an einer Werft speichert pro Mk-Stufe den besten bekannten Effizienz-/Schadensbonus und schaltet daraus kaufbare Werftvarianten frei; Spieler und NPCs speisen denselben Forschungsstand. | √ºbernehmen   |
-| ‚úÖ Umgesetzt | `ship.cargo_capacity`      | Normal and special cargo capacities remain enforced                  | Physische Cargo-Kapazit√§ten werden von Handel, Mining, Salvage und NPC-Arbeit genutzt.                                                                                                                                              | offen        |
-| ‚úÖ Umgesetzt | `ship.art`                 | Player/enemy hull art resolves to actual ship type                   | Player/NPC Renderer verwenden reale Rollen-/Variantenschiffsassets.                                                                                                                                                                 | offen        |
-
-### equipment
-
-| Status   | Feature-ID                     | Voidbound-Feature                                           | Sojourn-Bewertung                                               | Entscheidung |
-| -------- | ------------------------------ | ----------------------------------------------------------- | --------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen | `equipment.market`             | Personal equipment can be bought/sold without trade charter | Pers√∂nliches Ausr√ºstungs-/Marktsystem ist noch nicht umgesetzt. | offen        |
-| ‚¨ú Offen | `equipment.equip`              | Inventory items can be equipped and unequipped              | Pers√∂nliches Ausr√ºstungs-/Marktsystem ist noch nicht umgesetzt. | offen        |
-| ‚¨ú Offen | `equipment.skill_requirements` | High-tier weapons respect combat skill requirements         | Pers√∂nliches Ausr√ºstungs-/Marktsystem ist noch nicht umgesetzt. | offen        |
-| ‚¨ú Offen | `equipment.bonuses`            | Gear bonuses feed effective station/combat stats            | Pers√∂nliches Ausr√ºstungs-/Marktsystem ist noch nicht umgesetzt. | offen        |
-
-### crew
-
-| Status       | Feature-ID                | Voidbound-Feature                                                                                                               | Sojourn-Bewertung                                                                                                                         | Entscheidung |
-| ------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| üü® Teilweise | `crew.roster_catalog`     | Hireable crew catalogue has unique identities, stats and dialogue                                                               | Alle 26 Voidbound-Hireables mit Kernstats wurden migriert; Portraits/Dialogtiefe fehlen absichtlich noch.                                 | offen        |
-| ‚¨ú Offen     | `crew.voice_profiles`     | Crew voice profiles and conversation/departure extensions remain active                                                         | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                       | offen        |
-| ‚¨ú Offen     | `crew.servitor_stations`  | Starter station posts are filled by servitors                                                                                   | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                       | offen        |
-| üü® Teilweise | `crew.hire_request`       | Anfragen opens individual candidate dialogue                                                                                    | Echte Kandidaten k√∂nnen im Port angeworben werden; individuelle Dialogstufen sind noch nicht √§quivalent.                                  | offen        |
-| üü® Teilweise | `crew.hire_accept_reject` | Hiring requires explicit accept/reject and produces individual responses                                                        | Hire-Mechanik existiert; explizite Accept/Reject-Reaktionen aus Voidbound fehlen.                                                         | offen        |
-| ‚¨ú Offen     | `crew.rivals`             | Rival crew pairs can block each other                                                                                           | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                       | offen        |
-| ‚¨ú Offen     | `crew.friends`            | Friendly crew pairs recognize/recommend each other                                                                              | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                       | offen        |
-| üü® Teilweise | `crew.dismiss_rehire`     | Dismissal/rehire preserves persistent character state                                                                           | Dismiss existiert; langfristig persistenter Rehire-State ohne vollst√§ndiges Save-System noch nicht √§quivalent.                            | offen        |
-| ‚úÖ Umgesetzt | `crew.station_assignment` | Crew can be assigned to ship stations                                                                                           | Crew kann typisierten Schiffsstationen zugewiesen werden und beeinflusst Runtime-Stats.                                                   | offen        |
-| ‚úÖ Umgesetzt | `crew.station_training`   | Station duty accrues training over world time                                                                                   | Stationsdienst-Training/Progression ist als Foundation umgesetzt.                                                                         | offen        |
-| ‚úÖ Umgesetzt | `crew.combat_training`    | Combat participation accrues combat training                                                                                    | Combat-Training ist in der Crew-Foundation umgesetzt.                                                                                     | offen        |
-| ‚úÖ Umgesetzt | `crew.capacity`           | Crew berths/minimum manning are enforced by hull                                                                                | Crew-Kapazit√§t und Manning-Penalties pro Hull sind umgesetzt.                                                                             | offen        |
-| üü® Teilweise | `crew.morale`             | Motivation reacts to decisions and affects station output                                                                       | Motivation/Loyalty und Performance-Effekt vorhanden; entscheidungsgetriebener Morale-Loop fehlt.                                          | offen        |
-| üü® Teilweise | `crew.loyalty`            | Loyalty changes slower than motivation                                                                                          | Loyalty existiert im State; langsame Verhaltensprogression aus Voidbound fehlt.                                                           | offen        |
-| ‚¨ú Offen     | `crew.relationships`      | Directed relationships and memories persist                                                                                     | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                       | offen        |
-| ‚¨ú Offen     | `crew.conversations`      | Crew conversations queue, resolve and produce visible consequences                                                              | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                       | offen        |
-| ‚¨ú Offen     | `crew.talk_pacing`        | Normal crew conversations obey need/cooldown pacing                                                                             | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                       | offen        |
-| ‚¨ú Offen     | `crew.stories`            | Multi-stage crew story follow-ups preserve history                                                                              | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                       | offen        |
-| ‚¨ú Offen     | `crew.hugo_story`         | Hugo is a campaign-owned elite recruit whose pirate-base introduction leads into a persistent charter-linked criminal storyline | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                       | offen        |
-| ‚¨ú Offen     | `crew.departures`         | Repeated unresolved grievances can schedule safe harbor departure                                                               | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                       | offen        |
-| üü® Teilweise | `crew.injury_healing`     | Injury state persists/heals and affects crew stories                                                                            | Injury/Incapacitation beeinflusst Assignment/Boarding; zeitbasierte Heilung/Story-Verkn√ºpfung fehlt.                                      | offen        |
-| üü® Teilweise | `crew.card_layout`        | Roster and hire candidates use portrait-left summary cards with ship skills below and responsive 3/2/1 columns                  | Echte Crew erscheint im Port-UI und zeigt alle sieben Stationsskills; Portrait-/Responsive-Card-UX ist noch nicht vollst√§ndig √§quivalent. | offen        |
-| ‚¨ú Offen     | `crew.character_header`   | Character sheet keeps portrait/identity left and character navigation plus Crew action on the right                             | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                       | offen        |
-
-### operations
-
-| Status       | Feature-ID           | Voidbound-Feature                                                                                                                                                | Sojourn-Bewertung                                                                                                                                                                   | Entscheidung |
-| ------------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚úÖ Umgesetzt | `operations.hub`     | Operations hub exposes mining, salvage and patrol modes                                                                                                          | Auftr√§ge & Konzessionen verbindet Blockaden, Bergbau und Patrouillen mit der laufenden Simulation.                                                                                  | √§ndern       |
-| ‚¨ú Offen     | `mining.quote`       | Mining quote exposes yield, fuel and duration                                                                                                                    | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                 | offen        |
-| üü® Teilweise | `mining.prospecting` | Mining zones require prospecting before extraction and reveal estimated seams plus intrinsic resource value                                                      | Optionale bezahlte Prospektion mit Sch√§tzband, endlichen Vorkommen und tats√§chlichem Verbrauch durch Spieler und NPCs. Allgemeiner Asteroidenabbau bleibt ohne Prospektion m√∂glich. | √§ndern       |
-| ‚úÖ Umgesetzt | `mining.claims`      | Players can register persistent low-cost mining claims, navigate back to them and abandon them                                                                   | Bezahlte Sch√ºrfrechte, R√ºcknavigation, Aufgabe und Ersch√∂pfung; detached JSON-Snapshots, keine Savegame-Persistenz.                                                                 | √§ndern       |
-| üü® Teilweise | `mining.npc_claims`  | NPC miners create, fully fund, evaluate, abandon and contest mining claims; players can steal claims with sensor, compensation and captain-relation consequences | NPC-Miner erwerben bezahlte Konzessionen; konkurrierende Miner zahlen echte Geb√ºhren an Eigent√ºmer. Diebstahl-/Sensor-Taktiken aus Voidbound bleiben offen.                         | √§ndern       |
-
-### npc
-
-| Status   | Feature-ID               | Voidbound-Feature                                                                                                                       | Sojourn-Bewertung                                                   | Entscheidung |
-| -------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen | `npc.captain_reputation` | NPC captains keep a persistent personal reputation toward the player, shown in the captain overview and used by claim-conflict behavior | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden. | offen        |
-
-### operations
-
-| Status       | Feature-ID                     | Voidbound-Feature                                                                                                                                                          | Sojourn-Bewertung                                                                                                                                                                                                                                                          | Entscheidung |
-| ------------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen     | `mining.deep_inclusions`       | Prospected seams can contain deep signatures that require survey and multi-day deep extraction with stability risk                                                         | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                                        | offen        |
-| ‚¨ú Offen     | `mining.claim_tactics`         | Player and NPC claim thieves can wait outside sensor range, detect counter-scans and use feigned departure to catch theft                                                  | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                                        | offen        |
-| üü® Teilweise | `mining.run`                   | Mining is a multi-day interruptible work operation; ore is booked only after completed work and foreign claim detection is checked during elapsed time                     | Physisches Local-Space-Mining unterst√ºtzt jetzt ALLE oder gezielt 1‚Äì2 analysierte Ressourcen; nicht gew√§hlte Vorkommen verlieren beim selektiven Abbau mit halber Rate Material als Verschnitt. Voidbounds mehrt√§gige unterbrechbare Operation/Claim-Pr√ºfung fehlt weiter. | offen        |
-| üü® Teilweise | `mining.dynamic_events`        | Mining shifts can pause for persistent decision events with safe/risky choices, yield/time/damage consequences, rare inclusions, deeper signatures and competitor pressure | Mining-Events mit Entscheidungen existieren; Claims/Deep-Inclusions/Competitor-Stack fehlt.                                                                                                                                                                                | offen        |
-| ‚¨ú Offen     | `salvage.standard`             | Standard salvage cycles consume time and generate salvage                                                                                                                  | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                                        | offen        |
-| üü® Teilweise | `salvage.progression`          | Routine salvage has increased baseline yield and dedicated special-cargo capacity so progression does not depend only on rare jackpot wrecks                               | Routine-Salvage und physische Bergung existieren; Special-Cargo/Progression-Tuning ist unvollst√§ndig.                                                                                                                                                                      | offen        |
-| ‚úÖ Umgesetzt | `salvage.special_events`       | Timed special salvage signals can spawn and be pursued                                                                                                                     | Zeitlich begrenzte Bergungssignale erscheinen als dynamische Sternkartenziele, k√∂nnen direkt angeflogen werden, √∂ffnen eine persistente Event-Wrackkarte und werden nach Abschluss entfernt. Maximal drei Bergungsereignisse sind gleichzeitig aktiv.                      | √ºbernehmen   |
-| üü® Teilweise | `salvage.sensor_wrecks`        | Sensor wreck detection depends on range/officer state                                                                                                                      | Die exakte sensorabh√§ngige Wrackreichweite ist portiert; der lokale Wrackscan existiert, aber sektorweite versteckte/dynamische Wrackentdeckung fehlt noch.                                                                                                                | √ºbernehmen   |
-| ‚úÖ Umgesetzt | `salvage.boarding_wreck`       | Boardable wrecks can spawn and enter boarding flow                                                                                                                         | Bewachte Wracks: Hex-Boarding, Bergung erst nach Sieg freigegeben.                                                                                                                                                                                                         | offen        |
-| ‚¨ú Offen     | `salvage.component_extract`    | Wreck component extraction advances world time                                                                                                                             | Physische Schiffskomponenten k√∂nnen aus Wracks geborgen werden.                                                                                                                                                                                                            | offen        |
-| ‚úÖ Umgesetzt | `salvage.component_value`      | Better salvaged components have higher intrinsic value                                                                                                                     | Geborgene Komponenten werden aus Basiswert, Seltenheit und realem Effizienz-/Schadensbonus bewertet; bessere Sondervarianten erzielen entsprechend h√∂here Werftwerte.                                                                                                      | √ºbernehmen   |
-| üü® Teilweise | `salvage.component_install`    | Salvaged components can be retained/installed under capacity rules                                                                                                         | Recovered Components + Loadout-Unterbau vorhanden; vollst√§ndiger Retain/Install/Capacity-Flow fehlt.                                                                                                                                                                       | offen        |
-| ‚¨ú Offen     | `salvage.relics`               | Relics can be sold or turned in to their faction                                                                                                                           | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                                        | offen        |
-| ‚¨ú Offen     | `salvage.departure_protection` | Completed special salvage grants short encounter protection                                                                                                                | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                                                                                                                                                                                                        | offen        |
-
-### patrol
-
-| Status       | Feature-ID                      | Voidbound-Feature                                              | Sojourn-Bewertung                                                                                                                                                                                                          | Entscheidung |
-| ------------ | ------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚úÖ Umgesetzt | `patrol.mandate`                | Imperial patrol mandate is issued only at authorized locations | Sicherheitsmandat am zivilen Hafen mit Patrouillenschiff; zivile Angriffe entziehen das Mandat und senken den Ruf.                                                                                                         | √§ndern       |
-| üü® Teilweise | `patrol.security_mode`          | Security patrol mode requires an imperial mandate              | Bezahlte Handelsweg- und Piratenauftr√§ge, reale Zielverfolgung und Kampfabschluss, R√§nge, Frist und einmalige Hafenauszahlung. Kein vollst√§ndiger Voidbound-Moduswechsel.                                                  | √§ndern       |
-| ‚¨ú Offen     | `patrol.distress_events`        | Corsair attacks can create distress events                     | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden.                                                                                                     | offen        |
-| ‚¨ú Offen     | `patrol.distress_pursuit`       | Patrol distress pursuit starts a real chase/combat             | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden.                                                                                                     | offen        |
-| ‚¨ú Offen     | `patrol.piracy_revokes_mandate` | Civilian piracy revokes imperial patrol mandate                | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden.                                                                                                     | offen        |
-| üü® Teilweise | `sensors.contacts`              | Sensor contact identification depends on distance/type         | Sternkartenkontakte werden nach Sensorcrew, Sensorhardware und Kontaktart gefiltert; zivile Transponder sowie verk√ºrzte Corsair-Erfassungs-/Identifikationsreichweiten sind portiert. Unterdr√ºcken/Ignore-Flow fehlt noch. | √ºbernehmen   |
-| ‚¨ú Offen     | `sensors.suppression`           | Ignored contacts can be suppressed and reset at safe harbor    | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden.                                                                                                     | offen        |
-
-### smuggling
-
-| Status       | Feature-ID                    | Voidbound-Feature                                                    | Sojourn-Bewertung                                                                                                               | Entscheidung |
-| ------------ | ----------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚úÖ Umgesetzt | `smuggling.legality`          | Resources preserve legal/restricted/illegal categories               | √Ñquivalentes Kernverhalten ist in Sojourn main vorhanden.                                                                       | offen        |
-| üü® Teilweise | `smuggling.ui_bindings`       | Smuggling and mandatory customs controls stay wired to their actions | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| üü® Teilweise | `smuggling.hidden_hold`       | Hidden cargo hold can be installed under its conditions              | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| ‚úÖ Umgesetzt | `smuggling.hidden_transfer`   | Cargo can move into/out of hidden storage with capacity limits       | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| üü® Teilweise | `smuggling.pirate_protection` | Pirate protection can be accepted and tied to a corsair faction      | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| ‚úÖ Umgesetzt | `smuggling.protection_fee`    | Pirate protection charges 5% only on illegal sales                   | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| üü® Teilweise | `smuggling.suspicion`         | Smuggling activity changes visible suspicion/control risk            | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| ‚¨ú Offen     | `smuggling.illegal_supply`    | Illegal resources use separate black-market supply stabilization     | Schmuggel-/Zoll-Unterbau fehlt abgesehen von Ressourcen-Legalit√§tsdaten.                                                        | offen        |
-
-### customs
-
-| Status       | Feature-ID                  | Voidbound-Feature                                                       | Sojourn-Bewertung                                                                                                               | Entscheidung |
-| ------------ | --------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚úÖ Umgesetzt | `customs.harbor_trigger`    | Harbor customs inspections can trigger without pre-revealing contraband | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| ‚úÖ Umgesetzt | `customs.patrol_trigger`    | Patrol inspections can trigger in space                                 | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| ‚úÖ Umgesetzt | `customs.false_positive`    | Legal cargo can rarely produce a false-positive inspection              | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| ‚úÖ Umgesetzt | `customs.mandatory_modal`   | Open customs encounters block underlying market/UI                      | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| üü® Teilweise | `customs.papers`            | Player can submit freight papers                                        | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| üü® Teilweise | `customs.bribe`             | Harbor inspection supports discrete payment attempt                     | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| ‚úÖ Umgesetzt | `customs.physical_scan`     | Contraband scan occurs only on physical inspection                      | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| üü® Teilweise | `customs.escape_resist`     | Space inspection supports escape/armed resistance outcomes              | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| ‚úÖ Umgesetzt | `customs.confiscation_fine` | Detected contraband can be confiscated and fined                        | Voidbound-Teilmechanik auf Sojourn mit realem Frachtraum, Kontrollen und Aktionen umgesetzt; fehlende Parit√§t siehe Review-Log. | offen        |
-| ‚¨ú Offen     | `customs.context_artwork`   | Space and harbor inspections use distinct final officer artwork         | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden.          | offen        |
-
-### smuggling
-
-| Status   | Feature-ID                | Voidbound-Feature                                                               | Sojourn-Bewertung                                                        | Entscheidung |
-| -------- | ------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------ |
-| ‚¨ú Offen | `npc.smuggling_detection` | NPC patrols use anomalies/false positives rather than omniscient smuggler flags | Schmuggel-/Zoll-Unterbau fehlt abgesehen von Ressourcen-Legalit√§tsdaten. | offen        |
-
-### combat
-
-| Status            | Feature-ID                      | Voidbound-Feature                                                                                                                        | Sojourn-Bewertung                                                                                                                                                                                                                                                                                                                                                                                      | Entscheidung |
-| ----------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| ‚úÖ Umgesetzt      | `combat.start`                  | Ship combat initializes from actual enemy hull/source                                                                                    | Sternkartenkontakte werden als reale NPC-Schiffe verfolgt; bei physischem Kontakt startet der strategische Kampf mit tats√§chlichem Schiffstyp, aktuellem NPC-H√ºllenstatus und montierten Waffen.                                                                                                                                                                                                       | √ºbernehmen   |
-| ‚¨ú Offen          | `combat.pirate_threat_tiers`    | Persistent corsairs resolve into distinct light, heavy and marauder combat profiles with staggered engagement distances and weapon tiers | Der strategische Voidbound-Schiffskampf ist in Sojourn noch nicht umgesetzt.                                                                                                                                                                                                                                                                                                                           | offen        |
-| ‚¨ú Offen          | `combat.patrol_defeat_recovery` | Patrol hull defeats use a softer credits, cargo and tow-hull recovery curve while civilian defeat penalties retain legacy severity       | Der strategische Voidbound-Schiffskampf ist in Sojourn noch nicht umgesetzt.                                                                                                                                                                                                                                                                                                                           | offen        |
-| ‚¨ú Offen          | `combat.realtime_timer`         | Combat timer/watchdog repairs stalled runtime combat                                                                                     | Der strategische Voidbound-Schiffskampf ist in Sojourn noch nicht umgesetzt.                                                                                                                                                                                                                                                                                                                           | offen        |
-| üü® Teilweise      | `combat.weapon_fire`            | Player weapon fire consumes fire-control/cooldown and deals damage                                                                       | Der strategische Kampf feuert montierte Waffen automatisch nach ihren Cooldowns und wendet Schild-/H√ºllenschaden, Trefferchance, Crew-Boni und Krits an; Die Sojourn-Feuerleitung und zeitweilige Energieausf√§lle sind integriert; vollst√§ndige Munitionspersistenz und exakte Voidbound-Feuerleit-Parit√§t fehlen weiterhin.                                                                           | √ºbernehmen   |
-| üîÅ Bewusst anders | `combat.fire_control`           | Fire-control impulse count follows weapon slots                                                                                          | Sojourn nutzt einen schiffweiten Feuerleitentscheid mit 0,65 Sekunden Takt und eigenst√§ndige Waffen-Cooldowns. Geeignete Bugwaffen k√∂nnen als Salve gleichzeitig feuern, ohne die von der Slotzahl abh√§ngigen Voidbound-Impulse zu √ºbernehmen. Schnelle Repeater sind vom gemeinsamen Feuerleittakt begrenzt; Reichweite, Feuerwinkel, Schild-/H√ºllensch√§den und Crew-Multiplikatoren bleiben wirksam. | √§ndern       |
-| ‚¨ú Offen          | `combat.shield_window`          | Shield break opens temporary hull-damage window                                                                                          | Der strategische Voidbound-Schiffskampf ist in Sojourn noch nicht umgesetzt.                                                                                                                                                                                                                                                                                                                           | offen        |
-| ‚¨ú Offen          | `combat.pause`                  | Combat pause freezes cooldown/overload deadlines                                                                                         | Der strategische Voidbound-Schiffskampf ist in Sojourn noch nicht umgesetzt.                                                                                                                                                                                                                                                                                                                           | offen        |
-| ‚úÖ Umgesetzt      | `combat.flee`                   | Flee/retreat can resolve without corrupting navigation                                                                                   | R√§umlicher Raumkampf unterst√ºtzt Flucht als echte Taktik: Schiffe brechen aus dem Gefechtsraum aus, der Kampf wird sauber beendet und bei lokalen Gefechten wird die Endposition in Mining-/Bergungsraum zur√ºckgeschrieben.                                                                                                                                                                            | √ºbernehmen   |
-| ‚¨ú Offen          | `combat.victory`                | Victory resolves source event, cargo/components and corsair fate                                                                         | Der strategische Voidbound-Schiffskampf ist in Sojourn noch nicht umgesetzt.                                                                                                                                                                                                                                                                                                                           | offen        |
-| ‚¨ú Offen          | `combat.defeat`                 | Defeat consistently reduces cargo and resolves combat                                                                                    | Der strategische Voidbound-Schiffskampf ist in Sojourn noch nicht umgesetzt.                                                                                                                                                                                                                                                                                                                           | offen        |
-| ‚¨ú Offen          | `combat.overload_cooldown`      | Overload increases weapon cooldown                                                                                                       | Der strategische Voidbound-Schiffskampf ist in Sojourn noch nicht umgesetzt.                                                                                                                                                                                                                                                                                                                           | offen        |
-| ‚¨ú Offen          | `combat.overload_drive`         | Severe overload can disable drive and prevent escape                                                                                     | Der strategische Voidbound-Schiffskampf ist in Sojourn noch nicht umgesetzt.                                                                                                                                                                                                                                                                                                                           | offen        |
-| ‚¨ú Offen          | `combat.overload_shields`       | Shield impact overload can force collapse and delay regeneration                                                                         | Der strategische Voidbound-Schiffskampf ist in Sojourn noch nicht umgesetzt.                                                                                                                                                                                                                                                                                                                           | offen        |
-
-### boarding
-
-| Status       | Feature-ID                 | Voidbound-Feature                                                                                                                                                       | Sojourn-Bewertung                                                                                                                    | Entscheidung |
-| ------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| üü® Teilweise | `boarding.ship`            | Player can board eligible defeated/close enemy ship                                                                                                                     | R√ºckzug f√ºhrt in den laufenden Raumkampf zur√ºck; Prisenlogik teilweise.                                                              | offen        |
-| üü® Teilweise | `boarding.simulation`      | Boarding resolver returns rounds/states and applies consequences                                                                                                        | Deterministische Tactical-Boarding-Runtime existiert; Konsequenzen/Integration sind unvollst√§ndig.                                   | offen        |
-| üü® Teilweise | `boarding.wreck`           | Wreck boarding uses the same resolver and preserves presentation state                                                                                                  | Gro√üe Wracksektionen und bewachte Spezialfunde nutzen Hex-Boarding.                                                                  | offen        |
-| üü® Teilweise | `boarding.save_restore`    | Active boarding/combat presentation survives save/load                                                                                                                  | Taktischer Browser-Checkpoint; Welt- und Karriere-Savegame fehlt.                                                                    | offen        |
-| üü® Teilweise | `boarding.tactical_hex`    | Ship and wreck boarding use the interactive hex encounter with AP movement, doors, directional cover, suppression, overwatch and melee disengagement                    | Hex-Movement, AP, T√ºren, Cover, Suppression und Melee sind vorhanden; volle Voidbound-Integration/Overwatch-Tiefe ist unvollst√§ndig. | offen        |
-| ‚úÖ Umgesetzt | `boarding.weapon_profiles` | Every current personal weapon has an explicit tactical profile; ranged weapons use distance spread and selected high-energy weapons can apply separate piercing effects | 22 Fern- und 9 Nahkampfprofile, Distanzstreuung, Piercing und Sonderfunde.                                                           | offen        |
-
-### save
-
-| Status   | Feature-ID             | Voidbound-Feature                                            | Sojourn-Bewertung                                               | Entscheidung |
-| -------- | ---------------------- | ------------------------------------------------------------ | --------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen | `save.autosave`        | Local autosave remains available                             | Kein vollst√§ndiges Save-/Import-/Schema-System in Sojourn main. | offen        |
-| ‚¨ú Offen | `save.export_import`   | Export/import roundtrip preserves critical state             | Kein vollst√§ndiges Save-/Import-/Schema-System in Sojourn main. | offen        |
-| ‚¨ú Offen | `save.schema`          | Only current save schema is accepted                         | Kein vollst√§ndiges Save-/Import-/Schema-System in Sojourn main. | offen        |
-| ‚¨ú Offen | `save.rollback`        | Invalid/import storage failures do not overwrite live career | Kein vollst√§ndiges Save-/Import-/Schema-System in Sojourn main. | offen        |
-| ‚¨ú Offen | `save.fractional_time` | Fractional world time survives save/load exactly             | Kein vollst√§ndiges Save-/Import-/Schema-System in Sojourn main. | offen        |
-
-### audio
-
-| Status       | Feature-ID               | Voidbound-Feature                                     | Sojourn-Bewertung                                                                          | Entscheidung |
-| ------------ | ------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------ |
-| üü® Teilweise | `audio.background_music` | Looping background music asset remains wired in index | Sojourn hat aktuell looping Deep-Space-Ambience statt Voidbounds Background-Music-Feature. | offen        |
-| ‚¨ú Offen     | `audio.combat_sfx`       | Laser/macro/shield/hull combat sounds remain mapped   | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden.                        | offen        |
-
-### banner
-
-| Status   | Feature-ID              | Voidbound-Feature                                                                  | Sojourn-Bewertung                                                                                                      | Entscheidung |
-| -------- | ----------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen | `banner.editor`         | Independent charter banner editor composes frame, content and symbol atlas layers  | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `banner.house_identity` | Veylan/rogue and Mercator/chartist always resolve to the same house banner design  | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `banner.canvas_runtime` | Final banners use the asynchronous canvas compositor in content-symbol-frame order | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `banner.persistence`    | Custom layered banner/name and saved banner draft persist in player state          | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-
-### factions
-
-| Status   | Feature-ID      | Voidbound-Feature                                          | Sojourn-Bewertung                                                                                                      | Entscheidung |
-| -------- | --------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen | `factions.view` | Faction screen renders all sector factions and reputations | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-
-### pirate
-
-| Status   | Feature-ID            | Voidbound-Feature                                                                                   | Sojourn-Bewertung                                                                                                      | Entscheidung |
-| -------- | --------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen | `pirate.cash_tribute` | Pirate transit demands always offer an expensive Thrones buyout, including when no cargo is carried | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-
-### ui
-
-| Status   | Feature-ID                 | Voidbound-Feature                                                                                                                 | Sojourn-Bewertung                                                   | Entscheidung |
-| -------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen | `ui.quest_log`             | Info contains a persistent Questlog with spoiler-aware current status and next-step guidance for Hugo and hidden-cargo storylines | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden. | offen        |
-| ‚¨ú Offen | `ui.tavern_modal_controls` | Tavern rumor modal has no header close action; its staged bottom buttons are directly rebound after every render                  | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden. | offen        |
-
-### campaign
-
-| Status   | Feature-ID                         | Voidbound-Feature                                                                                                                                                                                                                                                                                    | Sojourn-Bewertung                                                                                                      | Entscheidung |
-| -------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen | `campaign.infrastructure`          | Campaign-safe state, event hooks, quest/tavern providers, cargo/reward actions and persistent dynamic locations are exposed without concrete story coupling                                                                                                                                          | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `campaign.loader_profiles`         | Campaign packages are discovered through a manifest/loader boundary; production excludes opt-in test campaigns while the Mk-III profile remains manually launchable                                                                                                                                  | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `campaign.missing_cargo_001`       | Campaign 001 Fehlbestand exercises departure cargo loss, crew report, quest log, tavern investigation, dynamic marker, combat callback and rewards through CampaignAPI                                                                                                                               | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `campaign.missing_cargo_endings`   | Campaign 001 resolves victory by kill/spare choice and defeat as explicit persistent outcomes without leaving combat or quest state hanging                                                                                                                                                          | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `campaign.missing_cargo_summary`   | Campaign 001 restores stolen cargo on victory and presents a structured completion summary including rewards, losses and reputation                                                                                                                                                                  | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `campaign.test_mk3_refit`          | Optional test-only underdeck campaign installs Mk-III components into every available slot except the engine, which stays Mk I for power headroom                                                                                                                                                    | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `campaign.rogue_trader_expedition` | freier H√§ndler expedition can scope the star map to a campaign-owned system, use campaign planet/frigate art, survive combat defeat locally and return to Helios-Mortis                                                                                                                              | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `campaign.three_headed_monkey`     | Custom_11 can be swindled into the pink replacement ship; while that campaign visual remains equipped, civilian ships entering or sweeping through an enlarged proximity radius trigger one of eight cyclic dry VOX exchanges at 100% chance, using only CampaignAPI plus sanctioned function layers | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-| ‚¨ú Offen | `campaign.hotplug`                 | Missing active campaign code is represented as unavailable while preserving save state, hiding orphan markers and allowing safe departure/reinstallation                                                                                                                                             | Kein √§quivalentes Sojourn-System auf main; Mechanik/Inhalt muss f√ºr Sojourn neu entschieden oder neu gestaltet werden. | offen        |
-
-### ui
-
-| Status   | Feature-ID               | Voidbound-Feature                                                                                                                      | Sojourn-Bewertung                                                   | Entscheidung |
-| -------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------ |
-| ‚¨ú Offen | `ui.modal_inert_cleanup` | Blocking UI modals cannot leave the main content permanently inert after they close; tavern dialog renders in the global overlay layer | Kein vollst√§ndiges √§quivalentes Verhalten in Sojourn main gefunden. | offen        |
-
-## Review-Log: PR #196 (2026-10-11)
-
-**keine Status√§nderung** an Voidbound-Feature-IDs. Harrowdrift-spezifische Optimierung der Breitseitensteuerung mit seitlichem RCS-Schub, Ausweichpl√§ne nach ausbleibendem Schaden, KI-Enterentscheidungen und pr√§zisere Minen-/Boarding-Telemetrie. Bestehende Voidbound-Parit√§tsbewertungen bleiben unver√§ndert; die neuen KI-Verhaltensweisen sind noch nicht als vollst√§ndige Funktionsparit√§t nachgewiesen.
-
-## Review-Log: Kampf-Neuaufbau, Prototyp (2026-10-11)
-
-**keine Status√§nderung** der Voidbound-Feature-IDs. Erste isolierte Aktions-/Reaktions-Zustandsmaschine mit vier visuell unterschiedlichen Man√∂vertypen und jeweils drei Reaktionen sowie erste Korrekturen an Projektilflugbahnen, Raketenoptik und Schildtreffern. Die neue Maschine ist noch nicht mit der laufenden Raumkampfsteuerung verbunden; die bestehende Voidbound-Parit√§tsbewertung wird daher nicht angehoben.
-
-## Review-Log: PvP-Asteroiden und Traktor-Sichtbarkeit (2026-10-12)
-
-**keine Status√§nderung** der Voidbound-Feature-IDs. Die drei PvP-Testkarten verwenden die bestehende Harrowdrift-Asteroidenfeld-Generierung und den bestehenden prozeduralen Asteroidenrenderer; Kollisions-Asteroiden und rein optische Tr√ºmmer bleiben getrennt. Au√üerdem erscheinen Traktorimpulse visuell und die Duell-Lobby beh√§lt einen erreichbaren Startknopf. Es wurde keine weitere vollst√§ndige Voidbound-Funktionsparit√§t behauptet.
-
-## Review-Log: Kollisionsbedingte Neuplanung (2026-10-12)
-
-**keine Status√§nderung** der Voidbound-Feature-IDs. Ein direkter Schiffskontakt l√∂st in Harrowdrift eine sofortige taktische Neubewertung au√üerhalb des regul√§ren 8-Sekunden-Intervalls aus; Wiederholungen werden gedrosselt. Regressionstest erg√§nzt, ohne vollst√§ndige Voidbound-Parit√§t zu behaupten.
-
-## Pflege-Regel
-
-Wenn ein Voidbound-Feature nach Sojourn portiert, ver√§ndert oder bewusst verworfen wird:
-
-1. Feature-ID unver√§ndert lassen.
-2. Status aktualisieren.
-3. Unter **Entscheidung** `√ºbernehmen`, `√§ndern`, `verwerfen` oder `sp√§ter` eintragen.
-4. Sojourn-Test/Modul als Grundlage pr√ºfen, bevor ein Feature auf **‚úÖ Umgesetzt** gesetzt wird.
-5. Review-Log f√ºr jeden Feature-/Test-/Resource-PR erg√§nzen.
-6. Matrix vor dem Merge erneut gegen den PR-Stand pr√ºfen.
-
-## Quellen
-
-### Voidbound
-
-- `tests/feature-catalog.cjs`
-- `tests/FEATURE_MATRIX.md`
-- `tests/README.md`
-- Runtime unter `js/`
-- Kampagnen unter `campaigns/`
-
-### Project Sojourn
-
-- `docs/NPC_AUTONOMY.md`
-- `docs/VOIDBOUND_CREW_SKILL_RUNTIME.md`
-- `docs/ARCHITECTURE.md`
-- `docs/ECONOMY_PORT_PLAN.md`
-- Runtime unter `src/`
-- Regressionstests unter `tests/`
-
-## Review-Log (2026-10-12): PvP Asteroiden, Kamera und Navigation
-
-**keine Status√§nderung.** Der PvP-Kampf nutzt die Routenplanung aus `local-space-navigation.ts`, erg√§nzt elliptische Schildkontakte mit Treffer-Effekt und unterst√ºtzt Maus-Zoom sowie Kameraverschiebung. Die vollst√§ndige Gleichheit der dynamischen Asteroidenphysik mit der Kampagne ist weiterhin durch Laufzeittests zu verifizieren.
-
-## Review-Log (2026-10-12): PvP-Asteroidenphysik
-
-**keine Status√§nderung.** Der PvP-Raumkampf wird an die bestehenden Kampagnenfunktionen `integrateAsteroids`, `resolveAsteroidCollisions` und `resolveShieldCollisions` angebunden. Die allgemeine Voidbound-Feature-Parit√§t √§ndert sich dadurch nicht. Verifikation von Schildtreffern und Asteroidenimpulsen bleibt Teil der PR-Pr√ºfung.
-
-## Review-Log (2026-10-12): PvP-Kampfbild und Asteroidendichte
-
-**keine Status√§nderung.** Das PvP nutzt weiterhin die vorhandenen Asteroidenmodelle und die gemeinsame Physik. Der dichte Karten-Preset nutzt einen kleineren Raumausschnitt; die Bildschirmdarstellung von Laserimpulsen und Torpedos wurde an die Kameraskalierung angepasst.
-
-## Review-Log (2026-10-12): Dichteres Duellfeld und Torpedogr√∂√üe
-
-**keine Status√§nderung.** F√ºr den dichten PvP-Preset werden zwei reproduzierbare Aufrufe des bestehenden Kampagnen-Asteroidengenerators kombiniert; die vorhandene Physik bleibt zust√§ndig. Die Bildskalierung des Torpedos wurde auf ein Drittel des vorherigen Wertes reduziert.
-
-## Review-Log (2026-10-12): Duellfeld-Mitte, Alpha-Analyse, Startbild
-
-**keine Status√§nderung.** Der dichte PvP-Preset verteilt weiterhin die originalen Kampagnen-Asteroiden √ºber die gesamte Arena einschlie√ülich der Mitte; Alpha erh√§lt analysefreundlichere Startreserven und verzichtet auf gelenkte Raketen. Das vorhandene Startmen√º-Bild bleibt unver√§ndert, nur die √úberlagerung wurde transparenter.
-
-## Review-Log (2026-10-12): Asteroiden-KI, Impakte, Alpha, Verteilung
-
-**keine Status√§nderung.** Dichtes PvP-Feld mit deterministisch unregelm√§√üiger Verteilung; der eigene Action/Reaction-Pilot √ºbernimmt Kampagnen-Routenplanung vor dem ersten Schub und verfolgt Hindernis-Wegpunkte. Masse gro√üer Brocken erh√∂ht, Waffenart bei Asteroiden-Treffern zur Effektanzeige transportiert und Alpha-Lebensdauer nur im Preset angehoben. Das vom Nutzer gelieferte Original-Startbild muss als Bin√§rdatei noch in `public/startscreen-background.webp` √ºbernommen werden.
-
-## Review-Log (2026-10-12): Alpha-Laufzeit und Navigation
-
-**keine Status√§nderung.** Das Alpha-Analysegefecht verwendet weniger Waffenschaden und keine automatischen Minen, ohne die globale Kampfbalance anzupassen. Die Kampfnavigation pr√ºft die vorausberechnete Bewegung und blockierte Wegpunkte. Die bereits akzeptierte Asteroidenverteilung und die vom Nutzer korrigierten Startscreen-Assets bleiben unver√§ndert.
-
-## Review-Log 2026-10-12: combat choreography resources
-
-**keine Status√§nderung.** A new shield-gated tractor asteroid projectile is introduced with tests and visual effects. Existing mine deployment and the twelve exchange reaction pairings are documented in COMBAT_CHOREOGRAPHY.md; no broad feature parity is claimed from static checks.
-
-## Review-Log 2026-10-12: Traktor-Asteroidenwurf VFX
-
-**keine Status√§nderung.** Die vorhandene Asteroidenwurf-Mechanik erh√§lt getrennte Erfassungs-, Heranzieh-, Auflade-, Flug- und Einschlagsdarstellungen sowie einen Phasentest. Kein zus√§tzlicher Voidbound-Parit√§tsstatus wird beansprucht; visuelle Spielpr√ºfung bleibt erforderlich.
-
-## Review-Log 2026-10-12: taktische Minen-Korridore
-
-**keine Status√§nderung.** Vorhandene Minen erhalten eine Pr√ºfung der gegnerischen Anflugbahn, Abwurf ohne redundante Nahcluster und seitliches Ausweichen vor erkannten Minen. Es werden keine Minenvorr√§te erfunden; die Kollision und Z√ºndung bleiben bei den bestehenden Minentypen. Ein gezieltes Traktor-Hineindr√ºcken in Minenzonen ist hier noch nicht umgesetzt. Voidbound-Parit√§tsstatus unver√§ndert.
-
-## Review-Log (2026-10-12): Eigene Minen im bestehenden Traktorwurf
-
-**keine Status√§nderung.** Die vorhandene f√ºnfphasige Asteroidenwurf-Pipeline akzeptiert alternativ ausschlie√ülich bereits ausgelegte, scharfe **eigene** Minen. Gegnerminen sind ausdr√ºcklich ausgeschlossen. Voraussetzung bleibt eigener Schildausfall, funktionierender Traktor, Reichweite und bestehender Cooldown. Minen nutzen ihre vorhandenen Schadenswerte; neue Minentypen oder ein separates Traktorsystem entstehen nicht. Die Voidbound-Feature-Parit√§t bleibt unver√§ndert.
-
-## Review-Log (2026-10-12): Geometrische Kampfauswertung
-
-**keine Status√§nderung.** Die zw√∂lf bestehenden Aktions-/Reaktions-Konstellationen werden anhand realer Fluggeometrie ausgewertet: Anfangs- und Enddistanz, geringster Abstand, Position und Blickwinkel. Erfolg und Fehlschlag werden mit Zeitmarke protokolliert und k√∂nnen die n√§chste Initiative beeinflussen. Die bew√§hrte Tr√§gheits- und RCS-Flugsteuerung bleibt erhalten; eine vollst√§ndige Voidbound-Parit√§t wird nicht behauptet.
-
-## Review-Log (2026-10-13): Ereignisgesteuerte Kampfreaktionen
-
-**keine Status√§nderung.** Die Exchange-Steuerung √ºberwacht Schildausfall, erkannte fremde Minen, prognostizierte Kollisionen, fliehende Gegner und neu gestartete Traktorw√ºrfe. Kritische Gefahren priorisieren sofortige Ausweich-/Neuorientierungsziele; gew√∂hnliche Reaktionen besitzen eine 3-s-Sperrzeit. Das Ziel bleibt kurz erhalten, ohne die existierende Tr√§gheitsphysik zu ersetzen. Neue Regressionstests pr√ºfen f√ºnf Ereignisfamilien und Sperrzeit.
-
-## Review-Log (2026-10-13): Reproduzierbare Duell-Telemetrie
-
-**keine Status√§nderung.** Festes Simulationsintervall (0,08 s), reproduzierbarer Seed, Kampflog mit Zeitmarken, Initiativ-/Exchange-Z√§hlung, Reaktionsz√§hlung, Abstandsspanne, Restschilde/H√ºllen sowie Textbericht f√ºr Duellanalysen. 45‚Äì60 s ist ein Auswertungsziel und keine k√ºnstlich erzwungene Kampfdauer. Der Runner akzeptiert explizite Schiffskonfigurationen und Arenen; eine vollst√§ndige Preset-Batch-Integration ist ein weiterer Schritt.
-
-## Review-Log (2026-10-13): Analyse f√ºr neun Duell-Presets
-
-**keine Status√§nderung.** Alpha‚ÄìIota werden anhand ihrer echten Schiffe, Ausr√ºstung, Crew und festen Seeds (1001‚Äì1009) reproduzierbar ausgewertet. Das Duellmen√º bietet einzelne Analysen mit optionalem Seed-Override und einen Lauf aller neun Testgefechte; Berichte werden als Text mit Zeitmarken exportiert. Die Arena-Auswahl wird ber√ºcksichtigt und Alpha verwendet dieselbe Analyse-Balance wie der regul√§re Presetstart. Ohne manuelle Freigabe wird nichts nach main gemergt.
-
-## Review-Log (2026-10-13): Austauschflug-Bremsen und RCS
-
-**keine Status√§nderung.** Der Exchange-Pilot reduziert seine Zielgeschwindigkeit vor nahen Wegpunkten, statt unterhalb von 95 Metern unbegrenzt den bisherigen Drift fortzusetzen. Konservativer Bremsweg ber√ºcksichtigt schw√§chere Gegen- und Seitentriebwerke. Erh√∂hte, weiterhin begrenzte RCS-Korrektur verringert √úberflug und seitlichen Drift. Die regul√§re strategische Flugsteuerung bleibt unver√§ndert, nachdem eine zus√§tzliche Bremsregel den bestehenden Sternkarten-Kampftest blockierte. Keine √Ñnderungen an Waffenschaden oder Seed-Logik. Die tats√§chliche Trefferquote und Alpha-Dauer m√ºssen mit den Duellberichten √ºberpr√ºft werden.
-
-## Review-Log (2026-10-13): RCS-Gegenschub, Relativgeschwindigkeit und sichtbare Bremsd√ºsen
-
-**keine Status√§nderung.** Exchange-Flugsteuerung: h√∂herer begrenzter Gegenschub (0,65) und seitlicher RCS-Schub (0,40), bei geringer Feinddistanz Relativgeschwindigkeit als Sollwert statt hartem Geschwindigkeitswechsel. Neue Telemetrie longitudinalThrust/lateralThrust im Combatant-Snapshot und Renderer statt festem Nullwert; vordere RCS k√∂nnen dadurch tats√§chliches Bremsen darstellen. Initiator und Reaktor ber√ºcksichtigen beide den Gegner. Regressionstest f√ºr Gegenschub, Seitenschub, Snapshot und relative Bewegung. Keine Waffenschadens√§nderung; Qualit√§t und Kampfdauer anhand Alpha-Bericht zu pr√ºfen.
-
-## Review-Log (2026-10-13): Alpha-Schadenskalierung korrigiert
-
-**keine Status√§nderung.** Alpha hatte als Beobachtungs-Preset achtfache Schilde, f√ºnffache H√ºlle und 0,25-fachen Schaden; dadurch wurden in 45 Sekunden trotz Schusswechsel nur wenige Schildpunkte abgetragen. F√ºr die weitere 45‚Äì60-s-Auswertung werden Alpha-Schilde auf Faktor 2, H√ºlle auf Faktor 3 und Schaden auf Faktor 0,75 gesetzt, gleicherma√üen f√ºr sichtbares Duell und exportierte Preset-Analyse. Keine globale Waffen-Balance√§nderung; reale Dauer und Trefferquote bleiben per Log zu messen.
-
-## Review-Log (2026-10-13): Alpha-Sonderfaktoren vollst√§ndig entfernt
-
-**keine Status√§nderung.** Auf Nutzerwunsch werden Alpha-Schild, Alpha-H√ºlle und Alpha-Waffenschaden nicht mehr mit einem Sonderfaktor multipliziert (Faktor 1 = Originalwerte). Das gilt gleicherma√üen f√ºr das spielbare Alpha-Duell und die Preset-Telemetrie. Andere vorhandene schiffsspezifische Werte und globale Spielmechaniken bleiben unver√§ndert. Fr√ºhere Balanceversuche mit Faktoren 8/5/0,25 und 2/3/0,75 sind hiermit √ºberholt.
-
-## Review-Log (2026-10-13): Ziel anvisieren / Nachf√ºhrwinkel
-
-**keine Status√§nderung.** Bei der Exchange-Reaktion `turn_to_face` wird der Soll-Bugwinkel jetzt in jedem Simulationstick aus der aktuellen Gegnerposition berechnet, statt den beim Man√∂verstart fixierten Winkel beziehungsweise die Wegpunktrichtung zu √ºbernehmen. Der physikalische Drehgeschwindigkeitsgrenzwert bleibt bestehen, RCS und Tr√§gheit laufen weiter. Testet die Nachf√ºhrung bei bewegtem Ziel und das Drehgeschwindigkeitslimit.
-
-## Review-Log (2026-10-13): Kombinierter Antriebsimpuls
-
-**keine Status√§nderung.** Bei gleichzeitigem Hauptschub und seitlichem RCS wird der Gesamtimpuls auf das physikalische Beschleunigungslimit begrenzt. Ein zus√§tzlicher Regressionstest kontrolliert den Vektorbetrag anstelle isolierter Achsenwerte. Keine √Ñnderung an taktischen Zust√§nden oder Schiffsausr√ºstung.
-
-## Review-Log (2026-10-13): Duell-Performance / Frame-Diagnose
-
-**keine Status√§nderung.** In Duellen l√§uft die Canvas-Animation weiter mit jedem Frame, w√§hrend HUD-DOM-Aktualisierungen auf maximal zehn pro Simulationssekunde gedrosselt werden. Neue Duelle invalidieren vorherige Animationsschleifen und r√§umen Panels auf. Ein Warnhinweis f√ºr Frames √ºber 80 ms trennt Simulationszeit und Renderzeit in der Browser-Konsole, um H√§nger zu diagnostizieren. Kampfphysik, Waffen-Balance und Asteroidenverteilung sind unver√§ndert. Regressionstest f√ºr Lebenszyklus und Instrumentierung erg√§nzt.
-
-## Review-Log (2026-10-13): Sternkarte, Asteroiden-/Kampf- und Bergungskarte
-
-**keine Status√§nderung.** Die Sternkarte zeichnet weiter bei jeder Modellaktualisierung, begrenzt aber Frachtmarkt- und Systemlog-Neuaufbau auf h√∂chstens etwa 6‚Äì7√ó/Sekunde. Die Asteroiden-/lokale Kampfkarte zeichnet ebenso weiterhin voll, aktualisiert das Overlay jedoch h√∂chstens 10√ó/Sekunde. Die Bergungskarte zeichnet den Canvas weiter voll, baut ihre Status-/Fracht-/Ereignis-DOM-Strukturen h√∂chstens 10√ó/Sekunde auf. Bedienungseingaben und physikalische Simulation bleiben unver√§ndert. Regressionstest best√§tigt, dass Canvas-Updates vor der HUD-Drosselung stattfinden. Reale Performancegewinne sind noch im Browser zu messen.
-
-## Review-Log (2026-10-13): Begrenzte Asteroidenroute im Duell
-
-**keine Status√§nderung.** Die Gefechtsnavigation verwendet bei blockierter Direktverbindung eine einfache lokale Hindernisumfahrung mit h√∂chstens f√ºnf Ausweichpunkten anstelle mehrfacher vollst√§ndiger A*-Rasterdurchl√§ufe mit reduzierten Sicherheitsabst√§nden. Bei tempor√§r blockierten Wegpunkten gilt der 0,75-s-Neuplanungsabstand; keine Rechenlawine pro Frame. Kampagnen-Routenplanung und Asteroidenzahl unver√§ndert. Weiter zu validieren: dichte Felder, Sackgassen, Sicherheitsabstand und tats√§chliche Startdauer im Browser.
-
-## Review-Log (2026-10-13): Breitere Kampflogik-Regressionstests
-
-**keine Status√§nderung.** Zus√§tzliche automatische Verhaltenstests f√ºr Feuerleitimpulse, Aufladung, Flucht und Traktorblockade, Siegerermittlung, Exchange-Man√∂verzeiten, Initiative, Seed-Replay und endliche physikalische Zust√§nde. Die Testmatrix `docs/COMBAT_TEST_MATRIX.md` markiert bestehende Abdeckung und offene Integrationsf√§lle. Keine √Ñnderung an Kampfmechanik, Waffenbalance oder UI.
-
-## Review-Log (2026-10-13): Kombinierte Gefechtstests
-
-**keine Status√§nderung.** Neue Regressionstests f√ºr gemischte Waffen-/Minen-/Asteroidengefechte √ºber mehrere Seeds, kombinierte Antriebs-/Traktorsch√§den und 48-Sekunden-Duelltelemetrie; keine Gameplay- oder Balance√§nderung. Zus√§tzliche noch ungetestete Wechselwirkungen in `docs/COMBAT_TEST_MATRIX.md`.
-
-## Review-Log (2026-10-13): Interaktionen verschiedener Kampfobjekte
-
-**keine Status√§nderung.** Zus√§tzliche Tests f√ºr Laser-/Torpedo-Einschl√§ge √ºber Schild- und H√ºllenphase, bewegliche Asteroiden als tempor√§re Schusshindernisse und Traktorwurfsystem bei bestehendem Minenobjekt. Keine √Ñnderung an Gameplay oder Schaden.
-
-## Review-Log (2026-10-13): Subsystemstatus im Duell-HUD
-
-**keine Status√§nderung.** Sichtbare Prozentwerte und separate Integrit√§tsbalken f√ºr Antrieb und Traktor in beiden Schiff-HUDs erg√§nzt; vorhandene automatische Zielwahl und Simulation unver√§ndert.
-
-## Review-Log (2026-10-13): Gezielte Angriffe auf Antrieb und Traktor
-
-**keine Status√§nderung.** Integrationstest erg√§nzt, der die Zielentscheidung auf fliehenden Antrieb, Traktor nach Antriebszerst√∂rung, Schilde vor Subsystemschaden sowie Winkel-/H√ºllen-Fallback ausf√ºhrt. Vorhandene Spiellogik unver√§ndert; keine neue UI-Auswahlm√∂glichkeit implementiert.
-
-## Review-Log (2026-10-13): Vorbereitung auf Entfernung des globalen Schadensfaktors
-
-**keine Status√§nderung.** Unabh√§ngige Goldwert-Regressionen √ºber alle acht Waffenfamilien und sechs Waffenstufen sowie alle Minenstufen angelegt. Vor einer produktiven Migration m√ºssen die bisherigen 0,18-Schadenswerte mit den Nebenverwendungen der urspr√ºnglichen Waffen-/Minenprofile abgeglichen werden; insbesondere direkter Asteroidenschaden und der au√üerhalb des Raumkampf-ApplyDamage verwendete Minenschaden d√ºrfen nicht mit skaliert werden. Noch keine √Ñnderung an Kampfwerten oder Schadensfunktion.
-
-## Review-Log (2026-10-13): Schadensberechnung auf feste Kampfkatalogwerte umgestellt
-
-**keine Status√§nderung.** Globaler `COMBAT_DAMAGE_SCALE` aus der Trefferroutine entfernt. F√ºr alle acht Waffenfamilien mit sechs Stufen und alle drei Minenfamilien mit sechs Stufen sind effektive 0,18-Balancewerte ausdr√ºcklich im separaten Combat-Damage-Katalog hinterlegt. Diese Werte gelten nur bei tats√§chlichen Raumkampftreffern; urspr√ºngliche Waffen- und Minenprofile bleiben f√ºr andere Verwender unangetastet. Direkte Asteroidenkollisionen und die √ºbrigen eigenen Schadenwege unver√§ndert. Unbekannte Custom-Komponenten benutzen native Damagewerte ohne automatische Umrechnung. Golden Tests pr√ºfen jedes regul√§re Schadensprofil gegen eingefrorene Legacy-Basisdaten; realistische Gesamtgefechte und CI m√ºssen vor dem Merge best√§tigt werden.
-
-## Review-Log (2026-10-13): F√ºnf taktische Kampfverbesserungen
-
-**keine Status√§nderung.** Sofortige Plan-Reviews beider Schiffe bei Antriebs-/Traktorausfall, k√ºrzere optimale Waffenreichweite gegen antriebslose Gegner, kurzfristige Kollisionsumfahrung bewegter Asteroiden ohne zus√§tzliche Grid-A*-Suche und zus√§tzliche Auswertung von Planwechseln, Trefferarten, Systemausf√§llen und Hindernisereignissen. Vorhandene Hardpoint-/Waffenpositionslogik wird genutzt, ohne Schadensbalance und Flugphysik zu √§ndern. Aktive Deckungssuche und Lock-/K√∂derman√∂ver sind noch nicht vollst√§ndig implementiert; dazu gesonderte KI-Integration erforderlich.
-
-## Review-Log (2026-10-14): Kampagne/Duell Physik- und Kartenparit√§t
-
-**keine Status√§nderung.** Beide Modi verwenden `createStrategicCombatService`; Embedded-Asteroidenk√§mpfe √ºbernehmen nun Asteroiden mit Geschwindigkeit, Drehung und Physics-Metadaten statt nur statischen Kreishindernissen. Arena-Optionen k√∂nnen Startgeschwindigkeit und Orientierung f√ºr beide Kontrahenten √ºbernehmen (sonst bestehende Defaults). Lokale Spielerbewegung wird vorerst aus Kurs und Vorw√§rtsgeschwindigkeit angen√§hert; seitliche Tr√§gheit kann vom lokalen Service separat verwaltet sein. Salvage √ºbergibt weiterhin Wreck-Hindernisse; exakte Wrackdrift-/Schiffsgeschwindigkeits√ºbertragung und vollst√§ndige Vereinheitlichung der Schiffsvorbereitung sind Folgearbeiten. Keine √Ñnderung an Waffen-/Schadensbalance. Vergleichstest erg√§nzt.
-
-## Review-Log (2026-10-14): Zentralisierte Waffen-/Hardpoint-Aufbereitung
-
-**keine Status√§nderung.** `combat-loadout-mounts.ts` wird nun von Kampagnen-Spieler, Duellschiffen und NPCs genutzt und ersetzt drei getrennte Implementierungen der Waffen-Slotvalidierung sowie Sprite-zu-Meter-Hardpoint-Transformation. Unterschiede der Spieler-/NPC-/Duell-Crewwerte und ihrer Inventarlogik bleiben bewusst erhalten; dadurch keine pauschale Gleichsetzung unterschiedlicher Ausr√ºstungen. Kameras von eingebettetem Lokalsystem und separatem Kampfbildschirm haben weiterhin verschiedene Startzoom-Regeln. Vollst√§ndiger Geschwindigkeitsvektor des lokalen Schiffs ist nicht in `LocalShipState` persistiert; √úbergabe von Kurs √ó Vorw√§rtsgeschwindigkeit bewahrt noch keine seitliche Drift. Entsprechende strukturelle Folgearbeiten sind getrennt zu bewerten.
-
-## Review-Log (2026-10-14): Parit√§ts- und √úbergangsabgleich abgeschlossen
-
-**keine Status√§nderung.** `LocalSpaceService.getShipWorldVelocity()` gibt f√ºr eingebettete K√§mpfe die vollst√§ndige Vorw√§rts-/Seitw√§rtsgeschwindigkeit inklusive Idle-Drift weiter. Bewegte Asteroiden √ºbertragen ihren Physics-Zustand; Positionsfortschreibung synchronisiert nun die zugeh√∂rigen Kollision-/Schuss-Hindernisse. CombatCamera und MapCamera begrenzen relativen Zoom nun auf 1 bis 4,6; unterschiedliche Canvas-Layouts bleiben erhalten. Schiffsausr√ºstung und Hardpoint-Mount-Transformation sind in `combat-loadout-mounts.ts` vereinheitlicht. Bergung √ºbernimmt Startkurs/Tempo, Wracks bleiben statische Hindernisse, da SalvageWreck derzeit keine kontinuierliche Driftgeschwindigkeit definiert. Crewboni und Schild-/H√ºllenwerte bleiben bewusst entsprechend jeweiligem Inventar, NPC-Level und Modus parametrisiert. Keine √Ñnderung an Kampf-Schadenswerten. Funktionale Integrationstests und CircleCI noch erforderlich.
-
-## Review-Log (2026-10-14): Kampftaktik KI (Draft #224)
-
-**keine Status√§nderung.** F√ºr die geplanten KI-Arbeiten 1‚Äì7 wurde eine konkrete Deckungsposition hinter einem vorhandenen massiven Asteroiden erg√§nzt, die nur f√ºr KI-Schiffe mit geschw√§chten Schilden greift und die bestehende Kollisionsvermeidung nicht ersetzt. Die vorhandenen taktischen Komponenten f√ºr Broadside, Subsystemzielwahl, Minenkorridore, Traktor-Asteroideninteraktion und achtsek√ºndige Strategieplanung bleiben weiterhin gemeinsame Bausteine. Noch offen vor Freigabe: Laufzeit-/Balanceverifikation, Verbesserung der weiteren Man√∂ver und anschlie√üend die unterschiedlichen Fraktions-/Rollenstile (Punkt 8). Kein Fortschrittsstatus hochgestuft.
-
-## Review-Log (2026-10-14): Taktik-KI, Boost und Rammen in allen Kampfmodi
-
-**keine Status√§nderung.** Der Seed-1001-Exchange und der regul√§re Kampfpfad teilen nun die gleiche Boostladung (3,5 s und gestufte 14-s-Aufladung), w√§hrend die normale Flugroutine den Boost f√ºr Flucht, Verfolgung und kurze Rammangriffe einsetzen kann. Rammkontakte laufen jetzt f√ºr beide Kampfpfade durch denselben geschwindigkeitsabh√§ngigen Kollisionsschaden und dieselbe Sperrzeit gegen wiederholten Kontakt. Rammabsicht wird nur bei intaktem eigenem Antrieb, tragf√§higer eigener H√ºlle/Schildlage und verletzlichem Gegner gew√§hlt. Deckungspositionen werden aus echten Asteroiden abgeleitet und wirken in regul√§ren Bewegungen und Exchange-Man√∂vern. Rollenprofile unterscheiden Piraten, Patrouillen, Frachter, Miner und Bergungsschiffe; Waffenplanbewertung liest die tats√§chlich f√ºr Kampfschaden hinterlegten nativen Werte. Bestehende Broadside-, Subsystem-, Traktor-, Minenkorridor- und 8-s-Pl√§ne bleiben zentral. Neue Laufzeittests pr√ºfen absichtliches Rammen und Boost auch mit regul√§rem Seed statt ausschlie√ülich 1001. Freigabe erst nach CI und Verifikation; keine Waffen- oder Schadensformel-√Ñnderung.
-
-## Review-Log (2026-10-14): Kampf-KI Punkte 1‚Äì7, vollst√§ndige Nacharbeit (Draft)
-
-**keine Status√§nderung.** Auf Basis von PR #224 wurden die fehlenden aktiven Man√∂ver nachger√ºstet: Asteroidendeckung bleibt Teil der Kollisionsroute (1), Breitseitenanflug mit Tangentialkurs und relativer Bremsung statt station√§rem Schweben (2), defensiver Traktorimpuls bei nahendem Verfolger und bremsender Traktorimpuls bei Fluchtziel (3), bedrohungsbezogene Ziele auf Antrieb beziehungsweise Traktor (4), Minenleger-Korridor mit K√∂der-R√ºckzug und vorhandener tats√§chlicher Abwurfsbedingung (5), Vorhalte-Abfangkurs und Relativgeschwindigkeitskontrolle (6), phasenbasierte Folge Reach/Align/Fire/Regroup mit Beibehaltung der 8/4-Sekunden-Strategieintervalle (7). Zuverl√§ssigkeit und Simulations-Balance durch CI und Laufzeittests noch zu verifizieren, kein Freigabestatus hochgestuft. Schadenszahlen unver√§ndert.
-
-## Review-Log (2026-10-14): Gemeinsamer Karten-Eingang/Ausgang und Traktor-Abklingzeit
-
-**keine Status√§nderung.** Asteroiden-/eigene-Minen-Traktorwurf auf 6 s Cooldown gesetzt. Asteroidenfeld und Bergungsfeld verwenden je Seed einen deterministisch zuf√§lligen Kartenrand-Eingang/Ausgang als gemeinsamen Ort f√ºr Spielerstart, NPC-Ankunft, NPC-R√ºckweg, Ausgangszeichnung und Sternkarten-R√ºckkehrpr√ºfung einschlie√ülich Schleppgut. Bisherige verstreute Randpunkte zusammengef√ºhrt. Build-, Formatierungs-, Typ- und Gameplay-Regressionstests noch ausstehend.
-
-## Review-Log (2026-10-14): Punkt 8 ‚Äì Kampf-/Flucht-Commitment (Draft)
-
-**keine Status√§nderung.** Zentrale Entscheidungsschicht f√ºr Ausstattung, Risikobereitschaft und geometrische Fluchtwahrscheinlichkeit eingef√ºhrt. Flucht wird mindestens 16 Sekunden gehalten, sofern sie nicht bereits wegen zerst√∂rtem Antrieb unm√∂glich ist; danach nur bei sehr geringer Fluchtchance R√ºckkehr zur Gegenwehr, mit 24 Sekunden Wiederaufnahme-Sperre. Spielerbefehle gesperrt gegen automatische √úberschreibung. Defensiver Mineneinsatz auf hinteren tats√§chlichen Fluchtkorridor und relative Bewegung begrenzt. Normaler Kampf und Exchange werden angebunden; Tests und CI noch ausstehend. Bestehende Schadens- und Bewegungswerte unver√§ndert.
-
-## Review-Log (2026-10-14): Kampfabschluss, Feldr√ºckkehr und Boarding (Draft)
-
-**keine Status√§nderung.** Strukturierte Kampfergebnis-Zusammenfassung (Sieger, H√ºllenzustand, Gegner, Gefechtsdauer, Boarding) und best√§tigungspflichtige Ergebnisanzeige erg√§nzt, ohne fiktive Beute zu vergeben. Boarding verarbeitet den Sieg/Niederlage-Ausgang vor dem Beenden des Raumkampfs. R√ºckkehr zu bestehender Asteroiden-Instanz und Bergungsfeld mit erhaltenem Wrack-/Ressourcenobjekt und finaler Kampfposition angebunden. Vollst√§ndige Laufzeit- und CI-Verifikation noch erforderlich; die weitergehende Synchronisierung von Schild-, H√ºllen-, Crew- und Frachtzust√§nden bleibt gesondert zu pr√ºfen.
-
-## Review-Log (2026-10-15): PR #232 ‚Äì CI-Qualit√§tspr√ºfung nach PR #230
-
-**keine Status√§nderung.** Der PR bereinigt Lint-/Typfehler, extrahiert Hilfsfunktionen aus Kampf-, Bergungs- und Rendering-Code und korrigiert nachweisbar √ºberholte Testannahmen f√ºr Fallback-Zielwahl, Duell-Setups und Regroup-Phasen. Effizienzvarianten mit kleinen ganzzahligen Energiekosten erhalten eine tats√§chliche Verbrauchsreduktion. Die √ºbernommene Formatierung enth√§lt auch funktionsrelevante Sojourn-Dateien; daraus l√§sst sich keine neue oder vollst√§ndiger portierte Voidbound-Funktion ableiten. Die bestehende Parit√§tsbewertung bleibt deshalb vorerst unver√§ndert. **Keine Mergefreigabe:** Weitere Laufzeit-, Architektur- und Gameplay-Tests sind noch fehlgeschlagen und m√ºssen separat korrigiert und √ºberpr√ºft werden.
-
-## Review-Log (2026-10-15): PR #233 ‚Äì Crew-Rekrutierung mit vollst√§ndigen F√§higkeiten
-
-**keine Status√§nderung.** Die Rekrutierungsansicht zeigt die sieben vorhandenen Schiffs-/Stationsf√§higkeiten sowie Nahkampf und Fernkampf als einzeln lesbare Werte; pers√∂nliche soziale Traits werden dort nicht mehr angezeigt. Die zugrunde liegenden Crew-Definitionen, Rekrutierungslogik, Kampfwerte und Stationszuweisungen bleiben unver√§ndert. UI-Regressionstest erg√§nzt; keine √Ñnderung der Voidbound-Feature-Parit√§t.
-
-## Review-Log (2026-10-15): Kampf-KI-Refactor Phase 1 ‚Äì Bestandsaufnahme und Bewegungsdiagnostik
-
-**keine Status√§nderung.** Die neue Branch-Dokumentation und die rein lesende Bewegungsdiagnostik erfassen Steuerungspfade und Bewegungszust√§nde, ohne Kampfphysik, Schadensberechnung, Waffen, Taktiken oder Voidbound-Funktionsparit√§t zu ver√§ndern. Laufzeit-Baseline und vollst√§ndiges CI-Gate stehen noch aus; keine Mergefreigabe.
-
-## Review-Log (2026-10-15): Kampf-KI-Refactor ‚Äì gemeinsamer Laufzeitpfad
-
-**keine Status√§nderung.** Auf dem separaten Branch wurden der Seed-1001-Sonderpfad aus der aktiven Raumkampfsteuerung entfernt und die Flugabsichten pro Schiff auf geometrisch √ºberpr√ºfbare Ann√§herungs-, Passagen- und Distanzentscheidungen umgestellt. Bestehende Antriebsphysik, Boost, RCS, Waffentypen, Schadenswerte, Subsysteme, Minen, Traktor, Kollision und Boarding wurden nicht als neue Voidbound-Funktionen portiert oder hinsichtlich ihrer Zahlenwerte ver√§ndert. Die neue Steuerung und die alten direkt testbaren Choreografie-Hilfsmodule koexistieren vor√ºbergehend w√§hrend der Testmigration. CI, Bewegungsauswertung und visuelle Abnahme sind Voraussetzung f√ºr weitere Freigabe. Kein Merge nach main.
-
-## Review-Log (2026-10-16): PR #235 ‚Äì Schlankes Sternkartenmen√º
-
-**keine Status√§nderung.** Die Sojourn-Sternkarte erh√§lt eine schmale, ausklappbare Werkzeugleiste mit den Bereichen Karte, Handel, Kontakte, Auftr√§ge und System. Der bestehende physische/NAV-Umschalter, die Namensanzeige, Kamera-Zentrierung, Frachtmarktanalyse mit optionalen Handelsmarkern, Kontaktwahl und Systemlog werden in einer einheitlichen Darstellung geb√ºndelt. Bekannte Not- und Bergungssignale erscheinen als ausw√§hlbare Eintr√§ge; neue Missionsarten oder -logik wurden nicht implementiert. Route setzen, Reise starten, Andocken, NPC-Angriff, Sensorerkennung, Marktdaten und Berechnungen bleiben unver√§ndert. `map.compact_layout` und `map.target_summary` bleiben teilweise, `map.options_popup` bleibt wegen des noch unvollst√§ndigen Voidbound-Funktionsumfangs offen; eine vollst√§ndige Voidbound-Parit√§t wird nicht beansprucht. Die 241 Feature-IDs und alle bisherigen Statuswerte bleiben unver√§ndert. UI-Integrations- und bestehende Funktionstests erg√§nzen die Pr√ºfung; visuelles Testen im Browser folgt vor dem Merge.
-
-## Review-Log (2026-10-16): PR #235 ‚Äì NAV-Kartenkorrekturen und Zielauswahl
-
-**keine Status√§nderung.** Die gr√ºne NAV-Sternkarte ist beim Start der voreingestellte Darstellungsmodus, ohne die physische Ansicht zu entfernen. Der Radar-Hintergrund folgt nun dem Weltkoordinatensystem bei Panning und Zoom; Planeten erhalten gr√ºne Gitternetzkugeln, Stationen und NPC-Schiffe gr√ºne Vektorsymbole. √úberlappende Stationen, Planeten und NPC-Schiffe werden √ºber denselben kontextbezogenen Zielauswahldialog beider Kartenmodi einzeln anw√§hlbar; eindeutige Ziele bleiben direkt ausw√§hlbar. Sensorkontakte werden nach Gefahr/Aufgabe und Entfernung gruppiert, wobei die vorhandene Sensorfilterung unver√§ndert bleibt. Keine neue Missions-, Handels-, Flug- oder Voidbound-Parit√§tslogik; alle bisherigen 241 Feature-IDs und Statuswerte bleiben unver√§ndert. Automatisierte UI-/Renderer-Regressionstests erg√§nzt; visuelle Abnahme erfolgt vor einem Merge.
-
-## Review-Log (2026-10-16): Kollisionskontakt und Boost-Status im Raumkampf
-
-**keine Status√§nderung.** Im Sojourn-Kampf-HUD wird Boost nicht l√§nger an taktische Man√∂vertexte angeh√§ngt; Triebwerks- und Boost-Effekte bleiben erhalten. Bei echtem Rumpfkontakt wird nicht mehr jede Velocity-Komponente pauschal reduziert, sondern ausschlie√ülich die schlie√üende Kontaktgeschwindigkeit aufgel√∂st. Ein fliehendes Schiff kann seitlich um einen blockierenden Gegner herum ausweichen, ohne pro Tick die Umfahrungsseite zu wechseln. Die physische Ramm-Schadensberechnung und die autonome Rammentscheidung bleiben bestehen. Die Sternkartenkorrekturen von `main` wurden auf dem Refactor-Branch integriert, ohne eine Voidbound-Portierung oder √Ñnderung der Parit√§tswerte zu beanspruchen.
-
-## Review-Log (2026-10-16): PR #237 ‚Äì Waffenplatzbezeichnungen nach Montageklasse
-
-**keine Status√§nderung.** Die bereits vorhandenen Front-, Backbord-, Steuerbord-, Turm- und Lenkwaffen-Hardpoints der Sojourn-Schiffsvarianten werden im Kampagnenmodus und im Duell nun nach ihrer aus dem JSON abgeleiteten Funktion benannt. Der Hardpoint-Editor zeigt dieselben Bezeichnungen, ohne technische IDs, Grundausrichtung oder editierbare Feuerwinkel zu entfernen. Ein Gesch√ºtzturm wird als `Gesch√ºtzturm ¬∑ 360¬∞ Feuerwinkel`, ein Lenkwaffenwerfer als `Lenkwaffenwerfer ¬∑ 360¬∞ Zielerfassung` statt als reine Bugwaffe dargestellt. Die bisherigen 28 Hardpoint-JSONs, Montagekompatibilit√§t, Kampfgeometrie und alle 241 Voidbound-Feature-Statuswerte bleiben unver√§ndert; ein Regressionstest sichert die Anzeige ab.
-
-## Review-Log (2026-10-18): PR #240 ‚Äì getrennte Kampfstatus-Anzeige
-
-**keine Status√§nderung.** Die gew√§hlte Kampfstrategie wird unabh√§ngig vom aktuellen Flugman√∂ver
-angezeigt. Insbesondere bleibt `BREITSEITE ¬∑ BACKBORD` oder `BREITSEITE ¬∑ STEUERBORD` sichtbar,
-w√§hrend das Schiff eine Angriffspassage fliegt oder Abstand gewinnt.
-Die Anzeige nutzt ausschlie√ülich bestehende Kampfplan- und Bewegungsstatusdaten.
-KI-Entscheidungen, Navigation, Physik, Waffen, Feuerleitung und Schaden bleiben unver√§ndert.
-Die bestehenden 241 Voidbound-Parit√§tsbewertungen √§ndern sich nicht.
-
-## Review-Log (2026-10-18): Einheitliche lokale Einsatzoberfl√§che ‚Äì Mining, Bergung und Notruf
-
-**keine Status√§nderung.** Mining, normale Wrackfelder und Notruf-Bergung teilen sich dieselbe Werkzeugleiste, Statusanzeige, Bildschirmaufteilung, Scan-Bezeichnungen und visuelle Fern-/Nahscan-Effekte. Der Nahbereichsscan der Wrackbergung verwendet weiterhin die bestehende Wrackinspektion samt Anflug und Reichweite; die besondere technische Notrufdiagnose bleibt eine separate Aktion. Bergbare Ressourcen und Komponenten werden nun im gemeinsamen Zielbereich ausgew√§hlt und √ºber einen Hauptbutton mit der vorhandenen Bergungslogik gestartet. Notrufaktionen erscheinen im Zielbereich statt √ºber dem Systemlog. Mining- und Bergungsereignisse teilen sich die Fortschrittsr√ºckmeldung. Sensorwerte, Navigations-/Abbau-/Bergungsphysik, Notrufentscheidungen, Loot und alle bisherigen Voidbound-Parit√§tsbewertungen bleiben unver√§ndert. Ein UI-Regressionstest pr√ºft die gemeinsame Integration; visuelle Browser-Abnahme bleibt vor dem Merge erforderlich.
-
-## Review-Log (2026-10-18): Globales, ansichtsunabh√§ngiges Einstellungsmen√º
-
-**keine Status√§nderung.** Das Sojourn-Einstellungsmen√º wird nicht l√§nger √ºber positionsabh√§ngige `:has(...)`-Regeln zwischen Kampf, Sternkarte, Mining und Bergung verschoben. Eine feste obere Systemleiste erh√§lt eine eigene 42-px-Layoutzeile oberhalb der Spielszene ‚Äì statt einen Reiter √ºber Karte, Kampf oder Planetenansicht zu legen. Kampagne und freies Duell erzeugen dieselbe zentrale Einstellungsansicht √ºber den globalen Men√ºeinstieg oder Escape. Escape, Schlie√üen und Klick au√üerhalb schlie√üen das Fenster; Tastaturfokus wird im Dialog gehalten und anschlie√üend wiederhergestellt. Audioeinstellungen und die bestehende R√ºckkehr zum Hauptmen√º bleiben unver√§ndert. Die lokale Einsatz-Werkzeugleiste bleibt innerhalb der darunterliegenden Szene; die frei gewordene rechte Seite bleibt f√ºr lokale Operationen reserviert. Escape ber√ºcksichtigt bereits offene Sternkarten- und Kampfbest√§tigungsdialoge. Keine √Ñnderungen der Kampf-/Spielmechanik oder Voidbound-Feature-Parit√§t.
-
-## Review-Log (2026-10-18): PR #246 ‚Äì Kampagnen-/Duell-Flugparit√§t und lokale Reisegeschwindigkeit
-
-**keine Status√§nderung.** Kampagne und PvP-Duell behalten denselben strategischen Kampfsimulator. Eingebettete Mining- und Bergungsgefechte √ºbernehmen neben der Spielerbewegung jetzt auch Kurs und Geschwindigkeit des lokalen NPC-Gegners; der Kampagnen-Spieler verwendet denselben Basiswert f√ºr die Trefferchance wie das Duell (Crewboni bleiben erhalten). Die bisher fest verdrahteten Anfluggeschwindigkeiten in Mining-, Wrack- und Eventkarten sowie die Geschwindigkeiten lokaler NPC-Miner und -Berger werden √ºber die zentrale, schiffsspezifische unboostete Kampf-Reisegeschwindigkeit aufgel√∂st. Kampf-Boost, KI-Fluchtentscheidungen, Schiffsausr√ºstung und Gefechtsphysik werden nicht ver√§ndert. Der bisherige lokale Test auf konstante 85 Geschwindigkeits-Einheiten wurde deshalb auf die gemeinsame Schiffsstatistik umgestellt. Die lokale Einsatz-Callback-Verdrahtung wird zur Einhaltung der Modulgr√∂√üen-Vorgabe in ihren bestehenden Verantwortungsbereich ausgelagert. Dies portiert keine zus√§tzliche Voidbound-Funktion; alle 241 Feature-IDs und Parit√§tsbewertungen bleiben unver√§ndert.
-
-## Review-Log (2026-10-18): Notruf ‚Äì technische Diagnose mit Nahbereichsanflug
-
-**keine Status√§nderung.** Technische Notrufdiagnosen werden nur nach Auswahl des Havaristen und bewusstem Klick auf ‚ÄûTechnische Diagnose‚Äú begonnen. Der bereits vorhandene Bergungs-Autopilot fliegt zum Havaristen, h√§lt einen kurzen, sicheren Abstand (Rumpfradius plus 70 Welteinheiten) und startet erst dort den dreisek√ºndigen Diagnosescan. Erst dessen erfolgreicher Abschluss l√∂st das bisherige Notrufereignis mit allen vorhandenen Diagnosefolgen aus; Abbrechen, Zielwechsel und Navigation verhindern eine versp√§tete Aufl√∂sung. Der Scanstrahl und das Status-HUD verwenden denselben Operationsfortschritt, nicht einen eigenst√§ndigen UI-Timer. Normale Bergung, Fernbereichsscan, Greifhakenreichweite, Event-Belohnungen sowie alle bisherigen 241 Voidbound-Parit√§tsbewertungen bleiben unver√§ndert. Regressionstest f√ºr Zielwahl, Anflug, tats√§chliche Scanreichweite, Abbruch und genau einmaliges Abschlie√üen erg√§nzt.
-
-## Review-Log (2026-10-18): Schiffsklassen, Kampfbewaffnung und Traktorfunktionen
-
-**keine Status√§nderung.** Die 28 Sojourn-Schiffsvarianten verwenden eine gemeinsame, rollenabh√§ngige Waffenplatzfreigabe: Patrouille 6 (2 Front, Backbord, Steuerbord, 2 Universal), Frachter 4 (1 Front, Backbord, Steuerbord, 1 Universal), Miner und Berger jeweils 3 (1 Front, Backbord, Steuerbord; keine Universalwaffe). Die physischen Sprite-Hardpoint-Indizes bleiben erhalten; die gleichen Einbauregeln gelten in Kampagne, NPC-Setups und Duell. Die Frachterh√ºlle steigt von 78 auf 115 Grundpunkte. Jedes Schiff erh√§lt einen allgemeinen Man√∂ver-/Entertraktor (Basisreichweite 400 m) zum Abfangen, unterst√ºtzten Heranziehen beim Entern und zur zus√§tzlichen Beschleunigung beim Absto√üen von einem gro√üen Asteroiden. Das eigentliche Einfangen und Schleudern von Asteroiden, Wrackteilen und eigenen Minen ist ausschlie√ülich f√ºr Miner und Berger erlaubt. Bestehende Kampf-KI und Waffenschadensformeln bleiben gemeinsam. Die 241 Voidbound-Feature-IDs, Statuswerte und Portierungsentscheidungen bleiben unver√§ndert.
-
-## Review-Log (2026-10-20): PR #257 ‚Äì typisierte Kampagnen-Grundlage
-
-**keine Status√§nderung.** Die Voidbound-Features `campaign.infrastructure`, `campaign.loader_profiles` und `campaign.hotplug` wurden mit dem aktuellen Sojourn-Zwischenstand abgeglichen. Ein typisierter, von Spielservices getrennter Ereignisbus und eine Registry f√ºr unabh√§ngige Kampagnenpakete sind vorhanden. Die Engine verwaltet startende, aktive und abgeschlossene Pakete mit isoliertem JSON-f√§higem Fortschritt; nicht installierte oder versionsinkompatible Pakete behalten ihren Fortschritt in einem getrennten, rein speicherinternen Snapshot. An den bestehenden Charaktereditor sind Kapit√§n und Start-Schiffsstation angebunden; Navigation, Kampfausgang und Boarding senden typisierte Ereignisse. Dies erf√ºllt jedoch noch keines der drei Voidbound-Features vollst√§ndig: Ein vollwertiger Kampagnen-Loader, Aktions-Gateway f√ºr Belohnungen/Crew/Fracht, Quest- und Tavernen-UI, dynamische Orte/Weltscopes sowie vollst√§ndige Spielstands-Persistenz, Marker-Bereinigung und Wiederinstallation fehlen. Die √ºbrigen Voidbound-Erz√§hlkampagnen wurden nicht portiert. Die 241 Feature-IDs und alle Status-/Entscheidungswerte bleiben unver√§ndert. Der Test zum Mining-RCS-Aufruf wurde ausschlie√ülich an das extrahierte Scene-Tick-Modul angepasst; die Spielaudio-Logik blieb unver√§ndert. Vor einem Merge sind alle CI-Pr√ºfungen und die Freigabe erforderlich.
-
-## Review-Log (2026-10-20): Campaign Action Gateway ‚Äì Phase 2 (Draft)
-
-**keine Status√§nderung.** Gegen Voidbound wurden insbesondere `campaign.infrastructure`, `campaign.hotplug`, `campaign.loader_profiles` und die Belohnungs-/Fracht-/Crew-Operationen aus `campaign.missing_cargo_001` gepr√ºft. Sojourn erh√§lt nun einen typisierten, validierten Action Gateway: exakte Credits-Gutschriften/-Abbuchungen, Frachtzu-/-abg√§nge mit Kapazit√§ts- und Bestandspr√ºfung, Rekrutierung/Entlassung und Stationszuweisung √ºber die bestehenden Dom√§nen-Services. Kampagneneigene Quittungs-IDs verhindern doppelte erfolgreiche Ausf√ºhrung innerhalb des Runtime-Zustands und werden in dessen rein speicherinternem Snapshot abgebildet. Fehlgeschlagene Aktionen bleiben wiederholbar und d√ºrfen keine Teilergebnisse hinterlassen. Crewprofile samt Kapit√§nsstation bleiben unangetastet. Das sind Bausteine, keine vollst√§ndige Kampagnen-Parit√§t: Dynamische Welten und Marker, Ruf, Missionsk√§mpfe, Ausr√ºstung, Dialoge/Quests und vollst√§ndiges Save/Load mit atomarer Spielzustandssicherung fehlen weiterhin. Alle 241 Voidbound-Feature-IDs und die bisherigen Bewertungen bleiben unver√§ndert; ein Abschluss ist erst nach gr√ºnen CI- und Verhaltenspr√ºfungen sowie Nutzerfreigabe zul√§ssig.
-
-## Review-Log (2026-10-20): Phase 3 ‚Äì Missionsk√§mpfe, Ausr√ºstung und Fraktionsruf (Draft)
-
-**keine Status√§nderung.** Voidbound-Parit√§t f√ºr `campaign.infrastructure`, `campaign.missing_cargo_001`, `campaign.rogue_trader_expedition` und `campaign.hotplug` gepr√ºft: Sojourn f√ºhrt einen validierten Rufdienst mit stabilen Fraktionskennungen, ein Kampagnen-Bauteillager mit Frachtraumreservierung sowie den sicheren Einbau in freie, kompatible Hardpoints ein. Kampagnen k√∂nnen vorhandene NPC-Gegner im Nahbereich √ºber die regul√§re Sternkarten-Gefechtspipeline angreifen lassen. Alle Aktionen laufen weiter durch die paketlokale Quittungspr√ºfung der Campaign Engine. Es gibt noch keine tempor√§ren Kampagnengegner oder eigenen Systeme, kein Kampagnen-Quest-/Dialog-UI, keine Wirkung des Rufwerts auf regul√§re Spielsimulation und keine persistente vollst√§ndige Karriere mit atomarer Wiederherstellung. Die 241 Katalog-IDs und ihre bisherigen Status-/Entscheidungswerte bleiben daher unver√§ndert. Der Charaktereditor und der existierende Raumkampf bleiben unangetastet; Merge erst nach gr√ºner CI und Nutzerfreigabe.
-
-## Review-Log (2026-10-20): Phase 4 ‚Äì dynamische Missionsorte und tempor√§re Sternensysteme (Draft)
-
-**Keine Status√§nderung.** Gegen Voidbound wurden vor allem `campaign.infrastructure`, `campaign.rogue_trader_expedition`, `campaign.hotplug` und dynamische Missionsmarker der `campaign.missing_cargo_001` √ºberpr√ºft. Sojourn erh√§lt einen paketgebundenen, fl√ºchtigen World-Service mit unabh√§ngig registrierten Missionsmarkern, validierten tempor√§ren Sternkarten, Ein-/Ausreisepunkten und autoritativem Navigationswechsel. Eine R√ºckkehr ist am Ausgang m√∂glich; beim Abschlie√üen, Deaktivieren oder Entfernen werden alle zur Kampagne geh√∂rigen Objekte abger√§umt. Die Heimatsystemkarte und normale Routen bleiben gesch√ºtzt. In fremden Systemen sind Handel, alte Sektor-NPCs und nicht vorhandene Mining-/Salvage-Services bewusst nicht verf√ºgbar. Vollwertige fremde √ñkonomien/NPC-Gruppen, Missionsk√§mpfe gegen eigens erzeugte NPCs, Questdialoge und Karriere-Persistenz sind weiterhin nicht implementiert. Es wurden keine Voidbound-Geschichten und keine der 241 Feature-IDs oder Statusbewertungen ver√§ndert. Vor Merge sind CI und Nutzerfreigabe erforderlich.
-
-## Review-Log (2026-10-20): Phase 5 ‚Äì Dialogsystem, Questjournal und erste Kampagne (Draft)
-
-**Keine pauschale Status√§nderung.** Sojourn erh√§lt eine datengetriebene
-Kampagnenanzeige im vorhandenen Sternkarten-Auftragsmen√º, ein typed
-`dialogue.choice`-Ereignis mit Ort-/Dialog-/Antwortpr√ºfung sowie das
-unabh√§ngige, dreiteilige Kampagnenpaket **Das verstummte Signal**. Zwei
-Enden belohnen den Spieler unterschiedlich; die Belohnungen laufen
-quittungsbasiert √ºber die vorhandenen Dom√§nen-Services. Die Pr√ºfung der
-beiden vollst√§ndigen Routen erfolgt √ºber Verhaltenstests, einschlie√ülich
-tempor√§rer Karte, R√ºckreise, Journalansicht und Bereinigung.
-Voidbound wird ausschlie√ülich als Referenz verwendet; die 241
-Feature-Parit√§tseintr√§ge und ihre Bewertungen bleiben unver√§ndert. Noch
-fehlen ein vollwertiges NPC-/Kampf-/Wirtschaftssystem im Fremdsektor und
-dauerhafte Spielstandspeicherung. Merge ausschlie√ülich nach gr√ºner CI
-und erneuter Nutzerfreigabe.
-
-## Review-Log (2026-10-20): PR #262 ‚Äì Kampagnenauswahl im Sojourn-Hauptmen√º
-
-**keine Status√§nderung.** In Project Sojourn wird der bisher deaktivierte Men√ºpunkt ‚ÄûKampagnen‚Äú freigeschaltet. Die Auswahl listet alle im Sojourn-Kampagnenmanifest registrierten Pakete mit Titel, Version, Kategorie, Beschreibung und Aktivierungsstatus. Optionale und Entwicklungs-Kampagnen lassen sich f√ºr den n√§chsten neuen Durchlauf an- oder abschalten; zwingende Kernpakete bleiben sichtbar und aktiviert. Die Auswahl wird als getrennte, nur speicherinterne Session-Einstellung verwaltet und vor dem Ereignis `game.initialized` an die bestehende Campaign Runtime √ºbergeben. Die dreiteilige Referenzkampagne ‚ÄûDas verstummte Signal‚Äú ist jetzt eine standardm√§√üig deaktivierte Entwicklungskampagne; f√ºr ihre Integrationstests wird sie explizit aktiviert. Hauptmen√º-, Auswahl- und Startverhalten werden durch Regressionstests gepr√ºft. Die Sojourn-spezifische Men√ºerg√§nzung vervollst√§ndigt weder den Voidbound-Kampagnen-Loader noch Save/Load, Hotplugging oder die urspr√ºnglichen Voidbound-Erz√§hlkampagnen; insbesondere bleibt vollst√§ndige Spielstandspersistenz offen. Die bestehenden 241 Vergleichs-Feature-IDs, Statusbewertungen und Portierungsentscheidungen bleiben unver√§ndert. √Ñnderungen erfolgen ausschlie√ülich im Sojourn-Repository; Voidbound bleibt unangetastet.
-
-## Review-Log (2026-10-20): Werften ‚Äì Besitz und sicherer Schiffswechsel
-
-**keine Status√§nderung** der 241 Voidbound-Feature-IDs. `ship.hull_purchase` bleibt bis zum vollst√§ndigen Karriere-/Werftausbau konservativ offen: Sojourn nutzt jetzt einen kanonischen In-Memory-Besitzservice mit sicheren einmaligen Credit-Abbuchungen und abgekoppeltem Snapshot. Der bestehende Werftkatalog zeigt eigene/aktive Schiffe; gekaufte oder bereits besessene R√ºmpfe k√∂nnen an Werften aktiviert werden, wenn Crew-Kojen, Frachtkapazit√§t (einschlie√ülich loser Bauteile) und rollenspezifische Frachtregeln passen. Erste Aktivierung √ºbernimmt kompatible Crew-Stationszuweisungen, bekannte R√ºmpfe behalten ihre jeweiligen Zuweisungen und Loadouts. Der Entwickler-Schiffswechsler bleibt absichtlich besitzunabh√§ngig. Keine Speicherfunktion und kein Verkauf alter R√ºmpfe.
-
-## Review-Log (2026-11-05): PR #265 ‚Äì Voidbound-Crew-Synergie und Sojourn-Logistikgeb√ºhr
-
-**keine Status√§nderung** der bestehenden 241 Voidbound-Feature-IDs. Die bereits als umgesetzt bewertete gemeinsame Crew-Stationsleistung (60 % Stationsleiter, 40 % √ºbrige Besatzung) bleibt die einzige Grundlage f√ºr die Sojourn-Runtime-Boni. Die Sojourn-spezifischen Wirkungsgrenzen werden aktualisiert: Br√ºcke bis +15 % Fluggeschwindigkeit und +15 % RCS-Drehrate, Technik bis +15 % maximale Schildst√§rke, Mining und Bergung je bis +35 % Ausbeute und ‚àí25 % Arbeitszeit, Logistik bis +15 % nutzbare Frachtkapazit√§t. Kampf-, Sensorik- und Stations-Synergieformeln bleiben an die bestehende Crewleistung gekoppelt. Entsprechende Treibstoffsparwerte sind vorbereitet, aber wegen des noch fehlenden Spieler-Verbrauchssystems nicht als LIVE gewertet; ebenso ist die vollst√§ndige Reparaturkostenintegration offen.
-
-`trade.logistics_fee` bleibt **umgesetzt**: die Waren-Verkaufsgeb√ºhr wird ausschlie√ülich beim Verkauf auf den Warenpreis angewandt (25 % bei 0 Logistikpunkten, 0 % bei 100); Einkauf ist geb√ºhrenfrei. Dock-Preise, Cargo-Vergleiche und Sternkarten-Marktprognosen nutzen die tats√§chliche Logistikgeb√ºhr statt eines festen Abzugs. Der Crewbonus auf Frachtkapazit√§t gilt ebenfalls bei Kauf, Frachtaufnahme und Schiffswechsel-Vorpr√ºfung. Diese Vorpr√ºfung ist zustandsfrei und legt vor dem ersten Hull-Transfer keine fremden Stationszuweisungen mehr an. Kein neues Voidbound-Feature und keine Hochstufung noch unvollst√§ndig implementierter Systeme; die bisherigen Parit√§tsstatus und Entscheidungen bleiben unver√§ndert.
-
-## Review-Log (2026-11-05): Treibstoff, automatische Betankung und Reparaturkosten
-
-**keine Status√§nderung** f√ºr die 241 katalogisierten Voidbound-Features. Sojourn erg√§nzt einen schiffsgebundenen, in-memory-basierten Treibstoff- und H√ºllenschadenszustand mit abgekoppeltem `snapshotAll()` f√ºr jeden Rumpf. Sternkartenreisen verbrauchen Treibstoff anhand der tats√§chlich zur√ºckgelegten Strecke; Br√ºcken- und Technik-Crewbonus vermindern den Verbrauch. Reisen √ºber der verf√ºgbaren Reichweite sind vor dem Start gesperrt. Bei jedem Anlegen an besiedelten H√§fen und nach dortigen Handelsverk√§ufen wird automatisch zum systemweit identischen Preis (10 Credits/Treibstoffeinheit) bis zur Kapazit√§t beziehungsweise zum verf√ºgbaren Geld getankt. Eine Reparatur erfolgt f√ºr den Spieler nur auf ausdr√ºckliche Anforderung, kostet 100 Credits/H√ºllen-HP, ist an Werften 20 % g√ºnstiger und ber√ºcksichtigt bis zu 15 % Technik-Crew-Rabatt; nicht vollst√§ndig finanzierbare Reparaturen bleiben Teilreparaturen.
-
-NPC-Treibstoff wird weiterhin durch Flug und Kampf verbraucht, aber weder Treibstoff noch Reparaturen werden in H√§fen oder nach Gefechts-Recovery kostenlos auf Maximum gesetzt. Beide werden vom kanonischen `npc.credits`-Konto abgebucht; Patrouillen erhalten ein begrenztes Missionsbudget. `ship.refuel` und weitere Schiffsbetriebs-Features bleiben wegen noch fehlender Voidbound-Gesamtparit√§t konservativ eingestuft. Insbesondere lokale Triebwerkskraftstoffkosten, Bergungsfeld-H√ºllenpersistenz, Notversorgung, umfangreiche Auftraggeberbudgets und Spielstandspersistenz sind nicht vollst√§ndig umgesetzt und werden nicht als komplett portierte Funktionen deklariert.
-
-## Review-Log (2026-11-05): PR #267 ‚Äì Dunkle Parallax-Asteroiden und Rendering-Optimierungen
-
-**keine Status√§nderung** der 241 Voidbound-Feature-IDs. Sojourn erweitert ausschlie√ülich die Darstellung lokaler Mining-Asteroidenfelder: Eine deterministisch generierte, dunkle Asteroidenebene wird als 2048-Pixel-Bildtextur einmalig vorbereitet und mit 72 % der Kameraverschiebung hinter den vorhandenen interaktiven Asteroiden gezeichnet. Die Hintergrundobjekte besitzen keine eigenen Kollisionen, Rohstoffe, Scanmarker, Auswahl oder Routenblockade und ver√§ndern keine Mining- oder NPC-Simulation. Zus√§tzlich werden die Nebelgradienten als wiederverwendbare Sprites vorbereitet, die dynamische Beleuchtung winziger Asteroiden (unter 5 Bildschirm-Pixeln) ausgelassen und die lokale Canvas-Pixeldichte auf h√∂chstens 2 begrenzt. Ein neuer Regressionstest pr√ºft deterministische Generierung, Parallaxbewegung, Viewport-Cropping und Zeichenreihenfolge. Keine Voidbound-Feature-ID, keine Bewertung und keine Portierungsentscheidung wurde ge√§ndert; visuelle Browser-Abnahme und FPS-Messungen auf Zielhardware sind zus√§tzlich erforderlich.
-**Erg√§nzung f√ºr Kampagne und PvP:** Die neue Hintergrundaura liegt jetzt in einem gemeinsamen `src/ui/space`-Renderer. Sowohl das lokale Mining-Feld als auch strategische Gefechte in echten Asteroidenarenen (einschlie√ülich beider PvP-Asteroiden-Presets) verwenden die einmalige, seed-basierte Bildtextur. Beim Kampf aus einem Mining-Feld wird dessen urspr√ºnglicher Seed mitgef√ºhrt, sodass die dekorativen Silhouetten konsistent bleiben. PvP-‚ÄûLeerer Raum‚Äú, freie Sternkarten-Gefechte und reine Schrottfelder erhalten ausdr√ºcklich **keine** Hintergrund-Asteroiden. Der strategische Kampfrenderer √ºbernimmt die lokale Canvas-Pixeldichte-Grenze von 2 und cullt nun auch nat√ºrliche Asteroiden au√üerhalb des Viewports, nicht nur Schrottobjekte. Kamera-Panning und Zoom verwenden die horizontalen und vertikalen Kampfprojektionen getrennt. Keine Simulation, Routenplanung, Kollision, Mining- oder Kampfwert-Bewertung √§ndert sich; **keine Status√§nderung** der 241 Voidbound-IDs. Tests pr√ºfen die Modi, Crop- und Parallax-Projektion, Seed-Kontinuit√§t und die neue Kampf-Zeichenreihenfolge.
-
-## Review-Log (2026-11-05): Zusammengesetzte Asteroidenkollisionen und Tiefenhintergrund
-
-**keine Status√§nderung** der 241 Voidbound-Feature-IDs. Sojourn erzeugt nun verschieden kompakte und l√§ngliche Asteroidenformen durch denselben Seed-gest√ºtzten Konturengenerator f√ºr Vorder- und Hintergrund. F√ºr echte Mining- und PvP-Asteroiden werden innerhalb der sichtbaren Kontur eine Ellipse und nur bei zus√§tzlicher, nicht bereits abgedeckter Fl√§che weitere Kreise abgeleitet (h√∂chstens drei Kontaktformen). Die Simulation pr√ºft weiter zuerst einen g√ºnstigen Begrenzungskreis und erst im Nahbereich rotierte Kontaktformen mittels SAT. Spieler-Schildkontakte und Asteroid-Asteroid-Kollisionen nutzen dieselbe Formgeometrie; im strategischen Kampf wird die native Mining-Physik √ºbernommen. Schrott-/Wrackobjekte und bereits bestehende kreisf√∂rmige Hindernisse behalten ihre bisherigen Kontaktkreise als R√ºckfalll√∂sung. Eine kleinere Hintergrunddichte f√ºr das PvP-Preset ‚ÄûVereinzelte Asteroiden‚Äú, m√∂glichst √ºberschneidungsfreie Hintergrundbrocken und passende Konturen vereinheitlichen die grafische Darstellung. Routenplanung verwendet weiterhin konservative Begrenzungskreise; die dekorativen Hintergrundobjekte bleiben ohne Physik, Scan, Rohstoff oder Kollision. Tests m√ºssen Rotation, Silhouetten-Kopplung, R√ºckfallkreise und Kampagnen-/PvP-√úbergang absichern. Vor Merge sind gr√ºner CI-Lauf, visuelle Kontrolle und Zustimmung erforderlich.
-
-## Review-Log (2026-11-05): Fuel-aware Routenplanung f√ºr Spieler und NPCs
-
-**keine Status√§nderung** der 241 Voidbound-Feature-IDs. Der bestehende physische Treibstoffverbrauch wird auf der Sternkarte als Tankinhalt und effektiver Verbrauch pro 100 Entfernungseinheiten angezeigt. Der neue gemeinsame Routenplaner kalkuliert die vollst√§ndige Strecke inklusive m√∂glicher Tankstopps an bewohnten Stationen und Planeten; er ber√ºcksichtigt Treibstoffrestmenge, Tankkapazit√§t, Crew-Verbrauchsboni, die tats√§chliche Dock-Infrastruktur und den vorhandenen Credit-Betrag. Die Vorschau zeigt Gesamtverbrauch, konkrete Stopps und prognostizierte Tankkosten. Zwischenstopps erfolgen als echte Teilreisen und belasten den kanonischen Player-Wallet, bevor die n√§chste Etappe startet. Nicht finanzierbare Zwischenetappen werden nicht durch Gratis-Treibstoff √ºberbr√ºckt.
-
-Auch NPCs verwenden dieselbe finanzierbarkeitsbewusste Wegsuche statt eines Modells, das an geplanten Stopps einen unbezahlten vollen Tank voraussetzt. Die vorhandene NPC-Reisekosten- und Dockversorgungslogik bleibt ma√ügeblich. Die in Sojourn noch nicht vollst√§ndig umgesetzten Bereiche wie Notbetankung und Spielstandpersistenz werden dadurch nicht als abgeschlossen bewertet.
-
-## Review-Log (2026-11-05): Kostenbewusste NPC-Wirtschaft
-
-**keine Status√§nderung** der 241 katalogisierten Voidbound-Features. Die bestehende NPC-Autonomie und Marktintelligenz erhalten eine wirtschaftliche Routenbewertung: Nach Einkauf und gesch√§tzten realen Reisekosten muss eine Handelsroute noch rentabel und mit dem verbleibenden Geld f√ºr n√∂tige Tankstopps finanzierbar sein. Beim sp√§teren Einkauf wird die Frachtmenge vor dem Kauf mit dem aktuellen Warenpreis erneut gegen die reale Treibstoffroute gepr√ºft; Marktbest√§nde und Credit-Konten bleiben die einzigen autoritativen Transaktionen. Voll beladene NPCs kalkulieren die Treibstoffausgaben auch bei der Wahl ihres Verkaufsmarktes. Miner und Berger verwerfen unfinanzierbare oder unrentable Nebenhandelsauftr√§ge, setzen stattdessen ihre Rohstoffarbeit fort und kehren bei kritischem H√ºllenschaden zum zugewiesenen Heimathafen zur√ºck, soweit dieser erreichbar ist. Leichte Sch√§den k√∂nnen bei knapper Liquidit√§t aufgeschoben werden; schwerer Schaden wird bei der n√§chsten Hafenversorgung vor dem Tankvorgang bezahlt. Werft-Upgrades reservieren zuvor ben√∂tigte Reparatur- und Treibstoffkosten. Der bestehende NPC-Status bezeichnet Teilreparaturen nicht mehr f√§lschlich als vollst√§ndig abgeschlossen. Es gibt keine zus√§tzlichen Gratisreparaturen, Credits oder NPC-Energie. Ein berufs√ºbergreifender Rollenwechsel und ein allgemeines Auftragsb√∂rse-System werden **nicht** behauptet; die Auswahl bleibt auf existierende Rollen und Auftr√§ge beschr√§nkt.
-
-## Review-Log (2026-11-05): Sichtbare Reststrecke bei Tankstopps
-
-**keine Status√§nderung** der 241 Voidbound-Feature-IDs. Die Sternkarte zeigt bei mehrteiligen Reisen nur noch verbleibende Etappen und bereits abgeflogene Wegpunkte werden ausgeblendet. Die vollst√§ndige Route bleibt f√ºr die Treibstoffprognose erhalten. Navigation, Treibstoffverbrauch, NPC-Verhalten und wirtschaftliche Transaktionen bleiben unver√§ndert. Regressionstests pr√ºfen die Routenanzeige vor und nach Tankstopps.
-
-## Review-Log (2026-11-05): Wirtschaftliche Jagdrevierwahl f√ºr Piraten
-
-**keine Status√§nderung** der 241 Voidbound-Feature-IDs. Piraten bewerten erreichbare Jagdreviere jetzt nach zivilem Verkehr, sichtbarer Fracht als Beuteindikator, Patrouillen- und Konkurrenzdruck sowie realen Reisekosten aus dem gemeinsamen finanzierbaren Tankroutenplaner. Routen mit negativer erwarteter Bilanz werden verworfen; bei mangelnden Aussichten oder schweren H√ºllensch√§den wird nach M√∂glichkeit die eigene Piratenbasis als R√ºckzugsort gew√§hlt. Entscheidungen minten keine Credits und ersetzen nicht das bestehende Kampf- und Beutesystem. Reparaturen und Betankung bleiben kostenpflichtig; der tats√§chliche Beuteertrag wird in dieser Erweiterung noch nicht als Marktpreisprognose kalkuliert. Neue Tests decken rentable Ziele, unerreichbare Ziele, knappe Betriebsmittel und kritische Sch√§den ab.
-
-## Review-Log (2026-11-05): Piratenbeute und Betriebsergebnis
-
-**keine Status√§nderung** der 241 Voidbound-Feature-IDs. Piratenschiffe mit tats√§chlich im NPC-Gefecht erbeuteter Fracht planen die R√ºckkehr zur eigenen Gangbasis. An ihrem Heimatmarkt werden vorhandene Waren nur bei konkretem Marktpreis einmalig mit einem Abschlag von 35 % verkauft; die Mengen gehen in den Marktbestand √ºber und die Credits in die vorhandene NPC-Geldb√∂rse. Nicht gelistete Waren bleiben an Bord. Getrennte Z√§hler erfassen kumulierte Beuteerl√∂se, verkaufte Mengen und bezahlte Betriebsaufwendungen f√ºr Reparatur, Betankung und Werft-Upgrades. Die vorhandene Beute√ºbertragung bleibt auf reale Fracht begrenzt; weder der Zielentscheid noch ein Kampfsieg erzeugen Gratisgeld. Neue Tests pr√ºfen Bestands√ºbertragung, Einmalverkauf und fehlende Verkaufsberechtigung au√üerhalb der Piratenbasis. Die Abwicklung erbeuteter **Spielerfracht** ist nicht Bestandteil dieser Erweiterung.
-
-## Review-Log (2026-11-06): Aktiver NPC-Verkehr und orbitale Aufenthaltspositionen
-
-**keine Status√§nderung** der bestehenden 241 Voidbound-Feature-IDs. Der Sojourn-Sektor wird beim neuen Spiel mit 96 Sekunden regul√§rer NPC-Routen- und Wirtschaftssimulation vorinitialisiert, damit H√§ndler, Miner, Berger, Patrouillen und Piraten nicht alle gleichzeitig in einer Hafen-Ruhephase beginnen. Das ver√§ndert keine Spieler-Spielzeit und erzeugt keine k√ºnstlichen Waren oder Credits. Station√§re NPCs erhalten deterministische, unterschiedliche Orbit- beziehungsweise Ankerpositionen um reale Planeten, Monde, Stationen und Arbeitsorte. Aktive NPC-Fl√ºge beginnen und enden an diesen physischen Positionen; die angepassten Teilstrecken dienen sowohl der Sichtbarkeit als auch der finanzierbaren Treibstoffroutenplanung. Bei synthetischen Orten ohne definierten Objektradius bleibt der alte Mittelpunkt erhalten, damit keine nicht-finiten Distanzen entstehen. Die Piraten-Beuteliquidation, Hafen- und Wartungskosten aus PR #273 bleiben integriert. Regressionstests pr√ºfen Orbitpositionen, Bewegung, Tankstopp-Finanzierbarkeit, NPC-Gefechtsanfl√ºge und den deterministischen Vorlauf. Vollwertige persistent gespeicherte NPC-Orbits, dynamische Schiffsdocks und vollst√§ndige Voidbound-Parit√§t werden durch diese √Ñnderung nicht beansprucht.
-
-## Review-Log (2026-11-06): Sektorweite Verkehrsverteilung und Sternkarten-Entzerrung
-
-**keine Status√§nderung** der 241 Voidbound-Feature-IDs. Die bereits vorhandenen physischen NPC-Positionen erhalten orts√ºbergreifend stabil berechnete, breiter gestaffelte Aufenthaltsbahnen. Das Verfahren ber√ºcksichtigt benachbarte Monde, Planeten, Stationen und den Stern statt isoliert nur das jeweils angesteuerte Ziel. Schiffe nutzen unterschiedliche, deterministische Haltepositionen und bewegen sich lokal in einem begrenzten Orbitsegment, um nahegelegene Stationen nicht sp√§ter auf einer Vollkreisbahn zu schneiden. Routenstart, tats√§chliches Ziel und Treibstoffkalkulation greifen weiterhin auf dieselben physischen NPC-Positionen zu; synthetische Testorte ohne Radius bleiben ohne Orbitversatz.
-
-Zus√§tzlich behandelt die automatische Sektorkampf-KI zivile Schiffe nicht mehr allein wegen einer hohen Aggressions-Pers√∂nlichkeitszahl als Patrouillenziele. Piraten greifen auf der Sternkarte nur tats√§chlich beladene Schiffe in Flug- oder Arbeitseins√§tzen an; ihre Jagdrevierprognose ber√ºcksichtigt entsprechende verwertbare Frachtkontakte. Ausgew√§hlte/verfolgte NPCs behalten ihre Zielringe. Andere laufende NPC-Verfolgungen zeichnen keine gro√üen orangefarbenen Kontaktkreise mehr, und eine bildschirmbezogene Kollisionspr√ºfung reduziert √ºberlappende Schiffsnamen. Die 33 NPCs, ihre Rollen, die originalen Markttransaktionen und die bereits finanzierbaren Handels- und Treibstoffrouten bleiben erhalten. Es werden weder neue NPCs noch Beute oder Geld k√ºnstlich erzeugt; ein vollst√§ndiges Auftrags- oder Save/Load-System wird nicht behauptet.
-
-## Review-Log (2026-11-06): Responsiver Kampagnenstart und sichtbarer NPC-Arbeitsverkehr
-
-**keine Status√§nderung** der 241 Voidbound-Feature-IDs. Die bisher beim synchronen Controller-Aufbau blockierend ausgef√ºhrte NPC-Vorgeschichte von 96 Sekunden wird durch eine k√ºrzere, in Browser-Frames aufgeteilte Initialisierung von 24 Sekunden ersetzt. Ein sichtbarer Fortschrittsbildschirm wird vor der Controller-Konstruktion gerendert. Die initialen NPC-Schichten sind deterministisch gestaffelt, sodass einige NPCs echte wirtschaftliche Entscheidungen bereits zu Beginn treffen. Die Vorgeschichte l√§uft weiterhin durch die regul√§ren Handels-, Hafen-, Treibstoff- und Reise-Zustandsmaschinen, erzeugt weder synthetische Fracht noch unverdiente Credits und ver√§ndert nicht die Spielerzeit. Alle 33 Wirtschaftsteilnehmer bleiben im Sektor. Alle Schiffe bleiben auf der Sternkarte nach den bestehenden Sensor- und Transponderregeln sichtbar, unabh√§ngig von ihrer wirtschaftlichen Ruhe- oder Ladephase. Die NPC-Startpopulation wird st√§rker √ºber reale Handelszentren verteilt: elf Frachter beginnen an elf unterschiedlichen Handelspl√§tzen, w√§hrend Arbeiter sinnvollere Starth√§fen nahe ihrer Einsatzorte erhalten. Im Bereich Haven und Meridian Exchange sind dadurch statt acht nur drei zivile Startschiffe stationiert. Neue echte Fl√ºge, Gefechte, Mining und Bergung bleiben sichtbar. Es erfolgt keine rein kosmetische Teleportation im laufenden Spiel. Die Wirtschafts- und NPC-Logik der Kampagne bleiben f√ºr unsichtbare, angedockte Schiffe aktiv. Automatische Tests √ºberpr√ºfen die Schichtverteilung, die sektorweit verteilten Starth√§fen, weiterhin sichtbare wartende Schiffe und den nicht mehr synchron blockierenden Vorlauf.
-
-## Review-Log (2026-11-06): Lokale Transponderreichweite statt sektorumfassender NPC-Sichtbarkeit
-
-**keine Status√§nderung** der historischen Voidbound-Feature-IDs. Der Reichweitenfaktor ziviler Transponder auf der Sternkarte war auf 2.800 bis 4.600 Sojourn-Karteneinheiten bei Sensor-Modifikator 1 skaliert. Bei einer 6.200 √ó 5.200 Einheiten gro√üen Welt f√ºhrte das dazu, dass der Spieler fast den gesamten NPC-Verkehr bereits von Haven aus sah. Die lokale zivile Transponder-Empfangsreichweite wird auf 25 % des bisherigen Werts begrenzt (700 bis 1.150 Karteneinheiten bei Modifikator 1). Schiffe werden nicht gel√∂scht oder pauschal ausgeblendet: ihre echten Positionen, Orbits, Reisen, wirtschaftlichen Aktivit√§ten und Gefechte bleiben bestehen. Ihr Kontakt erscheint, sobald der Spieler nahe genug ist. Der Zoom der Sternkarte erh√∂ht die Erkennungsreichweite nicht. Die unabh√§ngig berechnete Piraten- und taktische Sensorreichweite sowie die Bergbau-Langstreckensuche bleiben unver√§ndert. Regressionstests sichern sichtbare lokale Frachter, entfernte unsichtbare Transponder, h√∂here Reichweite erfahrener Sensorcrews und weiterhin kurze Piratenerkennung ab.
-
-## Review-Log (2026-11-06): Fest definierter, wirtschaftlich gedeckter Sektorstart
-
-**keine Status√§nderung** der historischen Voidbound-Feature-IDs. Der 24-Sekunden-Vorlauf und die zufalls√§hnlich gestaffelten NPC-Startpausen entfallen. Stattdessen wird die Sektorpopulation beim Erstellen des Controllers unmittelbar in echte Anfangsrollen gesetzt: bis zu acht der elf Frachter kaufen Ware aus realem Marktbestand mit eigenen Credits und beginnen finanzierbare Handelsrouten bei unterschiedlichen Wegfortschritten. Bereits verbrauchter Treibstoff wird proportional zur zur√ºckgelegten Streckenl√§nge abgebucht; bei Ankunft √ºbernehmen die regul√§ren Lade-, Verkauf- und Autonomie-Zustandsmaschinen. Drei von f√ºnf Minern und zwei von vier Bergern arbeiten unmittelbar in ihren realen Einsatzgebieten, und die erste F√∂rderung beziehungsweise Bergung wird ausschlie√ülich √ºber die existierenden Ressourcenallokatoren durchgef√ºhrt. Zwei Patrouillen sowie bis zu zwei wirtschaftlich tragf√§hige Piratenjagden starten mit regul√§rer Routenwahl. Andere Schiffe verbleiben in wirklichen Ruhe- und Liegephasen. Die Registrierung von 33 hypothetischen Schiffspl√§tzen an **jedem** Hafen wurde durch reale, kompakte Belegungen ersetzt. Schiffe liegen nahe bei der zugeh√∂rigen Station beziehungsweise au√üerhalb der Planetenoberfl√§che; auch das Spielerschiff besitzt einen echten Orbit-Anker, dessen Koordinaten bei Abflug, Ankunft und Notbergung konsistent verwendet werden. Der Ladebildschirm bleibt f√ºr die Konstruktion des Controllers bestehen, simuliert jedoch keine zus√§tzliche NPC-Spielzeit. Alle NPCs bleiben unter den bestehenden Sensor- und Transponderregeln sichtbar, ihre wirtschaftlichen Reserven werden nicht erfunden. Bei fehlender rentabler/finanzierbarer Route kann ein Frachter in der Wartephase verbleiben. Tests sichern tats√§chliche Startauftr√§ge und Orbitrouten ab.
-
-## Review-Log (2026-11-06): Zoomabh√§ngige Schiffsdarstellung und Sternkarten-Performance
-
-**keine Status√§nderung** der bestehenden Voidbound-Feature-IDs. Wartende NPC-Schiffe an Planeten, Monden und Stationen sowie das station√§re Spielerschiff werden in der entfernten Sternkartenansicht anhand ihrer tats√§chlichen Orbitwinkel unmittelbar au√üerhalb des sichtbaren Planeten-/Auswahlrings dargestellt. Beim Vergr√∂√üern geht die Darstellung kontinuierlich zu den tats√§chlichen Weltkoordinaten zur√ºck; ab Zoom 3,3 sind diese unver√§ndert. Reisen, Gefechte sowie Bergbau-/Bergungseins√§tze in Asteroidenfeldern behalten stets ihre realen Positionen. Trefferzonen und Verfolgungslinien nutzen dieselbe visuelle Projektion, aber Sensorerkennung, Treibstoffverbrauch und NPC-Entscheidungen bleiben auf echten Weltkoordinaten.
-
-Schiffsnamen werden nicht mehr allein aufgrund der niedrigen Zoomstufe unterdr√ºckt. Die vorhandene Kollisionspr√ºfung f√ºr Schiffsnamen sucht zus√§tzliche freie Positionen, h√§lt ausgew√§hlte Kontakte sichtbar und verhindert √úberlagerungen mit Planeten. Der aufwendige Sternkarten-Render- und Sichtbarkeits-/Marktdatenmodellaufbau wird auf maximal 24 Aktualisierungen pro Sekunde begrenzt; die eigentliche Simulation der Schiffe, M√§rkte und Gefechte l√§uft weiter pro Browser-Frame. Das beseitigt vermeidbare redundante Canvas-Arbeit, ohne die Simulationszeit zu verlangsamen; andere Ursachen f√ºr m√∂gliche Browser-H√§nger k√∂nnen daraus nicht ausgeschlossen werden. Automatische Tests pr√ºfen Zoomkontinuit√§t, physische Flugkoordinaten, Beschriftungen und die Render-Drosselung.
-
-## Review-Log (2026-11-06): Stabile orbitale Kartensymbole bei allen Zoomstufen
-
-**keine Status√§nderung** der historischen Voidbound-Feature-IDs. Der bisherige √úbergang von ringnahen Kartenpositionen zu physisch ma√üstabsgetreuen Positionen bei Zoom 1,4‚Äì3,3 wird ausdr√ºcklich entfernt: Station√§re Schiffe an Planeten, Monden oder Stationen verbleiben auf jeder Zoomstufe knapp au√üerhalb desselben Auswahlrings, der auch den entsprechenden Himmelsk√∂rper markiert. Dabei bleibt die innere Schiffskante mit einem kleinen konstanten Abstand au√üerhalb des Rings. Ein deterministischer Winkelabstand entzerrt mehrere sichtbare Schiffe am selben Hafen und bezieht das Spielerschiff ein. Ankunft und Abflug werden ausschlie√ülich in der Darstellung √ºber einen kurzen, kameraunabh√§ngigen 550-ms-√úbergang zwischen realer Flugposition und schematischer Orbitposition verbunden. Bei Zoom√§nderungen wird die Zwischenposition in jedem Frame mit der aktuellen Kamera neu berechnet; dadurch entsteht kein zoomabh√§ngiger Ankunftsort. Auf der Sternkarte nutzen Schiffssprites, Klick-Hitfl√§chen, Routenanf√§nge und Verfolgungslinien dieselben visuellen Positionen. Die Simulationskoordinaten, Navigationsstrecken, Treibstoffkosten, Sensorreichweiten, NPC-Jagden und Wirtschaft bleiben unver√§ndert. Bei aktiven Bergbau-/Bergungsgebieten und f√ºr tats√§chliche Reisen ist weiterhin die reale Position ma√ügeblich. Regressionstests pr√ºfen f√ºnf Zoomstufen, gestaffelte Orbitbelegung, echte Flugpositionen sowie kontinuierliche Ankunfts-/Abflugs√ºberg√§nge.
-
-## Review-Log (2026-11-06): R√ºckflug nach vorzeitigem Verlassen einer Bergungsmission
-
-**keine Status√§nderung** der bestehenden Voidbound-Feature-IDs. Dynamische Bergungssignale und Notruf-Missionen besitzen einen g√ºltigen Weltpunkt, aber keine eigene Kennung in der statischen Weltkarte. Nach dem Abbruch beziehungsweise Verlassen einer lokalen Bergungsmap konnte deshalb die Treibstoff-Routenplanung versuchen, die dynamische Missions-ID als statischen Planeten zu laden. Das verhinderte das Aktualisieren der Sternkarten-Zielauswahl oder des Flugs. Die Routenplanung behandelt solche tempor√§ren Startorte jetzt wie eine Abreise aus freiem Raum und nutzt die echten Schiffskoordinaten. Die Berechnung von Treibstoffbedarf, kostenpflichtigen Zwischenstopps, Gefahrenrouten und der Ankunft an regul√§ren Planeten bleibt aktiv. Regressionstests decken direkte und mehrteilige Routen von Missionspunkten, Kartenprojektion mit Orbit-Endpunkten sowie die regul√§re Navigation von statischen Bergungsgebieten ab.
-
-## Review-Log (2026-11-06): NPC-Wirtschafts-Langzeittest (90 Tage)
-
-**keine Status√§nderung** der bestehenden Voidbound-Feature-IDs. Ein reproduzierbarer Diagnosetest f√ºhrt die physische NPC-Wirtschaft mit 24 Zivil- und 9 Piratenschiffen auf dem aktuellen Sektordatensatz 90 simulierte Wirtschaftstage aus. Er berichtet Guthaben nach Rolle, abgeschlossene Reiseetappen, ausbleibende Reiset√§tigkeit, Treibstoffknappheit, Tage mit null Credits sowie erfasste Piraten-Beuteerl√∂se und Betriebsausgaben. Ung√ºltige Kredit-, Fracht-, Treibstoff- oder Marktwerte f√ºhren zu Testfehlern. Ein zus√§tzlicher kontrollierter √úberfall pr√ºft, dass tats√§chlich gestohlene Fracht nach Verkauf an der Gangbasis nur einmal verg√ºtet und physisch im Markt gebucht wird. Der Basislauf enth√§lt ausdr√ºcklich **keine automatisch ausgefochtenen Gefechte**, weshalb nat√ºrliche Beuteh√§ufigkeit und langfristige Piratenrentabilit√§t daraus nicht abgeleitet werden d√ºrfen. Der Test ver√§ndert keine Gameplay-Regeln.
-
-## Review-Log (2026-11-12): Langzeittest mit echten NPC-Gefechten
-
-**keine Status√§nderung** der historischen Voidbound-Feature-IDs. Der vorhandene 90-Tage-Wirtschaftstest wurde mit dem produktiven `createStarMapEngagementService` verbunden: W√§hrend der normalen Schiffsbewegungen laufen jetzt auch automatische Zielerfassung, Verfolgung, strategische NPC-Gefechte, H√ºllensch√§den, Bergung und tats√§chliche Beute√ºbertragung. Der Bericht z√§hlt begonnene und abgeschlossene Gefechte und gibt zus√§tzlich je NPC den Credit-Verlauf, Reiseetappen, Resttreibstoff, H√ºllenstatus, Beuteerl√∂se, Betriebsaufwendungen und Niederlagen aus. Credits sind eine Liquidit√§tskennzahl, keine vollst√§ndige Gewinn- und Verlustrechnung; vorhandene Fracht und verbaute Komponenten sind nicht zu aktuellen Marktwerten bilanziert. Ohne ausreichend nat√ºrliche Begegnungen kann der Test weiterhin keine statistisch belastbare Aussage zur Piratenrentabilit√§t liefern. Der separate kontrollierte Verkaufstest bleibt bestehen. Gameplay-Regeln werden nicht angepasst.
-
-## Review-Log (2026-11-12): Physische Piratenbeute nach gewonnenen NPC-Gefechten
-
-**keine Status√§nderung** der historischen Voidbound-Feature-IDs. Die 90- und 365-Tage-Wirtschaftstests mit automatischen NPC-K√§mpfen meldeten viele Piraten-gegen-Zivilisten-Gefechte, aber keine einzige verbuchte Beute. Ursache: Die Abrechnung nach Kampfende verwendete die f√ºr die **Zielauswahl vor dem Kampf** bestimmte Pr√ºfung `npcIsPiratePrey`, die einen intakten, nicht bereits im Gefecht befindlichen Gegner verlangt. Nach Kampfende sind die beteiligten Schiffe jedoch noch als `engaged` markiert; besiegte Gegner haben oft zus√§tzlich null H√ºllenpunkte. Die neue Abrechnung √ºberpr√ºft statt des aktuellen Kampfzustands ausschlie√ülich die Rolle des Siegers (Pirat) und des Verlierers (Frachter, Miner oder Berger). Es werden unver√§ndert nur tats√§chlich im Schiff vorhandene Ressourcen entnommen und √ºbertragen; Gewinne entstehen erst durch deren sp√§teren Verkauf am Gang-Heimathafen. Patrouillen, Pirat-gegen-Pirat-Gefechte und zivile Siege erzeugen keine Piratenbeute. Regressionstests sichern die Verwertung bereits kampfunf√§higer und als `engaged` markierter ziviler Gegner ohne Frachtduplikation. Keine √Ñnderung an Waffen, Gefechtsst√§rke oder Marktpreisen.
-
-## Review-Log (2026-11-12): Voidbound-Schmuggel, verdeckter Frachtraum, Zoll
-
-**17 Feature-IDs neu bewertet**, siehe Matrix. Sojourn √ºbernimmt die Voidbound-Daten f√ºr den verdeckten Frachtraum (24 t versteckt, 12 t Verlust normaler Kapazit√§t, Verschleierung 0,68, 750.000 Credits Umbau, 300.000 Credits Informantenwissen ab Welt-Tag 21) und dessen Installation ausschlie√ülich an den beiden Piratenst√ºtzpunkten. Illegale Waren k√∂nnen separat verborgen und wieder ausger√§umt werden; Kapazit√§ten und tats√§chliche Bestands√§nderungen gelten f√ºr Spielerhandel. Ein fraktionsgebundener Unterwelt-Schutzbrief verhindert passive Angriffe der Schutzfraktion, kostet 5 % auf illegale Warenverk√§ufe und verteilt 65 % dieser Geb√ºhr an die entsprechende lebende Piratenflotte.
-
-Hafenstichproben bei Ankunft sowie physische Patrouillenkontrollen w√§hrend echter Raumreisen k√∂nnen als verpflichtende Begegnung erscheinen; auch legale Fracht kann eine Stichprobe ausl√∂sen. Frachtdokumente, Durchsuchung, Hafenzahlung sowie Flucht/Widerstand im Raum √§ndern die Kontrollausg√§nge. Scan findet sichtbare und versteckte Kontrabande probabilistisch; bei Nachweis werden tats√§chliche Warenmengen und Kostengrundlagen gek√ºrzt sowie Strafzahlungen/gestiegener Verdacht verbucht. Laufende Simulation pausiert, solange die verpflichtende Kontrollentscheidung offen ist.
-
-**Noch keine vollst√§ndige Voidbound-Parit√§t:** Kein erz√§hlter Tavernen-Informationskontakt mit Aufschubdialog, keine separate NPC-Schmuggler-KI/Zollkontrolle gegen NPCs, keine weltweiten Schwarzmarkt-Supply-Pools/Crime-Attention-Preise, kein eigenes Kampfkennzeichen f√ºr Zollwiderstand und kein vollst√§ndiges Save-System f√ºr Umbau/Schmuggelzustand. Die Auslegung von Raumflucht und Widerstand ist zun√§chst einfacher als das Voidbound-System. Keine fingierten Angaben zu fertiger Parit√§t.
-
-## Review-Log (2026-11-12): PR #286 ‚Äì NPC-Schmuggel und Unterwelt-Nachricht
-
-**Parit√§ts√§nderung:** `npc.smuggling_inspections` wird von **offen** auf **teilweise** gesetzt. Drei bereits bestehende zivile Frachter sind als risikobereite Schmuggler markiert; ihre Waren, Einnahmen, Frachtbewegungen, Flugrouten und Treibstoffverbr√§uche laufen √ºber die normale NPC-Markt√∂konomie. Illegale Handelsziele werden mit pers√∂nlichen Marktinformationen und erwarteten Risiken bewertet. Zollpr√ºfungen bei Hafenankunft und tats√§chlichem Kontakt mit einer Patrouille scannen die physische Schmuggelladung; m√∂gliche Konsequenzen umfassen leere Pr√ºfungen, Flucht, bewaffneten Widerstand, Warenverlust, bezahlte bzw. offene Bu√ügelder und ansteigenden Verdacht. Ein Schutzbrief gilt nur gegen√ºber der eigenen Piratenfraktion; 5 % Geb√ºhr auf tats√§chliche illegale NPC-Verk√§ufe, davon 65 % an diese Piratenflotte.
-
-**Benachrichtigungen:** Ab Wirtschaftstag 21 erscheint einmalig eine verschl√ºsselte Unterwelt-Nachricht √ºber den Kontakt zum Einbau des verdeckten Frachtraums; derselbe Vorgang wird im Bordcomputer protokolliert. Entdeckte NPC-Schmuggelereignisse werden ebenfalls im Bordcomputer-Log gemeldet. `smuggling.hidden_hold_intel_staged` bleibt **offen**, weil der vollst√§ndige Tavernendialog samt Aufschub- und R√ºckkehrvarianten noch fehlt. F√ºr alle anderen historischen Voidbound-Feature-IDs **keine Status√§nderung**. Kein vorzeitiges Hochstufen der Zollgefechte, des vollst√§ndigen NPC-Schwarzmarkts, der Save-Persistenz oder der globalen Markt-/Kriminalit√§tsdynamik.
-
-## Review-Log (2026-11-12): NPC-Wirtschaftspr√ºfung mit Schmuggel und laufenden Kosten
-
-**Parit√§ts√§nderung:** `npc.capital_sinks` von **offen** auf **teilweise**. Zivile NPCs zahlen jetzt t√§gliche reale Betriebskosten auch auf Reisen, mit deckelnder Liquidit√§tspr√ºfung und einmaliger Tagesabrechnung. Der bestehende 90‚Äì365-Tage-√ñkonomietest verarbeitet zus√§tzlich deterministische NPC-Schmugglerkontrollen, illegale Verk√§ufe und Schutzgeb√ºhren, mit getrennten Kennzahlen f√ºr Beschlagnahme, Bu√ügelder und Ausgaben. Die zugeh√∂rigen Tests sind hinzugef√ºgt. Vollst√§ndige NPC-Schiffsklassen-Progression, Populationsneugr√ºndung und Spieler-Handelsmandate bleiben **offen**; dieses Paket behauptet keine solche Parit√§t.
-
-## Review-Log (2026-11-12): Berufswirtschaft, NPC-Nachfolger und Handelsmandate
-
-**Konservativ teilweise umgesetzte Parit√§t:** NPCs investieren an echten Werften in gr√∂√üere Mk-IV-Schiffsklassen; die Sprites benutzen zun√§chst skalierte bestehende Silhouetten. Nach mindestens drei verlorenen Gefechten bei unzureichendem Kapital k√∂nnen zivile Unternehmen ausfallen; ein Nachfolger wird fr√ºhestens f√ºnf Tage sp√§ter und ausschlie√ülich aus einem begrenzten, durch reale Handelsgeb√ºhren gespeisten Versicherungsfonds registriert. Fracht wird in tats√§chliche Marktbest√§nde zur√ºckgef√ºhrt oder als Ressourcenverlust bilanziert. NPC-Handelscharter beeinflussen Verkaufserl√∂se.
-
-Spieler erhalten ein unabh√§ngiges Grundmandat; √ºber die Hafen-Handelsansicht k√∂nnen sie es k√ºndigen und kostenpflichtig Veylan oder Mercator beitreten. Geb√ºhren und fraktionsgebundener passiver Piratenschutz wirken auf echte Transaktionen/Begegnungen. Umfangreichere Voidbound-Dialoge, individuelle Namenswahl, Vertragsfristen sowie vollst√§ndig persistente Speicherst√§nde bleiben offen. Die bestehende NPC-Langzeitsimulation enth√§lt Aufstiege, Registrierungen, Schutzgeld, Zoll und Versicherungsfonds; `npm run test:economy-horizons` pr√ºft die drei Konfigurationen 90, 180 und 365 Tage.
-
-### 2026-11-12 ‚Äî Korsarenblockaden, Konzessionen und Patrouillenauftr√§ge
-
-Portierung anhand von Voidbound `830ff178`: `js/systems/market-sabotage.js`, `mining-prospecting.js`, `mining-claims-world.js` sowie deren Verhaltenstests. Drei neue Domain-Owner besitzen getrennte JSON-kompatible Snapshots. Blockaden sperren NPC-Handel und reservieren reale Korsaren; Patrouillen reisen als Entsatz an. Konzessionen nutzen dieselbe Ressourcenallokation f√ºr Spieler und NPCs. Geb√ºhren werden zwischen echten Konten transferiert. Patrouillenauftr√§ge verg√ºten √ºberpr√ºfte Zielankunft mit zw√∂lf Sekunden ohne lokale Korsaren bzw. einen gewonnenen Kampf gegen das beauftragte Ziel; zivile Angriffe entziehen das Mandat.
-
-Die hier angefragten Kernfunktionen sind integriert; zus√§tzliche Voidbound-Mechaniken (Claimdiebstahl, Tiefenbergbau, Sabotage-Prognosemodell und spezielle Blockade-Kartenoverlays) werden nicht als vollst√§ndig portiert ausgewiesen. Der visuelle Gameplay-Check bleibt offen: Chromium-Start scheitert in der Ausf√ºhrungsumgebung an einer Socket-Beschr√§nkung.
-
-## Review-Log (2026-11-13): PR #294 ‚Äì Enterkampf, Wrackdecks und Konsequenzen
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Gepr√ºft wurden insbesondere `boarding.tactical_hex`, `boarding.simulation`, `boarding.weapon_profiles`, `boarding.wreck`, `salvage.boarding_wreck`, `crew.combat_training` und `crew.injury_healing`. Die Sojourn-Erweiterung erg√§nzt einen gerichteten 60¬∞-Flammenkegel mit mehreren eigenst√§ndigen Treffern, Sichtblockern und m√∂glichem Freundbeschuss sowie genauer gepr√ºfte Feuerbereitschaft mit Sichtlinie, Zielsektor und Unterdr√ºckung. Acht unterschiedliche begehbare Wrack-Innenraumkarten erhalten eigenst√§ndige Deck- und Missionsbeschreibungen. Gefallene Wrackverteidiger bleiben nach R√ºckzug ausgefallen; Folgebesuche respektieren verbleibende Verteidiger und eine Bergungsfreigabe nach Sieg. Die Gefechtsauswertung protokolliert Crew-Verluste, Verletzungen und Feindverluste im After-Action-Bericht und im `boarding.ended`-Ereignis ohne doppelte Erfahrungsbuchung. Die neue Testabdeckung umfasst Kegel, Freundbeschuss, Schotts, Feuerbereitschaft, Wrackkarten und Folgewirkungen. **Nicht enthalten:** vollst√§ndige Spielstand-Persistenz, Prisenlogik, Schiffseroberung oder neue Flottensysteme. Eine vollst√§ndige 1:1-Voidbound-Parit√§t wird f√ºr diese Bereiche deshalb nicht behauptet.
-
-## Review-Log (2026-11-14): Issue #300 / PR 1 ‚Äì persistente Asteroiden-Weltsimulation
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Die vorhandenen Sojourn-Funktionen f√ºr NPC-Mining, Konzessionen, lokale Piraten und Sicherheitsdrohnen werden auf eine gemeinsame Feldinstanz mit dauerhaftem NPC- und Erzstatus umgestellt. Die Kampagnenzeit treibt das Offscreen-Geschehen; das Betreten des Asteroidenfelds erzeugt keine zweite unabh√§ngige NPC-Wirtschaft. Die abstrakte Arbeiter-Tagesf√∂rderung wird f√ºr physisch simulierte Miner unterdr√ºckt. Detaillierte Architektur und bewusst offene Einschr√§nkungen stehen in `docs/ASTEROID_WORLD_SIMULATION.md`.
-
-Noch **keine** vollst√§ndige Voidbound-Parit√§t oder Spielstand-Persistenz: Die Rechts-Zustandsmaschine, simultane Mehrparteiengefechte und der vollst√§ndige Career-Save/Load-Prozess bleiben in Issue #300 Folge-PRs.
-
-## Review-Log (2026-11-14): Issue #300 / PR 2 ‚Äì Rechtsregister und Fahndung
-
-**Keine pauschale 1:1-Voidbound-Parit√§t:** Der Rechtsstatus wird ausdr√ºcklich von offenen Forderungen getrennt. Ein tats√§chlicher, nicht autorisierter Erzabbau erzeugt wertabh√§ngige Forderungen; erst Verweigerung bzw. best√§tigter Notruf aktiviert eine Fahndung. Registrierung bleibt auf der echten Schiffs-ID, w√§hrend Transponderf√§lschungen nur Sichtbarkeit erschweren. Das neue In-Game-Modal ersetzt blockierende Browserdialoge. Spieler und NPCs nutzen dasselbe Gl√§ubiger-/Schuldnerbuch; bereits abgerechnete F√∂rderung darf bei weiterer Sensorbeobachtung nicht doppelt berechnet werden. Straflager der NPCs werden w√§hrend der Spielerhaft mitfortgeschrieben. Details, bekannte Grenzen und Abnahme in `docs/LEGAL_CASE_LIFECYCLE.md`.
-
-**Weiterhin offen:** Vollst√§ndiger Karriere-Save/Load, echter Browser-End-to-End-Durchlauf einschlie√ülich Patrouillenreise und simultane Mehrparteienk√§mpfe.
-
-## Abnahme-Review (2026-11-14): Integrationspr√ºfung zu Issue #300 (PR #301 / #302)
-
-**Keine Status√§nderung** der historischen Feature-Parit√§t. Ein realer Simulationstest (`tests/operations/world-law-integration.test.cjs`) pr√ºft die Integration der persistenten Asteroidenwelt mit der Rechtslogik: unbeobachteter NPC-Erzabbau, Abnahme aus realen Erzbest√§nden, Sensor-Notruf, konkrete Schuld, physische Patrouillenreise, R√ºckkehr zum gleichen Feldzustand und NPC-Straflager mit abschlie√üender Zahlung. Ein zus√§tzlicher manueller Browsertest der vollst√§ndigen UI-Kampagne ist hiervon ausdr√ºcklich **nicht** ersetzt.
-
-## Review-Log (2026-11-15): PR #313 ‚Äì Player-Economy-Career-Checkpoint
-
-**keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Der PR erg√§nzt einen versionierten, abgekoppelten Checkpoint f√ºr den Spieler-Handelszustand (Credits, Warenmengen, Kostenbasis, versteckte Ladung, reservierte Kapazit√§t und Schmuggelabzug). Die Wiederherstellung pr√ºft Eingaben und erzeugt einen neuen PlayerTradeService, ohne den aktiven Zustand zu ver√§ndern. Regressionstests decken Roundtrip, Isolation und ung√ºltige Daten ab. Es gibt weiterhin **kein vollst√§ndiges Career-Save/Load**, keine Save/Load-Oberfl√§che und keine Behauptung vollst√§ndiger Voidbound-Parit√§t. Die √ºbrigen Career-Abschnitte und ihre Integration bleiben offen.
-
-## Review-Log (2026-11-15): Career-Checkpoint f√ºr Schiffseigentum
-
-**keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Ein isolierter Restore-Pfad f√ºr die Liste gekaufter Schiffsr√ºmpfe wird vorbereitet: Er validiert bekannte, eindeutige Schiffs-IDs und den Starterrumpf und belastet die Spieler-Credits beim Wiederherstellen nicht erneut. Die aktive Schiffsauswahl, lose Komponenten, Forschungsfreischaltungen und vollst√§ndige Career-Speicherung bleiben offen. Installierte Komponenten werden √ºber validierte Schiffsslots in einem neuen Loadout-Service wiederhergestellt. Treibstoff und H√ºllensch√§den werden als eigene, validierte Betriebszust√§nde wiederhergestellt, ohne erneute Reparatur- oder Tankkosten. Keine neue Save/Load-Oberfl√§che.
-
-## Review-Log (2026-11-15): Career-Restore loser Schiffskomponenten und Forschung
-
-**keine Status√§nderung** der historischen Voidbound-Feature-IDs. Dieser PR erg√§nzt isolierte, validierte Wiederherstellung f√ºr lose Schiffskomponenten einschlie√ülich Seriennummern sowie freigeschaltete Schiffswerft-Forschungsboni. Lose Komponenten werden nicht erneut in die reservierte Frachtkapazit√§t gebucht; Forschung wird nicht durch erneutes Abspielen von Bergungsereignissen freigeschaltet. Die aktive Schiffsauswahl und globale Career-Sitzungsintegration bleiben offen; keine Save/Load-Oberfl√§che.
-
-## Review-Log (2026-11-15): Career-Ship-Progression-Komposition
-
-**keine Status√§nderung** der historischen Voidbound-Feature-IDs. Die bestehenden Adapter f√ºr Eigentum, installierte Komponenten, lose Komponenten und Forschung werden erstmals zusammen mit der aktiven Schiffsauswahl als isolierter, validierter Restore vorbereitet. Die aktive Schiff-ID muss im Eigentumsbestand enthalten sein; beim Staging werden weder Credits erneut belastet noch lose Komponenten erneut reserviert. Betriebszust√§nde (Treibstoff/H√ºllensch√§den) besitzen weiterhin einen separaten Adapter; globale Career-Sitzungsintegration, UI und vollst√§ndiges Save/Load sind noch offen.
-
-## Review-Log (2026-11-15): Gemeinsamer Spieler-/Schiff-Checkpoint
-
-**keine Status√§nderung** der historischen Voidbound-Feature-IDs. Die Spieler√∂konomie, Schiffseigentum, aktive Schiffsauswahl, Loadouts, lose Komponenten, Forschungsboni und Betriebszust√§nde werden in einem gemeinsamen Capture und einem frischen Staging-Pfad zusammengef√ºhrt. Ung√ºltige Betriebszust√§nde d√ºrfen keine aktive Spieler- oder Schiffautorit√§t ver√§ndern. Die Integration in die vollst√§ndige Career-Session, √ºbrige Dom√§nen und Save/Load-UI bleiben offen.
-
-## Review-Log (2026-11-15): Save-Impact-Gate und Wirtschaftsereignisse
-
-**keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Neue
-Architekturpr√ºfung verlangt bei Gameplay-√Ñnderungen eine explizite
-Save-Impact-Entscheidung. Markt-Ereignisse besitzen einen isolierten
-versionierten Checkpoint mit aktuellem Tag, aktiven Situationen und
-fortsetzbarer deterministischer Tagesgenerierung. Kein vollst√§ndiger
-Career-Restore und keine Save/Load-UI.
-
-## Review-Log (2026-11-15): Marktintel-Checkpoint
-
-**keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs.
-Spieler-Marktbeobachtungen und Sensor-Historie sind als versionierte, isolierte
-Snapshots vorbereitet. Restore √ºbernimmt keine geheimen aktuellen Marktpreise
-und √ºberschreibt die aktive Simulation nicht. Globale Career-Komposition fehlt.
-
-## Review-Log (2026-11-15): NPC-Wirtschaftstag fortsetzen
-
-**keine Status√§nderung** der historischen Voidbound-Feature-IDs. Der
-NPC-Economy-Dienst erfasst den letzten verarbeiteten Tag sowie seine NPC-IDs,
-um laufende Tagesabrechnungen und vorhandene Marktkenntnis beim Staging nicht
-neu zu initialisieren. Alle √ºbrigen NPC-Laufzeitdaten erfordern weiterhin den
-separaten NPC-Sektorcheckpoint und eine konsistente Career-Session-Komposition.
-
-## Review-Log (2026-11-15): Gemeinsame Wirtschafts-Servicegruppe
-
-**keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs.
-Die Teiladapter f√ºr M√§rkte, physische Ressourcen, Ereignisse, Markt-Intel
-und NPC-Wirtschaftstag sind als frische gemeinsame Session komponiert und
-werden durch einen √ºbergreifenden Roundtrip-Test gepr√ºft. Spieler und
-NPCs m√ºssen weiterhin aus demselben Save stammen; kein globaler Career-Swap.
-
-## Review-Log (2026-11-16): Sektorhandel und NPC-Wirtschaft gemeinsam laden
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs. Neuer
-√ºbergreifender Restore der Spieler-Wirtschaft, NPC-Sektorrouten und laufenden
-Handelspl√§ne gegen dieselbe Marktinstanz. Besch√§digte Waren-/Ortsreferenzen
-werden abgewiesen; der vollumf√§ngliche Career-Session-Swap fehlt weiterhin.
-
-## Review-Log (2026-11-16): Career-Crew-Checkpoint
-
-**Keine Status√§nderung** historischer Feature-IDs. Versionierter Roster-Snapshot
-f√ºr F√§higkeiten, Training, Verwundungen, pers√∂nliche und Boarding-Ausr√ºstung
-sowie schiffsbezogene Stationszuordnungen. Neue, isolierte Wiederherstellung;
-vollst√§ndiger Career-Swap bleibt offen.
-
-## Review-Log (2026-11-16): Kampagnenaktionsbelege
-
-**Keine √Ñnderung** der historischen Feature-IDs. Kampagnenst√§nde und bereits
-angewendete Belohnungsbelege werden isoliert wiederhergestellt; ein Gate
-verhindert neue Belohnungseffekte, bevor die gesamte neue Session aktiv ist.
-
-## 2026-11-16 ‚Äì Career-Speicherintegration im Draft-PR #319
-
-Neue Checkpoints f√ºr laufende K√§mpfe, lokale NPC-Felder, Bergungsereignisse,
-Kampagnenwelten, Crew, Recht/Haft, Handelsmandat, Schmuggel und Fraktionsruf.
-Bestehende Feature-Parity-Wertungen √§ndern sich nicht durch diese noch nicht
-vollst√§ndig am Live-Controller aktivierte Speicherung.
-
-## Review-Log (2026-11-16): Career Save/Load-Neustarttests PR #320
-
-**keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Dieser
-PR erweitert ausschlie√ülich die bestehenden Career-Regressionstests: ein
-Spieler kauft im laufenden Markt Ware, speichert den JSON-Spielstand, startet
-mit neu erzeugten Services, verkauft Ware und simuliert einen weiteren
-Wirtschaftstag. Fracht, Credits, Marktpreise und physische Ressourcen m√ºssen
-mit einer nicht unterbrochenen Vergleichssimulation √ºbereinstimmen. Zus√§tzlich
-wird ein bereits reisender NPC-Frachter mit Fracht und eine laufende
-NPC-Verfolgung fortgesetzt. Ein manipulierter Spielstand wird abgewiesen,
-ohne die aktive Session zu ver√§ndern. Die Tests ersetzen keinen vollst√§ndigen
-Browser-Neustart und keine manuellen UI-Pr√ºfungen; sie √§ndern keine
-Gameplay-Mechanik und begr√ºnden keine neue Parit√§tswertung.
-
-## Review-Log (2026-11-16): Career Save/Load-Men√ºs (PR #321)
-
-**keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs.
-Im Hauptmen√º ist der vorhandene lokale Career-Slot √ºber ‚ÄûSpiel laden‚Äú und
-‚ÄûKarriere fortsetzen‚Äú erreichbar; das Esc-Men√º erg√§nzt eine best√§tigte
-Ladeaktion. Der bestehende versionierte Save-Store und der atomare
-14-Bereiche-Restore werden genutzt; kein neues Wirtschaftssystem,
-keine √Ñnderung am Save-Format und keine neue Parity-Einstufung.
-Visuelle Browser-End-to-End-Tests und mehrere Speicherpl√§tze bleiben offen.
-
-## Review-Log (2026-11-16): NPC-Aufenthaltsorte bei Career-Restore
-
-**keine Status√§nderung** der historischen 241 Voidbound-Feature-IDs.
-Validierung der NPC-Weltorte an Nichtmarkt-Standorten (insbesondere
-Sicherheitsdrohnen an Bergbaugebieten) korrigiert, ohne Wirtschaft,
-Speicherformat oder Feature-Parity zu √§ndern. Die strenge Validierung
-von Marktbeobachtungen bleibt erhalten.
-
-## Review-Log (2026-11-17): Opt-in Browser-Performance-Diagnose (PR #330)
-
-**keine Status√§nderung** der historischen 241 Voidbound-Feature-IDs.
-Die Browser-Diagnose ist mit `?perf=1` explizit zu aktivieren und misst
-Navigation, Zielauswahl, Kartenrendering, lokale Szenen, Kampf und Bergung.
-Die Dauerwerte werden nur in der Browser-Konsole und im Arbeitsspeicher
-bereitgestellt; ohne Opt-in entstehen keine Zeitmessungen. Keine Gameplay-,
-Save/Load- oder Simulations√§nderung.
-
-## Review-Log (2026-11-17): NPC-Reise-Neuplanung bei Bergungszielen (PR #331)
-
-**keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs.
-Eine vorhandene NPC-Reise zu tempor√§ren Bergungs- oder Notsignal-Ziel-IDs darf
-bei aktiver Piratengefahr nicht als Weltort neu geplant werden. Die bereits
-berechnete Route l√§uft stattdessen weiter; regul√§re Weltort-Routen werden
-weiterhin dynamisch √ºberpr√ºft. Regressionspr√ºfung erg√§nzt, ohne neue Gameplay-
-oder Persistenzstruktur.
-
-## Review-Log (2026-11-17): Career-Browser-Neustarttest (PR #332)
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Ein
-Chromium-End-to-End-Test durchl√§uft die echten Start-/Save-/Continue-Men√ºs mit
-vollst√§ndigem Browser-Reload und pr√ºft den vorhandenen 14-Sektionen-Career-Save,
-Identit√§t, Spielerinventar, Schiffe, Recht, Anspr√ºche und NPC-IDs. Absichtlich
-korrupte Saves d√ºrfen nach einem Neustart keine Ladeaktion freischalten.
-Weder Spielmechanik noch Speicherformat werden ge√§ndert; fortgeschrittene
-Welt-/Kampf- und Rechts-Reload-Szenarien bleiben gesondert zu pr√ºfen.
-
-## Review-Log (2026-11-17): NPC-Schmuggelzeitgeber beim Karriere-Restore (PR #333)
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs.
-Patrouillenintervall, letzte Hafenankunft und laufende Zoll-Abklingzeit
-sind jetzt an den betroffenen Sektor-NPCs gespeichert und √ºberdauern den
-atomaren Career-Restore. Die Verdachtsreduktion beginnt nach einem Reload
-am gespeicherten Wirtschaftstag. Ein Regressionstest pr√ºft identische
-Fortsetzung beider Simulationsverl√§ufe und die Ablehnung negativer Timer.
-
-## Review-Log (2026-11-17): Speichern w√§hrend laufender NPC-Bergung (PR #333)
-
-**Keine Status√§nderung** der historischen 241 Voidbound-Feature-IDs.
-Validiert wird nun auch der regul√§re NPC-Bergungsflug zu tempor√§ren
-Ereigniskoordinaten und die kurze Ankunftsphase; andere ung√ºltige Weltorte
-bleiben verboten. Regressionstest verhindert, dass globale Career-Saves
-wegen einer laufenden, unbeobachteten NPC-Bergungsmission scheitern.
-
-## Review-Log (2026-11-17): Repository-Auffindbarkeit reduzieren (PR #335)
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. README und allgemeine npm-Paketbeschreibung wurden auf ausdr√ºcklichen Wunsch entfernt. Der bestehende Qualit√§tstest f√ºr markenfremde Begriffe √ºberspringt eine fehlende README-Datei; Quellcode, Spielmechanik, Persistenz und CI-Pr√ºfumfang bleiben unver√§ndert. COPYRIGHT.md sowie technische Projektunterlagen bleiben erhalten.
-
-## Review-Log (2026-11-17): Lizenzungekl√§rte Medien entfernen, optionale Fallbacks (PR #336)
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Entfernt wurden alle derzeit in diesem Branch enthaltenen Audio- und Bilddateien mit noch ungekl√§rten Publikationsrechten. Laufzeit: fehlende Audiodateien ergeben Stille, der Portr√§teditor zeigt Platzhalter, Schiffssprites haben weiterhin geometrische Fallbacks, CSS-Hintergr√ºnde behalten ihre Grundfarbe. Schiffsdefinitionen, Hardpoints, Gameplay und Save-Schema werden nicht entfernt. Wieder hinzukommende Medien werden an denselben Pfaden bzw. unter `public/audio/` erkannt und gepr√ºft. Details: `docs/OPTIONAL_MEDIA.md`. Die Dateien bleiben trotz L√∂schung aus dem aktuellen Stand in alten Git-Commits potentiell abrufbar; diese √Ñnderung ist kein History-Rewrite.
-
-## Review-Log (2026-11-17): Sicherheitsdrohnen-Startzustand beim Save (PR #336)
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Neue lokale Sicherheitsdrohnen √ºbernehmen weiterhin Kampfwerte des Patrouillenschiffs, aber keine fremden Reise-, Verfolgungs- oder Orbitdaten. Dies verhindert die Ablehnung g√ºltiger Karriere-Speichervorg√§nge in unbeobachteten Asteroidenfeldern. Ein eigener Regressionstest sichert den Zustand ab.
-
-## Review-Log (2026-11-17): Erweiterte Rechtsakten-Save/Reload-Pr√ºfung (PR #337)
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Ein neuer persistenter Regressionstest deckt wiederholte Wiederherstellung von offenen Forderungen und Teilzahlungen, Fahndung, Transponder-Tarnung, NPC- und Spielerhaft, Einmal-Abrechnung und Entlassung ab. Keine Gameplay- oder Save-Schema-√Ñnderung. Die weitergehenden Browser- und Langzeitsimulations-Abnahmen aus Issue #300 bleiben offen.
-
-## Review-Log (2026-11-17): Mehrfeld-Hintergrundsimulation und Reload (PR #338)
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Ein reproduzierbarer Integrationstest pr√ºft zwei voneinander getrennte Asteroidenfelder mit NPC-Bergbau au√üerhalb der Spieleransicht, Erz- und Frachterbest√§nde, vollst√§ndige Feld-Checkpoints einschlie√ülich Piraten- und Drohnenzustand sowie den √úbergang zwischen aktiver und Hintergrundsimulation nach Save/Reload. Keine √Ñnderungen an Gameplay- oder Save-Schema. Die l√§ngere reale Browser- und Performance-Abnahme aus Issue #300 bleibt separat offen.
-
-## Review-Log (2026-11-17): Reale Chromium-Langzeitsitzung (PR #339)
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Der vorhandene Browser-Neustarttest pr√ºft zus√§tzlich eine laufende Karriere √ºber l√§ngere reale Renderzeit und zwei vollst√§ndige Dokument-Neustarts. Er kontrolliert den Erhalt aller Asteroidenfelder und Claims, unver√§nderte NPC-Identit√§ten, eindeutige Rechtsvorf√§lle sowie das Ausbleiben ungefangener Browserfehler. Frame-Zeitwerte werden als Diagnose protokolliert, nicht als hardwareunabh√§ngige Leistungsgarantie bewertet. Simulierte Piratenangriffe und vollst√§ndige Fahndungs-/Blockade-Spielabl√§ufe bleiben zur gesonderten Abnahme aus Issue #300 offen.
-
-## Review-Log (2026-11-18): Test-Schiffwechsler mit Mk-II-Ausstattung (PR #343)
-
-**Keine Status√§nderung** der historischen 241 Voidbound-Feature-IDs. Ausschlie√ülich
-bei expliziter Nutzung des bestehenden Entwickler-Schiffwechslers erh√§lt das
-gew√§hlte Schiffsmodell passende Mk-II-Komponenten auf allen aktiven Slots
-und eine h√ºllenschadensstarke Mk-III-Railgun am prim√§ren Bug-Hardpoint.
-Ein ausreichend dimensionierter Generator bleibt von der Mk-II-Vorgabe
-ausgenommen. Regul√§re Startschiffe und NPC-Loadouts bleiben unver√§ndert.
-Alle Schiffsmodelle werden auf g√ºltige Einbaupl√§tze, Waffenstufen und
-Energieversorgung getestet. Der vorhandene Career-Schiffscheckpoint speichert
-auch diese eingebauten Komponenten unver√§ndert; kein neues Save-Schema.
-
-## Review-Log (2026-11-18): Projektspezifische Schiffsgrafiken wiederherstellen
-
-**Keine Status√§nderung** der historischen 241 Voidbound-Feature-IDs. Aus der
-Git-Historie wurden die 28 urspr√ºnglich f√ºr Sojourn erstellten Schiffssprites
-(Frachter, Miner, Patrouille und Bergung, jeweils Varianten 01‚Äì07) bytegleich
-zur√ºckgeholt. Bestehende Asset-Tests pr√ºfen die Dateistandards. Schiffsdefinitionen,
-Hardpoints, Spielmechanik, Wirtschaft und Audio bleiben unver√§ndert.
-
-## Review-Log (2026-11-18): Mk-III-H√ºlle und -Schild im Entwickler-Schiffwechsler
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Nur die
-explizite Test-Schiffauswahl verwendet zus√§tzlich zu Mk-III-Reaktor und
-Bug-Railgun nun auch Mk-III-H√ºlle und Mk-III-Schild. Alle √ºbrigen regul√§ren
-Komponenten bleiben Mk II. Die normale Karriere, NPC-Loadouts, Hardpoints
-und Speicherstruktur sind unver√§ndert; ein Regressionstest pr√ºft alle 28
-Schiffstypen einschlie√ülich Energieversorgung und wiederholter Auswahl.
-
-## Review-Log (2026-11-18): Langsame Treibstoff-Routensuche (F12-Profiling)
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Die
-Treibstoffroutenplanung verwirft bereits anhand notwendiger Untergrenzen
-unerreichbare Ziele, bevor teure Gefahrenrouten berechnet werden. Die
-verbleibende Suche nutzt eine zul√§ssige A*-Luftlinienheuristik bei weiterhin
-identischen Tank-/Kreditregeln und derselben optimalen Wegl√§nge.
-Karriere-Persistenz, NPC-Wirtschaft, Karte und Save-Schema bleiben unver√§ndert.
-
-## Review-Log (2026-11-18): A*-Routenbegrenzung und Vorschau-Drosselung
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Der
-Pfadfinder k√ºrzt nicht verbesserbare Gefahrenroutenkandidaten √ºber zul√§ssige
-Luftlinien-Untergrenzen ab. Die Sternkarten-Treibstoffvorschau aktualisiert
-sich bei ausschlie√ülich beweglichen Bedrohungen sp√§testens alle vier Sekunden
-und pr√ºft unmittelbar vor dem Abflug stets die aktuelle Gefahrensituation.
-Regul√§re Treibstoff-/Tankstoppkosten, NPC-Routing und Karriere-Persistenz
-bleiben unver√§ndert. Regressionstests decken Vorschau-Cache-Invalidierung,
-Flugstart-Aktualit√§t und direkte sowie gef√§hrliche Routenkorridore ab.
-
-## Review-Log (2026-11-18): Gefahrennebel-Atlas effizienter berechnen
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Die
-weichen, organischen Gefahrenwolken werden mit identischen Sample-Farben
-gezeichnet; au√üerhalb konservativer Einflussgrenzen werden unn√∂tige
-Berechnungen √ºbersprungen. Erg√§nzende `?perf=1`-Messwerte erlauben die
-separate Untersuchung von Sternkarten-Hintergrund, Nebel, Positionen und
-NPC-Schiffen. Keine √Ñnderung an Routen, NPCs, Weltsimulation oder Savegame.
-
-## Review-Log (2026-11-18): Gefahrenatlas-Sampling und lokale Zeichnungsabschnitte
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Der
-Gefahrennebel sampelt weiterhin dieselben organischen Zonen und Farben;
-weit entfernte Regionen werden je Pixel ausgelassen, wenn sie mathematisch
-keinen Einfluss haben k√∂nnen. Die neuen Performance-Z√§hler helfen, die
-verbleibenden lokalen Draw-Ausrei√üer aus `?perf=1` zuzuordnen.
-Spielsysteme, Savegames und Schiffs-Assetstandards bleiben unangetastet.
-
-## Review-Log (2026-11-18): PvP verwendet native Kampagnenfelder
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs. Die
-PvP-Kampfkarten werden ohne nachtr√§gliche Neuverteilung, Gr√∂√üenanpassung,
-zweite Schrottfeld-Ebene oder erfundene Trainings-Fragmente direkt aus dem
-Mining- und Bergungsgenerator der Kampagne √ºbernommen. Dichtevarianten
-entstehen ausschlie√ülich durch optionale Parameter der Generatoren.
-Vollst√§ndige Objektdaten einschlie√ülich IDs, Position, Physik, Kollisionsradius
-und 3D-Wrackmodellen gelangen √ºber einen gemeinsamen Adapter in die bereits
-geteilte Kampfsimulation. Kampagnen-Standardeinstellungen, Schiffsausr√ºstung,
-KI, Savegames und bestehende Kampf-Grafik bleiben unver√§ndert.
-
-## Review-Log (2026-11-18): Lokale Kampf-Welt l√§uft im 1vs1 weiter
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs.
-Beim eingebetteten Duell in Mining- und Bergungskarten bleiben unbeteiligte
-lokale NPCs aktiv. Die Kampf-Engine f√ºhrt weiterhin nur die beiden
-Duellschiffe und die physischen Kampfobjekte; deren Positionen werden in die
-sichtbare lokale Welt √ºbertragen, ohne die Flugphysik ein zweites Mal
-anzuwenden. Die bestehende reine 1vs1-Kampflogik, ihre Waffen und
-Trefferberechnung bleiben unangetastet. Save-Schema, Fraktionslogik und
-Karten-Generatoren bleiben unver√§ndert. Vor Merge sind CI sowie echte
-Kampfwechsel- und R√ºckkehrtests in beiden Karten erforderlich.
-
-## Review-Log (2026-11-18): Sichtbarer Piratengegner beim lokalen 1vs1
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs.
-Die laufende Piratenfeldverwaltung entfernt den aktiven Kampfgegner nicht mehr,
-wenn der strategische Kampf sein Sektor-NPC-Flag auf combatMovement setzt.
-Damit bleibt sein vorhandenes Schiff im Mining-Renderer, w√§hrend seine Pose
-weiterhin ausschlie√ülich aus der 1vs1-Simulation kommt. Unbeteiligte
-Kampfschiffe und die normale Feldverwaltung bleiben unver√§ndert; keine
-√Ñnderung an Waffen, KI, Save-Schema oder Karte.
-
-## Review-Log (2026-11-18): Kampfabschluss absichern und Duell-HUD einbetten
-
-**Keine Status√§nderung** der 241 historischen Voidbound-Feature-IDs.
-Die Kampfzusammenfassung ist jetzt modal f√ºr die gesamte Kampagnenuhr.
-Neue automatische Spieler√ºberf√§lle werden w√§hrend des Kampfs und unmittelbar
-nach dem Abschluss nicht gestartet. Lokale Mining- und Bergungsgefechte
-nutzen weiterhin die urspr√ºnglichen Karten und dieselbe 1vs1-Kampfautorit√§t
-wie der eigenst√§ndige Duellmodus. Die lokal eingeblendeten Schild-, H√ºllen-,
-Antriebs-, Traktor- und Waffen-Telemetriedaten stammen aus exakt demselben
-Duell-HUD-Renderer. Nicht ben√∂tigte lokale Bedienfelder verschwinden mit
-√úbergang; nach Kampfende werden sie wieder sichtbar. Keine √Ñnderung an
-Kampfformeln, Handel, Savegames oder Feature-IDs.
-
-## Review-Log (2026-11-18): Piratenkontakte und sichtbare Fraktionsmarkierung
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-Die Mining-Karte entfernt vorhandene Piratenschiffe nicht mehr kurzzeitig,
-wenn diese in einen strategischen NPC-gegen-NPC-Kampf wechseln. W√§hrend
-des Kampfes und einer Erholungsphase bleibt der lokale Kontakt erhalten;
-eine doppelte Integration durch die Piraten-KI wird vermieden. Ein PIRAT
-wird in der Mining-Map durch die sichtbare KORSAR-Kennzeichnung vom Miner
-und der regul√§ren Patrouille unterscheidbar. Die bestehenden Checkpoint-
-Felder, der Kampfablauf, Wirtschaftslogik und Feature-IDs bleiben gleich.
-
-## Review-Log (2026-11-18): Korsarenroute und Kampfanzeigen
-
-**Keine √Ñnderung** an historischen Feature-IDs. Die bisherigen 60-/80-/120-m-
-Korsarenklassen nutzen absichtlich umgebaute Patrouillen-, Miner- und
-Frachterh√ºllen. Das ist keine fehlerhafte Piratenmarkierung. F√ºr den lokalen
-Korsarenverkehr ersetzt ein √ºber mehrere Simulationsschritte beibehaltener
-Asteroiden-Flankenwegpunkt die fr√ºhere opportunistische Richtungswahl.
-Im gemeinsamen 1vs1-Kampfkern hat die Kollisionsausweichroute Vorrang vor
-taktischer Deckung, wenn ein unmittelbar naher Asteroid die Flugroute
-blockiert. Die bestehende Schubregelung f√ºr Angriffspassagen bleibt erhalten. Mining und Bergung zeigen nun dieselben
-Man√∂vertexte und Burst-Schubmeter wie der eigenst√§ndige Duell-Renderer.
-Dies √§ndert weder Save-Schema noch Handels- und Wirtschaftsmechaniken.
-
-## Review-Log (2026-11-18): Combat-Rendering-Parit√§t und lokale Laser
-
-**Keine historischen Feature-IDs ge√§ndert.** Der 1vs1-Kampfkern ist
-bereits gemeinsam, die Renderer waren es aber nicht: Die lokale Karte
-zeichnete schiffsgebundene, durchgehende Lichtstrahlen statt der kurzen
-waffenspezifischen Duelleffekte mit fixiertem Abschusspunkt. Jetzt nutzen
-Standalone, Mining und Bergung dieselbe Waffen-Strahl-Darstellung. In
-Mining/Bergung lesen beide Duellschiffe die vorhandenen RCS-, Angular-,
-Lateral- und Burst-Schubwerte aus dem Kampf-Snapshot; normale Flug- und
-Bergbau-Effekte bleiben au√üerhalb des Kampfs unver√§ndert. Die sichtbaren
-blauen NPC-Abbaulaser sind Arbeitsstrahlen und keine Traktorstrahlen;
-beim Beginn des jeweiligen Duells verschwinden sie f√ºr den k√§mpfenden NPC.
-
-## Review-Log (2026-11-18): PvP-Szenenrenderer und Kamera als Referenz
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-Alle neuen lokalen Mining-, Bergungs- und PvP-Karten erhalten dieselben
-PvP-Arenama√üe (4200 √ó 2600) aus einer gemeinsamen Konstantendatei. Die
-gew√∂hnlichen Karriereoperationen nutzen die native PvP-Kameraprojektion
-√ºber einen Adapter, die Kampagne verwendet w√§hrend eines 1vs1 dagegen
-direkt den `StrategicCombatRenderer` des eigenst√§ndigen PvP-Modus.
-Deshalb kommen Schiffe, Asteroiden, Waffen, RCS und Trefferdarstellung
-aus demselben aktiven Kampf-Snapshot und exakt demselben Zeichenpfad.
-Unbeteiligte Karriere-NPCs werden w√§hrend der Kampfdarstellung nicht
-√ºber den PvP-Canvas gelegt; sie bleiben in der Kampagnensimulation erhalten.
-
-Mining-/Bergungst√§tigkeit, lokale Scanner, Auftr√§ge und NPC-Wirtschaft
-laufen au√üerhalb des Gefechts weiter √ºber ihre bestehenden Systeme.
-Der urspr√ºngliche Kampfkern und gespeicherte Bestandsfelder bleiben
-unver√§ndert; vorhandene Checkpoints d√ºrfen die alten Kartengr√∂√üen
-behalten. Bei der Bergung richtet sich die anf√§ngliche PvP-Kamera
-weiterhin auf das Spielerschiff, damit seine Scan-Kontakte sichtbar sind.
-
-## Review-Log (2026-11-18): NPC-Wegfindung, Piratenh√ºllen und Asteroidendeckung
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs. F√ºr Miner,
-Bergungsschiffe und die Sicherheitsdrohne ersetzt eine gemeinsame
-hindernisbewusste Feldroute die bisherige Geradeausbewegung mit nachtr√§glichem
-Wegschieben an Asteroiden. Alle drei Piratenklassen verwenden nun
-Patrouillenschiffgrafiken mit zugeh√∂rigen Hardpoints, keine Miner- oder
-Frachtergrafik. NPC-Bergbaustrahl und Traktor-Tether sind optisch unterscheidbar.
-Der gemeinsame PvP-/Kampagnen-Kampfkern stoppt auch verfehlte Laserstrahlen
-an physisch festen Asteroiden. Zus√§tzliche Kampagnen-NPCs und Mining-/Bergungs-
-aktivit√§ten bleiben au√üerhalb des eigentlichen Gefechts bestehen.
-
-## Review-Log (2026-11-18): NPC-Sichtbarkeit und Mining-Strahlen
-
-**Keine √Ñnderung der historischen Featurestatus.** Beim eingebetteten
-PvP-Kampf zeichnet der native PvP-Renderer weiterhin ausschlie√ülich die beiden
-Kampfteilnehmer. Ein zus√§tzlicher, vom Kampfkern entkoppelter Szenenlayer
-erh√§lt zivile Miner und Bergungsschiffe sichtbar; der Layer l√§sst die bereits
-vom PvP-Renderer gezeichneten K√§mpfer aus. Miner bleiben im lokalen Feld
-w√§hrend Kampf/Erholung als dieselbe Schiffsinstanz erhalten. Der Scan
-verwendet keinen irref√ºhrenden cyan gestrichelten Verbindungsstrahl mehr;
-aktive NPC-Miner verwenden dieselben roten Schneidlaser- und gr√ºnen
-Traktorstrahl-Zeichenfunktionen wie der Spieler.
-
-## Review (2026-11-19): NPC-Effekt- und Combat-World-Parit√§t
-
-NPC-Miner rufen denselben MiningEffectsRenderer f√ºr Laser-Interferenz,
-Einschlagfunken/-staub, Traktor und Brockenzeichnung wie Spielerschiffe auf.
-Das Bergungs-NPC-Overlay ruft denselben SalvageWorkEffect auf, der auch f√ºr
-das Spielerschiff zeichnet. Aktive NPC-gegen-NPC-Gefechte synchronisieren ihre
-PvP-Positions-Snapshots in die persistente Feldszene, statt visuell an der
-Startposition einzufrieren. Das PvP-Kollisionssystem ber√ºcksichtigt unbeteiligte
-zivile Schiffe als physische Hindernisse. Korsarenklassen nutzen weiterhin ihre
-Patrouillen-Sprites, jetzt mit der unver√§nderten 60-m-Quellrumpfgr√∂√üe statt
-k√ºnstlich vergr√∂√üerten 80-/120-m-Grafiken. Keine √Ñnderung historischer
-Feature-IDs/-Status.
-
-## Parallele NPC-Gefechte und Korsaren-Routing (2026-11-19)
-
-Korsaren verwenden vor Gefechtsbeginn denselben `field-ship-routing.ts`-
-A*-Planer wie Miner, Bergung und Sicherheitsdrohne. Die fr√ºhere separate
-Piraten-Flankenheuristik ist entfernt. Andere zivile Schiffe sind Hindernisse
-f√ºr die Reiseplanung statt Ziele harter Positionsspr√ºnge. NPC-K√§mpfe bleiben
-bei laufendem Spieler-Mining im gemeinsamen PvP-Kampfkern; Waffenstrahlen,
-Projektile und Treffer verwenden dieselben PvP-FX-Primitiven auch in der
-Mining-Szene. Tats√§chliche NPC-Abbauzyklen erzeugen maximal einen sichtbaren
-Sammelbrocken, der vom bestehenden Spieler-Traktorrenderer aufgenommen wird;
-die wirtschaftliche Erzbuchung findet weiterhin im NPC-Mining-Service statt.
-Der neue FleetCombat-Test-Tab √§ndert keine historischen Feature-IDs und keine
-Kampagnenlogik; feste PvP-Testpresets entfallen, freie Duelle bleiben erhalten.
-
-## Review-Log (2026-11-19): Sicherheitsdrohnen-Routing in Asteroidenfeldern
-
-**Keine Status√§nderung** an den historischen Voidbound-Feature-IDs.
-Die bestehende Sicherheitsdrohne plant Patrouillenrouten zus√§tzlich um
-andere Schiffe und √ºberpr√ºft blockierte Wegpunkte erneut. W√§hrend eines
-eingebetteten Kampfes wird ihre physische Position als ziviler Collider
-bereitgestellt, sofern sie nicht selbst der Kampfteilnehmer ist.
-Der Konzessionssensor und die Registrierung illegalen Abbaus bleiben
-unver√§ndert. Dies erweitert keine Mining- oder Bergungsarbeiten der Drohne.
-
-Wichtig: Die separate, dauerhafte Drohnenintegration in Bergungs- und
-Wrackgebieten und deren Darstellung w√§hrend des Kampfes ist noch offen;
-dieser PR deckt nur das bestehende Asteroidenfeld-Objekt ab.
-
-## Review-Log (2026-11-19): Sicherheitsdrohne in Bergungs- und Wrackkarten
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-Die Konzessions-Sicherheitsdrohne ist nun auch in Bergungs- und Wrackkarten
-als eigene Patrouilleninstanz mit persistentem Kurszustand eingebunden.
-Sie verwendet die gemeinsame NPC-Wegfindung, ber√ºcksichtigt solide Wracks,
-Sektionen und zivile Schiffe und bleibt im lokalen PvP-Overlay sichtbar.
-Auch die bestehende Asteroidenfeld-Drohne wird im PvP-Overlay gezeichnet.
-Die Bergungsdrohne wird als physischer unbeteiligter Collider an die
-Kampfsimulation √ºbergeben. Die bestehenden Regeln zur Registrierung und
-Sperrung fremder Wrackanspr√ºche bleiben unver√§ndert. Keine Bergbau- oder
-Bergungsarbeiten werden von der Drohne ausgef√ºhrt.
-
-## Review-Log (2026-11-19): GC-87-R8-Drohnensprite
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs. Die
-Sicherheitsdrohne in lokalen Bergbau- und Wrackkarten verwendet jetzt
-das mitgelieferte transparente GC-87-R8-Bild anstelle der bisherigen
-gezeichneten Sechseck-Silhouette. Das Sprite wird auf 26 Bildschirmpixel
-Durchmesser gezeichnet und dreht sich unabh√§ngig vom Kurs kontinuierlich
-mit einer Umdrehung alle drei Sekunden. Die gemeinsame Zeichenfunktion
-wird sowohl in normalen Szenen als auch im PvP-Szenenlayer verwendet.
-Kollisionsgr√∂√üe, Navigation und Konzessionsregeln bleiben unver√§ndert.
-
-## Review-Log (2026-11-19): Drohnen-Performance und aktive Sicherheit
-
-**Keine √Ñnderung** an den historischen Voidbound-Feature-IDs. Drohnen
-berechnen Kollisionsrouten jetzt mit einem begrenzten Patrouillenplaner und
-wiederholen blockierte Anfl√ºge nicht pro Bild. Bereits besuchte Wrackfelder
-setzen Patrouillen ohne geladene Karte fort. Unberechtigte Bergungsversuche
-bei fremden Wrackkonzessionen werden bei Sensorerfassung √ºber das vorhandene
-Rechtsregister gemeldet; die Bergung selbst bleibt gesperrt. Drohnen suchen
-sichtbare Piraten selbstst√§ndig, n√§hern sich ihnen und starten beim Erreichen
-der Kampfdistanz eine bestehende NPC-Kampfbegegnung. Die Wrackfeldszene nutzt
-nun auch reale lokale Piratenkontakte und rendert diese wie andere NPCs.
-
-Die native Zweikampf-Engine erlaubt aktuell nicht die gleichzeitige Aufnahme
-eines bereits k√§mpfenden Piraten als dritten direkten Kampfteilnehmer. Die
-Drohne verfolgt solche Kontakte, kann das separate Duell aber nicht
-√ºbernehmen; ein erzwungener Mehrparteienkampf w√ºrde die Kampfautorit√§t
-verletzen und ben√∂tigt eine eigene Erweiterung der Kampf-Engine.
-
-## Review-Log (2026-11-19): Sicherheitsdrohne, Kampfsynchronit√§t und Zoom
-
-**Keine √Ñnderung** an den historischen Voidbound-Feature-IDs. F√ºr aktive
-NPC- und Spielerduelle √ºbernimmt die Sicherheitsdrohne die echte
-Kampfposition aus der bestehenden PvP-Kampfautorit√§t. Ihr separater
-Patrouillenantrieb pausiert, solange die Drohne Kampfteilnehmer ist.
-Doppelt gezeichnete Drohnenk√∂rper und Collider werden im eingebetteten
-Kampf unterdr√ºckt; der native Kampf-Renderer verwendet das GC-87-R8-Bild.
-Spritegr√∂√üe und Rotation werden mit dem gemeinsamen Kampfkamerazoom
-berechnet. Keine √Ñnderung an Trefferlogik, Kampfberechnung oder
-Konzessionsregeln.
-
-## Review-Log (2026-11-19): Drohnenr√ºstung, Tr√ºmmerkollision, Treffer-VFX
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-Sicherheitsdrohnen erhalten an allen aktiven Waffen-Hardpoints Mk III,
-Schild Mk III und H√ºlle Mk III. Kleine lose Tr√ºmmer sto√üen physisch mit
-dem Drohnenschild zusammen und werden abgelenkt; das bisherige Routing
-um gr√∂√üere Asteroiden bleibt unver√§ndert. Ein sichtbarer bl√§ulicher
-Schildring mit einem kurzen Kontaktimpuls wird auf der lokalen Karte
-und in nativen K√§mpfen angezeigt. Die Eigenrotation betr√§gt acht Sekunden.
-NPC-Treffer-VFX werden pro Trefferkennung nur einmal erfasst und nach
-ihrer Anzeigezeit entfernt, statt auf jeder Render-Iteration neu zu starten.
-
-## Review-Log (2026-11-19): Sicherheitsdrohne kleiner und Schildtreffer sichtbar
-
-**Keine Status√§nderung** historischer Voidbound-Feature-IDs. Die Drohne wird
-jetzt mit 18 statt 26 Pixeln bei Normalzoom dargestellt; in der nativen
-Kampfansicht verwendet sie unabh√§ngig vom zugrunde liegenden Schiffstyp
-das quadratische Seitenverh√§ltnis des GC-87-R8-Sprites. Die Eigenrotation
-betr√§gt 16 Sekunden je Umdrehung. Aktive Schildtreffer werden als kurzlebige,
-ausrichtungsunabh√§ngige Energie-Arcs unmittelbar auf dem Drohnenschild
-gezeichnet, sowohl w√§hrend NPC-K√§mpfen als auch in direktem PvP. Abgeschlossene
-K√§mpfe zeichnen keine im eingefrorenen Kampfsnapshot verbliebenen Laser,
-Projektile, Traktorw√ºrfe oder Greifhakenstrahlen mehr. An realer Kampfphysik,
-Ausr√ºstung, Schadensberechnung und Patrouillenlogik √§ndert sich nichts.
-
-## Review-Log (2026-11-19): Mining-Treffer, Staub und Zerst√∂rungs-VFX (PR #372)
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-Der Mining-Laser trifft bei unregelm√§√üigen Asteroiden optisch weiter innen; die
-vorhandene Extraktionssimulation bleibt unver√§ndert. Bei gro√üem Zoom werden
-Einschlagfunken und transparente Staubpartikel gr√∂√üer dargestellt. Im nativen
-PvP und in lokalen NPC-Gefechten kommen die bestehenden, von der H√ºllenintegrit√§t
-abh√§ngigen Rauch-/Feuerpartikel auch bei Drohnen zum Einsatz. Mehrstufige
-Zerst√∂rungs-VFX erzeugen einen kurzen Blitz, sekund√§re Lichtausbr√ºche und
-Tr√ºmmerfragmente. Es handelt sich ausschlie√ülich um visuelle Erg√§nzungen;
-weder Waffen- und Trefferberechnung noch NPC-Wirtschaft, Navigation oder
-Kampagnen-Speicherformat √§ndern sich.
-
-## Review-Log (2026-11-20): Verwertbare Kampfwracks (PR #373)
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-Drei dunkel-metallische 3D-Wrackgeometrien (Miner, Frachter, Patrouille mit
-abgerissenen Fl√ºgeln) erg√§nzen die gemeinsame Kampf- und Bergungsdarstellung.
-Bei zerst√∂rten Schiffen in eingebetteten Bergungsfeld-K√§mpfen erzeugt der
-Kampfabschluss ein physisches und durch Spieler wie NPCs verwertbares
-`SalvageWreck`-Objekt mit zuf√§llig zugewiesener Form. Die Zufallsauswahl
-h√§ngt nicht vom Schiffstyp ab. Die Visualisierung ersetzt den zerst√∂rten
-Schiffssprite w√§hrend der Explosion.
-
-**Bewusste Restl√ºcke:** NPC-gegen-NPC-K√§mpfe au√üerhalb aktiver Bergungsfelder,
-Minenfeld-K√§mpfe und feld√ºbergreifende Career-Persistenz generierter
-Schiffswracks geh√∂ren noch nicht zu diesem PR. Keine √Ñnderung an
-Trefferberechnung, Wirtschaftssimulation oder Kampfschadenslogik.
-
-## Review-Log (2026-11-20): Vollst√§ndigerer Kampfwrack-Lebenszyklus und kompakte Ergebnisanzeige
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-Zerst√∂rte Schiffe erzeugen jetzt unabh√§ngig von der urspr√ºnglichen Schiffsklasse
-eine von drei physischen, verwertbaren Wrackvarianten. Der Wrackbestand wird
-je Sektorort gehalten und √ºber Career-Checkpoints geladen, auch nach
-NPC-gegen-NPC-Gefechten und K√§mpfen in Minenfeldern. Die gemeinsame Bergungsansicht
-kann diese Wracks bearbeiten; im Minenfeld sind sie zus√§tzlich sichtbar.
-Die bisherigen kompletten Sieg-/Niederlage-Overlays wurden durch eine
-kleine Statusmeldung rechts unten ersetzt. Explosionsdarstellungen bleiben
-mindestens etwa 2,2 Sekunden sichtbar, bevor eine notwendige R√ºckkehr
-zur Sternkarte ausgef√ºhrt wird. Kampfphysik und Schadenswerte bleiben gleich.
-
-## Review-Log (2026-11-20): PvP-Testnavigation w√§hrend des Duells
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-Die separate 1vs1-/FleetCombat-Auswahlleiste wird beim Start des nativen 1vs1-Duells
-ausgeblendet und erst nach dem Zur√ºckkehren in die Duellkonfiguration wieder
-angezeigt. Die PvP-Szene nutzt den vollst√§ndig verbleibenden Viewport statt
-eine feste Tab-H√∂he von 63 px abzuziehen. Die Berechnung ber√ºcksichtigt die
-globale Systemkonsole und verhindert zus√§tzliche Scrollbereiche auf dem
-Lobby-Container. Kampfphysik, KI, Kampfkamera, Waffen und FleetCombat-Testlogik
-bleiben unver√§ndert.
-
-## Review-Log (2026-11-20): Kampfwracks anklickbar und rotierend
-
-**Keine Status√§nderung** historischer Feature-IDs.
-Kampfwracks besitzen nun ausw√§hlbare Hit-Areas in der Minenfeldkarte.
-Ein Klick markiert das Wrack und zeigt seine verwertbaren Rohstoffe,
-anstatt eine Punktnavigation auszul√∂sen. Die aktive Karte zeichnet den
-Auswahlring; Mining-Aktionen bleiben f√ºr Wracks gesperrt.
-Dieselben Wracks nutzen au√üerhalb des Bergungsfelds nun die bereits
-bestehende Impuls-, Drift- und 3D-Rotationsphysik. Doppelte Integration
-w√§hrend eines aktiven Kampfes oder Bergungseinsatzes ist ausgeschlossen.
-Schadensberechnung, 1vs1-Kampflogik und Bergungsausbeute bleiben unver√§ndert.
-
-## Review-Log (2026-11-20): Piraten-Schiffskollisionen au√üerhalb des Kampfes
-
-**Keine √Ñnderung der historischen Feature-IDs.** Die bisherige lokale Piratenbewegung
-verwendet weiterhin den vorhandenen Hindernis-Routenplaner; anschlie√üend
-werden nun physische Schildkontakte zu anderen frei fliegenden Piraten,
-NPC-Minern, Sicherheitsdrohnen und dem anwesenden Spielerschiff aufgel√∂st.
-Dazu wird die vorhandene orientierte Schiffsschild-Geometrie benutzt und
-die kollidierten Schiffe werden getrennt. Piraten planen nach Kontakt eine
-neue Route, statt durch andere H√ºllen zu gleiten. K√§mpfende Schiffe bleiben
-vollst√§ndig unter der bestehenden PvP-/FleetCombat-Kollisionsautorit√§t;
-deren Schadens- und Rammregeln werden nicht ver√§ndert.
-
-## Review-Log (2026-11-20): Sicherheitsdrohne ‚Äì Schildkontakte und Spritema√üstab
-
-**Keine Status√§nderung** der historischen Feature-IDs. Die frei patrouillierende
-Sicherheitsdrohne nutzt nach der Routenbewegung nun eine physische, kreisf√∂rmige
-Schildkontaktpr√ºfung gegen Schiffsh√ºllen und gro√üe, routenblockierende Asteroiden.
-Bei √úberschneidungen wird die Drohne auf Abstand versetzt, das optische
-Schildkontaktsignal aktiviert und die Route zur√ºckgesetzt. Kleine Tr√ºmmer
-verwenden weiterhin die vorhandene separate Impulsphysik. Im laufenden
-Duell bleibt die native Kampfphysik zust√§ndig. Das Drohnensprite ist von
-18 auf 12 Basispixel verkleinert; Schildradius, Sensorweite und Gameplaywerte
-bleiben unver√§ndert.
-
-## Review-Log (2026-11-21): Zwei parallele native 1vs1-Duelle im PvP-Test (PR #381)
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs. Der
-FleetCombat-Testreiter bietet im ersten Schritt 2 gegen 2 an: Es laufen zwei
-bestehende `StrategicCombatService`-Duelle gleichzeitig auf derselben
-bereits vorhandenen PvP-Karte mit gemeinsamem Asteroiden-Tick. Die Flugwege,
-Waffenwinkel, Taktiken und Trefferregeln jedes Duells stammen aus der
-originalen 1vs1-Engine. Schiffe des jeweils anderen Duells werden als
-Bystander-H√ºllenkontakte und Hindernisse der bisherigen Routen- und
-Schusslinienpr√ºfung behandelt. Der originale Kampf-Renderer zeichnet die
-beiden Duell-Snapshots auf einem Canvas.
-
-Dies ist **nur eine begrenzte PvP-Testkopplung**; die Kampagne, Savegames,
-NPC-√ñkonomie und die regul√§re 1vs1-Steuerung behalten ihre bisherigen
-Funktionen. Der Fall 2 gegen 1 (gemeinsamer Verteidiger) und dynamische
-Zusammenschl√ºsse bleiben gesperrt, bis das 2-gegen-2-Verhalten praktisch
-verifiziert ist. Sch√ºsse auf Drittparteien und echte Cross-Pair-Kollateralsch√§den
-sind nicht als abgeschlossen zu betrachten.
-
-## Review-Log (2026-11-21): FleetCombat-Testflotten von 1 bis 5 Schiffen
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-Im FleetCombat-PvP-Test k√∂nnen beide Fraktionen unabh√§ngig zwischen einem
-und f√ºnf Schiffen w√§hlen. F√ºr jede Kombination entstehen die passenden
-Original-1vs1-Duelle und zus√§tzliche native Angreifer auf der gemeinsamen
-vorhandenen Karte. Unterst√ºtzer f√ºhren die vorhandene Kampf-KI, Flugphysik,
-Waffensteuerung und Effekte aus, ohne ihren bereits existierenden Gegner
-noch einmal als eigenst√§ndigen Verteidiger zu bewegen. Die Kampfansicht
-zeichnet gemeinsam genutzte Zielschiffe nur einmal.
-
-Die vollst√§ndige dynamische Zielneuzuordnung nach Gefechtsende sowie
-Cross-Pair-Kollateraltreffer bleiben gesonderte Ausbaustufen und werden
-nicht als abgeschlossen bezeichnet. Karriere, Speicherschema und regul√§res
-1vs1-PvP bleiben unver√§ndert.
-
-## Review-Log (2026-11-21): Native FleetCombat-Wracks und Fluchtabschluss
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-Alle gleichzeitig laufenden 1vs1-K√§mpfe benutzen im FleetCombat-Testlabor
-nun denselben sichtbaren Fluchtpunkt. Erfolgreich geflohene Schiffe werden
-einmalig aus der gemeinsamen Schiffsanzeige und Kollisionssicht entfernt.
-Zerst√∂rte Schiffe werden durch jeweils ein physisches, driftendes 3D-Wrack
-ersetzt, das die vorhandene Asteroiden-/Schrott-Physik und Kollisionspr√ºfung
-verwendet. Die vorhandenen Rauch-/Feuerpartikel werden am Wrack und nicht an
-der verschwundenen Schiffsh√ºlle erzeugt, unabh√§ngig von der gew√§hlten Karte.
-
-Die √Ñnderung betrifft nur den fl√ºchtigen PvP-Test; Karriere-Speicherst√§nde,
-NPC-Wirtschaft, originale 1vs1-Flugphysik und Waffenberechnungen bleiben
-unver√§ndert. Dynamische Zielwechsel zwischen bereits beendeten Teilduellen
-und vollst√§ndige Schuss-Kollateraltreffer bleiben weiterhin separate Aufgaben.
-
-## Review-Log (2026-11-21): Schutz des originalen 1vs1-PvP-Modus
-
-**Keine Status√§nderung** historischer Feature-IDs. Die Mehrschiff-Darstellung
-ist jetzt vollst√§ndig im separaten FleetCombat-Panel und -Renderer
-untergebracht. Der normale 1vs1-Renderer, das zugeh√∂rige Bedienpanel,
-die allgemeinen Schadenspartikel und die urspr√ºngliche
-Wrack-√úbergangsdarstellung wurden bytegenau auf `main` zur√ºckgesetzt.
-FleetCombat verwendet weiterhin die vorhandenen Schiffs-, Laser-,
-Asteroiden- und Kamerabausteine, ohne deren Standardpfade zu ersetzen.
-Ein neuer Isolationstest sch√ºtzt die vier Quelldateien sowie die
-Unterscheidung der beiden UI-Einstiegspunkte und pr√ºft den unver√§nderten
-Defaultpfad der 1vs1-Simulation. Nur explizit aktivierte Fleet-Parameter
-verwenden den gemeinsamen Welt-Tick. Kein Save-/Karriere-Schema-Wechsel.
-
-## Review-Log (2026-11-21): Native 1v2-Fortsetzung mit gemeinsamem Schiff
-
-**Keine Status√§nderung** historischer Feature-IDs. Der erste 1v2-Schritt
-besteht aus einem unver√§nderten 1vs1-Paar und einem zus√§tzlichen Angreifer,
-der gegen dieselbe physische Schiffsinstanz k√§mpft. Stirbt oder entkommt
-der erste Gegner, setzt das √ºberlebende Einzelschiff seinen Kampf gegen den
-n√§chsten noch aktiven Angreifer fort: Position, H√ºlle, Schild, Bewegung und
-Energiezustand bleiben erhalten; die neue Zielreferenz bekommt keine
-zus√§tzliche KI-/Cooldown-Autorit√§t. Dies funktioniert ebenso f√ºr 2v1 mit
-einem einzelnen Verteidiger. 2v2 bleibt exakt zwei unabh√§ngig gesteuerte
-1vs1-Paare auf einer gemeinsamen Karte.
-
-Regressionstests pr√ºfen Instanzidentit√§t, Cooldown-Einmaligkeit, die
-Folgeziel√ºbernahme, 2v2-Paarung und echten zus√§tzlichen Pulslaser-Schaden.
-Die separate FleetCombat-Darstellung unterdr√ºckt doppelte Schiffssprites
-und Schadenspartikel. Regul√§re 1vs1-GUI, Karriere-Speicherung und
-NPC-Wirtschaft bleiben unver√§ndert. Diese PvP-Testausbaustufe garantiert
-noch keinen globalen automatischen Zielwechsel f√ºr beliebige N-vs-M-Gefechte.
-
-## Review-Log (2026-11-22): Nachr√ºcken und Herausl√∂sen in FleetCombat
-
-**Keine Status√§nderung** der historischen Voidbound-/Sojourn-Feature-IDs.
-Die nativen PvP-Duelle bleiben zun√§chst unabh√§ngig; beendet ein Schiff
-seinen Gegner durch Abschuss oder Flucht, kann der √úberlebende in einen
-nahen laufenden Kampf nachr√ºcken. Bei einem bestehenden 1v2 wird
-vorrangig ein zus√§tzlicher Angreifer abgefangen, der nicht das bisherige
-Fokusziel des befreundeten Schiffs ist. Dessen echter Combatant wird
-ohne zweite AI-Instanz auf das freie Schiff umgelenkt; beide
-Kontrollservices verwenden weiterhin die bestehenden 1vs1-Funktionen.
-
-Die √Ñnderung gilt f√ºr Teamgr√∂√üen 1 bis 5 pro Seite.
-Neue Tests behandeln 2v2-Nachr√ºcken, Flucht, 2v3-Herausl√∂sen,
-Flucht des abgefangenen Angreifers, 3v3-N√§he und 5v5-Fortsetzung.
-Globale Kollateraltreffer/Traktorwirkung √ºber mehrere Teilduelle
-sind weiterhin nicht Teil dieser Ausbaustufe.
-
-## Review-Log (2026-11-22): Kennzeichnung der Hauptduelle und Zusatzangreifer
-
-**Keine Status√§nderung** der historischen Voidbound-/Sojourn-Feature-IDs.
-Die FleetCombat-Testkarte markiert pro initialem Original-1vs1-Paar beide
-Schiffe mit derselben `D1`- bis `D5`-Kennung. √úberz√§hlige sowie nach
-Abschuss oder Flucht neu zugewiesene einseitige Angreifer tragen ein
-goldenes `+1` bis `+5`. Die Markierungen folgen dem tats√§chlich aktiven
-Kampfservice und Ziel, nicht einer starren Startpaarung.
-
-D√ºnne Verbindungslinien zeigen die Hauptpaare, gestrichelte Linien
-die aktuellen zus√§tzlichen Ziele; letztere lassen sich gemeinsam mit
-den Hauptverbindungen ausblenden. Unver√§nderte Karriere-, Save- und
-1vs1-Standardpfade; keine neue Flotten-Kampf-Engine.
-
-## Review-Log (2026-11-22): Hauptgegnerwechsel und FleetCombat-Anzeigemen√º
-
-**Keine Status√§nderung** historischer Voidbound-/Sojourn-Feature-IDs.
-Ein 1vs1 plus zwei Zusatzangreifer kann nach Ausfall des Hauptgegners
-als 1vs1 plus ein Zusatzangreifer fortgesetzt werden. Die bis dahin
-zus√§tzlich angreifende Original-KI wird durch gegenseitige Zielreferenzen
-zum neuen Hauptgegner; bei einem weiteren Ausfall wird der letzte
-Angreifer entsprechend zum Hauptgegner. Ein 5vs5 mit noch intakten
-Hauptduellen beh√§lt seine Hauptpaare und zeichnet frei gewordene
-Schiffe weiterhin als Zusatzangreifer.
-
-In einem kompakten aufklappbaren FleetCombat-Men√º lassen sich
-Zielverbindungen, Duellmarkierungen, Schiffsaktionen, Namen,
-Boostanzeigen, Duell√ºbersicht, HUD und Kampfmeldungen getrennt
-oder gemeinsam ein-/ausblenden. Die Auswahl bleibt lokal im Browser
-erhalten. Keine neue Kampf-Engine, kein Eingriff in 1vs1-PvP
-oder Karriere-Speicherung.
-
-## Review-Log (2026-11-22): Gemeinsamer dynamischer FleetCombat-Kern
-
-**Keine abgeschlossene Status√§nderung** historischer Feature-IDs:
-Der bisher nur als PvP-Test verf√ºgbare native Fleet-Koordinator ist als
-gemeinsamer Einstieg f√ºr PvP- und Kampagnengefechte angebunden. Im Sektor
-k√∂nnen Piraten, Patrouillen und Sicherheitsdrohnen auf Basis beobachteter
-Feindkontakte in dieselbe laufende Kampfkarte eintreten. Spieler- und
-NPC-Teilnehmer verwenden dieselben Original-1vs1-Strategie-,
-Waffen- und Physikdienste; jedes Schiff besitzt einen einzigen
-Bewegungs-/KI-Treiber. Unterschiedliche Piratengruppen sind Feinde,
-w√§hrend Drohnen den Angegriffenen unterst√ºtzen k√∂nnen.
-
-Noch nicht vollst√§ndig abgeschlossen: persistente Wiederherstellung
-laufender Mehrparteiengefechte, vollst√§ndige Kollateraltreffer zwischen
-Teilduellen sowie alle kampagnenweiten Folgen von Mehrparteienresultaten.
-Diese Grenzen werden vor einem Merge als bestehende Parit√§tsl√ºcken behandelt.
-
-## Review-Log (2026-11-22): FleetCombat-Testlabor als Kampagnen-Simulator
-
-**Keine Status√§nderung** historischer Feature-IDs. Die bisherige
-A/B-Fraktionsauswahl im FleetCombat-Testlabor wurde zugunsten von
-Spieler (fest 1 Schiff), zivilen NPCs, gelben Piraten (Broken Spear),
-roten Piraten (Black Tide) und Sicherheitsdrohnen entfernt.
-F√ºr jede NPC-Gruppe k√∂nnen Startzahl, Nachr√ºckzahl und verz√∂gerter
-Eintritt in Sekunden eingestellt werden. Die Schiffe erhalten die
-gleichen Kennzeichnungen wie in der Kampagne und die gemeinsame
-ereignisbasierte Feindschaftslogik.
-
-Die sp√§tere Verst√§rkung wird mit `ParallelNativeDuels.addShip()`
-demselben laufenden nativen Combat-Service hinzugef√ºgt. Der Simulator
-unterst√ºtzt als optionalen Konfliktstarter Spieler-gegen-NPC bzw.
-NPC-gegen-Spieler, um die verteidigende Drohnenreaktion zu pr√ºfen.
-Ohne anf√§nglichen Feindkontakt verbleibt der Simulator zun√§chst im
-Wartebildschirm und startet die physische Kampfkarte beim ersten
-feindlichen Kontakt. Die neutrale Vorbereitungsansicht ist damit
-noch keine vollst√§ndig laufende taktische Karte.
-
-## Review-Log (2026-11-22): FleetCombat-Duelllinien und Sicherheitsdrohnen
-
-**Keine Status√§nderung** an bestehenden Feature-IDs. Die Darstellung
-neu gebildeter, gegenseitiger 1vs1-Zielbeziehungen wurde korrigiert: Ein
-√úberlebender eines abgeschlossenen Duells und ein zus√§tzlich beigetretenes
-Schiff erhalten wieder eine durchgezogene Duelllinie und D-Kennzeichnung.
-Weitere einzelne Angreifer behalten ihre gestrichelten Unterst√ºtzungslinien.
-Die physische Simulations- und KI-Zust√§ndigkeit bleibt pro Schiff eindeutig.
-
-Sicherheitsdrohnen verwenden im PvP-Kampagnentestlabor jetzt die vorhandene
-GC-87-Darstellung statt eines zuf√§lligen Patrouillen-Schiffssprites. Die
-Mk-III-Waffenbelegung wurde mit dem bisherigen Kampagnenausr√ºstungsdienst
-in eine gemeinsame zustandslose Auswahlfunktion √ºberf√ºhrt. Mk-III-H√ºlle,
--Schild und Reaktor sowie die bekannten Fraktionsregeln bleiben erhalten.
-Die Behebung erg√§nzt keine neuen Kampagnen-Speicherfelder und √§ndert die
-bekannte Einschr√§nkung beim Restore laufender Mehrparteiengefechte nicht.
-
-## Review-Log (2026-11-22): Vereinheitlichung von 1vs1, FleetCombat und Kampagne (PR #387)
-
-**Keine abgeschlossene Status√§nderung** an historischen Feature-IDs. Alle drei
-Kampf-Ansichten verwenden den bestehenden `FleetNativeCombatRenderer`, der
-seinerseits dieselben Schiffs-/Waffen-/Physikressourcen wie die native
-`StrategicCombatService`-Engine zeichnet. Die urspr√ºngliche 1vs1-KI,
-Treffer- und Flugphysik bleiben unver√§ndert; die Kampagne und das
-Fleet-Testlabor verwenden die gemeinsame Mehrschiff-Koordination.
-
-Die Fleet-Testlabor-Welt wird nun vom vorhandenen
-`createNpcLocalMiningService`, `AsteroidSecurityDrone`,
-`npcDefenseReaction`/`npcMayInitiateAttack` und `moveFieldShip`
-angetrieben. Neutrale Schiffe d√ºrfen arbeiten, patrouillieren oder
-fliehen, statt beim blo√üen Erscheinen in einen Kampf eingebucht zu
-werden. Der gemeinsame Fleet-Renderer zeichnet sie weiterhin auf
-derselben Kampfkarte. Die Kampagne √ºbertr√§gt Schiffspositionen,
-Flugrichtung und Geschwindigkeit beim Kampfstart und beim Nachr√ºcken;
-die Kampfposition des autoritativen NPC-Akteurs wird anschlie√üend
-zum bestehenden `combatMovement` zur√ºckgeschrieben.
-
-**Noch nicht gleichgesetzt:** Die vollst√§ndige Karriere-√ñkonomie
-(Handelsm√§rkte, Auftr√§ge, Konzessionsrecht) wird bewusst nicht als
-zweite Kopie im PvP-Testlabor gestartet. Der Test stellt diese
-Nebenwirkungen nicht als echte Karriereereignisse dar. Ein im
-Kampagnenmodus begonnener Mehrparteienkampf kann weiterhin nicht
-vollst√§ndig gespeichert und wiederhergestellt werden. Au√üerdem
-kann die PvP-Warteansicht ohne feindlichen Erstkontakt noch nicht
-denselben aktiven Kampf-Canvas wie eine laufende Begegnung anzeigen.
-Diese Grenzen bleiben offene Parit√§tspunkte, keine implizit erledigten Features.
-
-## Review-Log (2026-11-23) ‚Äì Feldgefechte und Nahscan (PR #388)
-
-Keine Status√§nderung. Kampagne und FleetCombat nutzen dieselbe Abstandskorrektur
-f√ºr NPC-Miner w√§hrend des Nahscans und Abbaus. Beendete Teilgefechte geben ihre
-Geschosse und Strahlen f√ºr die Darstellung frei. Das Testfeld √ºbernimmt die
-verf√ºgbare H√∂he der Kampagnenkarte und kehrt nach dem Gefecht ins FleetCombat-Men√º
-zur√ºck. Der Chromium-Test pr√ºft die Gr√∂√üe und Lage des Testfelds unter der Systemleiste.
-
-## Review-Log (2026-11-23) ‚Äì Drohnenposition und Beitritt zu NPC-Gefechten
-
-Kampagne und PvP-Feldtest √ºbernehmen beim manuellen Angriff auf einen k√§mpfenden NPC das laufende Feldgefecht. Der angeklickte Gegner beh√§lt Position, Schaden und KI. Feldkarten spiegeln nur Gefechte mit passendem Feld-Seed.
-
-## Review-Log (2026-11-23) ‚Äì Feld-NPC-Kollision und Darstellung (PR #390)
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs. Kleine,
-bewegliche Tr√ºmmer werden bei NPC-Minern durch die bestehende gemeinsame
-Kontaktphysik aus dem Weg gedr√ºckt; gro√üe, routenblockierende Asteroiden
-bleiben feste Hindernisse. Ein k√§mpfender NPC bleibt w√§hrend der √úbergabe
-an die native Kampfphysik unter seiner Identit√§t und Weltposition sichtbar.
-Optionale Performance-Proben erfassen Phasen der laufenden Simulation,
-ohne Spiel- oder Save-Semantik zu ver√§ndern. Keine neue Kampf-Engine,
-keine √Ñnderung der vorhandenen 1vs1-Mechanik. Die unregelm√§√üige
-Drohnen-Schussdarstellung und Langzeitruckler sind separat zu verifizieren.
-
-## Review-Log (2026-11-24) ‚Äì Gemeinsamer Kampftick
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-PvP-1vs1, FleetCombat und Kampagne f√ºhren dieselben Kampfschritte aus.
-Die Flottenkoordination bestimmt pro Schiff, wer KI, Bewegung und
-Cooldowns integriert. Geteilte Ziele k√∂nnen eigene Treffer erhalten.
-Derselbe Rumpfkontakt wird innerhalb seines Cooldowns nur einmal gebucht.
-Nach dem Enterr√ºckzug √ºbernimmt wieder die jeweilige Feldansicht oder der
-gemeinsame Kampf-Renderer. Ein aus Karriere-Checkpoint geladener Zweikampf
-nutzt den Flottenkoordinator. Die Mehrparteien-Persistenz bleibt offen.
-Neun unver√§nderte 1vs1-Replays pr√ºfen die vollst√§ndigen Kampfsnapshots
-gegen den Referenzstand von `main`.
-
-## Review-Log (2026-11-24) ‚Äì Flottenkontakte und Effekte
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-Der native Rumpfl√∂ser und die Greifhakenphysik wirken auch f√ºr
-Verst√§rkungen beidseitig. Der Flottenkoordinator verbucht jeden
-Kontakt pro Paar und Phase einmal. Traktorobjekte verlassen alle
-Hindernislisten gleichzeitig. Treffer und Autokanonen-Salven sp√§ter
-beigetretener Schiffe verwenden die gemeinsame Effektzeit. Tritt der
-Spieler einem laufenden NPC-Gefecht bei, bleibt sein Kampf die
-Hauptansicht und der NPC-Zweikampf wird als Teilgefecht gezeichnet.
-
-## Review-Log (2026-11-24) ‚Äì Feldkontakt, Deckung und Beitritt
-
-**Keine Status√§nderung** der historischen Voidbound-Feature-IDs.
-Leichte Tr√ºmmer erhalten beim Anflug einen Impuls. Piraten- und
-NPC-Verkehr verwenden in Asteroiden- und Wrackfeldern denselben
-Schiffskontakt. Projektile vergleichen Deckung, Schild und H√ºlle
-entlang derselben Strecke. Kampfwracks verwenden ihre eigene
-Kontaktgr√∂√üe. Gleichzeitige Gefechte eines Felds teilen die Driftk√∂rper,
-auch wenn der Spieler nicht k√§mpft. Verst√§rkungen behalten reale
-Anflugposen und w√§hlen im Feld ein tats√§chlich erreichtes Ziel.
-
-## Review-Log (2026-11-24) ‚Äì F√ºnf Kampfwrackmodelle (PR #393)
-
-**Keine Status√§nderung** der bestehenden Feature-IDs. Die Darstellung von
-Schiffen nach ihrer Zerst√∂rung verwendet f√ºnf dunkelgraue, stark besch√§digte
-Wrackgeometrien. Kampagne, 1vs1 und FleetCombat verwenden denselben
-Kampfwrack-Renderer. Unbesch√§digte Schiffe, normale Bergungsobjekte,
-Kampfphysik, Beute und die Explosionseffekte bleiben unver√§ndert.
-√Ñltere Kampfwrack-Varianten bleiben beim Laden g√ºltig und erhalten
-passende neue Silhouetten; es entstehen keine neuen Save-Felder.
-
-## Review-Log (2026-11-24) ‚Äì Projektilzoom und Feldperformance (PR #394)
-
-Die bestehenden Feature-IDs behalten ihren Status. Der gemeinsame
-Projektilrenderer verwendet den Weltma√üstab der Kamera f√ºr 1vs1,
-FleetCombat und Kampagne. FleetCombat-Testl√§ufe simulieren nur das
-Szenariofeld. Die Kampagne beh√§lt ihre Hintergrundfelder. Beide Modi
-verwenden dieselben beschleunigten Geometriepr√ºfungen der Wegsuche.
-
-## Review-Log (2026-11-24) ‚Äì Wrackrotation und Detaildarstellung
-
-**Keine Status√§nderung** der historischen Feature-IDs. Die f√ºnf zerst√∂rten
-Schiffsr√ºmpfe rotieren sichtbar in 1vs1, FleetCombat, Kampagne und lokalen
-Bergungsfeldern; abgebrochene Teile taumeln unabh√§ngig. Die detaillierte
-Nahdarstellung umgeht den distanten Sprite-LOD. Die Bewegungen sind rein
-visuell und greifen weder in den gemeinsamen Kampftick noch in die
-physikalischen Kollisionen, Bergung oder Save-Struktur ein.
-
-## Review-Log (2026-11-24) ‚Äì √úberlebende nach einer Flottenniederlage
-
-Die bestehenden Feature-IDs behalten ihren Status. Der gemeinsame Renderer
-√ºbernimmt f√ºr √ºberlebende Schiffe im angezeigten Spielergebnis die aktuellen
-Kampfposen aus dem weiterlaufenden Gefecht. Das Spielergebnis und die native
-Kampfsimulation bleiben erhalten. Beendete Duelle starten keine alten
-Autokanonen-Effekte erneut.
-
-Eskortdrohnen verfolgen sichtbare Piraten auch w√§hrend eines laufenden
-Feldgefechts. Kampagne und FleetCombat nutzen dazu dieselbe Feldpatrouille
-und denselben Beitritt zum bestehenden Gefecht.
-
-## Review-Log (2026-11-24) ‚Äì NPC-Enterkampf und Drohnenverteidigung
-
-FleetCombat und Kampagne nutzen dieselbe automatische Aufl√∂sung nach zehn
-Simulationssekunden. Gekoppelte Schiffe bleiben angreifbar und gehen bei
-Zerst√∂rung eines der beiden gemeinsam verloren. KI-Sicherheitsdrohnen
-verwenden eine auf ihre Waffenreichweite ausgerichtete Kampftaktik.
-
-Bei Sicherheitsdrohnen dreht sich die Grafik unabh√§ngig vom Flugkurs und von
-der Ramm-Anzeige. Alle eingebauten Waffen feuern rundum. Der kreisf√∂rmige
-Schild und der gleichm√§√üig verteilte Panzerschutz h√§ngen nicht von der
-Ausrichtung ab.
-
-## Review-Log (2026-11-24) ‚Äì FleetCombat-Wracks und Darstellungsma√üstab
-
-**Keine Status√§nderung** der bestehenden Feature-IDs. Der gemeinsame
-FleetCombat-Renderer zeichnet frisch zerst√∂rte native Flottenwracks auch
-√ºber eigenen Feldhintergr√ºnden, statt den normalen Wrack-Zeichenpfad
-zu √ºberspringen. Bestehende Feldwracks werden nicht doppelt gezeichnet.
-Die f√ºnf Kampfwrackgeometrien und ihre unabh√§ngig taumelnden Fragmente
-erscheinen in Kampagne, 1vs1 und FleetCombat nur noch mit zwei Dritteln
-der bisherigen sichtbaren Abmessungen. Kampfphysik, Kollision,
-Bergung, Save-Struktur und urspr√ºngliche 1vs1-Logik bleiben unver√§ndert.
-
-## Review-Log (2026-11-24) ‚Äì Feste Kampfwracks und Bergungsf√§higkeit (PR #397)
-
-**Keine Status√§nderung** der historischen Feature-IDs. Zerst√∂rte Schiffe
-hinterlassen in FleetCombat solide, routenblockierende K√∂rper, statt
-bewegliche Wracks aus der Hindernisnavigation auszuschlie√üen. Die
-Bergbaukarte f√ºhrt die gespeicherten Kampfwracks in ihrer Navigation,
-Gefahrenvermeidung und Schildkollision wie die vorhandenen Wracks der
-Bergungskarte. Bergungsschiffe k√∂nnen die bestehenden Rohstoffvorr√§te
-nach Inspektion √ºber den normalen Bergungsdienst abbauen. Die
-1vs1-Kampf-KI, Asteroidenticks, physische K√∂rperanzahl, Beute und
-Save-Struktur bleiben unver√§ndert.
-
-## Review-Log (2026-11-25) ‚Äì Startaufstellung im FleetCombat-Test
-
-Die Startaufstellung verteilt Spieler, NPCs und Drohnen auf freie Positionen
-im Feld. Gelbe Piraten kommen von links, rote von rechts. Die Aufstellung
-geh√∂rt zum Testszenario. Kampagne und eigenst√§ndiges 1vs1 verwenden ihre
-bestehenden Starts.
-
-## Review-Log (2026-11-25) ‚Äì Kampfwracks halb so gro√ü
-
-**Keine Status√§nderung** der bestehenden Sojourn-Feature-IDs. Die f√ºnf Kampfwracks und ihre unabh√§ngigen Tr√ºmmerteile werden nun rein visuell mit 50 % der urspr√ºnglichen Gr√∂√üe dargestellt statt mit 66,7 %. Die vorhandene 1vs1-Kampfphysik, Kollisionsk√∂rper, Routenplanung, Bergungsressourcen und Speicherstruktur bleiben unver√§ndert.
-
-## Review-Log (2026-11-26) ‚Äì NPC-Verluste, GC-87 und permanente Wrackfelder (PR #405)
-
-**Keine Status√§nderung** der historischen Feature-IDs. PvP 1vs1 und
-FleetCombat bieten die originalen Kampagnen-Kampfprofile; der native
-Kampftick und die manuelle PvP-Ausr√ºstung bleiben erhalten. Die GC-87
-verwendet √ºberall denselben Rumpf und dieselbe Mk-III-Ausr√ºstung.
-Gefahrenzonen und reale lokale Sicherheitskr√§fte bestimmen die Piratenjagd.
-√úberlebende lokale Schiffe bleiben w√§hrend der Gefechtserholung sichtbar;
-zerst√∂rte Drohnen werden separat nach 180 Sekunden ersetzt. Permanente
-Wrackfelder besitzen eine gemeinsame physische Bergungslaufzeit f√ºr
-Spieleranwesenheit und Hintergrund. Ressourcenereignisse werden unmittelbar
-mit dem Ressourcenpool abgeglichen. Optionale Spielstanddaten erhalten
-Drohnen-, Arbeiter- und Wrackressourcenzust√§nde. Tempor√§re Ereignisfelder
-behalten ihre Sonderlogik. Der Dreitagestest und die Kampfprofil-Parit√§t
-sind best√§tigt; Langzeitpr√ºfung, Kampfbalance und vollst√§ndiger Quality Gate
-bleiben vor dem Merge zu verifizieren.
-
-## Review-Log (2026-11-27) ‚Äì Simulationsperformance (PR #406)
-
-**Keine Status√§nderung** der bestehenden Feature-IDs. Mining und permanente
-Bergungsfelder behalten ihre Integrationsschritte; Hintergrundschritte werden
-innerhalb ihrer bisherigen Zyklen verteilt. Gefechtszuordnung, Kollisions-
-Vorauswahl, NPC-Indizes, Navigationsdaten und Darstellung werden effizienter
-aufbereitet. Die native Kampf-KI und die Kollisionsreaktionen bleiben bestehen.
-Die Schutzbedingung f√ºr k√§mpfende Drohnen gilt weiterhin f√ºr aktive und
-beendete Duelle. Keine neuen Save-Daten. Langzeitsimulation, Feature-Parit√§t
-und Performancegewinn sind vor dem Merge zu verifizieren.
-
-## Review-Log (2026-11-27) ‚Äì Gemeinsame Navigationsgeometrie (PR #407)
-
-**Keine Status√§nderung** der bestehenden Feature-IDs. Lokale Navigation,
-Schildkontakt und native Kampfengine verwenden gemeinsame mathematische
-Grundfunktionen und Schildabmessungen. Die bestehenden Kontaktarten,
-Vorhersagegrenzen, Man√∂ver, Feld-Ticks und Save-Strukturen bleiben erhalten.
-Die deterministischen Referenzen und Quality Gate pr√ºfen die Parit√§t.
-
-**Keine Status√§nderung** der bestehenden Feature-IDs. Mining und Bergung
-nutzen eine gemeinsame feldbezogene Verkehrsabfrage. Bergungsarbeiter und
-die regul√§re Spielernavigation beziehen anwesende Schiffe in die Routenplanung
-ein. Die Sondernavigation im Distress-Ereignis bleibt zun√§chst unver√§ndert.
-Physische K√∂rper, Kollisionsreaktionen und Save-Strukturen bleiben bestehen.
-
-**Keine Status√§nderung** der bestehenden Feature-IDs. Die freie Feldfahrt
-von Frachtern, Piraten, Patrouillen und Sicherheitsdrohnen nutzt zus√§tzlich
-die vorhandenen realen Verkehrshindernisse. Geschwindigkeit wird aus der
-aktuellen Pose abgeleitet. Die native 1vs1-Engine und ihre Man√∂ver bleiben
-unver√§ndert. Ankunft, Abflug und Verkehrsdurchsatz sind zu validieren.
-
-**Keine Status√§nderung** der Feature-IDs. Schildzentrum, Kontaktachse und
-bestehende Kampfh√ºllen-Geometrie teilen die technischen Grundfunktionen;
-Schild- und H√ºllenkontakt bleiben unterschiedliche Spielregeln.
-
-**Keine Status√§nderung** der Feature-IDs. Bewegte Schiffshindernisse werden
-bei ziviler Routenfahrt auf einen kurzen relativen Kollisionskurs gepr√ºft.
-Ein sicheres Warten beh√§lt den vorhandenen Routenplan. Das aktive
-Kampfflugverhalten bleibt unver√§ndert; Verkehrsdurchsatz ist zu pr√ºfen.
-
-**Keine Status√§nderung** der Feature-IDs. Blockierte zivile Ziele l√∂sen
-keine wiederholte vollst√§ndige Gittersuche aus. Spielerrouten k√∂nnen bei
-station√§rem Verkehr mit dem vorhandenen Planer einen Umweg erhalten;
-bewegter Querverkehr verwendet die kurze Vorhersage und Warteentscheidung.
-
-**Keine Status√§nderung** der Feature-IDs. Regul√§re zivile Arbeiterank√ºnfte
-pr√ºfen das gemeinsame Feldtor gegen Schildgeometrie und vorhandene Posen;
-belegte Tore werden abgewartet, ohne einen zweiten Positionszustand anzulegen.
-Auswirkung auf Wirtschaftsfluss und m√∂gliche Wartezust√§nde ist zu testen.
-
-**Keine Status√§nderung** der Feature-IDs. Gemeinsamer Feldhindernisvertrag
-ausgelagert, um zyklische Modulimporte zu verhindern.
-
-**Keine Status√§nderung** der Feature-IDs. Zivile Vorfahrt nach Ausflugstatus
-und stabiler ID, kurze Fortschritts√ºberwachung und ein gebundener lokaler
-Ausweichpunkt bei ausbleibender Bewegung. Aktive Gefechte sind ausgenommen.
-
-**Keine Status√§nderung** der Feature-IDs. Auch Spielerrouten k√∂nnen bei
-fehlendem Fortschritt einen vor√ºbergehenden seitlichen Ausweichpunkt
-anfahren. Bestehende Feldgrenzen und station√§re Hindernisse werden gepr√ºft.
-
-**Keine Status√§nderung** der Feature-IDs. Die Vorfahrt wird je Begegnung
-beidseitig festgelegt (Ausflugstatus, Wartezeit, stabile ID) und erst bei
-Trennung bzw. ge√§ndertem Auftrag wieder freigegeben. Ein neu versperrter
-Ausweichpunkt wird zun√§chst abgewartet; die unmittelbare Kontaktpr√ºfung
-bleibt auch f√ºr vorfahrtsberechtigte Schiffe zwingend.
-
-**Keine Status√§nderung** der Feature-IDs. Neutrale Schiffe im Gefechtsfeld
-verwenden dieselbe geometrische Navigationsgrundlage wie zivile Schiffe.
-Aktive Duellpartner behalten ihre bisherigen taktischen Radien und die
-Kontaktzust√§ndigkeit; die Vorfahrtsregeln werden nicht in den Kampf √ºbernommen.
-
-**Keine Status√§nderung** der Feature-IDs. Mining- und Salvage-Feldquellen
-speisen sowohl zivile Navigation als auch taktische Hindernisabfragen;
-Identit√§tsfilter und Anwesenheitspr√ºfung sind gemeinsam. Kampfbeteiligte
-bleiben in FleetCombat von der neutralen Liste ausgeschlossen.
-
-**Keine Status√§nderung** der Feature-IDs. Identische Segmentprojektion
-wird von den bestehenden zivilen, taktischen und Drohnen-Planern verwendet;
-Routenwahl, Abst√§nde, Zeitintervalle und Sensorregeln bleiben unver√§ndert.
-
-**Keine Status√§nderung** der Feature-IDs. Kampfschiff-zu-Feldschiff-Kontakte
-verteilen die Korrektur nach gemeinsamer gewichteter Kontaktgeometrie.
-Der Feldbesitzer pr√ºft die aktuelle Zust√§ndigkeit, die Fleet-Kontaktliste
-verhindert doppelte Paare innerhalb des Flottenschritts. Ungebundene
-Test-/Standalone-Hindernisse bleiben unver√§nderliche Kollisionspartner.
-Keine neue Schadensregel oder √Ñnderung der aktiven Duellphysik.
-
-**Keine Status√§nderung** der Feature-IDs. Gemischte Kontakte ber√ºcksichtigen
-den tats√§chlich verf√ºgbaren Freiheitsgrad ziviler Bewegung; Regressionen
-pr√ºfen beidseitige Korrektur, Paar-Deduplizierung und Eigent√ºmerwechsel.
-
-**Keine Status√§nderung** der Feature-IDs. Unabh√§ngige Gefechte auf derselben
-Feldinstanz teilen eine Kontakt-Paarliste und native Live-Actor-Referenzen.
-Kampfschiffe anderer Gefechte sind Hindernisse, keine zus√§tzlichen Ziele.
-Stand-alone-Duelle behalten ihre lokale Zust√§ndigkeit.
-
-**Keine Status√§nderung** der Feature-IDs. Ein Regressionstest pr√ºft zwei
-unabh√§ngige Flotten, echte Actor-Referenzen, einmalige Paaraufl√∂sung,
-Snapshot-Aktualisierung und getrennte Feldinstanzen.
-
-**Keine Status√§nderung** der Feature-IDs. Flotten-Hindernisabfragen
-sind aus der Schrittkoordination extrahiert; Einzel-ID-Kontaktabfragen
-vermeiden den wiederholten Aufbau aller Actor-Maps.
-
-**Keine Status√§nderung** der Feature-IDs. Tr√ºmmerimpulse und kreisf√∂rmige
-Festk√∂rperabfragen verwenden gemeinsame Geometrie- und Radiusfunktionen.
-Drohnen behalten ihren kompakten Radius, Kampf-Konturphysik und
-Rammregeln bleiben unver√§ndert.
-
-**Keine Status√§nderung** der Feature-IDs. Gemeinsame konservative
-Kreis-Broadphase f√ºr Schild-, Tr√ºmmer- und Verkehrskontakte, gemeinsame
-Segmentprojektion und regul√§rer Feldzutritt einschlie√ülich bewaffneter
-Schiffe. Ausfahrende Schiffe reservieren nur die kurze Torann√§herung.
-Standalone-Fallbacks bleiben f√ºr ungebundene Aufrufer erhalten.
-
-**Keine Status√§nderung** der Feature-IDs. Statische Kreis-Hindernisse
-werden ab 32 Eintr√§gen r√§umlich vorausgew√§hlt; erneute Abfragen nach
-Korrekturen erhalten Kontaktreihenfolge und Kettenkontakte. Native
-Kampfschiffe bleiben bei ihrer bisherigen dynamischen Kontaktaufl√∂sung.
-
-**Keine Status√§nderung** der Feature-IDs. Abschlusspr√ºfung: transitive
-Verkehrsrangfolge (Viertelsekunden-Buckets), Gegenverkehr und Vier-Wege-
-Kreuzung in beiden Tick-Reihenfolgen sowie wiederholte gefechts√ºbergreifende
-Kontakte. Standalone-Fallbacks und native Hull-/Ram-Physik bleiben bewusst
-getrennt von zivilen Schildkontakten. Der Index bleibt auf statische
-Hindernisse begrenzt; bewegte Objekte werden live gepr√ºft.
-
-**Keine Status√§nderung** der Feature-IDs. Zielbelegungen durch abfahrende
-Schiffe verhindern nicht mehr den Routenstart. Stehende Arbeitsschiffe
-bleiben Hindernisse; alle beweglichen Schiffe bleiben in der unmittelbaren
-Kontaktpr√ºfung. Der unver√§nderte Kreuzungs-Stresstest ist ma√ügeblich.
-
-**Keine Status√§nderung** der Feature-IDs. Gemeinsame Distanz- und Hashfunktionen,
-strukturelle Hindernisse f√ºr die Routenplanung und gemeinsame Marktbestands-
-und Nachfragebuchungen f√ºr Spieler und NPCs. Geb√ºhren, Frachtbuchhaltung,
-Routenstrategien und bestehende Zufallsfolgen bleiben unver√§ndert.
-
-**Keine Status√§nderung** der Feature-IDs. Gemeinsame Mengenvalidierung in
-Ressourcenbilanz, Mining, Bergung und Piratenverkauf; gemeinsame lokale
-Arbeiterbewegung, Ereignis-Risikowahl, Port-Servicef√§higkeit und Tankpreis-
-Berechnung. Bestehende Rollenparameter, Geb√ºhren und Routen bleiben erhalten.
-
-Gemeinsame reine Zufalls- und Clamp-Funktionen ohne √Ñnderung der Algorithmen,
-Seeds, Aufrufreihenfolgen oder Feature-IDs.
-
-Piraten-Heimath√§fen, NPC-Scanzeit und Treibstoff-Distanzfaktor zentralisiert.
-Verkehrshindernisse enthalten ausschlie√ülich die bisherigen Routengeometriedaten.
-Keine √Ñnderung der Fraktions- oder Kollisionsregeln.
-
-Normaler Frachtraum ber√ºcksichtigt bei Handel, Mining, Bergung und Kampagnen
-verdeckte Waren, reservierte Kapazit√§t und den Schmuggelabzug konsistent.
-
-Mining und Bergung nutzen denselben synchronen Ressourcentransfer mit
-kapazit√§tsbegrenzter Entnahme und R√ºckgabe nicht angenommener Reservemengen.
-Die unterschiedliche Behandlung nicht registrierter Vorkommen bleibt erhalten.
-
-Treibstoffverbrauch und Routenreserve zentralisiert; Spieler respektieren wie
-NPCs die Schiffs-Overrides. Reparaturprognosen verwenden die tats√§chliche
-aufgerundete Reparaturmenge. NPC-Mindestverbrauch und Crew-Modifikatoren bleiben.
-
-Kampf-Kontaktgeometrie bezieht die Rumpfl√§nge aus der Schiffsdefinition statt
-prim√§r aus der ID; vorhandene Schildgeometrie und Legacy-Fallback bleiben.
-
-Spieler, NPCs und frei konfigurierte Duelle nutzen gemeinsame taktische
-Sensorwerte. Der Duellmodus √ºbernimmt nun den installierten Reichweitenbonus;
-Sektorkontakte und industrielle Scans behalten ihre eigenen Ma√üst√§be.
-
-Miner und Berger teilen Scanfortschritt, Schrittgrenze, Arbeitszulassung,
-Kampfunterbrechung und Abreise bei vollem Frachtraum. Individuelle Ertr√§ge,
-Ereignisse und Zielwahl bleiben in ihren jeweiligen Diensten.
-
-NPC-Zielzulassung und Piratenschutz sind gemeinsame Regeln f√ºr lokale und
-strategische Begegnungen. Unterschiedliche Auftrags- und Gebietsregeln bleiben.
-
-Gemeinsame Schadensabsorption f√ºr Waffen, Minen, Schildtreffer und Rammkontakt.
-Native Schadenswerte, Panzerung und die bewusst unterschiedlichen √úberlaufregeln
-bleiben unver√§ndert. Keine neue Kampfengine oder Regenerationsregel.
-
-Gemeinsame validierte Zeitschrittbegrenzung ohne √Ñnderung der Simulationsraten.
-NPC-Ersatzgenerationen besitzen unabh√§ngige verschachtelte Daten; wiederholte
-Bergung/Erholung ist idempotent. Bestehende Flotten- und Feldtickautorit√§t bleibt.
-
-## Review-Log (2026-11-28): F01 ‚Äì gemeinsamer physischer Schiffszustand
-
-**Keine Status√§nderung** an den historischen Feature-IDs. F01 vereinheitlicht
-die autoritative Schiffsbewegung als Positions- und XY-Geschwindigkeitsvektor;
-`speed` wird daraus abgeleitet. Kampfbeitritt/-ende und Career-Checkpoints
-erhalten den vollst√§ndigen Vektor sowie vorhandene Man√∂vrierwerte. √Ñltere
-skalare Spielst√§nde werden beim Restore in heading-ausgerichtete Vektoren
-migriert. Waffen, Crew-Boni, Missionen, Taktik, Schadenswerte und Ressourcen-
-regeln bleiben au√üerhalb dieses Zustandsumbaus unver√§ndert. Nachweise: die
-Integrations- und Migrationspr√ºfungen in
-`tests/combat/shared-physical-velocity.test.cjs`,
-`tests/combat/unified-native-world-handoff.test.cjs`,
-`tests/persistence/career-combat-runtime.test.cjs`,
-`tests/persistence/career-local-miner-checkpoint.test.cjs`,
-`tests/persistence/career-local-pirate-checkpoint.test.cjs`,
-`tests/persistence/career-npc-checkpoint.test.cjs` und
-`tests/persistence/career-security-drone.test.cjs`.
-
-## Review-Log (2026-11-28): F07 ‚Äì gemeinsamer Feldzustand
-
-Keine Status√§nderung an den historischen Voidbound-Feature-IDs. F07 erh√§lt
-die bestehenden nativen 1vs1- und FleetCombat-Abl√§ufe und vereinheitlicht
-den autoritativen physischen Feldzustand. Besch√§digte Mining-Schilde und
-H√ºllen gehen mit unver√§nderter Maximal-Kapazit√§t in den Combat-Actor √ºber und
-bei Kampfende zur√ºck an denselben Local-Space-Owner. Die F07-Abnahme bleibt
-offen, bis parallele Feldkontakte, Asteroidenzustand und alle Kampfgrenzen
-vollst√§ndig gepr√ºft sind.
+Y™Áäx-ÆÈ‹j◊ù¢Îi∫⁄+äßj[hëÈ‹¢ÈÌ◊]˘◊‘Ëµ©h∫⁄n∂XßzÕH»õ⁄ôX›€⁄õ›\õà8†$»ôX]\ôKT\ö]0È€X]ö^Çääî€ò\⁄›ääàåçãLLLàääí\›‹ö\ÿ⁄\àôYô\ô[ûú›[ô
+õ⁄Yõ›[ô
+NääàÃôåMŒÿéMYXÃYMŸYÕŒNLåôçLXYéMÿääîõ⁄ôX›€⁄õ›\õàò\Ÿ[[ôNääàLNXLŸNÕNXNXYYçXòÃMÿŸLÃLÕŸMçMÿLÕŒXÇà»»ùŸX⁄¬ÇëY\ŸH]ZH\›YH]Y\öYùH[ùÿ⁄ZY[ô‹ÀH[ô‹ùY\ù[ô‹ÿò\⁄\»∞Ôà[àù[ö›[€ú›[Yò[ô»õ€àõ⁄Yõ›[ôÇë‹ù[ôYŸH\›\à]]‹ö]]]ôHõ⁄Yõ›[ôRÿ][Ÿ»\›ÀŸôX]\ôKXÿ][ŸÀò⁄úÿ»\›À—ëPUTëW”PUíVõYÇääåçHÿ][Ÿ⁄\⁄Y\ùHôX]\ô\»[àç»ô\ôZX⁄[é»LMÀÃLM»õ⁄Yõ›[ôTù[ù[YKQ]ZY[à⁄[ôY\Ÿ[Hÿ][Ÿ»ùYŸ[‹ôô]ääÇÇëYH€⁄õ›\õãPô]Ÿ\ù[ô»\›Xú⁄X⁄X⁄€€úŸ\ùò]]éÇÇãH
+ä∏ß!H[YŸ\Ÿ]ù
+äà8†$»0È]Z]ò[[ù\»Ÿ\õùô\ö[[à\›]Yà€⁄õ›\õàXZ[òõ‹ö[ô[ãÇãH
+äº'ÁÍZ[ŸZ\ŸJäà8†$»[ù\òò]HŸ\àZ[ô\ö[[à^\›Y\ùXô\àöX⁄YHõ€›0ÈôYŸHõ⁄Yõ›[ôQù[ö›[€ãÇãH
+ä∏´'Ÿôô[ääà8†$»ŸZ[àõ€›0ÈôYŸ\»0·]Z]ò[[ù]Yà€⁄õ›\õàXZ[òÇãH
+äº'Â Hô]›\‹›[ô\ú äà8†$»\ò⁄]Z›\ûöY[⁄\ô[à€⁄õ›\õàXú⁄X⁄X⁄[ô\ú»Ÿ[0Ìú›ÇÇ∏†'ìŸôô[∏†'ôY]]]öX⁄]]€X]\ÿ⁄8†'õ]\‹»‹ùY\ùŸ\ô[∏†'à[à
+äë[ùÿ⁄ZY[ô äà⁄\ô‹0È\àõ»ôX]\ôH0Ôô\õôZY[ò0Èô\õòô\ùŸ\ôô[òŸ\à‹0È\òô\›Ÿ[Y›ÇÇà»»ô\òö[ôX⁄HY\ôŸKTôYŸ[ÇääíôY\à[ô\]Y\›ŸYŸ[àXZ[ò\à‹òÀÿ\›ÀÿŸ\àô\€›\òŸ\Àÿô\∞Èô\ù]\‹»Y\ŸH]ZHXô[ôò[»∞Ôô[à[ôô\∞Èô\õãääÇÇëXôZH⁄[ÇÇåKà∞Ôô[ãŸ[⁄Hõ⁄Yõ›[ôQôX]\ôKRQ»õ€Hàô]õŸôô[à⁄[ôÇåãà›]\»[ô€⁄õ›\õãPô]Ÿ\ù[ô»[ú\‹Ÿ[ãŸ[õà⁄X⁄YH\ö]0ÈŸpÈô\ù]ÇåÀàŸ[õà⁄X⁄ŸZ[àôX]\ôKT›]\»0Èô\ù[Hô]öY]ÀSŸ»]\Ÿ∞Ô⁄€X⁄ŸZ[ôH›]\Èô\ù[ôÿ⁄›[Y[ùY\ô[ãÇçàô]YH€⁄õ›\õãQôX]\ô\ÀYHŸZ[àõ⁄Yõ›[ôQŸYŸ[ú›0Ô⁄»Xô[ãŸ\ô[à[Hô]öY]ÀSŸ»Ÿ[ò[õù»YHçHõ⁄Yõ›[ôRQ»õZXô[à[ùô\∞Èô\ùÇçKà\ú›[òX⁄\ôà\ààŸ[Y\ô›Ÿ\ô[ãÇÇê]]€X]\⁄Y\ù⁄\ô\»\ò⁄ÿ‹ö\Àÿ⁄X⁄ÀYôX]\ôK\\ö]Kò⁄úÿ[ô\›À‹]X[]KŸôX]\ôK\\ö]Kù\›ò⁄úÿà\àõ‹õX[HúH\›KÿúHù[à⁄X⁄ÿS]Yà\öŸ[õù]YàôX]\ôKPúò[ò⁄\»[àYôàùHXZ[ò[ôÿ⁄0È›ôZŸ[õà‹òÀÿ\›ÀÿŸ\àô\€›\òŸ\ÀÿŸpÈô\ù›\ô[ãY\ŸHX]ö^Xô\à[ùô\∞Èô\ùõYXãàù\ÈõX⁄ò[YY\ù\à\›çHZ[ô]]YŸHôX]\ôKRQ»[ôYH\õ]Xù[à›]\ÀK—[ùÿ⁄ZY[ô‹›Ÿ\ùKÇÇà»»Ÿ\ÿ[]›]\¬Çü›]\»[ûòZüKKKKKKKKKKKKKKKKHKKKKKNàü8ß!H[YŸ\Ÿ]ùåü<'ÁÍZ[ŸZ\ŸHÃ»ü8´'Ÿôô[àLHü<'Â Hô]›\‹›[ô\ú»»ü
+äëŸ\ÿ[]
+äà
+äåçJäàÇà»»›]\»òX⁄ô\ôZX⁄Çüô\ôZX⁄8ß!H[YŸ\Ÿ]ù<'ÁÍZ[ŸZ\ŸH8´'Ÿôô[à<'Â Hô]›\‹›[ô\ú»Ÿ\ÿ[]üKKKKKKKKKHKKKKKKKKKKNàKKKKKKKKKKNàKKKKKKNàKKKKKKKKKKKKKKKNàKKKKNàüù[ù[YHH»HHàü⁄\òX›\àH»üõ€Ÿ›YHààüX[Ÿ›YHHHü€‹õàH»üX\à»Hüò]ô[»»»HüŸ][ô‹»ààüZHààHL»ü€]YŸ€[ô»»à»LàüòYHLLàHç»üú»»LHåàüÿ[òYŸHHHü⁄\»àM»ü\]Z\Y[ùü‹ô]»LHå»ü‹\ò][€ú»H»»NHü]õ€Hà»ü›\›€\»à»HLü€€Xò]àHLHMüõÿ\ô[ô»HHàüÿ]ôHHHü]Y[»HHàüò[õô\àüòX›[€ú»HHü\ò]HHHüÿ[\ZY€àHHÇà»»Z›Y[⁄X⁄Y‹›H0Ô⁄Ÿ[à»[ùÿ⁄ZY[ô‹ÿõ0Ìò⁄ŸBÇåKà
+äìîÀUô\ö[[à[ô0Âö€€õ€ZYKTôZYôNääà[öÀK”YYŸ^ôZ][ã[ùõ€›0ÈôYŸHX\ö›Ÿ[õùö\Àÿ\][T⁄[ö‹À‹[][€ãTôX€›ô\ûH[ô\ò][ãK‘ö\⁄Z€Ìö€€Ÿ⁄YKÇåãà
+äîÿ]ôK‘\ú⁄\›[òŸNääà]]‹ÿ]ôK^‹ù“[\‹ùÿ⁄[XKõ€òX⁄»[ô\ú⁄\›[ùHÿ\úöY\ôKÇåÀà
+äê‹ô]ÀUYYôNääàô^öYZ[ôŸ[ãŸ\‹∞È⁄K[‹ò[[ùÿ⁄ZY[ôŸ[ã›‹û\ÀXôÈôŸH[ôZ[[ô‹€€‹Ççà
+äî⁄\€€Xò]ääàõ€›0ÈôYŸ\àZ›\ÿ⁄\ã‹›ò]Y⁄\ÿ⁄\àÿ⁄Yôú⁄ÿ[\ãÇçKà
+äî€]YŸ€[ô»»›\›€\»»òX›[€ú»»]õ€ääà‹õÁŸ\àõÿ⁄Ÿôô[ô\à\⁄Y€òõÿ⁄ÀÇçãà
+äêÿ[\ZY€à»⁄\òX›\à»õ€Ÿ›Y\Œääà[»€⁄õ›\õãYZYŸ[ôHﬁ\›[YHô]H[ùŸ\ôô[à›][ö[HNåHùH€‹Y\ô[ãÇçÀà
+äìZ[ö[ô»\ääà€Z[\Àõ‹‹X›[ôÀTŸX[\ÀY\[ò€\⁄[€ú»[ô€Z[KUX›X‹ÀÇéà
+äîÿ[òYŸH\ääà\›ô\‹ÀTô\ÿ›YKô[X‹Àõÿ\ô[ôÀU‹ôX⁄ÀR[ùY‹ò][€à[ôõŸ‹ô\‹⁄[€ãÇÇà»»ô]öY]ÀSŸ»
+àÃÃLNàpÈö›N»àÃÃLéàô\‹€›\òŸ[ãT€€Œ»ŸZ[ôH›]\Èô\ù[ô BÇãH\⁄\ÿ⁄\àô\‹€›\òŸ[ö‹ôZ\€]Yéà‹[€ò[H\ú⁄\›[ùHô\›[ôÀH[ôYôô\ùò[úÿZ›[€ô[à[»‹ù[ôYŸN»Ÿ[[ùY‹ò][€àõÿ⁄Ÿôô[ãàŸZ[ôH›]\Èô\ù[ôÀÇÇãH‹òX⁄‹»ô\ú›0Ìúù\àÿ⁄YôôHõZXô[à∞Ôà‹Y[\à[ôî‹»⁄ôH€€ûô\‹⁄[€àô\ôÿò\ãàŸZ[ôH›]\Èô\ù[ôÀÇãHYHŸ[YZ[úÿ[YHÿ[\ò[ûôZYŸH\õ]Xù[àY[[ãõY]€€Xò][ôÿ[\Y€ôHZ[ûô[àÿ⁄[ò\ôHÿ⁄Yôúÿô\ÿ⁄öYù[ôŸ[ãÿYôô[ú›]\›ZŸ[à[ôZ[ôH‹Y[\úÿ⁄YôõX\ö⁄Y\ù[ôÀàŸZ[ôH›]\Èô\ù[ôÀÇãHZ[ô[ãH[ôô\ô›[ô‹Ÿô[\à›Yôô[àYH⁄X⁄\öZ]Ÿõ⁄ô[àòX⁄ŸYòZô[ú›YôKà\úÿ]ôõ⁄ô[à€€[Y[àòX⁄ôZHZ[ù][àõ€Hÿ\ù[úò[ôàÿ[\ù‹òX⁄‹»õZXô[à∞Ôà€€\⁄[€ô[àZ›]ãö\»⁄YHY\à⁄[ôŸ\àôZàZ[ù][àô\ú›öX⁄[à⁄[ôàŸZ[ôH›]\Èô\ù[ôÀÇãH⁄X⁄\öZ]Ÿõ⁄ô[àÌõõô[àZ[ô[à⁄X⁄ò\ô[à\ò][à[õô\ö[àZô\»Ÿ[ú€‹òô\ôZX⁄»Xôò[ôŸ[ãàŸZ[ôH›]\Èô\ù[ôÀÇãHõY]€€Xò][ôÿ[\Y€ôH0Ôô\õôZY[àô\ú›0ÌúùHÿ⁄YôôH\ôZ›[»‹òX⁄‹»[à\àô[Ÿ[[ö€\⁄]ôH‹∞Ì∞ÁŸH[ôôZ[ôÀàô[ŸYôX⁄HôZYŸ[àY\Ÿ[ô[à]]⁄ÿ[õ€ô[ãTÿ[ô[à⁄YHYH\ôZ›Hÿ[\ò[ú⁄X⁄àŸZ[ôH›]\Èô\ù[ôÀÇÇüåçãLLKLM»àÃÃéNàôZXú›ŸôãTõ›][ú[ù[ô»8†$»[ô\úôZX⁄ò\ôH[ö‹›‹»
+äíŸZ[ôH›]\Èô\ù[ô äà\àçHõ⁄Yõ›[ôQôX]\ôKRQÀàZ[ôHYù[öY[ãU[ù\ô‹ô[ûôHù⁄\ÿ⁄[à]È⁄X⁄[à‹òö][‹⁄][€ô[àô\ù⁄\ôù⁄X⁄\à[ô\úôZX⁄ò\ôHZ[›ôX⁄Ÿ[ãô]õ‹à\àŸYòZûõ€ô[ãT]ö[ô\à]YôŸ\ùYô[à⁄\ôà\úôZX⁄ò\ôHõ›][ã[ö‹ô\Ÿ\ùô[à[ô‹Y[ôYŸ[àõZXô[à[ùô\∞Èô\ù»ŸZ[ôHÿ]ôK”ÿYTÿ⁄[XKp·ô\ù[ôÀàÇüåçãLLKLM»ÿ\ù[ö[ù\òZ›[€à[ôô[ô\ãT\ôõ‹õX[òŸH
+äíŸZ[ôH›]\Èô\ù[ô äà\àõ⁄Yõ›[ôQôX]\ôKRQÀàÿ⁄YôãK”îÀT⁄[][][€àõZXùõ€Ÿ]Z›]»›\õãK”Z[ö[ôÀK–ô\ô›[ô‹ÀK“ÿ[\ãQ\ú›[[ôŸ[àŸ\ô[àôY‹ô[ûù›]\ÿ⁄Hô\öX⁄Hù⁄\ÿ⁄[ôŸ\‹ZX⁄\ù[ô⁄YY\ö€HôZXú›ŸôãUZ[õ›][à[õô\ö[àZ[ô\à›X⁄H⁄YY\ùô\ùŸ[ô]à]YùòY‹‹ÿ⁄[õ0È⁄H\úÿ⁄Z[ùù\à[à›ò]Y⁄\ÿ⁄\à›\õöÿ\ùH[ôYô[ãöX⁄[à⁄ÿ[[à\òôZ]ÀHŸ\àÿ[\ôŸXöY][ãàŸZ[ôHÿ]ôKTÿ⁄[XKp·ô\ù[ôÀàÇüåçãLLKLM»X⁄HŸ[\ôZY€ö\‹ŸKÿ⁄Yôú‹ô[]ò[ûã\ú⁄\›[ùHö[\à
+äíŸZ[ôH›]\Èô\ù[ô äà\àçHõ⁄Yõ›[ôRQÀà\ú›[[ô»ô\ôZ]»\ûô]Y›\à[ô[€YŸ[ã€€ûô\‹⁄[€ô[ã]õ›Z[[òZ›]ö]0È[à[ôõÿ⁄ÿY[ã⁄ôHòZŸKP]Yù∞ÈŸHŸ\à[ôõ‹õX][€ú€X⁄»ùHöX⁄⁄X⁄ò\ô[à€‹úÿ\ô[ãàÿ⁄Yôú‹õ€[ãXò\⁄Y\ùHõ‹ò]\›ÿZ[ôô[]ò[ûú€‹ùY\ù[ôÀ⁄X⁄ÿõﬁ[à[ôõ‹›€àõZXô[àÈô[ô\àRKUX⁄‹»›Xö[àŸZ[ôH0·ô\ù[ô»[à⁄\ùÿ⁄Yù€Ÿ⁄ZÀZ[úÿ]úôYŸ[àŸ\àÿ]ôKTÿ⁄[XKàÇüåçãLLKLMà€‹úôZ›\àô\õYZ[ùX⁄\àõ›⁄Y€ò[H
+äíŸZ[ôH›]\Èô\ù[ô äà[à[àçHõ⁄Yõ›[ôQôX]\ô\ÀàZ\‹⁄[€úŸ∞ÈYŸHõ‹õX[H[ô][ã[€ôH[ô›][€ô[àŸ\ô[àöX⁄0ÈôŸ\à[»Z›]ôHõ›⁄Y€ò[HŸ[\›]àù\àX⁄H[ò[Z\ÿ⁄Hõ›∞ÈH
+‹òX⁄⁄€€ùZ›Z]Z\‹⁄[€úŸ\ôZY€ö\ H\úÿ⁄Z[ô[à[»õ›⁄Y€ò[»ô\›Z[ôH‹òX⁄Ÿô[\àŸZ]\ö[à[»ô\ô›[ôÀàŸZ[ôH0·ô\ù[ô»[à]YùòY‹ÀHŸ\à⁄[][][€ú€Ÿ⁄ZÀàÇüåçãLLKLMà›\õöÿ\ù[ãQ]ô[ùö[\à[ôò\òõZ\›[à
+äíŸZ[ôH›]\Èô\ù[ô äà\àçHõ⁄Yõ›[ôQôX]\ô\Àà€⁄õ›\õãURHôZY›X⁄Hô\ô›[ô‹ÀH[ôõ›⁄Y€ò[H[»ò\òõX⁄€ŸY\ùH\›[ôZ[ù∞ÈŸKöY]]⁄X⁄ÿõﬁö[\à\»ÿ[\Y€ô[öõ›\õò[Tÿ⁄[\ãZ[ôHÿ⁄Yôú‹õ€[ãUõ‹ò]\›ÿZ[ô[ùô\õù[ôÀK—ŸYòZãK”ò[Y[ú‹€‹ùY\ù[ôÀàö[\àŸ\ô[à]\‹ÿ⁄YpÁ€X⁄[»⁄ÿ[HRKT∞Èô\ô[ûô[àŸZ[[é»ŸZ[ôH0·ô\ù[ô»õ€à]ô[ùÀZ\‹⁄[€ú€Ÿ⁄ZÀ⁄[][][€àŸ\àÿ\ôY\ãTÿ]ôKàÇüåçãLLKLMàÿ⁄Yôú‹õ€[à[ô‹òX⁄ÿ[ú‹∞Ô⁄H
+õ€ŸKTàòX⁄ÃÃå H
+äìô]YH€⁄õ›\õãQù[ö›[€é»ŸZ[ôH›]\Èô\ù[ô äà\àçHõ⁄Yõ›[ôRQÀà]YùòY‹ÿô\ôZX⁄H0ÈôŸ[àõ€à\àZ›]ô[àÿ⁄Yôú⁄0ÔHXé»îÀSZ[ô\ãîÀPô\ô›[ô»[ôîÀT]õ›Z[[àô\∞Ô⁄‹⁄X⁄YŸ[àYH]È⁄X⁄Hÿ⁄Yôú⁄€\‹ŸKàôX[ú‹ùX⁄H‹òX⁄‹»\ö[[àZ[ô[àZYŸ[ù0ÔY\à[ôZ[ôHXõ]YûôZ]»ôY⁄\›öY\ù[ôŸ[à[ôô[ù\›0ÈôHŸ\ô[à[»‹[€ò[H\ùŸZ]\ù[ô»\àÿ\ôY\ãP€Z[\»Ÿ\‹ZX⁄\ù⁄ôHZ[ô[àô]Y[à€›[ûù[YŸ[ãàYH›\õöÿ\ù[ãRQ»[ôõ‹õ][\ú‹[[à›\ô[àŸ]ô[õù[ôŸ[‹ôô]àÇüåçãLLKLMààÃÃå»8†$»]YùòY‹Ÿô[ú›\à[ôô\›0ÈY›[ô‹ŸX[ŸŸHŸZ[ôH›]\Èô\ù[ô»\àçHõ⁄Yõ›[ôQôX]\ôKRQÀà]\‹ÿ⁄YpÁ€X⁄RNà]YùòY‹ﬁùYÿ[ô»ÿô[àôX⁄»]Yà\à›\õöÿ\ùKô\‹Ÿ\à\ÿò\ôHõÿ⁄ÿYKH[ô]õ›Z[[ö[ùŸZ\ŸK‹[ZY\ùHXú»[ôô\‹€ú⁄]ôH\ú›[[ôÀàúõ›‹Ÿ\ãPô\›0ÈY›[ôŸ[à∞Ôàÿ\ôY\ãSY[à[ô∞Ô⁄⁄ŸZà[ú»]\Y[∞ÔŸ\ô[à\ò⁄YHõ‹ö[ô[ôHﬁ\›[Z€€ú€€H\úŸ]ùà[ùô\∞Èô\ùõZXô[àÿ[YKK—X€€õ€^KTŸ\ùöXŸ\Àî‹À‹\ò][€ô[ãÿ\ôY\ãTÿ]ôKQõ‹õX][ôô\›‹ôKPXõ]Yé»]ô[ù‹⁄][€öY\ù[ô»[ôö[\àŸ\ô[àŸ\\ò]Ÿ\[ùàÇüåçãLLKLM\‹›YHÃÃ»àÃÃL8†$»⁄ÿ[HZ[ô\ãP⁄X⁄‹⁄[ù»ŸZ[ôH›]\Èô\ù[ô»\àçH\ö]0ÈÀRQÀà⁄ÿ[HZ[ô\úÿ⁄YôôHÌõõô[àÿÿ[ãK–Xòò]\\Ÿ[à[ô\ôZY€ö\ÿ€€ùõ€\à[ö€\⁄]ôH]\õZ[ö\›\ÿ⁄\àùYò[Ÿõ€ŸH[àô]YHY[ú›H0Ôô\õôZY[ãà\ûúô\Ÿ\ùô[à[ôúòX⁄õZXô[àZô[àö\⁄\öYŸ[à]]‹ö]0È[àùYŸ[‹ôô]»[HôZH⁄[ôõÿ⁄öX⁄]€X\àZ][Hõ€›0ÈôYŸ[àÿ\ôY\ãTÿ]ôHô\òù[ô[ãàŸZ[ôHÿ]ôK”ÿYURKàÇüåçãLLKLM\‹›YHÃÃ8†$»⁄X⁄\öZ]Ÿõ⁄ô[ãT€ò\⁄›ŸZ[ôH›]\Èô\ù[ô»\àçH\ö]0ÈÀRQÀàõ⁄ô[ú‹⁄][€ã]õ›Z[[ãUŸY‹[ö›ô]öYXúﬁù\›[ô[ôô\ôZ]»\öÿ[õùH€€ùZ›HÌõõô[àô\ú⁄[€öY\ù\ôò\‹›[ô[àô]YHõ⁄ô[ö[ú›[ûô[à0Ôô\õõ€[Y[àŸ\ô[ãàõÿ⁄ŸZ[àõ€›0ÈôYŸ\àÿ\úöY\ô\ô\›‹ôHŸ\àÿ]ôK”ÿYURKàÇüåçãLLKLM\‹›YHÃÃ8†$»⁄ÿ[H\ò][ãP⁄X⁄‹⁄[ùR[ú›[ûô[àŸZ[ôH›]\Èô\ù[ô»\àçH\ö]0ÈÀRQÀà⁄ÿ[H\ò][ú‹⁄][€ô[ãŸ\ÿ⁄⁄[ôY⁄ŸZ]ÿ[\ùÿ\ù\›]\»[ô∞Ô⁄⁄ŸZú‹⁄][€ô[à⁄[ôù[à[»Ÿ\€€ô\ù\àò[YY\ù\à⁄X⁄‹⁄[ù∞Ôàô]YH[ú›[ûô[àõ‹òô\ôZ]]àõÿ⁄ŸZ[ôHÿ\úöY\ôKQŸ\ÿ[]‹ZX⁄\ù[ôÀ⁄ÿ[[àZ[ô\ãHŸ\àõ⁄ô[ãP⁄X⁄‹⁄[ù»[ôŸZ[ôHRKQúôZ\ÿ⁄[[ôÀàÇüåçãLLKLM\‹›YHÃÃ8†$»îÀT‹[][€úŸõ€ô»ŸZ[ôH›]\Èô\ù[ô»\àçH\ö]0ÈÀRQÀà\àô\ú⁄X⁄\ù[ô‹Ÿõ€ô»[ôYH\úÿ]úÿ⁄YôãV∞È[ô»Ÿ\ô[àù[à[»ZYŸ[ú›0ÈôYŸHô\ú⁄[€öY\ùHîÀSôXô[úôY⁄\›\à\ôò\‹›[ô[àZ[ô[Húö\ÿ⁄[àY[ú›õ‹òô\ôZ]]à\úÿ]ù\õZ[ôHõZXô[à[HîÀTŸZ›‹ú›]\Œ»õ€›0ÈôYŸH⁄\ùÿ⁄YùÀK“ÿ\úöY\ô\‹ZX⁄\ù[ô»[ôRHôZ[àŸZ]\ãàÇüåçãLLKLM\‹›YHÃÃ»îÀTŸZ›‹ãP⁄X⁄‹⁄[ùŸZ[ôH›]\Èô\ù[ô»\àçH\ö]0ÈÀRQÀàZ[à\€€Y\ù\àîÀT€ò\⁄›⁄X⁄\ùŸZ›‹ùŸZ]HîÀSÿöôZ›HZ][ô[€Y[ôÀõ›][ôõ‹ùÿ⁄ö]ôZXú›Ÿôà[ôÿ[\òô]Z[Y›[ô»[ôò[YY\ùô\ùŸZ\ŸHõ‹àZ[ô\àô]Y[à[ú›[ûãàX\ö›‹[][€ã⁄ÿ[HZ[ô\úÿ⁄YôôK\ò][à[ôõ⁄ô[à⁄[ôõÿ⁄öX⁄]€X\àŸZ€‹[à\⁄[àŸZ]\ö[àŸZ[ôHõ€›0ÈôYŸHÿ\ôY\ãT\ú⁄\›[ûãàÇüåçãLLKLM\‹›YHÃÃ»àÃÃH8†$»ò]öYÿ][€úÀP⁄X⁄‹⁄[ùŸZ[ôH›]\Èô\ù[ô»\àçH\ö]0ÈÀRQÀàZ[àô\ú⁄[€öY\ù\àò]öYÿ][€úÀP⁄X⁄‹⁄[ù\ôò\‹›]Yô[ôH‹Y[\ôõ0ÔŸKõ›][ôõ‹ùÿ⁄ö]Ÿ\ÿ⁄⁄[ôY⁄ŸZ]ô\ôõ€›[ô»[ôÿ\ù[òö[ô[ô»[ôÿ[õàYHò]öYÿ][€à[àZ[ô\àúö\ÿ⁄[àŸ\ùöXŸZ[ú›[ûàõ‹òô\ôZ][ãàYHõ€›0ÈôYŸHÿ\úöY\ôHZ[úÿ⁄YpÁ€X⁄î‹À⁄\ùÿ⁄Yùÿ[\à[ôRH⁄\ôŸZ]\ö[àöX⁄Ÿ\‹ZX⁄\ùŸ\àŸ[Y[é»Z\àõZXùÿ]ôK‘\ú⁄\›[òŸHŸôô[ãàÇüåçãLLKLM\‹›YHÃÃ»à»8†$»ÿ\ôY\ãTÿ]ôKQù[ô[Y[ùŸZ[ôH›]\Èô\ù[ô»\àçH\ö]0ÈÀRQÀàZ[ôHô\ú⁄[€öY\ùK]€X\ôH[ô]Yàõ€›0ÈôY⁄ŸZ]Ÿ\∞ÔùHÿ\ôY\ãTÿ]ôKR0ÔHô\ö[ô\ùYH\úù0Ô[X⁄H‹ZX⁄\ù[ô»ù\àZ[ûô[ô\àY[ú›Kà\à\ú›HX⁄HY\\à\ôò\‹›ôX⁄ÀH[ô€€ûô\‹⁄[€ú‹ôY⁄\›\àù\ÿ[[Y[àZ][à\ûòô\›0Èô[à[\à\ú⁄\›[ù[à\›\õ⁄Y[ôô[\à[ôô\ôZ]]\»Y[à[àô]YHôY⁄\›\àõ‹ãàõÿ⁄
+äöŸZ[ääàô[ù]òò\ô\àõ€›0ÈôYŸ\à‹Y[›[ô[ôZ\àô]›\‹›õÿ⁄ŸZ[ôHRKQúôZ\ÿ⁄[[ôŒ»ôZ[ôHõX⁄Y\\à[àÿ‹À––TëQTó‘Tî“T’Sê—KõYàÇüåçãLLKLL»\›\õ⁄Y[ôŸXù[ô[ôHZ[ö[ôÀR€€ûô\‹⁄[€ô[ã\úÿ]à\àŸXöY]›ŸZ][à€€ô\õŸ⁄Z»\à[ààÃéLô]H\ôù[ô[ôHZ[ö[ô–€€òŸ\‹⁄[€îŸ\ùöXŸH[ôŸZ[ôH]]€X]\ÿ⁄[àL	KQŸXöY]ŸŸX∞Ôô[à›\ô[à]\»[HZ›]ô[à⁄\ùÿ⁄Yù‹ﬁ\›[H[ùô\õùà∞Ìúô\úôX⁄HŸ\ô[àô]ùù\à]YàZ[ô[à]È⁄X⁄õ€›0ÈôY»Ÿ\ÿÿ[õù[àZ[ûô[ô[à\›\õ⁄Y[à\öÿô[ã[ô\àZYŸ[ù0ÔY\à\»\›\õ⁄Y[à⁄\ô\ôZ›[H⁄ÿ[[àZ[ö[ôÀT[ô[[ôŸ^ôZY›à\úŸ[ôHô[TŸYY[ôô\›Y[ôŸ[ãK‘ÿÿ[ú›]\»Ÿ[[àôZH\õô]]\à[úôZ\ŸN»îÀSZ[ô\àÌõõô[àŸ\ùõ€H\›\õ⁄Y[àôY⁄\›öY\ô[à[ôöX⁄ZYŸ[ôHõ‹ö€€[Y[à∞Ìúô\õã€ÿôZH\öÿ[õù\àúô[YXòò]HZ[ô[à⁄›[Y[ùY\ù[à€€ôõZ›[õY›à
+äìõÿ⁄öX⁄õ€›0ÈôY»õ⁄Yõ›[ô\\ö]0È\ÿ⁄ääàZ›]ôHÿ⁄Y[úŸ\úÿ]ãK“ÿ[\ô[ùÿ⁄ZY[ôŸ[ãŸ[ú€‹ãQŸYŸ[õXpÁ€òZY[ãõ‹ôŸ]0È\ÿ⁄HXôõ0ÔŸH[ô\ú⁄\›[ùHÿ]ôYÿ[Y\»⁄[ô[àY\Ÿ[Húò[ò⁄õÿ⁄Ÿôô[ãàYHçH›]\›Ÿ\ùHŸ\ô[à\⁄[àöX⁄]\ÿ⁄[[ôŸZÿô[ãàÇüåçãLLKLL»õ›\à›\õöÿ\ù[õôXô[[ôÿ‹õ€[ôH⁄\òZ›\ô\ú›[[ô»€Z[ôHRKSòX⁄ô\‹Ÿ\ù[ô»òX⁄úõ›‹Ÿ\ãTÿ‹ôY[ú⁄›Œà\»õ›H[XöY[ùQ‹òYY[ù]Yà\à›\õöÿ\ùH\ö0ÈZ[ôH[Ÿ\ò]›0ÈöŸ\ôKŸZ]\ö[àõ€›0ÈôY»ö[ÿ⁄\õY∞Ô[ôHò[ú‹\ô[ûà
+⁄ôHù\ÈõX⁄Hõ›‹ôZ\ŸKŸpÈô\ùHõ€ô[ú∞Èô\àŸ\àÿ[Y\^KQZ[ô‹öYôôJKà[H⁄\òZ›\ôY]‹à⁄\ôYH[ö€H[ù\ô‹ù[ô0Ôô\õYŸ\ù[ô»[à[àöY]‹‹ùŸXù[ô[ã[Z]⁄YHôZH[õô\ö[à\»Y]‹ú»ÿ‹õ€[ô[Hõ‹õ][\àöX⁄òX⁄Z[ô\àö[ÿ⁄\õZ0ÌöH[ô]àYHôZY[à\ú›[[ô‹ŸôZ\à⁄[ô\ò⁄RKT]Y[\›»XôŸ\⁄X⁄\ùàŸZ[ôH0·ô\ù[ôŸ[à[àõ⁄Yõ›[ôQôX]\ô\\ö]0Èò]öYÿ][€úÀK‘\ò][õŸ⁄Z»Ÿ\à[àçHÿ][Ÿ‹›]\›Ÿ\ù[ãàÇüåçãLLKLL»àÃéMà0≠»‹ôÿ[ö\ÿ⁄\àŸYòZô[õôXô[⁄ôHÿ\ù[ô‹ô[ûô[à\ôZ›\àô\ô€ZX⁄Z]õ⁄Yõ›[ô€X\Ÿöúÿ
+ò]—[ôŸ\ê€›YÿôXò]—[ôŸ\ì›ô\õ^X
+H[ôòX⁄∞Ôù[ô»õ€àX\ò›\ò]Y‹õŸ‹ô\‹⁄[€ó‹ôY⁄[€úÿ[ôX\ú^Y\ó‹ô[]]ôWŸ[ôŸ\ó€›ô\õ^XàYHõ‹ö\öYŸH€⁄õ›\õãpÁô\õYŸ\ù[ô»€€‹öY\ùHôY\»ò\›\ú^[Z]^Z›Z[ô\àÿ]Y€‹öYKô\ô[öŸ[H^^ö]Hõ›H\ò][ôŸXöY]Hõÿ⁄X[»[ô[ô]H\ù[à[àX⁄ö\ÿ⁄[àŸ[‹ô[ûô[ãà\àõ›H‹ù[ôôXô[X⁄›ù[à[àŸ\ÿ[][à⁄X⁄ò\ô[àÿ[ùò\»Xé»‹∞Ôã—Ÿ[àŸ\ô[à[»ŸZX⁄[ôZ[ò[ô\à0Ôô\ôŸZ[ôK[ô‹ÿ[Hô\ûô\úùH€€Ÿ[ôô[\à0Ôô\àY\Ÿ[ô[àô\›[àôY⁄[€ãSÿô\»[ô€‹úöY‹ãQŸ[€Y]öY[à[ù\ú€Y\ùàõ›H\ò][ù\ÿ⁄[àÿ⁄ôZY[àYH[ô\ô[àò\òô[àŸZX⁄]\À⁄ôHZ[àùŸZ]\»[ö€\»õ›]Yûù]òYŸ[ãà\àZ[õX[\ûô]Y›HôXô[]\»ôZX⁄ŸZ]0Ôô\àYHŸ[‹ô[ûô[à[ò]\À[ôYHôY⁄[€úŸ‹ô[ûô[àŸ\ô[àôZ[Hÿ[\[ô»∞È[[X⁄õ‹ôŸYö[\ùà
+äîôZ[ôH\ú›[[ô‹⁄€‹úôZ›\ääéàŸZ[ôH0·ô\ù[ô»[àŸYòZô[ú›Yô[ãò]öYÿ][€ãî‹ÀŸY€ô\õàŸ\à⁄\ùÿ⁄Yù»çH\ö]0È‹›]\›Ÿ\ùHõZXô[à[ùô\∞Èô\ùàÇüåçãLLKLL»àÃéMH0≠»›\ò]Y\ùH€‹úöY‹ôŸYòZàòX⁄õ⁄Yõ›[ôUô\ô€ZX⁄òX⁄∞Ôù[ô»õ€àX\ò›\ò]Y‹õŸ‹ô\‹⁄[€ó‹ôY⁄[€úÿX\ú^Y\ó‹ô[]]ôWŸ[ôŸ\ó€›ô\õ^Xò]ô[úõ›]W‹õŸö[\ÿ[ôúÀùò]ô[ÿ€‹úÿZ\ó‹ö\⁄ÿàYH0Ôô\ô[Y[ú⁄[€öY\ù[à[òXö0Èô⁄YŸ[à‹ôZ\Ÿô[\à›\ô[à\ò⁄ô\›H[\\ÿ⁄HŸYòZô[ú∞È[YHZ]ôX[[ã\ò⁄Èô⁄YŸ[à‹∞ÔãK—Ÿ[ãR€‹úöY‹ô[à[ôõ›[à\ò][ãT‹\úôŸXöY][à\úŸ]ù[àõ⁄Yõ›[ô»€€Ÿ[ãK’ò[ú⁄]Y]ŸH[ôŸ[ZùàYHŸ[õ0È⁄[àŸ\ô[à]Yà]ÿHôHZ[àö][õ»ò[ô›\ò]Y\ù[ôRK‹Y[\ãK”îÀTõ›][à€›⁄YH\ò][ôŸXöY]ÿ]\›Ÿ\ù[ô»ô\ùŸ[ô[àY\Ÿ[ôH›]\ÿ⁄HŸ[€Y]öYKà\àŸYŸö[ô\àù]ùX⁄H€‹úöY‹ú[ö›KŸ]⁄X⁄]õ›HXúÿ⁄ö]HŸZ]\àôHõ›][úõŸö[[ôô\ÿ⁄∞Èö›⁄X⁄\ôH[]ŸYŸK€Ÿ\‹»Z[àõ›\àXúÿ⁄ö]ôZH[ô\õôò[»0Ôô\õpÈ0Á⁄YŸ[H[]ŸY»\‹⁄Y\òò\àõZXùà\»ò\›\à\à0Áô\õYŸ\ù[ô»\›ŸXÿX⁄YHò\òô[à[ôõ€ô[à\‹Ÿ[à⁄X⁄ŸZ]\ö[àö[\õãàYHçHÿ][Ÿ‹›]\›Ÿ\ùHŸ\ô[à\ò⁄Y\ŸHŸ^öY[Hÿ\ù[ùô\òô\‹Ÿ\ù[ô»
+äõöX⁄]]€X]\ÿ⁄
+äà]\ÿ⁄[ÿ⁄Ÿ\›Yù»[úÿô\€€ô\ôHõZXùYH[ô[‹ôZ\ÀR€‹[ô»[àŸYòZô[ûõ€ô[à]pÁŸ\ö[à\»[Yò[ô‹»Y\Ÿ\»ãàÇüåçãLLKLL»àÃéL»0≠»ŸYòZô[úôY⁄[€ô[à[ô€‹úÿ\ô[ö€\‹Ÿ[àòX⁄∞Ôù[ô»\àõ⁄Yõ›[ôT[ö›HX\ú^Y\ó‹ô[]]ôWŸ[ôŸ\ó€›ô\õ^XX\ò›\ò]Y‹õŸ‹ô\‹⁄[€ó‹ôY⁄[€úÿò]ô[úõ›]W‹õŸö[\ÿò]ô[ôùY[ÿ€‹›úÀú\ú€€ò[‹õ›]W‹[õö[ôÿúÀùò]ô[ÿ€‹úÿZ\ó‹ö\⁄ÿà
+äöŸZ[ôH]]€X]\ÿ⁄H›]\ÿ[öXù[ô»[\àçHôX]\ôKRQ äãà€⁄õ›\õà\ùŸZ]\ùYHô\ôZ]»ô\›[à‹∞Ôô[ãŸŸ[ô[ã‹õ›[àõ€ô[à[HôZH]È⁄X⁄[ù\úÿ⁄YYX⁄‹õÁŸK]\ŸŸ\∞Ô›]H€‹úÿ\ô[ú∞Ô\ôH
+åŒÃLåJH[ôô]õ‹ûùY›ZX⁄HòZY\à0Ôô\ò[ôX]ô\àXàŸYòZàà[ôX\ò]Y\àXàŸYòZàÀà\»⁄XùŸZ[ôH‹Y[\ãS]ô[T⁄ÿ[Y\ù[ôÀàö]ö[H0Èô[à[à⁄X⁄\ô[àõ€ô[à\ö[[à⁄X⁄ò\ôHô\›H[ôõYÀT⁄X⁄\öZ]ÿô\ôZX⁄K[à[ô[à\‹⁄]ôH0Áô\ô∞ÈH[ù\òõZXô[ãàYH›\õöÿ\ùHôZY›ôXô[à\à]Y\öYù[à‹ù[ôŸYòZàZ[ôH]X[]]]ôKÿ⁄YôúÀH[ô‹ô]ÿXö0Èô⁄YŸHö\⁄Z€ÿ[ûôZYŸHZ]ô\ô∞Ôÿò\ô\àôZXú›Ÿôúõ›]K[ö›[ôù‹ô\Ÿ\ùôH[ô[ôŸY∞Èô\àõYŸ]Y\ãà[ù\ùŸY‹»ôYö[ôX⁄Hö]ö[Hî‹»∞Ôô[à0·ô\ù[ôŸ[à\àôX[[à\ò][ãK‘]õ›Z[[õYŸH[àôY‹ô[ûù[àôZ]Xú›0Èô[à[ô0Èô\õàù\àôZH]]X⁄[H⁄X⁄\öZ]ŸŸ]⁄[õà€›⁄YH]\‹ôZX⁄[ô[Hô\›ôZXú›Ÿôà[à›\úÀàŸZ[ôHôZ]\[ô»Z[ô\àõ€›0ÈôYŸ[àNåKT\ö]0Èà^€\⁄]ôH\ò][ò\ù€‹ö‹Àõ€›0ÈôYŸHõ⁄Yõ›[ôQ\ôZY€ö\›ò\öX[ù[à[ôZ[ôHõÿòXö[\›\ÿ⁄ÿ[XúöY\ùH0Áô\ôò[][›H⁄[ôöX⁄ô\›[ôZ[õ€ààÃéLÀàÇüåçãLLKLL»àÃéLH0≠»⁄X⁄ò\ôHŸYòZô[ûõ€ô[ã[ò[Z\ÿ⁄Hõ›][ùÿZ[ôô\ÿ]ù[ô‹ÀP]\›ŸZX⁄X[∞Ìùô\àõ⁄Yõ›[ôQù[ö›[€ô[àX\ú^Y\ó‹ô[]]ôWŸ[ôŸ\ó€›ô\õ^XX\ò›\ò]Y‹õŸ‹ô\‹⁄[€ó‹ôY⁄[€úÿò]ô[úõ›]W‹õŸö[\ÿò]ô[ôùY[ÿ€‹›úÀú\ú€€ò[‹õ›]W‹[õö[ôÿ[ôúÀùò]ô[ÿ€‹úÿZ\ó‹ö\⁄ÿŸ\∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äà\àçHÿ][ŸÀRQÀàYH€⁄õ›\õãT›\õöÿ\ùHôZY›ù[àYH[ùô\∞Èô\õX⁄[àŸ[QŸYòZô[úôY⁄[€ô[à‹∞ÔãŸŸ[ã‹õ›Z]Ÿ\\ò][à⁄X⁄ò\öŸZ]‹ÿ⁄[\õãXô\àõÿ⁄
+äöŸZ[ôH\úÌõõX⁄JäàŸYòZô[ô∞Èòù[ô»Xö0Èô⁄Y»õ€àÿ⁄YôàŸ\à‹ô]Àà\à‹Y[\àÿ[õàÿ⁄ô[–]\ŸŸ]€ŸŸ[ã‘⁄X⁄\àÈ[é»õ‹úÿ⁄]KôZXú›Ÿôô]\[à[ô]È⁄X⁄\àõY»ô^öYZ[à\»õŸö[Z[ãàô]ŸY›HôX[H\ò][ãH[ô]õ›Z[[ö€€ùZ›HôYZ[ôõ\‹Ÿ[àYHõ›][òô]Ÿ\ù[ô»€›⁄YH⁄\ùÿ⁄YùX⁄HîÀTõ›][é»\»‹ù[ôQŸYòZô[õ]ô[\à‹ùHõZXù[ùô\∞Èô\ùà]Yàô]Y\àôYõ⁄[ô»\›Z[ôHôY‹ô[ûùH[\[ù[ô»Z[ô\à]Yô[ô[à‹Y[\úõ›]HpÌô€X⁄⁄ôHù\ÈõX⁄[àﬁ[ù]\ÿ⁄[àôZXú›Ÿôùô\òúò]X⁄à[à\›\õ⁄Y[ôô[\õàõŸ€õ‹›^öY\ù\à⁄ÿ[H]]‹[›ô]ŸY›H[ô\õö\‹ŸNàŸ[ú€‹ú›][€à[ô›]Y\õX[õàÔôô[àŸ\\ò][ö[ô\àõ‹ö[ô[ô[à‹ô]ÀT›][€ãT⁄⁄[Œ»ù\àôZHôZY[à\ôõ€Ÿ[à⁄\ôYHô]õŸôô[ôHZ[›ôX⁄ŸH[ôŸ\\‹›àYHö\⁄\öYŸHKTŸZ›[ô[ãS[ôÀH[ôòZÿÿ[õŸ⁄Z»õZXù[ùô\∞Èô\ù⁄\ôXô\à[àZ[ô[HŸ]ô[õù[àÿÿ[õô\ãVôZ][Ÿ[]\ŸŸY∞Ôùà\›XôX⁄›[ô»∞Ôàõ›][úõŸö[K€€ùZ›Ÿ]⁄X⁄[ôÀ[\[ù[ôÀŸ[ú€‹ãK‘[›[ùÔôôH[ôÿÿ[ûôZ]õ‹ö[ô[ãàYHõ€›0ÈôYŸHõ⁄Yõ›[ôT\ö]0È
+\úÌõõX⁄HŸYòZô[ú⁄ÿ[KXôŸ\›YùH€‹úÿ\ô[ãR[ù\ûô\[€ãÿYôKQ\›[ò][€ãTö[ôŸH[ôõ€›0ÈôYŸHö\⁄Z€ÀK—ùY[Uõ‹úÿ⁄]JH⁄\ô]\Ÿ∞Ô⁄€X⁄
+äõöX⁄
+äàôX[ú‹ùX⁄à[HçH›]\›Ÿ\ùHõZXô[àZ\àô\›Z[é»YHô]Y[à0·ô\ù[ôŸ[à⁄[ôù[∞È⁄›ãT›[ôö\»ù[HY\ôŸKàÇüåçãLLKLL»\ùŸZ]\ù[ô»òX⁄àÃéH0≠»[ù\öÿ[\ãT\ö]0Èõÿ\ô[ôÀùŸX\€ó‹õŸö[\ÿ[ôÿ[òYŸKòõÿ\ô[ô◊›‹ôX⁄ÿù[à
+äù[YŸ\Ÿ]ù
+äé»õÿ\ô[ôÀú⁄\õÿ\ô[ôÀù‹ôX⁄ÿ[ôõÿ\ô[ôÀúÿ]ôW‹ô\›‹ôXõ€àŸôô[à]Yà
+äùZ[ŸZ\ŸJäãàYHõ⁄Yõ›[ôUZ›Z‹õŸö[H[Yò\‹Ÿ[àåàô\õãH[ôHòZÿ[\ùÿYôô[àZ]‹^öX[ô\ô›[ô‹›ò\öX[ù[ãàŸZ€‹[Hò][YŸYôX⁄HŸ\ô[àòX⁄Z[ô[H[ù\ãT∞Ô⁄ﬁùY»Z]õ‹ö[ô[ô[àÿ⁄Yôú›Ÿ\ù[àõ‹ùŸ\Ÿ]ù»õÿ\ô[ôÀT⁄YYŸHõYpÁŸ[à[à⁄YYÀK“ÿ[\Y€ô[úﬁ\›[YHZ[ãà‹õÁŸH‹òX⁄‹ŸZ›[€ô[à[ôô]ÿX⁄HŸZ›‹ôù[ôH\ö[[àX⁄HZ›\ÿ⁄HZ[úÈôH[ôÌõõô[à\ú›òX⁄⁄YY»Ÿ\0Ôô\ùŸ\ô[ãàZ[àô\ú⁄[€öY\ù\àúõ›‹Ÿ\ãP⁄X⁄‹⁄[ù‹ZX⁄\ù[àZ›]ô[à^Rÿ[\à[ô∞Ôùÿ[\öŸ[õù[ôÀZ[öZ][à[ôô[ù\›[ôõ‹à[HY[ãà
+äëZ[úÿ⁄∞Èö›[ôŒääàYH0ÔúöYŸHŸ[“ÿ\úöY\ôH⁄\ôöX⁄Z]Ÿ\‹ZX⁄\ù»€€\]\à‹Y[›[ôTô\›‹ôH€›⁄YHÈ]X⁄Hõ⁄Yõ›[ôTö\Ÿ[ãH[ô∞ÈŸ[ù][€ú‹ôYŸ[à⁄[ôöX⁄[»XôŸ\ÿ⁄‹‹Ÿ[à]\ŸŸ]⁄Y\Ÿ[ãàYHçHôX]\ôKRQ»õZXô[àõ€›0ÈôY»\ö[[ãàÇüåçãLLKLL»àÃéH0≠»õ⁄Yõ›[ôUZ›ZÀPõÿ\ô[ô»[ô‹òX⁄ÀQ[ù\ôZ[úÿ]àõ⁄Yõ›[ôT\ö]0È[ö[ô\àŸX⁄»õÿ\ô[ôÀäòRQ»€›⁄YHÿ[òYŸKòõÿ\ô[ô◊›‹ôX⁄ÿ‹ô]Àò€€Xò]›òZ[ö[ôÿ[ô‹ô]Àö[öù\ûW⁄X[[ôÿŸ\∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äà\àçHÿ][ŸÀRQÀà]Yà\àãPúò[ò⁄\ôÈûù€⁄õ›\õàŸ\öX⁄]Hô]Y\òô\ôZ]ÿ⁄YùZ]ôXZ›[€ú‹ÿ⁄\‹»ôZ[Hô]ô][àZ[ô\»ÿ⁄\‹‹ŸZ›‹úÀ[ù\ô∞Ô⁄›[ô‹ﬁõ€ô[ãôXZ›[€ô[àôZ[H0ÌúŸ[à]\»òZÿ[\ãX⁄›[ô»[[ã‹[€ò[HY\ò⁄[ôÀTÿ⁄Y[úÿõ€öKZ›\ÿ⁄HZ›[€úÿù]€ú»[ôÿ⁄›0Ìôôõù[ôÀà[ò[\⁄Y\ùH‹^öX[‹òX⁄‹»Ìõõô[àZ[ô[à^Q[ù\öÿ[\à›\ù[é»Z[à⁄YY»X\ö⁄Y\ù\»õ‹ö[ô[ôH‹òX⁄»[»Ÿ\⁄X⁄\ù⁄ôH‹ôY]»Ÿ\àô]]HÔú›X⁄ùH\ûô]YŸ[ãàô\›Z[ô\»‹ô]ÀUô\õ]ù[ô‹ÀK’òZ[ö[ôÀTﬁ\›[HõZXù\à]\›Ÿ\ù[ô‹‹òY»\àZ›\ÿ⁄Hù\›[ô[ö€\⁄]ôHùYò[Ÿõ€ŸHÿ[õà[»€ò\⁄›ôZ€€ú›ùZY\ùŸ\ô[ãà
+äïŸZ]\ö[à[ùõ€›0ÈôY äà⁄[ô\àõ€›0ÈôYŸHõ⁄Yõ›[ôT\ú€€ò[ÿYôô[öÿ][ŸÀZ[à]Y\öYù\»ÿ]ôYÿ[YH∞Ôà]Yô[ôH[ù\ôŸYôX⁄KYH0Ô⁄Ÿ[õ‹ŸH€‹[ô»[\à‹òX⁄ÀK‘ÿ⁄YôúŸZ[ú›YYŸH[ôR€€úŸ\]Y[ûô[à€›⁄YHYHõ‹ùŸ]ù[ô»Z[ô\»ŸZ€‹[[àò][YŸYôX⁄»òX⁄XôŸXúõÿ⁄[ô[Hÿ⁄YôãPõÿ\ô[ôÀàõÿ\ô[ôÀú⁄\õÿ\ô[ôÀù‹ôX⁄ÿ[ôõÿ\ô[ôÀúÿ]ôW‹ô\›‹ôX⁄[ô\⁄[àöX⁄[»õ€›0ÈôYŸHõ⁄Yõ›[ôT\ö]0È]\ŸŸ]⁄Y\Ÿ[é»õÿ\ô[ôÀùX›Xÿ[⁄^õÿ\ô[ôÀú⁄[][][€òõÿ\ô[ôÀùŸX\€ó‹õŸö[\ÿ[ôÿ[òYŸKòõÿ\ô[ô◊›‹ôX⁄ÿõZXô[àZ[ŸZ\ŸKàY\ŸHZ[ú›Yù[ô»ô^öYZ⁄X⁄]Yà[àõÿ⁄öX⁄Ÿ[Y\ô›[àãöX⁄]Yàô\ôZ]»[àXZ[òô\ô∞Ôÿò\ôHù[ö›[€ô[ãàÇüåçãLLLNHà⁄\òZ›\ùŸ\ùH[ôÿ⁄Yôú‹›][€àõ€àõ⁄Yõ›[ô0Ôô\õõ€[Y[éàŸ[ò]HLÃÿ[\ãH[ôçH›][€ú‹[ö›Kà\à‹Y[ò\ôHÿ\]0Èà\úÿ⁄Z[ù[»‹ô]€Z]€YY^Y\òô\Ÿ]ùZ[ôHúôZHŸ]ÈH›\ù›][€à[ôÿ[õà0Ôô\àYHõ‹ö[ô[ôH‹ô]€ÿô\ôõ0È⁄Hô\úŸ]ùŸ\ô[ãàŸZ[ôH€ﬁöX[[àòZ]ÀŸZ[ôH\ò[[H›][€ú€YX⁄[öZ»Ÿ\àÿ]ôYÿ[Y\Àà⁄\òX›\ãò€€Xò]‹⁄[ùÿ[ô⁄\òX›\ãú›][€ó‹⁄[ùÿô]ù[YŸ\Ÿ]ù»YH0ÔúöYŸ[àåŒHôX]\ôKRQ»ôZ[[àZôH›]\ÿô]Ÿ\ù[ôÀàÇüåçãLLLNHàÃçMH0≠»€⁄õ›\õãP⁄\òZ›\ôY]‹àõ‹àÿ[\Y€ô[ú›\ùõ⁄Yõ›[ôT\ö]0È0Ôô\ú∞Ôùà⁄\òX›\ãú›\ù‹ÿ‹ôY[ò[ô⁄\òX›\ãò›\›€W‹⁄\€ò[YXù[à
+äù[YŸ\Ÿ]ù
+äã⁄\òX›\ãú‹ùòZ]ÿ
+äùZ[ŸZ\ŸJäà
+‹ù∞È»à[ô»ŸZ]\ö[à]ö[\äKà€⁄õ›\õà\∞Ìôôõô]ô]YHÿ[\Y€ô[ô\ò⁄0ÈYôHZ]‹ù∞Èÿ\]0ÈúÀH[ôÿ⁄Yôú€ò[Y[ãò[YY\ùYHZ[ôÿXô[à[ô0Ôô\õö[[]YHY[ù]0È[àZ[ô[àõ€HRHŸ]ô[õù[à]YûôZ]ù\›[ôàô\ùYúÀK€ﬁöX[H[ôô\ùY⁄ŸZ]ÿ]\›ÿZ€›⁄YHÿ]ôYÿ[Y\\ú⁄\›[ùHõŸö[H⁄[ôŸZ]\ö[àöX⁄[\[Y[ùY\ùàYH0ÔúöYŸ[àåŒÿ][ŸÀRQ»õZXô[à⁄ôH›]\Èô\ù[ôÀàÇüåçãLLLNHàÃçL»0≠»ò[[KPùYŸYôôZ›[ô]\ÿõ[ô[àòX⁄ÿ[\ô[ôHõ⁄Yõ›[ôT\ö]0ÈŸ\∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äà\àçHô\›Z[ô[àÿ][ŸÀRQÀà\àŸZpÁŸHò[[Xõ]à⁄\ôù\àôZH]È⁄X⁄Z[ôŸ[Z]][Hò[[KQ[ô[ôõY»[HùY»\»[ô‹ôZYô[ô[àÿ⁄Yôú»X\ö⁄Y\ùöX⁄]\ÿ⁄[ôZHôZY[àÿ⁄Yôô[ãà\»Ÿ]õŸôô[ôHÿ⁄Yôà\ö0ÈZ[ô[àŸ]ÌöõX⁄[ã⁄ÿ[[à€€ùZ›ù[öŸ[à]\»[HôZ[àö\›Y[[àôYôô\ô\ôZY€ö\À⁄ôHù\ÈõX⁄Hÿ⁄Y[úÿô\ôX⁄ù[ô»Ÿ\àÿ[\õŸÀQ\Zÿ]à\àŸ\\ò]HYôôZ›U[Y\à0ÈYùòX⁄ÿ[\ô[ôHŸZ]\ã€Ÿ\‹»ò[[KH[ôôYôô\ò[ö[X][€ô[à]\ÿõ[ô[ã]X⁄Ÿ[õàYH⁄[][][€úﬁôZ]›[›ZàÇüåçãLLLNHò[KR[ù\ûô\[€àŸYŸ[à‹ôZ\Ÿ[ôHöY[H[ôõ€›0ÈôYŸ\àõ€‹›õ⁄Yõ›[ôT\ö]0È0Ôô\ú∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äà∞ÔàYHõ‹ö[ô[ô[àçHÿ][ŸÀRQÀà€⁄õ›\õà0È‹›Z›]öY\ùHõ€‹›Tÿ⁄0ÔôH]X⁄[ù\àŸZ›[ô[àô\›Y[ô»ŸZ]\õ]Yô[à[ôõ€›0ÈôY»ô\òúò]X⁄[é»Z›\ÿ⁄H⁄X⁄\öZ]ÿXòú∞Ô⁄HõZXô[àô\›Z[ãàôZ[Hò[[Y[à⁄\ôôZH]]X⁄ôZ[ô[à[ôô]ŸY›[àŸY€ô\õàZ[ôHõ‹ò]\ÿô\ôX⁄ô]H€€\⁄[€ú‹‹⁄][€à[ú›[HZ[ô\»ôYH⁄[][][€úŸZ[öZ]õ›Y\ô[ô[àõ[öŸ[ú[ö›»[ôŸ\›]Y\ù»YHò[[XXú⁄X⁄õZXùö\»ù[H€€ùZ›\ö[[ãàôZH[ô‹ÿ[HôZ[ô[àöY[[àõZXùYHõ[öŸ[ò[ôõYÀSŸ⁄Z»\ö[[ãZàöX⁄[ô‹›ôZ›‹à\›[õô\ö[àZ[ô\»[ôõY‹»›Xö[àYHô\›Z[ôHò[[KTÿ⁄Y[úÿô\ôX⁄ù[ô»õZXù[ùô\∞Èô\ùàÇüåçãLLLNHàÃçLH0≠»úõ€ùÿ[ô[ãõ^õ⁄ôX›‹à[ôô\X]\ãTôXò[[òŸHõ⁄Yõ›[ôT\ö]0ÈŸ\∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äà∞ÔàYHçHÿ][ŸÀRQÀàô\X]\àZ»Hô\ù\úÿX⁄ù[àKÕHÿ⁄[K“0Ô[úÿ⁄Y[àõ»ÿ⁄\‹Œ»Z»Rx†$’íH⁄ÿ[Y\ô[à[ù‹ôX⁄[ôàZ[àÿ⁄YôùŸZ]\àô]Y\õZ][ùÿ⁄ZY[HçH»\õ]XùŸ[YZ[úÿ[YHúõ€ùÿ[ô[à[ôŸZ]\ö[à[òXö0Èô⁄YŸHÿYôô[ãP€€€›€úÀàõ^õ⁄ôX›‹àZ»x†$’íH\ôÈûùZ[ôHÿ⁄[‹öY[ùY\ùHúõ€ùÿYôôHZ]ZYŸ[ô[Hö\›Y[[àYôôZ›[ôúôZYÿXô[à[àéÿ⁄YôúÀR\ô⁄[ùR€€ôöY›\ò][€ô[ãàZ›Zÿô]Ÿ\ù[ô»ô\∞Ô⁄‹⁄X⁄Y›YH]È⁄X⁄\ò⁄[àô]Y\õZ]Z›ôY‹ô[ûùHÿ⁄\‹Ÿúô\]Y[ûé»ÿ⁄Y[ú›ò\öX[ù[à⁄\öŸ[à]X⁄[Hò][Zÿ[\ãà€€Xò]ôö\ôWÿ€€ùõ€õZXùô]›\‹›[ô\ú»
+öX⁄õ⁄Yõ›[ô»€›ò\⁄Y\ùHô]Y\õZ]R[\[ŸJK€€Xò]ùŸX\€óŸö\ôXZ[ŸZ\ŸH
+KàKàŸZ[ôHõ€›0ÈôYŸH][ö][€ú‹\ú⁄\›[ûäK⁄\ùŸX\€ó‹õ€\ÿ[YŸ\Ÿ]ùàYH\›∞ÈH∞Ôàÿ[ô[ãô\X]\ãUŸ\ùH[ô\ô⁄[ù»⁄[ô[àYHôXXú⁄X⁄Y›[àYX⁄[öZŸ[à[ôŸ\\‹›àÇüåçãLLLNHàÃçL0≠»[Hÿ⁄Yôú⁄€€\€ô[ù[à[HY[[ŸKX]ÿ\ôH[ô\ô⁄YK⁄Y[\‹»ò[[YKôZÿ⁄\‹ÀUYYôHõ⁄Yõ›[ôT\ö]0È€€ùõ€Y\ùà
+äöŸZ[ôH›]\Èô\ù[ô äà\àõ‹ö[ô[ô[àÿ][ŸÀRQÀàYHô\›Z[ô[à€⁄õ›\õãSZÀR€€\€ô[ù[à]\»[Hÿ[õ€ãRÿ][Ÿ»Ÿ\ô[à[HîQY[ÿ[]ÿ⁄[K“0Ô[ùŸ\ù[ã[ùöYXà[ôŸ[ú€‹ô[à€€ôöY›\öY\òò\ãàYHŸ[YZ[úÿ[YHZ\›[ô‹ÿ]\›Ÿ\ù[ô»ô[õùÿ[\òô]öYXà
+[ùöYXãÿ⁄[KÿYôô[ãŸ[ú€‹ô[ãòZ›‹äHõ€à[ô\›öYX\òôZ]
+[ùöYXãŸ[ú€‹ô[ãòZ›‹ãZ[ö[ôÀK–ô\ô›[ô‹€[Ÿ[
+Kà0Áô\ú∞Ô›[ô»\›\õ]Xù»Z[àùH⁄\àZ›]ô\àÿ[\ùô\òúò]X⁄∞Ôù[Hõ‹ö[ô[ô[àÿ[\ãT⁄[][]‹à]\õZ[ö\›\ÿ⁄ùHôZ]ŸZ[YŸ[HÿYôô[ãHŸ\àõ€›0ÈôYŸ[H[ô\ô⁄YX]\Ÿò[àYHŸ\\ò]H[ô\›öYKPô]öYXúÿ\ù⁄\ô[HÿY›]ÿ[›[Y\ù»Z[ôH]YûôZ]ÿ⁄[[ô»∞ÔàZ[ö[ôÀK–ô\ô›[ô‹ÀTﬁô[ô[à\›ŸZ[àô\›[ôZ[Y\Ÿ\»ãà›\ö»Ÿ\[ûô\ùHùY‹ò[[Y[àô[∞ÌùYŸ[àŸZ[ôHÿ⁄[KŸ[õàYHŸ\ÿ⁄0Èù[àZYŸ[ùô\õ\›HZﬁô\Xô[⁄[ôàôZÿ⁄0Ô‹ŸHôZ[[àZ[ôHô[ùöY\ùHëVöY[[öYH[ôŸ\ô[àö\›Y[0Ôô\ã›[ù\à[Hÿ⁄YôàŸ^ôZX⁄ô]»ôYôô\úôYŸ[àõZXô[à[ùô\∞Èô\ùàŸZ[àô]Y\àõ⁄Yõ›[ôT‹ù[ôŸZ[ôHô\∞Èô\ù[à›]\⁄Ÿ[õù[ôŸ[ãàÇüåçãLLLNàÃçH0≠»öYXùŸ\öŸKê‘ÀöX⁄[ô‹ÿXö0Èô⁄YŸH0Ô[ú[ûô\ù[ô»[ôö]ö[HõX⁄R“Hõ⁄Yõ›[ôT\ö]0ÈŸ\∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äà\àçHÿ][ŸÀRQÀàô\›Z[ôH€⁄õ›\õãUöYXùŸ\ö‹‹›Yô[àZ»x†$’íHŸ\ô[à∞Ôà‹Y[\à[ôî‹»]Yà›\õöÿ\ùK[àZ[ö[ôÀK–ô\ô›[ô‹Ÿô[\õà[ô[Hÿ[\à]YàõYŸŸ\ÿ⁄⁄[ôY⁄ŸZ][ôê‘ÀQôZ[ô»[ôŸ]Ÿ[ô]»\àúòX⁄\à\ö0ÈZ[ôHõ€[òò\⁄Y\ùH‹ù[ôŸ\ÿ⁄⁄[ôY⁄ŸZ]õ€àéH⁄ÿ[⁄[Hÿ[\à[ôNMH]Yà\à›\õöÿ\ùKàZ[àŸ\\ò]\à0Ô[ú[ûô\ù[ô‹‹€›Z]ùYÀX⁄ÀôZY[àŸZ][àŸ\àù[ô[\ÿ⁄]àô\ùZ[Mx†$ÕL	Hÿ⁄]òùYŸ]ôH›YôH]YàYHŸ]õŸôô[ô[àöX⁄[ôŸ[à[ôZ[ô\ùù\à0Ô[ãRTÿ⁄Y[àòX⁄ÿ⁄[\ò⁄úùX⁄»›Xúﬁ\›[]ôYôô\àôZ[[àZàZYŸ[ô\»ò[[ò⁄[ôÀàîQY[HÈ[àöYXùŸ\ö»[ô[ûô\ù[ô»Ÿ\\ò]àYHô\›Z[ôHõX⁄[ùÿ⁄ZY[ô»ù]ù]È⁄X⁄Hô]ÿYôõù[ôÀZ[ô[ã0Ô[ûù\›[ôYŸ‹ô\‹⁄]ö]0È[ôŸY€ô\ö\ÿ⁄H›0ÈöŸH∞ÔàúòX⁄\ãZ[ô\à[ôô\ô›[ô‹‹ÿ⁄YôôN»ŸY∞Èô]Hÿ⁄YôôHÌõõô[àŸZ]\ö[àõYZ[ãàŸZ[àNåKT‹ùZ[ô\àù\ÈõX⁄[àõ⁄Yõ›[ôSYX⁄[öZÀZ\à[úÿô\€€ô\ôH€€Xò]ôõYX[ô€€Xò]ùŸX\€óŸö\ôX⁄ôHô]YH›]\›Ÿ\ù[ôŒ»ô]YHôY‹ô\‹⁄[€ú›\›»€›⁄YHò[YY\ù[ô»\àõ‹ö[ô[ô[à]X[]0ÈŸ‹ô[ûô[à\ôÈûô[à[àô]öY]Àà\ôÈûù[ô»NKåLéà\»]]€X]\ÿ⁄Hõ€‹›[ô»ù]ùù\àõÿ⁄Z[ô[àôX[[àŸY€ô\ö\ÿ⁄[àôZX⁄ŸZ][ùõ‹ùZ[Ÿ\àZ[à⁄[õùõ€\»ô\‹⁄][€öY\ù[ô‹Ÿô[ú›\àÈô[ô\»]\ÿYôô[ãP€€€›€úŒ»ôZ[Hò[[Y[à⁄\ôõ€‹›∞Ôà[à[ô[ôõY»]YôŸ\‹\ùàYHÿYôô[ô⁄›ö[à[ô\»Z›Y[HõY€X[∞Ìùô\àŸ\ô[àŸ]ô[õù[ôŸ^ôZY›à\à‹òYö\ÿ⁄Hò[[Z[ôZÿ]‹àôZX⁄ô]ÿ⁄[öŸHùYÀUô\ôX⁄[ô‹Ÿúõ€ù[àÈô[ô\»[ôõY‹»[ôZ[ô[à›\ûô[àôYôô\òõ]àôZHX⁄\à€€\⁄[€ãàŸZ[ôHù\ÈõX⁄Hõ⁄Yõ›[ôQôX]\ôKRQ[ôŸZ[ôH›]\Èô\ù[ôÀà\ôÈûù[ô»NKåLéàùY‹[ûô\ù[ô»∞Ìúô\ùô]›\‹›\»ò[[Y[ãYH“H›]Y\ùô]õ‹ûùY›õ[öŸ[à[à[ôù]ù[àõ‹ö[ô[ô[àõ€‹›Èô[ô\»ö[ò[[à[ôõY‹Àà\àÿ⁄Y[à›ZY›Z]\à]È⁄X⁄[à[õ∞È\ù[ô‹ŸŸ\ÿ⁄⁄[ôY⁄ŸZ]ŸZ]X⁄HôYôô\àô\ù\úÿX⁄[àù\ÈõX⁄L	Kà\⁄\ÿ⁄Ÿ\ÿ⁄]Y\ùH\›\õ⁄Y[à[ô‹òX⁄›Z[H\ö[[àZ[àö][Zô\»ö\⁄\öYŸ[àÿ⁄Y[úÀŸ\ÿ⁄]Y\ùHZ[ô[àõZXô[à[ùô\∞Èô\ùàÇüåçãLLLNàÃçà0≠»ô\ô›[ô‹⁄ÿ[\Y€ôNà‹⁄][€ú⁄€€ù[ùZ]0Èÿ⁄\ZŸ[úôZX⁄ŸZ]H[ôZ[ö[ôÀQ]ô[ùQôYYòX⁄»õ⁄Yõ›[ôT\ö]0ÈŸ\∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äãàYHõ›ùYòZ›[€ô[àZ›X[\⁄Y\ô[à\»ô\›Z[ôH‹òX⁄Ÿô[⁄ôH∞Ô⁄‹Ÿ]ù[ô»\àÿ⁄Yôú‹⁄][€à]Yà[à]\Ÿÿ[ôŒ»ôZHŸ]Èù[àô\ô›[ô‹‹ôX⁄[à⁄\ô\»ô\›Z[ôHô[Z›X[\⁄Y\ùà\àô\ô›[ô‹ÀQ‹ôZYöZŸ[àô[∞ÌùY›ô]ù0Ìò⁄›[ú»ÃåH[ùô\õù[ô»ù[H]ò\ö\›[à[ôôZY›ôZHùH‹õÁŸ[HXú›[ôZ[ô[à[ôõY⁄[ùŸZ\Ààö\⁄Z€Ÿ[ùÿ⁄ZY[ôŸ[àôZ[HZ[ö[ô»ôZYŸ[àZ[ôH]Yô[ôHô\ò\òôZ][ô‹ÿ[ûôZYŸH[ôŸYŸXô[ô[ôò[»[àô\ôZ]»ô\›Z[ô[àﬁ\›[KSô]\›\ùP€›[ù›€é»ŸY\àZ[ö[ôÀQ\ôŸXõö\€Ÿ⁄Z»õÿ⁄ò][Zÿ[\ãQ[ù\úŸZ[Ÿ\ô[àô\∞Èô\ùàÿ[òYŸKô\›ô\‹◊‹ô\ÿ›YXõZXù
+äùZ[ŸZ\ŸJäé»YHçHõ⁄Yõ›[ôRQ»õZXô[à[ùô\∞Èô\ùàÇüåçãLLLNàÃçH0≠»Ÿ][ô‹ÀSY[∞Ô[ô∞Ô⁄⁄ŸZàù[H]\Y[∞Ôõ⁄Yõ›[ôT\ö]0ÈŸ\∞ÔùàŸZ[ôH›]\Èô\ù[ôÀà\àŸ][ô‹ÀTÿ⁄[\à⁄\ô[à›\õöÿ\ù[ãH[ô[ô][ò[ú⁄X⁄]\»[Hÿô\ô[àôX⁄[àZ›[€úÿô\ôZX⁄ô\õY›»\»Ÿ][ô‹ÀT[ô[\ö0ÈZ[ôH∞Ô⁄⁄ŸZàù[H]\Y[∞ÔZ]ÿ]Xô\ô[HXòò]H\àÿ[\Y€ô[ò[ú⁄X⁄[ô\»]Y[ŸY[ú›\Àà]\‹ÿ⁄YpÁ€X⁄€⁄õ›\õãURKK”Y[∞Ôò]öYÿ][€ãŸZ[ôHô]YHõ⁄Yõ›[ôQôX]\ôKRQàÇüåçãLLLM»[ô‹öYôú‹\‹ÿYŸ[à[àX⁄[à\›\õ⁄Y[ôô[\õàò]ã‘›Y\ö[ôÀR€‹úôZ›\à⁄ôHô]YH“KTÿ⁄X⁄àZ[àô\òö[ôX⁄\à\›\õ⁄Y[ãUŸY‹[ö›]õ‹úò[ô»õ‹à⁄ÿ[\àòYX[\àXú›Á›[ôÀàúõ€ùÿYôô[àù]ô[àZ[ô[àX⁄[à[õ∞È\ù[ô‹⁄›\úÀ›][õô\ö[àZô\àôZX⁄ŸZ]H]Y\öYùŸZ]X⁄ùH‹ôZ\Ÿ[é»‹òö]X[∞Ìùô\à∞Ôà[ô\ôHÿYôô[à\ôõ‹ô\õàZ[ôHúôZYHÿ⁄\‹€[öYKà[ô‹öYôú‹\‹ÿYŸ[àô\⁄]ô[àZ[ô[à›Xö[[àŸ[öY[[ö›[ù\à[HŸY€ô\ã\àõ€à\àô\›Z[ô[à\›\õ⁄Y[ãSò]öYÿ][€à[ôŸYòZô[à⁄\ôàŸZ[ôH0·ô\ù[ô»[àõ⁄ôZ›[Kô]Y\õZ]HŸ\àÿ⁄Y[òô\ôX⁄ù[ôÀàÇüåçãLLLM»€⁄õ›\õà\›\õ⁄Y[ãRÿ[\ãR“KòZ[›[à[ôô\X]\ãQ\ú›[[ô»õ‹ö[ô[ôHõ›][ô∞Ôù[ô»\ö0È›Xö[[àŸY€ô\ãVöY[[ö›[ôô\òö[ôX⁄H[]ŸY‹[ö›HŸYŸ[à⁄ÿ[H[ô‹‹ÿ⁄ZYô[à]YàX⁄[à\›\õ⁄Y[öÿ\ù[ãàúõ€ù[ÿYôô[àöX⁄[à⁄X⁄Èô[ô\‹ÿYŸ[à[ô\›[ûùô\ô‹∞Ì∞ÁŸ\ù[ô»ŸZ]\à]Yà[àŸY€ô\ãÈô[ôê‘»YHõYÿòZàŸ]ô[õù€‹úöY⁄Y\ùàòZ[›[ãTô\Ÿ\ùöY\ù[ô»[ù∞È»YHôY›[0ÈôHÿYôô[õYŸ[ùŸ\ù[ô»ô\∞Ô⁄‹⁄X⁄Y›ôXô[à»]X⁄›\ûôúö\›YŸHZ[ûô[ôYôô\ãU⁄\ö›[ôÀàZ[àô\X]\ãRÿ[\úÿ⁄\‹»ôZY›öY\àŸ\›Yôô[H[ò]ö[€]HõX⁄][à[ôZ[ô[àö[€][àö\€X]\ÿ⁄[àZ[úÿ⁄Y»⁄ôHù\ÈõX⁄[àÿ[Y\^KTÿ⁄Y[ãàŸZ[àŸZ]\ô\»ÿ[\ú›]Y\ù[ô‹‹ﬁ\›[H[ûùYŸY∞Ô›»õ⁄Yõ›[ôT\ö]0È‹›]\»[ùô\∞Èô\ùàÇüåçãLLLM»€⁄õ›\õàúõ€ùTô\X]\ãTÿ⁄Y[úÿò[[òŸH
+äíŸZ[ôHŸZ]\ôHõ⁄Yõ›[ôT›]\Èô\ù[ôÀääà\àúõ€ùô\X]\à\ö0È0Ôô\à[àÿ[õ€ö\ÿ⁄[àÿYôô[öÿ][Ÿ»∞ÔàZ»x†$’íHô]ŸZ[»[öY\ù[àò]]ô[àÿ⁄[H[ô0Ô[úÿ⁄Y[à
+Z»NàHõ»ôYôô\ã›]äN»YHõ⁄Ÿ\ùH∞ÔàöX⁄Rÿ[\õù]ù[ô»Ÿ\ô[à[ù‹ôX⁄[ô[ôŸ[∞È\ù[öY\ùàôZX⁄ŸZ]Kô]Y\ù⁄[öŸ[[ô[òXö0Èô⁄YŸHY^ôZ][àõZXô[à[ùô\∞Èô\ùXô[ú€»YH0ÔúöYŸ[àÿYôô[ôò[Z[Y[ãàYHô]›\‹›HXùŸZX⁄[ô»ôZH€€Xò]ôö\ôWÿ€€ùõ€õZXùô\›Z[ãà\àZÀRKTô\X]\à][Z][‹ô]\ÿ⁄Hÿ⁄[K“0Ô[ãQ»õ»\ô⁄[ùôZHYX[\àôYôô\ú][›KàÇüåçãLLLM»€⁄õ›\õàŸX⁄»\ô⁄[ùÀúõ€ùô\X]\à[ô[òXö0Èô⁄YŸHô]Y\ú›]Y\ù[ô»õ⁄Yõ›[ôT\ö]0Èô]›\‹›ŸpÈô\ùà€€Xò]ôö\ôWÿ€€ùõ€\›
+äòô]›\‹›[ô\ú äà
+ŸZ[ôHŸ[YZ[úÿ[YH[\[ÿôY‹ô[ûù[ôÀ€€ô\õà[òXö0Èô⁄YŸ\à€€€›€àôHÿYôôJKà[Héÿ⁄Yôùò\öX[ù[à\ö[[àùŸZHúõ€ùKùŸZHúôZ]ŸZ]KH[ôùŸZHÕå0¨U[ö]ô\úÿ[0ÈôKYHôZYH\Ÿ\à[ôòZŸ][àù[\‹Ÿ[é»ô\X]\àZ[úÿ⁄YpÁ€X⁄ZYŸ[ú›0ÈôYŸ\àô]Y\ãK–]Yúò[ö\›X[\⁄Y\ù[ô»\ôÈûùàYHõ‹ö[ô[ôHÿYôô[õYŸX[ò[\ŸHô]Ÿ\ù]\⁄‹ô]HôZX⁄ŸZ][à›]Ÿ[Z][\àôZX⁄ŸZ]Kà€€Xò]ùŸX\€óŸö\ôXõZXù
+äùZ[ŸZ\ŸJäãH\ú⁄\›[ùH][ö][€ã—[ô\ô⁄Y[[Z]»ŸZ]\ö[àöX⁄õ€›0ÈôY»[YŸ\Ÿ]ù⁄[ôàô\›Z[ôHõ⁄Yõ›[ôQù[ö›[€úÀRQ»[ùô\∞Èô\ù»YH0·ô\ù[ôŸ[à⁄[ô€⁄õ›\õã\‹^öYö\ÿ⁄[ôô[∞ÌùYŸ[à‹Y[K–ò[[òŸXXõòZYKàÇüåçãLLLMààÃåŒ0≠»€⁄õ›\õãUÿYôô[ôYôôZ›H
+X⁄ÿYôô[ôò[Z[Y[äHõ⁄Yõ›[ôT\ö]0È0Ôô\ú∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äãàYHX⁄€⁄õ›\õãUÿYôô[ôò[Z[Y[à\ö[[à]\‹ÿ⁄YpÁ€X⁄ô]YHõYÀK‘ÿ⁄\‹ÀH[ôZ[úÿ⁄Yÿ[ö[X][€ô[ã\ù[ù\àYHŸ]ô[õù[à[€ô[ãQYôôZ›K\»òZ[›[ãSòX⁄€0Ô[à[ôYH⁄YXô[àôZ[àö\›Y[[à]]ÿÿ[õõ€ãUòXŸ\ãàÿ[\ò]Yõ0Ìú›[ôÀôZX⁄ŸZ][ãôYôô\ò⁄[òŸ[ã][ö][€ãô]Y\úò]Kÿ⁄[H[ô0Ô[úÿ⁄Y[àõZXô[à[à\à‹Y[Ÿ⁄Z»[ùô\∞Èô\ùàYHÿYôô[ôò[Z[YH⁄\ô∞ÔàYHö\›Y[HôYôô\ûù[‹ôù[ô»[H€ò\⁄›0Ôô\ôŸXô[ãàY\»\›Z[ôH€⁄õ›\õã\‹^öYö\ÿ⁄H∞ÈŸ[ù][€à⁄ôHô]YHõ⁄Yõ›[ôQôX]\ôKRQ»€€Xò]ùŸX\€óŸö\ôXõZXù
+äùZ[ŸZ\ŸJäã⁄\ùŸX\€ó‹õ€\ÿõZXù
+äù[YŸ\Ÿ]ù
+äãàYHô\úÿ⁄YXù[ô»\à›òZKZ[ô[ãH[ôÿ⁄Yôòô[]X⁄[ô‹ÀVôZX⁄[õŸ⁄Z»[à€Z[ô\ôHô[ô\ô\à0Èô\ùŸZ[ôHôX]\ôKPô]Ÿ\ù[ôÀàÇüåçãLLLLôY[ô›[ô‹ÿXö0Èô⁄YŸHÿ[\ú0ÈôH[ôÿ[\õŸ»õ⁄Yõ›[ôT\ö]0È0Ôô\ú∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äãà\úõ›ŸöYù\ùŸZ]\ù[àÿ[\ú[à[H⁄›ö[ã‘\Ÿ[ãŸYYXô\›[[]HôZZ[ôõ€ŸH∞Ôà[ö]X[HKÕTŸZ›[ô[ãP[ò[\ŸKTŸZ›[ô[ãRÿY[ûã€Ÿõ‹ùYŸH[\[ù[ô»òX⁄ÿ⁄[\ò⁄úùX⁄[ôX\ÿ⁄[ô[õ\ÿò\ôHÿ[\ù[[Y]öYHZ]RKQ^‹ùàõ€Ÿ\ÿ⁄ö]Nàõ€›0ÈôYŸH⁄›ö[ãU[ù\ú0ÈôH[ôô\õŸ^öY\òò\ôHX\‹Ÿ[ãPò[[ò⁄[ô‹ÀàÇüåçãLLLLTîì’—íQï›\ùY[∞Ô»îQY[õ⁄Yõ›[ôT›\ùÿ‹ôY[à[àúÀ›ZKÿ⁄\òX›\ãöúÿ[ô›[Kò‹‹ÿŸ\∞Ôùà[ö‹ÿ∞ÔôYŸHò]öYÿ][€ã[ö€Hõ0È⁄[ã€€[ô\àŸ[Z›[€úÿZﬁô[ù‹öY⁄[ò[[ù\ô‹ù[ô\‹Ÿ]À›ZK‹›\ùÿ‹ôY[ãXòX⁄Ÿ‹õ›[ôùŸXúà\úõ›ŸöYù0Ìôôõô]ôZ[Hõ€›Z[à]\Y[∞Ô∞Ôù0Ôô\àÿ[\Y€ô[ú‹Y[[à\»ö\⁄\öYŸH€⁄õ›\õãT‹Y[[ôöY]]Z[à⁄ÿ[\»ùŸZKT‹Y[\ãQY[]Yàò\⁄\»\»ô\›Z[ô[à›ò]Y⁄YZÿ[\ô\Ààÿ[\Y€ô[ùô\ùÿ[[ô»[ô‹Y[›0ÈôH⁄[ô⁄X⁄ò\àXZ›]öY\ùHŸZ[ôH\ú⁄\›[ûàõ‹ö[ô[à\›àY[∞ÔP\‹Ÿ]]\‹»ö[∞ÈàŸ\\ò]0Ôô\õõ€[Y[àŸ\ô[ãàÇüåçãLLLLÿ[\ú›ò]Y⁄YH[ô€€\€ô[ù[ûöY[Hõ⁄Yõ›[ôT\ö]0È0Ôô\ú∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äãà€⁄õ›\õà\ùŸZ]\ùÿYôô[òò\⁄Y\ùK[HöY\àŸZ›[ô[àô\úŸ]ùHX⁄TŸZ›[ô[ãRÿ[\ú0ÈôH[Húõ€ùK–òX⁄ÿõ‹ôK‘›]Y\òõ‹ôTôZX⁄ŸZ][òô]Ÿ\ù[ô»[ô[ùö\⁄Y\òò\ôH0ÔK]\[ùöYXà[ôòZ›‹ú›òZàòX⁄ô\ú›0Ìúù[H]\[ùöYXàŸZ[àÿ⁄Xãê‘ÀQôZ[ô»õZXùpÌô€X⁄»ô\ú›0Ìúù\àòZ›‹àÿ[õàŸZ[ôHòZ›‹ù[ù\ú›0Ôù[ô»YZàZ\›[ãà‹^öX[öY[HŸ\ô[à\ú›òX⁄ÿ⁄[Xòò]HŸ]õŸôô[ãöYXùŸ\öŸHù\àõ€àŸZ]K“X⁄Àà€€Xò]ùŸX\€óŸö\ôXõZXùZ[ŸZ\ŸKàÇüåçãLLLL›[ô\ôUÿYôô[ú0ÈôH∞Ôàéÿ⁄YôôHõ⁄Yõ›[ôT\ö]0È0Ôô\ú∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äãà[Hé€⁄õ›\õãTÿ⁄Yôú›ò\öX[ù[àYö[öY\ô[à\àî””àúõ€ùTòZ[›[à
+å0¨
+KôHZ[ôHòX⁄ÿõ‹ôH[ô›]Y\òõ‹ôPúôZ]ŸZ]H
+L0¨
+H[ôZ[ô[à\Ÿ\ù\õH
+Õå0¨
+N»⁄YXô[à]õ›Z[[à\ö[[àù\ÈõX⁄Z[ô[à[ö›ÿYôô[ú]à
+Õå0¨
+KàZ[òò]H[ôÿ⁄\‹›⁄[öŸ[Ÿ[[à\ò⁄[àî””ãR\ô⁄[ùSYX⁄[ö\€]\Œ»ù\à\‹Ÿ[ôH›\ù\ùÿYôô[à⁄[ôõ‹ö[ú›[Y\ùàYHôZ[ú‹⁄][€öY\ù[ô»[à[àô]ŸZ[YŸ[à‹ö]\»õZXù[HY]‹à0Ôô\ú∞Ôòò\ãàÇüåçãLLLLÿYôô[ãR\ô⁄[ù»[HY]‹à[ôŸ\ôùR€€\]Xö[]0Èõ⁄Yõ›[ôT\ö]0ÈŸ\∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äãà€⁄õ›\õãTÿ⁄YôúÀRî””ú»⁄[ôù[àYH]]‹ö]]]ôH‹ù[ôYŸH∞ÔàÿYôô[ãT€›À\õ]XùH[€ùYŸZ€\‹Ÿ[à[ôX^[X[Hô]Y\ù⁄[öŸ[à\à\ô⁄[ùQY]‹àÿ[õà‹⁄][€ãöX⁄[ôÀ⁄[öŸ[[ô\õ]XùH€\‹Ÿ[àÿ[XúöY\ô[é»Ÿ\ôù[ôŸXõ›H[ôZ[òò]H∞Ôô[àYH]È⁄X⁄[àZ[òò]\0ÈôKÿ[\úõ⁄ôZ›[€àù]ùî””ãS[Z]ÀY\ôHÿYôô[ú€›»ô\úÿ⁄YXô[àŸZ[ôHpÔô[ôŸ[ãàô\›Z[ôHî””ú»⁄ôH^^ö]H\õ]Xõö\€\›HôZ[[àõ‹õ0ÈYöY»Zàö\⁄\öYŸ\»€€\]Xõ\»ô\ö[[àö\»ù\àô]Zÿ[XúöY\ù[ôÀà€€Xò]ùŸX\€óŸö\ôXõZXùZ[ŸZ\ŸKàÇüåçãLLLLàÃN0≠»›ò]Y⁄Y\[ù[ô»[Hò][Zÿ[\àõ⁄Yõ›[ôT\ö]0ÈŸ\∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äãà€⁄õ›\õãYZYŸ[ôH›ò]Y⁄\ÿ⁄Hÿ[\ú[ù[ôŒà‹Y[\ãH[ôîÀRÿ[\úŸZ]Hô]\ùZ[[àô]ÿYôõù[ôÀÿ⁄[K“0Ô[õYŸKôZX⁄ŸZ]KŸ\ÿ⁄⁄[ôY⁄ŸZ][ôŸ[ôY⁄ŸZ][à[òXö0Èô⁄YŸ[àX⁄ŸZÔôYŸ[àûZ€[àZ]öY\àŸZ›[ô[à\Ÿ[ùô\úÿ]ãàô\›Z[ôH0ÈôHŸ\ô[àZ]ŸX⁄Ÿ[\›\ô\ŸHô]õ‹ûùY›»õY‹›]Y\ù[ô»∞ÔùYHŸ]ÈHúõ€ùKúôZ]ŸZ][ãK\›[ûãHŸ\àZ[ô[ú›ò]Y⁄YH€€ù[ùZY\õX⁄]\Àà€€Xò]ùŸX\€óŸö\ôXõZXùZ[ŸZ\ŸH[ô€€Xò]ôõYX[YŸ\Ÿ]ùàŸZ[ôHô]YHõ⁄Yõ›[ôQôX]\ôKRQàÇüåçãLLLLàÃN»0≠»Z›\ÿ⁄HúôZ]ŸZ][ãT⁄X⁄\öZ][ôòZ[›[ãTô\Ÿ\ùôHõ⁄Yõ›[ôT\ö]0ÈŸ\∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äãà€⁄õ›\õã\‹^öYö\ÿ⁄H€‹úôZ›\éàúôZ]ŸZ][ú›]Y\ù[ô»0Ôô\úÿ⁄ôZXùYH[úÿ⁄YpÁŸ[ôHZ[ô[ãK[ô\õö\ÀH[ôò[ôô\õYZY[ô»öX⁄YZãàôZHõYZ[ô[àöY[[à⁄ôHÿ⁄[Hÿ[õàZ[ôHŸ[Y[ôHòZ[›[à∞Ôà[à‹0È\ô[à[ô‹›ôX⁄Ÿ[úÿ⁄\‹»ù\∞Ô⁄ŸŸZ[[àŸ\ô[ã€€[ôŸHÔûô\ôHÿYôô[àõÿ⁄YôôZ›]à⁄\öŸ[é»ôY‹ô\‹⁄[€ú›\›»∞ÔàôZYHô\ö[[ú›ŸZ\Ÿ[à\ôÈûùà€€Xò]ùŸX\€óŸö\ôXõZXùZ[ŸZ\ŸK€€Xò]ôõYXõZXù[YŸ\Ÿ]ùàY\»\›õÿ⁄ŸZ[ôHõ€›0ÈôY»]\ŸŸXò]]HZ›\ÿ⁄Hÿ[\ãR“KàÇüåçãLLLLõ⁄Yõ›[ôô]Y\õZ]R[\[ŸH[ôZ›\ÿ⁄HÿYôô[õ[€ùYŸ[à€€Xò]ôö\ôWÿ€€ùõ€Ÿôô[à8°§à
+äù[YŸ\Ÿ]ù
+äéàŸ[YZ[úÿ[YHÿ⁄YôùŸZ]Hô]Y\õZ]R[\[ŸKŸ\]Y[ûöY[\»Y[ãúôZYH]\›ÿZ\úŸ[ô[àô\ô∞Ôÿò\ô[àÿYôôH[ôZ[ô\›ÿ⁄\‹ÿXú›[ôôZHŸZ]\ö[àZYŸ[ô\àYô][õY^ôZ]à€€Xò]ùŸX\€óŸö\ôXõZXù
+äùZ[ŸZ\ŸJäà
+ŸZ[ôH\ú⁄\›[ùH][ö][€ú›ô\ùÿ[[ô»[ôŸZ[ôHõ€›0ÈôYŸHÿ[\ãQ[ô\ô⁄YpÔô\õ\›[ô Kàô]YH€⁄õ›\õã\‹^öYö\ÿ⁄Hô\›Húõ€ùH[ôòX⁄ÿõ‹ôK‘›]Y\òõ‹ôTÿ⁄\‹›⁄[öŸ[X⁄HÿYôô[ö\ô⁄[ù»[\àéÿ⁄Yôùò\öX[ù[ã[ôŸ[[ö›H⁄[ô]\ÿ⁄HŸ\ÿ⁄‹‹ŸK[öŸ[ôHòZŸ][ã[ôŸ\\‹›HòZ[›[ãK–]]⁄ÿ[õ€ô[òò[[òŸKZ›\ÿ⁄H]\‹öX⁄[ô»ôZY\àÿ⁄YôúÀP]]‹[›[à[ôXôŸ]ô[õùHô]Y\õZ]T€ò\⁄›ÀàÇüåçãLLLLò][Zÿ[\à\ŸHPà8†$»[ù\úŸZ[\⁄Z»õ⁄Yõ›[ôT\ö]0ÈŸ\∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äãà\àZ[õX[YŸH€€Xò]Q‹ôZYöZŸ[ùô\ú›X⁄€›⁄YHYHô\›Z[ôHÿ⁄[H[ôôYôô\ò⁄[òŸHõZXô[à[ùô\∞Èô\ùàòX⁄\ôõ€‹ôZX⁄[HZŸ[àöYZZ[ôH⁄[ôH\»ŸZ[Z[ãŸZ[‹[õù[ô»0Ôô\ù∞È›€ZX⁄‹õÁŸH[ùŸYŸ[ôŸ\Ÿ]ùH[\[ŸHôZHŸZ]\õ]Yô[ô\à∞È⁄Z][ôZ[àô\ô∞Ôÿò\ô\àòZ›‹ú›òZ\ö0ÌöYHZ[ö€Ÿ\ÿ⁄⁄[ôY⁄ŸZ]»ôZÿ⁄0ÈŸH€‹[àöX⁄à‹Y[\ã”îÀUô\ö[[à[ô€ò\⁄›»⁄[ôﬁ[[Y]ö\ÿ⁄àù\à\à€⁄õ›\õãTò][Zÿ[\à⁄\ô\ùŸZ]\ùöX⁄\»õ⁄Yõ›[ôSZ\‹⁄[€úÿô\ô›[ô‹‹ﬁ\›[KàÇüåçãLLLLò][Zÿ[\à\ŸHH8†$»Ÿ[YZ[úÿ[YHô]ŸY›[ô‹›Ÿ\ùH[ô∞È⁄Z]õ⁄Yõ›[ôT\ö]0ÈŸ\∞Ôùà
+äöŸZ[ôH›]\Èô\ù[ô äãàÿ[\òô]ŸY›[ô‹›Ÿ\ùHŸ\ô[à∞Ôà‹Y[\ã”î»]\»[\Ÿ[ô[àÿ⁄Yôú›\XôŸ[Z]]»YH\⁄Zÿ[\ÿ⁄Hÿ[\òô]ŸY›[ô»ù]ùZ[ôHŸ\‹ZX⁄\ùHŸ\ÿ⁄⁄[ôY⁄ŸZ]‹öX⁄[ôÀYHôZ[HôZ[àöX⁄€Ÿõ‹ùõ›Y\ùà€€\⁄[€úŸ0È\ù[ôÀòZ›‹ú‹\úôH[ô€ò\⁄›Ÿ\ô[à€€ú⁄\›[ùZ›X[\⁄Y\ùà€€Xò]ôõYXõZXù[YŸ\Ÿ]ù»€€Xò]ùŸX\€óŸö\ôXõZXùZ[ŸZ\ŸKà€⁄õ›\õãYZYŸ[ôH\⁄Zÿ[\ÿ⁄H‹ù[ôYŸH∞ÔàùZÔôùYŸHÿYôô[ù⁄[öŸ[[ô‹ô]ÀK’Ÿ\ôùõ€öKàÇüåçãLLLHZŸ]0≠»€€Xò]‹ò\H[ôõÿ\ô[ô»ôZHÿ⁄[ÿ[õàôY\»ÿ⁄Yôàõ»ŸYôX⁄Ÿ[ò]HZ[ô[à‹ôZYöZŸ[ùô\ú›X⁄ôZH0Ìò⁄›[ú»LH[ùô\õù[ô»[ù\õôZY[éà\ôõ€‹›ÿZúÿ⁄Z[õX⁄ŸZ]Ã	HôZHõ€\à0ÔK[ôX\à]Yàå	Hö\»MH	H0ÔKàZ\‹Ÿ\ôõ€»ôZY›ZŸ[à[ôXúò[\é»\ôõ€»€‹[YHÿ⁄YôôKôY[ô][àò][Zÿ[\à[ô∞Ôùù[HZ›\ÿ⁄[à[ù\öÿ[\ãàî‹»[ô[àﬁ[[Y]ö\ÿ⁄\à‹Y[\àô\ùZYY›ŸYŸ[àîÀQ[ù\ò[ô‹öYôôKà\úÌõõX⁄H]\‹∞Ô›[ô»⁄\ôù\àòX⁄Ÿ]€€õô[ô[H[ù\öÿ[\à\òô]]][ô[H‹ô]ÀR[ùô[ù\àôY⁄\›öY\ùöX⁄ôZHŸ]ÌöõX⁄[àò][Zÿ[\ú⁄YYŸ[ãàô]YHôY‹ô\‹⁄[€ú›\›ÀàŸZ[ôH0·ô\ù[ô»[àô\›Z[ô[àÿ⁄Yôú⁄\ô⁄[ùÀàÇüåçãLLLHZŸ]»0≠»ÿ⁄\\⁄ZÀQôZ[úÿ⁄Yôàõ⁄Yõ›[ôT\ö]0È0Ôô\ú∞ÔùàŸZ[ôH›]\Èô\ù[ôÀàZŸ]PÀTÿ⁄\ô]ŸY›[ô»ô\ùŸ[ô]ô\›H⁄[][][€úÀUZ[ÿ⁄ö]H∞Ôà›Xö[\ô\»ô\ö[[àôZHÿ⁄ÿ[öŸ[ô\àúò[Y\ò]N»YHôZ[ô»\»ÿ⁄Ÿ\ô[à]ò\ö\›[àõ€›ŸZ[ô\àô]ŸY›[ô‹‹öX⁄[ô»ô\û∞ÌôŸ\ù›]€Ÿõ‹ùZ[ûù\ò\›[ãàôY‹ô\‹⁄[€ú›\›ô\ô€ZX⁄ò\öXXõH[ô€€ú›[ùHôZ]ÿ⁄ö]KàÇüåçãLLLHZŸ]à0≠»‹ôZYöZŸ[à[ôÿ⁄\ŸZ[õ⁄Yõ›[ôT\ö]0ÈŸ\∞Ôùàÿ[òYŸKô\›ô\‹◊‹ô\ÿ›YXõZXùZ[ŸZ\ŸN»òX⁄Xúÿ⁄\[õòZYH›\ù]\à‹ôZYöZŸ[àZ]⁄X⁄ò\ô[H[ôõY»õ€HZYŸ[ô[à[›[ù\à]ò\ö\›ôZ€€[]∞È⁄Z]\»õ^XõHŸZ[ôXY⁄Y\ù]Yà›\ùô[ã‹[õù[ô»[ôúô[\Ÿ[ãà\à⁄ÿ[H]\›ö]ô\õ[ô›ôZYHòZûô]YŸH[H^]Pô\ôZX⁄YHõ›]Hù\àŸ\ôù›\ù]\ú›òX⁄X[ùY[[Hô\õ\‹Ÿ[ãàô\›Z[ôHÿ⁄Yôú⁄\ô⁄[ù»[ùô\∞Èô\ùàŸZ[ôH›]\Èô\ù[ô»\àõ⁄Yõ›[ôQôX]\ôKSX]ö^àÇüåçãLLLHZŸ]H0≠»õ›ùYãR[úﬁô[öY\ù[ôÀÿ⁄Yôú⁄\ô⁄[ù»[ôÿ\ù[ãP]\›ö]Hõ⁄Yõ›[ôT\ö]0ÈŸ\∞Ôùàÿ[òYŸKô\›ô\‹◊‹ô\ÿ›YXõZXùZ[ŸZ\ŸN»õ›ùYôXY€õ‹ŸH\ûô]Y›Z[ô[à⁄X⁄ò\ô[àô\û∞ÌôŸ\ù[àÿÿ[ãŸY∞Èÿ⁄Hõ›ùYôHÌõõô[àùHZ›\ÿ⁄[Hõÿ\ô[ô»∞Ôô[à[ô‹ôY]»Ÿ\ô[àòX⁄[ô[Z\›[ô»\ôZ›[ôŸ^ôZY›à]ò\ö\›[àù]ô[à\‹Ÿ[ôHõ‹ö[ô[ôHÿ⁄Yôú‹‹ö]\Œ»ôY\àôY⁄\›öY\ùHÿ⁄Yôú›\\ö0ÈôZ[ôHòZ›‹ú›òZH[ô‹ôZYöZŸ[ãS[€ùYŸ\[ö›K⁄ôHô\›Z[ôH\ô⁄[ù»ùHô\∞Èô\õãà⁄ÿ[Hô\ô›[ô‹ÀH[ôZ[ö[ôÀRÿ\ù[à\ö[[àZ[ô[àX\ö⁄Y\ù[à]\›ö]‹[ö›»ÿ[\ãQõX⁄\ôõ€›ù\à[àZ[ô[HX\ö⁄Y\ù[à[ö›à\àXúÿ⁄\]YùòY»›\ù]YH›\õöÿ\ù[ãTôZ\ŸH\ú›[H⁄ÿ[[à]\Ÿÿ[ôÀà‹ôZYöZŸ[ãTŸZ[\⁄Z»õZXùZŸ]é»ŸZ[ôH›]\Èô\ù[ô»\àõ⁄Yõ›[ôQôX]\ôKSX]ö^àÇüåçãLLLHXY€õ‹ŸXù]€à∞Ôàõ›ùYô\ôZY€ö\‹ŸHõ⁄Yõ›[ôT\ö]0ÈŸ\∞ÔùàŸZ[ôH›]\Èô\ù[ôÀà€⁄õ›\õãPô\ô›[ô‹€ÿô\ôõ0È⁄Hô\ò\òôZ]]XY€õ‹ŸKõ›ô\\ò]\ãXúÿ⁄\[à[ô]òZ›ZY\ù[ô»€€ú⁄\›[ù0Ôô\à⁄[ù\ô›€òZ][ù\òù[ô[ô\à\ôZY€ö\›ŸZ]\ôÿXôK[Z]⁄ÿ[Hﬁô[ô[ôZ[ôÿXô[à[àZ[úÿ]àöX⁄0Ôô\õYŸ\õãàÿ[òYŸKô\›ô\‹◊‹ô\ÿ›YXõZXùZ[ŸZ\ŸKàÇüåçãLLLHàÃMÕ»0≠»õ›ùYãT\ö]0È[ôôZ]Ÿ\›]Y\ùHŸZ›‹ãQ]ô[ù»õ⁄Yõ›[ôT\ö]0ÈŸ\∞Ôùàÿ[òYŸKô\›ô\‹◊‹ô\ÿ›YXõZXù
+äùZ[ŸZ\ŸJäãHõ›à\ùŸZ]\ù[àÿ⁄Y[úõŸö[[ã‹ô]ÀQXY€õ‹ŸK\⁄\ÿ⁄\àXúÿ⁄\òZùù\àŸ\ôù]\ﬁòZ[ô»ôZH0Áô\ôÿXôH[ôîÀTô][ô‹ÿXúÿ⁄0Ô‹Ÿ[àõÿ⁄öX⁄[Hõ⁄Yõ›[ôQZ[úÿ]ùò\öX[ù[à[ô[ùY‹ò][€ô[àòX⁄Ÿ]⁄Y\Ÿ[à⁄[ô»ÿ[òYŸKú‹X⁄X[Ÿ]ô[ùÿõZXù
+äù[YŸ\Ÿ]ù
+äãà‹Y[\à\ö[[àZ[ôH[õòZYKH[ôôX\òôZ][ô‹Ÿúö\›[òX⁄ô\úÿ⁄⁄[ô[à[ùõ€›0ÈôYŸH⁄Y€ò[H]\»\à‹Y[\öÿ\ùH[ôŸ\ô[àîÀTÿ[òYŸ\õàúôZYŸYŸXô[ãàYH\ùŸZ]\ù[ô»ô]öYôùŸZ[ôH[ô\ô[àõ⁄Yõ›[ôQôX]\ôKRQŒ»ŸZ[ôH›]\Èô\ù[ôÀà⁄YZH\›À‹ÿ[òYŸKŸ\›ô\‹À\ô\ÿ›YK\\ö]Kù\›ò⁄úÿ[ô\›À‹ÿ[òYŸK‹ŸX›‹ã\ÿ[òYŸKY]ô[ùÀù\›ò⁄úÿàÇü][Hã·ô\ù[ô»\ôŸXõö\»üKKKKKKKKKHKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK|ﬂù}∂âûÀk∫wµÁBôYH⁄\ùÿ⁄YùX⁄H\ûòùX⁄[ô»ö[ô]ŸZ]\ö[à[HîÀSZ[ö[ôÀTŸ\ùöXŸH›]Çë\àô]YHõY]€€Xò]U\›UXà0Èô\ùŸZ[ôH\›‹ö\ÿ⁄[àôX]\ôKRQ»[ôŸZ[ôBíÿ[\Y€ô[õŸ⁄ZŒ»ô\›HîU\›ô\Ÿ]»[ùò[[ãúôZYHY[HõZXô[à\ö[[ãÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLNJNà⁄X⁄\öZ]Ÿõ⁄ô[ãTõ›][ô»[à\›\õ⁄Y[ôô[\õÇÇääíŸZ[ôH›]\Èô\ù[ô äà[à[à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀÇëYHô\›Z[ôH⁄X⁄\öZ]Ÿõ⁄ôH[ù]õ›Z[[úõ›][àù\ÈõX⁄[Bò[ô\ôHÿ⁄YôôH[ô0Ôô\ú∞Ôùõÿ⁄⁄Y\ùHŸY‹[ö›H\õô]]àÈô[ôZ[ô\¬ôZ[ôŸXô]][àÿ[\ô\»⁄\ôZôH\⁄\ÿ⁄H‹⁄][€à[»ö]ö[\à€€Y\Çòô\ôZ]Ÿ\›[€Ÿô\õà⁄YHöX⁄Ÿ[ú›\àÿ[\ùZ[ôZY\à\›Çë\à€€ûô\‹⁄[€ú‹Ÿ[ú€‹à[ôYHôY⁄\›öY\ù[ô»[Yÿ[[àXòò]\»õZXô[Çù[ùô\∞Èô\ùàY\»\ùŸZ]\ùŸZ[ôHZ[ö[ôÀHŸ\àô\ô›[ô‹ÿ\òôZ][à\àõ⁄ôKÇÇï⁄X⁄YŒàYHŸ\\ò]K]Y\öYùHõ⁄ô[ö[ùY‹ò][€à[àô\ô›[ô‹ÀH[ôï‹òX⁄ŸŸXöY][à[ô\ô[à\ú›[[ô»Èô[ô\»ÿ[\ô\»\›õÿ⁄Ÿôô[é¬ôY\Ÿ\ààX⁄›ù\à\»ô\›Z[ôH\›\õ⁄Y[ôô[SÿöôZ›XãÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLNJNà⁄X⁄\öZ]Ÿõ⁄ôH[àô\ô›[ô‹ÀH[ô‹òX⁄⁄ÿ\ù[ÇÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀÇëYH€€ûô\‹⁄[€úÀT⁄X⁄\öZ]Ÿõ⁄ôH\›ù[à]X⁄[àô\ô›[ô‹ÀH[ô‹òX⁄⁄ÿ\ù[Çò[»ZYŸ[ôH]õ›Z[[ö[ú›[ûàZ]\ú⁄\›[ù[H›\úﬁù\›[ôZ[ôŸXù[ô[ãÇî⁄YHô\ùŸ[ô]YHŸ[YZ[úÿ[YHîÀUŸYŸö[ô[ôÀô\∞Ô⁄‹⁄X⁄Y›€€YH‹òX⁄‹ÀîŸZ›[€ô[à[ôö]ö[Hÿ⁄YôôH[ôõZXù[H⁄ÿ[[àîS›ô\õ^H⁄X⁄ò\ãÇê]X⁄YHô\›Z[ôH\›\õ⁄Y[ôô[Qõ⁄ôH⁄\ô[HîS›ô\õ^HŸ^ôZX⁄ô]ÇëYHô\ô›[ô‹Ÿõ⁄ôH⁄\ô[»\⁄\ÿ⁄\à[òô]Z[Y›\à€€Y\à[àYBíÿ[\ú⁄[][][€à0Ôô\ôŸXô[ãàYHô\›Z[ô[àôYŸ[àù\àôY⁄\›öY\ù[ô»[ôî‹\úù[ô»úô[Y\à‹òX⁄ÿ[ú‹∞Ô⁄HõZXô[à[ùô\∞Èô\ùàŸZ[ôHô\ôÿò]KHŸ\Çêô\ô›[ô‹ÿ\òôZ][àŸ\ô[àõ€à\àõ⁄ôH]\ŸŸY∞ÔùÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLNJNà–ÀNÀTéQõ⁄ô[ú‹ö]BÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀàYBî⁄X⁄\öZ]Ÿõ⁄ôH[à⁄ÿ[[àô\ôÿò]KH[ô‹òX⁄⁄ÿ\ù[àô\ùŸ[ô]ô]ùô\»Z]Ÿ[YYô\ùHò[ú‹\ô[ùH–ÀNÀTéPö[[ú›[H\àö\⁄\öYŸ[ÇôŸ^ôZX⁄ô][àŸX⁄ŸX⁄ÀT⁄[›Y]Kà\»‹ö]H⁄\ô]Yàçàö[ÿ⁄\õ\^[ë\ò⁄Y\‹Ÿ\àŸ^ôZX⁄ô][ôôZ⁄X⁄[òXö0Èô⁄Y»õ€H›\ú»€€ù[ùZY\õX⁄õZ]Z[ô\à[YôZ[ô»[HôZHŸZ›[ô[ãàYHŸ[YZ[úÿ[YHôZX⁄[ôù[ö›[€Çù⁄\ô€›€⁄[àõ‹õX[[àﬁô[ô[à[»]X⁄[HîTﬁô[ô[õ^Y\àô\ùŸ[ô]Çí€€\⁄[€úŸ‹∞Ì∞ÁŸKò]öYÿ][€à[ô€€ûô\‹⁄[€ú‹ôYŸ[àõZXô[à[ùô\∞Èô\ùÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLNJNàõ⁄ô[ãT\ôõ‹õX[òŸH[ôZ›]ôH⁄X⁄\öZ]ÇääíŸZ[ôH0·ô\ù[ô äà[à[à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀàõ⁄ô[Çòô\ôX⁄ô[à€€\⁄[€ú‹õ›][àô]ùZ]Z[ô[HôY‹ô[ûù[à]õ›Z[[ú[ô\à[ôù⁄YY\ö€[àõÿ⁄⁄Y\ùH[ôõ0ÔŸHöX⁄õ»ö[àô\ôZ]»ô\›X⁄H‹òX⁄Ÿô[\ÇúŸ]ô[à]õ›Z[[à⁄ôHŸ[Y[ôHÿ\ùHõ‹ùà[òô\ôX⁄Y›Hô\ô›[ô‹›ô\ú›X⁄BòôZHúô[Y[à‹òX⁄⁄€€ûô\‹⁄[€ô[àŸ\ô[àôZHŸ[ú€‹ô\ôò\‹›[ô»0Ôô\à\»õ‹ö[ô[ôBîôX⁄‹ôY⁄\›\àŸ[Y[]»YHô\ô›[ô»Ÿ[ú›õZXùŸ\‹\úùàõ⁄ô[à›X⁄[Çú⁄X⁄ò\ôH\ò][àŸ[ú››0ÈôYÀ∞È\õà⁄X⁄Zô[à[ô›\ù[àôZ[H\úôZX⁄[Çô\àÿ[\ô\›[ûàZ[ôHô\›Z[ôHîÀRÿ[\òôYŸY€ù[ôÀàYH‹òX⁄Ÿô[ﬁô[ôHù]ùõù[à]X⁄ôX[H⁄ÿ[H\ò][ö€€ùZ›H[ôô[ô\ùY\ŸH⁄YH[ô\ôHî‹ÀÇÇëYHò]]ôHùŸZZÿ[\ãQ[ô⁄[ôH\õ]XùZ›Y[öX⁄YH€ZX⁄ôZ]YŸH]YõòZYBôZ[ô\»ô\ôZ]»È\ô[ô[à\ò][à[»ö][à\ôZ›[àÿ[\ùZ[ôZY\ãàYBëõ⁄ôHô\ôõ€›€€⁄H€€ùZ›Kÿ[õà\»Ÿ\\ò]HY[Xô\àöX⁄∞Ôô\õôZY[é»Z[à\ûù›[ôŸ[ô\àYZú\ùZY[öÿ[\àÔôHYHÿ[\ò]]‹ö]0Èùô\õ]ô[à[ôô[∞ÌùY›Z[ôHZYŸ[ôH\ùŸZ]\ù[ô»\àÿ[\ãQ[ô⁄[ôKÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLNJNà⁄X⁄\öZ]Ÿõ⁄ôKÿ[\úﬁ[ò⁄õ€ö]0È[ôõ€€BÇääíŸZ[ôH0·ô\ù[ô äà[à[à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀà∞ÔàZ›]ôBìîÀH[ô‹Y[\ôY[H0Ôô\õö[[]YH⁄X⁄\öZ]Ÿõ⁄ôHYHX⁄Bíÿ[\ú‹⁄][€à]\»\àô\›Z[ô[àîRÿ[\ò]]‹ö]0ÈàZàŸ\\ò]\Çî]õ›Z[[ò[ùöYXà]\⁄Y\ù€€[ôŸHYHõ⁄ôHÿ[\ùZ[ôZY\à\›Çë‹[Ÿ^ôZX⁄ô]Hõ⁄ô[öÌúú\à[ô€€Y\àŸ\ô[à[HZ[ôŸXô]][Çíÿ[\à[ù\ô∞Ô⁄›»\àò]]ôHÿ[\ãTô[ô\ô\àô\ùŸ[ô]\»–ÀNÀTéPö[Çî‹ö]Y‹∞Ì∞ÁŸH[ôõ›][€àŸ\ô[àZ][HŸ[YZ[úÿ[Y[àÿ[\öÿ[Y\ò^õ€€Bòô\ôX⁄ô]àŸZ[ôH0·ô\ù[ô»[àôYôô\õŸ⁄ZÀÿ[\òô\ôX⁄ù[ô»Ÿ\Çí€€ûô\‹⁄[€ú‹ôYŸ[ãÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLNJNàõ⁄ô[ú∞Ô›[ôÀ∞Ô[Y\ö€€\⁄[€ãôYôô\ãUëñÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀÇî⁄X⁄\öZ]Ÿõ⁄ô[à\ö[[à[à[[àZ›]ô[àÿYôô[ãR\ô⁄[ù»Z»RRKîÿ⁄[Z»RRH[ô0ÔHZ»RRKà€Z[ôH‹ŸH∞Ô[Y\à›ÁŸ[à\⁄\ÿ⁄Z]ô[Hõ⁄ô[úÿ⁄[ù\ÿ[[Y[à[ôŸ\ô[àXôŸ[[ö›»\»ö\⁄\öYŸHõ›][ô¬ù[H‹∞Ì∞ÁŸ\ôH\›\õ⁄Y[àõZXù[ùô\∞Èô\ùàZ[à⁄X⁄ò\ô\àõ0È[X⁄\Çîÿ⁄[ö[ô»Z]Z[ô[H›\ûô[à€€ùZ›[\[»⁄\ô]Yà\à⁄ÿ[[àÿ\ùBù[ô[àò]]ô[àÈ\ô[à[ôŸ^ôZY›àYHZYŸ[úõ›][€àô]∞È›X⁄ŸZ›[ô[ãÇìîÀUôYôô\ãUëñŸ\ô[àõ»ôYôô\öŸ[õù[ô»ù\àZ[õX[\ôò\‹›[ôòX⁄öZô\à[ûôZYŸ^ôZ][ùô\õù›]]YàôY\àô[ô\ãR]\ò][€àô]HùH›\ù[ãÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLNJNà⁄X⁄\öZ]Ÿõ⁄ôH€Z[ô\à[ôÿ⁄[ôYôô\à⁄X⁄ò\ÇÇääíŸZ[ôH›]\Èô\ù[ô äà\›‹ö\ÿ⁄\àõ⁄Yõ›[ôQôX]\ôKRQÀàYHõ⁄ôH⁄\ôöô]ùZ]N›]çà^[àôZHõ‹õX[õ€€H\ôŸ\›[»[à\àò]]ô[Çíÿ[\ò[ú⁄X⁄ô\ùŸ[ô]⁄YH[òXö0Èô⁄Y»õ€HùY‹ù[ôHYYŸ[ô[àÿ⁄Yôú›\ô\»]XYò]\ÿ⁄HŸZ][ùô\ö0Èö\»\»–ÀNÀTéT‹ö]\ÀàYHZYŸ[úõ›][€Çòô]∞È›MàŸZ›[ô[àôH[YôZ[ôÀàZ›]ôHÿ⁄[ôYôô\àŸ\ô[à[»›\ûõXöYŸKò]\‹öX⁄[ô‹›[òXö0Èô⁄YŸH[ô\ô⁄YKP\ò‹»[õZ][ò\à]Yà[Hõ⁄ô[úÿ⁄[ôŸ^ôZX⁄ô]€›€⁄Èô[ôîÀRÈ\ô[à[»]X⁄[à\ôZ›[HîàXôŸ\ÿ⁄‹‹Ÿ[ôBíÈ\ôHôZX⁄ô[àŸZ[ôH[HZ[ôŸYúõ‹ô[ô[àÿ[\ú€ò\⁄›ô\òõYXô[ô[à\Ÿ\ãîõ⁄ôZ›[KòZ›‹ùÔôôHŸ\à‹ôZYöZŸ[ú›òZ[àYZãà[àôX[\àÿ[\ú\⁄ZÀê]\‹∞Ô›[ôÀÿ⁄Y[úÿô\ôX⁄ù[ô»[ô]õ›Z[[õŸ⁄Z»0Èô\ù⁄X⁄öX⁄ÀÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLNJNàZ[ö[ôÀUôYôô\ã›]Xà[ôô\ú›0Ìúù[ô‹ÀUëñ
+àÃÕÃäBÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀÇë\àZ[ö[ôÀS\Ÿ\àöYôùôZH[úôYŸ[pÈ0Á⁄YŸ[à\›\õ⁄Y[à‹\ÿ⁄ŸZ]\à[õô[é»YBùõ‹ö[ô[ôH^òZ›[€ú‹⁄[][][€àõZXù[ùô\∞Èô\ùàôZH‹õÁŸ[Hõ€€HŸ\ô[ÇëZ[úÿ⁄YŸù[öŸ[à[ôò[ú‹\ô[ùH›]Xú\ùZŸ[‹∞Ì∞ÁŸ\à\ôŸ\›[à[Hò]]ô[Çîî[ô[à⁄ÿ[[àîÀQŸYôX⁄[à€€[Y[àYHô\›Z[ô[ãõ€à\à0Ô[ö[ùY‹ö]0ÈòXö0Èô⁄YŸ[àò]X⁄K—ô]Y\ú\ùZŸ[]X⁄ôZHõ⁄ô[àù[HZ[úÿ]ãàYZú›YöYŸBñô\ú›0Ìúù[ô‹ÀUëñ\ûô]YŸ[àZ[ô[à›\ûô[àõ]ãŸZ›[ô0ÈôHX⁄]\ÿú∞Ô⁄H[ôï∞Ô[Y\ôúòY€Y[ùKà\»[ô[⁄X⁄]\‹ÿ⁄YpÁ€X⁄[Hö\›Y[H\ôÈûù[ôŸ[é¬ùŸY\àÿYôô[ãH[ôôYôô\òô\ôX⁄ù[ô»õÿ⁄îÀU⁄\ùÿ⁄Yùò]öYÿ][€àŸ\Çíÿ[\Y€ô[ãT‹ZX⁄\ôõ‹õX]0Èô\õà⁄X⁄ÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLå
+Nàô\ùŸ\ùò\ôHÿ[\ù‹òX⁄‹»
+àÃÕÃ BÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀÇëôZH[öŸ[[Y][\ÿ⁄H—U‹òX⁄ŸŸ[€Y]öY[à
+Z[ô\ãúòX⁄\ã]õ›Z[HZ]òXôŸ\ö\‹Ÿ[ô[àõ0ÔŸ[äH\ôÈûô[àYHŸ[YZ[úÿ[YHÿ[\ãH[ôô\ô›[ô‹Ÿ\ú›[[ôÀÇêôZHô\ú›0Ìúù[àÿ⁄Yôô[à[àZ[ôŸXô]][àô\ô›[ô‹Ÿô[RÈ\ô[à\ûô]Y›\Çíÿ[\òXúÿ⁄\‹»Z[à\⁄\ÿ⁄\»[ô\ò⁄‹Y[\à⁄YHî‹»ô\ùŸ\ùò\ô\¬òÿ[òYŸU‹ôX⁄ÿSÿöôZ›Z]ùY∞ÈY»ùYŸ]⁄Y\Ÿ[ô\àõ‹õKàYHùYò[ÿ]\›ÿZö0Èô›öX⁄õ€Hÿ⁄Yôú›\XãàYHö\›X[\⁄Y\ù[ô»\úŸ]ù[àô\ú›0Ìúù[Çîÿ⁄Yôú‹‹ö]HÈô[ô\à^‹⁄[€ãÇÇääêô]›\‹›Hô\›0Ô⁄ŸNääàîÀYŸYŸ[ãSîÀRÈ\ôH]pÁŸ\ö[àZ›]ô\àô\ô›[ô‹Ÿô[\ãìZ[ô[ôô[RÈ\ôH[ôô[0Ôô\ô‹ôZYô[ôHÿ\ôY\ãT\ú⁄\›[ûàŸ[ô\öY\ù\Çîÿ⁄Yôú›‹òX⁄‹»ŸZ0Ìúô[àõÿ⁄öX⁄ùHY\Ÿ[HãàŸZ[ôH0·ô\ù[ô»[ÇïôYôô\òô\ôX⁄ù[ôÀ⁄\ùÿ⁄Yù‹⁄[][][€àŸ\àÿ[\úÿ⁄Y[ú€Ÿ⁄ZÀÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLå
+Nàõ€›0ÈôYŸ\ô\àÿ[\ù‹òX⁄ÀSXô[úﬁûZ€\»[ô€€\Z›H\ôŸXõö\ÿ[ûôZYŸBÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀÇñô\ú›0ÌúùHÿ⁄YôôH\ûô]YŸ[àô]ù[òXö0Èô⁄Y»õ€à\à\ú‹∞Ôô€X⁄[àÿ⁄Yôú⁄€\‹ŸBôZ[ôHõ€àôZH\⁄\ÿ⁄[ãô\ùŸ\ùò\ô[à‹òX⁄›ò\öX[ù[ãà\à‹òX⁄ÿô\›[ô⁄\ôöôHŸZ›‹õ‹ùŸZ[[à[ô0Ôô\àÿ\ôY\ãP⁄X⁄‹⁄[ù»Ÿ[Y[ã]X⁄òX⁄ìîÀYŸYŸ[ãSîÀQŸYôX⁄[à[ôÈ\ô[à[àZ[ô[ôô[\õãàYHŸ[YZ[úÿ[YHô\ô›[ô‹ÿ[ú⁄X⁄öÿ[õàY\ŸH‹òX⁄‹»ôX\òôZ][é»[HZ[ô[ôô[⁄[ô⁄YHù\ÈõX⁄⁄X⁄ò\ãÇëYHö\⁄\öYŸ[à€€\][à⁄YYÀK”öYY\õYŸKS›ô\õ^\»›\ô[à\ò⁄Z[ôBö€Z[ôH›]\€Y[[ô»ôX⁄»[ù[à\úŸ]ùà^‹⁄[€úŸ\ú›[[ôŸ[àõZXô[ÇõZ[ô\›[ú»]ÿHãàŸZ›[ô[à⁄X⁄ò\ãô]õ‹àZ[ôHõ›Ÿ[ôYŸH∞Ô⁄⁄ŸZÇûù\à›\õöÿ\ùH]\ŸŸY∞Ôù⁄\ôàÿ[\ú\⁄Z»[ôÿ⁄Y[ú›Ÿ\ùHõZXô[à€ZX⁄ÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLå
+NàîU\›ò]öYÿ][€àÈô[ô\»Y[¬ÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀÇëYHŸ\\ò]H]úÃKK—õY]€€Xò]P]\›ÿZZ\›H⁄\ôôZ[H›\ù\»ò]]ô[à]úÃKQY[¬ò]\ŸŸXõ[ô][ô\ú›òX⁄[Hù\∞Ô⁄⁄ŸZô[à[àYHY[€€ôöY›\ò][€à⁄YY\Çò[ôŸ^ôZY›àYHîTﬁô[ôHù]ù[àõ€›0ÈôY»ô\òõZXô[ô[àöY]‹‹ù›]ôZ[ôHô\›HXãR0ÌöHõ€àå»Xûù^öYZ[ãàYHô\ôX⁄ù[ô»ô\∞Ô⁄‹⁄X⁄Y›YBô€ÿò[Hﬁ\›[Z€€ú€€H[ôô\ö[ô\ùù\ÈõX⁄Hÿ‹õ€ô\ôZX⁄H]Yà[BìÿòûKP€€ùZ[ô\ãàÿ[\ú\⁄ZÀ“Kÿ[\öÿ[Y\òKÿYôô[à[ôõY]€€Xò]U\›Ÿ⁄Z¬òõZXô[à[ùô\∞Èô\ùÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLå
+Nàÿ[\ù‹òX⁄‹»[ö€X⁄ÿò\à[ôõ›Y\ô[ôÇääíŸZ[ôH›]\Èô\ù[ô äà\›‹ö\ÿ⁄\àôX]\ôKRQÀÇíÿ[\ù‹òX⁄‹»ô\⁄]ô[àù[à]\›Èò\ôH]P\ôX\»[à\àZ[ô[ôô[ÿ\ùKÇëZ[à€X⁄»X\ö⁄Y\ù\»‹òX⁄»[ôôZY›ŸZ[ôHô\ùŸ\ùò\ô[àõ⁄›ŸôôKò[ú›]Z[ôH[ö›ò]öYÿ][€à]\ﬁù[0ÌúŸ[ãàYHZ›]ôHÿ\ùHôZX⁄ô][Çê]\›ÿZö[ôŒ»Z[ö[ôÀPZ›[€ô[àõZXô[à∞Ôà‹òX⁄‹»Ÿ\‹\úùÇëY\Ÿ[ô[à‹òX⁄‹»ù]ô[à]pÁŸ\ö[à\»ô\ô›[ô‹Ÿô[»ù[àYHô\ôZ]¬òô\›Z[ôH[\[ÀKöYùH[ô—Tõ›][€ú‹\⁄ZÀà‹[H[ùY‹ò][€ÇùÈô[ôZ[ô\»Z›]ô[àÿ[\ô\»Ÿ\àô\ô›[ô‹ŸZ[úÿ]ô\»\›]\ŸŸ\ÿ⁄‹‹Ÿ[ãÇîÿ⁄Y[úÿô\ôX⁄ù[ôÀ]úÃKRÿ[\õŸ⁄Z»[ôô\ô›[ô‹ÿ]\ÿô]]HõZXô[à[ùô\∞Èô\ùÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLå
+Nà\ò][ãTÿ⁄Yôú⁄€€\⁄[€ô[à]pÁŸ\ö[à\»ÿ[\ô\¬ÇääíŸZ[ôH0·ô\ù[ô»\à\›‹ö\ÿ⁄[àôX]\ôKRQÀääàYHö\⁄\öYŸH⁄ÿ[H\ò][òô]ŸY›[ô¬ùô\ùŸ[ô]ŸZ]\ö[à[àõ‹ö[ô[ô[à[ô\õö\ÀTõ›][ú[ô\é»[úÿ⁄YpÁŸ[ôùŸ\ô[àù[à\⁄\ÿ⁄Hÿ⁄[€€ùZ›HùH[ô\ô[àúôZHõYYŸ[ô[à\ò][ãìîÀSZ[ô\õã⁄X⁄\öZ]Ÿõ⁄ô[à[ô[H[ùŸ\Ÿ[ô[à‹Y[\úÿ⁄Yôà]YôŸ[0Ìú›Çë^ùH⁄\ôYHõ‹ö[ô[ôH‹öY[ùY\ùHÿ⁄Yôú‹ÿ⁄[QŸ[€Y]öYHô[ù]ù[ôôYH€€YY\ù[àÿ⁄YôôHŸ\ô[àŸ]ô[õùà\ò][à[ô[àòX⁄€€ùZ›Z[ôBõô]YHõ›]K›]\ò⁄[ô\ôH0Ô[àùH€Z][ãàÈ\ô[ôHÿ⁄YôôHõZXô[Çùõ€›0ÈôY»[ù\à\àô\›Z[ô[àîK—õY]€€Xò]R€€\⁄[€úÿ]]‹ö]0È¬ô\ô[àÿ⁄Y[úÀH[ôò[[\ôYŸ[àŸ\ô[àöX⁄ô\∞Èô\ùÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLå
+Nà⁄X⁄\öZ]Ÿõ⁄ôH8†$»ÿ⁄[€€ùZ›H[ô‹ö][XpÁ‹›XÇÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àôX]\ôKRQÀàYHúôZH]õ›Z[Y\ô[ôBî⁄X⁄\öZ]Ÿõ⁄ôHù]ùòX⁄\àõ›][òô]ŸY›[ô»ù[àZ[ôH\⁄\ÿ⁄K‹ôZ\Ÿ∞ÌúõZYŸBîÿ⁄[€€ùZ›∞Ôù[ô»ŸYŸ[àÿ⁄Yôú⁄0Ô[à[ô‹õÁŸKõ›][òõÿ⁄⁄Y\ô[ôH\›\õ⁄Y[ãÇêôZH0Áô\úÿ⁄ôZY[ôŸ[à⁄\ôYHõ⁄ôH]YàXú›[ôô\úŸ]ù\»‹\ÿ⁄Bîÿ⁄[€€ùZ›⁄Y€ò[Z›]öY\ù[ôYHõ›]Hù\∞Ô⁄ŸŸ\Ÿ]ùà€Z[ôH∞Ô[Y\Çùô\ùŸ[ô[àŸZ]\ö[àYHõ‹ö[ô[ôHŸ\\ò]H[\[‹\⁄ZÀà[H]Yô[ô[ÇëY[õZXùYHò]]ôHÿ[\ú\⁄Z»ù\›0ÈôYÀà\»õ⁄ô[ú‹ö]H\›õ€ÇåN]YàLàò\⁄\‹^[ô\ö€Z[ô\ù»ÿ⁄[òY]\ÀŸ[ú€‹ùŸZ]H[ôÿ[Y\^]Ÿ\ùBòõZXô[à[ùô\∞Èô\ùÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLåJNàùŸZH\ò[[Hò]]ôH]úÃKQY[H[HîU\›
+àÃŒJBÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀà\ÇëõY]€€Xò]U\›ôZ]\àöY]][H\ú›[àÿ⁄ö]àŸYŸ[àà[éà\»]Yô[àùŸZBòô\›Z[ôH›ò]Y⁄X–€€Xò]Ÿ\ùöXŸXQY[H€ZX⁄ôZ]Y»]Yà\úŸ[ô[Çòô\ôZ]»õ‹ö[ô[ô[àîRÿ\ùHZ]Ÿ[YZ[úÿ[Y[H\›\õ⁄Y[ãUX⁄ÀàYHõY›ŸYŸKïÿYôô[ù⁄[öŸ[Z›ZŸ[à[ôôYôô\úôYŸ[àôY\»Y[»›[[Y[à]\»\Çõ‹öY⁄[ò[[à]úÃKQ[ô⁄[ôKàÿ⁄YôôH\»ô]ŸZ[»[ô\ô[àY[»Ÿ\ô[à[¬êû\›[ô\ãR0Ô[ö€€ùZ›H[ô[ô\õö\‹ŸH\àö\⁄\öYŸ[àõ›][ãH[ôîÿ⁄\‹€[öY[ú∞Ôù[ô»ôZ[ô[à\à‹öY⁄[ò[Hÿ[\ãTô[ô\ô\àôZX⁄ô]YBòôZY[àY[T€ò\⁄›»]YàZ[ô[Hÿ[ùò\ÀÇÇëY\»\›
+äõù\àZ[ôHôY‹ô[ûùHîU\›€‹[ô äé»YHÿ[\Y€ôKÿ]ôYÿ[Y\ÀìîÀpÂö€€õ€ZYH[ôYHôY›[0ÈôH]úÃKT›]Y\ù[ô»ôZ[[àZôHö\⁄\öYŸ[Çëù[ö›[€ô[ãà\àò[àŸYŸ[àH
+Ÿ[YZ[úÿ[Y\àô\ùZYYŸ\äH[ô[ò[Z\ÿ⁄Bñù\ÿ[[Y[úÿ⁄0Ô‹ŸHõZXô[àŸ\‹\úùö\»\»ãYŸYŸ[ãLãUô\ö[[àòZ›\ÿ⁄ùô\öYö^öY\ù\›àÿ⁄0Ô‹ŸH]Yàö]\ùZY[à[ôX⁄H‹õ‹‹ÀTZ\ãR€€]\ò[ÿ⁄0È[Çú⁄[ôöX⁄[»XôŸ\ÿ⁄‹‹Ÿ[àùHô]òX⁄[ãÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLåJNàõY]€€Xò]U\›õ›[àõ€àHö\»Hÿ⁄Yôô[ÇÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀÇí[HõY]€€Xò]TîU\›Ìõõô[àôZYHúòZ›[€ô[à[òXö0Èô⁄Y»ù⁄\ÿ⁄[àZ[ô[Bù[ô∞Ôôàÿ⁄Yôô[àÈ[ãà∞ÔàôYH€€Xö[ò][€à[ù›Z[àYH\‹Ÿ[ô[Çì‹öY⁄[ò[L]úÃKQY[H[ôù\ÈõX⁄Hò]]ôH[ô‹ôZYô\à]Yà\àŸ[YZ[úÿ[Y[Çùõ‹ö[ô[ô[àÿ\ùKà[ù\ú›0Ôô\à∞Ôô[àYHõ‹ö[ô[ôHÿ[\ãR“KõY‹\⁄ZÀïÿYôô[ú›]Y\ù[ô»[ôYôôZ›H]\À⁄ôHZô[àô\ôZ]»^\›Y\ô[ô[àŸY€ô\Çõõÿ⁄Z[õX[[»ZYŸ[ú›0ÈôYŸ[àô\ùZYYŸ\àùHô]ŸYŸ[ãàYHÿ[\ò[ú⁄X⁄ûôZX⁄ô]Ÿ[YZ[úÿ[HŸ[ù]ùHöY[ÿ⁄YôôHù\àZ[õX[ÇÇëYHõ€›0ÈôYŸH[ò[Z\ÿ⁄HöY[ô]^ù[‹ôù[ô»òX⁄ŸYôX⁄Ÿ[ôH€›⁄YBê‹õ‹‹ÀTZ\ãR€€]\ò[ôYôô\àõZXô[àŸ\€€ô\ùH]\ÿò]\›Yô[à[ôŸ\ô[ÇõöX⁄[»XôŸ\ÿ⁄‹‹Ÿ[àô^ôZX⁄ô]àÿ\úöY\ôK‹ZX⁄\úÿ⁄[XH[ôôY›[0Èô\¬å]úÃKTîõZXô[à[ùô\∞Èô\ùÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLåJNàò]]ôHõY]€€Xò]U‹òX⁄‹»[ôõX⁄Xúÿ⁄\‹¬ÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀÇê[H€ZX⁄ôZ]Y»]Yô[ô[à]úÃKRÈ\ôHô[ù]ô[à[HõY]€€Xò]U\›Xõ‹Çõù[à[úŸ[ô[à⁄X⁄ò\ô[àõX⁄[ö›à\ôõ€‹ôZX⁄ŸYõ⁄[ôHÿ⁄YôôHŸ\ô[ÇôZ[õX[Y»]\»\àŸ[YZ[úÿ[Y[àÿ⁄Yôúÿ[ûôZYŸH[ô€€\⁄[€ú‹⁄X⁄[ùô\õùÇñô\ú›0ÌúùHÿ⁄YôôHŸ\ô[à\ò⁄ô]ŸZ[»Z[à\⁄\ÿ⁄\ÀöYù[ô\»—U‹òX⁄¬ô\úŸ]ù\»YHõ‹ö[ô[ôH\›\õ⁄Y[ãK‘ÿ⁄õ›T\⁄Z»[ô€€\⁄[€ú‹∞Ôù[ô¬ùô\ùŸ[ô]àYHõ‹ö[ô[ô[àò]X⁄K—ô]Y\ú\ùZŸ[Ÿ\ô[à[H‹òX⁄»[ôöX⁄[Çô\àô\úÿ⁄›[ô[ô[àÿ⁄Yôú⁄0ÔH\ûô]Y›[òXö0Èô⁄Y»õ€à\àŸ]È[àÿ\ùKÇÇëYH0·ô\ù[ô»ô]öYôùù\à[àõ0Ô⁄YŸ[àîU\›»ÿ\úöY\ôKT‹ZX⁄\ú›0ÈôKìîÀU⁄\ùÿ⁄Yù‹öY⁄[ò[H]úÃKQõY‹\⁄Z»[ôÿYôô[òô\ôX⁄ù[ôŸ[àõZXô[Çù[ùô\∞Èô\ùà[ò[Z\ÿ⁄HöY[ŸX⁄Ÿ[ù⁄\ÿ⁄[àô\ôZ]»ôY[ô][àZ[Y[[Çù[ôõ€›0ÈôYŸHÿ⁄\‹ÀR€€]\ò[ôYôô\àõZXô[àŸZ]\ö[àŸ\\ò]H]YôÿXô[ãÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLåJNàÿ⁄]à\»‹öY⁄[ò[[à]úÃKTîS[Ÿ\¬ÇääíŸZ[ôH›]\Èô\ù[ô äà\›‹ö\ÿ⁄\àôX]\ôKRQÀàYHYZúÿ⁄YôãQ\ú›[[ô¬ö\›ô]ùõ€›0ÈôY»[HŸ\\ò][àõY]€€Xò]T[ô[[ôTô[ô\ô\Çù[ù\ôŸXúòX⁄à\àõ‹õX[H]úÃKTô[ô\ô\ã\»ùYŸZ0ÌúöYŸHôYY[ú[ô[ôYH[Ÿ[YZ[ô[àÿ⁄Y[ú‹\ùZŸ[[ôYH\ú‹∞Ôô€X⁄Bï‹òX⁄ÀpÁô\ôÿ[ô‹Ÿ\ú›[[ô»›\ô[àû]YŸ[ò]H]YàXZ[òù\∞Ô⁄ŸŸ\Ÿ]ùÇëõY]€€Xò]ô\ùŸ[ô]ŸZ]\ö[àYHõ‹ö[ô[ô[àÿ⁄YôúÀK\Ÿ\ãKê\›\õ⁄Y[ãH[ôÿ[Y\òXò]\›Z[ôK⁄ôH\ô[à›[ô\ôòYHùH\úŸ]ô[ãÇëZ[àô]Y\à\€€][€ú›\›ÿ⁄0ÔùYHöY\à]Y[]ZY[à€›⁄YHYBï[ù\úÿ⁄ZY[ô»\àôZY[àRKQZ[ú›YY‹‹[ö›H[ô∞Ôù[à[ùô\∞Èô\ù[ÇëYò][òY\à]úÃKT⁄[][][€ãàù\à^^ö]Z›]öY\ùHõY]T\ò[Y]\Çùô\ùŸ[ô[à[àŸ[YZ[úÿ[Y[àŸ[UX⁄ÀàŸZ[àÿ]ôKK“ÿ\úöY\ôKTÿ⁄[XKUŸX⁄Ÿ[ÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLåJNàò]]ôH]åãQõ‹ùŸ]ù[ô»Z]Ÿ[YZ[úÿ[Y[Hÿ⁄YôÇÇääíŸZ[ôH›]\Èô\ù[ô äà\›‹ö\ÿ⁄\àôX]\ôKRQÀà\à\ú›H]åãTÿ⁄ö]òô\›Z]\»Z[ô[H[ùô\∞Èô\ù[à]úÃKTX\à[ôZ[ô[Hù\ÈõX⁄[à[ô‹ôZYô\ãô\àŸYŸ[àY\Ÿ[ôH\⁄\ÿ⁄Hÿ⁄Yôú⁄[ú›[ûàÈ\ùà›\òùŸ\à[ù€€[]ô\à\ú›HŸY€ô\ãŸ]ù\»0Ôô\õXô[ôHZ[ûô[ÿ⁄YôàŸZ[ô[àÿ[\àŸYŸ[à[Çõ∞È⁄›[àõÿ⁄Z›]ô[à[ô‹ôZYô\àõ‹ùà‹⁄][€ã0ÔKÿ⁄[ô]ŸY›[ô»[ôë[ô\ô⁄Y^ù\›[ôõZXô[à\ö[[é»YHô]YHöY[ôYô\ô[ûàôZ€€[]ŸZ[ôBûù\ÈõX⁄H“KK–€€€›€ãP]]‹ö]0ÈàY\»ù[ö›[€öY\ùXô[ú€»∞ÔàùåHZ]ôZ[ô[HZ[ûô[ô[àô\ùZYYŸ\ãàùåàõZXù^Z›ùŸZH[òXö0Èô⁄Y»Ÿ\›]Y\ùBå]úÃKTX\ôH]YàZ[ô\àŸ[YZ[úÿ[Y[àÿ\ùKÇÇîôY‹ô\‹⁄[€ú›\›»∞Ôô[à[ú›[ûöY[ù]0È€€€›€ãQZ[õX[Y⁄ŸZ]YBëõ€Ÿ^öY[0Ôô\õòZYKùåãTX\ù[ô»[ôX⁄[àù\ÈõX⁄[à[€\Ÿ\ãTÿ⁄Y[ãÇëYHŸ\\ò]HõY]€€Xò]Q\ú›[[ô»[ù\ô∞Ô⁄›‹[Hÿ⁄Yôú‹‹ö]\¬ù[ôÿ⁄Y[ú‹\ùZŸ[àôY›[0ÈôH]úÃKQ’RKÿ\úöY\ôKT‹ZX⁄\ù[ô»[ôìîÀU⁄\ùÿ⁄YùõZXô[à[ùô\∞Èô\ùàY\ŸHîU\›]\ÿò]\›YôHÿ\ò[ùY\ùõõÿ⁄ŸZ[ô[à€ÿò[[à]]€X]\ÿ⁄[àöY[ŸX⁄Ÿ[∞Ôàô[YXöYŸHã]úÀSKQŸYôX⁄KÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLåäNàòX⁄∞Ô⁄Ÿ[à[ô\ò]\€0ÌúŸ[à[àõY]€€Xò]ÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôK‘€⁄õ›\õãQôX]\ôKRQÀÇëYHò]]ô[àîQY[HõZXô[àù[∞È⁄›[òXö0Èô⁄YŒ»ôY[ô]Z[àÿ⁄YôÇúŸZ[ô[àŸY€ô\à\ò⁄Xúÿ⁄\‹»Ÿ\àõX⁄ÿ[õà\à0Áô\õXô[ôH[àZ[ô[ÇõòZ[à]Yô[ô[àÿ[\àòX⁄∞Ô⁄Ÿ[ãàôZHZ[ô[Hô\›Z[ô[à]åà⁄\ôùõ‹úò[ô⁄Y»Z[àù\ÈõX⁄\à[ô‹ôZYô\àXôŸYò[ôŸ[ã\àöX⁄\»ö\⁄\öYŸBëõ⁄›\ﬁöY[\»ôYúô][ô][àÿ⁄Yôú»\›à\‹Ÿ[àX⁄\à€€Xò][ù⁄\ôõ⁄ôHùŸZ]HRKR[ú›[ûà]Yà\»úôZYHÿ⁄Yôà[YŸ[[ö›»ôZYBí€€ùõ€Ÿ\ùöXŸ\»ô\ùŸ[ô[àŸZ]\ö[àYHô\›Z[ô[à]úÃKQù[ö›[€ô[ãÇÇëYH0·ô\ù[ô»⁄[∞ÔàX[Y‹∞Ì∞ÁŸ[àHö\»Hõ»ŸZ]KÇìô]YH\›»ôZ[ô[àùåãSòX⁄∞Ô⁄Ÿ[ãõX⁄ùåÀR\ò]\€0ÌúŸ[ãëõX⁄\»XôŸYò[ôŸ[ô[à[ô‹ôZYô\úÀ›åÀS∞ÈH[ô]çKQõ‹ùŸ]ù[ôÀÇë€ÿò[H€€]\ò[ôYôô\ã’òZ›‹ù⁄\ö›[ô»0Ôô\àYZô\ôHZ[Y[Bú⁄[ôŸZ]\ö[àöX⁄Z[Y\Ÿ\à]\ÿò]\›YôKÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLåäNàŸ[õûôZX⁄ù[ô»\à]\Y[H[ôù\ÿ]ò[ô‹ôZYô\ÇÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôK‘€⁄õ›\õãQôX]\ôKRQÀÇëYHõY]€€Xò]U\›ÿ\ùHX\ö⁄Y\ùõ»[ö]X[[H‹öY⁄[ò[L]úÃKTX\àôZYBîÿ⁄YôôHZ]\úŸ[ô[àXHö\»XRŸ[õù[ôÀà0Áô\û∞ÈYŸH€›⁄YHòX⁄êXúÿ⁄\‹»Ÿ\àõX⁄ô]HùYŸ]⁄Y\Ÿ[ôHZ[úŸZ]YŸH[ô‹ôZYô\àòYŸ[àZ[Çô€€[ô\»
+ÃXö\»
+ÕXàYHX\ö⁄Y\ù[ôŸ[àõ€Ÿ[à[H]È⁄X⁄Z›]ô[Çíÿ[\úŸ\ùöXŸH[ôöY[öX⁄Z[ô\à›\úô[à›\ùX\ù[ôÀÇÇë0ÔõôHô\òö[ô[ô‹€[öY[àôZYŸ[àYH]\X\ôKŸ\›öX⁄[H[öY[ÇôYHZ›Y[[àù\ÈõX⁄[àöY[N»]ù\ôH\‹Ÿ[à⁄X⁄Ÿ[YZ[úÿ[HZ]ô[à]\ô\òö[ô[ôŸ[à]\ÿõ[ô[ãà[ùô\∞Èô\ùHÿ\úöY\ôKKÿ]ôKH[ôå]úÃKT›[ô\ôòYN»ŸZ[ôHô]YHõ›[ãRÿ[\ãQ[ô⁄[ôKÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLåäNà]\ŸY€ô\ùŸX⁄Ÿ[[ôõY]€€Xò]P[ûôZYŸ[Y[∞ÔÇääíŸZ[ôH›]\Èô\ù[ô äà\›‹ö\ÿ⁄\àõ⁄Yõ›[ôK‘€⁄õ›\õãQôX]\ôKRQÀÇëZ[à]úÃH\»ùŸZHù\ÿ]ò[ô‹ôZYô\àÿ[õàòX⁄]\Ÿò[\»]\ŸY€ô\ú¬ò[»]úÃH\»Z[àù\ÿ]ò[ô‹ôZYô\àõ‹ùŸ\Ÿ]ùŸ\ô[ãàYHö\»Z[Çûù\ÈõX⁄[ô‹ôZYô[ôH‹öY⁄[ò[R“H⁄\ô\ò⁄ŸYŸ[úŸZ]YŸHöY[ôYô\ô[ûô[Çûù[Hô]Y[à]\ŸY€ô\é»ôZHZ[ô[HŸZ]\ô[à]\Ÿò[⁄\ô\à]ùBê[ô‹ôZYô\à[ù‹ôX⁄[ôù[H]\ŸY€ô\ãàZ[à]úÕHZ]õÿ⁄[ùZ›[Çí]\Y[[àôZ0ÈŸZ[ôH]\X\ôH[ôôZX⁄ô]úôZHŸ]€‹ô[ôBîÿ⁄YôôHŸZ]\ö[à[»ù\ÿ]ò[ô‹ôZYô\ãÇÇí[àZ[ô[H€€\Z›[à]Yö€\ò\ô[àõY]€€Xò]SY[∞Ô\‹Ÿ[à⁄X⁄ñöY[ô\òö[ô[ôŸ[ãY[X\ö⁄Y\ù[ôŸ[ãÿ⁄YôúÿZ›[€ô[ãò[Y[ãêõ€‹›[ûôZYŸ[ãY[0Ôô\ú⁄X⁄Q[ôÿ[\õY[[ôŸ[àŸ]ô[õùõŸ\àŸ[YZ[úÿ[HZ[ãKÿ]\ÿõ[ô[ãàYH]\›ÿZõZXù⁄ÿ[[Húõ›‹Ÿ\Çô\ö[[ãàŸZ[ôHô]YHÿ[\ãQ[ô⁄[ôKŸZ[àZ[ô‹öYôà[à]úÃKTîõŸ\àÿ\úöY\ôKT‹ZX⁄\ù[ôÀÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLåäNàŸ[YZ[úÿ[Y\à[ò[Z\ÿ⁄\àõY]€€Xò]RŸ\õÇÇääíŸZ[ôHXôŸ\ÿ⁄‹‹Ÿ[ôH›]\Èô\ù[ô äà\›‹ö\ÿ⁄\àôX]\ôKRQŒÇë\àö\⁄\àù\à[»îU\›ô\ô∞Ôÿò\ôHò]]ôHõY]R€€‹ô[ò]‹à\›[¬ôŸ[YZ[úÿ[Y\àZ[ú›YY»∞ÔàîH[ôÿ[\Y€ô[ôŸYôX⁄H[ôŸXù[ô[ãà[HŸZ›‹ÇöÌõõô[à\ò][ã]õ›Z[[à[ô⁄X⁄\öZ]Ÿõ⁄ô[à]Yàò\⁄\»ô[ÿòX⁄]\ÇëôZ[ô€€ùZ›H[àY\Ÿ[ôH]Yô[ôHÿ[\öÿ\ùHZ[ùô][ãà‹Y[\ãH[ôìîÀUZ[ôZY\àô\ùŸ[ô[àY\Ÿ[ô[à‹öY⁄[ò[L]úÃKT›ò]Y⁄YKKïÿYôô[ãH[ô\⁄ZŸY[ú›N»ôY\»ÿ⁄Yôàô\⁄]ùZ[ô[àZ[ûöYŸ[Çêô]ŸY›[ô‹ÀK““KUôZXô\ãà[ù\úÿ⁄YYX⁄H\ò][ô‹ù\[à⁄[ôôZ[ôKùÈô[ôõ⁄ô[à[à[ôŸY‹öYôô[ô[à[ù\ú›0Ôô[àÌõõô[ãÇÇìõÿ⁄öX⁄õ€›0ÈôY»XôŸ\ÿ⁄‹‹Ÿ[éà\ú⁄\›[ùH⁄YY\ö\ú›[[ô¬õ]Yô[ô\àYZú\ùZY[ôŸYôX⁄Kõ€›0ÈôYŸH€€]\ò[ôYôô\àù⁄\ÿ⁄[ÇïZ[Y[[à€›⁄YH[Hÿ[\Y€ô[ùŸZ][àõ€Ÿ[àõ€àYZú\ùZY[úô\›[][ãÇëY\ŸH‹ô[ûô[àŸ\ô[àõ‹àZ[ô[HY\ôŸH[»ô\›Z[ôH\ö]0È€0Ô⁄Ÿ[àôZ[ô[ÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLåäNàõY]€€Xò]U\›Xõ‹à[»ÿ[\Y€ô[ãT⁄[][]‹ÇÇääíŸZ[ôH›]\Èô\ù[ô äà\›‹ö\ÿ⁄\àôX]\ôKRQÀàYHö\⁄\öYŸBêK–ãQúòZ›[€úÿ]\›ÿZ[HõY]€€Xò]U\›Xõ‹à›\ôHùY›[ú›[àõ€Çî‹Y[\à
+ô\›Hÿ⁄YôäKö]ö[[àî‹ÀŸ[ô[à\ò][à
+úõ⁄Ÿ[à‹X\äKúõ›[à\ò][à
+õX⁄»YJH[ô⁄X⁄\öZ]Ÿõ⁄ô[à[ùô\õùÇë∞ÔàôYHîÀQ‹ù\HÌõõô[à›\ùòZòX⁄∞Ô⁄ﬁòZ[ôô\û∞ÌôŸ\ù\ÇëZ[ùö][àŸZ›[ô[àZ[ôŸ\›[Ÿ\ô[ãàYHÿ⁄YôôH\ö[[àYBô€ZX⁄[àŸ[õûôZX⁄ù[ôŸ[à⁄YH[à\àÿ[\Y€ôH[ôYHŸ[YZ[úÿ[YBô\ôZY€ö\ÿò\⁄Y\ùHôZ[ôÿ⁄Yù€Ÿ⁄ZÀÇÇëYH‹0È\ôHô\ú›0Èö›[ô»⁄\ôZ]\ò[[ò]]ôQY[ÀòY⁄\
+
+Xô[\Ÿ[ô[à]Yô[ô[àò]]ô[à€€Xò]TŸ\ùöXŸH[ûùYŸY∞Ô›à\à⁄[][]‹Çù[ù\ú›0Ôù[»‹[€ò[[à€€ôõZ››\ù\à‹Y[\ãYŸYŸ[ãSî»ûùÀÇìîÀYŸYŸ[ãT‹Y[\ã[HYHô\ùZYYŸ[ôHõ⁄ô[úôXZ›[€àùH∞Ôô[ãÇì⁄ôH[ô∞Èô€X⁄[àôZ[ô€€ùZ›ô\òõZXù\à⁄[][]‹àù[∞È⁄›[Bïÿ\ùXö[ÿ⁄\õH[ô›\ù]YH\⁄\ÿ⁄Hÿ[\öÿ\ùHôZ[H\ú›[ÇôôZ[ôX⁄[à€€ùZ›àYHô]]ò[Hõ‹òô\ôZ][ô‹ÿ[ú⁄X⁄\›[Z]õõÿ⁄ŸZ[ôHõ€›0ÈôY»]Yô[ôHZ›\ÿ⁄Hÿ\ùKÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLåäNàõY]€€Xò]QY[[öY[à[ô⁄X⁄\öZ]Ÿõ⁄ô[ÇÇääíŸZ[ôH›]\Èô\ù[ô äà[àô\›Z[ô[àôX]\ôKRQÀàYH\ú›[[ô¬õô]HŸXö[]\ãŸYŸ[úŸZ]YŸ\à]úÃKVöY[ô^öYZ[ôŸ[à›\ôH€‹úöY⁄Y\ùàZ[Ç∞Áô\õXô[ô\àZ[ô\»XôŸ\ÿ⁄‹‹Ÿ[ô[àY[»[ôZ[àù\ÈõX⁄ôZYŸ]ô][ô\¬îÿ⁄Yôà\ö[[à⁄YY\àZ[ôH\ò⁄Ÿ^õŸŸ[ôHY[[öYH[ôRŸ[õûôZX⁄ù[ôÀÇïŸZ]\ôHZ[ûô[ôH[ô‹ôZYô\àôZ[[àZôHŸ\›öX⁄[[à[ù\ú›0Ôù[ô‹€[öY[ãÇëYH\⁄\ÿ⁄H⁄[][][€úÀH[ô“KVù\›0ÈôY⁄ŸZ]õZXùõ»ÿ⁄YôàZ[ô]]YÀÇÇî⁄X⁄\öZ]Ÿõ⁄ô[àô\ùŸ[ô[à[HîRÿ[\Y€ô[ù\›Xõ‹àô]ùYHõ‹ö[ô[ôBë–ÀNÀQ\ú›[[ô»›]Z[ô\»ùY∞ÈYŸ[à]õ›Z[[ãTÿ⁄Yôú‹‹ö]\ÀàYBìZÀRRRKUÿYôô[òô[Y›[ô»›\ôHZ][Hö\⁄\öYŸ[àÿ[\Y€ô[ò]\‹∞Ô›[ô‹ŸY[ú›ö[àZ[ôHŸ[YZ[úÿ[YHù\›[ô€‹ŸH]\›ÿZù[ö›[€à0Ôô\ô∞ÔùàZÀRRRKR0ÔKãTÿ⁄[[ôôXZ›‹à€›⁄YHYHôZÿ[õù[àúòZ›[€ú‹ôYŸ[àõZXô[à\ö[[ãÇëYHôZXù[ô»\ôÈûùŸZ[ôHô]Y[àÿ[\Y€ô[ãT‹ZX⁄\ôô[\à[ô0Èô\ùYBòôZÿ[õùHZ[úÿ⁄∞Èö›[ô»ôZ[Hô\›‹ôH]Yô[ô\àYZú\ùZY[ôŸYôX⁄HöX⁄ÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLåäNàô\ôZ[öZ]X⁄[ô»õ€à]úÃKõY]€€Xò][ôÿ[\Y€ôH
+àÃŒ BÇääíŸZ[ôHXôŸ\ÿ⁄‹‹Ÿ[ôH›]\Èô\ù[ô äà[à\›‹ö\ÿ⁄[àôX]\ôKRQÀà[HôZBíÿ[\ãP[ú⁄X⁄[àô\ùŸ[ô[à[àô\›Z[ô[àõY]ò]]ôP€€Xò]ô[ô\ô\ò\ÇúŸZ[ô\úŸZ]»Y\Ÿ[ô[àÿ⁄YôúÀK’ÿYôô[ãK‘\⁄Z‹ô\‹€›\òŸ[à⁄YHYHò]]ôBò›ò]Y⁄X–€€Xò]Ÿ\ùöXŸXQ[ô⁄[ôHôZX⁄ô]àYH\ú‹∞Ôô€X⁄H]úÃKR“KïôYôô\ãH[ôõY‹\⁄Z»õZXô[à[ùô\∞Èô\ù»YHÿ[\Y€ôH[ô\¬ëõY]U\›Xõ‹àô\ùŸ[ô[àYHŸ[YZ[úÿ[YHYZúÿ⁄YôãR€€‹ô[ò][€ãÇÇëYHõY]U\›Xõ‹ãUŸ[⁄\ôù[àõ€Hõ‹ö[ô[ô[Çò‹ôX]Sú”ÿÿ[Z[ö[ô‘Ÿ\ùöXŸX\›\õ⁄YŸX›\ö]Qõ€ôXòú—Yô[úŸTôXX›[€òÿú”X^R[ö]X]P]X⁄ÿ[ô[›ôQöY[⁄\ò[ôŸ]öYXô[ãàô]]ò[Hÿ⁄YôôH0Ôôô[à\òôZ][ã]õ›Z[Y\ô[àŸ\ÇôõYZ[ã›]ôZ[HõÁŸ[à\úÿ⁄Z[ô[à[àZ[ô[àÿ[\àZ[ôŸXùX⁄ùBùŸ\ô[ãà\àŸ[YZ[úÿ[YHõY]Tô[ô\ô\àôZX⁄ô]⁄YHŸZ]\ö[à]YÇô\úŸ[ô[àÿ[\öÿ\ùKàYHÿ[\Y€ôH0Ôô\ù∞È›ÿ⁄Yôú‹‹⁄][€ô[ãëõY‹öX⁄[ô»[ôŸ\ÿ⁄⁄[ôY⁄ŸZ]ôZ[Hÿ[\ú›\ù[ôôZ[HòX⁄∞Ô⁄Ÿ[é¬ôYHÿ[\ú‹⁄][€à\»]]‹ö]]]ô[àîÀPZ›]\ú»⁄\ô[úÿ⁄YpÁŸ[ôûù[Hô\›Z[ô[à€€Xò][›ô[Y[ùù\∞Ô⁄ŸŸ\ÿ⁄öYXô[ãÇÇääìõÿ⁄öX⁄€ZX⁄Ÿ\Ÿ]ùääàYHõ€›0ÈôYŸHÿ\úöY\ôKpÂö€€õ€ZYBä[ô[€pÈö›K]Yù∞ÈŸK€€ûô\‹⁄[€ú‹ôX⁄
+H⁄\ôô]›\‹›öX⁄[¬ûùŸZ]H€‹YH[HîU\›Xõ‹àŸ\›\ù]à\à\››[Y\ŸBìôXô[ù⁄\ö›[ôŸ[àöX⁄[»X⁄Hÿ\úöY\ôY\ôZY€ö\‹ŸH\ãàZ[à[Bíÿ[\Y€ô[õ[Ÿ\»ôY€€õô[ô\àYZú\ùZY[öÿ[\àÿ[õàŸZ]\ö[àöX⁄ùõ€›0ÈôY»Ÿ\‹ZX⁄\ù[ô⁄YY\ö\ôŸ\›[Ÿ\ô[ãà]pÁŸ\ô[Böÿ[õàYHîUÿ\ùX[ú⁄X⁄⁄ôHôZ[ôX⁄[à\ú›€€ùZ›õÿ⁄öX⁄ô[úŸ[ô[àZ›]ô[àÿ[\ãPÿ[ùò\»⁄YHZ[ôH]Yô[ôHôYŸY€ù[ô»[ûôZYŸ[ãÇëY\ŸH‹ô[ûô[àõZXô[àŸôô[ôH\ö]0È‹[ö›KŸZ[ôH[\^ö]\õYY›[àôX]\ô\ÀÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLå H8†$»ô[ŸYôX⁄H[ôòZÿÿ[à
+àÃŒ
+BÇíŸZ[ôH›]\Èô\ù[ôÀàÿ[\Y€ôH[ôõY]€€Xò]ù]ô[àY\Ÿ[ôHXú›[ô⁄€‹úôZ›\Çô∞ÔàîÀSZ[ô\àÈô[ô\»òZÿÿ[ú»[ôXòò]\ÀàôY[ô]HZ[ŸYôX⁄HŸXô[àZôBëŸ\ÿ⁄‹‹ŸH[ô›òZ[à∞ÔàYH\ú›[[ô»úôZKà\»\›ô[0Ôô\õö[[]YBùô\ô∞Ôÿò\ôH0ÌöH\àÿ[\Y€ô[öÿ\ùH[ôŸZùòX⁄[HŸYôX⁄[ú»õY]€€Xò]SY[∞Ôûù\∞Ô⁄Àà\à⁄õ€Z][KU\›∞ÔùYH‹∞Ì∞ÁŸH[ôYŸH\»\›ô[»[ù\à\àﬁ\›[[Z\›KÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLå H8†$»õ⁄ô[ú‹⁄][€à[ôôZ]ö]ùHîÀQŸYôX⁄[ÇÇíÿ[\Y€ôH[ôîQô[\›0Ôô\õôZY[àôZ[HX[ùY[[à[ô‹öYôà]YàZ[ô[àÈ\ô[ô[àî»\»]Yô[ôHô[ŸYôX⁄à\à[ôŸZ€X⁄›HŸY€ô\àôZ0È‹⁄][€ãÿ⁄Y[à[ô“Kàô[ÿ\ù[à‹YYŸ[àù\àŸYôX⁄HZ]\‹Ÿ[ô[Hô[TŸYYÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLå H8†$»ô[SîÀR€€\⁄[€à[ô\ú›[[ô»
+àÃŒL
+BÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀà€Z[ôKòô]ŸY€X⁄H∞Ô[Y\àŸ\ô[àôZHîÀSZ[ô\õà\ò⁄YHô\›Z[ôHŸ[YZ[úÿ[YBí€€ùZ›\⁄Z»]\»[HŸY»ŸY∞Ô⁄›»‹õÁŸKõ›][òõÿ⁄⁄Y\ô[ôH\›\õ⁄Y[ÇòõZXô[àô\›H[ô\õö\‹ŸKàZ[àÈ\ô[ô\àî»õZXùÈô[ô\à0Áô\ôÿXôBò[àYHò]]ôHÿ[\ú\⁄Z»[ù\àŸZ[ô\àY[ù]0È[ôŸ[‹⁄][€à⁄X⁄ò\ãÇì‹[€ò[H\ôõ‹õX[òŸKTõÿô[à\ôò\‹Ÿ[à\Ÿ[à\à]Yô[ô[à⁄[][][€ãõ⁄ôH‹Y[HŸ\àÿ]ôKTŸ[X[ùZ»ùHô\∞Èô\õãàŸZ[ôHô]YHÿ[\ãQ[ô⁄[ôKöŸZ[ôH0·ô\ù[ô»\àõ‹ö[ô[ô[à]úÃKSYX⁄[öZÀàYH[úôYŸ[pÈ0Á⁄YŸBëõ⁄ô[ãTÿ⁄\‹Ÿ\ú›[[ô»[ô[ôﬁôZ]ùX⁄€\à⁄[ôŸ\\ò]ùHô\öYö^öY\ô[ãÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLç
+H8†$»Ÿ[YZ[úÿ[Y\àÿ[\ùX⁄¬ÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀÇîîL]úÃKõY]€€Xò][ôÿ[\Y€ôH∞Ôô[àY\Ÿ[ô[àÿ[\úÿ⁄ö]H]\ÀÇëYHõ›[ö€€‹ô[ò][€àô\›[[]õ»ÿ⁄YôãŸ\à“Kô]ŸY›[ô»[ôê€€€›€ú»[ùY‹öY\ùàŸ]Z[HöY[HÌõõô[àZYŸ[ôHôYôô\à\ö[[ãÇë\úŸ[ôHù[\ö€€ùZ›⁄\ô[õô\ö[àŸZ[ô\»€€€›€ú»ù\àZ[õX[ŸXùX⁄ÇìòX⁄[H[ù\ú∞Ô⁄ﬁùY»0Ôô\õö[[]⁄YY\àYHô]ŸZ[YŸHô[[ú⁄X⁄Ÿ\à\ÇôŸ[YZ[úÿ[YHÿ[\ãTô[ô\ô\ãàZ[à]\»ÿ\úöY\ôKP⁄X⁄‹⁄[ùŸ[Y[ô\àùŸZZÿ[\Çõù]ù[àõ›[ö€€‹ô[ò]‹ãàYHYZú\ùZY[ãT\ú⁄\›[ûàõZXùŸôô[ãÇìô][à[ùô\∞Èô\ùH]úÃKTô\^\»∞Ôô[àYHõ€›0ÈôYŸ[àÿ[\ú€ò\⁄›¬ôŸYŸ[à[àôYô\ô[ûú›[ôõ€àXZ[òÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLç
+H8†$»õ›[ö€€ùZ›H[ôYôôZ›BÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀÇë\àò]]ôHù[\õ0ÌúŸ\à[ôYH‹ôZYöZŸ[ú\⁄Z»⁄\öŸ[à]X⁄∞ÔÇïô\ú›0Èö›[ôŸ[àôZYŸZ]YÀà\àõ›[ö€€‹ô[ò]‹àô\òùX⁄ôY[Çí€€ùZ›õ»X\à[ô\ŸHZ[õX[àòZ›‹õÿöôZ›Hô\õ\‹Ÿ[à[Bí[ô\õö\€\›[à€ZX⁄ôZ]YÀàôYôô\à[ô]]⁄ÿ[õ€ô[ãTÿ[ô[à‹0È\ÇòôZYŸ]ô][ô\àÿ⁄YôôHô\ùŸ[ô[àYHŸ[YZ[úÿ[YHYôôZ›ôZ]àö]\Çî‹Y[\àZ[ô[H]Yô[ô[àîÀQŸYôX⁄ôZKõZXùŸZ[àÿ[\àYBí]\[ú⁄X⁄[ô\àîÀVùŸZZÿ[\à⁄\ô[»Z[ŸYôX⁄Ÿ^ôZX⁄ô]ÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLç
+H8†$»ô[€€ùZ›X⁄›[ô»[ôôZ]ö]ÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀÇìZX⁄H∞Ô[Y\à\ö[[àôZ[H[ôõY»Z[ô[à[\[Àà\ò][ãH[ôìîÀUô\öŸZàô\ùŸ[ô[à[à\›\õ⁄Y[ãH[ô‹òX⁄Ÿô[\õà[úŸ[ô[Çîÿ⁄Yôú⁄€€ùZ›àõ⁄ôZ›[Hô\ô€ZX⁄[àX⁄›[ôÀÿ⁄[[ô0ÔBô[ù[ô»\úŸ[ô[à›ôX⁄ŸKàÿ[\ù‹òX⁄‹»ô\ùŸ[ô[àZôHZYŸ[ôBí€€ùZ›‹∞Ì∞ÁŸKà€ZX⁄ôZ]YŸHŸYôX⁄HZ[ô\»ô[»Z[[àYHöYùÌúú\ãò]X⁄Ÿ[õà\à‹Y[\àöX⁄È\ùàô\ú›0Èö›[ôŸ[àôZ[[àôX[Bê[ôõY‹‹Ÿ[à[ôÈ[à[Hô[Z[à]È⁄X⁄\úôZX⁄\»öY[ÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLç
+H8†$»∞Ôôàÿ[\ù‹òX⁄€[Ÿ[H
+àÃŒL BÇääíŸZ[ôH›]\Èô\ù[ô äà\àô\›Z[ô[àôX]\ôKRQÀàYH\ú›[[ô»õ€Çîÿ⁄Yôô[àòX⁄Zô\àô\ú›0Ìúù[ô»ô\ùŸ[ô]∞Ôôà[öŸ[‹ò]YK›\ö»ô\ÿ⁄0ÈY›Bï‹òX⁄ŸŸ[€Y]öY[ãàÿ[\Y€ôK]úÃH[ôõY]€€Xò]ô\ùŸ[ô[à[úŸ[ô[Çíÿ[\ù‹òX⁄ÀTô[ô\ô\ãà[òô\ÿ⁄0ÈY›Hÿ⁄YôôKõ‹õX[Hô\ô›[ô‹€ÿöôZ›Kíÿ[\ú\⁄ZÀô]]H[ôYH^‹⁄[€úŸYôôZ›HõZXô[à[ùô\∞Èô\ùÇ∞·\ôHÿ[\ù‹òX⁄ÀUò\öX[ù[àõZXô[àôZ[HY[àÔY»[ô\ö[[Çú\‹Ÿ[ôHô]YH⁄[›Y][é»\»[ù›Z[àŸZ[ôHô]Y[àÿ]ôKQô[\ãÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLç
+H8†$»õ⁄ôZ›[õ€€H[ôô[\ôõ‹õX[òŸH
+àÃŒM
+BÇëYHô\›Z[ô[àôX]\ôKRQ»ôZ[[àZô[à›]\Àà\àŸ[YZ[úÿ[YBîõ⁄ôZ›[ô[ô\ô\àô\ùŸ[ô][àŸ[XpÁ‹›Xà\àÿ[Y\òH∞Ôà]úÃKëõY]€€Xò][ôÿ[\Y€ôKàõY]€€Xò]U\›0ÈYôH⁄[][Y\ô[àù\à\¬îﬁô[ò\ö[Ÿô[àYHÿ[\Y€ôHôZ0ÈZôH[ù\ô‹ù[ôô[\ãàôZYH[ŸBùô\ùŸ[ô[àY\Ÿ[ô[àô\ÿ⁄][öY›[àŸ[€Y]öY\∞Ôù[ôŸ[à\àŸY‹›X⁄KÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLç
+H8†$»‹òX⁄‹õ›][€à[ô]Z[\ú›[[ô¬ÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àôX]\ôKRQÀàYH∞Ôôàô\ú›0Ìúù[Çîÿ⁄Yôú‹∞Ô\ôHõ›Y\ô[à⁄X⁄ò\à[à]úÃKõY]€€Xò]ÿ[\Y€ôH[ô⁄ÿ[[Çêô\ô›[ô‹Ÿô[\õé»XôŸXúõÿ⁄[ôHZ[H][Y[à[òXö0Èô⁄YÀàYH]Z[Y\ùBìòZ\ú›[[ô»[YŸZ[à\›[ù[à‹ö]KS—àYHô]ŸY›[ôŸ[à⁄[ôôZ[Çùö\›Y[[ô‹ôZYô[àŸY\à[à[àŸ[YZ[úÿ[Y[àÿ[\ùX⁄»õÿ⁄[àYBú\⁄Zÿ[\ÿ⁄[à€€\⁄[€ô[ãô\ô›[ô»Ÿ\àÿ]ôKT›ùZ›\àZ[ãÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLç
+H8†$»0Áô\õXô[ôHòX⁄Z[ô\àõ›[õöYY\õYŸBÇëYHô\›Z[ô[àôX]\ôKRQ»ôZ[[àZô[à›]\Àà\àŸ[YZ[úÿ[YHô[ô\ô\Ç∞Ôô\õö[[]∞Ôà0Ôô\õXô[ôHÿ⁄YôôH[H[ôŸ^ôZY›[à‹Y[\ôŸXõö\»YHZ›Y[[Çíÿ[\ú‹Ÿ[à]\»[HŸZ]\õ]Yô[ô[àŸYôX⁄à\»‹Y[\ôŸXõö\»[ôYHò]]ôBíÿ[\ú⁄[][][€àõZXô[à\ö[[ãàôY[ô]HY[H›\ù[àŸZ[ôH[[Çê]]⁄ÿ[õ€ô[ãQYôôZ›H\õô]]ÇÇë\⁄€‹ùõ⁄ô[àô\ôõ€Ÿ[à⁄X⁄ò\ôH\ò][à]X⁄Èô[ôZ[ô\»]Yô[ô[Çëô[ŸYôX⁄Ààÿ[\Y€ôH[ôõY]€€Xò]ù]ô[à^ùHY\Ÿ[ôHô[]õ›Z[Bù[ô[úŸ[ô[àôZ]ö]ù[Hô\›Z[ô[àŸYôX⁄ÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLç
+H8†$»îÀQ[ù\öÿ[\à[ôõ⁄ô[ùô\ùZYY›[ô¬ÇëõY]€€Xò][ôÿ[\Y€ôHù]ô[àY\Ÿ[ôH]]€X]\ÿ⁄H]Yõ0Ìú›[ô»òX⁄ôZÇî⁄[][][€ú‹ŸZ›[ô[ãàŸZ€‹[Hÿ⁄YôôHõZXô[à[ô‹ôZYòò\à[ôŸZ[àôZBñô\ú›0Ìúù[ô»Z[ô\»\àôZY[àŸ[YZ[úÿ[Hô\õ‹ô[ãà“KT⁄X⁄\öZ]Ÿõ⁄ô[Çùô\ùŸ[ô[àZ[ôH]YàZôHÿYôô[úôZX⁄ŸZ]H]\ŸŸ\öX⁄]Hÿ[\ùZ›ZÀÇÇêôZH⁄X⁄\öZ]Ÿõ⁄ô[àôZ⁄X⁄YH‹òYöZ»[òXö0Èô⁄Y»õ€HõY⁄›\ú»[ôõ€Çô\àò[[KP[ûôZYŸKà[HZ[ôŸXò]][àÿYôô[àô]Y\õàù[ô[Kà\à‹ôZ\Ÿ∞ÌúõZYŸBîÿ⁄[[ô\à€ZX⁄pÈ0Á⁄Y»ô\ùZ[H[ûô\úÿ⁄]à0ÈôŸ[àöX⁄õ€à\Çê]\‹öX⁄[ô»XãÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLç
+H8†$»õY]€€Xò]U‹òX⁄‹»[ô\ú›[[ô‹€XpÁ‹›XÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àô\›Z[ô[àôX]\ôKRQÀà\àŸ[YZ[úÿ[YBëõY]€€Xò]Tô[ô\ô\àôZX⁄ô]úö\ÿ⁄ô\ú›0ÌúùHò]]ôHõ›[ù‹òX⁄‹»]X⁄∞Ôô\àZYŸ[ô[àô[[ù\ô‹∞Ôô[ã›][àõ‹õX[[à‹òX⁄ÀVôZX⁄[úòYûùH0Ôô\ú‹ö[ôŸ[ãàô\›Z[ôHô[‹òX⁄‹»Ÿ\ô[àöX⁄‹[Ÿ^ôZX⁄ô]ÇëYH∞Ôôàÿ[\ù‹òX⁄ŸŸ[€Y]öY[à[ôZôH[òXö0Èô⁄Y»][Y[ô[àúòY€Y[ùBô\úÿ⁄Z[ô[à[àÿ[\Y€ôK]úÃH[ôõY]€€Xò]ù\àõÿ⁄Z]ùŸZHö][Çô\àö\⁄\öYŸ[à⁄X⁄ò\ô[àXõY\‹›[ôŸ[ãàÿ[\ú\⁄ZÀ€€\⁄[€ãêô\ô›[ôÀÿ]ôKT›ùZ›\à[ô\ú‹∞Ôô€X⁄H]úÃKSŸ⁄Z»õZXô[à[ùô\∞Èô\ùÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLç
+H8†$»ô\›Hÿ[\ù‹òX⁄‹»[ôô\ô›[ô‹Ÿ∞ÈY⁄ŸZ]
+àÃŒM BÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àôX]\ôKRQÀàô\ú›0ÌúùHÿ⁄YôôBö[ù\õ\‹Ÿ[à[àõY]€€Xò]€€YKõ›][òõÿ⁄⁄Y\ô[ôHÌúú\ã›]òô]ŸY€X⁄H‹òX⁄‹»]\»\à[ô\õö\€ò]öYÿ][€à]\ﬁù\ÿ⁄YpÁŸ[ãàYBêô\ôÿò]Zÿ\ùH∞ÔùYHŸ\‹ZX⁄\ù[àÿ[\ù‹òX⁄‹»[àZô\àò]öYÿ][€ãëŸYòZô[ùô\õYZY[ô»[ôÿ⁄[€€\⁄[€à⁄YHYHõ‹ö[ô[ô[à‹òX⁄‹»\Çêô\ô›[ô‹⁄ÿ\ùKàô\ô›[ô‹‹ÿ⁄YôôHÌõõô[àYHô\›Z[ô[àõ⁄›Ÿôùõ‹ú∞ÈBõòX⁄[ú‹Z›[€à0Ôô\à[àõ‹õX[[àô\ô›[ô‹ŸY[ú›Xòò]Y[ãàYBå]úÃKRÿ[\ãR“K\›\õ⁄Y[ùX⁄‹À\⁄\ÿ⁄HÌúú\ò[ûòZô]]H[ôîÿ]ôKT›ùZ›\àõZXô[à[ùô\∞Èô\ùÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLçJH8†$»›\ù]Yú›[[ô»[HõY]€€Xò]U\›ÇëYH›\ù]Yú›[[ô»ô\ùZ[‹Y[\ãî‹»[ôõ⁄ô[à]YàúôZYH‹⁄][€ô[Çö[Hô[àŸ[ôH\ò][à€€[Y[àõ€à[ö‹Àõ›Hõ€àôX⁄ÀàYH]Yú›[[ô¬ôŸZ0Ìúùù[H\›ﬁô[ò\ö[Ààÿ[\Y€ôH[ôZYŸ[ú›0ÈôYŸ\»]úÃHô\ùŸ[ô[àZôBòô\›Z[ô[à›\ùÀÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLçJH8†$»ÿ[\ù‹òX⁄‹»[à€»‹õÁ¬ÇääíŸZ[ôH›]\Èô\ù[ô äà\àô\›Z[ô[à€⁄õ›\õãQôX]\ôKRQÀàYH∞Ôôàÿ[\ù‹òX⁄‹»[ôZôH[òXö0Èô⁄YŸ[à∞Ô[Y\ùZ[HŸ\ô[àù[àôZ[àö\›Y[Z]L	H\à\ú‹∞Ôô€X⁄[à‹∞Ì∞ÁŸH\ôŸ\›[›]Z]çã»	KàYHõ‹ö[ô[ôH]úÃKRÿ[\ú\⁄ZÀ€€\⁄[€ú⁄Ìúú\ãõ›][ú[ù[ôÀô\ô›[ô‹‹ô\‹€›\òŸ[à[ô‹ZX⁄\ú›ùZ›\àõZXô[à[ùô\∞Èô\ùÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLçäH8†$»îÀUô\õ\›K–ÀN»[ô\õX[ô[ùH‹òX⁄Ÿô[\à
+àÕJBÇääíŸZ[ôH›]\Èô\ù[ô äà\à\›‹ö\ÿ⁄[àôX]\ôKRQÀàî]úÃH[ôëõY]€€Xò]öY][àYH‹öY⁄[ò[[àÿ[\Y€ô[ãRÿ[\úõŸö[N»\àò]]ôBíÿ[\ùX⁄»[ôYHX[ùY[HîP]\‹∞Ô›[ô»õZXô[à\ö[[ãàYH–ÀN¬ùô\ùŸ[ô]0Ôô\ò[[úŸ[ô[àù[\à[ôY\Ÿ[ôHZÀRRRKP]\‹∞Ô›[ôÀÇëŸYòZô[ûõ€ô[à[ôôX[H⁄ÿ[H⁄X⁄\öZ]⁄‹∞ÈùHô\›[[Y[àYH\ò][öòYŸÇ∞Áô\õXô[ôH⁄ÿ[Hÿ⁄YôôHõZXô[àÈô[ô\àŸYôX⁄Ÿ\ö€[ô»⁄X⁄ò\é¬ûô\ú›0ÌúùHõ⁄ô[àŸ\ô[àŸ\\ò]òX⁄NŸZ›[ô[à\úŸ]ùà\õX[ô[ùBï‹òX⁄Ÿô[\àô\⁄]ô[àZ[ôHŸ[YZ[úÿ[YH\⁄\ÿ⁄Hô\ô›[ô‹€]YûôZ]∞ÔÇî‹Y[\ò[ùŸ\Ÿ[öZ][ô[ù\ô‹ù[ôàô\‹€›\òŸ[ô\ôZY€ö\‹ŸHŸ\ô[à[õZ][ò\ÇõZ][Hô\‹€›\òŸ[ú€€XôŸY€X⁄[ãà‹[€ò[H‹Y[›[ô][à\ö[[Çëõ⁄ô[ãK\òôZ]\ãH[ô‹òX⁄‹ô\‹€›\òŸ[ûù\›0ÈôKà[\‹∞ÈôH\ôZY€ö\Ÿô[\ÇòôZ[[àZôH€€ô\õŸ⁄ZÀà\àôZ]YŸ\›\›[ôYHÿ[\úõŸö[T\ö]0Èú⁄[ôô\›0ÈY›»[ôﬁôZ]∞Ôù[ôÀÿ[\òò[[òŸH[ôõ€›0ÈôYŸ\à]X[]Hÿ]BòõZXô[àõ‹à[HY\ôŸHùHô\öYö^öY\ô[ãÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLç H8†$»⁄[][][€ú‹\ôõ‹õX[òŸH
+àÕäBÇääíŸZ[ôH›]\Èô\ù[ô äà\àô\›Z[ô[àôX]\ôKRQÀàZ[ö[ô»[ô\õX[ô[ùBêô\ô›[ô‹Ÿô[\àôZ[[àZôH[ùY‹ò][€ú‹ÿ⁄ö]N»[ù\ô‹ù[ôÿ⁄ö]HŸ\ô[Çö[õô\ö[àZô\àö\⁄\öYŸ[àûZ€[àô\ùZ[àŸYôX⁄ﬁù[‹ôù[ôÀ€€\⁄[€úÀBïõ‹ò]\›ÿZîÀR[ô^ô\Àò]öYÿ][€úŸ][à[ô\ú›[[ô»Ÿ\ô[àYôö^öY[ù\Çò]Yòô\ôZ]]àYHò]]ôHÿ[\ãR“H[ôYH€€\⁄[€ú‹ôXZ›[€ô[àõZXô[àô\›Z[ãÇëYHÿ⁄]òôY[ô›[ô»∞ÔàÈ\ô[ôHõ⁄ô[à⁄[ŸZ]\ö[à∞ÔàZ›]ôH[ôòôY[ô]HY[KàŸZ[ôHô]Y[àÿ]ôKQ][ãà[ôﬁôZ]⁄[][][€ãôX]\ôKT\ö]0Èù[ô\ôõ‹õX[òŸYŸ]⁄[õà⁄[ôõ‹à[HY\ôŸHùHô\öYö^öY\ô[ãÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLç H8†$»Ÿ[YZ[úÿ[YHò]öYÿ][€úŸŸ[€Y]öYH
+àÕ BÇääíŸZ[ôH›]\Èô\ù[ô äà\àô\›Z[ô[àôX]\ôKRQÀà⁄ÿ[Hò]öYÿ][€ãîÿ⁄[€€ùZ›[ôò]]ôHÿ[\ô[ô⁄[ôHô\ùŸ[ô[àŸ[YZ[úÿ[YHX][X]\ÿ⁄Bë‹ù[ôù[ö›[€ô[à[ôÿ⁄[XõY\‹›[ôŸ[ãàYHô\›Z[ô[à€€ùZ›\ù[ãïõ‹ö\úÿYŸY‹ô[ûô[ãX[∞Ìùô\ãô[UX⁄‹»[ôÿ]ôKT›ùZ›\ô[àõZXô[à\ö[[ãÇëYH]\õZ[ö\›\ÿ⁄[àôYô\ô[ûô[à[ô]X[]Hÿ]H∞Ôô[àYH\ö]0ÈÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àô\›Z[ô[àôX]\ôKRQÀàZ[ö[ô»[ôô\ô›[ô¬õù]ô[àZ[ôHŸ[YZ[úÿ[YHô[ô^õŸŸ[ôHô\öŸZúÿXôúòYŸKàô\ô›[ô‹ÿ\òôZ]\à[ôôYHôY›[0ÈôH‹Y[\õò]öYÿ][€àô^öYZ[à[ùŸ\Ÿ[ôHÿ⁄YôôH[àYHõ›][ú[ù[ô¬ôZ[ãàYH€€ô\õò]öYÿ][€à[H\›ô\‹ÀQ\ôZY€ö\»õZXùù[∞È⁄›[ùô\∞Èô\ùÇî\⁄\ÿ⁄HÌúú\ã€€\⁄[€ú‹ôXZ›[€ô[à[ôÿ]ôKT›ùZ›\ô[àõZXô[àô\›Z[ãÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àô\›Z[ô[àôX]\ôKRQÀàYHúôZYHô[òZùùõ€àúòX⁄\õã\ò][ã]õ›Z[[à[ô⁄X⁄\öZ]Ÿõ⁄ô[àù]ùù\ÈõX⁄ôYHõ‹ö[ô[ô[àôX[[àô\öŸZú⁄[ô\õö\‹ŸKàŸ\ÿ⁄⁄[ôY⁄ŸZ]⁄\ô]\»\ÇòZ›Y[[à‹ŸHXôŸ[Z]]àYHò]]ôH]úÃKQ[ô⁄[ôH[ôZôHX[∞Ìùô\àõZXô[Çù[ùô\∞Èô\ùà[ö›[ôùXôõY»[ôô\öŸZúŸ\ò⁄ÿ]à⁄[ôùHò[YY\ô[ãÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàÿ⁄[ô[ùù[K€€ùZ›X⁄ŸH[ôòô\›Z[ôHÿ[\ö0Ô[ãQŸ[€Y]öYHZ[[àYHX⁄ö\ÿ⁄[à‹ù[ôù[ö›[€ô[é¬îÿ⁄[H[ô0Ô[ö€€ùZ›õZXô[à[ù\úÿ⁄YYX⁄H‹Y[ôYŸ[ãÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàô]ŸY›Hÿ⁄Yôú⁄[ô\õö\‹ŸHŸ\ô[ÇòôZHö]ö[\àõ›][ôòZù]YàZ[ô[à›\ûô[àô[]]ô[à€€\⁄[€ú⁄›\ú»Ÿ\∞ÔùÇëZ[à⁄X⁄\ô\»ÿ\ù[àôZ0È[àõ‹ö[ô[ô[àõ›][ú[ãà\»Z›]ôBíÿ[\ôõY›ô\ö[[àõZXù[ùô\∞Èô\ù»ô\öŸZúŸ\ò⁄ÿ]à\›ùH∞Ôô[ãÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàõÿ⁄⁄Y\ùHö]ö[HöY[H0ÌúŸ[ÇöŸZ[ôH⁄YY\ö€Hõ€›0ÈôYŸH⁄]\ú›X⁄H]\Àà‹Y[\úõ›][àÌõõô[àôZBú›][€∞Èô[Hô\öŸZàZ][Hõ‹ö[ô[ô[à[ô\àZ[ô[à[]ŸY»\ö[[é¬òô]ŸY›\à]Y\ùô\öŸZàô\ùŸ[ô]YH›\ûôHõ‹ö\úÿYŸH[ôÿ\ùY[ùÿ⁄ZY[ôÀÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàôY›[0ÈôHö]ö[H\òôZ]\ò[öÔôùBú∞Ôô[à\»Ÿ[YZ[úÿ[YHô[‹àŸYŸ[àÿ⁄[Ÿ[€Y]öYH[ôõ‹ö[ô[ôH‹Ÿ[é¬òô[Y›H‹ôHŸ\ô[àXôŸ]ÿ\ù]⁄ôHZ[ô[àùŸZ][à‹⁄][€úﬁù\›[ô[ûù[YŸ[ãÇê]\›⁄\ö›[ô»]Yà⁄\ùÿ⁄YùŸõ\‹»[ôpÌô€X⁄Hÿ\ù^ù\›0ÈôH\›ùH\›[ãÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàŸ[YZ[úÿ[Y\àô[[ô\õö\›ô\ùòY¬ò]\ŸŸ[YŸ\ù[HûZ€\ÿ⁄H[Ÿ[[\‹ùHùHô\ö[ô\õãÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàö]ö[Hõ‹ôòZùòX⁄]\ŸõY‹›]\¬ù[ô›Xö[\àQ›\ûôHõ‹ùÿ⁄ö]Ôô\ùÿX⁄[ô»[ôZ[àŸXù[ô[ô\à⁄ÿ[\Çê]\›ŸZX⁄[ö›ôZH]\ÿõZXô[ô\àô]ŸY›[ôÀàZ›]ôHŸYôX⁄H⁄[ô]\ŸŸ[õ€[Y[ãÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀà]X⁄‹Y[\úõ›][àÌõõô[àôZBôôZ[ô[Hõ‹ùÿ⁄ö]Z[ô[àõ‹∞Ôô\ôŸZ[ô[àŸZ]X⁄[à]\›ŸZX⁄[ö›ò[ôòZô[ãàô\›Z[ôHô[‹ô[ûô[à[ô›][€∞ÈôH[ô\õö\‹ŸHŸ\ô[àŸ\∞ÔùÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàYHõ‹ôòZù⁄\ôôHôYŸY€ù[ô¬òôZYŸZ]Y»ô\›Ÿ[Y›
+]\ŸõY‹›]\Àÿ\ù^ôZ]›Xö[HQ
+H[ô\ú›ôZBïô[õù[ô»ûùÀàŸpÈô\ù[H]YùòY»⁄YY\àúôZYŸYŸXô[ãàZ[àô]Hô\ú‹\úù\Çê]\›ŸZX⁄[ö›⁄\ôù[∞È⁄›XôŸ]ÿ\ù]»YH[õZ][ò\ôH€€ùZ›∞Ôù[ô¬òõZXù]X⁄∞Ôàõ‹ôòZùÿô\ôX⁄Y›Hÿ⁄YôôHù⁄[ôŸ[ôÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàô]]ò[Hÿ⁄YôôH[HŸYôX⁄Ÿô[ùô\ùŸ[ô[àY\Ÿ[ôHŸ[€Y]ö\ÿ⁄Hò]öYÿ][€úŸ‹ù[ôYŸH⁄YHö]ö[Hÿ⁄YôôKÇêZ›]ôHY[\ùô\àôZ[[àZôHö\⁄\öYŸ[àZ›\ÿ⁄[àòYY[à[ôYBí€€ùZ›ù\›0ÈôY⁄ŸZ]»YHõ‹ôòZù‹ôYŸ[àŸ\ô[àöX⁄[à[àÿ[\à0Ôô\õõ€[Y[ãÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàZ[ö[ôÀH[ôÿ[òYŸKQô[]Y[[Çú‹Z\Ÿ[à€›€⁄ö]ö[Hò]öYÿ][€à[»]X⁄Z›\ÿ⁄H[ô\õö\ÿXôúòYŸ[é¬íY[ù]0ÈŸö[\à[ô[ùŸ\Ÿ[öZ]‹∞Ôù[ô»⁄[ôŸ[YZ[úÿ[Kàÿ[\òô]Z[Y›BòõZXô[à[àõY]€€Xò]õ€à\àô]]ò[[à\›H]\ŸŸ\ÿ⁄‹‹Ÿ[ãÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàY[ù\ÿ⁄HŸY€Y[ùõ⁄ôZ›[€Çù⁄\ôõ€à[àô\›Z[ô[àö]ö[[ãZ›\ÿ⁄[à[ôõ⁄ô[ãT[ô\õàô\ùŸ[ô]¬îõ›][ùÿZXú›0ÈôKôZ][ù\ùò[H[ôŸ[ú€‹úôYŸ[àõZXô[à[ùô\∞Èô\ùÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàÿ[\úÿ⁄Yôã^ùKQô[ÿ⁄YôãR€€ùZ›Bùô\ùZ[[àYH€‹úôZ›\àòX⁄Ÿ[YZ[úÿ[Y\àŸ]⁄X⁄]\à€€ùZ›Ÿ[€Y]öYKÇë\àô[ô\⁄]ô\à∞ÔùYHZ›Y[Hù\›0ÈôY⁄ŸZ]YHõY]R€€ùZ›\›Bùô\ö[ô\ù‹[HX\ôH[õô\ö[à\»õ›[úÿ⁄ö]Àà[ôŸXù[ô[ôBï\›K‘›[ô[€ôKR[ô\õö\‹ŸHõZXô[à[ùô\∞Èô\õX⁄H€€\⁄[€ú‹\ùô\ãÇíŸZ[ôHô]YHÿ⁄Y[ú‹ôYŸ[Ÿ\à0·ô\ù[ô»\àZ›]ô[àY[\⁄ZÀÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàŸ[Z\ÿ⁄H€€ùZ›Hô\∞Ô⁄‹⁄X⁄YŸ[Çô[à]È⁄X⁄ô\ô∞Ôÿò\ô[àúôZZZ]Ÿ‹òYö]ö[\àô]ŸY›[ôŒ»ôY‹ô\‹⁄[€ô[Çú∞Ôô[àôZYŸZ]YŸH€‹úôZ›\ãX\ãQY\^öY\ù[ô»[ôZYŸ[ù0ÔY\ùŸX⁄Ÿ[ÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀà[òXö0Èô⁄YŸHŸYôX⁄H]Yà\úŸ[ô[Çëô[[ú›[ûàZ[[àZ[ôH€€ùZ›TX\õ\›H[ôò]]ôH]ôKPX›‹ãTôYô\ô[ûô[ãÇíÿ[\úÿ⁄YôôH[ô\ô\àŸYôX⁄H⁄[ô[ô\õö\‹ŸKŸZ[ôHù\ÈõX⁄[àöY[KÇî›[ôX[€ôKQY[HôZ[[àZôH⁄ÿ[Hù\›0ÈôY⁄ŸZ]ÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàZ[àôY‹ô\‹⁄[€ú›\›∞ÔùùŸZBù[òXö0Èô⁄YŸHõ›[ãX⁄HX›‹ãTôYô\ô[ûô[ãZ[õX[YŸHX\ò]Yõ0Ìú›[ôÀî€ò\⁄›PZ›X[\⁄Y\ù[ô»[ôŸ]ô[õùHô[[ú›[ûô[ãÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàõ›[ãR[ô\õö\ÿXôúòYŸ[Çú⁄[ô]\»\àÿ⁄ö]€€‹ô[ò][€à^òZY\ù»Z[ûô[RQR€€ùZ›XôúòYŸ[Çùô\õYZY[à[à⁄YY\ö€[à]Yòò]H[\àX›‹ãSX\ÀÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀà∞Ô[Y\ö[\[ŸH[ô‹ôZ\Ÿ∞ÌúõZYŸBëô\›Ìúú\òXôúòYŸ[àô\ùŸ[ô[àŸ[YZ[úÿ[YHŸ[€Y]öYKH[ôòY]\Ÿù[ö›[€ô[ãÇëõ⁄ô[àôZ[[àZô[à€€\Z›[àòY]\Àÿ[\ãR€€ù\ú\⁄Z»[ôîò[[\ôYŸ[àõZXô[à[ùô\∞Èô\ùÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàŸ[YZ[úÿ[YH€€úŸ\ùò]]ôBí‹ôZ\ÀPúõÿY\ŸH∞Ôàÿ⁄[K∞Ô[Y\ãH[ôô\öŸZú⁄€€ùZ›KŸ[YZ[úÿ[YBîŸY€Y[ùõ⁄ôZ›[€à[ôôY›[0Èô\àô[ù]ö]Z[úÿ⁄YpÁ€X⁄ô]ÿYôõô]\Çîÿ⁄YôôKà]\ŸòZô[ôHÿ⁄YôôHô\Ÿ\ùöY\ô[àù\àYH›\ûôH‹ò[õ∞È\ù[ôÀÇî›[ô[€ôKQò[òX⁄‹»õZXô[à∞Ôà[ôŸXù[ô[ôH]YúùYô\à\ö[[ãÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀà›]\ÿ⁄H‹ôZ\ÀR[ô\õö\‹ŸBùŸ\ô[àXàÃàZ[ù∞ÈŸ[à∞È[[X⁄õ‹ò]\ŸŸ]È»\õô]]HXôúòYŸ[àòX⁄í€‹úôZ›\ô[à\ö[[à€€ùZ›ôZZ[ôõ€ŸH[ôŸ][ö€€ùZ›Kàò]]ôBíÿ[\úÿ⁄YôôHõZXô[àôZHZô\àö\⁄\öYŸ[à[ò[Z\ÿ⁄[à€€ùZ›]Yõ0Ìú›[ôÀÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàXúÿ⁄\‹‹∞Ôù[ôŒàò[ú⁄]]ôBïô\öŸZú‹ò[ôŸõ€ŸH
+öY\ù[ŸZ›[ô[ãPùX⁄Ÿ] KŸYŸ[ùô\öŸZà[ôöY\ãUŸYŸKBí‹ô]^ù[ô»[àôZY[àX⁄ÀTôZZ[ôõ€Ÿ[à€›⁄YH⁄YY\ö€HŸYôX⁄Ôô\ô‹ôZYô[ôBí€€ùZ›Kà›[ô[€ôKQò[òX⁄‹»[ôò]]ôH[K‘ò[KT\⁄Z»õZXô[àô]›\‹›ôŸ]ô[õùõ€àö]ö[[àÿ⁄[€€ùZ›[ãà\à[ô^õZXù]Yà›]\ÿ⁄Bí[ô\õö\‹ŸHôY‹ô[ûù»ô]ŸY›HÿöôZ›HŸ\ô[à]ôHŸ\∞ÔùÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàöY[ô[Y›[ôŸ[à\ò⁄XôòZô[ôBîÿ⁄YôôHô\ö[ô\õàöX⁄YZà[àõ›][ú›\ùà›Z[ôH\òôZ]‹ÿ⁄YôôBòõZXô[à[ô\õö\‹ŸN»[Hô]ŸY€X⁄[àÿ⁄YôôHõZXô[à[à\à[õZ][ò\ô[Çí€€ùZ›∞Ôù[ôÀà\à[ùô\∞Èô\ùH‹ô]^ù[ô‹ÀT›ô\‹›\›\›XpÁŸŸXõX⁄ÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàŸ[YZ[úÿ[YH\›[ûãH[ô\⁄ù[ö›[€ô[ãú›ùZ›\ô[H[ô\õö\‹ŸH∞ÔàYHõ›][ú[ù[ô»[ôŸ[YZ[úÿ[YHX\ö›ô\›[ôÀBù[ôòX⁄úòYŸXùX⁄[ôŸ[à∞Ôà‹Y[\à[ôî‹ÀàŸX∞Ôô[ãúòX⁄ùX⁄[[ôÀîõ›][ú›ò]Y⁄Y[à[ôô\›Z[ôHùYò[Ÿõ€Ÿ[àõZXô[à[ùô\∞Èô\ùÇÇääíŸZ[ôH›]\Èô\ù[ô äà\àôX]\ôKRQÀàŸ[YZ[úÿ[YHY[ôŸ[ùò[YY\ù[ô»[Çîô\‹€›\òŸ[òö[[ûãZ[ö[ôÀô\ô›[ô»[ô\ò][ùô\öÿ]Yé»Ÿ[YZ[úÿ[YH⁄ÿ[Bê\òôZ]\òô]ŸY›[ôÀ\ôZY€ö\ÀTö\⁄Z€›ÿZ‹ùTŸ\ùöXŸY∞ÈY⁄ŸZ][ô[ö‹ôZ\ÀBêô\ôX⁄ù[ôÀàô\›Z[ôHõ€[ú\ò[Y]\ãŸX∞Ôô[à[ôõ›][àõZXô[à\ö[[ãÇÇëŸ[YZ[úÿ[YHôZ[ôHùYò[ÀH[ô€[\Qù[ö›[€ô[à⁄ôH0·ô\ù[ô»\à[€‹ö]Y[ãîŸYYÀ]YúùYúôZZ[ôõ€Ÿ[àŸ\àôX]\ôKRQÀÇÇî\ò][ãRZ[X]0Èô[ãîÀTÿÿ[ûôZ][ôôZXú›ŸôãQ\›[ûôòZ›‹àô[ùò[\⁄Y\ùÇïô\öŸZú⁄[ô\õö\‹ŸH[ù[[à]\‹ÿ⁄YpÁ€X⁄YHö\⁄\öYŸ[àõ›][ôŸ[€Y]öYY][ãÇíŸZ[ôH0·ô\ù[ô»\àúòZ›[€úÀHŸ\à€€\⁄[€ú‹ôYŸ[ãÇÇìõ‹õX[\àúòX⁄ò][Hô\∞Ô⁄‹⁄X⁄Y›ôZH[ô[Z[ö[ôÀô\ô›[ô»[ôÿ[\Y€ô[Çùô\ôX⁄›Hÿ\ô[ãô\Ÿ\ùöY\ùHÿ\^ö]0È[ô[àÿ⁄]YŸŸ[XûùY»€€ú⁄\›[ùÇÇìZ[ö[ô»[ôô\ô›[ô»ù]ô[à[úŸ[ô[àﬁ[ò⁄õ€ô[àô\‹€›\òŸ[ùò[úŸô\àZ]öÿ\^ö]0ÈÿôY‹ô[ûù\à[ùòZYH[ô∞Ô⁄ŸÿXôHöX⁄[ôŸ[õ€[Y[ô\àô\Ÿ\ùô[Y[ôŸ[ãÇëYH[ù\úÿ⁄YYX⁄HôZ[ô[ô»öX⁄ôY⁄\›öY\ù\àõ‹ö€€[Y[àõZXù\ö[[ãÇÇïôZXú›Ÿôùô\òúò]X⁄[ôõ›][úô\Ÿ\ùôHô[ùò[\⁄Y\ù»‹Y[\àô\‹Z›Y\ô[à⁄YBìî‹»YHÿ⁄YôúÀS›ô\úöY\Ààô\\ò]\úõŸ€õ‹Ÿ[àô\ùŸ[ô[àYH]È⁄X⁄Bò]YôŸ\ù[ô]Hô\\ò]\õY[ôŸKàîÀSZ[ô\›ô\òúò]X⁄[ô‹ô]ÀS[ŸYöZÿ]‹ô[àõZXô[ãÇÇíÿ[\ãR€€ùZ›Ÿ[€Y]öYHô^öYZYHù[\õ0ÈôŸH]\»\àÿ⁄YôúŸYö[ö][€à›]úö[pÈà]\»\àQ»õ‹ö[ô[ôHÿ⁄[Ÿ[€Y]öYH[ôYÿXﬁKQò[òX⁄»õZXô[ãÇÇî‹Y[\ãî‹»[ôúôZH€€ôöY›\öY\ùHY[Hù]ô[àŸ[YZ[úÿ[YHZ›\ÿ⁄BîŸ[ú€‹ùŸ\ùKà\àY[[Ÿ\»0Ôô\õö[[]ù[à[à[ú›[Y\ù[àôZX⁄ŸZ][òõ€ù\Œ¬îŸZ›‹ö€€ùZ›H[ô[ô\›öY[Hÿÿ[ú»ôZ[[àZôHZYŸ[ô[àXpÁ‹›0ÈôKÇÇìZ[ô\à[ôô\ôŸ\àZ[[àÿÿ[ôõ‹ùÿ⁄ö]ÿ⁄ö]‹ô[ûôK\òôZ]ﬁù[\‹›[ôÀíÿ[\ù[ù\òúôX⁄[ô»[ôXúôZ\ŸHôZHõ€[HúòX⁄ò][Kà[ô]öYY[H\ù∞ÈŸKë\ôZY€ö\‹ŸH[ôöY[ÿZõZXô[à[àZô[àô]ŸZ[YŸ[àY[ú›[ãÇÇìîÀVöY[ù[\‹›[ô»[ô\ò][úÿ⁄]à⁄[ôŸ[YZ[úÿ[YHôYŸ[à∞Ôà⁄ÿ[H[ôú›ò]Y⁄\ÿ⁄HôYŸY€ù[ôŸ[ãà[ù\úÿ⁄YYX⁄H]YùòY‹ÀH[ôŸXöY]‹ôYŸ[àõZXô[ãÇÇëŸ[YZ[úÿ[YHÿ⁄Y[úÿXú€‹ú[€à∞ÔàÿYôô[ãZ[ô[ãÿ⁄[ôYôô\à[ôò[[Z€€ùZ›Çìò]]ôHÿ⁄Y[ú›Ÿ\ùK[ûô\ù[ô»[ôYHô]›\‹›[ù\úÿ⁄YYX⁄[à0Áô\õ]YúôYŸ[ÇòõZXô[à[ùô\∞Èô\ùàŸZ[ôHô]YHÿ[\ô[ô⁄[ôHŸ\àôYŸ[ô\ò][€ú‹ôYŸ[ÇÇëŸ[YZ[úÿ[YHò[YY\ùHôZ]ÿ⁄ö]ôY‹ô[ûù[ô»⁄ôH0·ô\ù[ô»\à⁄[][][€ú‹ò][ãÇìîÀQ\úÿ]ôŸ[ô\ò][€ô[àô\⁄]ô[à[òXö0Èô⁄YŸHô\úÿ⁄X⁄[H][é»⁄YY\ö€Bêô\ô›[ôÀ—\ö€[ô»\›Y[\›[ùàô\›Z[ôHõ›[ãH[ôô[X⁄ÿ]]‹ö]0ÈõZXùÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLé
+NàåH8†$»Ÿ[YZ[úÿ[Y\à\⁄\ÿ⁄\àÿ⁄Yôúﬁù\›[ôÇääíŸZ[ôH›]\Èô\ù[ô äà[à[à\›‹ö\ÿ⁄[àôX]\ôKRQÀàåHô\ôZ[öZ]X⁄ôYH]]‹ö]]]ôHÿ⁄Yôúÿô]ŸY›[ô»[»‹⁄][€úÀH[ôKQŸ\ÿ⁄⁄[ôY⁄ŸZ]›ôZ›‹é¬ò‹YY⁄\ô\ò]\»XôŸ[Z]]àÿ[\òôZ]ö]ÀY[ôH[ôÿ\ôY\ãP⁄X⁄‹⁄[ù¬ô\ö[[à[àõ€›0ÈôYŸ[àôZ›‹à€›⁄YHõ‹ö[ô[ôHX[∞ÌùúöY\ùŸ\ùKà0·\ôBú⁄ÿ[\ôH‹Y[›0ÈôHŸ\ô[àôZ[Hô\›‹ôH[àXY[ôÀX]\ŸŸ\öX⁄]HôZ›‹ô[ÇõZY‹öY\ùàÿYôô[ã‹ô]ÀPõ€öKZ\‹⁄[€ô[ãZ›ZÀÿ⁄Y[ú›Ÿ\ùH[ôô\‹€›\òŸ[ãBúôYŸ[àõZXô[à]pÁŸ\ö[àY\Ÿ\»ù\›[ô›[Xò]\»[ùô\∞Èô\ùàòX⁄ŸZ\ŸNàYBí[ùY‹ò][€úÀH[ôZY‹ò][€ú‹∞Ôù[ôŸ[à[Çò\›Àÿ€€Xò]‹⁄\ôY\\⁄Xÿ[]ô[ÿ⁄]Kù\›ò⁄úÿò\›Àÿ€€Xò]›[öYöYY[ò]]ôK]€‹õZ[ôŸôãù\›ò⁄úÿò\›À‹\ú⁄\›[òŸKÿÿ\ôY\ãX€€Xò]\ù[ù[YKù\›ò⁄úÿò\›À‹\ú⁄\›[òŸKÿÿ\ôY\ã[ÿÿ[[Z[ô\ãX⁄X⁄‹⁄[ùù\›ò⁄úÿò\›À‹\ú⁄\›[òŸKÿÿ\ôY\ã[ÿÿ[\\ò]KX⁄X⁄‹⁄[ùù\›ò⁄úÿò\›À‹\ú⁄\›[òŸKÿÿ\ôY\ã[úÀX⁄X⁄‹⁄[ùù\›ò⁄úÿ[ôò\›À‹\ú⁄\›[òŸKÿÿ\ôY\ã\ŸX›\ö]KYõ€ôKù\›ò⁄úÿÇÇà»»ô]öY]ÀSŸ»
+åçãLLKLé
+Nàå»8†$»Ÿ[YZ[úÿ[Y\àô[ù\›[ôÇíŸZ[ôH›]\Èô\ù[ô»[à[à\›‹ö\ÿ⁄[àõ⁄Yõ›[ôQôX]\ôKRQÀàå»\ö0ÈôYHô\›Z[ô[àò]]ô[à]úÃKH[ôõY]€€Xò]PXõ0ÈYôH[ôô\ôZ[öZ]X⁄ô[à]]‹ö]]]ô[à\⁄\ÿ⁄[àô[ù\›[ôàô\ÿ⁄0ÈY›HZ[ö[ôÀH[ôêô\ô›[ô‹‹ÿ⁄[H€›⁄YH0Ô[àŸZ[àZ][ùô\∞Èô\ù\àX^[X[Rÿ\^ö]0È[à[Çê€€Xò]PX›‹à0Ôô\à[ôôZHÿ[\ô[ôHù\∞Ô⁄»[à[úŸ[ô[àÿÿ[T‹XŸKS›€ô\ãàYBëåÀPXõòZYHõZXùŸôô[ãö\»\ò[[Hô[€€ùZ›K\›\õ⁄Y[ûù\›[ô[ôò[Hÿ[\ô‹ô[ûô[àõ€›0ÈôY»Ÿ\∞Ôù⁄[ôÇ

@@ -34,13 +34,19 @@ sectionInCombat.rotation += 0.2;
 sectionInCombat.rotation3d.x += 0.3;
 sectionInCombat.rotation3d.y -= 0.15;
 
-let playerSynced = false;
+let playerSync;
 let npcSynced = false;
-const playerService = { syncCombatPose: () => (playerSynced = true) };
+const playerService = { syncCombatPose: (...args) => (playerSync = args) };
 const npcService = { syncCombatPose: () => (npcSynced = true) };
 const snapshot = {
   arena: { ...original, asteroids: remaining },
-  attacker: { position: { x: 90, y: 200 }, headingRadians: 0, speed: 20 },
+  attacker: {
+    position: { x: 90, y: 200 },
+    headingRadians: 0,
+    velocity: { x: 20, y: -4 },
+    shieldHp: 32,
+    hullHp: 71,
+  },
   defender: {
     id: 'npc-salvager',
     position: { x: 500, y: 700 },
@@ -49,7 +55,8 @@ const snapshot = {
   },
 };
 finishSalvageCombat(field, playerService, npcService, snapshot);
-assert(playerSynced && npcSynced, 'both ship poses are restored to the local field');
+assert(playerSync && npcSynced, 'both ship poses are restored to the local field');
+assert.deepEqual(playerSync[4], { shieldHp: 32, hullHp: 71 });
 assert(!field.wrecks.some((part) => part.id === container.id), 'thrown container stays removed');
 assert(!field.debris.some((part) => part.id === debris.id), 'thrown loose fragment stays removed');
 const trackedSection = field.wrecks.find((part) => part.id === section.id);

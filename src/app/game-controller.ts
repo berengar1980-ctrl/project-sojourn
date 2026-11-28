@@ -83,6 +83,7 @@ import {
   refuelAtPort,
   emergencyRefuelPlayer,
   controllerPlayerCombatant,
+  currentPlayerHullHp,
 } from './game-controller-ship-service';
 export type { GameController } from './game-controller-types';
 function mountControllerSwitcher(context: ControllerRuntimeContext): void {
@@ -320,6 +321,7 @@ function mountControllerSalvage(
     player: economy.trade.player,
     componentInventory: economy.components,
     runtimeOptions: controllerShipRuntimeOptions(context, state.activeShip),
+    currentHullHp: currentPlayerHullHp(context),
     log: context.systemLog,
     audio: context.audio,
     selectedNpcId: state.selectedNpcId,
@@ -397,7 +399,6 @@ function tickController(context: ControllerRuntimeContext, deltaSeconds: number)
     mountControllerStarMap(context);
   }
 }
-
 function mountInitialScene(context: ControllerRuntimeContext, options: GameControllerOptions) {
   const exercise = options.fieldExercise;
   if (!exercise) return mountControllerStarMap(context);

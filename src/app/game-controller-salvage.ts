@@ -272,7 +272,8 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
       combat.attacker.position,
       combat.attacker.headingRadians,
       combat.attacker.velocity,
-      combat.attacker
+      combat.attacker,
+      { shieldHp: combat.attacker.shieldHp, hullHp: combat.attacker.hullHp }
     );
     npcSalvage.tick(deltaSeconds, combat.defender.id, true);
   } else {
@@ -372,6 +373,18 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
     flightPerformance,
     hardpoints: options.ship.sprite.hardpoints,
     shipLengthMeters: options.ship.nominalLengthMeters,
+    systems: {
+      shieldMaxHp: runtime.shieldMaxHp,
+      shieldModifier: runtime.shieldModifier,
+      hullMaxHp: runtime.hullMaxHp,
+      ...(options.currentHullHp === undefined ? {} : { hullCurrentHp: options.currentHullHp }),
+      scanAvailable: runtime.scanAvailable,
+      sensorModifier: runtime.sensorModifier,
+      sensorCrewSkill: runtime.sensorCrewSkill,
+      shieldRegenMultiplier: runtime.crewEffects.engineering.shieldRegenMultiplier,
+      reactorOutput: runtime.energy.output,
+      reactorContinuousUsed: runtime.energy.baseUsed,
+    },
   });
   if (options.playerStart) service.syncCombatPose(options.playerStart, 0, { x: 0, y: 0 });
   const context: SalvageSceneRuntime = {
@@ -432,6 +445,10 @@ function sceneController(context: SalvageSceneRuntime): SalvageSceneController {
     },
     getField() {
       return field;
+    },
+    getCombatCondition() {
+      const { shield, hull } = service.getSnapshot();
+      return shield && hull ? { shieldHp: shield.currentHp, hullHp: hull.currentHp } : undefined;
     },
     canAttachDistressTow() {
       const wreck = context.field.wrecks[0];
