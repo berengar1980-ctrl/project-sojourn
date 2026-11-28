@@ -1,4 +1,93 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßM5N‹Z–‹­¦ëeŠw¬ÔŒY•É‰¥¹‘±¥¡”É¡¥Ñ•­ÑÕÈè•µ•¥¹Í…µ”±½­…±”±ÕÁ¡åÍ¥¬Õ¹•±‘Í¥µÕ±…Ñ¥½¸()MÑ…¹è€ÈÜ¸ÄÄ¸ÈÀÈØ¸É‰•¥ÑÍ‰É…¹ èÉ•™…Ñ½È½Õ¹¥™¥•µ™¥•±µ™±¥¡ĞµÁ¡åÍ¥Í€¸()¥•Í•Ì½­Õµ•¹Ğ¥ÍĞ‘•ÈÉ‰•¥ÑÍÙ•ÉÑÉ…œ›ñÈ‘¥”UµÍ•ÑéÕ¹œÕ¹‘¥”ƒq‰•É…‰”…¸)¹•Õ”¡…ÑÌ¸Y½È©•‘•Èƒ¹‘•ÉÕ¹œÙ½±±ÍÓ‘¹‘¥œ±•Í•¸¸9¥¡Ğ…±Ì•É±•‘¥Ğµ•±‘•¸°)İ…Ì¹ÕÈ…¹…±åÍ¥•ÉĞ°•áÑÉ…¡¥•ÉĞ½‘•ÈÑ•¥±İ•¥Í”µ¥É¥•ÉĞİÕÉ‘”¸((ŒŒÕÍ…¹ÍÁÕ¹­ĞÕ¹I•™•É•¹é¡¥•É…É¡¥”((´	…Í¥Ìè5…¥¸¹… AH€ŒĞÀà°½µµ¥Ğ€Ù‰…‰ŒÜİ”ÔÈÁÕŒÌÁ˜Ğå˜ØàÜÙ™ŒÌÈÕ‘ÄÄÁ„İÀÉ…€¸(´M¥¡•ÉÕ¹œÙ½È€ŒĞÀÜ¼ŒĞÀàè‰…­ÕÀ½ÁÉ”µÉ•™…Ñ½É¥¹œ´ÈÀÈØ´ÄÄ´Èİ€°½µµ¥Ğ(€•˜É˜Í…ŒÕ˜äÄİŒØÄÜàÈÀÜå…äÑŒå”á…”ÔÙ„ĞÍŒÑ€¸-•¥¸•¡Ñ•ÈQ…œ…¹•±•Ğ¸(´AÉ¥½É¥Ó‘Ğ€ÄèAÙ@€ÅÙÌÄÕ´AH€ŒĞÀÀ°5…¥¸µ½µµ¥Ğ(€€ÍÄÕˆàÁ„Í‰•ĞĞÄØİ”É„Ñ…™‰„Ñ„Í™˜ÔÁ˜ÜÈàÙ…™€¸(´AÉ¥½É¥Ó‘Ğ€Èè±••Ñ½µ‰…Ğ‘•ÍÍ•±‰•¸¡¥ÍÑ½É¥Í¡•¸MÑ…¹‘Ì¸(´AÉ¥½É¥Ó‘Ğ€Ìèé¥Ù¥±”-…µÁ…¹”€¡ÍÑ•É½¥‘•¸´Õ¹]É…­™•±‘•È¤°İ•¹¸‘¥”(€£Ù¡•ÈÁÉ¥½É¥Í¥•ÉÑ”I•™•É•¹è•¥¹”5•¡…¹¥¬¹¥¡Ğ•¹Ñ£‘±Ğ½‘•È¹¥¡Ğ••¥¹•Ğ¥ÍĞ¸()	•¤©•‘•ÈI••°‘¥”•ß‘¡±Ñ”EÕ•±±”Õ¹‰İ•¥¡Õ¹•¸‰•Ëñ¹‘•¸¸-•¥¸±½‰…±•È)I½±±‰…¬…Õ˜€ŒĞÀÀìÍÃ‘Ñ•É”•…ÑÕÉ•ÌÕ¹•¡±•É­½ÉÉ•­ÑÕÉ•¸‰±•¥‰•¸•É¡…±Ñ•¸¸)áÁ±¥é¥Ñ”9ÕÑé•É…¹™½É‘•ÉÕ¹•¸€¡è¸¸­±•¥¹”QËñµµ•ÈÙ•É‘Ë‘¹•¸ÍÑ…ÑĞ…‰ÁÉ…±±•¸¤)¡…‰•¸Y½ÉÉ…¹œÙ½È¡¥ÍÑ½É¥Í¡•¸•¡±•É¸¸	•¤İ¥‘•ÉÍÁËñ¡±¥¡•¸MÁ¥•±É••±¸½¡¹”)•¥¹‘•ÕÑ¥”Y½É…‰”¹ÑÍ¡•¥‘Õ¹œ½™™•¸‘½­Õµ•¹Ñ¥•É•¸°¹¥¡ĞÍÑ¥±±Í¡İ•¥•¹ƒ‘¹‘•É¸¸((ŒŒŒ	•™Õ¹éÕ´MÑ…ÉĞ()	åÑ•±•¥ éİ¥Í¡•¸€ŒĞÀÀÕ¹¹•Õ•´5…¥¸è½µ‰…Ğµ¥¹•ÉÑ¥…°µÑ¡ÉÕÍĞ¹ÑÍ€°)ÍÑÉ…Ñ•¥Œµ½µ‰…Ğµµ½Ù•µ•¹Ğ¹ÑÍ€°½µ‰…ĞµÉ…´µÑ…É•Ñ¥¹œ¹ÑÍ€°)½µ‰…ĞµÉ½ÕÑ”µÍÑ••É¥¹œ¹ÑÍ€°½µ‰…Ğµ½¹Ñ…ĞµÉ•ÍÁ½¹Í”¹ÑÍ€¸)¥”-½±±¥Í¥½¹ÍÉ•…­Ñ¥½¸…Õ˜ÍÑ•É½¥‘•¸ƒ‘¹‘•ÉÑ”Í¥ ¥¸€ŒĞÀÈ€¡Ù½È€ŒĞÀÜ¼ŒĞÀà¤ì)•¥¹”ÍÓ‘É­•É”Kñ­ÍÑ¿}İ¥É­Õ¹œ¥ÍĞÁ±…ÕÍ¥‰•°°…‰•È¹¥¡Ğ‘å¹…µ¥Í ¹…¡•İ¥•Í•¸¸)¥”-…µÁ™É½ÕÑ•¸ƒ‘¹‘•ÉÑ•¸Í¥ µ…Ñ¡•µ…Ñ¥Í ­…Õ´ì‘¥”I…µµé¥•±‰•É•¡¹Õ¹œ¥ÍĞ)‰•É•¥ÑÌ¥¸€ŒĞÀÀ•¹Ñ¡…±Ñ•¸¸!¥ÍÑ½É¥Í ¡•§}Ğ‘…¡•È¹¥¡Ğ…ÕÑ½µ…Ñ¥Í ™•¡±•É™É•¤¸((ŒŒ•±ÑÕ¹Í‰•É•¥ ()1½­…±”-…ÉÑ•¸èAÙ@€ÅÙÌÄ°±••Ñ½µ‰…Ğ°-…µÁ…¹•¹­…µÁ˜Õ¹é¥Ù¥±”-…µÁ…¹”¥¸)ÍÑ•É½¥‘•¸´Õ¹]É…­™•±‘•É¸ìMÁ¥•±•È°5¥¹•È°	•É•È°É…¡Ñ•È°A¥É…Ñ•¸°)A…ÑÉ½Õ¥±±•¸°É½¡¹•¸Õ¹Á¡åÍ¥Í¡”•±‘½‰©•­Ñ”¸Õ !¥¹Ñ•ÉÉÕ¹‘Í¥µÕ±…Ñ¥½¸)‘•ÉÍ•±‰•¸•±‘•ÈÕ¹ƒq‰•ÉŸ‘¹”éİ¥Í¡•¸-…µÁ˜Õ¹É‰•¥Ğ¸()MÑ•É¹­…ÉÑ•¹İ¥ÉÑÍ¡…™Ğ°!…¹‘•°°ƒñ‰•É•½É‘¹•Ñ”-…µÁ…¹•¹±½¥¬Õ¹±½‰…±”)9…Ù¥…Ñ¥½¸Í¥¹¹¥¡Ğ••¹ÍÑ…¹‘¥•Í•ÌÉ‰•¥ÑÍ‰É…¹¡•Ì¸	•ÍÑ•¡•¹‘”5¥ÍÍ¥½¹•¸°)M…Ù”½1½…°]¥ÉÑÍ¡…™ÑÍ­É•¥Í±…Õ˜Õ¹I•ÍÍ½ÕÉ•¹‰•ÍÓ‘¹‘”“ñÉ™•¸¹¥¡ĞÉ•É•ÍÍ¥•É•¸¸((ŒŒi¥•±…É¡¥Ñ•­ÑÕÈ()Ñ•áĞ)MÁ¥•±•É…Õ™ÑÉ…œ€€€€€€9AµÕ™ÑÉ…œ€€€€€€-…µÁ™Ñ…­Ñ¥¬(€€€€€€ğ€€€€€€€€€€€€€€€€€ğ€€€€€€€€€€€€€€€€€ğ(€€€€€€€¬´´´´´´´´´´´´´´´´´´¬´´´´´´´´´´´´´´´´´´¬(€€€€€€€€€€€€€€€€€€€€€€€€€ğ(€€€€€€€€€€€€€€•µ•¥¹Í…µ”9…Ù¥…Ñ¥½¸(€€€€€€€€€€€€€I½ÕÑ”°!¥¹‘•É¹¥ÍÍ”°AÉ½¹½Í”(€€€€€€€€€€€€€€€€€€€€€€€€€ğ(€€€€€€€€€€€€€•µ•¥¹Í…µ”±ÕÍÑ•Õ•ÉÕ¹œ(€€€€€€€€€€€€€É•¡•¸°M¡Õˆ°IL°	É•µÍ•¸(€€€€€€€€€€€€€€€€€€€€€€€€€ğ(€€€€€€€€€€€€€€€€¥¹”•¥¹é¥”A¡åÍ¥¬(€€€€€€€Y•­Ñ½È°5…ÍÍ”°QË‘¡•¥Ğ°%µÁÕ±Ì°-½¹Ñ…­Ğ(€€€€€€€€€€€€€€€€€€€€€€€€€ğ(€€€€€€€€€€€€¥¸…ÕÑ½É¥Ñ…Ñ¥Ù•È•±‘éÕÍÑ…¹(€€€€€€€€€€€€€M¡¥™™”°ÍÑ•É½¥‘•¸°]É…­Ì)€()¥”-$•¹ÑÍ¡•¥‘•Ğ]LéÔÑÕ¸¥ÍĞì9…Ù¥…Ñ¥½¸Õ¹±ÕÍÑ•Õ•ÉÕ¹œ‰•ÍÑ¥µµ•¸)]%¸•ÈÁ¡åÍ¥Í¡”%¹Ñ•É…Ñ½È¥ÍĞ‘•È•¥¹é¥”É•Õ³‘É”	•Í¥Ñé•È‘•È)A½Í¥Ñ¥½¹Ì´°•Í¡İ¥¹‘¥­•¥ÑÌ´Õ¹É•¡¥¹Ñ•É…Ñ¥½¸¸-½¹Ñ…­Ñ…Õ™³ÙÍÕ¹œ°)Á¡åÍ¥Í¡”½¹ÍÑÉ…¥¹ÑÌ°¥¹¥Ñ¥…±”A±…Ñé¥•ÉÕ¹œÕ¹ÍÑ…•I•ÍÑ½É”“ñÉ™•¸)iÕÍÓ‘¹‘”¹ÕÈƒñ‰•È­±…È‘•™¥¹¥•ÉÑ”iÕÍÓ‘¹‘¥­•¥Ñ•¸ƒ‘¹‘•É¸¸-•¥¸Q•±•Á½ÉÑ¥•É•¸)½‘•ÈÍ½™½ÉÑ¥•Ì9Õ±±Í•Ñé•¸…±Ì¹½Éµ…±•Ì±Õµ…»ÙÙ•È¸-•¥¹”éİ•¥Ñ”A¡åÍ¥¬›ñÈ)MÁ¥•±•È°9A°É½¡¹”°	•ÉÕ¹œ°5¥¹¥¹œ½‘•È-…µÁ˜¸¥•Í•±‰•¸¥¹…‰•¸)•¥¹Í¡±¥—}±¥ M¡¥™™ÍÁ…É…µ•Ñ•É¸°É•Ü°iÕÍÑ…¹°±Õ…Õ™ÑÉ…œÕ¹i•¥ÑÍ¡É¥ÑĞ)·ñÍÍ•¸‘¥•Í•±‰•¸Á¡åÍ¥Í¡•¸É•‰¹¥ÍÍ”±¥•™•É¸¸()Q…­Ñ¥Í¡”i¥•±”°é¥Ù¥±”Y½É™…¡ÉĞ°É‰•¥ÑÍÉ•¥¡İ•¥Ñ”°	½½ÍĞµÉ•¥…‰”°)I…µµ…‰Í¥¡Ğ°M•¹Í½É…Õ™ÑË‘”°]…™™•¹İ¥¹­•°Õ¹Õ¹Ñ•ÉÍ¡¥•‘±¥¡”ÕÍËñÍÑÕ¹œ)“ñÉ™•¸…±Ì•áÁ±¥é¥Ñ”¥¹…‰•¸½A½±¥¥•ÌÙ…É¥¥•É•¸ìÍ¥”“ñÉ™•¸­•¥¹”Ù•É‘•­Ñ”)éİ•¥Ñ”A¡åÍ¥¬•Ñ…‰±¥•É•¸¸A…É…±±•°±…Õ™•¹‘”¹…Ñ¥Ù”€ÅÙÌÄ‰±•¥‰•¸‰•ÍÑ•¡•¸¸))•‘•ÈÑ½ÈÕ¹•±‘¯ÙÉÁ•Èİ¥É•¹…Ô•¥¹µ…°ÁÉ¼Ù½É•Í•¡•¹•´Q•¥±é•¥ÑÍ¡É¥ÑĞ)¥¹Ñ•É¥•ÉĞìA……È´½A¡…Í•¹‰•Í¥ÑèÙ•É¡¥¹‘•ÉĞ‘½ÁÁ•±Ñ”-½¹Ñ…­Ñ”Õ¹M£‘‘•¸¸((ŒŒ]…Ì…ÕÍ‘Ëñ­±¥ ¹¥¡Ğ•ßñ¹Í¡Ğ¥ÍĞ((´-•¥¹”¹•Õ”¹¥¹”°­•¥¹”Á…É…±±•±”ÉÍ…Ñé•¹¥¹”Õ¹­•¥¹”¹•Õ”M¡¥¡Ğ°‘¥”(€‘¥”…±Ñ•¸…±Ñ•É¹…Ñ¥Ù•¸%µÁ±•µ•¹Ñ¥•ÉÕ¹•¸Õ¹Ù•Ë‘¹‘•ÉĞİ•¥Ñ•É‰•ÑÉ•¥‰Ğ¸(´-•¥¹”‰±¿}”iÕÍ…µµ•¹›ñ¡ÉÕ¹œÙ½¸!¥±™Í™Õ¹­Ñ¥½¹•¸…±Ì™•ÉÑ¥”Y•É•¥¹¡•¥Ñ±¥¡Õ¹œ¸(´-•¥¸5½‘ÕÌµ±…œ°‘…Ì‰•¤¥‘•¹Ñ¥Í¡•¸	•‘¥¹Õ¹•¸•¥¹”…¹‘•É”A¡åÍ¥¬…ÕÍß‘¡±Ğ¸(´-—[h‘éì¶»§q«^une direkten PositionsÃ¤nderungen in KI, Wegpunktlogik oder Arbeiterlogik.
+# Verbindliche Architektur: gemeinsame lokale Flugphysik und Feldsimulation
+
+Stand: 27.11.2026. Arbeitsbranch: `refactor/unified-field-flight-physics`.
+
+Dieses Dokument ist der Arbeitsvertrag fÃ¼r die Umsetzung und die Ãœbergabe an
+neue Chats. Vor jeder Ã„nderung vollstÃ¤ndig lesen. Nicht als erledigt melden,
+was nur analysiert, extrahiert oder teilweise migriert wurde.
+
+## Ausgangspunkt und Referenzhierarchie
+
+- Basis: Main nach PR #408, Commit `6babc77e520d5c30f49f6876fc325dd110a7d02a`.
+- Sicherung vor #407/#408: `backup/pre-refactoring-2026-11-27`, Commit
+  `ef2f3ac5f917cc61782079ad94c9e8ae56a43c4c`. Kein echter Tag angelegt.
+- PrioritÃ¤t 1: PvP 1vs1 um PR #400, Main-Commit
+  `3d15b80a3cbed44167e2a4afba4a3ff50f7286af`.
+- PrioritÃ¤t 2: FleetCombat desselben historischen Stands.
+- PrioritÃ¤t 3: zivile Kampagne (Asteroiden- und Wrackfelder), wenn die
+  hÃ¶her priorisierte Referenz eine Mechanik nicht enthÃ¤lt oder nicht geeignet ist.
+
+Bei jeder Regel die gewÃ¤hlte Quelle und Abweichungen begrÃ¼nden. Kein globaler
+Rollback auf #400; spÃ¤tere Features und Fehlerkorrekturen bleiben erhalten.
+Explizite Nutzeranforderungen (z. B. kleine TrÃ¼mmer verdrÃ¤ngen statt abprallen)
+haben Vorrang vor historischen Fehlern. Bei widersprÃ¼chlichen Spielregeln ohne
+eindeutige Vorgabe Entscheidung offen dokumentieren, nicht stillschweigend Ã¤ndern.
+
+### Befund zum Start
+
+Bytegleich zwischen #400 und neuem Main: `combat-inertial-thrust.ts`,
+`strategic-combat-movement.ts`, `combat-ram-targeting.ts`,
+`combat-route-steering.ts`, `combat-contact-response.ts`.
+Die Kollisionsreaktion auf Asteroiden Ã¤nderte sich in #402 (vor #407/#408);
+eine stÃ¤rkere RÃ¼ckstoÃŸwirkung ist plausibel, aber nicht dynamisch nachgewiesen.
+Die Kampfrouten Ã¤nderten sich mathematisch kaum; die Rammzielberechnung ist
+bereits in #400 enthalten. Historisch heiÃŸt daher nicht automatisch fehlerfrei.
+
+## Geltungsbereich
+
+Lokale Karten: PvP 1vs1, FleetCombat, Kampagnenkampf und zivile Kampagne in
+Asteroiden- und Wrackfeldern; Spieler, Miner, Berger, Frachter, Piraten,
+Patrouillen, Drohnen und physische Feldobjekte. Auch Hintergrundsimulation
+derselben Felder und ÃœbergÃ¤nge zwischen Kampf und Arbeit.
+
+Sternkartenwirtschaft, Handel, Ã¼bergeordnete Kampagnenlogik und globale
+Navigation sind nicht Gegenstand dieses Arbeitsbranches. Bestehende Missionen,
+Save/Load, Wirtschaftskreislauf und RessourcenbestÃ¤nde dÃ¼rfen nicht regressieren.
+
+## Zielarchitektur
+
+```text
+Spielerauftrag       NPC-Auftrag       Kampftaktik
+       |                  |                  |
+       +------------------+------------------+
+                          |
+               Gemeinsame Navigation
+              Route, Hindernisse, Prognose
+                          |
+              Gemeinsame Flugsteuerung
+              Drehen, Schub, RCS, Bremsen
+                          |
+                 Eine einzige Physik
+        Vektor, Masse, TrÃ¤gheit, Impuls, Kontakt
+                          |
+             Ein autoritativer Feldzustand
+              Schiffe, Asteroiden, Wracks
+```
+
+Die KI entscheidet WAS zu tun ist; Navigation und Flugsteuerung bestimmen
+WIE. Der physische Integrator ist der einzige regulÃ¤re Besitzer der
+Positions-, Geschwindigkeits- und Drehintegration. KontaktauflÃ¶sung,
+physische Constraints, initiale Platzierung und staged Restore dÃ¼rfen
+ZustÃ¤nde nur Ã¼ber klar definierte ZustÃ¤ndigkeiten Ã¤ndern. Kein Teleportieren
+oder sofortiges Nullsetzen als normales FlugmanÃ¶ver. Keine zweite Physik fÃ¼r
+Spieler, NPC, Drohne, Bergung, Mining oder Kampf. Dieselben Eingaben
+einschlieÃŸlich Schiffsparametern, Crew, Zustand, Flugauftrag und Zeitschritt
+mÃ¼ssen dieselben physischen Ergebnisse liefern.
+
+Taktische Ziele, zivile Vorfahrt, Arbeitsreichweite, Boost-Freigabe,
+Rammabsicht, SensorauftrÃ¤ge, Waffenwinkel und unterschiedliche AusrÃ¼stung
+dÃ¼rfen als explizite Eingaben/Policies variieren; sie dÃ¼rfen keine verdeckte
+zweite Physik etablieren. Parallel laufende native 1vs1 bleiben bestehen.
+Jeder Actor und FeldkÃ¶rper wird genau einmal pro vorgesehenem Teilzeitschritt
+integriert; Paar-/Phasenbesitz verhindert doppelte Kontakte und SchÃ¤den.
+
+## Was ausdrÃ¼cklich nicht gewÃ¼nscht ist
+
+- Keine neue Engine, keine parallele Ersatzengine und keine neue Schicht, die
+  die alten alternativen Implementierungen unverÃ¤ndert weiterbetreibt.
+- Keine bloÃŸe ZusammenfÃ¼hrung von Hilfsfunktionen als fertige Vereinheitlichung.
+- Kein Modus-Flag, das bei identischen Bedingungen eine andere Physik auswÃ¤hlt.
+- Keine direkten PositionsÃ¤nderungen in KI, Wegpunktlogik oder Arbeiterlogik.
 - Kein Verlust von Features, Crew-Boni, Waffenverhalten, RCS, Boost, RÃ¼ckwÃ¤rtsflug,
   Positionshaltung, Enter-/Traktor-/Rammmechanik, Mining-/Bergungsereignissen.
 - Kein ungeprÃ¼ftes Ã„ndern von Kampfbalance, Schadenswerten, Ticks, RNG,
@@ -76,7 +165,75 @@ PrÃ¤zises Anfliegen ohne PositionssprÃ¼nge; RCS-Anzeige folgt echter Bewegung.
 
 Nutzerziel: kleine Asteroiden und Wrackteile werden verdrÃ¤ngt, das Schiff
 verliert dabei nicht abrupt seine Fahrt; keine Routenumwege um kleine TrÃ¼mmer.
-GroÃŸe Asteroiden und massive Wracks bleibenYªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßM5N‹Z–‹­¦ëeŠw¬Ô!¥¹‘•É¹¥ÍÍ”ì‘…ÌM¡¥™˜Ù•É±¥•ÉĞ)…‰£‘¹¥œÙ½´5…ÍÍ•¹Ù•É£‘±Ñ¹¥ÌÕ¹-½¹Ñ…­Ğ•Í¡İ¥¹‘¥­•¥Ğ½‘•ÈÁÉ…±±Ğ…ˆ¸)5…ÍÍ”°QË‘¡•¥ÑÍµ½µ•¹Ğ°-½¹ÑÕÈ°I½Ñ…Ñ¥½¸Õ¹É½ÕÑ•	±½­¥¹€Í¥¹Õ¹…‰£‘¹¥œ)Ù½´5½‘ÕÌì¹¥¡Ğ…Õ™ÉÕ¹Ù½¸­¥¹‘€‰•¥´-…µÁ™‰•¥ÑÉ¥ÑĞ¹•Ô™•ÍÑ±••¸¸)I•ÍÍ½ÕÉ•¹¥¹¡…±Ğ¥ÍĞ¹¥¡Ğ‘…ÍÍ•±‰”İ¥”Á¡åÍ¥Í¡”!¥¹‘•É¹¥Í•¥•¹Í¡…™Ğ¸()ÉÕ¹‘±…•¸èAÙ@µ-½¹Ñ…­Ñ•½µ•ÑÉ¥”Õ¹Ù½É¡…¹‘•¹”µ…ÍÍ•¹…‰£‘¹¥”%µÁÕ±ÍÉ•¡¹Õ¹œ)¥¸±½…°µÍÁ…”µ½±±¥Í¥½¸¹ÑÍ€€¡É•Í½±Ù•A…¥É%µÁÕ±Í”°Í•Á…É…Ñ•A…¥È¤°‰•ÍÑ•¡•¹‘”)½µÁ½Õ¹µ½¹Ñ…Ğ´½M¡¥±´½#ñ±±•¹•½µ•ÑÉ¥”¸M¡¥±´Õ¹#ñ±±•¹­½¹Ñ…­Ğ¯Ù¹¹•¸)Õ¹Ñ•ÉÍ¡¥•‘±¥¡”½Éµ•¸Õ¹M¡…‘•¹ÍÁ…É…µ•Ñ•È¡…‰•¸ì•¥¸%µÁÕ±Ì´½-½¹Ñ…­Ñ­•É¸¸()‰³ÙÍ•­…¹‘¥‘…Ñ•¸è½µ‰…Ğµ…ÍÑ•É½¥µ½¹Ñ…ÑÌ¹ÑÍ€€¡éÕÏ‘Ñé±¥¡•Èµ…ÍÍ•¹Õ¹…‰£‘¹¥•È)Kñ­ÍÑ¿|¤°½µ‰…Ğµ…ÍÑ•É½¥µµ½Ñ¥½¸¹ÑÍ€€¡5…ÍÍ”´½QË‘¡•¥ÑÍµÕ±Ñ¥Á±¥­…Ñ¥½¸¤°)™¥•±µ‘•‰É¥Ìµ½¹Ñ…Ğ¹ÑÍ€°Í•ÕÉ¥Ñäµ‘É½¹”µ‘•‰É¥Ìµ½¹Ñ…Ğ¹ÑÍ€°)Í•ÕÉ¥Ñäµ‘É½¹”µÍ½±¥µ½¹Ñ…Ğ¹ÑÍ€°½µ‰…Ğµ‰åÍÑ…¹‘•Èµ½¹Ñ…ÑÌ¹ÑÍ€°)½µ‰…Ğµ½¹Ñ…ĞµÉ•ÍÁ½¹Í”¹ÑÍ€°Í¡¥ÀµÍ¡¥•±µ½±±¥Í¥½¸¹ÑÍ€°)‘¥ÍÑÉ•ÍÌµÉ…µµ¥¹œµÁ¡åÍ¥Ì¹ÑÍ€°Í…±Ù…”µÍ¡¥•±µ½¹Ñ…Ğ¹ÑÍ€¸)9¥¡Ğ‰±¥¹…Ñ•¥•¸³ÙÍ¡•¸è™…¡±¥¡”-½¹Ñ…­Ñ•½µ•ÑÉ¥”°M¡…‘•¹ÍÁ…É…µ•Ñ•È°)••‘‰…¬°A……É…¹ÍÁËñ¡”Õ¹É‰•¥ÑÍ•™™•­Ñ”•É¡…±Ñ•¸¸()‰¹…¡µ”è¥‘•¹Ñ¥Í¡”-½¹Ñ…­Ñ”¥¸…±±•¸5½‘¤°­±•¥¹”½µ…ÍÍ¥Ù”/ÙÉÁ•È°±•¥¡”)5…ÍÍ”°ÍÑ•¡•¹‘”Õ¹‰•İ•Ñ”A…ÉÑ¹•È°Í¡Ë‘”-½¹Ñ…­Ñ”€¡Q…¹•¹Ñ¥…±‰•İ•Õ¹œ¤°)M¡¥±…¸½…ÕÌ°É½¡¹•¸°I…µµ•¸°]É…­Ì°-•ÑÑ•¹­½¹Ñ…­Ñ”°É•¹é•¸°­•¥¹”)½ÁÁ•±¥µÁÕ±Í”Õ¹­•¥¸éÕÏ‘Ñé±¥¡•ÈM¡…‘•¸‰•¥´5½‘ÕÍİ•¡Í•°¸()ÀÌµÕ‘¥Ğ°€Èà¸ÄÄ¸ÈÀÈØ€¡¥¸É‰•¥Ğ¤èÍÑ•É½¥µ••¸µÍÑ•É½¥¹ÕÑéĞ‰•É•¥ÑÌ)±½…°µÍÁ…”µ½±±¥Í¥½¸¹ÑÍ€¥¸-…µÁ…¹”Õ¹½µ‰…Ğ¸•È½µ‰…Ğµ‘…ÁÑ•ÈÙ•Ë‘¹‘•ÉÑ”)…‰•ÈI•ÍÍ½ÕÉ•¹µ…ÍÍ•¸‰•¥´5½‘ÕÍİ•¡Í•°°Ñ•¥±Ñ”‘¥”•±ÍÉ•…­Ñ¥½¸éÕÏ‘Ñé±¥ )‘ÕÉ •¥¹”ÉĞµ]¥‘•ÉÍÑ…¹‘Íé…¡°Õ¹İ•¹‘•Ñ”…Õ˜‘…ÌM¡¥™˜•¥¹•¸™•ÍÑ•¸…­Ñ½È)€Ä¸ÄÕ€…¸¸¥”é¥Ù¥±”M¡¥±‘…Õ™³ÙÍÕ¹œƒñ‰•ÉÑÉÕœ%µÁÕ±Ì¹ÕÈ…Õ˜‘•¸•±Ìì™É•¥”)•±‘ÑËñµµ•ÈÙ•Éİ•¹‘•Ñ•¸•¥¹•¸™•ÍÑ•¸5¥¹‘•ÍÑ­¥¬€Õ€½…­Ñ½È€Ä¸ÄÕ€¸)M¡¥™™­½¹Ñ…­Ñ”¹ÕÑéÑ•¸ÁÕÍ¡]•¥¡Ñ€½‘•È•ÑÉ•¹¹Ñ”%µÁÕ±ÍÉ••±¸¸()5…ÍÍ•¹•¹ÑÍ¡•¥‘Õ¹œ¹… 9ÕÑé•É™É•¥…‰”°€Èà¸ÄÄ¸ÈÀÈØèM¡¥Á•™¥¹¥Ñ¥½¹€¡…Ğ­•¥¹”)IÕµÁ™µ…ÍÍ”¸¥”•µ•¥¹Í…µ”•™™•­Ñ¥Ù”€ÉµM¡¥™™Íµ…ÍÍ”İ¥É‘…¡•È…ÕÌ‘•È)ÍÑÉÕ­ÑÕÉ¥•ÉÑ•¸µ•ÑÉ¥Í¡•¸IÕµÁ™•±±¥ÁÍ”‰•É•¡¹•Ğè)ƒ> ƒ\½µ‰…Ñ!Õ±±I…‘¥¤¹É…‘¥ÕÍ`ƒ\½µ‰…Ñ!Õ±±I…‘¥¤¹É…‘¥ÕÍdƒ\€Ô¸á€¸¥”I•™•É•¹é‘¥¡Ñ”)€Ô¸á€ÍÑ…µµĞ…ÕÌ‘•¸¹…ÓñÉ±¥¡•¸I•ÍÍ½ÕÉ•¹…ÍÑ•É½¥‘•¸‘•Ì‰•ÍÑ•¡•¹‘•¸)•±‘•¹•É…Ñ½ÉÌ¸3‘¹”Õ¹M¡¥±µ!…É‘Á½¥¹ÑÌ½•½µ•ÑÉ¥”­½µµ•¸…ÕÌ‘•¸M¡¥™™Ì´)Õ¹M¡¥Éµ‘…Ñ•¸ì	¥±‘Á¥á•°½‘•ÈM¥±¡½Õ•ÑÑ•¸İ•É‘•¸¹¥¡Ğ…ÕÍ•İ•ÉÑ•Ğ¸¥”)½Éµ•°¥±Ğ›ñÈMÁ¥•±•È°9AÌÕ¹-…µÁ™…‘…ÁÑ•È±•¥¡•Éµ‡}•¸¸ÍÑ•É½¥‘•¸‰•¡…±Ñ•¸)¥¡É”Ù½É¡…¹‘•¹”°µ…Ñ•É¥…°´½İÉ…­…‰£‘¹¥”5…ÍÍ”°M¡İ•ÉÁÕ¹­Ğ´°I½Ñ…Ñ¥½¹Ì´Õ¹)QË‘¡•¥ÑÍ‘…Ñ•¸ì•¥¸-½¹Ñ…­Ñ¥µÁÕ±Ìƒ‘¹‘•ÉĞ…Õ ¥¡É”I½Ñ…Ñ¥½¸…´-½¹Ñ…­ÑÁÕ¹­Ğ¸)M¡¥™™”›ñ¡É•¸­•¥¹”Í•Á…É…Ñ”Á¡åÍ¥Í¡”MÁ¥¸µ•Í¡İ¥¹‘¥­•¥Ğ°‘…¡•È•Éé•ÕĞ)‘¥•Í•ÌA…­•Ğ­•¥¹”¹•Õ”É•¡µ•¡…¹¥¬›ñÈM¡¥™™”¸()ÀÌµUµÍ•ÑéÕ¹œ°¹½ ¹¥¡Ğ…‰•¹½µµ•¸è•¥¸•µ•¥¹Í…µ•È-•É¸Ù•ÉÑ•¥±ĞQÉ•¹¹Õ¹œ)Õ¹9½Éµ…±¥µÁÕ±Ì¹… ¥¹Ù•ÉÍ•È5…ÍÍ”¸-…µÁ…¹”°AÙ@°•±µ9AÌ°±•¥¡Ñ”QËñµµ•È°)M¡¥™™ÌµA……É”°•µ¥Í¡Ñ”AÙ@½•±‘­½¹Ñ…­Ñ”°É½¡¹•¸Õ¹‘¥”­¥¹•µ…Ñ¥Í¡”)¥ÍÑÉ•ÍÌµI…µµ…­Ñ¥½¸Ù•Éİ•¹‘•¸‘•¹Í•±‰•¸-•É¸¸1•¥¡Ñ•Ì5…Ñ•É¥…°İ¥É…ÕÌÍ•¥¹•È)Ù½É¡…¹‘•¹•¸5…ÍÍ”Ù•É‘Ë‘¹ĞÕ¹ƒñ‰•ÉÑË‘Ğ‘•¸••¹¥µÁÕ±Ì…Õ˜‘…ÌM¡¥™˜ì)µ…ÍÍ¥Ù”/ÙÉÁ•È‰•İ••¸‘…ÌM¡¥™˜ÍÓ‘É­•È¸É½ÕÑ•	±½­¥¹€İ¥É…±ÌÁ¡åÍ¥Í¡”)¥•¹Í¡…™ĞÙ½´•±¥¸½µ‰…Ğ­½Á¥•ÉĞì­¥¹‘€‰±•¥‰Ğ5…Ñ•É¥…°´½…ÉÍÑ•±±Õ¹Ì´)¥¹™½Éµ…Ñ¥½¸¸9ÕÈ¡¥ÍÑ½É¥Í¡”½µ‰…ĞµM¹…ÁÍ¡½ÑÌ½¡¹”‘…Ì¹•Õ”½ÁÑ¥½¹…±”•±)Ù•Éİ•¹‘•¸‘•¸1•…äµ…±±‰…¬¸-…µÁ˜´Õ¹é¥Ù¥±”M¡…‘•¹ÍÁ…É…µ•Ñ•È°)M¡¥±´½#ñ±±•¹™••‘‰…¬°I…µ´µ½½±‘½İ¸Õ¹A……É…¹ÍÁÉÕ ‰±•¥‰•¸•ÑÉ•¹¹Ñ”)…µ•Á±…äµA½±¥¥•ÌÕ¹İ•É‘•¸¹¥¡Ğ‘½ÁÁ•±Ğ…ÕÍ•³ÙÍĞ¸()‰¹…¡µ”…´€Èà¸ÄÄ¸ÈÀÈØè¹Á´ÉÕ¸™½Éµ…Ğé¡•­€°¹Á´ÉÕ¸±¥¹Ñ€°)¹Á´ÉÕ¸ÑåÁ•¡•­€°¹Á´ÉÕ¸‘•ÁÌé¡•­€°¹Á´ÉÕ¸Á•ÉÍ¥ÍÑ•¹”é¡•­€°)EÕ¥¬MÕ¥Ñ”€ ĞÄÀ¼ĞÄÀ¤Õ¹¹Á´ÉÕ¸‰Õ¥±‘€‰•ÍÑ…¹‘•¸¸•È¹•Õ”‘¥É•­Ñ”)AÉ½‘Õ­Ñ¥½¹ÍÁ™…‘Ù•É±•¥ ‘•­Ğ¥‘•¹Ñ¥Í¡”é¥Ù¥±”Õ¹½µ‰…ĞµÍÑ•É½¥‘•¹­½¹Ñ…­Ñ”°)M¡¥™˜´½•±ÍÁ½Í¥Ñ¥½¸Õ¹adµ•Í¡İ¥¹‘¥­•¥ĞÍ½İ¥”Q…¹•¹Ñ¥…±•É¡…±ÑÕ¹œ…ˆì)İ•¥Ñ•É”Ù½É¡…¹‘•¹”I•É•ÍÍ¥½¹•¸‘•­•¸M¡¥±‘”°É½¡¹•¸°9AÌ°]É…­Ì°)M…±Ù…”°9…Ù¥…Ñ¥½¸°É•¹é•¸°A……É…¹ÍÁËñ¡”Õ¹¡•­Á½¥¹ÑÌ…ˆ¸•È¡¥ÍÑ½É¥Í¡”)AÙ@´ÅÙÌÄµI•Á±…äµ!…Í ‰±¥•ˆ•á…­Ğì‘¥”ÀÌµ5…ÍÍ•¸´½-½¹Ñ…­ÑÉ•É•ÍÍ¥½¹•¸Õ¹‰•¥‘”)¥Ñ!ÕˆµÑ¥½¹Ìµ]½É­™±½İÌ…Õ˜AHµ!•…”ÌÌĞÙŒÀĞİˆĞÑ™”á‘…˜å‰‘ØÀÕ‰˜ÌÈÅ•„É•„ÔÔÉ™‘€)‰•ÍÓ‘Ñ¥•¸‘¥”‰¹…¡µ”¸¥”Õ¹Ù•Ë‘¹‘•ÉÑ•¸M¡…‘•¹Ì´½••‘‰…¬µA½±¥¥•ÌÕ¹‘¥”)•µ•¥¹Í…µ”•±‘¯ÙÉÁ•É­±…ÍÍ¥™¥é¥•ÉÕ¹œİÕÉ‘•¸—[h‘éì¶»§q«^venfalls durch die vollstÃ¤ndige
+GroÃŸe Asteroiden und massive Wracks bleiben Hindernisse; das Schiff verliert
+abhÃ¤ngig vom MassenverhÃ¤ltnis und Kontakt Geschwindigkeit oder prallt ab.
+Masse, TrÃ¤gheitsmoment, Kontur, Rotation und `routeBlocking` sind unabhÃ¤ngig
+vom Modus; nicht aufgrund von `kind` beim Kampfbeitritt neu festlegen.
+Ressourceninhalt ist nicht dasselbe wie physische Hinderniseigenschaft.
+
+Grundlagen: PvP-Kontaktgeometrie und vorhandene massenabhÃ¤ngige Impulsrechnung
+in `local-space-collision.ts` (resolvePairImpulse, separatePair), bestehende
+compound-contact-/Schild-/HÃ¼llengeometrie. Schild- und HÃ¼llenkontakt kÃ¶nnen
+unterschiedliche Formen und Schadensparameter haben; ein Impuls-/Kontaktkern.
+
+AblÃ¶sekandidaten: `combat-asteroid-contacts.ts` (zusÃ¤tzlicher massenunabhÃ¤ngiger
+RÃ¼ckstoÃŸ), `combat-asteroid-motion.ts` (Masse-/TrÃ¤gheitsmultiplikation),
+`field-debris-contact.ts`, `security-drone-debris-contact.ts`,
+`security-drone-solid-contact.ts`, `combat-bystander-contacts.ts`,
+`combat-contact-response.ts`, `ship-shield-collision.ts`,
+`distress-ramming-physics.ts`, `salvage-shield-contact.ts`.
+Nicht blind Dateien lÃ¶schen: fachliche Kontaktgeometrie, Schadensparameter,
+Feedback, PaaransprÃ¼che und Arbeitseffekte erhalten.
+
+Abnahme: identische Kontakte in allen Modi, kleine/massive KÃ¶rper, gleiche
+Masse, stehende und bewegte Partner, schrÃ¤ge Kontakte (Tangentialbewegung),
+Schild an/aus, Drohnen, Rammen, Wracks, Kettenkontakte, Grenzen, keine
+Doppelimpulse und kein zusÃ¤tzlicher Schaden beim Moduswechsel.
+
+F03-Audit, 28.11.2026 (in Arbeit): Asteroid-gegen-Asteroid nutzt bereits
+`local-space-collision.ts` in Kampagne und Combat. Der Combat-Adapter verÃ¤nderte
+aber Ressourcenmassen beim Moduswechsel, teilte die Felsreaktion zusÃ¤tzlich
+durch eine Art-Widerstandszahl und wendete auf das Schiff einen festen Faktor
+`1.15` an. Die zivile SchildauflÃ¶sung Ã¼bertrug Impuls nur auf den Fels; freie
+FeldtrÃ¼mmer verwendeten einen festen Mindestkick `5`/Faktor `1.15`.
+Schiffkontakte nutzten `pushWeight` oder getrennte Impulsregeln.
+
+Massenentscheidung nach Nutzerfreigabe, 28.11.2026: `ShipDefinition` hat keine
+Rumpfmasse. Die gemeinsame effektive 2D-Schiffsmasse wird daher aus der
+strukturierten metrischen Rumpfellipse berechnet:
+`Ï€ Ã— combatHullRadii.radiusX Ã— combatHullRadii.radiusY Ã— 5.8`. Die Referenzdichte
+`5.8` stammt aus den natÃ¼rlichen Ressourcenasteroiden des bestehenden
+Feldgenerators. LÃ¤nge und Schild-Hardpoints/Geometrie kommen aus den Schiffs-
+und Schirmdaten; Bildpixel oder Silhouetten werden nicht ausgewertet. Die
+Formel gilt fÃ¼r Spieler, NPCs und Kampfadapter gleichermaÃŸen. Asteroiden behalten
+ihre vorhandene, material-/wrackabhÃ¤ngige Masse, Schwerpunkt-, Rotations- und
+TrÃ¤gheitsdaten; ein Kontaktimpuls Ã¤ndert auch ihre Rotation am Kontaktpunkt.
+Schiffe fÃ¼hren keine separate physische Spin-Geschwindigkeit, daher erzeugt
+dieses Paket keine neue Drehmechanik fÃ¼r Schiffe.
+
+F03-Umsetzung, noch nicht abgenommen: ein gemeinsamer Kern verteilt Trennung
+und Normalimpuls nach inverser Masse. Kampagne, PvP, Feld-NPCs, leichte TrÃ¼mmer,
+Schiffs-Paare, gemischte PvP/Feldkontakte, Drohnen und die kinematische
+Distress-Rammaktion verwenden denselben Kern. Leichtes Material wird aus seiner
+vorhandenen Masse verdrÃ¤ngt und Ã¼bertrÃ¤gt den Gegenimpuls auf das Schiff;
+massive KÃ¶rper bewegen das Schiff stÃ¤rker. `routeBlocking` wird als physische
+Eigenschaft vom Feld in Combat kopiert; `kind` bleibt Material-/Darstellungs-
+information. Nur historische Combat-Snapshots ohne das neue optionale Feld
+verwenden den Legacy-Fallback. Kampf- und zivile Schadensparameter,
+Schild-/HÃ¼llenfeedback, Ramm-Cooldown und Paaranspruch bleiben getrennte
+Gameplay-Policies und werden nicht doppelt ausgelÃ¶st.
+
+Abnahme am 28.11.2026: `npm run format:check`, `npm run lint`,
+`npm run typecheck`, `npm run deps:check`, `npm run persistence:check`,
+Quick Suite (410/410) und `npm run build` bestanden. Der neue direkte
+Produktionspfadvergleich deckt identische zivile und Combat-Asteroidenkontakte,
+Schiff-/Felsposition und XY-Geschwindigkeit sowie Tangentialerhaltung ab;
+weitere vorhandene Regressionen decken Schilde, Drohnen, NPCs, Wracks,
+Salvage, Navigation, Grenzen, PaaransprÃ¼che und Checkpoints ab. Der historische
+PvP-1vs1-Replay-Hash blieb exakt; die F03-Massen-/Kontaktregressionen und beide
+GitHub-Actions-Workflows auf PR-Head `e3346c047b44fe8daf9bdd605bf321ea2ea552fd`
+bestÃ¤tigen die Abnahme. Die unverÃ¤nderten Schadens-/Feedback-Policies und die
+gemeinsame FeldkÃ¶rperklassifizierung wurden ebenfalls durch die vollstÃ¤ndige
 Regressionstests geprÃ¼ft.
 
 ### F04 â€“ Gemeinsame Navigation
@@ -147,7 +304,88 @@ bestand der korrigierte Stand `a3983b83` Quality Gate Run 1974 mit Format,
 Lint, TypeScript, Dependency- und PersistenzprÃ¼fung, 411/411 Tests,
 Drei-Tage-Wirtschaftssmoke und Produktionsbuild. Career-Browser-Restart Run
 1189 bestand ebenfalls. Damit sind die F04-Abnahmepfade lokal und in CI grÃ¼n;
-F04 ist abgenommen. Der Build enthÃ¤lt weiterhin die bekannteYªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßM5N‹Z–‹­¦ëeŠw¬ÔY¥Ñ”µ]…É¹Õ¹œ)éÕ´€Ä°ÈÈµ5µ)…Ù…MÉ¥ÁĞµ	Õ¹‘±”¸-•¥¸5•É”¹… 5…¥¸¸((ŒŒŒÀÔƒŠL-…µÁ™Ñ…­Ñ¥¬Õ¹5…»ÙÙ•È((´mátÀÔ-…µÁ™µ…»ÙÙ•ÈÕ¹I…µµÙ•É¡…±Ñ•¸()AÙ@€ŒĞÀÀéÕ•ÉÍĞèÉ½¹Ñ…°´½	É•¥ÑÍ•¥Ñ•¹…¹É¥™˜°¹É¥™™ÍÁ…ÍÍ…•¸°¥ÍÑ…¹é­…µÁ˜°)±Õ¡Ğ°5¥¹•¸°QÉ…­Ñ½È°¹Ñ•Éµ…»ÙÙ•ÈÕ¹]…™™•¹İ¥¹­•°•É¡…±Ñ•¸¸)½µ‰…Ğµ™±¥¡Ğµ¥¹Ñ•¹Ğ¹ÑÍ€°½µ‰…ĞµÉ…´µÑ…É•Ñ¥¹œ¹ÑÍ€°)½µ‰…ĞµÉ½ÕÑ”µÍÑ••É¥¹œ¹ÑÍ€°ÍÑÉ…Ñ•¥Œµ½µ‰…Ğµµ½Ù•µ•¹Ğ¹ÑÍ€ÁËñ™•¸¸)I…µµ•¸•é¥•±ĞÙ•É‰•ÍÍ•É¸è‰™…¹•¸ÍÑ…ÑĞ•¹‘±½Í•ÈY•É™½±Õ¹œì‰•¤	•‘…É˜)M•¥Ñß‘ÉÑÍ•Í¡İ¥¹‘¥­•¥Ğ…‰‰…Õ•¸°ILµÕÍÉ¥¡ÑÕ¹œ°‰™…¹­ÕÉÌ™•ÍÑ±••¸°)M¡Õˆ•‰•¸°¹… Ù•É™•¡±Ñ•´¹™±Õœ¹•Ô…ÕÍÉ¥¡Ñ•¸¸-•¥¹”…±Ñ•É¹…Ñ¥Ù”)I…µµÁ¡åÍ¥¬¸!¥ÍÑ½É¥Í¡”Q…­Ñ¥¬¹¥¡ĞÁ…ÕÍ¡…°…ÕÍÑ…ÕÍ¡•¸¸()‰¹…¡µ”èI•Á±…åÌ›ñÈ…±±”‰•ÍÑ•¡•¹‘•¸Q…­Ñ¥­•¸Á±ÕÌ‰•¥‘Í•¥Ñ¥•ÌI…µµ•¸°)µ…»ÙÙÉ¥•É•¹‘•Ìi¥•°°!¥¹‘•É¹¥ÍÍ”°‰‰ÉÕ Õ¹•É¹•ÕÑ•¸¹Í…Ñè¸5•ÍÍ•¸è)QÉ•™™•È½I…µµÅÕ½Ñ”°…Õ•È‘•Ì-É•¥Í™±ÕÌ°-½±±¥Í¥½¹•¸µ¥ĞÉ¿}•¸!¥¹‘•É¹¥ÍÍ•¸°)i•¥Ğ¥¸]…™™•¹É•¥¡İ•¥Ñ”°]…™™•¹¹ÕÑéÕ¹œ°±Õ¡ĞÕ¹¹Ñ•É•É™½±œ¸)U¹‰•…‰Í¥¡Ñ¥Ñ”	…±…¹—‘¹‘•ÉÕ¹•¸Í•Á…É…Ğ…ÕÍİ•¥Í•¸¸()ÀÔµ%µÁ±•µ•¹Ñ¥•ÉÕ¹œÕ¹I•Á±…äµ9…¡İ•¥ÌÙ½´€Èà¸ÄÄ¸ÈÀÈØè¥¸I…µ´µ¹™±Õœ°‘•È)…¡ĞM•­Õ¹‘•¸±…¹œ½¡¹”9…¡­½¹Ñ…­Ğ‰±•¥‰Ğ½‘•È¥´9…¡‰•É•¥ Õ¹Ñ•È€ÈÔ´½Ì)É…‘¥…±•ÈM¡±¥—}•Í¡İ¥¹‘¥­•¥Ğ™•ÍÑ£‘¹Ğ°¥‰ĞÍ•¥¹•¸%µÁ…Ğµ1½¬…Õ˜°)İ•¡Í•±Ğ‘¥”¹™±ÕÍ•¥Ñ”Õ¹•É£‘±Ğ‘É•¤M•­Õ¹‘•¸éÕ´9•ÔµÕÍÉ¥¡Ñ•¸¸¥”)Ù½É¡…¹‘•¹”±ÕÁ¡åÍ¥¬Õ¹I…µ´µM¡…‘•¹ÍÉ••°‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞì)½µ‰…ĞµÉ…´µ…ÁÁÉ½… µÉ•Á±…ä¹Ñ•ÍĞ¹©Í€µ¥ÍÍĞ‰•¥‘Í•¥Ñ¥”¹É¥™™”°‰•İ•Ñ•Ìi¥•°°)Á¡åÍ¥Í¡•ÌÉ¿}…ÍÑ•É½¥µ!¥¹‘•É¹¥Ì°]¥•‘•É¡½±Õ¹•¸°9…¡­½¹Ñ…­ĞµMÑ¥±±ÍÑ…¹Õ¹)I…µµÅÕ½Ñ”¸M••€ÄÈÌè‰¥±…Ñ•É…°€È¹™³ñ”©”M¡¥™˜°€Ä-½¹Ñ…­Ğ°€À¸ÈÔ-½¹Ñ…­Ñ”©”)¹™±Õœì‰•İ•Ñ•Ìi¥•°€Ì¼Ì-½¹Ñ…­Ñ”€¡EÕ½Ñ”€Ä¸ÀÀ¤ì!¥¹‘•É¹¥Ì€Ğ¼Ô€¡EÕ½Ñ”€À¸àÀ¤°(ÈĞ¸Èä´µ¥¹¥µ…±”ÍÑ•É½¥‘•¹™É•¥¡•¥ĞÕ¹€À-½¹Ñ…­Ñ™É…µ•Ì¸±±”Mé•¹…É¥•¸‰±¥•‰•¸)Õ¹Ñ•È€ÈÀÌMÑ¥±±ÍÑ…¹¥´9…¡‰•É•¥ Õ¹¡…ÑÑ•¸­•¥¹”Õ¹Ÿñ±Ñ¥•¸É…µ•Ì¸•È(ØÀµÌµ-…µÁ™‰…Í¥Í±…Õ˜µ¥ÍÍĞ…×}•É‘•´	•İ•Õ¹œ°¹É¥™™ÍÁ…ÍÍ…•¸°]…™™•¹É•¥¡İ•¥Ñ”)Õ¹•Õ•ÉÁ¡…Í•¸ì‘¥”±Õ¡Ğ´°5¥¹•¸´°QÉ…­Ñ½È´°]…™™•¸´Õ¹	½…É‘¥¹É•É•ÍÍ¥½¹•¸)±…Õ™•¸¥´AÉ½©•­ÑÑ•ÍÑ…Ñ”¸ÀÔ¥ÍĞ¹… ‰•ÍÑ…¹‘•¹•´AHµ!•…µEÕ…±¥Ñäµ…Ñ”Õ¹)	É½İÍ•ÈµI•ÍÑ…ÉĞµMµ½­”Ù½´€Èà¸ÄÄ¸ÈÀÈØ…‰•¹½µµ•¸¸((ŒŒŒÀØƒŠL•µ•¥¹Í…µ”M¡¥™™Ì´°É•Ü´Õ¹MåÍÑ•µÁ…É…µ•Ñ•È((´mátÀØ•µ•¥¹Í…µ”M¡¥™™Ì´Õ¹MåÍÑ•µÁ…É…µ•Ñ•È()¥¸-½¹™¥ÕÉ…Ñ¥½¹ÍÁ™……ÕÌIÕµÁ˜°-½µÁ½¹•¹Ñ•¸°É•Ü°M£‘‘•¸Õ¹¹•É¥”¸)	•ÍÑ•¡•¹‘”Í¡¥ÀµÍÑ…ÑÌ¹ÑÍ€°Í¡¥ÀµÉÕ¹Ñ¥µ”¹ÑÍ€°É•ÜµM­¥±°µ½Éµ•±¸Õ¹)½µ‰…ÑM•¹Í½ÉMÑ…ÑÍ€Ù•Éİ•¹‘•¸¸M•Á…É…Ñ”Õ™‰…ÕÁ™…‘”¥¸)…µ”µ½¹ÑÉ½±±•Èµ½µ‰…Ğ¹ÑÍ€°¹ÁŒµ½µ‰…Ñ…¹ĞµÍ•ÑÕÀ¹ÑÍ€°)‘Õ•°µ½µ‰…Ñ…¹ĞµÍ•ÑÕÀ¹ÑÍ€…‰³ÙÍ•¸½É•‘Õé¥•É•¸¸±•¥¡”É•Üµ]•ÉÑ”İ¥É­•¸±•¥ °)9AÌ“ñÉ™•¸…¹‘•É”]•ÉÑ”¡…‰•¸¸M¡¥±‘”°M¡¥±‘É••¸¼µÍÁ•ÉÉ•¸°#ñ±±”°)•É¥¡Ñ•Ñ”A…¹é•ÉÕ¹œ°M¡…‘•¹Ïñ‰•É±…Õ˜©”M¡…‘•¹Í…ÉĞ°]…™™•¸½5¥¹•¸°)M•¹Í½É•¸°MÕ‰ÍåÍÑ•µ”Õ¹¹•É¥—ñ‰•É±…ÍÑÕ¹œ¼µ…ÕÍ™…±°ÁËñ™•¸¸)½ÁÁ•±Ñ”M¡…‘•¹Íİ•ÉÑ”Õ¹%¹¥Ñ¥…±¥Í¥•ÉÕ¹œ­³‘É•¸ì­•¥¹”ÍÑ¥±±•¸	…±…¹—‘¹‘•ÉÕ¹•¸¸)AÙ@µI••±¸‰•Ù½ÉéÕ•¸ì™•¡±•¹‘”5•¡…¹¥­•¸…ÕÌ»‘¡ÍÑ•ÈI•™•É•¹è•ÉŸ‘¹é•¸¸()‰¹…¡µ”è±•¥¡”ÕÍËñÍÑÕ¹œ½É•Ü•É¥‰Ğ±•¥¡”]•ÉÑ”Õ¹ÕÍİ¥É­Õ¹•¸ì)M¡¥±´½#ñ±±•¹éÕÍÑ…¹‰±•¥‰Ğƒñ‰•È-…µÁ™É•¹é•¸•É¡…±Ñ•¸¸QÉ•™™•ÈÕ¹)ÕÍ™…±±É••±¸ƒñ‰•È‘¥•Í•±‰•¸Õ¹­Ñ¥½¹•¸ì‰•İÕÍÍĞ…‰İ•¥¡•¹‘”A…É…µ•Ñ•È)‘½­Õµ•¹Ñ¥•ÉĞ¸-•¥¹”¹•Õ”éİ•¥Ñ”-½µÁ½¹•¹Ñ•¸´½‘•ÈÉ•Üµ	•É•¡¹Õ¹œ¸((ŒŒŒÀÜƒŠL¥¸…ÕÑ½É¥Ñ…Ñ¥Ù•ÈÁ¡åÍ¥Í¡•È•±‘éÕÍÑ…¹((´mátÀÜ•µ•¥¹Í…µ•È•±‘éÕÍÑ…¹Õ¹•¥¹µ…±¥•ÈQ¥¬()-…µÁ˜¥ÍĞ•¥¹”Õ™ÑÉ…Ì´½Q…­Ñ¥¯‘¹‘•ÉÕ¹œ¥¹¹•É¡…±ˆ•¥¹•Ì•±‘•Ì°­•¥¸)]•¡Í•°¥¸•¥¹”Õ¹…‰£‘¹¥œÍ¥µÕ±¥•ÉÑ”Á¡åÍ¥Í¡”-½Á¥”¸	•ÍÑ•¡•¹‘”¹…Ñ¥Ù”(ÅÙÌÄÕ¹±••Ğµ-½½É‘¥¹…Ñ¥½¸‰•¡…±Ñ•¸¸™¥•±µ½µ‰…Ğµ…É•¹„¹ÑÍ€°)½µ‰…Ğµ…ÍÑ•É½¥µµ½Ñ¥½¸¹ÑÍ€°Á…É…±±•°µ¹…Ñ¥Ù”µ‘Õ•±Ì¹ÑÍ€°)¹…Ñ¥Ù”µ™±••Ğµ…‘Ù…¹”¹ÑÍ€°™¥•±µ½¹Ñ…Ğµ…ÕÑ¡½É¥Ñä¹ÑÍ€°•±‘‰Ëñ­•¸°)Í…±Ù…”µ½¹Ñ…¥¹•Èµµ½Ñ¥½¸¹ÑÍ€Õ¹]É•¬µ1¥™•å±”ÁËñ™•¸¸)•µ•¥¹Í…µ”I•™•É•¹é•¸ÍÑ…ÑĞ••¹Í•¥Ñ¥•ÈiÕÍÑ…¹‘Í­½¹Ù•ÉÑ¥•ÉÕ¹•¸°)İ¼Ñ…ÑÏ‘¡±¥ ·Ù±¥ ¸	•½‰…¡Ñ•¹‘”U$µM¹…ÁÍ¡½ÑÌ‰±•¥‰•¸•É±…Õ‰Ğ¸()‰¹…¡µ”èA½Í¥Ñ¥½¸°•Í¡İ¥¹‘¥­•¥ÑÍÙ•­Ñ½È°I½Ñ…Ñ¥½¸°5…ÍÍ”°=‰©•­Ğµ%°)I•ÍÍ½ÕÉ•¸°M¡¥±Õ¹#ñ±±”‰±•¥‰•¸‰•¤-…µÁ™‰•¥ÑÉ¥ÑĞ¼µ•¹‘”•É¡…±Ñ•¸¸)¥¸Q•¥±é•¥ÑÍ¡É¥ÑĞÁÉ¼Ñ½È½/ÙÉÁ•È°•¥¸A……É¥µÁÕ±Ì©”-½¹Ñ…­ÑÁ¡…Í”°)…Õ ‰•¤Á…É…±±•±•¸Õ¹Õ¹…‰£‘¹¥•¸•™•¡Ñ•¸¸­Ñ¥Ù•ÌÕ¹¹¥¡Ğ)…¹•é•¥Ñ•Ì•±±•¥ ‰•¡…¹‘•±¸ìé•ÉÍÓÙÉÑ”½•İ½É™•¹”=‰©•­Ñ”“ñÉ™•¸)¹¥¡Ğİ¥•‘•È•ÉÍ¡•¥¹•¸¸-…µÁ™İÉ…­Ì‰•¡…±Ñ•¸	•ÉÕ¹Í›‘¡¥­•¥ĞÕ¹iÕÍÑ…¹¸)¡•­Á½¥¹ĞÕ¹I•ÍÑ½É”µ¥Ğ‰•ÍÑ•¡•¹‘•ÈA•ÉÍ¥ÍÑ•¹é…É¡¥Ñ•­ÑÕÈ¸((ŒŒŒÀàƒŠL1½­…±”É‰•¥Ğ°QÉ…­Ñ½È°¹‘½­•¸Õ¹…ÉÍÑ•±±Õ¹œ((´ltÀà•µ•¥¹Í…µ”±½­…±”É‰•¥ĞÕ»[h‘éì¶»§q«^t Darstellung
+F04 ist abgenommen. Der Build enthÃ¤lt weiterhin die bekannte Vite-Warnung
+zum 1,22-MB-JavaScript-Bundle. Kein Merge nach Main.
+
+### F05 â€“ Kampftaktik und ManÃ¶ver
+
+- [x] F05 KampfmanÃ¶ver und Rammverhalten
+
+PvP #400 zuerst: Frontal-/Breitseitenangriff, Angriffspassagen, Distanzkampf,
+Flucht, Minen, Traktor, EntermanÃ¶ver und Waffenwinkel erhalten.
+`combat-flight-intent.ts`, `combat-ram-targeting.ts`,
+`combat-route-steering.ts`, `strategic-combat-movement.ts` prÃ¼fen.
+Rammen gezielt verbessern: Abfangen statt endloser Verfolgung; bei Bedarf
+SeitwÃ¤rtsgeschwindigkeit abbauen, RCS-Ausrichtung, Abfangkurs festlegen,
+Schub geben, nach verfehltem Anflug neu ausrichten. Keine alternative
+Rammphysik. Historische Taktik nicht pauschal austauschen.
+
+Abnahme: Replays fÃ¼r alle bestehenden Taktiken plus beidseitiges Rammen,
+manÃ¶vrierendes Ziel, Hindernisse, Abbruch und erneuten Ansatz. Messen:
+Treffer/Rammquote, Dauer des Kreisflugs, Kollisionen mit groÃŸen Hindernissen,
+Zeit in Waffenreichweite, Waffennutzung, Flucht und Entererfolg.
+Unbeabsichtigte BalanceÃ¤nderungen separat ausweisen.
+
+F05-Implementierung und Replay-Nachweis vom 28.11.2026: Ein Ramm-Anflug, der
+acht Sekunden lang ohne Nahkontakt bleibt oder im Nahbereich unter 25 m/s
+radialer SchlieÃŸgeschwindigkeit festhÃ¤ngt, gibt seinen Impact-Lock auf,
+wechselt die Anflugseite und erhÃ¤lt drei Sekunden zum Neu-Ausrichten. Die
+vorhandene Flugphysik und Ramm-Schadensregel bleiben unverÃ¤ndert;
+`combat-ram-approach-replay.test.cjs` misst beidseitige Angriffe, bewegtes Ziel,
+physisches GroÃŸasteroid-Hindernis, Wiederholungen, Nahkontakt-Stillstand und
+Rammquote. Seed 123: bilateral 2 AnflÃ¼ge je Schiff, 1 Kontakt, 0.25 Kontakte je
+Anflug; bewegtes Ziel 3/3 Kontakte (Quote 1.00); Hindernis 4/5 (Quote 0.80),
+24.29 m minimale Asteroidenfreiheit und 0 Kontaktframes. Alle Szenarien blieben
+unter 20 s Stillstand im Nahbereich und hatten keine ungÃ¼ltigen Frames. Der
+60-s-Kampfbasislauf misst auÃŸerdem Bewegung, Angriffspassagen, Waffenreichweite
+und Feuerphasen; die Flucht-, Minen-, Traktor-, Waffen- und Boardingregressionen
+laufen im Projekttestgate. F05 ist nach bestandenem PR-Head-Quality-Gate und
+Browser-Restart-Smoke vom 28.11.2026 abgenommen.
+
+### F06 â€“ Gemeinsame Schiffs-, Crew- und Systemparameter
+
+- [x] F06 Gemeinsame Schiffs- und Systemparameter
+
+Ein Konfigurationspfad aus Rumpf, Komponenten, Crew, SchÃ¤den und Energie.
+Bestehende `ship-stats.ts`, `ship-runtime.ts`, Crew-Skill-Formeln und
+`combatSensorStats` verwenden. Separate Aufbaupfade in
+`game-controller-combat.ts`, `npc-combatant-setup.ts`,
+`duel-combatant-setup.ts` ablÃ¶sen/reduzieren. Gleiche Crew-Werte wirken gleich,
+NPCs dÃ¼rfen andere Werte haben. Schilde, Schildregen/-sperren, HÃ¼lle,
+gerichtete Panzerung, SchadensÃ¼berlauf je Schadensart, Waffen/Minen,
+Sensoren, Subsysteme und EnergieÃ¼berlastung/-ausfall prÃ¼fen.
+Doppelte Schadenswerte und Initialisierung klÃ¤ren; keine stillen BalanceÃ¤nderungen.
+PvP-Regeln bevorzugen; fehlende Mechaniken aus nÃ¤chster Referenz ergÃ¤nzen.
+
+Abnahme: gleiche AusrÃ¼stung/Crew ergibt gleiche Werte und Auswirkungen;
+Schild-/HÃ¼llenzustand bleibt Ã¼ber Kampfgrenzen erhalten. Treffer und
+Ausfallregeln Ã¼ber dieselben Funktionen; bewusst abweichende Parameter
+dokumentiert. Keine neue zweite Komponenten- oder Crew-Berechnung.
+
+### F07 â€“ Ein autoritativer physischer Feldzustand
+
+- [x] F07 Gemeinsamer Feldzustand und einmaliger Tick
+
+Kampf ist eine Auftrags-/TaktikÃ¤nderung innerhalb eines Feldes, kein
+Wechsel in eine unabhÃ¤ngig simulierte physische Kopie. Bestehende native
+1vs1 und Fleet-Koordination behalten. `field-combat-arena.ts`,
+`combat-asteroid-motion.ts`, `parallel-native-duels.ts`,
+`native-fleet-advance.ts`, `field-contact-authority.ts`, FeldbrÃ¼cken,
+`salvage-container-motion.ts` und Wreck-Lifecycle prÃ¼fen.
+Gemeinsame Referenzen statt gegenseitiger Zustandskonvertierungen,
+wo tatsÃ¤chlich mÃ¶glich. Beobachtende UI-Snapshots bleiben erlaubt.
+
+Abnahme: Position, Geschwindigkeitsvektor, Rotation, Masse, Objekt-ID,
+Ressourcen, Schild und HÃ¼lle bleiben bei Kampfbeitritt/-ende erhalten.
+Ein Teilzeitschritt pro Actor/KÃ¶rper, ein Paarimpuls je Kontaktphase,
+auch bei parallelen und unabhÃ¤ngigen Gefechten. Aktives und nicht
+angezeigtes Feld gleich behandeln; zerstÃ¶rte/geworfene Objekte dÃ¼rfen
+nicht wieder erscheinen. Kampfwracks behalten BergungsfÃ¤higkeit und Zustand.
+Checkpoint und Restore mit bestehender Persistenzarchitektur.
+
+### F08 â€“ Lokale Arbeit, Traktor, Andocken und Darstellung
+
+- [ ] F08 Gemeinsame lokale Arbeit und Darstellung
 
 Mining und Bergung: Spieler/NPC teilen physische Anfahrt, Scanzeit und
 Reichweiten, Arbeitsposition, Stationshaltung, Werkzeug-/Crew-Berechnung,
@@ -221,7 +459,58 @@ ZustÃ¤nde kontrolliert zurÃ¼ck oder Ã¼bertragen sie. Kontaktdateien dÃ¼rfen
 Positionen trennen und Impulse anwenden; sie ersetzen keine Flugsteuerung.
 `tests/architecture/shared-flight-integrator-boundary.test.cjs` durchsucht
 TypeScript-ASTs nach weiterer Positionintegration mit Geschwindigkeit/Tempo und
-Zeitschritt und prÃ¼YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßM5N‹Z–‹­¦ëeŠw¬Õ™Ğ‘¥”é•¹ÑÉ…±•¸Õ™ÉÕ™•È¸M•¥¹”­½¹­É•Ñ•¸ÕÍ¹…¡µ•¸Í¥¹)¹ÕÈ9¥¡ĞµM¡¥™˜µ/ÙÉÁ•Èè•İ½É™•¹”ÍÑ•É½¥‘•¸¥¸)½µ‰…ĞµÑÉ…Ñ½Èµ…ÍÑ•É½¥µÑ¡É½Ü¹ÑÍ€Í½İ¥”5¥¹¥¹¡Õ¹­Ì¥¸)µ¥¹¥¹œµ¡Õ¹¬µÍ•ÉÙ¥”¹ÑÍ€ìÍ¥”‰±•¥‰•¸›ñÈÀÌÍ•Á…É…Ğ­±…ÍÍ¥™¥é¥•ÉĞÕ¹)ÍÑ•±±•¸­•¥¹”M¡¥™™Í‰•İ•Õ¹Ì´½‘•È5½‘ÕÍ…ÕÍ¹…¡µ”‘…È¸((ŒŒŒAÉ½‘Õ­Ñ¥Ù½‘”µ	¥±…¹è()	…Í•±¥¹”¥ÍĞ5…¥¸¹… €ŒĞÀà¸AÉ¼A…­•ĞÕ¹­ÕµÕ±…Ñ¥Ø•É™…ÍÍ•¸è()Í )¥Ğ‘¥™˜€´µ¹ÕµÍÑ…Ğ€Ù‰…‰ŒÜİ”ÔÈÁÕŒÌÁ˜Ğå˜ØàÜÙ™ŒÌÈÕ‘ÄÄÁ„İÀÉ„¸¸¹!€´´ÍÉŒ¼)¥Ğ‘¥™˜€´µÍÑ…Ğ€Ù‰…‰ŒÜİ”ÔÈÁÕŒÌÁ˜Ğå˜ØàÜÙ™ŒÌÈÕ‘ÄÄÁ„İÀÉ„¸¸¹!€´´ÍÉŒ¼)€()Q•ÍÑÌ°½­Õµ•¹Ñ…Ñ¥½¸Õ¹AËñ™Í­É¥ÁÑ”•ÑÉ•¹¹Ğ…ÕÍİ•¥Í•¸¸i¥•°¥ÍĞ·Ù±¥¡ÍĞ)İ•¹¥œ‘½ÁÁ•±Ñ”%µÁ±•µ•¹Ñ¥•ÉÕ¹œÕ¹±…¹™É¥ÍÑ¥•È9•ÑÑ½…‰‰…Ô‘•ÌAÉ½‘Õ­Ñ¥Ù½‘•Ì°)­•¥¹”İ¥±±¯ñÉ±¥¡”3ÙÍ¡ÅÕ½Ñ”¸9•Õ”é•¹ÑÉ…±”%µÁ±•µ•¹Ñ¥•ÉÕ¹•¸¹ÕÈİ•¹¸»ÙÑ¥œì)Ñ•µÁ½Ë‘É”‘…ÁÑ•Èµ¥Ğ¹Ñ™•É¹Õ¹Í­É¥Ñ•É¥Õ´¸9•ÑÑ½éÕİ…¡ÌÁÉ¼A…­•Ğ•É­³‘É•¸°)­•¥¹”™•ÉÑ¥œ•µ•±‘•Ñ”5¥É…Ñ¥½¸µ¥Ğ…±Ñ•¸±Ñ•É¹…Ñ¥ÙÁ™…‘•¸¸´¹‘”Ñ…ÑÏ‘¡±¥¡”)•¹Ñ™•É¹Ñ”Õ¹­Ñ¥½¹•¸½…Ñ•¥•¸°¹•Õ”i•¥±•¸°•³ÙÍ¡Ñ”i•¥±•¸°9•ÑÑ¼…ÕÍİ•¥Í•¸¸((ŒŒŒ9…¡İ•¥Í”ÁÉ¼…‰•¡…­Ñ•´A…­•Ğ()ñÈ©•‘•Ì™•ÉÑ¥”A…­•ĞµÕÍÌ©”•¥¹”i•¥±”ÁÉ¼M¡³ñÍÍ•°•¥¹•ÑÉ…•¸İ•É‘•¸(¡è¸¸ÀÄ¤¸•È…ÕÑ½µ…Ñ¥Í¡”½­Õµ•¹Ñ¡•¬Ù•É±…¹Ğ‘¥•Í”Í•¡Ì9…¡İ•¥Í”°)Ù•É¥™¥é¥•ÉĞ…‰•È¹¥¡Ğ¥¡É”™…¡±¥¡”]…¡É¡•¥Ğ¸Q•ÍÑÁ™…µÕÍÌ•á¥ÍÑ¥•É•¸¸)¥”Í•¡ÌM¡³ñÍÍ•°Í¥¹è((´½‘”è•µ•¥¹Í…µ”AÉ½‘Õ­Ñ¥½¹ÍÁ™…‘”Õ¹Õ¹­Ñ¥½¹•¸°…±±”5½‘ÕÌµÕ™ÉÕ™•È¸(´É•µ½Ù•è¹Ñ™•É¹Ñ”%µÁ±•µ•¹Ñ¥•ÉÕ¹•¸°Ù•É‰±•¥‰•¹‘”‘…ÁÑ•ÈÕ¹	•Ëñ¹‘Õ¹œ¸(´Ñ•ÍĞè5¥¹‘•ÍÑ•¹Ì•¥¸­½¹­É•Ñ•ÈA™…Õ¹Ñ•ÈÑ•ÍÑÌ¼µ¥Ğ¹‘Õ¹œ€¹Ñ•ÍĞ¹©Ì¸(´¤èQ…ÑÏ‘¡±¥¡”•É™½±É•¥¡”$µ¥Ğ½µµ¥Ğ½IÕ¸Õ¹É•±•Ù…¹Ñ•¸Q•ÍÑÌ¸(´±½ŒèAÉ½‘Õ­Ñ¥Ù½‘”…‘‘¥Ñ¥½¹Ì½‘•±•Ñ¥½¹Ì½¹•ÑÑ¼Í½İ¥”	•Ëñ¹‘Õ¹œ¸(´Á…É¥ÑäèY•É¡…±Ñ•¹ÍÙ•É±•¥ °•…ÑÕÉ”´½M…Ù”µÉ¡…±Ğ°•É±…Õ‰Ñ”ÕÍ¹…¡µ•¸¸()½Éµ…Ğ‘•È9…¡İ•¥Íé•¥±•¸è€´ÀÄ½‘”è€¸¸¹€ÕÍÜ¸-•¥¹”A±…Ñé¡…±Ñ•È°)­•¥¹”•É™Õ¹‘•¹•¸9…¡İ•¥Í”°­•¥¹”!…­•¸‰•¤‰±¿|Ëñ¹•´	Õ¥±¸)¥”Q•ÍÑÁ™…‘ÁËñ™Õ¹œ¥ÍĞ¹ÕÈ•¥¸5¥¹‘•ÍÑÍ¡ÕÑèì‘¥”Ñ…ÑÏ‘¡±¥¡•¸)Y•É¡…±Ñ•¹ÍÑ•ÍÑÌÕ¹É¡¥Ñ•­ÑÕÈµQ•ÍÑÌÍ¥¹éİ¥¹•¹¸((ŒŒ9…¡İ•¥Í‰±½¬((´ÀÄ½‘”èA¡åÍ¥…±M¡¥ÁMÑ…Ñ•€¥ÍĞ‘•È•µ•¥¹Í…µ”A½Í¥Ñ¥½¹Ì´°!•…‘¥¹œ´Õ¹adµ•Í¡İ¥¹‘¥­•¥ÑÍÙ•ÉÑÉ…œì5…¹•ÕÙ•É¥¹M¡¥ÁMÑ…Ñ•€•ÉŸ‘¹éĞÉ• ´½M¡Õ‰éÕÍÑ…¹¸MÁ¥•±•È°½µ‰…Ñ…¹ÑÌ°•±µ9AÌÕ¹É½¡¹”¹ÕÑé•¸¥¡¸ìƒq‰•ÉŸ‘¹”Õ¹I•ÍÑ½É”ƒñ‰•É¹•¡µ•¸Y•­Ñ½É•¸Ù½±±ÍÓ‘¹‘¥œ¸(´ÀÄÉ•µ½Ù•èÉ•‘Õ¹‘…¹Ñ”…ÕÑ½É¥Ñ…Ñ¥Ù”•Í¡İ¥¹‘¥­•¥ĞÍ½İ¥”±½­…±”9AµA½Í”´½ÉÕ¥Í”´Õ¹M…±Ù…”µ-½¹Ñ…­Ñ‘ÕÁ±¥­…Ñ”•¹Ñ™•É¹ĞìÙ•É‰±•¥‰•¹‘”ÍÁ••‘€µ]•ÉÑ”Í¥¹…‰•±•¥Ñ•Ñ”¹é•¥”´½…Ñ•¹…‘…ÁÑ•È¸(´ÀÄÑ•ÍĞèÑ•ÍÑÌ½Á•ÉÍ¥ÍÑ•¹”½…É••Èµ½µ‰…ĞµÉÕ¹Ñ¥µ”¹Ñ•ÍĞ¹©Í€Õ¹Ñ•ÍÑÌ½Á•ÉÍ¥ÍÑ•¹”½…É••Èµ¹ÁŒµ¡•­Á½¥¹Ğ¹Ñ•ÍĞ¹©Í€ÁËñ™•¸-…µÁ˜´½9Aµ¡•­Á½¥¹ĞµI•ÍÑ½É”ì±½­…±”EÕ¥¬MÕ¥Ñ”‰•ÍÑ…¹µ¥Ğ€ĞÀÔQ•ÍÑÌ¸(´ÀÄ¤èAHµ!•…ŒàÄÌÄÑ‘˜ÀÄÅŒå”ØÉˆÄÁˆÙ„àÙÕ”ĞÌÕÜĞÈÄÀÀÀá€ì¥Ñ!ÕˆÑ¥½¹ÌEÕ…±¥Ñä…Ñ”IÕ¸€ÄäØØ€¡€ĞØÄÄĞÔÔàäÔÁ€¤Õ¹…É••È	É½İÍ•ÈI•ÍÑ…ÉĞIÕ¸€ÄÄàÄ€¡€ĞØÄÄĞÔÔàäÌİ€¤‰•¥‘”•É™½±É•¥ ¸(´ÀÄ±½Œè••¸	…Í•±¥¹”€Ù‰…‰ŒÜİ”ÔÈÁÕŒÌÁ˜Ğå˜ØàÜÙ™ŒÌÈÕ‘ÄÄÁ„İÀÉ…€è€àÔÄ…‘‘¥Ñ¥½¹Ì°€ÌäÀ‘•±•Ñ¥½¹Ì°¹•ÑÑ¼€¬ĞØÄÍÉŒ½€µi•¥±•¸¸iÕİ…¡Ì­½µµĞ…ÕÌ‘•´•µ•¥¹Í…µ•¸iÕÍÑ…¹‘ÍÙ•ÉÑÉ…œÕ¹ÍÑ…•M…Ù”´½9Aµ5¥É…Ñ¥½¸ì‘¥”…±Ñ•¸Í­…±…É•¸MÁ•¥¡•ÉÍÑ•±±•¸İ•É‘•¸•¹Ñ™•É¹Ğ¸(´ÀÄÁ…É¥ÑäèAÙ@´½•±‘İ•¡Í•°Õ¹M…Ù”½1½…ƒñ‰•ÉÑÉ…•¸adµ•Í¡İ¥¹‘¥­•¥Ğ°!•…‘¥¹œÕ¹	•İ•Õ¹ÍéÕÍÑ…¹ì¡¥ÍÑ½É¥Í¡”Í­…±…É”¡•­Á½¥¹ÑÌİ•É‘•¸µ¥É¥•ÉĞ¸•…ÑÕÉ”µA…É¥ÑäµI•Ù¥•ÜÙ½´€Èà¸ÄÄ¸ÈÀÈØ‰•ÍÓ‘Ñ¥Ğ­•¥¹”ƒ¹‘•ÉÕ¹œ…´MÑ…ÑÕÌ‘•È€ÈĞÄ¡¥ÍÑ½É¥Í¡•¸•…ÑÕÉ”µ%Ìì‘¥”±½­…±”Y•É±•¥¡ÍÍÕ¥Ñ”Õ¹‰•¥‘”AHµ!•…µ]½É­™±½İÌÍ¥¹Ëñ¸¸(´ÀÈ½‘”èÍÉŒ½½É”½Í¡¥Àµ™±¥¡ĞµÁ¡åÍ¥Ì¹ÑÍ€¥ÍĞ‘•È•¥¹é¥”•µ•¥¹Í…µ”M¡¥™™Ìµ±Õ¥¹Ñ•É…Ñ½È›ñÈ	•Í¡±•Õ¹¥Õ¹œ°	É•µÍ•¸½••¹Í¡Õˆ°É•¡Õ¹œ°IL°	½½ÍĞµI…µÁ”°M½±±•Í¡İ¥¹‘¥­•¥Ğ°É¥™ĞÕ¹É•¹é•¸¸AÙ@€¡½µ‰…Ğµ¥¹•ÉÑ¥…°µÑ¡ÉÕÍĞ¹ÑÍ€°ÍÑÉ…Ñ•¥Œµ½µ‰…Ğµµ½Ù•µ•¹Ğ¹ÑÍ€¤°é¥Ù¥±•ÈÕÑ½Á¥±½Ğ°•±‘É½ÕÑ•¸°MÑ…Ñ¥½¹Í¡…±ÑÕ¹œ°5¥¹¥¹œ´½M…±Ù…”µÉ‰•¥ÑÍÁ½Í¥Ñ¥½¸°-…µÁ…¹•¸µ9Aµ-…µÁ˜Õ¹É½¡¹”‘•±•¥•É•¸…¸¥¡¸ì•µ•¥¹Í…µ”M¡¥™™Íİ•ÉÑ”ÍÑ…µµ•¸…ÕÌÍ¡¥ÀµÍÑ…ÑÌ¹ÑÍ€¸(´ÀÈÉ•µ½Ù•èé¥Ù¥±”•¥•¹”Y½Éß‘ÉÑÌ´½Kñ­ß‘ÉÑÌµ%¹Ñ•É…Ñ¥½¹ÍÍ¡±•¥™•¸°‘½ÁÁ•±Ñ”±½­…±”µ½Ù•Q½İ…É‘€´½ÑÕÉ¹Q½İ…É‘€µ!•±™•ÈÕ¹‘•È¹¥¡Ğµ•¡È‰•»ÙÑ¥Ñ”±½­…±”¥ÍÁ±…•µ•¹Ğµ‘…ÁÑ•ÈİÕÉ‘•¸•¹Ñ™•É¹Ğ¸I½ÕÑ•¸´°Y•É­•¡ÉÌ´°É‰•¥ÑÌ´Õ¹Q…­Ñ¥­½‘”‰±•¥‰Ğ…±Ì	•™•¡±Ì´½A½±¥äµ‘…ÁÑ•ÈìiÕÍÑ…¹‘Ïñ‰•ÉÑÉ…Õ¹•¸°-½¹Ñ…­Ñ­½ÉÉ•­ÑÕÈÕ¹¥¹¥Ñ¥…±”A±…Ñé¥•ÉÕ¹œ‰±•¥‰•¸‰•Ëñ¹‘•Ñ”9¥¡Ğµ%¹Ñ•É…Ñ¥½¹ÌµM¡É•¥‰ÍÑ•±±•¸¸(´ÀÈÑ•ÍĞèÑ•ÍÑÌ½½µ‰…Ğ½Í¡…É•µ™±¥¡Ğµ¥¹Ñ•É…Ñ½ÈµÁ…É¥Ñä¹Ñ•ÍĞ¹©Í€°Ñ•ÍÑÌ½½µ‰…Ğ½…µÁ…¥¸µ¹ÁŒµ™±¥¡ĞµÁ…É¥Ñä¹Ñ•ÍĞ¹©Í€°Ñ•ÍÑÌ½½µ‰…Ğ½Í¡…É•µ™±¥¡Ğµ½µµ…¹‘Ì¹Ñ•ÍĞ¹©Í€Õ¹Ñ•ÍÑÌ¿[h‘éì¶»§q«^urchitecture/shared-flight-integrator-boundary.test.cjs`; vollstÃ¤ndige lokale Quick Suite 409/409, inklusive unverÃ¤ndertem historischen PvP-Replay-Hash.
+Zeitschritt und prÃ¼ft die zentralen Aufrufer. Seine konkreten Ausnahmen sind
+nur Nicht-Schiff-KÃ¶rper: geworfene Asteroiden in
+`combat-tractor-asteroid-throw.ts` sowie Miningchunks in
+`mining-chunk-service.ts`; sie bleiben fÃ¼r F03 separat klassifiziert und
+stellen keine Schiffsbewegungs- oder Modusausnahme dar.
+
+### Produktivcode-Bilanz
+
+Baseline ist Main nach #408. Pro Paket und kumulativ erfassen:
+
+```sh
+git diff --numstat 6babc77e520d5c30f49f6876fc325dd110a7d02a...HEAD -- src/
+git diff --stat 6babc77e520d5c30f49f6876fc325dd110a7d02a...HEAD -- src/
+```
+
+Tests, Dokumentation und PrÃ¼fskripte getrennt ausweisen. Ziel ist mÃ¶glichst
+wenig doppelte Implementierung und langfristiger Nettoabbau des Produktivcodes,
+keine willkÃ¼rliche LÃ¶schquote. Neue zentrale Implementierungen nur wenn nÃ¶tig;
+temporÃ¤re Adapter mit Entfernungskriterium. Nettozuwachs pro Paket erklÃ¤ren,
+keine fertig gemeldete Migration mit alten Alternativpfaden. Am Ende tatsÃ¤chliche
+entfernte Funktionen/Dateien, neue Zeilen, gelÃ¶schte Zeilen, Netto ausweisen.
+
+### Nachweise pro abgehaktem Paket
+
+FÃ¼r jedes fertige Paket muss je eine Zeile pro SchlÃ¼ssel eingetragen werden
+(z. B. F01). Der automatische Dokumentcheck verlangt diese sechs Nachweise,
+verifiziert aber nicht ihre fachliche Wahrheit. Testpfad muss existieren.
+Die sechs SchlÃ¼ssel sind:
+
+- code: Gemeinsame Produktionspfade und Funktionen, alle Modus-Aufrufer.
+- removed: Entfernte Implementierungen, verbleibende Adapter und BegrÃ¼ndung.
+- test: Mindestens ein konkreter Pfad unter tests/ mit Endung .test.cjs.
+- ci: TatsÃ¤chliche erfolgreiche CI mit Commit/Run und relevanten Tests.
+- loc: Produktivcode additions/deletions/netto sowie BegrÃ¼ndung.
+- parity: Verhaltensvergleich, Feature-/Save-Erhalt, erlaubte Ausnahmen.
+
+Format der Nachweiszeilen: `- F01 code: ...` usw. Keine Platzhalter,
+keine erfundenen Nachweise, keine Haken bei bloÃŸ grÃ¼nem Build.
+Die TestpfadprÃ¼fung ist nur ein Mindestschutz; die tatsÃ¤chlichen
+Verhaltenstests und Architektur-Tests sind zwingend.
+
+## Nachweisblock
+
+- F01 code: `PhysicalShipState` ist der gemeinsame Positions-, Heading- und XY-Geschwindigkeitsvertrag; `ManeuveringShipState` ergÃ¤nzt Dreh-/Schubzustand. Spieler, Combatants, Feld-NPCs und Drohne nutzen ihn; ÃœbergÃ¤nge und Restore Ã¼bernehmen Vektoren vollstÃ¤ndig.
+- F01 removed: redundante autoritative Geschwindigkeit sowie lokale NPC-Pose-/Cruise- und Salvage-Kontaktduplikate entfernt; verbleibende `speed`-Werte sind abgeleitete Anzeige-/Datenadapter.
+- F01 test: `tests/persistence/career-combat-runtime.test.cjs` und `tests/persistence/career-npc-checkpoint.test.cjs` prÃ¼fen Kampf-/NPC-Checkpoint-Restore; lokale Quick Suite bestand mit 405 Tests.
+- F01 ci: PR-Head `cc81314df011c9e62b10b6a86d5e435d74210008`; GitHub Actions Quality Gate Run 1966 (`46114558950`) und Career Browser Restart Run 1181 (`46114558937`) beide erfolgreich.
+- F01 loc: gegen Baseline `6babc77e520d5c30f49f6876fc325dd110a7d02a`: 851 additions, 390 deletions, netto +461 `src/`-Zeilen. Zuwachs kommt aus dem gemeinsamen Zustandsvertrag und staged Save-/NPC-Migration; die alten skalaren Speicherstellen werden entfernt.
+- F01 parity: PvP-/Feldwechsel und Save/Load Ã¼bertragen XY-Geschwindigkeit, Heading und Bewegungszustand; historische skalare Checkpoints werden migriert. Feature-Parity-Review vom 28.11.2026 bestÃ¤tigt keine Ã„nderung am Status der 241 historischen Feature-IDs; die lokale Vergleichssuite und beide PR-Head-Workflows sind grÃ¼n.
+- F02 code: `src/core/ship-flight-physics.ts` ist der einzige gemeinsame Schiffs-Flugintegrator fÃ¼r Beschleunigung, Bremsen/Gegenschub, Drehung, RCS, Boost-Rampe, Sollgeschwindigkeit, Drift und Grenzen. PvP (`combat-inertial-thrust.ts`, `strategic-combat-movement.ts`), ziviler Autopilot, Feldrouten, Stationshaltung, Mining-/Salvage-Arbeitsposition, Kampagnen-NPC-Kampf und Drohne delegieren an ihn; gemeinsame Schiffswerte stammen aus `ship-stats.ts`.
+- F02 removed: zivile eigene VorwÃ¤rts-/RÃ¼ckwÃ¤rts-Integrationsschleifen, doppelte lokale `moveToward`-/`turnToward`-Helfer und der nicht mehr benÃ¶tigte lokale Displacement-Adapter wurden entfernt. Routen-, Verkehrs-, Arbeits- und Taktikcode bleibt als Befehls-/Policy-Adapter; ZustandsÃ¼bertragungen, Kontaktkorrektur und initiale Platzierung bleiben begrÃ¼ndete Nicht-Integrations-Schreibstellen.
+- F02 test: `tests/combat/shared-flight-integrator-parity.test.cjs`, `tests/combat/campaign-npc-flight-parity.test.cjs`, `tests/combat/shared-flight-commands.test.cjs` und `tests/architecture/shared-flight-integrator-boundary.test.cjs`; vollstÃ¤ndige lokale Quick Suite 409/409, inklusive unverÃ¤ndertem historischen PvP-Replay-Hash.
 - F02 ci: PR-Head `829f218899895822351ff6f4950944afa89c8de6`; GitHub Actions Sojourn Quality Gate Run 1968 (`46122731660`) und Career Browser Restart Smoke Run 1183 (`46122731636`) beide erfolgreich. Der vorherige Quality-Gate-Lauf 1967 scheiterte ausschlieÃŸlich an fehlender Klassifikation der neuen zustandslosen Helper; EigentÃ¼merregister und Review wurden ergÃ¤nzt und der erfolgreiche Lauf bestÃ¤tigt den Fix.
 - F02 loc: gegen F02-Basis `cc81314df011c9e62b10b6a86d5e435d74210008`: 828 additions, 440 deletions, netto +388 `src/`-Zeilen. Darin 169 Zeilen gemeinsamer Kern; Nettozuwachs erklÃ¤rt sich durch gemeinsame Steuerungslogik und die neu abgedeckten Modusadapter. Redundante Integrations-/Bewegungshelfer wurden gelÃ¶scht; kein zweiter Flugintegrator verbleibt.
 - F02 parity: der historische PvP-Trace bleibt exakt; die tatsÃ¤chlichen PvP-/Local-Space- und PvP-/Kampagnen-NPC-Produktionspfade matchen Beschleunigung, Heading, XY-Geschwindigkeit und Drehung. ErgÃ¤nzende PrÃ¼fungen decken RCS-Anzeige und RÃ¼ckwÃ¤rtskorrektur, Boost, Traktorassistenz/-limit, prÃ¤zises Stoppen, Drift und Feldgrenzen ab. Persistenzschema und bestehende Kampagnen-, Mining-, Bergungs-, Drohnen- und Kampf-Features bleiben erhalten; AST-Audit-Ausnahmen sind ausschlieÃŸlich geworfene Asteroiden und Miningchunks.
@@ -232,7 +521,21 @@ Zeitschritt und prÃ¼YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßM5N‹Z–‹­¦ëeŠw¬Õ™Ğ‘¥”é•¹ÑÉ…±
 - F03 loc: gegen F03-Basis `11cb5c94410218fdd73f81acbb672afc02de2aea`: 575 hinzugefÃ¼gte, 394 entfernte und netto 181 `src/`-Zeilen. Das neue gemeinsame Kontakt-/Massenmodell ersetzt mehrere separate Kick-, Reibungs- und Trennungswege; die Nettozeilen bilden die nun modeÃ¼bergreifenden Adapter und ErhaltungsprÃ¼fungen ab.
 - F03 parity: PvP-1vs1, Fleet-/Combat-Asteroiden und zivile Feldkontakte verwenden dieselben metrischen KÃ¶rperdaten und denselben Kontaktkern. Der historische PvP-1vs1-Replay-Hash bleibt exakt. Der Produktionspfadvergleich bestÃ¤tigt identische Ergebnisse fÃ¼r denselben Feldkontakt; vorhandene Schild-, Drohnen-, Schiff-, Wrack-, Ramm-, Navigations- und Checkpoint-RegressionsprÃ¼fungen blieben grÃ¼n. Keine neue SchadensauslÃ¶sung beim Moduswechsel.
 - F04 code: `planFlankWaypoint`, `fastFlankRoute`, `planPointRoute` und `routeSegmentClear` teilen die Route- und Hindernisgeometrie. Combat, Feldschiffe, Verkehr und Salvage verwenden gemeinsame Routenplanung; Taktik, Vorfahrt, Ausfahrt und Arbeitsabstand bleiben Aufrufer-Policies.
-- F04 removed: die eigenstÃ¤ndigen Combat-Flanken-/Blocker-Geometrien und `src/systems/salvage/distress-navigation.ts` wurden entfernt. Die begrenzte Patrol-Sichtgraph-SucheYªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßM5N‹Z–‹­¦ëeŠw¬Ô‰±•¥‰Ğ…±Ì‘½­Õµ•¹Ñ¥•ÉÑ”A•É™½Éµ…¹”µÕÍ¹…¡µ”ìé¥Ù¥±”±…É´´½i•¥Ğµ‰¥Ìµ-É•ÕéÕ¹œµA½±¥¥•Ì‰±•¥‰•¸•É¡…±Ñ•¸¸(´ÀĞÑ•ÍĞèÑ•ÍÑÌ½¹…Ù¥…Ñ¥½¸½Õ¹¥™¥•µ™±¥¡ĞµÉ½ÕÑ”µÁ…É¥Ñä¹Ñ•ÍĞ¹©Í€°Ñ•ÍÑÌ½½µ‰…Ğ½½µ‰…Ğµ½µ‰¥¹•µ‰…ÑÑ±”µÉ•Á±…ä¹Ñ•ÍĞ¹©Í€°Ñ•ÍÑÌ½½µ‰…Ğ½½µ‰…Ğµ‘•¹Í”µ…ÍÑ•É½¥µ¥¹Ñ•É•ÁÑ¥½¸¹Ñ•ÍĞ¹©Í€°Ñ•ÍÑÌ½¹…Ù¥…Ñ¥½¸½™¥•±µÑÉ…™™¥ŒµÍÑÉ•ÍÌ¹Ñ•ÍĞ¹©Í€Õ¹Ñ•ÍÑÌ½Í…±Ù…”½‘¥ÍÑÉ•ÍÌµ½Á•É…Ñ¥½¹…°µ™¥á•Ì¹Ñ•ÍĞ¹©Í€ì¥Ñ!ÕˆµQ•ÍÑÍÕ¥Ñ”‰•ÍÑ…¹µ¥Ğ€ĞÄÄ¼ĞÄÄ¸(´ÀĞ¤èAHµ!•…„ÌäàÍˆàÌÍ”ÔĞäÉ„Õ…‘˜É˜Øá”ÔÄàÔÄÍˆÁ„ÙŒáˆàÕ€ìM½©½ÕÉ¸EÕ…±¥Ñä…Ñ”IÕ¸€ÄäÜĞ€¡€ĞØÄĞØÀÄÜÀäÉ€¤Õ¹…É••È‰É½İÍ•ÈÉ•ÍÑ…ÉĞÍµ½­”IÕ¸€ÄÄàä€¡€ĞØÄĞØÀÄÜÄÈÅ€¤•É™½±É•¥ ¸A•ÉÍ¥ÍÑ•¹éÁËñ™Õ¹œ°…±±”Q•ÍÑÌ°É•¤µQ…”µ]¥ÉÑÍ¡…™ÑÍÍµ½­”°	Õ¥±Õ¹M…Ù”´½	É½İÍ•Èµ9•ÕÍÑ…ÉĞ½]•¥Ñ•É±…Õ™•¸‰•ÍÑ…¹‘•¸¸(´ÀĞ±½Œè••»ñ‰•ÈÀĞµ	…Í¥Ì€Ìå‰ˆàÉ™Œá„ÍˆĞÄİˆÀÄÁ˜Üİ„ÉˆÉ„ÁˆÑĞÙˆØÔÔàäÑ€è€ĞÌàÍÉŒ½€µi•¥±•¸¡¥¹éÕ•›ñĞ°€ÈÈÔ•¹Ñ™•É¹Ğ°¹•ÑÑ¼€¬ÈÄÌ¸•µ•¥¹Í…µ”I½ÕÑ”µ•½µ•ÑÉ¥”Õ¹M…±Ù…”µÉ‰•¥ÑÍÁ½Í¥Ñ¥½¹•¸•ÉÍ•Ñé•¸•ÑÉ•¹¹Ñ”A™…‘”ì‘•È‰•É•¹éÑ”A…ÑÉ½°µ±½É¥Ñ¡µÕÌ‰±•¥‰Ğ…ÕÌA•É™½Éµ…¹•Ëñ¹‘•¸¸(´ÀĞÁ…É¥Ñäè‘•È¡¥ÍÑ½É¥Í¡”€ŒĞÀÀI•Á±…äµQÉ…”‰±•¥‰Ğ…Õ˜…±±•¸‘É•¤M••‘Ì•á…­Ğì‘¥¡Ñ”ÍÑ•É½¥‘•¹¯‘µÁ™”‰•¡…±Ñ•¸¹É¥™™ÍÁ…ÍÍ…•¸¸%‘•¹Ñ¥Í¡”½µ‰…Ğ´½i¥Ù¥±•½µ•ÑÉ¥”°‰•İ•Ñ”!¥¹‘•É¹¥ÍÍ”°‰±½­¥•ÉÑ”i¥•±”°Y•É­•¡È°ÕÍ™…¡ÉĞÕ¹¥ÍÑÉ•ÍÌµM…±Ù…”Í¥¹‘ÕÉ AÉ½‘Õ­Ñ¥½¹ÍÁ™…´Õ¹I•É•ÍÍ¥½¹ÍÑ•ÍÑÌ…‰•‘•­Ğ¸9•Õ”•½µ•ÑÉ¥”›ñ¡ÉĞ­•¥¹”M…Ù”µÕÑ½É¥Ó‘Ğ•¥¸¸(´ÀÔ½‘”è½µ‰…ĞµÉ…´µÑ…É•Ñ¥¹œ¹ÑÍ€‰••¹‘•Ğ•¥¹•¸™•ÍÑ•™…¡É•¹•¸%µÁ…Ğµ¹™±Õœ¹… …¡ĞM•­Õ¹‘•¸½¡¹”9…¡­½¹Ñ…­Ğ½‘•È‰•¤É…‘¥…±•´9…¡­½¹Ñ…­ĞµMÑ¥±±ÍÑ…¹Õ¹Ñ•È€ÈÔ´½Ì°³ÙÍĞ‘•¸%¹Ñ•É•ÁĞµ1½¬°İ•¡Í•±Ğ‘¥”±…¹­•¹Í•¥Ñ”Õ¹³‘ÍÍĞ‘•¸-ÕÉÌ‘É•¤M•­Õ¹‘•¸¹•Ô…ÕÍÉ¥¡Ñ•¸¸Ìİ•É‘•¸­•¥¹”éİ•¥Ñ”I…µµÁ¡åÍ¥¬Õ¹­•¥¹”	…±…¹•Á…É…µ•Ñ•È•¥¹•›ñ¡ÉĞ¸(´ÀÔÉ•µ½Ù•è•ÈÕ¹‰•Í¡Ë‘¹­Ñ”‘¥É•­Ñ”%¹Ñ•É•ÁĞµ1½¬¥ÍĞ‘ÕÉ ‘•¸‰•É•¹éÑ•¸¹™±Õœµ¥Ğ±…¹­•¹İ•¡Í•°•ÉÍ•ÑéĞ¸-•¥¹”‰•ÍÑ•¡•¹‘”]…™™•¹Ñ…­Ñ¥¬°±ÕÁ¡åÍ¥¬½‘•È-½¹Ñ…­Ğ´½M¡…‘•¹ÍÉ••°İÕÉ‘”•¹Ñ™•É¹Ğì•Ì‰±•¥‰Ğ­•¥¸Á…É…±±•±•ÈI…µ´´½‘•ÈMÑ•Õ•ÉÕ¹ÍÁ™…¸(´ÀÔÑ•ÍĞèÑ•ÍÑÌ½½µ‰…Ğ½½µ‰…Ğµ…¤µÉ…´µ‰½½ÍĞµ…Ñ¥Ù…Ñ¥½¸¹Ñ•ÍĞ¹©Í€ÁËñ™Ğ‰‰ÉÕ ½M•¥Ñ•¹İ•¡Í•°ìÑ•ÍÑÌ½½µ‰…Ğ½½µ‰…ĞµÉ…´µ…ÁÁÉ½… µÉ•Á±…ä¹Ñ•ÍĞ¹©Í€µ¥ÍÍĞ‰¥±…Ñ•É…±”°‰•İ•Ñ”Õ¹…ÍÑ•É½¥‘•¹‰±½­¥•ÉÑ”¹™³ñ”Í…µĞ]¥•‘•É¡½±Õ¹œÕ¹-½¹Ñ…­Ñ•¸¸•È€ØÀµÌµ½µ‰…Ğµµ½Ñ¥½¸µ‰…Í•±¥¹”¹©Í€µ1…Õ˜•É™…ÍÍĞA…ÍÍ…•¸°I•¥¡İ•¥Ñ”Õ¹•Õ•ÉÁ¡…Í•¸¸±Õ¡Ğ°5¥¹•¸°QÉ…­Ñ½È°]…™™•¹İ¥¹­•°°QÉ•™™•ÈÕ¹	½…É‘¥¹œ‰±•¥‰•¸‘ÕÉ ‰•ÍÑ•¡•¹‘”I•É•ÍÍ¥½¹•¸…‰•‘•­Ğ¸(´ÀÔ±½…°èM••€ÄÈÌ•É…ˆ‰¥±…Ñ•É…°€È¼È¹™³ñ”©”M•¥Ñ”Õ¹€ÄI…µµ­½¹Ñ…­Ğ€ À¸ÈÔ-½¹Ñ…­Ñ”½¹™±Õœ¤°…´‰•İ•Ñ•¸i¥•°€Ì-½¹Ñ…­Ñ”‰•¤€Ì¹™³ñ•¸°…´ÍÑ•É½¥‘•¸€Ğ-½¹Ñ…­Ñ”‰•¤€Ô¹™³ñ•¸¸•È!¥¹‘•É¹¥Í™…±°¡¥•±Ğ€ÈĞ¸Èä´É•¥É…Õ´°½¡¹”-½¹Ñ…­Ñ™É…µ•Ì¸9…¡­½¹Ñ…­ĞµMÑ¥±±ÍÑ…¹‰±¥•ˆ©”M¡¥™˜Õ¹Ñ•È€ÈÀÌì…±±”‘É•¤M¥µÕ±…Ñ¥½¹•¸¡…ÑÑ•¸€ÀÕ¹Ÿñ±Ñ¥”É…µ•Ì¸(´ÀÔ¤èAHµ!•…ŒÍŒÍ˜ÈÄØÈàäĞÑ˜äá˜äÀàÑÌÌÌÜàÑ‘‘ˆØÌÄå™€ìEÕ…±¥Ñä…Ñ”IÕ¸€ÄäÜØ€¡€ĞØÄÔÄÌÜĞÜÄÙ€¤Õ¹…É••È	É½İÍ•ÈI•ÍÑ…ÉĞMµ½­”€¡€ĞØÄÔÄÌÜĞÜÌİ€¤‰•¥‘”•É™½±É•¥ ¸(´ÀÔ±½Œè••»ñ‰•ÈÀĞµ	…Í¥Ì„å„ĞÕ™˜ÀàÕ”ÔÜÈÕ™„ÁˆÀå‘”ÜÀÁ„ÈáˆÑ˜İŒÜÜàÉ€è€äÈÍÉŒ½€µi•¥±•¸¡¥¹éÕ•›ñĞ°€Ää•¹Ñ™•É¹Ğ°¹•ÑÑ¼€¬ÜÌì‘•È‰±…Õ˜‰±•¥‰Ğ¥¸‘•¸­…¹½¹¥Í¡•¸I…µ´µ%¹Ñ•¹Ğ´½i¥•±µ½‘Õ±•¸¸(´ÀÔÁ…É¥Ñäè½µ‰…ĞµÕ¹¥™¥•µ™±¥¡ĞµÉ•Á±…ä¹Ñ•ÍĞ¹©Í€‰•ÍÑ•¡Ğµ¥Ğ¥‘•¹Ñ¥Í¡•¸¡¥ÍÑ½É¥Í¡•¸!…Í¡•Ì›ñÈ‘¥”‘É•¤AÙ@´ÅÙÌÄµ1½…‘½ÕÑÌÕ¹Ù¥•ÈM••‘Ì¸1½­…±•Ì¹Á´ÉÕ¸¡•¬éÅÕ¥­€‰•ÍÑ…¹µ¥Ğ€ĞÄÈ¼ĞÄÈQ•ÍÑÌì¹Á´ÉÕ¸‰Õ¥±‘€Õ¹‰•¥‘”]½É­™±½İÌ‘•Ì…­ÑÕ•±±•¸AHµ!•…‘Ì‰•ÍÑ…¹‘•¸¸•È‰•­…¹¹Ñ”Y¥Ñ”µ¡Õ¹­ËÛ}•¹¡¥¹İ•¥Ì‰±•¥‰Ğ¸(´ÀØ½‘”èÉ•Í½±Ù•M¡¥Á½µ‰…ÑAÉ½™¥±•€¥¸ÍÉŒ½ÍåÍÑ•µÌ½Í¡¥ÁÌ½Í¡¥Àµ½µ‰…ĞµÁÉ½™¥±”¹ÑÍ€¥ÍĞ‘¥”•µ•¥¹Í…µ”EÕ•±±”›ñÈIÕµÁ˜´½-½µÁ½¹•¹Ñ•¹İ•ÉÑ”°É•Üµ-…µÁ™•™™•­Ñ”°•É¥¡Ñ•Ñ”A…¹é•ÉÕ¹œ°	•İ•Õ¹œ°M•¹Í½É•¸°¹•É¥”Õ¹QÉ…­Ñ½ÉÁ…É…µ•Ñ•È¸…µ”µ½¹ÑÉ½±±•Èµ½µ‰…Ğ¹ÑÍ€°¹ÁŒµ½µ‰…Ñ…¹ĞµÍ•ÑÕÀ¹ÑÍ€Õ¹‘Õ•°µ½µ‰…Ñ…¹ĞµÍ•ÑÕÀ¹ÑÍ€±¥•™•É¸¹ÕÈ¹½ 5½‘ÕÍ¥‘•¹Ñ¥Ó‘Ğ°iÕÍÑ…¹Õ¹•áÁ±¥é¥Ñ”9A´½É½¡¹•¹É••±¸¸(´ÀØÉ•µ½Ù•è¥”‘É•¤M•ÑÕÀµA™…‘”•¹Ñ¡…±Ñ•¸­•¥¹”•¥•¹•¸Á…É…±±•±•¸	•É•¡¹Õ¹•¸µ•¡È›ñÈM¡¥±´½#ñ±±•¹£Ù¡ÍÑİ•ÉÑ”°A…¹é•ÉÕ¹œ°É•Üµ-…µÁ™İ•ÉÑ”°	•İ•Õ¹œ°Ñ…­Ñ¥Í¡”M•¹Í½É•¸°A½İ•É‰Õ‘•Ğ½‘•ÈQÉ…­Ñ½Éİ•ÉÑ”¸•µ•¥¹Í…µ•ÈQÉ•™™•È´¿q‰•É±…Õ˜´½MÕ‰ÍåÍÑ•µÍ¡…‘•¸Õ¹½µ‰…Ğµ¡•­Á½¥¹Ğ‰±•¥‰•¸¥¸‘•¸Ù½É¡…¹‘•¹•¸é•¹ÑÉ…±•¸½µ‰…ĞµÕ¹­Ñ¥½¹•¸¸(´ÀØÑ•ÍĞèÑ•ÍÑÌ½½µ‰…Ğ½½µ‰…Ğµ…µÁ…¥¸µ‘Õ•°µÁ…É¥Ñä¹Ñ•ÍĞ¹©Í€ÁËñ™Ğ…±±”‘É•¤AÉ½™¥°µÕ™ÉÕ™•ÈìÑ•ÍÑÌ½½µ‰…Ğ½½µ‰…Ğµ…µÁ…¥¸µÁÉ•Í•ĞµÁ…É¥Ñä¹Ñ•ÍĞ¹©Í€Ù•É±•¥¡Ğ-…µÁ…¹•¹ÁÉ•Í•ÑÌ¥¸AÙ@Õ¹±••Ñ½µ‰…ĞìÑ•ÍÑÌ½½µ‰…Ğ½½µ‰…Ğµ‘Õ•°µÁ½İ•ÈµÉ…´µµ¥ÍÍ•Ì¹Ñ•ÍĞ¹©Í€°Ñ•ÍÑÌ½½µ‰…Ğ½Õ¹¥™¥•µ¹…Ñ¥Ù”µİ½É±µ¡…¹‘½™˜¹Ñ•ÍĞ¹©Í€Õ¹Ñ•ÍÑÌ½Á•Ë[h‘éì¶»§q«^wistence/career-combat-runtime.test.cjs` decken Power-/Subsystemausfall sowie Kampfzustand und Checkpoint-Fortsetzung ab.
+- F04 removed: die eigenstÃ¤ndigen Combat-Flanken-/Blocker-Geometrien und `src/systems/salvage/distress-navigation.ts` wurden entfernt. Die begrenzte Patrol-Sichtgraph-Suche bleibt als dokumentierte Performance-Ausnahme; zivile Alarm-/Zeit-bis-Kreuzung-Policies bleiben erhalten.
+- F04 test: `tests/navigation/unified-flight-route-parity.test.cjs`, `tests/combat/combat-combined-battle-replay.test.cjs`, `tests/combat/combat-dense-asteroid-interception.test.cjs`, `tests/navigation/field-traffic-stress.test.cjs` und `tests/salvage/distress-operational-fixes.test.cjs`; GitHub-Testsuite bestand mit 411/411.
+- F04 ci: PR-Head `a3983b833e5492a5cadf2f68e518513b0a6c8b85`; Sojourn Quality Gate Run 1974 (`46146017092`) und Career browser restart smoke Run 1189 (`46146017121`) erfolgreich. PersistenzprÃ¼fung, alle Tests, Drei-Tage-Wirtschaftssmoke, Build und Save-/Browser-Neustart/Weiterlaufen bestanden.
+- F04 loc: gegenÃ¼ber F04-Basis `39bb82fc8a3b417b010f77a2b2a0b4d46b655894`: 438 `src/`-Zeilen hinzugefÃ¼gt, 225 entfernt, netto +213. Gemeinsame Route-Geometrie und Salvage-Arbeitspositionen ersetzen getrennte Pfade; der begrenzte Patrol-Algorithmus bleibt aus PerformancegrÃ¼nden.
+- F04 parity: der historische #400 Replay-Trace bleibt auf allen drei Seeds exakt; dichte AsteroidenkÃ¤mpfe behalten Angriffspassagen. Identische Combat-/Zivilgeometrie, bewegte Hindernisse, blockierte Ziele, Verkehr, Ausfahrt und Distress-Salvage sind durch Produktionspfad- und Regressionstests abgedeckt. Neue Geometrie fÃ¼hrt keine Save-AutoritÃ¤t ein.
+- F05 code: `combat-ram-targeting.ts` beendet einen festgefahrenen Impact-Anflug nach acht Sekunden ohne Nahkontakt oder bei radialem Nahkontakt-Stillstand unter 25 m/s, lÃ¶st den Intercept-Lock, wechselt die Flankenseite und lÃ¤sst den Kurs drei Sekunden neu ausrichten. Es werden keine zweite Rammphysik und keine Balanceparameter eingefÃ¼hrt.
+- F05 removed: Der unbeschrÃ¤nkte direkte Intercept-Lock ist durch den begrenzten Anflug mit Flankenwechsel ersetzt. Keine bestehende Waffentaktik, Flugphysik oder Kontakt-/Schadensregel wurde entfernt; es bleibt kein paralleler Ramm- oder Steuerungspfad.
+- F05 test: `tests/combat/combat-ai-ram-boost-activation.test.cjs` prÃ¼ft Abbruch/Seitenwechsel; `tests/combat/combat-ram-approach-replay.test.cjs` misst bilaterale, bewegte und asteroidenblockierte AnflÃ¼ge samt Wiederholung und Kontakten. Der 60-s-`combat-motion-baseline.cjs`-Lauf erfasst Passagen, Reichweite und Feuerphasen. Flucht, Minen, Traktor, Waffenwinkel, Treffer und Boarding bleiben durch bestehende Regressionen abgedeckt.
+- F05 local: Seed 123 ergab bilateral 2/2 AnflÃ¼ge je Seite und 1 Rammkontakt (0.25 Kontakte/Anflug), am bewegten Ziel 3 Kontakte bei 3 AnflÃ¼gen, am Asteroiden 4 Kontakte bei 5 AnflÃ¼gen. Der Hindernisfall hielt 24.29 m Freiraum, ohne Kontaktframes. Nahkontakt-Stillstand blieb je Schiff unter 20 s; alle drei Simulationen hatten 0 ungÃ¼ltige Frames.
+- F05 ci: PR-Head `cc3c3f21628944cf98f9084d333784cddcb6319f`; Quality Gate Run 1976 (`46151374716`) und Career Browser Restart Smoke (`46151374737`) beide erfolgreich.
+- F05 loc: gegenÃ¼ber F04-Basis `ca9a45ff085e5725fa0b09de700a28cb4f7c7782`: 92 `src/`-Zeilen hinzugefÃ¼gt, 19 entfernt, netto +73; der Ablauf bleibt in den kanonischen Ramm-Intent-/Zielmodulen.
+- F05 parity: `combat-unified-flight-replay.test.cjs` besteht mit identischen historischen Hashes fÃ¼r die drei PvP-1vs1-Loadouts und vier Seeds. Lokales `npm run check:quick` bestand mit 412/412 Tests; `npm run build` und beide Workflows des aktuellen PR-Heads bestanden. Der bekannte Vite-ChunkgrÃ¶ÃŸenhinweis bleibt.
+- F06 code: `resolveShipCombatProfile` in `src/systems/ships/ship-combat-profile.ts` ist die gemeinsame Quelle fÃ¼r Rumpf-/Komponentenwerte, Crew-Kampfeffekte, gerichtete Panzerung, Bewegung, Sensoren, Energie und Traktorparameter. `game-controller-combat.ts`, `npc-combatant-setup.ts` und `duel-combatant-setup.ts` liefern nur noch ModusidentitÃ¤t, Zustand und explizite NPC-/Drohnenregeln.
+- F06 removed: Die drei Setup-Pfade enthalten keine eigenen parallelen Berechnungen mehr fÃ¼r Schild-/HÃ¼llenhÃ¶chstwerte, Panzerung, Crew-Kampfwerte, Bewegung, taktische Sensoren, Powerbudget oder Traktorwerte. Gemeinsamer Treffer-/Ãœberlauf-/Subsystemschaden und Combat-Checkpoint bleiben in den vorhandenen zentralen Combat-Funktionen.
+- F06 test: `tests/combat/combat-campaign-duel-parity.test.cjs` prÃ¼ft alle drei Profil-Aufrufer; `tests/combat/combat-campaign-preset-parity.test.cjs` vergleicht Kampagnenpresets in PvP und FleetCombat; `tests/combat/combat-duel-power-ram-misses.test.cjs`, `tests/combat/unified-native-world-handoff.test.cjs` und `tests/persistence/career-combat-runtime.test.cjs` decken Power-/Subsystemausfall sowie Kampfzustand und Checkpoint-Fortsetzung ab.
 - F06 ci: PR-Head `f32fc6694c55639fde10b60c120bc097b1b7c0f3`; Quality Gate Run 1980 (`46158033631`) und Career Browser Restart Smoke Run 1195 (`46158033635`) beide erfolgreich. Das Gate bestand PersistenzprÃ¼fung, 412/412 Tests, Drei-Tage-Wirtschaftssmoke und Build; der Neustarttest speicherte, lud den Browser neu und setzte fort.
 - F06 loc: gegenÃ¼ber F05-Commit `7f10aaa9aec04b455a11323939003f7f0718df12`: 127 `src/`-Zeilen hinzugefÃ¼gt, 100 entfernt, netto +27. Der gemeinsame Resolver umfasst 54 Zeilen; die drei Aufrufer gaben insgesamt 100 Zeilen doppelter Berechnung ab.
 - F06 parity: gleiche Installationen und Crew-Skillwerte durchlaufen dieselben Formeln in Player-, NPC- und Duell-Setups; NPC-Aggression bleibt deren explizite Skillquelle und Drohnen behalten radiale Panzerung. Engineering-SchildstÃ¤rke wirkt nun auch im Standalone-Duell nach derselben Crew-Formel wie in der Kampagne. Schild-/HÃ¼llenzustand bleibt im vorhandenen Combat-Checkpoint. Schildregeneration bleibt die bestehende lokale Zeitregel; sie wird nicht in den Kampf Ã¼bertragen oder im Zahlenwert geÃ¤ndert.
@@ -258,7 +561,75 @@ Zeitschritt und prÃ¼YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßM5N‹Z–‹­¦ëeŠw¬Õ™Ğ‘¥”é•¹ÑÉ…±
   `world.advanced` im Flotten-Resolver separat von den Paar-/Actor-Claims
   zurÃ¼ck. `beginFieldCombatStep()` setzt nun den gemeinsamen Welt-Tick und
   diese Claims atomar pro Shared-World zurÃ¼ck. Der Verhaltenstest fÃ¼hrt zwei
-  unabhÃ¤ngige Flotten in wechselnder ScYªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßM5N‹Z–‹­¦ëeŠw¬Õ¡•‘Õ±•ÈµI•¥¡•¹™½±”…ÕÌÕ¹ÁËñ™Ğ‘•¸(€Ñ…ÑÏ‘¡±¥¡•¸]•œ•¥¹•Ì•±‘¯ÙÉÁ•ÉÌƒñ‰•È‰•¥‘”Õ™ÉÕ™”è•¹…Ô•¥¸(€€À°ÀÄµÌµM¡É¥ÑĞ©”•±µMÑ•À¸A…É…±±•±‘Õ•±±”ÁËñ™•¸¹Õ¸‘¥”•µ•¥¹Í…µ”(€%‘•¹Ñ¥Ó‘Ğ‘•È1¥Ù”µ/ÙÉÁ•È•ÑÉ•¹¹ĞÙ½¸‘•¸•¹Ñ­½ÁÁ•±Ñ•¸	•½‰…¡Ñ•ÈµM¹…ÁÍ¡½ÑÌì(€‘•È•±‘­…µÁ˜µQ•ÍĞ™É…Ğ¹… ‘•ÈÉÍ£ÙÁ™Õ¹œ‘•¸…­ÑÕ•±±•¸=İ¹•È…ˆÍÑ…ÑĞ(€•¥¹•¸éÕÙ½È•ÍÁ•¥¡•ÉÑ•¸U$µM¹…ÁÍ¡½Ğ¸I•ÍÑ½É”µI•É•ÍÍ¥½¹•¸¡…±Ñ•¸%°(€5…ÍÍ”°M¡İ•ÉÁÕ¹­Ğ°QË‘¡•¥ÑÍµ½µ•¹Ğ°I•ÍÍ½ÕÉ•¸Õ¹A½Í”•¥¹•Ì]É…­Ì™•ÍĞ¸(€—‘¹‘•ÉÑ”…Ñ•¥•¸è(€ÍÉŒ½ÍåÍÑ•µÌ½½µ‰…Ğ½ÍÑÉ…Ñ•¥Œµ½µ‰…ĞµÉÕ¹Ñ¥µ”µÍ¹…ÁÍ¡½Ğ¹ÑÍ€°(€ÍÉŒ½ÍåÍÑ•µÌ½½µ‰…Ğ½™¥•±µ½¹Ñ…Ğµ…ÕÑ¡½É¥Ñä¹ÑÍ€°(€ÍÉŒ½ÍåÍÑ•µÌ½½µ‰…Ğ½ÍÑ…Èµµ…Àµ•¹…•µ•¹Ğµ™±••ĞµÉ•Í½±ÕÑ¥½¸¹ÑÍ€°(€Ñ•ÍÑÌ½½µ‰…Ğ½™±••Ğµ…µÁ…¥¸µÍ•¹…É¥¼¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½½µ‰…Ğ½Á…É…±±•°µ¹…Ñ¥Ù”µ‘Õ•±Ì¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½½µ‰…Ğ½Á…É…±±•°µ¹…Ñ¥Ù”µİÉ•¬µ•Í…Á”¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½½µ‰…Ğ½ÍÑ…Èµµ…Àµ•¹…•µ•¹Ğ¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½½µ‰…Ğ½™¥•±µ½¹Ñ…Ğµ…ÕÑ¡½É¥Ñä¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½½µ‰…Ğ½‘Õ•°µµ…Àµ½µ‰…ĞµÁ…É¥Ñä¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½Á•ÉÍ¥ÍÑ•¹”½…É••Èµ½µ‰…ĞµÉÕ¹Ñ¥µ”¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½Í…±Ù…”½Í…±Ù…”µ½µ‰…Ğµ™¥•±µÉ•ÑÕÉ¸¹Ñ•ÍĞ¹©Í€Õ¹‘¥•Í•ÌÉ‰•¥ÑÍ±½œ¸(€±±”‰•ÑÉ½™™•¹•¸•é¥•±Ñ•¸Q•ÍÑÌ‰•ÍÑ…¹‘•¸¸¹Á´ÉÕ¸™½Éµ…Ñ€°(€¹Á´ÉÕ¸¡•¬éÅÕ¥­€€ ĞÄÈ¼ĞÄÈ¤Õ¹¹Á´ÉÕ¸‰Õ¥±‘€‰•ÍÑ…¹‘•¸ì¹ÕÈ‘•È(€‰•­…¹¹Ñ”Y¥Ñ”µ	Õ¹‘±•ËÛ}•¹¡¥¹İ•¥Ì‰±•¥‰Ğ¸¥Ğ‘¥™˜€´µ¡•­€¥ÍĞÍ…Õ‰•È¸(€•È•ÉÍÑ”Y½±±Ñ•ÍÑ±…Õ˜™…¹…±Ñ”M¹…ÁÍ¡½Ğµ%‘•¹Ñ¥Ó‘ÑÍ…¹¹…¡µ•¸ì‘¥•Í”İÕÉ‘•¸(€µ¥Ğ•ÑÉ•¹¹Ñ•¸AËñ™Õ¹•¸…Õ˜1¥Ù”µ=İ¹•Èµ%‘•¹Ñ¥Ó‘ĞÕ¹M¹…ÁÍ¡½Ğµ%Í½±…Ñ¥½¸(€­½ÉÉ¥¥•ÉĞ¸	É…¹ µ$ÍÑ•¡Ğ¹½ …ÕÌ°‘„¹½ ¹¥¡Ğ•ÁÕÍ¡Ğ¸-•¥¸½µµ¥Ğ½AH¸(€ÀÜ‰±•¥‰Ğ½™™•¸è-…µÁ™‰•¥ÑÉ¥ÑĞ¼µ•¹‘”°Õ¹…‰£‘¹¥”•±‘•ÈÕ¹Ù½±±ÍÓ‘¹‘¥•È(€I•ÍÑ½É”´½]É…¬µ1¥™•å±”Í¥¹¹½ ¹¥¡Ğ…‰•¹½µµ•¸¸;‘¡ÍÑ•ÈM¡É¥ÑĞè(€•±‘¯ÙÉÁ•È·q‰•É…‰•¸éİ¥Í¡•¸é¥Ù¥±•´=İ¹•ÈÕ¹½µ‰…Ğİ•¥Ñ•ÈÁËñ™•¸¸((´€Èà¸ÄÄ¸ÈÀÈØèÀÜµ½ÉÑÍ•ÑéÕ¹œÁËñ™Ğ©•ÑéĞ…Õ M¡¥±´½#ñ±±•¹éÕÍÑ…¹‰•¥´(€5¥¹¥¹œµ-…µÁ™•¥¹ÑÉ¥ÑĞ¸	¥Í¡•ÈÍÑ…ÉÑ•Ñ”‘•È-…µÁ˜µ¥ĞÙ½±±•¸M¡¥±‘•¸Õ¹‘•È(€…­ÑÕ•±±•¸#ñ±±”…±Ì¹•Õ•È5…á¥µ…°µ-…Á…é¥Ó‘Ğì¹… -…µÁ™•¹‘”İÕÉ‘”‰•¥‘•Ì(€¹¥¡Ğ¥¸‘•¸1½…°µMÁ…”µ=İ¹•ÈéÕËñ­•Í¡É¥•‰•¸¸M•ÑÕÀÕ¹½µ‰…ĞµÑ½È(€›ñ¡É•¸…­ÑÕ•±±•¸]•ÉĞÕ¹5…á¥µ…°µ-…Á…é¥Ó‘Ğ¹Õ¸•ÑÉ•¹¹Ğ¸	•¥´¥¹ÑÉ¥ÑĞİ¥É(€‘•ÈÑ…ÑÏ‘¡±¥¡”5¥¹¥¹œµiÕÍÑ…¹ƒñ‰•É¹½µµ•¸°‰•¥´¹½Éµ…±•¸½‘•È	½…É‘¥¹œ´(€Kñ­İ•œ¥¸‘•¹Í•±‰•¸=İ¹•ÈÍå¹¡É½¹¥Í¥•ÉĞÕ¹‘½ÉĞ‰•É•¹éĞ¸•ÁËñ™Ğ‘ÕÉ (€Ñ•ÍÑÌ½±½…°µÍÁ…”½•¹¥¹••É¥¹œµÍ¡¥•±µÉ••¹•É…Ñ¥½¸¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½½µ‰…Ğ½‘Õ•°µµ…Àµ½µ‰…ĞµÁ…É¥Ñä¹Ñ•ÍĞ¹©Í€Õ¹(€Ñ•ÍÑÌ½½µ‰…Ğ½½¹ÑÉ½±±•Èµ½µ‰…ĞµÉ•Í½±ÕÑ¥½¸¹Ñ•ÍĞ¹©Í€¸…Ì…É••ÈµM¡•µ„(€‰±•¥‰ĞÕ¹Ù•Ë‘¹‘•ÉĞì‘¥”A•ÉÍ¥ÍÑ•¹è´Õ¹•…ÑÕÉ”µA…É¥Ó‘ÑÍÉ•Ù¥•İÌÍ¥¹•ÉŸ‘¹éĞ¸(€Õ˜±½­…±•´½µµ¥Ğ€àá‘‘ŒÜÌÁ€‰•ÍÑ…¹‘•¸½Éµ…Ğ°1¥¹Ğ°QåÁÁËñ™Õ¹œ°(€É¡¥Ñ•­ÑÕÈ´°A•ÉÍ¥ÍÑ•¹è´Õ¹A…É¥Ó‘ÑÍÁËñ™Õ¹•¸°‘¥”Ù½±±ÍÓ‘¹‘¥”(€EÕ¥¬µMÕ¥Ñ”€ ĞÄÈ¼ĞÄÈ¤Í½İ¥”‘•ÈAÉ½‘Õ­Ñ¥½¹Í‰Õ¥±¸•È•ÉÍÑ”I•µ½Ñ”µ1…Õ˜…Õ˜(€‘•´Ù½É¡•É¥•¸iİ¥Í¡•¹ÍÑ…¹Í¡•¥Ñ•ÉÑ”…¸‘•È™•¡±•¹‘•¸(€A•ÉÍ¥ÍÑ•¹èµI•Ù¥•Üµ9½Ñ¥èì‘•È	É½İÍ•ÈµI•ÍÑ…ÉĞµMµ½­”‰•ÍÑ…¹¸AH€ŒĞÄÄ‰±•¥‰Ğ(€½™™•¸°ÀÜ¥ÍĞİ•¥Ñ•É¡¥¸¹¥¡Ğ…‰•¹½µµ•¸¸	É…¹ µUÁ‘…Ñ”Õ¹•É¹•ÕÑ•È(€EÕ…±¥Ñäµ…Ñ”µ1…Õ˜ÍÑ•¡•¸¹½ …ÕÌ¸((´€Èà¸ÄÄ¸ÈÀÈØè•ÉÍ•±‰”iÕÍÑ…¹‘Ïñ‰•É…‰•™•¡±•È‰•ÍÑ…¹¥´	•ÉÕ¹Í™•±¸•È(€	•ÉÕ¹Ìµ1½…°µMÁ…”µM•ÉÙ¥”¡…ÑÑ”éİ…È-½±±¥Í¥½¹ÍÍ¡¥±‘”Õ¹#ñ±±”°¹ÕÑéÑ”(€…‰•ÈMÑ…¹‘…É‘İ•ÉÑ”Õ¹ƒñ‰•É…ˆ‘¥”iÕÍÓ‘¹‘”¹¥¡Ğ…¸‘•¸-…µÁ˜¸ÈÙ•Éİ•¹‘•Ğ(€¹Õ¸‘¥•Í•±‰•¸IÕ¹Ñ¥µ”µMåÍÑ•µİ•ÉÑ”İ¥”‘¥”5¥¹¥¹œµ-…ÉÑ”ì‰•Í£‘‘¥Ñ”…­ÑÕ•±±”(€M¡¥±´Õ¹#ñ±±•¹İ•ÉÑ”İ•É‘•¸‰•¥´-…µÁ™‰•¥ÑÉ¥ÑĞÕ¹‰•¥´¹½Éµ…±•¸½‘•È(€	½…É‘¥¹œµKñ­İ•œÍå¹¡É½¹¥Í¥•ÉĞ¸¥”5…á¥µ…±İ•ÉÑ”‰±•¥‰•¸•ÑÉ•¹¹ĞÕ¹(€Õ¹Ù•Ë‘¹‘•ÉĞ¸Q•ÍÑÌ‘•­•¸¥¹¥Ñ¥…±”5…á¥µ…°´½%ÍÑİ•ÉÑ”Õ¹Kñ­…‰”¹… ‘•´(€-…µÁ˜…ˆ¸…É••ÈµM¡•µ„Õ¹¡¥ÍÑ½É¥Í¡”•…ÑÕÉ”µ%Ì‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞ¸((´€Èà¸ÄÄ¸ÈÀÈØèÀÜI•ÍÑ½É”´½]É…¬µ1¥™•å±”…‰•Í¡±½ÍÍ•¸¸-…µÁ™İÉ…¬µ¹Ñ™•É¹Õ¹•¸(€İ•É‘•¸¹Õ¸ß‘¡É•¹•¥¹•Ì…­Ñ¥Ù•¸	•ÉÕ¹Í‘Õ•±±ÌÕ¹¹… ‘•ÍÍ•¸¹‘”‘¥É•­Ğ(€µ¥Ğ‘•´-…ÉÉ¥•É”µ•±‘½İ¹•È…‰•±¥¡•¸ì‘•ÉÍ•±‰”‰±•¥ •¹Ñ™•É¹Ğ¥¸5¥¹¥¹œ´(€•±‘•É¸]É…­Ì°‘¥”¹¥¡Ğµ•¡È¥¸‘•È½µ‰…ĞµÉ•¹„±•‰•¸¸…‘ÕÉ ‰±•¥‰•¸(€•İ½É™•¹”½é•ÉÍÓÙÉÑ”/ÙÉÁ•È¹… MÁ•¥¡•É¸Õ¹I•ÍÑ½É”•¹Ñ™•É¹Ğ¸U¹Ù•Ë‘¹‘•ÉÑ”(€]É…­±¥ÍÑ•¸³ÙÍ•¸­•¥¹”Õ¹»ÙÑ¥”A¡åÍ¥¬µ%¹Ù…±¥‘¥•ÉÕ¹œ…ÕÌ¸I•É•ÍÍ¥½¹•¸¥¸(€Ñ•ÍÑÌ½Á•ÉÍ¥ÍÑ•¹”½…É••Èµ™¥•±µİ½É±µÍ•ÍÍ¥½¸¹Ñ•ÍĞ¹©Í€ÁËñ™•¸	•ÉÕ¹Ì´Õ¹(€5¥¹¥¹œµ]É…­•¹Ñ™•É¹Õ¹œƒñ‰•ÈI•ÍÑ½É”¸¹Á´ÉÕ¸¡•­€‰•ÍÑ…¹‘•¸è½Éµ…Ğ°1¥¹Ğ°(€QåÁÁËñ™Õ¹œ°‰£‘¹¥­•¥ÑÌ´½A•ÉÍ¥ÍÑ•¹èµ…Ñ•Ì°EÕ¥¬µMÕ¥Ñ”€ ĞÄÈ¼ĞÄÈ¤Õ¹(€AÉ½‘Õ­Ñ¥½¹Í‰Õ¥±¸•ÈÙ½É¡…¹‘•¹”Y¥Ñ”µ!¥¹İ•¥ÌéÕÈ	Õ¹‘±•ËÛ}”‰±•¥‰Ğ¸(+[h‘éì¶»§q«^u 28.11.2026: F06 gemeinsames Schiffs-Kampfprofil umgesetzt und abgenommen. Player-, NPC- und
+  unabhÃ¤ngige Flotten in wechselnder Scheduler-Reihenfolge aus und prÃ¼ft den
+  tatsÃ¤chlichen Weg eines FeldkÃ¶rpers Ã¼ber beide Aufrufe: genau ein
+  0,01-s-Schritt je Feld-Step. Parallelduelle prÃ¼fen nun die gemeinsame
+  IdentitÃ¤t der Live-KÃ¶rper getrennt von den entkoppelten Beobachter-Snapshots;
+  der Feldkampf-Test fragt nach der ErschÃ¶pfung den aktuellen Owner ab statt
+  einen zuvor gespeicherten UI-Snapshot. Restore-Regressionen halten ID,
+  Masse, Schwerpunkt, TrÃ¤gheitsmoment, Ressourcen und Pose eines Wracks fest.
+  GeÃ¤nderte Dateien:
+  `src/systems/combat/strategic-combat-runtime-snapshot.ts`,
+  `src/systems/combat/field-contact-authority.ts`,
+  `src/systems/combat/star-map-engagement-fleet-resolution.ts`,
+  `tests/combat/fleet-campaign-scenario.test.cjs`,
+  `tests/combat/parallel-native-duels.test.cjs`,
+  `tests/combat/parallel-native-wreck-escape.test.cjs`,
+  `tests/combat/star-map-engagement.test.cjs`,
+  `tests/combat/field-contact-authority.test.cjs`,
+  `tests/combat/duel-map-combat-parity.test.cjs`,
+  `tests/persistence/career-combat-runtime.test.cjs`,
+  `tests/salvage/salvage-combat-field-return.test.cjs` und dieses Arbeitslog.
+  Alle betroffenen gezielten Tests bestanden. `npm run format`,
+  `npm run check:quick` (412/412) und `npm run build` bestanden; nur der
+  bekannte Vite-BundlegrÃ¶ÃŸenhinweis bleibt. `git diff --check` ist sauber.
+  Der erste Volltestlauf fand alte Snapshot-IdentitÃ¤tsannahmen; diese wurden
+  mit getrennten PrÃ¼fungen auf Live-Owner-IdentitÃ¤t und Snapshot-Isolation
+  korrigiert. Branch-CI steht noch aus, da noch nicht gepusht. Kein Commit/PR.
+  F07 bleibt offen: Kampfbeitritt/-ende, unabhÃ¤ngige Felder und vollstÃ¤ndiger
+  Restore-/Wrack-Lifecycle sind noch nicht abgenommen. NÃ¤chster Schritt:
+  FeldkÃ¶rper-Ãœbergaben zwischen zivilem Owner und Combat weiter prÃ¼fen.
+
+- 28.11.2026: F07-Fortsetzung prÃ¼ft jetzt auch Schild-/HÃ¼llenzustand beim
+  Mining-Kampfeintritt. Bisher startete der Kampf mit vollen Schilden und der
+  aktuellen HÃ¼lle als neuer Maximal-KapazitÃ¤t; nach Kampfende wurde beides
+  nicht in den Local-Space-Owner zurÃ¼ckgeschrieben. Setup und Combat-Actor
+  fÃ¼hren aktuellen Wert und Maximal-KapazitÃ¤t nun getrennt. Beim Eintritt wird
+  der tatsÃ¤chliche Mining-Zustand Ã¼bernommen, beim normalen oder Boarding-
+  RÃ¼ckweg in denselben Owner synchronisiert und dort begrenzt. GeprÃ¼ft durch
+  `tests/local-space/engineering-shield-regeneration.test.cjs`,
+  `tests/combat/duel-map-combat-parity.test.cjs` und
+  `tests/combat/controller-combat-resolution.test.cjs`. Das Career-Schema
+  bleibt unverÃ¤ndert; die Persistenz- und Feature-ParitÃ¤tsreviews sind ergÃ¤nzt.
+  Auf lokalem Commit `88ddc730` bestanden Format, Lint, TypprÃ¼fung,
+  Architektur-, Persistenz- und ParitÃ¤tsprÃ¼fungen, die vollstÃ¤ndige
+  Quick-Suite (412/412) sowie der Produktionsbuild. Der erste Remote-Lauf auf
+  dem vorherigen Zwischenstand scheiterte an der fehlenden
+  Persistenz-Review-Notiz; der Browser-Restart-Smoke bestand. PR #411 bleibt
+  offen, F07 ist weiterhin nicht abgenommen. Branch-Update und erneuter
+  Quality-Gate-Lauf stehen noch aus.
+
+- 28.11.2026: Derselbe ZustandsÃ¼bergabefehler bestand im Bergungsfeld. Der
+  Bergungs-Local-Space-Service hatte zwar Kollisionsschilde und HÃ¼lle, nutzte
+  aber Standardwerte und Ã¼bergab die ZustÃ¤nde nicht an den Kampf. Er verwendet
+  nun dieselben Runtime-Systemwerte wie die Mining-Karte; beschÃ¤digte aktuelle
+  Schild- und HÃ¼llenwerte werden beim Kampfbeitritt und beim normalen oder
+  Boarding-RÃ¼ckweg synchronisiert. Die Maximalwerte bleiben getrennt und
+  unverÃ¤ndert. Tests decken initiale Maximal-/Istwerte und RÃ¼ckgabe nach dem
+  Kampf ab. Career-Schema und historische Feature-IDs bleiben unverÃ¤ndert.
+
+- 28.11.2026: F07 Restore-/Wrack-Lifecycle abgeschlossen. Kampfwrack-Entfernungen
+  werden nun wÃ¤hrend eines aktiven Bergungsduells und nach dessen Ende direkt
+  mit dem Karriere-Feldowner abgeglichen; derselbe Abgleich entfernt in Mining-
+  Feldern Wracks, die nicht mehr in der Combat-Arena leben. Dadurch bleiben
+  geworfene/zerstÃ¶rte KÃ¶rper nach Speichern und Restore entfernt. UnverÃ¤nderte
+  Wracklisten lÃ¶sen keine unnÃ¶tige Physik-Invalidierung aus. Regressionen in
+  `tests/persistence/career-field-world-session.test.cjs` prÃ¼fen Bergungs- und
+  Mining-Wrackentfernung Ã¼ber Restore. `npm run check` bestanden: Format, Lint,
+  TypprÃ¼fung, AbhÃ¤ngigkeits-/Persistenz-Gates, Quick-Suite (412/412) und
+  Produktionsbuild. Der vorhandene Vite-Hinweis zur BundlegrÃ¶ÃŸe bleibt.
+
+- 28.11.2026: F06 gemeinsames Schiffs-Kampfprofil umgesetzt und abgenommen. Player-, NPC- und
   Duell-Setup delegieren Rumpf-/Komponentenwerte, Crew-Kampfwerte, Bewegung,
   Sensoren, Energie, Traktor und Panzerung jetzt an
   `resolveShipCombatProfile` in `src/systems/ships/ship-combat-profile.ts`.
@@ -320,7 +691,68 @@ Zeitschritt und prÃ¼YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßM5N‹Z–‹­¦ëeŠw¬Õ™Ğ‘¥”é•¹ÑÉ…±
   `local-space-route-flanks.ts` mit 111 Zeilen. Der lokale Commit
   `refactor: unify field flight routing` ist erstellt; der Remote-Branch
   steht noch auf `39bb82fc8a3b417b010f77a2b2a0b4d46b655894`, daher gibt es
-  noch keinen GitHub-Actions-Lauf fÃ¼r F04. F04-ChecklisteneintraYªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßM5N‹Z–‹­¦ëeŠw¬Õœ‰±•¥‰Ğ(€½™™•¸‰¥Ì	É…¹ µ$Õ¹‰Í¡±ÕÍÍÁËñ™Õ¹œì­•¥¸5•É”¹… 5…¥¸¸(´€Èà¸ÄÄ¸ÈÀÈØèAH€ŒĞÄÀEÕ…±¥Ñä…Ñ”IÕ¸€ÄäÜÌÍ¡•¥Ñ•ÉÑ”¹… •É™½±É•¥¡•¸(€½Éµ…Ğ´°1¥¹Ğ´°QåÁ•MÉ¥ÁĞ´Õ¹•Á•¹‘•¹äµ…Ñ•Ì…¸‘•È™•¡±•¹‘•¸(€A•ÉÍ¥ÍÑ•¹é­±…ÍÍ¥™¥é¥•ÉÕ¹œÙ½¸ÍÉŒ½ÍåÍÑ•µÌ½±½…°µÍÁ…”½±½…°µÍÁ…”µÉ½ÕÑ”µ™±…¹­Ì¹ÑÍ€¸(€•ÈQ•ÍĞ´°]¥ÉÑÍ¡…™ÑÍÍµ½­”´Õ¹	Õ¥±µM¡É¥ÑĞİÕÉ‘”‘…‘ÕÉ ƒñ‰•ÉÍÁÉÕ¹•¸¸(€	É½İÍ•ÈµI•ÍÑ…ÉĞIÕ¸€ÄÄàà‰•ÍÑ…¹¸…ÌI½ÕÑ¥¹µ½‘Õ°¥ÍĞ…±Ì‘•É¥Ù•‘€(€­±…ÍÍ¥™¥é¥•ÉĞ°‘½Ì½II}AIM%MQ9¹µ‘€‘½­Õµ•¹Ñ¥•ÉĞ‘¥”M…Ù”µÕÍİ¥É­Õ¹œì(€¹Á´ÉÕ¸Á•ÉÍ¥ÍÑ•¹”é¡•­€‰•ÍÑ•¡Ğ±½­…°¸•È-½ÉÉ•­ÑÕÉÍÑ…¹¥ÍĞ±½­…°(€½µµ¥ÑÑ•°$›ñÈ¥¡¸ÍÑ•¡Ğ¹½ …ÕÌ¸ÀĞ‰±•¥‰Ğ‰¥ÌéÕ´Ëñ¹•¸EÕ…±¥Ñä…Ñ”(€½™™•¸ì­•¥¸5•É”¹… 5…¥¸¸(´€Èà¸ÄÄ¸ÈÀÈØèÀĞµ-½ÉÉ•­ÑÕÈ…Õ˜AHµ!•…„ÌäàÍˆàÌÍ”ÔĞäÉ„Õ…‘˜É˜Øá”ÔÄàÔÄÍˆÁ„ÙŒáˆàÕ€(€‘ÕÉ ¥Ñ!ÕˆÑ¥½¹Ì…‰•¹½µµ•¸¸M½©½ÕÉ¸EÕ…±¥Ñä…Ñ”IÕ¸€ÄäÜĞ‰•ÍÑ…¹(€½Éµ…Ğ°1¥¹Ğ°QåÁ•MÉ¥ÁĞ°•Á•¹‘•¹ä´Õ¹A•ÉÍ¥ÍÑ•¹éÁËñ™Õ¹œ°€ĞÄÄ¼ĞÄÄQ•ÍÑÌ°(€‘•¸¥¹Ñ•É¥•ÉÑ•¸É•¤µQ…”µ]¥ÉÑÍ¡…™ÑÍÍµ½­”Õ¹‘•¸AÉ½‘Õ­Ñ¥½¹Í‰Õ¥±ì(€…É••È‰É½İÍ•ÈÉ•ÍÑ…ÉĞÍµ½­”IÕ¸€ÄÄàä‰•ÍÑ…¹M…Ù”°	É½İÍ•Èµ9•ÕÍÑ…ÉĞÕ¹(€½ÉÑÍ•Ñé•¸¸ÀĞ¥ÍĞ…‰•¹½µµ•¸Õ¹‘¥”¡•­±¥ÍÑ”µ…É­¥•ÉĞ¸Ì¥‰Ğİ•¥Ñ•É¡¥¸(€­•¥¹•¸5•É”¹… 5…¥¸¸(´€Èà¸ÄÄ¸ÈÀÈØèÀÌ…Õ˜É•™…Ñ½È½Õ¹¥™¥•µ™¥•±µ™±¥¡ĞµÁ¡åÍ¥Í€Õµ•Í•ÑéĞÕ¹(€¹… ±½­…±•È‰¹…¡µ”Í½İ¥”•É™½±É•¥¡•¸¥Ñ!ÕˆÑ¥½¹Ì…Õ˜AHµ!•…(€”ÌÌĞÙŒÀĞİˆĞÑ™”á‘…˜å‰‘ØÀÕ‰˜ÌÈÅ•„É•„ÔÔÉ™‘€…‰•¹½µµ•¸¸•±´½½µ‰…Ğ´(€ÍÑ•É½¥‘•¸°M¡¥±‘­½¹Ñ…­Ğ°™É•¥”QËñµµ•È°M¡¥™™ÍÁ……É”°•µ¥Í¡Ñ”(€AÙ@½•±‘‰åÍÑ…¹‘•È°É½¡¹•¹­½¹Ñ…­Ñ”Õ¹¥ÍÑÉ•ÍÌµI…µµ•¸‘•¸•µ•¥¹Í…µ•¸(€%µÁÕ±Ì´½QÉ•¹¹Õ¹Í­•É¸ÍÉŒ½½É”½½¹Ñ…Ğµ¥µÁÕ±Í”¹ÑÍ€¸¥”•™™•­Ñ¥Ù”(€M¡¥™™Íµ…ÍÍ”İ¥É¥¸ÍÉŒ½½É”½Í¡¥Àµ½¹Ñ…Ğµµ…ÍÌ¹ÑÍ€•¥¹¡•¥Ñ±¥ …ÕÌ(€µ•ÑÉ¥Í¡•ÈIÕµÁ™•±±¥ÁÍ”Õ¹Ù½É¡…¹‘•¹•ÈI•™•É•¹é‘¥¡Ñ”€Ô¸à‰•É•¡¹•Ğì­•¥¹”(€	¥±‘Á¥á•°¸•±‘¯ÙÉÁ•ÈÑÉ…•¸É½ÕÑ•	±½­¥¹€‘ÕÉ ‘¥”¹…Ñ¥Ù”½µ‰…Ğµ	Ëñ­”ì(€1•…äµ½µ‰…ĞµM¹…ÁÍ¡½ÑÌ¡…‰•¸•¥¹•¸‰•É•¹éÑ•¸…±±‰…¬¸I•‘Õ¹‘…¹Ñ”™•ÍÑ”(€M¡¥™™Í­¥­Ì°…ÍÑ•É½¥‘¥Í¡”]¥‘•ÉÍÑ…¹‘Í‘¥Ù¥Í¥½¸Õ¹µ…¹¡”•ÑÉ•¹¹Ñ”(€M¡¥™˜´½QËñµµ•É¥µÁÕ±Í”İÕÉ‘•¸•¹Ñ™•É¹Ğì5…Ñ•É¥…°´½M¡…‘•¹Ì´½••‘‰…¬µA½±¥¥•Ì°(€I½Ñ…Ñ¥½¹Í¥µÁÕ±Ì°½½±‘½İ¹ÌÕ¹•±µ¡•­Á½¥¹Ğµ=İ¹•È‰±•¥‰•¸‰•ÍÑ•¡•¸¸•È(€•¡Ñ”A™…‘Ù•É±•¥ Ñ•ÍÑÌ½½µ‰…Ğ½Í¡…É•µ…ÍÑ•É½¥µ½¹Ñ…ĞµÁ…É¥Ñä¹Ñ•ÍĞ¹©Í€(€›ñ¡ÉĞ‘•¹Í•±‰•¸•¹•É¥•ÉÑ•¸/ÙÉÁ•È‘ÕÉ é¥Ù¥±”É•Í½±Ù•1½…±]É•­½¹Ñ…ÑÍ€(€Õ¹½µ‰…ĞÉ•Í½±Ù•½µ‰…ÑÍÑ•É½¥‘½¹Ñ…ÑÍ€Õ¹Ù•É±•¥¡ĞM¡¥™˜Õ¹•±Ì(€¹Õµ•É¥Í °•¥¹Í¡±¥—}±¥ Q…¹•¹Ñ¥…±•É¡…±ÑÕ¹œ¸9… -½ÉÉ•­ÑÕÈ•¥¹•Ì…±Ñ•¸(€Í­…±…É•¸9…Ù¥…Ñ¥½¹ÍÑ•ÍĞµ¥áÑÕÉ•Ì‰•ÍÑ•¡Ğ‘¥”Ù½±±ÍÓ‘¹‘¥”EÕ¥¬MÕ¥Ñ”µ¥Ğ(€€ĞÄÀ¼ĞÄÀì½Éµ…Ğ°1¥¹Ğ°QåÁ•¡•¬°•Á•¹‘•¹ä´Õ¹A•ÉÍ¥ÍÑ•¹é¡•¬Í½İ¥”	Õ¥±(€İ…É•¸•‰•¹™…±±ÌËñ¸¸M½ÕÉ”µ	¥±…¹è••¸ÀÌµ	…Í¥Ìè€ÔÜÔ¡¥¹éÕ•›ñĞ°€ÌäĞ(€•¹Ñ™•É¹Ğ°¹•ÑÑ¼€¬ÄàÄi•¥±•¸¸¥Ñ!ÕˆÑ¥½¹ÌM½©½ÕÉ¸EÕ…±¥Ñä…Ñ”IÕ¸€ÄäÜÄ(€€¡€ĞØÄÈäÄØàÀÜÕ€¤Õ¹…É••È‰É½İÍ•ÈÉ•ÍÑ…ÉĞÍµ½­”IÕ¸€ÄÄàØ€¡€ĞØÄÈäÄØàÀØá€¤(€Í¥¹‰•¥‘”•É™½±É•¥ ¸1½­…±•È	Õ¥±é•¥Ğ¹ÕÈ‘¥”‰•­…¹¹Ñ”É¿}”(€)…Ù…MÉ¥ÁĞµ	Õ¹‘±”µ]…É¹Õ¹œ¸-•¥¸5•É”¹… 5…¥¸¸(´€Èà¸ÄÄ¸ÈÀÈØèÀÈ¥¸É‰•¥Ğ…Õ˜É•™…Ñ½È½Õ¹¥™¥•µ™¥•±µ™±¥¡ĞµÁ¡åÍ¥Í€°	…Í¥Ì(€ŒàÄÌÄÑ‘˜ÀÄÅŒå”ØÉˆÄÁˆÙ„àÙÕ”ĞÌÕÜĞÈÄÀÀÀá€ì­•¥¸5•É”¹… 5…¥¸¸•È(€•µ•¥¹Í…µ”ÍÉŒ½½É”½Í¡¥Àµ™±¥¡ĞµÁ¡åÍ¥Ì¹ÑÍ€µ%¹Ñ•É…Ñ½È‰•Í¥ÑéĞ©•ÑéĞ(€	•Í¡±•Õ¹¥Õ¹Í…¹Ñİ½ÉĞ°	É•µÌ´½••¹Í¡Õˆ°	½½ÍĞµI…µÁ”°ILµ5Õ±Ñ¥Á±¥­…Ñ½È°(€M½±±•Í¡İ¥¹‘¥­•¥ÑÍ±¥µ¥Ğ°É•¡Õ¹œ°É¥™ĞÕ¹•±‘É•¹é•¸¸AÙ@´ÅÙÌÄ¹ÕÑéĞ¥¡¸(€µ¥ĞÕ¹Ù•Ë‘¹‘•ÉÑ•È=Á•É…Ñ¥½¹ÍÉ•¥¡•¹™½±”ìé¥Ù¥±•È1½…°µMÁ…”µÕÑ½Á¥±½Ğ°(€	•ÉÕ¹Ì´½5¥¹¥¹œµ¹™±Õœ°MÑ…Ñ¥½¹Í¡…±ÑÕ¹œ°±½­…±”5¥¹•È½	•É•È½A¥É…Ñ•¸°(€­…µÁ…¹•¹İ•¥Ñ”9Aµ-…µÁ™Ù•É™½±Õ¹œ€¡¹ÁŒµÍ•Ñ½Èµ½µ‰…Ğµµ½Ù•µ•¹Ğ¹ÑÍ€¤°(€A…ÑÉ½Õ¥±±•¹‘É½¡¹”Õ¹9AµÉ‰•¥ÑÍ…¹™±ÕœÙ•Éİ•¹‘•¸‘¥•Í•±‰•¸-•É¹™Õ¹­Ñ¥½¹•¸¸(€I½ÕÑ•¸´½Q…­Ñ¥­•¹ÑÍ¡•¥‘Õ¹•¸‰±•¥‰•¸Õ™ÑÉ…Í…‘…ÁÑ•ÈÕ¹‰•Í¥Ñé•¸­•¥¹”(€•¥•¹”%¹Ñ•É…Ñ¥½¹ÍÍ¡±•¥™”¸Í¡¥Á±¥¡Ñ	½Õ¹‘Í€Ù•É•¥¹¡•¥Ñ±¥¡ĞÉ•¹é•¸¸(€™¥•±µÍ¡¥ÀµÉ½ÕÑ¥¹œ¹ÑÍ€İÕÉ‘”¥¸±Õ­½µµ…¹‘¼°Y•É­•¡ÉÍÁËñ™Õ¹œÕ¹(€]•ÁÕ¹­Ñ…‰Í¡±ÕÍÌé•É±•ĞìéÕÏ‘Ñé±¥¡”±¥¡Ğ´½Ù…¥±…‰¥±¥Ñäµ‘…ÁÑ•ÈİÕÉ‘•¸(€…ÕÌéÔÉ¿}•¸M•ÉÙ¥•Ì•áÑÉ…¡¥•ÉĞ¸•È¡¥ÍÑ½É¥Í¡”€ÅÙÌÄµQÉ…”‰±¥•ˆ•á…­Ğ(€±•¥ ì‘¥”¹•Õ”AÉ½‘Õ­Ñ¥½¹ÍÁ™…µ••¹ÁÉ½‰”Ù•É±•¥¡ĞA½Í¥Ñ¥½¸°adµQ•µÁ¼°(€!•…‘¥¹œÕ¹É•¡•Í¡İ¥¹‘¥­•¥Ğ›ñÈ	•Í¡±•Õ¹¥•¸°É•¡Õ¹œ°	É•µÍ•¸Õ¹(€É•¹é•¸¸¥¸•é¥•±Ñ•È-½µµ…¹‘½Ñ•ÍĞÁËñ™Ğ	½½ÍĞµI…µÁ”°QÉ…­Ñ½É±¥µ¥Ğ°IL°(€MÑ½ÀÕ¹É¥™Ğ¸¹Á´ÉÕ¸™½Éµ…Ğé¡•­€°¹Á´ÉÕ¸±¥¹Ñ€°¹Á´ÉÕ¸ÑåÁ•¡•­€°(€¹Á´ÉÕ¸‘•ÁÌé¡•­€°¹Á´ÉÕ¸Á•ÉÍ¥ÍÑ•¹”é¡•­€Í½İ¥”EÕ¥¬MÕ¥Ñ”€ ĞÀÜ¼ĞÀÜ¤(€Õ¹	Õ¥±‰•ÍÑ…¹‘•¸°‰•Ù½È‘•ÈéÕÏ‘Ñé±¥¡”M•­Ñ½Èµ9A´½5¥¹¥¹œµÉ‰—[h‘éì¶»§q«^utspositions-
+  noch keinen GitHub-Actions-Lauf fÃ¼r F04. F04-Checklisteneintrag bleibt
+  offen bis Branch-CI und AbschlussprÃ¼fung; kein Merge nach Main.
+- 28.11.2026: PR #410 Quality Gate Run 1973 scheiterte nach erfolgreichen
+  Format-, Lint-, TypeScript- und Dependency-Gates an der fehlenden
+  Persistenzklassifizierung von `src/systems/local-space/local-space-route-flanks.ts`.
+  Der Test-, Wirtschaftssmoke- und Build-Schritt wurde dadurch Ã¼bersprungen.
+  Browser-Restart Run 1188 bestand. Das Routingmodul ist als `derived`
+  klassifiziert, `docs/CAREER_PERSISTENCE.md` dokumentiert die Save-Auswirkung;
+  `npm run persistence:check` besteht lokal. Der Korrekturstand ist lokal
+  committed, CI fÃ¼r ihn steht noch aus. F04 bleibt bis zum grÃ¼nen Quality Gate
+  offen; kein Merge nach Main.
+- 28.11.2026: F04-Korrektur auf PR-Head `a3983b833e5492a5cadf2f68e518513b0a6c8b85`
+  durch GitHub Actions abgenommen. Sojourn Quality Gate Run 1974 bestand
+  Format, Lint, TypeScript, Dependency- und PersistenzprÃ¼fung, 411/411 Tests,
+  den integrierten Drei-Tage-Wirtschaftssmoke und den Produktionsbuild;
+  Career browser restart smoke Run 1189 bestand Save, Browser-Neustart und
+  Fortsetzen. F04 ist abgenommen und die Checkliste markiert. Es gibt weiterhin
+  keinen Merge nach Main.
+- 28.11.2026: F03 auf `refactor/unified-field-flight-physics` umgesetzt und
+  nach lokaler Abnahme sowie erfolgreichen GitHub Actions auf PR-Head
+  `e3346c047b44fe8daf9bdd605bf321ea2ea552fd` abgenommen. Feld-/Combat-
+  Asteroiden, Schildkontakt, freie TrÃ¼mmer, Schiffspaare, gemischte
+  PvP/Feldbystander, Drohnenkontakte und Distress-Rammen den gemeinsamen
+  Impuls-/Trennungskern `src/core/contact-impulse.ts`. Die effektive
+  Schiffsmasse wird in `src/core/ship-contact-mass.ts` einheitlich aus
+  metrischer Rumpfellipse und vorhandener Referenzdichte 5.8 berechnet; keine
+  Bildpixel. FeldkÃ¶rper tragen `routeBlocking` durch die native Combat-BrÃ¼cke;
+  Legacy-Combat-Snapshots haben einen begrenzten Fallback. Redundante feste
+  Schiffskicks, asteroidische Widerstandsdivision und manche getrennte
+  Schiff-/TrÃ¼mmerimpulse wurden entfernt; Material-/Schadens-/Feedback-Policies,
+  Rotationsimpuls, Cooldowns und Feld-Checkpoint-Owner bleiben bestehen. Der
+  echte Pfadvergleich `tests/combat/shared-asteroid-contact-parity.test.cjs`
+  fÃ¼hrt denselben generierten KÃ¶rper durch zivile `resolveLocalWreckContacts`
+  und Combat `resolveCombatAsteroidContacts` und vergleicht Schiff und Fels
+  numerisch, einschlieÃŸlich Tangentialerhaltung. Nach Korrektur eines alten
+  skalaren Navigationstest-Fixtures besteht die vollstÃ¤ndige Quick Suite mit
+  410/410; Format, Lint, Typecheck, Dependency- und Persistenzcheck sowie Build
+  waren ebenfalls grÃ¼n. Source-Bilanz gegen F03-Basis: 575 hinzugefÃ¼gt, 394
+  entfernt, netto +181 Zeilen. GitHub Actions Sojourn Quality Gate Run 1971
+  (`46129168075`) und Career browser restart smoke Run 1186 (`46129168068`)
+  sind beide erfolgreich. Lokaler Build zeigt nur die bekannte groÃŸe
+  JavaScript-Bundle-Warnung. Kein Merge nach Main.
+- 28.11.2026: F02 in Arbeit auf `refactor/unified-field-flight-physics`, Basis
+  `cc81314df011c9e62b10b6a86d5e435d74210008`; kein Merge nach Main. Der
+  gemeinsame `src/core/ship-flight-physics.ts`-Integrator besitzt jetzt
+  Beschleunigungsantwort, Brems-/Gegenschub, Boost-Rampe, RCS-Multiplikator,
+  Sollgeschwindigkeitslimit, Drehung, Drift und Feldgrenzen. PvP-1vs1 nutzt ihn
+  mit unverÃ¤nderter Operationsreihenfolge; ziviler Local-Space-Autopilot,
+  Bergungs-/Mining-Anflug, Stationshaltung, lokale Miner/Berger/Piraten,
+  kampagnenweite NPC-Kampfverfolgung (`npc-sector-combat-movement.ts`),
+  Patrouillendrohne und NPC-Arbeitsanflug verwenden dieselben Kernfunktionen.
+  Routen-/Taktikentscheidungen bleiben Auftragsadapter und besitzen keine
+  eigene Integrationsschleife. `shipFlightBounds` vereinheitlicht Grenzen.
+  `field-ship-routing.ts` wurde in Flugkommando, VerkehrsprÃ¼fung und
+  Wegpunktabschluss zerlegt; zusÃ¤tzliche Flight-/Availability-Adapter wurden
+  aus zu groÃŸen Services extrahiert. Der historische 1vs1-Trace blieb exakt
+  gleich; die neue Produktionspfad-Gegenprobe vergleicht Position, XY-Tempo,
+  Heading und Drehgeschwindigkeit fÃ¼r Beschleunigen, Drehung, Bremsen und
+  Grenzen. Ein gezielter Kommandotest prÃ¼ft Boost-Rampe, Traktorlimit, RCS,
+  Stop und Drift. `npm run format:check`, `npm run lint`, `npm run typecheck`,
+  `npm run deps:check`, `npm run persistence:check` sowie Quick Suite (407/407)
+  und Build bestanden, bevor der zusÃ¤tzliche Sektor-NPC-/Mining-Arbeitspositions-
   pfad migriert wurde; diese Ã„nderungen werden erneut verifiziert.
   `campaign-npc-flight-parity.test.cjs` vergleicht Kampagnenverfolgung/Flucht
   direkt mit dem PvP-Steuerungspfad. `shared-flight-integrator-boundary.test.cjs`
@@ -379,7 +811,71 @@ Zeitschritt und prÃ¼YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßM5N‹Z–‹­¦ëeŠw¬Õ™Ğ‘¥”é•¹ÑÉ…±
   ist im F03-Audit oben dokumentiert: metrische Rumpfellipse mit vorhandener
   Ressourcen-Referenzdichte, ohne Bildauswertung oder neue Schiffsspin-Mechanik.
 - 27.11.2026: F01 in Bearbeitung, noch nicht abgenommen. `PhysicalShipState`
-  vereinheitlicht Position, Heading und XYYªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßM5N‹Z–‹­¦ëeŠw¬Ôµ•Í¡İ¥¹‘¥­•¥ÑÍÙ•­Ñ½Èì(€5…¹•ÕÙ•É¥¹M¡¥ÁMÑ…Ñ•€•ÉŸ‘¹éĞ•µ•¥¹Í…µ”É• ´Õ¹M¡Õ‰™•±‘•È›ñÈ(€‰•İ•Õ¹Í›‘¡¥”M¡¥™™”¸MÁ¥•±•È´(€1½…°µMÁ…”°¹…Ñ¥Ù”½µ‰…Ñ…¹ÑÌ°9AµM•­Ñ½Èµ-…µÁ™éÕÍÓ‘¹‘”°±½­…±”5¥¹•È°(€	•ÉÕ¹ÍÍ¡¥™™”°A¥É…Ñ•¸Õ¹M¥¡•É¡•¥ÑÍ‘É½¡¹”›ñ¡É•¸¥¡É”QÉ…¹Í±…Ñ¥½¸¹Õ¸(€…±ÌY•­Ñ½ÈìÍÁ••‘€İ¥É‘…É…ÕÌ…‰•±•¥Ñ•Ğ¸•±‘­…µÁ˜´Õ¹é¥Ù¥±”(€¡•­Á½¥¹Ğ·q‰•ÉŸ‘¹”ƒñ‰•ÉÑÉ…•¸‘•¸Y•­Ñ½È¸ƒ±Ñ•É”9A´Õ¹É½¡¹•¸µ¡•­Á½¥¹ÑÌ(€½¡¹”Y•­Ñ½Èİ•É‘•¸…ÕÌ!•…‘¥¹œÕ¹‰¥Í¡•É¥•È•Í¡İ¥¹‘¥­•¥Ğµ¥É¥•ÉĞ¸(€µ½Ù•¥•±‘M¡¥Á€Í¡É•¥‰Ğ‘•¸Y•­Ñ½ÈÍÑ…ÑĞ•¥¹•ÌÍ•Á…É…Ñ•¸M­…±…ÉÌ¸(€•µ•¥¹Í…µ”9AµA½Í”´½ÉÕ¥Í”µMÁ••µ!•±™•ÈÕ¹M…±Ù…”µ-½¹Ñ…­Ñ…Õ™³ÙÍÕ¹œ…ÕÌ‘•¸(€M•ÉÙ¥•Ì•áÑÉ…¡¥•ÉĞì…±±”‰•ÑÉ½™™•¹•¸M•ÉÙ¥•Ì‰±•¥‰•¸Õ¹Ñ•È‘•È(€€ÔÀÀµi•¥±•¸µÉ•¹é”¸½µ‰…Ğµ¡•­Á½¥¹ĞµI•ÍÑ½É”…­é•ÁÑ¥•ÉĞ¡¥ÍÑ½É¥Í¡”(€M­…±…ÉéÕÍÓ‘¹‘”Õ¹ƒñ‰•É›ñ¡ÉĞÍ¥”‰•¥´1…‘•¸¥¸Y•­Ñ½É•¸¸AÉ½‘Õ­Ñ¥½¹Í½‘”µ¥™˜(€Í•¥Ğ	É…¹ µ!‰¥Ì¡¥•Èè€ĞäÌ¡¥¹éÕ•›ñĞ°€ÌÜÈ•¹Ñ™•É¹Ğ°¹•ÑÑ¼€¬ÄÈÄi•¥±•¸¸(€Y•É±•¥¡Ì´½I•É•ÍÍ¥½¹ÍÑ•ÍÑÌèÑ•ÍÑÌ½½µ‰…Ğ½Í¡…É•µÁ¡åÍ¥…°µÙ•±½¥Ñä¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½Á•ÉÍ¥ÍÑ•¹”½…É••Èµ±½…°µÁ¥É…Ñ”µ¡•­Á½¥¹Ğ¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½Á•ÉÍ¥ÍÑ•¹”½…É••Èµ±½…°µµ¥¹•Èµ¡•­Á½¥¹Ğ¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½½Á•É…Ñ¥½¹Ì½±½…°µÁ¥É…Ñ”µÍ¡…É•µÉ½ÕÑ¥¹œ¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½±½…°µÍÁ…”½±½…°µ½µ‰…ĞµÁ¥É…Ñ”µÙ¥Í¥‰¥±¥Ñä¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½±½…°µÍÁ…”½±½…°µÁ¥É…Ñ”µ‰…­É½Õ¹µ½¹Ñ¥¹Õ¥Ñä¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½½Á•É…Ñ¥½¹Ì½‰…­É½Õ¹µ‘É½¹”µÍ•ÕÉ¥Ñä¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½½Á•É…Ñ¥½¹Ì½Í•ÕÉ¥Ñäµ‘É½¹”µÍ½±¥µ½¹Ñ…ÑÌ¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½½Á•É…Ñ¥½¹Ì½Í•ÕÉ¥Ñäµ‘É½¹”µ‘•‰É¥ÌµÍ¡¥•±µµ¬Ì¹Ñ•ÍĞ¹©Í€°(€Ñ•ÍÑÌ½Á•ÉÍ¥ÍÑ•¹”½…É••ÈµÍ•ÕÉ¥Ñäµ‘É½¹”¹Ñ•ÍĞ¹©Í€Õ¹(€Ñ•ÍÑÌ½½µ‰…Ğ½Í•ÕÉ¥Ñäµ‘É½¹”µ½µ‰…ĞµÁ½Í”µÙ¥ÍÕ…°¹Ñ•ÍĞ¹©Í€±¥•™•¸•É™½±É•¥ ¸(€QåÁ•¡•¬°1¥¹Ğ°•Á•¹‘•¹ä´½A•ÉÍ¥ÍÑ•¹”µ¡•¬Í½İ¥”•é¥•±Ñ”½µ‰…Ğ´°9A´°(€M…±Ù…”´°A¥É…Ñ•¸´Õ¹É½¡¹•¸µ¡•­Á½¥¹ĞµQ•ÍÑÌ±¥•™•¸•É™½±É•¥ ¸%´(€½±••¥¹ÑÉ…œÙ½´€Èà¸ÄÄ¸ÈÀÈØÍÑ•¡•¸‘•È…­ÑÕ•±±”•Í…µÑ±…Õ˜Õ¹	Õ¥±¸(€%¹Ù•¹Ñ…ÉÁËñ™Õ¹œè(€M¡¥Á•™¥¹¥Ñ¥½¹€•¹Ñ£‘±Ğ¹½µ¥¹…±”3‘¹”°…‰•È­•¥¹”!Õ±°µ5…ÍÍ”ì‘¥”‰¥Í¡•É¥”(€½±±¥Í¥½¸µÁÕÍ¡]•¥¡Ñ€µA½±¥ä¥ÍĞ­•¥¸¹…¡•İ¥•Í•¹•Ì5…ÍÍ•¹µ‡|¸-•¥¹”¹•Õ”(€5…ÍÍ”½‘•ÈI½Ñ…Ñ¥½¹Í¥¹•ÉÑ¥”•É™Õ¹‘•¸¸=™™•¹”‰¹…¡µ•‰•‘¥¹Õ¹œèÑ…ÑÏ‘¡±¥¡”(€	É…¹ µ$¸-•¥¹”é•¹ÑÉ…±”!Õ±°µ5…ÍÍ”Ù½É¡…¹‘•¸ì•¥¹”5…ÍÍ•¹É••°İ¥É¹¥¡Ğ(€½¡¹”5•¡…¹¥­•¹ÑÍ¡•¥‘Õ¹œ•ÉŸ‘¹éĞ¸(´€ÈÜ¸ÄÄ¸ÈÀÈØèAH€ŒĞÀà•µ•ÉĞì5…¥¸€Ù‰…‰ŒÜÜ•ÁËñ™Ğ¸AH€ŒĞÀä¥ÍĞ•¥¸(€Í•Á…É…Ñ•ÈÕ‘¥ĞµAH°¹¥¡ĞAÉ½‘Õ­Ñ¥½¹Í‰…Í¥Ì¸M¥¡•ÉÕ¹Í‰É…¹ Ù½É¡…¹‘•¸¸(´!¥ÍÑ½É¥Í¡”I•™•É•¹è€ŒĞÀÀ¥‘•¹Ñ¥™¥é¥•ÉĞì•ÉÍÑ”ÍÑ…Ñ¥Í¡”Y•É±•¥¡”•É™½±Ğ¸(´;‘¡ÍÑ•ÈM¡É¥ÑĞè¥Ñ!ÕˆµÑ¥½¹ÌµEÕ…±¥Ñäµ…Ñ”Õ¹…É••Èµ	É½İÍ•ÈµI•ÍÑ…ÉÑÑ•ÍĞ(€…Õ˜‘•´…­ÑÕ•±±•¸AHµ!•…ÁËñ™•¸ìÀÄ‰±•¥‰Ğ‰¥ÌéÔ‘•É•¸•É™½±É•¥¡•´(€‰Í¡±ÕÍÌ½™™•¸¸(´€Èà¸ÄÄ¸ÈÀÈØè•È™É•¥••‰•¹”AÕÍ ‘•Èéİ•¤ÀÄµ½µµ¥ÑÌİÕÉ‘”…Õ˜•¹…Ô‘¥•Í•¸(€	É…¹ ƒñ‰•ÉÑÉ…•¸ìI•µ½Ñ”µY•É±•¥ èéİ•¤½µµ¥ÑÌÙ½È‘•´Ù½É¡•É¥•¸!°(€­•¥¹”‰İ•¥¡Õ¹œ¡¥¹Ñ•È‘•´	É…¹ µA…É•¹Ğ¸¥”±½­…±•¸½µµ¥Ğµ%ÌİÕÉ‘•¸‰•¤(€‘•È¥Ñ!Õˆ·q‰•ÉÑÉ…Õ¹œ¹•Ô•Éé•ÕĞ°‘¥”½‘”´Õ¹½­Õµ•¹ÑÑÉ••Ì•¹ÑÍÁÉ•¡•¸(€‘•¸ƒ¹‘•ÉÕ¹•¸¸ÉÍÑ•ÈA™±¥¡ĞµAÉ•™±¥¡Ğ™…¹‘¥”™•¡±•¹‘•¸(€A•ÉÍ¥ÍÑ•¹é­±…ÍÍ¥™¥é¥•ÉÕ¹•¸Ù½¸¹ÁŒµ±½…°µÁ¡åÍ¥…°µÁ½Í”¹ÑÍ€Õ¹(€¹ÁŒµ±½…°µÍ…±Ù…”µ½¹Ñ…ÑÌ¹ÑÍ€ì‰•¥‘”éÕÍÑ…¹‘Í±½Í•¸5½‘Õ±”Í¥¹…±Ì(€‘•É¥Ù•‘€­±…ÍÍ¥™¥é¥•ÉĞ°‘¥”A•ÉÍ¥ÍÑ•¹é™½±•¸¥¸II}AIM%MQ9¹µ‘€(€‘½­Õµ•¹Ñ¥•ÉĞ¸…¹… ‰•ÍÑ…¹‘•¸¹Á´ÉÕ¸Á•ÉÍ¥ÍÑ•¹”é¡•­€°¹Á´ÉÕ¸)™½Éµ…Ğé¡•­€°¹Á´ÉÕ¸¡•¬éÅÕ¥­€€ ĞÀÔ¼ĞÀÔ¤Õ¹¹Á´ÉÕ¸‰Õ¥±‘€ì‘•È	Õ¥±(€µ•±‘•Ğİ•¥Ñ•É¡¥¸‘¥”‰•ÍÑ•¡•¹‘”¡Õ¹¬µ]…É¹Õ¹œ¸¥Ñ!ÕˆµÑ¥½¹ÌµIÕ¸€ÄÄÜä(€€¡…É••Èµ	É½İÍ•ÈµI•ÍÑ…ÉĞ¤İ…È•É™½±É•¥ ¸IÕ¸€ÄäØĞ€¡EÕ…±¥Ñä…Ñ”¤±¥•˜…Õ˜(€!•…€äÀÌÑˆÔÜÅ€Õ¹•ÉÉ•¥¡Ñ”€ĞÀĞ‰•ÍÑ…¹‘•¹”Q•ÍÑÌì…±±•¥¸(€Ñ•ÍÑÌ½ÅÕ…±¥Ñä½™•…ÑÕÉ”µÁ…É¥Ñä¹Ñ•ÍĞ¹©Í€Í¡±Õœ™•¡°°İ•¥°‘•È•É™½É‘•É±¥¡”(€I•Ù¥•Üµ1½œµ¥¹ÑÉ…œ¥¸‘½Ì½M=)=UI9}QUI}AI%Qd¹µ‘€™•¡±Ñ”¸¥•Í•È(€™…¡±¥¡”9…¡İ•¥Ì¥ÍĞ•ÉŸ‘¹éĞì­•¥¸Q•ÍĞİÕÉ‘”…‰•Í¡ß‘¡Ğ¸IÕ¸€ÄäØÔ(€ÍÑ½ÁÁÑ”…¹Í¡±¥—}•¹‰•¤AÉ•ÑÑ¥•Èè‘¥”±…¹”A…É¥Ó‘ÑÍ‘…Ñ•¤İ…È‰•¤¥¡É•È(€¥Ñ!ÕˆµQÉ•”·q‰•ÉÑÉ…Õ¹œ‘ÕÉ •¥¹”•¯ñÉéÑ”-½µµ…¹‘½…ÕÍ…‰”‰•Í£‘‘¥Ğ¸(€1½­…°¥ÍĞ‘¥”Ù½±±ÍÓ‘¹‘¥”™½Éµ…Ñ¥•ÉÑ”…Ñ•¤…ÕÌ‘•´½µµ¥ÑÑ•	É…¹ µMÑ…¹(€İ¥•‘•É¡•É•ÍÑ•±±ĞìÑ•ÍÑÌ½ÅÕ…±¥Ñä½™•…ÑÕÉ”µÁ…É¥Ñä¹Ñ•ÍĞ¹©Í€‰•ÍÑ•¡Ğ¸¥”(€Ù½±±ÍÓ‘¹‘¥”…Ñ•¤İ¥É•É¹•ÕĞƒñ‰•ÉÑÉ…•¸¸9QL¹µ¥ÍĞ…¸‘•¸…­Ñ¥Ù•¸(€¹‰¥•Ñ•È¥Ñ!ÕˆÑ¥½¹Ì…¹•Á…ÍÍĞ¸ÀÄ‰±•¥‰Ğ½™™•¸°‰¥Ì‘•È…­ÑÕ…±¥Í¥•ÉÑ”(€AHµ!•…‰•¥‘”]½É­™±½İÌ•É™½±É•¥ ‰••¹‘•Ğ¸ÀÈ‰•¥¹¹Ğ•ÉÍĞ‘…¹… ¸(´	•¤©•‘•´É‰•¥ÑÍÍÑ…¹•ÉŸ‘¹é•¸è…ÑÕ´°½µµ¥Ğ½AH°A…­•Ğ°­½¹­É•Ğ—‘¹‘•ÉÑ”(€…Ñ•¥•¸½Õ¹­Ñ¥½¹•¸°•¹Ñ™•É¹Ñ”A›[h‘éì¶»§q«^ude, offene Aufrufer, neue/entfernte src-Zeilen,
+  vereinheitlicht Position, Heading und XY-Geschwindigkeitsvektor;
+  `ManeuveringShipState` ergÃ¤nzt gemeinsame Dreh- und Schubfelder fÃ¼r
+  bewegungsfÃ¤hige Schiffe. Spieler-
+  Local-Space, native Combatants, NPC-Sektor-KampfzustÃ¤nde, lokale Miner,
+  Bergungsschiffe, Piraten und Sicherheitsdrohne fÃ¼hren ihre Translation nun
+  als Vektor; `speed` wird daraus abgeleitet. Feldkampf- und zivile
+  Checkpoint-ÃœbergÃ¤nge Ã¼bertragen den Vektor. Ã„ltere NPC- und Drohnen-Checkpoints
+  ohne Vektor werden aus Heading und bisheriger Geschwindigkeit migriert.
+  `moveFieldShip` schreibt den Vektor statt eines separaten Skalars.
+  Gemeinsame NPC-Pose-/Cruise-Speed-Helfer und Salvage-KontaktauflÃ¶sung aus den
+  Services extrahiert; alle betroffenen Services bleiben unter der
+  500-Zeilen-Grenze. Combat-Checkpoint-Restore akzeptiert historische
+  SkalarzustÃ¤nde und Ã¼berfÃ¼hrt sie beim Laden in Vektoren. Produktionscode-Diff
+  seit Branch-HEAD bis hier: 493 hinzugefÃ¼gt, 372 entfernt, netto +121 Zeilen.
+  Vergleichs-/Regressionstests: `tests/combat/shared-physical-velocity.test.cjs`,
+  `tests/persistence/career-local-pirate-checkpoint.test.cjs`,
+  `tests/persistence/career-local-miner-checkpoint.test.cjs`,
+  `tests/operations/local-pirate-shared-routing.test.cjs`,
+  `tests/local-space/local-combat-pirate-visibility.test.cjs`,
+  `tests/local-space/local-pirate-background-continuity.test.cjs`,
+  `tests/operations/background-drone-security.test.cjs`,
+  `tests/operations/security-drone-solid-contacts.test.cjs`,
+  `tests/operations/security-drone-debris-shield-mk3.test.cjs`,
+  `tests/persistence/career-security-drone.test.cjs` und
+  `tests/combat/security-drone-combat-pose-visual.test.cjs` liefen erfolgreich.
+  Typecheck, Lint, Dependency-/Persistence-Check sowie gezielte Combat-, NPC-,
+  Salvage-, Piraten- und Drohnen-Checkpoint-Tests liefen erfolgreich. Im
+  Folgeeintrag vom 28.11.2026 stehen der aktuelle Gesamtlauf und Build.
+  InventarprÃ¼fung:
+  `ShipDefinition` enthÃ¤lt nominale LÃ¤nge, aber keine Hull-Masse; die bisherige
+  Collision-`pushWeight`-Policy ist kein nachgewiesenes MassenmaÃŸ. Keine neue
+  Masse oder Rotationsinertie erfunden. Offene Abnahmebedingung: tatsÃ¤chliche
+  Branch-CI. Keine zentrale Hull-Masse vorhanden; eine Massenregel wird nicht
+  ohne Mechanikentscheidung ergÃ¤nzt.
+- 27.11.2026: PR #408 gemergt; Main 6babc77 geprÃ¼ft. PR #409 ist ein
+  separater Audit-PR, nicht Produktionsbasis. Sicherungsbranch vorhanden.
+- Historische Referenz #400 identifiziert; erste statische Vergleiche erfolgt.
+- NÃ¤chster Schritt: GitHub-Actions-Quality-Gate und Career-Browser-Restarttest
+  auf dem aktuellen PR-Head prÃ¼fen; F01 bleibt bis zu deren erfolgreichem
+  Abschluss offen.
+- 28.11.2026: Der freigegebene Push der zwei F01-Commits wurde auf genau diesen
+  Branch Ã¼bertragen; Remote-Vergleich: zwei Commits vor dem vorherigen HEAD,
+  keine Abweichung hinter dem Branch-Parent. Die lokalen Commit-IDs wurden bei
+  der GitHub-Ãœbertragung neu erzeugt, die Code- und Dokumenttrees entsprechen
+  den Ã„nderungen. Erster Pflicht-Preflight fand die fehlenden
+  Persistenzklassifizierungen von `npc-local-physical-pose.ts` und
+  `npc-local-salvage-contacts.ts`; beide zustandslosen Module sind als
+  `derived` klassifiziert, die Persistenzfolgen in `CAREER_PERSISTENCE.md`
+  dokumentiert. Danach bestanden `npm run persistence:check`, `npm run
+format:check`, `npm run check:quick` (405/405) und `npm run build`; der Build
+  meldet weiterhin die bestehende Chunk-Warnung. GitHub-Actions-Run 1179
+  (Career-Browser-Restart) war erfolgreich. Run 1964 (Quality Gate) lief auf
+  Head `9034b571` und erreichte 404 bestandene Tests; allein
+  `tests/quality/feature-parity.test.cjs` schlug fehl, weil der erforderliche
+  Review-Log-Eintrag in `docs/SOJOURN_FEATURE_PARITY.md` fehlte. Dieser
+  fachliche Nachweis ist ergÃ¤nzt; kein Test wurde abgeschwÃ¤cht. Run 1965
+  stoppte anschlieÃŸend bei Prettier: die lange ParitÃ¤tsdatei war bei ihrer
+  GitHub-Tree-Ãœbertragung durch eine gekÃ¼rzte Kommandoausgabe beschÃ¤digt.
+  Lokal ist die vollstÃ¤ndige formatierte Datei aus dem committed Branch-Stand
+  wiederhergestellt; `tests/quality/feature-parity.test.cjs` besteht. Die
+  vollstÃ¤ndige Datei wird erneut Ã¼bertragen. AGENTS.md ist an den aktiven
+  Anbieter GitHub Actions angepasst. F01 bleibt offen, bis der aktualisierte
+  PR-Head beide Workflows erfolgreich beendet. F02 beginnt erst danach.
+- Bei jedem Arbeitsstand ergÃ¤nzen: Datum, Commit/PR, Paket, konkret geÃ¤nderte
+  Dateien/Funktionen, entfernte Pfade, offene Aufrufer, neue/entfernte src-Zeilen,
   tatsÃ¤chlich gelaufene Tests, CI-Ergebnis, Risiken und nÃ¤chster Schritt.
   Nicht gelaufene PrÃ¼fungen ausdrÃ¼cklich als nicht geprÃ¼ft markieren.
 - Neuer Chat: zuerst AGENTS.md und dieses Dokument lesen, Branch/HEAD/CI
