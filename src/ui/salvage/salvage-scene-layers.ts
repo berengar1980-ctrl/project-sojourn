@@ -4,7 +4,7 @@ import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
 import { drawFieldShipSprite } from '../ships/field-ship-sprite';
 import { isStationedDrone } from '../../systems/npcs/npc-combat-ai';
 import type { PvPMapCamera } from '../combat/pvp-map-camera';
-import { drawTargetDetailScan } from '../local-operations/scan-effects';
+import { drawTargetDetailScanAtWorld } from '../local-operations/scan-effects';
 import {
   drawFieldEscort,
   drawLocalSecurityDrone,
@@ -261,10 +261,13 @@ export abstract class SalvageSceneLayers {
     progress: number,
     timeSeconds: number
   ): void {
-    drawTargetDetailScan(
+    drawTargetDetailScanAtWorld(
       this.context,
-      this.camera.worldToScreen(targetWorld, width, height),
-      Math.max(14, this.camera.scale(radius) + 9),
+      this.camera,
+      targetWorld,
+      radius,
+      width,
+      height,
       progress,
       timeSeconds
     );

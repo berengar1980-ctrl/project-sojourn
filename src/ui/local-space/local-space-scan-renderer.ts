@@ -1,6 +1,6 @@
 import type { LocalSpaceViewModel } from '../../features/local-space/local-space-view-model';
 import type { MapCamera } from '../map/map-camera';
-import { drawTargetDetailScan, drawWideAreaScan } from '../local-operations/scan-effects';
+import { drawTargetDetailScanAtWorld, drawWideAreaScan } from '../local-operations/scan-effects';
 
 export function drawLocalShortRangeScan(
   context: CanvasRenderingContext2D,
@@ -13,10 +13,13 @@ export function drawLocalShortRangeScan(
   const progress = model.shortRangeScanProgress;
   const target = model.scanTarget;
   if (progress === null || !target) return;
-  drawTargetDetailScan(
+  drawTargetDetailScanAtWorld(
     context,
-    camera.worldToScreen(target.position, width, height),
-    Math.max(14, camera.scale(target.radius) + 9),
+    camera,
+    target.position,
+    target.radius,
+    width,
+    height,
     progress,
     timeSeconds
   );

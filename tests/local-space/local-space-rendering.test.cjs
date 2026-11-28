@@ -94,8 +94,8 @@ const surfaceTextures = fs.readFileSync(
 assert(renderer.includes('MiningEffectsRenderer'), 'mining VFX must be split from scene renderer');
 assert(renderer.includes('drawNpcShips'), 'local space must render physical NPC miners');
 assert(
-  renderer.includes('drawNpcMinerScan'),
-  'NPC miners must visibly scan their asteroid before starting extraction'
+  renderer.includes('drawTargetDetailScanAtWorld'),
+  'NPC miners must use the shared, zoom-scaled target scan before starting extraction'
 );
 assert(
   renderer.includes('this.miningEffects.drawNpcMining('),

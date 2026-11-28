@@ -15,6 +15,7 @@ const combat = source('src/systems/combat/strategic-combat-step.ts');
 const pirate = source('src/data/ships/pirate-class-ships.ts');
 
 assert(miner.includes('this.miningEffects.drawNpcMining('));
+assert(miner.includes('drawTargetDetailScanAtWorld('));
 assert(!miner.includes('drawNpcMiningBeam('));
 assert(mining.includes('this.drawMining(workModel,'));
 assert(mining.includes('this.drawTractorFields(workModel,'));
@@ -22,7 +23,7 @@ assert(mining.includes('this.drawImpactSparks('));
 assert(mining.includes('this.drawImpactDust('));
 assert(mining.includes('drawMiningChunkVisual(this.context, point, chunk.id)'));
 assert(salvage.includes('drawSalvageWorkEffect('));
-assert(salvage.includes('drawTargetDetailScan('));
+assert(salvage.includes('drawTargetDetailScanAtWorld('));
 assert(!salvage.includes('drawNpcSalvageTether('));
 assert(salvageEffect.includes('drawSalvageWorkEffect('));
 assert(bridge.includes('activeNpcCombatSnapshots?.()'));

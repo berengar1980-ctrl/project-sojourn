@@ -962,7 +962,14 @@ liegen in denselben Testpfaden. Das Save-Owner-Register führt die Mining-
 Berechnungshelfer als abgeleitet und zustandslos; die reine Core-Tethergeometrie
 besitzt ebenfalls keinen Checkpoint. Der vorherige Mining-PR-Head `97f52dc4`
 scheiterte ausschließlich an den fehlenden Mining-Einträgen im Owner-Register.
-Diese sind nun ergänzt. Für den aktuellen lokalen Stand bestehen
+Diese sind nun ergänzt. Für den vorherigen Mining-/Tether-Stand bestanden
 Persistenzprüfung, `npm run check:quick` (413/413), Build, Formatprüfung und
-`git diff --check`. Die CI des aktualisierten Commits steht nach
-Veröffentlichung noch aus.
+`git diff --check`. Die neue Scan-Renderer-Vereinheitlichung hat gezielte Tests
+für Mining, Salvage und NPC-Arbeit bestanden; vollständiger Quality-Gate-Lauf,
+Build und CI für diesen neuesten UI-Stand stehen noch aus.
+
+Fortsetzung: Spieler-Mining, NPC-Mining, Spieler-Bergung und NPC-Bergung
+verwenden denselben `drawTargetDetailScanAtWorld`-Pfad. Position und Radius
+werden über die aktuelle Szenenkamera projiziert und skaliert. Damit hat
+NPC-Mining denselben Detail-Sweep und Zoombezug wie die anderen Zielscans; die
+eigene 5-s-Scanzeit und separate Distress-Diagnose bleiben unverändert.

@@ -16,7 +16,7 @@ import type {
 } from '../../features/salvage/salvage-space-view-model';
 import { drawDistressScanEffect, drawDistressShipSprite } from './salvage-distress-scan-effect';
 import { drawDistressTow } from './distress-tow-renderer';
-import { drawTargetDetailScan, drawWideAreaScan } from '../local-operations/scan-effects';
+import { drawTargetDetailScanAtWorld, drawWideAreaScan } from '../local-operations/scan-effects';
 import { drawFieldPlayerThrusters } from '../combat/embedded-combat-thrusters';
 import { type ScreenPoint } from '../map/map-camera';
 import { PvPMapCamera } from '../combat/pvp-map-camera';
@@ -385,10 +385,13 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     if (this.model.phase !== 'inspecting') return;
     const wreck = this.model.wrecks.find((entry) => entry.isWorkTarget);
     if (!wreck) return;
-    drawTargetDetailScan(
+    drawTargetDetailScanAtWorld(
       this.context,
-      this.camera.worldToScreen(wreck.position, width, height),
-      Math.max(14, this.camera.scale(wreck.radius) + 9),
+      this.camera,
+      wreck.position,
+      wreck.radius,
+      width,
+      height,
       Math.max(0, Math.min(1, this.model.operationProgress ?? 0)),
       timeSeconds
     );

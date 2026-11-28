@@ -2310,5 +2310,8 @@ Crewfortschritt Zyklusdauer und Menge; Tests vergleichen den ersten echten
 Förderzyklus und die angeforderte Menge. Weitere F08-Arbeit an
 Zug-/Schlepppfade teilen jetzt `tetherAxis` für Tether-Richtung und Abstand;
 die unterschiedlichen Kraft-, Trägheits- und Dockingregeln bleiben unverändert.
-Weitere F08-Arbeit an Constraint-Parität, Scan-/Arbeits-Effekten und
+Mining- und Wrack-Zielscans teilen nun auch die kameraabhängige Darstellung
+über `drawTargetDetailScanAtWorld`; NPC-Mining verwendet denselben Detail-Sweep
+wie die Spielerpfade und NPC-Bergung. Die Scanzeitregeln bleiben unverändert.
+Weitere F08-Arbeit an Constraint-Parität, Werkzeug-/Arbeits-Effekten und
 Szenen-/Zoom-Parität ist noch offen.

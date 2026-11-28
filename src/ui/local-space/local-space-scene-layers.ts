@@ -4,7 +4,7 @@ import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
 import { drawFieldShipSprite } from '../ships/field-ship-sprite';
 import { drawFieldEscort } from './local-security-drone-visual';
 import type { PvPMapCamera } from '../combat/pvp-map-camera';
-import { drawNpcMinerScan } from '../local-operations/scan-effects';
+import { drawTargetDetailScanAtWorld } from '../local-operations/scan-effects';
 import { drawMiningChunkVisual, type MiningEffectsRenderer } from './mining-effects-renderer';
 import { drawFieldNpcThrusters } from '../combat/embedded-combat-thrusters';
 import { drawEmbeddedCombatShipTelemetry } from '../combat/embedded-combat-ship-telemetry';
@@ -197,6 +197,7 @@ export abstract class LocalSpaceSceneLayers {
       this.drawNpcMinerScan(
         point,
         target.position,
+        target.radius,
         width,
         height,
         npc.scanProgress ?? 0,
@@ -209,13 +210,22 @@ export abstract class LocalSpaceSceneLayers {
   protected drawNpcMinerScan(
     _shipPoint: ScreenPoint,
     targetWorld: { readonly x: number; readonly y: number },
+    targetRadius: number,
     width: number,
     height: number,
     progress: number,
     timeSeconds: number
   ): void {
-    const target = this.camera.worldToScreen(targetWorld, width, height);
-    drawNpcMinerScan(this.context, target, progress, timeSeconds);
+    drawTargetDetailScanAtWorld(
+      this.context,
+      this.camera,
+      targetWorld,
+      targetRadius,
+      width,
+      height,
+      progress,
+      timeSeconds
+    );
   }
   protected drawChunks(width: number, height: number): void {
     for (const chunk of this.model.chunks) {
