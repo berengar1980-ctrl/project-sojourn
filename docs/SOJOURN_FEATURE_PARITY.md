@@ -2321,6 +2321,9 @@ Die normalen lokalen Mining- und Bergungsszenen verwenden außerdem denselben
 Renderer für NPC-Auswahlringe und Namenszüge. Farbe, Textposition, Schrift und
 die Zoomschwelle von 1,55 sind damit gleich. Combat-Schiffzustände und die
 feldspezifischen Overlays bleiben eigene Darstellungsparameter.
+Namenszüge in Combat und normalen Feldern teilen nun ebenfalls Schrift,
+Ausrichtung und Bildschirmposition; Combat-Farbton, Großschreibung und die
+normale Feld-Zoomschwelle bleiben erhalten.
 Spieler-Schiffkörper in Mining und Bergung verwenden jetzt ebenfalls
 `drawFieldShipSprite`, denselben Renderer, den bereits lokale NPCs und Combat
 verwenden. Damit sind Sprite-Pivot, Beleuchtung und Lade-Fallback auch für das

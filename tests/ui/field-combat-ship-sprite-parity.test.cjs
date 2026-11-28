@@ -33,6 +33,7 @@ assert(localRenderer.includes('drawFieldShipSprite('));
 assert(salvageRenderer.includes('drawFieldShipSprite('));
 assert(localRenderer.includes('projectFieldShipGeometry('));
 assert(salvageRenderer.includes('projectFieldShipGeometry('));
+assert(combatShip.includes('drawFieldShipName('));
 assert.equal(FIELD_SHIP_FALLBACK_COLOR, '#a4b2ba');
 assert(fieldNpcShip.includes('FIELD_SHIP_FALLBACK_COLOR'));
 assert(combatShip.includes('FIELD_SHIP_FALLBACK_COLOR'));

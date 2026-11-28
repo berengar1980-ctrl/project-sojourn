@@ -7,6 +7,10 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const annotations = loadStandaloneTypeScriptModule(root, 'src/ui/ships/field-ship-annotations.ts');
+const { drawCombatShipCaption } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/combat/combat-ship-detail-renderer.ts'
+);
 const localScene = fs.readFileSync(
   path.join(root, 'src/ui/local-space/local-space-scene-layers.ts'),
   'utf8'
@@ -64,6 +68,21 @@ assert.deepEqual(calls.splice(0), visibleNameCalls, 'field NPC labels use the sa
 assert(visibleNameCalls.some((call) => call[0] === 'fillText'));
 annotations.drawFieldNpcName(context, 'Test NPC', point, geometry, true, 1.54);
 assert.equal(calls.length, 0, 'field NPC labels remain hidden below the shared zoom threshold');
+
+annotations.drawFieldNpcName(context, 'Test NPC', point, geometry, true, 1.55);
+const fieldNameCalls = calls.splice(0);
+drawCombatShipCaption(context, 'Test NPC', 1, geometry);
+const combatNameCalls = calls.splice(0);
+assert.deepEqual(
+  combatNameCalls.filter((call) => call[0] === 'font' || call[0] === 'textAlign'),
+  fieldNameCalls.filter((call) => call[0] === 'font' || call[0] === 'textAlign'),
+  'normal field and Combat labels share typography and alignment'
+);
+assert.deepEqual(
+  combatNameCalls.find((call) => call[0] === 'fillText').slice(2),
+  fieldNameCalls.find((call) => call[0] === 'fillText').slice(2),
+  'normal field and Combat labels share screen position'
+);
 
 for (const scene of [localScene, salvageScene]) {
   assert(scene.includes('drawFieldNpcSelection(this.context, point, geometry)'));

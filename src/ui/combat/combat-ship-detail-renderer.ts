@@ -3,6 +3,7 @@ import type { CombatMineSnapshot } from '../../systems/combat/strategic-combat-s
 import { type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { drawFieldShipSprite, FIELD_SHIP_FALLBACK_COLOR } from '../ships/field-ship-sprite';
+import { drawFieldShipName } from '../ships/field-ship-annotations';
 
 interface Point {
   readonly x: number;
@@ -60,13 +61,12 @@ export function drawCombatShipCaption(
   hullRatio: number,
   geometry: ShipScreenGeometry
 ): void {
-  context.fillStyle = hullRatio > 0.35 ? 'rgba(220, 232, 238, .78)' : '#d88673';
-  context.font = '10px ui-monospace, monospace';
-  context.textAlign = 'center';
-  context.fillText(
+  drawFieldShipName(
+    context,
     name.toUpperCase(),
-    geometry.center.x,
-    geometry.center.y + geometry.height * 0.8 + 18
+    geometry.center,
+    geometry,
+    hullRatio > 0.35 ? 'rgba(220, 232, 238, .78)' : '#d88673'
   );
 }
 

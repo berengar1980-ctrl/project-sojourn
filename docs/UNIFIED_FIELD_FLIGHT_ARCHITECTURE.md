@@ -1056,6 +1056,11 @@ Combat-Schildtreffer und Combat-Telemetrie laufen durch denselben Zeichenpfad.
 Job-spezifische Thrusterprofile, Piratenmarkierungen, Auswahlringe,
 Arbeitsanzeigen und NPC-Kämpfe bleiben Szenenparameter bzw. Szenen-Overlays.
 
+Die Namenszüge verwenden in normalen lokalen Feldern und Combat jetzt außerdem
+dieselbe Schrift, Ausrichtung und Bildschirmposition über `drawFieldShipName`.
+Combat behält die Großschreibung und den Hüllenzustand-Farbton; normale
+Feldnamen behalten ihre Zoomschwelle.
+
 Der Lade-Fallback ist nun ebenfalls vereinheitlicht: Spieler- und
 NPC-Schiffkörper in Mining, Bergung und Combat beziehen `FIELD_SHIP_FALLBACK_COLOR`
 aus dem gemeinsamen Schiffsrenderer.
