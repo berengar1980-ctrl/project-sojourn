@@ -1201,3 +1201,10 @@ Kabelverlängerungs- und Zugkraftberechnung. Unterschiedliche Dämpfungsrichtung
 Federstärke und Kraftgrenze bleiben als Parameter erhalten.
 Weitere F08-Arbeit an Constraint-Parität, Werkzeug-/Arbeits-Effekten und
 sonstigen Szenen-/Combat-Anzeigeunterschieden ist noch offen.
+
+Fortsetzung: Mininglaser, Mining-Traktor sowie Ressourcen- und
+Komponentenbergung verwenden nun denselben zweischichtigen Strahl-Renderer.
+Die Werkzeuge übergeben weiterhin ihre eigenen Farben, Puls-, Breiten- und
+Dash-Parameter; Erschütterungen, Partikel und Einschläge behalten ihre
+werkzeugspezifische Darstellung. Damit ist der Strahlaufbau vereinheitlicht,
+nicht die gesamte Werkzeug- oder Kampfdarstellung.

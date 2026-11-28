@@ -523,5 +523,14 @@ erhält die existierenden unterschiedlichen Geschwindigkeitsantworten als
 `signed` bzw. `separation-only` und übernimmt die bisherigen Federstärken,
 Dämpfung und Kraftgrenzen unverändert. `tests/core/tether-constraint.test.cjs`
 prüft beide Richtungen, entlastete Kabel und die Kraftdeckel. Bestehende
-Distress- und Grapple-Physiktests bestehen gezielt; vollständiger Gate und Build
-für diesen Kabel-Folgeschritt stehen noch aus.
+Distress- und Grapple-Physiktests bestehen gezielt. Der vollständige Quality
+Gate besteht nun mit 416/416 Tests und der Produktionsbuild besteht; die
+bekannte Bundle-Warnung bleibt.
+
+Mininglaser, Mining-Traktor und beide Bergungswerkzeuge zeichnen ihre
+zweischichtige Strahlgeometrie nun über `drawWorkBeam` in
+`ui/local-operations/work-beam-visual.ts`. Werkzeugfarben, Pulswerte,
+Strahlbreiten und die wandernde Bergungs-Innenlinie bleiben Aufruferparameter.
+Partikel, Abbaueinschlag und Ressourcenfarbe sind weiterhin werkzeugspezifisch.
+`tests/ui/work-beam-rendering-parity.test.cjs` prüft gemeinsame Zeichnung und
+erhaltene Paletten/Animation.

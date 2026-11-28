@@ -144,12 +144,13 @@ assert(Object.keys(player.cargo).length > 0);
 assert.equal(pool, 100 - recovered.recovered, 'salvage must draw from the physical resource pool');
 
 const salvageRenderer = readModuleSource(root, 'src/ui/salvage/salvage-space-renderer.ts');
+const salvageEffects = readModuleSource(root, 'src/ui/salvage/salvage-work-effect-renderer.ts');
 assert(
-  salvageRenderer.includes('drawPlayerSalvageEffect') &&
-    salvageRenderer.includes("this.model.phase !== 'stripping'") &&
-    salvageRenderer.includes("'extracting-component'") &&
-    salvageRenderer.includes('tractorBeams') &&
-    salvageRenderer.includes('lineDashOffset'),
+  salvageRenderer.includes('drawPlayerSalvageWorkEffect') &&
+    salvageEffects.includes("model.phase !== 'stripping'") &&
+    salvageEffects.includes("'extracting-component'") &&
+    salvageEffects.includes('tractorBeams') &&
+    salvageEffects.includes('dashOffset: -timeSeconds * 24'),
   'active player salvage must have a visible tether and material-transfer effect'
 );
 

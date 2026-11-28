@@ -1,6 +1,7 @@
 import type { SalvageSpaceViewModel } from '../../features/salvage/salvage-space-view-model';
 import type { MapCamera } from '../map/map-camera';
 import { projectHardpoint, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { drawWorkBeam } from '../local-operations/work-beam-visual';
 function fractional(value: number): number {
   return value - Math.floor(value);
 }
@@ -51,29 +52,23 @@ export function drawSalvageWorkEffect(
       : [geometry.center];
   const pulse = 0.68 + Math.sin(timeSeconds * 7.5) * 0.2;
   context.save();
-  context.lineCap = 'round';
   for (const emitter of emitters) {
-    context.shadowColor = component ? 'rgba(110, 214, 255, 0.8)' : 'rgba(235, 180, 83, 0.78)';
-    context.shadowBlur = 8 + pulse * 5;
-    context.strokeStyle = component
-      ? `rgba(128, 220, 255, ${0.34 + pulse * 0.28})`
-      : `rgba(239, 187, 91, ${0.32 + pulse * 0.3})`;
-    context.lineWidth = 5.5;
-    context.beginPath();
-    context.moveTo(emitter.x, emitter.y);
-    context.lineTo(wreckPoint.x, wreckPoint.y);
-    context.stroke();
-    context.shadowBlur = 2;
-    context.strokeStyle = component
-      ? `rgba(220, 248, 255, ${0.64 + pulse * 0.25})`
-      : `rgba(255, 230, 164, ${0.62 + pulse * 0.28})`;
-    context.lineWidth = 1.1;
-    context.setLineDash([7, 5]);
-    context.lineDashOffset = -timeSeconds * 24;
-    context.beginPath();
-    context.moveTo(emitter.x, emitter.y);
-    context.lineTo(wreckPoint.x, wreckPoint.y);
-    context.stroke();
+    drawWorkBeam(context, emitter, wreckPoint, {
+      glowColor: component ? 'rgba(110, 214, 255, 0.8)' : 'rgba(235, 180, 83, 0.78)',
+      glowStrokeColor: component
+        ? `rgba(128, 220, 255, ${0.34 + pulse * 0.28})`
+        : `rgba(239, 187, 91, ${0.32 + pulse * 0.3})`,
+      glowWidth: 5.5,
+      glowBlur: 8 + pulse * 5,
+      coreColor: component
+        ? `rgba(220, 248, 255, ${0.64 + pulse * 0.25})`
+        : `rgba(255, 230, 164, ${0.62 + pulse * 0.28})`,
+      coreWidth: 1.1,
+      coreBlur: 2,
+      coreDash: [7, 5],
+      dashOffset: -timeSeconds * 24,
+      lineCap: 'round',
+    });
   }
   context.setLineDash([]);
   for (let index = 0; index < 9; index += 1) {

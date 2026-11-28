@@ -149,12 +149,17 @@ const miningVisuals = fs.readFileSync(
   path.join(root, 'src/ui/local-space/mining-beam-visuals.ts'),
   'utf8'
 );
+const sharedWorkBeam = fs.readFileSync(
+  path.join(root, 'src/ui/local-operations/work-beam-visual.ts'),
+  'utf8'
+);
 assert(
   miningEffects.includes('interferenceStrength') &&
     miningEffects.includes('Math.floor(timeSeconds * 9') &&
     miningEffects.includes('drawMiningLaserBeam(') &&
-    miningVisuals.includes('context.lineTo(end.x, end.y)') &&
-    miningVisuals.includes('context.globalAlpha = strength'),
+    miningVisuals.includes('drawWorkBeam(context, start, end') &&
+    sharedWorkBeam.includes('context.lineTo(end.x, end.y)') &&
+    sharedWorkBeam.includes('context.globalAlpha = style.glowAlpha'),
   'mining laser interference must remain a visual intensity dropout on a straight beam'
 );
 
