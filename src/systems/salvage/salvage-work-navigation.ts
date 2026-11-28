@@ -141,4 +141,34 @@ export function reviewSalvageTrafficRoute(
   index: number,
   shipLengthMeters: number
 ): { readonly route: readonly WorldPoint[]; readonly index: number } {
-  retur
+  return reviewFieldTrafficRoute(
+    {
+      start: from,
+      asteroids: salvageRouteBodies(field),
+      clearance: Math.max(32, shipLengthMeters * 0.46),
+      width: field.width,
+      height: field.height,
+    },
+    route,
+    index,
+    fieldTrafficObstacles(field, 'player')
+  );
+}
+
+export function createInitialSalvageShip(field: SalvageField): LocalShipState {
+  return {
+    position: seededLocalGate(field.width, field.height, field.seed),
+    velocity: { x: 0, y: 0 },
+    headingRadians: 0,
+    get speed() {
+      return (
+        this.velocity.x * Math.cos(this.headingRadians) +
+        this.velocity.y * Math.sin(this.headingRadians)
+      );
+    },
+    turnRateRadiansPerSecond: 0,
+    angularThrust: 0,
+    lateralThrust: 0,
+    longitudinalThrust: 0,
+  };
+}
