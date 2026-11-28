@@ -10,6 +10,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const native = read('src/ui/combat/fleet-native-combat-renderer.ts');
 const beam = read('src/ui/combat/combat-beam-visual.ts');
 const thrust = read('src/ui/combat/embedded-combat-thrusters.ts');
+const fieldNpcShip = read('src/ui/ships/field-npc-ship-renderer.ts');
 const mining = read('src/ui/local-space/local-space-scene-layers.ts');
 const salvage = read('src/ui/salvage/salvage-scene-layers.ts');
 const miningPlayer = read('src/ui/local-space/local-space-renderer.ts');
@@ -29,9 +30,13 @@ for (const field of [mining, salvage]) {
   assert(!field.includes('this.camera.worldToScreen(beam.origin, width, height)'));
   assert(!field.includes('this.camera.worldToScreen(beam.end, width, height)'));
   assert(!field.includes('beam.weaponIndex % weaponHardpoints.length'));
-  assert(field.includes('drawFieldNpcThrusters('));
+  assert(field.includes('drawFieldNpcShipBase('));
   assert(field.includes('combatDefender'));
 }
+assert(fieldNpcShip.includes('drawFieldNpcThrusters('));
+assert(fieldNpcShip.includes('drawFieldShipSprite('));
+assert(fieldNpcShip.includes('shieldImpacts.draw('));
+assert(fieldNpcShip.includes('drawEmbeddedCombatShipTelemetry('));
 assert(
   mining.includes('!npc.targetAsteroidId || this.model.combat?.defender.id === npc.id'),
   'a mining beam must stop for an NPC that is now in a duel'

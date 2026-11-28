@@ -103,7 +103,8 @@ assert(
   'NPC miners must use the same complete mining effect renderer as the player'
 );
 assert(
-  renderer.includes('drawFieldNpcThrusters(') &&
+  renderer.includes('drawFieldNpcShipBase(') &&
+    fieldThrust.includes('drawFieldNpcThrusters(') &&
     fieldThrust.includes('if (speed <= 1) return;') &&
     fieldThrust.includes('engineRenderer.draw('),
   'arriving and departing NPC miners must show engine thrust instead of popping in place'

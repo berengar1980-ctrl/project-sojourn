@@ -1,14 +1,13 @@
 import { drawCombatPlayerMarker } from '../combat/combat-ship-detail-renderer';
 import { DEFAULT_COMBAT_DISPLAY, type FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
-import { drawFieldShipSprite } from '../ships/field-ship-sprite';
+import { drawFieldNpcShipBase } from '../ships/field-npc-ship-renderer';
 import { drawFieldNpcName, drawFieldNpcSelection } from '../ships/field-ship-annotations';
+import { drawEmbeddedCombatShipTelemetry } from '../combat/embedded-combat-ship-telemetry';
 import { drawFieldEscort } from './local-security-drone-visual';
 import type { PvPMapCamera } from '../combat/pvp-map-camera';
 import { drawTargetDetailScanAtWorld } from '../local-operations/scan-effects';
 import { drawMiningChunkVisual, type MiningEffectsRenderer } from './mining-effects-renderer';
-import { drawFieldNpcThrusters } from '../combat/embedded-combat-thrusters';
-import { drawEmbeddedCombatShipTelemetry } from '../combat/embedded-combat-ship-telemetry';
 import type {
   LocalNpcShipView,
   LocalSpaceViewModel,
@@ -89,14 +88,6 @@ export abstract class LocalSpaceSceneLayers {
         );
         continue;
       }
-      const point = this.camera.worldToScreen(npc.position, width, height);
-      const shipWidth = this.camera.scale(npc.nominalLengthMeters);
-      const geometry: ShipScreenGeometry = {
-        center: point,
-        width: shipWidth,
-        height: shipWidth / npc.spriteAspectRatio,
-        angle: npc.headingRadians,
-      };
       const image = this.ensureNpcImage(npc.spriteUrl);
       const combatDefender =
         this.model.combat?.defender.id === npc.id
@@ -104,47 +95,22 @@ export abstract class LocalSpaceSceneLayers {
           : (this.model.npcCombats
               ?.flatMap((duel) => [duel.attacker, duel.defender])
               .find((combatant) => combatant.id === npc.id) ?? null);
-      drawFieldNpcThrusters(
+      const { point, geometry } = drawFieldNpcShipBase(
         this.context,
-        npc.hardpoints,
-        geometry,
-        npc.speed,
-        combatDefender,
-        timeSeconds,
-        'below',
-        this.engineEffects,
-        'mining'
-      );
-      drawFieldShipSprite(
-        this.context,
-        this.shipLighting,
+        this.camera,
+        npc,
         image,
-        npc.hardpoints,
-        geometry,
+        combatDefender,
+        width,
+        height,
+        timeSeconds,
+        this.engineEffects,
+        this.shipLighting,
+        this.shieldImpacts,
+        this.combatDisplay,
+        'mining',
         '#8597a1'
       );
-
-      drawFieldNpcThrusters(
-        this.context,
-        npc.hardpoints,
-        geometry,
-        npc.speed,
-        combatDefender,
-        timeSeconds,
-        'above',
-        this.engineEffects,
-        'mining'
-      );
-      if (combatDefender) {
-        this.shieldImpacts.draw(
-          this.context,
-          combatDefender.shieldImpacts,
-          npc.hardpoints,
-          geometry
-        );
-      }
-      if (combatDefender)
-        drawEmbeddedCombatShipTelemetry(this.context, combatDefender, geometry, this.combatDisplay);
 
       hits.push({
         id: npc.id,

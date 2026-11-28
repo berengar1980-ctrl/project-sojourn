@@ -1034,3 +1034,10 @@ Strahlbreiten und die wandernde Bergungs-Innenlinie bleiben Aufruferparameter.
 Partikel, Abbaueinschlag und Ressourcenfarbe sind weiterhin werkzeugspezifisch.
 `tests/ui/work-beam-rendering-parity.test.cjs` prüft gemeinsame Zeichnung und
 erhaltene Paletten/Animation.
+
+NPC-Schiffkörper in Mining- und Bergungsfeldern teilen jetzt außerdem
+`drawFieldNpcShipBase`: Projektion, untere/obere Engine-Effekte, Sprite,
+Combat-Schildtreffer und Combat-Telemetrie laufen durch denselben Zeichenpfad.
+Job-spezifische Thrusterprofile, Fallback-Farben, Piratenmarkierungen,
+Auswahlringe, Arbeitsanzeigen und NPC-Kämpfe bleiben Szenenparameter bzw.
+Szenen-Overlays.
