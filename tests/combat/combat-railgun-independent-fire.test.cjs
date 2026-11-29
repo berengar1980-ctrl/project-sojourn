@@ -55,7 +55,7 @@ const source = createCombatant(
 );
 const target = createCombatant(setup('runner', [], []), 'defender', arena);
 source.cooldowns.fill(0);
-source.tactic = 'fight';
+source.tactic = 'flee';
 target.tactic = 'flee';
 target.velocity = { x: 70, y: 0 };
 target.shieldHp = 0;
@@ -74,7 +74,17 @@ const runtime = {
 };
 advanceRuntimeWeapons(runtime, 'attacker', source, target, 0.08);
 const rails = runtime.beams.filter((beam) => beam.family === 'railgun');
-assert.equal(rails.length, 2, 'both loaded railguns fire on an unshielded fleeing target');
+assert.equal(rails.length, 2, 'a fleeing ship fires weapons still aligned with its escape heading');
 assert.equal(runtime.recentImpacts.filter((hit) => hit.weaponFamily === 'railgun').length, 2);
 assert(source.cooldowns[0] > 7 && source.cooldowns[1] > 7, 'each railgun reloads independently');
+source.cooldowns.fill(0);
+target.position = { x: 250, y: 750 };
+runtime.beams.length = 0;
+runtime.projectiles.length = 0;
+advanceRuntimeWeapons(runtime, 'attacker', source, target, 0.08);
+assert.equal(
+  runtime.beams.length,
+  0,
+  'forward weapons do not turn around to fire behind a fleeing ship'
+);
 console.log('PASS loaded railguns fire independently without tactical reservation');
