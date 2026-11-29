@@ -1,4 +1,15 @@
 import type { WorldPoint } from '../../core/world-types';
+
+export type SalvageApproachPurpose = 'inspect' | 'diagnose' | 'strip' | 'component';
+export const SALVAGE_WORK_PHASE: Record<
+  SalvageApproachPurpose,
+  'inspecting' | 'diagnosing' | 'stripping' | 'extracting-component'
+> = {
+  inspect: 'inspecting',
+  diagnose: 'diagnosing',
+  strip: 'stripping',
+  component: 'extracting-component',
+};
 import type { LocalShipState } from '../../core/local-space-types';
 import { seededLocalGate } from '../../core/local-space-exit';
 import type { SalvageField, SalvageLocalPhase, SalvageWreck } from '../../core/salvage-types';
@@ -136,6 +147,55 @@ export function movingSalvageWorkDestination(
   return Math.hypot(destination.x - endpoint.x, destination.y - endpoint.y) > 12
     ? destination
     : null;
+}
+
+export function salvageTargetAfterCombat(
+  field: SalvageField,
+  ship: LocalShipState,
+  phase: SalvageLocalPhase,
+  workTargetId: string | null,
+  navigationTarget: WorldPoint | null
+): WorldPoint | null {
+  if (phase === 'navigating') return navigationTarget;
+  if (phase === 'approaching' && workTargetId) {
+    const wreck = findSalvageWreck(field, workTargetId);
+    if (wreck) return clampPoint(workPoint(ship, wreck), field.width, field.height);
+  }
+  if (
+    (phase === 'inspecting' ||
+      phase === 'diagnosing' ||
+      phase === 'stripping' ||
+      phase === 'extracting-component') &&
+    workTargetId
+  ) {
+    const wreck = findSalvageWreck(field, workTargetId);
+    const inRange =
+      wreck &&
+      (phase === 'diagnosing'
+        ? distressDiagnosisInRange(ship.position, wreck)
+        : salvageWorkInRange(ship.position, wreck));
+    if (wreck && !inRange) return clampPoint(workPoint(ship, wreck), field.width, field.height);
+  }
+  return null;
+}
+
+export function salvageCombatReturnRoute(
+  phase: SalvageLocalPhase,
+  elapsed: number
+): {
+  readonly phase: SalvageLocalPhase;
+  readonly purpose?: SalvageApproachPurpose;
+  readonly resumeWorkElapsed?: number;
+} {
+  if (phase === 'inspecting')
+    return { phase: 'approaching', purpose: 'inspect', resumeWorkElapsed: elapsed };
+  if (phase === 'diagnosing')
+    return { phase: 'approaching', purpose: 'diagnose', resumeWorkElapsed: elapsed };
+  if (phase === 'stripping')
+    return { phase: 'approaching', purpose: 'strip', resumeWorkElapsed: elapsed };
+  if (phase === 'extracting-component')
+    return { phase: 'approaching', purpose: 'component', resumeWorkElapsed: elapsed };
+  return { phase };
 }
 
 function salvageRouteBodies(field: SalvageField): RouteObstacle[] {

@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
@@ -57,6 +58,9 @@ const snapshot = {
 finishSalvageCombat(field, playerService, npcService, snapshot);
 assert(playerSync && npcSynced, 'both ship poses are restored to the local field');
 assert.deepEqual(playerSync[4], { shieldHp: 32, hullHp: 71 });
+assert.deepEqual(playerSync[5], { preserveWork: true, combatActive: false });
+const salvageScene = fs.readFileSync(path.join(root, 'src/app/game-controller-salvage.ts'), 'utf8');
+assert(salvageScene.includes('{ preserveWork: true, combatActive: true }'));
 assert(!field.wrecks.some((part) => part.id === container.id), 'thrown container stays removed');
 assert(!field.debris.some((part) => part.id === debris.id), 'thrown loose fragment stays removed');
 const trackedSection = field.wrecks.find((part) => part.id === section.id);

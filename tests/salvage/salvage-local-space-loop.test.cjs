@@ -145,6 +145,56 @@ combatReturn.syncCombatPose({ x: 100, y: 120 }, 0.4, { x: 4, y: -2 }, undefined,
 assert.equal(combatReturn.getSnapshot().shield.currentHp, 27);
 assert.equal(combatReturn.getSnapshot().hull.currentHp, 83);
 
+const pausedField = generator.generateSalvageField('combat-work-pause', 303, 1);
+const pausedWreck = pausedField.wrecks[0];
+pausedWreck.inspected = true;
+let pausedWorkCargo = 0;
+const pausedWork = local.createSalvageLocalSpaceService({
+  field: pausedField,
+  setup: {
+    available: true,
+    yieldMultiplier: 1,
+    chanceBonus: 0,
+    cycleSeconds: 4,
+    cargoCapacityTons: 260,
+    reactorOutput: 40,
+    continuousPowerUsed: 16,
+  },
+  crewSkill: 0,
+  approachSpeed: 400,
+  collect(_resourceId, amount) {
+    pausedWorkCargo += amount;
+    return amount;
+  },
+});
+const workPosition = () => ({
+  x: pausedWreck.position.x + pausedWreck.radius + 105,
+  y: pausedWreck.position.y,
+});
+pausedWork.syncCombatPose(workPosition(), 0, { x: 0, y: 0 });
+pausedWork.startStrip(pausedWreck.id, pausedWreck.resources[0].resourceId);
+for (let frame = 0; frame < 20; frame += 1) pausedWork.tick(0.05);
+const savedWorkProgress = pausedWork.getSnapshot().operationProgress;
+assert(savedWorkProgress > 0 && savedWorkProgress < 1);
+pausedWork.syncCombatPose({ x: 300, y: 300 }, 0, { x: 0, y: 0 }, undefined, undefined, {
+  preserveWork: true,
+  combatActive: true,
+});
+assert.equal(pausedWork.getSnapshot().phase, 'stripping');
+assert.equal(pausedWork.getSnapshot().operationProgress, savedWorkProgress);
+pausedWork.syncCombatPose({ x: 100, y: 100 }, 0, { x: 0, y: 0 }, undefined, undefined, {
+  preserveWork: true,
+  combatActive: false,
+});
+assert.equal(pausedWork.getSnapshot().phase, 'approaching');
+for (let frame = 0; frame < 1200 && pausedWork.getSnapshot().phase !== 'stripping'; frame += 1) {
+  pausedWork.tick(0.05);
+}
+assert.equal(pausedWork.getSnapshot().phase, 'stripping');
+assert(pausedWork.getSnapshot().operationProgress >= savedWorkProgress);
+for (let frame = 0; frame < 120 && pausedWorkCargo === 0; frame += 1) pausedWork.tick(0.05);
+assert(pausedWorkCargo > 0, 'salvage work must resume after combat returns the player to range');
+
 const firstDeposit = wreck.resources[0];
 const before = firstDeposit.remainingAmount;
 service.syncCombatPose({ x: wreck.position.x + wreck.radius + 105, y: wreck.position.y }, 0, {

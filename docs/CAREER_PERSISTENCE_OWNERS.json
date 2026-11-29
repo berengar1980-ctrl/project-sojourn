@@ -339,6 +339,14 @@
       "mode": "derived",
       "reason": "Type-only contracts for the existing salvage scene service and runtime options; no separate runtime or checkpoint authority."
     },
+    "src/systems/salvage/salvage-local-motion.ts": {
+      "mode": "derived",
+      "reason": "Synchronizes the live salvage ship with combat and field motion; pose, work phase and cargo remain owned by existing runtime authorities."
+    },
+    "src/systems/salvage/salvage-local-space-snapshot.ts": {
+      "mode": "derived",
+      "reason": "Builds a read-only salvage scene snapshot from existing live field and service state; owns no independent checkpoint data."
+    },
     "src/systems/npcs/npc-worker-primitives.ts": {
       "mode": "derived",
       "reason": "Shared worker movement and risk selection mutate only the owning worker pose or derive a choice; no independent checkpoint state."

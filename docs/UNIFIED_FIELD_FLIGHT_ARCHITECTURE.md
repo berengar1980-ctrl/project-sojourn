@@ -545,6 +545,12 @@ Verhaltenstests und Architektur-Tests sind zwingend.
 - F07 ci: Quality Gate Run 1990 (`46178599268`) und Career Browser Restart Smoke Run 1205 (`46178599193`) auf PR-Head `f068d3bb2d5d42bcdbcfc2514200d5b250e1dfe0` beide erfolgreich. Das Gate bestand Format, Lint, TypeScript, Abhängigkeits-/Persistenzprüfungen, vollständige Testsuite, Drei-Tage-Wirtschaftssmoke und Produktionsbuild. Lokales `npm run check` bestand ebenfalls mit 412/412 Tests; Browser-Smoke prüfte Speichern, Neustart und Fortsetzen.
 - F07 loc: gegenüber F07-Basis `cb8c37b6f4a1dc2879175171ce08e379ecf85e6f`: 176 `src/`-Zeilen hinzugefügt, 51 entfernt, netto +125. Der Zuwachs liegt im entkoppelten Combat-Snapshot, den aktuellen Schild-/Hüllenzuständen und expliziten Owner-Brücken; doppelte Step-Claims und abweichende Zustandsübergaben entfallen.
 - F07 parity: aktive Mining- und Bergungskämpfe sowie Hintergrund- und Parallelduelle teilen Feldkörper und Step-Grenze. Ist-Zustände und Maximal-Kapazitäten bleiben getrennt, zerstörte/geworfene Kampfwracks bleiben entfernt, und der Career-Spielstand erhält bestehende Ressourcen und IDs ohne Schemaänderung.
+- F08 code: `salvage-local-space-service.ts` pausiert die Salvage-Arbeitsphase während Combat, bewahrt den Arbeitsfortschritt und plant nach Combat-Ende den Anflug neu; `salvage-work-navigation.ts` bestimmt das gültige Wiederaufnahmeziel.
+- F08 removed: der Combat-Pose-Abgleich verwirft aktive Bergungsaufträge nicht mehr durch `finishIdle()`; ein transienter Ownership-Flag verhindert, dass der lokale Salvage-Tick während Combat die Combat-Pose überschreibt.
+- F08 test: `tests/salvage/salvage-local-space-loop.test.cjs` prüft pausierten Arbeitsfortschritt und erfolgreiche Fortsetzung bis zur Bergung; `tests/salvage/salvage-combat-field-return.test.cjs` prüft den Combat-Rückweg und Wrackkontinuität.
+- F08 ci: Kein neuer GitHub-Workflow gestartet; lokales `npm run check:quick` bestand mit 417/417 Tests und `npm run build` war erfolgreich.
+- F08 loc: Gegen `origin/main` umfasst der F08-Branch 1.553 hinzugefügte und 730 entfernte `src/`-Zeilen, netto +823; darin gemeinsame Salvage-/Mining-Geometrie, Bewegung, Combat-Kontinuität und Produktionsdarstellungsadapter.
+- F08 parity: Salvage-Aufträge behalten Phase und Teilfortschritt bei einem Combat-Wechsel; die Rückkehr übernimmt die Combat-Pose und routet den Spieler zurück zum gültigen Arbeitsziel, ohne Save-Schema oder Persistenzautorität zu ändern.
 
 ## Arbeitslog und Übergabe an neue Chats
 
@@ -1112,5 +1118,8 @@ Arbeitsreichweite, Zyklen und Crew-/Ertragsberechnung; Bergungsanflug und
 Stationshaltung folgen driftenden Wracks. Tether-Geometrie/-Constraints und
 Schiffs-, Scan-, Arbeitsstrahl-, Auswahl-, Kamera- und Zoomdarstellung sind
 für normale lokale Felder sowie Combat auf gemeinsame Produktionspfade
-abgeglichen. `npm run check:quick` besteht mit 417/417 Tests; `npm run build`
-besteht. Offen bleibt die bereits bekannte Warnung zum großen JS-Bundle.
+abgeglichen. Ein aktiver Bergungsauftrag pausiert während Combat und wird bei
+der Rückkehr mit seinem Fortschritt fortgesetzt; Anflugrouten werden vom
+Combat-Endpunkt neu geplant. `npm run check:quick` besteht mit 417/417 Tests;
+`npm run build` besteht. Offen bleibt die bereits bekannte Warnung zum großen
+JS-Bundle.

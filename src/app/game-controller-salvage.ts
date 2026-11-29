@@ -276,7 +276,8 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
       combat.attacker.headingRadians,
       combat.attacker.velocity,
       combat.attacker,
-      { shieldHp: combat.attacker.shieldHp, hullHp: combat.attacker.hullHp }
+      { shieldHp: combat.attacker.shieldHp, hullHp: combat.attacker.hullHp },
+      { preserveWork: true, combatActive: true }
     );
     npcSalvage.tick(deltaSeconds, combat.defender.id, true);
   } else {

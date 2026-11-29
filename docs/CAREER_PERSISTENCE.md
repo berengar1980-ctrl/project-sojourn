@@ -1725,3 +1725,8 @@ Zyklusdauer fortgesetzt. Mining-NPC-Checkpoints bewahren ihren vorhandenen
 Restore mit der Zyklusdauer aus dem aktuellen Mining-Modul, der Laserzahl und
 dem Crewfortschritt weiter. Save-Shape und Persistenzzuständigkeit bleiben
 gleich.
+
+Die lokale Spieler-Bergung bewahrt ihren laufenden Arbeitsauftrag nun über den
+Combat-Eintritt und die Rückkehr innerhalb derselben aktiven Szene. Der
+Combat-Ownership-Schalter ist flüchtige Laufzeitsteuerung; es wurde kein
+zusätzlicher Career-Checkpoint, Save-Feld oder Restore-Pfad eingeführt.

@@ -29,7 +29,8 @@ export interface SalvageLocalSpaceService {
     headingRadians: number,
     velocity: WorldPoint,
     maneuvering?: Partial<ManeuveringShipControls>,
-    condition?: { readonly shieldHp: number; readonly hullHp: number }
+    condition?: { readonly shieldHp: number; readonly hullHp: number },
+    options?: { readonly preserveWork: boolean; readonly combatActive: boolean }
   ): SalvageLocalSpaceSnapshot;
   tick(deltaSeconds: number, combatOwnsBodies?: boolean): SalvageLocalSpaceSnapshot;
 }
