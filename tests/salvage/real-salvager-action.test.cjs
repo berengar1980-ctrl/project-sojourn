@@ -115,6 +115,24 @@ assert.notEqual(
   'pressing salvage on a valid resource must immediately start approach or stripping'
 );
 
+for (let index = 0; index < 1600 && service.getSnapshot().phase !== 'stripping'; index += 1) {
+  service.tick(0.05);
+  collisionLoop.tick(0.05);
+}
+assert.equal(service.getSnapshot().phase, 'stripping', 'player must reach the salvage work point');
+const workPosition = { ...service.getSnapshot().ship.position };
+service.getSnapshot().ship.position.x += 600;
+for (let index = 0; index < 10; index += 1) {
+  service.tick(0.05);
+  collisionLoop.tick(0.05);
+}
+assert.equal(
+  service.getSnapshot().recoverySerial,
+  0,
+  'player salvage cannot recover resources while the ship is outside work range'
+);
+service.getSnapshot().ship.position = workPosition;
+
 for (let index = 0; index < 1600 && recovered <= 0; index += 1) {
   service.tick(0.05);
   collisionLoop.tick(0.05);

@@ -13,7 +13,8 @@ import {
 import { ensureNpcInstalledComponents } from './npc-upgrade-service';
 import { workPointFromDirection } from '../local-space/local-space-work-geometry';
 
-export const APPROACH_DISTANCE = 120;
+// Match the player's standard salvage work standoff.
+export const APPROACH_DISTANCE = 105;
 export const FLIGHT_SPEED = 82;
 export { WORKER_SCAN_SECONDS as SCAN_SECONDS } from './npc-worker-primitives';
 export const BASE_CYCLE_SECONDS = 1.4;

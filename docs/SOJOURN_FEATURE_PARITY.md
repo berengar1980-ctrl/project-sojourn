@@ -2370,6 +2370,14 @@ der deklarierte View-Model-Wert bleibt der Lade-Fallback.
 Auch native 1vs1- und Flotten-Combat-Schiffe leiten jetzt Breite, Höhe und
 Heading über `createShipScreenGeometry` ab. Kamera-Projektion, Combat-Aspect-
 Untergrenze und Drohnenmaßstab bleiben kontextabhängig.
+Die NPC-Bergung hält nun den 105-m-Spieler-Arbeitsabstand zu driftenden Wracks
+mit beschleunigungsbegrenzter Bewegung. Scan, Förderzyklus und Arbeitsstrahl
+pausieren außerhalb der physischen Reichweite und laufen nach Rückkehr weiter.
+Spieler-Bergung schreibt Ressourcen ebenfalls nur innerhalb dieser Reichweite
+gut.
 Das geschleppte Schiff zeichnet seinen Rumpf jetzt ebenfalls mit dem
 gemeinsamen Feldschiff-Renderer samt Hardpoint-Pivot, Beleuchtung und Lade-
 Fallback; die reduzierte Deckkraft bleibt erhalten.
+Spieler-Bergungsrouten werden im Anflug auf driftende Wracks nachgeführt;
+Arbeitsfortschritt und Ressourcenaufnahme setzen eine physische Nähe zum Wrack
+voraus. NPC- und Spielerpfad verwenden dieselbe Bergungsreichweite.

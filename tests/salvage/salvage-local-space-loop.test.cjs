@@ -40,7 +40,7 @@ const service = local.createSalvageLocalSpaceService({
 
 service.selectWreck(wreck.id);
 service.startInspect(wreck.id);
-for (let index = 0; index < 500; index += 1) service.tick(0.05);
+for (let index = 0; index < 700; index += 1) service.tick(0.05);
 assert.equal(wreck.inspected, true, 'approach must transition into a real wreck inspection');
 assert.equal(service.getSnapshot().phase, 'idle');
 
@@ -147,15 +147,22 @@ assert.equal(combatReturn.getSnapshot().hull.currentHp, 83);
 
 const firstDeposit = wreck.resources[0];
 const before = firstDeposit.remainingAmount;
+service.syncCombatPose({ x: wreck.position.x + wreck.radius + 105, y: wreck.position.y }, 0, {
+  x: 0,
+  y: 0,
+});
 service.startStrip(wreck.id, firstDeposit.resourceId);
 for (let index = 0; index < 400 && collected === 0; index += 1) service.tick(0.05);
 assert(collected > 0, 'stripping must collect physical salvage cargo');
 assert(firstDeposit.remainingAmount < before, 'stripping must deplete the selected wreck reserve');
 assert(service.getSnapshot().recoverySerial > 0);
 
-service.startNavigation({ x: 40, y: 40 });
+const shipPosition = service.getSnapshot().ship.position;
+service.startNavigation({ x: shipPosition.x + 80, y: shipPosition.y + 40 });
 assert.equal(service.getSnapshot().phase, 'navigating');
-for (let index = 0; index < 400; index += 1) service.tick(0.05);
+for (let index = 0; index < 400 && service.getSnapshot().phase !== 'idle'; index += 1) {
+  service.tick(0.05);
+}
 assert.equal(service.getSnapshot().phase, 'idle');
 
 const controller = readModuleSource(root, 'src/app/game-controller.ts');

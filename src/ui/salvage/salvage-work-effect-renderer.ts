@@ -2,6 +2,7 @@ import type { SalvageSpaceViewModel } from '../../features/salvage/salvage-space
 import type { MapCamera } from '../map/map-camera';
 import { projectHardpoint, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import { drawWorkBeam } from '../local-operations/work-beam-visual';
+import { salvageWorkInRange } from '../../systems/salvage/salvage-work-navigation';
 function fractional(value: number): number {
   return value - Math.floor(value);
 }
@@ -17,7 +18,7 @@ export function drawPlayerSalvageWorkEffect(
 ): void {
   if (model.phase !== 'stripping' && model.phase !== 'extracting-component') return;
   const wreck = model.wrecks.find((entry) => entry.isWorkTarget);
-  if (!wreck) return;
+  if (!wreck || !salvageWorkInRange(model.ship.position, wreck)) return;
   drawSalvageWorkEffect(
     context,
     camera,

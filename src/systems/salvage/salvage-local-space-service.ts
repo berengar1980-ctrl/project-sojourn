@@ -6,23 +6,23 @@ import {
   clampPoint,
   createInitialSalvageShip,
   distressDiagnosisInRange,
+  findSalvageWreck,
   planSalvageRoute,
-  reviewSalvageTrafficRoute,
+  reviewSalvageNavigation,
+  salvageApproachInRange,
   salvageTrafficSolids,
   salvageWorkInRange,
   workPoint,
 } from './salvage-work-navigation';
-import {
-  advanceSalvageContainerDrift,
-  resolveSalvageShieldContacts,
-} from './salvage-container-motion';
+import { advanceSalvageLocalMotion, resolveSalvageLocalShipContacts } from './salvage-local-motion';
 import { applySalvageShieldContact } from './salvage-shield-contact';
 import { advanceSalvageLongRangeScan } from './salvage-field-scan';
 import {
   INSPECTION_SECONDS,
   DISTRESS_DIAGNOSIS_SECONDS,
-  salvageWorkCycleSeconds,
-  salvageOperationProgress,
+  advanceSalvageCycleProgress,
+  salvageComponentCycleComplete,
+  salvageOperationProgressForCrew,
 } from './salvage-operation-progress';
 import { createLocalSpaceShipSystems } from '../local-space/local-space-ship-systems';
 import type {
@@ -39,7 +39,6 @@ import { createSalvageEventController } from './salvage-event-service';
 import { createSalvageFieldService, type SalvageFieldService } from './salvage-field-service';
 
 export { DISTRESS_DIAGNOSIS_SECONDS } from './salvage-operation-progress';
-const COMPONENT_CYCLE_MULTIPLIER = 1.45;
 
 type ApproachPurpose = 'inspect' | 'diagnose' | 'strip' | 'component';
 
@@ -95,11 +94,11 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       navigationTarget: this.navigationTarget,
       navigationRoute: this.navigationRoute,
       phase: this.phase,
-      operationProgress: salvageOperationProgress(
+      operationProgress: salvageOperationProgressForCrew(
         this.phase,
         this.elapsed,
-        this.salvageCycleSeconds(),
-        this.componentCycleSeconds()
+        this.options.setup.cycleSeconds,
+        this.options.crewSkill
       ),
       longRangeScanProgress:
         this.longRangeScanElapsed === null ? null : Math.min(1, this.longRangeScanElapsed / 5),
@@ -125,7 +124,8 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   selectWreck(wreckId: string | null): SalvageLocalSpaceSnapshot {
-    if (wreckId !== null && !this.findWreck(wreckId)) return this.getSnapshot();
+    if (wreckId !== null && !findSalvageWreck(this.options.field, wreckId))
+      return this.getSnapshot();
     const diagnosing = this.approachPurpose === 'diagnose' || this.phase === 'diagnosing';
     if (wreckId !== this.workTargetId && diagnosing) this.cancelOperation();
     this.selectedWreckId = wreckId;
@@ -160,7 +160,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   startInspect(wreckId: string): SalvageLocalSpaceSnapshot {
-    const wreck = this.findWreck(wreckId);
+    const wreck = findSalvageWreck(this.options.field, wreckId);
     if (!wreck) return this.getSnapshot();
     this.selectedWreckId = wreckId;
     this.workTargetId = wreckId;
@@ -171,7 +171,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   startDistressDiagnosis(wreckId: string): SalvageLocalSpaceSnapshot {
-    const wreck = this.findWreck(wreckId);
+    const wreck = findSalvageWreck(this.options.field, wreckId);
     if (
       !wreck?.id.startsWith('event-wreck-salvage-distress-') ||
       wreckId !== this.selectedWreckId ||
@@ -189,7 +189,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   startStrip(wreckId: string, resourceId: EconomyResourceId): SalvageLocalSpaceSnapshot {
-    const wreck = this.findWreck(wreckId);
+    const wreck = findSalvageWreck(this.options.field, wreckId);
     if (!wreck?.inspected || !this.options.setup.available || this.events.blocked) {
       return this.getSnapshot();
     }
@@ -206,7 +206,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   startComponentRecovery(wreckId: string): SalvageLocalSpaceSnapshot {
-    const wreck = this.findWreck(wreckId);
+    const wreck = findSalvageWreck(this.options.field, wreckId);
     if (
       !wreck?.inspected ||
       wreck.componentStatus !== 'available' ||
@@ -225,7 +225,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
 
   resolveSalvageEvent(choiceId: string): SalvageLocalSpaceSnapshot['lastEventResolution'] {
     const pending = this.events.pending;
-    const wreck = this.findWreck(pending?.wreckId ?? null);
+    const wreck = findSalvageWreck(this.options.field, pending?.wreckId ?? null);
     if (!pending || !wreck) return null;
     const resolved = this.events.resolve(wreck, choiceId);
     if (!resolved) return null;
@@ -263,8 +263,6 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   tick(deltaSeconds: number, combatOwnsBodies?: boolean): SalvageLocalSpaceSnapshot {
-    // Preserve real elapsed gameplay time on frames slower than 20 fps.
-    // Previously frames above 50 ms were discarded and everything ran in slow motion.
     let remaining = Math.max(0, Math.min(0.15, deltaSeconds));
     while (remaining > 0.000001) {
       const delta = Math.min(0.05, remaining);
@@ -280,7 +278,15 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
         this.options.sensorModifier ?? 1,
         this.options.sensorCrewSkill ?? this.options.crewSkill
       );
-      if (!combatOwnsBodies) advanceSalvageContainerDrift(this.options.field, delta);
+      advanceSalvageLocalMotion(
+        this.options.field,
+        this.ship,
+        this.phase,
+        this.workTargetId,
+        delta,
+        this.options.flightPerformance,
+        combatOwnsBodies === true
+      );
       if (this.phase === 'navigating' || this.phase === 'approaching') {
         this.updateRoute(delta);
       } else if (this.phase === 'inspecting') {
@@ -292,29 +298,15 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       } else if (this.phase === 'extracting-component') {
         this.updateComponentRecovery(delta);
       }
-      if (this.options.hardpoints && this.options.shipLengthMeters) {
-        for (const collision of resolveSalvageShieldContacts(
-          this.options.field,
-          this.ship,
-          this.options.hardpoints,
-          this.options.shipLengthMeters
-        )) {
-          this.collisionShields?.applyCollision(collision);
-        }
-      }
+      resolveSalvageLocalShipContacts(
+        this.options.field,
+        this.ship,
+        this.options.hardpoints,
+        this.options.shipLengthMeters,
+        this.collisionShields
+      );
     }
     return this.getSnapshot();
-  }
-
-  private findWreck(wreckId: string | null): SalvageWreck | null {
-    if (!wreckId) return null;
-    return this.options.field.wrecks.find((wreck) => wreck.id === wreckId) ?? null;
-  }
-
-  private withinApproachRange(wreck: SalvageWreck): boolean {
-    return this.approachPurpose === 'diagnose'
-      ? distressDiagnosisInRange(this.ship.position, wreck)
-      : salvageWorkInRange(this.ship.position, wreck);
   }
 
   private beginApproach(wreck: SalvageWreck, purpose: ApproachPurpose): void {
@@ -345,13 +337,16 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     this.trafficReviewElapsed += deltaSeconds;
     if (this.trafficReviewElapsed < 0.65) return;
     this.trafficReviewElapsed = 0;
-    const result = reviewSalvageTrafficRoute(
+    const result = reviewSalvageNavigation(
       this.options.field,
-      this.ship.position,
+      this.ship,
+      this.phase,
+      this.workTargetId,
       this.navigationRoute,
       this.routeIndex,
       this.options.shipLengthMeters ?? 70
     );
+    this.navigationTarget = result.target ?? this.navigationTarget;
     this.navigationRoute = result.route;
     this.routeIndex = result.index;
   }
@@ -384,8 +379,11 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.finishIdle();
       return;
     }
-    const target = this.findWreck(this.workTargetId);
-    if (target && !this.withinApproachRange(target)) {
+    const target = findSalvageWreck(this.options.field, this.workTargetId);
+    if (
+      target &&
+      !salvageApproachInRange(this.ship.position, target, this.approachPurpose === 'diagnose')
+    ) {
       this.beginApproach(target, this.approachPurpose ?? 'inspect');
       return;
     }
@@ -404,17 +402,18 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   private updateInspection(deltaSeconds: number): void {
+    const target = findSalvageWreck(this.options.field, this.workTargetId);
+    if (!target) return this.finishIdle();
+    if (!salvageWorkInRange(this.ship.position, target)) return;
     this.elapsed += deltaSeconds;
     if (this.elapsed < INSPECTION_SECONDS) return;
-    if (this.workTargetId) {
-      const wreck = this.salvage.inspectWreck(this.workTargetId);
-      if (wreck) this.events.inspect(wreck);
-    }
+    const wreck = this.salvage.inspectWreck(target.id);
+    if (wreck) this.events.inspect(wreck);
     this.finishIdle();
   }
 
   private updateDiagnosis(deltaSeconds: number): void {
-    const target = this.findWreck(this.workTargetId);
+    const target = findSalvageWreck(this.options.field, this.workTargetId);
     if (!target) return this.finishIdle();
     if (!distressDiagnosisInRange(this.ship.position, target)) {
       this.beginApproach(target, 'diagnose');
@@ -434,12 +433,18 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   private updateStripping(deltaSeconds: number): void {
-    const cycleSeconds = this.salvageCycleSeconds();
-    this.elapsed += deltaSeconds;
-    if (this.elapsed < cycleSeconds) return;
-    this.elapsed -= cycleSeconds;
+    const target = findSalvageWreck(this.options.field, this.workTargetId);
+    if (!target || !this.activeResourceId) return this.finishIdle();
+    if (!salvageWorkInRange(this.ship.position, target)) return;
+    const cycle = advanceSalvageCycleProgress(
+      this.elapsed,
+      deltaSeconds,
+      this.options.setup.cycleSeconds,
+      this.options.crewSkill
+    );
+    this.elapsed = cycle.elapsed;
+    if (!cycle.completed) return;
     if (!this.workTargetId || !this.activeResourceId) return this.finishIdle();
-
     const result = this.salvage.recoverResource(this.workTargetId, this.activeResourceId);
     if (!result) return this.finishIdle();
     this.lastRecovery = result;
@@ -455,8 +460,18 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   private updateComponentRecovery(deltaSeconds: number): void {
+    const target = findSalvageWreck(this.options.field, this.workTargetId);
+    if (!target) return this.finishIdle();
+    if (!salvageWorkInRange(this.ship.position, target)) return;
     this.elapsed += deltaSeconds;
-    if (this.elapsed < this.componentCycleSeconds()) return;
+    if (
+      !salvageComponentCycleComplete(
+        this.elapsed,
+        this.options.setup.cycleSeconds,
+        this.options.crewSkill
+      )
+    )
+      return;
     if (!this.workTargetId) return this.finishIdle();
 
     const result = this.salvage.recoverComponent(this.workTargetId);
@@ -465,14 +480,6 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.componentRecoverySerial += 1;
     }
     this.finishIdle();
-  }
-
-  private salvageCycleSeconds(): number {
-    return salvageWorkCycleSeconds(this.options.setup.cycleSeconds, this.options.crewSkill);
-  }
-
-  private componentCycleSeconds(): number {
-    return Math.max(2.5, this.salvageCycleSeconds() * COMPONENT_CYCLE_MULTIPLIER);
   }
 
   private finishIdle(): void {
@@ -488,8 +495,5 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 }
 
-export function createSalvageLocalSpaceService(
-  options: SalvageRuntimeOptions
-): SalvageLocalSpaceService {
-  return new SalvageLocalSpaceRuntime(options);
-}
+const create = (options: SalvageRuntimeOptions) => new SalvageLocalSpaceRuntime(options);
+export { create as createSalvageLocalSpaceService };

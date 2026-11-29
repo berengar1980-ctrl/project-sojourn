@@ -190,6 +190,56 @@ function field() {
   );
 }
 
+{
+  const npc = salvager('salvager-drifting-work-point', 'safe');
+  const salvageField = field();
+  const service = localSalvage.createNpcLocalSalvageService({
+    locationId: 'wreck-field',
+    field: salvageField,
+    salvagers: [npc],
+    resolveLocalCollisions: false,
+    recover: () => 0,
+    depart: () => false,
+  });
+  for (let step = 0; step < 5000 && service.ships[0]?.phase !== 'scanning'; step += 1) {
+    service.tick(0.08);
+  }
+  const worker = service.ships[0];
+  assert.equal(worker?.phase, 'scanning', 'NPC must reach work range before inspecting');
+  const progressBeforeDrift = worker.scanProgress;
+  const originalWreckPosition = { ...salvageField.wrecks[0].position };
+  salvageField.wrecks[0].position = {
+    x: worker.position.x < 500 ? 850 : 150,
+    y: worker.position.y < 400 ? 650 : 150,
+  };
+  service.tick(0.08);
+  assert.equal(
+    worker.scanProgress,
+    progressBeforeDrift,
+    'inspection pauses while the NPC is outside the moving wreck work range'
+  );
+  assert(
+    Math.hypot(worker.velocity.x, worker.velocity.y) > 0,
+    'NPC uses powered flight to follow the wreck instead of snapping its velocity to zero'
+  );
+  salvageField.wrecks[0].position = originalWreckPosition;
+  for (let step = 0; step < 500 && worker.phase !== 'salvaging'; step += 1) service.tick(0.08);
+  assert.equal(
+    salvageField.wrecks[0].inspected,
+    true,
+    'inspection resumes after work range is restored'
+  );
+  assert.equal(worker.phase, 'salvaging');
+  const workBeforeDrift = worker.workAccumulator;
+  salvageField.wrecks[0].position = {
+    x: worker.position.x < 500 ? 850 : 150,
+    y: worker.position.y < 400 ? 650 : 150,
+  };
+  service.tick(0.08);
+  assert.equal(worker.salvageActive, false, 'salvage beam stops outside physical work range');
+  assert.equal(worker.workAccumulator, workBeforeDrift, 'resource cycle pauses outside work range');
+}
+
 const minerSource = readModuleSource(root, 'src/systems/npcs/npc-local-mining-service.ts');
 const salvageSource = fs.readFileSync(
   path.join(root, 'src/systems/npcs/npc-local-salvage-service.ts'),

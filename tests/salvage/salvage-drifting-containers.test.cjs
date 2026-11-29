@@ -293,6 +293,7 @@ assert(
   'navigation must use asteroid collision bodies'
 );
 const physicsSource = readModuleSource(root, 'src/systems/salvage/salvage-container-motion.ts');
+const localMotion = readModuleSource(root, 'src/systems/salvage/salvage-local-motion.ts');
 const fieldCombat = readModuleSource(root, 'src/systems/combat/field-combat-arena.ts');
 assert(
   physicsSource.includes('...(field.debris ?? [])') &&
@@ -301,7 +302,8 @@ assert(
   'decorative scrap must collide but only large sections may block routing'
 );
 assert(
-  localService.includes('this.collisionShields?.applyCollision(collision)'),
+  localService.includes('resolveSalvageLocalShipContacts') &&
+    localMotion.includes('shields.applyCollision(collision)'),
   'player collisions must produce visible shield impacts'
 );
 assert(

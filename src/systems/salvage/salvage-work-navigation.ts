@@ -1,8 +1,16 @@
 import type { WorldPoint } from '../../core/world-types';
 import type { LocalShipState } from '../../core/local-space-types';
 import { seededLocalGate } from '../../core/local-space-exit';
-import type { SalvageField, SalvageWreck } from '../../core/salvage-types';
+import type { SalvageField, SalvageLocalPhase, SalvageWreck } from '../../core/salvage-types';
 import { planPointRoute, type RouteObstacle } from '../local-space/local-space-navigation';
+import type { PhysicalShipState } from '../../core/physical-ship-state';
+import {
+  shipFlightBounds,
+  turnShipTowardHeading,
+  type ShipFlightBounds,
+  type ShipFlightPerformance,
+} from '../../core/ship-flight-physics';
+import { advancePositionKeeping } from '../local-space/local-space-station-keeping';
 import { withinWorkRange, workPointFromDirection } from '../local-space/local-space-work-geometry';
 import { salvageFieldPhysicsBodies } from './salvage-container-motion';
 import {
@@ -30,12 +38,104 @@ export function workPoint(ship: LocalShipState, wreck: SalvageWreck): WorldPoint
   return workPointFromDirection(wreck.position, wreck.radius, standoff, { x: dx, y: dy });
 }
 
-export function salvageWorkInRange(ship: WorldPoint, wreck: SalvageWreck): boolean {
-  return withinWorkRange(ship, wreck.position, wreck.radius, WORK_STANDOFF, 6);
+export function salvageWorkInRange(
+  ship: WorldPoint,
+  wreck: Pick<SalvageWreck, 'position' | 'radius'>
+): boolean {
+  return withinWorkRange(ship, wreck.position, wreck.radius, WORK_STANDOFF, 12);
 }
 
-export function distressDiagnosisInRange(ship: WorldPoint, wreck: SalvageWreck): boolean {
+export function distressDiagnosisInRange(
+  ship: WorldPoint,
+  wreck: Pick<SalvageWreck, 'position' | 'radius'>
+): boolean {
   return withinWorkRange(ship, wreck.position, wreck.radius, DISTRESS_DIAGNOSIS_STANDOFF, 6);
+}
+
+/** Shared low-speed physical hold for player and NPC salvage work. */
+export function advanceSalvageWorkStationKeeping(
+  ship: PhysicalShipState,
+  hold: WorldPoint,
+  target: WorldPoint,
+  deltaSeconds: number,
+  performance: ShipFlightPerformance | undefined,
+  bounds: ShipFlightBounds
+): void {
+  turnShipTowardHeading(
+    ship,
+    Math.atan2(target.y - ship.position.y, target.x - ship.position.x),
+    performance?.turnRateRadiansPerSecond ?? 0.4,
+    deltaSeconds
+  );
+  advancePositionKeeping(ship, hold, deltaSeconds, performance, 8, 0.4, bounds);
+}
+
+export function advanceSalvageWorkPosition(
+  phase: string,
+  ship: LocalShipState,
+  wreck: SalvageWreck,
+  deltaSeconds: number,
+  performance: ShipFlightPerformance | undefined,
+  bounds: ShipFlightBounds
+): void {
+  if (!['inspecting', 'diagnosing', 'stripping', 'extracting-component'].includes(phase)) return;
+  advanceSalvageWorkStationKeeping(
+    ship,
+    workPoint(ship, wreck),
+    wreck.position,
+    deltaSeconds,
+    performance,
+    bounds
+  );
+}
+
+export function advanceSalvageFieldWorkPosition(
+  phase: string,
+  workTargetId: string | null,
+  field: SalvageField,
+  ship: LocalShipState,
+  deltaSeconds: number,
+  performance: ShipFlightPerformance | undefined,
+  combatOwnsBodies: boolean
+): void {
+  if (combatOwnsBodies || !workTargetId) return;
+  const wreck = field.wrecks.find((entry) => entry.id === workTargetId);
+  if (!wreck) return;
+  advanceSalvageWorkPosition(
+    phase,
+    ship,
+    wreck,
+    deltaSeconds,
+    performance,
+    shipFlightBounds(field.width, field.height)
+  );
+}
+
+export function salvageApproachInRange(
+  ship: WorldPoint,
+  wreck: SalvageWreck,
+  diagnosing: boolean
+): boolean {
+  return diagnosing ? distressDiagnosisInRange(ship, wreck) : salvageWorkInRange(ship, wreck);
+}
+
+export function findSalvageWreck(field: SalvageField, wreckId: string | null): SalvageWreck | null {
+  return wreckId ? (field.wrecks.find((wreck) => wreck.id === wreckId) ?? null) : null;
+}
+
+export function movingSalvageWorkDestination(
+  field: SalvageField,
+  ship: LocalShipState,
+  wreckId: string | null,
+  route: readonly WorldPoint[]
+): WorldPoint | null {
+  const wreck = findSalvageWreck(field, wreckId);
+  const endpoint = route[route.length - 1];
+  if (!wreck || !endpoint) return null;
+  const destination = clampPoint(workPoint(ship, wreck), field.width, field.height);
+  return Math.hypot(destination.x - endpoint.x, destination.y - endpoint.y) > 12
+    ? destination
+    : null;
 }
 
 function salvageRouteBodies(field: SalvageField): RouteObstacle[] {
@@ -149,6 +249,38 @@ export function reviewSalvageTrafficRoute(
     index,
     fieldTrafficObstacles(field, 'player')
   );
+}
+
+export function reviewSalvageNavigation(
+  field: SalvageField,
+  ship: LocalShipState,
+  phase: SalvageLocalPhase,
+  wreckId: string | null,
+  route: readonly WorldPoint[],
+  index: number,
+  shipLengthMeters: number
+): {
+  readonly route: readonly WorldPoint[];
+  readonly index: number;
+  readonly target?: WorldPoint;
+} {
+  if (phase === 'approaching') {
+    const destination = movingSalvageWorkDestination(field, ship, wreckId, route);
+    if (destination) {
+      return {
+        route: planSalvageRoute(
+          field,
+          ship.position,
+          destination,
+          shipLengthMeters,
+          wreckId ?? undefined
+        ),
+        index: 1,
+        target: destination,
+      };
+    }
+  }
+  return reviewSalvageTrafficRoute(field, ship.position, route, index, shipLengthMeters);
 }
 
 export function createInitialSalvageShip(field: SalvageField): LocalShipState {

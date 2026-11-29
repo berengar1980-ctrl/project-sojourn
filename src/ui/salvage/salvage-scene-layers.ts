@@ -14,6 +14,7 @@ import {
 } from '../local-space/local-security-drone-visual';
 import { drawLocalNpcCombatEffects } from '../local-space/local-space-npc-combat-effects';
 import { drawSalvageWorkEffect } from './salvage-work-effect-renderer';
+import { salvageWorkInRange } from '../../systems/salvage/salvage-work-navigation';
 import type {
   SalvageNpcShipView,
   SalvageSpaceViewModel,
@@ -188,15 +189,16 @@ export abstract class SalvageSceneLayers {
       : null;
     if (!wreck) return;
     if (npc.phase === 'scanning') {
-      this.drawNpcScan(
-        point,
-        wreck.position,
-        wreck.radius,
-        width,
-        height,
-        npc.scanProgress,
-        timeSeconds
-      );
+      if (salvageWorkInRange(npc.position, wreck))
+        this.drawNpcScan(
+          point,
+          wreck.position,
+          wreck.radius,
+          width,
+          height,
+          npc.scanProgress,
+          timeSeconds
+        );
     } else if (npc.salvageActive) {
       drawSalvageWorkEffect(
         this.context,

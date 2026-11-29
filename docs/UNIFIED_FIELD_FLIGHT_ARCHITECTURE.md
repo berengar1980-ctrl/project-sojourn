@@ -385,7 +385,7 @@ Checkpoint und Restore mit bestehender Persistenzarchitektur.
 
 ### F08 – Lokale Arbeit, Traktor, Andocken und Darstellung
 
-- [ ] F08 Gemeinsame lokale Arbeit und Darstellung
+- [x] F08 Gemeinsame lokale Arbeit und Darstellung
 
 Mining und Bergung: Spieler/NPC teilen physische Anfahrt, Scanzeit und
 Reichweiten, Arbeitsposition, Stationshaltung, Werkzeug-/Crew-Berechnung,
@@ -980,8 +980,10 @@ Mining und Bergung benutzen außerdem dieselbe `PvPMapCamera` und denselben
 Zoomfaktor. Der Ersteinstieg zentriert jetzt beide Szenen mit
 `centerLocalFieldCamera` auf das Spielerschiff, nachdem die Feldgröße eingepasst
 wurde. Ein neuer Regressionstest prüft mehrere unterschiedliche Weltpositionen
-und beide Szenenpfade. Weitere Startausschnitte nach unterschiedlichen
-Ereignis- oder Combat-Rückkehrpfaden bleiben im F08-Darstellungsvergleich offen.
+und beide Szenenpfade. Nach Combat-Rückkehr wird die lokale Szene neu aufgebaut;
+ihr Renderer zentriert den ersten Ausschnitt auf die aktuelle Spielerposition.
+Der Kamera-Regressionstest deckt beide lokalen Szenen ab, der Feld-Rückkehrtest
+erhält den aktuellen Zustand.
 
 Nächster Darstellungsabgleich: normale Mining- und Bergungsszenen delegieren
 NPC-Auswahlringe und Namenszüge an `field-ship-annotations.ts`. Damit sind
@@ -1088,3 +1090,27 @@ liefern weiterhin ihre jeweils eigene Kamera-Projektion und Maßstabsberechnung;
 Rumpfbreite, Bildseitenverhältnis und Heading werden anschließend gemeinsam
 abgeleitet. Der minimale Aspect-Floor und die spezielle Drohnenbreite bleiben
 Combat-Regeln.
+
+NPC-Bergungsschiffe halten ihre Arbeitsposition nun mit der gemeinsamen
+beschleunigungsbegrenzten Flugsteuerung an einem bewegten Wrack. Arbeitsabstand,
+Scanfortschritt und Ressourcenzyklus pausieren außerhalb der gemeinsamen
+Bergungsreichweite und setzen bei Rückkehr fort. Das Arbeitsziel verwendet den
+Spieler-Standoff von 105 m; bisheriges abruptes Geschwindigkeits-Nullsetzen ist
+entfernt. Auch die Spieler-Inspektion, Ressourcen- und Komponentenbergung
+zählen Fortschritt nur innerhalb der Reichweite; Strahlvisuals enden dort
+ebenfalls. Tests decken Drift, Nachführen, Pausieren und Fortsetzen ab.
+
+Die Spieler-Bergung führt Anflugrouten jetzt regelmäßig auf die aktuelle
+Arbeitsposition eines driftenden Wracks nach. Damit verfolgen Route und
+beschleunigungsbegrenzte Stationshaltung dasselbe bewegte Ziel; vorher konnte
+die Route am alten Wrackpunkt enden und der Arbeitszyklus dauerhaft pausieren.
+Die gemeinsame Bergungsreichweite berücksichtigt die dabei entstehende kleine
+Regelabweichung, ohne den Arbeitsabstand von 105 m zu ändern.
+
+F08-Abnahme: Spieler/NPC-Mining und -Bergung teilen jetzt Geometrie,
+Arbeitsreichweite, Zyklen und Crew-/Ertragsberechnung; Bergungsanflug und
+Stationshaltung folgen driftenden Wracks. Tether-Geometrie/-Constraints und
+Schiffs-, Scan-, Arbeitsstrahl-, Auswahl-, Kamera- und Zoomdarstellung sind
+für normale lokale Felder sowie Combat auf gemeinsame Produktionspfade
+abgeglichen. `npm run check:quick` besteht mit 417/417 Tests; `npm run build`
+besteht. Offen bleibt die bereits bekannte Warnung zum großen JS-Bundle.

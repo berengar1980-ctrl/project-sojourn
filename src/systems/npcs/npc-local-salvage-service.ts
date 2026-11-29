@@ -25,7 +25,11 @@ import { seededLocalGate } from '../../core/local-space-exit';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { SalvageWreck } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
-import { shipFlightBounds, turnShipTowardHeading } from '../../core/ship-flight-physics';
+import { shipFlightBounds } from '../../core/ship-flight-physics';
+import {
+  advanceSalvageWorkStationKeeping,
+  salvageWorkInRange,
+} from '../salvage/salvage-work-navigation';
 import { createSalvageEventController } from '../salvage/salvage-event-service';
 import { INSPECTION_SECONDS } from '../salvage/salvage-operation-progress';
 import { createSalvageFieldService } from '../salvage/salvage-field-service';
@@ -295,7 +299,6 @@ class LocalSalvageService implements NpcLocalSalvageService {
       )
     ) {
       ship.phase = 'scanning';
-      ship.velocity = { x: 0, y: 0 };
       ship.scanProgress = 0;
     }
     return;
@@ -310,13 +313,9 @@ class LocalSalvageService implements NpcLocalSalvageService {
       this.beginExit(ship);
       return;
     }
-    turnShipTowardHeading(
-      ship,
-      Math.atan2(wreck.position.y - ship.position.y, wreck.position.x - ship.position.x),
-      localNpcFlightPerformance(npc, FLIGHT_SPEED).turnRateRadiansPerSecond,
-      dt
-    );
-    if (!advanceWorkerScan(ship, dt, INSPECTION_SECONDS)) return;
+    this.holdAtWorkPoint(ship, npc, wreck, dt);
+    if (!salvageWorkInRange(ship.position, wreck)) return;
+    if (!advanceWorkerScan(ship, dt, INSPECTION_SECONDS, true)) return;
     wreck.inspected = true;
     wreck.scanLevel = 'analyzed';
     if (this.options.registerWreck && !this.options.registerWreck(npc, wreck)) {
@@ -340,14 +339,9 @@ class LocalSalvageService implements NpcLocalSalvageService {
       this.beginExit(ship);
       return;
     }
-    ship.velocity = { x: 0, y: 0 };
-    ship.salvageActive = true;
-    turnShipTowardHeading(
-      ship,
-      Math.atan2(wreck.position.y - ship.position.y, wreck.position.x - ship.position.x),
-      localNpcFlightPerformance(npc, FLIGHT_SPEED).turnRateRadiansPerSecond,
-      dt
-    );
+    this.holdAtWorkPoint(ship, npc, wreck, dt);
+    ship.salvageActive = salvageWorkInRange(ship.position, wreck);
+    if (!ship.salvageActive) return;
     ship.workAccumulator += dt;
     if (ship.workAccumulator < 0) return;
     const cycleSeconds = salvageWorkerCycleSeconds(npc);
@@ -356,6 +350,22 @@ class LocalSalvageService implements NpcLocalSalvageService {
       this.recover(ship, npc, wreck);
     }
     return;
+  };
+  private holdAtWorkPoint = (
+    ship: LocalNpcSalvagerState,
+    npc: SectorNpcState,
+    wreck: SalvageWreck,
+    dt: number
+  ): void => {
+    const performance = localNpcFlightPerformance(npc, FLIGHT_SPEED);
+    advanceSalvageWorkStationKeeping(
+      ship,
+      workPoint(npc.id, wreck),
+      wreck.position,
+      dt,
+      performance,
+      shipFlightBounds(this.options.field.width, this.options.field.height)
+    );
   };
   tick = (deltaSeconds: number, combatantId?: string, skipPlayer = false): void => {
     const dt = workerStepSeconds(deltaSeconds);
