@@ -25,6 +25,7 @@ import {
 
 export interface SalvagePirateResponseOptions {
   readonly field: SalvageField;
+  readonly allowOutOfRegionPirates?: boolean;
   readonly drone: AsteroidSecurityDrone;
   readonly pirates: LocalPirateTraffic;
   readonly sectorNpcs: readonly SectorNpcState[];
@@ -237,7 +238,7 @@ export function advanceSalvagePirateResponse(options: SalvagePirateResponseOptio
       localArmedTraffic(npc) &&
       npc.locationId === options.field.sourceLocationId &&
       npc.hullHp > 0 &&
-      (!location || pirateHuntAllowedAt(npc, location))
+      (options.allowOutOfRegionPirates || !location || pirateHuntAllowedAt(npc, location))
   );
   options.pirates.reconcile(livePirates, undefined, fieldTrafficProvider(options.field));
   const combatants = mirrorSalvageDuels(options);

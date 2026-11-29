@@ -188,6 +188,8 @@ for (const map of ['asteroid_field', 'scrap_field']) {
     { group: 'pirates-red', initial: 1, joining: 0, afterSeconds: 0 },
   ];
   const config = { map, incident: 'none', ships: createFleetScenarioRoster(stagedGroups, map) };
+  config.ships.find((ship) => ship.id === 'pirates-yellow-1').draft.campaignNpcId = 'pirate-02';
+  config.ships.find((ship) => ship.id === 'pirates-red-1').draft.campaignNpcId = 'pirate-06';
   const session = prepareFleetField(config, 4321);
   const prepare = session.exercise.prepare;
   let ctx;
@@ -244,6 +246,14 @@ for (const map of ['asteroid_field', 'scrap_field']) {
     mining
       ? ctx.economy.localPirates.get(session.location.id).body(id)
       : ctx.state.salvageScene.body(id);
+  assert(
+    body('pirates-yellow-1'),
+    'test-started reaver stays present outside its campaign danger zone on ' + map
+  );
+  assert(
+    body('pirates-red-1'),
+    'test-started marauder stays present outside its campaign danger zone on ' + map
+  );
   const escort = 'security-drone:' + session.location.id + ':escort-2';
   assert(body(escort), 'scheduled second drone has a physical field body');
   assert(body('npc-2'), 'campaign field simulates the freighter');

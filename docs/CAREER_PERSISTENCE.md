@@ -1754,3 +1754,10 @@ Snapshot noch Simulationswerte; während der Pause werden Simulationsschritte
 ausgelassen, Eingaben und Szenendarstellung bleiben aktiv. PvP-Kartenvorgaben
 sind flüchtige Test-Lobby-Auswahlen. Es entstehen keine neuen Speicherfelder,
 Checkpoints oder Save-Migrationen.
+
+## FleetCombat-Piratenauswahl im Testlabor
+
+Die explizit konfigurierten FleetCombat-Testpiraten bleiben unabhängig von der
+Gefahrenstufe der Testkarte aktiv. Die Ausnahme gilt nur für das temporäre
+Testfeld; NPC-, Kampf- und Career-Snapshots sowie das Save-Schema ändern sich
+nicht.

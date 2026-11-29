@@ -212,7 +212,6 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
 function fieldDuels(options: SalvageSceneOptions) {
   return options.getFieldDuels?.() ?? options.getNpcCombats?.() ?? [];
 }
-
 function tickSalvageTraffic(
   context: SalvageSceneRuntime,
   deltaSeconds: number,
@@ -233,6 +232,7 @@ function tickSalvageTraffic(
   }
   advanceSalvagePirateResponse({
     field: context.field,
+    allowOutOfRegionPirates: Boolean(options.spawnPositions),
     drone: context.drone,
     pirates: context.pirates,
     sectorNpcs: options.sectorNpcs,

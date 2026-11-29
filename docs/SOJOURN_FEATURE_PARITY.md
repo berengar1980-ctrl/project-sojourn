@@ -2403,3 +2403,11 @@ Eingaben und Szenendarstellung bleiben aktiv. Leertaste und Konsolen-Schalter
 teilen denselben Pausezustand. Die PvP-Duell-Lobby startet mit dem dichten
 Asteroidenfeld. Es werden keine neuen Funktionen der historischen
 Voidbound-Paritätsliste beansprucht.
+
+## Review-Log (2026-11-29): FleetCombat-Piraten im Testlabor
+
+**Keine Statusänderung** an den historischen 241 Voidbound-Feature-IDs.
+Ausgewählte Piraten erscheinen im FleetCombat-Testfeld auch dann, wenn ihre
+Klasse in der gewählten Karte der normalen Regions-Gefahrenregel widerspricht.
+Die Ausnahme gilt nur für das temporäre Testfeld; die Weltregel bleibt
+unverändert.
