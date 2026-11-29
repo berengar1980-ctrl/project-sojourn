@@ -120,6 +120,7 @@ export function createFleetTestLobby(
     'Der Spieler ist immer dabei. Konfiguriere zivile NPCs, beide Piratengruppen ' +
     'und Sicherheitsdrohnen für den Start oder für ein zeitversetztes Eingreifen.';
   const map = labeledSelect('Kampfkarte', DUEL_MAPS);
+  map.control.value = 'asteroid_field';
   const incident = labeledSelect('Konflikt zwischen Spieler und NPCs', [
     { id: 'none', title: 'Keiner · neutral bis zum Angriff' },
     { id: 'player-attacks-npc', title: 'Spieler greift NPC an · Drohnen helfen NPC' },

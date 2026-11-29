@@ -79,3 +79,32 @@ export function tickControllerScene(context: ControllerRuntimeContext, deltaSeco
       measurePerformance('scene.local.panel', () => state.panels.local?.update(model));
     });
 }
+
+/** Refresh only the visible scene while the simulation clock is stopped. */
+export function refreshPausedControllerScene(context: ControllerRuntimeContext): void {
+  const { state } = context;
+  if (state.mode === 'combat') {
+    if (shouldUpdate(lastCombatUpdate, context, COMBAT_MAP_MIN_FRAME_MS))
+      measurePerformance('scene.combat.update', () => state.combatPanel?.update());
+    return;
+  }
+  if (state.mode === 'star-map') {
+    if (shouldUpdate(lastStarMapUpdate, context, STAR_MAP_MIN_FRAME_MS))
+      measurePerformance('scene.star.update', () => {
+        const model = measurePerformance('scene.star.model', () => controllerStarModel(context));
+        measurePerformance('scene.star.panel', () => state.panels.star?.update(model));
+      });
+    return;
+  }
+  if (state.mode === 'salvage-space') {
+    state.salvageScene?.refresh();
+    return;
+  }
+  if (state.mode === 'local-space' && state.localSpace) {
+    if (shouldUpdate(lastLocalUpdate, context, LOCAL_MAP_MIN_FRAME_MS))
+      measurePerformance('scene.local.update', () => {
+        const model = measurePerformance('scene.local.model', () => controllerLocalModel(context));
+        measurePerformance('scene.local.panel', () => state.panels.local?.update(model));
+      });
+  }
+}

@@ -2394,3 +2394,20 @@ einen Treffer zulässt; die Fluchtsteuerung dreht dafür nicht zum Gegner.
 Asteroiden-/Wrackwürfe bleiben den vorhandenen Mining-/Bergungsrollen bei
 abgesenkten Schilden vorbehalten. Es werden keine neuen Funktionen der
 historischen Voidbound-Paritätsliste beansprucht.
+
+## Review-Log (2026-11-29): Globale Simulationpause und PvP-Testvorgaben
+
+**Keine Statusänderung** an den historischen 241 Voidbound-Feature-IDs. Die
+Pause hält Simulationsfortschritt in PvP-Duellen sowie im laufenden Spiel an;
+Eingaben und Szenendarstellung bleiben aktiv. Leertaste und Konsolen-Schalter
+teilen denselben Pausezustand. Die PvP-Duell-Lobby startet mit dem dichten
+Asteroidenfeld. Es werden keine neuen Funktionen der historischen
+Voidbound-Paritätsliste beansprucht.
+
+## Review-Log (2026-11-29): FleetCombat-Piraten im Testlabor
+
+**Keine Statusänderung** an den historischen 241 Voidbound-Feature-IDs.
+Ausgewählte Piraten erscheinen im FleetCombat-Testfeld auch dann, wenn ihre
+Klasse in der gewählten Karte der normalen Regions-Gefahrenregel widerspricht.
+Die Ausnahme gilt nur für das temporäre Testfeld; die Weltregel bleibt
+unverändert.

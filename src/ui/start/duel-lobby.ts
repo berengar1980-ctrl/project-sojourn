@@ -239,6 +239,7 @@ function createDuelMapSelector(): { mapLabel: HTMLLabelElement; mapSelect: HTMLS
     option.textContent = map.title;
     mapSelect.append(option);
   }
+  mapSelect.value = 'asteroid_field';
   mapLabel.append(mapSelect);
   // A change of battlefield must never change ship durability. All five maps
   // use the exact same loadout, start shields, hull and combat damage rules.
@@ -306,6 +307,11 @@ export function createDuelLobby(
   actions.append(back, fight);
   shell.append(title, description, mapLabel, actions, cards);
   root.replaceChildren(shell);
+  let simulationPaused = false;
+  const onPauseChange = (event: Event): void => {
+    simulationPaused = (event as CustomEvent<{ paused: boolean }>).detail.paused;
+  };
+  window.addEventListener('sojourn:simulation-pause-change', onPauseChange);
   const destroySettings = mountDuelSettings(onBack);
 
   let activePanel: ReturnType<typeof createFleetNativeCombatPanel> | null = null;
@@ -350,7 +356,7 @@ export function createDuelLobby(
       const dt = Math.min((now - previous) / 1000, 0.08);
       previous = now;
       const simulationStart = performance.now();
-      combat.advance(dt);
+      if (!simulationPaused) combat.advance(dt);
       const renderStart = performance.now();
       activePanel.update();
       recordPerformance('pvp.duel.simulation', renderStart - simulationStart);
@@ -364,6 +370,7 @@ export function createDuelLobby(
   return {
     destroy() {
       canceled = true;
+      window.removeEventListener('sojourn:simulation-pause-change', onPauseChange);
       duelGeneration += 1;
       cancelAnimationFrame(frame);
       activePanel?.destroy();

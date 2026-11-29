@@ -212,7 +212,6 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
 function fieldDuels(options: SalvageSceneOptions) {
   return options.getFieldDuels?.() ?? options.getNpcCombats?.() ?? [];
 }
-
 function tickSalvageTraffic(
   context: SalvageSceneRuntime,
   deltaSeconds: number,
@@ -233,6 +232,7 @@ function tickSalvageTraffic(
   }
   advanceSalvagePirateResponse({
     field: context.field,
+    allowOutOfRegionPirates: Boolean(options.spawnPositions),
     drone: context.drone,
     pirates: context.pirates,
     sectorNpcs: options.sectorNpcs,
@@ -257,6 +257,14 @@ function tickSalvageTraffic(
 
 const lastSalvagePresentation = new WeakMap<SalvageSceneRuntime, number>();
 const SALVAGE_PRESENTATION_INTERVAL_MS = 1000 / 24;
+
+function refreshSalvagePresentation(context: SalvageSceneRuntime): void {
+  const now = performance.now();
+  if (now - (lastSalvagePresentation.get(context) ?? -Infinity) < SALVAGE_PRESENTATION_INTERVAL_MS)
+    return;
+  lastSalvagePresentation.set(context, now);
+  measurePerformance('scene.salvage.presentation', () => refreshSalvageScene(context));
+}
 
 function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): void {
   const { options, service, npcSalvage } = context;
@@ -335,14 +343,7 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
     );
     syncFieldTrafficImpulses(salvageFieldPhysicsBodies(context.field), fieldCombat.arena);
   }
-  const now = performance.now();
-  if (
-    now - (lastSalvagePresentation.get(context) ?? -Infinity) >=
-    SALVAGE_PRESENTATION_INTERVAL_MS
-  ) {
-    lastSalvagePresentation.set(context, now);
-    measurePerformance('scene.salvage.presentation', () => refreshSalvageScene(context));
-  }
+  refreshSalvagePresentation(context);
 }
 
 export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneController {
@@ -486,6 +487,7 @@ function sceneController(context: SalvageSceneRuntime): SalvageSceneController {
     tick(deltaSeconds) {
       tickSalvageScene(context, deltaSeconds);
     },
+    refresh: () => refreshSalvagePresentation(context),
     destroy() {
       detachNpcSalvagePlayer(field);
       options.onLeaveField?.(field);

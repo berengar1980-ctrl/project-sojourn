@@ -86,6 +86,9 @@ export function controllerSettings(
       (() => {
         assertCareerOutsideCombat(context);
         options.onLoadCareer?.();
-      })
+      }),
+    (paused) => {
+      context.state.simulationPaused = paused;
+    }
   );
 }

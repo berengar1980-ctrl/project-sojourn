@@ -42,6 +42,8 @@ function createSettingsShell(): HTMLDivElement {
   shell.innerHTML = `
     <header class="settings-menu__chrome" aria-label="Systemleiste">
       <div class="settings-menu__brand"><strong>SOJOURN</strong><span>SYSTEMKONSOLE</span></div>
+      <button class="settings-menu__pause" type="button" aria-pressed="false"
+        aria-label="Spiel pausieren" title="Simulation pausieren">PAUSE</button>
       <button
         class="settings-menu__toggle"
         type="button"
@@ -190,7 +192,7 @@ function appendProfileIdentity(shell: HTMLDivElement, profile: PlayerProfile): v
   shipName.textContent = profile.shipName;
   labels.append(captainName, shipName);
   identity.append(icon, labels);
-  shell.querySelector('.settings-menu__toggle')?.before(identity);
+  shell.querySelector('.settings-menu__pause')?.before(identity);
 }
 
 function saveCareer(onSaveCareer: (() => void) | undefined, status: HTMLElement): void {
@@ -309,12 +311,58 @@ function bindSettingsAudio(audio: GameAudioService, shell: HTMLDivElement): () =
   };
 }
 
+function bindPauseButton(
+  button: HTMLButtonElement,
+  onPauseChange?: (paused: boolean) => void
+): () => void {
+  let paused = false;
+  const setPaused = (next: boolean): void => {
+    paused = next;
+    button.textContent = paused ? 'FORTSETZEN' : 'PAUSE';
+    button.setAttribute('aria-pressed', String(paused));
+    button.setAttribute('aria-label', paused ? 'Spiel fortsetzen' : 'Spiel pausieren');
+    button.title = paused ? 'Simulation fortsetzen' : 'Simulation pausieren';
+    button.classList.toggle('is-paused', paused);
+    window.dispatchEvent(
+      new CustomEvent('sojourn:simulation-pause-change', { detail: { paused } })
+    );
+    onPauseChange?.(paused);
+  };
+  const onPause = (): void => setPaused(!paused);
+  const onKeyDown = (event: KeyboardEvent): void => {
+    const target = event.target;
+    const typingOrActivatingControl =
+      target instanceof Element &&
+      Boolean(target.closest('input, select, textarea, button, a[href], [contenteditable="true"]'));
+    if (
+      event.code !== 'Space' ||
+      event.repeat ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.defaultPrevented ||
+      typingOrActivatingControl
+    )
+      return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    onPause();
+  };
+  button.addEventListener('click', onPause);
+  window.addEventListener('keydown', onKeyDown, true);
+  return () => {
+    button.removeEventListener('click', onPause);
+    window.removeEventListener('keydown', onKeyDown, true);
+  };
+}
+
 export function createSettingsMenu(
   audio: GameAudioService,
   onReturnToMainMenu: () => void,
   profile?: PlayerProfile,
   onSaveCareer?: () => void,
-  onLoadCareer?: () => void
+  onLoadCareer?: () => void,
+  onPauseChange?: (paused: boolean) => void
 ): SettingsMenu {
   document.querySelector('.settings-menu')?.remove();
 
@@ -322,6 +370,7 @@ export function createSettingsMenu(
   if (profile) appendProfileIdentity(shell, profile);
 
   const toggle = shell.querySelector<HTMLButtonElement>('.settings-menu__toggle')!;
+  const pause = shell.querySelector<HTMLButtonElement>('.settings-menu__pause')!;
   const panel = shell.querySelector<HTMLElement>('.settings-menu__panel')!;
   const backdrop = shell.querySelector<HTMLElement>('.settings-menu__backdrop')!;
   const close = shell.querySelector<HTMLButtonElement>('.settings-menu__close')!;
@@ -335,6 +384,7 @@ export function createSettingsMenu(
   save.disabled = !onSaveCareer;
   load.disabled = !onLoadCareer;
   let detachAudio: (() => void) | null = null;
+  const detachPause = bindPauseButton(pause, onPauseChange);
   let previouslyFocused: HTMLElement | null = null;
   const setOpen = (open: boolean): void => {
     const wasOpen = !panel.hidden;
@@ -395,6 +445,7 @@ export function createSettingsMenu(
   return {
     destroy() {
       detachAudio?.();
+      detachPause();
       toggle.removeEventListener('click', onToggle);
       backdrop.removeEventListener('click', onClose);
       close.removeEventListener('click', onClose);

@@ -96,7 +96,7 @@ export function tickFieldPirates(
     (npc) =>
       localArmedTraffic(npc) &&
       npc.locationId === locationId &&
-      (!location || pirateHuntAllowedAt(npc, location))
+      (context.fieldExerciseSpawns || !location || pirateHuntAllowedAt(npc, location))
   );
   // Keep the active duel defender rendered, even when strategic combat marks
   // it as combatMovement. Other combatants still use normal sector transitions.

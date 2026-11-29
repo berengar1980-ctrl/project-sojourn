@@ -9,6 +9,7 @@ import { fieldWorldFor } from './game-controller-field-world-bridge';
 import { captureSalvageSecurity } from './game-controller-salvage-drone-world';
 import { captureControllerDayElapsed } from './game-controller-events';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
+import type { PlayerProfile } from '../core/player-profile';
 
 /**
  * Capture the services that actually receive gameplay ticks, not a separate
@@ -71,4 +72,14 @@ export function captureControllerCareer(context: ControllerRuntimeContext): Care
     activate() {},
   };
   return captureCareerFullSession(session, narrowsSector);
+}
+
+export function controllerSnapshots(
+  context: ControllerRuntimeContext,
+  profileSnapshot: () => PlayerProfile
+) {
+  return {
+    profileSnapshot,
+    careerSnapshot: () => captureControllerCareer(context),
+  };
 }

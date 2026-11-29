@@ -42,6 +42,8 @@ export interface ControllerRuntimeState {
   readonly playerProfile: PlayerProfile;
   readonly shipOwnership: ShipOwnershipService;
   mode: SceneMode;
+  /** Transient UI state; pausing is not part of the career save. */
+  simulationPaused: boolean;
   readonly panels: ControllerPanels;
   shipSwitcher: ShipTestSwitcher | null;
   localSpace: LocalSpaceService | null;

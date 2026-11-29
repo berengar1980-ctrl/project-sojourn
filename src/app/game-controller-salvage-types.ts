@@ -26,6 +26,7 @@ export interface SalvageSceneController {
   updateSectorEvent(event: SectorSalvageEvent | null): void;
   beginDistressRepair(): void;
   tick(deltaSeconds: number): void;
+  refresh(): void;
   finishCombat(snapshot: StrategicCombatSnapshot): void;
   destroy(): void;
 }

@@ -1745,3 +1745,19 @@ Feuerberechtigung nutzt die bestehenden Waffen-Cooldowns, Reichweiten, Winkel
 und Schussbahnprüfungen; es kommen keine gespeicherten Kampf- oder
 Checkpoint-Felder hinzu. Der industrielle Traktorwurf behält die bestehenden
 Schild- und Rollenbedingungen. Es gibt keine neue Schild- oder Wurf-Persistenz.
+
+## Globale Pause und PvP-Testkarten (PR #415)
+
+Der Pausenstatus ist flüchtige Controller-/UI-Laufzeitsteuerung und wird beim
+Neustart auf „nicht pausiert“ zurückgesetzt. Er verändert weder den Career-
+Snapshot noch Simulationswerte; während der Pause werden Simulationsschritte
+ausgelassen, Eingaben und Szenendarstellung bleiben aktiv. PvP-Kartenvorgaben
+sind flüchtige Test-Lobby-Auswahlen. Es entstehen keine neuen Speicherfelder,
+Checkpoints oder Save-Migrationen.
+
+## FleetCombat-Piratenauswahl im Testlabor
+
+Die explizit konfigurierten FleetCombat-Testpiraten bleiben unabhängig von der
+Gefahrenstufe der Testkarte aktiv. Die Ausnahme gilt nur für das temporäre
+Testfeld; NPC-, Kampf- und Career-Snapshots sowie das Save-Schema ändern sich
+nicht.

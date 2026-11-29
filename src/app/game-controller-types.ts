@@ -34,6 +34,7 @@ export interface GameControllerOptions {
 
 export interface GameController {
   tick(deltaSeconds: number): void;
+  isPaused(): boolean;
   profileSnapshot(): PlayerProfile;
   careerSnapshot(): CareerSnapshot;
   destroy(): void;

@@ -33,7 +33,7 @@ import { createLocalSpacePanel } from '../ui/local-space/local-space-panel';
 import { runSceneZoomTransition } from '../ui/scene-transition';
 import { createControllerEconomy } from './game-controller-economy';
 import { controllerEconomyFromCareer } from './game-controller-career-economy';
-import { captureControllerCareer } from './game-controller-career-capture';
+import { controllerSnapshots } from './game-controller-career-capture';
 import {
   installControllerCareer,
   controllerSettings,
@@ -488,8 +488,8 @@ export function createGameController(options: GameControllerOptions): GameContro
   const menu = controllerSettings(context, options);
   mountInitialScene(context, options);
   return {
-    profileSnapshot: () => snapshotPlayerProfile(state.playerProfile),
-    careerSnapshot: () => captureControllerCareer(context),
+    ...controllerSnapshots(context, () => snapshotPlayerProfile(state.playerProfile)),
+    isPaused: () => state.simulationPaused,
     tick: (deltaSeconds) => tickController(context, deltaSeconds),
     destroy: () => {
       campaignServices.campaigns.destroy();
