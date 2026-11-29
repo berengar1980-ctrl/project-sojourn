@@ -45,6 +45,10 @@ const runtime = {
 maybeLaunchTractorAsteroid(runtime, 'attacker', attacker, defender);
 assert.equal(runtime.thrownAsteroids.length, 0, 'live own shield prohibits tractor throw');
 attacker.shieldHp = 0;
+attacker.setup.tractorCanManipulateObjects = false;
+maybeLaunchTractorAsteroid(runtime, 'attacker', attacker, defender);
+assert.equal(runtime.thrownAsteroids.length, 0, 'non-industrial ships cannot throw field objects');
+attacker.setup.tractorCanManipulateObjects = true;
 maybeLaunchTractorAsteroid(runtime, 'attacker', attacker, defender);
 assert.equal(runtime.thrownAsteroids.length, 1, 'shield down enables nearby tractor throw');
 assert.equal(attacker.tractorThrowCooldown, 6, 'tractor asteroid throw recharges in six seconds');
