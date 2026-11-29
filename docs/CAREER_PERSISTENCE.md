@@ -1,1 +1,1756 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíß½¸İ:-jZ.¶›­–)Ş³R26&VW"ÕW'6—7FVç£¢6–6†W&Rw'VæFÆvR„—77VR33Â"2 ¢22crÔfVÆF¶×bÕ&Wf–Wr…"3C ¤F–RcrÜ8FæFW'VævVâl;ÆvVâ¶V–âæWVW26&VW"Õ7V–6†W&fVÆBVæB¶V–æRæWVP¤6†V6·ö–çBÕfW'6–öâ†–ç§RâÖ–æ–ærÒVæB&W&wVæw6fVÆG66†–ÆFRVæBÖŒ;ÆÆÆR&ÆV–&VâÆVg¦V—G§W7Fæ@¦–‡&W2&W7FV†VæFVâÆö6ÂÕ76RÔ÷væW'2â&V–Ò¶×f&V—G&—GBvW&FVâ·GVVÆÆRvW'FP¦Ö—BVçfW,:FæFW'FW"Ö†–ÖÂÔ¶¦—L:GBâFVâ6öÖ&BÔ7F÷";Æ&W&vV&Vã²&V’FW ¥,;Æ6¶¶V‡"66‡&V–'BFW"6öÖ&BÔ7F÷"66†–ÆBÒVæBŒ;ÆÆÆVç§W7FæB–âFVç6VÆ&Và¤÷væW"§W,;Æ6²âF–R&W7FV†VæFRW'6—7FVçFRŒ;ÆÆÆR&ÆV–'BvV—FW&†–â&V–Ğ¥6†—÷W&F–æu6W'f–6Râ7FW&ö–FVæ–FVçF—L:GBVæB&W76÷W&6Vâ&ÆV–&Vâ–âFVà¦&W7FV†VæFVâfVÆBÒô6Æ–ÒÔ6†V6·ö–çBÔFFW&ââ¶×gw&6²ÔVçFfW&çVævVâvW&FVà§6öf÷'B–âFVâ&W7FV†VæFVâfVÆF÷væW"§W,;Æ6¶vW7–VvVÇBÂFÖ—BvWv÷&fVæRöFW §¦W'7L;g'FRw&6·2&V–Òì:F6‡7FVâ6&VW"Õ&W7F÷&Ræ–6‡Bv–VFW"VgFV6†VââF0¥6fRÕ66†VÖ&ÆV–'BVçfW,:FæFW'Bà ¢227FGW0 ¢¢¤æö6‚¶V–â&VçWG¦&&W"föÆÇ7L:FæF–vW"7–VÇ7FæBâ¢¢F–W6RW'7FR66†V–&RÆVw@¦FVâfW&&–æFÆ–6†VâÂfW'6–öæ–W'FVâVæB;Æ&W',;Æf&&Vâ6fRÔ6öçF–æW"ââW2v–'@¦'6–6‡FÆ–6‚¢¦æö6‚¶V–æVâ7V–6†W&âÒôÆFVâÔ¶æ÷b¢£¢æf–vF–öâÂ7&WrÂ6&vòÀ¤Ö&·FFFVâÂÆVfVæFR¼:F×fRÂ¶×væVâÕ&V6V—G2VæBf–VÆRvV—FW&R&W6—G¦W ¦Ü;Ç76Vâ§VW'7B§RV–æVÒV–ç¦–vVâ¶öç6—7FVçFVâ&W7F÷&R§W6ÖÖVævVl;Æ‡'BvW&FVâà¤V–âçW"FV–ÇvV—6RÆF&&W"7–VÇ7FæB|;Ç&FR—'&WfW'6–&ÆRGWÆ–¶FRöFW §fW&Æ÷&VæRf÷'G66‡&—GFRW'¦WVvVâà ¢226öçG&7BVæBFöÖ&W"66‡&V–'f÷&væp ¢Ò6&VW%6æ6†÷BçfW'6–öâÒÖ—B¢£BfW'fÆ–6‡FVæFVâFV–Ç§W7L:FæFVâ¢£ ¢æf–vF–öâÂÆ–W"Â6†—2Â7&WrÂV6öæö×’Âç72Â÷W&F–öç2Âf–VÆG2Â6Æ–×2À¦ÆVvÂÂ7W7FöG’Â6öÖ&BÂ6×–vç2Âv÷&ÆFâF2W6Æ76VâV–æW2FV–Ç§W7FæG0¢v—&BfW'v÷&fVâà¢ÒFW"FFVç6G¢VçFŒ:FÇBW766†Æ–\9öÆ–6‚&V–æW2¥4ôââÆVg¦V—Fö&¦V·FRÀ¢ÖWF†öFVâÂæ–6‡BÖVæFÆ–6†R¦†ÆVâÂ¦—&·VÌ:G&R&VfW&Vç¦VâVæBVæ&V¶æçFP¢7G'V·GW&fVÆFW"vW&FVâ¢§f÷"FVÒ66‡&V–&Vâ¢¢fW'v÷&fVâà¢Ò–Ò6&VW%6fU7F÷&V—7BFW"vW6×FR6æ6†÷B¢¦V–âV–ç¦–vW"¢ ¢7F÷&vRç6WD—FVÒ‚–ÔVg'Vbâ'&÷w6W"Õ7F÷&vR66‡&V–'BF–W6Vâ66†Ì;Ç76VÀ¢FöÖ#²¶V–æRföÆvRföâFV–ÂÔ¶W—2VæB¶V–âÖçVVÆÂ&W&–W&&&W"†Æ'6fRà¢66†Ì:FwBfÆ–F–W'VærÂ6W&–Æ—6–W'VæröFW"7V–6†W'ÆG¢fV†ÂÂv—&BFW ¢&—6†W&–vR|;ÆÇF–vRFFVç6G¢æ–6‡B;Æ&W'66‡&–V&Vâà¢Òf÷&ÖF¶VæçVærÂfW'6–öâÂvW7V–6†W'FR6æ6†÷BÕ–ÆöBVæBdåbÓÕ,;Æg7VÖÖP¢fW&†–æFW&âVæ&V'6–6‡F–wFW2ÆFVâföâ¶WGFVâöFW"g&VÖFVâFFVâà¢F–R,;Æg7VÖÖR—7B¢¦¶V–æR·'—Föw&f—66†R6–væGW"¢¢à¢ÒF–R"ÔÔ"Ôw&Vç¦R66Œ;ÇG§Bf÷"Ö9öÆ÷6Vâ6fRÕ–ÆöG2à¢ÒÇFRVæ&V¶æçFRfW'6–öæVâÆ–VfW&âVç7W÷'FVF²6–RvW&FVâ¢¦æ–6‡B¢ ¢W'&FVâöFW"Ç2æWVR7–VÇ7L:FæFR–×÷'F–W'BâV–æRV6‡FRÖ–w&F–öç6¶WGFP¢¶öÖ×Bf÷"V–æW"7:GFW&Vâf÷&ÖGfW'6–öâ†–ç§Rà ¢22f÷&&W&V—FWFRf6†FFW  ¦6&VW"Ö÷W&F–öæÂ×&Vv—7G&–W2çG6&VçWG§BF–R&W7FV†VæFVà¦7FW&ö–D6Æ–Õ&Vv—7G'’æW‡÷'E7FFR‚’÷&W7F÷&U7FFR‚–Væ@¦6V7F÷$ÆVvÅ&Vv—7G'’æW‡÷'E7FFR‚’÷&W7F÷&U7FFR‚–âf÷"W‡÷'B—FW&–W'BFW ¢¢¦WF÷&—FF—fR¢¢7FW&ö–Df–VÆEv÷&ÆF;Æ&W"ÆÆRW'6—7FVçFVâfVÆFW"VæB66‡&V–'@¤W'§f÷'&BVæB66çv—76Vâ–ç26Æ–ÒÕ&Vv—7FW"â&V–ÒÆFVâvW&FVâF–RFFVà¦Vb¥4ôâÕFVvÆ–6†¶V—BÂf÷&fÆÂÔÆ–Ö—G2ÂV–æFWWF–vR”G2VæBÆW6–&ÆRvW'FP¦vW,;ÆgBVæB–â¢¦æWVR&Vv—7FW"¢¢vVÆFVââW'7BV–æR7:GFW&RföÆÇ7L:FæF–vP¥6W76–öâÔ¶ö×÷6—F–öâF&bF–RæWVVâ&Vv—7FW"6×Bå2Òõv—'G66†gG7§W7L:FæFVà¦Ç2|;ÆÇF–vW27–VÂ·F—f–W&Vâà ¦7&VFT6öçG&öÆÆW$V6öæö×’‚–¶æâ&W&V—G2fW'F–rf÷&&W&V—FWFR&V6‡G2ÒVæ@¤¶öç¦W76–öç7&Vv—7FW";Æ&W&æV†ÖVââF–W6R÷F–öâ—7B–çFW&ã¢6–R—7B¢¦¶V–æR¢ ¤W&ÆV&æ—2ÂçW"§vV’&Vv—7FW"–âV–âÆVfVæFW27–VÂ†–æV–ç§VÆFVâà ¢22&Vw&W76–öç7FW7G0 ¢ÒfÆ–F–W'VærFW"föÆÇ7L:FæF–vVâ'66†æ—GG6Æ—7FRVæBFWF6†VB6æ6†÷G0¢ÒVæ&V¶æçFW2f÷&ÖBÂ&W66Œ:FF–wFR¥4ôâÕ–ÆöBÂfÇ66†R,;Æg7VÖÖP¢Ò7V–6†W'ÆG¦fV†ÆW"ö†æRfW&ÇW7BFW2ÆWG§FVâ|;ÆÇF–vVâ7FæG0¢Òg&—66†R6W76–öâv—&BW'7Bæ6‚W&föÆw&V–6†W"fÆ–F–W'VærVfvV&W@¢ÒWF†VçF—66†W"7FW&ö–BÖ—BfW'&–ævW'FVâW'§&W6W'fVâÂ¶öç¦W76–öâÂF–V'7F†ÂÀ¢vVl:FÇ66‡FW"66†–fg6¶VæçVærÂöffVæW"FV–Æf÷&FW'VærVæB†g@¢Ò&V‡–G&FF–öâæ6‚vVÇBÔæWVW'¦WVwVærVæB¶V–æRF÷VÇFRf÷&fÆÇ6'&V6†çVæp¢ÒVæ|;ÆÇF–vR¦†ÇVæw2Òôl;g&FW&&VÆVvRfW&†–æFW&â&W7F÷&RÂö†æR·F—fVâ§W7Fæ@¢§RfW,:FæFW&à ¢22å2Õ6V·F÷"Ô6†V6·ö–çB†ì:F6‡7FW"FV–ÂÕ" ¦6GW&T6&VW$ç76W&f77BF–RWF÷&—FF—fVâå2Ôö&¦V·FR–æ¶ÇW6—fR6V·F÷'&÷WFVâÀ¤g&6‡BÂG&V–'7FöfbÂ'V×g66Œ:FFVâVæB¶×f&WvVwVær–âV–æVÒVæ&Œ:Fæv–vVâ6æ6†÷Bà¦7FvT6&VW$ç76,;ÆgBF–R¶VæçVævVâÂ¦–VÆ÷'FRÂ·F—fVâ&V—6RÒVæB¶×g§W7L:FæFP§VæB¶æâF&W2V–æRæWVRÂföÒÆ—fRÕ7–VÂvWG&VæçFRå2ÔÆ—7FRf÷&&W&V—FVâà¥Væ|;ÆÇF–vRöFW"F÷VÇFRå2Ô”G2ÂVçÆW6–&ÆRÆGVævVâVæBvV'&ö6†VæR¶×g¦–VÆP§vW&FVâfW'v÷&fVââF–R,;ÆgVær&WG&–fgBFVâå2Õ6V·F÷'§W7FæBÂ¢¦æ–6‡B¢¢F–P¦¶ö×ÆWGFRå2Õv—'G66†gBöFW"F2Æö¶ÆR7FW&ö–FVæfVÆBà ¤l;Ç"föÆÇ7L:FæF–vW26fRôÆöBfV†ÆVâvV—FW"F–R§W7FæG6l;Æ‡&VæFVâæV&Vç6W'f–6W0¢…÷VÆF–öç6föæG2ÂÖ&·Bõv—'G66†gBÂÆö¶ÆRÖ–æW"õ—&FVâôG&ö†æVâÂ¶×væVâÒVæ@¤¶×fWF÷&—L:GB’VæBFW"FöÖ&RVf&RFW"vW6×FVâ¶'&–W&Râ¶V–æR6fRôÆöBÕT’à ¢22å2Õ÷VÆF–öç6föæG3¢vW6–6†W'FRæV&Vç&Vv—7FW  ¤FW"ç5÷VÆF–öå6W'f–6V¶æâçVâFVâfW'6–6†W'Væw6föæG2VæBF–Rç¦†À¦&W&V—G2f–æç¦–W'FW"W'6G§66†–ffRÇ2fW'6–öæ–W'FVâ6æ6†÷BW‡÷'F–W&VâVæ@¦–âV–æW"¢¦g&—66†Vâ¢¢6W'f–6V–ç7Fç¢v–VFW&†W'7FVÆÆVââöffVæRW'6G§FW&Ö–æP¦Æ–VvVâvV—FW&†–ââFVâå2Ôö&¦V·FVâW2"33bâ&W66Œ:FF–wFR¦†ÆVâVæ@§Væ&V¶æçFRfW'6–öæVâvW&FVâf÷"FW"6W'f–6VW'¦WVwVærfW'v÷&fVâà ¤F2—7BçW"V–âvV—FW&W"FV–ÆFFW#²Ö&·F&W7L:FæFRÂÆö¶ÆR66†–ffRÀ¥v—'G66†gG6·&V—6Ì:GVfRVæBF–RFöÖ&R§W6ÖÖVç6WG§VærfV†ÆVâvV—FW&†–âà ¢22Æö¶ÆR—&FVç÷6—F–öæVâVæB¶×bÕ,;Æ6¶¶V‡'§W7Fæ@ ¦Æö6Å—&FUG&ff–2æW‡÷'E7FFR‚–W&f77B&WvVwVæw7÷6—F–öâÂ·W'2ÂvW66‡v–æF–v¶V—BÀ¦W77FV†VæFR¶×f¶öçF·FRVæBvW7V–6†W'FR,;Æ6¶¶V‡'÷6—F–öæVââF–RæWVP¦Æö6Å—&FUG&ff–2æg&öÔ6†V6·ö–çB‚–,;ÆgBvVÇFÖ9öRÂ6VVBÂå2Õ&VfW&Vç¦VâÀ¤GWÆ–¶FRVæB¶ö÷&F–æFVâVæBW'¦WVwBW766†Æ–\9öÆ–6‚V–æRæWVR–ç7Fç¢à¥6ò&ÆV–&Vâ&WvVwVæw7§W7L:FæFRV6‚æ6‚V–æVÒ¶×bW&†ÇFVâÂ6ö&ÆBF–P¦vW6×FR¶'&–W&RF–W6RFFVâ¶öç6—7FVçBÖ—BFVâ6V·F÷"Ôå72Ì:FGBà ¤æö6‚öffVâ6–æBÆö¶ÆRÖ–æW"Â6–6†W&†V—G6G&ö†æVâÂÖ&·BÒVæB¶×g§W7L:FæFRÀ§6÷v–RF–RFöÖ&R§W6ÖÖVç6WG§VærFW"vW6×FVâ¶'&–W&Râ¶V–æR6fRôÆöBÕT’à ¢226–6†W&†V—G6G&ö†æVâÔ6†V6·ö–ç@ ¦7FW&ö–E6V7W&—G”G&öæRæW‡÷'E7FFR‚–6–6†W'BçVâ÷6—F–öâÂ·GVVÆÆVà¥G&÷V–ÆÆVâÕvVwVæ·BÂ&WG&–V'7§W7FæBVæB&W&V—G2W&¶æçFRfW'7L;l9öRà¦7FW&ö–E6V7W&—G”G&öæRæg&öÔ6†V6·ö–çB‚–&WBV–æRæWVRÂVæ&Œ:Fæv–vRG&ö†æP¦VbVæB,;ÆgBfW'6–öâÂ66ç&F—W2ÂG&÷V–ÆÆVæw,;l9öRÂ¶ö÷&F–æFVâVæBF÷VÇFP¤&Vö&6‡GVæw6¶VæçVævVââFW"&Vö&6‡GVæw6&W7FæBfW&†–æFW'BÂF72FW'6VÆ&P¦·F—fR¶öçF·B&V–ÒÆFVâÇ2æWVRVçFFV6·VærW'66†V–çBà ¤F–RG&ö†æVç§W7L:FæFR6–æBFÖ—BÇ2FFW"f÷&&W&V—FWBÂ&W"æö6‚æ–6‡@¦Ö—BFW"föÆÇ7L:FæF–vVâ6&VW"Õ6W76–öâÂÆö¶ÆVâÖ–æW&âÂv—'G66†gG2ÒöFW ¤¶×g§W7L:FæFVâfW&'VæFVââF–R6fRôÆöBÔö&W&fÌ:F6†R&ÆV–'BFV·F—f–W'Bà ¢22Æö¶ÆRÖ–æW"VæB&W&v&VW&V–væ—76R…"33 ¦ç4Æö6ÄÖ–æ–æu6W'f–6RæW‡÷'E7FFR‚–W&f77B66†–fg7÷6—F–öæVâÂ¦–VÆ7FW&ö–FVâÀ¥66æf÷'G66‡&—GBÂl;g&FW'§–¶ÇW2Â,;Æ6¶¶V‡'÷6—F–öæVâæ6‚¼:F×fVâVæBF–R§VvVŒ;g&–vVà¤&W&v&VW&V–væ—2Ô6öçG&öÆÆW"âÆWG§FW&R6–6†W&âÆVfVæFRW&V–væ—76RÂW6VâÀ¤W&†öÇVæw7¦V—BÂW&V–væ—7¬:F†ÆW"VæBFVâFWFW&Ö–æ—7F—66†Vâ$ärÔf÷'G66‡&—GBà¦7&VFTç4Æö6ÄÖ–æ–æu6W'f–6R†÷F–öç2Â6†V6·ö–çB–fÆ–F–W'Bf÷"FVÒVf&P§VæBW'7FVÆÇBV–æRæWVR–ç7Fç¢Âö†æR&W7FV†VæFRÆö¶ÆRÖ–æW"§R×WF–W&Vâà ¤FW"W'¦&W7FæBfW&&ÆV–'B–âFVâ&W&V—G2W'6—7FVçFVâ7FW&ö–FVæfVÆBÒô6Æ–ÒÔFFVâÀ¦F–RÆGVær–Ò6V·F÷"Ôå2Õ6æ6†÷BâÆÆRG&V’Ü;Ç76Vâ&V–Ò7:GFW&VâföÆÇ7L:FæF–vVà¤6&VW"Õ&W7F÷&R¢¦W2FV×6VÆ&Vâ6fR¢¢vVÆFVâvW&FVâÂ6öç7B¶æâF÷VÇFW ¤&&RVgG&WFVââæö6‚¶V–âFöÖ&W"vW6×G&W7F÷&RVæB¶V–æR6fRôÆöBÕT’à ¢22æö6‚§RW&ÆVF–vVâf÷"V–æW"g&V–v&P £âl;Ç"æf–vF–öâÂÆ–W"ô6&vòÂV6öæö×’ôÖ&¶WG2Âå2Õ&÷WFVâÂ7&WrôÆöF÷WG2À¢·F—fRfVÆBÔÖ–æW'66†–ffRõ—&FVâôG&ö†æVâÂ¶×væRVæB·F—fR¼:F×fP¢6GW&VõfÆ–F–W'Værö&W&Tg&W6…6W76–öæW&|:Fç¦Vâà£"âF–Rvç¦R6W76–öâW2FVÒ6fR¢¦æWRVf&VVâ¢¢VæBW'7BFæâVb6–P¢V×66†ÇFVââÆVfVæFR¶×bÒöFW"†gG7¦VæRF&bæ–6‡BçW"¶÷6ÖWF—66€¢W'66†V–æVã²–‡&RFöÖ–ç§W7L:FæFRÜ;Ç76VâW&†ÇFVâ6V–âà£2âfVÆBÒôå2Òõv—'G66†gG2Ô–çf&–çFVâVæB”G2æ6‚&W7F÷&RVW',;ÆfVâà£BâT’l;Ç"6fRôÆöBV–ç66†Æ–\9öÆ–6‚fV†ÆW&&V†æFÇVærW'7B·F—f–W&VâÂvVæà¢¶V–âfW'fÆ–6‡FVæFW"'66†æ—GBÖV‡"fV†ÇBà£Râ'&÷w6W"ÕFW7G2Ö—BV6‡FVÒæWW7F'BVæB6†V6·ö–çG2f÷"öæ6‚&V&&RÀ¢f†æGVærÂ&VvÆV–6‡VærVæB¶×væRÇW2“ÒóƒÒó3cRÕFvRÔ4’à ¢¢¤æ–6‡BÇ2föÆÇ7L:FæF–vR6&VW"ÕW'6—7FVç¢öFW"&vW66†Æ÷76VæR—77VR33 ¦¶Væç¦V–6†æVâ¢¢Â6öÆævRF–W6RVæ·FRfV†ÆVâà ¢22æf–vF–öâ6†V6·ö–çB†æW‡B6Æ–6R ¦æf–vF–öå6W'f–6RæW‡÷'E7FFR‚–æ÷r6GW&W2F†R&—fFR'VçF–ÖR–ç7FVBöbF†P§&VæFW&W"6æ6†÷C¢÷6—F–öâÂ†VF–ærÂ7W'&VçB&÷WFRv—F‚F—7Fæ6RæBÖöÖVçGVÒÀ§ö–çBFW7F–æF–öç2ÂW'7V—BF&vWBÂ&÷WFR&öf–ÆRæBF‡&VB&Wf—6–öââæWp¦7&VFTæf–vF–öå6W'f–6R‚âââÂ6†V6·ö–çB–7FvW2â—6öÆFVBæf–vF–öâ'VçF–ÖS°¦–çfÆ–B6V7F÷"”G2ÂVæ¶æ÷vâ&÷WFRFW7F–æF–öç2æB–×÷76–&ÆR&öw&W72&R&V¦V7FV@¦&Vf÷&Rç’Æ—fR6W'f–6R6â&RÖöF–f–VBâF†R&÷WFR&Wf–Wr66†R—2&V'V–ÇBà ¥F†—2FöW2¢¦æ÷B¢¢–WB–ç7FÆÂ6ö×ÆWFR6&VW"6W76–öâÂ&W7F÷&RW‡FW&æÂå0§W'7V—BF&vWG2Â7–æ6‡&öæ—¦Rv÷&ÆBö6×–vâ6VÆV7F–öâÂ÷"Væ&ÆR6fRöÆöBT’à¤—B×W7B&R6ö×÷6VBv—F‚F†R&VÖ–æ–ær6&VW"FFW'2æBFW7FVBgFW"&VÀ¦'&÷w6W"&W7F'B&Vf÷&R—77VR336â&R6Æ÷6VBà ¢22Ö&·BÔ6†V6·ö–çB†æ6‚"33 ¦6GW&T6&VW$Ö&¶WG6W'¦WVwBV–æVâÆ÷6vVÌ;g7FVâ6æ6†÷BÆÆW"Ö&·F&W7L:FæFRÀ¤æ6†g&vRÒÂ&öGV·F–öç2ÒVæB&V—7vW'FRâ7FvT6&VW$Ö&¶WG6fÆ–F–W'BF–P§föÆÇ7L:FæF–vVâÖ&·BÒõv&VâÔ”G2ÂF–R7G'V·GW"VæBF–RçVÖW&—66†VâvW'FRÂ&Wf÷ ¦V–æR¢¦g&—66†R¢¢V6öæö×”Ö&¶WE6W'f–6VÔ–ç7Fç¢§W,;Æ6¶vVvV&Vâv—&BâF–P¦·F—fVâÖ&·Fö&¦V·FRvW&FVâ&V’fV†ÆW&âæ–6‡BfW,:FæFW'Bâ&V—6RvW&FVâ&V–Ğ¥&W7F÷&Ræ–6‡BæWR&W&V6†æWBÂFÖ—BFW"vW7V–6†W'FR†æFVÇ7&V—2&—2§VĞ¦ì:F6‡7FVâ&VwVÌ:G&Vâ6–×VÆF–öç766‡&—GBW&†ÇFVâ&ÆV–'Bà ¤F–W2—7B¢¦çW"¢¢F–RÖ&·BÕFV–ÆWF÷&—L:GBâv—'G66†gG7&W76÷W&6VâÕööÇ2À¤–×÷'BÒõfW&ÇW7G¬:F†ÆW"Â†æFVÇ6W&V–væ—76RÂW77FV†VæFRvW66Œ:FgFRÀ¤å2Ô†æFVÇ7ÆçVærVæBÖ&·BÔ–çFVÂÜ;Ç76VâV&VæfÆÇ2Ç2¶öç6—7FVçFW ¤vW6×G§W7FæBvW6–6†W'BvW&FVââæö6‚¶V–æR6&VW"Õ6fRÔg&V–v&RöFW"T’à ¢22&W76÷W&6VâÕööÂÔ6†V6·ö–çB„föÆvW66‡&—GBæ6‚"33 ¦V6öæö×•6–×VÆF–öå6W'f–6RæW‡÷'E7FFR‚–W&f77B&W76÷W&6Vç¦–VÆRÂ‡—6—66†P¥&W6W'fVâÂ·V×VÆ–W'FR–×÷'FRVæBFö·VÖVçF–W'FRfW&ÇW7FR§W6ÖÖVâÖ—BFVĞ¦ÆWG§FVâ6–×VÆF–öç7FrVæBFVÒ¬:F†ÆW"‡—6—66†W"&W76÷W&6VæVçFæ†ÖVâà¤V–âfW'6–öæ–W'FW"6†V6·ö–çBv—&Bf÷"FVÒVf&RV–æW"g&—66†Và¦V6öæö×•6–×VÆF–öå6W'f–6VÔ–ç7Fç¢7G&VærvVvVâv&Væ¶FÆörVæB6VV@§fÆ–F–W'Bâv–VFW&†öÇFW2Gfæ6TF–VbFVÒvW7V–6†W'FVâFrF&bF–P¥&W76÷W&6Vâæ–6‡BW&æWWBfW&'V6†Vâà ¤F–W6W"FFW"6WG§Bf÷&W2ÂF72Ü:G&·FRÂÆ–W"VæBå2ÔÆGVævVâ§VĞ¢¢¦vÆV–6†Vâ¢¢6&VW"Õ6æ6†÷BvVŒ;g&VââF2v—&B†–W"æö6‚æ–6‡B;Æ&W&w&V–fVæ@§fÆ–F–W'C²†æFVÇ6W&V–væ—76RÂöffVæRG&ç6·F–öæVâVæBFW"vW6×FP¤6&VW"Õ6W76–öâÕ&W7F÷&R&ÆV–&VâöffVââ¶V–æR6fRôÆöBÕT’à ¢22&6†—FV·GW'&VvVÂ""33ƒ¢fÆ–6‡G,;ÆgVær&V’fVGW&RÜ8FæFW'VævVà ¤¦VFW"'&æ6‚Ö—B8FæFW'VævVâVçFW"7&2ööFW"&W6÷W&6W2ö×W72–âF–W6VÒFö·VÖVç@§6V–æRW7v—&·VævVâVbFVâ6&VW"Õ6fRæ6‡,;Æf&"fW7F†ÇFVââF2v–ÇBV6‚À§vVæâ¶V–æR§W<:GG¦Æ–6†Vâ6fRÔfVÆFW"ì;gF–r6–æC¢Fæâv—&BW6G,;Æ6¶Æ–6€¦¶V–æR7V–6†W,:FæFW'VævÖ—B&Vw,;ÆæGVær&÷Fö¶öÆÆ–W'BâæWVRFöÖ–æÖöGVÆP§VçFW"7&2÷7—7FV×2ö&Vì;gF–vVâ§W<:GG¦Æ–6‚V–æR§V÷&FçVær–à¦Fö72ô4$TU%õU%4•5DTä4UôõtäU%2æ§6öæ  ¢ÒW'6—7FVF¢WF÷&—FF—fW"§W7FæC²6†V6·ö–çBÔFFW"VæB&÷VæGG&—ÕFW7BævV&Vâà¢ÒFW&—fVF¢W766†Æ–\9öÆ–6‚W2vW7V–6†W'FVâWF÷&—L:GFVâ&V¶öç7G'V–W&&#²&Vw,;ÆæGVærævV&Vâà¢ÒG&ç6–VçF¢&WwW77Bæ–6‡BvW7V–6†W'FW"§W7FæC²fW&ÇW7B&V–ÒæWW7F'B&Vw,;ÆæFVâà ¦67&—G2ö6†V6²Ö6&VW"×W'6—7FVæ6Ræ6§6Ì:GVgB–ÒV–6²ÒôgVÆÂÔ6†V6²VæB–Ğ¦æ÷&ÖÆVâFW7FÆVbâW2fW'vV–vW'BæWVRVæ¶Æ76–f—¦–W'FRFöÖ–æÖöGVÆRVæ@¤'&æ6†W2ö†æR6fRÔ–×7BÕ&Wf–Wrâ&W7FV†VæFRÖöGVÆR6–æB§Vì:F6‡7Bæ–6‡@§föÆÇ7L:FæF–r–Ò&Vv—7G'’–çfVçF&—6–W'C²¦VFR8FæFW'VærW&f÷&FW'B&W"&W&V—G0¦FVâ&Wf–WrâF–R,;ÆgVær&WvV—7Bæ–6‡BWFöÖF—66‚¶÷'&V·FR–çFVw&F–öâ–à¦FVâ6&VW"Õ6æ6†÷C¢l;Ç"æWVRW'6—7FVçFR§W7L:FæFR&ÆV–&Vâ–çFVw&F–öç2ÒVæ@¥&W7F÷&RÕFW7G2§v–ævVæBà ¢222W'6—7FVæ6RÕ&Wf–Wr…"33‚ ¤&6†—FV·GW"ÒõVÆ—L:GG<:FæFW'VærÂ¶V–æRæWVRvÖWÆ’ÔWF÷&—L:GBâFW"&W7FV†VæFP¤6&VW"Õ6æ6†÷Bv—&Bæ–6‡BfW,:FæFW'C²¢¦¶V–æR7V–6†W,:FæFW'Vær¢¢âF–RæWVP¥,;ÆgVærW'§v–æwB&V’föÆvVfVGW&W2FVâ6fRÔ–×7BÕ&Wf–WrVæBF–RW‡Æ—¦—FP¤¶Æ76–f–¶F–öâæWVW"FöÖ–æÖöGVÆRà ¢222†æFVÇ6W&V–væ—76RVæBÖ&·FÖöF–f–¶F÷&Vâ„f÷'G6WG§Vær ¦Ö&¶WE6—GVF–öå6W'f–6RæW‡÷'E7FFR‚–W&f77BFVâ§VÆWG§BfW&&&V—FWFVâFp§VæBF–Ræö6‚·F—fVâÖ&·BÔW&V–væ—76RÖ—BvVÇGVæw6&W&V–6‚VæBv&VæÖöF–f–¶F÷&Vâà¤FW"÷F–öæÆR6†V6·ö–çB&V–ÒW'¦WVvVâV–æW2æWVVâ6W'f–6W2fÆ–F–W'@¤Œ:FfVâÂv&VâÔ”G2ÂV–æFWWF–vRW&V–væ—76RVæBFvW6w&Vç¦VâÂö†æRÇFRFvP¦æWR'§W7–VÆVââFW7G2,;ÆfVâFVâ&W7F÷&RÂFWFW&Ö–æ—7F—66†RföÆvWFvRÀ¦fV†ÆVæFRÆ–6RVæBVæ|;ÆÇF–vRFFVââæö6‚fV†ÇBF–Rv—'G66†gG7vV—FP¦FöÖ&R6W76–öâÔ¶ö×÷6—F–öâÂ–ç6&W6öæFW&R†æFVÇ6VgG,:FvRõG&ç6·F–öæVâà ¢222Ö&·BÔ–çFVÂVæB†—7F÷&—66†R&Vö&6‡GVævVà ¦Ö&¶WD–çFVÅ6W'f–6RæW‡÷'E7FFR‚–6–6†W'B6÷vö†Â&Vö&6‡FWFRÖ&·G&V—6P§VæBÖ&W7L:FæFRÇ2V6‚F–R&Vw&Vç§FR†—7F÷&–RÂF–Rl;Ç"fW'¬;fvW'FR6Vç6÷&&W&–6‡FP¦&Vì;gF–wBv—&Bâ&V–ÒVf&RV–æW2æWVVâ6W'f–6W2vW&FVâ†fVâÒõv&VâÔ”G2À¥FvW7vW'FRÂ&V—6RÂ&W7L:FæFRVæBF÷VÇFR&VfW&Vç¦Vâf÷"9Æ&W&æ†ÖRvW,;ÆgBà¤FW"vW7V–6†W'FR¶VæçFæ—77FæBv—&B¢¦æ–6‡B¢¢W2Æ—fRÔÜ:G&·FVâW&æWVW'C°¦ç6öç7FVâ|;Ç&FRÆFVâFVÒ7–VÆW"VçfW&F–VçFRÖ&·F–æf÷&ÖF–öæVâvV&Vâà¤F–R§Vw'VæFRÆ–VvVæFRvÆö&ÆR6&VW"Ô¶ö×÷6—F–öâ&ÆV–'BöffVâà ¢222å2Ô†æFVÇ7§–¶ÇW2VæBFvW6'&V6†çVæp ¦ç4V6öæö×•6W'f–6RæW‡÷'E7FFR‚–Œ:FÇBFVâ§VÆWG§BfW&'V6‡FVâv—'G66†gG7Fp§VæBF–R”G2FW"§Vw'VæFRÆ–VvVæFVâå2Ô–ç7Fç¦VâfW7Bâ&V–ÒæWVVf&Rv—&@¦vW,;ÆgBÂF72ÆÆRå72W2FVÒ76VæFVâ6V·F÷'6æ6†÷B7FÖÖVâà¤FW"&W7F÷&R7F'FWBvVFW"F–RÖ&·F¶VæçFæ—2FW"å72æWRæö6‚&W&V6†æWBW ¦&W&V—G2&vW&V6†æWFR&WG&–V'6¶÷7FVâõ&öGV·F–öç7§–¶ÆVâV–â§vV—FW2ÖÂà¤F–RV–vVçFÆ–6†Vâå2Ô†æFVÇ7Ì:FæRVæBÆGVævVâ&ÆV–&VâFV–ÂFW"å2Õ§W7L:FæFS°¦F–RvVÖV–ç6ÖRFöÖ&R6ö×÷6—F–öâÖ—BÜ:G&·FVâVæB&W76÷W&6Vâ7FV‡Bæö6‚W2à ¢222vVÖV–ç6ÖRv—'G66†gG77Fv–ærÔw'WP ¦6&VW"ÖV6öæö×’×6W76–öâçG66WG§BÖ&·F&W7L:FæFRÂ&W76÷W&6VâÕööÇ2À¤Ö&·FW&V–væ—76RÂÖ&·BÔ–çFVÂVæBå2Õv—'G66†gG7Fr–âV–æW"—6öÆ–W'FVà¥v—'G66†gG2Õ6W'f–6Vw'WR§W6ÖÖVââV–âFVfV·FW"FV–Æ6†V6·ö–çBl;Æ‡'B§P¦¶V–æW"8FæFW'VærâFVâ&W&V—G2ÆVfVæFVâv—'G66†gG76W'f–6W2à¤FW"Æ–W"VæBF–Rå2ÔÆ—7FRÜ;Ç76Vâ§Wf÷"W2FV×6VÆ&Vâ6&VW"Õ6æ6†÷@§f÷&&W&V—FWBvW&FVââFW"6öçG&öÆÆW"ÕV×66†ÇGVæ·Bl;Ç"V–æRföÆÇ7L:FæF–p§f÷&&W&V—FWFR6&VW"Õ6W76–öâ—7B¢§vV—FW&†–âæ–6‡BVÖvW6WG§B¢£²F–W6P¤¶ö×÷6—F–öâÆÆV–â—7BF†W"æö6‚¶V–âçWG¦&&W"7–VÇ7FæBà ¢226V·F÷&†æFVÂÇ2vVÖV–ç6ÖR&W7F÷&RÔw'WR†æ6‚"33‚ ¦6&VW"ÖV6öæö×’Ö–çFVw&—G’çG6,;ÆgBf÷"FVÒVf&RFW"6–×VÆF–öâF–P¥v&VâÒôÖ&·F¶VæçVævVâÂå2Ôg&6‡BÂ7–VÆW&g&6‡BÂWFöæöÖR†æFVÇ7¦–VÆRÀ¦ÆVfVæFR¶VbÒõfW&¶Vg6VgG,:FvRÂæV&Væ†æFVÇ7Ì:FæRVæBå2ÔÖ&·F&Vö&6‡GVævVâà¥Væ&V¶æçFR&W76÷W&6VâVæB†æFVÇ6÷'FRvW&FVâ&vWv–W6Vâ7FGB&V–ÒÆFVà§7F–ÆÇ66‡vV–vVæB§W,;Æ6¶vW6WG§BöFW"W&æWWBW6vVÌ;g7B§RvW&FVâà ¦6&VW"Öç2ÖV6öæö×’×6W76–öâçG6l;Æ‡'BFVâ6V·F÷"Ôå2Ô6†V6·ö–çBÖ—BFVà¤Ö&·BÒÂööÂÒÂW&V–væ—2ÒÂ–çFVÂÒVæBå2ÕFvW6'&V6†çVæw77L:FæFVâ§W6ÖÖVâà¤ÆÆRå72vW&FVâÇ2æWVRö&¦V·FRfÆ–F–W'C²F–W6R–ç7Fç¦VâvW&FVâFæà¦V6‚–ÒæWVVâv—'G66†gG6F–Vç7BfW'vVæFWBâF–RW'7,;ÆævÆ–6†Vâå72&ÆV–&Và§6VÆ'7B&V’fV†ÆW&†gFVâ†æFVÇ6VgG,:FvVâVçfW,:FæFW'Bà ¦6&VW"Ö6öÖÖW&6R×6W76–öâçG6W&|:Fç§BF–R7–VÆW"Ôg&6‡BVæBFVâvVÆF&WWFVÂà¤FW"7–VÆW"Ô†æFVÇ76W'f–6Rv—&BW'7BW'¦WVwBÂæ6†FVÒF–RæWVRÖ&·F–ç7Fç §f÷&Æ–VwBâV–âç66†Æ–\9öVæFW"¶VbfW,:FæFW'BFÖ—B¢¦FVç6VÆ&VâÖ&·B¢¢ÂFVà¦V6‚F–Rv–VFW&†W&vW7FVÆÇFRv—'G66†gBVæBF–Rå2Õ6W'f–6W2&VçWG¦Vâà¤V–â&Vw&W76–öç7FW7BFV6·BFVâvVÖV–ç6ÖVâ&÷VæGG&—ÂV6‡FR¶Vf'V6‡VærÀ¦¶WGFR†æFVÇ7¦–VÆRVæBfV†ÆW&†gFR7–VÆW"Ô7&VF—G2"à ¤F–W2—7Bæö6‚¢¦¶V–âvÆö&ÆW"6&VW"Õ7v¢£¢66†–fg6W7,;Ç7GVærÂ7&WrÂ·F—fP¤fVÆFW"Â&V6‡BÂ†gBÂ¶×bÂ¶×væVâVæBvVÇBÜ;Ç76VâV&VæfÆÇ2W2FV×6VÆ&Và¥6æ6†÷BVf&W&V—FWBVæBW'7Bæ6‚föÆÇ7L:FæF–vW",;ÆgVærvVÖV–ç6Ò·F—f–W'@§vW&FVââ6fRôÆöBÕT’&ÆV–'BvW7W''Bà ¢2227&WrÕ&÷7FW"VæBf÷'G66‡&—GB…"33’ ¤FW"7&Wu&÷7FW%6W'f–6V¶æâÖ—BW‡÷'E7FFR‚–Ö—FvÆ–VFW"V–ç66†Æ–\9öÆ–6€¥7FF–öç2ÒVæB¶×ffW'F–v¶V—FVâÂG&–æ–æw77GVæFVâÂfW&ÆWG§VævVâÂÖ÷&ÂÀ§W'<;fæÆ–6†W"W7,;Ç7GVærÂ&ö&F–ærÔW7,;Ç7GVær6÷v–R66†–fg77W¦–f—66†W ¥7FF–öç6&W6WG§VævVâÇ2fW'6–öæ–W'FVâ6†V6·ö–çBW&f76Vâà¦7&VFT7&Wu&÷7FW%6W'f–6R‡&öf–ÆRÂ6†V6·ö–çB–fÆ–F–W'B–FVçF—L:GFVâÀ¥66†–fg2Òõ7FF–öç6¶VæçVævVâÂF÷VÇFR§V÷&FçVævVâVæBçVÖW&—66†RvW'FRÂ&Wf÷ ¦W2V–æR¢¦æWVR¢¢&÷7FW"Ô–ç7Fç¢W'¦WVwBâfV†ÆW"–Ò7&WrÔ6†V6·ö–çBfW,:FæFW&à¦æ–6‡BFVâ&W7FV†VæFVâ&÷7FW"âF–W6W"FFW"v—&BW'7B&V–ÒföÆÇ7L:FæF–vVà¤6&VW"Õ6W76–öâÕ7Fv–ærÖ—B7–VÆW"õ66†–ffVâ–ç7FÆÆ–W'Bà ¢222¶×væVâÕ&V6V—G2Ö—B·F—f–W'Væw77W'&R…"33’ ¦6&VW"Ö6×–vâ×6W76–öâçG6fW'vVæFWBF–Rf÷&†æFVæVâfW'6–öæ–W'FVà¦6×–vå6æ6†÷FÒVæBÆ–VD7F–öä–G6Ô&VÆVvRâFVf–æ—F–öæVâvW&FVà¦&V–Òv–VFW&Vf&RvW,;ÆgC²–æ¶ö×F–&ÆRöFW"fV†ÆVæFR¶WFRfW&†–æFW&âF–P¥6W76–öâÕf÷&&W&V—GVærâf÷"FVÒvÆö&ÆVâ6W76–öâÕ7v7W''BV–â7F–öâÔvFP§<:F×FÆ–6†RæWVVâ&VÆö†çVævVâVæB7–VÇvVÇF·F–öæVââW'7Bæ6‚W&föÆw&V–6†W ¤·F—f–W'VærL;Ç&fVâæWVR·F–öæVâW6vVl;Æ‡'BvW&FVââ&W&V—G2V—GF–W'FP¤&VÆö†çVævVâvW&FVâ&V–Ò&W7F÷&Ræ–6‡BW&æWWBævWvVæFWBâF2—7BV–æP§f÷&&W&V—FWFR¶×væVâÕFV–ÆWF÷&—L:GBÂæö6‚¶V–æRg&V–v&Rl;Ç"V–æVà§VçföÆÇ7L:FæF–vVâ7–VÇ7FæBà ¢22"33“¢V–æ†V—FÆ–6†RBÔFöÜ:FæVâÕ6—G§Vær„–×ÆVÖVçF–W'Væw77FæB ¢¢¤æWR–×ÆVÖVçF–W'B†æö6‚–âG&gBÂVævW,;ÆgB“¢¢¢vVÖV–ç6ÖW"6GW&RÒVæ@¥&W7F÷&RÕfB†6&VW"ÖgVÆÂ×6W76–öâçG6’l;Ç"æf–vF–öâÂ7–VÆW"†–æ¶ÇW6—fP¥66†×VvvVÂÂ†æFVÇ6ÖæFBVæB'Vb’Â66†–ffRÂ7&WrÂv—'G66†gBÂå72ÂÆVfVæFP¤&Æö6¶FVâõG&÷V–ÆÆVâô&W&wVærÂÆö¶ÆR7FW&ö–FVæfVÆFW"Â¶öç¦W76–öæVâÂ&V6‡BÀ¤†gBÂ¶×bÂ¶×væVâVæBG–æÖ—66†RvVÇBâ6&VW"×6W76–öâÖÖævW"çG6 §fW'vVæFWBFVâf÷&†æFVæVâfW'6–öæ–W'FVâ¥4ôâÕ7F÷&RVæB–ç7FÆÆ–W'BV–æP§f÷&&W&V—FWFR6W76–öâW'7Bæ6‚föÆÇ7L:FæF–vVÒ'V–ÆBâW&æWWFW2ÆFVâV–æW0¦–FVçF—66†Vâ7–VÇ7FæG2F&b¶V–æR'V6‡VævVâöFW"Ö—76–öç6&VÆö†çVævVà§v–VFW&†öÆVâà ¢¢¥v–6‡F–vR–çFVw&F–öç7&VvVÆã¢¢¢7–VÆW&†æFVÂVæB66†–ffRFV–ÆVâFVç6VÆ&Và¥vÆÆWC²å72ô÷W&F–öæVâFV–ÆVâF–W6VÆ&Vâå2Ô–ç7Fç¦VâÂÖ&·BÒVæ@¥&W76÷W&6VçööÂÔWF÷&—L:GFVââW'¦&W7L:FæFRVæB66æf÷'G66‡&—GBvW&FVâf÷"FVà¦Æö¶ÆVâÖ–æ–ærÔF–Vç7FVâ&V¶öç7G'V–W'Bâ&Æö6¶FRÔ¶÷7FVâÂG&÷V–ÆÆVç,:FÖ–VâÀ¤æ÷G6–væÂÔ&VÆö†çVævVâVæB¶×væVâÔ·F–öç6&VÆVvRvW&FVâæ–6‡BW&æWW@§fW&vV&VââFW"ÆVfVæFR¶×b6–6†W'B$ärÔf÷'G66‡&—GBVæB–çFW&æP¥‡—6–²ÒõvffVâÕ§W7L:FæFRÂæ–6‡BçW"FVâç¦V–vRÕ6æ6†÷Bà ¢¢¤Æ—fRÔ6öçG&öÆÆW"Ôæ&–æGVær–ÒG&gC¢¢¢&ö÷G7G&çG6¶æâV–æVâvW,;ÆgFVà¤¥4ôâÕ7–VÇ7FæBf÷"FVÒ7–VÇ7F'BföÆÇ7L:FæF–rÖ—B&W&T6öçG&öÆÆW$6&VW& §7FvVââ7&VFTvÖT6öçG&öÆÆW&;Æ&W&æ–Ö×BFæâF–W6RWF÷&—L:GFVâl;Ç ¤æf–vF–öâÂÖ&·BÂ7–VÆW"ÕvÆÆWBÂå2Õ6V·F÷"Â÷W&F–öç2Â7&WrÂ66†–ffRÀ¤7FW&ö–FVæfVÆFW"Â¶×væVâVæBÆVfVæFW27–VÆW"Õ&VÖvVfV6‡BÂ7FG@¦¦WvV–Ç2æWVR6W'f–6W2§RW'¦WVvVââFW"7–VÇ7FæBVçFŒ:FÇBF2föÆÇ7L:FæF–vP¤¶—L:Fç7&öf–ÂVæBFVâ&W7G¬:F†ÆW"FW2ƒÕ6V·VæFVâÕv—'G66†gG7Fw2à ¢¢¤&VçWG¦W&ö&W&fÌ:F6†R–ÒG&gC¢¢¢F27—7FVÖÖVì;Â&–WFWB¦WG§B(	å7–VÇ7Fæ@§7V–6†W&î(	Ã²F2†WFÖVì;Â(	ä¶'&–W&Rf÷'G6WG¦Vî(	Â&V’f÷&†æFVæVÒÀ§7G'V·GW"×fÆ–FVÒ6fRâ–Ò7–VÂ—7B7V–6†W&â'6–6‡FÆ–6‚VbFVâ'V†VæFVà¤÷&&—BöFW"†fVâ&W66‡,:Fæ·BVæB&V’fÇVrÂFæ·7F÷ÂvVfV6‡BÂF·F—66†VĞ¤&ö&F–ærÂ&W&v&RöFW"w&6¶&W&wVærvW7W''BâVæ|;ÆÇF–vR7–VÇ7L:FæFRfW,:FæFW&à¦¶V–æRÆVfVæFR6W76–öã²V–âföÆÇ7L:FæF–vW"'&÷w6W"ÔæWW7F'Bv—&Bæö6‚æ–6‡@¦WFöÖF—6–W'BvWFW7FWBà ¢¢¥f÷"FVÒÖW&vRöffVã¢¢¢F–R&VwVÌ:G&R6—&6ÆT4’×W72ÒVæF|;ÆÇF–vVà¤'&æ6‚Ô6öÖÖ—BföÆÇ7L:FæF–rw,;Æâ6V–ââV6‡FR'&÷w6W"ÔVæB×FòÔVæBÕFW7G2Ü;Ç76Và¥7V–6†W&âÂæWVÆFVâVæBf÷'FvW6WG§FVâå2ÒôÖ—76–öç6&WG&–V";Æ&W',;ÆfVâà¤–ç6&W6öæFW&Rå2Õ66†×VvvVÂÕF–ÖW"VæBÆö¶ÆR&æG§W7L:FæFR6–æBæö6‚V`¦W‡Æ—¦—FR6fRÔ&FV6·Vær§R,;ÆfVââF–R&6¶VæG6V—F–vR6—G§Væw7fW'vÇGVæp§VæBFW"'&÷w6W"ÔæWW7F'B6–æB§vV’VçFW'66†–VFÆ–6†R–çFVw&F–öç7vVvS²F–P¥T’&–WFWBæö6‚¶V–âVçFW&'&V6‡Væw6g&V–W2ÆFVâ–âV–æR&W&V—G2·F—fP¤6öçG&öÆÆW"Ô–ç7Fç¢à ¢¢¤vVÖV–ç6ÖR&æ†ÖS¢¢¢F–R6—&6ÆT4’Ôf–ÂÔF–væ÷6Rl;Æ‡'Bæ6‚V–æVÒ&÷FVà¥VÆ—L:GG6vFRf÷&ÖF–W'VærÂÆ–çBÂG—U67&—BÂFWVæFVæ7’ÂW'6—7FVæ6RĞ¤&6†—FV·GW',;ÆgVærÂFW7G2VæB'V–ÆB–âV–æVÒGW&6†ÆVbvV—FW"W2ÂFÖ—@¤fV†ÆW"vW6ÖÖVÇB7FGB66‡&—GGvV—6R¶÷'&–v–W'BvW&FVâ¼;fææVâà ¢2226fRôÆöBÔÖVì;Â…"æ6‚33# ¢¢¤¶V–æR7V–6†W,:FæFW'Væs¢¢¢F–RT’çWG§BW766†Æ–\9öÆ–6‚FVâf÷&†æFVæVâÆö¶ÆVà¤6&VW"Õ6Æ÷B†6ö¦÷W&âæ6&VW"çc’VæBFVâ&W7FV†VæFVâBÔ&W&V–6†RÕ6æ6†÷Bà¤F2†WFÖVì;Â7FVÆÇB(	äæWVW27–VÎ(	ÂÂ(	ä¶'&–W&Rf÷'G6WG¦Vî(	ÂVæB(	å7–VÂÆFVî(	Â&W&V—C°¦&V–FRÆFV·F–öæVâçWG¦VâFVâ&W7FV†VæFVâFöÖ&Vâ7Fv–ærÒõ&W7F÷&RÕfBà¤–ÒW62ÔÖVì;Â7FV‡BæV&Vâ7V–6†W&âV6‚ÆFVââF2æWVR7–VÂv—&BföÆÇ7L:FæF–p§fÆ–F–W'BVæBf÷&&W&V—FWBÂ&Wf÷"F–RÆVfVæFR6—G§Vær&VVæFWBv—&Bâf÷"fW&ÇW7@§VævW7V–6†W'FVâf÷'G66‡&—GG2v—&BW6G,;Æ6¶Æ–6‚&W7L:GF–wBâÖV‡&W&R6Æ÷G2ÂV–à¤FFV’Ô–×÷'BôW‡÷'BVæBföÆÇ7L:FæF–vRf—7VVÆÆR'&÷w6W"ÔæWW7F'GFW7G26–æBFÖ—@¢¢¦æö6‚æ–6‡B¢¢–×ÆVÖVçF–W'Bâ7V–6†W&â&ÆV–'BVb'V†VæFVâ÷&&—Bô†fVà¦&W66‡,:Fæ·Bà ¢222å2Ô÷'FR\9öW&†Æ"föâ†æFVÇ6Ü:G&·FVâ…6fRôÆöBÔ'Vvf—‚ ¢¢¤¶V–æR7V–6†W,:FæFW'Væs¢¢¢F–RV6öæö×’Ô–çFVw&—L:GG7,;ÆgVærVçFW'66†V–FW@¥vVÇF÷'FRl;Ç"å2Õ÷6—F–öæVâVæB&V—6W¦–VÆRföâ7FæF÷'FVâÖ—BV6‡FVà¤†æFVÇ6Ü:G&·FVââ6–6†W&†V—G6G&ö†æVâVæBæFW&Rå72â7FW&ö–FVæfVÆFW&à§vW&FVâ&V–Òv–VFW&†W'7FVÆÆVâæ–6‡BÖV‡"Ç2Væ|;ÆÇF–vRv—'G66†gG6–FVçF—L:G@¦&vVÆV†çBâÖ&·F&Vö&6‡GVævVâvW&FVâvV—FW&†–âW766†Æ–\9öÆ–6‚vVvVà¦W†—7F–W&VæFR†æFVÇ6Ü:G&·FRfÆ–F–W'Bâf÷&†æFVæR6fRÔ¥4ôâÔFFVâ&ÆV–&Và§VçfW,:FæFW'BVæBvW&FVâæ–6‡BÖ–w&–W'Bà ¢222&W7L:GF–wVæw6F–ÆövR–Ò7—7FVÖÖVì;Â…T’ÖöæÇ’Â"33#2 ¢¢¤¶V–æR7V–6†W,:FæFW'Væs¢¢¢F–R&—6†W&–vVâ'&÷w6W"Ô&W7L:GF–wVævVâl;Ç ®(	å7–VÇ7FæBÆFVî(	ÂVæB(	å§VÒ†WFÖVì;Î(	ÂvW&FVâGW&6‚&W7L:GF–wVæw6ç6–6‡FVà¦–ææW&†Æ"FW2f÷&†æFVæVâ7—7FVÖÖVì;Ç2W'6WG§Bâ&'&V6†Vâl;Æ‡'BvVFW"FVà¥&W7F÷&Ræö6‚V–æVâ6W76–öâÕvV6‡6VÂW2â&W7L:GF–vVâ'VgBvV—FW&†–âF–W6VÆ&Và¤6öçG&öÆÆW"Ô6ÆÆ&6·2Vc²F–RFöÖ&R7Fv–ærÒõ&W7F÷&RÕ&V–†VæföÆvR&ÆV–'@§VçfW,:FæFW'Bâ6fRÔf÷&ÖBÂ6Æ÷BÂFöÖ–ç6W'f–6W2VæBÆVg¦V—BÕ7V–6†W&w&Vç¦Và§vW&FVâæ–6‡BfW,:FæFW'BâF–R÷6—F–öâVæB&VF–Væ&&¶V—BFW"VgG&w6ö&W&fÌ:F6†P§vW&FVâVæ&Œ:Fæv–rföâFW"W'6—7FVç¢;Æ&W&&&V—FWBà ¢222w&6¶ç7,;Æ6†RVæBv–VFW&†öÇFR&W&wVær…"æ6‚33#2 ¤F–Rf÷&†æFVæVâB6&VW"Õ6V·F–öæVâ&ÆV–&VâVçfW,:FæFW'Bâ–ææW&†Æ"FW ¥6V·F–öâ6Æ–×6v—&B÷F–öæÂFW"fW'6–öæ–W'FRFFVç6G¢w&V6´6Æ–×6 ¦vW7V–6†W'BâW"VçFŒ:FÇB7–VÆW"ÒVæBå2Ôç7,;Æ6†RÖ—BV–vVçL;ÆÖW"VæB&ÆVbÀ§6÷v–R7F&–ÆR6VVG2ÂfW&&Æ–V&VæR&W76÷W&6VâÂ66ç7L:FæFRVæBvV&÷&vVæP¤¶ö×öæVçFVâföâw&6¶fVÆFW&ââ8FÇFW&R6fW2ö†æRF–W6VâFFVç6G¢vW&FVâÇ0¦ÆVW&W2w&6·&Vv—7FW"V–ævVÆW6Vââ&W7F÷&RfÆ–F–W'BF–R&Vv—7G&–W'VævVâVæ@¦FVâfVÆG§W7FæBf÷"FVÒFöÖ&Vâ6—G§Væw7vV6‡6VÂâF27—7FVÒfW&v–'B&V–Ğ¤ÆFVâ¶V–æRæWVVâç7,;Æ6†RöFW"vV,;Æ‡&Vâà ¢2227FW&æ¶'FVâÔWfVçFf–ÇFW"…T’ÖöæÇ’Â"33#R ¤F–R¶FVv÷&–Vâæ÷G6–væÂÂ&W&wVærVæBF2¶×væVæ¦÷W&æÂvW&FVâW766†Æ–\9öÆ–6€¦–âFW"7FW&æ¶'FVæö&W&fÌ:F6†RV–âÒöFW"W6vV&ÆVæFWBâF–R66†–fg6¶Æ76R&W7F–Ö×@¦ÆVF–vÆ–6‚F–Ræl:FævÆ–6†Rf÷&W7v†Ââ–æF—f–GVVÆÂvW|:F†ÇFRf–ÇFW"VæB6÷'F–W'Væp§vW&FVâÇ2Æö¶ÆRT’Õ,:FfW&Vç¦VâvW7V–6†W'BVæB6–æB¢¦¶V–âFV–ÂFW26&VW"Õ6æ6†÷G2¢¢à¤F–RV–vVçFÆ–6†VâW&V–væ—76RÂVgG,:FvRÂ÷6—F–öæVâÂvVÇG§W7L:FæFRÂå72Væ@¤6&VW"Õ&W7F÷&RÔ&Ì:GVfR&ÆV–&VâVçfW,:FæFW'BâV–âæ–6‡B6–6‡F&&W"Æ—7FVæV–çG&p§v—&Bæ–6‡BW2FW"6–×VÆF–öâöFW"FVÒvW7V–6†W'FVâ7–VÇ7FæBVçFfW&çBà ¢222WfVçFÆ—7FS¢fÇ66†Ræ÷G6–væÆR…T’Ô¶÷'&V·GW" ¤F–R¶÷'&V·GW"VçFW'66†V–FWB&V–æRÖ—76–öç3¢G'VVÔ·F—f—L:GG6ÖWFFFVâV–æW"vVÇBföâFG<:F6†Æ–6‚f÷&†æFVæVâæ÷FfÆÂÒVæB&W&wVæw6W&V–væ—76VââF–RW&V–væ—6Æ—7FR¦V–wBçW"&VÆRw&6²ÒVæBæ÷FfÆÆ¶öçF·FRâ6–RfW,:FæFW'BvVFW"FVâvW7V–6†W'FVâvVÇG§W7FæBæö6‚WfVçBÕ7vç2ÂFVâæ·VægG7G&–vvW"Â6&VW"Õ6Æ÷G2öFW"FVâ&W7F÷&RÔ&ÆVbâf÷&†æFVæR7–VÇ7L:FæFR&ÆV–&VâVçfW,:FæFW'BÆW6&"à ¥vVæâV–âv—&¶Æ–6†W2G–æÖ—66†W26V·F÷'6–væÂ|:F‡&VæBFW2æfÇVw2&Ì:GVgBöFW"GW&6‚å72W&ÆVF–wBv—&BÂÖVÆFWBF–Ræ·VægBçVâW6G,;Æ6¶Æ–6‚FVâW&Æ÷66†VæVâ¶öçF·BâF–W6RÖVÆGVær:FæFW'B¶V–æRvW7V–6†W'FVâWfVçBÔ”G2öFW"7FGW7vW'FRà ¢222W'vV—FW'FR7FW&æ¶'FVâÔW&V–væ—6f–ÇFW"…T’ÖöæÇ’ ¤F–R7FW&æ¶'FRÆ–W7B&W&V—G2W†—7F–W&VæFRÂVçfW,:FæFW'FRÆVg¦V—G§W7L:FæFRW0¤†æFVÇ6ÆvVâÂ¶öç¦W76–öç7&Vv—7FW&âÂG&÷V–ÆÆVæÖæFFVâVæB¶÷'6&Væ&Æö6¶FVâà¤V–âW&V–væ—6&W&–6‡B7F'FWB¶V–æR§W<:GG¦Æ–6†R6–×VÆF–öâVæBW'7FVÆÇB¶V–æVà¦æWVVâVgG&râF–R6†V6¶&÷†VâÂ6÷'F–W'VærVæB66†–fg6&Œ:Fæv–vVâ,:FfW&Vç¦Và§vW&FVâ&ò66†–fg6¶Æ76R–âFW"Æö¶ÆVâ'&÷w6W"Õ7V–6†W'VærvV†ÇFVâÂæ–6‡@¦–Ò6&VW"Õ6æ6†÷BâV–âW&æWWFW29fffæVâÂV–âF–6²Õ&Vg&W6‚öFW"V–âÆFVâFW ¥vV'6V—FRfW,:FæFW'BF–RW7v†Âæ–6‡BÂ6÷vV—BÆö¶ÆW"7V–6†W"fW&l;Æv&"—7Bà¤F†W"&ÆV–&VâF–RB6&VW"Õ6V·F–öæVâÂ66†VÖÂ&W7F÷&RVæBå2Õ§W7L:FæFP§VçfW,:FæFW'Bà ¢222¶'FVâÕW&f÷&Öæ6Rö†æR6–×VÆF–öç<:FæFW'Værƒrâæ÷fVÖ&W"##b ¤F–R7FW&æ¶'FR&Vw&Vç§BVgvVæF–vRÖ&·BÒVæBvVÇFW&V–væ—6&W&–6‡FRVbV–æP¥,:G6VçFF–öç6g&WVVç¢âF–R·GVÆ—6–W'Væw7&FVâFW"6çf2ÔÖöFVÆÆRl;Ç ¥7FW&æ¶'FRÂÆö¶ÆW2Ö–æ–ærÂ&W&wVærVæB¶×b6–æBföâFVâ6–×VÆF–öç7F·FVà¦vWG&VæçBâF–R&W&V6†çVærföâG&V–'7FöfbÕ§v—66†Vç7F÷2fW'vVæFWBV–æVâçW"l;Ç ¦F–RV–ç¦VÆæRæg&vR|;ÆÇF–vVâFV–Ç7G&V6¶Væ66†S²V–æRÆVfVæFR&V—6R7F'FW@¦¶V–æRW&æWWFRG&V–'7Föfg&övæ÷6RâvVFW"FW"W'6—7F–W'FR6&VW"Õ6æ6†÷Bæö6€¦F–R&V—6W&÷WFVâÂ&W76÷W&6VâÂå2ÕF·FRöFW"¶×fFFVâvW&FVâ–â–‡&VÒ66†VÖ¦v\:FæFW'BâVgG&w6&VF–VçVær&ÆV–'BVb7FW&æVæ¶'FRVæB†fVâ&Vw&Vç§Bà ¢222G&V–'7FöfbÕ&÷WFVæ÷F–Ö–W'Værƒrâæ÷fVÖ&W"##bÂ"33#’ ¥f÷"FW"VgvVæF–vVâ&W&V6†çVærV–æW"Ü;fvÆ–6†VâFæ·7F÷ÕFV–Ç7G&V6¶R,;Æg@¦ÆägVVÅ&÷WFVF–RÖ–æ–ÖÆRÇVgFÆ–æ–VæVçFfW&çVær§v—66†VâFVâFG<:F6†Æ–6†Và¤âÒVæB&fÇVw÷6—F–öæVââ—7B&W&V—G2F–W6W"÷F–Ö—7F—66†RG&V–'7Föff&VF&`¦æ–6‡BfW&l;Æv&"Âv—&BF–RFV–Ç7G&V6¶R;Æ&W'7'VævVââF–RVæF|;ÆÇF–vRÆçVæp§fW'vVæFWBvV—FW&†–âF–R&—6†W&–vVâvVf‡'¦öæVç&÷WFVâVæB6–6†W&†V—G7&W6W'fVâà¤F–R÷F–Ö–W'VærfW,:FæFW'BvVFW"F26&VW"Õ6æ6†÷BÕ66†VÖæö6‚vW7V–6†W'FP¤æf–vF–öâÂG&V–'7FöffÖVævVâÂ&V—6Vf÷'G66‡&—GBöFW"&W7F÷&RÕ6VÖçF–²à ¢222÷BÖ–â'&÷w6W"ÕW&f÷&Öæ6RÔF–væ÷6Rƒrâæ÷fVÖ&W"##b ¤Ö—B÷W&cÓâFW"7–VÂÕU$ÂvW&FVâW766†Æ–\9öÆ–6‚–Ò&&V—G77V–6†W"FW ¤'&÷w6W"Õ6—G§VærÖW77vW'FRl;Ç"¶'FVç&VæFW&–ærÂæf–vF–öâÂG&V–'7FöfgÆçVærÀ¤&W&wVærVæB¶×bvW6ÖÖVÇBâF2F–væ÷6Vö&¦V·@¦v–æF÷rç6ö¦÷W&åW&bç&W÷'B‚–Æ–VfW'Bvw&Vv–W'FRFVW'vW'FRÂç&–çB‚– §¦V–wB6–RÇ2F&VÆÆR–âFW"'&÷w6W"Ô¶öç6öÆRVæBç&W6WB‚–6WG§B6–R§W,;Æ6²à¤V–æRÆöærÕF6²Ô&Vö&6‡GVærv—&BçW"–âVçFW'7L;ÇG§FVâ'&÷w6W&â·F—f–W'Bà¤ö†æRU$ÂÕ&ÖWFW"—7BF–R–ç7G'VÖVçF–W'VærFV·F—f–W'BâW2vW&FVâ¶V–æP¤ÖW77VævVâ;Æ&W'G&vVâöFW"–Ò6&VW"Õ7–VÇ7FæBvW7V–6†W'Bâ6fRôÆöBÕ66†VÖÀ¥6–×VÆF–öç6g&WVVç¦VâVæBvÖWÆ’&ÆV–&VâVçfW,:FæFW'Bà ¢222å2ÔæWWÆçVær§RFV×÷,:G&Vâ&W&wVæw7¦–VÆVâƒrâæ÷fVÖ&W"##b ¤F–Rå2Õ&÷WFVâÔæWWÆçVær,;ÆgB¦WG§BÂö"F2&V—6W¦–VÂÇ2&VwVÌ:G&W ¦v÷&ÆDÆö6F–öæW†—7F–W'BâFV×÷,:G&R&W&wVæw2ÒöFW"æ÷G6–væÂÔ”G2&W6—G¦Và§§v"V–vVæR¶ö÷&F–æFVâÂvVŒ;g&Vâ&W"æ–6‡B§Rv÷&ÆBæÆö6F–öç6VæBL;Ç&fVà¦æ–6‡BâF–RvVÇF÷'BÖ&6–W'FR&÷WFVæ&W&V6†çVær;Æ&W&vV&VâvW&FVââ–âF–W6VÒfÆÀ¦&ÆV–'BF–R&W&V—G2&VvöææVæRå2Õ&V—6RVçfW,:FæFW'C²V–æRW6æ†ÖR|:F‡&VæBFW0¥6–×VÆF–öç2ÕF–6·2v—&BfW&Ö–VFVââ6fRôÆöBÔf÷&ÖBÂå2Õ&V—6V6†V6·ö–çBÀ¥G&V–'7FöfgfW&'&V6‚VæB&VwVÌ:G&R—&FVâÔW7vV–6‡&÷WFVâ&ÆV–&VâVçfW,:FæFW'Bà ¢2226&VW"Ô'&÷w6W"ÔæWW7F'GFW7Bƒrâæ÷fVÖ&W"##b ¤V–â6W&FW"6‡&öÖ—VÒÕFW7B67&—G2ö'&÷w6W"Ö6&VW"×&W7F'Bæ6§6,;ÆgB¦WG§BFVà¦&VçWG¦W'6V—F–vVâvVr;Æ&W"6†&·FW&VF—F÷"Â7–VÇ7F'BÂ7—7FVÖÖVì;ÂVæBFVà¦&W7FV†VæFVâÆö¶ÆVâ6&VW"Õ6Æ÷C¢–Ò'V†VæFVâ÷&&—B7V–6†W&âÂF2Fö·VÖVç@§föÆÇ7L:FæF–ræWRÆFVâÂ–Ò†WFÖVì;Â(	ä¶'&–W&Rf÷'G6WG¦Vî(	Â|:F†ÆVâVæBF–P¦æWRvV&–ÆFWFR6W76–öâW&æWWB6–6†W&ââfW'6–öâVæBÆÆRBfÆ–6‡G6V·F–öæVâÀ¤¶—L:Fâõ66†–fg6æÖRÂvÆÆWBVæB6&vòÂ66†–ffRÂ&V6‡G6·FVâÂç7,;Æ6†R6÷v–P§7F&–ÆRå2Ô–FVçF—L:GFVâvW&FVâfW&vÆ–6†VââV–â'6–6‡FÆ–6‚&W66Œ:FF–wFW ¦Æö6Å7F÷&vRÔV–çG&r×W72&V–FRÆFV·F–öæVâ–Ò†WFÖVì;ÂFV·F—f–W&Vâà¤FW"'&÷w6W"Õv÷&¶fÆ÷ræv—F‡V"÷v÷&¶fÆ÷w2ö6&VW"Ö'&÷w6W"×&W7F'Bç–ÖÆl;Æ‡'BFVà¥FW7BÖ—BV6‡FVÒ6‡&öÖ—VÒ&V’&VÆWfçFVâ8FæFW'VævVâVæBÖçVVÆÂW3²&V¤fV†ÆW&âv—&BV–â67&VVç6†÷BÇ24’Ô'FVf·BævV&÷FVâà ¤F–W6W"'&÷w6W"Õ6Öö¶RW'6WG§B¶V–æRÖV‡'L:Fv–vR–çFW&·F—fR7–VÇ6W76–öâVæ@§,;ÆgBæ–6‡BWFöÖF—66‚<:F×FÆ–6†RV–ç¦VÆ·F–öæVâf÷"öæ6‚¦VFVÒ&V6‡FÆ–6†Và¥§W7FæG<;Æ&W&værâÖV‡&W&R6Æ÷G26÷v–RFFV’Ô–×÷'BôW‡÷'B&ÆV–&Vâ\9öW&†Æ ¦F–W6W"8FæFW'VærâF26fRÕ66†VÖVæBFW"FöÖ&R&W7F÷&RvW&FVâæ–6‡Bv\:FæFW'Bà ¢222å2Õ66†×VvvVÇ¦V—FvV&W"–Ò6&VW"Õ6fRƒrâæ÷fVÖ&W"##b ¤F–R¦öÆÂÒõ66†×VvvVÌ;Æ&W'v6‡VærfW'vVæFWBçVâ÷F–öæÆR§W7FæG6fVÆFW"F—&V·@¦âFVâ&W7FV†VæFVâ6V·F÷"Ôå72l;Ç"F–Ræö6‚ÆVfVæFRG&÷V–ÆÆVç,;ÆgVærÂF–P¦ÆWG§FRFG<:F6†Æ–6‚W'&V–6‡FR†fVç÷6—F–öâVæBF–RfW&&ÆV–&VæFP¥¦öÆÂÔ&¶Æ–æw¦V—BâFFW"6&VW"Õ6fRF–RWF÷&—FF—fVâå72&W&V—G2vVÖV–ç6Ğ¦Ö—B–‡&VÒ–çfVçF"VæB&÷WFVç7FGW27V–6†W'BÂvW&FVâF–W6R¦V—FvV&W"&V–Ğ¤æWW7F'Bæ–6‡BÖV‡"§W,;Æ6¶vW6WG§Bâ&V–ÒW'¦WVvVâFW2v–VFW&†W&vW7FVÆÇFVà¥66†×VvvVÆF–Vç7FW2v—&B\9öW&FVÒFW"vW7V–6†W'FRv—'G66†gG7FrÇ0¥7F'GvW'BfW'vVæFWBÂFÖ—BV–âÆFVâæ–6‡BF–R&W&V—G2W&föÆwFRL:FvÆ–6†P¥fW&F6‡G7&VGV·F–öâv–VFW&†öÇBâV–â6fRö†æRF–W6R÷F–öæÆVâfVÆFW"&ÆV–'@§vV—FW&†–âÆW6&"âF–RæWVVâvW'FRvW&FVâ&V–Ò7FvRVb|;ÆÇF–v¶V—BvW,;ÆgC°¦F2&W7FV†VæFRfW'6–öæ–W'FRBÕ6V·F–öæVâÕ66†VÖ&ÆV–'BVçfW,:FæFW'Bà ¢222ÆVfVæFRå2Ô&W&wVær§RFV×÷,:G&VâW&V–væ—2Ô”G2ƒrâæ÷fVÖ&W"##b ¤V–â'&÷w6W"ÔæWW7F'GFW7B†BV–æVâ&W7FV†VæFVâ6fRÔ&''V6‚|:F‡&VæBÆVfVæFW ¤å2Ô&W&wVær6–6‡F&"vVÖ6‡BâV–â&W&wVæw766†–fb¶æâ§RV–æW"FV×÷,:G&Và¦6ÇfvR×7V6–ÂÓÅFsâÓÄ”CæÒöFW"6ÇfvRÖF—7G&W72ÓÅFsâÓÄ”CæÕ÷6—F–öà§&V—6VâÂF–Ræ–6‡B–âFW"&VwVÌ:G&VâvVÇF÷'BÔÆ—7FRÆ–VwBâF–R6&VW"Ôå2Õ,;ÆgVæp¦Ì:G77BF–W6R¶VæçVærçVâW766†Æ–\9öÆ–6‚l;Ç"FVâ&W&wVæw2Ôå2Ö—B;Æ&W&V–ç7F–ÖÖVæFW ¦6ÇfvTWfVçD–F§S²6–R&ÆV–'B&V’g&VÖFVâ÷VçfW&'VæFVæVâ”G27G&–·BâF–W0¦v–ÇBV6‚l;Ç"F–R·W'¦Ræ·VægG7†6RÒW&V–væ—6÷'Bâf÷&†æFVæRFöÖ&P¤6&VW"Õ6V·F–öæVâÂG&V–'7Föfg7L:FæFRVæBvWÆçFR&÷WFVâvW&FVâæ–6‡BfW,:FæFW'Bà ¢222–æ—F–ÆR6–6†W&†V—G6G&ö†æVâVæB6fRÕfÆ–F–W'Værƒrâæ÷fVÖ&W"##b ¤&V’V–æVÒV6‡FVâ6‡&öÖ—VÒÔÆVbö†æR÷F–öæÆVâÖVF–Væ&W7FæB66†ÇVrF27V–6†W&âGW&6‚V–æVâ&W&V—G2f÷&†æFVæVâ§W7FæG6fV†ÆW"fV†Ã¢V–âæWRW'¦WVwFW"¶öç¦W76–öç2Õ6–6†W&†V—G6G&ö†æVâÔå2W&'FRÖ—BFW"¶÷–W'FVâG&÷V–ÆÆVçf÷&ÆvRFW&Vâ&V—6RÒÂ¶×bÒVæB÷&&—FFFVââF–RV–vVçFÆ–6†RÆö¶ÆRG&ö†æR†B¦VFö6‚V–æVâæFW&VâV–ç6G¦÷'BÂvöGW&6‚FW"å2Ô6†V6·ö–çBF–R·F—f—L:GB§R&V6‡B&ÆV†çFRâ&Vv—7FW%6V7W&—G”G&öæT6öÖ&FçG6VçFfW&çBçVâF–W6RvVW&'FVâFV×÷,:G&Vâ&WvVwVæw7§W7L:FæFRf÷"FVÒV–æl;ÆvVâFW"Æö¶ÆVâG&ö†æS²F–R&VwVÌ:G&RfÆ–F–W'Vær&ÆV–'B·F—bâV–â&Vw&W76–öç7FW7BFV6·BFVâfÆÂ"ÂVæBFW"'&÷w6W"ÔæWW7F'GFW7Bv–'B&V’V–æVÒ7V–6†W&fV†ÆW"FVâ6–6‡F&&VâfV†ÆW'FW‡BW2à ¤F–RW2FW"G&÷V–ÆÆVçf÷&ÆvRW'¦WVwFRÆö¶ÆR¶öç¦W76–öç6G&ö†æRv—&B\9öW&FVÒ&V’f†æGVæw2ÔF—7F6†W2W6G,;Æ6¶Æ–6‚W6vW66†Æ÷76Vã¢l;Ç"ÖVÆGVævVâL;Ç&fVâçW"V6‡FR6V·F÷'G&÷V–ÆÆVâ§RæFW&Vâ÷'FVâfÆ–VvVâÂ|:F‡&VæBF–RG&ö†æR–‡&VÒfVÆB§VvV÷&FæWB&ÆV–'BâFW"&W7FV†VæFRöfg67&VVâÕ&V6‡G6–çFVw&F–öç2ÕFW7B;Æ&W',;ÆgBF–W6RG&VæçVærà ¢222FW7BÕ66†–fgvV6‡6ÆW"Ö—BÖ²Ô”’ÔW77FGGVærƒ‚âæ÷fVÖ&W"##b ¤FW"W6G,;Æ6¶Æ–6‚Ç2VçGv–6¶ÆW"ÕFW7FgVæ·F–öâvV¶Væç¦V–6†æWFR66†–fgvV6‡6ÆW ¦&W7L;Æ6·BF2W6vW|:F†ÇFRÖöFVÆÂÖ—B¶ö×F–&ÆVâÖ²Ô”’Ô¶ö×öæVçFVâÂV–æW ¤Ö²Ô””’Õ&–ÆwVâÒ'VrVæBV–æVÒ&VF&g6vW&V6‡FVâvVæW&F÷"âF–R&W&V6†çVæp¦†B¶V–æVâV–vVæVâÆVg¦V—G7FGW3¢F–RV–ævV&WFVâ¶ö×öæVçFVâvW&FVâ–Ğ§f÷&†æFVæVâWF÷&—FF—fVâ6†—ÆöF÷WE6W'f–6VvW7V–6†W'BâF–W6W"—7B&W&V—G0¥FV–ÂFW"6&VW"Õ66†–fg76V·F–öââW2VçG7FV†VâvVFW"æWVR6fRÔfVÆFW"æö6€¥fW'6–öç<:FæFW'VævVâöFW"§W<:GG¦Æ–6†R&VÆö†çVævVã²&VwVÌ:G&R¶'&–W&RÒVæ@¤å2Õ7F'FW7,;Ç7GVær&ÆV–&VâVæ&W,;Æ‡'BâFW"ÖV‡'66†–fbÕ&Vw&W76–öç7FW7B,;Æg@¤†&Gö–çBÔ¶ö×F–&–Æ—L:GBVæBW7&V–6†VæFRVæW&v–WfW'6÷&wVærà ¢222v–VFW&†W'7FVÆÇVærvVæW&–W'FW"66†–fg77&—FW2ƒ‚âæ÷fVÖ&W"##b ¤F–R#‚W'7,;ÆævÆ–6‚l;Ç"6ö¦÷W&âW'7FVÆÇFVâärÕ7&—FW2vW&FVâVçfW,:FæFW'@¦Ç27FF—66†RÖVF–VâVçFW"–‡&Vâ&—6†W&–vVâFFV—fFVâv–VFW"&W&V—FvW7FVÆÇBà¤W2v–'B¶V–æR8FæFW'VævVââFW"66†–fg6W7v†ÂÂâÆVg¦V—BÒöFW ¥W'6—7FVç§§W7L:FæFVâÂ¶ö×öæVçFVâÂ†&Gö–çG2ÂFFVæÖöFVÆÆVâöFW ¤6&VW"Õ6fRÕ66†VÖâFW"&W7FV†VæFRfÆÆ&6²l;Ç"fV†ÆVæFR7&—FW2&ÆV–'BW&†ÇFVâà ¢222FWfVÆ÷W"ÕFW7FW7v†ÂÖ—BŒ;ÆÆÆRVæB66†–ÆBÖ²””’ƒ‚âæ÷fVÖ&W"##b ¤F–RW766†Æ–\9öÆ–6‚–ÒVçGv–6¶ÆW"Õ66†–fgvV6‡6ÆW"fW'vVæFWFR¶ö×öæVçFVæ&W7L;Æ6·Væp§,;Ç7FWBçVâŒ;ÆÆÆRVæB66†–ÆBVbÖ²””’7FGBÖ²”’VbâvV—FW&R7—7FVÖR&ÆV–&Và¦&V’Ö²”’ÂFW"'VrW&Œ:FÇBvV—FW&†–âF–RÖ²Ô””’Õ&–ÆwVâVæBFW"vVæW&F÷ ¦&ÆV–'BÖ²””’&W¦–V‡Væw7vV—6RW7&V–6†VæBÆV—7GVæw6÷F–Ö–W'BâF–W2:FæFW'@§vVFW"F–R&VwVÌ:G&R7F'FW&W7,;Ç7GVæræö6‚F–Rå2Õ66†–ffRöFW"F26fRÕ66†VÖà¤F–R&W&V—G2W'6—7F–W'FR¶ö×öæVçFVæ&VÆVwVær&ÆV–'BWF÷&—FF—c²V–âW&æWWFW ¥FW7BÕ66†–fg7vV6‡6VÂ—7B&W&öGW¦–W&&"VæBv—&Bl;Ç"ÆÆR#‚66†–ffRvW,;ÆgBà ¢222&V—6W¦–VÆW7v†Âö†æRÆævW2&Æö6¶–W&Vâ&V’VæÜ;fvÆ–6†VâFæ·&÷WFVâƒ‚âæ÷fVÖ&W"##b ¤FW"G&V–'7FöfbÕ&÷WFVçÆæW"f–ÇFW'BöffVç6–6‡FÆ–6‚VæÜ;fvÆ–6†R&V—6Vâæ†æ@¦æ÷GvVæF–vW"vVöÖWG&—66†W"G&V–'7FöfbÒôvVÆBÕVçFW&w&Vç¦Vâ6÷v–RV–æW"÷F–Ö—7F—66†Và¥Fæ·7FVÆÆVâÔW'&V–6†&&¶V—G7,;ÆgVærÂ&Wf÷"W"vVf‡'¦öæVç&÷WFVâ&W&V6†æWBà¤F–RfW&&ÆV–&VæFR7V6†R&–÷&—6–W'BÖ—GFVÇ2§VÌ:G76–vW"ÇVgFÆ–æ–Væ†WW&—7F–°¢„¢’W&föÆwfW'7&V6†VæFR§v—66†Vç7F÷2â¶÷7FVâÂFG<:F6†Æ–6†RfÇVw&÷WFVâÀ¥G&V–'7FöfgfW&'&V6‚ÂF&–bVæBvW7V–6†W'FRæf–vF–öç7§W7L:FæFR&ÆV–&Và§VçfW,:FæFW'C²F–Rf–ÇFW"L;Ç&fVâV–æRFG<:F6†Æ–6‚W'&V–6†&&R&V—6Ræ–6‡@¦&ÆV†æVââ&Vw&W76–öç7FW7G2,;ÆfVâ–ç6&W6öæFW&RF–Ræ–6‡FW6l;Æ‡'VærFW §FWW&Vâ&÷WFVæ&W&V6†çVær&V’ÆVW&VâFæ·2à ¢2227FW&æ¶'FVâÕ&÷WFVçÆçVærVæBå2Ô&VG&ö‡Væw6·GVÆ—6–W'Værƒ‚âæ÷fVÖ&W"##b ¤F–RvVf‡'¦öæVç&÷WFVçÆçVærfW'vVæFWBçVâV–æR§VÌ:G76–vR¢ÔÇVgFÆ–æ–VâÕVçFW&w&Vç¦P§VæBV–æVâ&W&V—G2|;ÆÇF–vVâF—&V·F·W'2Ç2¶÷7FVæw&Vç¦Râ¶æF–FFVâÂF–RF–P¦&W7FR&÷WFRæ–6‡BÖV‡"fW&&W76W&â¼;fææVâÂvW&FVâæ–6‡BÖV‡"FWVW"V`¤vVf‡&Vç¦öæVâ&vWF7FWBâF–RfF¶÷7FVægVæ·F–öâVæBF–RFæ·7F÷ÒVæ@¤vVf‡&Vç&VvVÆâ&ÆV–&VâVçfW,:FæFW'BâF–R7FW&æ¶'FVâÕG&V–'7Föfgf÷'66†RF&`¦&V’W766†Æ–\9öÆ–6‚&WvVvÆ–6†Vâ&VG&ö‡Væw6¶öçF·FVâl;Ç"Ö†–ÖÂf–W"6V·VæFVà§v–VFW'fW'vVæFWBvW&FVââ&V–ÒFG<:F6†Æ–6†VâfÇVw7F'Bv—&BV–æRæWVRÆçVæp¦Ö—BFVÒ·GVVÆÆVâ&VG&ö‡Væw77FæBW'§wVævVã²66†–fg7vV6‡6VÂÂFæ·7FæBÀ¤7&VF—G2Â&÷WFVç&öf–ÂöFW"¦–VÇvV6‡6VÂ&ÆV–&Vâ6öf÷'B66†RÖ–çfÆ–F–W&VæBà¤F–W6RÖ9öæ†ÖVâ:FæFW&âvVFW"W'6—7F–W'FR&÷WFVâæö6‚F26fVvÖRÕ66†VÖà ¢222vVf‡&VææV&VÂÔFÆ2VæB7FW&æ¶'FVâÔF–væ÷6Rƒ‚âæ÷fVÖ&W"##b ¤F–RW'7FR7FW&æ¶'FVç¦V–6†çVærF&b&V–ÒW'¦WVvVâFW2vVf‡&VææV&VÂÔFÆ0¥—†VÂ\9öW&†Æ"FW"¶öç6W'fF—fVâ÷&væ—66†VâV–æfÇW76w&Vç¦VâW6Æ76Vâà¤F÷'B—7BFW"f&'vW'BÖF†VÖF—66‚çVÆÃ¢F–R&W&V6†çVærFW"vVÆÆVæF—7F÷'F–öâÀ¤vVf‡&Væw&F–VçFVâVæBf&&vWv–6‡FRVçFl:FÆÇBÂ|:F‡&VæB&W7FV†VæFRæV&VÆf÷&ÖVâÀ¤f&&VâVæBvV–6†R9Æ&W&|:FævRVçfW,:FæFW'B&ÆV–&VââFW"FÆ2VæB6V–æP¤ÆV&Vç6FVW"&ÆV–&Vâv–R&—6†W"vV66‡Bâ÷BÖ–âÔÖW77VævVâÖ—B÷W&cÓ ¦W&f76Vâ§W<:GG¦Æ–6‚F–RFVW"FW"'66†æ—GFR†–çFW&w'VæBÂvVf‡&VææV&VÂÀ¤÷'G7–Ö&öÆRVæBå2Õ66†–ffRâW2VçG7FV†Vâ¶V–æRÆVg¦V—BÒõ6fRÔfVÆFW"À¦¶V–æRW'6—7FVç¬:FæFW'VævVâVæB¶V–æR8FæFW'VævVâFW"7–VÇ6–×VÆF–öâà ¢222W&f÷&Öæ6RÔÖW77VærÆö¶ÆW"¶'FVâVæBvVf‡&VææV&VÂÕ&Vv–öæVâƒ‚âæ÷fVÖ&W"##b ¤&V–ÒVf&RFW2&—6†W&–vVâvVf‡&VææV&VÂÔFÆ2vW&FVâçW"F–R&Vv–öæVà¦Vb÷&væ—66†Rf&'7L:G&¶RvW,;ÆgBÂFW&Vâ¶öç6W'fF—fRVçfW'v÷&fVæP¤V–æfÇW76w&Vç¦VâFVâ—†VÂFG<:F6†Æ–6‚VçF†ÇFVââF2&7FW"VæBF–P¦W†·FVâf&'6×ÆW2&ÆV–&VâVçfW,:FæFW'C²FW"f÷&†æFVæRö&¦V·GVffW"v—&@§v–VFW'fW'vVæFWBÂVÒVæì;gF–vRÆÆö¶F–öæVâ¦R—†VÂ§RfW&ÖV–FVâà¤F–R÷BÖ–âÕW&f÷&Öæ6RÔÖW77VærvÆ–VFW'BÆö¶ÆR¶'FVâ–â†–çFW&w'VæBÀ¤7FW&ö–FVâÔ†–çFW&w'VæFV&VæRÂV6‡FR7FW&ö–FVâÂå2Õ66†–ffRVæB7–VÆW'66†–fbà¤F–W2:FæFW'BvVFW"F–R&VvVÆâl;Ç"vVf‡'¦öæVâæö6‚F–R6–×VÆF–öâöFW"F0¥W'6—7FVç¦f÷&ÖBà ¢222vVÖV–ç6ÖRÖ–æ–ærÒVæB&W&wVæw6¶'FVâl;Ç"eƒ‚âæ÷fVÖ&W"##b ¤F–Rl;Ææb&W7FV†VæFVâGVVÆÂÔ¶'FVæW7v†ÆVâçWG¦VâFVç6VÆ&VâWF÷&—FF—fVà¤Ö–æ–ærÒ&W¦–V‡Væw7vV—6R&W&wVæw6fVÆBÔvVæW&F÷"v–RF–R¶×væRâçW"F–P¦÷F–öæÆVâF–6‡FW&ÖWFW"7FWVW&âF–Rç¦†ÂvVæW&–W'FW"ö&¦V·FS²l;Ç"ÆÆP§&VwVÌ:G&Vâ¶'&–W&VVg'VfR&ÆV–'BF27FæF&GfW&†ÇFVâW†·BW&†ÇFVâà¤V–æRvVÖV–ç6ÖR¶×f&VæVâÕG&ç6f÷&ÖF–öâ;Æ&W&æ–Ö×B÷6—F–öâÂ&÷FF–öâÀ¤w,;l9öRÂ¶öÆÆ—6–öç7&F—W2Â”BÂ&WvVwVæw7§W7FæBVæB&V’w&6·2F–R4BÕf&–çFRà¤F–ReÔW7v†ÂfW'FV–ÇBöFW"6¶Æ–W'Bæ6‚FVÒvVæW&–W&Vâ¶V–æW&ÆV’ö&¦V·FS°§7FGFFW76VâvW&FVâ6–6†W&R7F'G÷6—F–öæVâ–âFW"vVæW&–W'FVâVÖvV'VærvW7V6‡Bà¤V6‚&W&wVæw6¼:F×fRFW"¶×væRfW'vVæFVâF–W6VâFFW"l;Ç"F2FG<:F6†Æ–6€§6–6‡F&&RfVÆBâ¶×g‡—6–²ÂvffVâVæBF2&W7FV†VæFRF·F—66†R¶×bÔ…T@¦&ÆV–&VâF–W6VÆ&Vââ7–VÇ7L:FæFRVæBW'6—7FVç¢Õ66†VÖ:FæFW&â6–6‚æ–6‡Bà ¢222V–ævV&WGFWFRÖ–æ–ærÒô&W&wVæw6¼:F×fS¢vVÇBÕF–6²…"33S2 ¢¢¤¶V–æR7V–6†W&f÷&ÖL:FæFW'Væs¢¢¢F–RW†—7F–W&VæFVâB6&VW"Õ6V·F–öæVâÀ¤6†V6·ö–çBÕfW'6–öæVâVæBfVÆBÔ”G2&ÆV–&VâVçfW,:FæFW'Bâ|:F‡&VæBFW2Æö¶ÆVà£g37–æ6‡&öæ—6–W&VâF–RÖ–æ–ærÒVæB&W&wVæw6¶'FVâF–RföÒ¶×g7—7FVĞ¦&W&V6†æWFVâ÷6—F–öæVâVæBvW66‡v–æF–v¶V—FVâ–‡&W"‡—6—66†Vâö&¦V·FR–âF–P¦&W&V—G2f÷&†æFVæVâÆö¶ÆVâfVÆG§W7L:FæFRâæ–6‡BÒGVVÆÂ&WFV–Æ–wFRå70¦ÆVfVâvV—FW#²F–R&V–FVâGVVÆÇ66†–ffRvW&FVâF&V’föâFW"æ÷&ÖÆVà¤å2Ô&WvVwVærW6vVæöÖÖVââ¶×g66†FVâÂ$ärVæBGVVÆÇ§W7FæB&ÆV–&Và§vV—FW&†–âVçFW"FW"&—6†W&–vVâ6öÖ&BÔWF÷&—L:GBâV–â§W<:GG¦Æ–6†W §W'6—7FVçFW"¶ö÷&F–æF÷"öFW"V–âæWVW26fRÔfVÆBv—&Bæ–6‡BV–ævVl;Æ‡'Bà ¢¢¥&W7F÷&RÕ&—6–¶òVæB&æ†ÖS¢¢¢F–R&W&V—G2&W7FV†VæFVâfVÆBÒôå2Ô6†V6·ö–çG0¦Ü;Ç76VâF–Rf÷'FvW66‡&–V&VæVâ÷6—F–öæVâVæBfW&&Æ–V&VæVâw&6·FV–ÆRW&f76Vã°¦F–R&—6†W&–vR7V–6†W'Værföâ·F—fVâ¼:F×fVâVæBF2,;Æ6¶¶V‡"Õ7–æ6‡&öæ—6–W&Và¦&ÆV–&VâVçfW,:FæFW'Bâ7V–6†W'Vær|:F‡&VæBV–æW"·F—fVâÆö¶ÆVâ÷W&F–öà¦&ÆV–'BVçG7&V6†VæBFVâf÷&†æFVæVâ6fRÔvFW2vW7W''BâFW7G2Ü;Ç76Và¦–ç6&W6öæFW&R¦W'7L;g'FRfVÆFö&¦V·FRÂGVVÆÂÕ,;Æ6¶¶V‡'÷6—F–öæVâVæBV–æRW&æWWFP¤Vfæ†ÖRFW"vW|;f†æÆ–6†Vâå2Ô&&V—Bæ6‚¶×fVæFR&FV6¶Vâà ¢222Æö¶ÆW"—&B&ÆV–'B|:F‡&VæBV–æW2GVVÆÇ26–6‡F&"…"æ6‚33S2 ¢¢¤¶V–æR7V–6†W,:FæFW'Væs¢¢¢F–RÆö¶ÆR—&FVæÆ—7FR&VŒ:FÇBFVâ·F—fVà¤GVVÆÆvVvæW"|:F‡&VæBFW27G&FVv—66†Vâ6öÖ&DÖ÷fVÖVçBÕ§W7FæG2&V’à¤F–R&—6†W&–vR¶×bÒVæB,;Æ6¶¶V‡'÷6—F–öâv—&BvV—FW&†–âÖ—BFVâ&W7FV†VæFVà¤6†V6·ö–çBÔfVÆFW&âW&f77C²–æ·F—fR¶×g66†–ffRvW&FVâv–R§Wf÷"W2FVĞ¤fVÆBVçFfW&çBâW2v–'B¶V–âæWVW26fRÔfVÆBVæB¶V–æRæWVRWF÷&—L:GBà¤V–â&Vw&W76–öç7FW7B,;ÆgBF–R6–6‡F&&¶V—BVæBfW&†–æFW'BF÷VÇFR&WvVwVærà ¢222¶×f'66†ÇW72VæBÆö¶ÆRvVfV6‡G6ç¦V–vVâƒ##bÓÓ‚ ¢¢¤¶V–æRæWVVâ6fRÔfVÆFW#¢¢¢F–Rç¦V–vRFW2¶×fW&vV&æ—76W2W6–W'BF–RÆVfVæFP¤¶×væVç6–×VÆF–öâÂ&—2FW"7–VÆW"&W7L:GF–wBâV–æR·W'¦R&VvVvçVæw77W'&P¦æ6‚FVÒW&vV&æ—2fW&†–æFW'BVæÖ—GFVÆ&"æWVR9Æ&W&l:FÆÆRâ&V–FRfÆw26–æ@¦fÌ;Æ6‡F–vW"T’Òõ6—G§Væw7§W7FæC²&vW66†Æ÷76VæRvVfV6‡FR&ÆV–&Vâv–R&—6†W ¬;Æ&W"F–R&W7FV†VæFVâ66†–fg2ÒVæBå2Õ§W7L:FæFRvW7V–6†W'Bâ&V–ÒÆFVâvW&FVà¦F–W6RG&ç6–VçFVâfÆw2æWR–æ—F–Æ—6–W'BâF–RÆö¶ÆRÖ–æ–ærÒô&W&wVæw6¶'FP§¦V–wB&V–ÒvVfV6‡BF–W6VÆ&Vâ66†–ÆBÒÂŒ;ÆÆÆVâÒÂ7V'7—7FVÒÒVæBvffVçvW'FP§v–RF–RV–vVç7L:FæF–vR&VÖ¶×fö&W&fÌ:F6†Râ¶V–æR8FæFW'VærÒ6fRÕ66†VÖÀ¦FW"g3ÕG&VffW&&W&V6†çVærÂFVâvffVâöFW"FW"&VæÕW'6—7FVç¢à ¢222Æö¶ÆR—&FVæ¶öçF·FR&V’†–çFW&w'VæFvVfV6‡FVâƒ##bÓÓ‚ ¢¢¤¶V–æR8FæFW'VærFW26fRÕ66†VÖ3¢¢¢V–â–Ò7FW&ö–FVæfVÆBf÷&†æFVæW"—&@¦&ÆV–'B&V’å2ÖvVvVâÔå2Ô¼:F×fVâVæB|:F‡&VæB6V–æW"W&†öÇVæw7†6RÇ0¦Æö¶ÆW266†–fbW&†ÇFVââFW"&—6†W&–vRfW'6–öâÓÔ6†V6·ö–çB¶æâF–P¦&W7FV†VæFR66†–fg7÷6—F–öâV6‚–Ò7G&FVv—66†Vâ¶×g§W7FæB6–6†W&âà¤V–â6W&FW2,;Æ6¶¶V‡"Õ7vââFW"¶'FVæ¶çFRVçFl:FÆÇBl;Ç"F–W6Rl:FÆÆRà¤F–RÆö¶ÆRå2ÕfW'vÇGVærfW,:FæFW'B|:F‡&VæBV–æW2g&VÖGfW'vÇFWFVâ¶×g0¦æ–6‡BF–R¶×g÷6—F–öââ—&FVâvW&FVâ–ÒÆö¶ÆVâ&VæFW&W"Ç2´õ%4 ¦Ö&¶–W'Bâ¶V–âV–æw&–fb–âF–Rg3Õ‡—6–²öFW"FVâ6fRÕfW'G&rà ¢222¶÷'6&VâÔæf–vF–öâVæB¶×fç¦V–vRƒ##bÓÓ‚ ¢¢¥6fRÕ66†VÖVçfW,:FæFW'C¢¢¢Æö¶ÆR¶÷'6&Vâ&V†ÇFVâ–‡&R÷6—F–öæVâVæ@¤¶×g§W7L:FæFR–Ò&W7FV†VæFVâ6†V6·ö–çBâFW"æWVRfÆæ¶–W&VæFRvVwVæ·B—7@¦&WwW77BçW"fÌ;Æ6‡F–vW"fÇVw§W7FæC¢W"v—&Bæ6‚FVÒÆFVâW2FVâf÷&†æFVæVà¤7FW&ö–FVâVæBFVÒ·F—fVâ¦–VÂæWR&W&V6†æWBâFGW&6‚&ÆV–&VâÇFR7–VÇ7L:FæFP¦¶ö×F–&VÂâF–R¶×væVæ¶'FVâ¦V–6†æVâ7G&FVv–RÒôÖì;gfW'FW‡BVæB'W'7BĞ¥66‡V&ÆV—7FRÖ—BFVç6VÆ&VâgVæ·F–öæVâv–RFW"V–vVç7L:FæF–vReÒôGVVÆÆÖöGW2à¤F–R¶×g66†FVâÒVæB66†–ÆG6–×VÆF–öâW&Œ:FÇB¶V–æR6W&FVâ–×ÆVÖVçF–W'VævVâà ¢222vVÖV–ç6ÖRGVVÆÂÔVffV·FR–âFVâÆö¶ÆVâ¶'FVâƒ##bÓÓ‚ ¢¢¤¶V–âæWVW26fRÔfVÆC¢¢¢V–vVç7L:FæF–vW2GVVÆÂÂÖ–æ–ærÒVæB&W&wVæw6GVVÆÀ§fW'vVæFVâvV—FW&†–âFVç6VÆ&Vâ7G&FVv—66†Vâ¶×g§W7FæBâFW"&VæFW&W"–à¦FVâÆö¶ÆVâ¶'FVâÆ–W7Bl;Ç"$52ÂçG&–V"VæB'W'7BÕ66‡V"VæÖ—GFVÆ&"F–P§f÷&†æFVæVâG&ç6–VçFVâ6öÖ&BÕ6æ6†÷BÔfVÆFW"âF–R¶×g7G&†ÆVâ&VçWG¦Và¦FVâ&V–Ò'66‡W72vW7V–6†W'FVâW'7'VærVæBF–RvÆV–6†VâVffV·FFVW&âVæ@¥vffVæfÖ–Æ–VâÕ&VæFW&W"v–RF2V–vVç7L:FæF–vRGVVÆÂâV–âÖ–æW"–Ò·F—fVà¤¶×b¦V–6†æWB¶V–æVâ§Wf÷"ÆVfVæFVâ&&VÆ6W"vV—FW"â\9öW&†Æ"föà¤¼:F×fVâ&ÆV–&Vâ&W&v&RÔÆ6W"VæBG&·F÷&÷W&F–öæVâVçfW,:FæFW'Bà ¢222eÔ¶'FVæw,;l9öRVæBvVÖV–ç6ÖR¶×g7¦VæRƒ##bÓÓ‚ ¢¢¤¶V–âæWVW26fRÔfVÆBöFW"fW'6–öç7vV6‡6VÃ¢¢¢æWVReÒÂÖ–æ–ærÒVæ@¤&W&wVæw6fVÆFW"fW'vVæFVâFVâ¦VçG&ÆVâeÕvVÇFÖ9÷7F"C#9r#cà¤F–RfVÆF'&V—FRVæBÖŒ;f†R&W&V—G2vW7V–6†W'FW"Æö¶ÆW"vVÇFVâ6–æBvV—FW&†–à¥FV–Â–‡&W"W†—7F–W&VæFVâ6†V6·ö–çG2VæBvW&FVâ&V–ÒÆFVâæ–6‡B7F–ÆÇ66‡vV–vVæ@¬;Æ&W'66‡&–V&VâöFW"V×6¶Æ–W'Bâ6öÆ6†R:FÇFW&VâfVÆFW"¼;fææVâFW6†Æ"–‡&P¦&—6†W&–vVâÖ9öRCC9r#Ss&V†ÇFVâÂ&—2V–æRæWVRfVÆF–ç7Fç¢W'¦WVwBv—&Bà ¤&V’·F—fVâg3Ô¼:F×fVâfW'vVæFVâ&V–FR¶'&–W&RÔÆö¶Æç6–6‡FVâçVâFVç6VÆ&Và¦fÆVWDæF—fT6öÖ&E&VæFW&W&v–RFW"V–vVç7L:FæF–vReÔÖöGW2ÂÖ—BFV×6VÆ&Và¤6öÖ&BÕ6æ6†÷BVæBö†æR§W<:GG¦Æ–6†Ræ–6‡BÔ¶×bÔå2Õ¦V–6†VæV&VæVââ\9öW&†Æ ¦FW2GVVÆÇ2&ÆV–&VâÖ–æ–ærÒô&W&wVæw6÷W&F–öæVâÂå2Õ6–×VÆF–öâVæBF–P¦&W7FV†VæFR¶'&–W&RÕW'6—7FVç¢VçfW,:FæFW'BâV–æReÖ¶ö×F–&ÆR¶ÖW&§&ö¦—¦–W'BF–Ræ÷&ÖÆVâÆö¶ÆVâ÷W&F–öç6V&VæVã²vVFW"¶ÖW&Õâæö6€¥¦ööÒvW&FVâ–âV–æVÒæWVVâ6fRÔfVÆBvW7V–6†W'Bà ¢222Æö¶ÆRå2ÒôG&ö†æVç&÷WFVâVæBeÔ†–æFW&æ—6FV6·Værƒ##bÓÓ‚ ¢¢¤¶V–âæWVW26fRÔfVÆC¢¢¢Æö¶ÆRÖ–æW"Â&W&wVæw766†–ffRVæB6–6†W&†V—G6G&ö†æVà¦&VçWG¦Vâl;Ç"†–æFW&æ—7VÖf‡'VærV–æRvVÖV–ç6ÖRÂfÌ;Æ6‡F–vRvVwVæ·FÆöv–²à¤vW|:F†ÇFRV×vVvRvW&FVâ–âV–æW"vV´ÖâF2¦WvV–Æ–vR·F—fR66†–fg6ö&¦V·@¦vV'VæFVâVæBæ6‚V–æVÒÆFVâW2FW"·GVVÆÆVâ÷6—F–öâÂ¦–VÇ÷6—F–öâVæ@¦FVâf÷&†æFVæVâfVÆF†–æFW&æ—76VâW&æWWB&W&V6†æWBâF–R6†V6·ö–çBÕ7G'V·GW&Và¦l;Ç"å72VæBG&ö†æVâ&ÆV–&VâVçfW,:FæFW'BâF–RæWVR—&FVæw&f–¶W7v†À§fW'vVæFWBvV—FW&†–âF–RG&V’&W7FV†VæFVâ¶Æ76VâÔ”G2VæBFW&VâFFVæfVÆFW"à¤¶×g7G&†ÆVâ&ÆV–&VâVçFW"FW"&—6†W&–vVâ¦VçG&ÆVâeÔ¶×fWF÷&—L:GBà ¢222å2ÔÖ–æW"&V’v–VFW&†öÇFVâ¼:F×fVâƒ##bÓÓ‚ ¢¢¤¶V–æRæWVR6fRÕfW'6–öâVæB¶V–æRæWVVâfVÆFW"â¢¢Ö–æW'66†–ffRvW&FVâ|:F‡&Væ@¦V–æW2å2ÔvVfV6‡G2VæBFW"ç66†Æ–\9öVæFVâW&†öÇVæw7†6Ræ–6‡BÖV‡"W2FW §W'6—7F–W'FVâÆö¶ÆVâfVÆFÆ—7FRVçFfW&çBâF–Rf÷&†æFVæR–ç7Fç¢&ÆV–'BW&†ÇFVã°¤&&V—BVæB&&V—G77G&†ÆVâ6–æB&—2§W"g&V–v&RW6–W'Bâ¶×gFV–ÆæV†ÖW"vW&FVà§VçfW,:FæFW'BföÒeÔ¶×f¶W&â&WvVwBVæB&V–ÒVæFR–âF–RÆö¶ÆR÷6P§§W,;Æ6¶vVl;Æ‡'Bâ§W<:GG¦Æ–6†R¦—f–ÆR66†–ffRvW&FVâ|:F‡&VæBFW2¶×g2çW"Ç0¤F'7FVÆÇVæw6V&VæR;Æ&W"FVÒæF—fVâeÕ&VæFW&W"vW¦V–wBÂö†æRV–æRV–vVæP¥6–×VÆF–öâ§R7F'FVââÇFRÖ–æW'66†–fbÔ6†V6·ö–çG2&ÆV–&VâvV—FW&†–âÆW6&"à ¢222vVÖV–ç6ÖRå2Ô&&V—BÂGVVÆÇ÷6—F–öæVâVæB¶öÆÆ—6–öæVâƒ##bÓÓ’ ¤¶V–æRæWVR6fRÕfW'6–öââå2ÖvVvVâÔå2Ô¼:F×fRÖVÆFVâF–R÷6—F–öæVâ–‡&W ¤¶×gFV–ÆæV†ÖW"|:F‡&VæBFW2vVfV6‡G2âF2f÷&†æFVæRÆö¶ÆRfVÆBâFW ¤¶×f¶W&â&ÆV–'BF–RV–ç¦–vR&WvVwVæw6WF÷&—L:GC²F–RÆö¶ÆVâ66†–fg6ö&¦V·FP§vW&FVâæ†æB6V–æW"6æ6†÷G2·GVÆ—6–W'BâG&—GFR66†–ffRvW&FVâFVÒ·F—fVà¥eÔ¶×f¶W&âÆVF–vÆ–6‚Ç2¢¦fÌ;Æ6‡F–vR¢¢‡—6—66†R¶öçF·FR;Æ&W&vV&VâÂö†æP§§W<:GG¦Æ–6†R6öÖ&FçG2öFW"æWVR6†V6·ö–çBÔfVÆFW"âF–R&W7FV†VæFVâ66†–fbÔ”G2À¤V6öæö×’ÒVæBå2ÔÖ–æ–ærÕ§W7L:FæFR&ÆV–&VâVçfW,:FæFW'Bâf—7VVÆÆRW'¦'&ö6¶VâFW ¤å2ÔÖ–æW"6–æBW766†Æ–\9öÆ–6‚F'7FVÆÇVærVæBfW,:FæF^öã{h‘éì¶»§q«^t‘¥”…Õ•È‘•ÌQ•ÍÑ•™•¡ÑÌéÕÍÓ‘¹‘¥œì‘¥”™Ëñ¡•É”¥¹Í¡Ë‘¹­Õ¹œ)›ñÈM…Ù”½1½…±…Õ™•¹‘•È5•¡ÉÁ…ÉÑ•¥•¹•™•¡Ñ”¥¸‘•È-…µÁ…¹”¥±Ğİ•¥Ñ•È¸((ŒŒŒ±••Ñ½µ‰…Ğè•¡Ñ”´àÜµÉ½¡¹•¸Õ¹İ¥•‘•É¡•É•ÍÑ•±±Ñ”Õ•±±Ù•É‰¥¹‘Õ¹•¸€ ÈÀÈØ´ÄÄ´ÈÈ¤()•È¹•Õ”°éÕÍÑ…¹‘Í±½Í”!•±™•ÈÍ•ÕÉ¥Ñäµ‘É½¹”µİ•…Á½¸µ±½…‘½ÕĞ¹ÑÍ€İ¥ÉÙ½´)‰•ÍÑ•¡•¹‘•¸-…µÁ…¹•¸µÕÍËñÍÑÕ¹Í‘¥•¹ÍĞÕ¹Ù½´AÙ@µ±••Ñ½µ‰…ĞµQ•ÍÑ±…‰½È)•µ•¥¹Í…´Ù•Éİ•¹‘•Ğ¸Èß‘¡±Ğ­½µÁ…Ñ¥‰±”€¨©5¬µ%%$µ]…™™•¸ÁÉ¼…­Ñ¥Ù•´)M¡¥™™Í¡…É‘Á½¥¹Ğ¨¨¸¥”-…µÁ…¹”‰•£‘±Ğ¥¡É”‰¥Í¡•É¥•¸5¬µ%%$µM¡¥±´°)#ñ±±•¸´Õ¹I•…­Ñ½ÈµUÁÉ…‘•Ìì‘…ÌQ•ÍÑ±…‰½ÈÙ•Éİ•¹‘•Ğ‘¥•Í•±‰•¸MÑÕ™•¸Õ¹)‘¥”‰•ÍÑ•¡•¹‘”´àÜµÉ…™¥¬ƒñ‰•È‘¥”Í•ÕÉ¥Ñäµ‘É½¹”é€µ-•¹¹Õ¹œ¸((¨©A•ÉÍ¥ÍÑ•¹é•¹ÑÍ¡•¥‘Õ¹œè¨¨¥”ƒ¹‘•ÉÕ¹œ›ñĞ­•¥¹”¹•Õ•¸-…ÉÉ¥•É”µM…Ù”µ•±‘•È°)	•Í¥Ñé•È°É…­Ñ¥½¹•¸½‘•È•ÍÁ•¥¡•ÉÑ•¸-…µÁ™½‰©•­Ñ”¡¥¹éÔ¸	•ÍÑ•¡•¹‘”)M•Ñ½É9ÁMÑ…Ñ”¹¥¹ÍÑ…±±•‘½µÁ½¹•¹ÑÍ€Õ¹¡Õ±±!Á€‰±•¥‰•¸‘¥”µ‡}•‰±¥¡•¸)MÁ•¥¡•Éİ•ÉÑ”¸¥”¹Á…ÍÍÕ¹œ‘•ÈÑ•µÁ½Ë‘É•¸Õ•±°µY•É‰¥¹‘Õ¹Í±¥¹¥•¸‰•ÑÉ¥™™Ğ)¹ÕÈ‘•¸‰•É•¡¹•Ñ•¸±••Ñ½µ‰…ĞµM¹…ÁÍ¡½ĞÕ¹İ¥É¹¥¡Ğ•ÍÁ•¥¡•ÉĞ¸)1…Õ™•¹‘”5•¡ÉÁ…ÉÑ•¥•¹•™•¡Ñ”‰±•¥‰•¸¡¥¹Í¥¡Ñ±¥ ‘•ÌéÕÏ‘Ñé±¥¡•¸)±••ĞµiÕÍÑ…¹‘Ìİ•¥Ñ•É¡¥¸¹¥¡ĞÙ½±±ÍÓ‘¹‘¥œ¡•­Á½¥¹Ğ´½É•ÍÑ½É”µ›‘¡¥œ¸((ŒŒŒ¥¹¡•¥Ñ±¥¡”¹…Ñ¥Ù”-…µÁ™Á¡åÍ¥¬Õ¹9Aµ]•±ÑéÕÍÑ…¹€¡AH€ŒÌàÜ¤()¥”-…µÁ…¹”‰•Í¥ÑéĞİ•¥Ñ•É¡¥¸‘¥”µ‡}•‰±¥¡•¸M•Ñ½É9ÁMÑ…Ñ•€´Õ¹)½µ‰…Ñ5½Ù•µ•¹Ñ€µ…Ñ•¸¸•È•µ•¥¹Í…µ”¹…Ñ¥Ù”±••Ñ½µ‰…Ğµ­Ñ•ÕÈ+ñ‰•É¹¥µµĞ‰•¤-…µÁ™‰•¥¹¸A½Í¥Ñ¥½¸°±ÕÉ¥¡ÑÕ¹œÕ¹•Í¡İ¥¹‘¥­•¥Ğ°)İ¥Éß‘¡É•¹‘•Ì-…µÁ™•Ì¹ÕÈ•¥¹µ…°Á¡åÍ¥Í Í¥µÕ±¥•ÉĞÕ¹Íå¹¡É½¹¥Í¥•ÉĞ)Í•¥¹”Ñ…ÑÏ‘¡±¥¡”	•İ•Õ¹œ…Õ˜‘•¸‰•ÍÑ•¡•¹‘•¸9AµiÕÍÑ…¹éÕËñ¬¸)¥”UµÉ•¡¹Õ¹œéİ¥Í¡•¸ÍÑÉ…Ñ•¥Í¡•¸M•­Ñ½É­½½É‘¥¹…Ñ•¸Õ¹±½­…±•¸)-…µÁ™­½½É‘¥¹…Ñ•¸‰±•¥‰Ğ…±ÌÑ•µÁ½Ë‘É•È=™™Í•Ğ‰•¥´¹½Õ¹Ñ•È°½¡¹”)¹•Õ•ÌMÁ•¥¡•É™•±½‘•È­½¹­ÕÉÉ¥•É•¹‘”	•İ•Õ¹Í¥¹ÍÑ…¹è¸()ñÈ‘…ÌAÙ@µQ•ÍÑ±…‰½Èİ•É‘•¸Ñ•µÁ½Ë‘É”9AµAÉ½™¥±”…ÕÌ‘•¸Ù½É¡…¹‘•¹•¸)É•…Ñ•M•Ñ½É9Á½¹½µåMÑ…Ñ•Í€µY½É±…•¸­½Á¥•ÉĞ¸%¡É”±½­…±•¸5¥¹•È)Ù•Éİ•¹‘•¸‘•¸‰•ÍÑ•¡•¹‘•¸É•…Ñ•9Á1½…±5¥¹¥¹M•ÉÙ¥•€°‘¥”)M¥¡•É¡•¥ÑÍ‘É½¡¹•¸‘¥”Ù½É¡…¹‘•¹”ÍÑ•É½¥‘M•ÕÉ¥ÑåÉ½¹•€°‰•¥‘”µ¥Ğ)‘•´•µ•¥¹Í…µ•¸•±µI½ÕÑ¥¹œ¸¥•Í”…Ñ•¸İ•É‘•¸€¨©¹¥¡Ğ¨¨¥¸‘•È)-…ÉÉ¥•É”Á•ÉÍ¥ÍÑ¥•ÉĞÕ¹É•¥™•¸¹¥¡Ğ…Õ˜‘•É•¸]¥ÉÑÍ¡…™ĞéÔ¸()¥”‰•É•¥ÑÌ‘½­Õµ•¹Ñ¥•ÉÑ”M…Ù”½1½…µÉ•¹é”‰±•¥‰Ğ‰•ÍÑ•¡•¸è)iÕÏ‘Ñé±¥¡”5•¡ÉÁ…ÉÑ•¥•¸µ±½ÑÑ•¹…­Ñ•ÕÉ”°­ÕÉé™É¥ÍÑ¥”•¥¹‘Í¡…™Ñ•¸)Õ¹¥¡É”iÕ½É‘¹Õ¹•¸Í¥¹¹½ ¹¥¡ĞÙ½±±ÍÓ‘¹‘¥œ‘ÕÉ ‘…Ì)-…ÉÉ¥•É”µ-…µÁ™¡•­Á½¥¹Ğ•É™…ÍÍĞ¸¥”ƒ¹‘•ÉÕ¹•¸¥¸‘¥•Í•´	É…¹ )‰•¡•‰•¸€¨©¹¥¡Ğ¨¨‘¥•Í”Í•Á…É…Ñ”A•ÉÍ¥ÍÑ•¹é³ñ­”¸()…Ì±••Ğµ1…‰½È£‘±Ğ‘…Ì•Éé•ÕÑ”ÍÑ•É½¥‘•¸´½‘•È]É…­™•±›ñÈ‘¥”•Í…µÑ”M¥ÑéÕ¹œ¸)É‰•¥ÑÍ‘¥•¹ÍÑ”‰Õ¡•¸É…¡ĞÕ¹‰™±Õœƒñ‰•È‘¥•Í•±‰•¸9Aµ]¥ÉÑÍ¡…™ÑÍÑÉ…¹Í…­Ñ¥½¹•¸İ¥”)¥¸‘•È-…ÉÉ¥•É”¸•±‘‰•ÍÓ‘¹‘”°É…¡ĞÕ¹-…µ•É„‘•Ì1…‰½ÉÌÍ¥¹Í¥ÑéÕ¹Í•‰Õ¹‘•¸¸)¥”-…ÉÉ¥•É”Ù•Éİ•¹‘•Ğİ•¥Ñ•É¡¥¸¥¡É”‰•ÍÑ•¡•¹‘•¸•±´Õ¹]¥ÉÑÍ¡…™ÑÍ•¥•¹Óñµ•È¸()M¡•¥‘•Ğ‘•ÈMÁ¥•±•È…ÕÌ•¥¹•´±…Õ™•¹‘•¸5•¡ÉÁ…ÉÑ•¥•¹•™•¡Ğ…ÕÌ°‰•£‘±Ğ‘¥”)-…µÁ…¹”Í•¥¸±•ÑéÑ•Ì-…µÁ™•É•‰¹¥Ì›ñÈ#ñ±±•¹Í¡…‘•¸°A½Í¥Ñ¥½¸Õ¹Kñ­­•¡È¸)…ÌÉ•‰¹¥Ì¥±Ğ‰¥ÌéÕÈÕ™³ÙÍÕ¹œ‘•Ì•™•¡ÑÌÕ¹İ¥É‰•¤•¥¹•´i¥•±İ•¡Í•°)‘•Ìƒñ‰•É±•‰•¹‘•¸•¹•ÉÌ¹¥¡Ğƒñ‰•ÉÍ¡É¥•‰•¸¸¥•Í•Èiİ¥Í¡•¹ÍÑ…¹¥ÍĞ¹ÕÈ¥´)±…Õ™•¹‘•¸•™•¡ĞÙ•É›ñ‰…È¸()A…ÑÉ½Õ¥±±•¹Í¡¥™™”Õ¹A¥É…Ñ•¸Ù•Éİ•¹‘•¸¥´±½­…±•¸•±‘•¹Í•±‰•¸Y•É­•¡ÉÍ‘¥•¹ÍĞ¸)	•ÍÑ•¡•¹‘”•±µ¡•­Á½¥¹ÑÌ¯Ù¹¹•¸İ•¥Ñ•É¡¥¸•±…‘•¸İ•É‘•¸¸¥”1¥ÍÑ”‘•È)Y•É­•¡ÉÍÍ¡¥™™”­…¹¸éÕÏ‘Ñé±¥ É•Õ³‘É”A…ÑÉ½Õ¥±±•¸•¹Ñ¡…±Ñ•¸¸¥”I½±±”Õ¹)‘…ÌA¥É…Ñ•¹…‰é•¥¡•¸ÍÑ…µµ•¸…ÕÌ‘•´éÕ•£ÙÉ¥•¸M•­Ñ½Èµ9A¸•ÍÁ•¥¡•ÉÑ”5¥¹•È)ÁËñ™•¸¥¡É•¸‰ÍÑ…¹éÕ´…­ÑÕ•±±•¸ÍÑ•É½¥‘•¸°‰•Ù½ÈM…¸½‘•È‰‰…Ôİ•¥Ñ•É±…Õ™•¸¸)¥”Q•ÍÑ…Õ™ÍÑ•±±Õ¹œÙ•Éİ•¹‘•Ğ‘¥”-…µÁ…¹•¸µ•™•¡ÑÍÙ•Éİ…±ÑÕ¹œ¥´¥Í½±¥•ÉÑ•¸•±¸()…Ì±••Ñ½µ‰…ĞµQ•ÍÑ±…‰½ÈÍÑ…ÉÑ•Ğ•¥¹”¥Í½±¥•ÉÑ”-…µÁ…¹•¹Í¥ÑéÕ¹œµ¥ĞÙ½É••‰•¹•È)•±‘­…ÉÑ”Õ¹9AµÕ™ÍÑ•±±Õ¹œ¸9ÕÈ‘•Èi•¥ÑÁ±…¸‘•È¹¯ñ¹™Ñ”Õ¹‘•È…ÕÍ•³ÙÍÑ”)Q•ÍÑ…¹É¥™˜•£ÙÉ•¸éÕÈ1½‰‰ä¸…ÌQ•ÍÑ±…‰½È‰¥•Ñ•Ğ­•¥¹•¸M¡É•¥‰éÕÉ¥™˜…Õ˜)‘•¸-…ÉÉ¥•É”µMÁ¥•±ÍÑ…¹¸¥”-…µÁ…¹•¸µ•±‘Ù•Éİ…±ÑÕ¹œ‰•Í¥ÑéĞ…Õ ‘¥”±½­…±•¸)A½Í•¸‘ÕÉ¡™±¥••¹‘•ÈÉ…¡Ñ•ÈÕ¹éÕÏ‘Ñé±¥¡•È	•±•¥Ñ‘É½¡¹•¸¸	•¥‘”İ•É‘•¸)İ¥”A…ÑÉ½Õ¥±±•¸¥´‰•ÍÑ•¡•¹‘•¸Y•É­•¡ÉÌµ¡•­Á½¥¹Ğ•É™…ÍÍĞ¸()9… •¥¹•´•±‘•™•¡Ğ‰•¡…±Ñ•¸ƒñ‰•É±•‰•¹‘”M¡¥™™”¥´•±¥¡É”A½Í¥Ñ¥½¸Õ¹)•Í¡İ¥¹‘¥­•¥Ğ¥´Ù½É¡…¹‘•¹•¸Y•É­•¡ÉÌµ¡•­Á½¥¹Ğ¸M•­Ñ½Èµ9AÌƒñ‰•É¹•¡µ•¸)İ¥•‘•È¥¡É”±½­…±”S‘Ñ¥­•¥Ğ¸¹Ñ­½µµ•¹”M¡¥™™”Õ¹­…µÁ™Õ¹›‘¡¥”	•Í…ÑéÕ¹•¸)Ù•Éİ•¹‘•¸‘¥”‰•ÍÑ•¡•¹‘•¸I•¥Í”´Õ¹	•ÉÕ¹Í‘…Ñ•¸¸•È•±µM••‰•ÍÑ¥µµĞ)‘•¸±Õ¡ÑÁÕ¹­Ğ¸i•Õ•¸Õ¹‘¥”1¥ÍÑ”‘•Èß‘¡É•¹•¥¹•Ì±…Õ™•¹‘•¸•™•¡ÑÌ)•¹Ñ­½µµ•¹•¸M¡¥™™”•£ÙÉ•¸éÕÈ™³ñ¡Ñ¥•¸•™•¡ÑÍÍ¥ÑéÕ¹œ¸()	•¥´9…¡Í…¸Õ¹‰‰…ÔÉ••±¸9Aµ5¥¹•È¥¡É•¸‰ÍÑ…¹éÕ´‘É¥™Ñ•¹‘•¸i¥•°)…ÕÌ‘•¸Ù½É¡…¹‘•¹•¸•±‘Á½Í¥Ñ¥½¹•¸¸•ÈY•É­•¡ÉÌµ¡•­Á½¥¹ĞÍÁ•¥¡•ÉĞİ•¥Ñ•É¡¥¸)i¥•°µ%°A½Í¥Ñ¥½¸°É‰•¥ÑÍÁ¡…Í”Õ¹M…¹™½ÉÑÍ¡É¥ÑĞ¸()•È	•¥ÑÉ¥ÑĞéÔ•¥¹•´±…Õ™•¹‘•¸9Aµ•™•¡Ğƒñ‰•ÉÑË‘Ğ‘•ÍÍ•¸1…Õ™é•¥Ñ‰•Í¥Ñè…¸‘•¸MÁ¥•±•È¸	•Ñ•¥±¥Ñ”9AÌÕ¹¥¡É”!Õ±°µ]•ÉÑ”‰±•¥‰•¸‘¥•Í•±‰•¸-…ÉÉ¥•É•½‰©•­Ñ”¸…ÌMÁ•¥¡•É™½Éµ…Ğ‰±•¥‰ĞÕ¹Ù•Ë‘¹‘•ÉĞ¸((ŒŒŒ9Aµ•±‘­½±±¥Í¥½¹•¸Õ¹¹…Ñ¥Ù”•™•¡ÑÍ‘…ÉÍÑ•±±Õ¹œ€¡AH€ŒÌäÀ¤()-±•¥¹”°¹¥¡ĞÉ½ÕÑ•¹‰±½­¥•É•¹‘”QËñµµ•Èİ•É‘•¸Ù½¸±½­…±•¸9Aµ5¥¹•É¸+ñ‰•È‘¥•Í•±‰”­½¹Ñ…­Ñ‰…Í¥•ÉÑ”%µÁÕ±ÍÉ••°İ¥”‰•¤‘•¸M¥¡•É¡•¥ÑÍ‘É½¡¹•¸)‰•¥Í•¥Ñ••Í¡½‰•¸¸%¡É”‰•É•¥ÑÌÙ½É¡…¹‘•¹•¸A½Í¥Ñ¥½¹•¸Õ¹)Á¡åÍ¥Ì¹Ù•±½¥Ñå€İ•É‘•¸İ•¥Ñ•É¡¥¸Ù½´ÍÑ•É½¥‘¥•±‘]½É±‘€µ¡•­Á½¥¹Ğ)•ÍÁ•¥¡•ÉĞì‘¥”¹•Õ•¸™¥•±µ‘•‰É¥Ìµ½¹Ñ…Ğ¹ÑÍ€Õ¹¹ÁŒµ±½…°µµ¥¹¥¹œµ½¹Ñ…ÑÌ¹ÑÍ€‰•Í¥Ñé•¸­•¥¹•¸•¥•¹•¸)iÕÍÑ…¹¸É¿}”ÍÑ•É½¥‘•¸‰±•¥‰•¸Í½±¥‘”I½ÕÑ•¹¡¥¹‘•É¹¥ÍÍ”¸()_‘¡É•¹¹…Ñ¥Ù•È9Aµ•™•¡Ñ”‰•Í¥ÑéĞ…ÕÍÍ¡±¥—}±¥ ‘•È¹…Ñ¥Ù”)-…µÁ™…­Ñ•ÕÈ‘¥”	•İ•Õ¹œ¸¥”±½­…±•¸5¥¹•Èµ-½±±¥Í¥½¹•¸±…ÍÍ•¸‘¥•Í•¸)­Ñ•ÕÈ…ÕÌì‘¥”•±‘…¹Í¥¡Ğ­…¹¸Ù½É¡…¹‘•¹”-…µÁ™Á½Í•¸…¹¡…¹‘•ÉÍ•±‰•¸)9Aµ%‘…ÉÍÑ•±±•¸°Í•±‰ÍĞ‰•¤•¥¹•ÈÙ½Ëñ‰•É•¡•¹‘•¸ƒq‰•É…‰”…ÕÌ‘•È)Y•É­•¡ÉÍ±¥ÍÑ”¸¥•Í”M¥¡Ñ‘…Ñ•¸Õ¹‘¥”½ÁÑ¥½¹…±•¸€ıÁ•É˜ôÅ€µ5•ÍÍİ•ÉÑ”)İ•É‘•¸¹¥¡ĞÁ•ÉÍ¥ÍÑ¥•ÉĞ¸]•‘•ÈM¡•µ„¹½ M…Ù”µY•ÉÍ¥½¸°9Aµ%‘•¹Ñ¥Ó‘Ğ°)É…¡Ğ´½‘•È]¥ÉÑÍ¡…™ÑÍéÕÍÑ…¹İÕÉ‘•¸Ù•Ë‘¹‘•ÉĞ¸¥”‰•­…¹¹Ñ”)M…Ù”½1½…µÉ•¹é”›ñÈéÕÏ‘Ñé±¥¡”Q•¥±¹•¡µ•È±…Õ™•¹‘•È±••Ğµ•™•¡Ñ”)‰•ÍÑ•¡Ğİ•¥Ñ•É¡¥¸¸((ŒŒŒ]¥•‘•É¡•ÉÍÑ•±±Õ¹œ•¥¹•Ìiİ•¥­…µÁ™Ì¥´•µ•¥¹Í…µ•¸±½ÑÑ•¹­½½É‘¥¹…Ñ½È()¥¸‰•ÍÑ•¡•¹‘•È-…ÉÉ¥•É”µ-…µÁ™¡•­Á½¥¹Ğ€¡Y•ÉÍ¥½¸€Ä¤ÍÑ•±±Ğİ•¥Ñ•É¡¥¸)‰•¥‘”­Ñ•ÕÉ”°É•¹„°-…µÁ™éÕÍÑ…¹Õ¹iÕ™…±±Í™½±”İ¥•‘•È¡•È¸•È)-…µÁ…¹•¹•¥¹ÍÑ¥•œƒñ‰•É¹¥µµĞ‘•¸İ¥•‘•É¡•É•ÍÑ•±±Ñ•¸¥•¹ÍĞµ¥ÑÍ…µĞ‘¥•Í•´)iÕÍÑ…¹…±Ì•ÉÍÑ•ÌA……È¥¸‘•¸±½ÑÑ•¹­½½É‘¥¹…Ñ½È¸¥•Í•È‰•Í¥ÑéĞ™½ÉÑ…¸)‘•¸ÍÑ•É½¥‘•¹Ñ¥¬Õ¹½É‘¹•Ğ‘•¸A½Í¥Ñ¥½¹Í…‰±•¥ Í½İ¥”ÍÃ‘Ñ•É”	•¥ÑÉ¥ÑÑ”)İ¥”‰•¤•¥¹•´¹•Ô‰•½¹¹•¹•¸•™•¡ĞéÔ¸•ÈÕÉÍÁËñ¹±¥¡”ÕÍ³ÙÍ•ÈÕ¹)éÕÏ‘Ñé±¥¡”±½ÑÑ•¹Ñ•¥±¹•¡µ•È™•¡±•¸¥´‰•ÍÑ•¡•¹‘•¸¡•­Á½¥¹Ğµ½Éµ…Ğ¸)ñÈ…±Ñ”MÁ•¥¡•ÉÍÓ‘¹‘”¥±Ğ‘…¡•È‘•ÈMÁ¥•±•È…±ÌÕÍ³ÙÍ•È›ñÈ‘¥”)Y•ÉÍÓ‘É­Õ¹Í±½¥¬¸…ÌMÁ•¥¡•É™½Éµ…Ğ‰±•¥‰Ğ‰•¤Y•ÉÍ¥½¸€Ä¸((ŒŒŒ-½¹Ñ…­Ñ”¥´±½ÑÑ•¹•™•¡ĞÕ¹MÁ•¥¡•ÉÍÁ•ÉÉ”()•È±½ÑÑ•¹­½½É‘¥¹…Ñ½È›ñ¡ÉĞIÕµÁ™­½ÉÉ•­ÑÕÉ•¸Õ¹É•¥™¡…­•¹¥µÁÕ±Í”)ÁÉ¼M¡¥™™ÍÁ……ÈéÕÍ…µµ•¸¸-½¹Ñ…­Ñ‰Õ¡Õ¹•¸ÁÉ¼Q¥¬Õ¹Ù¥ÍÕ•±±”)i•¥Ñ…¡Í•¸Í¥¹™³ñ¡Ñ¥œ¸•È…­Ñ¥Ù”MÁ¥•±•È­…¹¸ß‘¡É•¹•¥¹•Ì)I…Õ´´½‘•È¹Ñ•É•™•¡ÑÌ­•¥¹”-…ÉÉ¥•É”ÍÁ•¥¡•É¸½‘•È…ÕÌ‘•´)¥¹ÍÑ•±±Õ¹Íµ•»ğ±…‘•¸¸Y•ÉÍ¥½¸€ÄÕ¹‘…Ì¥¹±•Í•¸ƒ‘±Ñ•É•È)MÁ¥•±ÍÓ‘¹‘”…×}•É¡…±ˆ•¥¹•Ì•™•¡ÑÌ‰±•¥‰•¸­½µÁ…Ñ¥‰•°¸((ŒŒŒ•µ•¥¹Í…µ”/ÙÉÁ•Éİ•±Ğ‰•¤•±‘•™•¡Ñ•¸()±•¥¡é•¥Ñ¥”	••¹Õ¹•¸…´Í•±‰•¸=ÉĞÕ¹µ¥Ğ‘•µÍ•±‰•¸•±µM••)Ñ•¥±•¸Í¥ ‘¥”‰•İ•±¥¡•¸/ÙÉÁ•È¸¥”-½½É‘¥¹…Ñ¥½¸Ù•É¡¥¹‘•ÉĞ•¥¹•¸)éİ•¥Ñ•¸É¥™ĞµQ¥¬Õ¹ÍÁ¥••±ĞQÉ•™™•È°QÉ…­Ñ½É•¹Ñ¹…¡µ•¸Õ¹Y•É­•¡ÉÍ¥µÁÕ±Í”)éÕËñ¬¥¹Ì•±¸•È-½½É‘¥¹…Ñ½È°‘¥”1¥ÍÑ”•¹Ñ™•É¹Ñ•È/ÙÉÁ•ÈÕ¹Í•¥¹”)Q¥¬µ5…É­¥•ÉÕ¹œÍ¥¹™³ñ¡Ñ¥œÕ¹‰±•¥‰•¸…×}•É¡…±ˆ‘•ÌM…Ù”µ½Éµ…ÑÌ¸)×}•É¡…±ˆÙ½¸•™•¡Ñ•¸•±Ñ•¸‘¥”‰•ÍÑ•¡•¹‘•¸ÍÑ•É½¥‘•¸´Õ¹]É…­‘…Ñ•¸¸()¥”™¥¹…±•¸A½Í¥Ñ¥½¹•¸‰••¹‘•Ñ•È9Aµ•±‘•™•¡Ñ”İ•É‘•¸¥´Í•±‰•¸)M¥µÕ±…Ñ¥½¹ÍÍ¡É¥ÑĞ…¸‘•¸•±‘Ù•É­•¡Èƒñ‰•É•‰•¸¸¥”ƒq‰•É…‰•±¥ÍÑ”¥ÍĞ)™³ñ¡Ñ¥œÕ¹İ¥É‰•¥´»‘¡ÍÑ•¸-…µÁ™Í¡É¥ÑĞ•±••ÉĞ¸…ÌM…Ù”µ½Éµ…Ğ)Õ¹‘¥”•ÍÁ•¥¡•ÉÑ•¸•±‘‘…Ñ•¸ƒ‘¹‘•É¸Í¥ ‘…‘ÕÉ ¹¥¡Ğ¸((ŒŒ-…µÁ™İÉ…­Ìè›ñ¹˜Ù¥ÍÕ•±±”5½‘•±±”€¡AH€ŒÌäÄ¤((¨©-•¥¹”MÁ•¥¡•Ë‘¹‘•ÉÕ¹œ¸¨¨¥”›ñ¹˜¹•Õ•¸]É…­Ù…É¥…¹Ñ•¸•ÉÍ•Ñé•¸…ÕÍÍ¡±¥—}±¥ )•½µ•ÑÉ¥Í¡”…ÉÍÑ•±±Õ¹•¸é•ÉÍÓÙÉÑ•ÈM¡¥™™”¸…Ì‰•ÍÑ•¡•¹‘”)½µ‰…Ñ]É•­Y…É¥…¹Ñ€µ•±‰±•¥‰Ğ…±ÌÍ•É¥…±¥Í¥•É‰…É”i•¥¡•¹­•ÑÑ”•É¡…±Ñ•¸ì+‘±Ñ•É”•ÍÁ•¥¡•ÉÑ”]•ÉÑ”€¡µ¥¹•É€°™É•¥¡Ñ•É€°Á…ÑÉ½±€¤İ•É‘•¸‰•¥´)I•¹‘•É¸…Õ˜‘¥”¹•Õ•¸M¥±¡½Õ•ÑÑ•¸…‰•‰¥±‘•Ğ¸A¡åÍ¥Í¡”]É…­½‰©•­Ñ”°)	•ÉÕ¹ÍÉ•ÍÍ½ÕÉ•¸°A½Í¥Ñ¥½¹•¸°É¥™ĞÕ¹‘¥”-…µÁ™…ÕÑ½É¥Ó‘Ğ‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞ¸)¥”QËñµµ•É…¹¥µ…Ñ¥½¸¥ÍĞÉ•¥¸Ù¥ÍÕ•±°…‰•±•¥Ñ•ĞÕ¹‰•»ÙÑ¥Ğ­•¥¹•¸)¡•­Á½¥¹Ğ¸•È…É••ÈµM¹…ÁÍ¡½ĞµY•ÉÑÉ…œ•É£‘±Ğ­•¥¹”¹•Õ•¸•±‘•È¸((ŒŒŒ•±‘Í¥µÕ±…Ñ¥½¸¥´±••Ñ½µ‰…ĞµQ•ÍĞ()¥”	•Í¡Ë‘¹­Õ¹œ…Õ˜‘…Ì…ÕÍ•ß‘¡±Ñ”•±¥±Ğ¹ÕÈ›ñÈ‘•¸±••Ñ½µ‰…ĞµQ•ÍĞ¸)¥”-…µÁ…¹”Í¥µÕ±¥•ÉĞİ•¥Ñ•É¡¥¸…±±”‰¥Í¡•É¥•¸•±‘•È¸¥”Í¡¹•±±•É•¸)•½µ•ÑÉ¥•ÁËñ™Õ¹•¸‘•È]•ÍÕ¡”ƒ‘¹‘•É¸İ•‘•È•ÍÁ•¥¡•ÉÑ”I½ÕÑ•¸¹½ ‘•É•¸)½Éµ…Ğ¸AÉ½©•­Ñ¥±Í­…±¥•ÉÕ¹œÕ¹A•É™½Éµ…¹”µ5•ÍÍİ•ÉÑ”Í¥¹É•¥¹”1…Õ™é•¥Ñ‘…Ñ•¸)Õ¹İ•É‘•¸¹¥¡Ğ•ÍÁ•¥¡•ÉĞ¸((ŒŒŒ-…µÁ™İÉ…¬µI½Ñ…Ñ¥½¸Õ¹9…¡…¹Í¥¡ÑÍ‘•Ñ…¥±Ì€ ÈÀÈØ´ÄÄ´ÈĞ¤((¨©-•¥¹”MÁ•¥¡•Ë‘¹‘•ÉÕ¹œ¸¨¨¥”•¥•¹ÍÓ‘¹‘¥”Ù¥ÍÕ•±±”I½Ñ…Ñ¥½¸Õ¹‘…Ì)Q…Õµ•±¸•¥¹é•±¹•È]É…­™É…µ•¹Ñ”İ•É‘•¸…ÕÍÍ¡±¥—}±¥ …ÕÌ‘•È‰•ÍÑ•¡•¹‘•¸)]É…­­•¹¹Õ¹œ°‘•È…ÉÍÑ•±±Õ¹Íé•¥ĞÕ¹‘•¸Ù½É¡…¹‘•¹•¸I½Ñ…Ñ¥½¹Íİ•ÉÑ•¸)…‰•±•¥Ñ•Ğ¸Ìİ•É‘•¸­•¥¹”¹•Õ•¸Á¡åÍ¥­…±¥Í¡•¸/ÙÉÁ•ÈÕ¹­•¥¹”)éÕÏ‘Ñé±¥¡•¸M…Ù”µ•±‘•È…¹•±•Ğ¸	•ÉÕ¹œ°QÉ•™™•È°-½±±¥Í¥½¸Õ¹‘•È)…É••ÈµM¹…ÁÍ¡½Ğ‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞ¸((ŒŒŒÉ½¡¹•¹Ù•ÉÍÓ‘É­Õ¹œ¥¸•±‘•™•¡Ñ•¸()Í­½ÉÑ‘É½¡¹•¸¯Ù¹¹•¸Í¥¡Ñ‰…É”A¥É…Ñ•¸…Õ ß‘¡É•¹•¥¹•Ì±…Õ™•¹‘•¸)•±‘•™•¡ÑÌ…¹™±¥••¸¸•ÈÙ½É¡…¹‘•¹”±½ÑÑ•¹­½½É‘¥¹…Ñ½Èƒñ‰•É¹¥µµĞ‘•¸)	•¥ÑÉ¥ÑĞ¸•È‰™…¹­ÕÉÌ¹ÕÑéĞ‘•¸‰•ÍÑ•¡•¹‘•¸I½ÕÑ•¸´Õ¹Y•É­•¡ÉÍéÕÍÑ…¹¸)…ÌM…Ù”µ½Éµ…Ğ•É£‘±Ğ­•¥¹”¹•Õ•¸•±‘•È¸((ŒŒŒÕÑ½µ…Ñ¥Í¡”¹Ñ•É¯‘µÁ™”éİ¥Í¡•¸9AÌ()…Ìi•¥Ñ™•¹ÍÑ•È›ñÈ•­½ÁÁ•±Ñ”9AµM¡¥™™”•£ÙÉĞ‘•´±…Õ™•¹‘•¸±½ÑÑ•¹•™•¡Ğ¸)¥”-…µÁ™…Õ™³ÙÍÕ¹œÙ•Éİ•¹‘•Ğ‘¥”Ù½É¡…¹‘•¹•¸M¡¥™™Í‘…Ñ•¸Õ¹‘•¸iÕ™…±±Í•¹•É…Ñ½È)‘•ÌÕ•±±Ì¸…Ìi•¥Ñ™•¹ÍÑ•Èİ¥É¹¥¡Ğ•ÍÁ•¥¡•ÉĞ¸ñÈ‘¥”É•ÍÕ±Ñ¥•É•¹‘•¸#ñ±±•¸)Õ¹]É…­Ì•±Ñ•¸‘¥”‰•ÍÑ•¡•¹‘•¸I••±¸°‘…ÌM…Ù”µ½Éµ…Ğ‰±•¥‰Ğ±•¥ ¸()¥”IÕ¹‘Õ´µ]…™™•¹İ¥¹­•°Õ¹‘•È­É•¥Í›ÙÉµ¥”É½¡¹•¹Í¡¥±İ•É‘•¸…ÕÌ‘•È)Ù½É¡…¹‘•¹•¸É½¡¹•¸µ%Õ¹M¡¥™™Í…ÕÍËñÍÑÕ¹œ…‰•±•¥Ñ•Ğ¸¥”MÁÉ¥Ñ”µI½Ñ…Ñ¥½¸)¥ÍĞ•¥¸…ÉÍÑ•±±Õ¹Í•™™•­Ğ¸…›ñÈ•¹ÑÍÑ•¡•¸­•¥¹”¹•Õ•¸MÁ•¥¡•É™•±‘•È¸((ŒŒŒ±••Ñ½µ‰…Ğµ]É…­…¹é•¥”Õ¹Ù¥ÍÕ•±±”M­…±¥•ÉÕ¹œ€ ÈÀÈØ´ÄÄ´ÈĞ¤((¨©-•¥¹”MÁ•¥¡•Ë‘¹‘•ÉÕ¹œ¸¨¨9…Ñ¥Ù”±½ÑÑ•¹İÉ…­Ì…ÕÌ‘•´•µ•¥¹Í…µ•¸)ÍÑ•É½¥‘•¸´½-…µÁ™™•±İ•É‘•¸…Õ ‰•¤‰•¹ÕÑé•É‘•™¥¹¥•ÉÑ•´•±‘¡¥¹Ñ•ÉÉÕ¹)•é•¥¡¹•Ğ¸±±”-…µÁ™İÉ…­Ìİ•É‘•¸É•¥¸Ù¥ÍÕ•±°…Õ˜éİ•¤É¥ÑÑ•°¥¡É•È)‰¥Í¡•É¥•¸ËÛ}”Í­…±¥•ÉĞ¸ÕÑ½É¥Ñ…Ñ¥Ù”A½Í¥Ñ¥½¸°-½±±¥Í¥½¹ÍÉ…‘¥ÕÌ°)	•ÉÕ¹ÍÉ•¥¡İ•¥Ñ”°•ÍÁ•¥¡•ÉÑ”Y…É¥…¹Ñ•¸°M¡…‘•¹ÍéÕÍÑ…¹Õ¹É¥™Ğ)‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞì‘¥”…ÉÍÑ•±±Õ¹œ•Éé•ÕĞ­•¥¹”éÕÏ‘Ñé±¥¡•¸/ÙÉÁ•È¸((ŒŒŒA¡åÍ¥Í¡”-…µÁ™İÉ…­Ì¥¸	•É‰…Ô´Õ¹±••Ñ½µ‰…Ğµ•±‘•É¸€ ÈÀÈØ´ÄÄ´ÈĞ¤((¨©-•¥¹”¹•Õ•¸M…Ù”µ•±‘•È¸¨¨•ÍÁ•¥¡•ÉÑ”-…µÁ™İÉ…­Ì‰±•¥‰•¸‘¥”‰¥Í¡•É¥•¸)M…±Ù…•]É•­€µ¥¹ÑË‘”µ¥ĞÕ¹Ù•Ë‘¹‘•ÉÑ•¸I½¡ÍÑ½™™µ•¹•¸¸¥”	•É‰…Õ­…ÉÑ”)Ù•Éİ•¹‘•Ğ›ñÈM¡¥±‘­½¹Ñ…­Ñ”°ÍÑ•É½¥‘•¹Ù•Éµ•¥‘Õ¹œÕ¹I½ÕÑ•¹ÍÕ¡”‘¥•Í•±‰•¸)‰•İ•±¥¡•¸]É…­¯ÙÉÁ•È‘•È	•ÉÕ¹ÍÍ¥µÕ±…Ñ¥½¸¸-½±±¥Í¥½¹Í¥µÁÕ±Í”İ•É‘•¸¥¸)‘•É•¸‰•ÍÑ•¡•¹‘”A½Í¥Ñ¥½¸Õ¹É¥™ĞéÕËñ­•Í¡É¥•‰•¸°¹¥¡Ğ¥¸•¥¹”éİ•¥Ñ”)-½Á¥”¸9…Ñ¥Ù”±••Ñ½µ‰…Ğµ]É…­Ì•±Ñ•¸…±ÌÉ¿}”°É½ÕÑ•¹‰±½­¥•É•¹‘”)/ÙÉÁ•È¸9ÕÈ¥¡É”Á¡åÍ¥­…±¥Í¡”-…Ñ•½É¥”İ¥É…¹•Á…ÍÍĞì-½±±¥Í¥½¹Í¯ÙÉÁ•È°)A½Í¥Ñ¥½¸°	•ÉÕ¹ÍÉ•ÍÍ½ÕÉ•¸Õ¹MÁ•¥¡•É™½Éµ…Ğ‰±•¥‰•¸­½µÁ…Ñ¥‰•°¸((ŒŒŒ±••Ñ½µ‰…ĞµMÑ…ÉÑ…Õ™ÍÑ•±±Õ¹œ()¥”MÑ…ÉÑ…Õ™ÍÑ•±±Õ¹œİ¥É›ñÈ‘…Ì©•İ•¥±¥”±••Ñ½µ‰…ĞµQ•ÍÑÍé•¹…É¥¼…ÕÌ)Í•¥¹•´•±Õ¹‘•ÈQ•¥±¹•¡µ•É±¥ÍÑ”‰•É•¡¹•Ğ¸M¥”İ¥É¹¥¡Ğ•ÍÁ•¥¡•ÉĞ¸)¥”¹½Éµ…±•¸¥¹ÍÑ¥•”¥¸-…µÁ…¹•¹™•±‘•È¹ÕÑé•¸‘¥•Í•±‰•¸±Õ‘¥•¹ÍÑ”µ¥Ğ)¥¡É•¸‰•ÍÑ•¡•¹‘•¸MÑ…ÉÑÁ½Í¥Ñ¥½¹•¸¸((ŒŒŒ!…±‰¥•ÉÑ”-…µÁ™İÉ…­‘…ÉÍÑ•±±Õ¹œ€ ÈÀÈØ´ÄÄ´ÈÔ¤((¨©-•¥¹”MÁ•¥¡•Ë‘¹‘•ÉÕ¹œ¸¨¨¥”›ñ¹˜-…µÁ™İÉ…­µ½‘•±±”Õ¹¥¡É”Õ¹…‰£‘¹¥œÑ…Õµ•±¹‘•¸É…µ•¹Ñ”İ•É‘•¸…ÕÍÍ¡±¥—}±¥ ‰•¥´i•¥¡¹•¸Ù½¸éİ•¤É¥ÑÑ•±¸…Õ˜‘¥”#‘±™Ñ”‘•ÈÕÉÍÁËñ¹±¥¡•¸Í¥¡Ñ‰…É•¸ËÛ}”É•‘Õé¥•ÉĞ¸A¡åÍ¥Í¡”]É…­É…‘¥•¸°-½±±¥Í¥½¸°I½ÕÑ•¹Á±…¹Õ¹œ°	•ÉÕ¹ÍÉ•¥¡İ•¥Ñ”°I½¡ÍÑ½™™µ•¹•¸Õ¹Ù½É¡…¹‘•¹”M…Ù”µ•±‘•È‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞ¸()]É…­Ì…ÕÌ±…Õ™•¹‘•¸•±‘•™•¡Ñ•¸İ•É‘•¸‰•¥´‰Í¡ÕÍÌ¥¸‘•È‰•ÍÑ•¡•¹‘•¸•±‘İ•±ĞÉ•¥ÍÑÉ¥•ÉĞ¸ËÛ}”°A½Í¥Ñ¥½¸°É¥™ĞÕ¹É•¡Õ¹œ‰±•¥‰•¸‰•¥´ƒq‰•É…¹œ•É¡…±Ñ•¸Õ¹¹ÕÑé•¸‘¥”Ù½É¡…¹‘•¹•¸]É…­‘…Ñ•¸¸¥”iÕ½É‘¹Õ¹œéÕ´é•ÉÍÓÙÉÑ•¸M¡¥™˜…´-½±±¥Í¥½¹Í¯ÙÉÁ•È•£ÙÉĞéÕÈ±…Õ™•¹‘•¸-…µÁ™Ù¥ÍÕ…±¥Í¥•ÉÕ¹œÕ¹İ¥É¹¥¡Ğ•ÍÁ•¥¡•ÉĞ¸((ŒŒŒ•±‘Í¥¡•É¡•¥ĞÕ¹-…µÁ™İÉ…¬µ‰±…Õ˜()¥”M•­Ñ½Èµ9AÌÍÁ•¥¡•É¸‘¥”€ÄàÀM•­Õ¹‘•¸‰¥ÌéÕÈÉÍ…Ñé‘É½¡¹”ƒñ‰•È‘…Ì‰•ÍÑ•¡•¹‘”•±½µ‰…ÑI•½Ù•ÉåM•½¹‘Í€¸¥”]¥•‘•É…¹­Õ¹™Ğ‰•¹ÕÑéĞ‘¥”Ù½É¡…¹‘•¹•¸•±‘Á½Í¥Ñ¥½¹•¸Õ¹Õ™•¹Ñ¡…±ÑÍ‘…Ñ•¸¸-…µÁ™İÉ…­ÌÍÁ•¥¡•É¸½ÁÑ¥½¹…°¥¡É”Ù•É‰±•¥‰•¹‘”…Õ•Èƒñ‰•ÈÉ•µ…¥¹¥¹1¥™•Ñ¥µ•M•½¹‘Í€¥´Ù½É¡…¹‘•¹•¸•±µ¡•­Á½¥¹Ğ¸ƒ±Ñ•É”-…µÁ™İÉ…­Ì‰•¥¹¹•¸‰•¥´•ÉÍÑ•¸Q¥¬µ¥Ğé•¡¸5¥¹ÕÑ•¸I•ÍÑ±…Õ™é•¥Ğ¸9…ÓñÉ±¥¡”]É…­ÌÙ•Éİ•¹‘•¸‘¥•Í•¸Q¥µ•È¹¥¡Ğ¸()±Ñ”-½¹é•ÍÍ¥½¹•¸›ñÈ]É…­Ì…ÕÌM¡¥™™Íé•ÉÍÓÙÉÕ¹•¸İ•É‘•¸‰•¥´1…‘•¸Ù•Éİ½É™•¸¸…Ì‰•ÍÑ•¡•¹‘”½Éµ…Ğ›ñÈÉ•Õ³‘É”	•ÉÕ¹Í­½¹é•ÍÍ¥½¹•¸‰±•¥‰Ğ•É¡…±Ñ•¸¸((ŒŒA¡åÍ¥Í¡•ÈI•ÍÍ½ÕÉ•¹­É•¥Í±…Õ˜ƒŠLQÉ…¹Í…­Ñ¥½¹ÍÉÕ¹‘±…”()•È‰•ÍÑ•¡•¹‘”½¹½µåM¥µÕ±…Ñ¥½¹M•ÉÙ¥”­…¹¸5…Ñ•É¥…°¥¸•¥¹•´Í•Á…É…Ñ•¸-…µÁ™İÉ…¬µAÕ™™•È)Õ¹¥¸½‰©•­Ñ‰•é½•¹•¸Á¡åÍ¥Í¡•¸	•ÍÓ‘¹‘•¸É•Í•ÉÙ¥•É•¸¸	•¥‘”ë‘¡±•¸éÕÈ•Í…µÑ‰¥±…¹è¸)Õ¹‘¥¹œ°¹Ñ¹…¡µ”Õ¹Kñ­…‰”Ù•Ë‘¹‘•É¸İ•‘•Èi¥•±‰•ÍÑ…¹¹½ •áÑ•É¹”%µÁ½ÉÑ”¸)=ÁÑ¥½¹…±”¡•­Á½¥¹Ğµ•±‘•È‰±•¥‰•¸µ¥Ğ…±Ñ•¸A½½°µM¹…ÁÍ¡½ÑÌ­½µÁ…Ñ¥‰•°Õ¹İ•É‘•¸Ù…±¥‘¥•ÉĞ)Õ¹‘•Ñ…¡•­½Á¥•ÉĞ¸¥”­Ñ¥Ù¥•ÉÕ¹œ…¸‘•¸]•±Ñ½‰©•­Ñ•¸°‘¥”]¥•‘•É‰•›ñ±±Õ¹œÉ•Õ³‘É•È)•±‘•ÈÕ¹‘¥”5¥É…Ñ¥½¸‰•ÍÑ•¡•¹‘•È•±‘‰•ÍÓ‘¹‘”Í¥¹•Í½¹‘•ÉĞéÔ¥¹Ñ•É¥•É•¸ì½¡¹”)­Ñ¥Ù¥•ÉÕ¹œ‰±•¥‰Ğ‘¥”‰¥Í¡•É¥”±±½­…Ñ¥½¸•É¡…±Ñ•¸¸()ÍÑ•É½¥Á¡åÍ¥…°ÍÑ½¬¥¹±Õ‘•ÌÕ¹½±±•Ñ•µ¥¹¥¹œ¡Õ¹­Ì¸Q¡”‘…¥±äİ½É±‰…±…¹”É•½É‘Ìµ¥ÍÍ¥¹œµ…Ñ•É¥…°…Ì±½ÍÌ…¹É•™¥±±Ì½¹±äÕ¹±…¥µ•°¥¹…Ñ¥Ù”°½™˜µÍÉ••¸‘•Á½Í¥ÑÌ™É½´Ñ¡”•á¥ÍÑ¥¹œÉ•Í•ÉÙ”ìÉ•ÍÑ½É•ÍÑ½¬•¹ÑÉ¥•Ì…É”¹½ĞÉ•¥ÍÑ•É•Ñİ¥”¸()A•Éµ…¹•¹ĞÍ…±Ù…”™¥•±‘ÌÉ•¥ÍÑ•È•á¥ÍÑ¥¹œµ…Ñ•É¥…°½¸™¥ÉÍĞÙ¥Í¥Ğ¸MÑ½É•É•Õ±…È™¥•±‘Ì…É”É•™¥±±•™É½´Ñ¡”É•Í•ÉÙ”½¸‘…¥±ä‰…±…¹”İ¡¥±”½™˜µÍÉ••¸…¹Õ¹±…¥µ•¸½µÁ½¹•¹ÑÌ…¹Ñ•µÁ½É…Éä•Ù•¹ĞİÉ•­Ì…É”¹½ĞÉ••¹•É…Ñ•‰äÑ¡¥Ì‰…±…¹”¸()9•ÜÁ•Éµ…¹•¹Ğ…É••ÈÍ…±Ù…”™¥•±‘ÌÕÍ”„‘•Ñ•Éµ¥¹¥ÍÑ¥ŒÉ•¥½¹…°µØÄÍ••…¹É•Í½ÕÉ”ÁÉ½™¥±”ìÁÉ•Ù¥½ÕÍ±äÍÑ½É•Í••‘ÌÉ•Ñ…¥¸Ñ¡•¥È½±É•Í½ÕÉ”±…å½ÕĞ¸±°É•Õ±…ÈÍ…±Ù…”™¥•±‘Ì…É”É•¥ÍÑ•É•‰•™½É”‰…­É½Õ¹É•½Ù•Éä¸…¥±ä9AÍ…±Ù…”É•…‘ÌÑ¡”Á•ÉÍ¥ÍÑ•¹Ğ™¥•±°É•ÍÁ•ÑÌ±…¥µÌ°…¹Í­¥ÁÌÑ¡”µ½Õ¹Ñ•Í•¹”Ñ¼…Ù½¥‘½Õ‰±”•áÑÉ…Ñ¥½¸¸9¼¹•Ü¡•­Á½¥¹Ğ½İ¹•È¥Ì¥¹ÑÉ½‘Õ•¸()5½Õ¹Ñ•Í•Ñ½ÈÍ…±Ù…”•Ù•¹ÑÌ…¹É…¹Ñ•‘¥ÍÑÉ•ÍÌÍ…±Ù…”É¥¡ÑÌ½µµ¥ĞÑ¡•¥Èµ…Ñ•É¥…°™É½´Ñ¡”•á¥ÍÑ¥¹œÉ•Í•ÉÙ”°¥¹±Õ‘¥¹œé•É¼µÍÑ½¬•¹ÑÉ¥•Ì¸Q¡”‘…¥±ä‰…±…¹”É•ÑÕÉ¹ÌÉ•µ…¥¹¥¹œµ…Ñ•É¥…°™É½´É•Í½±Ù•½È•áÁ¥É••Ù•¹ĞÍÑ½¬%Ìì•Ù•¹ĞİÉ•­Ì…É”¹•Ù•ÈÉ•™¥±±•‰äÑ¡”Á•Éµ…¹•¹Ğµ™¥•±‰…±…¹”¸()9A•Ù•¹ĞÉ•½Ù•ÉäÕÍ•ÌÑ¡”Í…µ”•Ù•¹Ğ™¥•±°™¥¹¥Ñ”É•Í½ÕÉ”ÍÑ½¬¥‘•¹Ñ¥™¥•ÉÌ…¹™Õ¹‘¥¹œÁ…Ñ …ÌÁ±…å•ÈÍ…±Ù…”¸á¥ÍÑ¥¹œ½µÁ½¹•¹ĞÉ•½Ù•Éä¥ÌÉ•½É‘•½¸Ñ¡”Í¡…É•İÉ•¬Í¼¥Ğ…¹¹½Ğ‰”É•½Ù•É•Ñİ¥”¸I•µ…¥¹¥¹œ•Ù•¹Ğµ…Ñ•É¥…°¥ÌÉ•ÑÕÉ¹•½¸Ñ¡”‘…¥±ä•áÁ¥Éä‰…±…¹”¸()…¥±äÉ•Í•ÉÙ”…±±½…Ñ¥½¸¹½ÜÍÕÁÁ±¥•ÌÑ¡”ÁÉ½Ñ•Ñ•½µ‰…Ğ‰Õ™™•È‰•™½É”µ…É­•ĞÁÉ½‘ÕÑ¥½¸°…ÁÁ•…Ğ€ÈÀ”½˜Ñ¡”ÕÉÉ•¹Ğ•¹•É…°É•Í•ÉÙ”…¹™¥Ù”µ…á¥µÕ´µÅÕ…±¥ÑäİÉ•­ÌÁ•Èµ…Ñ•É¥…°€ ÄĞÔÍÑ••°°€ØÀµ…¡¥¹”µÁ…ÉÑÌ°€ĞÔ½µÁ½Í¥Ñ”µÁ±…Ñ”¤¸½ÈÉ•Í½ÕÉ•Ìİ¥Ñ Á•Éµ…¹•¹Ğ™¥•±ÍÑ½­Ì°µ…É­•ĞÁÉ½‘ÕÑ¥½¸…¸ÕÍ”…Ğµ½ÍĞ€ØÔ”½˜Ñ¡”É•µ…¥¹¥¹œ•¹•É…°É•Í•ÉÙ”Á•È‘…äìÑ¡”É•ÍĞ¥Ì…Ù…¥±…‰±”Ñ¼Ñ¡”•á¥ÍÑ¥¹œ™¥•±‰…±…¹”¸Q¡”™¥ÉÍĞ½µ‰…ĞÍÑ¥±°‰½½ÑÍÑÉ…ÁÌ…¸Õ¹¥¹¥Ñ¥…±¥é•‰Õ™™•È™É½´•á¥ÍÑ¥¹œµ…É­•Ğµ…Ñ•É¥…°™½È½µÁ…Ñ¥‰¥±¥Ñäì±…Ñ•ÈİÉ•­Ì¹•Ù•ÈÑÉ¥•È•µ•É•¹äµ…É­•Ğ½¹ÍÕµÁÑ¥½¸¸±°ÑÉ…¹Í™•ÉÌÕÍ”Ñ¡”•á¥ÍÑ¥¹œ¡•­Á½¥¹Ñ•Á½½±Ì…¹‘¼¹½Ğ¡…¹”Ñ¡”Ñ…É•Ğ½È¥µÁ½ÉÑÌ¸()Qİ¼…‘‘¥Ñ¥½¹…°Á•Éµ…¹•¹ĞÍ…±Ù…”±½…Ñ¥½¹Ì½ÕÁä•á¥ÍÑ¥¹œÉ•Á¥É…Ñ”É•¥½¹Ìİ¥Ñ¡½ÕĞµ½‘¥™å¥¹œµ¥¹¥¹œ±½…Ñ¥½¹Ì½È‘…¹•Èµé½¹”‰½Õ¹‘…É¥•Ì¸ÍÑ•É½¥™¥•±¡•­Á½¥¹ÑÌ¹½Ü½ÁÑ¥½¹…±±ä¥¹±Õ‘”‘•Ñ…¡•µ¥¹¥¹œ¡Õ¹­Ì°Ù…±¥‘…Ñ•……¥¹ÍĞÑ¡•¥È½É¥¥¹…°‘•Á½Í¥Ğ…¹¥‘•¹Ñ¥Ñä½¸É•ÍÑ½É”¸¡Õ¹¬%Ì½¹Ñ¥¹Õ”…‰½Ù”•á¥ÍÑ¥¹œ±¥Ù”%Ìİ¡•¸µ½Õ¹Ñ¥¹œ„Í•¹”¸1½…‘•Á¡åÍ¥…°½É”¥ÌÉ•½¹¥±•‰•™½É”É•™¥±°ì½±¡•­Á½¥¹ÑÌİ¥Ñ¡½ÕĞ¡Õ¹­ÌÉ•µ…¥¸É•…‘…‰±”¸()Q¡”‰É½İÍ•ÈÉ•ÍÑ½É”µ¥¹•È™…Ñ½Éä¹½Ü™½Éİ…É‘ÌÑ¡”Í…µ”±½…Ñ¥½¸½…ÍÑ•É½¥ÍÑ½¬­•ä…ÌÑ¡”¹•Üµ…µ”™…Ñ½Éä¸I•ÍÑ½É•Í…±Ù…”Á…ÑÉ½°•½µ•ÑÉäÕÍ•ÌÑ¡”…¹½¹¥…°É•¥½¹…°™¥•±ÁÉ½™¥±”¥¹ÍÑ•…½˜•¹•É…Ñ¥¹œ±•…ä±½½Ğ¸…ÁÑÕÉ”É•µ•µ‰•ÉÌÑ¡”µ½Õ¹Ñ•Í…±Ù…”‘•Á±•Ñ¥½¸…¹½µÁ½¹•¹ĞÍÑ…Ñ”‰•™½É”½µÁ½Í¥¹œÑ¡”™Õ±°…É••È¡•­Á½¥¹Ğì­¹½İ¸Á•Éµ…¹•¹ĞÍÑ½¬•¹ÑÉ¥•Ì…ÀÉ•ÍÑ½É•Ù¥Í¥‰±”…µ½Õ¹ÑÌİ¥Ñ¡½ÕĞÉ•…Ñ¥¹œ¹•Üµ…Ñ•É¥…°¸()A±…å•È…É¼ÁÉ½Ù•¹…¹”Ù…±¥‘…Ñ¥½¸…•ÁÑÌÍÑ…Ñ¥ŒÍ•Ñ½È±½…Ñ¥½¸%Ì¥¸…‘‘¥Ñ¥½¸Ñ¼µ…É­•Ğ%Ì¸AÉ½•‘ÕÉ…±±ä•¹•É…Ñ•ÍÁ•¥…°µİÉ•¬…¹‘¥ÍÑÉ•ÍÌ%ÌÉ•µ…¥¸Ù…±¥¡¥ÍÑ½É¥…°½É¥¥¹Ì…™Ñ•ÈÑ¡”•Ù•¹Ğ‘¥Í…ÁÁ•…ÉÌìµ…±™½Éµ••Ù•¹Ğ%Ì…¹Õ¹­¹½İ¸½É‘¥¹…Éä±½…Ñ¥½¹Ì…É”ÍÑ¥±°É•©•Ñ•¸9¼…É¼ÅÕ…¹Ñ¥Ñ¥•Ì°ÁÉ¥•Ì½ÈÍ½ÕÉ”¥‘•¹Ñ¥™¥•ÉÌ…É”É•İÉ¥ÑÑ•¸½¸±½…¸()Q¡”É•Í½ÕÉ”‰…±…¹”É•Á½ÉĞ¥Ì‘•É¥Ù•™É½´±¥Ù”µ…É­•ÑÌ°…É¼…¹É•Í½ÕÉ”Á½½±Ì¸%ĞÍ•Á…É…Ñ•Ì…ÍÑ•É½¥°Á•Éµ…¹•¹ĞÍ…±Ù…”°½µ‰…ĞİÉ•¬°•Ù•¹Ğ…¹Õ¹±…ÍÍ¥™¥•ÍÑ½¬°…¹½µÁ…É•ÌÑ¡”ÍÕ´……¥¹ÍĞÑ…É•ĞÁ±ÕÌ¥µÁ½ÉÑÌµ¥¹ÕÌÉ•½É‘•±½ÍÍ•Ì¸A±…å•È…¹9AÕÍÑ½µÌ½¹™¥Í…Ñ¥½¹Ì¹½ÜÉ•½É•á…Ñ±äÑ¡”µ…Ñ•É¥…°É•µ½Ù•°¥¹±Õ‘¥¹œÉ•ÍÑ½É•…É••ÉÌ¸9¼¡•­Á½¥¹ĞÍ¡•µ„¡…¹”¥ÌÉ•ÅÕ¥É•¸9A¡½É¥é½¸‘¥…¹½ÍÑ¥ÌÉ•Á½ÉĞ‘¥ÍÉ•Á…¹¥•Ìİ¥Ñ¡½ÕĞÍ¥±•¹Ñ±ä‰…±…¹¥¹œÑ¡•´…İ…äì½¹ÑÉ½±±•Á¡åÍ¥…°¡½É¥é½¸Ñ•ÍÑÌÉ•ÅÕ¥É”é•É¼‘¥ÍÉ•Á…¹¥•Ì¸()…¥±äµ…É­•ĞÁÉ½‘ÕÑ¥½¸¹½ÜÉ•å±•Ì…ÑÕ…°½¹ÍÕµÁÑ¥½¸Á±ÕÌÕÀÑ¼€Ô”€¡É½Õ¹‘•ÕÀ¤½˜Ñ¡”…ÕµÕ±…Ñ•É•Í•ÉÙ”…‰½Ù”Ñ¡…Ğ‘…äÌ½¹ÍÕµÁÑ¥½¸¸á¥ÍÑ¥¹œÁÉ½‘Õ•ÉÌÍ¡…É”Ñ¡¥Ì‰Õ‘•ĞÕÍ¥¹œÑ¡•¥ÈÁÉ½‘ÕÑ¥½¸İ•¥¡ÑÌì¹¼¹•ÜÁÉ½‘ÕÑ¥½¸Í¥Ñ•Ì½Èµ…Ñ•É¥…°…É”É•…Ñ•¸Q¡”½µ‰…Ğµ‰Õ™™•ÈÁÉ¥½É¥Ñä…¹€ØÔ”‘…¥±ä…À™½ÈÍ¡…É•Á•Éµ…¹•¹Ğµ™¥•±É•Í½ÕÉ•ÌÉ•µ…¥¸Õ¹¡…¹•¸I…Ü½É•Ìİ¥Ñ¡½ÕĞµ…É­•ĞÁÉ½‘Õ•ÉÌÉ•µ…¥¸…Ù…¥±…‰±”Ñ¼Á¡åÍ¥…°™¥•±É•™¥±°¸9¼¹•ÜÁ•ÉÍ¥ÍÑ•¹ĞÍÑ…Ñ”½È¡•­Á½¥¹ĞÙ•ÉÍ¥½¸¥ÌÉ•ÅÕ¥É•ì•á¥ÍÑ¥¹œÍ…Ù•É•Í•ÉÙ”‰…­±½Ì…É”É•ÑÕÉ¹•É…‘Õ…±±ä¸()Q¡”•½¹½µ¥Œ¡½É¥é½¸…Õ‘¥Ğ…±Í¼ÉÕ¹Ì„½¹Ñ¥¹Õ½ÕÌ€ÌØÔµ‘…ä¡•…‘±•ÍÌ9A…¹Á¡åÍ¥…°™¥•±Í•¹…É¥¼…Ğ€ÄàÀÍ¥µÕ±…Ñ•Í•½¹‘ÌÁ•È‘…ä°İ¥Ñ ¥¹Ñ•Éµ•‘¥…Ñ”É•Á½ÉÑÌ…Ğ€äÀ…¹€ÄàÀ‘…åÌ¸%ĞÕÍ•ÌÑ¡”•á¥ÍÑ¥¹œ…É••È™¥•±İ½É±°±½…°µ¥¹•ÈÍ•ÉÙ¥”°Á•Éµ…¹•¹ĞÍ…±Ù…”…±±‰…­Ì°9AÍ…±Ù…”•Ù•¹ÑÌ°…¹‘…¥±äÍÑ½¬‰…±…¹”¸Q¡”ÍÑ…¹‘…É€ÌÌµÍ¡¥À•½¹½µä°µ…É­•ĞÑÉ…¹Í…Ñ¥½¹Ì°ÕÍÑ½µÌ…¹ÍÑÉ…Ñ•¥Œ½µ‰…Ğ½¹Ñ¥¹Õ”¥¸Ñ¡”Í…µ”ÉÕ¸¸5…Ñ•É¥…°‘¥ÍÉ•Á…¹¥•Ì…É”É•Á½ÉÑ••áÁ±¥¥Ñ±äÉ…Ñ¡•ÈÑ¡…¸½ÉÉ•Ñ•‰äÑ¡”…Õ‘¥Ğ¸Q¡”¡•…‘±•ÍÌÍ•¹…É¥¼‘½•Ì¹½Ğµ½Õ¹ĞÁ±…å•ÈÍ•¹•Ì½ÈÍ¥µÕ±…Ñ”±½…°Á…ÑÉ½°½Á¥É…Ñ”½±±¥Í¥½¸ÑÉ…™™¥Œ¸%Ğ…‘‘Ì¹¼Á•ÉÍ¥ÍÑ•¹ĞÍÑ…Ñ”½ÈÍ…Ù”Í¡•µ„¡…¹•Ì¸()9A‘•Á…ÉÑÕÉ”É½ÕÑ¥¹œ¹½ÜÕÍ•ÌÑ¡”•á¥ÍÑ¥¹œ½½É‘¥¹…Ñ”µ‰…Í•É½ÕÑ”Á±…¹¹•Èİ¡•¸„Í¡¥À¥Ì±½…Ñ•…Ğ„‘å¹…µ¥ŒÍ…±Ù…”½¹Ñ…ĞÉ…Ñ¡•ÈÑ¡…¸„ÍÑ…Ñ¥Œİ½É±±½…Ñ¥½¸¸Q¡”Í•±•Ñ•™Õ•°¥Ñ¥¹•É…Éä°‘•ÍÑ¥¹…Ñ¥½¸‰•ÉÑ …¹¹½Éµ…°…ÉÉ¥Ù…°±½¥ŒÉ•µ…¥¸Õ¹¡…¹•¸Q¡¥Ì½ÉÉ•ÑÌÑ¡”µ¥Íµ…Ñ ‰•Ñİ••¸™Õ•°ÅÕ½Ñ…Ñ¥½¸…¹…ÑÕ…°É½ÕÑ”½¹ÍÑÉÕÑ¥½¸‘¥Í½Ù•É•‰äÑ¡”¥¹Ñ•É…Ñ•¡½É¥é½¸…Õ‘¥Ğ¸9¼¡•­Á½¥¹Ğ™¥•±‘Ì…É”¥¹ÑÉ½‘Õ•¸()5¥¹¥¹œµ•Ù•¹Ğ‰½¹ÕÌ‘•Á½Í¥ÑÌ¥¸…É••È™¥•±‘Ì¹½Ü‘É…Ü™É½´Ñ¡”•¹•É…°É•Í•ÉÙ”‰•™½É”‰•½µ¥¹œÙ¥Í¥‰±”½È½±±•Ñ¥‰±”¸	½Ñ ±½…°9Aµ¥¹¥¹œ™…Ñ½É¥•Ì…¹Ñ¡”Á±…å•Èµ¥¹¥¹œÍ•¹”ÕÍ”Ñ¡”Í…µ”‰½¹ÕÌµ™Õ¹‘¥¹œ…±±‰…¬¸Q¡”…ÍÑ•É½¥±…¥´É•¥ÍÑÉä½ÁÑ¥½¹…±±äÁ•ÉÍ¥ÍÑÌ½É•…Á…¥Ñ¥•Ì…±½¹Í¥‘”É•µ…¥¹¥¹=É”Í¼‘¥Í½Ù•É•Ù•¥¹Ì°¥¹±Õ‘¥¹œ‘•Á±•Ñ•½¹•Ì°ÍÕÉÙ¥Ù”É••¹•É…Ñ¥½¸…¹Í…Ù”½±½…¸=±¡•­Á½¥¹ÑÌİ¥Ñ¡½ÕĞ½É•…Á…¥Ñ¥•ÌÉ•Ñ…¥¸Ñ¡•¥È½É¥¥¹…°•¹•É…Ñ•…Á…¥Ñ¥•Ì¸5¥¹¥¹œ•Ù•¹Ğ±½ÍÍ•Ì½¹Ñ¥¹Õ”Ñ¼‰”É•½¹¥±•‘ÕÉ¥¹œÑ¡”‘…¥±ä™¥•±‰…±…¹”¸()Q¡”¥¹Ñ•É…Ñ•9A…Õ‘¥ĞÍÕÁÁ±¥•ÌÑ¡”…ÑÕ…°İ½É±µ…ÀÑ¼ÍÑÉ…Ñ•¥Œ•¹½Õ¹Ñ•ÉÌ°Í¼É•¥½¹…°Á¥É…Ñ”É•ÍÑÉ¥Ñ¥½¹Ì…¹Í…™”‘•ÍÑ¥¹…Ñ¥½¸ÁÉ½Ñ•Ñ¥½¹Ì…ÁÁ±ä¸]½É­•È‘¥…¹½ÍÑ¥Ì¥‘•¹Ñ¥™äÁ•ÈµÍ¡¥À±½…Ñ¥½¸°Á¡…Í”°…É¼°™Õ•°…¹É•Ñ¥É•µ•¹ĞìÑÉ…Ù•°ÍÑ…Ñ¥ÍÑ¥ÌÑÉ…¬¡…¹•Ì¥¸ÍÕ•ÍÍ™Õ°ÉÕ¹Ì…É½ÍÌÉ•Á±…•µ•¹Ğ•¹•É…Ñ¥½¹ÌÉ…Ñ¡•ÈÑ¡…¸ÑÉ•…Ñ¥¹œ…¹ä¡¥ÍÑ½É¥…°ÑÉ¥À…Ì‘…¥±ä…Ñ¥Ù¥Ñä¸]¡•¸µ¥¹•ÉÌ½ÈÍ…±Ù…•ÉÌ¡…Ù”•¹‘•„İ½É¬å±”…¹É•ÑÕÉ¸Ñ¼•½¹½µ¥Œ‘•¥Í¥½¸µµ…­¥¹œ°Ñ¡•ä¹½ÜÍ•±°É•µ…¥¹¥¹œÁ…ÉÑ¥…°…¹µ¥á•…É¼‰•™½É”Ñ…­¥¹œ…¹½Ñ¡•Èİ½É¬…ÍÍ¥¹µ•¹Ğ¸Ñ¥Ù”µ¥¹¥¹œ…¹Í…±Ù…”å±•ÌÍÑ¥±°½±±•ĞÕ¹Ñ¥°Ñ¡•¥È½İ¸•á¥Ğ½¹‘¥Ñ¥½¸¸9¼¹•ÜÁ•ÉÍ¥ÍÑ•¹ĞÍÑ…Ñ”¥ÌÉ•ÅÕ¥É•¸()9A½¹Ñ¥¹Õ¥Ñä¹½ÜÉ•Ñ…¥¹ÌÑ¡”•á¥ÍÑ¥¹œÍ•Ñ½È9AÍ±½Ğ%Ì™½ÈÉ½ÍÌµ‘½µ…¥¸É•™•É•¹•Ì…¹ÕÍ•Ì„É•Á±…•µ•¹Ğ•¹•É…Ñ¥½¸™½È„™É•Í Í¡¥À…¹…ÁÑ…¥¸¸¥Ù¥±¥…¸±½ÍÍ•ÌÉ•ÑÕÉ¸…™Ñ•È€×ŠLÄÔ‘…åÌ°Á…ÑÉ½±Ì…™Ñ•È€ÏŠLÄÀ°Á¥É…Ñ•Ì…™Ñ•È€ÇŠLĞìÑ¡”¥Ù¥±¥…¸™Õ¹Á…åÌİ¡…Ğ¥Ğ…¸…¹•áÑ•É¹…±Õ¹‘¥¹œÉ•½É‘ÌÑ¡”É•µ…¥¹‘•È…¹É•™¥¹…¹¥¹œ¸¥Ù¥±¥…¸İ½É­¥¹œ…Á¥Ñ…°¥ÌÉ½±”µ‘•Á•¹‘•¹Ğ€¡±…É”…É¼¡½±‘Ì½˜€ÈÀÀĞ½Èµ½É”ÕÍ”Ñ¡”¡¥¡•ÈÑ¡É•Í¡½±¤ìÑ¡É•”‘…åÌ‰•±½ÜÑ¡”Ñ¡É•Í¡½±ÑÉ¥•È…Á¥Ñ…°É•ÍÑ½É…Ñ¥½¸Ñ¼Ñ¡É•”Ñ¥µ•ÌÑ¡”µ¥¹¥µÕ´¸¥¹Í½±Ù•¹ÑM¥¹•…ä…¹É•™¥¹…¹¥¹É•‘¥ÑÌ…É”½ÁÑ¥½¹…°Í•Ñ½È9A¡•­Á½¥¹Ğ™¥•±‘Ìì•áÑ•É¹…±Õ¹‘¥¹œ¥Ì…¸½ÁÑ¥½¹…°Á½ÁÕ±…Ñ¥½¸¡•­Á½¥¹Ğ™¥•±¸9•Ü…ÁÑ…¥¹ÌÉ•‰Õ¥±µ…É­•Ğ­¹½İ±•‘”¸M¡¥ÀÕÁÉ…‘•Ì…¹½µµ•É¥…°ÁÕÉ¡…Í•ÌÁÉ½Ñ•Ğ½Á•É…Ñ¥¹œ…Á¥Ñ…°¸A…ÑÉ½°½¹ÑÉ…ÑÌÁ…ä€È°àÀÀHÁ•ÈÍ•ÉÙ¥•µÁ½ÉĞ…ÉÉ¥Ù…°¸µ•É•¹äÉ•™Õ•±¥¹œÕÍ•ÌÑ¡”•á¥ÍÑ¥¹œİ…±±•Ğ…¹Í¡¥À™Õ•°ÍÑ…Ñ”è€ÔÀÀH…±°µ½ÕĞÁ±ÕÌ€ÌÀHÁ•È™Õ•°Õ¹¥Ğ°±¥µ¥Ñ•‰ä…ÑÕ…°…Í …¹Ñ…¹¬…Á…¥Ñä¸ÍÑ…Ñ¥½¹…ÉäÁ±…å•È…¸¥¹Ù½­”Ñ¡”Í•ÉÙ¥”™É½´Ñ¡”ÍÑ…Èµ…Àì9AÉ½ÕÑ¥¹œÕÍ•Ì¥Ğ½¹±ä¥˜¹¼½É‘¥¹…Éä™•…Í¥‰±”É½ÕÑ”•á¥ÍÑÌ™É½´…¸Õ¹Í•ÉÙ¥•±½…Ñ¥½¸¸9¼…‘‘¥Ñ¥½¹…°™Õ•°½È…É¼ÍÑ…Ñ”¥ÌÍÑ½É•¸()…É••Èİ½É­Í¥Ñ”Á±…¹¹¥¹œ¹½ÜÑÉ•…ÑÌİ½É­1½…Ñ¥½¹%‘€…¹İ½É­I•Í½ÕÉ•%‘Í€…ÌÑ•µÁ½É…Éäİ½É­•È…ÍÍ¥¹µ•¹ÑÌ°¹½ĞÁ•Éµ…¹•¹Ğ½ÕÁ…Ñ¥½¸É•ÍÑÉ¥Ñ¥½¹Ì¸%¹¥Ñ¥…°½Á•¹¥¹œµÍ•¹…É¥¼‘•ÍÑ¥¹…Ñ¥½¹Ì…É”µ•É•±äÑ¡”™¥ÉÍĞ…ÍÍ¥¹µ•¹ÑÌ¸½µÁ±•Ñ•½È•µÁÑäİ½É¬å±”É•±•…Í•Ì¥ÑÌ…ÍÍ¥¹µ•¹Ğì±…ÍÑ]½É­1½…Ñ¥½¹%‘€¥Ì…¸½ÁÑ¥½¹…°Ù…±¥‘…Ñ•9A¡•­Á½¥¹Ğ™¥•±ÕÍ•Ñ¼‘¥Í½ÕÉ…”¥µµ•‘¥…Ñ•±äÉ•Ù¥Í¥Ñ¥¹œÑ¡”Í…µ”™¥•±¸Q¡”Á±…¹¹•ÈÍ½É•ÌÁÕ‰±¥ŒÉ•¥½¹…°É•Í½ÕÉ”ÁÉ½™¥±•Ì°Á•ÉÍ½¹…°µ…É­•Ğ½‰Í•ÉÙ…Ñ¥½¹Ì½ÈÉ•™•É•¹”ÁÉ¥•Ì°…ÁÁÉ½á¥µ…Ñ”É•ÑÕÉ¸ÑÉ…Ù•°½ÍÑÌ°É¥Í¬Ñ½±•É…¹”°¡Õ±°½¹‘¥Ñ¥½¸°½µÁ•Ñ¥¹œİ½É­•ÉÌ…¹Ñ¡”Ù…±Õ”½˜Ñ¡”…ÁÑ…¥¸Ì½İ¸­¹½İ¸½¹•ÍÍ¥½¹Ì¸I•…°É½ÕÑ”ÅÕ½Ñ…Ñ¥½¹ÌÉ•©•ĞÕ¹É•…¡…‰±”½ÕÑ‰½Õ¹‘•ÍÑ¥¹…Ñ¥½¹Ì¸…¥±äÉ•Ù¥•Ü…‰…¹‘½¹Ì‘•Á±•Ñ•½ÈÙ•Éä±½ÜµÙ…±Õ”9Aµ¥¹¥¹œ½¹•ÍÍ¥½¹Ì…¹Ñ¡½Í”½˜É•Ñ¥É•9AÌ°¹•Ù•ÈÁ±…å•È±…¥µÌ¸±°±½…°µ¥¹•ÈÉÕ¹Ñ¥µ•Ì…•ÁĞÑ¡”™Õ±°µ½‰¥±”µ¥¹¥¹œÉ½ÍÑ•Èì½±±½…°•Ù•¹Ğ¡•­Á½¥¹ÑÌİ¥Ñ „Íµ…±±•ÈÉ½ÍÑ•ÈÉ•µ…¥¸É•…‘…‰±”…¹¹•Ü•Ù•¹Ğ½¹ÑÉ½±±•ÉÌ…É”¥¹¥Ñ¥…±¥é•‘•Ñ•Éµ¥¹¥ÍÑ¥…±±ä¸á¥ÍÑ¥¹œÁ¡åÍ¥…°ÍÑ½¬±•‘•ÉÌ…¹ÑÉ…‘”½Í¥‘”µÑÉ…‘”ÍÑ…Ñ”É•µ…¥¸…ÕÑ¡½É¥Ñ…Ñ¥Ù”¸Q¡”Í•Á…É…Ñ”…‰ÍÑÉ…Ğ•½¹½µä™¥áÑÕÉ•Ìİ¥Ñ¡½ÕĞİ½É¬Á±…¹¹¥¹œ­••ÀÑ¡•¥ÈÁÉ•Ù¥½ÕÌ‰•¡…Ù¥½ÈìÑ¡”…É••È…¹¥¹Ñ•É…Ñ•…Õ‘¥Ğ¥¹ÍÑ…±°Ñ¡”‘å¹…µ¥ŒÁ±…¹¹•È¸()]½É­Í¥Ñ”…¹½¹•ÍÍ¥½¸Ù…±Õ…Ñ¥½¸…¹İ½É­•ÈÍ¥‘”µÑÉ…‘”™½É•…ÍÑÌ¹½ÜÕÍ”Ñ¡”Í…µ”…”µ‰…Í•½¹™¥‘•¹”™Õ¹Ñ¥½¸½¸Á•ÉÍ½¹…°µ…É­•Ğ½‰Í•ÉÙ…Ñ¥½¹Ìè€ÄĞ€¼€ ÄĞ€¬…”¥¸…µ”‘…åÌ¤°İ¥Ñ „µ¥¹¥µÕ´İ•¥¡Ğ½˜€À¸ÈÔ¸Q¡”ÍÑ½É•ÁÉ¥”°ÍÑ½¬…¹½‰Í•ÉÙ•‘…äÉ•µ…¥¸Õ¹¡…¹•ìÉ•Ù¥Í¥Ñ¥¹œ„µ…É­•ĞÉ•™É•Í¡•ÌÑ¡”½‰Í•ÉÙ…Ñ¥½¸¸Í¥‘”ÑÉ…‘”µÕÍĞÍÑ¥±°µ••Ğ¥ÑÌI=$…¹ÁÉ½™¥ĞÑ¡É•Í¡½±‘Ì…™Ñ•È‘¥Í½Õ¹Ñ¥¹œÑ¡”•áÁ•Ñ•Í•±±¥¹œÁÉ¥”°İ¥Ñ ™Õ±°ÁÕÉ¡…Í”½ÍÑÌÉ•Ñ…¥¹•¸Q¡¥Ì¥Ì„½¹Í•ÉÙ…Ñ¥Ù”™½É•…ÍĞ°¹½Ğ±¥Ù”µ…É­•Ğ…•ÍÌ¸=É‘¥¹…ÉäÑÉ…‘”…¹…É¼Í…±•ÌÉ•Ñ…¥¸Ñ¡•¥È•á¥ÍÑ¥¹œ…”µ‘•Á•¹‘•¹ĞÍ½É¥¹œ¸9¼¹•Ü¡•­Á½¥¹ĞÍÑ…Ñ”¥ÌÉ•ÅÕ¥É•¸()±°¥Ù¥±¥…¸…É¼…ÉÉ¥•ÉÌ€¡™É•¥¡Ñ•ÉÌ°µ¥¹•ÉÌ°Í…±Ù…•ÉÌ…¹Á…ÑÉ½±Ì¤¹½Ü½µÁ…É”•Ù•Éä…É¼±½Ğ……¥¹ÍĞ­¹½İ¸É•…¡…‰±”Í…±•Ìµ…É­•ÑÌ¸I½ÕÑ”É…¹­¥¹œ…½Õ¹ÑÌ™½È•ÍÑ¥µ…Ñ•ÑÉ…Ù•°‘¥ÍÑ…¹”…Ìİ•±°…Ì¹•ĞÙ…±Õ”…¹¥¹™½Éµ…Ñ¥½¸…”ì™É•¥¡Ñ•ÉÌÉ•Ñ…¥¸ÁÕÉ¡…Í”µÉ½ÕÑ”•Ù…±Õ…Ñ¥½¸¸I•Í½ÕÉ”İ½É­•ÉÌÉ•Ñ…¥¸½¹”™¥á•İ½É¬‘•ÍÑ¥¹…Ñ¥½¸Á•ÈÍ¥‘”µÑÉ…‘”‘•¥Í¥½¸°ÕÍ”½É‘¥¹…Éä…É¼ÍÁ…”½¹±ä°…¹½µÁ…É”Ñ¡”…ÑÕ…°™Õ•°µ…İ…É”½ÕÑ‰½Õ¹…¹½¹İ…ÉÉ½ÕÑ”ÅÕ½Ñ…Ñ¥½¹Ìİ¥Ñ Ñ¡”‘¥É•Ğİ½É¬É½ÕÑ”¸Q¡”‘•Ñ½ÕÈ¥Ì…ÁÁ•…Ğ€ÈÔ”½˜Ñ¡”‘¥É•Ğ‘¥ÍÑ…¹”…¹€ØÀÀµ…Àµ‘¥ÍÑ…¹”Õ¹¥ÑÌ°İ¡¥¡•Ù•È¥ÌÍµ…±±•Èì¥¹É•µ•¹Ñ…°™Õ•°•áÁ•¹Í”¥Ì‘•‘ÕÑ•™É½´Ñ¡”…”µ…‘©ÕÍÑ•ÁÉ½™¥Ğ™½É•…ÍĞ¸Q¡”½¹İ…ÉÅÕ½Ñ”½¹Í•ÉÙ…Ñ¥Ù•±ä…ÍÍÕµ•Ì…¸•µÁÑäÑ…¹¬…¹…Ù…¥±…‰±”É•™Õ•±¥¹œ¸A…ÑÉ½±ÌÍ•±°•á¥ÍÑ¥¹œ…É¼‰ÕĞ‘¼¹½Ğ‰Õä½½‘ÌÍÁ•Õ±…Ñ¥Ù•±ä€¡µ…Ñ¡¥¹œY=%	=U9ÌÉ•Í½ÕÉ”µİ½É­•ÈÉ•ÍÑÉ¥Ñ¥½¸¤ìÁ¥É…Ñ•ÌÉ•Ñ…¥¸Ñ¡•¥ÈÍ•Á…É…Ñ”±½½ĞÁ½±¥ä¸9¼¹•ÜÍ…Ù•ÍÑ…Ñ”¥Ì¥¹ÑÉ½‘Õ•¸()QÉ…‘”…¹Í…±”É…¹­¥¹œÉ•Ñ…¥¸Ñ¡”•á¥ÍÑ¥¹œÁ•ÉÍ½¹…±¥Ñäµ‘•Á•¹‘•¹Ğ‘¥ÍÑ…¹”Á•¹…±Ñäì…ÁÁ±å¥¹œ…¸…‘‘¥Ñ¥½¹…°Õ¹¥Ù•ÉÍ…°‘¥ÍÑ…¹”‘¥Ù¥Í½Èİ½Õ±ÍÕÁÁÉ•ÍÌÉ¥Í¬µÑ½±•É…¹Ğ±½¹œµ‘¥ÍÑ…¹”ÑÉ…‘¥¹œ¸Q¡”ÍÉ¥ÁÑ•Á¥É…Ñ”É•Í…±”É•É•ÍÍ¥½¸ÕÍ•Ì„Í•Á…É…Ñ”±¥Ù”Á¥É…Ñ”…¹™É•Í µ…É­•Ğ™¥áÑÕÉ”…™Ñ•ÈÑ¡”±½¹œµÉÕ¸…Õ‘¥Ğ°Í¼É•Ñ¥É•µ•¹Ğ½˜Í¥µÕ±…Ñ•Í¡¥ÁÌ‘½•Ì¹½Ğ¥¹Ù…±¥‘…Ñ”Ñ¡”ÑÉ…¹Í…Ñ¥½¸Ñ•ÍĞ¸9¼¡•­Á½¥¹Ğ¡…¹•Ì¸((ŒŒA•Éµ…¹•¹Ñ”]É…­™•±‘•ÈÕ¹M¥¡•É¡•¥ÑÍ‘É½¡¹•¸€¡AH€ŒĞÀÔ¤((´•È‰•ÍÑ•¡•¹‘”±…¥µÌ¹İÉ•­±…¥µÍ€µ¡•­Á½¥¹Ğ•É£‘±Ğ½ÁÑ¥½¹…±”İ½É­•ÉÍ€´Õ¹(€Í•ÕÉ¥ÑåÍ½ÉÑÍ€µ…Ñ•¸ÁÉ¼•±Õ¹M••¸•ÍÁ•¥¡•ÉĞİ•É‘•¸±½­…±”A½Í¥Ñ¥½¸°(€ÕÍÉ¥¡ÑÕ¹œ°I½ÕÑ”Õ¹É‰•¥ÑÍ™½ÉÑÍ¡É¥ÑĞì#ñ±±”Õ¹ÉÍ…Ñéé•¥ĞÙ•É‰±•¥‰•¸(€…ÕÍÍ¡±¥—}±¥ ¥´Í•­Ñ½Éİ•¥Ñ•¸9AµiÕÍÑ…¹¸(´ƒ±Ñ•É”MÁ¥•±ÍÓ‘¹‘”½¡¹”‘¥•Í”½ÁÑ¥½¹…±•¸…Ñ•¸¥¹¥Ñ¥…±¥Í¥•É•¸‘¥”±½­…±•¸(€É‰•¥ÑÌ´Õ¹A…ÑÉ½Õ¥±±•¹Á½Í¥Ñ¥½¹•¸…ÕÌ‘•¸Ù½É¡…¹‘•¹•¸9AµiÕÍÓ‘¹‘•¸¸¥”(€´àÜµÕÍËñÍÑÕ¹œİ¥É…×}•É¡…±ˆ±…Õ™•¹‘•È•™•¡Ñ”µ¥É¥•ÉĞ¸(´A•Éµ…¹•¹Ñ”]É…­™•±‘•ÈÑ•¥±•¸¥¡É”1…Õ™é•¥Ğ‰•¥´Mé•¹•¹İ•¡Í•°ì‘¥”…‰ÍÑÉ…­Ñ”(€I•ÍÍ½ÕÉ•¹•¹Ñ¹…¡µ”¥ÍĞ‘•…­Ñ¥Ù¥•ÉĞ¸Q•µÁ½Ë‘É”É•¥¹¥Í™•±‘•È‰±•¥‰•¸Í•Á…É…Ğ¸(´¥”Ù½É¡…¹‘•¹”Y•ÉÍ¥½¹Í¹Õµµ•È‰±•¥‰ĞÕ¹Ù•Ë‘¹‘•ÉĞ¸¥”¹•Õ•¸½ÁÑ¥½¹…±•¸(€iÕÍÓ‘¹‘”İ•É‘•¸‰•¤‘•ÈY…±¥‘¥•ÉÕ¹œ•ÁËñ™ĞìI•É•ÍÍ¥½¹ÍÑ•ÍÑÌ·ñÍÍ•¸‘•¸(€¹•Õ•¸M…Ù”½I•ÍÑ½É”µA™…‰•ÍÓ‘Ñ¥•¸¸()]É…­•É•¥¹¥ÍÍ”èéÕÏ‘Ñé±¥ •™Õ¹‘•¹”I•ÍÍ½ÕÉ•¸İ•É‘•¸…ÕÌ‘•´‰•ÍÑ•¡•¹‘•¸)A½½°™¥¹…¹é¥•ÉĞìY•É±ÕÍÑ”İ•É‘•¸Í½™½ÉĞ•‰Õ¡Ğ¸=ÁÑ¥½¹…±”…Á…¥Ñ¥•Í€©”)]É…¬•É¡…±Ñ•¸‘¥”Ñ…ÑÏ‘¡±¥¡•¸1…•É­…Á…é¥Ó‘Ñ•¸Õ¹¹•Õ”I•ÍÍ½ÕÉ•¸µ%Ì‰•¥´)1…‘•¸¸±Ñ”MÁ¥•±ÍÓ‘¹‘”½¡¹”…Á…¥Ñ¥•Í€‰±•¥‰•¸±•Í‰…È¸()¥”…ÕÍ•±…•ÉÑ•¸5½‘Õ±”›ñÈ9AµY•É™½±Õ¹œ°9Aµ]¥ÉÑÍ¡…™ÑÍÙ…±¥‘¥•ÉÕ¹œ°)A¥É…Ñ•¹•½µ•ÑÉ¥”Õ¹	•ÉÕ¹ÌµM•ÉÙ¥•Ù•ÉÑË‘”‰•Í¥Ñé•¸­•¥¹”•¥•¹•¸)M…Ù”µI•¥ÍÑ•È¸¥”‰•ÍÑ•¡•¹‘•¸…ÕÑ½É¥Ñ…Ñ¥Ù•¸9A´°-…µÁ˜´Õ¹•±‘éÕÍÓ‘¹‘”)‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞéÕÍÓ‘¹‘¥œ¸±±”›ñ¹˜¹•Õ•¸½µ…¥¹µ½‘Õ±”Í¥¹¥´)A•ÉÍ¥ÍÑ•¹èµ=İ¹•ÈµI•¥ÍÑ•È•¥¹é•±¸­±…ÍÍ¥™¥é¥•ÉĞ¸((ŒŒ1…Õ™é•¥Ñ½ÁÑ¥µ¥•ÉÕ¹œÕ¹5¥¹¥¹œµY•É­•¡È€¡AH€ŒĞÀÔ¤()¥”9…Ù¥…Ñ¥½¹Í¡¥¹‘•É¹¥ÍÍ”Í¥¹…ÕÌÙ½É¡…¹‘•¹•¸M¡¥™™ÍÁ½Í¥Ñ¥½¹•¸Õ¹)M¡¥±‘•½µ•ÑÉ¥•¸…‰•±•¥Ñ•ĞÕ¹‰•Í¥Ñé•¸­•¥¹•¸•¥•¹•¸M…Ù”µiÕÍÑ…¹¸¥”)	•ÉÕ¹ÍÁ¡åÍ¥¬ÁËñ™Ğ¥¡É•¸™³ñ¡Ñ¥•¸/ÙÉÁ•É…¡”…¹¡…¹‘•È…­ÑÕ•±±•¸)]É…¬´°É…µ•¹Ğ´Õ¹‰Í¡¹¥ÑÑÍ±¥ÍÑ•¸•¥¹Í¡±¥—}±¥ ‘å¹…µ¥Í¡•È5¥Ñ±¥•‘Í¡…™Ğ¸)U¹Ù•Ë‘¹‘•ÉÑ”/ÙÉÁ•ÈÕ¹‘•É•¸%Ìİ•É‘•¸İ¥•‘•ÉÙ•Éİ•¹‘•Ğì‰•¥´1…‘•¸İ¥É‘•È)…¡”…ÕÌ‘•¸…ÕÑ½É¥Ñ…Ñ¥Ù•¸•±‘½‰©•­Ñ•¸¹•Ô…Õ™•‰…ÕĞ¸…ÌM…Ù”µ½Éµ…Ğ°)%¹Ñ•É…Ñ¥½¹ÍÍ¡É¥ÑÑ”Õ¹‘¥”Á¡åÍ¥Í¡”-½±±¥Í¥½¹ÍÉ•…­Ñ¥½¸‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞ¸()¥”Ë‘Õµ±¥¡”Y½É…ÕÍİ…¡°‘•È•µ•¥¹Í…µ•¸ÍÑ•É½¥‘•¸´½]É…­­½±±¥Í¥½¹•¸)Ù•Éİ•¹‘•Ğ¹Õµ•É¥Í¡”i•¥±•¸´Õ¹MÁ…±Ñ•¹¥¹‘¥é•ÌÍÑ…ÑĞMÑÉ¥¹œµM¡³ñÍÍ•±¸¸)-…¹‘¥‘…Ñ•¹É•¥¡•¹™½±”°I…‘¥•¸°-½¹Ñ…­Ñ™½Éµ•±¸Õ¹%¹Ñ•É…Ñ¥½¹ÍÍ¡É¥ÑÑ”‰±•¥‰•¸)Õ¹Ù•Ë‘¹‘•ÉĞ¸9¥¡Ğ•ÉÉ•¥¡‰…É”M¡¥±‘­½¹Ñ…­Ñ”İ•É‘•¸Ù½È‘•ÈI½Ñ…Ñ¥½¸)Ù•Éİ½É™•¸¸¥”Ñ•µÁ½Ë‘É•¸%¹‘¥é•ÌÍ¥¹¹¥¡ĞQ•¥°‘•ÌMÁ¥•±ÍÑ…¹‘Ì¸()¥”!¥¹Ñ•ÉÉÕ¹µ	•ÉÕ¹ÍÁ¡åÍ¥¬™É…Ğ‘¥”‰•ÍÑ•¡•¹‘”-…µÁ™éÕÍÓ‘¹‘¥­•¥Ğ)½¡¹”Ù½±±ÍÓ‘¹‘¥•¸-…µÁ™Í¹…ÁÍ¡½Ğ…ˆ¸	•Í¥ÑéÁËñ™Õ¹œ°•±½M••µiÕ½É‘¹Õ¹œ°)M¥µÕ±…Ñ¥½¹ÍÉ•¥¡•¹™½±”°i•¥ÑÍ¡É¥ÑÑ”Õ¹M…Ù”µiÕÍÓ‘¹‘”‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞ¸()•ÈQÉ•¥‰ÍÑ½™™Á±…¹•ÈÍÁ•¥¡•ÉĞÕ¹Ù•Ë‘¹‘•É±¥¡”1Õ™Ñ±¥¹¥•¹…‰ÍÓ‘¹‘”¹ÕÈ¥¹¹•É¡…±ˆ)•¥¹•È¹™É…”Õ¹ÁËñ™Ğ•¥¹•¸™¥¹…¹é¥•É‰…É•¸¥É•­Ñ™±ÕœÙ½È‘•È½ÁÑ¥µ¥ÍÑ¥Í¡•¸)Q…¹­ÍÑ•±±•¹ÍÕ¡”¸•È¨µI½ÕÑ•¹Á±…¹•È‰•É•¡¹•Ğ‘¥”¥‘•¹Ñ¥Í¡”Õ¹Ñ•É”M¡É…¹­”)éÕ´i¥•°ÁÉ¼-¹½Ñ•¸•¥¹µ…°¸MÕ¡É•¥¡•¹™½±”°-½ÍÑ•¹™½Éµ•±¸°•™…¡É•¹ÁÉ½™¥±”°)Q…¹­É••±¸Õ¹Á•ÉÍ¥ÍÑ¥•ÉÑ”I½ÕÑ•¸‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞ¸-•¥¹”¹•Õ•¸M…Ù”µ…Ñ•¸¸()¥”±½­…±”É…¡Ñ…¹é•¥”£‘±Ğ¥¡É”=4µi•¥±•¸‰•¤±•¥¡•ÈI•ÍÍ½ÕÉ•¸µ%Õ¹)I•¥¡•¹™½±”µ½¹Ñ¥•ÉĞÕ¹Í¡É•¥‰Ğ¹ÕÈ—‘¹‘•ÉÑ”¹é•¥•İ•ÉÑ”¸¥•Í”É•¥¸)Ù¥ÍÕ•±±•¸I•™•É•¹é•¸‰•Í¥Ñé•¸­•¥¹•¸MÁ¥•±éÕÍÑ…¹Õ¹İ•É‘•¸¹¥¡Ğ•ÍÁ•¥¡•ÉĞ¸)¥”éÕÏ‘Ñé±¥¡•¸5•ÍÍÁÕ¹­Ñ”ƒ‘¹‘•É¸­•¥¹”­ÑÕ…±¥Í¥•ÉÕ¹Í¥¹Ñ•ÉÙ…±±”¸()•È•µ•¥¹Í…µ”ÁÉ½é•‘ÕÉ…±”I•¹‘•É•ÈÙ•Éİ•¹‘•Ğ‘¥•Í•±‰”•é•¥¡¹•Ñ”-½¹ÑÕÈ)›ñÈ	•±•Õ¡ÑÕ¹œÕ¹I…¹ì‘•È±¥Àİ¥ÉÙ½È‘•´I…¹…Õ™•¡½‰•¸¸•ÉÑ¥”)ÍÑ•É½¥‘•¹ÍÁÉ¥Ñ•Ì‰•¡…±Ñ•¸­•¥¹”éİ•¥Ñ”°Õ¹‰•¹ÕÑéÑ”I½¡Ñ•áÑÕÈ¸¥”ƒ¹‘•ÉÕ¹œ)‰•ÑÉ¥™™Ğ…ÕÍÍ¡±¥—}±¥ ™³ñ¡Ñ¥”…ÉÍÑ•±±Õ¹œ°­•¥¹”•½µ•ÑÉ¥”‘•ÈA¡åÍ¥¬°)MÁ¥•±éÕÍÓ‘¹‘”½‘•ÈM…Ù”µ…Ñ•¸¸()¥”•µ•¥¹Í…µ”ÍÑ•É½¥‘•¹¥¹Ñ•É…Ñ¥½¸Ù•Éµ•¥‘•ĞÑ•µÁ½Ë‘É”¡Í•¹½‰©•­Ñ”‰•¤)¥‘•¹Ñ¥Í¡•¸I…¹´Õ¹%µÁÕ±Í™½Éµ•±¸¸•ÈÍÑÉ…Ñ•¥Í¡”I½ÕÑ•¹Á±…¹•ÈÙ•Éİ•¹‘•Ğ)¹Õµ•É¥Í¡”	•ÍÕ¡Íµ…É­¥•ÉÕ¹•¸Õ¹Õ¹Ù•Ë‘¹‘•ÉÑ”•™…¡É•¹ÁËñ™Õ¹•¸¸¥”)Q•áÑÕÉ•¹•É¥•ÉÕ¹œ‰•É•¡¹•Ğ‘¥•Í•±‰•¸1…ÑÑ¥”µ]•ÉÑ”ÁÉ¼I…ÍÑ•È•¥¹µ…°¸)¥”i•¥ÑÙ•ÉÑ•¥±Õ¹œ…ÕÑ½É¥Ñ…Ñ¥Ù•È•±µQ¥­Ì‰±•¥‰Ğ‰¥ÌéÔ•¥¹•ÈÍ¥¡•É•¸)µ½‘Õ³ñ‰•ÉÉ•¥™•¹‘•¸3ÙÍÕ¹œÕ¹Ù•Ë‘¹‘•ÉĞ¸-•¥¹”¹•Õ•¸M…Ù”µ…Ñ•¸¸()1½­…±”I…ÍÑ•ÉÉ½ÕÑ•¸ÍÁ•¥¡•É¸‘¥”AËñ™Õ¹œ•¥¹•Ì¥ÑÑ•ÉÁÕ¹­ÑÌ…ÕÍÍ¡±¥—}±¥ )¥¹¹•É¡…±ˆ‘•ÉÍ•±‰•¸Íå¹¡É½¹•¸MÕ¡”¸A¥É…Ñ•¸ß‘¡±•¸‘…Ì»‘¡ÍÑ”éÕ³‘ÍÍ¥”)i¥•°½¡¹”I•¹‘•ÈµM¹…ÁÍ¡½ÑÌÕ¹M½ÉÑ¥•ÉÕ¹œ°‰•¤¥‘•¹Ñ¥Í¡•ÈAÉ¥½É¥Ó‘Ğ¥´)±•¥¡ÍÑ…¹¸1••É”-…µÁ™İÉ…­±¥ÍÑ•¸•Éé•Õ•¸­•¥¹•¸Ñ•µÁ½Ë‘É•¸%µ%¹‘•à¸)¥”…ÕÑ½É¥Ñ…Ñ¥Ù”I•¥¡•¹™½±”‘•È•±µQ¥­ÌÕ¹M…Ù”µ…Ñ•¸‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞ¸()•È-…µÁ…¹•¹…‘…ÁÑ•Èƒñ‰•É¹¥µµĞé•ÉÍÓÙÉÑ”±½ÑÑ•¹…­Ñ•ÕÉ”Ù½È‘•É•¸ÉÍ…Ñè¸)¥”IÕµÁ™­½¹Ù•ÉÑ¥•ÉÕ¹œ•É£‘±Ğ‘¥”1•‰•¹‘¥œ½Q½ĞµÉ•¹é”‘•È¹…Ñ¥Ù•¸¹¥¹”¸)]É…­Ì¹ÕÑé•¸‰•ÍÑ•¡•¹‘”Á•ÉÍ¥ÍÑ¥•ÉÑ”•±‘éÕÍÓ‘¹‘”Õ¹9AµÉÍ…Ñé•¹•É…Ñ¥½¹•¸ì)‘¥”ÕÁ±¥­…ÑÁËñ™Õ¹œ¥ÍĞÍ¥ÑéÕ¹Í•‰Õ¹‘•¸¸-•¥¸¹•Õ•ÌM…Ù”µM¡•µ„¸((ŒŒi•¥ÑÙ•ÉÍ•ÑéÑ”•±‘Í¥µÕ±…Ñ¥½¸€¡AH€ŒĞÀØ¤()¥”5¥¹¥¹œµ!¥¹Ñ•ÉÉÕ¹‘™•±‘•Èİ•É‘•¸¥¸ÍÑ…‰¥±•È•±‘É•¥¡•¹™½±”¥¹¹•É¡…±ˆ)‘•Ì‰•ÍÑ•¡•¹‘•¸€ÈÔÀµµÌµiå­±ÕÌ…­ÑÕ…±¥Í¥•ÉĞ¸¥”A¡…Í”İ¥É…ÕÌ‘•´Ù½É¡…¹‘•¹•¸)Á•ÉÍ¥ÍÑ¥•ÉÑ•¸‰…­É½Õ¹‘ÕµÕ±…Ñ½É€Õ¹‘•È•±‘É•¥¡•¹™½±”…‰•±•¥Ñ•Ğ¸)Ì•¹ÑÍÑ•¡•¸­•¥¹”éÕÏ‘Ñé±¥¡•¸¡•­Á½¥¹Ğµ•±‘•È¸ƒ±Ñ•É”MÁ¥•±ÍÓ‘¹‘”‰±•¥‰•¸)±•Í‰…Èì‘¥”ÕÍ›ñ¡ÉÕ¹Íé•¥ÑÁÕ¹­Ñ”¥¹¹•É¡…±ˆ‘•Ìiå­±ÕÌƒ‘¹‘•É¸Í¥ ¸()A•Éµ…¹•¹Ñ”	•ÉÕ¹Í™•±‘•Èİ•É‘•¸¥¹¹•É¡…±ˆ‘•Ì‰•ÍÑ•¡•¹‘•¸M•­Õ¹‘•¹éå­±ÕÌ)é•¥ÑÙ•ÉÍ•ÑéĞ…­ÑÕ…±¥Í¥•ÉĞ¸•È‰¥Í¡•È™³ñ¡Ñ¥”	•ÉÕ¹Í…­­ÕµÕ±…Ñ½È‰±•¥‰Ğ)™³ñ¡Ñ¥œÕ¹‰•¥¹¹Ğ¹… ‘•´1…‘•¸•É¹•ÕĞ‰•¤¹Õ±°¸­Ñ¥Ù”•±‘•Èİ•É‘•¸)İ•¥Ñ•É¡¥¸‘ÕÉ ¥¡É”±½­…±”1…Õ™é•¥Ğ…­ÑÕ…±¥Í¥•ÉĞì‘¥”!¥¹Ñ•ÉÉÕ¹‘Í¡É¥ÑÑ”)İ•É‘•¸‰•¤…­Ñ¥Ù•ÈMé•¹”ƒñ‰•ÉÍÁÉÕ¹•¸¸Mé•¹•¹İ•¡Í•°¯Ù¹¹•¸‘•¸i•¥ÑÁÕ¹­Ğ)•¥¹é•±¹•È!¥¹Ñ•ÉÉÕ¹‘Í¡É¥ÑÑ”¥¹¹•É¡…±ˆ•¥¹•Ìiå­±ÕÌÙ•Ë‘¹‘•É¸¸()¥”Ù¥•È5¥¹¥¹œµQ•¥±Í¡É¥ÑÑ”Õ¹‘¥”‰¥Í¡•É¥•¸	•ÉÕ¹Ìµ%¹Ñ•É…Ñ¥½¹ÍÍ¡É¥ÑÑ”)‰±•¥‰•¸•É¡…±Ñ•¸¸¥”—‘¹‘•ÉÑ”I•¥¡•¹™½±”Í•­Ñ½Éİ•¥Ñ•ÈÉ•¥¹¥ÍÍ”¥ÍĞ)‘ÕÉ I•ÍÍ½ÕÉ•¸´°Y•É±ÕÍĞ´Õ¹]É…­‰¥±…¹éÑ•ÍÑÌéÔƒñ‰•ÉÁËñ™•¸¸¥”)•™•¡ÑÍ¥¹‘¥é•ÌÕ¹A•É™½Éµ…¹”µ5•ÍÍÁÕ¹­Ñ”Í¥¹É•¥¸™³ñ¡Ñ¥œ¸-•¥¸¹•Õ•Ì)M…Ù”µM¡•µ„Õ¹­•¥¹”¹•Õ•¸A•ÉÍ¥ÍÑ•¹èµ=İ¹•È¸((ŒŒ•µ•¥¹Í…µ”9…Ù¥…Ñ¥½¹Í•½µ•ÑÉ¥”€¡AH€ŒĞÀÜ¤()I½Ñ…Ñ¥½¸°MÑÉ•­•¹…‰ÍÑ…¹°-½±±¥Í¥½¹ÍÙ½É¡•ÉÍ…”Õ¹M¡¥±‘…‰µ•ÍÍÕ¹•¸İ•É‘•¸)¥¸éÕÍÑ…¹‘Í±½Í•¸-•É¹™Õ¹­Ñ¥½¹•¸‰•É•¡¹•Ğ¸•ÈM¡¥±‘…¡”¥ÍĞ…ÕÌÕ¹Ù•Ë‘¹‘•É±¥¡•¸)M¡¥™™Í‘•™¥¹¥Ñ¥½¹•¸…‰±•¥Ñ‰…ÈÕ¹•¹Ñ£‘±Ğ­•¥¹”1¥Ù”µA½Í¥Ñ¥½¹•¸¸-…µÁ™Ñ…­Ñ¥¬°)-½¹Ñ…­ÑÉ•…­Ñ¥½¹•¸°	•İ•Õ¹ÍéÕÍÓ‘¹‘¥­•¥ĞÕ¹•ÍÁ•¥¡•ÉÑ”I½ÕÑ•¸‰±•¥‰•¸)Õ¹Ù•Ë‘¹‘•ÉĞ¸-•¥¹”¹•Õ•¸¡•­Á½¥¹Ğµ•±‘•È½‘•ÈA•ÉÍ¥ÍÑ•¹èµ=İ¹•È¸()¥”™•±‘‰•é½•¹•¸Y•É­•¡ÉÍÁÉ½Ù¥‘•È±•Í•¸…ÕÍÍ¡±¥—}±¥ …­ÑÕ•±±”/ÙÉÁ•È…ÕÌ)‘•¸Ù½É¡…¹‘•¹•¸5¥¹¥¹œ´Õ¹	•ÉÕ¹Í‘¥•¹ÍÑ•¸¸	•¤Mé•¹•¹İ•¡Í•°İ¥É‘¥”)MÁ¥•±•É‰¥¹‘Õ¹œ•³ÙÍĞì‘¥”!¥¹Ñ•ÉÉÕ¹‘ÅÕ•±±”‰±•¥‰Ğ‰•ÍÑ•¡•¸¸¥”AÉ½Ù¥‘•È)Í¥¹…ÕÌ‘•´•±‘éÕÍÑ…¹…‰±•¥Ñ‰…È¸-•¥¹”¹•Õ•¸M…Ù”µ…Ñ•¸¸¥”‰¥Í¡•É¥”)]•ÁÕ¹­ĞµA•ÉÍ¥ÍÑ•¹è‰±•¥‰ĞÕ¹Ù•Ë‘¹‘•ÉĞì—‘¹‘•ÉÑ”	•ÉÕ¹ÍÉ½ÕÑ•¸•É™½É‘•É¸)]¥•‘•É±…‘”´Õ¹1…¹é•¥ÑÉ•É•ÍÍ¥½¹•¸¸()É…¡Ñ•È°A…ÑÉ½Õ¥±±•¸°A¥É…Ñ•¸Õ¹M¥¡•É¡•¥ÑÍ‘É½¡¹•¸‰•é¥•¡•¸¥¡É”)9…Ù¥…Ñ¥½¹Í¡¥¹‘•É¹¥ÍÍ”…ÕÌ‘•È‰•ÍÑ•¡•¹‘•¸•±‘…‰™É…”¸…Ì%¹Ñ•Éé•ÁÑ¥½¹Íé¥•°)‰±•¥‰ĞÙ½¸‘•ÈÉ•Õ³‘É•¸!¥¹‘•É¹¥ÍÁËñ™Õ¹œ…ÕÍ•¹½µµ•¸°İ¼•Ì‘…Ì5…»ÙÙ•È)•É™½É‘•ÉĞ¸¥”µ½µ•¹Ñ…¹”•Í¡İ¥¹‘¥­•¥Ğİ¥É…±Ì…‰•±•¥Ñ•Ñ”%¹™½Éµ…Ñ¥½¸+ñ‰•É•‰•¸ìÍ¥”¥ÍĞ­•¥¸éÕÏ‘Ñé±¥¡•È•ÍÁ•¥¡•ÉÑ•ÈiÕÍÑ…¹¸-•¥¹”ƒ¹‘•ÉÕ¹œ)…¸-…µÁ™•¹ÑÍ¡•¥‘Õ¹•¸°-½±±¥Í¥½¹ÍÉ•…­Ñ¥½¹•¸½‘•È%¹Ñ•É…Ñ¥½¹Í¥¹Ñ•ÉÙ…±±•¸¸()¥”•µ•¥¹Í…µ”-½¹Ñ…­Ñ…¡Í”°]•±ÑÁ½Í¥Ñ¥½¸‘•ÌM¡¥±‘é•¹ÑÉÕµÌÕ¹‰¥Í¡•É¥”)-…µÁ™£ñ±±•¹™½É´Í¥¹É•¥¹”‰±•¥ÑÕ¹•¸½¡¹”•ÍÁ•¥¡•ÉÑ•¸iÕÍÑ…¹¸¥”)‰•ÍÑ•¡•¹‘•¸-½¹Ñ…­ÑÉ••±¸°É•¹éİ•ÉÑ”Õ¹iÕÍÓ‘¹‘¥­•¥Ñ•¸‰±•¥‰•¸•É¡…±Ñ•¸¸()Y½É…ÕÍÍ¡…Õ•¹‘”é¥Ù¥±”Y•É­•¡ÉÍÁËñ™Õ¹œÙ•Éİ•¹‘•Ğ¹ÕÈ‘¥”Ù½É¡…¹‘•¹”)I½ÕÑ”°A½Í¥Ñ¥½¸Õ¹…‰•±•¥Ñ•Ñ”•Í¡İ¥¹‘¥­•¥Ğ¸¥¸İ…ÉÑ•¹‘•ÌM¡¥™˜)‰•£‘±ĞÍ•¥¹•¸•ÍÁ•¥¡•ÉÑ•¸I½ÕÑ•¹¥¹‘•àì­•¥¸¹•Õ•ÈQ¥µ•È°­•¥¸éİ•¥Ñ•È)A¡åÍ¥­Í¡É¥ÑĞÕ¹­•¥¹”ƒ¹‘•ÉÕ¹œ‘•ÌMÁ•¥¡•É™½Éµ…ÑÌ¸()i¥Ù¥±”I½ÕÑ•¸İ•É‘•¸‰•¤‘…Õ•É¡…™Ñ•´Y•É­•¡ÉÍ¡¥¹‘•É¹¥Ìµ¥Ğ‘•´‰•ÍÑ•¡•¹‘•¸)I½ÕÑ•¹Á±…¹•Èƒñ‰•ÉÁËñ™Ğ¸¥”ƒq‰•ÉÁËñ™Õ¹œ‘•ÈMÁ¥•±•ÉÉ½ÕÑ•¸¥ÍĞİ¥”‘¥”)‰•ÍÑ•¡•¹‘”•™…¡É•¹ÁËñ™Õ¹œ™³ñ¡Ñ¥œì9AµI½ÕÑ•¸‰•¡…±Ñ•¸¥¡É”‰¥Í¡•É¥•¸)¡•­Á½¥¹Ğµ•±‘•È¸-•¥¸¹•Õ•ÈÁ•ÉÍ¥ÍÑ•¹Ñ•ÈiÕÍÑ…¹¸()I•Õ³‘É”5¥¹•È´Õ¹	•ÉÕ¹Í…¹¯ñ¹™Ñ”İ•É‘•¸•ÉÍĞ…´™É•¥•¸Ù½É¡…¹‘•¹•¸)•±‘Ñ½Èµ…Ñ•É¥…±¥Í¥•ÉĞ¸¥¸İ…ÉÑ•¹‘•È9A‰±•¥‰Ğ¥´Ù½É¡…¹‘•¹•¸M•­Ñ½ÉÍÑ…ÑÕÌì)­•¥¹”éÕÏ‘Ñé±¥¡”]…ÉÑ•Í¡±…¹”İ¥É•ÍÁ•¥¡•ÉĞ¸áÁ±¥é¥Ñ”MÑ…ÉÑÁ½Í¥Ñ¥½¹•¸°)•ÍÁ•¥¡•ÉÑ”É‰•¥Ñ•ÈÕ¹-…µÁ™Ëñ­­•¡ÉÁ½Í¥Ñ¥½¹•¸İ•É‘•¸¹¥¡ĞÙ•ÉÍ¡½‰•¸¸()•È•±‘¡¥¹‘•É¹¥ÍÙ•ÉÑÉ…œ±¥•ĞÕ¹…‰£‘¹¥œÙ½¸‘•¸I½ÕÑ•¸´Õ¹)Y•É­•¡ÉÍµ½‘Õ±•¸¥´½É”¸…µ¥Ğ‰•ÍÑ•¡Ğ­•¥¹”éå­±¥Í¡”%µÁ½ÉÑ…‰£‘¹¥­•¥Ğ¸()¥”é¥Ù¥±”Y½É™…¡ÉÑÌ´Õ¹½ÉÑÍ¡É¥ÑÑÍÁËñ™Õ¹œ£‘±Ğ¹ÕÈ™³ñ¡Ñ¥”%¹™½Éµ…Ñ¥½¹•¸)ÁÉ¼±•‰•¹‘•ÈA½Í”¸¥¹”ÕÍİ•¥¡Á½Í¥Ñ¥½¸İ¥É¹¥¡Ğ…±Ìéİ•¥Ñ”A½Í¥Ñ¥½¸)•›ñ¡ÉĞ¸•ÍÁ•¥¡•ÉÑ”I½ÕÑ•¸Õ¹‘¥”É•Õ³‘É”A¡åÍ¥¬‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞ¸()¥”ÕÍİ•¥¡ÁÕ¹­Ñ”İ•É‘•¸…Õ˜‘¥”‰•­…¹¹Ñ•¸•±‘É•¹é•¸Õ¹É•…±•¸)I½ÕÑ•¹¡¥¹‘•É¹¥ÍÍ”•ÁËñ™Ğ¸MÁ¥•±•ÈµÕÑ½Á¥±½ĞÕ¹9Aµ•±‘™…¡ÉĞÙ•Éİ•¹‘•¸)‘¥•Í•±‰”½ÉÑÍ¡É¥ÑÑÌ´Õ¹Y½É™…¡ÉÑÍ•¹ÑÍ¡•¥‘Õ¹œì‘•È‰•ÍÑ•¡•¹‘”)ÕÑ½Á¥±½Ğ‰•£‘±ĞÍ•¥¹”	•İ•Õ¹Í¥¹Ñ•É…Ñ¥½¸Õ¹‘•¸I½ÕÑ•¹¥¹‘•à¸()	••¹Õ¹Í•¹ÑÍ¡•¥‘Õ¹•¸Í¥¹Íåµµ•ÑÉ¥Í Õ¹¹ÕÈÁ•È±•‰•¹‘•ÈA½Í”)É•™•É•¹é¥•ÉĞ¸]…ÉÑ•é•¥ĞÕ¹ÕÍİ•¥¡Á±…¹Õ¹œÍ¥¹™³ñ¡Ñ¥œì‰•¥´1…‘•¸)İ•É‘•¸Í¥”…ÕÌ‘•¸…­ÑÕ•±±•¸A½Í•¸Õ¹Õ™ÑË‘•¸¹•Ô…Õ™•‰…ÕĞ¸()9•ÕÑÉ…±”-…µÁ™¡¥¹‘•É¹¥ÍÍ”Ù•Éİ•¹‘•¸‘¥”…ÕÌM¡¥™™Í‘•™¥¹¥Ñ¥½¹•¸…‰•±•¥Ñ•Ñ”)M¡¥±‘ÉÕ¹‘™³‘¡”Õ¹‰¥Í¡•É¥”#ñ±±•¹­½¹Ñ…­ÑÉ••°¸9…Ñ¥Ù”-…µÁ™‰•Ñ•¥±¥Ñ”)‰±•¥‰•¸¥•¹Óñµ•È¥¡É•ÈA½Í¥Ñ¥½¹•¸Õ¹Ñ…­Ñ¥Í¡•¸I…‘¥•¸ì‘½ÁÁ•±Ñ”)	åÍÑ…¹‘•Èµ¥¹ÑË‘”İ•É‘•¸•¹Ñ™•É¹Ğ¸-•¥¹”ƒ¹‘•ÉÕ¹œ‘•ÌMÁ•¥¡•É™½Éµ…ÑÌ¸()i¥Ù¥±”9…Ù¥…Ñ¥½¸Õ¹-…µÁ˜µ	åÍÑ…¹‘•Èµ‰™É…”±•Í•¸‘¥•Í•±‰”™³ñ¡Ñ¥”)™•±‘•‰Õ¹‘•¹”EÕ•±±”±•‰•¹‘•ÈM¡¥™™ÍÁ½Í•¸¸¥”	åÍÑ…¹‘•ÈµM¥¡Ğ­½Á¥•ÉĞ)¹ÕÈ‘¥”µ½µ•¹Ñ…¹”A½Í¥Ñ¥½¸ìÍ¥”¥ÍĞ­•¥¹”éİ•¥Ñ”	•İ•Õ¹Í…ÕÑ½É¥Ó‘Ğ¸()¥”M•µ•¹ÑÁÉ½©•­Ñ¥½¸›ñÈ‰•ÍÑ•¡•¹‘”é¥Ù¥±”Õ¹Ñ…­Ñ¥Í¡”I½ÕÑ•¸Í½İ¥”)É½¡¹•¸µM•¹Í½ÉÍÑÉ…¡±•¸¥ÍĞ•¥¹”éÕÍÑ…¹‘Í±½Í”½É”µÕ¹­Ñ¥½¸¸¥”‰¥Í¡•É¥•¸)-ÕÉé”µM•µ•¹ĞµI••±¸Õ¹-½¹Ñ…­ÑÉ•¹é•¸‰±•¥‰•¸‰•¤‘•¸©•İ•¥±¥•¸Õ™ÉÕ™•É¸¸()•µ¥Í¡Ñ”M¡¥™™Í­½¹Ñ…­Ñ”•É¡…±Ñ•¸•¥¹•¸™³ñ¡Ñ¥•¸-½ÉÉ•­ÑÕÈµ!…¹‘±”…Õ˜)‘¥”±•‰•¹‘”•±‘Á½Í”¸•È•±‘‰•Í¥Ñé•ÈÙ…±¥‘¥•ÉĞ%°…­ÑÕ•±±”A½Í”Õ¹)-…µÁ™éÕÍÑ…¹Ù½È‘•ÈA½Í¥Ñ¥½¹Ì´Õ¹•Í¡İ¥¹‘¥­•¥ÑÍ­½ÉÉ•­ÑÕÈ¸•È!…¹‘±”)İ¥É¹¥¡Ğ•ÍÁ•¥¡•ÉĞì‘¥”•á¥ÍÑ¥•É•¹‘”•±‘Á½Í¥Ñ¥½¸‰±•¥‰Ğµ‡}•‰±¥ ¸()¥”•Í¡İ¥¹‘¥­•¥ÑÍ­½ÉÉ•­ÑÕÈ•µ¥Í¡Ñ•È-½¹Ñ…­Ñ”É•ÍÁ•­Ñ¥•ÉĞ‘¥”Ù½É¡…¹‘•¹”)Í­…±…É”Y½Éß‘ÉÑÍ•Í¡İ¥¹‘¥­•¥Ğé¥Ù¥±•ÈM¡¥™™”¸-•¥¸éÕÏ‘Ñé±¥¡•È)±…Ñ•É…±•È•Í¡İ¥¹‘¥­•¥ÑÍéÕÍÑ…¹İ¥É…¹•±•Ğ½‘•È•ÍÁ•¥¡•ÉĞ¸()•±‘İ•¥Ñ”-½¹Ñ…­ÑéÕÍÓ‘¹‘¥­•¥ĞÉ•™•É•¹é¥•ÉĞ…ÕÍÍ¡±¥—}±¥ ‘¥”±•‰•¹‘•¸)¹…Ñ¥Ù•¸-…µÁ™Í¡¥™™”¸A……É…¹ÍÁËñ¡”İ•É‘•¸ÁÉ¼¹…•µ•¹ĞµM¡É¥ÑĞ…Õ˜‘•È)Ù½É¡…¹‘•¹•¸•µ•¥¹Í…µ•¸•±‘¥¹ÍÑ…¹èéÕËñ­•Í•ÑéĞ¸-•¥¹”M…Ù”µ•±‘•È¸()•±‘İ•¥Ñ”-½¹Ñ…­Ñ…¹ÍÁËñ¡”İ•É‘•¸¹ÕÈ…´•áÁ±¥é¥Ñ•¸-…µÁ…¹•¸µM¡É¥ÑĞ…­Ñ¥Ù¥•ÉĞ¸)MÑ…¹‘…±½¹”µ±½ÑÑ•¸½¡¹”‘¥•Í”M¡É¥ÑÑÉ•¹é”‰•¡…±Ñ•¸¥¡É”±½­…±”A……É±¥ÍÑ”¸)i•ÉÍÓÙÉÑ”½‘•È•¹Ñ­½µµ•¹”¹…Ñ¥Ù”Ñ½Èµ%ÌÍÁ•ÉÉ•¸Ù•É…±Ñ•Ñ”•±‘ÍÁ¥••°¸()¥”¹…Ñ¥Ù”±½ÑÑ•¸µM¡É¥ÑÑ™Õ¹­Ñ¥½¸‘•±•¥•ÉĞ‘¥”!¥¹‘•É¹¥Í±¥ÍÑ•¸…¸•¥¹”)Í•Á…É…Ñ”‰™É…”¸¥¹é•±¹”-½¹Ñ…­ÑÁ…ÉÑ¹•Èİ•É‘•¸½¡¹”Ñ•µÁ½Ë‘É”Y½±±­…ÉÑ”)…Õ™•³ÙÍĞ¸U¹Ù•Ë‘¹‘•ÉÑ”M¡É¥ÑÑÉ•¹é•¸Õ¹MÁ•¥¡•ÉéÕÍÓ‘¹‘¥­•¥Ñ•¸¸()5¥¹•ÈÕ¹‰•İ…™™¹•Ñ”•±‘Í¡¥™™”¹ÕÑé•¸‘•¹Í•±‰•¸‘•™¥¹¥Ñ¥½¹Í•‰Õ¹‘•¹•¸)QËñµµ•É­½¹Ñ…­Ğµ‘…ÁÑ•È¸•È•µ•¥¹Í…µ”•ÍÑ¯ÙÉÁ•É™¥±Ñ•Èİ¥É…Õ Ù½¸)M¥¡•É¡•¥ÑÍ‘É½¡¹•¸Ù•Éİ•¹‘•Ğ¸-•¥¹”¹•Õ•¸iÕÍÓ‘¹‘”½‘•ÈM…Ù”µ•±‘•È¸()•µ•¥¹Í…µ”-É•¥Ìµ	É½…‘Á¡…Í”°M•µ•¹ÑÁÉ½©•­Ñ¥½¸Õ¹iÕÑÉ¥ÑÑÍÁËñ™Õ¹œÍ¥¹)éÕÍÑ…¹‘Í±½Ì¸I•Õ³‘É”‰•İ…™™¹•Ñ”•±‘…¹¯ñ¹™Ñ”¹ÕÑé•¸‘¥•Í•±‰”iÕÑÉ¥ÑÑÍÁËñ™Õ¹œ)İ¥”5¥¹•ÈÕ¹	•É•Èì•áÁ±¥é¥Ñ”-…µÁ˜µKñ­­•¡ÉÁ½Í•¸‰±•¥‰•¸•É¡…±Ñ•¸¸()MÑ…Ñ¥Í¡”•ÍÑ¯ÙÉÁ•Èİ•É‘•¸¹ÕÈ¥¹¹•É¡…±ˆ•¥¹•Ì•¥¹é•±¹•¸M½±Ù•ÈµÕ™ÉÕ™Ì)Ë‘Õµ±¥ ¥¹‘¥é¥•ÉĞ¸9… ©•‘•È-½ÉÉ•­ÑÕÈİ¥É•É¹•ÕĞ•ÍÕ¡Ğ°İ½‰•¤‘¥”)‰¥Í¡•É¥”¥¹…‰•É•¥¡•¹™½±”•É¡…±Ñ•¸‰±•¥‰Ğ¸-•¥¹”Á•ÉÍ¥ÍÑ•¹Ñ•¸%¹‘¥é•Ì¸()¥”Y•É­•¡ÉÍÉ…¹™½±”¹ÕÑéĞ™³ñ¡Ñ¥”]…ÉÑ•é•¥Ğµ	Õ­•ÑÌ°­•¥¹”¹•Õ•¸)M…Ù”µ•±‘•È¸M…Ù”´½1½…µAËñ™Õ¹œÕµ™…ÍÍĞ‘¥”Ù½É¡…¹‘•¹•¸¡•­Á½¥¹ĞµQ•ÍÑÌ)Õ¹•¥¹•¸É•…±•¸	É½İÍ•Èµ9•ÕÍÑ…ÉĞ¸¥”•±µ-½¹Ñ…­Ñ±¥ÍÑ”İ¥É¹… )©•‘•´¹…•µ•¹ĞµM¡É¥ÑĞ¹•Ô•‰Õ¹‘•¸¸()	•İ•±¥¡”M¡¥™™”…´i¥•°İ•É‘•¸¹ÕÈ‰•¤‘•È•½µ•ÑÉ¥Í¡•¸I½ÕÑ•¹Á±…¹Õ¹œ)…±ÌÙ½Ëñ‰•É•¡•¹‘”	•±•Õ¹œ‰•¡…¹‘•±Ğ¸•ÈÑ…ÑÏ‘¡±¥¡”	•İ•Õ¹ÍÍ¡É¥ÑĞ)ÁËñ™Ğİ•¥Ñ•É¡¥¸…±±”-½¹Ñ…­Ñ”¸-•¥¹”ƒ¹‘•ÉÕ¹œ‘•Ì¡•­Á½¥¹Ñ™½Éµ…ÑÌ¸((ŒŒŒ•µ•¥¹Í…µ”AÉ½©•­ÑÉ••±¸€¡AH€ŒĞÀà¤()¥”•µ•¥¹Í…µ•¸µ…Ñ¡•µ…Ñ¥Í¡•¸°!…¹‘•±Ì´°QÉ•¥‰ÍÑ½™˜´Õ¹É‰•¥Ñ•É™Õ¹­Ñ¥½¹•¸)‰•Í¥Ñé•¸­•¥¹•¸Õ¹…‰£‘¹¥•¸iÕÍÑ…¹¸Y½É¡…¹‘•¹”…É¼´°5…É­Ğ´°M¡¥™™Ì´Õ¹)9Aµ¡•­Á½¥¹ÑÌ‰±•¥‰•¸…ÕÑ½É¥Ñ…Ñ¥Øì­•¥¹”ƒ¹‘•ÉÕ¹œ‘•ÌM…Ù”µM¡•µ…Ì¸()¥”iÕ™…±±Í•¹•É…Ñ½É•¸‰±•¥‰•¸ÁÉ¼Õ™ÉÕ˜¥¹ÍÑ…¹é¥¥•ÉĞì¥¡É”‰¥Í¡•É¥•¸M••‘Ì)Õ¹]¥•‘•É¡•ÉÍÑ•±±Õ¹ÍÙ•É™…¡É•¸‰±•¥‰•¸•É¡…±Ñ•¸¸-•¥¹”¹•Õ•¸Á•ÉÍ¥ÍÑ•¹Ñ•¸…Ñ•¸¸()É…¡ÑÉ…Õ´‰±•¥‰Ğ¥´MÁ¥•±•Éİ¥ÉÑÍ¡…™ÑÍéÕÍÑ…¹Õ¹-½µÁ½¹•¹Ñ•¹‰•ÍÑ…¹Ù•É…¹­•ÉĞ¸)•µ•¥¹Í…µ”-…Á…é¥Ó‘ÑÍ‰•É•¡¹Õ¹œ¥ÍĞ…‰•±•¥Ñ•Ğì­•¥¹”¹•Õ•¸¡•­Á½¥¹Ğµ•±‘•È¸()•µ•¥¹Í…µ”Á¡åÍ¥Í¡”I•ÍÍ½ÕÉ•¹ÑÉ…¹Í™•ÉÌÍÁ•¥¡•É¸­•¥¹•¸Í•Á…É…Ñ•¸iÕÍÑ…¹ì)¹¥¡Ğ…¹•¹½µµ•¹”5•¹•¸•¡•¸¥¸‘•¸‰•ÍÑ•¡•¹‘•¸I•Í•ÉÙ•Á½½°éÕËñ¬¸()Q…¹­­…Á…é¥Ó‘ĞÕ¹Y•É‰É…Õ İ•É‘•¸…ÕÌ‘•È…Õ™•³ÙÍÑ•¸M¡¥™™Í‘•™¥¹¥Ñ¥½¸)…‰•±•¥Ñ•Ğì‰•ÍÑ•¡•¹‘”Q…¹¬´Õ¹M¡…‘•¹Í‘…Ñ•¸‰±•¥‰•¸¥´‰¥Í¡•É¥•¸¡•­Á½¥¹Ğ¸()-…µÁ™…Õ™‰…ÕÑ•¸•É¡…±Ñ•¸‘¥”¹½µ¥¹•±±”IÕµÁ™³‘¹”…ÕÌ‘•ÈM¡¥™™Í‘•™¥¹¥Ñ¥½¸ì)‘¥•Í”İ¥Éİ¥”‘•Èƒñ‰É¥”M•ÑÕÀ‰•¥´1…‘•¸¹•Ô…‰•±•¥Ñ•Ğ°¹¥¡Ğ•ÍÁ•¥¡•ÉĞ¸()Q…­Ñ¥Í¡”M•¹Í½ÉÁ…É…µ•Ñ•Èİ•É‘•¸…ÕÌÙ½É¡…¹‘•¹•¸¥¹ÍÑ…±±¥•ÉÑ•¸-½µÁ½¹•¹Ñ•¸)…‰•±•¥Ñ•Ğ¸-•¥¹”ƒ¹‘•ÉÕ¹œ‘•È•ÍÁ•¥¡•ÉÑ•¸M•¹Í½È´½‘•È-½¹Ñ…­Ñ‘…Ñ•¸¸()•µ•¥¹Í…µ”]½É­•ÈµM…¹™½ÉÑÍ¡É¥ÑÑ”Õ¹É‰•¥ÑÍ‰•‘¥¹Õ¹•¸Ù•Éİ•¹‘•¸İ•¥Ñ•É¡¥¸)‘¥”•á¥ÍÑ¥•É•¹‘•¸±½­…±•¸]½É­•Èµ•±‘•Èì­•¥¹”¹•Õ•¸¡•­Á½¥¹Ğµ•±‘•È¸()A¥É…Ñ•¹éÕ•£ÙÉ¥­•¥Ğİ¥É…ÕÌÙ½É¡…¹‘•¹•ÈÉ…­Ñ¥½¹Ìµ%½‘•È1•…äµ5…É­¥•ÉÕ¹œ)…‰•±•¥Ñ•ĞìM¡ÕÑé•±¹ÕÑéĞİ•¥Ñ•É¡¥¸‘…Ì‰•ÍÑ•¡•¹‘”É…­Ñ¥½¹Í™•±¸()M¡…‘•¹Í…‰Í½ÉÁÑ¥½¸¥ÍĞ•¥¹”éÕÍÑ…¹‘Í±½Í”	•É•¡¹Õ¹œìM¡¥±´°IÕµÁ˜´Õ¹)MÕ‰ÍåÍÑ•µéÕÍÓ‘¹‘”‰±•¥‰•¸¥¸‘•¸‰•ÍÑ•¡•¹‘•¸¥•¹Óñµ•É¸Õ¹¡•­Á½¥¹ÑÌ¸()M¥µÕ±…Ñ¥½¹ÍÍ¡É¥ÑÑÉ•¹é•¸‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞ€¡-…µÁ˜½]½É­•È€À°ÀàÌ°±½­…±”)A¡åÍ¥¬€À°ÀÔÌ°M•­Ñ½È€À°ÈÔÌ¤¸9AµÉÍ…ÑéÙ½É±…•¸İ•É‘•¸Ñ¥•˜­½Á¥•ÉĞì)]¥•‘•É¡½±Õ¹Í…Õ™ÉÕ™”ß‘¡É•¹±…Õ™•¹‘•ÈÉ¡½±Õ¹œ‰Õ¡•¸­•¥¹”İ•¥Ñ•É•¸Y•É±ÕÍÑ”¸)-•¥¹”¹•Õ•¸•ÍÁ•¥¡•ÉÑ•¸•±‘•È¸()¥”•µ•¥¹Í…µ•¸9AµA½Í”µ!•±™•È•Éé•Õ•¸½‘•ÈÍå¹¡É½¹¥Í¥•É•¸…ÕÍÍ¡±¥—}±¥ )¹Í¥¡Ñ•¸‘•Ì‰•É•¥ÑÌ¡•­Á½¥¹Ñ•Ñ•¸M•­Ñ½Èµ9A´Õ¹±½­…±•¸]½É­•ÈµiÕÍÑ…¹‘Ì¸)M¥”‰•Í¥Ñé•¸­•¥¹”•¥•¹”Ù•Ë‘¹‘•É±¥¡”M…µµ±Õ¹œì‘¥”A½Í¥Ñ¥½¸Õ¹‘•È)•Í¡İ¥¹‘¥­•¥ÑÍÙ•­Ñ½È‰±•¥‰•¸‘•¸Ù½É¡…¹‘•¹•¸¡•­Á½¥¹Ğµ¥•¹Óñµ•É¸éÕ•½É‘¹•Ğ¸)•È9AµM…±Ù…”µ-½¹Ñ…­Ñ…‘…ÁÑ•È‘•±•¥•ÉĞ…¸‘¥”‰•ÍÑ•¡•¹‘•¸M¡¥±´Õ¹)	•ÉÕ¹Í­½¹Ñ…­Ñ³ÙÍ•ÈÕ¹‰•Í¥ÑéĞ•‰•¹™…±±Ì­•¥¹•¸éÕÏ‘Ñé±¥¡•¸M…Ù”µiÕÍÑ…¹¸((ŒŒŒ•µ•¥¹Í…µ”-½¹Ñ…­ÑÁ¡åÍ¥¬€¡ÀÌ°¥¸É‰•¥Ğ¤()M¡¥™™Ìµ-½¹Ñ…­Ñµ…ÍÍ”İ¥É…ÕÌÙ½É¡…¹‘•¹•È¹½µ¥¹…±•È3‘¹”Õ¹M¡¥•±µ!…É‘Á½¥¹ÑÌ)…‰•±•¥Ñ•ĞìÍ¥”¥ÍĞ­•¥¸éÕÏ‘Ñé±¥ •ÍÁ•¥¡•ÉÑ•È]•ÉĞ¸ÍÑ•É½¥‘•¸´Õ¹)]É…­µ…ÍÍ”°É¥™ĞÕ¹I½Ñ…Ñ¥½¸‰±•¥‰•¸‰•¤‘•¸‰•É•¥ÑÌ¡•­Á½¥¹Ñ•Ñ•¸)•±´½	•ÉÕ¹Í‰•Í¥Ñé•É¸¸½µ‰…Ğµ•±‘¯ÙÉÁ•Èƒñ‰•É¹•¡µ•¸É½ÕÑ•	±½­¥¹€…ÕÌ‘¥•Í•´)•±‘éÕÍÑ…¹ì‘…Ì½ÁÑ¥½¹…±”•±¥ÍĞ•¥¹”‰±•¥ÑÕ¹œ›ñÈ‘•¸™³ñ¡Ñ¥•¸½µ‰…Ğ´)M¹…ÁÍ¡½Ğ¸!¥ÍÑ½É¥Í¡”M¹…ÁÍ¡½ÑÌ½¡¹”‘¥•Í•Ì•±‰±•¥‰•¸ƒñ‰•È‘•¸‰¥Í¡•É¥•¸)-…Ñ•½É¥•™…±±‰…¬±•Í‰…È¸Ì•¹ÑÍÑ•¡Ğ­•¥¹”éİ•¥Ñ”M…Ù”µÕÑ½É¥Ó‘ĞÕ¹­•¥¸¹•Õ•Ì)…É••ÈµM…Ù”µ•±¸((ŒŒŒ•µ•¥¹Í…µ”±ÕÁ¡åÍ¥¬€¡ÀÈ¤()¥”¹•Õ•¸9AµA¥É…Ñ•¸µ!•±™•Èİ•ÉÑ•¸Ù½É¡…¹‘•¹”M•­Ñ½Èµ9A´Õ¹É½¡¹•¹İ•ÉÑ”…ÕÌè)Y•É›ñ‰…É­•¥ÑÍÁË‘‘¥­…Ñ”Õ¹±Õ±•¥ÍÑÕ¹Í…Õ™³ÙÍÕ¹œ‰•Í¥Ñé•¸­•¥¹•¸•¥•¹•¸)Ù•Ë‘¹‘•É±¥¡•¸iÕÍÑ…¹½‘•È¡•­Á½¥¹Ğ¸±ÕÁ½Í¥Ñ¥½¸°Y•­Ñ½ÈÕ¹5…»ÙÙ•ÉéÕÍÑ…¹)‰±•¥‰•¸‰•¤¥¡É•¸‰¥Í¡•É¥•¸9A´½•±µ¡•­Á½¥¹Ğµ¥•¹Óñµ•É¸¸((ŒŒŒ•µ•¥¹Í…µ”-…µÁ™ÁÉ½™¥±”€¡ÀØ¤()Í¡¥Àµ½µ‰…ĞµÁÉ½™¥±”¹ÑÍ€±•¥Ñ•Ğ-…µÁ™İ•ÉÑ”…ÕÌÙ½É¡…¹‘•¹•¸M¡¥™™Í‘•™¥¹¥Ñ¥½¹•¸°)-½µÁ½¹•¹Ñ•¸Õ¹É•Üµ‘¡¥­•¥Ñ•¸…ˆ¸…Ì5½‘Õ°‰•Í¥ÑéĞ­•¥¹”Ù•Ë‘¹‘•É±¥¡”)1…Õ™é•¥Ğ½‘•È¡•­Á½¥¹ĞµÕÑ½É¥Ó‘Ğ¸•ÈÙ½É¡…¹‘•¹”…É••Èµ½µ‰…Ğµ¡•­Á½¥¹Ğ)‰•£‘±ĞM¡¥±´½#ñ±±•¹éÕÍÑ…¹ì-½¹™¥ÕÉ…Ñ¥½¸İ¥É‰•¥´M•ÑÕÀ…ÕÌ‘•¹Í•±‰•¸)•ÍÁ•¥¡•ÉÑ•¸	•Í¥Ñé•É¸¹•Ô‰•É•¡¹•Ğ¸-•¥¹”ƒ¹‘•ÉÕ¹œ‘•ÌM…Ù”µM¡•µ…Ì¸((ŒŒŒ•µ•¥¹Í…µ”9…Ù¥…Ñ¥½¸€¡ÀĞ¤()±½…°µÍÁ…”µÉ½ÕÑ”µ™±…¹­Ì¹ÑÍ€•¹Ñ£‘±ĞéÕÍÑ…¹‘Í±½Í”•½µ•ÑÉ¥”´Õ¹)±…¹­•¹ÍÕ¡™Õ¹­Ñ¥½¹•¸¸¥”‰•É•¡¹•Ñ•¸]•ÁÕ¹­Ñ”İ•É‘•¸Ù½¸‘•¸‰•ÍÑ•¡•¹‘•¸)½µ‰…Ğ´Õ¹•±‘Í¡¥™˜µ=‰©•­Ñ•¸•¡…±Ñ•¸ì‘•È¹•Õ”!•±™•È•É£‘±Ğİ•‘•È•¥¹”)•¥•¹”M…Ù”µÕÑ½É¥Ó‘Ğ¹½ éÕÏ‘Ñé±¥¡”¡•­Á½¥¹Ğµ•±‘•È¸	•ÍÑ•¡•¹‘”)É½ÕÑ•MÑ…Ñ•€µ	•Í¥Ñé•ÈÕ¹‘•É•¸]¥•‘•É¡•ÉÍÑ•±±Õ¹œ‰±•¥‰•¸Õ¹Ù•Ë‘¹‘•ÉĞ¸((ŒŒŒ€ÅØÄµAÙ@µQ•ÍÑ…ÕÍËñÍÑÕ¹•¸()¥”Ù½É•¥¹•ÍÑ•±±Ñ•¸ÕÍËñÍÑÕ¹•¸›ñÈ‘¥”‰•¥‘•¸€ÅØÄµAÙ@µQ•ÍÑÍ¡¥™™”Í¥¹)™³ñ¡Ñ¥”Õ•°µ¹ÑßñÉ™”…ÕÌ‘•´MÑ…ÉÑ‰¥±‘Í¡¥É´¸]…™™•¸°5¥¹•¸Õ¹-½µÁ½¹•¹Ñ•¸)İ•É‘•¸›ñÈ‘…Ì©•İ•¥±¥”Õ•±°­½¹™¥ÕÉ¥•ÉĞìÍ¥”ƒ‘¹‘•É¸İ•‘•È‘•¸…É••ÈµM¹…ÁÍ¡½Ğ)¹½ ‘¥”•ÍÁ•¥¡•ÉÑ”-…ÉÉ¥•É•…ÕÍËñÍÑÕ¹œ¸Ì•¹ÑÍÑ•¡•¸­•¥¹”éÕÏ‘Ñé±¥¡•¸)¡•­Á½¥¹Ğµ•±‘•ÈÕ¹­•¥¹”M…Ù”µ5¥É…Ñ¥½¸¸((ŒŒÀàƒŠL•µ•¥¹Í…µ”±½­…±”É‰•¥ÑÍ•½µ•ÑÉ¥”€¡Q•¥±Í¡É¥ÑĞ¤()ÍÉŒ½ÍåÍÑ•µÌ½±½…°µÍÁ…”½±½…°µÍÁ…”µİ½É¬µ•½µ•ÑÉä¹ÑÍ€µ¥Ğ)İ½É­MÕÉ™…•¥ÍÑ…¹•€°İ½É­A½¥¹ÑÉ½µ¥É•Ñ¥½¹€Õ¹İ¥Ñ¡¥¹]½É­I…¹•€•¹Ñ£‘±Ğ)éÕÍÑ…¹‘Í±½Í”•½µ•ÑÉ¥”›ñÈÉ‰•¥ÑÍÁ½Í¥Ñ¥½¹•¸¸MÁ¥•±•È´Õ¹9Aµ5¥¹¥¹œÍ½İ¥”)MÁ¥•±•È´Õ¹9Aµ	•ÉÕ¹œÙ•Éİ•¹‘•¸‘¥•Í•±‰”	•É•¡¹Õ¹œ›ñÈ=‰•É™³‘¡•¹…‰ÍÑ…¹)Õ¹I•¥¡İ•¥Ñ•¹ÁËñ™Õ¹œ¸i¥•±É…‘¥ÕÌ°MÑ…¹‘½™˜Õ¹Q½±•É…¹è‰±•¥‰•¸™…¡±¥¡”)A…É…µ•Ñ•È¸¥”Õ¹­Ñ¥½¹•¸‰•Í¥Ñé•¸­•¥¹•¸•¥•¹•¸iÕÍÑ…¹ì•Ì¥‰Ğ­•¥¹”+¹‘•ÉÕ¹œ…´…É••ÈµM¹…ÁÍ¡½Ğ°…¸¡•­Á½¥¹ÑÌ½‘•È…´M…Ù”µM¡•µ„¸•È•µ•¥¹Í…µ”)M¡¥™™Í¯ÙÉÁ•ÈµI•¹‘•É•ÈÕ¹Ñ•ÈÍÉŒ½Õ¤½Í¡¥ÁÌ½™¥•±µÍ¡¥ÀµÍÁÉ¥Ñ”¹ÑÍ€é•¥¡¹•Ğ¹ÕÈ)…¹Ù…ÌµA¥á•°…ÕÌ‘•´•á¥ÍÑ¥•É•¹‘•¸Y¥•Ü´½½µ‰…ĞµiÕÍÑ…¹Õ¹‰•Í¥ÑéĞ•‰•¹™…±±Ì)­•¥¹•¸Á•ÉÍ¥ÍÑ¥•É‰…É•¸iÕÍÑ…¹¸9AµM…±Ù…”ÍÁ•¥¡•ÉĞ‘•¸±…Õ™•¹‘•¸M…¸…±Ì)¹½Éµ¥•ÉÑ•¸½ÉÑÍ¡É¥ÑĞİ•¥Ñ•È¥´Ù½É¡…¹‘•¹•¸9Aµ¡•­Á½¥¹Ğ¸¥”•µ•¥¹Í…µ”)%¹ÍÁ•­Ñ¥½¹Í‘…Õ•Èƒ‘¹‘•ÉĞ‘¥”I•ÍÑé•¥Ğ±…Õ™•¹‘•ÈM…¹Ì‰•¥´I•ÍÑ½É”ì‘•È)•ÍÁ•¥¡•ÉÑ”É‰•¥ÑÍ…­­ÕµÕ±…Ñ½È‰•£‘±ĞÍ•¥¹”‰•ÍÑ•¡•¹‘”¥•¹Óñµ•ÉÍ¡…™ĞÕ¹)İ¥Éµ¥Ğ‘•È…ÕÌ…­ÑÕ•±±•´M¡¥™˜°-½µÁ½¹•¹Ñ•¸Õ¹É•Ü‰•É•¡¹•Ñ•¸•µ•¥¹Í…µ•¸)iå­±ÕÍ‘…Õ•È™½ÉÑ•Í•ÑéĞ¸5¥¹¥¹œµ9Aµ¡•­Á½¥¹ÑÌ‰•İ…¡É•¸¥¡É•¸Ù½É¡…¹‘•¹•¸)µ¥¹¥¹ÕµÕ±…Ñ½É€•‰•¹™…±±ÌÕ¹Ù•Ë‘¹‘•ÉĞì‘¥”Ù•É‰±•¥‰•¹‘”É‰•¥Ğ³‘Õ™Ğ¹… )I•ÍÑ½É”µ¥Ğ‘•Èiå­±ÕÍ‘…Õ•È…ÕÌ‘•´…­ÑÕ•±±•¸5¥¹¥¹œµ5½‘Õ°°‘•È1…Í•Éé…¡°Õ¹)‘•´É•İ™½ÉÑÍ¡É¥ÑĞİ•¥Ñ•È¸M…Ù”µM¡…Á”Õ¹A•ÉÍ¥ÍÑ•¹ééÕÍÓ‘¹‘¥­•¥Ğ‰±•¥‰•¸)±•¥ ¸()¥”±½­…±”MÁ¥•±•Èµ	•ÉÕ¹œ‰•İ…¡ÉĞ¥¡É•¸±…Õ™•¹‘•¸É‰•¥ÑÍ…Õ™ÑÉ…œ¹Õ¸ƒñ‰•È‘•¸)½µ‰…Ğµ¥¹ÑÉ¥ÑĞÕ¹‘¥”Kñ­­•¡È¥¹¹•É¡…±ˆ‘•ÉÍ•±‰•¸…­Ñ¥Ù•¸Mé•¹”¸•È)½µ‰…Ğµ=İ¹•ÉÍ¡¥ÀµM¡…±Ñ•È¥ÍĞ™³ñ¡Ñ¥”1…Õ™é•¥ÑÍÑ•Õ•ÉÕ¹œì•ÌİÕÉ‘”­•¥¸)éÕÏ‘Ñé±¥¡•È…É••Èµ¡•­Á½¥¹Ğ°M…Ù”µ•±½‘•ÈI•ÍÑ½É”µA™…•¥¹•›ñ¡ÉĞ¸((ŒŒ±Õ­ÕÉÍ­½ÉÉ•­ÑÕÈÕ¹±Õ¡Ñ™•Õ•È°€ÈÀÈØ´ÄÄ´Èä()•È±½­…±”ÕÑ½Á¥±½Ğƒñ‰•É¹¥µµĞiİ¥Í¡•¹İ•ÁÕ¹­Ñ”¥´Y½É‰•¥™±ÕœÕ¹‰•£‘±Ğ‘•¸)‰•É•¥ÑÌ¡•­Á½¥¹Ñ•Ñ•¸Á¡åÍ¥Í¡•¸M¡¥™™Í¥µÁÕ±Ì¸•ÈÙ•É‰±•¥‰•¹‘”-ÕÉÌİ¥É¹ÕÈ)…ÕÌ‘•È±…Õ™•¹‘•¸I½ÕÑ”Õ¹M¡¥™™ÍÁ½Í¥Ñ¥½¸…‰•±•¥Ñ•Ğì‘…›ñÈ•¹ÑÍÑ•¡•¸İ•‘•È)¹•Õ”•ÍÁ•¥¡•ÉÑ”]•ÁÕ¹­Ğ´½½ÉÑÍ¡É¥ÑÑÍ™•±‘•È¹½ •¥¹”ƒ¹‘•ÉÕ¹œ…´)…É••ÈµM…Ù”µM¡•µ„¸¥”é¥Ù¥±”-ÕÉÍ‘…ÉÍÑ•±±Õ¹œ¥ÍĞ•¥¸Y¥•Ü…ÕÌ‘•¹Í•±‰•¸)™³ñ¡Ñ¥•¸I½ÕÑ•¹‘…Ñ•¸¸()±¥•¡•¹‘”½µ‰…ĞµM¡¥™™”Ù•Éİ•¹‘•¸‘¥”Ù½É¡…¹‘•¹”Q…­Ñ¥¬´Õ¹A½Í”µÕÑ½É¥Ó‘Ğ¸)•Õ•É‰•É•¡Ñ¥Õ¹œ¹ÕÑéĞ‘¥”‰•ÍÑ•¡•¹‘•¸]…™™•¸µ½½±‘½İ¹Ì°I•¥¡İ•¥Ñ•¸°]¥¹­•°)Õ¹M¡ÕÍÍ‰…¡¹ÁËñ™Õ¹•¸ì•Ì­½µµ•¸­•¥¹”•ÍÁ•¥¡•ÉÑ•¸-…µÁ˜´½‘•È)¡•­Á½¥¹Ğµ•±‘•È¡¥¹éÔ¸•È¥¹‘ÕÍÑÉ¥•±±”QÉ…­Ñ½ÉİÕÉ˜‰•£‘±Ğ‘¥”‰•ÍÑ•¡•¹‘•¸)M¡¥±´Õ¹I½±±•¹‰•‘¥¹Õ¹•¸¸Ì¥‰Ğ­•¥¹”¹•Õ”M¡¥±´½‘•È]ÕÉ˜µA•ÉÍ¥ÍÑ•¹è¸((ŒŒ±½‰…±”A…ÕÍ”Õ¹AÙ@µQ•ÍÑ­…ÉÑ•¸€¡AH€ŒĞÄÔ¤()•ÈA…ÕÍ•¹ÍÑ…ÑÕÌ¥ÍĞ™³ñ¡Ñ¥”½¹ÑÉ½±±•È´½U$µ1…Õ™é•¥ÑÍÑ•Õ•ÉÕ¹œÕ¹İ¥É‰•¥´)9•ÕÍÑ…ÉĞ…Õ˜ƒŠy¹¥¡ĞÁ…ÕÍ¥•ÉÓŠpéÕËñ­•Í•ÑéĞ¸ÈÙ•Ë‘¹‘•ÉĞİ•‘•È‘•¸…É••È´)M¹…ÁÍ¡½Ğ¹½ M¥µÕ±…Ñ¥½¹Íİ•ÉÑ”ìß‘¡É•¹‘•ÈA…ÕÍ”İ•É‘•¸M¥µÕ±…Ñ¥½¹ÍÍ¡É¥ÑÑ”)…ÕÍ•±…ÍÍ•¸°¥¹…‰•¸Õ¹Mé•¹•¹‘…ÉÍÑ•±±Õ¹œ‰±•¥‰•¸…­Ñ¥Ø¸AÙ@µ-…ÉÑ•¹Ù½É…‰•¸)Í¥¹™³ñ¡Ñ¥”Q•ÍĞµ1½‰‰äµÕÍİ…¡±•¸¸Ì•¹ÑÍÑ•¡•¸­•¥¹”¹•Õ•¸MÁ•¥¡•É™•±‘•È°)¡•­Á½¥¹ÑÌ½‘•ÈM…Ù”µ5¥É…Ñ¥½¹•¸¸(
+# Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
+
+## F07-Feldkampf-Review (PR #411)
+
+Die F07-Ã„nderungen fÃ¼gen kein neues Career-Speicherfeld und keine neue
+Checkpoint-Version hinzu. Mining- und Bergungsfeldschilde und -hÃ¼lle bleiben Laufzeitzustand
+ihres bestehenden Local-Space-Owners. Beim Kampfbeitritt werden aktuelle Werte
+mit unverÃ¤nderter Maximal-KapazitÃ¤t an den Combat-Actor Ã¼bergeben; bei der
+RÃ¼ckkehr schreibt der Combat-Actor Schild- und HÃ¼llenzustand in denselben
+Owner zurÃ¼ck. Die bestehende persistente HÃ¼lle bleibt weiterhin beim
+ShipOperatingService. AsteroidenidentitÃ¤t und Ressourcen bleiben in den
+bestehenden Feld-/Claim-Checkpoint-Adaptern. Kampfwrack-Entfernungen werden
+sofort in den bestehenden Feldowner zurÃ¼ckgespiegelt, damit geworfene oder
+zerstÃ¶rte Wracks beim nÃ¤chsten Career-Restore nicht wieder auftauchen. Das
+Save-Schema bleibt unverÃ¤ndert.
+
+## Status
+
+**Noch kein benutzbarer vollstÃ¤ndiger Spielstand.** Diese erste Scheibe legt
+den verbindlichen, versionierten und Ã¼berprÃ¼fbaren Save-Container an. Es gibt
+absichtlich **noch keinen Speichern-/Laden-Knopf**: Navigation, Crew, Cargo,
+Marktdaten, laufende KÃ¤mpfe, Kampagnen-Receipts und viele weitere Besitzer
+mÃ¼ssen zuerst zu einem einzigen konsistenten Restore zusammengefÃ¼hrt werden.
+Ein nur teilweise ladbarer Spielstand wÃ¼rde irreversible Duplikate oder
+verlorene Fortschritte erzeugen.
+
+## Contract und atomarer Schreibvorgang
+
+- `CareerSnapshot.version = 1` mit **14 verpflichtenden TeilzustÃ¤nden**:
+  `navigation, player, ships, crew, economy, npcs, operations, fields, claims,
+legal, custody, combat, campaigns, world`. Das Auslassen eines Teilzustands
+  wird verworfen.
+- Der Datensatz enthÃ¤lt ausschlieÃŸlich reines JSON. Laufzeitobjekte,
+  Methoden, nicht-endliche Zahlen, zirkulÃ¤re Referenzen und unbekannte
+  Strukturfelder werden **vor dem Schreiben** verworfen.
+- Im `CareerSaveStore` ist der gesamte Snapshot **ein einziger**
+  `storage.setItem()`-Aufruf. Browser-Storage schreibt diesen SchlÃ¼ssel
+  atomar; keine Folge von Teil-Keys und kein manuell reparierbarer Halbsave.
+  SchlÃ¤gt Validierung, Serialisierung oder Speicherplatz fehl, wird der
+  bisherige gÃ¼ltige Datensatz nicht Ã¼berschrieben.
+- Formatkennung, Version, gespeicherte Snapshot-Payload und FNV-1a-PrÃ¼fsumme
+  verhindern unbeabsichtigtes Laden von kaputten oder fremden Daten.
+  Die PrÃ¼fsumme ist **keine kryptografische Signatur**.
+- Die 12-MB-Grenze schÃ¼tzt vor maÃŸlosen Save-Payloads.
+- Alte unbekannte Versionen liefern `unsupported`; sie werden **nicht**
+  erraten oder als neue SpielstÃ¤nde importiert. Eine echte Migrationskette
+  kommt vor einer spÃ¤teren Formatversion hinzu.
+
+## Vorbereitete Fachadapter
+
+`career-operational-registries.ts` benutzt die bestehenden
+`AsteroidClaimRegistry.exportState()/restoreState()` und
+`SectorLegalRegistry.exportState()/restoreState()`. Vor Export iteriert der
+**autoritative** `AsteroidFieldWorld` Ã¼ber alle persistenten Felder und schreibt
+Erzvorrat und Scanwissen ins Claim-Register. Beim Laden werden die Daten
+auf JSON-Tauglichkeit, Vorfall-Limits, eindeutige IDs und plausible Werte
+geprÃ¼ft und in **neue Register** geladen. Erst eine spÃ¤tere vollstÃ¤ndige
+Session-Komposition darf die neuen Register samt NPC-/WirtschaftszustÃ¤nden
+als gÃ¼ltiges Spiel aktivieren.
+
+`createControllerEconomy()` kann bereits fertig vorbereitete Rechts- und
+Konzessionsregister Ã¼bernehmen. Diese Option ist intern: Sie ist **keine**
+Erlaubnis, nur zwei Register in ein laufendes Spiel hineinzuladen.
+
+## Regressionstests
+
+- Validierung der vollstÃ¤ndigen Abschnittsliste und Detached Snapshots
+- Unbekanntes Format, beschÃ¤digte JSON-Payload, falsche PrÃ¼fsumme
+- Speicherplatzfehler ohne Verlust des letzten gÃ¼ltigen Stands
+- Frische Session wird erst nach erfolgreicher Validierung aufgebaut
+- Authentischer Asteroid mit verringerten Erzreserven, Konzession, Diebstahl,
+  gefÃ¤lschter Schiffskennung, offener Teilforderung und Haft
+- Rehydratation nach Welt-Neuerzeugung und keine doppelte Vorfallsabrechnung
+- UngÃ¼ltige Zahlungs-/FÃ¶rderbelege verhindern Restore, ohne aktiven Zustand
+  zu verÃ¤ndern
+
+## NPC-Sektor-Checkpoint (nÃ¤chster Teil-PR)
+
+`captureCareerNpcs` erfasst die autoritativen NPC-Objekte inklusive Sektorrouten,
+Fracht, Treibstoff, RumpfschÃ¤den und Kampfbewegung in einem unabhÃ¤ngigen Snapshot.
+`stageCareerNpcs` prÃ¼ft die Kennungen, Zielorte, aktiven Reise- und KampfzustÃ¤nde
+und kann daraus eine neue, vom Live-Spiel getrennte NPC-Liste vorbereiten.
+UngÃ¼ltige oder doppelte NPC-IDs, unplausible Ladungen und gebrochene Kampfziele
+werden verworfen. Die PrÃ¼fung betrifft den NPC-Sektorzustand, **nicht** die
+komplette NPC-Wirtschaft oder das lokale Asteroidenfeld.
+
+FÃ¼r vollstÃ¤ndiges Save/Load fehlen weiter die zustandsfÃ¼hrenden Nebenservices
+(Populationsfonds, Markt/Wirtschaft, lokale Miner/Piraten/Drohnen, Kampagnen- und
+KampfautoritÃ¤t) und der atomare Aufbau der gesamten Karriere. Keine Save/Load-UI.
+
+## NPC-Populationsfonds: gesicherte Nebenregister
+
+Der `NpcPopulationService` kann nun den Versicherungsfonds und die Anzahl
+bereits finanzierter Ersatzschiffe als versionierten Snapshot exportieren und
+in einer **frischen** Serviceinstanz wiederherstellen. Offene Ersatztermine
+liegen weiterhin an den NPC-Objekten aus PR #306. BeschÃ¤digte Zahlen und
+unbekannte Versionen werden vor der Serviceerzeugung verworfen.
+
+Das ist nur ein weiterer Teiladapter; MarktbestÃ¤nde, lokale Schiffe,
+WirtschaftskreislÃ¤ufe und die atomare Zusammensetzung fehlen weiterhin.
+
+## Lokale Piratenpositionen und Kampf-RÃ¼ckkehrzustand
+
+`LocalPirateTraffic.exportState()` erfasst Bewegungsposition, Kurs, Geschwindigkeit,
+ausstehende Kampfkontakte und gespeicherte RÃ¼ckkehrpositionen. Die neue
+`LocalPirateTraffic.fromCheckpoint()` prÃ¼ft WeltmaÃŸe, Seed, NPC-Referenzen,
+Duplikate und Koordinaten und erzeugt ausschlieÃŸlich eine neue Instanz.
+So bleiben BewegungszustÃ¤nde auch nach einem Kampf erhalten, sobald die
+gesamte Karriere diese Daten konsistent mit den Sektor-NPCs lÃ¤dt.
+
+Noch offen sind lokale Miner, Sicherheitsdrohnen, Markt- und KampfzustÃ¤nde,
+sowie die atomare Zusammensetzung der gesamten Karriere. Keine Save/Load-UI.
+
+## Sicherheitsdrohnen-Checkpoint
+
+`AsteroidSecurityDrone.exportState()` sichert nun Position, aktuellen
+Patrouillen-Wegpunkt, Betriebszustand und bereits erkannte VerstÃ¶ÃŸe.
+`AsteroidSecurityDrone.fromCheckpoint()` baut eine neue, unabhÃ¤ngige Drohne
+auf und prÃ¼ft Version, Scanradius, PatrouillengrÃ¶ÃŸe, Koordinaten und doppelte
+Beobachtungskennungen. Der Beobachtungsbestand verhindert, dass derselbe
+aktive Kontakt beim Laden als neue Entdeckung erscheint.
+
+Die DrohnenzustÃ¤nde sind damit als Adapter vorbereitet, aber noch nicht
+mit der vollstÃ¤ndigen Career-Session, lokalen Minern, Wirtschafts- oder
+KampfzustÃ¤nden verbunden. Die Save/Load-OberflÃ¤che bleibt deaktiviert.
+
+## Lokale Miner und Bergbauereignisse (PR #310)
+
+`NpcLocalMiningService.exportState()` erfasst Schiffspositionen, Zielasteroiden,
+Scanfortschritt, FÃ¶rderzyklus, RÃ¼ckkehrpositionen nach KÃ¤mpfen und die zugehÃ¶rigen
+Bergbauereignis-Controller. Letztere sichern laufende Ereignisse, Pausen,
+Erholungszeit, EreigniszÃ¤hler und den deterministischen RNG-Fortschritt.
+`createNpcLocalMiningService(options, checkpoint)` validiert vor dem Aufbau
+und erstellt eine neue Instanz, ohne bestehende lokale Miner zu mutieren.
+
+Der Erzbestand verbleibt in den bereits persistenten Asteroidenfeld-/Claim-Daten,
+die Ladung im Sektor-NPC-Snapshot. Alle drei mÃ¼ssen beim spÃ¤teren vollstÃ¤ndigen
+Career-Restore **aus demselben Save** geladen werden, sonst kann doppelter
+Abbau auftreten. Noch kein atomarer Gesamtrestore und keine Save/Load-UI.
+
+## Noch zu erledigen vor einer Freigabe
+
+1. FÃ¼r Navigation, Player/Cargo, Economy/Markets, NPC-Routen, Crew/Loadouts,
+   aktive Feld-Minerschiffe/Piraten/Drohnen, Kampagne und aktive KÃ¤mpfe
+   `capture`/Validierung/`prepareFreshSession` ergÃ¤nzen.
+2. Die ganze Session aus dem Save **neu aufbauen** und erst dann auf sie
+   umschalten. Laufende Kampf- oder Haftszene darf nicht nur kosmetisch
+   erscheinen; ihre DomainzustÃ¤nde mÃ¼ssen erhalten sein.
+3. Feld-/NPC-/Wirtschafts-Invarianten und IDs nach Restore querprÃ¼fen.
+4. UI fÃ¼r Save/Load einschlieÃŸlich Fehlerbehandlung erst aktivieren, wenn
+   kein verpflichtender Abschnitt mehr fehlt.
+5. Browser-Tests mit echtem Neustart und Checkpoints vor/nach Raubbau,
+   Fahndung, Begleichung und Kampagne plus 90-/180-/365-Tage-CI.
+
+**Nicht als vollstÃ¤ndige Career-Persistenz oder abgeschlossene Issue #300
+kennzeichnen**, solange diese Punkte fehlen.
+
+## Navigation checkpoint (next slice)
+
+`NavigationService.exportState()` now captures the private runtime instead of the
+renderer snapshot: position, heading, current route with distance and momentum,
+point destinations, pursuit target, route profile and threat revision. A new
+`createNavigationService(..., checkpoint)` stages an isolated navigation runtime;
+invalid sector IDs, unknown route destinations and impossible progress are rejected
+before any live service can be modified. The route preview cache is rebuilt.
+
+This does **not** yet install a complete career session, restore external NPC
+pursuit targets, synchronize world/campaign selection, or enable save/load UI.
+It must be composed with the remaining career adapters and tested after a real
+browser restart before Issue #300 can be closed.
+
+## Markt-Checkpoint (nach PR #310)
+
+`captureCareerMarkets` erzeugt einen losgelÃ¶sten Snapshot aller MarktbestÃ¤nde,
+Nachfrage-, Produktions- und Preiswerte. `stageCareerMarkets` validiert die
+vollstÃ¤ndigen Markt-/Waren-IDs, die Struktur und die numerischen Werte, bevor
+eine **frische** `EconomyMarketService`-Instanz zurÃ¼ckgegeben wird. Die
+aktiven Marktobjekte werden bei Fehlern nicht verÃ¤ndert. Preise werden beim
+Restore nicht neu berechnet, damit der gespeicherte Handelspreis bis zum
+nÃ¤chsten regulÃ¤ren Simulationsschritt erhalten bleibt.
+
+Dies ist **nur** die Markt-TeilautoritÃ¤t. Wirtschaftsressourcen-Pools,
+Import-/VerlustzÃ¤hler, Handelsereignisse, ausstehende GeschÃ¤fte,
+NPC-Handelsplanung und Markt-Intel mÃ¼ssen ebenfalls als konsistenter
+Gesamtzustand gesichert werden. Noch keine Career-Save-Freigabe oder UI.
+
+## Ressourcen-Pool-Checkpoint (Folgeschritt nach PR #311)
+
+`EconomySimulationService.exportState()` erfasst Ressourcenziele, physische
+Reserven, kumulierte Importe und dokumentierte Verluste zusammen mit dem
+letzten Simulationstag und dem ZÃ¤hler physischer Ressourcenentnahmen.
+Ein versionierter Checkpoint wird vor dem Aufbau einer frischen
+`EconomySimulationService`-Instanz streng gegen Warenkatalog und Seed
+validiert. Wiederholtes `advanceDay` auf dem gespeicherten Tag darf die
+Ressourcen nicht erneut verbuchen.
+
+Dieser Adapter setzt voraus, dass MÃ¤rkte, Player und NPC-Ladungen zum
+**gleichen** Career-Snapshot gehÃ¶ren. Das wird hier noch nicht Ã¼bergreifend
+validiert; Handelsereignisse, offene Transaktionen und der gesamte
+Career-Session-Restore bleiben offen. Keine Save/Load-UI.
+
+## Architekturregel ab PR #318: PflichtprÃ¼fung bei Feature-Ã„nderungen
+
+Jeder Branch mit Ã„nderungen unter `src/` oder `resources/` muss in diesem Dokument
+seine Auswirkungen auf den Career-Save nachprÃ¼fbar festhalten. Das gilt auch,
+wenn keine zusÃ¤tzlichen Save-Felder nÃ¶tig sind: dann wird ausdrÃ¼cklich
+`keine SpeicherÃ¤nderung` mit BegrÃ¼ndung protokolliert. Neue Domainmodule
+unter `src/systems/` benÃ¶tigen zusÃ¤tzlich eine Zuordnung in
+`docs/CAREER_PERSISTENCE_OWNERS.json`:
+
+- `persisted`: autoritativer Zustand; Checkpoint-Adapter und Roundtrip-Test angeben.
+- `derived`: ausschlieÃŸlich aus gespeicherten AutoritÃ¤ten rekonstruierbar; BegrÃ¼ndung angeben.
+- `transient`: bewusst nicht gespeicherter Zustand; Verlust beim Neustart begrÃ¼nden.
+
+`scripts/check-career-persistence.cjs` lÃ¤uft im Quick-/Full-Check und im
+normalen Testlauf. Es verweigert neue unklassifizierte Domainmodule und
+Branches ohne Save-Impact-Review. Bestehende Module sind zunÃ¤chst nicht
+vollstÃ¤ndig im Registry inventarisiert; jede Ã„nderung erfordert aber bereits
+den Review. Die PrÃ¼fung beweist nicht automatisch korrekte Integration in
+den Career-Snapshot: FÃ¼r neue persistente ZustÃ¤nde bleiben Integrations- und
+Restore-Tests zwingend.
+
+### Persistence-Review (PR #318)
+
+Architektur-/QualitÃ¤tsÃ¤nderung, keine neue Gameplay-AutoritÃ¤t. Der bestehende
+Career-Snapshot wird nicht verÃ¤ndert; **keine SpeicherÃ¤nderung**. Die neue
+PrÃ¼fung erzwingt bei Folgefeatures den Save-Impact-Review und die explizite
+Klassifikation neuer Domainmodule.
+
+### Handelsereignisse und Marktmodifikatoren (Fortsetzung)
+
+`MarketSituationService.exportState()` erfasst den zuletzt verarbeiteten Tag
+und die noch aktiven Markt-Ereignisse mit Geltungsbereich und Warenmodifikatoren.
+Der optionale Checkpoint beim Erzeugen eines neuen Services validiert
+HÃ¤fen, Waren-IDs, eindeutige Ereignisse und Tagesgrenzen, ohne alte Tage
+neu abzuspielen. Tests prÃ¼fen den Restore, deterministische Folgetage,
+fehlende Aliase und ungÃ¼ltige Daten. Noch fehlt die wirtschaftsweite
+atomare Session-Komposition, insbesondere HandelsauftrÃ¤ge/Transaktionen.
+
+### Markt-Intel und historische Beobachtungen
+
+`MarketIntelService.exportState()` sichert sowohl beobachtete Marktpreise
+und -bestÃ¤nde als auch die begrenzte Historie, die fÃ¼r verzÃ¶gerte Sensorberichte
+benÃ¶tigt wird. Beim Aufbau eines neuen Services werden Hafen-/Waren-IDs,
+Tageswerte, Preise, BestÃ¤nde und doppelte Referenzen vor Ãœbernahme geprÃ¼ft.
+Der gespeicherte Kenntnisstand wird **nicht** aus Live-MÃ¤rkten erneuert;
+ansonsten wÃ¼rde Laden dem Spieler unverdiente Marktinformationen geben.
+Die zugrunde liegende globale Career-Komposition bleibt offen.
+
+### NPC-Handelszyklus und Tagesabrechnung
+
+`NpcEconomyService.exportState()` hÃ¤lt den zuletzt verbuchten Wirtschaftstag
+und die IDs der zugrunde liegenden NPC-Instanzen fest. Beim Neuaufbau wird
+geprÃ¼ft, dass alle NPCs aus dem passenden Sektorsnapshot stammen.
+Der Restore startet weder die Marktkenntnis der NPCs neu noch berechnet er
+bereits abgerechnete Betriebskosten/Produktionszyklen ein zweites Mal.
+Die eigentlichen NPC-HandelsplÃ¤ne und Ladungen bleiben Teil der NPC-ZustÃ¤nde;
+die gemeinsame atomare Composition mit MÃ¤rkten und Ressourcen steht noch aus.
+
+### Gemeinsame Wirtschaftsstaging-Gruppe
+
+`career-economy-session.ts` setzt MarktbestÃ¤nde, Ressourcen-Pools,
+Marktereignisse, Markt-Intel und NPC-Wirtschaftstag in einer isolierten
+Wirtschafts-Servicegruppe zusammen. Ein defekter Teilcheckpoint fÃ¼hrt zu
+keiner Ã„nderung an den bereits laufenden Wirtschaftsservices.
+Der Player und die NPC-Liste mÃ¼ssen zuvor aus demselben Career-Snapshot
+vorbereitet werden. Der Controller-Umschaltpunkt fÃ¼r eine vollstÃ¤ndig
+vorbereitete Career-Session ist **weiterhin nicht umgesetzt**; diese
+Komposition allein ist daher noch kein nutzbarer Spielstand.
+
+## Sektorhandel als gemeinsame Restore-Gruppe (nach PR #318)
+
+`career-economy-integrity.ts` prÃ¼ft vor dem Aufbau der Simulation die
+Waren-/Marktkennungen, NPC-Fracht, Spielerfracht, autonome Handelsziele,
+laufende Kauf-/VerkaufsauftrÃ¤ge, NebenhandelsplÃ¤ne und NPC-Marktbeobachtungen.
+Unbekannte Ressourcen und Handelsorte werden abgewiesen statt beim Laden
+stillschweigend zurÃ¼ckgesetzt oder erneut ausgelÃ¶st zu werden.
+
+`career-npc-economy-session.ts` fÃ¼hrt den Sektor-NPC-Checkpoint mit den
+Markt-, Pool-, Ereignis-, Intel- und NPC-TagesabrechnungsstÃ¤nden zusammen.
+Alle NPCs werden als neue Objekte validiert; diese Instanzen werden dann
+auch im neuen Wirtschaftsdienst verwendet. Die ursprÃ¼nglichen NPCs bleiben
+selbst bei fehlerhaften HandelsauftrÃ¤gen unverÃ¤ndert.
+
+`career-commerce-session.ts` ergÃ¤nzt die Spieler-Fracht und den Geldbeutel.
+Der Spieler-Handelsservice wird erst erzeugt, nachdem die neue Marktinstanz
+vorliegt. Ein anschlieÃŸender Kauf verÃ¤ndert damit **denselben Markt**, den
+auch die wiederhergestellte Wirtschaft und die NPC-Services benutzen.
+Ein Regressionstest deckt den gemeinsamen Roundtrip, echte Kaufbuchung,
+kaputte Handelsziele und fehlerhafte Spieler-Credits ab.
+
+Dies ist noch **kein globaler Career-Swap**: SchiffsausrÃ¼stung, Crew, aktive
+Felder, Recht, Haft, Kampf, Kampagnen und Welt mÃ¼ssen ebenfalls aus demselben
+Snapshot aufbereitet und erst nach vollstÃ¤ndiger PrÃ¼fung gemeinsam aktiviert
+werden. Save/Load-UI bleibt gesperrt.
+
+### Crew-Roster und Fortschritt (PR #319)
+
+Der `CrewRosterService` kann mit `exportState()` Mitglieder einschlieÃŸlich
+Stations- und Kampffertigkeiten, Trainingsstunden, Verletzungen, Moral,
+persÃ¶nlicher AusrÃ¼stung, Boarding-AusrÃ¼stung sowie schiffsspezifischer
+Stationsbesetzungen als versionierten Checkpoint erfassen.
+`createCrewRosterService(profile, checkpoint)` validiert IdentitÃ¤ten,
+Schiffs-/Stationskennungen, doppelte Zuordnungen und numerische Werte, bevor
+es eine **neue** Roster-Instanz erzeugt. Fehler im Crew-Checkpoint verÃ¤ndern
+nicht den bestehenden Roster. Dieser Adapter wird erst beim vollstÃ¤ndigen
+Career-Session-Staging mit Spieler/Schiffen installiert.
+
+### Kampagnen-Receipts mit Aktivierungssperre (PR #319)
+
+`career-campaign-session.ts` verwendet die vorhandenen versionierten
+`CampaignSnapshot`- und `appliedActionIds`-Belege. Definitionen werden
+beim Wiederaufbau geprÃ¼ft; inkompatible oder fehlende Pakete verhindern die
+Session-Vorbereitung. Vor dem globalen Session-Swap sperrt ein Action-Gate
+sÃ¤mtliche neuen Belohnungen und Spielweltaktionen. Erst nach erfolgreicher
+Aktivierung dÃ¼rfen neue Aktionen ausgefÃ¼hrt werden. Bereits quittierte
+Belohnungen werden beim Restore nicht erneut angewendet. Das ist eine
+vorbereitete Kampagnen-TeilautoritÃ¤t, noch keine Freigabe fÃ¼r einen
+unvollstÃ¤ndigen Spielstand.
+
+## PR #319: Einheitliche 14-DomÃ¤nen-Sitzung (Implementierungsstand)
+
+**Neu implementiert (noch in Draft, ungeprÃ¼ft):** Gemeinsamer Capture- und
+Restore-Pfad (`career-full-session.ts`) fÃ¼r Navigation, Spieler (inklusive
+Schmuggel, Handelsmandat und Ruf), Schiffe, Crew, Wirtschaft, NPCs, laufende
+Blockaden/Patrouillen/Bergung, lokale Asteroidenfelder, Konzessionen, Recht,
+Haft, Kampf, Kampagnen und dynamische Welt. `career-session-manager.ts`
+verwendet den vorhandenen versionierten JSON-Store und installiert eine
+vorbereitete Session erst nach vollstÃ¤ndigem Build. Erneutes Laden eines
+identischen Spielstands darf keine Buchungen oder Missionsbelohnungen
+wiederholen.
+
+**Wichtige Integrationsregeln:** Spielerhandel und Schiffe teilen denselben
+Wallet; NPCs/Operationen teilen dieselben NPC-Instanzen, Markt- und
+Ressourcenpool-AutoritÃ¤ten. ErzbestÃ¤nde und Scanfortschritt werden vor den
+lokalen Mining-Diensten rekonstruiert. Blockade-Kosten, PatrouillenprÃ¤mien,
+Notsignal-Belohnungen und Kampagnen-Aktionsbelege werden nicht erneut
+vergeben. Der laufende Kampf sichert RNG-Fortschritt und interne
+Physik-/Waffen-ZustÃ¤nde, nicht nur den Anzeige-Snapshot.
+
+**Live-Controller-Anbindung im Draft:** `bootstrap.ts` kann einen geprÃ¼ften
+JSON-Spielstand vor dem Spielstart vollstÃ¤ndig mit `prepareControllerCareer`
+stagen. `createGameController` Ã¼bernimmt dann diese AutoritÃ¤ten fÃ¼r
+Navigation, Markt, Spieler-Wallet, NPC-Sektor, Operations, Crew, Schiffe,
+Asteroidenfelder, Kampagnen und laufendes Spieler-Raumgefecht, statt
+jeweils neue Services zu erzeugen. Der Spielstand enthÃ¤lt das vollstÃ¤ndige
+KapitÃ¤nsprofil und den RestzÃ¤hler des 180-Sekunden-Wirtschaftstags.
+
+**BenutzeroberflÃ¤che im Draft:** Das SystemmenÃ¼ bietet jetzt â€Spielstand
+speichernâ€œ; das HauptmenÃ¼ â€Karriere fortsetzenâ€œ bei vorhandenem,
+struktur-validem Save. Im Spiel ist Speichern absichtlich auf den ruhenden
+Orbit oder Hafen beschrÃ¤nkt und bei Flug, Tankstopp, Gefecht, taktischem
+Boarding, Bergbau oder Wrackbergung gesperrt. UngÃ¼ltige SpielstÃ¤nde verÃ¤ndern
+keine laufende Session; ein vollstÃ¤ndiger Browser-Neustart wird noch nicht
+automatisiert getestet.
+
+**Vor dem Merge offen:** Die regulÃ¤re CircleCI muss am endgÃ¼ltigen
+Branch-Commit vollstÃ¤ndig grÃ¼n sein. Echte Browser-End-to-End-Tests mÃ¼ssen
+Speichern, Neuladen und fortgesetzten NPC-/Missionsbetrieb Ã¼berprÃ¼fen.
+Insbesondere NPC-Schmuggel-Timer und lokale RandzustÃ¤nde sind noch auf
+explizite Save-Abdeckung zu prÃ¼fen. Die backendseitige Sitzungsverwaltung
+und der Browser-Neustart sind zwei unterschiedliche Integrationswege; die
+UI bietet noch kein unterbrechungsfreies Laden in eine bereits aktive
+Controller-Instanz.
+
+**Gemeinsame Abnahme:** Die CircleCI-Fail-Diagnose fÃ¼hrt nach einem roten
+QualitÃ¤tsgate Formatierung, Lint, TypeScript, Dependency, Persistence-
+ArchitekturprÃ¼fung, Tests und Build in einem Durchlauf weiter aus, damit
+Fehler gesammelt statt schrittweise korrigiert werden kÃ¶nnen.
+
+### Save/Load-MenÃ¼ (PR nach #320)
+
+**Keine SpeicherÃ¤nderung:** Die UI nutzt ausschlieÃŸlich den vorhandenen lokalen
+Career-Slot (`sojourn.career.v1`) und den bestehenden 14-Bereiche-Snapshot.
+Das HauptmenÃ¼ stellt â€Neues Spielâ€œ, â€Karriere fortsetzenâ€œ und â€Spiel ladenâ€œ bereit;
+beide Ladeaktionen nutzen den bestehenden atomaren Staging-/Restore-Pfad.
+Im Esc-MenÃ¼ steht neben Speichern auch Laden. Das neue Spiel wird vollstÃ¤ndig
+validiert und vorbereitet, bevor die laufende Sitzung beendet wird. Vor Verlust
+ungespeicherten Fortschritts wird ausdrÃ¼cklich bestÃ¤tigt. Mehrere Slots, ein
+Datei-Import/Export und vollstÃ¤ndige visuelle Browser-Neustarttests sind damit
+**noch nicht** implementiert. Speichern bleibt auf ruhenden Orbit/Hafen
+beschrÃ¤nkt.
+
+### NPC-Orte auÃŸerhalb von HandelsmÃ¤rkten (Save/Load-Bugfix)
+
+**Keine SpeicherÃ¤nderung:** Die Economy-IntegritÃ¤tsprÃ¼fung unterscheidet
+Weltorte fÃ¼r NPC-Positionen und Reiseziele von Standorten mit echten
+HandelsmÃ¤rkten. Sicherheitsdrohnen und andere NPCs an Asteroidenfeldern
+werden beim Wiederherstellen nicht mehr als ungÃ¼ltige WirtschaftsidentitÃ¤t
+abgelehnt. Marktbeobachtungen werden weiterhin ausschlieÃŸlich gegen
+existierende HandelsmÃ¤rkte validiert. Vorhandene Save-JSON-Daten bleiben
+unverÃ¤ndert und werden nicht migriert.
+
+### BestÃ¤tigungsdialoge im SystemmenÃ¼ (UI-only, PR #323)
+
+**Keine SpeicherÃ¤nderung:** Die bisherigen Browser-BestÃ¤tigungen fÃ¼r
+â€Spielstand ladenâ€œ und â€Zum HauptmenÃ¼â€œ werden durch BestÃ¤tigungsansichten
+innerhalb des vorhandenen SystemmenÃ¼s ersetzt. Abbrechen fÃ¼hrt weder den
+Restore noch einen Session-Wechsel aus. BestÃ¤tigen ruft weiterhin dieselben
+Controller-Callbacks auf; die atomare Staging-/Restore-Reihenfolge bleibt
+unverÃ¤ndert. Save-Format, Slot, Domainservices und Laufzeit-Speichergrenzen
+werden nicht verÃ¤ndert. Die Position und Bedienbarkeit der AuftragsoberflÃ¤che
+werden unabhÃ¤ngig von der Persistenz Ã¼berarbeitet.
+
+### WrackansprÃ¼che und wiederholte Bergung (PR nach #323)
+
+Die vorhandenen 14 Career-Sektionen bleiben unverÃ¤ndert. Innerhalb der
+Sektion `claims` wird optional der versionierte Datensatz `wreckClaims`
+gespeichert. Er enthÃ¤lt Spieler- und NPC-AnsprÃ¼che mit EigentÃ¼mer und Ablauf,
+sowie stabile Seeds, verbliebene Ressourcen, ScanstÃ¤nde und geborgene
+Komponenten von Wrackfeldern. Ã„ltere Saves ohne diesen Datensatz werden als
+leeres Wrackregister eingelesen. Restore validiert die Registrierungen und
+den Feldzustand vor dem atomaren Sitzungswechsel. Das System vergibt beim
+Laden keine neuen AnsprÃ¼che oder GebÃ¼hren.
+
+### Sternkarten-Eventfilter (UI-only, PR #325)
+
+Die Kategorien Notsignal, Bergung und das Kampagnenjournal werden ausschlieÃŸlich
+in der SternkartenoberflÃ¤che ein- oder ausgeblendet. Die Schiffsklasse bestimmt
+lediglich die anfÃ¤ngliche Vorauswahl. Individuell gewÃ¤hlte Filter und Sortierung
+werden als lokale UI-PrÃ¤ferenzen gespeichert und sind **kein Teil des Career-Snapshots**.
+Die eigentlichen Ereignisse, AuftrÃ¤ge, Positionen, WeltzustÃ¤nde, NPCs und
+Career-Restore-AblÃ¤ufe bleiben unverÃ¤ndert. Ein nicht sichtbarer Listeneintrag
+wird nicht aus der Simulation oder dem gespeicherten Spielstand entfernt.
+
+### Eventliste: falsche Notsignale (UI-Korrektur)
+
+Die Korrektur unterscheidet reine `missions: true`-AktivitÃ¤tsmetadaten einer Welt von tatsÃ¤chlich vorhandenen Notfall- und Bergungsereignissen. Die Ereignisliste zeigt nur reale Wrack- und Notfallkontakte. Sie verÃ¤ndert weder den gespeicherten Weltzustand noch Event-Spawns, den Ankunftstrigger, Career-Slots oder den Restore-Ablauf. Vorhandene SpielstÃ¤nde bleiben unverÃ¤ndert lesbar.
+
+Wenn ein wirkliches dynamisches Sektorsignal wÃ¤hrend des Anflugs ablÃ¤uft oder durch NPCs erledigt wird, meldet die Ankunft nun ausdrÃ¼cklich den erloschenen Kontakt. Diese Meldung Ã¤ndert keine gespeicherten Event-IDs oder Statuswerte.
+
+### Erweiterte Sternkarten-Ereignisfilter (UI-only)
+
+Die Sternkarte liest bereits existierende, unverÃ¤nderte LaufzeitzustÃ¤nde aus
+Handelslagen, Konzessionsregistern, Patrouillenmandaten und Korsarenblockaden.
+Ein Ereignisbericht startet keine zusÃ¤tzliche Simulation und erstellt keinen
+neuen Auftrag. Die Checkboxen, Sortierung und schiffsabhÃ¤ngigen PrÃ¤ferenzen
+werden pro Schiffsklasse in der lokalen Browser-Speicherung gehalten, nicht
+im Career-Snapshot. Ein erneutes Ã–ffnen, ein Tick-Refresh oder ein Laden der
+Webseite verÃ¤ndert die Auswahl nicht, soweit lokaler Speicher verfÃ¼gbar ist.
+Daher bleiben die 14 Career-Sektionen, Schema, Restore und NPC-ZustÃ¤nde
+unverÃ¤ndert.
+
+### Karten-Performance ohne SimulationsÃ¤nderung (17. November 2026)
+
+Die Sternkarte begrenzt aufwendige Markt- und Weltereignisberichte auf eine
+PrÃ¤sentationsfrequenz. Die Aktualisierungsraten der Canvas-Modelle fÃ¼r
+Sternkarte, lokales Mining, Bergung und Kampf sind von den Simulationstakten
+getrennt. Die Berechnung von Treibstoff-Zwischenstopps verwendet einen nur fÃ¼r
+die einzelne Anfrage gÃ¼ltigen Teilstreckencache; eine laufende Reise startet
+keine erneute Treibstoffprognose. Weder der persistierte Career-Snapshot noch
+die Reiserouten, Ressourcen, NPC-Takte oder Kampfdaten werden in ihrem Schema
+geÃ¤ndert. Auftragsbedienung bleibt auf Sternenkarte und Hafen begrenzt.
+
+### Treibstoff-Routenoptimierung (17. November 2026, PR #329)
+
+Vor der aufwendigen Berechnung einer mÃ¶glichen Tankstopp-Teilstrecke prÃ¼ft
+`planFuelRoute` die minimale Luftlinienentfernung zwischen den tatsÃ¤chlichen
+An- und Abflugpositionen. Ist bereits dieser optimistische Treibstoffbedarf
+nicht verfÃ¼gbar, wird die Teilstrecke Ã¼bersprungen. Die endgÃ¼ltige Planung
+verwendet weiterhin die bisherigen Gefahrzonenrouten und Sicherheitsreserven.
+Die Optimierung verÃ¤ndert weder das Career-Snapshot-Schema noch gespeicherte
+Navigation, Treibstoffmengen, Reisefortschritt oder Restore-Semantik.
+
+### Opt-in Browser-Performance-Diagnose (17. November 2026)
+
+Mit `?perf=1` an der Spiel-URL werden ausschlieÃŸlich im Arbeitsspeicher der
+Browser-Sitzung Messwerte fÃ¼r Kartenrendering, Navigation, Treibstoffplanung,
+Bergung und Kampf gesammelt. Das Diagnoseobjekt
+`window.sojournPerf.report()` liefert aggregierte Dauerwerte, `.print()`
+zeigt sie als Tabelle in der Browser-Konsole und `.reset()` setzt sie zurÃ¼ck.
+Eine Long-Task-Beobachtung wird nur in unterstÃ¼tzten Browsern aktiviert.
+Ohne URL-Parameter ist die Instrumentierung deaktiviert. Es werden keine
+Messungen Ã¼bertragen oder im Career-Spielstand gespeichert. Save/Load-Schema,
+Simulationsfrequenzen und Gameplay bleiben unverÃ¤ndert.
+
+### NPC-Neuplanung zu temporÃ¤ren Bergungszielen (17. November 2026)
+
+Die NPC-Routen-Neuplanung prÃ¼ft jetzt, ob das Reiseziel als regulÃ¤rer
+`WorldLocation` existiert. TemporÃ¤re Bergungs- oder Notsignal-IDs besitzen
+zwar eigene Koordinaten, gehÃ¶ren aber nicht zu `world.locations` und dÃ¼rfen
+nicht an die Weltort-basierte Routenberechnung Ã¼bergeben werden. In diesem Fall
+bleibt die bereits begonnene NPC-Reise unverÃ¤ndert; eine Ausnahme wÃ¤hrend des
+Simulations-Ticks wird vermieden. Save/Load-Format, NPC-Reisecheckpoint,
+Treibstoffverbrauch und regulÃ¤re Piraten-Ausweichrouten bleiben unverÃ¤ndert.
+
+### Career-Browser-Neustarttest (17. November 2026)
+
+Ein separater Chromium-Test `scripts/browser-career-restart.cjs` prÃ¼ft jetzt den
+benutzerseitigen Weg Ã¼ber Charaktereditor, Spielstart, SystemmenÃ¼ und den
+bestehenden lokalen Career-Slot: im ruhenden Orbit speichern, das Dokument
+vollstÃ¤ndig neu laden, im HauptmenÃ¼ â€Karriere fortsetzenâ€œ wÃ¤hlen und die
+neu gebildete Session erneut sichern. Version und alle 14 Pflichtsektionen,
+KapitÃ¤n/Schiffsname, Wallet und Cargo, Schiffe, Rechtsakten, AnsprÃ¼che sowie
+stabile NPC-IdentitÃ¤ten werden verglichen. Ein absichtlich beschÃ¤digter
+localStorage-Eintrag muss beide Ladeaktionen im HauptmenÃ¼ deaktivieren.
+Der Browser-Workflow `.github/workflows/career-browser-restart.yml` fÃ¼hrt den
+Test mit echtem Chromium bei relevanten Ã„nderungen und manuell aus; bei
+Fehlern wird ein Screenshot als CI-Artefakt angeboten.
+
+Dieser Browser-Smoke ersetzt keine mehrtÃ¤gige interaktive Spielsession und
+prÃ¼ft nicht automatisch sÃ¤mtliche Einzelaktionen vor/nach jedem rechtlichen
+ZustandsÃ¼bergang. Mehrere Slots sowie Datei-Import/Export bleiben auÃŸerhalb
+dieser Ã„nderung. Das Save-Schema und der atomare Restore werden nicht geÃ¤ndert.
+
+### NPC-Schmuggelzeitgeber im Career-Save (17. November 2026)
+
+Die Zoll-/SchmuggelÃ¼berwachung verwendet nun optionale Zustandsfelder direkt
+an den bestehenden Sektor-NPCs fÃ¼r die noch laufende PatrouillenprÃ¼fung, die
+letzte tatsÃ¤chlich erreichte Hafenposition und die verbleibende
+Zoll-Abklingzeit. Da der Career-Save die autoritativen NPCs bereits gemeinsam
+mit ihrem Inventar und Routenstatus speichert, werden diese Zeitgeber beim
+Neustart nicht mehr zurÃ¼ckgesetzt. Beim Erzeugen des wiederhergestellten
+Schmuggeldienstes wird auÃŸerdem der gespeicherte Wirtschaftstag als
+Startwert verwendet, damit ein Laden nicht die bereits erfolgte tÃ¤gliche
+Verdachtsreduktion wiederholt. Ein Save ohne diese optionalen Felder bleibt
+weiterhin lesbar. Die neuen Werte werden beim Stage auf GÃ¼ltigkeit geprÃ¼ft;
+das bestehende versionierte 14-Sektionen-Schema bleibt unverÃ¤ndert.
+
+### Laufende NPC-Bergung zu temporÃ¤ren Ereignis-IDs (17. November 2026)
+
+Ein Browser-Neustarttest hat einen bestehenden Save-Abbruch wÃ¤hrend laufender
+NPC-Bergung sichtbar gemacht. Ein Bergungsschiff kann zu einer temporÃ¤ren
+`salvage-special-<Tag>-<ID>`- oder `salvage-distress-<Tag>-<ID>`-Position
+reisen, die nicht in der regulÃ¤ren Weltort-Liste liegt. Die Career-NPC-PrÃ¼fung
+lÃ¤sst diese Kennung nun ausschlieÃŸlich fÃ¼r den Bergungs-NPC mit Ã¼bereinstimmender
+`salvageEventId` zu; sie bleibt bei fremden/unverbundenen IDs strikt. Dies
+gilt auch fÃ¼r die kurze Ankunftsphase am Ereignisort. Vorhandene atomare
+Career-Sektionen, TreibstoffstÃ¤nde und geplante Routen werden nicht verÃ¤ndert.
+
+### Initiale Sicherheitsdrohnen und Save-Validierung (17. November 2026)
+
+Bei einem echten Chromium-Lauf ohne optionalen Medienbestand schlug das Speichern durch einen bereits vorhandenen Zustandsfehler fehl: Ein neu erzeugter Konzessions-Sicherheitsdrohnen-NPC erbte mit der kopierten Patrouillenvorlage deren Reise-, Kampf- und Orbitdaten. Die eigentliche lokale Drohne hat jedoch einen anderen Einsatzort, wodurch der NPC-Checkpoint die AktivitÃ¤t zu Recht ablehnte. `registerSecurityDroneCombatants` entfernt nun diese geerbten temporÃ¤ren BewegungszustÃ¤nde vor dem EinfÃ¼gen der lokalen Drohne; die regulÃ¤re Validierung bleibt aktiv. Ein Regressionstest deckt den Fall ab, und der Browser-Neustarttest gibt bei einem Speicherfehler den sichtbaren Fehlertext aus.
+
+Die aus der Patrouillenvorlage erzeugte lokale Konzessionsdrohne wird auÃŸerdem bei Fahndungs-Dispatches ausdrÃ¼cklich ausgeschlossen: FÃ¼r Meldungen dÃ¼rfen nur echte Sektorpatrouillen zu anderen Orten fliegen, wÃ¤hrend die Drohne ihrem Feld zugeordnet bleibt. Der bestehende Offscreen-Rechtsintegrations-Test Ã¼berprÃ¼ft diese Trennung.
+
+### Test-Schiffwechsler mit Mk-II-Ausstattung (18. November 2026)
+
+Der ausdrÃ¼cklich als Entwickler-Testfunktion gekennzeichnete Schiffwechsler
+bestÃ¼ckt das ausgewÃ¤hlte Modell mit kompatiblen Mk-II-Komponenten, einer
+Mk-III-Railgun am Bug und einem bedarfsgerechten Generator. Die Berechnung
+hat keinen eigenen Laufzeitstatus: Die eingebauten Komponenten werden im
+vorhandenen autoritativen `ShipLoadoutService` gespeichert. Dieser ist bereits
+Teil der Career-Schiffssektion. Es entstehen weder neue Save-Felder noch
+VersionsÃ¤nderungen oder zusÃ¤tzliche Belohnungen; regulÃ¤re Karriere- und
+NPC-StartausrÃ¼stung bleiben unberÃ¼hrt. Der Mehrschiff-Regressionstest prÃ¼ft
+Hardpoint-KompatibilitÃ¤t und ausreichende Energieversorgung.
+
+### Wiederherstellung generierter Schiffssprites (18. November 2026)
+
+Die 28 ursprÃ¼nglich fÃ¼r Sojourn erstellten PNG-Sprites werden unverÃ¤ndert
+als statische Medien unter ihren bisherigen Dateipfaden wieder bereitgestellt.
+Es gibt keine Ã„nderungen an der Schiffsauswahl, an Laufzeit- oder
+PersistenzzustÃ¤nden, Komponenten, Hardpoints, Datenmodellen oder
+Career-Save-Schema. Der bestehende Fallback fÃ¼r fehlende Sprites bleibt erhalten.
+
+### Developer-Testauswahl mit HÃ¼lle und Schild Mk III (18. November 2026)
+
+Die ausschlieÃŸlich im Entwickler-Schiffwechsler verwendete KomponentenbestÃ¼ckung
+rÃ¼stet nun HÃ¼lle und Schild auf Mk III statt Mk II auf. Weitere Systeme bleiben
+bei Mk II, der Bug erhÃ¤lt weiterhin die Mk-III-Railgun und der Generator
+bleibt Mk III beziehungsweise ausreichend leistungsoptimiert. Dies Ã¤ndert
+weder die regulÃ¤re StarterausrÃ¼stung noch die NPC-Schiffe oder das Save-Schema.
+Die bereits persistierte Komponentenbelegung bleibt autoritativ; ein erneuter
+Test-Schiffswechsel ist reproduzierbar und wird fÃ¼r alle 28 Schiffe geprÃ¼ft.
+
+### Reisezielauswahl ohne langes Blockieren bei unmÃ¶glichen Tankrouten (18. November 2026)
+
+Der Treibstoff-Routenplaner filtert offensichtlich unmÃ¶gliche Reisen anhand
+notwendiger geometrischer Treibstoff-/Geld-Untergrenzen sowie einer optimistischen
+Tankstellen-ErreichbarkeitsprÃ¼fung, bevor er Gefahrzonenrouten berechnet.
+Die verbleibende Suche priorisiert mittels zulÃ¤ssiger Luftlinienheuristik
+(A*) erfolgversprechende Zwischenstopps. Kosten, tatsÃ¤chliche Flugrouten,
+Treibstoffverbrauch, Tarif und gespeicherte NavigationszustÃ¤nde bleiben
+unverÃ¤ndert; die Filter dÃ¼rfen eine tatsÃ¤chlich erreichbare Reise nicht
+ablehnen. Regressionstests prÃ¼fen insbesondere die NichtausfÃ¼hrung der
+teuren Routenberechnung bei leeren Tanks.
+
+### Sternkarten-Routenplanung und NPC-Bedrohungsaktualisierung (18. November 2026)
+
+Die Gefahrzonenroutenplanung verwendet nun eine zulÃ¤ssige A*-Luftlinien-Untergrenze
+und einen bereits gÃ¼ltigen Direktkurs als Kostengrenze. Kandidaten, die die
+beste Route nicht mehr verbessern kÃ¶nnen, werden nicht mehr teuer auf
+Gefahrenzonen abgetastet. Die Pfadkostenfunktion und die Tankstopp- und
+Gefahrenregeln bleiben unverÃ¤ndert. Die Sternkarten-Treibstoffvorschau darf
+bei ausschlieÃŸlich beweglichen Bedrohungskontakten fÃ¼r maximal vier Sekunden
+wiederverwendet werden. Beim tatsÃ¤chlichen Flugstart wird eine neue Planung
+mit dem aktuellen Bedrohungsstand erzwungen; Schiffswechsel, Tankstand,
+Credits, Routenprofil oder Zielwechsel bleiben sofort cache-invalidierend.
+Diese MaÃŸnahmen Ã¤ndern weder persistierte Routen noch das Savegame-Schema.
+
+### Gefahrennebel-Atlas und Sternkarten-Diagnose (18. November 2026)
+
+Die erste Sternkartenzeichnung darf beim Erzeugen des Gefahrennebel-Atlas
+Pixel auÃŸerhalb der konservativen organischen Einflussgrenzen auslassen.
+Dort ist der Farbwert mathematisch null: Die Berechnung der Wellendistortion,
+Gefahrengradienten und Farbgewichte entfÃ¤llt, wÃ¤hrend bestehende Nebelformen,
+Farben und weiche ÃœbergÃ¤nge unverÃ¤ndert bleiben. Der Atlas und seine
+Lebensdauer bleiben wie bisher gecacht. Opt-in-Messungen mit `?perf=1`
+erfassen zusÃ¤tzlich die Dauer der Abschnitte Hintergrund, Gefahrennebel,
+Ortsymbole und NPC-Schiffe. Es entstehen keine Laufzeit-/Save-Felder,
+keine PersistenzÃ¤nderungen und keine Ã„nderungen der Spielsimulation.
+
+### Performance-Messung lokaler Karten und Gefahrennebel-Regionen (18. November 2026)
+
+Beim Aufbau des bisherigen Gefahrennebel-Atlas werden nur die Regionen
+auf organische FarbstÃ¤rke geprÃ¼ft, deren konservative unverworfene
+Einflussgrenzen den Pixel tatsÃ¤chlich enthalten. Das Raster und die
+exakten Farbsamples bleiben unverÃ¤ndert; der vorhandene Objektpuffer wird
+wiederverwendet, um unnÃ¶tige Allokationen je Pixel zu vermeiden.
+Die opt-in-Performance-Messung gliedert lokale Karten in Hintergrund,
+Asteroiden-Hintergrundebene, echte Asteroiden, NPC-Schiffe und Spielerschiff.
+Dies Ã¤ndert weder die Regeln fÃ¼r Gefahrzonen noch die Simulation oder das
+Persistenzformat.
+
+### Gemeinsame Mining- und Bergungskarten fÃ¼r PvP (18. November 2026)
+
+Die fÃ¼nf bestehenden Duell-Kartenauswahlen nutzen denselben autoritativen
+Mining- beziehungsweise Bergungsfeld-Generator wie die Kampagne. Nur die
+optionalen Dichteparameter steuern die Anzahl generierter Objekte; fÃ¼r alle
+regulÃ¤ren Karriereaufrufe bleibt das Standardverhalten exakt erhalten.
+Eine gemeinsame Kampfarenen-Transformation Ã¼bernimmt Position, Rotation,
+GrÃ¶ÃŸe, Kollisionsradius, ID, Bewegungszustand und bei Wracks die 3D-Variante.
+Die PvP-Auswahl verteilt oder skaliert nach dem Generieren keinerlei Objekte;
+stattdessen werden sichere Startpositionen in der generierten Umgebung gesucht.
+Auch BergungskÃ¤mpfe der Kampagne verwenden diesen Adapter fÃ¼r das tatsÃ¤chlich
+sichtbare Feld. Kampfphysik, Waffen und das bestehende taktische Kampf-HUD
+bleiben dieselben. SpielstÃ¤nde und Persistenz-Schema Ã¤ndern sich nicht.
+
+### Eingebettete Mining-/BergungskÃ¤mpfe: Welt-Tick (PR #353)
+
+**Keine SpeicherformatÃ¤nderung:** Die existierenden 14 Career-Sektionen,
+Checkpoint-Versionen und Feld-IDs bleiben unverÃ¤ndert. WÃ¤hrend des lokalen
+1vs1 synchronisieren die Mining- und Bergungskarten die vom Kampfsystem
+berechneten Positionen und Geschwindigkeiten ihrer physischen Objekte in die
+bereits vorhandenen lokalen FeldzustÃ¤nde. Nicht am Duell beteiligte NPCs
+laufen weiter; die beiden Duellschiffe werden dabei von der normalen
+NPC-Bewegung ausgenommen. Kampfschaden, RNG und Duellzustand bleiben
+weiterhin unter der bisherigen Combat-AutoritÃ¤t. Ein zusÃ¤tzlicher
+persistenter Koordinator oder ein neues Save-Feld wird nicht eingefÃ¼hrt.
+
+**Restore-Risiko und Abnahme:** Die bereits bestehenden Feld-/NPC-Checkpoints
+mÃ¼ssen die fortgeschriebenen Positionen und verbliebenen Wrackteile erfassen;
+die bisherige Speicherung von aktiven KÃ¤mpfen und das RÃ¼ckkehr-Synchronisieren
+bleiben unverÃ¤ndert. Speicherung wÃ¤hrend einer aktiven lokalen Operation
+bleibt entsprechend den vorhandenen Save-Gates gesperrt. Tests mÃ¼ssen
+insbesondere zerstÃ¶rte Feldobjekte, Duell-RÃ¼ckkehrpositionen und eine erneute
+Aufnahme der gewÃ¶hnlichen NPC-Arbeit nach Kampfende abdecken.
+
+### Lokaler Pirat bleibt wÃ¤hrend eines Duells sichtbar (PR nach #353)
+
+**Keine SpeicherÃ¤nderung:** Die lokale Piratenliste behÃ¤lt den aktiven
+Duellgegner wÃ¤hrend des strategischen combatMovement-Zustands bei.
+Die bisherige Kampf- und RÃ¼ckkehrposition wird weiterhin mit den bestehenden
+Checkpoint-Feldern erfasst; inaktive Kampfschiffe werden wie zuvor aus dem
+Feld entfernt. Es gibt kein neues Save-Feld und keine neue AutoritÃ¤t.
+Ein Regressionstest prÃ¼ft die Sichtbarkeit und verhindert doppelte Bewegung.
+
+### Kampfabschluss und lokale Gefechtsanzeigen (2026-11-18)
+
+**Keine neuen Save-Felder:** Die Anzeige des Kampfergebnisses pausiert die laufende
+Kampagnensimulation, bis der Spieler bestÃ¤tigt. Eine kurze Begegnungssperre
+nach dem Ergebnis verhindert unmittelbar neue ÃœberfÃ¤lle. Beide Flags sind
+flÃ¼chtiger UI-/Sitzungszustand; abgeschlossene Gefechte bleiben wie bisher
+Ã¼ber die bestehenden Schiffs- und NPC-ZustÃ¤nde gespeichert. Beim Laden werden
+diese transienten Flags neu initialisiert. Die lokale Mining-/Bergungskarte
+zeigt beim Gefecht dieselben Schild-, HÃ¼llen-, Subsystem- und Waffenwerte
+wie die eigenstÃ¤ndige RaumkampfoberflÃ¤che. Keine Ã„nderung am Save-Schema,
+der 1vs1-Trefferberechnung, den Waffen oder der Arena-Persistenz.
+
+### Lokale Piratenkontakte bei Hintergrundgefechten (2026-11-18)
+
+**Keine Ã„nderung des Save-Schemas:** Ein im Asteroidenfeld vorhandener Pirat
+bleibt bei NPC-gegen-NPC-KÃ¤mpfen und wÃ¤hrend seiner Erholungsphase als
+lokales Schiff erhalten. Der bisherige version-1-Checkpoint kann die
+bestehende Schiffsposition auch im strategischen Kampfzustand sichern.
+Ein separates RÃ¼ckkehr-Spawn an der Kartenkante entfÃ¤llt fÃ¼r diese FÃ¤lle.
+Die lokale NPC-Verwaltung verÃ¤ndert wÃ¤hrend eines fremdverwalteten Kampfs
+nicht die Kampfposition. Piraten werden im lokalen Renderer als KORSAR
+markiert. Kein Eingriff in die 1vs1-Physik oder den Save-Vertrag.
+
+### Korsaren-Navigation und Kampfanzeige (2026-11-18)
+
+**Save-Schema unverÃ¤ndert:** Lokale Korsaren behalten ihre Positionen und
+KampfzustÃ¤nde im bestehenden Checkpoint. Der neue flankierende Wegpunkt ist
+bewusst nur flÃ¼chtiger Flugzustand: Er wird nach dem Laden aus den vorhandenen
+Asteroiden und dem aktiven Ziel neu berechnet. Dadurch bleiben alte SpielstÃ¤nde
+kompatibel. Die Kampagnenkarten zeichnen Strategie-/ManÃ¶vertext und Burst-
+Schubleiste mit denselben Funktionen wie der eigenstÃ¤ndige PvP-/Duellmodus.
+Die Kampfschaden- und Schildsimulation erhÃ¤lt keine separaten Implementierungen.
+
+### Gemeinsame Duell-Effekte in den lokalen Karten (2026-11-18)
+
+**Kein neues Save-Feld:** EigenstÃ¤ndiges Duell, Mining- und Bergungsduell
+verwenden weiterhin denselben strategischen Kampfzustand. Der Renderer in
+den lokalen Karten liest fÃ¼r RCS, Antrieb und Burst-Schub unmittelbar die
+vorhandenen transienten Combat-Snapshot-Felder. Die Kampfstrahlen benutzen
+den beim Abschuss gespeicherten Ursprung und die gleichen Effektdauern und
+Waffenfamilien-Renderer wie das eigenstÃ¤ndige Duell. Ein Miner im aktiven
+Kampf zeichnet keinen zuvor laufenden Abbaulaser weiter. AuÃŸerhalb von
+KÃ¤mpfen bleiben Bergbau-Laser und Traktoroperationen unverÃ¤ndert.
+
+### PvP-KartengrÃ¶ÃŸe und gemeinsame Kampfszene (2026-11-18)
+
+**Kein neues Save-Feld oder Versionswechsel:** Neue PvP-, Mining- und
+Bergungsfelder verwenden den zentralen PvP-WeltmaÃŸstab 4200 Ã— 2600.
+Die Feldbreite und -hÃ¶he bereits gespeicherter lokaler Welten sind weiterhin
+Teil ihrer existierenden Checkpoints und werden beim Laden nicht stillschweigend
+Ã¼berschrieben oder umskaliert. Solche Ã¤lteren Felder kÃ¶nnen deshalb ihre
+bisherigen MaÃŸe 4400 Ã— 2570 behalten, bis eine neue Feldinstanz erzeugt wird.
+
+Bei aktiven 1vs1-KÃ¤mpfen verwenden beide Karriere-Lokalansichten nun denselben
+`FleetNativeCombatRenderer` wie der eigenstÃ¤ndige PvP-Modus, mit demselben
+Combat-Snapshot und ohne zusÃ¤tzliche Nicht-Kampf-NPC-Zeichenebenen. AuÃŸerhalb
+des Duells bleiben Mining-/Bergungsoperationen, NPC-Simulation und die
+bestehende Karriere-Persistenz unverÃ¤ndert. Eine PvP-kompatible Kamera
+projiziert die normalen lokalen Operationsebenen; weder Kamera-Pan noch
+Zoom werden in einem neuen Save-Feld gespeichert.
+
+### Lokale NPC-/Drohnenrouten und PvP-Hindernisdeckung (2026-11-18)
+
+**Kein neues Save-Feld:** Lokale Miner, Bergungsschiffe und Sicherheitsdrohnen
+benutzen fÃ¼r Hindernisumfahrung eine gemeinsame, flÃ¼chtige Wegpunktlogik.
+GewÃ¤hlte Umwege werden in einer WeakMap an das jeweilige aktive Schiffsobjekt
+gebunden und nach einem Laden aus der aktuellen Position, Zielposition und
+den vorhandenen Feldhindernissen erneut berechnet. Die Checkpoint-Strukturen
+fÃ¼r NPCs und Drohnen bleiben unverÃ¤ndert. Die neue Piratengrafikauswahl
+verwendet weiterhin die drei bestehenden Klassen-IDs und deren Datenfelder.
+Kampfstrahlen bleiben unter der bisherigen zentralen PvP-KampfautoritÃ¤t.
+
+### NPC-Miner bei wiederholten KÃ¤mpfen (2026-11-18)
+
+**Keine neue Save-Version und keine neuen Felder.** Minerschiffe werden wÃ¤hrend
+eines NPC-Gefechts und der anschlieÃŸenden Erholungsphase nicht mehr aus der
+persistierten lokalen Feldliste entfernt. Die vorhandene Instanz bleibt erhalten;
+Arbeit und Arbeitsstrahlen sind bis zur Freigabe pausiert. Kampfteilnehmer werden
+unverÃ¤ndert vom PvP-Kampfkern bewegt und beim Ende in die lokale Pose
+zurÃ¼ckgefÃ¼hrt. ZusÃ¤tzliche zivile Schiffe werden wÃ¤hrend des Kampfs nur als
+Darstellungsebene Ã¼ber dem nativen PvP-Renderer gezeigt, ohne eine eigene
+Simulation zu starten. Alte Minerschiff-Checkpoints bleiben weiterhin lesbar.
+
+### Gemeinsame NPC-Arbeit, Duellpositionen und Kollisionen (2026-11-19)
+
+Keine neue Save-Version. NPC-gegen-NPC-KÃ¤mpfe melden die Positionen ihrer
+Kampfteilnehmer wÃ¤hrend des Gefechts an das vorhandene lokale Feld. Der
+Kampfkern bleibt die einzige BewegungsautoritÃ¤t; die lokalen Schiffsobjekte
+werden anhand seiner Snapshots aktualisiert. Dritte Schiffe werden dem aktiven
+PvP-Kampfkern lediglich als **flÃ¼chtige** physische Kontakte Ã¼bergeben, ohne
+zusÃ¤tzliche Combatants oder neue Checkpoint-Felder. Die bestehenden Schiff-IDs,
+Economy- und NPC-Mining-ZustÃ¤nde bleiben unverÃ¤ndert. Visuelle Erzbrocken der
+NPC-Miner sind ausschlieÃŸlich Darstellung und verÃ¤ndern keine wirtschaftlichen
+Abbau- oder Cargo-Werte.
+
+### Lokale Korsaren-A*-Routen und echte NPC-Erzaufnahme (2026-11-19)
+
+Die vorhandenen Version-1-SpielstÃ¤nde bleiben lesbar. Die aktiven A*-Wegpunkte
+der Korsaren werden in einem optionalen `routeState` am Piratenschiff
+checkpointiert; Ã¤ltere SpielstÃ¤nde ohne diesen Eintrag berechnen den Weg neu.
+Eine Erzaufnahme-Anzeige existiert nur nach **tatsÃ¤chlich akzeptiertem**
+NPC-Abbau: `oreCollection` enthÃ¤lt Ressource und Restlaufzeit. Auch dieses
+Feld ist optional und rÃ¼ckwÃ¤rtskompatibel. Es gibt keine kÃ¼nstlichen vier
+Traktorzielobjekte mehr. Laufende NPC-gegen-NPC-Gefechte sind schon zuvor im
+strategischen Kampfzustand vorhanden; ihre Snapshot-FX sind abgeleitete
+Darstellung und erzeugen keine weitere Welt-/KampfautoritÃ¤t.
+
+### FleetCombat-Testlabor und freie PvP-Duelle (19. November 2026)
+
+**Keine Ã„nderung des Save-Schemas:** Im HauptmenÃ¼ Ã¶ffnet die bisherige PvP-Aktion
+zwei getrennte Test-Tabs. Der freie 1vs1-Pfad verwendet weiterhin unverÃ¤ndert
+`StrategicCombatService`, bestehende Duellarenen, Karten-Seed, Crew- und
+Waffenkonfigurationen. Nur die kuratierten Testgefechte samt fest verdrahteten
+Preset-Seeds und Analyse-UI entfallen. Die pro Duell zufÃ¤llige Kartengenerierung
+mit Seed bleibt erforderlich und erhalten.
+
+Der neue FleetCombat-Tab erzeugt ausschlieÃŸlich flÃ¼chtige Vorschaukonfigurationen
+(zwei Fraktionen, gewÃ¤hlte Schiffszahlen, Karte, zufÃ¤llige Modelle,
+hardpointkompatible Mk-I-Waffen und Mk-I-Minen, Mk-IV-Reaktor). Diese Daten
+werden **nicht** in Karriere-SpielstÃ¤nden gespeichert und verÃ¤ndern keine
+NPC- oder SpielerzustÃ¤nde. Eine Mehrschiff-Simulation, ihre Checkpoints,
+dynamische Gefechtsbeitritte und ZustandsÃ¼bergÃ¤nge werden hier ausdrÃ¼cklich
+noch nicht eingefÃ¼hrt; der FleetCombat-Start bleibt deaktiviert. Die
+Persistenzentscheidung fÃ¼r den spÃ¤teren FleetCombat-Service erfolgt
+gesondert, bevor dieser mit der Kampagne verbunden wird.
+
+## Sicherheitsdrohne: Kollisions- und Patrouillenrouting (PR #366)
+
+Die bestehende `AsteroidSecurityDrone` verwendet weiterhin den versionierten
+`SecurityDroneCheckpoint` (Version 1). Die neuen dynamischen Hindernisse
+(Miner, Piraten und Spielerschiff) sind ausschlieÃŸlich aus den bereits
+persistierten Schiffswelten abgeleitet und werden bei jedem Simulationsschritt
+neu Ã¼bergeben. Ihre Kontaktpositionen werden **nicht** im Drohnen-Checkpoint
+gespeichert: **keine SpeicherÃ¤nderung**. Der gespeicherte Wegpunkt und die
+Routenpunkte bleiben beim Restore erhalten; bei neuen Hindernissen wird eine
+blockierte Teilroute neu geplant. Die physische Bystander-Liste wÃ¤hrend eines
+Kampfs ist ebenfalls ein abgeleiteter Laufzeitzustand, keine neue AutoritÃ¤t.
+
+Der bestehende Checkpoint-Roundtrip wird durch
+`tests/operations/asteroid-security-drone.test.cjs` geprÃ¼ft. Die Bergungs- und
+Wrackgebietsdrohne ist in diesem PR noch nicht als eigenstÃ¤ndige AutoritÃ¤t
+integriert; deren Persistenzvertrag ist vor einer Implementierung separat zu
+prÃ¼fen.
+
+## Salvage security drone checkpoint (2026-11-19)
+
+The salvage/wreck security patrol now uses the shared `AsteroidSecurityDrone`
+route authority with stable, deterministic patrol markers independent of
+lootable wrecks. Its current position, active route, next waypoint and
+operational state are persisted inside the existing version-1
+`WreckClaimRegistry.fields[].drone` optional field. The value is verified by
+`stageSecurityDroneCheckpoint` during Career restore; earlier saved fields
+without a drone remain loadable. Local ship positions and moving wreck
+obstacles are derived anew from their existing field authorities and are
+not duplicated into this checkpoint. The scene writes the drone checkpoint
+when unmounted; career saving only occurs in port or orbital mode, after
+that unmount. The regression test covers navigation and a detached
+registry roundtrip.
+
+### Sicherheitsdrohnen-Sprite und Rotation (PR #367)
+
+Das neue transparente Drohnenbild liegt unter `public/drones/` und ersetzt
+nur die frÃ¼here geometrische Zeichenroutine. Die selbststÃ¤ndige Rotation
+(360Â° je drei Sekunden) wird aus der bereits vorhandenen Szenenzeit
+berechnet und erzeugt keine neue autoritative Zustandsvariable. Auch die
+DarstellungsgrÃ¶ÃŸe von 26 Bildschirmpixeln ist rein visuell: **keine
+SpeicherÃ¤nderung**. Position, Patrouillenroute und Konzessionszustand nutzen
+unverÃ¤ndert die bestehenden Drohnen-/Wrack-Checkpoints.
+
+## Drohnen-Weltzustand und Hintergrundbetrieb (2026-11-19)
+
+Besuchte Bergungs-/Wrackkarten verwenden jetzt eine gemeinsame Drohneninstanz
+fÃ¼r geladene Szenen und den Kampagnen-Hintergrundtick. AuÃŸerhalb der Karte
+wird deren Wegpunktzustand mit begrenzten Schritten weiterbewegt und Ã¼ber
+`WreckClaimRegistry.rememberDrone` im bestehenden optionalen Checkpoint
+`fields[].drone` gespeichert. Bereits vorhandene SpielstÃ¤nde ohne diese
+Daten werden weiterhin geladen. Nur zuvor besuchte dauerhafte Wrackfelder
+werden beim Wiederherstellen wieder fÃ¼r Hintergrundpatrouillen geladen;
+kurzlebige Ereigniswracks bleiben von der Ereignisverwaltung abhÃ¤ngig.
+
+Die Routenberechnung nutzt fÃ¼r Drohnen eine begrenzte Sichtbarkeitsgraph-Suche
+anstelle der groÃŸflÃ¤chigen fÃ¼nffachen A*-Rasterabfrage. Ein erfolgloser
+Anflugversuch wird vorÃ¼bergehend zurÃ¼ckgestellt; dieser rein transiente
+Retry-Timer wird nicht gespeichert. Das Checkpointformat bleibt Version 1.
+
+Rechtliche Meldungen bei erkannten Versuchen unbefugter Bergung gehen Ã¼ber
+`SectorLegalRegistry.reportOffense` und deren vorhandene Idempotenzkennung.
+Die normale Sperre fremder WrackansprÃ¼che bleibt bestehen. Piratenduelle
+benutzen die bestehende strategische Kampfsimulation.
+
+## Sicherheitsdrohne: Kampfpose und Darstellung (2026-11-19)
+
+In aktiven PvP-/NPC-KÃ¤mpfen ist die Position aus dem autoritativen
+`StrategicCombatSnapshot` maÃŸgeblich. Der lokale Drohnenzustand Ã¼bernimmt
+Position und Ausrichtung dieses Kampfteilnehmers, statt die Patrouillenroute
+parallel zu simulieren. Das Checkpointformat der Sicherheitsdrohne bleibt
+Version 1. Die zoomabhÃ¤ngige Darstellung des GC-87-R8-Sprites, dessen
+Dauerrotation und die UnterdrÃ¼ckung doppelter Kampf-Overlays sind rein visuell
+und benÃ¶tigen keine zusÃ¤tzlichen Spielstanddaten.
+
+## Sicherheitsdrohne: Mk-III-AusrÃ¼stung und TrÃ¼mmerkontakt (2026-11-19)
+
+Sicherheitsdrohnen Ã¼bernehmen beim Start neuer Karrieren und beim Laden
+bestehender Karrieren ein kompatibles Mk-III-Waffen-Loadout (alle aktiven
+Hardpoints) sowie HÃ¼lle Mk III und Schild Mk III. Bei der Migration
+bestehender NPC-ZustÃ¤nde bleibt das bisherige VerhÃ¤ltnis von HÃ¼llen-HP
+zu maximalen HP erhalten; der Schiffszustand verwendet weiterhin die
+bestehende Sektoren-NPC-Persistenz. Die Aktualisierung Ã¤ndert kein
+Checkpointformat.
+
+Kleine, nicht routenblockierende TrÃ¼mmer lÃ¶sen nun echte lokale
+Kollisionskontakte aus und erhalten eine kurzzeitige AbstoÃŸgeschwindigkeit.
+Die sichtbare Schildkontakt-Animation (`shieldContactSeconds`) wird nur
+zur Laufzeit berechnet und nicht gespeichert. Die Drohnenrotation dauert
+acht Sekunden und ist ebenfalls rein visuell. Die Hintergrundkampf-
+Trefferhistorie ist ein temporÃ¤rer Renderer-Cache, kein Spielstandzustand.
+
+## Security drone visual timing and combat effect cleanup (2026-11-19)
+
+The security drone now renders at 18 screen pixels at normal zoom, retaining
+camera-relative scaling; its rotation period is 16 seconds. Shield-hit arcs
+are generated solely from the current authoritative strategic-combat
+`shieldImpacts` entries and naturally expire at the combat effect lifetime.
+No extra visual or checkpoint state is persisted. Finished NPC/player duels
+no longer paint frozen beam/projectile/tractor-tether snapshots, since their
+simulation clock stops at the winner transition. The existing career
+checkpoint format and movement/weapon authorities are unchanged.
+
+## Mining impacts and visual destruction effects (PR #372)
+
+The mining beam contact inset, camera-scaled sparks and transparent dust are
+render-only adjustments. The existing simulation-owned mining target, resource
+extraction, laser activation and cargo checkpoint values remain unchanged.
+
+The damage particle timelines and multi-stage ship/drone breakup visuals use
+current combat hull integrity, existing combat snapshots, and transient
+renderer-local timestamps. They are neither new combat authorities nor saved
+entities. No new persistence field, save migration or checkpoint version is
+required. These visuals must not change the PvP/career combat rules.
+
+## Kampfwracks und Bergungsfelder (PR #373)
+
+Ein zerstÃ¶rtes Schiff in einem aktiven Bergungsfeld erzeugt ein neues
+`SalvageWreck` mit eigener ID, einer von drei neutralen 3D-Rumpfformen und
+verwertbaren Ressourcen. Der Wrackgenerator speichert selbst keinen Zustand,
+sondern ergÃ¤nzt das autoritative `SalvageField.wrecks`-Array. Damit verwenden
+Spieler-Bergung, NPC-Bergung und Kollisionen dieselbe Objektinstanz.
+
+**Persistenzgrenze:** Die neuen Kampfwracks Ã¼berleben die RÃ¼ckkehr aus dem
+eingebetteten Kampf im aktuell laufenden Feld. Ein kompletter Karriere-
+Save/Reload oder das Neuerzeugen eines verlassenen Felds ist hiermit
+noch nicht garantiert. FÃ¼r einen vollstÃ¤ndigen Restore muss die erzeugte
+Wrackliste samt abgebauten Mengen, IDs, Positionen und Varianten in den
+Feld-Checkpoint aufgenommen werden. NPC-gegen-NPC-Gefechte und KÃ¤mpfe in
+Minenfeldern erhalten noch keine entsprechende autoritative Wrackablage.
+
+## Kampfruinen aus Minenfeldern und NPC-Gefechten (PR #374)
+
+Die Career-FeldautoritÃ¤t verwaltet jetzt pro Sektor-Einsatzort dauerhaft
+`combatWrecksByLocation`. Auch ein NPC-gegen-NPC-Gefecht im Hintergrund sowie ein
+Spielerkampf in einem Minenfeld oder auf der Sternkarte kann ein Wrack hinterlassen.
+Die `SalvageWreck`-Objekte werden von der Bergungsszene wiederverwendet und enthalten
+stabile Kennungen, 3D-Varianten, Positionen und verbliebene Rohstoffmengen.
+Bei Verlassen einer Bergungsszene werden abgebaute oder entfernte Kampfwracks
+mit der FeldautoritÃ¤t abgeglichen.
+
+Der optionale Checkpoint-Abschnitt ist rÃ¼ckwÃ¤rtskompatibel mit Ã¤lteren Saves.
+Beim Laden wird die Wrackliste je Ort vor der Freigabe geprÃ¼ft und geklont;
+invaliden Koordinaten, unbekannten Varianten und Ã¼bergroÃŸen Listen wird
+der Restore verweigert. Bergungsschiffe kÃ¶nnen ein vorhandenes Wrackfeld
+auch an zuvor reinen Bergbaustandorten betreten.
+
+## PvP-Testnavigation und Vollbilddarstellung (PR #375)
+
+Die Modus-Auswahlleiste `1vs1 Â· PvP / FleetCombat Â· Test` ist reine
+Darstellungslogik des StartmenÃ¼s. Beim Beginn eines Duells wird sie
+ausgeblendet, nach RÃ¼ckkehr zur Konfiguration wieder eingeblendet.
+Der Zustand ist absichtlich flÃ¼chtig und wird weder im Karriere-Checkpoint
+noch im Kampfsimulator gespeichert. Die GrÃ¶ÃŸenberechnung des
+Lobby-Containers berÃ¼cksichtigt die globale Systemkonsole, ohne
+KampfzustÃ¤nde, persistierte Karrieredaten oder FleetCombat-Konfigurationen
+zu verÃ¤ndern.
+
+## Kampfwracks: gemeinsame Bewegung und Auswahl (PR #376)
+
+Die pro Einsatzort gespeicherten Kampfwracks Ã¼bernehmen nun auch auÃŸerhalb
+der Bergungsszene dieselbe physikalische Drift und 3D-Drehung wie Wracks in
+Bergungsfeldern. Die FeldautoritÃ¤t aktualisiert ihre Positionen und
+`rotation3d`-Werte auf dem Karriere-Tick, sodass der Save-Checkpoint
+unmittelbar die aktuellen Posen erfasst. WÃ¤hrend eines aktiven
+Bergungseinsatzes oder eines eingebetteten Kampfes wird der separate Tick
+fÃ¼r diesen Ort unterdrÃ¼ckt; die jeweils aktive Szenenphysik bleibt allein
+zustÃ¤ndig. Minenfeld-Klickauswahl und deren Anzeigekarte sind rein flÃ¼chtiger
+UI-Zustand und erweitern die Save-Struktur nicht.
+
+## Physische Piratenkontakte im lokalen Bergbaufeld
+
+Die SchildkontaktauflÃ¶sung erweitert lediglich den vorhandenen, pro Feld
+gespeicherten Live-Zustand der Piratenschiffe und Miner. Nach physischem
+Kontakt werden betroffene Piraten-Routen verworfen, damit keine alte
+Wegpunktliste die Kollisionskorrektur rÃ¼ckgÃ¤ngig macht; Miner mit Kontakt
+planen ebenfalls neu. Die bestehenden Karriere-Checkpoints erfassen Position
+und Route bereits. Es gibt weder ein zusÃ¤tzliches persistentes Feld noch
+eine neue Save-Version. WÃ¤hrend des laufenden Kampfes bleibt der
+Kampfsimulator alleinige AutoritÃ¤t Ã¼ber seine Beteiligten.
+
+## Sicherheitsdrohne: lokale Schildkontakte und DarstellungsgrÃ¶ÃŸe
+
+Die physische SchildkontaktprÃ¼fung nach dem Patrouillentick verÃ¤ndert
+lediglich die bereits gespeicherte Drohnenposition und verwirft bei
+Kontakt eine alte Route; dies wird durch den bestehenden
+Sicherheitsdrohnen-Checkpoint erfasst. Die optische GrÃ¶ÃŸe ist reine
+UI-Konfiguration. Keine neue Version oder Felder im Karriere-Save;
+die bisherigen Sicherheits- und KampfzustÃ¤nde bleiben kompatibel.
+
+## Parallele native 1vs1-Duelle im PvP-Test (PR #381)
+
+Der neue Zweifraktions-Test im FleetCombat-Reiter verwendet zwei unverÃ¤nderte
+`StrategicCombatService`-Duelle auf einer einzigen, gemeinsam integrierten
+Arena. Die Testkoordinator-Instanz `parallel-native-duels.ts` hÃ¤lt den
+flÃ¼chtigen Zeitpunkt und die Bystander-/Kollisionssicht, integriert Asteroiden
+nur einmal pro Tick und reicht Originalkampf-Snapshots an das separate
+FleetCombat-Zuschauerpanel weiter. Dieses benutzt vorhandene Visual-Bausteine,
+jedoch nicht den normalen 1vs1-Renderer. Keiner dieser Werte gelangt in den
+Karriere-Speicherpfad.
+
+Die Standard-1vs1-Engine behÃ¤lt das bisherige Checkpointformat und den
+normalen eigenen Asteroiden-Tick; die neue Option `sharedArenaPhysics` ist
+standardmÃ¤ÃŸig deaktiviert und wird ausschlieÃŸlich durch den PvP-Koordinator
+aktiviert. Keine Ã„nderung am Save-Schema, keine Datenmigration.
+
+Die ursprÃ¼nglich gesperrte Erweiterung auf 2 gegen 1 wird jetzt zusammen
+mit allen Kombinationen von 1 bis 5 Schiffen im PvP-Test angeboten.
+Ein gemeinsamer Verteidiger darf unter keinen UmstÃ¤nden zwei
+Bewegungs-/Waffen-/PersistenzautoritÃ¤ten bekommen.
+
+### Variables TestflottenverhÃ¤ltnis (1â€“5 je Fraktion)
+
+Der PvP-Koordinator erzeugt fÃ¼r jedes Schiff genau einen simulationsfÃ¼hrenden
+Kampfteilnehmer. RegulÃ¤re 1vs1-Paarungen verwenden die unverÃ¤nderte Duelllogik;
+Ã¼berzÃ¤hlige Angreifer verwenden denselben Planungs-, Bewegungs- und Waffenpfad,
+aber referenzieren den echten Verteidiger aus der Paarung. Dessen Zustand
+wird nicht unabhÃ¤ngig kopiert oder ein zweites Mal als AI-Schiff getickt.
+Der UnterstÃ¼tzer-Tick (`native-duel-support-tick.ts`) ist ausschlieÃŸlich
+flÃ¼chtige PvP-Testlogik. Keiner dieser Laufzeitverweise wird gespeichert;
+Speicherformat, Wiederherstellung und Karriere-AutoritÃ¤t bleiben unverÃ¤ndert.
+
+### Flottenwracks und gemeinsam benutzter Fluchtpunkt (PvP-Test)
+
+Bei nativen Mehrschiffgefechten gehÃ¶rt der Fluchtpunkt der gemeinsamen Karte,
+nicht den einzelnen Duellen. Erfolgreich entkommene Schiffe werden in der
+flÃ¼chtigen Flottenkoordination als abwesend gefÃ¼hrt und nicht mehr gezeichnet
+oder als Kollisionshindernisse Ã¼bergeben. FÃ¼r zerstÃ¶rte Schiffe entsteht
+genau ein echtes Wrack als driftendes `CombatVisualAsteroid` im gemeinsamen
+PvP-Feld. Das native Wrackmodell, Schiffszerfalls-Effekte, Rauch und Feuer
+verwenden bestehende Rendering-Bausteine. Die Kampagnenfelder und deren
+Wrack-Persistenz werden dadurch nicht verÃ¤ndert; alle neuen Wracks bleiben
+auf die nur vorÃ¼bergehend existierende PvP-Testarena beschrÃ¤nkt.
+
+### Schutz des regulÃ¤ren 1vs1-Modus (PR #381)
+
+Die Dateien `strategic-combat-renderer.ts`,
+`strategic-combat-panel.ts`, `combat-damage-visual.ts` und
+`combat-wreck-destruction-renderer.ts` entsprechen wieder bytegenau
+dem Stand von `main`. Die Mehrschiffansicht verwendet stattdessen
+`fleet-native-combat-renderer.ts`, `fleet-native-combat-panel.ts`
+und eigene ErgÃ¤nzungen fÃ¼r sichtbare Wracks und Schadenspartikel.
+Die normale 1vs1-UI verwendet weiterhin ausschlieÃŸlich ihre bisherigen
+Dateien. Ein Regressionstest Ã¼berprÃ¼ft sowohl die Originaldateien
+als auch die getrennte Verdrahtung und den unverÃ¤nderten Default-Pfad
+von `createStrategicCombatService` (ohne Fleet-Parameter).
+
+Der Kampfdienst selbst bietet ausschlieÃŸlich optionale PvP-Fleet-Parameter
+mit unverÃ¤ndertem Standardwert. Normale 1vs1-Duelle integrieren ihre
+Asteroiden weiterhin selbst und erzeugen unverÃ¤ndert zwei eigene
+Combatant-Instanzen; nur der neue Fleet-Koordinator aktiviert
+die gemeinsame Arena-/Zielreferenz-UnterstÃ¼tzung. Das
+Karriere-Speicherschema bleibt unverÃ¤ndert.
+
+### Native 1v2-Fortsetzung ohne DoppelautoritÃ¤t
+
+Im flÃ¼chtigen FleetCombat-Koordinator kÃ¶nnen zwei Angreifer dasselbe
+live referenzierte Ziel angreifen. Scheidet in einer 1v2-/2v1-Gruppe
+der erste Gegner aus, kann der ursprÃ¼ngliche Dienst ausschlieÃŸlich im
+PvP-Fleet-Modus den Ã¼berlebenden Original-Combatant gegen den nÃ¤chsten
+noch lebenden Gegner weitersteuern; dieser hat bereits einen eigenen
+nativen Dienst und wird nie ein zweites Mal als KI/Antrieb/Cooldown getickt.
+Auch Fluchten bleiben nach dem Zielwechsel im temporÃ¤ren Fleet-Zustand
+vermerkt. Die regulÃ¤re 1vs1-Simulation nutzt den unverÃ¤nderten Standardpfad,
+wÃ¤hrend der optionale Einseitentick ausschlieÃŸlich flÃ¼chtige Simulation ist.
+Es entstehen keine neuen Karriere-Speicherfelder und keine Migration.
+
+### Allgemeine Flottenzielzuweisung (PvP-Test)
+
+Die flÃ¼chtige FleetCombat-Koordination verwendet eine stabile
+Schiffsinstanz pro Teilnehmer und fÃ¼hrt keine zweite Kampf-Engine ein.
+Sobald ein Kampf durch ZerstÃ¶rung oder Flucht endet, wÃ¤hlt das
+freigewordene Schiff einen rÃ¤umlich nahen laufenden Kampf. Ist dort
+ein befreundetes Schiff durch einen zusÃ¤tzlichen Angreifer im Nachteil,
+kann dieser zusÃ¤tzliche Angreifer durch die Umschaltung seiner
+vorhandenen einseitigen KI-Zielreferenz abgefangen werden. Paarungen,
+die weiterlaufen, behalten ihre ursprÃ¼ngliche physikalische
+und taktische AutoritÃ¤t; fremde Schiffe werden weder geklont noch
+doppelt bewegt oder mit doppelten Cooldowns versorgt.
+
+ZerstÃ¶rte und entflohene Schiffe bleiben in der ursprÃ¼nglichen
+temporÃ¤ren Flottenregistrierung erfasst, auch nach einem Zielwechsel.
+Die regulÃ¤re 1vs1-UI, Kampagnen-Speicherung und die Karriere-
+Checkpoint-Schemata werden dadurch nicht erweitert.
+
+### FleetCombat-Rollenmarkierungen ohne persistente AutoritÃ¤t (PR #382)
+
+Die getrennte PvP-FleetCombat-Ansicht zeigt fÃ¼r jede aktive 1vs1-Paarung
+eine gemeinsame Kennung `D1` bis `D5`. Einseitig simulierte zusÃ¤tzliche
+oder nachrÃ¼ckende Schiffe erhalten stattdessen `+1` bis `+5`.
+Aus aktuellen Treiber- und Zielreferenzen werden ausschlieÃŸlich flÃ¼chtige
+Anzeigeverbindungen abgeleitet; dabei entstehen weder neue Schiffsinstanzen
+noch zusÃ¤tzliche Bewegungsschritte oder KI-Entscheidungen.
+
+Die Zielverbindungen kÃ¶nnen im FleetCombat-Test ausgeblendet werden,
+ohne Simulation oder gespeicherten Zustand zu verÃ¤ndern. Der neue reine
+Projektionshelfer `native-fleet-engagements.ts` ist als `derived`
+klassifiziert. Die originalen 1vs1-Anzeigen, sÃ¤mtliche
+Karriere-Checkpoint-Schemata und der Wiederherstellungsablauf bleiben
+unverÃ¤ndert.
+
+### NachrÃ¼cken zum neuen FleetCombat-Hauptduell und AnzeigemenÃ¼
+
+FÃ¤llt in einem temporÃ¤ren 1vs1 plus Zusatzangreifern der Hauptgegner
+durch ZerstÃ¶rung oder Flucht aus, bevorzugt der verbleibende Pilot einen
+bereits gegen ihn kÃ¤mpfenden Zusatzangreifer. Die Zielreferenz des
+Originaldienstes wird auf das bereits existierende Schiff umgelenkt.
+Wenn beide unverÃ¤nderten KI-EigentÃ¼mer sich gegenseitig anvisieren,
+wird diese Verbindung als neues Hauptduell dargestellt. Die beiden
+Kampfservices bleiben ausnahmslos einseitige Treiber â€“ keine Kopien,
+kein zusÃ¤tzlicher Physik-/KI-/Cooldown-Tick.
+
+Das kleine FleetCombat-AnzeigemenÃ¼ speichert ausschlieÃŸlich
+BrowserprÃ¤ferenzen (Linien, Rollen, Schiffsnamen, ManÃ¶ver,
+Boostanzeige, DuellÃ¼bersicht, HUD und Meldungen) unter
+`sojourn.fleet-combat.display.v1`. Es verÃ¤ndert keine taktischen
+Eingaben und kein Karriere-Speicherschema. Das regulÃ¤re 1vs1
+behÃ¤lt seine unverÃ¤nderte separate KampfoberflÃ¤che.
+
+### Dynamische FleetCombat-Koordination in PvP und Kampagne (PR #384)
+
+Der gemeinsame Einstieg `dynamic-fleet-combat.ts` verwendet denselben
+nativen `StrategicCombatService` fÃ¼r die originale 1vs1-KI und die
+einseitig gesteuerten zusÃ¤tzlichen Teilnehmer. `career-fleet-encounter.ts`
+Ã¼bernimmt im laufenden Kampagnengefecht nahe NPCs (Patrouillen, Piraten,
+Sicherheitsdrohnen), sofern der kurzfristige `fleet-conflict-manager.ts`
+einen gÃ¼ltigen Feindkontakt meldet. Die Zielzuweisung und das Kampfbild
+sind unabhÃ¤ngig davon, ob das Gefecht aus PvP oder der Kampagne stammt.
+
+Der Fleet-Koordinator, seine aktuellen Zielreferenzen, die
+Konfliktbeziehungen und beobachteten Angriffe sind **flÃ¼chtige**
+Encounter-Daten. Die dauerhaften NPC-Rumpfwerte verbleiben im
+bestehenden `SectorNpcState`; neue wirtschaftliche oder rechtliche
+Besitzdaten werden nicht angelegt.
+
+**Wichtige EinschrÃ¤nkung:** Aktuell serialisiert der vorhandene
+Karriere-Kampfcheckpoint ausschlieÃŸlich das ursprÃ¼ngliche 1vs1-Duell.
+ZusÃ¤tzlich beigetretene Flottenteilnehmer, ihre Zielverbindungen und
+vorÃ¼bergehenden Feindschaften sind beim Laden eines laufenden
+Mehrparteiengefechts **nicht vollstÃ¤ndig wiederherstellbar**.
+Ein vollstÃ¤ndiger atomarer Fleet-Karrierecheckpoint samt Validierung
+und Restore-Test ist fÃ¼r Save/Load-ParitÃ¤t weiterhin erforderlich.
+
+### Zeitversetzte FleetCombat-Testkonfiguration (PvP)
+
+Die neue Testlabor-OberflÃ¤che verwaltet temporÃ¤re Einsatzgruppen
+(Spieler, zivile NPCs, zwei Piratengruppen, Sicherheitsdrohnen) und
+deren EinrÃ¼ckzeitpunkt ausschlieÃŸlich in einer laufenden Testsitzung.
+Diese Testlabordaten erzeugen **keine** zusÃ¤tzlichen Karriere-
+Save-Felder, Kontakte, AusrÃ¼stung oder Spielerfraktionsbeziehungen.
+Der gemeinsam verwendete `fleet-conflict-manager.ts` bleibt nur
+fÃ¼r die Dauer des Testgefechts zustÃ¤ndig; die frÃ¼here EinschrÃ¤nkung
+fÃ¼r Save/Load laufender Mehrparteiengefechte in der Kampagne gilt weiter.
+
+### FleetCombat: echte GC-87-Drohnen und wiederhergestellte Duellverbindungen (2026-11-22)
+
+Der neue, zustandslose Helfer `security-drone-weapon-loadout.ts` wird vom
+bestehenden Kampagnen-AusrÃ¼stungsdienst und vom PvP-FleetCombat-Testlabor
+gemeinsam verwendet. Er wÃ¤hlt kompatible **Mk-III-Waffen pro aktivem
+Schiffshardpoint**. Die Kampagne behÃ¤lt ihre bisherigen Mk-III-Schild-,
+HÃ¼llen- und Reaktor-Upgrades; das Testlabor verwendet dieselben Stufen und
+die bestehende GC-87-Grafik Ã¼ber die `security-drone:`-Kennung.
+
+**Persistenzentscheidung:** Die Ã„nderung fÃ¼gt keine neuen Karriere-Save-Felder,
+Besitzer, Fraktionen oder gespeicherten Kampfobjekte hinzu. Bestehende
+`SectorNpcState.installedComponents` und `hullHp` bleiben die maÃŸgeblichen
+Speicherwerte. Die Anpassung der temporÃ¤ren Duell-Verbindungslinien betrifft
+nur den berechneten FleetCombat-Snapshot und wird nicht gespeichert.
+Laufende Mehrparteiengefechte bleiben hinsichtlich des zusÃ¤tzlichen
+Fleet-Zustands weiterhin nicht vollstÃ¤ndig checkpoint-/restore-fÃ¤hig.
+
+### Einheitliche native Kampfphysik und NPC-Weltzustand (PR #387)
+
+Die Kampagne besitzt weiterhin die maÃŸgeblichen `SectorNpcState`- und
+`combatMovement`-Daten. Der gemeinsame native FleetCombat-Akteur
+Ã¼bernimmt bei Kampfbeginn Position, Flugrichtung und Geschwindigkeit,
+wird wÃ¤hrend des Kampfes nur einmal physisch simuliert und synchronisiert
+seine tatsÃ¤chliche Bewegung auf den bestehenden NPC-Zustand zurÃ¼ck.
+Die Umrechnung zwischen strategischen Sektorkoordinaten und lokalen
+Kampfkoordinaten bleibt als temporÃ¤rer Offset beim Encounter, ohne
+neues Speicherfeld oder konkurrierende Bewegungsinstanz.
+
+FÃ¼r das PvP-Testlabor werden temporÃ¤re NPC-Profile aus den vorhandenen
+`createSectorNpcEconomyStates`-Vorlagen kopiert. Ihre lokalen Miner
+verwenden den bestehenden `createNpcLocalMiningService`, die
+Sicherheitsdrohnen die vorhandene `AsteroidSecurityDrone`, beide mit
+dem gemeinsamen Feld-Routing. Diese Daten werden **nicht** in der
+Karriere persistiert und greifen nicht auf deren Wirtschaft zu.
+
+Die bereits dokumentierte Save/Load-Grenze bleibt bestehen:
+ZusÃ¤tzliche Mehrparteien-Flottenakteure, kurzfristige Feindschaften
+und ihre Zuordnungen sind noch nicht vollstÃ¤ndig durch das
+Karriere-Kampfcheckpoint erfasst. Die Ã„nderungen in diesem Branch
+beheben **nicht** diese separate PersistenzlÃ¼cke.
+
+Das Fleet-Labor hÃ¤lt das erzeugte Asteroiden- oder Wrackfeld fÃ¼r die gesamte Sitzung.
+Arbeitsdienste buchen Fracht und Abflug Ã¼ber dieselben NPC-Wirtschaftstransaktionen wie
+in der Karriere. FeldbestÃ¤nde, Fracht und Kamera des Labors sind sitzungsgebunden.
+Die Karriere verwendet weiterhin ihre bestehenden Feld- und WirtschaftseigentÃ¼mer.
+
+Scheidet der Spieler aus einem laufenden Mehrparteiengefecht aus, behÃ¤lt die
+Kampagne sein letztes Kampfergebnis fÃ¼r HÃ¼llenschaden, Position und RÃ¼ckkehr.
+Das Ergebnis gilt bis zur AuflÃ¶sung des Gefechts und wird bei einem Zielwechsel
+des Ã¼berlebenden Gegners nicht Ã¼berschrieben. Dieser Zwischenstand ist nur im
+laufenden Gefecht verfÃ¼gbar.
+
+Patrouillenschiffe und Piraten verwenden im lokalen Feld denselben Verkehrsdienst.
+Bestehende Feld-Checkpoints kÃ¶nnen weiterhin geladen werden. Die Liste der
+Verkehrsschiffe kann zusÃ¤tzlich regulÃ¤re Patrouillen enthalten. Die Rolle und
+das Piratenabzeichen stammen aus dem zugehÃ¶rigen Sektor-NPC. Gespeicherte Miner
+prÃ¼fen ihren Abstand zum aktuellen Asteroiden, bevor Scan oder Abbau weiterlaufen.
+Die Testaufstellung verwendet die Kampagnen-Gefechtsverwaltung im isolierten Feld.
+
+Das FleetCombat-Testlabor startet eine isolierte Kampagnensitzung mit vorgegebener
+Feldkarte und NPC-Aufstellung. Nur der Zeitplan der AnkÃ¼nfte und der ausgelÃ¶ste
+Testangriff gehÃ¶ren zur Lobby. Das Testlabor bietet keinen Schreibzugriff auf
+den Karriere-Spielstand. Die Kampagnen-Feldverwaltung besitzt auch die lokalen
+Posen durchfliegender Frachter und zusÃ¤tzlicher Begleitdrohnen. Beide werden
+wie Patrouillen im bestehenden Verkehrs-Checkpoint erfasst.
+
+Nach einem Feldgefecht behalten Ã¼berlebende Schiffe im Feld ihre Position und
+Geschwindigkeit im vorhandenen Verkehrs-Checkpoint. Sektor-NPCs Ã¼bernehmen
+wieder ihre lokale TÃ¤tigkeit. Entkommene Schiffe und kampfunfÃ¤hige Besatzungen
+verwenden die bestehenden Reise- und Bergungsdaten. Der Feld-Seed bestimmt
+den Fluchtpunkt. Zeugen und die Liste der wÃ¤hrend eines laufenden Gefechts
+entkommenen Schiffe gehÃ¶ren zur flÃ¼chtigen Gefechtssitzung.
+
+Beim Nahscan und Abbau regeln NPC-Miner ihren Abstand zum driftenden Ziel
+aus den vorhandenen Feldpositionen. Der Verkehrs-Checkpoint speichert weiterhin
+Ziel-ID, Position, Arbeitsphase und Scanfortschritt.
+
+Der Beitritt zu einem laufenden NPC-Gefecht Ã¼bertrÃ¤gt dessen Laufzeitbesitz an den Spieler. Beteiligte NPCs und ihre Hull-Werte bleiben dieselben Karriereobjekte. Das Speicherformat bleibt unverÃ¤ndert.
+
+### NPC-Feldkollisionen und native Gefechtsdarstellung (PR #390)
+
+Kleine, nicht routenblockierende TrÃ¼mmer werden von lokalen NPC-Minern
+Ã¼ber dieselbe kontaktbasierte Impulsregel wie bei den Sicherheitsdrohnen
+beiseitegeschoben. Ihre bereits vorhandenen Positionen und
+`physics.velocity` werden weiterhin vom `AsteroidFieldWorld`-Checkpoint
+gespeichert; die neuen `field-debris-contact.ts` und `npc-local-mining-contacts.ts` besitzen keinen eigenen
+Zustand. GroÃŸe Asteroiden bleiben solide Routenhindernisse.
+
+WÃ¤hrend nativer NPC-Gefechte besitzt ausschlieÃŸlich der native
+Kampfakteur die Bewegung. Die lokalen Miner-Kollisionen lassen diesen
+Akteur aus; die Feldansicht kann vorhandene Kampfposen anhand derselben
+NPC-ID darstellen, selbst bei einer vorÃ¼bergehenden Ãœbergabe aus der
+Verkehrsliste. Diese Sichtdaten und die optionalen `?perf=1`-Messwerte
+werden nicht persistiert. Weder Schema noch Save-Version, NPC-IdentitÃ¤t,
+Fracht- oder Wirtschaftszustand wurden verÃ¤ndert. Die bekannte
+Save/Load-Grenze fÃ¼r zusÃ¤tzliche Teilnehmer laufender Fleet-Gefechte
+besteht weiterhin.
+
+### Wiederherstellung eines Zweikampfs im gemeinsamen Flottenkoordinator
+
+Ein bestehender Karriere-Kampfcheckpoint (Version 1) stellt weiterhin
+beide Akteure, Arena, Kampfzustand und Zufallsfolge wieder her. Der
+Kampagneneinstieg Ã¼bernimmt den wiederhergestellten Dienst mitsamt diesem
+Zustand als erstes Paar in den Flottenkoordinator. Dieser besitzt fortan
+den Asteroidentick und ordnet den Positionsabgleich sowie spÃ¤tere Beitritte
+wie bei einem neu begonnenen Gefecht zu. Der ursprÃ¼ngliche AuslÃ¶ser und
+zusÃ¤tzliche Flottenteilnehmer fehlen im bestehenden Checkpoint-Format.
+FÃ¼r alte SpeicherstÃ¤nde gilt daher der Spieler als AuslÃ¶ser fÃ¼r die
+VerstÃ¤rkungslogik. Das Speicherformat bleibt bei Version 1.
+
+### Kontakte im Flottengefecht und Speichersperre
+
+Der Flottenkoordinator fÃ¼hrt Rumpfkorrekturen und Greifhakenimpulse
+pro Schiffspaar zusammen. Kontaktbuchungen pro Tick und visuelle
+Zeitachsen sind flÃ¼chtig. Der aktive Spieler kann wÃ¤hrend eines
+Raum- oder Entergefechts keine Karriere speichern oder aus dem
+EinstellungsmenÃ¼ laden. Version 1 und das Einlesen Ã¤lterer
+SpielstÃ¤nde auÃŸerhalb eines Gefechts bleiben kompatibel.
+
+### Gemeinsame KÃ¶rperwelt bei Feldgefechten
+
+Gleichzeitige Begegnungen am selben Ort und mit demselben Feld-Seed
+teilen sich die beweglichen KÃ¶rper. Die Koordination verhindert einen
+zweiten Drift-Tick und spiegelt Treffer, Traktorentnahmen und Verkehrsimpulse
+zurÃ¼ck ins Feld. Der Koordinator, die Liste entfernter KÃ¶rper und seine
+Tick-Markierung sind flÃ¼chtig und bleiben auÃŸerhalb des Save-Formats.
+AuÃŸerhalb von Gefechten gelten die bestehenden Asteroiden- und Wrackdaten.
+
+Die finalen Positionen beendeter NPC-Feldgefechte werden im selben
+Simulationsschritt an den Feldverkehr Ã¼bergeben. Die Ãœbergabeliste ist
+flÃ¼chtig und wird beim nÃ¤chsten Kampfschritt geleert. Das Save-Format
+und die gespeicherten Felddaten Ã¤ndern sich dadurch nicht.
+
+## Kampfwracks: fÃ¼nf visuelle Modelle (PR #391)
+
+**Keine SpeicherÃ¤nderung.** Die fÃ¼nf neuen Wrackvarianten ersetzen ausschlieÃŸlich
+geometrische Darstellungen zerstÃ¶rter Schiffe. Das bestehende
+`combatWreckVariant`-Feld bleibt als serialisierbare Zeichenkette erhalten;
+Ã¤ltere gespeicherte Werte (`miner`, `freighter`, `patrol`) werden beim
+Rendern auf die neuen Silhouetten abgebildet. Physische Wrackobjekte,
+Bergungsressourcen, Positionen, Drift und die KampfautoritÃ¤t bleiben unverÃ¤ndert.
+Die TrÃ¼mmeranimation ist rein visuell abgeleitet und benÃ¶tigt keinen
+Checkpoint. Der Career-Snapshot-Vertrag erhÃ¤lt keine neuen Felder.
+
+### Feldsimulation im FleetCombat-Test
+
+Die BeschrÃ¤nkung auf das ausgewÃ¤hlte Feld gilt nur fÃ¼r den FleetCombat-Test.
+Die Kampagne simuliert weiterhin alle bisherigen Felder. Die schnelleren
+GeometrieprÃ¼fungen der Wegsuche Ã¤ndern weder gespeicherte Routen noch deren
+Format. Projektilskalierung und Performance-Messwerte sind reine Laufzeitdaten
+und werden nicht gespeichert.
+
+### Kampfwrack-Rotation und Nahansichtsdetails (2026-11-24)
+
+**Keine SpeicherÃ¤nderung.** Die eigenstÃ¤ndige visuelle Rotation und das
+Taumeln einzelner Wrackfragmente werden ausschlieÃŸlich aus der bestehenden
+Wrackkennung, der Darstellungszeit und den vorhandenen Rotationswerten
+abgeleitet. Es werden keine neuen physikalischen KÃ¶rper und keine
+zusÃ¤tzlichen Save-Felder angelegt. Bergung, Treffer, Kollision und der
+Career-Snapshot bleiben unverÃ¤ndert.
+
+### DrohnenverstÃ¤rkung in Feldgefechten
+
+Eskortdrohnen kÃ¶nnen sichtbare Piraten auch wÃ¤hrend eines laufenden
+Feldgefechts anfliegen. Der vorhandene Flottenkoordinator Ã¼bernimmt den
+Beitritt. Der Abfangkurs nutzt den bestehenden Routen- und Verkehrszustand.
+Das Save-Format erhÃ¤lt keine neuen Felder.
+
+### Automatische EnterkÃ¤mpfe zwischen NPCs
+
+Das Zeitfenster fÃ¼r gekoppelte NPC-Schiffe gehÃ¶rt dem laufenden Flottengefecht.
+Die KampfauflÃ¶sung verwendet die vorhandenen Schiffsdaten und den Zufallsgenerator
+des Duells. Das Zeitfenster wird nicht gespeichert. FÃ¼r die resultierenden HÃ¼llen
+und Wracks gelten die bestehenden Regeln, das Save-Format bleibt gleich.
+
+Die Rundum-Waffenwinkel und der kreisfÃ¶rmige Drohnenschild werden aus der
+vorhandenen Drohnen-ID und SchiffsausrÃ¼stung abgeleitet. Die Sprite-Rotation
+ist ein Darstellungseffekt. DafÃ¼r entstehen keine neuen Speicherfelder.
+
+### FleetCombat-Wrackanzeige und visuelle Skalierung (2026-11-24)
+
+**Keine SpeicherÃ¤nderung.** Native Flottenwracks aus dem gemeinsamen
+Asteroiden-/Kampffeld werden auch bei benutzerdefiniertem Feldhintergrund
+gezeichnet. Alle Kampfwracks werden rein visuell auf zwei Drittel ihrer
+bisherigen GrÃ¶ÃŸe skaliert. Autoritative Position, Kollisionsradius,
+Bergungsreichweite, gespeicherte Varianten, Schadenszustand und Drift
+bleiben unverÃ¤ndert; die Darstellung erzeugt keine zusÃ¤tzlichen KÃ¶rper.
+
+### Physische Kampfwracks in Bergbau- und FleetCombat-Feldern (2026-11-24)
+
+**Keine neuen Save-Felder.** Gespeicherte Kampfwracks bleiben die bisherigen
+`SalvageWreck`-EintrÃ¤ge mit unverÃ¤nderten Rohstoffmengen. Die Bergbaukarte
+verwendet fÃ¼r Schildkontakte, Asteroidenvermeidung und Routensuche dieselben
+beweglichen WrackkÃ¶rper der Bergungssimulation. Kollisionsimpulse werden in
+deren bestehende Position und Drift zurÃ¼ckgeschrieben, nicht in eine zweite
+Kopie. Native FleetCombat-Wracks gelten als groÃŸe, routenblockierende
+KÃ¶rper. Nur ihre physikalische Kategorie wird angepasst; KollisionskÃ¶rper,
+Position, Bergungsressourcen und Speicherformat bleiben kompatibel.
+
+### FleetCombat-Startaufstellung
+
+Die Startaufstellung wird fÃ¼r das jeweilige FleetCombat-Testszenario aus
+seinem Feld und der Teilnehmerliste berechnet. Sie wird nicht gespeichert.
+Die normalen Einstiege in Kampagnenfelder nutzen dieselben Flugdienste mit
+ihren bestehenden Startpositionen.
+
+### Halbierte Kampfwrackdarstellung (2026-11-25)
+
+**Keine SpeicherÃ¤nderung.** Die fÃ¼nf Kampfwrackmodelle und ihre unabhÃ¤ngig taumelnden Fragmente werden ausschlieÃŸlich beim Zeichnen von zwei Dritteln auf die HÃ¤lfte der ursprÃ¼nglichen sichtbaren GrÃ¶ÃŸe reduziert. Physische Wrackradien, Kollision, Routenplanung, Bergungsreichweite, Rohstoffmengen und vorhandene Save-Felder bleiben unverÃ¤ndert.
+
+Wracks aus laufenden Feldgefechten werden beim Abschuss in der bestehenden Feldwelt registriert. GrÃ¶ÃŸe, Position, Drift und Drehung bleiben beim Ãœbergang erhalten und nutzen die vorhandenen Wrackdaten. Die Zuordnung zum zerstÃ¶rten Schiff am KollisionskÃ¶rper gehÃ¶rt zur laufenden Kampfvisualisierung und wird nicht gespeichert.
+
+### Feldsicherheit und Kampfwrack-Ablauf
+
+Die Sektor-NPCs speichern die 180 Sekunden bis zur Ersatzdrohne Ã¼ber das bestehende Feld `combatRecoverySeconds`. Die Wiederankunft benutzt die vorhandenen Feldpositionen und Aufenthaltsdaten. Kampfwracks speichern optional ihre verbleibende Dauer Ã¼ber `remainingLifetimeSeconds` im vorhandenen Feld-Checkpoint. Ã„ltere Kampfwracks beginnen beim ersten Tick mit zehn Minuten Restlaufzeit. NatÃ¼rliche Wracks verwenden diesen Timer nicht.
+
+Alte Konzessionen fÃ¼r Wracks aus SchiffszerstÃ¶rungen werden beim Laden verworfen. Das bestehende Format fÃ¼r regulÃ¤re Bergungskonzessionen bleibt erhalten.
+
+## Physischer Ressourcenkreislauf â€“ Transaktionsgrundlage
+
+Der bestehende EconomySimulationService kann Material in einem separaten Kampfwrack-Puffer
+und in objektbezogenen physischen BestÃ¤nden reservieren. Beide zÃ¤hlen zur Gesamtbilanz.
+Funding, Entnahme und RÃ¼ckgabe verÃ¤ndern weder Zielbestand noch externe Importe.
+Optionale Checkpoint-Felder bleiben mit alten Pool-Snapshots kompatibel und werden validiert
+und detached kopiert. Die Aktivierung an den Weltobjekten, die WiederbefÃ¼llung regulÃ¤rer
+Felder und die Migration bestehender FeldbestÃ¤nde sind gesondert zu integrieren; ohne
+Aktivierung bleibt die bisherige Allokation erhalten.
+
+Asteroid physical stock includes uncollected mining chunks. The daily world balance records missing material as loss and refills only unclaimed, inactive, off-screen deposits from the existing reserve; restored stock entries are not registered twice.
+
+Permanent salvage fields register existing material on first visit. Stored regular fields are refilled from the reserve on daily balance while off-screen and unclaimed. Components and temporary event wrecks are not regenerated by this balance.
+
+New permanent career salvage fields use a deterministic regional-v1 seed and resource profile; previously stored seeds retain their old resource layout. All regular salvage fields are registered before background recovery. Daily NPC salvage reads the persistent field, respects claims, and skips the mounted scene to avoid double extraction. No new checkpoint owner is introduced.
+
+Mounted sector salvage events and granted distress salvage rights commit their material from the existing reserve, including zero-stock entries. The daily balance returns remaining material from resolved or expired event stock IDs; event wrecks are never refilled by the permanent-field balance.
+
+NPC event recovery uses the same event field, finite resource stock identifiers and funding path as player salvage. Existing component recovery is recorded on the shared wreck so it cannot be recovered twice. Remaining event material is returned on the daily expiry balance.
+
+Daily reserve allocation now supplies the protected combat buffer before market production, capped at 20% of the current general reserve and five maximum-quality wrecks per material (145 steel, 60 machine-parts, 45 composite-plate). For resources with permanent field stocks, market production can use at most 65% of the remaining general reserve per day; the rest is available to the existing field balance. The first combat still bootstraps an uninitialized buffer from existing market material for compatibility; later wrecks never trigger emergency market consumption. All transfers use the existing checkpointed pools and do not change the target or imports.
+
+Two additional permanent salvage locations occupy existing red pirate regions without modifying mining locations or danger-zone boundaries. Asteroid field checkpoints now optionally include detached mining chunks, validated against their original deposit and identity on restore. Chunk IDs continue above existing live IDs when mounting a scene. Loaded physical ore is reconciled before refill; old checkpoints without chunks remain readable.
+
+The browser restore miner factory now forwards the same location/asteroid stock key as the new-game factory. Restored salvage patrol geometry uses the canonical regional field profile instead of generating legacy loot. Capture remembers the mounted salvage depletion and component state before composing the full career checkpoint; known permanent stock entries cap restored visible amounts without creating new material.
+
+Player cargo provenance validation accepts static sector location IDs in addition to market IDs. Procedurally generated special-wreck and distress IDs remain valid historical origins after the event disappears; malformed event IDs and unknown ordinary locations are still rejected. No cargo quantities, prices or source identifiers are rewritten on load.
+
+The resource balance report is derived from live markets, cargo and resource pools. It separates asteroid, permanent salvage, combat wreck, event and unclassified stock, and compares the sum against target plus imports minus recorded losses. Player and NPC customs confiscations now record exactly the material removed, including restored careers. No checkpoint schema change is required. NPC horizon diagnostics report discrepancies without silently balancing them away; controlled physical horizon tests require zero discrepancies.
+
+Daily market production now recycles actual consumption plus up to 5% (rounded up) of the accumulated reserve above that day's consumption. Existing producers share this budget using their production weights; no new production sites or material are created. The combat-buffer priority and 65% daily cap for shared permanent-field resources remain unchanged. Raw ores without market producers remain available to physical field refill. No new persistent state or checkpoint version is required; existing saved reserve backlogs are returned gradually.
+
+The economic horizon audit also runs a continuous 365-day headless NPC and physical field scenario at 180 simulated seconds per day, with intermediate reports at 90 and 180 days. It uses the existing career field world, local miner service, permanent salvage callbacks, NPC salvage events, and daily stock balance. The standard 33-ship economy, market transactions, customs and strategic combat continue in the same run. Material discrepancies are reported explicitly rather than corrected by the audit. The headless scenario does not mount player scenes or simulate local patrol/pirate collision traffic. It adds no persistent state or save schema changes.
+
+NPC departure routing now uses the existing coordinate-based route planner when a ship is located at a dynamic salvage contact rather than a static world location. The selected fuel itinerary, destination berth and normal arrival logic remain unchanged. This corrects the mismatch between fuel quotation and actual route construction discovered by the integrated horizon audit. No checkpoint fields are introduced.
+
+Mining-event bonus deposits in career fields now draw from the general reserve before becoming visible or collectible. Both local NPC mining factories and the player mining scene use the same bonus-funding callback. The asteroid claim registry optionally persists oreCapacities alongside remainingOre so discovered veins, including depleted ones, survive regeneration and save/load. Old checkpoints without oreCapacities retain their original generated capacities. Mining event losses continue to be reconciled during the daily field balance.
+
+The integrated NPC audit supplies the actual world map to strategic encounters, so regional pirate restrictions and safe destination protections apply. Worker diagnostics identify per-ship location, phase, cargo, fuel and retirement; travel statistics track changes in successful runs across replacement generations rather than treating any historical trip as daily activity. When miners or salvagers have ended a work cycle and return to economic decision-making, they now sell remaining partial and mixed cargo before taking another work assignment. Active mining and salvage cycles still collect until their own exit condition. No new persistent state is required.
+
+NPC continuity now retains the existing sector NPC slot IDs for cross-domain references and uses a replacement generation for a fresh ship and captain. Civilian losses return after 5â€“15 days, patrols after 3â€“10, pirates after 1â€“4; the civilian fund pays what it can and externalFunding records the remainder and refinancing. Civilian working capital is role-dependent (large cargo holds of 200 t or more use the higher threshold); three days below the threshold trigger capital restoration to three times the minimum. insolventSinceDay and refinancingCredits are optional sector NPC checkpoint fields; externalFunding is an optional population checkpoint field. New captains rebuild market knowledge. Ship upgrades and commercial purchases protect operating capital. Patrol contracts pay 2,800 CR per serviced-port arrival. Emergency refueling uses the existing wallet and ship fuel state: 500 CR call-out plus 30 CR per fuel unit, limited by actual cash and tank capacity. A stationary player can invoke the service from the star map; NPC routing uses it only if no ordinary feasible route exists from an unserviced location. No additional fuel or cargo state is stored.
+
+Career worksite planning now treats `workLocationId` and `workResourceIds` as temporary worker assignments, not permanent occupation restrictions. Initial opening-scenario destinations are merely the first assignments. A completed or empty work cycle releases its assignment; `lastWorkLocationId` is an optional validated NPC checkpoint field used to discourage immediately revisiting the same field. The planner scores public regional resource profiles, personal market observations or reference prices, approximate return travel costs, risk tolerance, hull condition, competing workers and the value of the captain's own known concessions. Real route quotations reject unreachable outbound destinations. Daily review abandons depleted or very low-value NPC mining concessions and those of retired NPCs, never player claims. All local miner runtimes accept the full mobile mining roster; old local event checkpoints with a smaller roster remain readable and new event controllers are initialized deterministically. Existing physical stock ledgers and trade/side-trade state remain authoritative. The separate abstract economy fixtures without work planning keep their previous behavior; the career and integrated audit install the dynamic planner.
+
+Worksite and concession valuation and worker side-trade forecasts now use the same age-based confidence function on personal market observations: 14 / (14 + age in game days), with a minimum weight of 0.25. The stored price, stock and observedDay remain unchanged; revisiting a market refreshes the observation. A side trade must still meet its ROI and profit thresholds after discounting the expected selling price, with full purchase costs retained. This is a conservative forecast, not live market access. Ordinary trade and cargo sales retain their existing age-dependent scoring. No new checkpoint state is required.
+
+All civilian cargo carriers (freighters, miners, salvagers and patrols) now compare every cargo lot against known reachable sales markets. Route ranking accounts for estimated travel distance as well as net value and information age; freighters retain purchase-route evaluation. Resource workers retain one fixed work destination per side-trade decision, use ordinary cargo space only, and compare the actual fuel-aware outbound and onward route quotations with the direct work route. The detour is capped at 25% of the direct distance and 600 map-distance units, whichever is smaller; incremental fuel expense is deducted from the age-adjusted profit forecast. The onward quote conservatively assumes an empty tank and available refueling. Patrols sell existing cargo but do not buy goods speculatively (matching VOIDBOUND's resource-worker restriction); pirates retain their separate loot policy. No new saved state is introduced.
+
+Trade and sale ranking retain the existing personality-dependent distance penalty; applying an additional universal distance divisor would suppress risk-tolerant long-distance trading. The scripted pirate resale regression uses a separate live pirate and fresh market fixture after the long-run audit, so retirement of simulated ships does not invalidate the transaction test. No checkpoint changes.
+
+## Permanente Wrackfelder und Sicherheitsdrohnen (PR #405)
+
+- Der bestehende `claims.wreckClaims`-Checkpoint erhÃ¤lt optionale `workers`- und
+  `securityEscorts`-Daten pro Feld und Seed. Gespeichert werden lokale Position,
+  Ausrichtung, Route und Arbeitsfortschritt; HÃ¼lle und Ersatzzeit verbleiben
+  ausschlieÃŸlich im sektorweiten NPC-Zustand.
+- Ã„ltere SpielstÃ¤nde ohne diese optionalen Daten initialisieren die lokalen
+  Arbeits- und Patrouillenpositionen aus den vorhandenen NPC-ZustÃ¤nden. Die
+  GC-87-AusrÃ¼stung wird auÃŸerhalb laufender Gefechte migriert.
+- Permanente Wrackfelder teilen ihre Laufzeit beim Szenenwechsel; die abstrakte
+  Ressourcenentnahme ist deaktiviert. TemporÃ¤re Ereignisfelder bleiben separat.
+- Die vorhandene Versionsnummer bleibt unverÃ¤ndert. Die neuen optionalen
+  ZustÃ¤nde werden bei der Validierung geprÃ¼ft; Regressionstests mÃ¼ssen den
+  neuen Save/Restore-Pfad bestÃ¤tigen.
+
+Wrackereignisse: zusÃ¤tzlich gefundene Ressourcen werden aus dem bestehenden
+Pool finanziert; Verluste werden sofort gebucht. Optionale `capacities` je
+Wrack erhalten die tatsÃ¤chlichen LagerkapazitÃ¤ten und neue Ressourcen-IDs beim
+Laden. Alte SpielstÃ¤nde ohne `capacities` bleiben lesbar.
+
+Die ausgelagerten Module fÃ¼r NPC-Verfolgung, NPC-Wirtschaftsvalidierung,
+Piratengeometrie und Bergungs-ServicevertrÃ¤ge besitzen keine eigenen
+Save-Register. Die bestehenden autoritativen NPC-, Kampf- und FeldzustÃ¤nde
+bleiben unverÃ¤ndert zustÃ¤ndig. Alle fÃ¼nf neuen Domainmodule sind im
+Persistenz-Owner-Register einzeln klassifiziert.
+
+## Laufzeitoptimierung und Mining-Verkehr (PR #405)
+
+Die Navigationshindernisse sind aus vorhandenen Schiffspositionen und
+Schildgeometrien abgeleitet und besitzen keinen eigenen Save-Zustand. Die
+Bergungsphysik prÃ¼ft ihren flÃ¼chtigen KÃ¶rpercache anhand der aktuellen
+Wrack-, Fragment- und Abschnittslisten einschlieÃŸlich dynamischer Mitgliedschaft.
+UnverÃ¤nderte KÃ¶rper und deren IDs werden wiederverwendet; beim Laden wird der
+Cache aus den autoritativen Feldobjekten neu aufgebaut. Das Save-Format,
+Integrationsschritte und die physische Kollisionsreaktion bleiben unverÃ¤ndert.
+
+Die rÃ¤umliche Vorauswahl der gemeinsamen Asteroiden-/Wrackkollisionen
+verwendet numerische Zeilen- und Spaltenindizes statt String-SchlÃ¼sseln.
+Kandidatenreihenfolge, Radien, Kontaktformeln und Integrationsschritte bleiben
+unverÃ¤ndert. Nicht erreichbare Schildkontakte werden vor der Rotation
+verworfen. Die temporÃ¤ren Indizes sind nicht Teil des Spielstands.
+
+Die Hintergrund-Bergungsphysik fragt die bestehende KampfzustÃ¤ndigkeit
+ohne vollstÃ¤ndigen Kampfsnapshot ab. BesitzprÃ¼fung, Feld/Seed-Zuordnung,
+Simulationsreihenfolge, Zeitschritte und Save-ZustÃ¤nde bleiben unverÃ¤ndert.
+
+Der Treibstoffplaner speichert unverÃ¤nderliche LuftlinienabstÃ¤nde nur innerhalb
+einer Anfrage und prÃ¼ft einen finanzierbaren Direktflug vor der optimistischen
+Tankstellensuche. Der A*-Routenplaner berechnet die identische untere Schranke
+zum Ziel pro Knoten einmal. Suchreihenfolge, Kostenformeln, Gefahrenprofile,
+Tankregeln und persistierte Routen bleiben unverÃ¤ndert. Keine neuen Save-Daten.
+
+Die lokale Frachtanzeige hÃ¤lt ihre DOM-Zeilen bei gleicher Ressourcen-ID und
+Reihenfolge montiert und schreibt nur geÃ¤nderte Anzeigewerte. Diese rein
+visuellen Referenzen besitzen keinen Spielzustand und werden nicht gespeichert.
+Die zusÃ¤tzlichen Messpunkte Ã¤ndern keine Aktualisierungsintervalle.
+
+Der gemeinsame prozedurale Renderer verwendet dieselbe gezeichnete Kontur
+fÃ¼r Beleuchtung und Rand; der Clip wird vor dem Rand aufgehoben. Fertige
+Asteroidensprites behalten keine zweite, unbenutzte Rohtextur. Die Ã„nderung
+betrifft ausschlieÃŸlich flÃ¼chtige Darstellung, keine Geometrie der Physik,
+SpielzustÃ¤nde oder Save-Daten.
+
+Die gemeinsame Asteroidenintegration vermeidet temporÃ¤re Achsenobjekte bei
+identischen Rand- und Impulsformeln. Der strategische Routenplaner verwendet
+numerische Besuchsmarkierungen und unverÃ¤nderte GefahrenprÃ¼fungen. Die
+Texturgenerierung berechnet dieselben Lattice-Werte pro Raster einmal.
+Die Zeitverteilung autoritativer Feld-Ticks bleibt bis zu einer sicheren
+modulÃ¼bergreifenden LÃ¶sung unverÃ¤ndert. Keine neuen Save-Daten.
+
+Lokale Rasterrouten speichern die PrÃ¼fung eines Gitterpunkts ausschlieÃŸlich
+innerhalb derselben synchronen Suche. Piraten wÃ¤hlen das nÃ¤chste zulÃ¤ssige
+Ziel ohne Render-Snapshots und Sortierung, bei identischer PrioritÃ¤t im
+Gleichstand. Leere Kampfwracklisten erzeugen keinen temporÃ¤ren ID-Index.
+Die autoritative Reihenfolge der Feld-Ticks und Save-Daten bleiben unverÃ¤ndert.
+
+Der Kampagnenadapter Ã¼bernimmt zerstÃ¶rte Flottenakteure vor deren Ersatz.
+Die Rumpfkonvertierung erhÃ¤lt die Lebendig/Tot-Grenze der nativen Engine.
+Wracks nutzen bestehende persistierte FeldzustÃ¤nde und NPC-Ersatzgenerationen;
+die DuplikatprÃ¼fung ist sitzungsgebunden. Kein neues Save-Schema.
+
+## Zeitversetzte Feldsimulation (PR #406)
+
+Die Mining-Hintergrundfelder werden in stabiler Feldreihenfolge innerhalb
+des bestehenden 250-ms-Zyklus aktualisiert. Die Phase wird aus dem vorhandenen
+persistierten `backgroundAccumulator` und der Feldreihenfolge abgeleitet.
+Es entstehen keine zusÃ¤tzlichen Checkpoint-Felder. Ã„ltere SpielstÃ¤nde bleiben
+lesbar; die AusfÃ¼hrungszeitpunkte innerhalb des Zyklus Ã¤ndern sich.
+
+Permanente Bergungsfelder werden innerhalb des bestehenden Sekundenzyklus
+zeitversetzt aktualisiert. Der bisher flÃ¼chtige Bergungsakkumulator bleibt
+flÃ¼chtig und beginnt nach dem Laden erneut bei null. Aktive Felder werden
+weiterhin durch ihre lokale Laufzeit aktualisiert; die Hintergrundschritte
+werden bei aktiver Szene Ã¼bersprungen. Szenenwechsel kÃ¶nnen den Zeitpunkt
+einzelner Hintergrundschritte innerhalb eines Zyklus verÃ¤ndern.
+
+Die vier Mining-Teilschritte und die bisherigen Bergungs-Integrationsschritte
+bleiben erhalten. Die geÃ¤nderte Reihenfolge sektorweiter Ereignisse ist
+durch Ressourcen-, Verlust- und Wrackbilanztests zu Ã¼berprÃ¼fen. Die
+Gefechtsindizes und Performance-Messpunkte sind rein flÃ¼chtig. Kein neues
+Save-Schema und keine neuen Persistenz-Owner.
+
+## Gemeinsame Navigationsgeometrie (PR #407)
+
+Rotation, Streckenabstand, Kollisionsvorhersage und Schildabmessungen werden
+in zustandslosen Kernfunktionen berechnet. Der Schildcache ist aus unverÃ¤nderlichen
+Schiffsdefinitionen ableitbar und enthÃ¤lt keine Live-Positionen. Kampftaktik,
+Kontaktreaktionen, BewegungszustÃ¤ndigkeit und gespeicherte Routen bleiben
+unverÃ¤ndert. Keine neuen Checkpoint-Felder oder Persistenz-Owner.
+
+Die feldbezogenen Verkehrsprovider lesen ausschlieÃŸlich aktuelle KÃ¶rper aus
+den vorhandenen Mining- und Bergungsdiensten. Bei Szenenwechsel wird die
+Spielerbindung gelÃ¶st; die Hintergrundquelle bleibt bestehen. Die Provider
+sind aus dem Feldzustand ableitbar. Keine neuen Save-Daten. Die bisherige
+Wegpunkt-Persistenz bleibt unverÃ¤ndert; geÃ¤nderte Bergungsrouten erfordern
+Wiederlade- und Langzeitregressionen.
+
+Frachter, Patrouillen, Piraten und Sicherheitsdrohnen beziehen ihre
+Navigationshindernisse aus der bestehenden Feldabfrage. Das Interzeptionsziel
+bleibt von der regulÃ¤ren HindernisprÃ¼fung ausgenommen, wo es das ManÃ¶ver
+erfordert. Die momentane Geschwindigkeit wird als abgeleitete Information
+Ã¼bergeben; sie ist kein zusÃ¤tzlicher gespeicherter Zustand. Keine Ã„nderung
+an Kampfentscheidungen, Kollisionsreaktionen oder Integrationsintervallen.
+
+Die gemeinsame Kontaktachse, Weltposition des Schildzentrums und bisherige
+KampfhÃ¼llenform sind reine Ableitungen ohne gespeicherten Zustand. Die
+bestehenden Kontaktregeln, Grenzwerte und ZustÃ¤ndigkeiten bleiben erhalten.
+
+Vorausschauende zivile VerkehrsprÃ¼fung verwendet nur die vorhandene
+Route, Position und abgeleitete Geschwindigkeit. Ein wartendes Schiff
+behÃ¤lt seinen gespeicherten Routenindex; kein neuer Timer, kein zweiter
+Physikschritt und keine Ã„nderung des Speicherformats.
+
+Zivile Routen werden bei dauerhaftem Verkehrshindernis mit dem bestehenden
+Routenplaner Ã¼berprÃ¼ft. Die ÃœberprÃ¼fung der Spielerrouten ist wie die
+bestehende GefahrenprÃ¼fung flÃ¼chtig; NPC-Routen behalten ihre bisherigen
+Checkpoint-Felder. Kein neuer persistenter Zustand.
+
+RegulÃ¤re Miner- und BergungsankÃ¼nfte werden erst am freien vorhandenen
+Feldtor materialisiert. Ein wartender NPC bleibt im vorhandenen Sektorstatus;
+keine zusÃ¤tzliche Warteschlange wird gespeichert. Explizite Startpositionen,
+gespeicherte Arbeiter und KampfrÃ¼ckkehrpositionen werden nicht verschoben.
+
+Der Feldhindernisvertrag liegt unabhÃ¤ngig von den Routen- und
+Verkehrsmodulen im Core. Damit besteht keine zyklische ImportabhÃ¤ngigkeit.
+
+Die zivile Vorfahrts- und FortschrittsprÃ¼fung hÃ¤lt nur flÃ¼chtige Informationen
+pro lebender Pose. Eine Ausweichposition wird nicht als zweite Position
+gefÃ¼hrt. Gespeicherte Routen und die regulÃ¤re Physik bleiben unverÃ¤ndert.
+
+Die Ausweichpunkte werden auf die bekannten Feldgrenzen und realen
+Routenhindernisse geprÃ¼ft. Spieler-Autopilot und NPC-Feldfahrt verwenden
+dieselbe Fortschritts- und Vorfahrtsentscheidung; der bestehende
+Autopilot behÃ¤lt seine Bewegungsintegration und den Routenindex.
+
+Begegnungsentscheidungen sind symmetrisch und nur per lebender Pose
+referenziert. Wartezeit und Ausweichplanung sind flÃ¼chtig; beim Laden
+werden sie aus den aktuellen Posen und AuftrÃ¤gen neu aufgebaut.
+
+Neutrale Kampfhindernisse verwenden die aus Schiffsdefinitionen abgeleitete
+SchildgrundflÃ¤che und bisherige HÃ¼llenkontaktregel. Native Kampfbeteiligte
+bleiben EigentÃ¼mer ihrer Positionen und taktischen Radien; doppelte
+Bystander-EintrÃ¤ge werden entfernt. Keine Ã„nderung des Speicherformats.
+
+Zivile Navigation und Kampf-Bystander-Abfrage lesen dieselbe flÃ¼chtige
+feldgebundene Quelle lebender Schiffsposen. Die Bystander-Sicht kopiert
+nur die momentane Position; sie ist keine zweite BewegungsautoritÃ¤t.
+
+Die Segmentprojektion fÃ¼r bestehende zivile und taktische Routen sowie
+Drohnen-Sensorstrahlen ist eine zustandslose Core-Funktion. Die bisherigen
+Kurze-Segment-Regeln und Kontaktgrenzen bleiben bei den jeweiligen Aufrufern.
+
+Gemischte Schiffskontakte erhalten einen flÃ¼chtigen Korrektur-Handle auf
+die lebende Feldpose. Der Feldbesitzer validiert ID, aktuelle Pose und
+Kampfzustand vor der Positions- und Geschwindigkeitskorrektur. Der Handle
+wird nicht gespeichert; die existierende Feldposition bleibt maÃŸgeblich.
+
+Die Geschwindigkeitskorrektur gemischter Kontakte respektiert die vorhandene
+skalare VorwÃ¤rtsgeschwindigkeit ziviler Schiffe. Kein zusÃ¤tzlicher
+lateraler Geschwindigkeitszustand wird angelegt oder gespeichert.
+
+Feldweite KontaktzustÃ¤ndigkeit referenziert ausschlieÃŸlich die lebenden
+nativen Kampfschiffe. PaaransprÃ¼che werden pro Engagement-Schritt auf der
+vorhandenen gemeinsamen Feldinstanz zurÃ¼ckgesetzt. Keine Save-Felder.
+
+Feldweite KontaktansprÃ¼che werden nur am expliziten Kampagnen-Schritt aktiviert.
+Standalone-Flotten ohne diese Schrittgrenze behalten ihre lokale Paarliste.
+ZerstÃ¶rte oder entkommene native Actor-IDs sperren veraltete Feldspiegel.
+
+Die native Flotten-Schrittfunktion delegiert die Hindernislisten an eine
+separate Abfrage. Einzelne Kontaktpartner werden ohne temporÃ¤re Vollkarte
+aufgelÃ¶st. UnverÃ¤nderte Schrittgrenzen und SpeicherzustÃ¤ndigkeiten.
+
+Miner und bewaffnete Feldschiffe nutzen denselben definitionsgebundenen
+TrÃ¼mmerkontakt-Adapter. Der gemeinsame FestkÃ¶rperfilter wird auch von
+Sicherheitsdrohnen verwendet. Keine neuen ZustÃ¤nde oder Save-Felder.
+
+Gemeinsame Kreis-Broadphase, Segmentprojektion und ZutrittsprÃ¼fung sind
+zustandslos. RegulÃ¤re bewaffnete FeldankÃ¼nfte nutzen dieselbe ZutrittsprÃ¼fung
+wie Miner und Berger; explizite Kampf-RÃ¼ckkehrposen bleiben erhalten.
+
+Statische FestkÃ¶rper werden nur innerhalb eines einzelnen Solver-Aufrufs
+rÃ¤umlich indiziert. Nach jeder Korrektur wird erneut gesucht, wobei die
+bisherige Eingabereihenfolge erhalten bleibt. Keine persistenten Indizes.
+
+Die Verkehrsrangfolge nutzt flÃ¼chtige Wartezeit-Buckets, keine neuen
+Save-Felder. Save-/Load-PrÃ¼fung umfasst die vorhandenen Checkpoint-Tests
+und einen realen Browser-Neustart. Die Feld-Kontaktliste wird nach
+jedem Engagement-Schritt neu gebunden.
+
+Bewegliche Schiffe am Ziel werden nur bei der geometrischen Routenplanung
+als vorÃ¼bergehende Belegung behandelt. Der tatsÃ¤chliche Bewegungsschritt
+prÃ¼ft weiterhin alle Kontakte. Keine Ã„nderung des Checkpointformats.
+
+### Gemeinsame Projektregeln (PR #408)
+
+Die gemeinsamen mathematischen, Handels-, Treibstoff- und Arbeiterfunktionen
+besitzen keinen unabhÃ¤ngigen Zustand. Vorhandene Cargo-, Markt-, Schiffs- und
+NPC-Checkpoints bleiben autoritativ; keine Ã„nderung des Save-Schemas.
+
+Die Zufallsgeneratoren bleiben pro Aufruf instanziiert; ihre bisherigen Seeds
+und Wiederherstellungsverfahren bleiben erhalten. Keine neuen persistenten Daten.
+
+Frachtraum bleibt im Spielerwirtschaftszustand und Komponentenbestand verankert.
+Gemeinsame KapazitÃ¤tsberechnung ist abgeleitet; keine neuen Checkpoint-Felder.
+
+Gemeinsame physische Ressourcentransfers speichern keinen separaten Zustand;
+nicht angenommene Mengen gehen in den bestehenden Reservepool zurÃ¼ck.
+
+TankkapazitÃ¤t und Verbrauch werden aus der aufgelÃ¶sten Schiffsdefinition
+abgeleitet; bestehende Tank- und Schadensdaten bleiben im bisherigen Checkpoint.
+
+Kampfaufbauten erhalten die nominelle RumpflÃ¤nge aus der Schiffsdefinition;
+diese wird wie der Ã¼brige Setup beim Laden neu abgeleitet, nicht gespeichert.
+
+Taktische Sensorparameter werden aus vorhandenen installierten Komponenten
+abgeleitet. Keine Ã„nderung der gespeicherten Sensor- oder Kontaktdaten.
+
+Gemeinsame Worker-Scanfortschritte und Arbeitsbedingungen verwenden weiterhin
+die existierenden lokalen Worker-Felder; keine neuen Checkpoint-Felder.
+
+PiratenzugehÃ¶rigkeit wird aus vorhandener Fraktions-ID oder Legacy-Markierung
+abgeleitet; Schutzgeld nutzt weiterhin das bestehende Fraktionsfeld.
+
+Schadensabsorption ist eine zustandslose Berechnung; Schild-, Rumpf- und
+SubsystemzustÃ¤nde bleiben in den bestehenden EigentÃ¼mern und Checkpoints.
+
+Simulationsschrittgrenzen bleiben unverÃ¤ndert (Kampf/Worker 0,08 s, lokale
+Physik 0,05 s, Sektor 0,25 s). NPC-Ersatzvorlagen werden tief kopiert;
+Wiederholungsaufrufe wÃ¤hrend laufender Erholung buchen keine weiteren Verluste.
+Keine neuen gespeicherten Felder.
+
+Die gemeinsamen NPC-Pose-Helfer erzeugen oder synchronisieren ausschlieÃŸlich
+Ansichten des bereits checkpointeten Sektor-NPC- und lokalen Worker-Zustands.
+Sie besitzen keine eigene verÃ¤nderliche Sammlung; die Position und der
+Geschwindigkeitsvektor bleiben den vorhandenen Checkpoint-EigentÃ¼mern zugeordnet.
+Der NPC-Salvage-Kontaktadapter delegiert an die bestehenden Schild- und
+BergungskontaktlÃ¶ser und besitzt ebenfalls keinen zusÃ¤tzlichen Save-Zustand.
+
+### Gemeinsame Kontaktphysik (F03, in Arbeit)
+
+Schiffs-Kontaktmasse wird aus vorhandener nominaler LÃ¤nge und Shield-Hardpoints
+abgeleitet; sie ist kein zusÃ¤tzlich gespeicherter Wert. Asteroiden- und
+Wrackmasse, Drift und Rotation bleiben bei den bereits checkpointeten
+Feld-/Bergungsbesitzern. Combat-FeldkÃ¶rper Ã¼bernehmen `routeBlocking` aus diesem
+Feldzustand; das optionale Feld ist eine Ableitung fÃ¼r den flÃ¼chtigen Combat-
+Snapshot. Historische Snapshots ohne dieses Feld bleiben Ã¼ber den bisherigen
+Kategoriefallback lesbar. Es entsteht keine zweite Save-AutoritÃ¤t und kein neues
+Career-Save-Feld.
+
+### Gemeinsame Flugphysik (F02)
+
+Die neuen NPC-Piraten-Helfer werten vorhandene Sektor-NPC- und Drohnenwerte aus:
+VerfÃ¼gbarkeitsprÃ¤dikate und FlugleistungsauflÃ¶sung besitzen keinen eigenen
+verÃ¤nderlichen Zustand oder Checkpoint. Flugposition, Vektor und ManÃ¶verzustand
+bleiben bei ihren bisherigen NPC-/Feld-Checkpoint-EigentÃ¼mern.
+
+### Gemeinsame Kampfprofile (F06)
+
+`ship-combat-profile.ts` leitet Kampfwerte aus vorhandenen Schiffsdefinitionen,
+Komponenten und Crew-FÃ¤higkeiten ab. Das Modul besitzt keine verÃ¤nderliche
+Laufzeit oder Checkpoint-AutoritÃ¤t. Der vorhandene Career-Combat-Checkpoint
+behÃ¤lt Schild-/HÃ¼llenzustand; Konfiguration wird beim Setup aus denselben
+gespeicherten Besitzern neu berechnet. Keine Ã„nderung des Save-Schemas.
+
+### Gemeinsame Navigation (F04)
+
+`local-space-route-flanks.ts` enthÃ¤lt zustandslose Geometrie- und
+Flankensuchfunktionen. Die berechneten Wegpunkte werden von den bestehenden
+Combat- und Feldschiff-Objekten gehalten; der neue Helfer erhÃ¤lt weder eine
+eigene Save-AutoritÃ¤t noch zusÃ¤tzliche Checkpoint-Felder. Bestehende
+`routeState`-Besitzer und deren Wiederherstellung bleiben unverÃ¤ndert.
+
+### 1v1-PvP-TestausrÃ¼stungen
+
+Die voreingestellten AusrÃ¼stungen fÃ¼r die beiden 1v1-PvP-Testschiffe sind
+flÃ¼chtige Duel-EntwÃ¼rfe aus dem Startbildschirm. Waffen, Minen und Komponenten
+werden fÃ¼r das jeweilige Duell konfiguriert; sie Ã¤ndern weder den Career-Snapshot
+noch die gespeicherte KarriereausrÃ¼stung. Es entstehen keine zusÃ¤tzlichen
+Checkpoint-Felder und keine Save-Migration.
+
+## F08 â€“ Gemeinsame lokale Arbeitsgeometrie (Teilschritt)
+
+`src/systems/local-space/local-space-work-geometry.ts` mit
+`workSurfaceDistance`, `workPointFromDirection` und `withinWorkRange` enthÃ¤lt
+zustandslose Geometrie fÃ¼r Arbeitspositionen. Spieler- und NPC-Mining sowie
+Spieler- und NPC-Bergung verwenden dieselbe Berechnung fÃ¼r OberflÃ¤chenabstand
+und ReichweitenprÃ¼fung. Zielradius, Standoff und Toleranz bleiben fachliche
+Parameter. Die Funktionen besitzen keinen eigenen Zustand; es gibt keine
+Ã„nderung am Career-Snapshot, an Checkpoints oder am Save-Schema. Der gemeinsame
+SchiffskÃ¶rper-Renderer unter `src/ui/ships/field-ship-sprite.ts` zeichnet nur
+Canvas-Pixel aus dem existierenden View-/Combat-Zustand und besitzt ebenfalls
+keinen persistierbaren Zustand. NPC-Salvage speichert den laufenden Scan als
+normierten Fortschritt weiter im vorhandenen NPC-Checkpoint. Die gemeinsame
+Inspektionsdauer Ã¤ndert die Restzeit laufender Scans beim Restore; der
+gespeicherte Arbeitsakkumulator behÃ¤lt seine bestehende EigentÃ¼merschaft und
+wird mit der aus aktuellem Schiff, Komponenten und Crew berechneten gemeinsamen
+Zyklusdauer fortgesetzt. Mining-NPC-Checkpoints bewahren ihren vorhandenen
+`miningAccumulator` ebenfalls unverÃ¤ndert; die verbleibende Arbeit lÃ¤uft nach
+Restore mit der Zyklusdauer aus dem aktuellen Mining-Modul, der Laserzahl und
+dem Crewfortschritt weiter. Save-Shape und PersistenzzustÃ¤ndigkeit bleiben
+gleich.
+
+Die lokale Spieler-Bergung bewahrt ihren laufenden Arbeitsauftrag nun Ã¼ber den
+Combat-Eintritt und die RÃ¼ckkehr innerhalb derselben aktiven Szene. Der
+Combat-Ownership-Schalter ist flÃ¼chtige Laufzeitsteuerung; es wurde kein
+zusÃ¤tzlicher Career-Checkpoint, Save-Feld oder Restore-Pfad eingefÃ¼hrt.
+
+## Flugkurskorrektur und Fluchtfeuer, 2026-11-29
+
+Der lokale Autopilot Ã¼bernimmt Zwischenwegpunkte im Vorbeiflug und behÃ¤lt den
+bereits checkpointeten physischen Schiffsimpuls. Der verbleibende Kurs wird nur
+aus der laufenden Route und Schiffsposition abgeleitet; dafÃ¼r entstehen weder
+neue gespeicherte Wegpunkt-/Fortschrittsfelder noch eine Ã„nderung am
+Career-Save-Schema. Die zivile Kursdarstellung ist ein View aus denselben
+flÃ¼chtigen Routendaten.
+
+Fliehende Combat-Schiffe verwenden die vorhandene Taktik- und Pose-AutoritÃ¤t.
+Feuerberechtigung nutzt die bestehenden Waffen-Cooldowns, Reichweiten, Winkel
+und SchussbahnprÃ¼fungen; es kommen keine gespeicherten Kampf- oder
+Checkpoint-Felder hinzu. Der industrielle Traktorwurf behÃ¤lt die bestehenden
+Schild- und Rollenbedingungen. Es gibt keine neue Schild- oder Wurf-Persistenz.
+
+## Globale Pause und PvP-Testkarten (PR #415)
+
+Der Pausenstatus ist flÃ¼chtige Controller-/UI-Laufzeitsteuerung und wird beim
+Neustart auf â€nicht pausiertâ€œ zurÃ¼ckgesetzt. Er verÃ¤ndert weder den Career-
+Snapshot noch Simulationswerte; wÃ¤hrend der Pause werden Simulationsschritte
+ausgelassen, Eingaben und Szenendarstellung bleiben aktiv. PvP-Kartenvorgaben
+sind flÃ¼chtige Test-Lobby-Auswahlen. Es entstehen keine neuen Speicherfelder,
+Checkpoints oder Save-Migrationen.
