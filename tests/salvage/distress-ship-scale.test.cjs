@@ -19,8 +19,10 @@ assert(
   'salvage scene must pass camera scale to distress ship sprite'
 );
 assert(
-  tow.includes('camera.scale(ship.nominalLengthMeters)'),
+  tow.includes('nominalLengthMeters: ship.nominalLengthMeters'),
   'towed ship must retain real ship scale under zoom'
 );
+assert(tow.includes('drawFieldShipSprite('));
+assert(tow.includes('projectFieldShipGeometry('));
 assert(!tow.includes('drawImage(image, -65'), 'towed ship must not use a fixed 130px sprite width');
 console.log('PASS distress and towed ship use nominal length at the current camera scale');

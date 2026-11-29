@@ -1066,6 +1066,11 @@ Distress-Schleppung und Combat-Greifhaken verwenden nun auch denselben
 Startstrichelung, Combat-Traktor-Glow und Fehlschuss-Effekt bleiben
 kontextbezogene Parameter.
 
+Das geschleppte Distress-Schiff verwendet jetzt ebenfalls `drawFieldShipSprite`
+und `projectFieldShipGeometry`. Sprite-Pivot, Hardpoint-Licht, nominaler Maßstab
+und Lade-Fallback entsprechen damit den Schiffen in Mining, Bergung und Combat;
+seine reduzierte Deckkraft bleibt erhalten.
+
 Der Lade-Fallback ist nun ebenfalls vereinheitlicht: Spieler- und
 NPC-Schiffkörper in Mining, Bergung und Combat beziehen `FIELD_SHIP_FALLBACK_COLOR`
 aus dem gemeinsamen Schiffsrenderer.

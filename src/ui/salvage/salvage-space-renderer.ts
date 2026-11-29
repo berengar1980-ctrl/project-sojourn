@@ -249,8 +249,15 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       );
     }
     const geometry = this.shipGeometry(width, height);
-    drawDistressTow(this.context, this.camera, this.model, width, height, geometry, (url) =>
-      this.ensureNpcImage(url)
+    drawDistressTow(
+      this.context,
+      this.camera,
+      this.model,
+      width,
+      height,
+      geometry,
+      this.shipLighting,
+      (url) => this.ensureNpcImage(url)
     );
     this.drawShip(geometry, timeSeconds);
   }

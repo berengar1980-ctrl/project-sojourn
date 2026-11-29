@@ -2362,3 +2362,6 @@ kommt jetzt aus einer gemeinsamen Farbkonstante.
 Distress-Schleppung und Combat-Greifhaken verwenden zusätzlich denselben
 Kabelpfad- und Hakenkopf-Renderer. Wrackschwung, Startstrichelung,
 Traktor-Glow und Fehlschuss-Effekt bleiben an den jeweiligen Kontext gebunden.
+Das geschleppte Schiff zeichnet seinen Rumpf jetzt ebenfalls mit dem
+gemeinsamen Feldschiff-Renderer samt Hardpoint-Pivot, Beleuchtung und Lade-
+Fallback; die reduzierte Deckkraft bleibt erhalten.

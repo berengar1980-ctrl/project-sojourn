@@ -78,6 +78,8 @@ const renderer = fs.readFileSync(
 const tetherVisual = fs.readFileSync(path.join(root, 'src/ui/ships/tether-visual.ts'), 'utf8');
 const controller = fs.readFileSync(path.join(root, 'src/app/game-controller-salvage.ts'), 'utf8');
 assert(renderer.includes('grapplingHooks'));
+assert(renderer.includes('drawFieldShipSprite('));
+assert(renderer.includes('projectFieldShipGeometry('));
 assert(renderer.includes('drawTetherLine('));
 assert(tetherVisual.includes('quadraticCurveTo'));
 const registry = fs.readFileSync(path.join(root, 'src/systems/ships/ship-registry.ts'), 'utf8');

@@ -3,6 +3,8 @@ import { getShipsByRole } from '../../systems/ships';
 import type { MapCamera } from '../map/map-camera';
 import { projectHardpoint, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import { drawGrappleHook, drawTetherLine } from '../ships/tether-visual';
+import { drawFieldShipSprite, projectFieldShipGeometry } from '../ships/field-ship-sprite';
+import type { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 
 export function drawDistressTow(
   context: CanvasRenderingContext2D,
@@ -11,6 +13,7 @@ export function drawDistressTow(
   width: number,
   height: number,
   geometry: ShipScreenGeometry,
+  lighting: ShipLightingRenderer,
   loadImage: (url: string) => HTMLImageElement
 ): void {
   const tow = model.distressTow;
@@ -24,18 +27,29 @@ export function drawDistressTow(
   const variants = getShipsByRole(role);
   const ship = variants[(event.fieldSeed >>> 0) % variants.length];
   const image = ship ? loadImage(ship.sprite.assetUrl) : null;
-  const shipWidth = ship ? camera.scale(ship.nominalLengthMeters) : 90;
-  const ratio = image?.naturalHeight ? image.naturalWidth / image.naturalHeight : 2;
   const wreckMounts = ship?.sprite.hardpoints;
+  const ratio =
+    wreckMounts && wreckMounts.sourceHeight > 0
+      ? wreckMounts.sourceWidth / wreckMounts.sourceHeight
+      : 2;
+  const towGeometry = ship
+    ? projectFieldShipGeometry(
+        camera,
+        {
+          position: tow.position,
+          nominalLengthMeters: ship.nominalLengthMeters,
+          spriteAspectRatio: ratio,
+          headingRadians: tow.headingRadians,
+        },
+        image,
+        width,
+        height
+      )
+    : null;
   const wreckHook = wreckMounts?.grapplingHooks?.[0];
   const attachment =
-    wreckMounts && wreckHook
-      ? projectHardpoint(wreckHook, wreckMounts, {
-          center: cargo,
-          width: shipWidth,
-          height: shipWidth / ratio,
-          angle: tow.headingRadians,
-        })
+    wreckMounts && wreckHook && towGeometry
+      ? projectHardpoint(wreckHook, wreckMounts, towGeometry)
       : cargo;
   const dx = attachment.x - anchor.x;
   const dy = attachment.y - anchor.y;
@@ -48,21 +62,19 @@ export function drawDistressTow(
     const tip = { x: anchor.x + dx * progress, y: anchor.y + dy * progress };
     drawGrappleHook(context, tip, Math.atan2(dy, dx), '#a5adb2');
   }
-  context.translate(cargo.x, cargo.y);
-  context.rotate(tow.headingRadians);
-  if (image?.complete && image.naturalWidth > 0 && ship) {
+  if (towGeometry && ship) {
+    context.save();
     context.globalAlpha = 0.88;
-    context.drawImage(
-      image,
-      -shipWidth / 2,
-      -shipWidth / (2 * ratio),
-      shipWidth,
-      shipWidth / ratio
-    );
+    drawFieldShipSprite(context, lighting, image, wreckMounts, towGeometry);
+    context.restore();
   } else {
+    context.save();
+    context.translate(cargo.x, cargo.y);
+    context.rotate(tow.headingRadians);
     context.strokeStyle = '#c6d4da';
     context.lineWidth = 3;
     context.strokeRect(-55, -20, 110, 40);
+    context.restore();
   }
   context.restore();
 }
