@@ -1074,3 +1074,10 @@ seine reduzierte Deckkraft bleibt erhalten.
 Der Lade-Fallback ist nun ebenfalls vereinheitlicht: Spieler- und
 NPC-Schiffkörper in Mining, Bergung und Combat beziehen `FIELD_SHIP_FALLBACK_COLOR`
 aus dem gemeinsamen Schiffsrenderer.
+
+NPC-Schiffe in Mining und Bergung verwenden jetzt zusätzlich
+`projectFieldShipGeometry`, wie Spieler- und geschleppte Schiffe. Dadurch
+kommen Bildschirmposition, Maßstab, Heading und Seitenverhältnis aus demselben
+Pfad; bei geladenem Sprite gilt dessen tatsächliches Seitenverhältnis, während
+des Ladens bleibt das View-Model-Seitenverhältnis der Fallback. Die vorherige
+NPC-Sonderberechnung ist entfernt.

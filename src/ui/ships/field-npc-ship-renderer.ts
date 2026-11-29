@@ -3,7 +3,11 @@ import type { StrategicCombatantSnapshot } from '../../systems/combat/strategic-
 import type { PvPMapCamera } from '../combat/pvp-map-camera';
 import { drawEmbeddedCombatShipTelemetry } from '../combat/embedded-combat-ship-telemetry';
 import { drawFieldNpcThrusters } from '../combat/embedded-combat-thrusters';
-import { drawFieldShipSprite, FIELD_SHIP_FALLBACK_COLOR } from './field-ship-sprite';
+import {
+  drawFieldShipSprite,
+  FIELD_SHIP_FALLBACK_COLOR,
+  projectFieldShipGeometry,
+} from './field-ship-sprite';
 import { type FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import type { ShipEngineEffectsRenderer } from './ship-engine-effects-renderer';
 import type { ShieldImpactRenderer } from './shield-impact-renderer';
@@ -41,14 +45,8 @@ export function drawFieldNpcShipBase(
   display: FleetDisplayPreferences,
   kind: 'mining' | 'salvage'
 ): FieldNpcShipRenderResult {
-  const point = camera.worldToScreen(npc.position, width, height);
-  const shipWidth = camera.scale(npc.nominalLengthMeters);
-  const geometry = {
-    center: point,
-    width: shipWidth,
-    height: shipWidth / npc.spriteAspectRatio,
-    angle: npc.headingRadians,
-  };
+  const geometry = projectFieldShipGeometry(camera, npc, image, width, height);
+  const point = geometry.center;
   drawFieldNpcThrusters(
     context,
     npc.hardpoints,

@@ -2362,6 +2362,11 @@ kommt jetzt aus einer gemeinsamen Farbkonstante.
 Distress-Schleppung und Combat-Greifhaken verwenden zusätzlich denselben
 Kabelpfad- und Hakenkopf-Renderer. Wrackschwung, Startstrichelung,
 Traktor-Glow und Fehlschuss-Effekt bleiben an den jeweiligen Kontext gebunden.
+
+NPC-Schiffe in Mining und Bergung verwenden nun auch `projectFieldShipGeometry`
+statt einer lokalen Größen- und Positionsberechnung. Bei geladenen Sprites
+stimmt dadurch das Seitenverhältnis mit Spieler- und Combat-Schiffen überein;
+der deklarierte View-Model-Wert bleibt der Lade-Fallback.
 Das geschleppte Schiff zeichnet seinen Rumpf jetzt ebenfalls mit dem
 gemeinsamen Feldschiff-Renderer samt Hardpoint-Pivot, Beleuchtung und Lade-
 Fallback; die reduzierte Deckkraft bleibt erhalten.
