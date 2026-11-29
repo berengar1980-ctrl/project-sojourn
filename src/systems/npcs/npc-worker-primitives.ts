@@ -33,9 +33,14 @@ interface WorkerScanState extends PhysicalShipState {
   scanProgress: number;
 }
 
-export function advanceWorkerScan(ship: WorkerScanState, dt: number): boolean {
-  ship.velocity = { x: 0, y: 0 };
-  ship.scanProgress = Math.min(1, ship.scanProgress + dt / WORKER_SCAN_SECONDS);
+export function advanceWorkerScan(
+  ship: WorkerScanState,
+  dt: number,
+  durationSeconds = WORKER_SCAN_SECONDS,
+  preserveVelocity = false
+): boolean {
+  if (!preserveVelocity) ship.velocity = { x: 0, y: 0 };
+  ship.scanProgress = Math.min(1, ship.scanProgress + dt / Math.max(0.05, durationSeconds));
   return ship.scanProgress >= 1;
 }
 

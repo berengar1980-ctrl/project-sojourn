@@ -13,6 +13,17 @@ const localSalvage = loadStandaloneTypeScriptModule(
   root,
   'src/systems/npcs/npc-local-salvage-service.ts'
 );
+const workerHelpers = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/npcs/npc-local-salvage-helpers.ts'
+);
+const npcUpgrades = loadStandaloneTypeScriptModule(root, 'src/systems/npcs/npc-upgrade-service.ts');
+const shipRegistry = loadStandaloneTypeScriptModule(root, 'src/systems/ships/ship-registry.ts');
+const shipRuntime = loadStandaloneTypeScriptModule(root, 'src/systems/ships/ship-runtime.ts');
+const salvageProgress = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/salvage/salvage-operation-progress.ts'
+);
 
 function salvager(id, preference) {
   return {
@@ -78,6 +89,13 @@ function field() {
 
 {
   const npc = salvager('salvager-lifecycle', 'safe');
+  const shipDefinition = shipRegistry.getShipDefinition(npc.shipId);
+  assert(shipDefinition);
+  const installed = npcUpgrades.ensureNpcInstalledComponents(npc);
+  const setup = shipRuntime.resolveShipRuntimeSetup(shipDefinition, { installed }).salvage;
+  const crewSkill = workerHelpers.salvageWorkerCrewSkill(npc);
+  const expectedCycle = salvageProgress.salvageWorkCycleSeconds(setup.cycleSeconds, crewSkill);
+  assert.equal(workerHelpers.salvageWorkerCycleSeconds(npc), expectedCycle);
   const restingNpc = {
     ...salvager('salvager-resting', 'safe'),
     autonomy: {
@@ -89,11 +107,13 @@ function field() {
   };
   const salvageField = field();
   let departed = false;
+  let firstRequestedAmount = null;
   const service = localSalvage.createNpcLocalSalvageService({
     locationId: 'wreck-field',
     field: salvageField,
     salvagers: [npc, restingNpc],
     recover: (worker, resourceId, requested) => {
+      firstRequestedAmount ??= requested;
       const used = Object.values(worker.cargo).reduce((sum, value) => sum + value, 0);
       const accepted = Math.min(requested, worker.cargoCapacity - used);
       worker.cargo[resourceId] = (worker.cargo[resourceId] ?? 0) + accepted;
@@ -119,11 +139,21 @@ function field() {
 
   let sawApproach = false;
   let sawScan = false;
+  let scanSeconds = 0;
+  let salvageWorkSeconds = 0;
+  let firstRecoverySeconds = null;
   let sawSalvage = false;
   let sawExit = false;
   for (let step = 0; step < 12000 && !departed; step += 1) {
+    const scanningBeforeTick = service.ships[0]?.phase === 'scanning';
+    const salvagingBeforeTick = service.ships[0]?.phase === 'salvaging';
     service.tick(0.08);
+    if (scanningBeforeTick) scanSeconds += 0.08;
+    if (salvagingBeforeTick && firstRecoverySeconds === null) salvageWorkSeconds += 0.08;
     const ship = service.ships[0];
+    if (firstRecoverySeconds === null && salvageField.wrecks[0].resources[0].remainingAmount < 80) {
+      firstRecoverySeconds = salvageWorkSeconds;
+    }
     if (!ship) continue;
     if (ship.phase === 'approaching') sawApproach = true;
     if (ship.phase === 'scanning' && ship.scanProgress > 0) sawScan = true;
@@ -133,6 +163,19 @@ function field() {
 
   assert(sawApproach);
   assert(sawScan, 'NPC salvager must scan a wreck before stripping it');
+  assert(
+    Math.abs(scanSeconds - 2.8) <= 0.08,
+    'NPC salvage inspection must use the same 2.8-second scan as the player'
+  );
+  assert(
+    firstRecoverySeconds !== null && Math.abs(firstRecoverySeconds - expectedCycle) <= 0.08,
+    'NPC salvage must use the same equipment and crew cycle time as the player'
+  );
+  assert.equal(
+    firstRequestedAmount,
+    workerHelpers.recoveryAmount(npc, salvageField.wrecks[0]),
+    'NPC yield must use its installed equipment and salvage crew'
+  );
   assert(sawSalvage);
   assert(sawExit);
   assert(departed, 'full NPC salvager must hand back to sector travel after leaving');
@@ -145,6 +188,56 @@ function field() {
     salvageField.wrecks[0].resources.reduce((sum, entry) => sum + entry.remainingAmount, 0) < 120,
     'NPC salvage must deplete the same visible wreck resources'
   );
+}
+
+{
+  const npc = salvager('salvager-drifting-work-point', 'safe');
+  const salvageField = field();
+  const service = localSalvage.createNpcLocalSalvageService({
+    locationId: 'wreck-field',
+    field: salvageField,
+    salvagers: [npc],
+    resolveLocalCollisions: false,
+    recover: () => 0,
+    depart: () => false,
+  });
+  for (let step = 0; step < 5000 && service.ships[0]?.phase !== 'scanning'; step += 1) {
+    service.tick(0.08);
+  }
+  const worker = service.ships[0];
+  assert.equal(worker?.phase, 'scanning', 'NPC must reach work range before inspecting');
+  const progressBeforeDrift = worker.scanProgress;
+  const originalWreckPosition = { ...salvageField.wrecks[0].position };
+  salvageField.wrecks[0].position = {
+    x: worker.position.x < 500 ? 850 : 150,
+    y: worker.position.y < 400 ? 650 : 150,
+  };
+  service.tick(0.08);
+  assert.equal(
+    worker.scanProgress,
+    progressBeforeDrift,
+    'inspection pauses while the NPC is outside the moving wreck work range'
+  );
+  assert(
+    Math.hypot(worker.velocity.x, worker.velocity.y) > 0,
+    'NPC uses powered flight to follow the wreck instead of snapping its velocity to zero'
+  );
+  salvageField.wrecks[0].position = originalWreckPosition;
+  for (let step = 0; step < 500 && worker.phase !== 'salvaging'; step += 1) service.tick(0.08);
+  assert.equal(
+    salvageField.wrecks[0].inspected,
+    true,
+    'inspection resumes after work range is restored'
+  );
+  assert.equal(worker.phase, 'salvaging');
+  const workBeforeDrift = worker.workAccumulator;
+  salvageField.wrecks[0].position = {
+    x: worker.position.x < 500 ? 850 : 150,
+    y: worker.position.y < 400 ? 650 : 150,
+  };
+  service.tick(0.08);
+  assert.equal(worker.salvageActive, false, 'salvage beam stops outside physical work range');
+  assert.equal(worker.workAccumulator, workBeforeDrift, 'resource cycle pauses outside work range');
 }
 
 const minerSource = readModuleSource(root, 'src/systems/npcs/npc-local-mining-service.ts');

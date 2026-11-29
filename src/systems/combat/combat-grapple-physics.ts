@@ -1,5 +1,12 @@
 import type { CombatGrapple, MutableCombatant } from './strategic-combat-types';
 import { shipContact } from './combat-ship-contact-geometry';
+import {
+  projectTetherRadialVelocity,
+  relativeSpeed,
+  relativeVelocity,
+  tetherAxis,
+} from '../../core/tether-geometry';
+import { evaluateTetherConstraint } from '../../core/tether-constraint';
 
 const DOCKING_CLEARANCE = 4;
 
@@ -13,11 +20,7 @@ export function canDockGrappledShips(
   const contact = shipContact(source, target);
   const separation = contact.distance;
   const couplingRange = contact.required + DOCKING_CLEARANCE;
-  const relativeSpeed = Math.hypot(
-    source.velocity.x - target.velocity.x,
-    source.velocity.y - target.velocity.y
-  );
-  return separation <= couplingRange && relativeSpeed <= 22;
+  return separation <= couplingRange && relativeSpeed(source.velocity, target.velocity) <= 22;
 }
 const WINCH_REEL_METERS_PER_SECOND = 84;
 const TRACTOR_REEL_BONUS = 76;
@@ -34,11 +37,9 @@ export function advanceCombatGrappleTether(
 ): CombatGrapple {
   if (!grapple.success || !grapple.resolved || deltaSeconds <= 0) return grapple;
 
-  const dx = target.position.x - source.position.x;
-  const dy = target.position.y - source.position.y;
-  const separation = Math.max(0.001, Math.hypot(dx, dy));
-  const normalX = dx / separation;
-  const normalY = dy / separation;
+  const tether = tetherAxis(source.position, target.position);
+  const separation = tether.distance;
+  const { x: normalX, y: normalY } = tether.normal;
   const tractorAssisted =
     source.hullHp > 0 &&
     source.subsystems.tractor > 0 &&
@@ -52,12 +53,14 @@ export function advanceCombatGrappleTether(
     grapple.ropeLength - reelRate * deltaSeconds
   );
 
-  const separatingSpeed =
-    (target.velocity.x - source.velocity.x) * normalX +
-    (target.velocity.y - source.velocity.y) * normalY;
-  const stretched = Math.max(0, separation - ropeLength);
-  const tension =
-    stretched > 0 ? Math.min(130, stretched * 0.9 + Math.max(0, separatingSpeed) * 1.3) : 0;
+  const relativeMotion = relativeVelocity(source.velocity, target.velocity);
+  const separatingSpeed = projectTetherRadialVelocity(relativeMotion, tether);
+  const { extension: stretched, force: tension } = evaluateTetherConstraint(
+    separation,
+    ropeLength,
+    separatingSpeed,
+    { stiffness: 0.9, damping: 1.3, maximumForce: 130, velocityPolicy: 'separation-only' }
+  );
 
   if (stretched > 0) {
     // A taut rope cannot be longer than the length reached by the winch.
@@ -84,8 +87,8 @@ export function advanceCombatGrappleTether(
   // teleportation or destroying the pair's shared center-of-mass velocity.
   if (separation < contact.required + 42) {
     const smoothing = Math.min(0.22, deltaSeconds * 2.8);
-    const diffX = (target.velocity.x - source.velocity.x) * smoothing * 0.5;
-    const diffY = (target.velocity.y - source.velocity.y) * smoothing * 0.5;
+    const diffX = relativeMotion.x * smoothing * 0.5;
+    const diffY = relativeMotion.y * smoothing * 0.5;
     source.velocity.x += diffX;
     source.velocity.y += diffY;
     target.velocity.x -= diffX;

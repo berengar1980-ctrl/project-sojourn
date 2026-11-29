@@ -9,6 +9,10 @@ const localMining = loadStandaloneTypeScriptModule(
   root,
   'src/systems/npcs/npc-local-mining-service.ts'
 );
+const miningHelpers = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/npcs/npc-local-mining-helpers.ts'
+);
 
 const { seededLocalGate } = loadStandaloneTypeScriptModule(root, 'src/core/local-space-exit.ts');
 
@@ -70,6 +74,10 @@ const asteroid = {
 };
 
 let departed = false;
+let elapsedSeconds = 0;
+let miningStartedAt = null;
+let firstMiningCycleAt = null;
+const miningRequests = [];
 const restingMiner = {
   ...miner,
   id: 'npc-miner-resting',
@@ -90,6 +98,8 @@ const service = localMining.createNpcLocalMiningService({
   miners: [miner, restingMiner],
   getAsteroids: () => [asteroid],
   mine: (npc, resourceId, requested) => {
+    miningRequests.push(requested);
+    if (firstMiningCycleAt === null) firstMiningCycleAt = elapsedSeconds + 0.08;
     const free =
       npc.cargoCapacity - Object.values(npc.cargo).reduce((sum, value) => sum + value, 0);
     const accepted = Math.min(requested, free);
@@ -137,8 +147,10 @@ for (let step = 0; step < 10000 && !departed; step += 1) {
   } else {
     service.tick(0.08);
   }
+  elapsedSeconds += 0.08;
   const ship = service.ships[0];
   if (!ship) continue;
+  if (ship.phase === 'mining' && miningStartedAt === null) miningStartedAt = elapsedSeconds;
   if (ship.phase === 'approaching') sawFlight = true;
   if (ship.phase === 'scanning' && ship.scanProgress > 0) sawScan = true;
   if (ship.phase === 'mining' && ship.laserActive) sawMining = true;
@@ -156,6 +168,13 @@ assert.equal(
   'exited miner must disappear only after crossing the boundary'
 );
 assert.equal(miner.cargo.ferrite, 20, 'local mining must fill the NPC cargo completely');
+assert.equal(miningRequests[0], miningHelpers.miningWorkerYieldAmount(miner));
+assert(miningStartedAt !== null && firstMiningCycleAt !== null);
+const expectedMiningCycle = miningHelpers.miningWorkerCycleSeconds(miner);
+assert(
+  Math.abs(firstMiningCycleAt - miningStartedAt - expectedMiningCycle) <= 0.08,
+  'the first NPC ore cycle must use its installed mining components and crew skill'
+);
 assert(
   asteroid.deposits[0].oreRemaining < 100,
   'local NPC mining must deplete the visible asteroid'

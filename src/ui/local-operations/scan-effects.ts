@@ -1,3 +1,5 @@
+import type { MapCamera } from '../map/map-camera';
+
 /** The same sensor visualization is used across every local operation map. */
 export function drawWideAreaScan(
   context: CanvasRenderingContext2D,
@@ -71,22 +73,21 @@ export function drawTargetDetailScan(
   context.restore();
 }
 
-export function drawNpcMinerScan(
+export function drawTargetDetailScanAtWorld(
   context: CanvasRenderingContext2D,
-  target: { x: number; y: number },
+  camera: Pick<MapCamera, 'worldToScreen' | 'scale'>,
+  target: { readonly x: number; readonly y: number },
+  worldRadius: number,
+  width: number,
+  height: number,
   progress: number,
   timeSeconds: number
 ): void {
-  const radius = 10 + progress * 28;
-  context.save();
-  context.strokeStyle = `rgba(116, 235, 248, ${0.52 + Math.sin(timeSeconds * 10) * 0.16})`;
-  context.lineWidth = 1.2;
-  context.beginPath();
-  context.arc(target.x, target.y, radius, 0, Math.PI * 2);
-  context.stroke();
-  // A scan is an expanding pulse at the rock, not a permanent blue tow line.
-  context.beginPath();
-  context.arc(target.x, target.y, radius * 0.48, 0, Math.PI * 2);
-  context.stroke();
-  context.restore();
+  drawTargetDetailScan(
+    context,
+    camera.worldToScreen(target, width, height),
+    Math.max(14, camera.scale(worldRadius) + 9),
+    progress,
+    timeSeconds
+  );
 }

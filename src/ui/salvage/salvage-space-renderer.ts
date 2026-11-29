@@ -1,5 +1,5 @@
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
-import { centerSalvageCamera } from './salvage-camera-centering';
+import { centerLocalFieldCamera } from '../map/local-field-camera-centering';
 import { FleetNativeCombatRenderer } from '../combat/fleet-native-combat-renderer';
 import { pickNearestHitArea } from './salvage-hit-test';
 import { drawPlayerSalvageWorkEffect } from './salvage-work-effect-renderer';
@@ -16,13 +16,15 @@ import type {
 } from '../../features/salvage/salvage-space-view-model';
 import { drawDistressScanEffect, drawDistressShipSprite } from './salvage-distress-scan-effect';
 import { drawDistressTow } from './distress-tow-renderer';
-import { drawTargetDetailScan, drawWideAreaScan } from '../local-operations/scan-effects';
+import { drawTargetDetailScanAtWorld, drawWideAreaScan } from '../local-operations/scan-effects';
+import { salvageWorkInRange } from '../../systems/salvage/salvage-work-navigation';
 import { drawFieldPlayerThrusters } from '../combat/embedded-combat-thrusters';
 import { type ScreenPoint } from '../map/map-camera';
 import { PvPMapCamera } from '../combat/pvp-map-camera';
 import { ShieldImpactRenderer } from '../ships/shield-impact-renderer';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
-import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { drawFieldShipSprite, projectFieldShipGeometry } from '../ships/field-ship-sprite';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import { SpaceBackgroundRenderer } from '../space/space-background-renderer';
@@ -119,7 +121,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
     this.camera.setViewDimensions(rect.width, rect.height);
     if (!this.hasFitted) {
-      centerSalvageCamera(this.camera, this.model.ship.position, rect.width, rect.height);
+      centerLocalFieldCamera(this.camera, this.model.ship.position, rect.width, rect.height);
       this.hasFitted = true;
     }
     this.ensureShipImage(this.model.ship.spriteUrl);
@@ -248,8 +250,15 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       );
     }
     const geometry = this.shipGeometry(width, height);
-    drawDistressTow(this.context, this.camera, this.model, width, height, geometry, (url) =>
-      this.ensureNpcImage(url)
+    drawDistressTow(
+      this.context,
+      this.camera,
+      this.model,
+      width,
+      height,
+      geometry,
+      this.shipLighting,
+      (url) => this.ensureNpcImage(url)
     );
     this.drawShip(geometry, timeSeconds);
   }
@@ -384,11 +393,14 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
   protected drawPlayerScanCone(width: number, height: number, timeSeconds: number): void {
     if (this.model.phase !== 'inspecting') return;
     const wreck = this.model.wrecks.find((entry) => entry.isWorkTarget);
-    if (!wreck) return;
-    drawTargetDetailScan(
+    if (!wreck || !salvageWorkInRange(this.model.ship.position, wreck)) return;
+    drawTargetDetailScanAtWorld(
       this.context,
-      this.camera.worldToScreen(wreck.position, width, height),
-      Math.max(14, this.camera.scale(wreck.radius) + 9),
+      this.camera,
+      wreck.position,
+      wreck.radius,
+      width,
+      height,
       Math.max(0, Math.min(1, this.model.operationProgress ?? 0)),
       timeSeconds
     );
@@ -421,18 +433,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     this.context.restore();
   }
   protected shipGeometry(width: number, height: number): ShipScreenGeometry {
-    const center = this.camera.worldToScreen(this.model.ship.position, width, height);
-    const shipWidth = this.camera.scale(this.model.ship.nominalLengthMeters);
-    const aspectRatio =
-      this.shipImage.complete && this.shipImage.naturalHeight > 0
-        ? this.shipImage.naturalWidth / this.shipImage.naturalHeight
-        : this.model.ship.spriteAspectRatio;
-    return {
-      center,
-      width: shipWidth,
-      height: shipWidth / aspectRatio,
-      angle: this.model.ship.headingRadians,
-    };
+    return projectFieldShipGeometry(this.camera, this.model.ship, this.shipImage, width, height);
   }
   protected drawShip(geometry: ShipScreenGeometry, timeSeconds: number): void {
     const source = this.model.ship.hardpoints;
@@ -450,23 +451,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
         'salvage'
       );
     drawThrusters('below');
-    this.context.save();
-    this.context.translate(geometry.center.x, geometry.center.y);
-    this.context.rotate(geometry.angle);
-    if (this.shipImage.complete && this.shipImage.naturalWidth > 0) {
-      const offset = spriteDrawOffset(source, geometry);
-      this.shipLighting.draw(this.context, {
-        image: this.shipImage,
-        width: geometry.width,
-        height: geometry.height,
-        angle: geometry.angle,
-        light: { x: -0.72, y: -0.56 },
-        offsetX: offset.x,
-        offsetY: offset.y,
-        directionalStrength: 2.05,
-      });
-    }
-    this.context.restore();
+    drawFieldShipSprite(this.context, this.shipLighting, this.shipImage, source, geometry);
     drawThrusters('above');
     this.shieldImpacts.draw(
       this.context,

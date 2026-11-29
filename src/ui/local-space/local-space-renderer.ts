@@ -14,12 +14,14 @@ import type {
 } from '../../features/local-space/local-space-view-model';
 import { drawFieldPlayerThrusters } from '../combat/embedded-combat-thrusters';
 import { type ScreenPoint } from '../map/map-camera';
+import { centerLocalFieldCamera } from '../map/local-field-camera-centering';
 import { PvPMapCamera } from '../combat/pvp-map-camera';
 import { drawLocalSpaceExitGate } from '../map/local-space-exit-gate';
 import { ShieldImpactRenderer } from '../ships/shield-impact-renderer';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
 import { ShipHardpointDebugRenderer } from '../ships/ship-hardpoint-debug-renderer';
-import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { drawFieldShipSprite, projectFieldShipGeometry } from '../ships/field-ship-sprite';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
@@ -149,7 +151,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
 
     this.camera.setViewDimensions(rect.width, rect.height);
     if (!this.hasFitted) {
-      this.camera.fit(rect.width, rect.height);
+      centerLocalFieldCamera(this.camera, this.model.ship.position, rect.width, rect.height);
       this.hasFitted = true;
     }
 
@@ -432,19 +434,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     this.context.restore();
   }
   protected shipGeometry(width: number, height: number): ShipScreenGeometry {
-    const center = this.camera.worldToScreen(this.model.ship.position, width, height);
-    const shipWidth = this.camera.scale(this.model.ship.nominalLengthMeters);
-    const aspectRatio =
-      this.shipImage.complete && this.shipImage.naturalHeight > 0
-        ? this.shipImage.naturalWidth / this.shipImage.naturalHeight
-        : this.model.ship.spriteAspectRatio;
-
-    return {
-      center,
-      width: shipWidth,
-      height: shipWidth / aspectRatio,
-      angle: this.model.ship.headingRadians,
-    };
+    return projectFieldShipGeometry(this.camera, this.model.ship, this.shipImage, width, height);
   }
   protected drawShip(geometry: ShipScreenGeometry, timeSeconds: number): void {
     const source = this.model.ship.hardpoints;
@@ -462,24 +452,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
         'mining'
       );
     drawThrusters('below');
-    this.context.save();
-    this.context.translate(geometry.center.x, geometry.center.y);
-    this.context.rotate(geometry.angle);
-    if (this.shipImage.complete && this.shipImage.naturalWidth > 0) {
-      const offset = spriteDrawOffset(source, geometry);
-      this.shipLighting.draw(this.context, {
-        image: this.shipImage,
-        width: geometry.width,
-        height: geometry.height,
-        angle: geometry.angle,
-        light: { x: -0.72, y: -0.56 },
-        offsetX: offset.x,
-        offsetY: offset.y,
-        directionalStrength: 2.05,
-      });
-    }
-
-    this.context.restore();
+    drawFieldShipSprite(this.context, this.shipLighting, this.shipImage, source, geometry);
     drawThrusters('above');
 
     this.shieldImpacts.draw(

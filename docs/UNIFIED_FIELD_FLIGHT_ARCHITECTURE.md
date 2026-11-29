@@ -385,7 +385,7 @@ Checkpoint und Restore mit bestehender Persistenzarchitektur.
 
 ### F08 – Lokale Arbeit, Traktor, Andocken und Darstellung
 
-- [ ] F08 Gemeinsame lokale Arbeit und Darstellung
+- [x] F08 Gemeinsame lokale Arbeit und Darstellung
 
 Mining und Bergung: Spieler/NPC teilen physische Anfahrt, Scanzeit und
 Reichweiten, Arbeitsposition, Stationshaltung, Werkzeug-/Crew-Berechnung,
@@ -545,6 +545,12 @@ Verhaltenstests und Architektur-Tests sind zwingend.
 - F07 ci: Quality Gate Run 1990 (`46178599268`) und Career Browser Restart Smoke Run 1205 (`46178599193`) auf PR-Head `f068d3bb2d5d42bcdbcfc2514200d5b250e1dfe0` beide erfolgreich. Das Gate bestand Format, Lint, TypeScript, Abhängigkeits-/Persistenzprüfungen, vollständige Testsuite, Drei-Tage-Wirtschaftssmoke und Produktionsbuild. Lokales `npm run check` bestand ebenfalls mit 412/412 Tests; Browser-Smoke prüfte Speichern, Neustart und Fortsetzen.
 - F07 loc: gegenüber F07-Basis `cb8c37b6f4a1dc2879175171ce08e379ecf85e6f`: 176 `src/`-Zeilen hinzugefügt, 51 entfernt, netto +125. Der Zuwachs liegt im entkoppelten Combat-Snapshot, den aktuellen Schild-/Hüllenzuständen und expliziten Owner-Brücken; doppelte Step-Claims und abweichende Zustandsübergaben entfallen.
 - F07 parity: aktive Mining- und Bergungskämpfe sowie Hintergrund- und Parallelduelle teilen Feldkörper und Step-Grenze. Ist-Zustände und Maximal-Kapazitäten bleiben getrennt, zerstörte/geworfene Kampfwracks bleiben entfernt, und der Career-Spielstand erhält bestehende Ressourcen und IDs ohne Schemaänderung.
+- F08 code: `salvage-local-space-service.ts` pausiert die Salvage-Arbeitsphase während Combat, bewahrt den Arbeitsfortschritt und plant nach Combat-Ende den Anflug neu; `salvage-work-navigation.ts` bestimmt das gültige Wiederaufnahmeziel.
+- F08 removed: der Combat-Pose-Abgleich verwirft aktive Bergungsaufträge nicht mehr durch `finishIdle()`; ein transienter Ownership-Flag verhindert, dass der lokale Salvage-Tick während Combat die Combat-Pose überschreibt.
+- F08 test: `tests/salvage/salvage-local-space-loop.test.cjs` prüft pausierten Arbeitsfortschritt und erfolgreiche Fortsetzung bis zur Bergung; `tests/salvage/salvage-combat-field-return.test.cjs` prüft den Combat-Rückweg und Wrackkontinuität.
+- F08 ci: Kein neuer GitHub-Workflow gestartet; lokales `npm run check:quick` bestand mit 417/417 Tests und `npm run build` war erfolgreich.
+- F08 loc: Gegen `origin/main` umfasst der F08-Branch 1.553 hinzugefügte und 730 entfernte `src/`-Zeilen, netto +823; darin gemeinsame Salvage-/Mining-Geometrie, Bewegung, Combat-Kontinuität und Produktionsdarstellungsadapter.
+- F08 parity: Salvage-Aufträge behalten Phase und Teilfortschritt bei einem Combat-Wechsel; die Rückkehr übernimmt die Combat-Pose und routet den Spieler zurück zum gültigen Arbeitsziel, ohne Save-Schema oder Persistenzautorität zu ändern.
 
 ## Arbeitslog und Übergabe an neue Chats
 
@@ -886,3 +892,234 @@ Weiterhin gelten `docs/ARCHITECTURE.md`, `docs/COMBAT_AI_TARGET_ARCHITECTURE.md`
 `docs/CAREER_PERSISTENCE.md`, `docs/SOJOURN_FEATURE_PARITY.md` und AGENTS.md.
 Bei Konflikten zwischen alter Feature-Parität und diesem Auftrag die
 konkrete Differenz dokumentieren, nicht verdeckt alte Unterschiede bewahren.
+
+#### F08-Implementierungsstand (Teilschritt, 2026-11-28)
+
+Spieler- und NPC-Mining sowie Spieler- und NPC-Bergung delegieren ihre lokalen
+Arbeitsabstände und Zielpunkte an `workSurfaceDistance`,
+`workPointFromDirection` und `withinWorkRange` in
+`local-space-work-geometry.ts`. Der Navigationsplaner verwendet dieselben
+Arbeitsdistanz- und Anflugpunktfunktionen. Die bestehenden Radius-, Standoff- und
+Diagnose-Toleranzwerte bleiben erhalten. Das beseitigt doppelte
+Geometrieformeln. Für die Darstellung verwenden normales lokales Spiel und
+Combat nun denselben `drawFieldShipSprite`-Pfad für Schiffskörper, Licht,
+Hardpoint-Offset und den Sprite-Lade-Fallback. NPC- und Spielerschiffe im
+normalen Feld sowie native Combat-Schiffe delegieren an diesen Renderer;
+Kampfzustands-Alpha, Thruster, Schilde, Schadensfeedback und Szenen-Overlays
+bleiben getrennte Darstellungsparameter. `tests/ui/field-combat-ship-sprite-parity.test.cjs`
+vergleicht die Zeichenaufrufe für geladenen Sprite und Lade-Fallback. Damit ist eine weitere konkrete
+Körperdarstellungs-Doppelung entfernt, aber die Darstellung insgesamt noch
+nicht abgenommen. Der F08-Haken bleibt offen, bis Leistung, Zug-/Schlepp-
+Constraints, Scan-/Arbeits-Effekte, Zoom und alle betroffenen Szenen
+einschließlich Combat und normalem lokalem Spiel verglichen sind.
+
+F08-Fortsetzung, 28.11.2026, Branch `refactor/unified-field-flight-f08`, PR #413:
+Der erste Quality-Gate-Lauf auf PR-Head `695d1919` schlug beim bestehenden
+Architekturtest fehl, weil `local-space-navigation.ts` durch die neuen Helfer
+über 500 Zeilen wuchs; die übrigen 411 Tests bestanden. Die Geometrie liegt nun
+in `local-space-work-geometry.ts`, im Navigationsmodul verbleiben 473 Zeilen.
+Zusätzlich verwenden lokale Spieler-/NPC-Schiffe und native Combat-Schiffe
+`drawFieldShipSprite` für Sprite, Pivot-Offset, Beleuchtung und Lade-Fallback.
+`tests/ui/field-combat-ship-sprite-parity.test.cjs` vergleicht beide echten
+Zeichenaufrufe; vorhandene Rendering-Verträge wurden auf den neuen gemeinsamen
+Eigentümer umgestellt. Arbeits- und Kampf-Overlays bleiben getrennte Policies.
+Quellenänderung dieses Teilschritts: 64 Zeilen hinzugefügt, 91 entfernt,
+netto -27 `src/`-Zeilen. Lokal bestanden `npm run check:quick` mit 413/413
+Tests und `npm run build`; `git diff --check` ist sauber. Der Build meldet die
+bereits bestehende Vite-Warnung zum 1,22-MB-Bundle. Die CI-Prüfung des
+aktualisierten PR-Heads steht noch aus. Nächster Schritt: CI auf dem neuen Head,
+danach Arbeitszyklen/Leistung und Zug-/Schlepp-Constraints untersuchen.
+
+Fortsetzung derselben F08-Arbeitslinie: Mining-Scans behalten die gemeinsame
+5-s-Dauer für Spieler und NPC. Wrackinspektionen verwenden nun auch auf dem
+NPC-Salvage-Pfad dieselbe `INSPECTION_SECONDS`-Regel (2,8 s) wie der Spieler;
+die separate 3-s-Distress-Diagnose bleibt eine eigene Missionsregel. Die
+Produktionspfade werden in `tests/salvage/real-salvager-action.test.cjs` und
+`tests/salvage/npc-salvage-traffic.test.cjs` zeitlich verglichen. Beide Tests
+bestanden gezielt lokal. NPC- und Spieler-Salvage nutzen außerdem dieselbe
+Crew-Arbeitszeit- und Ertragsformel: reale installierte Komponenten bestimmen
+die Ausrüstungsausbeute, die Salvage-Crew bestimmt Ausbeute und Zyklusdauer.
+Der erste tatsächliche NPC-Bergungszyklus wird numerisch mit dem gemeinsamen
+Zyklus verglichen. Ein noch laufender NPC-Scan-Checkpoint speichert weiterhin
+normierten Fortschritt; nach Restore läuft nur dessen Restzeit mit der
+gemeinsamen 2,8-s-Regel. Das Save-Schema bleibt unverändert. Vollständiges
+Für den Salvage-Abgleich bestanden `npm run check:quick` mit 413/413 Tests und
+`npm run build`; die CI dieses PR-Heads war ebenfalls erfolgreich. In der
+Fortsetzung teilen Spieler-Mining und NPC-Mining die Zyklus- und
+Ertragsrundungsfunktionen. Die NPC-Zyklusdauer berücksichtigt das echte
+Mining-Loadout samt physischer Laserzahl und den Crewfortschritt; die Menge
+berücksichtigt dieselbe Mining-Ausbeutungsformel wie der Spieler. Die
+NPC-Mining-Regression prüft den ersten realen Arbeitszyklus und die angefragte
+Fördermenge, die Ship-Integration prüft den gemeinsamen Helfer im Spielerpfad.
+Mining- und Salvage-Akkumulatoren behalten ihren vorhandenen Checkpoint-Besitz;
+Save-Schema oder Runtime-Checkpoint wurden nicht erweitert. `npm run check:quick`
+bestanden mit 413/413 Tests; `npm run build`, `npm run format:check` und
+`git diff --check` bestanden ebenfalls. Der Build weist weiterhin auf das
+bereits bestehende 1,22-MB-JS-Bundle hin. CI für den Mining-Commit steht nach
+Veröffentlichung noch aus.
+
+Fortsetzung: Distress-Schleppung und Combat-Greifhaken verwenden nun
+`core/tether-geometry.ts` für denselben Kabelvektor und dieselbe
+Mindestdistanz. Die tatsächlichen Schleppkräfte auf Wracks, symmetrischen
+Grapple-Impulse auf zwei Schiffe, Seilverkürzung und Dockinggrenzen bleiben
+unterschiedliche Mechanikparameter. Bestehende Tests prüfen weiter Trägheit,
+Tension, Impulserhaltung und Andockverhalten; neue direkte Geometrieassertions
+liegen in denselben Testpfaden. Das Save-Owner-Register führt die Mining-
+Berechnungshelfer als abgeleitet und zustandslos; die reine Core-Tethergeometrie
+besitzt ebenfalls keinen Checkpoint. Der vorherige Mining-PR-Head `97f52dc4`
+scheiterte ausschließlich an den fehlenden Mining-Einträgen im Owner-Register.
+Diese sind nun ergänzt. Für den vorherigen Mining-/Tether-Stand bestanden
+Persistenzprüfung, `npm run check:quick` (413/413), Build, Formatprüfung und
+`git diff --check`. Scan-Renderer und gemeinsamer Einstiegsausschnitt bestehen
+nun auch den vollständigen lokalen Quality Gate mit 414/414 Tests und den
+Produktionsbuild. Formatprüfung, Typecheck und `git diff --check` bestehen
+ebenfalls. Der Build weist weiterhin auf das bekannte große JS-Bundle hin. CI
+für diesen neuesten Kamerastand steht nach Veröffentlichung noch aus.
+
+Fortsetzung: Spieler-Mining, NPC-Mining, Spieler-Bergung und NPC-Bergung
+verwenden denselben `drawTargetDetailScanAtWorld`-Pfad. Position und Radius
+werden über die aktuelle Szenenkamera projiziert und skaliert. Damit hat
+NPC-Mining denselben Detail-Sweep und Zoombezug wie die anderen Zielscans; die
+eigene 5-s-Scanzeit und separate Distress-Diagnose bleiben unverändert.
+
+Mining und Bergung benutzen außerdem dieselbe `PvPMapCamera` und denselben
+Zoomfaktor. Der Ersteinstieg zentriert jetzt beide Szenen mit
+`centerLocalFieldCamera` auf das Spielerschiff, nachdem die Feldgröße eingepasst
+wurde. Ein neuer Regressionstest prüft mehrere unterschiedliche Weltpositionen
+und beide Szenenpfade. Nach Combat-Rückkehr wird die lokale Szene neu aufgebaut;
+ihr Renderer zentriert den ersten Ausschnitt auf die aktuelle Spielerposition.
+Der Kamera-Regressionstest deckt beide lokalen Szenen ab, der Feld-Rückkehrtest
+erhält den aktuellen Zustand.
+
+Nächster Darstellungsabgleich: normale Mining- und Bergungsszenen delegieren
+NPC-Auswahlringe und Namenszüge an `field-ship-annotations.ts`. Damit sind
+Farbe, Schrift, Textposition und Zoomschwelle für beide lokalen Modi identisch.
+`tests/ui/field-scene-annotation-parity.test.cjs` prüft den gemeinsamen
+Zeichenpfad und die Sichtbarkeit an der Schwelle. Der vollständige lokale
+Quality Gate besteht mit 415/415 Tests, einschließlich Formatierung, Lint,
+Typecheck, Abhängigkeits- und Persistenzprüfung. Der Produktionsbuild besteht;
+die bereits bekannte große-Bundle-Warnung bleibt. Kamerastand `8b2e5a0e` und
+Annotation-Stand `9cd5e8c8` bestehen beide die GitHub-CI.
+
+Die Bergungsansicht zeichnet das Spielerschiff nun ebenfalls über
+`drawFieldShipSprite`, wie Mining, lokale NPCs und Combat. Dadurch entfallen die
+separate Pivot-/Licht-Zeichenroutine und der fehlende Sprite-Lade-Fallback in
+`salvage-space-renderer.ts`. Der Fallback und die geladenen Sprites bleiben
+durch `tests/ui/field-combat-ship-sprite-parity.test.cjs` abgedeckt, das jetzt
+auch beide normalen Spieleransichten auf denselben Renderer festlegt. Für
+diesen Folgeschritt bestanden gezielte UI-Tests, `npm run check:quick`
+(415/415), Build, Formatprüfung und `git diff --check`. Die CI des vorigen
+Annotation-Commits `9cd5e8c8` ist erfolgreich; dieser Bergungsrenderer-Commit
+ist noch zu publizieren.
+
+Die doppelte Spieler-Schiffsprojektion in Mining und Bergung ist durch
+`projectFieldShipGeometry` in `field-ship-sprite.ts` ersetzt. Beide Renderer
+verwenden so dieselbe Kameraprojektion, Weltlänge, Heading und das tatsächliche
+Sprite-Seitenverhältnis; während des Bildladens greift derselbe View-Model-
+Fallback. `tests/ui/field-combat-ship-sprite-parity.test.cjs` prüft geladene
+Sprites und den Fallback. Ein vorhandener lokaler Rendering-Vertrag wurde auf
+den neuen Funktionsbesitzer umgestellt. Nach dieser Korrektur bestehen der
+vollständige Quality Gate mit 415/415 Tests und der Produktionsbuild.
+
+Distress-Abschleppen und Combat-Greifhaken delegieren jetzt die Verlängerung
+und die Zugkraft an `core/tether-constraint.ts`. Das gemeinsame Hilfsmodul
+erhält die existierenden unterschiedlichen Geschwindigkeitsantworten als
+`signed` bzw. `separation-only` und übernimmt die bisherigen Federstärken,
+Dämpfung und Kraftgrenzen unverändert. `tests/core/tether-constraint.test.cjs`
+prüft beide Richtungen, entlastete Kabel und die Kraftdeckel. Bestehende
+Distress- und Grapple-Physiktests bestehen gezielt. Der vollständige Quality
+Gate besteht nun mit 416/416 Tests und der Produktionsbuild besteht; die
+bekannte Bundle-Warnung bleibt.
+
+Der Combat-Traktorimpuls nutzt ebenfalls `tetherAxis` für Distanz und
+Impulsrichtung. Reichweite, Abwehr-/Abfangentscheidung, Cooldown und
+Geschwindigkeitsimpuls bleiben Combat-Regeln.
+
+Greifhaken-Flug und Seilbefestigung verwenden `tetherAxis` auch für die
+Seillänge. Die bisherigen Mindestlängen von 92 m beim Start und 140 m beim
+erfolgreichen Einhaken bleiben bestehen.
+
+Auch die Startreichweite der Distress-Schleppung und das gemeinsame
+Spieler-/Wrack-Fenster am Ausgang verwenden `tetherAxis` für ihre Distanztests.
+Die bisherigen Grenzwerte bleiben unverändert.
+
+Alle drei Pfade projizieren die Relativgeschwindigkeit nun zusätzlich über
+`relativeVelocity` und `projectTetherRadialVelocity` auf dieselbe Tether-Normale;
+die Combat-Andockprüfung nutzt außerdem `relativeSpeed`. Dadurch messen
+Distress-Schleppung, Combat-Greifhaken und Combat-Traktorimpuls das radiale
+Tempo in derselben Orientierung; ihre Kraft-, Richtungs- und Taktikregeln
+bleiben erhalten. Die Regressionstests prüfen die gemeinsame Projektion.
+
+Mininglaser, Mining-Traktor und beide Bergungswerkzeuge zeichnen ihre
+zweischichtige Strahlgeometrie nun über `drawWorkBeam` in
+`ui/local-operations/work-beam-visual.ts`. Werkzeugfarben, Pulswerte,
+Strahlbreiten und die wandernde Bergungs-Innenlinie bleiben Aufruferparameter.
+Partikel, Abbaueinschlag und Ressourcenfarbe sind weiterhin werkzeugspezifisch.
+`tests/ui/work-beam-rendering-parity.test.cjs` prüft gemeinsame Zeichnung und
+erhaltene Paletten/Animation.
+
+NPC-Schiffkörper in Mining- und Bergungsfeldern teilen jetzt außerdem
+`drawFieldNpcShipBase`: Projektion, untere/obere Engine-Effekte, Sprite,
+Combat-Schildtreffer und Combat-Telemetrie laufen durch denselben Zeichenpfad.
+Job-spezifische Thrusterprofile, Piratenmarkierungen, Auswahlringe,
+Arbeitsanzeigen und NPC-Kämpfe bleiben Szenenparameter bzw. Szenen-Overlays.
+
+Die Namenszüge verwenden in normalen lokalen Feldern und Combat jetzt außerdem
+dieselbe Schrift, Ausrichtung und Bildschirmposition über `drawFieldShipName`.
+Combat behält die Großschreibung und den Hüllenzustand-Farbton; normale
+Feldnamen behalten ihre Zoomschwelle.
+
+Distress-Schleppung und Combat-Greifhaken verwenden nun auch denselben
+`drawTetherLine`- und `drawGrappleHook`-Renderer. Gewölbte Wrackleine,
+Startstrichelung, Combat-Traktor-Glow und Fehlschuss-Effekt bleiben
+kontextbezogene Parameter.
+
+Das geschleppte Distress-Schiff verwendet jetzt ebenfalls `drawFieldShipSprite`
+und `projectFieldShipGeometry`. Sprite-Pivot, Hardpoint-Licht, nominaler Maßstab
+und Lade-Fallback entsprechen damit den Schiffen in Mining, Bergung und Combat;
+seine reduzierte Deckkraft bleibt erhalten.
+
+Der Lade-Fallback ist nun ebenfalls vereinheitlicht: Spieler- und
+NPC-Schiffkörper in Mining, Bergung und Combat beziehen `FIELD_SHIP_FALLBACK_COLOR`
+aus dem gemeinsamen Schiffsrenderer.
+
+NPC-Schiffe in Mining und Bergung verwenden jetzt zusätzlich
+`projectFieldShipGeometry`, wie Spieler- und geschleppte Schiffe. Dadurch
+kommen Bildschirmposition, Maßstab, Heading und Seitenverhältnis aus demselben
+Pfad; bei geladenem Sprite gilt dessen tatsächliches Seitenverhältnis, während
+des Ladens bleibt das View-Model-Seitenverhältnis der Fallback. Die vorherige
+NPC-Sonderberechnung ist entfernt.
+
+Normale Feldschiffe und native 1vs1-/Flotten-Combat-Schiffe erzeugen ihre
+Bildschirmgeometrie nun beide über `createShipScreenGeometry`. Die Szenen
+liefern weiterhin ihre jeweils eigene Kamera-Projektion und Maßstabsberechnung;
+Rumpfbreite, Bildseitenverhältnis und Heading werden anschließend gemeinsam
+abgeleitet. Der minimale Aspect-Floor und die spezielle Drohnenbreite bleiben
+Combat-Regeln.
+
+NPC-Bergungsschiffe halten ihre Arbeitsposition nun mit der gemeinsamen
+beschleunigungsbegrenzten Flugsteuerung an einem bewegten Wrack. Arbeitsabstand,
+Scanfortschritt und Ressourcenzyklus pausieren außerhalb der gemeinsamen
+Bergungsreichweite und setzen bei Rückkehr fort. Das Arbeitsziel verwendet den
+Spieler-Standoff von 105 m; bisheriges abruptes Geschwindigkeits-Nullsetzen ist
+entfernt. Auch die Spieler-Inspektion, Ressourcen- und Komponentenbergung
+zählen Fortschritt nur innerhalb der Reichweite; Strahlvisuals enden dort
+ebenfalls. Tests decken Drift, Nachführen, Pausieren und Fortsetzen ab.
+
+Die Spieler-Bergung führt Anflugrouten jetzt regelmäßig auf die aktuelle
+Arbeitsposition eines driftenden Wracks nach. Damit verfolgen Route und
+beschleunigungsbegrenzte Stationshaltung dasselbe bewegte Ziel; vorher konnte
+die Route am alten Wrackpunkt enden und der Arbeitszyklus dauerhaft pausieren.
+Die gemeinsame Bergungsreichweite berücksichtigt die dabei entstehende kleine
+Regelabweichung, ohne den Arbeitsabstand von 105 m zu ändern.
+
+F08-Abnahme: Spieler/NPC-Mining und -Bergung teilen jetzt Geometrie,
+Arbeitsreichweite, Zyklen und Crew-/Ertragsberechnung; Bergungsanflug und
+Stationshaltung folgen driftenden Wracks. Tether-Geometrie/-Constraints und
+Schiffs-, Scan-, Arbeitsstrahl-, Auswahl-, Kamera- und Zoomdarstellung sind
+für normale lokale Felder sowie Combat auf gemeinsame Produktionspfade
+abgeglichen. Ein aktiver Bergungsauftrag pausiert während Combat und wird bei
+der Rückkehr mit seinem Fortschritt fortgesetzt; Anflugrouten werden vom
+Combat-Endpunkt neu geplant. `npm run check:quick` besteht mit 417/417 Tests;
+`npm run build` besteht. Offen bleibt die bereits bekannte Warnung zum großen
+JS-Bundle.

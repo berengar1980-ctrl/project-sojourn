@@ -18,7 +18,8 @@ export function finishSalvageCombat(
     snapshot.attacker.headingRadians,
     snapshot.attacker.velocity,
     snapshot.attacker,
-    { shieldHp: snapshot.attacker.shieldHp, hullHp: snapshot.attacker.hullHp }
+    { shieldHp: snapshot.attacker.shieldHp, hullHp: snapshot.attacker.hullHp },
+    { preserveWork: true, combatActive: false }
   );
   npcSalvage.syncCombatPose(
     snapshot.defender.id,

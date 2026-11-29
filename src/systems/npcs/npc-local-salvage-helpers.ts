@@ -5,9 +5,16 @@ import { npcOperationalRoleAllowed } from '../operations/ship-operation-permissi
 import type { SectorNpcState } from '../../core/npc-types';
 import type { SalvageField, SalvageWreck } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
-import { getShipDefinition, resolveShipRuntimeSetup, stationFactor } from '../ships';
+import { getShipDefinition, resolveShipRuntimeSetup } from '../ships';
+import {
+  salvageResourceYieldAmount,
+  salvageWorkCycleSeconds,
+} from '../salvage/salvage-operation-progress';
+import { ensureNpcInstalledComponents } from './npc-upgrade-service';
+import { workPointFromDirection } from '../local-space/local-space-work-geometry';
 
-export const APPROACH_DISTANCE = 120;
+// Match the player's standard salvage work standoff.
+export const APPROACH_DISTANCE = 105;
 export const FLIGHT_SPEED = 82;
 export { WORKER_SCAN_SECONDS as SCAN_SECONDS } from './npc-worker-primitives';
 export const BASE_CYCLE_SECONDS = 1.4;
@@ -45,20 +52,34 @@ export function chooseWreck(
 
 export function workPoint(npcId: string, wreck: SalvageWreck): WorldPoint {
   const angle = ((hashId(npcId + ':' + wreck.id) % 6283) / 1000) % (Math.PI * 2);
-  const range = wreck.radius + APPROACH_DISTANCE;
-  return {
-    x: wreck.position.x + Math.cos(angle) * range,
-    y: wreck.position.y + Math.sin(angle) * range,
-  };
+  return workPointFromDirection(wreck.position, wreck.radius, APPROACH_DISTANCE, {
+    x: Math.cos(angle),
+    y: Math.sin(angle),
+  });
 }
 
 export function recoveryAmount(npc: SectorNpcState, wreck: SalvageWreck): number {
   const ship = getShipDefinition(npc.shipId);
   if (!ship) return 3 + wreck.quality * 2;
-  const runtime = resolveShipRuntimeSetup(ship);
-  const crewMultiplier = stationFactor(20, 0.35);
-  return Math.max(
-    1,
-    Math.round((3 + wreck.quality * 2) * runtime.salvage.yieldMultiplier * crewMultiplier)
+  const setup = resolveShipRuntimeSetup(ship, {
+    installed: ensureNpcInstalledComponents(npc),
+  }).salvage;
+  return salvageResourceYieldAmount(
+    3 + wreck.quality * 2,
+    setup.yieldMultiplier,
+    salvageWorkerCrewSkill(npc)
   );
+}
+
+export function salvageWorkerCrewSkill(npc: SectorNpcState): number {
+  return Math.min(90, 32 + npc.successfulRuns * 2);
+}
+
+export function salvageWorkerCycleSeconds(npc: SectorNpcState): number {
+  const ship = getShipDefinition(npc.shipId);
+  if (!ship) return BASE_CYCLE_SECONDS;
+  const setup = resolveShipRuntimeSetup(ship, {
+    installed: ensureNpcInstalledComponents(npc),
+  }).salvage;
+  return salvageWorkCycleSeconds(setup.cycleSeconds, salvageWorkerCrewSkill(npc));
 }

@@ -38,15 +38,12 @@ const mine = read('src/ui/local-space/local-space-renderer.ts');
 const salvage = read('src/ui/salvage/salvage-space-renderer.ts');
 const localNpc = read('src/ui/local-space/local-space-scene-layers.ts');
 const salvageNpc = read('src/ui/salvage/salvage-scene-layers.ts');
-const shared = read('src/ui/combat/embedded-combat-ship-telemetry.ts');
+const shared = read('src/ui/ships/field-npc-ship-renderer.ts');
+const telemetry = read('src/ui/combat/embedded-combat-ship-telemetry.ts');
 const combat = read('src/ui/combat/fleet-native-ship-annotations.ts');
-for (const source of [localNpc, salvageNpc]) {
-  assert(
-    source.includes('drawEmbeddedCombatShipTelemetry'),
-    'both local maps must draw strategy and boost on both duelling ships'
-  );
-}
-assert(shared.includes('drawCombatShipStatus(') && shared.includes('drawCombatBoostMeter('));
+for (const source of [localNpc, salvageNpc]) assert(source.includes('drawFieldNpcShipBase('));
+assert(shared.includes('drawEmbeddedCombatShipTelemetry('));
+assert(telemetry.includes('drawCombatShipStatus(') && telemetry.includes('drawCombatBoostMeter('));
 assert(combat.includes('drawEmbeddedCombatShipTelemetry('));
 assert(
   [mine, salvage].every((source) => source.includes('this.drawPlayerCombatAnnotations(geometry)'))

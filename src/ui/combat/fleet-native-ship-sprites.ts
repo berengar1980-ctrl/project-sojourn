@@ -2,6 +2,7 @@ import { getShipDefinition } from '../../systems/ships';
 import { DRONE_DIAMETER_PX } from '../local-space/local-security-drone-visual';
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
 import type { CombatCamera } from './combat-camera';
+import { createShipScreenGeometry } from '../ships/field-ship-sprite';
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 
 /** Shared native combat ship art and projected geometry for 1v1 and fleet. */
@@ -36,18 +37,18 @@ export class FleetNativeShipSprites {
     const nominalLength = definition?.nominalLengthMeters ?? 60;
     const canvasScale = camera.scale(width, height, arena.width, arena.height);
     const shipWidth = isDrone ? DRONE_DIAMETER_PX * camera.zoom : nominalLength * canvasScale;
-    const aspect = isDrone
+    const fallbackAspect = isDrone
       ? 1
-      : image && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0
-        ? image.naturalWidth / image.naturalHeight
-        : definition
-          ? definition.sprite.widthPx / definition.sprite.heightPx
-          : 2.2;
-    return {
-      center: camera.project(combatant.position, width, height, arena.width, arena.height),
-      width: shipWidth,
-      height: shipWidth / Math.max(0.35, aspect),
-      angle: combatant.headingRadians,
-    };
+      : definition
+        ? definition.sprite.widthPx / definition.sprite.heightPx
+        : 2.2;
+    return createShipScreenGeometry(
+      camera.project(combatant.position, width, height, arena.width, arena.height),
+      shipWidth,
+      combatant.headingRadians,
+      fallbackAspect,
+      isDrone ? null : image,
+      0.35
+    );
   }
 }

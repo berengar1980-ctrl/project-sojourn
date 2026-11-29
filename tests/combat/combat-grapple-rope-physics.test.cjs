@@ -5,6 +5,7 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
+const tetherGeometry = loadStandaloneTypeScriptModule(root, 'src/core/tether-geometry.ts');
 const { fireCombatGrapple, advanceCombatGrapple } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/combat/combat-grapple-service.ts'
@@ -20,8 +21,31 @@ const { createStrategicCombatService } = loadStandaloneTypeScriptModule(
 
 const sourcePoint = { x: 300, y: 400 };
 const targetPoint = { x: 900, y: 400 };
+assert.deepEqual(tetherGeometry.relativeVelocity({ x: 5, y: 8 }, { x: 12, y: 3 }), {
+  x: 7,
+  y: -5,
+});
+assert.equal(tetherGeometry.relativeSpeed({ x: 5, y: 8 }, { x: 12, y: 3 }), Math.hypot(7, -5));
+assert.deepEqual(tetherGeometry.tetherAxis(sourcePoint, targetPoint), {
+  distance: 600,
+  normal: { x: 1, y: 0 },
+});
+assert.equal(
+  tetherGeometry.projectTetherRadialVelocity(
+    { x: 3, y: 4 },
+    tetherGeometry.tetherAxis({ x: 0, y: 0 }, { x: 0, y: 1 })
+  ),
+  4,
+  'grapple and other tether systems share radial velocity projection'
+);
+const exactTetherDistance = tetherGeometry.tetherAxis(sourcePoint, targetPoint).distance;
 const hook = fireCombatGrapple('attacker', sourcePoint, targetPoint, 0, 100, 100, false, () => 0);
 assert(hook && hook.success);
+assert.equal(
+  hook.ropeLength,
+  exactTetherDistance,
+  'hook flight starts from shared tether distance'
+);
 const attached = advanceCombatGrapple(hook, sourcePoint, targetPoint, 0.65);
 assert(attached.resolved);
 

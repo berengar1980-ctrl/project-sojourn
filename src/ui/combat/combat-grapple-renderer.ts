@@ -1,4 +1,5 @@
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
+import { drawGrappleHook, drawTetherLine } from '../ships/tether-visual';
 
 interface Point {
   readonly x: number;
@@ -21,40 +22,28 @@ export function drawCombatGrapple(
     y: origin.y + (destination.y - origin.y) * progress,
   };
   context.save();
-  context.lineWidth = grapple.tension > 0 ? 2.6 : 2;
-  context.strokeStyle = grapple.success ? '#697379' : '#535c62';
-  context.beginPath();
-  context.moveTo(origin.x, origin.y);
-  context.lineTo(tip.x, tip.y);
-  context.stroke();
+  drawTetherLine(context, origin, tip, {
+    strokeStyle: grapple.success ? '#697379' : '#535c62',
+    lineWidth: grapple.tension > 0 ? 2.6 : 2,
+  });
   if (grapple.resolved && grapple.tractorAssisted) {
-    context.strokeStyle = 'rgba(105, 218, 196, 0.38)';
-    context.lineWidth = 5;
-    context.beginPath();
-    context.moveTo(origin.x, origin.y);
-    context.lineTo(destination.x, destination.y);
-    context.stroke();
+    drawTetherLine(context, origin, destination, {
+      strokeStyle: 'rgba(105, 218, 196, 0.38)',
+      lineWidth: 5,
+    });
   }
-  context.translate(tip.x, tip.y);
-  context.rotate(Math.atan2(destination.y - origin.y, destination.x - origin.x));
-  context.fillStyle = grapple.success ? '#adb5b9' : '#8d969b';
-  context.beginPath();
-  context.moveTo(11, 0);
-  context.lineTo(-3, -4);
-  context.lineTo(-9, -10);
-  context.lineTo(-13, -7);
-  context.lineTo(-7, 1);
-  context.lineTo(-13, 7);
-  context.lineTo(-9, 10);
-  context.lineTo(-3, 4);
-  context.closePath();
-  context.fill();
+  drawGrappleHook(
+    context,
+    tip,
+    Math.atan2(destination.y - origin.y, destination.x - origin.x),
+    grapple.success ? '#adb5b9' : '#8d969b'
+  );
   if (!grapple.success && grapple.elapsed > 0.65) {
     const bounce = Math.min(1, (grapple.elapsed - 0.65) / 0.45);
     context.globalAlpha = 1 - bounce;
     context.strokeStyle = '#ffc88b';
     context.beginPath();
-    context.arc(0, 0, bounce * 22, 0, Math.PI * 2);
+    context.arc(tip.x, tip.y, bounce * 22, 0, Math.PI * 2);
     context.stroke();
   }
   context.restore();

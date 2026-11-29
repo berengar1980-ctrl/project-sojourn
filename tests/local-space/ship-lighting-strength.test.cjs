@@ -25,12 +25,11 @@ assert(lighting.includes('directionalStrength?: number'));
 assert(lighting.includes('options.directionalStrength ?? 1'));
 const fieldShip = readModuleSource(root, 'src/ui/ships/field-ship-sprite.ts');
 for (const field of [local, salvage]) {
-  assert(field.includes('directionalStrength: 2.05'), 'field player lighting');
   assert(field.includes('drawFieldShipSprite('), 'field NPC lighting uses the shared painter');
 }
 assert(fieldShip.includes('directionalStrength: 2.05'));
 assert(combat.includes('drawCombatShipBody('));
-assert(combatDetails.includes('directionalStrength: 2.05'));
+assert(combatDetails.includes('drawFieldShipSprite('), 'combat uses the shared ship painter');
 assert(!playerMap.includes('directionalStrength: 2.05'));
 assert(!npcMap.includes('directionalStrength: 2.05'));
 

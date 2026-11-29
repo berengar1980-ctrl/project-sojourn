@@ -1,10 +1,12 @@
 import { drawCombatPlayerMarker } from '../combat/combat-ship-detail-renderer';
 import { DEFAULT_COMBAT_DISPLAY, type FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
-import { drawFieldShipSprite } from '../ships/field-ship-sprite';
+import { drawFieldNpcShipBase } from '../ships/field-npc-ship-renderer';
+import { drawFieldNpcName, drawFieldNpcSelection } from '../ships/field-ship-annotations';
+import { drawEmbeddedCombatShipTelemetry } from '../combat/embedded-combat-ship-telemetry';
 import { isStationedDrone } from '../../systems/npcs/npc-combat-ai';
 import type { PvPMapCamera } from '../combat/pvp-map-camera';
-import { drawTargetDetailScan } from '../local-operations/scan-effects';
+import { drawTargetDetailScanAtWorld } from '../local-operations/scan-effects';
 import {
   drawFieldEscort,
   drawLocalSecurityDrone,
@@ -12,8 +14,7 @@ import {
 } from '../local-space/local-security-drone-visual';
 import { drawLocalNpcCombatEffects } from '../local-space/local-space-npc-combat-effects';
 import { drawSalvageWorkEffect } from './salvage-work-effect-renderer';
-import { drawFieldNpcThrusters } from '../combat/embedded-combat-thrusters';
-import { drawEmbeddedCombatShipTelemetry } from '../combat/embedded-combat-ship-telemetry';
+import { salvageWorkInRange } from '../../systems/salvage/salvage-work-navigation';
 import type {
   SalvageNpcShipView,
   SalvageSpaceViewModel,
@@ -77,19 +78,7 @@ export abstract class SalvageSceneLayers {
     );
   }
   protected drawNpcSelection(point: ScreenPoint, geometry: ShipScreenGeometry): void {
-    this.context.save();
-    this.context.strokeStyle = 'rgba(235, 91, 76, 0.95)';
-    this.context.lineWidth = 2;
-    this.context.beginPath();
-    this.context.arc(
-      point.x,
-      point.y,
-      Math.max(geometry.width, geometry.height) * 0.65 + 7,
-      0,
-      Math.PI * 2
-    );
-    this.context.stroke();
-    this.context.restore();
+    drawFieldNpcSelection(this.context, point, geometry);
   }
   protected drawNpcShips(
     width: number,
@@ -114,57 +103,24 @@ export abstract class SalvageSceneLayers {
         );
         continue;
       }
-      const point = this.camera.worldToScreen(npc.position, width, height);
-      const shipWidth = this.camera.scale(npc.nominalLengthMeters);
-      const geometry: ShipScreenGeometry = {
-        center: point,
-        width: shipWidth,
-        height: shipWidth / npc.spriteAspectRatio,
-        angle: npc.headingRadians,
-      };
       const image = this.ensureNpcImage(npc.spriteUrl);
       const combatDefender =
         this.model.combat?.defender.id === npc.id ? this.model.combat.defender : null;
-      drawFieldNpcThrusters(
+      const { point, geometry } = drawFieldNpcShipBase(
         this.context,
-        npc.hardpoints,
-        geometry,
-        npc.speed,
-        combatDefender,
-        timeSeconds,
-        'below',
-        this.engineEffects,
-        'salvage'
-      );
-      drawFieldShipSprite(
-        this.context,
-        this.shipLighting,
+        this.camera,
+        npc,
         image,
-        npc.hardpoints,
-        geometry,
-        '#8e999f'
-      );
-      drawFieldNpcThrusters(
-        this.context,
-        npc.hardpoints,
-        geometry,
-        npc.speed,
         combatDefender,
+        width,
+        height,
         timeSeconds,
-        'above',
         this.engineEffects,
+        this.shipLighting,
+        this.shieldImpacts,
+        this.combatDisplay,
         'salvage'
       );
-      if (combatDefender) {
-        this.shieldImpacts.draw(
-          this.context,
-          combatDefender.shieldImpacts,
-          npc.hardpoints,
-          geometry
-        );
-      }
-      if (combatDefender)
-        drawEmbeddedCombatShipTelemetry(this.context, combatDefender, geometry, this.combatDisplay);
       hits.push({
         id: npc.id,
         point,
@@ -175,12 +131,7 @@ export abstract class SalvageSceneLayers {
 
       this.drawNpcWork(npc, point, geometry, width, height, timeSeconds);
 
-      if (this.combatDisplay.names && this.camera.getRelativeZoom() >= 1.55) {
-        this.context.fillStyle = 'rgba(215, 202, 168, 0.8)';
-        this.context.font = '9px ui-monospace, monospace';
-        this.context.textAlign = 'center';
-        this.context.fillText(npc.name, point.x, point.y + geometry.height / 2 + 12);
-      }
+      this.drawNpcName(npc.name, point, geometry);
     }
     drawLocalNpcCombatEffects(
       this.context,
@@ -191,6 +142,16 @@ export abstract class SalvageSceneLayers {
     );
     this.drawStationedDrone(width, height, timeSeconds, excludedIds);
     return hits;
+  }
+  private drawNpcName(name: string, point: ScreenPoint, geometry: ShipScreenGeometry): void {
+    drawFieldNpcName(
+      this.context,
+      name,
+      point,
+      geometry,
+      this.combatDisplay.names,
+      this.camera.getRelativeZoom()
+    );
   }
   private drawStationedDrone(
     width: number,
@@ -228,15 +189,16 @@ export abstract class SalvageSceneLayers {
       : null;
     if (!wreck) return;
     if (npc.phase === 'scanning') {
-      this.drawNpcScan(
-        point,
-        wreck.position,
-        wreck.radius,
-        width,
-        height,
-        npc.scanProgress,
-        timeSeconds
-      );
+      if (salvageWorkInRange(npc.position, wreck))
+        this.drawNpcScan(
+          point,
+          wreck.position,
+          wreck.radius,
+          width,
+          height,
+          npc.scanProgress,
+          timeSeconds
+        );
     } else if (npc.salvageActive) {
       drawSalvageWorkEffect(
         this.context,
@@ -261,10 +223,13 @@ export abstract class SalvageSceneLayers {
     progress: number,
     timeSeconds: number
   ): void {
-    drawTargetDetailScan(
+    drawTargetDetailScanAtWorld(
       this.context,
-      this.camera.worldToScreen(targetWorld, width, height),
-      Math.max(14, this.camera.scale(radius) + 9),
+      this.camera,
+      targetWorld,
+      radius,
+      width,
+      height,
       progress,
       timeSeconds
     );

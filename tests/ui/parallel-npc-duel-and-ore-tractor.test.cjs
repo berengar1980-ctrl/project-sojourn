@@ -10,6 +10,7 @@ const model = read('src/app/game-controller-models.ts');
 const view = read('src/features/local-space/local-space-view-model.ts');
 const scene = read('src/ui/local-space/local-space-renderer.ts');
 const npcScene = read('src/ui/local-space/local-space-scene-layers.ts');
+const npcShipRenderer = read('src/ui/ships/field-npc-ship-renderer.ts');
 const combatFx = read('src/ui/local-space/local-space-npc-combat-effects.ts');
 const mining = read('src/systems/npcs/npc-local-mining-service.ts');
 const playerEffects = read('src/ui/local-space/mining-effects-renderer.ts');
@@ -22,7 +23,8 @@ assert(combatFx.includes('drawCombatBeamVisual('));
 assert(combatFx.includes('drawCombatImpactBatch('));
 assert(combatFx.includes('paintNativeProjectile('));
 assert(npcScene.includes('this.model.npcCombats'));
-assert(npcScene.includes('combatDefender.shieldImpacts'));
+assert(npcScene.includes('drawFieldNpcShipBase('));
+assert(npcShipRenderer.includes('combatant.shieldImpacts'));
 assert(npcScene.includes('fighting) return'));
 
 assert(mining.includes('ship.oreCollection = {'));

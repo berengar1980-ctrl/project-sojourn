@@ -1,4 +1,6 @@
 import type { WorldPoint } from '../../core/world-types';
+import { projectTetherRadialVelocity, tetherAxis } from '../../core/tether-geometry';
+import { evaluateTetherConstraint } from '../../core/tether-constraint';
 
 export interface DistressTowState {
   readonly position: WorldPoint;
@@ -14,7 +16,7 @@ export interface DistressTowState {
 export const DISTRESS_TOW_ATTACH_RANGE = 320;
 
 export function distressTowWithinRange(ship: WorldPoint, wreck: WorldPoint): boolean {
-  return Math.hypot(ship.x - wreck.x, ship.y - wreck.y) <= DISTRESS_TOW_ATTACH_RANGE;
+  return tetherAxis(ship, wreck).distance <= DISTRESS_TOW_ATTACH_RANGE;
 }
 
 export function createDistressTowState(position: WorldPoint, headingRadians = 0): DistressTowState {
@@ -42,18 +44,18 @@ function advanceTowStep(
     x: ship.x - Math.cos(heading) * 70,
     y: ship.y - Math.sin(heading) * 70,
   };
-  const dx = stern.x - state.position.x;
-  const dy = stern.y - state.position.y;
-  const length = Math.max(0.001, Math.hypot(dx, dy));
-  const nx = dx / length;
-  const ny = dy / length;
-  const extension = Math.max(0, length - state.cableLength);
-  const radialVelocity = state.velocity.x * nx + state.velocity.y * ny;
-  const tensionForce = Math.max(0, Math.min(620, extension * 3.4 - radialVelocity * 1.6));
+  const tether = tetherAxis(state.position, stern);
+  const radialVelocity = projectTetherRadialVelocity(state.velocity, tether);
+  const { extension, force: tensionForce } = evaluateTetherConstraint(
+    tether.distance,
+    state.cableLength,
+    radialVelocity,
+    { stiffness: 3.4, damping: 1.6, maximumForce: 620, velocityPolicy: 'signed' }
+  );
   const drag = Math.exp(-0.22 * dt);
   const velocity = {
-    x: (state.velocity.x + nx * tensionForce * dt) * drag,
-    y: (state.velocity.y + ny * tensionForce * dt) * drag,
+    x: (state.velocity.x + tether.normal.x * tensionForce * dt) * drag,
+    y: (state.velocity.y + tether.normal.y * tensionForce * dt) * drag,
   };
   const position = {
     x: state.position.x + velocity.x * dt,
@@ -100,7 +102,7 @@ export function towShipAtExit(
 ): boolean {
   return (
     tow.attached &&
-    Math.hypot(ship.x - exit.x, ship.y - exit.y) <= range &&
-    Math.hypot(tow.position.x - exit.x, tow.position.y - exit.y) <= range + 380
+    tetherAxis(ship, exit).distance <= range &&
+    tetherAxis(tow.position, exit).distance <= range + 380
   );
 }

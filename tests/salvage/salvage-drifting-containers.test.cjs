@@ -293,6 +293,7 @@ assert(
   'navigation must use asteroid collision bodies'
 );
 const physicsSource = readModuleSource(root, 'src/systems/salvage/salvage-container-motion.ts');
+const localMotion = readModuleSource(root, 'src/systems/salvage/salvage-local-motion.ts');
 const fieldCombat = readModuleSource(root, 'src/systems/combat/field-combat-arena.ts');
 assert(
   physicsSource.includes('...(field.debris ?? [])') &&
@@ -301,7 +302,8 @@ assert(
   'decorative scrap must collide but only large sections may block routing'
 );
 assert(
-  localService.includes('this.collisionShields?.applyCollision(collision)'),
+  localService.includes('resolveSalvageLocalShipContacts') &&
+    localMotion.includes('shields.applyCollision(collision)'),
   'player collisions must produce visible shield impacts'
 );
 assert(
@@ -328,9 +330,9 @@ assert(
   renderer.includes("['???']") && renderer.includes('resource.remaining'),
   'long range scan shows ? while detail scan shows actual contents'
 );
-const salvageCamera = readModuleSource(root, 'src/ui/salvage/salvage-camera-centering.ts');
+const salvageCamera = readModuleSource(root, 'src/ui/map/local-field-camera-centering.ts');
 assert(
-  renderer.includes('centerSalvageCamera(this.camera, this.model.ship.position') &&
+  renderer.includes('centerLocalFieldCamera(this.camera, this.model.ship.position') &&
     salvageCamera.includes('camera.pan(width / 2 - point.x'),
   'initial camera must show player-centered long-range scan contacts'
 );

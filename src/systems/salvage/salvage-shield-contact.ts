@@ -28,3 +28,16 @@ export function applySalvageShieldContact(
     kineticEnergy,
   });
 }
+
+export function resolveSalvageShieldContact(
+  shields: ReturnType<typeof createLocalSpaceShipSystems> | null,
+  ship: LocalShipState,
+  cooldown: number,
+  normal: WorldPoint,
+  overlap: number,
+  shipLengthMeters: number
+): number {
+  if (cooldown > 0 || !shields) return cooldown;
+  applySalvageShieldContact(shields, ship, normal, overlap, shipLengthMeters);
+  return 0.35;
+}

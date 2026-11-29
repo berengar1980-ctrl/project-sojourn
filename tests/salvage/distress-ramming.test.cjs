@@ -37,5 +37,5 @@ assert(after.state.cooldown > 0, 'one collision must not trigger every frame');
 const source = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 assert(source('src/ui/salvage/salvage-space-renderer.ts').includes('drawDistressRammingShield('));
 assert(source('src/systems/ships/ship-registry.ts').includes("layer: 'below' as const"));
-assert(source('src/ui/combat/combat-grapple-renderer.ts').includes('context.lineTo(-9, -10)'));
+assert(source('src/ui/ships/tether-visual.ts').includes('context.lineTo(-9, -10)'));
 console.log('PASS distress ramming impulse, drift, shield flash and below-layer hook head');

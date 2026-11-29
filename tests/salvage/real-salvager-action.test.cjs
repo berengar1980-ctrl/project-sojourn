@@ -74,7 +74,9 @@ const collisionLoop = npcModule.createNpcLocalSalvageService({
 
 service.selectWreck(wreck.id);
 service.startInspect(wreck.id);
+let playerInspectionSeconds = 0;
 for (let index = 0; index < 1200 && !wreck.inspected; index += 1) {
+  if (service.getSnapshot().phase === 'inspecting') playerInspectionSeconds += 0.05;
   service.tick(0.05);
   collisionLoop.tick(0.05);
 }
@@ -82,6 +84,10 @@ assert.equal(
   wreck.inspected,
   true,
   'real salvager must reach a wreck and finish scanning even with wreck shield collisions active'
+);
+assert(
+  Math.abs(playerInspectionSeconds - 2.8) <= 0.05,
+  'player wreck inspection must retain its 2.8-second scan time'
 );
 
 let snapshot = service.getSnapshot();
@@ -108,6 +114,24 @@ assert.notEqual(
   'idle',
   'pressing salvage on a valid resource must immediately start approach or stripping'
 );
+
+for (let index = 0; index < 1600 && service.getSnapshot().phase !== 'stripping'; index += 1) {
+  service.tick(0.05);
+  collisionLoop.tick(0.05);
+}
+assert.equal(service.getSnapshot().phase, 'stripping', 'player must reach the salvage work point');
+const workPosition = { ...service.getSnapshot().ship.position };
+service.getSnapshot().ship.position.x += 600;
+for (let index = 0; index < 10; index += 1) {
+  service.tick(0.05);
+  collisionLoop.tick(0.05);
+}
+assert.equal(
+  service.getSnapshot().recoverySerial,
+  0,
+  'player salvage cannot recover resources while the ship is outside work range'
+);
+service.getSnapshot().ship.position = workPosition;
 
 for (let index = 0; index < 1600 && recovered <= 0; index += 1) {
   service.tick(0.05);

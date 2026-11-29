@@ -2,6 +2,7 @@ import type { LocalAsteroid } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import { distance, squaredDistance } from '../../core/field-geometry';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
+import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
 import { fastFlankRoute, routeSegmentClear, type RouteObstacle } from './local-space-route-flanks';
 export { planFlankWaypoint, routeSegmentClear } from './local-space-route-flanks';
 export { fastFlankRoute } from './local-space-route-flanks';
@@ -358,10 +359,10 @@ function approachPoints(
   for (let index = 0; index < APPROACH_SAMPLES; index += 1) {
     const alternating = index === 0 ? 0 : Math.ceil(index / 2) * (index % 2 === 0 ? -1 : 1);
     const angle = baseAngle + alternating * ((Math.PI * 2) / APPROACH_SAMPLES);
-    const point = {
-      x: target.position.x + Math.cos(angle) * miningRange,
-      y: target.position.y + Math.sin(angle) * miningRange,
-    };
+    const point = workPointFromDirection(target.position, 0, miningRange, {
+      x: Math.cos(angle),
+      y: Math.sin(angle),
+    });
     if (point.x > 0 && point.y > 0 && point.x < width && point.y < height) points.push(point);
   }
 
@@ -370,7 +371,7 @@ function approachPoints(
 
 export function planMiningApproachRoute(options: RoutePlanningOptions): readonly WorldPoint[] {
   const obstacles = obstacleList(options.asteroids, options.target.id);
-  const miningRange = options.target.radius + (options.surfaceDistance ?? 120);
+  const miningRange = workSurfaceDistance(options.target.radius, options.surfaceDistance ?? 120);
   const candidates: RouteCandidate[] = [];
 
   for (const end of approachPoints(

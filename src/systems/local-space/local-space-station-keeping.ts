@@ -1,4 +1,5 @@
 import type { LocalShipState } from '../../core/local-space-types';
+import type { PhysicalShipState } from '../../core/physical-ship-state';
 import type { WorldPoint } from '../../core/world-types';
 import {
   applyShipVelocityCommand,
@@ -17,6 +18,41 @@ export interface IdleStationKeepingState {
   angularVelocity: number;
   disturbanceTimer: number;
   disturbanceIndex: number;
+}
+
+/**
+ * Use the shared inertial flight response to hold a physical ship at a moving
+ * work point. The caller chooses a context-appropriate speed cap and thrust.
+ */
+export function advancePositionKeeping(
+  ship: PhysicalShipState,
+  hold: WorldPoint,
+  deltaSeconds: number,
+  performance?: ShipFlightPerformance,
+  maxSpeed = 0.8,
+  accelerationMultiplier = 0.4,
+  bounds?: ShipFlightBounds
+): void {
+  const offsetX = hold.x - ship.position.x;
+  const offsetY = hold.y - ship.position.y;
+  const distance = Math.hypot(offsetX, offsetY);
+  const direction =
+    distance > 0 ? { x: offsetX / distance, y: offsetY / distance } : { x: 0, y: 0 };
+  const acceleration = performance?.accelerationMetersPerSecond2 ?? 1.2;
+  const targetSpeed = Math.min(maxSpeed, Math.sqrt(2 * acceleration * distance));
+  applyShipVelocityCommand(ship, {
+    direction,
+    targetSpeed,
+    acceleration,
+    accelerationMultiplier,
+    deltaSeconds,
+    maxSpeed,
+    ...(bounds ? { bounds } : {}),
+  });
+  const forwardX = Math.cos(ship.headingRadians);
+  const forwardY = Math.sin(ship.headingRadians);
+  ship.longitudinalThrust = direction.x * forwardX + direction.y * forwardY;
+  ship.lateralThrust = direction.x * -forwardY + direction.y * forwardX;
 }
 
 export function createIdleStationKeepingState(
@@ -86,26 +122,7 @@ function applyPositionKeeping(
   performance?: ShipFlightPerformance,
   bounds?: ShipFlightBounds
 ): void {
-  const offsetX = ship.position.x - hold.x;
-  const offsetY = ship.position.y - hold.y;
-  const distance = Math.hypot(offsetX, offsetY);
-  const direction =
-    distance > 0 ? { x: -offsetX / distance, y: -offsetY / distance } : { x: 0, y: 0 };
-  const acceleration = performance?.accelerationMetersPerSecond2 ?? 1.2;
-  const targetSpeed = Math.min(0.8, Math.sqrt(2 * acceleration * distance));
-  applyShipVelocityCommand(ship, {
-    direction,
-    targetSpeed,
-    acceleration,
-    accelerationMultiplier: 0.4,
-    deltaSeconds,
-    maxSpeed: 0.8,
-    ...(bounds ? { bounds } : {}),
-  });
-  const forwardX = Math.cos(ship.headingRadians);
-  const forwardY = Math.sin(ship.headingRadians);
-  ship.longitudinalThrust = direction.x * forwardX + direction.y * forwardY;
-  ship.lateralThrust = direction.x * -forwardY + direction.y * forwardX;
+  advancePositionKeeping(ship, hold, deltaSeconds, performance, 0.8, 0.4, bounds);
 }
 
 function applyHeadingKeeping(

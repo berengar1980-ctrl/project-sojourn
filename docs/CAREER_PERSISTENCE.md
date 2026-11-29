@@ -1703,3 +1703,30 @@ flüchtige Duel-Entwürfe aus dem Startbildschirm. Waffen, Minen und Komponenten
 werden für das jeweilige Duell konfiguriert; sie ändern weder den Career-Snapshot
 noch die gespeicherte Karriereausrüstung. Es entstehen keine zusätzlichen
 Checkpoint-Felder und keine Save-Migration.
+
+## F08 – Gemeinsame lokale Arbeitsgeometrie (Teilschritt)
+
+`src/systems/local-space/local-space-work-geometry.ts` mit
+`workSurfaceDistance`, `workPointFromDirection` und `withinWorkRange` enthält
+zustandslose Geometrie für Arbeitspositionen. Spieler- und NPC-Mining sowie
+Spieler- und NPC-Bergung verwenden dieselbe Berechnung für Oberflächenabstand
+und Reichweitenprüfung. Zielradius, Standoff und Toleranz bleiben fachliche
+Parameter. Die Funktionen besitzen keinen eigenen Zustand; es gibt keine
+Änderung am Career-Snapshot, an Checkpoints oder am Save-Schema. Der gemeinsame
+Schiffskörper-Renderer unter `src/ui/ships/field-ship-sprite.ts` zeichnet nur
+Canvas-Pixel aus dem existierenden View-/Combat-Zustand und besitzt ebenfalls
+keinen persistierbaren Zustand. NPC-Salvage speichert den laufenden Scan als
+normierten Fortschritt weiter im vorhandenen NPC-Checkpoint. Die gemeinsame
+Inspektionsdauer ändert die Restzeit laufender Scans beim Restore; der
+gespeicherte Arbeitsakkumulator behält seine bestehende Eigentümerschaft und
+wird mit der aus aktuellem Schiff, Komponenten und Crew berechneten gemeinsamen
+Zyklusdauer fortgesetzt. Mining-NPC-Checkpoints bewahren ihren vorhandenen
+`miningAccumulator` ebenfalls unverändert; die verbleibende Arbeit läuft nach
+Restore mit der Zyklusdauer aus dem aktuellen Mining-Modul, der Laserzahl und
+dem Crewfortschritt weiter. Save-Shape und Persistenzzuständigkeit bleiben
+gleich.
+
+Die lokale Spieler-Bergung bewahrt ihren laufenden Arbeitsauftrag nun über den
+Combat-Eintritt und die Rückkehr innerhalb derselben aktiven Szene. Der
+Combat-Ownership-Schalter ist flüchtige Laufzeitsteuerung; es wurde kein
+zusätzlicher Career-Checkpoint, Save-Feld oder Restore-Pfad eingeführt.

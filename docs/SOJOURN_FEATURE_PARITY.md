@@ -2282,3 +2282,102 @@ Defaults. Das ändert nur die Vorbelegung im Duell-Startbildschirm; die Spieler
 können sie weiterhin manuell anpassen. Es kommen keine neuen Waffenregeln,
 Schiffsfunktionen oder Karriereausrüstung hinzu. Die Slot-Zuordnung ist durch
 `tests/combat/combat-ship-role-loadouts.test.cjs` abgedeckt.
+
+## Review-Log (2026-11-28): F08 – gemeinsame lokale Arbeitsgeometrie
+
+**Keine Statusänderung** an den historischen Feature-IDs. Spieler- und
+NPC-Mining sowie Spieler- und NPC-Bergung verwenden nun dieselbe reine
+Berechnung in `local-space-work-geometry.ts` für Arbeitsabstände, Anflugpunkte
+und Reichweiten. Die vorhandenen
+Werkzeug-/Ereignisregeln sowie Mining-Oberflächenabstand, Bergungs-Standoff und
+die Diagnose-Reichweite bleiben als Parameter erhalten. Normales lokales Spiel
+und Combat teilen jetzt außerdem denselben Schiffs-Sprite-/Licht-/Hardpoint-
+Renderer. Unterschiede durch Combat-Zustand, Thruster, Schilde und Overlays
+bleiben sichtbar und bewusst parametriert. Dies entfernt keine Gameplay- oder
+Missionseffekte. `tests/ui/field-combat-ship-sprite-parity.test.cjs` vergleicht
+die tatsächlichen gemeinsamen Zeichenaufrufe einschließlich des Sprite-
+Lade-Fallbacks. Weitere F08-Arbeit an Arbeitsleistung, Zug-/Schleppphysik,
+Mining-Scans behalten die gemeinsame 5-s-Dauer. NPC-Wrack-Inspektion verwendet
+nun dieselbe 2,8-s-Regel wie Spielerinspektion; die 3-s-Distress-Diagnose bleibt
+eine getrennte Missionsregel. NPC- und Spieler-Salvage nutzen nun dieselbe
+Ertragsformel aus installierter Ausrüstung und Crew sowie dieselbe Crew-
+Arbeitszeitformel für Bergungszyklen. Produktionspfade werden zeitlich in
+`tests/salvage/real-salvager-action.test.cjs` und
+`tests/salvage/npc-salvage-traffic.test.cjs` verglichen. Mining-Spieler und NPCs
+verwenden nun ebenfalls die gemeinsame Zyklus- und Ertragsrundung. Beim NPC
+bestimmen das installierte Mining-Modul, die physischen Laser und der
+Crewfortschritt Zyklusdauer und Menge; Tests vergleichen den ersten echten
+Förderzyklus und die angeforderte Menge. Weitere F08-Arbeit an
+Zug-/Schlepppfade teilen jetzt `tetherAxis` für Tether-Richtung und Abstand,
+`relativeVelocity` plus `projectTetherRadialVelocity` für die radiale
+Relativgeschwindigkeit sowie `relativeSpeed` für die Combat-Andockgrenze;
+die unterschiedlichen Kraft-, Trägheits- und Dockingregeln bleiben unverändert.
+Mining- und Wrack-Zielscans teilen nun auch die kameraabhängige Darstellung
+über `drawTargetDetailScanAtWorld`; NPC-Mining verwendet denselben Detail-Sweep
+wie die Spielerpfade und NPC-Bergung. Mining und Bergung verwenden auch dieselbe
+`PvPMapCamera`, dieselbe Zoomkurve und beim Einstieg denselben
+spielerschiffzentrierten Ausschnitt. Die Scanzeitregeln bleiben unverändert.
+Die normalen lokalen Mining- und Bergungsszenen verwenden außerdem denselben
+Renderer für NPC-Auswahlringe und Namenszüge. Farbe, Textposition, Schrift und
+die Zoomschwelle von 1,55 sind damit gleich. Combat-Schiffzustände und die
+feldspezifischen Overlays bleiben eigene Darstellungsparameter.
+Namenszüge in Combat und normalen Feldern teilen nun ebenfalls Schrift,
+Ausrichtung und Bildschirmposition; Combat-Farbton, Großschreibung und die
+normale Feld-Zoomschwelle bleiben erhalten.
+Spieler-Schiffkörper in Mining und Bergung verwenden jetzt ebenfalls
+`drawFieldShipSprite`, denselben Renderer, den bereits lokale NPCs und Combat
+verwenden. Damit sind Sprite-Pivot, Beleuchtung und Lade-Fallback auch für das
+Spielerschiff identisch; feldspezifische Thruster, Treffer und Distress-Effekte
+bleiben getrennt.
+Die Projektionsgeometrie des Spielerschiffs (Weltposition, Maßstab, Sprite-
+Seitenverhältnis und Heading) stammt in Mining und Bergung nun ebenfalls aus
+`projectFieldShipGeometry`.
+Distress-Abschleppen und Combat-Greifhaken verwenden nun dieselbe reine
+Kabelverlängerungs- und Zugkraftberechnung. Unterschiedliche Dämpfungsrichtung,
+Federstärke und Kraftgrenze bleiben als Parameter erhalten.
+Weitere F08-Arbeit an Constraint-Parität, Werkzeug-/Arbeits-Effekten und
+sonstigen Szenen-/Combat-Anzeigeunterschieden ist noch offen.
+
+Fortsetzung: Mininglaser, Mining-Traktor sowie Ressourcen- und
+Komponentenbergung verwenden nun denselben zweischichtigen Strahl-Renderer.
+Die Werkzeuge übergeben weiterhin ihre eigenen Farben, Puls-, Breiten- und
+Dash-Parameter; Erschütterungen, Partikel und Einschläge behalten ihre
+werkzeugspezifische Darstellung. Damit ist der Strahlaufbau vereinheitlicht,
+nicht die gesamte Werkzeug- oder Kampfdarstellung.
+
+Der PvP-Traktorimpuls teilt nun mit Distress-Schleppung und Combat-Greifhaken
+die zentrale Tether-Richtung und Abstandsberechnung. Der Impuls bleibt ein
+diskreter Combat-Effekt und verwendet keine Schleppfeder.
+Auch Greifhaken-Flug und -Befestigung verwenden diese gemeinsame Seildistanz;
+ihre Mindestlängen und übrigen Combat-Regeln bleiben erhalten.
+Distress-Startreichweite und Schlepp-Ausgangsprüfung verwenden denselben
+Tether-Abstand auch für das Spielernetz und das Wrack.
+
+NPC-Schiffe in normalen Mining- und Bergungsfeldern teilen nun auch den
+Renderer für Sprite/Pivot, Engine-Effekte ober- und unterhalb des Rumpfs,
+Combat-Schildtreffer und Kampftelemetrie. Job-Thruster, Piratenmarker,
+Auswahl-/Arbeits-Overlays und NPC-Kampfzuständigkeit bleiben erhalten.
+Auch der Lade-Fallback für Spieler und NPCs in Mining, Bergung und Combat
+kommt jetzt aus einer gemeinsamen Farbkonstante.
+Distress-Schleppung und Combat-Greifhaken verwenden zusätzlich denselben
+Kabelpfad- und Hakenkopf-Renderer. Wrackschwung, Startstrichelung,
+Traktor-Glow und Fehlschuss-Effekt bleiben an den jeweiligen Kontext gebunden.
+
+NPC-Schiffe in Mining und Bergung verwenden nun auch `projectFieldShipGeometry`
+statt einer lokalen Größen- und Positionsberechnung. Bei geladenen Sprites
+stimmt dadurch das Seitenverhältnis mit Spieler- und Combat-Schiffen überein;
+der deklarierte View-Model-Wert bleibt der Lade-Fallback.
+Auch native 1vs1- und Flotten-Combat-Schiffe leiten jetzt Breite, Höhe und
+Heading über `createShipScreenGeometry` ab. Kamera-Projektion, Combat-Aspect-
+Untergrenze und Drohnenmaßstab bleiben kontextabhängig.
+Die NPC-Bergung hält nun den 105-m-Spieler-Arbeitsabstand zu driftenden Wracks
+mit beschleunigungsbegrenzter Bewegung. Scan, Förderzyklus und Arbeitsstrahl
+pausieren außerhalb der physischen Reichweite und laufen nach Rückkehr weiter.
+Spieler-Bergung schreibt Ressourcen ebenfalls nur innerhalb dieser Reichweite
+gut.
+Das geschleppte Schiff zeichnet seinen Rumpf jetzt ebenfalls mit dem
+gemeinsamen Feldschiff-Renderer samt Hardpoint-Pivot, Beleuchtung und Lade-
+Fallback; die reduzierte Deckkraft bleibt erhalten.
+Spieler-Bergungsrouten werden im Anflug auf driftende Wracks nachgeführt;
+Arbeitsfortschritt und Ressourcenaufnahme setzen eine physische Nähe zum Wrack
+voraus. NPC- und Spielerpfad verwenden dieselbe Bergungsreichweite.

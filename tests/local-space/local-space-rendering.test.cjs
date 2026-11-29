@@ -8,6 +8,9 @@ const path = require('path');
 
 const root = path.resolve(__dirname, '../..');
 const renderer = readModuleSource(root, 'src/ui/local-space/local-space-renderer.ts');
+const shipSprite = readModuleSource(root, 'src/ui/ships/field-ship-sprite.ts');
+const salvageRenderer = readModuleSource(root, 'src/ui/salvage/salvage-space-renderer.ts');
+const combatShip = readModuleSource(root, 'src/ui/combat/combat-ship-detail-renderer.ts');
 const fieldThrust = readModuleSource(root, 'src/ui/combat/embedded-combat-thrusters.ts');
 const effects = fs.readFileSync(
   path.join(root, 'src/ui/local-space/mining-effects-renderer.ts'),
@@ -92,15 +95,16 @@ const surfaceTextures = fs.readFileSync(
 assert(renderer.includes('MiningEffectsRenderer'), 'mining VFX must be split from scene renderer');
 assert(renderer.includes('drawNpcShips'), 'local space must render physical NPC miners');
 assert(
-  renderer.includes('drawNpcMinerScan'),
-  'NPC miners must visibly scan their asteroid before starting extraction'
+  renderer.includes('drawTargetDetailScanAtWorld'),
+  'NPC miners must use the shared, zoom-scaled target scan before starting extraction'
 );
 assert(
   renderer.includes('this.miningEffects.drawNpcMining('),
   'NPC miners must use the same complete mining effect renderer as the player'
 );
 assert(
-  renderer.includes('drawFieldNpcThrusters(') &&
+  renderer.includes('drawFieldNpcShipBase(') &&
+    fieldThrust.includes('drawFieldNpcThrusters(') &&
     fieldThrust.includes('if (speed <= 1) return;') &&
     fieldThrust.includes('engineRenderer.draw('),
   'arriving and departing NPC miners must show engine thrust instead of popping in place'
@@ -183,7 +187,9 @@ assert(
   shieldImpact.includes('projectShieldGeometry'),
   'shield impacts must use shared ship projection'
 );
-assert(renderer.includes('spriteDrawOffset'), 'ship sprite must use shared pivot projection');
+assert(renderer.includes('drawFieldShipSprite('), 'field ship body must use the shared painter');
+assert(shipSprite.includes('spriteDrawOffset'), 'shared ship painter must use pivot projection');
+assert(combatShip.includes('drawFieldShipSprite('), 'combat ship body must use the shared painter');
 assert(renderer.includes("asteroid.kind === 'debris'"), 'renderer must distinguish small debris');
 assert(
   renderer.includes('point.x < -cullPadding'),
@@ -195,8 +201,10 @@ assert(
   'only resource asteroids should be selectable'
 );
 assert(
-  renderer.includes('camera.scale(this.model.ship.nominalLengthMeters)'),
-  'local ship visuals must use world scale'
+  renderer.includes('projectFieldShipGeometry(this.camera, this.model.ship') &&
+    salvageRenderer.includes('projectFieldShipGeometry(this.camera, this.model.ship') &&
+    shipSprite.includes('camera.scale(ship.nominalLengthMeters)'),
+  'local and salvage player ship visuals must share camera world scale geometry'
 );
 assert(projector.includes('projectHardpoint'), 'shared projector must expose hardpoint projection');
 assert(
@@ -242,8 +250,9 @@ assert(
 assert(maneuverSelection.includes('shouldBurst'), 'small RCS corrections must fire in bursts');
 assert(
   stationKeeping.includes('((seed % 2001) / 2000 - 0.5) * 0.68') &&
-    stationKeeping.includes('maxSpeed: 0.8') &&
-    stationKeeping.includes('applyShipVelocityCommand(ship'),
+    stationKeeping.includes(
+      'advancePositionKeeping(ship, hold, deltaSeconds, performance, 0.8, 0.4'
+    ),
   'idle station keeping must allow visible low-speed drift before correcting'
 );
 assert(maneuvers.includes('rgba(213, 244, 255'), 'RCS exhaust must use a white-blue core');

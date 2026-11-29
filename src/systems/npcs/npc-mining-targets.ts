@@ -20,6 +20,7 @@ import {
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { MiningEventCheckpoint } from '../local-space/mining-event-checkpoint';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
+import { workPointFromDirection } from '../local-space/local-space-work-geometry';
 
 export type LocalNpcMiningPhase = 'entering' | 'approaching' | 'scanning' | 'mining' | 'exiting';
 
@@ -168,11 +169,10 @@ export function chooseAsteroid(
 
 export function approachPoint(npcId: string, asteroid: LocalAsteroid): WorldPoint {
   const angle = ((hashId(npcId + ':' + asteroid.id) % 6283) / 1000) % (Math.PI * 2);
-  const radius = asteroid.radius + NPC_MINING_SURFACE_DISTANCE;
-  return {
-    x: asteroid.position.x + Math.cos(angle) * radius,
-    y: asteroid.position.y + Math.sin(angle) * radius,
-  };
+  return workPointFromDirection(asteroid.position, asteroid.radius, NPC_MINING_SURFACE_DISTANCE, {
+    x: Math.cos(angle),
+    y: Math.sin(angle),
+  });
 }
 
 export function eligibleMiner(npc: SectorNpcState, locationId: string): boolean {

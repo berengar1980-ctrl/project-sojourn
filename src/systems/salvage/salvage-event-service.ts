@@ -227,3 +227,16 @@ export function createSalvageEventController(
     },
   };
 }
+
+export function resolveSalvageLocalEvent(
+  field: { readonly wrecks: readonly SalvageWreck[] },
+  events: SalvageEventController,
+  choiceId: string,
+  onResolved?: (wreck: SalvageWreck, result: SalvageEventResolution) => SalvageEventResolution
+): SalvageEventResolution | null {
+  const pending = events.pending;
+  const wreck = field.wrecks.find((entry) => entry.id === pending?.wreckId);
+  if (!pending || !wreck) return null;
+  const result = events.resolve(wreck, choiceId);
+  return result ? (onResolved?.(wreck, result) ?? result) : null;
+}

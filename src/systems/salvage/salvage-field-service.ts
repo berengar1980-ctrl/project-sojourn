@@ -6,7 +6,7 @@ import type {
   SalvageWreck,
 } from '../../core/salvage-types';
 import type { ShipComponentType } from '../../core/ship-types';
-import { salvageYieldMultiplier } from '../crew/crew-skill-effects';
+import { salvageResourceYieldAmount } from './salvage-operation-progress';
 import { wreckRequiresBoarding } from './salvage-boarding-rules';
 import type { ShipSalvageSetup } from '../ships/ship-salvage-capability';
 
@@ -156,9 +156,8 @@ export function createSalvageFieldService(options: {
         ) ?? null;
       if (!deposit) return null;
 
-      const crewMultiplier = salvageYieldMultiplier(crewSkill);
       const baseAmount = 3 + wreck.quality * 2;
-      const wanted = Math.max(1, Math.round(baseAmount * setup.yieldMultiplier * crewMultiplier));
+      const wanted = salvageResourceYieldAmount(baseAmount, setup.yieldMultiplier, crewSkill);
       const recovered = collect(
         deposit.resourceId,
         Math.min(wanted, deposit.remainingAmount),
