@@ -323,6 +323,9 @@ function bindPauseButton(
     button.setAttribute('aria-label', paused ? 'Spiel fortsetzen' : 'Spiel pausieren');
     button.title = paused ? 'Simulation fortsetzen' : 'Simulation pausieren';
     button.classList.toggle('is-paused', paused);
+    window.dispatchEvent(
+      new CustomEvent('sojourn:simulation-pause-change', { detail: { paused } })
+    );
     onPauseChange?.(paused);
   };
   const onPause = (): void => setPaused(!paused);

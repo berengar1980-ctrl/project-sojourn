@@ -33,7 +33,7 @@ import { createLocalSpacePanel } from '../ui/local-space/local-space-panel';
 import { runSceneZoomTransition } from '../ui/scene-transition';
 import { createControllerEconomy } from './game-controller-economy';
 import { controllerEconomyFromCareer } from './game-controller-career-economy';
-import { captureControllerCareer } from './game-controller-career-capture';
+import { controllerSnapshots } from './game-controller-career-capture';
 import {
   installControllerCareer,
   controllerSettings,
@@ -45,7 +45,7 @@ import type { WorldMap, WorldPoint } from '../core/world-types';
 import { inspectDockArrival, inspectPatrolTravel } from './game-controller-customs';
 import { createControllerCampaignServicesWithActions } from './game-controller-campaign-setup';
 import { createCampaignNavigationTracker } from './game-controller-campaign-events';
-import { refreshPausedControllerScene, tickControllerScene } from './game-controller-scene-tick';
+import { tickControllerScene } from './game-controller-scene-tick';
 import { mountControllerShipSwitcher } from './game-controller-switcher-bridge';
 import { createControllerStarPanel } from './game-controller-star-map';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
@@ -353,10 +353,6 @@ function mountControllerSalvage(
   mountControllerSwitcher(context);
 }
 function tickController(context: ControllerRuntimeContext, deltaSeconds: number): void {
-  if (context.state.simulationPaused) {
-    refreshPausedControllerScene(context);
-    return;
-  }
   if (skipControllerTickForCombatResult(context, deltaSeconds)) return;
   const { state, economy } = context;
   economy.salvageEvents.setPlayerSalvageEligible(state.activeShip.role === 'salvage');
@@ -492,8 +488,7 @@ export function createGameController(options: GameControllerOptions): GameContro
   const menu = controllerSettings(context, options);
   mountInitialScene(context, options);
   return {
-    profileSnapshot: () => snapshotPlayerProfile(state.playerProfile),
-    careerSnapshot: () => captureControllerCareer(context),
+    ...controllerSnapshots(context, () => snapshotPlayerProfile(state.playerProfile)),
     isPaused: () => state.simulationPaused,
     tick: (deltaSeconds) => tickController(context, deltaSeconds),
     destroy: () => {

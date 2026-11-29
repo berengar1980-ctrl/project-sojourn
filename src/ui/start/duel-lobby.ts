@@ -271,19 +271,9 @@ function duelSetups(
   );
 }
 
-function mountDuelSettings(
-  onBack: () => void,
-  onPauseChange: (paused: boolean) => void
-): () => void {
+function mountDuelSettings(onBack: () => void): () => void {
   const audio = createGameAudioService();
-  const settingsMenu = createSettingsMenu(
-    audio,
-    onBack,
-    undefined,
-    undefined,
-    undefined,
-    onPauseChange
-  );
+  const settingsMenu = createSettingsMenu(audio, onBack);
   return () => {
     settingsMenu.destroy();
     audio.destroy();
@@ -318,9 +308,11 @@ export function createDuelLobby(
   shell.append(title, description, mapLabel, actions, cards);
   root.replaceChildren(shell);
   let simulationPaused = false;
-  const destroySettings = mountDuelSettings(onBack, (paused) => {
-    simulationPaused = paused;
-  });
+  const onPauseChange = (event: Event): void => {
+    simulationPaused = (event as CustomEvent<{ paused: boolean }>).detail.paused;
+  };
+  window.addEventListener('sojourn:simulation-pause-change', onPauseChange);
+  const destroySettings = mountDuelSettings(onBack);
 
   let activePanel: ReturnType<typeof createFleetNativeCombatPanel> | null = null;
   let canceled = false;
@@ -378,6 +370,7 @@ export function createDuelLobby(
   return {
     destroy() {
       canceled = true;
+      window.removeEventListener('sojourn:simulation-pause-change', onPauseChange);
       duelGeneration += 1;
       cancelAnimationFrame(frame);
       activePanel?.destroy();

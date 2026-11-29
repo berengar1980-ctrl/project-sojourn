@@ -487,9 +487,7 @@ function sceneController(context: SalvageSceneRuntime): SalvageSceneController {
     tick(deltaSeconds) {
       tickSalvageScene(context, deltaSeconds);
     },
-    refresh() {
-      refreshSalvagePresentation(context);
-    },
+    refresh: () => refreshSalvagePresentation(context),
     destroy() {
       detachNpcSalvagePlayer(field);
       options.onLeaveField?.(field);
