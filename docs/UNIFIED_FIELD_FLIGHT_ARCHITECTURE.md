@@ -1061,6 +1061,11 @@ dieselbe Schrift, Ausrichtung und Bildschirmposition über `drawFieldShipName`.
 Combat behält die Großschreibung und den Hüllenzustand-Farbton; normale
 Feldnamen behalten ihre Zoomschwelle.
 
+Distress-Schleppung und Combat-Greifhaken verwenden nun auch denselben
+`drawTetherLine`- und `drawGrappleHook`-Renderer. Gewölbte Wrackleine,
+Startstrichelung, Combat-Traktor-Glow und Fehlschuss-Effekt bleiben
+kontextbezogene Parameter.
+
 Der Lade-Fallback ist nun ebenfalls vereinheitlicht: Spieler- und
 NPC-Schiffkörper in Mining, Bergung und Combat beziehen `FIELD_SHIP_FALLBACK_COLOR`
 aus dem gemeinsamen Schiffsrenderer.

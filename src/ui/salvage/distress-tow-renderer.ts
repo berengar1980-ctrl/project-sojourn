@@ -2,6 +2,7 @@ import type { SalvageSpaceViewModel } from '../../features/salvage/salvage-space
 import { getShipsByRole } from '../../systems/ships';
 import type { MapCamera } from '../map/map-camera';
 import { projectHardpoint, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { drawGrappleHook, drawTetherLine } from '../ships/tether-visual';
 
 export function drawDistressTow(
   context: CanvasRenderingContext2D,
@@ -42,6 +43,11 @@ export function drawDistressTow(
   const time = tow.elapsedSeconds;
   context.save();
   drawTowCable(context, model, tow, anchor, cargo, attachment, dx, dy, distance, time);
+  if (!tow.attached) {
+    const progress = Math.min(1, time / 0.65);
+    const tip = { x: anchor.x + dx * progress, y: anchor.y + dy * progress };
+    drawGrappleHook(context, tip, Math.atan2(dy, dx), '#a5adb2');
+  }
   context.translate(cargo.x, cargo.y);
   context.rotate(tow.headingRadians);
   if (image?.complete && image.naturalWidth > 0 && ship) {
@@ -76,31 +82,11 @@ function drawTowCable(
   if (!tow.attached) {
     const progress = Math.min(1, time / 0.65);
     const tip = { x: anchor.x + dx * progress, y: anchor.y + dy * progress };
-    context.setLineDash([8, 5]);
-    context.lineWidth = 2;
-    context.strokeStyle = '#606a70';
-    context.beginPath();
-    context.moveTo(anchor.x, anchor.y);
-    context.lineTo(tip.x, tip.y);
-    context.stroke();
-    context.setLineDash([]);
-    context.fillStyle = '#a5adb2';
-    context.beginPath();
-    context.translate(tip.x, tip.y);
-    context.rotate(Math.atan2(dy, dx));
-    context.beginPath();
-    context.moveTo(9, 0);
-    context.lineTo(-3, -3);
-    context.lineTo(-9, -9);
-    context.lineTo(-13, -6);
-    context.lineTo(-6, 0);
-    context.lineTo(-13, 6);
-    context.lineTo(-9, 9);
-    context.lineTo(-3, 3);
-    context.closePath();
-    context.fill();
-    context.rotate(-Math.atan2(dy, dx));
-    context.translate(-tip.x, -tip.y);
+    drawTetherLine(context, anchor, tip, {
+      strokeStyle: '#606a70',
+      lineWidth: 2,
+      lineDash: [8, 5],
+    });
   } else {
     const slack = Math.max(0, 1 - tow.cableTension);
     const lateralDrift =
@@ -114,15 +100,16 @@ function drawTowCable(
       x: (anchor.x + cargo.x) / 2 + bend.x,
       y: (anchor.y + cargo.y) / 2 + bend.y,
     };
-    context.strokeStyle = tow.cableTension > 0.65 ? '#919b9f' : '#636c72';
-    context.lineWidth = 2.2;
-    context.beginPath();
-    context.moveTo(anchor.x, anchor.y);
-    context.quadraticCurveTo(middle.x, middle.y, attachment.x, attachment.y);
-    context.stroke();
-    context.strokeStyle = 'rgba(210, 214, 215, 0.22)';
-    context.lineWidth = 0.65;
-    context.stroke();
+    drawTetherLine(context, anchor, attachment, {
+      strokeStyle: tow.cableTension > 0.65 ? '#919b9f' : '#636c72',
+      lineWidth: 2.2,
+      controlPoint: middle,
+    });
+    drawTetherLine(context, anchor, attachment, {
+      strokeStyle: 'rgba(210, 214, 215, 0.22)',
+      lineWidth: 0.65,
+      controlPoint: middle,
+    });
   }
 }
 

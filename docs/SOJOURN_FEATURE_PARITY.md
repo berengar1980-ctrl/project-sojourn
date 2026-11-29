@@ -2359,3 +2359,6 @@ Combat-Schildtreffer und Kampftelemetrie. Job-Thruster, Piratenmarker,
 Auswahl-/Arbeits-Overlays und NPC-Kampfzuständigkeit bleiben erhalten.
 Auch der Lade-Fallback für Spieler und NPCs in Mining, Bergung und Combat
 kommt jetzt aus einer gemeinsamen Farbkonstante.
+Distress-Schleppung und Combat-Greifhaken verwenden zusätzlich denselben
+Kabelpfad- und Hakenkopf-Renderer. Wrackschwung, Startstrichelung,
+Traktor-Glow und Fehlschuss-Effekt bleiben an den jeweiligen Kontext gebunden.

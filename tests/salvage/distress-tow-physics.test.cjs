@@ -75,9 +75,11 @@ const renderer = fs.readFileSync(
   path.join(root, 'src/ui/salvage/distress-tow-renderer.ts'),
   'utf8'
 );
+const tetherVisual = fs.readFileSync(path.join(root, 'src/ui/ships/tether-visual.ts'), 'utf8');
 const controller = fs.readFileSync(path.join(root, 'src/app/game-controller-salvage.ts'), 'utf8');
 assert(renderer.includes('grapplingHooks'));
-assert(renderer.includes('quadraticCurveTo'));
+assert(renderer.includes('drawTetherLine('));
+assert(tetherVisual.includes('quadraticCurveTo'));
 const registry = fs.readFileSync(path.join(root, 'src/systems/ships/ship-registry.ts'), 'utf8');
 assert(registry.includes('points.pivot.x - points.sourceWidth * 0.24'));
 assert(controller.includes('advanceDistressTow('));
