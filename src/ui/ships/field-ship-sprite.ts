@@ -1,6 +1,6 @@
 import { spriteDrawOffset, type ShipScreenGeometry } from './ship-hardpoint-projector';
 import type { ShipLightingRenderer } from './ship-lighting-renderer';
-import type { MapCamera } from '../map/map-camera';
+import type { MapCamera, ScreenPoint } from '../map/map-camera';
 
 export const FIELD_SHIP_FALLBACK_COLOR = '#a4b2ba';
 
@@ -9,6 +9,26 @@ export interface FieldShipGeometrySource {
   readonly nominalLengthMeters: number;
   readonly spriteAspectRatio: number;
   readonly headingRadians: number;
+}
+
+/** Build the shared screen-space hull geometry after a scene projects its position and scale. */
+export function createShipScreenGeometry(
+  center: ScreenPoint,
+  width: number,
+  headingRadians: number,
+  fallbackAspectRatio: number,
+  image: HTMLImageElement | null,
+  minimumAspectRatio = 0
+): ShipScreenGeometry {
+  const imageAspectRatio =
+    image?.complete && image.naturalHeight > 0 ? image.naturalWidth / image.naturalHeight : null;
+  const aspectRatio = Math.max(minimumAspectRatio, imageAspectRatio ?? fallbackAspectRatio);
+  return {
+    center,
+    width,
+    height: width / Math.max(Number.EPSILON, aspectRatio),
+    angle: headingRadians,
+  };
 }
 
 export function projectFieldShipGeometry(
@@ -20,16 +40,13 @@ export function projectFieldShipGeometry(
 ): ShipScreenGeometry {
   const center = camera.worldToScreen(ship.position, width, height);
   const shipWidth = camera.scale(ship.nominalLengthMeters);
-  const aspectRatio =
-    image?.complete && image.naturalHeight > 0
-      ? image.naturalWidth / image.naturalHeight
-      : ship.spriteAspectRatio;
-  return {
+  return createShipScreenGeometry(
     center,
-    width: shipWidth,
-    height: shipWidth / aspectRatio,
-    angle: ship.headingRadians,
-  };
+    shipWidth,
+    ship.headingRadians,
+    ship.spriteAspectRatio,
+    image
+  );
 }
 
 export function drawFieldShipSprite(

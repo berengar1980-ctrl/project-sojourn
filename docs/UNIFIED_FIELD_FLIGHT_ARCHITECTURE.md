@@ -1081,3 +1081,10 @@ kommen Bildschirmposition, Maßstab, Heading und Seitenverhältnis aus demselben
 Pfad; bei geladenem Sprite gilt dessen tatsächliches Seitenverhältnis, während
 des Ladens bleibt das View-Model-Seitenverhältnis der Fallback. Die vorherige
 NPC-Sonderberechnung ist entfernt.
+
+Normale Feldschiffe und native 1vs1-/Flotten-Combat-Schiffe erzeugen ihre
+Bildschirmgeometrie nun beide über `createShipScreenGeometry`. Die Szenen
+liefern weiterhin ihre jeweils eigene Kamera-Projektion und Maßstabsberechnung;
+Rumpfbreite, Bildseitenverhältnis und Heading werden anschließend gemeinsam
+abgeleitet. Der minimale Aspect-Floor und die spezielle Drohnenbreite bleiben
+Combat-Regeln.

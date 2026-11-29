@@ -2367,6 +2367,9 @@ NPC-Schiffe in Mining und Bergung verwenden nun auch `projectFieldShipGeometry`
 statt einer lokalen Größen- und Positionsberechnung. Bei geladenen Sprites
 stimmt dadurch das Seitenverhältnis mit Spieler- und Combat-Schiffen überein;
 der deklarierte View-Model-Wert bleibt der Lade-Fallback.
+Auch native 1vs1- und Flotten-Combat-Schiffe leiten jetzt Breite, Höhe und
+Heading über `createShipScreenGeometry` ab. Kamera-Projektion, Combat-Aspect-
+Untergrenze und Drohnenmaßstab bleiben kontextabhängig.
 Das geschleppte Schiff zeichnet seinen Rumpf jetzt ebenfalls mit dem
 gemeinsamen Feldschiff-Renderer samt Hardpoint-Pivot, Beleuchtung und Lade-
 Fallback; die reduzierte Deckkraft bleibt erhalten.
