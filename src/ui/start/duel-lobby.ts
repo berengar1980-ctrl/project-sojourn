@@ -270,9 +270,19 @@ function duelSetups(
   );
 }
 
-function mountDuelSettings(onBack: () => void): () => void {
+function mountDuelSettings(
+  onBack: () => void,
+  onPauseChange: (paused: boolean) => void
+): () => void {
   const audio = createGameAudioService();
-  const settingsMenu = createSettingsMenu(audio, onBack);
+  const settingsMenu = createSettingsMenu(
+    audio,
+    onBack,
+    undefined,
+    undefined,
+    undefined,
+    onPauseChange
+  );
   return () => {
     settingsMenu.destroy();
     audio.destroy();
@@ -306,7 +316,10 @@ export function createDuelLobby(
   actions.append(back, fight);
   shell.append(title, description, mapLabel, actions, cards);
   root.replaceChildren(shell);
-  const destroySettings = mountDuelSettings(onBack);
+  let simulationPaused = false;
+  const destroySettings = mountDuelSettings(onBack, (paused) => {
+    simulationPaused = paused;
+  });
 
   let activePanel: ReturnType<typeof createFleetNativeCombatPanel> | null = null;
   let canceled = false;
@@ -350,7 +363,7 @@ export function createDuelLobby(
       const dt = Math.min((now - previous) / 1000, 0.08);
       previous = now;
       const simulationStart = performance.now();
-      combat.advance(dt);
+      if (!simulationPaused) combat.advance(dt);
       const renderStart = performance.now();
       activePanel.update();
       recordPerformance('pvp.duel.simulation', renderStart - simulationStart);

@@ -17,6 +17,7 @@ export function createInitialControllerState(
       options.restoredSession?.commerce.ships.ownership ??
       createShipOwnershipService(options.ship.id, economy.trade),
     mode: 'star-map',
+    simulationPaused: false,
     panels: { star: null, local: null, port: null },
     shipSwitcher: null,
     localSpace: null,

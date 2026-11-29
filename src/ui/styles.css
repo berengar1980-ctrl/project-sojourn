@@ -3477,6 +3477,7 @@ body.app-has-system-bar
 }
 
 .settings-menu__toggle,
+.settings-menu__pause,
 .settings-menu__close,
 .settings-menu__tabs button {
   border: 1px solid rgba(104, 159, 176, 0.35);
@@ -3495,6 +3496,22 @@ body.app-has-system-bar
   white-space: nowrap;
 }
 
+.settings-menu__pause {
+  min-height: 30px;
+  margin-left: auto;
+  padding: 6px 12px;
+  border-radius: 3px;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.settings-menu__pause:hover,
+.settings-menu__pause.is-paused {
+  border-color: rgba(231, 196, 111, 0.8);
+  background: rgba(57, 46, 23, 0.95);
+  color: #f2d27b;
+}
+
 .settings-menu__toggle span {
   margin-left: 5px;
   color: #809da8;
@@ -3507,6 +3524,7 @@ body.app-has-system-bar
 }
 
 .settings-menu__toggle:focus-visible,
+.settings-menu__pause:focus-visible,
 .settings-menu__close:focus-visible,
 .settings-menu__panel button:focus-visible {
   outline: 2px solid #70d7e8;

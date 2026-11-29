@@ -140,7 +140,7 @@ export const launchFleetField: LaunchFleetField = (root, config, onExit) => {
     if (!active) return;
     const seconds = Math.max(0, (time - previous) / 1000);
     previous = time;
-    session.advance(seconds);
+    if (!game.isPaused()) session.advance(seconds);
     game.tick(seconds);
     if (active) frame = requestAnimationFrame(tick);
   }
