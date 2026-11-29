@@ -316,8 +316,8 @@ function bindPauseButton(
   onPauseChange?: (paused: boolean) => void
 ): () => void {
   let paused = false;
-  const onPause = (): void => {
-    paused = !paused;
+  const setPaused = (next: boolean): void => {
+    paused = next;
     button.textContent = paused ? 'FORTSETZEN' : 'PAUSE';
     button.setAttribute('aria-pressed', String(paused));
     button.setAttribute('aria-label', paused ? 'Spiel fortsetzen' : 'Spiel pausieren');
@@ -325,8 +325,32 @@ function bindPauseButton(
     button.classList.toggle('is-paused', paused);
     onPauseChange?.(paused);
   };
+  const onPause = (): void => setPaused(!paused);
+  const onKeyDown = (event: KeyboardEvent): void => {
+    const target = event.target;
+    const typingOrActivatingControl =
+      target instanceof Element &&
+      Boolean(target.closest('input, select, textarea, button, a[href], [contenteditable="true"]'));
+    if (
+      event.code !== 'Space' ||
+      event.repeat ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.defaultPrevented ||
+      typingOrActivatingControl
+    )
+      return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    onPause();
+  };
   button.addEventListener('click', onPause);
-  return () => button.removeEventListener('click', onPause);
+  window.addEventListener('keydown', onKeyDown, true);
+  return () => {
+    button.removeEventListener('click', onPause);
+    window.removeEventListener('keydown', onKeyDown, true);
+  };
 }
 
 export function createSettingsMenu(

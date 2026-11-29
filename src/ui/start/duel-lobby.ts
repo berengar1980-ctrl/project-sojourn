@@ -239,6 +239,7 @@ function createDuelMapSelector(): { mapLabel: HTMLLabelElement; mapSelect: HTMLS
     option.textContent = map.title;
     mapSelect.append(option);
   }
+  mapSelect.value = 'asteroid_field';
   mapLabel.append(mapSelect);
   // A change of battlefield must never change ship durability. All five maps
   // use the exact same loadout, start shields, hull and combat damage rules.
