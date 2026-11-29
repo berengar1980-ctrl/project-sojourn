@@ -2,6 +2,10 @@ import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { centerLocalFieldCamera } from '../map/local-field-camera-centering';
 import { FleetNativeCombatRenderer } from '../combat/fleet-native-combat-renderer';
 import { pickNearestHitArea } from './salvage-hit-test';
+import {
+  drawRoundedRoute,
+  remainingNavigationRoute,
+} from '../local-space/local-space-navigation-route';
 import { drawPlayerSalvageWorkEffect } from './salvage-work-effect-renderer';
 import { drawSalvageContainer3d } from './salvage-container-mesh';
 import { drawSalvageDebris3d } from './salvage-debris-mesh';
@@ -418,17 +422,18 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     );
   }
   protected drawRoute(width: number, height: number): void {
-    if (!this.model.navigationTarget || this.model.navigationRoute.length < 2) return;
+    if (this.model.combat || !this.model.navigationTarget || this.model.navigationRoute.length < 2)
+      return;
+    const route = remainingNavigationRoute(this.model.navigationRoute, this.model.ship.position);
+    if (route.length < 2) return;
     this.context.save();
     this.context.strokeStyle = 'rgba(224, 177, 88, 0.68)';
     this.context.lineWidth = 1.25;
     this.context.setLineDash([6, 6]);
     this.context.beginPath();
-    this.model.navigationRoute.forEach((entry, index) => {
-      const point = this.camera.worldToScreen(entry, width, height);
-      if (index === 0) this.context.moveTo(point.x, point.y);
-      else this.context.lineTo(point.x, point.y);
-    });
+    drawRoundedRoute(this.context, route, (entry) =>
+      this.camera.worldToScreen(entry, width, height)
+    );
     this.context.stroke();
     this.context.restore();
   }
