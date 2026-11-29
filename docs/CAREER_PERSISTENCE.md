@@ -1730,3 +1730,18 @@ Die lokale Spieler-Bergung bewahrt ihren laufenden Arbeitsauftrag nun über den
 Combat-Eintritt und die Rückkehr innerhalb derselben aktiven Szene. Der
 Combat-Ownership-Schalter ist flüchtige Laufzeitsteuerung; es wurde kein
 zusätzlicher Career-Checkpoint, Save-Feld oder Restore-Pfad eingeführt.
+
+## Flugkurskorrektur und Fluchtfeuer, 2026-11-29
+
+Der lokale Autopilot übernimmt Zwischenwegpunkte im Vorbeiflug und behält den
+bereits checkpointeten physischen Schiffsimpuls. Der verbleibende Kurs wird nur
+aus der laufenden Route und Schiffsposition abgeleitet; dafür entstehen weder
+neue gespeicherte Wegpunkt-/Fortschrittsfelder noch eine Änderung am
+Career-Save-Schema. Die zivile Kursdarstellung ist ein View aus denselben
+flüchtigen Routendaten.
+
+Fliehende Combat-Schiffe verwenden die vorhandene Taktik- und Pose-Autorität.
+Feuerberechtigung nutzt die bestehenden Waffen-Cooldowns, Reichweiten, Winkel
+und Schussbahnprüfungen; es kommen keine gespeicherten Kampf- oder
+Checkpoint-Felder hinzu. Der industrielle Traktorwurf behält die bestehenden
+Schild- und Rollenbedingungen. Es gibt keine neue Schild- oder Wurf-Persistenz.

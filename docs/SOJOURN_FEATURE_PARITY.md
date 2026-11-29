@@ -2381,3 +2381,16 @@ Fallback; die reduzierte Deckkraft bleibt erhalten.
 Spieler-Bergungsrouten werden im Anflug auf driftende Wracks nachgeführt;
 Arbeitsfortschritt und Ressourcenaufnahme setzen eine physische Nähe zum Wrack
 voraus. NPC- und Spielerpfad verwenden dieselbe Bergungsreichweite.
+
+## Review-Log (2026-11-29): Kursfortschritt und Fluchtfeuer
+
+**Keine Statusänderung** an den historischen 241 Voidbound-Feature-IDs. Diese
+Änderung korrigiert die Ausführung bestehender Flug- und Kampfregeln: Der zivile
+Autopilot behandelt Zwischenwegpunkte als Kursmarker und behält beim Abbiegen
+seinen physischen Impuls. Die verbleibende zivile Route wird außerhalb des
+Kampfes gekürzt und mit gerundeten Ecken dargestellt. Fliehende Schiffe dürfen
+mit Waffen feuern, deren vorhandene Reichweiten-, Winkel- und Schussbahnprüfung
+einen Treffer zulässt; die Fluchtsteuerung dreht dafür nicht zum Gegner.
+Asteroiden-/Wrackwürfe bleiben den vorhandenen Mining-/Bergungsrollen bei
+abgesenkten Schilden vorbehalten. Es werden keine neuen Funktionen der
+historischen Voidbound-Paritätsliste beansprucht.

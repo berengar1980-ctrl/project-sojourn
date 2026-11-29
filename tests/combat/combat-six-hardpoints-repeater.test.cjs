@@ -187,7 +187,11 @@ attacker.cooldowns[0] = 0;
 attacker.cooldowns[1] = 0;
 runtime.elapsedSeconds = 3;
 advanceRuntimeWeapons(runtime, 'attacker', attacker, defender, 0.08);
-assert.equal(runtime.beams.length, 4, 'fleeing never launches offensive repeater shots');
+assert.equal(
+  runtime.beams.length,
+  6,
+  'fleeing ships keep firing repeaters still aligned with their course'
+);
 
 const mixed = createCombatant(setup('mixed', [rail, repeater], fronts), 'attacker', arena);
 const far = scoreWeaponPosture(mixed, defender, { focus: 'forward' });

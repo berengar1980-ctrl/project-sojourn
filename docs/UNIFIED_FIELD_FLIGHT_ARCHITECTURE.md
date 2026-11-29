@@ -1123,3 +1123,20 @@ der Rückkehr mit seinem Fortschritt fortgesetzt; Anflugrouten werden vom
 Combat-Endpunkt neu geplant. `npm run check:quick` besteht mit 417/417 Tests;
 `npm run build` besteht. Offen bleibt die bereits bekannte Warnung zum großen
 JS-Bundle.
+
+#### Fehlerkorrekturen nach F08, 2026-11-29
+
+Der lokale Autopilot behandelt Zwischenpunkte nun als Kursfortschritt statt
+als Parkpositionen. Er übernimmt einen Zwischenpunkt im Vorbeiflug, behält
+seinen physischen Impuls und nutzt weiterhin den gemeinsamen Flugregler; nur
+der Zielpunkt wird wie zuvor abgebremst. Die zivile Routenanzeige blendet den
+bereits zurückgelegten Abschnitt aus, zeigt bei Abweichung den Rückführbogen
+und rundet sichtbare Ecken. In Combat wird diese zivile Routenanzeige nicht
+verwendet. Combat- und zivile Routengeometrie bleiben dadurch unverändert.
+
+Fliehende Combat-Schiffe behalten ihre Fluchtsteuerung und dürfen mit Waffen
+feuern, deren bestehende Reichweiten-, Winkel- und Schussbahnprüfung einen
+Treffer zulässt; die Waffensteuerung dreht das Schiff dafür nicht zum Gegner.
+Asteroiden-/Wrackwürfe bleiben auf den bestehenden industriellen
+Traktor-Rollencheck beschränkt und setzen weiterhin vollständig abgesenkte
+Schilde voraus. Es gibt keinen Schild-Absenkbefehl für den Wurf.

@@ -228,8 +228,10 @@ export function advanceRuntimeWeapons(
   deltaSeconds: number
 ): void {
   advanceWeaponCooldowns(source, deltaSeconds);
-  // Movement tactics own retreat; cooldowns still advance while fleeing.
-  if (source.tactic === 'flee' || target.hullHp <= 0 || source.powerFault) return;
+  // Movement tactics own retreat; escape flight keeps its current heading.
+  // Normal arc, range and obstruction checks below decide which weapons can
+  // still land a shot without turning back toward the target.
+  if (target.hullHp <= 0 || source.powerFault) return;
 
   const candidates = source.setup.weapons
     .map((component, index) => ({ component, index }))
