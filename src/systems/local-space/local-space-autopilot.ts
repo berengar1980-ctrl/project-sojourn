@@ -143,15 +143,77 @@ export function advanceAutopilotRoute(
   const remainingDistance = distance(ship.position, waypoint);
   const finalWaypoint = !escape && index === route.length - 1;
 
+  advanceRouteMotion(
+    ship,
+    waypoint,
+    cruiseSpeed,
+    deltaSeconds,
+    remainingDistance,
+    finalWaypoint,
+    brakeAtFinalWaypoint,
+    allowReverseCorrection,
+    turnRateMultiplier,
+    performance,
+    bounds
+  );
+
+  const arrivalDistance = finalWaypoint && brakeAtFinalWaypoint ? 2 : 1;
+  const arrived = routeWaypointReached(
+    ship,
+    route,
+    index,
+    waypoint,
+    cruiseSpeed,
+    arrivalDistance,
+    finalWaypoint,
+    escape
+  );
+  const next = arrived && (finalWaypoint || escape) ? waypoint : ship.position;
+  const desiredHeading = heading(start, waypoint);
+  const intendedNext = {
+    x: start.x + Math.cos(desiredHeading) * cruiseSpeed * deltaSeconds,
+    y: start.y + Math.sin(desiredHeading) * cruiseSpeed * deltaSeconds,
+  };
   if (
-    canReverseToFinalWaypoint(
-      ship,
-      waypoint,
-      remainingDistance,
-      finalWaypoint,
-      allowReverseCorrection
-    )
+    traffic &&
+    rejectAutopilotTrafficStep(ship, start, next, intendedNext, deltaSeconds, traffic)
   ) {
+    return { nextIndex: index, completed: false };
+  }
+  return finishRouteProgress(
+    ship,
+    route,
+    index,
+    waypoint,
+    arrived,
+    finalWaypoint,
+    escape,
+    traffic,
+    deltaSeconds
+  );
+}
+
+function advanceRouteMotion(
+  ship: LocalShipState,
+  waypoint: WorldPoint,
+  cruiseSpeed: number,
+  deltaSeconds: number,
+  remainingDistance: number,
+  finalWaypoint: boolean,
+  brakeAtFinalWaypoint: boolean,
+  allowReverseCorrection: boolean,
+  turnRateMultiplier: number,
+  performance?: ShipFlightPerformance,
+  bounds?: ShipFlightBounds
+): void {
+  const canCorrectReverse = canReverseToFinalWaypoint(
+    ship,
+    waypoint,
+    remainingDistance,
+    finalWaypoint,
+    allowReverseCorrection
+  );
+  if (canCorrectReverse) {
     advanceReverseCorrection(
       ship,
       waypoint,
@@ -161,57 +223,102 @@ export function advanceAutopilotRoute(
       performance,
       bounds
     );
-  } else {
-    advanceForwardRoute(
-      ship,
-      waypoint,
-      cruiseSpeed,
-      deltaSeconds,
-      remainingDistance,
-      finalWaypoint,
-      brakeAtFinalWaypoint,
-      turnRateMultiplier,
-      performance,
-      bounds
-    );
+    return;
   }
+  advanceForwardRoute(
+    ship,
+    waypoint,
+    cruiseSpeed,
+    deltaSeconds,
+    remainingDistance,
+    finalWaypoint,
+    brakeAtFinalWaypoint,
+    turnRateMultiplier,
+    performance,
+    bounds
+  );
+}
 
-  const arrivalDistance = finalWaypoint && brakeAtFinalWaypoint ? 2 : 1;
-  const arrived =
-    distance(ship.position, waypoint) <= arrivalDistance &&
-    Math.hypot(ship.velocity.x, ship.velocity.y) <= 2;
-  const next = arrived ? waypoint : ship.position;
-  const desiredHeading = heading(start, waypoint);
-  const intendedNext = {
-    x: start.x + Math.cos(desiredHeading) * cruiseSpeed * deltaSeconds,
-    y: start.y + Math.sin(desiredHeading) * cruiseSpeed * deltaSeconds,
-  };
-  if (
-    traffic &&
-    (!trafficStepClear(start, next, deltaSeconds, traffic.obstacles, traffic.clearance, ship) ||
-      !trafficStepClear(
-        start,
-        intendedNext,
-        deltaSeconds,
-        traffic.obstacles,
-        traffic.clearance,
-        ship
-      ))
-  ) {
-    ship.position = start;
-    clearLocalShipVelocity(ship);
-    noteTrafficProgress(ship, deltaSeconds, true);
-    return { nextIndex: index, completed: false };
+function routeWaypointReached(
+  ship: LocalShipState,
+  route: readonly WorldPoint[],
+  index: number,
+  waypoint: WorldPoint,
+  cruiseSpeed: number,
+  arrivalDistance: number,
+  finalWaypoint: boolean,
+  escape: WorldPoint | null | undefined
+): boolean {
+  if (!finalWaypoint && !escape) {
+    return hasPassedRouteWaypoint(ship.position, route, index, cruiseSpeed);
   }
+  return (
+    distance(ship.position, waypoint) <= arrivalDistance &&
+    Math.hypot(ship.velocity.x, ship.velocity.y) <= 2
+  );
+}
+
+function finishRouteProgress(
+  ship: LocalShipState,
+  route: readonly WorldPoint[],
+  index: number,
+  waypoint: WorldPoint,
+  arrived: boolean,
+  finalWaypoint: boolean,
+  escape: WorldPoint | null | undefined,
+  traffic: AutopilotTraffic | undefined,
+  deltaSeconds: number
+): RouteAdvanceResult {
   if (traffic) noteTrafficProgress(ship, deltaSeconds, false);
   if (!arrived) return { nextIndex: index, completed: false };
-
+  if (!finalWaypoint && !escape) return { nextIndex: index + 1, completed: false };
   ship.position = { ...waypoint };
   clearLocalShipVelocity(ship);
   if (escape) return { nextIndex: index, completed: false };
   const nextIndex = index + 1;
   if (nextIndex >= route.length) endTrafficLeg(ship);
   return { nextIndex, completed: nextIndex >= route.length };
+}
+
+function rejectAutopilotTrafficStep(
+  ship: LocalShipState,
+  start: WorldPoint,
+  next: WorldPoint,
+  intendedNext: WorldPoint,
+  deltaSeconds: number,
+  traffic: AutopilotTraffic
+): boolean {
+  const clear =
+    trafficStepClear(start, next, deltaSeconds, traffic.obstacles, traffic.clearance, ship) &&
+    trafficStepClear(start, intendedNext, deltaSeconds, traffic.obstacles, traffic.clearance, ship);
+  if (clear) return false;
+  ship.position = start;
+  clearLocalShipVelocity(ship);
+  noteTrafficProgress(ship, deltaSeconds, true);
+  return true;
+}
+
+function hasPassedRouteWaypoint(
+  position: WorldPoint,
+  route: readonly WorldPoint[],
+  index: number,
+  cruiseSpeed: number
+): boolean {
+  const waypoint = route[index]!;
+  const previous = route[index - 1];
+  const captureRadius = Math.max(18, Math.min(48, cruiseSpeed * 0.32));
+  if (distance(position, waypoint) <= captureRadius) return true;
+  if (!previous) return false;
+
+  const legX = waypoint.x - previous.x;
+  const legY = waypoint.y - previous.y;
+  const legLength = Math.hypot(legX, legY);
+  if (legLength <= 0) return true;
+  const fromStartX = position.x - previous.x;
+  const fromStartY = position.y - previous.y;
+  const along = (fromStartX * legX + fromStartY * legY) / legLength;
+  const crossTrack = Math.abs(fromStartX * legY - fromStartY * legX) / legLength;
+  return along >= legLength && crossTrack <= captureRadius * 2;
 }
 
 function advanceForwardRoute(
