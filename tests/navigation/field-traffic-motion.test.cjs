@@ -17,6 +17,10 @@ const { advanceAutopilotRoute } = loadStandaloneTypeScriptModule(
   'src/systems/local-space/local-space-autopilot.ts'
 );
 
+const { solidFieldRockObstacles } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/local-asteroid-footprint.ts'
+);
 const start = { x: 0, y: 0 };
 const next = { x: 10, y: 0 };
 const crossing = {
@@ -39,6 +43,23 @@ const overlap = {
 assert(!trafficStepClear(start, next, 0.1, [overlap], 10));
 assert(trafficStepClear(start, { x: -10, y: 0 }, 0.1, [overlap], 10));
 
+const stationaryRock = { id: 'solid', position: { x: 18, y: 0 }, radius: 5 };
+assert(
+  !trafficStepClear(start, next, 0.1, [stationaryRock], 10),
+  'a missing velocity is stationary, not nonphysical'
+);
+const driftingRock = solidFieldRockObstacles([
+  {
+    ...crossing,
+    routeBlocking: true,
+    radius: 50,
+    collisionRadius: 10,
+    physics: { velocity: crossing.velocity },
+  },
+])[0];
+assert.equal(driftingRock.radius, 10, 'traffic uses the physical radius, not the sprite radius');
+assert.deepEqual(driftingRock.velocity, crossing.velocity);
+assert(!trafficStepClear(start, next, 0.1, [driftingRock], 10));
 const target = { x: 200, y: 0 };
 const ship = { position: { ...start }, headingRadians: 0, speed: 0 };
 assert.equal(moveFieldShip(ship, target, 100, 0.1, [crossing], 10), false);

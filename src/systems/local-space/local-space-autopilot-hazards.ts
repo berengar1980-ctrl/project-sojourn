@@ -9,6 +9,7 @@ import {
 import type { FieldRouteObstacle } from '../navigation/field-ship-routing';
 import type { ShieldWorldGeometry } from './local-space-collision';
 import { planPointRoute } from './local-space-navigation';
+import { solidFieldRockObstacles } from './local-asteroid-footprint';
 import { crewAvoidsAsteroid, findRouteAsteroidHazard } from './local-space-hazard-avoidance';
 
 export class LocalSpaceAutopilotHazards {
@@ -41,9 +42,7 @@ export class LocalSpaceAutopilotHazards {
       {
         obstacles: this.getTraffic(),
         solids: () =>
-          [...this.instance.asteroids, ...this.additionalObstacles()].filter(
-            (rock) => rock.routeBlocking
-          ),
+          solidFieldRockObstacles([...this.instance.asteroids, ...this.additionalObstacles()]),
         clearance: Math.max(this.shield.radiusX, this.shield.radiusY),
       },
       performance,

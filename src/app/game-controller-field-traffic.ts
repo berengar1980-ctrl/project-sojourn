@@ -15,7 +15,8 @@ import { registerTrafficPose } from '../systems/navigation/field-traffic-priorit
 import type { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
 import { getShipDefinition } from '../systems/ships';
-import { shipContactMassProperties } from '../core/ship-contact-mass';
+import { circularContactMass, shipContactMassProperties } from '../core/ship-contact-mass';
+import { DRONE_SHIELD_RADIUS_METERS, SECURITY_DRONE_SHIP_ID } from '../core/security-drone';
 import { shipShieldGeometry } from '../core/ship-contact-geometry';
 
 type TrafficPose = FieldContactPose;
@@ -127,8 +128,11 @@ function applyFieldContact(
 function fieldContactHandle(field: object, entry: FieldLiveShip): FieldBystanderContact {
   return {
     pose: entry.pose,
-    mass: shipContactMassProperties(entry.ship.nominalLengthMeters, shipShieldGeometry(entry.ship))
-      .mass,
+    mass:
+      entry.ship.id === SECURITY_DRONE_SHIP_ID
+        ? circularContactMass(DRONE_SHIELD_RADIUS_METERS)
+        : shipContactMassProperties(entry.ship.nominalLengthMeters, shipShieldGeometry(entry.ship))
+            .mass,
     apply(normal, distance, velocityDelta) {
       const current = liveSources
         .get(field)?.()

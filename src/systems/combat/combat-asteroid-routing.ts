@@ -1,6 +1,7 @@
 import type { WorldPoint } from '../../core/world-types';
+import { routeWaypointPassed } from '../../core/field-geometry';
 import {
-  fastFlankRoute,
+  planPointRoute,
   planFlankWaypoint,
   routeSegmentClear,
   type RouteObstacle,
@@ -48,7 +49,7 @@ function routeObstacles(arena: StrategicCombatArenaOptions): RouteObstacle[] {
       id: obstacle.id,
       position: obstacle.position,
       radius: obstacle.radius,
-      collisionRadius: obstacle.radius,
+      collisionRadius: body?.collisionRadius ?? obstacle.radius,
       routeBlocking: true,
       ...(body?.velocity ? { velocity: body.velocity } : {}),
     };
@@ -87,23 +88,17 @@ function plannedCombatRoute(
   clearance: number,
   predictionSeconds: number
 ): readonly WorldPoint[] {
-  const projected =
-    predictionSeconds > 0
-      ? obstacles.map((obstacle) =>
-          obstacle.velocity
-            ? {
-                ...obstacle,
-                position: {
-                  x: obstacle.position.x + obstacle.velocity.x * predictionSeconds,
-                  y: obstacle.position.y + obstacle.velocity.y * predictionSeconds,
-                },
-              }
-            : obstacle
-        )
-      : obstacles;
-  return (
-    fastFlankRoute(start, target, projected, clearance, arena.width, arena.height)?.slice(1) ?? []
-  );
+  const planned = planPointRoute({
+    start,
+    target,
+    asteroids: obstacles,
+    clearance,
+    predictionSeconds,
+    width: arena.width,
+    height: arena.height,
+    searchOrder: 'bounded',
+  });
+  return planned.compromised ? [] : planned.route.slice(1);
 }
 
 function shouldRefreshCombatRoute(
@@ -138,6 +133,7 @@ function selectRouteWaypoint(
   const targetBlocked = pathBlocked(ship.position, target, obstacles, clearance, forecast.seconds);
   if (!fleeing && !immediateThreat && !targetBlocked) {
     ship.asteroidRoute = [];
+    delete ship.asteroidRouteOrigin;
     return null;
   }
 
@@ -148,9 +144,9 @@ function selectRouteWaypoint(
   );
   while (
     route.length &&
-    Math.hypot(ship.position.x - route[0]!.x, ship.position.y - route[0]!.y) <= reached
+    routeWaypointPassed(ship.position, route[0]!, ship.asteroidRouteOrigin, reached)
   ) {
-    route.shift();
+    ship.asteroidRouteOrigin = route.shift()!;
   }
   ship.nextAsteroidRouteAt = Math.max(0, (ship.nextAsteroidRouteAt ?? 0) - deltaSeconds);
   const needRefresh = shouldRefreshCombatRoute(
@@ -172,6 +168,7 @@ function selectRouteWaypoint(
     );
     if (planned.length > 0) {
       ship.asteroidRoute = [...planned];
+      ship.asteroidRouteOrigin = { ...ship.position };
     } else {
       const flank = planFlankWaypoint(
         ship.position,
@@ -181,8 +178,13 @@ function selectRouteWaypoint(
         arena.width,
         arena.height
       );
-      if (flank) ship.asteroidRoute = [flank, target];
-      else if (route.length === 0) ship.asteroidRoute = [];
+      if (flank && !pathBlocked(ship.position, flank, obstacles, clearance)) {
+        ship.asteroidRoute = [flank];
+        ship.asteroidRouteOrigin = { ...ship.position };
+      } else if (route.length === 0) {
+        ship.asteroidRoute = [];
+        delete ship.asteroidRouteOrigin;
+      }
     }
     ship.nextAsteroidRouteAt = ROUTE_REFRESH_SECONDS;
   }

@@ -53,10 +53,11 @@ function separationVector(
 }
 
 function shieldRestitution(asteroid: LocalAsteroid): number {
-  return asteroid.kind === 'debris' ? 0.72 : 0.5;
+  return asteroid.routeBlocking ? 0.1 : asteroid.kind === 'debris' ? 0.72 : 0.5;
 }
 
 function shieldEnergyBoost(impactSpeed: number, asteroid: LocalAsteroid): number {
+  if (asteroid.routeBlocking) return 0;
   const baseBoost = asteroid.kind === 'debris' ? 1.4 : 0.8;
   return Math.min(4, baseBoost + impactSpeed * 0.05);
 }
@@ -66,14 +67,18 @@ export function resolveShieldCollisions(
   shipVelocity: WorldPoint,
   asteroids: readonly LocalAsteroid[],
   shield: ShieldWorldGeometry,
-  shipMass: number
+  shipMass: number,
+  onContact?: () => void
 ): ShieldCollisionImpact[] {
-  const center = shieldWorldCenter(ship.position, ship.headingRadians, shield);
   const impacts: ShieldCollisionImpact[] = [];
 
   for (const asteroid of asteroids) {
+    const center = shieldWorldCenter(ship.position, ship.headingRadians, shield);
+    const beforeX = ship.position.x;
+    const beforeY = ship.position.y;
     const impact = resolveShieldContact(ship, shipVelocity, asteroid, shield, shipMass, center);
     if (impact) impacts.push(impact);
+    if (impact || ship.position.x !== beforeX || ship.position.y !== beforeY) onContact?.();
   }
 
   return impacts;

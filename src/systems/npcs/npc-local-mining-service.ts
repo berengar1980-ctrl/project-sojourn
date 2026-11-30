@@ -262,9 +262,8 @@ function advanceApproaching(
         12
         ? saved
         : approachPoint(npc.id, asteroid);
-    const validBlocker = (rock: LocalAsteroid) => rock.routeBlocking && rock.id !== asteroid.id;
-    const rockBlockers = solidFieldRockObstacles(
-      runtime.options.getAsteroids().filter(validBlocker)
+    const rockBlockers = solidFieldRockObstacles(runtime.options.getAsteroids()).filter(
+      (rock) => rock.id !== asteroid.id
     );
     if (
       moveFieldShip(

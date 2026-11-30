@@ -9,6 +9,10 @@ const { advanceAutopilotRoute } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/local-space/local-space-autopilot.ts'
 );
+const { moveFieldShip } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/navigation/field-ship-routing.ts'
+);
 const { drawRoundedRoute, remainingNavigationRoute } = loadStandaloneTypeScriptModule(
   root,
   'src/ui/local-space/local-space-navigation-route.ts'
@@ -64,6 +68,21 @@ for (let frame = 0; frame < 300; frame += 1) {
 
 assert(intermediateSpeed > 80, 'the ship carries speed through an intermediate route turn');
 assert(completed, 'the ship reaches the final waypoint instead of circling around the first turn');
+
+const worker = {
+  position: { ...route[0] },
+  velocity: { x: 100, y: 0 },
+  headingRadians: 0,
+  speed: 100,
+  routeState: { target: route[2], points: route, index: 1 },
+};
+let workerCompleted = false;
+for (let frame = 0; frame < 300; frame += 1) {
+  workerCompleted = moveFieldShip(worker, route[2], 100, 0.1, [], 30, 'grid', flightPerformance);
+  if (workerCompleted) break;
+}
+assert(workerCompleted, 'NPC work routes must use the same fly-through recovery as the player');
+assert.deepEqual(worker.position, route[2]);
 assert.deepEqual(
   remainingNavigationRoute(route, { x: 60, y: 10 }),
   [

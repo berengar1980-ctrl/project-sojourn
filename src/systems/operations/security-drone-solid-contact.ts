@@ -3,7 +3,7 @@ import type { WorldPoint } from '../../core/world-types';
 import { contactAxis } from '../../core/field-geometry';
 import { circularContactMass } from '../../core/ship-contact-mass';
 import { resolveContactImpulse, separateContactBodies } from '../../core/contact-impulse';
-import { applyAngularImpulseAtPoint, rotationalMassTerm } from '../local-space/local-space-physics';
+import { resolveShieldCollisions } from '../local-space/local-space-collision';
 import type { FieldRouteObstacle } from '../navigation/field-ship-routing';
 import { DRONE_SHIELD_RADIUS_METERS } from './security-drone-debris-contact';
 
@@ -21,43 +21,20 @@ export function resolveSecurityDroneSolidContacts(
 } {
   const droneMass = circularContactMass(DRONE_SHIELD_RADIUS_METERS);
   let contacts = 0;
-  for (const rock of asteroids) {
-    if (!rock.routeBlocking) continue;
-    const dx = rock.position.x - position.x;
-    const dy = rock.position.y - position.y;
-    const { distance, normal } = contactAxis(dx, dy);
-    const overlap = DRONE_SHIELD_RADIUS_METERS + (rock.collisionRadius ?? rock.radius) - distance;
-    if (overlap <= 0) continue;
-    const droneBody = { position, velocity, mass: droneMass };
-    const rockBody = {
-      position: rock.position,
-      velocity: rock.physics.velocity,
-      mass: rock.physics.mass,
-    };
-    const contactPoint = {
-      x: rock.position.x - normal.x * (rock.collisionRadius ?? rock.radius),
-      y: rock.position.y - normal.y * (rock.collisionRadius ?? rock.radius),
-    };
-    separateContactBodies(droneBody, rockBody, normal, overlap + 0.5);
-    const closingSpeed =
-      (droneBody.velocity.x - rockBody.velocity.x) * normal.x +
-      (droneBody.velocity.y - rockBody.velocity.y) * normal.y;
-    if (closingSpeed > 0) {
-      const impulse = resolveContactImpulse(
-        droneBody,
-        rockBody,
-        normal,
-        closingSpeed * 0.1,
-        rotationalMassTerm(rock, contactPoint, normal)
-      );
-      applyAngularImpulseAtPoint(
-        rock,
-        { x: normal.x * impulse, y: normal.y * impulse },
-        contactPoint
-      );
+  resolveShieldCollisions(
+    { position, headingRadians: 0 },
+    velocity,
+    asteroids.filter((rock) => rock.routeBlocking),
+    {
+      centerOffset: { x: 0, y: 0 },
+      radiusX: DRONE_SHIELD_RADIUS_METERS,
+      radiusY: DRONE_SHIELD_RADIUS_METERS,
+    },
+    droneMass,
+    () => {
+      contacts += 1;
     }
-    contacts += 1;
-  }
+  );
 
   // Traffic routes are kinematic from the drone's perspective; retain their live velocity
   // in the relative-speed calculation while leaving their owner responsible for response.
