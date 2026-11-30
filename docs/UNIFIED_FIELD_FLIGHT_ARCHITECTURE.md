@@ -1195,3 +1195,44 @@ Der doppelte Import wurde entfernt und die drei gemeldeten Formatstellen
 wurden angepasst, jedoch noch nicht mit Prettier lokal verifiziert.
 Neue Tests: unerreichbarer Arbeitsort und Bremsen ohne falsche Ankunft.
 Kein lokal ausgeführter Test, kein bestätigter Build, kein Merge.
+
+#### Gemeinsame Routenverfolgung und Ausflug, 2026-11-30, PR #421
+
+Die bisherige Kampf-Sonderregel verhinderte Routenerneuerung während der
+Flucht. `combatRouteHeading` delegiert jetzt die Routenbindung und
+Wegpunktfortschritte an `fieldRouteTarget`. Der bestehende Combat-Zustand
+ist nur ein Datenadapter; keine eigene Flankensuche oder feste
+Refresh-Schwelle. Alle Punktplaneraufrufe verwenden die gleiche Sequenz
+Flankenversuch, begrenzter Sichtgraph, Gittersuche. Patrouillen- und
+Grid-Parameter bleiben vorerst API-kompatibel ohne Auswahl einer anderen
+Suchphysik. Ausflug ist ein Zielbereich um den unveränderten sichtbaren
+Marker; der gemeinsame Router sucht bei blockierter Mitte erreichbare
+Punkte innerhalb der 90-m-Ankunftszone. Unpassierbare Routen beauftragen
+Bremsen statt Durchflug. Die taktische Deckung und der separate
+Pursuer-Ausweichvektor überschreiben den Fluchtweg nicht mehr;
+Verfolger und übrige Flottenschiffe sind lebende Hindernisse mit
+Geschwindigkeit. Ein ausgefallener Traktor blockiert den Ausflug nicht.
+Die gemeinsame Schwelle für bewegte Ziele beträgt 12 m; wenn möglich
+bleibt der gültige Zwischenweg erhalten und nur das Ende wird aktualisiert.
+Piraten und Drohnen übergeben ihr tatsächliches Ziel statt einer separaten
+70-m-Haltepolicy. Die Überlappungs-Abfahrt nutzt dieselbe monotone
+Kreisgeometrie in Sichtgraph, Verkehr und Routenrevalidierung.
+
+Mining-NPCs und freie Piraten nutzen jetzt die gemeinsame physische
+Schildauflösung für große Körper und Trümmer; ihre separate feste
+Positionskorrektur wurde entfernt. Piraten behalten beim Schiffskontakt
+den erhaltenen Gegenimpuls. Bergung verwendet den autoritativen XY-Vektor
+bei der Schildauflösung. Feste Distress-Objekte, Paarbesitz, Waffenhaltung,
+Rammabsicht und Traktor-/Ausfallregeln bleiben fachliche Eingaben.
+
+Neue Regressionen prüfen die Reparatur einer Fluchtroute nach
+Hinderniswechsel, erreichbare Randpunkte eines blockierten Gates,
+identische Regionrouten bei identischen Geometrie-/Zeitschrittparametern,
+echte FleetCombat-Ausflugvollendung und ausgefallenen Traktor.
+Bestehende Vollfeld-Fluchttests prüfen sechs Seeds in Asteroiden- und
+Wrackkarten. Alle Prüfungen stehen noch aus; lokaler Checkout scheitert
+weiterhin an DNS. Vollständige Abnahme erfordert zusätzlich den
+historischen Combat-Replay, Crew-/Taktiktests, echte Kampagnenanflüge und
+Flotten-/PvP-Szenarien je Schiffsklasse sowie Performance-Prüfung dichter
+Felder. Player- und NPC-Routenverwaltung sowie taktische Thrust-Policies
+sind noch nicht als vollständig identisch nachgewiesen. Kein Merge.

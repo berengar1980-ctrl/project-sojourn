@@ -2446,3 +2446,14 @@ und Punktroutenplanung; unerreichbare Arbeitsziele starten keine
 ungeprüften Direktkurse. Die bestehende Arbeitsreichweite und die
 eigentliche Auftragsaktion bleiben fachliche Regeln. Die vollständige
 Kartenparität und der historische Replay sind noch nicht verifiziert.
+
+## Review-Log (2026-11-30): gemeinsamer Flucht- und Verfolgungsweg
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Combat und Feld-NPCs verwenden denselben gebundenen Router, einschließlich
+Neuberechnung bewegter Ziele. Der Fluchtauftrag nutzt den sichtbaren
+Ausgang als festen Zielbereich; Verkehr und Drift können eine neue Route
+erzwingen. Die gemeinsame Schildauflösung verarbeitet große Körper auch
+bei freien Minern und Piraten. Ausflug, Taktik, tatsächliche Traktorwirkung
+und Arbeitsaktionen bleiben Auftragsregeln. Vollständige Regressionen
+und Szenenparität noch nicht ausgeführt.

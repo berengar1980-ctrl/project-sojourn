@@ -984,3 +984,11 @@ Arbeitsziel-Refresh und die gemeinsame Kandidatensuche verwenden nur
 vorhandene Routen-, Ziel- und Körperdaten. Ein nicht erreichbares Ziel
 hat keine abgeschlossene Route; es entstehen keine neuen Save-Felder.
 Der Spieler-Kollisionsimpuls wirkt auf den bestehenden XY-Vektor.
+
+Der gemeinsame Router speichert weiterhin bestehende NPC-Routenpunkte
+und Index. Combat behält seine bestehenden Restwegpunkte als transienten
+Adapter; die Zielregion und Routenherkunft sind abgeleitete Flugdaten,
+kein neues Career-Save-Feld. Bewegte Hindernisse verwenden die vorhandenen
+autoritativen Posen. Keine Änderung der Save-Version. Die neue
+Flucht-/Kontaktregression und der Career-Browser-Smoke sind noch nicht
+ausgeführt.
