@@ -2418,5 +2418,6 @@ unverändert.
 Spieler kann im laufenden gemeinsamen Kampfsystem ein anderes feindliches
 Hauptziel wählen. Die bisherige feindliche Zuordnung bleibt als temporäre
 Rückverbindung sichtbar und wird bei Änderungen der Kampfgruppe neu geprüft.
-Kampagne und FleetCombat verwenden dafür dieselbe Combat-Codebasis; es entsteht
-kein neuer gespeicherter Karrierefortschritt.
+Kampagne und FleetCombat verwenden dafür dieselbe Combat-Codebasis und
+Zielauswahl für strategische, Asteroiden- und Wrackfeldkarten; es entsteht kein
+neuer gespeicherter Karrierefortschritt.

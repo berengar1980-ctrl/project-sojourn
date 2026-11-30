@@ -8,6 +8,13 @@ interface FleetPlayerTargetSelectorOptions {
   readonly onSelectTarget?: (targetId: string) => boolean;
 }
 
+export function fleetPlayerTargetSelectorMarkup(): string {
+  return (
+    '<label class="combat-target-select" hidden>ZIEL' +
+    '<select data-combat-target aria-label="Hauptangriffsziel"></select></label>'
+  );
+}
+
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => {
     const entities: Record<string, string> = {

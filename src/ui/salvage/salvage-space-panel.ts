@@ -18,6 +18,7 @@ import { bindSalvageSpaceInput } from './salvage-space-input';
 
 import { SalvageSpaceRenderer } from './salvage-space-renderer';
 import { createEmbeddedCombatDisplay } from '../combat/embedded-combat-hud';
+import { bindTargetSelector, renderPlayerTargets } from '../combat/fleet-player-target-selector';
 
 import {
   type SalvageControls,
@@ -278,7 +279,8 @@ function bindSalvagePanelActions(
   ui: SalvageControls,
   renderer: SalvageSpaceRenderer,
   options: SalvageSpacePanelOptions,
-  getModel: () => SalvageSpaceViewModel
+  getModel: () => SalvageSpaceViewModel,
+  onTargetChange: () => void
 ): () => void {
   const unbindInput = bindSalvageSpaceInput({
     canvas: ui.canvas,
@@ -351,6 +353,7 @@ function bindSalvagePanelActions(
     const tactic = target.dataset.tactic as CombatTactic | undefined;
     if (tactic) options.onCombatTactic(tactic);
   });
+  bindTargetSelector(ui.combatTactics, options, onTargetChange);
   ui.cancelButton.addEventListener('click', options.onCancel);
   ui.backButton.addEventListener('click', options.onReturnToStarMap);
   return () => {
@@ -392,6 +395,9 @@ export function createSalvageSpacePanel(options: SalvageSpacePanelOptions): Salv
     model = next;
     renderer.update(model);
     display.update(model.combat);
+    const targetSelect = ui.combatTactics.querySelector<HTMLSelectElement>('[data-combat-target]');
+    if (targetSelect && options.getPlayerTargets)
+      renderPlayerTargets(targetSelect, options.getPlayerTargets());
     const now = performance.now();
     if (now - lastHudUpdate < 100) return;
     lastHudUpdate = now;
@@ -435,7 +441,13 @@ export function createSalvageSpacePanel(options: SalvageSpacePanelOptions): Salv
     trackRecovery(model);
   };
 
-  const unbindInput = bindSalvagePanelActions(ui, renderer, options, () => model);
+  const unbindInput = bindSalvagePanelActions(
+    ui,
+    renderer,
+    options,
+    () => model,
+    () => update(model)
+  );
   update(model);
 
   return {

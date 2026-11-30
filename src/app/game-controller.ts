@@ -62,6 +62,10 @@ import {
   sectorEventLocation,
 } from './game-controller-events';
 import { createControllerLocalActions } from './game-controller-local-actions';
+import {
+  controllerPlayerCombatTargets,
+  selectControllerPlayerCombatTarget,
+} from './game-controller-player-targeting';
 import { handleControllerLocationEntry } from './game-controller-location-entry';
 import { miningLocationById, salvageLocationById } from './game-controller-local-model';
 import { ensureMiningCombatWorld } from './game-controller-mining-runtime';
@@ -254,19 +258,9 @@ function mountControllerMining(
       context.engagements.activePlayerCombat()?.setTactic('attacker', tactic);
       state.panels.local?.update(controllerLocalModel(context));
     },
-    getPlayerTargets: () => {
-      const fleet = context.engagements.activePlayerFleet?.();
-      return (
-        fleet
-          ?.hostileTargets('player')
-          .map((id) => fleet.getActor(id))
-          .filter((actor): actor is NonNullable<typeof actor> => actor !== null)
-          .map((actor) => ({ id: actor.setup.id, name: actor.setup.name })) ?? []
-      );
-    },
+    getPlayerTargets: () => controllerPlayerCombatTargets(context),
     onSelectTarget: (targetId) => {
-      const selected =
-        context.engagements.activePlayerFleet?.()?.selectPlayerTarget('player', targetId) ?? false;
+      const selected = selectControllerPlayerCombatTarget(context, targetId);
       if (selected) state.panels.local?.update(controllerLocalModel(context));
       return selected;
     },
@@ -359,6 +353,8 @@ function mountControllerSalvage(
     onCombatGrapple: () => context.engagements.activePlayerCombat()?.fireGrapple('attacker'),
     onCombatTactic: (tactic) =>
       context.engagements.activePlayerCombat()?.setTactic('attacker', tactic),
+    getPlayerTargets: () => controllerPlayerCombatTargets(context),
+    onSelectTarget: (targetId) => selectControllerPlayerCombatTarget(context, targetId),
     ...controllerSalvageEventCallbacks(context, {
       mountStarMap: () => mountControllerStarMap(context),
       mountSalvage: (field) => mountControllerSalvage(context, true, field),

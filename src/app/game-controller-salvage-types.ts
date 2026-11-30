@@ -96,4 +96,6 @@ export interface SalvageSceneOptions {
   readonly isCombatActive?: () => boolean;
   readonly onCombatTactic?: (tactic: 'fight' | 'kite' | 'flee' | 'minefield') => void;
   readonly onCombatGrapple?: () => void;
+  readonly getPlayerTargets?: () => readonly { readonly id: string; readonly name: string }[];
+  readonly onSelectTarget?: (targetId: string) => boolean;
 }

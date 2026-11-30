@@ -1,4 +1,5 @@
 import { localOperationsHeader } from '../local-operations/local-operations-hud';
+import { fleetPlayerTargetSelectorMarkup } from '../combat/fleet-player-target-selector';
 
 import type { CombatTactic } from '../../systems/combat/strategic-combat-service';
 
@@ -73,8 +74,7 @@ export function createLocalSpaceShell(options: LocalSpacePanelOptions): HTMLElem
     '<canvas class="local-space-canvas" aria-label="Lokales Abbaugebiet"></canvas>',
     localOperationsHeader('MINING // LOKALER EINSATZ', options.model.title),
     '<div class="local-combat-tactics combat-tactics" hidden>',
-    '<label class="combat-target-select" hidden>ZIEL',
-    '<select data-combat-target aria-label="Hauptangriffsziel"></select></label>',
+    fleetPlayerTargetSelectorMarkup(),
     '<button type="button" data-tactic="fight">KAMPF</button>',
     '<button type="button" data-tactic="kite">DISTANZ</button>',
     '<button type="button" data-tactic="minefield">MINEN</button>',

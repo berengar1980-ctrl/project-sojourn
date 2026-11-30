@@ -1,4 +1,5 @@
 import { localOperationsHeader } from '../local-operations/local-operations-hud';
+import { fleetPlayerTargetSelectorMarkup } from '../combat/fleet-player-target-selector';
 
 import type { CombatTactic } from '../../systems/combat/strategic-combat-service';
 
@@ -17,6 +18,8 @@ export interface SalvageSpacePanelOptions {
   readonly onAttackNpc: (id: string) => void;
   readonly onCombatTactic: (tactic: CombatTactic) => void;
   readonly onCombatGrapple: () => void;
+  readonly getPlayerTargets?: () => readonly { readonly id: string; readonly name: string }[];
+  readonly onSelectTarget?: (targetId: string) => boolean;
   readonly onNavigate: (target: WorldPoint) => void;
   readonly onInspect: (wreckId: string) => void;
   readonly onClaimWreck: (wreckId: string) => void;
@@ -64,6 +67,7 @@ export function createShell(options: SalvageSpacePanelOptions): HTMLElement {
     '<canvas class="local-space-canvas salvage-space-canvas" aria-label="Lokales Wrackfeld"></canvas>',
     localOperationsHeader('BERGUNG // LOKALER EINSATZ', options.model.title),
     '<div class="salvage-combat-tactics combat-tactics" hidden>',
+    fleetPlayerTargetSelectorMarkup(),
     '<button type="button" data-tactic="fight">KAMPF</button>',
     '<button type="button" data-tactic="kite">DISTANZ</button>',
     '<button type="button" data-tactic="minefield">MINEN</button>',

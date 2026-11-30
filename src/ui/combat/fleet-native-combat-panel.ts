@@ -12,7 +12,11 @@ import type {
 import { analyzeCombatLog } from '../../systems/combat/combat-log-analysis';
 import { combatWeaponTelemetryHtml } from './combat-weapon-telemetry-panel';
 import { describeCombatStatus } from '../../systems/combat/combat-intent-labels';
-import { bindTargetSelector, renderPlayerTargets } from './fleet-player-target-selector';
+import {
+  bindTargetSelector,
+  fleetPlayerTargetSelectorMarkup,
+  renderPlayerTargets,
+} from './fleet-player-target-selector';
 
 export interface FleetNativeCombatPanel {
   update(): void;
@@ -175,9 +179,7 @@ function makeCombatShell(root: HTMLElement, existingCanvas?: HTMLCanvasElement):
     <aside class="combat-hud combat-hud--player"></aside>
     <aside class="combat-hud combat-hud--enemy"></aside>
     <div class="combat-tactics" aria-label="Kampfbefehle">
-      <label class="combat-target-select" hidden>ZIEL
-        <select data-combat-target aria-label="Hauptangriffsziel"></select>
-      </label>
+      ${fleetPlayerTargetSelectorMarkup()}
       <button type="button" data-command="flee">FLIEHEN</button>
       <button type="button" data-command="surrender">AUFGEBEN</button>
     </div>

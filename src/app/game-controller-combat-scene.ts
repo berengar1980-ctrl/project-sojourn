@@ -2,6 +2,10 @@ import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import { createFleetNativeCombatPanel } from '../ui/combat/fleet-native-combat-panel';
 import { returnFromCombat } from './game-controller-combat-boarding';
 import {
+  controllerPlayerCombatTargets,
+  selectControllerPlayerCombatTarget,
+} from './game-controller-player-targeting';
+import {
   destroyControllerBoarding,
   destroyControllerCombat,
   destroyControllerSalvage,
@@ -32,13 +36,8 @@ export function mountCombatScene(context: ControllerRuntimeContext, returnToMap:
         onReturn,
         ...returnOptions,
         fleet: () => fleet.getSnapshot(),
-        getPlayerTargets: () =>
-          fleet
-            .hostileTargets('player')
-            .map((id) => fleet.getActor(id))
-            .filter((actor): actor is NonNullable<typeof actor> => actor !== null)
-            .map((actor) => ({ id: actor.setup.id, name: actor.setup.name })),
-        onSelectTarget: (targetId) => fleet.selectPlayerTarget('player', targetId),
+        getPlayerTargets: () => controllerPlayerCombatTargets(context),
+        onSelectTarget: (targetId) => selectControllerPlayerCombatTarget(context, targetId),
         isComplete: () => Boolean(fleet.boardingService('player')) || fleet.isFinished(),
       })
     : createFleetNativeCombatPanel({ root: context.root, combat, onReturn, ...returnOptions });
