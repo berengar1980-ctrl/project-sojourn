@@ -14,7 +14,8 @@ const factions: readonly FreightFaction[] = ['veylan', 'mercator', 'independent'
 const legal = (id: string) => economyResourceById(id)?.legality === 'legal';
 
 function destination(sources: OfferSources, sourceId: string, resourceId: string) {
-  return sources.markets.snapshot().find(
+  const markets = sources.markets.snapshot();
+  return markets.find(
     (market) =>
       market.locationId !== sourceId &&
       sources.civilianPorts.has(market.locationId) &&
@@ -62,9 +63,9 @@ function distressOffer(sources: OfferSources, day: number): FreightOffer | null 
       sources.civilianPorts.has(npc.locationId)
   );
   for (const npc of candidates) {
-    const resourceId = Object.keys(npc.cargo).find(
-      (id) => legal(id) && npc.cargo[id]! >= 4 && destination(sources, npc.locationId, id)
-    );
+    const resourceId = Object.keys(npc.cargo).find((id) => {
+      return legal(id) && npc.cargo[id]! >= 4 && Boolean(destination(sources, npc.locationId, id));
+    });
     if (!resourceId) continue;
     const target = destination(sources, npc.locationId, resourceId)!;
     const tons = Math.min(16, Math.floor(npc.cargo[resourceId]!));
@@ -89,13 +90,13 @@ function trapOffer(sources: OfferSources, day: number): FreightOffer | null {
     const group = pirates.filter(
       (npc) => npc.locationId === pirate.locationId && npc.factionId === pirate.factionId
     );
-    const target = sources.markets.snapshot().find(
-      (market) =>
-        sources.civilianPorts.has(market.locationId) && market.locationId !== pirate.locationId
-    );
-    const entry =
-      target && Object.values(target.entries).find((candidate) => legal(candidate.resourceId));
-    if (group.length < 3 || !target || !entry) continue;
+    const markets = sources.markets.snapshot();
+    const target = markets.find((market) => {
+      return sources.civilianPorts.has(market.locationId) && market.locationId !== pirate.locationId;
+    });
+    if (group.length < 3 || !target) continue;
+    const entry = Object.values(target.entries).find((candidate) => legal(candidate.resourceId));
+    if (!entry) continue;
     return {
       id: 'freight-signal-' + day,
       sourceId: pirate.locationId,

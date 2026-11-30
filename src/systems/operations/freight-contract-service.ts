@@ -49,22 +49,22 @@ function publicOffer(offer: FreightOffer): FreightOfferView {
   };
 }
 
+function changeBoundedReputation(reputation: FactionReputationService, id: string, delta: number) {
+  const current = reputation.score(id);
+  if (current === null) return;
+  const actual = Math.max(-100, Math.min(100, current + delta)) - current;
+  if (actual) reputation.change(id, actual);
+}
+
 function adjustReputation(
   reputation: FactionReputationService,
   faction: FreightFaction,
   delta: number
-) {
+): void {
   if (faction === 'independent') return;
   const rival = faction === 'veylan' ? 'mercator' : 'veylan';
-  for (const [id, change] of [
-    [faction, delta],
-    [rival, -delta],
-  ] as const) {
-    const current = reputation.score(id);
-    if (current === null) continue;
-    const actual = Math.max(-100, Math.min(100, current + change)) - current;
-    if (actual) reputation.change(id, actual);
-  }
+  changeBoundedReputation(reputation, faction, delta);
+  changeBoundedReputation(reputation, rival, -delta);
 }
 
 function distressCargoAvailable(npc: SectorNpcState, offer: FreightOffer): boolean {
@@ -131,11 +131,7 @@ export class FreightContractService {
   snapshot() {
     return {
       active: this.state.active ? { ...this.state.active } : null,
-      offers: this.state.offers
-        .filter(
-          (offer) => !this.state.closed.includes(offer.id) && offer.id !== this.state.active?.id
-        )
-        .map(publicOffer),
+      offers: this.state.offers.filter((offer) => this.isOpen(offer.id)).map(publicOffer),
       trackedId: this.state.trackedId,
       lastOutcome: this.state.lastOutcome,
       reputation: {
@@ -145,13 +141,14 @@ export class FreightContractService {
     };
   }
 
+  private isOpen(id: string): boolean {
+    return !this.state.closed.includes(id) && id !== this.state.active?.id;
+  }
+
   managesNpc(npcId: string): boolean {
-    return this.state.offers.some(
-      (offer) =>
-        offer.id !== this.state.active?.id &&
-        !this.state.closed.includes(offer.id) &&
-        (offer.npcId === npcId || offer.pirateIds?.includes(npcId))
-    );
+    return this.state.offers.some((offer) => {
+      return this.isOpen(offer.id) && (offer.npcId === npcId || offer.pirateIds?.includes(npcId));
+    });
   }
 
   trackedSignalId(): string | null {
@@ -159,18 +156,14 @@ export class FreightContractService {
   }
 
   trapAt(locationId: string): FreightOffer | null {
-    return (
-      this.state.offers.find(
-        (offer) =>
-          offer.kind === 'trap' &&
-          offer.sourceId === locationId &&
-          !this.state.closed.includes(offer.id)
-      ) ?? null
-    );
+    const trap = this.state.offers.find((offer) => {
+      return offer.kind === 'trap' && offer.sourceId === locationId && this.isOpen(offer.id);
+    });
+    return trap ?? null;
   }
 
   offer(id: string): FreightOffer | null {
-    if (this.state.closed.includes(id) || this.state.active?.id === id) return null;
+    if (!this.isOpen(id)) return null;
     return this.state.offers.find((offer) => offer.id === id) ?? null;
   }
 
@@ -206,15 +199,13 @@ export class FreightContractService {
     }
     this.state = { ...this.state, active: null };
     this.close(active.id, outcome);
-    this.options.notice(
-      'FRACHT > ' +
-        ({
-          delivered: 'ABGELIEFERT',
-          stolen: 'DIEBSTAHL',
-          lost: 'VERLOREN',
-          ambush: 'HINTERHALT',
-        } as const)[outcome]
-    );
+    const messages = {
+      delivered: 'ABGELIEFERT',
+      stolen: 'DIEBSTAHL',
+      lost: 'VERLOREN',
+      ambush: 'HINTERHALT',
+    };
+    this.options.notice('FRACHT > ' + messages[outcome]);
   }
 
   accept(id: string, locationId: string, capacity: number): boolean {
@@ -239,15 +230,15 @@ export class FreightContractService {
     if (offer.kind === 'distress') {
       const npc = npcs.find((candidate) => candidate.id === offer.npcId);
       if (!npc || !distressCargoAvailable(npc, offer)) return false;
-      if (trade.receiveCargo(offer.resourceId, offer.tons, capacity, locationId) !== offer.tons)
-        return false;
+      const received = trade.receiveCargo(offer.resourceId, offer.tons, capacity, locationId);
+      if (received !== offer.tons) return false;
       npc.cargo[offer.resourceId]! -= offer.tons;
       return true;
     }
     const entry = markets.getEntry(locationId, offer.resourceId);
     if (!entry || entry.stock < offer.tons) return false;
-    if (trade.receiveCargo(offer.resourceId, offer.tons, capacity, locationId) !== offer.tons)
-      return false;
+    const received = trade.receiveCargo(offer.resourceId, offer.tons, capacity, locationId);
+    if (received !== offer.tons) return false;
     applyMarketPurchase(entry, offer.tons);
     markets.recalculate(locationId, offer.resourceId);
     return true;
