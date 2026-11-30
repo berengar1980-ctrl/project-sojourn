@@ -32,6 +32,8 @@ export function mountCombatScene(context: ControllerRuntimeContext, returnToMap:
         onReturn,
         ...returnOptions,
         fleet: () => fleet.getSnapshot(),
+        canAttackTarget: (targetId) => fleet.hostileTargets('player').includes(targetId),
+        onAttackTarget: (targetId) => fleet.selectPlayerTarget('player', targetId),
         isComplete: () => Boolean(fleet.boardingService('player')) || fleet.isFinished(),
       })
     : createFleetNativeCombatPanel({ root: context.root, combat, onReturn, ...returnOptions });

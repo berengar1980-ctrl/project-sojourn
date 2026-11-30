@@ -28,6 +28,8 @@ interface FleetNativeCombatPanelOptions {
   readonly returnLabel?: string;
   readonly encounterName?: string;
   readonly fleet?: () => ParallelNativeDuelSnapshot;
+  readonly canAttackTarget?: (targetId: string) => boolean;
+  readonly onAttackTarget?: (targetId: string) => boolean;
   readonly spectator?: boolean;
   readonly isComplete?: () => boolean;
   /** Noncombat campaign NPCs are rendered by the native fleet canvas, not another scene. */
@@ -121,16 +123,26 @@ function attachCombatLogExport(shell: HTMLElement, options: FleetNativeCombatPan
 
 function bindCombatCamera(
   canvas: HTMLCanvasElement,
-  renderer: FleetNativeCombatRenderer
+  renderer: FleetNativeCombatRenderer,
+  onSelectShip: (shipId: string | null) => void
 ): () => void {
   let previousDrag: { x: number; y: number } | null = null;
+  let downPoint: { x: number; y: number } | null = null;
+  let moved = false;
   const pointerDown = (pointerEvent: PointerEvent): void => {
     if (pointerEvent.button !== 0) return;
     previousDrag = { x: pointerEvent.clientX, y: pointerEvent.clientY };
+    downPoint = previousDrag;
+    moved = false;
     canvas.setPointerCapture(pointerEvent.pointerId);
   };
   const pointerMove = (pointerEvent: PointerEvent): void => {
     if (!previousDrag) return;
+    if (
+      downPoint &&
+      Math.hypot(pointerEvent.clientX - downPoint.x, pointerEvent.clientY - downPoint.y) > 6
+    )
+      moved = true;
     renderer.pan(pointerEvent.clientX - previousDrag.x, pointerEvent.clientY - previousDrag.y);
     previousDrag = { x: pointerEvent.clientX, y: pointerEvent.clientY };
   };
@@ -138,6 +150,13 @@ function bindCombatCamera(
     previousDrag = null;
     if (canvas.hasPointerCapture(pointerEvent.pointerId))
       canvas.releasePointerCapture(pointerEvent.pointerId);
+    if (!moved && pointerEvent.type !== 'pointercancel') {
+      const rect = canvas.getBoundingClientRect();
+      onSelectShip(
+        renderer.pickShip(pointerEvent.clientX - rect.left, pointerEvent.clientY - rect.top)
+      );
+    }
+    downPoint = null;
   };
   const wheel = (wheelEvent: WheelEvent): void => {
     wheelEvent.preventDefault();
@@ -172,6 +191,7 @@ function makeCombatShell(root: HTMLElement, existingCanvas?: HTMLCanvasElement):
     <aside class="combat-hud combat-hud--player"></aside>
     <aside class="combat-hud combat-hud--enemy"></aside>
     <div class="combat-tactics" aria-label="Kampfbefehle">
+      <button type="button" data-command="attack" hidden>ANGREIFEN</button>
       <button type="button" data-command="flee">FLIEHEN</button>
       <button type="button" data-command="surrender">AUFGEBEN</button>
     </div>
@@ -351,6 +371,7 @@ function combatPanelDisplay(shell: HTMLElement, options: FleetNativeCombatPanelO
   ]);
 }
 
+// eslint-disable-next-line max-lines-per-function -- one panel lifecycle owns canvas input, combat rendering, and HUD updates.
 export function createFleetNativeCombatPanel(
   options: FleetNativeCombatPanelOptions
 ): FleetNativeCombatPanel {
@@ -364,12 +385,28 @@ export function createFleetNativeCombatPanel(
   const event = shell.querySelector<HTMLElement>('.strategic-combat-event');
   const returnButton = shell.querySelector<HTMLButtonElement>('.strategic-combat-return');
   const grappleButton = shell.querySelector<HTMLButtonElement>('.strategic-combat-grapple');
+  const attackButton = shell.querySelector<HTMLButtonElement>('[data-command="attack"]');
   const fleeButton = shell.querySelector<HTMLButtonElement>('[data-command="flee"]');
   const surrenderButton = shell.querySelector<HTMLButtonElement>('[data-command="surrender"]');
   attachCombatLogExport(shell, options);
   if (!canvas || !playerHud || !enemyHud || !event || !returnButton) {
     throw new Error('Strategic combat UI is incomplete.');
   }
+
+  let selectedTargetId: string | null = null;
+  const updateAttackTargetButton = (): void => {
+    if (!attackButton) return;
+    attackButton.hidden = selectedTargetId === null || !options.onAttackTarget;
+    attackButton.disabled =
+      selectedTargetId === null || !(options.canAttackTarget?.(selectedTargetId) ?? false);
+    const fleet = selectedTargetId ? options.fleet?.() : undefined;
+    const selectedName = fleet
+      ? [...fleet.duels, ...fleet.supporters]
+          .flatMap((duel) => [duel.attacker, duel.defender])
+          .find((ship) => ship.id === selectedTargetId)?.name
+      : null;
+    attackButton.textContent = selectedName ? 'ANGREIFEN · ' + selectedName : 'ANGREIFEN';
+  };
 
   grappleButton?.addEventListener('click', () => options.combat.fireGrapple('attacker'));
   const firstSnapshot = options.combat.getSnapshot();
@@ -380,13 +417,29 @@ export function createFleetNativeCombatPanel(
     options.camera,
     options.drawField
   );
-  const unbindCamera = options.camera ? undefined : bindCombatCamera(canvas, renderer);
+  const unbindCamera = options.camera
+    ? undefined
+    : bindCombatCamera(canvas, renderer, (shipId) => {
+        selectedTargetId = shipId;
+        updateAttackTargetButton();
+      });
   const resizeObserver = new ResizeObserver(() => renderer.resize());
   resizeObserver.observe(canvas);
 
   let lastHudTime = -Infinity;
   let defeatReturnTimer: ReturnType<typeof setTimeout> | null = null;
   let defeatReturnStartedAt: number | null = null;
+  attackButton?.addEventListener('click', () => {
+    if (
+      selectedTargetId &&
+      options.canAttackTarget?.(selectedTargetId) &&
+      options.onAttackTarget?.(selectedTargetId)
+    ) {
+      selectedTargetId = null;
+      updateAttackTargetButton();
+      render();
+    }
+  });
   const render = (): void => {
     const model = options.combat.getSnapshot();
     const display = displayMenu.get();
@@ -398,6 +451,7 @@ export function createFleetNativeCombatPanel(
       options.spectator ? { ...display, playerMarker: false } : display
     );
     updateParallelDuelStatus(parallelStatus, engagements);
+    updateAttackTargetButton();
     setFleetOverlayVisible(parallelStatus, display.overview);
     setFleetOverlayVisible(playerHud, display.playerHud);
     setFleetOverlayVisible(enemyHud, display.enemyHud);

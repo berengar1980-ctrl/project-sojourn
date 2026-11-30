@@ -196,6 +196,24 @@ export class FleetNativeCombatRenderer {
     this.camera.zoomAt(factor, x, y, rect.width, rect.height);
     this.draw();
   }
+  pickShip(x: number, y: number): string | null {
+    const rect = this.canvas.getBoundingClientRect();
+    const ships = new Map<string, StrategicCombatSnapshot['attacker']>();
+    for (const duel of [this.model, ...this.parallelDuels]) {
+      ships.set(duel.attacker.id, duel.attacker);
+      ships.set(duel.defender.id, duel.defender);
+    }
+    let selected: { readonly id: string; readonly distance: number } | null = null;
+    for (const ship of ships.values()) {
+      if (this.hiddenShipIds.has(ship.id)) continue;
+      const geometry = this.shipGeometry(ship, rect.width, rect.height);
+      const distance = Math.hypot(x - geometry.center.x, y - geometry.center.y);
+      const hitRadius = Math.max(14, Math.max(geometry.width, geometry.height) * 0.48);
+      if (distance <= hitRadius && (!selected || distance < selected.distance))
+        selected = { id: ship.id, distance };
+    }
+    return selected?.id ?? null;
+  }
   private screen(point: Point, width: number, height: number): Point {
     return this.camera.project(
       point,
