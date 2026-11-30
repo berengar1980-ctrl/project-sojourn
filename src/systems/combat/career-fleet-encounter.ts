@@ -9,6 +9,7 @@ import { createDynamicFleetCombat } from './dynamic-fleet-combat';
 import { buildCombatArena } from './strategic-combat-arena';
 import { hashSeed } from './strategic-combat-geometry';
 import { npcCombatant } from './npc-combatant-setup';
+import { playerCombatView } from './career-player-combat-view';
 import type { ParallelNativeDuels } from './parallel-native-duels';
 import type {
   StrategicCombatantSetup,
@@ -53,49 +54,6 @@ export interface CareerFleetEncounter {
     onJoin?: (npc: SectorNpcState) => void
   ): void;
   tick(deltaSeconds: number): void;
-}
-
-function playerBoardingSnapshot(
-  model: StrategicCombatSnapshot,
-  playerId: string
-): StrategicCombatSnapshot {
-  if (model.attacker.id === playerId) return model;
-  return {
-    ...model,
-    attacker: model.defender,
-    defender: model.attacker,
-    winner: model.winner === 'attacker' ? 'defender' : 'attacker',
-    boardingInitiator: model.boardingInitiator === 'attacker' ? 'defender' : 'attacker',
-    grapple: model.grapple && {
-      ...model.grapple,
-      owner: model.grapple.owner === 'attacker' ? 'defender' : 'attacker',
-    },
-    grappleUsed: { attacker: model.grappleUsed.defender, defender: model.grappleUsed.attacker },
-    projectiles: [],
-    beams: [],
-    mines: [],
-    thrownAsteroids: [],
-  };
-}
-
-function playerCombatView(
-  service: StrategicCombatService,
-  fleet: ParallelNativeDuels,
-  playerId: string,
-  fallback: () => StrategicCombatSnapshot
-): StrategicCombatService {
-  return {
-    ...service,
-    getSnapshot() {
-      const boarding = fleet.boardingService(playerId);
-      return boarding ? playerBoardingSnapshot(boarding.getSnapshot(), playerId) : fallback();
-    },
-    resumeAfterBoarding() {
-      return (
-        fleet.boardingService(playerId)?.resumeAfterBoarding() ?? service.resumeAfterBoarding()
-      );
-    },
-  };
 }
 
 /** Player/NPC campaign encounter backed by exactly the same native PvP fleet core. */

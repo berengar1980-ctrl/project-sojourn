@@ -7,7 +7,7 @@ export interface NativeFleetEngagement {
   readonly targetId: string;
   /** 1-based original duel index, or 1-based initial extra-attacker index. */
   readonly label: string;
-  readonly role: 'duel' | 'support';
+  readonly role: 'duel' | 'support' | 'linked';
 }
 
 /** Mark original native pairs and any reciprocal single-owner pair as genuine duels. */

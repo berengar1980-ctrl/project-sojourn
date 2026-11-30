@@ -1,0 +1,86 @@
+import type { ParallelNativeDuels } from './parallel-native-duels';
+import type { StrategicCombatService } from './strategic-combat-service-types';
+import type { StrategicCombatSnapshot } from './strategic-combat-types';
+
+function orientPlayerSnapshot(
+  model: StrategicCombatSnapshot,
+  playerId: string,
+  hideEffects = false
+): StrategicCombatSnapshot {
+  if (model.attacker.id === playerId) return model;
+  return {
+    ...model,
+    attacker: model.defender,
+    defender: model.attacker,
+    winner:
+      model.winner === 'attacker' ? 'defender' : model.winner === 'defender' ? 'attacker' : null,
+    boardingInitiator:
+      model.boardingInitiator === 'attacker'
+        ? 'defender'
+        : model.boardingInitiator === 'defender'
+          ? 'attacker'
+          : null,
+    grapple: model.grapple && {
+      ...model.grapple,
+      owner: model.grapple.owner === 'attacker' ? 'defender' : 'attacker',
+    },
+    grappleUsed: { attacker: model.grappleUsed.defender, defender: model.grappleUsed.attacker },
+    ...(hideEffects ? { projectiles: [], beams: [], mines: [], thrownAsteroids: [] } : {}),
+  };
+}
+
+export function playerCombatView(
+  service: StrategicCombatService,
+  fleet: ParallelNativeDuels,
+  playerId: string,
+  fallback: () => StrategicCombatSnapshot
+): StrategicCombatService {
+  const owner = () => fleet.getCombatOwner(playerId);
+  const mapSide = (side: 'attacker' | 'defender'): 'attacker' | 'defender' => {
+    const current = owner();
+    if (!current || side === 'attacker') return current?.side ?? side;
+    return current.side === 'attacker' ? 'defender' : 'attacker';
+  };
+  return {
+    ...service,
+    getSnapshot() {
+      const boarding = fleet.boardingService(playerId);
+      if (boarding) return orientPlayerSnapshot(boarding.getSnapshot(), playerId, true);
+      const current = owner();
+      return current ? orientPlayerSnapshot(current.service.getSnapshot(), playerId) : fallback();
+    },
+    getStatus() {
+      const current = owner();
+      if (!current) return service.getStatus();
+      const status = current.service.getStatus();
+      if (current.side === 'attacker') return status;
+      return {
+        ...status,
+        attackerId: status.defenderId,
+        defenderId: status.attackerId,
+        winner:
+          status.winner === 'attacker'
+            ? 'defender'
+            : status.winner === 'defender'
+              ? 'attacker'
+              : null,
+      };
+    },
+    setTactic(side, tactic) {
+      owner()?.service.setTactic(mapSide(side), tactic);
+    },
+    fireGrapple(side) {
+      return owner()?.service.fireGrapple(mapSide(side)) ?? false;
+    },
+    surrender(side) {
+      owner()?.service.surrender(mapSide(side));
+    },
+    resumeAfterBoarding() {
+      return (
+        fleet.boardingService(playerId)?.resumeAfterBoarding() ??
+        owner()?.service.resumeAfterBoarding() ??
+        service.resumeAfterBoarding()
+      );
+    },
+  };
+}

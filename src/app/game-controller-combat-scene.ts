@@ -32,6 +32,13 @@ export function mountCombatScene(context: ControllerRuntimeContext, returnToMap:
         onReturn,
         ...returnOptions,
         fleet: () => fleet.getSnapshot(),
+        getPlayerTargets: () =>
+          fleet
+            .hostileTargets('player')
+            .map((id) => fleet.getActor(id))
+            .filter((actor): actor is NonNullable<typeof actor> => actor !== null)
+            .map((actor) => ({ id: actor.setup.id, name: actor.setup.name })),
+        onSelectTarget: (targetId) => fleet.selectPlayerTarget('player', targetId),
         isComplete: () => Boolean(fleet.boardingService('player')) || fleet.isFinished(),
       })
     : createFleetNativeCombatPanel({ root: context.root, combat, onReturn, ...returnOptions });
