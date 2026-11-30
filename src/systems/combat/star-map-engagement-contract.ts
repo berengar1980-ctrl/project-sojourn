@@ -32,6 +32,8 @@ export interface StarMapEngagementService {
   tick(deltaSeconds: number): void;
   activePlayerCombat(): StrategicCombatService | null;
   activePlayerFleet(): ParallelNativeDuels | null;
+  /** Explicit player command to attack an already enrolled ship, including a neutral one. */
+  attackActiveFleetTarget(npcId: string): boolean;
   escapedFieldShipIds(): ReadonlySet<string>;
   fieldCombat(
     locationId: string,

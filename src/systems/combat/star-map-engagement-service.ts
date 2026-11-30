@@ -335,6 +335,20 @@ function attackActivePlayerFleet(
   return true;
 }
 
+function attackExistingPlayerFleetTarget(runtime: EngagementRuntime, npcId: string): boolean {
+  const encounter = runtime.playerFleet;
+  const target = encounter?.members.get(npcId);
+  const actor = encounter?.fleet.getActor(npcId);
+  if (!encounter || !target || !actor) return false;
+  const arena = encounter.combat.getArena();
+  return attackActivePlayerFleet(runtime, target, {
+    ...arena,
+    defenderPosition: { x: actor.position.x, y: actor.position.y },
+    defenderHeadingRadians: actor.headingRadians,
+    defenderVelocity: { x: actor.velocity.x, y: actor.velocity.y },
+  });
+}
+
 function engageNpc(
   runtime: EngagementRuntime,
   npcId: string,
@@ -456,6 +470,7 @@ export function createStarMapEngagementService(
     tick: (deltaSeconds) => tickEngagements(runtime, deltaSeconds),
     activePlayerCombat: () => runtime.playerCombat,
     activePlayerFleet: () => runtime.playerFleet?.fleet ?? null,
+    attackActiveFleetTarget: (npcId) => attackExistingPlayerFleetTarget(runtime, npcId),
     escapedFieldShipIds: () =>
       new Set([
         ...(runtime.playerFleet?.fleet.getSnapshot().escapedShipIds ?? []),
