@@ -6,14 +6,11 @@ const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const tradeModule = load('src/systems/economy/player-trade-service.ts');
 const { createPlayerTradeService } = tradeModule;
-const { FreightContractService } = loadStandaloneTypeScriptModule(
-  root,
-  'src/systems/operations/freight-contract-service.ts',
-  { 'src/systems/economy/player-trade-service.ts': tradeModule }
-);
-const { createFactionReputationService } = load(
-  'src/systems/reputation/faction-reputation-service.ts'
-);
+const freightPath = 'src/systems/operations/freight-contract-service.ts';
+const replacements = { 'src/systems/economy/player-trade-service.ts': tradeModule };
+const { FreightContractService } = loadStandaloneTypeScriptModule(root, freightPath, replacements);
+const reputationModule = load('src/systems/reputation/faction-reputation-service.ts');
+const { createFactionReputationService } = reputationModule;
 const { createEconomyMarketService } = load('src/systems/economy/market-service.ts');
 const { economyResources } = load('src/data/economy/economy-resources.ts');
 const { sectorPorts } = load('src/data/ports/sector-ports.ts');
@@ -64,10 +61,8 @@ function fixture() {
   assert.equal(freight.accept(offer.id, source.locationId, 100), false);
   assert.equal(source.entries.medical.stock + target.entries.medical.stock + 8, before);
   const credits = options.trade.player.credits;
-  const restored = new FreightContractService(
-    options,
-    JSON.parse(JSON.stringify(freight.exportState()))
-  );
+  const checkpoint = JSON.parse(JSON.stringify(freight.exportState()));
+  const restored = new FreightContractService(options, checkpoint);
   assert.equal(restored.deliver(source.locationId), false);
   assert(restored.deliver(target.locationId));
   assert.equal(restored.deliver(target.locationId), false);
@@ -91,12 +86,7 @@ function fixture() {
 }
 {
   const { options, offer, saved, source, target } = fixture();
-  const npc = {
-    id: 'merchant',
-    locationId: source.locationId,
-    cargo: { medical: 10 },
-    hullHp: 10,
-  };
+  const npc = { id: 'merchant', locationId: source.locationId, cargo: { medical: 10 }, hullHp: 10 };
   options.npcs.push(npc);
   saved.offers = [{ ...offer, kind: 'distress', npcId: npc.id, faction: 'independent' }];
   const freight = new FreightContractService(options, saved);

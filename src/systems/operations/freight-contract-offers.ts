@@ -64,7 +64,8 @@ function distressOffer(sources: OfferSources, day: number): FreightOffer | null 
   );
   for (const npc of candidates) {
     const resourceId = Object.keys(npc.cargo).find((id) => {
-      return legal(id) && npc.cargo[id]! >= 4 && Boolean(destination(sources, npc.locationId, id));
+      const target = destination(sources, npc.locationId, id);
+      return legal(id) && npc.cargo[id]! >= 4 && Boolean(target);
     });
     if (!resourceId) continue;
     const target = destination(sources, npc.locationId, resourceId)!;
@@ -92,7 +93,8 @@ function trapOffer(sources: OfferSources, day: number): FreightOffer | null {
     );
     const markets = sources.markets.snapshot();
     const target = markets.find((market) => {
-      return sources.civilianPorts.has(market.locationId) && market.locationId !== pirate.locationId;
+      const isPort = sources.civilianPorts.has(market.locationId);
+      return isPort && market.locationId !== pirate.locationId;
     });
     if (group.length < 3 || !target) continue;
     const entry = Object.values(target.entries).find((candidate) => legal(candidate.resourceId));
@@ -115,7 +117,8 @@ function trapOffer(sources: OfferSources, day: number): FreightOffer | null {
 /** One rotating board plus one signal; traps require real, available pirates at the same site. */
 export function generateFreightOffers(sources: OfferSources, day: number): FreightOffer[] {
   const result = regularOffers(sources, day);
-  const signal = (day % 4 === 3 ? trapOffer(sources, day) : null) ?? distressOffer(sources, day);
+  const trap = day % 4 === 3 ? trapOffer(sources, day) : null;
+  const signal = trap ?? distressOffer(sources, day);
   if (signal) result.push(signal);
   return result;
 }

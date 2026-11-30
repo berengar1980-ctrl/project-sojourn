@@ -49,7 +49,11 @@ function publicOffer(offer: FreightOffer): FreightOfferView {
   };
 }
 
-function changeBoundedReputation(reputation: FactionReputationService, id: string, delta: number) {
+function changeBoundedReputation(
+  reputation: FactionReputationService,
+  id: string,
+  delta: number
+): void {
   const current = reputation.score(id);
   if (current === null) return;
   const actual = Math.max(-100, Math.min(100, current + delta)) - current;
@@ -147,7 +151,8 @@ export class FreightContractService {
 
   managesNpc(npcId: string): boolean {
     return this.state.offers.some((offer) => {
-      return this.isOpen(offer.id) && (offer.npcId === npcId || offer.pirateIds?.includes(npcId));
+      const assigned = offer.npcId === npcId || offer.pirateIds?.includes(npcId);
+      return this.isOpen(offer.id) && Boolean(assigned);
     });
   }
 
