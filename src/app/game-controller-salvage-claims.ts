@@ -63,12 +63,13 @@ export function wreckClaimOwners(
 }
 
 /** Successful recovery callback, shared by local and background worker paths. */
-export type WreckRecoveryObserver = (
+export type WreckRecoveryArgs = [
   field: SalvageField,
   wreckId: string,
   intruderId: string,
   value: number,
   position: WorldPoint,
   ownerPosition: WorldPoint | undefined,
-  drone: AsteroidSecurityDrone
-) => void;
+];
+
+export type WreckRecoveryObserver = (...args: [...WreckRecoveryArgs, AsteroidSecurityDrone]) => void;

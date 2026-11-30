@@ -123,7 +123,9 @@ export class SalvageWorkSelector {
       this.startButton.textContent = 'BERGUNGSSYSTEM BESCHÄFTIGT';
       this.startButton.title = '';
     } else {
-      const owner = model.selectedWreck ? model.wreckClaimOwners[model.selectedWreck.id] : undefined;
+      const owner = model.selectedWreck
+        ? model.wreckClaimOwners[model.selectedWreck.id]
+        : undefined;
       this.startButton.textContent =
         owner && owner !== 'player' ? 'UNBEFUGTE BERGUNG STARTEN' : 'BERGUNG STARTEN';
       this.startButton.title = this.choice

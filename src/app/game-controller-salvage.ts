@@ -339,6 +339,52 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
   refreshSalvagePresentation(context);
 }
 
+function recoveryCollectors(
+  options: SalvageSceneOptions,
+  field: SalvageField,
+  getContext: () => SalvageSceneRuntime
+): Pick<Parameters<typeof createSalvageLocalSpaceService>[0], 'collect' | 'collectComponent'> {
+  const recordPlayerRecovery = (wreckId: string, value: number): void => {
+    const claim = options.wreckClaims.claim(field.id, wreckId, options.getCurrentDay());
+    if (!claim || claim.ownerId === 'player') return;
+    const { service, npcSalvage, drone } = getContext();
+    options.onWreckRecovery?.(
+      field,
+      wreckId,
+      'player',
+      value,
+      service.getSnapshot().ship.position,
+      npcSalvage.ships.find((ship) => ship.npcId === claim.ownerId)?.position,
+      drone
+    );
+  };
+  return {
+    collect(resourceId, requested, capacity, originId, sourceId) {
+      const accepted = options.economy.recover(resourceId, requested, capacity, originId, sourceId);
+      if (accepted > 0) {
+        const wreck = field.wrecks.find((entry) => salvageStockId(field, entry) === sourceId);
+        if (wreck)
+          recordPlayerRecovery(
+            wreck.id,
+            accepted * (economyResourceById(resourceId)?.basePrice ?? 1)
+          );
+      }
+      return accepted;
+    },
+    collectComponent(type, componentId, sourceWreckId, cargoCapacityTons) {
+      const stored = options.componentInventory.store(
+        type,
+        componentId,
+        sourceWreckId,
+        cargoCapacityTons
+      );
+      if (!stored) return false;
+      recordPlayerRecovery(sourceWreckId, salvagedComponentAppraisal(type, componentId).sell);
+      return true;
+    },
+  };
+}
+
 export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneController {
   const runtime = resolveShipRuntimeSetup(options.ship, options.runtimeOptions);
   const field =
@@ -351,19 +397,6 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
     runtime.installed,
     runtime.stationSkills.piloting
   );
-  const recordPlayerRecovery = (wreckId: string, value: number): void => {
-    const claim = options.wreckClaims.claim(field.id, wreckId, options.getCurrentDay());
-    if (!claim || claim.ownerId === 'player') return;
-    options.onWreckRecovery?.(
-      field,
-      wreckId,
-      'player',
-      value,
-      service.getSnapshot().ship.position,
-      npcSalvage.ships.find((ship) => ship.npcId === claim.ownerId)?.position,
-      context.drone
-    );
-  };
   const service: SalvageLocalService = createSalvageLocalSpaceService({
     field,
     setup: runtime.salvage,
@@ -371,23 +404,9 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
     scanAvailable: runtime.scanAvailable,
     sensorModifier: runtime.sensorModifier,
     sensorCrewSkill: runtime.sensorCrewSkill,
-    collect(resourceId, requested, capacity, originId, sourceId) {
-      const accepted = options.economy.recover(resourceId, requested, capacity, originId, sourceId);
-      if (accepted > 0) {
-        const wreck = field.wrecks.find((entry) => salvageStockId(field, entry) === sourceId);
-        if (wreck)
-          recordPlayerRecovery(wreck.id, accepted * (economyResourceById(resourceId)?.basePrice ?? 1));
-      }
-      return accepted;
-    },
+    ...recoveryCollectors(options, field, () => context),
     onWreckEventResolved: (wreck, result) =>
       options.economy.reconcileWreckEvent?.(field, wreck, result) ?? result,
-    collectComponent(type, componentId, sourceWreckId, cargoCapacityTons) {
-      const stored = options.componentInventory.store(type, componentId, sourceWreckId, cargoCapacityTons);
-      if (!stored) return false;
-      recordPlayerRecovery(sourceWreckId, salvagedComponentAppraisal(type, componentId).sell);
-      return true;
-    },
     approachSpeed: flightPerformance.combatSpeed,
     flightPerformance,
     hardpoints: options.ship.sprite.hardpoints,
@@ -406,10 +425,12 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
     },
   });
   if (options.playerStart) service.syncCombatPose(options.playerStart, 0, { x: 0, y: 0 });
+  const drone =
+    options.resolveDrone?.(field) ?? createSalvageSecurityDrone(field, options.wreckClaims);
   const npcSalvage = createNpcSalvageRuntime(
     {
       ...options,
-      onClaimRecovery: (...args) => options.onWreckRecovery?.(...args, context.drone),
+      onClaimRecovery: (...args) => options.onWreckRecovery?.(...args, drone),
     },
     field,
     service
@@ -423,7 +444,7 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
     pirates:
       options.resolvePirateTraffic?.(field) ??
       new LocalPirateTraffic(field.width, field.height, field.seed),
-    drone: options.resolveDrone?.(field) ?? createSalvageSecurityDrone(field, options.wreckClaims),
+    drone,
     state: {
       selectedNpcId: options.selectedNpcId ?? null,
       sectorEventResolved: false,

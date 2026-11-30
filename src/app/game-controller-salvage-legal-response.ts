@@ -26,7 +26,8 @@ export function reportUnauthorizedWreckSalvage(
   if (!claim || claim.ownerId === intruderId || !Number.isFinite(value) || value <= 0) return;
   const droneSees = salvageDroneCanSee(drone, field, position);
   const ownerSees = Boolean(
-    ownerPosition && droneSeesTarget(ownerPosition, position, salvageDroneObstacleAsteroids(field), 650)
+    ownerPosition &&
+    droneSeesTarget(ownerPosition, position, salvageDroneObstacleAsteroids(field), 650)
   );
   if (!droneSees && !ownerSees) return;
   const npc = economy.sectorNpcs.npcs.find((entry) => entry.id === intruderId);
@@ -35,13 +36,7 @@ export function reportUnauthorizedWreckSalvage(
   if (!shipId) return;
   const legal = economy.legal;
   const previouslyWanted = legal.isWanted(shipId);
-  const charge = legal.reportClaimTheft(
-    shipId,
-    claim.ownerId,
-    'Unbefugte Wrackbergung',
-    value,
-    day
-  );
+  const charge = legal.reportClaimTheft(shipId, claim.ownerId, 'Unbefugte Wrackbergung', value, day);
   if (!charge) return;
   context.systemLog.write('KONZESSION > UNBEFUGTE BERGUNG ERKANNT: ' + wreckId.toUpperCase());
   const dispatch = () => dispatchPatrolToReport(context, field.sourceLocationId, null);
@@ -53,30 +48,41 @@ export function reportUnauthorizedWreckSalvage(
   offerLegalDemand(context, shipId, 'KONZESSIONSVERSTOSS / WRACKBERGUNG', () => {
     const report = legal.reportSighting(shipId, field.sourceLocationId, day, 'distress');
     if (report) dispatch();
-    const defenderId = droneSees ? 'security-drone:' + field.sourceLocationId : claim.ownerId;
-    const defenderPosition = droneSees ? drone.position : ownerPosition;
-    const defender = economy.sectorNpcs.npcs.find((entry) => entry.id === defenderId);
-    const activeScene = context.state.salvageScene;
-    if (!defender || defender.hullHp <= 0 || !defenderPosition || !activeScene) return;
-    if (activeScene.getField() !== field || (droneSees && !drone.snapshot().operational)) return;
-    const body = activeScene.body('player');
-    const target = activeScene.body(defenderId);
-    if (!body || !target) return;
-    if (
-      context.engagements.engageNpcInArena(
-        defenderId,
-        {
-          ...salvageFieldCombatArena(field),
-          attackerPosition: body.position,
-          defenderPosition: target.position,
-          attackerHeadingRadians: body.headingRadians,
-          defenderHeadingRadians: target.headingRadians,
-        },
-        false
-      )
-    ) {
-      context.state.embeddedCombat = 'salvage-space';
-      context.systemLog.write('KONZESSION > GEWALTSAME DURCHSETZUNG');
-    }
+    if (droneSees && !drone.snapshot().operational) return;
+    enforceWreckClaim(
+      context,
+      field,
+      droneSees ? 'security-drone:' + field.sourceLocationId : claim.ownerId
+    );
   });
+}
+
+function enforceWreckClaim(
+  context: ControllerRuntimeContext,
+  field: SalvageField,
+  defenderId: string
+): void {
+  const defender = context.economy.sectorNpcs.npcs.find((entry) => entry.id === defenderId);
+  const activeScene = context.state.salvageScene;
+  if (!defender || defender.hullHp <= 0 || !activeScene) return;
+  if (activeScene.getField() !== field) return;
+  const body = activeScene.body('player');
+  const target = activeScene.body(defenderId);
+  if (!body || !target) return;
+  if (
+    context.engagements.engageNpcInArena(
+      defenderId,
+      {
+        ...salvageFieldCombatArena(field),
+        attackerPosition: body.position,
+        defenderPosition: target.position,
+        attackerHeadingRadians: body.headingRadians,
+        defenderHeadingRadians: target.headingRadians,
+      },
+      false
+    )
+  ) {
+    context.state.embeddedCombat = 'salvage-space';
+    context.systemLog.write('KONZESSION > GEWALTSAME DURCHSETZUNG');
+  }
 }

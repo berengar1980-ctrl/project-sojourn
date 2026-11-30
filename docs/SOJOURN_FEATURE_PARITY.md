@@ -88,6 +88,8 @@ Automatisiert wird das durch `scripts/check-feature-parity.cjs` und `tests/quali
 
 ## Review-Log (PR #311: Märkte; PR #312: Ressourcen-Pools; keine Statusänderung)
 
+- PR #417 CI-Korrektur: Formatierung und Callback-Typen bereinigt; keine Statusänderung.
+
 - Wrackkonzessionen: physischer Fremdzugriff für Spieler und NPCs möglich; nur tatsächlich geborgene Materialien bzw. Komponenten erzeugen bei Sichtkontakt eine wertabhängige Forderung. Gemeinsames Rechtsregister, Entschädigungsfaktor und NPC-Zahlungs-/Fahndungslogik wie Mining. Kein neues Save-Schema. Die nachträgliche Beweisführung außerhalb des Sichtkontakts bleibt ein separater Schritt; keine pauschale Statusänderung der 241 Voidbound-IDs.
 
 - Physischer Ressourcenkreislauf: optionale persistente Bestands- und Puffertransaktionen als Grundlage; Weltintegration noch offen. Keine Statusänderung.

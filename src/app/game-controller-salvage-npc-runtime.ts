@@ -1,4 +1,4 @@
-import type { WreckRecoveryObserver } from './game-controller-salvage-claims';
+import type { WreckRecoveryArgs } from './game-controller-salvage-claims';
 import type { WreckClaimRegistry } from '../systems/operations/wreck-claim-registry';
 import { npcOperationalRoleAllowed } from '../systems/operations/ship-operation-permissions';
 import type { SalvageField } from '../core/salvage-types';
@@ -30,7 +30,7 @@ interface SalvageNpcRuntimeOptions {
   readonly isCombatActive?: () => boolean;
   readonly wreckClaims: WreckClaimRegistry;
   readonly getCurrentDay: () => number;
-  readonly onClaimRecovery?: (...args: Parameters<WreckRecoveryObserver> extends [...infer A, unknown] ? A : never) => void;
+  readonly onClaimRecovery?: (...args: WreckRecoveryArgs) => void;
 }
 
 interface SharedSalvageRuntime {
@@ -40,6 +40,7 @@ interface SharedSalvageRuntime {
       { ship: ShipDefinition; service: SalvageLocalSpaceService; fixed: () => boolean } | undefined;
     sceneTraffic: FieldTrafficSource | undefined;
     backgroundTraffic: FieldTrafficSource | undefined;
+    onClaimRecovery: SalvageNpcRuntimeOptions['onClaimRecovery'];
   };
 }
 
@@ -81,12 +82,14 @@ export function createNpcSalvageRuntime(
       : undefined;
   if (existing) {
     if (player) existing.binding.player = player;
+    if (options.onClaimRecovery) existing.binding.onClaimRecovery = options.onClaimRecovery;
     return existing.runtime;
   }
   const binding: SharedSalvageRuntime['binding'] = {
     player,
     sceneTraffic: undefined,
     backgroundTraffic: undefined,
+    onClaimRecovery: options.onClaimRecovery,
   };
   const runtime: NpcLocalSalvageService = createNpcLocalSalvageService({
     locationId: options.location.id,
@@ -130,7 +133,7 @@ export function createNpcSalvageRuntime(
         claim.ownerId === 'player'
           ? binding.player?.service.getSnapshot().ship.position
           : runtime.ships.find((ship) => ship.npcId === claim.ownerId)?.position;
-      options.onClaimRecovery?.(field, wreck.id, npc.id, value, intruder.position, ownerPosition);
+      binding.onClaimRecovery?.(field, wreck.id, npc.id, value, intruder.position, ownerPosition);
     },
     recover: (npc, resourceId, requested, sourceId) =>
       options.npcEconomy.salvageLocal(npc, resourceId, requested, sourceId),

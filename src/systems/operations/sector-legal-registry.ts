@@ -122,7 +122,14 @@ export class SectorLegalRegistry {
   ): LegalCharge | null {
     if (!Number.isFinite(recoveredValue) || recoveredValue <= 0) return null;
     if (this.registration(shipId)?.ownerId === creditorId) return null;
-    return this.reportOffense(shipId, creditorId, offense, Math.ceil(recoveredValue * 1.5), day, incidentId);
+    return this.reportOffense(
+      shipId,
+      creditorId,
+      offense,
+      Math.ceil(recoveredValue * 1.5),
+      day,
+      incidentId
+    );
   }
 
   debt(shipId: string): number {
