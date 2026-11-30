@@ -26,7 +26,13 @@ const legal = new SectorLegalRegistry();
 legal.registerShip('player-hull', 'player');
 legal.registerShip('salvage-hull:salvager-9', 'salvager-9');
 let owner = 'salvager-9';
-const worker = { id: 'salvager-9', shipId: 'salvage-hull', credits: 1000, aggression: 10 };
+const worker = {
+  id: 'salvager-9',
+  name: 'Salvager 9',
+  shipId: 'salvage-hull',
+  credits: 1000,
+  aggression: 10,
+};
 const player = { credits: 1000 };
 const context = {
   economy: {
