@@ -36,4 +36,6 @@ assert.equal(
   false,
   'real tractor interception can still prevent escape'
 );
+pursuer.powerFault = 'total';
+assert(runtimeCombatantEscaped(runner, pursuer, arena), 'an unpowered tractor cannot prevent exit');
 console.log('PASS fixed gate escape completion and intentional tractor lock');

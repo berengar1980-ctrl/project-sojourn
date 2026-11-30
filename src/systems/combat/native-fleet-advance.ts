@@ -80,7 +80,11 @@ export function neutralFleetBlocker(
     configured === undefined && definition
       ? shipShieldFootprint(definition, pose.position, pose.headingRadians)
       : { position: pose.position, radius: configured ?? 30 };
-  return { id: 'ship:' + ship.id, ...footprint };
+  return {
+    id: 'ship:' + ship.id,
+    ...footprint,
+    ...(ship.fieldContact ? { velocity: ship.fieldContact.pose.velocity } : {}),
+  };
 }
 
 function fleetContacts(frame: NativeFleetFrame, escaped: ReadonlySet<string>): FleetCombatContacts {

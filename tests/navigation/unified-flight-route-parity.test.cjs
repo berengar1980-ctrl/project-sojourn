@@ -8,6 +8,10 @@ const navigation = loadStandaloneTypeScriptModule(
   root,
   'src/systems/local-space/local-space-navigation.ts'
 );
+const { fieldRouteTarget } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/navigation/field-ship-routing.ts'
+);
 const { combatRouteHeading } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/combat/combat-asteroid-routing.ts',
@@ -43,6 +47,7 @@ const combatShip = {
   nextAsteroidRouteAt: 0,
 };
 const combatArena = {
+  useFieldBounds: true,
   width: 1200,
   height: 1400,
   obstacles: [{ id: obstacle.id, position: obstacle.position, radius: obstacle.radius }],
@@ -98,4 +103,51 @@ assert.deepEqual(
   'unreachable blocked destinations do not return a straight route'
 );
 
-console.log('PASS unified combat/civil route geometry, motion prediction and blocked destinations');
+// A committed escape must repair a route when traffic blocks its next leg.
+const gate = { x: 160, y: 700 };
+const escapeStart = { x: 1040, y: 700 };
+const runner = {
+  position: escapeStart,
+  velocity: { x: 0, y: 0 },
+  tactic: 'flee',
+  setup: { shieldGeometry: { radiusX: 35, radiusY: 41 } },
+};
+const escapeArena = {
+  ...combatArena,
+  exitPoint: gate,
+  obstacles: [],
+  asteroids: [],
+};
+combatRouteHeading(runner, gate, escapeArena, 0.08);
+assert.deepEqual(runner.asteroidRoute.at(-1), gate);
+escapeArena.obstacles.push(obstacle);
+const detour = combatRouteHeading(runner, gate, escapeArena, 0.08);
+assert(detour && Math.abs(detour.y) > 0, 'a stale escape route must be repaired');
+assert.deepEqual(runner.asteroidRoute.at(-1), gate);
+
+const gateBlocker = { id: 'gate-blocker', position: gate, radius: 10 };
+const regionRunner = { ...runner, asteroidRoute: [], asteroidRouteOrigin: undefined };
+const regionArena = { ...escapeArena, obstacles: [gateBlocker] };
+combatRouteHeading(regionRunner, gate, regionArena, 0.08);
+const endpoint = regionRunner.asteroidRoute.at(-1);
+assert(endpoint, 'a blocked gate center may still have a reachable arrival region');
+assert(Math.hypot(endpoint.x - gate.x, endpoint.y - gate.y) <= 90);
+assert(Math.hypot(endpoint.x - gate.x, endpoint.y - gate.y) >= 65);
+assert.deepEqual(regionArena.exitPoint, gate, 'navigation must never move the visible gate');
+
+// Civilian and combat callers resolve the same region goal with equal inputs.
+const civilianRunner = { position: escapeStart, speed: 0 };
+fieldRouteTarget(
+  civilianRunner,
+  gate,
+  [gateBlocker],
+  55,
+  'grid',
+  { left: 0, top: 0, right: 1200, bottom: 1400 },
+  { radius: 90, predictionSeconds: 0.4 }
+);
+assert.deepEqual(
+  civilianRunner.routeState.points.slice(civilianRunner.routeState.index),
+  regionRunner.asteroidRoute
+);
+console.log('PASS unified route geometry, dynamic escape repair and reachable exit regions');

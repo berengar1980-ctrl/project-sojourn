@@ -17,11 +17,12 @@ function routeObstacles(arena: StrategicCombatArenaOptions): FieldRouteObstacle[
   const bodies = new Map((arena.asteroids ?? []).map((body) => [body.id, body]));
   return (arena.obstacles ?? []).map((obstacle) => {
     const body = bodies.get(obstacle.id);
+    const velocity = body?.velocity ?? obstacle.velocity;
     return {
       id: obstacle.id,
       position: body?.position ?? obstacle.position,
       radius: body?.collisionRadius ?? obstacle.radius,
-      ...(body?.velocity ? { velocity: body.velocity } : {}),
+      ...(velocity ? { velocity } : {}),
     };
   });
 }

@@ -301,6 +301,7 @@ export interface StrategicCombatObstacle {
   readonly id: string;
   readonly position: CombatPoint;
   readonly radius: number;
+  readonly velocity?: CombatPoint;
 }
 
 export interface SharedFieldCombatWorld {
