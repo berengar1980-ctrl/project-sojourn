@@ -183,7 +183,7 @@ function updateBlockadeReason(
 
 function operationsTabs(m: OperationsModel): string[][] {
   const freightTabs = [
-    ['freight', 'Frachtaufträge'],
+    ['freight', 'Frachtaufträge (' + (m.freight?.offers.length ?? 0) + ')'],
     ['blockades', 'Blockaden'],
   ];
   return [
@@ -204,7 +204,7 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
   const dialog = document.createElement('dialog');
   dialog.className = 'operations-dialog';
   options.root.append(launch, dialog);
-  let tab = 'active';
+  let tab = options.model().shipRole === 'freighter' ? 'freight' : 'active';
   let message = '';
   let currentModel: OperationsModel | null = null;
   const model = () => currentModel ?? (currentModel = options.model());

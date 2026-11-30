@@ -969,3 +969,11 @@ Speichern während Gefechten bleibt gesperrt.
 
 Der Frachtnotruf hält vorhandene NPCs über die normale isManaged-Policy bis zum
 Ende des dreitägigen Angebots fest. Die NPC-Auswahl wird nicht erneut gewürfelt.
+
+### Sichtbarkeit von Frachtaufträgen
+
+Die Auftragsliste öffnet sich beim Frachter direkt im Frachtbereich. Die
+Sternkarte leitet ihre Frachtmarkierungen und Notrufmeldungen aus demselben
+bestehenden Freight-Checkpoint ab. Keine neuen persistierten Felder oder
+Änderungen an der Warenbilanz. Der Browser-Neustarttest prüft zusätzlich die
+Erzeugung realer Angebote in einer neuen Karriere.

@@ -403,7 +403,7 @@ export class TopdownMapRenderer {
     } else if (location.kind === 'wreck') drawStarMapWreckMarker(this.context, point, radius);
     else this.drawPlanet(location, point, radius, light);
 
-    drawSectorEventMarker(this.context, location.id, point, radius);
+    drawSectorEventMarker(this.context, location.id, point, radius, this.model.worldEvents);
     const cargoRating = this.cargoOverlay.get(location.id);
     if (cargoRating) drawCargoMarketMarker(this.context, point, radius, cargoRating);
     if (location.isSelected || location.isCurrent) {
