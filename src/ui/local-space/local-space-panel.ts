@@ -176,6 +176,15 @@ function bindCombatTactics(combatTactics: HTMLElement, options: LocalSpacePanelO
   });
 }
 
+function updatePlayerTargetSelector(
+  combatTactics: HTMLElement,
+  options: LocalSpacePanelOptions
+): void {
+  const targetSelect = combatTactics.querySelector<HTMLSelectElement>('[data-combat-target]');
+  if (targetSelect && options.getPlayerTargets)
+    renderPlayerTargets(targetSelect, options.getPlayerTargets());
+}
+
 export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpacePanel {
   const shell = createLocalSpaceShell(options);
   const display = createEmbeddedCombatDisplay(shell);
@@ -220,9 +229,7 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
 
   const updateOverlay = (): void => {
     measurePerformance('scene.local.hud', () => display.update(model.combat));
-    const targetSelect = combatTactics.querySelector<HTMLSelectElement>('[data-combat-target]');
-    if (targetSelect && options.getPlayerTargets)
-      renderPlayerTargets(targetSelect, options.getPlayerTargets());
+    updatePlayerTargetSelector(combatTactics, options);
     updateLocalOverlay({
       model,
       controls,
