@@ -952,3 +952,23 @@ Die explizit konfigurierten FleetCombat-Testpiraten bleiben unabhängig von der
 Gefahrenstufe der Testkarte aktiv. Die Ausnahme gilt nur für das temporäre
 Testfeld; NPC-, Kampf- und Career-Snapshots sowie das Save-Schema ändern sich
 nicht.
+
+## Wrackkonzessionsdiebstahl und gemeinsame Rechtslogik (PR #417)
+
+**Keine Speicheränderung:** Das gemeinsame `SectorLegalRegistry.reportClaimTheft()`
+erzeugt bei bestätigtem Diebstahl die bereits persistierten LegalCharge-Einträge
+mit dem bestehenden Entschädigungsfaktor. Teilzahlungen, Gläubiger, Fahndung
+und Vorfall-IDs für Mining bleiben im unveränderten Rechtsregister-Checkpoint.
+Bergungsansprüche und verbleibende Wrackressourcen bleiben im bestehenden
+WreckClaimRegistry-Checkpoint; geborgene Materialien und Komponenten
+werden wie bisher in Spieler-/NPC-Fracht und Wirtschaft verbucht.
+
+Die Beobachter-Callbacks und Sensor-Sichtprüfung sind abgeleiteter
+Laufzeitzustand und werden beim Aufbau der Feldszene bzw. des Hintergrundfelds
+neu gebunden. Ungesehene Bergungsdiebstähle erhalten in diesem Teilschritt
+noch keinen nachträglichen Beweisdatensatz. Es gibt weder neue Domainmodule
+noch eine Schema- oder Versionsänderung.
+
+Der Roundtrip in `tests/operations/legal-claims-settlement.test.cjs` prüft,
+dass eine anteilig beglichene Bergungsforderung nach Wiederherstellung nur
+noch den offenen Betrag überträgt und alte Vorfall-IDs nicht erneut abrechnet.
