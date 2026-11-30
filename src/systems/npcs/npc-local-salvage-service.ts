@@ -19,6 +19,7 @@ export type {
 } from './npc-local-salvage-types';
 import { salvageStockId } from '../salvage/salvage-stock-id';
 import { salvageDroneObstacleAsteroids } from '../salvage/salvage-patrol-geometry';
+import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { moveFieldShip } from '../navigation/field-ship-routing';
 import { workerGateAvailable } from './npc-local-field-arrivals';
 import { seededLocalGate } from '../../core/local-space-exit';
@@ -287,9 +288,7 @@ class LocalSalvageService implements NpcLocalSalvageService {
         localNpcCruiseSpeed(npc, FLIGHT_SPEED),
         dt,
         [
-          ...salvageDroneObstacleAsteroids(this.options.field).filter(
-            (entry) => entry.routeBlocking
-          ),
+          ...solidFieldRockObstacles(salvageDroneObstacleAsteroids(this.options.field)),
           ...(this.options.getTrafficObstacles?.(npc.id) ?? []),
         ],
         65,
@@ -439,9 +438,7 @@ class LocalSalvageService implements NpcLocalSalvageService {
         localNpcCruiseSpeed(npc, FLIGHT_SPEED),
         dt,
         [
-          ...salvageDroneObstacleAsteroids(this.options.field).filter(
-            (entry) => entry.routeBlocking
-          ),
+          ...solidFieldRockObstacles(salvageDroneObstacleAsteroids(this.options.field)),
           ...(this.options.getTrafficObstacles?.(npc.id) ?? []),
         ],
         65,

@@ -1,5 +1,6 @@
 import type { LocalShipState } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
+import { routeWaypointCaptureRadius, routeWaypointPassed } from '../../core/field-geometry';
 import {
   applyShipVelocityCommand,
   flightAngleDelta,
@@ -99,6 +100,8 @@ interface AutopilotTraffic {
   readonly obstacles: readonly FieldRouteObstacle[];
   readonly clearance: number;
   readonly solids?: () => readonly FieldRouteObstacle[];
+  /** Field workers already coordinate their leg and escape before delegating flight. */
+  readonly manageLeg?: boolean;
 }
 
 function autopilotEscape(
@@ -106,7 +109,7 @@ function autopilotEscape(
   target: WorldPoint,
   traffic?: AutopilotTraffic
 ): WorldPoint | null | undefined {
-  if (!traffic) return undefined;
+  if (!traffic || traffic.manageLeg === false) return undefined;
   beginTrafficLeg(ship, target, 'player');
   if (!traffic.solids || !needsTrafficEscape(ship)) return undefined;
   return trafficEscapeWaypoint(
@@ -250,7 +253,12 @@ function routeWaypointReached(
   escape: WorldPoint | null | undefined
 ): boolean {
   if (!finalWaypoint && !escape) {
-    return hasPassedRouteWaypoint(ship.position, route, index, cruiseSpeed);
+    return routeWaypointPassed(
+      ship.position,
+      waypoint,
+      route[index - 1],
+      routeWaypointCaptureRadius(cruiseSpeed)
+    );
   }
   return (
     distance(ship.position, waypoint) <= arrivalDistance &&
@@ -276,7 +284,7 @@ function finishRouteProgress(
   clearLocalShipVelocity(ship);
   if (escape) return { nextIndex: index, completed: false };
   const nextIndex = index + 1;
-  if (nextIndex >= route.length) endTrafficLeg(ship);
+  if (nextIndex >= route.length && traffic?.manageLeg !== false) endTrafficLeg(ship);
   return { nextIndex, completed: nextIndex >= route.length };
 }
 
@@ -296,29 +304,6 @@ function rejectAutopilotTrafficStep(
   clearLocalShipVelocity(ship);
   noteTrafficProgress(ship, deltaSeconds, true);
   return true;
-}
-
-function hasPassedRouteWaypoint(
-  position: WorldPoint,
-  route: readonly WorldPoint[],
-  index: number,
-  cruiseSpeed: number
-): boolean {
-  const waypoint = route[index]!;
-  const previous = route[index - 1];
-  const captureRadius = Math.max(18, Math.min(48, cruiseSpeed * 0.32));
-  if (distance(position, waypoint) <= captureRadius) return true;
-  if (!previous) return false;
-
-  const legX = waypoint.x - previous.x;
-  const legY = waypoint.y - previous.y;
-  const legLength = Math.hypot(legX, legY);
-  if (legLength <= 0) return true;
-  const fromStartX = position.x - previous.x;
-  const fromStartY = position.y - previous.y;
-  const along = (fromStartX * legX + fromStartY * legY) / legLength;
-  const crossTrack = Math.abs(fromStartX * legY - fromStartY * legX) / legLength;
-  return along >= legLength && crossTrack <= captureRadius * 2;
 }
 
 function advanceForwardRoute(

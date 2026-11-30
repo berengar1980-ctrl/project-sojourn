@@ -29,6 +29,7 @@ import {
   rivalPirateGroups,
 } from './npc-combat-ai';
 import { edgePoint, hashId } from './npc-mining-targets';
+import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import {
   moveFieldShip,
   type FieldRouteObstacle,
@@ -277,7 +278,7 @@ export class LocalPirateTraffic {
         destination,
         speed,
         dt,
-        [...asteroids.filter((rock) => rock.routeBlocking), ...traffic],
+        [...solidFieldRockObstacles(asteroids), ...traffic],
         65,
         'grid',
         localNpcFlightPerformance(npc, speed),
@@ -350,7 +351,7 @@ export class LocalPirateTraffic {
         seededLocalGate(this.width, this.height, this.seed),
         110,
         dt,
-        [...asteroids.filter((rock) => rock.routeBlocking), ...traffic],
+        [...solidFieldRockObstacles(asteroids), ...traffic],
         65,
         'patrol',
         localNpcFlightPerformance(npc, 110),
@@ -400,7 +401,7 @@ export class LocalPirateTraffic {
     const pursuit =
       target && drone ? securityPirateApproach(ship.position, target.position) : target?.position;
     const blockers = [
-      ...rocks.filter((rock) => rock.routeBlocking),
+      ...solidFieldRockObstacles(rocks),
       ...traffic.filter((other) => other.id !== target?.npcId),
     ];
     const bearing = Math.atan2(ship.position.y - this.height / 2, ship.position.x - this.width / 2);

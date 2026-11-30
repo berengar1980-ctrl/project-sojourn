@@ -6,6 +6,7 @@ import {
   workerStepSeconds,
 } from './npc-worker-primitives';
 import { planMiningApproachRoute } from '../local-space/local-space-navigation';
+import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { trafficRouteBodies } from '../navigation/field-traffic-obstacles';
 import { moveFieldShip } from '../navigation/field-ship-routing';
 import { workerGateAvailable } from './npc-local-field-arrivals';
@@ -262,7 +263,9 @@ function advanceApproaching(
         ? saved
         : approachPoint(npc.id, asteroid);
     const validBlocker = (rock: LocalAsteroid) => rock.routeBlocking && rock.id !== asteroid.id;
-    const rockBlockers = runtime.options.getAsteroids().filter(validBlocker);
+    const rockBlockers = solidFieldRockObstacles(
+      runtime.options.getAsteroids().filter(validBlocker)
+    );
     if (
       moveFieldShip(
         ship,
@@ -377,7 +380,7 @@ function advanceMiner(
       localNpcCruiseSpeed(npc, FLIGHT_SPEED),
       dt,
       [
-        ...runtime.options.getAsteroids().filter((rock) => rock.routeBlocking),
+        ...solidFieldRockObstacles(runtime.options.getAsteroids()),
         ...(runtime.options.getTrafficObstacles?.(npc.id) ?? []),
       ],
       65,

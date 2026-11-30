@@ -2,6 +2,7 @@ import type { LocalAsteroid } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import { distance, squaredDistance } from '../../core/field-geometry';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
+import { planFieldPatrolRoute } from '../navigation/field-patrol-route';
 import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
 import { fastFlankRoute, routeSegmentClear, type RouteObstacle } from './local-space-route-flanks';
 export { planFlankWaypoint, routeSegmentClear } from './local-space-route-flanks';
@@ -39,7 +40,7 @@ export interface PointRoutePlanningOptions {
   /** Project moving field bodies by their real velocity before planning. */
   readonly predictionSeconds?: number;
   /** Work approaches prefer the precise legacy grid; combat uses PvP flank-first search. */
-  readonly searchOrder?: 'flank-first' | 'grid-first';
+  readonly searchOrder?: 'flank-first' | 'grid-first' | 'bounded';
   /** Permit one safe departure segment when the current position is inside the route margin. */
   readonly startRecoveryClearance?: number;
 }
@@ -450,6 +451,27 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
       routeSegmentsClear(fast.slice(1), obstacles, clearance);
     if (fast && (regularFastRoute || recoveryFastRoute)) {
       return { route: fast, compromised: clearance < options.clearance * 0.99 };
+    }
+    if (options.searchOrder === 'bounded') {
+      const points = planFieldPatrolRoute(
+        options.start,
+        target,
+        obstacles.map((rock) => ({ ...rock, radius: localAsteroidContactRadius(rock) })),
+        clearance
+      );
+      if (
+        points.length &&
+        points.every(
+          (point) =>
+            point.x >= 0 && point.x <= options.width && point.y >= 0 && point.y <= options.height
+        )
+      ) {
+        return {
+          route: [options.start, ...points],
+          compromised: clearance < options.clearance * 0.99,
+        };
+      }
+      continue;
     }
     const raw = findGridRoute(
       options.start,

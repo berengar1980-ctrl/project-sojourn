@@ -125,3 +125,27 @@ export function circleCandidateQuery(
     return candidates.sort((a, b) => a - b);
   };
 }
+
+/** Continuous route progress: accept a fly-through, not only a point hit. */
+export function routeWaypointPassed(
+  position: WorldPoint,
+  waypoint: WorldPoint,
+  previous: WorldPoint | undefined,
+  captureRadius: number
+): boolean {
+  if (distance(position, waypoint) <= captureRadius) return true;
+  if (!previous) return false;
+  const legX = waypoint.x - previous.x;
+  const legY = waypoint.y - previous.y;
+  const legLength = Math.hypot(legX, legY);
+  if (legLength <= 0) return true;
+  const fromStartX = position.x - previous.x;
+  const fromStartY = position.y - previous.y;
+  const along = (fromStartX * legX + fromStartY * legY) / legLength;
+  const crossTrack = Math.abs(fromStartX * legY - fromStartY * legX) / legLength;
+  return along >= legLength && crossTrack <= captureRadius * 2;
+}
+
+export function routeWaypointCaptureRadius(cruiseSpeed: number): number {
+  return Math.max(18, Math.min(48, cruiseSpeed * 0.32));
+}

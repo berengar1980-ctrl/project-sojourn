@@ -9,6 +9,7 @@ import {
   type FieldRouteState,
 } from '../navigation/field-ship-routing';
 import type { LocalAsteroid } from '../../core/local-space-types';
+import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import type { WorldPoint } from '../../core/world-types';
 import type { ManeuveringShipControls, PhysicalShipState } from '../../core/physical-ship-state';
 import { resolveSecurityDroneDebrisContacts } from './security-drone-debris-contact';
@@ -249,19 +250,9 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
       ? previousTarget!
       : (pursuitTarget ?? this.patrol[this.nextWaypoint]!);
     const obstacles: FieldRouteObstacle[] = [
-      ...asteroids
-        .filter((rock) => rock.routeBlocking)
-        .map((rock) => ({
-          id: rock.id,
-          position: rock.position,
-          radius: rock.collisionRadius ?? rock.radius,
-        })),
+      ...solidFieldRockObstacles(asteroids),
       ...nearbyShips,
     ];
-    // Ships move independently: invalidate a stale waypoint when its next leg
-    // becomes obstructed instead of flying through the new contact.
-    const waypoint = this.routeState?.points[this.routeState.index];
-    if (waypoint && this.routeBlocked(waypoint, obstacles)) delete this.routeState;
     this.retryAfterSeconds = Math.max(0, this.retryAfterSeconds - Math.max(0, dt));
     if (this.retryAfterSeconds === 0) {
       const arrived = moveFieldShip(
@@ -288,27 +279,6 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
         this.retryAfterSeconds = 1.5;
       }
     }
-  }
-
-  private routeBlocked(waypoint: WorldPoint, obstacles: readonly FieldRouteObstacle[]): boolean {
-    const dx = waypoint.x - this.position.x;
-    const dy = waypoint.y - this.position.y;
-    const lengthSquared = dx * dx + dy * dy;
-    if (lengthSquared <= 0) return false;
-    for (const obstacle of obstacles) {
-      const distance = Math.hypot(
-        obstacle.position.x - this.position.x,
-        obstacle.position.y - this.position.y
-      );
-      if (distance < obstacle.radius + 40) continue;
-      const t = clampedSegmentProjection(obstacle.position, this.position, dx, dy, lengthSquared);
-      const gap = Math.hypot(
-        this.position.x + dx * t - obstacle.position.x,
-        this.position.y + dy * t - obstacle.position.y
-      );
-      if (gap < obstacle.radius + 40) return true;
-    }
-    return false;
   }
 
   detect(point: WorldPoint, asteroids: readonly LocalAsteroid[]): boolean {

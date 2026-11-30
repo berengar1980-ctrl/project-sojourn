@@ -7,6 +7,7 @@ import {
 } from '../../core/field-geometry';
 import { shipShieldFootprint } from '../../core/ship-contact-geometry';
 import type { FieldRouteObstacle } from '../../core/field-traffic-types';
+import { DRONE_SHIELD_RADIUS_METERS, SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';
 import { trafficIntent, yieldsToTraffic } from './field-traffic-priority';
 import {
   planPointRoute,
@@ -26,7 +27,9 @@ export function shipTrafficObstacle(
 ): FieldRouteObstacle {
   return {
     id,
-    ...shipShieldFootprint(ship, pose.position, pose.headingRadians),
+    ...(ship.id === SECURITY_DRONE_SHIP_ID
+      ? { position: pose.position, radius: DRONE_SHIELD_RADIUS_METERS }
+      : shipShieldFootprint(ship, pose.position, pose.headingRadians)),
     velocity: { ...(pose.velocity ?? { x: 0, y: 0 }) },
     intent: trafficIntent(pose, id),
   };
@@ -94,8 +97,7 @@ function trafficContactAllowsStep(
   obstacle: FieldRouteObstacle,
   yieldRequired: boolean
 ): boolean {
-  const velocity = obstacle.velocity;
-  if (!velocity) return true;
+  const velocity = obstacle.velocity ?? origin;
   const start = { x: from.x - obstacle.position.x, y: from.y - obstacle.position.y };
   const displacement = { x: to.x - from.x, y: to.y - from.y };
   const radius = obstacle.radius + clearance;
