@@ -966,3 +966,6 @@ Tests prüfen reale Übertragung, Save-Roundtrip und einmaligen Rufwechsel.
 Ein Frachtnotruf-Hinterhalt übergibt vorhandene Korsaren an dieselbe native
 Flottenkampfinstanz; keine künstlichen NPCs oder zusätzlichen Kampfzustände.
 Speichern während Gefechten bleibt gesperrt.
+
+Der Frachtnotruf hält vorhandene NPCs über die normale isManaged-Policy bis zum
+Ende des dreitägigen Angebots fest. Die NPC-Auswahl wird nicht erneut gewürfelt.

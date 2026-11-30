@@ -13,6 +13,7 @@ export function freightFor(trade: PlayerTradeService): FreightContractService | 
 }
 
 export function installFreight(context: ControllerRuntimeContext, saved?: FreightCheckpoint): void {
+  if (context.finishFieldExercise) return;
   const { economy, reputation } = context;
   const civilianPorts = new Set(
     narrowsSector.locations
@@ -27,7 +28,8 @@ export function installFreight(context: ControllerRuntimeContext, saved?: Freigh
       !npc.combatMovement &&
       !(npc.combatRecoverySeconds ?? 0) &&
       npc.retiredUntilDay === undefined &&
-      !economy.blockades.assigned(npc.id)
+      !economy.blockades.assigned(npc.id) &&
+      !economy.protectsPirate(npc.factionId)
     );
   const service = new FreightContractService(
     {
@@ -42,7 +44,7 @@ export function installFreight(context: ControllerRuntimeContext, saved?: Freigh
     saved
   );
   services.set(economy.trade, service);
-  if (!context.finishFieldExercise) service.refresh(economy.situations.currentDay);
+  service.refresh(economy.situations.currentDay);
 }
 
 function freightIdle(context: ControllerRuntimeContext): string | null {
@@ -60,7 +62,8 @@ export function actFreight(context: ControllerRuntimeContext, action: string, id
   const service = freightFor(context.economy.trade);
   const location = freightIdle(context);
   if (!service || !location) return false;
-  if (action === 'freight-deliver') return context.state.mode === 'port' && service.deliver(location);
+  if (action === 'freight-deliver')
+    return context.state.mode === 'port' && service.deliver(location);
   const offer = service.offer(id);
   if (!offer) return false;
   if (action === 'freight-route') {
@@ -84,9 +87,13 @@ export function actFreight(context: ControllerRuntimeContext, action: string, id
 
 function triggerFreightAmbush(context: ControllerRuntimeContext, id: string, location: string) {
   if (context.state.mode !== 'star-map') return false;
-  return freightFor(context.economy.trade)?.resolveAmbush(id, location, (ids) =>
-    context.engagements.engagePirateAmbush?.(ids, location) ?? false
-  ) ?? false;
+  return (
+    freightFor(context.economy.trade)?.resolveAmbush(
+      id,
+      location,
+      (ids) => context.engagements.engagePirateAmbush?.(ids, location) ?? false
+    ) ?? false
+  );
 }
 
 export function observeFreight(context: ControllerRuntimeContext): void {
@@ -96,7 +103,7 @@ export function observeFreight(context: ControllerRuntimeContext): void {
   service.refresh(context.economy.situations.currentDay);
   const location = freightIdle(context);
   if (!location || context.state.mode !== 'star-map') return;
-  const tracked = service.snapshot().trackedId;
+  const tracked = service.trackedSignalId();
   const offer = tracked ? service.offer(tracked) : null;
   if (offer?.kind === 'trap' && offer.sourceId === location) {
     triggerFreightAmbush(context, offer.id, location);

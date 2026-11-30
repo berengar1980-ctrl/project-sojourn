@@ -1,3 +1,4 @@
+import { freightManagedNpc } from '../operations/freight-contract-service';
 import type {
   CampaignActionPort,
   CampaignDefinition,
@@ -235,6 +236,7 @@ function stageCareerCommerceOperations(
       return {
         isManaged: (npc) =>
           prisoners.has(npc.id) ||
+          freightManagedNpc(player, npc.id) ||
           npc.id.startsWith('security-drone:') ||
           (npc.role === 'miner' &&
             npc.workLocationId === npc.locationId &&

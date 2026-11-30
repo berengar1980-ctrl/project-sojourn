@@ -49,7 +49,8 @@ function validOffer(value: unknown): value is FreightOffer {
     !positive(value.tons) ||
     !positive(value.reward) ||
     !['veylan', 'mercator', 'independent'].includes(String(value.faction))
-  ) return false;
+  )
+    return false;
   if (value.kind === 'contract') return value.npcId === undefined && value.pirateIds === undefined;
   if (value.kind === 'distress') return id(value.npcId) && value.pirateIds === undefined;
   return value.kind === 'trap' && ids(value.pirateIds) && value.pirateIds.length >= 3;
@@ -72,7 +73,9 @@ export function stageFreightCheckpoint(
     !ids(value.closed) ||
     value.closed.length > 100 ||
     (value.trackedId !== null && !id(value.trackedId)) ||
-    ![null, 'delivered', 'stolen', 'lost', 'ambush'].includes(value.lastOutcome as FreightOutcome | null)
+    ![null, 'delivered', 'stolen', 'lost', 'ambush'].includes(
+      value.lastOutcome as FreightOutcome | null
+    )
   ) {
     throw new Error('Invalid freight contract checkpoint');
   }

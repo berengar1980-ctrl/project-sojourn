@@ -1,4 +1,5 @@
 import { playerCargoFree } from '../../core/player-cargo';
+import type { PlayerEconomyState } from '../../core/economy-types';
 import { applyMarketPurchase, applyMarketSale } from '../../core/economy-quantity';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { EconomyMarketService } from '../economy/market-service';
@@ -48,15 +49,28 @@ function publicOffer(offer: FreightOffer): FreightOfferView {
   };
 }
 
-function adjustReputation(reputation: FactionReputationService, faction: FreightFaction, delta: number) {
+function adjustReputation(
+  reputation: FactionReputationService,
+  faction: FreightFaction,
+  delta: number
+) {
   if (faction === 'independent') return;
   const rival = faction === 'veylan' ? 'mercator' : 'veylan';
-  for (const [id, change] of [[faction, delta], [rival, -delta]] as const) {
+  for (const [id, change] of [
+    [faction, delta],
+    [rival, -delta],
+  ] as const) {
     const current = reputation.score(id);
     if (current === null) continue;
     const actual = Math.max(-100, Math.min(100, current + change)) - current;
     if (actual) reputation.change(id, actual);
   }
+}
+
+const services = new WeakMap<PlayerEconomyState, FreightContractService>();
+
+export function freightManagedNpc(player: PlayerEconomyState, npcId: string): boolean {
+  return services.get(player)?.managesNpc(npcId) ?? false;
 }
 
 /** Contract cargo is a tag on real player cargo, never a second resource stock. */
@@ -66,7 +80,16 @@ export class FreightContractService {
   constructor(private readonly options: FreightOptions, saved?: FreightCheckpoint) {
     this.state = saved
       ? stageFreightCheckpoint(saved, options.trade.player)
-      : { version: 1, day: -1, offers: [], active: null, closed: [], trackedId: null, lastOutcome: null };
+      : {
+          version: 1,
+          day: -1,
+          offers: [],
+          active: null,
+          closed: [],
+          trackedId: null,
+          lastOutcome: null,
+        };
+    services.set(options.trade.player, this);
     observePlayerSales(options.trade.player, (resourceId) => {
       const active = this.state.active;
       if (active?.resourceId === resourceId && this.missingCargo(active)) this.finish('stolen');
@@ -75,11 +98,12 @@ export class FreightContractService {
 
   refresh(day: number): void {
     this.reconcile();
-    if (day <= this.state.day) return;
+    const boardDay = Math.floor(day / 3) * 3;
+    if (boardDay <= this.state.day) return;
     this.state = {
       ...this.state,
-      day,
-      offers: generateFreightOffers(this.options, day),
+      day: boardDay,
+      offers: generateFreightOffers(this.options, boardDay),
       closed: [],
       trackedId: null,
     };
@@ -94,7 +118,9 @@ export class FreightContractService {
     return {
       active: this.state.active ? { ...this.state.active } : null,
       offers: this.state.offers
-        .filter((offer) => !this.state.closed.includes(offer.id) && offer.id !== this.state.active?.id)
+        .filter(
+          (offer) => !this.state.closed.includes(offer.id) && offer.id !== this.state.active?.id
+        )
         .map(publicOffer),
       trackedId: this.state.trackedId,
       lastOutcome: this.state.lastOutcome,
@@ -103,6 +129,19 @@ export class FreightContractService {
         mercator: this.options.reputation.score('mercator') ?? 0,
       },
     };
+  }
+
+  managesNpc(npcId: string): boolean {
+    return this.state.offers.some(
+      (offer) =>
+        offer.id !== this.state.active?.id &&
+        !this.state.closed.includes(offer.id) &&
+        (offer.npcId === npcId || offer.pirateIds?.includes(npcId))
+    );
+  }
+
+  trackedSignalId(): string | null {
+    return this.state.trackedId;
   }
 
   offer(id: string): FreightOffer | null {
@@ -142,7 +181,15 @@ export class FreightContractService {
     }
     this.state = { ...this.state, active: null };
     this.close(active.id, outcome);
-    this.options.notice('FRACHT > ' + ({ delivered: 'ABGELIEFERT', stolen: 'DIEBSTAHL', lost: 'VERLOREN', ambush: 'HINTERHALT' } as const)[outcome]);
+    this.options.notice(
+      'FRACHT > ' +
+        ({
+          delivered: 'ABGELIEFERT',
+          stolen: 'DIEBSTAHL',
+          lost: 'VERLOREN',
+          ambush: 'HINTERHALT',
+        } as const)[outcome]
+    );
   }
 
   accept(id: string, locationId: string, capacity: number): boolean {
@@ -154,15 +201,24 @@ export class FreightContractService {
       this.state.active ||
       offer.sourceId !== locationId ||
       playerCargoFree(this.options.trade.player, capacity) < offer.tons
-    ) return false;
+    )
+      return false;
     const { markets, trade, npcs } = this.options;
     const entry = markets.getEntry(locationId, offer.resourceId);
     const npc = npcs.find((candidate) => candidate.id === offer.npcId);
     if (offer.kind === 'distress') {
-      if (!npc || npc.travel || npc.combatMovement || npc.hullHp <= 0 ||
-          npc.locationId !== locationId || (npc.cargo[offer.resourceId] ?? 0) < offer.tons) return false;
+      if (
+        !npc ||
+        npc.travel ||
+        npc.combatMovement ||
+        npc.hullHp <= 0 ||
+        npc.locationId !== locationId ||
+        (npc.cargo[offer.resourceId] ?? 0) < offer.tons
+      )
+        return false;
     } else if (!entry || entry.stock < offer.tons) return false;
-    if (trade.receiveCargo(offer.resourceId, offer.tons, capacity, locationId) !== offer.tons) return false;
+    if (trade.receiveCargo(offer.resourceId, offer.tons, capacity, locationId) !== offer.tons)
+      return false;
     if (offer.kind === 'distress' && npc) npc.cargo[offer.resourceId]! -= offer.tons;
     else if (entry) {
       applyMarketPurchase(entry, offer.tons);
@@ -187,7 +243,11 @@ export class FreightContractService {
     return true;
   }
 
-  resolveAmbush(id: string, locationId: string, engage: (ids: readonly string[]) => boolean): boolean {
+  resolveAmbush(
+    id: string,
+    locationId: string,
+    engage: (ids: readonly string[]) => boolean
+  ): boolean {
     const offer = this.offer(id);
     if (offer?.kind !== 'trap' || offer.sourceId !== locationId) return false;
     const pirates = this.options.npcs.filter(

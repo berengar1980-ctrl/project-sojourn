@@ -36,6 +36,16 @@ const next = stageCareerPlayerSociety(
 assert.deepEqual(captureCareerPlayerSociety(next), saved);
 assert.equal(player.credits, credits, 'restore must not pay charter fees');
 assert.equal(next.reputation.score('pirates'), -10);
+const migrated = stageCareerPlayerSociety(
+  saved,
+  player,
+  [],
+  ['test-ship'],
+  ['directorate', 'pirates', 'veylan', 'mercator']
+);
+assert.equal(migrated.reputation.score('veylan'), 0);
+assert.equal(migrated.reputation.score('mercator'), 0);
+assert.equal(migrated.reputation.score('pirates'), -10);
 next.smuggling.state.suspicion = 80;
 assert.equal(original.smuggling.state.suspicion, 43);
 const broken = JSON.parse(JSON.stringify(saved));

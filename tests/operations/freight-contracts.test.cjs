@@ -4,9 +4,16 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
-const { FreightContractService } = load('src/systems/operations/freight-contract-service.ts');
-const { createPlayerTradeService } = load('src/systems/economy/player-trade-service.ts');
-const { createFactionReputationService } = load('src/systems/reputation/faction-reputation-service.ts');
+const tradeModule = load('src/systems/economy/player-trade-service.ts');
+const { createPlayerTradeService } = tradeModule;
+const { FreightContractService } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/operations/freight-contract-service.ts',
+  { 'src/systems/economy/player-trade-service.ts': tradeModule }
+);
+const { createFactionReputationService } = load(
+  'src/systems/reputation/faction-reputation-service.ts'
+);
 const { createEconomyMarketService } = load('src/systems/economy/market-service.ts');
 const { economyResources } = load('src/data/economy/economy-resources.ts');
 const { sectorPorts } = load('src/data/ports/sector-ports.ts');
@@ -59,7 +66,10 @@ function fixture() {
   assert.equal(freight.accept(offer.id, source.locationId, 100), false);
   assert.equal(source.entries.medical.stock + target.entries.medical.stock + 8, before);
   const credits = options.trade.player.credits;
-  const restored = new FreightContractService(options, JSON.parse(JSON.stringify(freight.exportState())));
+  const restored = new FreightContractService(
+    options,
+    JSON.parse(JSON.stringify(freight.exportState()))
+  );
   assert.equal(restored.deliver(source.locationId), false);
   assert(restored.deliver(target.locationId));
   assert.equal(restored.deliver(target.locationId), false);
@@ -93,5 +103,21 @@ function fixture() {
   assert(freight.deliver(target.locationId));
   assert.equal(options.reputation.score('veylan'), 0);
   assert.equal(options.reputation.score('mercator'), 0);
+}
+{
+  const { options, offer, saved, source } = fixture();
+  const pirates = ['p1', 'p2', 'p3'].map((id) => ({ id, locationId: source.locationId }));
+  options.npcs.push(...pirates);
+  options.pirateAvailable = () => true;
+  saved.offers = [{ ...offer, kind: 'trap', pirateIds: pirates.map((npc) => npc.id) }];
+  const freight = new FreightContractService(options, saved);
+  assert(freight.managesNpc('p1'));
+  assert.equal(freight.snapshot().offers[0].faction, null);
+  assert.equal(freight.accept(offer.id, source.locationId, 100), false);
+  assert(freight.resolveAmbush(offer.id, source.locationId, (ids) => ids.length === 3));
+  assert.equal(freight.snapshot().lastOutcome, 'ambush');
+  assert.equal(freight.managesNpc('p1'), false);
+  assert.equal(freight.resolveAmbush(offer.id, source.locationId, () => true), false);
+  assert.deepEqual(options.trade.player.cargo, {});
 }
 console.log('PASS freight contracts, physical cargo, irreversible partial theft and reputation');

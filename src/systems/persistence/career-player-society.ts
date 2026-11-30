@@ -132,7 +132,8 @@ export function stageCareerPlayerSociety(
     factionIds,
     migrateHouseReputation(saved.reputation, factionIds)
   );
-  const freight = saved.freight === undefined ? undefined : stageFreightCheckpoint(saved.freight, player);
+  const freight =
+    saved.freight === undefined ? undefined : stageFreightCheckpoint(saved.freight, player);
   return { charter, smuggling, reputation, ...(freight && { freight }) };
 }
 
