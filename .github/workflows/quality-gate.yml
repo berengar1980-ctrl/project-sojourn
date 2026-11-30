@@ -34,12 +34,6 @@ jobs:
         run: npm ci
       - name: Check Prettier
         run: npm run format:check
-      - name: Print formatter corrections on failure
-        if: failure()
-        run: |
-          npx prettier --write src/systems/operations/freight-contract-offers.ts src/systems/operations/freight-contract-service.ts tests/operations/freight-contracts.test.cjs
-          git diff -- src/systems/operations/freight-contract-offers.ts src/systems/operations/freight-contract-service.ts tests/operations/freight-contracts.test.cjs
-          git restore -- src/systems/operations/freight-contract-offers.ts src/systems/operations/freight-contract-service.ts tests/operations/freight-contracts.test.cjs
       - name: Check ESLint
         run: npm run lint
       - name: Check TypeScript

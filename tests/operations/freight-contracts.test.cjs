@@ -110,7 +110,10 @@ function fixture() {
   assert(freight.resolveAmbush(offer.id, source.locationId, (ids) => ids.length === 3));
   assert.equal(freight.snapshot().lastOutcome, 'ambush');
   assert.equal(freight.managesNpc('p1'), false);
-  assert.equal(freight.resolveAmbush(offer.id, source.locationId, () => true), false);
+  assert.equal(
+    freight.resolveAmbush(offer.id, source.locationId, () => true),
+    false
+  );
   assert.deepEqual(options.trade.player.cargo, {});
 }
 {

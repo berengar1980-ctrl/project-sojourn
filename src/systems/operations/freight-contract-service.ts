@@ -95,7 +95,10 @@ export function freightManagedNpc(player: PlayerEconomyState, npcId: string): bo
 export class FreightContractService {
   private state: FreightCheckpoint;
 
-  constructor(private readonly options: FreightOptions, saved?: FreightCheckpoint) {
+  constructor(
+    private readonly options: FreightOptions,
+    saved?: FreightCheckpoint
+  ) {
     this.state = saved
       ? stageFreightCheckpoint(saved, options.trade.player)
       : {
