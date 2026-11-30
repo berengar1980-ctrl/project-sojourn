@@ -149,3 +149,25 @@ export function routeWaypointPassed(
 export function routeWaypointCaptureRadius(cruiseSpeed: number): number {
   return Math.max(18, Math.min(48, cruiseSpeed * 0.32));
 }
+
+/** Keep a route committed until its world-space goal has materially moved. */
+export function routeGoalMoved(previous: WorldPoint | undefined, target: WorldPoint): boolean {
+  return previous === undefined || distance(previous, target) > 12;
+}
+
+/** A leg may leave an existing clearance overlap, but never dive farther into it. */
+export function circleRouteLegClear(
+  start: WorldPoint,
+  end: WorldPoint,
+  center: WorldPoint,
+  radius: number
+): boolean {
+  const initial = squaredDistance(start, center);
+  if (initial < radius * radius) {
+    return (
+      (start.x - center.x) * (end.x - start.x) + (start.y - center.y) * (end.y - start.y) >= 0 &&
+      squaredDistance(end, center) > initial
+    );
+  }
+  return pointToSegmentDistanceSquared(center, start, end) >= radius * radius;
+}

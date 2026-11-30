@@ -190,6 +190,8 @@ function setCombatTactic(
   delete combatant.escapeGate;
   delete combatant.escapeAvoidanceSide;
   combatant.asteroidRoute = [];
+  delete combatant.asteroidRouteOrigin;
+  delete combatant.asteroidRouteGoal;
   combatant.nextAsteroidRouteAt = 0;
   runtime.lastEvent = combatant.setup.name + ': Taktik ' + tactic.toUpperCase();
 }

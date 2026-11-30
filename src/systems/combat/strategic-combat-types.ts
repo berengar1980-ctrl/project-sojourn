@@ -379,6 +379,7 @@ export interface MutableCombatant extends ManeuveringShipState {
   nextAsteroidRouteAt?: number;
   asteroidRoute?: { x: number; y: number }[];
   asteroidRouteOrigin?: { x: number; y: number };
+  asteroidRouteGoal?: CombatPoint;
   stalledPlanKind?: CombatStrategyPlan['kind'];
   stalledPlanFacing?: CombatStrategyPlan['broadsideFacing'];
   shieldHp: number;

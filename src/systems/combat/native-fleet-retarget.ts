@@ -63,6 +63,8 @@ export function redirectNativeFleetTarget(
   survivor.strategy = null;
   survivor.nextStrategyReviewAt = runtime.elapsedSeconds;
   survivor.asteroidRoute = [];
+  delete survivor.asteroidRouteOrigin;
+  delete survivor.asteroidRouteGoal;
   survivor.nextAsteroidRouteAt = 0;
   delete survivor.flightPass;
   runtime.lastEvent = survivor.setup.name + ': NEUES ZIEL ' + opponent.setup.name;

@@ -1,8 +1,9 @@
 import type { MineContactLevel, ShipMineDefinition } from '../../core/combat-types';
 import { detectShipMine } from './mine-detection-service';
 import { combatRouteHeading } from './combat-asteroid-routing';
+import { shieldWorldCenter } from '../../core/ship-contact-geometry';
 import { asteroidCoverHeading } from './combat-asteroid-cover';
-import { predictedCollisionEvasion, escapeContactDetour } from './combat-collision-evasion';
+import { predictedCollisionEvasion } from './combat-collision-evasion';
 import { evaluateSteeringSafety } from './combat-steering-safety';
 import type { CombatFlightIntent } from './combat-flight-intent';
 import type {
@@ -182,7 +183,8 @@ export function steerCombatRoute(
     targetSpeedFactor = 1;
     combatant.combatIntent = 'RAMMEN';
   }
-  const cover = deliberateRam ? null : asteroidCoverHeading(combatant, enemy, arena);
+  const fleeing = posture.intentKind === 'escape';
+  const cover = deliberateRam || fleeing ? null : asteroidCoverHeading(combatant, enemy, arena);
   const destination = combatRouteDestination(
     combatant,
     enemy,
@@ -191,26 +193,34 @@ export function steerCombatRoute(
     posture.intentKind,
     posture.destination
   );
-  const waypoint = combatRouteHeading(combatant, destination, arena, deltaSeconds);
+  const shield = enemy.setup.shieldGeometry;
+  const pursuer = {
+    id: 'ship:' + enemy.setup.id,
+    position: shield ? shieldWorldCenter(enemy.position, enemy.headingRadians, shield) : enemy.position,
+    radius: Math.max(shield?.radiusX ?? 30, shield?.radiusY ?? 30),
+    velocity: enemy.velocity,
+  };
+  const waypoint = combatRouteHeading(
+    combatant,
+    destination,
+    arena,
+    deltaSeconds,
+    fleeing && enemy.hullHp > 0 ? [pursuer] : []
+  );
+  const routeBlocked = waypoint?.x === 0 && waypoint.y === 0;
   const obstacle = obstacleAvoidance(combatant, arena);
   // Only a nearby collision hazard overrides tactical cover.
   direction = applyMineAvoidance(
-    obstacle && waypoint ? waypoint : (cover ?? waypoint ?? direction),
+    waypoint && !routeBlocked ? waypoint : (cover ?? direction),
     mineAvoidance
   );
   // Never override a committed asteroid clearance waypoint with radial repulsion.
-  if (obstacle && !waypoint) {
+  if (obstacle && !waypoint && !fleeing) {
     direction = normalize(direction.x + obstacle.x * 2.4, direction.y + obstacle.y * 2.4);
   }
 
-  // Close contact with a blocking ship needs a committed *sideways* pass,
-  // not another forward push into the collision shell.
-  const detour =
-    combatant.tactic === 'flee' ? escapeContactDetour(combatant, enemy, side, direction) : null;
-  if (detour) {
-    direction = detour;
-    targetSpeedFactor = Math.max(0.85, targetSpeedFactor);
-  }
+  // A blocked goal stops thrust until the common route can be repaired.
+  if (routeBlocked) targetSpeedFactor = 0;
 
   const boundary = arenaBoundaryAvoidance(combatant, arena);
   if (boundary && combatant.tactic !== 'flee') {
@@ -232,7 +242,7 @@ export function steerCombatRoute(
     waypoint: Boolean(waypoint),
     cover: Boolean(cover),
     collision: Boolean(evasion),
-    detour: Boolean(detour),
+    detour: false,
   });
   return { direction, targetSpeedFactor, ...safety };
 }

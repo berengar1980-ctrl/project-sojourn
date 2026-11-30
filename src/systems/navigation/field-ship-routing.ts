@@ -3,9 +3,15 @@ import type { PhysicalShipState } from '../../core/physical-ship-state';
 import { ensurePhysicalShipVelocity } from '../../core/physical-ship-state';
 import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-flight-physics';
 import { measurePerformance } from '../../core/performance-diagnostics';
-import { distance, routeWaypointCaptureRadius } from '../../core/field-geometry';
+import {
+  circleRouteLegClear,
+  distance,
+  routeGoalMoved,
+  routeWaypointCaptureRadius,
+  routeWaypointPassed,
+} from '../../core/field-geometry';
 import { advanceAutopilotRoute } from '../local-space/local-space-autopilot';
-import { planPointRoute, routeSegmentClear } from '../local-space/local-space-navigation';
+import { planPointRoute } from '../local-space/local-space-navigation';
 import { trafficDestinationOccupied, trafficPlanningObstacles } from './field-traffic-obstacles';
 import {
   beginTrafficLeg,
@@ -29,119 +35,156 @@ export interface FieldRouteShip extends PhysicalShipState {
   routeState?: FieldRouteState;
 }
 
+interface RoutePose {
+  readonly position: WorldPoint;
+  readonly speed: number;
+  routeState?: FieldRouteState;
+}
+
+interface RouteGoalOptions {
+  readonly radius?: number;
+  readonly predictionSeconds?: number;
+  readonly minimumClearance?: number;
+}
+
 function blocked(
   start: WorldPoint,
   target: WorldPoint,
   obstacle: FieldRouteObstacle,
-  clearance: number
+  clearance: number,
+  predictionSeconds = 0
 ): boolean {
-  return !routeSegmentClear(
-    start,
-    target,
-    [
-      {
-        id: obstacle.id,
-        position: obstacle.position,
-        radius: obstacle.radius,
-        collisionRadius: obstacle.radius,
-        routeBlocking: true,
-      },
-    ],
-    clearance
-  );
+  const position = {
+    x: obstacle.position.x + (obstacle.velocity?.x ?? 0) * predictionSeconds,
+    y: obstacle.position.y + (obstacle.velocity?.y ?? 0) * predictionSeconds,
+  };
+  return !circleRouteLegClear(start, target, position, obstacle.radius + clearance);
 }
 
+function routeCandidates(target: WorldPoint, radius: number): WorldPoint[] {
+  return [
+    target,
+    ...Array.from({ length: radius > 0 ? 8 : 0 }, (_, index) => {
+      const angle = (index * Math.PI) / 4;
+      return {
+        x: target.x + Math.cos(angle) * radius * 0.85,
+        y: target.y + Math.sin(angle) * radius * 0.85,
+      };
+    }),
+  ];
+}
+
+/** One planner entry for fixed, moving and region goals, including exits. */
 function makeRoute(
   start: WorldPoint,
   target: WorldPoint,
   obstacles: readonly FieldRouteObstacle[],
   clearance: number,
-  mode: 'grid' | 'patrol',
-  bounds?: ShipFlightBounds
+  bounds: ShipFlightBounds | undefined,
+  goal: RouteGoalOptions
 ): readonly WorldPoint[] {
-  if (!obstacles.some((rock) => blocked(start, target, rock, clearance))) return [target];
-
-  // Use the native campaign/PvP field planner rather than ad-hoc flank picking.
-  // RouteBlocking and contact radius are the only obstacle fields used by it.
-  let maxX = Math.max(start.x, target.x);
-  let maxY = Math.max(start.y, target.y);
-  const rocks = obstacles.map((rock) => {
-    maxX = Math.max(maxX, rock.position.x);
-    maxY = Math.max(maxY, rock.position.y);
-    return {
-      ...rock,
-      routeBlocking: true,
-      collisionRadius: rock.radius,
-    };
-  });
-  const planned = planPointRoute({
-    start,
-    target,
-    asteroids: rocks,
-    clearance,
-    searchOrder: mode === 'patrol' ? 'bounded' : 'flank-first',
-    width: bounds ? bounds.right : Math.max(4400, maxX + 250),
-    height: bounds ? bounds.bottom : Math.max(2700, maxY + 250),
-  });
-  // A compromised route may reduce desired clearance, but must still clear
-  // every physical body. An unreachable route is represented by no points.
-  if (planned.compromised) {
-    if (planned.route.length === 0) return [];
-    const safe = planned.route.every((point, index) => {
-      if (index === 0) return true;
-      const before = planned.route[index - 1]!;
-      return obstacles.every((rock) => !blocked(before, point, rock, 0));
+  const left = bounds?.left ?? 0;
+  const top = bounds?.top ?? 0;
+  const width = (bounds?.right ?? Math.max(4400, start.x + 250, target.x + 250)) - left;
+  const height = (bounds?.bottom ?? Math.max(2700, start.y + 250, target.y + 250)) - top;
+  const local = (point: WorldPoint) => ({ x: point.x - left, y: point.y - top });
+  const global = (point: WorldPoint) => ({ x: point.x + left, y: point.y + top });
+  const rocks = obstacles.map((rock) => ({
+    ...rock,
+    position: local(rock.position),
+    routeBlocking: true,
+    collisionRadius: rock.radius,
+  }));
+  const radius = goal.radius ?? 0;
+  for (const candidate of routeCandidates(target, radius)) {
+    const destination = local(candidate);
+    if (
+      destination.x < 0 ||
+      destination.y < 0 ||
+      destination.x > width ||
+      destination.y > height
+    )
+      continue;
+    const planning = trafficPlanningObstacles(candidate, obstacles, clearance);
+    if (trafficDestinationOccupied(candidate, planning, clearance)) continue;
+    const predictionSeconds = goal.predictionSeconds ?? 0;
+    const planned = planPointRoute({
+      start: local(start),
+      target: destination,
+      asteroids: rocks.filter((rock) => planning.some((body) => body.id === rock.id)),
+      clearance,
+      predictionSeconds,
+      width,
+      height,
+      searchOrder: 'bounded',
     });
-    if (!safe) return [];
+    const points = planned.route.map(global);
+    if (points.length < 2) continue;
+    const minimumClearance = goal.minimumClearance ?? clearance;
+    if (
+      points.slice(1).every((point, index) =>
+        planning.every(
+          (rock) =>
+            !blocked(points[index]!, point, rock, minimumClearance) &&
+            !blocked(points[index]!, point, rock, minimumClearance, predictionSeconds)
+        )
+      )
+    )
+      return points;
   }
-  return planned.route.slice(1);
+  return [];
 }
 
-/** Returns a checkpointed waypoint on a safe route to the work target. */
+/** One committed route lifecycle; callers only supply the goal and physical inputs. */
 export function fieldRouteTarget(
-  ship: FieldRouteShip,
+  ship: RoutePose,
   target: WorldPoint,
   obstacles: readonly FieldRouteObstacle[],
   clearance: number,
-  mode: 'grid' | 'patrol' = 'grid',
-  bounds?: ShipFlightBounds
+  _mode: 'grid' | 'patrol' = 'grid',
+  bounds?: ShipFlightBounds,
+  goal: RouteGoalOptions = {}
 ): WorldPoint | null {
   const planning = trafficPlanningObstacles(target, obstacles, clearance);
   const saved = ship.routeState;
-  // A ship or drifting obstacle may have entered an already planned route.
-  // Invalidate the checkpointed path before attempting to move through it.
+  const capture = routeWaypointCaptureRadius(ship.speed);
   if (saved) {
-    const nextWaypoint = saved.points[saved.index] ?? target;
-    // A close route corner must be completed before recomputing it. Otherwise
-    // drifting asteroid clearance halos force a new 5-10 m detour each tick
-    // and a miner can circle forever without reaching its work target.
-    const establishedCorner =
-      distance(ship.position, nextWaypoint) <= routeWaypointCaptureRadius(ship.speed);
+    while (
+      saved.index < saved.points.length - 1 &&
+      routeWaypointPassed(
+        ship.position,
+        saved.points[saved.index]!,
+        saved.points[saved.index - 1],
+        capture
+      )
+    )
+      saved.index += 1;
+    const waypoint = saved.points[saved.index];
     if (
-      !establishedCorner &&
-      planning.some((obstacle) => blocked(ship.position, nextWaypoint, obstacle, clearance))
+      !waypoint ||
+      routeGoalMoved(saved.target, target) ||
+      planning.some(
+        (rock) =>
+          blocked(ship.position, waypoint, rock, goal.minimumClearance ?? clearance) ||
+          blocked(
+            ship.position,
+            waypoint,
+            rock,
+            goal.minimumClearance ?? clearance,
+            goal.predictionSeconds
+          )
+      )
     )
       delete ship.routeState;
   }
-  const current = ship.routeState;
-  if (!current || distance(current.target, target) > 1 || current.index >= current.points.length) {
-    // An occupied destination cannot be solved by repeated full-field searches.
-    if (trafficDestinationOccupied(target, planning, clearance)) return null;
+  if (!ship.routeState) {
     const points = measurePerformance('sim.field.route-search', () =>
-      makeRoute(ship.position, target, planning, clearance, mode, bounds)
+      makeRoute(ship.position, target, obstacles, clearance, bounds, goal)
     );
-    if (points.length === 0) {
-      delete ship.routeState;
-      return null;
-    }
-    ship.routeState = {
-      target: { ...target },
-      points: [{ ...ship.position }, ...points],
-      index: 1,
-    };
+    if (!points.length) return null;
+    ship.routeState = { target: { ...target }, points, index: 1 };
   }
-  const route = ship.routeState;
-  return route?.points[route.index] ?? null;
+  return ship.routeState.points[ship.routeState.index] ?? null;
 }
 
 export function moveFieldShip(
@@ -163,7 +206,7 @@ export function moveFieldShip(
       ? fieldRouteTarget(ship, target, obstacles, clearance, mode, bounds)
       : escape;
   if (!waypoint) {
-    ship.velocity = { x: 0, y: 0 };
+    advanceAutopilotRoute(ship, [], 0, speed, dt, true, true, 1, undefined, performance, bounds);
     noteTrafficProgress(ship, dt, true);
     return false;
   }
@@ -195,5 +238,5 @@ export function moveFieldShip(
   if (!result.completed) return false;
   delete ship.routeState;
   endTrafficLeg(ship);
-  return distance(ship.position, target) < 2 && Math.hypot(ship.velocity.x, ship.velocity.y) <= 2;
+  return !routeGoalMoved(ship.position, target) && Math.hypot(ship.velocity.x, ship.velocity.y) <= 2;
 }
