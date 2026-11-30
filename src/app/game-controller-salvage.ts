@@ -26,7 +26,6 @@ import { createSalvageLocalSpaceService, generateSalvageField } from '../systems
 import { grantDistressSalvageRights } from '../systems/salvage/distress-salvage-rights';
 import { resolveShipCombatMovementStats, resolveShipRuntimeSetup } from '../systems/ships';
 import { createSalvageSpacePanel, type SalvageSpacePanel } from '../ui/salvage/salvage-space-panel';
-import type { SalvageSpacePanelOptions } from '../ui/salvage/salvage-space-panel-controls';
 import { salvageNpcShips, salvagePirateShips } from './game-controller-salvage-npc-view';
 import {
   finishSalvageCombat,
@@ -34,6 +33,7 @@ import {
 } from './game-controller-salvage-combat-return';
 import { returnToStarMapFromSalvage } from './game-controller-salvage-exit';
 import { createWreckClaimActions, wreckClaimOwners } from './game-controller-salvage-claims';
+import { salvageCombatControlOptions } from './game-controller-salvage-combat-controls';
 import {
   bindSalvageArmedTraffic,
   createNpcSalvageRuntime,
@@ -107,31 +107,6 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
 
 function refreshSalvageScene(context: SalvageSceneRuntime): void {
   context.state.panel?.update(salvageSceneModel(context));
-}
-
-function salvageCombatControlOptions(
-  options: SalvageSceneOptions,
-  refresh: () => void
-): Pick<
-  SalvageSpacePanelOptions,
-  'getPlayerTargets' | 'onSelectTarget' | 'onCombatGrapple' | 'onCombatTactic'
-> {
-  return {
-    ...(options.getPlayerTargets ? { getPlayerTargets: options.getPlayerTargets } : {}),
-    onCombatGrapple() {
-      options.onCombatGrapple?.();
-      refresh();
-    },
-    onCombatTactic(tactic) {
-      options.onCombatTactic?.(tactic);
-      refresh();
-    },
-    onSelectTarget(targetId) {
-      const selected = options.onSelectTarget?.(targetId) ?? false;
-      if (selected) refresh();
-      return selected;
-    },
-  };
 }
 
 function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {

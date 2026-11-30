@@ -1,6 +1,7 @@
 import type { SystemLogService } from '../core/system-log-types';
 import { controllerLocalModel, createStarMapReturnAction } from './game-controller-models';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
+import { controllerPlayerTargetOptions } from './game-controller-player-targeting';
 import type { WorldPoint } from '../core/world-types';
 import { playerAtLocalExit } from '../ui/map/local-space-exit-gate';
 import {
@@ -21,6 +22,8 @@ export interface LocalPanelActions {
   ) => ReturnType<LocalSpaceService['resolveMiningEvent']>;
   readonly onCancelMining: () => void;
   readonly onReturnToStarMap: () => void;
+  readonly getPlayerTargets?: () => readonly { readonly id: string; readonly name: string }[];
+  readonly onSelectTarget?: (targetId: string) => boolean;
 }
 
 interface LocalActionContext {
@@ -121,7 +124,7 @@ export function createControllerLocalActions(
   context: ControllerRuntimeContext,
   mountStarMap: () => void
 ): LocalPanelActions {
-  return createLocalPanelActions({
+  const actions = createLocalPanelActions({
     getSpace: () => context.state.localSpace,
     refresh: () => {
       if (context.state.localSpace) {
@@ -151,4 +154,10 @@ export function createControllerLocalActions(
     },
     returnToStarMap: createStarMapReturnAction(context.root, context.systemLog, mountStarMap),
   });
+  return {
+    ...actions,
+    ...controllerPlayerTargetOptions(context, () =>
+      context.state.panels.local?.update(controllerLocalModel(context))
+    ),
+  };
 }

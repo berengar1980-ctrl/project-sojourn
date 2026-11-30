@@ -1,6 +1,6 @@
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 
-export function controllerPlayerCombatTargets(
+function controllerPlayerCombatTargets(
   context: ControllerRuntimeContext
 ): readonly { readonly id: string; readonly name: string }[] {
   const fleet = context.engagements.activePlayerFleet?.();
@@ -13,9 +13,17 @@ export function controllerPlayerCombatTargets(
   );
 }
 
-export function selectControllerPlayerCombatTarget(
+export function controllerPlayerTargetOptions(
   context: ControllerRuntimeContext,
-  targetId: string
-): boolean {
-  return context.engagements.activePlayerFleet?.()?.selectPlayerTarget('player', targetId) ?? false;
+  afterSelection?: () => void
+) {
+  return {
+    getPlayerTargets: () => controllerPlayerCombatTargets(context),
+    onSelectTarget(targetId: string): boolean {
+      const selected =
+        context.engagements.activePlayerFleet?.()?.selectPlayerTarget('player', targetId) ?? false;
+      if (selected) afterSelection?.();
+      return selected;
+    },
+  };
 }
