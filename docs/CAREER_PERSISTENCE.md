@@ -969,3 +969,12 @@ Speichern während Gefechten bleibt gesperrt.
 
 Der Frachtnotruf hält vorhandene NPCs über die normale isManaged-Policy bis zum
 Ende des dreitägigen Angebots fest. Die NPC-Auswahl wird nicht erneut gewürfelt.
+
+### Gefahrennebel an festen Kartenorten
+
+Reine Darstellungsänderung. Aus unveränderten festen Location-Koordinaten und
+Gefahrenstufen werden weiche visuelle Kerne abgeleitet. Sie werden weder
+serialisiert noch für Routenplanung, Piraten-KI oder Ressourcen verwendet.
+Dynamische Wracks verändern den Nebelatlas nicht. Der Regressionstest prüft
+alle festen Orte mitsamt ihren Symbolrändern; die bestehende Gefahrengeometrie
+und der Spielstand bleiben unverändert.
