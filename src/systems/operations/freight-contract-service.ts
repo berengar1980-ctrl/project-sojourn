@@ -67,10 +67,24 @@ function adjustReputation(
   }
 }
 
+function distressCargoAvailable(npc: SectorNpcState, offer: FreightOffer): boolean {
+  return (
+    !npc.travel &&
+    !npc.combatMovement &&
+    npc.hullHp > 0 &&
+    npc.locationId === offer.sourceId &&
+    (npc.cargo[offer.resourceId] ?? 0) >= offer.tons
+  );
+}
+
 const services = new WeakMap<PlayerEconomyState, FreightContractService>();
 
+export function freightServiceFor(player: PlayerEconomyState): FreightContractService | undefined {
+  return services.get(player);
+}
+
 export function freightManagedNpc(player: PlayerEconomyState, npcId: string): boolean {
-  return services.get(player)?.managesNpc(npcId) ?? false;
+  return freightServiceFor(player)?.managesNpc(npcId) ?? false;
 }
 
 /** Contract cargo is a tag on real player cargo, never a second resource stock. */
@@ -144,6 +158,17 @@ export class FreightContractService {
     return this.state.trackedId;
   }
 
+  trapAt(locationId: string): FreightOffer | null {
+    return (
+      this.state.offers.find(
+        (offer) =>
+          offer.kind === 'trap' &&
+          offer.sourceId === locationId &&
+          !this.state.closed.includes(offer.id)
+      ) ?? null
+    );
+  }
+
   offer(id: string): FreightOffer | null {
     if (this.state.closed.includes(id) || this.state.active?.id === id) return null;
     return this.state.offers.find((offer) => offer.id === id) ?? null;
@@ -203,28 +228,28 @@ export class FreightContractService {
       playerCargoFree(this.options.trade.player, capacity) < offer.tons
     )
       return false;
+    if (!this.transferFromSource(offer, capacity)) return false;
+    this.state = { ...this.state, active: { ...offer }, trackedId: null, lastOutcome: null };
+    return true;
+  }
+
+  private transferFromSource(offer: FreightOffer, capacity: number): boolean {
     const { markets, trade, npcs } = this.options;
-    const entry = markets.getEntry(locationId, offer.resourceId);
-    const npc = npcs.find((candidate) => candidate.id === offer.npcId);
+    const locationId = offer.sourceId;
     if (offer.kind === 'distress') {
-      if (
-        !npc ||
-        npc.travel ||
-        npc.combatMovement ||
-        npc.hullHp <= 0 ||
-        npc.locationId !== locationId ||
-        (npc.cargo[offer.resourceId] ?? 0) < offer.tons
-      )
+      const npc = npcs.find((candidate) => candidate.id === offer.npcId);
+      if (!npc || !distressCargoAvailable(npc, offer)) return false;
+      if (trade.receiveCargo(offer.resourceId, offer.tons, capacity, locationId) !== offer.tons)
         return false;
-    } else if (!entry || entry.stock < offer.tons) return false;
+      npc.cargo[offer.resourceId]! -= offer.tons;
+      return true;
+    }
+    const entry = markets.getEntry(locationId, offer.resourceId);
+    if (!entry || entry.stock < offer.tons) return false;
     if (trade.receiveCargo(offer.resourceId, offer.tons, capacity, locationId) !== offer.tons)
       return false;
-    if (offer.kind === 'distress' && npc) npc.cargo[offer.resourceId]! -= offer.tons;
-    else if (entry) {
-      applyMarketPurchase(entry, offer.tons);
-      markets.recalculate(locationId, offer.resourceId);
-    }
-    this.state = { ...this.state, active: { ...offer }, trackedId: null, lastOutcome: null };
+    applyMarketPurchase(entry, offer.tons);
+    markets.recalculate(locationId, offer.resourceId);
     return true;
   }
 

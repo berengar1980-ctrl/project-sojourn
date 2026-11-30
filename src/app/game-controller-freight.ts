@@ -1,15 +1,16 @@
 import type { SectorNpcState } from '../core/npc-types';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { resolveShipRuntimeSetup } from '../systems/ships';
-import { FreightContractService } from '../systems/operations/freight-contract-service';
+import {
+  FreightContractService,
+  freightServiceFor,
+} from '../systems/operations/freight-contract-service';
 import type { FreightCheckpoint } from '../systems/operations/freight-contract-checkpoint';
 import type { PlayerTradeService } from '../systems/economy/player-trade-service';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 
-const services = new WeakMap<PlayerTradeService, FreightContractService>();
-
 export function freightFor(trade: PlayerTradeService): FreightContractService | undefined {
-  return services.get(trade);
+  return freightServiceFor(trade.player);
 }
 
 export function installFreight(context: ControllerRuntimeContext, saved?: FreightCheckpoint): void {
@@ -29,7 +30,12 @@ export function installFreight(context: ControllerRuntimeContext, saved?: Freigh
       !(npc.combatRecoverySeconds ?? 0) &&
       npc.retiredUntilDay === undefined &&
       !economy.blockades.assigned(npc.id) &&
-      !economy.protectsPirate(npc.factionId)
+      !economy.protectsPirate(npc.factionId) &&
+      !narrowsSector.locations.some(
+        (location) =>
+          location.id === npc.locationId &&
+          (location.activities.mine || location.activities.salvage)
+      )
     );
   const service = new FreightContractService(
     {
@@ -43,7 +49,6 @@ export function installFreight(context: ControllerRuntimeContext, saved?: Freigh
     },
     saved
   );
-  services.set(economy.trade, service);
   service.refresh(economy.situations.currentDay);
 }
 
@@ -104,8 +109,11 @@ export function observeFreight(context: ControllerRuntimeContext): void {
   const location = freightIdle(context);
   if (!location || context.state.mode !== 'star-map') return;
   const tracked = service.trackedSignalId();
-  const offer = tracked ? service.offer(tracked) : null;
-  if (offer?.kind === 'trap' && offer.sourceId === location) {
-    triggerFreightAmbush(context, offer.id, location);
-  }
+  const offer =
+    tracked && service.offer(tracked)?.sourceId === location
+      ? service.offer(tracked)
+      : context.state.previousLocationId !== location
+        ? service.trapAt(location)
+        : null;
+  if (offer?.kind === 'trap') triggerFreightAmbush(context, offer.id, location);
 }

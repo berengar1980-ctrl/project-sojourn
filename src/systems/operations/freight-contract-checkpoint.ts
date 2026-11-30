@@ -1,4 +1,5 @@
 import type { PlayerEconomyState } from '../../core/economy-types';
+import type { EconomyMarketService } from '../economy/market-service';
 
 export type FreightFaction = 'veylan' | 'mercator' | 'independent';
 export type FreightOutcome = 'delivered' | 'stolen' | 'lost' | 'ambush';
@@ -56,40 +57,69 @@ function validOffer(value: unknown): value is FreightOffer {
   return value.kind === 'trap' && ids(value.pirateIds) && value.pirateIds.length >= 3;
 }
 
+function validBoard(value: Record<string, unknown>): boolean {
+  return (
+    value.version === 1 &&
+    typeof value.day === 'number' &&
+    Number.isSafeInteger(value.day) &&
+    value.day >= -1 &&
+    Array.isArray(value.offers) &&
+    value.offers.length <= 100 &&
+    value.offers.every(validOffer) &&
+    new Set(value.offers.map((offer) => offer.id)).size === value.offers.length &&
+    ids(value.closed) &&
+    value.closed.length <= 100 &&
+    (value.trackedId === null || id(value.trackedId)) &&
+    [null, 'delivered', 'stolen', 'lost', 'ambush'].includes(
+      value.lastOutcome as FreightOutcome | null
+    )
+  );
+}
+
+function validActive(saved: FreightCheckpoint, player: PlayerEconomyState): boolean {
+  const active = saved.active;
+  return (
+    active === null ||
+    (validOffer(active) &&
+      active.kind !== 'trap' &&
+      !saved.closed.includes(active.id) &&
+      (player.cargo[active.resourceId]?.qty ?? 0) >= active.tons)
+  );
+}
+
 export function stageFreightCheckpoint(
   value: unknown,
   player: PlayerEconomyState
 ): FreightCheckpoint {
-  if (
-    !record(value) ||
-    value.version !== 1 ||
-    typeof value.day !== 'number' ||
-    !Number.isSafeInteger(value.day) ||
-    value.day < -1 ||
-    !Array.isArray(value.offers) ||
-    value.offers.length > 100 ||
-    !value.offers.every(validOffer) ||
-    new Set(value.offers.map((offer) => offer.id)).size !== value.offers.length ||
-    !ids(value.closed) ||
-    value.closed.length > 100 ||
-    (value.trackedId !== null && !id(value.trackedId)) ||
-    ![null, 'delivered', 'stolen', 'lost', 'ambush'].includes(
-      value.lastOutcome as FreightOutcome | null
-    )
-  ) {
+  if (!record(value) || !validBoard(value)) {
     throw new Error('Invalid freight contract checkpoint');
   }
-  if (value.active !== null) {
-    if (
-      !validOffer(value.active) ||
-      value.active.kind === 'trap' ||
-      (player.cargo[value.active.resourceId]?.qty ?? 0) < value.active.tons
-    ) {
-      throw new Error('Invalid active freight contract or missing cargo');
-    }
+  const saved = value as unknown as FreightCheckpoint;
+  if (!validActive(saved, player)) {
+    throw new Error('Invalid active freight contract or missing cargo');
   }
-  if (value.trackedId !== null && !value.offers.some((offer) => offer.id === value.trackedId)) {
+  if (
+    saved.trackedId !== null &&
+    !saved.offers.some((offer) => offer.id === saved.trackedId && offer.kind !== 'contract')
+  ) {
     throw new Error('Invalid tracked freight signal');
   }
-  return structuredClone(value) as unknown as FreightCheckpoint;
+  return structuredClone(saved);
+}
+
+export function validateFreightReferences(
+  saved: FreightCheckpoint,
+  markets: EconomyMarketService,
+  locations: ReadonlySet<string>
+): void {
+  for (const offer of [...saved.offers, ...(saved.active ? [saved.active] : [])]) {
+    if (
+      !locations.has(offer.sourceId) ||
+      !locations.has(offer.targetId) ||
+      !markets.getEntry(offer.targetId, offer.resourceId) ||
+      (offer.kind === 'contract' && !markets.getEntry(offer.sourceId, offer.resourceId))
+    ) {
+      throw new Error('Unknown freight contract location or commodity');
+    }
+  }
 }

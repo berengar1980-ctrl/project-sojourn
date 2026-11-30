@@ -114,8 +114,12 @@ function activeOrdersMarkup(m: OperationsModel): string {
       (assignment) =>
         `<li>Patrouille · ${escape(m.names[assignment.targetId] ?? assignment.targetId)} · ${escape(assignment.status)}</li>`
     );
+  const freight = m.freight?.active;
+  const cargo = freight
+    ? [`<li>Frachtauftrag · ${freight.tons} t · Ziel: ${escape(m.names[freight.targetId] ?? freight.targetId)}</li>`]
+    : [];
   return `<h3>Laufende Verpflichtungen</h3><p>Auch nach einem Schiffswechsel sichtbar.</p>
-    <ul>${[...blockades, ...patrols].join('') || '<li>Derzeit keine laufenden Aufträge.</li>'}</ul>`;
+    <ul>${[...blockades, ...patrols, ...cargo].join('') || '<li>Derzeit keine laufenden Aufträge.</li>'}</ul>`;
 }
 
 function concessionMarkup(m: OperationsModel): string {
@@ -178,7 +182,12 @@ function updateBlockadeReason(
 function operationsTabs(m: OperationsModel): string[][] {
   return [
     ['active', 'Laufende Aufträge'],
-    ...(m.shipRole === 'freighter' ? [['freight', 'Frachtaufträge'], ['blockades', 'Blockaden']] : []),
+    ...(m.shipRole === 'freighter'
+      ? [
+          ['freight', 'Frachtaufträge'],
+          ['blockades', 'Blockaden'],
+        ]
+      : []),
     ...(m.shipRole === 'patrol' ? [['patrol', 'Patrouille']] : []),
     ...(['mining', 'salvage'].includes(m.shipRole)
       ? [['claims', m.shipRole === 'salvage' ? 'Wrackregister' : 'Konzessionsregister']]

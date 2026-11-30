@@ -44,7 +44,7 @@ function regularOffers(sources: OfferSources, day: number): FreightOffer[] {
       resourceId: entry.resourceId,
       tons,
       reward: Math.max(100, Math.round(tons * entry.price * 0.3)),
-      faction: factions[(day + result.length) % factions.length]!,
+      faction: factions[(Math.floor(day / 3) + result.length) % factions.length]!,
       kind: 'contract',
     });
   }

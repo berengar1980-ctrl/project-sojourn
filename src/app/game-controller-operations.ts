@@ -1,3 +1,4 @@
+import { freightManagedNpc } from '../systems/operations/freight-contract-service';
 import { actFreight, freightFor, observeFreight } from './game-controller-freight';
 import { operationalRoleAllowed } from '../systems/operations/ship-operation-permissions';
 import type { SectorNpcState } from '../core/npc-types';
@@ -139,7 +140,8 @@ export function operationsCombatHooks(economy: ControllerEconomy) {
     playerProtectedFromPirate: (npc: SectorNpcState) =>
       economy.blockades.protectsPlayer(npc.id) ||
       (Boolean(npc.pirate) && economy.protectsPirate(npc.factionId)),
-    mayInitiateAttack: (npc: SectorNpcState) => economy.blockades.mayAttack(npc.id),
+    mayInitiateAttack: (npc: SectorNpcState) =>
+      economy.blockades.mayAttack(npc.id) && !freightManagedNpc(economy.trade.player, npc.id),
     protectsNpc: (attacker: SectorNpcState, defender: SectorNpcState) =>
       economy.blockades.protectsOwner(attacker.id, defender.id),
     onPlayerAttack: (npc: SectorNpcState) => economy.patrol.recordAttack(npc),
