@@ -1,3 +1,5 @@
+import { freightManagedNpc } from '../systems/operations/freight-contract-service';
+import { actFreight, freightFor, observeFreight } from './game-controller-freight';
 import { operationalRoleAllowed } from '../systems/operations/ship-operation-permissions';
 import type { SectorNpcState } from '../core/npc-types';
 import type { ControllerEconomy } from './game-controller-economy';
@@ -28,7 +30,9 @@ function permissions(c: ControllerRuntimeContext) {
 function operationsModel(c: ControllerRuntimeContext): OperationsModel {
   const { economy: e, state } = c;
   const p = permissions(c);
+  const freight = freightFor(e.trade)?.snapshot();
   return {
+    ...(freight && { freight }),
     credits: e.trade.player.credits,
     shipRole: state.activeShip.role,
     wreckClaims: e.wreckClaims.snapshot(e.situations.currentDay),
@@ -94,6 +98,7 @@ function act(c: ControllerRuntimeContext, action: OperationsAction, values: stri
     e = c.economy,
     id = values[0] ?? '';
   let ok = false;
+  if (action.startsWith('freight-')) ok = actFreight(c, action, id);
   if (action === 'order' && m.port && operationalRoleAllowed(m.shipRole, 'blockade'))
     ok = e.blockades.order('player', id, values[1] ?? '', values.slice(3), Number(values[2]));
   if (action === 'cancel') ok = e.blockades.cancel(id);
@@ -135,7 +140,8 @@ export function operationsCombatHooks(economy: ControllerEconomy) {
     playerProtectedFromPirate: (npc: SectorNpcState) =>
       economy.blockades.protectsPlayer(npc.id) ||
       (Boolean(npc.pirate) && economy.protectsPirate(npc.factionId)),
-    mayInitiateAttack: (npc: SectorNpcState) => economy.blockades.mayAttack(npc.id),
+    mayInitiateAttack: (npc: SectorNpcState) =>
+      economy.blockades.mayAttack(npc.id) && !freightManagedNpc(economy.trade.player, npc.id),
     protectsNpc: (attacker: SectorNpcState, defender: SectorNpcState) =>
       economy.blockades.protectsOwner(attacker.id, defender.id),
     onPlayerAttack: (npc: SectorNpcState) => economy.patrol.recordAttack(npc),
@@ -143,6 +149,7 @@ export function operationsCombatHooks(economy: ControllerEconomy) {
   };
 }
 export function observeControllerOperations(c: ControllerRuntimeContext, seconds: number): void {
+  observeFreight(c);
   const nav = c.navigation.getSnapshot();
   const location = !nav.isTravelling && !nav.isPursuing ? nav.currentLocationId : null;
   if (c.state.activeShip.role === 'patrol') c.economy.patrol.observeArrival(location, seconds);

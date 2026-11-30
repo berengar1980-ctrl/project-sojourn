@@ -952,3 +952,20 @@ Die explizit konfigurierten FleetCombat-Testpiraten bleiben unabhängig von der
 Gefahrenstufe der Testkarte aktiv. Die Ausnahme gilt nur für das temporäre
 Testfeld; NPC-, Kampf- und Career-Snapshots sowie das Save-Schema ändern sich
 nicht.
+
+### Frachter: Frachtaufträge und Notsignale
+
+Der optionale Freight-Checkpoint liegt in der bestehenden Player-Society-Sektion.
+Er speichert aktive Auftragsmengen, Tagesangebote, verbrauchte IDs, Signalziel und
+letztes Ergebnis. Auftragsfracht ist weiterhin normale, bilanzierte Spielerfracht;
+kein zweites Lager. Veylan und Mercator nutzen das bestehende Rufregister. Alte
+Spielstände ohne beide Haus-IDs werden mit neutralem Ruf migriert. Der Adapter
+für erfolgreiche Marktverkäufe ist transient und wird nach dem Laden gebunden.
+Tests prüfen reale Übertragung, Save-Roundtrip und einmaligen Rufwechsel.
+
+Ein Frachtnotruf-Hinterhalt übergibt vorhandene Korsaren an dieselbe native
+Flottenkampfinstanz; keine künstlichen NPCs oder zusätzlichen Kampfzustände.
+Speichern während Gefechten bleibt gesperrt.
+
+Der Frachtnotruf hält vorhandene NPCs über die normale isManaged-Policy bis zum
+Ende des dreitägigen Angebots fest. Die NPC-Auswahl wird nicht erneut gewürfelt.

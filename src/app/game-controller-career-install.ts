@@ -1,3 +1,4 @@
+import { installFreight } from './game-controller-freight';
 import { createSettingsMenu } from '../ui/settings/settings-menu';
 import type { SectorNpcState } from '../core/npc-types';
 import { registerSecurityDroneCombatants } from './game-controller-economy';
@@ -15,6 +16,7 @@ export function installControllerCareer(
   options: GameControllerOptions
 ): void {
   const saved = options.restoredSession;
+  installFreight(context, saved?.society.freight);
   // Older Career saves contain mining drones but no salvage drone defender.
   const activeNpcs = context.economy.sectorNpcs.npcs as SectorNpcState[];
   if (saved) registerSecurityDroneCombatants(activeNpcs);

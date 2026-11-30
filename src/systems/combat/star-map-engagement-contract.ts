@@ -18,6 +18,7 @@ import type {
 export interface StarMapEngagementService {
   attackNpc(npcId: string): boolean;
   engageNpcNow(npcId: string): boolean;
+  engagePirateAmbush?(npcIds: readonly string[], locationId: string): boolean;
   engageNpcInArena(
     npcId: string,
     arena: StrategicCombatArenaOptions,

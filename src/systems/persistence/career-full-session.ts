@@ -1,3 +1,5 @@
+import { freightManagedNpc } from '../operations/freight-contract-service';
+import { validateFreightReferences } from '../operations/freight-contract-checkpoint';
 import type {
   CampaignActionPort,
   CampaignDefinition,
@@ -235,6 +237,7 @@ function stageCareerCommerceOperations(
       return {
         isManaged: (npc) =>
           prisoners.has(npc.id) ||
+          freightManagedNpc(player, npc.id) ||
           npc.id.startsWith('security-drone:') ||
           (npc.role === 'miner' &&
             npc.workLocationId === npc.locationId &&
@@ -340,6 +343,13 @@ export function stageCareerFullSession(
     prisoners
   );
   const society = stageFullCareerSociety(savedPlayer.society, commerce, deps.factionIds);
+  if (society.freight) {
+    validateFreightReferences(
+      society.freight,
+      commerce.commerce.economy.markets,
+      new Set(deps.baseWorld.locations.map((location) => location.id))
+    );
+  }
   const crew = createCrewRosterService(profile, section<CareerCrewCheckpoint>(sections.crew));
   validateCrewShips(crew, commerce);
   const fieldsLegal = stageCareerFieldLegalSession(

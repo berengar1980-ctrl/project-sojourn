@@ -1,3 +1,4 @@
+import { freightManagedNpc } from '../systems/operations/freight-contract-service';
 import { fieldSecurityDroneCount, isSecurityDrone } from '../core/security-drone';
 import type { NpcEconomyServiceOptions } from '../systems/economy/npc-economy-types';
 import { BlockadeService } from '../systems/operations/blockade-service';
@@ -116,11 +117,13 @@ export interface ControllerEconomy {
 
 function npcOperationsPolicy(
   blockades: BlockadeService,
-  prisoners: ReadonlySet<string>
+  prisoners: ReadonlySet<string>,
+  trade: PlayerTradeService
 ): NpcEconomyServiceOptions {
   return {
     isManaged: (npc) =>
       prisoners.has(npc.id) ||
+      freightManagedNpc(trade.player, npc.id) ||
       npc.id.startsWith('security-drone:') ||
       (npc.role === 'miner' &&
         npc.workLocationId === npc.locationId &&
@@ -325,7 +328,7 @@ export function createControllerEconomy(
 
   const npcPrisoners = new Set<string>();
   const npcEconomy = createNpcEconomyService(markets, simulation, economyResources, npcStates, {
-    ...npcOperationsPolicy(blockades, npcPrisoners),
+    ...npcOperationsPolicy(blockades, npcPrisoners, trade),
     onSale: (npc, resourceId, quantity, gross) => {
       npcSmuggling.recordSale(npc as SectorNpcState, resourceId, quantity, gross);
       population.collectTradeCommission(Math.max(0, Math.round((gross * 0.06) / 0.94)));

@@ -61,6 +61,16 @@ export interface PlayerTradeService extends PlayerCampaignEconomyActions {
   ): number;
 }
 
+const saleObservers = new WeakMap<PlayerEconomyState, (resourceId: string) => void>();
+
+/** One live observer; only successful sales can classify tagged cargo as stolen. */
+export function observePlayerSales(
+  player: PlayerEconomyState,
+  observer: (resourceId: string) => void
+): void {
+  saleObservers.set(player, observer);
+}
+
 export function createPlayerTradeService(
   markets: EconomyMarketService,
   initialCredits = 238450
@@ -143,6 +153,7 @@ export function createPlayerTradeService(
       lot.qty -= quantity;
       lot.totalCost = Math.max(0, lot.totalCost - averageCost * quantity);
       if (lot.qty <= 0) delete player.cargo[resourceId];
+      saleObservers.get(player)?.(resourceId);
 
       markets.recalculate(locationId, resourceId);
       return {

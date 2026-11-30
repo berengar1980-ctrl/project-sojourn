@@ -1,3 +1,4 @@
+import { freightManagedNpc } from './freight-contract-service';
 import type { PlayerEconomyState } from '../../core/economy-types';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { EconomyMarketService } from '../economy/market-service';
@@ -97,7 +98,12 @@ export class BlockadeService {
   }
   available(): SectorNpcState[] {
     return this.options.sector.npcs.filter(
-      (n) => n.pirate && fit(n) && !n.travel && !this.assigned(n.id)
+      (n) =>
+        n.pirate &&
+        fit(n) &&
+        !n.travel &&
+        !this.assigned(n.id) &&
+        !freightManagedNpc(this.options.player, n.id)
     );
   }
   quote(ids: readonly string[], duration: number): number | null {

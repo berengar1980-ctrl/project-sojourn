@@ -1,3 +1,4 @@
+import { startFreightAmbush } from './freight-ambush';
 import { updateNpcChases } from './star-map-npc-chases';
 import { reactToPlayerAttack } from './player-attack-reaction';
 import { createCareerFleetEncounter, createNpcFleetEncounter } from './career-fleet-encounter';
@@ -416,6 +417,8 @@ export function createStarMapEngagementService(
 
   return {
     engageNpcNow: (npcId) => engageNpc(runtime, npcId),
+    engagePirateAmbush: (ids, locationId) =>
+      startFreightAmbush(runtime, ids, locationId, beginPlayerCombat),
     engageNpcInArena: (npcId, arena, playerInitiated) =>
       engageNpc(runtime, npcId, arena, playerInitiated),
     engageNpcsInArena: (attackerId, defenderId, arena) => {

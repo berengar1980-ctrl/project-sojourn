@@ -1,3 +1,4 @@
+import { freightFor } from './game-controller-freight';
 import type { WorldMap } from '../core/world-types';
 import type { ControllerEconomy } from './game-controller-economy';
 import type { NpcShipMapView, StarMapWorldEvent } from '../features/star-map/star-map-view-model';
@@ -114,11 +115,22 @@ function visiblePatrolReports(visibleNpcs: readonly NpcShipMapView[]): StarMapWo
 export function controllerWorldEvents(
   economy: ControllerEconomy,
   world: WorldMap,
-  visibleNpcs: readonly NpcShipMapView[]
+  visibleNpcs: readonly NpcShipMapView[],
+  showFreight = false
 ): StarMapWorldEvent[] {
+  const freight = showFreight ? freightFor(economy.trade)?.snapshot() : undefined;
+  const freightReports: StarMapWorldEvent[] = (freight?.offers ?? []).map((offer) => ({
+    id: offer.id,
+    kind: 'trade',
+    title: offer.signal ? 'Frachtnotruf' : 'Frachtauftrag',
+    detail: offer.signal ? 'Unbekannter Kontakt' : 'Fracht zur Übernahme bereit',
+    locationId: offer.sourceId,
+    dangerLevel: 0,
+  }));
   const visible = new Set(visibleNpcs.map((npc) => npc.id));
   return [
     ...tradeReports(economy),
+    ...freightReports,
     ...blockadeReports(economy, world, visible),
     ...patrolReports(economy, world, visibleNpcs),
     ...miningReports(economy, world),
