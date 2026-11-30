@@ -36,7 +36,13 @@ export function reportUnauthorizedWreckSalvage(
   if (!shipId) return;
   const legal = economy.legal;
   const previouslyWanted = legal.isWanted(shipId);
-  const charge = legal.reportClaimTheft(shipId, claim.ownerId, 'Unbefugte Wrackbergung', value, day);
+  const charge = legal.reportClaimTheft(
+    shipId,
+    claim.ownerId,
+    'Unbefugte Wrackbergung',
+    value,
+    day
+  );
   if (!charge) return;
   context.systemLog.write('KONZESSION > UNBEFUGTE BERGUNG ERKANNT: ' + wreckId.toUpperCase());
   const dispatch = () => dispatchPatrolToReport(context, field.sourceLocationId, null);

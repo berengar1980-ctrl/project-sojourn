@@ -72,4 +72,6 @@ export type WreckRecoveryArgs = [
   ownerPosition: WorldPoint | undefined,
 ];
 
-export type WreckRecoveryObserver = (...args: [...WreckRecoveryArgs, AsteroidSecurityDrone]) => void;
+export type WreckRecoveryObserver = (
+  ...args: [...WreckRecoveryArgs, AsteroidSecurityDrone]
+) => void;
