@@ -969,6 +969,10 @@ neu gebunden. Ungesehene Bergungsdiebstähle erhalten in diesem Teilschritt
 noch keinen nachträglichen Beweisdatensatz. Es gibt weder neue Domainmodule
 noch eine Schema- oder Versionsänderung.
 
+Der Bergungs-Collector ist ein zustandsloser Controller-Adapter; die
+Initialpositionen im FleetCombat bleiben flüchtige Testdaten. Der Drohnen-
+Regressionstest prüft tatsächliche Entnahmen, Sichtkontakt und NPC-Zahlungen.
+
 Der Roundtrip in `tests/operations/legal-claims-settlement.test.cjs` prüft,
 dass eine anteilig beglichene Bergungsforderung nach Wiederherstellung nur
 noch den offenen Betrag überträgt und alte Vorfall-IDs nicht erneut abrechnet.

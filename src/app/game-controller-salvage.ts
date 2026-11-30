@@ -8,9 +8,7 @@ import { advanceSalvagePirateResponse } from './game-controller-salvage-pirates'
 import { completeSalvageSectorEvent } from './game-controller-salvage-event-progress';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
 import { createSalvageSecurityDrone } from './game-controller-salvage-drone';
-import { salvageStockId } from '../systems/salvage/salvage-stock-id';
-import { economyResourceById } from '../data/economy/economy-resources';
-import { salvagedComponentAppraisal } from '../systems/ships/ship-component-service';
+import { recoveryCollectors } from './game-controller-salvage-recovery';
 import {
   advanceDistressRamming,
   createDistressRammingState,
@@ -339,52 +337,6 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
   refreshSalvagePresentation(context);
 }
 
-function recoveryCollectors(
-  options: SalvageSceneOptions,
-  field: SalvageField,
-  getContext: () => SalvageSceneRuntime
-): Pick<Parameters<typeof createSalvageLocalSpaceService>[0], 'collect' | 'collectComponent'> {
-  const recordPlayerRecovery = (wreckId: string, value: number): void => {
-    const claim = options.wreckClaims.claim(field.id, wreckId, options.getCurrentDay());
-    if (!claim || claim.ownerId === 'player') return;
-    const { service, npcSalvage, drone } = getContext();
-    options.onWreckRecovery?.(
-      field,
-      wreckId,
-      'player',
-      value,
-      service.getSnapshot().ship.position,
-      npcSalvage.ships.find((ship) => ship.npcId === claim.ownerId)?.position,
-      drone
-    );
-  };
-  return {
-    collect(resourceId, requested, capacity, originId, sourceId) {
-      const accepted = options.economy.recover(resourceId, requested, capacity, originId, sourceId);
-      if (accepted > 0) {
-        const wreck = field.wrecks.find((entry) => salvageStockId(field, entry) === sourceId);
-        if (wreck)
-          recordPlayerRecovery(
-            wreck.id,
-            accepted * (economyResourceById(resourceId)?.basePrice ?? 1)
-          );
-      }
-      return accepted;
-    },
-    collectComponent(type, componentId, sourceWreckId, cargoCapacityTons) {
-      const stored = options.componentInventory.store(
-        type,
-        componentId,
-        sourceWreckId,
-        cargoCapacityTons
-      );
-      if (!stored) return false;
-      recordPlayerRecovery(sourceWreckId, salvagedComponentAppraisal(type, componentId).sell);
-      return true;
-    },
-  };
-}
-
 export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneController {
   const runtime = resolveShipRuntimeSetup(options.ship, options.runtimeOptions);
   const field =
@@ -425,12 +377,10 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
     },
   });
   if (options.playerStart) service.syncCombatPose(options.playerStart, 0, { x: 0, y: 0 });
-  const drone =
-    options.resolveDrone?.(field) ?? createSalvageSecurityDrone(field, options.wreckClaims);
   const npcSalvage = createNpcSalvageRuntime(
     {
       ...options,
-      onClaimRecovery: (...args) => options.onWreckRecovery?.(...args, drone),
+      onClaimRecovery: (...args) => options.onWreckRecovery?.(...args, context.drone),
     },
     field,
     service
@@ -444,7 +394,7 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
     pirates:
       options.resolvePirateTraffic?.(field) ??
       new LocalPirateTraffic(field.width, field.height, field.seed),
-    drone,
+    drone: options.resolveDrone?.(field) ?? createSalvageSecurityDrone(field, options.wreckClaims),
     state: {
       selectedNpcId: options.selectedNpcId ?? null,
       sectorEventResolved: false,

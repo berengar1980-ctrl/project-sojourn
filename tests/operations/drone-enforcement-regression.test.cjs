@@ -4,40 +4,42 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
-const { reportUnauthorizedWreckSalvage } = load(
-  'src/app/game-controller-salvage-legal-response.ts'
+const { SectorLegalRegistry } = load('src/systems/operations/sector-legal-registry.ts');
+const demands = [];
+const { reportUnauthorizedWreckSalvage } = loadStandaloneTypeScriptModule(
+  root,
+  'src/app/game-controller-salvage-legal-response.ts',
+  {
+    'src/app/game-controller-legal-decisions.ts': {
+      offerLegalDemand(_context, shipId, title) {
+        demands.push({ shipId, title });
+        return true;
+      },
+    },
+  }
 );
 const { detectedSecurityPirate, securityPirateApproach } = load(
   'src/app/game-controller-drone-pirate-response.ts'
 );
 
-const offenses = [];
-const registry = {
-  claim: () => ({ ownerId: 'salvager-9' }),
-};
+const legal = new SectorLegalRegistry();
+legal.registerShip('player-hull', 'player');
+legal.registerShip('salvage-hull:salvager-9', 'salvager-9');
+let owner = 'salvager-9';
+const worker = { id: 'salvager-9', shipId: 'salvage-hull', credits: 1000, aggression: 10 };
+const player = { credits: 1000 };
 const context = {
   economy: {
-    wreckClaims: registry,
+    wreckClaims: { claim: () => (owner ? { ownerId: owner } : null) },
     situations: { currentDay: 18 },
-    legal: {
-      reportOffense(shipId, ownerId, charge, credits, day, incident) {
-        offenses.push({ shipId, ownerId, charge, credits, day, incident });
-        return offenses.length === 1 ? {} : null;
-      },
-      reportSighting() {
-        return null;
-      },
-    },
+    legal,
+    trade: { player },
+    sectorNpcs: { npcs: [worker] },
   },
   state: { activeShip: { id: 'player-hull' } },
   systemLog: { write() {} },
 };
-const field = { id: 'wreck-44', sourceLocationId: 'wreck-44' };
-reportUnauthorizedWreckSalvage(context, field, 'foreign-wreck');
-assert.equal(offenses[0].ownerId, 'salvager-9');
-assert.equal(offenses[0].credits, 500);
-assert.equal(offenses[0].incident, 'illegal-wreck-salvage:wreck-44:foreign-wreck:18');
-
+const field = { id: 'wreck-44', sourceLocationId: 'wreck-44', wrecks: [] };
 const drone = {
   position: { x: 100, y: 100 },
   snapshot() {
@@ -47,6 +49,44 @@ const drone = {
     return position.x < 400;
   },
 };
+
+function recover(intruder, value, x, ownerPosition) {
+  reportUnauthorizedWreckSalvage(
+    context,
+    field,
+    'foreign-wreck',
+    intruder,
+    value,
+    { x, y: 100 },
+    ownerPosition,
+    drone
+  );
+}
+
+// Only an actual, witnessed foreign recovery is chargeable.
+recover('player', 0, 200);
+recover('player', 100, 800);
+assert.equal(legal.snapshot().charges.length, 0);
+recover('player', 100, 200);
+assert.equal(legal.snapshot().charges[0].creditorId, 'salvager-9');
+assert.equal(legal.debt('player-hull'), 150);
+assert.equal(legal.status('player-hull'), 'demand');
+assert.equal(demands[0].shipId, 'player-hull');
+recover('player', 40, 800, { x: 900, y: 100 });
+assert.equal(legal.debt('player-hull'), 210, 'Owner may witness theft outside drone range');
+
+// NPC theft uses the same calculation and pays the actual owner.
+owner = 'player';
+recover('player', 100, 200);
+assert.equal(legal.debt('player-hull'), 210, 'Own claim must not incur a charge');
+recover('salvager-9', 100, 200);
+assert.equal(worker.credits, 850);
+assert.equal(player.credits, 1150);
+assert.equal(legal.debt('salvage-hull:salvager-9'), 0);
+owner = null;
+recover('player', 100, 200);
+assert.equal(legal.debt('player-hull'), 210, 'Unclaimed wreck must remain free');
+
 const npcs = [
   { id: 'pirate-1', pirate: true, hullHp: 100 },
   { id: 'pirate-2', pirate: true, hullHp: 100, combatMovement: {} },
@@ -73,4 +113,4 @@ assert.equal(
 );
 const point = securityPirateApproach(drone.position, { x: 300, y: 100 });
 assert.deepEqual(point, { x: 175, y: 100 });
-console.log('PASS illegal wreck attempt reporting and free hostile pirate detection');
+console.log('PASS witnessed wreck theft accounting and free hostile pirate detection');

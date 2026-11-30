@@ -67,6 +67,7 @@ export function careerSalvageDrone(
     const salvagers = createNpcSalvageRuntime(
       {
         location,
+        ...(context.fieldExerciseSpawns && { spawnPositions: context.fieldExerciseSpawns }),
         sectorNpcs: context.economy.sectorNpcs.npcs,
         npcEconomy: context.economy.npcs,
         economy: context.economy.salvage,
