@@ -404,6 +404,10 @@
     "src/systems/operations/freight-contract-offers.ts": {
       "mode": "derived",
       "reason": "Validates or generates contract data owned by the persisted freight service; no independent mutable state."
+    },
+    "src/systems/combat/freight-ambush.ts": {
+      "mode": "transient",
+      "reason": "Uses existing fleet combat actors and arena, no independent saved combat state; career saves remain blocked in combat."
     }
   }
 }

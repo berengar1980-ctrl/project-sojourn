@@ -962,3 +962,7 @@ kein zweites Lager. Veylan und Mercator nutzen das bestehende Rufregister. Alte
 Spielstände ohne beide Haus-IDs werden mit neutralem Ruf migriert. Der Adapter
 für erfolgreiche Marktverkäufe ist transient und wird nach dem Laden gebunden.
 Tests prüfen reale Übertragung, Save-Roundtrip und einmaligen Rufwechsel.
+
+Ein Frachtnotruf-Hinterhalt übergibt vorhandene Korsaren an dieselbe native
+Flottenkampfinstanz; keine künstlichen NPCs oder zusätzlichen Kampfzustände.
+Speichern während Gefechten bleibt gesperrt.
