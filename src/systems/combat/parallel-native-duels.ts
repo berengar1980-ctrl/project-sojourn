@@ -440,7 +440,11 @@ export function createParallelNativeDuels(
     addPlayerAttackedShip(ship, playerId) {
       return joinShip(ship, ship.setup.id, playerId, false);
     },
-    selectPlayerTarget: playerTargeting.selectPlayerTarget,
+    selectPlayerTarget(playerId, targetId) {
+      const selected = playerTargeting.selectPlayerTarget(playerId, targetId);
+      if (selected) cachedSnapshot = null;
+      return selected;
+    },
     hostileTargets: playerTargeting.hostileTargets,
     getCombatOwner: playerTargeting.getCombatOwner,
     getActor: (id) => actorById.get(id) ?? null,
