@@ -49,6 +49,8 @@ export interface ParallelNativeDuels {
   setBystanders(ships: readonly StrategicCombatBystander[]): void;
   /** Bring an existing campaign or test ship into the live battle exactly once. */
   addShip(ship: NativeDuelShip, conflictKey?: string, targetId?: string): boolean;
+  /** Enroll a ship directly against the player when the player explicitly attacks it. */
+  addPlayerAttackedShip(ship: NativeDuelShip, playerId: string): boolean;
   hostileTargets(id: string): readonly string[];
   getCombatOwner(id: string): {
     readonly service: StrategicCombatService;
@@ -391,38 +393,52 @@ export function createParallelNativeDuels(
     cachedSnapshot = null;
   };
 
+  const joinShip = (
+    ship: NativeDuelShip,
+    conflictKey: string | undefined,
+    targetId: string | undefined,
+    prepareJoining: boolean
+  ): boolean => {
+    const joining = prepareJoining
+      ? playerTargeting.prepareJoiningShip(ship, conflictKey, targetId)
+      : { targetId, link: null };
+    const joined = joinNativeFleetShip(
+      {
+        services,
+        supporters,
+        actors,
+        drivers,
+        teams,
+        escaped: escapedRecords,
+        radii: radiusById,
+        bystanders,
+        arena: fleetArena,
+        obstacleSet,
+        seed,
+        hostility,
+      },
+      ship,
+      conflictKey,
+      joining.targetId
+    );
+    if (joined) {
+      bystanders = bystanders.filter((entry) => entry.id !== ship.setup.id);
+      const entrant = actors.at(-1)!;
+      actorById.set(ship.id, entrant);
+      playerTargeting.joinedShip(joining.link, entrant);
+      cachedSnapshot = null;
+    }
+    return joined;
+  };
+
   return {
     duels: pairs,
     supporters,
     addShip(ship, conflictKey, targetId) {
-      const joining = playerTargeting.prepareJoiningShip(ship, conflictKey, targetId);
-      const joined = joinNativeFleetShip(
-        {
-          services,
-          supporters,
-          actors,
-          drivers,
-          teams,
-          escaped: escapedRecords,
-          radii: radiusById,
-          bystanders,
-          arena: fleetArena,
-          obstacleSet,
-          seed,
-          hostility,
-        },
-        ship,
-        conflictKey,
-        joining.targetId
-      );
-      if (joined) {
-        bystanders = bystanders.filter((entry) => entry.id !== ship.setup.id);
-        const entrant = actors.at(-1)!;
-        actorById.set(ship.id, entrant);
-        playerTargeting.joinedShip(joining.link, entrant);
-        cachedSnapshot = null;
-      }
-      return joined;
+      return joinShip(ship, conflictKey, targetId, true);
+    },
+    addPlayerAttackedShip(ship, playerId) {
+      return joinShip(ship, ship.setup.id, playerId, false);
     },
     selectPlayerTarget: playerTargeting.selectPlayerTarget,
     hostileTargets: playerTargeting.hostileTargets,

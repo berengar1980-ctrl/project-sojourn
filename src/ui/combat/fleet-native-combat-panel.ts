@@ -12,11 +12,6 @@ import type {
 import { analyzeCombatLog } from '../../systems/combat/combat-log-analysis';
 import { combatWeaponTelemetryHtml } from './combat-weapon-telemetry-panel';
 import { describeCombatStatus } from '../../systems/combat/combat-intent-labels';
-import {
-  bindTargetSelector,
-  fleetPlayerTargetSelectorMarkup,
-  renderPlayerTargets,
-} from './fleet-player-target-selector';
 
 export interface FleetNativeCombatPanel {
   update(): void;
@@ -33,8 +28,6 @@ interface FleetNativeCombatPanelOptions {
   readonly returnLabel?: string;
   readonly encounterName?: string;
   readonly fleet?: () => ParallelNativeDuelSnapshot;
-  readonly getPlayerTargets?: () => readonly { readonly id: string; readonly name: string }[];
-  readonly onSelectTarget?: (targetId: string) => boolean;
   readonly spectator?: boolean;
   readonly isComplete?: () => boolean;
   /** Noncombat campaign NPCs are rendered by the native fleet canvas, not another scene. */
@@ -179,7 +172,6 @@ function makeCombatShell(root: HTMLElement, existingCanvas?: HTMLCanvasElement):
     <aside class="combat-hud combat-hud--player"></aside>
     <aside class="combat-hud combat-hud--enemy"></aside>
     <div class="combat-tactics" aria-label="Kampfbefehle">
-      ${fleetPlayerTargetSelectorMarkup()}
       <button type="button" data-command="flee">FLIEHEN</button>
       <button type="button" data-command="surrender">AUFGEBEN</button>
     </div>
@@ -374,7 +366,6 @@ export function createFleetNativeCombatPanel(
   const grappleButton = shell.querySelector<HTMLButtonElement>('.strategic-combat-grapple');
   const fleeButton = shell.querySelector<HTMLButtonElement>('[data-command="flee"]');
   const surrenderButton = shell.querySelector<HTMLButtonElement>('[data-command="surrender"]');
-  const targetSelect = shell.querySelector<HTMLSelectElement>('[data-combat-target]');
   attachCombatLogExport(shell, options);
   if (!canvas || !playerHud || !enemyHud || !event || !returnButton) {
     throw new Error('Strategic combat UI is incomplete.');
@@ -407,9 +398,6 @@ export function createFleetNativeCombatPanel(
       options.spectator ? { ...display, playerMarker: false } : display
     );
     updateParallelDuelStatus(parallelStatus, engagements);
-    if (targetSelect && options.getPlayerTargets && options.onSelectTarget) {
-      renderPlayerTargets(targetSelect, options.getPlayerTargets());
-    }
     setFleetOverlayVisible(parallelStatus, display.overview);
     setFleetOverlayVisible(playerHud, display.playerHud);
     setFleetOverlayVisible(enemyHud, display.enemyHud);
@@ -442,7 +430,6 @@ export function createFleetNativeCombatPanel(
     updateCombatActionButtons(grappleButton, fleeButton, surrenderButton, model);
   };
 
-  bindTargetSelector(shell, options, render);
   displayMenu.onChange(() => {
     lastHudTime = -Infinity;
     render();

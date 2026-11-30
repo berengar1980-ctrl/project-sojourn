@@ -290,15 +290,14 @@ function npcShipViews(
   combat: StrategicCombatSnapshot | null
 ): readonly SalvageNpcShipView[] {
   return npcShips.map((npc) => {
-    if (combat?.defender.id !== npc.id) {
-      return { ...npc, isSelected: npc.id === selectedNpcId };
-    }
     return {
       ...npc,
-      position: combat.defender.position,
-      headingRadians: combat.defender.headingRadians,
-      speed: combat.defender.speed,
-      isSelected: true,
+      ...(combat?.defender.id === npc.id && {
+        position: combat.defender.position,
+        headingRadians: combat.defender.headingRadians,
+        speed: combat.defender.speed,
+      }),
+      isSelected: npc.id === (selectedNpcId ?? combat?.defender.id ?? null),
     };
   });
 }

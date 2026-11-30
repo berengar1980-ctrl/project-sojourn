@@ -2837,38 +2837,6 @@ body {
   letter-spacing: 0.11em;
 }
 
-.combat-target-select {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 8px;
-  border: 1px solid rgba(255, 76, 76, 0.62);
-  background: rgba(25, 8, 10, 0.84);
-  color: #ffb5b5;
-  font:
-    9px ui-monospace,
-    monospace;
-  letter-spacing: 0.1em;
-}
-
-.combat-target-select[hidden] {
-  display: none;
-}
-
-.combat-target-select select {
-  max-width: min(220px, 40vw);
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: #f1e6e6;
-  font: inherit;
-}
-
-.combat-target-select option {
-  background: #101820;
-  color: #f1e6e6;
-}
-
 .combat-tactics button:hover,
 .combat-tactics button.is-active {
   border-color: rgba(118, 201, 226, 0.72);

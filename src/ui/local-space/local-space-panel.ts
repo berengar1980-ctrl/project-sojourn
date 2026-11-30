@@ -28,7 +28,7 @@ import {
 
 import { updateLocalOverlay } from './local-space-panel-view';
 import { showLocalCombatWreckSelection } from './local-combat-wreck-selection';
-import { bindTargetSelector, renderPlayerTargets } from '../combat/fleet-player-target-selector';
+import { bindAttackSelectedShip } from '../combat/fleet-attack-target-action';
 
 export interface LocalSpacePanel {
   update(model: LocalSpaceViewModel): void;
@@ -155,9 +155,7 @@ function combatAwareLocalOptions(
     onSelectAsteroid: (id) => {
       if (!isCombat()) options.onSelectAsteroid(id);
     },
-    onSelectNpc: (id) => {
-      if (!isCombat()) options.onSelectNpc(id);
-    },
+    onSelectNpc: (id) => options.onSelectNpc(id),
     onNavigate: (target) => (isCombat() ? Promise.resolve(false) : options.onNavigate(target)),
   };
 }
@@ -174,15 +172,6 @@ function bindCombatTactics(combatTactics: HTMLElement, options: LocalSpacePanelO
     const tactic = target.dataset.tactic as CombatTactic | undefined;
     if (tactic) options.onCombatTactic(tactic);
   });
-}
-
-function updatePlayerTargetSelector(
-  combatTactics: HTMLElement,
-  options: LocalSpacePanelOptions
-): void {
-  const targetSelect = combatTactics.querySelector<HTMLSelectElement>('[data-combat-target]');
-  if (targetSelect && options.getPlayerTargets)
-    renderPlayerTargets(targetSelect, options.getPlayerTargets());
 }
 
 export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpacePanel {
@@ -229,7 +218,6 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
 
   const updateOverlay = (): void => {
     measurePerformance('scene.local.hud', () => display.update(model.combat));
-    updatePlayerTargetSelector(combatTactics, options);
     updateLocalOverlay({
       model,
       controls,
@@ -260,12 +248,12 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
   bindShortScanPlanning(shortScanButton, options, systemLog, updateOverlay);
   bindLongScanButton(longScanButton, () => model, options, systemLog, updateOverlay);
   bindScanDataToggle(scanLabelsButton, (visible) => renderer.setScanLabelsVisible(visible));
-  attackButton.addEventListener('click', () => {
-    const selected = model.npcShips.find((npc) => npc.isSelected);
-    if (selected) options.onAttackNpc(selected.id);
-  });
+  bindAttackSelectedShip(
+    attackButton,
+    () => model.npcShips.find((npc) => npc.isSelected)?.id ?? null,
+    options.onAttackNpc
+  );
   bindCombatTactics(combatTactics, options);
-  bindTargetSelector(combatTactics, options, updateOverlay);
   cancelButton.addEventListener('click', options.onCancelMining);
   backButton.addEventListener('click', options.onReturnToStarMap);
   updateOverlay();

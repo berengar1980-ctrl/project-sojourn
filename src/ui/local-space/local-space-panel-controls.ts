@@ -1,5 +1,4 @@
 import { localOperationsHeader } from '../local-operations/local-operations-hud';
-import { fleetPlayerTargetSelectorMarkup } from '../combat/fleet-player-target-selector';
 
 import type { CombatTactic } from '../../systems/combat/strategic-combat-service';
 
@@ -19,8 +18,6 @@ export interface LocalSpacePanelOptions {
   readonly onAttackNpc: (id: string) => void;
   readonly onCombatTactic: (tactic: CombatTactic) => void;
   readonly onCombatGrapple: () => void;
-  readonly getPlayerTargets?: () => readonly { readonly id: string; readonly name: string }[];
-  readonly onSelectTarget?: (targetId: string) => boolean;
   readonly onNavigate: (target: WorldPoint) => Promise<'safe' | 'risk' | false>;
   readonly log: SystemLogService;
   readonly onStartMining: () => Promise<void>;
@@ -74,7 +71,6 @@ export function createLocalSpaceShell(options: LocalSpacePanelOptions): HTMLElem
     '<canvas class="local-space-canvas" aria-label="Lokales Abbaugebiet"></canvas>',
     localOperationsHeader('MINING // LOKALER EINSATZ', options.model.title),
     '<div class="local-combat-tactics combat-tactics" hidden>',
-    fleetPlayerTargetSelectorMarkup(),
     '<button type="button" data-tactic="fight">KAMPF</button>',
     '<button type="button" data-tactic="kite">DISTANZ</button>',
     '<button type="button" data-tactic="minefield">MINEN</button>',

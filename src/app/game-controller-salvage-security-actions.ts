@@ -8,7 +8,6 @@ import {
   engageSalvagePirate,
   engageSalvageDronePirate,
 } from './game-controller-salvage-pirate-combat';
-import { controllerPlayerTargetOptions } from './game-controller-player-targeting';
 
 /** Wire local salvage traffic to existing authoritative career services. */
 export function salvageSecurityActions(
@@ -24,7 +23,6 @@ export function salvageSecurityActions(
       : [];
   };
   return {
-    ...controllerPlayerTargetOptions(context),
     ...(playerStart && { playerStart }),
     ...(context.fieldExerciseSpawns && { spawnPositions: context.fieldExerciseSpawns }),
     resolveDrone: (field: Parameters<typeof careerSalvageDrone>[1]) =>

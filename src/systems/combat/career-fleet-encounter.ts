@@ -46,6 +46,8 @@ export interface CareerFleetEncounter {
     targetId: string,
     field: StrategicCombatArenaOptions
   ): StrategicCombatService | null;
+  /** Player command: make the selected ship hostile, enroll it if needed, then switch the duel. */
+  attackPlayerTarget(target: SectorNpcState, arena: StrategicCombatArenaOptions): boolean;
   /** Witnessed reinforcements enter without cloning or reticking any ship. */
   joinNearby(
     position: WorldPoint,
@@ -251,6 +253,68 @@ function createSectorFleetEncounter(
           return { ...duel, winner: 'attacker', outcomeReason: 'destruction' };
         return duel;
       });
+    },
+    // eslint-disable-next-line complexity -- validate and enroll a player-selected ship atomically before changing the live duel graph.
+    attackPlayerTarget(target, targetArena) {
+      const id = target.id;
+      if (
+        !playerId ||
+        target.locationId !== fieldLocationId ||
+        target.hullHp <= 0 ||
+        fleet.isFinished() ||
+        !fleet.getActor(playerId) ||
+        !targetArena.defenderPosition
+      )
+        return false;
+      const currentDuel = fleet
+        .getSnapshot()
+        .engagements.find(
+          (entry) =>
+            entry.role === 'duel' && (entry.sourceId === playerId || entry.targetId === playerId)
+        );
+      const currentTarget = currentDuel
+        ? currentDuel.sourceId === playerId
+          ? currentDuel.targetId
+          : currentDuel.sourceId
+        : null;
+      if (currentTarget === id) return true;
+
+      const existingActor = fleet.getActor(id);
+      if (
+        (existingActor && (existingActor.hullHp <= 0 || fleet.hasEscaped(id))) ||
+        (!existingActor && target.combatMovement?.mode === 'engaged')
+      )
+        return false;
+      const setup = existingActor ? null : npcCombatant(target);
+      if (!existingActor && !setup) return false;
+
+      conflict.include(npcConflictParticipant(target));
+      conflict.recordAttack({ attackerId: playerId, victimId: id, witnessedBy: [] });
+      if (!existingActor) {
+        const participant = npcConflictParticipant(target);
+        const joined = fleet.addPlayerAttackedShip(
+          {
+            id,
+            team: participant.role,
+            setup: setup!,
+            position: targetArena.defenderPosition,
+            ...(targetArena.defenderVelocity && { velocity: targetArena.defenderVelocity }),
+            ...(targetArena.defenderHeadingRadians !== undefined && {
+              headingRadians: targetArena.defenderHeadingRadians,
+            }),
+          },
+          playerId
+        );
+        if (!joined) return false;
+        const combatant = fleet.getActor(id);
+        if (combatant && worldPose)
+          worldOffsets.set(id, {
+            x: worldPose.positionOf(target).x - combatant.position.x,
+            y: worldPose.positionOf(target).y - combatant.position.y,
+          });
+        members.set(id, target);
+      }
+      return fleet.selectPlayerTarget(playerId, id);
     },
     // Reinforcements use the same campaign sensory, hostility and actor ownership rules.
     // eslint-disable-next-line complexity
