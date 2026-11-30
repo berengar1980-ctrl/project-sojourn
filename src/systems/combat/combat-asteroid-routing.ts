@@ -1,4 +1,3 @@
-import type { WorldPoint } from '../../core/world-types';
 import { circleRouteLegClear } from '../../core/field-geometry';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import {
@@ -64,13 +63,13 @@ export function combatRouteHeading(
         index: 1,
       }
     : undefined;
-  const pose = {
+  const pose: { position: CombatPoint; speed: number; routeState?: FieldRouteState } = {
     position: ship.position,
     speed,
     ...(saved ? { routeState: saved } : {}),
   };
   const waypoint = fieldRouteTarget(
-    pose as { position: WorldPoint; speed: number; routeState?: FieldRouteState },
+    pose,
     target,
     obstacles,
     clearance,
@@ -92,6 +91,9 @@ export function combatRouteHeading(
   }
   // An unavailable route is a brake request, never a direct unsafe course.
   if (!waypoint) return { x: 0, y: 0 };
+  // The direct tactical heading stays eligible for normal boost and aiming.
+  if (!blocked && ship.asteroidRoute.length === 1 && waypoint.x === target.x && waypoint.y === target.y)
+    return null;
   const dx = waypoint.x - ship.position.x;
   const dy = waypoint.y - ship.position.y;
   const distance = Math.hypot(dx, dy);

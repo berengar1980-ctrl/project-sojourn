@@ -11,7 +11,8 @@ import type { FieldRouteObstacle } from '../navigation/field-ship-routing';
 import type { ShieldWorldGeometry } from './local-space-collision';
 import { planMiningApproachRoute, planPointRoute } from './local-space-navigation';
 import { solidFieldRockObstacles } from './local-asteroid-footprint';
-import { workSurfaceDistance } from './local-space-work-geometry';
+import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
+import { routeGoalMoved } from '../../core/field-geometry';
 import { crewAvoidsAsteroid, findRouteAsteroidHazard } from './local-space-hazard-avoidance';
 
 export class LocalSpaceAutopilotHazards {
@@ -72,10 +73,15 @@ export class LocalSpaceAutopilotHazards {
     if (
       workTarget &&
       (!endpoint ||
-        Math.abs(
-          Math.hypot(endpoint.x - workTarget.position.x, endpoint.y - workTarget.position.y) -
-            workSurfaceDistance(workTarget.radius, 120)
-        ) > 12)
+        routeGoalMoved(
+          endpoint,
+          workPointFromDirection(
+            workTarget.position,
+            0,
+            workSurfaceDistance(workTarget.radius, 120),
+            { x: endpoint.x - workTarget.position.x, y: endpoint.y - workTarget.position.y }
+          )
+        ))
     ) {
       const updated = planMiningApproachRoute({
         start: this.instance.ship.position,

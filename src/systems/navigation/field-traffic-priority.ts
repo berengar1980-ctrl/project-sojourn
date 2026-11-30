@@ -1,6 +1,6 @@
 import type { FieldTrafficIntent, FieldRouteObstacle } from '../../core/field-traffic-types';
 import type { WorldPoint } from '../../core/world-types';
-import { clampedSegmentProjection, squaredDistance } from '../../core/field-geometry';
+import { circleRouteLegClear, squaredDistance } from '../../core/field-geometry';
 
 interface TrafficPose {
   readonly npcId?: string;
@@ -174,20 +174,9 @@ function escapePathClear(
   obstacles: readonly FieldRouteObstacle[],
   clearance: number
 ): boolean {
-  return obstacles.every((obstacle) => {
-    const radius = obstacle.radius + clearance;
-    const ax = start.x - obstacle.position.x;
-    const ay = start.y - obstacle.position.y;
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const initial = ax * ax + ay * ay;
-    if (initial < radius * radius) {
-      return ax * dx + ay * dy >= 0 && squaredDistance(end, obstacle.position) > initial;
-    }
-    const length = dx * dx + dy * dy;
-    const t = clampedSegmentProjection(obstacle.position, start, dx, dy, Math.max(1, length));
-    return (ax + dx * t) ** 2 + (ay + dy * t) ** 2 >= radius * radius;
-  });
+  return obstacles.every((obstacle) =>
+    circleRouteLegClear(start, end, obstacle.position, obstacle.radius + clearance)
+  );
 }
 
 function insideTrafficBounds(pose: TrafficPose, point: WorldPoint): boolean {

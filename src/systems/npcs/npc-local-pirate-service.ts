@@ -263,18 +263,9 @@ export class LocalPirateTraffic {
         x: target.position.x + ((pirate.position.x - target.position.x) * standOff) / distance,
         y: target.position.y + ((pirate.position.y - target.position.y) * standOff) / distance,
       };
-      let destination = interceptPoint;
-      const previousTarget = pirate.routeState?.target;
-      if (previousTarget) {
-        const movement = Math.hypot(
-          previousTarget.x - interceptPoint.x,
-          previousTarget.y - interceptPoint.y
-        );
-        if (movement < 70) destination = previousTarget;
-      }
       moveFieldShip(
         pirate,
-        destination,
+        interceptPoint,
         speed,
         dt,
         [...solidFieldRockObstacles(asteroids), ...traffic],

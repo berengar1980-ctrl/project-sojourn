@@ -5,7 +5,6 @@ import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-fl
 import { measurePerformance } from '../../core/performance-diagnostics';
 import {
   circleRouteLegClear,
-  distance,
   routeGoalMoved,
   routeWaypointCaptureRadius,
   routeWaypointPassed,
@@ -98,16 +97,19 @@ function makeRoute(
   const radius = goal.radius ?? 0;
   for (const candidate of routeCandidates(target, radius)) {
     const destination = local(candidate);
-    if (
-      destination.x < 0 ||
-      destination.y < 0 ||
-      destination.x > width ||
-      destination.y > height
-    )
+    if (destination.x < 0 || destination.y < 0 || destination.x > width || destination.y > height)
       continue;
     const planning = trafficPlanningObstacles(candidate, obstacles, clearance);
     if (trafficDestinationOccupied(candidate, planning, clearance)) continue;
     const predictionSeconds = goal.predictionSeconds ?? 0;
+    if (
+      planning.every(
+        (rock) =>
+          !blocked(start, candidate, rock, clearance) &&
+          !blocked(start, candidate, rock, clearance, predictionSeconds)
+      )
+    )
+      return [{ ...start }, candidate];
     const planned = planPointRoute({
       start: local(start),
       target: destination,
@@ -116,7 +118,6 @@ function makeRoute(
       predictionSeconds,
       width,
       height,
-      searchOrder: 'bounded',
     });
     const points = planned.route.map(global);
     if (points.length < 2) continue;

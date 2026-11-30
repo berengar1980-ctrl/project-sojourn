@@ -1,4 +1,5 @@
 import type { WorldPoint } from '../../core/world-types';
+import { routeGoalMoved } from '../../core/field-geometry';
 
 export type SalvageApproachPurpose = 'inspect' | 'diagnose' | 'strip' | 'component';
 export const SALVAGE_WORK_PHASE: Record<
@@ -153,7 +154,7 @@ export function movingSalvageWorkDestination(
     : WORK_STANDOFF;
   const direction = { x: endpoint.x - wreck.position.x, y: endpoint.y - wreck.position.y };
   const destination = workPointFromDirection(wreck.position, wreck.radius, standoff, direction);
-  return Math.hypot(destination.x - endpoint.x, destination.y - endpoint.y) > 12
+  return routeGoalMoved(endpoint, destination)
     ? clampPoint(destination, field.width, field.height)
     : null;
 }
@@ -250,7 +251,6 @@ export function planSalvageRoute(
     clearance,
     width: field.width,
     height: field.height,
-    searchOrder: 'grid-first' as const,
   });
   const preferred = planPointRoute(options(target));
   if (preferred.route.length >= 2 && (!workWreckId || !preferred.compromised))

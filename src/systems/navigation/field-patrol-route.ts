@@ -1,5 +1,5 @@
 import type { WorldPoint } from '../../core/world-types';
-import { clampedSegmentProjection } from '../../core/field-geometry';
+import { circleRouteLegClear, clampedSegmentProjection } from '../../core/field-geometry';
 /** Structural obstacle contract prevents a route-planner module cycle. */
 export interface PatrolRouteObstacle {
   readonly id: string;
@@ -26,16 +26,9 @@ function clearPath(
   obstacles: readonly PatrolRouteObstacle[],
   clearance: number
 ): boolean {
-  return obstacles.every((obstacle) => {
-    const radius = obstacle.radius + clearance;
-    // A pre-existing overlap may be escaped; do not strand a ship that
-    // loaded next to a solid object.
-    const atStart = Math.hypot(start.x - obstacle.position.x, start.y - obstacle.position.y);
-    if (atStart < radius) {
-      return Math.hypot(end.x - obstacle.position.x, end.y - obstacle.position.y) > atStart + 1;
-    }
-    return gapToSegment(obstacle.position, start, end) >= radius;
-  });
+  return obstacles.every((obstacle) =>
+    circleRouteLegClear(start, end, obstacle.position, obstacle.radius + clearance)
+  );
 }
 
 function recoverPatrolRoute(
@@ -60,7 +53,7 @@ function recoverPatrolRoute(
   return result;
 }
 
-/** Bounded visibility-graph routing for small patrol craft.
+/** Bounded visibility-graph routing for field navigation.
  * Avoids the 44m full-field five-pass A* grid and its multi-second
  * worst-case cost in dense asteroid fields.
  */

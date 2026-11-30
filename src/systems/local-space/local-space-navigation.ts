@@ -40,7 +40,7 @@ export interface PointRoutePlanningOptions {
   readonly height: number;
   /** Project moving field bodies by their real velocity before planning. */
   readonly predictionSeconds?: number;
-  /** Work approaches prefer the precise legacy grid; combat uses PvP flank-first search. */
+  /** Legacy input retained for callers; all goals use the same search sequence. */
   readonly searchOrder?: 'flank-first' | 'grid-first' | 'bounded';
   /** Permit one safe departure segment when the current position is inside the route margin. */
   readonly startRecoveryClearance?: number;
@@ -376,7 +376,6 @@ export function planMiningApproachRoute(options: RoutePlanningOptions): readonly
         ...options.asteroids.filter((body) => body.id !== options.target.id),
         { ...options.target, routeBlocking: true },
       ],
-      searchOrder: 'grid-first',
     },
     options.target.position,
     workSurfaceDistance(options.target.radius, options.surfaceDistance ?? 120),
@@ -403,17 +402,14 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
 
   for (const clearance of clearances) {
     if (!pointClear(target, obstacles, clearance)) continue;
-    const fast =
-      options.searchOrder === 'grid-first'
-        ? null
-        : fastFlankRoute(
-            options.start,
-            target,
-            obstacles,
-            clearance,
-            options.width,
-            options.height
-          );
+    const fast = fastFlankRoute(
+      options.start,
+      target,
+      obstacles,
+      clearance,
+      options.width,
+      options.height
+    );
     const regularFastRoute = fast && routeSegmentsClear(fast, obstacles, clearance);
     const recoveryFastRoute =
       fast &&
@@ -425,7 +421,7 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
     if (fast && (regularFastRoute || recoveryFastRoute)) {
       return { route: fast, compromised: clearance < options.clearance * 0.99 };
     }
-    if (options.searchOrder === 'bounded') {
+    {
       const points = planFieldPatrolRoute(
         options.start,
         target,
@@ -444,7 +440,6 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
           compromised: clearance < options.clearance * 0.99,
         };
       }
-      continue;
     }
     const raw = findGridRoute(
       options.start,
