@@ -259,6 +259,10 @@
       "mode": "transient",
       "reason": "Reconciles transient battle outcomes into existing sector NPC and player ship state; owns no extra persisted state."
     },
+    "src/systems/combat/star-map-engagement-player-attack.ts": {
+      "mode": "transient",
+      "reason": "Routes explicit target attacks through the current live fleet encounter; no combat target state is checkpointed."
+    },
     "src/systems/combat/star-map-engagement-runtime-types.ts": {
       "mode": "derived",
       "reason": "Type-only shared transient engagement runtime contract; no new state or checkpoint owner."
@@ -370,6 +374,22 @@
     "src/systems/ships/ship-combat-profile.ts": {
       "mode": "derived",
       "reason": "Derives combat values from existing ship definitions, installed components, and crew skills; owns no mutable runtime or checkpoint state."
+    },
+    "src/systems/combat/career-player-combat-view.ts": {
+      "mode": "transient",
+      "reason": "Reorients views over the current live combat actors and their existing services; it owns no independent state or career checkpoint."
+    },
+    "src/systems/combat/native-fleet-join.ts": {
+      "mode": "transient",
+      "reason": "Adds a ship to the current disposable fleet combat using existing live actors; the join adapter owns no saved state."
+    },
+    "src/systems/combat/native-fleet-player-targeting.ts": {
+      "mode": "transient",
+      "reason": "Manages player target changes and temporary hostile links only within the current live fleet battle; no state is checkpointed."
+    },
+    "src/systems/combat/native-fleet-ship-types.ts": {
+      "mode": "derived",
+      "reason": "Type-only contracts for ship admission to the transient native fleet combat; no runtime or persistence state."
     }
   }
 }

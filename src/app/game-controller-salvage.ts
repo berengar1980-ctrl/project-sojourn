@@ -33,6 +33,7 @@ import {
 } from './game-controller-salvage-combat-return';
 import { returnToStarMapFromSalvage } from './game-controller-salvage-exit';
 import { createWreckClaimActions, wreckClaimOwners } from './game-controller-salvage-claims';
+import { salvageCombatControlOptions } from './game-controller-salvage-combat-controls';
 import {
   bindSalvageArmedTraffic,
   createNpcSalvageRuntime,
@@ -140,14 +141,7 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
     onAttackNpc(id) {
       attackSalvageNpc(options, context.field, service, context.npcSalvage, context.pirates, id);
     },
-    onCombatGrapple() {
-      options.onCombatGrapple?.();
-      refresh();
-    },
-    onCombatTactic(tactic) {
-      options.onCombatTactic?.(tactic);
-      refresh();
-    },
+    ...salvageCombatControlOptions(options, refresh),
     onNavigate(target) {
       service.startNavigation(target);
       options.log.write('NAV > PUNKTROUTE IM WRACKFELD');

@@ -16,6 +16,7 @@ const salvageRenderer = read('src/ui/salvage/salvage-space-renderer.ts');
 const engagements = read('src/systems/combat/star-map-engagement-service.ts');
 const combatPanel = read('src/ui/combat/fleet-native-combat-panel.ts');
 const combatRenderer = read('src/ui/combat/fleet-native-combat-renderer.ts');
+const combatWeaponVisibility = read('src/ui/combat/fleet-native-combat-weapon-visibility.ts');
 const controller = read('src/app/game-controller.ts');
 
 assert(
@@ -47,11 +48,13 @@ assert(
 assert(
   combatPanel.includes('strategic-combat-map') &&
     combatPanel.includes('FleetNativeCombatRenderer') &&
-    combatRenderer.includes('drawProjectiles') &&
-    combatRenderer.includes('drawBeams') &&
+    combatRenderer.includes('drawVisibleCombatProjectiles') &&
+    combatRenderer.includes('drawVisibleCombatBeams') &&
+    combatWeaponVisibility.includes('drawVisibleCombatProjectiles') &&
+    combatWeaponVisibility.includes('drawVisibleCombatBeams') &&
     combatRenderer.includes('ShieldImpactRenderer') &&
     combatRenderer.includes('drawMines') &&
-    combatRenderer.includes('drawHullImpact'),
+    combatRenderer.includes('drawCombatImpactBatch'),
   'star-map combat contact must open a live tactical battle-map visualization'
 );
 

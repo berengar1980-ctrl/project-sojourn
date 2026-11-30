@@ -46,7 +46,8 @@ function createStrategicCombatRuntime(
   defenderSetup: StrategicCombatantSetup,
   seed: number,
   arenaOptions?: StrategicCombatArenaOptions,
-  externalDefender?: MutableCombatant
+  externalDefender?: MutableCombatant,
+  externalAttacker?: MutableCombatant
 ): StrategicCombatRuntime {
   const escapeArena = buildCombatArena(attackerSetup, defenderSetup, seed, arenaOptions);
   const random = createRng(seed);
@@ -54,7 +55,7 @@ function createStrategicCombatRuntime(
     seed,
     randomCalls: 0,
     arena: escapeArena,
-    attacker: createCombatant(attackerSetup, 'attacker', escapeArena),
+    attacker: externalAttacker ?? createCombatant(attackerSetup, 'attacker', escapeArena),
     defender: externalDefender ?? createCombatant(defenderSetup, 'defender', escapeArena),
     random: () => {
       runtime.randomCalls += 1;
@@ -193,6 +194,7 @@ function setCombatTactic(
   runtime.lastEvent = combatant.setup.name + ': Taktik ' + tactic.toUpperCase();
 }
 
+// eslint-disable-next-line max-lines-per-function -- the service owns runtime setup and all live combat controls.
 export function createStrategicCombatService(
   attackerSetup: StrategicCombatantSetup,
   defenderSetup: StrategicCombatantSetup,
@@ -200,7 +202,8 @@ export function createStrategicCombatService(
   arenaOptions?: StrategicCombatArenaOptions,
   checkpoint?: CareerStrategicCombatCheckpoint,
   sharedArenaPhysics = false,
-  externalDefender?: MutableCombatant
+  externalDefender?: MutableCombatant,
+  externalAttacker?: MutableCombatant
 ): StrategicCombatService {
   const saved = checkpoint
     ? stageCareerStrategicCombat(checkpoint, attackerSetup, defenderSetup)
@@ -210,7 +213,8 @@ export function createStrategicCombatService(
     defenderSetup,
     saved?.seed ?? seed,
     arenaOptions,
-    externalDefender
+    externalDefender,
+    externalAttacker
   );
   if (saved) {
     for (let call = 0; call < saved.randomCalls; call += 1) runtime.random();
@@ -227,12 +231,13 @@ export function createStrategicCombatService(
     Object.assign(runtime.attacker, attackerState);
     Object.assign(runtime.defender, defenderState);
   }
-  if (!saved && !externalDefender) {
+  if (!saved && !externalDefender && !externalAttacker) {
     initializeStrategicCombatLog(runtime, attackerSetup, defenderSetup, seed);
   }
-  if (externalDefender) runtime.attacker.nextStrategyReviewAt = 0;
+  if (externalDefender || externalAttacker) runtime.attacker.nextStrategyReviewAt = 0;
   let bystanders: readonly StrategicCombatBystander[] = [];
-  let fleetDrivenSide: StrategicCombatSide | undefined = externalDefender ? 'attacker' : undefined;
+  let fleetDrivenSide: StrategicCombatSide | undefined =
+    externalDefender || externalAttacker ? 'attacker' : undefined;
   const advance: StrategicCombatService['advance'] = (dt, contacts) =>
     tickStrategicCombat(runtime, dt, bystanders, sharedArenaPhysics, fleetDrivenSide, contacts);
   const getStatus = () => ({
@@ -254,6 +259,17 @@ export function createStrategicCombatService(
     redirectParallelSupport(opponent) {
       if (!sharedArenaPhysics || !fleetDrivenSide) return false;
       return redirectNativeFleetTarget(runtime, fleetDrivenSide, opponent);
+    },
+    redirectParallelActor(side, opponent) {
+      if (!sharedArenaPhysics) return false;
+      const redirected = redirectNativeFleetTarget(runtime, side, opponent);
+      if (redirected) fleetDrivenSide = side;
+      return redirected;
+    },
+    setParallelDriver(side) {
+      if (!sharedArenaPhysics) return false;
+      fleetDrivenSide = side;
+      return true;
     },
     getSnapshot: () => runtimeSnapshot(runtime),
     getCombatLog: () => runtime.combatLog.map((entry) => ({ ...entry })),

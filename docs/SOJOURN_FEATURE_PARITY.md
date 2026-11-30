@@ -2411,3 +2411,13 @@ Ausgewählte Piraten erscheinen im FleetCombat-Testfeld auch dann, wenn ihre
 Klasse in der gewählten Karte der normalen Regions-Gefahrenregel widerspricht.
 Die Ausnahme gilt nur für das temporäre Testfeld; die Weltregel bleibt
 unverändert.
+
+## Review-Log (2026-11-30): Spieler-Zielwechsel im Flottenkampf
+
+**Keine Statusänderung** an den historischen 241 Voidbound-Feature-IDs. Der
+Spieler kann im laufenden gemeinsamen Kampfsystem ein anderes feindliches
+Hauptziel wählen. Die bisherige feindliche Zuordnung bleibt als temporäre
+Rückverbindung sichtbar und wird bei Änderungen der Kampfgruppe neu geprüft.
+Kampagne und FleetCombat verwenden dafür dieselbe Combat-Codebasis und
+Zielauswahl für strategische, Asteroiden- und Wrackfeldkarten; es entsteht kein
+neuer gespeicherter Karrierefortschritt.

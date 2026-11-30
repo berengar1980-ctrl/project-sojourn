@@ -44,10 +44,13 @@ export interface StrategicCombatService {
   resumeAfterBoarding(): boolean;
   resolveNpcBoarding(bothDestroyed: boolean): void;
   getParallelActor?(side: StrategicCombatSide): MutableCombatant;
+  /** Redirect an actor owned by this service while preserving its live state. */
+  redirectParallelSupport?(opponent: MutableCombatant): boolean;
+  redirectParallelActor?(side: StrategicCombatSide, opponent: MutableCombatant): boolean;
+  setParallelDriver?(side: StrategicCombatSide): boolean;
   retargetParallelSurvivor?(
     side: StrategicCombatSide,
     opponent: MutableCombatant,
     orphaned?: boolean
   ): boolean;
-  redirectParallelSupport?(opponent: MutableCombatant): boolean;
 }

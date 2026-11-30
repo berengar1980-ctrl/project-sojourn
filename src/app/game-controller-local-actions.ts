@@ -121,7 +121,7 @@ export function createControllerLocalActions(
   context: ControllerRuntimeContext,
   mountStarMap: () => void
 ): LocalPanelActions {
-  return createLocalPanelActions({
+  const actions = createLocalPanelActions({
     getSpace: () => context.state.localSpace,
     refresh: () => {
       if (context.state.localSpace) {
@@ -151,4 +151,5 @@ export function createControllerLocalActions(
     },
     returnToStarMap: createStarMapReturnAction(context.root, context.systemLog, mountStarMap),
   });
+  return actions;
 }

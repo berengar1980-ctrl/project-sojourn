@@ -1,5 +1,6 @@
 import { updateLongRangeScanButton } from '../local-operations/local-operations-hud';
 import { updateCombatGrappleButton } from '../combat/combat-grapple-controls';
+import { placeAttackTargetButton } from '../combat/fleet-attack-target-action';
 import { playerAtLocalExit } from '../map/local-space-exit-gate';
 import type { LocalSpaceViewModel } from '../../features/local-space/local-space-view-model';
 
@@ -201,16 +202,19 @@ function renderLocalSelection(
     const kind = card.querySelector<HTMLElement>('.local-selection-kind');
     if (kind) kind.textContent = 'SCHIFF';
     name.textContent = selectedNpc.name;
-    meta.textContent = model.combat
-      ? 'GEFECHT · SCHILD ' +
-        Math.round(model.combat.defender.shieldHp) +
-        ' · HÜLLE ' +
-        Math.round(model.combat.defender.hullHp)
-      : 'SCHIFF · ' + selectedNpc.phase.toUpperCase();
+    meta.textContent =
+      model.combat && selectedNpc.id === model.combat.defender.id
+        ? 'GEFECHT · SCHILD ' +
+          Math.round(model.combat.defender.shieldHp) +
+          ' · HÜLLE ' +
+          Math.round(model.combat.defender.hullHp)
+        : model.combat
+          ? 'GEFECHT · NEUES ZIEL MIT ANGREIFEN BESTÄTIGEN'
+          : 'SCHIFF · ' + selectedNpc.phase.toUpperCase();
     oreBar.style.width = '100%';
     shortScanButton.hidden = true;
     mineButton.hidden = true;
-    attackButton.hidden = model.combat !== null;
+    attackButton.hidden = false;
     miningResourceSelector.update(model, true, false);
     return;
   }
@@ -298,4 +302,11 @@ export function updateLocalOverlay(context: LocalOverlayContext): void {
   status.textContent = statusText;
 
   renderLocalSelection(context, eventActive, miningActive);
+  placeAttackTargetButton(
+    controls.attackButton,
+    controls.card,
+    combatTactics,
+    model.combat !== null,
+    model.npcShips.some((npc) => npc.isSelected)
+  );
 }

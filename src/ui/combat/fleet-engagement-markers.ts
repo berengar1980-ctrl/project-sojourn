@@ -10,7 +10,7 @@ import { paintFleetShipAnnotations } from './fleet-native-ship-annotations';
 export interface FleetShipBadge {
   readonly id: string;
   readonly label: string;
-  readonly role: 'duel' | 'support';
+  readonly role: 'duel' | 'support' | 'linked';
 }
 
 /** A primary pair shares D1...D5. Additional/reassigned actors get +1...+5. */
@@ -62,10 +62,14 @@ export function paintFleetEngagementLines(
     const start = geometry(a).center;
     const end = geometry(b).center;
     context.beginPath();
-    context.setLineDash(link.role === 'support' ? [5, 7] : []);
-    context.lineWidth = link.role === 'support' ? 1.6 : 1.1;
+    context.setLineDash(link.role === 'duel' ? [] : link.role === 'linked' ? [8, 5] : [5, 7]);
+    context.lineWidth = link.role === 'duel' ? 1.1 : 1.8;
     context.strokeStyle =
-      link.role === 'support' ? 'rgba(255,190,86,0.66)' : 'rgba(122,207,227,0.38)';
+      link.role === 'linked'
+        ? 'rgba(255,76,76,0.92)'
+        : link.role === 'support'
+          ? 'rgba(255,190,86,0.66)'
+          : 'rgba(122,207,227,0.38)';
     context.moveTo(start.x, start.y);
     context.lineTo(end.x, end.y);
     context.stroke();
@@ -98,11 +102,13 @@ export function paintFleetShipBadges(
     const tagWidth = 33;
     const tagHeight = 23;
     context.fillStyle = 'rgba(7,19,26,0.94)';
-    context.strokeStyle = badge.role === 'support' ? '#f2bc6a' : '#83d6e7';
+    context.strokeStyle =
+      badge.role === 'linked' ? '#ff5d5d' : badge.role === 'support' ? '#f2bc6a' : '#83d6e7';
     context.lineWidth = 1.7;
     context.fillRect(x - tagWidth / 2, y - tagHeight / 2, tagWidth, tagHeight);
     context.strokeRect(x - tagWidth / 2, y - tagHeight / 2, tagWidth, tagHeight);
-    context.fillStyle = badge.role === 'support' ? '#ffdc9d' : '#e4f9ff';
+    context.fillStyle =
+      badge.role === 'linked' ? '#ffb5b5' : badge.role === 'support' ? '#ffdc9d' : '#e4f9ff';
     context.fillText(badge.label, x, y + 0.5);
   }
   context.restore();

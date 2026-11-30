@@ -18,6 +18,10 @@ import { bindSalvageSpaceInput } from './salvage-space-input';
 
 import { SalvageSpaceRenderer } from './salvage-space-renderer';
 import { createEmbeddedCombatDisplay } from '../combat/embedded-combat-hud';
+import {
+  bindAttackSelectedShip,
+  placeAttackTargetButton,
+} from '../combat/fleet-attack-target-action';
 
 import {
   type SalvageControls,
@@ -105,14 +109,17 @@ function showSalvageNpc(model: SalvageSpaceViewModel, ui: SalvageControls, npc: 
   const kind = ui.card.querySelector<HTMLElement>('.local-selection-kind');
   if (kind) kind.textContent = 'SCHIFF';
   ui.name.textContent = npc.name;
-  ui.meta.textContent = model.combat
-    ? 'GEFECHT · SCHILD ' +
-      Math.round(model.combat.defender.shieldHp) +
-      ' · HÜLLE ' +
-      Math.round(model.combat.defender.hullHp)
-    : 'SCHIFF · ' + npc.phase.toUpperCase();
+  ui.meta.textContent =
+    model.combat && npc.id === model.combat.defender.id
+      ? 'GEFECHT · SCHILD ' +
+        Math.round(model.combat.defender.shieldHp) +
+        ' · HÜLLE ' +
+        Math.round(model.combat.defender.hullHp)
+      : model.combat
+        ? 'GEFECHT · NEUES ZIEL MIT ANGREIFEN BESTÄTIGEN'
+        : 'SCHIFF · ' + npc.phase.toUpperCase();
   ui.integrity.style.width = '100%';
-  ui.attackButton.hidden = model.combat !== null;
+  ui.attackButton.hidden = false;
 }
 
 function showSalvageContactHint(model: SalvageSpaceViewModel, ui: SalvageControls): void {
@@ -286,9 +293,7 @@ function bindSalvagePanelActions(
     onSelectWreck: (id) => {
       if (!getModel().combat) options.onSelectWreck(id);
     },
-    onSelectNpc: (id) => {
-      if (!getModel().combat) options.onSelectNpc(id);
-    },
+    onSelectNpc: options.onSelectNpc,
     onNavigate: (x, y) => {
       if (!getModel().combat) options.onNavigate({ x, y });
     },
@@ -336,10 +341,11 @@ function bindSalvagePanelActions(
       options.onBoardWreck?.(wreck.id);
     }
   });
-  ui.attackButton.addEventListener('click', () => {
-    const selected = getModel().npcShips.find((entry) => entry.isSelected);
-    if (selected) options.onAttackNpc(selected.id);
-  });
+  bindAttackSelectedShip(
+    ui.attackButton,
+    () => getModel().npcShips.find((entry) => entry.isSelected)?.id ?? null,
+    options.onAttackNpc
+  );
   ui.combatTactics.addEventListener('click', (event) => {
     const grapple = (event.target as HTMLElement).closest('[data-grapple]');
     if (grapple) {
@@ -430,6 +436,13 @@ export function createSalvageSpacePanel(options: SalvageSpacePanelOptions): Salv
     updateCombatGrappleButton(ui.combatTactics, model.combat);
     renderSelection(model, ui);
     const npcSelected = model.npcShips.some((entry) => entry.isSelected);
+    placeAttackTargetButton(
+      ui.attackButton,
+      ui.card,
+      ui.combatTactics,
+      model.combat !== null,
+      npcSelected
+    );
     workSelector.update(model, !npcSelected);
     if (npcSelected) ui.sectorEventContainer.hidden = true;
     trackRecovery(model);

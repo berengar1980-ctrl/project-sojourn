@@ -1,6 +1,7 @@
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { centerLocalFieldCamera } from '../map/local-field-camera-centering';
 import { FleetNativeCombatRenderer } from '../combat/fleet-native-combat-renderer';
+import { pickCombatMapNpcTarget } from '../combat/combat-map-target-picking';
 import { pickNearestHitArea } from './salvage-hit-test';
 import {
   drawRoundedRoute,
@@ -92,7 +93,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
               active.add(duel.defender.id);
             }
             for (const duel of this.model.fleet?.supporters ?? []) active.add(duel.attacker.id);
-            this.drawNpcShips(width, height, timeSeconds, active);
+            this.npcHitAreas = this.drawNpcShips(width, height, timeSeconds, active);
           },
           this.camera.combat,
           (width, height, time) => this.drawField(width, height, time)
@@ -155,7 +156,13 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     return this.camera.screenToWorld({ x, y }, rect.width, rect.height);
   }
   pickNpc(x: number, y: number): string | null {
-    return pickNearestHitArea(this.npcHitAreas, x, y);
+    return pickCombatMapNpcTarget(
+      this.sharedCombatActive ? this.sharedCombatRenderer : null,
+      this.model.combat?.attacker.id ?? null,
+      x,
+      y,
+      () => pickNearestHitArea(this.npcHitAreas, x, y)
+    );
   }
   pickWreck(x: number, y: number): string | null {
     return pickNearestHitArea(this.hitAreas, x, y);

@@ -42,6 +42,10 @@ import {
   restorePlayerFleet,
 } from './star-map-engagement-fleet-resolution';
 import { distance, engagementRange, pairKey } from './npc-engagement-geometry';
+import {
+  attackExistingPlayerFleetTarget,
+  attackPlayerFleetNpc,
+} from './star-map-engagement-player-attack';
 
 const PLAYER_ID = 'player';
 
@@ -325,9 +329,11 @@ function engageNpc(
   arena?: StrategicCombatArenaOptions,
   playerInitiated = true
 ): boolean {
-  if (runtime.playerCombat || runtime.options.isPlayerInCampaignSystem?.()) return false;
   const target = engagementNpc(runtime, npcId);
   if (!target || target.hullHp <= 0) return false;
+  if (runtime.playerCombat)
+    return Boolean(playerInitiated && arena && attackPlayerFleetNpc(runtime, target, arena));
+  if (runtime.options.isPlayerInCampaignSystem?.()) return false;
   if (target.combatMovement?.mode === 'engaged')
     return Boolean(playerInitiated && arena && joinBackgroundCombat(runtime, target, arena));
   if (playerInitiated) runtime.options.onPlayerAttack?.(target);
@@ -438,6 +444,7 @@ export function createStarMapEngagementService(
     tick: (deltaSeconds) => tickEngagements(runtime, deltaSeconds),
     activePlayerCombat: () => runtime.playerCombat,
     activePlayerFleet: () => runtime.playerFleet?.fleet ?? null,
+    attackActiveFleetTarget: (npcId) => attackExistingPlayerFleetTarget(runtime, npcId),
     escapedFieldShipIds: () =>
       new Set([
         ...(runtime.playerFleet?.fleet.getSnapshot().escapedShipIds ?? []),

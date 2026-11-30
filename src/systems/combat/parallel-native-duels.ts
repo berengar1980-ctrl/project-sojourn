@@ -1,5 +1,5 @@
 import { boundedSimulationStep, COMBAT_STEP_SECONDS } from '../../core/simulation-step';
-import { clearCombatSpawn, fleetArrivalPosition } from './combat-field-spawns';
+import { clearCombatSpawn } from './combat-field-spawns';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
 import {
   defaultFleetHostility,
@@ -7,6 +7,8 @@ import {
   type FleetHostility,
 } from './native-fleet-hostility';
 import { createStrategicCombatService } from './strategic-combat-service';
+import { createNativeFleetPlayerTargeting } from './native-fleet-player-targeting';
+import { joinNativeFleetShip } from './native-fleet-join';
 import { buildCombatArena } from './strategic-combat-arena';
 import { NativeFleetBoarding } from './native-fleet-boarding';
 import { advanceNativeFleetFrame, escapedNativeFleetShips } from './native-fleet-advance';
@@ -21,22 +23,13 @@ import type {
   CombatPoint,
   MutableCombatant,
   StrategicCombatArenaOptions,
-  StrategicCombatantSetup,
   StrategicCombatSnapshot,
   StrategicCombatObstacle,
   CombatVisualAsteroid,
 } from './strategic-combat-types';
 import type { StrategicCombatService } from './strategic-combat-service-types';
-
-export interface NativeDuelShip {
-  readonly id: string;
-  readonly team: string;
-  readonly setup: StrategicCombatantSetup;
-  /** Existing world-space pose when a ship hands off to native combat. */
-  readonly position?: CombatPoint;
-  readonly velocity?: CombatPoint;
-  readonly headingRadians?: number;
-}
+import type { NativeDuelShip } from './native-fleet-ship-types';
+export type { NativeDuelShip } from './native-fleet-ship-types';
 export interface ParallelNativeDuelSnapshot {
   readonly duels: readonly StrategicCombatSnapshot[];
   /** One-sided original 1vs1 AI participants; defender is a shared live ship. */
@@ -44,7 +37,7 @@ export interface ParallelNativeDuelSnapshot {
   readonly elapsedSeconds: number;
   readonly finished: boolean;
   readonly escapedShipIds: readonly string[];
-  /** A duel draws one solid link; a single-driver reinforcement draws a dashed link. */
+  /** A duel draws one solid link; support is dashed; temporary player links are red. */
   readonly engagements: readonly NativeFleetEngagement[];
 }
 export interface ParallelNativeDuels {
@@ -56,6 +49,15 @@ export interface ParallelNativeDuels {
   setBystanders(ships: readonly StrategicCombatBystander[]): void;
   /** Bring an existing campaign or test ship into the live battle exactly once. */
   addShip(ship: NativeDuelShip, conflictKey?: string, targetId?: string): boolean;
+  /** Enroll a ship directly against the player when the player explicitly attacks it. */
+  addPlayerAttackedShip(ship: NativeDuelShip, playerId: string): boolean;
+  hostileTargets(id: string): readonly string[];
+  getCombatOwner(id: string): {
+    readonly service: StrategicCombatService;
+    readonly side: 'attacker' | 'defender';
+  } | null;
+  /** Change a live player-owned fleet actor's target without cloning its combat state. */
+  selectPlayerTarget(playerId: string, targetId: string): boolean;
   tick(dt: number, beforePrimaryAttackerReplacement?: () => void): ParallelNativeDuelSnapshot;
   advance(dt: number, beforePrimaryAttackerReplacement?: () => void): void;
   isFinished(): boolean;
@@ -221,78 +223,6 @@ function nativeFleetFinished(
   return !hasActiveFleetHostilities(actors, escaped, factions, hostility);
 }
 
-interface NativeFleetJoinContext {
-  readonly services: StrategicCombatService[];
-  readonly supporters: StrategicCombatService[];
-  readonly actors: MutableCombatant[];
-  readonly drivers: NativeFleetDriver[];
-  readonly teams: Map<string, string>;
-  readonly escaped: ReadonlySet<string>;
-  readonly radii: Map<string, number>;
-  readonly bystanders: readonly StrategicCombatBystander[];
-  readonly arena: StrategicCombatArenaOptions;
-  readonly obstacleSet: () => StrategicCombatObstacle[];
-  readonly seed: number;
-  readonly hostility: FleetHostility;
-}
-
-function joinNativeFleetShip(
-  context: NativeFleetJoinContext,
-  ship: NativeDuelShip,
-  conflictKey?: string,
-  targetId?: string
-): boolean {
-  const { actors, teams, hostility, escaped, arena, seed, obstacleSet } = context;
-  const id = ship.setup.id;
-  if (actors.some((actor) => actor.setup.id === id)) return false;
-  const affiliation = conflictKey ?? ship.team;
-  const target = actors
-    .filter(
-      (actor) =>
-        (!targetId || actor.setup.id === targetId) &&
-        actor.hullHp > 0 &&
-        !escaped.has(actor.setup.id) &&
-        (hostility(affiliation, teams.get(actor.setup.id)!) ||
-          hostility(teams.get(actor.setup.id)!, affiliation))
-    )
-    .sort((a, b) => {
-      const position = ship.position;
-      const range = position
-        ? Math.hypot(a.position.x - position.x, a.position.y - position.y) -
-          Math.hypot(b.position.x - position.x, b.position.y - position.y)
-        : 0;
-      return range || a.setup.id.localeCompare(b.setup.id);
-    })[0];
-  if (!target) return false;
-  const shipIndex = actors.length;
-  const position = fleetArrivalPosition(context, ship.position);
-  if (!position) return false;
-  const support = createStrategicCombatService(
-    ship.setup,
-    target.setup,
-    seed + shipIndex,
-    pairFields(
-      arena,
-      obstacleSet(),
-      ship,
-      { id: target.setup.id, team: teams.get(target.setup.id)!, setup: target.setup },
-      position,
-      target.position
-    ),
-    undefined,
-    true,
-    target
-  );
-  const newActor = nativeActor(support, 'attacker');
-  context.supporters.push(support);
-  context.services.push(support);
-  actors.push(newActor);
-  context.drivers.push('attacker');
-  teams.set(id, affiliation);
-  context.radii.set(id, nativeFootprintRadius(newActor));
-  return true;
-}
-
 // The shared frame coordinator keeps its mutable world and AI-owner maps together.
 // eslint-disable-next-line max-lines-per-function
 export function createParallelNativeDuels(
@@ -392,7 +322,12 @@ export function createParallelNativeDuels(
     const duels = pairs.map(visibleState);
     const additional = supporters.map(visibleState);
     const states = [...duels, ...additional];
-    const engagements = activeNativeFleetEngagements(states, drivers, pairs.length, escaped);
+    const engagements = activeNativeFleetEngagements(states, drivers, pairs.length, escaped).map(
+      (link) =>
+        playerTargeting.isRedLink(link.sourceId, link.targetId)
+          ? { ...link, role: 'linked' as const }
+          : link
+    );
     cachedSnapshot = {
       duels,
       supporters: additional,
@@ -404,10 +339,26 @@ export function createParallelNativeDuels(
     };
     return cachedSnapshot;
   };
+  const playerTargeting = createNativeFleetPlayerTargeting({
+    services,
+    supporters,
+    actors,
+    actorById,
+    drivers,
+    teams,
+    escaped: escapedRecords,
+    hostility,
+    arena: fleetArena,
+    obstacleSet,
+    seed,
+    isFinished,
+    getEngagements: () => getSnapshot().engagements,
+  });
 
   const advance = (seconds: number, beforePrimaryAttackerReplacement?: () => void): void => {
     if (!Number.isFinite(seconds) || seconds <= 0) return;
     const dt = boundedSimulationStep(seconds, COMBAT_STEP_SECONDS);
+    const previousEngagements = getSnapshot().engagements;
     cachedSnapshot = null;
     if (boarding.active || services.some((service) => !service.getStatus().winner)) elapsed += dt;
     advanceNativeFleetFrame({
@@ -427,6 +378,8 @@ export function createParallelNativeDuels(
       ramContacts,
       boarding,
     });
+    playerTargeting.resolveFreedShips(previousEngagements);
+    playerTargeting.restoreTargetsAfterLoss();
     reassignNativeFleetTargets({
       ...(beforePrimaryAttackerReplacement ? { beforePrimaryAttackerReplacement } : {}),
       services,
@@ -436,38 +389,64 @@ export function createParallelNativeDuels(
       hostility,
       escaped: escapedRecords,
     });
+    playerTargeting.settleLinks();
+    cachedSnapshot = null;
+  };
+
+  const joinShip = (
+    ship: NativeDuelShip,
+    conflictKey: string | undefined,
+    targetId: string | undefined,
+    prepareJoining: boolean
+  ): boolean => {
+    const joining = prepareJoining
+      ? playerTargeting.prepareJoiningShip(ship, conflictKey, targetId)
+      : { targetId, link: null };
+    const joined = joinNativeFleetShip(
+      {
+        services,
+        supporters,
+        actors,
+        drivers,
+        teams,
+        escaped: escapedRecords,
+        radii: radiusById,
+        bystanders,
+        arena: fleetArena,
+        obstacleSet,
+        seed,
+        hostility,
+      },
+      ship,
+      conflictKey,
+      joining.targetId
+    );
+    if (joined) {
+      bystanders = bystanders.filter((entry) => entry.id !== ship.setup.id);
+      const entrant = actors.at(-1)!;
+      actorById.set(ship.id, entrant);
+      playerTargeting.joinedShip(joining.link, entrant);
+      cachedSnapshot = null;
+    }
+    return joined;
   };
 
   return {
     duels: pairs,
     supporters,
     addShip(ship, conflictKey, targetId) {
-      const joined = joinNativeFleetShip(
-        {
-          services,
-          supporters,
-          actors,
-          drivers,
-          teams,
-          escaped: escapedRecords,
-          radii: radiusById,
-          bystanders,
-          arena: fleetArena,
-          obstacleSet,
-          seed,
-          hostility,
-        },
-        ship,
-        conflictKey,
-        targetId
-      );
-      if (joined) {
-        bystanders = bystanders.filter((entry) => entry.id !== ship.setup.id);
-        actorById.set(ship.id, actors.at(-1)!);
-        cachedSnapshot = null;
-      }
-      return joined;
+      return joinShip(ship, conflictKey, targetId, true);
     },
+    addPlayerAttackedShip(ship, playerId) {
+      return joinShip(ship, ship.setup.id, playerId, false);
+    },
+    selectPlayerTarget(playerId, targetId) {
+      const selected = playerTargeting.selectPlayerTarget(playerId, targetId);
+      if (selected) cachedSnapshot = null;
+      return selected;
+    },
+    hostileTargets: playerTargeting.hostileTargets,
+    getCombatOwner: playerTargeting.getCombatOwner,
     getActor: (id) => actorById.get(id) ?? null,
     fieldActors: () => actors,
     setBystanders(contacts) {

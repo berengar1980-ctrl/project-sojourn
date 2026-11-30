@@ -28,6 +28,7 @@ import {
 
 import { updateLocalOverlay } from './local-space-panel-view';
 import { showLocalCombatWreckSelection } from './local-combat-wreck-selection';
+import { bindAttackSelectedShip } from '../combat/fleet-attack-target-action';
 
 export interface LocalSpacePanel {
   update(model: LocalSpaceViewModel): void;
@@ -154,9 +155,7 @@ function combatAwareLocalOptions(
     onSelectAsteroid: (id) => {
       if (!isCombat()) options.onSelectAsteroid(id);
     },
-    onSelectNpc: (id) => {
-      if (!isCombat()) options.onSelectNpc(id);
-    },
+    onSelectNpc: (id) => options.onSelectNpc(id),
     onNavigate: (target) => (isCombat() ? Promise.resolve(false) : options.onNavigate(target)),
   };
 }
@@ -249,10 +248,11 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
   bindShortScanPlanning(shortScanButton, options, systemLog, updateOverlay);
   bindLongScanButton(longScanButton, () => model, options, systemLog, updateOverlay);
   bindScanDataToggle(scanLabelsButton, (visible) => renderer.setScanLabelsVisible(visible));
-  attackButton.addEventListener('click', () => {
-    const selected = model.npcShips.find((npc) => npc.isSelected);
-    if (selected) options.onAttackNpc(selected.id);
-  });
+  bindAttackSelectedShip(
+    attackButton,
+    () => model.npcShips.find((npc) => npc.isSelected)?.id ?? null,
+    options.onAttackNpc
+  );
   bindCombatTactics(combatTactics, options);
   cancelButton.addEventListener('click', options.onCancelMining);
   backButton.addEventListener('click', options.onReturnToStarMap);

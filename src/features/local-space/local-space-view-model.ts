@@ -226,18 +226,15 @@ export function createLocalSpaceViewModel(
       spriteAspectRatio: ship.sprite.widthPx / ship.sprite.heightPx,
       hardpoints: ship.sprite.hardpoints,
     },
-    npcShips: npcShips.map((npc) => {
-      if (combat?.defender.id === npc.id) {
-        return {
-          ...npc,
-          position: combat.defender.position,
-          headingRadians: combat.defender.headingRadians,
-          speed: combat.defender.speed,
-          isSelected: true,
-        };
-      }
-      return { ...npc, isSelected: npc.id === selectedNpcId };
-    }),
+    npcShips: npcShips.map((npc) => ({
+      ...npc,
+      ...(combat?.defender.id === npc.id && {
+        position: combat.defender.position,
+        headingRadians: combat.defender.headingRadians,
+        speed: combat.defender.speed,
+      }),
+      isSelected: npc.id === (selectedNpcId ?? combat?.defender.id ?? null),
+    })),
     asteroids,
     chunks: snapshot.instance.chunks.map(mapChunk),
     selectedAsteroid,
