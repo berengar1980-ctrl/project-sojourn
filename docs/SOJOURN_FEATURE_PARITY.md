@@ -88,6 +88,8 @@ Automatisiert wird das durch `scripts/check-feature-parity.cjs` und `tests/quali
 
 ## Review-Log (PR #311: Märkte; PR #312: Ressourcen-Pools; keine Statusänderung)
 
+- 2026-11-30 · PR #420 – Gefahrennebel an festen Locations: `map.curated_progression_regions` und `map.player_relative_danger_overlay` geprüft; **keine Statusänderung** der 241 Voidbound-Feature-IDs. Die rein visuelle Korrektur nutzt die bestehende organische Nebeldichte und die feste Gefahrenstufe sowie Symbolgröße sämtlicher 56 Orte. Weiche Übergänge und Farbpalette bleiben erhalten. Die feste Gefahrengeometrie, Routenplanung, NPC-Logik, Wirtschaftsmechanik und Career-Save-Daten bleiben unverändert. Der Regressionstest prüft die Farbe an allen festen Orten einschließlich ihrer Symbolränder. Beide Paritäts-IDs bleiben teilweise umgesetzt.
+
 - Physischer Ressourcenkreislauf: optionale persistente Bestands- und Puffertransaktionen als Grundlage; Weltintegration noch offen. Keine Statusänderung.
 
 - Wracks zerstörter Schiffe bleiben für Spieler und NPCs ohne Konzession bergbar. Keine Statusänderung.
