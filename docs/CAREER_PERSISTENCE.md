@@ -969,3 +969,13 @@ Speichern während Gefechten bleibt gesperrt.
 
 Der Frachtnotruf hält vorhandene NPCs über die normale isManaged-Policy bis zum
 Ende des dreitägigen Angebots fest. Die NPC-Auswahl wird nicht erneut gewürfelt.
+
+## Gemeinsame Routenfolge und Festkörperkontakt, 2026-11-30
+
+NPC-Feldrouten verwenden den bestehenden Autopiloten samt dessen
+Wegpunktfortschritt. Neue Routen enthalten den Startpunkt im bestehenden
+`points`-Array; ältere Routen mit Index 0 bleiben lesbar. Die Combat-
+Routenherkunft ist flüchtige Navigationssteuerung und kein neues Save-Feld.
+Hindernisradius und Driftgeschwindigkeit werden aus vorhandenen Körperdaten
+abgeleitet. Kontaktimpulse ändern die bereits checkpointeten Posen. Keine
+Änderung der Career-Save-Version oder ein zusätzlicher Zustandsbesitzer.

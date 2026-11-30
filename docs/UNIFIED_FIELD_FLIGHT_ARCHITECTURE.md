@@ -1140,3 +1140,29 @@ Treffer zulässt; die Waffensteuerung dreht das Schiff dafür nicht zum Gegner.
 Asteroiden-/Wrackwürfe bleiben auf den bestehenden industriellen
 Traktor-Rollencheck beschränkt und setzen weiterhin vollständig abgesenkte
 Schilde voraus. Es gibt keinen Schild-Absenkbefehl für den Wurf.
+
+#### Wiederaufnahme F02–F04, 2026-11-30: Kreisflug und Großkörperkontakte
+
+Basis `eb305511` (Main nach #418), Branch
+`fix/shared-field-route-following-and-contacts`. Der Fix vom 29.11. aus
+`d8b102e0` wird wiederverwendet: Der lokale Autopilot besitzt die gemeinsame
+zivile Routenbewegung; `moveFieldShip` delegiert nach seiner Auftrags- und
+Verkehrsentscheidung an diesen Pfad. Combat verwendet dieselbe
+Wegpunktfortschrittsgeometrie und den gemeinsamen Punktplaner mit begrenztem
+Suchbudget. Der bisherige Patrol-Algorithmus verbleibt als Suchverfahren im
+gemeinsamen Planer, nicht als separater Drohnen-Flugregler. Der zusätzliche
+Drohnen-Segmentcheck ist entfernt. Mining, Bergung, Piraten und Drohnen
+übergeben über denselben Adapter physischen Radius und Drift; fehlende
+Geschwindigkeit bedeutet ein stationäres Hindernis. Drohnen-Festkörperkontakte
+verwenden die vorhandene Schild-Asteroiden-Auflösung; die Rückprallregel
+für routenblockierende Körper nutzt 0,10 ohne zusätzlichen Energiebonus.
+Kleine nichtblockierende Trümmer behalten ihre bisherigen Parameter.
+Kampf-Taktik, Crew-Erkennung und Schiffspaar-Autorität bleiben erhalten.
+
+Neue Verhaltensassertionen prüfen statische und driftende Hindernisse,
+durchgängige NPC-Wegpunktfolge und gleiche Impulse an massiven Asteroiden.
+Die vollständige Verhaltensparität aller Karten, historischer Replay,
+Formatierung, Lint, Typecheck, Persistenz-/Dependency-Gates und Build sind
+noch nicht geprüft: In dieser Sitzung ist kein lokaler Git-Checkout
+verfügbar. Dieser Stand ist ein unverified Implementierungsentwurf, keine
+erneute Abnahme der Pakete. Keine Änderung an Main; kein Merge ohne Freigabe.

@@ -2429,3 +2429,14 @@ NPC-Fracht und Spielerfracht, liefern am Zielmarkt ab und werten Veylan/Mercator
 über das bestehende Rufregister. Teilverkauf der reservierten Auftragsmenge ist
 irreversibler Diebstahl. Kein zusätzlicher Ressourcenpool und keine Änderung
 historischer Voidbound-Paritätswerte.
+
+## Review-Log (2026-11-30): gemeinsame Kursfolge und Großkörperkontakte
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. NPC-
+Feldbewegung verwendet den bestehenden lokalen Autopiloten; Patrol und
+Combat nutzen die gemeinsame Punktroutenplanung mit begrenztem Suchbudget.
+Asteroiden- und Wrackhindernisse tragen den physischen Radius und die reale
+Drift. Große routenblockierende Körper bekommen bei passiven Schildkontakten
+keinen zusätzlichen Energiebonus; Drohnen nutzen dieselbe Schildauflösung.
+Taktische Zielwahl, zivile Vorfahrt, Sensorik und Arbeitsregeln bleiben
+separate Auftrags-Policies. Abnahme und Replay-Prüfung stehen aus.
