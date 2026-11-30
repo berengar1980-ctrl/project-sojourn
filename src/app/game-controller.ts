@@ -254,6 +254,22 @@ function mountControllerMining(
       context.engagements.activePlayerCombat()?.setTactic('attacker', tactic);
       state.panels.local?.update(controllerLocalModel(context));
     },
+    getPlayerTargets: () => {
+      const fleet = context.engagements.activePlayerFleet?.();
+      return (
+        fleet
+          ?.hostileTargets('player')
+          .map((id) => fleet.getActor(id))
+          .filter((actor): actor is NonNullable<typeof actor> => actor !== null)
+          .map((actor) => ({ id: actor.setup.id, name: actor.setup.name })) ?? []
+      );
+    },
+    onSelectTarget: (targetId) => {
+      const selected =
+        context.engagements.activePlayerFleet?.()?.selectPlayerTarget('player', targetId) ?? false;
+      if (selected) state.panels.local?.update(controllerLocalModel(context));
+      return selected;
+    },
   });
   mountControllerSwitcher(context);
 }

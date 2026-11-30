@@ -2851,6 +2851,10 @@ body {
   letter-spacing: 0.1em;
 }
 
+.combat-target-select[hidden] {
+  display: none;
+}
+
 .combat-target-select select {
   max-width: min(220px, 40vw);
   border: 0;

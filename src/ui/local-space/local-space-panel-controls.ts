@@ -18,6 +18,8 @@ export interface LocalSpacePanelOptions {
   readonly onAttackNpc: (id: string) => void;
   readonly onCombatTactic: (tactic: CombatTactic) => void;
   readonly onCombatGrapple: () => void;
+  readonly getPlayerTargets?: () => readonly { readonly id: string; readonly name: string }[];
+  readonly onSelectTarget?: (targetId: string) => boolean;
   readonly onNavigate: (target: WorldPoint) => Promise<'safe' | 'risk' | false>;
   readonly log: SystemLogService;
   readonly onStartMining: () => Promise<void>;
@@ -71,6 +73,8 @@ export function createLocalSpaceShell(options: LocalSpacePanelOptions): HTMLElem
     '<canvas class="local-space-canvas" aria-label="Lokales Abbaugebiet"></canvas>',
     localOperationsHeader('MINING // LOKALER EINSATZ', options.model.title),
     '<div class="local-combat-tactics combat-tactics" hidden>',
+    '<label class="combat-target-select" hidden>ZIEL',
+    '<select data-combat-target aria-label="Hauptangriffsziel"></select></label>',
     '<button type="button" data-tactic="fight">KAMPF</button>',
     '<button type="button" data-tactic="kite">DISTANZ</button>',
     '<button type="button" data-tactic="minefield">MINEN</button>',

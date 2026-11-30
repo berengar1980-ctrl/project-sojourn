@@ -34,6 +34,8 @@ export function renderPlayerTargets(
     .join('');
   if (targetSelect.innerHTML !== optionsHtml) targetSelect.innerHTML = optionsHtml;
   targetSelect.disabled = targets.length === 0;
+  const control = targetSelect.closest<HTMLElement>('.combat-target-select');
+  if (control) control.hidden = targets.length < 2;
   if (targets.some((target) => target.id === selected)) targetSelect.value = selected;
 }
 

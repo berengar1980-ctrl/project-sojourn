@@ -28,6 +28,7 @@ import {
 
 import { updateLocalOverlay } from './local-space-panel-view';
 import { showLocalCombatWreckSelection } from './local-combat-wreck-selection';
+import { bindTargetSelector, renderPlayerTargets } from '../combat/fleet-player-target-selector';
 
 export interface LocalSpacePanel {
   update(model: LocalSpaceViewModel): void;
@@ -219,6 +220,9 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
 
   const updateOverlay = (): void => {
     measurePerformance('scene.local.hud', () => display.update(model.combat));
+    const targetSelect = combatTactics.querySelector<HTMLSelectElement>('[data-combat-target]');
+    if (targetSelect && options.getPlayerTargets)
+      renderPlayerTargets(targetSelect, options.getPlayerTargets());
     updateLocalOverlay({
       model,
       controls,
@@ -254,6 +258,7 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
     if (selected) options.onAttackNpc(selected.id);
   });
   bindCombatTactics(combatTactics, options);
+  bindTargetSelector(combatTactics, options, updateOverlay);
   cancelButton.addEventListener('click', options.onCancelMining);
   backButton.addEventListener('click', options.onReturnToStarMap);
   updateOverlay();
