@@ -203,6 +203,7 @@ function refreshDuelTraffic(
       shipId: actor.setup.shipId,
       position: actor.position,
       headingRadians: actor.headingRadians,
+      velocity: actor.velocity,
     }));
   const blockers = frame.allObstacles[index]!;
   blockers.length = 0;
@@ -214,6 +215,7 @@ function refreshDuelTraffic(
       id: 'ship:' + ship.id,
       position: ship.position,
       radius: frame.radiusById.get(ship.id) ?? 35,
+      velocity: ship.velocity,
     }))
   );
   service.setBystanders([...others, ...traffic.neutral]);

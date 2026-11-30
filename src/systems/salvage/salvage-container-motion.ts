@@ -166,14 +166,9 @@ export function resolveSalvageShieldContacts(
   lengthMeters: number
 ): ShieldCollisionImpact[] {
   const world = getPhysics(field);
-  const heading = ship.headingRadians;
   const shield = createShieldWorldGeometry(hardpoints, lengthMeters);
   const { mass } = shipContactMassProperties(lengthMeters, shield);
-  const velocity = {
-    x: Math.cos(heading) * ship.speed,
-    y: Math.sin(heading) * ship.speed,
-  };
-  const collisions = resolveShieldCollisions(ship, velocity, world.bodies, shield, mass);
+  const collisions = resolveShieldCollisions(ship, ship.velocity, world.bodies, shield, mass);
   syncBodyPositions(world, 0);
   return collisions;
 }

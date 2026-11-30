@@ -1,9 +1,7 @@
 import type { SectorNpcState } from '../../core/npc-types';
-import { resolveShipFieldDebrisContacts } from '../local-space/field-debris-contact';
-import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
+import { resolveShipFieldBodyContacts } from '../local-space/field-debris-contact';
 import {
   resolveShipShieldCollisions,
-  resolveShipShieldObstacleCollisions,
   type LocalShieldShipBody,
 } from '../local-space/ship-shield-collision';
 import { getShipDefinition } from '../ships';
@@ -37,17 +35,11 @@ export function resolveMinerCollisions(
   }
   resolveShipShieldCollisions(bodies);
   const rocks = options.getAsteroids();
-  // The route planner ignores movable debris on purpose. Give it the same
-  // physical displacement response as the patrol drone, rather than pushing
-  // miners backwards each frame and making their routes impassable.
+  // Real rocks and debris use reciprocal mass-aware contact, not a fixed wall.
   for (const body of bodies) {
     if (body.id === 'player') continue;
     const miner = ships.find((ship) => ship.npcId === body.id);
     if (!miner) continue;
-    resolveShipFieldDebrisContacts(body.ship, miner, rocks);
+    resolveShipFieldBodyContacts(body.ship, miner, rocks);
   }
-  resolveShipShieldObstacleCollisions(
-    bodies.filter((body) => body.id !== 'player'),
-    solidFieldRockObstacles(rocks)
-  );
 }

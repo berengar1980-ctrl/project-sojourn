@@ -101,6 +101,7 @@ function makeRoute(
       continue;
     const planning = trafficPlanningObstacles(candidate, obstacles, clearance);
     if (trafficDestinationOccupied(candidate, planning, clearance)) continue;
+    const planningIds = new Set(planning.map((body) => body.id));
     const predictionSeconds = goal.predictionSeconds ?? 0;
     if (
       planning.every(
@@ -113,7 +114,7 @@ function makeRoute(
     const planned = planPointRoute({
       start: local(start),
       target: destination,
-      asteroids: rocks.filter((rock) => planning.some((body) => body.id === rock.id)),
+      asteroids: rocks.filter((rock) => planningIds.has(rock.id)),
       clearance,
       predictionSeconds,
       width,
@@ -147,8 +148,29 @@ export function fieldRouteTarget(
   goal: RouteGoalOptions = {}
 ): WorldPoint | null {
   const planning = trafficPlanningObstacles(target, obstacles, clearance);
-  const saved = ship.routeState;
+  let saved = ship.routeState;
   const capture = routeWaypointCaptureRadius(ship.speed);
+  // A moving target can update the final leg without discarding a valid detour.
+  if (saved && routeGoalMoved(saved.target, target) && !goal.radius) {
+    const last = saved.points.length - 1;
+    const before = saved.index === last ? ship.position : saved.points[last - 1]!;
+    if (
+      last > 0 &&
+      !trafficDestinationOccupied(target, planning, clearance) &&
+      planning.every(
+        (rock) =>
+          !blocked(before, target, rock, clearance) &&
+          !blocked(before, target, rock, clearance, goal.predictionSeconds)
+      )
+    ) {
+      saved = {
+        target: { ...target },
+        points: [...saved.points.slice(0, last), { ...target }],
+        index: saved.index,
+      };
+      ship.routeState = saved;
+    }
+  }
   if (saved) {
     while (
       saved.index < saved.points.length - 1 &&

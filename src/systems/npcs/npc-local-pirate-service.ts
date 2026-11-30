@@ -1,12 +1,11 @@
 import { pirateGroupMark } from '../../core/pirate-ports';
 import {
-  resolvePirateCollisions,
   separateCoincidentSpawn,
   type PirateRuntime,
   standalonePirateObstacles,
 } from './npc-local-pirate-geometry';
 import { DRONE_PATROL_SPEED, isSecurityDrone } from '../../core/security-drone';
-import { resolveShipFieldDebrisContacts } from '../local-space/field-debris-contact';
+import { resolveShipFieldBodyContacts } from '../local-space/field-debris-contact';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { droneSeesTarget, securityPirateApproach } from '../operations/asteroid-security-drone';
 import { seededLocalGate } from '../../core/local-space-exit';
@@ -17,7 +16,6 @@ import type { WorldPoint } from '../../core/world-types';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import { getShipDefinition } from '../ships';
 import {
-  resolveShipShieldObstacleCollisions,
   resolveShipShieldCollisions,
   type LocalShieldShipBody,
   type ShipShieldCollision,
@@ -274,12 +272,6 @@ export class LocalPirateTraffic {
         localNpcFlightPerformance(npc, speed),
         shipFlightBounds(this.width, this.height)
       );
-      pirate.position = resolvePirateCollisions(
-        pirate.position,
-        asteroids,
-        this.width,
-        this.height
-      );
     }
   }
 
@@ -452,7 +444,6 @@ export class LocalPirateTraffic {
         const pirate = this.ships.get(id);
         if (!pirate || !pirateIds.has(id)) continue;
         delete pirate.routeState;
-        pirate.velocity = { x: 0, y: 0 };
         pirate.position = {
           x: Math.max(0, Math.min(this.width, pirate.position.x)),
           y: Math.max(0, Math.min(this.height, pirate.position.y)),
@@ -461,9 +452,8 @@ export class LocalPirateTraffic {
     }
     for (const body of pirates) {
       const traffic = this.ships.get(body.id)!;
-      resolveShipFieldDebrisContacts(body.ship, traffic, rocks);
+      resolveShipFieldBodyContacts(body.ship, traffic, rocks);
     }
-    resolveShipShieldObstacleCollisions(pirates, solidFieldRockObstacles(rocks));
     return impacts;
   }
 
