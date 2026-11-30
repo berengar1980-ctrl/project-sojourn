@@ -7,7 +7,10 @@ import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import { advanceSalvagePirateResponse } from './game-controller-salvage-pirates';
 import { completeSalvageSectorEvent } from './game-controller-salvage-event-progress';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
-import { createSalvageSecurityDrone, salvageDroneCanSee } from './game-controller-salvage-drone';
+import { createSalvageSecurityDrone } from './game-controller-salvage-drone';
+import { salvageStockId } from '../systems/salvage/salvage-stock-id';
+import { economyResourceById } from '../data/economy/economy-resources';
+import { salvagedComponentAppraisal } from '../systems/ships/ship-component-service';
 import {
   advanceDistressRamming,
   createDistressRammingState,
@@ -120,10 +123,6 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
     getCurrentDay: options.getCurrentDay,
     log: options.log,
     refresh,
-    onUnauthorizedAttempt: (wreckId) => {
-      if (salvageDroneCanSee(context.drone, context.field, service.getSnapshot().ship.position))
-        options.onUnauthorizedSalvage?.(context.field, wreckId);
-    },
   });
   return createSalvageSpacePanel({
     root: options.root,
@@ -352,21 +351,42 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
     runtime.installed,
     runtime.stationSkills.piloting
   );
-  const service = createSalvageLocalSpaceService({
+  const recordPlayerRecovery = (wreckId: string, value: number): void => {
+    const claim = options.wreckClaims.claim(field.id, wreckId, options.getCurrentDay());
+    if (!claim || claim.ownerId === 'player') return;
+    options.onWreckRecovery?.(
+      field,
+      wreckId,
+      'player',
+      value,
+      service.getSnapshot().ship.position,
+      npcSalvage.ships.find((ship) => ship.npcId === claim.ownerId)?.position,
+      context.drone
+    );
+  };
+  const service: SalvageLocalService = createSalvageLocalSpaceService({
     field,
     setup: runtime.salvage,
     crewSkill: runtime.salvageCrewSkill,
     scanAvailable: runtime.scanAvailable,
     sensorModifier: runtime.sensorModifier,
     sensorCrewSkill: runtime.sensorCrewSkill,
-    collect: options.economy.recover,
+    collect(resourceId, requested, capacity, originId, sourceId) {
+      const accepted = options.economy.recover(resourceId, requested, capacity, originId, sourceId);
+      if (accepted > 0) {
+        const wreck = field.wrecks.find((entry) => salvageStockId(field, entry) === sourceId);
+        if (wreck)
+          recordPlayerRecovery(wreck.id, accepted * (economyResourceById(resourceId)?.basePrice ?? 1));
+      }
+      return accepted;
+    },
     onWreckEventResolved: (wreck, result) =>
       options.economy.reconcileWreckEvent?.(field, wreck, result) ?? result,
     collectComponent(type, componentId, sourceWreckId, cargoCapacityTons) {
-      return (
-        options.componentInventory.store(type, componentId, sourceWreckId, cargoCapacityTons) !==
-        null
-      );
+      const stored = options.componentInventory.store(type, componentId, sourceWreckId, cargoCapacityTons);
+      if (!stored) return false;
+      recordPlayerRecovery(sourceWreckId, salvagedComponentAppraisal(type, componentId).sell);
+      return true;
     },
     approachSpeed: flightPerformance.combatSpeed,
     flightPerformance,
@@ -386,12 +406,20 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
     },
   });
   if (options.playerStart) service.syncCombatPose(options.playerStart, 0, { x: 0, y: 0 });
+  const npcSalvage = createNpcSalvageRuntime(
+    {
+      ...options,
+      onClaimRecovery: (...args) => options.onWreckRecovery?.(...args, context.drone),
+    },
+    field,
+    service
+  );
   const context: SalvageSceneRuntime = {
     options,
     runtime,
     field,
     service,
-    npcSalvage: createNpcSalvageRuntime(options, field, service),
+    npcSalvage,
     pirates:
       options.resolvePirateTraffic?.(field) ??
       new LocalPirateTraffic(field.width, field.height, field.seed),

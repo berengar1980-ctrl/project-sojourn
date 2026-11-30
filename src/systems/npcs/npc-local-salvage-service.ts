@@ -1,3 +1,5 @@
+import { economyResourceById } from '../../data/economy/economy-resources';
+import { salvagedComponentAppraisal } from '../ships/ship-component-service';
 import {
   advanceWorkerScan,
   workerCargoFull,
@@ -211,6 +213,11 @@ class LocalSalvageService implements NpcLocalSalvageService {
     salvage.inspectWreck(wreck.id);
     const result = salvage.recoverComponent(wreck.id);
     if (result?.outcome !== 'recovered') return false;
+    this.options.onRecovered?.(
+      npc,
+      wreck,
+      salvagedComponentAppraisal(component.type, component.componentId).sell
+    );
     npc.activityId = 'salvage-component';
     npc.activity = 'Schiffskomponente geborgen';
     return true;
@@ -238,7 +245,14 @@ class LocalSalvageService implements NpcLocalSalvageService {
       requested,
       salvageStockId(this.options.field, wreck)
     );
-    if (accepted > 0) deposit.remainingAmount = Math.max(0, deposit.remainingAmount - accepted);
+    if (accepted > 0) {
+      deposit.remainingAmount = Math.max(0, deposit.remainingAmount - accepted);
+      this.options.onRecovered?.(
+        npc,
+        wreck,
+        accepted * (economyResourceById(deposit.resourceId)?.basePrice ?? 1)
+      );
+    }
 
     if (workerMustExit(npc, accepted)) {
       this.beginExit(ship);

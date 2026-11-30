@@ -110,3 +110,12 @@ recordedOreAndIdempotentBilling();
 console.log(
   'PASS legal claims: player and NPC accounting, proportional theft, repeat-safe evidence'
 );
+
+// Both professions use the same proportional charge and creditor ledger.
+{
+  const f = paymentFixture();
+  assert.equal(f.legal.reportClaimTheft('player-hull', 'player', 'Bergung', 100, 2), null);
+  assert.equal(f.legal.reportClaimTheft('player-hull', 'miner', 'Bergung', 0, 2), null);
+  assert.equal(f.legal.reportClaimTheft('player-hull', 'miner', 'Bergung', 100, 2).amount, 150);
+  assert.equal(f.legal.reportClaimTheft('miner-hull:miner', 'player', 'Mining', 100, 2).amount, 150);
+}

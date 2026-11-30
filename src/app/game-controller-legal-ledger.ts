@@ -33,3 +33,30 @@ export function settleLegalDebt(
     transferCredit(context, transfer.creditorId, transfer.amount);
   return { paid: payment.paid, remainingDebt: context.economy.legal.debt(shipId) };
 }
+
+export function handleNpcClaimFine(
+  context: ControllerRuntimeContext,
+  locationId: string,
+  shipId: string,
+  day: number,
+  dispatch: () => void
+): void {
+  const { economy } = context;
+  const npc = economy.sectorNpcs.npcs.find((entry) => entry.shipId + ':' + entry.id === shipId);
+  if (!npc) return;
+  const legal = economy.legal;
+  if (npc.credits >= legal.debt(shipId) && npc.aggression < 55) {
+    const payment = settleLegalDebt(context, shipId, npc);
+    context.systemLog.write(
+      'SEC-01 > ' + npc.name.toUpperCase() + ' ZAHLT ' + payment.paid + ' CR'
+    );
+    return;
+  }
+  legal.declareWanted(shipId);
+  const report = legal.reportSighting(shipId, locationId, day, 'distress');
+  if (report) {
+    context.systemLog.write('SEC-01 > NOTRUF: ' + npc.name.toUpperCase() + ' ZUR FAHNDUNG');
+    dispatch();
+  }
+}
+

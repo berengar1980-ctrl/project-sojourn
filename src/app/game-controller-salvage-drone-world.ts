@@ -5,6 +5,7 @@ import { permanentSalvageField } from './game-controller-salvage-stocks';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
 import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
+import { reportUnauthorizedWreckSalvage } from './game-controller-salvage-legal-response';
 import { createSalvageSecurityDrone } from './game-controller-salvage-drone';
 import { advanceSalvagePirateResponse } from './game-controller-salvage-pirates';
 import {
@@ -71,6 +72,7 @@ export function careerSalvageDrone(
         economy: context.economy.salvage,
         wreckClaims: context.economy.wreckClaims,
         getCurrentDay: () => context.economy.situations.currentDay,
+        onClaimRecovery: (...args) => reportUnauthorizedWreckSalvage(context, ...args, drone),
       },
       field
     );
