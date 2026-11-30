@@ -58,6 +58,28 @@ function actor(service: StrategicCombatService, side: 'attacker' | 'defender'): 
   return value;
 }
 
+function engagementComponent(
+  startId: string,
+  engagements: readonly NativeFleetEngagement[]
+): Set<string> {
+  const component = new Set([startId]);
+  let expanded = true;
+  while (expanded) {
+    expanded = false;
+    for (const engagement of engagements) {
+      if (component.has(engagement.sourceId) && !component.has(engagement.targetId)) {
+        component.add(engagement.targetId);
+        expanded = true;
+      }
+      if (component.has(engagement.targetId) && !component.has(engagement.sourceId)) {
+        component.add(engagement.sourceId);
+        expanded = true;
+      }
+    }
+  }
+  return component;
+}
+
 // eslint-disable-next-line max-lines-per-function -- one coordinator keeps the shared target graph and its transitions atomic.
 export function createNativeFleetPlayerTargeting(
   context: NativeFleetPlayerTargetingContext
@@ -106,6 +128,15 @@ export function createNativeFleetPlayerTargeting(
     const oldOpponent = actor(playerService, opponentSide);
     if (oldOpponent.hullHp <= 0 || context.escaped.has(oldOpponent.setup.id)) return false;
 
+    const previousEngagements = context.getEngagements();
+    const playerConstellation = engagementComponent(playerId, previousEngagements);
+    const targetWasInPlayerConstellation = playerConstellation.has(targetId);
+    const targetWasExternalSupporter =
+      !targetWasInPlayerConstellation &&
+      previousEngagements.some(
+        (engagement) => engagement.role === 'support' && engagement.sourceId === targetId
+      );
+
     let playerOwnerService: StrategicCombatService;
     if (oldDriver === 'both') {
       if (!playerService.setParallelDriver?.(opponentSide)) return false;
@@ -148,7 +179,8 @@ export function createNativeFleetPlayerTargeting(
     });
     if (targetOwnerIndex >= 0)
       context.services[targetOwnerIndex]?.redirectParallelSupport?.(player);
-    if (!linkedOpponents.has(playerId)) linkedOpponents.set(playerId, oldOpponent.setup.id);
+    if (targetWasExternalSupporter) linkedOpponents.set(playerId, oldOpponent.setup.id);
+    else linkedOpponents.delete(playerId);
     return true;
   };
 
@@ -162,21 +194,7 @@ export function createNativeFleetPlayerTargeting(
     if (!requestedTargetId) return { targetId: requestedTargetId, link };
     const current = context.getEngagements();
     for (const [playerId, opponentId] of linkedOpponents) {
-      const connected = new Set([requestedTargetId]);
-      let changed = true;
-      while (changed) {
-        changed = false;
-        for (const engagement of current) {
-          if (connected.has(engagement.sourceId) && !connected.has(engagement.targetId)) {
-            connected.add(engagement.targetId);
-            changed = true;
-          }
-          if (connected.has(engagement.targetId) && !connected.has(engagement.sourceId)) {
-            connected.add(engagement.sourceId);
-            changed = true;
-          }
-        }
-      }
+      const connected = engagementComponent(requestedTargetId, current);
       const opponentFaction = context.teams.get(opponentId);
       const entrantFaction = conflictKey ?? ship.team;
       if (
@@ -250,21 +268,7 @@ export function createNativeFleetPlayerTargeting(
   // eslint-disable-next-line complexity -- resolving the stored constellation requires several validity guards before atomically pairing drivers.
   const resolveFreedShips = (previous: readonly NativeFleetEngagement[]): void => {
     for (const [playerId, opponentId] of linkedOpponents) {
-      const component = new Set([playerId]);
-      let expanded = true;
-      while (expanded) {
-        expanded = false;
-        for (const link of previous) {
-          if (component.has(link.sourceId) && !component.has(link.targetId)) {
-            component.add(link.targetId);
-            expanded = true;
-          }
-          if (component.has(link.targetId) && !component.has(link.sourceId)) {
-            component.add(link.sourceId);
-            expanded = true;
-          }
-        }
-      }
+      const component = engagementComponent(playerId, previous);
       const player = context.actorById.get(playerId);
       const opponent = context.actorById.get(opponentId);
       if (!player || !opponent || player.hullHp <= 0 || opponent.hullHp <= 0) continue;
