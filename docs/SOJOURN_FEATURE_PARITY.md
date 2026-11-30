@@ -2440,3 +2440,9 @@ Drift. Große routenblockierende Körper bekommen bei passiven Schildkontakten
 keinen zusätzlichen Energiebonus; Drohnen nutzen dieselbe Schildauflösung.
 Taktische Zielwahl, zivile Vorfahrt, Sensorik und Arbeitsregeln bleiben
 separate Auftrags-Policies. Abnahme und Replay-Prüfung stehen aus.
+
+Mining-/Scan- und Bergungsanflüge verwenden dieselbe Arbeitszielsuche
+und Punktroutenplanung; unerreichbare Arbeitsziele starten keine
+ungeprüften Direktkurse. Die bestehende Arbeitsreichweite und die
+eigentliche Auftragsaktion bleiben fachliche Regeln. Die vollständige
+Kartenparität und der historische Replay sind noch nicht verifiziert.

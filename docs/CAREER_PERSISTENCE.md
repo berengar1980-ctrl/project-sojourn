@@ -979,3 +979,8 @@ Routenherkunft ist flüchtige Navigationssteuerung und kein neues Save-Feld.
 Hindernisradius und Driftgeschwindigkeit werden aus vorhandenen Körperdaten
 abgeleitet. Kontaktimpulse ändern die bereits checkpointeten Posen. Keine
 Änderung der Career-Save-Version oder ein zusätzlicher Zustandsbesitzer.
+
+Arbeitsziel-Refresh und die gemeinsame Kandidatensuche verwenden nur
+vorhandene Routen-, Ziel- und Körperdaten. Ein nicht erreichbares Ziel
+hat keine abgeschlossene Route; es entstehen keine neuen Save-Felder.
+Der Spieler-Kollisionsimpuls wirkt auf den bestehenden XY-Vektor.

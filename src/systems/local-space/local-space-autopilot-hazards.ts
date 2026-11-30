@@ -5,13 +5,13 @@ import { advanceAutopilotRoute } from './local-space-autopilot';
 import {
   fieldTrafficObstacles,
   reviewFieldTrafficRoute,
+  trafficRouteBodies,
 } from '../navigation/field-traffic-obstacles';
 import type { FieldRouteObstacle } from '../navigation/field-ship-routing';
 import type { ShieldWorldGeometry } from './local-space-collision';
 import { planMiningApproachRoute, planPointRoute } from './local-space-navigation';
 import { solidFieldRockObstacles } from './local-asteroid-footprint';
 import { workSurfaceDistance } from './local-space-work-geometry';
-import { trafficRouteBodies } from '../navigation/field-traffic-obstacles';
 import { crewAvoidsAsteroid, findRouteAsteroidHazard } from './local-space-hazard-avoidance';
 
 export class LocalSpaceAutopilotHazards {

@@ -133,6 +133,7 @@ export function advanceAutopilotRoute(
   bounds?: ShipFlightBounds
 ): RouteAdvanceResult {
   if (!route.length) {
+    ensurePhysicalShipVelocity(ship);
     applyShipVelocityCommand(ship, {
       direction: { x: 0, y: 0 },
       targetSpeed: 0,

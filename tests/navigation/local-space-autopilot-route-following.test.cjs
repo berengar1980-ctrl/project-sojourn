@@ -13,6 +13,10 @@ const { moveFieldShip } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/navigation/field-ship-routing.ts'
 );
+const { planMiningApproachRoute } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/local-space-navigation.ts'
+);
 const { drawRoundedRoute, remainingNavigationRoute } = loadStandaloneTypeScriptModule(
   root,
   'src/ui/local-space/local-space-navigation-route.ts'
@@ -83,6 +87,35 @@ for (let frame = 0; frame < 300; frame += 1) {
 }
 assert(workerCompleted, 'NPC work routes must use the same fly-through recovery as the player');
 assert.deepEqual(worker.position, route[2]);
+
+const blockedShip = {
+  position: { x: 200, y: 200 },
+  velocity: { x: 20, y: 0 },
+  headingRadians: 0,
+  speed: 20,
+};
+const blockedResult = advanceAutopilotRoute(blockedShip, [], 0, 100, 0.1, true);
+assert.equal(blockedResult.completed, false, 'no safe route is not arrival');
+assert(blockedShip.velocity.x < 20, 'a blocked route applies braking instead of mining');
+
+const target = {
+  id: 'unreachable-rock',
+  position: { x: 50, y: 50 },
+  radius: 100,
+  routeBlocking: true,
+};
+assert.deepEqual(
+  planMiningApproachRoute({
+    start: { x: 5, y: 5 },
+    target,
+    asteroids: [target],
+    clearance: 20,
+    width: 100,
+    height: 100,
+  }),
+  [],
+  'an unreachable work site must not become an unchecked direct course'
+);
 assert.deepEqual(
   remainingNavigationRoute(route, { x: 60, y: 10 }),
   [

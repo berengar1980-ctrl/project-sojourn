@@ -1166,3 +1166,32 @@ Formatierung, Lint, Typecheck, Persistenz-/Dependency-Gates und Build sind
 noch nicht geprüft: In dieser Sitzung ist kein lokaler Git-Checkout
 verfügbar. Dieser Stand ist ein unverified Implementierungsentwurf, keine
 erneute Abnahme der Pakete. Keine Änderung an Main; kein Merge ohne Freigabe.
+
+#### Erweiterter Auftragsaudit, 2026-11-30, PR #421
+
+Mining-/Scan-Anflug und Bergung delegieren die Arbeitszielkandidaten an
+`planWorkApproachRoute` in der bestehenden Navigation. Jeder Kandidat nutzt
+`planPointRoute`; der Zielasteroid bleibt ein physisches Hindernis. Ein
+unerreichbarer Arbeitsort liefert keine Route statt eines ungeprüften
+Direktkurses. Leere Routen sind keine Ankunft; der Autopilot bremst. Mining
+prüft den Arbeitsabstand zum driftenden Ziel im bestehenden 0,65-s-Review;
+Bergung behält den letzten Anflugwinkel statt die Schiffsposition als
+wechselnde Referenz zu nutzen. Der Spieler-Kontakt verwendet den autoritativen
+Geschwindigkeitsvektor statt einer Kopie. Bestehende NPC-Checkpoint-Felder
+bleiben unverändert.
+
+Der Audit zeigt weitere offene Pfade: Piraten besitzen vor Combat eine
+eigene Zielhalte-Toleranz und eine direkte Positionskorrektur
+(`resolvePirateCollisions`); Drohnen-Verfolgung, NPC-Bergung und Combat
+verwenden unterschiedliche Zielrefresh-Toleranzen. Diese müssen noch
+fachlich auf gemeinsame Auftrags-/Fortschrittslogik migriert und gegen
+bewegte Ziele, Abfangkurs, Flucht, Rammen sowie FleetCombat getestet werden.
+Nicht als vollständige Vereinheitlichung abgenommen.
+
+Erster CI-Head `5d373c9e`: Quality Gate 46515984208 scheiterte bei
+Prettier (drei Dateien); Browser-Smoke 46515984351 scheiterte beim Build
+an TS2300, doppelter Import von `solidFieldRockObstacles` im Piratenservice.
+Der doppelte Import wurde entfernt und die drei gemeldeten Formatstellen
+wurden angepasst, jedoch noch nicht mit Prettier lokal verifiziert.
+Neue Tests: unerreichbarer Arbeitsort und Bremsen ohne falsche Ankunft.
+Kein lokal ausgeführter Test, kein bestätigter Build, kein Merge.
