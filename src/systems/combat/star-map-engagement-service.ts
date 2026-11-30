@@ -42,6 +42,10 @@ import {
   restorePlayerFleet,
 } from './star-map-engagement-fleet-resolution';
 import { distance, engagementRange, pairKey } from './npc-engagement-geometry';
+import {
+  attackExistingPlayerFleetTarget,
+  attackPlayerFleetNpc,
+} from './star-map-engagement-player-attack';
 
 const PLAYER_ID = 'player';
 
@@ -319,36 +323,6 @@ function beginBackgroundCombat(
   );
 }
 
-function attackActivePlayerFleet(
-  runtime: EngagementRuntime,
-  target: SectorNpcState,
-  arena: StrategicCombatArenaOptions
-): boolean {
-  const encounter = runtime.playerFleet;
-  if (!encounter || !encounter.fleet.getActor(PLAYER_ID)) return false;
-  const joinsBattle = !encounter.fleet.getActor(target.id);
-  if (!encounter.attackPlayerTarget(target, arena)) return false;
-  if (joinsBattle)
-    runtime.options.sectorNpcs.markEngaged(target, 'player', PLAYER_ID, 'Gefecht mit Spieler');
-  runtime.options.onPlayerAttack?.(target);
-  runtime.options.log('COMBAT > ANGRIFFSZIEL · ' + target.name.toUpperCase());
-  return true;
-}
-
-function attackExistingPlayerFleetTarget(runtime: EngagementRuntime, npcId: string): boolean {
-  const encounter = runtime.playerFleet;
-  const target = encounter?.members.get(npcId);
-  const actor = encounter?.fleet.getActor(npcId);
-  if (!encounter || !target || !actor) return false;
-  const arena = encounter.combat.getArena();
-  return attackActivePlayerFleet(runtime, target, {
-    ...arena,
-    defenderPosition: { x: actor.position.x, y: actor.position.y },
-    defenderHeadingRadians: actor.headingRadians,
-    defenderVelocity: { x: actor.velocity.x, y: actor.velocity.y },
-  });
-}
-
 function engageNpc(
   runtime: EngagementRuntime,
   npcId: string,
@@ -358,7 +332,7 @@ function engageNpc(
   const target = engagementNpc(runtime, npcId);
   if (!target || target.hullHp <= 0) return false;
   if (runtime.playerCombat)
-    return Boolean(playerInitiated && arena && attackActivePlayerFleet(runtime, target, arena));
+    return Boolean(playerInitiated && arena && attackPlayerFleetNpc(runtime, target, arena));
   if (runtime.options.isPlayerInCampaignSystem?.()) return false;
   if (target.combatMovement?.mode === 'engaged')
     return Boolean(playerInitiated && arena && joinBackgroundCombat(runtime, target, arena));

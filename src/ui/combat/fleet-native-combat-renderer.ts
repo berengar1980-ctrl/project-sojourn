@@ -36,7 +36,6 @@ import type {
 import { ramCameraImpulse } from './combat-ram-effect-renderer';
 import { CombatEffectClock, combatEffectSource } from './combat-effect-clock';
 import { drawCombatImpactBatch } from './combat-impact-visual-batch';
-import { missedShotAbove } from '../../systems/combat/combat-miss-depth';
 import { CombatCamera, type CombatCameraPose } from './combat-camera';
 import { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
 import { drawCombatShipBody } from './combat-ship-detail-renderer';
@@ -61,6 +60,11 @@ import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import { ShieldImpactRenderer } from '../ships/shield-impact-renderer';
+import { pickNativeCombatShip } from './fleet-native-ship-picker';
+import {
+  drawVisibleCombatBeams,
+  drawVisibleCombatProjectiles,
+} from './fleet-native-combat-weapon-visibility';
 export class FleetNativeCombatRenderer {
   private readonly context: CanvasRenderingContext2D;
   private readonly spaceBodies: ProceduralSpaceBodyRenderer;
@@ -203,16 +207,9 @@ export class FleetNativeCombatRenderer {
       ships.set(duel.attacker.id, duel.attacker);
       ships.set(duel.defender.id, duel.defender);
     }
-    let selected: { readonly id: string; readonly distance: number } | null = null;
-    for (const ship of ships.values()) {
-      if (this.hiddenShipIds.has(ship.id)) continue;
-      const geometry = this.shipGeometry(ship, rect.width, rect.height);
-      const distance = Math.hypot(x - geometry.center.x, y - geometry.center.y);
-      const hitRadius = Math.max(14, Math.max(geometry.width, geometry.height) * 0.48);
-      if (distance <= hitRadius && (!selected || distance < selected.distance))
-        selected = { id: ship.id, distance };
-    }
-    return selected?.id ?? null;
+    return pickNativeCombatShip([...ships.values()], this.hiddenShipIds, x, y, (ship) =>
+      this.shipGeometry(ship, rect.width, rect.height)
+    );
   }
   private screen(point: Point, width: number, height: number): Point {
     return this.camera.project(
@@ -283,9 +280,11 @@ export class FleetNativeCombatRenderer {
     drawCombatEscapeGate(this.context, this.screen(this.model.exitPoint, width, height));
     this.fleetMarkers.drawLines(this.context, (ship) => this.shipGeometry(ship, width, height));
     this.drawMines(width, height);
-    this.drawProjectiles(width, height, false);
+    drawVisibleCombatProjectiles(this.model, false, (shot) =>
+      this.drawProjectile(shot, width, height)
+    );
     this.drawAutocannonBursts(width, height);
-    this.drawBeams(width, height, false);
+    drawVisibleCombatBeams(this.model, false, (beam) => this.drawBeam(beam, width, height));
     drawCombatGrapple(this.context, this.model, (side) => {
       const combatant = this.model[side];
       const geometry = this.shipGeometry(combatant, width, height);
@@ -308,9 +307,17 @@ export class FleetNativeCombatRenderer {
       this.hiddenDamageIds,
       this.paintedDamage
     );
-    this.drawProjectiles(width, height, true);
-    this.drawBeams(width, height, true);
-    this.drawHullImpacts(width, height, visualElapsed);
+    drawVisibleCombatProjectiles(this.model, true, (shot) =>
+      this.drawProjectile(shot, width, height)
+    );
+    drawVisibleCombatBeams(this.model, true, (beam) => this.drawBeam(beam, width, height));
+    drawCombatImpactBatch(
+      this.context,
+      this.visibleImpacts.get(combatEffectSource(this.model)) ?? [],
+      visualElapsed,
+      (point) => this.screen(point, width, height),
+      (side) => this.shipGeometry(this.model[side], width, height).height
+    );
     this.destructionStartedAt = paintNativeDuelDestruction(
       this.context,
       this.model,
@@ -359,26 +366,10 @@ export class FleetNativeCombatRenderer {
       visualElapsed,
     });
   }
-  private drawBeams(width: number, height: number, above: boolean): void {
-    if (this.model.winner !== null) return;
-    for (const beam of this.model.beams) {
-      if (beam.ttlSeconds <= 0) continue;
-      if (Boolean(beam.missed && missedShotAbove(beam.id)) !== above) continue;
-      this.drawBeam(beam, width, height);
-    }
-  }
   private drawBeam(beam: CombatBeamSnapshot, width: number, height: number): void {
     const start = this.screen(beam.origin, width, height);
     const end = this.screen(beam.end, width, height);
     drawCombatBeamVisual(this.context, beam, start, end);
-  }
-  private drawProjectiles(width: number, height: number, above: boolean): void {
-    if (this.model.winner !== null) return;
-    for (const projectile of this.model.projectiles) {
-      if (projectile.kind === 'autocannon') continue;
-      if (Boolean(projectile.missed && missedShotAbove(projectile.id)) !== above) continue;
-      this.drawProjectile(projectile, width, height);
-    }
   }
   private drawAutocannonBursts(width: number, height: number): void {
     if (this.model.winner !== null && !this.parallelDuels.some((duel) => !duel.winner)) return;
@@ -503,14 +494,5 @@ export class FleetNativeCombatRenderer {
     if (combatant.id === this.markedPlayerId && hullRatio > 0) {
       drawCombatPlayerMarker(this.context, geometry);
     }
-  }
-  private drawHullImpacts(width: number, height: number, visualElapsed: number): void {
-    drawCombatImpactBatch(
-      this.context,
-      this.visibleImpacts.get(combatEffectSource(this.model)) ?? [],
-      visualElapsed,
-      (point) => this.screen(point, width, height),
-      (side) => this.shipGeometry(this.model[side], width, height).height
-    );
   }
 }
