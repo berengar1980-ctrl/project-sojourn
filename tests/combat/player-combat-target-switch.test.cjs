@@ -31,12 +31,19 @@ function ship(id, team) {
 }
 const arena = { width: 4200, height: 2600, asteroids: [], obstacles: [] };
 const fleet = createParallelNativeDuels(
-  [ship('player', 'a'), ship('enemy-main', 'b'), ship('enemy-support', 'b')],
+  [
+    ship('player', 'a'),
+    ship('ally-main', 'a'),
+    ship('enemy-main', 'b'),
+    ship('enemy-secondary', 'b'),
+    ship('support-player', 'b'),
+    ship('support-other', 'b'),
+  ],
   arena,
   991
 );
 
-assert(fleet.selectPlayerTarget('player', 'enemy-support'));
+assert(fleet.selectPlayerTarget('player', 'support-other'));
 fleet.getActor('player').tractorThrowCooldown = 2;
 fleet.tick(0.08);
 assert(
@@ -48,8 +55,8 @@ assert(
   engagements.some(
     (link) =>
       link.role === 'duel' &&
-      ((link.sourceId === 'player' && link.targetId === 'enemy-support') ||
-        (link.sourceId === 'enemy-support' && link.targetId === 'player'))
+      ((link.sourceId === 'player' && link.targetId === 'support-other') ||
+        (link.sourceId === 'support-other' && link.targetId === 'player'))
   ),
   'the selected support attacker becomes the player’s main opponent'
 );
@@ -59,12 +66,12 @@ assert(
   ),
   'the previous opponent keeps attacking and is shown as a hostile red link'
 );
-assert.equal(fleet.hostileTargets('player').length, 2);
+assert(fleet.hostileTargets('player').includes('support-other'));
 
 // Joining the linked constellation triggers the agreed rebalance: if the
 // linked opponent is a valid hostile for the newcomer, they form a new duel.
 assert(
-  fleet.addShip(ship('reinforcement', 'a'), 'a', 'enemy-support'),
+  fleet.addShip(ship('reinforcement', 'a'), 'a', 'support-other'),
   'reinforcement joins the existing constellation'
 );
 engagements = fleet.getSnapshot().engagements;
@@ -107,3 +114,22 @@ assert(
   'destroying the selected target returns the player to the original opponent as a duel'
 );
 console.log('PASS player target switching, red return link and hostile reinforcement rebalance');
+
+const sameConstellation = createParallelNativeDuels(
+  [ship('pilot', 'a'), ship('current-opponent', 'b'), ship('current-supporter', 'b')],
+  arena,
+  993
+);
+assert(sameConstellation.selectPlayerTarget('pilot', 'current-supporter'));
+const sameConstellationLinks = sameConstellation.getSnapshot().engagements;
+assert(
+  sameConstellationLinks.some(
+    (link) =>
+      link.role === 'support' && link.sourceId === 'current-opponent' && link.targetId === 'pilot'
+  ),
+  'the former opponent becomes an ordinary supporter in the current constellation'
+);
+assert(
+  !sameConstellationLinks.some((link) => link.role === 'linked'),
+  'a supporter already in the player constellation does not create a red link'
+);

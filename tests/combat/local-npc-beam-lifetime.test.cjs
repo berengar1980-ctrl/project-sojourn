@@ -46,9 +46,12 @@ drawLocalNpcCombatEffects(
 );
 assert.equal(calls.length, 0, 'Expired laser/tractor beams must not display at all');
 const native = source('src/ui/combat/fleet-native-combat-renderer.ts');
+const nativeWeapons = source('src/ui/combat/fleet-native-combat-weapon-visibility.ts');
 const grapple = source('src/ui/combat/combat-grapple-renderer.ts');
 assert(
-  native.includes('if (this.model.winner !== null) return;') &&
+  nativeWeapons.includes('drawVisibleCombatBeams') &&
+    nativeWeapons.includes('drawVisibleCombatProjectiles') &&
+    (nativeWeapons.match(/if \(model\.winner !== null\) return;/g) ?? []).length === 2 &&
     native.includes('this.model.winner === null ? this.model.thrownAsteroids : []'),
   'Native renderer must also suppress frozen beams, projectiles and tractor throws'
 );
