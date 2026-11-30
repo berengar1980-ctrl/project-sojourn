@@ -6,6 +6,7 @@ import { drawLocalNpcCombatEffects } from './local-space-npc-combat-effects';
 import { drawMiningCombatWrecks, type CombatWreckHitArea } from './local-combat-wreck-renderer';
 import { drawLocalNavigationRoute } from './local-space-navigation-route';
 import { FleetNativeCombatRenderer } from '../combat/fleet-native-combat-renderer';
+import { pickCombatMapNpcTarget } from '../combat/combat-map-target-picking';
 import { measurePerformance } from '../../core/performance-diagnostics';
 import { resizeMapCanvasBackingStore } from '../map/map-canvas-backing-store';
 import type {
@@ -103,7 +104,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
               active.add(duel.defender.id);
             }
             for (const duel of this.model.fleet?.supporters ?? []) active.add(duel.attacker.id);
-            this.drawNpcShips(width, height, timeSeconds, active);
+            this.npcHitAreas = this.drawNpcShips(width, height, timeSeconds, active);
             // Native combat renders the drone at its authoritative hitbox.
             // Never paint a second, potentially stale drone over that fighter.
             if (![...active].some(isStationedDrone)) {
@@ -191,7 +192,13 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     return this.camera.screenToWorld({ x, y }, rect.width, rect.height);
   }
   pickNpc(x: number, y: number): string | null {
-    return pickNearestHitArea(this.npcHitAreas, x, y);
+    return pickCombatMapNpcTarget(
+      this.sharedCombatActive ? this.sharedCombatRenderer : null,
+      this.model.combat?.attacker.id ?? null,
+      x,
+      y,
+      () => pickNearestHitArea(this.npcHitAreas, x, y)
+    );
   }
   pickAsteroid(x: number, y: number): string | null {
     return pickNearestHitArea(this.hitAreas, x, y);
