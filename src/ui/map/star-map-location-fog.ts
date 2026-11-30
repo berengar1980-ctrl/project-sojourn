@@ -1,6 +1,6 @@
 import type { WorldLocation, WorldPoint } from '../../core/world-types';
 import { mapLocationVisualRadius } from './map-visual-scale';
-import type { DangerFogSample } from './star-map-danger-fog-field';
+import { dangerFogWisps, type DangerFogSample } from './star-map-danger-fog-field';
 
 type DangerBand = keyof DangerFogSample;
 type FogLocation = Pick<WorldLocation, 'position' | 'radius' | 'kind' | 'dangerLevel'>;
@@ -73,10 +73,7 @@ export function applyLocationFog(
   const r = red * (1 - Math.max(green, yellow));
   const total = g + y + r;
   if (!total) return base;
-  const wisps =
-    0.88 +
-    0.08 * Math.sin(point.x * 0.0064 + point.y * 0.0049) +
-    0.04 * Math.cos(point.x * 0.0128 - point.y * 0.0077);
+  const wisps = dangerFogWisps(point);
   const local = (maximum * wisps) / total;
   const original = 1 - maximum;
   return {
