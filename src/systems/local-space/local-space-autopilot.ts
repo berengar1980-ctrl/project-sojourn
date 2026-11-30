@@ -132,6 +132,17 @@ export function advanceAutopilotRoute(
   performance?: ShipFlightPerformance,
   bounds?: ShipFlightBounds
 ): RouteAdvanceResult {
+  if (!route.length) {
+    applyShipVelocityCommand(ship, {
+      direction: { x: 0, y: 0 },
+      targetSpeed: 0,
+      acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
+      deltaSeconds,
+      ...(performance ? { maxSpeed: performance.combatSpeed } : {}),
+      ...(bounds ? { bounds } : {}),
+    });
+    return { nextIndex: index, completed: false };
+  }
   if (index >= route.length) return { nextIndex: index, completed: true };
   ensurePhysicalShipVelocity(ship);
 

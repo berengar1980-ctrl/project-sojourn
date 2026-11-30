@@ -316,7 +316,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
 
     const collisions = resolveLocalWreckContacts(
       this.instance.ship,
-      localShipVelocity(this.instance.ship),
+      this.instance.ship.velocity,
       this.instance.asteroids,
       this.options.additionalObstacles?.() ?? [],
       this.shield,
@@ -414,7 +414,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
       deltaSeconds,
       this.approachRoute,
       this.approachIndex,
-      this.activeTargetId()
+      asteroid
     );
     this.approachRoute = reviewed.route;
     this.approachIndex = reviewed.index;

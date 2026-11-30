@@ -159,12 +159,10 @@ function assignTarget(
     width: runtime.options.width,
     height: runtime.options.height,
   });
-  const endpoint = route[route.length - 1] ?? approachPoint(npc.id, asteroid);
-  ship.routeState = {
-    target: { ...endpoint },
-    points: route.slice(1).map((point) => ({ ...point })),
-    index: 0,
-  };
+  const endpoint = route[route.length - 1];
+  if (endpoint && route.length >= 2)
+    ship.routeState = { target: { ...endpoint }, points: route, index: 1 };
+  else delete ship.routeState;
   return true;
 }
 
@@ -262,9 +260,7 @@ function advanceApproaching(
         12
         ? saved
         : approachPoint(npc.id, asteroid);
-    const rockBlockers = solidFieldRockObstacles(runtime.options.getAsteroids()).filter(
-      (rock) => rock.id !== asteroid.id
-    );
+    const rockBlockers = solidFieldRockObstacles(runtime.options.getAsteroids());
     if (
       moveFieldShip(
         ship,

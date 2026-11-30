@@ -249,10 +249,7 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     const destination = keepPursuitRoute
       ? previousTarget!
       : (pursuitTarget ?? this.patrol[this.nextWaypoint]!);
-    const obstacles: FieldRouteObstacle[] = [
-      ...solidFieldRockObstacles(asteroids),
-      ...nearbyShips,
-    ];
+    const obstacles: FieldRouteObstacle[] = [...solidFieldRockObstacles(asteroids), ...nearbyShips];
     this.retryAfterSeconds = Math.max(0, this.retryAfterSeconds - Math.max(0, dt));
     if (this.retryAfterSeconds === 0) {
       const arrived = moveFieldShip(

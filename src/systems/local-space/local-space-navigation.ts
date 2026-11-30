@@ -22,6 +22,7 @@ interface RouteCandidate {
 
 export interface RoutePlanningOptions {
   readonly surfaceDistance?: number;
+  readonly preferredApproach?: WorldPoint;
   readonly start: WorldPoint;
   readonly target: LocalAsteroid;
   readonly asteroids: readonly RouteObstacle[];
@@ -105,13 +106,6 @@ const MAX_ROUTE_CANDIDATES = 4;
 
 function key(column: number, row: number): string {
   return column + ':' + row;
-}
-
-function obstacleList(
-  asteroids: readonly RouteObstacle[],
-  targetId: string
-): readonly RouteObstacle[] {
-  return asteroids.filter((asteroid) => asteroid.id !== targetId && asteroid.routeBlocking);
 }
 
 function pointClear(
@@ -347,68 +341,47 @@ function routeCost(points: readonly WorldPoint[]): number {
   return total;
 }
 
-function approachPoints(
-  start: WorldPoint,
-  target: LocalAsteroid,
-  miningRange: number,
-  width: number,
-  height: number
+/** Work orders only choose a destination; every candidate uses the point planner. */
+export function planWorkApproachRoute(
+  options: Omit<PointRoutePlanningOptions, 'target'>,
+  center: WorldPoint,
+  range: number,
+  preferred: WorldPoint
 ): readonly WorldPoint[] {
-  const baseAngle = Math.atan2(start.y - target.position.y, start.x - target.position.x);
-  const points: WorldPoint[] = [];
-
+  const baseAngle = Math.atan2(preferred.y - center.y, preferred.x - center.x);
+  const candidates: RouteCandidate[] = [];
   for (let index = 0; index < APPROACH_SAMPLES; index += 1) {
     const alternating = index === 0 ? 0 : Math.ceil(index / 2) * (index % 2 === 0 ? -1 : 1);
     const angle = baseAngle + alternating * ((Math.PI * 2) / APPROACH_SAMPLES);
-    const point = workPointFromDirection(target.position, 0, miningRange, {
+    const target = workPointFromDirection(center, 0, range, {
       x: Math.cos(angle),
       y: Math.sin(angle),
     });
-    if (point.x > 0 && point.y > 0 && point.x < width && point.y < height) points.push(point);
+    if (target.x <= 0 || target.y <= 0 || target.x >= options.width || target.y >= options.height)
+      continue;
+    const plan = planPointRoute({ ...options, target });
+    if (plan.compromised || plan.route.length < 2) continue;
+    candidates.push({ points: plan.route, cost: routeCost(plan.route) });
+    if (candidates.length >= MAX_ROUTE_CANDIDATES) break;
   }
-
-  return points;
+  candidates.sort((a, b) => a.cost - b.cost);
+  return candidates[0]?.points ?? [];
 }
 
 export function planMiningApproachRoute(options: RoutePlanningOptions): readonly WorldPoint[] {
-  const obstacles = obstacleList(options.asteroids, options.target.id);
-  const miningRange = workSurfaceDistance(options.target.radius, options.surfaceDistance ?? 120);
-  const candidates: RouteCandidate[] = [];
-
-  for (const end of approachPoints(
-    options.start,
-    options.target,
-    miningRange,
-    options.width,
-    options.height
-  )) {
-    if (!pointClear(end, obstacles, options.clearance)) continue;
-    const raw = findGridRoute(
-      options.start,
-      end,
-      obstacles,
-      options.clearance,
-      options.width,
-      options.height
-    );
-    if (!raw) continue;
-
-    const simplified = simplifyRoute(raw, obstacles, options.clearance);
-    const rounded = roundRoute(simplified);
-    const route = routeSegmentsClear(rounded, obstacles, options.clearance * 0.82)
-      ? rounded
-      : simplified;
-    candidates.push({ points: route, cost: routeCost(route) });
-    if (candidates.length >= MAX_ROUTE_CANDIDATES) break;
-  }
-
-  candidates.sort((a, b) => a.cost - b.cost);
-  if (candidates[0]) return candidates[0].points;
-
-  const fallbackEnd =
-    approachPoints(options.start, options.target, miningRange, options.width, options.height)[0] ??
-    options.start;
-  return [options.start, fallbackEnd];
+  return planWorkApproachRoute(
+    {
+      ...options,
+      asteroids: [
+        ...options.asteroids.filter((body) => body.id !== options.target.id),
+        { ...options.target, routeBlocking: true },
+      ],
+      searchOrder: 'grid-first',
+    },
+    options.target.position,
+    workSurfaceDistance(options.target.radius, options.surfaceDistance ?? 120),
+    options.preferredApproach ?? options.start
+  );
 }
 
 export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePlan {

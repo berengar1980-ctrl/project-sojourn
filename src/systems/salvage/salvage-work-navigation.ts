@@ -13,7 +13,11 @@ export const SALVAGE_WORK_PHASE: Record<
 import type { LocalShipState } from '../../core/local-space-types';
 import { seededLocalGate } from '../../core/local-space-exit';
 import type { SalvageField, SalvageLocalPhase, SalvageWreck } from '../../core/salvage-types';
-import { planPointRoute, type RouteObstacle } from '../local-space/local-space-navigation';
+import {
+  planPointRoute,
+  planWorkApproachRoute,
+  type RouteObstacle,
+} from '../local-space/local-space-navigation';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import {
   shipFlightBounds,
@@ -142,10 +146,15 @@ export function movingSalvageWorkDestination(
 ): WorldPoint | null {
   const wreck = findSalvageWreck(field, wreckId);
   const endpoint = route[route.length - 1];
-  if (!wreck || !endpoint) return null;
-  const destination = clampPoint(workPoint(ship, wreck), field.width, field.height);
+  if (!wreck) return null;
+  if (!endpoint) return clampPoint(workPoint(ship, wreck), field.width, field.height);
+  const standoff = wreck.id.startsWith('event-wreck-salvage-distress-')
+    ? DISTRESS_DIAGNOSIS_STANDOFF
+    : WORK_STANDOFF;
+  const direction = { x: endpoint.x - wreck.position.x, y: endpoint.y - wreck.position.y };
+  const destination = workPointFromDirection(wreck.position, wreck.radius, standoff, direction);
   return Math.hypot(destination.x - endpoint.x, destination.y - endpoint.y) > 12
-    ? destination
+    ? clampPoint(destination, field.width, field.height)
     : null;
 }
 
@@ -244,10 +253,11 @@ export function planSalvageRoute(
     searchOrder: 'grid-first' as const,
   });
   const preferred = planPointRoute(options(target));
-  if (preferred.route.length >= 2) return preferred.route;
+  if (preferred.route.length >= 2 && (!workWreckId || !preferred.compromised))
+    return preferred.route;
 
   const wreck = field.wrecks.find((entry) => entry.id === workWreckId);
-  if (!wreck) return preferred.route;
+  if (!wreck) return workWreckId ? [] : preferred.route;
   const radius = Math.max(
     wreck.radius +
       (wreck.id.startsWith('event-wreck-salvage-distress-')
@@ -255,35 +265,7 @@ export function planSalvageRoute(
         : WORK_STANDOFF),
     Math.hypot(target.x - wreck.position.x, target.y - wreck.position.y)
   );
-  const baseAngle = Math.atan2(target.y - wreck.position.y, target.x - wreck.position.x);
-  const candidates = Array.from({ length: 16 }, (_, index) => {
-    const alternating = index === 0 ? 0 : Math.ceil(index / 2) * (index % 2 === 0 ? -1 : 1);
-    const angle = baseAngle + alternating * ((Math.PI * 2) / 16);
-    return clampPoint(
-      {
-        x: wreck.position.x + Math.cos(angle) * radius,
-        y: wreck.position.y + Math.sin(angle) * radius,
-      },
-      field.width,
-      field.height
-    );
-  });
-  const alternatives = candidates
-    .map((destination) => planPointRoute(options(destination)))
-    .filter((plan) => plan.route.length >= 2)
-    .sort((left, right) => routeLength(left.route) - routeLength(right.route));
-  return alternatives[0]?.route ?? [];
-}
-
-function routeLength(route: readonly WorldPoint[]): number {
-  let length = 0;
-  for (let index = 1; index < route.length; index += 1) {
-    length += Math.hypot(
-      route[index]!.x - route[index - 1]!.x,
-      route[index]!.y - route[index - 1]!.y
-    );
-  }
-  return length;
+  return planWorkApproachRoute(options(target), wreck.position, radius, target);
 }
 
 export function salvageTrafficSolids(field: SalvageField) {

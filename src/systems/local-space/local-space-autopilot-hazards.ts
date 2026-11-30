@@ -8,8 +8,10 @@ import {
 } from '../navigation/field-traffic-obstacles';
 import type { FieldRouteObstacle } from '../navigation/field-ship-routing';
 import type { ShieldWorldGeometry } from './local-space-collision';
-import { planPointRoute } from './local-space-navigation';
+import { planMiningApproachRoute, planPointRoute } from './local-space-navigation';
 import { solidFieldRockObstacles } from './local-asteroid-footprint';
+import { workSurfaceDistance } from './local-space-work-geometry';
+import { trafficRouteBodies } from '../navigation/field-traffic-obstacles';
 import { crewAvoidsAsteroid, findRouteAsteroidHazard } from './local-space-hazard-avoidance';
 
 export class LocalSpaceAutopilotHazards {
@@ -60,18 +62,40 @@ export class LocalSpaceAutopilotHazards {
     seconds: number,
     route: readonly WorldPoint[],
     index: number,
-    excludedId: string | null = null
+    workTarget?: LocalAsteroid
   ): { readonly route: readonly WorldPoint[]; readonly index: number } {
     this.elapsed += seconds;
     if (this.elapsed < 0.65) return { route, index };
     this.elapsed = 0;
     const clearance = Math.max(this.shield.radiusX, this.shield.radiusY) + 24;
+    const endpoint = route[route.length - 1];
+    if (
+      workTarget &&
+      (!endpoint ||
+        Math.abs(
+          Math.hypot(endpoint.x - workTarget.position.x, endpoint.y - workTarget.position.y) -
+            workSurfaceDistance(workTarget.radius, 120)
+        ) > 12)
+    ) {
+      const updated = planMiningApproachRoute({
+        start: this.instance.ship.position,
+        target: workTarget,
+        preferredApproach: endpoint ?? this.instance.ship.position,
+        asteroids: [
+          ...this.instance.asteroids,
+          ...this.additionalObstacles(),
+          ...trafficRouteBodies(this.getTraffic()),
+        ],
+        clearance,
+        width: this.instance.width,
+        height: this.instance.height,
+      });
+      return { route: updated, index: 1 };
+    }
     const traffic = reviewFieldTrafficRoute(
       {
         start: this.instance.ship.position,
-        asteroids: [...this.instance.asteroids, ...this.additionalObstacles()].filter(
-          (rock) => rock.id !== excludedId
-        ),
+        asteroids: [...this.instance.asteroids, ...this.additionalObstacles()],
         clearance,
         width: this.instance.width,
         height: this.instance.height,
@@ -80,14 +104,13 @@ export class LocalSpaceAutopilotHazards {
       index,
       this.getTraffic()
     );
-    return this.reviewAsteroidHazard(traffic.route, traffic.index, clearance, excludedId);
+    return this.reviewAsteroidHazard(traffic.route, traffic.index, clearance);
   }
 
   private reviewAsteroidHazard(
     route: readonly WorldPoint[],
     index: number,
-    clearance: number,
-    excludedId: string | null
+    clearance: number
   ): { readonly route: readonly WorldPoint[]; readonly index: number } {
     const waypoint = route[index];
     if (!waypoint) return { route, index };
@@ -96,8 +119,7 @@ export class LocalSpaceAutopilotHazards {
       waypoint,
       [...this.instance.asteroids, ...this.additionalObstacles()],
       clearance,
-      this.speed,
-      excludedId
+      this.speed
     );
     if (!hazard || this.checked.has(hazard.asteroid.id)) return { route, index };
     this.checked.add(hazard.asteroid.id);

@@ -13,7 +13,10 @@ const { resolveShieldCollisions } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/local-space/local-space-collision.ts'
 );
-const { circularContactMass } = loadStandaloneTypeScriptModule(root, 'src/core/ship-contact-mass.ts');
+const { circularContactMass } = loadStandaloneTypeScriptModule(
+  root,
+  'src/core/ship-contact-mass.ts'
+);
 const near = (a, b) => Math.abs(a - b) < 0.001;
 
 const bounds = { width: 1200, height: 1000 };

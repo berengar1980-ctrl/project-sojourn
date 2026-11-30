@@ -29,7 +29,6 @@ import {
   rivalPirateGroups,
 } from './npc-combat-ai';
 import { edgePoint, hashId } from './npc-mining-targets';
-import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import {
   moveFieldShip,
   type FieldRouteObstacle,

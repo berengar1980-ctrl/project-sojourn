@@ -6,10 +6,7 @@ import { measurePerformance } from '../../core/performance-diagnostics';
 import { distance, routeWaypointCaptureRadius } from '../../core/field-geometry';
 import { advanceAutopilotRoute } from '../local-space/local-space-autopilot';
 import { planPointRoute, routeSegmentClear } from '../local-space/local-space-navigation';
-import {
-  trafficDestinationOccupied,
-  trafficPlanningObstacles,
-} from './field-traffic-obstacles';
+import { trafficDestinationOccupied, trafficPlanningObstacles } from './field-traffic-obstacles';
 import {
   beginTrafficLeg,
   endTrafficLeg,
