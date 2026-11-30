@@ -111,6 +111,11 @@ function visiblePatrolReports(visibleNpcs: readonly NpcShipMapView[]): StarMapWo
     }));
 }
 
+function freightReportTitle(world: WorldMap, signal: boolean, sourceId: string): string {
+  const title = signal ? 'Frachtnotruf' : 'Frachtauftrag';
+  return title + ' · ' + locationName(world, sourceId);
+}
+
 function freightReports(economy: ControllerEconomy, world: WorldMap): StarMapWorldEvent[] {
   const freight = freightFor(economy.trade)?.snapshot();
   if (!freight) return [];
@@ -118,10 +123,7 @@ function freightReports(economy: ControllerEconomy, world: WorldMap): StarMapWor
     id: offer.id,
     kind: offer.signal ? 'distress' : 'trade',
     freight: offer.signal ? 'distress' : 'contract',
-    title:
-      (offer.signal ? 'Frachtnotruf' : 'Frachtauftrag') +
-      ' · ' +
-      locationName(world, offer.sourceId),
+    title: freightReportTitle(world, offer.signal, offer.sourceId),
     detail: offer.signal
       ? 'Unbekannter Kontakt · unter AUFTRÄGE untersuchen'
       : 'Fracht zur Übernahme bereit · unter AUFTRÄGE annehmen',
