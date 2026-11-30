@@ -1,3 +1,5 @@
+import { freightMarkup } from './freight-contract-markup';
+import type { FreightContractService } from '../../systems/operations/freight-contract-service';
 import type { ShipRole } from '../../core/ship-types';
 import type { WreckClaim } from '../../systems/operations/wreck-claim-registry';
 import type { BlockadeService } from '../../systems/operations/blockade-service';
@@ -7,6 +9,7 @@ import './operations.css';
 
 export interface OperationsModel {
   credits: number;
+  freight?: ReturnType<FreightContractService['snapshot']>;
   shipRole: ShipRole;
   wreckClaims: readonly WreckClaim[];
   port: boolean;
@@ -22,7 +25,17 @@ export interface OperationsModel {
   names: Record<string, string>;
 }
 export type OperationsAction =
-  'order' | 'cancel' | 'enlist' | 'resign' | 'accept' | 'reward' | 'navigate' | 'claim-route';
+  | 'order'
+  | 'cancel'
+  | 'enlist'
+  | 'resign'
+  | 'accept'
+  | 'reward'
+  | 'navigate'
+  | 'claim-route'
+  | 'freight-route'
+  | 'freight-accept'
+  | 'freight-deliver';
 interface Options {
   root: HTMLElement;
   onClose: () => void;
@@ -165,7 +178,7 @@ function updateBlockadeReason(
 function operationsTabs(m: OperationsModel): string[][] {
   return [
     ['active', 'Laufende Aufträge'],
-    ...(m.shipRole === 'freighter' ? [['blockades', 'Blockaden']] : []),
+    ...(m.shipRole === 'freighter' ? [['freight', 'Frachtaufträge'], ['blockades', 'Blockaden']] : []),
     ...(m.shipRole === 'patrol' ? [['patrol', 'Patrouille']] : []),
     ...(['mining', 'salvage'].includes(m.shipRole)
       ? [['claims', m.shipRole === 'salvage' ? 'Wrackregister' : 'Konzessionsregister']]
@@ -223,7 +236,7 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
             `<button type="button" data-tab="${id}" aria-pressed="${tab === id}">${label}</button>`
         )
         .join('')}</nav>
-      ${message ? `<p role="status">${escape(message)}</p>` : ''}<section>${tab === 'active' ? activeOrdersMarkup(m) : tab === 'blockades' ? blockadeMarkup(m) : tab === 'claims' ? concessionMarkup(m) : patrolMarkup(m)}</section>`;
+      ${message ? `<p role="status">${escape(message)}</p>` : ''}<section>${tab === 'active' ? activeOrdersMarkup(m) : tab === 'freight' ? freightMarkup(m, escape, button) : tab === 'blockades' ? blockadeMarkup(m) : tab === 'claims' ? concessionMarkup(m) : patrolMarkup(m)}</section>`;
     resources();
     quote();
   }

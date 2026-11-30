@@ -2421,3 +2421,11 @@ Rückverbindung sichtbar und wird bei Änderungen der Kampfgruppe neu geprüft.
 Kampagne und FleetCombat verwenden dafür dieselbe Combat-Codebasis und
 Zielauswahl für strategische, Asteroiden- und Wrackfeldkarten; es entsteht kein
 neuer gespeicherter Karrierefortschritt.
+
+### Frachter-Frachtaufträge
+
+Sojourn-spezifische Aufträge übertragen vorhandene Waren zwischen Markt oder
+NPC-Fracht und Spielerfracht, liefern am Zielmarkt ab und werten Veylan/Mercator
+über das bestehende Rufregister. Teilverkauf der reservierten Auftragsmenge ist
+irreversibler Diebstahl. Kein zusätzlicher Ressourcenpool und keine Änderung
+historischer Voidbound-Paritätswerte.

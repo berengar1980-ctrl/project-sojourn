@@ -251,8 +251,8 @@ export function createControllerStarModel(
       );
   const worldEvents = foreignSystem
     ? []
-    : readWorldEventReport(economy, world.id + '|' + economy.situations.currentDay, () =>
-        controllerWorldEvents(economy, world, npcShips)
+    : readWorldEventReport(economy, world.id + '|' + economy.situations.currentDay + '|' + ship.role, () =>
+        controllerWorldEvents(economy, world, npcShips, ship.role === 'freighter')
       );
   return {
     ...createStarMapViewModel(

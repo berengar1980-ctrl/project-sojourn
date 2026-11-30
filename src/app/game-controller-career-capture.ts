@@ -1,3 +1,4 @@
+import { freightFor } from './game-controller-freight';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import type { CareerSnapshot } from '../systems/persistence/career-save-contract';
 import {
@@ -18,6 +19,7 @@ import type { PlayerProfile } from '../core/player-profile';
 export function captureControllerCareer(context: ControllerRuntimeContext): CareerSnapshot {
   const { economy, state } = context;
   const custody = captureControllerCustody(context);
+  const freight = freightFor(economy.trade)?.exportState();
   const mountedSalvage = state.salvageScene?.getField();
   if (mountedSalvage) economy.wreckClaims.rememberField(mountedSalvage);
   captureSalvageSecurity(context);
@@ -52,6 +54,7 @@ export function captureControllerCareer(context: ControllerRuntimeContext): Care
       charter: economy.charters,
       smuggling: economy.smuggling,
       reputation: context.reputation,
+      ...(freight && { freight }),
     },
     operations: {
       population: economy.population,

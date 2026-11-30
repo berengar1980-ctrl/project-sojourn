@@ -390,6 +390,20 @@
     "src/systems/combat/native-fleet-ship-types.ts": {
       "mode": "derived",
       "reason": "Type-only contracts for ship admission to the transient native fleet combat; no runtime or persistence state."
+    },
+    "src/systems/operations/freight-contract-service.ts": {
+      "mode": "persisted",
+      "reason": "Freight contract identity, cargo tags, daily offers and closed outcome prevent reward and reputation replay.",
+      "checkpoint": "src/systems/operations/freight-contract-checkpoint.ts",
+      "test": "tests/operations/freight-contracts.test.cjs"
+    },
+    "src/systems/operations/freight-contract-checkpoint.ts": {
+      "mode": "derived",
+      "reason": "Validates or generates contract data owned by the persisted freight service; no independent mutable state."
+    },
+    "src/systems/operations/freight-contract-offers.ts": {
+      "mode": "derived",
+      "reason": "Validates or generates contract data owned by the persisted freight service; no independent mutable state."
     }
   }
 }
