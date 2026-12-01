@@ -424,6 +424,59 @@ Ausnahmen dokumentieren; Baseline-Replays/Tests sichern. Kein Implementieren
 auf bloßen Annahmen. Nach jedem Paket die ursprünglichen Implementierungen
 wirklich ersetzen/entfernen und sämtliche Aufrufer erneut prüfen.
 
+### Verbindliche Endabnahme und Chat-Übergabe (ab PR #421)
+
+Diese Regeln gelten für alle späteren Sitzungen und Folge-PRs derselben
+Architektur. Sie ergänzen die Paketkriterien und ersetzen keine Tests.
+Ein Chatwechsel ist kein Anlass, abgeschlossene Migrationen neu zu
+beginnen oder unvollständige Migrationen als fertig zu behandeln.
+
+1. **Vollständiges Inventar:** Vor weiterer Migration die tatsächlichen
+   produktiven Navigations-, Steuerungs-, Integrations- und Kontaktpfade
+   einschließlich aller Aufrufer und Zustands-Schreibstellen erfassen.
+   Für jeden Eintrag Datei/Funktion, Modus, Schiffstyp, kanonischen
+   Zielpfad, verbleibende Ausnahme, Status und Nachweis festhalten.
+   Auch Drohnen, zivile NPCs, Hintergrundfelder, parallele Gefechte und
+   Restore berücksichtigen. Keine unbelegte Vollständigkeitsbehauptung.
+2. **Implementierung statt Helper-Extraktion:** Die alten konkurrierenden
+   Steuerungs- und Physikpfade wirklich ablösen. Gemeinsame Mathematik
+   unter zwei selbständigen Reglern genügt nicht. Erlaubte Unterschiede
+   sind explizite Auftrags-, Taktik-, Ausrüstungs- und Gameplay-Policies;
+   keine andere physische Antwort bei identischen Eingaben. Jede
+   verbleibende Ausnahme begründen und mit einem Test absichern.
+3. **Ausführbare Architekturgrenzen:** Die vorhandenen AST-/Architekturtests
+   auf alle betroffenen Zustands-Schreibstellen, Routen-/Steuerungs- und
+   Kontaktzuständigkeiten ausweiten. Reine Stringsuche, Allowlist ohne
+   Begründung und bloße Unit-Tests zentraler Helper reichen nicht.
+   Ein neuer unabhängiger Moduspfad muss einen Testfehler auslösen.
+4. **Verhaltensabnahme:** Die Produktionspfade mit identischen Eingaben
+   über die vollständige Vergleichsmatrix prüfen. Historische Replays,
+   aktuelle Main-Regressionen, vollständige Arbeits-/Kampfabläufe,
+   Save/Load, Ressourcenbilanz und Performance nachweisen. Absichtliche
+   Verhaltensänderungen mit fachlicher Begründung ausweisen; keine
+   geänderten Sollwerte allein zur Beseitigung roter Tests.
+5. **Separater Gesamtaudit:** Nach der Implementierung einen eigenen
+   Review-Durchgang über Inventar, Quellcode, verbliebene Alternativpfade
+   und Testabdeckung durchführen. Jede Abweichung einem konkreten
+   Arbeitspunkt zuordnen. Erst nach diesem Audit und grünen erforderlichen
+   Prüfungen des aktuellen PR-Stands darf ein Paket abgenommen werden.
+6. **Dauerhafter Abschlussnachweis:** Status unterscheiden:
+   offen, implementiert (unverifiziert), integriert, verifiziert,
+   abgenommen. Die sechs Nachweisschlüssel unten bleiben verpflichtend;
+   zusätzlich muss die vollständige Inventarliste für das Paket geschlossen
+   sein. Historische CI-Nachweise sind keine Abnahme eines veränderten Pfads.
+   Ein Paket nur bei konkretem neuem Codebefund, Regression oder geänderter
+   Anforderung erneut öffnen; Anlass, betroffenen Pfad und fehlenden
+   Nachweis festhalten. Keine erneute Grundsatzmigration ohne Befund.
+
+Bei jeder Übergabe im Arbeitslog aktualisieren: Branch/Commit, Main-Basis,
+letzte tatsächlich ausgeführte CI mit Ergebnis, noch offene Implementierung,
+noch offene Abnahme, erlaubte Ausnahmen, Blocker und nächster konkreter
+Arbeitsschritt. Alte Nachweise bleiben historisch; der aktuelle Status hat
+Vorrang. Keine fachfremden Erweiterungen, keine Wiederholung bereits
+nachweislich erledigter Arbeit, keine Fertigmeldung bei fehlendem Nachweis.
+Der Nutzer muss die Architekturvorgaben nicht erneut formulieren.
+
 ### Drei unabhängige Nachweise
 
 1. Architektur: gemeinsame Produktionsfunktion benennen, alle Modi und
@@ -1277,3 +1330,30 @@ nicht als neue physische Steuerung in den Replay eingeführt. Veraltete
 Quelltextwachen werden auf den tatsächlichen gemeinsamen Pfad umgestellt;
 die alten Replay-Hashes und dynamischen Erfolgskriterien bleiben unverändert.
 Die erneute Abnahme aller Modi steht aus.
+
+
+### Verbindlicher Übergabestand nach #419, 01.12.2026
+
+Geprüfter Funktionsstand: `9c05c63d`, Main `7f6de50e`.
+#417 und #419 sind übernommen. Quality Gate Run `46726869734`:
+Prettier, Lint, TypeScript, Abhängigkeits- und Persistenzprüfung bestanden;
+414/420 Projekttests bestanden. Career Browser Restart Run
+`46726869558` bestanden. Wirtschaftssmoke und Quality-Gate-Build wurden
+wegen der Testfehler nicht ausgeführt. Die sechs konkreten offenen Befunde
+sind Breitseitensteuerung bei Hindernissen, historischer Combined-Battle-
+Replay, Hintergrund-Mining, Multifield-Restore-Parität, zu großes
+`npc-local-mining-service.ts` und Wiederaufnahme der Bergung nach Combat.
+
+F02, F03, F04, F05 und F07 bleiben offen. F08 hat historische Abnahme,
+aber die aktuellen Mining-/Bergungsregressionen verhindern eine aktuelle
+Abnahme dieser betroffenen Pfade. F01/F06 sind historisch abgenommen;
+die aktuelle Gesamtparität ist damit nicht automatisch belegt.
+Die vollständige Produktionspfad-Inventur und der separate Endaudit
+nach obigem Vertrag stehen aus. Keine neue Gesamtfreigabe. Die temporäre
+CI-Diagnose muss vor dem finalen Stand entfernt werden. Lokaler Checkout
+und lokale Testausführung sind weiterhin nicht verfügbar.
+
+Nächster konkreter Schritt: die sechs tatsächlichen Fehlbefunde anhand
+der CI-Logs beheben und dann die noch offenen Implementierungspfade anhand
+des kumulativen Inventars abschließen. Keine erneute pauschale Migration
+bereits nachweislich gemeinsamer Module. Keine Änderung der Save-Version.

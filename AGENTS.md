@@ -14,6 +14,42 @@ a package complete on the basis of helper reuse or green CI alone.
 Do not preserve parallel physics implementations under a new wrapper.
 Run the architecture-document test as part of the existing test gate.
 
+## Final acceptance and cross-session handover (mandatory)
+
+For local field unification, the final acceptance contract in
+`docs/UNIFIED_FIELD_FLIGHT_ARCHITECTURE.md` is binding, including PR #421
+and subsequent work on the same architecture. Every new session must read
+the versions on the actual working branch, inspect the current PR head,
+the remaining work inventory, and the latest CI evidence before making
+changes or reporting completion.
+
+- Distinguish implemented, integrated, verified and fully accepted.
+  A completed helper extraction, a green build or an old green CI run
+  does not establish architectural completeness.
+- Maintain one cumulative inventory of production entry points, callers,
+  state writes, removed duplicates, remaining work and permitted policies.
+  Continue from the recorded state; do not restart the same migration
+  based only on a new chat or a historical checkbox.
+- Replace redundant implementations. Shared math beneath two independent
+  mode-specific controllers is insufficient. Policies may select goals or
+  physical parameters, not an alternative solver for identical inputs.
+- Before final acceptance, perform a separate source-level completeness
+  audit and run executable architecture checks, production-path parity
+  tests and regression tests on the actual final candidate.
+- Record concrete evidence and any unresolved exceptions. Reopen an
+  accepted package only with a specific new regression, code finding or
+  changed requirement, identifying the affected path and prior evidence.
+  Never repeatedly reopen packages without an actionable finding.
+- If any acceptance criterion or execution environment is missing,
+  report the exact blocker and leave the affected package open.
+  Do not start unrelated features, weaken checks, or claim completion.
+- A handover must state the current commit, verified results, remaining
+  implementation work, remaining tests and the next concrete action.
+  The repository is the source of truth, not a prior chat summary.
+
+Merge discipline below remains binding: final acceptance, required green
+checks and explicit user authorization are separate requirements.
+
 ## CI failures: evidence before edits (mandatory)
 
 1. **Never repair a failing CI job by guessing.** Before modifying code or tests, identify the failed job, the exact failing command, and the relevant error output. A GitHub commit status such as `ci/diagnostic: tests = failure` is **not** a diagnostic log.
