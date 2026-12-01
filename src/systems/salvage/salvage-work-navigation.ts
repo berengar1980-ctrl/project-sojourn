@@ -325,7 +325,14 @@ export function reviewSalvageNavigation(
       };
     }
   }
-  return reviewSalvageTrafficRoute(field, ship.position, route, index, shipLengthMeters, navigationTarget);
+  return reviewSalvageTrafficRoute(
+    field,
+    ship.position,
+    route,
+    index,
+    shipLengthMeters,
+    navigationTarget
+  );
 }
 
 export function createInitialSalvageShip(field: SalvageField): LocalShipState {

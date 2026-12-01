@@ -127,7 +127,10 @@ export function applyShipVelocityCommand(
   ship.position.y = nextY;
 }
 
-export interface SteeredShipThrustCommand extends Omit<ShipVelocityCommand, 'direction' | 'rcsMultiplier'> {
+export interface SteeredShipThrustCommand extends Omit<
+  ShipVelocityCommand,
+  'direction' | 'rcsMultiplier'
+> {
   /** Error before turning, identical for combat and work orders. */
   readonly headingError: number;
   readonly translation?: WorldPoint;

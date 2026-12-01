@@ -101,6 +101,10 @@ function routeCandidates(target: WorldPoint, radius: number): WorldPoint[] {
   ];
 }
 
+function outsideRouteBounds(point: WorldPoint, width: number, height: number): boolean {
+  return point.x < 0 || point.y < 0 || point.x > width || point.y > height;
+}
+
 /** One planner entry for fixed, moving and region goals, including exits. */
 function makeRoute(
   start: WorldPoint,
@@ -125,8 +129,7 @@ function makeRoute(
   const radius = goal.radius ?? 0;
   for (const candidate of routeCandidates(target, radius)) {
     const destination = local(candidate);
-    if (destination.x < 0 || destination.y < 0 || destination.x > width || destination.y > height)
-      continue;
+    if (outsideRouteBounds(destination, width, height)) continue;
     const planning = trafficPlanningObstacles(candidate, obstacles, clearance);
     if (trafficDestinationOccupied(candidate, planning, clearance)) continue;
     const planningIds = new Set(planning.map((body) => body.id));
@@ -152,32 +155,29 @@ function makeRoute(
     if (points.length < 2) continue;
     const minimumClearance = goal.minimumClearance ?? clearance;
     if (
-      points.slice(1).every((point, index) =>
-        planning.every(
-          (rock) =>
-            !blocked(points[index]!, point, rock, minimumClearance) &&
-            !blocked(points[index]!, point, rock, minimumClearance, predictionSeconds)
+      points
+        .slice(1)
+        .every((point, index) =>
+          planning.every(
+            (rock) =>
+              !blocked(points[index]!, point, rock, minimumClearance) &&
+              !blocked(points[index]!, point, rock, minimumClearance, predictionSeconds)
+          )
         )
-      )
     )
       return points;
   }
   return [];
 }
 
-/** One committed route lifecycle; callers only supply the goal and physical inputs. */
-export function fieldRouteTarget(
+function refreshMovingRouteGoal(
   ship: RoutePose,
   target: WorldPoint,
-  obstacles: readonly FieldRouteObstacle[],
+  planning: readonly FieldRouteObstacle[],
   clearance: number,
-  _mode: 'grid' | 'patrol' = 'grid',
-  bounds?: ShipFlightBounds,
-  goal: RouteGoalOptions = {}
-): WorldPoint | null {
-  const planning = trafficPlanningObstacles(target, obstacles, clearance);
+  goal: RouteGoalOptions
+): FieldRouteState | undefined {
   let saved = ship.routeState;
-  const capture = routeWaypointCaptureRadius(ship.speed);
   // A moving target can update the final leg without discarding a valid detour.
   if (saved && routeGoalMoved(saved.target, target) && !goal.radius) {
     const last = saved.points.length - 1;
@@ -199,6 +199,22 @@ export function fieldRouteTarget(
       ship.routeState = saved;
     }
   }
+  return saved;
+}
+
+/** One committed route lifecycle; callers only supply the goal and physical inputs. */
+export function fieldRouteTarget(
+  ship: RoutePose,
+  target: WorldPoint,
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number,
+  _mode: 'grid' | 'patrol' = 'grid',
+  bounds?: ShipFlightBounds,
+  goal: RouteGoalOptions = {}
+): WorldPoint | null {
+  const planning = trafficPlanningObstacles(target, obstacles, clearance);
+  const saved = refreshMovingRouteGoal(ship, target, planning, clearance, goal);
+  const capture = routeWaypointCaptureRadius(ship.speed);
   if (saved) {
     while (
       saved.index < saved.points.length - 1 &&
@@ -243,4 +259,3 @@ export function fieldRouteTarget(
   retryByOwner.delete(owner);
   return ship.routeState.points[ship.routeState.index] ?? null;
 }
-

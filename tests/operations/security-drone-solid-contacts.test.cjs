@@ -90,7 +90,11 @@ const droneRockHit = resolveSecurityDroneSolidContacts(
   [],
   bounds
 );
-assert.deepEqual(droneRockHit.position, nativeShip.position, 'same contact geometry and correction');
+assert.deepEqual(
+  droneRockHit.position,
+  nativeShip.position,
+  'same contact geometry and correction'
+);
 assert.deepEqual(droneRockHit.velocity, nativeVelocity, 'same reciprocal collision impulse');
 assert.deepEqual(massive.physics.velocity, nativeRock.physics.velocity);
 assert(massive.physics.velocity.x < 1, 'a massive asteroid barely accelerates from a drone');

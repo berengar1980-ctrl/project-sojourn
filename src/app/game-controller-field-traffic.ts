@@ -103,7 +103,10 @@ export function bindLiveFieldShips(field: object, source: () => readonly FieldLi
 }
 
 /** Resolve free ships against the same authoritative field poses, not copied obstacles. */
-export function fieldShipContactResolver(field: object, shipId: string): (() => number) | undefined {
+export function fieldShipContactResolver(
+  field: object,
+  shipId: string
+): (() => number) | undefined {
   const source = liveSources.get(field);
   if (!source) return undefined;
   return () => {

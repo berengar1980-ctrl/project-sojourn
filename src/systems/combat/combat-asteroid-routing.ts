@@ -27,6 +27,46 @@ function routeObstacles(arena: StrategicCombatArenaOptions): FieldRouteObstacle[
   });
 }
 
+interface CombatRoutePose {
+  position: CombatPoint;
+  speed: number;
+  routeState?: FieldRouteState;
+}
+
+function routePose(ship: MutableCombatant, speed: number): CombatRoutePose {
+  const remaining = ship.asteroidRoute ?? [];
+  const previous = ship.asteroidRouteOrigin ?? ship.position;
+  const saved: FieldRouteState | undefined = remaining.length
+    ? {
+        target: ship.asteroidRouteGoal ?? remaining[remaining.length - 1]!,
+        points: [previous, ...remaining],
+        index: 1,
+      }
+    : undefined;
+  return { position: ship.position, speed, ...(saved ? { routeState: saved } : {}) };
+}
+
+function syncRoutePose(ship: MutableCombatant, route?: FieldRouteState): void {
+  ship.asteroidRoute = route ? route.points.slice(route.index) : [];
+  if (route) {
+    ship.asteroidRouteOrigin = route.points[route.index - 1] ?? ship.position;
+    ship.asteroidRouteGoal = route.target;
+  } else {
+    delete ship.asteroidRouteOrigin;
+    delete ship.asteroidRouteGoal;
+  }
+}
+
+function routeClearance(ship: MutableCombatant): number {
+  return (
+    Math.max(
+      25,
+      ship.setup.shieldGeometry?.radiusX ?? 30,
+      ship.setup.shieldGeometry?.radiusY ?? 30
+    ) + 14
+  );
+}
+
 /** Combat supplies a tactical goal; the field router owns commitment and revalidation. */
 export function combatRouteHeading(
   ship: MutableCombatant,
@@ -40,9 +80,7 @@ export function combatRouteHeading(
   const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
   const acceleration = Math.max(1, ship.setup.accelerationMetersPerSecond2 ?? 36);
   const predictionSeconds = Math.max(0.4, Math.min(3, speed / acceleration));
-  const clearance =
-    Math.max(25, ship.setup.shieldGeometry?.radiusX ?? 30, ship.setup.shieldGeometry?.radiusY ?? 30) +
-    14;
+  const clearance = routeClearance(ship);
   const blocked = obstacles.some((rock) => {
     const center = {
       x: rock.position.x + (rock.velocity?.x ?? 0) * predictionSeconds,
@@ -54,28 +92,13 @@ export function combatRouteHeading(
     );
   });
   if (!fleeing && !blocked && (ship.asteroidRoute?.length ?? 0) <= 1) {
-    ship.asteroidRoute = [];
-    delete ship.asteroidRouteOrigin;
-    delete ship.asteroidRouteGoal;
+    syncRoutePose(ship);
     return null;
   }
 
   // Preserve the existing combat checkpoint/telemetry shape. The adapter does
   // not decide which route to take or when to replace its committed waypoint.
-  const remaining = ship.asteroidRoute ?? [];
-  const previous = ship.asteroidRouteOrigin ?? ship.position;
-  const saved: FieldRouteState | undefined = remaining.length
-    ? {
-        target: ship.asteroidRouteGoal ?? remaining[remaining.length - 1]!,
-        points: [previous, ...remaining],
-        index: 1,
-      }
-    : undefined;
-  const pose: { position: CombatPoint; speed: number; routeState?: FieldRouteState } = {
-    position: ship.position,
-    speed,
-    ...(saved ? { routeState: saved } : {}),
-  };
+  const pose = routePose(ship, speed);
   const waypoint = fieldRouteTarget(
     pose,
     target,
@@ -90,15 +113,7 @@ export function combatRouteHeading(
       deltaSeconds,
     }
   );
-  const route = pose.routeState;
-  ship.asteroidRoute = route ? route.points.slice(route.index) : [];
-  if (route) {
-    ship.asteroidRouteOrigin = route.points[route.index - 1] ?? ship.position;
-    ship.asteroidRouteGoal = route.target;
-  } else {
-    delete ship.asteroidRouteOrigin;
-    delete ship.asteroidRouteGoal;
-  }
+  syncRoutePose(ship, pose.routeState);
   // An unavailable route is a brake request, never a direct unsafe course.
   if (!waypoint) return { x: 0, y: 0 };
   // The direct tactical heading stays eligible for normal boost and aiming.

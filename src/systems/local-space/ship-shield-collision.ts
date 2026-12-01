@@ -2,11 +2,7 @@ import { DRONE_SHIELD_RADIUS_METERS, isSecurityDrone } from '../../core/security
 import type { LocalShipState } from '../../core/local-space-types';
 import type { ShipDefinition } from '../../core/ship-types';
 import type { WorldPoint } from '../../core/world-types';
-import {
-  circleCandidateQuery,
-  contactAxis,
-  contactCandidate,
-} from '../../core/field-geometry';
+import { circleCandidateQuery, contactAxis, contactCandidate } from '../../core/field-geometry';
 import {
   orientedEnvelopeContact,
   orientedHullRadius,

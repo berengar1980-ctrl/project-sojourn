@@ -143,6 +143,18 @@ function combatRouteDestination(
   return { x: ship.position.x + direction.x * 700, y: ship.position.y + direction.y * 700 };
 }
 
+function pursuerObstacle(enemy: MutableCombatant) {
+  const shield = enemy.setup.shieldGeometry;
+  return {
+    id: 'ship:' + enemy.setup.id,
+    position: shield
+      ? shieldWorldCenter(enemy.position, enemy.headingRadians, shield)
+      : enemy.position,
+    radius: Math.max(shield?.radiusX ?? 30, shield?.radiusY ?? 30),
+    velocity: enemy.velocity,
+  };
+}
+
 export function steerCombatRoute(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -193,19 +205,12 @@ export function steerCombatRoute(
     posture.intentKind,
     posture.destination
   );
-  const shield = enemy.setup.shieldGeometry;
-  const pursuer = {
-    id: 'ship:' + enemy.setup.id,
-    position: shield ? shieldWorldCenter(enemy.position, enemy.headingRadians, shield) : enemy.position,
-    radius: Math.max(shield?.radiusX ?? 30, shield?.radiusY ?? 30),
-    velocity: enemy.velocity,
-  };
   const waypoint = combatRouteHeading(
     combatant,
     destination,
     arena,
     deltaSeconds,
-    fleeing && enemy.hullHp > 0 ? [pursuer] : []
+    fleeing && enemy.hullHp > 0 ? [pursuerObstacle(enemy)] : []
   );
   const routeBlocked = waypoint?.x === 0 && waypoint.y === 0;
   const obstacle = obstacleAvoidance(combatant, arena);

@@ -9,7 +9,11 @@ import { shipShieldFootprint } from '../../core/ship-contact-geometry';
 import type { FieldRouteObstacle } from '../../core/field-traffic-types';
 import { DRONE_SHIELD_RADIUS_METERS, SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';
 import { trafficIntent, yieldsToTraffic } from './field-traffic-priority';
-import { fieldRouteTarget, trafficDestinationOccupied, type FieldRouteState } from './field-route-lifecycle';
+import {
+  fieldRouteTarget,
+  trafficDestinationOccupied,
+  type FieldRouteState,
+} from './field-route-lifecycle';
 import { localAsteroidContactRadius } from '../local-space/local-asteroid-footprint';
 import { routeObstacleVelocity } from '../local-space/local-space-route-flanks';
 
@@ -172,12 +176,14 @@ export function reviewFieldTrafficRoute(
 ): { readonly route: readonly WorldPoint[]; readonly index: number } {
   if (!destination) return { route, index };
   const waypoint = route[index];
-  const rocks = options.asteroids.filter((rock) => rock.routeBlocking).map((rock) => ({
-    id: rock.id,
-    position: rock.position,
-    radius: localAsteroidContactRadius(rock),
-    velocity: routeObstacleVelocity(rock) ?? origin,
-  }));
+  const rocks = options.asteroids
+    .filter((rock) => rock.routeBlocking)
+    .map((rock) => ({
+      id: rock.id,
+      position: rock.position,
+      radius: localAsteroidContactRadius(rock),
+      velocity: routeObstacleVelocity(rock) ?? origin,
+    }));
   const blockers = [...rocks, ...obstacles];
   const blocked =
     forceRecovery ||
