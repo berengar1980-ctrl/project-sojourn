@@ -200,6 +200,21 @@ export function applySteeredShipThrust(
   });
 }
 
+/** Record the acceleration actually delivered by the shared command. */
+export function recordShipAcceleration(
+  ship: PhysicalShipState,
+  previousVelocity: WorldPoint,
+  capacity: number
+): void {
+  const scale = Math.max(0.001, capacity);
+  const x = (ship.velocity.x - previousVelocity.x) / scale;
+  const y = (ship.velocity.y - previousVelocity.y) / scale;
+  const forwardX = Math.cos(ship.headingRadians);
+  const forwardY = Math.sin(ship.headingRadians);
+  ship.longitudinalThrust = clamp(x * forwardX + y * forwardY, -1, 1);
+  ship.lateralThrust = clamp(-x * forwardY + y * forwardX, -1, 1);
+}
+
 /** A stop is a normal velocity command, not a reset of the physical pose. */
 export function brakeShip(
   ship: PhysicalShipState,
@@ -207,17 +222,17 @@ export function brakeShip(
   performance?: ShipFlightPerformance,
   bounds?: ShipFlightBounds
 ): void {
-  applySteeredShipThrust(ship, {
-    headingError: 0,
-    referenceSpeed: performance?.combatSpeed ?? 120,
-    translation: { x: 0, y: 0 },
-    translationMultiplier: 1,
+  const previous = { ...ship.velocity };
+  const acceleration = performance?.accelerationMetersPerSecond2 ?? 30;
+  applyShipVelocityCommand(ship, {
+    direction: { x: 0, y: 0 },
     targetSpeed: 0,
-    acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
+    acceleration,
     deltaSeconds,
     ...(performance?.authority ? { authority: performance.authority } : {}),
     ...(bounds ? { bounds } : {}),
   });
+  recordShipAcceleration(ship, previous, acceleration * deltaSeconds);
 }
 
 /** One inertial response to an engine or total power failure. */

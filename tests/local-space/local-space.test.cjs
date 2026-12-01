@@ -308,13 +308,14 @@ assert(
   'mining formation must move its desired point with the target asteroid'
 );
 assert(
-  miningFormation.includes('forwardError * 0.11') && miningFormation.includes('Math.max(-3.2'),
+  miningFormation.includes('advancePositionKeeping(') &&
+    miningFormation.includes('asteroid.physics?.velocity'),
   'mining formation must follow or back away along the ship axis'
 );
 assert(
   service.includes('advanceFieldMiningFormation(') &&
     miningFormation.includes('advanceFieldMiningFormation') &&
-    miningFormation.includes('applyShipVelocityCommand(ship'),
+    miningFormation.includes('advancePositionKeeping('),
   'mining must actively maintain formation with a drifting target'
 );
 assert(
@@ -382,7 +383,7 @@ assert(
   'manual navigation must persist a fixed precomputed route'
 );
 assert(
-  autopilot.includes('desiredSpeed') && autopilot.includes('remainingDistance * 0.72'),
+  autopilot.includes('desiredSpeed') && autopilot.includes('terminalApproachSpeed('),
   'manual navigation must decelerate near the clicked target'
 );
 assert(!service.includes('findApproachWaypoint'), 'approach must not live-replan around obstacles');
@@ -390,8 +391,8 @@ assert(autopilot.includes('MAX_TURN_RATE'), 'route following must limit ship tur
 assert(
   autopilot.includes('REVERSE_CORRECTION_DISTANCE') &&
     autopilot.includes('advanceReverseCorrection') &&
-    autopilot.includes('applyShipVelocityCommand(ship') &&
-    autopilot.includes('ship.longitudinalThrust = -'),
+    autopilot.includes('applySteeredShipThrust(ship') &&
+    autopilot.includes('translationMultiplier: 1'),
   'short final corrections behind the ship must use shared reverse thrust without turning around'
 );
 assert(

@@ -14,6 +14,8 @@ import { heading } from './local-space-motion';
 import { advancePositionKeeping } from './local-space-station-keeping';
 
 const MAX_TURN_RATE = 1.15;
+const MINING_CORRECTION_SPEED = Math.hypot(4.5, 3.5);
+const MINING_CORRECTION_THRUST = 0.4;
 
 interface MiningFormationOptions {
   readonly ship: LocalShipState;
@@ -85,11 +87,11 @@ export function advanceMiningFormation(options: MiningFormationOptions): void {
     hold,
     deltaSeconds,
     options.performance,
-    Math.hypot(4.5, 3.5),
-    options.performance ? 0.4 : 1,
+    MINING_CORRECTION_SPEED,
+    MINING_CORRECTION_THRUST,
     options.bounds,
     asteroid.physics?.velocity,
-    2.2
+    30
   );
 }
 

@@ -82,6 +82,12 @@ applyShipVelocityCommand(braking, {
 });
 close(braking.velocity.x, 0, 'stop command');
 
+const counterThrust = ship({ x: 0, y: 0 }, { x: 20, y: 10 });
+brakeShip(counterThrust, 0.1);
+assert(counterThrust.longitudinalThrust < 0, 'braking commands real counterthrust');
+assert(counterThrust.lateralThrust < 0, 'lateral drift is cancelled by opposite RCS');
+assert(counterThrust.velocity.x > 0, 'braking retains remaining inertia');
+
 const drift = ship({ x: 9, y: 9 }, { x: 4, y: 6 });
 advanceShipDrift(drift, 1, { left: 0, top: 0, right: 10, bottom: 10 });
 assert.deepEqual(drift.position, { x: 10, y: 10 });

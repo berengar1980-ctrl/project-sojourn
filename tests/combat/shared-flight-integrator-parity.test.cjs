@@ -225,6 +225,52 @@ for (const definition of definitions) {
     performance,
   });
 }
+// Mining work uses the same production formation controller, not merely
+// identical lower-level mathematics.
+const { advanceMiningFormation } = load('src/systems/local-space/local-space-mining-formation.ts');
+const { holdMinerWorkRange } = load('src/systems/npcs/npc-mining-targets.ts');
+const { shipShieldGeometry } = load('src/core/ship-contact-geometry.ts');
+const minerDefinition = getShipDefinition('miner-80m-variant-01');
+const miningPerformance = resolveShipCombatMovementStats(minerDefinition);
+const miningBounds = { left: 0, top: 0, right: 20000, bottom: 20000 };
+for (const drift of [{ x: 2, y: 0 }, { x: -2, y: 0 }]) {
+  const playerMiner = createLocalShip(0, { x: 0, y: 0 });
+  const npcMiner = Object.assign(createLocalShip(0, { x: 0, y: 0 }), {
+    shipId: minerDefinition.id,
+    phase: 'mining',
+    targetAsteroidId: 'work-rock',
+    scanProgress: 1,
+    laserActive: true,
+  });
+  const rock = {
+    id: 'work-rock',
+    kind: 'resource',
+    radius: 40,
+    position: { x: 10088, y: 10000 },
+    physics: { velocity: drift },
+  };
+  for (let frame = 0; frame < 60; frame++) {
+    rock.position.x += drift.x * dt;
+    advanceMiningFormation({
+      ship: playerMiner,
+      asteroid: rock,
+      asteroids: [rock],
+      holdOffset: { x: -88, y: 0 },
+      shieldRadiusX: shipShieldGeometry(minerDefinition).radiusX,
+      deltaSeconds: dt,
+      performance: miningPerformance,
+      bounds: miningBounds,
+    });
+    holdMinerWorkRange(npcMiner, [rock], dt, miningPerformance, miningBounds);
+    for (const axis of ['x', 'y']) {
+      assertClose(playerMiner.position[axis], npcMiner.position[axis], 'mining position.' + axis);
+      assertClose(playerMiner.velocity[axis], npcMiner.velocity[axis], 'mining velocity.' + axis);
+    }
+    assertClose(playerMiner.headingRadians, npcMiner.headingRadians, 'mining heading');
+    assertClose(playerMiner.longitudinalThrust, npcMiner.longitudinalThrust, 'mining thrust');
+  }
+  assert(Math.sign(playerMiner.velocity.x) === Math.sign(drift.x), 'follow or back away from ore');
+}
 // A damaged combat hull and an identical civilian command with the same
 // physical authority must drift identically, even with a nonaligned bow.
 for (const authority of [

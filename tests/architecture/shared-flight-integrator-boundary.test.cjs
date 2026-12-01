@@ -76,7 +76,6 @@ const sharedTurningPaths = [
   'src/systems/local-space/local-space-autopilot.ts',
   'src/systems/local-space/local-space-mining-formation.ts',
   'src/systems/local-space/local-space-station-keeping.ts',
-  'src/systems/npcs/npc-mining-targets.ts',
 ];
 for (const relative of sharedTurningPaths) {
   const source = fs.readFileSync(path.join(root, relative), 'utf8');
@@ -84,10 +83,10 @@ for (const relative of sharedTurningPaths) {
 }
 
 // Work positioning must delegate to the common regulator, not issue a second velocity command.
-for (const relative of [
-  'src/systems/local-space/local-space-mining-formation.ts',
-  'src/systems/npcs/npc-mining-targets.ts',
-  'src/systems/salvage/salvage-work-navigation.ts',
+for (const [relative, expectedDelegate] of [
+  ['src/systems/local-space/local-space-mining-formation.ts', 'advancePositionKeeping'],
+  ['src/systems/npcs/npc-mining-targets.ts', 'advanceMiningFormation'],
+  ['src/systems/salvage/salvage-work-navigation.ts', 'advancePositionKeeping'],
 ]) {
   const source = fs.readFileSync(path.join(root, relative), 'utf8');
   const parsed = ts.createSourceFile(relative, source, ts.ScriptTarget.Latest, true);
@@ -95,8 +94,13 @@ for (const relative of [
   let directCommands = 0;
   function visit(node) {
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
-      if (node.expression.text === 'advancePositionKeeping') holdCalls++;
-      if (node.expression.text === 'applyShipVelocityCommand') directCommands++;
+      if (node.expression.text === expectedDelegate) holdCalls++;
+      if (
+        ['applyShipVelocityCommand', 'applySteeredShipThrust'].includes(node.expression.text) ||
+        (expectedDelegate === 'advanceMiningFormation' &&
+          ['advancePositionKeeping', 'turnShipTowardHeading'].includes(node.expression.text))
+      )
+        directCommands++;
     }
     ts.forEachChild(node, visit);
   }

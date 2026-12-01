@@ -1461,3 +1461,28 @@ eigene fachliche Zustands-/Reparaturentscheidung mit Save-Owner.
 Sie wird hier nicht stillschweigend eingeführt. Kein neuer Save-State.
 F02 noch nicht abgenommen: volle Produktionspfad-Matrix, historische
 Replays und finaler Schreibstellen-Audit fehlen; lokaler Checkout fehlt.
+
+### F02 – identische Mining-Arbeitssteuerung
+
+Fortsetzung ab `5fd0bd09`. Der NPC-Miner ruft jetzt die vorhandene
+`advanceMiningFormation` des Spielers direkt auf. Eigene Turn-/Schubwerte
+(16 m/s, Vollschub) sind entfernt; relative Korrekturgrenze entspricht
+der bisherigen Spielerformation (5,7 m/s, RCS-Faktor 0,4, Drehfaktor 0,35).
+Die konkrete Arbeitsposition und der Abbruch außerhalb der Arbeitsreichweite
+bleiben Auftragspolitik. Beide Pfade berücksichtigen die tatsächliche
+Schildgeometrie, Drift und anfliegende Trümmer. Fallback-Beschleunigung 30
+m/s² für beide; reale Hüllen-/Crew-/Drive-Werte haben weiterhin Vorrang.
+Die getrennte Rückrechnung der Arbeits-/Stop-Anzeige entfällt durch
+`recordShipAcceleration` im Core; Gegen- und Querschub beim Bremsen
+entsprechen jetzt der tatsächlichen Geschwindigkeitsänderung.
+
+Die zwei zuletzt belegten veralteten Testverträge werden auf die neue
+physische Zuständigkeit aktualisiert (Mining-Formation und Scan-Reset).
+Der Produktionspfad-Test vergleicht Spieler- und NPC-Mining bei identischem
+Hull, Offset, Drift, Feldgrenzen und Leistung in beiden Richtungen,
+einschließlich Geschwindigkeit und Schub; Gate-Test fordert unveränderte
+Scanzeit und erhaltenen Geschwindigkeitsvektor. Kein historischer
+Replay-Hash verändert. Der alte Mining-Anfahrtsfehler liegt laut Trace
+noch vor der Arbeitsphase und wird in F04 separat abgearbeitet.
+Der Abschluss-Audit und die neue CI fehlen weiterhin. Kein Save-Schema
+verändert. F02 bleibt offen.

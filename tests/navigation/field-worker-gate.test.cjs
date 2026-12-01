@@ -95,7 +95,8 @@ const scan = {
   scanProgress: 0,
 };
 assert.equal(worker.advanceWorkerScan(scan, 2.5), false);
-assert.equal(scan.speed, 0);
+assert.equal(scan.speed, 20, 'scanning must preserve live velocity');
+assert.equal(scan.scanProgress, 0.5);
 assert.equal(worker.advanceWorkerScan(scan, 2.5), true);
 
 const steps = loadStandaloneTypeScriptModule(root, 'src/core/simulation-step.ts');

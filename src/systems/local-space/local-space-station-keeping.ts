@@ -3,6 +3,7 @@ import type { PhysicalShipState } from '../../core/physical-ship-state';
 import type { WorldPoint } from '../../core/world-types';
 import {
   applyShipVelocityCommand,
+  recordShipAcceleration,
   turnShipTowardHeading,
   type ShipFlightPerformance,
   type ShipFlightBounds,
@@ -65,14 +66,7 @@ export function advancePositionKeeping(
     ...(performance?.authority ? { authority: performance.authority } : {}),
     ...(bounds ? { bounds } : {}),
   });
-  // Display applied acceleration, not the velocity of the drifting target.
-  const capacity = Math.max(0.001, acceleration * accelerationMultiplier * deltaSeconds);
-  const thrustX = (ship.velocity.x - previous.x) / capacity;
-  const thrustY = (ship.velocity.y - previous.y) / capacity;
-  const forwardX = Math.cos(ship.headingRadians);
-  const forwardY = Math.sin(ship.headingRadians);
-  ship.longitudinalThrust = Math.max(-1, Math.min(1, thrustX * forwardX + thrustY * forwardY));
-  ship.lateralThrust = Math.max(-1, Math.min(1, thrustX * -forwardY + thrustY * forwardX));
+  recordShipAcceleration(ship, previous, acceleration * accelerationMultiplier * deltaSeconds);
 }
 
 export function createIdleStationKeepingState(

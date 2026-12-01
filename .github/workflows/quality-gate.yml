@@ -67,6 +67,11 @@ jobs:
           npm run persistence:check
           for test in \
             tests/combat/shared-flight-commands.test.cjs \
+            tests/combat/shared-flight-integrator-parity.test.cjs \
+            tests/navigation/local-space-autopilot-route-following.test.cjs \
+            tests/navigation/field-worker-gate.test.cjs \
+            tests/navigation/field-traffic-motion.test.cjs \
+            tests/local-space/local-space.test.cjs \
             tests/architecture/shared-flight-integrator-boundary.test.cjs \
             tests/quality/architecture.test.cjs \
             tests/operations/multifield-world-reload.test.cjs \

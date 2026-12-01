@@ -12,7 +12,6 @@ import type { SectorNpcState } from '../../core/npc-types';
 
 import type { WorldPoint } from '../../core/world-types';
 import {
-  turnShipTowardHeading,
   type ShipFlightBounds,
   type ShipFlightPerformance,
 } from '../../core/ship-flight-physics';
@@ -20,7 +19,9 @@ import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { MiningEventCheckpoint } from '../local-space/mining-event-checkpoint';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import { workPointFromDirection } from '../local-space/local-space-work-geometry';
-import { advancePositionKeeping } from '../local-space/local-space-station-keeping';
+import { advanceMiningFormation } from '../local-space/local-space-mining-formation';
+import { getShipDefinition } from '../ships/ship-registry';
+import { shipShieldGeometry } from '../../core/ship-contact-geometry';
 
 export type LocalNpcMiningPhase = 'entering' | 'approaching' | 'scanning' | 'mining' | 'exiting';
 
@@ -211,12 +212,15 @@ export function holdMinerWorkRange(
     x: dx,
     y: dy,
   });
-  turnShipTowardHeading(
+  const definition = getShipDefinition(ship.shipId);
+  advanceMiningFormation({
     ship,
-    Math.atan2(-dy, -dx),
-    performance?.turnRateRadiansPerSecond ?? 1.15,
-    dt,
-    performance?.authority
-  );
-  advancePositionKeeping(ship, hold, dt, performance, 16, 1, bounds, rock.physics?.velocity, 30);
+    asteroid: rock,
+    asteroids: rocks,
+    holdOffset: { x: hold.x - rock.position.x, y: hold.y - rock.position.y },
+    shieldRadiusX: definition ? shipShieldGeometry(definition).radiusX : 40,
+    deltaSeconds: dt,
+    ...(performance ? { performance } : {}),
+    ...(bounds ? { bounds } : {}),
+  });
 }
