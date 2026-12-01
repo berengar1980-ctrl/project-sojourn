@@ -75,7 +75,9 @@ function launchCampaign(
           ? withPlayerShipName(
               ship,
               profile,
-              starterShipIdForOwnedShips(restored.session.commerce.ships.ownership.snapshot().ownedShipIds)
+              starterShipIdForOwnedShips(
+                restored.session.commerce.ships.ownership.snapshot().ownedShipIds
+              )
             )
           : withPlayerShipName(ship, profile),
         playerProfile: profile,

@@ -17,10 +17,8 @@ export const playerVariantShips: readonly ShipDefinition[] = [
     nominalLengthMeters: 60,
     cargoCapacityTons: 120,
     sprite: {
-      assetUrl: new URL(
-        '../../../resources/ships/patrol/patrol-60m-player-01.png',
-        import.meta.url
-      ).href,
+      assetUrl: new URL('../../../resources/ships/patrol/patrol-60m-player-01.png', import.meta.url)
+        .href,
       widthPx: 260,
       heightPx: 162,
       facing: 'right',
@@ -35,10 +33,8 @@ export const playerVariantShips: readonly ShipDefinition[] = [
     nominalLengthMeters: 60,
     cargoCapacityTons: 120,
     sprite: {
-      assetUrl: new URL(
-        '../../../resources/ships/patrol/patrol-60m-player-02.png',
-        import.meta.url
-      ).href,
+      assetUrl: new URL('../../../resources/ships/patrol/patrol-60m-player-02.png', import.meta.url)
+        .href,
       widthPx: 260,
       heightPx: 159,
       facing: 'right',
@@ -53,10 +49,8 @@ export const playerVariantShips: readonly ShipDefinition[] = [
     nominalLengthMeters: 80,
     cargoCapacityTons: 360,
     sprite: {
-      assetUrl: new URL(
-        '../../../resources/ships/mining/miner-80m-player-01.png',
-        import.meta.url
-      ).href,
+      assetUrl: new URL('../../../resources/ships/mining/miner-80m-player-01.png', import.meta.url)
+        .href,
       widthPx: 346,
       heightPx: 215,
       facing: 'right',
@@ -71,10 +65,8 @@ export const playerVariantShips: readonly ShipDefinition[] = [
     nominalLengthMeters: 80,
     cargoCapacityTons: 360,
     sprite: {
-      assetUrl: new URL(
-        '../../../resources/ships/mining/miner-80m-player-02.png',
-        import.meta.url
-      ).href,
+      assetUrl: new URL('../../../resources/ships/mining/miner-80m-player-02.png', import.meta.url)
+        .href,
       widthPx: 346,
       heightPx: 211,
       facing: 'right',

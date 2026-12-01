@@ -15,4 +15,6 @@ assert(
   controller.includes("state.activeShip.role === 'salvage'"),
   'initial world events must use the role of the actual starting ship'
 );
-console.log('PASS 100m player salvager prototype is the starting ship with salvage event eligibility');
+console.log(
+  'PASS 100m player salvager prototype is the starting ship with salvage event eligibility'
+);

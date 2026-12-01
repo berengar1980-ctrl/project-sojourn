@@ -8,7 +8,11 @@ import {
 import { calculateShipModeEnergy } from '../../systems/ships/ship-component-service';
 import type { ShipComponentType } from '../../core/ship-types';
 import { buildDuelWeaponSections } from './duel-weapon-cards';
-import { getPlayerShipDefinitions, getShipDefinition, type ShipDefinition } from '../../systems/ships';
+import {
+  getPlayerShipDefinitions,
+  getShipDefinition,
+  type ShipDefinition,
+} from '../../systems/ships';
 import { campaignCombatPresets, campaignPresetDraft } from './campaign-combat-preset';
 import { createStrategicCombatService } from '../../systems/combat';
 import { crewDefinitions } from '../../data/crew/crew-definitions';
