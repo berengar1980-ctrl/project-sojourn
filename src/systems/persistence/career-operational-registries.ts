@@ -281,7 +281,10 @@ function verifyRegistrations(values: readonly unknown[]): Set<string> {
   return registrations;
 }
 
-function verifyCharges(values: readonly unknown[], registrations: ReadonlySet<string>): void {
+function verifyCharges(
+  values: readonly unknown[],
+  registrations: ReadonlySet<string>
+): Set<string> {
   const ids = new Set<string>();
   const incidents = new Set<string>();
   for (const item of values) {
@@ -305,6 +308,7 @@ function verifyCharges(values: readonly unknown[], registrations: ReadonlySet<st
       incidents.add(item.incidentId);
     }
   }
+  return incidents;
 }
 
 function verifyWarrants(
@@ -323,6 +327,42 @@ function verifyWarrants(
     if (typeof id !== 'string' || !wanted.has(id)) {
       throw new Error('Haft ohne Fahndung.');
     }
+  }
+}
+
+function verifyClaimTheftEvidence(
+  value: unknown,
+  registrations: ReadonlySet<string>,
+  sequence: number,
+  chargedIncidents: ReadonlySet<string>
+): void {
+  if (value === undefined) return;
+  if (!Array.isArray(value)) throw new Error('Ungültige offene Diebstahlsbeweise.');
+  const ids = new Set<string>();
+  const keys = new Set<string>();
+  for (const entry of value) {
+    if (
+      !isRecord(entry) ||
+      !validIdentity(entry, ['fieldKey', 'targetId', 'shipId', 'creditorId', 'incidentId']) ||
+      !registrations.has(entry.shipId as string) ||
+      !validFinite(entry.value) ||
+      entry.value <= 0
+    )
+      throw new Error('Ungültiger offener Diebstahlsbeweis.');
+    const id = entry.incidentId as string;
+    const number = Number(id.replace(/^claim-evidence-/, ''));
+    const key = JSON.stringify([entry.fieldKey, entry.targetId, entry.shipId, entry.creditorId]);
+    if (
+      !/^claim-evidence-[1-9][0-9]*$/.test(id) ||
+      !Number.isSafeInteger(number) ||
+      number > sequence ||
+      ids.has(id) ||
+      chargedIncidents.has(id) ||
+      keys.has(key)
+    )
+      throw new Error('Doppelter oder ungültiger Diebstahlsvorfall.');
+    ids.add(id);
+    keys.add(key);
   }
 }
 
@@ -347,7 +387,8 @@ function verifyLegal(value: unknown): void {
     throw new Error('Ungültige Fahndungsakten.');
   }
   const registrations = verifyRegistrations(value.registrations);
-  verifyCharges(value.charges, registrations);
+  const incidents = verifyCharges(value.charges, registrations);
+  verifyClaimTheftEvidence(value.claimTheftEvidence, registrations, value.sequence, incidents);
   verifyWarrants(value.warrants ?? [], value.custodies ?? [], registrations);
 }
 

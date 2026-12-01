@@ -20,6 +20,21 @@ export interface LegalCharge {
   /** Stable external event key prevents repeated billing of the same incident. */
   readonly incidentId?: string;
 }
+/** Unconfirmed theft of actual property, retained until a lawful sighting. */
+export interface ClaimTheftEvidence {
+  readonly fieldKey: string;
+  readonly targetId: string;
+  readonly shipId: string;
+  readonly creditorId: string;
+  readonly incidentId: string;
+  readonly value: number;
+}
+
+function evidenceKey(evidence: Omit<ClaimTheftEvidence, 'incidentId' | 'value'>): string {
+  const { fieldKey, targetId, shipId, creditorId } = evidence;
+  return JSON.stringify([fieldKey, targetId, shipId, creditorId]);
+}
+
 export interface ShipSighting {
   readonly shipId: string;
   readonly transponder: string;
@@ -54,6 +69,7 @@ export class SectorLegalRegistry {
   private readonly sightings: ShipSighting[] = [];
   private readonly warrants = new Set<string>();
   private readonly custody = new Set<string>();
+  private readonly claimTheftEvidence = new Map<string, ClaimTheftEvidence>();
   private sequence = 0;
 
   registerShip(shipId: string, ownerId: string): ShipRegistration {
@@ -130,6 +146,52 @@ export class SectorLegalRegistry {
       day,
       incidentId
     );
+  }
+
+  /** Record actual loss without creating a debt before a witness confirms it. */
+  recordClaimTheftEvidence(
+    fieldKey: string,
+    targetId: string,
+    shipId: string,
+    creditorId: string,
+    value: number
+  ): void {
+    const registration = this.registration(shipId);
+    if (!registration || registration.ownerId === creditorId) return;
+    if (!Number.isFinite(value) || value <= 0) return;
+    const identity = { fieldKey, targetId, shipId, creditorId };
+    const key = evidenceKey(identity);
+    const previous = this.claimTheftEvidence.get(key);
+    const total = (previous?.value ?? 0) + value;
+    if (!Number.isFinite(total)) return;
+    this.claimTheftEvidence.set(key, {
+      ...identity,
+      incidentId: previous?.incidentId ?? 'claim-evidence-' + ++this.sequence,
+      value: total,
+    });
+  }
+
+  pendingClaimThefts(fieldKey: string): readonly ClaimTheftEvidence[] {
+    return [...this.claimTheftEvidence.values()]
+      .filter((entry) => entry.fieldKey === fieldKey)
+      .map((entry) => ({ ...entry }));
+  }
+
+  confirmClaimTheftEvidence(incidentId: string, offense: string, day: number): LegalCharge | null {
+    for (const [key, evidence] of this.claimTheftEvidence) {
+      if (evidence.incidentId !== incidentId) continue;
+      const charge = this.reportClaimTheft(
+        evidence.shipId,
+        evidence.creditorId,
+        offense,
+        evidence.value,
+        day,
+        evidence.incidentId
+      );
+      if (charge) this.claimTheftEvidence.delete(key);
+      return charge;
+    }
+    return null;
   }
 
   debt(shipId: string): number {
@@ -281,7 +343,13 @@ export class SectorLegalRegistry {
   }
 
   exportState() {
-    return { version: 2 as const, sequence: this.sequence, ...this.snapshot() };
+    const evidence = [...this.claimTheftEvidence.values()].map((entry) => ({ ...entry }));
+    return {
+      version: 2 as const,
+      sequence: this.sequence,
+      ...this.snapshot(),
+      ...(evidence.length ? { claimTheftEvidence: evidence } : {}),
+    };
   }
 
   restoreState(saved: ReturnType<SectorLegalRegistry['exportState']>): boolean {
@@ -291,6 +359,9 @@ export class SectorLegalRegistry {
     this.sightings.length = 0;
     this.warrants.clear();
     this.custody.clear();
+    this.claimTheftEvidence.clear();
+    for (const evidence of saved.claimTheftEvidence ?? [])
+      this.claimTheftEvidence.set(evidenceKey(evidence), { ...evidence });
     for (const registration of saved.registrations)
       this.registrations.set(registration.shipId, { ...registration });
     for (const charge of saved.charges) this.charges.push({ ...charge });

@@ -4,7 +4,10 @@ import type { SectorNpcState } from '../core/npc-types';
 import { localFieldDuels } from '../systems/combat/dynamic-fleet-combat';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import { careerSalvageDrone, careerSalvagePirates } from './game-controller-salvage-drone-world';
-import { reportUnauthorizedWreckSalvage } from './game-controller-salvage-legal-response';
+import {
+  reportUnauthorizedWreckSalvage,
+  scanPendingWreckThefts,
+} from './game-controller-salvage-legal-response';
 import {
   engageSalvagePirate,
   engageSalvageDronePirate,
@@ -46,6 +49,11 @@ export function salvageSecurityActions(
       ),
     onWreckRecovery: (...args: Parameters<WreckRecoveryObserver>) =>
       reportUnauthorizedWreckSalvage(context, ...args),
+    onClaimScan: (
+      field: Parameters<typeof scanPendingWreckThefts>[1],
+      drone: Parameters<typeof scanPendingWreckThefts>[2],
+      seconds: number
+    ) => scanPendingWreckThefts(context, field, drone, seconds),
     onPirateAttack: (
       field: Parameters<typeof engageSalvagePirate>[1],
       pirateId: string,

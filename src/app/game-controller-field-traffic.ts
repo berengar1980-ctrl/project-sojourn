@@ -102,6 +102,11 @@ export function bindLiveFieldShips(field: object, source: () => readonly FieldLi
   );
 }
 
+/** Read the same live poses used by traffic and combat, without creating new bodies. */
+export function liveFieldShips(field: object): readonly FieldLiveShip[] {
+  return liveSources.get(field)?.() ?? [];
+}
+
 /** Resolve free ships against the same authoritative field poses, not copied obstacles. */
 export function fieldShipContactResolver(
   field: object,

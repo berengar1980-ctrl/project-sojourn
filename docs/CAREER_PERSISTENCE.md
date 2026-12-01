@@ -1011,6 +1011,31 @@ Der Roundtrip in `tests/operations/legal-claims-settlement.test.cjs` prüft,
 dass eine anteilig beglichene Bergungsforderung nach Wiederherstellung nur
 noch den offenen Betrag überträgt und alte Vorfall-IDs nicht erneut abrechnet.
 
+## Folge zu PR #417: persistente Beweise für Konzessionsdiebstahl
+
+Der Rechtsregister-Checkpoint (Version 2) erhält die optionale Liste
+`claimTheftEvidence` für tatsächlich entzogene, noch nicht bestätigte
+Eigentumswerte. Bestehende Spielstände ohne diese Liste laden unverändert.
+Der Vorfall bindet Feld, Ziel, unveränderliche Schiffs-ID und ursprünglichen
+Gläubiger; auch nach Ablauf der Konzession bleibt die Forderungsgrundlage
+erhalten. Ohne Sichtprüfung gibt es keine Forderung. Erst die Bestätigung
+erzeugt über `reportClaimTheft()` die bestehende Entschädigung und entfernt
+den offenen Beweis. Stabile Vorfall-IDs und die bestehende Rechtssequenz
+verhindern Doppelabrechnung. Keine zusätzliche Save-Sektion oder Version.
+
+Die lokale Szene und das Hintergrundfeld prüfen offene Vorfälle einmal pro
+Simulationssekunde gegen die aktuellen physischen Schiffskörper desselben
+Wrackfeldes und derselben Rumpfkennung. Die direkte Entnahme bleibt sofort
+prüfbar. Eigentümer verwenden die vorhandene Scanner-/Crew-Formel und
+Energie-/Modulprüfung; Wracks blockieren weiterhin die Sichtlinie.
+Verweigert ein NPC die Zahlung, wird die vorhandene Fahndungslogik genutzt.
+Ein sichtbarer NPC-Eigentümer oder eine Sicherheitsdrohne kann das bereits
+vorhandene native NPC-Gefecht mit aktuellen Positionen, Winkeln und Impulsen
+beginnen. Spieler-Eigentümer werden nicht automatisch in ein Gefecht gezwungen.
+Scan-Takt und Gefechts-Callbacks sind flüchtige Laufzeitdaten. Mining behält
+seinen bestehenden mengenbezogenen Beweis-Checkpoint; beide Berufe nutzen
+das gemeinsame Rechtsregister, die gleiche Entschädigung und NPC-Zahlungslogik.
+
 ## Gemeinsame Routenfolge und Festkörperkontakt, 2026-11-30
 
 NPC-Feldrouten verwenden den bestehenden Autopiloten samt dessen

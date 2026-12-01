@@ -7,6 +7,7 @@ const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { planFieldPatrolRoute } = load('src/systems/navigation/field-patrol-route.ts');
 const { AsteroidSecurityDrone } = load('src/systems/operations/asteroid-security-drone.ts');
 const { WreckClaimRegistry } = load('src/systems/operations/wreck-claim-registry.ts');
+const { SectorLegalRegistry } = load('src/systems/operations/sector-legal-registry.ts');
 const { careerSalvageDrone, advanceCareerSalvageDrones } = load(
   'src/app/game-controller-salvage-drone-world.ts'
 );
@@ -81,6 +82,7 @@ const context = {
     npcs: createNpcEconomyService(markets, simulation, economyResources, ships),
     salvage: createSalvageEconomyService(simulation, { player }),
     wreckClaims: registry,
+    legal: new SectorLegalRegistry(),
     sectorNpcs: { npcs: ships },
     localPirates: new Map(),
     situations: { currentDay: 0 },
@@ -99,6 +101,7 @@ for (let index = 0; index < 16; index++) {
   advanceCareerSalvageDrones(context, 0.25, wreckWorld);
 }
 assert.notDeepEqual(drone.position, initial, 'Drone patrol advances while scene is absent');
+assert.equal(context.economy.legal.snapshot().charges.length, 0, 'Patrol alone creates no debt');
 assert.deepEqual(
   registry.droneCheckpoint(field.sourceLocationId),
   drone.exportState(),
