@@ -36,8 +36,8 @@ function careerDependencies(
   snapshot: CareerSnapshot,
   binding: { context: ControllerRuntimeContext | null; actions: CampaignActionPort | null }
 ): CareerFullSessionDependencies {
-  const checkpoint = snapshot.sections.ships as unknown as CareerPlayerShipCheckpoint;
-  const starterShipId = starterShipIdForOwnedShips(checkpoint?.progression?.ownedShipIds ?? []);
+  const shipCheckpoint = snapshot.sections.ships as unknown as CareerPlayerShipCheckpoint;
+  const starterShipId = starterShipIdForOwnedShips(shipCheckpoint?.progression?.ownedShipIds ?? []);
   return {
     baseWorld: narrowsSector,
     ports: sectorPorts,
