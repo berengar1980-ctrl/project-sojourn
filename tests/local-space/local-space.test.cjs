@@ -271,7 +271,7 @@ assert(
 );
 assert(
   service.includes('localShipVelocity(this.instance.ship)') &&
-    stationKeeping.includes('localShipLateralSpeed(ship)'),
+    stationKeeping.includes('applyShipVelocityCommand(ship, {'),
   'ship station keeping must use the authoritative world velocity vector'
 );
 assert(
@@ -279,7 +279,7 @@ assert(
   'idle state must use extracted physical station keeping'
 );
 assert(
-  stationKeeping.includes('applyDisturbance'),
+  stationKeeping.includes('idleDisturbance'),
   'idle station keeping must receive recurring small disturbances'
 );
 assert(
@@ -287,7 +287,7 @@ assert(
   'idle station keeping must correct residual rotation'
 );
 assert(
-  stationKeeping.includes('angularThrust'),
+  stationKeeping.includes('turnShipTowardHeading'),
   'idle attitude correction must drive RCS turn commands'
 );
 assert(

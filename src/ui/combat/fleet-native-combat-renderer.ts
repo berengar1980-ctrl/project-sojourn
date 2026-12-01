@@ -416,7 +416,14 @@ export class FleetNativeCombatRenderer {
     const hullRatio = clamp01(combatant.hullHp / Math.max(1, combatant.hullMaxHp));
     const hardpoints = isDrone ? undefined : definition?.sprite.hardpoints;
     if (hardpoints) {
-      drawEmbeddedCombatThrusters(this.context, hardpoints, geometry, combatant, timeSeconds, 'below');
+      drawEmbeddedCombatThrusters(
+        this.context,
+        hardpoints,
+        geometry,
+        combatant,
+        timeSeconds,
+        'below'
+      );
     }
     drawCombatShipBody(
       this.context,
@@ -445,7 +452,14 @@ export class FleetNativeCombatRenderer {
     }
     if (combatant.pirateMark) drawPirateInsignia(this.context, combatant.pirateMark, geometry);
     if (hardpoints) {
-      drawEmbeddedCombatThrusters(this.context, hardpoints, geometry, combatant, timeSeconds, 'above');
+      drawEmbeddedCombatThrusters(
+        this.context,
+        hardpoints,
+        geometry,
+        combatant,
+        timeSeconds,
+        'above'
+      );
       this.shieldImpacts.draw(this.context, combatant.shieldImpacts, hardpoints, geometry);
     }
     this.fleetMarkers.paintAnnotations(this.context, combatant, geometry, hullRatio, visualElapsed);

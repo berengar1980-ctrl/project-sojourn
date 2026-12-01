@@ -347,13 +347,23 @@ fighter.subsystems.tractor = 100;
 fighter.setup.tractorRangeMeters = 500;
 const { applyInertialThrust } = load('src/systems/combat/combat-inertial-thrust.ts');
 for (let frame = 0; frame < 20; frame++) {
-  applyInertialThrust(
-    fighter, 0, 1, 120, 30, false, dt,
-    { width: 100000, height: 100000, useFieldBounds: true, asteroids: [anchor] }
-  );
+  applyInertialThrust(fighter, 0, 1, 120, 30, false, dt, {
+    width: 100000,
+    height: 100000,
+    useFieldBounds: true,
+    asteroids: [anchor],
+  });
   advanceAutopilotRoute(
-    boostedWorker, [{ x: 90000, y: 10000 }], 0, 120, dt, false, false, 1,
-    undefined, { ...flightPerformance, maneuver }
+    boostedWorker,
+    [{ x: 90000, y: 10000 }],
+    0,
+    120,
+    dt,
+    false,
+    false,
+    1,
+    undefined,
+    { ...flightPerformance, maneuver }
   );
   for (const axis of ['x', 'y']) {
     assertClose(boostedWorker.position[axis], fighter.position[axis], 'boost position.' + axis);

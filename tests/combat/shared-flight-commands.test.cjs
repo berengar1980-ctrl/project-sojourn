@@ -166,8 +166,10 @@ console.log(
   'PASS shared flight commands preserve RCS, boost ramp, tractor cap, stop and bounded drift'
 );
 
-const { createIdleStationKeepingState, updateIdleStationKeeping } =
-  loadStandaloneTypeScriptModule(root, 'src/systems/local-space/local-space-station-keeping.ts');
+const { createIdleStationKeepingState, updateIdleStationKeeping } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/local-space-station-keeping.ts'
+);
 const idle = ship({ x: 100, y: 100 }, { x: 0.1, y: 0.2 });
 const oldVelocity = { ...idle.velocity };
 const idleState = createIdleStationKeepingState(1337, idle);
@@ -180,7 +182,11 @@ const idlePerformance = {
   authority: { engineAvailable: false, powerAvailable: false },
 };
 updateIdleStationKeeping(idleState, idle, idle.position, 1337, 0.1, idlePerformance);
-assert.deepEqual(idle.velocity, oldVelocity, 'idle disturbances cannot accelerate an unpowered ship');
+assert.deepEqual(
+  idle.velocity,
+  oldVelocity,
+  'idle disturbances cannot accelerate an unpowered ship'
+);
 
 const { shipThrusterDemand } = loadStandaloneTypeScriptModule(
   root,
@@ -192,3 +198,12 @@ assert.equal(maneuverDemand.intensity, 0, 'reverse thrust does not fire the main
 assert.equal(maneuverDemand.demand.longitudinalThrust, -0.5);
 assert.equal(maneuverDemand.demand.lateralThrust, 0.7);
 assert.equal(shipThrusterDemand({ longitudinalThrust: 0.6 }).intensity, 0.6);
+
+// A due idle disturbance must still issue a real bounded velocity command.
+const poweredIdle = ship({ x: 100, y: 100 });
+const poweredIdleState = createIdleStationKeepingState(1337, poweredIdle);
+poweredIdleState.disturbanceTimer = 0;
+updateIdleStationKeeping(poweredIdleState, poweredIdle, { x: 100, y: 100 }, 1337, 0.1);
+assert(Math.hypot(poweredIdle.velocity.x, poweredIdle.velocity.y) > 0);
+assert(Math.hypot(poweredIdle.velocity.x, poweredIdle.velocity.y) <= 1.2 * 0.4 * 0.1 + 1e-8);
+assert(poweredIdleState.disturbanceTimer > 0);

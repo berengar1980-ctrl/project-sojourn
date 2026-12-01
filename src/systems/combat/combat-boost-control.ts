@@ -1,10 +1,6 @@
 import type { MutableCombatant } from './strategic-combat-types';
 import { combatFlightAuthority } from './combat-power-service';
-import {
-  activateShipBoost,
-  stopShipBoost,
-  updateShipBoost,
-} from '../../core/ship-flight-physics';
+import { activateShipBoost, stopShipBoost, updateShipBoost } from '../../core/ship-flight-physics';
 
 export { BOOST_DURATION_SECONDS, BOOST_COOLDOWN_SECONDS } from '../../core/ship-flight-physics';
 

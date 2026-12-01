@@ -348,6 +348,22 @@ function autopilotTrafficStepClear(
   );
 }
 
+function routeCommandContext(
+  terminal: boolean,
+  performance?: ShipFlightPerformance,
+  bounds?: ShipFlightBounds
+) {
+  return {
+    maneuver: {
+      ...performance?.maneuver,
+      boostActive: !terminal && !!performance?.maneuver?.boostActive,
+    },
+    acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
+    ...(performance?.authority ? { authority: performance.authority } : {}),
+    ...(bounds ? { bounds } : {}),
+  };
+}
+
 function advanceForwardRoute(
   ship: LocalShipState,
   waypoint: WorldPoint,
@@ -387,15 +403,9 @@ function advanceForwardRoute(
     headingError: initialHeadingError,
     referenceSpeed: performance?.combatSpeed ?? cruiseSpeed,
     ...(rcsTranslation ? { translation } : {}),
-    maneuver: {
-      ...performance?.maneuver,
-      boostActive: Boolean(performance?.maneuver?.boostActive && !(brakeAtFinalWaypoint && finalWaypoint)),
-    },
+    ...routeCommandContext(brakeAtFinalWaypoint && finalWaypoint, performance, bounds),
     targetSpeed: desiredSpeed,
-    acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
     deltaSeconds,
-    ...(performance?.authority ? { authority: performance.authority } : {}),
-    ...(bounds ? { bounds } : {}),
   });
 }
 

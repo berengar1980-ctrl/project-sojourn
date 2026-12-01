@@ -1,7 +1,19 @@
 import type { SectorNpcState } from '../core/npc-types';
 import type { LocalNpcShipView } from '../features/local-space/local-space-view-model';
-import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
+import type {
+  StrategicCombatantSnapshot,
+  StrategicCombatSnapshot,
+} from '../systems/combat/strategic-combat-types';
 import { getShipDefinition } from '../systems/ships';
+
+function combatControls(actor: StrategicCombatantSnapshot) {
+  return {
+    turnRateRadiansPerSecond: actor.turnRateRadiansPerSecond ?? 0,
+    angularThrust: actor.angularThrust ?? 0,
+    lateralThrust: actor.lateralThrust ?? 0,
+    longitudinalThrust: actor.longitudinalThrust ?? 0,
+  };
+}
 
 /** Render the native combat actor even if traffic/worker lists have temporarily
  * handed the same NPC over to combat. The actor ID and physical pose are
@@ -32,10 +44,7 @@ export function fieldNpcCombatViews(
             position: { ...actor.position },
             headingRadians: actor.headingRadians,
             speed: actor.speed,
-            turnRateRadiansPerSecond: actor.turnRateRadiansPerSecond ?? 0,
-            angularThrust: actor.angularThrust ?? 0,
-            lateralThrust: actor.lateralThrust ?? 0,
-            longitudinalThrust: actor.longitudinalThrust ?? 0,
+            ...combatControls(actor),
             laserActive: false,
           }
         : ship
@@ -54,10 +63,7 @@ export function fieldNpcCombatViews(
       position: { ...actor.position },
       headingRadians: actor.headingRadians,
       speed: actor.speed,
-      turnRateRadiansPerSecond: actor.turnRateRadiansPerSecond ?? 0,
-      angularThrust: actor.angularThrust ?? 0,
-      lateralThrust: actor.lateralThrust ?? 0,
-      longitudinalThrust: actor.longitudinalThrust ?? 0,
+      ...combatControls(actor),
       phase: 'approaching',
       targetAsteroidId: null,
       laserActive: false,

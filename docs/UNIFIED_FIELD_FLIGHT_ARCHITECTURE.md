@@ -1555,3 +1555,12 @@ Geschwindigkeitsabhängige Ersatzberechnungen und auftragsspezifische
 Mindestglows entfallen. Unverifizierte UI-Werte werden als Nullschub
 dargestellt. Kein zusätzlicher persistierter Zustand. Ein Regressionstest
 prüft explizit Vorwärts-, Gegen- und Seitenschub statt Bewegungsgeschwindigkeit.
+
+CI `46746286924`: neuer Flug-/Boost-/NPC-Paritätsvergleich, Shared-Commands,
+Miner-Hintergrundbetrieb, Multifield-Reload und Browser-Smoke bestanden.
+Prettier-Patch übernommen; drei Komplexitätsverletzungen durch gemeinsame
+View-/Command-Parameterauflösung beseitigt. Veraltete Idle-Quelltextprüfung
+auf den realen gemeinsamen Regler umgestellt; dynamischer Test prüft die
+wiederkehrende, beschleunigungsbegrenzte Störung. Replay-Sollwerte bleiben
+unverändert: Tick 0 divergiert in der absichtlich korrigierten Telemetrie,
+Routingabweichungen sind gesondert zu prüfen. Neue CI ausstehend.

@@ -392,17 +392,17 @@ export class LocalPirateTraffic {
       ...traffic.filter((other) => other.id !== target?.npcId),
     ];
     const bearing = Math.atan2(ship.position.y - this.height / 2, ship.position.x - this.width / 2);
+    const { performance, cruiseSpeed } = patrolFlightPerformance(operator, drone);
     for (let step = 1; step <= 8; step++) {
       const angle = bearing + (step * Math.PI) / 4;
       const point = (step === 1 && (pursuit ?? ship.routeState?.target)) || {
         x: this.width * (0.5 + 0.3 * Math.cos(angle)),
         y: this.height * (0.5 + 0.3 * Math.sin(angle)),
       };
-      const performance = patrolFlightPerformance(operator, drone);
       const arrived = moveFieldShip(
         ship,
         point,
-        performance?.combatSpeed ?? 118,
+        cruiseSpeed,
         dt,
         blockers,
         40,
