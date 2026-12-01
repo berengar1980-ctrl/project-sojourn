@@ -4,7 +4,12 @@ import { distance, squaredDistance } from '../../core/field-geometry';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
 import { planFieldPatrolRoute } from '../navigation/field-patrol-route';
 import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
-import { fastFlankRoute, routeSegmentClear, type RouteObstacle } from './local-space-route-flanks';
+import {
+  fastFlankRoute,
+  routeObstacleVelocity,
+  routeSegmentClear,
+  type RouteObstacle,
+} from './local-space-route-flanks';
 export { planFlankWaypoint, routeSegmentClear } from './local-space-route-flanks';
 export { fastFlankRoute } from './local-space-route-flanks';
 export type { RouteObstacle } from './local-space-route-flanks';
@@ -124,17 +129,18 @@ function predictedObstacles(
   seconds: number
 ): readonly RouteObstacle[] {
   if (!(seconds > 0)) return obstacles;
-  return obstacles.map((obstacle) =>
-    obstacle.velocity
+  return obstacles.map((obstacle) => {
+    const velocity = routeObstacleVelocity(obstacle);
+    return velocity
       ? {
           ...obstacle,
           position: {
-            x: obstacle.position.x + obstacle.velocity.x * seconds,
-            y: obstacle.position.y + obstacle.velocity.y * seconds,
+            x: obstacle.position.x + velocity.x * seconds,
+            y: obstacle.position.y + velocity.y * seconds,
           },
         }
-      : obstacle
-  );
+      : obstacle;
+  });
 }
 
 function gridNode(column: number, row: number): GridNode {

@@ -33,6 +33,10 @@
       "mode": "derived",
       "reason": "Navigation-only ship footprints derived from existing live poses and ship hardpoints; no independent checkpoint state."
     },
+    "src/systems/navigation/field-route-lifecycle.ts": {
+      "mode": "transient",
+      "reason": "Shared route validation and search retry delay derived from live goals and route state; no independent checkpoint or physics owner."
+    },
     "src/systems/navigation/field-ship-routing.ts": {
       "mode": "transient",
       "reason": "Route waypoints are held on the existing ship routeState; no independent route cache is owned by this module. Persistence follows the owning ship checkpoint."

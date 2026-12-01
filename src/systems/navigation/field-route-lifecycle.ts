@@ -1,0 +1,246 @@
+import type { WorldPoint } from '../../core/world-types';
+import type { ShipFlightBounds } from '../../core/ship-flight-physics';
+import type { FieldRouteObstacle } from '../../core/field-traffic-types';
+import { measurePerformance } from '../../core/performance-diagnostics';
+import {
+  circleRouteLegClear,
+  routeGoalMoved,
+  routeWaypointCaptureRadius,
+  routeWaypointPassed,
+  squaredDistance,
+} from '../../core/field-geometry';
+import { planPointRoute } from '../local-space/local-space-navigation';
+
+function occupiesTrafficDestination(
+  target: WorldPoint,
+  obstacle: FieldRouteObstacle,
+  clearance: number
+): boolean {
+  return (
+    Boolean(obstacle.velocity) &&
+    squaredDistance(target, obstacle.position) < (obstacle.radius + clearance) ** 2
+  );
+}
+
+export function trafficDestinationOccupied(
+  target: WorldPoint,
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number
+): boolean {
+  return obstacles.some((obstacle) => occupiesTrafficDestination(target, obstacle, clearance));
+}
+
+/** A departing ship is not a permanent obstruction of another ship's goal.
+ * Omit it only from geometric route planning, never from the swept step check.
+ */
+export function trafficPlanningObstacles(
+  target: WorldPoint,
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number
+): readonly FieldRouteObstacle[] {
+  return obstacles.filter(
+    (obstacle) =>
+      !obstacle.intent?.movable || !occupiesTrafficDestination(target, obstacle, clearance)
+  );
+}
+
+/** The active route is part of the ship's checkpoint, not hidden in a WeakMap. */
+export interface FieldRouteState {
+  readonly target: WorldPoint;
+  readonly points: readonly WorldPoint[];
+  index: number;
+}
+
+interface RoutePose {
+  readonly position: WorldPoint;
+  readonly speed: number;
+  routeState?: FieldRouteState;
+}
+
+export interface RouteGoalOptions {
+  readonly radius?: number;
+  readonly predictionSeconds?: number;
+  readonly minimumClearance?: number;
+  readonly owner?: object;
+  readonly deltaSeconds?: number;
+}
+
+const retryByOwner = new WeakMap<object, { target: WorldPoint; remaining: number }>();
+
+function canRetryRoute(owner: object, target: WorldPoint, seconds: number): boolean {
+  const retry = retryByOwner.get(owner);
+  if (!retry || routeGoalMoved(retry.target, target)) return true;
+  retry.remaining = Math.max(0, retry.remaining - seconds);
+  return retry.remaining === 0;
+}
+
+function blocked(
+  start: WorldPoint,
+  target: WorldPoint,
+  obstacle: FieldRouteObstacle,
+  clearance: number,
+  predictionSeconds = 0
+): boolean {
+  const position = {
+    x: obstacle.position.x + (obstacle.velocity?.x ?? 0) * predictionSeconds,
+    y: obstacle.position.y + (obstacle.velocity?.y ?? 0) * predictionSeconds,
+  };
+  return !circleRouteLegClear(start, target, position, obstacle.radius + clearance);
+}
+
+function routeCandidates(target: WorldPoint, radius: number): WorldPoint[] {
+  return [
+    target,
+    ...Array.from({ length: radius > 0 ? 8 : 0 }, (_, index) => {
+      const angle = (index * Math.PI) / 4;
+      return {
+        x: target.x + Math.cos(angle) * radius * 0.85,
+        y: target.y + Math.sin(angle) * radius * 0.85,
+      };
+    }),
+  ];
+}
+
+/** One planner entry for fixed, moving and region goals, including exits. */
+function makeRoute(
+  start: WorldPoint,
+  target: WorldPoint,
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number,
+  bounds: ShipFlightBounds | undefined,
+  goal: RouteGoalOptions
+): readonly WorldPoint[] {
+  const left = bounds?.left ?? 0;
+  const top = bounds?.top ?? 0;
+  const width = (bounds?.right ?? Math.max(4400, start.x + 250, target.x + 250)) - left;
+  const height = (bounds?.bottom ?? Math.max(2700, start.y + 250, target.y + 250)) - top;
+  const local = (point: WorldPoint) => ({ x: point.x - left, y: point.y - top });
+  const global = (point: WorldPoint) => ({ x: point.x + left, y: point.y + top });
+  const rocks = obstacles.map((rock) => ({
+    ...rock,
+    position: local(rock.position),
+    routeBlocking: true,
+    collisionRadius: rock.radius,
+  }));
+  const radius = goal.radius ?? 0;
+  for (const candidate of routeCandidates(target, radius)) {
+    const destination = local(candidate);
+    if (destination.x < 0 || destination.y < 0 || destination.x > width || destination.y > height)
+      continue;
+    const planning = trafficPlanningObstacles(candidate, obstacles, clearance);
+    if (trafficDestinationOccupied(candidate, planning, clearance)) continue;
+    const planningIds = new Set(planning.map((body) => body.id));
+    const predictionSeconds = goal.predictionSeconds ?? 0;
+    if (
+      planning.every(
+        (rock) =>
+          !blocked(start, candidate, rock, clearance) &&
+          !blocked(start, candidate, rock, clearance, predictionSeconds)
+      )
+    )
+      return [{ ...start }, candidate];
+    const planned = planPointRoute({
+      start: local(start),
+      target: destination,
+      asteroids: rocks.filter((rock) => planningIds.has(rock.id)),
+      clearance,
+      predictionSeconds,
+      width,
+      height,
+    });
+    const points = planned.route.map(global);
+    if (points.length < 2) continue;
+    const minimumClearance = goal.minimumClearance ?? clearance;
+    if (
+      points.slice(1).every((point, index) =>
+        planning.every(
+          (rock) =>
+            !blocked(points[index]!, point, rock, minimumClearance) &&
+            !blocked(points[index]!, point, rock, minimumClearance, predictionSeconds)
+        )
+      )
+    )
+      return points;
+  }
+  return [];
+}
+
+/** One committed route lifecycle; callers only supply the goal and physical inputs. */
+export function fieldRouteTarget(
+  ship: RoutePose,
+  target: WorldPoint,
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number,
+  _mode: 'grid' | 'patrol' = 'grid',
+  bounds?: ShipFlightBounds,
+  goal: RouteGoalOptions = {}
+): WorldPoint | null {
+  const planning = trafficPlanningObstacles(target, obstacles, clearance);
+  let saved = ship.routeState;
+  const capture = routeWaypointCaptureRadius(ship.speed);
+  // A moving target can update the final leg without discarding a valid detour.
+  if (saved && routeGoalMoved(saved.target, target) && !goal.radius) {
+    const last = saved.points.length - 1;
+    const before = saved.index === last ? ship.position : saved.points[last - 1]!;
+    if (
+      last > 0 &&
+      !trafficDestinationOccupied(target, planning, clearance) &&
+      planning.every(
+        (rock) =>
+          !blocked(before, target, rock, clearance) &&
+          !blocked(before, target, rock, clearance, goal.predictionSeconds)
+      )
+    ) {
+      saved = {
+        target: { ...target },
+        points: [...saved.points.slice(0, last), { ...target }],
+        index: saved.index,
+      };
+      ship.routeState = saved;
+    }
+  }
+  if (saved) {
+    while (
+      saved.index < saved.points.length - 1 &&
+      routeWaypointPassed(
+        ship.position,
+        saved.points[saved.index]!,
+        saved.points[saved.index - 1],
+        capture
+      )
+    )
+      saved.index += 1;
+    const waypoint = saved.points[saved.index];
+    if (
+      !waypoint ||
+      routeGoalMoved(saved.target, target) ||
+      planning.some(
+        (rock) =>
+          blocked(ship.position, waypoint, rock, goal.minimumClearance ?? clearance) ||
+          blocked(
+            ship.position,
+            waypoint,
+            rock,
+            goal.minimumClearance ?? clearance,
+            goal.predictionSeconds
+          )
+      )
+    )
+      delete ship.routeState;
+  }
+  const owner = goal.owner ?? ship;
+  if (!ship.routeState) {
+    if (!canRetryRoute(owner, target, goal.deltaSeconds ?? 0.65)) return null;
+    const points = measurePerformance('sim.field.route-search', () =>
+      makeRoute(ship.position, target, obstacles, clearance, bounds, goal)
+    );
+    if (!points.length) {
+      retryByOwner.set(owner, { target: { ...target }, remaining: 0.65 });
+      return null;
+    }
+    ship.routeState = { target: { ...target }, points, index: 1 };
+  }
+  retryByOwner.delete(owner);
+  return ship.routeState.points[ship.routeState.index] ?? null;
+}
+

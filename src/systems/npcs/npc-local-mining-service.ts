@@ -10,7 +10,7 @@ import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint
 import { trafficRouteBodies } from '../navigation/field-traffic-obstacles';
 import { moveFieldShip } from '../navigation/field-ship-routing';
 import { workerGateAvailable } from './npc-local-field-arrivals';
-import { seededLocalGate } from '../../core/local-space-exit';
+import { FIELD_EXIT_RADIUS, seededLocalGate } from '../../core/local-space-exit';
 import { cloneCareerJson } from '../persistence/career-save-contract';
 import { stageLocalMinerCheckpoint } from './npc-local-mining-checkpoint';
 import type { LocalAsteroid } from '../../core/local-space-types';
@@ -381,7 +381,8 @@ function advanceMiner(
       65,
       'grid',
       localNpcFlightPerformance(npc, FLIGHT_SPEED),
-      shipFlightBounds(runtime.options.width, runtime.options.height)
+      shipFlightBounds(runtime.options.width, runtime.options.height),
+      { radius: FIELD_EXIT_RADIUS }
     )
   ) {
     runtime.options.depart(npc);

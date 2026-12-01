@@ -2,7 +2,9 @@ import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-
 import { distance } from './strategic-combat-geometry';
 import { shipContact } from './combat-ship-contact-geometry';
 
-export const COMBAT_EXIT_RADIUS = 90;
+import { FIELD_EXIT_RADIUS, fieldExitReached } from '../../core/local-space-exit';
+
+export const COMBAT_EXIT_RADIUS = FIELD_EXIT_RADIUS;
 
 export function runtimeCombatantEscaped(
   combatant: MutableCombatant,
@@ -19,7 +21,7 @@ export function runtimeCombatantEscaped(
   )
     return false;
   const gate = combatant.escapeGate ?? arena.exitPoint;
-  const atExit = gate !== undefined && distance(combatant.position, gate) <= COMBAT_EXIT_RADIUS;
+  const atExit = gate !== undefined && fieldExitReached(combatant.position, gate);
   // Only true hull overlap can prevent leaving a reached gate; a pursuer
   // hundreds of meters away cannot impose an invisible escape barrier.
   if (!atExit) return false;

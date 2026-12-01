@@ -8,7 +8,7 @@ import { DRONE_PATROL_SPEED, isSecurityDrone } from '../../core/security-drone';
 import { resolveShipFieldBodyContacts } from '../local-space/field-debris-contact';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { droneSeesTarget, securityPirateApproach } from '../operations/asteroid-security-drone';
-import { seededLocalGate } from '../../core/local-space-exit';
+import { FIELD_EXIT_RADIUS, seededLocalGate } from '../../core/local-space-exit';
 import { fieldGateAvailable } from './npc-local-field-arrivals';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { LocalAsteroid } from '../../core/local-space-types';
@@ -337,7 +337,8 @@ export class LocalPirateTraffic {
         65,
         'patrol',
         localNpcFlightPerformance(npc, 110),
-        shipFlightBounds(this.width, this.height)
+        shipFlightBounds(this.width, this.height),
+        { radius: FIELD_EXIT_RADIUS }
       )
     )
       onFreighterExit?.(npc);

@@ -10,7 +10,14 @@ import { localAsteroidContactRadius } from './local-asteroid-footprint';
 export type RouteObstacle = Pick<
   LocalAsteroid,
   'id' | 'position' | 'radius' | 'collisionRadius' | 'routeBlocking'
-> & { readonly velocity?: WorldPoint };
+> & {
+  readonly velocity?: WorldPoint;
+  readonly physics?: Pick<LocalAsteroid['physics'], 'velocity'>;
+};
+
+export function routeObstacleVelocity(obstacle: RouteObstacle): WorldPoint | undefined {
+  return obstacle.velocity ?? obstacle.physics?.velocity;
+}
 
 const MAX_FAST_ROUTE_HOPS = 10;
 const FAST_ROUTE_EDGE_MARGIN = 55;

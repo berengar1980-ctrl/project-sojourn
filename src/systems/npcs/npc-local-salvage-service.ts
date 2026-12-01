@@ -22,7 +22,7 @@ import { salvageDroneObstacleAsteroids } from '../salvage/salvage-patrol-geometr
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { moveFieldShip } from '../navigation/field-ship-routing';
 import { workerGateAvailable } from './npc-local-field-arrivals';
-import { seededLocalGate } from '../../core/local-space-exit';
+import { FIELD_EXIT_RADIUS, seededLocalGate } from '../../core/local-space-exit';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { SalvageWreck } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
@@ -444,7 +444,8 @@ class LocalSalvageService implements NpcLocalSalvageService {
         65,
         'grid',
         localNpcFlightPerformance(npc, FLIGHT_SPEED),
-        shipFlightBounds(this.options.field.width, this.options.field.height)
+        shipFlightBounds(this.options.field.width, this.options.field.height),
+        { radius: FIELD_EXIT_RADIUS }
       )
     ) {
       this.options.depart(npc);
