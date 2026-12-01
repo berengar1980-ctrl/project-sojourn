@@ -16,7 +16,7 @@ import { fieldTrafficProvider } from '../systems/navigation/field-traffic-obstac
 import type { AsteroidFieldRuntime } from '../systems/operations/asteroid-field-world';
 import { dispatchPatrolToReport } from './game-controller-law-enforcement';
 import { localMiningCombatArena } from './game-controller-combat';
-import { settleLegalDebt } from './game-controller-legal-ledger';
+import { handleNpcClaimFine } from './game-controller-legal-ledger';
 import { resolvePirateFieldShipContacts } from './game-controller-pirate-ship-contacts';
 import { offerLegalDemand } from './game-controller-legal-decisions';
 
@@ -350,31 +350,6 @@ function handlePlayerDroneFine(
   });
 }
 
-function handleNpcDroneFine(
-  context: ControllerRuntimeContext,
-  locationId: string,
-  shipId: string,
-  day: number
-): void {
-  const { economy } = context;
-  const npc = economy.sectorNpcs.npcs.find((entry) => entry.shipId + ':' + entry.id === shipId);
-  if (!npc) return;
-  const legal = economy.legal;
-  if (npc.credits >= legal.debt(shipId) && npc.aggression < 55) {
-    const payment = settleLegalDebt(context, shipId, npc);
-    context.systemLog.write(
-      'SEC-01 > ' + npc.name.toUpperCase() + ' ZAHLT ' + payment.paid + ' CR'
-    );
-    return;
-  }
-  legal.declareWanted(shipId);
-  const report = legal.reportSighting(shipId, locationId, day, 'distress');
-  if (report) {
-    context.systemLog.write('SEC-01 > NOTRUF: ' + npc.name.toUpperCase() + ' ZUR FAHNDUNG');
-    dispatchPatrolToReport(context, locationId, null);
-  }
-}
-
 function processDroneContact(
   context: ControllerRuntimeContext,
   runtime: AsteroidFieldRuntime,
@@ -396,11 +371,11 @@ function processDroneContact(
   const evidence = economy.asteroidClaims.unbilledExtraction(locationId, asteroidId, intruderId);
   if (!evidence) return;
   const previouslyWanted = legal.isWanted(shipId);
-  const charge = legal.reportOffense(
+  const charge = legal.reportClaimTheft(
     shipId,
     claim.ownerId,
     'Unbefugter Konzessionsabbau',
-    Math.ceil(evidence.value * 1.5),
+    evidence.value,
     day,
     evidence.incidentId
   );
@@ -415,5 +390,8 @@ function processDroneContact(
   if (previouslyWanted) return;
   if (shipId === context.state.activeShip.id)
     handlePlayerDroneFine(context, runtime, locationId, shipId, day);
-  else handleNpcDroneFine(context, locationId, shipId, day);
+  else
+    handleNpcClaimFine(context, locationId, shipId, day, () =>
+      dispatchPatrolToReport(context, locationId, null)
+    );
 }

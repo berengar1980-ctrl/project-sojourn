@@ -1,3 +1,5 @@
+import type { WorldPoint } from '../core/world-types';
+import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
 import type { SalvageField } from '../core/salvage-types';
 import type { PlayerEconomyState } from '../core/economy-types';
 import type { ShipRole } from '../core/ship-types';
@@ -12,7 +14,6 @@ interface WreckClaimActionsOptions {
   readonly getCurrentDay: () => number;
   readonly log: SystemLogService;
   readonly refresh: () => void;
-  readonly onUnauthorizedAttempt?: (wreckId: string) => void;
 }
 
 export function createWreckClaimActions(options: WreckClaimActionsOptions) {
@@ -41,9 +42,8 @@ export function createWreckClaimActions(options: WreckClaimActionsOptions) {
   const canWork = (wreckId: string): boolean => {
     const owner = wreckClaims.claim(field.id, wreckId, getCurrentDay());
     if (!owner || owner.ownerId === 'player') return true;
-    log.write('BERGUNG > FREMDER WRACKANSPRUCH: BERGUNG GESPERRT');
-    options.onUnauthorizedAttempt?.(wreckId);
-    return false;
+    log.write('BERGUNG > FREMDER WRACKANSPRUCH: UNBEFUGTE BERGUNG');
+    return true;
   };
   return { claim, canWork };
 }
@@ -61,3 +61,17 @@ export function wreckClaimOwners(
     })
   );
 }
+
+/** Successful recovery callback, shared by local and background worker paths. */
+export type WreckRecoveryArgs = [
+  field: SalvageField,
+  wreckId: string,
+  intruderId: string,
+  value: number,
+  position: WorldPoint,
+  ownerPosition: WorldPoint | undefined,
+];
+
+export type WreckRecoveryObserver = (
+  ...args: [...WreckRecoveryArgs, AsteroidSecurityDrone]
+) => void;

@@ -110,3 +110,37 @@ recordedOreAndIdempotentBilling();
 console.log(
   'PASS legal claims: player and NPC accounting, proportional theft, repeat-safe evidence'
 );
+
+// Both professions use the same proportional charge and creditor ledger.
+{
+  const f = paymentFixture();
+  assert.equal(f.legal.reportClaimTheft('player-hull', 'player', 'Bergung', 100, 2), null);
+  assert.equal(f.legal.reportClaimTheft('player-hull', 'miner', 'Bergung', 0, 2), null);
+  assert.equal(f.legal.reportClaimTheft('player-hull', 'miner', 'Bergung', 100, 2).amount, 150);
+  assert.equal(
+    f.legal.reportClaimTheft('miner-hull:miner', 'player', 'Mining', 100, 2).amount,
+    150
+  );
+}
+
+// A partially settled salvage charge must retain its creditor and unpaid amount.
+{
+  const f = paymentFixture();
+  assert(f.legal.reportClaimTheft('player-hull', 'miner', 'Bergung', 100, 2, 'wreck:1'));
+  assert.equal(f.legal.settle('player-hull', 50).paid, 50);
+  assert(f.legal.declareWanted('player-hull'));
+  const restored = new SectorLegalRegistry();
+  assert(restored.restoreState(JSON.parse(JSON.stringify(f.legal.exportState()))));
+  assert.equal(restored.debt('player-hull'), 100);
+  assert.equal(restored.status('player-hull'), 'wanted');
+  assert.equal(
+    restored.reportClaimTheft('player-hull', 'miner', 'Bergung', 100, 2, 'wreck:1'),
+    null
+  );
+  assert.deepEqual(restored.settle('player-hull', 1000), {
+    paid: 100,
+    transfers: [{ creditorId: 'miner', amount: 100 }],
+  });
+  assert.equal(restored.status('player-hull'), 'clear');
+  assert.equal(restored.settle('player-hull', 1000).paid, 0);
+}

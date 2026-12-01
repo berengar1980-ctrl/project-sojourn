@@ -239,10 +239,8 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
     currentModel = options.model();
     const m = currentModel;
     const tabs = operationsTabs(m);
-    if (lastRole !== m.shipRole) {
-      tab = m.shipRole === 'freighter' ? 'freight' : 'active';
-      lastRole = m.shipRole;
-    }
+    if (lastRole !== m.shipRole) tab = m.shipRole === 'freighter' ? 'freight' : 'active';
+    lastRole = m.shipRole;
     if (!tabs.some(([id]) => id === tab)) tab = tabs[1]?.[0] ?? 'active';
     dialog.innerHTML = `<header><h2>Aufträge & Konzessionen</h2><button type="button" data-close>Schließen</button></header><p>${money(m.credits)} · Tag ${m.blockades.day}</p>
       <nav>${tabs

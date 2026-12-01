@@ -1,6 +1,15 @@
 import type { WorldPoint, WorldRegion } from '../../core/world-types';
 import { distanceToDangerCorridor } from '../../systems/navigation/fixed-danger-geography';
 
+/** Shared organic density for the atlas and its protected location cores. */
+export function dangerFogWisps(point: WorldPoint): number {
+  return (
+    0.88 +
+    0.08 * Math.sin(point.x * 0.0064 + point.y * 0.0049) +
+    0.04 * Math.cos(point.x * 0.0128 - point.y * 0.0077)
+  );
+}
+
 export interface DangerFogSample {
   readonly green: number;
   readonly yellow: number;
@@ -124,10 +133,7 @@ export function sampleDangerFog(
 
   // Soft priority: pirate regions are red interruptions in the shipping corridors.
   const cutout = 1 - red;
-  const wisps =
-    0.88 +
-    0.08 * Math.sin(worldPoint.x * 0.0064 + worldPoint.y * 0.0049) +
-    0.04 * Math.cos(worldPoint.x * 0.0128 - worldPoint.y * 0.0077);
+  const wisps = dangerFogWisps(worldPoint);
   return {
     green: clamp01(green * cutout * wisps),
     yellow: clamp01(yellow * cutout * (1 - green * 0.4) * wisps),

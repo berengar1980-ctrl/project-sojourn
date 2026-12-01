@@ -1,10 +1,12 @@
-import type { WorldRegion } from '../../core/world-types';
+import type { WorldLocation, WorldRegion } from '../../core/world-types';
 import type { MapCamera } from './map-camera';
 import { potentialDangerFogBounds, sampleDangerFog } from './star-map-danger-fog-field';
+import { applyLocationFog, createLocationFogAnchors } from './star-map-location-fog';
 
 type DangerBand = 'green' | 'yellow' | 'red';
 
 interface CachedDangerClouds {
+  readonly locations: readonly WorldLocation[];
   readonly worldWidth: number;
   readonly worldHeight: number;
   readonly defaultDanger: number;
@@ -16,6 +18,7 @@ interface CachedDangerClouds {
 }
 
 const cloudCache = new WeakMap<readonly WorldRegion[], CachedDangerClouds>();
+const noLocations: readonly WorldLocation[] = [];
 
 const palettes: Readonly<Record<DangerBand, readonly [number, number, number, number]>> = {
   green: [34, 143, 112, 147],
@@ -39,7 +42,8 @@ function buildDangerClouds(
   regions: readonly WorldRegion[],
   worldWidth: number,
   worldHeight: number,
-  defaultDanger: 0 | 1 | 2 | 3
+  defaultDanger: 0 | 1 | 2 | 3,
+  locations: readonly WorldLocation[]
 ): CachedDangerClouds {
   const paddingX = Math.max(1600, worldWidth * 0.56);
   const paddingY = Math.max(1500, worldHeight * 0.56);
@@ -66,17 +70,22 @@ function buildDangerClouds(
   const possibleFog = potentialDangerFogBounds(regions);
   const candidates = regions.map((region, index) => ({ region, bounds: possibleFog[index]! }));
   const eligible: WorldRegion[] = [];
+  const anchors = createLocationFogAnchors(locations);
   for (let row = 0; row < pixelHeight; row += 1) {
     const y = originY + ((row + 0.5) * extentHeight) / pixelHeight;
     const possibleRow = candidates.filter(({ bounds }) => y >= bounds[1] && y <= bounds[3]);
-    if (possibleRow.length === 0) continue;
+    const rowAnchors = anchors.filter((anchor) => Math.abs(y - anchor.position.y) < anchor.extent);
+    if (!possibleRow.length && !rowAnchors.length) continue;
     for (let col = 0; col < pixelWidth; col += 1) {
       const x = originX + ((col + 0.5) * extentWidth) / pixelWidth;
       eligible.length = 0;
       for (const { region, bounds } of possibleRow)
         if (x >= bounds[0] && x <= bounds[2]) eligible.push(region);
-      if (eligible.length === 0) continue;
-      const fog = sampleDangerFog(eligible, { x, y });
+      if (!eligible.length && !rowAnchors.some((a) => Math.abs(x - a.position.x) < a.extent))
+        continue;
+      const point = { x, y };
+      const base = sampleDangerFog(eligible, point);
+      const fog = applyLocationFog(base, point, rowAnchors);
       const index = (row * pixelWidth + col) * 4;
       for (const buffer of buffers) {
         // Narrows is already a red world. Red pirate territories carve gaps in
@@ -93,6 +102,7 @@ function buildDangerClouds(
   }
   for (const buffer of buffers) buffer.context.putImageData(buffer.image, 0, 0);
   return {
+    locations,
     worldWidth,
     worldHeight,
     defaultDanger,
@@ -115,7 +125,8 @@ export function drawStarMapDangerRegions(
   height: number,
   worldWidth: number,
   worldHeight: number,
-  defaultDanger: 0 | 1 | 2 | 3 = 0
+  defaultDanger: 0 | 1 | 2 | 3 = 0,
+  locations: readonly WorldLocation[] = noLocations
 ): void {
   if (!visible) return;
   ctx.save();
@@ -136,9 +147,10 @@ export function drawStarMapDangerRegions(
     !cached ||
     cached.worldWidth !== worldWidth ||
     cached.worldHeight !== worldHeight ||
-    cached.defaultDanger !== defaultDanger
+    cached.defaultDanger !== defaultDanger ||
+    cached.locations !== locations
   ) {
-    cached = buildDangerClouds(regions, worldWidth, worldHeight, defaultDanger);
+    cached = buildDangerClouds(regions, worldWidth, worldHeight, defaultDanger, locations);
     cloudCache.set(regions, cached);
   }
 

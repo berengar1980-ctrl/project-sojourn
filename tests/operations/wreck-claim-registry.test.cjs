@@ -192,3 +192,24 @@ assert(!npcOperationalRoleAllowed({ job: 'salvager', shipId: freighter.id }, 'sa
 assert(!npcOperationalRoleAllowed({ job: 'miner', shipId: salvageShip.id }, 'mining'));
 
 console.log('PASS wreck claim exclusivity, expiry, save/restore and hull permissions');
+
+// Registration protects legal ownership, not the physical access to materials.
+{
+  const { createWreckClaimActions } = load('src/app/game-controller-salvage-claims.ts');
+  const claims = new WreckClaimRegistry();
+  const live = structuredClone(field);
+  assert(claims.register(live, live.wrecks[0], 'npc-1', 2, 1000).ok);
+  const log = [];
+  const actions = createWreckClaimActions({
+    field: live,
+    role: 'salvage',
+    player: { credits: 1000 },
+    wreckClaims: claims,
+    getCurrentDay: () => 3,
+    log: { write: (message) => log.push(message) },
+    refresh() {},
+  });
+  assert(actions.canWork(live.wrecks[0].id), 'Foreign claims must not block recovery');
+  assert.equal(claims.claim(live.id, live.wrecks[0].id, 3).ownerId, 'npc-1');
+  assert(log.some((message) => message.includes('UNBEFUGTE')));
+}
