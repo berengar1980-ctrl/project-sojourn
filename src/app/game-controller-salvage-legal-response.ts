@@ -1,6 +1,7 @@
 import type { SalvageField } from '../core/salvage-types';
 import type { WorldPoint } from '../core/world-types';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
+import type { ClaimTheftEvidence } from '../systems/operations/sector-legal-registry';
 import { droneSeesTarget } from '../systems/operations/asteroid-security-drone';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import { dispatchPatrolToReport } from './game-controller-law-enforcement';
@@ -8,8 +9,23 @@ import { handleNpcClaimFine } from './game-controller-legal-ledger';
 import { offerLegalDemand } from './game-controller-legal-decisions';
 import { salvageDroneCanSee, salvageDroneObstacleAsteroids } from './game-controller-salvage-drone';
 import { salvageFieldCombatArena } from '../systems/combat/field-combat-arena';
+import { liveFieldShips } from './game-controller-field-traffic';
+import { fieldBattleMotion } from './game-controller-field-combat-pose';
+import { claimOwnerScanRadius } from './game-controller-claim-sensors';
 
-/** Only successfully transferred property may generate a claim theft charge. */
+const scanElapsed = new WeakMap<SalvageField, number>();
+
+function fieldKey(field: SalvageField): string {
+  return JSON.stringify(['wreck', field.id, field.seed]);
+}
+
+function currentHullId(context: ControllerRuntimeContext, intruderId: string): string | null {
+  if (intruderId === 'player') return context.state.activeShip.id;
+  const npc = context.economy.sectorNpcs.npcs.find((entry) => entry.id === intruderId);
+  return npc ? npc.shipId + ':' + npc.id : null;
+}
+
+/** Record actual recovery even when the thief is hidden from every witness. */
 export function reportUnauthorizedWreckSalvage(
   context: ControllerRuntimeContext,
   field: SalvageField,
@@ -21,49 +37,138 @@ export function reportUnauthorizedWreckSalvage(
   drone: AsteroidSecurityDrone
 ): void {
   const { economy } = context;
-  const day = economy.situations.currentDay;
-  const claim = economy.wreckClaims.claim(field.id, wreckId, day);
+  const claim = economy.wreckClaims.claim(field.id, wreckId, economy.situations.currentDay);
   if (!claim || claim.ownerId === intruderId || !Number.isFinite(value) || value <= 0) return;
-  const droneSees = salvageDroneCanSee(drone, field, position);
-  const ownerSees = Boolean(
-    ownerPosition &&
-    droneSeesTarget(ownerPosition, position, salvageDroneObstacleAsteroids(field), 650)
-  );
-  if (!droneSees && !ownerSees) return;
-  const npc = economy.sectorNpcs.npcs.find((entry) => entry.id === intruderId);
-  const shipId =
-    intruderId === 'player' ? context.state.activeShip.id : npc && npc.shipId + ':' + npc.id;
+  const shipId = currentHullId(context, intruderId);
   if (!shipId) return;
   const legal = economy.legal;
-  const previouslyWanted = legal.isWanted(shipId);
-  const charge = legal.reportClaimTheft(
-    shipId,
-    claim.ownerId,
+  const key = fieldKey(field);
+  legal.recordClaimTheftEvidence(key, wreckId, shipId, claim.ownerId, value);
+  for (const evidence of legal.pendingClaimThefts(key)) {
+    if (
+      evidence.targetId === wreckId &&
+      evidence.shipId === shipId &&
+      evidence.creditorId === claim.ownerId
+    )
+      confirmVisibleWreckTheft(context, field, evidence, position, ownerPosition, drone);
+  }
+}
+
+/** A later physical encounter can confirm older evidence without another recovery. */
+export function scanPendingWreckThefts(
+  context: ControllerRuntimeContext,
+  field: SalvageField,
+  drone: AsteroidSecurityDrone,
+  seconds: number
+): void {
+  if (!Number.isFinite(seconds) || seconds <= 0) return;
+  const elapsed = (scanElapsed.get(field) ?? 0) + seconds;
+  scanElapsed.set(field, elapsed % 1);
+  if (elapsed < 1) return;
+  const legal = context.economy.legal;
+  const pending = legal.pendingClaimThefts(fieldKey(field));
+  if (!pending.length) return;
+  const ships = liveFieldShips(field);
+  for (const evidence of pending) {
+    const intruderId = legal.registration(evidence.shipId)?.ownerId;
+    if (!intruderId || currentHullId(context, intruderId) !== evidence.shipId) continue;
+    const intruder = ships.find((ship) => ship.id === intruderId);
+    if (!intruder) continue;
+    const owner = ships.find((ship) => ship.id === evidence.creditorId);
+    confirmVisibleWreckTheft(
+      context,
+      field,
+      evidence,
+      intruder.pose.position,
+      owner?.pose.position,
+      drone
+    );
+  }
+}
+
+function confirmVisibleWreckTheft(
+  context: ControllerRuntimeContext,
+  field: SalvageField,
+  evidence: ClaimTheftEvidence,
+  position: WorldPoint,
+  ownerPosition: WorldPoint | undefined,
+  drone: AsteroidSecurityDrone
+): void {
+  const { economy } = context;
+  const legal = economy.legal;
+  const intruderId = legal.registration(evidence.shipId)?.ownerId;
+  if (!intruderId) return;
+  const droneSees = salvageDroneCanSee(drone, field, position);
+  const range = ownerPosition ? claimOwnerScanRadius(context, evidence.creditorId) : 0;
+  const ownerSees = Boolean(
+    ownerPosition &&
+    range > 0 &&
+    droneSeesTarget(ownerPosition, position, salvageDroneObstacleAsteroids(field), range)
+  );
+  if (!droneSees && !ownerSees) return;
+  const day = economy.situations.currentDay;
+  const previouslyWanted = legal.isWanted(evidence.shipId);
+  const charge = legal.confirmClaimTheftEvidence(
+    evidence.incidentId,
     'Unbefugte Wrackbergung',
-    value,
     day
   );
   if (!charge) return;
-  context.systemLog.write('KONZESSION > UNBEFUGTE BERGUNG ERKANNT: ' + wreckId.toUpperCase());
+  context.systemLog.write(
+    'KONZESSION > UNBEFUGTE BERGUNG ERKANNT: ' + evidence.targetId.toUpperCase()
+  );
   const dispatch = () => dispatchPatrolToReport(context, field.sourceLocationId, null);
-  if (previouslyWanted) return;
+  const defenderId =
+    ownerSees && evidence.creditorId !== 'player'
+      ? evidence.creditorId
+      : droneSees
+        ? 'security-drone:' + field.sourceLocationId
+        : null;
   if (intruderId !== 'player') {
-    handleNpcClaimFine(context, field.sourceLocationId, shipId, day, dispatch);
+    if (!previouslyWanted)
+      handleNpcClaimFine(context, field.sourceLocationId, evidence.shipId, day, dispatch);
+    if (defenderId && legal.isWanted(evidence.shipId))
+      enforceNpcWreckClaim(context, field, defenderId, intruderId);
     return;
   }
-  offerLegalDemand(context, shipId, 'KONZESSIONSVERSTOSS / WRACKBERGUNG', () => {
-    const report = legal.reportSighting(shipId, field.sourceLocationId, day, 'distress');
+  if (previouslyWanted) return;
+  offerLegalDemand(context, evidence.shipId, 'KONZESSIONSVERSTOSS / WRACKBERGUNG', () => {
+    const report = legal.reportSighting(evidence.shipId, field.sourceLocationId, day, 'distress');
     if (report) dispatch();
-    if (droneSees && !drone.snapshot().operational) return;
-    enforceWreckClaim(
-      context,
-      field,
-      droneSees ? 'security-drone:' + field.sourceLocationId : claim.ownerId
-    );
+    if (defenderId) enforcePlayerWreckClaim(context, field, defenderId);
   });
 }
 
-function enforceWreckClaim(
+function enforceNpcWreckClaim(
+  context: ControllerRuntimeContext,
+  field: SalvageField,
+  defenderId: string,
+  intruderId: string
+): void {
+  const ships = liveFieldShips(field);
+  const defender = ships.find((ship) => ship.id === defenderId);
+  const intruder = ships.find((ship) => ship.id === intruderId);
+  if (!defender || !intruder || defender.fixed || intruder.fixed) return;
+  const recovering = context.economy.sectorNpcs.npcs.some(
+    (npc) =>
+      (npc.id === defenderId || npc.id === intruderId) && (npc.combatRecoverySeconds ?? 0) > 0
+  );
+  if (recovering) return;
+  if (
+    context.engagements.engageNpcsInArena(defenderId, intruderId, {
+      ...salvageFieldCombatArena(field),
+      attackerPosition: { ...defender.pose.position },
+      defenderPosition: { ...intruder.pose.position },
+      attackerHeadingRadians: defender.pose.headingRadians,
+      defenderHeadingRadians: intruder.pose.headingRadians,
+      attackerVelocity: { ...defender.pose.velocity },
+      defenderVelocity: { ...intruder.pose.velocity },
+    })
+  )
+    context.systemLog.write('KONZESSION > NPC-GEFECHT IM WRACKFELD');
+}
+
+function enforcePlayerWreckClaim(
   context: ControllerRuntimeContext,
   field: SalvageField,
   defenderId: string
@@ -71,19 +176,19 @@ function enforceWreckClaim(
   const defender = context.economy.sectorNpcs.npcs.find((entry) => entry.id === defenderId);
   const activeScene = context.state.salvageScene;
   if (!defender || defender.hullHp <= 0 || !activeScene) return;
-  if (activeScene.getField() !== field) return;
-  const body = activeScene.body('player');
-  const target = activeScene.body(defenderId);
-  if (!body || !target) return;
+  if (activeScene.getField() !== field || context.engagements.activePlayerCombat()) return;
+  const ships = liveFieldShips(field);
+  const body = ships.find((ship) => ship.id === 'player');
+  const target = ships.find((ship) => ship.id === defenderId);
+  if (!body || !target || target.fixed) return;
   if (
     context.engagements.engageNpcInArena(
       defenderId,
       {
         ...salvageFieldCombatArena(field),
-        attackerPosition: body.position,
-        defenderPosition: target.position,
-        attackerHeadingRadians: body.headingRadians,
-        defenderHeadingRadians: target.headingRadians,
+        attackerPosition: { ...body.pose.position },
+        defenderPosition: { ...target.pose.position },
+        ...fieldBattleMotion(context, field.sourceLocationId, 'player', defenderId),
       },
       false
     )

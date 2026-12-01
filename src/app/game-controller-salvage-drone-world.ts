@@ -5,7 +5,10 @@ import { permanentSalvageField } from './game-controller-salvage-stocks';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
 import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
-import { reportUnauthorizedWreckSalvage } from './game-controller-salvage-legal-response';
+import {
+  reportUnauthorizedWreckSalvage,
+  scanPendingWreckThefts,
+} from './game-controller-salvage-legal-response';
 import { createSalvageSecurityDrone } from './game-controller-salvage-drone';
 import { advanceSalvagePirateResponse } from './game-controller-salvage-pirates';
 import {
@@ -275,6 +278,7 @@ function advanceSalvageField(
         },
       })
     );
+    scanPendingWreckThefts(context, world.field, world.drone, 0.2);
     // The local worker caps each integration step at 80 ms.
     for (let step = 0; step < 4; step++) {
       measurePerformance('sim.salvage-world.workers', () =>
