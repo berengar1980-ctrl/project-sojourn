@@ -5,7 +5,10 @@ import { directionalHullDamage } from './strategic-combat-damage';
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
 import { getShipDefinition } from '../ships';
-import { shipShieldGeometry } from '../../core/ship-contact-geometry';
+import {
+  shipPhysicalContactGeometry,
+  shipShieldGeometry,
+} from '../../core/ship-contact-geometry';
 
 export function resolveCombatAsteroidContacts(
   ship: MutableCombatant,
@@ -15,20 +18,19 @@ export function resolveCombatAsteroidContacts(
   const geometry = ship.setup.shieldGeometry;
   const definition = getShipDefinition(ship.setup.shipId);
   const shield = geometry ?? (definition ? shipShieldGeometry(definition) : undefined);
+  const length = ship.setup.nominalLengthMeters ?? definition?.nominalLengthMeters ?? 60;
+  const contactShield = shield ?? {
+    centerOffset: { x: 0, y: 0 },
+    radiusX: 30,
+    radiusY: 20,
+  };
   const native = nativeCombatAsteroids(arena);
   const hits = resolveShieldCollisions(
     ship,
     ship.velocity,
     native,
-    {
-      centerOffset: shield?.centerOffset ?? { x: 0, y: 0 },
-      radiusX: shield?.radiusX ?? 30,
-      radiusY: shield?.radiusY ?? 20,
-    },
-    shipContactMassProperties(
-      ship.setup.nominalLengthMeters ?? definition?.nominalLengthMeters ?? 60,
-      shield
-    ).mass
+    shipPhysicalContactGeometry(length, contactShield, ship.shieldHp > 0),
+    shipContactMassProperties(length, shield).mass
   );
   native.forEach((body, index) =>
     syncCombatAsteroidMotion(arena.asteroids![index]!, body, arena)

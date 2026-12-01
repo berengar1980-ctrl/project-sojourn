@@ -316,7 +316,8 @@ class LocalSpaceRuntime implements LocalSpaceService {
       this.shield,
       this.options.nominalLengthMeters,
       this.options.onAdditionalObstacleContact,
-      () => this.hazards.noteSolidContact()
+      () => this.hazards.noteSolidContact(),
+      this.shipSystems.snapshot().shield.currentHp > 0
     );
     for (const collision of collisions) this.shipSystems.applyCollision(collision);
     this.miningResources.advanceChunks(this.instance.ship, clamped);

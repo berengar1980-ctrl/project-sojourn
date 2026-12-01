@@ -4,6 +4,15 @@ import { integrateAsteroids } from '../local-space/local-space-physics';
 import { resolveAsteroidCollisions } from '../local-space/local-space-collision';
 import type { CombatVisualAsteroid, StrategicCombatArenaOptions } from './strategic-combat-types';
 
+function combatPhysicalBodyRadius(asteroid: CombatVisualAsteroid): number {
+  const salvage =
+    asteroid.containerVariant ||
+    asteroid.debrisVariant ||
+    asteroid.sectionVariant ||
+    asteroid.combatWreckVariant;
+  return salvage ? (asteroid.collisionRadius ?? asteroid.radius) : asteroid.radius;
+}
+
 export function nativeCombatAsteroids(arena: StrategicCombatArenaOptions): LocalAsteroid[] {
   return (arena.asteroids ?? []).map((asteroid) => {
     const physics = asteroid.physics ?? {
@@ -28,9 +37,7 @@ export function nativeCombatAsteroids(arena: StrategicCombatArenaOptions): Local
       kind: asteroid.kind,
       routeBlocking: asteroid.routeBlocking ?? asteroid.kind === 'resource',
       position: asteroid.position,
-      radius: usesNaturalCombatContour(asteroid)
-        ? asteroid.radius
-        : (asteroid.collisionRadius ?? asteroid.radius),
+      radius: combatPhysicalBodyRadius(asteroid),
       ...(asteroid.collisionRadius !== undefined
         ? { collisionRadius: asteroid.collisionRadius }
         : {}),

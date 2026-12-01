@@ -131,10 +131,19 @@ const { salvageFieldPhysicsBodies, syncSalvagePhysicsContacts, invalidateSalvage
 const { salvageFieldCombatArena, syncSalvageCombatField } = load(
   'src/systems/combat/field-combat-arena.ts'
 );
-const field = generateSalvageField('contact-spin-parity', 17, 2);
+const generatedField = generateSalvageField('contact-spin-parity', 17, 2);
+const section = {
+  id: 'legacy-standalone-section',
+  variant: 'engine-room',
+  radius: 90,
+  position: { x: 1000, y: 1000 },
+  driftVelocity: { x: 1, y: 2 },
+  rotation3d: { x: 0, y: 0, z: 0 },
+  spin3d: { x: 0, y: 0, z: 0.2 },
+  effectSeed: 17,
+};
+const field = { ...generatedField, sections: [section] };
 const bodies = salvageFieldPhysicsBodies(field);
-const section = field.sections?.find((part) => bodies.some((body) => body.id === part.id));
-assert(section, 'fixture contains a physical section');
 const sectionBody = bodies.find((body) => body.id === section.id);
 assert.equal(sectionBody.routeBlocking, true);
 sectionBody.physics.angularVelocity = 0.73;
@@ -157,3 +166,23 @@ assert.equal(
   -0.41,
   'combat return preserves the actual angular impulse'
 );
+
+const { shipPhysicalContactGeometry } = load('src/core/ship-contact-geometry.ts');
+const hull = shipPhysicalContactGeometry(nominalLengthMeters, shield, false);
+assert(hull.radiusX < shield.radiusX && hull.radiusY < shield.radiusY);
+const unshieldedShip = structuredClone(combatShip);
+unshieldedShip.position = { x: 500, y: 500 };
+unshieldedShip.velocity = { x: 5, y: 3 };
+unshieldedShip.shieldHp = 0;
+const unshieldedLocal = structuredClone(localShip);
+unshieldedLocal.position = { x: 500, y: 500 };
+unshieldedLocal.velocity = { x: 5, y: 3 };
+const unshieldedRock = rockCopy('unshielded-rock');
+const unshieldedCombatRock = { ...rockCopy('unshielded-rock'), velocity: { x: 0, y: 0 } };
+resolveLocalWreckContacts(
+  unshieldedLocal, unshieldedLocal.velocity, [unshieldedRock], [], shield, nominalLengthMeters,
+  undefined, undefined, false
+);
+resolveCombatAsteroidContacts(unshieldedShip, { asteroids: [unshieldedCombatRock] });
+assert.deepEqual(unshieldedShip.position, unshieldedLocal.position);
+assert.deepEqual(unshieldedShip.velocity, unshieldedLocal.velocity);

@@ -9,6 +9,7 @@ import {
 } from '../../core/ship-flight-physics';
 import type { WorldPoint } from '../../core/world-types';
 import type { EconomyResourceId } from '../../core/economy-types';
+import type { LocalSpaceShipSystems } from '../local-space/local-space-ship-systems';
 import { resetAutopilotMotion } from '../local-space/local-space-autopilot';
 import {
   advanceSalvageContainerDrift,
@@ -76,12 +77,17 @@ export function resolveSalvageLocalShipContacts(
   ship: LocalShipState,
   hardpoints: ShipHardpoints | undefined,
   shipLengthMeters: number | undefined,
-  shields: {
-    applyCollision: (collision: ReturnType<typeof resolveSalvageShieldContacts>[number]) => unknown;
-  } | null
+  shields: Pick<LocalSpaceShipSystems, 'applyCollision' | 'snapshot'> | null
 ): void {
   if (!hardpoints || !shipLengthMeters || !shields) return;
-  for (const collision of resolveSalvageShieldContacts(field, ship, hardpoints, shipLengthMeters)) {
+  const collisions = resolveSalvageShieldContacts(
+    field,
+    ship,
+    hardpoints,
+    shipLengthMeters,
+    shields.snapshot().shield.currentHp > 0
+  );
+  for (const collision of collisions) {
     shields.applyCollision(collision);
   }
 }

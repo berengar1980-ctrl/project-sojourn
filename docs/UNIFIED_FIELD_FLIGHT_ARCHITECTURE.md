@@ -1588,3 +1588,17 @@ und Section-Spin beim Wiederaufbau/Combat-Return. Keine Änderung der
 historischen Replay-Referenzen. Offen bleiben Schild-/Hüllenauswahl in
 allen Produktionspfaden, feste Hindernisse, Distress-Gegenimpuls,
 Kontakt-Claims für Kettenkontakte und vollständige CI. F03 bleibt offen.
+
+Weiterer F03-Korrekturblock: gemischte Feld-/Combat-Kontakte verwenden
+ebenfalls dieselbe GC-87-Rumpfmasse. Feste Hindernisse stoppen die
+normale Geschwindigkeitskomponente über den gemeinsamen Impulskern,
+Tangentialbewegung bleibt erhalten. Distress-Rammen übernimmt jetzt
+tatsächliche Player-Pose/Velocity/Masse und wendet den reziproken
+Paarimpuls auch während des reinen Effekt-Cooldowns an. Der Havarist
+behält seine vorhandene Kreis-Massenapproximation (keine gespeicherte
+ShipDefinition im Event-Wreck). Player-Rock-Kontakte in Mining,
+Salvage und Combat wählen bei leerem Schild dieselbe Rumpfkontur; die
+Masse bleibt unabhängig von der aktuellen Schildladung. Separater
+Test für Legacy-Sections und ungeschützten Rockkontakt. Offen bleiben
+die vollständige Schiff-Schiff-/Bystander-Geometrie-/Schildzustands-
+Parität und Kontakt-Claims über alle Modi, historische Replays, CI.

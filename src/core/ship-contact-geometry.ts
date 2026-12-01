@@ -55,6 +55,19 @@ export function combatHullRadii(
   };
 }
 
+/** Physical contact envelope selects the active shield or the underlying hull. */
+export function shipPhysicalContactGeometry(
+  nominalLengthMeters: number,
+  shield: ShieldWorldGeometry,
+  shieldActive: boolean
+): ShieldWorldGeometry {
+  if (shieldActive) return shield;
+  return {
+    centerOffset: { x: 0, y: 0 },
+    ...combatHullRadii(nominalLengthMeters, shield),
+  };
+}
+
 export function orientedHullRadius(
   nx: number,
   ny: number,

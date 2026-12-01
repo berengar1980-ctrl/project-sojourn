@@ -10,6 +10,7 @@ import type {
 import type { ShipHardpoints } from '../../core/ship-types';
 import { integrateAsteroids } from '../local-space/local-space-physics';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
+import { shipPhysicalContactGeometry } from '../../core/ship-contact-geometry';
 import {
   createShieldWorldGeometry,
   resolveAsteroidCollisions,
@@ -168,12 +169,19 @@ export function resolveSalvageShieldContacts(
   field: SalvageField,
   ship: LocalShipState,
   hardpoints: ShipHardpoints,
-  lengthMeters: number
+  lengthMeters: number,
+  shieldActive = true
 ): ShieldCollisionImpact[] {
   const world = getPhysics(field);
   const shield = createShieldWorldGeometry(hardpoints, lengthMeters);
   const { mass } = shipContactMassProperties(lengthMeters, shield);
-  const collisions = resolveShieldCollisions(ship, ship.velocity, world.bodies, shield, mass);
+  const collisions = resolveShieldCollisions(
+    ship,
+    ship.velocity,
+    world.bodies,
+    shipPhysicalContactGeometry(lengthMeters, shield, shieldActive),
+    mass
+  );
   syncBodyPositions(world, 0);
   return collisions;
 }

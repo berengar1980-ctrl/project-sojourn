@@ -144,10 +144,13 @@ function resolveShieldObstacleContact(
   const required = shieldRadius + Math.max(0, obstacle.radius);
   if (distance >= required) return null;
   const overlap = required - distance + 0.5;
-  body.state.position = {
-    x: body.state.position.x - towardObstacle.x * overlap,
-    y: body.state.position.y - towardObstacle.y * overlap,
-  };
+  resolveTranslationalPairContact(
+    { ...body.state, mass: contactMass(body) },
+    { position: { ...obstacle.position }, velocity: { x: 0, y: 0 }, mass: 1e30 },
+    towardObstacle,
+    overlap,
+    0
+  );
   return {
     shipId: body.id,
     obstacleId: obstacle.id,
