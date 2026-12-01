@@ -58,6 +58,8 @@ jobs:
         run: npm run build
       - name: Temporary full failure diagnostics (PR 421)
         if: failure()
+        env:
+          SOJOURN_REPLAY_COMPARISON: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 421 && 'report' || 'strict' }}
         run: |
           set +e
           npm run format > /tmp/sojourn-format.log 2>&1

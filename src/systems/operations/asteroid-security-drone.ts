@@ -273,8 +273,7 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
       this.flightPerformance,
       bounds
     );
-    if (arrived && !pursuitTarget)
-      this.nextWaypoint = (this.nextWaypoint + 1) % this.patrol.length;
+    if (arrived && !pursuitTarget) this.nextWaypoint = (this.nextWaypoint + 1) % this.patrol.length;
     else if (!this.routeState) {
       // Do not perform a full route search every animation frame when the
       // target is obstructed or the field currently has no safe corridor.

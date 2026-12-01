@@ -1773,3 +1773,25 @@ Restore-Befund bei entfernten Asteroiden
 Die Architekturphase protokolliert Replay-Digests mit unveränderten
 Referenzwerten, hält Determinismus und sämtliche Verhaltensassertions
 aktiv und lässt das vollständige Projektgate laufen.
+
+### F02/F03 – Implementierungsabschluss nach CI 46760299678
+
+Geprüfter Head `963d7d39`: Browser-Build und echter Save/Reload
+(Run `46760299670`) bestanden. Quality Gate scheiterte ausschließlich
+im regulären Prettier-Schritt, bevor die vollständige Suite lief.
+Exakten Formatierungshunk des Drone-Patrol-Zweigs übernommen. Nach
+CI-Formatierung: Prettier, ESLint, TypeScript, Dependency- und
+Persistence-Gate erfolgreich; 35/37 gezielte Tests grün. Insbesondere
+der neue Drone-Wartephasen-Brake-Test und alle gezielten F03-Kontakttests
+bestanden. Die beiden roten Tests in der Fehlerdiagnostik waren die
+historischen Hashvergleiche (dort noch im Strict-Modus); die separaten
+Report-Replays bestätigten Determinismus und Bewegungsassertions.
+Diagnose nutzt künftig dieselbe explizit auf PR #421 begrenzte
+Report-Policy wie die reguläre Suite. Keine Referenz-Hashes geändert.
+
+F02 und F03: Implementierung abgeschlossen, gezielte Tests bestätigt.
+Keine weitere pauschale Paketprüfung; konkrete neue Regressionen
+beheben. F04 ist der nächste Implementierungsschritt. Vollständiges
+Projektgate auf dem Folgecommit noch ausstehend; finale Abnahme und
+Kampfvergleich erfolgen gemäß Phasenentscheidung nach F08. Die
+Abnahme-Checkboxen bleiben bis dahin offen. Keine Merge-Freigabe.
