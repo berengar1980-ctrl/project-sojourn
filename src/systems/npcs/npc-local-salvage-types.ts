@@ -54,6 +54,7 @@ export interface NpcLocalSalvageOptions {
     requested: number,
     sourceId?: string
   ) => number;
+  readonly onRecovered?: (npc: SectorNpcState, wreck: SalvageWreck, value: number) => void;
   readonly depart: (npc: SectorNpcState) => boolean;
   readonly canWorkWreck?: (npc: SectorNpcState, wreck: SalvageWreck) => boolean;
   readonly registerWreck?: (npc: SectorNpcState, wreck: SalvageWreck) => boolean;

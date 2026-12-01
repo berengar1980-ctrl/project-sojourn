@@ -111,6 +111,27 @@ export class SectorLegalRegistry {
     return { ...charge };
   }
 
+  /** Both resource professions owe compensation on confirmed, actually recovered value. */
+  reportClaimTheft(
+    shipId: string,
+    creditorId: string,
+    offense: string,
+    recoveredValue: number,
+    day: number,
+    incidentId?: string
+  ): LegalCharge | null {
+    if (!Number.isFinite(recoveredValue) || recoveredValue <= 0) return null;
+    if (this.registration(shipId)?.ownerId === creditorId) return null;
+    return this.reportOffense(
+      shipId,
+      creditorId,
+      offense,
+      Math.ceil(recoveredValue * 1.5),
+      day,
+      incidentId
+    );
+  }
+
   debt(shipId: string): number {
     return this.charges
       .filter((c) => c.shipId === shipId)

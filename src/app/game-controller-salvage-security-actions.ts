@@ -1,3 +1,4 @@
+import type { WreckRecoveryObserver } from './game-controller-salvage-claims';
 import type { WorldPoint } from '../core/world-types';
 import type { SectorNpcState } from '../core/npc-types';
 import { localFieldDuels } from '../systems/combat/dynamic-fleet-combat';
@@ -43,10 +44,8 @@ export function salvageSecurityActions(
           ? context.engagements.activePlayerFleet()?.getSnapshot()
           : null
       ),
-    onUnauthorizedSalvage: (
-      field: Parameters<typeof reportUnauthorizedWreckSalvage>[1],
-      wreckId: string
-    ) => reportUnauthorizedWreckSalvage(context, field, wreckId),
+    onWreckRecovery: (...args: Parameters<WreckRecoveryObserver>) =>
+      reportUnauthorizedWreckSalvage(context, ...args),
     onPirateAttack: (
       field: Parameters<typeof engageSalvagePirate>[1],
       pirateId: string,

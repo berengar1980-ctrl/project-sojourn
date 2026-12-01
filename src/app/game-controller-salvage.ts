@@ -7,7 +7,8 @@ import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import { advanceSalvagePirateResponse } from './game-controller-salvage-pirates';
 import { completeSalvageSectorEvent } from './game-controller-salvage-event-progress';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
-import { createSalvageSecurityDrone, salvageDroneCanSee } from './game-controller-salvage-drone';
+import { createSalvageSecurityDrone } from './game-controller-salvage-drone';
+import { recoveryCollectors } from './game-controller-salvage-recovery';
 import {
   advanceDistressRamming,
   createDistressRammingState,
@@ -120,10 +121,6 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
     getCurrentDay: options.getCurrentDay,
     log: options.log,
     refresh,
-    onUnauthorizedAttempt: (wreckId) => {
-      if (salvageDroneCanSee(context.drone, context.field, service.getSnapshot().ship.position))
-        options.onUnauthorizedSalvage?.(context.field, wreckId);
-    },
   });
   return createSalvageSpacePanel({
     root: options.root,
@@ -352,22 +349,16 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
     runtime.installed,
     runtime.stationSkills.piloting
   );
-  const service = createSalvageLocalSpaceService({
+  const service: SalvageLocalService = createSalvageLocalSpaceService({
     field,
     setup: runtime.salvage,
     crewSkill: runtime.salvageCrewSkill,
     scanAvailable: runtime.scanAvailable,
     sensorModifier: runtime.sensorModifier,
     sensorCrewSkill: runtime.sensorCrewSkill,
-    collect: options.economy.recover,
+    ...recoveryCollectors(options, field, () => context),
     onWreckEventResolved: (wreck, result) =>
       options.economy.reconcileWreckEvent?.(field, wreck, result) ?? result,
-    collectComponent(type, componentId, sourceWreckId, cargoCapacityTons) {
-      return (
-        options.componentInventory.store(type, componentId, sourceWreckId, cargoCapacityTons) !==
-        null
-      );
-    },
     approachSpeed: flightPerformance.combatSpeed,
     flightPerformance,
     hardpoints: options.ship.sprite.hardpoints,
@@ -386,12 +377,20 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
     },
   });
   if (options.playerStart) service.syncCombatPose(options.playerStart, 0, { x: 0, y: 0 });
+  const npcSalvage = createNpcSalvageRuntime(
+    {
+      ...options,
+      onClaimRecovery: (...args) => options.onWreckRecovery?.(...args, context.drone),
+    },
+    field,
+    service
+  );
   const context: SalvageSceneRuntime = {
     options,
     runtime,
     field,
     service,
-    npcSalvage: createNpcSalvageRuntime(options, field, service),
+    npcSalvage,
     pirates:
       options.resolvePirateTraffic?.(field) ??
       new LocalPirateTraffic(field.width, field.height, field.seed),
