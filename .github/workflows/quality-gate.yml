@@ -107,11 +107,12 @@ jobs:
           replay = pathlib.Path('tests/combat/combat-combined-battle-replay.test.cjs')
           for label, root in [('main', ref), ('branch', cwd)]:
               original = (root / replay).read_text()
-              original = original.replace('digest.update(JSON.stringify(snapshot));', 'digest.update(JSON.stringify(snapshot));\n    require("node:fs").appendFileSync(process.env.REPLAY_TRACE, JSON.stringify(snapshot)+"\\n");')
+              original = original.replace('digest.update(JSON.stringify(snapshot));', 'digest.update(JSON.stringify(snapshot));\n    const state = combat.exportCareerState().runtime;\n    const routes = [state.attacker, state.defender].map(s => ({points:s.asteroidRoute, goal:s.asteroidRouteGoal, origin:s.asteroidRouteOrigin, refresh:s.nextAsteroidRouteAt}));\n    require("node:fs").appendFileSync(process.env.REPLAY_TRACE, JSON.stringify({seed,frame,snapshot,routes})+"\\n");')
+              original = original.replace("  assert.equal(first.digest, reference.get(seed), 'pre-integration 1vs1 replay for seed ' + seed);", "  console.log('REPLAY CANDIDATE', seed, first.digest, 'historical', reference.get(seed));")
               p = root / replay.with_name('.diagnostic-replay.cjs')
               p.write_text(original)
               env = dict(os.environ, REPLAY_TRACE='/tmp/sojourn-'+label+'.jsonl')
-              subprocess.run(['node', str(p)], cwd=root, env=env)
+              subprocess.run(['node', str(p)], cwd=root, env=env, check=True)
               p.unlink()
           def diffs(a,b,path=''):
               if type(a) != type(b): return [(path,a,b)]
@@ -123,11 +124,15 @@ jobs:
               return [] if a==b else [(path,a,b)]
           main = [json.loads(x) for x in pathlib.Path('/tmp/sojourn-main.jsonl').read_text().splitlines()]
           branch = [json.loads(x) for x in pathlib.Path('/tmp/sojourn-branch.jsonl').read_text().splitlines()]
-          for i,(a,b) in enumerate(zip(main,branch)):
-              d=diffs(a,b)
-              if d:
-                  print('FIRST REPLAY DIFFERENCE',i,json.dumps(d[:35]),flush=True)
-                  break
+          for seed in [7,19,1337]:
+              a_frames = [x for x in main if x['seed']==seed]
+              b_frames = [x for x in branch if x['seed']==seed]
+              for a,b in zip(a_frames,b_frames):
+                  d=diffs(a['snapshot'],b['snapshot'])
+                  if d:
+                      print('FIRST REPLAY DIFFERENCE',seed,a['frame'],json.dumps(d[:35]),flush=True)
+                      print('ROUTE TRACE',seed,json.dumps({'main':a['routes'],'branch':b['routes']}),flush=True)
+                      break
           def run_temp(path,old,new):
               p=cwd/pathlib.Path(path)
               t=p.with_name('.diagnostic-'+p.name)

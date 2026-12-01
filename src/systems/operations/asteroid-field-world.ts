@@ -149,6 +149,23 @@ function restoreAsteroidMotion(
   }
 }
 
+function createFieldDrone(
+  instance: LocalSpaceInstance,
+  saved: CareerAsteroidFieldCheckpoint['fields'][string] | undefined
+): AsteroidSecurityDrone {
+  // Patrol geometry is derived from the original field, not displaced rocks.
+  const drone = saved
+    ? AsteroidSecurityDrone.fromCheckpoint(
+        instance.width,
+        instance.height,
+        instance.asteroids,
+        saved.drone
+      )
+    : new AsteroidSecurityDrone(instance.width, instance.height, instance.asteroids);
+  restoreAsteroidMotion(instance, saved?.asteroidMotion);
+  return drone;
+}
+
 function validMiningChunkMotion(chunk: MiningChunk): boolean {
   return (
     Number.isFinite(chunk.ageSeconds) &&
@@ -240,16 +257,7 @@ export class AsteroidFieldWorld {
       restoreMiningChunks(instance, saved);
       if (!this.combatWrecksByLocation.has(location.id))
         this.combatWrecksByLocation.set(location.id, []);
-      // Patrol geometry is derived from the original field, not displaced rocks.
-      const drone = saved
-        ? AsteroidSecurityDrone.fromCheckpoint(
-            instance.width,
-            instance.height,
-            instance.asteroids,
-            saved.drone
-          )
-        : new AsteroidSecurityDrone(instance.width, instance.height, instance.asteroids);
-      restoreAsteroidMotion(instance, saved?.asteroidMotion);
+      const drone = createFieldDrone(instance, saved);
       this.fields.set(location.id, {
         combatWrecks: this.combatWrecksByLocation.get(location.id)!,
         locationId: location.id,

@@ -9,6 +9,7 @@ import { planMiningApproachRoute } from '../local-space/local-space-navigation';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { trafficRouteBodies } from '../navigation/field-traffic-obstacles';
 import { moveFieldShip } from '../navigation/field-ship-routing';
+import { endTrafficLeg } from '../navigation/field-traffic-priority';
 import { workerGateAvailable } from './npc-local-field-arrivals';
 import { FIELD_EXIT_RADIUS, seededLocalGate } from '../../core/local-space-exit';
 import { cloneCareerJson } from '../persistence/career-save-contract';
@@ -37,8 +38,9 @@ import {
   chooseAsteroid,
   NPC_MINING_SURFACE_DISTANCE,
   holdMinerWorkRange,
+  minerReadyForWork,
   chooseEventChoice,
-  approachPoint,
+  miningApproachPoint,
   type NpcLocalMiningService,
   hashId,
 } from './npc-mining-targets';
@@ -248,40 +250,31 @@ function advanceApproaching(
   npc: SectorNpcState,
   dt: number
 ): void {
-  if (ship.phase === 'approaching') {
-    const asteroid = runtime.options
-      .getAsteroids()
-      .find((candidate) => candidate.id === ship.targetAsteroidId);
-    if (!asteroid || !asteroid.deposits.some((deposit) => deposit.oreRemaining > 0)) {
-      assignTarget(runtime, ship, npc);
-      return;
-    }
-    const saved = ship.routeState?.target;
-    const range = asteroid.radius + NPC_MINING_SURFACE_DISTANCE;
-    const point =
-      saved &&
-      Math.abs(Math.hypot(saved.x - asteroid.position.x, saved.y - asteroid.position.y) - range) <=
-        12
-        ? saved
-        : approachPoint(npc.id, asteroid);
-    const rockBlockers = solidFieldRockObstacles(runtime.options.getAsteroids());
-    if (
-      moveFieldShip(
-        ship,
-        point,
-        localNpcCruiseSpeed(npc, FLIGHT_SPEED),
-        dt,
-        [...rockBlockers, ...(runtime.options.getTrafficObstacles?.(npc.id) ?? [])],
-        MINING_APPROACH_CLEARANCE,
-        'grid',
-        localNpcFlightPerformance(npc, FLIGHT_SPEED),
-        shipFlightBounds(runtime.options.width, runtime.options.height)
-      )
-    ) {
-      ship.phase = 'scanning';
-      ship.scanProgress = 0;
-    }
+  const asteroid = runtime.options
+    .getAsteroids()
+    .find((candidate) => candidate.id === ship.targetAsteroidId);
+  if (!asteroid || !asteroid.deposits.some((deposit) => deposit.oreRemaining > 0)) {
+    assignTarget(runtime, ship, npc);
     return;
+  }
+  const point = miningApproachPoint(ship, asteroid);
+  const rockBlockers = solidFieldRockObstacles(runtime.options.getAsteroids());
+  const arrived = moveFieldShip(
+    ship,
+    point,
+    localNpcCruiseSpeed(npc, FLIGHT_SPEED),
+    dt,
+    [...rockBlockers, ...(runtime.options.getTrafficObstacles?.(npc.id) ?? [])],
+    MINING_APPROACH_CLEARANCE,
+    'grid',
+    localNpcFlightPerformance(npc, FLIGHT_SPEED),
+    shipFlightBounds(runtime.options.width, runtime.options.height)
+  );
+  if (arrived || minerReadyForWork(ship, asteroid)) {
+    delete ship.routeState;
+    endTrafficLeg(ship);
+    ship.phase = 'scanning';
+    ship.scanProgress = 0;
   }
 }
 

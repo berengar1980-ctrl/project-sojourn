@@ -15,7 +15,7 @@ import { type ShipFlightBounds, type ShipFlightPerformance } from '../../core/sh
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { MiningEventCheckpoint } from '../local-space/mining-event-checkpoint';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
-import { workPointFromDirection } from '../local-space/local-space-work-geometry';
+import { withinWorkRange, workPointFromDirection } from '../local-space/local-space-work-geometry';
 import { advanceMiningFormation } from '../local-space/local-space-mining-formation';
 import { getShipDefinition } from '../ships/ship-registry';
 import { shipShieldGeometry } from '../../core/ship-contact-geometry';
@@ -181,6 +181,40 @@ export function eligibleMiner(npc: SectorNpcState, locationId: string): boolean 
   );
 }
 
+/** Preserve the committed approach side while the target drifts within tolerance. */
+export function miningApproachPoint(ship: LocalNpcMinerState, asteroid: LocalAsteroid): WorldPoint {
+  const saved = ship.routeState?.target;
+  const range = asteroid.radius + NPC_MINING_SURFACE_DISTANCE;
+  return saved && Math.abs(distance(saved, asteroid.position) - range) <= 12
+    ? saved
+    : approachPoint(ship.npcId, asteroid);
+}
+
+const WORK_RANGE_TOLERANCE = 16;
+
+function minerWithinWorkRange(ship: LocalNpcMinerState, asteroid: LocalAsteroid): boolean {
+  return withinWorkRange(
+    ship.position,
+    asteroid.position,
+    asteroid.radius,
+    NPC_MINING_SURFACE_DISTANCE,
+    WORK_RANGE_TOLERANCE
+  );
+}
+
+/** An actual settled work position can start scanning without hitting an exact point. */
+export function minerReadyForWork(ship: LocalNpcMinerState, asteroid: LocalAsteroid): boolean {
+  return (
+    minerWithinWorkRange(ship, asteroid) &&
+    distance(ship.position, asteroid.position) >=
+      asteroid.radius + NPC_MINING_SURFACE_DISTANCE - 2 &&
+    Math.hypot(
+      ship.velocity.x - asteroid.physics.velocity.x,
+      ship.velocity.y - asteroid.physics.velocity.y
+    ) <= 5
+  );
+}
+
 /** Maintain working distance on the current side of a drifting asteroid. */
 export function holdMinerWorkRange(
   ship: LocalNpcMinerState,
@@ -195,8 +229,7 @@ export function holdMinerWorkRange(
   const dx = ship.position.x - rock.position.x;
   const dy = ship.position.y - rock.position.y;
   const centerDistance = Math.hypot(dx, dy);
-  const offset = centerDistance - rock.radius - NPC_MINING_SURFACE_DISTANCE;
-  if (offset > 16) {
+  if (!minerWithinWorkRange(ship, rock)) {
     ship.phase = 'approaching';
     ship.laserActive = false;
     ship.scanProgress = 0;

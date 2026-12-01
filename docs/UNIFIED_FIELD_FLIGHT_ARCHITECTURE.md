@@ -1501,3 +1501,16 @@ auch die durch Kontakte veränderte Asteroidenpose inklusive Drift und Spin.
 Keine Änderung der Save-Version. Die bestehenden Replay-Sollwerte und
 Verhaltenstests bleiben erhalten. Die funktionalen Korrekturen sind bis zum
 neuen CI-Nachweis unverifiziert; F02/F03/F04/F05/F07 bleiben offen.
+
+Fortsetzung: Run `46742037191` bestätigt Breitseitenpriorität und
+Multifield-Restore; der Miner steht 11,3 m vor dem Sollpunkt. Die
+Anfahrt darf bei physisch erreichter Arbeitsreichweite und kleiner
+Relativgeschwindigkeit in den gemeinsamen Arbeitsregler übergehen,
+ohne Positions-/Velocity-Snap. Die Konstruktor-Komplexität wird durch
+eine extrahierte Drohneninitialisierung gesenkt. Die veraltete
+Quelltextprüfung zur Waffenhaltung prüft nun dynamisch die Frontwaffen-,
+Breitseiten- und Blockierungsregeln. Der historische Replay divergiert
+zuerst in Tick 16 ausschließlich in der Angreifer-Bewegung. Temporäre
+Diagnostik vergleicht alle drei Seeds inklusive interner Routen und
+Kandidaten-Digests; die eigentlichen historischen Sollwerte bleiben
+bis zum geprüften Nachweis unverändert. Kein Merge, F02 bleibt offen.
