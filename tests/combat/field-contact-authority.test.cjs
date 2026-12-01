@@ -139,3 +139,13 @@ for (let index = 0; index < 20; index++) {
   }
 }
 console.log('PASS independent fleets share live contact authority and unordered pair claims');
+
+authority.beginFieldCombatStep(field);
+assert(authority.claimFieldAsteroidImpact(field, 'a', 'shared-rock'));
+assert(!authority.claimFieldAsteroidImpact(field, 'a', 'shared-rock'));
+assert(authority.claimFieldAsteroidImpact(field, 'c', 'shared-rock'));
+assert(authority.claimFieldAsteroidImpact(field, 'a', 'another-rock'));
+assert(authority.claimFieldContact(field, 'a', 'shared-rock'), 'ship-pair namespace independent');
+assert(authority.claimFieldAsteroidImpact(other, 'a', 'shared-rock'), 'separate world independent');
+authority.beginFieldCombatStep(field);
+assert(authority.claimFieldAsteroidImpact(field, 'a', 'shared-rock'), 'new tick resets claim');

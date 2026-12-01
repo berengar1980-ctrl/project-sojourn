@@ -1630,3 +1630,23 @@ Assertions bleiben rot. Die gezielten bisherigen Tests ersetzen keine
 Vollabnahme. F03-Tests sind jetzt zusätzlich explizit in der temporären
 Fehlerdiagnostik enthalten, damit neue Kontaktregressionen auch bei
 frühen Gate-Fehlern sichtbar werden. Keine Referenz-Hashes geändert.
+
+### F03 – Mehrfachkontakte / Zuständigkeit
+
+Der Produktionspfad ruft nach Thrust (auch bei Energieausfall) und nach
+Schiff-/Bystander-Separation den Rock-Solver auf. Die zweite Phase ist
+für Kettenkontakte notwendig. Beide Phasen nutzen nun dieselbe
+Asteroid-Impact-Claim pro Ship/Rock-Paar und Substep. Native Fleet
+verwendet denselben Claim für alle Dienste eines Frames; getrennte
+Campaign-Gefechte am selben FieldWorld verwenden dessen vorhandene
+Step-Authority. Standalone-Duel hat einen lokalen Claim je Substep.
+Ship/Rock- und Ship/Ship-Identitäten bleiben getrennt. Nur tatsächlich
+schließende Kontakte beanspruchen einen Impact. Ein wieder geschlossenes
+Paar darf geometrisch getrennt und seine Normalgeschwindigkeit ohne
+Restitution korrigiert werden, erzeugt aber keinen erneuten Energie-Kick,
+Schaden oder Effekt im selben Step. Andere Paare und der nächste Step
+bleiben unbeschränkt. Keine zweite Physik, kein persistierter Claim-State.
+Regressionsfälle prüfen Doppelimpuls/Schaden, Kettenpaar, Tick-Reset und
+FieldWorld-Isolation. Bestehende Hull-Claims bleiben erhalten; zivile
+Step-Owner und vollständige Produktionspfadmatrix weiter auditieren.
+Historische Hashes nicht geändert; neue CI-Abnahme ausstehend.

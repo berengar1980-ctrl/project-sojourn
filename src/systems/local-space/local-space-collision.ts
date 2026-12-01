@@ -67,7 +67,8 @@ export function resolveShieldCollisions(
   asteroids: readonly LocalAsteroid[],
   shield: ShieldWorldGeometry,
   shipMass: number,
-  onContact?: (asteroid: LocalAsteroid) => void
+  onContact?: (asteroid: LocalAsteroid) => void,
+  claimImpact?: (asteroid: LocalAsteroid) => boolean
 ): ShieldCollisionImpact[] {
   const impacts: ShieldCollisionImpact[] = [];
 
@@ -75,7 +76,15 @@ export function resolveShieldCollisions(
     const center = shieldWorldCenter(ship.position, ship.headingRadians, shield);
     const beforeX = ship.position.x;
     const beforeY = ship.position.y;
-    const impact = resolveShieldContact(ship, shipVelocity, asteroid, shield, shipMass, center);
+    const impact = resolveShieldContact(
+      ship,
+      shipVelocity,
+      asteroid,
+      shield,
+      shipMass,
+      center,
+      claimImpact
+    );
     if (impact) impacts.push(impact);
     if (impact || ship.position.x !== beforeX || ship.position.y !== beforeY) onContact?.(asteroid);
   }
@@ -89,7 +98,8 @@ function resolveShieldContact(
   asteroid: LocalAsteroid,
   shield: ShieldWorldGeometry,
   shipMass: number,
-  center: WorldPoint
+  center: WorldPoint,
+  claimImpact?: (asteroid: LocalAsteroid) => boolean
 ): ShieldCollisionImpact | null {
   const relative = { x: asteroid.position.x - center.x, y: asteroid.position.y - center.y };
   const contactRadius = localAsteroidContactRadius(asteroid);
@@ -140,7 +150,7 @@ function resolveShieldContact(
   };
   const impactSpeed = Math.max(0, -dot(relativeVelocity, normal));
   const impact =
-    impactSpeed > 0.01
+    impactSpeed > 0.01 && (claimImpact?.(asteroid) ?? true)
       ? {
           asteroidId: asteroid.id,
           point: contactPoint,
@@ -162,8 +172,11 @@ function resolveShieldContact(
     mass: asteroid.physics.mass,
   };
   if (impactSpeed > 0.01) {
-    const targetRelativeOutwardSpeed =
-      impactSpeed * shieldRestitution(asteroid) + shieldEnergyBoost(impactSpeed, asteroid);
+    // A chain contact may make this pair close again in the same step.
+    // Stop penetration, but never award a second restitution kick or impact.
+    const targetRelativeOutwardSpeed = impact
+      ? impactSpeed * shieldRestitution(asteroid) + shieldEnergyBoost(impactSpeed, asteroid)
+      : 0;
     const impulseMagnitude = resolveContactImpulse(
       shipBody,
       asteroidBody,

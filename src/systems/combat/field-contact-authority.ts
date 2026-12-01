@@ -6,6 +6,7 @@ type IsEscaped = (id: string) => boolean;
 interface FieldContactStep {
   readonly sources: Map<ActorSource, IsEscaped>;
   readonly claimed: Set<string>;
+  readonly asteroidImpacts: Set<string>;
   revision: number;
 }
 
@@ -14,7 +15,7 @@ const steps = new WeakMap<SharedFieldCombatWorld, FieldContactStep>();
 function step(world: SharedFieldCombatWorld): FieldContactStep {
   let entry = steps.get(world);
   if (!entry) {
-    entry = { sources: new Map(), claimed: new Set(), revision: 0 };
+    entry = { sources: new Map(), claimed: new Set(), asteroidImpacts: new Set(), revision: 0 };
     steps.set(world, entry);
   }
   return entry;
@@ -31,12 +32,35 @@ export function claimContactPair(pairs: Set<string>, first: string, second: stri
   return true;
 }
 
+export type AsteroidImpactClaim = (shipId: string, asteroidId: string) => boolean;
+
+/** Ordered, typed pair identity: a rock cannot alias a ship-pair claim. */
+export function claimAsteroidImpactPair(
+  pairs: Set<string>,
+  shipId: string,
+  asteroidId: string
+): boolean {
+  const key = JSON.stringify([shipId, asteroidId]);
+  if (pairs.has(key)) return false;
+  pairs.add(key);
+  return true;
+}
+
+export function claimFieldAsteroidImpact(
+  world: SharedFieldCombatWorld,
+  shipId: string,
+  asteroidId: string
+): boolean {
+  return claimAsteroidImpactPair(step(world).asteroidImpacts, shipId, asteroidId);
+}
+
 /** Start one authoritative field step and clear its actor/contact claims. */
 export function beginFieldCombatStep(world: SharedFieldCombatWorld): void {
   world.advanced = false;
   const entry = step(world);
   entry.sources.clear();
   entry.claimed.clear();
+  entry.asteroidImpacts.clear();
 }
 
 /** Only the campaign's explicit step boundary enables shared claims. */

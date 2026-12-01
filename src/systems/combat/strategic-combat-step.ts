@@ -1,5 +1,6 @@
 import { boundedSimulationStep, COMBAT_STEP_SECONDS } from '../../core/simulation-step';
 import type { FleetCombatContacts } from './strategic-combat-service-types';
+import { claimAsteroidImpactPair, type AsteroidImpactClaim } from './field-contact-authority';
 import { reviewShipContact } from './combat-contact-review';
 import { advanceCombatAsteroids } from './combat-asteroid-motion';
 import { resolveCombatBystanderContacts } from './combat-bystander-contacts';
@@ -118,6 +119,7 @@ function advanceCombatContacts(
   runtime: StrategicCombatRuntime,
   bystanders: readonly StrategicCombatBystander[],
   sides: readonly StrategicCombatSide[],
+  claimImpact: AsteroidImpactClaim,
   drivenSide?: StrategicCombatSide,
   contacts?: FleetCombatContacts
 ): void {
@@ -140,9 +142,12 @@ function advanceCombatContacts(
       contacts?.claimHullContact
     );
   }
-  for (const side of sides) resolveArenaObstacles(runtimeCombatant(runtime, side), runtime.arena);
+  // Pair separation may have pushed an actor against a different rock.
+  // Keep the correction pass, sharing the movement phase's impact claims.
+  for (const side of sides)
+    resolveArenaObstacles(runtimeCombatant(runtime, side), runtime.arena, claimImpact);
   if (drivenSide && separated)
-    resolveArenaObstacles(runtimeEnemy(runtime, drivenSide), runtime.arena);
+    resolveArenaObstacles(runtimeEnemy(runtime, drivenSide), runtime.arena, claimImpact);
 }
 
 function advanceCombatAttacks(
@@ -227,6 +232,10 @@ export function tickStrategicCombat(
   const driven = drivenSide ? [drivenSide] : duelSides;
   const { coupled, sides } = boardingDrivers(runtime, driven, contacts?.isBoarding);
   if (sides.length === 0) return;
+  const asteroidImpacts = new Set<string>();
+  const claimImpact: AsteroidImpactClaim =
+    contacts?.claimAsteroidImpact ??
+    ((shipId, asteroidId) => claimAsteroidImpactPair(asteroidImpacts, shipId, asteroidId));
   runtime.elapsedSeconds += dt;
   for (const side of sides) {
     const ship = runtimeCombatant(runtime, side);
@@ -252,12 +261,13 @@ export function tickStrategicCombat(
       side,
       dt,
       runtime.arena,
-      runtime.mines
+      runtime.mines,
+      claimImpact
     );
   }
   if (!coupled) {
     if (advanceRuntimeGrapple(runtime, dt, drivenSide, contacts)) return;
-    advanceCombatContacts(runtime, bystanders, sides, drivenSide, contacts);
+    advanceCombatContacts(runtime, bystanders, sides, claimImpact, drivenSide, contacts);
   }
   advanceCombatAttacks(runtime, dt, sides, drivenSide, coupled);
   recordCombatMotion(runtime);

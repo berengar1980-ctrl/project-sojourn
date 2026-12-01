@@ -24,6 +24,7 @@ export interface FleetCombatContacts {
   isBoarding?(shipId: string): boolean;
   claimRamImpact(firstId: string, secondId: string): boolean;
   claimHullContact(firstId: string, secondId: string): boolean;
+  claimAsteroidImpact?(shipId: string, asteroidId: string): boolean;
   claimGrapple(firstId: string, secondId: string): boolean;
   resolveFleetBystander(ship: MutableCombatant, bystanderId: string): boolean;
 }

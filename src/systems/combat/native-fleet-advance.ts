@@ -15,6 +15,8 @@ import {
   claimContactPair as claimPair,
   contactPairKey as pairKey,
   claimFieldContact,
+  claimAsteroidImpactPair,
+  claimFieldAsteroidImpact,
   fieldCombatActors,
   fieldCombatActor,
   fieldCombatOwnsId,
@@ -90,6 +92,7 @@ export function neutralFleetBlocker(
 function fleetContacts(frame: NativeFleetFrame, escaped: ReadonlySet<string>): FleetCombatContacts {
   const activePairs = new Set<string>();
   const hullContacts = new Set<string>();
+  const asteroidImpacts = new Set<string>();
   const grapples = new Set<string>();
   const actors = new Map(frame.actors.map((ship) => [ship.setup.id, ship]));
   for (const service of frame.services) {
@@ -103,6 +106,10 @@ function fleetContacts(frame: NativeFleetFrame, escaped: ReadonlySet<string>): F
     elapsedSeconds: frame.elapsed,
     isBoarding: (id) => frame.boarding.includes(id),
     claimHullContact,
+    claimAsteroidImpact: (shipId, asteroidId) =>
+      world
+        ? claimFieldAsteroidImpact(world, shipId, asteroidId)
+        : claimAsteroidImpactPair(asteroidImpacts, shipId, asteroidId),
     claimGrapple: (first, second) => claimPair(grapples, first, second),
     claimRamImpact(first, second) {
       const key = pairKey(first, second);

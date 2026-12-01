@@ -5,11 +5,13 @@ import { directionalHullDamage } from './strategic-combat-damage';
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
 import { getShipDefinition } from '../ships';
+import type { AsteroidImpactClaim } from './field-contact-authority';
 import { shipPhysicalContactGeometry, shipShieldGeometry } from '../../core/ship-contact-geometry';
 
 export function resolveCombatAsteroidContacts(
   ship: MutableCombatant,
-  arena: StrategicCombatArenaOptions
+  arena: StrategicCombatArenaOptions,
+  claimImpact?: AsteroidImpactClaim
 ): void {
   if (!arena.asteroids?.length) return;
   const geometry = ship.setup.shieldGeometry;
@@ -27,7 +29,9 @@ export function resolveCombatAsteroidContacts(
     ship.velocity,
     native,
     shipPhysicalContactGeometry(length, contactShield, ship.shieldHp > 0),
-    shipContactMassProperties(length, shield).mass
+    shipContactMassProperties(length, shield).mass,
+    undefined,
+    claimImpact ? (asteroid) => claimImpact(ship.setup.id, asteroid.id) : undefined
   );
   native.forEach((body, index) => syncCombatAsteroidMotion(arena.asteroids![index]!, body, arena));
   for (const hit of hits) {

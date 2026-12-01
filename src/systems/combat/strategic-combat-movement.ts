@@ -1,5 +1,6 @@
 import { isSecurityDrone } from '../../core/security-drone';
 import { resolveCombatAsteroidContacts } from './combat-asteroid-contacts';
+import type { AsteroidImpactClaim } from './field-contact-authority';
 import { usefulRamAttempt } from './combat-ram-opportunity';
 import { advancePowerlessDrift, combatFlightAuthority } from './combat-power-service';
 import { chooseCombatFlightIntent } from './combat-flight-intent';
@@ -34,9 +35,10 @@ import {
 
 export function resolveArenaObstacles(
   combatant: MutableCombatant,
-  arena: StrategicCombatArenaOptions
+  arena: StrategicCombatArenaOptions,
+  claimImpact?: AsteroidImpactClaim
 ): void {
-  resolveCombatAsteroidContacts(combatant, arena);
+  resolveCombatAsteroidContacts(combatant, arena, claimImpact);
 }
 
 export { resolveCombatantCollision } from './combat-contact-response';
@@ -120,7 +122,8 @@ export function performCombatThrust(
   arena: StrategicCombatArenaOptions,
   headingDirection: CombatPoint,
   targetSpeedFactor: number,
-  strafeDirection?: CombatPoint
+  strafeDirection?: CombatPoint,
+  claimImpact?: AsteroidImpactClaim
 ): void {
   const desiredHeading = Math.atan2(headingDirection.y, headingDirection.x);
   const headingError = flightAngleDelta(combatant.headingRadians, desiredHeading);
@@ -142,7 +145,7 @@ export function performCombatThrust(
       shipFlightBounds(arena.width, arena.height, padding),
       authority
     );
-    resolveArenaObstacles(combatant, arena);
+    resolveArenaObstacles(combatant, arena, claimImpact);
     return;
   }
   applyInertialThrust(
@@ -156,7 +159,7 @@ export function performCombatThrust(
     arena,
     strafeDirection
   );
-  resolveArenaObstacles(combatant, arena);
+  resolveArenaObstacles(combatant, arena, claimImpact);
 }
 
 interface WeaponPostureInput {
@@ -199,7 +202,8 @@ export function moveCombatant(
   side: StrategicCombatSide,
   deltaSeconds: number,
   arena: StrategicCombatArenaOptions,
-  activeMines: readonly MutableMine[]
+  activeMines: readonly MutableMine[],
+  claimImpact?: AsteroidImpactClaim
 ): void {
   if (combatant.hullHp <= 0) {
     combatant.velocity.x = 0;
@@ -218,7 +222,7 @@ export function moveCombatant(
     combatant.boostActive = false;
     combatant.combatIntent = 'ENERGIEAUSFALL';
     advancePowerlessDrift(combatant, arena, deltaSeconds);
-    resolveArenaObstacles(combatant, arena);
+    resolveArenaObstacles(combatant, arena, claimImpact);
     return;
   }
   const deliberateRam = usefulRamAttempt(combatant, enemy);
@@ -290,6 +294,7 @@ export function moveCombatant(
     arena,
     headingDirection,
     targetSpeedFactor,
-    escapeStrafe ? direction : posture.strafe
+    escapeStrafe ? direction : posture.strafe,
+    claimImpact
   );
 }
