@@ -13,6 +13,7 @@ import {
 import type { DroneContact } from '../systems/operations/asteroid-security-drone';
 import type { FieldRouteObstacle } from '../systems/navigation/field-ship-routing';
 import { fieldTrafficProvider } from '../systems/navigation/field-traffic-obstacles';
+import { fieldShipContactResolver } from './game-controller-field-traffic';
 import type { AsteroidFieldRuntime } from '../systems/operations/asteroid-field-world';
 import { dispatchPatrolToReport } from './game-controller-law-enforcement';
 import { localMiningCombatArena } from './game-controller-combat';
@@ -259,7 +260,8 @@ function moveSecurityDroneAndIntercept(
     runtime.instance.asteroids,
     contacts,
     nearbyShips,
-    pirate ? securityPirateApproach(drone.position, pirate.position) : undefined
+    pirate ? securityPirateApproach(drone.position, pirate.position) : undefined,
+    fieldShipContactResolver(runtime.instance, droneId)
   );
   if (pirate) interceptSecurityPirate(context, runtime, pirate);
 }

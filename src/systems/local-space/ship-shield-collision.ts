@@ -6,9 +6,14 @@ import {
   circleCandidateQuery,
   contactAxis,
   contactCandidate,
-  rotatePoint as rotate,
 } from '../../core/field-geometry';
-import { shieldWorldCenter, shipShieldGeometry } from '../../core/ship-contact-geometry';
+import {
+  orientedEnvelopeContact,
+  orientedHullRadius,
+  shieldWorldCenter,
+  shipShieldGeometry,
+  type OrientedContactEnvelope,
+} from '../../core/ship-contact-geometry';
 import { circularContactMass, shipContactMassProperties } from '../../core/ship-contact-mass';
 import { resolveTranslationalPairContact } from '../../core/contact-impulse';
 
@@ -44,18 +49,26 @@ function contactMass(body: LocalShieldShipBody): number {
   return shipContactMassProperties(body.ship.nominalLengthMeters, geometry).mass;
 }
 
-function supportRadius(body: LocalShieldShipBody, directionWorld: WorldPoint): number {
-  if (isSecurityDrone(body.id)) return DRONE_SHIELD_RADIUS_METERS;
+function shieldEnvelope(body: LocalShieldShipBody): OrientedContactEnvelope {
   const geometry = shipShieldGeometry(body.ship);
-  const direction = rotate(directionWorld, -body.state.headingRadians);
-  const length = Math.max(0.0001, Math.hypot(direction.x, direction.y));
-  const ux = direction.x / length;
-  const uy = direction.y / length;
-  const denominator = Math.sqrt(
-    (ux * ux) / Math.max(0.0001, geometry.radiusX * geometry.radiusX) +
-      (uy * uy) / Math.max(0.0001, geometry.radiusY * geometry.radiusY)
+  const drone = isSecurityDrone(body.id);
+  return {
+    center: shieldCenter(body),
+    headingRadians: body.state.headingRadians,
+    radiusX: drone ? DRONE_SHIELD_RADIUS_METERS : Math.max(0.01, Math.abs(geometry.radiusX)),
+    radiusY: drone ? DRONE_SHIELD_RADIUS_METERS : Math.max(0.01, Math.abs(geometry.radiusY)),
+  };
+}
+
+function supportRadius(body: LocalShieldShipBody, directionWorld: WorldPoint): number {
+  const envelope = shieldEnvelope(body);
+  return orientedHullRadius(
+    directionWorld.x,
+    directionWorld.y,
+    envelope.headingRadians,
+    envelope.radiusX,
+    envelope.radiusY
   );
-  return denominator > 0 ? 1 / denominator : Math.max(geometry.radiusX, geometry.radiusY);
 }
 
 function collisionPoint(a: WorldPoint, normal: WorldPoint, radius: number): WorldPoint {
@@ -82,10 +95,10 @@ export function resolveShipShieldCollisions(
       const dy = secondCenter.y - firstCenter.y;
       const maximum = maximumShieldRadius(first) + maximumShieldRadius(second);
       if (!contactCandidate(dx, dy, maximum + 0.000001)) continue;
-      const { distance, normal } = contactAxis(dx, dy);
-      const firstRadius = supportRadius(first, normal);
-      const secondRadius = supportRadius(second, { x: -normal.x, y: -normal.y });
-      const required = firstRadius + secondRadius;
+      const { distance, normal, required, firstRadius } = orientedEnvelopeContact(
+        shieldEnvelope(first),
+        shieldEnvelope(second)
+      );
       if (distance >= required) continue;
 
       const firstMass = contactMass(first);

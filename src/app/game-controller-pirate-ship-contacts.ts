@@ -30,25 +30,7 @@ export function resolvePirateFieldShipContacts(
     });
   }
 
-  const droneId = 'security-drone:' + field.locationId;
-  const defender = byId.get(droneId);
-  const drone = field.drone.snapshot();
-  if (drone.operational && defender && defender.hullHp > 0 && !defender.combatMovement) {
-    const ship = getShipDefinition(defender.shipId);
-    if (ship) {
-      // Patrol drone position is owned by its patrol service, not normal traffic.
-      bodies.push({
-        id: droneId,
-        ship,
-        state: {
-          position: { ...drone.position },
-          headingRadians: field.drone.headingRadians,
-          velocity: { ...field.drone.velocity },
-        },
-      });
-    }
-  }
-
+  // The drone's own contact phase resolves its pairs against authoritative poses.
   const contacts = field.pirates.resolveShipContacts(npcs, bodies, field.instance?.asteroids);
   if (contacts.length === 0) return;
   const hitIds = new Set(contacts.flatMap((impact) => [impact.firstId, impact.secondId]));

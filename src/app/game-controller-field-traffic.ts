@@ -18,6 +18,7 @@ import { getShipDefinition } from '../systems/ships';
 import { circularContactMass, shipContactMassProperties } from '../core/ship-contact-mass';
 import { DRONE_SHIELD_RADIUS_METERS, SECURITY_DRONE_SHIP_ID } from '../core/security-drone';
 import { shipShieldGeometry } from '../core/ship-contact-geometry';
+import { resolveShipShieldCollisions } from '../systems/local-space/ship-shield-collision';
 
 type TrafficPose = FieldContactPose;
 type AddTraffic = (id: string, pose: TrafficPose) => void;
@@ -99,6 +100,21 @@ export function bindLiveFieldShips(field: object, source: () => readonly FieldLi
       .filter((entry) => entry.id !== excludedId)
       .map(({ id, ship, pose }) => shipTrafficObstacle(id, ship, pose))
   );
+}
+
+/** Resolve free ships against the same authoritative field poses, not copied obstacles. */
+export function fieldShipContactResolver(field: object, shipId: string): (() => number) | undefined {
+  const source = liveSources.get(field);
+  if (!source) return undefined;
+  return () => {
+    const bodies = source()
+      .filter((entry) => !entry.fixed)
+      .map((entry) => ({ id: entry.id, ship: entry.ship, state: entry.pose }));
+    return resolveShipShieldCollisions(
+      bodies,
+      (first, second) => first === shipId || second === shipId
+    ).length;
+  };
 }
 
 function applyFieldContact(

@@ -8,6 +8,7 @@ import type { WorldPoint } from '../core/world-types';
 import type { FieldRouteObstacle } from '../systems/navigation/field-ship-routing';
 import { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
 import type { WreckClaimRegistry } from '../systems/operations/wreck-claim-registry';
+import { fieldShipContactResolver } from './game-controller-field-traffic';
 
 import {
   salvageDroneObstacleAsteroids,
@@ -36,7 +37,14 @@ export function tickSalvageSecurityDrone(
   ships: readonly FieldRouteObstacle[],
   pursuitTarget?: WorldPoint
 ): void {
-  drone.tick(seconds, salvageDroneObstacleAsteroids(field), [], ships, pursuitTarget);
+  drone.tick(
+    seconds,
+    salvageDroneObstacleAsteroids(field),
+    [],
+    ships,
+    pursuitTarget,
+    fieldShipContactResolver(field, 'security-drone:' + field.sourceLocationId)
+  );
 }
 
 /** The same solid wrecks that constrain routing also occlude a drone scan. */

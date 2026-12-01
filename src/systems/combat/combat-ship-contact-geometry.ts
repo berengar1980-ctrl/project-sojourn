@@ -1,7 +1,7 @@
-import { contactAxis } from '../../core/field-geometry';
 import {
   combatHullRadii,
-  orientedHullRadius,
+  orientedEnvelopeContact,
+  type OrientedContactEnvelope,
   type ShieldWorldGeometry,
 } from '../../core/ship-contact-geometry';
 import type { MutableCombatant } from './strategic-combat-types';
@@ -28,7 +28,7 @@ export interface ShipContact {
  * the configured shield envelope. A full sprite/mesh polygon can replace this
  * single geometry provider later without editing flight, ram and collision AI.
  */
-function hullExtent(ship: ContactShip, nx: number, ny: number): number {
+function hullEnvelope(ship: ContactShip): OrientedContactEnvelope {
   const nominal = /([0-9]+(?:\.[0-9]+)?)m\b/i.exec(ship.setup?.shipId ?? '');
   const configuredLength = ship.setup?.nominalLengthMeters;
   const length =
@@ -41,14 +41,14 @@ function hullExtent(ship: ContactShip, nx: number, ny: number): number {
     length,
     ship.hullShieldGeometry ?? ship.setup?.shieldGeometry
   );
-  return orientedHullRadius(nx, ny, ship.headingRadians ?? 0, radiusX, radiusY);
+  return { center: ship.position, headingRadians: ship.headingRadians ?? 0, radiusX, radiusY };
 }
 
 /** One contact threshold shared by physical response, ram damage and steering. */
 export function shipContact(first: ContactShip, second: ContactShip): ShipContact {
-  const dx = second.position.x - first.position.x;
-  const dy = second.position.y - first.position.y;
-  const { distance, normal } = contactAxis(dx, dy);
-  const required = hullExtent(first, normal.x, normal.y) + hullExtent(second, -normal.x, -normal.y);
+  const { distance, normal, required } = orientedEnvelopeContact(
+    hullEnvelope(first),
+    hullEnvelope(second)
+  );
   return { distance, normal, required };
 }

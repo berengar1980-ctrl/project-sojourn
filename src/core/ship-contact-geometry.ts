@@ -1,6 +1,6 @@
 import type { ShipDefinition, ShipHardpoints } from './ship-types';
 import type { WorldPoint } from './world-types';
-import { rotatePoint } from './field-geometry';
+import { contactAxis, rotatePoint } from './field-geometry';
 
 export interface ShieldWorldGeometry {
   readonly centerOffset: WorldPoint;
@@ -80,4 +80,42 @@ export function shipShieldFootprint(
     position: shieldWorldCenter(position, headingRadians, geometry),
     radius: Math.max(geometry.radiusX, geometry.radiusY),
   };
+}
+
+export interface OrientedContactEnvelope {
+  readonly center: WorldPoint;
+  readonly headingRadians: number;
+  readonly radiusX: number;
+  readonly radiusY: number;
+}
+
+/** Shared oriented-circle-support contact geometry, for either hull or shield. */
+export function orientedEnvelopeContact(
+  first: OrientedContactEnvelope,
+  second: OrientedContactEnvelope
+): {
+  readonly distance: number;
+  readonly required: number;
+  readonly normal: WorldPoint;
+  readonly firstRadius: number;
+} {
+  const { distance, normal } = contactAxis(
+    second.center.x - first.center.x,
+    second.center.y - first.center.y
+  );
+  const firstRadius = orientedHullRadius(
+    normal.x,
+    normal.y,
+    first.headingRadians,
+    first.radiusX,
+    first.radiusY
+  );
+  const secondRadius = orientedHullRadius(
+    -normal.x,
+    -normal.y,
+    second.headingRadians,
+    second.radiusX,
+    second.radiusY
+  );
+  return { distance, normal, firstRadius, required: firstRadius + secondRadius };
 }

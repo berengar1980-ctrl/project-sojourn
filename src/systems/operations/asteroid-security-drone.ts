@@ -197,7 +197,8 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     asteroids: readonly LocalAsteroid[],
     contacts: readonly DroneContact[],
     nearbyShips: readonly FieldRouteObstacle[] = [],
-    pursuitTarget?: WorldPoint
+    pursuitTarget?: WorldPoint,
+    resolveShipContacts?: () => number
   ): string[] {
     if (!this.operational) return [];
     this.advancePatrolMovement(dt, asteroids, nearbyShips, pursuitTarget);
@@ -206,12 +207,16 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
       this.position,
       this.velocity,
       asteroids,
-      nearbyShips,
+      resolveShipContacts ? [] : nearbyShips,
       { width: this.width, height: this.height }
     );
     if (solid.contacts > 0) {
       this.position = solid.position;
       this.velocity = solid.velocity;
+      delete this.routeState;
+      this.shieldContactSeconds = 0.4;
+    }
+    if ((resolveShipContacts?.() ?? 0) > 0) {
       delete this.routeState;
       this.shieldContactSeconds = 0.4;
     }
