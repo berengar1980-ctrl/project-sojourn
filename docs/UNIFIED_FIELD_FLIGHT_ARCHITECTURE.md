@@ -1663,3 +1663,19 @@ eigener ShipDefinition. Dynamischer Regressionstest prüft ausschließliche
 Zuständigkeit und weiterhin aktive übrige Hindernisse. Keine neue
 persistierte Entität; Mixed-Combat/Event-Owner-Abgleich gehört weiterhin
 in den F07-Audit. CI ausstehend.
+
+Abnahme-Iteration `7068d434`, CI `46750454927`: Browser-Build und
+Save/Reload grün; 34/37 gezielte Tests bestanden, einschließlich
+Doppelimpact, gemischte Kontakt-Authority, aktive Schild/Rumpf-Paare,
+Rammen, feste Hindernisse, Drohnenmasse, Flug-/Boost-Parität, Mining und
+Multifield. Ein Format- und drei Lint-Fehler behoben (reine Extraktion
+von Claim-/Player-Bindings, Testvariable umbenannt). Wrack-Spin-Test
+hatte zwei isolierte TypeScript-Modul-Caches: die Combat-Invalidierung
+traf nicht den im Test gelesenen Cache. Fixture injiziert jetzt den
+identischen tatsächlichen Owner, keine Änderung der Physik zum Bestehen
+des Tests. Unshielded-Fixture erzwingt echte Überlappung. Historische
+kombinierte Replays: Main reproduziert alle drei Original-Hashes;
+Branch-Differenz ab Tick 0 nur Längsschub. Weitere temporäre Diagnose
+trennt korrigierte Telemetrie von erster Gameplay-Divergenz und führt
+auch die vollständigen zwölf No-Obstacle-Bewegungsprüfungen aus.
+Keine Hashes geändert, vollständige Abnahme noch offen.

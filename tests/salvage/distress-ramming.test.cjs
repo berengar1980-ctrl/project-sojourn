@@ -48,7 +48,11 @@ const options = {
 };
 const before = structuredClone(playerState);
 resolveNpcSalvageLocalContacts(options, [], new Map());
-assert.deepEqual(playerState, before, 'managed distress pair cannot receive a second fixed contact');
+assert.deepEqual(
+  playerState,
+  before,
+  'managed distress pair cannot receive a second fixed contact'
+);
 field.wrecks.push({ id: 'unmanaged', position: { x: 105, y: 100 }, radius: 35 });
 resolveNpcSalvageLocalContacts(options, [], new Map());
 assert.notDeepEqual(playerState.position, before.position, 'unmanaged obstacle still separates');

@@ -125,11 +125,15 @@ assert(Math.abs(impulse - 4 / 1.5) < 1e-10, 'use closing speed at the rotating c
 assert.equal(first.velocity.x + second.velocity.x, 0, 'linear momentum remains reciprocal');
 
 const { generateSalvageField } = load('src/systems/salvage/salvage-field-generator.ts');
-const { salvageFieldPhysicsBodies, syncSalvagePhysicsContacts, invalidateSalvagePhysics } = load(
-  'src/systems/salvage/salvage-container-motion.ts'
-);
-const { salvageFieldCombatArena, syncSalvageCombatField } = load(
-  'src/systems/combat/field-combat-arena.ts'
+const salvagePhysicsPath = 'src/systems/salvage/salvage-container-motion.ts';
+const salvagePhysics = load(salvagePhysicsPath);
+const { salvageFieldPhysicsBodies, syncSalvagePhysicsContacts, invalidateSalvagePhysics } =
+  salvagePhysics;
+// Share the actual cache owner, as in the production module graph.
+const { salvageFieldCombatArena, syncSalvageCombatField } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/field-combat-arena.ts',
+  { [salvagePhysicsPath]: salvagePhysics }
 );
 const generatedField = generateSalvageField('contact-spin-parity', 17, 2);
 const section = {
@@ -179,11 +183,13 @@ unshieldedLocal.position = { x: 500, y: 500 };
 unshieldedLocal.velocity = { x: 5, y: 3 };
 const unshieldedRock = rockCopy('unshielded-rock');
 const unshieldedCombatRock = { ...rockCopy('unshielded-rock'), velocity: { x: 0, y: 0 } };
+unshieldedRock.position.x = 500 + hull.radiusX * 0.6;
+unshieldedCombatRock.position.x = unshieldedRock.position.x;
 resolveLocalWreckContacts(
   unshieldedLocal,
   unshieldedLocal.velocity,
-  [unshieldedRock],
   [],
+  [unshieldedRock],
   shield,
   nominalLengthMeters,
   undefined,
@@ -193,3 +199,4 @@ resolveLocalWreckContacts(
 resolveCombatAsteroidContacts(unshieldedShip, { asteroids: [unshieldedCombatRock] });
 assert.deepEqual(unshieldedShip.position, unshieldedLocal.position);
 assert.deepEqual(unshieldedShip.velocity, unshieldedLocal.velocity);
+assert.notDeepEqual(unshieldedLocal.position, { x: 500, y: 500 }, 'hull contact actually occurs');

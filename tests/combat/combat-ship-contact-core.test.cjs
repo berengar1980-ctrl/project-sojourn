@@ -93,11 +93,11 @@ for (const active of [true, false]) {
   ]);
   assert.equal(hits.length, 1);
   assert(resolveCombatantCollision(first, second));
-  for (const [actual, local] of [
+  for (const [combatBody, local] of [
     [first, localFirst],
     [second, localSecond],
   ]) {
-    assert.deepEqual(actual.position, local.position);
-    assert.deepEqual(actual.velocity, local.velocity);
+    assert.deepEqual(combatBody.position, local.position);
+    assert.deepEqual(combatBody.velocity, local.velocity);
   }
 }

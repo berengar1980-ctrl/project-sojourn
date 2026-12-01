@@ -76,6 +76,20 @@ export function bindSalvageArmedTraffic(
   else binding.backgroundTraffic = source;
 }
 
+function salvagePlayerBinding(
+  options: SalvageNpcRuntimeOptions,
+  field: SalvageField,
+  service?: SalvageLocalSpaceService
+): SharedSalvageRuntime['binding']['player'] {
+  if (!service || !options.ship) return undefined;
+  return {
+    ship: options.ship,
+    service,
+    fixed: () => Boolean(options.isCombatActive?.()),
+    managedWreckId: options.sectorEvent?.type === 'distress-rescue' ? field.wrecks[0]?.id : undefined,
+  };
+}
+
 /** Reuse worker positions, targets and timers across scene entry and exit. */
 export function createNpcSalvageRuntime(
   options: SalvageNpcRuntimeOptions,
@@ -83,16 +97,7 @@ export function createNpcSalvageRuntime(
   service?: SalvageLocalSpaceService
 ): NpcLocalSalvageService {
   const existing = runtimes.get(field);
-  const player =
-    service && options.ship
-      ? {
-          ship: options.ship,
-          service,
-          fixed: () => Boolean(options.isCombatActive?.()),
-          managedWreckId:
-            options.sectorEvent?.type === 'distress-rescue' ? field.wrecks[0]?.id : undefined,
-        }
-      : undefined;
+  const player = salvagePlayerBinding(options, field, service);
   if (existing) {
     if (player) existing.binding.player = player;
     if (options.onClaimRecovery) existing.binding.onClaimRecovery = options.onClaimRecovery;

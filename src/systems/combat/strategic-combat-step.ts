@@ -215,6 +215,14 @@ function boardingDrivers(
   };
 }
 
+function stepAsteroidImpactClaim(contacts?: FleetCombatContacts): AsteroidImpactClaim {
+  const claimed = new Set<string>();
+  return (
+    contacts?.claimAsteroidImpact ??
+    ((shipId, asteroidId) => claimAsteroidImpactPair(claimed, shipId, asteroidId))
+  );
+}
+
 export function tickStrategicCombat(
   runtime: StrategicCombatRuntime,
   deltaSeconds: number,
@@ -232,10 +240,7 @@ export function tickStrategicCombat(
   const driven = drivenSide ? [drivenSide] : duelSides;
   const { coupled, sides } = boardingDrivers(runtime, driven, contacts?.isBoarding);
   if (sides.length === 0) return;
-  const asteroidImpacts = new Set<string>();
-  const claimImpact: AsteroidImpactClaim =
-    contacts?.claimAsteroidImpact ??
-    ((shipId, asteroidId) => claimAsteroidImpactPair(asteroidImpacts, shipId, asteroidId));
+  const claimImpact = stepAsteroidImpactClaim(contacts);
   runtime.elapsedSeconds += dt;
   for (const side of sides) {
     const ship = runtimeCombatant(runtime, side);

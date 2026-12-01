@@ -144,6 +144,42 @@ jobs:
                       print('FIRST REPLAY DIFFERENCE',seed,a['frame'],json.dumps(d[:35]),flush=True)
                       print('ROUTE TRACE',seed,json.dumps({'main':a['routes'],'branch':b['routes']}),flush=True)
                       break
+          # Distinguish presentation changes from the first gameplay divergence.
+          telemetry = {'.attacker.longitudinalThrust', '.defender.longitudinalThrust',
+                       '.attacker.lateralThrust', '.defender.lateralThrust'}
+          def first_physical(a_frames,b_frames,label):
+              for a,b in zip(a_frames,b_frames):
+                  d=[x for x in diffs(a['snapshot'],b['snapshot']) if x[0] not in telemetry]
+                  if d:
+                      print('FIRST GAMEPLAY DIFFERENCE',label,a['frame'],json.dumps(d[:25]),flush=True)
+                      if 'routes' in a:
+                          print('GAMEPLAY ROUTE',label,json.dumps({'main':a['routes'],'branch':b['routes']}),flush=True)
+                      break
+              else:
+                  print('GAMEPLAY IDENTICAL PREFIX',label,len(a_frames),len(b_frames),flush=True)
+          for seed in [7,19,1337]:
+              first_physical([x for x in main if x['seed']==seed],
+                             [x for x in branch if x['seed']==seed],seed)
+          # Full no-obstacle historical traces; only the temporary copy prints
+          # candidate hashes, all committed replay assertions stay untouched.
+          flight = pathlib.Path('tests/combat/combat-unified-flight-replay.test.cjs')
+          for label, root in [('main', ref), ('branch', cwd)]:
+              original = (root / flight).read_text()
+              original = original.replace('hash.update(JSON.stringify(state));', 'hash.update(JSON.stringify(state));\n      require("node:fs").appendFileSync(process.env.REPLAY_TRACE, JSON.stringify({label,seed,frame:tick,snapshot:state})+"\\n");')
+              original = original.replace("  assert.equal(hash.digest('hex'), referenceTraces[label], '1vs1 replay changed: ' + label);", "  console.log('FLIGHT CANDIDATE', label, hash.digest('hex'), 'historical', referenceTraces[label]);")
+              p = root / flight.with_name('.diagnostic-flight.cjs')
+              p.write_text(original)
+              env = dict(os.environ, REPLAY_TRACE='/tmp/sojourn-flight-'+label+'.jsonl')
+              result = subprocess.run(['node',str(p)],cwd=root,env=env)
+              print('FLIGHT BEHAVIOR EXIT',label,result.returncode,flush=True)
+              p.unlink()
+          main_flight = [json.loads(x) for x in pathlib.Path('/tmp/sojourn-flight-main.jsonl').read_text().splitlines()]
+          branch_flight = [json.loads(x) for x in pathlib.Path('/tmp/sojourn-flight-branch.jsonl').read_text().splitlines()]
+          for label in ['front vs broadside','fast vs slow','both front']:
+              for seed in [1001,100,101]:
+                  first_physical([x for x in main_flight if x['label']==label and x['seed']==seed],
+                                 [x for x in branch_flight if x['label']==label and x['seed']==seed],
+                                 label+' '+str(seed))
           def run_temp(path,old,new):
               p=cwd/pathlib.Path(path)
               t=p.with_name('.diagnostic-'+p.name)
