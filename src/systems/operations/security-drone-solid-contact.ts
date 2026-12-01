@@ -1,7 +1,7 @@
 import type { LocalAsteroid } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import { contactAxis } from '../../core/field-geometry';
-import { circularContactMass } from '../../core/ship-contact-mass';
+import { securityDroneContactMass } from '../../core/ship-contact-mass';
 import { resolveTranslationalPairContact } from '../../core/contact-impulse';
 import { resolveShieldCollisions } from '../local-space/local-space-collision';
 import type { FieldRouteObstacle } from '../navigation/field-ship-routing';
@@ -19,7 +19,7 @@ export function resolveSecurityDroneSolidContacts(
   readonly velocity: WorldPoint;
   readonly contacts: number;
 } {
-  const droneMass = circularContactMass(DRONE_SHIELD_RADIUS_METERS);
+  const droneMass = securityDroneContactMass();
   let contacts = 0;
   resolveShieldCollisions(
     { position, headingRadians: 0 },

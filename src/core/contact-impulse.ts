@@ -31,11 +31,13 @@ export function resolveContactImpulse(
   second: TranslationalContactBody,
   normal: WorldPoint,
   targetRelativeSpeed: number,
-  additionalInverseMass = 0
+  additionalInverseMass = 0,
+  contactRelativeSpeed?: number
 ): number {
   const relativeX = second.velocity.x - first.velocity.x;
   const relativeY = second.velocity.y - first.velocity.y;
-  const currentRelativeSpeed = relativeX * normal.x + relativeY * normal.y;
+  const currentRelativeSpeed =
+    contactRelativeSpeed ?? relativeX * normal.x + relativeY * normal.y;
   const requiredChange = targetRelativeSpeed - currentRelativeSpeed;
   if (requiredChange <= 0) return 0;
 

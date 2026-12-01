@@ -117,3 +117,43 @@ assert(
 console.log(
   'PASS campaign/combat asteroid contacts match with shared mass and tangent preservation'
 );
+
+const first = { position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 }, mass: 2 };
+const second = { position: { x: 1, y: 0 }, velocity: { x: 0, y: 0 }, mass: 2 };
+const impulse = resolveContactImpulse(first, second, { x: 1, y: 0 }, 1, 0.5, -3);
+assert(Math.abs(impulse - 4 / 1.5) < 1e-10, 'use closing speed at the rotating contact point');
+assert.equal(first.velocity.x + second.velocity.x, 0, 'linear momentum remains reciprocal');
+
+const { generateSalvageField } = load('src/systems/salvage/salvage-field-generator.ts');
+const { salvageFieldPhysicsBodies, syncSalvagePhysicsContacts, invalidateSalvagePhysics } = load(
+  'src/systems/salvage/salvage-container-motion.ts'
+);
+const { salvageFieldCombatArena, syncSalvageCombatField } = load(
+  'src/systems/combat/field-combat-arena.ts'
+);
+const field = generateSalvageField('contact-spin-parity', 17, 2);
+const bodies = salvageFieldPhysicsBodies(field);
+const section = field.sections?.find((part) => bodies.some((body) => body.id === part.id));
+assert(section, 'fixture contains a physical section');
+const sectionBody = bodies.find((body) => body.id === section.id);
+assert.equal(sectionBody.routeBlocking, true);
+sectionBody.physics.angularVelocity = 0.73;
+syncSalvagePhysicsContacts(field);
+invalidateSalvagePhysics(field);
+assert.equal(
+  salvageFieldPhysicsBodies(field).find((body) => body.id === section.id).physics.angularVelocity,
+  0.73,
+  'local rebuild preserves the new spin'
+);
+const arena = salvageFieldCombatArena(field);
+const live = arena.asteroids.find((body) => body.id === section.id);
+assert.equal(live.physics.mass, sectionBody.physics.mass);
+assert.equal(live.routeBlocking, sectionBody.routeBlocking);
+assert.equal(live.physics.angularVelocity, 0.73);
+live.physics.angularVelocity = -0.41;
+syncSalvageCombatField(field, { arena });
+assert.equal(
+  salvageFieldPhysicsBodies(field).find((body) => body.id === section.id).physics.angularVelocity,
+  -0.41,
+  'combat return preserves the actual angular impulse'
+);

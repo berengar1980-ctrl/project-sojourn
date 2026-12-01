@@ -10,7 +10,7 @@ import {
   shipShieldGeometry,
   type OrientedContactEnvelope,
 } from '../../core/ship-contact-geometry';
-import { circularContactMass, shipContactMassProperties } from '../../core/ship-contact-mass';
+import { shipContactMassProperties } from '../../core/ship-contact-mass';
 import { resolveTranslationalPairContact } from '../../core/contact-impulse';
 
 export interface LocalShieldShipBody {
@@ -40,7 +40,6 @@ function shieldCenter(body: LocalShieldShipBody): WorldPoint {
 }
 
 function contactMass(body: LocalShieldShipBody): number {
-  if (isSecurityDrone(body.id)) return circularContactMass(DRONE_SHIELD_RADIUS_METERS);
   const geometry = shipShieldGeometry(body.ship);
   return shipContactMassProperties(body.ship.nominalLengthMeters, geometry).mass;
 }

@@ -189,10 +189,15 @@ export function salvageFieldCombatArena(field: SalvageField): StrategicCombatAre
     if (!local) return body;
     return {
       ...body,
+      kind: local.kind,
+      routeBlocking: local.routeBlocking,
+      collisionRadius: local.collisionRadius ?? local.radius,
       position: { ...local.position },
       velocity: { ...local.physics.velocity },
       angularVelocity: local.physics.angularVelocity,
+      physics: { ...local.physics, velocity: { ...local.physics.velocity } },
       rotation: local.rotation,
+      ...(body.spin3d ? { spin3d: { ...body.spin3d, z: local.physics.angularVelocity } } : {}),
     };
   });
   return {
@@ -269,6 +274,8 @@ export function syncSalvageCombatField(
       wreck.position = { ...live.position };
       wreck.rotation = live.rotation;
       wreck.driftVelocity = { ...live.velocity };
+      if (wreck.spin3d)
+        Object.assign(wreck.spin3d, { z: live.physics?.angularVelocity ?? live.angularVelocity });
       const tilt = live.rotation3d ?? wreck.rotation3d;
       if (tilt) wreck.rotation3d = { ...tilt, z: live.rotation };
     }
@@ -281,6 +288,8 @@ export function syncSalvageCombatField(
       }
       part.position = { ...live.position };
       part.driftVelocity = { ...live.velocity };
+      if (part.spin3d)
+        Object.assign(part.spin3d, { z: live.physics?.angularVelocity ?? live.angularVelocity });
       part.rotation3d = { ...part.rotation3d, z: live.rotation };
     }
     for (let index = (field.sections?.length ?? 0) - 1; index >= 0; index -= 1) {
@@ -292,6 +301,8 @@ export function syncSalvageCombatField(
       }
       section.position = { ...live.position };
       section.driftVelocity = { ...live.velocity };
+      if (section.spin3d)
+        Object.assign(section.spin3d, { z: live.physics?.angularVelocity ?? live.angularVelocity });
       section.rotation3d = { ...section.rotation3d, z: live.rotation };
     }
     invalidateSalvagePhysics(field);

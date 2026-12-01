@@ -13,7 +13,7 @@ const { resolveShieldCollisions } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/local-space/local-space-collision.ts'
 );
-const { circularContactMass } = loadStandaloneTypeScriptModule(
+const { securityDroneContactMass } = loadStandaloneTypeScriptModule(
   root,
   'src/core/ship-contact-mass.ts'
 );
@@ -81,7 +81,7 @@ resolveShieldCollisions(
   nativeVelocity,
   [nativeRock],
   { centerOffset: { x: 0, y: 0 }, radiusX: 18, radiusY: 18 },
-  circularContactMass(18)
+  securityDroneContactMass()
 );
 const droneRockHit = resolveSecurityDroneSolidContacts(
   { x: 410, y: 500 },
@@ -129,3 +129,13 @@ const view = fs.readFileSync(
 assert(view.includes('DRONE_DIAMETER_PX = 12'), 'rendered sprite must be 33% smaller');
 assert(view.includes('DRONE_DIAMETER_PX * camera.getRelativeZoom()'));
 console.log('PASS drone solid shield contacts, route invalidation and smaller sprite');
+
+const { getShipDefinition } = loadStandaloneTypeScriptModule(root, 'src/systems/ships/ship-registry.ts');
+const { shipShieldGeometry } = loadStandaloneTypeScriptModule(root, 'src/core/ship-contact-geometry.ts');
+const { shipContactMassProperties } = loadStandaloneTypeScriptModule(root, 'src/core/ship-contact-mass.ts');
+const drone = getShipDefinition('24m-security-drone');
+assert.equal(
+  securityDroneContactMass(),
+  shipContactMassProperties(drone.nominalLengthMeters, shipShieldGeometry(drone)).mass,
+  'GC-87 has identical field and combat mass'
+);

@@ -1564,3 +1564,27 @@ auf den realen gemeinsamen Regler umgestellt; dynamischer Test prüft die
 wiederkehrende, beschleunigungsbegrenzte Störung. Replay-Sollwerte bleiben
 unverändert: Tick 0 divergiert in der absichtlich korrigierten Telemetrie,
 Routingabweichungen sind gesondert zu prüfen. Neue CI ausstehend.
+
+### F03 – Nachaudit 01.12.2026
+
+Konkrete Abweichungen: GC-87-Feldmasse war Kreisfläche des Schildes statt
+derselben Rumpfellipse wie Combat; rotierende Kontaktpunkte wurden zwar
+zur Impact-Erkennung, aber nicht vollständig zur Impulsberechnung benutzt;
+Asteroid-Paare hatten noch getrennte Impuls-/Trennungsformeln. Salvage-
+Sections ohne Wreck-Wrapper wurden als leichte Teile klassifiziert,
+Spin-Z ging bei Cache-Neuaufbau/Combat-Rückkehr verloren. Combat hielt
+Legacy-Winkelgeschwindigkeit und Navigationsproxy bei Kontakt nicht synchron.
+
+Korrekturen: gleicher Core-Impuls mit optionaler relativer
+Kontaktpunktgeschwindigkeit und rotatorischem Inversmassenterm; beide
+rotierenden Körper erhalten Drehimpuls vor räumlicher Trennung, auch
+Asteroid-Paare verwenden den gemeinsamen Trennungs-/Impulskern. GC-87
+verwendet den kanonischen Rumpfmassenwert. Salvage übernimmt lokale
+Masse, Trägheit, Kontaktkontur und Hindernisklassifizierung beim
+Combat-Beitritt; Spin-Z wird am vorhandenen Owner publiziert. Dieselbe
+Combat-Publikation für Bewegung/Kontakt aktualisiert auch Blocker und
+Legacy-Spin. Regressionen prüfen die Masse, Oberflächengeschwindigkeit
+und Section-Spin beim Wiederaufbau/Combat-Return. Keine Änderung der
+historischen Replay-Referenzen. Offen bleiben Schild-/Hüllenauswahl in
+allen Produktionspfaden, feste Hindernisse, Distress-Gegenimpuls,
+Kontakt-Claims für Kettenkontakte und vollständige CI. F03 bleibt offen.

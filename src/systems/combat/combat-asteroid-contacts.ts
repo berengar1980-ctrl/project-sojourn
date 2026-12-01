@@ -1,6 +1,6 @@
 import { applyShieldHit } from '../shields/shield-service';
 import { resolveShieldCollisions } from '../local-space/local-space-collision';
-import { nativeCombatAsteroids } from './combat-asteroid-motion';
+import { nativeCombatAsteroids, syncCombatAsteroidMotion } from './combat-asteroid-motion';
 import { directionalHullDamage } from './strategic-combat-damage';
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
@@ -30,18 +30,9 @@ export function resolveCombatAsteroidContacts(
       shield
     ).mass
   );
-  native.forEach((body, index) => {
-    const visual = arena.asteroids![index]!;
-    visual.position.x = body.position.x;
-    visual.position.y = body.position.y;
-    const velocity = visual.velocity as { x: number; y: number };
-    velocity.x = body.physics.velocity.x;
-    velocity.y = body.physics.velocity.y;
-    if (visual.physics) {
-      visual.physics.velocity = { ...body.physics.velocity };
-      visual.physics.angularVelocity = body.physics.angularVelocity;
-    }
-  });
+  native.forEach((body, index) =>
+    syncCombatAsteroidMotion(arena.asteroids![index]!, body, arena)
+  );
   for (const hit of hits) {
     const damage =
       Math.min(14, Math.max(0, hit.impactSpeed - 7) * 0.22) /
