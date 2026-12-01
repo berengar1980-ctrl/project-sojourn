@@ -2,7 +2,7 @@ import type { LocalAsteroid } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import { contactAxis } from '../../core/field-geometry';
 import { circularContactMass } from '../../core/ship-contact-mass';
-import { resolveContactImpulse, separateContactBodies } from '../../core/contact-impulse';
+import { resolveTranslationalPairContact } from '../../core/contact-impulse';
 import { resolveShieldCollisions } from '../local-space/local-space-collision';
 import type { FieldRouteObstacle } from '../navigation/field-ship-routing';
 import { DRONE_SHIELD_RADIUS_METERS } from './security-drone-debris-contact';
@@ -50,10 +50,7 @@ export function resolveSecurityDroneSolidContacts(
       velocity: { ...(ship.velocity ?? { x: 0, y: 0 }) },
       mass: 1e30,
     };
-    separateContactBodies(droneBody, shipBody, normal, overlap + 0.5);
-    const closingSpeed =
-      (velocity.x - shipBody.velocity.x) * normal.x + (velocity.y - shipBody.velocity.y) * normal.y;
-    if (closingSpeed > 0) resolveContactImpulse(droneBody, shipBody, normal, closingSpeed * 0.1);
+    resolveTranslationalPairContact(droneBody, shipBody, normal, overlap + 0.5);
     contacts += 1;
   }
 

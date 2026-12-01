@@ -49,3 +49,19 @@ export function resolveContactImpulse(
   second.velocity.y += normal.y * impulseMagnitude * inverseSecond;
   return impulseMagnitude;
 }
+
+/** Resolve one physical pair once. Shape/contact ownership is supplied by the caller. */
+export function resolveTranslationalPairContact(
+  first: TranslationalContactBody,
+  second: TranslationalContactBody,
+  normal: WorldPoint,
+  overlap: number,
+  restitution = 0.1
+): void {
+  if (overlap <= 0) return;
+  separateContactBodies(first, second, normal, overlap);
+  const closingSpeed =
+    (first.velocity.x - second.velocity.x) * normal.x +
+    (first.velocity.y - second.velocity.y) * normal.y;
+  if (closingSpeed > 0) resolveContactImpulse(first, second, normal, closingSpeed * restitution);
+}

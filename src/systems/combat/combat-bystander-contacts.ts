@@ -1,7 +1,7 @@
 import { shipContact } from './combat-ship-contact-geometry';
 import { getShipDefinition } from '../ships';
 import { shipShieldGeometry } from '../../core/ship-contact-geometry';
-import { resolveContactImpulse, separateContactBodies } from '../../core/contact-impulse';
+import { resolveTranslationalPairContact } from '../../core/contact-impulse';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
 import type { MutableCombatant } from './strategic-combat-types';
 import type {
@@ -33,12 +33,7 @@ function separateBystander(
     velocity: { ...secondVelocity },
     mass: secondMass,
   };
-  separateContactBodies(firstBody, secondBody, normal, overlap);
-  const closingSpeed =
-    (firstBody.velocity.x - secondBody.velocity.x) * normal.x +
-    (firstBody.velocity.y - secondBody.velocity.y) * normal.y;
-  if (closingSpeed > 0)
-    resolveContactImpulse(firstBody, secondBody, normal, closingSpeed * (field ? 0.1 : 0));
+  resolveTranslationalPairContact(firstBody, secondBody, normal, overlap, field ? 0.1 : 0);
 
   if (field) {
     const distance =

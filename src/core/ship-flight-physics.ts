@@ -127,6 +127,40 @@ export function applyShipVelocityCommand(
   ship.position.y = nextY;
 }
 
+export interface SteeredShipThrustCommand extends Omit<ShipVelocityCommand, 'direction' | 'rcsMultiplier'> {
+  /** Error before turning, identical for combat and work orders. */
+  readonly headingError: number;
+  readonly translation?: WorldPoint;
+  readonly referenceSpeed: number;
+}
+
+/** One heading-dependent throttle and RCS translation command for every hull. */
+export function applySteeredShipThrust(
+  ship: PhysicalShipState,
+  command: SteeredShipThrustCommand
+): void {
+  const { headingError, translation, referenceSpeed, ...velocityCommand } = command;
+  const alignment = Math.max(0.25, Math.cos(Math.min(Math.PI / 2, Math.abs(headingError))));
+  const forward = { x: Math.cos(ship.headingRadians), y: Math.sin(ship.headingRadians) };
+  const direction = translation ?? forward;
+  const targetSpeed = command.targetSpeed * alignment;
+  const throttle = targetSpeed / Math.max(1, referenceSpeed);
+  ship.longitudinalThrust = clamp(
+    throttle * (forward.x * direction.x + forward.y * direction.y),
+    -1,
+    1
+  );
+  ship.lateralThrust = translation
+    ? clamp(forward.x * direction.y - forward.y * direction.x, -1, 1)
+    : 0;
+  applyShipVelocityCommand(ship, {
+    ...velocityCommand,
+    direction,
+    targetSpeed,
+    ...(translation ? { rcsMultiplier: 0.4 } : {}),
+  });
+}
+
 /** Advance the existing inertial velocity when powered thrust is unavailable. */
 export function advanceShipDrift(
   ship: PhysicalShipState,

@@ -10,7 +10,7 @@ import {
 } from '../../core/field-geometry';
 import { shieldWorldCenter, shipShieldGeometry } from '../../core/ship-contact-geometry';
 import { circularContactMass, shipContactMassProperties } from '../../core/ship-contact-mass';
-import { resolveContactImpulse, separateContactBodies } from '../../core/contact-impulse';
+import { resolveTranslationalPairContact } from '../../core/contact-impulse';
 
 export interface LocalShieldShipBody {
   readonly id: string;
@@ -93,12 +93,7 @@ export function resolveShipShieldCollisions(
       const firstBody = { ...first.state, mass: firstMass };
       const secondBody = { ...second.state, mass: secondMass };
       const overlap = required - distance + 0.5;
-      separateContactBodies(firstBody, secondBody, normal, overlap);
-      const closingSpeed =
-        (first.state.velocity.x - second.state.velocity.x) * normal.x +
-        (first.state.velocity.y - second.state.velocity.y) * normal.y;
-      if (closingSpeed > 0)
-        resolveContactImpulse(firstBody, secondBody, normal, closingSpeed * 0.1);
+      resolveTranslationalPairContact(firstBody, secondBody, normal, overlap);
 
       impacts.push({
         firstId: first.id,

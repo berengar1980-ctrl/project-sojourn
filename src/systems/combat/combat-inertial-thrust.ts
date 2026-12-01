@@ -3,7 +3,7 @@ import type {
   StrategicCombatArenaOptions,
   CombatPoint,
 } from './strategic-combat-types';
-import { applyShipVelocityCommand, shipFlightBounds } from '../../core/ship-flight-physics';
+import { applySteeredShipThrust, shipFlightBounds } from '../../core/ship-flight-physics';
 import { EDGE_PADDING } from './strategic-combat-geometry';
 
 /**
@@ -48,17 +48,17 @@ export function applyInertialThrust(
   arena: StrategicCombatArenaOptions,
   rcsStrafe?: CombatPoint
 ): void {
-  const alignment = Math.max(0.25, Math.cos(Math.min(Math.PI / 2, Math.abs(headingError))));
   const boosted = combatant.boostActive === true;
-  const requested = baseSpeed * targetSpeedFactor * alignment;
   const thrust = rcsStrafe ?? {
     x: Math.cos(combatant.headingRadians),
     y: Math.sin(combatant.headingRadians),
   };
   const tractorAssist = tractorLocked ? 1 : tractorAccelerationFactor(combatant, thrust, arena);
   const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
-  applyShipVelocityCommand(combatant, {
-    direction: thrust,
+  applySteeredShipThrust(combatant, {
+    headingError,
+    referenceSpeed: baseSpeed,
+    ...(rcsStrafe ? { translation: rcsStrafe } : {}),
     acceleration,
     deltaSeconds: dt,
     boost: {
@@ -70,8 +70,7 @@ export function applyInertialThrust(
     },
     ...(tractorLocked ? { targetSpeedCap: 25 } : {}),
     accelerationMultiplier: tractorAssist,
-    ...(rcsStrafe ? { rcsMultiplier: 0.4 } : {}),
-    targetSpeed: requested,
+    targetSpeed: baseSpeed * targetSpeedFactor,
     maxSpeed: tractorLocked ? 25 : baseSpeed * (boosted ? 1.65 : 1.05),
     bounds: shipFlightBounds(arena.width, arena.height, padding),
   });

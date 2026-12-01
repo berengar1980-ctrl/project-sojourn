@@ -3,6 +3,7 @@ import type { WorldPoint } from '../../core/world-types';
 import { routeWaypointCaptureRadius, routeWaypointPassed } from '../../core/field-geometry';
 import {
   applyShipVelocityCommand,
+  applySteeredShipThrust,
   flightAngleDelta,
   turnShipTowardHeading,
   type ShipFlightBounds,
@@ -338,7 +339,6 @@ function advanceForwardRoute(
   );
   ship.lateralThrust = 0;
 
-  const alignment = Math.max(0.25, Math.cos(Math.min(Math.PI / 2, Math.abs(initialHeadingError))));
   const desiredSpeed =
     brakeAtFinalWaypoint && finalWaypoint
       ? Math.min(
@@ -351,29 +351,19 @@ function advanceForwardRoute(
           )
         )
       : cruiseSpeed;
-  const travelSpeed = desiredSpeed * alignment;
   const dx = waypoint.x - ship.position.x;
   const dy = waypoint.y - ship.position.y;
   const magnitude = Math.hypot(dx, dy);
   const rcsTranslation =
     brakeAtFinalWaypoint && finalWaypoint && Math.abs(initialHeadingError) > 0.35;
-  const direction = rcsTranslation
-    ? magnitude > 0
-      ? { x: dx / magnitude, y: dy / magnitude }
-      : { x: 0, y: 0 }
-    : { x: Math.cos(ship.headingRadians), y: Math.sin(ship.headingRadians) };
-  const headingError = flightAngleDelta(ship.headingRadians, desiredHeading);
-  ship.lateralThrust = rcsTranslation ? Math.max(-1, Math.min(1, Math.sin(headingError))) : 0;
-  ship.longitudinalThrust = Math.max(
-    -1,
-    Math.min(1, (travelSpeed / Math.max(1, cruiseSpeed)) * Math.cos(headingError))
-  );
-  applyShipVelocityCommand(ship, {
-    direction,
-    targetSpeed: travelSpeed,
+  const translation = magnitude > 0 ? { x: dx / magnitude, y: dy / magnitude } : { x: 0, y: 0 };
+  applySteeredShipThrust(ship, {
+    headingError: initialHeadingError,
+    referenceSpeed: cruiseSpeed,
+    ...(rcsTranslation ? { translation } : {}),
+    targetSpeed: desiredSpeed,
     acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
     deltaSeconds,
-    ...(rcsTranslation ? { accelerationMultiplier: 0.4 } : {}),
     ...(performance ? { maxSpeed: performance.combatSpeed } : {}),
     ...(bounds ? { bounds } : {}),
   });
