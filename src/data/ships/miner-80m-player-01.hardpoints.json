@@ -1,0 +1,204 @@
+{
+  "sourceWidth": 346,
+  "sourceHeight": 215,
+  "pivot": {
+    "x": 173,
+    "y": 108
+  },
+  "engines": [
+    {
+      "id": "engine-upper",
+      "x": 14,
+      "y": 70,
+      "width": 29,
+      "layer": "below"
+    },
+    {
+      "id": "engine-lower",
+      "x": 14,
+      "y": 145,
+      "width": 29,
+      "layer": "below"
+    }
+  ],
+  "weaponLasers": [],
+  "weaponMounts": [
+    {
+      "id": "weapon-front-primary",
+      "slotIndex": 0,
+      "x": 290,
+      "y": 87,
+      "width": 8,
+      "facing": "forward",
+      "layer": "below",
+      "arcDegrees": 60,
+      "allowedMounts": ["forward"],
+      "allowedFamilies": ["railgun", "front_repeater", "flux_projector"]
+    },
+    {
+      "id": "weapon-port",
+      "slotIndex": 1,
+      "x": 220,
+      "y": 53,
+      "width": 8,
+      "facing": "port",
+      "layer": "below",
+      "arcDegrees": 90,
+      "allowedMounts": ["broadside"],
+      "allowedFamilies": ["plasma_battery", "ion_cannon", "autocannon"]
+    },
+    {
+      "id": "weapon-starboard",
+      "slotIndex": 2,
+      "x": 220,
+      "y": 161,
+      "width": 8,
+      "facing": "starboard",
+      "layer": "below",
+      "arcDegrees": 90,
+      "allowedMounts": ["broadside"],
+      "allowedFamilies": ["plasma_battery", "ion_cannon", "autocannon"]
+    },
+    {
+      "id": "weapon-universal-primary",
+      "slotIndex": 3,
+      "x": 139,
+      "y": 107,
+      "width": 8,
+      "facing": "forward",
+      "layer": "below",
+      "arcDegrees": 360,
+      "allowedMounts": ["turret", "guided"],
+      "allowedFamilies": ["pulse_laser", "ion_laser", "guided_missile", "he_missile"]
+    },
+    {
+      "id": "weapon-universal-secondary",
+      "slotIndex": 4,
+      "x": 213,
+      "y": 107,
+      "width": 8,
+      "facing": "forward",
+      "layer": "below",
+      "arcDegrees": 360,
+      "allowedMounts": ["turret", "guided"],
+      "allowedFamilies": ["pulse_laser", "ion_laser", "guided_missile", "he_missile"]
+    },
+    {
+      "id": "weapon-front-secondary",
+      "slotIndex": 5,
+      "x": 290,
+      "y": 127,
+      "width": 8,
+      "facing": "forward",
+      "layer": "below",
+      "arcDegrees": 60,
+      "allowedMounts": ["forward"],
+      "allowedFamilies": ["railgun", "front_repeater", "flux_projector"]
+    }
+  ],
+  "miningLasers": [
+    {
+      "id": "mining-laser-upper",
+      "x": 250,
+      "y": 69,
+      "width": 7,
+      "layer": "below"
+    },
+    {
+      "id": "mining-laser-center",
+      "x": 285,
+      "y": 107,
+      "width": 7,
+      "layer": "above"
+    },
+    {
+      "id": "mining-laser-lower",
+      "x": 250,
+      "y": 147,
+      "width": 7,
+      "layer": "below"
+    }
+  ],
+  "tractorBeams": [
+    {
+      "id": "tractor-main",
+      "x": 264,
+      "y": 107,
+      "width": 8,
+      "layer": "above"
+    }
+  ],
+  "grapplingHooks": [
+    {
+      "id": "utility-grapple",
+      "x": 85,
+      "y": 107,
+      "width": 6,
+      "layer": "below"
+    }
+  ],
+  "maneuverThrusters": [
+    {
+      "id": "rcs-bow-upper",
+      "x": 240,
+      "y": 55,
+      "width": 7,
+      "forceX": 0,
+      "forceY": 1,
+      "layer": "below"
+    },
+    {
+      "id": "rcs-bow-lower",
+      "x": 240,
+      "y": 159,
+      "width": 7,
+      "forceX": 0,
+      "forceY": -1,
+      "layer": "below"
+    },
+    {
+      "id": "rcs-stern-upper",
+      "x": 65,
+      "y": 30,
+      "width": 7,
+      "forceX": 0,
+      "forceY": 1,
+      "layer": "below"
+    },
+    {
+      "id": "rcs-stern-lower",
+      "x": 65,
+      "y": 184,
+      "width": 7,
+      "forceX": 0,
+      "forceY": -1,
+      "layer": "below"
+    },
+    {
+      "id": "rcs-front-upper",
+      "x": 327,
+      "y": 93,
+      "width": 7,
+      "forceX": -1,
+      "forceY": 0,
+      "layer": "below"
+    },
+    {
+      "id": "rcs-front-lower",
+      "x": 325,
+      "y": 122,
+      "width": 7,
+      "forceX": -1,
+      "forceY": 0,
+      "layer": "below"
+    }
+  ],
+  "shield": {
+    "centerX": 173,
+    "centerY": 108,
+    "radiusX": 184,
+    "radiusY": 134,
+    "maxHp": 100,
+    "modifier": 1
+  }
+}

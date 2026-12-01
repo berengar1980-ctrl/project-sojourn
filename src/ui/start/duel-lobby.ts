@@ -8,7 +8,7 @@ import {
 import { calculateShipModeEnergy } from '../../systems/ships/ship-component-service';
 import type { ShipComponentType } from '../../core/ship-types';
 import { buildDuelWeaponSections } from './duel-weapon-cards';
-import { getAllShipDefinitions, getShipDefinition, type ShipDefinition } from '../../systems/ships';
+import { getPlayerShipDefinitions, getShipDefinition, type ShipDefinition } from '../../systems/ships';
 import { campaignCombatPresets, campaignPresetDraft } from './campaign-combat-preset';
 import { createStrategicCombatService } from '../../systems/combat';
 import { crewDefinitions } from '../../data/crew/crew-definitions';
@@ -264,7 +264,7 @@ function logSlowDuelFrame(
 
 function duelSetups(
   drafts: [DuelDraft, DuelDraft],
-  ships: ReturnType<typeof getAllShipDefinitions>
+  ships: ReturnType<typeof getPlayerShipDefinitions>
 ) {
   return drafts.map((draft, index) =>
     duelCombatant(index, draft, getShipDefinition(draft.shipId) ?? ships[0]!)
@@ -285,7 +285,7 @@ export function createDuelLobby(
   onBack: () => void,
   onCombatActiveChange: (active: boolean) => void = () => {}
 ): { destroy(): void } {
-  const ships = getAllShipDefinitions();
+  const ships = getPlayerShipDefinitions();
   const drafts = createDefaultDuelDrafts([crewDefinitions[0]!.id, crewDefinitions[1]!.id]);
   const { mapLabel, mapSelect } = createDuelMapSelector();
   const shell = document.createElement('section');

@@ -29,12 +29,12 @@ assert(registry.includes('minerVariantShips'), 'registry must expose miner varia
 assert(registry.includes('salvageVariantShips'), 'registry must expose salvage variants');
 assert(registry.includes('freighterVariantShips'), 'registry must expose freighter variants');
 assert(
-  bootstrap.includes("getShipDefinition('salvage-100m-variant-01')"),
-  'the first sprite-sheet salvager must be the default test ship'
+  bootstrap.includes('getShipDefinition(DEFAULT_PLAYER_SHIP_ID)'),
+  'the player salvager prototype must be the default test ship'
 );
 assert(
-  controller.includes('getAllShipDefinitions()'),
-  'test ship switcher must receive the full ship registry'
+  controller.includes('getPlayerShipDefinitions()'),
+  'test ship switcher must receive the player ship catalog'
 );
 assert(
   controller.includes('onSwitch(nextShip)') &&
@@ -93,5 +93,5 @@ for (const spec of roles) {
   }
 }
 
-assert.equal(count, 28, 'test fleet must contain exactly 28 new selectable variants');
+assert.equal(count, 28, 'test fleet must contain exactly 28 retained NPC variants');
 console.log('PASS sprite-sheet fleet registry, assets and hardpoint contracts');

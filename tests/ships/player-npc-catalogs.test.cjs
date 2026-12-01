@@ -1,0 +1,58 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const root = path.resolve(__dirname, '../..');
+const registry = loadStandaloneTypeScriptModule(root, 'src/systems/ships/ship-registry.ts');
+
+const player = registry.getPlayerShipDefinitions();
+const npc = registry.getNpcShipDefinitions();
+assert.equal(player.length, 8);
+assert.equal(npc.length, 28);
+assert.equal(registry.getAllShipDefinitions().length, 36);
+const playerIds = new Set(player.map((ship) => ship.id));
+assert.equal(playerIds.size, 8);
+assert(npc.every((ship) => !playerIds.has(ship.id)));
+for (const role of ['patrol', 'mining', 'salvage', 'freighter']) {
+  assert.equal(player.filter((ship) => ship.role === role).length, 2);
+  assert.equal(registry.getShipsByRole(role).length, 7);
+}
+for (const ship of [...player, ...npc]) {
+  assert.equal(registry.getShipDefinition(ship.id), ship);
+}
+assert(playerIds.has(registry.DEFAULT_PLAYER_SHIP_ID));
+assert.equal(registry.getShipDefinition(registry.DEFAULT_PLAYER_SHIP_ID).role, 'salvage');
+assert.equal(
+  registry.starterShipIdForOwnedShips([registry.DEFAULT_PLAYER_SHIP_ID]),
+  registry.DEFAULT_PLAYER_SHIP_ID
+);
+assert.equal(
+  registry.starterShipIdForOwnedShips(['salvage-100m-variant-01']),
+  'salvage-100m-variant-01'
+);
+for (const ship of player) {
+  const points = ship.sprite.hardpoints;
+  const sprite = path.join(root, 'resources/ships', ship.role, ship.id + '.png');
+  assert(fs.existsSync(sprite), ship.id + ': canonical player PNG is required');
+  const png = fs.readFileSync(sprite);
+  assert.equal(png.readUInt32BE(16), points.sourceWidth);
+  assert.equal(png.readUInt32BE(20), points.sourceHeight);
+  assert.equal(ship.sprite.widthPx, points.sourceWidth);
+  assert.equal(ship.sprite.heightPx, points.sourceHeight);
+  assert.equal(points.engines.length, 2);
+  assert.equal(points.maneuverThrusters.length, 6);
+  assert.equal(points.weaponMounts.length, 6);
+  assert.equal(points.miningLasers.length, ship.role === 'mining' ? 3 : 0);
+}
+for (const file of [
+  'src/app/game-controller-ship-switcher.ts',
+  'src/app/game-controller-port.ts',
+  'src/ui/start/duel-lobby.ts',
+  'src/ui/start/fleet-scenario-roster.ts',
+]) {
+  const source = fs.readFileSync(path.join(root, file), 'utf8');
+  assert(source.includes('getPlayerShipDefinitions()'), file + ': player selection only');
+}
+console.log('PASS player/NPC availability, stable IDs, class geometry and player selection');
