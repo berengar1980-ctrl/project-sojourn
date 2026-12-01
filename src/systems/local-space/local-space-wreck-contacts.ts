@@ -15,7 +15,8 @@ export function resolveLocalWreckContacts(
   additional: readonly LocalAsteroid[],
   shield: ShieldWorldGeometry,
   nominalLengthMeters: number,
-  onContact?: () => void
+  onContact?: () => void,
+  onSolidContact?: () => void
 ): ShieldCollisionImpact[] {
   const { mass } = shipContactMassProperties(nominalLengthMeters, shield);
   const hits = resolveShieldCollisions(
@@ -23,7 +24,10 @@ export function resolveLocalWreckContacts(
     velocity,
     additional.length ? [...asteroids, ...additional] : asteroids,
     shield,
-    mass
+    mass,
+    (body) => {
+      if (body.routeBlocking) onSolidContact?.();
+    }
   );
   if (
     additional.length &&

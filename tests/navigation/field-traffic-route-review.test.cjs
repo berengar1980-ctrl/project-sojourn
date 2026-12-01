@@ -47,4 +47,9 @@ assert(
   !trafficDestinationOccupied(destination, [], 40) &&
     trafficDestinationOccupied(destination, [departing], 40)
 );
+const retry = reviewFieldTrafficRoute(options, [], 0, [], destination);
+assert.deepEqual(retry.route.at(-1), destination, 'empty route retains original destination');
+assert.equal(retry.index, 1);
+const recovered = reviewFieldTrafficRoute(options, route, 1, [obstacle], destination, true);
+assert(recovered.route.length > 2, 'known contact requires safe replanning');
 console.log('PASS stationary traffic replanning and occupied destination handling');

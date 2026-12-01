@@ -321,14 +321,14 @@ class LocalSpaceRuntime implements LocalSpaceService {
       this.options.additionalObstacles?.() ?? [],
       this.shield,
       this.options.nominalLengthMeters,
-      this.options.onAdditionalObstacleContact
+      this.options.onAdditionalObstacleContact,
+      () => this.hazards.noteSolidContact()
     );
     for (const collision of collisions) this.shipSystems.applyCollision(collision);
 
     this.miningResources.advanceChunks(this.instance.ship, clamped);
     return this.getSnapshot();
   }
-
   private prepareApproach(route: readonly WorldPoint[]): void {
     this.finishManualNavigation();
     this.miningAccumulator = 0;
@@ -381,7 +381,9 @@ class LocalSpaceRuntime implements LocalSpaceService {
   }
 
   private updateManualNavigation(deltaSeconds: number): void {
-    const reviewed = this.hazards.review(deltaSeconds, this.navigationRoute, this.navigationIndex);
+    const reviewed = this.hazards.review(
+      deltaSeconds, this.navigationRoute, this.navigationIndex, undefined, this.navigationTarget ?? undefined
+    );
     this.navigationRoute = reviewed.route;
     this.navigationIndex = reviewed.index;
     const result = this.hazards.advanceRoute(

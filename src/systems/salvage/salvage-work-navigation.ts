@@ -277,7 +277,8 @@ export function reviewSalvageTrafficRoute(
   from: WorldPoint,
   route: readonly WorldPoint[],
   index: number,
-  shipLengthMeters: number
+  shipLengthMeters: number,
+  destination?: WorldPoint
 ): { readonly route: readonly WorldPoint[]; readonly index: number } {
   return reviewFieldTrafficRoute(
     {
@@ -289,7 +290,8 @@ export function reviewSalvageTrafficRoute(
     },
     route,
     index,
-    fieldTrafficObstacles(field, 'player')
+    fieldTrafficObstacles(field, 'player'),
+    destination
   );
 }
 
@@ -300,7 +302,8 @@ export function reviewSalvageNavigation(
   wreckId: string | null,
   route: readonly WorldPoint[],
   index: number,
-  shipLengthMeters: number
+  shipLengthMeters: number,
+  navigationTarget?: WorldPoint
 ): {
   readonly route: readonly WorldPoint[];
   readonly index: number;
@@ -322,7 +325,7 @@ export function reviewSalvageNavigation(
       };
     }
   }
-  return reviewSalvageTrafficRoute(field, ship.position, route, index, shipLengthMeters);
+  return reviewSalvageTrafficRoute(field, ship.position, route, index, shipLengthMeters, navigationTarget);
 }
 
 export function createInitialSalvageShip(field: SalvageField): LocalShipState {

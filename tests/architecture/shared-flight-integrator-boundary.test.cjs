@@ -59,10 +59,8 @@ assert.deepEqual(
 );
 
 const sharedProductionPaths = [
-  'src/systems/combat/combat-inertial-thrust.ts',
   'src/systems/npcs/npc-sector-combat-movement.ts',
   'src/systems/local-space/local-space-autopilot.ts',
-  'src/systems/navigation/field-ship-routing.ts',
   'src/systems/local-space/local-space-mining-formation.ts',
   'src/systems/local-space/local-space-station-keeping.ts',
   'src/systems/npcs/npc-mining-targets.ts',
@@ -79,7 +77,6 @@ const sharedTurningPaths = [
   'src/systems/combat/strategic-combat-movement.ts',
   'src/systems/npcs/npc-sector-combat-movement.ts',
   'src/systems/local-space/local-space-autopilot.ts',
-  'src/systems/navigation/field-ship-routing.ts',
   'src/systems/local-space/local-space-mining-formation.ts',
   'src/systems/local-space/local-space-station-keeping.ts',
   'src/systems/npcs/npc-mining-targets.ts',
@@ -87,6 +84,14 @@ const sharedTurningPaths = [
 for (const relative of sharedTurningPaths) {
   const source = fs.readFileSync(path.join(root, relative), 'utf8');
   assert(source.includes('turnShipTowardHeading'), `${relative} must use shared turning`);
+}
+
+for (const [file, delegate] of [
+  ['src/systems/combat/combat-inertial-thrust.ts', 'applySteeredShipThrust'],
+  ['src/systems/local-space/local-space-autopilot.ts', 'applySteeredShipThrust'],
+  ['src/systems/navigation/field-ship-routing.ts', 'advanceAutopilotRoute'],
+]) {
+  assert(fs.readFileSync(path.join(root, file), 'utf8').includes(delegate), file);
 }
 
 console.log('PASS shared flight boundary: no secondary ship integrators or turn implementations');

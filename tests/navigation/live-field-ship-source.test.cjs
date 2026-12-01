@@ -6,7 +6,7 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const trafficPath = 'src/systems/navigation/field-traffic-obstacles.ts';
 const traffic = loadStandaloneTypeScriptModule(root, trafficPath);
-const { collectLiveFieldShips, bindLiveFieldShips, liveFieldBystanders } =
+const { collectLiveFieldShips, bindLiveFieldShips, liveFieldBystanders, fieldShipContactResolver } =
   loadStandaloneTypeScriptModule(root, 'src/app/game-controller-field-traffic.ts', {
     [trafficPath]: traffic,
   });
@@ -90,4 +90,17 @@ npc.combatMovement = { mode: 'engaged' };
 assert.equal(current.fieldContact.apply({ x: 1, y: 0 }, 10, { x: 5, y: 0 }), null);
 assert.equal(liveFieldBystanders(field)[0].fieldContact, undefined);
 assert.deepEqual(pose.position, after, 'combat authority must not be overwritten');
+delete npc.combatMovement;
+const drone = { ...npc, id: 'security-drone:field', shipId: '24m-security-drone' };
+const dronePose = { position: { x: 305, y: 200 }, velocity: { x: -40, y: 0 }, headingRadians: Math.PI, speed: 40 };
+pose.position = { x: 300, y: 200 };
+pose.velocity = { x: 40, y: 0 };
+roster.set(drone.id, drone);
+bindLiveFieldShips(field, () => collectLiveFieldShips('field', roster, (add) => {
+  add(npc.id, pose);
+  add(drone.id, dronePose);
+}));
+assert.equal(fieldShipContactResolver(field, drone.id)(), 1);
+assert(pose.position.x < 300 && dronePose.position.x > 305, 'both authoritative poses separate');
+assert(pose.velocity.x < 40 && dronePose.velocity.x > -40, 'both receive contact impulses');
 console.log('PASS shared live field source, reciprocal contact and exclusive pose ownership');

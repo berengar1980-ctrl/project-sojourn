@@ -32,7 +32,7 @@ export function combatRouteHeading(
   ship: MutableCombatant,
   target: CombatPoint,
   arena: StrategicCombatArenaOptions,
-  _deltaSeconds: number,
+  deltaSeconds: number,
   extraObstacles: readonly FieldRouteObstacle[] = []
 ): CombatPoint | null {
   const obstacles = [...routeObstacles(arena), ...extraObstacles];
@@ -86,6 +86,8 @@ export function combatRouteHeading(
     {
       radius: fleeing ? COMBAT_EXIT_RADIUS : 0,
       predictionSeconds,
+      owner: ship,
+      deltaSeconds,
     }
   );
   const route = pose.routeState;

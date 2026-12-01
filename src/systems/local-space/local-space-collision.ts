@@ -68,7 +68,7 @@ export function resolveShieldCollisions(
   asteroids: readonly LocalAsteroid[],
   shield: ShieldWorldGeometry,
   shipMass: number,
-  onContact?: () => void
+  onContact?: (asteroid: LocalAsteroid) => void
 ): ShieldCollisionImpact[] {
   const impacts: ShieldCollisionImpact[] = [];
 
@@ -78,7 +78,7 @@ export function resolveShieldCollisions(
     const beforeY = ship.position.y;
     const impact = resolveShieldContact(ship, shipVelocity, asteroid, shield, shipMass, center);
     if (impact) impacts.push(impact);
-    if (impact || ship.position.x !== beforeX || ship.position.y !== beforeY) onContact?.();
+    if (impact || ship.position.x !== beforeX || ship.position.y !== beforeY) onContact?.(asteroid);
   }
 
   return impacts;

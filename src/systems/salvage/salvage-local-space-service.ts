@@ -357,7 +357,8 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.workTargetId,
       this.navigationRoute,
       this.routeIndex,
-      this.options.shipLengthMeters ?? 70
+      this.options.shipLengthMeters ?? 70,
+      this.navigationTarget ?? undefined
     );
     this.navigationTarget = result.target ?? this.navigationTarget;
     this.navigationRoute = result.route;
