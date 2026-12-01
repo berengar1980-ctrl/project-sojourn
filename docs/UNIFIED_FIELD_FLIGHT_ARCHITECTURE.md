@@ -131,7 +131,7 @@ sind gelöscht oder nachweislich reine Daten-/UI-Adapter.
 
 ### F02 – Gemeinsame Flugsteuerung und Triebwerksphysik
 
-- [x] F02 Gemeinsame Flugsteuerung und Triebwerksphysik
+- [ ] F02 Gemeinsame Flugsteuerung und Triebwerksphysik
 
 Referenz: `src/systems/combat/combat-inertial-thrust.ts` (applyInertialThrust)
 und `strategic-combat-movement.ts` (performCombatThrust), #400.
@@ -161,7 +161,7 @@ Präzises Anfliegen ohne Positionssprünge; RCS-Anzeige folgt echter Bewegung.
 
 ### F03 – Kollisionsphysik und Hindernisklassifizierung
 
-- [x] F03 Gemeinsame Kontaktphysik und Hindernisklassifizierung
+- [ ] F03 Gemeinsame Kontaktphysik und Hindernisklassifizierung
 
 Nutzerziel: kleine Asteroiden und Wrackteile werden verdrängt, das Schiff
 verliert dabei nicht abrupt seine Fahrt; keine Routenumwege um kleine Trümmer.
@@ -238,7 +238,7 @@ Regressionstests geprüft.
 
 ### F04 – Gemeinsame Navigation
 
-- [x] F04 Gemeinsame Navigation und Hindernisvermeidung
+- [ ] F04 Gemeinsame Navigation und Hindernisvermeidung
 
 PvP `combat-asteroid-routing.ts` / `combat-route-steering.ts` als bevorzugte
 Grundlage für den schnellen Flankenversuch; vorhandene zivile Gittersuche in
@@ -309,7 +309,7 @@ zum 1,22-MB-JavaScript-Bundle. Kein Merge nach Main.
 
 ### F05 – Kampftaktik und Manöver
 
-- [x] F05 Kampfmanöver und Rammverhalten
+- [ ] F05 Kampfmanöver und Rammverhalten
 
 PvP #400 zuerst: Frontal-/Breitseitenangriff, Angriffspassagen, Distanzkampf,
 Flucht, Minen, Traktor, Entermanöver und Waffenwinkel erhalten.
@@ -364,7 +364,7 @@ dokumentiert. Keine neue zweite Komponenten- oder Crew-Berechnung.
 
 ### F07 – Ein autoritativer physischer Feldzustand
 
-- [x] F07 Gemeinsamer Feldzustand und einmaliger Tick
+- [ ] F07 Gemeinsamer Feldzustand und einmaliger Tick
 
 Kampf ist eine Auftrags-/Taktikänderung innerhalb eines Feldes, kein
 Wechsel in eine unabhängig simulierte physische Kopie. Bestehende native
@@ -1236,3 +1236,29 @@ historischen Combat-Replay, Crew-/Taktiktests, echte Kampagnenanflüge und
 Flotten-/PvP-Szenarien je Schiffsklasse sowie Performance-Prüfung dichter
 Felder. Player- und NPC-Routenverwaltung sowie taktische Thrust-Policies
 sind noch nicht als vollständig identisch nachgewiesen. Kein Merge.
+
+#### Gemeinsamer Schub, Paarimpuls und Routenrecovery, 2026-12-01, PR #421
+
+Combat und lokaler Autopilot delegieren Heading-Drosselung und RCS an
+`applySteeredShipThrust`; Beschleunigung, Boost und Trägheit verbleiben im
+bestehenden Integrator. Basis sind die Combat-Schubregeln; zivile Stopps,
+Waffenhaltung und Arbeitsaufträge bleiben fachliche Eingaben. Paarimpulse
+und orientierte Hüll-/Schildgeometrie verwenden gemeinsame Kernfunktionen.
+Die historische Combat-Hüllkontaktgrenze für Rammen bleibt erhalten;
+Schildkontakt und Hüllkontakt sind weiterhin unterschiedliche Kontaktformen,
+nicht als identische Kontaktgrenze abgenommen. Freie Drohnenpaare nutzen
+Live-Posen statt kopierter Piratenkörper; statische Hindernisse bleiben
+statische Kontakte. Combat, Feldschiffe und zivile Routenreparatur verwenden
+`field-route-lifecycle.ts`. Die Wiederholungssperre bei fehlendem Pfad ist
+flüchtig. Ein Spielerziel bleibt auch ohne Route erhalten; erkannter
+Festkörperkontakt löst eine neue Planung aus. Arbeiter und Combat verwenden
+denselben 90-m-Ausflugsbereich; der sichtbare Ausgang bleibt unverändert.
+
+Neue Regressionen: katalogisierte Spieler-, Mk4-, Piraten- und Drohnenhüllen
+mit identischen Bewegungsparametern, reziproker Live-Drohnenkontakt,
+Routenwiederholung und blockierter ziviler Ausgang. F02/F03/F04/F05/F07 sind
+für diese Änderung erneut offen: lokale Ausführung und aktueller CI-Nachweis
+fehlen. Historische Nachweise oben sind keine Abnahme dieses Commits.
+Insbesondere bleiben historische Replay-, vollständige Szenario-, Crew-,
+System-, Save/Load- und Dichte-/Performance-Tests erforderlich. Keine
+Änderung der Save-Version. Kein Merge.

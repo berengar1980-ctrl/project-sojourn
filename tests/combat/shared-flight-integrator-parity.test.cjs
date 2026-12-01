@@ -75,6 +75,7 @@ function compareFlight({
   steps,
   initialPosition = { x: 10_000, y: 10_000 },
   bounds,
+  performance = flightPerformance,
 }) {
   const arena = {
     width: bounds?.right ?? 1_000_000_000,
@@ -83,6 +84,7 @@ function compareFlight({
   };
   const combatant = createCombatant(headingRadians, initialVelocity);
   combatant.position = { ...initialPosition };
+  Object.assign(combatant.setup, performance);
   const enemy = {
     position: { x: 10_000, y: 10_000 },
     velocity: { x: 0, y: 0 },
@@ -115,13 +117,13 @@ function compareFlight({
       localShip,
       route,
       0,
-      flightPerformance.combatSpeed * speedFactor,
+      performance.combatSpeed * speedFactor,
       dt,
       false,
       false,
       1,
       undefined,
-      flightPerformance,
+      performance,
       bounds
     );
 
@@ -201,4 +203,26 @@ advanceAutopilotRoute(
 assert(reverseShip.longitudinalThrust < 0, 'reverse correction must command reverse thrust');
 assert(reverseShip.velocity.x < 0, 'reverse correction must move toward the close rear waypoint');
 
+const load = (file) => loadStandaloneTypeScriptModule(root, file);
+const { getAllShipDefinitions, getShipDefinition } = load('src/systems/ships/ship-registry.ts');
+const { resolveShipCombatMovementStats } = load('src/systems/ships/ship-stats.ts');
+const { careerMk4Ships } = load('src/data/ships/career-mk4-ships.ts');
+const { pirateClassShips } = load('src/data/ships/pirate-class-ships.ts');
+const definitions = [
+  ...getAllShipDefinitions(),
+  ...careerMk4Ships,
+  ...pirateClassShips,
+  getShipDefinition('24m-security-drone'),
+];
+for (const definition of definitions) {
+  assert(definition);
+  const performance = resolveShipCombatMovementStats(definition);
+  compareFlight({
+    headingRadians: 0,
+    speedFactor: 0.75,
+    initialVelocity: { x: 18, y: 0 },
+    steps: 30,
+    performance,
+  });
+}
 console.log('PASS PvP and local autopilot share acceleration, turn and braking trajectories');

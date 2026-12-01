@@ -9,7 +9,7 @@ import { shipShieldFootprint } from '../../core/ship-contact-geometry';
 import type { FieldRouteObstacle } from '../../core/field-traffic-types';
 import { DRONE_SHIELD_RADIUS_METERS, SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';
 import { trafficIntent, yieldsToTraffic } from './field-traffic-priority';
-import { fieldRouteTarget, trafficDestinationOccupied } from './field-route-lifecycle';
+import { fieldRouteTarget, trafficDestinationOccupied, type FieldRouteState } from './field-route-lifecycle';
 import { localAsteroidContactRadius } from '../local-space/local-asteroid-footprint';
 import { routeObstacleVelocity } from '../local-space/local-space-route-flanks';
 
@@ -189,7 +189,7 @@ export function reviewFieldTrafficRoute(
   if (!forceRecovery && route.length && index >= route.length) return { route, index };
   if (!blocked || trafficDestinationOccupied(destination, obstacles, options.clearance))
     return { route, index };
-  const pose: { position: WorldPoint; speed: number; routeState?: import('./field-route-lifecycle').FieldRouteState } = {
+  const pose: { position: WorldPoint; speed: number; routeState?: FieldRouteState } = {
     position: options.start,
     speed: 0,
   };

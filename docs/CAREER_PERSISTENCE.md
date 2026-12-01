@@ -992,3 +992,11 @@ kein neues Career-Save-Feld. Bewegte Hindernisse verwenden die vorhandenen
 autoritativen Posen. Keine Änderung der Save-Version. Die neue
 Flucht-/Kontaktregression und der Career-Browser-Smoke sind noch nicht
 ausgeführt.
+
+## Gemeinsamer Schub und Recovery, 2026-12-01
+
+Die gemeinsame Routenwiederholung speichert nur eine flüchtige Wartezeit pro
+laufender Pose. Die aktiven Ziele und gespeicherten Routen behalten ihre
+bisherigen Felder. Kontaktauflösung verwendet vorhandene Live-Posen statt
+Drohnenkopien. Keine neue Save-Version oder Migration; Save/Load-Abnahme
+für diesen Branch noch offen.

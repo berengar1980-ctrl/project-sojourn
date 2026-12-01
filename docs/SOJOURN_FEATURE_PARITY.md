@@ -2457,3 +2457,10 @@ erzwingen. Die gemeinsame Schildauflösung verarbeitet große Körper auch
 bei freien Minern und Piraten. Ausflug, Taktik, tatsächliche Traktorwirkung
 und Arbeitsaktionen bleiben Auftragsregeln. Vollständige Regressionen
 und Szenenparität noch nicht ausgeführt.
+
+## Review-Log (2026-12-01): Schub und Routenrecovery
+
+Gemeinsamer Schub, RCS, Paarimpuls und Geometriekern; reale Feldkontakte
+nutzen die Live-Posen. Zivile Ausflüge und Combat nutzen die gleiche
+Ankunftsregion. Arbeitsziel bleibt bei fehlender Route erhalten.
+Keine Änderung historischer Feature-IDs; vollständige Tests noch offen.
