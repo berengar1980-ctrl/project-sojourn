@@ -256,6 +256,29 @@ export function syncFieldTrafficImpulses(
   }
 }
 
+/** Reconcile the same physical state for every native salvage owner. */
+function reconcileSalvageBodies<T extends SalvageWreck | SalvageDebris | SalvageSection>(
+  owners: T[] | undefined,
+  remaining: ReadonlyMap<string, CombatVisualAsteroid>
+): void {
+  if (!owners) return;
+  for (let index = owners.length - 1; index >= 0; index -= 1) {
+    const owner = owners[index]!;
+    const live = remaining.get(owner.id);
+    if (!live) {
+      owners.splice(index, 1);
+      continue;
+    }
+    owner.position = { ...live.position };
+    owner.driftVelocity = { ...live.velocity };
+    if ('rotation' in owner) owner.rotation = live.rotation;
+    if (owner.spin3d)
+      Object.assign(owner.spin3d, { z: live.physics?.angularVelocity ?? live.angularVelocity });
+    const tilt = live.rotation3d ?? owner.rotation3d;
+    if (tilt) owner.rotation3d = { ...tilt, z: live.rotation };
+  }
+}
+
 /** Apply the duel's moving wreck/debris poses while the local scene is still visible. */
 export function syncSalvageCombatField(
   field: SalvageField,
@@ -264,47 +287,9 @@ export function syncSalvageCombatField(
   if (snapshot.arena.asteroids && snapshot.arena.backdropSeed === field.seed) {
     const remaining = new Map(snapshot.arena.asteroids.map((rock) => [rock.id, rock]));
     // Reconcile ALL native parts; a thrown container must not respawn as loot.
-    for (let index = field.wrecks.length - 1; index >= 0; index -= 1) {
-      const wreck = field.wrecks[index]!;
-      const live = remaining.get(wreck.id);
-      if (!live) {
-        field.wrecks.splice(index, 1);
-        continue;
-      }
-      wreck.position = { ...live.position };
-      wreck.rotation = live.rotation;
-      wreck.driftVelocity = { ...live.velocity };
-      if (wreck.spin3d)
-        Object.assign(wreck.spin3d, { z: live.physics?.angularVelocity ?? live.angularVelocity });
-      const tilt = live.rotation3d ?? wreck.rotation3d;
-      if (tilt) wreck.rotation3d = { ...tilt, z: live.rotation };
-    }
-    for (let index = (field.debris?.length ?? 0) - 1; index >= 0; index -= 1) {
-      const part = field.debris![index]!;
-      const live = remaining.get(part.id);
-      if (!live) {
-        field.debris!.splice(index, 1);
-        continue;
-      }
-      part.position = { ...live.position };
-      part.driftVelocity = { ...live.velocity };
-      if (part.spin3d)
-        Object.assign(part.spin3d, { z: live.physics?.angularVelocity ?? live.angularVelocity });
-      part.rotation3d = { ...part.rotation3d, z: live.rotation };
-    }
-    for (let index = (field.sections?.length ?? 0) - 1; index >= 0; index -= 1) {
-      const section = field.sections![index]!;
-      const live = remaining.get(section.id);
-      if (!live) {
-        field.sections!.splice(index, 1);
-        continue;
-      }
-      section.position = { ...live.position };
-      section.driftVelocity = { ...live.velocity };
-      if (section.spin3d)
-        Object.assign(section.spin3d, { z: live.physics?.angularVelocity ?? live.angularVelocity });
-      section.rotation3d = { ...section.rotation3d, z: live.rotation };
-    }
+    reconcileSalvageBodies(field.wrecks, remaining);
+    reconcileSalvageBodies(field.debris, remaining);
+    reconcileSalvageBodies(field.sections, remaining);
     invalidateSalvagePhysics(field);
   }
 }

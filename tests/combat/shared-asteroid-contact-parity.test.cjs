@@ -180,8 +180,15 @@ unshieldedLocal.velocity = { x: 5, y: 3 };
 const unshieldedRock = rockCopy('unshielded-rock');
 const unshieldedCombatRock = { ...rockCopy('unshielded-rock'), velocity: { x: 0, y: 0 } };
 resolveLocalWreckContacts(
-  unshieldedLocal, unshieldedLocal.velocity, [unshieldedRock], [], shield, nominalLengthMeters,
-  undefined, undefined, false
+  unshieldedLocal,
+  unshieldedLocal.velocity,
+  [unshieldedRock],
+  [],
+  shield,
+  nominalLengthMeters,
+  undefined,
+  undefined,
+  false
 );
 resolveCombatAsteroidContacts(unshieldedShip, { asteroids: [unshieldedCombatRock] });
 assert.deepEqual(unshieldedShip.position, unshieldedLocal.position);

@@ -1602,3 +1602,10 @@ Masse bleibt unabhängig von der aktuellen Schildladung. Separater
 Test für Legacy-Sections und ungeschützten Rockkontakt. Offen bleiben
 die vollständige Schiff-Schiff-/Bystander-Geometrie-/Schildzustands-
 Parität und Kontakt-Claims über alle Modi, historische Replays, CI.
+
+Zwischendiagnostik `46747704249`: die drei F02-Komplexitätsfehler und
+der Idle-Regressionscheck sind nicht mehr fehlgeschlagen. Die zwei
+historischen Replay-Assertions bleiben offen. Neuer F03-Komplexitätsfehler
+in der Salvage-Rückgabe: gemeinsame Reconcile-Funktion für alle drei
+vorhandenen Body-Owner statt dreier Schleifen. Exakter CI-Formatpatch
+übernommen. Vollständige Abnahme des neuen Heads steht aus.

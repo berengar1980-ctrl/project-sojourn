@@ -130,9 +130,18 @@ assert(view.includes('DRONE_DIAMETER_PX = 12'), 'rendered sprite must be 33% sma
 assert(view.includes('DRONE_DIAMETER_PX * camera.getRelativeZoom()'));
 console.log('PASS drone solid shield contacts, route invalidation and smaller sprite');
 
-const { getShipDefinition } = loadStandaloneTypeScriptModule(root, 'src/systems/ships/ship-registry.ts');
-const { shipShieldGeometry } = loadStandaloneTypeScriptModule(root, 'src/core/ship-contact-geometry.ts');
-const { shipContactMassProperties } = loadStandaloneTypeScriptModule(root, 'src/core/ship-contact-mass.ts');
+const { getShipDefinition } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/ships/ship-registry.ts'
+);
+const { shipShieldGeometry } = loadStandaloneTypeScriptModule(
+  root,
+  'src/core/ship-contact-geometry.ts'
+);
+const { shipContactMassProperties } = loadStandaloneTypeScriptModule(
+  root,
+  'src/core/ship-contact-mass.ts'
+);
 const drone = getShipDefinition('24m-security-drone');
 assert.equal(
   securityDroneContactMass(),

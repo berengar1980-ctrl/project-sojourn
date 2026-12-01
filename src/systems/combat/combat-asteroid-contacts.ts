@@ -32,9 +32,7 @@ export function resolveCombatAsteroidContacts(
     shipPhysicalContactGeometry(length, contactShield, ship.shieldHp > 0),
     shipContactMassProperties(length, shield).mass
   );
-  native.forEach((body, index) =>
-    syncCombatAsteroidMotion(arena.asteroids![index]!, body, arena)
-  );
+  native.forEach((body, index) => syncCombatAsteroidMotion(arena.asteroids![index]!, body, arena));
   for (const hit of hits) {
     const damage =
       Math.min(14, Math.max(0, hit.impactSpeed - 7) * 0.22) /
