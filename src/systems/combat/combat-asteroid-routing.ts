@@ -119,7 +119,7 @@ export function combatRouteHeading(
   // The direct tactical heading stays eligible for normal boost and aiming.
   if (
     !blocked &&
-    ship.asteroidRoute.length === 1 &&
+    ship.asteroidRoute?.length === 1 &&
     waypoint.x === target.x &&
     waypoint.y === target.y
   )

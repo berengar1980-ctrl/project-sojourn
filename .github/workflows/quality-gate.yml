@@ -33,17 +33,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Check Prettier
-        id: prettier
         run: npm run format:check
-      - name: Temporary formatter diagnostics (PR 421)
-        if: failure() && steps.prettier.outcome == 'failure'
-        run: |
-          npm run format
-          echo '--- EXACT FORMAT PATCH ---'
-          git diff --no-color -- src tests
-          echo '--- END FORMAT PATCH ---'
-          npm run format:check
-          npm run lint
       - name: Check ESLint
         run: npm run lint
       - name: Check TypeScript
