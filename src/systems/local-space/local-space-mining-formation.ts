@@ -63,7 +63,13 @@ export function advanceMiningFormation(options: MiningFormationOptions): void {
   };
   const desiredHeading = heading(ship.position, asteroid.position);
   const turnRate = options.performance?.turnRateRadiansPerSecond ?? MAX_TURN_RATE;
-  turnShipTowardHeading(ship, desiredHeading, turnRate * 0.35, deltaSeconds);
+  turnShipTowardHeading(
+    ship,
+    desiredHeading,
+    turnRate * 0.35,
+    deltaSeconds,
+    options.performance?.authority
+  );
 
   const sideX = -Math.sin(ship.headingRadians);
   const sideY = Math.cos(ship.headingRadians);

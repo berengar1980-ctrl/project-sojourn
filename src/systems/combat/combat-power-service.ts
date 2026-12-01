@@ -1,6 +1,6 @@
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
 import { EDGE_PADDING } from './strategic-combat-geometry';
-import { advanceShipDrift, shipFlightBounds } from '../../core/ship-flight-physics';
+import { advanceUnpoweredShip, shipFlightBounds, type ShipFlightAuthority } from '../../core/ship-flight-physics';
 
 /** Finite, deterministic brownouts from an overcommitted *active* combat bus. */
 export function advanceCombatPower(ship: MutableCombatant, dt: number): boolean {
@@ -30,6 +30,14 @@ export function combatPowerDisabled(ship: MutableCombatant): boolean {
   return (ship.powerFaultRemaining ?? 0) > 0;
 }
 
+/** Derive authority from the existing combat subsystem and power owners. */
+export function combatFlightAuthority(ship: MutableCombatant): ShipFlightAuthority {
+  return {
+    engineAvailable: ship.subsystems.engine > 0,
+    powerAvailable: ship.powerFault !== 'total',
+  };
+}
+
 /** A total power loss preserves inertia without enabling engine/RCS authority. */
 export function advancePowerlessDrift(
   ship: MutableCombatant,
@@ -37,5 +45,10 @@ export function advancePowerlessDrift(
   dt: number
 ): void {
   const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
-  advanceShipDrift(ship, dt, shipFlightBounds(arena.width, arena.height, padding));
+  advanceUnpoweredShip(
+    ship,
+    dt,
+    shipFlightBounds(arena.width, arena.height, padding),
+    combatFlightAuthority(ship)
+  );
 }

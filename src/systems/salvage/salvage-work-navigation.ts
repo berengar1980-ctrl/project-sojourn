@@ -82,7 +82,8 @@ export function advanceSalvageWorkStationKeeping(
     ship,
     Math.atan2(target.y - ship.position.y, target.x - ship.position.x),
     performance?.turnRateRadiansPerSecond ?? 0.4,
-    deltaSeconds
+    deltaSeconds,
+    performance?.authority
   );
   advancePositionKeeping(ship, hold, deltaSeconds, performance, 8, 0.4, bounds, targetVelocity, 30);
 }

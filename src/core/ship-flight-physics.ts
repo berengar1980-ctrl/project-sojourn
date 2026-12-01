@@ -18,10 +18,17 @@ export function shipFlightBounds(width: number, height: number, inset = 0): Ship
   };
 }
 
+/** Physical authority is independent of the order or game mode. */
+export interface ShipFlightAuthority {
+  readonly engineAvailable: boolean;
+  readonly powerAvailable: boolean;
+}
+
 export interface ShipFlightPerformance {
   readonly combatSpeed: number;
   readonly turnRateRadiansPerSecond: number;
   readonly accelerationMetersPerSecond2: number;
+  readonly authority?: ShipFlightAuthority;
 }
 
 export interface ShipBoostCommand {
@@ -44,6 +51,7 @@ export interface ShipVelocityCommand {
   readonly targetSpeedCap?: number;
   readonly maxSpeed?: number;
   readonly bounds?: ShipFlightBounds;
+  readonly authority?: ShipFlightAuthority;
 }
 
 /**
@@ -55,9 +63,10 @@ export function turnShipTowardHeading(
   ship: PhysicalShipState,
   targetHeadingRadians: number,
   maxTurnRateRadiansPerSecond: number,
-  deltaSeconds: number
+  deltaSeconds: number,
+  authority?: ShipFlightAuthority
 ): number {
-  if (deltaSeconds <= 0) {
+  if (deltaSeconds <= 0 || authority?.powerAvailable === false) {
     ship.turnRateRadiansPerSecond = 0;
     ship.angularThrust = 0;
     return angleDelta(ship.headingRadians, targetHeadingRadians);
@@ -80,7 +89,22 @@ export function applyShipVelocityCommand(
 ): void {
   const dt = Math.max(0, command.deltaSeconds);
   if (dt === 0) return;
+  if (command.authority && !flightCanTranslate(command.authority)) {
+    advanceUnpoweredShip(ship, dt, command.bounds, command.authority);
+    return;
+  }
+  applyPoweredShipVelocity(ship, command, dt);
+}
 
+function flightCanTranslate(authority: ShipFlightAuthority): boolean {
+  return authority.engineAvailable && authority.powerAvailable;
+}
+
+function applyPoweredShipVelocity(
+  ship: PhysicalShipState,
+  command: ShipVelocityCommand,
+  dt: number
+): void {
   const boost = command.boost?.active ? command.boost : undefined;
   const boostRamp = boost
     ? Math.min(1, Math.max(0, boost.rampSeconds) / Math.max(0.001, boost.rampDurationSeconds))
@@ -191,8 +215,25 @@ export function brakeShip(
     targetSpeed: 0,
     acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
     deltaSeconds,
+    ...(performance?.authority ? { authority: performance.authority } : {}),
     ...(bounds ? { bounds } : {}),
   });
+}
+
+/** One inertial response to an engine or total power failure. */
+export function advanceUnpoweredShip(
+  ship: PhysicalShipState,
+  deltaSeconds: number,
+  bounds: ShipFlightBounds | undefined,
+  authority: ShipFlightAuthority
+): void {
+  ship.longitudinalThrust = 0;
+  ship.lateralThrust = 0;
+  if (!authority.powerAvailable) {
+    ship.turnRateRadiansPerSecond = 0;
+    ship.angularThrust = 0;
+  }
+  advanceShipDrift(ship, deltaSeconds, bounds);
 }
 
 /** Advance the existing inertial velocity when powered thrust is unavailable. */

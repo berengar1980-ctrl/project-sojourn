@@ -2477,3 +2477,7 @@ Keine Änderung historischer Feature-IDs; vollständige Tests noch offen.
   Bergung mit Drift-Eingabe und begrenzter Beschleunigung. Keine Änderung
   der Voidbound-Feature-IDs oder Arbeits-/Ertragsregeln. Verhaltensabnahme
   und Restore-Regressionen stehen aus.
+
+- 2026-12-01 · PR #421, F02: Gemeinsame physische Reaktion auf Engine-
+  und Power-Ausfall; keine neue zivile Schadensmechanik oder Feature-ID.
+  Verhaltensabnahme noch offen.

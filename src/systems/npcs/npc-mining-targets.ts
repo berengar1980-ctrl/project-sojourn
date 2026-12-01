@@ -215,7 +215,8 @@ export function holdMinerWorkRange(
     ship,
     Math.atan2(-dy, -dx),
     performance?.turnRateRadiansPerSecond ?? 1.15,
-    dt
+    dt,
+    performance?.authority
   );
   advancePositionKeeping(ship, hold, dt, performance, 16, 1, bounds, rock.physics?.velocity, 30);
 }

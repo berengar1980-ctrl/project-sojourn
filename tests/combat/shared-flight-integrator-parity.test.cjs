@@ -225,4 +225,35 @@ for (const definition of definitions) {
     performance,
   });
 }
+// A damaged combat hull and an identical civilian command with the same
+// physical authority must drift identically, even with a nonaligned bow.
+for (const authority of [
+  { powerAvailable: true, engineAvailable: false },
+  { powerAvailable: false, engineAvailable: true },
+]) {
+  const fighter = createCombatant(Math.PI / 2, { x: 4, y: 6 });
+  const civilian = createLocalShip(Math.PI / 2, { x: 4, y: 6 });
+  fighter.subsystems.engine = authority.engineAvailable ? 100 : 0;
+  if (!authority.powerAvailable) fighter.powerFault = 'total';
+  const arena = { width: 20000, height: 20000, useFieldBounds: true };
+  const course = [{ x: 15000, y: 10000 }];
+  for (let frame = 0; frame < 20; frame++) {
+    const direction = {
+      x: course[0].x - fighter.position.x,
+      y: course[0].y - fighter.position.y,
+    };
+    performCombatThrust(fighter, fighter, dt, arena, direction, 1);
+    advanceAutopilotRoute(civilian, course, 0, 120, dt, false, false, 1, undefined, {
+      ...flightPerformance,
+      authority,
+    });
+    for (const axis of ['x', 'y']) {
+      assertClose(civilian.position[axis], fighter.position[axis], 'disabled position.' + axis);
+      assertClose(civilian.velocity[axis], fighter.velocity[axis], 'disabled velocity.' + axis);
+    }
+    assertClose(civilian.headingRadians, fighter.headingRadians, 'disabled heading');
+    assertClose(civilian.longitudinalThrust, 0, 'disabled main thrust');
+    assertClose(civilian.lateralThrust, 0, 'disabled RCS translation');
+  }
+}
 console.log('PASS PvP and local autopilot share acceleration, turn and braking trajectories');

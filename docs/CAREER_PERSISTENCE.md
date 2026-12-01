@@ -1049,3 +1049,11 @@ Positionshalter. Zielgeschwindigkeit/Drift ist ein abgeleiteter Eingabewert
 des vorhandenen Feldkörpers, kein neuer Save-Owner. Keine Änderung des
 Save-Schemas; unveränderter Restore-Vertrag. Multifield-Restore-Parität
 bleibt ein offener Regressionstest.
+
+### F02 – physische Ausfallautorität (PR #421)
+
+Engine-/Power-Autorität ist ein abgeleiteter Befehlsparameter, kein neuer
+Save-Owner. Combat nutzt die bestehenden Subsystem-/Brownout-Werte;
+zivile Flugprofile akzeptieren dieselben Eingaben. Der bestehende
+Kampfrückkehrvertrag besitzt keine dauerhafte zivile Subsystemquelle.
+Keine Änderung der Save-Version oder des Reparaturverhaltens.

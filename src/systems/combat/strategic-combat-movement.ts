@@ -1,14 +1,14 @@
 import { isSecurityDrone } from '../../core/security-drone';
 import { resolveCombatAsteroidContacts } from './combat-asteroid-contacts';
 import { usefulRamAttempt } from './combat-ram-opportunity';
-import { advancePowerlessDrift } from './combat-power-service';
+import { advancePowerlessDrift, combatFlightAuthority } from './combat-power-service';
 import { chooseCombatFlightIntent } from './combat-flight-intent';
 import { steerCombatRoute } from './combat-route-steering';
 export { mineDetection, avoidDetectedMine } from './combat-route-steering';
 import { updateStandardCombatBoost } from './combat-standard-boost';
 import { applyInertialThrust } from './combat-inertial-thrust';
 import {
-  advanceShipDrift,
+  advanceUnpoweredShip,
   flightAngleDelta,
   shipFlightBounds,
   turnShipTowardHeading,
@@ -125,17 +125,23 @@ export function performCombatThrust(
   const desiredHeading = Math.atan2(headingDirection.y, headingDirection.x);
   const headingError = flightAngleDelta(combatant.headingRadians, desiredHeading);
   const maxTurn = Math.max(0.25, combatant.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE);
-  turnShipTowardHeading(combatant, desiredHeading, maxTurn, deltaSeconds);
+  const authority = combatFlightAuthority(combatant);
+  turnShipTowardHeading(combatant, desiredHeading, maxTurn, deltaSeconds, authority);
 
   const baseSpeed = Math.max(65, combatant.setup.combatSpeed ?? 120);
   const acceleration = Math.max(
     12,
     combatant.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION
   );
-  if (combatant.subsystems.engine <= 0) {
+  if (!authority.engineAvailable || !authority.powerAvailable) {
     const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
     // With no main engine the ship keeps drifting; only RCS can turn its bow.
-    advanceShipDrift(combatant, deltaSeconds, shipFlightBounds(arena.width, arena.height, padding));
+    advanceUnpoweredShip(
+      combatant,
+      deltaSeconds,
+      shipFlightBounds(arena.width, arena.height, padding),
+      authority
+    );
     resolveArenaObstacles(combatant, arena);
     return;
   }
@@ -211,8 +217,6 @@ export function moveCombatant(
   if (combatant.powerFault === 'total') {
     combatant.boostActive = false;
     combatant.combatIntent = 'ENERGIEAUSFALL';
-    combatant.turnRateRadiansPerSecond = 0;
-    combatant.angularThrust = 0;
     advancePowerlessDrift(combatant, arena, deltaSeconds);
     resolveArenaObstacles(combatant, arena);
     return;

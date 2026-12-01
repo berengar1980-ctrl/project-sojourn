@@ -62,6 +62,7 @@ export function advancePositionKeeping(
     acceleration,
     accelerationMultiplier,
     deltaSeconds,
+    ...(performance?.authority ? { authority: performance.authority } : {}),
     ...(bounds ? { bounds } : {}),
   });
   // Display applied acceleration, not the velocity of the drifting target.
@@ -107,7 +108,7 @@ export function updateIdleStationKeeping(
   bounds?: ShipFlightBounds
 ): void {
   applyDisturbance(state, ship, seed, deltaSeconds);
-  applyPositionKeeping(state, ship, hold, deltaSeconds, performance, bounds);
+  applyPositionKeeping(ship, hold, deltaSeconds, performance, bounds);
   applyHeadingKeeping(state, ship, deltaSeconds, performance);
 }
 
@@ -133,7 +134,6 @@ function applyDisturbance(
 }
 
 function applyPositionKeeping(
-  state: IdleStationKeepingState,
   ship: LocalShipState,
   hold: WorldPoint,
   deltaSeconds: number,
@@ -154,6 +154,7 @@ function applyHeadingKeeping(
     ship,
     state.targetHeading + state.angularVelocity,
     performance?.turnRateRadiansPerSecond ?? 0.4,
-    deltaSeconds
+    deltaSeconds,
+    performance?.authority
   );
 }

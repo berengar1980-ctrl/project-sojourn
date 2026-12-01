@@ -5,7 +5,7 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const { applyShipVelocityCommand, advanceShipDrift } = loadStandaloneTypeScriptModule(
+const { applyShipVelocityCommand, advanceShipDrift, brakeShip, turnShipTowardHeading } = loadStandaloneTypeScriptModule(
   root,
   'src/core/ship-flight-physics.ts'
 );
@@ -86,6 +86,28 @@ const drift = ship({ x: 9, y: 9 }, { x: 4, y: 6 });
 advanceShipDrift(drift, 1, { left: 0, top: 0, right: 10, bottom: 10 });
 assert.deepEqual(drift.position, { x: 10, y: 10 });
 assert.deepEqual(drift.velocity, { x: 4, y: 6 }, 'drift keeps inertia at field edge');
+
+for (const authority of [
+  { powerAvailable: true, engineAvailable: false },
+  { powerAvailable: false, engineAvailable: true },
+]) {
+  const disabled = ship({ x: 100, y: 100 }, { x: 4, y: 6 });
+  disabled.longitudinalThrust = 1;
+  disabled.lateralThrust = 1;
+  turnShipTowardHeading(disabled, Math.PI / 2, 1, 0.1, authority);
+  brakeShip(disabled, 0.1, {
+    combatSpeed: 120,
+    accelerationMetersPerSecond2: 30,
+    turnRateRadiansPerSecond: 1,
+    authority,
+  });
+  assert.deepEqual(disabled.velocity, { x: 4, y: 6 });
+  close(disabled.position.x, 100.4, 'power loss drift x');
+  close(disabled.position.y, 100.6, 'power loss drift y');
+  close(disabled.headingRadians, authority.powerAvailable ? 0.1 : 0, 'turn authority');
+  close(disabled.longitudinalThrust, 0, 'disabled main thrust');
+  close(disabled.lateralThrust, 0, 'disabled RCS translation');
+}
 
 const { advancePositionKeeping } = loadStandaloneTypeScriptModule(
   root,

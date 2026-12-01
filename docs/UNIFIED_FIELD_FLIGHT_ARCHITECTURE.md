@@ -1432,3 +1432,32 @@ Aufgabe des Kontaktlösers. Zielankunft ist eine physische Toleranz (0,5 m,
 im Ankunftstick nochmals zu integrieren. Der AST-Guard und der dynamische
 Routentest prüfen diese Regeln. Implementiert, unverifiziert; F02 bleibt
 offen. Keine neue persistierte Variable.
+
+### F02 – physische Ausfallautorität
+
+Ausgangsstand `11a94af1`: noch kein CI-Lauf für diesen Commit; letzter
+ausgewerteter Stand `f10d2a98`, Quality Gate `46734702688` (414/420).
+Die bestehende Combat-Zuständigkeit für Subsysteme und Brownouts bleibt
+erhalten. `combatFlightAuthority` bildet daraus den gemeinsamen physischen
+Befehlsparameter. Haupttriebwerksausfall erlaubt weiterhin RCS-Drehung,
+aber keine Translation durch Schub; totaler Energieausfall sperrt beide.
+Der Core besitzt genau einen unpowered Driftpfad. Autopilot (vorwärts,
+rückwärts, Stop, Zielausrichtung) und Arbeitspositionierung akzeptieren
+dieselbe explizite Autorität über das Flugprofil. Gesundes Kampfverhalten
+und die historischen Replay-Sollwerte bleiben unverändert.
+
+Der neue Produktionspfad-Vergleich führt denselben beschädigten Hull
+durch Combat-Thrust und Autopilot, einschließlich Drehung bei fehlendem
+Haupttriebwerk, vollständigem Energieausfall, Position, Geschwindigkeit
+und Schubindikatoren. Der Core-Test prüft Ausfall beim Bremsen. Der
+Verkehrs-Commit erhält die existierenden Vektorobjekte für Live-Kontakte.
+Die unbenutzte Idle-Adapter-Eingabe wurde entfernt.
+
+Wichtig: Zivile Kampagnenobjekte besitzen bisher keine fortdauernde
+Engine-HP-/Brownout-Quelle. Der Rückkehrvertrag überträgt Pose, Hülle
+und Schild, nicht Subsysteme. Die gemeinsame physische Antwort ist
+implementiert; eine neue dauerhafte zivile Ausfallmechanik wäre eine
+eigene fachliche Zustands-/Reparaturentscheidung mit Save-Owner.
+Sie wird hier nicht stillschweigend eingeführt. Kein neuer Save-State.
+F02 noch nicht abgenommen: volle Produktionspfad-Matrix, historische
+Replays und finaler Schreibstellen-Audit fehlen; lokaler Checkout fehlt.

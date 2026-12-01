@@ -91,6 +91,7 @@ function advanceReverseCorrection(
     acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
     deltaSeconds,
     ...(performance ? { maxSpeed: performance.combatSpeed } : {}),
+    ...(performance?.authority ? { authority: performance.authority } : {}),
     ...(bounds ? { bounds } : {}),
   });
 }
@@ -322,9 +323,9 @@ function copyFlightPose(ship: LocalShipState): LocalShipState {
 
 /** Commit one previously integrated, collision-checked step. */
 function commitFlightPose(ship: LocalShipState, trial: LocalShipState): void {
+  Object.assign(ship.position, trial.position);
+  Object.assign(ship.velocity, trial.velocity);
   Object.assign(ship, {
-    position: trial.position,
-    velocity: trial.velocity,
     headingRadians: trial.headingRadians,
     angularThrust: trial.angularThrust,
     turnRateRadiansPerSecond: trial.turnRateRadiansPerSecond,
@@ -363,7 +364,7 @@ function advanceForwardRoute(
   const initialHeadingError = flightAngleDelta(ship.headingRadians, desiredHeading);
   const turnRate = performance?.turnRateRadiansPerSecond ?? MAX_TURN_RATE * turnRateMultiplier;
   const remainingTurn = Math.abs(
-    turnShipTowardHeading(ship, desiredHeading, turnRate, deltaSeconds)
+    turnShipTowardHeading(ship, desiredHeading, turnRate, deltaSeconds, performance?.authority)
   );
   ship.lateralThrust = 0;
 
@@ -390,6 +391,7 @@ function advanceForwardRoute(
     acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
     deltaSeconds,
     ...(performance ? { maxSpeed: performance.combatSpeed } : {}),
+    ...(performance?.authority ? { authority: performance.authority } : {}),
     ...(bounds ? { bounds } : {}),
   });
 }
@@ -404,7 +406,13 @@ export function faceAutopilotTarget(
 ): boolean {
   const desiredHeading = heading(ship.position, target);
   const turnRate = performance?.turnRateRadiansPerSecond ?? MAX_TURN_RATE * turnRateMultiplier;
-  const remaining = turnShipTowardHeading(ship, desiredHeading, turnRate, deltaSeconds);
+  const remaining = turnShipTowardHeading(
+    ship,
+    desiredHeading,
+    turnRate,
+    deltaSeconds,
+    performance?.authority
+  );
   brakeShip(ship, deltaSeconds, performance, bounds);
   return (
     Math.abs(remaining) <= 0.04 &&
