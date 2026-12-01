@@ -1010,3 +1010,15 @@ Regressionstest prüft tatsächliche Entnahmen, Sichtkontakt und NPC-Zahlungen.
 Der Roundtrip in `tests/operations/legal-claims-settlement.test.cjs` prüft,
 dass eine anteilig beglichene Bergungsforderung nach Wiederherstellung nur
 noch den offenen Betrag überträgt und alte Vorfall-IDs nicht erneut abrechnet.
+
+## Folge zu PR #417: persistente Beweise für Konzessionsdiebstahl
+
+Der Rechtsregister-Checkpoint (Version 2) erhält die optionale Liste
+`claimTheftEvidence` für tatsächlich entzogene, noch nicht bestätigte
+Eigentumswerte. Bestehende Spielstände ohne diese Liste laden unverändert.
+Der Vorfall bindet Feld, Ziel, unveränderliche Schiffs-ID und ursprünglichen
+Gläubiger; auch nach Ablauf der Konzession bleibt die Forderungsgrundlage
+erhalten. Ohne Sichtprüfung gibt es keine Forderung. Erst die Bestätigung
+erzeugt über `reportClaimTheft()` die bestehende Entschädigung und entfernt
+den offenen Beweis. Stabile Vorfall-IDs und die bestehende Rechtssequenz
+verhindern Doppelabrechnung. Keine zusätzliche Save-Sektion oder Version.

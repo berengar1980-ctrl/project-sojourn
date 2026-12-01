@@ -326,6 +326,40 @@ function verifyWarrants(
   }
 }
 
+function verifyClaimTheftEvidence(
+  value: unknown,
+  registrations: ReadonlySet<string>,
+  sequence: number
+): void {
+  if (value === undefined) return;
+  if (!Array.isArray(value)) throw new Error('Ungültige offene Diebstahlsbeweise.');
+  const ids = new Set<string>();
+  const keys = new Set<string>();
+  for (const entry of value) {
+    if (
+      !isRecord(entry) ||
+      !validIdentity(entry, ['fieldKey', 'targetId', 'shipId', 'creditorId', 'incidentId']) ||
+      !registrations.has(entry.shipId as string) ||
+      !validFinite(entry.value) ||
+      entry.value <= 0
+    )
+      throw new Error('Ungültiger offener Diebstahlsbeweis.');
+    const id = entry.incidentId as string;
+    const number = Number(id.replace(/^claim-evidence-/, ''));
+    const key = JSON.stringify([entry.fieldKey, entry.targetId, entry.shipId, entry.creditorId]);
+    if (
+      !/^claim-evidence-[1-9][0-9]*$/.test(id) ||
+      !Number.isSafeInteger(number) ||
+      number > sequence ||
+      ids.has(id) ||
+      keys.has(key)
+    )
+      throw new Error('Doppelter oder ungültiger Diebstahlsvorfall.');
+    ids.add(id);
+    keys.add(key);
+  }
+}
+
 function verifyLegal(value: unknown): void {
   if (
     !isRecord(value) ||
@@ -348,6 +382,7 @@ function verifyLegal(value: unknown): void {
   }
   const registrations = verifyRegistrations(value.registrations);
   verifyCharges(value.charges, registrations);
+  verifyClaimTheftEvidence(value.claimTheftEvidence, registrations, value.sequence);
   verifyWarrants(value.warrants ?? [], value.custodies ?? [], registrations);
 }
 
