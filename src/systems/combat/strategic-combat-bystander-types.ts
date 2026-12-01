@@ -18,6 +18,7 @@ export interface FieldBystanderContact {
 export interface StrategicCombatBystander {
   readonly id: string;
   readonly shipId: string;
+  readonly shieldActive?: boolean;
   readonly position: WorldPoint;
   readonly headingRadians: number;
   readonly fieldContact?: FieldBystanderContact;

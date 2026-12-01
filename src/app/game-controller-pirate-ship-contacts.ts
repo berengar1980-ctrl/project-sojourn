@@ -27,6 +27,7 @@ export function resolvePirateFieldShipContacts(
       id: 'player',
       ship: context.state.activeShip,
       state: playerField.ship,
+      shieldActive: (context.state.localSpace?.getSnapshot().shield.currentHp ?? 1) > 0,
     });
   }
 

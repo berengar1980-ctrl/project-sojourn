@@ -24,7 +24,12 @@ export function resolveNpcSalvageLocalContacts(
     return definition ? [{ id: local.npcId, ship: definition, state: local }] : [];
   });
   if (playerState && options.playerShip)
-    bodies.unshift({ id: 'player', ship: options.playerShip, state: playerState });
+    bodies.unshift({
+      id: 'player',
+      ship: options.playerShip,
+      state: playerState,
+      shieldActive: options.getPlayerShieldActive?.() ?? true,
+    });
 
   for (const contact of resolveShipShieldCollisions(bodies)) {
     if (contact.firstId === 'player') {

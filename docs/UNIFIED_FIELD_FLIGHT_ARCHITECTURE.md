@@ -1609,3 +1609,16 @@ historischen Replay-Assertions bleiben offen. Neuer F03-Komplexitätsfehler
 in der Salvage-Rückgabe: gemeinsame Reconcile-Funktion für alle drei
 vorhandenen Body-Owner statt dreier Schleifen. Exakter CI-Formatpatch
 übernommen. Vollständige Abnahme des neuen Heads steht aus.
+
+Weiterer F03-Schritt: aktive Schild-/Rumpfellipse und Paartrennung
+(0,01 m, historischer Combat-Wert) aus dem gemeinsamen Core für freie,
+native und gemischte Schiffspaare. Registered ShipDefinition ist auch
+im Combat-Geometry-Fallback maßgeblich; Name nur für alte Fixtures.
+Spieler-Schildstatus wird aus dem bestehenden Systems-Owner an
+Mining-/Salvage-/Pirate-/Live-Registry-Kontakte weitergegeben, kein
+neuer persistierter Zustand. Freie NPCs behalten die bisherige volle
+Schildannahme (kein ziviler Schild-HP-Owner). Paritätsregression prüft
+Pose/Velocity bei identischen Paaren mit aktivem und leerem Schild.
+Historische Ramm-Schadensformel unverändert; aktiver Kontakt statt
+unsichtbarer Rumpfgrenze. Vollständige Ramm-/Replay-/Claims-Prüfung
+und CI weiterhin offen.

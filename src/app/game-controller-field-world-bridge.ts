@@ -257,6 +257,7 @@ export function fieldWorldFor(
           recordNpcAsteroidTheft(context, location, npc, asteroid, resourceId, amount),
         depart: (npc) => economy.npcs.dispatchLoadedWorker(npc),
         getPlayerShip: () => state.activeShip,
+        getPlayerShieldActive: () => (state.localSpace?.getSnapshot().shield.currentHp ?? 1) > 0,
         getPlayerShipState: () => {
           // The duel owns the player pose and collisions during embedded combat.
           if (state.embeddedCombat === 'local-space') return undefined;

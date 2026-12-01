@@ -27,6 +27,7 @@ interface FieldPlayer {
   readonly ship: ShipDefinition;
   readonly pose: TrafficPose;
   readonly fixed?: boolean;
+  readonly shieldActive?: boolean;
 }
 
 interface FieldLiveShip {
@@ -34,6 +35,7 @@ interface FieldLiveShip {
   readonly ship: ShipDefinition;
   readonly pose: TrafficPose;
   readonly fixed: boolean;
+  readonly shieldActive?: boolean;
   readonly bounds?: { readonly width: number; readonly height: number };
 }
 
@@ -70,6 +72,7 @@ export function collectLiveFieldShips(
       ship: player.ship,
       pose: player.pose,
       fixed: Boolean(player.fixed),
+      shieldActive: player.shieldActive ?? true,
       ...(bounds && { bounds }),
     });
   }
@@ -116,7 +119,12 @@ export function fieldShipContactResolver(
   return () => {
     const bodies = source()
       .filter((entry) => !entry.fixed)
-      .map((entry) => ({ id: entry.id, ship: entry.ship, state: entry.pose }));
+      .map((entry) => ({
+        id: entry.id,
+        ship: entry.ship,
+        state: entry.pose,
+        shieldActive: entry.shieldActive,
+      }));
     return resolveShipShieldCollisions(
       bodies,
       (first, second) => first === shipId || second === shipId
@@ -172,6 +180,7 @@ export function liveFieldBystanders(
     .map((entry) => ({
       id: entry.id,
       shipId: entry.ship.id,
+      shieldActive: entry.shieldActive ?? true,
       position: { ...entry.pose.position },
       headingRadians: entry.pose.headingRadians,
       ...(!entry.fixed && { fieldContact: fieldContactHandle(field, entry) }),

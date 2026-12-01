@@ -3,7 +3,10 @@ import { shipContact } from './combat-ship-contact-geometry';
 import { resolveTranslationalPairContact } from '../../core/contact-impulse';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
 import { getShipDefinition } from '../ships';
-import { shipShieldGeometry } from '../../core/ship-contact-geometry';
+import {
+  shipShieldGeometry,
+  SHIP_PAIR_CONTACT_SLOP,
+} from '../../core/ship-contact-geometry';
 
 function combatShipMass(combatant: MutableCombatant): number {
   const definition = getShipDefinition(combatant.setup.shipId);
@@ -21,7 +24,7 @@ export function resolveCombatantCollision(
 ): boolean {
   const { distance, required, normal } = shipContact(first, second);
   if (distance >= required || claim?.(first.setup.id, second.setup.id) === false) return false;
-  const overlap = required - distance + 0.01;
+  const overlap = required - distance + SHIP_PAIR_CONTACT_SLOP;
   const firstBody = {
     position: first.position,
     velocity: first.velocity,

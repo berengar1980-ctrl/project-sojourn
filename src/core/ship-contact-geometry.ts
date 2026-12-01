@@ -102,6 +102,26 @@ export interface OrientedContactEnvelope {
   readonly radiusY: number;
 }
 
+/** Historical combat separation tolerance, shared by all mobile ship pairs. */
+export const SHIP_PAIR_CONTACT_SLOP = 0.01;
+
+/** The live pose and shield charge select one common physical envelope. */
+export function shipContactEnvelope(
+  position: WorldPoint,
+  headingRadians: number,
+  length: number,
+  shield: ShieldWorldGeometry,
+  shieldActive: boolean
+): OrientedContactEnvelope {
+  const geometry = shipPhysicalContactGeometry(length, shield, shieldActive);
+  return {
+    center: shieldWorldCenter(position, headingRadians, geometry),
+    headingRadians,
+    radiusX: Math.max(0.01, geometry.radiusX),
+    radiusY: Math.max(0.01, geometry.radiusY),
+  };
+}
+
 /** Shared oriented-circle-support contact geometry, for either hull or shield. */
 export function orientedEnvelopeContact(
   first: OrientedContactEnvelope,

@@ -68,3 +68,33 @@ const sameHull = {
 assert.equal(shipContact(namedHull, sameHull).required, 88);
 const legacyHull = { ...sameHull, setup: { shipId: 'legacy-60m' } };
 assert(Math.abs(shipContact(legacyHull, legacyHull).required - 52.8) < 1e-9);
+
+// Compare the real production adapters, not separately simulated reference physics.
+const { getShipDefinition } = load('src/systems/ships/index.ts');
+const { shipShieldGeometry } = load('src/core/ship-contact-geometry.ts');
+const { resolveShipShieldCollisions } = load('src/systems/local-space/ship-shield-collision.ts');
+const definition = getShipDefinition('patrol-60m-variant-01');
+for (const active of [true, false]) {
+  const first = ship(500, 500, 0.3, 60);
+  const second = ship(520, 510, 1.1, -12);
+  for (const actor of [first, second]) {
+    actor.setup = {
+      shipId: definition.id,
+      nominalLengthMeters: definition.nominalLengthMeters,
+      shieldGeometry: shipShieldGeometry(definition),
+    };
+    actor.shieldHp = active ? 100 : 0;
+  }
+  const localFirst = structuredClone(first);
+  const localSecond = structuredClone(second);
+  const hits = resolveShipShieldCollisions([
+    { id: 'a', ship: definition, state: localFirst, shieldActive: active },
+    { id: 'b', ship: definition, state: localSecond, shieldActive: active },
+  ]);
+  assert.equal(hits.length, 1);
+  assert(resolveCombatantCollision(first, second));
+  for (const [actual, local] of [[first, localFirst], [second, localSecond]]) {
+    assert.deepEqual(actual.position, local.position);
+    assert.deepEqual(actual.velocity, local.velocity);
+  }
+}

@@ -1,4 +1,3 @@
-import { DRONE_SHIELD_RADIUS_METERS, isSecurityDrone } from '../../core/security-drone';
 import type { LocalShipState } from '../../core/local-space-types';
 import type { ShipDefinition } from '../../core/ship-types';
 import type { WorldPoint } from '../../core/world-types';
@@ -6,7 +5,8 @@ import { circleCandidateQuery, contactAxis, contactCandidate } from '../../core/
 import {
   orientedEnvelopeContact,
   orientedHullRadius,
-  shieldWorldCenter,
+  shipContactEnvelope,
+  SHIP_PAIR_CONTACT_SLOP,
   shipShieldGeometry,
   type OrientedContactEnvelope,
 } from '../../core/ship-contact-geometry';
@@ -16,6 +16,7 @@ import { resolveTranslationalPairContact } from '../../core/contact-impulse';
 export interface LocalShieldShipBody {
   readonly id: string;
   readonly ship: ShipDefinition;
+  readonly shieldActive?: boolean | undefined;
   readonly state: Pick<LocalShipState, 'position' | 'headingRadians' | 'velocity'>;
 }
 
@@ -28,15 +29,12 @@ export interface ShipShieldCollision {
 }
 
 function maximumShieldRadius(body: LocalShieldShipBody): number {
-  if (isSecurityDrone(body.id)) return DRONE_SHIELD_RADIUS_METERS;
-  const geometry = shipShieldGeometry(body.ship);
-  return Math.max(0.01, Math.abs(geometry.radiusX), Math.abs(geometry.radiusY));
+  const envelope = shieldEnvelope(body);
+  return Math.max(envelope.radiusX, envelope.radiusY);
 }
 
 function shieldCenter(body: LocalShieldShipBody): WorldPoint {
-  if (isSecurityDrone(body.id)) return body.state.position;
-  const geometry = shipShieldGeometry(body.ship);
-  return shieldWorldCenter(body.state.position, body.state.headingRadians, geometry);
+  return shieldEnvelope(body).center;
 }
 
 function contactMass(body: LocalShieldShipBody): number {
@@ -45,14 +43,13 @@ function contactMass(body: LocalShieldShipBody): number {
 }
 
 function shieldEnvelope(body: LocalShieldShipBody): OrientedContactEnvelope {
-  const geometry = shipShieldGeometry(body.ship);
-  const drone = isSecurityDrone(body.id);
-  return {
-    center: shieldCenter(body),
-    headingRadians: body.state.headingRadians,
-    radiusX: drone ? DRONE_SHIELD_RADIUS_METERS : Math.max(0.01, Math.abs(geometry.radiusX)),
-    radiusY: drone ? DRONE_SHIELD_RADIUS_METERS : Math.max(0.01, Math.abs(geometry.radiusY)),
-  };
+  return shipContactEnvelope(
+    body.state.position,
+    body.state.headingRadians,
+    body.ship.nominalLengthMeters,
+    shipShieldGeometry(body.ship),
+    body.shieldActive ?? true
+  );
 }
 
 function supportRadius(body: LocalShieldShipBody, directionWorld: WorldPoint): number {
@@ -100,7 +97,7 @@ export function resolveShipShieldCollisions(
       const secondMass = contactMass(second);
       const firstBody = { ...first.state, mass: firstMass };
       const secondBody = { ...second.state, mass: secondMass };
-      const overlap = required - distance + 0.5;
+      const overlap = required - distance + SHIP_PAIR_CONTACT_SLOP;
       resolveTranslationalPairContact(firstBody, secondBody, normal, overlap);
 
       impacts.push({

@@ -31,6 +31,7 @@ export function resolveMinerCollisions(
       id: 'player',
       ship: playerShip,
       state: playerState,
+      shieldActive: options.getPlayerShieldActive?.() ?? true,
     });
   }
   resolveShipShieldCollisions(bodies);

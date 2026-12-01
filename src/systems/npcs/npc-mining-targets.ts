@@ -99,6 +99,7 @@ export interface NpcLocalMiningOptions {
   readonly depart: (npc: SectorNpcState) => boolean;
   readonly playerShip?: ShipDefinition;
   readonly getPlayerShipState?: () => LocalShipState | undefined;
+  readonly getPlayerShieldActive?: () => boolean;
   readonly getPlayerShip?: () => ShipDefinition | undefined;
 }
 

@@ -1,6 +1,9 @@
 import { shipContact } from './combat-ship-contact-geometry';
 import { getShipDefinition } from '../ships';
-import { shipShieldGeometry } from '../../core/ship-contact-geometry';
+import {
+  shipShieldGeometry,
+  SHIP_PAIR_CONTACT_SLOP,
+} from '../../core/ship-contact-geometry';
 import { resolveTranslationalPairContact } from '../../core/contact-impulse';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
 import type { MutableCombatant } from './strategic-combat-types';
@@ -15,7 +18,7 @@ function separateBystander(
   field?: FieldBystanderContact
 ): void {
   const { normal } = contact;
-  const overlap = contact.required - contact.distance + 0.5;
+  const overlap = contact.required - contact.distance + SHIP_PAIR_CONTACT_SLOP;
   const definition = getShipDefinition(ship.setup.shipId);
   const firstMass = shipContactMassProperties(
     ship.setup.nominalLengthMeters ?? definition?.nominalLengthMeters ?? 60,
@@ -69,6 +72,7 @@ export function resolveCombatBystanderContacts(
       position: pose.position,
       headingRadians: pose.headingRadians,
       setup: { shipId: npc.shipId },
+      shieldActive: npc.shieldActive ?? true,
       ...(definition ? { hullShieldGeometry: shipShieldGeometry(definition) } : {}),
     });
     if (contact.distance >= contact.required || claim?.(combatant.setup.id, npc.id) === false)

@@ -142,6 +142,7 @@ export function createNpcSalvageRuntime(
       return binding.player?.ship;
     },
     getPlayerShipState: () => binding.player?.service.getSnapshot().ship,
+    getPlayerShieldActive: () => (binding.player?.service.getSnapshot().shield?.currentHp ?? 1) > 0,
     onPlayerShieldContact: (normal, overlap) =>
       binding.player?.service.recordShipShieldContact(normal, overlap),
   });
@@ -161,6 +162,7 @@ export function createNpcSalvageRuntime(
         ? {
             ship: activePlayer.ship,
             pose: activePlayer.service.getSnapshot().ship,
+            shieldActive: (activePlayer.service.getSnapshot().shield?.currentHp ?? 1) > 0,
             fixed: activePlayer.fixed(),
           }
         : undefined,
