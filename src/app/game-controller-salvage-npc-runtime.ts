@@ -1,7 +1,7 @@
 import type { WreckRecoveryArgs } from './game-controller-salvage-claims';
 import type { WreckClaimRegistry } from '../systems/operations/wreck-claim-registry';
 import { npcOperationalRoleAllowed } from '../systems/operations/ship-operation-permissions';
-import type { SalvageField } from '../core/salvage-types';
+import type { SalvageField, SectorSalvageEvent } from '../core/salvage-types';
 import type { ShipDefinition } from '../core/ship-types';
 import type { WorldLocation, WorldPoint } from '../core/world-types';
 import type { SectorNpcState } from '../core/npc-types';
@@ -28,6 +28,7 @@ interface SalvageNpcRuntimeOptions {
   readonly economy?: SalvageEconomyService;
   readonly ship?: ShipDefinition;
   readonly isCombatActive?: () => boolean;
+  readonly sectorEvent?: SectorSalvageEvent | null;
   readonly wreckClaims: WreckClaimRegistry;
   readonly getCurrentDay: () => number;
   readonly onClaimRecovery?: (...args: WreckRecoveryArgs) => void;
@@ -37,7 +38,13 @@ interface SharedSalvageRuntime {
   readonly runtime: NpcLocalSalvageService;
   readonly binding: {
     player:
-      { ship: ShipDefinition; service: SalvageLocalSpaceService; fixed: () => boolean } | undefined;
+      | {
+          ship: ShipDefinition;
+          service: SalvageLocalSpaceService;
+          fixed: () => boolean;
+          managedWreckId: string | undefined;
+        }
+      | undefined;
     sceneTraffic: FieldTrafficSource | undefined;
     backgroundTraffic: FieldTrafficSource | undefined;
     onClaimRecovery: SalvageNpcRuntimeOptions['onClaimRecovery'];
@@ -78,7 +85,13 @@ export function createNpcSalvageRuntime(
   const existing = runtimes.get(field);
   const player =
     service && options.ship
-      ? { ship: options.ship, service, fixed: () => Boolean(options.isCombatActive?.()) }
+      ? {
+          ship: options.ship,
+          service,
+          fixed: () => Boolean(options.isCombatActive?.()),
+          managedWreckId:
+            options.sectorEvent?.type === 'distress-rescue' ? field.wrecks[0]?.id : undefined,
+        }
       : undefined;
   if (existing) {
     if (player) existing.binding.player = player;
@@ -142,6 +155,7 @@ export function createNpcSalvageRuntime(
       return binding.player?.ship;
     },
     getPlayerShipState: () => binding.player?.service.getSnapshot().ship,
+    getPlayerManagedWreckId: () => binding.player?.managedWreckId,
     getPlayerShieldActive: () => (binding.player?.service.getSnapshot().shield?.currentHp ?? 1) > 0,
     onPlayerShieldContact: (normal, overlap) =>
       binding.player?.service.recordShipShieldContact(normal, overlap),

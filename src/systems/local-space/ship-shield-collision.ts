@@ -162,7 +162,8 @@ function resolveShieldObstacleContact(
 
 export function resolveShipShieldObstacleCollisions(
   bodies: readonly LocalShieldShipBody[],
-  obstacles: readonly ShieldCircleObstacle[]
+  obstacles: readonly ShieldCircleObstacle[],
+  shouldCollide: (shipId: string, obstacleId: string) => boolean = () => true
 ): readonly ShipObstacleCollision[] {
   const impacts: ShipObstacleCollision[] = [];
   if (!bodies.length || !obstacles.length) return impacts;
@@ -174,7 +175,9 @@ export function resolveShipShieldObstacleCollisions(
       const candidates = query(center, maximumShieldRadius(body) + 0.000001, from);
       let moved = false;
       for (const index of candidates) {
-        const hit = resolveShieldObstacleContact(body, obstacles[index]!, center);
+        const obstacle = obstacles[index]!;
+        if (!shouldCollide(body.id, obstacle.id)) continue;
+        const hit = resolveShieldObstacleContact(body, obstacle, center);
         if (!hit) continue;
         impacts.push(hit);
         from = index + 1;

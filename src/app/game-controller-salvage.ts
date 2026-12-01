@@ -2,8 +2,6 @@ import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat
 import { syncFieldTrafficImpulses } from '../systems/combat/field-combat-arena';
 import { salvageFieldPhysicsBodies } from '../systems/salvage/salvage-container-motion';
 import { measurePerformance } from '../core/performance-diagnostics';
-import { shipContactMassProperties } from '../core/ship-contact-mass';
-import { shipShieldGeometry } from '../core/ship-contact-geometry';
 import { attackSalvageNpc } from './game-controller-salvage-attack';
 import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import { advanceSalvagePirateResponse } from './game-controller-salvage-pirates';
@@ -14,6 +12,7 @@ import { recoveryCollectors } from './game-controller-salvage-recovery';
 import {
   advanceDistressRamming,
   createDistressRammingState,
+  distressRammingShip,
   type DistressRammingState,
 } from '../systems/salvage/distress-ramming-physics';
 import {
@@ -288,13 +287,10 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
       const snapshot = service.getSnapshot();
       const wreck = context.field.wrecks[0];
       if (wreck) {
-        const shield = shipShieldGeometry(options.ship);
-        const mass = shipContactMassProperties(options.ship.nominalLengthMeters, shield).mass;
         const result = advanceDistressRamming(
           context.state.distressRamming,
-          { position: snapshot.ship.position, velocity: snapshot.ship.velocity, mass },
+          distressRammingShip(options.ship, snapshot),
           wreck.position,
-          Math.max(shield.radiusX, shield.radiusY),
           wreck.radius,
           deltaSeconds
         );

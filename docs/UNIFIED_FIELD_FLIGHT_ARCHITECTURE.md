@@ -1650,3 +1650,16 @@ Regressionsfälle prüfen Doppelimpuls/Schaden, Kettenpaar, Tick-Reset und
 FieldWorld-Isolation. Bestehende Hull-Claims bleiben erhalten; zivile
 Step-Owner und vollständige Produktionspfadmatrix weiter auditieren.
 Historische Hashes nicht geändert; neue CI-Abnahme ausstehend.
+
+Zusätzlicher ziviler Doppelpfad: Havarist wurde nach dem tatsächlichen
+reziproken Distress-Rammimpuls im NPC-Salvage-Kontaktschritt nochmals
+als unendlich schwere Barriere gegen den Spieler aufgelöst. Expliziter
+Pair-Filter am bestehenden Obstacle-Solver reserviert nur dieses
+Player/Wreck-Paar für den vorhandenen Ramm-/Tow-Owner. Andere Paare
+bleiben aktiv. Distress-Player nutzt jetzt dieselbe aktive orientierte
+Schild-/Rumpfellipse und Paartrennung wie der Schiffskontakt statt
+Maximalradius-Kreis; Havarist bleibt wie bisher kreisförmig, mangels
+eigener ShipDefinition. Dynamischer Regressionstest prüft ausschließliche
+Zuständigkeit und weiterhin aktive übrige Hindernisse. Keine neue
+persistierte Entität; Mixed-Combat/Event-Owner-Abgleich gehört weiterhin
+in den F07-Audit. CI ausstehend.

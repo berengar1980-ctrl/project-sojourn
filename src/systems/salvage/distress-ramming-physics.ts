@@ -1,6 +1,14 @@
 import type { WorldPoint } from '../../core/world-types';
-import { circularContactMass } from '../../core/ship-contact-mass';
-import { contactAxis } from '../../core/field-geometry';
+import type { ShipDefinition } from '../../core/ship-types';
+import type { SalvageLocalSpaceSnapshot } from '../../core/salvage-types';
+import { circularContactMass, shipContactMassProperties } from '../../core/ship-contact-mass';
+import {
+  orientedEnvelopeContact,
+  shipContactEnvelope,
+  shipShieldGeometry,
+  SHIP_PAIR_CONTACT_SLOP,
+  type OrientedContactEnvelope,
+} from '../../core/ship-contact-geometry';
 import {
   resolveTranslationalPairContact,
   type TranslationalContactBody,
@@ -22,11 +30,35 @@ export function createDistressRammingState(): DistressRammingState {
   };
 }
 
+interface DistressContactShip extends TranslationalContactBody {
+  readonly envelope: OrientedContactEnvelope;
+}
+
+/** Adapt the actual player pose and shield state without creating another physics owner. */
+export function distressRammingShip(
+  definition: ShipDefinition,
+  snapshot: Pick<SalvageLocalSpaceSnapshot, 'ship' | 'shield'>
+): DistressContactShip {
+  const shield = shipShieldGeometry(definition);
+  const { ship } = snapshot;
+  return {
+    position: ship.position,
+    velocity: ship.velocity,
+    mass: shipContactMassProperties(definition.nominalLengthMeters, shield).mass,
+    envelope: shipContactEnvelope(
+      ship.position,
+      ship.headingRadians,
+      definition.nominalLengthMeters,
+      shield,
+      (snapshot.shield?.currentHp ?? 1) > 0
+    ),
+  };
+}
+
 export function advanceDistressRamming(
   state: DistressRammingState,
-  player: TranslationalContactBody,
+  player: DistressContactShip,
   wreck: WorldPoint,
-  playerRadius: number,
   wreckRadius: number,
   deltaSeconds: number
 ): { readonly state: DistressRammingState; readonly position: WorldPoint } {
@@ -40,13 +72,15 @@ export function advanceDistressRamming(
     x: wreck.x + velocity.x * dt,
     y: wreck.y + velocity.y * dt,
   };
-  const { distance, normal } = contactAxis(
-    position.x - player.position.x,
-    position.y - player.position.y
-  );
+  const { distance, normal, required, firstRadius } = orientedEnvelopeContact(player.envelope, {
+    center: position,
+    headingRadians: 0,
+    radiusX: wreckRadius,
+    radiusY: wreckRadius,
+  });
   const closingSpeed =
     (player.velocity.x - velocity.x) * normal.x + (player.velocity.y - velocity.y) * normal.y;
-  const overlap = playerRadius + wreckRadius - distance;
+  const overlap = required - distance;
   const impact = overlap > 0 && closingSpeed > 2 && state.cooldown <= 0;
   if (overlap > 0) {
     // The effect cooldown never disables physical contact or reciprocal momentum.
@@ -54,7 +88,7 @@ export function advanceDistressRamming(
       player,
       { position, velocity, mass: circularContactMass(wreckRadius) },
       normal,
-      overlap + 0.5
+      overlap + SHIP_PAIR_CONTACT_SLOP
     );
   }
   return {
@@ -65,8 +99,8 @@ export function advanceDistressRamming(
       impactAge: impact ? 0 : state.impactAge + dt,
       impactPoint: impact
         ? {
-            x: player.position.x + normal.x * playerRadius,
-            y: player.position.y + normal.y * playerRadius,
+            x: player.envelope.center.x + normal.x * firstRadius,
+            y: player.envelope.center.y + normal.y * firstRadius,
           }
         : state.impactPoint,
     },
