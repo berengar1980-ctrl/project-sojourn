@@ -31,12 +31,8 @@ export interface ClaimTheftEvidence {
 }
 
 function evidenceKey(evidence: Omit<ClaimTheftEvidence, 'incidentId' | 'value'>): string {
-  return JSON.stringify([
-    evidence.fieldKey,
-    evidence.targetId,
-    evidence.shipId,
-    evidence.creditorId,
-  ]);
+  const { fieldKey, targetId, shipId, creditorId } = evidence;
+  return JSON.stringify([fieldKey, targetId, shipId, creditorId]);
 }
 
 export interface ShipSighting {
@@ -161,13 +157,8 @@ export class SectorLegalRegistry {
     value: number
   ): void {
     const registration = this.registration(shipId);
-    if (
-      !registration ||
-      registration.ownerId === creditorId ||
-      !Number.isFinite(value) ||
-      value <= 0
-    )
-      return;
+    if (!registration || registration.ownerId === creditorId) return;
+    if (!Number.isFinite(value) || value <= 0) return;
     const identity = { fieldKey, targetId, shipId, creditorId };
     const key = evidenceKey(identity);
     const previous = this.claimTheftEvidence.get(key);
@@ -352,13 +343,12 @@ export class SectorLegalRegistry {
   }
 
   exportState() {
+    const evidence = [...this.claimTheftEvidence.values()].map((entry) => ({ ...entry }));
     return {
       version: 2 as const,
       sequence: this.sequence,
       ...this.snapshot(),
-      ...(this.claimTheftEvidence.size
-        ? { claimTheftEvidence: [...this.claimTheftEvidence.values()].map((entry) => ({ ...entry })) }
-        : {}),
+      ...(evidence.length ? { claimTheftEvidence: evidence } : {}),
     };
   }
 

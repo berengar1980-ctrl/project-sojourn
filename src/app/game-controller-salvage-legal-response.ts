@@ -102,8 +102,8 @@ function confirmVisibleWreckTheft(
   const range = ownerPosition ? claimOwnerScanRadius(context, evidence.creditorId) : 0;
   const ownerSees = Boolean(
     ownerPosition &&
-    range > 0 &&
-    droneSeesTarget(ownerPosition, position, salvageDroneObstacleAsteroids(field), range)
+      range > 0 &&
+      droneSeesTarget(ownerPosition, position, salvageDroneObstacleAsteroids(field), range)
   );
   if (!droneSees && !ownerSees) return;
   const day = economy.situations.currentDay;
@@ -145,9 +145,10 @@ function enforceNpcWreckClaim(
   const defender = ships.find((ship) => ship.id === defenderId);
   const intruder = ships.find((ship) => ship.id === intruderId);
   if (!defender || !intruder || defender.fixed || intruder.fixed) return;
-  const recovering = context.economy.sectorNpcs.npcs.some(
-    (npc) => (npc.id === defenderId || npc.id === intruderId) && (npc.combatRecoverySeconds ?? 0) > 0
-  );
+  const recovering = context.economy.sectorNpcs.npcs.some((npc) => {
+    const involved = npc.id === defenderId || npc.id === intruderId;
+    return involved && (npc.combatRecoverySeconds ?? 0) > 0;
+  });
   if (recovering) return;
   if (
     context.engagements.engageNpcsInArena(defenderId, intruderId, {
