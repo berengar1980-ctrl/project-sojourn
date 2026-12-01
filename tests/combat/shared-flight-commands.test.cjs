@@ -5,10 +5,8 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const { applyShipVelocityCommand, advanceShipDrift, brakeShip, turnShipTowardHeading } = loadStandaloneTypeScriptModule(
-  root,
-  'src/core/ship-flight-physics.ts'
-);
+const { applyShipVelocityCommand, advanceShipDrift, brakeShip, turnShipTowardHeading } =
+  loadStandaloneTypeScriptModule(root, 'src/core/ship-flight-physics.ts');
 
 function ship(position = { x: 10, y: 20 }, velocity = { x: 0, y: 0 }) {
   return {

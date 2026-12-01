@@ -119,7 +119,12 @@ for (const [file, delegate] of [
 
 const autopilotPath = 'src/systems/local-space/local-space-autopilot.ts';
 const autopilotSource = fs.readFileSync(path.join(root, autopilotPath), 'utf8');
-const autopilotAst = ts.createSourceFile(autopilotPath, autopilotSource, ts.ScriptTarget.Latest, true);
+const autopilotAst = ts.createSourceFile(
+  autopilotPath,
+  autopilotSource,
+  ts.ScriptTarget.Latest,
+  true
+);
 const forbiddenRouteWrites = [];
 function checkRouteWrites(node) {
   if (ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment) {

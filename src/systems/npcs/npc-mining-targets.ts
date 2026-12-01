@@ -11,10 +11,7 @@ import type { ShipDefinition } from '../../core/ship-types';
 import type { SectorNpcState } from '../../core/npc-types';
 
 import type { WorldPoint } from '../../core/world-types';
-import {
-  type ShipFlightBounds,
-  type ShipFlightPerformance,
-} from '../../core/ship-flight-physics';
+import { type ShipFlightBounds, type ShipFlightPerformance } from '../../core/ship-flight-physics';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { MiningEventCheckpoint } from '../local-space/mining-event-checkpoint';
 import type { PhysicalShipState } from '../../core/physical-ship-state';

@@ -1,6 +1,10 @@
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
 import { EDGE_PADDING } from './strategic-combat-geometry';
-import { advanceUnpoweredShip, shipFlightBounds, type ShipFlightAuthority } from '../../core/ship-flight-physics';
+import {
+  advanceUnpoweredShip,
+  shipFlightBounds,
+  type ShipFlightAuthority,
+} from '../../core/ship-flight-physics';
 
 /** Finite, deterministic brownouts from an overcommitted *active* combat bus. */
 export function advanceCombatPower(ship: MutableCombatant, dt: number): boolean {

@@ -110,7 +110,14 @@ assert(blockedShip.velocity.x > 0, 'braking is acceleration limited');
 const beforeYield = { ...blockedShip.position };
 const beforeYieldSpeed = blockedShip.velocity.x;
 const yieldResult = advanceAutopilotRoute(
-  blockedShip, [{ x: 500, y: 200 }], 0, 100, 0.1, true, false, 1,
+  blockedShip,
+  [{ x: 500, y: 200 }],
+  0,
+  100,
+  0.1,
+  true,
+  false,
+  1,
   { obstacles: [{ id: 'solid', position: { x: 212, y: 200 }, radius: 5 }], clearance: 10 }
 );
 assert.equal(yieldResult.completed, false);

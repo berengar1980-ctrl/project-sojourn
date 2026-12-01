@@ -233,7 +233,10 @@ const { shipShieldGeometry } = load('src/core/ship-contact-geometry.ts');
 const minerDefinition = getShipDefinition('miner-80m-variant-01');
 const miningPerformance = resolveShipCombatMovementStats(minerDefinition);
 const miningBounds = { left: 0, top: 0, right: 20000, bottom: 20000 };
-for (const drift of [{ x: 2, y: 0 }, { x: -2, y: 0 }]) {
+for (const drift of [
+  { x: 2, y: 0 },
+  { x: -2, y: 0 },
+]) {
   const playerMiner = createLocalShip(0, { x: 0, y: 0 });
   const npcMiner = Object.assign(createLocalShip(0, { x: 0, y: 0 }), {
     shipId: minerDefinition.id,
