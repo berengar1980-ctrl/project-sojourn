@@ -12,7 +12,6 @@ import type { SectorNpcState } from '../../core/npc-types';
 
 import type { WorldPoint } from '../../core/world-types';
 import {
-  applyShipVelocityCommand,
   turnShipTowardHeading,
   type ShipFlightBounds,
   type ShipFlightPerformance,
@@ -21,6 +20,7 @@ import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { MiningEventCheckpoint } from '../local-space/mining-event-checkpoint';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import { workPointFromDirection } from '../local-space/local-space-work-geometry';
+import { advancePositionKeeping } from '../local-space/local-space-station-keeping';
 
 export type LocalNpcMiningPhase = 'entering' | 'approaching' | 'scanning' | 'mining' | 'exiting';
 
@@ -207,22 +207,15 @@ export function holdMinerWorkRange(
     return;
   }
   if (centerDistance === 0) return;
-  const radial = { x: dx / centerDistance, y: dy / centerDistance };
-  const direction = offset > 0 ? { x: -radial.x, y: -radial.y } : radial;
-  const desiredHeading = Math.atan2(-dy, -dx);
-  turnShipTowardHeading(ship, desiredHeading, performance?.turnRateRadiansPerSecond ?? 1.15, dt);
-  const acceleration = performance?.accelerationMetersPerSecond2 ?? 30;
-  const targetSpeed = Math.min(16, Math.sqrt(2 * acceleration * Math.abs(offset)));
-  const forwardX = Math.cos(ship.headingRadians);
-  const forwardY = Math.sin(ship.headingRadians);
-  ship.longitudinalThrust = direction.x * forwardX + direction.y * forwardY;
-  ship.lateralThrust = direction.x * -forwardY + direction.y * forwardX;
-  applyShipVelocityCommand(ship, {
-    direction,
-    targetSpeed,
-    acceleration,
-    deltaSeconds: dt,
-    maxSpeed: 16,
-    ...(bounds ? { bounds } : {}),
+  const hold = workPointFromDirection(rock.position, rock.radius, NPC_MINING_SURFACE_DISTANCE, {
+    x: dx,
+    y: dy,
   });
+  turnShipTowardHeading(
+    ship,
+    Math.atan2(-dy, -dx),
+    performance?.turnRateRadiansPerSecond ?? 1.15,
+    dt
+  );
+  advancePositionKeeping(ship, hold, dt, performance, 16, 1, bounds, rock.physics?.velocity, 30);
 }

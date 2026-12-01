@@ -31,28 +31,47 @@ export function advancePositionKeeping(
   performance?: ShipFlightPerformance,
   maxSpeed = 0.8,
   accelerationMultiplier = 0.4,
-  bounds?: ShipFlightBounds
+  bounds?: ShipFlightBounds,
+  targetVelocity: WorldPoint = { x: 0, y: 0 },
+  fallbackAcceleration = 1.2
 ): void {
   const offsetX = hold.x - ship.position.x;
   const offsetY = hold.y - ship.position.y;
   const distance = Math.hypot(offsetX, offsetY);
-  const direction =
-    distance > 0 ? { x: offsetX / distance, y: offsetY / distance } : { x: 0, y: 0 };
-  const acceleration = performance?.accelerationMetersPerSecond2 ?? 1.2;
-  const targetSpeed = Math.min(maxSpeed, Math.sqrt(2 * acceleration * distance));
+  const acceleration = performance?.accelerationMetersPerSecond2 ?? fallbackAcceleration;
+  // Limit correction relative to the work site, not its world-space drift.
+  const correctionSpeed = Math.min(
+    maxSpeed,
+    Math.sqrt(2 * acceleration * accelerationMultiplier * distance),
+    distance / Math.max(0.001, deltaSeconds)
+  );
+  const scale = correctionSpeed / Math.max(0.001, distance);
+  const desired = {
+    x: targetVelocity.x + offsetX * scale,
+    y: targetVelocity.y + offsetY * scale,
+  };
+  const targetSpeed = Math.hypot(desired.x, desired.y);
+  const direction = {
+    x: desired.x / Math.max(0.001, targetSpeed),
+    y: desired.y / Math.max(0.001, targetSpeed),
+  };
+  const previous = { ...ship.velocity };
   applyShipVelocityCommand(ship, {
     direction,
     targetSpeed,
     acceleration,
     accelerationMultiplier,
     deltaSeconds,
-    maxSpeed,
     ...(bounds ? { bounds } : {}),
   });
+  // Display applied acceleration, not the velocity of the drifting target.
+  const capacity = Math.max(0.001, acceleration * accelerationMultiplier * deltaSeconds);
+  const thrustX = (ship.velocity.x - previous.x) / capacity;
+  const thrustY = (ship.velocity.y - previous.y) / capacity;
   const forwardX = Math.cos(ship.headingRadians);
   const forwardY = Math.sin(ship.headingRadians);
-  ship.longitudinalThrust = direction.x * forwardX + direction.y * forwardY;
-  ship.lateralThrust = direction.x * -forwardY + direction.y * forwardX;
+  ship.longitudinalThrust = Math.max(-1, Math.min(1, thrustX * forwardX + thrustY * forwardY));
+  ship.lateralThrust = Math.max(-1, Math.min(1, thrustX * -forwardY + thrustY * forwardX));
 }
 
 export function createIdleStationKeepingState(

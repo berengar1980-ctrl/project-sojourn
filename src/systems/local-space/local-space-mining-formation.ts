@@ -5,13 +5,13 @@ import type {
 } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import {
-  applyShipVelocityCommand,
   shipFlightBounds,
   turnShipTowardHeading,
   type ShipFlightPerformance,
   type ShipFlightBounds,
 } from '../../core/ship-flight-physics';
 import { heading } from './local-space-motion';
+import { advancePositionKeeping } from './local-space-station-keeping';
 
 const MAX_TURN_RATE = 1.15;
 
@@ -65,42 +65,26 @@ export function advanceMiningFormation(options: MiningFormationOptions): void {
   const turnRate = options.performance?.turnRateRadiansPerSecond ?? MAX_TURN_RATE;
   turnShipTowardHeading(ship, desiredHeading, turnRate * 0.35, deltaSeconds);
 
-  const forwardX = Math.cos(ship.headingRadians);
-  const forwardY = Math.sin(ship.headingRadians);
-  const sideX = -forwardY;
-  const sideY = forwardX;
-  const errorX = desiredPosition.x - ship.position.x;
-  const errorY = desiredPosition.y - ship.position.y;
-  const forwardError = errorX * forwardX + errorY * forwardY;
-  const lateralError = errorX * sideX + errorY * sideY;
-
+  const sideX = -Math.sin(ship.headingRadians);
+  const sideY = Math.cos(ship.headingRadians);
   const threat = closestClosingDebris(ship, options.asteroids, options.shieldRadiusX);
-  let targetLateral = Math.max(-3.5, Math.min(3.5, lateralError * 0.13));
-  if (threat) {
-    const threatSide = threat.dx * sideX + threat.dy * sideY;
-    targetLateral = threatSide >= 0 ? -3.5 : 3.5;
-  }
-
-  const targetForward = Math.max(-3.2, Math.min(4.5, forwardError * 0.11));
-  const targetX = forwardX * targetForward + sideX * targetLateral;
-  const targetY = forwardY * targetForward + sideY * targetLateral;
-  const targetSpeed = Math.hypot(targetX, targetY);
-  const acceleration = options.performance?.accelerationMetersPerSecond2 ?? 2.2;
-  const targetHeadingRadians = Math.atan2(targetY, targetX);
-  ship.longitudinalThrust = targetForward / 4.5;
-  ship.lateralThrust = targetLateral / 3.5;
-  applyShipVelocityCommand(ship, {
-    direction:
-      targetSpeed > 0
-        ? { x: Math.cos(targetHeadingRadians), y: Math.sin(targetHeadingRadians) }
-        : { x: 0, y: 0 },
-    targetSpeed,
-    acceleration,
-    accelerationMultiplier: options.performance ? 0.4 : 1,
+  // Debris avoidance changes the hold point, not the velocity regulator.
+  const avoidance = threat ? (threat.dx * sideX + threat.dy * sideY >= 0 ? -1 : 1) : 0;
+  const hold = {
+    x: desiredPosition.x + (sideX * avoidance * 3.5) / 0.13,
+    y: desiredPosition.y + (sideY * avoidance * 3.5) / 0.13,
+  };
+  advancePositionKeeping(
+    ship,
+    hold,
     deltaSeconds,
-    maxSpeed: Math.hypot(4.5, 3.5),
-    ...(options.bounds ? { bounds: options.bounds } : {}),
-  });
+    options.performance,
+    Math.hypot(4.5, 3.5),
+    options.performance ? 0.4 : 1,
+    options.bounds,
+    asteroid.physics?.velocity,
+    2.2
+  );
 }
 
 export function advanceFieldMiningFormation(

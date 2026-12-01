@@ -1041,3 +1041,11 @@ laufender Pose. Die aktiven Ziele und gespeicherten Routen behalten ihre
 bisherigen Felder. Kontaktauflösung verwendet vorhandene Live-Posen statt
 Drohnenkopien. Keine neue Save-Version oder Migration; Save/Load-Abnahme
 für diesen Branch noch offen.
+
+### F02 – gemeinsame Arbeitspositionshaltung (PR #421)
+
+Mining und Bergung delegieren an den vorhandenen gemeinsamen
+Positionshalter. Zielgeschwindigkeit/Drift ist ein abgeleiteter Eingabewert
+des vorhandenen Feldkörpers, kein neuer Save-Owner. Keine Änderung des
+Save-Schemas; unveränderter Restore-Vertrag. Multifield-Restore-Parität
+bleibt ein offener Regressionstest.

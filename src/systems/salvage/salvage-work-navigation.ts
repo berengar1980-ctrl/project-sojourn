@@ -75,7 +75,8 @@ export function advanceSalvageWorkStationKeeping(
   target: WorldPoint,
   deltaSeconds: number,
   performance: ShipFlightPerformance | undefined,
-  bounds: ShipFlightBounds
+  bounds: ShipFlightBounds,
+  targetVelocity?: WorldPoint
 ): void {
   turnShipTowardHeading(
     ship,
@@ -83,7 +84,7 @@ export function advanceSalvageWorkStationKeeping(
     performance?.turnRateRadiansPerSecond ?? 0.4,
     deltaSeconds
   );
-  advancePositionKeeping(ship, hold, deltaSeconds, performance, 8, 0.4, bounds);
+  advancePositionKeeping(ship, hold, deltaSeconds, performance, 8, 0.4, bounds, targetVelocity, 30);
 }
 
 export function advanceSalvageWorkPosition(
@@ -101,7 +102,8 @@ export function advanceSalvageWorkPosition(
     wreck.position,
     deltaSeconds,
     performance,
-    bounds
+    bounds,
+    wreck.driftVelocity
   );
 }
 

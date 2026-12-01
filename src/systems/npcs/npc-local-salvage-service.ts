@@ -377,7 +377,8 @@ class LocalSalvageService implements NpcLocalSalvageService {
       wreck.position,
       dt,
       performance,
-      shipFlightBounds(this.options.field.width, this.options.field.height)
+      shipFlightBounds(this.options.field.width, this.options.field.height),
+      wreck.driftVelocity
     );
   };
   tick = (deltaSeconds: number, combatantId?: string, skipPlayer = false): void => {

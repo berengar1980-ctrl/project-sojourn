@@ -1331,7 +1331,6 @@ Quelltextwachen werden auf den tatsächlichen gemeinsamen Pfad umgestellt;
 die alten Replay-Hashes und dynamischen Erfolgskriterien bleiben unverändert.
 Die erneute Abnahme aller Modi steht aus.
 
-
 ### Verbindlicher Übergabestand nach #419, 01.12.2026
 
 Geprüfter Funktionsstand: `9c05c63d`, Main `7f6de50e`.
@@ -1357,3 +1356,42 @@ Nächster konkreter Schritt: die sechs tatsächlichen Fehlbefunde anhand
 der CI-Logs beheben und dann die noch offenen Implementierungspfade anhand
 des kumulativen Inventars abschließen. Keine erneute pauschale Migration
 bereits nachweislich gemeinsamer Module. Keine Änderung der Save-Version.
+
+### F02 – Arbeitspositionsregler, 01.12.2026
+
+Ausgangsstand `f988b3dd`. CI `46732185675` scheiterte am zusätzlichen
+Leerabsatz in dieser Dokumentation; Diagnose bestätigte die vier bekannten
+Laufzeitregressionen. Der Bergungs-Trace zeigt konkret: Abstand zum
+driftenden Wrack steigt von 123 auf 131 m (Wrackdrift rund 3,43 m/s,
+Fallback-Regler 0,48 m/s²). Der Fortschritt pausiert außerhalb der Reichweite.
+
+Kumulatives F02-Inventar, erster Quellcode-Durchgang:
+
+| Produktionspfad | Aufrufer / Rolle | Status / verbleibende Arbeit |
+| --- | --- | --- |
+| `ship-flight-physics.ts` | alle Hüllen | gemeinsame Integration und Drehung; erhalten |
+| `combat-inertial-thrust.ts`, `strategic-combat-movement.ts` | PvP, Fleet, Kampagne | gemeinsamer Schub; Taktik, Boost, Traktor und Ausfall als Eingaben; Telemetrie-Sonderpfad noch prüfen |
+| `local-space-autopilot.ts` | Spieler, Feldarbeiter | gemeinsamer Vorwärtsschub; Rückwärtskorrektur, Ziel-Snap, Traffic-Rollback und Stop-Reset noch prüfen |
+| `field-ship-routing.ts` | Miner, Berger, Frachter, Piraten, Patrouillen, Drohnen | delegiert an Autopilot; Routen-/Gate-Recovery F04 |
+| `local-space-station-keeping.ts` | Idle, alle Arbeitsregler | gemeinsamer Regler; relative Sollgeschwindigkeit inklusive Drift, begrenzte Beschleunigung |
+| `local-space-mining-formation.ts` | Spieler-Mining | eigener Geschwindigkeitsregler entfernt; Zieloffset und Trümmerausweichziel bleiben Auftragsentscheidung |
+| `npc-mining-targets.ts` | NPC-Miner, auch Hintergrund | eigener radialer Geschwindigkeitsregler entfernt; Arbeitsreichweite/Phasen bleiben Policy |
+| `salvage-work-navigation.ts` | Spieler- und NPC-Berger | gemeinsamer Positionshalter inklusive Wrackdrift; Fallback-Beschleunigung der Arbeit auf 30 m/s² vor RCS-Faktor |
+| `npc-sector-combat-movement.ts` | globale Sternkarte | nutzt Core; globale Navigation außerhalb F02 |
+| `distress-tow-physics.ts` | geschlepptes Wrack | Kraft-/Constraint-Integration, kein gesteuertes Schiff; F03/F08 prüfen |
+
+Historische Arbeitskorrekturgrenzen bleiben explizite Eingaben:
+Spieler-Mining 5,7 m/s, NPC-Mining 16 m/s, Bergung 8 m/s und Idle
+0,8 m/s (relative Korrektur, nicht Driftgeschwindigkeit). Die
+Längs-/Queranzeigen des Positionshalters folgen der tatsächlichen
+Geschwindigkeitsänderung. Keine neue Integration oder Save-State-Felder.
+Noch offen: Arbeitsparameter bei identischen Aufträgen und Ausrüstung
+fachlich abgleichen; vollständiger Aufrufer- und Schreibstellen-Audit,
+insbesondere Reset/Übergang/Restore und Power-Ausfall.
+
+Der AST-Guard verlangt echte Aufrufe des Positionshalters in Mining/Salvage
+und verbietet dort direkte alternative Velocity-Commands. Ein dynamischer
+Test prüft Driftverfolgung, begrenzte Beschleunigung und Nullschub bei
+übereinstimmender Geschwindigkeit. Bestehende Bergungs-/Mining-/Save-Tests
+bleiben unverändert. Implementiert, unverifiziert; lokaler Checkout fehlt.
+F02 bleibt offen.

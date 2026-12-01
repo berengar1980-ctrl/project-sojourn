@@ -87,6 +87,45 @@ advanceShipDrift(drift, 1, { left: 0, top: 0, right: 10, bottom: 10 });
 assert.deepEqual(drift.position, { x: 10, y: 10 });
 assert.deepEqual(drift.velocity, { x: 4, y: 6 }, 'drift keeps inertia at field edge');
 
+const { advancePositionKeeping } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/local-space-station-keeping.ts'
+);
+const moving = ship({ x: 100, y: 100 }, { x: 0, y: 0 });
+const driftVelocity = { x: -1.44, y: 3.12 };
+const hold = { x: 100, y: 100 };
+for (let frame = 0; frame < 120; frame++) {
+  hold.x += driftVelocity.x * 0.05;
+  hold.y += driftVelocity.y * 0.05;
+  const before = { ...moving.velocity };
+  advancePositionKeeping(moving, hold, 0.05, undefined, 8, 0.4, undefined, driftVelocity, 30);
+  assert(
+    Math.hypot(moving.velocity.x - before.x, moving.velocity.y - before.y) <=
+      30 * 0.4 * 1.35 * 0.05 + 1e-8,
+    'station keeping obeys the acceleration limit, including braking'
+  );
+}
+assert(
+  Math.hypot(moving.position.x - hold.x, moving.position.y - hold.y) < 1,
+  'work-position command follows a drifting body instead of losing work range'
+);
+const movingInFormation = ship({ x: 100, y: 100 }, driftVelocity);
+advancePositionKeeping(
+  movingInFormation,
+  movingInFormation.position,
+  0.05,
+  undefined,
+  8,
+  0.4,
+  undefined,
+  driftVelocity,
+  30
+);
+close(movingInFormation.velocity.x, driftVelocity.x, 'matched drift x');
+close(movingInFormation.velocity.y, driftVelocity.y, 'matched drift y');
+close(movingInFormation.longitudinalThrust, 0, 'matched drift needs no main thrust');
+close(movingInFormation.lateralThrust, 0, 'matched drift needs no RCS thrust');
+
 console.log(
   'PASS shared flight commands preserve RCS, boost ramp, tractor cap, stop and bounded drift'
 );

@@ -61,9 +61,7 @@ assert.deepEqual(
 const sharedProductionPaths = [
   'src/systems/npcs/npc-sector-combat-movement.ts',
   'src/systems/local-space/local-space-autopilot.ts',
-  'src/systems/local-space/local-space-mining-formation.ts',
   'src/systems/local-space/local-space-station-keeping.ts',
-  'src/systems/npcs/npc-mining-targets.ts',
 ];
 for (const relative of sharedProductionPaths) {
   const source = fs.readFileSync(path.join(root, relative), 'utf8');
@@ -84,6 +82,28 @@ const sharedTurningPaths = [
 for (const relative of sharedTurningPaths) {
   const source = fs.readFileSync(path.join(root, relative), 'utf8');
   assert(source.includes('turnShipTowardHeading'), `${relative} must use shared turning`);
+}
+
+// Work positioning must delegate to the common regulator, not issue a second velocity command.
+for (const relative of [
+  'src/systems/local-space/local-space-mining-formation.ts',
+  'src/systems/npcs/npc-mining-targets.ts',
+  'src/systems/salvage/salvage-work-navigation.ts',
+]) {
+  const source = fs.readFileSync(path.join(root, relative), 'utf8');
+  const parsed = ts.createSourceFile(relative, source, ts.ScriptTarget.Latest, true);
+  let holdCalls = 0;
+  let directCommands = 0;
+  function visit(node) {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+      if (node.expression.text === 'advancePositionKeeping') holdCalls++;
+      if (node.expression.text === 'applyShipVelocityCommand') directCommands++;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(parsed);
+  assert(holdCalls > 0, relative + ': missing common work-position controller');
+  assert.equal(directCommands, 0, relative + ': duplicate work-position controller');
 }
 
 for (const [file, delegate] of [

@@ -2472,3 +2472,8 @@ Gemeinsamer Schub, RCS, Paarimpuls und Geometriekern; reale Feldkontakte
 nutzen die Live-Posen. Zivile Ausflüge und Combat nutzen die gleiche
 Ankunftsregion. Arbeitsziel bleibt bei fehlender Route erhalten.
 Keine Änderung historischer Feature-IDs; vollständige Tests noch offen.
+
+- 2026-12-01 · PR #421, F02: Gemeinsame Positionshaltung von Mining und
+  Bergung mit Drift-Eingabe und begrenzter Beschleunigung. Keine Änderung
+  der Voidbound-Feature-IDs oder Arbeits-/Ertragsregeln. Verhaltensabnahme
+  und Restore-Regressionen stehen aus.
