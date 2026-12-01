@@ -190,6 +190,8 @@ async function run() {
     const before = await saveFromSystemMenu(page);
     assert.equal(before.snapshot.sections.player.profile.captainName, 'Reload Browser Tester');
     assert.equal(before.snapshot.sections.player.profile.shipName, 'Persistent Voyager');
+    const freight = before.snapshot.sections.player.society.freight;
+    assert(freight?.offers.length > 0, 'new career must generate actual freight offers');
     assert.equal(
       before.snapshot.sections.combat,
       null,
