@@ -1,5 +1,5 @@
 import { circleRouteLegClear } from '../../core/field-geometry';
-import { shipFlightBounds } from '../../core/ship-flight-physics';
+import { shipFlightBounds, type ShipFlightBounds } from '../../core/ship-flight-physics';
 import {
   fieldRouteTarget,
   type FieldRouteObstacle,
@@ -82,6 +82,13 @@ function predictRouteThreat(
   );
 }
 
+function boundedTacticalGoal(target: CombatPoint, bounds: ShipFlightBounds): CombatPoint {
+  return {
+    x: Math.max(bounds.left, Math.min(bounds.right, target.x)),
+    y: Math.max(bounds.top, Math.min(bounds.bottom, target.y)),
+  };
+}
+
 /** Combat supplies a tactical goal; the field router owns commitment and revalidation. */
 export function combatRouteHeading(
   ship: MutableCombatant,
@@ -92,6 +99,8 @@ export function combatRouteHeading(
 ): CombatPoint | null {
   const obstacles = [...routeObstacles(arena), ...extraObstacles];
   const fleeing = ship.tactic === 'flee';
+  const bounds = shipFlightBounds(arena.width, arena.height, arena.useFieldBounds ? 0 : EDGE_PADDING);
+  const goal = fleeing ? target : boundedTacticalGoal(target, bounds);
   const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
   const acceleration = Math.max(1, ship.setup.accelerationMetersPerSecond2 ?? 36);
   const predictionSeconds = Math.max(0.4, Math.min(3, speed / acceleration));
@@ -103,8 +112,8 @@ export function combatRouteHeading(
       y: rock.position.y + (rock.velocity?.y ?? 0) * predictionSeconds,
     };
     return (
-      !circleRouteLegClear(ship.position, target, rock.position, rock.radius + clearance) ||
-      !circleRouteLegClear(ship.position, target, center, rock.radius + clearance)
+      !circleRouteLegClear(ship.position, goal, rock.position, rock.radius + clearance) ||
+      !circleRouteLegClear(ship.position, goal, center, rock.radius + clearance)
     );
   });
   if (!fleeing && !blocked && !immediateThreat && (ship.asteroidRoute?.length ?? 0) <= 1) {
@@ -117,11 +126,11 @@ export function combatRouteHeading(
   const pose = routePose(ship, speed);
   const waypoint = fieldRouteTarget(
     pose,
-    target,
+    goal,
     obstacles,
     clearance,
     'grid',
-    shipFlightBounds(arena.width, arena.height, arena.useFieldBounds ? 0 : EDGE_PADDING),
+    bounds,
     {
       radius: fleeing ? COMBAT_EXIT_RADIUS : 0,
       predictionSeconds,
@@ -136,8 +145,8 @@ export function combatRouteHeading(
   if (
     !blocked &&
     ship.asteroidRoute?.length === 1 &&
-    waypoint.x === target.x &&
-    waypoint.y === target.y
+    waypoint.x === goal.x &&
+    waypoint.y === goal.y
   )
     return null;
   const dx = waypoint.x - ship.position.x;

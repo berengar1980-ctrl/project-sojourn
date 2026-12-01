@@ -170,20 +170,50 @@ function makeRoute(
   return [];
 }
 
+function insideRouteBounds(point: WorldPoint, bounds?: ShipFlightBounds): boolean {
+  if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return false;
+  if (!bounds) return true;
+  return (
+    point.x >= bounds.left &&
+    point.x <= bounds.right &&
+    point.y >= bounds.top &&
+    point.y <= bounds.bottom
+  );
+}
+
+/** A reversed order is not target drift: don't keep steering toward an obsolete leg. */
+function reversesRouteGoal(
+  position: WorldPoint,
+  previousGoal: WorldPoint,
+  nextGoal: WorldPoint
+): boolean {
+  return (
+    (previousGoal.x - position.x) * (nextGoal.x - position.x) +
+      (previousGoal.y - position.y) * (nextGoal.y - position.y) <
+    0
+  );
+}
+
 function refreshMovingRouteGoal(
   ship: RoutePose,
   target: WorldPoint,
   planning: readonly FieldRouteObstacle[],
   clearance: number,
-  goal: RouteGoalOptions
+  goal: RouteGoalOptions,
+  bounds?: ShipFlightBounds
 ): FieldRouteState | undefined {
   let saved = ship.routeState;
+  if (saved && reversesRouteGoal(ship.position, saved.target, target)) {
+    delete ship.routeState;
+    return undefined;
+  }
   // A moving target can update the final leg without discarding a valid detour.
   if (saved && routeGoalMoved(saved.target, target) && !goal.radius) {
     const last = saved.points.length - 1;
     const before = saved.index === last ? ship.position : saved.points[last - 1]!;
     if (
       last > 0 &&
+      insideRouteBounds(target, bounds) &&
       !trafficDestinationOccupied(target, planning, clearance) &&
       planning.every(
         (rock) =>
@@ -213,7 +243,7 @@ export function fieldRouteTarget(
   goal: RouteGoalOptions = {}
 ): WorldPoint | null {
   const planning = trafficPlanningObstacles(target, obstacles, clearance);
-  const saved = refreshMovingRouteGoal(ship, target, planning, clearance, goal);
+  const saved = refreshMovingRouteGoal(ship, target, planning, clearance, goal, bounds);
   const capture = routeWaypointCaptureRadius(ship.speed);
   if (saved) {
     while (
@@ -229,6 +259,8 @@ export function fieldRouteTarget(
     const waypoint = saved.points[saved.index];
     if (
       !waypoint ||
+      !insideRouteBounds(waypoint, bounds) ||
+      !insideRouteBounds(saved.points[saved.points.length - 1]!, bounds) ||
       routeGoalMoved(saved.target, target) ||
       planning.some(
         (rock) =>

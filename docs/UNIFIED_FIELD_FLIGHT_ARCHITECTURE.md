@@ -1679,3 +1679,23 @@ Branch-Differenz ab Tick 0 nur Längsschub. Weitere temporäre Diagnose
 trennt korrigierte Telemetrie von erster Gameplay-Divergenz und führt
 auch die vollständigen zwölf No-Obstacle-Bewegungsprüfungen aus.
 Keine Hashes geändert, vollständige Abnahme noch offen.
+
+Abnahmestand `3cf11b78`, CI `46751377567`: 35/37 gezielte Tests,
+alle F03-Kontakttests inkl. Spin-/Cache-Test, F02-Commands und
+Flugparität grün, Browser-Build/Save/Reload grün. Lint, Typecheck,
+Dependency-/Persistence-Gates in Diagnose ohne Fehler. Ein exakter
+Prettier-Hunk übernommen. Historische Replays: alle alten Hashes
+reproduzieren auf Main; sechs No-Obstacle-Läufe (fast vs slow,
+both front, je drei Seeds, je 1000 Ticks) sind gameplay-identisch
+nach Ausschluss der korrigierten Längs-/Querschub-Telemetrie; zwölf
+Bewegungsprüfungen in temporärer Diagnose bestanden. Front vs
+Broadside weicht erstmals bei Tick 72/195/72 ab; aktive
+Schildkontaktprognose als Ursache noch gesondert nachweisen.
+Kombinierte Replays: erstmals Tick 16 Gameplay-Abweichung in
+Angreifer-Route (bei Rückzug alter Umweg über x=1000,y=971, neues
+Ziel x=-77.6). Das ist kein zulässiges Rebaseline-Kriterium.
+Gemeinsamer Route-Lifecycle verwirft bei umgekehrtem Zielvektor
+alte Route und validiert aktualisierte Endpunkte gegen Bounds;
+Combat begrenzt nur taktische Ziele, nicht den sichtbaren Exit.
+Regressionsfall prüft alten Umweg, neuen Gegenkurs und Bounds in
+beiden Adaptern. Neue CI nötig, historische Hashes unverändert.

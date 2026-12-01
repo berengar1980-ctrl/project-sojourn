@@ -86,7 +86,8 @@ function salvagePlayerBinding(
     ship: options.ship,
     service,
     fixed: () => Boolean(options.isCombatActive?.()),
-    managedWreckId: options.sectorEvent?.type === 'distress-rescue' ? field.wrecks[0]?.id : undefined,
+    managedWreckId:
+      options.sectorEvent?.type === 'distress-rescue' ? field.wrecks[0]?.id : undefined,
   };
 }
 

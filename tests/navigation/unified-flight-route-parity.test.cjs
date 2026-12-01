@@ -172,3 +172,34 @@ assert.deepEqual(
   blockedTarget
 );
 console.log('PASS unified route geometry, dynamic escape repair and reachable exit regions');
+
+// A new order on the opposite side must discard the previous detour, even
+// when that old detour could geometrically connect to the new destination.
+const turning = {
+  ...combatShip,
+  position: { x: 200, y: 700 },
+  asteroidRoute: [],
+  asteroidRouteGoal: undefined,
+  asteroidRouteOrigin: undefined,
+};
+combatRouteHeading(turning, target, combatArena, 0.08);
+assert(turning.asteroidRoute.length > 1, 'initial order commits a rock detour');
+const reverse = combatRouteHeading(turning, { x: -300, y: 700 }, combatArena, 0.08);
+assert.equal(reverse, null, 'clear reverse course must not retain obsolete obstacle waypoint');
+assert.deepEqual(turning.asteroidRoute, [{ x: 0, y: 700 }]);
+assert.deepEqual(turning.asteroidRouteGoal, { x: 0, y: 700 }, 'tactical goal remains in bounds');
+
+const turningCivilian = { position: { x: 200, y: 700 }, speed: 0 };
+const limits = { left: 0, top: 0, right: 1200, bottom: 1400 };
+fieldRouteTarget(turningCivilian, target, [obstacle], 55, 'grid', limits);
+assert(turningCivilian.routeState.points.length > 2);
+assert.deepEqual(
+  fieldRouteTarget(turningCivilian, { x: 0, y: 700 }, [obstacle], 55, 'grid', limits),
+  { x: 0, y: 700 },
+  'same lifecycle replaces the civilian detour when the order reverses'
+);
+assert.equal(
+  fieldRouteTarget(turningCivilian, { x: -300, y: 700 }, [obstacle], 55, 'grid', limits),
+  null,
+  'moving-goal update cannot smuggle an out-of-field endpoint into the saved route'
+);

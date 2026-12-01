@@ -180,6 +180,10 @@ jobs:
                   first_physical([x for x in main_flight if x['label']==label and x['seed']==seed],
                                  [x for x in branch_flight if x['label']==label and x['seed']==seed],
                                  label+' '+str(seed))
+          for seed,frame in [(1001,72),(100,195),(101,72)]:
+              a=next(x for x in main_flight if x['label']=='front vs broadside' and x['seed']==seed and x['frame']==frame-1)
+              b=next(x for x in branch_flight if x['label']=='front vs broadside' and x['seed']==seed and x['frame']==frame-1)
+              print('BROAD PRIOR POSES',seed,json.dumps({label:{side:{k:x['snapshot'][side].get(k) for k in ['position','velocity','headingRadians','shieldHp','strategy','combatIntent']} for side in ['attacker','defender']} for label,x in [('main',a),('branch',b)]}),flush=True)
           def run_temp(path,old,new):
               p=cwd/pathlib.Path(path)
               t=p.with_name('.diagnostic-'+p.name)
