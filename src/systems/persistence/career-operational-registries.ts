@@ -281,7 +281,10 @@ function verifyRegistrations(values: readonly unknown[]): Set<string> {
   return registrations;
 }
 
-function verifyCharges(values: readonly unknown[], registrations: ReadonlySet<string>): void {
+function verifyCharges(
+  values: readonly unknown[],
+  registrations: ReadonlySet<string>
+): Set<string> {
   const ids = new Set<string>();
   const incidents = new Set<string>();
   for (const item of values) {
@@ -305,6 +308,7 @@ function verifyCharges(values: readonly unknown[], registrations: ReadonlySet<st
       incidents.add(item.incidentId);
     }
   }
+  return incidents;
 }
 
 function verifyWarrants(
@@ -329,7 +333,8 @@ function verifyWarrants(
 function verifyClaimTheftEvidence(
   value: unknown,
   registrations: ReadonlySet<string>,
-  sequence: number
+  sequence: number,
+  chargedIncidents: ReadonlySet<string>
 ): void {
   if (value === undefined) return;
   if (!Array.isArray(value)) throw new Error('Ungültige offene Diebstahlsbeweise.');
@@ -352,6 +357,7 @@ function verifyClaimTheftEvidence(
       !Number.isSafeInteger(number) ||
       number > sequence ||
       ids.has(id) ||
+      chargedIncidents.has(id) ||
       keys.has(key)
     )
       throw new Error('Doppelter oder ungültiger Diebstahlsvorfall.');
@@ -381,8 +387,8 @@ function verifyLegal(value: unknown): void {
     throw new Error('Ungültige Fahndungsakten.');
   }
   const registrations = verifyRegistrations(value.registrations);
-  verifyCharges(value.charges, registrations);
-  verifyClaimTheftEvidence(value.claimTheftEvidence, registrations, value.sequence);
+  const incidents = verifyCharges(value.charges, registrations);
+  verifyClaimTheftEvidence(value.claimTheftEvidence, registrations, value.sequence, incidents);
   verifyWarrants(value.warrants ?? [], value.custodies ?? [], registrations);
 }
 

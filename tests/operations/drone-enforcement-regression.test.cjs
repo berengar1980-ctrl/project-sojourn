@@ -165,3 +165,16 @@ assert.equal(
 const point = securityPirateApproach(drone.position, { x: 300, y: 100 });
 assert.deepEqual(point, { x: 175, y: 100 });
 console.log('PASS witnessed wreck theft accounting and free hostile pirate detection');
+
+const { claimOwnerScanRadius } = load('src/app/game-controller-claim-sensors.ts');
+const sensorOwner = {
+  id: 'sensor-owner',
+  shipId: 'salvage-100m-mk4',
+  job: 'salvager',
+  hullHp: 100,
+  installedComponents: { reactor: ['reactor1'], sensor: ['sensor1'] },
+};
+const sensorContext = { economy: { sectorNpcs: { npcs: [sensorOwner] } } };
+assert(claimOwnerScanRadius(sensorContext, sensorOwner.id) > 0);
+sensorOwner.installedComponents.sensor = [];
+assert.equal(claimOwnerScanRadius(sensorContext, sensorOwner.id), 0);

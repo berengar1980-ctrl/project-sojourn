@@ -4,10 +4,7 @@ import { ensureNpcInstalledComponents } from '../systems/npcs/npc-upgrade-servic
 import { longRangeScanRadius } from '../systems/scanning/scanner-service';
 
 /** Use installed sensors, power admission and the existing crew scan formula. */
-export function claimOwnerScanRadius(
-  context: ControllerRuntimeContext,
-  ownerId: string
-): number {
+export function claimOwnerScanRadius(context: ControllerRuntimeContext, ownerId: string): number {
   const npc = context.economy.sectorNpcs.npcs.find((entry) => entry.id === ownerId);
   if (ownerId !== 'player' && (!npc || npc.hullHp <= 0 || npc.travel)) return 0;
   const ship = npc ? getShipDefinition(npc.shipId) : context.state.activeShip;

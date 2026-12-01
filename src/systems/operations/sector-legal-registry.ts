@@ -161,7 +161,12 @@ export class SectorLegalRegistry {
     value: number
   ): void {
     const registration = this.registration(shipId);
-    if (!registration || registration.ownerId === creditorId || !Number.isFinite(value) || value <= 0)
+    if (
+      !registration ||
+      registration.ownerId === creditorId ||
+      !Number.isFinite(value) ||
+      value <= 0
+    )
       return;
     const identity = { fieldKey, targetId, shipId, creditorId };
     const key = evidenceKey(identity);
@@ -181,11 +186,7 @@ export class SectorLegalRegistry {
       .map((entry) => ({ ...entry }));
   }
 
-  confirmClaimTheftEvidence(
-    incidentId: string,
-    offense: string,
-    day: number
-  ): LegalCharge | null {
+  confirmClaimTheftEvidence(incidentId: string, offense: string, day: number): LegalCharge | null {
     for (const [key, evidence] of this.claimTheftEvidence) {
       if (evidence.incidentId !== incidentId) continue;
       const charge = this.reportClaimTheft(

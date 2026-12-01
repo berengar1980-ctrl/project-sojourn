@@ -108,11 +108,7 @@ function confirmVisibleWreckTheft(
   if (!droneSees && !ownerSees) return;
   const day = economy.situations.currentDay;
   const previouslyWanted = legal.isWanted(evidence.shipId);
-  const charge = legal.confirmClaimTheftEvidence(
-    evidence.incidentId,
-    'Unbefugte Wrackbergung',
-    day
-  );
+  const charge = legal.confirmClaimTheftEvidence(evidence.incidentId, 'Unbefugte Wrackbergung', day);
   if (!charge) return;
   context.systemLog.write(
     'KONZESSION > UNBEFUGTE BERGUNG ERKANNT: ' + evidence.targetId.toUpperCase()
@@ -150,8 +146,7 @@ function enforceNpcWreckClaim(
   const intruder = ships.find((ship) => ship.id === intruderId);
   if (!defender || !intruder || defender.fixed || intruder.fixed) return;
   const recovering = context.economy.sectorNpcs.npcs.some(
-    (npc) =>
-      (npc.id === defenderId || npc.id === intruderId) && (npc.combatRecoverySeconds ?? 0) > 0
+    (npc) => (npc.id === defenderId || npc.id === intruderId) && (npc.combatRecoverySeconds ?? 0) > 0
   );
   if (recovering) return;
   if (

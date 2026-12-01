@@ -1022,3 +1022,16 @@ erhalten. Ohne Sichtprüfung gibt es keine Forderung. Erst die Bestätigung
 erzeugt über `reportClaimTheft()` die bestehende Entschädigung und entfernt
 den offenen Beweis. Stabile Vorfall-IDs und die bestehende Rechtssequenz
 verhindern Doppelabrechnung. Keine zusätzliche Save-Sektion oder Version.
+
+Die lokale Szene und das Hintergrundfeld prüfen offene Vorfälle einmal pro
+Simulationssekunde gegen die aktuellen physischen Schiffskörper desselben
+Wrackfeldes und derselben Rumpfkennung. Die direkte Entnahme bleibt sofort
+prüfbar. Eigentümer verwenden die vorhandene Scanner-/Crew-Formel und
+Energie-/Modulprüfung; Wracks blockieren weiterhin die Sichtlinie.
+Verweigert ein NPC die Zahlung, wird die vorhandene Fahndungslogik genutzt.
+Ein sichtbarer NPC-Eigentümer oder eine Sicherheitsdrohne kann das bereits
+vorhandene native NPC-Gefecht mit aktuellen Positionen, Winkeln und Impulsen
+beginnen. Spieler-Eigentümer werden nicht automatisch in ein Gefecht gezwungen.
+Scan-Takt und Gefechts-Callbacks sind flüchtige Laufzeitdaten. Mining behält
+seinen bestehenden mengenbezogenen Beweis-Checkpoint; beide Berufe nutzen
+das gemeinsame Rechtsregister, die gleiche Entschädigung und NPC-Zahlungslogik.

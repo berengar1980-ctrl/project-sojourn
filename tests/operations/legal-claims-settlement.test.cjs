@@ -154,9 +154,18 @@ console.log(
   f.legal.recordClaimTheftEvidence(fieldKey, 'wreck-1', 'player-hull', 'player', 90);
   assert.equal(f.legal.debt('player-hull'), 0);
   assert.equal(f.legal.pendingClaimThefts('other-field').length, 0);
-  const restored = new SectorLegalRegistry();
-  assert(restored.restoreState(JSON.parse(JSON.stringify(f.legal.exportState()))));
+  const { stageCareerLegalAndClaims } = load(
+    'src/systems/persistence/career-operational-registries.ts'
+  );
+  const checkpoint = {
+    claims: new AsteroidClaimRegistry().exportState(),
+    legal: f.legal.exportState(),
+  };
+  const restored = stageCareerLegalAndClaims(JSON.parse(JSON.stringify(checkpoint))).legal;
   const [evidence] = restored.pendingClaimThefts(fieldKey);
+  const duplicate = structuredClone(checkpoint);
+  duplicate.legal.claimTheftEvidence.push({ ...evidence });
+  assert.throws(() => stageCareerLegalAndClaims(duplicate), /Diebstahlsvorfall/);
   assert.equal(evidence.value, 140);
   assert.equal(evidence.creditorId, 'miner');
   assert.equal(restored.confirmClaimTheftEvidence(evidence.incidentId, 'Bergung', 3).amount, 210);
