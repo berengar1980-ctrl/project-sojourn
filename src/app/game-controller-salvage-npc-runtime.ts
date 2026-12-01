@@ -1,3 +1,4 @@
+import type { WreckRecoveryArgs } from './game-controller-salvage-claims';
 import type { WreckClaimRegistry } from '../systems/operations/wreck-claim-registry';
 import { npcOperationalRoleAllowed } from '../systems/operations/ship-operation-permissions';
 import type { SalvageField } from '../core/salvage-types';
@@ -29,6 +30,7 @@ interface SalvageNpcRuntimeOptions {
   readonly isCombatActive?: () => boolean;
   readonly wreckClaims: WreckClaimRegistry;
   readonly getCurrentDay: () => number;
+  readonly onClaimRecovery?: (...args: WreckRecoveryArgs) => void;
 }
 
 interface SharedSalvageRuntime {
@@ -38,6 +40,7 @@ interface SharedSalvageRuntime {
       { ship: ShipDefinition; service: SalvageLocalSpaceService; fixed: () => boolean } | undefined;
     sceneTraffic: FieldTrafficSource | undefined;
     backgroundTraffic: FieldTrafficSource | undefined;
+    onClaimRecovery: SalvageNpcRuntimeOptions['onClaimRecovery'];
   };
 }
 
@@ -79,14 +82,16 @@ export function createNpcSalvageRuntime(
       : undefined;
   if (existing) {
     if (player) existing.binding.player = player;
+    if (options.onClaimRecovery) existing.binding.onClaimRecovery = options.onClaimRecovery;
     return existing.runtime;
   }
   const binding: SharedSalvageRuntime['binding'] = {
     player,
     sceneTraffic: undefined,
     backgroundTraffic: undefined,
+    onClaimRecovery: options.onClaimRecovery,
   };
-  const runtime = createNpcLocalSalvageService({
+  const runtime: NpcLocalSalvageService = createNpcLocalSalvageService({
     locationId: options.location.id,
     field,
     getTrafficObstacles: (id) => fieldTrafficObstacles(field, id),
@@ -100,15 +105,14 @@ export function createNpcSalvageRuntime(
           npcOperationalRoleAllowed(npc, 'salvage') && npc.workLocationId === options.location.id
       );
     },
-    canWorkWreck: (npc, wreck) => {
+    canWorkWreck: (_npc, wreck) => {
       if (wreck.boardingHostiles && !wreck.boardingCleared) return false;
-      const claim = options.wreckClaims.claim(field.id, wreck.id, options.getCurrentDay());
-      return !claim || claim.ownerId === npc.id;
+      return true;
     },
     registerWreck: (npc, wreck) => {
       if (wreck.combatWreckVariant) return true;
       const claim = options.wreckClaims.claim(field.id, wreck.id, options.getCurrentDay());
-      if (claim) return claim.ownerId === npc.id;
+      if (claim) return true;
       const result = options.wreckClaims.register(
         field,
         wreck,
@@ -119,6 +123,17 @@ export function createNpcSalvageRuntime(
       if (!result.ok) return false;
       npc.credits -= result.fee;
       return true;
+    },
+    onRecovered: (npc, wreck, value) => {
+      const claim = options.wreckClaims.claim(field.id, wreck.id, options.getCurrentDay());
+      if (!claim || claim.ownerId === npc.id) return;
+      const intruder = runtime.ships.find((ship) => ship.npcId === npc.id);
+      if (!intruder) return;
+      const ownerPosition =
+        claim.ownerId === 'player'
+          ? binding.player?.service.getSnapshot().ship.position
+          : runtime.ships.find((ship) => ship.npcId === claim.ownerId)?.position;
+      binding.onClaimRecovery?.(field, wreck.id, npc.id, value, intruder.position, ownerPosition);
     },
     recover: (npc, resourceId, requested, sourceId) =>
       options.npcEconomy.salvageLocal(npc, resourceId, requested, sourceId),

@@ -10,6 +10,7 @@ import type { PlayerEconomyState } from '../core/economy-types';
 import type { ShipDefinition } from '../core/ship-types';
 import type { SystemLogService } from '../core/system-log-types';
 import type { GameAudioService } from '../systems/audio/game-audio-service';
+import type { WreckRecoveryObserver } from './game-controller-salvage-claims';
 import type { WorldLocation, WorldPoint } from '../core/world-types';
 import type { SalvageEconomyService } from '../systems/economy/salvage-economy-service';
 import type { NpcEconomyService } from '../systems/economy/npc-economy-service';
@@ -60,7 +61,7 @@ export interface SalvageSceneOptions {
   readonly getFleet?: () => ParallelNativeDuelSnapshot | null;
   readonly getCombat?: () => StrategicCombatSnapshot | null;
   readonly resolveDrone?: (field: SalvageField) => AsteroidSecurityDrone;
-  readonly onUnauthorizedSalvage?: (field: SalvageField, wreckId: string) => void;
+  readonly onWreckRecovery?: WreckRecoveryObserver;
   readonly resolvePirateTraffic?: (field: SalvageField) => LocalPirateTraffic;
   readonly onFreighterExit?: (npc: SectorNpcState) => void;
   readonly getNpcCombats?: () => readonly StrategicCombatSnapshot[];

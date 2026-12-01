@@ -978,3 +978,27 @@ serialisiert noch für Routenplanung, Piraten-KI oder Ressourcen verwendet.
 Dynamische Wracks verändern den Nebelatlas nicht. Der Regressionstest prüft
 alle festen Orte mitsamt ihren Symbolrändern; die bestehende Gefahrengeometrie
 und der Spielstand bleiben unverändert.
+
+## Wrackkonzessionsdiebstahl und gemeinsame Rechtslogik (PR #417)
+
+**Keine Speicheränderung:** Das gemeinsame `SectorLegalRegistry.reportClaimTheft()`
+erzeugt bei bestätigtem Diebstahl die bereits persistierten LegalCharge-Einträge
+mit dem bestehenden Entschädigungsfaktor. Teilzahlungen, Gläubiger, Fahndung
+und Vorfall-IDs für Mining bleiben im unveränderten Rechtsregister-Checkpoint.
+Bergungsansprüche und verbleibende Wrackressourcen bleiben im bestehenden
+WreckClaimRegistry-Checkpoint; geborgene Materialien und Komponenten
+werden wie bisher in Spieler-/NPC-Fracht und Wirtschaft verbucht.
+
+Die Beobachter-Callbacks und Sensor-Sichtprüfung sind abgeleiteter
+Laufzeitzustand und werden beim Aufbau der Feldszene bzw. des Hintergrundfelds
+neu gebunden. Ungesehene Bergungsdiebstähle erhalten in diesem Teilschritt
+noch keinen nachträglichen Beweisdatensatz. Es gibt weder neue Domainmodule
+noch eine Schema- oder Versionsänderung.
+
+Der Bergungs-Collector ist ein zustandsloser Controller-Adapter; die
+Initialpositionen im FleetCombat bleiben flüchtige Testdaten. Der Drohnen-
+Regressionstest prüft tatsächliche Entnahmen, Sichtkontakt und NPC-Zahlungen.
+
+Der Roundtrip in `tests/operations/legal-claims-settlement.test.cjs` prüft,
+dass eine anteilig beglichene Bergungsforderung nach Wiederherstellung nur
+noch den offenen Betrag überträgt und alte Vorfall-IDs nicht erneut abrechnet.
