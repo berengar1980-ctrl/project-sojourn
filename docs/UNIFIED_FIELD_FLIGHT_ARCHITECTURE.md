@@ -1622,3 +1622,11 @@ Pose/Velocity bei identischen Paaren mit aktivem und leerem Schild.
 Historische Ramm-Schadensformel unverändert; aktiver Kontakt statt
 unsichtbarer Rumpfgrenze. Vollständige Ramm-/Replay-/Claims-Prüfung
 und CI weiterhin offen.
+
+CI `46749066556` am Head `c2574016`: Prettier meldete sieben
+Dateien; exakter generierter Patch übernommen. Temporäre Diagnose
+meldet keine Lint-/Typecheck-Fehler; die zwei historischen Replay-
+Assertions bleiben rot. Die gezielten bisherigen Tests ersetzen keine
+Vollabnahme. F03-Tests sind jetzt zusätzlich explizit in der temporären
+Fehlerdiagnostik enthalten, damit neue Kontaktregressionen auch bei
+frühen Gate-Fehlern sichtbar werden. Keine Referenz-Hashes geändert.

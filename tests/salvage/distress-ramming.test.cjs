@@ -12,26 +12,12 @@ const physics = loadStandaloneTypeScriptModule(
 );
 const initial = physics.createDistressRammingState();
 const player = { position: { x: 130, y: 100 }, velocity: { x: 600, y: 0 }, mass: 10000 };
-const impact = physics.advanceDistressRamming(
-  initial,
-  player,
-  { x: 182, y: 100 },
-  35,
-  30,
-  0.05
-);
+const impact = physics.advanceDistressRamming(initial, player, { x: 182, y: 100 }, 35, 30, 0.05);
 assert(impact.state.velocity.x > 0, 'collision must transfer momentum to the drifting vessel');
 assert(player.velocity.x < 600, 'the real player velocity receives the opposite impulse');
 assert.equal(impact.state.impactAge, 0, 'ramming starts a fresh shield effect');
 assert(impact.position.x > 182, 'the target must physically move from its starting position');
-const after = physics.advanceDistressRamming(
-  impact.state,
-  player,
-  impact.position,
-  35,
-  30,
-  0.05
-);
+const after = physics.advanceDistressRamming(impact.state, player, impact.position, 35, 30, 0.05);
 assert(after.position.x > impact.position.x, 'damaged vessel must continue to drift after impact');
 assert(after.state.impactAge > 0);
 assert(after.state.cooldown > 0, 'one collision must not trigger every frame');

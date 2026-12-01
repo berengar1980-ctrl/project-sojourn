@@ -36,8 +36,7 @@ function contactEnvelope(ship: ContactShip): OrientedContactEnvelope {
       : nominal
         ? Number(nominal[1])
         : 60;
-  const shield =
-    ship.hullShieldGeometry ??
+  const shield = ship.hullShieldGeometry ??
     ship.setup?.shieldGeometry ??
     (definition ? shipShieldGeometry(definition) : undefined) ?? {
       centerOffset: { x: 0, y: 0 },

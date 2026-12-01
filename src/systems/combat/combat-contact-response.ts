@@ -3,10 +3,7 @@ import { shipContact } from './combat-ship-contact-geometry';
 import { resolveTranslationalPairContact } from '../../core/contact-impulse';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
 import { getShipDefinition } from '../ships';
-import {
-  shipShieldGeometry,
-  SHIP_PAIR_CONTACT_SLOP,
-} from '../../core/ship-contact-geometry';
+import { shipShieldGeometry, SHIP_PAIR_CONTACT_SLOP } from '../../core/ship-contact-geometry';
 
 function combatShipMass(combatant: MutableCombatant): number {
   const definition = getShipDefinition(combatant.setup.shipId);

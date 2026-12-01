@@ -406,9 +406,7 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
       distressRepairing: false,
       activeSectorEvent: options.sectorEvent ?? null,
       distressRamming:
-        options.sectorEvent?.type === 'distress-rescue'
-          ? createDistressRammingState()
-          : null,
+        options.sectorEvent?.type === 'distress-rescue' ? createDistressRammingState() : null,
       distressTow:
         options.sectorEvent?.distressStage === 'towing' && field.wrecks[0]
           ? createDistressTowState(field.wrecks[0].position, field.wrecks[0].rotation)

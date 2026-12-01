@@ -5,10 +5,7 @@ import { directionalHullDamage } from './strategic-combat-damage';
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
 import { getShipDefinition } from '../ships';
-import {
-  shipPhysicalContactGeometry,
-  shipShieldGeometry,
-} from '../../core/ship-contact-geometry';
+import { shipPhysicalContactGeometry, shipShieldGeometry } from '../../core/ship-contact-geometry';
 
 export function resolveCombatAsteroidContacts(
   ship: MutableCombatant,

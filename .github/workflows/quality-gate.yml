@@ -67,6 +67,17 @@ jobs:
           npm run persistence:check
           for test in \
             tests/combat/shared-flight-commands.test.cjs \
+            tests/combat/combat-asteroid-shield-contact.test.cjs \
+            tests/combat/shared-asteroid-contact-parity.test.cjs \
+            tests/combat/combat-ship-contact-core.test.cjs \
+            tests/combat/combat-bystander-contacts.test.cjs \
+            tests/combat/field-contact-authority.test.cjs \
+            tests/combat/combat-ram-impact.test.cjs \
+            tests/local-space/ship-shield-collision.test.cjs \
+            tests/local-space/ship-obstacle-collision.test.cjs \
+            tests/local-space/asteroid-collision-bucket-parity.test.cjs \
+            tests/operations/security-drone-solid-contacts.test.cjs \
+            tests/salvage/distress-ramming.test.cjs \
             tests/combat/shared-flight-integrator-parity.test.cjs \
             tests/navigation/local-space-autopilot-route-following.test.cjs \
             tests/navigation/field-worker-gate.test.cjs \
