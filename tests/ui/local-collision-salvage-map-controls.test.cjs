@@ -30,10 +30,9 @@ assert(
 );
 assert(
   miningNpc.includes('resolveMinerCollisions(') &&
-    miningContacts.includes('resolveShipShieldObstacleCollisions') &&
-    miningContacts.includes('solidFieldRockObstacles(rocks)') &&
+    miningNpc.includes('solidFieldRockObstacles(') &&
     rockFootprint.includes('filter((rock) => rock.routeBlocking)') &&
-    miningContacts.includes('resolveShipFieldDebrisContacts') &&
+    miningContacts.includes('resolveShipFieldBodyContacts(body.ship, miner, rocks)') &&
     debrisContact.includes('resolveShieldCollisions('),
   'NPC miners must collide with local asteroids'
 );

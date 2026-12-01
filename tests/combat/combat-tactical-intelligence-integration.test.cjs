@@ -18,7 +18,10 @@ assert(
   'weapons move into effective range after enemy engine loss'
 );
 assert(
-  routing.includes("ship.tactic !== 'flee'") && routing.includes('immediateThreat &&'),
+  routing.includes("ship.tactic === 'flee'") &&
+    routing.includes('predictRouteThreat(ship, obstacles, clearance)') &&
+    routing.includes('radius: fleeing ? COMBAT_EXIT_RADIUS : 0') &&
+    routing.includes('fieldRouteTarget('),
   'ordinary combat dodges drifting rocks without overturning committed escape routes'
 );
 for (const metric of [

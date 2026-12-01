@@ -1262,3 +1262,18 @@ fehlen. Historische Nachweise oben sind keine Abnahme dieses Commits.
 Insbesondere bleiben historische Replay-, vollständige Szenario-, Crew-,
 System-, Save/Load- und Dichte-/Performance-Tests erforderlich. Keine
 Änderung der Save-Version. Kein Merge.
+
+### PR #421 – Integration nach #417, 01.12.2026
+
+Main `f66e26fa` wurde mit beiden Rechts-/Bergungsänderungen übernommen. Der
+CI-Stand `78de0d7d` bestand Format, Lint, Typecheck, Architektur, Persistenz
+und Browser-Restart, aber nur 404/420 Projekttests. Die fehlgeschlagenen
+Mining-/Verkehrsregressionen zeigen unter anderem einen Widerspruch zwischen
+48-m-Arbeitsabstand und 65-m-Reisemarge sowie nicht weitergereichte registrierte
+Feldgrenzen. Die Reparatur begrenzt die Anfahrt auf die Arbeitsmarge, erhält
+solide Körper und verwendet die registrierten Grenzen im gemeinsamen Autopilot.
+Die historische Cover-Priorität bleibt erhalten; reine Combat-Telemetrie wird
+nicht als neue physische Steuerung in den Replay eingeführt. Veraltete
+Quelltextwachen werden auf den tatsächlichen gemeinsamen Pfad umgestellt;
+die alten Replay-Hashes und dynamischen Erfolgskriterien bleiben unverändert.
+Die erneute Abnahme aller Modi steht aus.

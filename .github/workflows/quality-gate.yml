@@ -52,3 +52,39 @@ jobs:
         run: node tests/economy/npc-economy-longrun.test.cjs
       - name: Build production bundle
         run: npm run build
+      - name: Temporary full failure diagnostics (PR 421)
+        if: failure()
+        run: |
+          set +e
+          npm run format > /tmp/sojourn-format.log 2>&1
+          echo '--- EXACT FORMAT PATCH ---'
+          git diff --no-color -- src tests docs
+          echo '--- END FORMAT PATCH ---'
+          npm run format:check
+          npm run lint
+          npm run typecheck
+          npm run deps:check
+          npm run persistence:check
+          for test in \
+            tests/combat/combat-alpha-analysis-duration.test.cjs \
+            tests/combat/combat-asteroid-ai-impact-regression.test.cjs \
+            tests/combat/combat-broadside-obstacle-priority.test.cjs \
+            tests/combat/combat-combined-battle-replay.test.cjs \
+            tests/combat/combat-tactical-cover-parity.test.cjs \
+            tests/combat/combat-tactical-intelligence-integration.test.cjs \
+            tests/combat/combat-unified-flight-replay.test.cjs \
+            tests/local-space/corsair-routing-combat-ui-parity.test.cjs \
+            tests/local-space/npc-miner-debris-contact.test.cjs \
+            tests/local-space/npc-mining-traffic.test.cjs \
+            tests/navigation/field-traffic-stress.test.cjs \
+            tests/navigation/local-exit-gate.test.cjs \
+            tests/navigation/unified-flight-route-parity.test.cjs \
+            tests/npcs/local-pirate-ship-contacts.test.cjs \
+            tests/operations/asteroid-field-world.test.cjs \
+            tests/salvage/salvage-local-space-loop.test.cjs \
+            tests/ui/local-collision-salvage-map-controls.test.cjs; do
+            echo "=== TEST $test ==="
+            node "$test"
+            echo "=== EXIT $? $test ==="
+          done
+          exit 1

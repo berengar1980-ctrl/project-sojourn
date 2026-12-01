@@ -150,4 +150,25 @@ assert.deepEqual(
   civilianRunner.routeState.points.slice(civilianRunner.routeState.index),
   regionRunner.asteroidRoute
 );
+// A failed search is throttled even if the obstacle disappears on the next tick.
+const retrying = { position: start, speed: 0 };
+const blockedTarget = obstacle.position;
+assert.equal(
+  fieldRouteTarget(retrying, blockedTarget, [obstacle], 55, 'grid', undefined, {
+    deltaSeconds: 0.1,
+  }),
+  null
+);
+assert.equal(
+  fieldRouteTarget(retrying, blockedTarget, [], 55, 'grid', undefined, {
+    deltaSeconds: 0.1,
+  }),
+  null
+);
+assert.deepEqual(
+  fieldRouteTarget(retrying, blockedTarget, [], 55, 'grid', undefined, {
+    deltaSeconds: 0.65,
+  }),
+  blockedTarget
+);
 console.log('PASS unified route geometry, dynamic escape repair and reachable exit regions');
