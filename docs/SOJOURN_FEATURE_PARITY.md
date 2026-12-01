@@ -88,6 +88,8 @@ Automatisiert wird das durch `scripts/check-feature-parity.cjs` und `tests/quali
 
 ## Review-Log (PR #311: Märkte; PR #312: Ressourcen-Pools; keine Statusänderung)
 
+- 2026-12-01 · PR #419 – Sichtbarkeit von Frachtaufträgen: **keine Statusänderung** der 241 Voidbound-Feature-IDs. Review der schiffsrollenbezogenen Auftragsansicht, Weltereignisse, Notrufklassifikation und Sternkartenmarkierungen: Der Frachter öffnet den Frachtbereich direkt, zeigt Angebotszahlen und priorisiert Notsignale sowie lokale Angebote; Abholorte und aktive Lieferziele werden aus dem vorhandenen Freight-Checkpoint abgeleitet. Keine Änderung der Warenbilanz, Auftragsregeln, NPC-Logik oder des Save-Schemas. Regressionstests prüfen die Angebotserzeugung an realen Sektormärkten, die Auftragsanzeige und die Relevanz von Frachtnotrufen; der Browser-Neustarttest prüft reale Angebote in neuer Karriere. Die bestehende Voidbound-Paritätsbewertung bleibt unverändert.
+
 - 2026-11-30 · PR #420 – Gefahrennebel an festen Locations: `map.curated_progression_regions` und `map.player_relative_danger_overlay` geprüft; **keine Statusänderung** der 241 Voidbound-Feature-IDs. Die rein visuelle Korrektur nutzt die bestehende organische Nebeldichte und die feste Gefahrenstufe sowie Symbolgröße sämtlicher 56 Orte. Weiche Übergänge und Farbpalette bleiben erhalten. Die feste Gefahrengeometrie, Routenplanung, NPC-Logik, Wirtschaftsmechanik und Career-Save-Daten bleiben unverändert. Der Regressionstest prüft die Farbe an allen festen Orten einschließlich ihrer Symbolränder. Beide Paritäts-IDs bleiben teilweise umgesetzt.
 
 - PR #417 CI-Korrektur: Formatierung und Callback-Typen bereinigt; verbleibende zwei Formatabweichungen korrigiert; keine Statusänderung.
