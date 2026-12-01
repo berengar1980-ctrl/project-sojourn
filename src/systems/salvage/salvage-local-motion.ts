@@ -2,7 +2,7 @@ import type { LocalShipState } from '../../core/local-space-types';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { SalvageField, SalvageLocalPhase } from '../../core/salvage-types';
 import type { ShipHardpoints } from '../../core/ship-types';
-import type { ShipFlightPerformance } from '../../core/ship-flight-physics';
+import { brakeShip, shipFlightBounds, type ShipFlightPerformance } from '../../core/ship-flight-physics';
 import type { WorldPoint } from '../../core/world-types';
 import type { EconomyResourceId } from '../../core/economy-types';
 import { resetAutopilotMotion } from '../local-space/local-space-autopilot';
@@ -50,7 +50,12 @@ export function advanceSalvageLocalMotion(
   performance: ShipFlightPerformance | undefined,
   combatOwnsBodies: boolean
 ): void {
-  if (!combatOwnsBodies) advanceSalvageContainerDrift(field, deltaSeconds);
+  if (!combatOwnsBodies) {
+    advanceSalvageContainerDrift(field, deltaSeconds);
+    if (phase === 'idle') {
+      brakeShip(ship, deltaSeconds, performance, shipFlightBounds(field.width, field.height));
+    }
+  }
   advanceSalvageFieldWorkPosition(
     phase,
     workTargetId,

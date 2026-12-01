@@ -2,7 +2,7 @@ import type { LocalShipState } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import { routeWaypointCaptureRadius, routeWaypointPassed } from '../../core/field-geometry';
 import {
-  applyShipVelocityCommand,
+  brakeShip,
   applySteeredShipThrust,
   flightAngleDelta,
   turnShipTowardHeading,
@@ -20,12 +20,13 @@ import {
   trafficEscapeWaypoint,
 } from '../navigation/field-traffic-priority';
 import { distance, heading } from './local-space-motion';
-import { clearLocalShipVelocity } from './local-space-ship-velocity';
 
 const MAX_TURN_RATE = 1.15;
 const REVERSE_CORRECTION_DISTANCE = 120;
 const REVERSE_HEADING_THRESHOLD = Math.PI * 0.58;
 const MAX_REVERSE_SPEED = 18;
+const ARRIVAL_POSITION_TOLERANCE = 0.5;
+const ARRIVAL_SPEED_TOLERANCE = 0.1;
 
 export interface RouteAdvanceResult {
   readonly nextIndex: number;
@@ -34,10 +35,11 @@ export interface RouteAdvanceResult {
 
 export function resetAutopilotMotion(ship: LocalShipState): void {
   endTrafficLeg(ship);
-  clearLocalShipVelocity(ship);
+  // Reset the order and indicators, not the physical velocity.
   ship.turnRateRadiansPerSecond = 0;
   ship.angularThrust = 0;
   ship.lateralThrust = 0;
+  ship.longitudinalThrust = 0;
 }
 
 function canReverseToFinalWaypoint(
@@ -70,31 +72,37 @@ function advanceReverseCorrection(
   performance?: ShipFlightPerformance,
   bounds?: ShipFlightBounds
 ): void {
-  ensurePhysicalShipVelocity(ship);
-  const reverseSpeed = Math.min(
-    MAX_REVERSE_SPEED,
-    cruiseSpeed * 0.24,
-    Math.max(5, remainingDistance * 0.72)
+  const reverseSpeed = Math.min(MAX_REVERSE_SPEED, cruiseSpeed * 0.24);
+  const targetSpeed = terminalApproachSpeed(
+    reverseSpeed,
+    remainingDistance,
+    performance?.accelerationMetersPerSecond2 ?? 30,
+    deltaSeconds
   );
   const direction = heading(ship.position, waypoint);
-  const dx = waypoint.x - ship.position.x;
-  const dy = waypoint.y - ship.position.y;
-  const range = Math.max(0.001, Math.hypot(dx, dy));
-  const forwardX = Math.cos(ship.headingRadians);
-  const forwardY = Math.sin(ship.headingRadians);
-  ship.longitudinalThrust = -Math.min(1, reverseSpeed / Math.max(1, cruiseSpeed));
-  ship.lateralThrust = Math.max(-1, Math.min(1, (forwardX * dy - forwardY * dx) / range));
-  applyShipVelocityCommand(ship, {
-    direction: { x: Math.cos(direction), y: Math.sin(direction) },
-    targetSpeed: reverseSpeed,
+  ship.turnRateRadiansPerSecond = 0;
+  ship.angularThrust = 0;
+  applySteeredShipThrust(ship, {
+    headingError: 0,
+    referenceSpeed: cruiseSpeed,
+    translation: { x: Math.cos(direction), y: Math.sin(direction) },
+    translationMultiplier: 1,
+    targetSpeed,
     acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
     deltaSeconds,
     ...(performance ? { maxSpeed: performance.combatSpeed } : {}),
     ...(bounds ? { bounds } : {}),
   });
-  ship.turnRateRadiansPerSecond = 0;
-  ship.angularThrust = 0;
-  ship.lateralThrust = 0;
+}
+
+function terminalApproachSpeed(
+  cruiseSpeed: number,
+  range: number,
+  acceleration: number,
+  dt: number
+): number {
+  if (range <= ARRIVAL_POSITION_TOLERANCE) return 0;
+  return Math.min(cruiseSpeed, Math.sqrt(2 * acceleration * range), range / Math.max(dt, 0.001));
 }
 
 interface AutopilotTraffic {
@@ -151,14 +159,7 @@ export function advanceAutopilotRoute(
 ): RouteAdvanceResult {
   if (!route.length) {
     ensurePhysicalShipVelocity(ship);
-    applyShipVelocityCommand(ship, {
-      direction: { x: 0, y: 0 },
-      targetSpeed: 0,
-      acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
-      deltaSeconds,
-      ...(performance ? { maxSpeed: performance.combatSpeed } : {}),
-      ...(bounds ? { bounds } : {}),
-    });
+    brakeShip(ship, deltaSeconds, performance, bounds);
     return { nextIndex: index, completed: false };
   }
   if (index >= route.length) return { nextIndex: index, completed: true };
@@ -167,7 +168,7 @@ export function advanceAutopilotRoute(
   const start = { ...ship.position };
   const escape = autopilotEscape(ship, route[route.length - 1]!, traffic);
   if (escape === null) {
-    clearLocalShipVelocity(ship);
+    brakeShip(ship, deltaSeconds, performance, bounds);
     noteTrafficProgress(ship, deltaSeconds, true);
     return { nextIndex: index, completed: false };
   }
@@ -175,32 +176,30 @@ export function advanceAutopilotRoute(
   const remainingDistance = distance(ship.position, waypoint);
   const finalWaypoint = !escape && index === route.length - 1;
 
+  const trial = traffic ? copyFlightPose(ship) : ship;
   advanceRouteMotion(
-    ship,
+    trial,
     waypoint,
     cruiseSpeed,
     deltaSeconds,
     remainingDistance,
-    finalWaypoint,
-    brakeAtFinalWaypoint,
+    finalWaypoint || Boolean(escape),
+    brakeAtFinalWaypoint || Boolean(escape),
     allowReverseCorrection,
     turnRateMultiplier,
     performance,
     bounds
   );
 
-  const arrivalDistance = finalWaypoint && brakeAtFinalWaypoint ? 2 : 1;
   const arrived = routeWaypointReached(
-    ship,
+    trial,
     route,
     index,
     waypoint,
     cruiseSpeed,
-    arrivalDistance,
     finalWaypoint,
     escape
   );
-  const next = arrived && (finalWaypoint || escape) ? waypoint : ship.position;
   const intendedNext = intendedRouteStep(
     start,
     waypoint,
@@ -210,15 +209,17 @@ export function advanceAutopilotRoute(
   );
   if (
     traffic &&
-    rejectAutopilotTrafficStep(ship, start, next, intendedNext, deltaSeconds, traffic)
+    !autopilotTrafficStepClear(ship, start, trial.position, intendedNext, deltaSeconds, traffic)
   ) {
+    brakeShip(ship, deltaSeconds, performance, bounds);
+    noteTrafficProgress(ship, deltaSeconds, true);
     return { nextIndex: index, completed: false };
   }
+  if (traffic) commitFlightPose(ship, trial);
   return finishRouteProgress(
     ship,
     route,
     index,
-    waypoint,
     arrived,
     finalWaypoint,
     escape,
@@ -279,7 +280,6 @@ function routeWaypointReached(
   index: number,
   waypoint: WorldPoint,
   cruiseSpeed: number,
-  arrivalDistance: number,
   finalWaypoint: boolean,
   escape: WorldPoint | null | undefined
 ): boolean {
@@ -292,8 +292,8 @@ function routeWaypointReached(
     );
   }
   return (
-    distance(ship.position, waypoint) <= arrivalDistance &&
-    Math.hypot(ship.velocity.x, ship.velocity.y) <= 2
+    distance(ship.position, waypoint) <= ARRIVAL_POSITION_TOLERANCE &&
+    Math.hypot(ship.velocity.x, ship.velocity.y) <= ARRIVAL_SPEED_TOLERANCE
   );
 }
 
@@ -301,7 +301,6 @@ function finishRouteProgress(
   ship: LocalShipState,
   route: readonly WorldPoint[],
   index: number,
-  waypoint: WorldPoint,
   arrived: boolean,
   finalWaypoint: boolean,
   escape: WorldPoint | null | undefined,
@@ -311,15 +310,30 @@ function finishRouteProgress(
   if (traffic) noteTrafficProgress(ship, deltaSeconds, false);
   if (!arrived) return { nextIndex: index, completed: false };
   if (!finalWaypoint && !escape) return { nextIndex: index + 1, completed: false };
-  ship.position = { ...waypoint };
-  clearLocalShipVelocity(ship);
   if (escape) return { nextIndex: index, completed: false };
   const nextIndex = index + 1;
   if (nextIndex >= route.length && traffic?.manageLeg !== false) endTrafficLeg(ship);
   return { nextIndex, completed: nextIndex >= route.length };
 }
 
-function rejectAutopilotTrafficStep(
+function copyFlightPose(ship: LocalShipState): LocalShipState {
+  return { ...ship, position: { ...ship.position }, velocity: { ...ship.velocity } };
+}
+
+/** Commit one previously integrated, collision-checked step. */
+function commitFlightPose(ship: LocalShipState, trial: LocalShipState): void {
+  Object.assign(ship, {
+    position: trial.position,
+    velocity: trial.velocity,
+    headingRadians: trial.headingRadians,
+    angularThrust: trial.angularThrust,
+    turnRateRadiansPerSecond: trial.turnRateRadiansPerSecond,
+    lateralThrust: trial.lateralThrust,
+    longitudinalThrust: trial.longitudinalThrust,
+  });
+}
+
+function autopilotTrafficStepClear(
   ship: LocalShipState,
   start: WorldPoint,
   next: WorldPoint,
@@ -327,14 +341,10 @@ function rejectAutopilotTrafficStep(
   deltaSeconds: number,
   traffic: AutopilotTraffic
 ): boolean {
-  const clear =
+  return (
     trafficStepClear(start, next, deltaSeconds, traffic.obstacles, traffic.clearance, ship) &&
-    trafficStepClear(start, intendedNext, deltaSeconds, traffic.obstacles, traffic.clearance, ship);
-  if (clear) return false;
-  ship.position = start;
-  clearLocalShipVelocity(ship);
-  noteTrafficProgress(ship, deltaSeconds, true);
-  return true;
+    trafficStepClear(start, intendedNext, deltaSeconds, traffic.obstacles, traffic.clearance, ship)
+  );
 }
 
 function advanceForwardRoute(
@@ -359,14 +369,11 @@ function advanceForwardRoute(
 
   const desiredSpeed =
     brakeAtFinalWaypoint && finalWaypoint
-      ? Math.min(
+      ? terminalApproachSpeed(
           cruiseSpeed,
-          Math.sqrt(
-            2 *
-              (performance?.accelerationMetersPerSecond2 ?? 30) *
-              (remainingTurn > 0.35 ? 0.4 : 1) *
-              Math.max(0, remainingDistance)
-          )
+          remainingDistance,
+          (performance?.accelerationMetersPerSecond2 ?? 30) * (remainingTurn > 0.35 ? 0.4 : 1),
+          deltaSeconds
         )
       : cruiseSpeed;
   const dx = waypoint.x - ship.position.x;
@@ -397,21 +404,10 @@ export function faceAutopilotTarget(
 ): boolean {
   const desiredHeading = heading(ship.position, target);
   const turnRate = performance?.turnRateRadiansPerSecond ?? MAX_TURN_RATE * turnRateMultiplier;
-  turnShipTowardHeading(ship, desiredHeading, turnRate, deltaSeconds);
-  ship.lateralThrust = 0;
-  const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
-  applyShipVelocityCommand(ship, {
-    direction: { x: 0, y: 0 },
-    targetSpeed: 0,
-    acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
-    deltaSeconds,
-    maxSpeed: speed,
-    ...(bounds ? { bounds } : {}),
-  });
-
-  if (Math.abs(flightAngleDelta(ship.headingRadians, desiredHeading)) > 0.04) return false;
-  ship.headingRadians = desiredHeading;
-  ship.turnRateRadiansPerSecond = 0;
-  ship.angularThrust = 0;
-  return true;
+  const remaining = turnShipTowardHeading(ship, desiredHeading, turnRate, deltaSeconds);
+  brakeShip(ship, deltaSeconds, performance, bounds);
+  return (
+    Math.abs(remaining) <= 0.04 &&
+    Math.hypot(ship.velocity.x, ship.velocity.y) <= ARRIVAL_SPEED_TOLERANCE
+  );
 }

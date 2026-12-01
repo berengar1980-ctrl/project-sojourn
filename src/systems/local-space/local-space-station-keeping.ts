@@ -93,7 +93,6 @@ export function resetIdleStationKeeping(
   ship: LocalShipState
 ): void {
   state.targetHeading = ship.headingRadians;
-  setLocalShipComponents(ship, localShipForwardSpeed(ship), localShipLateralSpeed(ship) * 0.35);
   state.angularVelocity *= 0.35;
   state.disturbanceTimer = Math.max(1.2, state.disturbanceTimer);
 }

@@ -60,7 +60,6 @@ assert.deepEqual(
 
 const sharedProductionPaths = [
   'src/systems/npcs/npc-sector-combat-movement.ts',
-  'src/systems/local-space/local-space-autopilot.ts',
   'src/systems/local-space/local-space-station-keeping.ts',
 ];
 for (const relative of sharedProductionPaths) {
@@ -114,4 +113,23 @@ for (const [file, delegate] of [
   assert(fs.readFileSync(path.join(root, file), 'utf8').includes(delegate), file);
 }
 
+const autopilotPath = 'src/systems/local-space/local-space-autopilot.ts';
+const autopilotSource = fs.readFileSync(path.join(root, autopilotPath), 'utf8');
+const autopilotAst = ts.createSourceFile(autopilotPath, autopilotSource, ts.ScriptTarget.Latest, true);
+const forbiddenRouteWrites = [];
+function checkRouteWrites(node) {
+  if (ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment) {
+    if (/^ship\.(?:position|velocity)(?:\.(?:x|y))?$/.test(node.left.getText(autopilotAst))) {
+      forbiddenRouteWrites.push(node.getText(autopilotAst));
+    }
+  }
+  if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+    if (['clearLocalShipVelocity', 'applyShipVelocityCommand'].includes(node.expression.text)) {
+      forbiddenRouteWrites.push(node.getText(autopilotAst));
+    }
+  }
+  ts.forEachChild(node, checkRouteWrites);
+}
+checkRouteWrites(autopilotAst);
+assert.deepEqual(forbiddenRouteWrites, [], 'route policy must not teleport or reset inertia');
 console.log('PASS shared flight boundary: no secondary ship integrators or turn implementations');

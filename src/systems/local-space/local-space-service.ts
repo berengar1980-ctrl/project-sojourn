@@ -20,11 +20,8 @@ import { faceAutopilotTarget, resetAutopilotMotion } from './local-space-autopil
 import { integrateAsteroids } from './local-space-physics';
 import { calculateMiningImpact } from './mining-impact';
 import {
-  localShipForwardSpeed,
-  localShipLateralSpeed,
   localShipVelocity,
   ensureLocalShipPhysicalState,
-  setLocalShipComponents,
   setLocalShipVelocity,
 } from './local-space-ship-velocity';
 import { hasMineableDeposits } from './mining-chunk-service';
@@ -368,11 +365,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.miningHoldOffset = null;
     this.stationKeepingPosition = { ...this.instance.ship.position };
     resetIdleStationKeeping(this.idleStationKeeping, this.instance.ship);
-    setLocalShipComponents(
-      this.instance.ship,
-      localShipForwardSpeed(this.instance.ship) * 0.25,
-      localShipLateralSpeed(this.instance.ship) * 0.35
-    );
   }
 
   private updateManualNavigation(deltaSeconds: number): void {
@@ -419,6 +411,10 @@ class LocalSpaceRuntime implements LocalSpaceService {
     );
     this.approachRoute = reviewed.route;
     this.approachIndex = reviewed.index;
+    if (this.approachRoute.length && this.approachIndex >= this.approachRoute.length) {
+      this.finishApproachFacing(deltaSeconds, asteroid);
+      return;
+    }
     const result = this.hazards.advanceRoute(
       this.instance.ship,
       this.approachRoute,
@@ -432,7 +428,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
       this.options.flightPerformance
     );
     this.approachIndex = result.nextIndex;
-    if (result.completed) this.finishApproachFacing(deltaSeconds, asteroid);
   }
 
   private finishApproachFacing(deltaSeconds: number, asteroid: LocalAsteroid): void {

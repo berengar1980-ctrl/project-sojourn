@@ -134,6 +134,7 @@ export interface SteeredShipThrustCommand extends Omit<
   /** Error before turning, identical for combat and work orders. */
   readonly headingError: number;
   readonly translation?: WorldPoint;
+  readonly translationMultiplier?: number;
   readonly referenceSpeed: number;
   /** Keep legacy telemetry ownership without changing the physical thrust command. */
   readonly recordControls?: boolean;
@@ -147,6 +148,7 @@ export function applySteeredShipThrust(
   const {
     headingError,
     translation,
+    translationMultiplier = 0.4,
     referenceSpeed,
     recordControls = true,
     ...velocityCommand
@@ -170,7 +172,26 @@ export function applySteeredShipThrust(
     ...velocityCommand,
     direction,
     targetSpeed,
-    ...(translation ? { rcsMultiplier: 0.4 } : {}),
+    ...(translation ? { rcsMultiplier: translationMultiplier } : {}),
+  });
+}
+
+/** A stop is a normal velocity command, not a reset of the physical pose. */
+export function brakeShip(
+  ship: PhysicalShipState,
+  deltaSeconds: number,
+  performance?: ShipFlightPerformance,
+  bounds?: ShipFlightBounds
+): void {
+  applySteeredShipThrust(ship, {
+    headingError: 0,
+    referenceSpeed: performance?.combatSpeed ?? 120,
+    translation: { x: 0, y: 0 },
+    translationMultiplier: 1,
+    targetSpeed: 0,
+    acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
+    deltaSeconds,
+    ...(bounds ? { bounds } : {}),
   });
 }
 

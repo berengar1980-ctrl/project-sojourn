@@ -5,7 +5,7 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const { advanceAutopilotRoute } = loadStandaloneTypeScriptModule(
+const { advanceAutopilotRoute, resetAutopilotMotion } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/local-space/local-space-autopilot.ts'
 );
@@ -50,6 +50,7 @@ let completed = false;
 
 for (let frame = 0; frame < 300; frame += 1) {
   const previousIndex = index;
+  const before = { ...ship.position };
   const result = advanceAutopilotRoute(
     ship,
     route,
@@ -62,6 +63,8 @@ for (let frame = 0; frame < 300; frame += 1) {
     undefined,
     flightPerformance
   );
+  assert(Math.abs(ship.position.x - before.x - ship.velocity.x * 0.1) < 1e-8);
+  assert(Math.abs(ship.position.y - before.y - ship.velocity.y * 0.1) < 1e-8);
   index = result.nextIndex;
   if (previousIndex === 1 && index === 2) intermediateSpeed = ship.speed;
   if (result.completed) {
@@ -86,7 +89,11 @@ for (let frame = 0; frame < 300; frame += 1) {
   if (workerCompleted) break;
 }
 assert(workerCompleted, 'NPC work routes must use the same fly-through recovery as the player');
-assert.deepEqual(worker.position, route[2]);
+assert(
+  Math.hypot(worker.position.x - route[2].x, worker.position.y - route[2].y) <= 0.5,
+  'physical final stop within half a meter without snapping to a waypoint'
+);
+assert(Math.hypot(worker.velocity.x, worker.velocity.y) <= 0.1);
 
 const blockedShip = {
   position: { x: 200, y: 200 },
@@ -94,9 +101,21 @@ const blockedShip = {
   headingRadians: 0,
   speed: 20,
 };
+resetAutopilotMotion(blockedShip);
+assert.deepEqual(blockedShip.velocity, { x: 20, y: 0 }, 'new order keeps inertia');
 const blockedResult = advanceAutopilotRoute(blockedShip, [], 0, 100, 0.1, true);
 assert.equal(blockedResult.completed, false, 'no safe route is not arrival');
 assert(blockedShip.velocity.x < 20, 'a blocked route applies braking instead of mining');
+assert(blockedShip.velocity.x > 0, 'braking is acceleration limited');
+const beforeYield = { ...blockedShip.position };
+const beforeYieldSpeed = blockedShip.velocity.x;
+const yieldResult = advanceAutopilotRoute(
+  blockedShip, [{ x: 500, y: 200 }], 0, 100, 0.1, true, false, 1,
+  { obstacles: [{ id: 'solid', position: { x: 212, y: 200 }, radius: 5 }], clearance: 10 }
+);
+assert.equal(yieldResult.completed, false);
+assert(blockedShip.velocity.x > 0 && blockedShip.velocity.x < beforeYieldSpeed);
+assert(Math.abs(blockedShip.position.x - beforeYield.x - blockedShip.velocity.x * 0.1) < 1e-8);
 
 const target = {
   id: 'unreachable-rock',

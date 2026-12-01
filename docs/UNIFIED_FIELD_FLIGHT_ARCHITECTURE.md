@@ -1412,3 +1412,23 @@ dieselbe rein fachliche Scanfortschrittsfunktion ohne Velocity-Schreibzugriff;
 auch der redundante Reset beim Mining-Anflugende entfällt. Scanzeit,
 Ressourcen und Ereignisse bleiben unverändert. Der neue Test schützt den
 Live-Vektor. Vollständige F02-Abnahme weiterhin ausstehend; keine Freigabe.
+
+### F02 – Stop, Rückwärtsfahrt und physische Zielankunft
+
+Fortsetzung ab `f10d2a98`. Quality Gate `46734702688` erreichte
+414/420 Tests; Browser-Restart bestand. Neu aufgetretene Befunde:
+Mining-Formationsanzeige und Field-Worker-Gate. Bergungsfortsetzung und
+Modulgrößenprüfung bestehen wieder. Bestehende Replay-, Hintergrund-Mining-
+und Restore-Befunde bleiben offen.
+
+Rückwärtskorrektur delegiert an den gemeinsamen Schubregler mit expliziter
+Translationsstärke. Leere Routen, blockierte Schritte, Zielausrichtung und
+Idle in Bergung verwenden den gemeinsamen Bremsbefehl. Auftragswechsel
+löschen nicht mehr den Geschwindigkeitsvektor. Der Verkehrspfad prüft einen
+isolierten Integrationsvorschlag vor dem Commit; bei Verwerfen wird genau
+ein begrenzter Bremsbefehl integriert. Unvermeidbare Kontakte bleiben
+Aufgabe des Kontaktlösers. Zielankunft ist eine physische Toleranz (0,5 m,
+0,1 m/s), kein Positions-Snap. Mining richtet erst im Folgetick aus statt
+im Ankunftstick nochmals zu integrieren. Der AST-Guard und der dynamische
+Routentest prüfen diese Regeln. Implementiert, unverifiziert; F02 bleibt
+offen. Keine neue persistierte Variable.
