@@ -249,11 +249,10 @@ export function createControllerStarModel(
         sensorModifier,
         saleFeeRate
       );
-  const worldEvents = foreignSystem
-    ? []
-    : readWorldEventReport(economy, world.id + '|' + economy.situations.currentDay, () =>
-        controllerWorldEvents(economy, world, npcShips)
-      );
+  const eventKey = world.id + '|' + economy.situations.currentDay + '|' + ship.role;
+  const buildEvents = () =>
+    controllerWorldEvents(economy, world, npcShips, ship.role === 'freighter');
+  const worldEvents = foreignSystem ? [] : readWorldEventReport(economy, eventKey, buildEvents);
   return {
     ...createStarMapViewModel(
       world,

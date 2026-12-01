@@ -35,6 +35,13 @@ export interface CareerFleetWorldPose {
   readonly playerPosition?: WorldPoint;
 }
 
+export interface AmbushContact {
+  readonly position: WorldPoint;
+  readonly headingRadians: number;
+  readonly targetId: string;
+  readonly speed?: number;
+}
+
 export interface CareerFleetEncounter {
   readonly fleet: ParallelNativeDuels;
   readonly combat: StrategicCombatService;
@@ -53,7 +60,8 @@ export interface CareerFleetEncounter {
     position: WorldPoint,
     npcs: readonly SectorNpcState[],
     npcPosition: (npc: SectorNpcState) => WorldPoint,
-    onJoin?: (npc: SectorNpcState) => void
+    onJoin?: (npc: SectorNpcState) => void,
+    ambushContacts?: ReadonlyMap<string, AmbushContact>
   ): void;
   tick(deltaSeconds: number): void;
 }
@@ -318,7 +326,7 @@ function createSectorFleetEncounter(
     },
     // Reinforcements use the same campaign sensory, hostility and actor ownership rules.
     // eslint-disable-next-line complexity
-    joinNearby(position, npcs, npcPosition, onJoin) {
+    joinNearby(position, npcs, npcPosition, onJoin, ambushContacts) {
       if (fleet.isFinished()) return;
       const opponents = [...new Set(activeActors())].filter(
         (actor) => actor.hullHp > 0 && !fleet.hasEscaped(actor.setup.id)
@@ -338,21 +346,27 @@ function createSectorFleetEncounter(
           !(kind.role === 'npc' && kind.civilianRole === 'patrol')
         )
           continue;
+        const ambush = ambushContacts?.get(npc.id);
         const localWitness = arena && worldPose?.fieldWitness;
-        if (!arena && worldPose?.fieldOwnsContact?.(npc)) continue;
+        if (!ambush && !arena && worldPose?.fieldOwnsContact?.(npc)) continue;
         // Field pirates already pursue prey. The sector's aggression threshold
         // governs starting a hunt, not joining a fight they physically reach.
         if (
           kind.role !== 'drone' &&
-          !(localWitness && kind.role === 'pirate') &&
+          !((localWitness || ambush) && kind.role === 'pirate') &&
           !npcMayInitiateAttack(npc)
         )
           continue;
         conflict.include(kind);
-        const witness = localWitness ? nearbyContact(npc, opponents, localWitness) : null;
+        const witness =
+          ambush ?? (localWitness ? nearbyContact(npc, opponents, localWitness) : null);
         if (localWitness && !witness) continue;
         const spot = witness?.position ?? npcPosition(npc);
-        if (!localWitness && Math.hypot(spot.x - position.x, spot.y - position.y) > CONTACT_RANGE)
+        if (
+          !ambush &&
+          !localWitness &&
+          Math.hypot(spot.x - position.x, spot.y - position.y) > CONTACT_RANGE
+        )
           continue;
         // A nearby patrol or drone can now observe the already ongoing attack.
         conflict.recordAttack({
@@ -362,7 +376,8 @@ function createSectorFleetEncounter(
         });
         const hostiles = opponents.filter((actor) => conflict.isHostile(npc.id, actor.setup.id));
         if (!hostiles.length) continue;
-        const contact = localWitness ? nearbyContact(npc, hostiles, localWitness) : null;
+        const contact =
+          ambush ?? (localWitness ? nearbyContact(npc, hostiles, localWitness) : null);
         if (localWitness && !contact) continue;
         const setup = npcCombatant(npc);
         if (!setup) continue;

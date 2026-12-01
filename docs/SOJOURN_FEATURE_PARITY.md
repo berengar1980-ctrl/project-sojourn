@@ -88,6 +88,8 @@ Automatisiert wird das durch `scripts/check-feature-parity.cjs` und `tests/quali
 
 ## Review-Log (PR #311: Märkte; PR #312: Ressourcen-Pools; keine Statusänderung)
 
+- 2026-11-30 · PR #420 – Gefahrennebel an festen Locations: `map.curated_progression_regions` und `map.player_relative_danger_overlay` geprüft; **keine Statusänderung** der 241 Voidbound-Feature-IDs. Die rein visuelle Korrektur nutzt die bestehende organische Nebeldichte und die feste Gefahrenstufe sowie Symbolgröße sämtlicher 56 Orte. Weiche Übergänge und Farbpalette bleiben erhalten. Die feste Gefahrengeometrie, Routenplanung, NPC-Logik, Wirtschaftsmechanik und Career-Save-Daten bleiben unverändert. Der Regressionstest prüft die Farbe an allen festen Orten einschließlich ihrer Symbolränder. Beide Paritäts-IDs bleiben teilweise umgesetzt.
+
 - PR #417 CI-Korrektur: Formatierung und Callback-Typen bereinigt; verbleibende zwei Formatabweichungen korrigiert; keine Statusänderung.
 
 - Wrackkonzessionen: physischer Fremdzugriff für Spieler und NPCs möglich; nur tatsächlich geborgene Materialien bzw. Komponenten erzeugen bei Sichtkontakt eine wertabhängige Forderung. Gemeinsames Rechtsregister, Entschädigungsfaktor und NPC-Zahlungs-/Fahndungslogik wie Mining. Kein neues Save-Schema. Die nachträgliche Beweisführung außerhalb des Sichtkontakts bleibt ein separater Schritt; keine pauschale Statusänderung der 241 Voidbound-IDs.
@@ -2425,3 +2427,11 @@ Rückverbindung sichtbar und wird bei Änderungen der Kampfgruppe neu geprüft.
 Kampagne und FleetCombat verwenden dafür dieselbe Combat-Codebasis und
 Zielauswahl für strategische, Asteroiden- und Wrackfeldkarten; es entsteht kein
 neuer gespeicherter Karrierefortschritt.
+
+### Frachter-Frachtaufträge
+
+Sojourn-spezifische Aufträge übertragen vorhandene Waren zwischen Markt oder
+NPC-Fracht und Spielerfracht, liefern am Zielmarkt ab und werten Veylan/Mercator
+über das bestehende Rufregister. Teilverkauf der reservierten Auftragsmenge ist
+irreversibler Diebstahl. Kein zusätzlicher Ressourcenpool und keine Änderung
+historischer Voidbound-Paritätswerte.

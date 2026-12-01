@@ -15,6 +15,10 @@ import {
   type FactionReputationService,
   type FactionReputationSnapshot,
 } from '../reputation/faction-reputation-service';
+import {
+  stageFreightCheckpoint,
+  type FreightCheckpoint,
+} from '../operations/freight-contract-checkpoint';
 import { cloneCareerJson } from './career-save-contract';
 
 export interface CareerPlayerSocietyCheckpoint {
@@ -22,12 +26,14 @@ export interface CareerPlayerSocietyCheckpoint {
   readonly charter: TradeCharterId | null;
   readonly smuggling: SmugglingState;
   readonly reputation: FactionReputationSnapshot;
+  readonly freight?: FreightCheckpoint;
 }
 
 export interface StagedCareerPlayerSociety {
   readonly charter: TradeCharterService;
   readonly smuggling: SmugglingService;
   readonly reputation: FactionReputationService;
+  readonly freight?: FreightCheckpoint;
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -84,6 +90,24 @@ function validSmuggling(value: unknown, shipIds: ReadonlySet<string>): boolean {
   );
 }
 
+function migrateHouseReputation(
+  value: unknown,
+  factionIds: readonly string[]
+): FactionReputationSnapshot {
+  if (!record(value) || !record(value.scores)) return value as FactionReputationSnapshot;
+  const scores = { ...value.scores };
+  if (
+    factionIds.includes('veylan') &&
+    factionIds.includes('mercator') &&
+    !Object.hasOwn(scores, 'veylan') &&
+    !Object.hasOwn(scores, 'mercator')
+  ) {
+    scores.veylan = 0;
+    scores.mercator = 0;
+  }
+  return { scores } as FactionReputationSnapshot;
+}
+
 export function stageCareerPlayerSociety(
   candidate: unknown,
   player: PlayerEconomyState,
@@ -106,9 +130,11 @@ export function stageCareerPlayerSociety(
   Object.assign(smuggling.state, saved.smuggling as SmugglingState);
   const reputation = createFactionReputationService(
     factionIds,
-    saved.reputation as FactionReputationSnapshot
+    migrateHouseReputation(saved.reputation, factionIds)
   );
-  return { charter, smuggling, reputation };
+  const freight =
+    saved.freight === undefined ? undefined : stageFreightCheckpoint(saved.freight, player);
+  return { charter, smuggling, reputation, ...(freight && { freight }) };
 }
 
 export function captureCareerPlayerSociety(
@@ -119,5 +145,6 @@ export function captureCareerPlayerSociety(
     charter: state.charter.active,
     smuggling: state.smuggling.state,
     reputation: state.reputation.snapshot(),
+    ...(state.freight && { freight: state.freight }),
   });
 }

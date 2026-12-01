@@ -1,3 +1,4 @@
+import { freightManagedNpc } from '../systems/operations/freight-contract-service';
 import type { DistressActionResult, SalvageField } from '../core/salvage-types';
 import { HIDDEN_HOLD_INTEL_DAY } from '../systems/economy/smuggling-service';
 import { narrowsSector } from '../data/maps/narrows-sector';
@@ -179,6 +180,7 @@ export function advanceEconomyDay(context: ControllerRuntimeContext): void {
           npc.pirate &&
           npc.hullHp > 0 &&
           !economy.blockades.assigned(npc.id) &&
+          !freightManagedNpc(economy.trade.player, npc.id) &&
           !economy.sectorNpcs.isTravelling(npc) &&
           npc.locationId !== target.id &&
           !fields.some((field) => field.id === npc.locationId)
