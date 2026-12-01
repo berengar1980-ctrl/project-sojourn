@@ -189,7 +189,8 @@ export class TopdownMapRenderer {
         height,
         this.model.width,
         this.model.height,
-        this.model.defaultDangerLevel ?? 0
+        this.model.defaultDangerLevel ?? 0,
+        this.model.defaultDangerLevel === 3 ? this.model.fixedLocations : undefined
       )
     );
     if (this.dangerOverlayVisible)
