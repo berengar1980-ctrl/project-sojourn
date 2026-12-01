@@ -57,3 +57,15 @@ for (const ship of roster.filter((entry) => entry.group === 'pirates-yellow')) {
   assert.notEqual(presets.campaignCombatPreset(ship.draft.campaignNpcId).pirateClass, 'marauder');
 }
 console.log('PASS campaign combat presets are identical in PvP and FleetCombat');
+
+const { createCombatant } = load('src/systems/combat/strategic-combat-geometry.ts');
+const damagedNpc = presets.campaignCombatPreset(presets.campaignCombatPresets()[0].id);
+const healthy = npcCombatant(damagedNpc);
+damagedNpc.hullHp = Math.max(1, Math.floor(healthy.hullHp * 0.4));
+const damaged = npcCombatant(damagedNpc);
+assert.equal(damaged.hullMaxHp, healthy.hullMaxHp, 'damage cannot shrink the hull definition');
+assert.equal(damaged.hullHp, damagedNpc.hullHp);
+const actor = createCombatant(damaged, 'attacker', { width: 1800, height: 1200 });
+assert.equal(actor.hullMaxHp, healthy.hullMaxHp);
+assert.equal(actor.hullHp, damagedNpc.hullHp);
+assert.equal(actor.subsystems.maximum, healthy.hullMaxHp);

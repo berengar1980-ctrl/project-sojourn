@@ -134,11 +134,27 @@ for (const setupFile of [
   assert(source.includes(shared), setupFile + ' uses shared weapon slot mapping');
   assert(source.includes('combatWeaponMounts'), setupFile + ' uses shared mount geometry');
 }
-const motion = read('src/systems/combat/combat-asteroid-motion.ts');
-assert(
-  motion.includes('if (obstacle.id !== body.id) continue'),
-  'moving asteroid blockers must stay synchronized with physical bodies'
+const { advanceCombatAsteroids } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/combat-asteroid-motion.ts'
 );
+const movingRock = {
+  id: 'moving-rock',
+  kind: 'resource',
+  position: { x: 700, y: 600 },
+  velocity: { x: 25, y: -10 },
+  radius: 40,
+  rotation: 0,
+};
+const movingBlocker = { id: movingRock.id, position: { ...movingRock.position }, radius: 40 };
+const otherBlocker = { id: 'other', position: { x: 900, y: 900 }, radius: 50 };
+advanceCombatAsteroids(
+  { width: 1800, height: 1200, asteroids: [movingRock], obstacles: [movingBlocker, otherBlocker] },
+  0.08
+);
+assert.notDeepEqual(movingRock.position, { x: 700, y: 600 });
+assert.deepEqual(movingBlocker.position, movingRock.position, 'moving blocker follows its body');
+assert.deepEqual(otherBlocker.position, { x: 900, y: 900 }, 'unrelated blocker is untouched');
 const combatCamera = read('src/ui/combat/combat-camera.ts');
 assert(
   combatCamera.includes('Math.max(1, Math.min(4.6,'),
@@ -159,3 +175,40 @@ assert(
   'campaign and duel must share the native 1vs1 simulator through FleetCombat'
 );
 console.log('PASS campaign/duel shared simulator and preserved combat entry motion');
+
+const { resolveShipRuntimeSetup } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/ships/ship-runtime.ts'
+);
+const { resolveShipCombatProfile } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/ships/ship-combat-profile.ts'
+);
+const { getShipDefinition, getShipComponent, defaultInstalledShipComponents } =
+  loadStandaloneTypeScriptModule(root, 'src/systems/ships/index.ts');
+const { createPlayerCombatant } = loadStandaloneTypeScriptModule(
+  root,
+  'src/app/game-controller-combat.ts'
+);
+const hull = getShipDefinition('patrol-60m-variant-01');
+assert(hull);
+const installed = {
+  ...defaultInstalledShipComponents(hull),
+  tractor: ['tractor1'],
+  mine: ['mine-ion-1'],
+};
+assert(getShipComponent('tractor', 'tractor1'));
+assert(getShipComponent('mine', 'mine-ion-1'));
+const runtime = resolveShipRuntimeSetup(hull, { installed });
+assert.deepEqual(runtime.installed.tractor, installed.tractor);
+assert.deepEqual(runtime.installed.mine, installed.mine);
+const profile = resolveShipCombatProfile(hull, runtime.installed, runtime.stationSkills);
+const player = createPlayerCombatant(hull, { installed });
+assert.equal(player.hullHp, runtime.hullMaxHp);
+assert.equal(player.shieldHp, runtime.shieldMaxHp);
+assert.equal(profile.hullMaxHp, runtime.hullMaxHp);
+assert.equal(profile.shieldMaxHp, runtime.shieldMaxHp);
+assert.equal(player.tractorRangeMeters, profile.tractorRangeMeters);
+assert.deepEqual(player.power, profile.power);
+assert.equal(player.mines.length, 3, 'installed campaign mine rack is not lost by runtime filtering');
+assert(player.mines.every((mine) => mine.id === 'mine-ion-1'));

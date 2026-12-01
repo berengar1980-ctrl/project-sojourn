@@ -1795,3 +1795,44 @@ beheben. F04 ist der nächste Implementierungsschritt. Vollständiges
 Projektgate auf dem Folgecommit noch ausstehend; finale Abnahme und
 Kampfvergleich erfolgen gemäß Phasenentscheidung nach F08. Die
 Abnahme-Checkboxen bleiben bis dahin offen. Keine Merge-Freigabe.
+
+### F06/F08 – gezielter Abschlussblock, 02.12.2026
+
+Nutzer hat F06 und F08 vor F04/F05/F07 priorisiert. Vollständiges
+Gate `46761118675` auf `5030dc85`: Prettier, Lint, Typecheck,
+Dependencies und Persistence bestanden, 411/420 Tests grün. Browser
+Restart `46761118849` grün. Konkrete F06/F08-Befunde:
+
+- F06: `ship-runtime.ts` filterte gültige Mine-/Traktor-Komponenten
+  aus dem Kampagnen-Loadout, obwohl PvP sie berücksichtigt. Beide
+  Komponententypen erhalten; Tierprüfung bleibt unverändert. Gemeinsame
+  Maximalwerte von Hülle und Schild in vorhandenem `ship-stats.ts`
+  statt doppelter identischer Formel in Runtime und Combat-Profil.
+  Beschädigter NPC übergibt neben Rest-HP die kanonische Maximalhülle.
+  Keine neue Balanceformel; bestehende Rack-Stückzahlen bleiben
+  unverändert. Test nutzt reale Loadouts, die tatsächlichen Profil-
+  Aufrufer und den nativen Combat-Konstruktor.
+- F08: die beiden alten Rendering-Quelltextassertions erwarteten
+  entfernte Geschwindigkeits-Ersatzglows und alte Renderer-Methoden.
+  Produktionsadapter mit aufgezeichneten Exhaust-/Glow-/RCS-Calls
+  getestet: ziviler NPC, Spieler und Kampf mit identischem Schub,
+  beide Hardpoint-Layer, Boost, Drift und Gegenschub. Bestehende
+  Beam-, Sprite- und Effektprüfungen bleiben. Idle-Vertrag folgt dem
+  gemeinsamen Störungsregler, dessen dynamischer Test bereits grün war.
+- F06/F07-Grenze: Feld-World-Law-Fixtures lieferten unvollständige
+  LocalSpaceSnapshots ohne den vorgeschriebenen Shield-State.
+  Fixtures enthalten nun aktiven und leeren Schild; kein stiller
+  Produktionsfallback, kein neuer State-Owner. Player-Combat-Condition
+  wird bereits durch servicedPlayerCombatant übernommen.
+- F03/F07-Nachweis: bewegte Blocker dynamisch mit dem tatsächlichen
+  Integrator geprüft statt altem if/continue-String. GC-87-Debris-Test
+  prüft den realen, reziprok verschobenen Drone/Rock-Abstand und
+  Gegenimpuls statt der alten starren Drone-Position.
+
+Andere bekannte rote Tests: `combat-ram-approach-replay` (F05),
+`combat-visible-collider` (F03/F07 physische vs visuelle Radien),
+`career-field-world-session` und `career-local-miner-checkpoint`
+(F07 Restore/Fixture). Diese bleiben konkrete Arbeitspunkte, kein
+erneutes pauschales F02/F03-Audit. F06/F08-Korrekturblock integriert,
+CI für die neuen Änderungen steht aus. Keine historischen Replay-
+Hashes geändert, kein Merge. Kein lokaler Checkout verfügbar.

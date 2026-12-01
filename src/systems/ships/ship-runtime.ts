@@ -8,8 +8,6 @@ import type { ShipComponentType } from '../../data/ships/ship-component-catalog'
 import {
   calculateShipEnergy,
   componentCargoBonus,
-  componentHullBonus,
-  componentShieldBonus,
   getShipComponent,
   sensorRangeMultiplier,
   type InstalledShipComponents,
@@ -21,7 +19,7 @@ import {
   type ShipMiningSetup,
 } from './ship-mining-capability';
 import { resolveShipSalvageSetup, type ShipSalvageSetup } from './ship-salvage-capability';
-import { resolveShipGameplayStats, shipHullMaxHp, shipShieldMaxHp } from './ship-stats';
+import { resolveShipDurability, resolveShipGameplayStats } from './ship-stats';
 import {
   calculateStationSkill,
   type ShipCrewMember,
@@ -36,6 +34,8 @@ const COMPONENT_TYPES: readonly ShipComponentType[] = [
   'armor',
   'sensor',
   'weapon',
+  'mine',
+  'tractor',
   'cargo',
   'mining',
   'salvage',
@@ -152,14 +152,7 @@ export function resolveShipRuntimeSetup(
           effects.logistics.cargoCapacityMultiplier
       )
     ),
-    hullMaxHp: shipHullMaxHp(ship, componentHullBonus(installed)),
-    shieldMaxHp: Math.max(
-      1,
-      Math.round(
-        (shipShieldMaxHp(ship) + componentShieldBonus(installed)) *
-          effects.engineering.shieldStrengthMultiplier
-      )
-    ),
+    ...resolveShipDurability(ship, installed, effects.engineering.shieldStrengthMultiplier),
     shieldModifier: ship.sprite.hardpoints.shield.modifier,
     scanAvailable,
     sensorModifier: scanAvailable ? sensorRangeMultiplier(installed) : 0,

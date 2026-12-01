@@ -69,6 +69,7 @@ export function npcCombatant(npc: SectorNpcState): StrategicCombatantSetup | nul
         }
       : createCombatShieldGeometry(ship.sprite.hardpoints, ship.nominalLengthMeters),
     hullHp: Math.max(1, Math.min(profile.hullMaxHp, npc.hullHp)),
+    hullMaxHp: profile.hullMaxHp,
     ...(armor ? { armor } : {}),
     weapons: equippedWeapons.map((entry) => entry.component),
     weaponMounts: combatWeaponMounts(ship, equippedWeapons),
