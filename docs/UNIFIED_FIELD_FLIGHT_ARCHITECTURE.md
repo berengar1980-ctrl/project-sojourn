@@ -99,6 +99,29 @@ integriert; Paar-/Phasenbesitz verhindert doppelte Kontakte und Schäden.
 - Kein Merge ohne ausdrückliche Freigabe und grüne erforderliche Prüfungen
   des tatsächlichen PR-Heads. Keine falsche Fertigmeldung.
 
+## Verbindliche Phasenentscheidung – 01.12.2026
+
+Nutzerentscheidung: Erst die gemeinsame Architektur vollständig umsetzen,
+dann den vereinheitlichten Branch einfrieren und unter identischen
+Ausgangsbedingungen gegen Main vergleichen. Kampfsimulation ist dynamisch;
+abweichende historische Gefechtsverläufe sind zulässig, wenn fachlich
+begründet. Keine parallelen Implementierungen zurückholen. Die
+Referenzhierarchie bleibt 1vs1 → FleetCombat → Kampagne. Echte Defekte
+und funktionale Regressionen bleiben zu beheben.
+
+Implementierungsabschluss und endgültige Abnahme sind getrennt. Nach
+geschlossenen Implementierungsarbeiten mit belegten zielgerichteten Tests
+zum nächsten Paket wechseln. Keine wiederholten generischen Paketaudits.
+Der abschließende Gesamt-Audit und Main-Vergleich finden einmal nach
+F01–F08 statt. Die bisherigen Checkboxen dokumentieren die endgültige
+Abnahme, nicht den Beginn des nächsten Pakets. Historische Replay-Hashes
+werden unverändert aufbewahrt. Nur im Architektur-PR #421 werden die
+exakten Hashabweichungen vorübergehend protokolliert statt als Fehler
+gewertet; alle übrigen Assertions einschließlich Determinismus,
+gültiger Physik, Bewegungsqualität und Missionsregressionen bleiben
+verbindlich. Standard-/Main-Tests sind weiterhin strikt. Vor Abschluss
+der Vergleichsphase die temporäre Ausnahme entfernen. Kein Merge vorher.
+
 ## Arbeitspakete und verbindliche Abnahme-Checkliste
 
 Die Paket-IDs sind stabil. Der Status steht je Paket in der Checkliste.
@@ -458,8 +481,10 @@ beginnen oder unvollständige Migrationen als fertig zu behandeln.
 5. **Separater Gesamtaudit:** Nach der Implementierung einen eigenen
    Review-Durchgang über Inventar, Quellcode, verbliebene Alternativpfade
    und Testabdeckung durchführen. Jede Abweichung einem konkreten
-   Arbeitspunkt zuordnen. Erst nach diesem Audit und grünen erforderlichen
-   Prüfungen des aktuellen PR-Stands darf ein Paket abgenommen werden.
+   Arbeitspunkt zuordnen. Dieser Gesamtaudit erfolgt nach F01–F08; erst
+   danach und mit grünen erforderlichen Prüfungen des finalen PR-Stands
+   erfolgt die endgültige Abnahme. Er blockiert nicht den Wechsel zum
+   nächsten Implementierungspaket.
 6. **Dauerhafter Abschlussnachweis:** Status unterscheiden:
    offen, implementiert (unverifiziert), integriert, verifiziert,
    abgenommen. Die sechs Nachweisschlüssel unten bleiben verpflichtend;
@@ -1699,3 +1724,52 @@ alte Route und validiert aktualisierte Endpunkte gegen Bounds;
 Combat begrenzt nur taktische Ziele, nicht den sichtbaren Exit.
 Regressionsfall prüft alten Umweg, neuen Gegenkurs und Bounds in
 beiden Adaptern. Neue CI nötig, historische Hashes unverändert.
+
+### Übergabe nach Phasenentscheidung, 01.12.2026
+
+Basis Main `64211ddb`, geprüfter Head `a05733ac`, CI `46754981167`:
+35/37 gezielte Tests grün. Alle gezielten F02-/F03-Physiktests und
+die Zielumkehr-/Bounds-Regression grün; Browser-Build und echter
+Save/Reload `46754981153` grün. Zwei historische Hash-Assertions
+rot, Prettier-Hunk übernommen. Erste Gameplay-Abweichung der
+kombinierten Replays jetzt Tick 57 (vorher Tick 16), Front/Broadside
+Tick 72/195/72; sechs 1000-Tick-Läufe identisch bis auf Schubtelemetrie.
+Zwölf Bewegungsqualitätsprüfungen im Diagnose-Replay bestanden.
+Historische Hashes bleiben unverändert.
+
+F02: Implementierung der gemeinsamen Befehle, Profile, Boost-/Traktor-
+Modifikatoren, Schub-/RCS-Telemetrie und Arbeitspositionierung ist
+umgesetzt und durch die genannten Produktionspfadtests belegt.
+Letzter konkreter Befund: GC-87 wartete bei fehlender Route 1,5 s
+ohne physische Integration. Die Wartephase verwendet jetzt den
+gemeinsamen Brake-Command; neuer Regressionstest vergleicht den
+echten Drone-Tick mit dem Core. Nachweis der neuen Änderung per CI.
+Kein automatischer ziviler Boost-Auftrag erfunden: Auftragspolitik
+F04/F05, dauerhafter System-/Ladezustand und Schadensübergang F06/F07.
+Keine weiteren pauschalen F02-Implementierungsaufträge.
+
+F03: Gemeinsamer Impuls-/Trennungskern, Kontaktmasse, tangentiale
+Geschwindigkeit, Rotations-/Wrackzustand, aktive Geometrie, feste
+Hindernisse, Rammen, Ketten- und Doppelkontakte sind implementiert
+und die gezielten Kontaktregressionen grün. Keine weitere bekannte
+separate physische Impulsformel zu migrieren. Verbleibende
+Besitzfrage: ein Actor/Körper pro Tick, ziviler/Combat-Übergang,
+bewegte echte Gegenkörper statt kinematischer Route-Proxies und
+Schild-/Hüllenzustandsübergabe sind konkret F07/F06 zugeordnet,
+nicht ein unbestimmter erneuter F03-Audit. Aktive Schildkontur
+gegenüber historischer Hull-only-Schiffskollision ist eine
+dokumentierte Gameplay-Änderung für den späteren Main-Vergleich.
+Keine ungeprüfte Rückkehr zu einer parallelen Geometrie.
+
+Implementierungsstatus: F02/F03 auf Abschlussstand, F02-Drohnenfix
+noch ohne neue CI; nächste Implementierung F04. Endabnahme-Checkboxen
+bleiben bis zum vereinbarten Gesamtvergleich offen; das ist keine
+erneute F02/F03-Aufgabenliste. Konkrete neue Fehler beheben, nicht
+wieder von vorne beginnen. F04 erhält auch die Präzisionsanflug-
+Assertion: 0,5 m Restdistanz und 0,1 m/s Restgeschwindigkeit statt
+erzwungenem Positions-Snap. F07 erhält den früher konkret beobachteten
+Restore-Befund bei entfernten Asteroiden
+(`career-field-world-session.test.cjs`), keine verdeckte Ausnahme.
+Die Architekturphase protokolliert Replay-Digests mit unveränderten
+Referenzwerten, hält Determinismus und sämtliche Verhaltensassertions
+aktiv und lässt das vollständige Projektgate laufen.

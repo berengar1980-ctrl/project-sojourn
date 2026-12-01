@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const { compareHistoricalReplay } = require('./historical-replay-reference.cjs');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const { createStrategicCombatService } = loadStandaloneTypeScriptModule(
@@ -126,7 +127,11 @@ for (const seed of [7, 19, 1337]) {
   const first = simulate(seed);
   const repeat = simulate(seed);
   assert.deepEqual(first, repeat, 'combined weapons/mines/obstacles reproduce for seed ' + seed);
-  assert.equal(first.digest, reference.get(seed), 'pre-integration 1vs1 replay for seed ' + seed);
+  compareHistoricalReplay(
+    'pre-integration 1vs1 replay for seed ' + seed,
+    first.digest,
+    reference.get(seed)
+  );
   assert(first.trace.length > 20, 'battle simulation advances beyond opening exchanges');
 }
 console.log('PASS multi-seed combined weapons, minefield and asteroid simulation');

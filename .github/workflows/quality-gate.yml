@@ -43,6 +43,10 @@ jobs:
       - name: Check Career persistence architecture
         run: npm run persistence:check
       - name: Run all project tests
+        env:
+          # Temporary architecture-phase exception authorized for PR 421 only.
+          # Remove before final combat quality acceptance; main is always strict.
+          SOJOURN_REPLAY_COMPARISON: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 421 && 'report' || 'strict' }}
         run: npm test
       - name: Integrated economy smoke (3 days)
         if: github.event_name == 'pull_request'
@@ -122,7 +126,7 @@ jobs:
               original = original.replace("  assert.equal(first.digest, reference.get(seed), 'pre-integration 1vs1 replay for seed ' + seed);", "  console.log('REPLAY CANDIDATE', seed, first.digest, 'historical', reference.get(seed));")
               p = root / replay.with_name('.diagnostic-replay.cjs')
               p.write_text(original)
-              env = dict(os.environ, REPLAY_TRACE='/tmp/sojourn-'+label+'.jsonl')
+              env = dict(os.environ, REPLAY_TRACE='/tmp/sojourn-'+label+'.jsonl', SOJOURN_REPLAY_COMPARISON='report')
               subprocess.run(['node', str(p)], cwd=root, env=env, check=True)
               p.unlink()
           def diffs(a,b,path=''):
@@ -169,7 +173,7 @@ jobs:
               original = original.replace("  assert.equal(hash.digest('hex'), referenceTraces[label], '1vs1 replay changed: ' + label);", "  console.log('FLIGHT CANDIDATE', label, hash.digest('hex'), 'historical', referenceTraces[label]);")
               p = root / flight.with_name('.diagnostic-flight.cjs')
               p.write_text(original)
-              env = dict(os.environ, REPLAY_TRACE='/tmp/sojourn-flight-'+label+'.jsonl')
+              env = dict(os.environ, REPLAY_TRACE='/tmp/sojourn-flight-'+label+'.jsonl', SOJOURN_REPLAY_COMPARISON='report')
               result = subprocess.run(['node',str(p)],cwd=root,env=env)
               print('FLIGHT BEHAVIOR EXIT',label,result.returncode,flush=True)
               p.unlink()

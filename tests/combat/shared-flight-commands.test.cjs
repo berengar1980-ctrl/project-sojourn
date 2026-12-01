@@ -207,3 +207,31 @@ updateIdleStationKeeping(poweredIdleState, poweredIdle, { x: 100, y: 100 }, 1337
 assert(Math.hypot(poweredIdle.velocity.x, poweredIdle.velocity.y) > 0);
 assert(Math.hypot(poweredIdle.velocity.x, poweredIdle.velocity.y) <= 1.2 * 0.4 * 0.1 + 1e-8);
 assert(poweredIdleState.disturbanceTimer > 0);
+
+const { AsteroidSecurityDrone } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/operations/asteroid-security-drone.ts'
+);
+const { securityDroneFlightPerformance } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/npcs/npc-local-physical-pose.ts'
+);
+const waitingDrone = new AsteroidSecurityDrone(2000, 1000, []);
+waitingDrone.position = { x: 500, y: 500 };
+waitingDrone.velocity = { x: 80, y: 0 };
+const blockedDestination = { x: 2500, y: 500 };
+// First step cannot find a route outside the arena.
+waitingDrone.tick(0.08, [], [], [], blockedDestination);
+const expectedWait = ship({ ...waitingDrone.position }, { ...waitingDrone.velocity });
+expectedWait.headingRadians = waitingDrone.headingRadians;
+brakeShip(expectedWait, 0.08, securityDroneFlightPerformance(), {
+  left: 0,
+  top: 0,
+  right: 2000,
+  bottom: 1000,
+});
+waitingDrone.tick(0.08, [], [], [], blockedDestination);
+assert.deepEqual(waitingDrone.position, expectedWait.position);
+assert.deepEqual(waitingDrone.velocity, expectedWait.velocity);
+assert(waitingDrone.position.x > 500, 'route search delay does not freeze physical motion');
+assert(waitingDrone.speed < 80, 'waiting drone decelerates through the common integrator');

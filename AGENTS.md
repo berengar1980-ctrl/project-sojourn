@@ -14,6 +14,24 @@ a package complete on the basis of helper reuse or green CI alone.
 Do not preserve parallel physics implementations under a new wrapper.
 Run the architecture-document test as part of the existing test gate.
 
+## Architecture-first work order (user decision, 2026-12-01)
+
+Complete F01–F08 implementation first. Keep 1vs1 → FleetCombat → campaign as
+the source hierarchy; don't restore separate engines or force identical
+historical duel trajectories. Record actual behavior differences as inputs
+to the final comparison phase, not blockers to continuing unification.
+Do not start new generic audits of closed implementation packages. Reopen
+only for an identified file/function defect or new requirement. Known
+implementation issues and functional regression tests remain blocking.
+A package may be implementation-complete before final integrated acceptance.
+After all packages: freeze the unified candidate, compare identical seeded
+combat scenarios against current main, correct quality regressions within
+the shared architecture, and perform final acceptance. The historical
+hashes remain intact; strict replay comparison is the default, with a
+temporary reporting-only exception for the architecture-phase PR #421.
+Remove that exception before final acceptance; no merge with unresolved
+quality regressions or failing required checks.
+
 ## Final acceptance and cross-session handover (mandatory)
 
 For local field unification, the final acceptance contract in
@@ -33,9 +51,9 @@ changes or reporting completion.
 - Replace redundant implementations. Shared math beneath two independent
   mode-specific controllers is insufficient. Policies may select goals or
   physical parameters, not an alternative solver for identical inputs.
-- Before final acceptance, perform a separate source-level completeness
-  audit and run executable architecture checks, production-path parity
-  tests and regression tests on the actual final candidate.
+- After the implementation phase, perform one consolidated source-level
+  completeness audit and run executable architecture checks, production-path
+  parity tests and regression tests on the actual final candidate.
 - Record concrete evidence and any unresolved exceptions. Reopen an
   accepted package only with a specific new regression, code finding or
   changed requirement, identifying the affected path and prior evidence.

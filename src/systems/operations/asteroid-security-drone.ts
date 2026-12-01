@@ -3,7 +3,7 @@ import type { SectorNpcState } from '../../core/npc-types';
 import { edgePoint } from '../npcs/npc-mining-targets';
 import { DRONE_SCAN_RADIUS } from '../../core/security-drone';
 import { securityDroneFlightPerformance } from '../npcs/npc-local-physical-pose';
-import { shipFlightBounds } from '../../core/ship-flight-physics';
+import { brakeShip, shipFlightBounds } from '../../core/ship-flight-physics';
 import {
   moveFieldShip,
   type FieldRouteObstacle,
@@ -250,29 +250,36 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     nearbyShips: readonly FieldRouteObstacle[],
     pursuitTarget?: WorldPoint
   ): void {
+    const step = Math.max(0, Math.min(dt, 0.25));
+    const bounds = shipFlightBounds(this.width, this.height);
+    this.retryAfterSeconds = Math.max(0, this.retryAfterSeconds - step);
+    if (this.retryAfterSeconds > 0) {
+      // Only route search waits; the ship still follows the physical stop command.
+      brakeShip(this, step, this.flightPerformance, bounds);
+      this.turnRateRadiansPerSecond = 0;
+      this.angularThrust = 0;
+      return;
+    }
     const destination = pursuitTarget ?? this.patrol[this.nextWaypoint]!;
     const obstacles: FieldRouteObstacle[] = [...solidFieldRockObstacles(asteroids), ...nearbyShips];
-    this.retryAfterSeconds = Math.max(0, this.retryAfterSeconds - Math.max(0, dt));
-    if (this.retryAfterSeconds === 0) {
-      const arrived = moveFieldShip(
-        this,
-        destination,
-        this.flightPerformance.combatSpeed,
-        Math.max(0, Math.min(dt, 0.25)),
-        obstacles,
-        40,
-        'patrol',
-        this.flightPerformance,
-        shipFlightBounds(this.width, this.height)
-      );
-      if (arrived && !pursuitTarget)
-        this.nextWaypoint = (this.nextWaypoint + 1) % this.patrol.length;
-      else if (!this.routeState) {
-        // Do not perform a full route search every animation frame when the
-        // target is obstructed or the field currently has no safe corridor.
-        if (!pursuitTarget) this.nextWaypoint = (this.nextWaypoint + 1) % this.patrol.length;
-        this.retryAfterSeconds = 1.5;
-      }
+    const arrived = moveFieldShip(
+      this,
+      destination,
+      this.flightPerformance.combatSpeed,
+      step,
+      obstacles,
+      40,
+      'patrol',
+      this.flightPerformance,
+      bounds
+    );
+    if (arrived && !pursuitTarget)
+      this.nextWaypoint = (this.nextWaypoint + 1) % this.patrol.length;
+    else if (!this.routeState) {
+      // Do not perform a full route search every animation frame when the
+      // target is obstructed or the field currently has no safe corridor.
+      if (!pursuitTarget) this.nextWaypoint = (this.nextWaypoint + 1) % this.patrol.length;
+      this.retryAfterSeconds = 1.5;
     }
   }
 

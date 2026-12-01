@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const path = require('node:path');
+const { compareHistoricalReplay } = require('./historical-replay-reference.cjs');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const { createMotionMetrics } = require('../../scripts/combat-motion-metrics.cjs');
 const root = path.resolve(__dirname, '../..');
@@ -64,7 +65,8 @@ const referenceTraces = {
   'fast vs slow': 'a23ed5a14cb0c967772abe0ec0b97662286e71c4da20eb5fdbc0428a23f2525a',
   'both front': 'e9ce59e002b452c36c387b805ac0113279dc6f7eba5f7f4ea9ec067cb6a3f9a5',
 };
-for (const { label, first, second } of scenarios) {
+function replayDigest(label, first, second) {
+  assert(label, 'replay scenario identity');
   const hash = createHash('sha256');
   for (const seed of [1001, 100, 101]) {
     const battle = createStrategicCombatService(first, second, seed);
@@ -74,7 +76,13 @@ for (const { label, first, second } of scenarios) {
       if (state.winner) break;
     }
   }
-  assert.equal(hash.digest('hex'), referenceTraces[label], '1vs1 replay changed: ' + label);
+  return hash.digest('hex');
+}
+
+for (const { label, first, second } of scenarios) {
+  const digest = replayDigest(label, first, second);
+  assert.equal(digest, replayDigest(label, first, second), label + ': deterministic replay');
+  compareHistoricalReplay('1vs1 replay changed: ' + label, digest, referenceTraces[label]);
 }
 
 for (const scenario of scenarios) {

@@ -99,7 +99,11 @@ export function combatRouteHeading(
 ): CombatPoint | null {
   const obstacles = [...routeObstacles(arena), ...extraObstacles];
   const fleeing = ship.tactic === 'flee';
-  const bounds = shipFlightBounds(arena.width, arena.height, arena.useFieldBounds ? 0 : EDGE_PADDING);
+  const bounds = shipFlightBounds(
+    arena.width,
+    arena.height,
+    arena.useFieldBounds ? 0 : EDGE_PADDING
+  );
   const goal = fleeing ? target : boundedTacticalGoal(target, bounds);
   const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
   const acceleration = Math.max(1, ship.setup.accelerationMetersPerSecond2 ?? 36);
@@ -124,20 +128,12 @@ export function combatRouteHeading(
   // Preserve the existing combat checkpoint/telemetry shape. The adapter does
   // not decide which route to take or when to replace its committed waypoint.
   const pose = routePose(ship, speed);
-  const waypoint = fieldRouteTarget(
-    pose,
-    goal,
-    obstacles,
-    clearance,
-    'grid',
-    bounds,
-    {
-      radius: fleeing ? COMBAT_EXIT_RADIUS : 0,
-      predictionSeconds,
-      owner: ship,
-      deltaSeconds,
-    }
-  );
+  const waypoint = fieldRouteTarget(pose, goal, obstacles, clearance, 'grid', bounds, {
+    radius: fleeing ? COMBAT_EXIT_RADIUS : 0,
+    predictionSeconds,
+    owner: ship,
+    deltaSeconds,
+  });
   syncRoutePose(ship, pose.routeState);
   // An unavailable route is a brake request, never a direct unsafe course.
   if (!waypoint) return { x: 0, y: 0 };
