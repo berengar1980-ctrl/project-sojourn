@@ -108,7 +108,8 @@ function confirmVisibleWreckTheft(
   if (!droneSees && !ownerSees) return;
   const day = economy.situations.currentDay;
   const previouslyWanted = legal.isWanted(evidence.shipId);
-  const charge = legal.confirmClaimTheftEvidence(evidence.incidentId, 'Unbefugte Wrackbergung', day);
+  const offense = 'Unbefugte Wrackbergung';
+  const charge = legal.confirmClaimTheftEvidence(evidence.incidentId, offense, day);
   if (!charge) return;
   context.systemLog.write(
     'KONZESSION > UNBEFUGTE BERGUNG ERKANNT: ' + evidence.targetId.toUpperCase()
