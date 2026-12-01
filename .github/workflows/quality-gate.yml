@@ -87,4 +87,55 @@ jobs:
             node "$test"
             echo "=== EXIT $? $test ==="
           done
+          echo '--- REPLAY AND WORK TRACES ---'
+          git worktree add --detach "$RUNNER_TEMP/sojourn-reference" f66e26facae3457c81b031cfba35c8bc02cd415f
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/sojourn-reference/node_modules"
+          export REFERENCE_DIR="$RUNNER_TEMP/sojourn-reference"
+          python3 - <<'PY'
+          import os, pathlib, subprocess, json
+          ref = pathlib.Path(os.environ['REFERENCE_DIR'])
+          cwd = pathlib.Path.cwd()
+          replay = pathlib.Path('tests/combat/combat-combined-battle-replay.test.cjs')
+          for label, root in [('main', ref), ('branch', cwd)]:
+              original = (root / replay).read_text()
+              original = original.replace('digest.update(JSON.stringify(snapshot));', 'digest.update(JSON.stringify(snapshot));\n    require("node:fs").appendFileSync(process.env.REPLAY_TRACE, JSON.stringify(snapshot)+"\\n");')
+              p = root / replay.with_name('.diagnostic-replay.cjs')
+              p.write_text(original)
+              env = dict(os.environ, REPLAY_TRACE='/tmp/sojourn-'+label+'.jsonl')
+              subprocess.run(['node', str(p)], cwd=root, env=env)
+              p.unlink()
+          def diffs(a,b,path=''):
+              if type(a) != type(b): return [(path,a,b)]
+              if isinstance(a,dict):
+                  return [d for k in sorted(a.keys()|b.keys()) for d in diffs(a.get(k),b.get(k),path+'.'+k)]
+              if isinstance(a,list):
+                  if len(a)!=len(b): return [(path+'.length',len(a),len(b))]
+                  return [d for i,(x,y) in enumerate(zip(a,b)) for d in diffs(x,y,path+'['+str(i)+']')]
+              return [] if a==b else [(path,a,b)]
+          main = [json.loads(x) for x in pathlib.Path('/tmp/sojourn-main.jsonl').read_text().splitlines()]
+          branch = [json.loads(x) for x in pathlib.Path('/tmp/sojourn-branch.jsonl').read_text().splitlines()]
+          for i,(a,b) in enumerate(zip(main,branch)):
+              d=diffs(a,b)
+              if d:
+                  print('FIRST REPLAY DIFFERENCE',i,json.dumps(d[:35]),flush=True)
+                  break
+          def run_temp(path,old,new):
+              p=cwd/pathlib.Path(path)
+              t=p.with_name('.diagnostic-'+p.name)
+              source=p.read_text()
+              assert old in source
+              t.write_text(source.replace(old,new))
+              subprocess.run(['node',str(t)],cwd=cwd)
+              t.unlink()
+          run_temp('tests/combat/combat-broadside-obstacle-priority.test.cjs',
+              'return fight.tick(0.08).attacker.angularThrust;',
+              'const snap = fight.tick(0.08); console.log("BROADSIDE",withObstacle,JSON.stringify(snap.attacker)); return snap.attacker.angularThrust;')
+          run_temp('tests/operations/asteroid-field-world.test.cjs',
+              '    entry.miners.tick(dt);',
+              '    entry.miners.tick(dt); if (backgroundSteps % 240 === 0) { const ship=entry.miners.ships[0]; const rock=entry.instance.asteroids.find(a=>a.id===ship?.targetAsteroidId); console.log("MINER",backgroundSteps,JSON.stringify(ship),JSON.stringify(rock),JSON.stringify(miner.cargo)); }')
+          run_temp('tests/salvage/salvage-local-space-loop.test.cjs',
+              'for (let frame = 0; frame < 120 && pausedWorkCargo === 0; frame += 1) pausedWork.tick(0.05);',
+              'for (let frame = 0; frame < 120 && pausedWorkCargo === 0; frame += 1) { pausedWork.tick(0.05); if(frame%20===0){const s=pausedWork.getSnapshot();console.log("SALVAGE",frame,s.phase,s.operationProgress,JSON.stringify(s.ship),JSON.stringify(pausedWreck.position),pausedWreck.radius,JSON.stringify(pausedWreck.driftVelocity),Math.hypot(s.ship.position.x-pausedWreck.position.x,s.ship.position.y-pausedWreck.position.y));}}')
+          PY
+          echo '--- END REPLAY AND WORK TRACES ---'
           exit 1

@@ -144,8 +144,13 @@ export function applySteeredShipThrust(
   ship: PhysicalShipState,
   command: SteeredShipThrustCommand
 ): void {
-  const { headingError, translation, referenceSpeed, recordControls = true, ...velocityCommand } =
-    command;
+  const {
+    headingError,
+    translation,
+    referenceSpeed,
+    recordControls = true,
+    ...velocityCommand
+  } = command;
   const alignment = Math.max(0.25, Math.cos(Math.min(Math.PI / 2, Math.abs(headingError))));
   const forward = { x: Math.cos(ship.headingRadians), y: Math.sin(ship.headingRadians) };
   const direction = translation ?? forward;

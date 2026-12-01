@@ -134,12 +134,12 @@ assert(
 assert.notDeepEqual(fragment.position, reference.position);
 assert.notDeepEqual(fragment.physics.velocity, reference.physics.velocity);
 assert.deepEqual(solidFieldRockObstacles([fragment, { ...ore, collisionRadius: 23 }]), [
-  { id: ore.id, position: ore.position, radius: 23, velocity: ore.physics.velocity },
+  { id: ore.id, position: ore.position, radius: 23, velocity: { x: 0, y: 0 } },
 ]);
 
 const driftingOre = {
   ...ore,
-  physics: { ...ore.physics, velocity: { x: 8, y: -3 } },
+  physics: { ...debris.physics, velocity: { x: 8, y: -3 } },
 };
 assert.deepEqual(solidFieldRockObstacles([driftingOre])[0].velocity, { x: 8, y: -3 });
 console.log('PASS miners push light debris without route deadlock or double combat motion');

@@ -120,6 +120,22 @@ function autopilotEscape(
   );
 }
 
+function intendedRouteStep(
+  start: WorldPoint,
+  waypoint: WorldPoint,
+  cruiseSpeed: number,
+  deltaSeconds: number,
+  stop: boolean
+): WorldPoint {
+  const desiredHeading = heading(start, waypoint);
+  const step = cruiseSpeed * deltaSeconds;
+  const intendedDistance = stop ? Math.min(step, distance(start, waypoint)) : step;
+  return {
+    x: start.x + Math.cos(desiredHeading) * intendedDistance,
+    y: start.y + Math.sin(desiredHeading) * intendedDistance,
+  };
+}
+
 export function advanceAutopilotRoute(
   ship: LocalShipState,
   route: readonly WorldPoint[],
@@ -185,15 +201,13 @@ export function advanceAutopilotRoute(
     escape
   );
   const next = arrived && (finalWaypoint || escape) ? waypoint : ship.position;
-  const desiredHeading = heading(start, waypoint);
-  const intendedDistance =
-    finalWaypoint || escape
-      ? Math.min(cruiseSpeed * deltaSeconds, remainingDistance)
-      : cruiseSpeed * deltaSeconds;
-  const intendedNext = {
-    x: start.x + Math.cos(desiredHeading) * intendedDistance,
-    y: start.y + Math.sin(desiredHeading) * intendedDistance,
-  };
+  const intendedNext = intendedRouteStep(
+    start,
+    waypoint,
+    cruiseSpeed,
+    deltaSeconds,
+    finalWaypoint || Boolean(escape)
+  );
   if (
     traffic &&
     rejectAutopilotTrafficStep(ship, start, next, intendedNext, deltaSeconds, traffic)

@@ -155,6 +155,21 @@ function pursuerObstacle(enemy: MutableCombatant) {
   };
 }
 
+function routeTravelDirection(
+  direction: CombatPoint,
+  waypoint: CombatPoint | null,
+  cover: CombatPoint | null,
+  obstacle: CombatPoint | null,
+  routeBlocked: boolean,
+  fleeing: boolean
+): CombatPoint {
+  return routeBlocked || fleeing
+    ? (waypoint ?? direction)
+    : obstacle && waypoint
+      ? waypoint
+      : (cover ?? waypoint ?? direction);
+}
+
 export function steerCombatRoute(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -216,11 +231,7 @@ export function steerCombatRoute(
   const obstacle = obstacleAvoidance(combatant, arena);
   // Only a nearby collision hazard overrides tactical cover.
   direction = applyMineAvoidance(
-    routeBlocked || fleeing
-      ? (waypoint ?? direction)
-      : obstacle && waypoint
-        ? waypoint
-        : (cover ?? waypoint ?? direction),
+    routeTravelDirection(direction, waypoint, cover, obstacle, routeBlocked, fleeing),
     mineAvoidance
   );
   // Never override a committed asteroid clearance waypoint with radial repulsion.
