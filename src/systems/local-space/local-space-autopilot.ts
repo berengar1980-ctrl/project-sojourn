@@ -186,9 +186,13 @@ export function advanceAutopilotRoute(
   );
   const next = arrived && (finalWaypoint || escape) ? waypoint : ship.position;
   const desiredHeading = heading(start, waypoint);
+  const intendedDistance =
+    finalWaypoint || escape
+      ? Math.min(cruiseSpeed * deltaSeconds, remainingDistance)
+      : cruiseSpeed * deltaSeconds;
   const intendedNext = {
-    x: start.x + Math.cos(desiredHeading) * cruiseSpeed * deltaSeconds,
-    y: start.y + Math.sin(desiredHeading) * cruiseSpeed * deltaSeconds,
+    x: start.x + Math.cos(desiredHeading) * intendedDistance,
+    y: start.y + Math.sin(desiredHeading) * intendedDistance,
   };
   if (
     traffic &&

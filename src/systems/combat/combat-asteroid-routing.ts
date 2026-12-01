@@ -81,6 +81,13 @@ export function combatRouteHeading(
   const acceleration = Math.max(1, ship.setup.accelerationMetersPerSecond2 ?? 36);
   const predictionSeconds = Math.max(0.4, Math.min(3, speed / acceleration));
   const clearance = routeClearance(ship);
+  const lookahead = {
+    x: ship.position.x + ship.velocity.x * 2,
+    y: ship.position.y + ship.velocity.y * 2,
+  };
+  const immediateThreat = obstacles.some(
+    (rock) => !circleRouteLegClear(ship.position, lookahead, rock.position, rock.radius + clearance + 35)
+  );
   const blocked = obstacles.some((rock) => {
     const center = {
       x: rock.position.x + (rock.velocity?.x ?? 0) * predictionSeconds,
@@ -91,7 +98,7 @@ export function combatRouteHeading(
       !circleRouteLegClear(ship.position, target, center, rock.radius + clearance)
     );
   });
-  if (!fleeing && !blocked && (ship.asteroidRoute?.length ?? 0) <= 1) {
+  if (!fleeing && !blocked && !immediateThreat && (ship.asteroidRoute?.length ?? 0) <= 1) {
     syncRoutePose(ship);
     return null;
   }
@@ -119,6 +126,7 @@ export function combatRouteHeading(
   // The direct tactical heading stays eligible for normal boost and aiming.
   if (
     !blocked &&
+    !immediateThreat &&
     ship.asteroidRoute?.length === 1 &&
     waypoint.x === target.x &&
     waypoint.y === target.y

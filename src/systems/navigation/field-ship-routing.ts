@@ -14,6 +14,7 @@ import {
   beginTrafficLeg,
   endTrafficLeg,
   noteTrafficProgress,
+  registeredTrafficFlightBounds,
   trafficEscapeWaypoint,
 } from './field-traffic-priority';
 import type { FieldRouteObstacle } from '../../core/field-traffic-types';
@@ -39,6 +40,7 @@ export function moveFieldShip(
   goal: RouteGoalOptions = {}
 ): boolean {
   ensurePhysicalShipVelocity(ship);
+  bounds ??= registeredTrafficFlightBounds(ship);
   if (goal.radius && fieldExitReached(ship.position, target, goal.radius)) {
     delete ship.routeState;
     endTrafficLeg(ship);

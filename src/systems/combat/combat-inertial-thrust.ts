@@ -58,6 +58,7 @@ export function applyInertialThrust(
   applySteeredShipThrust(combatant, {
     headingError,
     referenceSpeed: baseSpeed,
+    recordControls: false,
     ...(rcsStrafe ? { translation: rcsStrafe } : {}),
     acceleration,
     deltaSeconds: dt,

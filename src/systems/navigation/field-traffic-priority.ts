@@ -1,5 +1,6 @@
 import type { FieldTrafficIntent, FieldRouteObstacle } from '../../core/field-traffic-types';
 import type { WorldPoint } from '../../core/world-types';
+import { shipFlightBounds, type ShipFlightBounds } from '../../core/ship-flight-physics';
 import { circleRouteLegClear, squaredDistance } from '../../core/field-geometry';
 
 interface TrafficPose {
@@ -66,6 +67,11 @@ export function registerTrafficPose(
     entry.encounters = new WeakMap();
     entry.waiting = 0;
   }
+}
+
+export function registeredTrafficFlightBounds(pose: TrafficPose): ShipFlightBounds | undefined {
+  const bounds = progress.get(pose)?.bounds;
+  return bounds ? shipFlightBounds(bounds.width, bounds.height) : undefined;
 }
 
 export function trafficIntent(pose: TrafficPose, id: string): FieldTrafficIntent {

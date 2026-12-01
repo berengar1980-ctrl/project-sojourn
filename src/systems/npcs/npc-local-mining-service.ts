@@ -49,6 +49,10 @@ export type {
   NpcLocalMiningService,
   NpcLocalMiningOptions,
 } from './npc-mining-targets';
+// Cruise clearance includes a safety halo; working clearance must permit the
+// existing 48 m surface standoff without removing the solid target body.
+const MINING_APPROACH_CLEARANCE = NPC_MINING_SURFACE_DISTANCE - 2;
+
 interface MinerRuntime {
   readonly options: NpcLocalMiningOptions;
   readonly ships: LocalNpcMinerState[];
@@ -155,7 +159,7 @@ function assignTarget(
       ...runtime.options.getAsteroids(),
       ...trafficRouteBodies(runtime.options.getTrafficObstacles?.(npc.id) ?? []),
     ],
-    clearance: 65,
+    clearance: MINING_APPROACH_CLEARANCE,
     width: runtime.options.width,
     height: runtime.options.height,
   });
@@ -268,7 +272,7 @@ function advanceApproaching(
         localNpcCruiseSpeed(npc, FLIGHT_SPEED),
         dt,
         [...rockBlockers, ...(runtime.options.getTrafficObstacles?.(npc.id) ?? [])],
-        65,
+        MINING_APPROACH_CLEARANCE,
         'grid',
         localNpcFlightPerformance(npc, FLIGHT_SPEED),
         shipFlightBounds(runtime.options.width, runtime.options.height)

@@ -216,7 +216,11 @@ export function steerCombatRoute(
   const obstacle = obstacleAvoidance(combatant, arena);
   // Only a nearby collision hazard overrides tactical cover.
   direction = applyMineAvoidance(
-    waypoint && !routeBlocked ? waypoint : (cover ?? direction),
+    routeBlocked || fleeing
+      ? (waypoint ?? direction)
+      : obstacle && waypoint
+        ? waypoint
+        : (cover ?? waypoint ?? direction),
     mineAvoidance
   );
   // Never override a committed asteroid clearance waypoint with radial repulsion.
