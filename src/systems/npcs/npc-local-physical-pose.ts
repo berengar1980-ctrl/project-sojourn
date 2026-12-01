@@ -3,8 +3,13 @@ import { velocityFromHeading } from '../../core/physical-ship-state';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { WorldPoint } from '../../core/world-types';
 import type { ShipFlightPerformance } from '../../core/ship-flight-physics';
-import { getShipDefinition, resolveShipCombatMovementStats } from '../ships';
-import { ensureNpcInstalledComponents } from './npc-upgrade-service';
+import {
+  defaultInstalledShipComponents,
+  getShipDefinition,
+  resolveShipCombatMovementStats,
+} from '../ships';
+import { SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';
+import { ensureNpcInstalledComponents, npcCombatSkill } from './npc-upgrade-service';
 
 export type LocalNpcPhysicalPose = PhysicalShipState & { readonly speed: number };
 
@@ -14,12 +19,19 @@ export function localNpcFlightPerformance(
 ): ShipFlightPerformance {
   const ship = getShipDefinition(npc.shipId);
   return ship
-    ? resolveShipCombatMovementStats(ship, ensureNpcInstalledComponents(npc))
+    ? resolveShipCombatMovementStats(ship, ensureNpcInstalledComponents(npc), npcCombatSkill(npc))
     : {
         combatSpeed: fallback,
         turnRateRadiansPerSecond: 1.15,
         accelerationMetersPerSecond2: 30,
       };
+}
+
+/** Use actual operator equipment when present, canonical hull defaults otherwise. */
+export function securityDroneFlightPerformance(npc?: SectorNpcState): ShipFlightPerformance {
+  if (npc) return localNpcFlightPerformance(npc, 115);
+  const ship = getShipDefinition(SECURITY_DRONE_SHIP_ID)!;
+  return resolveShipCombatMovementStats(ship, defaultInstalledShipComponents(ship));
 }
 
 export function localNpcCruiseSpeed(npc: SectorNpcState, fallback: number): number {

@@ -4,7 +4,7 @@ import {
   type PirateRuntime,
   standalonePirateObstacles,
 } from './npc-local-pirate-geometry';
-import { DRONE_PATROL_SPEED, isSecurityDrone } from '../../core/security-drone';
+import { isSecurityDrone } from '../../core/security-drone';
 import { resolveShipFieldBodyContacts } from '../local-space/field-debris-contact';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { droneSeesTarget, securityPirateApproach } from '../operations/asteroid-security-drone';
@@ -394,15 +394,16 @@ export class LocalPirateTraffic {
         x: this.width * (0.5 + 0.3 * Math.cos(angle)),
         y: this.height * (0.5 + 0.3 * Math.sin(angle)),
       };
+      const performance = patrolFlightPerformance(operator, drone);
       const arrived = moveFieldShip(
         ship,
         point,
-        drone ? DRONE_PATROL_SPEED : 118,
+        performance?.combatSpeed ?? 118,
         dt,
         blockers,
         40,
         'patrol',
-        patrolFlightPerformance(operator, drone),
+        performance,
         shipFlightBounds(this.width, this.height)
       );
       if (arrived || ship.routeState) return;

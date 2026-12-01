@@ -259,6 +259,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
       this.instance.ship.turnRateRadiansPerSecond = maneuvering.turnRateRadiansPerSecond ?? 0;
       this.instance.ship.angularThrust = maneuvering.angularThrust ?? 0;
       this.instance.ship.lateralThrust = maneuvering.lateralThrust ?? 0;
+      this.instance.ship.longitudinalThrust = maneuvering.longitudinalThrust ?? 0;
     }
     if (condition) this.shipSystems.syncCombatCondition(condition.shieldHp, condition.hullHp);
     return this.getSnapshot();

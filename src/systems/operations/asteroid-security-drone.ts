@@ -1,7 +1,8 @@
 import { clampedSegmentProjection } from '../../core/field-geometry';
 import type { SectorNpcState } from '../../core/npc-types';
 import { edgePoint } from '../npcs/npc-mining-targets';
-import { DRONE_SCAN_RADIUS, DRONE_PATROL_SPEED } from '../../core/security-drone';
+import { DRONE_SCAN_RADIUS } from '../../core/security-drone';
+import { securityDroneFlightPerformance } from '../npcs/npc-local-physical-pose';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import {
   moveFieldShip,
@@ -52,6 +53,7 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
   private operational = true;
   private retryAfterSeconds = 0;
   private shieldContactSeconds = 0;
+  private flightPerformance = securityDroneFlightPerformance();
 
   constructor(
     private readonly width: number,
@@ -137,8 +139,11 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     };
   }
   syncAvailability(
-    npc?: Pick<SectorNpcState, 'id' | 'hullHp' | 'combatDefeats' | 'combatRecoverySeconds'>
+    npc?: Pick<SectorNpcState, 'id' | 'hullHp' | 'combatDefeats' | 'combatRecoverySeconds'> &
+      Partial<SectorNpcState>
   ): void {
+    if (npc?.shipId && typeof npc.aggression === 'number')
+      this.flightPerformance = securityDroneFlightPerformance(npc as SectorNpcState);
     if (!npc || npc.hullHp <= 0 || (npc.combatRecoverySeconds ?? 0) > 0) this.destroy();
     else if (!this.operational) {
       const key = npc.id + ':' + (npc.combatDefeats ?? 0);
@@ -252,16 +257,12 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
       const arrived = moveFieldShip(
         this,
         destination,
-        DRONE_PATROL_SPEED,
+        this.flightPerformance.combatSpeed,
         Math.max(0, Math.min(dt, 0.25)),
         obstacles,
         40,
         'patrol',
-        {
-          combatSpeed: DRONE_PATROL_SPEED,
-          turnRateRadiansPerSecond: 0.72,
-          accelerationMetersPerSecond2: 28,
-        },
+        this.flightPerformance,
         shipFlightBounds(this.width, this.height)
       );
       if (arrived && !pursuitTarget)

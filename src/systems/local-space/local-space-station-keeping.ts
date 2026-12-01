@@ -3,16 +3,10 @@ import type { PhysicalShipState } from '../../core/physical-ship-state';
 import type { WorldPoint } from '../../core/world-types';
 import {
   applyShipVelocityCommand,
-  recordShipAcceleration,
   turnShipTowardHeading,
   type ShipFlightPerformance,
   type ShipFlightBounds,
 } from '../../core/ship-flight-physics';
-import {
-  localShipForwardSpeed,
-  localShipLateralSpeed,
-  setLocalShipComponents,
-} from './local-space-ship-velocity';
 
 export interface IdleStationKeepingState {
   targetHeading: number;
@@ -56,7 +50,6 @@ export function advancePositionKeeping(
     x: desired.x / Math.max(0.001, targetSpeed),
     y: desired.y / Math.max(0.001, targetSpeed),
   };
-  const previous = { ...ship.velocity };
   applyShipVelocityCommand(ship, {
     direction,
     targetSpeed,
@@ -66,15 +59,12 @@ export function advancePositionKeeping(
     ...(performance?.authority ? { authority: performance.authority } : {}),
     ...(bounds ? { bounds } : {}),
   });
-  recordShipAcceleration(ship, previous, acceleration * accelerationMultiplier * deltaSeconds);
 }
 
 export function createIdleStationKeepingState(
   seed: number,
   ship: LocalShipState
 ): IdleStationKeepingState {
-  const lateralVelocity = ((seed % 2001) / 2000 - 0.5) * 0.68;
-  setLocalShipComponents(ship, localShipForwardSpeed(ship), lateralVelocity);
   return {
     targetHeading: ship.headingRadians,
     angularVelocity: ((seed % 997) / 996 - 0.5) * 0.025,
@@ -101,40 +91,28 @@ export function updateIdleStationKeeping(
   performance?: ShipFlightPerformance,
   bounds?: ShipFlightBounds
 ): void {
-  applyDisturbance(state, ship, seed, deltaSeconds);
-  applyPositionKeeping(ship, hold, deltaSeconds, performance, bounds);
+  const disturbance = idleDisturbance(state, seed, deltaSeconds);
+  const targetVelocity = {
+    x: -Math.sin(ship.headingRadians) * disturbance,
+    y: Math.cos(ship.headingRadians) * disturbance,
+  };
+  advancePositionKeeping(ship, hold, deltaSeconds, performance, 0.8, 0.4, bounds, targetVelocity);
   applyHeadingKeeping(state, ship, deltaSeconds, performance);
 }
 
-function applyDisturbance(
+function idleDisturbance(
   state: IdleStationKeepingState,
-  ship: LocalShipState,
   seed: number,
   deltaSeconds: number
-): void {
+): number {
   state.disturbanceTimer -= deltaSeconds;
-  if (state.disturbanceTimer > 0) return;
+  if (state.disturbanceTimer > 0) return 0;
 
   const phase = seed * 0.00017 + state.disturbanceIndex * 1.618;
-  const lateralVelocity = localShipLateralSpeed(ship);
-  setLocalShipComponents(
-    ship,
-    localShipForwardSpeed(ship),
-    lateralVelocity + Math.sin(phase * 7.31) * 0.23
-  );
   state.angularVelocity += Math.sin(phase * 11.73 + 0.8) * 0.024;
   state.disturbanceIndex += 1;
   state.disturbanceTimer = 2.2 + Math.abs(Math.sin(phase * 3.17)) * 3.2;
-}
-
-function applyPositionKeeping(
-  ship: LocalShipState,
-  hold: WorldPoint,
-  deltaSeconds: number,
-  performance?: ShipFlightPerformance,
-  bounds?: ShipFlightBounds
-): void {
-  advancePositionKeeping(ship, hold, deltaSeconds, performance, 0.8, 0.4, bounds);
+  return Math.sin(phase * 7.31) * 0.23;
 }
 
 function applyHeadingKeeping(

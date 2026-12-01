@@ -117,6 +117,7 @@ export function syncSalvageCombatState(
     ship.turnRateRadiansPerSecond = maneuvering.turnRateRadiansPerSecond ?? 0;
     ship.angularThrust = maneuvering.angularThrust ?? 0;
     ship.lateralThrust = maneuvering.lateralThrust ?? 0;
+    ship.longitudinalThrust = maneuvering.longitudinalThrust ?? 0;
   }
   if (condition) syncCondition?.(condition.shieldHp, condition.hullHp);
   const target = returningFromCombat

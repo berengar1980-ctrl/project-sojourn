@@ -165,3 +165,19 @@ assert(scanning.scanProgress > 0, 'scan progress is independent of the physical 
 console.log(
   'PASS shared flight commands preserve RCS, boost ramp, tractor cap, stop and bounded drift'
 );
+
+const { createIdleStationKeepingState, updateIdleStationKeeping } =
+  loadStandaloneTypeScriptModule(root, 'src/systems/local-space/local-space-station-keeping.ts');
+const idle = ship({ x: 100, y: 100 }, { x: 0.1, y: 0.2 });
+const oldVelocity = { ...idle.velocity };
+const idleState = createIdleStationKeepingState(1337, idle);
+assert.deepEqual(idle.velocity, oldVelocity, 'mounting a scene cannot replace physical inertia');
+idleState.disturbanceTimer = 0;
+const idlePerformance = {
+  combatSpeed: 120,
+  accelerationMetersPerSecond2: 30,
+  turnRateRadiansPerSecond: 1,
+  authority: { engineAvailable: false, powerAvailable: false },
+};
+updateIdleStationKeeping(idleState, idle, idle.position, 1337, 0.1, idlePerformance);
+assert.deepEqual(idle.velocity, oldVelocity, 'idle disturbances cannot accelerate an unpowered ship');

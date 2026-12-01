@@ -132,6 +132,8 @@ function compareFlight({
       assertClose(localShip.velocity[axis], combatant.velocity[axis], `velocity.${axis}`);
     }
     assertClose(localShip.headingRadians, combatant.headingRadians, 'heading');
+    assertClose(localShip.longitudinalThrust, combatant.longitudinalThrust, 'main thrust');
+    assertClose(localShip.lateralThrust, combatant.lateralThrust, 'lateral thrust');
     assertClose(
       localShip.turnRateRadiansPerSecond,
       combatant.turnRateRadiansPerSecond,
@@ -165,6 +167,13 @@ compareFlight({
   initialPosition: { x: 999.5, y: 500 },
   bounds: { left: 0, top: 0, right: 1000, bottom: 1000 },
   steps: 5,
+});
+
+compareFlight({
+  headingRadians: 0,
+  speedFactor: 1,
+  initialVelocity: { x: 130, y: 0 },
+  steps: 20,
 });
 
 const rcsShip = createLocalShip(0, { x: 0, y: 0 });
@@ -306,3 +315,49 @@ for (const authority of [
   }
 }
 console.log('PASS PvP and local autopilot share acceleration, turn and braking trajectories');
+
+const { npcCombatant } = load('src/systems/combat/npc-combatant-setup.ts');
+const { localNpcFlightPerformance, securityDroneFlightPerformance } = load(
+  'src/systems/npcs/npc-local-physical-pose.ts'
+);
+const { createSectorNpcEconomyStates } = load('src/data/economy/sector-npc-economy.ts');
+for (const npc of createSectorNpcEconomyStates()) {
+  const combat = npcCombatant(npc);
+  if (!combat) continue;
+  const local = localNpcFlightPerformance(npc, 100);
+  for (const key of ['combatSpeed', 'turnRateRadiansPerSecond', 'accelerationMetersPerSecond2'])
+    assertClose(local[key], combat[key], npc.id + ' ' + key);
+}
+assert(securityDroneFlightPerformance().combatSpeed > 0);
+
+// Supply the same explicit boost/tractor order to both existing flight paths.
+const anchor = { kind: 'resource', radius: 50, position: { x: 9700, y: 10000 } };
+const maneuver = {
+  boostActive: true,
+  boostRampSeconds: 1,
+  tractorAvailable: true,
+  tractorRangeMeters: 500,
+  anchors: [anchor],
+};
+const fighter = createCombatant(0, { x: 0, y: 0 });
+const boostedWorker = createLocalShip(0, { x: 0, y: 0 });
+fighter.boostActive = true;
+fighter.boostRampSeconds = 1;
+fighter.subsystems.tractor = 100;
+fighter.setup.tractorRangeMeters = 500;
+const { applyInertialThrust } = load('src/systems/combat/combat-inertial-thrust.ts');
+for (let frame = 0; frame < 20; frame++) {
+  applyInertialThrust(
+    fighter, 0, 1, 120, 30, false, dt,
+    { width: 100000, height: 100000, useFieldBounds: true, asteroids: [anchor] }
+  );
+  advanceAutopilotRoute(
+    boostedWorker, [{ x: 90000, y: 10000 }], 0, 120, dt, false, false, 1,
+    undefined, { ...flightPerformance, maneuver }
+  );
+  for (const axis of ['x', 'y']) {
+    assertClose(boostedWorker.position[axis], fighter.position[axis], 'boost position.' + axis);
+    assertClose(boostedWorker.velocity[axis], fighter.velocity[axis], 'boost velocity.' + axis);
+  }
+  assertClose(boostedWorker.longitudinalThrust, fighter.longitudinalThrust, 'boost thrust');
+}

@@ -1514,3 +1514,36 @@ zuerst in Tick 16 ausschließlich in der Angreifer-Bewegung. Temporäre
 Diagnostik vergleicht alle drei Seeds inklusive interner Routen und
 Kandidaten-Digests; die eigentlichen historischen Sollwerte bleiben
 bis zum geprüften Nachweis unverändert. Kein Merge, F02 bleibt offen.
+
+### F02 – Flugprofil, Befehlsmodifikatoren und Telemetrie
+
+Ausgangsstand `d372f8dd`: Quality Gate `46742990442`, 414/420;
+Prettier, Lint, Typecheck, Architektur und Browser-Restart bestanden.
+Konkrete Befunde: zivile NPC-Profile ignorierten die bisherige
+Kampf-Pilotenfertigkeit; Drohnenpatrouillen verwendeten eigene Festwerte.
+Steered-Thrust hatte einen Combat-Telemetrie-Bypass; normaler Speedcap
+war 100 % zivil und 105 % Combat. Idle-Störungen überschrieben den
+Velocity-Vektor bei Mount und während der Stationshaltung.
+
+Korrekturen: gemeinsame NPC-Profilauflösung einschließlich vorhandener
+Fertigkeit und Ausrüstung, GC-87-Flugprofil aus echter Definition und
+Operator (Default bei Standalone-Tests). Gemeinsame Boost-/Traktor-
+Befehlsmodifikatoren und 105-%-Cap gemäß historischer PvP-Referenz im
+Core. Energieverbrauch, Aufladung und Rampe sind zustandslose Funktionen
+über dem vorhandenen Boost-Owner; Combat liefert weiterhin seine
+taktische Aktivierung. Der zivile Autopilot akzeptiert explizite
+transiente Maneuver-Befehle, Terminalbremsen/Rückwärtsfahrt deaktivieren
+Boost. Kein neuer persistenter ziviler Boost-Tank oder automatischer
+Boost-Auftrag. Tatsächlich gelieferte Beschleunigung wird im Core vor
+Kontakt-/Grenzkorrektur als Längs-/Querschub erfasst, kein Combat-Opt-out
+und keine redundante Stop-/Arbeitsregler-Telemetrie. Idle-Störungen
+liefern Sollgeschwindigkeit an denselben Regler; kein Velocity-Reset
+beim Mount. Mining-/Salvage-Kampfübergabe übernimmt Längsschub ebenfalls.
+
+Tests ergänzen NPC-Profilparität, Boost-/Traktorparität in den echten
+Adaptern, Schub und Überspeed sowie Idle-Mount/Ausfall. Die vollständigen
+historischen Snapshot-Hashes können sich durch korrekte Telemetrie
+ändern; keine Sollwertänderung ohne gesonderten Verlaufvergleich.
+Noch offen: zivile Boost-Aktivierungs-/Persistenzpolitik (kein bisheriger
+Owner), vollständige Renderer-/Übergabeprüfung, weitere Schreibstellen,
+alle Produktionspfade und neue CI. F02 bleibt offen.

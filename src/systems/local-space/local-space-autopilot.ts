@@ -84,13 +84,13 @@ function advanceReverseCorrection(
   ship.angularThrust = 0;
   applySteeredShipThrust(ship, {
     headingError: 0,
-    referenceSpeed: cruiseSpeed,
+    referenceSpeed: performance?.combatSpeed ?? cruiseSpeed,
     translation: { x: Math.cos(direction), y: Math.sin(direction) },
     translationMultiplier: 1,
+    maneuver: { ...performance?.maneuver, boostActive: false },
     targetSpeed,
     acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
     deltaSeconds,
-    ...(performance ? { maxSpeed: performance.combatSpeed } : {}),
     ...(performance?.authority ? { authority: performance.authority } : {}),
     ...(bounds ? { bounds } : {}),
   });
@@ -385,12 +385,15 @@ function advanceForwardRoute(
   const translation = magnitude > 0 ? { x: dx / magnitude, y: dy / magnitude } : { x: 0, y: 0 };
   applySteeredShipThrust(ship, {
     headingError: initialHeadingError,
-    referenceSpeed: cruiseSpeed,
+    referenceSpeed: performance?.combatSpeed ?? cruiseSpeed,
     ...(rcsTranslation ? { translation } : {}),
+    maneuver: {
+      ...performance?.maneuver,
+      boostActive: Boolean(performance?.maneuver?.boostActive && !(brakeAtFinalWaypoint && finalWaypoint)),
+    },
     targetSpeed: desiredSpeed,
     acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
     deltaSeconds,
-    ...(performance ? { maxSpeed: performance.combatSpeed } : {}),
     ...(performance?.authority ? { authority: performance.authority } : {}),
     ...(bounds ? { bounds } : {}),
   });
