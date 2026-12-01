@@ -89,11 +89,12 @@ export interface StarMapFuelView {
   };
 }
 
-export type WorldEventKind = 'trade' | 'mining' | 'salvage' | 'patrol' | 'blockade';
+export type WorldEventKind = 'trade' | 'mining' | 'salvage' | 'patrol' | 'blockade' | 'distress';
 
 export interface StarMapWorldEvent {
   readonly id: string;
   readonly kind: WorldEventKind;
+  readonly freight?: 'contract' | 'distress' | 'delivery';
   readonly title: string;
   readonly detail: string;
   readonly locationId: string | null;

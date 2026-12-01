@@ -84,6 +84,7 @@ assert(entries.some((event) => event.kind === 'salvage'));
 assert(entries.every((event) => !event.id.includes('secret')));
 assert.equal(eventRelevant('mining', 'mining'), true);
 assert.equal(eventRelevant('mining', 'freighter'), false);
+assert.equal(eventRelevant('distress', 'freighter'), true);
 const model = {
   worldEvents: entries,
   locations: world.locations,

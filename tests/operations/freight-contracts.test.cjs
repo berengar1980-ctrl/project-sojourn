@@ -14,6 +14,8 @@ const { createFactionReputationService } = reputationModule;
 const { createEconomyMarketService } = load('src/systems/economy/market-service.ts');
 const { economyResources } = load('src/data/economy/economy-resources.ts');
 const { sectorPorts } = load('src/data/ports/sector-ports.ts');
+const { narrowsSector } = load('src/data/maps/narrows-sector.ts');
+const { freightMarkup } = load('src/ui/operations/freight-contract-markup.ts');
 
 function fixture() {
   const markets = createEconomyMarketService(sectorPorts, economyResources);
@@ -129,5 +131,28 @@ function fixture() {
   assert.equal(freight.snapshot().lastOutcome, 'stolen');
   assert.equal(options.reputation.score('mercator'), -10);
   assert.equal(options.reputation.score('veylan'), 10);
+}
+{
+  const { options } = fixture();
+  options.civilianPorts = new Set(
+    narrowsSector.locations
+      .filter((location) => location.activities.dock && location.stationType !== 'pirate')
+      .map((location) => location.id)
+  );
+  const freight = new FreightContractService(options);
+  freight.refresh(0);
+  const fresh = freight.snapshot();
+  assert(fresh.offers.length > 0, 'real sector markets must produce offers on day zero');
+  assert(fresh.offers.some((offer) => offer.sourceId === narrowsSector.startLocationId));
+  assert(fresh.offers.some((offer) => offer.faction === 'veylan'));
+  assert(fresh.offers.some((offer) => offer.faction === 'mercator'));
+  const markup = freightMarkup(
+    { freight: fresh, names: {}, locationId: narrowsSector.startLocationId, port: true },
+    (value) => value,
+    (action, label) => action + ':' + label
+  );
+  assert(markup.includes('freight-accept:Fracht übernehmen'));
+  assert(markup.includes('Veylan'));
+  assert(markup.includes('Mercator'));
 }
 console.log('PASS freight contracts, physical cargo, irreversible partial theft and reputation');

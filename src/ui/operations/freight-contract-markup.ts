@@ -28,7 +28,11 @@ export function freightMarkup(
       ${button('navigate', 'Kurs zum Ziel setzen', active.targetId)}
       ${button('freight-deliver', 'Fracht abliefern', '', !m.port || m.locationId !== active.targetId)}`
     : '<p>Keine aktive Fracht. Ein Auftrag gleichzeitig.</p>';
-  const rows = f.offers
+  const rows = [...f.offers]
+    .sort((a, b) => {
+      const local = Number(b.sourceId === m.locationId) - Number(a.sourceId === m.locationId);
+      return Number(b.signal) - Number(a.signal) || local;
+    })
     .map((offer) => {
       const here = m.locationId === offer.sourceId;
       const detail = offer.signal
@@ -43,7 +47,8 @@ export function freightMarkup(
   const outcome = f.lastOutcome
     ? `<p>Letzter Einsatz: ${({ delivered: 'Abgeliefert', stolen: 'Diebstahl', lost: 'Verloren', ambush: 'Hinterhalt' } as const)[f.lastOutcome]}</p>`
     : '';
-  return `<h3>Frachtaufträge &amp; Notsignale</h3>
+  return `<h3>Frachtaufträge &amp; Notsignale · ${f.offers.length} Angebote</h3>
+    <p>Am Abholort andocken und Fracht übernehmen. Notsignale im Orbit untersuchen.</p>
     <p>Ruf · Veylan ${f.reputation.veylan} · Mercator ${f.reputation.mercator}</p>
     ${outcome}${contract}<ul>${rows || '<li>Keine neuen Angebote.</li>'}</ul>`;
 }

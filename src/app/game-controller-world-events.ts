@@ -111,6 +111,40 @@ function visiblePatrolReports(visibleNpcs: readonly NpcShipMapView[]): StarMapWo
     }));
 }
 
+function freightReportTitle(world: WorldMap, signal: boolean, sourceId: string): string {
+  const title = signal ? 'Frachtnotruf' : 'Frachtauftrag';
+  return title + ' · ' + locationName(world, sourceId);
+}
+
+function freightReports(economy: ControllerEconomy, world: WorldMap): StarMapWorldEvent[] {
+  const freight = freightFor(economy.trade)?.snapshot();
+  if (!freight) return [];
+  const offers: StarMapWorldEvent[] = freight.offers.map((offer) => ({
+    id: offer.id,
+    kind: offer.signal ? 'distress' : 'trade',
+    freight: offer.signal ? 'distress' : 'contract',
+    title: freightReportTitle(world, offer.signal, offer.sourceId),
+    detail: offer.signal
+      ? 'Unbekannter Kontakt · unter AUFTRÄGE untersuchen'
+      : 'Fracht zur Übernahme bereit · unter AUFTRÄGE annehmen',
+    locationId: offer.sourceId,
+    dangerLevel: 0,
+  }));
+  const active = freight.active;
+  if (active) {
+    offers.unshift({
+      id: active.id + ':delivery',
+      kind: 'trade',
+      freight: 'delivery',
+      title: 'Fracht abliefern · ' + locationName(world, active.targetId),
+      detail: active.tons + ' t · ' + active.reward + ' CR',
+      locationId: active.targetId,
+      dangerLevel: 0,
+    });
+  }
+  return offers;
+}
+
 /** Only real persisted operational states and visible NPCs, not generated placeholder missions. */
 export function controllerWorldEvents(
   economy: ControllerEconomy,
@@ -118,19 +152,11 @@ export function controllerWorldEvents(
   visibleNpcs: readonly NpcShipMapView[],
   showFreight = false
 ): StarMapWorldEvent[] {
-  const freight = showFreight ? freightFor(economy.trade)?.snapshot() : undefined;
-  const freightReports: StarMapWorldEvent[] = (freight?.offers ?? []).map((offer) => ({
-    id: offer.id,
-    kind: 'trade',
-    title: offer.signal ? 'Frachtnotruf' : 'Frachtauftrag',
-    detail: offer.signal ? 'Unbekannter Kontakt' : 'Fracht zur Übernahme bereit',
-    locationId: offer.sourceId,
-    dangerLevel: 0,
-  }));
+  const freight = showFreight ? freightReports(economy, world) : [];
   const visible = new Set(visibleNpcs.map((npc) => npc.id));
   return [
+    ...freight,
     ...tradeReports(economy),
-    ...freightReports,
     ...blockadeReports(economy, world, visible),
     ...patrolReports(economy, world, visibleNpcs),
     ...miningReports(economy, world),

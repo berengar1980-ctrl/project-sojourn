@@ -7,7 +7,7 @@ import type {
 import type { MissionFilters } from './star-map-event-filters';
 
 export function eventRelevant(kind: WorldEventKind, role: ShipRole): boolean {
-  return kind === 'trade' || kind === 'blockade'
+  return kind === 'trade' || kind === 'blockade' || kind === 'distress'
     ? role === 'freighter'
     : kind === 'mining'
       ? role === 'mining'
@@ -38,6 +38,8 @@ export function visibleWorldEvents(
         ? Number(eventRelevant(b.kind, role)) - Number(eventRelevant(a.kind, role))
         : 0;
       if (relevance) return relevance;
+      const freight = Number(Boolean(b.freight)) - Number(Boolean(a.freight));
+      if (freight && filters.relevantFirst) return freight;
       if (filters.sort === 'danger')
         return b.dangerLevel - a.dangerLevel || distance(a) - distance(b);
       if (filters.sort === 'name') return a.title.localeCompare(b.title);
