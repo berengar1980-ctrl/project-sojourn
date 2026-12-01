@@ -10,7 +10,7 @@ import {
   type ShipFlightPerformance,
 } from '../../core/ship-flight-physics';
 import { ensurePhysicalShipVelocity } from '../../core/physical-ship-state';
-import type { FieldRouteObstacle } from '../navigation/field-ship-routing';
+import type { FieldRouteObstacle } from '../../core/field-traffic-types';
 import { trafficStepClear } from '../navigation/field-traffic-obstacles';
 import {
   beginTrafficLeg,
