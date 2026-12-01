@@ -118,8 +118,7 @@ export abstract class SalvageSceneLayers {
         this.engineEffects,
         this.shipLighting,
         this.shieldImpacts,
-        this.combatDisplay,
-        'salvage'
+        this.combatDisplay
       );
       hits.push({
         id: npc.id,

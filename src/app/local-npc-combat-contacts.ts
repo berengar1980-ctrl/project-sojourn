@@ -32,6 +32,10 @@ export function fieldNpcCombatViews(
             position: { ...actor.position },
             headingRadians: actor.headingRadians,
             speed: actor.speed,
+            turnRateRadiansPerSecond: actor.turnRateRadiansPerSecond ?? 0,
+            angularThrust: actor.angularThrust ?? 0,
+            lateralThrust: actor.lateralThrust ?? 0,
+            longitudinalThrust: actor.longitudinalThrust ?? 0,
             laserActive: false,
           }
         : ship
@@ -50,6 +54,10 @@ export function fieldNpcCombatViews(
       position: { ...actor.position },
       headingRadians: actor.headingRadians,
       speed: actor.speed,
+      turnRateRadiansPerSecond: actor.turnRateRadiansPerSecond ?? 0,
+      angularThrust: actor.angularThrust ?? 0,
+      lateralThrust: actor.lateralThrust ?? 0,
+      longitudinalThrust: actor.longitudinalThrust ?? 0,
       phase: 'approaching',
       targetAsteroidId: null,
       laserActive: false,

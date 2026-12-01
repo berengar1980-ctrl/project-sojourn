@@ -459,8 +459,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
         timeSeconds,
         layer,
         this.engineEffects,
-        this.maneuverEffects,
-        'salvage'
+        this.maneuverEffects
       );
     drawThrusters('below');
     drawFieldShipSprite(this.context, this.shipLighting, this.shipImage, source, geometry);

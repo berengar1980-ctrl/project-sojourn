@@ -181,3 +181,14 @@ const idlePerformance = {
 };
 updateIdleStationKeeping(idleState, idle, idle.position, 1337, 0.1, idlePerformance);
 assert.deepEqual(idle.velocity, oldVelocity, 'idle disturbances cannot accelerate an unpowered ship');
+
+const { shipThrusterDemand } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/combat/embedded-combat-thrusters.ts'
+);
+assert.equal(shipThrusterDemand({ speed: 120 }).intensity, 0, 'inertial drift has no exhaust');
+const maneuverDemand = shipThrusterDemand({ longitudinalThrust: -0.5, lateralThrust: 0.7 });
+assert.equal(maneuverDemand.intensity, 0, 'reverse thrust does not fire the main engine');
+assert.equal(maneuverDemand.demand.longitudinalThrust, -0.5);
+assert.equal(maneuverDemand.demand.lateralThrust, 0.7);
+assert.equal(shipThrusterDemand({ longitudinalThrust: 0.6 }).intensity, 0.6);

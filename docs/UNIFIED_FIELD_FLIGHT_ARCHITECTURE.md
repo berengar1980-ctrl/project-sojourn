@@ -1547,3 +1547,11 @@ historischen Snapshot-Hashes können sich durch korrekte Telemetrie
 Noch offen: zivile Boost-Aktivierungs-/Persistenzpolitik (kein bisheriger
 Owner), vollständige Renderer-/Übergabeprüfung, weitere Schreibstellen,
 alle Produktionspfade und neue CI. F02 bleibt offen.
+
+Fortsetzung: alle lokalen Mining-/Salvage-Spieler- und NPC-Views reichen
+die vorhandenen physischen Manöverwerte durch; Feld- und Fleet-/Duel-
+Renderer nutzen dieselbe Exhaust-/RCS-Funktion und dieselben Hardpoints.
+Geschwindigkeitsabhängige Ersatzberechnungen und auftragsspezifische
+Mindestglows entfallen. Unverifizierte UI-Werte werden als Nullschub
+dargestellt. Kein zusätzlicher persistierter Zustand. Ein Regressionstest
+prüft explizit Vorwärts-, Gegen- und Seitenschub statt Bewegungsgeschwindigkeit.

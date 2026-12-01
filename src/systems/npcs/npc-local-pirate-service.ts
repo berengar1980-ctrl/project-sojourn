@@ -46,7 +46,7 @@ import { localNpcFlightPerformance } from './npc-local-physical-pose';
 import { availableLocalTraffic, keepCombatReturn } from './npc-local-pirate-availability';
 import { patrolFlightPerformance } from './npc-local-pirate-flight';
 
-export interface LocalPirateContact {
+export interface LocalPirateContact extends ManeuveringShipControls {
   readonly npcId: string;
   readonly pirate: boolean;
   readonly pirateMark?: SectorNpcState['pirateMark'];
@@ -145,6 +145,10 @@ export class LocalPirateTraffic {
         position: { ...ship.position },
         headingRadians: ship.headingRadians,
         speed: ship.speed,
+        turnRateRadiansPerSecond: ship.turnRateRadiansPerSecond ?? 0,
+        angularThrust: ship.angularThrust ?? 0,
+        lateralThrust: ship.lateralThrust ?? 0,
+        longitudinalThrust: ship.longitudinalThrust ?? 0,
         velocity: { ...ship.velocity },
       });
     }

@@ -54,11 +54,10 @@ import type {
   StrategicCombatSnapshot,
 } from '../../systems/combat/strategic-combat-service';
 import { getShipDefinition } from '../../systems/ships';
-import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
+import { drawEmbeddedCombatThrusters } from './embedded-combat-thrusters';
 import { projectHardpoint, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
-import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import { ShieldImpactRenderer } from '../ships/shield-impact-renderer';
 import { pickNativeCombatShip } from './fleet-native-ship-picker';
 import {
@@ -77,8 +76,6 @@ export class FleetNativeCombatRenderer {
   private hiddenShipIds: ReadonlySet<string> = new Set();
   private hiddenDamageIds: ReadonlySet<string> = new Set();
   private destructionStartedAt: number | null = null;
-  private readonly engineEffects = new ShipEngineEffectsRenderer();
-  private readonly maneuverEffects = new ShipManeuverEffectsRenderer();
   private readonly lighting = new ShipLightingRenderer();
   private readonly shieldImpacts = new ShieldImpactRenderer();
   private readonly autocannonBursts = new Map<string, AutocannonVisualBurst>();
@@ -418,32 +415,8 @@ export class FleetNativeCombatRenderer {
       : geometry;
     const hullRatio = clamp01(combatant.hullHp / Math.max(1, combatant.hullMaxHp));
     const hardpoints = isDrone ? undefined : definition?.sprite.hardpoints;
-    const engineIntensity =
-      combatant.subsystems.engine > 0 ? Math.max(0, Math.min(1, combatant.speed / 120)) : 0;
-    const maneuverDemand = {
-      turnRateRadiansPerSecond: combatant.turnRateRadiansPerSecond,
-      angularThrust: combatant.angularThrust,
-      lateralThrust: combatant.lateralThrust ?? 0,
-      longitudinalThrust: combatant.longitudinalThrust ?? 0,
-    };
     if (hardpoints) {
-      this.engineEffects.drawExhaust(
-        this.context,
-        hardpoints,
-        geometry,
-        engineIntensity,
-        timeSeconds,
-        'below',
-        combatant.boostActive
-      );
-      this.maneuverEffects.drawExhaust(
-        this.context,
-        hardpoints,
-        geometry,
-        maneuverDemand,
-        timeSeconds,
-        'below'
-      );
+      drawEmbeddedCombatThrusters(this.context, hardpoints, geometry, combatant, timeSeconds, 'below');
     }
     drawCombatShipBody(
       this.context,
@@ -472,22 +445,7 @@ export class FleetNativeCombatRenderer {
     }
     if (combatant.pirateMark) drawPirateInsignia(this.context, combatant.pirateMark, geometry);
     if (hardpoints) {
-      this.engineEffects.drawGlow(
-        this.context,
-        hardpoints,
-        geometry,
-        engineIntensity,
-        timeSeconds,
-        'above'
-      );
-      this.maneuverEffects.drawGlow(
-        this.context,
-        hardpoints,
-        geometry,
-        maneuverDemand,
-        timeSeconds,
-        'above'
-      );
+      drawEmbeddedCombatThrusters(this.context, hardpoints, geometry, combatant, timeSeconds, 'above');
       this.shieldImpacts.draw(this.context, combatant.shieldImpacts, hardpoints, geometry);
     }
     this.fleetMarkers.paintAnnotations(this.context, combatant, geometry, hullRatio, visualElapsed);

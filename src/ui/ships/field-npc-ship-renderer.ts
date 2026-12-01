@@ -1,4 +1,5 @@
 import type { ShipHardpoints } from '../../core/ship-types';
+import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { StrategicCombatantSnapshot } from '../../systems/combat/strategic-combat-types';
 import type { PvPMapCamera } from '../combat/pvp-map-camera';
 import { drawEmbeddedCombatShipTelemetry } from '../combat/embedded-combat-ship-telemetry';
@@ -15,7 +16,7 @@ import type { ShipLightingRenderer } from './ship-lighting-renderer';
 import type { ShipScreenGeometry } from './ship-hardpoint-projector';
 import type { ScreenPoint } from '../map/map-camera';
 
-export interface FieldNpcVisualShip {
+export interface FieldNpcVisualShip extends Partial<ManeuveringShipControls> {
   readonly position: { readonly x: number; readonly y: number };
   readonly nominalLengthMeters: number;
   readonly spriteAspectRatio: number;
@@ -42,8 +43,7 @@ export function drawFieldNpcShipBase(
   engineEffects: ShipEngineEffectsRenderer,
   shipLighting: ShipLightingRenderer,
   shieldImpacts: ShieldImpactRenderer,
-  display: FleetDisplayPreferences,
-  kind: 'mining' | 'salvage'
+  display: FleetDisplayPreferences
 ): FieldNpcShipRenderResult {
   const geometry = projectFieldShipGeometry(camera, npc, image, width, height);
   const point = geometry.center;
@@ -51,12 +51,11 @@ export function drawFieldNpcShipBase(
     context,
     npc.hardpoints,
     geometry,
-    npc.speed,
+    npc,
     combatant,
     timeSeconds,
     'below',
-    engineEffects,
-    kind
+    engineEffects
   );
   drawFieldShipSprite(
     context,
@@ -70,12 +69,11 @@ export function drawFieldNpcShipBase(
     context,
     npc.hardpoints,
     geometry,
-    npc.speed,
+    npc,
     combatant,
     timeSeconds,
     'above',
-    engineEffects,
-    kind
+    engineEffects
   );
   if (combatant) {
     shieldImpacts.draw(context, combatant.shieldImpacts, npc.hardpoints, geometry);

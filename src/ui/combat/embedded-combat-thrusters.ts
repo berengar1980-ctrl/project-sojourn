@@ -1,5 +1,5 @@
 import type { ShipEffectLayer, ShipHardpoints } from '../../core/ship-types';
-import { longitudinalManeuverDemand } from '../../systems/ships/ship-maneuver-thrusters';
+import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { StrategicCombatantSnapshot } from '../../systems/combat/strategic-combat-types';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
@@ -8,7 +8,38 @@ import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 const engines = new ShipEngineEffectsRenderer();
 const maneuver = new ShipManeuverEffectsRenderer();
 
-/** The identical combat RCS and burst exhaust calculations used by the duel renderer. */
+/** Observational rendering only: no inferred thrust from ship velocity. */
+export function shipThrusterDemand(ship: Partial<ManeuveringShipControls>) {
+  const longitudinalThrust = ship.longitudinalThrust ?? 0;
+  return {
+    intensity: Math.max(0, Math.min(1, longitudinalThrust)),
+    demand: {
+      turnRateRadiansPerSecond: ship.turnRateRadiansPerSecond ?? 0,
+      angularThrust: ship.angularThrust ?? 0,
+      lateralThrust: ship.lateralThrust ?? 0,
+      longitudinalThrust,
+    },
+  };
+}
+
+function drawPhysicalThrusters(
+  context: CanvasRenderingContext2D,
+  source: ShipHardpoints,
+  geometry: ShipScreenGeometry,
+  ship: Partial<ManeuveringShipControls>,
+  timeSeconds: number,
+  layer: ShipEffectLayer,
+  engineRenderer: ShipEngineEffectsRenderer,
+  maneuverRenderer: ShipManeuverEffectsRenderer,
+  boosted = false
+): void {
+  const { intensity, demand } = shipThrusterDemand(ship);
+  engineRenderer.drawExhaust(context, source, geometry, intensity, timeSeconds, layer, boosted);
+  engineRenderer.drawGlow(context, source, geometry, intensity, timeSeconds, layer);
+  maneuverRenderer.draw(context, source, geometry, demand, timeSeconds, layer);
+}
+
+/** Shared combat RCS and exhaust rendering, including standalone fleet and duel views. */
 export function drawEmbeddedCombatThrusters(
   context: CanvasRenderingContext2D,
   source: ShipHardpoints,
@@ -17,100 +48,66 @@ export function drawEmbeddedCombatThrusters(
   timeSeconds: number,
   layer: ShipEffectLayer
 ): void {
-  const intensity =
-    combatant.subsystems.engine > 0 ? Math.max(0, Math.min(1, combatant.speed / 120)) : 0;
-  const demand = {
-    turnRateRadiansPerSecond: combatant.turnRateRadiansPerSecond,
-    angularThrust: combatant.angularThrust,
-    lateralThrust: combatant.lateralThrust ?? 0,
-    longitudinalThrust: combatant.longitudinalThrust ?? 0,
-  };
-  if (layer === 'below') {
-    engines.drawExhaust(
-      context,
-      source,
-      geometry,
-      intensity,
-      timeSeconds,
-      layer,
-      combatant.boostActive
-    );
-    maneuver.drawExhaust(context, source, geometry, demand, timeSeconds, layer);
-  } else {
-    engines.drawGlow(context, source, geometry, intensity, timeSeconds, layer);
-    maneuver.drawGlow(context, source, geometry, demand, timeSeconds, layer);
-  }
+  drawPhysicalThrusters(
+    context,
+    source,
+    geometry,
+    combatant,
+    timeSeconds,
+    layer,
+    engines,
+    maneuver,
+    combatant.boostActive
+  );
 }
 
-interface OperationalThrust {
-  readonly speed: number;
-  readonly turnRateRadiansPerSecond: number;
-  readonly angularThrust: number;
-  readonly lateralThrust: number;
-}
-
-/** Preserve operational thrusters outside combat; switch to duel authority in combat. */
+/** All mounted fields display the live physical controls of their current owner. */
 export function drawFieldPlayerThrusters(
   context: CanvasRenderingContext2D,
   source: ShipHardpoints,
   geometry: ShipScreenGeometry,
-  ship: OperationalThrust,
+  ship: Partial<ManeuveringShipControls>,
   combat: StrategicCombatantSnapshot | null,
   timeSeconds: number,
   layer: ShipEffectLayer,
   engineRenderer: ShipEngineEffectsRenderer,
-  maneuverRenderer: ShipManeuverEffectsRenderer,
-  kind: 'mining' | 'salvage'
+  maneuverRenderer: ShipManeuverEffectsRenderer
 ): void {
   if (combat) {
     drawEmbeddedCombatThrusters(context, source, geometry, combat, timeSeconds, layer);
     return;
   }
-  const intensity = Math.max(0, Math.min(1, ship.speed / (kind === 'mining' ? 240 : 100)));
-  const demand = {
-    turnRateRadiansPerSecond: ship.turnRateRadiansPerSecond,
-    angularThrust: ship.angularThrust,
-    lateralThrust: ship.lateralThrust,
-    longitudinalThrust: longitudinalManeuverDemand(ship.speed),
-  };
-  if (kind === 'mining') {
-    engineRenderer.draw(context, source, geometry, intensity, timeSeconds, layer);
-    maneuverRenderer.draw(context, source, geometry, demand, timeSeconds, layer);
-  } else if (layer === 'below') {
-    engineRenderer.drawExhaust(context, source, geometry, intensity, timeSeconds);
-    maneuverRenderer.drawExhaust(context, source, geometry, demand, timeSeconds);
-  } else {
-    engineRenderer.drawGlow(context, source, geometry, intensity, timeSeconds);
-    maneuverRenderer.drawGlow(context, source, geometry, demand, timeSeconds);
-  }
+  drawPhysicalThrusters(
+    context,
+    source,
+    geometry,
+    ship,
+    timeSeconds,
+    layer,
+    engineRenderer,
+    maneuverRenderer
+  );
 }
 
-/** NPCs share combat thrust visuals, but retain their job-specific glow while working. */
 export function drawFieldNpcThrusters(
   context: CanvasRenderingContext2D,
   source: ShipHardpoints,
   geometry: ShipScreenGeometry,
-  speed: number,
+  ship: Partial<ManeuveringShipControls>,
   combat: StrategicCombatantSnapshot | null,
   timeSeconds: number,
   layer: ShipEffectLayer,
-  engineRenderer: ShipEngineEffectsRenderer,
-  kind: 'mining' | 'salvage'
+  engineRenderer: ShipEngineEffectsRenderer
 ): void {
-  if (combat) {
-    drawEmbeddedCombatThrusters(context, source, geometry, combat, timeSeconds, layer);
-    return;
-  }
-  if (speed <= 1) return;
-  const intensity = Math.max(
-    kind === 'mining' ? 0.35 : 0.32,
-    Math.min(1, speed / (kind === 'mining' ? 110 : 100))
+  drawFieldPlayerThrusters(
+    context,
+    source,
+    geometry,
+    ship,
+    combat,
+    timeSeconds,
+    layer,
+    engineRenderer,
+    maneuver
   );
-  if (kind === 'mining') {
-    engineRenderer.draw(context, source, geometry, intensity, timeSeconds, layer);
-  } else if (layer === 'below') {
-    engineRenderer.drawExhaust(context, source, geometry, intensity, timeSeconds);
-  } else {
-    engineRenderer.drawGlow(context, source, geometry, intensity, timeSeconds);
-  }
 }
