@@ -279,7 +279,6 @@ function advanceApproaching(
       )
     ) {
       ship.phase = 'scanning';
-      ship.velocity = { x: 0, y: 0 };
       ship.scanProgress = 0;
     }
     return;

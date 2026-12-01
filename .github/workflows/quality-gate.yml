@@ -66,6 +66,10 @@ jobs:
           npm run deps:check
           npm run persistence:check
           for test in \
+            tests/combat/shared-flight-commands.test.cjs \
+            tests/architecture/shared-flight-integrator-boundary.test.cjs \
+            tests/quality/architecture.test.cjs \
+            tests/operations/multifield-world-reload.test.cjs \
             tests/combat/combat-alpha-analysis-duration.test.cjs \
             tests/combat/combat-asteroid-ai-impact-regression.test.cjs \
             tests/combat/combat-broadside-obstacle-priority.test.cjs \

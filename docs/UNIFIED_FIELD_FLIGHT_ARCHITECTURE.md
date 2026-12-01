@@ -1367,18 +1367,18 @@ Fallback-Regler 0,48 m/s²). Der Fortschritt pausiert außerhalb der Reichweite.
 
 Kumulatives F02-Inventar, erster Quellcode-Durchgang:
 
-| Produktionspfad | Aufrufer / Rolle | Status / verbleibende Arbeit |
-| --- | --- | --- |
-| `ship-flight-physics.ts` | alle Hüllen | gemeinsame Integration und Drehung; erhalten |
-| `combat-inertial-thrust.ts`, `strategic-combat-movement.ts` | PvP, Fleet, Kampagne | gemeinsamer Schub; Taktik, Boost, Traktor und Ausfall als Eingaben; Telemetrie-Sonderpfad noch prüfen |
-| `local-space-autopilot.ts` | Spieler, Feldarbeiter | gemeinsamer Vorwärtsschub; Rückwärtskorrektur, Ziel-Snap, Traffic-Rollback und Stop-Reset noch prüfen |
-| `field-ship-routing.ts` | Miner, Berger, Frachter, Piraten, Patrouillen, Drohnen | delegiert an Autopilot; Routen-/Gate-Recovery F04 |
-| `local-space-station-keeping.ts` | Idle, alle Arbeitsregler | gemeinsamer Regler; relative Sollgeschwindigkeit inklusive Drift, begrenzte Beschleunigung |
-| `local-space-mining-formation.ts` | Spieler-Mining | eigener Geschwindigkeitsregler entfernt; Zieloffset und Trümmerausweichziel bleiben Auftragsentscheidung |
-| `npc-mining-targets.ts` | NPC-Miner, auch Hintergrund | eigener radialer Geschwindigkeitsregler entfernt; Arbeitsreichweite/Phasen bleiben Policy |
-| `salvage-work-navigation.ts` | Spieler- und NPC-Berger | gemeinsamer Positionshalter inklusive Wrackdrift; Fallback-Beschleunigung der Arbeit auf 30 m/s² vor RCS-Faktor |
-| `npc-sector-combat-movement.ts` | globale Sternkarte | nutzt Core; globale Navigation außerhalb F02 |
-| `distress-tow-physics.ts` | geschlepptes Wrack | Kraft-/Constraint-Integration, kein gesteuertes Schiff; F03/F08 prüfen |
+| Produktionspfad                                             | Aufrufer / Rolle                                       | Status / verbleibende Arbeit                                                                                    |
+| ----------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `ship-flight-physics.ts`                                    | alle Hüllen                                            | gemeinsame Integration und Drehung; erhalten                                                                    |
+| `combat-inertial-thrust.ts`, `strategic-combat-movement.ts` | PvP, Fleet, Kampagne                                   | gemeinsamer Schub; Taktik, Boost, Traktor und Ausfall als Eingaben; Telemetrie-Sonderpfad noch prüfen           |
+| `local-space-autopilot.ts`                                  | Spieler, Feldarbeiter                                  | gemeinsamer Vorwärtsschub; Rückwärtskorrektur, Ziel-Snap, Traffic-Rollback und Stop-Reset noch prüfen           |
+| `field-ship-routing.ts`                                     | Miner, Berger, Frachter, Piraten, Patrouillen, Drohnen | delegiert an Autopilot; Routen-/Gate-Recovery F04                                                               |
+| `local-space-station-keeping.ts`                            | Idle, alle Arbeitsregler                               | gemeinsamer Regler; relative Sollgeschwindigkeit inklusive Drift, begrenzte Beschleunigung                      |
+| `local-space-mining-formation.ts`                           | Spieler-Mining                                         | eigener Geschwindigkeitsregler entfernt; Zieloffset und Trümmerausweichziel bleiben Auftragsentscheidung        |
+| `npc-mining-targets.ts`                                     | NPC-Miner, auch Hintergrund                            | eigener radialer Geschwindigkeitsregler entfernt; Arbeitsreichweite/Phasen bleiben Policy                       |
+| `salvage-work-navigation.ts`                                | Spieler- und NPC-Berger                                | gemeinsamer Positionshalter inklusive Wrackdrift; Fallback-Beschleunigung der Arbeit auf 30 m/s² vor RCS-Faktor |
+| `npc-sector-combat-movement.ts`                             | globale Sternkarte                                     | nutzt Core; globale Navigation außerhalb F02                                                                    |
+| `distress-tow-physics.ts`                                   | geschlepptes Wrack                                     | Kraft-/Constraint-Integration, kein gesteuertes Schiff; F03/F08 prüfen                                          |
 
 Historische Arbeitskorrekturgrenzen bleiben explizite Eingaben:
 Spieler-Mining 5,7 m/s, NPC-Mining 16 m/s, Bergung 8 m/s und Idle
@@ -1395,3 +1395,20 @@ Test prüft Driftverfolgung, begrenzte Beschleunigung und Nullschub bei
 übereinstimmender Geschwindigkeit. Bestehende Bergungs-/Mining-/Save-Tests
 bleiben unverändert. Implementiert, unverifiziert; lokaler Checkout fehlt.
 F02 bleibt offen.
+
+Fortsetzung F02, Stand `2495311e`: CI-Diagnose `46734194073` bestätigt
+die Korrektur des bisherigen Bergungsfehlers:
+`tests/salvage/salvage-local-space-loop.test.cjs` besteht einschließlich
+Kampfrückkehr und Wiederaufnahme der Ressourcengewinnung. NPC-Mining,
+Trümmerkontakte und Verkehrs-Stresstest bestehen ebenfalls im gezielten
+Diagnoselauf. Die gemeldete Tabellenformatierung wurde anhand des
+tatsächlichen Prettier-Patches korrigiert.
+
+Zusätzlicher konkreter F02-Schreibstellenbefund:
+`npc-worker-primitives.ts/advanceWorkerScan` setzte beim Miner nach
+jedem physischen Positionshaltungsschritt die Geschwindigkeit auf null.
+Bergung besaß dafür eine Sonderoption. Beide Aufrufer verwenden jetzt
+dieselbe rein fachliche Scanfortschrittsfunktion ohne Velocity-Schreibzugriff;
+auch der redundante Reset beim Mining-Anflugende entfällt. Scanzeit,
+Ressourcen und Ereignisse bleiben unverändert. Der neue Test schützt den
+Live-Vektor. Vollständige F02-Abnahme weiterhin ausstehend; keine Freigabe.

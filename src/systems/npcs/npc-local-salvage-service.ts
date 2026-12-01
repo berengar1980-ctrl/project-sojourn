@@ -328,7 +328,7 @@ class LocalSalvageService implements NpcLocalSalvageService {
     }
     this.holdAtWorkPoint(ship, npc, wreck, dt);
     if (!salvageWorkInRange(ship.position, wreck)) return;
-    if (!advanceWorkerScan(ship, dt, INSPECTION_SECONDS, true)) return;
+    if (!advanceWorkerScan(ship, dt, INSPECTION_SECONDS)) return;
     wreck.inspected = true;
     wreck.scanLevel = 'analyzed';
     if (this.options.registerWreck && !this.options.registerWreck(npc, wreck)) {

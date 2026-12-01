@@ -1,7 +1,6 @@
 import { boundedSimulationStep, COMBAT_STEP_SECONDS } from '../../core/simulation-step';
 import { npcCargoUsed } from '../economy/npc-cargo';
 import type { SectorNpcState } from '../../core/npc-types';
-import type { PhysicalShipState } from '../../core/physical-ship-state';
 
 export const WORKER_SCAN_SECONDS = 5;
 
@@ -29,17 +28,15 @@ export function workerAtAssignment(npc: SectorNpcState, locationId: string): boo
   );
 }
 
-interface WorkerScanState extends PhysicalShipState {
+interface WorkerScanState {
   scanProgress: number;
 }
 
 export function advanceWorkerScan(
   ship: WorkerScanState,
   dt: number,
-  durationSeconds = WORKER_SCAN_SECONDS,
-  preserveVelocity = false
+  durationSeconds = WORKER_SCAN_SECONDS
 ): boolean {
-  if (!preserveVelocity) ship.velocity = { x: 0, y: 0 };
   ship.scanProgress = Math.min(1, ship.scanProgress + dt / Math.max(0.05, durationSeconds));
   return ship.scanProgress >= 1;
 }

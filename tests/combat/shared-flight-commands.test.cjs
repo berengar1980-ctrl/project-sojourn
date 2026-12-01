@@ -126,6 +126,16 @@ close(movingInFormation.velocity.y, driftVelocity.y, 'matched drift y');
 close(movingInFormation.longitudinalThrust, 0, 'matched drift needs no main thrust');
 close(movingInFormation.lateralThrust, 0, 'matched drift needs no RCS thrust');
 
+const { advanceWorkerScan } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/npcs/npc-worker-primitives.ts'
+);
+const scanning = { ...movingInFormation, scanProgress: 0 };
+const beforeScan = { ...scanning.velocity };
+assert.equal(advanceWorkerScan(scanning, 0.05), false);
+assert.deepEqual(scanning.velocity, beforeScan, 'scanning must not overwrite live flight velocity');
+assert(scanning.scanProgress > 0, 'scan progress is independent of the physical integration');
+
 console.log(
   'PASS shared flight commands preserve RCS, boost ramp, tractor cap, stop and bounded drift'
 );
