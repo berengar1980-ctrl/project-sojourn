@@ -163,11 +163,9 @@ function routeTravelDirection(
   routeBlocked: boolean,
   fleeing: boolean
 ): CombatPoint {
-  return routeBlocked || fleeing
-    ? (waypoint ?? direction)
-    : obstacle && waypoint
-      ? waypoint
-      : (cover ?? waypoint ?? direction);
+  if (routeBlocked) return obstacle ?? direction;
+  if (fleeing) return waypoint ?? direction;
+  return obstacle && waypoint ? waypoint : (cover ?? waypoint ?? direction);
 }
 
 export function steerCombatRoute(
@@ -259,10 +257,10 @@ export function steerCombatRoute(
     mines: Boolean(mineAvoidance),
     obstacle: Boolean(obstacle),
     boundary: Boolean(boundary),
-    waypoint: Boolean(waypoint),
+    waypoint: Boolean(waypoint) && !routeBlocked,
     cover: Boolean(cover),
     collision: Boolean(evasion),
-    detour: false,
+    detour: routeBlocked,
   });
   return { direction, targetSpeedFactor, ...safety };
 }

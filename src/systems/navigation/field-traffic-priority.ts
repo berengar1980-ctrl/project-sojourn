@@ -233,10 +233,12 @@ export function trafficEscapeWaypoint(
     entry.escapeBlockedSeconds = 0;
   }
   if (entry.fixed || entry.waiting < 1.5 || !entry.direction) return undefined;
+  // Only another ship can create a traffic encounter. Rocks still constrain
+  // the planned route and every escape segment, but never participate in yielding.
   const blocker = obstacles
     .filter(
       (other) =>
-        other.velocity &&
+        other.intent &&
         squaredDistance(pose.position, other.position) < (clearance + other.radius + 100) ** 2
     )
     .sort(

@@ -13,7 +13,7 @@ import type { LocalMinerCheckpoint } from '../npcs/npc-mining-targets';
 import { cloneCareerJson } from '../persistence/career-save-contract';
 import type { LocalPirateCheckpoint } from '../npcs/npc-local-pirate-checkpoint';
 import type { SecurityDroneCheckpoint } from './asteroid-security-drone-checkpoint';
-import type { WorldLocation } from '../../core/world-types';
+import type { WorldLocation, WorldPoint } from '../../core/world-types';
 import { generateMiningSpace } from '../local-space/local-space-generator';
 import type { NpcLocalMiningService } from '../npcs/npc-mining-targets';
 import { LocalPirateTraffic } from '../npcs/npc-local-pirate-service';
@@ -38,6 +38,14 @@ export type CareerMinerFactory = (
   checkpoint?: LocalMinerCheckpoint
 ) => NpcLocalMiningService;
 
+interface FieldAsteroidMotion {
+  readonly id: string;
+  readonly position: WorldPoint;
+  readonly rotation: number;
+  readonly velocity: WorldPoint;
+  readonly angularVelocity: number;
+}
+
 export interface CareerAsteroidFieldCheckpoint {
   readonly version: 1;
   readonly backgroundAccumulator: number;
@@ -50,6 +58,7 @@ export interface CareerAsteroidFieldCheckpoint {
         readonly pirates: LocalPirateCheckpoint;
         readonly drone: SecurityDroneCheckpoint;
         readonly chunks?: readonly MiningChunk[];
+        readonly asteroidMotion?: readonly FieldAsteroidMotion[];
       }
     >
   >;
@@ -111,6 +120,35 @@ function createFieldInstance(
       : generateMiningSpace(location.id, seed, location.minedResourceIds);
   return instance;
 }
+function restoreAsteroidMotion(
+  instance: LocalSpaceInstance,
+  motion: readonly FieldAsteroidMotion[] | undefined
+): void {
+  // Older saves regenerate the seeded geometry. New saves retain live impacts.
+  if (motion === undefined) return;
+  if (!Array.isArray(motion) || motion.length !== instance.asteroids.length)
+    throw new Error('Invalid asteroid motion checkpoint');
+  const byId = new Map(instance.asteroids.map((rock) => [rock.id, rock]));
+  for (const entry of motion) {
+    const rock = byId.get(entry?.id);
+    if (
+      !rock ||
+      !Number.isFinite(entry.position?.x) ||
+      !Number.isFinite(entry.position?.y) ||
+      !Number.isFinite(entry.rotation) ||
+      !Number.isFinite(entry.velocity?.x) ||
+      !Number.isFinite(entry.velocity?.y) ||
+      !Number.isFinite(entry.angularVelocity)
+    )
+      throw new Error('Invalid saved asteroid motion');
+    rock.position = { ...entry.position };
+    rock.rotation = entry.rotation;
+    rock.physics.velocity = { ...entry.velocity };
+    rock.physics.angularVelocity = entry.angularVelocity;
+    byId.delete(entry.id);
+  }
+}
+
 function validMiningChunkMotion(chunk: MiningChunk): boolean {
   return (
     Number.isFinite(chunk.ageSeconds) &&
@@ -202,6 +240,16 @@ export class AsteroidFieldWorld {
       restoreMiningChunks(instance, saved);
       if (!this.combatWrecksByLocation.has(location.id))
         this.combatWrecksByLocation.set(location.id, []);
+      // Patrol geometry is derived from the original field, not displaced rocks.
+      const drone = saved
+        ? AsteroidSecurityDrone.fromCheckpoint(
+            instance.width,
+            instance.height,
+            instance.asteroids,
+            saved.drone
+          )
+        : new AsteroidSecurityDrone(instance.width, instance.height, instance.asteroids);
+      restoreAsteroidMotion(instance, saved?.asteroidMotion);
       this.fields.set(location.id, {
         combatWrecks: this.combatWrecksByLocation.get(location.id)!,
         locationId: location.id,
@@ -216,14 +264,7 @@ export class AsteroidFieldWorld {
               saved.pirates
             )
           : new LocalPirateTraffic(instance.width, instance.height, seed),
-        drone: saved
-          ? AsteroidSecurityDrone.fromCheckpoint(
-              instance.width,
-              instance.height,
-              instance.asteroids,
-              saved.drone
-            )
-          : new AsteroidSecurityDrone(instance.width, instance.height, instance.asteroids),
+        drone,
       });
     }
   }
@@ -236,6 +277,13 @@ export class AsteroidFieldWorld {
         miners: field.miners.exportState(),
         pirates: field.pirates.exportState(),
         drone: field.drone.exportState(),
+        asteroidMotion: field.instance.asteroids.map((rock) => ({
+          id: rock.id,
+          position: { ...rock.position },
+          rotation: rock.rotation,
+          velocity: { ...rock.physics.velocity },
+          angularVelocity: rock.physics.angularVelocity,
+        })),
         ...(field.instance.chunks.length ? { chunks: field.instance.chunks } : {}),
       };
     }

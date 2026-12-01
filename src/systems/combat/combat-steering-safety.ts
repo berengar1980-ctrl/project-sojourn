@@ -28,6 +28,11 @@ export function evaluateSteeringSafety(
     // The ship can track forward guns while RCS follows its established
     // asteroid waypoint. Disabling this uncoupling directs initial thrust
     // into the rock while the bow is still turning.
-    canAim: !mines && !boundary && !collision && !detour && (!obstacle || waypoint),
+    canAim:
+      !mines &&
+      !boundary &&
+      !collision &&
+      !detour &&
+      (!obstacle || (waypoint && ship.strategy?.focus === 'forward')),
   };
 }

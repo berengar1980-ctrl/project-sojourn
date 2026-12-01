@@ -1486,3 +1486,18 @@ Replay-Hash verändert. Der alte Mining-Anfahrtsfehler liegt laut Trace
 noch vor der Arbeitsphase und wird in F04 separat abgearbeitet.
 Der Abschluss-Audit und die neue CI fehlen weiterhin. Kein Save-Schema
 verändert. F02 bleibt offen.
+
+### CI-Fehlerbehebung, PR #421, 01.12.2026
+
+Der exakte Prettier-Patch aus Run `46739182074` wurde als `7ac1079c`
+übernommen; Prettier, ESLint, Typecheck, Abhängigkeits- und Persistenzprüfung
+bestanden auf Run `46741077225` vor der funktionalen Korrektur. Bewegte
+Asteroiden sind keine Verkehrsteilnehmer mit Vorfahrt; sie bleiben in der
+Geometrie und den physischen Kontaktprüfungen enthalten. Eine blockierte
+Kampfroute ist ein Bremsbefehl und keine gültige Zielausrichtung; bei nahen
+Hindernissen bleibt die Ausnahme für ausgerichtete Frontwaffen erhalten,
+aber nicht für die Breitseite. Der bestehende Feldcheckpoint erfasst jetzt
+auch die durch Kontakte veränderte Asteroidenpose inklusive Drift und Spin.
+Keine Änderung der Save-Version. Die bestehenden Replay-Sollwerte und
+Verhaltenstests bleiben erhalten. Die funktionalen Korrekturen sind bis zum
+neuen CI-Nachweis unverifiziert; F02/F03/F04/F05/F07 bleiben offen.

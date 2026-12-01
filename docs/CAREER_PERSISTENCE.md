@@ -1082,3 +1082,10 @@ Save-Owner. Combat nutzt die bestehenden Subsystem-/Brownout-Werte;
 zivile Flugprofile akzeptieren dieselben Eingaben. Der bestehende
 Kampfrückkehrvertrag besitzt keine dauerhafte zivile Subsystemquelle.
 Keine Änderung der Save-Version oder des Reparaturverhaltens.
+
+PR #421: `AsteroidFieldWorld` now captures optional per-asteroid motion (ID,
+position, rotation, velocity and spin) in the existing field checkpoint. Ore
+and scans remain owned by the claim registry. Restore validates identities
+and finite motion, constructs patrol geometry from the seeded field and
+restores live positions before worker creation. Older checkpoints without
+motion retain the existing regeneration fallback; the save version stays 1.
