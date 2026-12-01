@@ -100,6 +100,11 @@ export function bindLiveFieldShips(field: object, source: () => readonly FieldLi
   );
 }
 
+/** Read the same live poses used by traffic and combat, without creating new bodies. */
+export function liveFieldShips(field: object): readonly FieldLiveShip[] {
+  return liveSources.get(field)?.() ?? [];
+}
+
 function applyFieldContact(
   entry: FieldLiveShip,
   normal: WorldPoint,

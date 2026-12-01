@@ -144,3 +144,33 @@ console.log(
   assert.equal(restored.status('player-hull'), 'clear');
   assert.equal(restored.settle('player-hull', 1000).paid, 0);
 }
+
+// Unwitnessed property loss survives reload without becoming a payable debt.
+{
+  const f = paymentFixture();
+  const fieldKey = 'salvage-field';
+  f.legal.recordClaimTheftEvidence(fieldKey, 'wreck-1', 'player-hull', 'miner', 100);
+  f.legal.recordClaimTheftEvidence(fieldKey, 'wreck-1', 'player-hull', 'miner', 40);
+  f.legal.recordClaimTheftEvidence(fieldKey, 'wreck-1', 'player-hull', 'player', 90);
+  assert.equal(f.legal.debt('player-hull'), 0);
+  assert.equal(f.legal.pendingClaimThefts('other-field').length, 0);
+  const { stageCareerLegalAndClaims } = load(
+    'src/systems/persistence/career-operational-registries.ts'
+  );
+  const checkpoint = {
+    claims: new AsteroidClaimRegistry().exportState(),
+    legal: f.legal.exportState(),
+  };
+  const restored = stageCareerLegalAndClaims(JSON.parse(JSON.stringify(checkpoint))).legal;
+  const [evidence] = restored.pendingClaimThefts(fieldKey);
+  const duplicate = structuredClone(checkpoint);
+  duplicate.legal.claimTheftEvidence.push({ ...evidence });
+  assert.throws(() => stageCareerLegalAndClaims(duplicate), /Diebstahlsvorfall/);
+  assert.equal(evidence.value, 140);
+  assert.equal(evidence.creditorId, 'miner');
+  assert.equal(restored.confirmClaimTheftEvidence(evidence.incidentId, 'Bergung', 3).amount, 210);
+  assert.equal(restored.confirmClaimTheftEvidence(evidence.incidentId, 'Bergung', 3), null);
+  assert.equal(restored.pendingClaimThefts(fieldKey).length, 0);
+  restored.recordClaimTheftEvidence(fieldKey, 'wreck-1', 'player-hull', 'miner', 10);
+  assert.notEqual(restored.pendingClaimThefts(fieldKey)[0].incidentId, evidence.incidentId);
+}

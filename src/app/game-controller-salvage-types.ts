@@ -62,6 +62,11 @@ export interface SalvageSceneOptions {
   readonly getCombat?: () => StrategicCombatSnapshot | null;
   readonly resolveDrone?: (field: SalvageField) => AsteroidSecurityDrone;
   readonly onWreckRecovery?: WreckRecoveryObserver;
+  readonly onClaimScan?: (
+    field: SalvageField,
+    drone: AsteroidSecurityDrone,
+    seconds: number
+  ) => void;
   readonly resolvePirateTraffic?: (field: SalvageField) => LocalPirateTraffic;
   readonly onFreighterExit?: (npc: SectorNpcState) => void;
   readonly getNpcCombats?: () => readonly StrategicCombatSnapshot[];

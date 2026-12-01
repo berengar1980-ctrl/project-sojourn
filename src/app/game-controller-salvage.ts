@@ -244,6 +244,7 @@ function tickSalvageTraffic(
       options.onDroneAttack?.(context.field, pirateId, piratePosition, context.drone.position) ??
       false,
   });
+  options.onClaimScan?.(context.field, context.drone, deltaSeconds);
 }
 
 const lastSalvagePresentation = new WeakMap<SalvageSceneRuntime, number>();
