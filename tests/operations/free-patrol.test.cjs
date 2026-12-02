@@ -49,15 +49,35 @@ const clean = settlePlayerPatrolCargo(npc, scanPlayerPatrolCargo(npc, 100, () =>
 assert.equal(clean.outcome, 'clear');
 console.log('PASS free patrol real cargo and fine accounting, daily repeat protection and restore');
 
-const { PatrolInspectionScan } = load('src/systems/operations/patrol-inspection-scan.ts');
-const scan = new PatrolInspectionScan(150);
-const target = { x: 0, y: 0 };
-scan.start();
-for (let i = 0; i < 30; i++) assert(!scan.tick(0.1, { x: 100, y: 0 }, target));
-assert(scan.progress() > 0.5);
-assert(!scan.tick(0.1, { x: 151, y: 0 }, target));
-assert.equal(scan.progress(), 0);
-for (let i = 0; i < 49; i++) assert(!scan.tick(0.1, { x: 100, y: 0 }, target));
-assert(scan.tick(0.1, { x: 100, y: 0 }, target));
-assert.equal(scan.progress(), 1);
-assert(!scan.tick(0.1, { x: 100, y: 0 }, target));
+const { LocalSpaceScanClock } = load('src/systems/local-space/local-space-scan-clock.ts');
+const { generateMiningSpace } = load('src/systems/local-space/local-space-generator.ts');
+const { seededLocalGate, FIELD_EXIT_RADIUS } = load('src/core/local-space-exit.ts');
+const { createLocalNpcPhysicalPose } = load('src/systems/npcs/npc-local-physical-pose.ts');
+const { moveFieldShip } = load('src/systems/navigation/field-ship-routing.ts');
+const { shipFlightBounds } = load('src/core/ship-flight-physics.ts');
+
+const field = generateMiningSpace('inspection-test', 4217, undefined, 'empty');
+assert.equal(field.asteroids.length, 0);
+const gate = seededLocalGate(field.width, field.height, field.seed);
+assert.deepEqual(field.ship.position, gate, 'normal local entry and exit must be retained');
+const spawn = { x: field.width - gate.x, y: field.height - gate.y };
+const heading = Math.atan2(gate.y - spawn.y, gate.x - spawn.x);
+const pose = createLocalNpcPhysicalPose(spawn, heading, 100);
+const initialDistance = Math.hypot(pose.position.x - gate.x, pose.position.y - gate.y);
+assert(initialDistance > 1000, 'target begins far from the normal exit');
+let arrived = false;
+for (let i = 0; i < 2000 && !arrived; i++) {
+  arrived = moveFieldShip(pose, gate, 100, 0.05, [], 40, undefined,
+    shipFlightBounds(field.width, field.height), { radius: FIELD_EXIT_RADIUS });
+}
+assert(arrived, 'normal NPC routing must bring the target to the same exit');
+const scan = new LocalSpaceScanClock(field);
+scan.resetShort();
+for (let i = 0; i < 60; i++) assert(!scan.advanceShortTime(0.05, true));
+assert(scan.shortProgress(true) > 0.5);
+assert(!scan.advanceShortTime(0.05, false));
+assert.equal(scan.shortProgress(true), 0);
+for (let i = 0; i < 99; i++) assert(!scan.advanceShortTime(0.05, true));
+assert(scan.advanceShortTime(0.05, true));
+assert.equal(scan.shortProgress(true), 1);
+console.log('PASS standard local gate, shared NPC routing and shared short-range scan clock');

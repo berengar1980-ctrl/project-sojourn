@@ -1158,24 +1158,19 @@ Die Sternkarten-Sichtbarkeit und Auftragszugänge verwenden dieselbe reine
 Rangprüfung wie die UI. Keine zusätzliche persistente Zustandsquelle.
 Bereits angenommene Aufträge bleiben sichtbar; kein Save-Schema-Wechsel.
 
-## Freier Sicherheitsdienst (PR #424)
+## Sicherheitsdienst (PR #424)
 
-Der vorhandene PatrolCareerService besitzt jetzt den Kontrollzähler und
-Tagesbelege pro kontrollierter NPC-ID. Der bestehende versionierte
-CareerPatrolCheckpoint speichert beide optionalen Felder und validiert sie
-beim Restore; ältere Saves beginnen mit null Kontrollen. Auszahlungen und
-konfiszierte Fracht werden ausschließlich über bestehende Spieler-, NPC- und
-Ressourcen-Owner erfasst. Der Kontakt-Dialog und ignorierte Kontakte sind
-flüchtige UI-Daten. `tests/operations/free-patrol.test.cjs` prüft die
-Konservierung und Wiederholsperre nach dem Restore.
+Der vorhandene PatrolCareerService besitzt Kontrollzähler, Tagesbelege und
+eine optionale inspectionTargetId im bestehenden versionierten
+CareerPatrolCheckpoint. Alte Saves bleiben gültig. Fracht, Geldstrafen und
+Prämien nutzen bestehende NPC-, Spieler- und Ressourcen-Owner.
 
-Kontrollauftrag: optionale `inspectionTargetId` im bestehenden Patrol-Checkpoint.
-Das Ziel wird gegen den aktuellen NPC-Bestand bei Einsatzbeginn geprüft.
-Neutraler Abfangkurs nutzt den vorhandenen Navigation-Checkpoint. Die lokale
-Begegnung und der angefangene Scan sind flüchtig, werden nach Restore aus
-Auftrag und Abfangkurs neu aufgebaut. Keine neue Save-Version oder zweiter Fracht-Owner.
-
-Kontrollabschluss setzt das Auftragsziel und den Navigations-Abfangkurs
-zurück. Die Auszahlung setzt einen vorhandenen Kontrollauftrag voraus;
-Scanbefund allein verändert weder Fracht noch Guthaben. Bei verlassenem
-Scanradius beginnt die Messung erneut.
+Die Kontrollbegegnung benutzt den normalen lokalen Kartendienst, die
+gemeinsame Scan-Uhr, den normalen Ausgang und bestehende Feldnavigation.
+Es gibt keinen eigenen Scan-Owner und keine separate Patrouillen-UI mehr.
+Die lokale Kontaktpose und laufende Messung sind flüchtig. Der dynamische
+Freiraum wird nicht als Asteroidenkonzession gespeichert. Speichern bleibt
+während des lokalen Einsatzes wie bei den übrigen lokalen Szenen gesperrt.
+Der Auftrag wird bei Abschluss oder Verlassen des Einsatzes beendet.
+Die Regression prüft Auftragsidentität, Fracht, Auszahlung, den normalen
+Ausgang, bestehende NPC-Navigation und die gemeinsame Messzeit.

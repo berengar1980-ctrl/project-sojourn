@@ -31,15 +31,19 @@ and entry gating, not a new progression owner.
 
 ## Starter inspection orders
 
-The previous automatic in-flight dialogue is replaced by a single assigned
-real NPC, requested at a civilian port. The target is highlighted on the
-star map using its authorized tracking contact. The existing navigation
-pursuit is used without initiating combat. At close range a neutral local
-encounter reuses LocalSpaceService and LocalSpaceRenderer in an empty map.
-A cooperative target holds station while sector simulation is suspended.
-A continuous five-second proximity scan is required before settlement.
-The inspection uses actual NPC cargo and existing fine/loss accounting.
-Accepted target identity and inspection receipts use the patrol checkpoint.
-Local encounter pose and partial scan are transient; reload resumes pursuit
-and reopens the encounter. NPC resistance, flight and combat integration
-remain follow-up work. Common career advancement remains incomplete.
+The assigned civilian NPC is highlighted on the star map and intercepted
+without starting combat. The encounter mounts the normal local-space scene,
+panel, input handlers, player ship setup, map renderer and seeded exit gate.
+An empty ordinary local field is used; there is no separate patrol canvas,
+overlay or scene loop. The real NPC starts across the field and flies toward
+the gate with the existing field-ship route/physics functions. The player
+uses normal point navigation and selects the ship to use the standard
+NAHBEREICHSSCAN button. Only continuous proximity counts toward the shared
+five-second short-range clock; leaving range resets it. During scanning,
+the ordinary point-route planner follows the moving target. Completion
+checks actual NPC cargo and settles existing fines and inspection rewards.
+The target can escape at the normal exit. The player leaves through the
+same gate as in other local fields. The sector simulation continues.
+Local encounter pose and partial scan are transient; saving in the local
+scene is not supported. Common rank progression and hostile resistance
+are not implemented here.
