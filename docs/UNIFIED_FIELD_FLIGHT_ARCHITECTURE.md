@@ -2028,3 +2028,20 @@ Seitenwechsel, Ausrichtungszeit und erneute Impact-Phase.
 Keine Produktionsphysik geändert; keine alten Hashes
 geändert. Folge-CI für erweiterten Testvertrag erforderlich.
 Kein Merge, F07 erst nach konkreter F05-Testbestätigung.
+
+### F05 – Implementierungsabschluss nach CI 46822571977
+
+Head `9b15acad`: reguläres Gate nur am Prettier-Schritt gestoppt.
+Exakten Format-Patch für den Ramm-Replay-Test übernommen.
+Nach Formatierung alle 56 gezielten Tests einschließlich des
+korrigierten Ramm-Replays bestanden; Dependency-Gate mit 695
+Modulen ohne Zyklen oder Layer-Verstöße bestanden. Browser-Build
+und realer Save/Reload im Run `46822571950` grün.
+Längster zusammenhängender Stillstand in Impact: bilateral 0,40 s,
+bewegtes Ziel 0 s, Hindernis 1,20 s; Grenze 8,08 s. Alle drei
+Szenarien erfüllen die Kontakt-, Wiederanlauf- und Sicherheits-
+assertions. Dense-Field-Interception ebenfalls grün.
+F05-Implementierung abgeschlossen, gezielte Tests bestätigt.
+Keine weitere pauschale Paketprüfung. Nächster Schritt F07.
+Gesamtes Projektgate auf Folgecommit und abschließender Main-
+Vergleich bleiben ausstehend. Kein Merge.

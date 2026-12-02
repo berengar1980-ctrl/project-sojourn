@@ -151,7 +151,8 @@ function runRamReplay(options) {
     ramSeconds: metrics.ramSeconds,
     ramAttempts: metrics.ramAttempts,
     // Contacts include incidental ship collisions; this ratio is not a probability.
-    contactsPerAttempt: totalRamAttempts > 0 ? Number((ramContacts / totalRamAttempts).toFixed(2)) : 0,
+    contactsPerAttempt:
+      totalRamAttempts > 0 ? Number((ramContacts / totalRamAttempts).toFixed(2)) : 0,
     retryFrames: metrics.retryFrames,
     stalledNearContactSeconds: metrics.stalledNearContactSeconds.map((seconds) =>
       Number(seconds.toFixed(2))
@@ -178,7 +179,10 @@ assert(bilateral.ramSeconds[0] > 0 && bilateral.ramSeconds[1] > 0, 'both ships c
 assert(bilateral.ramAttempts[0] > 0 && bilateral.ramAttempts[1] > 0);
 // A successful collision terminates a charge too. A retry is only required
 // for an unsuccessful, still-committed approach, not every seeded trajectory.
-assert(bilateral.ramAttempts.every((attempts) => attempts >= 2), 'both ships initiate fresh charges');
+assert(
+  bilateral.ramAttempts.every((attempts) => attempts >= 2),
+  'both ships initiate fresh charges'
+);
 assert(
   bilateral.longestStalledImpactSeconds.every((seconds) => seconds <= 8.08),
   'neither bilateral charge can remain stalled in its impact phase past the retry window'
