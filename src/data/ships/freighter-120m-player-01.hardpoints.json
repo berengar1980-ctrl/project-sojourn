@@ -1,0 +1,182 @@
+{
+  "sourceWidth": 518,
+  "sourceHeight": 322,
+  "pivot": {
+    "x": 259,
+    "y": 161
+  },
+  "engines": [
+    {
+      "id": "engine-upper",
+      "x": 20,
+      "y": 105,
+      "width": 44,
+      "layer": "below"
+    },
+    {
+      "id": "engine-lower",
+      "x": 20,
+      "y": 217,
+      "width": 44,
+      "layer": "below"
+    }
+  ],
+  "weaponLasers": [],
+  "weaponMounts": [
+    {
+      "id": "weapon-front-primary",
+      "slotIndex": 0,
+      "x": 434,
+      "y": 130,
+      "width": 12,
+      "facing": "forward",
+      "layer": "below",
+      "arcDegrees": 60,
+      "allowedMounts": ["forward"],
+      "allowedFamilies": ["railgun", "front_repeater", "flux_projector"]
+    },
+    {
+      "id": "weapon-port",
+      "slotIndex": 1,
+      "x": 330,
+      "y": 79,
+      "width": 12,
+      "facing": "port",
+      "layer": "below",
+      "arcDegrees": 90,
+      "allowedMounts": ["broadside"],
+      "allowedFamilies": ["plasma_battery", "ion_cannon", "autocannon"]
+    },
+    {
+      "id": "weapon-starboard",
+      "slotIndex": 2,
+      "x": 330,
+      "y": 241,
+      "width": 12,
+      "facing": "starboard",
+      "layer": "below",
+      "arcDegrees": 90,
+      "allowedMounts": ["broadside"],
+      "allowedFamilies": ["plasma_battery", "ion_cannon", "autocannon"]
+    },
+    {
+      "id": "weapon-universal-primary",
+      "slotIndex": 3,
+      "x": 208,
+      "y": 160,
+      "width": 12,
+      "facing": "forward",
+      "layer": "below",
+      "arcDegrees": 360,
+      "allowedMounts": ["turret", "guided"],
+      "allowedFamilies": ["pulse_laser", "ion_laser", "guided_missile", "he_missile"]
+    },
+    {
+      "id": "weapon-universal-secondary",
+      "slotIndex": 4,
+      "x": 319,
+      "y": 160,
+      "width": 12,
+      "facing": "forward",
+      "layer": "below",
+      "arcDegrees": 360,
+      "allowedMounts": ["turret", "guided"],
+      "allowedFamilies": ["pulse_laser", "ion_laser", "guided_missile", "he_missile"]
+    },
+    {
+      "id": "weapon-front-secondary",
+      "slotIndex": 5,
+      "x": 434,
+      "y": 190,
+      "width": 12,
+      "facing": "forward",
+      "layer": "below",
+      "arcDegrees": 60,
+      "allowedMounts": ["forward"],
+      "allowedFamilies": ["railgun", "front_repeater", "flux_projector"]
+    }
+  ],
+  "miningLasers": [],
+  "tractorBeams": [
+    {
+      "id": "utility-tractor",
+      "x": 396,
+      "y": 160,
+      "width": 12,
+      "layer": "above"
+    }
+  ],
+  "grapplingHooks": [
+    {
+      "id": "utility-grapple",
+      "x": 127,
+      "y": 160,
+      "width": 9,
+      "layer": "below"
+    }
+  ],
+  "maneuverThrusters": [
+    {
+      "id": "rcs-bow-upper",
+      "x": 360,
+      "y": 82,
+      "width": 10,
+      "forceX": 0,
+      "forceY": 1,
+      "layer": "below"
+    },
+    {
+      "id": "rcs-bow-lower",
+      "x": 360,
+      "y": 238,
+      "width": 10,
+      "forceX": 0,
+      "forceY": -1,
+      "layer": "below"
+    },
+    {
+      "id": "rcs-stern-upper",
+      "x": 97,
+      "y": 45,
+      "width": 10,
+      "forceX": 0,
+      "forceY": 1,
+      "layer": "below"
+    },
+    {
+      "id": "rcs-stern-lower",
+      "x": 97,
+      "y": 276,
+      "width": 10,
+      "forceX": 0,
+      "forceY": -1,
+      "layer": "below"
+    },
+    {
+      "id": "rcs-front-upper",
+      "x": 490,
+      "y": 139,
+      "width": 10,
+      "forceX": -1,
+      "forceY": 0,
+      "layer": "below"
+    },
+    {
+      "id": "rcs-front-lower",
+      "x": 487,
+      "y": 183,
+      "width": 10,
+      "forceX": -1,
+      "forceY": 0,
+      "layer": "below"
+    }
+  ],
+  "shield": {
+    "centerX": 259,
+    "centerY": 161,
+    "radiusX": 275,
+    "radiusY": 200,
+    "maxHp": 100,
+    "modifier": 1
+  }
+}

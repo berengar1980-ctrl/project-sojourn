@@ -14,4 +14,8 @@ assert.equal(camera.project({ x: 2100, y: 1300 }, 1600, 900, 4200, 2600).x, 800)
 camera.pan(110, -50);
 assert.equal(camera.project({ x: 2100, y: 1300 }, 1600, 900, 4200, 2600).x, 910);
 assert.equal(camera.project({ x: 2100, y: 1300 }, 1600, 900, 4200, 2600).y, 400);
+camera.zoomAt(100, 800, 450, 1600, 900);
+assert.equal(camera.zoom, 8);
+camera.zoomAt(0.001, 800, 450, 1600, 900);
+assert.equal(camera.zoom, 1);
 console.log('PASS combat viewport zoom and mouse pan');

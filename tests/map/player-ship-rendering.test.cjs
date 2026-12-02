@@ -47,13 +47,8 @@ assert(
   'world light must be transformed into ship-local space'
 );
 assert(
-  shipLighting.includes("return 'saturate(.92) contrast(.94)';"),
-  'shared ship rendering must reduce baked-in sprite contrast'
-);
-assert(
-  shipLighting.includes('if (width < 42) return 0.68;') &&
-    shipLighting.includes('if (width < 72) return 0.84;'),
-  'shared ship rendering must reduce internal resolution only at small screen sizes'
+  !shipLighting.includes('appearanceFilter') && !shipLighting.includes('detailRenderScale'),
+  'shared ship lighting must not reduce contrast or render resolution'
 );
 assert(
   shipRenderer.includes('starMapShipWidth('),

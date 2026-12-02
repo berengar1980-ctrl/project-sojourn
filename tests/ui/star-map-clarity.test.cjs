@@ -44,11 +44,11 @@ assert(
   'Pale Reach must use a distinct gas-giant texture instead of Leviathan banding'
 );
 assert(
-  lighting.includes('options.preserveDetail ? 2.4') &&
-    lighting.includes('options.preserveDetail && options.width < 18') &&
+  lighting.includes('context.getTransform()') &&
+    !lighting.includes('preserveDetail') &&
     npcShips.includes('starMapShipWidth(') &&
-    npcShips.includes('preserveDetail: true'),
-  'star-map ship sprites must keep sharp high-detail rendering until they are genuinely tiny'
+    !npcShips.includes('preserveDetail'),
+  'star-map ships use the same device-pixel-aware lighting as local fields'
 );
 
 console.log('PASS star-map layout and distant ship clarity');

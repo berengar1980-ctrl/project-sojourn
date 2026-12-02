@@ -33,7 +33,7 @@ export function createDefaultDuelDrafts(
 ): [DuelDraft, DuelDraft] {
   return [
     {
-      shipId: 'patrol-60m-variant-04',
+      shipId: 'patrol-60m-player-01',
       weapons: [
         'weapon-railgun-1',
         'weapon-ion-cannon-1',
@@ -53,7 +53,7 @@ export function createDefaultDuelDrafts(
       tractorId: 'tractor1',
     },
     {
-      shipId: 'patrol-60m-variant-01',
+      shipId: 'patrol-60m-player-02',
       weapons: [
         'weapon-front-repeater-1',
         'weapon-plasma-battery-1',

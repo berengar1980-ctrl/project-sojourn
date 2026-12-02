@@ -17,7 +17,8 @@ import {
   type StagedFullCareerSession,
 } from '../systems/persistence/career-full-session';
 import type { CareerSnapshot } from '../systems/persistence/career-save-contract';
-import { getShipDefinition } from '../systems/ships/ship-registry';
+import { getShipDefinition, starterShipIdForOwnedShips } from '../systems/ships/ship-registry';
+import type { CareerPlayerShipCheckpoint } from '../systems/ships/career-player-ship-session';
 import { servicedPlayerCombatant } from './game-controller-ship-service';
 import {
   registerNpcAsteroidClaim,
@@ -35,17 +36,19 @@ function careerDependencies(
   snapshot: CareerSnapshot,
   binding: { context: ControllerRuntimeContext | null; actions: CampaignActionPort | null }
 ): CareerFullSessionDependencies {
+  const shipCheckpoint = snapshot.sections.ships as unknown as CareerPlayerShipCheckpoint;
+  const starterShipId = starterShipIdForOwnedShips(shipCheckpoint?.progression?.ownedShipIds ?? []);
   return {
     baseWorld: narrowsSector,
     ports: sectorPorts,
     resources: economyResources,
     factionIds: factionDefinitions.map((faction) => faction.id),
     economySeed: 41,
-    starterShipId: 'salvage-100m-variant-01',
+    starterShipId,
     profile: createPlayerProfile(
       (snapshot.sections.player as unknown as CareerPlayerDomainCheckpoint).profile
     ),
-    initialCruiseSpeed: getShipDefinition('salvage-100m-variant-01')!.navigation.cruiseSpeed,
+    initialCruiseSpeed: getShipDefinition(starterShipId)!.navigation.cruiseSpeed,
     campaignDefinitions: campaignPackages,
     makeMinerFactory:
       ({ commerce, operations }) =>

@@ -7,7 +7,7 @@ import { npcJobShipRole } from '../../core/npc-types';
 import { SHIP_MINE_CATALOG } from '../../data/combat/ship-mines';
 import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
 import { crewDefinitions } from '../../data/crew/crew-definitions';
-import { fitsWeaponHardpoint, getAllShipDefinitions } from '../../systems/ships';
+import { fitsWeaponHardpoint, getPlayerShipDefinitions } from '../../systems/ships';
 import type { DuelDraft } from './duel-combatant-setup';
 
 export type FleetScenarioGroup = 'npc' | 'pirates-yellow' | 'pirates-red' | 'drone';
@@ -57,7 +57,7 @@ function randomDraft(
   workRole?: 'mining' | 'salvage' | 'freighter' | 'patrol'
 ): { name: string; draft: DuelDraft } {
   if (group !== 'player') return campaignDraft(group, workRole);
-  const ship = pick(getAllShipDefinitions());
+  const ship = pick(getPlayerShipDefinitions());
   const weapons = (SHIP_COMPONENT_CATALOG.weapon ?? []).filter((item) => item.tier === 1);
   const mines = SHIP_MINE_CATALOG.filter((item) => item.tier === 1);
   const weaponIds = (ship.sprite.hardpoints.weaponMounts ?? []).map((mount) => {

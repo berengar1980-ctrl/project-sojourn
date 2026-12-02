@@ -11,7 +11,6 @@ interface LitShipDrawOptions {
   readonly light: ShipLightVector;
   readonly offsetX: number;
   readonly offsetY: number;
-  readonly preserveDetail?: boolean;
   readonly directionalStrength?: number;
 }
 
@@ -40,7 +39,8 @@ export class ShipLightingRenderer {
   }
 
   draw(context: CanvasRenderingContext2D, options: LitShipDrawOptions): void {
-    const renderScale = options.preserveDetail ? 2.4 : this.detailRenderScale(options.width);
+    const transform = context.getTransform();
+    const renderScale = Math.max(1, Math.hypot(transform.a, transform.b));
     const pixelWidth = Math.max(1, Math.ceil(options.width * renderScale));
     const pixelHeight = Math.max(1, Math.ceil(options.height * renderScale));
     this.resize(pixelWidth, pixelHeight);
@@ -63,23 +63,11 @@ export class ShipLightingRenderer {
 
     context.save();
     context.globalAlpha = 0.97;
-    context.imageSmoothingEnabled = !(options.preserveDetail && options.width < 18);
+    context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    context.filter = options.preserveDetail ? 'none' : this.appearanceFilter(options.width);
+    context.filter = 'none';
     context.drawImage(this.canvas, options.offsetX, options.offsetY, options.width, options.height);
     context.restore();
-  }
-
-  private detailRenderScale(width: number): number {
-    if (width < 42) return 0.68;
-    if (width < 72) return 0.84;
-    return 1;
-  }
-
-  private appearanceFilter(width: number): string {
-    if (width < 42) return 'saturate(.72) contrast(.8)';
-    if (width < 72) return 'saturate(.84) contrast(.88)';
-    return 'saturate(.92) contrast(.94)';
   }
 
   private resize(width: number, height: number): void {

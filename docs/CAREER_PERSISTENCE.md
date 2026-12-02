@@ -3,6 +3,26 @@ Total output lines: 1772
 
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Spielerschiffkatalog (PR #423)
+
+Die experimentelle gemeinsame Zoomgrenze und Beleuchtungsauflösung sind
+reine Darstellung; keine neuen Career-Speicherfelder oder State-Owner.
+
+Die Verfügbarkeit eines Rumpfs ist statische Kataloginformation, kein neuer
+persistenter Zustand. Die acht neuen Spielerrümpfe erhalten stabile IDs; die
+28 regulären NPC-Rümpfe und Spezialrümpfe behalten ihre bisherigen IDs.
+Neue Karrieren starten mit `salvage-100m-player-01`. Bestehende Karrieren
+mit `salvage-100m-variant-01` behalten ihren ursprünglichen Starter und
+bereits gespeicherte Besitz-, Ausrüstungs- und Betriebsdaten. Der vorhandene
+Ownership-Checkpoint validiert weiterhin alle registrierten IDs beim Restore;
+nur neue Käufe werden auf den Spielerkatalog begrenzt. Abgelehnte Käufe
+verändern weder Credits noch Besitz. NPC-Erzeugung nutzt dieselbe statische
+Verfügbarkeitsquelle, bei unveränderter Reihenfolge und Rollenzuordnung.
+Die Klassenstandardwerte bleiben numerisch unverändert. Kein neuer
+State-Owner, kein zusätzliches Speicherfeld, keine Save-Schema-Änderung.
+Die Regressionstests für Katalog, Werftkäufe und Ownership-Restore decken
+diese Regeln ab.
+
 ## Spieler-Zielwechsel im Flottenkampf
 
 Manuelle Zielbefehle und rote Rückverbindungen leben ausschließlich im

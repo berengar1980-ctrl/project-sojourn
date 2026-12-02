@@ -1,5 +1,10 @@
 export {
+  DEFAULT_PLAYER_SHIP_ID,
   getAllShipDefinitions,
+  getNpcShipDefinitions,
+  getPlayerShipDefinition,
+  getPlayerShipDefinitions,
+  starterShipIdForOwnedShips,
   getShipDefinition,
   getShipGameplayStats,
   getShipsByRole,

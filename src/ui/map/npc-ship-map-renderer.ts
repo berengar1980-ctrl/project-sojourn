@@ -273,7 +273,6 @@ export class NpcShipMapRenderer {
         },
         offsetX: offset.x,
         offsetY: offset.y,
-        preserveDetail: true,
       });
     } else {
       this.context.fillStyle =

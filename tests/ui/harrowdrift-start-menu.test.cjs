@@ -69,7 +69,7 @@ assert(
 assert(settings.includes("save.addEventListener('click', onSave)"));
 assert(settings.includes("mainMenu.addEventListener('click', onMainMenu)"));
 assert(css.includes("url('/startscreen-background.webp')"), 'use the original background as CSS');
-assert(duel.includes('getAllShipDefinitions'), 'both players can select real ships');
+assert(duel.includes('getPlayerShipDefinitions'), 'both players select player catalog ships');
 const weaponCards = read('src/ui/start/duel-weapon-cards.ts');
 assert(weaponCards.includes('fitsWeaponHardpoint'), 'weapon choices respect ship JSON');
 assert(duel.includes('createStrategicCombatService'), 'duel starts existing combat engine');

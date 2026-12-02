@@ -13,11 +13,11 @@ const snapshots = load('src/systems/ships/ship-progression-snapshot.ts');
 const ownershipModule = load('src/systems/ships/ship-ownership-service.ts');
 
 const registry = load('src/systems/ships/ship-registry.ts');
-const ship = registry.getAllShipDefinitions()[0];
+const ship = registry.getPlayerShipDefinitions()[0];
 assert(ship, 'a ship fixture must exist for loadout invariants');
 
 const player = { cargo: {}, reservedCargoTons: 0 };
-const otherShip = registry.getAllShipDefinitions().find((entry) => entry.id !== ship.id);
+const otherShip = registry.getPlayerShipDefinitions().find((entry) => entry.id !== ship.id);
 assert(otherShip);
 const owned = ownershipModule.createShipOwnershipService(ship.id, {
   takeCredits: () => true,

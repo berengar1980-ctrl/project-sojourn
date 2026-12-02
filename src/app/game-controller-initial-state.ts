@@ -1,5 +1,5 @@
 import { createPlayerProfile } from '../core/player-profile';
-import { createShipOwnershipService } from '../systems/ships';
+import { createShipOwnershipService, starterShipIdForOwnedShips } from '../systems/ships';
 import type { ControllerEconomy } from './game-controller-economy';
 import type { GameControllerOptions } from './game-controller-types';
 import type { ControllerRuntimeState } from './game-controller-runtime-types';
@@ -11,7 +11,11 @@ export function createInitialControllerState(
 ): ControllerRuntimeState {
   return {
     activeShip: options.ship,
-    starterShipId: options.restoredSession ? 'salvage-100m-variant-01' : options.ship.id,
+    starterShipId: options.restoredSession
+      ? starterShipIdForOwnedShips(
+          options.restoredSession.commerce.ships.ownership.snapshot().ownedShipIds
+        )
+      : options.ship.id,
     playerProfile: createPlayerProfile(options.playerProfile),
     shipOwnership:
       options.restoredSession?.commerce.ships.ownership ??

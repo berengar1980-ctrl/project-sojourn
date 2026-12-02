@@ -132,13 +132,12 @@ assert(
   'ship shadow pass must remain directional without overpowering the sprite'
 );
 assert(
-  shipLighting.includes("return 'saturate(.92) contrast(.94)';"),
-  'near ship rendering must preserve the shared softened appearance'
+  shipLighting.includes("context.filter = 'none'") && !shipLighting.includes('appearanceFilter'),
+  'ship lighting preserves sprite contrast at every zoom'
 );
 assert(
-  shipLighting.includes('if (width < 42) return 0.68;') &&
-    shipLighting.includes("return 'saturate(.72) contrast(.8)';"),
-  'small ship sprites must merge fine details through a cheaper far LOD'
+  shipLighting.includes('context.getTransform()') && !shipLighting.includes('detailRenderScale'),
+  'ship lighting uses the target pixel density instead of a reduced far LOD'
 );
 assert(
   shipLighting.includes("imageSmoothingQuality = 'high'"),

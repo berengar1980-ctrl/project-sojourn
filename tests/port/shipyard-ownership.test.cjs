@@ -13,9 +13,9 @@ const crewModule = load('src/systems/crew/crew-roster-service.ts');
 const profileModule = load('src/core/player-profile.ts');
 const resources = load('src/data/economy/economy-resources.ts');
 
-const starter = ships.getShipsByRole('salvage')[0];
-const miner = ships.getShipsByRole('mining')[0];
-const freighter = ships.getShipsByRole('freighter')[0];
+const starter = ships.getPlayerShipDefinitions('salvage')[0];
+const miner = ships.getPlayerShipDefinitions('mining')[0];
+const freighter = ships.getPlayerShipDefinitions('freighter')[0];
 assert(starter && miner && freighter);
 
 let credits = yard.shipPurchasePrice(miner) * 2;
@@ -32,6 +32,10 @@ const ownership = yard.createShipOwnershipService(starter.id, wallet);
 assert.equal(ownership.owns(starter.id), true);
 assert.equal(ownership.owns(miner.id), false);
 assert.equal(ownership.purchase('nonexistent-hull'), null, 'no forged ship purchase');
+const npcHull = ships.getNpcShipDefinitions('mining')[0];
+const beforeRejected = ownership.snapshot();
+assert.equal(ownership.purchase(npcHull.id), null, 'NPC hull is not for sale');
+assert.deepEqual(ownership.snapshot(), beforeRejected);
 assert.equal(withdrawals, 0);
 const before = credits;
 assert.equal(ownership.purchase(miner.id), yard.shipPurchasePrice(miner));

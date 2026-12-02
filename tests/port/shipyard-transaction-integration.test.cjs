@@ -20,8 +20,8 @@ const crewApi = load('src/systems/crew/crew-roster-service.ts');
 const profileApi = load('src/core/player-profile.ts');
 const portData = load('src/data/ports/sector-ports.ts');
 
-const starter = ships.getShipsByRole('salvage')[0];
-const freighter = ships.getShipsByRole('freighter')[0];
+const starter = ships.getPlayerShipDefinitions('salvage')[0];
+const freighter = ships.getPlayerShipDefinitions('freighter')[0];
 assert(starter && freighter);
 assert(portData.sectorPortByLocationId('karth-industrial').shipyard);
 

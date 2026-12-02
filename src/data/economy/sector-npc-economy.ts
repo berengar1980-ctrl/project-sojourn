@@ -1,10 +1,7 @@
 import type { EconomyResourceId } from '../../core/economy-types';
-import type { NpcJob, SectorNpcState } from '../../core/npc-types';
-import { freighterVariantShips } from '../ships/freighter-variant-ships';
-import { minerVariantShips } from '../ships/miner-variant-ships';
-import { patrolVariantShips } from '../ships/patrol-variant-ships';
+import { npcJobShipRole, type NpcJob, type SectorNpcState } from '../../core/npc-types';
+import { selectCatalogShips, standardShipCatalog } from '../ships/ship-catalog';
 import { pirateClassShips } from '../ships/pirate-class-ships';
-import { salvageVariantShips } from '../ships/salvage-variant-ships';
 import { getShipRoleProfile } from '../ships/ship-role-profiles';
 
 const CAPTAINS = [
@@ -146,14 +143,7 @@ const PIRATE_HOMES = {
 } as const;
 
 function shipForJob(job: NpcJob, index: number) {
-  const list =
-    job === 'freighter'
-      ? freighterVariantShips
-      : job === 'miner'
-        ? minerVariantShips
-        : job === 'salvager'
-          ? salvageVariantShips
-          : patrolVariantShips;
+  const list = selectCatalogShips(standardShipCatalog, 'npc', npcJobShipRole(job));
   return list[index % list.length]!;
 }
 

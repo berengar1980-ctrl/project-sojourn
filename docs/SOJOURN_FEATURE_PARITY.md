@@ -2483,3 +2483,12 @@ Keine Änderung historischer Feature-IDs; vollständige Tests noch offen.
 - 2026-12-01 · PR #421, F02: Gemeinsame physische Reaktion auf Engine-
   und Power-Ausfall; keine neue zivile Schadensmechanik oder Feature-ID.
   Verhaltensabnahme noch offen.
+
+## Review-Log (2026-12-02): PR #423
+
+Keine Statusänderung der historischen Voidbound-Feature-IDs. Acht neue
+Spielerrümpfe, zentrale Katalogverfügbarkeit und gemeinsame Klassenwerte;
+Werft, NPC-Erzeugung und PvP verwenden die bestehenden Systeme.
+Kampagne und PvP teilen die experimentelle 8-fache Zoomgrenze und alle
+Schiffe die pixelgerechte Beleuchtung ohne Kontrastfilter. Messung der
+visuellen Qualität und Frametime steht aus.

@@ -23,7 +23,8 @@ import {
   resolveShipRuntimeSetup,
   getShipComponent,
   engineSpeedMultiplier,
-  getAllShipDefinitions,
+  getPlayerShipDefinition,
+  getPlayerShipDefinitions,
   getCompatibleShipComponents,
   shipCanFitWeapon,
   shipPurchasePrice,
@@ -142,7 +143,7 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
             type !== 'weapon' || (component.weapon && shipCanFitWeapon(ship, component.weapon))
         )
       ),
-      ships: getAllShipDefinitions().map((offer) => ({
+      ships: getPlayerShipDefinitions().map((offer) => ({
         id: offer.id,
         name: offer.name,
         role: offer.role,
@@ -276,7 +277,7 @@ function activateShipAtShipyard(context: ActivePortContext, ship: ShipDefinition
 }
 
 function buyShipAtShipyard(context: ActivePortContext, id: string): void {
-  const next = getAllShipDefinitions().find((entry) => entry.id === id);
+  const next = getPlayerShipDefinition(id);
   if (!next || !context.port.shipyard) return;
   if (!context.shipOwnership.owns(id)) {
     const price = context.shipOwnership.purchase(id);

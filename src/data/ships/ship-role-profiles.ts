@@ -1,4 +1,19 @@
-import type { ShipGameplayProfile, ShipRole, ShipStationDefinition } from '../../core/ship-types';
+import type {
+  ShipDefinition,
+  ShipGameplayProfile,
+  ShipRole,
+  ShipStationDefinition,
+} from '../../core/ship-types';
+
+/** Ordinary hull defaults; individual hulls may override these values. */
+export const STANDARD_HULL_DEFAULTS: Readonly<
+  Record<ShipRole, Pick<ShipDefinition, 'cargoCapacityTons' | 'navigation'>>
+> = {
+  patrol: { cargoCapacityTons: 120, navigation: { cruiseSpeed: 220 } },
+  mining: { cargoCapacityTons: 360, navigation: { cruiseSpeed: 220 } },
+  salvage: { cargoCapacityTons: 500, navigation: { cruiseSpeed: 220 } },
+  freighter: { cargoCapacityTons: 900, navigation: { cruiseSpeed: 195 } },
+};
 
 const COMMON_STATIONS = [
   { id: 'helm', skill: 'piloting' },

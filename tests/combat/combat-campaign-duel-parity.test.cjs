@@ -155,11 +155,14 @@ advanceCombatAsteroids(
 assert.notDeepEqual(movingRock.position, { x: 700, y: 600 });
 assert.deepEqual(movingBlocker.position, movingRock.position, 'moving blocker follows its body');
 assert.deepEqual(otherBlocker.position, { x: 900, y: 900 }, 'unrelated blocker is untouched');
-const combatCamera = read('src/ui/combat/combat-camera.ts');
-assert(
-  combatCamera.includes('Math.max(1, Math.min(4.6,'),
-  'duel and embedded-map camera share relative zoom limits'
-);
+const { CombatCamera } = loadStandaloneTypeScriptModule(root, 'src/ui/combat/combat-camera.ts');
+const { PvPMapCamera } = loadStandaloneTypeScriptModule(root, 'src/ui/combat/pvp-map-camera.ts');
+const nativeCamera = new CombatCamera();
+const fieldCamera = new PvPMapCamera(4200, 2600);
+nativeCamera.zoomAt(100, 800, 450, 1600, 900);
+fieldCamera.zoomAt(100, { x: 800, y: 450 }, 1600, 900);
+assert.equal(nativeCamera.zoom, 8);
+assert.equal(fieldCamera.getRelativeZoom(), nativeCamera.zoom);
 const duel = read('src/ui/start/duel-lobby.ts');
 const engagements = read('src/systems/combat/star-map-engagement-service.ts');
 assert(duel.includes('createStrategicCombatService('));

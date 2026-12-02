@@ -14,7 +14,12 @@ import { createCombatTestTabs } from '../ui/start/combat-test-tabs';
 import { createGameAudioService } from '../systems/audio/game-audio-service';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { createNavigationService } from '../systems/navigation';
-import { getShipDefinition, resolveShipGameplayStats } from '../systems/ships';
+import {
+  DEFAULT_PLAYER_SHIP_ID,
+  getShipDefinition,
+  resolveShipGameplayStats,
+  starterShipIdForOwnedShips,
+} from '../systems/ships';
 import { createGameController } from './game-controller';
 import {
   prepareControllerCareer,
@@ -35,7 +40,7 @@ function launchCampaign(
   restored?: PreparedControllerCareer
 ): void {
   const ship = getShipDefinition(
-    restored?.session.commerce.ships.activeShipId ?? 'salvage-100m-variant-01'
+    restored?.session.commerce.ships.activeShipId ?? DEFAULT_PLAYER_SHIP_ID
   );
   if (!ship) throw new Error('SOJOURN starting ship is missing.');
 
@@ -67,7 +72,13 @@ function launchCampaign(
       game = createGameController({
         root,
         ship: restored
-          ? withPlayerShipName(ship, profile, 'salvage-100m-variant-01')
+          ? withPlayerShipName(
+              ship,
+              profile,
+              starterShipIdForOwnedShips(
+                restored.session.commerce.ships.ownership.snapshot().ownedShipIds
+              )
+            )
           : withPlayerShipName(ship, profile),
         playerProfile: profile,
         navigation,
@@ -134,7 +145,7 @@ function showMainMenu(root: HTMLElement, selection: CampaignSelection): void {
           launchCampaign(root, profile, selection);
         },
         () => showMainMenu(root, selection),
-        resolveShipGameplayStats(getShipDefinition('salvage-100m-variant-01')!).stations
+        resolveShipGameplayStats(getShipDefinition(DEFAULT_PLAYER_SHIP_ID)!).stations
       );
     } else if (action === 'continue' || action === 'load') {
       try {

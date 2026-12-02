@@ -1,4 +1,5 @@
 import type { ShipDefinition, ShipHardpoints } from '../../core/ship-types';
+import { STANDARD_HULL_DEFAULTS } from './ship-role-profiles';
 import hardpoints1 from './salvage-100m-variant-01.hardpoints.json';
 import hardpoints2 from './salvage-100m-variant-02.hardpoints.json';
 import hardpoints3 from './salvage-100m-variant-03.hardpoints.json';
@@ -13,7 +14,7 @@ export const salvageVariantShips: readonly ShipDefinition[] = [
     name: '100 m Salvager V1',
     role: 'salvage',
     nominalLengthMeters: 100,
-    cargoCapacityTons: 500,
+    ...STANDARD_HULL_DEFAULTS.salvage,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/salvage/salvage-100m-variant-01.png',
@@ -24,14 +25,13 @@ export const salvageVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints1 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'salvage-100m-variant-02',
     name: '100 m Salvager V2',
     role: 'salvage',
     nominalLengthMeters: 100,
-    cargoCapacityTons: 500,
+    ...STANDARD_HULL_DEFAULTS.salvage,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/salvage/salvage-100m-variant-02.png',
@@ -42,14 +42,13 @@ export const salvageVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints2 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'salvage-100m-variant-03',
     name: '100 m Salvager V3',
     role: 'salvage',
     nominalLengthMeters: 100,
-    cargoCapacityTons: 500,
+    ...STANDARD_HULL_DEFAULTS.salvage,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/salvage/salvage-100m-variant-03.png',
@@ -60,14 +59,13 @@ export const salvageVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints3 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'salvage-100m-variant-04',
     name: '100 m Salvager V4',
     role: 'salvage',
     nominalLengthMeters: 100,
-    cargoCapacityTons: 500,
+    ...STANDARD_HULL_DEFAULTS.salvage,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/salvage/salvage-100m-variant-04.png',
@@ -78,14 +76,13 @@ export const salvageVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints4 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'salvage-100m-variant-05',
     name: '100 m Salvager V5',
     role: 'salvage',
     nominalLengthMeters: 100,
-    cargoCapacityTons: 500,
+    ...STANDARD_HULL_DEFAULTS.salvage,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/salvage/salvage-100m-variant-05.png',
@@ -96,14 +93,13 @@ export const salvageVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints5 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'salvage-100m-variant-06',
     name: '100 m Salvager V6',
     role: 'salvage',
     nominalLengthMeters: 100,
-    cargoCapacityTons: 500,
+    ...STANDARD_HULL_DEFAULTS.salvage,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/salvage/salvage-100m-variant-06.png',
@@ -114,14 +110,13 @@ export const salvageVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints6 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'salvage-100m-variant-07',
     name: '100 m Salvager V7',
     role: 'salvage',
     nominalLengthMeters: 100,
-    cargoCapacityTons: 500,
+    ...STANDARD_HULL_DEFAULTS.salvage,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/salvage/salvage-100m-variant-07.png',
@@ -132,6 +127,5 @@ export const salvageVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints7 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
 ];

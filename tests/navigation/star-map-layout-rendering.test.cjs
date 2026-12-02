@@ -20,8 +20,11 @@ assert(renderer.includes('rect.width >= 200 && rect.height >= 200'));
 assert(map.includes('position: { x: 3100, y: mapY(0) }'));
 assert(map.includes('position: { x: 2700, y: mapY(1200) }'));
 assert(map.includes('position: { x: 3200, y: mapY(950) }'));
-assert(playerShip.includes('preserveDetail: true'));
-assert(npcShips.includes('preserveDetail: true'));
+for (const source of [playerShip, npcShips]) {
+  assert(source.includes('ShipLightingRenderer'));
+  assert(source.includes('lighting.draw('));
+  assert(!source.includes('preserveDetail'));
+}
 assert(stations.includes("globalCompositeOperation = 'destination-out'"));
 assert(surfaces.includes("id === 'pale-reach'"));
 

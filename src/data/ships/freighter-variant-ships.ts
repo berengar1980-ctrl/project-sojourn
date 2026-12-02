@@ -1,4 +1,5 @@
 import type { ShipDefinition, ShipHardpoints } from '../../core/ship-types';
+import { STANDARD_HULL_DEFAULTS } from './ship-role-profiles';
 import hardpoints1 from './freighter-120m-variant-01.hardpoints.json';
 import hardpoints2 from './freighter-120m-variant-02.hardpoints.json';
 import hardpoints3 from './freighter-120m-variant-03.hardpoints.json';
@@ -13,7 +14,7 @@ export const freighterVariantShips: readonly ShipDefinition[] = [
     name: '120 m Freighter V1',
     role: 'freighter',
     nominalLengthMeters: 120,
-    cargoCapacityTons: 900,
+    ...STANDARD_HULL_DEFAULTS.freighter,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/freighter/freighter-120m-variant-01.png',
@@ -24,14 +25,13 @@ export const freighterVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints1 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 195 },
   },
   {
     id: 'freighter-120m-variant-02',
     name: '120 m Freighter V2',
     role: 'freighter',
     nominalLengthMeters: 120,
-    cargoCapacityTons: 900,
+    ...STANDARD_HULL_DEFAULTS.freighter,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/freighter/freighter-120m-variant-02.png',
@@ -42,14 +42,13 @@ export const freighterVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints2 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 195 },
   },
   {
     id: 'freighter-120m-variant-03',
     name: '120 m Freighter V3',
     role: 'freighter',
     nominalLengthMeters: 120,
-    cargoCapacityTons: 900,
+    ...STANDARD_HULL_DEFAULTS.freighter,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/freighter/freighter-120m-variant-03.png',
@@ -60,14 +59,13 @@ export const freighterVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints3 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 195 },
   },
   {
     id: 'freighter-120m-variant-04',
     name: '120 m Freighter V4',
     role: 'freighter',
     nominalLengthMeters: 120,
-    cargoCapacityTons: 900,
+    ...STANDARD_HULL_DEFAULTS.freighter,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/freighter/freighter-120m-variant-04.png',
@@ -78,14 +76,13 @@ export const freighterVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints4 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 195 },
   },
   {
     id: 'freighter-120m-variant-05',
     name: '120 m Freighter V5',
     role: 'freighter',
     nominalLengthMeters: 120,
-    cargoCapacityTons: 900,
+    ...STANDARD_HULL_DEFAULTS.freighter,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/freighter/freighter-120m-variant-05.png',
@@ -96,14 +93,13 @@ export const freighterVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints5 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 195 },
   },
   {
     id: 'freighter-120m-variant-06',
     name: '120 m Freighter V6',
     role: 'freighter',
     nominalLengthMeters: 120,
-    cargoCapacityTons: 900,
+    ...STANDARD_HULL_DEFAULTS.freighter,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/freighter/freighter-120m-variant-06.png',
@@ -114,14 +110,13 @@ export const freighterVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints6 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 195 },
   },
   {
     id: 'freighter-120m-variant-07',
     name: '120 m Freighter V7',
     role: 'freighter',
     nominalLengthMeters: 120,
-    cargoCapacityTons: 900,
+    ...STANDARD_HULL_DEFAULTS.freighter,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/freighter/freighter-120m-variant-07.png',
@@ -132,6 +127,5 @@ export const freighterVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints7 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 195 },
   },
 ];
