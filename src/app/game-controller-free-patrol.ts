@@ -1,4 +1,6 @@
 import type { SectorNpcState } from '../core/npc-types';
+import { engagementRange } from '../systems/combat/npc-engagement-geometry';
+import { getShipDefinition } from '../systems/ships';
 import { createPatrolLocalScene, type PatrolLocalScene } from './game-controller-patrol-local';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 
@@ -45,6 +47,7 @@ export function interceptPatrolInspection(c: ControllerRuntimeContext, id: strin
     return false;
   const npc = c.economy.sectorNpcs.npcs.find((entry) => entry.id === id);
   if (!npc || !eligible(c, npc)) return false;
+  if (c.shipOperations.snapshot(c.state.activeShip, 1).fuel <= 0) return false;
   const position = c.economy.sectorNpcs.livePosition(npc);
   c.fuelJourney.cancel();
   c.navigation.startPursuit(id, position);
@@ -79,7 +82,13 @@ export function tickFreePatrol(c: ControllerRuntimeContext): void {
   }
   if (nav.pursuitTargetId !== id) return;
   const target = c.economy.sectorNpcs.livePosition(npc);
-  if (Math.hypot(target.x - nav.currentPosition.x, target.y - nav.currentPosition.y) > 40) return;
+  const definition = getShipDefinition(npc.shipId);
+  if (!definition) return;
+  if (
+    Math.hypot(target.x - nav.currentPosition.x, target.y - nav.currentPosition.y) >
+    engagementRange(c.state.activeShip, definition)
+  )
+    return;
   if (c.economy.smuggling.state.inspection || c.root.querySelector('dialog[open], .legal-demand-overlay')) return;
   const scene = createPatrolLocalScene(c, npc, () => {
     destroyFreePatrol(c);

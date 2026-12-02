@@ -6,7 +6,7 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { PatrolCareerService } = load('src/systems/operations/patrol-career-service.ts');
-const { resolvePlayerPatrolInspection } = load('src/systems/economy/npc-smuggling-inspection.ts');
+const { scanPlayerPatrolCargo, settlePlayerPatrolCargo } = load('src/systems/economy/npc-smuggling-inspection.ts');
 const { createSectorNpcEconomyStates } = load('src/data/economy/sector-npc-economy.ts');
 const { narrowsSector: world } = load('src/data/maps/narrows-sector.ts');
 
@@ -25,12 +25,10 @@ assert(patrol.acceptInspection(npc.id));
 assert.equal(patrol.inspectionTarget(), npc.id);
 assert.equal(new PatrolCareerService(world, npcs, player, patrol.exportState()).inspectionTarget(), npc.id);
 const losses = {};
-const result = resolvePlayerPatrolInspection(
-  npc,
-  100,
-  (id, amount) => (losses[id] = amount),
-  () => 0
-);
+const evidence = scanPlayerPatrolCargo(npc, 100, () => 0);
+assert.equal(npc.cargo.narcotics, 7, 'scanning alone cannot confiscate cargo');
+assert.equal(npc.credits, 100000, 'scanning alone cannot charge fines');
+const result = settlePlayerPatrolCargo(npc, evidence, (id, amount) => (losses[id] = amount));
 assert.equal(result.outcome, 'seized');
 assert.equal(result.confiscated, 7);
 assert.equal(losses.narcotics, 7);
@@ -47,7 +45,7 @@ assert.equal(restored.canInspect(npc.id), false);
 restored.advanceDay(1);
 assert(restored.canInspect(npc.id));
 assert.equal(player.credits, reward);
-const clean = resolvePlayerPatrolInspection(npc, 100, () => assert.fail('no loss'), () => 0);
+const clean = settlePlayerPatrolCargo(npc, scanPlayerPatrolCargo(npc, 100, () => 0), () => assert.fail('no loss'));
 assert.equal(clean.outcome, 'clear');
 console.log('PASS free patrol real cargo and fine accounting, daily repeat protection and restore');
 

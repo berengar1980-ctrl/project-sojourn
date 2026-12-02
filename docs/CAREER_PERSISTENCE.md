@@ -1174,3 +1174,8 @@ Das Ziel wird gegen den aktuellen NPC-Bestand bei Einsatzbeginn geprüft.
 Neutraler Abfangkurs nutzt den vorhandenen Navigation-Checkpoint. Die lokale
 Begegnung und der angefangene Scan sind flüchtig, werden nach Restore aus
 Auftrag und Abfangkurs neu aufgebaut. Keine neue Save-Version oder zweiter Fracht-Owner.
+
+Kontrollabschluss setzt das Auftragsziel und den Navigations-Abfangkurs
+zurück. Die Auszahlung setzt einen vorhandenen Kontrollauftrag voraus;
+Scanbefund allein verändert weder Fracht noch Guthaben. Bei verlassenem
+Scanradius beginnt die Messung erneut.

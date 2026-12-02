@@ -118,7 +118,11 @@ export class PatrolCareerService {
     return this.mandate && this.inspectedDay[npcId] !== this.day;
   }
   recordInspection(npcId: string, finePaid: number): number {
-    if (!this.canInspect(npcId) || !this.npcs.some((npc) => npc.id === npcId && !npc.pirate))
+    if (
+      this.inspectionTargetId !== npcId ||
+      !this.canInspect(npcId) ||
+      !this.npcs.some((npc) => npc.id === npcId && !npc.pirate)
+    )
       return 0;
     this.inspectedDay[npcId] = this.day;
     if (this.inspectionTargetId === npcId) this.inspectionTargetId = null;

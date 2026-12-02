@@ -117,6 +117,10 @@ function activeOrdersMarkup(m: OperationsModel): string {
       (assignment) =>
         `<li>Patrouille · ${escape(m.names[assignment.targetId] ?? assignment.targetId)} · ${escape(assignment.status)}</li>`
     );
+  const inspectionId = m.patrol.inspectionTargetId;
+  if (inspectionId) {
+    patrols.push(`<li>Kontrollauftrag · ${escape(m.names[inspectionId] ?? inspectionId)}${button('inspection-intercept', 'Abfangkurs aufnehmen', '', !m.starMap || !m.patrolShip)}</li>`);
+  }
   const freight = m.freight?.active;
   const cargo: string[] = [];
   if (freight) {

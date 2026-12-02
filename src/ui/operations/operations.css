@@ -322,8 +322,8 @@ body:has(.port-shell) .operations-launch {
   background: #111d25;
 }
 
-.patrol-local-shell {
-  position: absolute;
+.local-space-shell.patrol-local-shell {
+  position: fixed;
   inset: 0;
   z-index: 1000;
   background: #03060a;

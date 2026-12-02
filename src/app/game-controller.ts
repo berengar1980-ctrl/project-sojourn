@@ -16,7 +16,6 @@ import {
 import { observeControllerOperations, operationsCombatHooks } from './game-controller-operations';
 import {
   destroyFreePatrol,
-  interceptPatrolInspection,
   tickFreePatrol,
   tickPatrolLocal,
 } from './game-controller-free-patrol';
@@ -127,18 +126,6 @@ function mountControllerStarMap(context: ControllerRuntimeContext): void {
       runSceneZoomTransition(context.root, () => mountControllerMining(context)),
     onEnterSalvageSpace: () =>
       runSceneZoomTransition(context.root, () => mountControllerSalvage(context)),
-    onSelectNpc: (id) => {
-      state.selectedNpcId = id || null;
-      if (id) context.navigation.selectDestination(null);
-      state.panels.star?.update(controllerStarModel(context));
-    },
-    onAttackNpc: (id) => {
-      state.selectedNpcId = id;
-      if (context.economy.patrol.inspectionTarget() === id && state.activeShip.role === 'patrol')
-        interceptPatrolInspection(context, id);
-      else context.engagements.attackNpc(id);
-      state.panels.star?.update(controllerStarModel(context));
-    },
     onDock: () => runSceneZoomTransition(context.root, () => mountControllerPort(context)),
     startFuelTravel: () => {
       const before = context.navigation.getSnapshot();
