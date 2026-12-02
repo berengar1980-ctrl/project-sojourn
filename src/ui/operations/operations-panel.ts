@@ -1,4 +1,6 @@
 import { freightMarkup } from './freight-contract-markup';
+import { careerMarkup } from './career-register';
+import { mountOperationsLaunchers } from './operations-launchers';
 import type { FreightContractService } from '../../systems/operations/freight-contract-service';
 import type { ShipRole } from '../../core/ship-types';
 import type { WreckClaim } from '../../systems/operations/wreck-claim-registry';
@@ -11,6 +13,7 @@ export interface OperationsModel {
   credits: number;
   freight?: ReturnType<FreightContractService['snapshot']>;
   shipRole: ShipRole;
+  underworldContact?: boolean;
   wreckClaims: readonly WreckClaim[];
   port: boolean;
   patrolShip: boolean;
@@ -188,6 +191,7 @@ function operationsTabs(m: OperationsModel): string[][] {
   ];
   return [
     ['active', 'Laufende Aufträge'],
+    ['career', 'Karriere'],
     ...(m.shipRole === 'freighter' ? freightTabs : []),
     ...(m.shipRole === 'patrol' ? [['patrol', 'Patrouille']] : []),
     ...(['mining', 'salvage'].includes(m.shipRole)
@@ -196,14 +200,42 @@ function operationsTabs(m: OperationsModel): string[][] {
   ];
 }
 
+function defaultOperationsTab(role: ShipRole): string {
+  if (role === 'freighter') return 'freight';
+  if (role === 'patrol') return 'patrol';
+  return 'claims';
+}
+
+function operationsContent(m: OperationsModel, tab: string): string {
+  switch (tab) {
+    case 'career':
+      return careerMarkup(m);
+    case 'active':
+      return activeOrdersMarkup(m);
+    case 'freight':
+      return freightMarkup(m, escape, button);
+    case 'blockades':
+      return blockadeMarkup(m);
+    case 'claims':
+      return concessionMarkup(m);
+    default:
+      return patrolMarkup(m);
+  }
+}
+
 export function createOperationsPanel(options: Options): { destroy(): void } {
   const launch = document.createElement('button');
   launch.type = 'button';
   launch.className = 'operations-launch';
   launch.textContent = 'AUFTRÄGE';
+  const career = document.createElement('button');
+  career.type = 'button';
+  career.className = 'operations-launch operations-career-launch';
+  career.textContent = 'KARRIERE';
   const dialog = document.createElement('dialog');
   dialog.className = 'operations-dialog';
-  options.root.append(launch, dialog);
+  options.root.append(dialog);
+  mountOperationsLaunchers(options.root, launch, career);
   let tab = 'active';
   let lastRole: ShipRole | null = null;
   let message = '';
@@ -239,24 +271,29 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
     currentModel = options.model();
     const m = currentModel;
     const tabs = operationsTabs(m);
-    if (lastRole !== m.shipRole) tab = m.shipRole === 'freighter' ? 'freight' : 'active';
+    if (lastRole !== m.shipRole && tab !== 'career') tab = defaultOperationsTab(m.shipRole);
     lastRole = m.shipRole;
-    if (!tabs.some(([id]) => id === tab)) tab = tabs[1]?.[0] ?? 'active';
-    dialog.innerHTML = `<header><h2>Aufträge & Konzessionen</h2><button type="button" data-close>Schließen</button></header><p>${money(m.credits)} · Tag ${m.blockades.day}</p>
+    if (!tabs.some(([id]) => id === tab)) tab = defaultOperationsTab(m.shipRole);
+    dialog.innerHTML = `<header><h2>${tab === 'career' ? 'Karriere' : 'Aufträge & Konzessionen'}</h2><button type="button" data-close>Schließen</button></header><p>${money(m.credits)} · Tag ${m.blockades.day}</p>
       <nav>${tabs
         .map(
           ([id, label]) =>
             `<button type="button" data-tab="${id}" aria-pressed="${tab === id}">${label}</button>`
         )
         .join('')}</nav>
-      ${message ? `<p role="status">${escape(message)}</p>` : ''}<section>${tab === 'active' ? activeOrdersMarkup(m) : tab === 'freight' ? freightMarkup(m, escape, button) : tab === 'blockades' ? blockadeMarkup(m) : tab === 'claims' ? concessionMarkup(m) : patrolMarkup(m)}</section>`;
+      ${message ? `<p role="status">${escape(message)}</p>` : ''}<section>${operationsContent(m, tab)}</section>`;
     resources();
     quote();
   }
-  launch.onclick = () => {
+  const open = (showCareer: boolean): void => {
+    currentModel = options.model();
+    lastRole = currentModel.shipRole;
+    tab = showCareer ? 'career' : defaultOperationsTab(lastRole);
     render();
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
   };
+  launch.onclick = () => open(false);
+  career.onclick = () => open(true);
   dialog.onclose = options.onClose;
   dialog.onchange = (event) => {
     if ((event.target as HTMLElement).matches('[data-blockade-location]')) resources();
@@ -292,6 +329,7 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
     destroy() {
       dialog.remove();
       launch.remove();
+      career.remove();
     },
   };
 }
