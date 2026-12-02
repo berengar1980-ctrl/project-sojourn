@@ -2313,3 +2313,11 @@ Waffenausrichtung und Taktikregeln bleiben unverändert. Neue Tests für
 Abdrehen bei Kontakt und Recovery an Festkörpern. Der genaue Screenshot-
 Seed ist unbekannt; integrierte Wiederholung und CI noch offen. Vorherige
 Quality-Gate 46856995718 rot (Formatierung/Complexity), Browser smoke grün.
+
+Ergänzung: freier Pirat blieb auch dann stehen, wenn kein Ziel existierte
+oder onIntercept false lieferte. Beide Fälle delegieren jetzt an dieselbe
+Patrouillen-Zielpolitik wie freie bewaffnete NPCs; Zielregion statt exakt
+blockierbarem Mittelpunkt, gespeichertes RouteState bleibt einzige
+Routenautorität. Keine separate Piratenbewegung. Recovery-Translation
+beachtet auch beim Spieler ihre tatsächlichen Festkörper. Test für
+abgelehnten Kampfbeginn ohne dauerhaften Stillstand hinzugefügt.

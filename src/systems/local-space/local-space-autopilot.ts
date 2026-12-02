@@ -210,7 +210,16 @@ export function advanceAutopilotRoute(
   );
   if (
     traffic &&
-    !autopilotTrafficStepClear(ship, start, trial.position, intendedNext, deltaSeconds, traffic)
+    !autopilotTrafficStepClear(
+      ship,
+      start,
+      trial.position,
+      intendedNext,
+      deltaSeconds,
+      escape && traffic.solids
+        ? { ...traffic, obstacles: [...traffic.solids(), ...traffic.obstacles] }
+        : traffic
+    )
   ) {
     // Reject the translation, not the turn. Otherwise a ship facing a rock
     // repeatedly proposes the same blocked step and can never turn clear.

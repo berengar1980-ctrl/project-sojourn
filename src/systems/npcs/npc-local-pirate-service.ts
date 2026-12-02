@@ -61,7 +61,6 @@ export interface LocalPirateContact extends ManeuveringShipControls {
 export class LocalPirateTraffic {
   private readonly ships = new Map<string, PirateRuntime>();
   private readonly combatReturnPositions = new Map<string, WorldPoint>();
-  private readonly patrolGoals = new WeakMap<PirateRuntime, WorldPoint>();
 
   constructor(
     private readonly width: number,
@@ -246,13 +245,17 @@ export class LocalPirateTraffic {
         continue;
       }
       const target = this.nearestPrey(pirate, npc, npcs, miners, player);
-      if (!target) continue;
+      if (!target) {
+        this.flyPatrol(pirate, npc, asteroids, dt, obstacles);
+        continue;
+      }
       const distance = Math.hypot(
         target.position.x - pirate.position.x,
         target.position.y - pirate.position.y
       );
       if (distance <= fieldInterceptRange(npc.id, true)) {
         pirate.awaitingCombat = onIntercept(pirate.npcId, target.id, pirate.position);
+        if (!pirate.awaitingCombat) this.flyPatrol(pirate, npc, asteroids, dt, obstacles);
         continue;
       }
       const speed = 128 + (hashId(pirate.npcId) % 24);
@@ -390,17 +393,14 @@ export class LocalPirateTraffic {
       ...solidFieldRockObstacles(rocks),
       ...traffic.filter((other) => other.id !== target?.npcId),
     ];
-    const bearing = Math.atan2(ship.position.y - this.height / 2, ship.position.x - this.width / 2);
+    if (!pursuit) {
+      this.flyPatrol(ship, operator, rocks, dt, traffic);
+      return;
+    }
     const { performance, cruiseSpeed } = patrolFlightPerformance(operator, drone);
-    const angle = bearing + Math.PI / 4;
-    const point = pursuit ?? this.patrolGoals.get(ship) ?? ship.routeState?.target ?? {
-      x: this.width * (0.5 + 0.3 * Math.cos(angle)),
-      y: this.height * (0.5 + 0.3 * Math.sin(angle)),
-    };
-    if (!pursuit) this.patrolGoals.set(ship, point);
-    const arrived = moveFieldShip(
+    moveFieldShip(
       ship,
-      point,
+      pursuit,
       cruiseSpeed,
       dt,
       blockers,
@@ -408,7 +408,49 @@ export class LocalPirateTraffic {
       performance,
       shipFlightBounds(this.width, this.height)
     );
-    if (arrived || pursuit) this.patrolGoals.delete(ship);
+  }
+
+  /** Idle armed traffic shares the same route executor, and chooses a
+   * reachable patrol region instead of issuing eight movement steps. */
+  private flyPatrol(
+    ship: PirateRuntime,
+    operator: SectorNpcState | undefined,
+    rocks: readonly LocalAsteroid[],
+    dt: number,
+    traffic?: readonly FieldRouteObstacle[]
+  ): void {
+    const obstacles = [
+      ...solidFieldRockObstacles(rocks),
+      ...(traffic ?? standalonePirateObstacles(ship.npcId, '', this.ships, [])),
+    ];
+    const points = Array.from({ length: 8 }, (_, index) => {
+      const angle = (index * Math.PI) / 4;
+      return {
+        x: this.width * (0.5 + 0.3 * Math.cos(angle)),
+        y: this.height * (0.5 + 0.3 * Math.sin(angle)),
+      };
+    });
+    const bearing = Math.atan2(ship.position.y - this.height / 2, ship.position.x - this.width / 2);
+    const next = ((Math.round(bearing / (Math.PI / 4)) + 1) % 8 + 8) % 8;
+    const saved = ship.routeState?.target;
+    const point =
+      points.find((candidate) => saved && candidate.x === saved.x && candidate.y === saved.y) ??
+      points[next]!;
+    const { performance, cruiseSpeed } = patrolFlightPerformance(
+      operator,
+      isSecurityDrone(ship.npcId)
+    );
+    moveFieldShip(
+      ship,
+      point,
+      cruiseSpeed,
+      dt,
+      obstacles,
+      40,
+      performance,
+      shipFlightBounds(this.width, this.height),
+      { radius: 90 }
+    );
   }
 
   /** Resolve solid pirate-to-ship shields after route movement. The duel owns
