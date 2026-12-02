@@ -321,3 +321,27 @@ body:has(.port-shell) .operations-launch {
   border-color: #3a4b53;
   background: #111d25;
 }
+
+.patrol-local-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  background: #03060a;
+}
+.patrol-local-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  gap: 8px;
+  width: min(320px, 85vw);
+  padding: 14px;
+  color: #b6d2d7;
+  background: #0c1922;
+  border: 1px solid #55717b;
+  font: 12px 'Courier New', monospace;
+}
+.patrol-local-controls progress {
+  width: 100%;
+  accent-color: #80c8e8;
+}

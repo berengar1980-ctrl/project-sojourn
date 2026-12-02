@@ -94,6 +94,8 @@ export interface LocalShipView extends Partial<ManeuveringShipControls> {
 }
 
 export interface LocalSpaceViewModel {
+  readonly freeSpace?: boolean;
+  readonly inspectionScan?: { readonly position: WorldPoint; readonly radius: number; readonly progress: number };
   readonly selectedAsteroidClaimOwner?: string | null;
   readonly securityDrone?: {
     readonly position: WorldPoint;
