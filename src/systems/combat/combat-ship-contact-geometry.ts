@@ -26,8 +26,9 @@ export interface ShipContact {
   readonly normal: { readonly x: number; readonly y: number };
 }
 
-function contactEnvelope(ship: ContactShip): OrientedContactEnvelope {
-  const definition = ship.setup?.shipId ? getShipDefinition(ship.setup.shipId) : undefined;
+function contactEnvelope(ship: ContactShip, tacticalHull: boolean): OrientedContactEnvelope {
+  const definition =
+    !tacticalHull && ship.setup?.shipId ? getShipDefinition(ship.setup.shipId) : undefined;
   const nominal = /([0-9]+(?:\.[0-9]+)?)m\b/i.exec(ship.setup?.shipId ?? '');
   const configuredLength = ship.setup?.nominalLengthMeters ?? definition?.nominalLengthMeters;
   const length =
@@ -48,15 +49,19 @@ function contactEnvelope(ship: ContactShip): OrientedContactEnvelope {
     ship.headingRadians ?? 0,
     length,
     shield,
-    ship.shieldActive ?? (ship.shieldHp ?? 0) > 0
+    !tacticalHull && (ship.shieldActive ?? (ship.shieldHp ?? 0) > 0)
   );
 }
 
-/** One active contact threshold shared by response, ram damage and steering. */
-export function shipContact(first: ContactShip, second: ContactShip): ShipContact {
+/** Physical contact by default; tactical avoidance may request the legacy hull envelope. */
+export function shipContact(
+  first: ContactShip,
+  second: ContactShip,
+  tacticalHull = false
+): ShipContact {
   const { distance, normal, required } = orientedEnvelopeContact(
-    contactEnvelope(first),
-    contactEnvelope(second)
+    contactEnvelope(first, tacticalHull),
+    contactEnvelope(second, tacticalHull)
   );
   return { distance, normal, required };
 }

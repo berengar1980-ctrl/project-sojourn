@@ -5,6 +5,7 @@ import type {
 } from './strategic-combat-types';
 
 import { scoreWeaponPosture, type WeaponPostureGroup } from './combat-weapon-posture-score';
+import { clearCombatRoute } from './combat-maneuver-state';
 
 const PERIOD = 8;
 const SWITCH_MARGIN = 0.16;
@@ -271,7 +272,17 @@ export function reviewCombatStrategy(
         : option
     )
     .sort((a, b) => b.score - a.score);
-  ship.strategy = selectStablePlan(ship.strategy, options);
+  const previous = ship.strategy;
+  ship.strategy = selectStablePlan(previous, options);
+  if (
+    previous &&
+    (previous.kind !== ship.strategy.kind ||
+      previous.focus !== ship.strategy.focus ||
+      previous.broadsideFacing !== ship.strategy.broadsideFacing)
+  ) {
+    clearCombatRoute(ship);
+    delete ship.flightPass;
+  }
   // Combat commitment owns fight/flee; the planner only selects combat posture.
   if (!ship.combatTacticLocked) {
     ship.tactic =

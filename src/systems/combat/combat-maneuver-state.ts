@@ -1,15 +1,20 @@
 import type { MutableCombatant } from './strategic-combat-types';
 
+/** Discard the route of a superseded tactical order, without changing physical pose. */
+export function clearCombatRoute(ship: MutableCombatant): void {
+  ship.asteroidRoute = [];
+  delete ship.asteroidRouteOrigin;
+  delete ship.asteroidRouteGoal;
+  ship.nextAsteroidRouteAt = 0;
+}
+
 /** New orders and opponent changes invalidate the old target's maneuver, not the ship. */
 export function resetCombatManeuverPlan(ship: MutableCombatant, elapsed: number): void {
   ship.strategy = null;
   ship.nextStrategyReviewAt = elapsed;
   delete ship.flightPass;
   delete ship.ramApproach;
-  ship.asteroidRoute = [];
-  delete ship.asteroidRouteOrigin;
-  delete ship.asteroidRouteGoal;
-  ship.nextAsteroidRouteAt = 0;
+  clearCombatRoute(ship);
   delete ship.lastEnemyHpObserved;
   delete ship.lastProgressAt;
   delete ship.stalledPlanKind;

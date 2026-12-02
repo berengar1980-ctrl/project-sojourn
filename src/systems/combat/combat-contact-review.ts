@@ -11,9 +11,9 @@ export function collisionThreat(first: MutableCombatant, second: MutableCombatan
   const dy = second.position.y - first.position.y;
   const vx = second.velocity.x - first.velocity.x;
   const vy = second.velocity.y - first.velocity.y;
-  const contact = shipContact(first, second);
-  // Predictive avoidance gets a modest clearance buffer, but never applies
-  // forces. Only the shared physical hull geometry can resolve a collision.
+  const contact = shipContact(first, second, true);
+  // Preserve the Main tactical hull warning, independently of active shield contact.
+  // Only the shared physical contact solver applies collision forces.
   return predictsClosingContact(dx, dy, vx, vy, contact.required + 34, 4);
 }
 

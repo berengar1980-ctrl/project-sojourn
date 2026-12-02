@@ -241,3 +241,25 @@ assert.deepEqual(departingShip.routeState.points, departingPlan.route);
 assert.equal(routePhysicalSpeed({ speed: -40, velocity: { x: -30, y: 40 } }), 50);
 assert.equal(routePredictionSeconds(60, 30), 2);
 assert.equal(routePredictionSeconds(600, 30), 3);
+
+// Tactical fallback is optional: exact civil and ram destinations stay strict.
+const blockedCombat = {
+  ...combatShip,
+  asteroidRoute: [],
+  asteroidRouteGoal: undefined,
+  asteroidRouteOrigin: undefined,
+};
+const alternative = combatRouteHeading(blockedCombat, obstacle.position, combatArena, 0.08, [], 300);
+assert(alternative && Math.hypot(alternative.x, alternative.y) > 0);
+const alternativeEnd = blockedCombat.asteroidRoute.at(-1);
+assert(
+  Math.hypot(alternativeEnd.x - obstacle.position.x, alternativeEnd.y - obstacle.position.y) >= 155
+);
+for (const [index, point] of blockedCombat.asteroidRoute.entries()) {
+  const previous = index === 0 ? start : blockedCombat.asteroidRoute[index - 1];
+  assert(fieldRouteLegClear(previous, point, obstacle, 55, 0.4));
+}
+blockedCombat.position = alternativeEnd;
+blockedCombat.asteroidRoute = [alternativeEnd];
+const onward = combatRouteHeading(blockedCombat, obstacle.position, combatArena, 0.08, [], 300);
+assert(onward && Math.hypot(onward.x, onward.y) > 0, 'reached fallback is not a permanent stop');

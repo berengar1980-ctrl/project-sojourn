@@ -157,6 +157,19 @@ function pursuerObstacle(enemy: MutableCombatant) {
   };
 }
 
+/** Tactical alternatives use the same point planner; a ram or escape keeps its own goal. */
+function tacticalFallbackRadius(
+  ship: MutableCombatant,
+  kind: CombatFlightIntent['kind'],
+  hasDestination: boolean
+): number {
+  if (kind === 'ram' || kind === 'escape') return 0;
+  if (hasDestination && (kind === 'intercept' || kind === 'pursuit')) {
+    return Math.max(180, (ship.strategy?.desiredRange ?? 300) * 0.8);
+  }
+  return 180;
+}
+
 function routeTravelDirection(
   direction: CombatPoint,
   waypoint: CombatPoint | null,
@@ -225,7 +238,8 @@ export function steerCombatRoute(
     destination,
     arena,
     deltaSeconds,
-    fleeing && enemy.hullHp > 0 ? [pursuerObstacle(enemy)] : []
+    fleeing && enemy.hullHp > 0 ? [pursuerObstacle(enemy)] : [],
+    tacticalFallbackRadius(combatant, posture.intentKind, !evasion && Boolean(posture.destination))
   );
   const routeBlocked = waypoint?.x === 0 && waypoint.y === 0;
   const obstacle = obstacleAvoidance(combatant, arena);

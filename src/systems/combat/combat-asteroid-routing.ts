@@ -100,7 +100,8 @@ export function combatRouteHeading(
   target: CombatPoint,
   arena: StrategicCombatArenaOptions,
   deltaSeconds: number,
-  extraObstacles: readonly FieldRouteObstacle[] = []
+  extraObstacles: readonly FieldRouteObstacle[] = [],
+  fallbackRadius = 0
 ): CombatPoint | null {
   const obstacles = [...routeObstacles(arena), ...extraObstacles];
   const fleeing = ship.tactic === 'flee';
@@ -129,7 +130,8 @@ export function combatRouteHeading(
   // not decide which route to take or when to replace its committed waypoint.
   const pose = routePose(ship, speed);
   const waypoint = fieldRouteTarget(pose, goal, obstacles, clearance, bounds, {
-    radius: fleeing ? COMBAT_EXIT_RADIUS : 0,
+    radius: fleeing ? COMBAT_EXIT_RADIUS : undefined,
+    ...(fallbackRadius > 0 ? { fallbackRadius } : {}),
     predictionSeconds,
     owner: ship,
     deltaSeconds,

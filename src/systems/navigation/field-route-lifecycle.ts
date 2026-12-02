@@ -61,6 +61,8 @@ interface RoutePose {
 
 export interface RouteGoalOptions {
   readonly radius?: number;
+  /** Optional alternative destinations for a blocked tactical point, not an arrival region. */
+  readonly fallbackRadius?: number;
   readonly predictionSeconds?: number;
   readonly minimumClearance?: number;
   readonly owner?: object;
@@ -80,7 +82,7 @@ function canRetryRoute(owner: object, target: WorldPoint, seconds: number): bool
   return retry.remaining === 0;
 }
 
-function routeCandidates(target: WorldPoint, radius: number): WorldPoint[] {
+function routeCandidates(target: WorldPoint, radius: number, start?: WorldPoint): WorldPoint[] {
   return [
     target,
     ...Array.from({ length: radius > 0 ? 8 : 0 }, (_, index) => {
@@ -89,7 +91,9 @@ function routeCandidates(target: WorldPoint, radius: number): WorldPoint[] {
         x: target.x + Math.cos(angle) * radius * 0.85,
         y: target.y + Math.sin(angle) * radius * 0.85,
       };
-    }),
+    }).filter(
+      (point) => !start || squaredDistance(start, point) > Math.min(100, radius * 0.5) ** 2
+    ),
   ];
 }
 
@@ -118,8 +122,8 @@ function makeRoute(
     routeBlocking: true,
     collisionRadius: rock.radius,
   }));
-  const radius = goal.radius ?? 0;
-  for (const candidate of routeCandidates(target, radius)) {
+  const radius = goal.radius ?? goal.fallbackRadius ?? 0;
+  for (const candidate of routeCandidates(target, radius, goal.fallbackRadius ? start : undefined)) {
     const destination = local(candidate);
     if (outsideRouteBounds(destination, width, height)) continue;
     const planning = trafficPlanningObstacles(candidate, obstacles, clearance);
@@ -236,6 +240,22 @@ function routeValidationObstacles(
     : planning;
 }
 
+function reachedFallback(
+  ship: RoutePose,
+  route: FieldRouteState,
+  capture: number,
+  goal: RouteGoalOptions
+): boolean {
+  const end = route.points[route.index];
+  return (
+    Boolean(goal.fallbackRadius) &&
+    route.index === route.points.length - 1 &&
+    end !== undefined &&
+    squaredDistance(end, route.target) > 1 &&
+    routeWaypointPassed(ship.position, end, route.points[route.index - 1], capture)
+  );
+}
+
 /** One committed route lifecycle; callers only supply the goal and physical inputs. */
 export function fieldRouteTarget(
   ship: RoutePose,
@@ -265,6 +285,7 @@ export function fieldRouteTarget(
     const waypoint = saved.points[saved.index];
     if (
       !waypoint ||
+      reachedFallback(ship, saved, capture, goal) ||
       !insideRouteBounds(waypoint, bounds) ||
       !insideRouteBounds(saved.points[saved.points.length - 1]!, bounds) ||
       routeGoalMoved(saved.target, target) ||

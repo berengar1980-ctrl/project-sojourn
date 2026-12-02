@@ -119,3 +119,46 @@ movingTarget.velocity.y = 50;
 const intercept = order(approaching, movingTarget);
 assert.deepEqual(intercept.destination, { x: 3000, y: 1030 });
 assert.deepEqual(routeOrder(approaching, movingTarget, intercept), intercept.destination);
+
+const { collisionThreat } = loadStandaloneTypeScriptModule(
+  path.resolve(__dirname, '../..'),
+  'src/systems/combat/combat-contact-review.ts'
+);
+const { shipContact } = loadStandaloneTypeScriptModule(
+  path.resolve(__dirname, '../..'),
+  'src/systems/combat/combat-ship-contact-geometry.ts'
+);
+const crossing = ship(1000, 100);
+const crossingEnemy = ship(1400, -100);
+crossingEnemy.position.y += 90;
+for (const pilot of [crossing, crossingEnemy]) {
+  pilot.shieldHp = 100;
+  pilot.setup.nominalLengthMeters = 60;
+  pilot.setup.shieldGeometry = { centerOffset: { x: 0, y: 0 }, radiusX: 35, radiusY: 35 };
+}
+assert(
+  shipContact(crossing, crossingEnemy).required > shipContact(crossing, crossingEnemy, true).required
+);
+// 100 m is inside the shield-based warning but outside the hull-based warning.
+crossingEnemy.position.y = 1100;
+assert.equal(collisionThreat(crossing, crossingEnemy), false);
+crossingEnemy.position.y = 1080;
+assert.equal(collisionThreat(crossing, crossingEnemy), true);
+const { evaluateSteeringSafety } = loadStandaloneTypeScriptModule(
+  path.resolve(__dirname, '../..'),
+  'src/systems/combat/combat-steering-safety.ts'
+);
+const hazards = {
+  mines: false,
+  obstacle: true,
+  boundary: false,
+  waypoint: true,
+  cover: false,
+  collision: false,
+  detour: false,
+};
+const broadsidePilot = ship(1000);
+broadsidePilot.strategy.focus = 'broadside';
+assert.equal(evaluateSteeringSafety(broadsidePilot, hazards).canAim, true);
+assert.equal(evaluateSteeringSafety(broadsidePilot, { ...hazards, waypoint: false }).canAim, false);
+assert.equal(evaluateSteeringSafety(broadsidePilot, { ...hazards, collision: true }).canAim, false);

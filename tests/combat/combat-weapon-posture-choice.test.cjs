@@ -112,9 +112,15 @@ const switching = makeShip('switching', [rail, side], ['forward', 'port']);
 const switchingTarget = makeShip('target', [turret], ['forward'], 1500);
 reviewCombatStrategy(switching, switchingTarget, 'attacker', 0);
 assert.equal(switching.strategy.kind, 'broadside');
+switching.asteroidRoute = [{ x: 900, y: 1200 }];
+switching.asteroidRouteGoal = { x: 900, y: 1200 };
+switching.asteroidRouteOrigin = { ...switching.position };
 switchingTarget.shieldHp = 0;
 reviewCombatStrategy(switching, switchingTarget, 'attacker', 8);
 assert.equal(switching.strategy.kind, 'frontal', 'shield loss changes effective gun priority');
+assert.deepEqual(switching.asteroidRoute, [], 'new weapon posture drops obsolete route');
+assert.equal(switching.asteroidRouteGoal, undefined);
+assert.equal(switching.asteroidRouteOrigin, undefined);
 
 const twinRails = makeShip('twin-rail', [rail, rail, turret], ['forward', 'forward', 'forward']);
 const twinTarget = makeShip('twin-target', [turret], ['forward'], 1500);

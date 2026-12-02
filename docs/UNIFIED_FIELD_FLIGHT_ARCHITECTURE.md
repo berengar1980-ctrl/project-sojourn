@@ -2198,3 +2198,28 @@ Suche war durch das Werkzeuglimit nicht möglich. Die bestehenden TypeScript-
 und Verhaltenstests bleiben unverändert. Kein Merge. Nach grünem Gate
 folgt der vereinbarte Main-Verhaltensvergleich, keine erneute pauschale
 F09-Prüfschleife; konkrete Fehler werden bei Bedarf korrigiert.
+
+### PvP-Verhaltenskorrekturen – erster gezielter Block, 02.12.2026
+
+Main-Referenz und manueller Spieltest: unproduktiver Kreisflug, statischer
+Schusswechsel und beeinträchtigte Angriffspassagen. CI 46840173273 meldet
+bei drei Front/Breitseite-Replays eine erste echte Bewegungsabweichung
+nach ca. 5,8 bzw. 15,7 s; sechs andere Duelle sind im gemeinsamen
+80-s-Präfix bis auf Schubtelemetrie identisch. Die taktische Warnschwelle
+war an den aktiven Schild statt die bisherige Hülle gekoppelt.
+
+Gezielte Änderungen: taktische Hüllenvorhersage wie Main, unveränderte
+physische Schildkontakte; optionale alternative taktische Ziele im
+bestehenden gemeinsamen Router (keine zweite Suche), abgeschlossene
+Alternativen werden nicht zu permanenten Haltepunkten; Waffenausrichtung
+bei gültiger Ausweichroute wieder wie Main; bei geänderter Waffenposition
+wird ausschließlich der alte Manöverplan verworfen. Waffenbewertung,
+12-m-Zielaktualisierung, Rammregeln und Flugphysik bleiben unverändert.
+Die bestehende Mindestdistanz max(155 m, 0.62 * Sollkampfdistanz) gilt
+weiterhin für normale Annäherung außerhalb priorisierter Passagen,
+Flucht-, Verfolgungs- und Rammmanöver. Kein künstlicher Distanzzwang.
+Keine neuen persistenten Felder. F09: 418/420 Tests auf 76c60e57;
+die beiden nachweislich entfernten Test-Schnittstellen werden durch
+Prüfungen derselben kanonischen Funktionen ersetzt, keine schwächeren
+Assertions. Neue gezielte Regressionstests; lokaler Preflight nicht
+verfügbar, CI und erneuter Gefechtsvergleich ausstehend. Kein Merge.
