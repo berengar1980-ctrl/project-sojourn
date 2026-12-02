@@ -100,3 +100,17 @@ assert(
   'combat renderer delegates explosions through the impact batch to the impact renderer'
 );
 console.log('PASS projectile misses, shield contacts and distinctive missile impacts');
+
+// Ballistic autocannon bursts must keep their actual lead/miss endpoint instead
+// of visually steering toward the live opponent like a guided missile.
+const { runtimeSnapshot } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/strategic-combat-runtime-snapshot.ts'
+);
+const snapshotSource = fs.readFileSync(
+  path.join(root, 'src/systems/combat/strategic-combat-runtime-snapshot.ts'),
+  'utf8'
+);
+assert.equal(typeof runtimeSnapshot, 'function');
+assert(weapons.includes("kind === 'autocannon' ? { visualAim: { ...targetPoint } }"));
+assert(snapshotSource.includes('projectile.visualAim ?? runtimeEnemy(runtime, projectile.owner).position'));

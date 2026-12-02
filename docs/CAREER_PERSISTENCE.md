@@ -1111,3 +1111,8 @@ belong to the existing CombatStrategyPlan owned by the combat actor. The
 existing detached snapshot and captureCareerStrategicCombat JSON capture
 already copy the complete plan; older version-1 saves may omit both values.
 No alternate save schema. Missing metadata is established at the next review.
+
+Autocannon visualAim (02.12.2026) is optional launch-event metadata on the
+existing MutableProjectile. The native combat JSON checkpoint already copies
+the projectile; legacy saves fall back to the original snapshot target.
+No separate projectile authority or schema version is introduced.

@@ -106,7 +106,7 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
       family: projectile.family,
       origin: { ...projectile.origin },
       position: { ...projectile.position },
-      target: { ...runtimeEnemy(runtime, projectile.owner).position },
+      target: { ...(projectile.visualAim ?? runtimeEnemy(runtime, projectile.owner).position) },
       ttlSeconds: projectile.ttlSeconds,
       direction: { ...projectile.direction },
       missed: projectile.missed === true,

@@ -2273,3 +2273,23 @@ Keine Änderung an Schadenswerten, Flugkraft oder Traktorausrüstung.
 Neue Tests für Typ-Priorität, Ablauf und Lock-Lebensdauer. Vorherige CI
 46852017323 war noch rot (Formatierung und Complexity); neuer visueller
 Block nicht lokal ausführbar. Kein Merge, CI-Verifikation ausstehend.
+
+### Bewaffnungsbalance und Effektzuordnung, 02.12.2026
+
+Benutzerentscheidung: universelle Waffen werden schwere Unterstützungswaffen
+mit langen Cooldowns, feste Waffen liefern häufiger die Dauerfeuerkraft.
+Mk I: Pulse 3 s/15+15, Ion Laser 5 s/30+1, Guided 5 s/15+24,
+HE 6 s/2+35, Flux 1 s, Plasma 1.2 s, Ion Cannon 1.5 s, Autocannon 0.8 s;
+Railgun 7.2 s und Front Repeater 0.2 s bleiben unverändert. Schadenswerte
+sind Schild+Hülle. Bestehende Tier-Progression und Crew-Faktoren bleiben;
+nominale Katalogwerte der verstärkten Familien proportional mitgeführt.
+Keine zusätzliche Änderung der Feuerleitung oder Navigation in diesem Block.
+Alle zehn Waffenfamilien auf Beam-, Projektil-, Tracer- und Impact-Dispatch
+geprüft. Ion Laser und Ion Cannon teilen absichtlich den gewählten Ion-Impact.
+Konkreter Darstellungsfehler: Autocannon zeichnete Tracer auf die aktuelle
+Gegnerposition, selbst bei Vorhalt/Fehlschuss. Der Snapshot verwendet nun
+den tatsächlichen Start-Zielpunkt des ballistischen Abschusses, ohne die
+physische Flugrichtung oder den Schaden zu ändern. Legacy-Fallback bleibt.
+Tests ergänzen die vereinbarten Mk-I-Werte und den Visual-Endpoint-Vertrag.
+Vorherige CI 46854063794: Browser grün, Quality rot (Formatierung, Complexity).
+Keine grüne Bestätigung für diesen Block, kein Merge.

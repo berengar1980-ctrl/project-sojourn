@@ -403,6 +403,8 @@ export interface MutableCombatant extends ManeuveringShipState {
 }
 
 export interface MutableProjectile {
+  /** Fixed launch endpoint for ballistic tracer visuals; absent in legacy saves. */
+  visualAim?: CombatPoint;
   id: number;
   weaponIndex?: number;
   owner: StrategicCombatSide;
