@@ -285,6 +285,10 @@
       "checkpoint": "src/systems/operations/freight-contract-checkpoint.ts",
       "test": "tests/operations/freight-contracts.test.cjs"
     },
+    "src/systems/operations/patrol-inspection-scan.ts": {
+      "mode": "transient",
+      "reason": "Local continuous scan measurement restarts from the persisted patrol target and navigation pursuit, with no economic mutation before settlement."
+    },
     "src/systems/operations/security-drone-debris-contact.ts": {
       "mode": "derived",
       "reason": "Stateless instantaneous contact resolver over current drone and local asteroid state; no independent checkpoint authority."
