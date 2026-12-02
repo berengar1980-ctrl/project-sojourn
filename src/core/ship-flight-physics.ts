@@ -322,10 +322,6 @@ function integrateShipPosition(
   }
 }
 
-export function wrapFlightAngle(angle: number): number {
-  return wrapAngle(angle);
-}
-
 export function flightAngleDelta(current: number, target: number): number {
   return angleDelta(current, target);
 }

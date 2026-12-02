@@ -6,7 +6,6 @@ import type {
 import {
   applySteeredShipThrust,
   shipFlightBounds,
-  shipTractorAccelerationFactor,
   type ShipManeuverContext,
 } from '../../core/ship-flight-physics';
 import { EDGE_PADDING } from './strategic-combat-geometry';
@@ -24,15 +23,6 @@ function combatManeuver(
     tractorRangeMeters: ship.setup.tractorRangeMeters ?? 0,
     anchors: arena.asteroids ?? [],
   };
-}
-
-/** Compatibility entry point; the shared flight core owns tractor assistance. */
-export function tractorAccelerationFactor(
-  ship: MutableCombatant,
-  direction: CombatPoint,
-  arena: StrategicCombatArenaOptions
-): number {
-  return shipTractorAccelerationFactor(ship.position, direction, combatManeuver(ship, arena));
 }
 
 export function applyInertialThrust(

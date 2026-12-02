@@ -45,8 +45,6 @@ export interface PointRoutePlanningOptions {
   readonly height: number;
   /** Project moving field bodies by their real velocity before planning. */
   readonly predictionSeconds?: number;
-  /** Legacy input retained for callers; all goals use the same search sequence. */
-  readonly searchOrder?: 'flank-first' | 'grid-first' | 'bounded';
   /** Permit one safe departure segment when the current position is inside the route margin. */
   readonly startRecoveryClearance?: number;
 }

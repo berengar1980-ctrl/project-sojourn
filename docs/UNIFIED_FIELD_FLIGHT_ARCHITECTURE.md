@@ -2181,3 +2181,20 @@ Fallback-Regeln bei fehlenden Werten. Feldverkehr und Combat verwenden
 nun dieselbe Veröffentlichung der Asteroidenbewegung. Die Besitzer der
 Simulation und die Save-Schemata bleiben unverändert. CI ausstehend.
 Repositoryweite Totcodeanalyse und finale Vergleichsbilanz bleiben offen.
+
+### F09 – Abschluss der konkret identifizierten Bereinigungen
+
+Die drei vorherigen F09-Commits sind mit Quality Gate 46836594582
+und Browser-Restart 46836594606 bestätigt. Letzte Alt-Schnittstellen
+entfernt: wirkungsloses searchOrder, Tractor-Kompatibilitätswrapper,
+Winkelwrapper sowie ehemalige lokale Geschwindigkeitsprojektionen,
+Komponenten-Setter und Velocity-Reset. Die fachlichen Adapter für
+Handoffs, Verkehrspriorität und Snapshot-/Save-Übergaben bleiben erhalten.
+Der PR-Diff vor diesem letzten Block ergibt +794 Produktionszeilen
+gegenüber Main (vor F09 +839); dieser Block entfernt weitere 51 Zeilen.
+Der CI-Nachweis dieses Blocks steht aus. Die Aufruferprüfung stützt sich
+auf den PR-Diff und gezielte Quelltexte; die vollständige repositoryweite
+Suche war durch das Werkzeuglimit nicht möglich. Die bestehenden TypeScript-
+und Verhaltenstests bleiben unverändert. Kein Merge. Nach grünem Gate
+folgt der vereinbarte Main-Verhaltensvergleich, keine erneute pauschale
+F09-Prüfschleife; konkrete Fehler werden bei Bedarf korrigiert.
