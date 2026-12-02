@@ -1,4 +1,8 @@
-import type { FieldTrafficIntent, FieldRouteObstacle, FieldTrafficProgress } from '../../core/field-traffic-types';
+import type {
+  FieldTrafficIntent,
+  FieldRouteObstacle,
+  FieldTrafficProgress,
+} from '../../core/field-traffic-types';
 import type { WorldPoint } from '../../core/world-types';
 import { shipFlightBounds, type ShipFlightBounds } from '../../core/ship-flight-physics';
 import { circleRouteLegClear, squaredDistance } from '../../core/field-geometry';

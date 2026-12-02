@@ -1,4 +1,7 @@
-import { validFieldTrafficProgress, type FieldTrafficProgress } from '../../core/field-traffic-types';
+import {
+  validFieldTrafficProgress,
+  type FieldTrafficProgress,
+} from '../../core/field-traffic-types';
 import { localArmedTraffic } from './npc-combat-ai';
 import type { FieldRouteState } from '../navigation/field-ship-routing';
 import type { WorldPoint } from '../../core/world-types';
