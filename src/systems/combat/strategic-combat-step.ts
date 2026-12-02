@@ -35,7 +35,7 @@ import {
 } from './strategic-combat-telemetry';
 import { maybeDropRuntimeMine, advanceRuntimeMines } from './strategic-combat-mines';
 import { advanceRuntimeWeapons, advanceRuntimeProjectiles } from './strategic-combat-weapons';
-function advanceRuntimeBeams(runtime: StrategicCombatRuntime, deltaSeconds: number): void {
+export function advanceRuntimeBeams(runtime: StrategicCombatRuntime, deltaSeconds: number): void {
   for (let index = runtime.beams.length - 1; index >= 0; index -= 1) {
     runtime.beams[index]!.ttlSeconds -= deltaSeconds;
     if (runtime.beams[index]!.ttlSeconds <= 0) runtime.beams.splice(index, 1);

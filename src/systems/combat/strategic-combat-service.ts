@@ -23,7 +23,9 @@ import { createCombatant, createRng, hashSeed } from './strategic-combat-geometr
 import { runtimeCombatant, runtimeEnemy } from './strategic-combat-runtime';
 import { buildCombatArena } from './strategic-combat-arena';
 import { recordCombatLog } from './strategic-combat-telemetry';
-import { tickStrategicCombat, tryFireGrapple } from './strategic-combat-step';
+import { advanceRuntimeBeams, tickStrategicCombat, tryFireGrapple } from './strategic-combat-step';
+import { advanceRuntimeProjectiles, launchRuntimeWarningShot } from './strategic-combat-weapons';
+import { boundedSimulationStep, COMBAT_STEP_SECONDS } from '../../core/simulation-step';
 export type { StrategicCombatSide } from './strategic-combat-types';
 export type { CombatTactic } from './strategic-combat-types';
 export type { CombatImpactLayer } from './strategic-combat-types';
@@ -270,6 +272,13 @@ export function createStrategicCombatService(
       return true;
     },
     getSnapshot: () => runtimeSnapshot(runtime),
+    fireWarningShot: (side) => launchRuntimeWarningShot(runtime, side),
+    advanceWarningShot(seconds) {
+      const dt = boundedSimulationStep(seconds, COMBAT_STEP_SECONDS);
+      runtime.elapsedSeconds += dt;
+      advanceRuntimeProjectiles(runtime, dt);
+      advanceRuntimeBeams(runtime, dt);
+    },
     getCombatLog: () => runtime.combatLog.map((entry) => ({ ...entry })),
     fireGrapple: (side) =>
       (!fleetDrivenSide || side === fleetDrivenSide) && tryFireGrapple(runtime, side),

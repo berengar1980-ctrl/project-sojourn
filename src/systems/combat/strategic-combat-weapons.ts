@@ -186,15 +186,16 @@ function fireRuntimeWeapon(
   source: MutableCombatant,
   target: MutableCombatant,
   weapon: ShipComponentDefinition,
-  weaponIndex: number
+  weaponIndex: number,
+  intentionalMiss = false
 ): string {
   if (!weapon.weapon || distance(source.position, target.position) > weapon.weapon.rangeMeters) {
     return '';
   }
   const hitChance = clamp(source.setup.hitChance - target.setup.dodgeChance, 0.2, 0.98);
-  const critical = runtime.random() < clamp(source.setup.criticalChance, 0, 0.5);
+  const critical = !intentionalMiss && runtime.random() < clamp(source.setup.criticalChance, 0, 0.5);
   const kind = weaponKind(weapon.weapon.family);
-  const hit = runtime.random() <= hitChance;
+  const hit = !intentionalMiss && runtime.random() <= hitChance;
   if (kind === 'laser' || kind === 'rail') {
     return fireRuntimeInstantWeapon(
       runtime,
@@ -219,6 +220,31 @@ function fireRuntimeWeapon(
     hit,
     critical
   );
+}
+
+/** Use the native weapon launch path for one deliberate, non-damaging warning shot. */
+export function launchRuntimeWarningShot(
+  runtime: StrategicCombatRuntime,
+  side: StrategicCombatSide
+): boolean {
+  const source = runtimeCombatant(runtime, side);
+  const target = runtimeEnemy(runtime, side);
+  if (source.hullHp <= 0 || target.hullHp <= 0 || source.powerFault) return false;
+  const index = source.setup.weapons.findIndex((component, slot) =>
+    Boolean(component.weapon &&
+      (source.cooldowns[slot] ?? 0) <= 0 &&
+      distance(source.position, target.position) <= component.weapon.rangeMeters &&
+      weaponInArc(source, target.position, slot, component.weapon) &&
+      hasClearCombatShot(source, target, slot, runtime.arena))
+  );
+  if (index < 0) return false;
+  const weapon = source.setup.weapons[index]!;
+  if (!fireRuntimeWeapon(runtime, side, source, target, weapon, index, true)) return false;
+  source.cooldowns[index] = weaponCycleSeconds(weapon.weapon!, source.setup.cycleTimeMultiplier);
+  recordWeaponFired(source, index, runtime.elapsedSeconds);
+  commitFireControlVolley(source, runtime.elapsedSeconds, [index]);
+  runtime.lastEvent = 'WARNSCHUSS · ' + weapon.name;
+  return true;
 }
 
 export function advanceRuntimeWeapons(

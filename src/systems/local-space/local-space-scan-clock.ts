@@ -58,7 +58,9 @@ export class LocalSpaceScanClock {
       return false;
     }
     this.shortElapsed += Math.max(0, seconds);
-    return this.shortElapsed + 1e-8 >= 5;
+    if (this.shortElapsed < 5 - 1e-8) return false;
+    this.shortElapsed = 5;
+    return true;
   }
 
   keepStation(seconds: number, idle: IdleStationKeepingState, station: WorldPoint): void {
