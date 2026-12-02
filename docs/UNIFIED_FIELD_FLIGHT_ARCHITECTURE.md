@@ -2321,3 +2321,18 @@ blockierbarem Mittelpunkt, gespeichertes RouteState bleibt einzige
 Routenautorität. Keine separate Piratenbewegung. Recovery-Translation
 beachtet auch beim Spieler ihre tatsächlichen Festkörper. Test für
 abgelehnten Kampfbeginn ohne dauerhaften Stillstand hinzugefügt.
+
+### CI-Korrektur, 02.12.2026
+
+Quality 46860264584 / Job 143387479483: acht Prettier-Dateien, sieben
+ESLint-Fehler, fünf fehlgeschlagene Diagnosetests. Typecheck, Dependency-
+und Persistence-Gates sowie Browser-Smoke grün. Ramm-Replay: vorher
+3 Kontakte bei Hindernis, neu 0 in 64 s; Recovery darf keine gültige
+Route oder den expliziten Ramm-Retry verdrängen. Reload: Remote Miner 1
+Position nach Handoffs divergiert; Recovery-Timer und Ausweichpunkt werden
+als optionaler JSON-Zustand am vorhandenen physischen Actor gespeichert,
+statt nur in einer WeakMap. Festkörper-Recovery nur bei niedriger Fahrt.
+Patrouillenzielpolitik aus übergroßem Service in vorhandenes Flight-Modul
+extrahiert. Zwei source-level Assertions auf neue Wegpunktpriorität
+aktualisiert; physische Replay-/Reload-Assertions unverändert.
+CI-Verifikation ausstehend; keine lokale GitHub-Verbindung (DNS).

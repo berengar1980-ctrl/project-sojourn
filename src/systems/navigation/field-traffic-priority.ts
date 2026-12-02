@@ -1,4 +1,4 @@
-import type { FieldTrafficIntent, FieldRouteObstacle } from '../../core/field-traffic-types';
+import type { FieldTrafficIntent, FieldRouteObstacle, FieldTrafficProgress } from '../../core/field-traffic-types';
 import type { WorldPoint } from '../../core/world-types';
 import { shipFlightBounds, type ShipFlightBounds } from '../../core/ship-flight-physics';
 import { circleRouteLegClear, squaredDistance } from '../../core/field-geometry';
@@ -10,28 +10,26 @@ interface TrafficPose {
   readonly headingRadians: number;
   readonly speed?: number;
   readonly routeState?: { readonly target: WorldPoint };
+  trafficProgress?: FieldTrafficProgress;
 }
 
-interface TrafficProgress {
-  id: string;
-  priority: number;
-  fixed: boolean;
-  target?: WorldPoint;
-  direction?: WorldPoint;
-  waiting: number;
-  sampleSeconds: number;
-  sampleDistance: number;
-  encounters: WeakMap<TrafficProgress, string>;
-  escapeBlockedSeconds: number;
-  escape?: WorldPoint;
-  bounds?: { readonly width: number; readonly height: number };
-}
+type TrafficProgress = FieldTrafficProgress;
 
-const progress = new WeakMap<object, TrafficProgress>();
+// Pairwise encounter identities are transient; recovery timers and departure
+// belong to the owning physical actor and survive a checkpoint.
+const encounterMaps = new WeakMap<TrafficProgress, WeakMap<TrafficProgress, string>>();
 const intentOwners = new WeakMap<FieldTrafficIntent, TrafficProgress>();
 
+function encounters(entry: TrafficProgress): WeakMap<TrafficProgress, string> {
+  const existing = encounterMaps.get(entry);
+  if (existing) return existing;
+  const created = new WeakMap<TrafficProgress, string>();
+  encounterMaps.set(entry, created);
+  return created;
+}
+
 function state(pose: TrafficPose, id = pose.npcId ?? ''): TrafficProgress {
-  const existing = progress.get(pose);
+  const existing = pose.trafficProgress;
   if (existing) {
     if (id) existing.id = id;
     return existing;
@@ -43,10 +41,9 @@ function state(pose: TrafficPose, id = pose.npcId ?? ''): TrafficProgress {
     waiting: 0,
     sampleSeconds: 0,
     sampleDistance: 0,
-    encounters: new WeakMap(),
     escapeBlockedSeconds: 0,
   };
-  progress.set(pose, entry);
+  pose.trafficProgress = entry;
   return entry;
 }
 
@@ -64,13 +61,13 @@ export function registerTrafficPose(
   if (fixed || pose.phase === 'mining' || pose.phase === 'salvaging' || pose.phase === 'scanning') {
     delete entry.direction;
     delete entry.escape;
-    entry.encounters = new WeakMap();
+    encounterMaps.delete(entry);
     entry.waiting = 0;
   }
 }
 
 export function registeredTrafficFlightBounds(pose: TrafficPose): ShipFlightBounds | undefined {
-  const bounds = progress.get(pose)?.bounds;
+  const bounds = pose.trafficProgress?.bounds;
   return bounds ? shipFlightBounds(bounds.width, bounds.height) : undefined;
 }
 
@@ -92,7 +89,7 @@ export function beginTrafficLeg(pose: TrafficPose, target: WorldPoint, id?: stri
     entry.waiting = 0;
     entry.sampleSeconds = 0;
     delete entry.escape;
-    entry.encounters = new WeakMap();
+    encounterMaps.delete(entry);
   }
   entry.target = target;
   const dx = target.x - pose.position.x;
@@ -104,11 +101,11 @@ export function beginTrafficLeg(pose: TrafficPose, target: WorldPoint, id?: stri
 }
 
 export function endTrafficLeg(pose: TrafficPose): void {
-  const entry = progress.get(pose);
+  const entry = pose.trafficProgress;
   if (!entry) return;
   delete entry.direction;
   delete entry.target;
-  entry.encounters = new WeakMap();
+  encounterMaps.delete(entry);
   delete entry.escape;
   entry.waiting = 0;
   entry.sampleSeconds = 0;
@@ -141,20 +138,20 @@ export function yieldsToTraffic(
     squaredDistance(pose.position, obstacle.position) < (clearance + obstacle.radius + 180) ** 2;
   if (!nearby || !other.movable) {
     if (owner) {
-      entry.encounters.delete(owner);
-      owner.encounters.delete(entry);
+      encounters(entry).delete(owner);
+      encounters(owner).delete(entry);
     }
     return true;
   }
   if (!owner)
     return !hasTrafficPriority(entry.id, trafficIntent(pose, entry.id), obstacle.id, other);
-  const winner = entry.encounters.get(owner) ?? owner.encounters.get(entry);
+  const winner = encounters(entry).get(owner) ?? encounters(owner).get(entry);
   if (winner) return winner !== entry.id;
   const selected = hasTrafficPriority(entry.id, trafficIntent(pose, entry.id), obstacle.id, other)
     ? entry.id
     : obstacle.id;
-  entry.encounters.set(owner, selected);
-  owner.encounters.set(entry, selected);
+  encounters(entry).set(owner, selected);
+  encounters(owner).set(entry, selected);
   return selected !== entry.id;
 }
 
@@ -251,7 +248,7 @@ export function completeTrafficEscape(pose: TrafficPose): void {
 }
 
 export function needsTrafficEscape(pose: TrafficPose): boolean {
-  const entry = progress.get(pose);
+  const entry = pose.trafficProgress;
   return Boolean(entry && !entry.fixed && (entry.escape || entry.waiting >= 1.5));
 }
 
@@ -276,7 +273,7 @@ export function trafficEscapeWaypoint(
   const blocker = obstacles
     .filter(
       (other) =>
-        (other.intent || entry.waiting >= 3) &&
+        (other.intent || (entry.waiting >= 3 && Math.abs(pose.speed ?? 0) < 5)) &&
         squaredDistance(pose.position, other.position) < (clearance + other.radius + 100) ** 2
     )
     .sort(
@@ -284,7 +281,7 @@ export function trafficEscapeWaypoint(
         squaredDistance(pose.position, a.position) - squaredDistance(pose.position, b.position)
     )[0];
   if (!blocker) {
-    entry.encounters = new WeakMap();
+    encounterMaps.delete(entry);
     return undefined;
   }
   const yields = !blocker.intent || yieldsToTraffic(pose, blocker, clearance);

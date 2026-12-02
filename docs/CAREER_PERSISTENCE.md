@@ -1116,3 +1116,9 @@ Autocannon visualAim (02.12.2026) is optional launch-event metadata on the
 existing MutableProjectile. The native combat JSON checkpoint already copies
 the projectile; legacy saves fall back to the original snapshot target.
 No separate projectile authority or schema version is introduced.
+
+Field traffic progress (02.12.2026): recovery timers and committed departure
+are optional JSON state on the existing physical actor. Miner and armed
+traffic checkpoints already copy their actor; the drone explicitly copies
+this state. Pairwise object identity maps are transient. Legacy checkpoints
+may omit progress. Multi-field reload parity remains a mandatory test.

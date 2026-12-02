@@ -1,3 +1,4 @@
+import { validFieldTrafficProgress } from '../../core/field-traffic-types';
 import type { LocalMinerCheckpoint, NpcLocalMiningOptions } from './npc-mining-targets';
 import { stageMiningEventCheckpoint } from '../local-space/mining-event-checkpoint';
 import { cloneCareerJson } from '../persistence/career-save-contract';
@@ -52,6 +53,8 @@ function validShip(value: unknown, options: NpcLocalMiningOptions): boolean {
   if (!finite(value.scanProgress) || value.scanProgress > 1) return false;
   if (!finite(value.miningAccumulator) || typeof value.laserActive !== 'boolean') return false;
   if (value.oreCollection !== undefined && !validOreCollection(value.oreCollection)) return false;
+  if (value.trafficProgress !== undefined && !validFieldTrafficProgress(value.trafficProgress))
+    return false;
   return validTarget(value, options);
 }
 

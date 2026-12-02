@@ -51,6 +51,7 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     return Math.hypot(this.velocity.x, this.velocity.y);
   }
   routeState?: FieldRouteState;
+  trafficProgress?: NonNullable<PhysicalShipState['trafficProgress']>;
   private readonly patrol: readonly WorldPoint[];
   private nextWaypoint = 0;
   private readonly observed = new Set<string>();
@@ -99,6 +100,7 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
       lateralThrust: this.lateralThrust,
       longitudinalThrust: this.longitudinalThrust,
       ...(this.routeState ? { routeState: structuredClone(this.routeState) } : {}),
+      ...(this.trafficProgress ? { trafficProgress: structuredClone(this.trafficProgress) } : {}),
       scanRadius: this.scanRadius,
       operational: this.operational,
       nextWaypoint: this.nextWaypoint,
@@ -128,6 +130,7 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     instance.lateralThrust = data.lateralThrust ?? 0;
     instance.longitudinalThrust = data.longitudinalThrust ?? 0;
     if (data.routeState) instance.routeState = structuredClone(data.routeState);
+    if (data.trafficProgress) instance.trafficProgress = structuredClone(data.trafficProgress);
     instance.operational = data.operational;
     instance.nextWaypoint = data.nextWaypoint;
     for (const key of data.observed) instance.observed.add(key);

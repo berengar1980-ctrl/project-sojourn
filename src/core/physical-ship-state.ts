@@ -1,3 +1,5 @@
+import type { FieldTrafficProgress } from './field-traffic-types';
+
 export interface MutablePhysicalPoint {
   x: number;
   y: number;
@@ -5,6 +7,7 @@ export interface MutablePhysicalPoint {
 
 /** Physical pose shared by every live ship simulation and its field handoffs. */
 export interface PhysicalShipState {
+  trafficProgress?: FieldTrafficProgress;
   position: MutablePhysicalPoint;
   velocity: MutablePhysicalPoint;
   headingRadians: number;

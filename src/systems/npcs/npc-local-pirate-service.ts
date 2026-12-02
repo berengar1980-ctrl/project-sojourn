@@ -44,7 +44,7 @@ import {
 import { setLocalNpcPhysicalPose } from './npc-local-physical-pose';
 import { localNpcFlightPerformance } from './npc-local-physical-pose';
 import { availableLocalTraffic, keepCombatReturn } from './npc-local-pirate-availability';
-import { patrolFlightPerformance } from './npc-local-pirate-flight';
+import { flyArmedFieldPatrol, patrolFlightPerformance } from './npc-local-pirate-flight';
 
 export interface LocalPirateContact extends ManeuveringShipControls {
   readonly npcId: string;
@@ -83,6 +83,7 @@ export class LocalPirateTraffic {
         position: { ...ship.position },
         velocity: { ...ship.velocity },
         ...(ship.routeState ? { routeState: structuredClone(ship.routeState) } : {}),
+        ...(ship.trafficProgress ? { trafficProgress: structuredClone(ship.trafficProgress) } : {}),
       })),
       combatReturns: [...this.combatReturnPositions].map(
         ([id, position]) => [id, { ...position }] as const
@@ -246,7 +247,15 @@ export class LocalPirateTraffic {
       }
       const target = this.nearestPrey(pirate, npc, npcs, miners, player);
       if (!target) {
-        this.flyPatrol(pirate, npc, asteroids, dt, obstacles);
+        flyArmedFieldPatrol(
+          pirate,
+          npc,
+          asteroids,
+          dt,
+          this.width,
+          this.height,
+          obstacles ?? standalonePirateObstacles(pirate.npcId, '', this.ships, [])
+        );
         continue;
       }
       const distance = Math.hypot(
@@ -255,7 +264,16 @@ export class LocalPirateTraffic {
       );
       if (distance <= fieldInterceptRange(npc.id, true)) {
         pirate.awaitingCombat = onIntercept(pirate.npcId, target.id, pirate.position);
-        if (!pirate.awaitingCombat) this.flyPatrol(pirate, npc, asteroids, dt, obstacles);
+        if (!pirate.awaitingCombat)
+          flyArmedFieldPatrol(
+            pirate,
+            npc,
+            asteroids,
+            dt,
+            this.width,
+            this.height,
+            obstacles ?? standalonePirateObstacles(pirate.npcId, '', this.ships, [])
+          );
         continue;
       }
       const speed = 128 + (hashId(pirate.npcId) % 24);
@@ -394,7 +412,7 @@ export class LocalPirateTraffic {
       ...traffic.filter((other) => other.id !== target?.npcId),
     ];
     if (!pursuit) {
-      this.flyPatrol(ship, operator, rocks, dt, traffic);
+      flyArmedFieldPatrol(ship, operator, rocks, dt, this.width, this.height, traffic);
       return;
     }
     const { performance, cruiseSpeed } = patrolFlightPerformance(operator, drone);
@@ -407,49 +425,6 @@ export class LocalPirateTraffic {
       40,
       performance,
       shipFlightBounds(this.width, this.height)
-    );
-  }
-
-  /** Idle armed traffic shares the same route executor, and chooses a
-   * reachable patrol region instead of issuing eight movement steps. */
-  private flyPatrol(
-    ship: PirateRuntime,
-    operator: SectorNpcState | undefined,
-    rocks: readonly LocalAsteroid[],
-    dt: number,
-    traffic?: readonly FieldRouteObstacle[]
-  ): void {
-    const obstacles = [
-      ...solidFieldRockObstacles(rocks),
-      ...(traffic ?? standalonePirateObstacles(ship.npcId, '', this.ships, [])),
-    ];
-    const points = Array.from({ length: 8 }, (_, index) => {
-      const angle = (index * Math.PI) / 4;
-      return {
-        x: this.width * (0.5 + 0.3 * Math.cos(angle)),
-        y: this.height * (0.5 + 0.3 * Math.sin(angle)),
-      };
-    });
-    const bearing = Math.atan2(ship.position.y - this.height / 2, ship.position.x - this.width / 2);
-    const next = ((Math.round(bearing / (Math.PI / 4)) + 1) % 8 + 8) % 8;
-    const saved = ship.routeState?.target;
-    const point =
-      points.find((candidate) => saved && candidate.x === saved.x && candidate.y === saved.y) ??
-      points[next]!;
-    const { performance, cruiseSpeed } = patrolFlightPerformance(
-      operator,
-      isSecurityDrone(ship.npcId)
-    );
-    moveFieldShip(
-      ship,
-      point,
-      cruiseSpeed,
-      dt,
-      obstacles,
-      40,
-      performance,
-      shipFlightBounds(this.width, this.height),
-      { radius: 90 }
     );
   }
 
