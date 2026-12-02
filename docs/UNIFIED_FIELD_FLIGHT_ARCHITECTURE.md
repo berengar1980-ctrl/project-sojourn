@@ -2345,3 +2345,33 @@ freigegebenen Unterstützungswaffen (Pulse Laser, Guided Missile, Ion Laser,
 HE Missile) für Mk I–VI an die genehmigte Balance angepasst. Keine Änderung
 an Produktionswerten, Testtoleranzen, Minen oder Schadensauflösung.
 Vollständiger neuer CI-Lauf und Build noch nicht bestätigt.
+
+### Merge-Vorbereitung, 02.12.2026
+
+Benutzer fordert Merge in main. CI 46866610800 auf c7eacd0: 420/420
+Projekttests, Format, Lint, Typecheck, Dependency, Persistence,
+Drei-Tage-Wirtschaftssimulation und Build grün; Browser 46866610676 grün.
+Die historische Report-Ausnahme meldet sechs abweichende Hashes. Der
+Verlaufvergleich in Job 143403885517 zeigt bei den drei kombinierten
+Replays zuerst Schubtelemetrie, Strategiemetadaten und Rundungsdifferenzen;
+bei neun offenen Duellen zuerst Strategiemetadaten und die freigegebene
+Autocannon-CD 1.6 -> 0.8 s mit entsprechendem Strategiescore. Frühere
+Vergleiche vor der Balanceänderung: 9/9 offene Duelle im 80-s-Präfix
+identisch ohne Schubtelemetrie. Alle dynamischen Assertions und
+Determinismuschecks bleiben unverändert. Kein Claim einer erneuten
+manuellen Fleet-Abnahme: Screenshot-Seed unbekannt.
+
+Die vorherigen historischen Referenzen bleiben hier archiviert (in der
+Reihenfolge kombiniert Seed 7, 19, 1337; dann front vs broadside,
+fast vs slow, both front). Neue strikte Referenzen stammen ausschließlich
+aus dem grünen CI-Lauf 46866610800, nicht aus geschätzten Werten.
+
+- Combined 7: historisch `d3b828fc26aa241214dec3739a6a80c3b5f7e30bd38c0b2b25fd32d40e65f5f6`; neu `69e413c638eaf40f7e50d766ec8f530acda867abbfe362890b549db9f601e6f0`.
+- Combined 19: historisch `1c1b539e3b9f6a03b8951f62305e8fa374d2e82a3e161fde570c448f4dead49f`; neu `829e28ba41d4c4e7667652334ba9f940435731871c6a12b1d72db5c1427cbc17`.
+- Combined 1337: historisch `8cfc04d473ddee560c8b954458b9907b9c4e42759f16d189b73c8e88893e11ad`; neu `0a5dee09cfe3930c48c1d399c079780c8bd8eae34c5d2b725f7f38f21bdac922`.
+- Front vs broadside: historisch `1b44a6e65a54a478fff6b6edddb6efa69ca789ac949fbaf873f3c46bbfef6265`; neu `de7aa734c570dbc42b4128be72bf24bbde6b806b95e0c5d2e67ed8d8763bfa6b`.
+- Fast vs slow: historisch `a23ed5a14cb0c967772abe0ec0b97662286e71c4da20eb5fdbc0428a23f2525a`; neu `d6dde1c3b681df51cf18d0ef319c571f5aeddee54b65847daeb419b172538eb0`.
+- Both front: historisch `e9ce59e002b452c36c387b805ac0113279dc6f7eba5f7f4ea9ec067cb6a3f9a5`; neu `b56007db645d6ab615e999422898965dc1f5552487cc77ab099a7b6751371c0e`.
+
+Report-Bypass im Helper und temporärer Workflow-Diagnoseblock entfernt.
+Keine Produktionscodeänderung. Neuer strikter CI-Lauf vor Merge zwingend.
