@@ -3,7 +3,8 @@ import type { WorldPoint } from '../core/world-types';
 import { FIELD_EXIT_RADIUS, seededLocalGate } from '../core/local-space-exit';
 import { shipFlightBounds } from '../core/ship-flight-physics';
 import { boundedSimulationStep, LOCAL_PHYSICS_STEP_SECONDS } from '../core/simulation-step';
-import { shipShieldFootprint } from '../core/ship-contact-geometry';
+import { shipShieldFootprint, shipShieldGeometry } from '../core/ship-contact-geometry';
+import { resolveLocalWreckContacts } from '../systems/local-space/local-space-wreck-contacts';
 import { generateMiningSpace } from '../systems/local-space';
 import { workSurfaceDistance } from '../systems/local-space/local-space-work-geometry';
 import { advancePositionKeeping } from '../systems/local-space/local-space-station-keeping';
@@ -67,6 +68,7 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
   const instance = generateMiningSpace('patrol-inspection:' + npc.id, seed, undefined, density);
   const gate = seededLocalGate(instance.width, instance.height, seed);
   const arena = miningFieldCombatArena(instance, { x: 0, y: 0 });
+  instance.ship.position = clearCombatSpawn(arena, gate);
   const spawn = clearCombatSpawn(arena, { x: instance.width - gate.x, y: instance.height - gate.y }, gate);
   const heading = Math.atan2(gate.y - spawn.y, gate.x - spawn.x);
   const performance = localNpcFlightPerformance(npc, 100);
@@ -228,7 +230,10 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
   if (!contact || !space || contact.departed) return;
   const dt = boundedSimulationStep(seconds, LOCAL_PHYSICS_STEP_SECONDS);
   const arrived = advanceContact(c, contact, dt);
-  fieldShipContactResolver(space.getSnapshot().instance, 'player')?.();
+  const instance = space.getSnapshot().instance;
+  resolveLocalWreckContacts(contact.pose, contact.pose.velocity, instance.asteroids, [],
+    shipShieldGeometry(contact.definition), contact.definition.nominalLengthMeters);
+  fieldShipContactResolver(instance, 'player')?.();
   if (arrived || contact.npc.hullHp <= 0 || contact.npc.retiredUntilDay !== undefined) {
     contact.departed = true;
     cancelPatrolLocalScan(c);
@@ -291,7 +296,7 @@ export function patrolLocalModel(c: ControllerRuntimeContext): LocalSpaceViewMod
     miningAvailable: false,
     fleet: c.engagements.activePlayerFleet?.()?.getSnapshot() ?? null,
     npcCombats: contact.warning ? [contact.warning.getSnapshot()] : [],
-    shortRangeScanProgress: space.scanClock.shortProgress(contact.scanning),
+    shortRangeScanProgress: contact.scanning ? space.scanClock.shortProgress(true) : model.shortRangeScanProgress,
     ...(contact.scanning && { scanContact: { position: pose.position, radius: contact.radius } }),
     contactInspection: {
       targetId: npc.id, inRange: inRange(c, contact), active: contact.scanning,

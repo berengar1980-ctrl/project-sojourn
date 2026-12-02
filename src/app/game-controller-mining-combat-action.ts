@@ -31,7 +31,7 @@ export function startPlayerMiningCombat(
       ...arena,
       defenderPosition: { ...target.position },
       defenderHeadingRadians: target.headingRadians,
-      defenderVelocity: {
+      defenderVelocity: patrolCombatTarget(context, id)?.velocity ?? {
         x: Math.cos(target.headingRadians) * target.speed,
         y: Math.sin(target.headingRadians) * target.speed,
       },
