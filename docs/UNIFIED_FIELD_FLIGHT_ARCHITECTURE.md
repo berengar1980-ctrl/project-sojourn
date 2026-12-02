@@ -2293,3 +2293,23 @@ physische Flugrichtung oder den Schaden zu ändern. Legacy-Fallback bleibt.
 Tests ergänzen die vereinbarten Mk-I-Werte und den Visual-Endpoint-Vertrag.
 Vorherige CI 46854063794: Browser grün, Quality rot (Formatierung, Complexity).
 Keine grüne Bestätigung für diesen Block, kein Merge.
+
+### Allgemeine Feldnavigation – manueller Fleet-Test, 02.12.2026
+
+Benutzer meldet festhängende/wechselnde freie Piraten UND nicht ankommenden
+Spieler; nicht auf Piraten oder Kampf beschränkt. Quellcodebefunde:
+Autopilot verwirft bei gesperrter Translation auch seine Drehung;
+Recovery kannte nur Schiffsblocker, leere Spielerrouten übersprangen sie;
+Patrouillenschleife rief bis zu acht physische Schritte pro Tick auf;
+Kampf-Cover konnte einen validierten Wegpunkt übersteuern.
+Änderungen in gemeinsamem Autopilot und bestehendem Traffic-Recovery:
+Drehung bleibt erhalten, solid recovery nach 3 s, gebundener sicherer
+Ausweichpunkt mit Feldgrenzen, Abschluss explizit, ursprünglicher Auftrag
+bleibt bei leeren Routen erhalten (Mining und Salvage). NPC moveFieldShip
+nutzt identische Recovery; Kampfadapter delegiert blockierte/stehende
+Routen an denselben Controller. Keine zweite physische Integration.
+Patrouille hält einen Zielpunkt und führt höchstens einen Flugschritt aus;
+Waffenausrichtung und Taktikregeln bleiben unverändert. Neue Tests für
+Abdrehen bei Kontakt und Recovery an Festkörpern. Der genaue Screenshot-
+Seed ist unbekannt; integrierte Wiederholung und CI noch offen. Vorherige
+Quality-Gate 46856995718 rot (Formatierung/Complexity), Browser smoke grün.

@@ -61,6 +61,7 @@ export interface LocalPirateContact extends ManeuveringShipControls {
 export class LocalPirateTraffic {
   private readonly ships = new Map<string, PirateRuntime>();
   private readonly combatReturnPositions = new Map<string, WorldPoint>();
+  private readonly patrolGoals = new WeakMap<PirateRuntime, WorldPoint>();
 
   constructor(
     private readonly width: number,
@@ -391,24 +392,23 @@ export class LocalPirateTraffic {
     ];
     const bearing = Math.atan2(ship.position.y - this.height / 2, ship.position.x - this.width / 2);
     const { performance, cruiseSpeed } = patrolFlightPerformance(operator, drone);
-    for (let step = 1; step <= 8; step++) {
-      const angle = bearing + (step * Math.PI) / 4;
-      const point = (step === 1 && (pursuit ?? ship.routeState?.target)) || {
-        x: this.width * (0.5 + 0.3 * Math.cos(angle)),
-        y: this.height * (0.5 + 0.3 * Math.sin(angle)),
-      };
-      const arrived = moveFieldShip(
-        ship,
-        point,
-        cruiseSpeed,
-        dt,
-        blockers,
-        40,
-        performance,
-        shipFlightBounds(this.width, this.height)
-      );
-      if (arrived || ship.routeState) return;
-    }
+    const angle = bearing + Math.PI / 4;
+    const point = pursuit ?? this.patrolGoals.get(ship) ?? ship.routeState?.target ?? {
+      x: this.width * (0.5 + 0.3 * Math.cos(angle)),
+      y: this.height * (0.5 + 0.3 * Math.sin(angle)),
+    };
+    if (!pursuit) this.patrolGoals.set(ship, point);
+    const arrived = moveFieldShip(
+      ship,
+      point,
+      cruiseSpeed,
+      dt,
+      blockers,
+      40,
+      performance,
+      shipFlightBounds(this.width, this.height)
+    );
+    if (arrived || pursuit) this.patrolGoals.delete(ship);
   }
 
   /** Resolve solid pirate-to-ship shields after route movement. The duel owns

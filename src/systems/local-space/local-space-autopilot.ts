@@ -18,6 +18,7 @@ import type { FieldRouteObstacle } from '../../core/field-traffic-types';
 import { trafficStepClear } from '../navigation/field-traffic-obstacles';
 import {
   beginTrafficLeg,
+  completeTrafficEscape,
   endTrafficLeg,
   noteTrafficProgress,
   needsTrafficEscape,
@@ -114,22 +115,26 @@ interface AutopilotTraffic {
   readonly obstacles: readonly FieldRouteObstacle[];
   readonly clearance: number;
   readonly solids?: () => readonly FieldRouteObstacle[];
+  /** Original order remains available while its route is temporarily empty. */
+  readonly destination?: WorldPoint;
   /** Field workers already coordinate their leg and escape before delegating flight. */
   readonly manageLeg?: boolean;
 }
 
 function autopilotEscape(
   ship: LocalShipState,
-  target: WorldPoint,
-  traffic?: AutopilotTraffic
+  target: WorldPoint | undefined,
+  traffic?: AutopilotTraffic,
+  bounds?: ShipFlightBounds
 ): WorldPoint | null | undefined {
-  if (!traffic || traffic.manageLeg === false) return undefined;
+  if (!target || !traffic || traffic.manageLeg === false) return undefined;
   beginTrafficLeg(ship, target, 'player');
-  if (!traffic.solids || !needsTrafficEscape(ship)) return undefined;
+  if (!needsTrafficEscape(ship)) return undefined;
   return trafficEscapeWaypoint(
     ship,
-    [...traffic.solids(), ...traffic.obstacles],
-    traffic.clearance
+    [...(traffic.solids?.() ?? []), ...traffic.obstacles],
+    traffic.clearance,
+    bounds
   );
 }
 
@@ -162,17 +167,16 @@ export function advanceAutopilotRoute(
   performance?: ShipFlightPerformance,
   bounds?: ShipFlightBounds
 ): RouteAdvanceResult {
-  if (!route.length) {
-    ensurePhysicalShipVelocity(ship);
-    brakeShip(ship, deltaSeconds, performance, bounds);
-    return { nextIndex: index, completed: false };
-  }
-  if (index >= route.length) return { nextIndex: index, completed: true };
+  if (route.length && index >= route.length) return { nextIndex: index, completed: true };
   ensurePhysicalShipVelocity(ship);
-
   const start = { ...ship.position };
-  const escape = autopilotEscape(ship, route[route.length - 1]!, traffic);
-  if (escape === null) {
+  const escape = autopilotEscape(
+    ship,
+    traffic?.destination ?? route[route.length - 1],
+    traffic,
+    bounds
+  );
+  if (escape === null || (!route.length && !escape)) {
     brakeShip(ship, deltaSeconds, performance, bounds);
     noteTrafficProgress(ship, deltaSeconds, true);
     return { nextIndex: index, completed: false };
@@ -208,6 +212,9 @@ export function advanceAutopilotRoute(
     traffic &&
     !autopilotTrafficStepClear(ship, start, trial.position, intendedNext, deltaSeconds, traffic)
   ) {
+    // Reject the translation, not the turn. Otherwise a ship facing a rock
+    // repeatedly proposes the same blocked step and can never turn clear.
+    commitFlightRotation(ship, trial);
     brakeShip(ship, deltaSeconds, performance, bounds);
     noteTrafficProgress(ship, deltaSeconds, true);
     return { nextIndex: index, completed: false };
@@ -305,7 +312,10 @@ function finishRouteProgress(
 ): RouteAdvanceResult {
   if (traffic) noteTrafficProgress(ship, deltaSeconds, false);
   if (!arrived) return { nextIndex: index, completed: false };
-  if (escape) return { nextIndex: index, completed: false };
+  if (escape) {
+    completeTrafficEscape(ship);
+    return { nextIndex: index, completed: false };
+  }
   const nextIndex = index + 1;
   if (finalWaypoint && nextIndex >= route.length && traffic?.manageLeg !== false)
     endTrafficLeg(ship);
@@ -316,14 +326,18 @@ function copyFlightPose(ship: LocalShipState): LocalShipState {
   return { ...ship, position: { ...ship.position }, velocity: { ...ship.velocity } };
 }
 
+function commitFlightRotation(ship: LocalShipState, trial: LocalShipState): void {
+  ship.headingRadians = trial.headingRadians;
+  ship.angularThrust = trial.angularThrust;
+  ship.turnRateRadiansPerSecond = trial.turnRateRadiansPerSecond;
+}
+
 /** Commit one previously integrated, collision-checked step. */
 function commitFlightPose(ship: LocalShipState, trial: LocalShipState): void {
   Object.assign(ship.position, trial.position);
   Object.assign(ship.velocity, trial.velocity);
+  commitFlightRotation(ship, trial);
   Object.assign(ship, {
-    headingRadians: trial.headingRadians,
-    angularThrust: trial.angularThrust,
-    turnRateRadiansPerSecond: trial.turnRateRadiansPerSecond,
     lateralThrust: trial.lateralThrust,
     longitudinalThrust: trial.longitudinalThrust,
   });

@@ -18,6 +18,7 @@ import { crewAvoidsAsteroid, findRouteAsteroidHazard } from './local-space-hazar
 export class LocalSpaceAutopilotHazards {
   private elapsed = 0;
   private recoveryPending = false;
+  private destination: WorldPoint | undefined;
   private readonly checked = new Set<string>();
 
   constructor(
@@ -45,6 +46,7 @@ export class LocalSpaceAutopilotHazards {
       turnRate,
       {
         obstacles: this.getTraffic(),
+        ...(this.destination ? { destination: this.destination } : {}),
         solids: () =>
           solidFieldRockObstacles([...this.instance.asteroids, ...this.additionalObstacles()]),
         clearance: Math.max(this.shield.radiusX, this.shield.radiusY),
@@ -57,6 +59,7 @@ export class LocalSpaceAutopilotHazards {
   reset(): void {
     this.elapsed = 0;
     this.checked.clear();
+    this.destination = undefined;
     this.recoveryPending = false;
   }
 
@@ -72,6 +75,7 @@ export class LocalSpaceAutopilotHazards {
     workTarget?: LocalAsteroid,
     destination?: WorldPoint
   ): { readonly route: readonly WorldPoint[]; readonly index: number } {
+    this.destination = destination ?? route[route.length - 1] ?? this.destination;
     this.elapsed += seconds;
     if (this.elapsed < 0.65) return { route, index };
     this.elapsed = 0;

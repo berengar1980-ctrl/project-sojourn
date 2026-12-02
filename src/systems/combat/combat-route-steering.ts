@@ -180,7 +180,7 @@ function routeTravelDirection(
 ): CombatPoint {
   if (routeBlocked) return obstacle ?? direction;
   if (fleeing) return waypoint ?? direction;
-  return obstacle && waypoint ? waypoint : (cover ?? waypoint ?? direction);
+  return waypoint ?? cover ?? direction;
 }
 
 export function steerCombatRoute(

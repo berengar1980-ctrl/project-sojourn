@@ -110,3 +110,31 @@ assert(
   forecastWorker.routeState.points.length > 2,
   'worker uses the same braking forecast as combat before entering a crossing'
 );
+
+// A rejected translation must still allow the turn that clears the next leg.
+const turning = {
+  position: { x: 200, y: 200 },
+  velocity: { x: 0, y: 0 },
+  headingRadians: 0,
+  speed: 0,
+};
+const turnRoute = [{ x: 200, y: 500 }];
+const closeRock = { id: 'close-rock', position: { x: 212, y: 200 }, radius: 5 };
+advanceAutopilotRoute(turning, turnRoute, 0, 100, 0.1, false, false, 1, {
+  obstacles: [closeRock],
+  clearance: 10,
+});
+assert(turning.headingRadians > 0, 'a blocked translation must not discard the turn');
+assert.deepEqual(turning.position, { x: 200, y: 200 });
+let reached = false;
+for (let frame = 0; frame < 500; frame += 1) {
+  const result = advanceAutopilotRoute(turning, turnRoute, 0, 60, 0.1, true, true, 1, {
+    obstacles: [closeRock],
+    clearance: 10,
+  });
+  if (result.completed) {
+    reached = true;
+    break;
+  }
+}
+assert(reached, 'shared autopilot turns away from an overlap and reaches its order');

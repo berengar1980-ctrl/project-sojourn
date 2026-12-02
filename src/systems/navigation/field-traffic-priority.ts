@@ -88,7 +88,7 @@ export function trafficIntent(pose: TrafficPose, id: string): FieldTrafficIntent
 
 export function beginTrafficLeg(pose: TrafficPose, target: WorldPoint, id?: string): void {
   const entry = state(pose, id);
-  if (entry.target && squaredDistance(entry.target, target) > 80 ** 2) {
+  if (entry.target && squaredDistance(entry.target, target) > 80 ** 2 && !entry.escape) {
     entry.waiting = 0;
     entry.sampleSeconds = 0;
     delete entry.escape;
@@ -185,7 +185,19 @@ function escapePathClear(
   );
 }
 
-function insideTrafficBounds(pose: TrafficPose, point: WorldPoint): boolean {
+function insideTrafficBounds(
+  pose: TrafficPose,
+  point: WorldPoint,
+  limits?: ShipFlightBounds
+): boolean {
+  if (limits) {
+    return (
+      point.x >= limits.left &&
+      point.x <= limits.right &&
+      point.y >= limits.top &&
+      point.y <= limits.bottom
+    );
+  }
   if (point.x < 0 || point.y < 0) return false;
   const bounds = state(pose).bounds;
   return !bounds || (point.x <= bounds.width && point.y <= bounds.height);
@@ -196,21 +208,48 @@ function escapePoint(
   blocker: FieldRouteObstacle,
   obstacles: readonly FieldRouteObstacle[],
   clearance: number,
-  direction: WorldPoint
+  direction: WorldPoint,
+  limits?: ShipFlightBounds
 ): WorldPoint | undefined {
   const length = Math.max(80, blocker.radius + clearance + 24);
   // Screen coordinates: right of a forward vector is (-y, x).
-  for (const angle of [Math.PI / 2, -Math.PI / 2, Math.PI]) {
+  const angles = blocker.intent
+    ? [Math.PI / 2, -Math.PI / 2, Math.PI]
+    : [
+        Math.PI / 2,
+        -Math.PI / 2,
+        Math.PI,
+        Math.PI / 4,
+        -Math.PI / 4,
+        0,
+        (3 * Math.PI) / 4,
+        (-3 * Math.PI) / 4,
+      ];
+  for (const angle of angles) {
     const x = direction.x * Math.cos(angle) - direction.y * Math.sin(angle);
     const y = direction.x * Math.sin(angle) + direction.y * Math.cos(angle);
     const point = { x: pose.position.x + x * length, y: pose.position.y + y * length };
-    if (!insideTrafficBounds(pose, point)) continue;
+    if (!insideTrafficBounds(pose, point, limits)) continue;
+    if (
+      obstacles.some(
+        (other) => squaredDistance(point, other.position) < (other.radius + clearance) ** 2
+      )
+    )
+      continue;
     if (escapePathClear(pose.position, point, obstacles, clearance)) return point;
   }
   return undefined;
 }
 
 /** One committed local escape, never a teleport or a second movement step. */
+export function completeTrafficEscape(pose: TrafficPose): void {
+  const entry = state(pose);
+  delete entry.escape;
+  entry.waiting = 0;
+  entry.sampleSeconds = 0;
+  entry.escapeBlockedSeconds = 0;
+}
+
 export function needsTrafficEscape(pose: TrafficPose): boolean {
   const entry = progress.get(pose);
   return Boolean(entry && !entry.fixed && (entry.escape || entry.waiting >= 1.5));
@@ -219,26 +258,25 @@ export function needsTrafficEscape(pose: TrafficPose): boolean {
 export function trafficEscapeWaypoint(
   pose: TrafficPose,
   obstacles: readonly FieldRouteObstacle[],
-  clearance: number
+  clearance: number,
+  limits?: ShipFlightBounds,
+  arrivalRadius = 2
 ): WorldPoint | null | undefined {
   const entry = state(pose);
   if (entry.escape) {
-    if (squaredDistance(pose.position, entry.escape) > 4) {
+    if (squaredDistance(pose.position, entry.escape) > arrivalRadius ** 2) {
       if (escapePathClear(pose.position, entry.escape, obstacles, clearance)) return entry.escape;
       if (entry.escapeBlockedSeconds < 2) return null;
     }
-    delete entry.escape;
-    entry.waiting = 0;
-    entry.sampleSeconds = 0;
-    entry.escapeBlockedSeconds = 0;
+    completeTrafficEscape(pose);
   }
   if (entry.fixed || entry.waiting < 1.5 || !entry.direction) return undefined;
-  // Only another ship can create a traffic encounter. Rocks still constrain
-  // the planned route and every escape segment, but never participate in yielding.
+  // Ships participate in right-of-way. After a longer stall, a solid rock
+  // can also require the same committed, geometry-checked departure.
   const blocker = obstacles
     .filter(
       (other) =>
-        other.intent &&
+        (other.intent || entry.waiting >= 3) &&
         squaredDistance(pose.position, other.position) < (clearance + other.radius + 100) ** 2
     )
     .sort(
@@ -249,9 +287,9 @@ export function trafficEscapeWaypoint(
     entry.encounters = new WeakMap();
     return undefined;
   }
-  const yields = yieldsToTraffic(pose, blocker, clearance);
+  const yields = !blocker.intent || yieldsToTraffic(pose, blocker, clearance);
   if (!yields && entry.waiting < 5) return undefined;
-  const escape = escapePoint(pose, blocker, obstacles, clearance, entry.direction);
+  const escape = escapePoint(pose, blocker, obstacles, clearance, entry.direction, limits);
   if (escape) {
     entry.escape = escape;
     entry.escapeBlockedSeconds = 0;

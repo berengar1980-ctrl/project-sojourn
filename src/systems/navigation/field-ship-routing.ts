@@ -12,6 +12,7 @@ import {
 } from './field-route-lifecycle';
 import {
   beginTrafficLeg,
+  completeTrafficEscape,
   endTrafficLeg,
   noteTrafficProgress,
   registeredTrafficFlightBounds,
@@ -46,7 +47,7 @@ export function moveFieldShip(
     return true;
   }
   beginTrafficLeg(ship, target);
-  const escape = trafficEscapeWaypoint(ship, obstacles, clearance);
+  const escape = trafficEscapeWaypoint(ship, obstacles, clearance, bounds);
   const waypoint =
     escape === undefined
       ? fieldRouteTarget(ship, target, obstacles, clearance, bounds, {
@@ -85,7 +86,10 @@ export function moveFieldShip(
     bounds
   );
   if (escape) {
-    if (result.completed) delete ship.routeState;
+    if (result.completed) {
+      completeTrafficEscape(ship);
+      delete ship.routeState;
+    }
     return false;
   }
   route!.index = result.nextIndex;

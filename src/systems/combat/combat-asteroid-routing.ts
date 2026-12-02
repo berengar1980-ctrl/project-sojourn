@@ -5,6 +5,13 @@ import {
   type FieldRouteObstacle,
   type FieldRouteState,
 } from '../navigation/field-ship-routing';
+import {
+  beginTrafficLeg,
+  endTrafficLeg,
+  needsTrafficEscape,
+  noteTrafficProgress,
+  trafficEscapeWaypoint,
+} from '../navigation/field-traffic-priority';
 import { COMBAT_EXIT_RADIUS } from './combat-escape-evaluation';
 import { EDGE_PADDING } from './strategic-combat-geometry';
 import type {
@@ -94,6 +101,26 @@ function boundedTacticalGoal(target: CombatPoint, bounds: ShipFlightBounds): Com
   };
 }
 
+function recoverCombatRoute(
+  ship: MutableCombatant,
+  goal: CombatPoint,
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number,
+  bounds: ShipFlightBounds,
+  dt: number,
+  blocked: boolean
+): CombatPoint | undefined {
+  beginTrafficLeg(ship, goal, ship.setup.id);
+  if (!blocked && !needsTrafficEscape(ship)) return undefined;
+  noteTrafficProgress(ship, dt, blocked);
+  const escape = trafficEscapeWaypoint(ship, obstacles, clearance, bounds, 18);
+  if (!escape) return undefined;
+  const dx = escape.x - ship.position.x;
+  const dy = escape.y - ship.position.y;
+  const length = Math.hypot(dx, dy);
+  return length > 0.001 ? { x: dx / length, y: dy / length } : undefined;
+}
+
 /** Combat supplies a tactical goal; the field router owns commitment and revalidation. */
 export function combatRouteHeading(
   ship: MutableCombatant,
@@ -122,6 +149,7 @@ export function combatRouteHeading(
     (rock) => !fieldRouteLegClear(ship.position, goal, rock, clearance, predictionSeconds)
   );
   if (!fleeing && !blocked && !immediateThreat && (ship.asteroidRoute?.length ?? 0) <= 1) {
+    endTrafficLeg(ship);
     syncRoutePose(ship);
     return null;
   }
@@ -138,6 +166,16 @@ export function combatRouteHeading(
   });
   syncRoutePose(ship, pose.routeState);
   // An unavailable route is a brake request, never a direct unsafe course.
+  const recovery = recoverCombatRoute(
+    ship,
+    goal,
+    obstacles,
+    clearance,
+    bounds,
+    deltaSeconds,
+    !waypoint || (blocked && speed < 5)
+  );
+  if (recovery) return recovery;
   if (!waypoint) return { x: 0, y: 0 };
   // The direct tactical heading stays eligible for normal boost and aiming.
   if (
