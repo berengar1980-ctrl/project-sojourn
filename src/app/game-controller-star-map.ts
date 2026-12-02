@@ -1,4 +1,5 @@
 import { measurePerformance } from '../core/performance-diagnostics';
+import { salvageOfferVisible } from '../core/career-access';
 import { controllerWorldEvents } from './game-controller-world-events';
 import { createTimedMapReportCache } from './game-controller-star-map-report-cache';
 import { scanCargoMarkets } from '../systems/economy/cargo-market-scanner';
@@ -185,7 +186,8 @@ export function createControllerStarModel(
   sensorModifier: number,
   world: WorldMap,
   foreignSystem = false,
-  saleFeeRate = 0.25
+  saleFeeRate = 0.25,
+  careerLevel = 1
 ) {
   const navigationSnapshot = navigation.getSnapshot();
   const npcShips = foreignSystem
@@ -225,8 +227,10 @@ export function createControllerStarModel(
         ];
       });
 
-  const eventLocations = (foreignSystem ? [] : economy.salvageEvents.playerVisible).map(
-    (event) => ({
+  const access = { shipRole: ship.role, careerLevel };
+  const eventLocations = (foreignSystem ? [] : economy.salvageEvents.playerVisible)
+    .filter((event) => salvageOfferVisible(access, event))
+    .map((event) => ({
       id: event.id,
       name: event.title,
       kind: 'wreck' as const,
@@ -236,8 +240,7 @@ export function createControllerStarModel(
       activities: { salvage: true, missions: event.type === 'distress-rescue' },
       dangerLevel:
         event.type === 'distress-rescue' && event.distressTrap ? (2 as const) : (1 as const),
-    })
-  );
+    }));
   const cargoScanner = foreignSystem
     ? null
     : cachedCargoMarketReport(
@@ -249,9 +252,8 @@ export function createControllerStarModel(
         sensorModifier,
         saleFeeRate
       );
-  const eventKey = world.id + '|' + economy.situations.currentDay + '|' + ship.role;
-  const buildEvents = () =>
-    controllerWorldEvents(economy, world, npcShips, ship.role === 'freighter');
+  const eventKey = [world.id, economy.situations.currentDay, ship.role, careerLevel].join('|');
+  const buildEvents = () => controllerWorldEvents(economy, world, npcShips, access);
   const worldEvents = foreignSystem ? [] : readWorldEventReport(economy, eventKey, buildEvents);
   return {
     ...createStarMapViewModel(

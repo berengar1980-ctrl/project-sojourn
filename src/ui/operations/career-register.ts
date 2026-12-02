@@ -1,4 +1,12 @@
 import type { ShipRole } from '../../core/ship-types';
+import {
+  careerTabUnlocked,
+  currentCareerLevel,
+  requiredCareerLevel,
+  type CareerAccessModel,
+} from '../../core/career-access';
+
+export { careerTabUnlocked, requiredCareerLevel } from '../../core/career-access';
 
 type Readiness = 'available' | 'partial' | 'planned';
 type OrderTab = 'freight' | 'blockades' | 'claims' | 'patrol';
@@ -259,27 +267,6 @@ const paths: Record<ShipRole, CareerPath> = {
 
 export function careerPath(role: ShipRole): CareerPath {
   return paths[role];
-}
-
-export interface CareerAccessModel {
-  readonly shipRole: ShipRole;
-  readonly careerLevel?: number;
-}
-
-export function currentCareerLevel(m: CareerAccessModel): number {
-  const level = m.careerLevel ?? 1;
-  return Number.isInteger(level) && level >= 1 && level <= 7 ? level : 1;
-}
-
-export function requiredCareerLevel(role: ShipRole, tab: string): number | null {
-  if (tab === 'active' || tab === 'career') return 1;
-  const index = careerPath(role).stages.findIndex((s) => s.tab === tab);
-  return index < 0 ? null : index + 1;
-}
-
-export function careerTabUnlocked(m: CareerAccessModel, tab: string): boolean {
-  const required = requiredCareerLevel(m.shipRole, tab);
-  return required !== null && currentCareerLevel(m) >= required;
 }
 
 export const careerLockIcon =

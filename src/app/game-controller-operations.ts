@@ -1,4 +1,5 @@
 import { freightManagedNpc } from '../systems/operations/freight-contract-service';
+import { freightOfferVisible } from '../core/career-access';
 import { actFreight, freightFor, observeFreight } from './game-controller-freight';
 import { operationalRoleAllowed } from '../systems/operations/ship-operation-permissions';
 import type { SectorNpcState } from '../core/npc-types';
@@ -31,8 +32,14 @@ function operationsModel(c: ControllerRuntimeContext): OperationsModel {
   const { economy: e, state } = c;
   const p = permissions(c);
   const freight = freightFor(e.trade)?.snapshot();
+  const access = { shipRole: state.activeShip.role };
   return {
-    ...(freight && { freight }),
+    ...(freight && {
+      freight: {
+        ...freight,
+        offers: freight.offers.filter((offer) => freightOfferVisible(access, offer.signal)),
+      },
+    }),
     credits: e.trade.player.credits,
     shipRole: state.activeShip.role,
     underworldContact:

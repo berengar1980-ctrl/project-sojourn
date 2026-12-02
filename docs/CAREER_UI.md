@@ -21,3 +21,10 @@ progression state or new save schema is introduced.
 Next: define a canonical career progress owner, event-based counters and
 checkpoint integration; implement unlock rules in the existing action
 owners and connect actual progress and contact notifications to this UI.
+
+Map visibility now uses the shared core rank policy. Unaccepted freight and
+salvage offers and other owners' claims are omitted until the corresponding
+rank is available. Active assignments, accepted rescue events, owned claims,
+ordinary mining and wreck sites, market events and visible NPC traffic remain.
+Freight traps cannot be triggered before the signal rank. This is visibility
+and entry gating, not a new progression owner.

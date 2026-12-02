@@ -1,4 +1,5 @@
 import type { SectorNpcState } from '../core/npc-types';
+import { freightOfferVisible } from '../core/career-access';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { resolveShipRuntimeSetup } from '../systems/ships';
 import {
@@ -70,7 +71,8 @@ export function actFreight(context: ControllerRuntimeContext, action: string, id
   if (action === 'freight-deliver')
     return context.state.mode === 'port' && service.deliver(location);
   const offer = service.offer(id);
-  if (!offer) return false;
+  if (!offer || !freightOfferVisible({ shipRole: context.state.activeShip.role }, offer.kind !== 'contract'))
+    return false;
   if (action === 'freight-route') {
     if (offer.kind !== 'contract') service.track(id);
     context.navigation.selectDestination(offer.sourceId);
@@ -115,5 +117,6 @@ export function observeFreight(context: ControllerRuntimeContext): void {
       : context.state.previousLocationId !== location
         ? service.trapAt(location)
         : null;
-  if (offer?.kind === 'trap') triggerFreightAmbush(context, offer.id, location);
+  if (offer?.kind === 'trap' && freightOfferVisible({ shipRole: context.state.activeShip.role }, true))
+    triggerFreightAmbush(context, offer.id, location);
 }

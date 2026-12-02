@@ -1153,3 +1153,7 @@ Darstellungsdaten. Bestehende Verpflichtungen bleiben abrechenbar.
 Es gibt keine Änderung am Save-Schema oder einen neuen Save-Owner.
 Die spätere echte Berufsprogression benötigt einen kanonischen Owner mit
 Checkpoint und Restore-Regressionen.
+
+Die Sternkarten-Sichtbarkeit und Auftragszugänge verwenden dieselbe reine
+Rangprüfung wie die UI. Keine zusätzliche persistente Zustandsquelle.
+Bereits angenommene Aufträge bleiben sichtbar; kein Save-Schema-Wechsel.

@@ -1,4 +1,5 @@
 import { validateControllerRestore } from './game-controller-types';
+import { salvageOfferVisible } from '../core/career-access';
 import { measurePerformance } from '../core/performance-diagnostics';
 import { tickControllerNpcOperations } from './game-controller-npc-tick';
 import {
@@ -148,8 +149,14 @@ function mountControllerStarMap(context: ControllerRuntimeContext): void {
     eventById: (id) =>
       context.world.inForeignSystem()
         ? null
-        : (context.economy.salvageEvents.playerVisible.find((event) => event.id === id) ?? null),
-    onAcceptEvent: (id) => context.economy.salvageEvents.acceptForPlayer(id),
+        : (context.economy.salvageEvents.playerVisible.find(
+            (event) => event.id === id && salvageOfferVisible({ shipRole: state.activeShip.role }, event)
+          ) ?? null),
+    onAcceptEvent: (id) => {
+      const event = context.economy.salvageEvents.event(id);
+      if (event && salvageOfferVisible({ shipRole: state.activeShip.role }, event))
+        context.economy.salvageEvents.acceptForPlayer(id);
+    },
   });
   mountControllerSwitcher(context);
 }
