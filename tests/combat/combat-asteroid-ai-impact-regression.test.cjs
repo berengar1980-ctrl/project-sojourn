@@ -24,7 +24,7 @@ assert(
   'cover and asteroid avoidance remain part of the canonical pilot'
 );
 assert(
-  routing.includes('circleRouteLegClear(') && routing.includes('fieldRouteTarget('),
+  routing.includes('fieldRouteLegClear(') && routing.includes('fieldRouteTarget('),
   'direct line and shared planner check asteroid clearance'
 );
 assert(

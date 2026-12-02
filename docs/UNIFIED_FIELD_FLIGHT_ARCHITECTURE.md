@@ -1929,3 +1929,21 @@ neuen Push nach grünen statischen Checks im vollen Testlauf
 abgebrochen. Neues Gate erforderlich; keine unbestätigte
 Fertigmeldung. Auswertung der Escape-/Traffic-/Work-Regressionen
 und konkrete Fehlerkorrektur als nächster Schritt. Kein Merge.
+
+### F04 – gezielte CI-Nachweise, 02.12.2026
+
+Head `8df698ef`, Quality Gate `46819813441`: Prettier stoppte
+am regulären Gate; exakten Format-Patch für sieben Dateien
+übernommen. Nach Formatierung: statische Gates grün,
+47 gezielte Tests grün, ein veralteter Quelltext-Guard rot
+(`combat-asteroid-ai-impact-regression`, erwartete den abgelösten
+Aufruf circleRouteLegClear statt fieldRouteLegClear). Guard auf
+bestehenden gemeinsamen Aufruf aktualisiert, keine Verhaltensassertion
+entfernt. Die dynamischen Routenparitäts-, Forecast-, Traffic-,
+NPC-Mining-/Salvage-, Gate- und vollständigen Escape-Regressionen
+bestanden, einschließlich der sechs prozeduralen Fluchtfelder und
+Pursuer-Clearance. Browser-Start/Save/Reload `46819813496` grün.
+F04-Implementierung abgeschlossen, dynamische gezielte Nachweise
+bestätigt. Vollständiges Gate auf Folgecommit ausstehend; nächste
+Implementierung F05, danach F07. Historische Replay-Abweichungen
+bleiben im vereinbarten Vergleichsblock. Kein Merge.

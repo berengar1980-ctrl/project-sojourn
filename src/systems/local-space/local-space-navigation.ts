@@ -465,8 +465,7 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
     if (!routeSegmentsClear(route, obstacles, clearance)) continue;
     if (
       route.some(
-        (point) =>
-          point.x < 0 || point.x > options.width || point.y < 0 || point.y > options.height
+        (point) => point.x < 0 || point.x > options.width || point.y < 0 || point.y > options.height
       )
     )
       continue;

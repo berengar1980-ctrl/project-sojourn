@@ -1,9 +1,6 @@
 import type { ShipDefinition } from '../../core/ship-types';
 import type { WorldPoint } from '../../core/world-types';
-import {
-  contactCandidate,
-  pointToSegmentDistanceSquared,
-} from '../../core/field-geometry';
+import { contactCandidate, pointToSegmentDistanceSquared } from '../../core/field-geometry';
 import { shipShieldFootprint } from '../../core/ship-contact-geometry';
 import type { FieldRouteObstacle } from '../../core/field-traffic-types';
 import { DRONE_SHIELD_RADIUS_METERS, SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';

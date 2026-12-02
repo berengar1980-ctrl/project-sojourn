@@ -127,9 +127,8 @@ function makeRoute(
     const planningIds = new Set(planning.map((body) => body.id));
     const predictionSeconds = goal.predictionSeconds ?? 0;
     if (
-      planning.every(
-        (rock) =>
-          fieldRouteLegClear(start, candidate, rock, clearance, predictionSeconds)
+      planning.every((rock) =>
+        fieldRouteLegClear(start, candidate, rock, clearance, predictionSeconds)
       )
     )
       return [{ ...start }, candidate];
@@ -149,9 +148,8 @@ function makeRoute(
       points
         .slice(1)
         .every((point, index) =>
-          planning.every(
-            (rock) =>
-              fieldRouteLegClear(points[index]!, point, rock, minimumClearance, predictionSeconds)
+          planning.every((rock) =>
+            fieldRouteLegClear(points[index]!, point, rock, minimumClearance, predictionSeconds)
           )
         )
     )
@@ -205,9 +203,8 @@ function refreshMovingRouteGoal(
       last > 0 &&
       insideRouteBounds(target, bounds) &&
       !trafficDestinationOccupied(target, planning, clearance) &&
-      planning.every(
-        (rock) =>
-          fieldRouteLegClear(before, target, rock, clearance, goal.predictionSeconds)
+      planning.every((rock) =>
+        fieldRouteLegClear(before, target, rock, clearance, goal.predictionSeconds)
       )
     ) {
       saved = {
@@ -235,9 +232,7 @@ function routeValidationObstacles(
   goal: RouteGoalOptions
 ): readonly FieldRouteObstacle[] {
   return goal.retainMovingObstacles
-    ? planning.filter(
-        (rock) => !rock.velocity || Math.hypot(rock.velocity.x, rock.velocity.y) < 1
-      )
+    ? planning.filter((rock) => !rock.velocity || Math.hypot(rock.velocity.x, rock.velocity.y) < 1)
     : planning;
 }
 

@@ -83,8 +83,7 @@ function predictRouteThreat(
     y: ship.position.y + ship.velocity.y * 2,
   };
   return obstacles.some(
-    (rock) =>
-      !fieldRouteLegClear(ship.position, lookahead, rock, clearance + 35, 2)
+    (rock) => !fieldRouteLegClear(ship.position, lookahead, rock, clearance + 35, 2)
   );
 }
 

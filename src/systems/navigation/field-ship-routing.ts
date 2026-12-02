@@ -2,11 +2,7 @@ import type { WorldPoint } from '../../core/world-types';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import { ensurePhysicalShipVelocity } from '../../core/physical-ship-state';
 import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-flight-physics';
-import {
-  distance,
-  routePhysicalSpeed,
-  routePredictionSeconds,
-} from '../../core/field-geometry';
+import { distance, routePhysicalSpeed, routePredictionSeconds } from '../../core/field-geometry';
 import { fieldExitReached } from '../../core/local-space-exit';
 import { advanceAutopilotRoute } from '../local-space/local-space-autopilot';
 import {

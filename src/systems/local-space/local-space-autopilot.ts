@@ -196,14 +196,7 @@ export function advanceAutopilotRoute(
     bounds
   );
 
-  const arrived = routeWaypointReached(
-    trial,
-    route,
-    index,
-    waypoint,
-    finalWaypoint,
-    escape
-  );
+  const arrived = routeWaypointReached(trial, route, index, waypoint, finalWaypoint, escape);
   const intendedNext = intendedRouteStep(
     start,
     waypoint,

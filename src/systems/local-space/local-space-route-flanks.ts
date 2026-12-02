@@ -1,10 +1,6 @@
 import type { LocalAsteroid } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
-import {
-  circleRouteLegClear,
-  clampedSegmentProjection,
-  distance,
-} from '../../core/field-geometry';
+import { circleRouteLegClear, clampedSegmentProjection, distance } from '../../core/field-geometry';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
 
 export type RouteObstacle = Pick<
