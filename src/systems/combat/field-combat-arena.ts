@@ -7,7 +7,7 @@ import type { SalvageDebris, SalvageField } from '../../core/salvage-types';
 import type { SalvageWreck, SalvageSection } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
 import { combatVisibleContactRadius } from './combat-visible-collider';
-import { bindFieldCombatBody } from './combat-asteroid-motion';
+import { bindFieldCombatBody, syncCombatAsteroidMotion } from './combat-asteroid-motion';
 import type {
   CombatVisualAsteroid,
   StrategicCombatArenaOptions,
@@ -253,16 +253,8 @@ export function syncFieldTrafficImpulses(
     const native = byId.get(body.id);
     if (!native) continue;
     bindFieldCombatBody(native, body);
-    Object.assign(native.position, body.position);
-    Object.assign(native.velocity, body.physics.velocity);
-    Object.assign(native, { angularVelocity: body.physics.angularVelocity });
-    if (native.physics) {
-      Object.assign(native.physics.velocity, body.physics.velocity);
-      native.physics.angularVelocity = body.physics.angularVelocity;
-    }
-    native.rotation = body.rotation;
+    syncCombatAsteroidMotion(native, body);
     if (native.rotation3d) native.rotation3d.z = body.rotation;
-    if (native.spin3d) Object.assign(native.spin3d, { z: body.physics.angularVelocity });
   }
 }
 

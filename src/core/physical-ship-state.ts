@@ -59,3 +59,14 @@ export function ensurePhysicalShipVelocity(
     },
   });
 }
+
+/** Apply the maneuver controls supplied by the owning simulation at a handoff. */
+export function syncShipManeuvering(
+  ship: PhysicalShipState,
+  maneuvering: Partial<ManeuveringShipControls>
+): void {
+  ship.turnRateRadiansPerSecond = maneuvering.turnRateRadiansPerSecond ?? 0;
+  ship.angularThrust = maneuvering.angularThrust ?? 0;
+  ship.lateralThrust = maneuvering.lateralThrust ?? 0;
+  ship.longitudinalThrust = maneuvering.longitudinalThrust ?? 0;
+}

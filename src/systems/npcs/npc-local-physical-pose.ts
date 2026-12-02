@@ -1,5 +1,5 @@
 import type { ManeuveringShipControls, PhysicalShipState } from '../../core/physical-ship-state';
-import { velocityFromHeading } from '../../core/physical-ship-state';
+import { syncShipManeuvering, velocityFromHeading } from '../../core/physical-ship-state';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { WorldPoint } from '../../core/world-types';
 import type { ShipFlightPerformance } from '../../core/ship-flight-physics';
@@ -73,10 +73,7 @@ export function setLocalNpcPhysicalPose(
     : { ...position };
   ship.headingRadians = headingRadians;
   ship.velocity = { ...velocity };
-  ship.turnRateRadiansPerSecond = maneuvering?.turnRateRadiansPerSecond ?? 0;
-  ship.angularThrust = maneuvering?.angularThrust ?? 0;
-  ship.lateralThrust = maneuvering?.lateralThrust ?? 0;
-  ship.longitudinalThrust = maneuvering?.longitudinalThrust ?? 0;
+  syncShipManeuvering(ship, maneuvering ?? {});
 }
 
 export function syncLocalNpcWorkerPose<T extends PhysicalShipState & { npcId: string }>(

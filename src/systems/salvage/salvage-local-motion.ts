@@ -1,5 +1,5 @@
 import type { LocalShipState } from '../../core/local-space-types';
-import type { ManeuveringShipControls } from '../../core/physical-ship-state';
+import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { SalvageField, SalvageLocalPhase } from '../../core/salvage-types';
 import type { ShipHardpoints } from '../../core/ship-types';
 import {
@@ -119,12 +119,7 @@ export function syncSalvageCombatState(
   ship.position = { ...position };
   ship.headingRadians = headingRadians;
   ship.velocity = { ...velocity };
-  if (maneuvering) {
-    ship.turnRateRadiansPerSecond = maneuvering.turnRateRadiansPerSecond ?? 0;
-    ship.angularThrust = maneuvering.angularThrust ?? 0;
-    ship.lateralThrust = maneuvering.lateralThrust ?? 0;
-    ship.longitudinalThrust = maneuvering.longitudinalThrust ?? 0;
-  }
+  if (maneuvering) syncShipManeuvering(ship, maneuvering);
   if (condition) syncCondition?.(condition.shieldHp, condition.hullHp);
   const target = returningFromCombat
     ? salvageTargetAfterCombat(

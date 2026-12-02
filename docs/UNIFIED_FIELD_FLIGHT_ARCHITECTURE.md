@@ -2174,3 +2174,10 @@ gemeinsame Initialisierung der physischen Pose (vorzeichenbehaftete
 Spieleranzeige bleibt erhalten), gemeinsame Combat-Kontaktmasse und
 Wiederverwendung der Kontaktgeometrie im Paarlauf. CI ausstehend.
 Die vollständige repositoryweite Bereinigung und finale Abnahme bleiben offen.
+
+F09 Zustandsübergaben: gemeinsame Übernahme der Manöverwerte für
+Mining-Spieler, Salvage-Spieler, NPCs und Drohnen; unveränderte
+Fallback-Regeln bei fehlenden Werten. Feldverkehr und Combat verwenden
+nun dieselbe Veröffentlichung der Asteroidenbewegung. Die Besitzer der
+Simulation und die Save-Schemata bleiben unverändert. CI ausstehend.
+Repositoryweite Totcodeanalyse und finale Vergleichsbilanz bleiben offen.

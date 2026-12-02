@@ -69,18 +69,18 @@ export function nativeCombatAsteroids(arena: StrategicCombatArenaOptions): Local
 export function syncCombatAsteroidMotion(
   visual: CombatVisualAsteroid,
   body: LocalAsteroid,
-  arena: StrategicCombatArenaOptions
+  arena?: StrategicCombatArenaOptions
 ): void {
   Object.assign(visual.position, body.position);
   Object.assign(visual.velocity, body.physics.velocity);
   Object.assign(visual, { angularVelocity: body.physics.angularVelocity });
   visual.rotation = body.rotation;
   if (visual.physics) {
-    visual.physics.velocity = { ...body.physics.velocity };
+    Object.assign(visual.physics.velocity, body.physics.velocity);
     visual.physics.angularVelocity = body.physics.angularVelocity;
   }
   if (visual.spin3d) Object.assign(visual.spin3d, { z: body.physics.angularVelocity });
-  for (const obstacle of arena.obstacles ?? []) {
+  for (const obstacle of arena?.obstacles ?? []) {
     if (obstacle.id === body.id) Object.assign(obstacle.position, body.position);
   }
 }

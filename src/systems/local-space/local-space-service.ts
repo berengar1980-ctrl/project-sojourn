@@ -9,7 +9,7 @@ import type {
   MiningResourceSelection,
 } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
-import type { ManeuveringShipControls } from '../../core/physical-ship-state';
+import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/physical-ship-state';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import {
   createShieldWorldGeometry,
@@ -255,12 +255,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.approachPurpose = null;
     resetIdleStationKeeping(this.idleStationKeeping, this.instance.ship);
     setLocalShipVelocity(this.instance.ship, velocity);
-    if (maneuvering) {
-      this.instance.ship.turnRateRadiansPerSecond = maneuvering.turnRateRadiansPerSecond ?? 0;
-      this.instance.ship.angularThrust = maneuvering.angularThrust ?? 0;
-      this.instance.ship.lateralThrust = maneuvering.lateralThrust ?? 0;
-      this.instance.ship.longitudinalThrust = maneuvering.longitudinalThrust ?? 0;
-    }
+    if (maneuvering) syncShipManeuvering(this.instance.ship, maneuvering);
     if (condition) this.shipSystems.syncCombatCondition(condition.shieldHp, condition.hullHp);
     return this.getSnapshot();
   }

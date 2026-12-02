@@ -12,7 +12,11 @@ import {
 import type { LocalAsteroid } from '../../core/local-space-types';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import type { WorldPoint } from '../../core/world-types';
-import type { ManeuveringShipControls, PhysicalShipState } from '../../core/physical-ship-state';
+import {
+  syncShipManeuvering,
+  type ManeuveringShipControls,
+  type PhysicalShipState,
+} from '../../core/physical-ship-state';
 import { resolveSecurityDroneDebrisContacts } from './security-drone-debris-contact';
 import { resolveSecurityDroneSolidContacts } from './security-drone-solid-contact';
 import {
@@ -189,12 +193,7 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     this.restore(position, operational);
     this.headingRadians = headingRadians;
     this.velocity = { ...velocity };
-    if (maneuvering) {
-      this.turnRateRadiansPerSecond = maneuvering.turnRateRadiansPerSecond ?? 0;
-      this.angularThrust = maneuvering.angularThrust ?? 0;
-      this.lateralThrust = maneuvering.lateralThrust ?? 0;
-      this.longitudinalThrust = maneuvering.longitudinalThrust ?? 0;
-    }
+    if (maneuvering) syncShipManeuvering(this, maneuvering);
   }
 
   tick(
