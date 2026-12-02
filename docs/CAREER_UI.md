@@ -44,3 +44,5 @@ this specific escalated target. No automatic following during scanning.
 Ship traffic uses the shared live-field collision resolver.
 
 A stop order has a provisional 1,800 m radio range and a shared radial visual pulse. Selecting a stopped target and starting the ordinary short-range scan requests one asynchronous approach route, then starts the five-second measurement on arrival. No repeated pursuit while scanning.
+
+Physical ship-pair contacts use the common collision solver and forward the measured relative impact energy to the existing local shield service, including its impact visual and hull overflow. Worker planning is distinguished from active approach to prevent an early scan abort.

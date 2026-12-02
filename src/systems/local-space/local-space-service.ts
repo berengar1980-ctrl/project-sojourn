@@ -268,6 +268,10 @@ class LocalSpaceRuntime implements LocalSpaceService {
     return this.getSnapshot();
   }
 
+  applyExternalCollision(collision: import('./local-space-collision').ShieldCollisionImpact): void {
+    this.shipSystems.applyCollision(collision);
+  }
+
   tick(deltaSeconds: number, combatOwnsBodies?: boolean): LocalSpaceSnapshot {
     const clamped = boundedSimulationStep(deltaSeconds, LOCAL_PHYSICS_STEP_SECONDS);
     this.shipSystems.advance(clamped);

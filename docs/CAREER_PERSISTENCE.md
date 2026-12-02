@@ -1178,3 +1178,5 @@ Ausgang, bestehende NPC-Navigation und die gemeinsame Messzeit.
 Anhaltebefehl, Warnschusslaufzeit und lokale Befehlsphase sind flüchtige Zustände des bestehenden Kontrollauftrags; keine neue Save-Version oder Waffenzustandsquelle. Der gemeinsame Gefechtsdienst erzeugt einen einzelnen absichtlichen Fehlschuss ohne autonome Kampfticks. Nach erfolgter Eskalation greift die normale Gefechtsauflösung.
 
 Funkpuls und Scan-Anflug sind flüchtige lokale Befehlszustände; Navigation und Scan-Uhr bleiben die vorhandenen Dienste.
+
+Schiffskontakte nutzen dieselbe Schild-/Hüllenschadensverarbeitung wie Feldkontakte; kein zusätzlicher persistenter Schildzustand.

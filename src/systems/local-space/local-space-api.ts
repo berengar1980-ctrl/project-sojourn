@@ -11,6 +11,7 @@ import type { LocalSpaceScanClock } from './local-space-scan-clock';
 
 export interface LocalSpaceService {
   readonly scanClock: LocalSpaceScanClock;
+  applyExternalCollision(collision: import('./local-space-collision').ShieldCollisionImpact): void;
   getSnapshot(): LocalSpaceSnapshot;
   getShipWorldVelocity(): WorldPoint;
   selectAsteroid(id: string | null): LocalSpaceSnapshot;

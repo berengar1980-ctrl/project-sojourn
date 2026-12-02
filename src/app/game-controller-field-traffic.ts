@@ -18,6 +18,7 @@ import { getShipDefinition } from '../systems/ships';
 import { shipContactMassProperties } from '../core/ship-contact-mass';
 import { shipShieldGeometry } from '../core/ship-contact-geometry';
 import { resolveShipShieldCollisions } from '../systems/local-space/ship-shield-collision';
+import type { ShieldCollisionImpact } from '../systems/local-space/local-space-collision';
 
 type TrafficPose = FieldContactPose;
 type AddTraffic = (id: string, pose: TrafficPose) => void;
@@ -112,7 +113,8 @@ export function liveFieldShips(field: object): readonly FieldLiveShip[] {
 /** Resolve free ships against the same authoritative field poses, not copied obstacles. */
 export function fieldShipContactResolver(
   field: object,
-  shipId: string
+  shipId: string,
+  onImpact?: (impact: ShieldCollisionImpact) => void
 ): (() => number) | undefined {
   const source = liveSources.get(field);
   if (!source) return undefined;
@@ -125,10 +127,12 @@ export function fieldShipContactResolver(
         state: entry.pose,
         shieldActive: entry.shieldActive,
       }));
-    return resolveShipShieldCollisions(
-      bodies,
-      (first, second) => first === shipId || second === shipId
-    ).length;
+    const contacts = resolveShipShieldCollisions(bodies, (first, second) => first === shipId || second === shipId);
+    for (const contact of contacts) {
+      const impact = contact.firstId === shipId ? contact.firstImpact : contact.secondImpact;
+      if (impact) onImpact?.(impact);
+    }
+    return contacts.length;
   };
 }
 

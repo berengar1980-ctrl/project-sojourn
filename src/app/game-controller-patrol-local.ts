@@ -42,6 +42,7 @@ interface PatrolContact {
   readonly skill: number;
   scanning: boolean;
   scanApproach: boolean;
+  scanPlanning: boolean;
   radioSeconds: number;
   radioMessage: string;
   readonly stopRange: number;
@@ -88,7 +89,7 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
     npc, salvage: field.salvage, definition, pose, gate, performance, radius,
     range: workSurfaceDistance(radius, Math.max(120, playerRadius + 40)),
     skill: setup.sensorCrewSkill,
-    scanning: false, scanApproach: false, radioSeconds: 0, radioMessage: '',
+    scanning: false, scanApproach: false, scanPlanning: false, radioSeconds: 0, radioMessage: '',
     stopRange: 1800, departed: false, result: null, stage: 'approaching', hold: null, warning: null,
   };
   contacts.set(c, contact);
@@ -148,7 +149,17 @@ export async function startPatrolLocalScan(c: ControllerRuntimeContext): Promise
   const center = contact.pose.position;
   const direction = { x: position.x - center.x, y: position.y - center.y };
   const point = workPointFromDirection(center, 0, contact.range - 16, direction);
-  const plan = await planPointRouteAsync(space.getPointRouteOptions(point));
+  contact.scanPlanning = true;
+  let plan: Awaited<ReturnType<typeof planPointRouteAsync>>;
+  try {
+    plan = await planPointRouteAsync(space.getPointRouteOptions(point));
+  } catch {
+    contact.scanApproach = false;
+    c.systemLog.write('SCAN > ANFLUGPLANUNG FEHLGESCHLAGEN');
+    return;
+  } finally {
+    contact.scanPlanning = false;
+  }
   if (contacts.get(c) !== contact || c.state.localSpace !== space || !contact.scanApproach) return;
   if (contact.stage !== 'stopped' || contact.departed || plan.route.length < 2) {
     contact.scanApproach = false;
@@ -301,7 +312,7 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
     contact.salvage ? salvageFieldPhysicsBodies(contact.salvage) : [],
     shipShieldGeometry(contact.definition), contact.definition.nominalLengthMeters,
     () => { if (contact.salvage) syncSalvagePhysicsContacts(contact.salvage); });
-  fieldShipContactResolver(instance, 'player')?.();
+  fieldShipContactResolver(instance, 'player', (impact) => space.applyExternalCollision(impact))?.();
   if (arrived || contact.npc.hullHp <= 0 || contact.npc.retiredUntilDay !== undefined) {
     contact.departed = true;
     cancelPatrolLocalScan(c);
@@ -312,7 +323,7 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
     return;
   }
   advanceWarning(c, contact, dt);
-  if (contact.scanApproach && !space.getSnapshot().navigationTarget) {
+  if (contact.scanApproach && !contact.scanPlanning && !space.getSnapshot().navigationTarget) {
     contact.scanApproach = false;
     if (inRange(c, contact)) contact.scanning = true;
     else c.systemLog.write('SCAN > ANFLUG BEENDET · ZIEL AUSSER REICHWEITE');
