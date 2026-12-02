@@ -160,15 +160,13 @@ body:has(.port-shell) .operations-launch {
 }
 
 /* Shared career register and launchers in the existing scene navigation. */
-.star-map-menu__toolbar .operations-launch,
-.star-map-menu__toolbar .operations-career-launch {
+.star-map-shell .star-map-menu__toolbar .operations-launch {
   position: static;
   display: grid;
   padding: 3px;
   font-size: inherit;
 }
-.port-tabs .operations-launch,
-.port-tabs .operations-career-launch {
+.port-shell .port-tabs .operations-launch {
   position: static;
   display: inline-block;
   padding: 7px 12px;

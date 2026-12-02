@@ -32,49 +32,170 @@ const paths: Record<ShipRole, CareerPath> = {
   freighter: {
     title: 'Handelskarriere',
     stages: [
-      stage('trade', 'Unabhängiger Händler', 'Freier Warenhandel · Markt und Systemmarkt', 'Einstieg', 'available'),
-      stage('freight', 'Vertragshändler', 'Kommerzielle Frachtaufträge und Ablieferung', '5 profitable Handelsgeschäfte', 'available', 'freight'),
+      stage(
+        'trade',
+        'Unabhängiger Händler',
+        'Freier Warenhandel · Markt und Systemmarkt',
+        'Einstieg',
+        'available'
+      ),
+      stage(
+        'freight',
+        'Vertragshändler',
+        'Kommerzielle Frachtaufträge und Ablieferung',
+        '5 profitable Handelsgeschäfte',
+        'available',
+        'freight'
+      ),
       stage('special-freight', 'Spezialfrachtführer', 'Frachtnotrufe, Sondertransporte und erhöhte Risiken', '5 abgeschlossene Frachtaufträge', 'available', 'freight'),
       stage('house', 'Vertragspartner', 'Handelsmandate, Handelshausruf und exklusive Verträge', 'Verlässlichkeit und Handelshausruf', 'partial'),
-      stage('intel', 'Handelsagent', 'Marktinformationen und bezahlte Informanten', 'Erfolgreiche Handelshausverträge', 'partial'),
-      stage('strategy', 'Handelsstratege', 'Marktanalyse und optionale Blockadeoperationen', 'Fortgeschrittene Handelskarriere', 'partial', 'blockades'),
-      stage('expedition', 'Expeditionslogistiker', 'Strategische Versorgung und Expeditionen', 'Besonderer Karriereauftrag', 'planned'),
+      stage(
+        'intel',
+        'Handelsagent',
+        'Marktinformationen und bezahlte Informanten',
+        'Erfolgreiche Handelshausverträge',
+        'partial'
+      ),
+      stage(
+        'strategy',
+        'Handelsstratege',
+        'Marktanalyse und optionale Blockadeoperationen',
+        'Fortgeschrittene Handelskarriere',
+        'partial',
+        'blockades'
+      ),
+      stage(
+        'expedition',
+        'Expeditionslogistiker',
+        'Strategische Versorgung und Expeditionen',
+        'Besonderer Karriereauftrag',
+        'planned'
+      ),
     ],
   },
   mining: {
     title: 'Bergbaukarriere',
     stages: [
       stage('mining', 'Freier Prospektor', 'Asteroiden scannen, Erz fördern und verkaufen', 'Einstieg', 'available'),
-      stage('ore-orders', 'Rohstofflieferant', 'Gezielte Beschaffungsaufträge und seltene Erze', '5 erfolgreiche Abbaufahrten', 'partial'),
+      stage(
+        'ore-orders',
+        'Rohstofflieferant',
+        'Gezielte Beschaffungsaufträge und seltene Erze',
+        '5 erfolgreiche Abbaufahrten',
+        'partial'
+      ),
       stage('claims', 'Konzessionsnehmer', 'Eigene Abbaurechte, Fremdabbau und Rechtsregister', '5 Rohstoffaufträge', 'available', 'claims'),
-      stage('prospecting', 'Feldprospektor', 'Neue Vorkommen und gefährliche Abbaugebiete', 'Erfolgreiche Konzessionen', 'partial', 'claims'),
-      stage('deep-mining', 'Tiefenbergbauer', 'Verborgene Erzsignaturen und tiefe Einschlüsse', 'Fortgeschrittene Prospektion', 'planned'),
+      stage(
+        'prospecting',
+        'Feldprospektor',
+        'Neue Vorkommen und gefährliche Abbaugebiete',
+        'Erfolgreiche Konzessionen',
+        'partial',
+        'claims'
+      ),
+      stage(
+        'deep-mining',
+        'Tiefenbergbauer',
+        'Verborgene Erzsignaturen und tiefe Einschlüsse',
+        'Fortgeschrittene Prospektion',
+        'planned'
+      ),
       stage('claim-strategy', 'Konzessionsstratege', 'Konkurrenz, Beobachtung und Schutz eigener Vorkommen', 'Erfahrung in umstrittenen Feldern', 'partial', 'claims'),
-      stage('mining-expedition', 'Expeditionsbergbauer', 'Rohstoffexpeditionen in unerforschte Gebiete', 'Besonderer Karriereauftrag', 'planned'),
+      stage(
+        'mining-expedition',
+        'Expeditionsbergbauer',
+        'Rohstoffexpeditionen in unerforschte Gebiete',
+        'Besonderer Karriereauftrag',
+        'planned'
+      ),
     ],
   },
   salvage: {
     title: 'Bergungskarriere',
     stages: [
       stage('salvage', 'Freier Berger', 'Wracks scannen, Material bergen und verkaufen', 'Einstieg', 'available'),
-      stage('salvage-orders', 'Vertragsberger', 'Gezielte Bergungen und Wrackansprüche · Ereignisse', '5 erfolgreiche Bergungen', 'available', 'claims'),
-      stage('components', 'Komponentenspezialist', 'Schiffskomponenten bergen und analysieren', '5 Bergungsaufträge', 'available'),
+      stage(
+        'salvage-orders',
+        'Vertragsberger',
+        'Gezielte Bergungen und Wrackansprüche · Ereignisse',
+        '5 erfolgreiche Bergungen',
+        'available',
+        'claims'
+      ),
+      stage(
+        'components',
+        'Komponentenspezialist',
+        'Schiffskomponenten bergen und analysieren',
+        '5 Bergungsaufträge',
+        'available'
+      ),
       stage('repair', 'Havarietechniker', 'Notrufe, Diagnose und Reparatur fremder Schiffe', '5 Komponentenbergungen', 'available'),
       stage('rescue', 'Rettungskapitän', 'Abschleppen, Evakuieren und riskante Rettungseinsätze', '5 technische Rettungsaufträge', 'available'),
       stage('relics', 'Reliktjäger', 'Verborgene Wracks, Relikte und besondere Funde', 'Fortgeschrittene Bergungskarriere', 'partial'),
-      stage('salvage-expedition', 'Expeditionsberger', 'Verschollene Expeditionen und unbekannte Technologie', 'Besonderer Karriereauftrag', 'planned'),
+      stage(
+        'salvage-expedition',
+        'Expeditionsberger',
+        'Verschollene Expeditionen und unbekannte Technologie',
+        'Besonderer Karriereauftrag',
+        'planned'
+      ),
     ],
   },
   patrol: {
     title: 'Sicherheitskarriere',
     stages: [
-      stage('patrol', 'Hilfspatrouille', 'Sicherheitsmandat und Handelswege sichern', 'Einstieg', 'available', 'patrol'),
-      stage('pirate-hunt', 'Abfangpilot', 'Piraten verfolgen und abfangen', '5 gesicherte Patrouillen', 'available', 'patrol'),
-      stage('intervention', 'Interventionspilot', 'Notrufe und Intervention bei tatsächlichen Überfällen', '5 Abfangeinsätze', 'partial'),
-      stage('customs', 'Zollpatrouille', 'Verdachtsbasierte Kontrollen und Schmuggelbekämpfung', 'Erfolgreiche Interventionen', 'partial'),
-      stage('bounty', 'Kopfgeldjäger', 'Gezielte Kopfgeldaufträge auf reale Piratenschiffe', 'Fortgeschrittener Sicherheitsruf', 'available', 'patrol'),
-      stage('escort', 'Geleitführer', 'Zivile Schiffe eskortieren und Konvois schützen', 'Besondere Sicherheitsaufträge', 'planned'),
-      stage('military', 'Sektorverteidiger', 'Stützpunkte und militärische Spezialoperationen', 'Besonderer Karriereauftrag', 'planned'),
+      stage(
+        'patrol',
+        'Hilfspatrouille',
+        'Sicherheitsmandat und Handelswege sichern',
+        'Einstieg',
+        'available',
+        'patrol'
+      ),
+      stage(
+        'pirate-hunt',
+        'Abfangpilot',
+        'Piraten verfolgen und abfangen',
+        '5 gesicherte Patrouillen',
+        'available',
+        'patrol'
+      ),
+      stage(
+        'intervention',
+        'Interventionspilot',
+        'Notrufe und Intervention bei tatsächlichen Überfällen',
+        '5 Abfangeinsätze',
+        'partial'
+      ),
+      stage(
+        'customs',
+        'Zollpatrouille',
+        'Verdachtsbasierte Kontrollen und Schmuggelbekämpfung',
+        'Erfolgreiche Interventionen',
+        'partial'
+      ),
+      stage(
+        'bounty',
+        'Kopfgeldjäger',
+        'Gezielte Kopfgeldaufträge auf reale Piratenschiffe',
+        'Fortgeschrittener Sicherheitsruf',
+        'available',
+        'patrol'
+      ),
+      stage(
+        'escort',
+        'Geleitführer',
+        'Zivile Schiffe eskortieren und Konvois schützen',
+        'Besondere Sicherheitsaufträge',
+        'planned'
+      ),
+      stage(
+        'military',
+        'Sektorverteidiger',
+        'Stützpunkte und militärische Spezialoperationen',
+        'Besonderer Karriereauftrag',
+        'planned'
+      ),
     ],
   },
 };
@@ -85,7 +206,12 @@ export function careerPath(role: ShipRole): CareerPath {
 
 interface CareerRegisterModel {
   readonly shipRole: ShipRole;
-  readonly patrol: { readonly completed: number; readonly mandate: boolean; readonly rank: string; readonly reputation: number };
+  readonly patrol: {
+    readonly completed: number;
+    readonly mandate: boolean;
+    readonly rank: string;
+    readonly reputation: number;
+  };
   readonly freight?: {
     readonly offers: readonly { readonly signal: boolean }[];
     readonly reputation: { readonly veylan: number; readonly mercator: number };
@@ -116,9 +242,10 @@ function careerStatistics(m: CareerRegisterModel): string {
 
 function patrolStatistics(patrol: CareerRegisterModel['patrol']): string {
   const next = patrol.completed < 3 ? 3 : patrol.completed < 10 ? 10 : null;
-  const progress = next === null
-    ? 'Höchster bisheriger Dienstgrad'
-    : `<progress value="${patrol.completed}" max="${next}"></progress> ${patrol.completed} / ${next} bis zum nächsten Dienstgrad`;
+  const progress =
+    next === null
+      ? 'Höchster bisheriger Dienstgrad'
+      : `<progress value="${patrol.completed}" max="${next}"></progress> ${patrol.completed} / ${next} bis zum nächsten Dienstgrad`;
   return `<span>Dienstgrad <b>${patrol.rank}</b></span><span>Abgerechnete Einsätze <b>${patrol.completed}</b></span><span>Sicherheitsruf <b>${patrol.reputation}</b></span><span>${patrol.mandate ? 'Mandat aktiv' : 'Kein Mandat'} · ${progress}</span>`;
 }
 

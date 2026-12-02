@@ -2499,3 +2499,5 @@ Keine Statusänderung der historischen 241 Voidbound-Feature-IDs. Rollenbezogene
 Karrierevorschau, Verknüpfungen zu vorhandenen Auftragsdiensten, getrennte
 Ereignisnavigation und Hafenzugang. Vorhandene Mechaniken bleiben nutzbar;
 keine neue Freischaltlogik, kein Fortschrittsspeicher und keine Schemaänderung.
+
+- Folgekorrektur: Dialog-Erzeugung getrennt und Launcher-CSS spezifischer gefasst; keine Statusänderung.

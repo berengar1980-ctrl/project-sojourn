@@ -223,7 +223,7 @@ function operationsContent(m: OperationsModel, tab: string): string {
   }
 }
 
-export function createOperationsPanel(options: Options): { destroy(): void } {
+function createOperationsSurface(root: HTMLElement) {
   const launch = document.createElement('button');
   launch.type = 'button';
   launch.className = 'operations-launch';
@@ -234,8 +234,13 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
   career.textContent = 'KARRIERE';
   const dialog = document.createElement('dialog');
   dialog.className = 'operations-dialog';
-  options.root.append(dialog);
-  mountOperationsLaunchers(options.root, launch, career);
+  root.append(dialog);
+  mountOperationsLaunchers(root, launch, career);
+  return { launch, career, dialog };
+}
+
+export function createOperationsPanel(options: Options): { destroy(): void } {
+  const { launch, career, dialog } = createOperationsSurface(options.root);
   let tab = 'active';
   let lastRole: ShipRole | null = null;
   let message = '';

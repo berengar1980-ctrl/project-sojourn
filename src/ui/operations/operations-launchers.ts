@@ -4,6 +4,8 @@ export function mountOperationsLaunchers(
   orders: HTMLButtonElement,
   career: HTMLButtonElement
 ): void {
+  orders.setAttribute('aria-haspopup', 'dialog');
+  career.setAttribute('aria-haspopup', 'dialog');
   const toolbar = root.querySelector('.star-map-menu__toolbar');
   const portTabs = root.querySelector('.port-tabs');
   if (toolbar) {
