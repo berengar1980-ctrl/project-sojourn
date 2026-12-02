@@ -54,3 +54,20 @@ assert.equal(
 );
 
 console.log('PASS reusable ship-to-ship shield collision separates local ships');
+
+const playerImpact = { ...first, position: { x: 500, y: 500 }, velocity: { x: 80, y: 0 } };
+const npcImpact = { ...second, position: { x: 505, y: 500 }, velocity: { x: -30, y: 0 } };
+const hit = collisions.resolveShipShieldCollisions([
+  { id: 'player', ship: miner, state: playerImpact },
+  { id: 'npc', ship: patrol, state: npcImpact },
+])[0];
+assert(hit.firstImpact && hit.secondImpact, 'real relative motion yields both shield impacts');
+assert(hit.firstImpact.kineticEnergy > 0);
+assert.equal(hit.firstImpact.impactSpeed, 110);
+assert.equal(hit.firstImpact.asteroidId, 'npc');
+const { createLocalSpaceShipSystems } = loadStandaloneTypeScriptModule(root, 'src/systems/local-space/local-space-ship-systems.ts');
+const systems = createLocalSpaceShipSystems(undefined, miner.sprite.hardpoints);
+const before = systems.snapshot().shield.currentHp;
+systems.applyCollision(hit.firstImpact);
+assert(systems.snapshot().shield.currentHp < before);
+assert(systems.snapshot().shieldImpacts.length > 0, 'use the ordinary shield impact effect');

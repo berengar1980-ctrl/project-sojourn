@@ -13,7 +13,7 @@ import { generateMiningSpace, planPointRouteAsync } from '../systems/local-space
 import { workPointFromDirection, workSurfaceDistance } from '../systems/local-space/local-space-work-geometry';
 import { advancePositionKeeping } from '../systems/local-space/local-space-station-keeping';
 import { endTrafficLeg, registerTrafficPose } from '../systems/navigation/field-traffic-priority';
-import { fieldTrafficObstacles } from '../systems/navigation/field-traffic-obstacles';
+import { fieldTrafficObstacles, trafficRouteBodies } from '../systems/navigation/field-traffic-obstacles';
 import { solidFieldRockObstacles } from '../systems/local-space/local-asteroid-footprint';
 import { bindLiveFieldShips, fieldShipContactResolver } from './game-controller-field-traffic';
 import { clearCombatSpawn } from '../systems/combat/combat-field-spawns';
@@ -22,7 +22,7 @@ import { createStrategicCombatService, type StrategicCombatService } from '../sy
 import { npcCombatant } from '../systems/combat/npc-combatant-setup';
 import { controllerPlayerCombatant } from './game-controller-ship-service';
 import { createLocalNpcPhysicalPose, localNpcFlightPerformance } from '../systems/npcs/npc-local-physical-pose';
-import { moveFieldShip } from '../systems/navigation/field-ship-routing';
+import { moveFieldShip, type FieldRouteShip } from '../systems/navigation/field-ship-routing';
 
 import { getShipDefinition, resolveShipRuntimeSetup } from '../systems/ships';
 import { npcRefusesPatrolStop, scanPlayerPatrolCargo, settlePlayerPatrolCargo } from '../systems/economy/npc-smuggling-inspection';
@@ -35,7 +35,7 @@ interface PatrolContact {
   readonly npc: SectorNpcState;
   readonly salvage: SalvageField | null;
   readonly definition: NonNullable<ReturnType<typeof getShipDefinition>>;
-  readonly pose: ReturnType<typeof createLocalNpcPhysicalPose>;
+  readonly pose: FieldRouteShip;
   readonly gate: WorldPoint;
   readonly performance: ReturnType<typeof localNpcFlightPerformance>;
   readonly range: number;
@@ -44,6 +44,7 @@ interface PatrolContact {
   scanning: boolean;
   scanApproach: boolean;
   scanPlanning: boolean;
+  departurePlanning: boolean;
   radioSeconds: number;
   radioMessage: string;
   readonly stopRange: number;
@@ -90,7 +91,7 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
     npc, salvage: field.salvage, definition, pose, gate, performance, radius,
     range: workSurfaceDistance(radius, Math.max(120, playerRadius + 40)),
     skill: setup.sensorCrewSkill,
-    scanning: false, scanApproach: false, scanPlanning: false, radioSeconds: 0, radioMessage: '',
+    scanning: false, scanApproach: false, scanPlanning: false, departurePlanning: true, radioSeconds: 0, radioMessage: '',
     stopRange: 1800, departed: false, result: null, stage: 'approaching', hold: null, warning: null,
   };
   contacts.set(c, contact);
@@ -118,7 +119,38 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
   c.state.localNpcMining = null;
   c.state.selectedNpcId = null;
   c.navigation.stopPursuit();
+  void prepareDepartureRoute(c, contact);
   return true;
+}
+
+/** Plan the first NPC leg off the render thread; the existing field autopilot owns all motion. */
+async function prepareDepartureRoute(c: ControllerRuntimeContext, contact: PatrolContact): Promise<void> {
+  const instance = c.state.localSpace?.getSnapshot().instance;
+  if (!instance) {
+    contact.departurePlanning = false;
+    return;
+  }
+  try {
+    const plan = await planPointRouteAsync({
+      start: contact.pose.position,
+      target: contact.gate,
+      asteroids: [
+        ...instance.asteroids,
+        ...(contact.salvage ? salvageFieldPhysicsBodies(contact.salvage) : []),
+        ...trafficRouteBodies(fieldTrafficObstacles(instance, contact.npc.id)),
+      ],
+      clearance: contact.radius,
+      width: instance.width,
+      height: instance.height,
+    });
+    if (contacts.get(c) !== contact || contact.hold || contact.departed) return;
+    if (plan.route.length >= 2 && !plan.compromised)
+      contact.pose.routeState = { target: { ...contact.gate }, points: plan.route, index: 1 };
+  } catch {
+    // The normal field-route lifecycle can retry if the worker is unavailable.
+  } finally {
+    contact.departurePlanning = false;
+  }
 }
 
 function inRange(c: ControllerRuntimeContext, contact: PatrolContact): boolean {
@@ -292,6 +324,7 @@ function advanceContact(c: ControllerRuntimeContext, contact: PatrolContact, dt:
     if (contact.stage === 'stopping' && contact.pose.speed <= 1) contact.stage = 'stopped';
     return false;
   }
+  if (contact.departurePlanning) return false;
   return moveFieldShip(
     contact.pose, contact.gate, contact.performance.combatSpeed, dt,
     [...solidFieldRockObstacles([...instance.asteroids, ...(contact.salvage ? salvageFieldPhysicsBodies(contact.salvage) : [])]), ...fieldTrafficObstacles(instance, contact.npc.id)],

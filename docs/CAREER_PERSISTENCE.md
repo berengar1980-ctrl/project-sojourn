@@ -1182,3 +1182,5 @@ Funkpuls und Scan-Anflug sind flüchtige lokale Befehlszustände; Navigation und
 Schiffskontakte nutzen dieselbe Schild-/Hüllenschadensverarbeitung wie Feldkontakte; kein zusätzlicher persistenter Schildzustand.
 
 Runtime-Optionen wurden aus der Präsentationsschicht in einen gemeinsamen Controller-Helper extrahiert, ohne zusätzliche Autorität oder Save-Daten.
+
+Die erste Abflugroute des Kontrollziels wird mit dem vorhandenen Routenworker vorbereitet. Der bestehende Feldautopilot übernimmt danach die Route. Die Vorbereitung bleibt flüchtig.
