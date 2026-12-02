@@ -28,3 +28,13 @@ rank is available. Active assignments, accepted rescue events, owned claims,
 ordinary mining and wreck sites, market events and visible NPC traffic remain.
 Freight traps cannot be triggered before the signal rank. This is visibility
 and entry gating, not a new progression owner.
+
+## Free patrol starter activity
+
+A valid mandate activates routine contacts on ordinary travel. The existing
+sector sensors and actual NPC cargo scan are used. A nearby contact can be
+ignored or inspected; successful inspections pay a small reward and are
+counted once per NPC per economic day. Existing assignments can be settled;
+new legacy route and bounty assignments are hidden at starter rank. This
+first slice does not yet include non-combat interception, active flight or
+resistance decisions, distress pursuit, or the common rank advancement.

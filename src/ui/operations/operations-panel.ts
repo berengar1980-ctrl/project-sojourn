@@ -87,7 +87,7 @@ function patrolMarkup(m: OperationsModel): string {
   return `<h3>Patrouillendienst</h3><p>Für ein Sicherheitsmandat brauchst du ein Patrouillenschiff in einem zivilen Hafen.</p><p>${p.mandate ? 'Im Dienst' : 'Kein Mandat'} · ${p.rank} · Ruf ${p.reputation} · ${p.completed} Einsätze abgeschlossen</p>
     ${button(p.mandate ? 'resign' : 'enlist', p.mandate ? 'Dienst quittieren' : 'Sicherheitsmandat übernehmen', '', !m.port || !m.patrolShip)}
     ${!m.port ? '<p class="operations-hint">Gesperrt: zuerst an einem zivilen Hafen andocken.</p>' : !m.patrolShip ? '<p class="operations-hint">Gesperrt: ein Patrouillenschiff als aktives Schiff wählen.</p>' : ''}
-    <p>Mandat und Aufträge am zivilen Hafen mit einem Patrouillenschiff. Angriffe auf zivile Schiffe entziehen das Mandat. Handelswege gelten nach 12 Sekunden Aufenthalt ohne aktive Korsaren am Ziel als gesichert. Einsätze verfallen nach 14 Tagen; Auszahlung am Hafen.</p>
+    <p>Mit aktivem Sicherheitsmandat fliegst du frei von A nach B. Die Sensorstation meldet zivile Kontakte im Nahbereich. Du entscheidest, ob du die Fracht kontrollierst oder weiterfliegst. Jede abgeschlossene Kontrolle wird direkt vergütet. Angriffe auf zivile Schiffe entziehen das Mandat.</p><p>Durchgeführte Kontrollen: ${p.inspections}</p><p>Gezielte Einsatzaufträge werden erst mit der weiteren Karriere verfügbar.</p>
     ${p.assignments
       .slice(-6)
       .map(
@@ -96,15 +96,9 @@ function patrolMarkup(m: OperationsModel): string {
       )
       .join('')}
     ${button('reward', 'Abgeschlossenen Einsatz abrechnen', '', !m.port || !p.assignments.some((a) => a.status === 'completed'))}
-    <label>Einsatz auswählen<select data-patrol-offer>${m.offers
-      .filter((o) => o.targetId !== m.locationId)
-      .map(
-        (o) =>
-          `<option value="${o.kind}|${o.targetId}">${o.kind === 'route' ? 'Handelsweg sichern' : 'Piraten verfolgen'} · ${escape(o.name)} · ${money(o.reward)}</option>`
-      )
-      .join('')}</select></label>
-    ${button('accept', 'Einsatz annehmen', '', !m.port || !p.mandate || !m.patrolShip || p.assignments.some((a) => ['active', 'completed'].includes(a.status)))}`;
+    `;
 }
+
 function activeOrdersMarkup(m: OperationsModel): string {
   const blockades = m.blockades.orders
     .filter((order) => order.ownerId === 'player' && ['assembling', 'active'].includes(order.phase))

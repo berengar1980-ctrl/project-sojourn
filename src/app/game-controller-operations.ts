@@ -63,7 +63,7 @@ function operationsModel(c: ControllerRuntimeContext): OperationsModel {
     pirates: e.blockades.available().map((n) => ({ id: n.id, name: n.name })),
     blockades: e.blockades.snapshot(),
     patrol: e.patrol.snapshot(),
-    offers: e.patrol.offers(),
+    offers: [],
     claims: e.asteroidClaims.snapshot().claims,
     names: Object.fromEntries(
       [
@@ -80,10 +80,9 @@ function patrolAction(
   c: ControllerRuntimeContext,
   m: OperationsModel,
   action: OperationsAction,
-  values: string[]
+  _values: string[]
 ): boolean {
-  const e = c.economy,
-    id = values[0] ?? '';
+  const e = c.economy;
   let ok = false;
   if (action === 'enlist' && m.port && m.patrolShip && m.locationId)
     ok = e.patrol.enlist(m.locationId);
@@ -91,14 +90,6 @@ function patrolAction(
     e.patrol.resign();
     ok = true;
   }
-  if (
-    action === 'accept' &&
-    m.port &&
-    m.patrolShip &&
-    m.locationId &&
-    (id === 'route' || id === 'bounty')
-  )
-    ok = e.patrol.accept(id, values[1] ?? '', m.locationId);
   if (action === 'reward' && m.port && m.locationId) ok = e.patrol.claimReward(m.locationId) > 0;
   return ok;
 }

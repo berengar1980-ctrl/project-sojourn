@@ -142,3 +142,29 @@ export function resolveNpcSmugglingInspection(
   }
   return settleConfiscation(target, detected, value, response);
 }
+
+/** Player routine control reuses the real cargo scan and fine settlement. */
+export function resolvePlayerPatrolInspection(
+  target: SectorNpcState,
+  sensorSkill: number,
+  recordLoss: (id: string, amount: number) => void,
+  random: () => number = Math.random
+): { outcome: 'clear' | 'seized'; finePaid: number; confiscated: number } {
+  const cargoBefore = { ...target.cargo };
+  const finesBefore = target.smugglingFinesPaid ?? 0;
+  const strength = Math.max(0.25, Math.min(0.97, 0.34 + sensorSkill / 145));
+  const result = resolveNpcSmugglingInspection(target, null, strength, random);
+  let confiscated = 0;
+  for (const [id, quantity] of Object.entries(cargoBefore)) {
+    const lost = quantity - (target.cargo[id] ?? 0);
+    if (lost <= 0) continue;
+    recordLoss(id, lost);
+    confiscated += lost;
+  }
+  target.smugglingInspectionCooldownSeconds = 24;
+  return {
+    outcome: result === 'seized' ? 'seized' : 'clear',
+    finePaid: (target.smugglingFinesPaid ?? 0) - finesBefore,
+    confiscated,
+  };
+}

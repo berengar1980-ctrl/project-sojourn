@@ -212,7 +212,7 @@ const paths: Record<ShipRole, CareerPath> = {
       stage(
         'patrol',
         'Hilfspatrouille',
-        'Sicherheitsmandat und Handelswege sichern',
+        'Freier Sicherheitsdienst und Frachtkontrollen',
         'Einstieg',
         'available',
         'patrol'
@@ -221,7 +221,7 @@ const paths: Record<ShipRole, CareerPath> = {
         'pirate-hunt',
         'Abfangpilot',
         'Piraten verfolgen und abfangen',
-        '5 gesicherte Patrouillen',
+        '5 abgeschlossene Frachtkontrollen',
         'available',
         'patrol'
       ),

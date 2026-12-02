@@ -8,7 +8,8 @@ export function createLegalDemandPanel(
   title: string,
   message: string,
   canPay: boolean,
-  decide: (decision: 'pay' | 'refuse') => void
+  decide: (decision: 'pay' | 'refuse') => void,
+  labels = { accept: 'FORDERUNG BEZAHLEN', refuse: 'VERWEIGERN' }
 ): LegalDemandPanel {
   const overlay = document.createElement('section');
   overlay.className = 'legal-demand-overlay';
@@ -26,11 +27,11 @@ export function createLegalDemandPanel(
   controls.className = 'legal-demand-controls';
   const pay = document.createElement('button');
   pay.type = 'button';
-  pay.textContent = 'FORDERUNG BEZAHLEN';
+  pay.textContent = labels.accept;
   pay.disabled = !canPay;
   const refuse = document.createElement('button');
   refuse.type = 'button';
-  refuse.textContent = 'VERWEIGERN';
+  refuse.textContent = labels.refuse;
   const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   let closed = false;
 

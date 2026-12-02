@@ -1157,3 +1157,14 @@ Checkpoint und Restore-Regressionen.
 Die Sternkarten-Sichtbarkeit und Auftragszugänge verwenden dieselbe reine
 Rangprüfung wie die UI. Keine zusätzliche persistente Zustandsquelle.
 Bereits angenommene Aufträge bleiben sichtbar; kein Save-Schema-Wechsel.
+
+## Freier Sicherheitsdienst (PR #424)
+
+Der vorhandene PatrolCareerService besitzt jetzt den Kontrollzähler und
+Tagesbelege pro kontrollierter NPC-ID. Der bestehende versionierte
+CareerPatrolCheckpoint speichert beide optionalen Felder und validiert sie
+beim Restore; ältere Saves beginnen mit null Kontrollen. Auszahlungen und
+konfiszierte Fracht werden ausschließlich über bestehende Spieler-, NPC- und
+Ressourcen-Owner erfasst. Der Kontakt-Dialog und ignorierte Kontakte sind
+flüchtige UI-Daten. `tests/operations/free-patrol.test.cjs` prüft die
+Konservierung und Wiederholsperre nach dem Restore.

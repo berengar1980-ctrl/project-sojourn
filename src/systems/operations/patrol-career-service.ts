@@ -12,6 +12,8 @@ export class PatrolCareerService {
   private mandate = false;
   private reputation = 0;
   private completed = 0;
+  private inspections = 0;
+  private inspectedDay: Record<string, number> = Object.create(null) as Record<string, number>;
   private day = 0;
   private sequence = 0;
   private assignments: PatrolAssignment[] = [];
@@ -26,6 +28,8 @@ export class PatrolCareerService {
       this.sequence = saved.sequence;
       this.day = saved.day;
       this.completed = saved.completed;
+      this.inspections = saved.inspections ?? 0;
+      Object.assign(this.inspectedDay, saved.inspectedDay ?? {});
       this.mandate = saved.mandate;
       this.reputation = saved.reputation;
       this.assignments = saved.assignments.map((job) => ({
@@ -41,6 +45,8 @@ export class PatrolCareerService {
       mandate: this.mandate,
       reputation: this.reputation,
       completed: this.completed,
+      inspections: this.inspections,
+      inspectedDay: { ...this.inspectedDay },
       day: this.day,
       assignments: this.assignments.map((job) => ({
         ...job,
@@ -54,6 +60,7 @@ export class PatrolCareerService {
       mandate: this.mandate,
       reputation: this.reputation,
       completed: this.completed,
+      inspections: this.inspections,
       day: this.day,
       rank:
         this.completed >= 10
@@ -79,6 +86,19 @@ export class PatrolCareerService {
   resign(): void {
     this.mandate = false;
     for (const a of this.assignments.filter((job) => job.status === 'active')) a.status = 'failed';
+  }
+  canInspect(npcId: string): boolean {
+    return this.mandate && this.inspectedDay[npcId] !== this.day;
+  }
+  recordInspection(npcId: string, finePaid: number): number {
+    if (!this.canInspect(npcId) || !this.npcs.some((npc) => npc.id === npcId && !npc.pirate))
+      return 0;
+    this.inspectedDay[npcId] = this.day;
+    this.inspections++;
+    const reward = 150 + Math.min(1500, Math.max(0, Math.floor(finePaid * 0.1)));
+    this.player.credits += reward;
+    this.reputation = Math.min(100, this.reputation + 1);
+    return reward;
   }
   offers() {
     const ports = this.world.locations.filter(
@@ -181,6 +201,7 @@ export class PatrolCareerService {
   advanceDay(day: number): void {
     if (!Number.isSafeInteger(day) || day <= this.day) return;
     this.day = day;
+    this.inspectedDay = Object.create(null) as Record<string, number>;
     for (const a of this.assignments.filter(
       (job) => job.status === 'active' && day > job.deadline
     )) {

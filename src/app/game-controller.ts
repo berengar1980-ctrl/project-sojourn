@@ -15,6 +15,11 @@ import {
   advanceNpcPenalCustody,
 } from './game-controller-law-enforcement';
 import { observeControllerOperations, operationsCombatHooks } from './game-controller-operations';
+import {
+  destroyFreePatrol,
+  hasFreePatrolContact,
+  tickFreePatrol,
+} from './game-controller-free-patrol';
 import { startPlayerMiningCombat } from './game-controller-mining-combat-action';
 import { toggleControllerAsteroidClaim } from './game-controller-claim-actions';
 import { resolveControllerCombat } from './game-controller-combat-resolution';
@@ -358,7 +363,8 @@ function mountControllerSalvage(
   mountControllerSwitcher(context);
 }
 function tickController(context: ControllerRuntimeContext, deltaSeconds: number): void {
-  if (skipControllerTickForCombatResult(context, deltaSeconds)) return;
+  if (hasFreePatrolContact(context) || skipControllerTickForCombatResult(context, deltaSeconds))
+    return;
   const { state, economy } = context;
   economy.salvageEvents.setPlayerSalvageEligible(state.activeShip.role === 'salvage');
   measurePerformance('sim.npcs', () => tickControllerNpcOperations(economy, deltaSeconds));
@@ -400,6 +406,7 @@ function tickController(context: ControllerRuntimeContext, deltaSeconds: number)
   state.previousLocationId = currentLocationId;
   state.shipSwitcher?.update(state.activeShip.id, navigationSnapshot.isTravelling);
   tickControllerScene(context, deltaSeconds);
+  tickFreePatrol(context, deltaSeconds);
   if (state.mode === 'star-map' && state.displayedWorldId !== context.world.world().id) {
     mountControllerStarMap(context);
   }
@@ -494,10 +501,11 @@ export function createGameController(options: GameControllerOptions): GameContro
   mountInitialScene(context, options);
   return {
     ...controllerSnapshots(context, () => snapshotPlayerProfile(state.playerProfile)),
-    isPaused: () => state.simulationPaused,
+    isPaused: () => state.simulationPaused || hasFreePatrolContact(context),
     tick: (deltaSeconds) => tickController(context, deltaSeconds),
     destroy: () => {
       campaignServices.campaigns.destroy();
+      destroyFreePatrol(context);
       destroyGameController(context, menu);
     },
   };

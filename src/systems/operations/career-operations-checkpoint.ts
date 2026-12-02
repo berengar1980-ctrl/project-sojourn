@@ -50,6 +50,8 @@ export interface CareerPatrolCheckpoint {
   readonly completed: number;
   readonly day: number;
   readonly assignments: readonly PatrolAssignment[];
+  readonly inspections?: number;
+  readonly inspectedDay?: Readonly<Record<string, number>>;
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -176,7 +178,12 @@ export function stageCareerPatrol(
     (saved.reputation as number) < -100 ||
     (saved.reputation as number) > 100 ||
     !Array.isArray(saved.assignments) ||
-    saved.assignments.length > 10000
+    saved.assignments.length > 10000 ||
+    (saved.inspections !== undefined && !count(saved.inspections)) ||
+    (saved.inspectedDay !== undefined &&
+      (!record(saved.inspectedDay) ||
+        Object.keys(saved.inspectedDay).length > 10000 ||
+        !Object.values(saved.inspectedDay).every(count)))
   ) {
     throw new Error('Invalid patrol career checkpoint');
   }
