@@ -1,6 +1,7 @@
 import { isSecurityDrone } from '../../core/security-drone';
 import { resolveCombatAsteroidContacts } from './combat-asteroid-contacts';
 import type { AsteroidImpactClaim } from './field-contact-authority';
+import { isTractorLocked } from './combat-tractor-pulse';
 import { usefulRamAttempt } from './combat-ram-opportunity';
 import { advancePowerlessDrift, combatFlightAuthority } from './combat-power-service';
 import { chooseCombatFlightIntent } from './combat-flight-intent';
@@ -26,7 +27,6 @@ import type {
 } from './strategic-combat-types';
 
 import {
-  distance,
   EDGE_PADDING,
   normalize,
   DEFAULT_TURN_RATE,
@@ -42,16 +42,6 @@ export function resolveArenaObstacles(
 }
 
 export { resolveCombatantCollision } from './combat-contact-response';
-
-function isTractorLocked(combatant: MutableCombatant, enemy: MutableCombatant): boolean {
-  return (
-    combatant.shieldHp <= 0 &&
-    enemy.hullHp > 0 &&
-    enemy.subsystems.tractor > 0 &&
-    enemy.powerFault !== 'total' &&
-    distance(combatant.position, enemy.position) <= (enemy.setup.tractorRangeMeters ?? 0)
-  );
-}
 
 /**
  * Heavy side guns dictate the preferred heading, while the main movement

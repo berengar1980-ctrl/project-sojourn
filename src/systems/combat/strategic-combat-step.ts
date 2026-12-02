@@ -168,7 +168,6 @@ function advanceCombatAttacks(
       maybeDropRuntimeMine(runtime, side, ship, runtimeEnemy(runtime, side), dt);
     }
   }
-  const previousShields = [runtime.attacker.shieldHp, runtime.defender.shieldHp];
   const previousSubsystems = [
     runtime.attacker.subsystems.engine,
     runtime.attacker.subsystems.tractor,
@@ -186,7 +185,6 @@ function advanceCombatAttacks(
   }
   advanceRuntimeProjectiles(runtime, dt);
   advanceRuntimeMines(runtime, dt);
-  reviewShieldBreakthroughs(runtime, previousShields);
   reviewSubsystemBreakthroughs(runtime, previousSubsystems);
   if (!coupled) maybeAttemptBoarding(runtime, (side) => tryFireGrapple(runtime, side), sides);
 }
@@ -249,6 +247,7 @@ export function tickStrategicCombat(
   );
   if (sides.length === 0) return;
   const claimImpact = stepAsteroidImpactClaim(contacts);
+  const previousShields = [runtime.attacker.shieldHp, runtime.defender.shieldHp];
   runtime.elapsedSeconds += dt;
   for (const side of sides) {
     const ship = runtimeCombatant(runtime, side);
@@ -283,6 +282,7 @@ export function tickStrategicCombat(
     advanceCombatContacts(runtime, bystanders, sides, claimImpact, drivenSide, contacts);
   }
   advanceCombatAttacks(runtime, dt, sides, drivenSide, coupled);
+  reviewShieldBreakthroughs(runtime, previousShields);
   recordCombatMotion(runtime);
   updateCombatOutcome(runtime, drivenSide);
 }

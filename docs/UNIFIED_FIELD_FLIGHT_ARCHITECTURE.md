@@ -2223,3 +2223,19 @@ die beiden nachweislich entfernten Test-Schnittstellen werden durch
 Prüfungen derselben kanonischen Funktionen ersetzt, keine schwächeren
 Assertions. Neue gezielte Regressionstests; lokaler Preflight nicht
 verfügbar, CI und erneuter Gefechtsvergleich ausstehend. Kein Merge.
+
+### PvP – Waffenposition und Nahkontakt, 02.12.2026
+
+Manueller Screenshot: beide Schilde leer, beide Antriebe intakt, beide
+3 m/s, beide Frontalangriff, keine Seitenwaffe abgefeuert. Der bisherige
+permanente Traktor-Lock allein durch Ausrüstung und Reichweite wird
+auf Fluchtinterdiktion begrenzt; Anzeige und Schub nutzen dieselbe Regel.
+Taktische Einzelimpulse und der separate echte Grapple bleiben erhalten.
+Nicht trennende Nahkontakte unter 155 m beenden eine reguläre Passage;
+Rammen, Flucht und Verfolgung behalten ihre fachliche Priorität.
+Schildverlust-Erfassung umfasst den ganzen Kampftick einschließlich
+Kontakt und Asteroidenwurf. Keine neue Flugphysik oder persistente Felder.
+CI 46846775413: 9/9 freie Duelle im 80-s-Präfix gleich; konkrete
+Prettier-Diffs, zwei Complexity-Verstöße und überholte Corsair-Assertion
+zur nun ausdrücklich erlaubten Breitseite korrigiert. Sicherheitsassertion
+für ungesicherte Route bleibt streng. Neue Tests noch nicht ausgeführt.

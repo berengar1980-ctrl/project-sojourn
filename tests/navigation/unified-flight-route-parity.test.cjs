@@ -249,7 +249,14 @@ const blockedCombat = {
   asteroidRouteGoal: undefined,
   asteroidRouteOrigin: undefined,
 };
-const alternative = combatRouteHeading(blockedCombat, obstacle.position, combatArena, 0.08, [], 300);
+const alternative = combatRouteHeading(
+  blockedCombat,
+  obstacle.position,
+  combatArena,
+  0.08,
+  [],
+  300
+);
 assert(alternative && Math.hypot(alternative.x, alternative.y) > 0);
 const alternativeEnd = blockedCombat.asteroidRoute.at(-1);
 assert(

@@ -123,7 +123,11 @@ function makeRoute(
     collisionRadius: rock.radius,
   }));
   const radius = goal.radius || goal.fallbackRadius || 0;
-  for (const candidate of routeCandidates(target, radius, goal.fallbackRadius ? start : undefined)) {
+  for (const candidate of routeCandidates(
+    target,
+    radius,
+    goal.fallbackRadius ? start : undefined
+  )) {
     const destination = local(candidate);
     if (outsideRouteBounds(destination, width, height)) continue;
     const planning = trafficPlanningObstacles(candidate, obstacles, clearance);

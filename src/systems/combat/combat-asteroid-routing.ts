@@ -131,7 +131,7 @@ export function combatRouteHeading(
   const pose = routePose(ship, speed);
   const waypoint = fieldRouteTarget(pose, goal, obstacles, clearance, bounds, {
     radius: fleeing ? COMBAT_EXIT_RADIUS : 0,
-    ...(fallbackRadius > 0 ? { fallbackRadius } : {}),
+    fallbackRadius,
     predictionSeconds,
     owner: ship,
     deltaSeconds,

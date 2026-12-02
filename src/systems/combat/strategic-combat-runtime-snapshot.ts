@@ -1,5 +1,6 @@
+import { isTractorLocked } from './combat-tractor-pulse';
 import type { StrategicCombatRuntime, StrategicCombatSnapshot } from './strategic-combat-types';
-import { snapshot, distance } from './strategic-combat-geometry';
+import { snapshot } from './strategic-combat-geometry';
 import { runtimeEnemy } from './strategic-combat-runtime';
 import { mineDetection } from './strategic-combat-movement';
 
@@ -30,23 +31,11 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
   return {
     attacker: {
       ...snapshot(runtime.attacker),
-      tractorLocked:
-        runtime.attacker.shieldHp <= 0 &&
-        runtime.defender.hullHp > 0 &&
-        runtime.defender.subsystems.tractor > 0 &&
-        runtime.defender.powerFault !== 'total' &&
-        distance(runtime.attacker.position, runtime.defender.position) <=
-          (runtime.defender.setup.tractorRangeMeters ?? 0),
+      tractorLocked: isTractorLocked(runtime.attacker, runtime.defender),
     },
     defender: {
       ...snapshot(runtime.defender),
-      tractorLocked:
-        runtime.defender.shieldHp <= 0 &&
-        runtime.attacker.hullHp > 0 &&
-        runtime.attacker.subsystems.tractor > 0 &&
-        runtime.attacker.powerFault !== 'total' &&
-        distance(runtime.defender.position, runtime.attacker.position) <=
-          (runtime.attacker.setup.tractorRangeMeters ?? 0),
+      tractorLocked: isTractorLocked(runtime.defender, runtime.attacker),
     },
     elapsedSeconds: runtime.elapsedSeconds,
     exitPoint: escapeGate,

@@ -9,6 +9,21 @@ import {
   tetherAxis,
 } from '../../core/tether-geometry';
 
+/** Sustained interdiction is a pursuit decision, not a passive proximity effect. */
+export function isTractorLocked(target: MutableCombatant, source: MutableCombatant): boolean {
+  const reach = source.setup.tractorRangeMeters ?? 0;
+  return (
+    target.tactic === 'flee' &&
+    source.tactic !== 'flee' &&
+    target.shieldHp <= 0 &&
+    source.hullHp > 0 &&
+    source.subsystems.tractor > 0 &&
+    source.powerFault !== 'total' &&
+    reach > 0 &&
+    tetherAxis(target.position, source.position).distance <= reach
+  );
+}
+
 /** A limited tractor pulse disrupts a nearby target without teleporting it. */
 export function pulseCombatTractor(
   runtime: StrategicCombatRuntime,

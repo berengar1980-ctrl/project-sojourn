@@ -159,10 +159,7 @@ const tractorAccelerationFactor = (ship, heading, field) =>
     anchors: field.asteroids,
   });
 assert.equal(tractorAccelerationFactor(base, direction, arena), 1.2);
-assert.equal(
-  tractorAccelerationFactor({ ...base, boostActive: false }, direction, arena),
-  1
-);
+assert.equal(tractorAccelerationFactor({ ...base, boostActive: false }, direction, arena), 1);
 assert.equal(tractorAccelerationFactor(base, direction, { asteroids: [] }), 1);
 assert.equal(
   tractorAccelerationFactor({ ...base, subsystems: { tractor: 0 } }, direction, arena),

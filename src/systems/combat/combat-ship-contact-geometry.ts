@@ -26,7 +26,12 @@ export interface ShipContact {
   readonly normal: { readonly x: number; readonly y: number };
 }
 
+function activeShield(ship: ContactShip): boolean {
+  return ship.shieldActive ?? (ship.shieldHp ?? 0) > 0;
+}
+
 function contactEnvelope(ship: ContactShip, tacticalHull: boolean): OrientedContactEnvelope {
+  const shieldActive = !tacticalHull && activeShield(ship);
   const definition =
     !tacticalHull && ship.setup?.shipId ? getShipDefinition(ship.setup.shipId) : undefined;
   const nominal = /([0-9]+(?:\.[0-9]+)?)m\b/i.exec(ship.setup?.shipId ?? '');
@@ -49,7 +54,7 @@ function contactEnvelope(ship: ContactShip, tacticalHull: boolean): OrientedCont
     ship.headingRadians ?? 0,
     length,
     shield,
-    !tacticalHull && (ship.shieldActive ?? (ship.shieldHp ?? 0) > 0)
+    shieldActive
   );
 }
 

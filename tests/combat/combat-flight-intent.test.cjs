@@ -137,7 +137,8 @@ for (const pilot of [crossing, crossingEnemy]) {
   pilot.setup.shieldGeometry = { centerOffset: { x: 0, y: 0 }, radiusX: 35, radiusY: 35 };
 }
 assert(
-  shipContact(crossing, crossingEnemy).required > shipContact(crossing, crossingEnemy, true).required
+  shipContact(crossing, crossingEnemy).required >
+    shipContact(crossing, crossingEnemy, true).required
 );
 // 100 m is inside the shield-based warning but outside the hull-based warning.
 crossingEnemy.position.y = 1100;
@@ -162,3 +163,15 @@ broadsidePilot.strategy.focus = 'broadside';
 assert.equal(evaluateSteeringSafety(broadsidePilot, hazards).canAim, true);
 assert.equal(evaluateSteeringSafety(broadsidePilot, { ...hazards, waypoint: false }).canAim, false);
 assert.equal(evaluateSteeringSafety(broadsidePilot, { ...hazards, collision: true }).canAim, false);
+
+const stuck = ship(1000, 3);
+const stuckEnemy = ship(1080, 3);
+stuck.flightPass = {
+  direction: { x: 1, y: 0 },
+  focus: 'forward',
+  startRange: 800,
+  closestRange: 80,
+  ageSeconds: 2,
+};
+assert.equal(order(stuck, stuckEnemy).kind, 'extend', 'close stalled flyby yields to separation');
+assert.equal(stuck.flightPass, undefined);

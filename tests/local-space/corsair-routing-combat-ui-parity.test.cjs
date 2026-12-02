@@ -64,7 +64,11 @@ const hazards = {
   detour: false,
 };
 assert.equal(evaluateSteeringSafety({ strategy: { focus: 'forward' } }, hazards).canAim, true);
-assert.equal(evaluateSteeringSafety({ strategy: { focus: 'broadside' } }, hazards).canAim, false);
+assert.equal(evaluateSteeringSafety({ strategy: { focus: 'broadside' } }, hazards).canAim, true);
+assert.equal(
+  evaluateSteeringSafety({ strategy: { focus: 'broadside' } }, { ...hazards, waypoint: false }).canAim,
+  false
+);
 assert.equal(
   evaluateSteeringSafety({ strategy: { focus: 'forward' } }, { ...hazards, detour: true }).canAim,
   false

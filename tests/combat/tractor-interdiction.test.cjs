@@ -84,3 +84,20 @@ const shielded = createStrategicCombatService(
 assert.equal(shielded.getSnapshot().attacker.tractorLocked, false);
 
 console.log('PASS tractor equipment defaults and shield-gated escape interdiction');
+
+const mutual = createStrategicCombatService(
+  combatant('first', 0, 800),
+  combatant('second', 0, 800),
+  123,
+  {
+    width: 1800,
+    height: 1200,
+    attackerPosition: { x: 900, y: 550 },
+    defenderPosition: { x: 1200, y: 550 },
+  }
+);
+assert.equal(mutual.getSnapshot().attacker.tractorLocked, false);
+assert.equal(mutual.getSnapshot().defender.tractorLocked, false);
+mutual.setTactic('attacker', 'flee');
+assert.equal(mutual.getSnapshot().attacker.tractorLocked, true);
+assert.equal(mutual.getSnapshot().defender.tractorLocked, false);

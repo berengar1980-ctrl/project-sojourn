@@ -245,6 +245,18 @@ export function chooseCombatFlightIntent(
       speedFactor: 1,
     };
   }
+  // A stalled close encounter must release its pass before normal range control.
+  const separating =
+    (enemy.velocity.x - ship.velocity.x) * toward.x +
+    (enemy.velocity.y - ship.velocity.y) * toward.y;
+  if (range < 155 && separating < 12 && enemy.tactic !== 'flee') {
+    delete ship.flightPass;
+    return {
+      kind: 'extend',
+      direction: normalize(away.x + side.x * 0.4, away.y + side.y * 0.4),
+      speedFactor: 0.88,
+    };
+  }
   if (droneNeedsClearShot(ship, range, firingLane)) {
     delete ship.flightPass;
     return {
