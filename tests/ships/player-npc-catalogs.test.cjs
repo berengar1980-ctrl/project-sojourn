@@ -11,14 +11,16 @@ const economy = loadStandaloneTypeScriptModule(root, 'src/data/economy/sector-np
 const catalog = loadStandaloneTypeScriptModule(root, 'src/data/ships/ship-catalog.ts');
 const player = registry.getPlayerShipDefinitions();
 const npc = registry.getNpcShipDefinitions();
-assert.equal(player.length, 8);
+assert.equal(player.length, 9);
 assert.equal(npc.length, 28);
-assert.equal(registry.getAllShipDefinitions().length, 36);
+assert.equal(registry.getAllShipDefinitions().length, 37);
 const playerIds = new Set(player.map((ship) => ship.id));
-assert.equal(playerIds.size, 8);
+assert.equal(playerIds.size, 9);
+assert(playerIds.has('patrol-60m-player-03'));
+assert(!npc.some((ship) => ship.id === 'patrol-60m-player-03'));
 assert(npc.every((ship) => !playerIds.has(ship.id)));
 for (const role of ['patrol', 'mining', 'salvage', 'freighter']) {
-  assert.equal(player.filter((ship) => ship.role === role).length, 2);
+  assert.equal(player.filter((ship) => ship.role === role).length, role === 'patrol' ? 3 : 2);
   assert.equal(registry.getShipsByRole(role).length, 7);
   const oldHulls = catalog.selectCatalogShips(catalog.standardShipCatalog, 'npc', role);
   assert.deepEqual(
