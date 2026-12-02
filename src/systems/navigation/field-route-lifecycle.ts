@@ -242,7 +242,6 @@ export function fieldRouteTarget(
   target: WorldPoint,
   obstacles: readonly FieldRouteObstacle[],
   clearance: number,
-  _mode: 'grid' | 'patrol' = 'grid',
   bounds?: ShipFlightBounds,
   goal: RouteGoalOptions = {}
 ): WorldPoint | null {

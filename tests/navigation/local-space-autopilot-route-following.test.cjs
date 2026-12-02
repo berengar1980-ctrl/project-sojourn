@@ -85,7 +85,7 @@ const worker = {
 };
 let workerCompleted = false;
 for (let frame = 0; frame < 300; frame += 1) {
-  workerCompleted = moveFieldShip(worker, route[2], 100, 0.1, [], 30, 'grid', flightPerformance);
+  workerCompleted = moveFieldShip(worker, route[2], 100, 0.1, [], 30, flightPerformance);
   if (workerCompleted) break;
 }
 assert(workerCompleted, 'NPC work routes must use the same fly-through recovery as the player');

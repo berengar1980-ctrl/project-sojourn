@@ -2153,3 +2153,17 @@ Alle F07-spezifischen Regressionen auf 9f44ab84 bestanden.
 Neue Gesamt-CI muss die zwei konkreten Volltest-Fixes bestätigen;
 keine weitere pauschale Paketprüfung oder historischen Hash-Änderung.
 Kein Merge. Anschließend vereinbarter Main-Vergleich.
+
+### F09 – Konsolidierung, 02.12.2026
+
+Der gemeinsame Point-Planner nutzt den begrenzten Sichtgraphen aus
+`field-patrol-route.ts` bereits für alle Aufträge als Suchfallback.
+Dieser Algorithmus bleibt erhalten; er ist keine modusspezifische
+Parallelimplementierung. Der wirkungslose Grid-/Patrol-Parameter
+wird aus dem Lifecycle, Worker-Router und den bekannten Aufrufern
+entfernt. Testaufrufe werden nur an die Signatur angepasst.
+Keine Änderung an Flugphysik, Suchreihenfolge oder Testassertions.
+Lokaler Checkout wegen DNS-Fehler nicht verfügbar; CI-Nachweis offen.
+F09 bleibt offen: repositoryweite Aufrufer- und Redundanzprüfung,
+weitere konkrete Konsolidierung und abschließende Codebilanz fehlen.
+Kein Merge.

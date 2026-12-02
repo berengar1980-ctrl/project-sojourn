@@ -34,7 +34,6 @@ export function moveFieldShip(
   dt: number,
   obstacles: readonly FieldRouteObstacle[],
   clearance: number,
-  mode: 'grid' | 'patrol' = 'grid',
   performance?: ShipFlightPerformance,
   bounds?: ShipFlightBounds,
   goal: RouteGoalOptions = {}
@@ -50,7 +49,7 @@ export function moveFieldShip(
   const escape = trafficEscapeWaypoint(ship, obstacles, clearance);
   const waypoint =
     escape === undefined
-      ? fieldRouteTarget(ship, target, obstacles, clearance, mode, bounds, {
+      ? fieldRouteTarget(ship, target, obstacles, clearance, bounds, {
           predictionSeconds: routePredictionSeconds(
             routePhysicalSpeed(ship),
             performance?.accelerationMetersPerSecond2 ?? 30

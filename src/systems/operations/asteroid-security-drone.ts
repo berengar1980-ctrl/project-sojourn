@@ -269,7 +269,6 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
       step,
       obstacles,
       40,
-      'patrol',
       this.flightPerformance,
       bounds
     );

@@ -306,7 +306,6 @@ class LocalSalvageService implements NpcLocalSalvageService {
           ...(this.options.getTrafficObstacles?.(npc.id) ?? []),
         ],
         65,
-        'grid',
         localNpcFlightPerformance(npc, FLIGHT_SPEED),
         shipFlightBounds(this.options.field.width, this.options.field.height)
       )
@@ -457,7 +456,6 @@ class LocalSalvageService implements NpcLocalSalvageService {
           ...(this.options.getTrafficObstacles?.(npc.id) ?? []),
         ],
         65,
-        'grid',
         localNpcFlightPerformance(npc, FLIGHT_SPEED),
         shipFlightBounds(this.options.field.width, this.options.field.height),
         { radius: FIELD_EXIT_RADIUS }

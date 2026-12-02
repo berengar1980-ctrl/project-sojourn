@@ -184,7 +184,6 @@ export function reviewFieldTrafficRoute(
     destination,
     blockers,
     options.clearance,
-    'grid',
     { left: 0, top: 0, right: options.width, bottom: options.height },
     { advanceWaypoints: false, retainMovingObstacles: true }
   );

@@ -128,7 +128,7 @@ export function combatRouteHeading(
   // Preserve the existing combat checkpoint/telemetry shape. The adapter does
   // not decide which route to take or when to replace its committed waypoint.
   const pose = routePose(ship, speed);
-  const waypoint = fieldRouteTarget(pose, goal, obstacles, clearance, 'grid', bounds, {
+  const waypoint = fieldRouteTarget(pose, goal, obstacles, clearance, bounds, {
     radius: fleeing ? COMBAT_EXIT_RADIUS : 0,
     predictionSeconds,
     owner: ship,

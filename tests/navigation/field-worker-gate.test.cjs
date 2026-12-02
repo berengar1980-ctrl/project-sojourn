@@ -132,7 +132,6 @@ for (let frame = 0; frame < 2500 && !exited; frame++) {
     0.08,
     [{ id: 'gate-rock', position: gate, radius: 10 }],
     30,
-    'grid',
     { combatSpeed: 100, accelerationMetersPerSecond2: 30, turnRateRadiansPerSecond: 1.15 },
     { left: 0, top: 0, right: 1200, bottom: 900 },
     { radius: FIELD_EXIT_RADIUS }

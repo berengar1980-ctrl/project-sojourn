@@ -142,7 +142,6 @@ fieldRouteTarget(
   gate,
   [gateBlocker],
   55,
-  'grid',
   { left: 0, top: 0, right: 1200, bottom: 1400 },
   { radius: 90, predictionSeconds: 0.4 }
 );
@@ -154,19 +153,19 @@ assert.deepEqual(
 const retrying = { position: start, speed: 0 };
 const blockedTarget = obstacle.position;
 assert.equal(
-  fieldRouteTarget(retrying, blockedTarget, [obstacle], 55, 'grid', undefined, {
+  fieldRouteTarget(retrying, blockedTarget, [obstacle], 55, undefined, {
     deltaSeconds: 0.1,
   }),
   null
 );
 assert.equal(
-  fieldRouteTarget(retrying, blockedTarget, [], 55, 'grid', undefined, {
+  fieldRouteTarget(retrying, blockedTarget, [], 55, undefined, {
     deltaSeconds: 0.1,
   }),
   null
 );
 assert.deepEqual(
-  fieldRouteTarget(retrying, blockedTarget, [], 55, 'grid', undefined, {
+  fieldRouteTarget(retrying, blockedTarget, [], 55, undefined, {
     deltaSeconds: 0.65,
   }),
   blockedTarget
@@ -191,15 +190,15 @@ assert.deepEqual(turning.asteroidRouteGoal, { x: 0, y: 700 }, 'tactical goal rem
 
 const turningCivilian = { position: { x: 200, y: 700 }, speed: 0 };
 const limits = { left: 0, top: 0, right: 1200, bottom: 1400 };
-fieldRouteTarget(turningCivilian, target, [obstacle], 55, 'grid', limits);
+fieldRouteTarget(turningCivilian, target, [obstacle], 55, limits);
 assert(turningCivilian.routeState.points.length > 2);
 assert.deepEqual(
-  fieldRouteTarget(turningCivilian, { x: 0, y: 700 }, [obstacle], 55, 'grid', limits),
+  fieldRouteTarget(turningCivilian, { x: 0, y: 700 }, [obstacle], 55, limits),
   { x: 0, y: 700 },
   'same lifecycle replaces the civilian detour when the order reverses'
 );
 assert.equal(
-  fieldRouteTarget(turningCivilian, { x: -300, y: 700 }, [obstacle], 55, 'grid', limits),
+  fieldRouteTarget(turningCivilian, { x: -300, y: 700 }, [obstacle], 55, limits),
   null,
   'moving-goal update cannot smuggle an out-of-field endpoint into the saved route'
 );
@@ -234,7 +233,7 @@ for (let index = 1; index < departingPlan.route.length; index += 1) {
 }
 const departingShip = { position: start, speed: 0, velocity: { x: 0, y: 0 } };
 assert(
-  fieldRouteTarget(departingShip, target, [leavingRock], 55, 'grid', limits, {
+  fieldRouteTarget(departingShip, target, [leavingRock], 55, limits, {
     predictionSeconds: 2,
   })
 );

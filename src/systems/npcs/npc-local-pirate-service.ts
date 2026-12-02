@@ -272,7 +272,6 @@ export class LocalPirateTraffic {
         dt,
         [...solidFieldRockObstacles(asteroids), ...traffic],
         65,
-        'grid',
         localNpcFlightPerformance(npc, speed),
         shipFlightBounds(this.width, this.height)
       );
@@ -339,7 +338,6 @@ export class LocalPirateTraffic {
         dt,
         [...solidFieldRockObstacles(asteroids), ...traffic],
         65,
-        'patrol',
         localNpcFlightPerformance(npc, 110),
         shipFlightBounds(this.width, this.height),
         { radius: FIELD_EXIT_RADIUS }
@@ -406,7 +404,6 @@ export class LocalPirateTraffic {
         dt,
         blockers,
         40,
-        'patrol',
         performance,
         shipFlightBounds(this.width, this.height)
       );

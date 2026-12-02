@@ -266,7 +266,6 @@ function advanceApproaching(
     dt,
     [...rockBlockers, ...(runtime.options.getTrafficObstacles?.(npc.id) ?? [])],
     MINING_APPROACH_CLEARANCE,
-    'grid',
     localNpcFlightPerformance(npc, FLIGHT_SPEED),
     shipFlightBounds(runtime.options.width, runtime.options.height)
   );
@@ -375,7 +374,6 @@ function advanceMiner(
         ...(runtime.options.getTrafficObstacles?.(npc.id) ?? []),
       ],
       65,
-      'grid',
       localNpcFlightPerformance(npc, FLIGHT_SPEED),
       shipFlightBounds(runtime.options.width, runtime.options.height),
       { radius: FIELD_EXIT_RADIUS }

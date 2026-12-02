@@ -102,7 +102,6 @@ moveFieldShip(
   0.08,
   [incomingRock],
   20,
-  'grid',
   { combatSpeed: 100, accelerationMetersPerSecond2: 30, turnRateRadiansPerSecond: 1.15 },
   { left: 0, top: 0, right: 1200, bottom: 900 }
 );
