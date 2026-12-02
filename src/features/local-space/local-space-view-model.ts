@@ -95,6 +95,7 @@ export interface LocalShipView extends Partial<ManeuveringShipControls> {
 
 export interface LocalSpaceViewModel {
   readonly salvageScenery?: SalvageField;
+  readonly radioOrder?: { readonly progress: number; readonly message: string };
   readonly scanContact?: {
     readonly position: WorldPoint;
     readonly radius: number;
@@ -103,6 +104,9 @@ export interface LocalSpaceViewModel {
     readonly targetId: string;
     readonly inRange: boolean;
     readonly active: boolean;
+    readonly approaching: boolean;
+    readonly stopInRange: boolean;
+    readonly stopRange: number;
     readonly result: string | null;
     readonly departed: boolean;
     readonly stage: 'approaching' | 'refused' | 'warning' | 'resisting' | 'stopping' | 'stopped' | 'combat' | 'released';

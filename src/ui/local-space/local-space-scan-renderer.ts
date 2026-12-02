@@ -33,6 +33,9 @@ export function drawLocalLongRangeScan(
   height: number,
   timeSeconds: number
 ): void {
+  if (model.radioOrder) {
+    drawWideAreaScan(context, camera.worldToScreen(model.ship.position, width, height), model.radioOrder.progress, timeSeconds, width, height);
+  }
   const progress = model.longRangeScanProgress;
   if (progress === null) return;
   drawWideAreaScan(

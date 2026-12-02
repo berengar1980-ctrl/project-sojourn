@@ -42,3 +42,5 @@ with an intentional miss. If the warning is ignored the ordinary combat
 engine may be engaged against that target. The legal mandate only exempts
 this specific escalated target. No automatic following during scanning.
 Ship traffic uses the shared live-field collision resolver.
+
+A stop order has a provisional 1,800 m radio range and a shared radial visual pulse. Selecting a stopped target and starting the ordinary short-range scan requests one asynchronous approach route, then starts the five-second measurement on arrival. No repeated pursuit while scanning.

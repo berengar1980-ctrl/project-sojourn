@@ -15,6 +15,8 @@ import {
 } from './local-space-panel-controls';
 
 function miningStatus(model: LocalSpaceViewModel): string {
+  if (model.radioOrder) return model.radioOrder.message;
+  if (model.contactInspection?.approaching) return 'ANFLUG FÜR NAHBEREICHSSCAN';
   if (model.contactInspection?.result) return model.contactInspection.result;
   if (model.contactInspection?.departed) return 'KONTROLLZIEL HAT DAS EINSATZGEBIET VERLASSEN';
   if (model.miningEvent) return 'MINING PAUSIERT · ENTSCHEIDUNG ERFORDERLICH';
@@ -198,18 +200,20 @@ function renderContactInspection(context: LocalOverlayContext, selectedId: strin
   const target = inspection?.targetId === selectedId ? inspection : null;
   const stage = target?.stage;
   stopButton.hidden = stage !== 'approaching';
+  stopButton.disabled = !target?.stopInRange;
+  stopButton.title = 'Anhaltebefehl · Funkreichweite ' + (target?.stopRange ?? 0) + ' m';
   warningButton.hidden = stage !== 'refused';
   shortScanButton.hidden = stage !== 'stopped';
-  shortScanButton.disabled = !target?.inRange || target.active || !model.scanAvailable;
+  shortScanButton.disabled = !target || target.active || !model.scanAvailable;
   attackButton.hidden = Boolean(inspection);
   if (!target) return;
   const labels = {
-    approaching: 'KONTROLLZIEL · ANHALTEBEFEHL ERTEILEN',
+    approaching: target.stopInRange ? 'KONTROLLZIEL · ANHALTEBEFEHL ERTEILEN' : 'KONTROLLZIEL · FUNKREICHWEITE ' + target.stopRange + ' m',
     refused: 'ANHALTEBEFEHL IGNORIERT · WARNSCHUSS',
     warning: 'WARNSCHUSS · REAKTION ABWARTEN',
     resisting: 'WARNUNG IGNORIERT · ANGRIFF FREIGEGEBEN',
     stopping: 'ZIEL BREMST AB',
-    stopped: target.inRange ? 'ZIEL STEHT · NAHBEREICHSSCAN' : 'ZIEL STEHT · ANNÄHERN',
+    stopped: target.approaching ? 'ANFLUG FÜR NAHBEREICHSSCAN' : 'ZIEL STEHT · NAHBEREICHSSCAN',
     combat: 'GEFECHT',
     released: 'KONTROLLE ABGESCHLOSSEN',
   };

@@ -159,7 +159,7 @@ export function createControllerLocalActions(
       return actions.onNavigate(target);
     },
     async onShortRangeScan() {
-      if (patrolLocalActive(context) && context.state.selectedNpcId) startPatrolLocalScan(context);
+      if (patrolLocalActive(context) && context.state.selectedNpcId) await startPatrolLocalScan(context);
       else await actions.onShortRangeScan();
     },
     onCancelMining() {
