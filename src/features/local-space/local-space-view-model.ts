@@ -1,3 +1,4 @@
+import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { ParallelNativeDuelSnapshot } from '../../systems/combat/parallel-native-duels';
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-service';
 import type { ShieldImpactEffect, ShieldState } from '../../core/shield-types';
@@ -55,7 +56,7 @@ export interface LocalCargoResourceView {
   readonly amount: number;
 }
 
-export interface LocalNpcShipView {
+export interface LocalNpcShipView extends Partial<ManeuveringShipControls> {
   readonly pirateMark?: 'broken-spear' | 'black-tide';
   readonly id: string;
   readonly name: string;
@@ -79,7 +80,7 @@ export interface LocalNpcShipView {
   readonly isPirate?: boolean;
 }
 
-export interface LocalShipView {
+export interface LocalShipView extends Partial<ManeuveringShipControls> {
   readonly position: WorldPoint;
   readonly headingRadians: number;
   readonly turnRateRadiansPerSecond: number;
@@ -220,6 +221,7 @@ export function createLocalSpaceViewModel(
       turnRateRadiansPerSecond: snapshot.instance.ship.turnRateRadiansPerSecond,
       angularThrust: snapshot.instance.ship.angularThrust,
       lateralThrust: snapshot.instance.ship.lateralThrust,
+      longitudinalThrust: snapshot.instance.ship.longitudinalThrust,
       speed: combat?.attacker.speed ?? snapshot.instance.ship.speed,
       nominalLengthMeters: ship.nominalLengthMeters,
       spriteUrl: ship.sprite.assetUrl,

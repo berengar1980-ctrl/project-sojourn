@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const path = require('node:path');
+const { compareHistoricalReplay } = require('./historical-replay-reference.cjs');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const { createMotionMetrics } = require('../../scripts/combat-motion-metrics.cjs');
 const root = path.resolve(__dirname, '../..');
@@ -58,13 +59,15 @@ const scenarios = [
     second: setup('beta', front),
   },
 ];
-// Complete per-tick snapshots captured on main at 9ba7f68 before sharing the tick.
+// Strict snapshot baseline from c7eacd0 (CI 46866610800), after approved balance changes.
+// Historical 9ba7f68 hashes are retained in the architecture evidence log.
 const referenceTraces = {
-  'front vs broadside': '1b44a6e65a54a478fff6b6edddb6efa69ca789ac949fbaf873f3c46bbfef6265',
-  'fast vs slow': 'a23ed5a14cb0c967772abe0ec0b97662286e71c4da20eb5fdbc0428a23f2525a',
-  'both front': 'e9ce59e002b452c36c387b805ac0113279dc6f7eba5f7f4ea9ec067cb6a3f9a5',
+  'front vs broadside': 'de7aa734c570dbc42b4128be72bf24bbde6b806b95e0c5d2e67ed8d8763bfa6b',
+  'fast vs slow': 'd6dde1c3b681df51cf18d0ef319c571f5aeddee54b65847daeb419b172538eb0',
+  'both front': 'b56007db645d6ab615e999422898965dc1f5552487cc77ab099a7b6751371c0e',
 };
-for (const { label, first, second } of scenarios) {
+function replayDigest(label, first, second) {
+  assert(label, 'replay scenario identity');
   const hash = createHash('sha256');
   for (const seed of [1001, 100, 101]) {
     const battle = createStrategicCombatService(first, second, seed);
@@ -74,7 +77,13 @@ for (const { label, first, second } of scenarios) {
       if (state.winner) break;
     }
   }
-  assert.equal(hash.digest('hex'), referenceTraces[label], '1vs1 replay changed: ' + label);
+  return hash.digest('hex');
+}
+
+for (const { label, first, second } of scenarios) {
+  const digest = replayDigest(label, first, second);
+  assert.equal(digest, replayDigest(label, first, second), label + ': deterministic replay');
+  compareHistoricalReplay('1vs1 replay changed: ' + label, digest, referenceTraces[label]);
 }
 
 for (const scenario of scenarios) {

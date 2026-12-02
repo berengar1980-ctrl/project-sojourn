@@ -70,6 +70,11 @@ function pirateFactoryLoadout(npc: SectorNpcState): NpcInstalledComponents {
   return equipment;
 }
 
+/** Existing NPC proficiency, shared by tactical and local-flight profile resolution. */
+export function npcCombatSkill(npc: Pick<SectorNpcState, 'aggression'>): number {
+  return Number.isFinite(npc.aggression) ? Math.min(90, 35 + npc.aggression * 0.5) : 0;
+}
+
 export function ensureNpcInstalledComponents(npc: SectorNpcState): NpcInstalledComponents {
   const ship = getShipDefinition(npc.shipId);
   if (npc.installedComponents) {

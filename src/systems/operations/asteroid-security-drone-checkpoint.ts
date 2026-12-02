@@ -1,3 +1,7 @@
+import {
+  validFieldTrafficProgress,
+  type FieldTrafficProgress,
+} from '../../core/field-traffic-types';
 import type { FieldRouteState } from '../navigation/field-ship-routing';
 import type { WorldPoint } from '../../core/world-types';
 import { cloneCareerJson } from '../persistence/career-save-contract';
@@ -13,6 +17,7 @@ export interface SecurityDroneCheckpoint {
   readonly lateralThrust?: number;
   readonly longitudinalThrust?: number;
   readonly routeState?: FieldRouteState;
+  readonly trafficProgress?: FieldTrafficProgress;
   readonly scanRadius: number;
   readonly operational: boolean;
   readonly nextWaypoint: number;
@@ -56,6 +61,8 @@ export function stageSecurityDroneCheckpoint(
     throw new Error('Ungültige Drohnenposition.');
   }
   verifyDroneMotion(value);
+  if (value.trafficProgress !== undefined && !validFieldTrafficProgress(value.trafficProgress))
+    throw new Error('Ungültiger gespeicherter Drohnen-Ausweichzustand.');
   if (value.routeState !== undefined && !validRouteState(value.routeState)) {
     throw new Error('Ungültige gespeicherte Drohnenroute.');
   }

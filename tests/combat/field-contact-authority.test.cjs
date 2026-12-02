@@ -139,3 +139,31 @@ for (let index = 0; index < 20; index++) {
   }
 }
 console.log('PASS independent fleets share live contact authority and unordered pair claims');
+
+authority.beginFieldCombatStep(field);
+assert(authority.claimFieldAsteroidImpact(field, 'a', 'shared-rock'));
+assert(!authority.claimFieldAsteroidImpact(field, 'a', 'shared-rock'));
+assert(authority.claimFieldAsteroidImpact(field, 'c', 'shared-rock'));
+assert(authority.claimFieldAsteroidImpact(field, 'a', 'another-rock'));
+assert(authority.claimFieldContact(field, 'a', 'shared-rock'), 'ship-pair namespace independent');
+assert(authority.claimFieldAsteroidImpact(other, 'a', 'shared-rock'), 'separate world independent');
+authority.beginFieldCombatStep(field);
+assert(authority.claimFieldAsteroidImpact(field, 'a', 'shared-rock'), 'new tick resets claim');
+
+authority.beginFieldCombatStep(field);
+assert(authority.claimFieldActorTick(field, 'a'));
+assert(!authority.claimFieldActorTick(field, 'a'));
+assert(authority.claimFieldActorTick(field, 'c'));
+assert(authority.claimFieldActorTick(other, 'a'));
+assert(authority.claimFieldRamImpact(field, 'a', 'c'));
+assert(!authority.claimFieldRamImpact(field, 'c', 'a'));
+assert(authority.claimFieldGrapple(field, 'a', 'c'));
+assert(!authority.claimFieldGrapple(field, 'c', 'a'));
+assert(authority.claimFieldContact(field, 'a', 'c'), 'separate contact phase');
+authority.beginFieldCombatStep(field);
+const beforeTick = first.getSnapshot().elapsedSeconds;
+first.advance(0.01);
+const once = first.getSnapshot();
+first.advance(0.01);
+assert.equal(first.duels[0].getSnapshot().elapsedSeconds, beforeTick + 0.01);
+assert.deepEqual(first.getSnapshot().duels[0].attacker.position, once.duels[0].attacker.position);

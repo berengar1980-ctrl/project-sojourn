@@ -1,4 +1,5 @@
 import type { CombatBeamSnapshot } from '../../systems/combat/strategic-combat-service';
+import { drawCombatTractorLink } from './combat-tractor-visual';
 import { clamp01 } from './strategic-combat-renderer-math';
 
 interface Point {
@@ -14,32 +15,29 @@ export function drawLegacyCombatBeam(
   end: Point
 ): void {
   const alpha = clamp01(beam.ttlSeconds / Math.max(0.001, beam.maxTtlSeconds));
+  if (beam.kind === 'tractor') {
+    drawCombatTractorLink(
+      context,
+      start,
+      end,
+      beam.maxTtlSeconds - beam.ttlSeconds,
+      beam.tractorMotion ?? 'pull',
+      alpha
+    );
+    return;
+  }
   const progress = 1 - alpha;
-  const segmentStart =
-    beam.kind === 'tractor'
-      ? start
-      : {
-          x: start.x + (end.x - start.x) * Math.max(0, progress - 0.32),
-          y: start.y + (end.y - start.y) * Math.max(0, progress - 0.32),
-        };
-  const segmentEnd =
-    beam.kind === 'tractor'
-      ? end
-      : {
-          x: start.x + (end.x - start.x) * Math.min(1, progress + 0.18),
-          y: start.y + (end.y - start.y) * Math.min(1, progress + 0.18),
-        };
+  const segmentStart = {
+    x: start.x + (end.x - start.x) * Math.max(0, progress - 0.32),
+    y: start.y + (end.y - start.y) * Math.max(0, progress - 0.32),
+  };
+  const segmentEnd = {
+    x: start.x + (end.x - start.x) * Math.min(1, progress + 0.18),
+    y: start.y + (end.y - start.y) * Math.min(1, progress + 0.18),
+  };
   context.save();
   context.lineCap = 'round';
-  if (beam.kind === 'tractor') {
-    context.strokeStyle = `rgba(113, 220, 190, ${0.35 + alpha * 0.6})`;
-    context.lineWidth = 2.5;
-    context.setLineDash([4, 5]);
-    context.beginPath();
-    context.moveTo(segmentStart.x, segmentStart.y);
-    context.lineTo(segmentEnd.x, segmentEnd.y);
-    context.stroke();
-  } else if (beam.kind === 'laser') {
+  if (beam.kind === 'laser') {
     context.shadowColor = 'rgba(67, 185, 255, .95)';
     context.shadowBlur = 4;
     context.strokeStyle = `rgba(108, 214, 255, ${0.25 + alpha * 0.5})`;

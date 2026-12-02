@@ -6,6 +6,7 @@ import {
   type ShieldWorldGeometry,
 } from './local-space-collision';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
+import { shipPhysicalContactGeometry } from '../../core/ship-contact-geometry';
 
 /** Shared shield solver for ordinary asteroids and independently simulated salvage wrecks. */
 export function resolveLocalWreckContacts(
@@ -15,15 +16,20 @@ export function resolveLocalWreckContacts(
   additional: readonly LocalAsteroid[],
   shield: ShieldWorldGeometry,
   nominalLengthMeters: number,
-  onContact?: () => void
+  onContact?: () => void,
+  onSolidContact?: () => void,
+  shieldActive = true
 ): ShieldCollisionImpact[] {
   const { mass } = shipContactMassProperties(nominalLengthMeters, shield);
   const hits = resolveShieldCollisions(
     ship,
     velocity,
     additional.length ? [...asteroids, ...additional] : asteroids,
-    shield,
-    mass
+    shipPhysicalContactGeometry(nominalLengthMeters, shield, shieldActive),
+    mass,
+    (body) => {
+      if (body.routeBlocking) onSolidContact?.();
+    }
   );
   if (
     additional.length &&

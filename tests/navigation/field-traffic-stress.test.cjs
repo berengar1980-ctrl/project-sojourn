@@ -58,6 +58,21 @@ function crossing(legs, reverse = false) {
   );
 }
 
+// Drift is a physical obstacle property, not evidence of another ship yielding.
+const waitingShip = { npcId: 'worker', position: { x: 200, y: 200 }, headingRadians: 0 };
+priority.registerTrafficPose(waitingShip, waitingShip.npcId, false, bounds);
+priority.beginTrafficLeg(waitingShip, { x: 300, y: 200 });
+priority.noteTrafficProgress(waitingShip, 2, true);
+assert.equal(
+  priority.trafficEscapeWaypoint(
+    waitingShip,
+    [{ id: 'moving-rock', position: { x: 300, y: 200 }, radius: 25, velocity: { x: 1, y: 0 } }],
+    25
+  ),
+  undefined,
+  'Moving rocks never initiate ship-to-ship yielding detours'
+);
+
 const fourWay = [
   [
     [160, 580],

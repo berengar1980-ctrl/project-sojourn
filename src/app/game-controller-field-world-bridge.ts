@@ -15,10 +15,7 @@ import type { LocalSpaceInstance } from '../core/local-space-types';
 import type { SectorNpcState } from '../core/npc-types';
 import { groupDuelsBySeed, shouldTickFieldDrone } from './field-combat-tick-index';
 import { localFieldDuels } from '../systems/combat/dynamic-fleet-combat';
-import {
-  syncMiningCombatField,
-  syncFieldTrafficImpulses,
-} from '../systems/combat/field-combat-arena';
+import { syncMiningCombatField } from '../systems/combat/field-combat-arena';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { createNpcLocalMiningService } from '../systems/npcs/npc-local-mining-service';
 import {
@@ -257,6 +254,7 @@ export function fieldWorldFor(
           recordNpcAsteroidTheft(context, location, npc, asteroid, resourceId, amount),
         depart: (npc) => economy.npcs.dispatchLoadedWorker(npc),
         getPlayerShip: () => state.activeShip,
+        getPlayerShieldActive: () => (state.localSpace?.getSnapshot().shield.currentHp ?? 1) > 0,
         getPlayerShipState: () => {
           // The duel owns the player pose and collisions during embedded combat.
           if (state.embeddedCombat === 'local-space') return undefined;
@@ -291,10 +289,20 @@ export function fieldWorldFor(
 
 export function salvageCombatWreckSyncOptions(
   context: ControllerRuntimeContext
-): Pick<SalvageSceneOptions, 'onLeaveField' | 'onSyncCombatWrecks'> {
+): Pick<
+  SalvageSceneOptions,
+  'onLeaveField' | 'onSyncCombatWrecks' | 'onCombatTrafficImpulses' | 'onCombatBystanders'
+> {
   const sync = (field: SalvageField): void =>
     fieldWorldFor(context).reconcileCombatWrecks(field.sourceLocationId, field.wrecks);
-  return { onLeaveField: sync, onSyncCombatWrecks: sync };
+  return {
+    onLeaveField: sync,
+    onSyncCombatWrecks: sync,
+    onCombatTrafficImpulses: (field, bodies) =>
+      context.engagements.syncFieldCombatTraffic?.(field.sourceLocationId, field.seed, bodies),
+    onCombatBystanders: (field, bystanders) =>
+      context.engagements.fieldCombat?.(field.sourceLocationId, field.seed, bystanders),
+  };
 }
 
 /** NPC versus NPC duels have one PvP movement authority; mirror those poses
@@ -348,6 +356,8 @@ function syncCombatWreckPoses(
     wreck.driftVelocity = { ...body.velocity };
     wreck.rotation = body.rotation;
     if (body.rotation3d) wreck.rotation3d = { ...body.rotation3d };
+    if (wreck.spin3d)
+      Object.assign(wreck.spin3d, { z: body.physics?.angularVelocity ?? body.angularVelocity });
   }
 }
 
@@ -410,6 +420,7 @@ export function advanceControllerFieldWorld(
       const bodies = new Map((fieldCombat.arena.asteroids ?? []).map((body) => [body.id, body]));
       syncMiningCombatField(field.instance.asteroids, bodies);
       syncCombatWreckPoses(field, bodies);
+      fieldWorld.refreshCombatWreckPhysics(field.locationId);
       fieldWorld.reconcileCombatWrecks(
         field.locationId,
         field.combatWrecks.filter((wreck) => bodies.has(wreck.id))
@@ -438,7 +449,10 @@ export function advanceControllerFieldWorld(
       measurePerformance('sim.field.security', () => tickFieldSecurity(context, seconds, field));
     }
     if (fieldCombat) {
-      syncFieldTrafficImpulses(field.instance.asteroids, fieldCombat.arena);
+      context.engagements.syncFieldCombatTraffic?.(field.locationId, field.instance.seed, [
+        ...field.instance.asteroids,
+        ...fieldWorld.combatWreckPhysicsBodies(field.locationId),
+      ]);
       setFieldBystanders(
         context,
         field,

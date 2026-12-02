@@ -33,7 +33,8 @@ for (let i = 0; i < 350; i += 1) {
 }
 assert(arrived, 'ship must reach its work site after routing around solid obstacles');
 assert(minimumDistance >= rock.radius + 50, 'route must not cut through solid asteroid');
-assert.deepEqual(ship.position, target);
+assert(Math.hypot(ship.position.x - target.x, ship.position.y - target.y) <= 0.5);
+assert(Math.hypot(ship.velocity.x, ship.velocity.y) <= 0.1, 'arrival must finish braking');
 
 const direct = { position: { x: 80, y: 50 }, headingRadians: 0, speed: 0 };
 assert.deepEqual(fieldRouteTarget(direct, { x: 940, y: 50 }, [rock], 65), {

@@ -110,6 +110,19 @@ assert(
   'fleeing ships must actually fly toward the real shared exit rather than following a hidden gate'
 );
 
+for (
+  let frame = 0;
+  frame < 2200 && !routeFleet.getSnapshot().escapedShipIds.includes('a-1');
+  frame++
+) {
+  routeFleet.tick(0.08);
+}
+assert(
+  routeFleet.getSnapshot().escapedShipIds.includes('a-1'),
+  'a distant fleeing fleet actor must finish the exit, not merely approach it'
+);
+assert.deepEqual(routeFleet.getSnapshot().duels[0].exitPoint, routeGate);
+
 const escaping = createParallelNativeDuels(roster(5, 5), emptyArena(), 44);
 const escapeGate = escaping.getSnapshot().duels[0].exitPoint;
 const fugitive = escaping.duels[3].getParallelActor('attacker');

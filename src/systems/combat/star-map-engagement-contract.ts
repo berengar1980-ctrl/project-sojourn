@@ -1,4 +1,5 @@
 import type { CombatVisualAsteroid } from './strategic-combat-types';
+import type { LocalAsteroid } from '../../core/local-space-types';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
 import type { FieldWitness } from './career-fleet-encounter';
 import type { ParallelNativeDuels } from './parallel-native-duels';
@@ -43,6 +44,7 @@ export interface StarMapEngagementService {
   ): StrategicCombatSnapshot | null;
   /** Lightweight ownership query; does not serialize combat state. */
   hasFieldCombat?(locationId: string, seed: number): boolean;
+  syncFieldCombatTraffic?(locationId: string, seed: number, bodies: readonly LocalAsteroid[]): void;
   registerFieldCombatWreck(
     locationId: string,
     seed: number,

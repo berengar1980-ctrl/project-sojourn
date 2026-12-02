@@ -9,6 +9,14 @@ const { resolveSecurityDroneSolidContacts } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/operations/security-drone-solid-contact.ts'
 );
+const { resolveShieldCollisions } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/local-space-collision.ts'
+);
+const { securityDroneContactMass } = loadStandaloneTypeScriptModule(
+  root,
+  'src/core/ship-contact-mass.ts'
+);
 const near = (a, b) => Math.abs(a - b) < 0.001;
 
 const bounds = { width: 1200, height: 1000 };
@@ -58,6 +66,39 @@ assert(
   'drone and rock separate according to their mass ratio'
 );
 
+const massive = {
+  ...asteroid,
+  position: { x: 600, y: 500 },
+  radius: 180,
+  collisionRadius: 180,
+  physics: { ...asteroid.physics, mass: 1000000, velocity: { x: 0, y: 0 } },
+};
+const nativeRock = structuredClone(massive);
+const nativeShip = { position: { x: 410, y: 500 }, headingRadians: 0 };
+const nativeVelocity = { x: 100, y: 0 };
+resolveShieldCollisions(
+  nativeShip,
+  nativeVelocity,
+  [nativeRock],
+  { centerOffset: { x: 0, y: 0 }, radiusX: 18, radiusY: 18 },
+  securityDroneContactMass()
+);
+const droneRockHit = resolveSecurityDroneSolidContacts(
+  { x: 410, y: 500 },
+  { x: 100, y: 0 },
+  [massive],
+  [],
+  bounds
+);
+assert.deepEqual(
+  droneRockHit.position,
+  nativeShip.position,
+  'same contact geometry and correction'
+);
+assert.deepEqual(droneRockHit.velocity, nativeVelocity, 'same reciprocal collision impulse');
+assert.deepEqual(massive.physics.velocity, nativeRock.physics.velocity);
+assert(massive.physics.velocity.x < 1, 'a massive asteroid barely accelerates from a drone');
+
 const ignoredDebris = {
   id: 'floating-fragment',
   kind: 'debris',
@@ -88,3 +129,22 @@ const view = fs.readFileSync(
 assert(view.includes('DRONE_DIAMETER_PX = 12'), 'rendered sprite must be 33% smaller');
 assert(view.includes('DRONE_DIAMETER_PX * camera.getRelativeZoom()'));
 console.log('PASS drone solid shield contacts, route invalidation and smaller sprite');
+
+const { getShipDefinition } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/ships/ship-registry.ts'
+);
+const { shipShieldGeometry } = loadStandaloneTypeScriptModule(
+  root,
+  'src/core/ship-contact-geometry.ts'
+);
+const { shipContactMassProperties } = loadStandaloneTypeScriptModule(
+  root,
+  'src/core/ship-contact-mass.ts'
+);
+const drone = getShipDefinition('24m-security-drone');
+assert.equal(
+  securityDroneContactMass(),
+  shipContactMassProperties(drone.nominalLengthMeters, shipShieldGeometry(drone)).mass,
+  'GC-87 has identical field and combat mass'
+);

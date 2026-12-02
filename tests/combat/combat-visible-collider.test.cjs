@@ -28,7 +28,16 @@ for (const seed of [1, 53, 415]) {
     for (const [index, asteroid] of arena.asteroids.entries()) {
       assert(asteroid.collisionRadius > 0);
       assert(asteroid.collisionRadius < asteroid.radius, 'contact must be inside visual size');
-      assert.equal(native[index].radius, asteroid.radius, 'physics keeps full visual scale');
+      const salvage =
+        asteroid.containerVariant ||
+        asteroid.debrisVariant ||
+        asteroid.sectionVariant ||
+        asteroid.combatWreckVariant;
+      assert.equal(
+        native[index].radius,
+        salvage ? asteroid.collisionRadius : asteroid.radius,
+        'natural contour retains its visual scale; salvage uses its actual contact disk'
+      );
       assert.equal(native[index].collisionRadius, asteroid.collisionRadius);
       const blocker = arena.obstacles.find((entry) => entry.id === asteroid.id);
       if (blocker) assert.equal(blocker.radius, asteroid.collisionRadius);

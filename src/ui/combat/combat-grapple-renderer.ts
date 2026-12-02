@@ -1,3 +1,4 @@
+import { drawCombatTractorLink } from './combat-tractor-visual';
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
 import { drawGrappleHook, drawTetherLine } from '../ships/tether-visual';
 
@@ -27,10 +28,7 @@ export function drawCombatGrapple(
     lineWidth: grapple.tension > 0 ? 2.6 : 2,
   });
   if (grapple.resolved && grapple.tractorAssisted) {
-    drawTetherLine(context, origin, destination, {
-      strokeStyle: 'rgba(105, 218, 196, 0.38)',
-      lineWidth: 5,
-    });
+    drawCombatTractorLink(context, origin, destination, model.elapsedSeconds, 'pull', 0.75);
   }
   drawGrappleHook(
     context,

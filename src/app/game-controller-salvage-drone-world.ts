@@ -21,7 +21,6 @@ import {
   invalidateSalvagePhysics,
   salvageFieldPhysicsBodies,
 } from '../systems/salvage/salvage-container-motion';
-import { syncFieldTrafficImpulses } from '../systems/combat/field-combat-arena';
 import { isSecurityDrone } from '../core/security-drone';
 import {
   bindSalvageArmedTraffic,
@@ -299,7 +298,11 @@ function advanceSalvageField(
     liveFieldBystanders(world.field, 'player')
   );
   if (currentCombat)
-    syncFieldTrafficImpulses(salvageFieldPhysicsBodies(world.field), currentCombat.arena);
+    context.engagements.syncFieldCombatTraffic?.(
+      locationId,
+      world.field.seed,
+      salvageFieldPhysicsBodies(world.field)
+    );
   measurePerformance('sim.salvage-world.checkpoint', () => {
     wreckWorld.reconcileCombatWrecks(locationId, world.field.wrecks);
     context.economy.wreckClaims.rememberField(world.field, world.drone.exportState());

@@ -13,7 +13,7 @@ const equipment = load('src/systems/ships/ship-mining-capability.ts');
 const mounts = load('src/systems/combat/combat-loadout-mounts.ts');
 const campaign = load('src/app/game-controller-combat.ts');
 const duel = load('src/ui/start/duel-combatant-setup.ts');
-const physics = load('src/systems/combat/combat-inertial-thrust.ts');
+const physics = load('src/core/ship-flight-physics.ts');
 const grapplePhysics = load('src/systems/combat/combat-grapple-physics.ts');
 const throwLogic = load('src/systems/combat/combat-tractor-asteroid-throw.ts');
 
@@ -151,14 +151,18 @@ const base = {
 };
 const direction = { x: 1, y: 0 };
 const arena = { asteroids: [anchor], obstacles: [] };
-assert.equal(physics.tractorAccelerationFactor(base, direction, arena), 1.2);
+const tractorAccelerationFactor = (ship, heading, field) =>
+  physics.shipTractorAccelerationFactor(ship.position, heading, {
+    boostActive: ship.boostActive,
+    tractorAvailable: ship.subsystems.tractor > 0,
+    tractorRangeMeters: ship.setup.tractorRangeMeters,
+    anchors: field.asteroids,
+  });
+assert.equal(tractorAccelerationFactor(base, direction, arena), 1.2);
+assert.equal(tractorAccelerationFactor({ ...base, boostActive: false }, direction, arena), 1);
+assert.equal(tractorAccelerationFactor(base, direction, { asteroids: [] }), 1);
 assert.equal(
-  physics.tractorAccelerationFactor({ ...base, boostActive: false }, direction, arena),
-  1
-);
-assert.equal(physics.tractorAccelerationFactor(base, direction, { asteroids: [] }), 1);
-assert.equal(
-  physics.tractorAccelerationFactor({ ...base, subsystems: { tractor: 0 } }, direction, arena),
+  tractorAccelerationFactor({ ...base, subsystems: { tractor: 0 } }, direction, arena),
   1
 );
 

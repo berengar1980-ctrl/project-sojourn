@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -43,12 +44,75 @@ assert(
 );
 assert(miningEffects.includes('model.combat || !model.laserActive'));
 assert(miningEffects.includes('if (model.combat) return;'));
-assert(thrust.includes('combatant.lateralThrust ?? 0'));
-assert(thrust.includes('combatant.angularThrust'));
-assert(thrust.includes('combatant.longitudinalThrust ?? 0'));
-assert(thrust.includes('combatant.boostActive'));
-assert(thrust.includes('engines.drawExhaust('));
-assert(thrust.includes('maneuver.drawExhaust('));
+assert(thrust.includes('drawPhysicalThrusters('));
+const calls = [];
+class RecordingEngine {
+  drawExhaust(_context, _points, _geometry, intensity, _time, layer, boost) {
+    calls.push({ kind: 'exhaust', intensity, layer, boost });
+  }
+  drawGlow(_context, _points, _geometry, intensity, _time, layer) {
+    calls.push({ kind: 'glow', intensity, layer });
+  }
+}
+class RecordingManeuver {
+  draw(_context, _points, _geometry, demand, _time, layer) {
+    calls.push({ kind: 'rcs', demand, layer });
+  }
+}
+const renderers = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/combat/embedded-combat-thrusters.ts',
+  {
+    'src/ui/ships/ship-engine-effects-renderer.ts': {
+      ShipEngineEffectsRenderer: RecordingEngine,
+    },
+    'src/ui/ships/ship-maneuver-effects-renderer.ts': {
+      ShipManeuverEffectsRenderer: RecordingManeuver,
+    },
+  }
+);
+const controls = {
+  longitudinalThrust: 0.65,
+  lateralThrust: -0.4,
+  angularThrust: 0.3,
+  turnRateRadiansPerSecond: 0.2,
+};
+const battle = { ...controls, boostActive: false };
+const engine = new RecordingEngine();
+const rcs = new RecordingManeuver();
+for (const layer of ['below', 'above']) {
+  renderers.drawEmbeddedCombatThrusters({}, {}, {}, battle, 1, layer);
+  const expected = calls.splice(0);
+  assert.deepEqual(expected, [
+    { kind: 'exhaust', intensity: 0.65, layer, boost: false },
+    { kind: 'glow', intensity: 0.65, layer },
+    { kind: 'rcs', demand: controls, layer },
+  ]);
+  renderers.drawFieldPlayerThrusters({}, {}, {}, controls, null, 1, layer, engine, rcs);
+  assert.deepEqual(calls.splice(0), expected, 'local player uses identical physical controls');
+  renderers.drawFieldNpcThrusters({}, {}, {}, controls, null, 1, layer, engine);
+  assert.deepEqual(calls.splice(0), expected, 'local NPC uses identical physical controls');
+  renderers.drawFieldNpcThrusters(
+    {},
+    {},
+    {},
+    { longitudinalThrust: 0 },
+    { ...battle, boostActive: true },
+    1,
+    layer,
+    engine
+  );
+  assert.deepEqual(calls.splice(0), [
+    { kind: 'exhaust', intensity: 0.65, layer, boost: true },
+    ...expected.slice(1),
+  ]);
+}
+renderers.drawFieldNpcThrusters({}, {}, {}, { speed: 120 }, null, 1, 'below', engine);
+assert.equal(calls[0].intensity, 0, 'unpowered coasting must not invent thrust');
+calls.length = 0;
+renderers.drawFieldNpcThrusters({}, {}, {}, { longitudinalThrust: -0.5 }, null, 1, 'below', engine);
+assert.equal(calls[0].intensity, 0, 'counterthrust does not fire the main engines');
+assert.equal(calls[2].demand.longitudinalThrust, -0.5);
 for (const field of [miningPlayer, salvagePlayer]) {
   assert(field.includes('new FleetNativeCombatRenderer(') && field.includes('model.combat,'));
   assert(field.includes('drawFieldPlayerThrusters('));

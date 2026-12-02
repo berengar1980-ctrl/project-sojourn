@@ -21,9 +21,10 @@ export type {
 } from './npc-local-salvage-types';
 import { salvageStockId } from '../salvage/salvage-stock-id';
 import { salvageDroneObstacleAsteroids } from '../salvage/salvage-patrol-geometry';
+import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { moveFieldShip } from '../navigation/field-ship-routing';
 import { workerGateAvailable } from './npc-local-field-arrivals';
-import { seededLocalGate } from '../../core/local-space-exit';
+import { FIELD_EXIT_RADIUS, seededLocalGate } from '../../core/local-space-exit';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { SalvageWreck } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
@@ -301,13 +302,10 @@ class LocalSalvageService implements NpcLocalSalvageService {
         localNpcCruiseSpeed(npc, FLIGHT_SPEED),
         dt,
         [
-          ...salvageDroneObstacleAsteroids(this.options.field).filter(
-            (entry) => entry.routeBlocking
-          ),
+          ...solidFieldRockObstacles(salvageDroneObstacleAsteroids(this.options.field)),
           ...(this.options.getTrafficObstacles?.(npc.id) ?? []),
         ],
         65,
-        'grid',
         localNpcFlightPerformance(npc, FLIGHT_SPEED),
         shipFlightBounds(this.options.field.width, this.options.field.height)
       )
@@ -329,7 +327,7 @@ class LocalSalvageService implements NpcLocalSalvageService {
     }
     this.holdAtWorkPoint(ship, npc, wreck, dt);
     if (!salvageWorkInRange(ship.position, wreck)) return;
-    if (!advanceWorkerScan(ship, dt, INSPECTION_SECONDS, true)) return;
+    if (!advanceWorkerScan(ship, dt, INSPECTION_SECONDS)) return;
     wreck.inspected = true;
     wreck.scanLevel = 'analyzed';
     if (this.options.registerWreck && !this.options.registerWreck(npc, wreck)) {
@@ -378,7 +376,8 @@ class LocalSalvageService implements NpcLocalSalvageService {
       wreck.position,
       dt,
       performance,
-      shipFlightBounds(this.options.field.width, this.options.field.height)
+      shipFlightBounds(this.options.field.width, this.options.field.height),
+      wreck.driftVelocity
     );
   };
   tick = (deltaSeconds: number, combatantId?: string, skipPlayer = false): void => {
@@ -453,15 +452,13 @@ class LocalSalvageService implements NpcLocalSalvageService {
         localNpcCruiseSpeed(npc, FLIGHT_SPEED),
         dt,
         [
-          ...salvageDroneObstacleAsteroids(this.options.field).filter(
-            (entry) => entry.routeBlocking
-          ),
+          ...solidFieldRockObstacles(salvageDroneObstacleAsteroids(this.options.field)),
           ...(this.options.getTrafficObstacles?.(npc.id) ?? []),
         ],
         65,
-        'grid',
         localNpcFlightPerformance(npc, FLIGHT_SPEED),
-        shipFlightBounds(this.options.field.width, this.options.field.height)
+        shipFlightBounds(this.options.field.width, this.options.field.height),
+        { radius: FIELD_EXIT_RADIUS }
       )
     ) {
       this.options.depart(npc);

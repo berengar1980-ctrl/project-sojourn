@@ -6,6 +6,7 @@ import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-secur
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-service';
 import type { WreckClaimRegistry } from '../systems/operations/wreck-claim-registry';
 import type { SalvageField, SectorSalvageEvent } from '../core/salvage-types';
+import type { LocalAsteroid } from '../core/local-space-types';
 import type { PlayerEconomyState } from '../core/economy-types';
 import type { ShipDefinition } from '../core/ship-types';
 import type { SystemLogService } from '../core/system-log-types';
@@ -83,6 +84,10 @@ export interface SalvageSceneOptions {
     piratePosition: WorldPoint,
     dronePosition: WorldPoint
   ) => boolean;
+  readonly onCombatTrafficImpulses?: (
+    field: SalvageField,
+    bodies: readonly LocalAsteroid[]
+  ) => void;
   readonly onCombatBystanders?: (
     field: SalvageField,
     bystanders: readonly StrategicCombatBystander[]

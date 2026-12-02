@@ -1,47 +1,71 @@
 import { applyShieldHit } from '../shields/shield-service';
+import type { LocalAsteroid } from '../../core/local-space-types';
 import { resolveShieldCollisions } from '../local-space/local-space-collision';
-import { nativeCombatAsteroids } from './combat-asteroid-motion';
+import { nativeCombatAsteroids, syncCombatAsteroidMotion } from './combat-asteroid-motion';
 import { directionalHullDamage } from './strategic-combat-damage';
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
 import { getShipDefinition } from '../ships';
-import { shipShieldGeometry } from '../../core/ship-contact-geometry';
+import type { AsteroidImpactClaim } from './field-contact-authority';
+import { shipPhysicalContactGeometry, shipShieldGeometry } from '../../core/ship-contact-geometry';
+
+/** Geometry-only solid blockers have no mobile body. Use the same contact
+ * solver with an immovable mass, not a second obstacle response. Ship IDs
+ * belong to the separate, already claimed ship-pair phase. */
+function fixedArenaBodies(arena: StrategicCombatArenaOptions): LocalAsteroid[] {
+  const nativeIds = new Set((arena.asteroids ?? []).map((body) => body.id));
+  return (arena.obstacles ?? [])
+    .filter(
+      (obstacle) =>
+        !nativeIds.has(obstacle.id) &&
+        !obstacle.id.startsWith('ship:') &&
+        !arena.fieldWorld?.removedIds.has(obstacle.id)
+    )
+    .map((obstacle) => ({
+      id: obstacle.id,
+      kind: 'resource',
+      routeBlocking: true,
+      position: { ...obstacle.position },
+      radius: obstacle.radius,
+      rotation: 0,
+      physics: {
+        mass: 1e30,
+        centerOfMassOffset: { x: 0, y: 0 },
+        velocity: { ...(obstacle.velocity ?? { x: 0, y: 0 }) },
+        angularVelocity: 0,
+        momentOfInertia: 1e30,
+      },
+      deposits: [],
+      scanLevel: 'unscanned',
+    }));
+}
 
 export function resolveCombatAsteroidContacts(
   ship: MutableCombatant,
-  arena: StrategicCombatArenaOptions
+  arena: StrategicCombatArenaOptions,
+  claimImpact?: AsteroidImpactClaim
 ): void {
-  if (!arena.asteroids?.length) return;
+  if (!arena.asteroids?.length && !arena.obstacles?.length) return;
   const geometry = ship.setup.shieldGeometry;
   const definition = getShipDefinition(ship.setup.shipId);
   const shield = geometry ?? (definition ? shipShieldGeometry(definition) : undefined);
+  const length = ship.setup.nominalLengthMeters ?? definition?.nominalLengthMeters ?? 60;
+  const contactShield = shield ?? {
+    centerOffset: { x: 0, y: 0 },
+    radiusX: 30,
+    radiusY: 20,
+  };
   const native = nativeCombatAsteroids(arena);
   const hits = resolveShieldCollisions(
     ship,
     ship.velocity,
-    native,
-    {
-      centerOffset: shield?.centerOffset ?? { x: 0, y: 0 },
-      radiusX: shield?.radiusX ?? 30,
-      radiusY: shield?.radiusY ?? 20,
-    },
-    shipContactMassProperties(
-      ship.setup.nominalLengthMeters ?? definition?.nominalLengthMeters ?? 60,
-      shield
-    ).mass
+    [...native, ...fixedArenaBodies(arena)],
+    shipPhysicalContactGeometry(length, contactShield, ship.shieldHp > 0),
+    shipContactMassProperties(length, shield).mass,
+    undefined,
+    claimImpact ? (asteroid) => claimImpact(ship.setup.id, asteroid.id) : undefined
   );
-  native.forEach((body, index) => {
-    const visual = arena.asteroids![index]!;
-    visual.position.x = body.position.x;
-    visual.position.y = body.position.y;
-    const velocity = visual.velocity as { x: number; y: number };
-    velocity.x = body.physics.velocity.x;
-    velocity.y = body.physics.velocity.y;
-    if (visual.physics) {
-      visual.physics.velocity = { ...body.physics.velocity };
-      visual.physics.angularVelocity = body.physics.angularVelocity;
-    }
-  });
+  native.forEach((body, index) => syncCombatAsteroidMotion(arena.asteroids![index]!, body, arena));
   for (const hit of hits) {
     const damage =
       Math.min(14, Math.max(0, hit.impactSpeed - 7) * 0.22) /

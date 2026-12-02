@@ -64,3 +64,56 @@ assert(
   'narrow shield side does not trigger oversized circular displacement'
 );
 console.log('PASS elliptical shield asteroid contact and visual impact');
+
+const { claimAsteroidImpactPair } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/field-contact-authority.ts'
+);
+const claims = new Set();
+const claim = (shipId, asteroidId) => claimAsteroidImpactPair(claims, shipId, asteroidId);
+const actor = {
+  ...ship,
+  setup: { ...ship.setup, id: 'chain-contact-ship' },
+  position: { x: 200, y: 200 },
+  velocity: { x: 30, y: 0 },
+  shieldHp: 100,
+  shieldImpacts: [],
+};
+const makeRock = (id) => ({
+  id,
+  kind: 'resource',
+  routeBlocking: true,
+  position: { x: 274, y: 200 },
+  velocity: { x: 0, y: 0 },
+  radius: 30,
+});
+const firstRock = makeRock('first-rock');
+resolveCombatAsteroidContacts(actor, { asteroids: [firstRock] }, claim);
+const hpAfterFirst = actor.shieldHp;
+assert(hpAfterFirst < 100);
+assert.equal(actor.shieldImpacts.length, 1);
+
+// Emulate a chain correction that closes the already processed pair again.
+Object.assign(actor.position, { x: 200, y: 200 });
+Object.assign(actor.velocity, { x: 30, y: 0 });
+Object.assign(firstRock.position, { x: 274, y: 200 });
+Object.assign(firstRock.velocity, { x: 0, y: 0 });
+resolveCombatAsteroidContacts(actor, { asteroids: [firstRock] }, claim);
+assert(actor.position.x < 200, 'repeat contact still separates the bodies');
+assert(Math.abs(firstRock.velocity.x - actor.velocity.x) < 1e-8, 'no second restitution kick');
+assert.equal(actor.shieldHp, hpAfterFirst, 'one damage event per body pair and step');
+assert.equal(actor.shieldImpacts.length, 1);
+
+// A different pair is a real chain collision, not a duplicate.
+Object.assign(actor.position, { x: 200, y: 200 });
+Object.assign(actor.velocity, { x: 30, y: 0 });
+resolveCombatAsteroidContacts(actor, { asteroids: [makeRock('second-rock')] }, claim);
+assert(actor.shieldHp < hpAfterFirst);
+assert.equal(actor.shieldImpacts.length, 2);
+
+// The next simulation step admits the original pair again.
+claims.clear();
+Object.assign(actor.position, { x: 200, y: 200 });
+Object.assign(actor.velocity, { x: 30, y: 0 });
+resolveCombatAsteroidContacts(actor, { asteroids: [makeRock('first-rock')] }, claim);
+assert.equal(actor.shieldImpacts.length, 3);

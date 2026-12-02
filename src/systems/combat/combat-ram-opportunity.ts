@@ -19,9 +19,9 @@ export function usefulRamAttempt(attacker: MutableCombatant, defender: MutableCo
     attacker.position.x - defender.position.x,
     attacker.position.y - defender.position.y
   );
-  // Once the ship reaches a broadside, do not abort its committed impact
-  // inside 160 m, where the original opportunity check used to switch off.
-  const committed = attacker.ramApproach?.phase === 'impact';
+  // Keep the entire deliberate approach, including a failed impact's
+  // realignment phase, eligible inside the initial opportunity radius.
+  const committed = attacker.ramApproach !== undefined;
   const { ownCost, enemyCost } = estimateRamExchange(attacker, defender, bowArmor);
   const favorable = enemyCost > ownCost * 1.2 && ownCost < attacker.hullHp * 0.45;
   return (

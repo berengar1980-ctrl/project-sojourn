@@ -1,4 +1,5 @@
 import { combatHullRadii, type ShieldWorldGeometry } from './ship-contact-geometry';
+import { DRONE_SHIELD_RADIUS_METERS } from './security-drone';
 
 /** Resource-rock density is the shared 2D reference density for ship contacts. */
 export const CONTACT_REFERENCE_DENSITY = 5.8;
@@ -25,4 +26,12 @@ export function shipContactMassProperties(
 
 export function circularContactMass(radius: number): number {
   return Math.max(1, Math.PI * Math.max(0, radius) ** 2 * CONTACT_REFERENCE_DENSITY);
+}
+
+/** The GC-87 uses the same hull ellipse as the registered combat ship. */
+export function securityDroneContactMass(): number {
+  return shipContactMassProperties(24, {
+    radiusX: DRONE_SHIELD_RADIUS_METERS,
+    radiusY: DRONE_SHIELD_RADIUS_METERS,
+  }).mass;
 }

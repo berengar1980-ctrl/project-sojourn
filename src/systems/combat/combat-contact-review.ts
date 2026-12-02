@@ -11,19 +11,19 @@ export function collisionThreat(first: MutableCombatant, second: MutableCombatan
   const dy = second.position.y - first.position.y;
   const vx = second.velocity.x - first.velocity.x;
   const vy = second.velocity.y - first.velocity.y;
-  const contact = shipContact(first, second);
-  // Predictive avoidance gets a modest clearance buffer, but never applies
-  // forces. Only the shared physical hull geometry can resolve a collision.
+  const contact = shipContact(first, second, true);
+  // Preserve the Main tactical hull warning, independently of active shield contact.
+  // Only the shared physical contact solver applies collision forces.
   return predictsClosingContact(dx, dy, vx, vy, contact.required + 34, 4);
 }
 
 export function reviewShipContact(
   runtime: StrategicCombatRuntime,
   review: (ship: MutableCombatant, enemy: MutableCombatant, side: StrategicCombatSide) => void,
-  drivenSide?: StrategicCombatSide
+  drivenSide?: StrategicCombatSide,
+  contact = shipContact(runtime.attacker, runtime.defender)
 ): void {
-  // Only real hull contact interrupts the fixed eight-second strategy cadence.
-  const contact = shipContact(runtime.attacker, runtime.defender);
+  // The actual contact at the start of this phase owns the strategy review.
   if (contact.distance > contact.required) return;
   for (const [side, ship, enemy] of [
     ['attacker', runtime.attacker, runtime.defender],

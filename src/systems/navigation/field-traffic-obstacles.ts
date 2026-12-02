@@ -1,15 +1,20 @@
 import type { ShipDefinition } from '../../core/ship-types';
 import type { WorldPoint } from '../../core/world-types';
-import {
-  contactCandidate,
-  pointToSegmentDistanceSquared,
-  squaredDistance,
-} from '../../core/field-geometry';
+import { contactCandidate, pointToSegmentDistanceSquared } from '../../core/field-geometry';
 import { shipShieldFootprint } from '../../core/ship-contact-geometry';
 import type { FieldRouteObstacle } from '../../core/field-traffic-types';
+import { DRONE_SHIELD_RADIUS_METERS, SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';
 import { trafficIntent, yieldsToTraffic } from './field-traffic-priority';
 import {
-  planPointRoute,
+  fieldRouteTarget,
+  trafficDestinationOccupied,
+  type FieldRouteState,
+} from './field-route-lifecycle';
+import { localAsteroidContactRadius } from '../local-space/local-asteroid-footprint';
+import { routeObstacleVelocity } from '../local-space/local-space-route-flanks';
+
+export { trafficDestinationOccupied, trafficPlanningObstacles } from './field-route-lifecycle';
+import {
   type PointRoutePlanningOptions,
   type RouteObstacle,
 } from '../local-space/local-space-navigation';
@@ -26,7 +31,9 @@ export function shipTrafficObstacle(
 ): FieldRouteObstacle {
   return {
     id,
-    ...shipShieldFootprint(ship, pose.position, pose.headingRadians),
+    ...(ship.id === SECURITY_DRONE_SHIP_ID
+      ? { position: pose.position, radius: DRONE_SHIELD_RADIUS_METERS }
+      : shipShieldFootprint(ship, pose.position, pose.headingRadians)),
     velocity: { ...(pose.velocity ?? { x: 0, y: 0 }) },
     intent: trafficIntent(pose, id),
   };
@@ -94,8 +101,7 @@ function trafficContactAllowsStep(
   obstacle: FieldRouteObstacle,
   yieldRequired: boolean
 ): boolean {
-  const velocity = obstacle.velocity;
-  if (!velocity) return true;
+  const velocity = obstacle.velocity ?? origin;
   const start = { x: from.x - obstacle.position.x, y: from.y - obstacle.position.y };
   const displacement = { x: to.x - from.x, y: to.y - from.y };
   const radius = obstacle.radius + clearance;
@@ -142,72 +148,46 @@ export function trafficStepClear(
   );
 }
 
-function occupiesTrafficDestination(
-  target: WorldPoint,
-  obstacle: FieldRouteObstacle,
-  clearance: number
-): boolean {
-  return (
-    Boolean(obstacle.velocity) &&
-    squaredDistance(target, obstacle.position) < (obstacle.radius + clearance) ** 2
-  );
-}
-
-export function trafficDestinationOccupied(
-  target: WorldPoint,
-  obstacles: readonly FieldRouteObstacle[],
-  clearance: number
-): boolean {
-  return obstacles.some((obstacle) => occupiesTrafficDestination(target, obstacle, clearance));
-}
-
-/** A departing ship is not a permanent obstruction of another ship's goal.
- * Omit it only from geometric route planning, never from the swept step check.
- */
-export function trafficPlanningObstacles(
-  target: WorldPoint,
-  obstacles: readonly FieldRouteObstacle[],
-  clearance: number
-): readonly FieldRouteObstacle[] {
-  return obstacles.filter(
-    (obstacle) =>
-      !obstacle.intent?.movable || !occupiesTrafficDestination(target, obstacle, clearance)
-  );
-}
-
-function stationaryTrafficBlocksLeg(
-  start: WorldPoint,
-  target: WorldPoint,
-  obstacle: FieldRouteObstacle,
-  clearance: number
-): boolean {
-  if (!obstacle.velocity || Math.hypot(obstacle.velocity.x, obstacle.velocity.y) >= 1) return false;
-  const radiusSquared = (obstacle.radius + clearance) ** 2;
-  // Let the existing collision solver and route step handle separation.
-  if (squaredDistance(start, obstacle.position) < radiusSquared) return false;
-  return pointToSegmentDistanceSquared(obstacle.position, start, target) < radiusSquared;
-}
-
 /** Replan only for a stationary obstruction of the next leg, not passing traffic. */
 export function reviewFieldTrafficRoute(
   options: Omit<PointRoutePlanningOptions, 'target'>,
   route: readonly WorldPoint[],
   index: number,
-  obstacles: readonly FieldRouteObstacle[]
+  obstacles: readonly FieldRouteObstacle[],
+  destination = route[route.length - 1],
+  forceRecovery = false
 ): { readonly route: readonly WorldPoint[]; readonly index: number } {
-  const waypoint = route[index];
-  const destination = route[route.length - 1];
-  if (!waypoint || !destination) return { route, index };
-  const blocked = obstacles.some((obstacle) =>
-    stationaryTrafficBlocksLeg(options.start, waypoint, obstacle, options.clearance)
-  );
-  if (!blocked || trafficDestinationOccupied(destination, obstacles, options.clearance))
+  if (!destination) return { route, index };
+  const rocks = options.asteroids
+    .filter((rock) => rock.routeBlocking)
+    .map((rock) => ({
+      id: rock.id,
+      position: rock.position,
+      radius: localAsteroidContactRadius(rock),
+      velocity: routeObstacleVelocity(rock) ?? origin,
+    }));
+  const blockers = [...rocks, ...obstacles];
+  // A completed route remains completed; only an empty route is a pending retry.
+  if (!forceRecovery && route.length && index >= route.length) return { route, index };
+  // An occupied work point is a waiting policy; the physical step still yields.
+  if (trafficDestinationOccupied(destination, obstacles, options.clearance))
     return { route, index };
-  const detour = planPointRoute({
-    ...options,
-    target: destination,
-    asteroids: [...options.asteroids, ...trafficRouteBodies(obstacles)],
-  });
-  if (detour.compromised || detour.route.length < 2) return { route, index };
-  return { route: detour.route, index: 1 };
+  const pose: { position: WorldPoint; speed: number; routeState?: FieldRouteState } = {
+    position: options.start,
+    speed: 0,
+    ...(!forceRecovery && route[index]
+      ? { routeState: { target: destination, points: route, index } }
+      : {}),
+  };
+  fieldRouteTarget(
+    pose,
+    destination,
+    blockers,
+    options.clearance,
+    { left: 0, top: 0, right: options.width, bottom: options.height },
+    { advanceWaypoints: false, retainMovingObstacles: true }
+  );
+  return pose.routeState
+    ? { route: pose.routeState.points, index: pose.routeState.index }
+    : { route: [], index: 0 };
 }

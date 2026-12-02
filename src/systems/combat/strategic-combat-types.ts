@@ -38,6 +38,10 @@ export interface CombatLogEntry {
   readonly detail: string;
 }
 export interface CombatStrategyPlan {
+  /** Target damage layer at the last review; optional for legacy checkpoints. */
+  readonly targetShielded?: boolean;
+  /** Start of the selected weapon posture, for actual firing progress. */
+  readonly postureSince?: number;
   readonly doctrine?: CombatDoctrine;
   readonly phase?: CombatPlanPhase;
   readonly targetSubsystem?: CombatTargetSubsystem;
@@ -190,6 +194,9 @@ export interface CombatProjectileSnapshot {
 }
 
 export interface CombatBeamSnapshot {
+  readonly tractorMotion?: 'pull' | 'push';
+  /** Animation time for a continuous, snapshot-only tractor link. */
+  readonly tractorElapsedSeconds?: number;
   readonly id: number;
   readonly owner: StrategicCombatSide;
   readonly kind: CombatBeamKind;
@@ -301,6 +308,7 @@ export interface StrategicCombatObstacle {
   readonly id: string;
   readonly position: CombatPoint;
   readonly radius: number;
+  readonly velocity?: CombatPoint;
 }
 
 export interface SharedFieldCombatWorld {
@@ -378,6 +386,8 @@ export interface MutableCombatant extends ManeuveringShipState {
   lastContactReviewAt?: number;
   nextAsteroidRouteAt?: number;
   asteroidRoute?: { x: number; y: number }[];
+  asteroidRouteOrigin?: { x: number; y: number };
+  asteroidRouteGoal?: CombatPoint;
   stalledPlanKind?: CombatStrategyPlan['kind'];
   stalledPlanFacing?: CombatStrategyPlan['broadsideFacing'];
   shieldHp: number;
@@ -393,6 +403,8 @@ export interface MutableCombatant extends ManeuveringShipState {
 }
 
 export interface MutableProjectile {
+  /** Fixed launch endpoint for ballistic tracer visuals; absent in legacy saves. */
+  visualAim?: CombatPoint;
   id: number;
   weaponIndex?: number;
   owner: StrategicCombatSide;
@@ -412,6 +424,7 @@ export interface MutableProjectile {
 }
 
 interface MutableBeam {
+  tractorMotion?: 'pull' | 'push';
   id: number;
   owner: StrategicCombatSide;
   kind: CombatBeamKind;

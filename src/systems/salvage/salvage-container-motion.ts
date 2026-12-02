@@ -10,6 +10,7 @@ import type {
 import type { ShipHardpoints } from '../../core/ship-types';
 import { integrateAsteroids } from '../local-space/local-space-physics';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
+import { shipPhysicalContactGeometry } from '../../core/ship-contact-geometry';
 import {
   createShieldWorldGeometry,
   resolveAsteroidCollisions,
@@ -55,10 +56,11 @@ function ownersForField(field: SalvageField): SalvageBody[] {
   ];
 }
 
-function toLocalAsteroid(owner: SalvageBody): LocalAsteroid {
+function toLocalAsteroid(owner: SalvageBody, isFieldSection: boolean): LocalAsteroid {
   const velocity = owner.driftVelocity ?? { x: 0, y: 0 };
   const angularVelocity = owner.spin3d?.z ?? 0;
   const isHeavy =
+    isFieldSection ||
     ('sectionVariant' in owner && Boolean(owner.sectionVariant)) ||
     ('combatWreckVariant' in owner && Boolean(owner.combatWreckVariant));
   const kind = isHeavy
@@ -125,8 +127,11 @@ function getPhysics(field: SalvageField): WorldPhysics {
     debris: [...(field.debris ?? [])],
     sections: [...(field.sections ?? [])],
   };
+  const sectionIds = new Set((field.sections ?? []).map((section) => section.id));
   const bodies =
-    previous && sameRoster(previous.owners, owners) ? previous.bodies : owners.map(toLocalAsteroid);
+    previous && sameRoster(previous.owners, owners)
+      ? previous.bodies
+      : owners.map((owner) => toLocalAsteroid(owner, sectionIds.has(owner.id)));
   const fresh: WorldPhysics = { roster, owners, bodies };
   physicsByField.set(field, fresh);
   return fresh;
@@ -137,6 +142,7 @@ function syncBodyPositions(world: WorldPhysics, dt: number): void {
     const owner = world.owners[index]!;
     owner.position = { ...body.position };
     owner.driftVelocity = { ...body.physics.velocity };
+    if (owner.spin3d) Object.assign(owner.spin3d, { z: body.physics.angularVelocity });
     if (owner.rotation3d && owner.spin3d) {
       owner.rotation3d = {
         x: (owner.rotation3d.x + owner.spin3d.x * dt) % (Math.PI * 2),
@@ -163,17 +169,19 @@ export function resolveSalvageShieldContacts(
   field: SalvageField,
   ship: LocalShipState,
   hardpoints: ShipHardpoints,
-  lengthMeters: number
+  lengthMeters: number,
+  shieldActive = true
 ): ShieldCollisionImpact[] {
   const world = getPhysics(field);
-  const heading = ship.headingRadians;
   const shield = createShieldWorldGeometry(hardpoints, lengthMeters);
   const { mass } = shipContactMassProperties(lengthMeters, shield);
-  const velocity = {
-    x: Math.cos(heading) * ship.speed,
-    y: Math.sin(heading) * ship.speed,
-  };
-  const collisions = resolveShieldCollisions(ship, velocity, world.bodies, shield, mass);
+  const collisions = resolveShieldCollisions(
+    ship,
+    ship.velocity,
+    world.bodies,
+    shipPhysicalContactGeometry(lengthMeters, shield, shieldActive),
+    mass
+  );
   syncBodyPositions(world, 0);
   return collisions;
 }

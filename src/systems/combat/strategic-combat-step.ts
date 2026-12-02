@@ -1,6 +1,8 @@
 import { boundedSimulationStep, COMBAT_STEP_SECONDS } from '../../core/simulation-step';
 import type { FleetCombatContacts } from './strategic-combat-service-types';
+import { claimAsteroidImpactPair, type AsteroidImpactClaim } from './field-contact-authority';
 import { reviewShipContact } from './combat-contact-review';
+import { shipContact } from './combat-ship-contact-geometry';
 import { advanceCombatAsteroids } from './combat-asteroid-motion';
 import { resolveCombatBystanderContacts } from './combat-bystander-contacts';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
@@ -118,19 +120,23 @@ function advanceCombatContacts(
   runtime: StrategicCombatRuntime,
   bystanders: readonly StrategicCombatBystander[],
   sides: readonly StrategicCombatSide[],
+  claimImpact: AsteroidImpactClaim,
   drivenSide?: StrategicCombatSide,
   contacts?: FleetCombatContacts
 ): void {
+  const contact = shipContact(runtime.attacker, runtime.defender);
   applyCombatRamImpact(runtime, contacts?.claimRamImpact, contacts?.elapsedSeconds);
   reviewShipContact(
     runtime,
     (ship, enemy, side) => reviewAndExecute(runtime, ship, enemy, side),
-    drivenSide
+    drivenSide,
+    contact
   );
   const separated = resolveCombatantCollision(
     runtime.attacker,
     runtime.defender,
-    contacts?.claimHullContact
+    contacts?.claimHullContact,
+    contact
   );
   for (const side of sides) {
     resolveCombatBystanderContacts(
@@ -140,9 +146,12 @@ function advanceCombatContacts(
       contacts?.claimHullContact
     );
   }
-  for (const side of sides) resolveArenaObstacles(runtimeCombatant(runtime, side), runtime.arena);
+  // Pair separation may have pushed an actor against a different rock.
+  // Keep the correction pass, sharing the movement phase's impact claims.
+  for (const side of sides)
+    resolveArenaObstacles(runtimeCombatant(runtime, side), runtime.arena, claimImpact);
   if (drivenSide && separated)
-    resolveArenaObstacles(runtimeEnemy(runtime, drivenSide), runtime.arena);
+    resolveArenaObstacles(runtimeEnemy(runtime, drivenSide), runtime.arena, claimImpact);
 }
 
 function advanceCombatAttacks(
@@ -159,7 +168,6 @@ function advanceCombatAttacks(
       maybeDropRuntimeMine(runtime, side, ship, runtimeEnemy(runtime, side), dt);
     }
   }
-  const previousShields = [runtime.attacker.shieldHp, runtime.defender.shieldHp];
   const previousSubsystems = [
     runtime.attacker.subsystems.engine,
     runtime.attacker.subsystems.tractor,
@@ -177,7 +185,6 @@ function advanceCombatAttacks(
   }
   advanceRuntimeProjectiles(runtime, dt);
   advanceRuntimeMines(runtime, dt);
-  reviewShieldBreakthroughs(runtime, previousShields);
   reviewSubsystemBreakthroughs(runtime, previousSubsystems);
   if (!coupled) maybeAttemptBoarding(runtime, (side) => tryFireGrapple(runtime, side), sides);
 }
@@ -210,6 +217,14 @@ function boardingDrivers(
   };
 }
 
+function stepAsteroidImpactClaim(contacts?: FleetCombatContacts): AsteroidImpactClaim {
+  const claimed = new Set<string>();
+  return (
+    contacts?.claimAsteroidImpact ??
+    ((shipId, asteroidId) => claimAsteroidImpactPair(claimed, shipId, asteroidId))
+  );
+}
+
 export function tickStrategicCombat(
   runtime: StrategicCombatRuntime,
   deltaSeconds: number,
@@ -225,8 +240,14 @@ export function tickStrategicCombat(
   }
   const dt = boundedSimulationStep(deltaSeconds, COMBAT_STEP_SECONDS);
   const driven = drivenSide ? [drivenSide] : duelSides;
-  const { coupled, sides } = boardingDrivers(runtime, driven, contacts?.isBoarding);
+  const boarding = boardingDrivers(runtime, driven, contacts?.isBoarding);
+  const { coupled } = boarding;
+  const sides = boarding.sides.filter(
+    (side) => contacts?.claimActorTick?.(runtimeCombatant(runtime, side).setup.id) !== false
+  );
   if (sides.length === 0) return;
+  const claimImpact = stepAsteroidImpactClaim(contacts);
+  const previousShields = [runtime.attacker.shieldHp, runtime.defender.shieldHp];
   runtime.elapsedSeconds += dt;
   for (const side of sides) {
     const ship = runtimeCombatant(runtime, side);
@@ -252,14 +273,16 @@ export function tickStrategicCombat(
       side,
       dt,
       runtime.arena,
-      runtime.mines
+      runtime.mines,
+      claimImpact
     );
   }
   if (!coupled) {
     if (advanceRuntimeGrapple(runtime, dt, drivenSide, contacts)) return;
-    advanceCombatContacts(runtime, bystanders, sides, drivenSide, contacts);
+    advanceCombatContacts(runtime, bystanders, sides, claimImpact, drivenSide, contacts);
   }
   advanceCombatAttacks(runtime, dt, sides, drivenSide, coupled);
+  reviewShieldBreakthroughs(runtime, previousShields);
   recordCombatMotion(runtime);
   updateCombatOutcome(runtime, drivenSide);
 }

@@ -4,7 +4,6 @@ import { shieldWorldCenter, type ShieldWorldGeometry } from '../../core/ship-con
 import type { WorldPoint } from '../../core/world-types';
 import {
   applyAngularImpulseAtPoint,
-  applyImpulseAtPoint,
   pointVelocity,
   rotationalMassTerm,
 } from './local-space-physics';
@@ -53,10 +52,11 @@ function separationVector(
 }
 
 function shieldRestitution(asteroid: LocalAsteroid): number {
-  return asteroid.kind === 'debris' ? 0.72 : 0.5;
+  return asteroid.routeBlocking ? 0.1 : asteroid.kind === 'debris' ? 0.72 : 0.5;
 }
 
 function shieldEnergyBoost(impactSpeed: number, asteroid: LocalAsteroid): number {
+  if (asteroid.routeBlocking) return 0;
   const baseBoost = asteroid.kind === 'debris' ? 1.4 : 0.8;
   return Math.min(4, baseBoost + impactSpeed * 0.05);
 }
@@ -66,14 +66,27 @@ export function resolveShieldCollisions(
   shipVelocity: WorldPoint,
   asteroids: readonly LocalAsteroid[],
   shield: ShieldWorldGeometry,
-  shipMass: number
+  shipMass: number,
+  onContact?: (asteroid: LocalAsteroid) => void,
+  claimImpact?: (asteroid: LocalAsteroid) => boolean
 ): ShieldCollisionImpact[] {
-  const center = shieldWorldCenter(ship.position, ship.headingRadians, shield);
   const impacts: ShieldCollisionImpact[] = [];
 
   for (const asteroid of asteroids) {
-    const impact = resolveShieldContact(ship, shipVelocity, asteroid, shield, shipMass, center);
+    const center = shieldWorldCenter(ship.position, ship.headingRadians, shield);
+    const beforeX = ship.position.x;
+    const beforeY = ship.position.y;
+    const impact = resolveShieldContact(
+      ship,
+      shipVelocity,
+      asteroid,
+      shield,
+      shipMass,
+      center,
+      claimImpact
+    );
     if (impact) impacts.push(impact);
+    if (impact || ship.position.x !== beforeX || ship.position.y !== beforeY) onContact?.(asteroid);
   }
 
   return impacts;
@@ -85,7 +98,8 @@ function resolveShieldContact(
   asteroid: LocalAsteroid,
   shield: ShieldWorldGeometry,
   shipMass: number,
-  center: WorldPoint
+  center: WorldPoint,
+  claimImpact?: (asteroid: LocalAsteroid) => boolean
 ): ShieldCollisionImpact | null {
   const relative = { x: asteroid.position.x - center.x, y: asteroid.position.y - center.y };
   const contactRadius = localAsteroidContactRadius(asteroid);
@@ -136,7 +150,7 @@ function resolveShieldContact(
   };
   const impactSpeed = Math.max(0, -dot(relativeVelocity, normal));
   const impact =
-    impactSpeed > 0.01
+    impactSpeed > 0.01 && (claimImpact?.(asteroid) ?? true)
       ? {
           asteroidId: asteroid.id,
           point: contactPoint,
@@ -157,17 +171,19 @@ function resolveShieldContact(
     velocity: asteroid.physics.velocity,
     mass: asteroid.physics.mass,
   };
-  separateContactBodies(shipBody, asteroidBody, normal, penetration);
-
   if (impactSpeed > 0.01) {
-    const targetRelativeOutwardSpeed =
-      impactSpeed * shieldRestitution(asteroid) + shieldEnergyBoost(impactSpeed, asteroid);
+    // A chain contact may make this pair close again in the same step.
+    // Stop penetration, but never award a second restitution kick or impact.
+    const targetRelativeOutwardSpeed = impact
+      ? impactSpeed * shieldRestitution(asteroid) + shieldEnergyBoost(impactSpeed, asteroid)
+      : 0;
     const impulseMagnitude = resolveContactImpulse(
       shipBody,
       asteroidBody,
       normal,
       targetRelativeOutwardSpeed,
-      rotationalMassTerm(asteroid, contactPoint, normal)
+      rotationalMassTerm(asteroid, contactPoint, normal),
+      -impactSpeed
     );
     applyAngularImpulseAtPoint(
       asteroid,
@@ -175,6 +191,7 @@ function resolveShieldContact(
       contactPoint
     );
   }
+  separateContactBodies(shipBody, asteroidBody, normal, penetration);
   return impact;
 }
 
@@ -187,27 +204,11 @@ function collisionNormal(a: LocalAsteroid, b: LocalAsteroid): WorldPoint {
   return normalized(delta);
 }
 
-function separatePair(
-  a: LocalAsteroid,
-  b: LocalAsteroid,
-  normal: WorldPoint,
-  overlap: number
-): void {
-  if (overlap <= 0) return;
-
-  const inverseA = 1 / a.physics.mass;
-  const inverseB = 1 / b.physics.mass;
-  const inverseTotal = inverseA + inverseB;
-  const moveA = overlap * (inverseA / inverseTotal);
-  const moveB = overlap * (inverseB / inverseTotal);
-
-  a.position = {
-    x: a.position.x - normal.x * moveA,
-    y: a.position.y - normal.y * moveA,
-  };
-  b.position = {
-    x: b.position.x + normal.x * moveB,
-    y: b.position.y + normal.y * moveB,
+function asteroidContactBody(asteroid: LocalAsteroid) {
+  return {
+    position: asteroid.position,
+    velocity: asteroid.physics.velocity,
+    mass: asteroid.physics.mass,
   };
 }
 
@@ -226,20 +227,23 @@ function resolvePairImpulse(
   const closingSpeed = dot(relativeVelocity, normal);
   if (closingSpeed >= 0) return;
 
-  const inverseMass =
-    1 / a.physics.mass +
-    1 / b.physics.mass +
-    rotationalMassTerm(a, contactPoint, normal) +
-    rotationalMassTerm(b, contactPoint, normal);
+  const angularInverseMass =
+    rotationalMassTerm(a, contactPoint, normal) + rotationalMassTerm(b, contactPoint, normal);
   const restitution = a.kind === 'debris' || b.kind === 'debris' ? 0.32 : 0.22;
-  const impulseMagnitude = (-(1 + restitution) * closingSpeed) / inverseMass;
+  const impulseMagnitude = resolveContactImpulse(
+    asteroidContactBody(a),
+    asteroidContactBody(b),
+    normal,
+    -closingSpeed * restitution,
+    angularInverseMass,
+    closingSpeed
+  );
   const impulse = {
     x: normal.x * impulseMagnitude,
     y: normal.y * impulseMagnitude,
   };
-
-  applyImpulseAtPoint(a, { x: -impulse.x, y: -impulse.y }, contactPoint);
-  applyImpulseAtPoint(b, impulse, contactPoint);
+  applyAngularImpulseAtPoint(a, { x: -impulse.x, y: -impulse.y }, contactPoint);
+  applyAngularImpulseAtPoint(b, impulse, contactPoint);
 }
 
 const COLLISION_CELL_SIZE = 160;
@@ -281,8 +285,8 @@ function resolveCollisionPair(a: LocalAsteroid, b: LocalAsteroid): void {
     x: a.position.x + normal.x * localAsteroidContactRadius(a),
     y: a.position.y + normal.y * localAsteroidContactRadius(a),
   };
-  separatePair(a, b, normal, overlap);
   resolvePairImpulse(a, b, normal, contactPoint);
+  separateContactBodies(asteroidContactBody(a), asteroidContactBody(b), normal, overlap);
 }
 
 export function resolveAsteroidCollisions(asteroids: readonly LocalAsteroid[]): void {

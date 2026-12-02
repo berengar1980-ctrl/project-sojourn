@@ -7,6 +7,7 @@ import type { SalvageDebris, SalvageField } from '../../core/salvage-types';
 import type { SalvageWreck, SalvageSection } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
 import { combatVisibleContactRadius } from './combat-visible-collider';
+import { bindFieldCombatBody, syncCombatAsteroidMotion } from './combat-asteroid-motion';
 import type {
   CombatVisualAsteroid,
   StrategicCombatArenaOptions,
@@ -44,20 +45,25 @@ export function miningFieldCombatArena(
     attackerHeadingRadians: instance.ship.headingRadians,
     attackerVelocity: { ...velocity },
     asteroids: [
-      ...instance.asteroids.map((asteroid) => ({
-        id: asteroid.id,
-        kind: asteroid.kind,
-        routeBlocking: asteroid.routeBlocking,
-        position: { ...asteroid.position },
-        velocity: { ...asteroid.physics.velocity },
-        angularVelocity: asteroid.physics.angularVelocity,
-        physics: { ...asteroid.physics, velocity: { ...asteroid.physics.velocity } },
-        radius: asteroid.radius,
-        ...(asteroid.collisionRadius !== undefined
-          ? { collisionRadius: asteroid.collisionRadius }
-          : {}),
-        rotation: asteroid.rotation,
-      })),
+      ...instance.asteroids.map((asteroid) =>
+        bindFieldCombatBody(
+          {
+            id: asteroid.id,
+            kind: asteroid.kind,
+            routeBlocking: asteroid.routeBlocking,
+            position: { ...asteroid.position },
+            velocity: { ...asteroid.physics.velocity },
+            angularVelocity: asteroid.physics.angularVelocity,
+            physics: { ...asteroid.physics, velocity: { ...asteroid.physics.velocity } },
+            radius: asteroid.radius,
+            ...(asteroid.collisionRadius !== undefined
+              ? { collisionRadius: asteroid.collisionRadius }
+              : {}),
+            rotation: asteroid.rotation,
+          },
+          asteroid
+        )
+      ),
       ...wreckBodies,
     ],
     obstacles: [
@@ -187,13 +193,21 @@ export function salvageFieldCombatArena(field: SalvageField): StrategicCombatAre
   ].map((body) => {
     const local = physics.get(body.id);
     if (!local) return body;
-    return {
-      ...body,
-      position: { ...local.position },
-      velocity: { ...local.physics.velocity },
-      angularVelocity: local.physics.angularVelocity,
-      rotation: local.rotation,
-    };
+    return bindFieldCombatBody(
+      {
+        ...body,
+        kind: local.kind,
+        routeBlocking: local.routeBlocking,
+        collisionRadius: local.collisionRadius ?? local.radius,
+        position: { ...local.position },
+        velocity: { ...local.physics.velocity },
+        angularVelocity: local.physics.angularVelocity,
+        physics: { ...local.physics, velocity: { ...local.physics.velocity } },
+        rotation: local.rotation,
+        ...(body.spin3d ? { spin3d: { ...body.spin3d, z: local.physics.angularVelocity } } : {}),
+      },
+      local
+    );
   });
   return {
     width: field.width,
@@ -232,22 +246,38 @@ export function syncMiningCombatField(
 /** Preserve impulses from traffic and the free player between shared combat ticks. */
 export function syncFieldTrafficImpulses(
   bodies: readonly LocalAsteroid[],
-  arena: StrategicCombatSnapshot['arena']
+  arena: Pick<StrategicCombatArenaOptions, 'asteroids'>
 ): void {
   const byId = new Map(arena.asteroids?.map((body) => [body.id, body]));
   for (const body of bodies) {
     const native = byId.get(body.id);
     if (!native) continue;
-    Object.assign(native.position, body.position);
-    Object.assign(native.velocity, body.physics.velocity);
-    Object.assign(native, { angularVelocity: body.physics.angularVelocity });
-    if (native.physics) {
-      Object.assign(native.physics.velocity, body.physics.velocity);
-      native.physics.angularVelocity = body.physics.angularVelocity;
-    }
-    native.rotation = body.rotation;
+    bindFieldCombatBody(native, body);
+    syncCombatAsteroidMotion(native, body);
     if (native.rotation3d) native.rotation3d.z = body.rotation;
-    if (native.spin3d) Object.assign(native.spin3d, { z: body.physics.angularVelocity });
+  }
+}
+
+/** Reconcile the same physical state for every native salvage owner. */
+function reconcileSalvageBodies<T extends SalvageWreck | SalvageDebris | SalvageSection>(
+  owners: T[] | undefined,
+  remaining: ReadonlyMap<string, CombatVisualAsteroid>
+): void {
+  if (!owners) return;
+  for (let index = owners.length - 1; index >= 0; index -= 1) {
+    const owner = owners[index]!;
+    const live = remaining.get(owner.id);
+    if (!live) {
+      owners.splice(index, 1);
+      continue;
+    }
+    owner.position = { ...live.position };
+    owner.driftVelocity = { ...live.velocity };
+    if ('rotation' in owner) owner.rotation = live.rotation;
+    if (owner.spin3d)
+      Object.assign(owner.spin3d, { z: live.physics?.angularVelocity ?? live.angularVelocity });
+    const tilt = live.rotation3d ?? owner.rotation3d;
+    if (tilt) owner.rotation3d = { ...tilt, z: live.rotation };
   }
 }
 
@@ -259,41 +289,9 @@ export function syncSalvageCombatField(
   if (snapshot.arena.asteroids && snapshot.arena.backdropSeed === field.seed) {
     const remaining = new Map(snapshot.arena.asteroids.map((rock) => [rock.id, rock]));
     // Reconcile ALL native parts; a thrown container must not respawn as loot.
-    for (let index = field.wrecks.length - 1; index >= 0; index -= 1) {
-      const wreck = field.wrecks[index]!;
-      const live = remaining.get(wreck.id);
-      if (!live) {
-        field.wrecks.splice(index, 1);
-        continue;
-      }
-      wreck.position = { ...live.position };
-      wreck.rotation = live.rotation;
-      wreck.driftVelocity = { ...live.velocity };
-      const tilt = live.rotation3d ?? wreck.rotation3d;
-      if (tilt) wreck.rotation3d = { ...tilt, z: live.rotation };
-    }
-    for (let index = (field.debris?.length ?? 0) - 1; index >= 0; index -= 1) {
-      const part = field.debris![index]!;
-      const live = remaining.get(part.id);
-      if (!live) {
-        field.debris!.splice(index, 1);
-        continue;
-      }
-      part.position = { ...live.position };
-      part.driftVelocity = { ...live.velocity };
-      part.rotation3d = { ...part.rotation3d, z: live.rotation };
-    }
-    for (let index = (field.sections?.length ?? 0) - 1; index >= 0; index -= 1) {
-      const section = field.sections![index]!;
-      const live = remaining.get(section.id);
-      if (!live) {
-        field.sections!.splice(index, 1);
-        continue;
-      }
-      section.position = { ...live.position };
-      section.driftVelocity = { ...live.velocity };
-      section.rotation3d = { ...section.rotation3d, z: live.rotation };
-    }
+    reconcileSalvageBodies(field.wrecks, remaining);
+    reconcileSalvageBodies(field.debris, remaining);
+    reconcileSalvageBodies(field.sections, remaining);
     invalidateSalvagePhysics(field);
   }
 }

@@ -47,4 +47,24 @@ assert(
   !trafficDestinationOccupied(destination, [], 40) &&
     trafficDestinationOccupied(destination, [departing], 40)
 );
+const retry = reviewFieldTrafficRoute(options, [], 0, [], destination);
+assert.deepEqual(retry.route.at(-1), destination, 'empty route retains original destination');
+assert.equal(retry.index, 1);
+const recovered = reviewFieldTrafficRoute(options, route, 1, [obstacle], destination, true);
+assert(recovered.route.length > 2, 'known contact requires safe replanning');
 console.log('PASS stationary traffic replanning and occupied destination handling');
+
+const staticWithoutVelocity = { id: 'fixed', position: obstacle.position, radius: obstacle.radius };
+assert(
+  reviewFieldTrafficRoute(options, route, 1, [staticWithoutVelocity]).route.length > 2,
+  'a stationary obstacle without a velocity field is still a blocker'
+);
+
+assert.strictEqual(
+  reviewFieldTrafficRoute(options, route, 1, []).route,
+  route,
+  'player review preserves the committed route object when it remains clear'
+);
+const invalidRoute = [start, { x: 1400, y: 400 }, destination];
+const boundedReview = reviewFieldTrafficRoute(options, invalidRoute, 1, []);
+assert.deepEqual(boundedReview.route, route, 'player review uses shared route bounds validation');

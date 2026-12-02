@@ -24,7 +24,12 @@ export function resolveNpcSalvageLocalContacts(
     return definition ? [{ id: local.npcId, ship: definition, state: local }] : [];
   });
   if (playerState && options.playerShip)
-    bodies.unshift({ id: 'player', ship: options.playerShip, state: playerState });
+    bodies.unshift({
+      id: 'player',
+      ship: options.playerShip,
+      state: playerState,
+      shieldActive: options.getPlayerShieldActive?.() ?? true,
+    });
 
   for (const contact of resolveShipShieldCollisions(bodies)) {
     if (contact.firstId === 'player') {
@@ -48,7 +53,15 @@ export function resolveNpcSalvageLocalContacts(
         !wreck.combatWreckVariant
     )
     .map((wreck) => ({ id: wreck.id, position: wreck.position, radius: wreck.radius }));
-  for (const collision of resolveShipShieldObstacleCollisions(bodies, obstacles)) {
+  // Distress ramming/towing owns that player/wreck pair; the static fallback
+  // still protects every other free vessel and every other fixed obstacle.
+  const managedWreckId = options.getPlayerManagedWreckId?.();
+  const fixedContacts = resolveShipShieldObstacleCollisions(
+    bodies,
+    obstacles,
+    (shipId, obstacleId) => shipId !== 'player' || obstacleId !== managedWreckId
+  );
+  for (const collision of fixedContacts) {
     if (collision.shipId === 'player')
       options.onPlayerShieldContact?.(
         { x: -collision.normal.x, y: -collision.normal.y },

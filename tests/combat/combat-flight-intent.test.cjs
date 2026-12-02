@@ -69,3 +69,109 @@ assert.equal(
   'only the canonical ram decision may override a regular pass'
 );
 console.log('PASS independent flight intent, flyby commitment and explicit escape priority');
+
+const routeGoals = [];
+const { steerCombatRoute } = loadStandaloneTypeScriptModule(
+  path.resolve(__dirname, '../..'),
+  'src/systems/combat/combat-route-steering.ts',
+  {
+    'src/systems/combat/combat-asteroid-routing.ts': {
+      combatRouteHeading(_actor, destination) {
+        routeGoals.push(destination);
+        return null;
+      },
+    },
+    'src/systems/combat/combat-collision-evasion.ts': {
+      predictedCollisionEvasion: () => null,
+    },
+    'src/systems/combat/combat-asteroid-cover.ts': {
+      asteroidCoverHeading: () => null,
+    },
+  }
+);
+function routeOrder(pilot, enemy, intent) {
+  steerCombatRoute(pilot, enemy, 'attacker', 0.08, arena, [], { x: 1, y: 0 }, false, {
+    direction: intent.direction,
+    targetSpeedFactor: intent.speedFactor,
+    intentKind: intent.kind,
+    destination: intent.destination,
+  });
+  return routeGoals.at(-1);
+}
+const pursuer = ship(1000);
+const evader = ship(2000);
+evader.tactic = 'flee';
+evader.velocity.y = 80;
+const pursuit = order(pursuer, evader);
+assert.equal(pursuit.kind, 'pursuit');
+assert.deepEqual(pursuit.destination, { x: 2000, y: 1240 });
+assert.deepEqual(routeOrder(pursuer, evader, pursuit), pursuit.destination);
+const orbit = ship(1000);
+orbit.strategy = { kind: 'skirmish', focus: 'turret', desiredRange: 1000 };
+const orbitTarget = ship(2000);
+const lateral = order(orbit, orbitTarget);
+assert.equal(lateral.kind, 'intercept');
+assert(lateral.direction.y > 0);
+assert.deepEqual(routeOrder(orbit, orbitTarget, lateral), { x: 1000, y: 1700 });
+const approaching = ship(1000);
+const movingTarget = ship(3000);
+movingTarget.velocity.y = 50;
+const intercept = order(approaching, movingTarget);
+assert.deepEqual(intercept.destination, { x: 3000, y: 1030 });
+assert.deepEqual(routeOrder(approaching, movingTarget, intercept), intercept.destination);
+
+const { collisionThreat } = loadStandaloneTypeScriptModule(
+  path.resolve(__dirname, '../..'),
+  'src/systems/combat/combat-contact-review.ts'
+);
+const { shipContact } = loadStandaloneTypeScriptModule(
+  path.resolve(__dirname, '../..'),
+  'src/systems/combat/combat-ship-contact-geometry.ts'
+);
+const crossing = ship(1000, 100);
+const crossingEnemy = ship(1400, -100);
+crossingEnemy.position.y += 90;
+for (const pilot of [crossing, crossingEnemy]) {
+  pilot.shieldHp = 100;
+  pilot.setup.nominalLengthMeters = 60;
+  pilot.setup.shieldGeometry = { centerOffset: { x: 0, y: 0 }, radiusX: 35, radiusY: 35 };
+}
+assert(
+  shipContact(crossing, crossingEnemy).required >
+    shipContact(crossing, crossingEnemy, true).required
+);
+// 100 m is inside the shield-based warning but outside the hull-based warning.
+crossingEnemy.position.y = 1100;
+assert.equal(collisionThreat(crossing, crossingEnemy), false);
+crossingEnemy.position.y = 1080;
+assert.equal(collisionThreat(crossing, crossingEnemy), true);
+const { evaluateSteeringSafety } = loadStandaloneTypeScriptModule(
+  path.resolve(__dirname, '../..'),
+  'src/systems/combat/combat-steering-safety.ts'
+);
+const hazards = {
+  mines: false,
+  obstacle: true,
+  boundary: false,
+  waypoint: true,
+  cover: false,
+  collision: false,
+  detour: false,
+};
+const broadsidePilot = ship(1000);
+broadsidePilot.strategy.focus = 'broadside';
+assert.equal(evaluateSteeringSafety(broadsidePilot, hazards).canAim, true);
+assert.equal(evaluateSteeringSafety(broadsidePilot, { ...hazards, waypoint: false }).canAim, false);
+assert.equal(evaluateSteeringSafety(broadsidePilot, { ...hazards, collision: true }).canAim, false);
+
+const stuck = ship(1000, 3);
+const stuckEnemy = ship(1080, 3);
+stuck.flightPass = {
+  direction: { x: 1, y: 0 },
+  focus: 'forward',
+  startRange: 800,
+  closestRange: 80,
+  ageSeconds: 2,
+};
+assert.equal(order(stuck, stuckEnemy).kind, 'extend', 'close stalled flyby yields to separation');
+assert.equal(stuck.flightPass, undefined);

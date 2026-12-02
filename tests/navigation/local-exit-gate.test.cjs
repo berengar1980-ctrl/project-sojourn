@@ -36,9 +36,16 @@ assert(
 assert(read('src/ui/local-space/local-space-renderer.ts').includes('drawLocalSpaceExitGate('));
 assert(read('src/ui/salvage/salvage-space-renderer.ts').includes('this.drawExitGate('));
 assert(read('src/ui/salvage/salvage-scene-layers.ts').includes('drawLocalSpaceExitGate('));
+const { FIELD_EXIT_RADIUS, fieldExitReached } = loadStandaloneTypeScriptModule(
+  root,
+  'src/core/local-space-exit.ts'
+);
+assert.equal(FIELD_EXIT_RADIUS, 90);
+assert(fieldExitReached({ x: exit.x + 90, y: exit.y }, exit));
+assert(!fieldExitReached({ x: exit.x + 90.01, y: exit.y }, exit));
 assert(
   read('src/systems/combat/combat-escape-evaluation.ts').includes(
-    'distance(combatant.position, gate) <= 90'
+    'fieldExitReached(combatant.position, gate)'
   )
 );
 assert(read('src/systems/combat/combat-flight-intent.ts').includes('gate.x - ship.position.x'));

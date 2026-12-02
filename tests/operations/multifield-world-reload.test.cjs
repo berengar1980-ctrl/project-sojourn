@@ -131,6 +131,11 @@ for (const location of locations) {
   const reloaded = restored.fields.field(location.id);
   assert.notStrictEqual(reloaded, original, 'Reload must construct independent field objects');
   assert.equal(ore(reloaded), ore(original), 'Reload must never regenerate previously mined ore');
+  assert.deepEqual(
+    reloaded.instance.asteroids.map((rock) => [rock.position, rock.rotation, rock.physics]),
+    original.instance.asteroids.map((rock) => [rock.position, rock.rotation, rock.physics]),
+    'Live asteroid positions, drift and spin must survive the field checkpoint'
+  );
 }
 
 const first = world.field(locations[0].id);

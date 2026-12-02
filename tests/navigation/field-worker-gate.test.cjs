@@ -95,7 +95,8 @@ const scan = {
   scanProgress: 0,
 };
 assert.equal(worker.advanceWorkerScan(scan, 2.5), false);
-assert.equal(scan.speed, 0);
+assert.equal(scan.speed, 20, 'scanning must preserve live velocity');
+assert.equal(scan.scanProgress, 0.5);
 assert.equal(worker.advanceWorkerScan(scan, 2.5), true);
 
 const steps = loadStandaloneTypeScriptModule(root, 'src/core/simulation-step.ts');
@@ -105,3 +106,38 @@ assert.equal(steps.boundedSimulationStep(1, steps.SECTOR_STEP_SECONDS), 0.25);
 assert.equal(steps.boundedSimulationStep(0.01, steps.COMBAT_STEP_SECONDS), 0.01);
 assert.equal(steps.boundedSimulationStep(-1, steps.COMBAT_STEP_SECONDS), 0);
 assert.equal(steps.boundedSimulationStep(NaN, steps.COMBAT_STEP_SECONDS), 0);
+
+const { moveFieldShip } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/navigation/field-ship-routing.ts'
+);
+const { fieldExitReached, FIELD_EXIT_RADIUS } = loadStandaloneTypeScriptModule(
+  root,
+  'src/core/local-space-exit.ts'
+);
+const exitShip = {
+  position: { x: 800, y: 500 },
+  velocity: { x: 0, y: 0 },
+  headingRadians: Math.PI,
+  get speed() {
+    return Math.hypot(this.velocity.x, this.velocity.y);
+  },
+};
+let exited = false;
+for (let frame = 0; frame < 2500 && !exited; frame++) {
+  exited = moveFieldShip(
+    exitShip,
+    gate,
+    100,
+    0.08,
+    [{ id: 'gate-rock', position: gate, radius: 10 }],
+    30,
+    { combatSpeed: 100, accelerationMetersPerSecond2: 30, turnRateRadiansPerSecond: 1.15 },
+    { left: 0, top: 0, right: 1200, bottom: 900 },
+    { radius: FIELD_EXIT_RADIUS }
+  );
+}
+assert(
+  exited && fieldExitReached(exitShip.position, gate),
+  'worker can depart via a reachable gate edge'
+);

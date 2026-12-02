@@ -99,6 +99,29 @@ integriert; Paar-/Phasenbesitz verhindert doppelte Kontakte und Schäden.
 - Kein Merge ohne ausdrückliche Freigabe und grüne erforderliche Prüfungen
   des tatsächlichen PR-Heads. Keine falsche Fertigmeldung.
 
+## Verbindliche Phasenentscheidung – 01.12.2026
+
+Nutzerentscheidung: Erst die gemeinsame Architektur vollständig umsetzen,
+dann den vereinheitlichten Branch einfrieren und unter identischen
+Ausgangsbedingungen gegen Main vergleichen. Kampfsimulation ist dynamisch;
+abweichende historische Gefechtsverläufe sind zulässig, wenn fachlich
+begründet. Keine parallelen Implementierungen zurückholen. Die
+Referenzhierarchie bleibt 1vs1 → FleetCombat → Kampagne. Echte Defekte
+und funktionale Regressionen bleiben zu beheben.
+
+Implementierungsabschluss und endgültige Abnahme sind getrennt. Nach
+geschlossenen Implementierungsarbeiten mit belegten zielgerichteten Tests
+zum nächsten Paket wechseln. Keine wiederholten generischen Paketaudits.
+Der abschließende Gesamt-Audit und Main-Vergleich finden einmal nach
+F01–F08 statt. Die bisherigen Checkboxen dokumentieren die endgültige
+Abnahme, nicht den Beginn des nächsten Pakets. Historische Replay-Hashes
+werden unverändert aufbewahrt. Nur im Architektur-PR #421 werden die
+exakten Hashabweichungen vorübergehend protokolliert statt als Fehler
+gewertet; alle übrigen Assertions einschließlich Determinismus,
+gültiger Physik, Bewegungsqualität und Missionsregressionen bleiben
+verbindlich. Standard-/Main-Tests sind weiterhin strikt. Vor Abschluss
+der Vergleichsphase die temporäre Ausnahme entfernen. Kein Merge vorher.
+
 ## Arbeitspakete und verbindliche Abnahme-Checkliste
 
 Die Paket-IDs sind stabil. Der Status steht je Paket in der Checkliste.
@@ -131,7 +154,7 @@ sind gelöscht oder nachweislich reine Daten-/UI-Adapter.
 
 ### F02 – Gemeinsame Flugsteuerung und Triebwerksphysik
 
-- [x] F02 Gemeinsame Flugsteuerung und Triebwerksphysik
+- [ ] F02 Gemeinsame Flugsteuerung und Triebwerksphysik
 
 Referenz: `src/systems/combat/combat-inertial-thrust.ts` (applyInertialThrust)
 und `strategic-combat-movement.ts` (performCombatThrust), #400.
@@ -161,7 +184,7 @@ Präzises Anfliegen ohne Positionssprünge; RCS-Anzeige folgt echter Bewegung.
 
 ### F03 – Kollisionsphysik und Hindernisklassifizierung
 
-- [x] F03 Gemeinsame Kontaktphysik und Hindernisklassifizierung
+- [ ] F03 Gemeinsame Kontaktphysik und Hindernisklassifizierung
 
 Nutzerziel: kleine Asteroiden und Wrackteile werden verdrängt, das Schiff
 verliert dabei nicht abrupt seine Fahrt; keine Routenumwege um kleine Trümmer.
@@ -238,7 +261,7 @@ Regressionstests geprüft.
 
 ### F04 – Gemeinsame Navigation
 
-- [x] F04 Gemeinsame Navigation und Hindernisvermeidung
+- [ ] F04 Gemeinsame Navigation und Hindernisvermeidung
 
 PvP `combat-asteroid-routing.ts` / `combat-route-steering.ts` als bevorzugte
 Grundlage für den schnellen Flankenversuch; vorhandene zivile Gittersuche in
@@ -309,7 +332,7 @@ zum 1,22-MB-JavaScript-Bundle. Kein Merge nach Main.
 
 ### F05 – Kampftaktik und Manöver
 
-- [x] F05 Kampfmanöver und Rammverhalten
+- [ ] F05 Kampfmanöver und Rammverhalten
 
 PvP #400 zuerst: Frontal-/Breitseitenangriff, Angriffspassagen, Distanzkampf,
 Flucht, Minen, Traktor, Entermanöver und Waffenwinkel erhalten.
@@ -364,7 +387,7 @@ dokumentiert. Keine neue zweite Komponenten- oder Crew-Berechnung.
 
 ### F07 – Ein autoritativer physischer Feldzustand
 
-- [x] F07 Gemeinsamer Feldzustand und einmaliger Tick
+- [ ] F07 Gemeinsamer Feldzustand und einmaliger Tick
 
 Kampf ist eine Auftrags-/Taktikänderung innerhalb eines Feldes, kein
 Wechsel in eine unabhängig simulierte physische Kopie. Bestehende native
@@ -423,6 +446,61 @@ Quellreferenz und Zielregel festlegen; vorhandene Features und bewusste
 Ausnahmen dokumentieren; Baseline-Replays/Tests sichern. Kein Implementieren
 auf bloßen Annahmen. Nach jedem Paket die ursprünglichen Implementierungen
 wirklich ersetzen/entfernen und sämtliche Aufrufer erneut prüfen.
+
+### Verbindliche Endabnahme und Chat-Übergabe (ab PR #421)
+
+Diese Regeln gelten für alle späteren Sitzungen und Folge-PRs derselben
+Architektur. Sie ergänzen die Paketkriterien und ersetzen keine Tests.
+Ein Chatwechsel ist kein Anlass, abgeschlossene Migrationen neu zu
+beginnen oder unvollständige Migrationen als fertig zu behandeln.
+
+1. **Vollständiges Inventar:** Vor weiterer Migration die tatsächlichen
+   produktiven Navigations-, Steuerungs-, Integrations- und Kontaktpfade
+   einschließlich aller Aufrufer und Zustands-Schreibstellen erfassen.
+   Für jeden Eintrag Datei/Funktion, Modus, Schiffstyp, kanonischen
+   Zielpfad, verbleibende Ausnahme, Status und Nachweis festhalten.
+   Auch Drohnen, zivile NPCs, Hintergrundfelder, parallele Gefechte und
+   Restore berücksichtigen. Keine unbelegte Vollständigkeitsbehauptung.
+2. **Implementierung statt Helper-Extraktion:** Die alten konkurrierenden
+   Steuerungs- und Physikpfade wirklich ablösen. Gemeinsame Mathematik
+   unter zwei selbständigen Reglern genügt nicht. Erlaubte Unterschiede
+   sind explizite Auftrags-, Taktik-, Ausrüstungs- und Gameplay-Policies;
+   keine andere physische Antwort bei identischen Eingaben. Jede
+   verbleibende Ausnahme begründen und mit einem Test absichern.
+3. **Ausführbare Architekturgrenzen:** Die vorhandenen AST-/Architekturtests
+   auf alle betroffenen Zustands-Schreibstellen, Routen-/Steuerungs- und
+   Kontaktzuständigkeiten ausweiten. Reine Stringsuche, Allowlist ohne
+   Begründung und bloße Unit-Tests zentraler Helper reichen nicht.
+   Ein neuer unabhängiger Moduspfad muss einen Testfehler auslösen.
+4. **Verhaltensabnahme:** Die Produktionspfade mit identischen Eingaben
+   über die vollständige Vergleichsmatrix prüfen. Historische Replays,
+   aktuelle Main-Regressionen, vollständige Arbeits-/Kampfabläufe,
+   Save/Load, Ressourcenbilanz und Performance nachweisen. Absichtliche
+   Verhaltensänderungen mit fachlicher Begründung ausweisen; keine
+   geänderten Sollwerte allein zur Beseitigung roter Tests.
+5. **Separater Gesamtaudit:** Nach der Implementierung einen eigenen
+   Review-Durchgang über Inventar, Quellcode, verbliebene Alternativpfade
+   und Testabdeckung durchführen. Jede Abweichung einem konkreten
+   Arbeitspunkt zuordnen. Dieser Gesamtaudit erfolgt nach F01–F08; erst
+   danach und mit grünen erforderlichen Prüfungen des finalen PR-Stands
+   erfolgt die endgültige Abnahme. Er blockiert nicht den Wechsel zum
+   nächsten Implementierungspaket.
+6. **Dauerhafter Abschlussnachweis:** Status unterscheiden:
+   offen, implementiert (unverifiziert), integriert, verifiziert,
+   abgenommen. Die sechs Nachweisschlüssel unten bleiben verpflichtend;
+   zusätzlich muss die vollständige Inventarliste für das Paket geschlossen
+   sein. Historische CI-Nachweise sind keine Abnahme eines veränderten Pfads.
+   Ein Paket nur bei konkretem neuem Codebefund, Regression oder geänderter
+   Anforderung erneut öffnen; Anlass, betroffenen Pfad und fehlenden
+   Nachweis festhalten. Keine erneute Grundsatzmigration ohne Befund.
+
+Bei jeder Übergabe im Arbeitslog aktualisieren: Branch/Commit, Main-Basis,
+letzte tatsächlich ausgeführte CI mit Ergebnis, noch offene Implementierung,
+noch offene Abnahme, erlaubte Ausnahmen, Blocker und nächster konkreter
+Arbeitsschritt. Alte Nachweise bleiben historisch; der aktuelle Status hat
+Vorrang. Keine fachfremden Erweiterungen, keine Wiederholung bereits
+nachweislich erledigter Arbeit, keine Fertigmeldung bei fehlendem Nachweis.
+Der Nutzer muss die Architekturvorgaben nicht erneut formulieren.
 
 ### Drei unabhängige Nachweise
 
@@ -1140,3 +1218,1160 @@ Treffer zulässt; die Waffensteuerung dreht das Schiff dafür nicht zum Gegner.
 Asteroiden-/Wrackwürfe bleiben auf den bestehenden industriellen
 Traktor-Rollencheck beschränkt und setzen weiterhin vollständig abgesenkte
 Schilde voraus. Es gibt keinen Schild-Absenkbefehl für den Wurf.
+
+#### Wiederaufnahme F02–F04, 2026-11-30: Kreisflug und Großkörperkontakte
+
+Basis `eb305511` (Main nach #418), Branch
+`fix/shared-field-route-following-and-contacts`. Der Fix vom 29.11. aus
+`d8b102e0` wird wiederverwendet: Der lokale Autopilot besitzt die gemeinsame
+zivile Routenbewegung; `moveFieldShip` delegiert nach seiner Auftrags- und
+Verkehrsentscheidung an diesen Pfad. Combat verwendet dieselbe
+Wegpunktfortschrittsgeometrie und den gemeinsamen Punktplaner mit begrenztem
+Suchbudget. Der bisherige Patrol-Algorithmus verbleibt als Suchverfahren im
+gemeinsamen Planer, nicht als separater Drohnen-Flugregler. Der zusätzliche
+Drohnen-Segmentcheck ist entfernt. Mining, Bergung, Piraten und Drohnen
+übergeben über denselben Adapter physischen Radius und Drift; fehlende
+Geschwindigkeit bedeutet ein stationäres Hindernis. Drohnen-Festkörperkontakte
+verwenden die vorhandene Schild-Asteroiden-Auflösung; die Rückprallregel
+für routenblockierende Körper nutzt 0,10 ohne zusätzlichen Energiebonus.
+Kleine nichtblockierende Trümmer behalten ihre bisherigen Parameter.
+Kampf-Taktik, Crew-Erkennung und Schiffspaar-Autorität bleiben erhalten.
+
+Neue Verhaltensassertionen prüfen statische und driftende Hindernisse,
+durchgängige NPC-Wegpunktfolge und gleiche Impulse an massiven Asteroiden.
+Die vollständige Verhaltensparität aller Karten, historischer Replay,
+Formatierung, Lint, Typecheck, Persistenz-/Dependency-Gates und Build sind
+noch nicht geprüft: In dieser Sitzung ist kein lokaler Git-Checkout
+verfügbar. Dieser Stand ist ein unverified Implementierungsentwurf, keine
+erneute Abnahme der Pakete. Keine Änderung an Main; kein Merge ohne Freigabe.
+
+#### Erweiterter Auftragsaudit, 2026-11-30, PR #421
+
+Mining-/Scan-Anflug und Bergung delegieren die Arbeitszielkandidaten an
+`planWorkApproachRoute` in der bestehenden Navigation. Jeder Kandidat nutzt
+`planPointRoute`; der Zielasteroid bleibt ein physisches Hindernis. Ein
+unerreichbarer Arbeitsort liefert keine Route statt eines ungeprüften
+Direktkurses. Leere Routen sind keine Ankunft; der Autopilot bremst. Mining
+prüft den Arbeitsabstand zum driftenden Ziel im bestehenden 0,65-s-Review;
+Bergung behält den letzten Anflugwinkel statt die Schiffsposition als
+wechselnde Referenz zu nutzen. Der Spieler-Kontakt verwendet den autoritativen
+Geschwindigkeitsvektor statt einer Kopie. Bestehende NPC-Checkpoint-Felder
+bleiben unverändert.
+
+Der Audit zeigt weitere offene Pfade: Piraten besitzen vor Combat eine
+eigene Zielhalte-Toleranz und eine direkte Positionskorrektur
+(`resolvePirateCollisions`); Drohnen-Verfolgung, NPC-Bergung und Combat
+verwenden unterschiedliche Zielrefresh-Toleranzen. Diese müssen noch
+fachlich auf gemeinsame Auftrags-/Fortschrittslogik migriert und gegen
+bewegte Ziele, Abfangkurs, Flucht, Rammen sowie FleetCombat getestet werden.
+Nicht als vollständige Vereinheitlichung abgenommen.
+
+Erster CI-Head `5d373c9e`: Quality Gate 46515984208 scheiterte bei
+Prettier (drei Dateien); Browser-Smoke 46515984351 scheiterte beim Build
+an TS2300, doppelter Import von `solidFieldRockObstacles` im Piratenservice.
+Der doppelte Import wurde entfernt und die drei gemeldeten Formatstellen
+wurden angepasst, jedoch noch nicht mit Prettier lokal verifiziert.
+Neue Tests: unerreichbarer Arbeitsort und Bremsen ohne falsche Ankunft.
+Kein lokal ausgeführter Test, kein bestätigter Build, kein Merge.
+
+#### Gemeinsame Routenverfolgung und Ausflug, 2026-11-30, PR #421
+
+Die bisherige Kampf-Sonderregel verhinderte Routenerneuerung während der
+Flucht. `combatRouteHeading` delegiert jetzt die Routenbindung und
+Wegpunktfortschritte an `fieldRouteTarget`. Der bestehende Combat-Zustand
+ist nur ein Datenadapter; keine eigene Flankensuche oder feste
+Refresh-Schwelle. Alle Punktplaneraufrufe verwenden die gleiche Sequenz
+Flankenversuch, begrenzter Sichtgraph, Gittersuche. Patrouillen- und
+Grid-Parameter bleiben vorerst API-kompatibel ohne Auswahl einer anderen
+Suchphysik. Ausflug ist ein Zielbereich um den unveränderten sichtbaren
+Marker; der gemeinsame Router sucht bei blockierter Mitte erreichbare
+Punkte innerhalb der 90-m-Ankunftszone. Unpassierbare Routen beauftragen
+Bremsen statt Durchflug. Die taktische Deckung und der separate
+Pursuer-Ausweichvektor überschreiben den Fluchtweg nicht mehr;
+Verfolger und übrige Flottenschiffe sind lebende Hindernisse mit
+Geschwindigkeit. Ein ausgefallener Traktor blockiert den Ausflug nicht.
+Die gemeinsame Schwelle für bewegte Ziele beträgt 12 m; wenn möglich
+bleibt der gültige Zwischenweg erhalten und nur das Ende wird aktualisiert.
+Piraten und Drohnen übergeben ihr tatsächliches Ziel statt einer separaten
+70-m-Haltepolicy. Die Überlappungs-Abfahrt nutzt dieselbe monotone
+Kreisgeometrie in Sichtgraph, Verkehr und Routenrevalidierung.
+
+Mining-NPCs und freie Piraten nutzen jetzt die gemeinsame physische
+Schildauflösung für große Körper und Trümmer; ihre separate feste
+Positionskorrektur wurde entfernt. Piraten behalten beim Schiffskontakt
+den erhaltenen Gegenimpuls. Bergung verwendet den autoritativen XY-Vektor
+bei der Schildauflösung. Feste Distress-Objekte, Paarbesitz, Waffenhaltung,
+Rammabsicht und Traktor-/Ausfallregeln bleiben fachliche Eingaben.
+
+Neue Regressionen prüfen die Reparatur einer Fluchtroute nach
+Hinderniswechsel, erreichbare Randpunkte eines blockierten Gates,
+identische Regionrouten bei identischen Geometrie-/Zeitschrittparametern,
+echte FleetCombat-Ausflugvollendung und ausgefallenen Traktor.
+Bestehende Vollfeld-Fluchttests prüfen sechs Seeds in Asteroiden- und
+Wrackkarten. Alle Prüfungen stehen noch aus; lokaler Checkout scheitert
+weiterhin an DNS. Vollständige Abnahme erfordert zusätzlich den
+historischen Combat-Replay, Crew-/Taktiktests, echte Kampagnenanflüge und
+Flotten-/PvP-Szenarien je Schiffsklasse sowie Performance-Prüfung dichter
+Felder. Player- und NPC-Routenverwaltung sowie taktische Thrust-Policies
+sind noch nicht als vollständig identisch nachgewiesen. Kein Merge.
+
+#### Gemeinsamer Schub, Paarimpuls und Routenrecovery, 2026-12-01, PR #421
+
+Combat und lokaler Autopilot delegieren Heading-Drosselung und RCS an
+`applySteeredShipThrust`; Beschleunigung, Boost und Trägheit verbleiben im
+bestehenden Integrator. Basis sind die Combat-Schubregeln; zivile Stopps,
+Waffenhaltung und Arbeitsaufträge bleiben fachliche Eingaben. Paarimpulse
+und orientierte Hüll-/Schildgeometrie verwenden gemeinsame Kernfunktionen.
+Die historische Combat-Hüllkontaktgrenze für Rammen bleibt erhalten;
+Schildkontakt und Hüllkontakt sind weiterhin unterschiedliche Kontaktformen,
+nicht als identische Kontaktgrenze abgenommen. Freie Drohnenpaare nutzen
+Live-Posen statt kopierter Piratenkörper; statische Hindernisse bleiben
+statische Kontakte. Combat, Feldschiffe und zivile Routenreparatur verwenden
+`field-route-lifecycle.ts`. Die Wiederholungssperre bei fehlendem Pfad ist
+flüchtig. Ein Spielerziel bleibt auch ohne Route erhalten; erkannter
+Festkörperkontakt löst eine neue Planung aus. Arbeiter und Combat verwenden
+denselben 90-m-Ausflugsbereich; der sichtbare Ausgang bleibt unverändert.
+
+Neue Regressionen: katalogisierte Spieler-, Mk4-, Piraten- und Drohnenhüllen
+mit identischen Bewegungsparametern, reziproker Live-Drohnenkontakt,
+Routenwiederholung und blockierter ziviler Ausgang. F02/F03/F04/F05/F07 sind
+für diese Änderung erneut offen: lokale Ausführung und aktueller CI-Nachweis
+fehlen. Historische Nachweise oben sind keine Abnahme dieses Commits.
+Insbesondere bleiben historische Replay-, vollständige Szenario-, Crew-,
+System-, Save/Load- und Dichte-/Performance-Tests erforderlich. Keine
+Änderung der Save-Version. Kein Merge.
+
+### PR #421 – Integration nach #417, 01.12.2026
+
+Main `f66e26fa` wurde mit beiden Rechts-/Bergungsänderungen übernommen. Der
+CI-Stand `78de0d7d` bestand Format, Lint, Typecheck, Architektur, Persistenz
+und Browser-Restart, aber nur 404/420 Projekttests. Die fehlgeschlagenen
+Mining-/Verkehrsregressionen zeigen unter anderem einen Widerspruch zwischen
+48-m-Arbeitsabstand und 65-m-Reisemarge sowie nicht weitergereichte registrierte
+Feldgrenzen. Die Reparatur begrenzt die Anfahrt auf die Arbeitsmarge, erhält
+solide Körper und verwendet die registrierten Grenzen im gemeinsamen Autopilot.
+Die historische Cover-Priorität bleibt erhalten; reine Combat-Telemetrie wird
+nicht als neue physische Steuerung in den Replay eingeführt. Veraltete
+Quelltextwachen werden auf den tatsächlichen gemeinsamen Pfad umgestellt;
+die alten Replay-Hashes und dynamischen Erfolgskriterien bleiben unverändert.
+Die erneute Abnahme aller Modi steht aus.
+
+### Verbindlicher Übergabestand nach #419, 01.12.2026
+
+Geprüfter Funktionsstand: `9c05c63d`, Main `7f6de50e`.
+#417 und #419 sind übernommen. Quality Gate Run `46726869734`:
+Prettier, Lint, TypeScript, Abhängigkeits- und Persistenzprüfung bestanden;
+414/420 Projekttests bestanden. Career Browser Restart Run
+`46726869558` bestanden. Wirtschaftssmoke und Quality-Gate-Build wurden
+wegen der Testfehler nicht ausgeführt. Die sechs konkreten offenen Befunde
+sind Breitseitensteuerung bei Hindernissen, historischer Combined-Battle-
+Replay, Hintergrund-Mining, Multifield-Restore-Parität, zu großes
+`npc-local-mining-service.ts` und Wiederaufnahme der Bergung nach Combat.
+
+F02, F03, F04, F05 und F07 bleiben offen. F08 hat historische Abnahme,
+aber die aktuellen Mining-/Bergungsregressionen verhindern eine aktuelle
+Abnahme dieser betroffenen Pfade. F01/F06 sind historisch abgenommen;
+die aktuelle Gesamtparität ist damit nicht automatisch belegt.
+Die vollständige Produktionspfad-Inventur und der separate Endaudit
+nach obigem Vertrag stehen aus. Keine neue Gesamtfreigabe. Die temporäre
+CI-Diagnose muss vor dem finalen Stand entfernt werden. Lokaler Checkout
+und lokale Testausführung sind weiterhin nicht verfügbar.
+
+Nächster konkreter Schritt: die sechs tatsächlichen Fehlbefunde anhand
+der CI-Logs beheben und dann die noch offenen Implementierungspfade anhand
+des kumulativen Inventars abschließen. Keine erneute pauschale Migration
+bereits nachweislich gemeinsamer Module. Keine Änderung der Save-Version.
+
+### F02 – Arbeitspositionsregler, 01.12.2026
+
+Ausgangsstand `f988b3dd`. CI `46732185675` scheiterte am zusätzlichen
+Leerabsatz in dieser Dokumentation; Diagnose bestätigte die vier bekannten
+Laufzeitregressionen. Der Bergungs-Trace zeigt konkret: Abstand zum
+driftenden Wrack steigt von 123 auf 131 m (Wrackdrift rund 3,43 m/s,
+Fallback-Regler 0,48 m/s²). Der Fortschritt pausiert außerhalb der Reichweite.
+
+Kumulatives F02-Inventar, erster Quellcode-Durchgang:
+
+| Produktionspfad                                             | Aufrufer / Rolle                                       | Status / verbleibende Arbeit                                                                                    |
+| ----------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `ship-flight-physics.ts`                                    | alle Hüllen                                            | gemeinsame Integration und Drehung; erhalten                                                                    |
+| `combat-inertial-thrust.ts`, `strategic-combat-movement.ts` | PvP, Fleet, Kampagne                                   | gemeinsamer Schub; Taktik, Boost, Traktor und Ausfall als Eingaben; Telemetrie-Sonderpfad noch prüfen           |
+| `local-space-autopilot.ts`                                  | Spieler, Feldarbeiter                                  | gemeinsamer Vorwärtsschub; Rückwärtskorrektur, Ziel-Snap, Traffic-Rollback und Stop-Reset noch prüfen           |
+| `field-ship-routing.ts`                                     | Miner, Berger, Frachter, Piraten, Patrouillen, Drohnen | delegiert an Autopilot; Routen-/Gate-Recovery F04                                                               |
+| `local-space-station-keeping.ts`                            | Idle, alle Arbeitsregler                               | gemeinsamer Regler; relative Sollgeschwindigkeit inklusive Drift, begrenzte Beschleunigung                      |
+| `local-space-mining-formation.ts`                           | Spieler-Mining                                         | eigener Geschwindigkeitsregler entfernt; Zieloffset und Trümmerausweichziel bleiben Auftragsentscheidung        |
+| `npc-mining-targets.ts`                                     | NPC-Miner, auch Hintergrund                            | eigener radialer Geschwindigkeitsregler entfernt; Arbeitsreichweite/Phasen bleiben Policy                       |
+| `salvage-work-navigation.ts`                                | Spieler- und NPC-Berger                                | gemeinsamer Positionshalter inklusive Wrackdrift; Fallback-Beschleunigung der Arbeit auf 30 m/s² vor RCS-Faktor |
+| `npc-sector-combat-movement.ts`                             | globale Sternkarte                                     | nutzt Core; globale Navigation außerhalb F02                                                                    |
+| `distress-tow-physics.ts`                                   | geschlepptes Wrack                                     | Kraft-/Constraint-Integration, kein gesteuertes Schiff; F03/F08 prüfen                                          |
+
+Historische Arbeitskorrekturgrenzen bleiben explizite Eingaben:
+Spieler-Mining 5,7 m/s, NPC-Mining 16 m/s, Bergung 8 m/s und Idle
+0,8 m/s (relative Korrektur, nicht Driftgeschwindigkeit). Die
+Längs-/Queranzeigen des Positionshalters folgen der tatsächlichen
+Geschwindigkeitsänderung. Keine neue Integration oder Save-State-Felder.
+Noch offen: Arbeitsparameter bei identischen Aufträgen und Ausrüstung
+fachlich abgleichen; vollständiger Aufrufer- und Schreibstellen-Audit,
+insbesondere Reset/Übergang/Restore und Power-Ausfall.
+
+Der AST-Guard verlangt echte Aufrufe des Positionshalters in Mining/Salvage
+und verbietet dort direkte alternative Velocity-Commands. Ein dynamischer
+Test prüft Driftverfolgung, begrenzte Beschleunigung und Nullschub bei
+übereinstimmender Geschwindigkeit. Bestehende Bergungs-/Mining-/Save-Tests
+bleiben unverändert. Implementiert, unverifiziert; lokaler Checkout fehlt.
+F02 bleibt offen.
+
+Fortsetzung F02, Stand `2495311e`: CI-Diagnose `46734194073` bestätigt
+die Korrektur des bisherigen Bergungsfehlers:
+`tests/salvage/salvage-local-space-loop.test.cjs` besteht einschließlich
+Kampfrückkehr und Wiederaufnahme der Ressourcengewinnung. NPC-Mining,
+Trümmerkontakte und Verkehrs-Stresstest bestehen ebenfalls im gezielten
+Diagnoselauf. Die gemeldete Tabellenformatierung wurde anhand des
+tatsächlichen Prettier-Patches korrigiert.
+
+Zusätzlicher konkreter F02-Schreibstellenbefund:
+`npc-worker-primitives.ts/advanceWorkerScan` setzte beim Miner nach
+jedem physischen Positionshaltungsschritt die Geschwindigkeit auf null.
+Bergung besaß dafür eine Sonderoption. Beide Aufrufer verwenden jetzt
+dieselbe rein fachliche Scanfortschrittsfunktion ohne Velocity-Schreibzugriff;
+auch der redundante Reset beim Mining-Anflugende entfällt. Scanzeit,
+Ressourcen und Ereignisse bleiben unverändert. Der neue Test schützt den
+Live-Vektor. Vollständige F02-Abnahme weiterhin ausstehend; keine Freigabe.
+
+### F02 – Stop, Rückwärtsfahrt und physische Zielankunft
+
+Fortsetzung ab `f10d2a98`. Quality Gate `46734702688` erreichte
+414/420 Tests; Browser-Restart bestand. Neu aufgetretene Befunde:
+Mining-Formationsanzeige und Field-Worker-Gate. Bergungsfortsetzung und
+Modulgrößenprüfung bestehen wieder. Bestehende Replay-, Hintergrund-Mining-
+und Restore-Befunde bleiben offen.
+
+Rückwärtskorrektur delegiert an den gemeinsamen Schubregler mit expliziter
+Translationsstärke. Leere Routen, blockierte Schritte, Zielausrichtung und
+Idle in Bergung verwenden den gemeinsamen Bremsbefehl. Auftragswechsel
+löschen nicht mehr den Geschwindigkeitsvektor. Der Verkehrspfad prüft einen
+isolierten Integrationsvorschlag vor dem Commit; bei Verwerfen wird genau
+ein begrenzter Bremsbefehl integriert. Unvermeidbare Kontakte bleiben
+Aufgabe des Kontaktlösers. Zielankunft ist eine physische Toleranz (0,5 m,
+0,1 m/s), kein Positions-Snap. Mining richtet erst im Folgetick aus statt
+im Ankunftstick nochmals zu integrieren. Der AST-Guard und der dynamische
+Routentest prüfen diese Regeln. Implementiert, unverifiziert; F02 bleibt
+offen. Keine neue persistierte Variable.
+
+### F02 – physische Ausfallautorität
+
+Ausgangsstand `11a94af1`: noch kein CI-Lauf für diesen Commit; letzter
+ausgewerteter Stand `f10d2a98`, Quality Gate `46734702688` (414/420).
+Die bestehende Combat-Zuständigkeit für Subsysteme und Brownouts bleibt
+erhalten. `combatFlightAuthority` bildet daraus den gemeinsamen physischen
+Befehlsparameter. Haupttriebwerksausfall erlaubt weiterhin RCS-Drehung,
+aber keine Translation durch Schub; totaler Energieausfall sperrt beide.
+Der Core besitzt genau einen unpowered Driftpfad. Autopilot (vorwärts,
+rückwärts, Stop, Zielausrichtung) und Arbeitspositionierung akzeptieren
+dieselbe explizite Autorität über das Flugprofil. Gesundes Kampfverhalten
+und die historischen Replay-Sollwerte bleiben unverändert.
+
+Der neue Produktionspfad-Vergleich führt denselben beschädigten Hull
+durch Combat-Thrust und Autopilot, einschließlich Drehung bei fehlendem
+Haupttriebwerk, vollständigem Energieausfall, Position, Geschwindigkeit
+und Schubindikatoren. Der Core-Test prüft Ausfall beim Bremsen. Der
+Verkehrs-Commit erhält die existierenden Vektorobjekte für Live-Kontakte.
+Die unbenutzte Idle-Adapter-Eingabe wurde entfernt.
+
+Wichtig: Zivile Kampagnenobjekte besitzen bisher keine fortdauernde
+Engine-HP-/Brownout-Quelle. Der Rückkehrvertrag überträgt Pose, Hülle
+und Schild, nicht Subsysteme. Die gemeinsame physische Antwort ist
+implementiert; eine neue dauerhafte zivile Ausfallmechanik wäre eine
+eigene fachliche Zustands-/Reparaturentscheidung mit Save-Owner.
+Sie wird hier nicht stillschweigend eingeführt. Kein neuer Save-State.
+F02 noch nicht abgenommen: volle Produktionspfad-Matrix, historische
+Replays und finaler Schreibstellen-Audit fehlen; lokaler Checkout fehlt.
+
+### F02 – identische Mining-Arbeitssteuerung
+
+Fortsetzung ab `5fd0bd09`. Der NPC-Miner ruft jetzt die vorhandene
+`advanceMiningFormation` des Spielers direkt auf. Eigene Turn-/Schubwerte
+(16 m/s, Vollschub) sind entfernt; relative Korrekturgrenze entspricht
+der bisherigen Spielerformation (5,7 m/s, RCS-Faktor 0,4, Drehfaktor 0,35).
+Die konkrete Arbeitsposition und der Abbruch außerhalb der Arbeitsreichweite
+bleiben Auftragspolitik. Beide Pfade berücksichtigen die tatsächliche
+Schildgeometrie, Drift und anfliegende Trümmer. Fallback-Beschleunigung 30
+m/s² für beide; reale Hüllen-/Crew-/Drive-Werte haben weiterhin Vorrang.
+Die getrennte Rückrechnung der Arbeits-/Stop-Anzeige entfällt durch
+`recordShipAcceleration` im Core; Gegen- und Querschub beim Bremsen
+entsprechen jetzt der tatsächlichen Geschwindigkeitsänderung.
+
+Die zwei zuletzt belegten veralteten Testverträge werden auf die neue
+physische Zuständigkeit aktualisiert (Mining-Formation und Scan-Reset).
+Der Produktionspfad-Test vergleicht Spieler- und NPC-Mining bei identischem
+Hull, Offset, Drift, Feldgrenzen und Leistung in beiden Richtungen,
+einschließlich Geschwindigkeit und Schub; Gate-Test fordert unveränderte
+Scanzeit und erhaltenen Geschwindigkeitsvektor. Kein historischer
+Replay-Hash verändert. Der alte Mining-Anfahrtsfehler liegt laut Trace
+noch vor der Arbeitsphase und wird in F04 separat abgearbeitet.
+Der Abschluss-Audit und die neue CI fehlen weiterhin. Kein Save-Schema
+verändert. F02 bleibt offen.
+
+### CI-Fehlerbehebung, PR #421, 01.12.2026
+
+Der exakte Prettier-Patch aus Run `46739182074` wurde als `7ac1079c`
+übernommen; Prettier, ESLint, Typecheck, Abhängigkeits- und Persistenzprüfung
+bestanden auf Run `46741077225` vor der funktionalen Korrektur. Bewegte
+Asteroiden sind keine Verkehrsteilnehmer mit Vorfahrt; sie bleiben in der
+Geometrie und den physischen Kontaktprüfungen enthalten. Eine blockierte
+Kampfroute ist ein Bremsbefehl und keine gültige Zielausrichtung; bei nahen
+Hindernissen bleibt die Ausnahme für ausgerichtete Frontwaffen erhalten,
+aber nicht für die Breitseite. Der bestehende Feldcheckpoint erfasst jetzt
+auch die durch Kontakte veränderte Asteroidenpose inklusive Drift und Spin.
+Keine Änderung der Save-Version. Die bestehenden Replay-Sollwerte und
+Verhaltenstests bleiben erhalten. Die funktionalen Korrekturen sind bis zum
+neuen CI-Nachweis unverifiziert; F02/F03/F04/F05/F07 bleiben offen.
+
+Fortsetzung: Run `46742037191` bestätigt Breitseitenpriorität und
+Multifield-Restore; der Miner steht 11,3 m vor dem Sollpunkt. Die
+Anfahrt darf bei physisch erreichter Arbeitsreichweite und kleiner
+Relativgeschwindigkeit in den gemeinsamen Arbeitsregler übergehen,
+ohne Positions-/Velocity-Snap. Die Konstruktor-Komplexität wird durch
+eine extrahierte Drohneninitialisierung gesenkt. Die veraltete
+Quelltextprüfung zur Waffenhaltung prüft nun dynamisch die Frontwaffen-,
+Breitseiten- und Blockierungsregeln. Der historische Replay divergiert
+zuerst in Tick 16 ausschließlich in der Angreifer-Bewegung. Temporäre
+Diagnostik vergleicht alle drei Seeds inklusive interner Routen und
+Kandidaten-Digests; die eigentlichen historischen Sollwerte bleiben
+bis zum geprüften Nachweis unverändert. Kein Merge, F02 bleibt offen.
+
+### F02 – Flugprofil, Befehlsmodifikatoren und Telemetrie
+
+Ausgangsstand `d372f8dd`: Quality Gate `46742990442`, 414/420;
+Prettier, Lint, Typecheck, Architektur und Browser-Restart bestanden.
+Konkrete Befunde: zivile NPC-Profile ignorierten die bisherige
+Kampf-Pilotenfertigkeit; Drohnenpatrouillen verwendeten eigene Festwerte.
+Steered-Thrust hatte einen Combat-Telemetrie-Bypass; normaler Speedcap
+war 100 % zivil und 105 % Combat. Idle-Störungen überschrieben den
+Velocity-Vektor bei Mount und während der Stationshaltung.
+
+Korrekturen: gemeinsame NPC-Profilauflösung einschließlich vorhandener
+Fertigkeit und Ausrüstung, GC-87-Flugprofil aus echter Definition und
+Operator (Default bei Standalone-Tests). Gemeinsame Boost-/Traktor-
+Befehlsmodifikatoren und 105-%-Cap gemäß historischer PvP-Referenz im
+Core. Energieverbrauch, Aufladung und Rampe sind zustandslose Funktionen
+über dem vorhandenen Boost-Owner; Combat liefert weiterhin seine
+taktische Aktivierung. Der zivile Autopilot akzeptiert explizite
+transiente Maneuver-Befehle, Terminalbremsen/Rückwärtsfahrt deaktivieren
+Boost. Kein neuer persistenter ziviler Boost-Tank oder automatischer
+Boost-Auftrag. Tatsächlich gelieferte Beschleunigung wird im Core vor
+Kontakt-/Grenzkorrektur als Längs-/Querschub erfasst, kein Combat-Opt-out
+und keine redundante Stop-/Arbeitsregler-Telemetrie. Idle-Störungen
+liefern Sollgeschwindigkeit an denselben Regler; kein Velocity-Reset
+beim Mount. Mining-/Salvage-Kampfübergabe übernimmt Längsschub ebenfalls.
+
+Tests ergänzen NPC-Profilparität, Boost-/Traktorparität in den echten
+Adaptern, Schub und Überspeed sowie Idle-Mount/Ausfall. Die vollständigen
+historischen Snapshot-Hashes können sich durch korrekte Telemetrie
+ändern; keine Sollwertänderung ohne gesonderten Verlaufvergleich.
+Noch offen: zivile Boost-Aktivierungs-/Persistenzpolitik (kein bisheriger
+Owner), vollständige Renderer-/Übergabeprüfung, weitere Schreibstellen,
+alle Produktionspfade und neue CI. F02 bleibt offen.
+
+Fortsetzung: alle lokalen Mining-/Salvage-Spieler- und NPC-Views reichen
+die vorhandenen physischen Manöverwerte durch; Feld- und Fleet-/Duel-
+Renderer nutzen dieselbe Exhaust-/RCS-Funktion und dieselben Hardpoints.
+Geschwindigkeitsabhängige Ersatzberechnungen und auftragsspezifische
+Mindestglows entfallen. Unverifizierte UI-Werte werden als Nullschub
+dargestellt. Kein zusätzlicher persistierter Zustand. Ein Regressionstest
+prüft explizit Vorwärts-, Gegen- und Seitenschub statt Bewegungsgeschwindigkeit.
+
+CI `46746286924`: neuer Flug-/Boost-/NPC-Paritätsvergleich, Shared-Commands,
+Miner-Hintergrundbetrieb, Multifield-Reload und Browser-Smoke bestanden.
+Prettier-Patch übernommen; drei Komplexitätsverletzungen durch gemeinsame
+View-/Command-Parameterauflösung beseitigt. Veraltete Idle-Quelltextprüfung
+auf den realen gemeinsamen Regler umgestellt; dynamischer Test prüft die
+wiederkehrende, beschleunigungsbegrenzte Störung. Replay-Sollwerte bleiben
+unverändert: Tick 0 divergiert in der absichtlich korrigierten Telemetrie,
+Routingabweichungen sind gesondert zu prüfen. Neue CI ausstehend.
+
+### F03 – Nachaudit 01.12.2026
+
+Konkrete Abweichungen: GC-87-Feldmasse war Kreisfläche des Schildes statt
+derselben Rumpfellipse wie Combat; rotierende Kontaktpunkte wurden zwar
+zur Impact-Erkennung, aber nicht vollständig zur Impulsberechnung benutzt;
+Asteroid-Paare hatten noch getrennte Impuls-/Trennungsformeln. Salvage-
+Sections ohne Wreck-Wrapper wurden als leichte Teile klassifiziert,
+Spin-Z ging bei Cache-Neuaufbau/Combat-Rückkehr verloren. Combat hielt
+Legacy-Winkelgeschwindigkeit und Navigationsproxy bei Kontakt nicht synchron.
+
+Korrekturen: gleicher Core-Impuls mit optionaler relativer
+Kontaktpunktgeschwindigkeit und rotatorischem Inversmassenterm; beide
+rotierenden Körper erhalten Drehimpuls vor räumlicher Trennung, auch
+Asteroid-Paare verwenden den gemeinsamen Trennungs-/Impulskern. GC-87
+verwendet den kanonischen Rumpfmassenwert. Salvage übernimmt lokale
+Masse, Trägheit, Kontaktkontur und Hindernisklassifizierung beim
+Combat-Beitritt; Spin-Z wird am vorhandenen Owner publiziert. Dieselbe
+Combat-Publikation für Bewegung/Kontakt aktualisiert auch Blocker und
+Legacy-Spin. Regressionen prüfen die Masse, Oberflächengeschwindigkeit
+und Section-Spin beim Wiederaufbau/Combat-Return. Keine Änderung der
+historischen Replay-Referenzen. Offen bleiben Schild-/Hüllenauswahl in
+allen Produktionspfaden, feste Hindernisse, Distress-Gegenimpuls,
+Kontakt-Claims für Kettenkontakte und vollständige CI. F03 bleibt offen.
+
+Weiterer F03-Korrekturblock: gemischte Feld-/Combat-Kontakte verwenden
+ebenfalls dieselbe GC-87-Rumpfmasse. Feste Hindernisse stoppen die
+normale Geschwindigkeitskomponente über den gemeinsamen Impulskern,
+Tangentialbewegung bleibt erhalten. Distress-Rammen übernimmt jetzt
+tatsächliche Player-Pose/Velocity/Masse und wendet den reziproken
+Paarimpuls auch während des reinen Effekt-Cooldowns an. Der Havarist
+behält seine vorhandene Kreis-Massenapproximation (keine gespeicherte
+ShipDefinition im Event-Wreck). Player-Rock-Kontakte in Mining,
+Salvage und Combat wählen bei leerem Schild dieselbe Rumpfkontur; die
+Masse bleibt unabhängig von der aktuellen Schildladung. Separater
+Test für Legacy-Sections und ungeschützten Rockkontakt. Offen bleiben
+die vollständige Schiff-Schiff-/Bystander-Geometrie-/Schildzustands-
+Parität und Kontakt-Claims über alle Modi, historische Replays, CI.
+
+Zwischendiagnostik `46747704249`: die drei F02-Komplexitätsfehler und
+der Idle-Regressionscheck sind nicht mehr fehlgeschlagen. Die zwei
+historischen Replay-Assertions bleiben offen. Neuer F03-Komplexitätsfehler
+in der Salvage-Rückgabe: gemeinsame Reconcile-Funktion für alle drei
+vorhandenen Body-Owner statt dreier Schleifen. Exakter CI-Formatpatch
+übernommen. Vollständige Abnahme des neuen Heads steht aus.
+
+Weiterer F03-Schritt: aktive Schild-/Rumpfellipse und Paartrennung
+(0,01 m, historischer Combat-Wert) aus dem gemeinsamen Core für freie,
+native und gemischte Schiffspaare. Registered ShipDefinition ist auch
+im Combat-Geometry-Fallback maßgeblich; Name nur für alte Fixtures.
+Spieler-Schildstatus wird aus dem bestehenden Systems-Owner an
+Mining-/Salvage-/Pirate-/Live-Registry-Kontakte weitergegeben, kein
+neuer persistierter Zustand. Freie NPCs behalten die bisherige volle
+Schildannahme (kein ziviler Schild-HP-Owner). Paritätsregression prüft
+Pose/Velocity bei identischen Paaren mit aktivem und leerem Schild.
+Historische Ramm-Schadensformel unverändert; aktiver Kontakt statt
+unsichtbarer Rumpfgrenze. Vollständige Ramm-/Replay-/Claims-Prüfung
+und CI weiterhin offen.
+
+CI `46749066556` am Head `c2574016`: Prettier meldete sieben
+Dateien; exakter generierter Patch übernommen. Temporäre Diagnose
+meldet keine Lint-/Typecheck-Fehler; die zwei historischen Replay-
+Assertions bleiben rot. Die gezielten bisherigen Tests ersetzen keine
+Vollabnahme. F03-Tests sind jetzt zusätzlich explizit in der temporären
+Fehlerdiagnostik enthalten, damit neue Kontaktregressionen auch bei
+frühen Gate-Fehlern sichtbar werden. Keine Referenz-Hashes geändert.
+
+### F03 – Mehrfachkontakte / Zuständigkeit
+
+Der Produktionspfad ruft nach Thrust (auch bei Energieausfall) und nach
+Schiff-/Bystander-Separation den Rock-Solver auf. Die zweite Phase ist
+für Kettenkontakte notwendig. Beide Phasen nutzen nun dieselbe
+Asteroid-Impact-Claim pro Ship/Rock-Paar und Substep. Native Fleet
+verwendet denselben Claim für alle Dienste eines Frames; getrennte
+Campaign-Gefechte am selben FieldWorld verwenden dessen vorhandene
+Step-Authority. Standalone-Duel hat einen lokalen Claim je Substep.
+Ship/Rock- und Ship/Ship-Identitäten bleiben getrennt. Nur tatsächlich
+schließende Kontakte beanspruchen einen Impact. Ein wieder geschlossenes
+Paar darf geometrisch getrennt und seine Normalgeschwindigkeit ohne
+Restitution korrigiert werden, erzeugt aber keinen erneuten Energie-Kick,
+Schaden oder Effekt im selben Step. Andere Paare und der nächste Step
+bleiben unbeschränkt. Keine zweite Physik, kein persistierter Claim-State.
+Regressionsfälle prüfen Doppelimpuls/Schaden, Kettenpaar, Tick-Reset und
+FieldWorld-Isolation. Bestehende Hull-Claims bleiben erhalten; zivile
+Step-Owner und vollständige Produktionspfadmatrix weiter auditieren.
+Historische Hashes nicht geändert; neue CI-Abnahme ausstehend.
+
+Zusätzlicher ziviler Doppelpfad: Havarist wurde nach dem tatsächlichen
+reziproken Distress-Rammimpuls im NPC-Salvage-Kontaktschritt nochmals
+als unendlich schwere Barriere gegen den Spieler aufgelöst. Expliziter
+Pair-Filter am bestehenden Obstacle-Solver reserviert nur dieses
+Player/Wreck-Paar für den vorhandenen Ramm-/Tow-Owner. Andere Paare
+bleiben aktiv. Distress-Player nutzt jetzt dieselbe aktive orientierte
+Schild-/Rumpfellipse und Paartrennung wie der Schiffskontakt statt
+Maximalradius-Kreis; Havarist bleibt wie bisher kreisförmig, mangels
+eigener ShipDefinition. Dynamischer Regressionstest prüft ausschließliche
+Zuständigkeit und weiterhin aktive übrige Hindernisse. Keine neue
+persistierte Entität; Mixed-Combat/Event-Owner-Abgleich gehört weiterhin
+in den F07-Audit. CI ausstehend.
+
+Abnahme-Iteration `7068d434`, CI `46750454927`: Browser-Build und
+Save/Reload grün; 34/37 gezielte Tests bestanden, einschließlich
+Doppelimpact, gemischte Kontakt-Authority, aktive Schild/Rumpf-Paare,
+Rammen, feste Hindernisse, Drohnenmasse, Flug-/Boost-Parität, Mining und
+Multifield. Ein Format- und drei Lint-Fehler behoben (reine Extraktion
+von Claim-/Player-Bindings, Testvariable umbenannt). Wrack-Spin-Test
+hatte zwei isolierte TypeScript-Modul-Caches: die Combat-Invalidierung
+traf nicht den im Test gelesenen Cache. Fixture injiziert jetzt den
+identischen tatsächlichen Owner, keine Änderung der Physik zum Bestehen
+des Tests. Unshielded-Fixture erzwingt echte Überlappung. Historische
+kombinierte Replays: Main reproduziert alle drei Original-Hashes;
+Branch-Differenz ab Tick 0 nur Längsschub. Weitere temporäre Diagnose
+trennt korrigierte Telemetrie von erster Gameplay-Divergenz und führt
+auch die vollständigen zwölf No-Obstacle-Bewegungsprüfungen aus.
+Keine Hashes geändert, vollständige Abnahme noch offen.
+
+Abnahmestand `3cf11b78`, CI `46751377567`: 35/37 gezielte Tests,
+alle F03-Kontakttests inkl. Spin-/Cache-Test, F02-Commands und
+Flugparität grün, Browser-Build/Save/Reload grün. Lint, Typecheck,
+Dependency-/Persistence-Gates in Diagnose ohne Fehler. Ein exakter
+Prettier-Hunk übernommen. Historische Replays: alle alten Hashes
+reproduzieren auf Main; sechs No-Obstacle-Läufe (fast vs slow,
+both front, je drei Seeds, je 1000 Ticks) sind gameplay-identisch
+nach Ausschluss der korrigierten Längs-/Querschub-Telemetrie; zwölf
+Bewegungsprüfungen in temporärer Diagnose bestanden. Front vs
+Broadside weicht erstmals bei Tick 72/195/72 ab; aktive
+Schildkontaktprognose als Ursache noch gesondert nachweisen.
+Kombinierte Replays: erstmals Tick 16 Gameplay-Abweichung in
+Angreifer-Route (bei Rückzug alter Umweg über x=1000,y=971, neues
+Ziel x=-77.6). Das ist kein zulässiges Rebaseline-Kriterium.
+Gemeinsamer Route-Lifecycle verwirft bei umgekehrtem Zielvektor
+alte Route und validiert aktualisierte Endpunkte gegen Bounds;
+Combat begrenzt nur taktische Ziele, nicht den sichtbaren Exit.
+Regressionsfall prüft alten Umweg, neuen Gegenkurs und Bounds in
+beiden Adaptern. Neue CI nötig, historische Hashes unverändert.
+
+### Übergabe nach Phasenentscheidung, 01.12.2026
+
+Basis Main `64211ddb`, geprüfter Head `a05733ac`, CI `46754981167`:
+35/37 gezielte Tests grün. Alle gezielten F02-/F03-Physiktests und
+die Zielumkehr-/Bounds-Regression grün; Browser-Build und echter
+Save/Reload `46754981153` grün. Zwei historische Hash-Assertions
+rot, Prettier-Hunk übernommen. Erste Gameplay-Abweichung der
+kombinierten Replays jetzt Tick 57 (vorher Tick 16), Front/Broadside
+Tick 72/195/72; sechs 1000-Tick-Läufe identisch bis auf Schubtelemetrie.
+Zwölf Bewegungsqualitätsprüfungen im Diagnose-Replay bestanden.
+Historische Hashes bleiben unverändert.
+
+F02: Implementierung der gemeinsamen Befehle, Profile, Boost-/Traktor-
+Modifikatoren, Schub-/RCS-Telemetrie und Arbeitspositionierung ist
+umgesetzt und durch die genannten Produktionspfadtests belegt.
+Letzter konkreter Befund: GC-87 wartete bei fehlender Route 1,5 s
+ohne physische Integration. Die Wartephase verwendet jetzt den
+gemeinsamen Brake-Command; neuer Regressionstest vergleicht den
+echten Drone-Tick mit dem Core. Nachweis der neuen Änderung per CI.
+Kein automatischer ziviler Boost-Auftrag erfunden: Auftragspolitik
+F04/F05, dauerhafter System-/Ladezustand und Schadensübergang F06/F07.
+Keine weiteren pauschalen F02-Implementierungsaufträge.
+
+F03: Gemeinsamer Impuls-/Trennungskern, Kontaktmasse, tangentiale
+Geschwindigkeit, Rotations-/Wrackzustand, aktive Geometrie, feste
+Hindernisse, Rammen, Ketten- und Doppelkontakte sind implementiert
+und die gezielten Kontaktregressionen grün. Keine weitere bekannte
+separate physische Impulsformel zu migrieren. Verbleibende
+Besitzfrage: ein Actor/Körper pro Tick, ziviler/Combat-Übergang,
+bewegte echte Gegenkörper statt kinematischer Route-Proxies und
+Schild-/Hüllenzustandsübergabe sind konkret F07/F06 zugeordnet,
+nicht ein unbestimmter erneuter F03-Audit. Aktive Schildkontur
+gegenüber historischer Hull-only-Schiffskollision ist eine
+dokumentierte Gameplay-Änderung für den späteren Main-Vergleich.
+Keine ungeprüfte Rückkehr zu einer parallelen Geometrie.
+
+Implementierungsstatus: F02/F03 auf Abschlussstand, F02-Drohnenfix
+noch ohne neue CI; nächste Implementierung F04. Endabnahme-Checkboxen
+bleiben bis zum vereinbarten Gesamtvergleich offen; das ist keine
+erneute F02/F03-Aufgabenliste. Konkrete neue Fehler beheben, nicht
+wieder von vorne beginnen. F04 erhält auch die Präzisionsanflug-
+Assertion: 0,5 m Restdistanz und 0,1 m/s Restgeschwindigkeit statt
+erzwungenem Positions-Snap. F07 erhält den früher konkret beobachteten
+Restore-Befund bei entfernten Asteroiden
+(`career-field-world-session.test.cjs`), keine verdeckte Ausnahme.
+Die Architekturphase protokolliert Replay-Digests mit unveränderten
+Referenzwerten, hält Determinismus und sämtliche Verhaltensassertions
+aktiv und lässt das vollständige Projektgate laufen.
+
+### F02/F03 – Implementierungsabschluss nach CI 46760299678
+
+Geprüfter Head `963d7d39`: Browser-Build und echter Save/Reload
+(Run `46760299670`) bestanden. Quality Gate scheiterte ausschließlich
+im regulären Prettier-Schritt, bevor die vollständige Suite lief.
+Exakten Formatierungshunk des Drone-Patrol-Zweigs übernommen. Nach
+CI-Formatierung: Prettier, ESLint, TypeScript, Dependency- und
+Persistence-Gate erfolgreich; 35/37 gezielte Tests grün. Insbesondere
+der neue Drone-Wartephasen-Brake-Test und alle gezielten F03-Kontakttests
+bestanden. Die beiden roten Tests in der Fehlerdiagnostik waren die
+historischen Hashvergleiche (dort noch im Strict-Modus); die separaten
+Report-Replays bestätigten Determinismus und Bewegungsassertions.
+Diagnose nutzt künftig dieselbe explizit auf PR #421 begrenzte
+Report-Policy wie die reguläre Suite. Keine Referenz-Hashes geändert.
+
+F02 und F03: Implementierung abgeschlossen, gezielte Tests bestätigt.
+Keine weitere pauschale Paketprüfung; konkrete neue Regressionen
+beheben. F04 ist der nächste Implementierungsschritt. Vollständiges
+Projektgate auf dem Folgecommit noch ausstehend; finale Abnahme und
+Kampfvergleich erfolgen gemäß Phasenentscheidung nach F08. Die
+Abnahme-Checkboxen bleiben bis dahin offen. Keine Merge-Freigabe.
+
+### F06/F08 – gezielter Abschlussblock, 02.12.2026
+
+Nutzer hat F06 und F08 vor F04/F05/F07 priorisiert. Vollständiges
+Gate `46761118675` auf `5030dc85`: Prettier, Lint, Typecheck,
+Dependencies und Persistence bestanden, 411/420 Tests grün. Browser
+Restart `46761118849` grün. Konkrete F06/F08-Befunde:
+
+- F06: `ship-runtime.ts` filterte gültige Mine-/Traktor-Komponenten
+  aus dem Kampagnen-Loadout, obwohl PvP sie berücksichtigt. Beide
+  Komponententypen erhalten; Tierprüfung bleibt unverändert. Gemeinsame
+  Maximalwerte von Hülle und Schild in vorhandenem `ship-stats.ts`
+  statt doppelter identischer Formel in Runtime und Combat-Profil.
+  Beschädigter NPC übergibt neben Rest-HP die kanonische Maximalhülle.
+  Keine neue Balanceformel; bestehende Rack-Stückzahlen bleiben
+  unverändert. Test nutzt reale Loadouts, die tatsächlichen Profil-
+  Aufrufer und den nativen Combat-Konstruktor.
+- F08: die beiden alten Rendering-Quelltextassertions erwarteten
+  entfernte Geschwindigkeits-Ersatzglows und alte Renderer-Methoden.
+  Produktionsadapter mit aufgezeichneten Exhaust-/Glow-/RCS-Calls
+  getestet: ziviler NPC, Spieler und Kampf mit identischem Schub,
+  beide Hardpoint-Layer, Boost, Drift und Gegenschub. Bestehende
+  Beam-, Sprite- und Effektprüfungen bleiben. Idle-Vertrag folgt dem
+  gemeinsamen Störungsregler, dessen dynamischer Test bereits grün war.
+- F06/F07-Grenze: Feld-World-Law-Fixtures lieferten unvollständige
+  LocalSpaceSnapshots ohne den vorgeschriebenen Shield-State.
+  Fixtures enthalten nun aktiven und leeren Schild; kein stiller
+  Produktionsfallback, kein neuer State-Owner. Player-Combat-Condition
+  wird bereits durch servicedPlayerCombatant übernommen.
+- F03/F07-Nachweis: bewegte Blocker dynamisch mit dem tatsächlichen
+  Integrator geprüft statt altem if/continue-String. GC-87-Debris-Test
+  prüft den realen, reziprok verschobenen Drone/Rock-Abstand und
+  Gegenimpuls statt der alten starren Drone-Position.
+
+Andere bekannte rote Tests: `combat-ram-approach-replay` (F05),
+`combat-visible-collider` (F03/F07 physische vs visuelle Radien),
+`career-field-world-session` und `career-local-miner-checkpoint`
+(F07 Restore/Fixture). Diese bleiben konkrete Arbeitspunkte, kein
+erneutes pauschales F02/F03-Audit. F06/F08-Korrekturblock integriert,
+CI für die neuen Änderungen steht aus. Keine historischen Replay-
+Hashes geändert, kein Merge. Kein lokaler Checkout verfügbar.
+
+### F06/F08 – Implementierungsabschluss nach CI 46766412561
+
+Head `1dfa2040`, Main-Basis `64211ddb`: reguläres Gate am
+Prettier-Schritt gestoppt (zwei Testdateien). Exakten CI-Formatpatch
+übernommen. Nach Formatierung bestanden Prettier, ESLint, TypeScript,
+Dependency-/Persistence-Gates und alle 43 gezielten Tests. Darunter
+Campaign/Duel-Profilparität, Campaign-Preset-Parität, Beam-/RCS-
+Renderadapter, lokale Darstellung, Mk3-Drohne und World-Law-Integration.
+F02/F03-Regressionsprüfungen ebenfalls grün. Browser-Build und echter
+Save/Reload im Run `46766412605` bestanden. Historische Replay-
+Abweichungen werden wie vereinbart protokolliert, alle funktionalen
+Assertions bleiben aktiv.
+
+F06 und F08: Implementierung abgeschlossen, gezielte Tests bestätigt.
+Keine weiteren pauschalen Paketprüfungen. Nächster Schritt F04; danach
+F05 und F07. Die vier zuletzt konkret offenen Fehler aus dem vollen
+Gate `46761118675` (Ramm-Anlauf, Collider-Radien, zwei Restore-Fälle)
+bleiben zugeordnet. Vollständiges Projektgate auf dem Folgecommit
+noch ausstehend; Gesamtabnahme und Main-Vergleich nach Abschluss
+der Implementierung. Kein Merge.
+
+### F04 – gemeinsame Routenprüfung und Fortschritt, 02.12.2026
+
+Ausgangsstand `830e445c`, Main `64211ddb`, Browser-Restart
+`46818444762` grün; Quality Gate `46818444757` beim Beginn bis
+Prettier, Lint, Typecheck, Dependency- und Persistence-Gate grün,
+volle Suite noch laufend. Kein spekulativer Fix eines nicht
+verfügbaren CI-Fehlerlogs.
+
+Konkrete F04-Lücken im bereits vorhandenen gemeinsamen Planer:
+Combat und Route-Lifecycle berechneten die aktuelle/projizierte
+Blockierung getrennt. Der Point-Planer ersetzte bei Prognose die
+aktuelle Geometrie, wodurch eine scheinbar freie direkte Route
+später im Lifecycle abgelehnt wurde. Der Grid-Fallback ersetzte
+Grid-Endpunkte durch reale Ziele ohne abschließende Segment- und
+Bounds-Prüfung. Spieler/NPC-Autopilot nutzte Solltempo für die
+Wegpunkt-Capture, Combat die tatsächliche Geschwindigkeit; zivile
+Speed-Adapter können außerdem signierte Längsgeschwindigkeit liefern.
+Stationäre Verkehrsprüfung übersah Hindernisse ohne Velocity-Feld.
+
+Korrekturen: `fieldRouteLegClear` in vorhandener Core-Geometrie
+für Combat, Lifecycle und stationären Review; tatsächliche und
+prognostizierte Hindernispositionen im selben bestehenden Suchgraphen,
+keine zweite Route. Flanken-/Grid-Segmentcheck nutzt dieselbe
+Kontaktgeometrie (physische Trennung bei bestehender Überlappung
+erlaubt). Grid-Ergebnis muss vor Rückgabe sämtliche Segmente und
+Bounds erfüllen; reduzierte Sicherheitsmarge bleibt der bestehende
+explizite Compromised-Vertrag, keine neue ungeprüfte Gerade.
+`routePhysicalSpeed` für identische Capture-Eingaben im Lifecycle
+und Autopilot. Bremsprognoseformel im Core aus PvP übernommen.
+Verkehrsvorfahrt und Crew-Sensor-Reaktion bleiben Auftragspolitik.
+
+Produktionspfade: Kampf/Fleet/Kampagne `combatRouteHeading` →
+`fieldRouteTarget`; NPCs/Patrol/Drone `moveFieldShip` →
+`fieldRouteTarget` und `advanceAutopilotRoute`; zivile Spieler
+Mining/Salvage `reviewFieldTrafficRoute` → `fieldRouteTarget`
+bei Neuplanung, `advanceAutopilotRoute` bei Ausführung; Erstplanung
+und Arbeitszielauswahl bleiben `planPointRoute`/
+`planWorkApproachRoute`. Kein Umbau der Sternkarten-Navigation.
+
+Neue Regressionen: aktuell blockierter, prognostisch freier Kurs
+muss als echte sichere Umfahrung geplant werden, identische
+Lifecycle-/Planner-Punkte, Rückwärts-/Quergeschwindigkeits-Capture,
+stationärer Blocker ohne Vektor. Zusätzliche komplette Escape-,
+Traffic-, und Salvage-Tests in CI-Diagnose. Verbleibend: konkrete
+zivile Review-/Retry- und Bewegungsprognose-Policies im bestehenden
+Lifecycle weiter zusammenführen und Testresultate auswerten.
+Neue CI ausstehend; F04 nicht als abgeschlossen markiert.
+Historische Hashes unverändert, kein Merge.
+
+F04-Fortsetzung: ziviler NPC-Router übernimmt dieselbe physische
+Bremsprognose aus PvP (aktuelle XY-Geschwindigkeit, tatsächliche
+Beschleunigung, 0,4–3 s). Registrierte Verkehrsschiffe behalten
+Vorfahrt/Swept-Step-Policy; ein Fels oder ein feindlicher Pursuer
+ohne Traffic-Intent wird vorausprojiziert. Keine zusätzliche
+Flugsteuerung oder separates Suchverfahren. Der Player-Review
+adaptiert jetzt seine vorhandene Route und ihren Index an denselben
+Lifecycle statt eines eigenen Stationary-Blocker-Prüfers. Bewegte
+Hindernisse behalten Sensor-/Verkehrs-Reaktionspolicy; blockierte
+Arbeitsziele behalten die bisherige Wartepolicy. Der Lifecycle
+entscheidet Bounds, Blockierung und Replan; der Autopilot besitzt
+die Fortschrittsänderung der Spielerroute. Tests: realer NPC
+plant einen vorher noch freien Kurs bei vorhergesagtem
+Felsdurchgang um; Player behält gültige Route unverändert und
+repariert out-of-bounds gespeicherte Wegpunkte.
+
+F04-Implementierung in den beiden Änderungsblöcken integriert,
+nicht verifiziert. Der Vorgänger-Gate `46818444757` wurde durch
+neuen Push nach grünen statischen Checks im vollen Testlauf
+abgebrochen. Neues Gate erforderlich; keine unbestätigte
+Fertigmeldung. Auswertung der Escape-/Traffic-/Work-Regressionen
+und konkrete Fehlerkorrektur als nächster Schritt. Kein Merge.
+
+### F04 – gezielte CI-Nachweise, 02.12.2026
+
+Head `8df698ef`, Quality Gate `46819813441`: Prettier stoppte
+am regulären Gate; exakten Format-Patch für sieben Dateien
+übernommen. Nach Formatierung: statische Gates grün,
+47 gezielte Tests grün, ein veralteter Quelltext-Guard rot
+(`combat-asteroid-ai-impact-regression`, erwartete den abgelösten
+Aufruf circleRouteLegClear statt fieldRouteLegClear). Guard auf
+bestehenden gemeinsamen Aufruf aktualisiert, keine Verhaltensassertion
+entfernt. Die dynamischen Routenparitäts-, Forecast-, Traffic-,
+NPC-Mining-/Salvage-, Gate- und vollständigen Escape-Regressionen
+bestanden, einschließlich der sechs prozeduralen Fluchtfelder und
+Pursuer-Clearance. Browser-Start/Save/Reload `46819813496` grün.
+F04-Implementierung abgeschlossen, dynamische gezielte Nachweise
+bestätigt. Vollständiges Gate auf Folgecommit ausstehend; nächste
+Implementierung F05, danach F07. Historische Replay-Abweichungen
+bleiben im vereinbarten Vergleichsblock. Kein Merge.
+
+### F05 – gemeinsame Manöverabsicht und Übergänge, 02.12.2026
+
+Ausgangshead `7372cc55`, Main `64211ddb`. F04-Diagnose
+`46819813441` mit 47/48 gezielten Tests (ein alter String-Guard,
+korrigiert). Neues Gate `46820672904` vor Beginn statisch grün,
+Gesamttests noch laufend. Der frühere volle Run `46761118675`
+meldete konkret in `combat-ram-approach-replay.test.cjs:164`
+"both stalled charges re-stage". Keine historische Replay-Hash-
+Änderung und keine neue Balanceannahme.
+
+F05-Produktionspfade: PvP `createStrategicCombatService` →
+`tickStrategicCombat` → `moveCombatant`; FleetCombat treibt
+dieselben nativen Services mit eindeutigen Actor-Drivern, Kampagne
+nutzt CareerFleetEncounter und dieselben Services. Manöverwahl
+`chooseCombatFlightIntent`, Strategieplanung, Waffenposture,
+Boost, Mine, Traktor und Enterentscheidung bleiben native Pfade.
+
+Konkrete Korrekturen:
+
+- Ein gemeinsamer `resetCombatManeuverPlan` ersetzt duplizierte
+  Resetlisten beim Taktikbefehl und Fleet-Retarget. Ebenfalls bei
+  Übergabe des vorhandenen Angreifers an neuen Fleet-Driver,
+  Rückkehr aus Boarding und AI-Fight/Flee-Übergang. Alte Ramm-/
+  Pass-/Routen- und gegnerbezogene Fortschrittsbindung verfällt;
+  Pose, Schaden, Boost-Ladung und Waffencooldowns bleiben live.
+- Ramm-Retry bleibt unter 160 m als bestehender Ansatz zulässig,
+  unter unveränderten Risiko-/Gesundheitsregeln. Der Flanken-
+  Controller darf während der vorgesehenen Ausrichtungszeit
+  nicht wieder auf Impact schalten. Kein alternativer Ramm-
+  Integrator oder neue Schadens-/Boostformel.
+- Die Routenwahl übernimmt nun das tatsächliche Abfangziel
+  der bisherigen Pursuit-/Intercept-Formel. Seitliche
+  Intercept-/Orbitabsichten behalten ihre Richtung, statt
+  unabhängig davon zur aktuellen Gegnerposition geroutet zu
+  werden. Der gebundene Pass und Rammziel behalten Vorrang;
+  bei Kollisions-Evasion wird der neue Richtungswunsch geroutet.
+  Keine neuen Waffen-, Range- oder KI-Balanceparameter.
+
+Tests: erzwungene nahe Retry-Realignment und erneuter Impact,
+tatsächlicher Intent→Router-Datentransfer für Abfangen/Orbit/
+Annäherung, nativer Fleet-Retarget und manueller Taktikbefehl
+mit unveränderter physischer Geschwindigkeit und Boost-Ladung.
+Ramm-Replay protokolliert jetzt alle drei Messszenarien vor
+Assertions, damit ein früher Fehler spätere Werte nicht verbirgt.
+Alle bisherigen Replay-Verhaltensassertions bleiben aktiv.
+Gezielte CI-Auswahl um F05-/Fleet-/Dense-Field-Tests ergänzt.
+F05 integriert, noch nicht testbestätigt; genaue Ramm-Replay-
+Ergebnisse und ggf. konkreter Restfix stehen aus. Keine
+Kampfqualitäts-Neuabstimmung vor Abschluss F07. Kein Merge.
+
+### F05 – Replay-Vertrag und CI-Korrektur, 02.12.2026
+
+Head `84f9ff34`, Gate `46821622026`: regulär Prettier rot
+(fehlende Leerzeile in dieser Dokumentation); exakten Patch
+übernommen. Nach Formatierung statische Gates grün, 55/56
+gezielte Tests grün. Neue Manöver-/Fleet-/Retry-Tests und
+Dense-Field-Interception bestanden. Einziger roter gezielter
+Test: `combat-ram-approach-replay.test.cjs:167`, bisheriger
+Vertrag verlangt zwingend Retry-Frames auch bei tatsächlichem
+Kontakt und frischem Angriff. Gemessene Werte des alten Vertrags:
+
+| Szenario      | Anläufe A/B | Kontakte | Retry-Frames A/B | Stillstand A/B (s) | Felskontaktframes |
+| ------------- | ----------- | -------- | ---------------- | ------------------ | ----------------- |
+| Beidseitig    | 2/2         | 2        | 0/0              | 9.20/9.20          | 0                 |
+| Bewegtes Ziel | 2/0         | 3        | 0/0              | 11.52/11.52        | 0                 |
+| Hindernis     | 6/0         | 5        | 90/0             | 15.92/15.92        | 0                 |
+
+Alle Frames gültig, Hindernisfall mindestens 22,70 m
+Abstand zur Felsoberfläche. Kontaktzahl umfasst auch
+nicht aktiv gerammte Kollisionen: Quotient heißt daher
+contactsPerAttempt, nicht Trefferwahrscheinlichkeit.
+Replay-Vertrag prüft nun frische Anläufe, physische Kontakte,
+maximal 8,08 s zusammenhängenden Stillstand in Impact,
+weiterhin weniger als 20 s gesamten Nahbereichsstillstand,
+Felsfreiheit und echte Retry-Frames im blockierten Szenario.
+Der separate erzwungene Retry-Test prüft Abbruch,
+Seitenwechsel, Ausrichtungszeit und erneute Impact-Phase.
+Keine Produktionsphysik geändert; keine alten Hashes
+geändert. Folge-CI für erweiterten Testvertrag erforderlich.
+Kein Merge, F07 erst nach konkreter F05-Testbestätigung.
+
+### F05 – Implementierungsabschluss nach CI 46822571977
+
+Head `9b15acad`: reguläres Gate nur am Prettier-Schritt gestoppt.
+Exakten Format-Patch für den Ramm-Replay-Test übernommen.
+Nach Formatierung alle 56 gezielten Tests einschließlich des
+korrigierten Ramm-Replays bestanden; Dependency-Gate mit 695
+Modulen ohne Zyklen oder Layer-Verstöße bestanden. Browser-Build
+und realer Save/Reload im Run `46822571950` grün.
+Längster zusammenhängender Stillstand in Impact: bilateral 0,40 s,
+bewegtes Ziel 0 s, Hindernis 1,20 s; Grenze 8,08 s. Alle drei
+Szenarien erfüllen die Kontakt-, Wiederanlauf- und Sicherheits-
+assertions. Dense-Field-Interception ebenfalls grün.
+F05-Implementierung abgeschlossen, gezielte Tests bestätigt.
+Keine weitere pauschale Paketprüfung. Nächster Schritt F07.
+Gesamtes Projektgate auf Folgecommit und abschließender Main-
+Vergleich bleiben ausstehend. Kein Merge.
+
+### F07 – Feldübergänge und Persistenz, 02.12.2026
+
+Ausgangshead `c62f66e`, Main `64211ddb`, F05 gezielte
+56/56 bestätigt. Gate `46823514361` beim Beginn bis
+Prettier, Lint, Typecheck und Dependencies grün, Persistence-
+Gate rot; Diagnose noch laufend. Kein spekulativer Fix
+dieses neuen Gate-Fehlers ohne Log. Älterer Volltest
+`46761118675` meldete Restore bei entfernten Asteroiden
+und unvollständiges Miner-Physics-Fixture sowie
+abweichenden Visible-Collider-Test.
+
+Erster F07-Block: Mining und aktive/hintergründige
+Salvage-Controller schrieben Verkehrsimpulse bisher in
+isolierte Combat-Beobachter-Snapshots. Jetzt eine vorhandene
+Engagement-Owner-Schnittstelle syncFieldCombatTraffic:
+gleicher physischer Sync-Adapter schreibt auf getArena()
+des zuständigen nativen Feldencounters, invalidiert
+Snapshot-Revision. Keine neue Kampf- oder Feldkopie.
+Auch Mining-Kampfwracks werden berücksichtigt.
+Checkpoint-Refresh akzeptiert die gespeicherte Survivor-
+Roster als Teilmenge der ursprünglichen Asteroiden; unbekannte
+und doppelte IDs bleiben Fehler, fehlende Legacy-Liste
+behält bisheriges Verhalten. Bereits extrahierte Chunks
+werden weiterhin vor der Roster-Reduktion gegen Original-
+Ressourcen geprüft. Tests für Teilmenge, leeres Feld,
+unbekannte und doppelte IDs. Miner-Fixture erhält die
+erforderliche Physik. Visible-Collider-Assertion unterscheidet
+natürliche Kontur (Zeichenradius) und physisches Salvage-Disk-
+Profil statt beide mit visueller Größe gleichzusetzen.
+
+Erster Block integriert; weitere konkrete F07-Arbeiten:
+Actor-Tick-Claims, physische Body-Referenzen an den
+Übergängen, Kontaktsnapshot bei Schildbruch, Tests der
+Live-Owner-Schnittstelle und vollständiger Gate-Nachweis.
+F07 bleibt offen. Kein Merge.
+
+F07-Fortsetzung: konkretes Persistence-Gate-Log
+`143262802743` meldete ausschließlich fehlende Owner-
+Klassifizierung von `combat-maneuver-state.ts`.
+Bestehendes Register und Impact-Review aktualisiert,
+keine Schemaänderung. Feld-Step beansprucht zusätzlich
+Actor-ID, Rammimpuls und Grapple je physischer Phase;
+lokaler Fleet-Frame nutzt dieselben Ansprüche ohne
+Campaign-World. Normale Bewegungs-/Waffenticks filtern
+bereits beanspruchte Actor-IDs. Kontaktgeometrie wird vor
+Ramm-Schaden erfasst, damit ein durch Schaden entladener
+Schild den vorher bereits realen Kontakt nicht verschwinden
+lässt. Die gemeinsame Impulsformel bleibt unverändert.
+Mining-/Salvage-Adapter können originale LocalAsteroid-
+Referenzen binden; der native Combat-Adapter nutzt diese
+statt eines neuen physischen Objekts pro Aufruf. Bindung
+ist transient; nach zivilem Roster-Refresh erfolgt Rebind
+über Live-Owner, Beobachter-Snapshots bleiben kopiert.
+Mining-Wrack-Cache wird nach Pose-/Spin-Übergabe
+invalidiert, damit kein alter Zustand zurückgeschrieben
+wird. Tests für die reale Mining-Body-Identität, Drift,
+Impulsübernahme, einmaligen Tick und Schildbruch-Kontakt.
+Weitere Verifikation der tatsächlichen Übergänge und
+CI-Nachweise erforderlich; F07 noch nicht abgeschlossen.
+
+### F07 – CI-Korrekturen nach Run 46824671636
+
+Head `09f847b1`: Browser-Build und echter Save/Reload im Run
+`46824671614` grün. Reguläres Gate am Prettier-Schritt gestoppt;
+exakte Formatkorrekturen für sieben Dateien übernommen. Diagnose:
+TypeScript, Dependencies und Persistence-Gate grün. 60/62 gezielte
+Tests bestanden, einschließlich Live-Body-Identität, Actor-Claims,
+Schildbruch-Kontakt, Miner-Checkpoint und Collider-Radien.
+ESLint meldete einen Shadowing-Namen im neuen Restore-Test.
+Architekturtest meldete 502 Zeilen in game-controller.ts; die zwei
+Feld-Callbacks gehören fachlich in die bereits vorhandenen
+salvageCombatWreckSyncOptions der Feldbrücke und wurden dorthin
+verschoben (keine zusätzliche Callback-Implementierung).
+Restore-Test scheiterte am Objektprototyp beim Vergleich des
+normalisierten Checkpoints mit JSON.parse. Vergleich erfolgt nun
+auf beiden Seiten im tatsächlichen JSON-Format, sämtliche Werte
+und Survivor-IDs bleiben strikt geprüft. Keine Testgrenze gelockert.
+Die neuen Änderungen und die restlichen Restore-Assertions müssen
+noch durch die CI bestätigt werden. F07 bleibt bis dahin offen.
+Kein Merge, keine historischen Hashes geändert.
+
+### F07 – vollständiges Gate 46825694253, 02.12.2026
+
+Head `9f44ab84`: Prettier, Lint, TypeScript, Dependencies und
+Persistence grün; vollständige Tests 418/420, gezielte Tests 62/62.
+Browser-Build und echter Save/Reload im Run `46825694268` grün.
+Zwei neu sichtbar gewordene Volltest-Fehler konkret korrigiert:
+
+- `spatial-combat.test.cjs:153`: Arena-Blocker ohne asteroidischen
+  Live-Body wurden nur als Navigationshindernis behandelt. Der
+  gemeinsame Shield-/Hull-Kontaktlöser erhält für solche festen
+  Blocker eine flüchtige immovable Kontaktbeschreibung. Bereits
+  vorhandene Body-IDs, entfernte IDs und ship:-Verkehr werden
+  ausgeschlossen, kein zusätzlicher Impuls oder zweiter Integrator.
+  Test für aktiven Schild und Hülle, unveränderte Blockerposition,
+  auswärts gerichtete Geschwindigkeit. Bestehende 500-Step-
+  Simulationsassertion bleibt unverändert.
+- `ship-runtime-phase-2b.test.cjs:63`: F06 erhält das tatsächlich
+  installierte Starter-Traktormodul. Baseline 27 statt 22 Power;
+  Vergleich mit identischem Loadout ohne Traktor prüft weiterhin
+  exakt 22 und fünf zusätzliche Power. Keine Änderung von Energie-
+  formeln oder Komponentenwerten.
+
+Alle F07-spezifischen Regressionen auf 9f44ab84 bestanden.
+Neue Gesamt-CI muss die zwei konkreten Volltest-Fixes bestätigen;
+keine weitere pauschale Paketprüfung oder historischen Hash-Änderung.
+Kein Merge. Anschließend vereinbarter Main-Vergleich.
+
+### F09 – Konsolidierung, 02.12.2026
+
+Der gemeinsame Point-Planner nutzt den begrenzten Sichtgraphen aus
+`field-patrol-route.ts` bereits für alle Aufträge als Suchfallback.
+Dieser Algorithmus bleibt erhalten; er ist keine modusspezifische
+Parallelimplementierung. Der wirkungslose Grid-/Patrol-Parameter
+wird aus dem Lifecycle, Worker-Router und den bekannten Aufrufern
+entfernt. Testaufrufe werden nur an die Signatur angepasst.
+Keine Änderung an Flugphysik, Suchreihenfolge oder Testassertions.
+Lokaler Checkout wegen DNS-Fehler nicht verfügbar; CI-Nachweis offen.
+F09 bleibt offen: repositoryweite Aufrufer- und Redundanzprüfung,
+weitere konkrete Konsolidierung und abschließende Codebilanz fehlen.
+Kein Merge.
+
+F09 weiterer Bereinigungsstand: gemeinsame Positionsintegration für Schub
+und Drift mit unveränderter Randreaktion, kanonische Winkelmathematik,
+gemeinsame Initialisierung der physischen Pose (vorzeichenbehaftete
+Spieleranzeige bleibt erhalten), gemeinsame Combat-Kontaktmasse und
+Wiederverwendung der Kontaktgeometrie im Paarlauf. CI ausstehend.
+Die vollständige repositoryweite Bereinigung und finale Abnahme bleiben offen.
+
+F09 Zustandsübergaben: gemeinsame Übernahme der Manöverwerte für
+Mining-Spieler, Salvage-Spieler, NPCs und Drohnen; unveränderte
+Fallback-Regeln bei fehlenden Werten. Feldverkehr und Combat verwenden
+nun dieselbe Veröffentlichung der Asteroidenbewegung. Die Besitzer der
+Simulation und die Save-Schemata bleiben unverändert. CI ausstehend.
+Repositoryweite Totcodeanalyse und finale Vergleichsbilanz bleiben offen.
+
+### F09 – Abschluss der konkret identifizierten Bereinigungen
+
+Die drei vorherigen F09-Commits sind mit Quality Gate 46836594582
+und Browser-Restart 46836594606 bestätigt. Letzte Alt-Schnittstellen
+entfernt: wirkungsloses searchOrder, Tractor-Kompatibilitätswrapper,
+Winkelwrapper sowie ehemalige lokale Geschwindigkeitsprojektionen,
+Komponenten-Setter und Velocity-Reset. Die fachlichen Adapter für
+Handoffs, Verkehrspriorität und Snapshot-/Save-Übergaben bleiben erhalten.
+Der PR-Diff vor diesem letzten Block ergibt +794 Produktionszeilen
+gegenüber Main (vor F09 +839); dieser Block entfernt weitere 51 Zeilen.
+Der CI-Nachweis dieses Blocks steht aus. Die Aufruferprüfung stützt sich
+auf den PR-Diff und gezielte Quelltexte; die vollständige repositoryweite
+Suche war durch das Werkzeuglimit nicht möglich. Die bestehenden TypeScript-
+und Verhaltenstests bleiben unverändert. Kein Merge. Nach grünem Gate
+folgt der vereinbarte Main-Verhaltensvergleich, keine erneute pauschale
+F09-Prüfschleife; konkrete Fehler werden bei Bedarf korrigiert.
+
+### PvP-Verhaltenskorrekturen – erster gezielter Block, 02.12.2026
+
+Main-Referenz und manueller Spieltest: unproduktiver Kreisflug, statischer
+Schusswechsel und beeinträchtigte Angriffspassagen. CI 46840173273 meldet
+bei drei Front/Breitseite-Replays eine erste echte Bewegungsabweichung
+nach ca. 5,8 bzw. 15,7 s; sechs andere Duelle sind im gemeinsamen
+80-s-Präfix bis auf Schubtelemetrie identisch. Die taktische Warnschwelle
+war an den aktiven Schild statt die bisherige Hülle gekoppelt.
+
+Gezielte Änderungen: taktische Hüllenvorhersage wie Main, unveränderte
+physische Schildkontakte; optionale alternative taktische Ziele im
+bestehenden gemeinsamen Router (keine zweite Suche), abgeschlossene
+Alternativen werden nicht zu permanenten Haltepunkten; Waffenausrichtung
+bei gültiger Ausweichroute wieder wie Main; bei geänderter Waffenposition
+wird ausschließlich der alte Manöverplan verworfen. Waffenbewertung,
+12-m-Zielaktualisierung, Rammregeln und Flugphysik bleiben unverändert.
+Die bestehende Mindestdistanz max(155 m, 0.62 * Sollkampfdistanz) gilt
+weiterhin für normale Annäherung außerhalb priorisierter Passagen,
+Flucht-, Verfolgungs- und Rammmanöver. Kein künstlicher Distanzzwang.
+Keine neuen persistenten Felder. F09: 418/420 Tests auf 76c60e57;
+die beiden nachweislich entfernten Test-Schnittstellen werden durch
+Prüfungen derselben kanonischen Funktionen ersetzt, keine schwächeren
+Assertions. Neue gezielte Regressionstests; lokaler Preflight nicht
+verfügbar, CI und erneuter Gefechtsvergleich ausstehend. Kein Merge.
+
+### PvP – Waffenposition und Nahkontakt, 02.12.2026
+
+Manueller Screenshot: beide Schilde leer, beide Antriebe intakt, beide
+3 m/s, beide Frontalangriff, keine Seitenwaffe abgefeuert. Der bisherige
+permanente Traktor-Lock allein durch Ausrüstung und Reichweite wird
+auf Fluchtinterdiktion begrenzt; Anzeige und Schub nutzen dieselbe Regel.
+Taktische Einzelimpulse und der separate echte Grapple bleiben erhalten.
+Nicht trennende Nahkontakte unter 155 m beenden eine reguläre Passage;
+Rammen, Flucht und Verfolgung behalten ihre fachliche Priorität.
+Schildverlust-Erfassung umfasst den ganzen Kampftick einschließlich
+Kontakt und Asteroidenwurf. Keine neue Flugphysik oder persistente Felder.
+CI 46846775413: 9/9 freie Duelle im 80-s-Präfix gleich; konkrete
+Prettier-Diffs, zwei Complexity-Verstöße und überholte Corsair-Assertion
+zur nun ausdrücklich erlaubten Breitseite korrigiert. Sicherheitsassertion
+für ungesicherte Route bleibt streng. Neue Tests noch nicht ausgeführt.
+
+Waffenstrategie: gemeinsame universelle Waffen tragen weiter zur Reichweiten-
+und Feuerkraftbewertung bei; zwischen mehreren festen Ausrichtungen wird
+nur die richtungsabhängige Mehrwirkung mit der Drehzeit und Wechselhysterese
+bewertet. Wechsel der gegnerischen Schadensschicht erzwingt sofortige
+Neubewertung ohne alte Hysterese; gleiches Plan- und Routenmodell bleibt.
+Bei ausbleibendem tatsächlichem Abschuss der bevorzugten festen Waffen
+(nach mindestens 12 s und Nachladezeit + 4 s) wird der Manöverplan bei der
+regulären Review erneuert, auch wenn Universalwaffen Schaden verursachen.
+Breitseite darf innerhalb ihrer nutzbaren Waffenreichweite ausrichten,
+ohne auf ein zusätzliches reach_range-Phasenflag zu warten. Distanzgewinn
+unter dem bestehenden Mindestabstand bleibt aktiv. Zwei optionale Felder
+im vorhandenen CombatStrategyPlan, bestehender JSON-Checkpoint übernimmt
+sie; keine zweite Zustandsautorität. Test mit Flux/Autocannon/HE und
+Rail/Ion-Gegenkonfiguration, tatsächliche Abschüsse werden geprüft.
+Die auf dem Screenshot abgeschnittenen Waffenstufen werden als Mk I
+modelliert; kein Anspruch auf identische Arena oder Seed. CI ausstehend.
+
+### Traktorvisualisierung, 02.12.2026
+
+Effektpriorität: kind tractor vor family pulse_laser. Einheitlicher schmaler
+Türkisstrahl mit gerichteten Impulsen für Abwehr/Abfangen, aktive
+Fluchtinterdiktion, Greifhakenunterstützung, Objektwurf und Boost-Anker.
+Pulse folgen im Snapshot den beteiligten Schiffen; Dauerverbindungen
+werden ausschließlich aus dem realen Lock bzw. dem von der gemeinsamen
+Flugphysik ausgewählten Anker projiziert. Der Boost-Anker ist eine
+transiente WeakMap-Beobachtung des letzten Schubkommandos, keine neue
+persistente Autorität. Snapshot-only Beam-IDs sind negativ und verändern
+weder die RNG noch Waffenzähler oder Schaden. Bestehende gemeinsame
+PvP/Fleet/Field-Renderer konsumieren dieselben Beam-Snapshots.
+Keine Änderung an Schadenswerten, Flugkraft oder Traktorausrüstung.
+Neue Tests für Typ-Priorität, Ablauf und Lock-Lebensdauer. Vorherige CI
+46852017323 war noch rot (Formatierung und Complexity); neuer visueller
+Block nicht lokal ausführbar. Kein Merge, CI-Verifikation ausstehend.
+
+### Bewaffnungsbalance und Effektzuordnung, 02.12.2026
+
+Benutzerentscheidung: universelle Waffen werden schwere Unterstützungswaffen
+mit langen Cooldowns, feste Waffen liefern häufiger die Dauerfeuerkraft.
+Mk I: Pulse 3 s/15+15, Ion Laser 5 s/30+1, Guided 5 s/15+24,
+HE 6 s/2+35, Flux 1 s, Plasma 1.2 s, Ion Cannon 1.5 s, Autocannon 0.8 s;
+Railgun 7.2 s und Front Repeater 0.2 s bleiben unverändert. Schadenswerte
+sind Schild+Hülle. Bestehende Tier-Progression und Crew-Faktoren bleiben;
+nominale Katalogwerte der verstärkten Familien proportional mitgeführt.
+Keine zusätzliche Änderung der Feuerleitung oder Navigation in diesem Block.
+Alle zehn Waffenfamilien auf Beam-, Projektil-, Tracer- und Impact-Dispatch
+geprüft. Ion Laser und Ion Cannon teilen absichtlich den gewählten Ion-Impact.
+Konkreter Darstellungsfehler: Autocannon zeichnete Tracer auf die aktuelle
+Gegnerposition, selbst bei Vorhalt/Fehlschuss. Der Snapshot verwendet nun
+den tatsächlichen Start-Zielpunkt des ballistischen Abschusses, ohne die
+physische Flugrichtung oder den Schaden zu ändern. Legacy-Fallback bleibt.
+Tests ergänzen die vereinbarten Mk-I-Werte und den Visual-Endpoint-Vertrag.
+Vorherige CI 46854063794: Browser grün, Quality rot (Formatierung, Complexity).
+Keine grüne Bestätigung für diesen Block, kein Merge.
+
+### Allgemeine Feldnavigation – manueller Fleet-Test, 02.12.2026
+
+Benutzer meldet festhängende/wechselnde freie Piraten UND nicht ankommenden
+Spieler; nicht auf Piraten oder Kampf beschränkt. Quellcodebefunde:
+Autopilot verwirft bei gesperrter Translation auch seine Drehung;
+Recovery kannte nur Schiffsblocker, leere Spielerrouten übersprangen sie;
+Patrouillenschleife rief bis zu acht physische Schritte pro Tick auf;
+Kampf-Cover konnte einen validierten Wegpunkt übersteuern.
+Änderungen in gemeinsamem Autopilot und bestehendem Traffic-Recovery:
+Drehung bleibt erhalten, solid recovery nach 3 s, gebundener sicherer
+Ausweichpunkt mit Feldgrenzen, Abschluss explizit, ursprünglicher Auftrag
+bleibt bei leeren Routen erhalten (Mining und Salvage). NPC moveFieldShip
+nutzt identische Recovery; Kampfadapter delegiert blockierte/stehende
+Routen an denselben Controller. Keine zweite physische Integration.
+Patrouille hält einen Zielpunkt und führt höchstens einen Flugschritt aus;
+Waffenausrichtung und Taktikregeln bleiben unverändert. Neue Tests für
+Abdrehen bei Kontakt und Recovery an Festkörpern. Der genaue Screenshot-
+Seed ist unbekannt; integrierte Wiederholung und CI noch offen. Vorherige
+Quality-Gate 46856995718 rot (Formatierung/Complexity), Browser smoke grün.
+
+Ergänzung: freier Pirat blieb auch dann stehen, wenn kein Ziel existierte
+oder onIntercept false lieferte. Beide Fälle delegieren jetzt an dieselbe
+Patrouillen-Zielpolitik wie freie bewaffnete NPCs; Zielregion statt exakt
+blockierbarem Mittelpunkt, gespeichertes RouteState bleibt einzige
+Routenautorität. Keine separate Piratenbewegung. Recovery-Translation
+beachtet auch beim Spieler ihre tatsächlichen Festkörper. Test für
+abgelehnten Kampfbeginn ohne dauerhaften Stillstand hinzugefügt.
+
+### CI-Korrektur, 02.12.2026
+
+Quality 46860264584 / Job 143387479483: acht Prettier-Dateien, sieben
+ESLint-Fehler, fünf fehlgeschlagene Diagnosetests. Typecheck, Dependency-
+und Persistence-Gates sowie Browser-Smoke grün. Ramm-Replay: vorher
+3 Kontakte bei Hindernis, neu 0 in 64 s; Recovery darf keine gültige
+Route oder den expliziten Ramm-Retry verdrängen. Reload: Remote Miner 1
+Position nach Handoffs divergiert; Recovery-Timer und Ausweichpunkt werden
+als optionaler JSON-Zustand am vorhandenen physischen Actor gespeichert,
+statt nur in einer WeakMap. Festkörper-Recovery nur bei niedriger Fahrt.
+Patrouillenzielpolitik aus übergroßem Service in vorhandenes Flight-Modul
+extrahiert. Zwei source-level Assertions auf neue Wegpunktpriorität
+aktualisiert; physische Replay-/Reload-Assertions unverändert.
+CI-Verifikation ausstehend; keine lokale GitHub-Verbindung (DNS).
+
+CI 46864990483 / Job 143403885517: Prettier, ESLint, TypeScript,
+Dependency-/Persistence-Gates und Browser-Smoke bestanden; 419/420 Tests
+bestanden. Einziger Fehler: combat-damage-migration-baseline erwartete
+noch die alten Schadenswerte. Die expliziten Referenzwerte der vier
+freigegebenen Unterstützungswaffen (Pulse Laser, Guided Missile, Ion Laser,
+HE Missile) für Mk I–VI an die genehmigte Balance angepasst. Keine Änderung
+an Produktionswerten, Testtoleranzen, Minen oder Schadensauflösung.
+Vollständiger neuer CI-Lauf und Build noch nicht bestätigt.
+
+### Merge-Vorbereitung, 02.12.2026
+
+Benutzer fordert Merge in main. CI 46866610800 auf c7eacd0: 420/420
+Projekttests, Format, Lint, Typecheck, Dependency, Persistence,
+Drei-Tage-Wirtschaftssimulation und Build grün; Browser 46866610676 grün.
+Die historische Report-Ausnahme meldet sechs abweichende Hashes. Der
+Verlaufvergleich in Job 143403885517 zeigt bei den drei kombinierten
+Replays zuerst Schubtelemetrie, Strategiemetadaten und Rundungsdifferenzen;
+bei neun offenen Duellen zuerst Strategiemetadaten und die freigegebene
+Autocannon-CD 1.6 -> 0.8 s mit entsprechendem Strategiescore. Frühere
+Vergleiche vor der Balanceänderung: 9/9 offene Duelle im 80-s-Präfix
+identisch ohne Schubtelemetrie. Alle dynamischen Assertions und
+Determinismuschecks bleiben unverändert. Kein Claim einer erneuten
+manuellen Fleet-Abnahme: Screenshot-Seed unbekannt.
+
+Die vorherigen historischen Referenzen bleiben hier archiviert (in der
+Reihenfolge kombiniert Seed 7, 19, 1337; dann front vs broadside,
+fast vs slow, both front). Neue strikte Referenzen stammen ausschließlich
+aus dem grünen CI-Lauf 46866610800, nicht aus geschätzten Werten.
+
+- Combined 7: historisch `d3b828fc26aa241214dec3739a6a80c3b5f7e30bd38c0b2b25fd32d40e65f5f6`; neu `69e413c638eaf40f7e50d766ec8f530acda867abbfe362890b549db9f601e6f0`.
+- Combined 19: historisch `1c1b539e3b9f6a03b8951f62305e8fa374d2e82a3e161fde570c448f4dead49f`; neu `829e28ba41d4c4e7667652334ba9f940435731871c6a12b1d72db5c1427cbc17`.
+- Combined 1337: historisch `8cfc04d473ddee560c8b954458b9907b9c4e42759f16d189b73c8e88893e11ad`; neu `0a5dee09cfe3930c48c1d399c079780c8bd8eae34c5d2b725f7f38f21bdac922`.
+- Front vs broadside: historisch `1b44a6e65a54a478fff6b6edddb6efa69ca789ac949fbaf873f3c46bbfef6265`; neu `de7aa734c570dbc42b4128be72bf24bbde6b806b95e0c5d2e67ed8d8763bfa6b`.
+- Fast vs slow: historisch `a23ed5a14cb0c967772abe0ec0b97662286e71c4da20eb5fdbc0428a23f2525a`; neu `d6dde1c3b681df51cf18d0ef319c571f5aeddee54b65847daeb419b172538eb0`.
+- Both front: historisch `e9ce59e002b452c36c387b805ac0113279dc6f7eba5f7f4ea9ec067cb6a3f9a5`; neu `b56007db645d6ab615e999422898965dc1f5552487cc77ab099a7b6751371c0e`.
+
+Report-Bypass im Helper und temporärer Workflow-Diagnoseblock entfernt.
+Keine Produktionscodeänderung. Neuer strikter CI-Lauf vor Merge zwingend.

@@ -96,6 +96,7 @@ const debris = {
 idlePirate.resolveShipContacts(playerNpc, [], [debris]);
 assert(idlePirate.body('pirate-a').position.x > 310, 'light debris must not push a pirate back');
 assert(debris.position.x < 300, 'separating contact clears overlap without an extra kick');
+const solidMass = Math.PI * 45 ** 2 * 5.8;
 const solid = {
   ...debris,
   id: 'solid',
@@ -104,9 +105,36 @@ const solid = {
   position: { x: 300, y: 300 },
   radius: 45,
   collisionRadius: 35,
+  physics: {
+    ...debris.physics,
+    mass: solidMass,
+    momentOfInertia: 0.5 * solidMass * 45 ** 2,
+    velocity: { x: 0, y: 0 },
+  },
 };
+const beforeSolid = { ...idlePirate.body('pirate-a').position };
 idlePirate.resolveShipContacts(playerNpc, [], [solid]);
-assert(idlePirate.body('pirate-a').position.x >= 335, 'large rocks retain solid separation');
+const { shipShieldGeometry, shieldWorldCenter } = load('src/core/ship-contact-geometry.ts');
+const { rotatePoint } = load('src/core/field-geometry.ts');
+const piratePose = idlePirate.body('pirate-a');
+const shield = shipShieldGeometry(definition);
+const center = shieldWorldCenter(piratePose.position, piratePose.headingRadians, shield);
+const relative = rotatePoint(
+  { x: solid.position.x - center.x, y: solid.position.y - center.y },
+  -piratePose.headingRadians
+);
+assert(
+  Math.hypot(
+    relative.x / (shield.radiusX + solid.collisionRadius),
+    relative.y / (shield.radiusY + solid.collisionRadius)
+  ) >= 1,
+  'large rocks and shields retain solid separation at their actual positions'
+);
+assert(
+  Math.hypot(solid.position.x - 300, solid.position.y - 300) <
+    Math.hypot(piratePose.position.x - beforeSolid.x, piratePose.position.y - beforeSolid.y),
+  'the massive rock moves less than the lighter ship'
+);
 
 for (const pirate of [true, false]) {
   const roster = [npc('arrival', { pirate, job: pirate ? 'pirate' : 'patrol' })];

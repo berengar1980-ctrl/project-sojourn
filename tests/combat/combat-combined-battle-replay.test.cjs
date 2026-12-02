@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const { compareHistoricalReplay } = require('./historical-replay-reference.cjs');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const { createStrategicCombatService } = loadStandaloneTypeScriptModule(
@@ -116,17 +117,22 @@ function simulate(seed) {
   }
   return { trace, digest: digest.digest('hex') };
 }
-// Complete per-tick snapshots through the winner, recorded on pre-PR main f8f6569.
+// Strict snapshot baseline from c7eacd0 (CI 46866610800), after approved balance changes.
+// Historical f8f6569 hashes are retained in the architecture evidence log.
 const reference = new Map([
-  [7, 'd3b828fc26aa241214dec3739a6a80c3b5f7e30bd38c0b2b25fd32d40e65f5f6'],
-  [19, '1c1b539e3b9f6a03b8951f62305e8fa374d2e82a3e161fde570c448f4dead49f'],
-  [1337, '8cfc04d473ddee560c8b954458b9907b9c4e42759f16d189b73c8e88893e11ad'],
+  [7, '69e413c638eaf40f7e50d766ec8f530acda867abbfe362890b549db9f601e6f0'],
+  [19, '829e28ba41d4c4e7667652334ba9f940435731871c6a12b1d72db5c1427cbc17'],
+  [1337, '0a5dee09cfe3930c48c1d399c079780c8bd8eae34c5d2b725f7f38f21bdac922'],
 ]);
 for (const seed of [7, 19, 1337]) {
   const first = simulate(seed);
   const repeat = simulate(seed);
   assert.deepEqual(first, repeat, 'combined weapons/mines/obstacles reproduce for seed ' + seed);
-  assert.equal(first.digest, reference.get(seed), 'pre-integration 1vs1 replay for seed ' + seed);
+  compareHistoricalReplay(
+    'pre-integration 1vs1 replay for seed ' + seed,
+    first.digest,
+    reference.get(seed)
+  );
   assert(first.trace.length > 20, 'battle simulation advances beyond opening exchanges');
 }
 console.log('PASS multi-seed combined weapons, minefield and asteroid simulation');

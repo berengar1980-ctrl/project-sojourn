@@ -4,10 +4,24 @@ import type {
   StrategicCombatSide,
 } from './strategic-combat-types';
 
-import { scoreWeaponPosture, type WeaponPostureGroup } from './combat-weapon-posture-score';
+import {
+  scoreWeaponPosture,
+  weaponGroup,
+  type WeaponPostureGroup,
+} from './combat-weapon-posture-score';
+import { clearCombatRoute } from './combat-maneuver-state';
 
 const PERIOD = 8;
 const SWITCH_MARGIN = 0.16;
+
+type ScoredPlan = CombatStrategyPlan & {
+  readonly supportScore?: number;
+  readonly orientationBonus?: number;
+};
+
+function directional(plan: CombatStrategyPlan): boolean {
+  return plan.focus === 'forward' || plan.focus === 'broadside';
+}
 
 function activeHostileTractor(
   ship: MutableCombatant,
@@ -48,7 +62,7 @@ function scoreWeaponGroup(
   speedRatio: number,
   turnRatio: number,
   targetSubsystemChoice: 'hull' | 'engine' | 'tractor'
-): CombatStrategyPlan | null {
+): ScoredPlan | null {
   const usable = scoreWeaponPosture(ship, enemy, group);
   if (!usable) return null;
   const range = usable.effectiveRange;
@@ -60,6 +74,9 @@ function scoreWeaponGroup(
   const relativeMobility = Math.min(1.3, Math.max(0.7, speedRatio));
   const turnFactor = group.focus === 'turret' ? 1 : Math.min(1.2, Math.max(0.75, turnRatio));
   const readiness = 1 / (1 + Math.min(12, usable.turnSeconds) * 0.06);
+  const commonFactor = travelPenalty * relativeMobility * (maintainRange ? 1.2 : 1);
+  const orientationFactor = turnFactor * readiness;
+  const supportScore = usable.supportFirepower * commonFactor;
   return {
     kind:
       group.focus === 'forward'
@@ -71,13 +88,9 @@ function scoreWeaponGroup(
     ...(group.facing ? { broadsideFacing: group.facing } : {}),
     targetSubsystem: targetSubsystemChoice,
     desiredRange: effectiveRange,
-    score:
-      usable.firepower *
-      travelPenalty *
-      relativeMobility *
-      turnFactor *
-      readiness *
-      (maintainRange ? 1.2 : 1),
+    score: usable.firepower * commonFactor * orientationFactor,
+    supportScore,
+    orientationBonus: supportScore * (1 - orientationFactor),
     reason: 'Nutzbare Waffenwirkung, Schusswinkel, Reichweite und Ausrichtungszeit abwägen',
   };
 }
@@ -91,11 +104,23 @@ function canUseTractorLock(ship: MutableCombatant, enemy: MutableCombatant): boo
   );
 }
 
+function adjustDirectionalScores(plans: ScoredPlan[]): void {
+  // Compare fixed firing directions without charging the common turret battery
+  // for a bow turn. A pure turret versus fixed-gun doctrine keeps its own range value.
+  if (plans.filter(directional).length > 1) {
+    for (let index = 0; index < plans.length; index += 1) {
+      const plan = plans[index]!;
+      if (directional(plan))
+        plans[index] = { ...plan, score: plan.score + (plan.orientationBonus ?? 0) };
+    }
+  }
+}
+
 function candidatePlans(
   ship: MutableCombatant,
   enemy: MutableCombatant,
   elapsed: number
-): CombatStrategyPlan[] {
+): ScoredPlan[] {
   const enemyRange = Math.max(
     0,
     ...enemy.setup.weapons.flatMap((component) =>
@@ -115,7 +140,7 @@ function candidatePlans(
   const turnRatio =
     (ship.setup.turnRateRadiansPerSecond ?? 1) /
     Math.max(0.4, enemy.setup.turnRateRadiansPerSecond ?? 1);
-  const plans: CombatStrategyPlan[] = [];
+  const plans: ScoredPlan[] = [];
   const groups: readonly WeaponPostureGroup[] = [
     { focus: 'forward' },
     { focus: 'broadside', facing: 'port' },
@@ -135,6 +160,7 @@ function candidatePlans(
     );
     if (plan) plans.push(plan);
   }
+  adjustDirectionalScores(plans);
   if (canUseTractorLock(ship, enemy)) {
     plans.push({
       kind: 'tractor_lock',
@@ -181,15 +207,22 @@ function candidatePlans(
 
 function selectStablePlan(
   previous: CombatStrategyPlan | null,
-  options: readonly CombatStrategyPlan[]
+  options: readonly ScoredPlan[],
+  phaseChanged: boolean
 ): CombatStrategyPlan {
   const best = options[0]!;
   const equivalent = options.find(
     (option) =>
       option.kind === previous?.kind && option.broadsideFacing === previous?.broadsideFacing
   );
+  const shared =
+    equivalent && directional(equivalent) && directional(best)
+      ? Math.min(equivalent.supportScore ?? 0, best.supportScore ?? 0)
+      : 0;
   const selected =
-    equivalent && equivalent.score >= best.score * (1 - SWITCH_MARGIN)
+    !phaseChanged &&
+    equivalent &&
+    equivalent.score - shared >= (best.score - shared) * (1 - SWITCH_MARGIN)
       ? { ...equivalent, reason: previous!.reason }
       : best;
   const samePosture =
@@ -197,7 +230,62 @@ function selectStablePlan(
     previous.focus === selected.focus &&
     previous.broadsideFacing === selected.broadsideFacing;
   // Reconsidering the same posture must not restart a partially completed turn.
-  return samePosture && previous.phase ? { ...selected, phase: previous.phase } : selected;
+  const { supportScore: _support, orientationBonus: _bonus, ...plan } = selected;
+  return samePosture && previous.phase ? { ...plan, phase: previous.phase } : plan;
+}
+
+function damageLayerChanged(ship: MutableCombatant, enemy: MutableCombatant): boolean {
+  const planned = ship.strategy?.targetShielded;
+  const shielded = enemy.shieldHp > 0;
+  return planned !== undefined && planned !== shielded;
+}
+
+function preferredWeaponsStalled(ship: MutableCombatant, elapsed: number): boolean {
+  const plan = ship.strategy;
+  if (!plan || !directional(plan) || plan.postureSince === undefined) return false;
+  const slots = ship.setup.weapons.flatMap((component, index) => {
+    const group = weaponGroup(ship, index);
+    if (group?.focus !== plan.focus || group.facing !== plan.broadsideFacing) return [];
+    return [
+      { index, cycle: (component.weapon?.cooldownSeconds ?? 0) * ship.setup.cycleTimeMultiplier },
+    ];
+  });
+  if (!slots.length) return false;
+  const wait = Math.max(12, ...slots.map((slot) => slot.cycle + 4));
+  const latest = Math.max(
+    plan.postureSince,
+    ...slots.map((slot) => ship.weaponTelemetry?.[slot.index]?.lastFiredAt ?? -1)
+  );
+  return elapsed - latest >= wait;
+}
+
+function applySelectedPlan(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  options: readonly ScoredPlan[],
+  elapsed: number,
+  phaseChanged: boolean
+): void {
+  const previous = ship.strategy;
+  const selected = selectStablePlan(previous, options, phaseChanged);
+  const changed =
+    !previous ||
+    previous.kind !== selected.kind ||
+    previous.focus !== selected.focus ||
+    previous.broadsideFacing !== selected.broadsideFacing;
+  const stalled = preferredWeaponsStalled(ship, elapsed);
+  if (changed || phaseChanged || stalled) {
+    clearCombatRoute(ship);
+    delete ship.flightPass;
+    delete ship.lastPlanPhaseChangeAt;
+  }
+  const { phase: _phase, ...fresh } = selected;
+  ship.strategy = {
+    ...(changed || phaseChanged || stalled ? fresh : selected),
+    targetShielded: enemy.shieldHp > 0,
+    postureSince:
+      changed || phaseChanged || stalled ? elapsed : (previous?.postureSince ?? elapsed),
+  };
 }
 
 /** Only strategic reviews can replace a plan; movement ticks never replan. */
@@ -207,7 +295,14 @@ export function reviewCombatStrategy(
   _side: StrategicCombatSide,
   elapsed: number
 ): void {
-  if (elapsed + 0.00001 < ship.nextStrategyReviewAt || ship.hullHp <= 0) return;
+  const phaseChanged = damageLayerChanged(ship, enemy);
+  if (ship.hullHp <= 0 || (!phaseChanged && elapsed + 0.00001 < ship.nextStrategyReviewAt)) return;
+  if (phaseChanged) {
+    ship.nextStrategyReviewAt = elapsed;
+    ship.lastProgressAt = elapsed;
+    delete ship.stalledPlanKind;
+    delete ship.stalledPlanFacing;
+  }
   // The first planning side is selected per fight. Keep each ship's own
   // eight-second cadence, without using attacker/defender as the fixed offset.
   ship.nextStrategyReviewAt +=
@@ -271,13 +366,13 @@ export function reviewCombatStrategy(
         : option
     )
     .sort((a, b) => b.score - a.score);
-  ship.strategy = selectStablePlan(ship.strategy, options);
+  applySelectedPlan(ship, enemy, options, elapsed, phaseChanged);
   // Combat commitment owns fight/flee; the planner only selects combat posture.
   if (!ship.combatTacticLocked) {
     ship.tactic =
-      ship.strategy.kind === 'minefield'
+      ship.strategy?.kind === 'minefield'
         ? 'minefield'
-        : ship.strategy.kind === 'skirmish'
+        : ship.strategy?.kind === 'skirmish'
           ? 'kite'
           : 'fight';
   }

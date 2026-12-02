@@ -15,6 +15,11 @@ import {
   claimContactPair as claimPair,
   contactPairKey as pairKey,
   claimFieldContact,
+  claimAsteroidImpactPair,
+  claimFieldAsteroidImpact,
+  claimFieldActorTick,
+  claimFieldRamImpact,
+  claimFieldGrapple,
   fieldCombatActors,
   fieldCombatActor,
   fieldCombatOwnsId,
@@ -80,13 +85,19 @@ export function neutralFleetBlocker(
     configured === undefined && definition
       ? shipShieldFootprint(definition, pose.position, pose.headingRadians)
       : { position: pose.position, radius: configured ?? 30 };
-  return { id: 'ship:' + ship.id, ...footprint };
+  return {
+    id: 'ship:' + ship.id,
+    ...footprint,
+    ...(ship.fieldContact ? { velocity: ship.fieldContact.pose.velocity } : {}),
+  };
 }
 
 function fleetContacts(frame: NativeFleetFrame, escaped: ReadonlySet<string>): FleetCombatContacts {
   const activePairs = new Set<string>();
   const hullContacts = new Set<string>();
+  const asteroidImpacts = new Set<string>();
   const grapples = new Set<string>();
+  const actorTicks = new Set<string>();
   const actors = new Map(frame.actors.map((ship) => [ship.setup.id, ship]));
   for (const service of frame.services) {
     const status = service.getStatus();
@@ -98,11 +109,23 @@ function fleetContacts(frame: NativeFleetFrame, escaped: ReadonlySet<string>): F
   return {
     elapsedSeconds: frame.elapsed,
     isBoarding: (id) => frame.boarding.includes(id),
+    claimActorTick(id) {
+      if (world) return claimFieldActorTick(world, id);
+      if (actorTicks.has(id)) return false;
+      actorTicks.add(id);
+      return true;
+    },
     claimHullContact,
-    claimGrapple: (first, second) => claimPair(grapples, first, second),
+    claimAsteroidImpact: (shipId, asteroidId) =>
+      world
+        ? claimFieldAsteroidImpact(world, shipId, asteroidId)
+        : claimAsteroidImpactPair(asteroidImpacts, shipId, asteroidId),
+    claimGrapple: (first, second) =>
+      world ? claimFieldGrapple(world, first, second) : claimPair(grapples, first, second),
     claimRamImpact(first, second) {
       const key = pairKey(first, second);
       if (frame.elapsed - (frame.ramContacts.get(key) ?? -Infinity) < 0.9) return false;
+      if (world && !claimFieldRamImpact(world, first, second)) return false;
       frame.ramContacts.set(key, frame.elapsed);
       return true;
     },
@@ -203,6 +226,7 @@ function refreshDuelTraffic(
       shipId: actor.setup.shipId,
       position: actor.position,
       headingRadians: actor.headingRadians,
+      velocity: actor.velocity,
     }));
   const blockers = frame.allObstacles[index]!;
   blockers.length = 0;
@@ -214,6 +238,7 @@ function refreshDuelTraffic(
       id: 'ship:' + ship.id,
       position: ship.position,
       radius: frame.radiusById.get(ship.id) ?? 35,
+      velocity: ship.velocity,
     }))
   );
   service.setBystanders([...others, ...traffic.neutral]);

@@ -9,6 +9,10 @@ const routing = fs.readFileSync(
   path.join(root, 'src/systems/combat/combat-asteroid-routing.ts'),
   'utf8'
 );
+const lifecycle = fs.readFileSync(
+  path.join(root, 'src/systems/navigation/field-route-lifecycle.ts'),
+  'utf8'
+);
 
 assert(
   lobby.includes('setups[0]!') && lobby.includes('setups[1]!'),
@@ -21,11 +25,13 @@ assert(
 assert(!lobby.includes('shieldHp: setup.shieldHp *'), 'free duel shields use normal value');
 assert(!lobby.includes('DUEL_ENCOUNTERS'), 'free duel has no curated encounter setup');
 assert(
-  routing.includes('const immediateThreat = pathBlocked('),
+  routing.includes('predictRouteThreat(ship, obstacles, clearance)') &&
+    routing.includes('ship.velocity.x * 2') &&
+    routing.includes('ship.velocity.y * 2'),
   'predict collision ahead of velocity'
 );
 assert(
-  routing.includes('ship.nextAsteroidRouteAt = ROUTE_REFRESH_SECONDS'),
+  routing.includes('fieldRouteTarget(') && lifecycle.includes('canRetryRoute(owner, target'),
   'blocked paths respect a bounded route refresh interval'
 );
 console.log('PASS unmodified free duel setup and predictive waypoint replanning');

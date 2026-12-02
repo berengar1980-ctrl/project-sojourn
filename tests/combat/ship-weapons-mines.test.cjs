@@ -80,6 +80,30 @@ for (const family of expectedFamilies) {
   }
 }
 
+// Heavy omnidirectional support shots, fast fixed batteries; actual combat values.
+const mk1Balance = {
+  pulse_laser: [3, 15, 15],
+  front_repeater: [0.2, 1.75, 1.75],
+  flux_projector: [1, 15, 1],
+  plasma_battery: [1.2, 12, 12],
+  guided_missile: [5, 15, 24],
+  ion_laser: [5, 30, 1],
+  ion_cannon: [1.5, 16, 1],
+  autocannon: [0.8, 2, 8],
+  railgun: [7.2, 0.9, 54],
+  he_missile: [6, 2, 35],
+};
+for (const [family, expected] of Object.entries(mk1Balance)) {
+  const profile = weapons.find(
+    (entry) => entry.tier === 1 && entry.weapon.family === family
+  ).weapon;
+  assert.deepEqual(
+    [profile.cooldownSeconds, profile.combatShieldDamage, profile.combatHullDamage],
+    expected,
+    family + ' uses the agreed combat balance'
+  );
+}
+
 {
   const mk1 = weapons.find((component) => component.id === 'weapon1');
   const mk6 = weapons.find((component) => component.id === 'weapon6');
