@@ -15,7 +15,7 @@ import {
 } from './game-controller-law-enforcement';
 import { observeControllerOperations, operationsCombatHooks } from './game-controller-operations';
 import { tickFreePatrol } from './game-controller-free-patrol';
-import { destroyPatrolLocal, patrolLocalActive } from './game-controller-patrol-local';
+import { destroyPatrolLocal, patrolLocalActive, orderPatrolStop, firePatrolWarning, patrolCombatTarget } from './game-controller-patrol-local';
 import { startPlayerMiningCombat } from './game-controller-mining-combat-action';
 import { toggleControllerAsteroidClaim } from './game-controller-claim-actions';
 import { resolveControllerCombat } from './game-controller-combat-resolution';
@@ -223,6 +223,8 @@ function mountControllerMining(
     log: context.systemLog,
     ...createControllerLocalActions(context, () => mountControllerStarMap(context)),
     onToggleAsteroidClaim: () => toggleControllerAsteroidClaim(context),
+    onOrderStop: () => orderPatrolStop(context),
+    onWarningShot: () => firePatrolWarning(context),
     onSelectNpc: (id) => {
       state.selectedNpcId = id;
       state.panels.local?.update(controllerLocalModel(context));
@@ -412,7 +414,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     inStarMap: () => state.mode === 'star-map',
     ...fieldEngagementHooks(() => combatContext),
     isPlayerInCampaignSystem: () => foreignWorld(),
-    ...operationsCombatHooks(economy),
+    ...operationsCombatHooks(economy, (npc) => Boolean(combatContext && patrolCombatTarget(combatContext, npc.id))),
     ...controllerCombatWreckHooks(() => combatContext),
     mayInterceptPlayer: () =>
       state.mode === 'star-map' && !state.combatResultPending && state.combatReengageSeconds <= 0,

@@ -10,6 +10,7 @@ import { recordPlayerCombatHull } from './game-controller-ship-service';
 import { recordCareerCombatWrecks } from './game-controller-combat-wrecks';
 import { startCombatBoarding } from './game-controller-combat-boarding';
 import { emitCampaignCombatEnded } from './game-controller-campaign-events';
+import { resolvePatrolCombat } from './game-controller-patrol-local';
 
 export interface CombatReturnScenes {
   starMap(): void;
@@ -200,7 +201,7 @@ export function resolveControllerCombat(
       : state.salvageScene?.getField().sourceLocationId;
   if (state.embeddedCombat === 'local-space') {
     syncLocalPlayerCombatReturn(context, snapshot);
-    synchronizeLocalDefender(context, snapshot.defender);
+    if (!resolvePatrolCombat(context, snapshot)) synchronizeLocalDefender(context, snapshot.defender);
   } else {
     state.salvageScene?.finishCombat(snapshot);
   }

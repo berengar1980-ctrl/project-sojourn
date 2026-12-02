@@ -145,7 +145,7 @@ export function mountControllerOperations(c: ControllerRuntimeContext, onClose: 
   });
 }
 
-export function operationsCombatHooks(economy: ControllerEconomy) {
+export function operationsCombatHooks(economy: ControllerEconomy, authorizedAttack: (npc: SectorNpcState) => boolean = () => false) {
   return {
     playerProtectedFromPirate: (npc: SectorNpcState) =>
       economy.blockades.protectsPlayer(npc.id) ||
@@ -154,7 +154,9 @@ export function operationsCombatHooks(economy: ControllerEconomy) {
       economy.blockades.mayAttack(npc.id) && !freightManagedNpc(economy.trade.player, npc.id),
     protectsNpc: (attacker: SectorNpcState, defender: SectorNpcState) =>
       economy.blockades.protectsOwner(attacker.id, defender.id),
-    onPlayerAttack: (npc: SectorNpcState) => economy.patrol.recordAttack(npc),
+    onPlayerAttack: (npc: SectorNpcState) => {
+      if (!authorizedAttack(npc)) economy.patrol.recordAttack(npc);
+    },
     onPlayerVictory: (id: string) => economy.patrol.recordVictory(id),
   };
 }

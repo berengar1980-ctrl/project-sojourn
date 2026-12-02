@@ -198,7 +198,10 @@ function fieldDepartures(context: ControllerRuntimeContext) {
 
 export function controllerLocalModel(context: ControllerRuntimeContext) {
   const patrol = patrolLocalModel(context);
-  if (patrol) return patrol;
+  return patrol ?? standardControllerLocalModel(context);
+}
+
+function standardControllerLocalModel(context: ControllerRuntimeContext) {
   const model = createControllerLocalModel(
     context.state.localSpace,
     context.state.activeShip,

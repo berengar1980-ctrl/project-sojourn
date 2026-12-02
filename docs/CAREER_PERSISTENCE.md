@@ -1174,3 +1174,5 @@ während des lokalen Einsatzes wie bei den übrigen lokalen Szenen gesperrt.
 Der Auftrag wird bei Abschluss oder Verlassen des Einsatzes beendet.
 Die Regression prüft Auftragsidentität, Fracht, Auszahlung, den normalen
 Ausgang, bestehende NPC-Navigation und die gemeinsame Messzeit.
+
+Anhaltebefehl, Warnschusslaufzeit und lokale Befehlsphase sind flüchtige Zustände des bestehenden Kontrollauftrags; keine neue Save-Version oder Waffenzustandsquelle. Der gemeinsame Gefechtsdienst erzeugt einen einzelnen absichtlichen Fehlschuss ohne autonome Kampfticks. Nach erfolgter Eskalation greift die normale Gefechtsauflösung.

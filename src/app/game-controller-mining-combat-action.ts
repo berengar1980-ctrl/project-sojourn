@@ -2,6 +2,7 @@ import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
 import { localMiningCombatArena } from './game-controller-combat';
 import { controllerLocalModel } from './game-controller-models';
+import { patrolLocalActive, patrolCombatTarget, markPatrolCombatStarted } from './game-controller-patrol-local';
 
 /** Enter the native duel from a mining map while keeping nearby wreck obstacles. */
 export function startPlayerMiningCombat(
@@ -12,7 +13,7 @@ export function startPlayerMiningCombat(
   const { state } = context;
   state.selectedNpcId = id;
   const local = state.localSpace?.getSnapshot();
-  const target =
+  const target = patrolLocalActive(context) ? patrolCombatTarget(context, id) :
     state.localNpcMining?.ships.find((entry) => entry.npcId === id) ??
     context.economy.localPirates
       .get(local?.instance.sourceLocationId ?? '')
@@ -38,6 +39,7 @@ export function startPlayerMiningCombat(
     playerInitiated
   );
   if (started) {
+    markPatrolCombatStarted(context, id);
     state.embeddedCombat = 'local-space';
     context.systemLog.write('COMBAT > GEFECHT IM ASTEROIDENFELD');
     state.panels.local?.update(controllerLocalModel(context));

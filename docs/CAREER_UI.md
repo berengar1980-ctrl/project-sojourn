@@ -31,19 +31,12 @@ and entry gating, not a new progression owner.
 
 ## Starter inspection orders
 
-The assigned civilian NPC is highlighted on the star map and intercepted
-without starting combat. The encounter mounts the normal local-space scene,
-panel, input handlers, player ship setup, map renderer and seeded exit gate.
-An empty ordinary local field is used; there is no separate patrol canvas,
-overlay or scene loop. The real NPC starts across the field and flies toward
-the gate with the existing field-ship route/physics functions. The player
-uses normal point navigation and selects the ship to use the standard
-NAHBEREICHSSCAN button. Only continuous proximity counts toward the shared
-five-second short-range clock; leaving range resets it. During scanning,
-the ordinary point-route planner follows the moving target. Completion
-checks actual NPC cargo and settles existing fines and inspection rewards.
-The target can escape at the normal exit. The player leaves through the
-same gate as in other local fields. The sector simulation continues.
-Local encounter pose and partial scan are transient; saving in the local
-scene is not supported. Common rank progression and hostile resistance
-are not implemented here.
+The assigned civilian NPC is intercepted on the star map. The ordinary local
+scene and controls are used, with empty, sparse or standard asteroid density.
+The player selects the real contact, orders a stop and scans only after it
+has braked. The existing smuggling response policy may refuse the order.
+A warning shot uses the native weapon launch, projectile and beam effects
+with an intentional miss. If the warning is ignored the ordinary combat
+engine may be engaged against that target. The legal mandate only exempts
+this specific escalated target. No automatic following during scanning.
+Ship traffic uses the shared live-field collision resolver.
