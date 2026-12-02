@@ -203,3 +203,42 @@ assert.equal(
   null,
   'moving-goal update cannot smuggle an out-of-field endpoint into the saved route'
 );
+
+const leavingRock = {
+  ...obstacle,
+  velocity: { x: 0, y: 200 },
+};
+const departingPlan = navigation.planPointRoute({
+  start,
+  target,
+  asteroids: [leavingRock],
+  clearance: 55,
+  predictionSeconds: 2,
+  width: 1200,
+  height: 1400,
+});
+assert(departingPlan.route.length > 2, 'forecast clearance cannot erase a current obstacle');
+const { fieldRouteLegClear, routePhysicalSpeed, routePredictionSeconds } =
+  loadStandaloneTypeScriptModule(root, 'src/core/field-geometry.ts');
+for (let index = 1; index < departingPlan.route.length; index += 1) {
+  assert(
+    fieldRouteLegClear(
+      departingPlan.route[index - 1],
+      departingPlan.route[index],
+      leavingRock,
+      55,
+      2
+    ),
+    'every planned leg clears current and forecast obstacle positions'
+  );
+}
+const departingShip = { position: start, speed: 0, velocity: { x: 0, y: 0 } };
+assert(
+  fieldRouteTarget(departingShip, target, [leavingRock], 55, 'grid', limits, {
+    predictionSeconds: 2,
+  })
+);
+assert.deepEqual(departingShip.routeState.points, departingPlan.route);
+assert.equal(routePhysicalSpeed({ speed: -40, velocity: { x: -30, y: 40 } }), 50);
+assert.equal(routePredictionSeconds(60, 30), 2);
+assert.equal(routePredictionSeconds(600, 30), 3);

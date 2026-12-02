@@ -1,9 +1,9 @@
 import type { LocalAsteroid } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import {
+  circleRouteLegClear,
   clampedSegmentProjection,
   distance,
-  pointToSegmentDistanceSquared,
 } from '../../core/field-geometry';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
 
@@ -31,7 +31,7 @@ export function routeSegmentClear(
   return obstacles.every((obstacle) => {
     if (!obstacle.routeBlocking) return true;
     const radius = localAsteroidContactRadius(obstacle) + clearance;
-    return pointToSegmentDistanceSquared(obstacle.position, start, end) >= radius * radius;
+    return circleRouteLegClear(start, end, obstacle.position, radius);
   });
 }
 

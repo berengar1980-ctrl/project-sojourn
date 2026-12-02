@@ -1,6 +1,10 @@
 import type { LocalShipState } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
-import { routeWaypointCaptureRadius, routeWaypointPassed } from '../../core/field-geometry';
+import {
+  routePhysicalSpeed,
+  routeWaypointCaptureRadius,
+  routeWaypointPassed,
+} from '../../core/field-geometry';
 import {
   brakeShip,
   applySteeredShipThrust,
@@ -197,7 +201,6 @@ export function advanceAutopilotRoute(
     route,
     index,
     waypoint,
-    cruiseSpeed,
     finalWaypoint,
     escape
   );
@@ -280,7 +283,6 @@ function routeWaypointReached(
   route: readonly WorldPoint[],
   index: number,
   waypoint: WorldPoint,
-  cruiseSpeed: number,
   finalWaypoint: boolean,
   escape: WorldPoint | null | undefined
 ): boolean {
@@ -289,7 +291,7 @@ function routeWaypointReached(
       ship.position,
       waypoint,
       route[index - 1],
-      routeWaypointCaptureRadius(cruiseSpeed)
+      routeWaypointCaptureRadius(routePhysicalSpeed(ship))
     );
   }
   return (

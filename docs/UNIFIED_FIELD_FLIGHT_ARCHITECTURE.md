@@ -1857,3 +1857,52 @@ Gate `46761118675` (Ramm-Anlauf, Collider-Radien, zwei Restore-Fälle)
 bleiben zugeordnet. Vollständiges Projektgate auf dem Folgecommit
 noch ausstehend; Gesamtabnahme und Main-Vergleich nach Abschluss
 der Implementierung. Kein Merge.
+
+### F04 – gemeinsame Routenprüfung und Fortschritt, 02.12.2026
+
+Ausgangsstand `830e445c`, Main `64211ddb`, Browser-Restart
+`46818444762` grün; Quality Gate `46818444757` beim Beginn bis
+Prettier, Lint, Typecheck, Dependency- und Persistence-Gate grün,
+volle Suite noch laufend. Kein spekulativer Fix eines nicht
+verfügbaren CI-Fehlerlogs.
+
+Konkrete F04-Lücken im bereits vorhandenen gemeinsamen Planer:
+Combat und Route-Lifecycle berechneten die aktuelle/projizierte
+Blockierung getrennt. Der Point-Planer ersetzte bei Prognose die
+aktuelle Geometrie, wodurch eine scheinbar freie direkte Route
+später im Lifecycle abgelehnt wurde. Der Grid-Fallback ersetzte
+Grid-Endpunkte durch reale Ziele ohne abschließende Segment- und
+Bounds-Prüfung. Spieler/NPC-Autopilot nutzte Solltempo für die
+Wegpunkt-Capture, Combat die tatsächliche Geschwindigkeit; zivile
+Speed-Adapter können außerdem signierte Längsgeschwindigkeit liefern.
+Stationäre Verkehrsprüfung übersah Hindernisse ohne Velocity-Feld.
+
+Korrekturen: `fieldRouteLegClear` in vorhandener Core-Geometrie
+für Combat, Lifecycle und stationären Review; tatsächliche und
+prognostizierte Hindernispositionen im selben bestehenden Suchgraphen,
+keine zweite Route. Flanken-/Grid-Segmentcheck nutzt dieselbe
+Kontaktgeometrie (physische Trennung bei bestehender Überlappung
+erlaubt). Grid-Ergebnis muss vor Rückgabe sämtliche Segmente und
+Bounds erfüllen; reduzierte Sicherheitsmarge bleibt der bestehende
+explizite Compromised-Vertrag, keine neue ungeprüfte Gerade.
+`routePhysicalSpeed` für identische Capture-Eingaben im Lifecycle
+und Autopilot. Bremsprognoseformel im Core aus PvP übernommen.
+Verkehrsvorfahrt und Crew-Sensor-Reaktion bleiben Auftragspolitik.
+
+Produktionspfade: Kampf/Fleet/Kampagne `combatRouteHeading` →
+`fieldRouteTarget`; NPCs/Patrol/Drone `moveFieldShip` →
+`fieldRouteTarget` und `advanceAutopilotRoute`; zivile Spieler
+Mining/Salvage `reviewFieldTrafficRoute` → `fieldRouteTarget`
+bei Neuplanung, `advanceAutopilotRoute` bei Ausführung; Erstplanung
+und Arbeitszielauswahl bleiben `planPointRoute`/
+`planWorkApproachRoute`. Kein Umbau der Sternkarten-Navigation.
+
+Neue Regressionen: aktuell blockierter, prognostisch freier Kurs
+muss als echte sichere Umfahrung geplant werden, identische
+Lifecycle-/Planner-Punkte, Rückwärts-/Quergeschwindigkeits-Capture,
+stationärer Blocker ohne Vektor. Zusätzliche komplette Escape-,
+Traffic-, und Salvage-Tests in CI-Diagnose. Verbleibend: konkrete
+zivile Review-/Retry- und Bewegungsprognose-Policies im bestehenden
+Lifecycle weiter zusammenführen und Testresultate auswerten.
+Neue CI ausstehend; F04 nicht als abgeschlossen markiert.
+Historische Hashes unverändert, kein Merge.

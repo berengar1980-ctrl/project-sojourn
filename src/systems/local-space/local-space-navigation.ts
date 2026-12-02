@@ -129,17 +129,19 @@ function predictedObstacles(
   seconds: number
 ): readonly RouteObstacle[] {
   if (!(seconds > 0)) return obstacles;
-  return obstacles.map((obstacle) => {
+  return obstacles.flatMap((obstacle) => {
     const velocity = routeObstacleVelocity(obstacle);
-    return velocity
-      ? {
-          ...obstacle,
-          position: {
-            x: obstacle.position.x + velocity.x * seconds,
-            y: obstacle.position.y + velocity.y * seconds,
-          },
-        }
-      : obstacle;
+    if (!velocity || (velocity.x === 0 && velocity.y === 0)) return [obstacle];
+    return [
+      obstacle,
+      {
+        ...obstacle,
+        position: {
+          x: obstacle.position.x + velocity.x * seconds,
+          y: obstacle.position.y + velocity.y * seconds,
+        },
+      },
+    ];
   });
 }
 
@@ -459,7 +461,15 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
 
     const simplified = simplifyRoute(raw, obstacles, clearance);
     const rounded = roundRoute(simplified);
-    const route = routeSegmentsClear(rounded, obstacles, clearance * 0.82) ? rounded : simplified;
+    const route = routeSegmentsClear(rounded, obstacles, clearance) ? rounded : simplified;
+    if (!routeSegmentsClear(route, obstacles, clearance)) continue;
+    if (
+      route.some(
+        (point) =>
+          point.x < 0 || point.x > options.width || point.y < 0 || point.y > options.height
+      )
+    )
+      continue;
     return { route, compromised: clearance < options.clearance * 0.99 };
   }
 

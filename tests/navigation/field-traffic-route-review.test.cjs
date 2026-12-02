@@ -53,3 +53,9 @@ assert.equal(retry.index, 1);
 const recovered = reviewFieldTrafficRoute(options, route, 1, [obstacle], destination, true);
 assert(recovered.route.length > 2, 'known contact requires safe replanning');
 console.log('PASS stationary traffic replanning and occupied destination handling');
+
+const staticWithoutVelocity = { id: 'fixed', position: obstacle.position, radius: obstacle.radius };
+assert(
+  reviewFieldTrafficRoute(options, route, 1, [staticWithoutVelocity]).route.length > 2,
+  'a stationary obstacle without a velocity field is still a blocker'
+);

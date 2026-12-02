@@ -1,4 +1,4 @@
-import { circleRouteLegClear } from '../../core/field-geometry';
+import { fieldRouteLegClear, routePredictionSeconds } from '../../core/field-geometry';
 import { shipFlightBounds, type ShipFlightBounds } from '../../core/ship-flight-physics';
 import {
   fieldRouteTarget,
@@ -30,6 +30,7 @@ function routeObstacles(arena: StrategicCombatArenaOptions): FieldRouteObstacle[
 interface CombatRoutePose {
   position: CombatPoint;
   speed: number;
+  velocity: CombatPoint;
   routeState?: FieldRouteState;
 }
 
@@ -43,7 +44,12 @@ function routePose(ship: MutableCombatant, speed: number): CombatRoutePose {
         index: 1,
       }
     : undefined;
-  return { position: ship.position, speed, ...(saved ? { routeState: saved } : {}) };
+  return {
+    position: ship.position,
+    speed,
+    velocity: ship.velocity,
+    ...(saved ? { routeState: saved } : {}),
+  };
 }
 
 function syncRoutePose(ship: MutableCombatant, route?: FieldRouteState): void {
@@ -78,7 +84,7 @@ function predictRouteThreat(
   };
   return obstacles.some(
     (rock) =>
-      !circleRouteLegClear(ship.position, lookahead, rock.position, rock.radius + clearance + 35)
+      !fieldRouteLegClear(ship.position, lookahead, rock, clearance + 35, 2)
   );
 }
 
@@ -106,20 +112,15 @@ export function combatRouteHeading(
   );
   const goal = fleeing ? target : boundedTacticalGoal(target, bounds);
   const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
-  const acceleration = Math.max(1, ship.setup.accelerationMetersPerSecond2 ?? 36);
-  const predictionSeconds = Math.max(0.4, Math.min(3, speed / acceleration));
+  const predictionSeconds = routePredictionSeconds(
+    speed,
+    ship.setup.accelerationMetersPerSecond2 ?? 36
+  );
   const clearance = routeClearance(ship);
   const immediateThreat = predictRouteThreat(ship, obstacles, clearance);
-  const blocked = obstacles.some((rock) => {
-    const center = {
-      x: rock.position.x + (rock.velocity?.x ?? 0) * predictionSeconds,
-      y: rock.position.y + (rock.velocity?.y ?? 0) * predictionSeconds,
-    };
-    return (
-      !circleRouteLegClear(ship.position, goal, rock.position, rock.radius + clearance) ||
-      !circleRouteLegClear(ship.position, goal, center, rock.radius + clearance)
-    );
-  });
+  const blocked = obstacles.some(
+    (rock) => !fieldRouteLegClear(ship.position, goal, rock, clearance, predictionSeconds)
+  );
   if (!fleeing && !blocked && !immediateThreat && (ship.asteroidRoute?.length ?? 0) <= 1) {
     syncRoutePose(ship);
     return null;

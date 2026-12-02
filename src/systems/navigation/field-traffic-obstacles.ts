@@ -2,6 +2,7 @@ import type { ShipDefinition } from '../../core/ship-types';
 import type { WorldPoint } from '../../core/world-types';
 import {
   contactCandidate,
+  fieldRouteLegClear,
   pointToSegmentDistanceSquared,
   squaredDistance,
 } from '../../core/field-geometry';
@@ -158,11 +159,12 @@ function stationaryTrafficBlocksLeg(
   obstacle: FieldRouteObstacle,
   clearance: number
 ): boolean {
-  if (!obstacle.velocity || Math.hypot(obstacle.velocity.x, obstacle.velocity.y) >= 1) return false;
+  if (obstacle.velocity && Math.hypot(obstacle.velocity.x, obstacle.velocity.y) >= 1)
+    return false;
   const radiusSquared = (obstacle.radius + clearance) ** 2;
   // Let the existing collision solver and route step handle separation.
   if (squaredDistance(start, obstacle.position) < radiusSquared) return false;
-  return pointToSegmentDistanceSquared(obstacle.position, start, target) < radiusSquared;
+  return !fieldRouteLegClear(start, target, obstacle, clearance);
 }
 
 /** Replan only for a stationary obstruction of the next leg, not passing traffic. */

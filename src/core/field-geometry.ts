@@ -171,3 +171,43 @@ export function circleRouteLegClear(
   }
   return pointToSegmentDistanceSquared(center, start, end) >= radius * radius;
 }
+
+/** A route leg must clear the actual body and its forecast position. */
+export function fieldRouteLegClear(
+  start: WorldPoint,
+  end: WorldPoint,
+  obstacle: {
+    readonly position: WorldPoint;
+    readonly radius: number;
+    readonly velocity?: WorldPoint;
+  },
+  clearance: number,
+  predictionSeconds = 0
+): boolean {
+  const radius = obstacle.radius + clearance;
+  if (!circleRouteLegClear(start, end, obstacle.position, radius)) return false;
+  const velocity = obstacle.velocity;
+  if (!velocity || predictionSeconds <= 0) return true;
+  return circleRouteLegClear(
+    start,
+    end,
+    {
+      x: obstacle.position.x + velocity.x * predictionSeconds,
+      y: obstacle.position.y + velocity.y * predictionSeconds,
+    },
+    radius
+  );
+}
+
+/** Shared braking horizon for a moving route obstacle. */
+export function routePredictionSeconds(speed: number, acceleration: number): number {
+  return Math.max(0.4, Math.min(3, speed / Math.max(1, acceleration)));
+}
+
+/** Use the live velocity magnitude for capture, including reverse and lateral drift. */
+export function routePhysicalSpeed(pose: {
+  readonly speed: number;
+  readonly velocity?: WorldPoint;
+}): number {
+  return pose.velocity ? Math.hypot(pose.velocity.x, pose.velocity.y) : Math.abs(pose.speed);
+}

@@ -3,7 +3,8 @@ import type { ShipFlightBounds } from '../../core/ship-flight-physics';
 import type { FieldRouteObstacle } from '../../core/field-traffic-types';
 import { measurePerformance } from '../../core/performance-diagnostics';
 import {
-  circleRouteLegClear,
+  fieldRouteLegClear,
+  routePhysicalSpeed,
   routeGoalMoved,
   routeWaypointCaptureRadius,
   routeWaypointPassed,
@@ -54,6 +55,7 @@ export interface FieldRouteState {
 interface RoutePose {
   readonly position: WorldPoint;
   readonly speed: number;
+  readonly velocity?: WorldPoint;
   routeState?: FieldRouteState;
 }
 
@@ -72,20 +74,6 @@ function canRetryRoute(owner: object, target: WorldPoint, seconds: number): bool
   if (!retry || routeGoalMoved(retry.target, target)) return true;
   retry.remaining = Math.max(0, retry.remaining - seconds);
   return retry.remaining === 0;
-}
-
-function blocked(
-  start: WorldPoint,
-  target: WorldPoint,
-  obstacle: FieldRouteObstacle,
-  clearance: number,
-  predictionSeconds = 0
-): boolean {
-  const position = {
-    x: obstacle.position.x + (obstacle.velocity?.x ?? 0) * predictionSeconds,
-    y: obstacle.position.y + (obstacle.velocity?.y ?? 0) * predictionSeconds,
-  };
-  return !circleRouteLegClear(start, target, position, obstacle.radius + clearance);
 }
 
 function routeCandidates(target: WorldPoint, radius: number): WorldPoint[] {
@@ -137,8 +125,7 @@ function makeRoute(
     if (
       planning.every(
         (rock) =>
-          !blocked(start, candidate, rock, clearance) &&
-          !blocked(start, candidate, rock, clearance, predictionSeconds)
+          fieldRouteLegClear(start, candidate, rock, clearance, predictionSeconds)
       )
     )
       return [{ ...start }, candidate];
@@ -160,8 +147,7 @@ function makeRoute(
         .every((point, index) =>
           planning.every(
             (rock) =>
-              !blocked(points[index]!, point, rock, minimumClearance) &&
-              !blocked(points[index]!, point, rock, minimumClearance, predictionSeconds)
+              fieldRouteLegClear(points[index]!, point, rock, minimumClearance, predictionSeconds)
           )
         )
     )
@@ -217,8 +203,7 @@ function refreshMovingRouteGoal(
       !trafficDestinationOccupied(target, planning, clearance) &&
       planning.every(
         (rock) =>
-          !blocked(before, target, rock, clearance) &&
-          !blocked(before, target, rock, clearance, goal.predictionSeconds)
+          fieldRouteLegClear(before, target, rock, clearance, goal.predictionSeconds)
       )
     ) {
       saved = {
@@ -244,7 +229,7 @@ export function fieldRouteTarget(
 ): WorldPoint | null {
   const planning = trafficPlanningObstacles(target, obstacles, clearance);
   const saved = refreshMovingRouteGoal(ship, target, planning, clearance, goal, bounds);
-  const capture = routeWaypointCaptureRadius(ship.speed);
+  const capture = routeWaypointCaptureRadius(routePhysicalSpeed(ship));
   if (saved) {
     while (
       saved.index < saved.points.length - 1 &&
@@ -264,8 +249,7 @@ export function fieldRouteTarget(
       routeGoalMoved(saved.target, target) ||
       planning.some(
         (rock) =>
-          blocked(ship.position, waypoint, rock, goal.minimumClearance ?? clearance) ||
-          blocked(
+          !fieldRouteLegClear(
             ship.position,
             waypoint,
             rock,

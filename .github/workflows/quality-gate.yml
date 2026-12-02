@@ -111,6 +111,11 @@ jobs:
             tests/navigation/field-traffic-stress.test.cjs \
             tests/navigation/local-exit-gate.test.cjs \
             tests/navigation/unified-flight-route-parity.test.cjs \
+            tests/navigation/field-traffic-route-review.test.cjs \
+            tests/navigation/field-ship-routing.test.cjs \
+            tests/combat/combat-escape-full-field-regression.test.cjs \
+            tests/combat/combat-escape-pursuer-clearance.test.cjs \
+            tests/salvage/npc-salvage-traffic.test.cjs \
             tests/npcs/local-pirate-ship-contacts.test.cjs \
             tests/operations/asteroid-field-world.test.cjs \
             tests/salvage/salvage-local-space-loop.test.cjs \
