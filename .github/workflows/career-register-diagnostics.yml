@@ -22,7 +22,7 @@ jobs:
       - name: Produce exact Prettier patch
         run: |
           npm run format
-          git diff -- src/app/game-controller-operations.ts src/ui/operations/career-register.ts tests/operations/career-register.test.cjs
+          git diff -- .
       - name: Verify formatted candidate
         run: npm run format:check
       - name: Lint

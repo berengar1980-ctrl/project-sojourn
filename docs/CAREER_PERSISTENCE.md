@@ -1142,3 +1142,14 @@ are optional JSON state on the existing physical actor. Miner and armed
 traffic checkpoints already copy their actor; the drone explicitly copies
 this state. Pairwise object identity maps are transient. Legacy checkpoints
 may omit progress. Multi-field reload parity remains a mandatory test.
+
+## Berufsregister und Rangvorschau (PR #424)
+
+Das Berufsregister liest bestehende, bereits persistierte Auftrags- und
+Rufdaten. Der neue UI-Zugangsparameter `careerLevel` ist noch kein
+persistenter Fortschrittswert; ohne autoritative Quelle gilt Rang 1.
+Sperrstatus, ausgewählter Reiter und aufklappbare Vorschau sind abgeleitete
+Darstellungsdaten. Bestehende Verpflichtungen bleiben abrechenbar.
+Es gibt keine Änderung am Save-Schema oder einen neuen Save-Owner.
+Die spätere echte Berufsprogression benötigt einen kanonischen Owner mit
+Checkpoint und Restore-Regressionen.

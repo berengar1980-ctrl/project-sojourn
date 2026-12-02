@@ -1,5 +1,5 @@
 import { freightMarkup } from './freight-contract-markup';
-import { careerMarkup } from './career-register';
+import { careerLockIcon, careerMarkup, careerTabUnlocked, requiredCareerLevel } from './career-register';
 import { mountOperationsLaunchers } from './operations-launchers';
 import type { FreightContractService } from '../../systems/operations/freight-contract-service';
 import type { ShipRole } from '../../core/ship-types';
@@ -13,6 +13,7 @@ export interface OperationsModel {
   credits: number;
   freight?: ReturnType<FreightContractService['snapshot']>;
   shipRole: ShipRole;
+  careerLevel?: number;
   underworldContact?: boolean;
   wreckClaims: readonly WreckClaim[];
   port: boolean;
@@ -109,7 +110,7 @@ function activeOrdersMarkup(m: OperationsModel): string {
     .filter((order) => order.ownerId === 'player' && ['assembling', 'active'].includes(order.phase))
     .map(
       (order) =>
-        `<li>Blockade · ${escape(m.names[order.locationId] ?? order.locationId)} · ${escape(phaseNames[order.phase])}</li>`
+        `<li>Blockade · ${escape(m.names[order.locationId] ?? order.locationId)} · ${escape(phaseNames[order.phase])}${button('cancel', 'Abbrechen · keine Erstattung', order.id)}</li>`
     );
   const patrols = m.patrol.assignments
     .filter((assignment) => ['active', 'completed'].includes(assignment.status))
@@ -121,7 +122,7 @@ function activeOrdersMarkup(m: OperationsModel): string {
   const cargo: string[] = [];
   if (freight) {
     const destination = escape(m.names[freight.targetId] ?? freight.targetId);
-    cargo.push(`<li>Frachtauftrag · ${freight.tons} t · Ziel: ${destination}</li>`);
+    cargo.push(`<li>Frachtauftrag · ${freight.tons} t · Ziel: ${destination}${button('navigate', 'Kurs zum Ziel setzen', freight.targetId)}${button('freight-deliver', 'Fracht abliefern', '', !m.port || m.locationId !== freight.targetId || m.shipRole !== 'freighter')}</li>`);
   }
   return `<h3>Laufende Verpflichtungen</h3><p>Auch nach einem Schiffswechsel sichtbar.</p>
     <ul>${[...blockades, ...patrols, ...cargo].join('') || '<li>Derzeit keine laufenden Aufträge.</li>'}</ul>`;
@@ -200,10 +201,15 @@ function operationsTabs(m: OperationsModel): string[][] {
   ];
 }
 
-function defaultOperationsTab(role: ShipRole): string {
-  if (role === 'freighter') return 'freight';
-  if (role === 'patrol') return 'patrol';
-  return 'claims';
+function defaultOperationsTab(m: OperationsModel): string {
+  const preferred = m.shipRole === 'freighter' ? 'freight' : m.shipRole === 'patrol' ? 'patrol' : 'claims';
+  return careerTabUnlocked(m, preferred) ? preferred : 'career';
+}
+
+function operationsTabMarkup(m: OperationsModel, selected: string, id: string, label: string): string {
+  const locked = !careerTabUnlocked(m, id);
+  const title = locked ? 'Freischaltung ab Rang ' + requiredCareerLevel(m.shipRole, id) : label;
+  return `<button type="button" data-tab="${'${id}'}" aria-pressed="${'${selected === id}'}" title="${'${escape(title)}'}" ${'${locked ? \'disabled aria-disabled="true"\' : \'\'}'}>${'${locked ? careerLockIcon : \'\'}'}${'${escape(label)}'}${'${locked ? \' · Rang \' + requiredCareerLevel(m.shipRole, id) : \'\'}'}</button>`;
 }
 
 function operationsContent(m: OperationsModel, tab: string): string {
@@ -276,16 +282,12 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
     currentModel = options.model();
     const m = currentModel;
     const tabs = operationsTabs(m);
-    if (lastRole !== m.shipRole && tab !== 'career') tab = defaultOperationsTab(m.shipRole);
+    if (lastRole !== m.shipRole && tab !== 'career') tab = defaultOperationsTab(m);
     lastRole = m.shipRole;
-    if (!tabs.some(([id]) => id === tab)) tab = defaultOperationsTab(m.shipRole);
+    if (!tabs.some(([id]) => id === tab) || !careerTabUnlocked(m, tab))
+      tab = defaultOperationsTab(m);
     dialog.innerHTML = `<header><h2>${tab === 'career' ? 'Karriere' : 'Aufträge & Konzessionen'}</h2><button type="button" data-close>Schließen</button></header><p>${money(m.credits)} · Tag ${m.blockades.day}</p>
-      <nav>${tabs
-        .map(
-          ([id, label]) =>
-            `<button type="button" data-tab="${id}" aria-pressed="${tab === id}">${label}</button>`
-        )
-        .join('')}</nav>
+      <nav>${tabs.map(([id, label]) => operationsTabMarkup(m, tab, id, label)).join('')}</nav>
       ${message ? `<p role="status">${escape(message)}</p>` : ''}<section>${operationsContent(m, tab)}</section>`;
     resources();
     quote();
@@ -293,7 +295,7 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
   const open = (showCareer: boolean): void => {
     currentModel = options.model();
     lastRole = currentModel.shipRole;
-    tab = showCareer ? 'career' : defaultOperationsTab(lastRole);
+    tab = showCareer ? 'career' : defaultOperationsTab(currentModel);
     render();
     if (!dialog.open) dialog.showModal();
   };
@@ -312,6 +314,7 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
       return;
     }
     if (target.dataset.tab) {
+      if (target.disabled || !careerTabUnlocked(options.model(), target.dataset.tab)) return;
       tab = target.dataset.tab;
       render();
       return;

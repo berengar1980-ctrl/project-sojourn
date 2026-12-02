@@ -3,14 +3,17 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
-const { careerPath, careerMarkup } = loadStandaloneTypeScriptModule(
+const { careerPath, careerMarkup, careerTabUnlocked, requiredCareerLevel } = loadStandaloneTypeScriptModule(
   root,
   'src/ui/operations/career-register.ts'
 );
 const roles = ['freighter', 'mining', 'salvage', 'patrol'];
 const model = {
   patrol: { completed: 4, mandate: true, rank: 'Eskortführer', reputation: 20 },
-  freight: { offers: [{ signal: false }, { signal: true }], reputation: { veylan: 5, mercator: -5 } },
+  freight: {
+    offers: [{ signal: false }, { signal: true }],
+    reputation: { veylan: 5, mercator: -5 },
+  },
   claims: [{ ownerId: 'player' }, { ownerId: 'npc' }],
   wreckClaims: [{ ownerId: 'player' }],
 };
@@ -25,6 +28,9 @@ for (const shipRole of roles) {
     assert.ok(!html.includes(careerPath(other).title));
   }
   assert.ok(html.includes('noch nicht aktiv'));
+  assert.ok(html.includes('career-stage--locked'));
+  assert.ok(html.includes('career-lock'));
+  assert.ok(html.includes('Rang 01 / 07'));
   assert.ok(html.includes('In Vorbereitung'));
 }
 const patrol = careerMarkup({ ...model, shipRole: 'patrol' });
@@ -32,8 +38,33 @@ assert.ok(patrol.includes('4 / 10 bis zum nächsten Dienstgrad'));
 assert.ok(patrol.includes('data-tab="patrol"'));
 const freight = careerMarkup({ ...model, shipRole: 'freighter' });
 assert.ok(freight.includes('Frachtangebote <b>1</b>'));
-assert.ok(freight.includes('data-tab="freight"'));
+assert.ok(!freight.includes('data-tab="freight"'));
+assert.ok(careerMarkup({ ...model, shipRole: 'freighter', careerLevel: 2 }).includes('data-tab="freight"'));
 assert.ok(!freight.includes('Schutzbriefe'));
-assert.ok(careerMarkup({ ...model, shipRole: 'freighter', underworldContact: true }).includes('Schutzbriefe'));
+assert.ok(
+  careerMarkup({ ...model, shipRole: 'freighter', underworldContact: true }).includes(
+    'Schutzbriefe'
+  )
+);
 assert.ok(careerMarkup({ ...model, shipRole: 'mining' }).includes('Eigene Konzessionen <b>1</b>'));
-assert.ok(careerMarkup({ ...model, shipRole: 'salvage' }).includes('Eigene Wrackansprüche <b>1</b>'));
+assert.ok(
+  careerMarkup({ ...model, shipRole: 'salvage' }).includes('Eigene Wrackansprüche <b>1</b>')
+);
+
+for (const [shipRole, tab, required] of [
+  ['freighter', 'freight', 2],
+  ['freighter', 'blockades', 6],
+  ['mining', 'claims', 3],
+  ['salvage', 'claims', 2],
+  ['patrol', 'patrol', 1],
+]) {
+  assert.equal(requiredCareerLevel(shipRole, tab), required);
+  assert.equal(careerTabUnlocked({ shipRole, careerLevel: required }, tab), true);
+  if (required > 1) {
+    assert.equal(careerTabUnlocked({ shipRole, careerLevel: required - 1 }, tab), false);
+  }
+  assert.equal(careerTabUnlocked({ shipRole, careerLevel: 1 }, 'active'), true);
+  assert.equal(careerTabUnlocked({ shipRole, careerLevel: 1 }, 'career'), true);
+}
+assert.equal(careerTabUnlocked({ shipRole: 'mining', careerLevel: 7 }, 'freight'), false);
+assert.equal(careerTabUnlocked({ shipRole: 'mining', careerLevel: 0 }, 'claims'), false);

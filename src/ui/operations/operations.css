@@ -296,3 +296,28 @@ body:has(.port-shell) .operations-launch {
     padding-left: 46px;
   }
 }
+
+.career-lock {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+.career-stage--locked {
+  border-left-color: #586b77;
+  background: #10191f;
+}
+.career-stage--locked summary strong,
+.career-stage--locked .career-readiness {
+  color: #95a5ad;
+}
+.career-stage--unlocked .career-readiness {
+  color: #9fd0af;
+}
+.operations-dialog nav button:disabled {
+  opacity: 0.65;
+  color: #9badb4;
+  border-color: #3a4b53;
+  background: #111d25;
+}

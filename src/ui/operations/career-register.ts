@@ -47,8 +47,21 @@ const paths: Record<ShipRole, CareerPath> = {
         'available',
         'freight'
       ),
-      stage('special-freight', 'Spezialfrachtführer', 'Frachtnotrufe, Sondertransporte und erhöhte Risiken', '5 abgeschlossene Frachtaufträge', 'available', 'freight'),
-      stage('house', 'Vertragspartner', 'Handelsmandate, Handelshausruf und exklusive Verträge', 'Verlässlichkeit und Handelshausruf', 'partial'),
+      stage(
+        'special-freight',
+        'Spezialfrachtführer',
+        'Frachtnotrufe, Sondertransporte und erhöhte Risiken',
+        '5 abgeschlossene Frachtaufträge',
+        'available',
+        'freight'
+      ),
+      stage(
+        'house',
+        'Vertragspartner',
+        'Handelsmandate, Handelshausruf und exklusive Verträge',
+        'Verlässlichkeit und Handelshausruf',
+        'partial'
+      ),
       stage(
         'intel',
         'Handelsagent',
@@ -76,7 +89,13 @@ const paths: Record<ShipRole, CareerPath> = {
   mining: {
     title: 'Bergbaukarriere',
     stages: [
-      stage('mining', 'Freier Prospektor', 'Asteroiden scannen, Erz fördern und verkaufen', 'Einstieg', 'available'),
+      stage(
+        'mining',
+        'Freier Prospektor',
+        'Asteroiden scannen, Erz fördern und verkaufen',
+        'Einstieg',
+        'available'
+      ),
       stage(
         'ore-orders',
         'Rohstofflieferant',
@@ -84,7 +103,14 @@ const paths: Record<ShipRole, CareerPath> = {
         '5 erfolgreiche Abbaufahrten',
         'partial'
       ),
-      stage('claims', 'Konzessionsnehmer', 'Eigene Abbaurechte, Fremdabbau und Rechtsregister', '5 Rohstoffaufträge', 'available', 'claims'),
+      stage(
+        'claims',
+        'Konzessionsnehmer',
+        'Eigene Abbaurechte, Fremdabbau und Rechtsregister',
+        '5 Rohstoffaufträge',
+        'available',
+        'claims'
+      ),
       stage(
         'prospecting',
         'Feldprospektor',
@@ -100,7 +126,14 @@ const paths: Record<ShipRole, CareerPath> = {
         'Fortgeschrittene Prospektion',
         'planned'
       ),
-      stage('claim-strategy', 'Konzessionsstratege', 'Konkurrenz, Beobachtung und Schutz eigener Vorkommen', 'Erfahrung in umstrittenen Feldern', 'partial', 'claims'),
+      stage(
+        'claim-strategy',
+        'Konzessionsstratege',
+        'Konkurrenz, Beobachtung und Schutz eigener Vorkommen',
+        'Erfahrung in umstrittenen Feldern',
+        'partial',
+        'claims'
+      ),
       stage(
         'mining-expedition',
         'Expeditionsbergbauer',
@@ -113,7 +146,13 @@ const paths: Record<ShipRole, CareerPath> = {
   salvage: {
     title: 'Bergungskarriere',
     stages: [
-      stage('salvage', 'Freier Berger', 'Wracks scannen, Material bergen und verkaufen', 'Einstieg', 'available'),
+      stage(
+        'salvage',
+        'Freier Berger',
+        'Wracks scannen, Material bergen und verkaufen',
+        'Einstieg',
+        'available'
+      ),
       stage(
         'salvage-orders',
         'Vertragsberger',
@@ -129,9 +168,27 @@ const paths: Record<ShipRole, CareerPath> = {
         '5 Bergungsaufträge',
         'available'
       ),
-      stage('repair', 'Havarietechniker', 'Notrufe, Diagnose und Reparatur fremder Schiffe', '5 Komponentenbergungen', 'available'),
-      stage('rescue', 'Rettungskapitän', 'Abschleppen, Evakuieren und riskante Rettungseinsätze', '5 technische Rettungsaufträge', 'available'),
-      stage('relics', 'Reliktjäger', 'Verborgene Wracks, Relikte und besondere Funde', 'Fortgeschrittene Bergungskarriere', 'partial'),
+      stage(
+        'repair',
+        'Havarietechniker',
+        'Notrufe, Diagnose und Reparatur fremder Schiffe',
+        '5 Komponentenbergungen',
+        'available'
+      ),
+      stage(
+        'rescue',
+        'Rettungskapitän',
+        'Abschleppen, Evakuieren und riskante Rettungseinsätze',
+        '5 technische Rettungsaufträge',
+        'available'
+      ),
+      stage(
+        'relics',
+        'Reliktjäger',
+        'Verborgene Wracks, Relikte und besondere Funde',
+        'Fortgeschrittene Bergungskarriere',
+        'partial'
+      ),
       stage(
         'salvage-expedition',
         'Expeditionsberger',
@@ -204,8 +261,31 @@ export function careerPath(role: ShipRole): CareerPath {
   return paths[role];
 }
 
-interface CareerRegisterModel {
+export interface CareerAccessModel {
   readonly shipRole: ShipRole;
+  readonly careerLevel?: number;
+}
+
+export function currentCareerLevel(m: CareerAccessModel): number {
+  const level = m.careerLevel ?? 1;
+  return Number.isInteger(level) && level >= 1 && level <= 7 ? level : 1;
+}
+
+export function requiredCareerLevel(role: ShipRole, tab: string): number | null {
+  if (tab === 'active' || tab === 'career') return 1;
+  const index = careerPath(role).stages.findIndex((s) => s.tab === tab);
+  return index < 0 ? null : index + 1;
+}
+
+export function careerTabUnlocked(m: CareerAccessModel, tab: string): boolean {
+  const required = requiredCareerLevel(m.shipRole, tab);
+  return required !== null && currentCareerLevel(m) >= required;
+}
+
+export const careerLockIcon =
+  '<svg class="career-lock" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
+
+interface CareerRegisterModel extends CareerAccessModel {
   readonly patrol: {
     readonly completed: number;
     readonly mandate: boolean;
@@ -249,13 +329,16 @@ function patrolStatistics(patrol: CareerRegisterModel['patrol']): string {
   return `<span>Dienstgrad <b>${patrol.rank}</b></span><span>Abgerechnete Einsätze <b>${patrol.completed}</b></span><span>Sicherheitsruf <b>${patrol.reputation}</b></span><span>${patrol.mandate ? 'Mandat aktiv' : 'Kein Mandat'} · ${progress}</span>`;
 }
 
-function stageMarkup(s: CareerStage, index: number): string {
-  const link = s.tab
-    ? `<button type="button" data-tab="${s.tab}">Vorhandene Funktion öffnen</button>`
+function stageMarkup(s: CareerStage, index: number, level: number): string {
+  const required = index + 1;
+  const unlocked = level >= required && s.readiness !== 'planned';
+  const status = unlocked ? 'Freigeschaltet' : 'Gesperrt · Rang ' + String(required).padStart(2, '0');
+  const link = s.tab && unlocked
+    ? `<button type="button" data-tab="${s.tab}">Funktion öffnen</button>`
     : '';
-  return `<details class="career-stage career-stage--${s.readiness}" ${index === 0 || index === 1 ? 'open' : ''}>
-    <summary><span class="career-index">${String(index + 1).padStart(2, '0')}</span><span><strong>${s.title}</strong><small>${s.activity}</small></span><span class="career-readiness">${labels[s.readiness]}</span></summary>
-    <div class="career-stage-detail"><p>Geplante Voraussetzung: ${s.condition}</p>${link}</div>
+  return `<details class="career-stage career-stage--${s.readiness} ${unlocked ? 'career-stage--unlocked' : 'career-stage--locked'}" ${index === level - 1 || index === level ? 'open' : ''}>
+    <summary><span class="career-index">${String(required).padStart(2, '0')}</span><span><strong>${s.title}</strong><small>${s.activity}</small></span><span class="career-readiness">${unlocked ? '' : careerLockIcon}${status}<small>${labels[s.readiness]}</small></span></summary>
+    <div class="career-stage-detail"><p>Voraussetzung: ${s.condition}</p>${link}</div>
   </details>`;
 }
 
@@ -268,11 +351,13 @@ function confidentialMarkup(m: CareerRegisterModel): string {
 
 export function careerMarkup(m: CareerRegisterModel): string {
   const path = careerPath(m.shipRole);
-  return `<section class="career-register"><header class="career-heading"><div><small>SOJOURN // BERUFSREGISTER</small><h3>${path.title}</h3><span>${path.stages[0]!.title} · Laufbahnübersicht</span></div></header>
+  const level = currentCareerLevel(m);
+  const next = path.stages[level];
+  return `<section class="career-register"><header class="career-heading"><div><small>SOJOURN // BERUFSREGISTER</small><h3>${path.title}</h3><span>${path.stages[level - 1]!.title} · Rang ${String(level).padStart(2, '0')} / 07</span></div></header>
     <div class="career-statistics">${careerStatistics(m)}</div>
-    <aside class="career-next"><small>NÄCHSTER GEPLANTER MEILENSTEIN</small><strong>${path.stages[1]!.title}</strong><p>${path.stages[1]!.condition}</p><small>Die gemeinsamen Karrierefreischaltungen sind noch nicht aktiv. Vorhandene Funktionen bleiben nutzbar; kein erfundener Fortschrittsstand.</small></aside>
+    <aside class="career-next"><small>NÄCHSTER MEILENSTEIN</small><strong>${next?.title ?? 'Höchste Stufe erreicht'}</strong><p>${next?.condition ?? 'Alle Karrierestufen erreicht.'}</p><small>Die gemeinsame Fortschrittsmessung ist noch nicht aktiv. Gesperrte Funktionen bleiben als Vorschau sichtbar.</small></aside>
     <p class="career-legend">LAUFBAHN // Vorhanden · Teilweise · In Vorbereitung</p>
-    <div class="career-stages">${path.stages.map(stageMarkup).join('')}</div>
+    <div class="career-stages">${path.stages.map((s, i) => stageMarkup(s, i, level)).join('')}</div>
     ${confidentialMarkup(m)}
   </section>`;
 }

@@ -35,7 +35,8 @@ function operationsModel(c: ControllerRuntimeContext): OperationsModel {
     ...(freight && { freight }),
     credits: e.trade.player.credits,
     shipRole: state.activeShip.role,
-    underworldContact: e.smuggling.state.hiddenHoldIntelContacted || e.smuggling.state.hiddenHoldIntel,
+    underworldContact:
+      e.smuggling.state.hiddenHoldIntelContacted || e.smuggling.state.hiddenHoldIntel,
     wreckClaims: e.wreckClaims.snapshot(e.situations.currentDay),
     port: p.port,
     patrolShip: state.activeShip.role === 'patrol',
