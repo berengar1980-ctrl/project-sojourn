@@ -1,4 +1,5 @@
 import { runtimeCombatant, runtimeEnemy } from './strategic-combat-runtime';
+import { resetCombatManeuverPlan } from './combat-maneuver-state';
 import { recordCombatLog } from './strategic-combat-telemetry';
 import type {
   MutableCombatant,
@@ -60,13 +61,7 @@ export function redirectNativeFleetTarget(
   for (let i = runtime.mines.length - 1; i >= 0; i -= 1) {
     if (runtime.mines[i]!.owner !== side) runtime.mines.splice(i, 1);
   }
-  survivor.strategy = null;
-  survivor.nextStrategyReviewAt = runtime.elapsedSeconds;
-  survivor.asteroidRoute = [];
-  delete survivor.asteroidRouteOrigin;
-  delete survivor.asteroidRouteGoal;
-  survivor.nextAsteroidRouteAt = 0;
-  delete survivor.flightPass;
+  resetCombatManeuverPlan(survivor, runtime.elapsedSeconds);
   runtime.lastEvent = survivor.setup.name + ': NEUES ZIEL ' + opponent.setup.name;
   recordCombatLog(runtime, side, 'action', 'FLEET_RETARGET ' + opponent.setup.id);
   return true;

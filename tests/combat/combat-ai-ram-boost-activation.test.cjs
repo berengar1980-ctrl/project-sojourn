@@ -91,6 +91,21 @@ assert.equal(
   'retry chooses the opposite approach side'
 );
 assert(interceptor.ramApproach.retryCooldownSeconds > 0, 'retry gets a short realignment window');
+const retrying = actor(700);
+retrying.position = { x: 700, y: 650 };
+retrying.ramApproach = {
+  side: 1,
+  phase: 'flank',
+  flankDirection: { x: 0, y: 1 },
+  retryCooldownSeconds: 2,
+};
+chooseCombatFlightIntent(retrying, target, 500, arena, 0.08, true);
+assert.equal(retrying.ramApproach.phase, 'flank', 'realignment cannot immediately recommit impact');
+assert(retrying.ramApproach.retryCooldownSeconds > 0);
+for (let tick = 0; tick < 30; tick += 1) {
+  chooseCombatFlightIntent(retrying, target, 500, arena, 0.08, true);
+}
+assert.equal(retrying.ramApproach.phase, 'impact', 'realigned approach can start a fresh impact');
 const ramOpportunityShip = (armor) => ({
   setup: { aiControlled: true, armor },
   tactic: 'fight',
@@ -120,6 +135,13 @@ const finalCharge = {
   ramApproach: { side: 1, phase: 'impact' },
 };
 assert.equal(usefulRamAttempt(finalCharge, potentialVictim), true);
+finalCharge.ramApproach.phase = 'flank';
+finalCharge.ramApproach.retryCooldownSeconds = 2;
+assert.equal(
+  usefulRamAttempt(finalCharge, potentialVictim),
+  true,
+  'a valid retry stays committed within the initial opportunity radius'
+);
 delete finalCharge.ramApproach;
 assert.equal(usefulRamAttempt(finalCharge, potentialVictim), false);
 const fleeingBowShip = { ...ramOpportunityShip({ front: 0.5 }), tactic: 'flee' };

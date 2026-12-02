@@ -85,6 +85,14 @@ jobs:
             tests/combat/combat-bystander-contacts.test.cjs \
             tests/combat/field-contact-authority.test.cjs \
             tests/combat/combat-ram-impact.test.cjs \
+            tests/combat/combat-ai-ram-boost-activation.test.cjs \
+            tests/combat/combat-ram-approach-replay.test.cjs \
+            tests/combat/combat-ram-approach-front-fire.test.cjs \
+            tests/combat/combat-flight-intent.test.cjs \
+            tests/combat/combat-dense-asteroid-interception.test.cjs \
+            tests/combat/combat-seven-tactics-behavior.test.cjs \
+            tests/combat/combat-standard-boost-ram.test.cjs \
+            tests/combat/native-fleet-target-reassignment.test.cjs \
             tests/local-space/ship-shield-collision.test.cjs \
             tests/local-space/ship-obstacle-collision.test.cjs \
             tests/local-space/asteroid-collision-bucket-parity.test.cjs \

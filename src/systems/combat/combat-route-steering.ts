@@ -132,15 +132,17 @@ function combatRouteDestination(
   arena: StrategicCombatArenaOptions,
   direction: CombatPoint,
   intentKind: CombatFlightIntent['kind'],
-  ramDestination?: CombatPoint
+  intendedDestination?: CombatPoint
 ): CombatPoint {
-  if (ship.tactic === 'flee') return ship.escapeGate ?? arena.exitPoint ?? ship.position;
-  // A fixed pass destination prevents ship-relative route orbiting.
-  if (intentKind === 'pass') return ship.flightPass?.destination ?? enemy.position;
-  if (intentKind === 'ram') return ramDestination ?? enemy.position;
-  if (intentKind === 'intercept' || intentKind === 'pursuit') return enemy.position;
-
-  return { x: ship.position.x + direction.x * 700, y: ship.position.y + direction.y * 700 };
+  const directionalGoal = {
+    x: ship.position.x + direction.x * 700,
+    y: ship.position.y + direction.y * 700,
+  };
+  if (ship.tactic === 'flee') return ship.escapeGate ?? arena.exitPoint ?? directionalGoal;
+  // The committed pass or explicit intercept owns its actual destination.
+  if (intentKind === 'pass') return ship.flightPass?.destination ?? directionalGoal;
+  if (intentKind === 'ram') return intendedDestination ?? enemy.position;
+  return intendedDestination ?? directionalGoal;
 }
 
 function pursuerObstacle(enemy: MutableCombatant) {
@@ -216,7 +218,7 @@ export function steerCombatRoute(
     arena,
     direction,
     posture.intentKind,
-    posture.destination
+    evasion ? undefined : posture.destination
   );
   const waypoint = combatRouteHeading(
     combatant,

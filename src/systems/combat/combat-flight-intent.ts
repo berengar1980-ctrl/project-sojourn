@@ -259,6 +259,7 @@ export function chooseCombatFlightIntent(
     return {
       kind: 'pursuit',
       direction: pursuing.direction,
+      ...(pursuing.destination ? { destination: pursuing.destination } : {}),
       speedFactor: pursuing.speedFactor,
     };
   }
@@ -303,6 +304,10 @@ export function chooseCombatFlightIntent(
   return {
     kind: 'intercept',
     direction: normalize(dx + enemy.velocity.x * 0.6, dy + enemy.velocity.y * 0.6),
+    destination: {
+      x: enemy.position.x + enemy.velocity.x * 0.6,
+      y: enemy.position.y + enemy.velocity.y * 0.6,
+    },
     speedFactor: 0.95,
   };
 }

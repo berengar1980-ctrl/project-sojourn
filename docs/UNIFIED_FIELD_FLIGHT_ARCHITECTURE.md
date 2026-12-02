@@ -1947,3 +1947,52 @@ F04-Implementierung abgeschlossen, dynamische gezielte Nachweise
 bestätigt. Vollständiges Gate auf Folgecommit ausstehend; nächste
 Implementierung F05, danach F07. Historische Replay-Abweichungen
 bleiben im vereinbarten Vergleichsblock. Kein Merge.
+
+### F05 – gemeinsame Manöverabsicht und Übergänge, 02.12.2026
+
+Ausgangshead `7372cc55`, Main `64211ddb`. F04-Diagnose
+`46819813441` mit 47/48 gezielten Tests (ein alter String-Guard,
+korrigiert). Neues Gate `46820672904` vor Beginn statisch grün,
+Gesamttests noch laufend. Der frühere volle Run `46761118675`
+meldete konkret in `combat-ram-approach-replay.test.cjs:164`
+"both stalled charges re-stage". Keine historische Replay-Hash-
+Änderung und keine neue Balanceannahme.
+
+F05-Produktionspfade: PvP `createStrategicCombatService` →
+`tickStrategicCombat` → `moveCombatant`; FleetCombat treibt
+dieselben nativen Services mit eindeutigen Actor-Drivern, Kampagne
+nutzt CareerFleetEncounter und dieselben Services. Manöverwahl
+`chooseCombatFlightIntent`, Strategieplanung, Waffenposture,
+Boost, Mine, Traktor und Enterentscheidung bleiben native Pfade.
+
+Konkrete Korrekturen:
+- Ein gemeinsamer `resetCombatManeuverPlan` ersetzt duplizierte
+  Resetlisten beim Taktikbefehl und Fleet-Retarget. Ebenfalls bei
+  Übergabe des vorhandenen Angreifers an neuen Fleet-Driver,
+  Rückkehr aus Boarding und AI-Fight/Flee-Übergang. Alte Ramm-/
+  Pass-/Routen- und gegnerbezogene Fortschrittsbindung verfällt;
+  Pose, Schaden, Boost-Ladung und Waffencooldowns bleiben live.
+- Ramm-Retry bleibt unter 160 m als bestehender Ansatz zulässig,
+  unter unveränderten Risiko-/Gesundheitsregeln. Der Flanken-
+  Controller darf während der vorgesehenen Ausrichtungszeit
+  nicht wieder auf Impact schalten. Kein alternativer Ramm-
+  Integrator oder neue Schadens-/Boostformel.
+- Die Routenwahl übernimmt nun das tatsächliche Abfangziel
+  der bisherigen Pursuit-/Intercept-Formel. Seitliche
+  Intercept-/Orbitabsichten behalten ihre Richtung, statt
+  unabhängig davon zur aktuellen Gegnerposition geroutet zu
+  werden. Der gebundene Pass und Rammziel behalten Vorrang;
+  bei Kollisions-Evasion wird der neue Richtungswunsch geroutet.
+  Keine neuen Waffen-, Range- oder KI-Balanceparameter.
+
+Tests: erzwungene nahe Retry-Realignment und erneuter Impact,
+tatsächlicher Intent→Router-Datentransfer für Abfangen/Orbit/
+Annäherung, nativer Fleet-Retarget und manueller Taktikbefehl
+mit unveränderter physischer Geschwindigkeit und Boost-Ladung.
+Ramm-Replay protokolliert jetzt alle drei Messszenarien vor
+Assertions, damit ein früher Fehler spätere Werte nicht verbirgt.
+Alle bisherigen Replay-Verhaltensassertions bleiben aktiv.
+Gezielte CI-Auswahl um F05-/Fleet-/Dense-Field-Tests ergänzt.
+F05 integriert, noch nicht testbestätigt; genaue Ramm-Replay-
+Ergebnisse und ggf. konkreter Restfix stehen aus. Keine
+Kampfqualitäts-Neuabstimmung vor Abschluss F07. Kein Merge.

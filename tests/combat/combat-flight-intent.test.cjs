@@ -69,3 +69,53 @@ assert.equal(
   'only the canonical ram decision may override a regular pass'
 );
 console.log('PASS independent flight intent, flyby commitment and explicit escape priority');
+
+const routeGoals = [];
+const { steerCombatRoute } = loadStandaloneTypeScriptModule(
+  path.resolve(__dirname, '../..'),
+  'src/systems/combat/combat-route-steering.ts',
+  {
+    'src/systems/combat/combat-asteroid-routing.ts': {
+      combatRouteHeading(_actor, destination) {
+        routeGoals.push(destination);
+        return null;
+      },
+    },
+    'src/systems/combat/combat-collision-evasion.ts': {
+      predictedCollisionEvasion: () => null,
+    },
+    'src/systems/combat/combat-asteroid-cover.ts': {
+      asteroidCoverHeading: () => null,
+    },
+  }
+);
+function routeOrder(pilot, enemy, intent) {
+  steerCombatRoute(pilot, enemy, 'attacker', 0.08, arena, [], { x: 1, y: 0 }, false, {
+    direction: intent.direction,
+    targetSpeedFactor: intent.speedFactor,
+    intentKind: intent.kind,
+    destination: intent.destination,
+  });
+  return routeGoals.at(-1);
+}
+const pursuer = ship(1000);
+const evader = ship(2000);
+evader.tactic = 'flee';
+evader.velocity.y = 80;
+const pursuit = order(pursuer, evader);
+assert.equal(pursuit.kind, 'pursuit');
+assert.deepEqual(pursuit.destination, { x: 2000, y: 1240 });
+assert.deepEqual(routeOrder(pursuer, evader, pursuit), pursuit.destination);
+const orbit = ship(1000);
+orbit.strategy = { kind: 'skirmish', focus: 'turret', desiredRange: 1000 };
+const orbitTarget = ship(2000);
+const lateral = order(orbit, orbitTarget);
+assert.equal(lateral.kind, 'intercept');
+assert(lateral.direction.y > 0);
+assert.deepEqual(routeOrder(orbit, orbitTarget, lateral), { x: 1000, y: 1700 });
+const approaching = ship(1000);
+const movingTarget = ship(3000);
+movingTarget.velocity.y = 50;
+const intercept = order(approaching, movingTarget);
+assert.deepEqual(intercept.destination, { x: 3000, y: 1030 });
+assert.deepEqual(routeOrder(approaching, movingTarget, intercept), intercept.destination);

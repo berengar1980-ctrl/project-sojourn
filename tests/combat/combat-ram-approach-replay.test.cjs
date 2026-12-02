@@ -159,6 +159,9 @@ function runRamReplay(options) {
 }
 
 const bilateral = runRamReplay({ bilateral: true, movingTarget: false, obstacle: false });
+const moving = runRamReplay({ bilateral: false, movingTarget: true, obstacle: false });
+const obstructed = runRamReplay({ bilateral: false, movingTarget: false, obstacle: true });
+console.log('F05 RAM REPLAY METRICS', JSON.stringify({ bilateral, moving, obstructed }));
 assert(bilateral.ramSeconds[0] > 0 && bilateral.ramSeconds[1] > 0, 'both ships choose ramming');
 assert(bilateral.ramAttempts[0] > 0 && bilateral.ramAttempts[1] > 0);
 assert(
@@ -170,7 +173,6 @@ assert(bilateral.minimumSeparation < 86, 'contact resolves at the physical hull 
 assert(bilateral.stalledNearContactSeconds.every((seconds) => seconds < 20));
 assert.equal(bilateral.invalidFrames, 0);
 
-const moving = runRamReplay({ bilateral: false, movingTarget: true, obstacle: false });
 assert(moving.ramSeconds[0] > 0, 'reinforced attacker commits against a moving target');
 assert(moving.ramAttempts[0] > 0);
 assert(moving.retryFrames[0] > 0, 'missed moving-target charge gets another approach');
@@ -178,7 +180,6 @@ assert(moving.ramContacts > 0, 'moving-target scenario records a physical ram');
 assert(moving.ramHitRate > 0);
 assert.equal(moving.invalidFrames, 0);
 
-const obstructed = runRamReplay({ bilateral: false, movingTarget: false, obstacle: true });
 assert(obstructed.ramSeconds[0] > 0, 'ram remains an explicit tactical intent around an obstacle');
 assert(obstructed.ramHitRate > 0, 'obstructed ram eventually reaches the target');
 assert(obstructed.minimumObstacleClearance > 0, 'ram route keeps clearance from a large asteroid');

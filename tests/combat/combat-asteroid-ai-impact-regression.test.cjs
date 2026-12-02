@@ -16,7 +16,7 @@ const weapons = read('src/systems/combat/strategic-combat-weapons.ts');
 assert(
   movement.includes('steerCombatRoute(') &&
     /combatRouteHeading\(\s*combatant,\s*destination/.test(steering) &&
-    steering.includes('return enemy.position;'),
+    steering.includes('evasion ? undefined : posture.destination'),
   'autonomous movement routes through obstacle navigation'
 );
 assert(
