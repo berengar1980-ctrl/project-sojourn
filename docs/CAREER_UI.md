@@ -32,7 +32,9 @@ and entry gating, not a new progression owner.
 ## Starter inspection orders
 
 The assigned civilian NPC is intercepted on the star map. The ordinary local
-scene and controls are used, with empty, sparse or standard asteroid density.
+scene and controls are used, with the five native PvP field presets: empty,
+sparse/dense asteroids and moderate/dense salvage. Salvage meshes and field
+physics are shared with the existing salvage scene.
 The player selects the real contact, orders a stop and scans only after it
 has braked. The existing smuggling response policy may refuse the order.
 A warning shot uses the native weapon launch, projectile and beam effects

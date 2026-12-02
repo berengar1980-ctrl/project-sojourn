@@ -1,5 +1,8 @@
 import type { SectorNpcState } from '../core/npc-types';
 import type { WorldPoint } from '../core/world-types';
+import type { SalvageField } from '../core/salvage-types';
+import { createDuelField, DUEL_MAPS } from '../systems/combat/duel-arena-presets';
+import { advanceSalvageContainerDrift, salvageFieldPhysicsBodies, syncSalvagePhysicsContacts } from '../systems/salvage/salvage-container-motion';
 import { FIELD_EXIT_RADIUS, seededLocalGate } from '../core/local-space-exit';
 import { shipFlightBounds } from '../core/ship-flight-physics';
 import { boundedSimulationStep, LOCAL_PHYSICS_STEP_SECONDS } from '../core/simulation-step';
@@ -13,7 +16,7 @@ import { fieldTrafficObstacles } from '../systems/navigation/field-traffic-obsta
 import { solidFieldRockObstacles } from '../systems/local-space/local-asteroid-footprint';
 import { bindLiveFieldShips, fieldShipContactResolver } from './game-controller-field-traffic';
 import { clearCombatSpawn } from '../systems/combat/combat-field-spawns';
-import { miningFieldCombatArena } from '../systems/combat/field-combat-arena';
+import { miningFieldCombatArena, salvageFieldCombatArena, syncMiningCombatField, syncSalvageCombatField } from '../systems/combat/field-combat-arena';
 import { createStrategicCombatService, type StrategicCombatService } from '../systems/combat/strategic-combat-service';
 import { npcCombatant } from '../systems/combat/npc-combatant-setup';
 import { controllerPlayerCombatant } from './game-controller-ship-service';
@@ -29,6 +32,7 @@ import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 
 interface PatrolContact {
   readonly npc: SectorNpcState;
+  readonly salvage: SalvageField | null;
   readonly definition: NonNullable<ReturnType<typeof getShipDefinition>>;
   readonly pose: ReturnType<typeof createLocalNpcPhysicalPose>;
   readonly gate: WorldPoint;
@@ -56,7 +60,7 @@ export function destroyPatrolLocal(c: ControllerRuntimeContext): void {
   contacts.delete(c);
 }
 
-/** The normal local field, with no rocks, uses the same entry/exit gate and ship setup. */
+/** Use the existing PvP field presets with the ordinary local scene and exit. */
 export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcState): boolean {
   const definition = getShipDefinition(npc.shipId);
   if (!definition || contacts.has(c)) return false;
@@ -64,10 +68,11 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
   const runtime = { ...c.crew.runtimeOptions(ship), installed: c.loadouts.get(ship) };
   const setup = resolveShipRuntimeSetup(ship, runtime);
   const seed = (Date.now() + ++c.state.visitCounter * 2654435761) >>> 0;
-  const density = (['empty', 'sparse', 'standard'] as const)[seed % 3]!;
-  const instance = generateMiningSpace('patrol-inspection:' + npc.id, seed, undefined, density);
+  const locationId = 'patrol-inspection:' + npc.id;
+  const field = createDuelField(DUEL_MAPS[seed % DUEL_MAPS.length]!.id, seed, locationId);
+  const instance = field.mining ?? generateMiningSpace(locationId, seed, undefined, 'empty');
   const gate = seededLocalGate(instance.width, instance.height, seed);
-  const arena = miningFieldCombatArena(instance, { x: 0, y: 0 });
+  const arena = field.arena;
   instance.ship.position = clearCombatSpawn(arena, gate);
   const spawn = clearCombatSpawn(arena, { x: instance.width - gate.x, y: instance.height - gate.y }, gate);
   const heading = Math.atan2(gate.y - spawn.y, gate.x - spawn.x);
@@ -76,7 +81,7 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
   const radius = shipShieldFootprint(definition, spawn, heading).radius;
   const playerRadius = shipShieldFootprint(ship, gate, heading).radius;
   const contact: PatrolContact = {
-    npc, definition, pose, gate, performance, radius,
+    npc, salvage: field.salvage, definition, pose, gate, performance, radius,
     range: workSurfaceDistance(radius, Math.max(120, playerRadius + 40)),
     skill: setup.sensorCrewSkill,
     scanning: false, departed: false, result: null, stage: 'approaching', hold: null, warning: null,
@@ -88,7 +93,13 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
     c.shipOperations.snapshot(ship, setup.hullMaxHp).hullHp,
     (message) => c.systemLog.write(message),
     undefined, undefined, instance,
-    { getTrafficObstacles: () => fieldTrafficObstacles(instance, 'player') }
+    {
+      getTrafficObstacles: () => fieldTrafficObstacles(instance, 'player'),
+      ...(field.salvage && {
+        additionalObstacles: () => salvageFieldPhysicsBodies(field.salvage!),
+        onAdditionalObstacleContact: () => syncSalvagePhysicsContacts(field.salvage!),
+      }),
+    }
   );
   registerTrafficPose(instance.ship, 'player', false, instance);
   registerTrafficPose(pose, npc.id, false, instance, true);
@@ -176,13 +187,28 @@ export function patrolCombatTarget(c: ControllerRuntimeContext, id: string) {
   return contact?.npc.id === id && contact.stage === 'resisting' ? contact.pose : null;
 }
 
+/** The same field bodies are handed to the native combat engine. */
+export function patrolCombatArena(c: ControllerRuntimeContext) {
+  const contact = contacts.get(c);
+  const space = c.state.localSpace;
+  if (!contact || !space) return null;
+  const { instance } = space.getSnapshot();
+  const arena = miningFieldCombatArena(instance, space.getShipWorldVelocity());
+  return {
+    ...arena,
+    ...(contact.salvage && salvageFieldCombatArena(contact.salvage)),
+    exitPoint: contact.gate,
+  };
+}
+
 export function firePatrolWarning(c: ControllerRuntimeContext): void {
   const contact = selectedContact(c);
   const space = c.state.localSpace;
   if (!contact || !space || contact.stage !== 'refused') return;
   const defender = npcCombatant(contact.npc);
   if (!defender) return;
-  const arena = miningFieldCombatArena(space.getSnapshot().instance, space.getShipWorldVelocity());
+  const arena = patrolCombatArena(c);
+  if (!arena) return;
   const warning = createStrategicCombatService(
     controllerPlayerCombatant(c.state, c.crew, c.loadouts, c.shipOperations),
     defender, space.getSnapshot().instance.seed,
@@ -219,7 +245,7 @@ function advanceContact(c: ControllerRuntimeContext, contact: PatrolContact, dt:
   }
   return moveFieldShip(
     contact.pose, contact.gate, contact.performance.combatSpeed, dt,
-    [...solidFieldRockObstacles(instance.asteroids), ...fieldTrafficObstacles(instance, contact.npc.id)],
+    [...solidFieldRockObstacles([...instance.asteroids, ...(contact.salvage ? salvageFieldPhysicsBodies(contact.salvage) : [])]), ...fieldTrafficObstacles(instance, contact.npc.id)],
     contact.radius, contact.performance, bounds, { radius: FIELD_EXIT_RADIUS }
   );
 }
@@ -227,12 +253,16 @@ function advanceContact(c: ControllerRuntimeContext, contact: PatrolContact, dt:
 export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): void {
   const contact = contacts.get(c);
   const space = c.state.localSpace;
-  if (!contact || !space || contact.departed) return;
+  if (!contact || !space) return;
   const dt = boundedSimulationStep(seconds, LOCAL_PHYSICS_STEP_SECONDS);
+  if (contact.salvage) advanceSalvageContainerDrift(contact.salvage, dt);
+  if (contact.departed) return;
   const arrived = advanceContact(c, contact, dt);
   const instance = space.getSnapshot().instance;
-  resolveLocalWreckContacts(contact.pose, contact.pose.velocity, instance.asteroids, [],
-    shipShieldGeometry(contact.definition), contact.definition.nominalLengthMeters);
+  resolveLocalWreckContacts(contact.pose, contact.pose.velocity, instance.asteroids,
+    contact.salvage ? salvageFieldPhysicsBodies(contact.salvage) : [],
+    shipShieldGeometry(contact.definition), contact.definition.nominalLengthMeters,
+    () => { if (contact.salvage) syncSalvagePhysicsContacts(contact.salvage); });
   fieldShipContactResolver(instance, 'player')?.();
   if (arrived || contact.npc.hullHp <= 0 || contact.npc.retiredUntilDay !== undefined) {
     contact.departed = true;
@@ -261,6 +291,8 @@ export function markPatrolCombatStarted(c: ControllerRuntimeContext, id: string)
 export function resolvePatrolCombat(c: ControllerRuntimeContext, snapshot: import('../systems/combat/strategic-combat-types').StrategicCombatSnapshot): boolean {
   const contact = contacts.get(c);
   if (!contact || contact.npc.id !== snapshot.defender.id) return false;
+  if (contact.salvage) syncSalvageCombatField(contact.salvage, snapshot);
+  else if (snapshot.arena.asteroids && c.state.localSpace) syncMiningCombatField(c.state.localSpace.getSnapshot().instance.asteroids, new Map(snapshot.arena.asteroids.map(body => [body.id, body])));
   if (snapshot.defender.hullHp <= 0 && snapshot.attacker.hullHp > 0) {
     const reward = c.economy.patrol.recordInspection(contact.npc.id, 0);
     contact.result = 'KONTROLLWIDERSTAND BEENDET · ZIEL ZERSTÖRT · PRÄMIE ' + reward + ' CR';
@@ -294,6 +326,7 @@ export function patrolLocalModel(c: ControllerRuntimeContext): LocalSpaceViewMod
   return {
     ...model,
     miningAvailable: false,
+    ...(contact.salvage && { salvageScenery: contact.salvage }),
     fleet: c.engagements.activePlayerFleet?.()?.getSnapshot() ?? null,
     npcCombats: contact.warning ? [contact.warning.getSnapshot()] : [],
     shortRangeScanProgress: contact.scanning ? space.scanClock.shortProgress(true) : model.shortRangeScanProgress,

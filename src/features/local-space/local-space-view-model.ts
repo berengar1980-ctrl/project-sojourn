@@ -14,7 +14,7 @@ import type {
   MiningPhase,
 } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
-import type { SalvageWreck } from '../../core/salvage-types';
+import type { SalvageField, SalvageWreck } from '../../core/salvage-types';
 import { miningResourceById } from '../../data/resources/mining-resources';
 
 export interface LocalAsteroidDepositView {
@@ -94,6 +94,7 @@ export interface LocalShipView extends Partial<ManeuveringShipControls> {
 }
 
 export interface LocalSpaceViewModel {
+  readonly salvageScenery?: SalvageField;
   readonly scanContact?: {
     readonly position: WorldPoint;
     readonly radius: number;

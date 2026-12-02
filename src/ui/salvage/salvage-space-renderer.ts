@@ -8,10 +8,7 @@ import {
   remainingNavigationRoute,
 } from '../local-space/local-space-navigation-route';
 import { drawPlayerSalvageWorkEffect } from './salvage-work-effect-renderer';
-import { drawSalvageContainer3d } from './salvage-container-mesh';
-import { drawSalvageDebris3d } from './salvage-debris-mesh';
-import { drawSalvageSection3d } from './salvage-section-mesh';
-import { drawCombatWreck3d } from './combat-wreck-mesh';
+import { drawSalvageFieldFragments, drawSalvageWreckBody } from './salvage-body-renderer';
 import { drawWreckSelection } from './salvage-wreck-selection-renderer';
 import { DistressDamageParticles } from './distress-damage-particles';
 import { drawDistressRammingShield } from './distress-ramming-shield-effect';
@@ -181,43 +178,8 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       cameraZoom: this.camera.getZoom(),
       timeSeconds,
     });
-    for (const section of this.model.sections) {
-      const point = this.camera.worldToScreen(section.position, width, height);
-      const radius = this.camera.scale(section.radius);
-      const padding = Math.max(25, radius * 1.55);
-      if (
-        point.x < -padding ||
-        point.y < -padding ||
-        point.x > width + padding ||
-        point.y > height + padding
-      )
-        continue;
-      this.context.save();
-      this.context.translate(point.x, point.y);
-      drawSalvageSection3d(this.context, section, radius, timeSeconds);
-      this.context.restore();
-    }
-    const thrownScrap = new Set(
-      (this.model.combat?.thrownAsteroids ?? []).map((rock) => rock.asteroidId)
-    );
-    for (const part of this.model.debris) {
-      if (thrownScrap.has(part.id)) continue;
-      const point = this.camera.worldToScreen(part.position, width, height);
-      const radius = this.camera.scale(part.radius);
-      const padding = Math.max(20, radius * 1.5);
-      if (
-        point.x < -padding ||
-        point.y < -padding ||
-        point.x > width + padding ||
-        point.y > height + padding
-      ) {
-        continue;
-      }
-      this.context.save();
-      this.context.translate(point.x, point.y);
-      drawSalvageDebris3d(this.context, part, radius, timeSeconds);
-      this.context.restore();
-    }
+    drawSalvageFieldFragments(this.context, this.camera, this.model.sections, this.model.debris,
+      width, height, timeSeconds, new Set((this.model.combat?.thrownAsteroids ?? []).map(rock => rock.asteroidId)));
     const hitAreas: WreckHitArea[] = [];
     for (const wreck of this.model.wrecks) {
       if (this.model.distressTow && wreck.id.startsWith('event-wreck-')) continue;
@@ -311,44 +273,8 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
         this.context.fillStyle = '#6f858a';
         this.context.fillRect(-radius * 0.8, -radius * 0.24, radius * 1.6, radius * 0.48);
       }
-    } else if (wreck.combatWreckVariant) {
-      drawCombatWreck3d(
-        this.context,
-        wreck.combatWreckVariant,
-        radius,
-        wreck.rotation3d ?? { x: 0, y: 0, z: wreck.rotation },
-        performance.now() / 1000,
-        wreck.effectSeed ?? 0
-      );
-    } else if (wreck.sectionVariant) {
-      drawSalvageSection3d(
-        this.context,
-        {
-          variant: wreck.sectionVariant,
-          rotation3d: wreck.rotation3d ?? { x: 0, y: 0, z: wreck.rotation },
-          effectSeed: wreck.effectSeed ?? 0,
-        },
-        radius,
-        performance.now() / 1000
-      );
-    } else if (wreck.debrisVariant) {
-      drawSalvageDebris3d(
-        this.context,
-        {
-          variant: wreck.debrisVariant,
-          rotation3d: wreck.rotation3d ?? { x: 0, y: 0, z: wreck.rotation },
-          effectSeed: wreck.effectSeed ?? 0,
-        },
-        radius,
-        performance.now() / 1000
-      );
     } else {
-      drawSalvageContainer3d(
-        this.context,
-        wreck.containerVariant ?? 'standard',
-        radius,
-        wreck.rotation3d ?? { x: 0, y: 0, z: wreck.rotation }
-      );
+      drawSalvageWreckBody(this.context, wreck, radius, performance.now() / 1000);
     }
     this.context.restore();
     this.drawWreckScanCallout(wreck, point, radius);

@@ -22,7 +22,7 @@ export interface DuelField {
   readonly arena: StrategicCombatArenaOptions;
 }
 
-export function createDuelField(kind: DuelMapKind, seed: number): DuelField {
+export function createDuelField(kind: DuelMapKind, seed: number, sourceLocationId = 'duel'): DuelField {
   if (kind === 'empty')
     return {
       mining: null,
@@ -31,7 +31,7 @@ export function createDuelField(kind: DuelMapKind, seed: number): DuelField {
     };
   if (kind === 'scrap_scattered' || kind === 'scrap_field') {
     const density = kind === 'scrap_scattered' ? 'moderate' : 'standard';
-    const salvage = generateSalvageField('duel', seed, 2, density);
+    const salvage = generateSalvageField(sourceLocationId, seed, 2, density);
     return {
       mining: null,
       salvage,
@@ -39,7 +39,7 @@ export function createDuelField(kind: DuelMapKind, seed: number): DuelField {
     };
   }
   const density = kind === 'scattered' ? 'sparse' : 'standard';
-  const field = generateMiningSpace('duel', seed, undefined, density);
+  const field = generateMiningSpace(sourceLocationId, seed, undefined, density);
   return {
     mining: field,
     salvage: null,
