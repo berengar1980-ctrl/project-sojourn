@@ -3,10 +3,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
-const { careerPath, careerMarkup, careerTabUnlocked, requiredCareerLevel } = loadStandaloneTypeScriptModule(
-  root,
-  'src/ui/operations/career-register.ts'
-);
+const { careerPath, careerMarkup, careerTabUnlocked, requiredCareerLevel, careerTabMarkup } =
+  loadStandaloneTypeScriptModule(root, 'src/ui/operations/career-register.ts');
 const roles = ['freighter', 'mining', 'salvage', 'patrol'];
 const model = {
   patrol: { completed: 4, mandate: true, rank: 'Eskortführer', reputation: 20 },
@@ -39,7 +37,9 @@ assert.ok(patrol.includes('data-tab="patrol"'));
 const freight = careerMarkup({ ...model, shipRole: 'freighter' });
 assert.ok(freight.includes('Frachtangebote <b>1</b>'));
 assert.ok(!freight.includes('data-tab="freight"'));
-assert.ok(careerMarkup({ ...model, shipRole: 'freighter', careerLevel: 2 }).includes('data-tab="freight"'));
+assert.ok(
+  careerMarkup({ ...model, shipRole: 'freighter', careerLevel: 2 }).includes('data-tab="freight"')
+);
 assert.ok(!freight.includes('Schutzbriefe'));
 assert.ok(
   careerMarkup({ ...model, shipRole: 'freighter', underworldContact: true }).includes(
@@ -68,3 +68,23 @@ for (const [shipRole, tab, required] of [
 }
 assert.equal(careerTabUnlocked({ shipRole: 'mining', careerLevel: 7 }, 'freight'), false);
 assert.equal(careerTabUnlocked({ shipRole: 'mining', careerLevel: 0 }, 'claims'), false);
+
+const lockedClaim = careerTabMarkup(
+  { shipRole: 'mining', careerLevel: 2 },
+  'career',
+  'claims',
+  'Konzessionen'
+);
+assert.ok(lockedClaim.includes('data-tab="claims"'));
+assert.ok(lockedClaim.includes('disabled aria-disabled="true"'));
+assert.ok(lockedClaim.includes('career-lock'));
+assert.ok(lockedClaim.includes('Rang 3'));
+const unlockedClaim = careerTabMarkup(
+  { shipRole: 'mining', careerLevel: 3 },
+  'claims',
+  'claims',
+  'Konzessionen'
+);
+assert.ok(unlockedClaim.includes('aria-pressed="true"'));
+assert.ok(!unlockedClaim.includes('disabled'));
+assert.ok(!unlockedClaim.includes('career-lock'));

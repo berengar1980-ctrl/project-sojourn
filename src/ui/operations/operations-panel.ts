@@ -1,5 +1,5 @@
 import { freightMarkup } from './freight-contract-markup';
-import { careerLockIcon, careerMarkup, careerTabUnlocked, requiredCareerLevel } from './career-register';
+import { careerMarkup, careerTabMarkup, careerTabUnlocked } from './career-register';
 import { mountOperationsLaunchers } from './operations-launchers';
 import type { FreightContractService } from '../../systems/operations/freight-contract-service';
 import type { ShipRole } from '../../core/ship-types';
@@ -202,14 +202,9 @@ function operationsTabs(m: OperationsModel): string[][] {
 }
 
 function defaultOperationsTab(m: OperationsModel): string {
-  const preferred = m.shipRole === 'freighter' ? 'freight' : m.shipRole === 'patrol' ? 'patrol' : 'claims';
+  const preferred =
+    m.shipRole === 'freighter' ? 'freight' : m.shipRole === 'patrol' ? 'patrol' : 'claims';
   return careerTabUnlocked(m, preferred) ? preferred : 'career';
-}
-
-function operationsTabMarkup(m: OperationsModel, selected: string, id: string, label: string): string {
-  const locked = !careerTabUnlocked(m, id);
-  const title = locked ? 'Freischaltung ab Rang ' + requiredCareerLevel(m.shipRole, id) : label;
-  return `<button type="button" data-tab="${'${id}'}" aria-pressed="${'${selected === id}'}" title="${'${escape(title)}'}" ${'${locked ? \'disabled aria-disabled="true"\' : \'\'}'}>${'${locked ? careerLockIcon : \'\'}'}${'${escape(label)}'}${'${locked ? \' · Rang \' + requiredCareerLevel(m.shipRole, id) : \'\'}'}</button>`;
 }
 
 function operationsContent(m: OperationsModel, tab: string): string {
@@ -287,7 +282,7 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
     if (!tabs.some(([id]) => id === tab) || !careerTabUnlocked(m, tab))
       tab = defaultOperationsTab(m);
     dialog.innerHTML = `<header><h2>${tab === 'career' ? 'Karriere' : 'Aufträge & Konzessionen'}</h2><button type="button" data-close>Schließen</button></header><p>${money(m.credits)} · Tag ${m.blockades.day}</p>
-      <nav>${tabs.map(([id, label]) => operationsTabMarkup(m, tab, id, label)).join('')}</nav>
+      <nav>${tabs.map(([id, label]) => careerTabMarkup(m, tab, id, label)).join('')}</nav>
       ${message ? `<p role="status">${escape(message)}</p>` : ''}<section>${operationsContent(m, tab)}</section>`;
     resources();
     quote();

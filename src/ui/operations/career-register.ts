@@ -285,6 +285,27 @@ export function careerTabUnlocked(m: CareerAccessModel, tab: string): boolean {
 export const careerLockIcon =
   '<svg class="career-lock" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
 
+function escapeAttribute(value: string): string {
+  return value.replace(
+    /[&<>"']/g,
+    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!
+  );
+}
+
+export function careerTabMarkup(
+  m: CareerAccessModel,
+  selected: string,
+  id: string,
+  label: string
+): string {
+  const locked = !careerTabUnlocked(m, id);
+  const required = requiredCareerLevel(m.shipRole, id);
+  const title = locked ? 'Freischaltung ab Rang ' + required : label;
+  const disabled = locked ? 'disabled aria-disabled="true"' : '';
+  const suffix = locked ? ' · Rang ' + required : '';
+  return `<button type="button" data-tab="${escapeAttribute(id)}" aria-pressed="${selected === id}" title="${escapeAttribute(title)}" ${disabled}>${locked ? careerLockIcon : ''}${escapeAttribute(label)}${suffix}</button>`;
+}
+
 interface CareerRegisterModel extends CareerAccessModel {
   readonly patrol: {
     readonly completed: number;
@@ -333,9 +354,8 @@ function stageMarkup(s: CareerStage, index: number, level: number): string {
   const required = index + 1;
   const unlocked = level >= required && s.readiness !== 'planned';
   const status = unlocked ? 'Freigeschaltet' : 'Gesperrt · Rang ' + String(required).padStart(2, '0');
-  const link = s.tab && unlocked
-    ? `<button type="button" data-tab="${s.tab}">Funktion öffnen</button>`
-    : '';
+  const link =
+    s.tab && unlocked ? `<button type="button" data-tab="${s.tab}">Funktion öffnen</button>` : '';
   return `<details class="career-stage career-stage--${s.readiness} ${unlocked ? 'career-stage--unlocked' : 'career-stage--locked'}" ${index === level - 1 || index === level ? 'open' : ''}>
     <summary><span class="career-index">${String(required).padStart(2, '0')}</span><span><strong>${s.title}</strong><small>${s.activity}</small></span><span class="career-readiness">${unlocked ? '' : careerLockIcon}${status}<small>${labels[s.readiness]}</small></span></summary>
     <div class="career-stage-detail"><p>Voraussetzung: ${s.condition}</p>${link}</div>
