@@ -1,4 +1,5 @@
-import type { ShipDefinition } from '../core/ship-types';
+import { controllerShipRuntimeOptions } from './game-controller-runtime-options';
+export { controllerShipRuntimeOptions } from './game-controller-runtime-options';
 import { getShipDefinition } from '../systems/ships';
 import { miningResourceById } from '../data/resources/mining-resources';
 
@@ -7,7 +8,6 @@ import type { SystemLogService } from '../core/system-log-types';
 import {
   engineSpeedMultiplier,
   resolveShipRuntimeSetup,
-  type ShipRuntimeOptions,
 } from '../systems/ships';
 
 import { createSystemLogService } from '../systems/system-log/system-log-service';
@@ -69,15 +69,6 @@ export function enteredSalvageLocation(
   return mode === 'star-map' && previousId !== currentId && salvageLocationById(currentId) !== null;
 }
 
-export function controllerShipRuntimeOptions(
-  context: ControllerRuntimeContext,
-  ship: ShipDefinition = context.state.activeShip
-): ShipRuntimeOptions {
-  return {
-    ...context.crew.runtimeOptions(ship),
-    installed: context.loadouts.get(ship),
-  };
-}
 
 /** Dynamic traffic changes route exposure, never a location's permanent danger level. */
 export function updateSectorNavigationThreats(context: ControllerRuntimeContext): void {

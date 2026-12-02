@@ -15,6 +15,7 @@ import {
   createShieldWorldGeometry,
   resolveAsteroidCollisions,
   type ShieldWorldGeometry,
+  type ShieldCollisionImpact,
 } from './local-space-collision';
 import { faceAutopilotTarget, resetAutopilotMotion } from './local-space-autopilot';
 import { integrateAsteroids } from './local-space-physics';
@@ -268,7 +269,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     return this.getSnapshot();
   }
 
-  applyExternalCollision(collision: import('./local-space-collision').ShieldCollisionImpact): void {
+  applyExternalCollision(collision: ShieldCollisionImpact): void {
     this.shipSystems.applyCollision(collision);
   }
 

@@ -1180,3 +1180,5 @@ Anhaltebefehl, Warnschusslaufzeit und lokale Befehlsphase sind flüchtige Zustä
 Funkpuls und Scan-Anflug sind flüchtige lokale Befehlszustände; Navigation und Scan-Uhr bleiben die vorhandenen Dienste.
 
 Schiffskontakte nutzen dieselbe Schild-/Hüllenschadensverarbeitung wie Feldkontakte; kein zusätzlicher persistenter Schildzustand.
+
+Runtime-Optionen wurden aus der Präsentationsschicht in einen gemeinsamen Controller-Helper extrahiert, ohne zusätzliche Autorität oder Save-Daten.

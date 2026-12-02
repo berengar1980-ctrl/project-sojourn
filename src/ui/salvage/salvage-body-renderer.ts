@@ -6,7 +6,7 @@ import { drawSalvageSection3d } from './salvage-section-mesh';
 import { drawCombatWreck3d } from './combat-wreck-mesh';
 
 export function drawSalvageWreckBody(context: CanvasRenderingContext2D,
-  wreck: Pick<SalvageWreck, 'combatWreckVariant' | 'sectionVariant' | 'debrisVariant' | 'containerVariant' | 'rotation3d' | 'rotation' | 'effectSeed'>,
+  wreck: { readonly rotation: number; readonly combatWreckVariant?: SalvageWreck['combatWreckVariant']; readonly sectionVariant?: SalvageWreck['sectionVariant']; readonly debrisVariant?: SalvageWreck['debrisVariant']; readonly containerVariant?: SalvageWreck['containerVariant']; readonly rotation3d?: SalvageWreck['rotation3d']; readonly effectSeed?: SalvageWreck['effectSeed'] },
   radius: number, timeSeconds: number): void {
   if (wreck.combatWreckVariant) {
       drawCombatWreck3d(

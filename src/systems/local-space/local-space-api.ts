@@ -7,11 +7,12 @@ import type { WorldPoint } from '../../core/world-types';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { PointRoutePlanningOptions, RoutePlanningOptions } from './local-space-navigation';
 
+import type { ShieldCollisionImpact } from './local-space-collision';
 import type { LocalSpaceScanClock } from './local-space-scan-clock';
 
 export interface LocalSpaceService {
   readonly scanClock: LocalSpaceScanClock;
-  applyExternalCollision(collision: import('./local-space-collision').ShieldCollisionImpact): void;
+  applyExternalCollision(collision: ShieldCollisionImpact): void;
   getSnapshot(): LocalSpaceSnapshot;
   getShipWorldVelocity(): WorldPoint;
   selectAsteroid(id: string | null): LocalSpaceSnapshot;

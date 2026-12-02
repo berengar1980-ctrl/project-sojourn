@@ -1,3 +1,4 @@
+import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
 import type { SectorNpcState } from '../core/npc-types';
 import type { WorldPoint } from '../core/world-types';
 import type { SalvageField } from '../core/salvage-types';
@@ -342,7 +343,7 @@ export function markPatrolCombatStarted(c: ControllerRuntimeContext, id: string)
   if (contact?.npc.id === id) contact.stage = 'combat';
 }
 
-export function resolvePatrolCombat(c: ControllerRuntimeContext, snapshot: import('../systems/combat/strategic-combat-types').StrategicCombatSnapshot): boolean {
+export function resolvePatrolCombat(c: ControllerRuntimeContext, snapshot: StrategicCombatSnapshot): boolean {
   const contact = contacts.get(c);
   if (!contact || contact.npc.id !== snapshot.defender.id) return false;
   if (contact.salvage) syncSalvageCombatField(contact.salvage, snapshot);
