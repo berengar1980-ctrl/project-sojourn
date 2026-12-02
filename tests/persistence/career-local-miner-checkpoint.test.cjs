@@ -25,6 +25,15 @@ const asteroid = {
   position: { x: 1000, y: 800 },
   radius: 90,
   routeBlocking: false,
+  rotation: 0,
+  physics: {
+    mass: Math.PI * 90 ** 2 * 5.8,
+    centerOfMassOffset: { x: 0, y: 0 },
+    velocity: { x: 0, y: 0 },
+    angularVelocity: 0,
+    momentOfInertia: 0.5 * Math.PI * 90 ** 4 * 5.8,
+  },
+  scanLevel: 'analyzed',
   deposits: [{ resourceId: 'ferrite', oreRemaining: 80, oreCapacity: 80 }],
 };
 const copy = (value) => JSON.parse(JSON.stringify(value));

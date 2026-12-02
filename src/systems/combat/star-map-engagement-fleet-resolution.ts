@@ -11,7 +11,9 @@ import type { SectorNpcState } from '../../core/npc-types';
 import type { BoardingOutcome } from '../../core/boarding-types';
 import { settleNpcCombatPirateLoot } from './npc-combatant-setup';
 import type { EngagementRuntime } from './star-map-engagement-runtime-types';
-import { beginFieldCombatStep, registerFieldCombatActors } from './field-contact-authority';
+import { beginFieldCombatStep, registerFieldCombatActors, recordForeignContact } from './field-contact-authority';
+import type { LocalAsteroid } from '../../core/local-space-types';
+import { syncFieldTrafficImpulses } from './field-combat-arena';
 
 function fieldCombatServices(runtime: EngagementRuntime, locationId: string, seed: number) {
   const services: CareerFleetEncounter[] = [];
@@ -52,6 +54,19 @@ export function fieldCombat(
     for (const encounter of encounters) encounter.fleet.setBystanders(bystanders);
   }
   return encounters[0]?.combat.getSnapshot() ?? null;
+}
+
+/** Publish civilian contact corrections to the live shared combat world. */
+export function syncFieldCombatTraffic(
+  runtime: EngagementRuntime,
+  locationId: string,
+  seed: number,
+  bodies: readonly LocalAsteroid[]
+): void {
+  const arena = fieldCombatServices(runtime, locationId, seed)[0]?.combat.getArena();
+  if (!arena) return;
+  syncFieldTrafficImpulses(bodies, arena);
+  if (arena.fieldWorld) recordForeignContact(arena.fieldWorld);
 }
 
 export function prepareFieldCombatArena(

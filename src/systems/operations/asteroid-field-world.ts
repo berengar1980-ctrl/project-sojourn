@@ -126,7 +126,7 @@ function restoreAsteroidMotion(
 ): void {
   // Older saves regenerate the seeded geometry. New saves retain live impacts.
   if (motion === undefined) return;
-  if (!Array.isArray(motion) || motion.length !== instance.asteroids.length)
+  if (!Array.isArray(motion) || motion.length > instance.asteroids.length)
     throw new Error('Invalid asteroid motion checkpoint');
   const byId = new Map(instance.asteroids.map((rock) => [rock.id, rock]));
   for (const entry of motion) {
@@ -146,6 +146,10 @@ function restoreAsteroidMotion(
     rock.physics.velocity = { ...entry.velocity };
     rock.physics.angularVelocity = entry.angularVelocity;
     byId.delete(entry.id);
+  }
+  // Bodies removed by combat/tractor capture must not regenerate on load.
+  for (let index = instance.asteroids.length - 1; index >= 0; index -= 1) {
+    if (byId.has(instance.asteroids[index]!.id)) instance.asteroids.splice(index, 1);
   }
 }
 

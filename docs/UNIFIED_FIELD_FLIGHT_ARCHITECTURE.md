@@ -2045,3 +2045,39 @@ F05-Implementierung abgeschlossen, gezielte Tests bestätigt.
 Keine weitere pauschale Paketprüfung. Nächster Schritt F07.
 Gesamtes Projektgate auf Folgecommit und abschließender Main-
 Vergleich bleiben ausstehend. Kein Merge.
+
+### F07 – Feldübergänge und Persistenz, 02.12.2026
+
+Ausgangshead `c62f66e`, Main `64211ddb`, F05 gezielte
+56/56 bestätigt. Gate `46823514361` beim Beginn bis
+Prettier, Lint, Typecheck und Dependencies grün, Persistence-
+Gate rot; Diagnose noch laufend. Kein spekulativer Fix
+dieses neuen Gate-Fehlers ohne Log. Älterer Volltest
+`46761118675` meldete Restore bei entfernten Asteroiden
+und unvollständiges Miner-Physics-Fixture sowie
+abweichenden Visible-Collider-Test.
+
+Erster F07-Block: Mining und aktive/hintergründige
+Salvage-Controller schrieben Verkehrsimpulse bisher in
+isolierte Combat-Beobachter-Snapshots. Jetzt eine vorhandene
+Engagement-Owner-Schnittstelle syncFieldCombatTraffic:
+gleicher physischer Sync-Adapter schreibt auf getArena()
+des zuständigen nativen Feldencounters, invalidiert
+Snapshot-Revision. Keine neue Kampf- oder Feldkopie.
+Auch Mining-Kampfwracks werden berücksichtigt.
+Checkpoint-Refresh akzeptiert die gespeicherte Survivor-
+Roster als Teilmenge der ursprünglichen Asteroiden; unbekannte
+und doppelte IDs bleiben Fehler, fehlende Legacy-Liste
+behält bisheriges Verhalten. Bereits extrahierte Chunks
+werden weiterhin vor der Roster-Reduktion gegen Original-
+Ressourcen geprüft. Tests für Teilmenge, leeres Feld,
+unbekannte und doppelte IDs. Miner-Fixture erhält die
+erforderliche Physik. Visible-Collider-Assertion unterscheidet
+natürliche Kontur (Zeichenradius) und physisches Salvage-Disk-
+Profil statt beide mit visueller Größe gleichzusetzen.
+
+Erster Block integriert; weitere konkrete F07-Arbeiten:
+Actor-Tick-Claims, physische Body-Referenzen an den
+Übergängen, Kontaktsnapshot bei Schildbruch, Tests der
+Live-Owner-Schnittstelle und vollständiger Gate-Nachweis.
+F07 bleibt offen. Kein Merge.

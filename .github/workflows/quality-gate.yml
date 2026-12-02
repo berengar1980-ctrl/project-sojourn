@@ -106,6 +106,12 @@ jobs:
             tests/architecture/shared-flight-integrator-boundary.test.cjs \
             tests/quality/architecture.test.cjs \
             tests/operations/multifield-world-reload.test.cjs \
+            tests/persistence/career-field-world-session.test.cjs \
+            tests/persistence/career-local-miner-checkpoint.test.cjs \
+            tests/combat/combat-visible-collider.test.cjs \
+            tests/combat/embedded-combat-world-continuity.test.cjs \
+            tests/operations/field-tick-scheduling.test.cjs \
+            tests/salvage/salvage-combat-field-return.test.cjs \
             tests/combat/combat-alpha-analysis-duration.test.cjs \
             tests/combat/combat-asteroid-ai-impact-regression.test.cjs \
             tests/combat/combat-broadside-obstacle-priority.test.cjs \

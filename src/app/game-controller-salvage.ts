@@ -1,5 +1,4 @@
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
-import { syncFieldTrafficImpulses } from '../systems/combat/field-combat-arena';
 import { salvageFieldPhysicsBodies } from '../systems/salvage/salvage-container-motion';
 import { measurePerformance } from '../core/performance-diagnostics';
 import { attackSalvageNpc } from './game-controller-salvage-attack';
@@ -333,7 +332,7 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
       context.field,
       liveFieldBystanders(context.field, combat ? 'player' : undefined)
     );
-    syncFieldTrafficImpulses(salvageFieldPhysicsBodies(context.field), fieldCombat.arena);
+    options.onCombatTrafficImpulses?.(context.field, salvageFieldPhysicsBodies(context.field));
   }
   refreshSalvagePresentation(context);
 }

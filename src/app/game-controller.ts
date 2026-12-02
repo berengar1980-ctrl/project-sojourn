@@ -338,6 +338,8 @@ function mountControllerSalvage(
         ? (context.engagements.activePlayerCombat()?.getSnapshot() ?? null)
         : null,
     isCombatActive: () => state.embeddedCombat === 'salvage-space',
+    onCombatTrafficImpulses: (field, bodies) =>
+      context.engagements.syncFieldCombatTraffic?.(field.sourceLocationId, field.seed, bodies),
     onCombatBystanders: (field, bystanders) =>
       context.engagements.fieldCombat?.(field.sourceLocationId, field.seed, bystanders),
     onCombatGrapple: () => context.engagements.activePlayerCombat()?.fireGrapple('attacker'),

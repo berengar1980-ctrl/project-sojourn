@@ -208,6 +208,30 @@ assert.equal(
   0,
   'a combat wreck removed before leaving salvage stays removed after career restore'
 );
+// A partial roster is authoritative, too; preserve order and motion of all survivors.
+const partialSave = JSON.parse(JSON.stringify(first.exportState()));
+const removedRockId = partialSave.fields[fieldId].asteroidMotion.shift().id;
+const partialRestore = new AsteroidFieldWorld(
+  narrowsSector.locations,
+  freshClaims,
+  factory,
+  partialSave,
+  []
+);
+assert.deepEqual(partialRestore.exportState(), partialSave);
+assert(!partialRestore.field(fieldId).instance.asteroids.some((rock) => rock.id === removedRockId));
+const duplicateMotion = JSON.parse(JSON.stringify(partialSave));
+duplicateMotion.fields[fieldId].asteroidMotion.push(duplicateMotion.fields[fieldId].asteroidMotion[0]);
+assert.throws(
+  () => new AsteroidFieldWorld(narrowsSector.locations, freshClaims, factory, duplicateMotion, []),
+  /Invalid saved asteroid motion/
+);
+const unknownMotion = JSON.parse(JSON.stringify(partialSave));
+unknownMotion.fields[fieldId].asteroidMotion[0].id = 'unknown-rock';
+assert.throws(
+  () => new AsteroidFieldWorld(narrowsSector.locations, freshClaims, factory, unknownMotion, []),
+  /Invalid saved asteroid motion/
+);
 const emptyMiningBodies = new Map();
 syncMiningCombatField(originalField.instance.asteroids, emptyMiningBodies);
 first.reconcileCombatWrecks(
@@ -225,6 +249,11 @@ assert.equal(
   removedMiningWreckRestore.combatWrecks(fieldId).length,
   0,
   'a combat wreck removed in a mining field stays removed after career restore'
+);
+assert.equal(
+  removedMiningWreckRestore.field(fieldId).instance.asteroids.length,
+  0,
+  'captured and destroyed mining bodies stay removed after restore'
 );
 const invalidWreckSave = JSON.parse(JSON.stringify(combatSave));
 invalidWreckSave.combatWrecksByLocation[fieldId][0].position.x = Infinity;

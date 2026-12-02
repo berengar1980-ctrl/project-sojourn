@@ -237,7 +237,7 @@ export function syncMiningCombatField(
 /** Preserve impulses from traffic and the free player between shared combat ticks. */
 export function syncFieldTrafficImpulses(
   bodies: readonly LocalAsteroid[],
-  arena: StrategicCombatSnapshot['arena']
+  arena: Pick<StrategicCombatArenaOptions, 'asteroids'>
 ): void {
   const byId = new Map(arena.asteroids?.map((body) => [body.id, body]));
   for (const body of bodies) {

@@ -15,10 +15,7 @@ import type { LocalSpaceInstance } from '../core/local-space-types';
 import type { SectorNpcState } from '../core/npc-types';
 import { groupDuelsBySeed, shouldTickFieldDrone } from './field-combat-tick-index';
 import { localFieldDuels } from '../systems/combat/dynamic-fleet-combat';
-import {
-  syncMiningCombatField,
-  syncFieldTrafficImpulses,
-} from '../systems/combat/field-combat-arena';
+import { syncMiningCombatField } from '../systems/combat/field-combat-arena';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { createNpcLocalMiningService } from '../systems/npcs/npc-local-mining-service';
 import {
@@ -439,7 +436,11 @@ export function advanceControllerFieldWorld(
       measurePerformance('sim.field.security', () => tickFieldSecurity(context, seconds, field));
     }
     if (fieldCombat) {
-      syncFieldTrafficImpulses(field.instance.asteroids, fieldCombat.arena);
+      context.engagements.syncFieldCombatTraffic?.(
+        field.locationId,
+        field.instance.seed,
+        [...field.instance.asteroids, ...fieldWorld.combatWreckPhysicsBodies(field.locationId)]
+      );
       setFieldBystanders(
         context,
         field,

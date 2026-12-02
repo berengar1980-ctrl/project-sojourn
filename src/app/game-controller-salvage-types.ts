@@ -83,6 +83,10 @@ export interface SalvageSceneOptions {
     piratePosition: WorldPoint,
     dronePosition: WorldPoint
   ) => boolean;
+  readonly onCombatTrafficImpulses?: (
+    field: SalvageField,
+    bodies: readonly import('../core/local-space-types').LocalAsteroid[]
+  ) => void;
   readonly onCombatBystanders?: (
     field: SalvageField,
     bystanders: readonly StrategicCombatBystander[]
