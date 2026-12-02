@@ -194,6 +194,9 @@ export interface CombatProjectileSnapshot {
 }
 
 export interface CombatBeamSnapshot {
+  readonly tractorMotion?: 'pull' | 'push';
+  /** Animation time for a continuous, snapshot-only tractor link. */
+  readonly tractorElapsedSeconds?: number;
   readonly id: number;
   readonly owner: StrategicCombatSide;
   readonly kind: CombatBeamKind;
@@ -419,6 +422,7 @@ export interface MutableProjectile {
 }
 
 interface MutableBeam {
+  tractorMotion?: 'pull' | 'push';
   id: number;
   owner: StrategicCombatSide;
   kind: CombatBeamKind;

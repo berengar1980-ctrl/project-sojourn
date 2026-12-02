@@ -146,3 +146,33 @@ assert(
 );
 
 console.log('PASS weapon FX flight, particles, fade, seven-shot cadence and renderer integration');
+
+const tractorCalls = [];
+const { drawCombatBeamVisual } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/combat/combat-beam-visual.ts',
+  {
+    'src/ui/combat/combat-tractor-visual.ts': {
+      drawCombatTractorLink(...args) {
+        tractorCalls.push(args.slice(1));
+      },
+    },
+    'src/ui/combat/combat-weapon-vision-renderer.ts': {
+      drawVisionPulseLaser() {
+        throw new Error('tractor must not render as a pulse laser');
+      },
+    },
+  }
+);
+const tractor = {
+  id: 1,
+  kind: 'tractor',
+  family: 'pulse_laser',
+  tractorMotion: 'push',
+  ttlSeconds: 0.38,
+  maxTtlSeconds: 0.38,
+};
+drawCombatBeamVisual({}, tractor, start, end);
+assert.deepEqual(tractorCalls.pop(), [start, end, 0, 'push', 1]);
+drawCombatBeamVisual({}, { ...tractor, ttlSeconds: 0 }, start, end);
+assert.equal(tractorCalls.length, 0);

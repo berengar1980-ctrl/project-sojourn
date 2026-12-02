@@ -2256,3 +2256,20 @@ sie; keine zweite Zustandsautorität. Test mit Flux/Autocannon/HE und
 Rail/Ion-Gegenkonfiguration, tatsächliche Abschüsse werden geprüft.
 Die auf dem Screenshot abgeschnittenen Waffenstufen werden als Mk I
 modelliert; kein Anspruch auf identische Arena oder Seed. CI ausstehend.
+
+### Traktorvisualisierung, 02.12.2026
+
+Effektpriorität: kind tractor vor family pulse_laser. Einheitlicher schmaler
+Türkisstrahl mit gerichteten Impulsen für Abwehr/Abfangen, aktive
+Fluchtinterdiktion, Greifhakenunterstützung, Objektwurf und Boost-Anker.
+Pulse folgen im Snapshot den beteiligten Schiffen; Dauerverbindungen
+werden ausschließlich aus dem realen Lock bzw. dem von der gemeinsamen
+Flugphysik ausgewählten Anker projiziert. Der Boost-Anker ist eine
+transiente WeakMap-Beobachtung des letzten Schubkommandos, keine neue
+persistente Autorität. Snapshot-only Beam-IDs sind negativ und verändern
+weder die RNG noch Waffenzähler oder Schaden. Bestehende gemeinsame
+PvP/Fleet/Field-Renderer konsumieren dieselben Beam-Snapshots.
+Keine Änderung an Schadenswerten, Flugkraft oder Traktorausrüstung.
+Neue Tests für Typ-Priorität, Ablauf und Lock-Lebensdauer. Vorherige CI
+46852017323 war noch rot (Formatierung und Complexity); neuer visueller
+Block nicht lokal ausführbar. Kein Merge, CI-Verifikation ausstehend.

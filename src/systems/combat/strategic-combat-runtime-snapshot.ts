@@ -1,5 +1,10 @@
 import { isTractorLocked } from './combat-tractor-pulse';
-import type { StrategicCombatRuntime, StrategicCombatSnapshot } from './strategic-combat-types';
+import type {
+  CombatBeamSnapshot,
+  StrategicCombatRuntime,
+  StrategicCombatSnapshot,
+} from './strategic-combat-types';
+import { combatTractorAnchor } from './combat-inertial-thrust';
 import { snapshot } from './strategic-combat-geometry';
 import { runtimeEnemy } from './strategic-combat-runtime';
 import { mineDetection } from './strategic-combat-movement';
@@ -23,6 +28,48 @@ function snapshotArenaAsteroid(
     ...(rock.rotation3d ? { rotation3d: { ...rock.rotation3d } } : {}),
     ...(rock.spin3d ? { spin3d: { ...rock.spin3d } } : {}),
   };
+}
+
+/** Active tractor links are projected from the real command, never added to runtime weapons. */
+function snapshotCombatBeams(runtime: StrategicCombatRuntime): CombatBeamSnapshot[] {
+  const beams: CombatBeamSnapshot[] = runtime.beams.map((beam) => ({
+    ...beam,
+    origin: { ...(beam.kind === 'tractor' ? runtime[beam.owner].position : beam.origin) },
+    end: { ...(beam.kind === 'tractor' ? runtimeEnemy(runtime, beam.owner).position : beam.end) },
+  }));
+  if (runtime.winner !== null) return beams.filter((beam) => beam.kind !== 'tractor');
+  for (const [index, owner] of (['attacker', 'defender'] as const).entries()) {
+    const source = runtime[owner];
+    const target = runtimeEnemy(runtime, owner);
+    const continuous = {
+      owner,
+      kind: 'tractor' as const,
+      family: 'pulse_laser' as const,
+      origin: { ...source.position },
+      weaponIndex: -1,
+      ttlSeconds: 1,
+      maxTtlSeconds: 1,
+      tractorElapsedSeconds: runtime.elapsedSeconds,
+    };
+    if (isTractorLocked(target, source)) {
+      beams.push({
+        ...continuous,
+        id: -1 - index,
+        end: { ...target.position },
+        tractorMotion: 'pull',
+      });
+    }
+    const anchor = combatTractorAnchor(source);
+    if (anchor && source.hullHp > 0 && source.boostActive && source.powerFault !== 'total') {
+      beams.push({
+        ...continuous,
+        id: -3 - index,
+        end: { ...anchor.position },
+        tractorMotion: 'push',
+      });
+    }
+  }
+  return beams;
 }
 
 export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicCombatSnapshot {
@@ -64,11 +111,7 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
       direction: { ...projectile.direction },
       missed: projectile.missed === true,
     })),
-    beams: runtime.beams.map((beam) => ({
-      ...beam,
-      origin: { ...beam.origin },
-      end: { ...beam.end },
-    })),
+    beams: snapshotCombatBeams(runtime),
     thrownAsteroids: runtime.thrownAsteroids.map((rock) => ({
       ...rock,
       position: { ...rock.position },

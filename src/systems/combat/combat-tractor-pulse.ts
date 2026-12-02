@@ -63,6 +63,7 @@ export function pulseCombatTractor(
     id: runtime.beamSerial,
     owner: side,
     kind: 'tractor',
+    tractorMotion: repel ? 'push' : 'pull',
     family: 'pulse_laser',
     origin: { ...ship.position },
     end: { ...enemy.position },

@@ -101,3 +101,11 @@ assert.equal(mutual.getSnapshot().defender.tractorLocked, false);
 mutual.setTactic('attacker', 'flee');
 assert.equal(mutual.getSnapshot().attacker.tractorLocked, true);
 assert.equal(mutual.getSnapshot().defender.tractorLocked, false);
+
+const lock = mutual.getSnapshot().beams.find((beam) => beam.kind === 'tractor');
+assert(lock, 'active sustained interdiction has a visible link');
+assert.equal(lock.tractorMotion, 'pull');
+assert.deepEqual(lock.origin, mutual.getSnapshot().defender.position);
+assert.deepEqual(lock.end, mutual.getSnapshot().attacker.position);
+mutual.setTactic('attacker', 'fight');
+assert(!mutual.getSnapshot().beams.some((beam) => beam.tractorElapsedSeconds !== undefined));

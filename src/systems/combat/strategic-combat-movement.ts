@@ -8,7 +8,7 @@ import { chooseCombatFlightIntent } from './combat-flight-intent';
 import { steerCombatRoute } from './combat-route-steering';
 export { mineDetection, avoidDetectedMine } from './combat-route-steering';
 import { updateStandardCombatBoost } from './combat-standard-boost';
-import { applyInertialThrust } from './combat-inertial-thrust';
+import { applyInertialThrust, clearCombatTractorAnchor } from './combat-inertial-thrust';
 import {
   advanceUnpoweredShip,
   flightAngleDelta,
@@ -192,6 +192,7 @@ export function moveCombatant(
   activeMines: readonly MutableMine[],
   claimImpact?: AsteroidImpactClaim
 ): void {
+  clearCombatTractorAnchor(combatant);
   if (combatant.hullHp <= 0) {
     combatant.velocity.x = 0;
     combatant.velocity.y = 0;

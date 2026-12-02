@@ -1,4 +1,5 @@
 import type { CombatBeamSnapshot } from '../../systems/combat/strategic-combat-types';
+import { drawCombatTractorLink } from './combat-tractor-visual';
 import { drawLegacyCombatBeam } from './combat-legacy-beam-renderer';
 import { drawFluxProjectorPulse } from './combat-flux-projector-fx';
 import { drawIonCannonArc, drawRailgunLance } from './combat-weapon-fx-renderer';
@@ -21,7 +22,17 @@ export function drawCombatBeamVisual(
   end: BeamPoint
 ): void {
   const ageSeconds = Math.max(0, beam.maxTtlSeconds - beam.ttlSeconds);
-  if (beam.family === 'flux_projector') {
+  if (beam.kind === 'tractor') {
+    if (beam.ttlSeconds <= 0) return;
+    drawCombatTractorLink(
+      context,
+      start,
+      end,
+      beam.tractorElapsedSeconds ?? ageSeconds,
+      beam.tractorMotion ?? 'pull',
+      Math.min(1, beam.ttlSeconds / Math.max(0.001, beam.maxTtlSeconds))
+    );
+  } else if (beam.family === 'flux_projector') {
     drawFluxProjectorPulse(context, start, end, ageSeconds);
   } else if (beam.family === 'front_repeater') {
     drawVisionFrontRepeater(context, start, end, ageSeconds);

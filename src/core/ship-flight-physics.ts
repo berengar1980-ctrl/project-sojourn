@@ -47,6 +47,8 @@ export interface ShipManeuverContext {
   readonly tractorAvailable?: boolean;
   readonly tractorRangeMeters?: number;
   readonly anchors?: readonly ShipManeuverAnchor[];
+  /** Optional visual observer of the actual anchor selected by the flight command. */
+  readonly onTractorAnchor?: (anchor: ShipManeuverAnchor) => void;
 }
 
 export const SHIP_BOOST_RAMP_SECONDS = 2;
@@ -59,7 +61,7 @@ export function shipTractorAccelerationFactor(
   const reach = maneuver?.tractorRangeMeters ?? 0;
   if (!maneuver?.boostActive || !maneuver.tractorAvailable || maneuver.tractorLocked || reach <= 0)
     return 1;
-  const anchor = (maneuver.anchors ?? []).some((rock) => {
+  const anchor = (maneuver.anchors ?? []).find((rock) => {
     if (rock.kind !== 'resource' || rock.radius < 35) return false;
     const dx = position.x - rock.position.x;
     const dy = position.y - rock.position.y;
@@ -70,6 +72,7 @@ export function shipTractorAccelerationFactor(
       (direction.x * dx + direction.y * dy) / distance >= 0.7
     );
   });
+  if (anchor) maneuver.onTractorAnchor?.(anchor);
   return anchor ? 1.2 : 1;
 }
 

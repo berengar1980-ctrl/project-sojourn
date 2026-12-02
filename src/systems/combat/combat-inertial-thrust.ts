@@ -7,8 +7,20 @@ import {
   applySteeredShipThrust,
   shipFlightBounds,
   type ShipManeuverContext,
+  type ShipManeuverAnchor,
 } from '../../core/ship-flight-physics';
 import { EDGE_PADDING } from './strategic-combat-geometry';
+
+// Visual-only observation of the last physical command; never a save or physics owner.
+const tractorAnchors = new WeakMap<MutableCombatant, ShipManeuverAnchor>();
+
+export function clearCombatTractorAnchor(ship: MutableCombatant): void {
+  tractorAnchors.delete(ship);
+}
+
+export function combatTractorAnchor(ship: MutableCombatant): ShipManeuverAnchor | undefined {
+  return tractorAnchors.get(ship);
+}
 
 function combatManeuver(
   ship: MutableCombatant,
@@ -22,6 +34,7 @@ function combatManeuver(
     tractorAvailable: ship.subsystems.tractor > 0 && ship.powerFault !== 'total',
     tractorRangeMeters: ship.setup.tractorRangeMeters ?? 0,
     anchors: arena.asteroids ?? [],
+    onTractorAnchor: (anchor) => tractorAnchors.set(ship, anchor),
   };
 }
 
@@ -36,6 +49,7 @@ export function applyInertialThrust(
   arena: StrategicCombatArenaOptions,
   rcsStrafe?: CombatPoint
 ): void {
+  clearCombatTractorAnchor(combatant);
   const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
   applySteeredShipThrust(combatant, {
     headingError,
@@ -47,4 +61,5 @@ export function applyInertialThrust(
     targetSpeed: baseSpeed * targetSpeedFactor,
     bounds: shipFlightBounds(arena.width, arena.height, padding),
   });
+  if (targetSpeedFactor <= 0) clearCombatTractorAnchor(combatant);
 }

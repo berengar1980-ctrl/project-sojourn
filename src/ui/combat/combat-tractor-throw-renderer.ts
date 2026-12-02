@@ -1,3 +1,4 @@
+import { drawCombatTractorLink } from './combat-tractor-visual';
 import type { ThrownAsteroidSnapshot } from '../../systems/combat/strategic-combat-types';
 
 interface Point {
@@ -14,17 +15,7 @@ function drawTractorLink(
   const start = project(rock.origin);
   const charge = rock.phase === 'charge';
   const energy = charge ? Math.min(1, Math.max(0, (rock.ageSeconds - 0.65) / 0.85)) : 0.2;
-  ctx.strokeStyle = 'rgba(93, 237, 215, 0.65)';
-  ctx.shadowColor = '#67ffe4';
-  ctx.shadowBlur = 9 + energy * 15;
-  ctx.lineWidth = 1.5 + energy * 2;
-  ctx.setLineDash([7, 5]);
-  ctx.lineDashOffset = -rock.ageSeconds * 55;
-  ctx.beginPath();
-  ctx.moveTo(start.x, start.y);
-  ctx.lineTo(center.x, center.y);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  drawCombatTractorLink(ctx, start, center, rock.ageSeconds, 'pull', 0.6 + energy * 0.4);
 }
 
 function drawRock(ctx: CanvasRenderingContext2D, radius: number, age: number): void {
