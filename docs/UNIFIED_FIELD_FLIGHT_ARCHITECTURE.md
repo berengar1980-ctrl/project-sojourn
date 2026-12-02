@@ -1906,3 +1906,26 @@ zivile Review-/Retry- und Bewegungsprognose-Policies im bestehenden
 Lifecycle weiter zusammenführen und Testresultate auswerten.
 Neue CI ausstehend; F04 nicht als abgeschlossen markiert.
 Historische Hashes unverändert, kein Merge.
+
+F04-Fortsetzung: ziviler NPC-Router übernimmt dieselbe physische
+Bremsprognose aus PvP (aktuelle XY-Geschwindigkeit, tatsächliche
+Beschleunigung, 0,4–3 s). Registrierte Verkehrsschiffe behalten
+Vorfahrt/Swept-Step-Policy; ein Fels oder ein feindlicher Pursuer
+ohne Traffic-Intent wird vorausprojiziert. Keine zusätzliche
+Flugsteuerung oder separates Suchverfahren. Der Player-Review
+adaptiert jetzt seine vorhandene Route und ihren Index an denselben
+Lifecycle statt eines eigenen Stationary-Blocker-Prüfers. Bewegte
+Hindernisse behalten Sensor-/Verkehrs-Reaktionspolicy; blockierte
+Arbeitsziele behalten die bisherige Wartepolicy. Der Lifecycle
+entscheidet Bounds, Blockierung und Replan; der Autopilot besitzt
+die Fortschrittsänderung der Spielerroute. Tests: realer NPC
+plant einen vorher noch freien Kurs bei vorhergesagtem
+Felsdurchgang um; Player behält gültige Route unverändert und
+repariert out-of-bounds gespeicherte Wegpunkte.
+
+F04-Implementierung in den beiden Änderungsblöcken integriert,
+nicht verifiziert. Der Vorgänger-Gate `46818444757` wurde durch
+neuen Push nach grünen statischen Checks im vollen Testlauf
+abgebrochen. Neues Gate erforderlich; keine unbestätigte
+Fertigmeldung. Auswertung der Escape-/Traffic-/Work-Regressionen
+und konkrete Fehlerkorrektur als nächster Schritt. Kein Merge.

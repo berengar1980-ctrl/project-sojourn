@@ -65,6 +65,10 @@ export interface RouteGoalOptions {
   readonly minimumClearance?: number;
   readonly owner?: object;
   readonly deltaSeconds?: number;
+  /** Player order execution already owns waypoint advancement. */
+  readonly advanceWaypoints?: boolean;
+  /** Crew detection and crossing-traffic yielding decide when to replan moving bodies. */
+  readonly retainMovingObstacles?: boolean;
 }
 
 const retryByOwner = new WeakMap<object, { target: WorldPoint; remaining: number }>();
@@ -217,6 +221,26 @@ function refreshMovingRouteGoal(
   return saved;
 }
 
+/** Free traffic yields using the live swept-step check, not a second forecast detour. */
+function routeForecastObstacles(
+  obstacles: readonly FieldRouteObstacle[],
+  seconds = 0
+): readonly FieldRouteObstacle[] {
+  if (seconds <= 0) return obstacles;
+  return obstacles.map((rock) => (rock.intent ? { ...rock, velocity: { x: 0, y: 0 } } : rock));
+}
+
+function routeValidationObstacles(
+  planning: readonly FieldRouteObstacle[],
+  goal: RouteGoalOptions
+): readonly FieldRouteObstacle[] {
+  return goal.retainMovingObstacles
+    ? planning.filter(
+        (rock) => !rock.velocity || Math.hypot(rock.velocity.x, rock.velocity.y) < 1
+      )
+    : planning;
+}
+
 /** One committed route lifecycle; callers only supply the goal and physical inputs. */
 export function fieldRouteTarget(
   ship: RoutePose,
@@ -227,11 +251,14 @@ export function fieldRouteTarget(
   bounds?: ShipFlightBounds,
   goal: RouteGoalOptions = {}
 ): WorldPoint | null {
-  const planning = trafficPlanningObstacles(target, obstacles, clearance);
+  const forecast = routeForecastObstacles(obstacles, goal.predictionSeconds);
+  const planning = trafficPlanningObstacles(target, forecast, clearance);
+  const validation = routeValidationObstacles(planning, goal);
   const saved = refreshMovingRouteGoal(ship, target, planning, clearance, goal, bounds);
   const capture = routeWaypointCaptureRadius(routePhysicalSpeed(ship));
   if (saved) {
     while (
+      goal.advanceWaypoints !== false &&
       saved.index < saved.points.length - 1 &&
       routeWaypointPassed(
         ship.position,
@@ -247,7 +274,7 @@ export function fieldRouteTarget(
       !insideRouteBounds(waypoint, bounds) ||
       !insideRouteBounds(saved.points[saved.points.length - 1]!, bounds) ||
       routeGoalMoved(saved.target, target) ||
-      planning.some(
+      validation.some(
         (rock) =>
           !fieldRouteLegClear(
             ship.position,
@@ -264,7 +291,7 @@ export function fieldRouteTarget(
   if (!ship.routeState) {
     if (!canRetryRoute(owner, target, goal.deltaSeconds ?? 0.65)) return null;
     const points = measurePerformance('sim.field.route-search', () =>
-      makeRoute(ship.position, target, obstacles, clearance, bounds, goal)
+      makeRoute(ship.position, target, forecast, clearance, bounds, goal)
     );
     if (!points.length) {
       retryByOwner.set(owner, { target: { ...target }, remaining: 0.65 });

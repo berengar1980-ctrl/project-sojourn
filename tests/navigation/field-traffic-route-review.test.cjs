@@ -59,3 +59,12 @@ assert(
   reviewFieldTrafficRoute(options, route, 1, [staticWithoutVelocity]).route.length > 2,
   'a stationary obstacle without a velocity field is still a blocker'
 );
+
+assert.strictEqual(
+  reviewFieldTrafficRoute(options, route, 1, []).route,
+  route,
+  'player review preserves the committed route object when it remains clear'
+);
+const invalidRoute = [start, { x: 1400, y: 400 }, destination];
+const boundedReview = reviewFieldTrafficRoute(options, invalidRoute, 1, []);
+assert.deepEqual(boundedReview.route, route, 'player review uses shared route bounds validation');

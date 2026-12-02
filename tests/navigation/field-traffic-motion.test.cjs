@@ -81,3 +81,33 @@ assert.deepEqual(result, { nextIndex: 0, completed: false });
 assert.deepEqual(player.position, start);
 assert.equal(player.speed, 0);
 console.log('PASS relative traffic prediction, safe separation and route retention');
+
+const forecastWorker = {
+  position: { x: 100, y: 400 },
+  headingRadians: 0,
+  velocity: { x: 60, y: 0 },
+  speed: 60,
+};
+const forecastGoal = { x: 900, y: 400 };
+const incomingRock = {
+  id: 'incoming-solid-rock',
+  position: { x: 500, y: 240 },
+  radius: 40,
+  velocity: { x: 0, y: 80 },
+};
+moveFieldShip(
+  forecastWorker,
+  forecastGoal,
+  100,
+  0.08,
+  [incomingRock],
+  20,
+  'grid',
+  { combatSpeed: 100, accelerationMetersPerSecond2: 30, turnRateRadiansPerSecond: 1.15 },
+  { left: 0, top: 0, right: 1200, bottom: 900 }
+);
+assert(forecastWorker.routeState, 'worker can find a safe route before the obstacle crosses');
+assert(
+  forecastWorker.routeState.points.length > 2,
+  'worker uses the same braking forecast as combat before entering a crossing'
+);

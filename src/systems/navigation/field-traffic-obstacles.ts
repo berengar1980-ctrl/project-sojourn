@@ -2,9 +2,7 @@ import type { ShipDefinition } from '../../core/ship-types';
 import type { WorldPoint } from '../../core/world-types';
 import {
   contactCandidate,
-  fieldRouteLegClear,
   pointToSegmentDistanceSquared,
-  squaredDistance,
 } from '../../core/field-geometry';
 import { shipShieldFootprint } from '../../core/ship-contact-geometry';
 import type { FieldRouteObstacle } from '../../core/field-traffic-types';
@@ -153,20 +151,6 @@ export function trafficStepClear(
   );
 }
 
-function stationaryTrafficBlocksLeg(
-  start: WorldPoint,
-  target: WorldPoint,
-  obstacle: FieldRouteObstacle,
-  clearance: number
-): boolean {
-  if (obstacle.velocity && Math.hypot(obstacle.velocity.x, obstacle.velocity.y) >= 1)
-    return false;
-  const radiusSquared = (obstacle.radius + clearance) ** 2;
-  // Let the existing collision solver and route step handle separation.
-  if (squaredDistance(start, obstacle.position) < radiusSquared) return false;
-  return !fieldRouteLegClear(start, target, obstacle, clearance);
-}
-
 /** Replan only for a stationary obstruction of the next leg, not passing traffic. */
 export function reviewFieldTrafficRoute(
   options: Omit<PointRoutePlanningOptions, 'target'>,
@@ -177,7 +161,6 @@ export function reviewFieldTrafficRoute(
   forceRecovery = false
 ): { readonly route: readonly WorldPoint[]; readonly index: number } {
   if (!destination) return { route, index };
-  const waypoint = route[index];
   const rocks = options.asteroids
     .filter((rock) => rock.routeBlocking)
     .map((rock) => ({
@@ -187,26 +170,27 @@ export function reviewFieldTrafficRoute(
       velocity: routeObstacleVelocity(rock) ?? origin,
     }));
   const blockers = [...rocks, ...obstacles];
-  const blocked =
-    forceRecovery ||
-    !waypoint ||
-    blockers.some((obstacle) =>
-      stationaryTrafficBlocksLeg(options.start, waypoint, obstacle, options.clearance)
-    );
   // A completed route remains completed; only an empty route is a pending retry.
   if (!forceRecovery && route.length && index >= route.length) return { route, index };
-  if (!blocked || trafficDestinationOccupied(destination, obstacles, options.clearance))
+  // An occupied work point is a waiting policy; the physical step still yields.
+  if (trafficDestinationOccupied(destination, obstacles, options.clearance))
     return { route, index };
   const pose: { position: WorldPoint; speed: number; routeState?: FieldRouteState } = {
     position: options.start,
     speed: 0,
+    ...(!forceRecovery && route[index]
+      ? { routeState: { target: destination, points: route, index } }
+      : {}),
   };
-  fieldRouteTarget(pose, destination, blockers, options.clearance, 'grid', {
-    left: 0,
-    top: 0,
-    right: options.width,
-    bottom: options.height,
-  });
+  fieldRouteTarget(
+    pose,
+    destination,
+    blockers,
+    options.clearance,
+    'grid',
+    { left: 0, top: 0, right: options.width, bottom: options.height },
+    { advanceWaypoints: false, retainMovingObstacles: true }
+  );
   return pose.routeState
     ? { route: pose.routeState.points, index: pose.routeState.index }
     : { route: [], index: 0 };

@@ -2,7 +2,11 @@ import type { WorldPoint } from '../../core/world-types';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import { ensurePhysicalShipVelocity } from '../../core/physical-ship-state';
 import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-flight-physics';
-import { distance } from '../../core/field-geometry';
+import {
+  distance,
+  routePhysicalSpeed,
+  routePredictionSeconds,
+} from '../../core/field-geometry';
 import { fieldExitReached } from '../../core/local-space-exit';
 import { advanceAutopilotRoute } from '../local-space/local-space-autopilot';
 import {
@@ -51,6 +55,10 @@ export function moveFieldShip(
   const waypoint =
     escape === undefined
       ? fieldRouteTarget(ship, target, obstacles, clearance, mode, bounds, {
+          predictionSeconds: routePredictionSeconds(
+            routePhysicalSpeed(ship),
+            performance?.accelerationMetersPerSecond2 ?? 30
+          ),
           ...goal,
           owner: ship,
           deltaSeconds: dt,
