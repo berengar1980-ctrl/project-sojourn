@@ -10,13 +10,8 @@ export function drawLocalShortRangeScan(
   height: number,
   timeSeconds: number
 ): void {
-  if (model.inspectionScan) {
-    const scan = model.inspectionScan;
-    drawTargetDetailScanAtWorld(context, camera, scan.position, scan.radius, width, height, scan.progress, timeSeconds);
-    return;
-  }
   const progress = model.shortRangeScanProgress;
-  const target = model.scanTarget;
+  const target = model.scanContact ?? model.scanTarget;
   if (progress === null || !target) return;
   drawTargetDetailScanAtWorld(
     context,

@@ -68,8 +68,11 @@ export function createLocalSpaceShell(options: LocalSpacePanelOptions): HTMLElem
   const shell = document.createElement('section');
   shell.className = 'local-space-shell';
   shell.innerHTML = [
-    '<canvas class="local-space-canvas" aria-label="Lokales Abbaugebiet"></canvas>',
-    localOperationsHeader('MINING // LOKALER EINSATZ', options.model.title),
+    '<canvas class="local-space-canvas" aria-label="Lokales Einsatzgebiet"></canvas>',
+    localOperationsHeader(
+      options.model.contactInspection ? 'PATROUILLE // LOKALER EINSATZ' : 'MINING // LOKALER EINSATZ',
+      options.model.title
+    ),
     '<div class="local-combat-tactics combat-tactics" hidden>',
     '<button type="button" data-tactic="fight">KAMPF</button>',
     '<button type="button" data-tactic="kite">DISTANZ</button>',

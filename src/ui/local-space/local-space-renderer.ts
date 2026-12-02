@@ -226,7 +226,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
         timeSeconds,
       })
     );
-    if (!this.model.freeSpace) measurePerformance('canvas.local.backdrop', () =>
+    measurePerformance('canvas.local.backdrop', () =>
       this.asteroidBackdrop.draw({
         width,
         height,
@@ -285,7 +285,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     );
     this.drawChunks(width, height);
     this.drawNavigationRoute(width, height);
-    if (!this.model.freeSpace) drawLocalSpaceExitGate(
+    drawLocalSpaceExitGate(
       this.context,
       this.camera,
       width,

@@ -57,7 +57,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
   private readonly miningEvents: ReturnType<typeof createMiningEventController>;
   private readonly miningResources: MiningResourceRuntime;
   private readonly hazards: LocalSpaceAutopilotHazards;
-  private readonly scanClock: LocalSpaceScanClock;
+  readonly scanClock: LocalSpaceScanClock;
   private selectedAsteroidId: string | null = null;
   private miningTargetId: string | null = null;
   private scanTargetId: string | null = null;

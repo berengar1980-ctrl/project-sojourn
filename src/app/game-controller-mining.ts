@@ -21,7 +21,7 @@ export function createMiningLocalSpace(
   ship: ShipDefinition,
   seed: number,
   mining: MiningEconomyService,
-  location: WorldLocation,
+  location: Pick<WorldLocation, 'id' | 'minedResourceIds'>,
   runtimeOptions: ShipRuntimeOptions = {},
   currentHullHp?: number,
   onNavigationNotice?: (message: string) => void,

@@ -15,6 +15,8 @@ import {
 } from './local-space-panel-controls';
 
 function miningStatus(model: LocalSpaceViewModel): string {
+  if (model.contactInspection?.result) return model.contactInspection.result;
+  if (model.contactInspection?.departed) return 'KONTROLLZIEL HAT DAS EINSATZGEBIET VERLASSEN';
   if (model.miningEvent) return 'MINING PAUSIERT · ENTSCHEIDUNG ERFORDERLICH';
   if (model.miningRecoverySeconds > 0) {
     return 'MINING-SYSTEME NEUSTART · ' + Math.ceil(model.miningRecoverySeconds) + ' s';
@@ -212,9 +214,17 @@ function renderLocalSelection(
           ? 'GEFECHT · NEUES ZIEL MIT ANGREIFEN BESTÄTIGEN'
           : 'SCHIFF · ' + selectedNpc.phase.toUpperCase();
     oreBar.style.width = '100%';
-    shortScanButton.hidden = true;
+    const inspection = model.contactInspection;
+    const target = inspection?.targetId === selectedNpc.id ? inspection : null;
+    shortScanButton.hidden = !target;
+    shortScanButton.disabled =
+      !target || !target.inRange || target.active || Boolean(target.result) || target.departed || !model.scanAvailable;
+    if (target) {
+      meta.textContent = target.result ?? (target.inRange ? 'KONTROLLZIEL · NAHBEREICH' : 'KONTROLLZIEL · ANNÄHERN');
+      oreBar.style.width = Math.round((model.shortRangeScanProgress ?? 0) * 100) + '%';
+    }
     mineButton.hidden = true;
-    attackButton.hidden = false;
+    attackButton.hidden = Boolean(inspection);
     miningResourceSelector.update(model, true, false);
     return;
   }
@@ -284,7 +294,7 @@ export function updateLocalOverlay(context: LocalOverlayContext): void {
   miningEventPanel.update(model.miningEvent, model.miningRecoverySeconds);
   canvas.classList.toggle('is-locked', eventActive);
   card.hidden = false;
-  cancelButton.hidden = !miningActive;
+  cancelButton.hidden = !miningActive && !model.contactInspection?.active;
   cancelButton.disabled = eventActive;
   updateLocalExitButton(backButton, model, eventActive);
   renderCargo(model, cargoTotal, cargoList);
@@ -307,6 +317,6 @@ export function updateLocalOverlay(context: LocalOverlayContext): void {
     controls.card,
     combatTactics,
     model.combat !== null,
-    model.npcShips.some((npc) => npc.isSelected)
+    !model.contactInspection && model.npcShips.some((npc) => npc.isSelected)
   );
 }
