@@ -175,10 +175,7 @@ function chooseWeaponPosture(input: WeaponPostureInput): {
   const dx = enemy.position.x - combatant.position.x;
   const dy = enemy.position.y - combatant.position.y;
   const broadside = broadsideSteering(combatant, enemy, range, dx, dy);
-  const broadsideReady =
-    broadside &&
-    combatant.strategy?.phase !== 'reach_range' &&
-    range >= Math.max(155, desired * 0.66);
+  const broadsideReady = broadside && range >= Math.max(155, desired * 0.66);
   if (broadsideReady) return { heading: broadside, strafe: travel };
 
   // A flyby retains weapon aim while RCS handles the travel vector.

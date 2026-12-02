@@ -2239,3 +2239,20 @@ CI 46846775413: 9/9 freie Duelle im 80-s-Präfix gleich; konkrete
 Prettier-Diffs, zwei Complexity-Verstöße und überholte Corsair-Assertion
 zur nun ausdrücklich erlaubten Breitseite korrigiert. Sicherheitsassertion
 für ungesicherte Route bleibt streng. Neue Tests noch nicht ausgeführt.
+
+Waffenstrategie: gemeinsame universelle Waffen tragen weiter zur Reichweiten-
+und Feuerkraftbewertung bei; zwischen mehreren festen Ausrichtungen wird
+nur die richtungsabhängige Mehrwirkung mit der Drehzeit und Wechselhysterese
+bewertet. Wechsel der gegnerischen Schadensschicht erzwingt sofortige
+Neubewertung ohne alte Hysterese; gleiches Plan- und Routenmodell bleibt.
+Bei ausbleibendem tatsächlichem Abschuss der bevorzugten festen Waffen
+(nach mindestens 12 s und Nachladezeit + 4 s) wird der Manöverplan bei der
+regulären Review erneuert, auch wenn Universalwaffen Schaden verursachen.
+Breitseite darf innerhalb ihrer nutzbaren Waffenreichweite ausrichten,
+ohne auf ein zusätzliches reach_range-Phasenflag zu warten. Distanzgewinn
+unter dem bestehenden Mindestabstand bleibt aktiv. Zwei optionale Felder
+im vorhandenen CombatStrategyPlan, bestehender JSON-Checkpoint übernimmt
+sie; keine zweite Zustandsautorität. Test mit Flux/Autocannon/HE und
+Rail/Ion-Gegenkonfiguration, tatsächliche Abschüsse werden geprüft.
+Die auf dem Screenshot abgeschnittenen Waffenstufen werden als Mk I
+modelliert; kein Anspruch auf identische Arena oder Seed. CI ausstehend.

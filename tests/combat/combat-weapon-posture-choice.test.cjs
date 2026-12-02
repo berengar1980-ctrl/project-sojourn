@@ -197,3 +197,54 @@ assert.equal(
 assert.equal(starboardShield.strategy.broadsideFacing, 'starboard');
 
 console.log('PASS mounted arcs, phase damage, usable range and strong-weapon tactical priority');
+
+// Screenshot loadout: two shield-specialist bow guns, one hull gun on each
+// flank and two universal anti-hull launchers. Turrets must not mask a switch.
+const flux = catalog('weapon-flux-projector-1');
+const he = catalog('weapon-he-missile-1');
+const mixedPatrol = makeShip(
+  'mixed-patrol',
+  [flux, side, side, he, he, flux],
+  ['forward', 'port', 'starboard', 'forward', 'forward', 'forward']
+);
+const railPatrol = makeShip(
+  'rail-patrol',
+  [rail, ion, ion, turret, turret, rail],
+  ['forward', 'port', 'starboard', 'forward', 'forward', 'forward'],
+  1400
+);
+reviewCombatStrategy(mixedPatrol, railPatrol, 'attacker', 0);
+assert.equal(mixedPatrol.strategy.focus, 'forward');
+railPatrol.shieldHp = 0;
+reviewCombatStrategy(mixedPatrol, railPatrol, 'attacker', 1);
+assert.equal(mixedPatrol.strategy.focus, 'broadside', 'shield break immediately selects hull guns');
+assert.equal(mixedPatrol.strategy.targetShielded, false);
+assert.equal(mixedPatrol.strategy.postureSince, 1);
+
+const { createStrategicCombatService } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/strategic-combat-service.ts'
+);
+const battleService = createStrategicCombatService(
+  { ...mixedPatrol.setup, shieldHp: 0, hullHp: 1600, tractorRangeMeters: 400, aiAggression: 90 },
+  { ...railPatrol.setup, shieldHp: 0, hullHp: 1600, tractorRangeMeters: 400, aiAggression: 90 },
+  31,
+  {
+    width: 4200,
+    height: 2600,
+    attackerPosition: { x: 1500, y: 1300 },
+    defenderPosition: { x: 2000, y: 1300 },
+  }
+);
+let battleSnapshot;
+for (let tick = 0; tick < 500; tick += 1) battleSnapshot = battleService.tick(0.08);
+assert(
+  battleSnapshot.attacker.weaponTelemetry[1].shotsFired +
+    battleSnapshot.attacker.weaponTelemetry[2].shotsFired > 0,
+  'mixed patrol actually fires its selected hull-side battery'
+);
+assert(
+  battleSnapshot.defender.weaponTelemetry[0].shotsFired +
+    battleSnapshot.defender.weaponTelemetry[5].shotsFired > 0,
+  'opposite weapon configuration actually fires its bow hull battery'
+);

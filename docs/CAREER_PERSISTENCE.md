@@ -1105,3 +1105,9 @@ F07: Geometry-only arena blockers use temporary immovable contact descriptions
 in the existing contact solver. They own no additional checkpoint data;
 existing arena obstacle IDs and positions remain the source of truth.
 Installed tractor power remains part of the existing component loadout.
+
+Combat plan metadata (02.12.2026): optional targetShielded and postureSince
+belong to the existing CombatStrategyPlan owned by the combat actor. The
+existing detached snapshot and captureCareerStrategicCombat JSON capture
+already copy the complete plan; older version-1 saves may omit both values.
+No alternate save schema. Missing metadata is established at the next review.

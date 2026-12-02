@@ -38,6 +38,10 @@ export interface CombatLogEntry {
   readonly detail: string;
 }
 export interface CombatStrategyPlan {
+  /** Target damage layer at the last review; optional for legacy checkpoints. */
+  readonly targetShielded?: boolean;
+  /** Start of the selected weapon posture, for actual firing progress. */
+  readonly postureSince?: number;
   readonly doctrine?: CombatDoctrine;
   readonly phase?: CombatPlanPhase;
   readonly targetSubsystem?: CombatTargetSubsystem;

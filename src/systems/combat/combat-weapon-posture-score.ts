@@ -10,7 +10,7 @@ export type WeaponPostureGroup = {
   readonly facing?: 'port' | 'starboard';
 };
 
-function weaponGroup(ship: MutableCombatant, index: number): WeaponPostureGroup | null {
+export function weaponGroup(ship: MutableCombatant, index: number): WeaponPostureGroup | null {
   const weapon = ship.setup.weapons[index]?.weapon;
   if (!weapon) return null;
   if (isSecurityDrone(ship.setup.id)) return { focus: 'turret' };
@@ -64,6 +64,7 @@ function coverageFactor(degrees: number): number {
 
 export interface WeaponPostureScore {
   readonly firepower: number;
+  readonly supportFirepower: number;
   readonly effectiveRange: number;
   readonly turnSeconds: number;
 }
@@ -121,7 +122,7 @@ function selectFiringEnvelope(
   ship: MutableCombatant,
   enemy: MutableCombatant,
   available: readonly ScoredWeapon[]
-): { readonly firepower: number; readonly range: number } {
+): { readonly firepower: number; readonly supportFirepower: number; readonly range: number } {
   const primary = available.filter((entry) => entry.primary);
   const enemyRanges = enemy.setup.weapons.map((weapon) => weapon.weapon?.rangeMeters ?? 0);
   const enemyRange = Math.max(0, ...enemyRanges);
@@ -131,6 +132,7 @@ function selectFiringEnvelope(
 
   let bestRange = 0;
   let bestFirepower = 0;
+  let bestSupport = 0;
   let bestScore = -Infinity;
 
   for (const candidate of primary) {
@@ -146,9 +148,14 @@ function selectFiringEnvelope(
       bestScore = score;
       bestRange = range;
       bestFirepower = firepower;
+      bestSupport = available.reduce(
+        (total, entry) =>
+          total + (!entry.primary && entry.profile.rangeMeters >= range ? entry.weight : 0),
+        0
+      );
     }
   }
-  return { firepower: bestFirepower, range: bestRange };
+  return { firepower: bestFirepower, supportFirepower: bestSupport, range: bestRange };
 }
 
 /**
@@ -169,6 +176,7 @@ export function scoreWeaponPosture(
   const turnRate = Math.max(0.25, ship.setup.turnRateRadiansPerSecond ?? 0.72);
   return {
     firepower: envelope.firepower,
+    supportFirepower: envelope.supportFirepower,
     effectiveRange: envelope.range,
     turnSeconds: group.focus === 'turret' ? 0 : turning / turnRate,
   };
