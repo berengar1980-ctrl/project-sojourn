@@ -1,4 +1,5 @@
 import type { ShipDefinition, ShipHardpoints } from '../../core/ship-types';
+import { STANDARD_HULL_DEFAULTS } from './ship-role-profiles';
 import hardpoints1 from './patrol-60m-variant-01.hardpoints.json';
 import hardpoints2 from './patrol-60m-variant-02.hardpoints.json';
 import hardpoints3 from './patrol-60m-variant-03.hardpoints.json';
@@ -13,7 +14,7 @@ export const patrolVariantShips: readonly ShipDefinition[] = [
     name: '60 m Patrol V1',
     role: 'patrol',
     nominalLengthMeters: 60,
-    cargoCapacityTons: 120,
+    ...STANDARD_HULL_DEFAULTS.patrol,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/patrol/patrol-60m-variant-01.png',
@@ -24,14 +25,13 @@ export const patrolVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints1 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'patrol-60m-variant-02',
     name: '60 m Patrol V2',
     role: 'patrol',
     nominalLengthMeters: 60,
-    cargoCapacityTons: 120,
+    ...STANDARD_HULL_DEFAULTS.patrol,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/patrol/patrol-60m-variant-02.png',
@@ -42,14 +42,13 @@ export const patrolVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints2 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'patrol-60m-variant-03',
     name: '60 m Patrol V3',
     role: 'patrol',
     nominalLengthMeters: 60,
-    cargoCapacityTons: 120,
+    ...STANDARD_HULL_DEFAULTS.patrol,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/patrol/patrol-60m-variant-03.png',
@@ -60,14 +59,13 @@ export const patrolVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints3 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'patrol-60m-variant-04',
     name: '60 m Patrol V4',
     role: 'patrol',
     nominalLengthMeters: 60,
-    cargoCapacityTons: 120,
+    ...STANDARD_HULL_DEFAULTS.patrol,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/patrol/patrol-60m-variant-04.png',
@@ -78,14 +76,13 @@ export const patrolVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints4 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'patrol-60m-variant-05',
     name: '60 m Patrol V5',
     role: 'patrol',
     nominalLengthMeters: 60,
-    cargoCapacityTons: 120,
+    ...STANDARD_HULL_DEFAULTS.patrol,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/patrol/patrol-60m-variant-05.png',
@@ -96,14 +93,13 @@ export const patrolVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints5 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'patrol-60m-variant-06',
     name: '60 m Patrol V6',
     role: 'patrol',
     nominalLengthMeters: 60,
-    cargoCapacityTons: 120,
+    ...STANDARD_HULL_DEFAULTS.patrol,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/patrol/patrol-60m-variant-06.png',
@@ -114,14 +110,13 @@ export const patrolVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints6 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'patrol-60m-variant-07',
     name: '60 m Patrol V7',
     role: 'patrol',
     nominalLengthMeters: 60,
-    cargoCapacityTons: 120,
+    ...STANDARD_HULL_DEFAULTS.patrol,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/patrol/patrol-60m-variant-07.png',
@@ -132,6 +127,5 @@ export const patrolVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints7 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
 ];

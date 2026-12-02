@@ -1,4 +1,5 @@
 import type { ShipDefinition, ShipHardpoints } from '../../core/ship-types';
+import { STANDARD_HULL_DEFAULTS } from './ship-role-profiles';
 import hardpoints1 from './patrol-60m-player-01.hardpoints.json';
 import hardpoints2 from './patrol-60m-player-02.hardpoints.json';
 import hardpoints3 from './miner-80m-player-01.hardpoints.json';
@@ -15,7 +16,7 @@ export const playerVariantShips: readonly ShipDefinition[] = [
     name: '60 m Patrol Prototyp',
     role: 'patrol',
     nominalLengthMeters: 60,
-    cargoCapacityTons: 120,
+    ...STANDARD_HULL_DEFAULTS.patrol,
     sprite: {
       assetUrl: new URL('../../../resources/ships/patrol/patrol-60m-player-01.png', import.meta.url)
         .href,
@@ -24,14 +25,13 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints1 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'patrol-60m-player-02',
     name: '60 m Patrol Standard',
     role: 'patrol',
     nominalLengthMeters: 60,
-    cargoCapacityTons: 120,
+    ...STANDARD_HULL_DEFAULTS.patrol,
     sprite: {
       assetUrl: new URL('../../../resources/ships/patrol/patrol-60m-player-02.png', import.meta.url)
         .href,
@@ -40,14 +40,13 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints2 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'miner-80m-player-01',
     name: '80 m Miner Prototyp',
     role: 'mining',
     nominalLengthMeters: 80,
-    cargoCapacityTons: 360,
+    ...STANDARD_HULL_DEFAULTS.mining,
     sprite: {
       assetUrl: new URL('../../../resources/ships/mining/miner-80m-player-01.png', import.meta.url)
         .href,
@@ -56,14 +55,13 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints3 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'miner-80m-player-02',
     name: '80 m Miner Standard',
     role: 'mining',
     nominalLengthMeters: 80,
-    cargoCapacityTons: 360,
+    ...STANDARD_HULL_DEFAULTS.mining,
     sprite: {
       assetUrl: new URL('../../../resources/ships/mining/miner-80m-player-02.png', import.meta.url)
         .href,
@@ -72,14 +70,13 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints4 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'salvage-100m-player-01',
     name: '100 m Salvager Prototyp',
     role: 'salvage',
     nominalLengthMeters: 100,
-    cargoCapacityTons: 500,
+    ...STANDARD_HULL_DEFAULTS.salvage,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/salvage/salvage-100m-player-01.png',
@@ -90,14 +87,13 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints5 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'salvage-100m-player-02',
     name: '100 m Salvager Standard',
     role: 'salvage',
     nominalLengthMeters: 100,
-    cargoCapacityTons: 500,
+    ...STANDARD_HULL_DEFAULTS.salvage,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/salvage/salvage-100m-player-02.png',
@@ -108,14 +104,13 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints6 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 220 },
   },
   {
     id: 'freighter-120m-player-01',
     name: '120 m Freighter Prototyp',
     role: 'freighter',
     nominalLengthMeters: 120,
-    cargoCapacityTons: 900,
+    ...STANDARD_HULL_DEFAULTS.freighter,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/freighter/freighter-120m-player-01.png',
@@ -126,14 +121,13 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints7 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 195 },
   },
   {
     id: 'freighter-120m-player-02',
     name: '120 m Freighter Standard',
     role: 'freighter',
     nominalLengthMeters: 120,
-    cargoCapacityTons: 900,
+    ...STANDARD_HULL_DEFAULTS.freighter,
     sprite: {
       assetUrl: new URL(
         '../../../resources/ships/freighter/freighter-120m-player-02.png',
@@ -144,6 +138,5 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       facing: 'right',
       hardpoints: hardpoints8 as ShipHardpoints,
     },
-    navigation: { cruiseSpeed: 195 },
   },
 ];
