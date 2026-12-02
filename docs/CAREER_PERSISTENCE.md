@@ -1168,3 +1168,9 @@ konfiszierte Fracht werden ausschließlich über bestehende Spieler-, NPC- und
 Ressourcen-Owner erfasst. Der Kontakt-Dialog und ignorierte Kontakte sind
 flüchtige UI-Daten. `tests/operations/free-patrol.test.cjs` prüft die
 Konservierung und Wiederholsperre nach dem Restore.
+
+Kontrollauftrag: optionale `inspectionTargetId` im bestehenden Patrol-Checkpoint.
+Das Ziel wird gegen den aktuellen NPC-Bestand bei Einsatzbeginn geprüft.
+Neutraler Abfangkurs nutzt den vorhandenen Navigation-Checkpoint. Die lokale
+Begegnung und der angefangene Scan sind flüchtig, werden nach Restore aus
+Auftrag und Abfangkurs neu aufgebaut. Keine neue Save-Version oder zweiter Fracht-Owner.

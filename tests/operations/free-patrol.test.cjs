@@ -21,6 +21,9 @@ const dock = world.locations.find((entry) => entry.activities.dock && entry.stat
 assert.equal(patrol.canInspect(npc.id), false);
 assert(patrol.enlist(dock.id));
 assert(patrol.canInspect(npc.id));
+assert(patrol.acceptInspection(npc.id));
+assert.equal(patrol.inspectionTarget(), npc.id);
+assert.equal(new PatrolCareerService(world, npcs, player, patrol.exportState()).inspectionTarget(), npc.id);
 const losses = {};
 const result = resolvePlayerPatrolInspection(
   npc,
@@ -36,6 +39,7 @@ assert.equal(result.finePaid, 100000 - npc.credits);
 const reward = patrol.recordInspection(npc.id, result.finePaid);
 assert(reward > 0);
 assert.equal(player.credits, reward);
+assert.equal(patrol.inspectionTarget(), null);
 assert.equal(patrol.recordInspection(npc.id, result.finePaid), 0);
 const restored = new PatrolCareerService(world, npcs, player, patrol.exportState());
 assert.equal(restored.snapshot().inspections, 1);
@@ -46,3 +50,16 @@ assert.equal(player.credits, reward);
 const clean = resolvePlayerPatrolInspection(npc, 100, () => assert.fail('no loss'), () => 0);
 assert.equal(clean.outcome, 'clear');
 console.log('PASS free patrol real cargo and fine accounting, daily repeat protection and restore');
+
+const { PatrolInspectionScan } = load('src/systems/operations/patrol-inspection-scan.ts');
+const scan = new PatrolInspectionScan(150);
+const target = { x: 0, y: 0 };
+scan.start();
+for (let i = 0; i < 30; i++) assert(!scan.tick(0.1, { x: 100, y: 0 }, target));
+assert(scan.progress() > 0.5);
+assert(!scan.tick(0.1, { x: 151, y: 0 }, target));
+assert.equal(scan.progress(), 0);
+for (let i = 0; i < 49; i++) assert(!scan.tick(0.1, { x: 100, y: 0 }, target));
+assert(scan.tick(0.1, { x: 100, y: 0 }, target));
+assert.equal(scan.progress(), 1);
+assert(!scan.tick(0.1, { x: 100, y: 0 }, target));

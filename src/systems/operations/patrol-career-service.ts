@@ -13,6 +13,7 @@ export class PatrolCareerService {
   private reputation = 0;
   private completed = 0;
   private inspections = 0;
+  private inspectionTargetId: string | null = null;
   private inspectedDay: Record<string, number> = Object.create(null) as Record<string, number>;
   private day = 0;
   private sequence = 0;
@@ -29,6 +30,7 @@ export class PatrolCareerService {
       this.day = saved.day;
       this.completed = saved.completed;
       this.inspections = saved.inspections ?? 0;
+      this.inspectionTargetId = saved.inspectionTargetId ?? null;
       Object.assign(this.inspectedDay, saved.inspectedDay ?? {});
       this.mandate = saved.mandate;
       this.reputation = saved.reputation;
@@ -46,6 +48,7 @@ export class PatrolCareerService {
       reputation: this.reputation,
       completed: this.completed,
       inspections: this.inspections,
+      inspectionTargetId: this.inspectionTargetId,
       inspectedDay: { ...this.inspectedDay },
       day: this.day,
       assignments: this.assignments.map((job) => ({
@@ -61,6 +64,7 @@ export class PatrolCareerService {
       reputation: this.reputation,
       completed: this.completed,
       inspections: this.inspections,
+      inspectionTargetId: this.inspectionTargetId,
       day: this.day,
       rank:
         this.completed >= 10
@@ -85,7 +89,30 @@ export class PatrolCareerService {
   }
   resign(): void {
     this.mandate = false;
+    this.inspectionTargetId = null;
     for (const a of this.assignments.filter((job) => job.status === 'active')) a.status = 'failed';
+  }
+  inspectionTarget(): string | null {
+    return this.inspectionTargetId;
+  }
+  acceptInspection(npcId: string): boolean {
+    const npc = this.npcs.find((entry) => entry.id === npcId);
+    if (
+      this.inspectionTargetId ||
+      !npc ||
+      npc.pirate ||
+      npc.hullHp <= 0 ||
+      !['freighter', 'miner', 'salvager'].includes(npc.job) ||
+      npc.combatMovement ||
+      npc.retiredUntilDay !== undefined ||
+      !this.canInspect(npcId)
+    )
+      return false;
+    this.inspectionTargetId = npcId;
+    return true;
+  }
+  cancelInspection(): void {
+    this.inspectionTargetId = null;
   }
   canInspect(npcId: string): boolean {
     return this.mandate && this.inspectedDay[npcId] !== this.day;
@@ -94,6 +121,7 @@ export class PatrolCareerService {
     if (!this.canInspect(npcId) || !this.npcs.some((npc) => npc.id === npcId && !npc.pirate))
       return 0;
     this.inspectedDay[npcId] = this.day;
+    if (this.inspectionTargetId === npcId) this.inspectionTargetId = null;
     this.inspections++;
     const reward = 150 + Math.min(1500, Math.max(0, Math.floor(finePaid * 0.1)));
     this.player.credits += reward;
