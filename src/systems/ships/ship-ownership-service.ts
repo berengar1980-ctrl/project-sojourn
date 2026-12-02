@@ -5,7 +5,7 @@ import type { PlayerTradeService } from '../economy/player-trade-service';
 import { playerCargoUsed } from '../economy/player-trade-service';
 import { canShipCarryResource } from './ship-cargo-policy';
 import type { ShipLoadoutService } from './ship-loadout-service';
-import { getShipDefinition } from './ship-registry';
+import { getPlayerShipDefinition, getShipDefinition } from './ship-registry';
 import { resolveShipRuntimeSetup } from './ship-runtime';
 
 export interface ShipOwnershipSnapshot {
@@ -36,7 +36,7 @@ export function createShipOwnershipService(
       return owned.has(shipId);
     },
     purchase(shipId) {
-      const ship = getShipDefinition(shipId);
+      const ship = getPlayerShipDefinition(shipId);
       if (!ship || owned.has(shipId)) return null;
       const price = shipPurchasePrice(ship);
       if (price === 0 || !wallet.takeCredits(price)) return null;

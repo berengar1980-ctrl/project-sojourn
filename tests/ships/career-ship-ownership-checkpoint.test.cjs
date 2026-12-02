@@ -6,12 +6,14 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
-const { getAllShipDefinitions } = load('src/systems/ships/ship-registry.ts');
+const { getPlayerShipDefinitions, getNpcShipDefinitions } = load(
+  'src/systems/ships/ship-registry.ts'
+);
 const { createShipOwnershipService, stageCareerShipOwnership, shipPurchasePrice } = load(
   'src/systems/ships/ship-ownership-service.ts'
 );
 
-const [starter, second] = getAllShipDefinitions();
+const [starter, second] = getPlayerShipDefinitions();
 assert(starter && second && starter.id !== second.id);
 let debits = 0;
 const wallet = {
@@ -41,5 +43,9 @@ for (const invalid of [
   assert.throws(() => stageCareerShipOwnership(invalid, starter.id, wallet));
   assert.equal(debits, chargedBeforeRestore, 'invalid restore must not debit credits');
 }
+const legacy = getNpcShipDefinitions('salvage')[0];
+const legacyOwner = stageCareerShipOwnership({ ownedShipIds: [legacy.id] }, legacy.id, wallet);
+assert.equal(legacyOwner.owns(legacy.id), true);
+assert.equal(debits, chargedBeforeRestore, 'legacy restore is free');
 assert.deepEqual(original.snapshot(), snapshot, 'restore must not mutate live ownership');
 console.log('PASS career ship ownership checkpoint: detached restore and no duplicate purchase');

@@ -5,13 +5,14 @@ import type {
   ShipHardpoints,
   ShipRole,
 } from '../../core/ship-types';
-import { freighterVariantShips } from '../../data/ships/freighter-variant-ships';
+import {
+  type CatalogShip,
+  selectCatalogShips,
+  standardShipCatalog,
+  withShipAvailability,
+} from '../../data/ships/ship-catalog';
 import { careerMk4Ships } from '../../data/ships/career-mk4-ships';
-import { minerVariantShips } from '../../data/ships/miner-variant-ships';
-import { patrolVariantShips } from '../../data/ships/patrol-variant-ships';
-import { playerVariantShips } from '../../data/ships/player-variant-ships';
 import { pirateClassShips } from '../../data/ships/pirate-class-ships';
-import { salvageVariantShips } from '../../data/ships/salvage-variant-ships';
 import { SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';
 import { resolveShipGameplayStats } from './ship-stats';
 
@@ -115,28 +116,11 @@ const securityDrone: ShipDefinition = {
   },
 };
 
-type ShipAvailability = 'player' | 'npc' | 'special';
-
-interface RegisteredShip extends ShipDefinition {
-  readonly availability: ShipAvailability;
-}
-
-function registerShips(
-  ships: readonly ShipDefinition[],
-  availability: ShipAvailability
-): RegisteredShip[] {
-  return ships.map((definition) => ({ ...ensureUtilityHardpoints(definition), availability }));
-}
-
 // One registry and one hardpoint normalization path for every hull.
-const definitions: readonly RegisteredShip[] = [
-  ...registerShips(
-    [...patrolVariantShips, ...minerVariantShips, ...salvageVariantShips, ...freighterVariantShips],
-    'npc'
-  ),
-  ...registerShips(playerVariantShips, 'player'),
-  ...registerShips([securityDrone, ...pirateClassShips, ...careerMk4Ships], 'special'),
-];
+const definitions: readonly CatalogShip[] = [
+  ...standardShipCatalog,
+  ...withShipAvailability([securityDrone, ...pirateClassShips, ...careerMk4Ships], 'special'),
+].map((ship) => ({ ...ensureUtilityHardpoints(ship), availability: ship.availability }));
 
 export const DEFAULT_PLAYER_SHIP_ID = 'salvage-100m-player-01';
 const LEGACY_STARTER_SHIP_ID = 'salvage-100m-variant-01';
@@ -158,16 +142,20 @@ export function getShipGameplayStats(id: string): ResolvedShipGameplayStats | nu
 }
 
 /** Standard NPC variants; special hulls remain resolvable by their stable IDs. */
-export function getNpcShipDefinitions(): readonly ShipDefinition[] {
-  return definitions.filter((definition) => definition.availability === 'npc');
+export function getNpcShipDefinitions(role?: ShipRole): readonly ShipDefinition[] {
+  return selectCatalogShips(definitions, 'npc', role);
 }
 
-export function getPlayerShipDefinitions(): readonly ShipDefinition[] {
-  return definitions.filter((definition) => definition.availability === 'player');
+export function getPlayerShipDefinitions(role?: ShipRole): readonly ShipDefinition[] {
+  return selectCatalogShips(definitions, 'player', role);
+}
+
+export function getPlayerShipDefinition(id: string): ShipDefinition | null {
+  return getPlayerShipDefinitions().find((ship) => ship.id === id) ?? null;
 }
 
 export function getShipsByRole(role: ShipRole): readonly ShipDefinition[] {
-  return getNpcShipDefinitions().filter((definition) => definition.role === role);
+  return getNpcShipDefinitions(role);
 }
 
 /** All ordinary hulls for shared validation and diagnostics, not player selection. */

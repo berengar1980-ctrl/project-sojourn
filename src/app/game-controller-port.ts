@@ -23,6 +23,7 @@ import {
   resolveShipRuntimeSetup,
   getShipComponent,
   engineSpeedMultiplier,
+  getPlayerShipDefinition,
   getPlayerShipDefinitions,
   getCompatibleShipComponents,
   shipCanFitWeapon,
@@ -276,7 +277,7 @@ function activateShipAtShipyard(context: ActivePortContext, ship: ShipDefinition
 }
 
 function buyShipAtShipyard(context: ActivePortContext, id: string): void {
-  const next = getPlayerShipDefinitions().find((entry) => entry.id === id);
+  const next = getPlayerShipDefinition(id);
   if (!next || !context.port.shipyard) return;
   if (!context.shipOwnership.owns(id)) {
     const price = context.shipOwnership.purchase(id);

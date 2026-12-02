@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '../..');
-const registry = fs.readFileSync(path.join(root, 'src/systems/ships/ship-registry.ts'), 'utf8');
+const catalog = fs.readFileSync(path.join(root, 'src/data/ships/ship-catalog.ts'), 'utf8');
 const bootstrap = fs.readFileSync(path.join(root, 'src/app/bootstrap.ts'), 'utf8');
 const controller = readModuleSource(root, 'src/app/game-controller.ts');
 
@@ -24,10 +24,10 @@ const heights = {
   freighter: [324, 331, 322, 330, 337, 315, 324],
 };
 
-assert(registry.includes('patrolVariantShips'), 'registry must expose patrol variants');
-assert(registry.includes('minerVariantShips'), 'registry must expose miner variants');
-assert(registry.includes('salvageVariantShips'), 'registry must expose salvage variants');
-assert(registry.includes('freighterVariantShips'), 'registry must expose freighter variants');
+assert(catalog.includes('patrolVariantShips'), 'registry must expose patrol variants');
+assert(catalog.includes('minerVariantShips'), 'registry must expose miner variants');
+assert(catalog.includes('salvageVariantShips'), 'registry must expose salvage variants');
+assert(catalog.includes('freighterVariantShips'), 'registry must expose freighter variants');
 assert(
   bootstrap.includes('getShipDefinition(DEFAULT_PLAYER_SHIP_ID)'),
   'the player salvager prototype must be the default test ship'

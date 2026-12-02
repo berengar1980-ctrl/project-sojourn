@@ -7,6 +7,8 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const registry = loadStandaloneTypeScriptModule(root, 'src/systems/ships/ship-registry.ts');
 
+const economy = loadStandaloneTypeScriptModule(root, 'src/data/economy/sector-npc-economy.ts');
+const catalog = loadStandaloneTypeScriptModule(root, 'src/data/ships/ship-catalog.ts');
 const player = registry.getPlayerShipDefinitions();
 const npc = registry.getNpcShipDefinitions();
 assert.equal(player.length, 8);
@@ -18,9 +20,25 @@ assert(npc.every((ship) => !playerIds.has(ship.id)));
 for (const role of ['patrol', 'mining', 'salvage', 'freighter']) {
   assert.equal(player.filter((ship) => ship.role === role).length, 2);
   assert.equal(registry.getShipsByRole(role).length, 7);
+  const oldHulls = catalog.selectCatalogShips(catalog.standardShipCatalog, 'npc', role);
+  assert.deepEqual(
+    registry.getShipsByRole(role).map((ship) => ship.id),
+    oldHulls.map((ship) => ship.id)
+  );
+  for (const ship of registry.getPlayerShipDefinitions(role)) {
+    assert.equal(ship.cargoCapacityTons, oldHulls[0].cargoCapacityTons);
+    assert.deepEqual(ship.navigation, oldHulls[0].navigation);
+    assert.equal(registry.getPlayerShipDefinition(ship.id), ship);
+  }
 }
 for (const ship of [...player, ...npc]) {
   assert.equal(registry.getShipDefinition(ship.id), ship);
+}
+for (const ship of npc) assert.equal(registry.getPlayerShipDefinition(ship.id), null);
+assert.equal(registry.getPlayerShipDefinition('nonexistent-hull'), null);
+const npcIds = new Set(npc.map((ship) => ship.id));
+for (const actor of economy.createSectorNpcEconomyStates().filter((entry) => !entry.pirate)) {
+  assert(npcIds.has(actor.shipId), actor.id + ': civilian NPC uses the NPC catalog');
 }
 assert(playerIds.has(registry.DEFAULT_PLAYER_SHIP_ID));
 assert.equal(registry.getShipDefinition(registry.DEFAULT_PLAYER_SHIP_ID).role, 'salvage');

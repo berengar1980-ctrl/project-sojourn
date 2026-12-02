@@ -1,6 +1,6 @@
 import type { ShipDefinition } from '../core/ship-types';
 import type { NavigationService } from '../systems/navigation';
-import { getPlayerShipDefinitions } from '../systems/ships';
+import { getPlayerShipDefinition, getPlayerShipDefinitions } from '../systems/ships';
 import { createShipTestSwitcher, type ShipTestSwitcher } from '../ui/dev/ship-test-switcher';
 
 export type { ShipTestSwitcher } from '../ui/dev/ship-test-switcher';
@@ -17,7 +17,7 @@ export function createControllerShipSwitcher(
     activeShipId: activeShip.id,
     disabled: navigation.getSnapshot().isTravelling,
     onSelect: (shipId) => {
-      const nextShip = getPlayerShipDefinitions().find((ship) => ship.id === shipId);
+      const nextShip = getPlayerShipDefinition(shipId);
       if (!nextShip || nextShip.id === activeShip.id) return;
       // The scene switch computes fitted engine and crew values atomically.
       onSwitch(nextShip);
