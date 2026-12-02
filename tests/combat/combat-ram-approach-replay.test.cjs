@@ -71,6 +71,8 @@ function createMetrics() {
     ramAttempts: [0, 0],
     retryFrames: [0, 0],
     stalledNearContactSeconds: [0, 0],
+    stalledImpactSeconds: [0, 0],
+    longestStalledImpactSeconds: [0, 0],
     previousPhase: [null, null],
     minimumSeparation: Infinity,
     minimumObstacleClearance: Infinity,
@@ -111,7 +113,6 @@ function sampleApproach(frame, metrics) {
     actors[0].position.y - actors[1].position.y
   );
   metrics.minimumSeparation = Math.min(metrics.minimumSeparation, range);
-  if (range >= 160) return;
   for (let index = 0; index < actors.length; index += 1) {
     const actor = actors[index];
     const enemy = actors[1 - index];
@@ -120,7 +121,14 @@ function sampleApproach(frame, metrics) {
     const closingSpeed =
       (actor.velocity.x - enemy.velocity.x) * towardX +
       (actor.velocity.y - enemy.velocity.y) * towardY;
-    if (closingSpeed < 25) metrics.stalledNearContactSeconds[index] += 0.08;
+    const stalled = range < 160 && closingSpeed < 25;
+    if (stalled) metrics.stalledNearContactSeconds[index] += 0.08;
+    metrics.stalledImpactSeconds[index] =
+      stalled && actor.ramPhase === 'impact' ? metrics.stalledImpactSeconds[index] + 0.08 : 0;
+    metrics.longestStalledImpactSeconds[index] = Math.max(
+      metrics.longestStalledImpactSeconds[index],
+      metrics.stalledImpactSeconds[index]
+    );
   }
 }
 
@@ -142,9 +150,13 @@ function runRamReplay(options) {
   return {
     ramSeconds: metrics.ramSeconds,
     ramAttempts: metrics.ramAttempts,
-    ramHitRate: totalRamAttempts > 0 ? Number((ramContacts / totalRamAttempts).toFixed(2)) : 0,
+    // Contacts include incidental ship collisions; this ratio is not a probability.
+    contactsPerAttempt: totalRamAttempts > 0 ? Number((ramContacts / totalRamAttempts).toFixed(2)) : 0,
     retryFrames: metrics.retryFrames,
     stalledNearContactSeconds: metrics.stalledNearContactSeconds.map((seconds) =>
+      Number(seconds.toFixed(2))
+    ),
+    longestStalledImpactSeconds: metrics.longestStalledImpactSeconds.map((seconds) =>
       Number(seconds.toFixed(2))
     ),
     minimumSeparation: Number(metrics.minimumSeparation.toFixed(2)),
@@ -164,9 +176,12 @@ const obstructed = runRamReplay({ bilateral: false, movingTarget: false, obstacl
 console.log('F05 RAM REPLAY METRICS', JSON.stringify({ bilateral, moving, obstructed }));
 assert(bilateral.ramSeconds[0] > 0 && bilateral.ramSeconds[1] > 0, 'both ships choose ramming');
 assert(bilateral.ramAttempts[0] > 0 && bilateral.ramAttempts[1] > 0);
+// A successful collision terminates a charge too. A retry is only required
+// for an unsuccessful, still-committed approach, not every seeded trajectory.
+assert(bilateral.ramAttempts.every((attempts) => attempts >= 2), 'both ships initiate fresh charges');
 assert(
-  bilateral.retryFrames[0] > 0 && bilateral.retryFrames[1] > 0,
-  'both stalled charges re-stage'
+  bilateral.longestStalledImpactSeconds.every((seconds) => seconds <= 8.08),
+  'neither bilateral charge can remain stalled in its impact phase past the retry window'
 );
 assert(bilateral.ramContacts > 0, 'bilateral approach reaches physical contact');
 assert(bilateral.minimumSeparation < 86, 'contact resolves at the physical hull radius');
@@ -175,13 +190,25 @@ assert.equal(bilateral.invalidFrames, 0);
 
 assert(moving.ramSeconds[0] > 0, 'reinforced attacker commits against a moving target');
 assert(moving.ramAttempts[0] > 0);
-assert(moving.retryFrames[0] > 0, 'missed moving-target charge gets another approach');
+assert(moving.ramAttempts[0] >= 2, 'moving-target attacker initiates another charge');
+assert(
+  moving.longestStalledImpactSeconds[0] <= 8.08,
+  'moving-target charge cannot remain stalled in its impact phase past the retry window'
+);
 assert(moving.ramContacts > 0, 'moving-target scenario records a physical ram');
-assert(moving.ramHitRate > 0);
+assert(moving.contactsPerAttempt > 0);
+assert(moving.stalledNearContactSeconds.every((seconds) => seconds < 20));
 assert.equal(moving.invalidFrames, 0);
 
 assert(obstructed.ramSeconds[0] > 0, 'ram remains an explicit tactical intent around an obstacle');
-assert(obstructed.ramHitRate > 0, 'obstructed ram eventually reaches the target');
+assert(obstructed.contactsPerAttempt > 0, 'obstructed ram eventually reaches the target');
+assert(obstructed.retryFrames[0] > 0, 'blocked charge actually enters the retry phase');
+assert(obstructed.ramAttempts[0] >= 2, 'blocked charge makes another impact attempt');
+assert(
+  obstructed.longestStalledImpactSeconds[0] <= 8.08,
+  'blocked charge cannot remain stalled in its impact phase past the retry window'
+);
+assert(obstructed.stalledNearContactSeconds.every((seconds) => seconds < 20));
 assert(obstructed.minimumObstacleClearance > 0, 'ram route keeps clearance from a large asteroid');
 assert.equal(obstructed.obstacleContactFrames, 0, 'ram does not physically contact the asteroid');
 assert.equal(obstructed.invalidFrames, 0);

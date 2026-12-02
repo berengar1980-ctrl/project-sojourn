@@ -1966,6 +1966,7 @@ nutzt CareerFleetEncounter und dieselben Services. Manöverwahl
 Boost, Mine, Traktor und Enterentscheidung bleiben native Pfade.
 
 Konkrete Korrekturen:
+
 - Ein gemeinsamer `resetCombatManeuverPlan` ersetzt duplizierte
   Resetlisten beim Taktikbefehl und Fleet-Retarget. Ebenfalls bei
   Übergabe des vorhandenen Angreifers an neuen Fleet-Driver,
@@ -1996,3 +1997,34 @@ Gezielte CI-Auswahl um F05-/Fleet-/Dense-Field-Tests ergänzt.
 F05 integriert, noch nicht testbestätigt; genaue Ramm-Replay-
 Ergebnisse und ggf. konkreter Restfix stehen aus. Keine
 Kampfqualitäts-Neuabstimmung vor Abschluss F07. Kein Merge.
+
+### F05 – Replay-Vertrag und CI-Korrektur, 02.12.2026
+
+Head `84f9ff34`, Gate `46821622026`: regulär Prettier rot
+(fehlende Leerzeile in dieser Dokumentation); exakten Patch
+übernommen. Nach Formatierung statische Gates grün, 55/56
+gezielte Tests grün. Neue Manöver-/Fleet-/Retry-Tests und
+Dense-Field-Interception bestanden. Einziger roter gezielter
+Test: `combat-ram-approach-replay.test.cjs:167`, bisheriger
+Vertrag verlangt zwingend Retry-Frames auch bei tatsächlichem
+Kontakt und frischem Angriff. Gemessene Werte des alten Vertrags:
+
+| Szenario      | Anläufe A/B | Kontakte | Retry-Frames A/B | Stillstand A/B (s) | Felskontaktframes |
+| ------------- | ----------- | -------- | ---------------- | ------------------ | ----------------- |
+| Beidseitig    | 2/2         | 2        | 0/0              | 9.20/9.20          | 0                 |
+| Bewegtes Ziel | 2/0         | 3        | 0/0              | 11.52/11.52        | 0                 |
+| Hindernis     | 6/0         | 5        | 90/0             | 15.92/15.92        | 0                 |
+
+Alle Frames gültig, Hindernisfall mindestens 22,70 m
+Abstand zur Felsoberfläche. Kontaktzahl umfasst auch
+nicht aktiv gerammte Kollisionen: Quotient heißt daher
+contactsPerAttempt, nicht Trefferwahrscheinlichkeit.
+Replay-Vertrag prüft nun frische Anläufe, physische Kontakte,
+maximal 8,08 s zusammenhängenden Stillstand in Impact,
+weiterhin weniger als 20 s gesamten Nahbereichsstillstand,
+Felsfreiheit und echte Retry-Frames im blockierten Szenario.
+Der separate erzwungene Retry-Test prüft Abbruch,
+Seitenwechsel, Ausrichtungszeit und erneute Impact-Phase.
+Keine Produktionsphysik geändert; keine alten Hashes
+geändert. Folge-CI für erweiterten Testvertrag erforderlich.
+Kein Merge, F07 erst nach konkreter F05-Testbestätigung.
