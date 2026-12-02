@@ -17,6 +17,7 @@ assert(ship);
 const state = {
   position: { x: 100, y: 100 },
   headingRadians: 0,
+  velocity: { x: 20, y: 7 },
   speed: 0,
   turnRateRadiansPerSecond: 0,
   angularThrust: 0,
@@ -29,6 +30,8 @@ const impacts = collisions.resolveShipShieldObstacleCollisions(
 );
 
 assert.equal(impacts.length, 1, 'ship shield must collide with a circular local obstacle');
+assert(Math.abs(state.velocity.x) < 1e-8, 'fixed obstacle stops closing velocity');
+assert.equal(state.velocity.y, 7, 'fixed obstacle preserves tangential velocity');
 assert(
   Math.hypot(state.position.x - 105, state.position.y - 100) > 5,
   'collision must push the ship out instead of letting it pass through the obstacle'

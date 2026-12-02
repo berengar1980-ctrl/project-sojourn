@@ -34,6 +34,7 @@ import {
   hasFieldCombat,
   prepareFieldCombatArena,
   resetFieldCombatSteps,
+  syncFieldCombatTraffic,
   registerFieldCombatWreck,
   removeFieldCombatWrecks,
   joinBackgroundCombat,
@@ -458,6 +459,8 @@ export function createStarMapEngagementService(
     fieldCombat: (locationId, seed, bystanders) =>
       fieldCombat(runtime, locationId, seed, bystanders),
     hasFieldCombat: (locationId, seed) => hasFieldCombat(runtime, locationId, seed),
+    syncFieldCombatTraffic: (locationId, seed, bodies) =>
+      syncFieldCombatTraffic(runtime, locationId, seed, bodies),
     registerFieldCombatWreck: (locationId, seed, destroyedId, body) =>
       registerFieldCombatWreck(runtime, locationId, seed, destroyedId, body),
     removeFieldCombatWrecks: (ids) => removeFieldCombatWrecks(runtime, ids),

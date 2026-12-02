@@ -105,9 +105,9 @@ assert(
 assert(
   renderer.includes('drawFieldNpcShipBase(') &&
     fieldThrust.includes('drawFieldNpcThrusters(') &&
-    fieldThrust.includes('if (speed <= 1) return;') &&
-    fieldThrust.includes('engineRenderer.draw('),
-  'arriving and departing NPC miners must show engine thrust instead of popping in place'
+    fieldThrust.includes('shipThrusterDemand(ship)') &&
+    fieldThrust.includes('engineRenderer.drawExhaust('),
+  'arriving and departing NPC miners use actual delivered thrust'
 );
 assert(
   renderer.includes('new PvPMapCamera(model.width, model.height)'),
@@ -226,7 +226,9 @@ assert(
 assert(thrusterGlow.includes('options.flicker'), 'thruster glow must respond to flicker');
 const sharedThrustBehind = renderer.includes("drawThrusters('below')");
 const sharedThrustAbove = renderer.includes("drawThrusters('above')");
-const operationalEngine = fieldThrust.includes('engineRenderer.draw(');
+const operationalEngine =
+  fieldThrust.includes('engineRenderer.drawExhaust(') &&
+  fieldThrust.includes('engineRenderer.drawGlow(');
 const operationalRcs = fieldThrust.includes('maneuverRenderer.draw(');
 assert(sharedThrustBehind && operationalEngine, 'engine exhaust must render behind the ship');
 assert(
@@ -249,7 +251,7 @@ assert(
 );
 assert(maneuverSelection.includes('shouldBurst'), 'small RCS corrections must fire in bursts');
 assert(
-  stationKeeping.includes('((seed % 2001) / 2000 - 0.5) * 0.68') &&
+  stationKeeping.includes('idleDisturbance(state, seed, deltaSeconds)') &&
     stationKeeping.includes(
       'advancePositionKeeping(ship, hold, deltaSeconds, performance, 0.8, 0.4'
     ),

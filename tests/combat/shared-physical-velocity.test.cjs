@@ -13,7 +13,7 @@ const { createStrategicCombatService } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/combat/strategic-combat-service.ts'
 );
-const { localShipForwardSpeed, localShipVelocity } = loadStandaloneTypeScriptModule(
+const { localShipVelocity } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/local-space/local-space-ship-velocity.ts'
 );
@@ -38,7 +38,7 @@ const localShip = {
 };
 assert.deepEqual(localShipVelocity(localShip), physicalVelocity);
 assert.equal(
-  localShipForwardSpeed(localShip),
+  localShip.speed,
   physicalVelocity.x * Math.cos(localShip.headingRadians) +
     physicalVelocity.y * Math.sin(localShip.headingRadians),
   'display speed is a signed projection of physical velocity'

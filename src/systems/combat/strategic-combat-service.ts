@@ -2,6 +2,7 @@ import { crewCapacity } from '../crew/crew-performance';
 import { getShipDefinition } from '../ships';
 import { retargetNativeFleetSurvivor, redirectNativeFleetTarget } from './native-fleet-retarget';
 import { runtimeSnapshot } from './strategic-combat-runtime-snapshot';
+import { resetCombatManeuverPlan } from './combat-maneuver-state';
 import { velocityFromHeading } from '../../core/physical-ship-state';
 import {
   captureCareerStrategicCombat,
@@ -166,8 +167,8 @@ function resumeBoardedCombat(runtime: StrategicCombatRuntime): boolean {
   runtime.attacker.position.y -= y * 45;
   runtime.defender.position.x += x * 45;
   runtime.defender.position.y += y * 45;
-  runtime.attacker.strategy = null;
-  runtime.defender.strategy = null;
+  resetCombatManeuverPlan(runtime.attacker, runtime.elapsedSeconds);
+  resetCombatManeuverPlan(runtime.defender, runtime.elapsedSeconds);
   runtime.lastEvent = 'GREIFHAKEN GELOEST · RAUMGEFECHT FORTGESETZT';
   recordCombatLog(runtime, 'system', 'action', 'BOARDING_RETREAT_RESUMED');
   return true;
@@ -184,13 +185,9 @@ function setCombatTactic(
   combatant.tactic = tactic;
   combatant.combatTacticLocked = true;
   // Player orders have immediate authority over the previous AI plan.
-  combatant.strategy = null;
-  combatant.nextStrategyReviewAt = runtime.elapsedSeconds;
-  delete combatant.flightPass;
+  resetCombatManeuverPlan(combatant, runtime.elapsedSeconds);
   delete combatant.escapeGate;
   delete combatant.escapeAvoidanceSide;
-  combatant.asteroidRoute = [];
-  combatant.nextAsteroidRouteAt = 0;
   runtime.lastEvent = combatant.setup.name + ': Taktik ' + tactic.toUpperCase();
 }
 
@@ -234,7 +231,8 @@ export function createStrategicCombatService(
   if (!saved && !externalDefender && !externalAttacker) {
     initializeStrategicCombatLog(runtime, attackerSetup, defenderSetup, seed);
   }
-  if (externalDefender || externalAttacker) runtime.attacker.nextStrategyReviewAt = 0;
+  if (externalAttacker && !saved) resetCombatManeuverPlan(runtime.attacker, runtime.elapsedSeconds);
+  else if (externalDefender || externalAttacker) runtime.attacker.nextStrategyReviewAt = 0;
   let bystanders: readonly StrategicCombatBystander[] = [];
   let fleetDrivenSide: StrategicCombatSide | undefined =
     externalDefender || externalAttacker ? 'attacker' : undefined;

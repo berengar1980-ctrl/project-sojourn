@@ -17,6 +17,7 @@ import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-secur
 import { getShipDefinition } from '../systems/ships';
 import { shipContactMassProperties } from '../core/ship-contact-mass';
 import { shipShieldGeometry } from '../core/ship-contact-geometry';
+import { resolveShipShieldCollisions } from '../systems/local-space/ship-shield-collision';
 
 type TrafficPose = FieldContactPose;
 type AddTraffic = (id: string, pose: TrafficPose) => void;
@@ -26,6 +27,7 @@ interface FieldPlayer {
   readonly ship: ShipDefinition;
   readonly pose: TrafficPose;
   readonly fixed?: boolean;
+  readonly shieldActive?: boolean;
 }
 
 interface FieldLiveShip {
@@ -33,6 +35,7 @@ interface FieldLiveShip {
   readonly ship: ShipDefinition;
   readonly pose: TrafficPose;
   readonly fixed: boolean;
+  readonly shieldActive?: boolean;
   readonly bounds?: { readonly width: number; readonly height: number };
 }
 
@@ -69,6 +72,7 @@ export function collectLiveFieldShips(
       ship: player.ship,
       pose: player.pose,
       fixed: Boolean(player.fixed),
+      shieldActive: player.shieldActive ?? true,
       ...(bounds && { bounds }),
     });
   }
@@ -103,6 +107,29 @@ export function bindLiveFieldShips(field: object, source: () => readonly FieldLi
 /** Read the same live poses used by traffic and combat, without creating new bodies. */
 export function liveFieldShips(field: object): readonly FieldLiveShip[] {
   return liveSources.get(field)?.() ?? [];
+}
+
+/** Resolve free ships against the same authoritative field poses, not copied obstacles. */
+export function fieldShipContactResolver(
+  field: object,
+  shipId: string
+): (() => number) | undefined {
+  const source = liveSources.get(field);
+  if (!source) return undefined;
+  return () => {
+    const bodies = source()
+      .filter((entry) => !entry.fixed)
+      .map((entry) => ({
+        id: entry.id,
+        ship: entry.ship,
+        state: entry.pose,
+        shieldActive: entry.shieldActive,
+      }));
+    return resolveShipShieldCollisions(
+      bodies,
+      (first, second) => first === shipId || second === shipId
+    ).length;
+  };
 }
 
 function applyFieldContact(
@@ -153,6 +180,7 @@ export function liveFieldBystanders(
     .map((entry) => ({
       id: entry.id,
       shipId: entry.ship.id,
+      shieldActive: entry.shieldActive ?? true,
       position: { ...entry.pose.position },
       headingRadians: entry.pose.headingRadians,
       ...(!entry.fixed && { fieldContact: fieldContactHandle(field, entry) }),

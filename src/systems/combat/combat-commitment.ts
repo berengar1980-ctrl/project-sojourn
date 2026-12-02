@@ -1,6 +1,7 @@
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
 import { clamp, distance, normalize } from './strategic-combat-geometry';
 import { requiredCombatConfidence } from './combat-civilian-policy';
+import { resetCombatManeuverPlan } from './combat-maneuver-state';
 
 const RETHINK_PERIOD = 8;
 
@@ -151,7 +152,7 @@ function chooseCommitmentTransition(
     // never silently switch the player's or NPC's flight command to attack.
     if (ship.subsystems.engine > 0) return null;
     ship.tactic = 'fight';
-    ship.strategy = null;
+    resetCombatManeuverPlan(ship, elapsed);
     delete ship.escapeGate;
     delete ship.escapeAvoidanceSide;
     ship.escapeAbandonedAt = elapsed;
@@ -166,7 +167,7 @@ function chooseCommitmentTransition(
   if (elapsed - (ship.escapeAbandonedAt ?? -10000) < 24) return null;
   if (strength < confidence && escape > 0.5 && !ship.setup.id.startsWith('security-drone:')) {
     ship.tactic = 'flee';
-    ship.strategy = null;
+    resetCombatManeuverPlan(ship, elapsed);
     delete ship.escapeGate;
     delete ship.escapeAvoidanceSide;
     ship.escapeCommittedAt = elapsed;

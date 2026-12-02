@@ -1,3 +1,7 @@
+import {
+  validFieldTrafficProgress,
+  type FieldTrafficProgress,
+} from '../../core/field-traffic-types';
 import { localArmedTraffic } from './npc-combat-ai';
 import type { FieldRouteState } from '../navigation/field-ship-routing';
 import type { WorldPoint } from '../../core/world-types';
@@ -16,6 +20,7 @@ export interface LocalPirateCheckpointShip {
   readonly longitudinalThrust?: number;
   readonly awaitingCombat: boolean;
   readonly routeState?: FieldRouteState;
+  readonly trafficProgress?: FieldTrafficProgress;
 }
 
 export interface LocalPirateCheckpoint {
@@ -69,6 +74,8 @@ function validShip(value: unknown, width: number, height: number): boolean {
     if (value[key] !== undefined && !finite(value[key], -Infinity)) return false;
   }
   if (typeof value.awaitingCombat !== 'boolean') return false;
+  if (value.trafficProgress !== undefined && !validFieldTrafficProgress(value.trafficProgress))
+    return false;
   return value.routeState === undefined || validRoute(value.routeState, width, height);
 }
 

@@ -6,6 +6,10 @@ type IsEscaped = (id: string) => boolean;
 interface FieldContactStep {
   readonly sources: Map<ActorSource, IsEscaped>;
   readonly claimed: Set<string>;
+  readonly asteroidImpacts: Set<string>;
+  readonly actorTicks: Set<string>;
+  readonly ramImpacts: Set<string>;
+  readonly grapples: Set<string>;
   revision: number;
 }
 
@@ -14,7 +18,15 @@ const steps = new WeakMap<SharedFieldCombatWorld, FieldContactStep>();
 function step(world: SharedFieldCombatWorld): FieldContactStep {
   let entry = steps.get(world);
   if (!entry) {
-    entry = { sources: new Map(), claimed: new Set(), revision: 0 };
+    entry = {
+      sources: new Map(),
+      claimed: new Set(),
+      asteroidImpacts: new Set(),
+      actorTicks: new Set(),
+      ramImpacts: new Set(),
+      grapples: new Set(),
+      revision: 0,
+    };
     steps.set(world, entry);
   }
   return entry;
@@ -31,12 +43,38 @@ export function claimContactPair(pairs: Set<string>, first: string, second: stri
   return true;
 }
 
+export type AsteroidImpactClaim = (shipId: string, asteroidId: string) => boolean;
+
+/** Ordered, typed pair identity: a rock cannot alias a ship-pair claim. */
+export function claimAsteroidImpactPair(
+  pairs: Set<string>,
+  shipId: string,
+  asteroidId: string
+): boolean {
+  const key = JSON.stringify([shipId, asteroidId]);
+  if (pairs.has(key)) return false;
+  pairs.add(key);
+  return true;
+}
+
+export function claimFieldAsteroidImpact(
+  world: SharedFieldCombatWorld,
+  shipId: string,
+  asteroidId: string
+): boolean {
+  return claimAsteroidImpactPair(step(world).asteroidImpacts, shipId, asteroidId);
+}
+
 /** Start one authoritative field step and clear its actor/contact claims. */
 export function beginFieldCombatStep(world: SharedFieldCombatWorld): void {
   world.advanced = false;
   const entry = step(world);
   entry.sources.clear();
   entry.claimed.clear();
+  entry.asteroidImpacts.clear();
+  entry.actorTicks.clear();
+  entry.ramImpacts.clear();
+  entry.grapples.clear();
 }
 
 /** Only the campaign's explicit step boundary enables shared claims. */
@@ -101,6 +139,30 @@ export function claimFieldContact(
   second: string
 ): boolean {
   return claimContactPair(step(world).claimed, first, second);
+}
+
+/** The same ID can be referenced by multiple services, but can advance only once. */
+export function claimFieldActorTick(world: SharedFieldCombatWorld, id: string): boolean {
+  const claimed = step(world).actorTicks;
+  if (claimed.has(id)) return false;
+  claimed.add(id);
+  return true;
+}
+
+export function claimFieldRamImpact(
+  world: SharedFieldCombatWorld,
+  first: string,
+  second: string
+): boolean {
+  return claimContactPair(step(world).ramImpacts, first, second);
+}
+
+export function claimFieldGrapple(
+  world: SharedFieldCombatWorld,
+  first: string,
+  second: string
+): boolean {
+  return claimContactPair(step(world).grapples, first, second);
 }
 
 export function fieldContactRevision(world?: SharedFieldCombatWorld): number {

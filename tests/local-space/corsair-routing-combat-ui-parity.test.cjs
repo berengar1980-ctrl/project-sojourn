@@ -49,8 +49,30 @@ assert(
   [mine, salvage].every((source) => source.includes('this.drawPlayerCombatAnnotations(geometry)'))
 );
 
-const safety = read('src/systems/combat/combat-steering-safety.ts');
+const { evaluateSteeringSafety } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/combat-steering-safety.ts'
+);
 const steering = read('src/systems/combat/combat-route-steering.ts');
-assert(safety.includes('(!obstacle || waypoint)'));
-assert(steering.includes('cover ?? waypoint ?? direction'));
+const hazards = {
+  mines: false,
+  obstacle: true,
+  boundary: false,
+  waypoint: true,
+  cover: false,
+  collision: false,
+  detour: false,
+};
+assert.equal(evaluateSteeringSafety({ strategy: { focus: 'forward' } }, hazards).canAim, true);
+assert.equal(evaluateSteeringSafety({ strategy: { focus: 'broadside' } }, hazards).canAim, true);
+assert.equal(
+  evaluateSteeringSafety({ strategy: { focus: 'broadside' } }, { ...hazards, waypoint: false })
+    .canAim,
+  false
+);
+assert.equal(
+  evaluateSteeringSafety({ strategy: { focus: 'forward' } }, { ...hazards, detour: true }).canAim,
+  false
+);
+assert(steering.includes('waypoint ?? cover ?? direction'), 'validated route precedes cover');
 console.log('PASS shared A* corsair routing and campaign/standalone combat overlay parity');

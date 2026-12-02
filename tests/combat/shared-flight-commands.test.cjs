@@ -5,10 +5,8 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const { applyShipVelocityCommand, advanceShipDrift } = loadStandaloneTypeScriptModule(
-  root,
-  'src/core/ship-flight-physics.ts'
-);
+const { applyShipVelocityCommand, advanceShipDrift, brakeShip, turnShipTowardHeading } =
+  loadStandaloneTypeScriptModule(root, 'src/core/ship-flight-physics.ts');
 
 function ship(position = { x: 10, y: 20 }, velocity = { x: 0, y: 0 }) {
   return {
@@ -82,11 +80,158 @@ applyShipVelocityCommand(braking, {
 });
 close(braking.velocity.x, 0, 'stop command');
 
+const counterThrust = ship({ x: 0, y: 0 }, { x: 20, y: 10 });
+brakeShip(counterThrust, 0.1);
+assert(counterThrust.longitudinalThrust < 0, 'braking commands real counterthrust');
+assert(counterThrust.lateralThrust < 0, 'lateral drift is cancelled by opposite RCS');
+assert(counterThrust.velocity.x > 0, 'braking retains remaining inertia');
+
 const drift = ship({ x: 9, y: 9 }, { x: 4, y: 6 });
 advanceShipDrift(drift, 1, { left: 0, top: 0, right: 10, bottom: 10 });
 assert.deepEqual(drift.position, { x: 10, y: 10 });
 assert.deepEqual(drift.velocity, { x: 4, y: 6 }, 'drift keeps inertia at field edge');
 
+for (const authority of [
+  { powerAvailable: true, engineAvailable: false },
+  { powerAvailable: false, engineAvailable: true },
+]) {
+  const disabled = ship({ x: 100, y: 100 }, { x: 4, y: 6 });
+  disabled.longitudinalThrust = 1;
+  disabled.lateralThrust = 1;
+  turnShipTowardHeading(disabled, Math.PI / 2, 1, 0.1, authority);
+  brakeShip(disabled, 0.1, {
+    combatSpeed: 120,
+    accelerationMetersPerSecond2: 30,
+    turnRateRadiansPerSecond: 1,
+    authority,
+  });
+  assert.deepEqual(disabled.velocity, { x: 4, y: 6 });
+  close(disabled.position.x, 100.4, 'power loss drift x');
+  close(disabled.position.y, 100.6, 'power loss drift y');
+  close(disabled.headingRadians, authority.powerAvailable ? 0.1 : 0, 'turn authority');
+  close(disabled.longitudinalThrust, 0, 'disabled main thrust');
+  close(disabled.lateralThrust, 0, 'disabled RCS translation');
+}
+
+const { advancePositionKeeping } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/local-space-station-keeping.ts'
+);
+const moving = ship({ x: 100, y: 100 }, { x: 0, y: 0 });
+const driftVelocity = { x: -1.44, y: 3.12 };
+const hold = { x: 100, y: 100 };
+for (let frame = 0; frame < 120; frame++) {
+  hold.x += driftVelocity.x * 0.05;
+  hold.y += driftVelocity.y * 0.05;
+  const before = { ...moving.velocity };
+  advancePositionKeeping(moving, hold, 0.05, undefined, 8, 0.4, undefined, driftVelocity, 30);
+  assert(
+    Math.hypot(moving.velocity.x - before.x, moving.velocity.y - before.y) <=
+      30 * 0.4 * 1.35 * 0.05 + 1e-8,
+    'station keeping obeys the acceleration limit, including braking'
+  );
+}
+assert(
+  Math.hypot(moving.position.x - hold.x, moving.position.y - hold.y) < 1,
+  'work-position command follows a drifting body instead of losing work range'
+);
+const movingInFormation = ship({ x: 100, y: 100 }, driftVelocity);
+advancePositionKeeping(
+  movingInFormation,
+  movingInFormation.position,
+  0.05,
+  undefined,
+  8,
+  0.4,
+  undefined,
+  driftVelocity,
+  30
+);
+close(movingInFormation.velocity.x, driftVelocity.x, 'matched drift x');
+close(movingInFormation.velocity.y, driftVelocity.y, 'matched drift y');
+close(movingInFormation.longitudinalThrust, 0, 'matched drift needs no main thrust');
+close(movingInFormation.lateralThrust, 0, 'matched drift needs no RCS thrust');
+
+const { advanceWorkerScan } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/npcs/npc-worker-primitives.ts'
+);
+const scanning = { ...movingInFormation, scanProgress: 0 };
+const beforeScan = { ...scanning.velocity };
+assert.equal(advanceWorkerScan(scanning, 0.05), false);
+assert.deepEqual(scanning.velocity, beforeScan, 'scanning must not overwrite live flight velocity');
+assert(scanning.scanProgress > 0, 'scan progress is independent of the physical integration');
+
 console.log(
   'PASS shared flight commands preserve RCS, boost ramp, tractor cap, stop and bounded drift'
 );
+
+const { createIdleStationKeepingState, updateIdleStationKeeping } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/local-space-station-keeping.ts'
+);
+const idle = ship({ x: 100, y: 100 }, { x: 0.1, y: 0.2 });
+const oldVelocity = { ...idle.velocity };
+const idleState = createIdleStationKeepingState(1337, idle);
+assert.deepEqual(idle.velocity, oldVelocity, 'mounting a scene cannot replace physical inertia');
+idleState.disturbanceTimer = 0;
+const idlePerformance = {
+  combatSpeed: 120,
+  accelerationMetersPerSecond2: 30,
+  turnRateRadiansPerSecond: 1,
+  authority: { engineAvailable: false, powerAvailable: false },
+};
+updateIdleStationKeeping(idleState, idle, idle.position, 1337, 0.1, idlePerformance);
+assert.deepEqual(
+  idle.velocity,
+  oldVelocity,
+  'idle disturbances cannot accelerate an unpowered ship'
+);
+
+const { shipThrusterDemand } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/combat/embedded-combat-thrusters.ts'
+);
+assert.equal(shipThrusterDemand({ speed: 120 }).intensity, 0, 'inertial drift has no exhaust');
+const maneuverDemand = shipThrusterDemand({ longitudinalThrust: -0.5, lateralThrust: 0.7 });
+assert.equal(maneuverDemand.intensity, 0, 'reverse thrust does not fire the main engine');
+assert.equal(maneuverDemand.demand.longitudinalThrust, -0.5);
+assert.equal(maneuverDemand.demand.lateralThrust, 0.7);
+assert.equal(shipThrusterDemand({ longitudinalThrust: 0.6 }).intensity, 0.6);
+
+// A due idle disturbance must still issue a real bounded velocity command.
+const poweredIdle = ship({ x: 100, y: 100 });
+const poweredIdleState = createIdleStationKeepingState(1337, poweredIdle);
+poweredIdleState.disturbanceTimer = 0;
+updateIdleStationKeeping(poweredIdleState, poweredIdle, { x: 100, y: 100 }, 1337, 0.1);
+assert(Math.hypot(poweredIdle.velocity.x, poweredIdle.velocity.y) > 0);
+assert(Math.hypot(poweredIdle.velocity.x, poweredIdle.velocity.y) <= 1.2 * 0.4 * 0.1 + 1e-8);
+assert(poweredIdleState.disturbanceTimer > 0);
+
+const { AsteroidSecurityDrone } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/operations/asteroid-security-drone.ts'
+);
+const { securityDroneFlightPerformance } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/npcs/npc-local-physical-pose.ts'
+);
+const waitingDrone = new AsteroidSecurityDrone(2000, 1000, []);
+waitingDrone.position = { x: 500, y: 500 };
+waitingDrone.velocity = { x: 80, y: 0 };
+const blockedDestination = { x: 2500, y: 500 };
+// First step cannot find a route outside the arena.
+waitingDrone.tick(0.08, [], [], [], blockedDestination);
+const expectedWait = ship({ ...waitingDrone.position }, { ...waitingDrone.velocity });
+expectedWait.headingRadians = waitingDrone.headingRadians;
+brakeShip(expectedWait, 0.08, securityDroneFlightPerformance(), {
+  left: 0,
+  top: 0,
+  right: 2000,
+  bottom: 1000,
+});
+waitingDrone.tick(0.08, [], [], [], blockedDestination);
+assert.deepEqual(waitingDrone.position, expectedWait.position);
+assert.deepEqual(waitingDrone.velocity, expectedWait.velocity);
+assert(waitingDrone.position.x > 500, 'route search delay does not freeze physical motion');
+assert(waitingDrone.speed < 80, 'waiting drone decelerates through the common integrator');

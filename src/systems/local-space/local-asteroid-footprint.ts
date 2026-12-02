@@ -16,5 +16,6 @@ export function solidFieldRockObstacles(rocks: readonly LocalAsteroid[]): FieldR
       id: rock.id,
       position: rock.position,
       radius: localAsteroidContactRadius(rock),
+      velocity: rock.physics?.velocity ?? { x: 0, y: 0 },
     }));
 }

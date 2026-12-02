@@ -1,5 +1,11 @@
-import type { StrategicCombatRuntime, StrategicCombatSnapshot } from './strategic-combat-types';
-import { snapshot, distance } from './strategic-combat-geometry';
+import { isTractorLocked } from './combat-tractor-pulse';
+import type {
+  CombatBeamSnapshot,
+  StrategicCombatRuntime,
+  StrategicCombatSnapshot,
+} from './strategic-combat-types';
+import { combatTractorAnchor } from './combat-inertial-thrust';
+import { snapshot } from './strategic-combat-geometry';
 import { runtimeEnemy } from './strategic-combat-runtime';
 import { mineDetection } from './strategic-combat-movement';
 
@@ -24,29 +30,59 @@ function snapshotArenaAsteroid(
   };
 }
 
+/** Active tractor links are projected from the real command, never added to runtime weapons. */
+function snapshotCombatBeams(runtime: StrategicCombatRuntime): CombatBeamSnapshot[] {
+  const beams: CombatBeamSnapshot[] = runtime.beams.map((beam) => ({
+    ...beam,
+    origin: { ...(beam.kind === 'tractor' ? runtime[beam.owner].position : beam.origin) },
+    end: { ...(beam.kind === 'tractor' ? runtimeEnemy(runtime, beam.owner).position : beam.end) },
+  }));
+  if (runtime.winner !== null) return beams.filter((beam) => beam.kind !== 'tractor');
+  for (const [index, owner] of (['attacker', 'defender'] as const).entries()) {
+    const source = runtime[owner];
+    const target = runtimeEnemy(runtime, owner);
+    const continuous = {
+      owner,
+      kind: 'tractor' as const,
+      family: 'pulse_laser' as const,
+      origin: { ...source.position },
+      weaponIndex: -1,
+      ttlSeconds: 1,
+      maxTtlSeconds: 1,
+      tractorElapsedSeconds: runtime.elapsedSeconds,
+    };
+    if (isTractorLocked(target, source)) {
+      beams.push({
+        ...continuous,
+        id: -1 - index,
+        end: { ...target.position },
+        tractorMotion: 'pull',
+      });
+    }
+    const anchor = combatTractorAnchor(source);
+    if (anchor && source.hullHp > 0 && source.boostActive && source.powerFault !== 'total') {
+      beams.push({
+        ...continuous,
+        id: -3 - index,
+        end: { ...anchor.position },
+        tractorMotion: 'push',
+      });
+    }
+  }
+  return beams;
+}
+
 export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicCombatSnapshot {
   const escapeGate =
     runtime.attacker.escapeGate ?? runtime.defender.escapeGate ?? runtime.arena.exitPoint!;
   return {
     attacker: {
       ...snapshot(runtime.attacker),
-      tractorLocked:
-        runtime.attacker.shieldHp <= 0 &&
-        runtime.defender.hullHp > 0 &&
-        runtime.defender.subsystems.tractor > 0 &&
-        runtime.defender.powerFault !== 'total' &&
-        distance(runtime.attacker.position, runtime.defender.position) <=
-          (runtime.defender.setup.tractorRangeMeters ?? 0),
+      tractorLocked: isTractorLocked(runtime.attacker, runtime.defender),
     },
     defender: {
       ...snapshot(runtime.defender),
-      tractorLocked:
-        runtime.defender.shieldHp <= 0 &&
-        runtime.attacker.hullHp > 0 &&
-        runtime.attacker.subsystems.tractor > 0 &&
-        runtime.attacker.powerFault !== 'total' &&
-        distance(runtime.defender.position, runtime.attacker.position) <=
-          (runtime.attacker.setup.tractorRangeMeters ?? 0),
+      tractorLocked: isTractorLocked(runtime.defender, runtime.attacker),
     },
     elapsedSeconds: runtime.elapsedSeconds,
     exitPoint: escapeGate,
@@ -70,16 +106,12 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
       family: projectile.family,
       origin: { ...projectile.origin },
       position: { ...projectile.position },
-      target: { ...runtimeEnemy(runtime, projectile.owner).position },
+      target: { ...(projectile.visualAim ?? runtimeEnemy(runtime, projectile.owner).position) },
       ttlSeconds: projectile.ttlSeconds,
       direction: { ...projectile.direction },
       missed: projectile.missed === true,
     })),
-    beams: runtime.beams.map((beam) => ({
-      ...beam,
-      origin: { ...beam.origin },
-      end: { ...beam.end },
-    })),
+    beams: snapshotCombatBeams(runtime),
     thrownAsteroids: runtime.thrownAsteroids.map((rock) => ({
       ...rock,
       position: { ...rock.position },

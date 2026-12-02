@@ -160,20 +160,7 @@ function resolveSalvageTrafficContacts(
     const ship = getShipDefinition(salvager.shipId);
     if (ship) bodies.push({ id: salvager.npcId, ship, state: salvager });
   }
-  const droneId = 'security-drone:' + options.field.sourceLocationId;
-  const droneNpc = options.sectorNpcs.find((npc) => npc.id === droneId && npc.hullHp > 0);
-  const droneShip = droneNpc && getShipDefinition(droneNpc.shipId);
-  if (droneShip && !combatants.has(droneId) && options.drone.snapshot().operational) {
-    bodies.push({
-      id: droneId,
-      ship: droneShip,
-      state: {
-        position: { ...options.drone.position },
-        headingRadians: options.drone.headingRadians,
-        velocity: { ...options.drone.velocity },
-      },
-    });
-  }
+  // The drone pair phase runs on the authoritative live field registry.
   const hits = options.pirates.resolveShipContacts(traffic, bodies, rocks);
   for (const hit of hits) {
     for (const salvager of options.salvagers) {

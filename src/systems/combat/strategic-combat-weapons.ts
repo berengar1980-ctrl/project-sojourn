@@ -165,6 +165,7 @@ function fireRuntimeProjectileWeapon(
     kind,
     family: weapon.weapon.family,
     origin: { ...muzzle },
+    ...(kind === 'autocannon' ? { visualAim: { ...targetPoint } } : {}),
     position: { ...muzzle },
     direction: normalize(targetPoint.x - muzzle.x, targetPoint.y - muzzle.y),
     target: side === 'attacker' ? 'defender' : 'attacker',

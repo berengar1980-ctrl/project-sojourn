@@ -1,6 +1,11 @@
-import type { FieldTrafficIntent, FieldRouteObstacle } from '../../core/field-traffic-types';
+import type {
+  FieldTrafficIntent,
+  FieldRouteObstacle,
+  FieldTrafficProgress,
+} from '../../core/field-traffic-types';
 import type { WorldPoint } from '../../core/world-types';
-import { clampedSegmentProjection, squaredDistance } from '../../core/field-geometry';
+import { shipFlightBounds, type ShipFlightBounds } from '../../core/ship-flight-physics';
+import { circleRouteLegClear, squaredDistance } from '../../core/field-geometry';
 
 interface TrafficPose {
   readonly npcId?: string;
@@ -9,28 +14,26 @@ interface TrafficPose {
   readonly headingRadians: number;
   readonly speed?: number;
   readonly routeState?: { readonly target: WorldPoint };
+  trafficProgress?: FieldTrafficProgress;
 }
 
-interface TrafficProgress {
-  id: string;
-  priority: number;
-  fixed: boolean;
-  target?: WorldPoint;
-  direction?: WorldPoint;
-  waiting: number;
-  sampleSeconds: number;
-  sampleDistance: number;
-  encounters: WeakMap<TrafficProgress, string>;
-  escapeBlockedSeconds: number;
-  escape?: WorldPoint;
-  bounds?: { readonly width: number; readonly height: number };
-}
+type TrafficProgress = FieldTrafficProgress;
 
-const progress = new WeakMap<object, TrafficProgress>();
+// Pairwise encounter identities are transient; recovery timers and departure
+// belong to the owning physical actor and survive a checkpoint.
+const encounterMaps = new WeakMap<TrafficProgress, WeakMap<TrafficProgress, string>>();
 const intentOwners = new WeakMap<FieldTrafficIntent, TrafficProgress>();
 
+function encounters(entry: TrafficProgress): WeakMap<TrafficProgress, string> {
+  const existing = encounterMaps.get(entry);
+  if (existing) return existing;
+  const created = new WeakMap<TrafficProgress, string>();
+  encounterMaps.set(entry, created);
+  return created;
+}
+
 function state(pose: TrafficPose, id = pose.npcId ?? ''): TrafficProgress {
-  const existing = progress.get(pose);
+  const existing = pose.trafficProgress;
   if (existing) {
     if (id) existing.id = id;
     return existing;
@@ -42,10 +45,9 @@ function state(pose: TrafficPose, id = pose.npcId ?? ''): TrafficProgress {
     waiting: 0,
     sampleSeconds: 0,
     sampleDistance: 0,
-    encounters: new WeakMap(),
     escapeBlockedSeconds: 0,
   };
-  progress.set(pose, entry);
+  pose.trafficProgress = entry;
   return entry;
 }
 
@@ -63,9 +65,14 @@ export function registerTrafficPose(
   if (fixed || pose.phase === 'mining' || pose.phase === 'salvaging' || pose.phase === 'scanning') {
     delete entry.direction;
     delete entry.escape;
-    entry.encounters = new WeakMap();
+    encounterMaps.delete(entry);
     entry.waiting = 0;
   }
+}
+
+export function registeredTrafficFlightBounds(pose: TrafficPose): ShipFlightBounds | undefined {
+  const bounds = pose.trafficProgress?.bounds;
+  return bounds ? shipFlightBounds(bounds.width, bounds.height) : undefined;
 }
 
 export function trafficIntent(pose: TrafficPose, id: string): FieldTrafficIntent {
@@ -82,11 +89,11 @@ export function trafficIntent(pose: TrafficPose, id: string): FieldTrafficIntent
 
 export function beginTrafficLeg(pose: TrafficPose, target: WorldPoint, id?: string): void {
   const entry = state(pose, id);
-  if (entry.target && squaredDistance(entry.target, target) > 80 ** 2) {
+  if (entry.target && squaredDistance(entry.target, target) > 80 ** 2 && !entry.escape) {
     entry.waiting = 0;
     entry.sampleSeconds = 0;
     delete entry.escape;
-    entry.encounters = new WeakMap();
+    encounterMaps.delete(entry);
   }
   entry.target = target;
   const dx = target.x - pose.position.x;
@@ -98,11 +105,11 @@ export function beginTrafficLeg(pose: TrafficPose, target: WorldPoint, id?: stri
 }
 
 export function endTrafficLeg(pose: TrafficPose): void {
-  const entry = progress.get(pose);
+  const entry = pose.trafficProgress;
   if (!entry) return;
   delete entry.direction;
   delete entry.target;
-  entry.encounters = new WeakMap();
+  encounterMaps.delete(entry);
   delete entry.escape;
   entry.waiting = 0;
   entry.sampleSeconds = 0;
@@ -135,20 +142,20 @@ export function yieldsToTraffic(
     squaredDistance(pose.position, obstacle.position) < (clearance + obstacle.radius + 180) ** 2;
   if (!nearby || !other.movable) {
     if (owner) {
-      entry.encounters.delete(owner);
-      owner.encounters.delete(entry);
+      encounters(entry).delete(owner);
+      encounters(owner).delete(entry);
     }
     return true;
   }
   if (!owner)
     return !hasTrafficPriority(entry.id, trafficIntent(pose, entry.id), obstacle.id, other);
-  const winner = entry.encounters.get(owner) ?? owner.encounters.get(entry);
+  const winner = encounters(entry).get(owner) ?? encounters(owner).get(entry);
   if (winner) return winner !== entry.id;
   const selected = hasTrafficPriority(entry.id, trafficIntent(pose, entry.id), obstacle.id, other)
     ? entry.id
     : obstacle.id;
-  entry.encounters.set(owner, selected);
-  owner.encounters.set(entry, selected);
+  encounters(entry).set(owner, selected);
+  encounters(owner).set(entry, selected);
   return selected !== entry.id;
 }
 
@@ -174,23 +181,24 @@ function escapePathClear(
   obstacles: readonly FieldRouteObstacle[],
   clearance: number
 ): boolean {
-  return obstacles.every((obstacle) => {
-    const radius = obstacle.radius + clearance;
-    const ax = start.x - obstacle.position.x;
-    const ay = start.y - obstacle.position.y;
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const initial = ax * ax + ay * ay;
-    if (initial < radius * radius) {
-      return ax * dx + ay * dy >= 0 && squaredDistance(end, obstacle.position) > initial;
-    }
-    const length = dx * dx + dy * dy;
-    const t = clampedSegmentProjection(obstacle.position, start, dx, dy, Math.max(1, length));
-    return (ax + dx * t) ** 2 + (ay + dy * t) ** 2 >= radius * radius;
-  });
+  return obstacles.every((obstacle) =>
+    circleRouteLegClear(start, end, obstacle.position, obstacle.radius + clearance)
+  );
 }
 
-function insideTrafficBounds(pose: TrafficPose, point: WorldPoint): boolean {
+function insideTrafficBounds(
+  pose: TrafficPose,
+  point: WorldPoint,
+  limits?: ShipFlightBounds
+): boolean {
+  if (limits) {
+    return (
+      point.x >= limits.left &&
+      point.x <= limits.right &&
+      point.y >= limits.top &&
+      point.y <= limits.bottom
+    );
+  }
   if (point.x < 0 || point.y < 0) return false;
   const bounds = state(pose).bounds;
   return !bounds || (point.x <= bounds.width && point.y <= bounds.height);
@@ -201,47 +209,75 @@ function escapePoint(
   blocker: FieldRouteObstacle,
   obstacles: readonly FieldRouteObstacle[],
   clearance: number,
-  direction: WorldPoint
+  direction: WorldPoint,
+  limits?: ShipFlightBounds
 ): WorldPoint | undefined {
   const length = Math.max(80, blocker.radius + clearance + 24);
   // Screen coordinates: right of a forward vector is (-y, x).
-  for (const angle of [Math.PI / 2, -Math.PI / 2, Math.PI]) {
+  const angles = blocker.intent
+    ? [Math.PI / 2, -Math.PI / 2, Math.PI]
+    : [
+        Math.PI / 2,
+        -Math.PI / 2,
+        Math.PI,
+        Math.PI / 4,
+        -Math.PI / 4,
+        0,
+        (3 * Math.PI) / 4,
+        (-3 * Math.PI) / 4,
+      ];
+  for (const angle of angles) {
     const x = direction.x * Math.cos(angle) - direction.y * Math.sin(angle);
     const y = direction.x * Math.sin(angle) + direction.y * Math.cos(angle);
     const point = { x: pose.position.x + x * length, y: pose.position.y + y * length };
-    if (!insideTrafficBounds(pose, point)) continue;
+    if (!insideTrafficBounds(pose, point, limits)) continue;
+    if (
+      obstacles.some(
+        (other) => squaredDistance(point, other.position) < (other.radius + clearance) ** 2
+      )
+    )
+      continue;
     if (escapePathClear(pose.position, point, obstacles, clearance)) return point;
   }
   return undefined;
 }
 
 /** One committed local escape, never a teleport or a second movement step. */
+export function completeTrafficEscape(pose: TrafficPose): void {
+  const entry = state(pose);
+  delete entry.escape;
+  entry.waiting = 0;
+  entry.sampleSeconds = 0;
+  entry.escapeBlockedSeconds = 0;
+}
+
 export function needsTrafficEscape(pose: TrafficPose): boolean {
-  const entry = progress.get(pose);
+  const entry = pose.trafficProgress;
   return Boolean(entry && !entry.fixed && (entry.escape || entry.waiting >= 1.5));
 }
 
 export function trafficEscapeWaypoint(
   pose: TrafficPose,
   obstacles: readonly FieldRouteObstacle[],
-  clearance: number
+  clearance: number,
+  limits?: ShipFlightBounds,
+  arrivalRadius = 2
 ): WorldPoint | null | undefined {
   const entry = state(pose);
   if (entry.escape) {
-    if (squaredDistance(pose.position, entry.escape) > 4) {
+    if (squaredDistance(pose.position, entry.escape) > arrivalRadius ** 2) {
       if (escapePathClear(pose.position, entry.escape, obstacles, clearance)) return entry.escape;
       if (entry.escapeBlockedSeconds < 2) return null;
     }
-    delete entry.escape;
-    entry.waiting = 0;
-    entry.sampleSeconds = 0;
-    entry.escapeBlockedSeconds = 0;
+    completeTrafficEscape(pose);
   }
   if (entry.fixed || entry.waiting < 1.5 || !entry.direction) return undefined;
+  // Ships participate in right-of-way. After a longer stall, a solid rock
+  // can also require the same committed, geometry-checked departure.
   const blocker = obstacles
     .filter(
       (other) =>
-        other.velocity &&
+        (other.intent || (entry.waiting >= 3 && Math.abs(pose.speed ?? 0) < 5)) &&
         squaredDistance(pose.position, other.position) < (clearance + other.radius + 100) ** 2
     )
     .sort(
@@ -249,12 +285,12 @@ export function trafficEscapeWaypoint(
         squaredDistance(pose.position, a.position) - squaredDistance(pose.position, b.position)
     )[0];
   if (!blocker) {
-    entry.encounters = new WeakMap();
+    encounterMaps.delete(entry);
     return undefined;
   }
-  const yields = yieldsToTraffic(pose, blocker, clearance);
+  const yields = !blocker.intent || yieldsToTraffic(pose, blocker, clearance);
   if (!yields && entry.waiting < 5) return undefined;
-  const escape = escapePoint(pose, blocker, obstacles, clearance, entry.direction);
+  const escape = escapePoint(pose, blocker, obstacles, clearance, entry.direction, limits);
   if (escape) {
     entry.escape = escape;
     entry.escapeBlockedSeconds = 0;

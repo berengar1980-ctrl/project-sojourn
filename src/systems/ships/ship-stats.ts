@@ -8,7 +8,11 @@ import {
   pilotingTravelSpeedMultiplier,
   pilotingTurnRateMultiplier,
 } from '../crew/crew-skill-effects';
-import { engineSpeedMultiplier } from './ship-component-service';
+import {
+  componentHullBonus,
+  componentShieldBonus,
+  engineSpeedMultiplier,
+} from './ship-component-service';
 import type { InstalledShipComponents } from './ship-component-service';
 import { shipActiveCombatWeaponMounts } from './ship-combat-role-policy';
 
@@ -79,6 +83,23 @@ export function shipShieldMaxHp(
 
 export function shipHullMaxHp(ship: ShipDefinition, hullBonus = 0): number {
   return Math.max(1, Math.round(resolveShipGameplayStats(ship).hullPoints + hullBonus));
+}
+
+/** The same installed components and engineering effect set both local and combat capacity. */
+export function resolveShipDurability(
+  ship: ShipDefinition,
+  installed: InstalledShipComponents,
+  shieldStrengthMultiplier: number
+): { readonly hullMaxHp: number; readonly shieldMaxHp: number } {
+  return {
+    hullMaxHp: shipHullMaxHp(ship, componentHullBonus(installed)),
+    shieldMaxHp: Math.max(
+      1,
+      Math.round(
+        (shipShieldMaxHp(ship) + componentShieldBonus(installed)) * shieldStrengthMultiplier
+      )
+    ),
+  };
 }
 
 export function shipRoleGameplayProfile(ship: ShipDefinition): ShipGameplayProfile {

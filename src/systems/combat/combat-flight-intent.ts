@@ -207,6 +207,26 @@ function droneNeedsClearShot(ship: MutableCombatant, range: number, firingLane: 
   );
 }
 
+function stalledCloseEncounter(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  range: number,
+  toward: CombatPoint
+): boolean {
+  const separating =
+    (enemy.velocity.x - ship.velocity.x) * toward.x +
+    (enemy.velocity.y - ship.velocity.y) * toward.y;
+  return range < 155 && separating < 12 && enemy.tactic !== 'flee';
+}
+
+function extendIntent(away: CombatPoint, side: CombatPoint): CombatFlightIntent {
+  return {
+    kind: 'extend',
+    direction: normalize(away.x + side.x * 0.4, away.y + side.y * 0.4),
+    speedFactor: 0.88,
+  };
+}
+
 export function chooseCombatFlightIntent(
   ship: MutableCombatant,
   enemy: MutableCombatant,
@@ -245,6 +265,10 @@ export function chooseCombatFlightIntent(
       speedFactor: 1,
     };
   }
+  if (stalledCloseEncounter(ship, enemy, range, toward)) {
+    delete ship.flightPass;
+    return extendIntent(away, side);
+  }
   if (droneNeedsClearShot(ship, range, firingLane)) {
     delete ship.flightPass;
     return {
@@ -259,6 +283,7 @@ export function chooseCombatFlightIntent(
     return {
       kind: 'pursuit',
       direction: pursuing.direction,
+      ...(pursuing.destination ? { destination: pursuing.destination } : {}),
       speedFactor: pursuing.speedFactor,
     };
   }
@@ -278,11 +303,7 @@ export function chooseCombatFlightIntent(
   // A ship inside its minimum useful firing envelope must not be ordered
   // towards the enemy by a separate forward-weapon alignment rule.
   if (range < Math.max(155, desiredRange * 0.62)) {
-    return {
-      kind: 'extend',
-      direction: normalize(away.x + side.x * 0.4, away.y + side.y * 0.4),
-      speedFactor: 0.88,
-    };
+    return extendIntent(away, side);
   }
 
   if (readyForAttackPass(ship, enemy, range, desiredRange, toward, firingLane, arena)) {
@@ -303,6 +324,10 @@ export function chooseCombatFlightIntent(
   return {
     kind: 'intercept',
     direction: normalize(dx + enemy.velocity.x * 0.6, dy + enemy.velocity.y * 0.6),
+    destination: {
+      x: enemy.position.x + enemy.velocity.x * 0.6,
+      y: enemy.position.y + enemy.velocity.y * 0.6,
+    },
     speedFactor: 0.95,
   };
 }

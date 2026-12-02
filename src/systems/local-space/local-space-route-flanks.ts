@@ -1,16 +1,19 @@
 import type { LocalAsteroid } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
-import {
-  clampedSegmentProjection,
-  distance,
-  pointToSegmentDistanceSquared,
-} from '../../core/field-geometry';
+import { circleRouteLegClear, clampedSegmentProjection, distance } from '../../core/field-geometry';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
 
 export type RouteObstacle = Pick<
   LocalAsteroid,
   'id' | 'position' | 'radius' | 'collisionRadius' | 'routeBlocking'
-> & { readonly velocity?: WorldPoint };
+> & {
+  readonly velocity?: WorldPoint;
+  readonly physics?: Pick<LocalAsteroid['physics'], 'velocity'>;
+};
+
+export function routeObstacleVelocity(obstacle: RouteObstacle): WorldPoint | undefined {
+  return obstacle.velocity ?? obstacle.physics?.velocity;
+}
 
 const MAX_FAST_ROUTE_HOPS = 10;
 const FAST_ROUTE_EDGE_MARGIN = 55;
@@ -24,7 +27,7 @@ export function routeSegmentClear(
   return obstacles.every((obstacle) => {
     if (!obstacle.routeBlocking) return true;
     const radius = localAsteroidContactRadius(obstacle) + clearance;
-    return pointToSegmentDistanceSquared(obstacle.position, start, end) >= radius * radius;
+    return circleRouteLegClear(start, end, obstacle.position, radius);
   });
 }
 

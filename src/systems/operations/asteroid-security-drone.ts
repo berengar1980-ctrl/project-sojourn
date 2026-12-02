@@ -1,16 +1,22 @@
 import { clampedSegmentProjection } from '../../core/field-geometry';
 import type { SectorNpcState } from '../../core/npc-types';
 import { edgePoint } from '../npcs/npc-mining-targets';
-import { DRONE_SCAN_RADIUS, DRONE_PATROL_SPEED } from '../../core/security-drone';
-import { shipFlightBounds } from '../../core/ship-flight-physics';
+import { DRONE_SCAN_RADIUS } from '../../core/security-drone';
+import { securityDroneFlightPerformance } from '../npcs/npc-local-physical-pose';
+import { brakeShip, shipFlightBounds } from '../../core/ship-flight-physics';
 import {
   moveFieldShip,
   type FieldRouteObstacle,
   type FieldRouteState,
 } from '../navigation/field-ship-routing';
 import type { LocalAsteroid } from '../../core/local-space-types';
+import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import type { WorldPoint } from '../../core/world-types';
-import type { ManeuveringShipControls, PhysicalShipState } from '../../core/physical-ship-state';
+import {
+  syncShipManeuvering,
+  type ManeuveringShipControls,
+  type PhysicalShipState,
+} from '../../core/physical-ship-state';
 import { resolveSecurityDroneDebrisContacts } from './security-drone-debris-contact';
 import { resolveSecurityDroneSolidContacts } from './security-drone-solid-contact';
 import {
@@ -45,12 +51,14 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     return Math.hypot(this.velocity.x, this.velocity.y);
   }
   routeState?: FieldRouteState;
+  trafficProgress?: NonNullable<PhysicalShipState['trafficProgress']>;
   private readonly patrol: readonly WorldPoint[];
   private nextWaypoint = 0;
   private readonly observed = new Set<string>();
   private operational = true;
   private retryAfterSeconds = 0;
   private shieldContactSeconds = 0;
+  private flightPerformance = securityDroneFlightPerformance();
 
   constructor(
     private readonly width: number,
@@ -92,6 +100,7 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
       lateralThrust: this.lateralThrust,
       longitudinalThrust: this.longitudinalThrust,
       ...(this.routeState ? { routeState: structuredClone(this.routeState) } : {}),
+      ...(this.trafficProgress ? { trafficProgress: structuredClone(this.trafficProgress) } : {}),
       scanRadius: this.scanRadius,
       operational: this.operational,
       nextWaypoint: this.nextWaypoint,
@@ -121,6 +130,7 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     instance.lateralThrust = data.lateralThrust ?? 0;
     instance.longitudinalThrust = data.longitudinalThrust ?? 0;
     if (data.routeState) instance.routeState = structuredClone(data.routeState);
+    if (data.trafficProgress) instance.trafficProgress = structuredClone(data.trafficProgress);
     instance.operational = data.operational;
     instance.nextWaypoint = data.nextWaypoint;
     for (const key of data.observed) instance.observed.add(key);
@@ -136,8 +146,11 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     };
   }
   syncAvailability(
-    npc?: Pick<SectorNpcState, 'id' | 'hullHp' | 'combatDefeats' | 'combatRecoverySeconds'>
+    npc?: Pick<SectorNpcState, 'id' | 'hullHp' | 'combatDefeats' | 'combatRecoverySeconds'> &
+      Partial<SectorNpcState>
   ): void {
+    if (npc?.shipId && typeof npc.aggression === 'number')
+      this.flightPerformance = securityDroneFlightPerformance(npc as SectorNpcState);
     if (!npc || npc.hullHp <= 0 || (npc.combatRecoverySeconds ?? 0) > 0) this.destroy();
     else if (!this.operational) {
       const key = npc.id + ':' + (npc.combatDefeats ?? 0);
@@ -183,12 +196,7 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     this.restore(position, operational);
     this.headingRadians = headingRadians;
     this.velocity = { ...velocity };
-    if (maneuvering) {
-      this.turnRateRadiansPerSecond = maneuvering.turnRateRadiansPerSecond ?? 0;
-      this.angularThrust = maneuvering.angularThrust ?? 0;
-      this.lateralThrust = maneuvering.lateralThrust ?? 0;
-      this.longitudinalThrust = maneuvering.longitudinalThrust ?? 0;
-    }
+    if (maneuvering) syncShipManeuvering(this, maneuvering);
   }
 
   tick(
@@ -196,7 +204,8 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     asteroids: readonly LocalAsteroid[],
     contacts: readonly DroneContact[],
     nearbyShips: readonly FieldRouteObstacle[] = [],
-    pursuitTarget?: WorldPoint
+    pursuitTarget?: WorldPoint,
+    resolveShipContacts?: () => number
   ): string[] {
     if (!this.operational) return [];
     this.advancePatrolMovement(dt, asteroids, nearbyShips, pursuitTarget);
@@ -205,12 +214,16 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
       this.position,
       this.velocity,
       asteroids,
-      nearbyShips,
+      resolveShipContacts ? [] : nearbyShips,
       { width: this.width, height: this.height }
     );
     if (solid.contacts > 0) {
       this.position = solid.position;
       this.velocity = solid.velocity;
+      delete this.routeState;
+      this.shieldContactSeconds = 0.4;
+    }
+    if ((resolveShipContacts?.() ?? 0) > 0) {
       delete this.routeState;
       this.shieldContactSeconds = 0.4;
     }
@@ -239,76 +252,35 @@ export class AsteroidSecurityDrone implements PhysicalShipState {
     nearbyShips: readonly FieldRouteObstacle[],
     pursuitTarget?: WorldPoint
   ): void {
-    const previousTarget = this.routeState?.target;
-    const keepPursuitRoute = Boolean(
-      pursuitTarget &&
-      previousTarget &&
-      Math.hypot(pursuitTarget.x - previousTarget.x, pursuitTarget.y - previousTarget.y) < 70
+    const step = Math.max(0, Math.min(dt, 0.25));
+    const bounds = shipFlightBounds(this.width, this.height);
+    this.retryAfterSeconds = Math.max(0, this.retryAfterSeconds - step);
+    if (this.retryAfterSeconds > 0) {
+      // Only route search waits; the ship still follows the physical stop command.
+      brakeShip(this, step, this.flightPerformance, bounds);
+      this.turnRateRadiansPerSecond = 0;
+      this.angularThrust = 0;
+      return;
+    }
+    const destination = pursuitTarget ?? this.patrol[this.nextWaypoint]!;
+    const obstacles: FieldRouteObstacle[] = [...solidFieldRockObstacles(asteroids), ...nearbyShips];
+    const arrived = moveFieldShip(
+      this,
+      destination,
+      this.flightPerformance.combatSpeed,
+      step,
+      obstacles,
+      40,
+      this.flightPerformance,
+      bounds
     );
-    const destination = keepPursuitRoute
-      ? previousTarget!
-      : (pursuitTarget ?? this.patrol[this.nextWaypoint]!);
-    const obstacles: FieldRouteObstacle[] = [
-      ...asteroids
-        .filter((rock) => rock.routeBlocking)
-        .map((rock) => ({
-          id: rock.id,
-          position: rock.position,
-          radius: rock.collisionRadius ?? rock.radius,
-        })),
-      ...nearbyShips,
-    ];
-    // Ships move independently: invalidate a stale waypoint when its next leg
-    // becomes obstructed instead of flying through the new contact.
-    const waypoint = this.routeState?.points[this.routeState.index];
-    if (waypoint && this.routeBlocked(waypoint, obstacles)) delete this.routeState;
-    this.retryAfterSeconds = Math.max(0, this.retryAfterSeconds - Math.max(0, dt));
-    if (this.retryAfterSeconds === 0) {
-      const arrived = moveFieldShip(
-        this,
-        destination,
-        DRONE_PATROL_SPEED,
-        Math.max(0, Math.min(dt, 0.25)),
-        obstacles,
-        40,
-        'patrol',
-        {
-          combatSpeed: DRONE_PATROL_SPEED,
-          turnRateRadiansPerSecond: 0.72,
-          accelerationMetersPerSecond2: 28,
-        },
-        shipFlightBounds(this.width, this.height)
-      );
-      if (arrived && !pursuitTarget)
-        this.nextWaypoint = (this.nextWaypoint + 1) % this.patrol.length;
-      else if (!this.routeState) {
-        // Do not perform a full route search every animation frame when the
-        // target is obstructed or the field currently has no safe corridor.
-        if (!pursuitTarget) this.nextWaypoint = (this.nextWaypoint + 1) % this.patrol.length;
-        this.retryAfterSeconds = 1.5;
-      }
+    if (arrived && !pursuitTarget) this.nextWaypoint = (this.nextWaypoint + 1) % this.patrol.length;
+    else if (!this.routeState) {
+      // Do not perform a full route search every animation frame when the
+      // target is obstructed or the field currently has no safe corridor.
+      if (!pursuitTarget) this.nextWaypoint = (this.nextWaypoint + 1) % this.patrol.length;
+      this.retryAfterSeconds = 1.5;
     }
-  }
-
-  private routeBlocked(waypoint: WorldPoint, obstacles: readonly FieldRouteObstacle[]): boolean {
-    const dx = waypoint.x - this.position.x;
-    const dy = waypoint.y - this.position.y;
-    const lengthSquared = dx * dx + dy * dy;
-    if (lengthSquared <= 0) return false;
-    for (const obstacle of obstacles) {
-      const distance = Math.hypot(
-        obstacle.position.x - this.position.x,
-        obstacle.position.y - this.position.y
-      );
-      if (distance < obstacle.radius + 40) continue;
-      const t = clampedSegmentProjection(obstacle.position, this.position, dx, dy, lengthSquared);
-      const gap = Math.hypot(
-        this.position.x + dx * t - obstacle.position.x,
-        this.position.y + dy * t - obstacle.position.y
-      );
-      if (gap < obstacle.radius + 40) return true;
-    }
-    return false;
   }
 
   detect(point: WorldPoint, asteroids: readonly LocalAsteroid[]): boolean {

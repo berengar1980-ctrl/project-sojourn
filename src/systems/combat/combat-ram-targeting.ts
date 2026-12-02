@@ -163,6 +163,7 @@ export function ramFlankTarget(
   const stagingDistance = Math.max(150, (enemy.setup?.shieldGeometry?.radiusY ?? 25) * 4);
   if (
     approach.phase === 'flank' &&
+    approach.retryCooldownSeconds === undefined &&
     alongSide * side >= stagingDistance * 0.8 &&
     Math.abs(alongBow) < 100
   ) {

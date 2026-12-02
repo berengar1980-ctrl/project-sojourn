@@ -27,7 +27,7 @@ assert(fighter.position.x < 100, 'player must not pass through a civilian ship')
 assert(Math.abs(fighter.velocity.x) < 1e-8, 'contact must cancel closing velocity');
 assert.deepEqual(civilian.position, { x: 115, y: 100 }, 'PvP must not mutate civilian poses');
 const { getShipDefinition } = loadStandaloneTypeScriptModule(root, 'src/systems/ships/index.ts');
-const { shipShieldFootprint, shipShieldGeometry, combatHullRadii } = loadStandaloneTypeScriptModule(
+const { shipShieldFootprint, SHIP_PAIR_CONTACT_SLOP } = loadStandaloneTypeScriptModule(
   root,
   'src/core/ship-contact-geometry.ts'
 );
@@ -47,7 +47,6 @@ assert.deepEqual(neutralFleetBlocker(civilian, new Map([[civilian.id, 123]])), {
   position: civilian.position,
   radius: 123,
 });
-const hull = combatHullRadii(definition.nominalLengthMeters, shipShieldGeometry(definition));
 const second = {
   ...fighter,
   position: { x: civilian.position.x - 1, y: civilian.position.y },
@@ -55,7 +54,15 @@ const second = {
   speed: 80,
 };
 resolveCombatBystanderContacts(second, [civilian]);
-const expectedGap = 80 * 0.5 * 0.88 + hull.radiusX + 0.5;
-assert(Math.abs(civilian.position.x - second.position.x - expectedGap) < 1e-8);
+const { shipContact } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/combat-ship-contact-geometry.ts'
+);
+const contact = shipContact(second, {
+  ...civilian,
+  setup: { shipId: civilian.shipId },
+  shieldActive: true,
+});
+assert(Math.abs(contact.distance - contact.required - SHIP_PAIR_CONTACT_SLOP) < 1e-8);
 
 console.log('PASS PvP combat ship cannot pass through noncombat miner');

@@ -15,15 +15,18 @@ const weapons = read('src/systems/combat/strategic-combat-weapons.ts');
 
 assert(
   movement.includes('steerCombatRoute(') &&
-    steering.includes('combatRouteHeading(combatant, destination') &&
-    steering.includes('return enemy.position;'),
+    /combatRouteHeading\(\s*combatant,\s*destination/.test(steering) &&
+    steering.includes('evasion ? undefined : posture.destination'),
   'autonomous movement routes through obstacle navigation'
 );
 assert(
   steering.includes('asteroidCoverHeading(combatant, enemy, arena)'),
   'cover and asteroid avoidance remain part of the canonical pilot'
 );
-assert(routing.includes('pathBlocked('), 'direct line checks asteroid clearance');
+assert(
+  routing.includes('fieldRouteLegClear(') && routing.includes('fieldRouteTarget('),
+  'direct line and shared planner check asteroid clearance'
+);
 assert(
   physics.includes('shipContactMassProperties') &&
     physics.includes('resolveShieldCollisions(') &&

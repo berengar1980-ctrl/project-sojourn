@@ -1035,3 +1035,90 @@ beginnen. Spieler-Eigentümer werden nicht automatisch in ein Gefecht gezwungen.
 Scan-Takt und Gefechts-Callbacks sind flüchtige Laufzeitdaten. Mining behält
 seinen bestehenden mengenbezogenen Beweis-Checkpoint; beide Berufe nutzen
 das gemeinsame Rechtsregister, die gleiche Entschädigung und NPC-Zahlungslogik.
+
+## Gemeinsame Routenfolge und Festkörperkontakt, 2026-11-30
+
+NPC-Feldrouten verwenden den bestehenden Autopiloten samt dessen
+Wegpunktfortschritt. Neue Routen enthalten den Startpunkt im bestehenden
+`points`-Array; ältere Routen mit Index 0 bleiben lesbar. Die Combat-
+Routenherkunft ist flüchtige Navigationssteuerung und kein neues Save-Feld.
+Hindernisradius und Driftgeschwindigkeit werden aus vorhandenen Körperdaten
+abgeleitet. Kontaktimpulse ändern die bereits checkpointeten Posen. Keine
+Änderung der Career-Save-Version oder ein zusätzlicher Zustandsbesitzer.
+
+Arbeitsziel-Refresh und die gemeinsame Kandidatensuche verwenden nur
+vorhandene Routen-, Ziel- und Körperdaten. Ein nicht erreichbares Ziel
+hat keine abgeschlossene Route; es entstehen keine neuen Save-Felder.
+Der Spieler-Kollisionsimpuls wirkt auf den bestehenden XY-Vektor.
+
+Der gemeinsame Router speichert weiterhin bestehende NPC-Routenpunkte
+und Index. Combat behält seine bestehenden Restwegpunkte als transienten
+Adapter; die Zielregion und Routenherkunft sind abgeleitete Flugdaten,
+kein neues Career-Save-Feld. Bewegte Hindernisse verwenden die vorhandenen
+autoritativen Posen. Keine Änderung der Save-Version. Die neue
+Flucht-/Kontaktregression und der Career-Browser-Smoke sind noch nicht
+ausgeführt.
+
+## Gemeinsamer Schub und Recovery, 2026-12-01
+
+Die gemeinsame Routenwiederholung speichert nur eine flüchtige Wartezeit pro
+laufender Pose. Die aktiven Ziele und gespeicherten Routen behalten ihre
+bisherigen Felder. Kontaktauflösung verwendet vorhandene Live-Posen statt
+Drohnenkopien. Keine neue Save-Version oder Migration; Save/Load-Abnahme
+für diesen Branch noch offen.
+
+### F02 – gemeinsame Arbeitspositionshaltung (PR #421)
+
+Mining und Bergung delegieren an den vorhandenen gemeinsamen
+Positionshalter. Zielgeschwindigkeit/Drift ist ein abgeleiteter Eingabewert
+des vorhandenen Feldkörpers, kein neuer Save-Owner. Keine Änderung des
+Save-Schemas; unveränderter Restore-Vertrag. Multifield-Restore-Parität
+bleibt ein offener Regressionstest.
+
+### F02 – physische Ausfallautorität (PR #421)
+
+Engine-/Power-Autorität ist ein abgeleiteter Befehlsparameter, kein neuer
+Save-Owner. Combat nutzt die bestehenden Subsystem-/Brownout-Werte;
+zivile Flugprofile akzeptieren dieselben Eingaben. Der bestehende
+Kampfrückkehrvertrag besitzt keine dauerhafte zivile Subsystemquelle.
+Keine Änderung der Save-Version oder des Reparaturverhaltens.
+
+PR #421: `AsteroidFieldWorld` now captures optional per-asteroid motion (ID,
+position, rotation, velocity and spin) in the existing field checkpoint. Ore
+and scans remain owned by the claim registry. Restore validates identities
+and finite motion, constructs patrol geometry from the seeded field and
+restores live positions before worker creation. Older checkpoints without
+motion retain the existing regeneration fallback; the save version stays 1.
+
+## F05/F07 – Manöverzustand und Feldzuständigkeit, 2026-12-02
+
+Der Manöver-Reset besitzt keine eigenen Zustandsdaten. Die bisherigen
+Combat-Actor-Felder bleiben im vorhandenen Combat-Checkpoint.
+Tick- und Kontaktansprüche, Live-Body-Bindings und Snapshot-Revisionen
+sind flüchtige Laufzeitdaten. Der vorhandene Asteroid-Motion-Checkpoint
+beschreibt die überlebenden Körper; entfernte IDs werden nicht erneut
+generiert. Ältere Saves ohne Motion-Liste bleiben lesbar. Keine neue
+Save-Version oder zusätzlicher persistenter Owner. Die erneute
+Save/Load- und Regressionstest-Ausführung bleibt Bestandteil der CI.
+
+F07: Geometry-only arena blockers use temporary immovable contact descriptions
+in the existing contact solver. They own no additional checkpoint data;
+existing arena obstacle IDs and positions remain the source of truth.
+Installed tractor power remains part of the existing component loadout.
+
+Combat plan metadata (02.12.2026): optional targetShielded and postureSince
+belong to the existing CombatStrategyPlan owned by the combat actor. The
+existing detached snapshot and captureCareerStrategicCombat JSON capture
+already copy the complete plan; older version-1 saves may omit both values.
+No alternate save schema. Missing metadata is established at the next review.
+
+Autocannon visualAim (02.12.2026) is optional launch-event metadata on the
+existing MutableProjectile. The native combat JSON checkpoint already copies
+the projectile; legacy saves fall back to the original snapshot target.
+No separate projectile authority or schema version is introduced.
+
+Field traffic progress (02.12.2026): recovery timers and committed departure
+are optional JSON state on the existing physical actor. Miner and armed
+traffic checkpoints already copy their actor; the drone explicitly copies
+this state. Pairwise object identity maps are transient. Legacy checkpoints
+may omit progress. Multi-field reload parity remains a mandatory test.

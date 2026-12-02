@@ -1,6 +1,7 @@
 import type { CombatPoint, MutableCombatant } from './strategic-combat-types';
 import { activateCombatBoost, stopCombatBoost, updateCombatBoost } from './combat-boost-control';
 import { usefulCombatBoost } from './combat-boost-decision';
+import { advanceShipBoostRamp } from '../../core/ship-flight-physics';
 
 /** One boost authority, shared by ramming, retreat and repositioning. */
 export function updateStandardCombatBoost(
@@ -31,6 +32,5 @@ export function updateStandardCombatBoost(
   if (corridorClear && wantsBoost && facing > 0.8 && canSustain) activateCombatBoost(ship);
   else stopCombatBoost(ship);
   updateCombatBoost(ship, dt);
-  ship.boostRampSeconds =
-    ship.boostActive === true ? Math.min(2, (ship.boostRampSeconds ?? 0) + dt) : 0;
+  advanceShipBoostRamp(ship, dt);
 }

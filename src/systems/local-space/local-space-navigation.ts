@@ -2,8 +2,14 @@ import type { LocalAsteroid } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import { distance, squaredDistance } from '../../core/field-geometry';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
+import { planFieldPatrolRoute } from '../navigation/field-patrol-route';
 import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
-import { fastFlankRoute, routeSegmentClear, type RouteObstacle } from './local-space-route-flanks';
+import {
+  fastFlankRoute,
+  routeObstacleVelocity,
+  routeSegmentClear,
+  type RouteObstacle,
+} from './local-space-route-flanks';
 export { planFlankWaypoint, routeSegmentClear } from './local-space-route-flanks';
 export { fastFlankRoute } from './local-space-route-flanks';
 export type { RouteObstacle } from './local-space-route-flanks';
@@ -21,6 +27,7 @@ interface RouteCandidate {
 
 export interface RoutePlanningOptions {
   readonly surfaceDistance?: number;
+  readonly preferredApproach?: WorldPoint;
   readonly start: WorldPoint;
   readonly target: LocalAsteroid;
   readonly asteroids: readonly RouteObstacle[];
@@ -38,8 +45,6 @@ export interface PointRoutePlanningOptions {
   readonly height: number;
   /** Project moving field bodies by their real velocity before planning. */
   readonly predictionSeconds?: number;
-  /** Work approaches prefer the precise legacy grid; combat uses PvP flank-first search. */
-  readonly searchOrder?: 'flank-first' | 'grid-first';
   /** Permit one safe departure segment when the current position is inside the route margin. */
   readonly startRecoveryClearance?: number;
 }
@@ -106,13 +111,6 @@ function key(column: number, row: number): string {
   return column + ':' + row;
 }
 
-function obstacleList(
-  asteroids: readonly RouteObstacle[],
-  targetId: string
-): readonly RouteObstacle[] {
-  return asteroids.filter((asteroid) => asteroid.id !== targetId && asteroid.routeBlocking);
-}
-
 function pointClear(
   point: WorldPoint,
   obstacles: readonly RouteObstacle[],
@@ -129,17 +127,20 @@ function predictedObstacles(
   seconds: number
 ): readonly RouteObstacle[] {
   if (!(seconds > 0)) return obstacles;
-  return obstacles.map((obstacle) =>
-    obstacle.velocity
-      ? {
-          ...obstacle,
-          position: {
-            x: obstacle.position.x + obstacle.velocity.x * seconds,
-            y: obstacle.position.y + obstacle.velocity.y * seconds,
-          },
-        }
-      : obstacle
-  );
+  return obstacles.flatMap((obstacle) => {
+    const velocity = routeObstacleVelocity(obstacle);
+    if (!velocity || (velocity.x === 0 && velocity.y === 0)) return [obstacle];
+    return [
+      obstacle,
+      {
+        ...obstacle,
+        position: {
+          x: obstacle.position.x + velocity.x * seconds,
+          y: obstacle.position.y + velocity.y * seconds,
+        },
+      },
+    ];
+  });
 }
 
 function gridNode(column: number, row: number): GridNode {
@@ -346,68 +347,46 @@ function routeCost(points: readonly WorldPoint[]): number {
   return total;
 }
 
-function approachPoints(
-  start: WorldPoint,
-  target: LocalAsteroid,
-  miningRange: number,
-  width: number,
-  height: number
+/** Work orders only choose a destination; every candidate uses the point planner. */
+export function planWorkApproachRoute(
+  options: Omit<PointRoutePlanningOptions, 'target'>,
+  center: WorldPoint,
+  range: number,
+  preferred: WorldPoint
 ): readonly WorldPoint[] {
-  const baseAngle = Math.atan2(start.y - target.position.y, start.x - target.position.x);
-  const points: WorldPoint[] = [];
-
+  const baseAngle = Math.atan2(preferred.y - center.y, preferred.x - center.x);
+  const candidates: RouteCandidate[] = [];
   for (let index = 0; index < APPROACH_SAMPLES; index += 1) {
     const alternating = index === 0 ? 0 : Math.ceil(index / 2) * (index % 2 === 0 ? -1 : 1);
     const angle = baseAngle + alternating * ((Math.PI * 2) / APPROACH_SAMPLES);
-    const point = workPointFromDirection(target.position, 0, miningRange, {
+    const target = workPointFromDirection(center, 0, range, {
       x: Math.cos(angle),
       y: Math.sin(angle),
     });
-    if (point.x > 0 && point.y > 0 && point.x < width && point.y < height) points.push(point);
+    if (target.x <= 0 || target.y <= 0 || target.x >= options.width || target.y >= options.height)
+      continue;
+    const plan = planPointRoute({ ...options, target });
+    if (plan.compromised || plan.route.length < 2) continue;
+    candidates.push({ points: plan.route, cost: routeCost(plan.route) });
+    if (candidates.length >= MAX_ROUTE_CANDIDATES) break;
   }
-
-  return points;
+  candidates.sort((a, b) => a.cost - b.cost);
+  return candidates[0]?.points ?? [];
 }
 
 export function planMiningApproachRoute(options: RoutePlanningOptions): readonly WorldPoint[] {
-  const obstacles = obstacleList(options.asteroids, options.target.id);
-  const miningRange = workSurfaceDistance(options.target.radius, options.surfaceDistance ?? 120);
-  const candidates: RouteCandidate[] = [];
-
-  for (const end of approachPoints(
-    options.start,
-    options.target,
-    miningRange,
-    options.width,
-    options.height
-  )) {
-    if (!pointClear(end, obstacles, options.clearance)) continue;
-    const raw = findGridRoute(
-      options.start,
-      end,
-      obstacles,
-      options.clearance,
-      options.width,
-      options.height
-    );
-    if (!raw) continue;
-
-    const simplified = simplifyRoute(raw, obstacles, options.clearance);
-    const rounded = roundRoute(simplified);
-    const route = routeSegmentsClear(rounded, obstacles, options.clearance * 0.82)
-      ? rounded
-      : simplified;
-    candidates.push({ points: route, cost: routeCost(route) });
-    if (candidates.length >= MAX_ROUTE_CANDIDATES) break;
-  }
-
-  candidates.sort((a, b) => a.cost - b.cost);
-  if (candidates[0]) return candidates[0].points;
-
-  const fallbackEnd =
-    approachPoints(options.start, options.target, miningRange, options.width, options.height)[0] ??
-    options.start;
-  return [options.start, fallbackEnd];
+  return planWorkApproachRoute(
+    {
+      ...options,
+      asteroids: [
+        ...options.asteroids.filter((body) => body.id !== options.target.id),
+        { ...options.target, routeBlocking: true },
+      ],
+    },
+    options.target.position,
+    workSurfaceDistance(options.target.radius, options.surfaceDistance ?? 120),
+    options.preferredApproach ?? options.start
+  );
 }
 
 export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePlan {
@@ -429,17 +408,14 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
 
   for (const clearance of clearances) {
     if (!pointClear(target, obstacles, clearance)) continue;
-    const fast =
-      options.searchOrder === 'grid-first'
-        ? null
-        : fastFlankRoute(
-            options.start,
-            target,
-            obstacles,
-            clearance,
-            options.width,
-            options.height
-          );
+    const fast = fastFlankRoute(
+      options.start,
+      target,
+      obstacles,
+      clearance,
+      options.width,
+      options.height
+    );
     const regularFastRoute = fast && routeSegmentsClear(fast, obstacles, clearance);
     const recoveryFastRoute =
       fast &&
@@ -450,6 +426,26 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
       routeSegmentsClear(fast.slice(1), obstacles, clearance);
     if (fast && (regularFastRoute || recoveryFastRoute)) {
       return { route: fast, compromised: clearance < options.clearance * 0.99 };
+    }
+    {
+      const points = planFieldPatrolRoute(
+        options.start,
+        target,
+        obstacles.map((rock) => ({ ...rock, radius: localAsteroidContactRadius(rock) })),
+        clearance
+      );
+      if (
+        points.length &&
+        points.every(
+          (point) =>
+            point.x >= 0 && point.x <= options.width && point.y >= 0 && point.y <= options.height
+        )
+      ) {
+        return {
+          route: [options.start, ...points],
+          compromised: clearance < options.clearance * 0.99,
+        };
+      }
     }
     const raw = findGridRoute(
       options.start,
@@ -463,7 +459,14 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
 
     const simplified = simplifyRoute(raw, obstacles, clearance);
     const rounded = roundRoute(simplified);
-    const route = routeSegmentsClear(rounded, obstacles, clearance * 0.82) ? rounded : simplified;
+    const route = routeSegmentsClear(rounded, obstacles, clearance) ? rounded : simplified;
+    if (!routeSegmentsClear(route, obstacles, clearance)) continue;
+    if (
+      route.some(
+        (point) => point.x < 0 || point.x > options.width || point.y < 0 || point.y > options.height
+      )
+    )
+      continue;
     return { route, compromised: clearance < options.clearance * 0.99 };
   }
 

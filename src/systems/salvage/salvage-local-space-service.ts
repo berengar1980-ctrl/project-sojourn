@@ -357,7 +357,8 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.workTargetId,
       this.navigationRoute,
       this.routeIndex,
-      this.options.shipLengthMeters ?? 70
+      this.options.shipLengthMeters ?? 70,
+      this.navigationTarget ?? undefined
     );
     this.navigationTarget = result.target ?? this.navigationTarget;
     this.navigationRoute = result.route;
@@ -377,6 +378,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.options.turnRateMultiplier ?? 1,
       {
         obstacles: fieldTrafficObstacles(this.options.field, 'player'),
+        ...(this.navigationTarget ? { destination: this.navigationTarget } : {}),
         solids: () => salvageTrafficSolids(this.options.field),
         clearance: Math.max(32, (this.options.shipLengthMeters ?? 70) * 0.46),
       },

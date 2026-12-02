@@ -2439,3 +2439,47 @@ NPC-Fracht und Spielerfracht, liefern am Zielmarkt ab und werten Veylan/Mercator
 über das bestehende Rufregister. Teilverkauf der reservierten Auftragsmenge ist
 irreversibler Diebstahl. Kein zusätzlicher Ressourcenpool und keine Änderung
 historischer Voidbound-Paritätswerte.
+
+## Review-Log (2026-11-30): gemeinsame Kursfolge und Großkörperkontakte
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. NPC-
+Feldbewegung verwendet den bestehenden lokalen Autopiloten; Patrol und
+Combat nutzen die gemeinsame Punktroutenplanung mit begrenztem Suchbudget.
+Asteroiden- und Wrackhindernisse tragen den physischen Radius und die reale
+Drift. Große routenblockierende Körper bekommen bei passiven Schildkontakten
+keinen zusätzlichen Energiebonus; Drohnen nutzen dieselbe Schildauflösung.
+Taktische Zielwahl, zivile Vorfahrt, Sensorik und Arbeitsregeln bleiben
+separate Auftrags-Policies. Abnahme und Replay-Prüfung stehen aus.
+
+Mining-/Scan- und Bergungsanflüge verwenden dieselbe Arbeitszielsuche
+und Punktroutenplanung; unerreichbare Arbeitsziele starten keine
+ungeprüften Direktkurse. Die bestehende Arbeitsreichweite und die
+eigentliche Auftragsaktion bleiben fachliche Regeln. Die vollständige
+Kartenparität und der historische Replay sind noch nicht verifiziert.
+
+## Review-Log (2026-11-30): gemeinsamer Flucht- und Verfolgungsweg
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Combat und Feld-NPCs verwenden denselben gebundenen Router, einschließlich
+Neuberechnung bewegter Ziele. Der Fluchtauftrag nutzt den sichtbaren
+Ausgang als festen Zielbereich; Verkehr und Drift können eine neue Route
+erzwingen. Die gemeinsame Schildauflösung verarbeitet große Körper auch
+bei freien Minern und Piraten. Ausflug, Taktik, tatsächliche Traktorwirkung
+und Arbeitsaktionen bleiben Auftragsregeln. Vollständige Regressionen
+und Szenenparität noch nicht ausgeführt.
+
+## Review-Log (2026-12-01): Schub und Routenrecovery
+
+Gemeinsamer Schub, RCS, Paarimpuls und Geometriekern; reale Feldkontakte
+nutzen die Live-Posen. Zivile Ausflüge und Combat nutzen die gleiche
+Ankunftsregion. Arbeitsziel bleibt bei fehlender Route erhalten.
+Keine Änderung historischer Feature-IDs; vollständige Tests noch offen.
+
+- 2026-12-01 · PR #421, F02: Gemeinsame Positionshaltung von Mining und
+  Bergung mit Drift-Eingabe und begrenzter Beschleunigung. Keine Änderung
+  der Voidbound-Feature-IDs oder Arbeits-/Ertragsregeln. Verhaltensabnahme
+  und Restore-Regressionen stehen aus.
+
+- 2026-12-01 · PR #421, F02: Gemeinsame physische Reaktion auf Engine-
+  und Power-Ausfall; keine neue zivile Schadensmechanik oder Feature-ID.
+  Verhaltensabnahme noch offen.

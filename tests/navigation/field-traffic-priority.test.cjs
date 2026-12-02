@@ -72,3 +72,18 @@ for (const [id1, first] of ranks) {
   }
 }
 console.log('PASS deterministic priority, committed starboard escape and immediate contact safety');
+
+const stranded = { position: { x: 300, y: 300 }, headingRadians: 0, speed: 0 };
+beginTrafficLeg(stranded, { x: 900, y: 300 });
+const solid = { id: 'rock', position: { x: 340, y: 300 }, radius: 35 };
+for (let i = 0; i < 40; i += 1) priority.noteTrafficProgress(stranded, 0.1, true);
+const departure = priority.trafficEscapeWaypoint(stranded, [solid], 40, {
+  left: 0,
+  top: 0,
+  right: 1000,
+  bottom: 600,
+});
+assert(departure, 'a stalled ship also recovers from solid geometry, not only other ships');
+assert.deepEqual(priority.trafficEscapeWaypoint(stranded, [solid], 40), departure);
+priority.completeTrafficEscape(stranded);
+assert.equal(priority.needsTrafficEscape(stranded), false);

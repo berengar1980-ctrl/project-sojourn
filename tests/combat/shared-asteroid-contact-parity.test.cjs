@@ -117,3 +117,111 @@ assert(
 console.log(
   'PASS campaign/combat asteroid contacts match with shared mass and tangent preservation'
 );
+
+const first = { position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 }, mass: 2 };
+const second = { position: { x: 1, y: 0 }, velocity: { x: 0, y: 0 }, mass: 2 };
+const impulse = resolveContactImpulse(first, second, { x: 1, y: 0 }, 1, 0.5, -3);
+assert(Math.abs(impulse - 4 / 1.5) < 1e-10, 'use closing speed at the rotating contact point');
+assert.equal(first.velocity.x + second.velocity.x, 0, 'linear momentum remains reciprocal');
+
+const { generateSalvageField } = load('src/systems/salvage/salvage-field-generator.ts');
+const salvagePhysicsPath = 'src/systems/salvage/salvage-container-motion.ts';
+const salvagePhysics = load(salvagePhysicsPath);
+const { salvageFieldPhysicsBodies, syncSalvagePhysicsContacts, invalidateSalvagePhysics } =
+  salvagePhysics;
+// Share the actual cache owner, as in the production module graph.
+const { salvageFieldCombatArena, syncSalvageCombatField } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/field-combat-arena.ts',
+  { [salvagePhysicsPath]: salvagePhysics }
+);
+const generatedField = generateSalvageField('contact-spin-parity', 17, 2);
+const section = {
+  id: 'legacy-standalone-section',
+  variant: 'engine-room',
+  radius: 90,
+  position: { x: 1000, y: 1000 },
+  driftVelocity: { x: 1, y: 2 },
+  rotation3d: { x: 0, y: 0, z: 0 },
+  spin3d: { x: 0, y: 0, z: 0.2 },
+  effectSeed: 17,
+};
+const field = { ...generatedField, sections: [section] };
+const bodies = salvageFieldPhysicsBodies(field);
+const sectionBody = bodies.find((body) => body.id === section.id);
+assert.equal(sectionBody.routeBlocking, true);
+sectionBody.physics.angularVelocity = 0.73;
+syncSalvagePhysicsContacts(field);
+invalidateSalvagePhysics(field);
+assert.equal(
+  salvageFieldPhysicsBodies(field).find((body) => body.id === section.id).physics.angularVelocity,
+  0.73,
+  'local rebuild preserves the new spin'
+);
+const arena = salvageFieldCombatArena(field);
+const live = arena.asteroids.find((body) => body.id === section.id);
+assert.equal(live.physics.mass, sectionBody.physics.mass);
+assert.equal(live.routeBlocking, sectionBody.routeBlocking);
+assert.equal(live.physics.angularVelocity, 0.73);
+live.physics.angularVelocity = -0.41;
+syncSalvageCombatField(field, { arena });
+assert.equal(
+  salvageFieldPhysicsBodies(field).find((body) => body.id === section.id).physics.angularVelocity,
+  -0.41,
+  'combat return preserves the actual angular impulse'
+);
+
+const { shipPhysicalContactGeometry } = load('src/core/ship-contact-geometry.ts');
+const hull = shipPhysicalContactGeometry(nominalLengthMeters, shield, false);
+assert(hull.radiusX < shield.radiusX && hull.radiusY < shield.radiusY);
+const unshieldedShip = structuredClone(combatShip);
+unshieldedShip.position = { x: 500, y: 500 };
+unshieldedShip.velocity = { x: 5, y: 3 };
+unshieldedShip.shieldHp = 0;
+const unshieldedLocal = structuredClone(localShip);
+unshieldedLocal.position = { x: 500, y: 500 };
+unshieldedLocal.velocity = { x: 5, y: 3 };
+const unshieldedRock = rockCopy('unshielded-rock');
+const unshieldedCombatRock = { ...rockCopy('unshielded-rock'), velocity: { x: 0, y: 0 } };
+unshieldedRock.position.x = 500 + hull.radiusX * 0.6;
+unshieldedCombatRock.position.x = unshieldedRock.position.x;
+resolveLocalWreckContacts(
+  unshieldedLocal,
+  unshieldedLocal.velocity,
+  [],
+  [unshieldedRock],
+  shield,
+  nominalLengthMeters,
+  undefined,
+  undefined,
+  false
+);
+resolveCombatAsteroidContacts(unshieldedShip, { asteroids: [unshieldedCombatRock] });
+assert.deepEqual(unshieldedShip.position, unshieldedLocal.position);
+assert.deepEqual(unshieldedShip.velocity, unshieldedLocal.velocity);
+assert.notDeepEqual(unshieldedLocal.position, { x: 500, y: 500 }, 'hull contact actually occurs');
+
+const motionPath = 'src/systems/combat/combat-asteroid-motion.ts';
+const motion = load(motionPath);
+const fieldAdapter = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/field-combat-arena.ts',
+  {
+    [motionPath]: motion,
+  }
+);
+const actualRock = rockCopy('live-owner');
+actualRock.position = { x: 800, y: 800 };
+actualRock.physics.velocity = { x: 25, y: -3 };
+const liveArena = fieldAdapter.miningFieldCombatArena(
+  { width: 2000, height: 1600, seed: 33, ship: localShip, asteroids: [actualRock] },
+  localShip.velocity
+);
+assert.strictEqual(motion.nativeCombatAsteroids(liveArena)[0], actualRock);
+motion.advanceCombatAsteroids(liveArena, 0.08);
+assert.deepEqual(actualRock.position, { x: 802, y: 799.76 });
+assert.deepEqual(liveArena.asteroids[0].position, actualRock.position);
+actualRock.physics.velocity = { x: -30, y: 12 };
+fieldAdapter.syncFieldTrafficImpulses([actualRock], liveArena);
+assert.deepEqual(liveArena.asteroids[0].velocity, actualRock.physics.velocity);
+assert.strictEqual(motion.nativeCombatAsteroids(liveArena)[0], actualRock);

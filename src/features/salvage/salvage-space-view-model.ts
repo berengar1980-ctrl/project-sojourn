@@ -1,3 +1,4 @@
+import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { ParallelNativeDuelSnapshot } from '../../systems/combat/parallel-native-duels';
 import type { SecurityDroneSnapshot } from '../../systems/operations/asteroid-security-drone';
 import type { DistressRammingState } from '../../systems/salvage/distress-ramming-physics';
@@ -69,7 +70,7 @@ export interface SalvageWreckView {
   readonly isWorkTarget: boolean;
 }
 
-export interface SalvageNpcShipView {
+export interface SalvageNpcShipView extends Partial<ManeuveringShipControls> {
   readonly pirateMark?: 'broken-spear' | 'black-tide';
   readonly id: string;
   readonly name: string;
@@ -87,7 +88,7 @@ export interface SalvageNpcShipView {
   readonly isSelected?: boolean;
 }
 
-export interface SalvageShipView {
+export interface SalvageShipView extends Partial<ManeuveringShipControls> {
   readonly position: WorldPoint;
   readonly headingRadians: number;
   readonly turnRateRadiansPerSecond: number;
@@ -276,6 +277,7 @@ function shipView(
     turnRateRadiansPerSecond: snapshot.ship.turnRateRadiansPerSecond,
     angularThrust: snapshot.ship.angularThrust,
     lateralThrust: snapshot.ship.lateralThrust,
+    longitudinalThrust: snapshot.ship.longitudinalThrust,
     speed: combat?.attacker.speed ?? snapshot.ship.speed,
     nominalLengthMeters: ship.nominalLengthMeters,
     spriteUrl: ship.sprite.assetUrl,

@@ -60,5 +60,7 @@ export interface NpcLocalSalvageOptions {
   readonly registerWreck?: (npc: SectorNpcState, wreck: SalvageWreck) => boolean;
   readonly playerShip?: ShipDefinition | undefined;
   readonly getPlayerShipState?: () => LocalShipState | undefined;
+  readonly getPlayerShieldActive?: () => boolean;
+  readonly getPlayerManagedWreckId?: () => string | undefined;
   readonly onPlayerShieldContact?: (normal: WorldPoint, overlap: number) => void;
 }

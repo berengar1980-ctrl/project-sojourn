@@ -48,3 +48,16 @@ for (let i = 0; i < 400; i += 1) {
 assert(intercepted, 'shared A* should reach the miner after routing around rock');
 assert(closest >= rock.radius + 34.9, 'corsair must never clip through solid asteroid');
 console.log('PASS shared pirate field A* avoids asteroids and preserves checkpoint route');
+
+// A declined engagement must not turn a free ship into a stationary contact.
+const idleTraffic = new LocalPirateTraffic(1400, 1100, 31);
+idleTraffic.reconcile([pirate]);
+idleTraffic.syncCombatPose(pirate.id, { x: 700, y: 550 }, 0, { x: 0, y: 0 });
+for (let frame = 0; frame < 100; frame += 1) {
+  idleTraffic.tick(0.08, [pirate], { x: 800, y: 550 }, [], [], () => false);
+}
+const idlePose = idleTraffic.snapshot([pirate])[0].position;
+assert(
+  Math.hypot(idlePose.x - 700, idlePose.y - 550) > 40,
+  'declined interception resumes normal shared patrol navigation'
+);

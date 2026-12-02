@@ -5,7 +5,7 @@ import { shipShieldGeometry } from '../../core/ship-contact-geometry';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
 import { resolveShieldCollisions } from './local-space-collision';
 
-function resolvedDebrisCount(asteroids: readonly LocalAsteroid[], resolve: () => void): number {
+function resolvedBodyCount(asteroids: readonly LocalAsteroid[], resolve: () => void): number {
   const before = new Map(
     asteroids.map((rock) => [rock.id, { x: rock.position.x, y: rock.position.y }])
   );
@@ -27,7 +27,7 @@ export function resolveFieldDebrisContacts(
   shipMass: number
 ): number {
   const debris = asteroids.filter((rock) => rock.kind === 'debris' && !rock.routeBlocking);
-  return resolvedDebrisCount(debris, () =>
+  return resolvedBodyCount(debris, () =>
     resolveShieldCollisions(
       { position, headingRadians: 0 },
       velocity,
@@ -42,8 +42,8 @@ export function resolveFieldDebrisContacts(
   );
 }
 
-/** Use metric ship geometry and the live XY velocity for every field ship. */
-export function resolveShipFieldDebrisContacts(
+/** All real field bodies use the same reciprocal contact impulse as native combat. */
+export function resolveShipFieldBodyContacts(
   ship: ShipDefinition,
   pose: {
     readonly position: WorldPoint;
@@ -54,8 +54,23 @@ export function resolveShipFieldDebrisContacts(
 ): number {
   const geometry = shipShieldGeometry(ship);
   const mass = shipContactMassProperties(ship.nominalLengthMeters, geometry).mass;
-  const debris = rocks.filter((rock) => rock.kind === 'debris' && !rock.routeBlocking);
-  return resolvedDebrisCount(debris, () =>
-    resolveShieldCollisions(pose, pose.velocity, debris, geometry, mass)
+  return resolvedBodyCount(rocks, () =>
+    resolveShieldCollisions(pose, pose.velocity, rocks, geometry, mass)
+  );
+}
+
+export function resolveShipFieldDebrisContacts(
+  ship: ShipDefinition,
+  pose: {
+    readonly position: WorldPoint;
+    readonly headingRadians: number;
+    readonly velocity: WorldPoint;
+  },
+  rocks: readonly LocalAsteroid[]
+): number {
+  return resolveShipFieldBodyContacts(
+    ship,
+    pose,
+    rocks.filter((rock) => rock.kind === 'debris' && !rock.routeBlocking)
   );
 }

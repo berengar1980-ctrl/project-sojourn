@@ -7,16 +7,12 @@ import { getShipComponent, getShipDefinition, resolveShipCombatProfile } from '.
 import { npcDefenseReaction } from '../npcs/npc-combat-ai';
 import { civilianCombatOpening, civilianCombatRole } from './combat-civilian-policy';
 
-import { ensureNpcInstalledComponents } from '../npcs/npc-upgrade-service';
+import { ensureNpcInstalledComponents, npcCombatSkill } from '../npcs/npc-upgrade-service';
 
 import {
   createCombatShieldGeometry,
   type StrategicCombatantSetup,
 } from './strategic-combat-service';
-
-function npcCombatSkill(npc: SectorNpcState): number {
-  return Math.min(90, 35 + npc.aggression * 0.5);
-}
 
 export function npcCombatDoctrine(
   npc: SectorNpcState,
@@ -73,6 +69,7 @@ export function npcCombatant(npc: SectorNpcState): StrategicCombatantSetup | nul
         }
       : createCombatShieldGeometry(ship.sprite.hardpoints, ship.nominalLengthMeters),
     hullHp: Math.max(1, Math.min(profile.hullMaxHp, npc.hullHp)),
+    hullMaxHp: profile.hullMaxHp,
     ...(armor ? { armor } : {}),
     weapons: equippedWeapons.map((entry) => entry.component),
     weaponMounts: combatWeaponMounts(ship, equippedWeapons),

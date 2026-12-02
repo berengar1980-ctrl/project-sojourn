@@ -1,6 +1,6 @@
 import type { ShipDefinition, ShipHardpoints } from './ship-types';
 import type { WorldPoint } from './world-types';
-import { rotatePoint } from './field-geometry';
+import { contactAxis, rotatePoint } from './field-geometry';
 
 export interface ShieldWorldGeometry {
   readonly centerOffset: WorldPoint;
@@ -55,6 +55,19 @@ export function combatHullRadii(
   };
 }
 
+/** Physical contact envelope selects the active shield or the underlying hull. */
+export function shipPhysicalContactGeometry(
+  nominalLengthMeters: number,
+  shield: ShieldWorldGeometry,
+  shieldActive: boolean
+): ShieldWorldGeometry {
+  if (shieldActive) return shield;
+  return {
+    centerOffset: { x: 0, y: 0 },
+    ...combatHullRadii(nominalLengthMeters, shield),
+  };
+}
+
 export function orientedHullRadius(
   nx: number,
   ny: number,
@@ -80,4 +93,62 @@ export function shipShieldFootprint(
     position: shieldWorldCenter(position, headingRadians, geometry),
     radius: Math.max(geometry.radiusX, geometry.radiusY),
   };
+}
+
+export interface OrientedContactEnvelope {
+  readonly center: WorldPoint;
+  readonly headingRadians: number;
+  readonly radiusX: number;
+  readonly radiusY: number;
+}
+
+/** Historical combat separation tolerance, shared by all mobile ship pairs. */
+export const SHIP_PAIR_CONTACT_SLOP = 0.01;
+
+/** The live pose and shield charge select one common physical envelope. */
+export function shipContactEnvelope(
+  position: WorldPoint,
+  headingRadians: number,
+  length: number,
+  shield: ShieldWorldGeometry,
+  shieldActive: boolean
+): OrientedContactEnvelope {
+  const geometry = shipPhysicalContactGeometry(length, shield, shieldActive);
+  return {
+    center: shieldWorldCenter(position, headingRadians, geometry),
+    headingRadians,
+    radiusX: Math.max(0.01, geometry.radiusX),
+    radiusY: Math.max(0.01, geometry.radiusY),
+  };
+}
+
+/** Shared oriented-circle-support contact geometry, for either hull or shield. */
+export function orientedEnvelopeContact(
+  first: OrientedContactEnvelope,
+  second: OrientedContactEnvelope
+): {
+  readonly distance: number;
+  readonly required: number;
+  readonly normal: WorldPoint;
+  readonly firstRadius: number;
+} {
+  const { distance, normal } = contactAxis(
+    second.center.x - first.center.x,
+    second.center.y - first.center.y
+  );
+  const firstRadius = orientedHullRadius(
+    normal.x,
+    normal.y,
+    first.headingRadians,
+    first.radiusX,
+    first.radiusY
+  );
+  const secondRadius = orientedHullRadius(
+    -normal.x,
+    -normal.y,
+    second.headingRadians,
+    second.radiusX,
+    second.radiusY
+  );
+  return { distance, normal, firstRadius, required: firstRadius + secondRadius };
 }

@@ -1,14 +1,16 @@
 import { isSecurityDrone } from '../../core/security-drone';
 import { resolveCombatAsteroidContacts } from './combat-asteroid-contacts';
+import type { AsteroidImpactClaim } from './field-contact-authority';
+import { isTractorLocked } from './combat-tractor-pulse';
 import { usefulRamAttempt } from './combat-ram-opportunity';
-import { advancePowerlessDrift } from './combat-power-service';
+import { advancePowerlessDrift, combatFlightAuthority } from './combat-power-service';
 import { chooseCombatFlightIntent } from './combat-flight-intent';
 import { steerCombatRoute } from './combat-route-steering';
 export { mineDetection, avoidDetectedMine } from './combat-route-steering';
 import { updateStandardCombatBoost } from './combat-standard-boost';
-import { applyInertialThrust } from './combat-inertial-thrust';
+import { applyInertialThrust, clearCombatTractorAnchor } from './combat-inertial-thrust';
 import {
-  advanceShipDrift,
+  advanceUnpoweredShip,
   flightAngleDelta,
   shipFlightBounds,
   turnShipTowardHeading,
@@ -25,7 +27,6 @@ import type {
 } from './strategic-combat-types';
 
 import {
-  distance,
   EDGE_PADDING,
   normalize,
   DEFAULT_TURN_RATE,
@@ -34,22 +35,13 @@ import {
 
 export function resolveArenaObstacles(
   combatant: MutableCombatant,
-  arena: StrategicCombatArenaOptions
+  arena: StrategicCombatArenaOptions,
+  claimImpact?: AsteroidImpactClaim
 ): void {
-  resolveCombatAsteroidContacts(combatant, arena);
+  resolveCombatAsteroidContacts(combatant, arena, claimImpact);
 }
 
 export { resolveCombatantCollision } from './combat-contact-response';
-
-function isTractorLocked(combatant: MutableCombatant, enemy: MutableCombatant): boolean {
-  return (
-    combatant.shieldHp <= 0 &&
-    enemy.hullHp > 0 &&
-    enemy.subsystems.tractor > 0 &&
-    enemy.powerFault !== 'total' &&
-    distance(combatant.position, enemy.position) <= (enemy.setup.tractorRangeMeters ?? 0)
-  );
-}
 
 /**
  * Heavy side guns dictate the preferred heading, while the main movement
@@ -120,23 +112,30 @@ export function performCombatThrust(
   arena: StrategicCombatArenaOptions,
   headingDirection: CombatPoint,
   targetSpeedFactor: number,
-  strafeDirection?: CombatPoint
+  strafeDirection?: CombatPoint,
+  claimImpact?: AsteroidImpactClaim
 ): void {
   const desiredHeading = Math.atan2(headingDirection.y, headingDirection.x);
   const headingError = flightAngleDelta(combatant.headingRadians, desiredHeading);
   const maxTurn = Math.max(0.25, combatant.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE);
-  turnShipTowardHeading(combatant, desiredHeading, maxTurn, deltaSeconds);
+  const authority = combatFlightAuthority(combatant);
+  turnShipTowardHeading(combatant, desiredHeading, maxTurn, deltaSeconds, authority);
 
   const baseSpeed = Math.max(65, combatant.setup.combatSpeed ?? 120);
   const acceleration = Math.max(
     12,
     combatant.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION
   );
-  if (combatant.subsystems.engine <= 0) {
+  if (!authority.engineAvailable || !authority.powerAvailable) {
     const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
     // With no main engine the ship keeps drifting; only RCS can turn its bow.
-    advanceShipDrift(combatant, deltaSeconds, shipFlightBounds(arena.width, arena.height, padding));
-    resolveArenaObstacles(combatant, arena);
+    advanceUnpoweredShip(
+      combatant,
+      deltaSeconds,
+      shipFlightBounds(arena.width, arena.height, padding),
+      authority
+    );
+    resolveArenaObstacles(combatant, arena, claimImpact);
     return;
   }
   applyInertialThrust(
@@ -150,7 +149,7 @@ export function performCombatThrust(
     arena,
     strafeDirection
   );
-  resolveArenaObstacles(combatant, arena);
+  resolveArenaObstacles(combatant, arena, claimImpact);
 }
 
 interface WeaponPostureInput {
@@ -176,10 +175,7 @@ function chooseWeaponPosture(input: WeaponPostureInput): {
   const dx = enemy.position.x - combatant.position.x;
   const dy = enemy.position.y - combatant.position.y;
   const broadside = broadsideSteering(combatant, enemy, range, dx, dy);
-  const broadsideReady =
-    broadside &&
-    combatant.strategy?.phase !== 'reach_range' &&
-    range >= Math.max(155, desired * 0.66);
+  const broadsideReady = broadside && range >= Math.max(155, desired * 0.66);
   if (broadsideReady) return { heading: broadside, strafe: travel };
 
   // A flyby retains weapon aim while RCS handles the travel vector.
@@ -193,8 +189,10 @@ export function moveCombatant(
   side: StrategicCombatSide,
   deltaSeconds: number,
   arena: StrategicCombatArenaOptions,
-  activeMines: readonly MutableMine[]
+  activeMines: readonly MutableMine[],
+  claimImpact?: AsteroidImpactClaim
 ): void {
+  clearCombatTractorAnchor(combatant);
   if (combatant.hullHp <= 0) {
     combatant.velocity.x = 0;
     combatant.velocity.y = 0;
@@ -211,10 +209,8 @@ export function moveCombatant(
   if (combatant.powerFault === 'total') {
     combatant.boostActive = false;
     combatant.combatIntent = 'ENERGIEAUSFALL';
-    combatant.turnRateRadiansPerSecond = 0;
-    combatant.angularThrust = 0;
     advancePowerlessDrift(combatant, arena, deltaSeconds);
-    resolveArenaObstacles(combatant, arena);
+    resolveArenaObstacles(combatant, arena, claimImpact);
     return;
   }
   const deliberateRam = usefulRamAttempt(combatant, enemy);
@@ -286,6 +282,7 @@ export function moveCombatant(
     arena,
     headingDirection,
     targetSpeedFactor,
-    escapeStrafe ? direction : posture.strafe
+    escapeStrafe ? direction : posture.strafe,
+    claimImpact
   );
 }

@@ -55,6 +55,17 @@ const freeA = joined.duels[0].getParallelActor('attacker');
 const lostB = joined.duels[0].getParallelActor('defender');
 const fightingA = joined.duels[1].getParallelActor('attacker');
 const fightingB = joined.duels[1].getParallelActor('defender');
+freeA.ramApproach = { side: 1, phase: 'impact' };
+freeA.flightPass = {
+  direction: { x: 1, y: 0 },
+  destination: { x: 2400, y: 1300 },
+  startRange: 500,
+  closestRange: 200,
+  ageSeconds: 4,
+};
+freeA.stalledPlanKind = 'frontal';
+freeA.lastEnemyHpObserved = 2;
+freeA.lastProgressAt = 10;
 lostB.hullHp = 0;
 joined.tick(0.08);
 assert.strictEqual(joined.duels[0].getParallelActor('attacker'), freeA);
@@ -62,6 +73,11 @@ assert.strictEqual(joined.duels[0].getParallelActor('defender'), fightingB);
 assert.strictEqual(joined.duels[1].getParallelActor('attacker'), fightingA);
 assert.strictEqual(joined.duels[1].getParallelActor('defender'), fightingB);
 assert.equal(joined.getSnapshot().duels[0].winner, null);
+assert.equal(freeA.ramApproach, undefined, 'retarget discards the old enemy ram');
+assert.equal(freeA.flightPass, undefined, 'retarget discards the old enemy pass');
+assert.equal(freeA.stalledPlanKind, undefined, 'old enemy stagnation is not inherited');
+assert.equal(freeA.lastEnemyHpObserved, undefined);
+assert.equal(freeA.lastProgressAt, undefined);
 assert.equal(joined.getSnapshot().finished, false, 'ongoing 2v1 is not a finished fleet battle');
 fightingB.tractorThrowCooldown = 2;
 joined.tick(0.08);
@@ -233,3 +249,15 @@ assert.equal(
 console.log(
   'PASS 2v2/2v3/3v3/5v5 free ship reinforcement, escape and secondary attacker interception'
 );
+
+const ordered = createParallelNativeDuels(roster(1, 1), arena(), 1206);
+const orderedActor = ordered.duels[0].getParallelActor('attacker');
+orderedActor.ramApproach = { side: -1, phase: 'impact' };
+orderedActor.velocity.x = 75;
+orderedActor.boostSeconds = 1.7;
+const physicalPosition = { ...orderedActor.position };
+ordered.duels[0].setTactic('attacker', 'flee');
+assert.equal(orderedActor.ramApproach, undefined, 'new tactic cancels the previous ram');
+assert.deepEqual(orderedActor.position, physicalPosition);
+assert.equal(orderedActor.velocity.x, 75, 'a new maneuver does not reset inertia');
+assert.equal(orderedActor.boostSeconds, 1.7, 'a new maneuver does not refill boost');

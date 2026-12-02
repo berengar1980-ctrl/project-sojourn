@@ -1,3 +1,4 @@
+import { validFieldTrafficProgress } from '../../core/field-traffic-types';
 import type { LocalMinerCheckpoint, NpcLocalMiningOptions } from './npc-mining-targets';
 import { stageMiningEventCheckpoint } from '../local-space/mining-event-checkpoint';
 import { cloneCareerJson } from '../persistence/career-save-contract';
@@ -35,6 +36,15 @@ function validTarget(ship: Record<string, unknown>, options: NpcLocalMiningOptio
   );
 }
 
+function validMiningProgress(value: Record<string, unknown>): boolean {
+  if (!finite(value.scanProgress) || value.scanProgress > 1) return false;
+  if (!finite(value.miningAccumulator) || typeof value.laserActive !== 'boolean') return false;
+  if (value.oreCollection !== undefined && !validOreCollection(value.oreCollection)) return false;
+  if (value.trafficProgress !== undefined && !validFieldTrafficProgress(value.trafficProgress))
+    return false;
+  return true;
+}
+
 function validShip(value: unknown, options: NpcLocalMiningOptions): boolean {
   if (!record(value) || typeof value.npcId !== 'string') return false;
   const npc = options.miners.find((item) => item.id === value.npcId);
@@ -49,10 +59,7 @@ function validShip(value: unknown, options: NpcLocalMiningOptions): boolean {
   ) {
     return false;
   }
-  if (!finite(value.scanProgress) || value.scanProgress > 1) return false;
-  if (!finite(value.miningAccumulator) || typeof value.laserActive !== 'boolean') return false;
-  if (value.oreCollection !== undefined && !validOreCollection(value.oreCollection)) return false;
-  return validTarget(value, options);
+  return validMiningProgress(value) && validTarget(value, options);
 }
 
 function validCombatReturns(

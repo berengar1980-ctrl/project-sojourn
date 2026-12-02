@@ -1,15 +1,14 @@
 import { pirateGroupMark } from '../../core/pirate-ports';
 import {
-  resolvePirateCollisions,
   separateCoincidentSpawn,
   type PirateRuntime,
   standalonePirateObstacles,
 } from './npc-local-pirate-geometry';
-import { DRONE_PATROL_SPEED, isSecurityDrone } from '../../core/security-drone';
-import { resolveShipFieldDebrisContacts } from '../local-space/field-debris-contact';
+import { isSecurityDrone } from '../../core/security-drone';
+import { resolveShipFieldBodyContacts } from '../local-space/field-debris-contact';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { droneSeesTarget, securityPirateApproach } from '../operations/asteroid-security-drone';
-import { seededLocalGate } from '../../core/local-space-exit';
+import { FIELD_EXIT_RADIUS, seededLocalGate } from '../../core/local-space-exit';
 import { fieldGateAvailable } from './npc-local-field-arrivals';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { LocalAsteroid } from '../../core/local-space-types';
@@ -17,7 +16,6 @@ import type { WorldPoint } from '../../core/world-types';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import { getShipDefinition } from '../ships';
 import {
-  resolveShipShieldObstacleCollisions,
   resolveShipShieldCollisions,
   type LocalShieldShipBody,
   type ShipShieldCollision,
@@ -46,9 +44,9 @@ import {
 import { setLocalNpcPhysicalPose } from './npc-local-physical-pose';
 import { localNpcFlightPerformance } from './npc-local-physical-pose';
 import { availableLocalTraffic, keepCombatReturn } from './npc-local-pirate-availability';
-import { patrolFlightPerformance } from './npc-local-pirate-flight';
+import { flyArmedFieldPatrol, patrolFlightPerformance } from './npc-local-pirate-flight';
 
-export interface LocalPirateContact {
+export interface LocalPirateContact extends ManeuveringShipControls {
   readonly npcId: string;
   readonly pirate: boolean;
   readonly pirateMark?: SectorNpcState['pirateMark'];
@@ -85,6 +83,7 @@ export class LocalPirateTraffic {
         position: { ...ship.position },
         velocity: { ...ship.velocity },
         ...(ship.routeState ? { routeState: structuredClone(ship.routeState) } : {}),
+        ...(ship.trafficProgress ? { trafficProgress: structuredClone(ship.trafficProgress) } : {}),
       })),
       combatReturns: [...this.combatReturnPositions].map(
         ([id, position]) => [id, { ...position }] as const
@@ -147,6 +146,10 @@ export class LocalPirateTraffic {
         position: { ...ship.position },
         headingRadians: ship.headingRadians,
         speed: ship.speed,
+        turnRateRadiansPerSecond: ship.turnRateRadiansPerSecond ?? 0,
+        angularThrust: ship.angularThrust ?? 0,
+        lateralThrust: ship.lateralThrust ?? 0,
+        longitudinalThrust: ship.longitudinalThrust ?? 0,
         velocity: { ...ship.velocity },
       });
     }
@@ -243,13 +246,34 @@ export class LocalPirateTraffic {
         continue;
       }
       const target = this.nearestPrey(pirate, npc, npcs, miners, player);
-      if (!target) continue;
+      if (!target) {
+        flyArmedFieldPatrol(
+          pirate,
+          npc,
+          asteroids,
+          dt,
+          this.width,
+          this.height,
+          obstacles ?? standalonePirateObstacles(pirate.npcId, '', this.ships, [])
+        );
+        continue;
+      }
       const distance = Math.hypot(
         target.position.x - pirate.position.x,
         target.position.y - pirate.position.y
       );
       if (distance <= fieldInterceptRange(npc.id, true)) {
         pirate.awaitingCombat = onIntercept(pirate.npcId, target.id, pirate.position);
+        if (!pirate.awaitingCombat)
+          flyArmedFieldPatrol(
+            pirate,
+            npc,
+            asteroids,
+            dt,
+            this.width,
+            this.height,
+            obstacles ?? standalonePirateObstacles(pirate.npcId, '', this.ships, [])
+          );
         continue;
       }
       const speed = 128 + (hashId(pirate.npcId) % 24);
@@ -263,31 +287,15 @@ export class LocalPirateTraffic {
         x: target.position.x + ((pirate.position.x - target.position.x) * standOff) / distance,
         y: target.position.y + ((pirate.position.y - target.position.y) * standOff) / distance,
       };
-      let destination = interceptPoint;
-      const previousTarget = pirate.routeState?.target;
-      if (previousTarget) {
-        const movement = Math.hypot(
-          previousTarget.x - interceptPoint.x,
-          previousTarget.y - interceptPoint.y
-        );
-        if (movement < 70) destination = previousTarget;
-      }
       moveFieldShip(
         pirate,
-        destination,
+        interceptPoint,
         speed,
         dt,
-        [...asteroids.filter((rock) => rock.routeBlocking), ...traffic],
+        [...solidFieldRockObstacles(asteroids), ...traffic],
         65,
-        'grid',
         localNpcFlightPerformance(npc, speed),
         shipFlightBounds(this.width, this.height)
-      );
-      pirate.position = resolvePirateCollisions(
-        pirate.position,
-        asteroids,
-        this.width,
-        this.height
       );
     }
   }
@@ -350,11 +358,11 @@ export class LocalPirateTraffic {
         seededLocalGate(this.width, this.height, this.seed),
         110,
         dt,
-        [...asteroids.filter((rock) => rock.routeBlocking), ...traffic],
+        [...solidFieldRockObstacles(asteroids), ...traffic],
         65,
-        'patrol',
         localNpcFlightPerformance(npc, 110),
-        shipFlightBounds(this.width, this.height)
+        shipFlightBounds(this.width, this.height),
+        { radius: FIELD_EXIT_RADIUS }
       )
     )
       onFreighterExit?.(npc);
@@ -400,29 +408,24 @@ export class LocalPirateTraffic {
     const pursuit =
       target && drone ? securityPirateApproach(ship.position, target.position) : target?.position;
     const blockers = [
-      ...rocks.filter((rock) => rock.routeBlocking),
+      ...solidFieldRockObstacles(rocks),
       ...traffic.filter((other) => other.id !== target?.npcId),
     ];
-    const bearing = Math.atan2(ship.position.y - this.height / 2, ship.position.x - this.width / 2);
-    for (let step = 1; step <= 8; step++) {
-      const angle = bearing + (step * Math.PI) / 4;
-      const point = (step === 1 && (pursuit ?? ship.routeState?.target)) || {
-        x: this.width * (0.5 + 0.3 * Math.cos(angle)),
-        y: this.height * (0.5 + 0.3 * Math.sin(angle)),
-      };
-      const arrived = moveFieldShip(
-        ship,
-        point,
-        drone ? DRONE_PATROL_SPEED : 118,
-        dt,
-        blockers,
-        40,
-        'patrol',
-        patrolFlightPerformance(operator, drone),
-        shipFlightBounds(this.width, this.height)
-      );
-      if (arrived || ship.routeState) return;
+    if (!pursuit) {
+      flyArmedFieldPatrol(ship, operator, rocks, dt, this.width, this.height, traffic);
+      return;
     }
+    const { performance, cruiseSpeed } = patrolFlightPerformance(operator, drone);
+    moveFieldShip(
+      ship,
+      pursuit,
+      cruiseSpeed,
+      dt,
+      blockers,
+      40,
+      performance,
+      shipFlightBounds(this.width, this.height)
+    );
   }
 
   /** Resolve solid pirate-to-ship shields after route movement. The duel owns
@@ -461,7 +464,6 @@ export class LocalPirateTraffic {
         const pirate = this.ships.get(id);
         if (!pirate || !pirateIds.has(id)) continue;
         delete pirate.routeState;
-        pirate.velocity = { x: 0, y: 0 };
         pirate.position = {
           x: Math.max(0, Math.min(this.width, pirate.position.x)),
           y: Math.max(0, Math.min(this.height, pirate.position.y)),
@@ -470,9 +472,8 @@ export class LocalPirateTraffic {
     }
     for (const body of pirates) {
       const traffic = this.ships.get(body.id)!;
-      resolveShipFieldDebrisContacts(body.ship, traffic, rocks);
+      resolveShipFieldBodyContacts(body.ship, traffic, rocks);
     }
-    resolveShipShieldObstacleCollisions(pirates, solidFieldRockObstacles(rocks));
     return impacts;
   }
 

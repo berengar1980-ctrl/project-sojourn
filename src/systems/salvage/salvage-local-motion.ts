@@ -1,10 +1,15 @@
 import type { LocalShipState } from '../../core/local-space-types';
-import type { ManeuveringShipControls } from '../../core/physical-ship-state';
+import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { SalvageField, SalvageLocalPhase } from '../../core/salvage-types';
 import type { ShipHardpoints } from '../../core/ship-types';
-import type { ShipFlightPerformance } from '../../core/ship-flight-physics';
+import {
+  brakeShip,
+  shipFlightBounds,
+  type ShipFlightPerformance,
+} from '../../core/ship-flight-physics';
 import type { WorldPoint } from '../../core/world-types';
 import type { EconomyResourceId } from '../../core/economy-types';
+import type { LocalSpaceShipSystems } from '../local-space/local-space-ship-systems';
 import { resetAutopilotMotion } from '../local-space/local-space-autopilot';
 import {
   advanceSalvageContainerDrift,
@@ -50,7 +55,12 @@ export function advanceSalvageLocalMotion(
   performance: ShipFlightPerformance | undefined,
   combatOwnsBodies: boolean
 ): void {
-  if (!combatOwnsBodies) advanceSalvageContainerDrift(field, deltaSeconds);
+  if (!combatOwnsBodies) {
+    advanceSalvageContainerDrift(field, deltaSeconds);
+    if (phase === 'idle') {
+      brakeShip(ship, deltaSeconds, performance, shipFlightBounds(field.width, field.height));
+    }
+  }
   advanceSalvageFieldWorkPosition(
     phase,
     workTargetId,
@@ -67,12 +77,17 @@ export function resolveSalvageLocalShipContacts(
   ship: LocalShipState,
   hardpoints: ShipHardpoints | undefined,
   shipLengthMeters: number | undefined,
-  shields: {
-    applyCollision: (collision: ReturnType<typeof resolveSalvageShieldContacts>[number]) => unknown;
-  } | null
+  shields: Pick<LocalSpaceShipSystems, 'applyCollision' | 'snapshot'> | null
 ): void {
   if (!hardpoints || !shipLengthMeters || !shields) return;
-  for (const collision of resolveSalvageShieldContacts(field, ship, hardpoints, shipLengthMeters)) {
+  const collisions = resolveSalvageShieldContacts(
+    field,
+    ship,
+    hardpoints,
+    shipLengthMeters,
+    shields.snapshot().shield.currentHp > 0
+  );
+  for (const collision of collisions) {
     shields.applyCollision(collision);
   }
 }
@@ -104,11 +119,7 @@ export function syncSalvageCombatState(
   ship.position = { ...position };
   ship.headingRadians = headingRadians;
   ship.velocity = { ...velocity };
-  if (maneuvering) {
-    ship.turnRateRadiansPerSecond = maneuvering.turnRateRadiansPerSecond ?? 0;
-    ship.angularThrust = maneuvering.angularThrust ?? 0;
-    ship.lateralThrust = maneuvering.lateralThrust ?? 0;
-  }
+  if (maneuvering) syncShipManeuvering(ship, maneuvering);
   if (condition) syncCondition?.(condition.shieldHp, condition.hullHp);
   const target = returningFromCombat
     ? salvageTargetAfterCombat(

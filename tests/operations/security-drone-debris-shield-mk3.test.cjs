@@ -32,16 +32,20 @@ const rock = {
     momentOfInertia: 1000,
   },
 };
-const count = resolveSecurityDroneDebrisContacts({ x: 100, y: 100 }, { x: 90, y: 0 }, [rock]);
+const dronePosition = { x: 100, y: 100 };
+const droneVelocity = { x: 90, y: 0 };
+const count = resolveSecurityDroneDebrisContacts(dronePosition, droneVelocity, [rock]);
 assert.equal(count, 1, 'Tiny nonblocking rock must collide with a drone shield');
 assert(
-  Math.hypot(rock.position.x - 100, rock.position.y - 100) >=
+  Math.hypot(rock.position.x - dronePosition.x, rock.position.y - dronePosition.y) >=
     DRONE_SHIELD_RADIUS_METERS + rock.collisionRadius,
   'The debris is moved outside the solid drone shield'
 );
 assert(rock.physics.velocity.x > 0, 'Contact transfers a physical outward impulse');
+assert(dronePosition.x < 100, 'The same contact separates the drone according to its mass');
+assert(droneVelocity.x < 90, 'The debris transfers a reciprocal impulse to the drone');
 assert.equal(
-  resolveSecurityDroneDebrisContacts({ x: 100, y: 100 }, { x: 90, y: 0 }, [rock]),
+  resolveSecurityDroneDebrisContacts(dronePosition, droneVelocity, [rock]),
   0,
   'Separated debris is not contacted repeatedly'
 );

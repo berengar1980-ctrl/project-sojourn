@@ -3,13 +3,11 @@ import { crewSkillEffects } from '../crew/crew-skill-effects';
 import type { InstalledShipComponents } from './ship-component-service';
 import {
   calculateShipModeEnergy,
-  componentHullBonus,
-  componentShieldBonus,
   combatSensorStats,
   resolveShipArmorProtection,
 } from './ship-component-service';
 import { shipCombatTractorRange, shipHasIndustrialTractor } from './ship-combat-role-policy';
-import { resolveShipCombatMovementStats, shipHullMaxHp, shipShieldMaxHp } from './ship-stats';
+import { resolveShipCombatMovementStats, resolveShipDurability } from './ship-stats';
 
 export type ShipCombatCrewSkills = Readonly<Partial<Record<ShipStationSkill, number>>>;
 
@@ -31,14 +29,7 @@ export function resolveShipCombatProfile(
   });
 
   return {
-    shieldMaxHp: Math.max(
-      1,
-      Math.round(
-        (shipShieldMaxHp(ship) + componentShieldBonus(installed)) *
-          effects.engineering.shieldStrengthMultiplier
-      )
-    ),
-    hullMaxHp: shipHullMaxHp(ship, componentHullBonus(installed)),
+    ...resolveShipDurability(ship, installed, effects.engineering.shieldStrengthMultiplier),
     armor: resolveShipArmorProtection(installed),
     ...resolveShipCombatMovementStats(ship, installed, skills.piloting ?? 0),
     hitChance: 0.68 + effects.sensors.weaponHitChanceBonus,

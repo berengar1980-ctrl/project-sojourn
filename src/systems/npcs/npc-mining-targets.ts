@@ -11,16 +11,14 @@ import type { ShipDefinition } from '../../core/ship-types';
 import type { SectorNpcState } from '../../core/npc-types';
 
 import type { WorldPoint } from '../../core/world-types';
-import {
-  applyShipVelocityCommand,
-  turnShipTowardHeading,
-  type ShipFlightBounds,
-  type ShipFlightPerformance,
-} from '../../core/ship-flight-physics';
+import { type ShipFlightBounds, type ShipFlightPerformance } from '../../core/ship-flight-physics';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { MiningEventCheckpoint } from '../local-space/mining-event-checkpoint';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
-import { workPointFromDirection } from '../local-space/local-space-work-geometry';
+import { withinWorkRange, workPointFromDirection } from '../local-space/local-space-work-geometry';
+import { advanceMiningFormation } from '../local-space/local-space-mining-formation';
+import { getShipDefinition } from '../ships/ship-registry';
+import { shipShieldGeometry } from '../../core/ship-contact-geometry';
 
 export type LocalNpcMiningPhase = 'entering' | 'approaching' | 'scanning' | 'mining' | 'exiting';
 
@@ -101,6 +99,7 @@ export interface NpcLocalMiningOptions {
   readonly depart: (npc: SectorNpcState) => boolean;
   readonly playerShip?: ShipDefinition;
   readonly getPlayerShipState?: () => LocalShipState | undefined;
+  readonly getPlayerShieldActive?: () => boolean;
   readonly getPlayerShip?: () => ShipDefinition | undefined;
 }
 
@@ -183,6 +182,40 @@ export function eligibleMiner(npc: SectorNpcState, locationId: string): boolean 
   );
 }
 
+/** Preserve the committed approach side while the target drifts within tolerance. */
+export function miningApproachPoint(ship: LocalNpcMinerState, asteroid: LocalAsteroid): WorldPoint {
+  const saved = ship.routeState?.target;
+  const range = asteroid.radius + NPC_MINING_SURFACE_DISTANCE;
+  return saved && Math.abs(distance(saved, asteroid.position) - range) <= 12
+    ? saved
+    : approachPoint(ship.npcId, asteroid);
+}
+
+const WORK_RANGE_TOLERANCE = 16;
+
+function minerWithinWorkRange(ship: LocalNpcMinerState, asteroid: LocalAsteroid): boolean {
+  return withinWorkRange(
+    ship.position,
+    asteroid.position,
+    asteroid.radius,
+    NPC_MINING_SURFACE_DISTANCE,
+    WORK_RANGE_TOLERANCE
+  );
+}
+
+/** An actual settled work position can start scanning without hitting an exact point. */
+export function minerReadyForWork(ship: LocalNpcMinerState, asteroid: LocalAsteroid): boolean {
+  return (
+    minerWithinWorkRange(ship, asteroid) &&
+    distance(ship.position, asteroid.position) >=
+      asteroid.radius + NPC_MINING_SURFACE_DISTANCE - 2 &&
+    Math.hypot(
+      ship.velocity.x - asteroid.physics.velocity.x,
+      ship.velocity.y - asteroid.physics.velocity.y
+    ) <= 5
+  );
+}
+
 /** Maintain working distance on the current side of a drifting asteroid. */
 export function holdMinerWorkRange(
   ship: LocalNpcMinerState,
@@ -197,8 +230,7 @@ export function holdMinerWorkRange(
   const dx = ship.position.x - rock.position.x;
   const dy = ship.position.y - rock.position.y;
   const centerDistance = Math.hypot(dx, dy);
-  const offset = centerDistance - rock.radius - NPC_MINING_SURFACE_DISTANCE;
-  if (offset > 16) {
+  if (!minerWithinWorkRange(ship, rock)) {
     ship.phase = 'approaching';
     ship.laserActive = false;
     ship.scanProgress = 0;
@@ -207,22 +239,19 @@ export function holdMinerWorkRange(
     return;
   }
   if (centerDistance === 0) return;
-  const radial = { x: dx / centerDistance, y: dy / centerDistance };
-  const direction = offset > 0 ? { x: -radial.x, y: -radial.y } : radial;
-  const desiredHeading = Math.atan2(-dy, -dx);
-  turnShipTowardHeading(ship, desiredHeading, performance?.turnRateRadiansPerSecond ?? 1.15, dt);
-  const acceleration = performance?.accelerationMetersPerSecond2 ?? 30;
-  const targetSpeed = Math.min(16, Math.sqrt(2 * acceleration * Math.abs(offset)));
-  const forwardX = Math.cos(ship.headingRadians);
-  const forwardY = Math.sin(ship.headingRadians);
-  ship.longitudinalThrust = direction.x * forwardX + direction.y * forwardY;
-  ship.lateralThrust = direction.x * -forwardY + direction.y * forwardX;
-  applyShipVelocityCommand(ship, {
-    direction,
-    targetSpeed,
-    acceleration,
+  const hold = workPointFromDirection(rock.position, rock.radius, NPC_MINING_SURFACE_DISTANCE, {
+    x: dx,
+    y: dy,
+  });
+  const definition = getShipDefinition(ship.shipId);
+  advanceMiningFormation({
+    ship,
+    asteroid: rock,
+    asteroids: rocks,
+    holdOffset: { x: hold.x - rock.position.x, y: hold.y - rock.position.y },
+    shieldRadiusX: definition ? shipShieldGeometry(definition).radiusX : 40,
     deltaSeconds: dt,
-    maxSpeed: 16,
+    ...(performance ? { performance } : {}),
     ...(bounds ? { bounds } : {}),
   });
 }

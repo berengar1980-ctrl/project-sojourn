@@ -455,8 +455,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
         timeSeconds,
         layer,
         this.engineEffects,
-        this.maneuverEffects,
-        'mining'
+        this.maneuverEffects
       );
     drawThrusters('below');
     drawFieldShipSprite(this.context, this.shipLighting, this.shipImage, source, geometry);

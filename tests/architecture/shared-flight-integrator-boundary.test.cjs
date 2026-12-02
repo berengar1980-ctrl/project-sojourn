@@ -59,13 +59,8 @@ assert.deepEqual(
 );
 
 const sharedProductionPaths = [
-  'src/systems/combat/combat-inertial-thrust.ts',
   'src/systems/npcs/npc-sector-combat-movement.ts',
-  'src/systems/local-space/local-space-autopilot.ts',
-  'src/systems/navigation/field-ship-routing.ts',
-  'src/systems/local-space/local-space-mining-formation.ts',
   'src/systems/local-space/local-space-station-keeping.ts',
-  'src/systems/npcs/npc-mining-targets.ts',
 ];
 for (const relative of sharedProductionPaths) {
   const source = fs.readFileSync(path.join(root, relative), 'utf8');
@@ -79,14 +74,71 @@ const sharedTurningPaths = [
   'src/systems/combat/strategic-combat-movement.ts',
   'src/systems/npcs/npc-sector-combat-movement.ts',
   'src/systems/local-space/local-space-autopilot.ts',
-  'src/systems/navigation/field-ship-routing.ts',
   'src/systems/local-space/local-space-mining-formation.ts',
   'src/systems/local-space/local-space-station-keeping.ts',
-  'src/systems/npcs/npc-mining-targets.ts',
 ];
 for (const relative of sharedTurningPaths) {
   const source = fs.readFileSync(path.join(root, relative), 'utf8');
   assert(source.includes('turnShipTowardHeading'), `${relative} must use shared turning`);
 }
 
+// Work positioning must delegate to the common regulator, not issue a second velocity command.
+for (const [relative, expectedDelegate] of [
+  ['src/systems/local-space/local-space-mining-formation.ts', 'advancePositionKeeping'],
+  ['src/systems/npcs/npc-mining-targets.ts', 'advanceMiningFormation'],
+  ['src/systems/salvage/salvage-work-navigation.ts', 'advancePositionKeeping'],
+]) {
+  const source = fs.readFileSync(path.join(root, relative), 'utf8');
+  const parsed = ts.createSourceFile(relative, source, ts.ScriptTarget.Latest, true);
+  let holdCalls = 0;
+  let directCommands = 0;
+  function visit(node) {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+      if (node.expression.text === expectedDelegate) holdCalls++;
+      if (
+        ['applyShipVelocityCommand', 'applySteeredShipThrust'].includes(node.expression.text) ||
+        (expectedDelegate === 'advanceMiningFormation' &&
+          ['advancePositionKeeping', 'turnShipTowardHeading'].includes(node.expression.text))
+      )
+        directCommands++;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(parsed);
+  assert(holdCalls > 0, relative + ': missing common work-position controller');
+  assert.equal(directCommands, 0, relative + ': duplicate work-position controller');
+}
+
+for (const [file, delegate] of [
+  ['src/systems/combat/combat-inertial-thrust.ts', 'applySteeredShipThrust'],
+  ['src/systems/local-space/local-space-autopilot.ts', 'applySteeredShipThrust'],
+  ['src/systems/navigation/field-ship-routing.ts', 'advanceAutopilotRoute'],
+]) {
+  assert(fs.readFileSync(path.join(root, file), 'utf8').includes(delegate), file);
+}
+
+const autopilotPath = 'src/systems/local-space/local-space-autopilot.ts';
+const autopilotSource = fs.readFileSync(path.join(root, autopilotPath), 'utf8');
+const autopilotAst = ts.createSourceFile(
+  autopilotPath,
+  autopilotSource,
+  ts.ScriptTarget.Latest,
+  true
+);
+const forbiddenRouteWrites = [];
+function checkRouteWrites(node) {
+  if (ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment) {
+    if (/^ship\.(?:position|velocity)(?:\.(?:x|y))?$/.test(node.left.getText(autopilotAst))) {
+      forbiddenRouteWrites.push(node.getText(autopilotAst));
+    }
+  }
+  if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+    if (['clearLocalShipVelocity', 'applyShipVelocityCommand'].includes(node.expression.text)) {
+      forbiddenRouteWrites.push(node.getText(autopilotAst));
+    }
+  }
+  ts.forEachChild(node, checkRouteWrites);
+}
+checkRouteWrites(autopilotAst);
+assert.deepEqual(forbiddenRouteWrites, [], 'route policy must not teleport or reset inertia');
 console.log('PASS shared flight boundary: no secondary ship integrators or turn implementations');

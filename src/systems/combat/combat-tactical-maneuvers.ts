@@ -3,6 +3,7 @@ import { normalize } from './strategic-combat-geometry';
 
 export interface TacticalManeuver {
   readonly direction: CombatPoint;
+  readonly destination?: CombatPoint;
   readonly speedFactor: number;
   readonly reason: string;
 }
@@ -19,6 +20,10 @@ export function pursuitManeuver(
   const lead = Math.min(3, distance / Math.max(65, ship.setup.combatSpeed ?? 120));
   return {
     direction: normalize(dx + enemy.velocity.x * lead, dy + enemy.velocity.y * lead),
+    destination: {
+      x: enemy.position.x + enemy.velocity.x * lead,
+      y: enemy.position.y + enemy.velocity.y * lead,
+    },
     speedFactor: 1,
     reason: 'ABFANGKURS',
   };

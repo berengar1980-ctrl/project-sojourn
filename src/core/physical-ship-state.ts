@@ -1,3 +1,5 @@
+import type { FieldTrafficProgress } from './field-traffic-types';
+
 export interface MutablePhysicalPoint {
   x: number;
   y: number;
@@ -5,6 +7,7 @@ export interface MutablePhysicalPoint {
 
 /** Physical pose shared by every live ship simulation and its field handoffs. */
 export interface PhysicalShipState {
+  trafficProgress?: FieldTrafficProgress;
   position: MutablePhysicalPoint;
   velocity: MutablePhysicalPoint;
   headingRadians: number;
@@ -28,15 +31,18 @@ export function velocityFromHeading(headingRadians: number, speed: number): Muta
   return { x: Math.cos(headingRadians) * speed, y: Math.sin(headingRadians) * speed };
 }
 
-export function ensurePhysicalShipVelocity(ship: {
-  headingRadians: number;
-  velocity?: MutablePhysicalPoint;
-  speed?: number;
-  turnRateRadiansPerSecond?: number;
-  angularThrust?: number;
-  lateralThrust?: number;
-  longitudinalThrust?: number;
-}): asserts ship is PhysicalShipState & { speed: number } {
+export function ensurePhysicalShipVelocity(
+  ship: {
+    headingRadians: number;
+    velocity?: MutablePhysicalPoint;
+    speed?: number;
+    turnRateRadiansPerSecond?: number;
+    angularThrust?: number;
+    lateralThrust?: number;
+    longitudinalThrust?: number;
+  },
+  forwardSpeed = false
+): asserts ship is PhysicalShipState & { speed: number } {
   const legacySpeed = Number.isFinite(ship.speed) ? (ship.speed as number) : 0;
   ship.velocity ??= velocityFromHeading(ship.headingRadians, legacySpeed);
   ship.turnRateRadiansPerSecond ??= 0;
@@ -49,7 +55,21 @@ export function ensurePhysicalShipVelocity(ship: {
     configurable: true,
     enumerable: true,
     get() {
-      return Math.hypot(this.velocity.x, this.velocity.y);
+      return forwardSpeed
+        ? Math.cos(this.headingRadians) * this.velocity.x +
+            Math.sin(this.headingRadians) * this.velocity.y
+        : Math.hypot(this.velocity.x, this.velocity.y);
     },
   });
+}
+
+/** Apply the maneuver controls supplied by the owning simulation at a handoff. */
+export function syncShipManeuvering(
+  ship: PhysicalShipState,
+  maneuvering: Partial<ManeuveringShipControls>
+): void {
+  ship.turnRateRadiansPerSecond = maneuvering.turnRateRadiansPerSecond ?? 0;
+  ship.angularThrust = maneuvering.angularThrust ?? 0;
+  ship.lateralThrust = maneuvering.lateralThrust ?? 0;
+  ship.longitudinalThrust = maneuvering.longitudinalThrust ?? 0;
 }

@@ -17,6 +17,10 @@ const { advanceAutopilotRoute } = loadStandaloneTypeScriptModule(
   'src/systems/local-space/local-space-autopilot.ts'
 );
 
+const { solidFieldRockObstacles } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/local-asteroid-footprint.ts'
+);
 const start = { x: 0, y: 0 };
 const next = { x: 10, y: 0 };
 const crossing = {
@@ -39,6 +43,23 @@ const overlap = {
 assert(!trafficStepClear(start, next, 0.1, [overlap], 10));
 assert(trafficStepClear(start, { x: -10, y: 0 }, 0.1, [overlap], 10));
 
+const stationaryRock = { id: 'solid', position: { x: 18, y: 0 }, radius: 5 };
+assert(
+  !trafficStepClear(start, next, 0.1, [stationaryRock], 10),
+  'a missing velocity is stationary, not nonphysical'
+);
+const driftingRock = solidFieldRockObstacles([
+  {
+    ...crossing,
+    routeBlocking: true,
+    radius: 50,
+    collisionRadius: 10,
+    physics: { velocity: crossing.velocity },
+  },
+])[0];
+assert.equal(driftingRock.radius, 10, 'traffic uses the physical radius, not the sprite radius');
+assert.deepEqual(driftingRock.velocity, crossing.velocity);
+assert(!trafficStepClear(start, next, 0.1, [driftingRock], 10));
 const target = { x: 200, y: 0 };
 const ship = { position: { ...start }, headingRadians: 0, speed: 0 };
 assert.equal(moveFieldShip(ship, target, 100, 0.1, [crossing], 10), false);
@@ -60,3 +81,60 @@ assert.deepEqual(result, { nextIndex: 0, completed: false });
 assert.deepEqual(player.position, start);
 assert.equal(player.speed, 0);
 console.log('PASS relative traffic prediction, safe separation and route retention');
+
+const forecastWorker = {
+  position: { x: 100, y: 400 },
+  headingRadians: 0,
+  velocity: { x: 60, y: 0 },
+  speed: 60,
+};
+const forecastGoal = { x: 900, y: 400 };
+const incomingRock = {
+  id: 'incoming-solid-rock',
+  position: { x: 500, y: 240 },
+  radius: 40,
+  velocity: { x: 0, y: 80 },
+};
+moveFieldShip(
+  forecastWorker,
+  forecastGoal,
+  100,
+  0.08,
+  [incomingRock],
+  20,
+  { combatSpeed: 100, accelerationMetersPerSecond2: 30, turnRateRadiansPerSecond: 1.15 },
+  { left: 0, top: 0, right: 1200, bottom: 900 }
+);
+assert(forecastWorker.routeState, 'worker can find a safe route before the obstacle crosses');
+assert(
+  forecastWorker.routeState.points.length > 2,
+  'worker uses the same braking forecast as combat before entering a crossing'
+);
+
+// A rejected translation must still allow the turn that clears the next leg.
+const turning = {
+  position: { x: 200, y: 200 },
+  velocity: { x: 0, y: 0 },
+  headingRadians: 0,
+  speed: 0,
+};
+const turnRoute = [{ x: 200, y: 500 }];
+const closeRock = { id: 'close-rock', position: { x: 212, y: 200 }, radius: 5 };
+advanceAutopilotRoute(turning, turnRoute, 0, 100, 0.1, false, false, 1, {
+  obstacles: [closeRock],
+  clearance: 10,
+});
+assert(turning.headingRadians > 0, 'a blocked translation must not discard the turn');
+assert.deepEqual(turning.position, { x: 200, y: 200 });
+let reached = false;
+for (let frame = 0; frame < 500; frame += 1) {
+  const turnResult = advanceAutopilotRoute(turning, turnRoute, 0, 60, 0.1, true, true, 1, {
+    obstacles: [closeRock],
+    clearance: 10,
+  });
+  if (turnResult.completed) {
+    reached = true;
+    break;
+  }
+}
+assert(reached, 'shared autopilot turns away from an overlap and reaches its order');

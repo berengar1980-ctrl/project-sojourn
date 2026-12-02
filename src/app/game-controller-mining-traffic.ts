@@ -25,6 +25,7 @@ function collectMiningTraffic(context: ControllerRuntimeContext, field: Asteroid
       ? {
           ship: state.activeShip,
           pose: field.instance.ship,
+          shieldActive: state.localSpace.getSnapshot().shield.currentHp > 0,
           fixed: Boolean(context.engagements?.activePlayerCombat?.()),
         }
       : undefined;
