@@ -2336,3 +2336,12 @@ Patrouillenzielpolitik aus übergroßem Service in vorhandenes Flight-Modul
 extrahiert. Zwei source-level Assertions auf neue Wegpunktpriorität
 aktualisiert; physische Replay-/Reload-Assertions unverändert.
 CI-Verifikation ausstehend; keine lokale GitHub-Verbindung (DNS).
+
+CI 46864990483 / Job 143403885517: Prettier, ESLint, TypeScript,
+Dependency-/Persistence-Gates und Browser-Smoke bestanden; 419/420 Tests
+bestanden. Einziger Fehler: combat-damage-migration-baseline erwartete
+noch die alten Schadenswerte. Die expliziten Referenzwerte der vier
+freigegebenen Unterstützungswaffen (Pulse Laser, Guided Missile, Ion Laser,
+HE Missile) für Mk I–VI an die genehmigte Balance angepasst. Keine Änderung
+an Produktionswerten, Testtoleranzen, Minen oder Schadensauflösung.
+Vollständiger neuer CI-Lauf und Build noch nicht bestätigt.
