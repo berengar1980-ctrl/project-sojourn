@@ -45,20 +45,25 @@ export function miningFieldCombatArena(
     attackerHeadingRadians: instance.ship.headingRadians,
     attackerVelocity: { ...velocity },
     asteroids: [
-      ...instance.asteroids.map((asteroid) => bindFieldCombatBody({
-        id: asteroid.id,
-        kind: asteroid.kind,
-        routeBlocking: asteroid.routeBlocking,
-        position: { ...asteroid.position },
-        velocity: { ...asteroid.physics.velocity },
-        angularVelocity: asteroid.physics.angularVelocity,
-        physics: { ...asteroid.physics, velocity: { ...asteroid.physics.velocity } },
-        radius: asteroid.radius,
-        ...(asteroid.collisionRadius !== undefined
-          ? { collisionRadius: asteroid.collisionRadius }
-          : {}),
-        rotation: asteroid.rotation,
-      }, asteroid)),
+      ...instance.asteroids.map((asteroid) =>
+        bindFieldCombatBody(
+          {
+            id: asteroid.id,
+            kind: asteroid.kind,
+            routeBlocking: asteroid.routeBlocking,
+            position: { ...asteroid.position },
+            velocity: { ...asteroid.physics.velocity },
+            angularVelocity: asteroid.physics.angularVelocity,
+            physics: { ...asteroid.physics, velocity: { ...asteroid.physics.velocity } },
+            radius: asteroid.radius,
+            ...(asteroid.collisionRadius !== undefined
+              ? { collisionRadius: asteroid.collisionRadius }
+              : {}),
+            rotation: asteroid.rotation,
+          },
+          asteroid
+        )
+      ),
       ...wreckBodies,
     ],
     obstacles: [
@@ -188,18 +193,21 @@ export function salvageFieldCombatArena(field: SalvageField): StrategicCombatAre
   ].map((body) => {
     const local = physics.get(body.id);
     if (!local) return body;
-    return bindFieldCombatBody({
-      ...body,
-      kind: local.kind,
-      routeBlocking: local.routeBlocking,
-      collisionRadius: local.collisionRadius ?? local.radius,
-      position: { ...local.position },
-      velocity: { ...local.physics.velocity },
-      angularVelocity: local.physics.angularVelocity,
-      physics: { ...local.physics, velocity: { ...local.physics.velocity } },
-      rotation: local.rotation,
-      ...(body.spin3d ? { spin3d: { ...body.spin3d, z: local.physics.angularVelocity } } : {}),
-    }, local);
+    return bindFieldCombatBody(
+      {
+        ...body,
+        kind: local.kind,
+        routeBlocking: local.routeBlocking,
+        collisionRadius: local.collisionRadius ?? local.radius,
+        position: { ...local.position },
+        velocity: { ...local.physics.velocity },
+        angularVelocity: local.physics.angularVelocity,
+        physics: { ...local.physics, velocity: { ...local.physics.velocity } },
+        rotation: local.rotation,
+        ...(body.spin3d ? { spin3d: { ...body.spin3d, z: local.physics.angularVelocity } } : {}),
+      },
+      local
+    );
   });
   return {
     width: field.width,

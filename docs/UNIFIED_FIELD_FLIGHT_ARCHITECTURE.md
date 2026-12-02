@@ -2105,3 +2105,24 @@ wird. Tests für die reale Mining-Body-Identität, Drift,
 Impulsübernahme, einmaligen Tick und Schildbruch-Kontakt.
 Weitere Verifikation der tatsächlichen Übergänge und
 CI-Nachweise erforderlich; F07 noch nicht abgeschlossen.
+
+### F07 – CI-Korrekturen nach Run 46824671636
+
+Head `09f847b1`: Browser-Build und echter Save/Reload im Run
+`46824671614` grün. Reguläres Gate am Prettier-Schritt gestoppt;
+exakte Formatkorrekturen für sieben Dateien übernommen. Diagnose:
+TypeScript, Dependencies und Persistence-Gate grün. 60/62 gezielte
+Tests bestanden, einschließlich Live-Body-Identität, Actor-Claims,
+Schildbruch-Kontakt, Miner-Checkpoint und Collider-Radien.
+ESLint meldete einen Shadowing-Namen im neuen Restore-Test.
+Architekturtest meldete 502 Zeilen in game-controller.ts; die zwei
+Feld-Callbacks gehören fachlich in die bereits vorhandenen
+salvageCombatWreckSyncOptions der Feldbrücke und wurden dorthin
+verschoben (keine zusätzliche Callback-Implementierung).
+Restore-Test scheiterte am Objektprototyp beim Vergleich des
+normalisierten Checkpoints mit JSON.parse. Vergleich erfolgt nun
+auf beiden Seiten im tatsächlichen JSON-Format, sämtliche Werte
+und Survivor-IDs bleiben strikt geprüft. Keine Testgrenze gelockert.
+Die neuen Änderungen und die restlichen Restore-Assertions müssen
+noch durch die CI bestätigt werden. F07 bleibt bis dahin offen.
+Kein Merge, keine historischen Hashes geändert.

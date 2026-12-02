@@ -44,11 +44,7 @@ export interface StarMapEngagementService {
   ): StrategicCombatSnapshot | null;
   /** Lightweight ownership query; does not serialize combat state. */
   hasFieldCombat?(locationId: string, seed: number): boolean;
-  syncFieldCombatTraffic?(
-    locationId: string,
-    seed: number,
-    bodies: readonly LocalAsteroid[]
-  ): void;
+  syncFieldCombatTraffic?(locationId: string, seed: number, bodies: readonly LocalAsteroid[]): void;
   registerFieldCombatWreck(
     locationId: string,
     seed: number,

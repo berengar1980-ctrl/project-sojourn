@@ -11,7 +11,11 @@ import type { SectorNpcState } from '../../core/npc-types';
 import type { BoardingOutcome } from '../../core/boarding-types';
 import { settleNpcCombatPirateLoot } from './npc-combatant-setup';
 import type { EngagementRuntime } from './star-map-engagement-runtime-types';
-import { beginFieldCombatStep, registerFieldCombatActors, recordForeignContact } from './field-contact-authority';
+import {
+  beginFieldCombatStep,
+  registerFieldCombatActors,
+  recordForeignContact,
+} from './field-contact-authority';
 import type { LocalAsteroid } from '../../core/local-space-types';
 import { syncFieldTrafficImpulses } from './field-combat-arena';
 

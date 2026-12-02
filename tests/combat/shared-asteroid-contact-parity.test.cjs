@@ -203,9 +203,13 @@ assert.notDeepEqual(unshieldedLocal.position, { x: 500, y: 500 }, 'hull contact 
 
 const motionPath = 'src/systems/combat/combat-asteroid-motion.ts';
 const motion = load(motionPath);
-const fieldAdapter = loadStandaloneTypeScriptModule(root, 'src/systems/combat/field-combat-arena.ts', {
-  [motionPath]: motion,
-});
+const fieldAdapter = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/field-combat-arena.ts',
+  {
+    [motionPath]: motion,
+  }
+);
 const actualRock = rockCopy('live-owner');
 actualRock.position = { x: 800, y: 800 };
 actualRock.physics.velocity = { x: 25, y: -3 };

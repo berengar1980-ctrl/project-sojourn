@@ -289,10 +289,20 @@ export function fieldWorldFor(
 
 export function salvageCombatWreckSyncOptions(
   context: ControllerRuntimeContext
-): Pick<SalvageSceneOptions, 'onLeaveField' | 'onSyncCombatWrecks'> {
+): Pick<
+  SalvageSceneOptions,
+  'onLeaveField' | 'onSyncCombatWrecks' | 'onCombatTrafficImpulses' | 'onCombatBystanders'
+> {
   const sync = (field: SalvageField): void =>
     fieldWorldFor(context).reconcileCombatWrecks(field.sourceLocationId, field.wrecks);
-  return { onLeaveField: sync, onSyncCombatWrecks: sync };
+  return {
+    onLeaveField: sync,
+    onSyncCombatWrecks: sync,
+    onCombatTrafficImpulses: (field, bodies) =>
+      context.engagements.syncFieldCombatTraffic?.(field.sourceLocationId, field.seed, bodies),
+    onCombatBystanders: (field, bystanders) =>
+      context.engagements.fieldCombat?.(field.sourceLocationId, field.seed, bystanders),
+  };
 }
 
 /** NPC versus NPC duels have one PvP movement authority; mirror those poses
@@ -439,11 +449,10 @@ export function advanceControllerFieldWorld(
       measurePerformance('sim.field.security', () => tickFieldSecurity(context, seconds, field));
     }
     if (fieldCombat) {
-      context.engagements.syncFieldCombatTraffic?.(
-        field.locationId,
-        field.instance.seed,
-        [...field.instance.asteroids, ...fieldWorld.combatWreckPhysicsBodies(field.locationId)]
-      );
+      context.engagements.syncFieldCombatTraffic?.(field.locationId, field.instance.seed, [
+        ...field.instance.asteroids,
+        ...fieldWorld.combatWreckPhysicsBodies(field.locationId),
+      ]);
       setFieldBystanders(
         context,
         field,

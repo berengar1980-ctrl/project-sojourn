@@ -108,15 +108,19 @@ shieldFirst.shieldHp = 0.1;
 shieldSecond.shieldHp = 0.1;
 const beforeBreak = shipContact(shieldFirst, shieldSecond);
 assert(beforeBreak.distance < beforeBreak.required);
-assert(applyCombatRamImpact({
-  attacker: shieldFirst,
-  defender: shieldSecond,
-  elapsedSeconds: 30,
-  combatLog: [],
-}) > 0);
+assert(
+  applyCombatRamImpact({
+    attacker: shieldFirst,
+    defender: shieldSecond,
+    elapsedSeconds: 30,
+    combatLog: [],
+  }) > 0
+);
 assert.equal(shieldFirst.shieldHp, 0);
 assert.equal(shieldSecond.shieldHp, 0);
-assert(shipContact(shieldFirst, shieldSecond).distance > shipContact(shieldFirst, shieldSecond).required);
+assert(
+  shipContact(shieldFirst, shieldSecond).distance > shipContact(shieldFirst, shieldSecond).required
+);
 assert(resolveCombatantCollision(shieldFirst, shieldSecond, undefined, beforeBreak));
 assert(shieldFirst.velocity.x < 130);
 assert(shieldSecond.velocity.x > -130);

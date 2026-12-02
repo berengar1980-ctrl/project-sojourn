@@ -218,10 +218,12 @@ const partialRestore = new AsteroidFieldWorld(
   partialSave,
   []
 );
-assert.deepEqual(partialRestore.exportState(), partialSave);
-assert(!partialRestore.field(fieldId).instance.asteroids.some((rock) => rock.id === removedRockId));
+assert.deepEqual(JSON.parse(JSON.stringify(partialRestore.exportState())), partialSave);
+assert(!partialRestore.field(fieldId).instance.asteroids.some((body) => body.id === removedRockId));
 const duplicateMotion = JSON.parse(JSON.stringify(partialSave));
-duplicateMotion.fields[fieldId].asteroidMotion.push(duplicateMotion.fields[fieldId].asteroidMotion[0]);
+duplicateMotion.fields[fieldId].asteroidMotion.push(
+  duplicateMotion.fields[fieldId].asteroidMotion[0]
+);
 assert.throws(
   () => new AsteroidFieldWorld(narrowsSector.locations, freshClaims, factory, duplicateMotion, []),
   /Invalid saved asteroid motion/
