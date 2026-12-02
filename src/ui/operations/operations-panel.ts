@@ -18,6 +18,7 @@ export interface OperationsModel {
   wreckClaims: readonly WreckClaim[];
   port: boolean;
   patrolShip: boolean;
+  starMap?: boolean;
   locationId: string | null;
   locationName: string;
   locations: { id: string; name: string; resources: { id: string; name: string }[] }[];
@@ -35,6 +36,9 @@ export type OperationsAction =
   | 'resign'
   | 'accept'
   | 'reward'
+  | 'inspection-order'
+  | 'inspection-intercept'
+  | 'inspection-cancel'
   | 'navigate'
   | 'claim-route'
   | 'freight-route'
@@ -87,7 +91,8 @@ function patrolMarkup(m: OperationsModel): string {
   return `<h3>Patrouillendienst</h3><p>Für ein Sicherheitsmandat brauchst du ein Patrouillenschiff in einem zivilen Hafen.</p><p>${p.mandate ? 'Im Dienst' : 'Kein Mandat'} · ${p.rank} · Ruf ${p.reputation} · ${p.completed} Einsätze abgeschlossen</p>
     ${button(p.mandate ? 'resign' : 'enlist', p.mandate ? 'Dienst quittieren' : 'Sicherheitsmandat übernehmen', '', !m.port || !m.patrolShip)}
     ${!m.port ? '<p class="operations-hint">Gesperrt: zuerst an einem zivilen Hafen andocken.</p>' : !m.patrolShip ? '<p class="operations-hint">Gesperrt: ein Patrouillenschiff als aktives Schiff wählen.</p>' : ''}
-    <p>Mit aktivem Sicherheitsmandat fliegst du frei von A nach B. Die Sensorstation meldet zivile Kontakte im Nahbereich. Du entscheidest, ob du die Fracht kontrollierst oder weiterfliegst. Jede abgeschlossene Kontrolle wird direkt vergütet. Angriffe auf zivile Schiffe entziehen das Mandat.</p><p>Durchgeführte Kontrollen: ${p.inspections}</p><p>Gezielte Einsatzaufträge werden erst mit der weiteren Karriere verfügbar.</p>
+    <p>Kontrollauftrag für ein reales ziviles Schiff annehmen. Auf der Sternkarte abfangen, in der lokalen Freiraumkarte beidrehen und einen Nahbereichsscan durchführen.</p><p>Durchgeführte Kontrollen: ${p.inspections}</p>
+    ${p.inspectionTargetId ? `<p>KONTROLLZIEL · ${escape(m.names[p.inspectionTargetId] ?? p.inspectionTargetId)}</p>${button('inspection-intercept', 'Abfangkurs aufnehmen', '', !m.starMap)}${button('inspection-cancel', 'Kontrollauftrag abbrechen')}` : button('inspection-order', 'Kontrollauftrag anfordern', '', !m.port || !p.mandate)}
     ${p.assignments
       .slice(-6)
       .map(
@@ -179,20 +184,15 @@ function updateBlockadeReason(
           : 'Bereit. Beauftragte Korsaren sind dir gegenüber während des Einsatzes verbündet.';
 }
 
-function operationsTabs(m: OperationsModel): string[][] {
-  const freightTabs = [
-    ['freight', 'Frachtaufträge (' + (m.freight?.offers.length ?? 0) + ')'],
-    ['blockades', 'Blockaden'],
-  ];
-  return [
-    ['active', 'Laufende Aufträge'],
-    ['career', 'Karriere'],
-    ...(m.shipRole === 'freighter' ? freightTabs : []),
-    ...(m.shipRole === 'patrol' ? [['patrol', 'Patrouille']] : []),
-    ...(['mining', 'salvage'].includes(m.shipRole)
-      ? [['claims', m.shipRole === 'salvage' ? 'Wrackregister' : 'Konzessionsregister']]
-      : []),
-  ];
+function operationsTabs(m: OperationsModel): [string, string][] {
+  const tabs: [string, string][] = [['active', 'Laufende Aufträge'], ['career', 'Karriere']];
+  if (m.shipRole === 'freighter') {
+    tabs.push(['freight', 'Frachtaufträge (' + (m.freight?.offers.length ?? 0) + ')'], ['blockades', 'Blockaden']);
+  }
+  if (m.shipRole === 'patrol') tabs.push(['patrol', 'Patrouille']);
+  if (m.shipRole === 'mining' || m.shipRole === 'salvage')
+    tabs.push(['claims', m.shipRole === 'salvage' ? 'Wrackregister' : 'Konzessionsregister']);
+  return tabs;
 }
 
 function defaultOperationsTab(m: OperationsModel): string {
@@ -320,6 +320,10 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
       ];
     if (action === 'accept') values = value('[data-patrol-offer]').split('|');
     message = options.act(action, values);
+    if (action === 'inspection-intercept' && message === 'Auftrag ausgeführt.') {
+      dialog.close();
+      return;
+    }
     render();
   };
   return {

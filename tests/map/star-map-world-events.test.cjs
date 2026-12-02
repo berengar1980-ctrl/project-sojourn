@@ -18,6 +18,7 @@ const world = {
   ],
 };
 const economy = {
+  trade: { player: { credits: 0, cargo: {} } },
   situations: {
     currentDay: 6,
     active: () => [

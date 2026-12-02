@@ -212,7 +212,7 @@ const paths: Record<ShipRole, CareerPath> = {
       stage(
         'patrol',
         'Hilfspatrouille',
-        'Freier Sicherheitsdienst und Frachtkontrollen',
+        'Kontrollaufträge · Abfangen · Nahbereichsscan',
         'Einstieg',
         'available',
         'patrol'

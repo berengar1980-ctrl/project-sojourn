@@ -1,5 +1,6 @@
 import { freightManagedNpc } from '../systems/operations/freight-contract-service';
 import { freightOfferVisible } from '../core/career-access';
+import { assignPatrolInspection, interceptPatrolInspection } from './game-controller-free-patrol';
 import { actFreight, freightFor, observeFreight } from './game-controller-freight';
 import { operationalRoleAllowed } from '../systems/operations/ship-operation-permissions';
 import type { SectorNpcState } from '../core/npc-types';
@@ -47,6 +48,7 @@ function operationsModel(c: ControllerRuntimeContext): OperationsModel {
     wreckClaims: e.wreckClaims.snapshot(e.situations.currentDay),
     port: p.port,
     patrolShip: state.activeShip.role === 'patrol',
+    starMap: state.mode === 'star-map',
     locationId: p.location?.id ?? null,
     locationName: p.location?.name ?? 'Unterwegs',
     locations: e.markets
@@ -90,6 +92,14 @@ function patrolAction(
     e.patrol.resign();
     ok = true;
   }
+  if (action === 'inspection-order' && m.port) ok = assignPatrolInspection(c);
+  if (action === 'inspection-intercept' && m.patrolShip && m.patrol.inspectionTargetId)
+    ok = interceptPatrolInspection(c, m.patrol.inspectionTargetId);
+  if (action === 'inspection-cancel' && m.patrolShip) {
+    if (c.navigation.getSnapshot().pursuitTargetId === e.patrol.inspectionTarget()) c.navigation.stopPursuit();
+    e.patrol.cancelInspection();
+    ok = true;
+  }
   if (action === 'reward' && m.port && m.locationId) ok = e.patrol.claimReward(m.locationId) > 0;
   return ok;
 }
@@ -102,7 +112,7 @@ function act(c: ControllerRuntimeContext, action: OperationsAction, values: stri
   if (action === 'order' && m.port && operationalRoleAllowed(m.shipRole, 'blockade'))
     ok = e.blockades.order('player', id, values[1] ?? '', values.slice(3), Number(values[2]));
   if (action === 'cancel') ok = e.blockades.cancel(id);
-  if (['enlist', 'resign', 'accept', 'reward'].includes(action))
+  if (['enlist', 'resign', 'accept', 'reward', 'inspection-order', 'inspection-intercept', 'inspection-cancel'].includes(action))
     ok = patrolAction(c, m, action, values);
   if (action === 'claim-route' && m.shipRole === 'mining') {
     const [fieldId, asteroidId] = id.split('|');

@@ -1,5 +1,4 @@
 import { validateControllerRestore } from './game-controller-types';
-import { salvageOfferVisible } from '../core/career-access';
 import { measurePerformance } from '../core/performance-diagnostics';
 import { tickControllerNpcOperations } from './game-controller-npc-tick';
 import {
@@ -17,8 +16,9 @@ import {
 import { observeControllerOperations, operationsCombatHooks } from './game-controller-operations';
 import {
   destroyFreePatrol,
-  hasFreePatrolContact,
+  interceptPatrolInspection,
   tickFreePatrol,
+  tickPatrolLocal,
 } from './game-controller-free-patrol';
 import { startPlayerMiningCombat } from './game-controller-mining-combat-action';
 import { toggleControllerAsteroidClaim } from './game-controller-claim-actions';
@@ -54,6 +54,7 @@ import { createCampaignNavigationTracker } from './game-controller-campaign-even
 import { tickControllerScene } from './game-controller-scene-tick';
 import { mountControllerShipSwitcher } from './game-controller-switcher-bridge';
 import { createControllerStarPanel } from './game-controller-star-map';
+import { controllerStarEventActions } from './game-controller-star-event-actions';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import {
   tickEconomy,
@@ -133,7 +134,9 @@ function mountControllerStarMap(context: ControllerRuntimeContext): void {
     },
     onAttackNpc: (id) => {
       state.selectedNpcId = id;
-      context.engagements.attackNpc(id);
+      if (context.economy.patrol.inspectionTarget() === id && state.activeShip.role === 'patrol')
+        interceptPatrolInspection(context, id);
+      else context.engagements.attackNpc(id);
       state.panels.star?.update(controllerStarModel(context));
     },
     onDock: () => runSceneZoomTransition(context.root, () => mountControllerPort(context)),
@@ -151,17 +154,7 @@ function mountControllerStarMap(context: ControllerRuntimeContext): void {
     },
     onRouteSelectionChanged: () => context.fuelJourney.cancel(),
     onEmergencyRefuel: () => emergencyRefuelPlayer(context),
-    eventById: (id) =>
-      context.world.inForeignSystem()
-        ? null
-        : (context.economy.salvageEvents.playerVisible.find(
-            (event) => event.id === id && salvageOfferVisible({ shipRole: state.activeShip.role }, event)
-          ) ?? null),
-    onAcceptEvent: (id) => {
-      const event = context.economy.salvageEvents.event(id);
-      if (event && salvageOfferVisible({ shipRole: state.activeShip.role }, event))
-        context.economy.salvageEvents.acceptForPlayer(id);
-    },
+    ...controllerStarEventActions(context),
   });
   mountControllerSwitcher(context);
 }
@@ -363,7 +356,7 @@ function mountControllerSalvage(
   mountControllerSwitcher(context);
 }
 function tickController(context: ControllerRuntimeContext, deltaSeconds: number): void {
-  if (hasFreePatrolContact(context) || skipControllerTickForCombatResult(context, deltaSeconds))
+  if (tickPatrolLocal(context, deltaSeconds) || skipControllerTickForCombatResult(context, deltaSeconds))
     return;
   const { state, economy } = context;
   economy.salvageEvents.setPlayerSalvageEligible(state.activeShip.role === 'salvage');
@@ -406,7 +399,7 @@ function tickController(context: ControllerRuntimeContext, deltaSeconds: number)
   state.previousLocationId = currentLocationId;
   state.shipSwitcher?.update(state.activeShip.id, navigationSnapshot.isTravelling);
   tickControllerScene(context, deltaSeconds);
-  tickFreePatrol(context, deltaSeconds);
+  tickFreePatrol(context);
   if (state.mode === 'star-map' && state.displayedWorldId !== context.world.world().id) {
     mountControllerStarMap(context);
   }
@@ -501,7 +494,7 @@ export function createGameController(options: GameControllerOptions): GameContro
   mountInitialScene(context, options);
   return {
     ...controllerSnapshots(context, () => snapshotPlayerProfile(state.playerProfile)),
-    isPaused: () => state.simulationPaused || hasFreePatrolContact(context),
+    isPaused: () => state.simulationPaused,
     tick: (deltaSeconds) => tickController(context, deltaSeconds),
     destroy: () => {
       campaignServices.campaigns.destroy();

@@ -190,6 +190,7 @@ export function createControllerStarModel(
   careerLevel = 1
 ) {
   const navigationSnapshot = navigation.getSnapshot();
+  const inspectionTarget = ship.role === 'patrol' ? economy.patrol.inspectionTarget() : null;
   const npcShips = foreignSystem
     ? []
     : economy.sectorNpcs.npcs.flatMap((npc) => {
@@ -205,13 +206,14 @@ export function createControllerStarModel(
           civilianTransponder: npc.pirate !== true,
           pirate: npc.pirate === true,
         });
-        if (!contact.visible) return [];
+        if (!contact.visible && npc.id !== inspectionTarget) return [];
         return [
           {
             id: npc.id,
+            isInspectionTarget: npc.id === inspectionTarget,
             locationId: npc.locationId,
-            name: contact.identified ? npc.name : 'Unbekannter Kontakt',
-            job: contact.identified ? npc.job : 'patrol',
+            name: contact.identified || npc.id === inspectionTarget ? npc.name : 'Unbekannter Kontakt',
+            job: contact.identified || npc.id === inspectionTarget ? npc.job : 'patrol',
             ...(contact.identified && npc.factionId ? { factionId: npc.factionId } : {}),
             ...(contact.identified && npc.pirateMark ? { pirateMark: npc.pirateMark } : {}),
             position,

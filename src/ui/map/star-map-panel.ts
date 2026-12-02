@@ -205,6 +205,7 @@ function createSelectionUpdater(
     meta.textContent = `STATUS ${status} · DISTANZ ${Math.round(distanceToSelectedNpc(model))} u`;
     travelButton.hidden = true;
     dockButton.hidden = true;
+    attackButton.textContent = selected.isInspectionTarget ? 'ABFANGEN / KONTROLLIEREN' : 'ANGREIFEN';
     attackButton.hidden =
       selected.combatMode !== null || selected.id === model.navigation.pursuitTargetId;
     return true;
