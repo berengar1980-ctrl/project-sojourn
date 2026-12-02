@@ -113,4 +113,8 @@ const snapshotSource = fs.readFileSync(
 );
 assert.equal(typeof runtimeSnapshot, 'function');
 assert(weapons.includes("kind === 'autocannon' ? { visualAim: { ...targetPoint } }"));
-assert(snapshotSource.includes('projectile.visualAim ?? runtimeEnemy(runtime, projectile.owner).position'));
+assert(
+  snapshotSource.includes(
+    'projectile.visualAim ?? runtimeEnemy(runtime, projectile.owner).position'
+  )
+);

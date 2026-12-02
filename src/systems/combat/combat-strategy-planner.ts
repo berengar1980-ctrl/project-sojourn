@@ -4,7 +4,11 @@ import type {
   StrategicCombatSide,
 } from './strategic-combat-types';
 
-import { scoreWeaponPosture, weaponGroup, type WeaponPostureGroup } from './combat-weapon-posture-score';
+import {
+  scoreWeaponPosture,
+  weaponGroup,
+  type WeaponPostureGroup,
+} from './combat-weapon-posture-score';
 import { clearCombatRoute } from './combat-maneuver-state';
 
 const PERIOD = 8;
@@ -100,6 +104,18 @@ function canUseTractorLock(ship: MutableCombatant, enemy: MutableCombatant): boo
   );
 }
 
+function adjustDirectionalScores(plans: ScoredPlan[]): void {
+  // Compare fixed firing directions without charging the common turret battery
+  // for a bow turn. A pure turret versus fixed-gun doctrine keeps its own range value.
+  if (plans.filter(directional).length > 1) {
+    for (let index = 0; index < plans.length; index += 1) {
+      const plan = plans[index]!;
+      if (directional(plan))
+        plans[index] = { ...plan, score: plan.score + (plan.orientationBonus ?? 0) };
+    }
+  }
+}
+
 function candidatePlans(
   ship: MutableCombatant,
   enemy: MutableCombatant,
@@ -144,15 +160,7 @@ function candidatePlans(
     );
     if (plan) plans.push(plan);
   }
-  // Compare fixed firing directions without charging the common turret battery
-  // for a bow turn. A pure turret versus fixed-gun doctrine keeps its own range value.
-  if (plans.filter(directional).length > 1) {
-    for (let index = 0; index < plans.length; index += 1) {
-      const plan = plans[index]!;
-      if (directional(plan))
-        plans[index] = { ...plan, score: plan.score + (plan.orientationBonus ?? 0) };
-    }
-  }
+  adjustDirectionalScores(plans);
   if (canUseTractorLock(ship, enemy)) {
     plans.push({
       kind: 'tractor_lock',
@@ -228,7 +236,8 @@ function selectStablePlan(
 
 function damageLayerChanged(ship: MutableCombatant, enemy: MutableCombatant): boolean {
   const planned = ship.strategy?.targetShielded;
-  return planned !== undefined && planned !== (enemy.shieldHp > 0);
+  const shielded = enemy.shieldHp > 0;
+  return planned !== undefined && planned !== shielded;
 }
 
 function preferredWeaponsStalled(ship: MutableCombatant, elapsed: number): boolean {
@@ -274,7 +283,8 @@ function applySelectedPlan(
   ship.strategy = {
     ...(changed || phaseChanged || stalled ? fresh : selected),
     targetShielded: enemy.shieldHp > 0,
-    postureSince: changed || phaseChanged || stalled ? elapsed : (previous?.postureSince ?? elapsed),
+    postureSince:
+      changed || phaseChanged || stalled ? elapsed : (previous?.postureSince ?? elapsed),
   };
 }
 

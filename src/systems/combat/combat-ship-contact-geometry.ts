@@ -49,13 +49,7 @@ function contactEnvelope(ship: ContactShip, tacticalHull: boolean): OrientedCont
       radiusX: length * 0.5,
       radiusY: length * 0.34,
     };
-  return shipContactEnvelope(
-    ship.position,
-    ship.headingRadians ?? 0,
-    length,
-    shield,
-    shieldActive
-  );
+  return shipContactEnvelope(ship.position, ship.headingRadians ?? 0, length, shield, shieldActive);
 }
 
 /** Physical contact by default; tactical avoidance may request the legacy hull envelope. */

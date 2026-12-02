@@ -240,11 +240,13 @@ let battleSnapshot;
 for (let tick = 0; tick < 500; tick += 1) battleSnapshot = battleService.tick(0.08);
 assert(
   battleSnapshot.attacker.weaponTelemetry[1].shotsFired +
-    battleSnapshot.attacker.weaponTelemetry[2].shotsFired > 0,
+    battleSnapshot.attacker.weaponTelemetry[2].shotsFired >
+    0,
   'mixed patrol actually fires its selected hull-side battery'
 );
 assert(
   battleSnapshot.defender.weaponTelemetry[0].shotsFired +
-    battleSnapshot.defender.weaponTelemetry[5].shotsFired > 0,
+    battleSnapshot.defender.weaponTelemetry[5].shotsFired >
+    0,
   'opposite weapon configuration actually fires its bow hull battery'
 );

@@ -36,7 +36,7 @@ export function drawCombatTractorLink(
   context.strokeStyle = '#c1ffed';
   context.lineWidth = 1.5;
   const spacing = 26;
-  const offset = ((elapsed * 80 * sign) % spacing + spacing) % spacing;
+  const offset = (((elapsed * 80 * sign) % spacing) + spacing) % spacing;
   for (let distance = offset + 5; distance < length - 5; distance += spacing) {
     const x = start.x + dx * distance;
     const y = start.y + dy * distance;

@@ -111,7 +111,8 @@ function recoverCombatRoute(
   blocked: boolean
 ): CombatPoint | undefined {
   beginTrafficLeg(ship, goal, ship.setup.id);
-  if (!blocked && !needsTrafficEscape(ship)) return undefined;
+  // A committed ram already has a failed-charge retry; do not replace its target.
+  if (ship.ramApproach || (!blocked && !needsTrafficEscape(ship))) return undefined;
   noteTrafficProgress(ship, dt, blocked);
   const escape = trafficEscapeWaypoint(ship, obstacles, clearance, bounds, 18);
   if (!escape) return undefined;
@@ -119,6 +120,26 @@ function recoverCombatRoute(
   const dy = escape.y - ship.position.y;
   const length = Math.hypot(dx, dy);
   return length > 0.001 ? { x: dx / length, y: dy / length } : undefined;
+}
+
+function headingForRoute(
+  ship: MutableCombatant,
+  waypoint: CombatPoint,
+  goal: CombatPoint,
+  blocked: boolean
+): CombatPoint | null {
+  // The direct tactical heading stays eligible for normal boost and aiming.
+  if (
+    !blocked &&
+    ship.asteroidRoute?.length === 1 &&
+    waypoint.x === goal.x &&
+    waypoint.y === goal.y
+  )
+    return null;
+  const dx = waypoint.x - ship.position.x;
+  const dy = waypoint.y - ship.position.y;
+  const distance = Math.hypot(dx, dy);
+  return distance > 0.001 ? { x: dx / distance, y: dy / distance } : { x: 0, y: 0 };
 }
 
 /** Combat supplies a tactical goal; the field router owns commitment and revalidation. */
@@ -173,20 +194,9 @@ export function combatRouteHeading(
     clearance,
     bounds,
     deltaSeconds,
-    !waypoint || (blocked && speed < 5)
+    !waypoint
   );
   if (recovery) return recovery;
   if (!waypoint) return { x: 0, y: 0 };
-  // The direct tactical heading stays eligible for normal boost and aiming.
-  if (
-    !blocked &&
-    ship.asteroidRoute?.length === 1 &&
-    waypoint.x === goal.x &&
-    waypoint.y === goal.y
-  )
-    return null;
-  const dx = waypoint.x - ship.position.x;
-  const dy = waypoint.y - ship.position.y;
-  const distance = Math.hypot(dx, dy);
-  return distance > 0.001 ? { x: dx / distance, y: dy / distance } : { x: 0, y: 0 };
+  return headingForRoute(ship, waypoint, goal, blocked);
 }

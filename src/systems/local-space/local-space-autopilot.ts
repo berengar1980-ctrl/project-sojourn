@@ -216,9 +216,7 @@ export function advanceAutopilotRoute(
       trial.position,
       intendedNext,
       deltaSeconds,
-      escape && traffic.solids
-        ? { ...traffic, obstacles: [...traffic.solids(), ...traffic.obstacles] }
-        : traffic
+      recoveryTraffic(traffic, escape)
     )
   ) {
     // Reject the translation, not the turn. Otherwise a ship facing a rock
@@ -350,6 +348,15 @@ function commitFlightPose(ship: LocalShipState, trial: LocalShipState): void {
     lateralThrust: trial.lateralThrust,
     longitudinalThrust: trial.longitudinalThrust,
   });
+}
+
+function recoveryTraffic(
+  traffic: AutopilotTraffic,
+  escape: WorldPoint | null | undefined
+): AutopilotTraffic {
+  return escape && traffic.solids
+    ? { ...traffic, obstacles: [...traffic.solids(), ...traffic.obstacles] }
+    : traffic;
 }
 
 function autopilotTrafficStepClear(

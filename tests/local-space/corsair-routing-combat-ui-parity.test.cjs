@@ -66,12 +66,13 @@ const hazards = {
 assert.equal(evaluateSteeringSafety({ strategy: { focus: 'forward' } }, hazards).canAim, true);
 assert.equal(evaluateSteeringSafety({ strategy: { focus: 'broadside' } }, hazards).canAim, true);
 assert.equal(
-  evaluateSteeringSafety({ strategy: { focus: 'broadside' } }, { ...hazards, waypoint: false }).canAim,
+  evaluateSteeringSafety({ strategy: { focus: 'broadside' } }, { ...hazards, waypoint: false })
+    .canAim,
   false
 );
 assert.equal(
   evaluateSteeringSafety({ strategy: { focus: 'forward' } }, { ...hazards, detour: true }).canAim,
   false
 );
-assert(steering.includes('cover ?? waypoint ?? direction'));
+assert(steering.includes('waypoint ?? cover ?? direction'), 'validated route precedes cover');
 console.log('PASS shared A* corsair routing and campaign/standalone combat overlay parity');

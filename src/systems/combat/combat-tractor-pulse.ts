@@ -24,6 +24,16 @@ export function isTractorLocked(target: MutableCombatant, source: MutableCombata
   );
 }
 
+function tractorPulseRange(ship: MutableCombatant, enemy: MutableCombatant): number {
+  const range = ship.setup.tractorRangeMeters ?? 0;
+  return ship.powerFault === 'total' ||
+    ship.shieldHp > 0 ||
+    ship.subsystems.tractor <= 0 ||
+    enemy.hullHp <= 0
+    ? 0
+    : range;
+}
+
 /** A limited tractor pulse disrupts a nearby target without teleporting it. */
 export function pulseCombatTractor(
   runtime: StrategicCombatRuntime,
@@ -33,10 +43,8 @@ export function pulseCombatTractor(
   dt: number
 ): void {
   ship.tractorPulseCooldown = Math.max(0, (ship.tractorPulseCooldown ?? 0) - dt);
-  // A total reactor brownout also disables active tractor impulses.
-  if (ship.powerFault === 'total') return;
-  const range = ship.setup.tractorRangeMeters ?? 0;
-  if (range <= 0 || ship.shieldHp > 0 || ship.subsystems.tractor <= 0 || enemy.hullHp <= 0) return;
+  const range = tractorPulseRange(ship, enemy);
+  if (range <= 0) return;
   const tether = tetherAxis(ship.position, enemy.position);
   const separation = tether.distance;
   if (separation < 130 || separation > range || (ship.tractorPulseCooldown ?? 0) > 0) return;

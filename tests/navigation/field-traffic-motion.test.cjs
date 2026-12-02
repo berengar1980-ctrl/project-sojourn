@@ -128,11 +128,11 @@ assert(turning.headingRadians > 0, 'a blocked translation must not discard the t
 assert.deepEqual(turning.position, { x: 200, y: 200 });
 let reached = false;
 for (let frame = 0; frame < 500; frame += 1) {
-  const result = advanceAutopilotRoute(turning, turnRoute, 0, 60, 0.1, true, true, 1, {
+  const turnResult = advanceAutopilotRoute(turning, turnRoute, 0, 60, 0.1, true, true, 1, {
     obstacles: [closeRock],
     clearance: 10,
   });
-  if (result.completed) {
+  if (turnResult.completed) {
     reached = true;
     break;
   }

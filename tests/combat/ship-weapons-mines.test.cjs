@@ -94,7 +94,9 @@ const mk1Balance = {
   he_missile: [6, 2, 35],
 };
 for (const [family, expected] of Object.entries(mk1Balance)) {
-  const profile = weapons.find((entry) => entry.tier === 1 && entry.weapon.family === family).weapon;
+  const profile = weapons.find(
+    (entry) => entry.tier === 1 && entry.weapon.family === family
+  ).weapon;
   assert.deepEqual(
     [profile.cooldownSeconds, profile.combatShieldDamage, profile.combatHullDamage],
     expected,
