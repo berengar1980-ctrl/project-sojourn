@@ -1,0 +1,45 @@
+name: Career register exact diagnostics
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feature/career-register-ui'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Produce exact Prettier patch
+        run: |
+          npm run format
+          git diff -- src/app/game-controller-operations.ts src/ui/operations/career-register.ts tests/operations/career-register.test.cjs
+      - name: Verify formatted candidate
+        run: npm run format:check
+      - name: Lint
+        if: always()
+        run: npm run lint
+      - name: TypeScript
+        if: always()
+        run: npm run typecheck
+      - name: Dependencies
+        if: always()
+        run: npm run deps:check
+      - name: Persistence
+        if: always()
+        run: npm run persistence:check
+      - name: Tests
+        if: always()
+        run: npm run test:quick
+      - name: Build
+        if: always()
+        run: npm run build
