@@ -5,6 +5,9 @@ Total output lines: 1772
 
 ## Spielerschiffkatalog (PR #423)
 
+Die experimentelle gemeinsame Zoomgrenze und Beleuchtungsauflösung sind
+reine Darstellung; keine neuen Career-Speicherfelder oder State-Owner.
+
 Die Verfügbarkeit eines Rumpfs ist statische Kataloginformation, kein neuer
 persistenter Zustand. Die acht neuen Spielerrümpfe erhalten stabile IDs; die
 28 regulären NPC-Rümpfe und Spezialrümpfe behalten ihre bisherigen IDs.

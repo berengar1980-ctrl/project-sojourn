@@ -37,8 +37,8 @@ const fitting = [
 const duelDefaults = duel.createDefaultDuelDrafts(['crew-default-1', 'crew-default-2']);
 assert.deepEqual(
   duelDefaults.map((draft) => draft.shipId),
-  ['patrol-60m-variant-04', 'patrol-60m-variant-01'],
-  '1vs1 starts with the screenshot patrol variants'
+  ['patrol-60m-player-01', 'patrol-60m-player-02'],
+  '1vs1 starts with the new player patrol variants'
 );
 assert.deepEqual(
   duelDefaults.map((draft) => draft.weapons),
@@ -124,7 +124,7 @@ for (const ship of ships.getAllShipDefinitions()) {
     assert.equal(loadout.setSlot(ship, 'weapon', slot, fitting[slot]), false);
   }
 }
-assert.equal(ships.getAllShipDefinitions().length, 28, 'all 28 ship variants checked');
+assert.equal(ships.getAllShipDefinitions().length, 36, 'all 36 ship variants checked');
 const freighter = ships.getAllShipDefinitions().find((ship) => ship.role === 'freighter');
 assert.equal(stats.shipHullMaxHp(freighter), 115, 'freighter is sturdier than a patrol vessel');
 assert.equal(
@@ -222,5 +222,5 @@ assert.equal(runtime.thrownAsteroids.length, 1, 'miner/salvager can manipulate r
 assert.equal(runtime.arena.asteroids.length, 0, 'captured industrial projectile leaves world');
 
 console.log(
-  'PASS 28 shared ship-class loadouts, tractor anchor, boarding and industrial-only throws'
+  'PASS 36 shared ship-class loadouts, tractor anchor, boarding and industrial-only throws'
 );
