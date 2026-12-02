@@ -124,6 +124,33 @@ for (let step = 0; step < 300 && !boundaryCombat.getSnapshot().winner; step += 1
 assert(escapedAtBoundary, 'fleeing combatant must escape instead of circling at the arena edge');
 assert.equal(boundaryCombat.getSnapshot().winner, 'defender');
 
+const { resolveCombatAsteroidContacts } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/combat-asteroid-contacts.ts'
+);
+const fixedRock = { id: 'fixed-rock', position: { x: 1000, y: 700 }, radius: 140 };
+const fixedArena = { width: 2200, height: 1400, obstacles: [fixedRock] };
+for (const shieldActive of [true, false]) {
+  const physicalShip = {
+    setup: {
+      id: 'physical-test',
+      shipId: 'patrol-60m-variant-01',
+      nominalLengthMeters: 60,
+      shieldGeometry: setup('physical-test', 'fight').shieldGeometry,
+    },
+    position: { x: 860, y: 700 },
+    velocity: { x: 5, y: 0 },
+    headingRadians: 0,
+    shieldHp: shieldActive ? 90 : 0,
+    shieldMaxHp: 90,
+    hullHp: 100,
+    shieldImpacts: [],
+  };
+  resolveCombatAsteroidContacts(physicalShip, fixedArena);
+  assert(physicalShip.position.x < 800, 'fixed obstacle resolves actual hull or shield overlap');
+  assert(physicalShip.velocity.x <= 0, 'fixed obstacle stops inward physical velocity');
+  assert.deepEqual(fixedRock.position, { x: 1000, y: 700 }, 'fixed geometry never moves');
+}
 const initial = combat.getSnapshot();
 assert.equal(initial.arena.width, 2200);
 assert.equal(initial.attacker.position.x, 500);

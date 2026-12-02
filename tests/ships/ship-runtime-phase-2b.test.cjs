@@ -60,7 +60,13 @@ const baseline = runtime.resolveShipRuntimeSetup(miner);
 assert.equal(baseline.hullMaxHp, 72);
 assert.equal(baseline.shieldMaxHp, 90, 'automation contributes a small Engineering shield bonus');
 assert.equal(baseline.energy.output, 40);
-assert.equal(baseline.energy.baseUsed, 22);
+assert.deepEqual(baseline.installed.tractor, ['tractor1']);
+assert.equal(baseline.energy.baseUsed, 27);
+const withoutTractor = runtime.resolveShipRuntimeSetup(miner, {
+  installed: { ...baseline.installed, tractor: [] },
+});
+assert.equal(withoutTractor.energy.baseUsed, 22, 'only the installed tractor adds five power');
+assert.equal(baseline.energy.baseUsed - withoutTractor.energy.baseUsed, 5);
 assert.equal(baseline.scanAvailable, true);
 assert.equal(baseline.sensorModifier, 1);
 assert.equal(

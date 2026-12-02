@@ -1100,3 +1100,8 @@ beschreibt die überlebenden Körper; entfernte IDs werden nicht erneut
 generiert. Ältere Saves ohne Motion-Liste bleiben lesbar. Keine neue
 Save-Version oder zusätzlicher persistenter Owner. Die erneute
 Save/Load- und Regressionstest-Ausführung bleibt Bestandteil der CI.
+
+F07: Geometry-only arena blockers use temporary immovable contact descriptions
+in the existing contact solver. They own no additional checkpoint data;
+existing arena obstacle IDs and positions remain the source of truth.
+Installed tractor power remains part of the existing component loadout.

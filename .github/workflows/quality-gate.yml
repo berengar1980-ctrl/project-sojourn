@@ -109,6 +109,8 @@ jobs:
             tests/persistence/career-field-world-session.test.cjs \
             tests/persistence/career-local-miner-checkpoint.test.cjs \
             tests/combat/combat-visible-collider.test.cjs \
+            tests/combat/spatial-combat.test.cjs \
+            tests/ships/ship-runtime-phase-2b.test.cjs \
             tests/combat/embedded-combat-world-continuity.test.cjs \
             tests/operations/field-tick-scheduling.test.cjs \
             tests/salvage/salvage-combat-field-return.test.cjs \

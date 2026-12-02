@@ -2126,3 +2126,30 @@ und Survivor-IDs bleiben strikt geprüft. Keine Testgrenze gelockert.
 Die neuen Änderungen und die restlichen Restore-Assertions müssen
 noch durch die CI bestätigt werden. F07 bleibt bis dahin offen.
 Kein Merge, keine historischen Hashes geändert.
+
+### F07 – vollständiges Gate 46825694253, 02.12.2026
+
+Head `9f44ab84`: Prettier, Lint, TypeScript, Dependencies und
+Persistence grün; vollständige Tests 418/420, gezielte Tests 62/62.
+Browser-Build und echter Save/Reload im Run `46825694268` grün.
+Zwei neu sichtbar gewordene Volltest-Fehler konkret korrigiert:
+
+- `spatial-combat.test.cjs:153`: Arena-Blocker ohne asteroidischen
+  Live-Body wurden nur als Navigationshindernis behandelt. Der
+  gemeinsame Shield-/Hull-Kontaktlöser erhält für solche festen
+  Blocker eine flüchtige immovable Kontaktbeschreibung. Bereits
+  vorhandene Body-IDs, entfernte IDs und ship:-Verkehr werden
+  ausgeschlossen, kein zusätzlicher Impuls oder zweiter Integrator.
+  Test für aktiven Schild und Hülle, unveränderte Blockerposition,
+  auswärts gerichtete Geschwindigkeit. Bestehende 500-Step-
+  Simulationsassertion bleibt unverändert.
+- `ship-runtime-phase-2b.test.cjs:63`: F06 erhält das tatsächlich
+  installierte Starter-Traktormodul. Baseline 27 statt 22 Power;
+  Vergleich mit identischem Loadout ohne Traktor prüft weiterhin
+  exakt 22 und fünf zusätzliche Power. Keine Änderung von Energie-
+  formeln oder Komponentenwerten.
+
+Alle F07-spezifischen Regressionen auf 9f44ab84 bestanden.
+Neue Gesamt-CI muss die zwei konkreten Volltest-Fixes bestätigen;
+keine weitere pauschale Paketprüfung oder historischen Hash-Änderung.
+Kein Merge. Anschließend vereinbarter Main-Vergleich.

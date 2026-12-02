@@ -1,4 +1,5 @@
 import { applyShieldHit } from '../shields/shield-service';
+import type { LocalAsteroid } from '../../core/local-space-types';
 import { resolveShieldCollisions } from '../local-space/local-space-collision';
 import { nativeCombatAsteroids, syncCombatAsteroidMotion } from './combat-asteroid-motion';
 import { directionalHullDamage } from './strategic-combat-damage';
@@ -8,12 +9,43 @@ import { getShipDefinition } from '../ships';
 import type { AsteroidImpactClaim } from './field-contact-authority';
 import { shipPhysicalContactGeometry, shipShieldGeometry } from '../../core/ship-contact-geometry';
 
+/** Geometry-only solid blockers have no mobile body. Use the same contact
+ * solver with an immovable mass, not a second obstacle response. Ship IDs
+ * belong to the separate, already claimed ship-pair phase. */
+function fixedArenaBodies(arena: StrategicCombatArenaOptions): LocalAsteroid[] {
+  const nativeIds = new Set((arena.asteroids ?? []).map((body) => body.id));
+  return (arena.obstacles ?? [])
+    .filter(
+      (obstacle) =>
+        !nativeIds.has(obstacle.id) &&
+        !obstacle.id.startsWith('ship:') &&
+        !arena.fieldWorld?.removedIds.has(obstacle.id)
+    )
+    .map((obstacle) => ({
+      id: obstacle.id,
+      kind: 'resource',
+      routeBlocking: true,
+      position: { ...obstacle.position },
+      radius: obstacle.radius,
+      rotation: 0,
+      physics: {
+        mass: 1e30,
+        centerOfMassOffset: { x: 0, y: 0 },
+        velocity: { ...(obstacle.velocity ?? { x: 0, y: 0 }) },
+        angularVelocity: 0,
+        momentOfInertia: 1e30,
+      },
+      deposits: [],
+      scanLevel: 'unscanned',
+    }));
+}
+
 export function resolveCombatAsteroidContacts(
   ship: MutableCombatant,
   arena: StrategicCombatArenaOptions,
   claimImpact?: AsteroidImpactClaim
 ): void {
-  if (!arena.asteroids?.length) return;
+  if (!arena.asteroids?.length && !arena.obstacles?.length) return;
   const geometry = ship.setup.shieldGeometry;
   const definition = getShipDefinition(ship.setup.shipId);
   const shield = geometry ?? (definition ? shipShieldGeometry(definition) : undefined);
@@ -27,7 +59,7 @@ export function resolveCombatAsteroidContacts(
   const hits = resolveShieldCollisions(
     ship,
     ship.velocity,
-    native,
+    [...native, ...fixedArenaBodies(arena)],
     shipPhysicalContactGeometry(length, contactShield, ship.shieldHp > 0),
     shipContactMassProperties(length, shield).mass,
     undefined,
