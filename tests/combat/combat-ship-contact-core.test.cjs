@@ -101,3 +101,22 @@ for (const active of [true, false]) {
     assert.deepEqual(combatBody.velocity, local.velocity);
   }
 }
+
+const shieldFirst = ship(500, 500, 0, 130);
+const shieldSecond = ship(560, 500, Math.PI, -130);
+shieldFirst.shieldHp = 0.1;
+shieldSecond.shieldHp = 0.1;
+const beforeBreak = shipContact(shieldFirst, shieldSecond);
+assert(beforeBreak.distance < beforeBreak.required);
+assert(applyCombatRamImpact({
+  attacker: shieldFirst,
+  defender: shieldSecond,
+  elapsedSeconds: 30,
+  combatLog: [],
+}) > 0);
+assert.equal(shieldFirst.shieldHp, 0);
+assert.equal(shieldSecond.shieldHp, 0);
+assert(shipContact(shieldFirst, shieldSecond).distance > shipContact(shieldFirst, shieldSecond).required);
+assert(resolveCombatantCollision(shieldFirst, shieldSecond, undefined, beforeBreak));
+assert(shieldFirst.velocity.x < 130);
+assert(shieldSecond.velocity.x > -130);

@@ -4,6 +4,19 @@ import { integrateAsteroids } from '../local-space/local-space-physics';
 import { resolveAsteroidCollisions } from '../local-space/local-space-collision';
 import type { CombatVisualAsteroid, StrategicCombatArenaOptions } from './strategic-combat-types';
 
+// A field adapter can attach the original LocalAsteroid instead of making a
+// second physical body. This association is runtime-only and never serialized.
+const fieldBodies = new WeakMap<CombatVisualAsteroid, LocalAsteroid>();
+
+export function bindFieldCombatBody(
+  visual: CombatVisualAsteroid,
+  body: LocalAsteroid
+): CombatVisualAsteroid {
+  if (visual.id !== body.id) throw new Error('Field combat body identity mismatch');
+  fieldBodies.set(visual, body);
+  return visual;
+}
+
 function combatPhysicalBodyRadius(asteroid: CombatVisualAsteroid): number {
   const salvage =
     asteroid.containerVariant ||
@@ -15,6 +28,8 @@ function combatPhysicalBodyRadius(asteroid: CombatVisualAsteroid): number {
 
 export function nativeCombatAsteroids(arena: StrategicCombatArenaOptions): LocalAsteroid[] {
   return (arena.asteroids ?? []).map((asteroid) => {
+    const fieldBody = fieldBodies.get(asteroid);
+    if (fieldBody) return fieldBody;
     const physics = asteroid.physics ?? {
       mass: Math.max(
         1,
@@ -59,6 +74,7 @@ export function syncCombatAsteroidMotion(
   Object.assign(visual.position, body.position);
   Object.assign(visual.velocity, body.physics.velocity);
   Object.assign(visual, { angularVelocity: body.physics.angularVelocity });
+  visual.rotation = body.rotation;
   if (visual.physics) {
     visual.physics.velocity = { ...body.physics.velocity };
     visual.physics.angularVelocity = body.physics.angularVelocity;
@@ -79,7 +95,6 @@ export function advanceCombatAsteroids(arena: StrategicCombatArenaOptions, dt: n
   native.forEach((body, index) => {
     const visual = source[index] as CombatVisualAsteroid;
     syncCombatAsteroidMotion(visual, body, arena);
-    visual.rotation = body.rotation;
     if (visual.rotation3d) {
       visual.rotation3d.x = (visual.rotation3d.x + (visual.spin3d?.x ?? 0) * dt) % (Math.PI * 2);
       visual.rotation3d.y = (visual.rotation3d.y + (visual.spin3d?.y ?? 0) * dt) % (Math.PI * 2);

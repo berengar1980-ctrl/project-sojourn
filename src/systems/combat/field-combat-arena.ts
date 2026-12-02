@@ -7,6 +7,7 @@ import type { SalvageDebris, SalvageField } from '../../core/salvage-types';
 import type { SalvageWreck, SalvageSection } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
 import { combatVisibleContactRadius } from './combat-visible-collider';
+import { bindFieldCombatBody } from './combat-asteroid-motion';
 import type {
   CombatVisualAsteroid,
   StrategicCombatArenaOptions,
@@ -44,7 +45,7 @@ export function miningFieldCombatArena(
     attackerHeadingRadians: instance.ship.headingRadians,
     attackerVelocity: { ...velocity },
     asteroids: [
-      ...instance.asteroids.map((asteroid) => ({
+      ...instance.asteroids.map((asteroid) => bindFieldCombatBody({
         id: asteroid.id,
         kind: asteroid.kind,
         routeBlocking: asteroid.routeBlocking,
@@ -57,7 +58,7 @@ export function miningFieldCombatArena(
           ? { collisionRadius: asteroid.collisionRadius }
           : {}),
         rotation: asteroid.rotation,
-      })),
+      }, asteroid)),
       ...wreckBodies,
     ],
     obstacles: [
@@ -187,7 +188,7 @@ export function salvageFieldCombatArena(field: SalvageField): StrategicCombatAre
   ].map((body) => {
     const local = physics.get(body.id);
     if (!local) return body;
-    return {
+    return bindFieldCombatBody({
       ...body,
       kind: local.kind,
       routeBlocking: local.routeBlocking,
@@ -198,7 +199,7 @@ export function salvageFieldCombatArena(field: SalvageField): StrategicCombatAre
       physics: { ...local.physics, velocity: { ...local.physics.velocity } },
       rotation: local.rotation,
       ...(body.spin3d ? { spin3d: { ...body.spin3d, z: local.physics.angularVelocity } } : {}),
-    };
+    }, local);
   });
   return {
     width: field.width,
@@ -243,6 +244,7 @@ export function syncFieldTrafficImpulses(
   for (const body of bodies) {
     const native = byId.get(body.id);
     if (!native) continue;
+    bindFieldCombatBody(native, body);
     Object.assign(native.position, body.position);
     Object.assign(native.velocity, body.physics.velocity);
     Object.assign(native, { angularVelocity: body.physics.angularVelocity });

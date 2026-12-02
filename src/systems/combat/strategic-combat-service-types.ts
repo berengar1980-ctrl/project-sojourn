@@ -22,6 +22,7 @@ export interface StrategicCombatStatus {
 export interface FleetCombatContacts {
   readonly elapsedSeconds: number;
   isBoarding?(shipId: string): boolean;
+  claimActorTick?(shipId: string): boolean;
   claimRamImpact(firstId: string, secondId: string): boolean;
   claimHullContact(firstId: string, secondId: string): boolean;
   claimAsteroidImpact?(shipId: string, asteroidId: string): boolean;

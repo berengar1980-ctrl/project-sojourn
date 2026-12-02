@@ -1089,3 +1089,14 @@ and scans remain owned by the claim registry. Restore validates identities
 and finite motion, constructs patrol geometry from the seeded field and
 restores live positions before worker creation. Older checkpoints without
 motion retain the existing regeneration fallback; the save version stays 1.
+
+## F05/F07 – Manöverzustand und Feldzuständigkeit, 2026-12-02
+
+Der Manöver-Reset besitzt keine eigenen Zustandsdaten. Die bisherigen
+Combat-Actor-Felder bleiben im vorhandenen Combat-Checkpoint.
+Tick- und Kontaktansprüche, Live-Body-Bindings und Snapshot-Revisionen
+sind flüchtige Laufzeitdaten. Der vorhandene Asteroid-Motion-Checkpoint
+beschreibt die überlebenden Körper; entfernte IDs werden nicht erneut
+generiert. Ältere Saves ohne Motion-Liste bleiben lesbar. Keine neue
+Save-Version oder zusätzlicher persistenter Owner. Die erneute
+Save/Load- und Regressionstest-Ausführung bleibt Bestandteil der CI.

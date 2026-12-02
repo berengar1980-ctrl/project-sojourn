@@ -2,6 +2,7 @@ import { boundedSimulationStep, COMBAT_STEP_SECONDS } from '../../core/simulatio
 import type { FleetCombatContacts } from './strategic-combat-service-types';
 import { claimAsteroidImpactPair, type AsteroidImpactClaim } from './field-contact-authority';
 import { reviewShipContact } from './combat-contact-review';
+import { shipContact } from './combat-ship-contact-geometry';
 import { advanceCombatAsteroids } from './combat-asteroid-motion';
 import { resolveCombatBystanderContacts } from './combat-bystander-contacts';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
@@ -123,16 +124,19 @@ function advanceCombatContacts(
   drivenSide?: StrategicCombatSide,
   contacts?: FleetCombatContacts
 ): void {
+  const contact = shipContact(runtime.attacker, runtime.defender);
   applyCombatRamImpact(runtime, contacts?.claimRamImpact, contacts?.elapsedSeconds);
   reviewShipContact(
     runtime,
     (ship, enemy, side) => reviewAndExecute(runtime, ship, enemy, side),
-    drivenSide
+    drivenSide,
+    contact
   );
   const separated = resolveCombatantCollision(
     runtime.attacker,
     runtime.defender,
-    contacts?.claimHullContact
+    contacts?.claimHullContact,
+    contact
   );
   for (const side of sides) {
     resolveCombatBystanderContacts(
@@ -238,7 +242,11 @@ export function tickStrategicCombat(
   }
   const dt = boundedSimulationStep(deltaSeconds, COMBAT_STEP_SECONDS);
   const driven = drivenSide ? [drivenSide] : duelSides;
-  const { coupled, sides } = boardingDrivers(runtime, driven, contacts?.isBoarding);
+  const boarding = boardingDrivers(runtime, driven, contacts?.isBoarding);
+  const { coupled } = boarding;
+  const sides = boarding.sides.filter(
+    (side) => contacts?.claimActorTick?.(runtimeCombatant(runtime, side).setup.id) !== false
+  );
   if (sides.length === 0) return;
   const claimImpact = stepAsteroidImpactClaim(contacts);
   runtime.elapsedSeconds += dt;

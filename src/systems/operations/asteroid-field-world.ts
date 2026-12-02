@@ -371,6 +371,12 @@ export class AsteroidFieldWorld {
     return field ? salvageFieldPhysicsBodies(field) : [];
   }
 
+  /** Rebuild cached body adapters after the combat owner published new wreck poses. */
+  refreshCombatWreckPhysics(locationId: string): void {
+    const field = this.wreckMotionFields.get(locationId);
+    if (field) invalidateSalvagePhysics(field);
+  }
+
   /** Publish a mining-ship impact back to the recoverable wreck's saved pose. */
   syncCombatWreckContacts(locationId: string): void {
     const field = this.wreckMotionFields.get(locationId);

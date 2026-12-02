@@ -346,6 +346,8 @@ function syncCombatWreckPoses(
     wreck.driftVelocity = { ...body.velocity };
     wreck.rotation = body.rotation;
     if (body.rotation3d) wreck.rotation3d = { ...body.rotation3d };
+    if (wreck.spin3d)
+      Object.assign(wreck.spin3d, { z: body.physics?.angularVelocity ?? body.angularVelocity });
   }
 }
 
@@ -408,6 +410,7 @@ export function advanceControllerFieldWorld(
       const bodies = new Map((fieldCombat.arena.asteroids ?? []).map((body) => [body.id, body]));
       syncMiningCombatField(field.instance.asteroids, bodies);
       syncCombatWreckPoses(field, bodies);
+      fieldWorld.refreshCombatWreckPhysics(field.locationId);
       fieldWorld.reconcileCombatWrecks(
         field.locationId,
         field.combatWrecks.filter((wreck) => bodies.has(wreck.id))

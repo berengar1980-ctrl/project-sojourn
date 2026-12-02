@@ -17,9 +17,10 @@ function combatShipMass(combatant: MutableCombatant): number {
 export function resolveCombatantCollision(
   first: MutableCombatant,
   second: MutableCombatant,
-  claim?: (firstId: string, secondId: string) => boolean
+  claim?: (firstId: string, secondId: string) => boolean,
+  contact = shipContact(first, second)
 ): boolean {
-  const { distance, required, normal } = shipContact(first, second);
+  const { distance, required, normal } = contact;
   if (distance >= required || claim?.(first.setup.id, second.setup.id) === false) return false;
   const overlap = required - distance + SHIP_PAIR_CONTACT_SLOP;
   const firstBody = {

@@ -20,10 +20,10 @@ export function collisionThreat(first: MutableCombatant, second: MutableCombatan
 export function reviewShipContact(
   runtime: StrategicCombatRuntime,
   review: (ship: MutableCombatant, enemy: MutableCombatant, side: StrategicCombatSide) => void,
-  drivenSide?: StrategicCombatSide
+  drivenSide?: StrategicCombatSide,
+  contact = shipContact(runtime.attacker, runtime.defender)
 ): void {
-  // Only real hull contact interrupts the fixed eight-second strategy cadence.
-  const contact = shipContact(runtime.attacker, runtime.defender);
+  // The actual contact at the start of this phase owns the strategy review.
   if (contact.distance > contact.required) return;
   for (const [side, ship, enemy] of [
     ['attacker', runtime.attacker, runtime.defender],

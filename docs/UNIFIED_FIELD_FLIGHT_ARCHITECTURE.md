@@ -2081,3 +2081,27 @@ Actor-Tick-Claims, physische Body-Referenzen an den
 Übergängen, Kontaktsnapshot bei Schildbruch, Tests der
 Live-Owner-Schnittstelle und vollständiger Gate-Nachweis.
 F07 bleibt offen. Kein Merge.
+
+F07-Fortsetzung: konkretes Persistence-Gate-Log
+`143262802743` meldete ausschließlich fehlende Owner-
+Klassifizierung von `combat-maneuver-state.ts`.
+Bestehendes Register und Impact-Review aktualisiert,
+keine Schemaänderung. Feld-Step beansprucht zusätzlich
+Actor-ID, Rammimpuls und Grapple je physischer Phase;
+lokaler Fleet-Frame nutzt dieselben Ansprüche ohne
+Campaign-World. Normale Bewegungs-/Waffenticks filtern
+bereits beanspruchte Actor-IDs. Kontaktgeometrie wird vor
+Ramm-Schaden erfasst, damit ein durch Schaden entladener
+Schild den vorher bereits realen Kontakt nicht verschwinden
+lässt. Die gemeinsame Impulsformel bleibt unverändert.
+Mining-/Salvage-Adapter können originale LocalAsteroid-
+Referenzen binden; der native Combat-Adapter nutzt diese
+statt eines neuen physischen Objekts pro Aufruf. Bindung
+ist transient; nach zivilem Roster-Refresh erfolgt Rebind
+über Live-Owner, Beobachter-Snapshots bleiben kopiert.
+Mining-Wrack-Cache wird nach Pose-/Spin-Übergabe
+invalidiert, damit kein alter Zustand zurückgeschrieben
+wird. Tests für die reale Mining-Body-Identität, Drift,
+Impulsübernahme, einmaligen Tick und Schildbruch-Kontakt.
+Weitere Verifikation der tatsächlichen Übergänge und
+CI-Nachweise erforderlich; F07 noch nicht abgeschlossen.

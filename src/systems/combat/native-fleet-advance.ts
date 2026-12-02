@@ -17,6 +17,9 @@ import {
   claimFieldContact,
   claimAsteroidImpactPair,
   claimFieldAsteroidImpact,
+  claimFieldActorTick,
+  claimFieldRamImpact,
+  claimFieldGrapple,
   fieldCombatActors,
   fieldCombatActor,
   fieldCombatOwnsId,
@@ -94,6 +97,7 @@ function fleetContacts(frame: NativeFleetFrame, escaped: ReadonlySet<string>): F
   const hullContacts = new Set<string>();
   const asteroidImpacts = new Set<string>();
   const grapples = new Set<string>();
+  const actorTicks = new Set<string>();
   const actors = new Map(frame.actors.map((ship) => [ship.setup.id, ship]));
   for (const service of frame.services) {
     const status = service.getStatus();
@@ -105,15 +109,23 @@ function fleetContacts(frame: NativeFleetFrame, escaped: ReadonlySet<string>): F
   return {
     elapsedSeconds: frame.elapsed,
     isBoarding: (id) => frame.boarding.includes(id),
+    claimActorTick(id) {
+      if (world) return claimFieldActorTick(world, id);
+      if (actorTicks.has(id)) return false;
+      actorTicks.add(id);
+      return true;
+    },
     claimHullContact,
     claimAsteroidImpact: (shipId, asteroidId) =>
       world
         ? claimFieldAsteroidImpact(world, shipId, asteroidId)
         : claimAsteroidImpactPair(asteroidImpacts, shipId, asteroidId),
-    claimGrapple: (first, second) => claimPair(grapples, first, second),
+    claimGrapple: (first, second) =>
+      world ? claimFieldGrapple(world, first, second) : claimPair(grapples, first, second),
     claimRamImpact(first, second) {
       const key = pairKey(first, second);
       if (frame.elapsed - (frame.ramContacts.get(key) ?? -Infinity) < 0.9) return false;
+      if (world && !claimFieldRamImpact(world, first, second)) return false;
       frame.ramContacts.set(key, frame.elapsed);
       return true;
     },

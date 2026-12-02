@@ -1,79 +1,23 @@
 {
   "version": 1,
   "modules": {
-    "src/systems/economy/player-resource-transfer.ts": {
-      "mode": "derived",
-      "reason": "Coordinates synchronous transfers between existing player cargo and physical resource owners; no independent checkpoint state."
+    "src/systems/campaigns/career-campaign-world-checkpoint.ts": {
+      "mode": "persisted",
+      "reason": "Validates versioned dynamic campaign world overlay, active foreign system and saved home return position.",
+      "checkpoint": "src/systems/campaigns/career-campaign-world-checkpoint.ts",
+      "test": "tests/persistence/career-campaign-world.test.cjs"
     },
     "src/systems/combat/campaign-combat-hull.ts": {
       "mode": "derived",
       "reason": "Pure hull conversion preserves the native alive/dead boundary in the existing checkpointed NPC state; owns no independent state."
     },
-    "src/systems/npcs/npc-sector-combat-recovery.ts": {
-      "mode": "derived",
-      "reason": "Recovery and drone replacement update the existing checkpointed sector NPC; this module owns no separate state."
-    },
-    "src/systems/combat/strategic-combat-bystander-types.ts": {
-      "mode": "derived",
-      "reason": "Types only: transient field collision inputs to the PvP simulation; no independent saved state."
-    },
-    "src/systems/combat/combat-bystander-contacts.ts": {
-      "mode": "derived",
-      "reason": "Pure physical hull contact solver for transient civilian ships passed into native PvP; stores no checkpoint state."
-    },
-    "src/systems/npcs/npc-local-field-arrivals.ts": {
-      "mode": "derived",
-      "reason": "Admission derives from the current worker poses, shared gate, ship geometry and live field traffic; waiting is already represented by a sector worker without a materialized local pose."
-    },
-    "src/systems/navigation/field-traffic-priority.ts": {
+    "src/systems/combat/career-fleet-encounter.ts": {
       "mode": "transient",
-      "reason": "Per-live-pose traffic priority, progress and committed escape waypoint are reconstructed from the current route after loading; no independent physics state."
+      "reason": "Live campaign fleet membership and witnesses, writes hull to authoritative SectorNpcState; additional encounter members are not currently restored by Career Save."
     },
-    "src/systems/navigation/field-traffic-obstacles.ts": {
-      "mode": "derived",
-      "reason": "Navigation-only ship footprints derived from existing live poses and ship hardpoints; no independent checkpoint state."
-    },
-    "src/systems/navigation/field-route-lifecycle.ts": {
+    "src/systems/combat/career-player-combat-view.ts": {
       "mode": "transient",
-      "reason": "Shared route validation and search retry delay derived from live goals and route state; no independent checkpoint or physics owner."
-    },
-    "src/systems/navigation/field-ship-routing.ts": {
-      "mode": "transient",
-      "reason": "Route waypoints are held on the existing ship routeState; no independent route cache is owned by this module. Persistence follows the owning ship checkpoint."
-    },
-    "src/systems/economy/career-economy-session.ts": {
-      "mode": "persisted",
-      "reason": "Authoritative economic checkpoint composition for markets, resource pools, events, player intel and NPC economic time.",
-      "checkpoint": "src/systems/economy/career-economy-session.ts",
-      "test": "tests/economy/career-economy-session.test.cjs"
-    },
-    "src/systems/economy/career-economy-integrity.ts": {
-      "mode": "derived",
-      "reason": "Pure validation of cross-domain NPC trade links, market observations and player cargo; holds no mutable authority."
-    },
-    "src/systems/persistence/career-npc-economy-session.ts": {
-      "mode": "persisted",
-      "reason": "Composes previously authoritative checkpoint domains into detached trade, economy and NPC session instances.",
-      "checkpoint": "src/systems/persistence/career-npc-economy-session.ts",
-      "test": "tests/persistence/career-npc-economy-session.test.cjs"
-    },
-    "src/systems/persistence/career-commerce-session.ts": {
-      "mode": "persisted",
-      "reason": "Composes previously authoritative checkpoint domains into detached trade, economy and NPC session instances.",
-      "checkpoint": "src/systems/persistence/career-commerce-session.ts",
-      "test": "tests/persistence/career-npc-economy-session.test.cjs"
-    },
-    "src/systems/crew/career-crew-checkpoint.ts": {
-      "mode": "persisted",
-      "reason": "Versioned authoritative crew state including training, equipment and ship station assignments.",
-      "checkpoint": "src/systems/crew/career-crew-checkpoint.ts",
-      "test": "tests/crew/career-crew-checkpoint.test.cjs"
-    },
-    "src/systems/persistence/career-campaign-session.ts": {
-      "mode": "persisted",
-      "reason": "Versioned campaign progress staging preserves applied reward receipts and gates effects until session activation.",
-      "checkpoint": "src/systems/persistence/career-campaign-session.ts",
-      "test": "tests/persistence/career-campaign-session.test.cjs"
+      "reason": "Reorients views over the current live combat actors and their existing services; it owns no independent state or career checkpoint."
     },
     "src/systems/combat/career-strategic-combat-checkpoint.ts": {
       "mode": "persisted",
@@ -81,147 +25,37 @@
       "checkpoint": "src/systems/combat/career-strategic-combat-checkpoint.ts",
       "test": "tests/persistence/career-combat-runtime.test.cjs"
     },
-    "src/systems/persistence/career-session-transaction.ts": {
+    "src/systems/combat/combat-bystander-contacts.ts": {
       "mode": "derived",
-      "reason": "Stateless transaction coordinator that stages all fourteen authorities before a single session pointer swap."
-    },
-    "src/systems/persistence/career-commerce-ship-session.ts": {
-      "mode": "persisted",
-      "reason": "Connects the persisted player ship progression to the shared restored commerce and NPC market authorities.",
-      "checkpoint": "src/systems/persistence/career-commerce-ship-session.ts",
-      "test": "tests/persistence/career-commerce-ship-session.test.cjs"
-    },
-    "src/systems/persistence/career-field-legal-session.ts": {
-      "mode": "persisted",
-      "reason": "Composes authoritative offscreen asteroid field NPC services with depleted ore, claims, law and security patrols.",
-      "checkpoint": "src/systems/persistence/career-field-legal-session.ts",
-      "test": "tests/persistence/career-field-world-session.test.cjs"
-    },
-    "src/systems/salvage/career-salvage-events-checkpoint.ts": {
-      "mode": "persisted",
-      "reason": "Preserves salvage mission reward receipts, spawn schedule, resolved events and deterministic random continuation.",
-      "checkpoint": "src/systems/salvage/career-salvage-events-checkpoint.ts",
-      "test": "tests/persistence/career-salvage-events.test.cjs"
-    },
-    "src/systems/persistence/career-navigation-world-session.ts": {
-      "mode": "persisted",
-      "reason": "Composes saved navigation against the same campaign world overlay revision and remote system identity.",
-      "checkpoint": "src/systems/persistence/career-navigation-world-session.ts",
-      "test": "tests/persistence/career-campaign-world.test.cjs"
-    },
-    "src/systems/campaigns/career-campaign-world-checkpoint.ts": {
-      "mode": "persisted",
-      "reason": "Validates versioned dynamic campaign world overlay, active foreign system and saved home return position.",
-      "checkpoint": "src/systems/campaigns/career-campaign-world-checkpoint.ts",
-      "test": "tests/persistence/career-campaign-world.test.cjs"
-    },
-    "src/systems/operations/career-operations-checkpoint.ts": {
-      "mode": "persisted",
-      "reason": "Captures ongoing blockade and patrol contracts with idempotent costs and paid reward receipts.",
-      "checkpoint": "src/systems/operations/career-operations-checkpoint.ts",
-      "test": "tests/persistence/career-operations-checkpoint.test.cjs"
-    },
-    "src/systems/persistence/career-operations-session.ts": {
-      "mode": "persisted",
-      "reason": "Stages NPC population, patrol, blockade and salvage authorities against shared NPCs and markets.",
-      "checkpoint": "src/systems/persistence/career-operations-session.ts",
-      "test": "tests/persistence/career-full-session.test.cjs"
-    },
-    "src/systems/persistence/career-custody-checkpoint.ts": {
-      "mode": "persisted",
-      "reason": "Preserves prisoner identities and player labor/hauling credits against restored legal warrants.",
-      "checkpoint": "src/systems/persistence/career-custody-checkpoint.ts",
-      "test": "tests/persistence/career-custody-checkpoint.test.cjs"
-    },
-    "src/systems/persistence/career-full-session.ts": {
-      "mode": "persisted",
-      "reason": "Captures and stages all fourteen canonical Career Save authorities and cross-domain references.",
-      "checkpoint": "src/systems/persistence/career-full-session.ts",
-      "test": "tests/persistence/career-full-session.test.cjs"
-    },
-    "src/systems/persistence/career-session-manager.ts": {
-      "mode": "derived",
-      "reason": "Stateless orchestration of versioned browser save storage and atomic session pointer replacement."
-    },
-    "src/systems/persistence/career-player-society.ts": {
-      "mode": "persisted",
-      "reason": "Captures player smuggling investigation, installed hidden holds, trade charter and faction reputation state without replaying costs.",
-      "checkpoint": "src/systems/persistence/career-player-society.ts",
-      "test": "tests/persistence/career-player-society.test.cjs"
-    },
-    "src/systems/combat/strategic-combat-checkpoint-types.ts": {
-      "mode": "derived",
-      "reason": "Static checkpoint and subsystem type declarations only; no mutable state or independently captured data."
-    },
-    "src/systems/salvage/sector-salvage-event-utils.ts": {
-      "mode": "derived",
-      "reason": "Pure deterministic salvage event placement, cloning, random-number generation and result creation; holds no mutable session authority."
-    },
-    "src/systems/combat/star-map-engagement-contract.ts": {
-      "mode": "derived",
-      "reason": "Type-only engagement service contract for wiring restored player combat; it holds no runtime authority."
-    },
-    "src/systems/operations/ship-operation-permissions.ts": {
-      "mode": "derived",
-      "reason": "Pure ship-hull and NPC-job eligibility rules, computed from current ship definitions; no mutable state or checkpoint."
-    },
-    "src/systems/operations/wreck-claim-registry.ts": {
-      "mode": "persisted",
-      "reason": "Authoritative player and NPC wreck claims, expiry and salvage field depletion state persist inside the claims career section.",
-      "checkpoint": "src/systems/persistence/career-operational-registries.ts",
-      "test": "tests/operations/wreck-claim-registry.test.cjs"
-    },
-    "src/systems/ships/ship-developer-test-loadout.ts": {
-      "mode": "derived",
-      "reason": "Stateless developer-only preset that updates the existing authoritative ShipLoadoutService; loadouts are already persisted by the Career ships checkpoint."
-    },
-    "src/systems/combat/field-combat-arena.ts": {
-      "mode": "derived",
-      "reason": "Pure conversion of already generated mining and salvage field bodies to combat snapshots; holds no independent mutable career authority."
+      "reason": "Pure physical hull contact solver for transient civilian ships passed into native PvP; stores no checkpoint state."
     },
     "src/systems/combat/combat-field-spawns.ts": {
       "mode": "derived",
       "reason": "Pure deterministic selection of safe initial PvP positions among existing bodies; no persistent gameplay state."
     },
-    "src/systems/navigation/field-patrol-route.ts": {
+    "src/systems/combat/combat-maneuver-state.ts": {
       "mode": "derived",
-      "reason": "Pure bounded obstacle-visibility path calculation; the resulting patrol waypoint is checkpointed by the drone authority, while geometry is reconstructed from the current field."
+      "reason": "Resets existing combat actor strategy, approach and route fields; owns no state or new checkpoint."
     },
-    "src/systems/operations/security-drone-solid-contact.ts": {
-      "mode": "derived",
-      "reason": "Stateless mass-aware drone contact against current route-blocking rocks and kinematic ship footprints; positions and velocities remain owned by the field, drone and ship authorities."
-    },
-    "src/systems/operations/security-drone-debris-contact.ts": {
-      "mode": "derived",
-      "reason": "Stateless instantaneous contact resolver over current drone and local asteroid state; no independent checkpoint authority."
-    },
-    "src/systems/salvage/combat-destruction-wreck.ts": {
-      "mode": "derived",
-      "reason": "Pure wreck factory mutating an explicitly passed live salvage field; the field owns its spawned wrecks and this module retains no private state."
-    },
-    "src/systems/combat/strategic-combat-service-types.ts": {
+    "src/systems/combat/dynamic-fleet-combat.ts": {
       "mode": "transient",
-      "reason": "Type-only contracts for access to the existing combat owner. This module creates no runtime or save state."
+      "reason": "Shared native PvP/campaign combat coordinator; extra actors and targets currently not included in Career combat checkpoint."
     },
-    "src/systems/combat/strategic-combat-step.ts": {
-      "mode": "transient",
-      "reason": "Shared simulation steps update the existing authoritative combat runtime supplied by its owner. This module retains no independent state."
-    },
-    "src/systems/combat/strategic-combat-runtime-snapshot.ts": {
+    "src/systems/combat/field-combat-arena.ts": {
       "mode": "derived",
-      "reason": "Extracted unchanged canonical in-memory snapshot projection of the existing strategic combat runtime; stores no new authoritative state."
-    },
-    "src/systems/combat/native-fleet-reassignment.ts": {
-      "mode": "transient",
-      "reason": "Per-frame PvP FleetCombat only; selects nearest active battle and redirects a secondary attacker without new actor instances or career persistence."
-    },
-    "src/systems/combat/native-fleet-retarget.ts": {
-      "mode": "transient",
-      "reason": "Guarded PvP Fleet-only survivor retarget of one existing live actor; no save or career world authority."
+      "reason": "Pure conversion of already generated mining and salvage field bodies to combat snapshots; holds no independent mutable career authority."
     },
     "src/systems/combat/field-contact-authority.ts": {
       "mode": "transient",
       "reason": "Field-scoped live actor references, contact pair claims and snapshot revision; reset each engagement step, never serialized."
+    },
+    "src/systems/combat/fleet-conflict-manager.ts": {
+      "mode": "transient",
+      "reason": "Encounter-local observed attacks, pirate groups and security relationships; no independent saved authority."
+    },
+    "src/systems/combat/freight-ambush.ts": {
+      "mode": "transient",
+      "reason": "Uses existing fleet combat actors and arena, no independent saved combat state; career saves remain blocked in combat."
     },
     "src/systems/combat/native-fleet-advance.ts": {
       "mode": "transient",
@@ -231,6 +65,34 @@
       "mode": "transient",
       "reason": "Tracks NPC boarding timers while the current native fleet combat is running. Completed outcomes belong to the existing combatants and wreck systems."
     },
+    "src/systems/combat/native-fleet-engagements.ts": {
+      "mode": "derived",
+      "reason": "Pure projection of current disposable FleetCombat actor drivers into transient display badges and target links; no checkpoint or saved authority."
+    },
+    "src/systems/combat/native-fleet-hostility.ts": {
+      "mode": "derived",
+      "reason": "Pure faction hostility predicates; no mutable state."
+    },
+    "src/systems/combat/native-fleet-join.ts": {
+      "mode": "transient",
+      "reason": "Adds a ship to the current disposable fleet combat using existing live actors; the join adapter owns no saved state."
+    },
+    "src/systems/combat/native-fleet-player-targeting.ts": {
+      "mode": "transient",
+      "reason": "Manages player target changes and temporary hostile links only within the current live fleet battle; no state is checkpointed."
+    },
+    "src/systems/combat/native-fleet-reassignment.ts": {
+      "mode": "transient",
+      "reason": "Per-frame PvP FleetCombat only; selects nearest active battle and redirects a secondary attacker without new actor instances or career persistence."
+    },
+    "src/systems/combat/native-fleet-retarget.ts": {
+      "mode": "transient",
+      "reason": "Guarded PvP Fleet-only survivor retarget of one existing live actor; no save or career world authority."
+    },
+    "src/systems/combat/native-fleet-ship-types.ts": {
+      "mode": "derived",
+      "reason": "Type-only contracts for ship admission to the transient native fleet combat; no runtime or persistence state."
+    },
     "src/systems/combat/native-fleet-wrecks.ts": {
       "mode": "transient",
       "reason": "Creates physical salvage-visual wreck debris solely inside a disposable native PvP fleet arena; no career world or save authority."
@@ -239,25 +101,9 @@
       "mode": "transient",
       "reason": "Disposable PvP test coordinator of original 1vs1 services and one shared arena tick; it holds no career save state or checkpoint authority."
     },
-    "src/systems/combat/native-fleet-engagements.ts": {
+    "src/systems/combat/star-map-engagement-contract.ts": {
       "mode": "derived",
-      "reason": "Pure projection of current disposable FleetCombat actor drivers into transient display badges and target links; no checkpoint or saved authority."
-    },
-    "src/systems/combat/fleet-conflict-manager.ts": {
-      "mode": "transient",
-      "reason": "Encounter-local observed attacks, pirate groups and security relationships; no independent saved authority."
-    },
-    "src/systems/combat/native-fleet-hostility.ts": {
-      "mode": "derived",
-      "reason": "Pure faction hostility predicates; no mutable state."
-    },
-    "src/systems/combat/dynamic-fleet-combat.ts": {
-      "mode": "transient",
-      "reason": "Shared native PvP/campaign combat coordinator; extra actors and targets currently not included in Career combat checkpoint."
-    },
-    "src/systems/combat/career-fleet-encounter.ts": {
-      "mode": "transient",
-      "reason": "Live campaign fleet membership and witnesses, writes hull to authoritative SectorNpcState; additional encounter members are not currently restored by Career Save."
+      "reason": "Type-only engagement service contract for wiring restored player combat; it holds no runtime authority."
     },
     "src/systems/combat/star-map-engagement-fleet-resolution.ts": {
       "mode": "transient",
@@ -271,53 +117,49 @@
       "mode": "derived",
       "reason": "Type-only shared transient engagement runtime contract; no new state or checkpoint owner."
     },
-    "src/systems/ships/security-drone-weapon-loadout.ts": {
-      "mode": "derived",
-      "reason": "Pure shared selection of compatible Mk III security-drone weapons, used by campaign and PvP; carries no saved state."
+    "src/systems/combat/star-map-npc-chases.ts": {
+      "mode": "transient",
+      "reason": "Updates the existing engagement runtime chase map and sector NPC combat movement; creates no independent state or checkpoint owner."
     },
-    "src/systems/salvage/salvage-patrol-geometry.ts": {
+    "src/systems/combat/strategic-combat-bystander-types.ts": {
       "mode": "derived",
-      "reason": "Patrol markers and routing obstacles are computed from the current wreck field and own no independent saved state."
+      "reason": "Types only: transient field collision inputs to the PvP simulation; no independent saved state."
     },
-    "src/systems/local-space/field-debris-contact.ts": {
+    "src/systems/combat/strategic-combat-checkpoint-types.ts": {
       "mode": "derived",
-      "reason": "Stateless shared contact physics for lightweight field debris; authoritative existing asteroid positions and velocities are checkpointed by the field world."
+      "reason": "Static checkpoint and subsystem type declarations only; no mutable state or independently captured data."
     },
-    "src/systems/npcs/npc-local-mining-contacts.ts": {
+    "src/systems/combat/strategic-combat-runtime-snapshot.ts": {
       "mode": "derived",
-      "reason": "Stateless shared miner contact solver operating on already persisted NPC field positions and asteroid state; no independent checkpoint owner."
+      "reason": "Extracted unchanged canonical in-memory snapshot projection of the existing strategic combat runtime; stores no new authoritative state."
     },
-    "src/systems/npcs/npc-local-mining-helpers.ts": {
-      "mode": "derived",
-      "reason": "Derives NPC mining cycle and yield from current ship equipment and crew progress; does not own mining accumulators or checkpoint state."
+    "src/systems/combat/strategic-combat-service-types.ts": {
+      "mode": "transient",
+      "reason": "Type-only contracts for access to the existing combat owner. This module creates no runtime or save state."
     },
-    "src/systems/local-space/local-space-wreck-contacts.ts": {
-      "mode": "derived",
-      "reason": "Stateless adapter to the existing shield collision solver for recoverable combat wrecks; updates already persisted salvage positions and owns no independent state."
+    "src/systems/combat/strategic-combat-step.ts": {
+      "mode": "transient",
+      "reason": "Shared simulation steps update the existing authoritative combat runtime supplied by its owner. This module retains no independent state."
     },
-    "src/systems/local-space/local-space-route-flanks.ts": {
-      "mode": "derived",
-      "reason": "Pure shared route geometry and flank search; waypoint commitment remains on existing ship state and no checkpoint authority is introduced."
+    "src/systems/crew/career-crew-checkpoint.ts": {
+      "mode": "persisted",
+      "reason": "Versioned authoritative crew state including training, equipment and ship station assignments.",
+      "checkpoint": "src/systems/crew/career-crew-checkpoint.ts",
+      "test": "tests/crew/career-crew-checkpoint.test.cjs"
     },
-    "src/systems/local-space/local-space-work-geometry.ts": {
+    "src/systems/economy/career-economy-integrity.ts": {
       "mode": "derived",
-      "reason": "Pure worksite distance, approach-point, and range geometry shared by player and NPC mining and salvage; no independent state or checkpoint."
+      "reason": "Pure validation of cross-domain NPC trade links, market observations and player cargo; holds no mutable authority."
     },
-    "src/systems/local-space/mining-operation-progress.ts": {
-      "mode": "derived",
-      "reason": "Pure shared mining cycle-time and yield rounding; progress remains owned by existing player and NPC mining accumulators."
+    "src/systems/economy/career-economy-session.ts": {
+      "mode": "persisted",
+      "reason": "Authoritative economic checkpoint composition for markets, resource pools, events, player intel and NPC economic time.",
+      "checkpoint": "src/systems/economy/career-economy-session.ts",
+      "test": "tests/economy/career-economy-session.test.cjs"
     },
-    "src/systems/local-space/local-space-wreck-navigation.ts": {
+    "src/systems/economy/npc-economy-checkpoint.ts": {
       "mode": "derived",
-      "reason": "Builds local route planning options from current asteroid and saved wreck physics; the helper holds no independent state or checkpoint."
-    },
-    "src/systems/salvage/salvage-stock-id.ts": {
-      "mode": "derived",
-      "reason": "Deterministically derives stock identifiers from field and wreck identifiers; owns no mutable state or checkpoint."
-    },
-    "src/systems/economy/resource-balance-report.ts": {
-      "mode": "derived",
-      "reason": "Read-only accounting and market diagnostics derived from existing resource pools, markets and cargo; no independent persistence."
+      "reason": "Validates the existing NPC economy checkpoint and identity set without owning or mutating runtime state."
     },
     "src/systems/economy/npc-work-planning.ts": {
       "mode": "derived",
@@ -327,45 +169,73 @@
       "mode": "derived",
       "reason": "Deterministic daily budget transfers operate on the persisted resource pools; the policy owns no independent state."
     },
-    "src/systems/combat/star-map-npc-chases.ts": {
+    "src/systems/economy/player-resource-transfer.ts": {
+      "mode": "derived",
+      "reason": "Coordinates synchronous transfers between existing player cargo and physical resource owners; no independent checkpoint state."
+    },
+    "src/systems/economy/resource-balance-report.ts": {
+      "mode": "derived",
+      "reason": "Read-only accounting and market diagnostics derived from existing resource pools, markets and cargo; no independent persistence."
+    },
+    "src/systems/local-space/field-debris-contact.ts": {
+      "mode": "derived",
+      "reason": "Stateless shared contact physics for lightweight field debris; authoritative existing asteroid positions and velocities are checkpointed by the field world."
+    },
+    "src/systems/local-space/local-space-route-flanks.ts": {
+      "mode": "derived",
+      "reason": "Pure shared route geometry and flank search; waypoint commitment remains on existing ship state and no checkpoint authority is introduced."
+    },
+    "src/systems/local-space/local-space-work-geometry.ts": {
+      "mode": "derived",
+      "reason": "Pure worksite distance, approach-point, and range geometry shared by player and NPC mining and salvage; no independent state or checkpoint."
+    },
+    "src/systems/local-space/local-space-wreck-contacts.ts": {
+      "mode": "derived",
+      "reason": "Stateless adapter to the existing shield collision solver for recoverable combat wrecks; updates already persisted salvage positions and owns no independent state."
+    },
+    "src/systems/local-space/local-space-wreck-navigation.ts": {
+      "mode": "derived",
+      "reason": "Builds local route planning options from current asteroid and saved wreck physics; the helper holds no independent state or checkpoint."
+    },
+    "src/systems/local-space/mining-operation-progress.ts": {
+      "mode": "derived",
+      "reason": "Pure shared mining cycle-time and yield rounding; progress remains owned by existing player and NPC mining accumulators."
+    },
+    "src/systems/navigation/field-patrol-route.ts": {
+      "mode": "derived",
+      "reason": "Pure bounded obstacle-visibility path calculation; the resulting patrol waypoint is checkpointed by the drone authority, while geometry is reconstructed from the current field."
+    },
+    "src/systems/navigation/field-route-lifecycle.ts": {
       "mode": "transient",
-      "reason": "Updates the existing engagement runtime chase map and sector NPC combat movement; creates no independent state or checkpoint owner."
+      "reason": "Shared route validation and search retry delay derived from live goals and route state; no independent checkpoint or physics owner."
     },
-    "src/systems/economy/npc-economy-checkpoint.ts": {
-      "mode": "derived",
-      "reason": "Validates the existing NPC economy checkpoint and identity set without owning or mutating runtime state."
+    "src/systems/navigation/field-ship-routing.ts": {
+      "mode": "transient",
+      "reason": "Route waypoints are held on the existing ship routeState; no independent route cache is owned by this module. Persistence follows the owning ship checkpoint."
     },
-    "src/systems/npcs/npc-local-pirate-geometry.ts": {
+    "src/systems/navigation/field-traffic-obstacles.ts": {
       "mode": "derived",
-      "reason": "Computes local collision and spawn separation using existing traffic poses; owns no independent saved state."
+      "reason": "Navigation-only ship footprints derived from existing live poses and ship hardpoints; no independent checkpoint state."
     },
-    "src/systems/npcs/npc-local-salvage-types.ts": {
-      "mode": "derived",
-      "reason": "Type-only contracts for existing physical salvage worker state and options; the wreck claim registry retains checkpoint ownership."
+    "src/systems/navigation/field-traffic-priority.ts": {
+      "mode": "transient",
+      "reason": "Per-live-pose traffic priority, progress and committed escape waypoint are reconstructed from the current route after loading; no independent physics state."
     },
-    "src/systems/salvage/salvage-local-space-types.ts": {
+    "src/systems/npcs/npc-local-field-arrivals.ts": {
       "mode": "derived",
-      "reason": "Type-only contracts for the existing salvage scene service and runtime options; no separate runtime or checkpoint authority."
+      "reason": "Admission derives from the current worker poses, shared gate, ship geometry and live field traffic; waiting is already represented by a sector worker without a materialized local pose."
     },
-    "src/systems/salvage/salvage-local-motion.ts": {
+    "src/systems/npcs/npc-local-mining-contacts.ts": {
       "mode": "derived",
-      "reason": "Synchronizes the live salvage ship with combat and field motion; pose, work phase and cargo remain owned by existing runtime authorities."
+      "reason": "Stateless shared miner contact solver operating on already persisted NPC field positions and asteroid state; no independent checkpoint owner."
     },
-    "src/systems/salvage/salvage-local-space-snapshot.ts": {
+    "src/systems/npcs/npc-local-mining-helpers.ts": {
       "mode": "derived",
-      "reason": "Builds a read-only salvage scene snapshot from existing live field and service state; owns no independent checkpoint data."
-    },
-    "src/systems/npcs/npc-worker-primitives.ts": {
-      "mode": "derived",
-      "reason": "Shared worker movement and risk selection mutate only the owning worker pose or derive a choice; no independent checkpoint state."
+      "reason": "Derives NPC mining cycle and yield from current ship equipment and crew progress; does not own mining accumulators or checkpoint state."
     },
     "src/systems/npcs/npc-local-physical-pose.ts": {
       "mode": "derived",
       "reason": "Creates and synchronizes views of the existing NPC field pose; it owns no mutable collection or independent checkpoint state."
-    },
-    "src/systems/npcs/npc-local-salvage-contacts.ts": {
-      "mode": "derived",
-      "reason": "Stateless adapter to existing shield and salvage contact solvers; it mutates only positions and velocities owned by current field checkpoints."
     },
     "src/systems/npcs/npc-local-pirate-availability.ts": {
       "mode": "derived",
@@ -375,31 +245,31 @@
       "mode": "derived",
       "reason": "Derives flight performance from existing NPC and drone definitions; owns no mutable runtime or checkpoint state."
     },
-    "src/systems/ships/ship-combat-profile.ts": {
+    "src/systems/npcs/npc-local-pirate-geometry.ts": {
       "mode": "derived",
-      "reason": "Derives combat values from existing ship definitions, installed components, and crew skills; owns no mutable runtime or checkpoint state."
+      "reason": "Computes local collision and spawn separation using existing traffic poses; owns no independent saved state."
     },
-    "src/systems/combat/career-player-combat-view.ts": {
-      "mode": "transient",
-      "reason": "Reorients views over the current live combat actors and their existing services; it owns no independent state or career checkpoint."
-    },
-    "src/systems/combat/native-fleet-join.ts": {
-      "mode": "transient",
-      "reason": "Adds a ship to the current disposable fleet combat using existing live actors; the join adapter owns no saved state."
-    },
-    "src/systems/combat/native-fleet-player-targeting.ts": {
-      "mode": "transient",
-      "reason": "Manages player target changes and temporary hostile links only within the current live fleet battle; no state is checkpointed."
-    },
-    "src/systems/combat/native-fleet-ship-types.ts": {
+    "src/systems/npcs/npc-local-salvage-contacts.ts": {
       "mode": "derived",
-      "reason": "Type-only contracts for ship admission to the transient native fleet combat; no runtime or persistence state."
+      "reason": "Stateless adapter to existing shield and salvage contact solvers; it mutates only positions and velocities owned by current field checkpoints."
     },
-    "src/systems/operations/freight-contract-service.ts": {
+    "src/systems/npcs/npc-local-salvage-types.ts": {
+      "mode": "derived",
+      "reason": "Type-only contracts for existing physical salvage worker state and options; the wreck claim registry retains checkpoint ownership."
+    },
+    "src/systems/npcs/npc-sector-combat-recovery.ts": {
+      "mode": "derived",
+      "reason": "Recovery and drone replacement update the existing checkpointed sector NPC; this module owns no separate state."
+    },
+    "src/systems/npcs/npc-worker-primitives.ts": {
+      "mode": "derived",
+      "reason": "Shared worker movement and risk selection mutate only the owning worker pose or derive a choice; no independent checkpoint state."
+    },
+    "src/systems/operations/career-operations-checkpoint.ts": {
       "mode": "persisted",
-      "reason": "Freight contract identity, cargo tags, daily offers and closed outcome prevent reward and reputation replay.",
-      "checkpoint": "src/systems/operations/freight-contract-checkpoint.ts",
-      "test": "tests/operations/freight-contracts.test.cjs"
+      "reason": "Captures ongoing blockade and patrol contracts with idempotent costs and paid reward receipts.",
+      "checkpoint": "src/systems/operations/career-operations-checkpoint.ts",
+      "test": "tests/persistence/career-operations-checkpoint.test.cjs"
     },
     "src/systems/operations/freight-contract-checkpoint.ts": {
       "mode": "derived",
@@ -409,9 +279,143 @@
       "mode": "derived",
       "reason": "Validates or generates contract data owned by the persisted freight service; no independent mutable state."
     },
-    "src/systems/combat/freight-ambush.ts": {
-      "mode": "transient",
-      "reason": "Uses existing fleet combat actors and arena, no independent saved combat state; career saves remain blocked in combat."
+    "src/systems/operations/freight-contract-service.ts": {
+      "mode": "persisted",
+      "reason": "Freight contract identity, cargo tags, daily offers and closed outcome prevent reward and reputation replay.",
+      "checkpoint": "src/systems/operations/freight-contract-checkpoint.ts",
+      "test": "tests/operations/freight-contracts.test.cjs"
+    },
+    "src/systems/operations/security-drone-debris-contact.ts": {
+      "mode": "derived",
+      "reason": "Stateless instantaneous contact resolver over current drone and local asteroid state; no independent checkpoint authority."
+    },
+    "src/systems/operations/security-drone-solid-contact.ts": {
+      "mode": "derived",
+      "reason": "Stateless mass-aware drone contact against current route-blocking rocks and kinematic ship footprints; positions and velocities remain owned by the field, drone and ship authorities."
+    },
+    "src/systems/operations/ship-operation-permissions.ts": {
+      "mode": "derived",
+      "reason": "Pure ship-hull and NPC-job eligibility rules, computed from current ship definitions; no mutable state or checkpoint."
+    },
+    "src/systems/operations/wreck-claim-registry.ts": {
+      "mode": "persisted",
+      "reason": "Authoritative player and NPC wreck claims, expiry and salvage field depletion state persist inside the claims career section.",
+      "checkpoint": "src/systems/persistence/career-operational-registries.ts",
+      "test": "tests/operations/wreck-claim-registry.test.cjs"
+    },
+    "src/systems/persistence/career-campaign-session.ts": {
+      "mode": "persisted",
+      "reason": "Versioned campaign progress staging preserves applied reward receipts and gates effects until session activation.",
+      "checkpoint": "src/systems/persistence/career-campaign-session.ts",
+      "test": "tests/persistence/career-campaign-session.test.cjs"
+    },
+    "src/systems/persistence/career-commerce-session.ts": {
+      "mode": "persisted",
+      "reason": "Composes previously authoritative checkpoint domains into detached trade, economy and NPC session instances.",
+      "checkpoint": "src/systems/persistence/career-commerce-session.ts",
+      "test": "tests/persistence/career-npc-economy-session.test.cjs"
+    },
+    "src/systems/persistence/career-commerce-ship-session.ts": {
+      "mode": "persisted",
+      "reason": "Connects the persisted player ship progression to the shared restored commerce and NPC market authorities.",
+      "checkpoint": "src/systems/persistence/career-commerce-ship-session.ts",
+      "test": "tests/persistence/career-commerce-ship-session.test.cjs"
+    },
+    "src/systems/persistence/career-custody-checkpoint.ts": {
+      "mode": "persisted",
+      "reason": "Preserves prisoner identities and player labor/hauling credits against restored legal warrants.",
+      "checkpoint": "src/systems/persistence/career-custody-checkpoint.ts",
+      "test": "tests/persistence/career-custody-checkpoint.test.cjs"
+    },
+    "src/systems/persistence/career-field-legal-session.ts": {
+      "mode": "persisted",
+      "reason": "Composes authoritative offscreen asteroid field NPC services with depleted ore, claims, law and security patrols.",
+      "checkpoint": "src/systems/persistence/career-field-legal-session.ts",
+      "test": "tests/persistence/career-field-world-session.test.cjs"
+    },
+    "src/systems/persistence/career-full-session.ts": {
+      "mode": "persisted",
+      "reason": "Captures and stages all fourteen canonical Career Save authorities and cross-domain references.",
+      "checkpoint": "src/systems/persistence/career-full-session.ts",
+      "test": "tests/persistence/career-full-session.test.cjs"
+    },
+    "src/systems/persistence/career-navigation-world-session.ts": {
+      "mode": "persisted",
+      "reason": "Composes saved navigation against the same campaign world overlay revision and remote system identity.",
+      "checkpoint": "src/systems/persistence/career-navigation-world-session.ts",
+      "test": "tests/persistence/career-campaign-world.test.cjs"
+    },
+    "src/systems/persistence/career-npc-economy-session.ts": {
+      "mode": "persisted",
+      "reason": "Composes previously authoritative checkpoint domains into detached trade, economy and NPC session instances.",
+      "checkpoint": "src/systems/persistence/career-npc-economy-session.ts",
+      "test": "tests/persistence/career-npc-economy-session.test.cjs"
+    },
+    "src/systems/persistence/career-operations-session.ts": {
+      "mode": "persisted",
+      "reason": "Stages NPC population, patrol, blockade and salvage authorities against shared NPCs and markets.",
+      "checkpoint": "src/systems/persistence/career-operations-session.ts",
+      "test": "tests/persistence/career-full-session.test.cjs"
+    },
+    "src/systems/persistence/career-player-society.ts": {
+      "mode": "persisted",
+      "reason": "Captures player smuggling investigation, installed hidden holds, trade charter and faction reputation state without replaying costs.",
+      "checkpoint": "src/systems/persistence/career-player-society.ts",
+      "test": "tests/persistence/career-player-society.test.cjs"
+    },
+    "src/systems/persistence/career-session-manager.ts": {
+      "mode": "derived",
+      "reason": "Stateless orchestration of versioned browser save storage and atomic session pointer replacement."
+    },
+    "src/systems/persistence/career-session-transaction.ts": {
+      "mode": "derived",
+      "reason": "Stateless transaction coordinator that stages all fourteen authorities before a single session pointer swap."
+    },
+    "src/systems/salvage/career-salvage-events-checkpoint.ts": {
+      "mode": "persisted",
+      "reason": "Preserves salvage mission reward receipts, spawn schedule, resolved events and deterministic random continuation.",
+      "checkpoint": "src/systems/salvage/career-salvage-events-checkpoint.ts",
+      "test": "tests/persistence/career-salvage-events.test.cjs"
+    },
+    "src/systems/salvage/combat-destruction-wreck.ts": {
+      "mode": "derived",
+      "reason": "Pure wreck factory mutating an explicitly passed live salvage field; the field owns its spawned wrecks and this module retains no private state."
+    },
+    "src/systems/salvage/salvage-local-motion.ts": {
+      "mode": "derived",
+      "reason": "Synchronizes the live salvage ship with combat and field motion; pose, work phase and cargo remain owned by existing runtime authorities."
+    },
+    "src/systems/salvage/salvage-local-space-snapshot.ts": {
+      "mode": "derived",
+      "reason": "Builds a read-only salvage scene snapshot from existing live field and service state; owns no independent checkpoint data."
+    },
+    "src/systems/salvage/salvage-local-space-types.ts": {
+      "mode": "derived",
+      "reason": "Type-only contracts for the existing salvage scene service and runtime options; no separate runtime or checkpoint authority."
+    },
+    "src/systems/salvage/salvage-patrol-geometry.ts": {
+      "mode": "derived",
+      "reason": "Patrol markers and routing obstacles are computed from the current wreck field and own no independent saved state."
+    },
+    "src/systems/salvage/salvage-stock-id.ts": {
+      "mode": "derived",
+      "reason": "Deterministically derives stock identifiers from field and wreck identifiers; owns no mutable state or checkpoint."
+    },
+    "src/systems/salvage/sector-salvage-event-utils.ts": {
+      "mode": "derived",
+      "reason": "Pure deterministic salvage event placement, cloning, random-number generation and result creation; holds no mutable session authority."
+    },
+    "src/systems/ships/security-drone-weapon-loadout.ts": {
+      "mode": "derived",
+      "reason": "Pure shared selection of compatible Mk III security-drone weapons, used by campaign and PvP; carries no saved state."
+    },
+    "src/systems/ships/ship-combat-profile.ts": {
+      "mode": "derived",
+      "reason": "Derives combat values from existing ship definitions, installed components, and crew skills; owns no mutable runtime or checkpoint state."
+    },
+    "src/systems/ships/ship-developer-test-loadout.ts": {
+      "mode": "derived",
+      "reason": "Stateless developer-only preset that updates the existing authoritative ShipLoadoutService; loadouts are already persisted by the Career ships checkpoint."
     }
   }
 }

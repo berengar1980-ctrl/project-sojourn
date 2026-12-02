@@ -200,3 +200,24 @@ resolveCombatAsteroidContacts(unshieldedShip, { asteroids: [unshieldedCombatRock
 assert.deepEqual(unshieldedShip.position, unshieldedLocal.position);
 assert.deepEqual(unshieldedShip.velocity, unshieldedLocal.velocity);
 assert.notDeepEqual(unshieldedLocal.position, { x: 500, y: 500 }, 'hull contact actually occurs');
+
+const motionPath = 'src/systems/combat/combat-asteroid-motion.ts';
+const motion = load(motionPath);
+const fieldAdapter = loadStandaloneTypeScriptModule(root, 'src/systems/combat/field-combat-arena.ts', {
+  [motionPath]: motion,
+});
+const actualRock = rockCopy('live-owner');
+actualRock.position = { x: 800, y: 800 };
+actualRock.physics.velocity = { x: 25, y: -3 };
+const liveArena = fieldAdapter.miningFieldCombatArena(
+  { width: 2000, height: 1600, seed: 33, ship: localShip, asteroids: [actualRock] },
+  localShip.velocity
+);
+assert.strictEqual(motion.nativeCombatAsteroids(liveArena)[0], actualRock);
+motion.advanceCombatAsteroids(liveArena, 0.08);
+assert.deepEqual(actualRock.position, { x: 802, y: 799.76 });
+assert.deepEqual(liveArena.asteroids[0].position, actualRock.position);
+actualRock.physics.velocity = { x: -30, y: 12 };
+fieldAdapter.syncFieldTrafficImpulses([actualRock], liveArena);
+assert.deepEqual(liveArena.asteroids[0].velocity, actualRock.physics.velocity);
+assert.strictEqual(motion.nativeCombatAsteroids(liveArena)[0], actualRock);
