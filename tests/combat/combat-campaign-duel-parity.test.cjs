@@ -210,5 +210,9 @@ assert.equal(profile.hullMaxHp, runtime.hullMaxHp);
 assert.equal(profile.shieldMaxHp, runtime.shieldMaxHp);
 assert.equal(player.tractorRangeMeters, profile.tractorRangeMeters);
 assert.deepEqual(player.power, profile.power);
-assert.equal(player.mines.length, 3, 'installed campaign mine rack is not lost by runtime filtering');
+assert.equal(
+  player.mines.length,
+  3,
+  'installed campaign mine rack is not lost by runtime filtering'
+);
 assert(player.mines.every((mine) => mine.id === 'mine-ion-1'));

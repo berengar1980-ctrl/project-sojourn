@@ -139,7 +139,11 @@ function remoteTheftAndPursuitTest() {
   // Return to the field: no second ore cache or NPC clone.
   s.context.state.mode = 'local-space';
   s.context.state.localSpace = {
-    getSnapshot: () => ({ instance: s.field.instance, laserActive: false, shield: { currentHp: 0 } }),
+    getSnapshot: () => ({
+      instance: s.field.instance,
+      laserActive: false,
+      shield: { currentHp: 0 },
+    }),
   };
   const priorInstance = s.field.instance;
   const remainingOre = s.rock.deposits.reduce((total, d) => total + d.oreRemaining, 0);
@@ -192,7 +196,11 @@ remoteTheftAndPursuitTest();
   const { context, field, location, miner } = createScenario();
   context.state.mode = 'local-space';
   context.state.localSpace = {
-    getSnapshot: () => ({ instance: field.instance, laserActive: false, shield: { currentHp: 100 } }),
+    getSnapshot: () => ({
+      instance: field.instance,
+      laserActive: false,
+      shield: { currentHp: 100 },
+    }),
   };
   const far = { x: 50, y: 50 };
   const drone = {

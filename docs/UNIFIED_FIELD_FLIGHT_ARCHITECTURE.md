@@ -1836,3 +1836,24 @@ Andere bekannte rote Tests: `combat-ram-approach-replay` (F05),
 erneutes pauschales F02/F03-Audit. F06/F08-Korrekturblock integriert,
 CI für die neuen Änderungen steht aus. Keine historischen Replay-
 Hashes geändert, kein Merge. Kein lokaler Checkout verfügbar.
+
+### F06/F08 – Implementierungsabschluss nach CI 46766412561
+
+Head `1dfa2040`, Main-Basis `64211ddb`: reguläres Gate am
+Prettier-Schritt gestoppt (zwei Testdateien). Exakten CI-Formatpatch
+übernommen. Nach Formatierung bestanden Prettier, ESLint, TypeScript,
+Dependency-/Persistence-Gates und alle 43 gezielten Tests. Darunter
+Campaign/Duel-Profilparität, Campaign-Preset-Parität, Beam-/RCS-
+Renderadapter, lokale Darstellung, Mk3-Drohne und World-Law-Integration.
+F02/F03-Regressionsprüfungen ebenfalls grün. Browser-Build und echter
+Save/Reload im Run `46766412605` bestanden. Historische Replay-
+Abweichungen werden wie vereinbart protokolliert, alle funktionalen
+Assertions bleiben aktiv.
+
+F06 und F08: Implementierung abgeschlossen, gezielte Tests bestätigt.
+Keine weiteren pauschalen Paketprüfungen. Nächster Schritt F04; danach
+F05 und F07. Die vier zuletzt konkret offenen Fehler aus dem vollen
+Gate `46761118675` (Ramm-Anlauf, Collider-Radien, zwei Restore-Fälle)
+bleiben zugeordnet. Vollständiges Projektgate auf dem Folgecommit
+noch ausstehend; Gesamtabnahme und Main-Vergleich nach Abschluss
+der Implementierung. Kein Merge.
