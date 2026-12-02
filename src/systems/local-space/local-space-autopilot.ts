@@ -305,10 +305,10 @@ function finishRouteProgress(
 ): RouteAdvanceResult {
   if (traffic) noteTrafficProgress(ship, deltaSeconds, false);
   if (!arrived) return { nextIndex: index, completed: false };
-  if (!finalWaypoint && !escape) return { nextIndex: index + 1, completed: false };
   if (escape) return { nextIndex: index, completed: false };
   const nextIndex = index + 1;
-  if (nextIndex >= route.length && traffic?.manageLeg !== false) endTrafficLeg(ship);
+  if (finalWaypoint && nextIndex >= route.length && traffic?.manageLeg !== false)
+    endTrafficLeg(ship);
   return { nextIndex, completed: nextIndex >= route.length };
 }
 

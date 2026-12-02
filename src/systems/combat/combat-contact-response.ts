@@ -5,7 +5,7 @@ import { shipContactMassProperties } from '../../core/ship-contact-mass';
 import { getShipDefinition } from '../ships';
 import { shipShieldGeometry, SHIP_PAIR_CONTACT_SLOP } from '../../core/ship-contact-geometry';
 
-function combatShipMass(combatant: MutableCombatant): number {
+export function combatShipMass(combatant: MutableCombatant): number {
   const definition = getShipDefinition(combatant.setup.shipId);
   const nominalLength =
     combatant.setup.nominalLengthMeters ?? definition?.nominalLengthMeters ?? 60;

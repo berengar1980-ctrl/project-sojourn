@@ -2167,3 +2167,10 @@ Lokaler Checkout wegen DNS-Fehler nicht verfügbar; CI-Nachweis offen.
 F09 bleibt offen: repositoryweite Aufrufer- und Redundanzprüfung,
 weitere konkrete Konsolidierung und abschließende Codebilanz fehlen.
 Kein Merge.
+
+F09 weiterer Bereinigungsstand: gemeinsame Positionsintegration für Schub
+und Drift mit unveränderter Randreaktion, kanonische Winkelmathematik,
+gemeinsame Initialisierung der physischen Pose (vorzeichenbehaftete
+Spieleranzeige bleibt erhalten), gemeinsame Combat-Kontaktmasse und
+Wiederverwendung der Kontaktgeometrie im Paarlauf. CI ausstehend.
+Die vollständige repositoryweite Bereinigung und finale Abnahme bleiben offen.

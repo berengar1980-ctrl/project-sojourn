@@ -1,30 +1,9 @@
 import type { LocalShipState } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
+import { ensurePhysicalShipVelocity } from '../../core/physical-ship-state';
 
 export function ensureLocalShipPhysicalState(ship: LocalShipState): void {
-  const legacySpeed = Number.isFinite(ship.speed) ? ship.speed : 0;
-  ship.turnRateRadiansPerSecond ??= 0;
-  ship.angularThrust ??= 0;
-  ship.lateralThrust ??= 0;
-  ship.longitudinalThrust ??= 0;
-  if (!ship.velocity) {
-    ship.velocity = {
-      x: Math.cos(ship.headingRadians) * legacySpeed,
-      y: Math.sin(ship.headingRadians) * legacySpeed,
-    };
-  }
-  const descriptor = Object.getOwnPropertyDescriptor(ship, 'speed');
-  if (descriptor?.get) return;
-  Object.defineProperty(ship, 'speed', {
-    configurable: true,
-    enumerable: true,
-    get() {
-      return (
-        Math.cos(this.headingRadians) * this.velocity.x +
-        Math.sin(this.headingRadians) * this.velocity.y
-      );
-    },
-  });
+  ensurePhysicalShipVelocity(ship, true);
 }
 
 export function localShipVelocity(ship: LocalShipState): WorldPoint {

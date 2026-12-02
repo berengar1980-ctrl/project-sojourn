@@ -81,15 +81,19 @@ export function resolveShipShieldCollisions(
       const first = bodies[firstIndex]!;
       const second = bodies[secondIndex]!;
       if (!shouldCollide(first.id, second.id)) continue;
-      const firstCenter = shieldCenter(first);
-      const secondCenter = shieldCenter(second);
+      const firstEnvelope = shieldEnvelope(first);
+      const secondEnvelope = shieldEnvelope(second);
+      const firstCenter = firstEnvelope.center;
+      const secondCenter = secondEnvelope.center;
       const dx = secondCenter.x - firstCenter.x;
       const dy = secondCenter.y - firstCenter.y;
-      const maximum = maximumShieldRadius(first) + maximumShieldRadius(second);
+      const maximum =
+        Math.max(firstEnvelope.radiusX, firstEnvelope.radiusY) +
+        Math.max(secondEnvelope.radiusX, secondEnvelope.radiusY);
       if (!contactCandidate(dx, dy, maximum + 0.000001)) continue;
       const { distance, normal, required, firstRadius } = orientedEnvelopeContact(
-        shieldEnvelope(first),
-        shieldEnvelope(second)
+        firstEnvelope,
+        secondEnvelope
       );
       if (distance >= required) continue;
 

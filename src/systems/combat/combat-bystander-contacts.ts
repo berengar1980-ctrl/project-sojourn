@@ -2,7 +2,7 @@ import { shipContact } from './combat-ship-contact-geometry';
 import { getShipDefinition } from '../ships';
 import { shipShieldGeometry, SHIP_PAIR_CONTACT_SLOP } from '../../core/ship-contact-geometry';
 import { resolveTranslationalPairContact } from '../../core/contact-impulse';
-import { shipContactMassProperties } from '../../core/ship-contact-mass';
+import { combatShipMass } from './combat-contact-response';
 import type { MutableCombatant } from './strategic-combat-types';
 import type {
   FieldBystanderContact,
@@ -16,11 +16,7 @@ function separateBystander(
 ): void {
   const { normal } = contact;
   const overlap = contact.required - contact.distance + SHIP_PAIR_CONTACT_SLOP;
-  const definition = getShipDefinition(ship.setup.shipId);
-  const firstMass = shipContactMassProperties(
-    ship.setup.nominalLengthMeters ?? definition?.nominalLengthMeters ?? 60,
-    ship.setup.shieldGeometry ?? (definition ? shipShieldGeometry(definition) : undefined)
-  ).mass;
+  const firstMass = combatShipMass(ship);
   const secondMass = field?.mass ?? 1e30;
   const secondVelocity = field?.pose.velocity ?? { x: 0, y: 0 };
   const firstBody = {

@@ -1,5 +1,6 @@
 import type { PhysicalShipState } from './physical-ship-state';
 import type { WorldPoint } from './world-types';
+import { clamp, wrapAngle } from './numeric-geometry';
 
 export interface ShipFlightBounds {
   readonly left: number;
@@ -201,17 +202,7 @@ function applyPoweredShipVelocity(
     ship.velocity.y *= command.maxSpeed / speed;
   }
 
-  const nextX = ship.position.x + ship.velocity.x * dt;
-  const nextY = ship.position.y + ship.velocity.y * dt;
-  if (command.bounds) {
-    ship.position.x = clamp(nextX, command.bounds.left, command.bounds.right);
-    ship.position.y = clamp(nextY, command.bounds.top, command.bounds.bottom);
-    if (nextX !== ship.position.x) ship.velocity.x = 0;
-    if (nextY !== ship.position.y) ship.velocity.y = 0;
-    return;
-  }
-  ship.position.x = nextX;
-  ship.position.y = nextY;
+  integrateShipPosition(ship, dt, command.bounds, true);
 }
 
 export interface SteeredShipThrustCommand extends Omit<
@@ -307,7 +298,15 @@ export function advanceShipDrift(
   deltaSeconds: number,
   bounds?: ShipFlightBounds
 ): void {
-  const dt = Math.max(0, deltaSeconds);
+  integrateShipPosition(ship, Math.max(0, deltaSeconds), bounds, false);
+}
+
+function integrateShipPosition(
+  ship: PhysicalShipState,
+  dt: number,
+  bounds: ShipFlightBounds | undefined,
+  stopAtEdge: boolean
+): void {
   const nextX = ship.position.x + ship.velocity.x * dt;
   const nextY = ship.position.y + ship.velocity.y * dt;
   if (!bounds) {
@@ -317,6 +316,10 @@ export function advanceShipDrift(
   }
   ship.position.x = clamp(nextX, bounds.left, bounds.right);
   ship.position.y = clamp(nextY, bounds.top, bounds.bottom);
+  if (stopAtEdge) {
+    if (nextX !== ship.position.x) ship.velocity.x = 0;
+    if (nextY !== ship.position.y) ship.velocity.y = 0;
+  }
 }
 
 export function wrapFlightAngle(angle: number): number {
@@ -329,17 +332,6 @@ export function flightAngleDelta(current: number, target: number): number {
 
 function angleDelta(current: number, target: number): number {
   return wrapAngle(target - current);
-}
-
-function wrapAngle(angle: number): number {
-  let wrapped = angle;
-  while (wrapped > Math.PI) wrapped -= Math.PI * 2;
-  while (wrapped < -Math.PI) wrapped += Math.PI * 2;
-  return wrapped;
-}
-
-function clamp(value: number, minimum: number, maximum: number): number {
-  return Math.max(minimum, Math.min(maximum, value));
 }
 
 export interface ShipBoostState {
