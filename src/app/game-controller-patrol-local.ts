@@ -1,223 +1,201 @@
 import type { SectorNpcState } from '../core/npc-types';
 import type { WorldPoint } from '../core/world-types';
-import type { LocalSpaceService } from '../systems/local-space';
-import { createLocalSpaceService, generateMiningSpace } from '../systems/local-space';
+import { FIELD_EXIT_RADIUS, seededLocalGate } from '../core/local-space-exit';
+import { shipFlightBounds } from '../core/ship-flight-physics';
+import { boundedSimulationStep, LOCAL_PHYSICS_STEP_SECONDS } from '../core/simulation-step';
+import { shipShieldFootprint } from '../core/ship-contact-geometry';
+import { generateMiningSpace } from '../systems/local-space';
 import { planPointRoute } from '../systems/local-space/local-space-navigation';
-import { getShipDefinition, resolveShipCombatMovementStats, resolveShipRuntimeSetup } from '../systems/ships';
-import { PatrolInspectionScan } from '../systems/operations/patrol-inspection-scan';
+import { workSurfaceDistance, workPointFromDirection } from '../systems/local-space/local-space-work-geometry';
+import { createLocalNpcPhysicalPose, localNpcFlightPerformance } from '../systems/npcs/npc-local-physical-pose';
+import { moveFieldShip } from '../systems/navigation/field-ship-routing';
+import { shipTrafficObstacle } from '../systems/navigation/field-traffic-obstacles';
+import { getShipDefinition, resolveShipRuntimeSetup } from '../systems/ships';
 import { scanPlayerPatrolCargo, settlePlayerPatrolCargo } from '../systems/economy/npc-smuggling-inspection';
 import { economyResourceById, isIllegalResource } from '../data/economy/economy-resources';
 import { createLocalSpaceViewModel, type LocalSpaceViewModel } from '../features/local-space/local-space-view-model';
-import { LocalSpaceRenderer } from '../ui/local-space/local-space-renderer';
+import { createMiningLocalSpace } from './game-controller-mining';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 
-export interface PatrolLocalScene {
-  tick(seconds: number): void;
-  destroy(): void;
+interface PatrolContact {
+  readonly npc: SectorNpcState;
+  readonly definition: NonNullable<ReturnType<typeof getShipDefinition>>;
+  readonly pose: ReturnType<typeof createLocalNpcPhysicalPose>;
+  readonly gate: WorldPoint;
+  readonly performance: ReturnType<typeof localNpcFlightPerformance>;
+  readonly range: number;
+  readonly radius: number;
+  readonly skill: number;
+  scanning: boolean;
+  departed: boolean;
+  result: string | null;
+  routeDelay: number;
 }
 
-type Evidence = ReturnType<typeof scanPlayerPatrolCargo>;
+const contacts = new WeakMap<ControllerRuntimeContext, PatrolContact>();
 
-function createFlight(c: ControllerRuntimeContext, npc: SectorNpcState) {
+export function patrolLocalActive(c: ControllerRuntimeContext): boolean {
+  return contacts.has(c);
+}
+
+export function destroyPatrolLocal(c: ControllerRuntimeContext): void {
+  if (!contacts.has(c)) return;
+  c.economy.patrol.cancelInspection();
+  contacts.delete(c);
+}
+
+/** The normal local field, with no rocks, uses the same entry/exit gate and ship setup. */
+export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcState): boolean {
+  const definition = getShipDefinition(npc.shipId);
+  if (!definition || contacts.has(c)) return false;
   const ship = c.state.activeShip;
-  const setup = resolveShipRuntimeSetup(ship, {
-    ...c.crew.runtimeOptions(ship),
-    installed: c.loadouts.get(ship),
-  });
-  const performance = resolveShipCombatMovementStats(ship, setup.installed, setup.stationSkills.piloting);
-  const targetShip = getShipDefinition(npc.shipId);
-  if (!targetShip) return null;
-  const instance = generateMiningSpace('patrol-inspection', 4217, undefined, 'empty');
-  const target = { x: instance.width / 2 + 300, y: instance.height / 2 };
-  instance.ship.position = { x: target.x - 600, y: target.y };
-  const flight = createLocalSpaceService({
-    instance,
-    approachSpeed: performance.combatSpeed,
-    flightPerformance: performance,
-    hardpoints: ship.sprite.hardpoints,
-    nominalLengthMeters: ship.nominalLengthMeters,
-    mining: { enabled: false, cycleSeconds: 1 },
-    systems: {
-      shieldMaxHp: setup.shieldMaxHp,
-      shieldModifier: setup.shieldModifier,
-      hullMaxHp: setup.hullMaxHp,
-      hullCurrentHp: c.shipOperations.snapshot(ship, setup.hullMaxHp).hullHp,
-      scanAvailable: setup.scanAvailable,
-      sensorModifier: setup.sensorModifier,
-      sensorCrewSkill: setup.sensorCrewSkill,
-      reactorOutput: setup.energy.output,
-      reactorContinuousUsed: setup.energy.baseUsed,
-      shieldRegenMultiplier: setup.crewEffects.engineering.shieldRegenMultiplier,
-    },
-  });
-  const clearance = (ship.nominalLengthMeters + targetShip.nominalLengthMeters) / 2 + 45;
-  return { flight, target, targetShip, setup, clearance };
-}
-
-function approach(flight: LocalSpaceService, target: WorldPoint, clearance: number): void {
-  const position = flight.getSnapshot().instance.ship.position;
-  const dx = position.x - target.x;
-  const dy = position.y - target.y;
-  const distance = Math.hypot(dx, dy) || 1;
-  const point = {
-    x: target.x + (dx / distance) * clearance,
-    y: target.y + (dy / distance) * clearance,
+  const runtime = { ...c.crew.runtimeOptions(ship), installed: c.loadouts.get(ship) };
+  const setup = resolveShipRuntimeSetup(ship, runtime);
+  const seed = (Date.now() + ++c.state.visitCounter * 2654435761) >>> 0;
+  const instance = generateMiningSpace('patrol-inspection:' + npc.id, seed, undefined, 'empty');
+  const gate = seededLocalGate(instance.width, instance.height, seed);
+  const spawn = { x: instance.width - gate.x, y: instance.height - gate.y };
+  const heading = Math.atan2(gate.y - spawn.y, gate.x - spawn.x);
+  const performance = localNpcFlightPerformance(npc, 100);
+  const pose = createLocalNpcPhysicalPose(spawn, heading, performance.combatSpeed);
+  const radius = shipShieldFootprint(definition, spawn, heading).radius;
+  const playerRadius = shipShieldFootprint(ship, gate, heading).radius;
+  const contact: PatrolContact = {
+    npc, definition, pose, gate, performance, radius,
+    range: workSurfaceDistance(radius, Math.max(120, playerRadius + 40)),
+    skill: setup.sensorCrewSkill,
+    scanning: false, departed: false, result: null, routeDelay: 0,
   };
-  if (distance <= clearance + 2) return;
-  const route = planPointRoute(flight.getPointRouteOptions(point));
-  flight.startNavigation(point, route.route);
+  contacts.set(c, contact);
+  c.state.localSpaceSeed = seed;
+  c.state.localSpace = createMiningLocalSpace(
+    ship, seed, c.economy.mining, { id: instance.sourceLocationId }, runtime,
+    c.shipOperations.snapshot(ship, setup.hullMaxHp).hullHp,
+    (message) => c.systemLog.write(message),
+    undefined, undefined, instance,
+    { getTrafficObstacles: () => contact.departed ? [] : [shipTrafficObstacle(npc.id, definition, pose)] }
+  );
+  c.state.localNpcMining = null;
+  c.state.selectedNpcId = npc.id;
+  c.navigation.stopPursuit();
+  return true;
 }
 
-function settle(c: ControllerRuntimeContext, npc: SectorNpcState, evidence: Evidence): string {
-  if (
-    c.economy.patrol.inspectionTarget() !== npc.id ||
-    !c.economy.patrol.canInspect(npc.id)
-  )
-    return 'Kontrollauftrag nicht mehr gültig.';
+function inRange(c: ControllerRuntimeContext, contact: PatrolContact): boolean {
+  const position = c.state.localSpace?.getSnapshot().instance.ship.position;
+  return Boolean(position && !contact.departed &&
+    Math.hypot(position.x - contact.pose.position.x, position.y - contact.pose.position.y) <= contact.range);
+}
+
+export function startPatrolLocalScan(c: ControllerRuntimeContext): void {
+  const contact = contacts.get(c);
+  const space = c.state.localSpace;
+  if (!contact || !space || contact.result || contact.scanning ||
+      c.state.selectedNpcId !== contact.npc.id || !space.getSnapshot().scanAvailable ||
+      !inRange(c, contact) || !c.economy.patrol.canInspect(contact.npc.id)) return;
+  space.scanClock.resetShort();
+  contact.scanning = true;
+  contact.routeDelay = 0;
+}
+
+export function cancelPatrolLocalScan(c: ControllerRuntimeContext): void {
+  const contact = contacts.get(c);
+  if (!contact) return;
+  contact.scanning = false;
+  c.state.localSpace?.scanClock.resetShort();
+}
+
+function settle(c: ControllerRuntimeContext, contact: PatrolContact): string {
+  const npc = contact.npc;
+  if (c.economy.patrol.inspectionTarget() !== npc.id || !c.economy.patrol.canInspect(npc.id))
+    return 'KONTROLLAUFTRAG NICHT MEHR GÜLTIG';
+  const evidence = scanPlayerPatrolCargo(npc, contact.skill);
+  const legal = Object.entries(npc.cargo)
+    .filter(([id, quantity]) => quantity > 0 && !isIllegalResource(id))
+    .map(([id, quantity]) => (economyResourceById(id)?.name ?? id) + ': ' + quantity + ' t');
+  const illegal = evidence.map((entry) => 'VERBOTEN · ' +
+    (economyResourceById(entry.id)?.name ?? entry.id) + ': ' + entry.qty + ' t');
   const result = settlePlayerPatrolCargo(npc, evidence, (id, amount) => {
     const pool = c.economy.simulation.pools[id];
     if (pool) pool.recordedLosses += amount;
   });
   const reward = c.economy.patrol.recordInspection(npc.id, result.finePaid);
-  const detail =
-    result.outcome === 'clear'
-      ? 'Keine verbotene Fracht festgestellt.'
-      : result.confiscated + ' t beschlagnahmt · Geldstrafe ' + result.finePaid + ' CR.';
-  const message = detail + ' Prämie: ' + reward + ' CR.';
-  c.systemLog.write('PATROUILLE > ' + npc.name + ' · ' + message);
-  c.navigation.stopPursuit();
-  return message;
+  const detail = result.outcome === 'clear' ? 'KEIN BEFUND' :
+    result.confiscated + ' t BESCHLAGNAHMT · GELDSTRAFE ' + result.finePaid + ' CR';
+  return detail + ' · PRÄMIE ' + reward + ' CR · ' + ([...legal, ...illegal].join(' / ') || 'KEINE FRACHT');
 }
 
-function manifest(npc: SectorNpcState, evidence: Evidence): string {
-  const legal = Object.entries(npc.cargo)
-    .filter(([id, quantity]) => quantity > 0 && !isIllegalResource(id))
-    .map(([id, quantity]) => (economyResourceById(id)?.name ?? id) + ': ' + quantity + ' t');
-  const illegal = evidence.map(
-    (entry) => 'VERBOTEN · ' + (economyResourceById(entry.id)?.name ?? entry.id) + ': ' + entry.qty + ' t'
+/** Keep using the normal point-route planner and autopilot while a scan tracks a moving contact. */
+function followContact(c: ControllerRuntimeContext, contact: PatrolContact, dt: number): void {
+  const space = c.state.localSpace;
+  if (!space) return;
+  contact.routeDelay -= dt;
+  if (contact.routeDelay > 0) return;
+  contact.routeDelay = 0.6;
+  const player = space.getSnapshot().instance.ship.position;
+  const pose = contact.pose;
+  const center = { x: pose.position.x + pose.velocity.x * 0.6, y: pose.position.y + pose.velocity.y * 0.6 };
+  const side = { x: -Math.sin(pose.headingRadians), y: Math.cos(pose.headingRadians) };
+  const sign = (player.x - pose.position.x) * side.x + (player.y - pose.position.y) * side.y >= 0 ? 1 : -1;
+  const point = workPointFromDirection(center, 0, contact.range - 20, { x: side.x * sign, y: side.y * sign });
+  const plan = planPointRoute(space.getPointRouteOptions(point));
+  if (plan.route.length >= 2 && !plan.compromised)
+    space.startNavigation(plan.route[plan.route.length - 1]!, plan.route);
+}
+
+export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): void {
+  const contact = contacts.get(c);
+  const space = c.state.localSpace;
+  if (!contact || !space || contact.departed) return;
+  const dt = boundedSimulationStep(seconds, LOCAL_PHYSICS_STEP_SECONDS);
+  const { instance } = space.getSnapshot();
+  const arrived = moveFieldShip(
+    contact.pose, contact.gate, contact.performance.combatSpeed, dt,
+    [shipTrafficObstacle('player', c.state.activeShip, instance.ship)], contact.radius,
+    contact.performance, shipFlightBounds(instance.width, instance.height), { radius: FIELD_EXIT_RADIUS }
   );
-  return [...legal, ...illegal].join(' · ') || 'Keine Fracht erfasst.';
+  if (arrived || contact.npc.hullHp <= 0 || contact.npc.retiredUntilDay !== undefined) {
+    contact.departed = true;
+    cancelPatrolLocalScan(c);
+    if (!contact.result) {
+      c.economy.patrol.cancelInspection();
+      c.systemLog.write('PATROUILLE > KONTROLLZIEL ENTWISCHT');
+    }
+    return;
+  }
+  if (!contact.scanning) return;
+  followContact(c, contact, dt);
+  if (!space.scanClock.advanceShortTime(dt, inRange(c, contact))) return;
+  contact.result = settle(c, contact);
+  cancelPatrolLocalScan(c);
+  c.systemLog.write('PATROUILLE > ' + contact.npc.name + ' · ' + contact.result);
 }
 
-function createControls(root: HTMLElement, npc: SectorNpcState) {
-  const shell = document.createElement('section');
-  shell.className = 'local-space-shell patrol-local-shell';
-  shell.setAttribute('aria-label', 'Lokale Schiffskontrolle');
-  shell.innerHTML = '<canvas class="local-space-canvas" aria-label="Lokaler Kontrollraum"></canvas><aside class="patrol-local-controls"><h3>KONTROLLAUFTRAG // NAHBEREICH</h3><p data-target></p><p data-status></p><progress max="1" value="0"></progress><p data-manifest></p><button data-approach>BEIDREHEN UND ANNÄHERN</button><button data-scan disabled>NAHBEREICHSSCAN</button><button data-finish disabled>KONTROLLE ABSCHLIESSEN</button><button data-exit>ABBRECHEN / STERNKARTE</button></aside>';
-  const query = <T extends HTMLElement>(selector: string) => shell.querySelector<T>(selector)!;
-  query<HTMLElement>('[data-target]').textContent = npc.name;
-  const previous = [...root.children].filter((child): child is HTMLElement => child instanceof HTMLElement);
-  const priorInert = previous.map((child) => child.inert);
-  previous.forEach((child) => (child.inert = true));
-  root.append(shell);
+export function patrolLocalModel(c: ControllerRuntimeContext): LocalSpaceViewModel | null {
+  const contact = contacts.get(c);
+  const space = c.state.localSpace;
+  if (!contact || !space) return null;
+  const { npc, definition, pose } = contact;
+  const model = createLocalSpaceViewModel(
+    space.getSnapshot(), c.state.activeShip, 'FREIRAUM // SCHIFFSKONTROLLE',
+    contact.departed ? [] : [{
+      id: npc.id, name: npc.name, position: pose.position, headingRadians: pose.headingRadians,
+      speed: pose.speed, turnRateRadiansPerSecond: pose.turnRateRadiansPerSecond,
+      angularThrust: pose.angularThrust, lateralThrust: pose.lateralThrust,
+      longitudinalThrust: pose.longitudinalThrust, phase: 'exiting', targetAsteroidId: null,
+      laserActive: false, nominalLengthMeters: definition.nominalLengthMeters,
+      spriteUrl: definition.sprite.assetUrl, spriteAspectRatio: definition.sprite.widthPx / definition.sprite.heightPx,
+      hardpoints: definition.sprite.hardpoints,
+    }], c.state.selectedNpcId
+  );
   return {
-    shell,
-    canvas: query<HTMLCanvasElement>('canvas'),
-    status: query<HTMLElement>('[data-status]'),
-    progress: query<HTMLProgressElement>('progress'),
-    manifest: query<HTMLElement>('[data-manifest]'),
-    scanButton: query<HTMLButtonElement>('[data-scan]'),
-    finish: query<HTMLButtonElement>('[data-finish]'),
-    exit: query<HTMLButtonElement>('[data-exit]'),
-    approach: query<HTMLButtonElement>('[data-approach]'),
-    restore: () => previous.forEach((child, i) => (child.inert = priorInert[i] ?? false)),
-  };
-}
-
-function patrolView(
-  c: ControllerRuntimeContext,
-  npc: SectorNpcState,
-  world: NonNullable<ReturnType<typeof createFlight>>,
-  scan: PatrolInspectionScan
-): LocalSpaceViewModel {
-  const { flight, target, targetShip } = world;
-  return {
-    ...createLocalSpaceViewModel(flight.getSnapshot(), c.state.activeShip, 'FREIRAUM // KONTROLLE', [{
-      id: npc.id,
-      name: npc.name,
-      position: target,
-      headingRadians: 0,
-      speed: 0,
-      phase: 'scanning',
-      targetAsteroidId: null,
-      laserActive: false,
-      nominalLengthMeters: targetShip.nominalLengthMeters,
-      spriteUrl: targetShip.sprite.assetUrl,
-      spriteAspectRatio: targetShip.sprite.widthPx / targetShip.sprite.heightPx,
-      hardpoints: targetShip.sprite.hardpoints,
-    }], npc.id),
-    freeSpace: true,
-    ...(scan.scanning() && {
-      inspectionScan: { position: target, radius: targetShip.nominalLengthMeters / 2, progress: scan.progress() },
-    }),
-  };
-}
-
-/** Neutral local encounter: the strategic NPC and its actual cargo remain authoritative. */
-export function createPatrolLocalScene(
-  c: ControllerRuntimeContext,
-  npc: SectorNpcState,
-  onExit: () => void
-): PatrolLocalScene | null {
-  const world = createFlight(c, npc);
-  if (!world) return null;
-  const { flight, target, setup, clearance } = world;
-  const scan = new PatrolInspectionScan(clearance + 45);
-  const controls = createControls(c.root, npc);
-  const renderer = new LocalSpaceRenderer(controls.canvas, patrolView(c, npc, world, scan));
-  const observer = new ResizeObserver(() => renderer.resize());
-  observer.observe(controls.canvas);
-  controls.canvas.addEventListener('wheel', (event) => {
-    event.preventDefault();
-    const rect = controls.canvas.getBoundingClientRect();
-    renderer.zoomAt(event.deltaY, event.clientX - rect.left, event.clientY - rect.top);
-  }, { passive: false });
-  let requested = false;
-  let evidence: Evidence | null = null;
-  let settled = false;
-  controls.approach.onclick = () => {
-    requested = true;
-    approach(flight, target, clearance);
-  };
-  controls.scanButton.onclick = () => {
-    if (!requested || evidence || scan.scanning() || !setup.scanAvailable) return;
-    if (Math.hypot(flight.getSnapshot().instance.ship.position.x - target.x, flight.getSnapshot().instance.ship.position.y - target.y) > scan.range) return;
-    scan.start();
-    controls.scanButton.disabled = true;
-  };
-  controls.finish.onclick = () => {
-    if (!evidence || settled) return;
-    settled = true;
-    controls.status.textContent = settle(c, npc, evidence);
-    controls.finish.disabled = true;
-    controls.approach.disabled = true;
-    controls.exit.textContent = 'ZUR STERNKARTE';
-  };
-  controls.exit.onclick = onExit;
-  return {
-    tick(seconds) {
-      flight.tick(seconds);
-      const position = flight.getSnapshot().instance.ship.position;
-      const distance = Math.hypot(position.x - target.x, position.y - target.y);
-      if (!settled) {
-        if (scan.tick(seconds, position, target)) {
-          evidence = scanPlayerPatrolCargo(npc, setup.sensorCrewSkill);
-          controls.manifest.textContent = manifest(npc, evidence);
-          controls.finish.textContent = evidence.length ? 'KONFISZIEREN UND ABRECHNEN' : 'FREIGEBEN UND ABRECHNEN';
-        }
-        controls.progress.value = scan.progress();
-        controls.scanButton.disabled = !requested || distance > scan.range || !setup.scanAvailable || scan.scanning() || evidence !== null;
-        controls.finish.disabled = evidence === null;
-        controls.status.textContent = evidence
-          ? 'Scan vollständig · Frachtprüfung abgeschlossen.'
-          : Math.round(distance) + ' m · Scan ' + Math.round(scan.progress() * 100) + ' %';
-      }
-      renderer.update(patrolView(c, npc, world, scan));
-    },
-    destroy() {
-      observer.disconnect();
-      controls.restore();
-      controls.shell.remove();
+    ...model,
+    miningAvailable: false,
+    shortRangeScanProgress: space.scanClock.shortProgress(contact.scanning),
+    ...(contact.scanning && { scanContact: { position: pose.position, radius: contact.radius } }),
+    contactInspection: {
+      targetId: npc.id, inRange: inRange(c, contact), active: contact.scanning,
+      result: contact.result, departed: contact.departed,
     },
   };
 }

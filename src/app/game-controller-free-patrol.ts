@@ -1,10 +1,8 @@
 import type { SectorNpcState } from '../core/npc-types';
 import { engagementRange } from '../systems/combat/npc-engagement-geometry';
 import { getShipDefinition } from '../systems/ships';
-import { createPatrolLocalScene, type PatrolLocalScene } from './game-controller-patrol-local';
+import { preparePatrolLocal } from './game-controller-patrol-local';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
-
-const localScenes = new WeakMap<ControllerRuntimeContext, PatrolLocalScene>();
 
 function eligible(c: ControllerRuntimeContext, npc: SectorNpcState): boolean {
   return (
@@ -55,21 +53,9 @@ export function interceptPatrolInspection(c: ControllerRuntimeContext, id: strin
   return true;
 }
 
-export function destroyFreePatrol(c: ControllerRuntimeContext): void {
-  localScenes.get(c)?.destroy();
-  localScenes.delete(c);
-}
-
-export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): boolean {
-  const scene = localScenes.get(c);
-  if (!scene) return false;
-  scene.tick(seconds);
-  return true;
-}
-
 /** A neutral inspection uses navigation pursuit, never the combat attack command. */
-export function tickFreePatrol(c: ControllerRuntimeContext): void {
-  if (!active(c) || c.state.mode !== 'star-map' || localScenes.has(c)) return;
+export function tickFreePatrol(c: ControllerRuntimeContext, mountLocal: () => void): void {
+  if (!active(c) || c.state.mode !== 'star-map') return;
   const id = c.economy.patrol.inspectionTarget();
   if (!id) return;
   const npc = c.economy.sectorNpcs.npcs.find((entry) => entry.id === id);
@@ -90,10 +76,5 @@ export function tickFreePatrol(c: ControllerRuntimeContext): void {
   )
     return;
   if (c.economy.smuggling.state.inspection || c.root.querySelector('dialog[open], .legal-demand-overlay')) return;
-  const scene = createPatrolLocalScene(c, npc, () => {
-    destroyFreePatrol(c);
-    c.navigation.stopPursuit();
-    c.economy.patrol.cancelInspection();
-  });
-  if (scene) localScenes.set(c, scene);
+  if (preparePatrolLocal(c, npc)) mountLocal();
 }

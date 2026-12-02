@@ -1,4 +1,5 @@
 import type { SystemLogService } from '../core/system-log-types';
+import { cancelPatrolLocalScan, patrolLocalActive, startPatrolLocalScan } from './game-controller-patrol-local';
 import { controllerLocalModel, createStarMapReturnAction } from './game-controller-models';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import type { WorldPoint } from '../core/world-types';
@@ -151,5 +152,19 @@ export function createControllerLocalActions(
     },
     returnToStarMap: createStarMapReturnAction(context.root, context.systemLog, mountStarMap),
   });
-  return actions;
+  return {
+    ...actions,
+    onNavigate: (target) => {
+      cancelPatrolLocalScan(context);
+      return actions.onNavigate(target);
+    },
+    async onShortRangeScan() {
+      if (patrolLocalActive(context)) startPatrolLocalScan(context);
+      else await actions.onShortRangeScan();
+    },
+    onCancelMining() {
+      cancelPatrolLocalScan(context);
+      actions.onCancelMining();
+    },
+  };
 }

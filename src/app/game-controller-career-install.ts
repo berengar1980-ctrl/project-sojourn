@@ -1,4 +1,5 @@
 import { installFreight } from './game-controller-freight';
+import { patrolLocalActive } from './game-controller-patrol-local';
 import { createSettingsMenu } from '../ui/settings/settings-menu';
 import type { SectorNpcState } from '../core/npc-types';
 import { registerSecurityDroneCombatants } from './game-controller-economy';
@@ -70,7 +71,7 @@ export function saveControllerCareer(context: ControllerRuntimeContext): void {
 /** Remember player-visible mining mutations when returning to orbital scenes. */
 export function rememberMiningField(context: ControllerRuntimeContext): void {
   const field = context.state.localSpace?.getSnapshot().instance;
-  if (field) {
+  if (field && !patrolLocalActive(context)) {
     context.economy.asteroidClaims.rememberField(field.sourceLocationId, field.asteroids);
   }
 }

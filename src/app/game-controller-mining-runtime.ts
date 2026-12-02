@@ -1,6 +1,8 @@
 import type { WorldLocation } from '../core/world-types';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
-import { controllerShipRuntimeOptions } from './game-controller-models';
+import { controllerShipRuntimeOptions, localSeed } from './game-controller-models';
+import { miningLocationById } from './game-controller-local-model';
+import { rememberMiningField } from './game-controller-career-install';
 import { createMiningLocalSpace } from './game-controller-mining';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
 import { resolveShipRuntimeSetup } from '../systems/ships';
@@ -51,4 +53,27 @@ export function ensureMiningCombatWorld(
   );
   // Both map rendering and background NPCs reference the same persistent field.
   state.localNpcMining = field.miners;
+}
+
+export function prepareControllerMining(
+  context: ControllerRuntimeContext,
+  reuseSeed: boolean,
+  preserveField: boolean
+): boolean {
+  const { state } = context;
+  const location = miningLocationById(context.navigation.getSnapshot().currentLocationId);
+  if (!location) return false;
+  if (!preserveField) rememberMiningField(context);
+  if (!reuseSeed || state.localSpaceSeed === 0) {
+    state.localSpaceSeed = context.economy.asteroidClaims.seedFor(location.id, () =>
+      localSeed((state.visitCounter += 1))
+    );
+  }
+  ensureMiningCombatWorld(context, location, preserveField);
+  if (state.selectedClaimTarget?.locationId === location.id)
+    state.localSpace?.selectAsteroid(state.selectedClaimTarget.asteroidId);
+  context.systemLog.write(
+    reuseSeed ? 'TEST > SCHIFFSWECHSEL' : 'LOCAL OPS > ' + location.name.toUpperCase()
+  );
+  return Boolean(state.localSpace);
 }

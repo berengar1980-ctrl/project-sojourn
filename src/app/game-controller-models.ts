@@ -15,6 +15,7 @@ import { createSystemLogService } from '../systems/system-log/system-log-service
 import { runSceneZoomTransition } from '../ui/scene-transition';
 
 import { createControllerStarModel } from './game-controller-star-map';
+import { patrolLocalModel } from './game-controller-patrol-local';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
 import { fieldNpcCombatViews } from './local-npc-combat-contacts';
 import { forecastPlayerFuelRoute, fuelPerTravelUnit } from './game-controller-fuel-forecast';
@@ -196,6 +197,8 @@ function fieldDepartures(context: ControllerRuntimeContext) {
 }
 
 export function controllerLocalModel(context: ControllerRuntimeContext) {
+  const patrol = patrolLocalModel(context);
+  if (patrol) return patrol;
   const model = createControllerLocalModel(
     context.state.localSpace,
     context.state.activeShip,
