@@ -104,6 +104,7 @@ export interface LocalSpaceViewModel {
     readonly active: boolean;
     readonly result: string | null;
     readonly departed: boolean;
+    readonly stage: 'approaching' | 'refused' | 'warning' | 'resisting' | 'stopping' | 'stopped' | 'combat' | 'released';
   };
   readonly selectedAsteroidClaimOwner?: string | null;
   readonly securityDrone?: {

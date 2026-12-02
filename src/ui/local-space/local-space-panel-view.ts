@@ -191,6 +191,32 @@ function showEmptyMiningSelection(
   mineButton.hidden = true;
 }
 
+function renderContactInspection(context: LocalOverlayContext, selectedId: string): void {
+  const { model, controls } = context;
+  const { stopButton, warningButton, shortScanButton, attackButton, meta, oreBar } = controls;
+  const inspection = model.contactInspection;
+  const target = inspection?.targetId === selectedId ? inspection : null;
+  const stage = target?.stage;
+  stopButton.hidden = stage !== 'approaching';
+  warningButton.hidden = stage !== 'refused';
+  shortScanButton.hidden = stage !== 'stopped';
+  shortScanButton.disabled = !target?.inRange || target.active || !model.scanAvailable;
+  attackButton.hidden = Boolean(inspection);
+  if (!target) return;
+  const labels = {
+    approaching: 'KONTROLLZIEL · ANHALTEBEFEHL ERTEILEN',
+    refused: 'ANHALTEBEFEHL IGNORIERT · WARNSCHUSS',
+    warning: 'WARNSCHUSS · REAKTION ABWARTEN',
+    resisting: 'WARNUNG IGNORIERT · ANGRIFF FREIGEGEBEN',
+    stopping: 'ZIEL BREMST AB',
+    stopped: target.inRange ? 'ZIEL STEHT · NAHBEREICHSSCAN' : 'ZIEL STEHT · ANNÄHERN',
+    combat: 'GEFECHT',
+    released: 'KONTROLLE ABGESCHLOSSEN',
+  };
+  if (!model.combat) meta.textContent = target.result ?? labels[target.stage];
+  oreBar.style.width = Math.round((model.shortRangeScanProgress ?? 0) * 100) + '%';
+}
+
 function renderLocalSelection(
   context: LocalOverlayContext,
   eventActive: boolean,
@@ -200,6 +226,8 @@ function renderLocalSelection(
   const { card, name, meta, oreBar, mineButton, shortScanButton, attackButton } = controls;
   const selectedNpc = model.npcShips.find((npc) => npc.isSelected);
   const selected = model.selectedAsteroid;
+  controls.stopButton.hidden = true;
+  controls.warningButton.hidden = true;
   if (selectedNpc) {
     const kind = card.querySelector<HTMLElement>('.local-selection-kind');
     if (kind) kind.textContent = 'SCHIFF';
@@ -214,17 +242,8 @@ function renderLocalSelection(
           ? 'GEFECHT · NEUES ZIEL MIT ANGREIFEN BESTÄTIGEN'
           : 'SCHIFF · ' + selectedNpc.phase.toUpperCase();
     oreBar.style.width = '100%';
-    const inspection = model.contactInspection;
-    const target = inspection?.targetId === selectedNpc.id ? inspection : null;
-    shortScanButton.hidden = !target;
-    shortScanButton.disabled =
-      !target || !target.inRange || target.active || Boolean(target.result) || target.departed || !model.scanAvailable;
-    if (target) {
-      meta.textContent = target.result ?? (target.inRange ? 'KONTROLLZIEL · NAHBEREICH' : 'KONTROLLZIEL · ANNÄHERN');
-      oreBar.style.width = Math.round((model.shortRangeScanProgress ?? 0) * 100) + '%';
-    }
+    renderContactInspection(context, selectedNpc.id);
     mineButton.hidden = true;
-    attackButton.hidden = Boolean(inspection);
     miningResourceSelector.update(model, true, false);
     return;
   }
@@ -317,6 +336,7 @@ export function updateLocalOverlay(context: LocalOverlayContext): void {
     controls.card,
     combatTactics,
     model.combat !== null,
-    !model.contactInspection && model.npcShips.some((npc) => npc.isSelected)
+    (!model.contactInspection || model.contactInspection.stage === 'resisting' || model.combat !== null) &&
+      model.npcShips.some((npc) => npc.isSelected)
   );
 }

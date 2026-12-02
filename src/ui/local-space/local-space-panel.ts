@@ -246,6 +246,8 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
   bindRoutePlanning(mineButton, options.log, systemLog, options.onStartMining, updateOverlay);
   claimButton.addEventListener('click', options.onToggleAsteroidClaim);
   bindShortScanPlanning(shortScanButton, options, systemLog, updateOverlay);
+  controls.stopButton.addEventListener('click', () => options.onOrderStop?.());
+  controls.warningButton.addEventListener('click', () => options.onWarningShot?.());
   bindLongScanButton(longScanButton, () => model, options, systemLog, updateOverlay);
   bindScanDataToggle(scanLabelsButton, (visible) => renderer.setScanLabelsVisible(visible));
   bindAttackSelectedShip(

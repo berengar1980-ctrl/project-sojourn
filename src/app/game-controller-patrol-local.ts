@@ -5,13 +5,22 @@ import { shipFlightBounds } from '../core/ship-flight-physics';
 import { boundedSimulationStep, LOCAL_PHYSICS_STEP_SECONDS } from '../core/simulation-step';
 import { shipShieldFootprint } from '../core/ship-contact-geometry';
 import { generateMiningSpace } from '../systems/local-space';
-import { planPointRoute } from '../systems/local-space/local-space-navigation';
-import { workSurfaceDistance, workPointFromDirection } from '../systems/local-space/local-space-work-geometry';
+import { workSurfaceDistance } from '../systems/local-space/local-space-work-geometry';
+import { advancePositionKeeping } from '../systems/local-space/local-space-station-keeping';
+import { endTrafficLeg, registerTrafficPose } from '../systems/navigation/field-traffic-priority';
+import { fieldTrafficObstacles } from '../systems/navigation/field-traffic-obstacles';
+import { solidFieldRockObstacles } from '../systems/local-space/local-asteroid-footprint';
+import { bindLiveFieldShips, fieldShipContactResolver } from './game-controller-field-traffic';
+import { clearCombatSpawn } from '../systems/combat/combat-field-spawns';
+import { miningFieldCombatArena } from '../systems/combat/field-combat-arena';
+import { createStrategicCombatService, type StrategicCombatService } from '../systems/combat/strategic-combat-service';
+import { npcCombatant } from '../systems/combat/npc-combatant-setup';
+import { controllerPlayerCombatant } from './game-controller-ship-service';
 import { createLocalNpcPhysicalPose, localNpcFlightPerformance } from '../systems/npcs/npc-local-physical-pose';
 import { moveFieldShip } from '../systems/navigation/field-ship-routing';
-import { shipTrafficObstacle } from '../systems/navigation/field-traffic-obstacles';
+
 import { getShipDefinition, resolveShipRuntimeSetup } from '../systems/ships';
-import { scanPlayerPatrolCargo, settlePlayerPatrolCargo } from '../systems/economy/npc-smuggling-inspection';
+import { npcRefusesPatrolStop, scanPlayerPatrolCargo, settlePlayerPatrolCargo } from '../systems/economy/npc-smuggling-inspection';
 import { economyResourceById, isIllegalResource } from '../data/economy/economy-resources';
 import { createLocalSpaceViewModel, type LocalSpaceViewModel } from '../features/local-space/local-space-view-model';
 import { createMiningLocalSpace } from './game-controller-mining';
@@ -29,7 +38,9 @@ interface PatrolContact {
   scanning: boolean;
   departed: boolean;
   result: string | null;
-  routeDelay: number;
+  stage: 'approaching' | 'refused' | 'warning' | 'resisting' | 'stopping' | 'stopped' | 'combat' | 'released';
+  hold: WorldPoint | null;
+  warning: StrategicCombatService | null;
 }
 
 const contacts = new WeakMap<ControllerRuntimeContext, PatrolContact>();
@@ -52,9 +63,11 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
   const runtime = { ...c.crew.runtimeOptions(ship), installed: c.loadouts.get(ship) };
   const setup = resolveShipRuntimeSetup(ship, runtime);
   const seed = (Date.now() + ++c.state.visitCounter * 2654435761) >>> 0;
-  const instance = generateMiningSpace('patrol-inspection:' + npc.id, seed, undefined, 'empty');
+  const density = (['empty', 'sparse', 'standard'] as const)[seed % 3]!;
+  const instance = generateMiningSpace('patrol-inspection:' + npc.id, seed, undefined, density);
   const gate = seededLocalGate(instance.width, instance.height, seed);
-  const spawn = { x: instance.width - gate.x, y: instance.height - gate.y };
+  const arena = miningFieldCombatArena(instance, { x: 0, y: 0 });
+  const spawn = clearCombatSpawn(arena, { x: instance.width - gate.x, y: instance.height - gate.y }, gate);
   const heading = Math.atan2(gate.y - spawn.y, gate.x - spawn.x);
   const performance = localNpcFlightPerformance(npc, 100);
   const pose = createLocalNpcPhysicalPose(spawn, heading, performance.combatSpeed);
@@ -64,7 +77,7 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
     npc, definition, pose, gate, performance, radius,
     range: workSurfaceDistance(radius, Math.max(120, playerRadius + 40)),
     skill: setup.sensorCrewSkill,
-    scanning: false, departed: false, result: null, routeDelay: 0,
+    scanning: false, departed: false, result: null, stage: 'approaching', hold: null, warning: null,
   };
   contacts.set(c, contact);
   c.state.localSpaceSeed = seed;
@@ -73,10 +86,17 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
     c.shipOperations.snapshot(ship, setup.hullMaxHp).hullHp,
     (message) => c.systemLog.write(message),
     undefined, undefined, instance,
-    { getTrafficObstacles: () => contact.departed ? [] : [shipTrafficObstacle(npc.id, definition, pose)] }
+    { getTrafficObstacles: () => fieldTrafficObstacles(instance, 'player') }
   );
+  registerTrafficPose(instance.ship, 'player', false, instance);
+  registerTrafficPose(pose, npc.id, false, instance, true);
+  bindLiveFieldShips(instance, () => [
+    { id: 'player', ship, pose: instance.ship, fixed: false,
+      shieldActive: (c.state.localSpace?.getSnapshot().shield.currentHp ?? 0) > 0, bounds: instance },
+    ...(contact.departed ? [] : [{ id: npc.id, ship: definition, pose, fixed: false, bounds: instance }]),
+  ]);
   c.state.localNpcMining = null;
-  c.state.selectedNpcId = npc.id;
+  c.state.selectedNpcId = null;
   c.navigation.stopPursuit();
   return true;
 }
@@ -90,12 +110,11 @@ function inRange(c: ControllerRuntimeContext, contact: PatrolContact): boolean {
 export function startPatrolLocalScan(c: ControllerRuntimeContext): void {
   const contact = contacts.get(c);
   const space = c.state.localSpace;
-  if (!contact || !space || contact.result || contact.scanning ||
+  if (!contact || !space || contact.stage !== 'stopped' || contact.result || contact.scanning ||
       c.state.selectedNpcId !== contact.npc.id || !space.getSnapshot().scanAvailable ||
       !inRange(c, contact) || !c.economy.patrol.canInspect(contact.npc.id)) return;
   space.scanClock.resetShort();
   contact.scanning = true;
-  contact.routeDelay = 0;
 }
 
 export function cancelPatrolLocalScan(c: ControllerRuntimeContext): void {
@@ -125,22 +144,82 @@ function settle(c: ControllerRuntimeContext, contact: PatrolContact): string {
   return detail + ' · PRÄMIE ' + reward + ' CR · ' + ([...legal, ...illegal].join(' / ') || 'KEINE FRACHT');
 }
 
-/** Keep using the normal point-route planner and autopilot while a scan tracks a moving contact. */
-function followContact(c: ControllerRuntimeContext, contact: PatrolContact, dt: number): void {
+function requestStop(c: ControllerRuntimeContext, contact: PatrolContact, warned: boolean): void {
+  if (npcRefusesPatrolStop(contact.npc)) {
+    contact.stage = warned ? 'resisting' : 'refused';
+    c.systemLog.write('FUNK > ' + contact.npc.name + ' · ANHALTEBEFEHL IGNORIERT');
+    return;
+  }
+  contact.stage = 'stopping';
+  contact.hold = { ...contact.pose.position };
+  endTrafficLeg(contact.pose);
+  c.systemLog.write('FUNK > ' + contact.npc.name + ' · BESTÄTIGT · BREMSE AB');
+}
+
+function selectedContact(c: ControllerRuntimeContext): PatrolContact | null {
+  const contact = contacts.get(c);
+  return contact && !contact.departed && !contact.result &&
+    c.state.selectedNpcId === contact.npc.id &&
+    c.economy.patrol.inspectionTarget() === contact.npc.id &&
+    c.economy.patrol.snapshot().mandate ? contact : null;
+}
+
+export function orderPatrolStop(c: ControllerRuntimeContext): void {
+  const contact = selectedContact(c);
+  if (contact?.stage === 'approaching') requestStop(c, contact, false);
+}
+
+export function patrolCombatTarget(c: ControllerRuntimeContext, id: string) {
+  const contact = selectedContact(c);
+  return contact?.npc.id === id && contact.stage === 'resisting' ? contact.pose : null;
+}
+
+export function firePatrolWarning(c: ControllerRuntimeContext): void {
+  const contact = selectedContact(c);
   const space = c.state.localSpace;
-  if (!space) return;
-  contact.routeDelay -= dt;
-  if (contact.routeDelay > 0) return;
-  contact.routeDelay = 0.6;
-  const player = space.getSnapshot().instance.ship.position;
-  const pose = contact.pose;
-  const center = { x: pose.position.x + pose.velocity.x * 0.6, y: pose.position.y + pose.velocity.y * 0.6 };
-  const side = { x: -Math.sin(pose.headingRadians), y: Math.cos(pose.headingRadians) };
-  const sign = (player.x - pose.position.x) * side.x + (player.y - pose.position.y) * side.y >= 0 ? 1 : -1;
-  const point = workPointFromDirection(center, 0, contact.range - 20, { x: side.x * sign, y: side.y * sign });
-  const plan = planPointRoute(space.getPointRouteOptions(point));
-  if (plan.route.length >= 2 && !plan.compromised)
-    space.startNavigation(plan.route[plan.route.length - 1]!, plan.route);
+  if (!contact || !space || contact.stage !== 'refused') return;
+  const defender = npcCombatant(contact.npc);
+  if (!defender) return;
+  const arena = miningFieldCombatArena(space.getSnapshot().instance, space.getShipWorldVelocity());
+  const warning = createStrategicCombatService(
+    controllerPlayerCombatant(c.state, c.crew, c.loadouts, c.shipOperations),
+    defender, space.getSnapshot().instance.seed,
+    { ...arena, defenderPosition: contact.pose.position, defenderHeadingRadians: contact.pose.headingRadians,
+      defenderVelocity: contact.pose.velocity, exitPoint: contact.gate }
+  );
+  if (!warning.fireWarningShot?.('attacker')) {
+    c.systemLog.write('WAFFEN > WARNSCHUSS NICHT MÖGLICH · REICHWEITE, FEUERWINKEL UND WAFFE PRÜFEN');
+    return;
+  }
+  contact.warning = warning;
+  contact.stage = 'warning';
+  c.systemLog.write('WAFFEN > WARNSCHUSS ABGEGEBEN');
+}
+
+function advanceWarning(c: ControllerRuntimeContext, contact: PatrolContact, dt: number): void {
+  const warning = contact.warning;
+  if (!warning) return;
+  warning.advanceWarningShot?.(dt);
+  const frame = warning.getSnapshot();
+  if (frame.elapsedSeconds < 2 || frame.projectiles.length || frame.beams.length) return;
+  contact.warning = null;
+  requestStop(c, contact, true);
+}
+
+function advanceContact(c: ControllerRuntimeContext, contact: PatrolContact, dt: number): boolean {
+  const space = c.state.localSpace!;
+  const { instance } = space.getSnapshot();
+  const bounds = shipFlightBounds(instance.width, instance.height);
+  if (contact.hold) {
+    advancePositionKeeping(contact.pose, contact.hold, dt, contact.performance, 2, 1, bounds);
+    if (contact.stage === 'stopping' && contact.pose.speed <= 1) contact.stage = 'stopped';
+    return false;
+  }
+  return moveFieldShip(
+    contact.pose, contact.gate, contact.performance.combatSpeed, dt,
+    [...solidFieldRockObstacles(instance.asteroids), ...fieldTrafficObstacles(instance, contact.npc.id)],
+    contact.radius, contact.performance, bounds, { radius: FIELD_EXIT_RADIUS }
+  );
 }
 
 export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): void {
@@ -148,12 +227,8 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
   const space = c.state.localSpace;
   if (!contact || !space || contact.departed) return;
   const dt = boundedSimulationStep(seconds, LOCAL_PHYSICS_STEP_SECONDS);
-  const { instance } = space.getSnapshot();
-  const arrived = moveFieldShip(
-    contact.pose, contact.gate, contact.performance.combatSpeed, dt,
-    [shipTrafficObstacle('player', c.state.activeShip, instance.ship)], contact.radius,
-    contact.performance, shipFlightBounds(instance.width, instance.height), { radius: FIELD_EXIT_RADIUS }
-  );
+  const arrived = advanceContact(c, contact, dt);
+  fieldShipContactResolver(space.getSnapshot().instance, 'player')?.();
   if (arrived || contact.npc.hullHp <= 0 || contact.npc.retiredUntilDay !== undefined) {
     contact.departed = true;
     cancelPatrolLocalScan(c);
@@ -163,12 +238,34 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
     }
     return;
   }
+  advanceWarning(c, contact, dt);
   if (!contact.scanning) return;
-  followContact(c, contact, dt);
   if (!space.scanClock.advanceShortTime(dt, inRange(c, contact))) return;
   contact.result = settle(c, contact);
+  contact.stage = 'released';
+  contact.hold = null;
   cancelPatrolLocalScan(c);
   c.systemLog.write('PATROUILLE > ' + contact.npc.name + ' · ' + contact.result);
+}
+
+export function markPatrolCombatStarted(c: ControllerRuntimeContext, id: string): void {
+  const contact = contacts.get(c);
+  if (contact?.npc.id === id) contact.stage = 'combat';
+}
+
+export function resolvePatrolCombat(c: ControllerRuntimeContext, snapshot: import('../systems/combat/strategic-combat-types').StrategicCombatSnapshot): boolean {
+  const contact = contacts.get(c);
+  if (!contact || contact.npc.id !== snapshot.defender.id) return false;
+  if (snapshot.defender.hullHp <= 0 && snapshot.attacker.hullHp > 0) {
+    const reward = c.economy.patrol.recordInspection(contact.npc.id, 0);
+    contact.result = 'KONTROLLWIDERSTAND BEENDET · ZIEL ZERSTÖRT · PRÄMIE ' + reward + ' CR';
+  } else {
+    contact.result = 'KONTROLLAUFTRAG BEENDET · ZIEL NICHT KONTROLLIERT';
+    c.economy.patrol.cancelInspection();
+  }
+  contact.departed = true;
+  c.systemLog.write('PATROUILLE > ' + contact.result);
+  return true;
 }
 
 export function patrolLocalModel(c: ControllerRuntimeContext): LocalSpaceViewModel | null {
@@ -186,16 +283,19 @@ export function patrolLocalModel(c: ControllerRuntimeContext): LocalSpaceViewMod
       laserActive: false, nominalLengthMeters: definition.nominalLengthMeters,
       spriteUrl: definition.sprite.assetUrl, spriteAspectRatio: definition.sprite.widthPx / definition.sprite.heightPx,
       hardpoints: definition.sprite.hardpoints,
-    }], c.state.selectedNpcId
+    }], c.state.selectedNpcId,
+    c.state.embeddedCombat === 'local-space' ? c.engagements.activePlayerCombat()?.getSnapshot() ?? null : null
   );
   return {
     ...model,
     miningAvailable: false,
+    fleet: c.engagements.activePlayerFleet?.()?.getSnapshot() ?? null,
+    npcCombats: contact.warning ? [contact.warning.getSnapshot()] : [],
     shortRangeScanProgress: space.scanClock.shortProgress(contact.scanning),
     ...(contact.scanning && { scanContact: { position: pose.position, radius: contact.radius } }),
     contactInspection: {
       targetId: npc.id, inRange: inRange(c, contact), active: contact.scanning,
-      result: contact.result, departed: contact.departed,
+      result: contact.result, departed: contact.departed, stage: contact.stage,
     },
   };
 }
