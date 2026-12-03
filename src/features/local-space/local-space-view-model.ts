@@ -57,6 +57,7 @@ export interface LocalCargoResourceView {
 }
 
 export interface LocalNpcShipView extends Partial<ManeuveringShipControls> {
+  readonly shieldImpacts?: readonly ShieldImpactEffect[];
   readonly pirateMark?: 'broken-spear' | 'black-tide';
   readonly id: string;
   readonly name: string;

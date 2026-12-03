@@ -21,6 +21,7 @@ export interface LocalSpaceService {
   getShortRangeScanRouteOptions(): RoutePlanningOptions | null;
   getPointRouteOptions(target: WorldPoint): PointRoutePlanningOptions;
   startLongRangeScan(sensorModifier?: number, crewSkill?: number): LocalSpaceSnapshot;
+  cancelNavigation(): LocalSpaceSnapshot;
   startNavigation(target: WorldPoint, route: readonly WorldPoint[]): LocalSpaceSnapshot;
   startMining(route: readonly WorldPoint[]): LocalSpaceSnapshot;
   startShortRangeScan(route: readonly WorldPoint[]): LocalSpaceSnapshot;

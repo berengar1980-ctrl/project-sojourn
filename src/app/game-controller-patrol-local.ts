@@ -101,7 +101,7 @@ export async function startPatrolLocalScan(c: ControllerRuntimeContext): Promise
     contact.scanPlanning = false;
   }
   if (contacts.get(c) !== contact || c.state.localSpace !== space || !contact.scanApproach) return;
-  if (contact.stage !== 'stopped' || contact.departed || plan.route.length < 2) {
+  if (contact.stage !== 'stopped' || contact.departed || plan.compromised || plan.route.length < 2) {
     contact.scanApproach = false;
     c.systemLog.write('SCAN > ANFLUG NICHT MÖGLICH · ERNEUT VERSUCHEN');
     return;
@@ -112,6 +112,7 @@ export async function startPatrolLocalScan(c: ControllerRuntimeContext): Promise
 export function cancelPatrolLocalScan(c: ControllerRuntimeContext): void {
   const contact = contacts.get(c);
   if (!contact) return;
+  if (contact.scanApproach) c.state.localSpace?.cancelNavigation();
   contact.scanning = false;
   contact.scanApproach = false;
   c.state.localSpace?.scanClock.resetShort();
@@ -199,6 +200,7 @@ export function patrolCombatArena(c: ControllerRuntimeContext) {
   return {
     ...arena,
     ...(contact.salvage && salvageFieldCombatArena(contact.salvage)),
+    useFieldBounds: true,
     exitPoint: contact.gate,
   };
 }
@@ -283,7 +285,8 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
   contact.radioSeconds = Math.max(0, contact.radioSeconds - dt);
   const arrived = advanceContact(c, contact, dt);
   const instance = space.getSnapshot().instance;
-  resolveLocalWreckContacts(
+  contact.systems.advance(dt);
+  const collisions = resolveLocalWreckContacts(
     contact.pose,
     contact.pose.velocity,
     instance.asteroids,
@@ -292,11 +295,20 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
     contact.definition.nominalLengthMeters,
     () => {
       if (contact.salvage) syncSalvagePhysicsContacts(contact.salvage);
-    }
+    },
+    undefined,
+    contact.systems.snapshot().shield.currentHp > 0
   );
-  fieldShipContactResolver(instance, 'player', (impact) =>
-    space.applyExternalCollision(impact)
+  for (const impact of collisions) contact.systems.applyCollision(impact);
+  fieldShipContactResolver(
+    instance,
+    'player',
+    (impact) => space.applyExternalCollision(impact),
+    (id, impact) => {
+      if (id === contact.npc.id) contact.systems.applyCollision(impact);
+    }
   )?.();
+  contact.npc.hullHp = contact.systems.snapshot().hull.currentHp;
   if (arrived || contact.npc.hullHp <= 0 || contact.npc.retiredUntilDay !== undefined) {
     contact.departed = true;
     cancelPatrolLocalScan(c);
@@ -313,6 +325,10 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
     else c.systemLog.write('SCAN > ANFLUG BEENDET · ZIEL AUSSER REICHWEITE');
   }
   if (!contact.scanning) return;
+  if (!space.getSnapshot().scanAvailable) {
+    cancelPatrolLocalScan(c);
+    return;
+  }
   if (!space.scanClock.advanceShortTime(dt, inRange(c, contact))) return;
   contact.result = settle(c, contact);
   contact.stage = 'released';
@@ -379,6 +395,7 @@ export function patrolLocalModel(c: ControllerRuntimeContext): LocalSpaceViewMod
             spriteUrl: definition.sprite.assetUrl,
             spriteAspectRatio: definition.sprite.widthPx / definition.sprite.heightPx,
             hardpoints: definition.sprite.hardpoints,
+            shieldImpacts: contact.systems.snapshot().shieldImpacts,
           },
         ],
     c.state.selectedNpcId,

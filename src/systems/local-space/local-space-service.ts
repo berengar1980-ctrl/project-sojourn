@@ -164,6 +164,10 @@ class LocalSpaceRuntime implements LocalSpaceService {
   getPointRouteOptions(target: WorldPoint): PointRoutePlanningOptions {
     return pointWreckAwareRouteOptions(this.options, target, this.shield);
   }
+  cancelNavigation(): LocalSpaceSnapshot {
+    this.finishManualNavigation();
+    return this.getSnapshot();
+  }
   startNavigation(target: WorldPoint, route: readonly WorldPoint[]): LocalSpaceSnapshot {
     if (this.miningEvents.pending || route.length < 2) return this.getSnapshot();
     if (this.miningPhase !== 'idle') this.finishMining();

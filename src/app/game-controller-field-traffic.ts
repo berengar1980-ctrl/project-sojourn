@@ -114,7 +114,8 @@ export function liveFieldShips(field: object): readonly FieldLiveShip[] {
 export function fieldShipContactResolver(
   field: object,
   shipId: string,
-  onImpact?: (impact: ShieldCollisionImpact) => void
+  onImpact?: (impact: ShieldCollisionImpact) => void,
+  onOtherImpact?: (id: string, impact: ShieldCollisionImpact) => void
 ): (() => number) | undefined {
   const source = liveSources.get(field);
   if (!source) return undefined;
@@ -134,6 +135,9 @@ export function fieldShipContactResolver(
     for (const contact of contacts) {
       const impact = contact.firstId === shipId ? contact.firstImpact : contact.secondImpact;
       if (impact) onImpact?.(impact);
+      const other = contact.firstId === shipId ? contact.secondImpact : contact.firstImpact;
+      const otherId = contact.firstId === shipId ? contact.secondId : contact.firstId;
+      if (other) onOtherImpact?.(otherId, other);
     }
     return contacts.length;
   };

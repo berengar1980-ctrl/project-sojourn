@@ -17,6 +17,8 @@ import {
 } from '../systems/navigation/field-traffic-obstacles';
 import { bindLiveFieldShips } from './game-controller-field-traffic';
 import { clearCombatSpawn } from '../systems/combat/combat-field-spawns';
+import { createLocalSpaceShipSystems, type LocalSpaceShipSystems } from '../systems/local-space/local-space-ship-systems';
+import { npcCombatant } from '../systems/combat/npc-combatant-setup';
 import type { StrategicCombatService } from '../systems/combat/strategic-combat-service';
 import {
   createLocalNpcPhysicalPose,
@@ -29,6 +31,7 @@ import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 
 export interface PatrolContact {
   readonly npc: SectorNpcState;
+  readonly systems: LocalSpaceShipSystems;
   readonly salvage: SalvageField | null;
   readonly definition: NonNullable<ReturnType<typeof getShipDefinition>>;
   readonly pose: FieldRouteShip;
@@ -74,7 +77,8 @@ export function destroyPatrolLocal(c: ControllerRuntimeContext): void {
 /** Use the existing PvP field presets with the ordinary local scene and exit. */
 export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcState): boolean {
   const definition = getShipDefinition(npc.shipId);
-  if (!definition || contacts.has(c)) return false;
+  const combatant = npcCombatant(npc);
+  if (!definition || !combatant || contacts.has(c)) return false;
   const ship = c.state.activeShip;
   const runtime = { ...c.crew.runtimeOptions(ship), installed: c.loadouts.get(ship) };
   const setup = resolveShipRuntimeSetup(ship, runtime);
@@ -97,6 +101,20 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
   const playerRadius = shipShieldFootprint(ship, gate, heading).radius;
   const contact: PatrolContact = {
     npc,
+    systems: createLocalSpaceShipSystems(
+      {
+        shieldMaxHp: combatant.shieldMaxHp ?? combatant.shieldHp,
+        shieldModifier: combatant.shieldGeometry?.modifier ?? 1,
+        hullMaxHp: combatant.hullMaxHp ?? npc.hullMaxHp,
+        hullCurrentHp: npc.hullHp,
+        scanAvailable: true,
+        sensorModifier: 1,
+        sensorCrewSkill: combatant.sensorCrewSkill ?? 0,
+        reactorOutput: 0,
+        reactorContinuousUsed: 0,
+      },
+      definition.sprite.hardpoints
+    ),
     salvage: field.salvage,
     definition,
     pose,
@@ -152,7 +170,16 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
     },
     ...(contact.departed
       ? []
-      : [{ id: npc.id, ship: definition, pose, fixed: false, bounds: instance }]),
+      : [
+          {
+            id: npc.id,
+            ship: definition,
+            pose,
+            fixed: false,
+            shieldActive: contact.systems.snapshot().shield.currentHp > 0,
+            bounds: instance,
+          },
+        ]),
   ]);
   c.state.localNpcMining = null;
   c.state.selectedNpcId = null;

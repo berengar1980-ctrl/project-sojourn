@@ -272,7 +272,12 @@ export function createStrategicCombatService(
       return true;
     },
     getSnapshot: () => runtimeSnapshot(runtime),
-    fireWarningShot: (side) => launchRuntimeWarningShot(runtime, side),
+    fireWarningShot(side) {
+      // A standalone warning begins in free flight, not in duel startup delay.
+      if (runtime.elapsedSeconds === 0 && !runtime.projectiles.length && !runtime.beams.length)
+        runtimeCombatant(runtime, side).cooldowns.fill(0);
+      return launchRuntimeWarningShot(runtime, side);
+    },
     advanceWarningShot(seconds) {
       const dt = boundedSimulationStep(seconds, COMBAT_STEP_SECONDS);
       runtime.elapsedSeconds += dt;
