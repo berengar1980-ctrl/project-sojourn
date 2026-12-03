@@ -150,7 +150,30 @@ for (const mine of SHIP_MINE_CATALOG) {
     Math.abs(native.hullDamage - raw * baseline) < 0.000001,
     mine.id + ': precomputed combat mine damage differs'
   );
-  assert.equal(mine.hullDamage, raw, 'shared noncombat mine catalog must retain original damage');
+  assert.equal(mine.hullDamage, native.hullDamage, 'catalog uses the canonical combat hull damage');
+  const rawShield = referenceRaw(mineBase[mine.kind][0], mine.tier);
+  assert(
+    Math.abs(native.shieldDamage - rawShield * baseline) < 0.000001,
+    mine.id + ': precomputed combat shield damage differs'
+  );
+  assert.equal(mine.shieldDamage, native.shieldDamage, 'catalog uses native shield damage');
+  const shieldTarget = ship('shield-target', 'defender', 2000, 1);
+  const shieldHit = applyDamage(
+    shieldTarget,
+    native.shieldDamage,
+    native.hullDamage,
+    attacker,
+    false,
+    attacker.position,
+    'missile',
+    2
+  );
+  assert.equal(shieldHit.layer, 'shield');
+  assert(
+    Math.abs(shieldHit.damage - expected(rawShield * baseline, 1, false)) < 0.000001,
+    mine.id + ': mine shield hit differs from original balance'
+  );
+  assert.equal(shieldTarget.hullHp, 2000, 'mine hits cannot bypass hull protection');
   assert(
     Math.abs(hit.damage - expected(raw * baseline, 1, false)) < 0.000001,
     mine.id + ': mine damage differs from original balance'
@@ -178,8 +201,11 @@ assert(
   'weapon native values belong in canonical component definitions'
 );
 assert(
-  mineSource.includes('combatHullDamage: seed.nativeHullDamage[index]!'),
-  'mine native values belong in canonical mine definitions'
+  mineSource.includes('hullDamage: seed.hullDamage[index]!') &&
+    mineSource.includes('shieldDamage: seed.shieldDamage[index]!') &&
+    !mineSource.includes('combatHullDamage:') &&
+    !mineSource.includes('combatShieldDamage:'),
+  'mines use one canonical damage definition'
 );
 assert(
   !nativeSource.includes('WEAPON_DAMAGE:') && !nativeSource.includes('MINE_DAMAGE:'),

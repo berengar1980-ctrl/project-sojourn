@@ -1,3 +1,4 @@
+import type { ShipMineDefinition } from '../../core/combat-types';
 import type { ShipDefinition } from '../../core/ship-types';
 import { fitsWeaponHardpoint, getShipComponent } from '../ships';
 
@@ -8,6 +9,16 @@ export function combatEquippedWeapons(ship: ShipDefinition, weaponIds: readonly 
     return component?.weapon && fitsWeaponHardpoint(ship, slotIndex, component.weapon)
       ? [{ component, slotIndex }]
       : [];
+  });
+}
+
+export const MINES_PER_SLOT = 2;
+
+/** Each installed module supplies the same ammunition in every combat mode. */
+export function combatEquippedMines(mineIds: readonly string[]): ShipMineDefinition[] {
+  return mineIds.flatMap((id) => {
+    const mine = getShipComponent('mine', id)?.mine;
+    return mine ? Array.from({ length: MINES_PER_SLOT }, () => mine) : [];
   });
 }
 

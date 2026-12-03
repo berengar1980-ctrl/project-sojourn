@@ -2501,3 +2501,14 @@ Ereignisnavigation und Hafenzugang. Vorhandene Mechaniken bleiben nutzbar;
 keine neue Freischaltlogik, kein Fortschrittsspeicher und keine Schemaänderung.
 
 - Folgekorrektur: Dialog-Erzeugung getrennt und Launcher-CSS spezifischer gefasst; keine Statusänderung.
+
+## Review-Log (2026-12-03): Einheitliche Minenwerte und Minenvorrat (PR #425)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Spieler,
+NPCs und PvP beziehen zwei Minen pro belegtem Slot aus derselben
+Bestückungsfunktion. Die 18 Minenvarianten behalten ihre bisherigen
+nativen Kampfschadenswerte; Katalog und Trefferauflösung nutzen dieselben
+Werte. Leistungsboni wirken auf den tatsächlichen Schaden. Die Regression
+prüft weiterhin die ursprüngliche Kampfbalance aller Mk-Stufen, jetzt
+für Schild und Hülle, sowie die gemeinsame Bestückung. Auslöse- und
+Explosionsradien, Minenerkennung, KI und Traktorwürfe bleiben unverändert.
