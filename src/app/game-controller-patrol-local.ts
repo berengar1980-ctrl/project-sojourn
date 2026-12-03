@@ -176,7 +176,7 @@ function selectedContact(c: ControllerRuntimeContext): PatrolContact | null {
 
 export function orderPatrolStop(c: ControllerRuntimeContext): void {
   const contact = selectedContact(c);
-  if (contact?.stage !== 'approaching') return;
+  if (contact?.stage !== 'approaching' || contact.stopPlanning) return;
   contact.stage = 'stop-approach';
   contact.stopRetry = 0;
   c.systemLog.write('NAV > ABFANGKURS FÜR ANHALTEBEFEHL');
@@ -222,8 +222,14 @@ function advanceStopApproach(c: ControllerRuntimeContext, contact: PatrolContact
 
 export function cancelPatrolApproach(c: ControllerRuntimeContext): void {
   const contact = contacts.get(c);
-  if (contact?.stage === 'stop-approach') contact.stage = 'approaching';
-  if (contact?.stage === 'warning' && !contact.warningFired) contact.stage = 'refused';
+  if (contact?.stage === 'stop-approach') {
+    contact.stage = 'approaching';
+    c.state.localSpace?.cancelNavigation();
+  }
+  if (contact?.stage === 'warning' && !contact.warningFired) {
+    contact.stage = 'refused';
+    c.state.localSpace?.cancelNavigation();
+  }
   cancelPatrolLocalScan(c);
 }
 

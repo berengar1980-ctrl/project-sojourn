@@ -114,3 +114,78 @@ for (let i = 0; i < 99; i++) assert(!scan.advanceShortTime(0.05, true));
 assert(scan.advanceShortTime(0.05, true));
 assert.equal(scan.shortProgress(true), 1);
 console.log('PASS standard local gate, shared NPC routing and shared short-range scan clock');
+
+// Exercise the real patrol controller without requiring DOM or a route worker.
+const contactMap = new WeakMap();
+const requestedRoutes = [];
+const { orderPatrolStop, tickPatrolLocal, cancelPatrolApproach } =
+  loadStandaloneTypeScriptModule(root, 'src/app/game-controller-patrol-local.ts', {
+    'src/app/game-controller-patrol-field.ts': { contacts: contactMap },
+    'src/app/game-controller-field-approach.ts': {
+      async startFieldApproach(space, center, range, current) {
+        if (!current()) return 'stale';
+        requestedRoutes.push({ center: { ...center }, range });
+        return 'started';
+      },
+    },
+  });
+const local = generateMiningSpace('patrol-order-test', 4217, undefined, 'empty');
+local.ship.position = { x: 200, y: 200 };
+const { getPlayerShipDefinition } = load('src/systems/ships/ship-registry.ts');
+const { createLocalSpaceShipSystems } = load('src/systems/local-space/local-space-ship-systems.ts');
+const definition = getPlayerShipDefinition('patrol-60m-player-03');
+const targetPose = createLocalNpcPhysicalPose({ x: 2500, y: 200 }, Math.PI, 100);
+const contact = {
+  npc: { id: 'target', name: 'Target', smuggler: false, hullHp: 100 },
+  definition,
+  systems: createLocalSpaceShipSystems(undefined, definition.sprite.hardpoints),
+  pose: targetPose,
+  gate: { x: 100, y: 200 },
+  performance: {
+    combatSpeed: 100,
+    turnRateRadiansPerSecond: 1.15,
+    accelerationMetersPerSecond2: 30,
+  },
+  radius: 40,
+  range: 180,
+  stopRange: 1800,
+  stage: 'approaching',
+  hold: null,
+  radioSeconds: 0,
+  departed: false,
+  result: null,
+};
+const messages = [];
+const ctx = {
+  state: {
+    selectedNpcId: 'target',
+    localSpace: {
+      getSnapshot: () => ({ instance: local, navigationTarget: null }),
+      cancelNavigation() {},
+      scanClock: { resetShort() {} },
+    },
+  },
+  economy: {
+    patrol: {
+      inspectionTarget: () => 'target',
+      snapshot: () => ({ mandate: true }),
+    },
+  },
+  systemLog: { write: (message) => messages.push(message) },
+};
+contactMap.set(ctx, contact);
+const before = { ...targetPose.position };
+tickPatrolLocal(ctx, 0.05);
+assert.notDeepEqual(targetPose.position, before, 'NPC moves before any player command');
+orderPatrolStop(ctx);
+assert.equal(contact.stage, 'stop-approach', 'distant stop order is accepted');
+assert.equal(requestedRoutes.length, 1, 'stop order starts native approach immediately');
+assert.equal(contact.radioSeconds, 0, 'radio order waits for range');
+local.ship.position = { x: targetPose.position.x - 1000, y: targetPose.position.y };
+tickPatrolLocal(ctx, 0.05);
+assert.equal(contact.stage, 'stopping', 'entering radio range sends the stop order');
+assert.equal(contact.radioSeconds, 2.5);
+assert(messages.some((message) => message.includes('BESTÄTIGT')));
+contact.stage = 'stop-approach';
+cancelPatrolApproach(ctx);
+assert.equal(contact.stage, 'approaching', 'manual navigation cancels automatic interception');
