@@ -1,4 +1,5 @@
 import type { SalvageLocalSpaceSnapshot } from '../../core/salvage-types';
+import { scanMeasurementProgress } from '../scanning/scanner-service';
 import { salvageOperationProgressForCrew } from './salvage-operation-progress';
 
 type SnapshotSystems = Pick<SalvageLocalSpaceSnapshot, 'shield' | 'hull' | 'shieldImpacts'>;
@@ -34,7 +35,7 @@ export function createSalvageLocalSpaceSnapshot(input: SnapshotInput): SalvageLo
       input.crewSkill
     ),
     longRangeScanProgress:
-      input.longRangeScanElapsed === null ? null : Math.min(1, input.longRangeScanElapsed / 5),
+      input.longRangeScanElapsed === null ? null : scanMeasurementProgress(input.longRangeScanElapsed),
     activeResourceId: input.activeResourceId,
     lastRecovery: input.lastRecovery,
     recoverySerial: input.recoverySerial,

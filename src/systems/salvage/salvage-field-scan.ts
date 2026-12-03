@@ -1,7 +1,7 @@
 import type { SalvageField } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
 import { distance } from '../local-space/local-space-motion';
-import { longRangeScanRadius } from '../scanning/scanner-service';
+import { advanceScanMeasurement, longRangeScanRadius } from '../scanning/scanner-service';
 
 export function advanceSalvageLongRangeScan(
   elapsed: number | null,
@@ -12,8 +12,8 @@ export function advanceSalvageLongRangeScan(
   crewSkill: number
 ): number | null {
   if (elapsed === null) return null;
-  const nextElapsed = elapsed + delta;
-  if (nextElapsed < 5) return nextElapsed;
+  const measurement = advanceScanMeasurement(elapsed, delta);
+  if (!measurement.complete) return measurement.elapsed;
 
   const radius = longRangeScanRadius({ sensorModifier, crewSkill });
   for (const wreck of field.wrecks) {

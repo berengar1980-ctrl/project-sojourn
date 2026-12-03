@@ -1,3 +1,4 @@
+import { scanMeasurementProgress } from '../scanning/scanner-service';
 import type { SalvageLocalPhase } from '../../core/salvage-types';
 import { salvageWorkTimeMultiplier, salvageYieldMultiplier } from '../crew/crew-skill-effects';
 
@@ -57,8 +58,8 @@ export function salvageOperationProgress(
   salvageSeconds: number,
   componentSeconds: number
 ): number | null {
-  if (phase === 'inspecting') return Math.min(1, elapsed / INSPECTION_SECONDS);
-  if (phase === 'diagnosing') return Math.min(1, elapsed / DISTRESS_DIAGNOSIS_SECONDS);
+  if (phase === 'inspecting') return scanMeasurementProgress(elapsed, INSPECTION_SECONDS);
+  if (phase === 'diagnosing') return scanMeasurementProgress(elapsed, DISTRESS_DIAGNOSIS_SECONDS);
   if (phase === 'stripping') return Math.min(1, elapsed / salvageSeconds);
   if (phase === 'extracting-component') return Math.min(1, elapsed / componentSeconds);
   return null;

@@ -72,3 +72,17 @@ for (const { id } of DUEL_MAPS) {
   }
   console.log('PASS patrol field primitives: ' + id);
 }
+
+const { advanceScanMeasurement, scanMeasurementProgress } = load(
+  'src/systems/scanning/scanner-service.ts'
+);
+for (const duration of [2.8, 3, 5]) {
+  const first = advanceScanMeasurement(0, duration / 2, duration);
+  assert.equal(first.complete, false);
+  assert.equal(scanMeasurementProgress(first.elapsed, duration), 0.5);
+  const last = advanceScanMeasurement(first.elapsed, duration / 2, duration);
+  assert.equal(last.complete, true);
+  assert.equal(scanMeasurementProgress(last.elapsed, duration), 1);
+}
+assert.equal(advanceScanMeasurement(4.999999999, 0).complete, false);
+assert.equal(advanceScanMeasurement(4.999999999, 0, 5, 1e-8).complete, true);
