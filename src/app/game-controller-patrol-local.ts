@@ -9,8 +9,7 @@ import { shipFlightBounds } from '../core/ship-flight-physics';
 import { boundedSimulationStep, LOCAL_PHYSICS_STEP_SECONDS } from '../core/simulation-step';
 import { shipShieldGeometry } from '../core/ship-contact-geometry';
 import { resolveLocalWreckContacts } from '../systems/local-space/local-space-wreck-contacts';
-import { planPointRouteAsync } from '../systems/local-space';
-import { workPointFromDirection } from '../systems/local-space/local-space-work-geometry';
+import { startFieldApproach } from './game-controller-field-approach';
 import { advancePositionKeeping } from '../systems/local-space/local-space-station-keeping';
 import { endTrafficLeg } from '../systems/navigation/field-traffic-priority';
 import { fieldTrafficObstacles } from '../systems/navigation/field-traffic-obstacles';
@@ -84,33 +83,25 @@ export async function startPatrolLocalScan(c: ControllerRuntimeContext): Promise
     contact.scanning = true;
     return;
   }
-  const position = space.getSnapshot().instance.ship.position;
-  const center = contact.pose.position;
-  const direction = { x: position.x - center.x, y: position.y - center.y };
-  const point = workPointFromDirection(center, 0, contact.range - 16, direction);
   contact.scanPlanning = true;
-  let plan: Awaited<ReturnType<typeof planPointRouteAsync>>;
   try {
-    plan = await planPointRouteAsync(space.getPointRouteOptions(point));
+    const result = await startFieldApproach(space, contact.pose.position, contact.range - 16, () =>
+      contacts.get(c) === contact &&
+      c.state.localSpace === space &&
+      contact.scanApproach &&
+      contact.stage === 'stopped' &&
+      !contact.departed
+    );
+    if (result === 'blocked') {
+      contact.scanApproach = false;
+      c.systemLog.write('SCAN > ANFLUG NICHT MÖGLICH · ERNEUT VERSUCHEN');
+    } else if (result === 'stale') contact.scanApproach = false;
   } catch {
     contact.scanApproach = false;
     c.systemLog.write('SCAN > ANFLUGPLANUNG FEHLGESCHLAGEN');
-    return;
   } finally {
     contact.scanPlanning = false;
   }
-  if (contacts.get(c) !== contact || c.state.localSpace !== space || !contact.scanApproach) return;
-  if (
-    contact.stage !== 'stopped' ||
-    contact.departed ||
-    plan.compromised ||
-    plan.route.length < 2
-  ) {
-    contact.scanApproach = false;
-    c.systemLog.write('SCAN > ANFLUG NICHT MÖGLICH · ERNEUT VERSUCHEN');
-    return;
-  }
-  space.startNavigation(plan.route[plan.route.length - 1]!, plan.route);
 }
 
 export function cancelPatrolLocalScan(c: ControllerRuntimeContext): void {

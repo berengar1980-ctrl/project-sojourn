@@ -1,6 +1,5 @@
 import { turnShipTowardHeading } from '../core/ship-flight-physics';
-import { planPointRouteAsync } from '../systems/local-space';
-import { workPointFromDirection } from '../systems/local-space/local-space-work-geometry';
+import { startFieldApproach } from './game-controller-field-approach';
 import { createStrategicCombatService } from '../systems/combat/strategic-combat-service';
 import { npcCombatant } from '../systems/combat/npc-combatant-setup';
 import {
@@ -54,21 +53,13 @@ async function planWarningApproach(
 ): Promise<void> {
   const space = c.state.localSpace!;
   contact.warningPlanning = true;
-  const position = space.getSnapshot().instance.ship.position;
-  const center = contact.pose.position;
-  const direction = { x: position.x - center.x, y: position.y - center.y };
-  const point = workPointFromDirection(center, 0, range * 0.65, direction);
   try {
-    const plan = await planPointRouteAsync(space.getPointRouteOptions(point));
-    if (
-      contacts.get(c) !== contact ||
-      c.state.localSpace !== space ||
-      contact.departed ||
-      contact.stage !== 'warning'
-    )
-      return;
-    if (!plan.compromised && plan.route.length >= 2)
-      space.startNavigation(plan.route[plan.route.length - 1]!, plan.route);
+    await startFieldApproach(space, contact.pose.position, range * 0.65, () =>
+      contacts.get(c) === contact &&
+      c.state.localSpace === space &&
+      !contact.departed &&
+      contact.stage === 'warning'
+    );
   } catch {
     // Retry through the ordinary route planner on the next approach interval.
   } finally {
