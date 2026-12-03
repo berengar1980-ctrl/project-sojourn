@@ -21,6 +21,28 @@ for (const mine of mines) {
 }
 const improved = components.getShipComponent('mine', 'special_performance_15_mine-ion-1');
 assert(improved.mine.shieldDamage > mines[0].mine.shieldDamage);
+const { nativeMineDamage } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/combat-native-damage.ts'
+);
+assert.deepEqual(nativeMineDamage(improved.mine), { shieldDamage: 13.46, hullDamage: 1.04 });
+const { combatEquippedMines, MINES_PER_SLOT } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/combat-loadout-mounts.ts'
+);
+assert.equal(MINES_PER_SLOT, 2);
+assert.deepEqual(combatEquippedMines(['', 'invalid']), []);
+assert.deepEqual(
+  combatEquippedMines(['mine-ion-1', '', 'mine-hunter-2']).map((mine) => mine.id),
+  ['mine-ion-1', 'mine-ion-1', 'mine-hunter-2', 'mine-hunter-2']
+);
+assert.deepEqual(
+  combatEquippedMines([improved.id]).map(nativeMineDamage),
+  [
+    { shieldDamage: 13.46, hullDamage: 1.04 },
+    { shieldDamage: 13.46, hullDamage: 1.04 },
+  ]
+);
 
 const source = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const player = source('src/app/game-controller-combat.ts');

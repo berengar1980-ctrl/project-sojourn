@@ -148,6 +148,55 @@ for (const [family, expected] of Object.entries(mk1Balance)) {
 
 assert.equal(mineCatalog.SHIP_MINE_CATALOG.length, 18, 'three mine kinds need Mk I-VI');
 
+const { nativeMineDamage } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/combat-native-damage.ts'
+);
+const expectedMineDamage = {
+  ion: [
+    [11.7, 0.9],
+    [15.3, 1.26],
+    [19.26, 1.44],
+    [23.94, 1.8],
+    [29.34, 2.34],
+    [35.1, 2.7],
+  ],
+  shaped_charge: [
+    [1.8, 13.5],
+    [2.34, 17.64],
+    [3.06, 22.32],
+    [3.78, 27.72],
+    [4.5, 33.84],
+    [5.4, 40.5],
+  ],
+  hunter: [
+    [7.2, 7.2],
+    [9.36, 9.36],
+    [11.88, 11.88],
+    [14.76, 14.76],
+    [18, 18],
+    [21.6, 21.6],
+  ],
+};
+for (const mine of mineCatalog.SHIP_MINE_CATALOG) {
+  const [shieldDamage, hullDamage] = expectedMineDamage[mine.kind][mine.tier - 1];
+  assert.deepEqual(nativeMineDamage(mine), { shieldDamage, hullDamage });
+  assert.equal(mine.shieldDamage, shieldDamage);
+  assert.equal(mine.hullDamage, hullDamage);
+  assert.equal(mine.combatShieldDamage, undefined);
+  assert.equal(mine.combatHullDamage, undefined);
+}
+assert.deepEqual(
+  nativeMineDamage({
+    shieldDamage: 65,
+    hullDamage: 5,
+    combatShieldDamage: 11.7,
+    combatHullDamage: 0.9,
+  }),
+  { shieldDamage: 11.7, hullDamage: 0.9 },
+  'legacy saved mines retain the existing combat balance'
+);
+
 for (const kind of ['ion', 'shaped_charge', 'hunter']) {
   const mines = mineCatalog
     .getShipMinesByKind(kind)
@@ -212,12 +261,12 @@ for (const kind of ['ion', 'shaped_charge', 'hunter']) {
   );
 
   const ionHit = mineDamage.resolveShipMineHit(ionMine, { shieldHp: 100, hullHp: 100 });
-  assert.equal(ionHit.shieldDamage, 65);
+  assert.equal(ionHit.shieldDamage, 11.7);
   assert.equal(ionHit.hullDamage, 0);
 
   const shapedHit = mineDamage.resolveShipMineHit(shapedMine, { shieldHp: 0, hullHp: 100 });
   assert.equal(shapedHit.shieldDamage, 0);
-  assert.equal(shapedHit.hullDamage, 75);
+  assert.equal(shapedHit.hullDamage, 13.5);
 }
 
 console.log('PASS Mk I-VI ship weapons, layered damage, mines and crew sensor detection');

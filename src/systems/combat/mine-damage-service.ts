@@ -1,4 +1,5 @@
 import { resolveLayeredHit } from '../../core/layered-damage';
+import { nativeMineDamage } from './combat-native-damage';
 import type {
   LayeredDamageResult,
   ShipIntegrityState,
@@ -9,5 +10,6 @@ export function resolveShipMineHit(
   mine: ShipMineDefinition,
   target: ShipIntegrityState
 ): LayeredDamageResult {
-  return resolveLayeredHit(target, mine.shieldDamage, mine.hullDamage);
+  const damage = nativeMineDamage(mine);
+  return resolveLayeredHit(target, damage.shieldDamage, damage.hullDamage);
 }

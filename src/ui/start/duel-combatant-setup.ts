@@ -1,11 +1,11 @@
 import {
+  combatEquippedMines,
   combatEquippedWeapons,
   combatWeaponMounts,
 } from '../../systems/combat/combat-loadout-mounts';
 import { resolveShipCombatProfile, type ShipDefinition } from '../../systems/ships';
 import { createCombatShieldGeometry, type StrategicCombatantSetup } from '../../systems/combat';
 import { crewDefinitionById } from '../../data/crew/crew-definitions';
-import { SHIP_MINE_CATALOG } from '../../data/combat/ship-mines';
 
 import { campaignCombatPreset, campaignPresetIsDrone } from './campaign-combat-preset';
 import { npcCombatant } from '../../systems/combat/npc-combatant-setup';
@@ -127,10 +127,7 @@ export function duelCombatant(
     hullHp: profile.hullMaxHp,
     ...(profile.armor ? { armor: profile.armor } : {}),
     weapons: equipped.map((entry) => entry.component),
-    mines: draft.mines.flatMap((id) => {
-      const mine = SHIP_MINE_CATALOG.find((entry) => entry.id === id);
-      return mine ? [mine] : [];
-    }),
+    mines: combatEquippedMines(installed.mine),
     weaponMounts: mounts,
     hitChance: profile.hitChance,
     dodgeChance: profile.dodgeChance,

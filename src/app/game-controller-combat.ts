@@ -1,8 +1,11 @@
-import { combatEquippedWeapons, combatWeaponMounts } from '../systems/combat/combat-loadout-mounts';
+import {
+  combatEquippedMines,
+  combatEquippedWeapons,
+  combatWeaponMounts,
+} from '../systems/combat/combat-loadout-mounts';
 import type { ShipDefinition } from '../core/ship-types';
 import { createCombatShieldGeometry, type StrategicCombatantSetup } from '../systems/combat';
 import {
-  getShipComponent,
   resolveShipCombatProfile,
   resolveShipRuntimeSetup,
   type ShipRuntimeOptions,
@@ -21,10 +24,7 @@ export function createPlayerCombatant(
   );
   const equippedWeapons = combatEquippedWeapons(ship, runtime.installed.weapon ?? []);
   const weapons = equippedWeapons.map((entry) => entry.component);
-  const mines = (runtime.installed.mine ?? []).flatMap((id) => {
-    const component = getShipComponent('mine', id);
-    return component?.mine ? [component.mine, component.mine, component.mine] : [];
-  });
+  const mines = combatEquippedMines(runtime.installed.mine ?? []);
 
   return {
     id: 'player',

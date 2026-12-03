@@ -22,6 +22,7 @@ export interface ShipMineDefinition {
   readonly cost: number;
   readonly shieldDamage: number;
   readonly hullDamage: number;
+  /** Legacy saved combat snapshots only; new mines use shieldDamage and hullDamage. */
   readonly combatShieldDamage?: number;
   readonly combatHullDamage?: number;
   readonly stealth: number;
