@@ -22,7 +22,8 @@ export function controllerStarEventActions(context: ControllerRuntimeContext) {
       context.world.inForeignSystem()
         ? null
         : (economy.salvageEvents.playerVisible.find(
-            (event) => event.id === id && salvageOfferVisible({ shipRole: state.activeShip.role }, event)
+            (event) =>
+              event.id === id && salvageOfferVisible({ shipRole: state.activeShip.role }, event)
           ) ?? null),
     onAcceptEvent: (id: string) => {
       const event = economy.salvageEvents.event(id);

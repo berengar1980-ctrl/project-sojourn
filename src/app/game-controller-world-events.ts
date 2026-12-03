@@ -1,5 +1,9 @@
 import { freightFor } from './game-controller-freight';
-import { careerTabUnlocked, freightOfferVisible, type CareerAccessModel } from '../core/career-access';
+import {
+  careerTabUnlocked,
+  freightOfferVisible,
+  type CareerAccessModel,
+} from '../core/career-access';
 import type { WorldMap } from '../core/world-types';
 import type { ControllerEconomy } from './game-controller-economy';
 import type { NpcShipMapView, StarMapWorldEvent } from '../features/star-map/star-map-view-model';
@@ -139,16 +143,16 @@ function freightReports(
   const offers: StarMapWorldEvent[] = freight.offers
     .filter((offer) => freightOfferVisible(access, offer.signal))
     .map((offer) => ({
-    id: offer.id,
-    kind: offer.signal ? 'distress' : 'trade',
-    freight: offer.signal ? 'distress' : 'contract',
-    title: freightReportTitle(world, offer.signal, offer.sourceId),
-    detail: offer.signal
-      ? 'Unbekannter Kontakt · unter AUFTRÄGE untersuchen'
-      : 'Fracht zur Übernahme bereit · unter AUFTRÄGE annehmen',
-    locationId: offer.sourceId,
-    dangerLevel: 0,
-  }));
+      id: offer.id,
+      kind: offer.signal ? 'distress' : 'trade',
+      freight: offer.signal ? 'distress' : 'contract',
+      title: freightReportTitle(world, offer.signal, offer.sourceId),
+      detail: offer.signal
+        ? 'Unbekannter Kontakt · unter AUFTRÄGE untersuchen'
+        : 'Fracht zur Übernahme bereit · unter AUFTRÄGE annehmen',
+      locationId: offer.sourceId,
+      dangerLevel: 0,
+    }));
   const active = freight.active;
   if (active) {
     offers.unshift({

@@ -2,7 +2,12 @@ import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
 import { localMiningCombatArena } from './game-controller-combat';
 import { controllerLocalModel } from './game-controller-models';
-import { patrolLocalActive, patrolCombatTarget, markPatrolCombatStarted, patrolCombatArena } from './game-controller-patrol-local';
+import {
+  patrolLocalActive,
+  patrolCombatTarget,
+  markPatrolCombatStarted,
+  patrolCombatArena,
+} from './game-controller-patrol-local';
 
 /** Enter the native duel from a mining map while keeping nearby wreck obstacles. */
 export function startPlayerMiningCombat(
@@ -13,18 +18,21 @@ export function startPlayerMiningCombat(
   const { state } = context;
   state.selectedNpcId = id;
   const local = state.localSpace?.getSnapshot();
-  const target = patrolLocalActive(context) ? patrolCombatTarget(context, id) :
-    state.localNpcMining?.ships.find((entry) => entry.npcId === id) ??
-    context.economy.localPirates
-      .get(local?.instance.sourceLocationId ?? '')
-      ?.snapshot(context.economy.sectorNpcs.npcs)
-      .find((entry) => entry.npcId === id);
+  const target = patrolLocalActive(context)
+    ? patrolCombatTarget(context, id)
+    : (state.localNpcMining?.ships.find((entry) => entry.npcId === id) ??
+      context.economy.localPirates
+        .get(local?.instance.sourceLocationId ?? '')
+        ?.snapshot(context.economy.sectorNpcs.npcs)
+        .find((entry) => entry.npcId === id));
   if (!local || !target) return;
-  const arena = patrolCombatArena(context) ?? localMiningCombatArena(
-    local.instance,
-    state.localSpace!.getShipWorldVelocity(),
-    fieldWorldFor(context).combatWrecks(local.instance.sourceLocationId)
-  );
+  const arena =
+    patrolCombatArena(context) ??
+    localMiningCombatArena(
+      local.instance,
+      state.localSpace!.getShipWorldVelocity(),
+      fieldWorldFor(context).combatWrecks(local.instance.sourceLocationId)
+    );
   const started = context.engagements.engageNpcInArena(
     id,
     {

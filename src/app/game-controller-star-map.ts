@@ -212,7 +212,8 @@ export function createControllerStarModel(
             id: npc.id,
             isInspectionTarget: npc.id === inspectionTarget,
             locationId: npc.locationId,
-            name: contact.identified || npc.id === inspectionTarget ? npc.name : 'Unbekannter Kontakt',
+            name:
+              contact.identified || npc.id === inspectionTarget ? npc.name : 'Unbekannter Kontakt',
             job: contact.identified || npc.id === inspectionTarget ? npc.job : 'patrol',
             ...(contact.identified && npc.factionId ? { factionId: npc.factionId } : {}),
             ...(contact.identified && npc.pirateMark ? { pirateMark: npc.pirateMark } : {}),

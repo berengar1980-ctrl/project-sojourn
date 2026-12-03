@@ -96,7 +96,8 @@ function patrolAction(
   if (action === 'inspection-intercept' && m.patrolShip && m.patrol.inspectionTargetId)
     ok = interceptPatrolInspection(c, m.patrol.inspectionTargetId);
   if (action === 'inspection-cancel' && m.patrolShip) {
-    if (c.navigation.getSnapshot().pursuitTargetId === e.patrol.inspectionTarget()) c.navigation.stopPursuit();
+    if (c.navigation.getSnapshot().pursuitTargetId === e.patrol.inspectionTarget())
+      c.navigation.stopPursuit();
     e.patrol.cancelInspection();
     ok = true;
   }
@@ -112,7 +113,17 @@ function act(c: ControllerRuntimeContext, action: OperationsAction, values: stri
   if (action === 'order' && m.port && operationalRoleAllowed(m.shipRole, 'blockade'))
     ok = e.blockades.order('player', id, values[1] ?? '', values.slice(3), Number(values[2]));
   if (action === 'cancel') ok = e.blockades.cancel(id);
-  if (['enlist', 'resign', 'accept', 'reward', 'inspection-order', 'inspection-intercept', 'inspection-cancel'].includes(action))
+  if (
+    [
+      'enlist',
+      'resign',
+      'accept',
+      'reward',
+      'inspection-order',
+      'inspection-intercept',
+      'inspection-cancel',
+    ].includes(action)
+  )
     ok = patrolAction(c, m, action, values);
   if (action === 'claim-route' && m.shipRole === 'mining') {
     const [fieldId, asteroidId] = id.split('|');
@@ -145,7 +156,10 @@ export function mountControllerOperations(c: ControllerRuntimeContext, onClose: 
   });
 }
 
-export function operationsCombatHooks(economy: ControllerEconomy, authorizedAttack: (npc: SectorNpcState) => boolean = () => false) {
+export function operationsCombatHooks(
+  economy: ControllerEconomy,
+  authorizedAttack: (npc: SectorNpcState) => boolean = () => false
+) {
   return {
     playerProtectedFromPirate: (npc: SectorNpcState) =>
       economy.blockades.protectsPlayer(npc.id) ||

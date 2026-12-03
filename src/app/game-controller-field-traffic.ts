@@ -127,7 +127,10 @@ export function fieldShipContactResolver(
         state: entry.pose,
         shieldActive: entry.shieldActive,
       }));
-    const contacts = resolveShipShieldCollisions(bodies, (first, second) => first === shipId || second === shipId);
+    const contacts = resolveShipShieldCollisions(
+      bodies,
+      (first, second) => first === shipId || second === shipId
+    );
     for (const contact of contacts) {
       const impact = contact.firstId === shipId ? contact.firstImpact : contact.secondImpact;
       if (impact) onImpact?.(impact);

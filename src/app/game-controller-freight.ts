@@ -71,7 +71,10 @@ export function actFreight(context: ControllerRuntimeContext, action: string, id
   if (action === 'freight-deliver')
     return context.state.mode === 'port' && service.deliver(location);
   const offer = service.offer(id);
-  if (!offer || !freightOfferVisible({ shipRole: context.state.activeShip.role }, offer.kind !== 'contract'))
+  if (
+    !offer ||
+    !freightOfferVisible({ shipRole: context.state.activeShip.role }, offer.kind !== 'contract')
+  )
     return false;
   if (action === 'freight-route') {
     if (offer.kind !== 'contract') service.track(id);
@@ -117,6 +120,9 @@ export function observeFreight(context: ControllerRuntimeContext): void {
       : context.state.previousLocationId !== location
         ? service.trapAt(location)
         : null;
-  if (offer?.kind === 'trap' && freightOfferVisible({ shipRole: context.state.activeShip.role }, true))
+  if (
+    offer?.kind === 'trap' &&
+    freightOfferVisible({ shipRole: context.state.activeShip.role }, true)
+  )
     triggerFreightAmbush(context, offer.id, location);
 }

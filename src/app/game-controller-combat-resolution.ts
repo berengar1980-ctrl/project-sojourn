@@ -201,7 +201,8 @@ export function resolveControllerCombat(
       : state.salvageScene?.getField().sourceLocationId;
   if (state.embeddedCombat === 'local-space') {
     syncLocalPlayerCombatReturn(context, snapshot);
-    if (!resolvePatrolCombat(context, snapshot)) synchronizeLocalDefender(context, snapshot.defender);
+    if (!resolvePatrolCombat(context, snapshot))
+      synchronizeLocalDefender(context, snapshot.defender);
   } else {
     state.salvageScene?.finishCombat(snapshot);
   }

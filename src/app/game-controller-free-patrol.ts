@@ -75,6 +75,10 @@ export function tickFreePatrol(c: ControllerRuntimeContext, mountLocal: () => vo
     engagementRange(c.state.activeShip, definition)
   )
     return;
-  if (c.economy.smuggling.state.inspection || c.root.querySelector('dialog[open], .legal-demand-overlay')) return;
+  if (
+    c.economy.smuggling.state.inspection ||
+    c.root.querySelector('dialog[open], .legal-demand-overlay')
+  )
+    return;
   if (preparePatrolLocal(c, npc)) mountLocal();
 }
