@@ -138,7 +138,11 @@ function settle(c: ControllerRuntimeContext, contact: PatrolContact): string {
   );
 }
 
-export function advancePatrolScan(c: ControllerRuntimeContext, contact: PatrolContact, dt: number): void {
+export function advancePatrolScan(
+  c: ControllerRuntimeContext,
+  contact: PatrolContact,
+  dt: number
+): void {
   if (!contact.scanApproach && !contact.scanning) return;
   const space = c.state.localSpace!;
   if (contact.stage !== 'stopped' || !space.getSnapshot().scanAvailable) {

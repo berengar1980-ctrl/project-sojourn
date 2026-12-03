@@ -114,8 +114,8 @@ function patrolEntryPosition(
   };
   const entry = clearCombatSpawn(arena, inward);
   return Math.hypot(entry.x - gate.x, entry.y - gate.y) >= 300
-      ? entry
-      : clearCombatSpawn(arena, inward, gate);
+    ? entry
+    : clearCombatSpawn(arena, inward, gate);
 }
 
 /** Use the existing PvP field presets with the ordinary local scene and exit. */
