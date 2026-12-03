@@ -78,17 +78,34 @@ export async function startPatrolLocalScan(c: ControllerRuntimeContext): Promise
     return;
   space.scanClock.resetShort();
   contact.scanApproach = true;
-  if (inRange(c, contact) && !space.getSnapshot().navigationTarget) {
-    contact.scanApproach = false;
-    contact.scanning = true;
+  contact.scanRetry = 0;
+  space.cancelNavigation();
+  if (inRange(c, contact)) {
+    beginScanMeasurement(c, contact);
     return;
   }
+  await planScanApproach(c, contact);
+}
+
+function beginScanMeasurement(c: ControllerRuntimeContext, contact: PatrolContact): void {
+  c.state.localSpace?.cancelNavigation();
+  contact.scanApproach = false;
+  contact.scanning = true;
+}
+
+async function planScanApproach(
+  c: ControllerRuntimeContext,
+  contact: PatrolContact
+): Promise<void> {
+  const space = c.state.localSpace;
+  if (!space || contact.scanPlanning) return;
   contact.scanPlanning = true;
+  contact.scanRetry = 1;
   try {
-    const result = await startFieldApproach(
+    await startFieldApproach(
       space,
       contact.pose.position,
-      contact.range - 16,
+      contact.range - 32,
       () =>
         contacts.get(c) === contact &&
         c.state.localSpace === space &&
@@ -96,16 +113,26 @@ export async function startPatrolLocalScan(c: ControllerRuntimeContext): Promise
         contact.stage === 'stopped' &&
         !contact.departed
     );
-    if (result === 'blocked') {
-      contact.scanApproach = false;
-      c.systemLog.write('SCAN > ANFLUG NICHT MÖGLICH · ERNEUT VERSUCHEN');
-    } else if (result === 'stale') contact.scanApproach = false;
   } catch {
-    contact.scanApproach = false;
-    c.systemLog.write('SCAN > ANFLUGPLANUNG FEHLGESCHLAGEN');
+    // Keep the accepted scan order; retry against the live target position.
   } finally {
     contact.scanPlanning = false;
   }
+}
+
+function advanceScanApproach(c: ControllerRuntimeContext, contact: PatrolContact, dt: number): void {
+  if (!contact.scanApproach) return;
+  if (inRange(c, contact)) {
+    beginScanMeasurement(c, contact);
+    return;
+  }
+  contact.scanRetry = Math.max(0, (contact.scanRetry ?? 0) - dt);
+  if (
+    !contact.scanPlanning &&
+    !c.state.localSpace?.getSnapshot().navigationTarget &&
+    !contact.scanRetry
+  )
+    void planScanApproach(c, contact);
 }
 
 export function cancelPatrolLocalScan(c: ControllerRuntimeContext): void {
@@ -332,17 +359,27 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
   }
   advanceStopApproach(c, contact, dt);
   advanceWarning(c, contact, dt, () => requestStop(c, contact, true));
-  if (contact.scanApproach && !contact.scanPlanning && !space.getSnapshot().navigationTarget) {
-    contact.scanApproach = false;
-    if (inRange(c, contact)) contact.scanning = true;
-    else c.systemLog.write('SCAN > ANFLUG BEENDET · ZIEL AUSSER REICHWEITE');
-  }
-  if (!contact.scanning) return;
-  if (!space.getSnapshot().scanAvailable) {
+  advancePatrolScan(c, contact, dt);
+}
+
+function advancePatrolScan(c: ControllerRuntimeContext, contact: PatrolContact, dt: number): void {
+  if (!contact.scanApproach && !contact.scanning) return;
+  const space = c.state.localSpace!;
+  if (contact.stage !== 'stopped' || !space.getSnapshot().scanAvailable) {
     cancelPatrolLocalScan(c);
     return;
   }
-  if (!space.scanClock.advanceShortTime(dt, inRange(c, contact))) return;
+  advanceScanApproach(c, contact, dt);
+  if (!contact.scanning) return;
+  if (!inRange(c, contact)) {
+    space.scanClock.resetShort();
+    contact.scanning = false;
+    contact.scanApproach = true;
+    contact.scanRetry = 0;
+    advanceScanApproach(c, contact, dt);
+    return;
+  }
+  if (!space.scanClock.advanceShortTime(dt, true)) return;
   contact.result = settle(c, contact);
   contact.stage = 'released';
   contact.hold = null;

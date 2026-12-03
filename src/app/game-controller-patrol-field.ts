@@ -43,6 +43,7 @@ export interface PatrolContact {
   scanning: boolean;
   scanApproach: boolean;
   scanPlanning: boolean;
+  scanRetry?: number;
   stopPlanning?: boolean;
   stopRetry?: number;
   radioSeconds: number;
