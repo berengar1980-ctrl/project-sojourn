@@ -66,6 +66,7 @@ export interface PatrolContact {
   warningPlanning?: boolean;
   warningFired?: boolean;
   warningRetry?: number;
+  warningCooldowns?: number[];
 }
 
 export const contacts = new WeakMap<ControllerRuntimeContext, PatrolContact>();
@@ -119,7 +120,7 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
   const spawn = clearCombatSpawn(
     arena,
     { x: instance.width - gate.x, y: instance.height - gate.y },
-    gate
+    instance.ship.position
   );
   const heading = Math.atan2(gate.y - spawn.y, gate.x - spawn.x);
   const performance = localNpcFlightPerformance(npc, 100);

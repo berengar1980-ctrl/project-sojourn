@@ -242,6 +242,8 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
   if (contact.salvage) advanceSalvageContainerDrift(contact.salvage, dt);
   if (contact.departed) return;
   contact.radioSeconds = Math.max(0, contact.radioSeconds - dt);
+  if (contact.warningCooldowns)
+    contact.warningCooldowns = contact.warningCooldowns.map((value) => Math.max(0, value - dt));
   const arrived = advanceContact(c, contact, dt);
   const instance = space.getSnapshot().instance;
   contact.systems.advance(dt);
@@ -304,7 +306,15 @@ export function markPatrolCombatStarted(c: ControllerRuntimeContext, id: string)
   const frame = combat?.getSnapshot();
   if (!frame) return;
   const side = frame.defender.id === id ? 'defender' : 'attacker';
-  const actor = combat?.getParallelActor?.(side);
+  const first = combat?.getParallelActor?.(side);
+  const second = combat?.getParallelActor?.(side === 'attacker' ? 'defender' : 'attacker');
+  const actor = first?.setup.id === id ? first : second;
+  const player = first?.setup.id === id ? second : first;
+  if (player && contact.warningCooldowns) {
+    player.cooldowns = player.cooldowns.map(
+      (value, index) => contact.warningCooldowns?.[index] ?? value
+    );
+  }
   if (actor?.setup.id !== id) return;
   const condition = contact.systems.snapshot();
   actor.shieldHp = Math.min(actor.shieldMaxHp, condition.shield.currentHp);

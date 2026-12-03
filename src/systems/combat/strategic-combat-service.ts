@@ -25,6 +25,7 @@ import { buildCombatArena } from './strategic-combat-arena';
 import { recordCombatLog } from './strategic-combat-telemetry';
 import { advanceRuntimeBeams, tickStrategicCombat, tryFireGrapple } from './strategic-combat-step';
 import { advanceRuntimeProjectiles, launchRuntimeWarningShot } from './strategic-combat-weapons';
+import { advanceWeaponCooldowns } from './combat-weapon-fire-control';
 import { boundedSimulationStep, COMBAT_STEP_SECONDS } from '../../core/simulation-step';
 export type { StrategicCombatSide } from './strategic-combat-types';
 export type { CombatTactic } from './strategic-combat-types';
@@ -281,6 +282,7 @@ export function createStrategicCombatService(
     advanceWarningShot(seconds) {
       const dt = boundedSimulationStep(seconds, COMBAT_STEP_SECONDS);
       runtime.elapsedSeconds += dt;
+      advanceWeaponCooldowns(runtime.attacker, dt);
       advanceRuntimeProjectiles(runtime, dt);
       advanceRuntimeBeams(runtime, dt);
     },

@@ -60,7 +60,13 @@ async function planWarningApproach(
   const point = workPointFromDirection(center, 0, range * 0.65, direction);
   try {
     const plan = await planPointRouteAsync(space.getPointRouteOptions(point));
-    if (contacts.get(c) !== contact || contact.departed || contact.stage !== 'warning') return;
+    if (
+      contacts.get(c) !== contact ||
+      c.state.localSpace !== space ||
+      contact.departed ||
+      contact.stage !== 'warning'
+    )
+      return;
     if (!plan.compromised && plan.route.length >= 2)
       space.startNavigation(plan.route[plan.route.length - 1]!, plan.route);
   } catch {
@@ -135,6 +141,13 @@ export function advanceWarning(
   }
   const warning = contact.warning;
   if (!warning) return;
+  const player = warning.getParallelActor?.('attacker');
+  const local = c.state.localSpace?.getSnapshot();
+  if (player && local) {
+    player.position = { ...local.instance.ship.position };
+    player.headingRadians = local.instance.ship.headingRadians;
+    player.velocity = { ...local.instance.ship.velocity };
+  }
   const actor = warning.getParallelActor?.('defender');
   if (actor) {
     actor.position = { ...contact.pose.position };
@@ -143,9 +156,10 @@ export function advanceWarning(
   }
   warning.advanceWarningShot?.(dt);
   const frame = warning.getSnapshot();
-  if (frame.elapsedSeconds < 2 || frame.projectiles.length || frame.beams.length) return;
   contact.systems.syncCombatCondition(frame.defender.shieldHp, frame.defender.hullHp);
   contact.npc.hullHp = frame.defender.hullHp;
+  if (frame.elapsedSeconds < 2 || frame.projectiles.length || frame.beams.length) return;
+  contact.warningCooldowns = player ? [...player.cooldowns] : [];
   contact.warning = null;
   if (frame.defender.hullHp <= 0) {
     contact.result = 'KONTROLLZIEL DURCH WARNSCHUSS ZERSTÖRT';
