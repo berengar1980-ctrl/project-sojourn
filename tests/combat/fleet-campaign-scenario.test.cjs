@@ -185,7 +185,7 @@ for (const map of ['asteroid_field', 'scrap_field']) {
     { group: 'npc', initial: 1, joining: 3, afterSeconds: 1 },
     { group: 'drone', initial: 0, joining: 2, afterSeconds: 1 },
     { group: 'pirates-yellow', initial: 1, joining: 0, afterSeconds: 0 },
-    { group: 'pirates-red', initial: 1, joining: 0, afterSeconds: 0 },
+    { group: 'pirates-red', initial: 1, joining: 1, afterSeconds: 8 },
   ];
   const config = { map, incident: 'none', ships: createFleetScenarioRoster(stagedGroups, map) };
   config.ships.find((ship) => ship.id === 'pirates-yellow-1').draft.campaignNpcId = 'pirate-02';
@@ -193,6 +193,7 @@ for (const map of ['asteroid_field', 'scrap_field']) {
   const session = prepareFleetField(config, 4321);
   const prepare = session.exercise.prepare;
   let ctx;
+  let exits = 0;
   const game = createGameController({
     root: { replaceChildren() {} },
     ship: session.ship,
@@ -213,7 +214,9 @@ for (const map of ['asteroid_field', 'scrap_field']) {
         prepare(value);
       },
     },
-    onReturnToMainMenu() {},
+    onReturnToMainMenu() {
+      exits += 1;
+    },
   });
   const mining = map === 'asteroid_field';
   assert.equal(ctx.state.mode, mining ? 'local-space' : 'salvage-space');
@@ -308,5 +311,23 @@ for (const map of ['asteroid_field', 'scrap_field']) {
       .asteroids.some((rock) => rock.id === recoverable.id),
     'depletion removes the live combat collider from its field owner'
   );
+  // Finish the current encounter before the delayed hostile wave arrives.
+  for (const actor of fleet.fieldActors()) {
+    if (actor.setup.id !== 'player') actor.hullHp = 0;
+  }
+  advance(40);
+  assert.equal(exits, 0, 'winning an individual duel must not exit FleetCombat');
+  assert.equal(ctx.state.combatResultPending, false, 'no modal may freeze a surviving exercise');
+  assert.equal(
+    ctx.economy.sectorNpcs.npcs.some((npc) => npc.id === 'pirates-red-2'),
+    false,
+    'the next wave must still be pending'
+  );
+  advance(70);
+  assert(
+    ctx.economy.sectorNpcs.npcs.some((npc) => npc.id === 'pirates-red-2'),
+    'the scheduled hostile wave must arrive after the previous encounter ends'
+  );
+  assert.equal(exits, 0);
   game.destroy();
 }

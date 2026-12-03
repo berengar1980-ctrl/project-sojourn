@@ -221,6 +221,33 @@ function fireRuntimeWeapon(
   );
 }
 
+/** Front mounts use the ordinary weapon launch and hit calculation. */
+export function launchRuntimeWarningShot(
+  runtime: StrategicCombatRuntime,
+  side: StrategicCombatSide
+): boolean {
+  const source = runtimeCombatant(runtime, side);
+  const target = runtimeEnemy(runtime, side);
+  if (source.hullHp <= 0 || target.hullHp <= 0 || source.powerFault) return false;
+  const volley: number[] = [];
+  for (const [index, component] of source.setup.weapons.entries()) {
+    const profile = component.weapon;
+    const mount = source.setup.weaponMounts?.find((point) => point.slotIndex === index);
+    if (!profile || mount?.facing !== 'forward') continue;
+    if ((source.cooldowns[index] ?? 0) > 0) continue;
+    if (!weaponInArc(source, target.position, index, profile)) continue;
+    if (!hasClearCombatShot(source, target, index, runtime.arena)) continue;
+    if (!fireRuntimeWeapon(runtime, side, source, target, component, index)) continue;
+    source.cooldowns[index] = weaponCycleSeconds(profile, source.setup.cycleTimeMultiplier);
+    recordWeaponFired(source, index, runtime.elapsedSeconds);
+    volley.push(index);
+  }
+  if (!volley.length) return false;
+  commitFireControlVolley(source, runtime.elapsedSeconds, volley);
+  runtime.lastEvent = 'WARNSCHUSS';
+  return true;
+}
+
 export function advanceRuntimeWeapons(
   runtime: StrategicCombatRuntime,
   side: StrategicCombatSide,

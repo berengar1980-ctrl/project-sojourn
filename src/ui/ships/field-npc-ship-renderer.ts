@@ -1,3 +1,4 @@
+import type { ShieldImpactEffect } from '../../core/shield-types';
 import type { ShipHardpoints } from '../../core/ship-types';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { StrategicCombatantSnapshot } from '../../systems/combat/strategic-combat-types';
@@ -23,6 +24,7 @@ export interface FieldNpcVisualShip extends Partial<ManeuveringShipControls> {
   readonly headingRadians: number;
   readonly speed: number;
   readonly hardpoints: ShipHardpoints;
+  readonly shieldImpacts?: readonly ShieldImpactEffect[];
 }
 
 export interface FieldNpcShipRenderResult {
@@ -75,8 +77,13 @@ export function drawFieldNpcShipBase(
     'above',
     engineEffects
   );
+  shieldImpacts.draw(
+    context,
+    combatant ? combatant.shieldImpacts : (npc.shieldImpacts ?? []),
+    npc.hardpoints,
+    geometry
+  );
   if (combatant) {
-    shieldImpacts.draw(context, combatant.shieldImpacts, npc.hardpoints, geometry);
     drawEmbeddedCombatShipTelemetry(context, combatant, geometry, display);
   }
   return { point, geometry };

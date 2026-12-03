@@ -351,7 +351,7 @@ function shellMarkup(model: PortViewModel, smuggling: SmugglingPortView): string
     </header>
     <nav class="port-tabs">
       ${model.tabs.map((tab) => `<button type="button" data-port-tab="${tab.id}" ${tab.enabled ? '' : 'disabled'}>${tab.label}${tab.id === 'shipyard' && !tab.enabled ? ' // NICHT VERFÜGBAR' : ''}</button>`).join('')}
-      <button type="button" data-port-tab="smuggling">SCHMUGGEL</button>
+      ${smuggling.day >= smuggling.intelDay || smuggling.known || smuggling.installed || smuggling.atPirateBase || smuggling.protectionFaction || smuggling.hiddenRows.length ? '<button type="button" data-port-tab="smuggling">SCHMUGGEL</button>' : ''}
     </nav>
     <main class="port-content">
       ${tradePane(model)}

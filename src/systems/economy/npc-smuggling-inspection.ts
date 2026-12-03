@@ -44,11 +44,11 @@ function contrabandValue(detected: readonly Detection[]): number {
 
 function inspectionResponse(
   target: SectorNpcState,
-  patrol: SectorNpcState | null,
+  patrolPresent: boolean,
   value: number,
   random: () => number
 ): InspectionResponse {
-  if (!patrol) return { flee: false, resist: false };
+  if (!patrolPresent) return { flee: false, resist: false };
   const pressure = value / Math.max(1, value + target.credits);
   const aggression = target.aggression / 100;
   const fleeChance = Math.min(0.62, 0.1 + aggression * 0.2 + pressure * 0.3);
@@ -132,7 +132,7 @@ export function resolveNpcSmugglingInspection(
     return 'clear';
   }
   const value = contrabandValue(detected);
-  const response = inspectionResponse(target, patrol, value, random);
+  const response = inspectionResponse(target, Boolean(patrol), value, random);
   if (
     patrol &&
     (response.flee || response.resist) &&
@@ -141,4 +141,75 @@ export function resolveNpcSmugglingInspection(
     return response.resist ? 'resisted' : 'escaped';
   }
   return settleConfiscation(target, detected, value, response);
+}
+
+export function scanPlayerPatrolCargo(
+  target: SectorNpcState,
+  sensorSkill: number,
+  random: () => number = Math.random
+): readonly Detection[] {
+  const strength = Math.max(0.25, Math.min(0.97, 0.34 + sensorSkill / 145));
+  return npcSmugglingScan(target, strength, random);
+}
+
+/** Settle only the evidence actually detected during the completed scan. */
+export function settlePlayerPatrolCargo(
+  target: SectorNpcState,
+  evidence: readonly Detection[],
+  recordLoss: (id: string, amount: number) => void
+): { outcome: 'clear' | 'seized'; finePaid: number; confiscated: number } {
+  const cargoBefore = { ...target.cargo };
+  const finesBefore = target.smugglingFinesPaid ?? 0;
+  const detected = evidence
+    .filter((entry) => isIllegalResource(entry.id) && entry.qty > 0)
+    .map((entry) => ({ id: entry.id, qty: Math.min(entry.qty, target.cargo[entry.id] ?? 0) }))
+    .filter((entry) => entry.qty > 0);
+  target.smugglingInspections = (target.smugglingInspections ?? 0) + 1;
+  if (detected.length) {
+    settleConfiscation(target, detected, contrabandValue(detected), { flee: false, resist: false });
+  } else {
+    target.smugglingSuspicion = Math.max(0, (target.smugglingSuspicion ?? 0) - 2);
+    target.activity = 'Zollkontrolle ohne Befund';
+  }
+  let confiscated = 0;
+  for (const [id, quantity] of Object.entries(cargoBefore)) {
+    const lost = quantity - (target.cargo[id] ?? 0);
+    if (lost <= 0) continue;
+    recordLoss(id, lost);
+    confiscated += lost;
+  }
+  target.smugglingInspectionCooldownSeconds = 24;
+  return {
+    outcome: confiscated > 0 ? 'seized' : 'clear',
+    finePaid: (target.smugglingFinesPaid ?? 0) - finesBefore,
+    confiscated,
+  };
+}
+
+export function resolvePlayerPatrolInspection(
+  target: SectorNpcState,
+  sensorSkill: number,
+  recordLoss: (id: string, amount: number) => void,
+  random: () => number = Math.random
+): { outcome: 'clear' | 'seized'; finePaid: number; confiscated: number } {
+  return settlePlayerPatrolCargo(
+    target,
+    scanPlayerPatrolCargo(target, sensorSkill, random),
+    recordLoss
+  );
+}
+
+/** The NPC uses the existing evasion policy, not a second contraband scan. */
+export function npcRefusesPatrolStop(
+  target: SectorNpcState,
+  random: () => number = Math.random
+): boolean {
+  const value = contrabandValue(
+    Object.entries(target.cargo)
+      .filter(([id, qty]) => isIllegalResource(id) && qty > 0)
+      .map(([id, qty]) => ({ id, qty }))
+  );
+  if (value <= 0) return false;
+  const response = inspectionResponse(target, true, value, random);
+  return response.flee || response.resist;
 }

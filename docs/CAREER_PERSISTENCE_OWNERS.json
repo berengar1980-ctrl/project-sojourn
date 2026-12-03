@@ -177,6 +177,10 @@
       "mode": "derived",
       "reason": "Read-only accounting and market diagnostics derived from existing resource pools, markets and cargo; no independent persistence."
     },
+    "src/systems/local-space/field-body-runtime.ts": {
+      "mode": "derived",
+      "reason": "Stateless shared integration and contact pass over caller-owned bodies; no independent checkpoint or clock."
+    },
     "src/systems/local-space/field-debris-contact.ts": {
       "mode": "derived",
       "reason": "Stateless shared contact physics for lightweight field debris; authoritative existing asteroid positions and velocities are checkpointed by the field world."

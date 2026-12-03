@@ -1,4 +1,6 @@
 import { freightMarkup } from './freight-contract-markup';
+import { careerMarkup, careerTabMarkup, careerTabUnlocked } from './career-register';
+import { mountOperationsLaunchers } from './operations-launchers';
 import type { FreightContractService } from '../../systems/operations/freight-contract-service';
 import type { ShipRole } from '../../core/ship-types';
 import type { WreckClaim } from '../../systems/operations/wreck-claim-registry';
@@ -11,9 +13,12 @@ export interface OperationsModel {
   credits: number;
   freight?: ReturnType<FreightContractService['snapshot']>;
   shipRole: ShipRole;
+  careerLevel?: number;
+  underworldContact?: boolean;
   wreckClaims: readonly WreckClaim[];
   port: boolean;
   patrolShip: boolean;
+  starMap?: boolean;
   locationId: string | null;
   locationName: string;
   locations: { id: string; name: string; resources: { id: string; name: string }[] }[];
@@ -31,6 +36,9 @@ export type OperationsAction =
   | 'resign'
   | 'accept'
   | 'reward'
+  | 'inspection-order'
+  | 'inspection-intercept'
+  | 'inspection-cancel'
   | 'navigate'
   | 'claim-route'
   | 'freight-route'
@@ -83,7 +91,8 @@ function patrolMarkup(m: OperationsModel): string {
   return `<h3>Patrouillendienst</h3><p>Für ein Sicherheitsmandat brauchst du ein Patrouillenschiff in einem zivilen Hafen.</p><p>${p.mandate ? 'Im Dienst' : 'Kein Mandat'} · ${p.rank} · Ruf ${p.reputation} · ${p.completed} Einsätze abgeschlossen</p>
     ${button(p.mandate ? 'resign' : 'enlist', p.mandate ? 'Dienst quittieren' : 'Sicherheitsmandat übernehmen', '', !m.port || !m.patrolShip)}
     ${!m.port ? '<p class="operations-hint">Gesperrt: zuerst an einem zivilen Hafen andocken.</p>' : !m.patrolShip ? '<p class="operations-hint">Gesperrt: ein Patrouillenschiff als aktives Schiff wählen.</p>' : ''}
-    <p>Mandat und Aufträge am zivilen Hafen mit einem Patrouillenschiff. Angriffe auf zivile Schiffe entziehen das Mandat. Handelswege gelten nach 12 Sekunden Aufenthalt ohne aktive Korsaren am Ziel als gesichert. Einsätze verfallen nach 14 Tagen; Auszahlung am Hafen.</p>
+    <p>Kontrollauftrag für ein reales ziviles Schiff annehmen. Auf der Sternkarte abfangen, in der lokalen Freiraumkarte beidrehen und einen Nahbereichsscan durchführen.</p><p>Durchgeführte Kontrollen: ${p.inspections}</p>
+    ${p.inspectionTargetId ? `<p>KONTROLLZIEL · ${escape(m.names[p.inspectionTargetId] ?? p.inspectionTargetId)}</p>${button('inspection-intercept', 'Abfangkurs aufnehmen', '', !m.starMap)}${button('inspection-cancel', 'Kontrollauftrag abbrechen')}` : button('inspection-order', 'Kontrollauftrag anfordern', '', !m.port || !p.mandate)}
     ${p.assignments
       .slice(-6)
       .map(
@@ -92,21 +101,15 @@ function patrolMarkup(m: OperationsModel): string {
       )
       .join('')}
     ${button('reward', 'Abgeschlossenen Einsatz abrechnen', '', !m.port || !p.assignments.some((a) => a.status === 'completed'))}
-    <label>Einsatz auswählen<select data-patrol-offer>${m.offers
-      .filter((o) => o.targetId !== m.locationId)
-      .map(
-        (o) =>
-          `<option value="${o.kind}|${o.targetId}">${o.kind === 'route' ? 'Handelsweg sichern' : 'Piraten verfolgen'} · ${escape(o.name)} · ${money(o.reward)}</option>`
-      )
-      .join('')}</select></label>
-    ${button('accept', 'Einsatz annehmen', '', !m.port || !p.mandate || !m.patrolShip || p.assignments.some((a) => ['active', 'completed'].includes(a.status)))}`;
+    `;
 }
+
 function activeOrdersMarkup(m: OperationsModel): string {
   const blockades = m.blockades.orders
     .filter((order) => order.ownerId === 'player' && ['assembling', 'active'].includes(order.phase))
     .map(
       (order) =>
-        `<li>Blockade · ${escape(m.names[order.locationId] ?? order.locationId)} · ${escape(phaseNames[order.phase])}</li>`
+        `<li>Blockade · ${escape(m.names[order.locationId] ?? order.locationId)} · ${escape(phaseNames[order.phase])}${button('cancel', 'Abbrechen · keine Erstattung', order.id)}</li>`
     );
   const patrols = m.patrol.assignments
     .filter((assignment) => ['active', 'completed'].includes(assignment.status))
@@ -114,11 +117,19 @@ function activeOrdersMarkup(m: OperationsModel): string {
       (assignment) =>
         `<li>Patrouille · ${escape(m.names[assignment.targetId] ?? assignment.targetId)} · ${escape(assignment.status)}</li>`
     );
+  const inspectionId = m.patrol.inspectionTargetId;
+  if (inspectionId) {
+    patrols.push(
+      `<li>Kontrollauftrag · ${escape(m.names[inspectionId] ?? inspectionId)}${button('inspection-intercept', 'Abfangkurs aufnehmen', '', !m.starMap || !m.patrolShip)}</li>`
+    );
+  }
   const freight = m.freight?.active;
   const cargo: string[] = [];
   if (freight) {
     const destination = escape(m.names[freight.targetId] ?? freight.targetId);
-    cargo.push(`<li>Frachtauftrag · ${freight.tons} t · Ziel: ${destination}</li>`);
+    cargo.push(
+      `<li>Frachtauftrag · ${freight.tons} t · Ziel: ${destination}${button('navigate', 'Kurs zum Ziel setzen', freight.targetId)}${button('freight-deliver', 'Fracht abliefern', '', !m.port || m.locationId !== freight.targetId || m.shipRole !== 'freighter')}</li>`
+    );
   }
   return `<h3>Laufende Verpflichtungen</h3><p>Auch nach einem Schiffswechsel sichtbar.</p>
     <ul>${[...blockades, ...patrols, ...cargo].join('') || '<li>Derzeit keine laufenden Aufträge.</li>'}</ul>`;
@@ -181,29 +192,64 @@ function updateBlockadeReason(
           : 'Bereit. Beauftragte Korsaren sind dir gegenüber während des Einsatzes verbündet.';
 }
 
-function operationsTabs(m: OperationsModel): string[][] {
-  const freightTabs = [
-    ['freight', 'Frachtaufträge (' + (m.freight?.offers.length ?? 0) + ')'],
-    ['blockades', 'Blockaden'],
-  ];
-  return [
+function operationsTabs(m: OperationsModel): [string, string][] {
+  const tabs: [string, string][] = [
     ['active', 'Laufende Aufträge'],
-    ...(m.shipRole === 'freighter' ? freightTabs : []),
-    ...(m.shipRole === 'patrol' ? [['patrol', 'Patrouille']] : []),
-    ...(['mining', 'salvage'].includes(m.shipRole)
-      ? [['claims', m.shipRole === 'salvage' ? 'Wrackregister' : 'Konzessionsregister']]
-      : []),
+    ['career', 'Karriere'],
   ];
+  if (m.shipRole === 'freighter') {
+    tabs.push(
+      ['freight', 'Frachtaufträge (' + (m.freight?.offers.length ?? 0) + ')'],
+      ['blockades', 'Blockaden']
+    );
+  }
+  if (m.shipRole === 'patrol') tabs.push(['patrol', 'Patrouille']);
+  if (m.shipRole === 'mining' || m.shipRole === 'salvage')
+    tabs.push(['claims', m.shipRole === 'salvage' ? 'Wrackregister' : 'Konzessionsregister']);
+  return tabs;
 }
 
-export function createOperationsPanel(options: Options): { destroy(): void } {
+function defaultOperationsTab(m: OperationsModel): string {
+  const preferred =
+    m.shipRole === 'freighter' ? 'freight' : m.shipRole === 'patrol' ? 'patrol' : 'claims';
+  return careerTabUnlocked(m, preferred) ? preferred : 'career';
+}
+
+function operationsContent(m: OperationsModel, tab: string): string {
+  switch (tab) {
+    case 'career':
+      return careerMarkup(m);
+    case 'active':
+      return activeOrdersMarkup(m);
+    case 'freight':
+      return freightMarkup(m, escape, button);
+    case 'blockades':
+      return blockadeMarkup(m);
+    case 'claims':
+      return concessionMarkup(m);
+    default:
+      return patrolMarkup(m);
+  }
+}
+
+function createOperationsSurface(root: HTMLElement) {
   const launch = document.createElement('button');
   launch.type = 'button';
   launch.className = 'operations-launch';
   launch.textContent = 'AUFTRÄGE';
+  const career = document.createElement('button');
+  career.type = 'button';
+  career.className = 'operations-launch operations-career-launch';
+  career.textContent = 'KARRIERE';
   const dialog = document.createElement('dialog');
   dialog.className = 'operations-dialog';
-  options.root.append(launch, dialog);
+  root.append(dialog);
+  mountOperationsLaunchers(root, launch, career);
+  return { launch, career, dialog };
+}
+
+export function createOperationsPanel(options: Options): { destroy(): void } {
+  const { launch, career, dialog } = createOperationsSurface(options.root);
   let tab = 'active';
   let lastRole: ShipRole | null = null;
   let message = '';
@@ -239,24 +285,25 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
     currentModel = options.model();
     const m = currentModel;
     const tabs = operationsTabs(m);
-    if (lastRole !== m.shipRole) tab = m.shipRole === 'freighter' ? 'freight' : 'active';
+    if (lastRole !== m.shipRole && tab !== 'career') tab = defaultOperationsTab(m);
     lastRole = m.shipRole;
-    if (!tabs.some(([id]) => id === tab)) tab = tabs[1]?.[0] ?? 'active';
-    dialog.innerHTML = `<header><h2>Aufträge & Konzessionen</h2><button type="button" data-close>Schließen</button></header><p>${money(m.credits)} · Tag ${m.blockades.day}</p>
-      <nav>${tabs
-        .map(
-          ([id, label]) =>
-            `<button type="button" data-tab="${id}" aria-pressed="${tab === id}">${label}</button>`
-        )
-        .join('')}</nav>
-      ${message ? `<p role="status">${escape(message)}</p>` : ''}<section>${tab === 'active' ? activeOrdersMarkup(m) : tab === 'freight' ? freightMarkup(m, escape, button) : tab === 'blockades' ? blockadeMarkup(m) : tab === 'claims' ? concessionMarkup(m) : patrolMarkup(m)}</section>`;
+    if (!tabs.some(([id]) => id === tab) || !careerTabUnlocked(m, tab))
+      tab = defaultOperationsTab(m);
+    dialog.innerHTML = `<header><h2>${tab === 'career' ? 'Karriere' : 'Aufträge & Konzessionen'}</h2><button type="button" data-close>Schließen</button></header><p>${money(m.credits)} · Tag ${m.blockades.day}</p>
+      <nav>${tabs.map(([id, label]) => careerTabMarkup(m, tab, id, label)).join('')}</nav>
+      ${message ? `<p role="status">${escape(message)}</p>` : ''}<section>${operationsContent(m, tab)}</section>`;
     resources();
     quote();
   }
-  launch.onclick = () => {
+  const open = (showCareer: boolean): void => {
+    currentModel = options.model();
+    lastRole = currentModel.shipRole;
+    tab = showCareer ? 'career' : defaultOperationsTab(currentModel);
     render();
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
   };
+  launch.onclick = () => open(false);
+  career.onclick = () => open(true);
   dialog.onclose = options.onClose;
   dialog.onchange = (event) => {
     if ((event.target as HTMLElement).matches('[data-blockade-location]')) resources();
@@ -270,6 +317,7 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
       return;
     }
     if (target.dataset.tab) {
+      if (target.disabled || !careerTabUnlocked(options.model(), target.dataset.tab)) return;
       tab = target.dataset.tab;
       render();
       return;
@@ -286,12 +334,17 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
       ];
     if (action === 'accept') values = value('[data-patrol-offer]').split('|');
     message = options.act(action, values);
+    if (action === 'inspection-intercept' && message === 'Auftrag ausgeführt.') {
+      dialog.close();
+      return;
+    }
     render();
   };
   return {
     destroy() {
       dialog.remove();
       launch.remove();
+      career.remove();
     },
   };
 }

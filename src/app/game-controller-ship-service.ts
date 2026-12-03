@@ -1,7 +1,7 @@
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
 import type { NavigationSnapshot } from '../systems/navigation/navigation-types';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
-import { controllerShipRuntimeOptions } from './game-controller-models';
+import { controllerShipRuntimeOptions } from './game-controller-runtime-options';
 import { resolveShipRuntimeSetup } from '../systems/ships';
 import type { ShipDefinition } from '../core/ship-types';
 import type { ControllerRuntimeState } from './game-controller-runtime-types';

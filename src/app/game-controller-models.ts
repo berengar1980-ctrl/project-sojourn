@@ -1,20 +1,18 @@
-import type { ShipDefinition } from '../core/ship-types';
+import { controllerShipRuntimeOptions } from './game-controller-runtime-options';
+export { controllerShipRuntimeOptions } from './game-controller-runtime-options';
 import { getShipDefinition } from '../systems/ships';
 import { miningResourceById } from '../data/resources/mining-resources';
 
 import type { SystemLogService } from '../core/system-log-types';
 
-import {
-  engineSpeedMultiplier,
-  resolveShipRuntimeSetup,
-  type ShipRuntimeOptions,
-} from '../systems/ships';
+import { engineSpeedMultiplier, resolveShipRuntimeSetup } from '../systems/ships';
 
 import { createSystemLogService } from '../systems/system-log/system-log-service';
 
 import { runSceneZoomTransition } from '../ui/scene-transition';
 
 import { createControllerStarModel } from './game-controller-star-map';
+import { patrolLocalModel } from './game-controller-patrol-local';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
 import { fieldNpcCombatViews } from './local-npc-combat-contacts';
 import { forecastPlayerFuelRoute, fuelPerTravelUnit } from './game-controller-fuel-forecast';
@@ -66,16 +64,6 @@ export function enteredSalvageLocation(
   currentId: string | null
 ): boolean {
   return mode === 'star-map' && previousId !== currentId && salvageLocationById(currentId) !== null;
-}
-
-export function controllerShipRuntimeOptions(
-  context: ControllerRuntimeContext,
-  ship: ShipDefinition = context.state.activeShip
-): ShipRuntimeOptions {
-  return {
-    ...context.crew.runtimeOptions(ship),
-    installed: context.loadouts.get(ship),
-  };
 }
 
 /** Dynamic traffic changes route exposure, never a location's permanent danger level. */
@@ -196,6 +184,11 @@ function fieldDepartures(context: ControllerRuntimeContext) {
 }
 
 export function controllerLocalModel(context: ControllerRuntimeContext) {
+  const patrol = patrolLocalModel(context);
+  return patrol ?? standardControllerLocalModel(context);
+}
+
+function standardControllerLocalModel(context: ControllerRuntimeContext) {
   const model = createControllerLocalModel(
     context.state.localSpace,
     context.state.activeShip,

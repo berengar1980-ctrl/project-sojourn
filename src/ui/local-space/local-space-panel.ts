@@ -174,6 +174,14 @@ function bindCombatTactics(combatTactics: HTMLElement, options: LocalSpacePanelO
   });
 }
 
+function bindPatrolOrders(
+  controls: ReturnType<typeof localSpaceControls>,
+  options: LocalSpacePanelOptions
+): void {
+  controls.stopButton.addEventListener('click', () => options.onOrderStop?.());
+  controls.warningButton.addEventListener('click', () => options.onWarningShot?.());
+}
+
 export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpacePanel {
   const shell = createLocalSpaceShell(options);
   const display = createEmbeddedCombatDisplay(shell);
@@ -246,6 +254,7 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
   bindRoutePlanning(mineButton, options.log, systemLog, options.onStartMining, updateOverlay);
   claimButton.addEventListener('click', options.onToggleAsteroidClaim);
   bindShortScanPlanning(shortScanButton, options, systemLog, updateOverlay);
+  bindPatrolOrders(controls, options);
   bindLongScanButton(longScanButton, () => model, options, systemLog, updateOverlay);
   bindScanDataToggle(scanLabelsButton, (visible) => renderer.setScanLabelsVisible(visible));
   bindAttackSelectedShip(

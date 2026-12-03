@@ -73,7 +73,7 @@ assert(
 );
 assert(
   miningCombatAction.includes('defenderHeadingRadians: target.headingRadians') &&
-    miningCombatAction.includes('defenderVelocity: {'),
+    miningCombatAction.includes('defenderVelocity: patrolCombatTarget(context, id)?.velocity ?? {'),
   'mining combat also inherits the target ship motion'
 );
 assert(

@@ -43,6 +43,8 @@ export interface StrategicCombatService {
   setTactic(side: StrategicCombatSide, tactic: CombatTactic): void;
   surrender(side: StrategicCombatSide): void;
   fireGrapple(side: StrategicCombatSide): boolean;
+  fireWarningShot?(side: StrategicCombatSide): boolean;
+  advanceWarningShot?(seconds: number): void;
   resumeAfterBoarding(): boolean;
   resolveNpcBoarding(bothDestroyed: boolean): void;
   getParallelActor?(side: StrategicCombatSide): MutableCombatant;

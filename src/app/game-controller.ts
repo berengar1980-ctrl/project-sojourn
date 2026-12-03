@@ -14,6 +14,14 @@ import {
   advanceNpcPenalCustody,
 } from './game-controller-law-enforcement';
 import { observeControllerOperations, operationsCombatHooks } from './game-controller-operations';
+import { tickFreePatrol } from './game-controller-free-patrol';
+import {
+  destroyPatrolLocal,
+  patrolLocalActive,
+  orderPatrolStop,
+  firePatrolWarning,
+  patrolCombatTarget,
+} from './game-controller-patrol-local';
 import { startPlayerMiningCombat } from './game-controller-mining-combat-action';
 import { toggleControllerAsteroidClaim } from './game-controller-claim-actions';
 import { resolveControllerCombat } from './game-controller-combat-resolution';
@@ -48,6 +56,7 @@ import { createCampaignNavigationTracker } from './game-controller-campaign-even
 import { tickControllerScene } from './game-controller-scene-tick';
 import { mountControllerShipSwitcher } from './game-controller-switcher-bridge';
 import { createControllerStarPanel } from './game-controller-star-map';
+import { controllerStarEventActions } from './game-controller-star-event-actions';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import {
   tickEconomy,
@@ -63,8 +72,8 @@ import {
 } from './game-controller-events';
 import { createControllerLocalActions } from './game-controller-local-actions';
 import { handleControllerLocationEntry } from './game-controller-location-entry';
-import { miningLocationById, salvageLocationById } from './game-controller-local-model';
-import { ensureMiningCombatWorld } from './game-controller-mining-runtime';
+import { salvageLocationById } from './game-controller-local-model';
+import { prepareControllerMining } from './game-controller-mining-runtime';
 import { createActivePortPanel } from './game-controller-port';
 import { createSalvageScene } from './game-controller-salvage';
 import { salvageSecurityActions } from './game-controller-salvage-security-actions';
@@ -98,6 +107,7 @@ function mountControllerSwitcher(context: ControllerRuntimeContext): void {
 function mountControllerStarMap(context: ControllerRuntimeContext): void {
   const { state } = context;
   rememberMiningField(context);
+  destroyPatrolLocal(context);
   destroyScenePanels(state.panels);
   destroyControllerSalvage(context);
   destroyControllerCombat(context);
@@ -120,16 +130,6 @@ function mountControllerStarMap(context: ControllerRuntimeContext): void {
       runSceneZoomTransition(context.root, () => mountControllerMining(context)),
     onEnterSalvageSpace: () =>
       runSceneZoomTransition(context.root, () => mountControllerSalvage(context)),
-    onSelectNpc: (id) => {
-      state.selectedNpcId = id || null;
-      if (id) context.navigation.selectDestination(null);
-      state.panels.star?.update(controllerStarModel(context));
-    },
-    onAttackNpc: (id) => {
-      state.selectedNpcId = id;
-      context.engagements.attackNpc(id);
-      state.panels.star?.update(controllerStarModel(context));
-    },
     onDock: () => runSceneZoomTransition(context.root, () => mountControllerPort(context)),
     startFuelTravel: () => {
       const before = context.navigation.getSnapshot();
@@ -145,11 +145,7 @@ function mountControllerStarMap(context: ControllerRuntimeContext): void {
     },
     onRouteSelectionChanged: () => context.fuelJourney.cancel(),
     onEmergencyRefuel: () => emergencyRefuelPlayer(context),
-    eventById: (id) =>
-      context.world.inForeignSystem()
-        ? null
-        : (context.economy.salvageEvents.playerVisible.find((event) => event.id === id) ?? null),
-    onAcceptEvent: (id) => context.economy.salvageEvents.acceptForPlayer(id),
+    ...controllerStarEventActions(context),
   });
   mountControllerSwitcher(context);
 }
@@ -222,26 +218,19 @@ function mountControllerMining(
   destroyScenePanels(state.panels);
   state.mode = 'local-space';
   state.embeddedCombat = null;
-  const location = miningLocationById(context.navigation.getSnapshot().currentLocationId);
-  if (!location) return mountControllerStarMap(context);
-  if (!preserveField) rememberMiningField(context);
-  if (!reuseSeed || state.localSpaceSeed === 0) {
-    state.localSpaceSeed = context.economy.asteroidClaims.seedFor(location.id, () =>
-      localSeed((state.visitCounter += 1))
-    );
+  if (patrolLocalActive(context)) {
+    if (state.activeShip.role !== 'patrol') return mountControllerStarMap(context);
+  } else if (!prepareControllerMining(context, reuseSeed, preserveField)) {
+    return mountControllerStarMap(context);
   }
-  ensureMiningCombatWorld(context, location, preserveField);
-  if (state.selectedClaimTarget?.locationId === location.id)
-    state.localSpace?.selectAsteroid(state.selectedClaimTarget.asteroidId);
-  context.systemLog.write(
-    reuseSeed ? 'TEST > SCHIFFSWECHSEL' : 'LOCAL OPS > ' + location.name.toUpperCase()
-  );
   state.panels.local = createLocalSpacePanel({
     root: context.root,
     model: controllerLocalModel(context),
     log: context.systemLog,
     ...createControllerLocalActions(context, () => mountControllerStarMap(context)),
     onToggleAsteroidClaim: () => toggleControllerAsteroidClaim(context),
+    onOrderStop: () => orderPatrolStop(context),
+    onWarningShot: () => firePatrolWarning(context),
     onSelectNpc: (id) => {
       state.selectedNpcId = id;
       state.panels.local?.update(controllerLocalModel(context));
@@ -393,6 +382,7 @@ function tickController(context: ControllerRuntimeContext, deltaSeconds: number)
   state.previousLocationId = currentLocationId;
   state.shipSwitcher?.update(state.activeShip.id, navigationSnapshot.isTravelling);
   tickControllerScene(context, deltaSeconds);
+  tickFreePatrol(context, () => mountControllerMining(context));
   if (state.mode === 'star-map' && state.displayedWorldId !== context.world.world().id) {
     mountControllerStarMap(context);
   }
@@ -430,7 +420,9 @@ export function createGameController(options: GameControllerOptions): GameContro
     inStarMap: () => state.mode === 'star-map',
     ...fieldEngagementHooks(() => combatContext),
     isPlayerInCampaignSystem: () => foreignWorld(),
-    ...operationsCombatHooks(economy),
+    ...operationsCombatHooks(economy, (npc) =>
+      Boolean(combatContext && patrolCombatTarget(combatContext, npc.id))
+    ),
     ...controllerCombatWreckHooks(() => combatContext),
     mayInterceptPlayer: () =>
       state.mode === 'star-map' && !state.combatResultPending && state.combatReengageSeconds <= 0,
@@ -491,6 +483,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     tick: (deltaSeconds) => tickController(context, deltaSeconds),
     destroy: () => {
       campaignServices.campaigns.destroy();
+      destroyPatrolLocal(context);
       destroyGameController(context, menu);
     },
   };

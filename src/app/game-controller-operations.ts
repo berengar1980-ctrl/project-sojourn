@@ -1,4 +1,6 @@
 import { freightManagedNpc } from '../systems/operations/freight-contract-service';
+import { freightOfferVisible } from '../core/career-access';
+import { assignPatrolInspection, interceptPatrolInspection } from './game-controller-free-patrol';
 import { actFreight, freightFor, observeFreight } from './game-controller-freight';
 import { operationalRoleAllowed } from '../systems/operations/ship-operation-permissions';
 import type { SectorNpcState } from '../core/npc-types';
@@ -31,13 +33,22 @@ function operationsModel(c: ControllerRuntimeContext): OperationsModel {
   const { economy: e, state } = c;
   const p = permissions(c);
   const freight = freightFor(e.trade)?.snapshot();
+  const access = { shipRole: state.activeShip.role };
   return {
-    ...(freight && { freight }),
+    ...(freight && {
+      freight: {
+        ...freight,
+        offers: freight.offers.filter((offer) => freightOfferVisible(access, offer.signal)),
+      },
+    }),
     credits: e.trade.player.credits,
     shipRole: state.activeShip.role,
+    underworldContact:
+      e.smuggling.state.hiddenHoldIntelContacted || e.smuggling.state.hiddenHoldIntel,
     wreckClaims: e.wreckClaims.snapshot(e.situations.currentDay),
     port: p.port,
     patrolShip: state.activeShip.role === 'patrol',
+    starMap: state.mode === 'star-map',
     locationId: p.location?.id ?? null,
     locationName: p.location?.name ?? 'Unterwegs',
     locations: e.markets
@@ -54,7 +65,7 @@ function operationsModel(c: ControllerRuntimeContext): OperationsModel {
     pirates: e.blockades.available().map((n) => ({ id: n.id, name: n.name })),
     blockades: e.blockades.snapshot(),
     patrol: e.patrol.snapshot(),
-    offers: e.patrol.offers(),
+    offers: [],
     claims: e.asteroidClaims.snapshot().claims,
     names: Object.fromEntries(
       [
@@ -71,10 +82,9 @@ function patrolAction(
   c: ControllerRuntimeContext,
   m: OperationsModel,
   action: OperationsAction,
-  values: string[]
+  _values: string[]
 ): boolean {
-  const e = c.economy,
-    id = values[0] ?? '';
+  const e = c.economy;
   let ok = false;
   if (action === 'enlist' && m.port && m.patrolShip && m.locationId)
     ok = e.patrol.enlist(m.locationId);
@@ -82,14 +92,15 @@ function patrolAction(
     e.patrol.resign();
     ok = true;
   }
-  if (
-    action === 'accept' &&
-    m.port &&
-    m.patrolShip &&
-    m.locationId &&
-    (id === 'route' || id === 'bounty')
-  )
-    ok = e.patrol.accept(id, values[1] ?? '', m.locationId);
+  if (action === 'inspection-order' && m.port) ok = assignPatrolInspection(c);
+  if (action === 'inspection-intercept' && m.patrolShip && m.patrol.inspectionTargetId)
+    ok = interceptPatrolInspection(c, m.patrol.inspectionTargetId);
+  if (action === 'inspection-cancel' && m.patrolShip) {
+    if (c.navigation.getSnapshot().pursuitTargetId === e.patrol.inspectionTarget())
+      c.navigation.stopPursuit();
+    e.patrol.cancelInspection();
+    ok = true;
+  }
   if (action === 'reward' && m.port && m.locationId) ok = e.patrol.claimReward(m.locationId) > 0;
   return ok;
 }
@@ -102,7 +113,17 @@ function act(c: ControllerRuntimeContext, action: OperationsAction, values: stri
   if (action === 'order' && m.port && operationalRoleAllowed(m.shipRole, 'blockade'))
     ok = e.blockades.order('player', id, values[1] ?? '', values.slice(3), Number(values[2]));
   if (action === 'cancel') ok = e.blockades.cancel(id);
-  if (['enlist', 'resign', 'accept', 'reward'].includes(action))
+  if (
+    [
+      'enlist',
+      'resign',
+      'accept',
+      'reward',
+      'inspection-order',
+      'inspection-intercept',
+      'inspection-cancel',
+    ].includes(action)
+  )
     ok = patrolAction(c, m, action, values);
   if (action === 'claim-route' && m.shipRole === 'mining') {
     const [fieldId, asteroidId] = id.split('|');
@@ -135,7 +156,10 @@ export function mountControllerOperations(c: ControllerRuntimeContext, onClose: 
   });
 }
 
-export function operationsCombatHooks(economy: ControllerEconomy) {
+export function operationsCombatHooks(
+  economy: ControllerEconomy,
+  authorizedAttack: (npc: SectorNpcState) => boolean = () => false
+) {
   return {
     playerProtectedFromPirate: (npc: SectorNpcState) =>
       economy.blockades.protectsPlayer(npc.id) ||
@@ -144,7 +168,9 @@ export function operationsCombatHooks(economy: ControllerEconomy) {
       economy.blockades.mayAttack(npc.id) && !freightManagedNpc(economy.trade.player, npc.id),
     protectsNpc: (attacker: SectorNpcState, defender: SectorNpcState) =>
       economy.blockades.protectsOwner(attacker.id, defender.id),
-    onPlayerAttack: (npc: SectorNpcState) => economy.patrol.recordAttack(npc),
+    onPlayerAttack: (npc: SectorNpcState) => {
+      if (!authorizedAttack(npc)) economy.patrol.recordAttack(npc);
+    },
     onPlayerVictory: (id: string) => economy.patrol.recordVictory(id),
   };
 }

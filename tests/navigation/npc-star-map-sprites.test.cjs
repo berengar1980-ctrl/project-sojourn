@@ -28,8 +28,8 @@ assert(
 );
 assert(
   controller.includes('sectorSensorContactInfo') &&
-    controller.includes('if (!contact.visible) return []'),
-  'star-map NPC visibility must be gated by sensor crew and hardware'
+    controller.includes('if (!contact.visible && npc.id !== inspectionTarget) return []'),
+  'ordinary NPC visibility is sensor gated; only the assigned control contact is tracked'
 );
 assert(
   renderer.includes('NpcShipMapRenderer') &&

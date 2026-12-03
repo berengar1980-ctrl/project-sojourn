@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '../..');
+const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const generator = fs.readFileSync(
   path.join(root, 'src/systems/local-space/local-space-generator.ts'),
   'utf8'
@@ -174,22 +175,52 @@ assert(
 assert(service.includes('cancelMining'), 'local-space service must expose mining cancellation');
 assert(service.includes('startLongRangeScan'), 'service must expose timed long-range scanning');
 assert(
-  service.includes('this.scanClock.longProgress()') && scanClock.includes('this.longElapsed / 5'),
+  service.includes('this.scanClock.longProgress()') &&
+    scanClock.includes('scanMeasurementProgress(this.longElapsed)'),
   'long-range scan must expose five-second progress'
 );
 assert(
   service.includes('this.scanClock.advanceLong(clamped)') &&
-    scanClock.includes('this.longElapsed < 5'),
+    scanClock.includes('advanceScanMeasurement(this.longElapsed, seconds)'),
   'long-range scan must not finish before five seconds'
 );
+const { LocalSpaceScanClock } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/local-space-scan-clock.ts'
+);
+const scanTarget = {
+  kind: 'resource',
+  position: { x: 0, y: 0 },
+  scanLevel: 'unscanned',
+  deposits: [{ identified: false }],
+};
+const measurement = new LocalSpaceScanClock({
+  ship: { position: { x: 0, y: 0 } },
+  asteroids: [scanTarget],
+});
+measurement.beginLong(1, 20);
+measurement.advanceLong(2.5);
+assert.equal(measurement.longProgress(), 0.5);
+assert.equal(scanTarget.scanLevel, 'unscanned');
+measurement.advanceLong(2.49);
+assert.equal(scanTarget.scanLevel, 'unscanned');
+measurement.advanceLong(0.02);
+assert.equal(measurement.longProgress(), null);
+assert.equal(scanTarget.scanLevel, 'surveyed');
+assert.equal(scanTarget.deposits[0].identified, false);
+assert.equal(measurement.advanceShortTime(2.5), false);
+assert.equal(measurement.shortProgress(true), 0.5);
+assert.equal(measurement.advanceShortTime(2.49), false);
+assert.equal(measurement.advanceShortTime(0.02), true);
+assert.equal(measurement.shortProgress(true), 1);
 assert(service.includes('startShortRangeScan'), 'service must expose close asteroid analysis');
 assert(
   service.includes("this.miningPhase === 'scanning'") &&
-    scanClock.includes('this.shortElapsed / 5'),
+    scanClock.includes('scanMeasurementProgress(this.shortElapsed)'),
   'close-range scan must expose a dedicated five-second scanning phase'
 );
 assert(
-  service.includes('this.scanClock.advanceShort(') && scanClock.includes('this.shortElapsed < 5'),
+  service.includes('this.scanClock.advanceShort(') && scanClock.includes('advanceScanMeasurement('),
   'close-range scan must not reveal asteroid contents before five seconds'
 );
 assert(
