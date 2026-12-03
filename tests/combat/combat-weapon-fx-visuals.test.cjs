@@ -52,7 +52,12 @@ function mockContext() {
   const context = {
     save() {},
     restore() {},
-    translate() {}, rotate() {}, scale() {}, rect() {}, clip() {}, closePath() {},
+    translate() {},
+    rotate() {},
+    scale() {},
+    rect() {},
+    clip() {},
+    closePath() {},
     beginPath() {},
     moveTo() {},
     lineTo() {},
@@ -88,7 +93,10 @@ assert(
 );
 const shattered = mockContext();
 effects.drawVisionRepeaterImpact(shattered.context, end, 0.1, 13, false);
-assert(shattered.strokes.length >= 2 && shattered.fills.length >= 4, 'hull strike draws a staggered Morse signature');
+assert(
+  shattered.strokes.length >= 2 && shattered.fills.length >= 4,
+  'hull strike draws a staggered Morse signature'
+);
 
 const burst = mockContext();
 effects.drawAutocannonBurst(burst.context, start, end, 0.25, 0.7);

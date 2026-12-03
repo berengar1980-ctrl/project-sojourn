@@ -25,7 +25,8 @@ function recordingCanvas() {
     },
     beginPath() {},
     closePath() {},
-    rect() {}, clip() {},
+    rect() {},
+    clip() {},
     arc() {},
     moveTo() {},
     lineTo() {},
@@ -42,55 +43,80 @@ function recordingCanvas() {
   return { context, operations };
 }
 
-const from = { x: 30, y: 50 }, to = { x: 750, y: 50 };
+const from = { x: 30, y: 50 },
+  to = { x: 750, y: 50 };
 const lab = loadStandaloneTypeScriptModule(root, 'src/ui/combat/combat-weapon-lab03.ts');
 const families = Object.keys(lab.LAB_IMPACT_SECONDS);
-assert.equal(families.length,10);
+assert.equal(families.length, 10);
 const beams = {
-  pulse_laser: [timing.VISION_PULSE_SECONDS,.42],
-  front_repeater: [timing.VISION_REPEATER_SECONDS,.045],
-  flux_projector: [.45,.13],
-  ion_laser: [timing.VISION_ION_LASER_SECONDS,.1],
-  ion_cannon: [timing.ION_CANNON_ARC_SECONDS,.075],
-  railgun: [timing.RAIL_LANCE_SECONDS,.045],
+  pulse_laser: [timing.VISION_PULSE_SECONDS, 0.42],
+  front_repeater: [timing.VISION_REPEATER_SECONDS, 0.045],
+  flux_projector: [0.45, 0.13],
+  ion_laser: [timing.VISION_ION_LASER_SECONDS, 0.1],
+  ion_cannon: [timing.ION_CANNON_ARC_SECONDS, 0.075],
+  railgun: [timing.RAIL_LANCE_SECONDS, 0.045],
 };
-for(const [family,[lifetime,delay]] of Object.entries(beams)){
-  for(const scale of [.25,1,2]){
-    const image=recordingCanvas();
-    lab.labBeam(image.context,family,from,to,.02,lifetime,delay,scale);
-    assert.deepEqual(image.operations[0],{type:'scale',x:scale,y:scale},family+' uses camera scale exactly once');
-    assert(image.operations.length>1,family+' draws visible shot geometry');
-    const expired=recordingCanvas();
-    lab.labBeam(expired.context,family,from,to,lifetime+.01,lifetime,delay,scale);
-    assert.equal(expired.operations.length,0);
+for (const [family, [lifetime, delay]] of Object.entries(beams)) {
+  for (const scale of [0.25, 1, 2]) {
+    const image = recordingCanvas();
+    lab.labBeam(image.context, family, from, to, 0.02, lifetime, delay, scale);
+    assert.deepEqual(
+      image.operations[0],
+      { type: 'scale', x: scale, y: scale },
+      family + ' uses camera scale exactly once'
+    );
+    assert(image.operations.length > 1, family + ' draws visible shot geometry');
+    const expired = recordingCanvas();
+    lab.labBeam(expired.context, family, from, to, lifetime + 0.01, lifetime, delay, scale);
+    assert.equal(expired.operations.length, 0);
   }
 }
-for(const family of ['plasma_battery','guided_missile','he_missile']){
-  for(const scale of [.25,1,2]){
-    const image=recordingCanvas();
-    assert(effects.drawVisionProjectile(image.context,family,to,{x:1,y:0},.25,5,scale,.8));
-    assert.deepEqual(image.operations[0],{type:'scale',x:scale,y:scale});
-    assert(image.operations.length>1);
+for (const family of ['plasma_battery', 'guided_missile', 'he_missile']) {
+  for (const scale of [0.25, 1, 2]) {
+    const image = recordingCanvas();
+    assert(
+      effects.drawVisionProjectile(image.context, family, to, { x: 1, y: 0 }, 0.25, 5, scale, 0.8)
+    );
+    assert.deepEqual(image.operations[0], { type: 'scale', x: scale, y: scale });
+    assert(image.operations.length > 1);
   }
 }
-assert.equal(effects.drawVisionProjectile(recordingCanvas().context,'railgun',to,{x:1,y:0},.2,1),false);
-const cannon=recordingCanvas();
-effects.drawVisionAutocannon(cannon.context,from,to,.24,.6);
-assert(cannon.operations.some(op=>op.color==='#b2b4a9'),'Schrapnellnadel has a metal body');
-for(const family of families){
-  for(const shield of [true,false]){
-    const hit=recordingCanvas();
-    effects.drawVisionWeaponImpact(hit.context,family,to,.13,37,shield);
-    assert(hit.operations.length>=2,family+' renders a contact effect');
-    const faded=recordingCanvas();
-    effects.drawVisionWeaponImpact(faded.context,family,to,lab.LAB_IMPACT_SECONDS[family]+.01,37,shield);
-    assert.equal(faded.operations.length,0,family+' expires cleanly');
+assert.equal(
+  effects.drawVisionProjectile(recordingCanvas().context, 'railgun', to, { x: 1, y: 0 }, 0.2, 1),
+  false
+);
+const cannon = recordingCanvas();
+effects.drawVisionAutocannon(cannon.context, from, to, 0.24, 0.6);
+assert(
+  cannon.operations.some((op) => op.color === '#b2b4a9'),
+  'Schrapnellnadel has a metal body'
+);
+for (const family of families) {
+  for (const shield of [true, false]) {
+    const hit = recordingCanvas();
+    effects.drawVisionWeaponImpact(hit.context, family, to, 0.13, 37, shield);
+    assert(hit.operations.length >= 2, family + ' renders a contact effect');
+    const faded = recordingCanvas();
+    effects.drawVisionWeaponImpact(
+      faded.context,
+      family,
+      to,
+      lab.LAB_IMPACT_SECONDS[family] + 0.01,
+      37,
+      shield
+    );
+    assert.equal(faded.operations.length, 0, family + ' expires cleanly');
   }
 }
-const ionImpact=recordingCanvas(),cannonImpact=recordingCanvas();
-effects.drawVisionWeaponImpact(ionImpact.context,'ion_laser',to,.2,19,false);
-effects.drawVisionWeaponImpact(cannonImpact.context,'ion_cannon',to,.2,19,false);
-assert.notDeepEqual(ionImpact.operations,cannonImpact.operations,'Interferometer and Koronafalle have distinct contact visuals');
+const ionImpact = recordingCanvas(),
+  cannonImpact = recordingCanvas();
+effects.drawVisionWeaponImpact(ionImpact.context, 'ion_laser', to, 0.2, 19, false);
+effects.drawVisionWeaponImpact(cannonImpact.context, 'ion_cannon', to, 0.2, 19, false);
+assert.notDeepEqual(
+  ionImpact.operations,
+  cannonImpact.operations,
+  'Interferometer and Koronafalle have distinct contact visuals'
+);
 const runtime = fs.readFileSync(
   path.join(root, 'src/systems/combat/strategic-combat-weapons.ts'),
   'utf8'

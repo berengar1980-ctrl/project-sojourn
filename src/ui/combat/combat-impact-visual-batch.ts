@@ -33,7 +33,7 @@ export function drawCombatImpactBatch(
       context.scale(view.scale, view.scale);
       if (targetCenter) {
         const center = targetCenter(impact.target);
-        context.rotate(Math.atan2(center.y-point.y, center.x-point.x));
+        context.rotate(Math.atan2(center.y - point.y, center.x - point.x));
       }
       drawVisionWeaponImpact(
         context,

@@ -49,8 +49,15 @@ export function ionArcVertices(
   return vertices;
 }
 
-export function drawIonCannonArc(context: CanvasRenderingContext2D, from: WeaponFxPoint, to: WeaponFxPoint, ageSeconds: number, _seed: number, scale = 1): void {
-  labBeam(context,'ion_cannon',from,to,ageSeconds,ION_CANNON_ARC_SECONDS,.075,scale);
+export function drawIonCannonArc(
+  context: CanvasRenderingContext2D,
+  from: WeaponFxPoint,
+  to: WeaponFxPoint,
+  ageSeconds: number,
+  _seed: number,
+  scale = 1
+): void {
+  labBeam(context, 'ion_cannon', from, to, ageSeconds, ION_CANNON_ARC_SECONDS, 0.075, scale);
 }
 
 /** Legacy geometry helper retained for existing diagnostics. */
@@ -73,18 +80,36 @@ export function railLanceParticle(
   };
 }
 
-export function drawRailgunLance(context: CanvasRenderingContext2D, from: WeaponFxPoint, to: WeaponFxPoint, ageSeconds: number, scale = 1): void {
-  labBeam(context,'railgun',from,to,ageSeconds,RAIL_LANCE_SECONDS,.045,scale);
+export function drawRailgunLance(
+  context: CanvasRenderingContext2D,
+  from: WeaponFxPoint,
+  to: WeaponFxPoint,
+  ageSeconds: number,
+  scale = 1
+): void {
+  labBeam(context, 'railgun', from, to, ageSeconds, RAIL_LANCE_SECONDS, 0.045, scale);
 }
 
 /** Morsekamm: phased visual packets, one gameplay shot. */
-export function drawVisionFrontRepeater(context: CanvasRenderingContext2D, from: WeaponFxPoint, to: WeaponFxPoint, ageSeconds: number, scale = 1): void {
-  labBeam(context,'front_repeater',from,to,ageSeconds,VISION_REPEATER_SECONDS,.045,scale);
+export function drawVisionFrontRepeater(
+  context: CanvasRenderingContext2D,
+  from: WeaponFxPoint,
+  to: WeaponFxPoint,
+  ageSeconds: number,
+  scale = 1
+): void {
+  labBeam(context, 'front_repeater', from, to, ageSeconds, VISION_REPEATER_SECONDS, 0.045, scale);
 }
 
 /** Morsekamm contact signature. */
-export function drawVisionRepeaterImpact(context: CanvasRenderingContext2D, point: WeaponFxPoint, ageSeconds: number, _seed: number, shield: boolean): void {
-  labImpact(context,'front_repeater',point,ageSeconds,shield);
+export function drawVisionRepeaterImpact(
+  context: CanvasRenderingContext2D,
+  point: WeaponFxPoint,
+  ageSeconds: number,
+  _seed: number,
+  shield: boolean
+): void {
+  labImpact(context, 'front_repeater', point, ageSeconds, shield);
 }
 
 export interface AutocannonTracer {
@@ -112,6 +137,13 @@ export function autocannonTracers(
   return result;
 }
 
-export function drawAutocannonBurst(context: CanvasRenderingContext2D, from: WeaponFxPoint, to: WeaponFxPoint, ageSeconds: number, flightSeconds: number): void {
-  for(const tracer of autocannonTracers(ageSeconds,flightSeconds)) labAutocannonRound(context,from,to,tracer.progress,tracer.index);
+export function drawAutocannonBurst(
+  context: CanvasRenderingContext2D,
+  from: WeaponFxPoint,
+  to: WeaponFxPoint,
+  ageSeconds: number,
+  flightSeconds: number
+): void {
+  for (const tracer of autocannonTracers(ageSeconds, flightSeconds))
+    labAutocannonRound(context, from, to, tracer.progress, tracer.index);
 }

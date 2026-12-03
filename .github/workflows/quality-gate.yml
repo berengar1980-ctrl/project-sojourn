@@ -32,15 +32,6 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
-      - name: Temporary format diagnostics (no changes to quality gates)
-        run: |
-          npx prettier --write src/ui/combat/combat-beam-visual.ts src/ui/combat/combat-flux-projector-fx.ts src/ui/combat/combat-impact-visual-batch.ts src/ui/combat/combat-native-weapon-painters.ts src/ui/combat/combat-weapon-fx-renderer.ts src/ui/combat/combat-weapon-lab03.ts src/ui/combat/combat-weapon-vision-renderer.ts src/ui/combat/fleet-native-combat-renderer.ts src/ui/combat/parallel-native-duel-overlay.ts src/ui/combat/strategic-combat-renderer-math.ts src/ui/local-space/local-space-npc-combat-effects.ts tests/combat/combat-weapon-fx-visuals.test.cjs tests/combat/combat-weapon-vision-integration.test.cjs
-          for f in src/ui/combat/combat-beam-visual.ts src/ui/combat/combat-flux-projector-fx.ts src/ui/combat/combat-impact-visual-batch.ts src/ui/combat/combat-native-weapon-painters.ts src/ui/combat/combat-weapon-fx-renderer.ts src/ui/combat/combat-weapon-lab03.ts src/ui/combat/combat-weapon-vision-renderer.ts src/ui/combat/fleet-native-combat-renderer.ts src/ui/combat/parallel-native-duel-overlay.ts src/ui/combat/strategic-combat-renderer-math.ts src/ui/local-space/local-space-npc-combat-effects.ts tests/combat/combat-weapon-fx-visuals.test.cjs tests/combat/combat-weapon-vision-integration.test.cjs; do
-            echo "FORMAT_START $f"
-            cat "$f"
-            echo "FORMAT_END $f"
-          done
-          git diff --check
       - name: Check Prettier
         run: npm run format:check
       - name: Check ESLint

@@ -367,7 +367,13 @@ export class FleetNativeCombatRenderer {
   private drawBeam(beam: CombatBeamSnapshot, width: number, height: number): void {
     const start = this.screen(beam.origin, width, height);
     const end = this.screen(beam.end, width, height);
-    drawCombatBeamVisual(this.context, beam, start, end, this.camera.scale(width, height, this.model.arena.width, this.model.arena.height));
+    drawCombatBeamVisual(
+      this.context,
+      beam,
+      start,
+      end,
+      this.camera.scale(width, height, this.model.arena.width, this.model.arena.height)
+    );
   }
   private drawAutocannonBursts(width: number, height: number): void {
     if (this.model.winner !== null && !this.parallelDuels.some((duel) => !duel.winner)) return;
