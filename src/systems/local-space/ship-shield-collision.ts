@@ -1,7 +1,12 @@
 import type { LocalShipState } from '../../core/local-space-types';
 import type { ShipDefinition } from '../../core/ship-types';
 import type { WorldPoint } from '../../core/world-types';
-import { circleCandidateQuery, contactAxis, contactCandidate, rotatePoint } from '../../core/field-geometry';
+import {
+  circleCandidateQuery,
+  contactAxis,
+  contactCandidate,
+  rotatePoint,
+} from '../../core/field-geometry';
 import {
   orientedEnvelopeContact,
   orientedHullRadius,
@@ -74,11 +79,32 @@ function collisionPoint(a: WorldPoint, normal: WorldPoint, radius: number): Worl
 }
 
 /** Adapt a real ship-pair impact to the existing shield damage and effect contract. */
-function shipPairImpact(body: LocalShieldShipBody, other: LocalShieldShipBody, normal: WorldPoint, point: WorldPoint, speed: number, mass: number): ShieldCollisionImpact {
+function shipPairImpact(
+  body: LocalShieldShipBody,
+  other: LocalShieldShipBody,
+  normal: WorldPoint,
+  point: WorldPoint,
+  speed: number,
+  mass: number
+): ShieldCollisionImpact {
   const envelope = shieldEnvelope(body);
-  const local = rotatePoint({ x: point.x - envelope.center.x, y: point.y - envelope.center.y }, -body.state.headingRadians);
+  const local = rotatePoint(
+    { x: point.x - envelope.center.x, y: point.y - envelope.center.y },
+    -body.state.headingRadians
+  );
   const metric = Math.hypot(local.x / envelope.radiusX, local.y / envelope.radiusY) || 1;
-  return { asteroidId: other.id, point, normal, surfaceAnchor: { x: local.x / (metric * envelope.radiusX), y: local.y / (metric * envelope.radiusY) }, mass, impactSpeed: speed, kineticEnergy: 0.5 * mass * speed * speed };
+  return {
+    asteroidId: other.id,
+    point,
+    normal,
+    surfaceAnchor: {
+      x: local.x / (metric * envelope.radiusX),
+      y: local.y / (metric * envelope.radiusY),
+    },
+    mass,
+    impactSpeed: speed,
+    kineticEnergy: 0.5 * mass * speed * speed,
+  };
 }
 
 export function resolveShipShieldCollisions(
@@ -113,13 +139,27 @@ export function resolveShipShieldCollisions(
       const firstBody = { ...first.state, mass: firstMass };
       const secondBody = { ...second.state, mass: secondMass };
       const overlap = required - distance + SHIP_PAIR_CONTACT_SLOP;
-      const speed = Math.max(0, (first.state.velocity.x - second.state.velocity.x) * normal.x + (first.state.velocity.y - second.state.velocity.y) * normal.y);
+      const speed = Math.max(
+        0,
+        (first.state.velocity.x - second.state.velocity.x) * normal.x +
+          (first.state.velocity.y - second.state.velocity.y) * normal.y
+      );
       const point = collisionPoint(firstCenter, normal, firstRadius);
-      const effectiveMass = firstMass * secondMass / (firstMass + secondMass);
-      const pairImpacts = speed > 0.01 ? {
-        firstImpact: shipPairImpact(first, second, normal, point, speed, effectiveMass),
-        secondImpact: shipPairImpact(second, first, { x: -normal.x, y: -normal.y }, point, speed, effectiveMass),
-      } : {};
+      const effectiveMass = (firstMass * secondMass) / (firstMass + secondMass);
+      const pairImpacts =
+        speed > 0.01
+          ? {
+              firstImpact: shipPairImpact(first, second, normal, point, speed, effectiveMass),
+              secondImpact: shipPairImpact(
+                second,
+                first,
+                { x: -normal.x, y: -normal.y },
+                point,
+                speed,
+                effectiveMass
+              ),
+            }
+          : {};
       resolveTranslationalPairContact(firstBody, secondBody, normal, overlap);
 
       impacts.push({

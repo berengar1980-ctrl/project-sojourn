@@ -165,7 +165,9 @@ function validPatrolAssignment(
 function validPatrolInspectionFields(saved: Record<string, unknown>): boolean {
   const target = saved.inspectionTargetId;
   return (
-    (target === undefined || target === null || (typeof target === 'string' && target.length > 0)) &&
+    (target === undefined ||
+      target === null ||
+      (typeof target === 'string' && target.length > 0)) &&
     (saved.inspections === undefined || count(saved.inspections)) &&
     (saved.inspectedDay === undefined ||
       (record(saved.inspectedDay) &&

@@ -244,7 +244,15 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
       return areas;
     });
 
-    if (this.model.salvageScenery) drawSalvageFieldScenery(this.context, this.camera, this.model.salvageScenery, width, height, timeSeconds);
+    if (this.model.salvageScenery)
+      drawSalvageFieldScenery(
+        this.context,
+        this.camera,
+        this.model.salvageScenery,
+        width,
+        height,
+        timeSeconds
+      );
     this.combatWreckHitAreas = drawMiningCombatWrecks(
       this.context,
       this.camera,

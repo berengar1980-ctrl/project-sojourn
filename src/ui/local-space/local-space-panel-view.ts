@@ -208,7 +208,9 @@ function renderContactInspection(context: LocalOverlayContext, selectedId: strin
   attackButton.hidden = Boolean(inspection);
   if (!target) return;
   const labels = {
-    approaching: target.stopInRange ? 'KONTROLLZIEL · ANHALTEBEFEHL ERTEILEN' : 'KONTROLLZIEL · FUNKREICHWEITE ' + target.stopRange + ' m',
+    approaching: target.stopInRange
+      ? 'KONTROLLZIEL · ANHALTEBEFEHL ERTEILEN'
+      : 'KONTROLLZIEL · FUNKREICHWEITE ' + target.stopRange + ' m',
     refused: 'ANHALTEBEFEHL IGNORIERT · WARNSCHUSS',
     warning: 'WARNSCHUSS · REAKTION ABWARTEN',
     resisting: 'WARNUNG IGNORIERT · ANGRIFF FREIGEGEBEN',
@@ -340,7 +342,9 @@ export function updateLocalOverlay(context: LocalOverlayContext): void {
     controls.card,
     combatTactics,
     model.combat !== null,
-    (!model.contactInspection || model.contactInspection.stage === 'resisting' || model.combat !== null) &&
+    (!model.contactInspection ||
+      model.contactInspection.stage === 'resisting' ||
+      model.combat !== null) &&
       model.npcShips.some((npc) => npc.isSelected)
   );
 }

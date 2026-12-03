@@ -22,7 +22,11 @@ export interface DuelField {
   readonly arena: StrategicCombatArenaOptions;
 }
 
-export function createDuelField(kind: DuelMapKind, seed: number, sourceLocationId = 'duel'): DuelField {
+export function createDuelField(
+  kind: DuelMapKind,
+  seed: number,
+  sourceLocationId = 'duel'
+): DuelField {
   if (kind === 'empty')
     return {
       mining: null,

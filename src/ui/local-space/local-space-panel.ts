@@ -174,7 +174,10 @@ function bindCombatTactics(combatTactics: HTMLElement, options: LocalSpacePanelO
   });
 }
 
-function bindPatrolOrders(controls: ReturnType<typeof localSpaceControls>, options: LocalSpacePanelOptions): void {
+function bindPatrolOrders(
+  controls: ReturnType<typeof localSpaceControls>,
+  options: LocalSpacePanelOptions
+): void {
   controls.stopButton.addEventListener('click', () => options.onOrderStop?.());
   controls.warningButton.addEventListener('click', () => options.onWarningShot?.());
 }

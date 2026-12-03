@@ -193,7 +193,8 @@ function fireRuntimeWeapon(
     return '';
   }
   const hitChance = clamp(source.setup.hitChance - target.setup.dodgeChance, 0.2, 0.98);
-  const critical = !intentionalMiss && runtime.random() < clamp(source.setup.criticalChance, 0, 0.5);
+  const critical =
+    !intentionalMiss && runtime.random() < clamp(source.setup.criticalChance, 0, 0.5);
   const kind = weaponKind(weapon.weapon.family);
   const hit = !intentionalMiss && runtime.random() <= hitChance;
   if (kind === 'laser' || kind === 'rail') {
@@ -231,11 +232,13 @@ export function launchRuntimeWarningShot(
   const target = runtimeEnemy(runtime, side);
   if (source.hullHp <= 0 || target.hullHp <= 0 || source.powerFault) return false;
   const index = source.setup.weapons.findIndex((component, slot) =>
-    Boolean(component.weapon &&
+    Boolean(
+      component.weapon &&
       (source.cooldowns[slot] ?? 0) <= 0 &&
       distance(source.position, target.position) <= component.weapon.rangeMeters &&
       weaponInArc(source, target.position, slot, component.weapon) &&
-      hasClearCombatShot(source, target, slot, runtime.arena))
+      hasClearCombatShot(source, target, slot, runtime.arena)
+    )
   );
   if (index < 0) return false;
   const weapon = source.setup.weapons[index]!;

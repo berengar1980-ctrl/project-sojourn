@@ -74,7 +74,9 @@ export function createLocalSpaceShell(options: LocalSpacePanelOptions): HTMLElem
   shell.innerHTML = [
     '<canvas class="local-space-canvas" aria-label="Lokales Einsatzgebiet"></canvas>',
     localOperationsHeader(
-      options.model.contactInspection ? 'PATROUILLE // LOKALER EINSATZ' : 'MINING // LOKALER EINSATZ',
+      options.model.contactInspection
+        ? 'PATROUILLE // LOKALER EINSATZ'
+        : 'MINING // LOKALER EINSATZ',
       options.model.title
     ),
     '<div class="local-combat-tactics combat-tactics" hidden>',
