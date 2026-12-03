@@ -1184,3 +1184,7 @@ Schiffskontakte nutzen dieselbe Schild-/Hüllenschadensverarbeitung wie Feldkont
 Runtime-Optionen wurden aus der Präsentationsschicht in einen gemeinsamen Controller-Helper extrahiert, ohne zusätzliche Autorität oder Save-Daten.
 
 Die erste Abflugroute des Kontrollziels wird mit dem vorhandenen Routenworker vorbereitet. Der bestehende Feldautopilot übernimmt danach die Route. Die Vorbereitung bleibt flüchtig.
+
+Der lokale Patrouillencontroller wurde in Feldinitialisierung und Einsatzsteuerung
+aufgeteilt. Beide Module verwenden denselben flüchtigen Kontaktzustand;
+Save-Schema, Zustandsautorität und Gameplay bleiben unverändert.

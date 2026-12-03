@@ -1,51 +1,31 @@
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
-import type { SectorNpcState } from '../core/npc-types';
-import type { WorldPoint } from '../core/world-types';
-import type { SalvageField } from '../core/salvage-types';
-import { createDuelField, DUEL_MAPS } from '../systems/combat/duel-arena-presets';
 import {
   advanceSalvageContainerDrift,
   salvageFieldPhysicsBodies,
   syncSalvagePhysicsContacts,
 } from '../systems/salvage/salvage-container-motion';
-import { FIELD_EXIT_RADIUS, seededLocalGate } from '../core/local-space-exit';
+import { FIELD_EXIT_RADIUS } from '../core/local-space-exit';
 import { shipFlightBounds } from '../core/ship-flight-physics';
 import { boundedSimulationStep, LOCAL_PHYSICS_STEP_SECONDS } from '../core/simulation-step';
-import { shipShieldFootprint, shipShieldGeometry } from '../core/ship-contact-geometry';
+import { shipShieldGeometry } from '../core/ship-contact-geometry';
 import { resolveLocalWreckContacts } from '../systems/local-space/local-space-wreck-contacts';
-import { generateMiningSpace, planPointRouteAsync } from '../systems/local-space';
-import {
-  workPointFromDirection,
-  workSurfaceDistance,
-} from '../systems/local-space/local-space-work-geometry';
+import { planPointRouteAsync } from '../systems/local-space';
+import { workPointFromDirection } from '../systems/local-space/local-space-work-geometry';
 import { advancePositionKeeping } from '../systems/local-space/local-space-station-keeping';
-import { endTrafficLeg, registerTrafficPose } from '../systems/navigation/field-traffic-priority';
-import {
-  fieldTrafficObstacles,
-  trafficRouteBodies,
-} from '../systems/navigation/field-traffic-obstacles';
+import { endTrafficLeg } from '../systems/navigation/field-traffic-priority';
+import { fieldTrafficObstacles } from '../systems/navigation/field-traffic-obstacles';
 import { solidFieldRockObstacles } from '../systems/local-space/local-asteroid-footprint';
-import { bindLiveFieldShips, fieldShipContactResolver } from './game-controller-field-traffic';
-import { clearCombatSpawn } from '../systems/combat/combat-field-spawns';
+import { fieldShipContactResolver } from './game-controller-field-traffic';
 import {
   miningFieldCombatArena,
   salvageFieldCombatArena,
   syncMiningCombatField,
   syncSalvageCombatField,
 } from '../systems/combat/field-combat-arena';
-import {
-  createStrategicCombatService,
-  type StrategicCombatService,
-} from '../systems/combat/strategic-combat-service';
+import { createStrategicCombatService } from '../systems/combat/strategic-combat-service';
 import { npcCombatant } from '../systems/combat/npc-combatant-setup';
 import { controllerPlayerCombatant } from './game-controller-ship-service';
-import {
-  createLocalNpcPhysicalPose,
-  localNpcFlightPerformance,
-} from '../systems/npcs/npc-local-physical-pose';
-import { moveFieldShip, type FieldRouteShip } from '../systems/navigation/field-ship-routing';
-
-import { getShipDefinition, resolveShipRuntimeSetup } from '../systems/ships';
+import { moveFieldShip } from '../systems/navigation/field-ship-routing';
 import {
   npcRefusesPatrolStop,
   scanPlayerPatrolCargo,
@@ -56,175 +36,14 @@ import {
   createLocalSpaceViewModel,
   type LocalSpaceViewModel,
 } from '../features/local-space/local-space-view-model';
-import { createMiningLocalSpace } from './game-controller-mining';
+import { contacts, type PatrolContact } from './game-controller-patrol-field';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 
-interface PatrolContact {
-  readonly npc: SectorNpcState;
-  readonly salvage: SalvageField | null;
-  readonly definition: NonNullable<ReturnType<typeof getShipDefinition>>;
-  readonly pose: FieldRouteShip;
-  readonly gate: WorldPoint;
-  readonly performance: ReturnType<typeof localNpcFlightPerformance>;
-  readonly range: number;
-  readonly radius: number;
-  readonly skill: number;
-  scanning: boolean;
-  scanApproach: boolean;
-  scanPlanning: boolean;
-  departurePlanning: boolean;
-  radioSeconds: number;
-  radioMessage: string;
-  readonly stopRange: number;
-  departed: boolean;
-  result: string | null;
-  stage:
-    | 'approaching'
-    | 'refused'
-    | 'warning'
-    | 'resisting'
-    | 'stopping'
-    | 'stopped'
-    | 'combat'
-    | 'released';
-  hold: WorldPoint | null;
-  warning: StrategicCombatService | null;
-}
-
-const contacts = new WeakMap<ControllerRuntimeContext, PatrolContact>();
-
-export function patrolLocalActive(c: ControllerRuntimeContext): boolean {
-  return contacts.has(c);
-}
-
-export function destroyPatrolLocal(c: ControllerRuntimeContext): void {
-  if (!contacts.has(c)) return;
-  c.economy.patrol.cancelInspection();
-  contacts.delete(c);
-}
-
-/** Use the existing PvP field presets with the ordinary local scene and exit. */
-export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcState): boolean {
-  const definition = getShipDefinition(npc.shipId);
-  if (!definition || contacts.has(c)) return false;
-  const ship = c.state.activeShip;
-  const runtime = { ...c.crew.runtimeOptions(ship), installed: c.loadouts.get(ship) };
-  const setup = resolveShipRuntimeSetup(ship, runtime);
-  const seed = (Date.now() + ++c.state.visitCounter * 2654435761) >>> 0;
-  const locationId = 'patrol-inspection:' + npc.id;
-  const field = createDuelField(DUEL_MAPS[seed % DUEL_MAPS.length]!.id, seed, locationId);
-  const instance = field.mining ?? generateMiningSpace(locationId, seed, undefined, 'empty');
-  const gate = seededLocalGate(instance.width, instance.height, seed);
-  const arena = field.arena;
-  instance.ship.position = clearCombatSpawn(arena, gate);
-  const spawn = clearCombatSpawn(
-    arena,
-    { x: instance.width - gate.x, y: instance.height - gate.y },
-    gate
-  );
-  const heading = Math.atan2(gate.y - spawn.y, gate.x - spawn.x);
-  const performance = localNpcFlightPerformance(npc, 100);
-  const pose = createLocalNpcPhysicalPose(spawn, heading, performance.combatSpeed);
-  const radius = shipShieldFootprint(definition, spawn, heading).radius;
-  const playerRadius = shipShieldFootprint(ship, gate, heading).radius;
-  const contact: PatrolContact = {
-    npc,
-    salvage: field.salvage,
-    definition,
-    pose,
-    gate,
-    performance,
-    radius,
-    range: workSurfaceDistance(radius, Math.max(120, playerRadius + 40)),
-    skill: setup.sensorCrewSkill,
-    scanning: false,
-    scanApproach: false,
-    scanPlanning: false,
-    departurePlanning: true,
-    radioSeconds: 0,
-    radioMessage: '',
-    stopRange: 1800,
-    departed: false,
-    result: null,
-    stage: 'approaching',
-    hold: null,
-    warning: null,
-  };
-  contacts.set(c, contact);
-  c.state.localSpaceSeed = seed;
-  c.state.localSpace = createMiningLocalSpace(
-    ship,
-    seed,
-    c.economy.mining,
-    { id: instance.sourceLocationId },
-    runtime,
-    c.shipOperations.snapshot(ship, setup.hullMaxHp).hullHp,
-    (message) => c.systemLog.write(message),
-    undefined,
-    undefined,
-    instance,
-    {
-      getTrafficObstacles: () => fieldTrafficObstacles(instance, 'player'),
-      ...(field.salvage && {
-        additionalObstacles: () => salvageFieldPhysicsBodies(field.salvage!),
-        onAdditionalObstacleContact: () => syncSalvagePhysicsContacts(field.salvage!),
-      }),
-    }
-  );
-  registerTrafficPose(instance.ship, 'player', false, instance);
-  registerTrafficPose(pose, npc.id, false, instance, true);
-  bindLiveFieldShips(instance, () => [
-    {
-      id: 'player',
-      ship,
-      pose: instance.ship,
-      fixed: false,
-      shieldActive: (c.state.localSpace?.getSnapshot().shield.currentHp ?? 0) > 0,
-      bounds: instance,
-    },
-    ...(contact.departed
-      ? []
-      : [{ id: npc.id, ship: definition, pose, fixed: false, bounds: instance }]),
-  ]);
-  c.state.localNpcMining = null;
-  c.state.selectedNpcId = null;
-  c.navigation.stopPursuit();
-  void prepareDepartureRoute(c, contact);
-  return true;
-}
-
-/** Plan the first NPC leg off the render thread; the existing field autopilot owns all motion. */
-async function prepareDepartureRoute(
-  c: ControllerRuntimeContext,
-  contact: PatrolContact
-): Promise<void> {
-  const instance = c.state.localSpace?.getSnapshot().instance;
-  if (!instance) {
-    contact.departurePlanning = false;
-    return;
-  }
-  try {
-    const plan = await planPointRouteAsync({
-      start: contact.pose.position,
-      target: contact.gate,
-      asteroids: [
-        ...instance.asteroids,
-        ...(contact.salvage ? salvageFieldPhysicsBodies(contact.salvage) : []),
-        ...trafficRouteBodies(fieldTrafficObstacles(instance, contact.npc.id)),
-      ],
-      clearance: contact.radius,
-      width: instance.width,
-      height: instance.height,
-    });
-    if (contacts.get(c) !== contact || contact.hold || contact.departed) return;
-    if (plan.route.length >= 2 && !plan.compromised)
-      contact.pose.routeState = { target: { ...contact.gate }, points: plan.route, index: 1 };
-  } catch {
-    // The normal field-route lifecycle can retry if the worker is unavailable.
-  } finally {
-    contact.departurePlanning = false;
-  }
-}
+export {
+  destroyPatrolLocal,
+  patrolLocalActive,
+  preparePatrolLocal,
+} from './game-controller-patrol-field';
 
 function inRange(c: ControllerRuntimeContext, contact: PatrolContact): boolean {
   const position = c.state.localSpace?.getSnapshot().instance.ship.position;
