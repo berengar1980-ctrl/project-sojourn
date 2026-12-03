@@ -130,7 +130,8 @@ function startEmbeddedBoarding(
     context,
     snapshot,
     (boardingOutcome) => {
-      if (context.finishFieldExercise) return context.finishFieldExercise();
+      if (context.finishFieldExercise && boardingOutcome === 'enemy_win')
+        return context.finishFieldExercise();
       if (boardingOutcome === 'enemy_win') return scenes.starMap();
       if (origin === 'local-space') scenes.mining(true, true);
       else if (origin === 'salvage-space') scenes.salvage(true, preservedSalvageField, snapshot);
@@ -215,6 +216,12 @@ export function resolveControllerCombat(
   context.engagements.finishPlayerCombat();
   restoreSurvivingDrone(context, snapshot);
   state.embeddedCombat = null;
+  // A field exercise is a continuous scenario, not a single campaign duel.
+  // Only loss of the player ends it automatically; later waves remain scheduled.
+  if (context.finishFieldExercise && snapshot.attacker.hullHp > 0) {
+    state.combatReengageSeconds = 0;
+    return;
+  }
   state.combatResultPending = true;
   showCampaignCombatSummary(context.root, snapshot, () => {
     // Resolve the previous encounter before any further simulation frame.
