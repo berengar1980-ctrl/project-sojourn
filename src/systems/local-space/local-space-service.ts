@@ -281,7 +281,12 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.shipSystems.advance(clamped);
     this.scanClock.advanceLong(clamped);
     if (!combatOwnsBodies) {
-      advanceFieldBodies(this.instance.asteroids, clamped, this.instance.width, this.instance.height);
+      advanceFieldBodies(
+        this.instance.asteroids,
+        clamped,
+        this.instance.width,
+        this.instance.height
+      );
     }
     const asteroid = this.findAsteroid(this.activeTargetId());
     if (!asteroid && this.miningPhase !== 'idle') {

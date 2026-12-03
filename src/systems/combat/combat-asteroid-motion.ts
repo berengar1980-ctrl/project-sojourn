@@ -1,7 +1,6 @@
 import { usesNaturalCombatContour } from './combat-visible-collider';
 import type { LocalAsteroid } from '../../core/local-space-types';
-import { integrateAsteroids } from '../local-space/local-space-physics';
-import { resolveAsteroidCollisions } from '../local-space/local-space-collision';
+import { advanceFieldBodies } from '../local-space/field-body-runtime';
 import type { CombatVisualAsteroid, StrategicCombatArenaOptions } from './strategic-combat-types';
 
 // A field adapter can attach the original LocalAsteroid instead of making a
@@ -90,8 +89,7 @@ export function advanceCombatAsteroids(arena: StrategicCombatArenaOptions, dt: n
   const source = arena.asteroids ?? [];
   if (!source.length) return;
   const native = nativeCombatAsteroids(arena);
-  integrateAsteroids(native, dt, arena.width, arena.height);
-  resolveAsteroidCollisions(native);
+  advanceFieldBodies(native, dt, arena.width, arena.height);
   native.forEach((body, index) => {
     const visual = source[index] as CombatVisualAsteroid;
     syncCombatAsteroidMotion(visual, body, arena);

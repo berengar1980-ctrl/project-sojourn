@@ -9,11 +9,9 @@ import type {
 } from '../../core/salvage-types';
 import type { ShipHardpoints } from '../../core/ship-types';
 import { advanceFieldBodies } from '../local-space/field-body-runtime';
-import { shipContactMassProperties } from '../../core/ship-contact-mass';
-import { shipPhysicalContactGeometry } from '../../core/ship-contact-geometry';
+import { resolveLocalWreckContacts } from '../local-space/local-space-wreck-contacts';
 import {
   createShieldWorldGeometry,
-  resolveShieldCollisions,
   type ShieldCollisionImpact,
 } from '../local-space/local-space-collision';
 
@@ -172,13 +170,16 @@ export function resolveSalvageShieldContacts(
 ): ShieldCollisionImpact[] {
   const world = getPhysics(field);
   const shield = createShieldWorldGeometry(hardpoints, lengthMeters);
-  const { mass } = shipContactMassProperties(lengthMeters, shield);
-  const collisions = resolveShieldCollisions(
+  const collisions = resolveLocalWreckContacts(
     ship,
     ship.velocity,
     world.bodies,
-    shipPhysicalContactGeometry(lengthMeters, shield, shieldActive),
-    mass
+    [],
+    shield,
+    lengthMeters,
+    undefined,
+    undefined,
+    shieldActive
   );
   syncBodyPositions(world, 0);
   return collisions;

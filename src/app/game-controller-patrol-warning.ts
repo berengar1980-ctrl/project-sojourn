@@ -3,7 +3,10 @@ import { planPointRouteAsync } from '../systems/local-space';
 import { workPointFromDirection } from '../systems/local-space/local-space-work-geometry';
 import { createStrategicCombatService } from '../systems/combat/strategic-combat-service';
 import { npcCombatant } from '../systems/combat/npc-combatant-setup';
-import { miningFieldCombatArena, salvageFieldCombatArena } from '../systems/combat/field-combat-arena';
+import {
+  miningFieldCombatArena,
+  salvageFieldCombatArena,
+} from '../systems/combat/field-combat-arena';
 import { controllerPlayerCombatant } from './game-controller-ship-service';
 import { contacts, type PatrolContact } from './game-controller-patrol-field';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
