@@ -118,20 +118,21 @@ console.log('PASS standard local gate, shared NPC routing and shared short-range
 // Exercise the real patrol controller without requiring DOM or a route worker.
 const contactMap = new WeakMap();
 const requestedRoutes = [];
-const { orderPatrolStop, tickPatrolLocal, cancelPatrolApproach } = loadStandaloneTypeScriptModule(
-  root,
-  'src/app/game-controller-patrol-local.ts',
-  {
-    'src/app/game-controller-patrol-field.ts': { contacts: contactMap },
-    'src/app/game-controller-field-approach.ts': {
-      async startFieldApproach(space, center, range, current) {
-        if (!current()) return 'stale';
-        requestedRoutes.push({ center: { ...center }, range });
-        return 'started';
+const { orderPatrolStop, tickPatrolLocal, cancelPatrolApproach, startPatrolLocalScan } =
+  loadStandaloneTypeScriptModule(
+    root,
+    'src/app/game-controller-patrol-local.ts',
+    {
+      'src/app/game-controller-patrol-field.ts': { contacts: contactMap },
+      'src/app/game-controller-field-approach.ts': {
+        async startFieldApproach(space, center, range, current) {
+          if (!current()) return 'stale';
+          requestedRoutes.push({ center: { ...center }, range });
+          return 'started';
+        },
       },
-    },
-  }
-);
+    }
+  );
 const local = generateMiningSpace('patrol-order-test', 4217, undefined, 'empty');
 local.ship.position = { x: 200, y: 200 };
 const { getPlayerShipDefinition } = load('src/systems/ships/ship-registry.ts');
@@ -192,3 +193,48 @@ assert(messages.some((message) => message.includes('BESTÄTIGT')));
 contact.stage = 'stop-approach';
 cancelPatrolApproach(ctx);
 assert.equal(contact.stage, 'approaching', 'manual navigation cancels automatic interception');
+
+
+// One click owns the approach and measurement, even when the first route ends short.
+async function verifySingleClickScan() {
+  const clock = new LocalSpaceScanClock(local);
+  let navigationTarget = null;
+  let inspections = 0;
+  contact.stage = 'stopped';
+  contact.hold = { ...targetPose.position };
+  targetPose.velocity = { x: 0, y: 0 };
+  contact.skill = 20;
+  ctx.state.localSpace = {
+    getSnapshot: () => ({ instance: local, navigationTarget, scanAvailable: true }),
+    cancelNavigation() {
+      navigationTarget = null;
+    },
+    scanClock: clock,
+  };
+  ctx.economy.patrol.canInspect = () => true;
+  ctx.economy.patrol.recordInspection = () => ++inspections;
+  local.ship.position = { x: targetPose.position.x - 600, y: targetPose.position.y };
+  await startPatrolLocalScan(ctx);
+  assert(contact.scanApproach, 'one click retains the scan order');
+  const routeCount = requestedRoutes.length;
+  local.ship.position = { x: targetPose.position.x - 210, y: targetPose.position.y };
+  for (let i = 0; i < 21; i++) tickPatrolLocal(ctx, 0.05);
+  await Promise.resolve();
+  assert(contact.scanApproach, 'ending outside scan range must not discard the order');
+  assert(requestedRoutes.length > routeCount, 'automatically retry the short approach');
+  navigationTarget = { x: targetPose.position.x - 148, y: targetPose.position.y };
+  local.ship.position = { x: targetPose.position.x - 170, y: targetPose.position.y };
+  tickPatrolLocal(ctx, 0.05);
+  assert(contact.scanning, 'measurement starts inside range before route completion');
+  assert.equal(navigationTarget, null, 'the approach ends on entry into scan range');
+  assert(clock.shortProgress(true) > 0);
+  for (let i = 0; i < 98; i++) tickPatrolLocal(ctx, 0.05);
+  assert.equal(inspections, 0, 'five seconds are required');
+  tickPatrolLocal(ctx, 0.05);
+  assert.equal(inspections, 1, 'one click completes the inspection');
+  assert.equal(contact.stage, 'released');
+}
+verifySingleClickScan().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
