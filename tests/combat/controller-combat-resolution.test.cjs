@@ -69,6 +69,8 @@ function scenario(origin, boarding = false) {
     state: {
       mode: origin,
       embeddedCombat: origin,
+      combatResultPending: false,
+      combatReengageSeconds: 0,
       localSpace: {
         getSnapshot: () => ({ instance: { sourceLocationId: 'field' } }),
         syncCombatPose: (...args) => calls.push(['player-pose', ...args]),

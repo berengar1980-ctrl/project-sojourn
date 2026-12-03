@@ -119,20 +119,16 @@ console.log('PASS standard local gate, shared NPC routing and shared short-range
 const contactMap = new WeakMap();
 const requestedRoutes = [];
 const { orderPatrolStop, tickPatrolLocal, cancelPatrolApproach, startPatrolLocalScan } =
-  loadStandaloneTypeScriptModule(
-    root,
-    'src/app/game-controller-patrol-local.ts',
-    {
-      'src/app/game-controller-patrol-field.ts': { contacts: contactMap },
-      'src/app/game-controller-field-approach.ts': {
-        async startFieldApproach(space, center, range, current) {
-          if (!current()) return 'stale';
-          requestedRoutes.push({ center: { ...center }, range });
-          return 'started';
-        },
+  loadStandaloneTypeScriptModule(root, 'src/app/game-controller-patrol-local.ts', {
+    'src/app/game-controller-patrol-field.ts': { contacts: contactMap },
+    'src/app/game-controller-field-approach.ts': {
+      async startFieldApproach(space, center, range, current) {
+        if (!current()) return 'stale';
+        requestedRoutes.push({ center: { ...center }, range });
+        return 'started';
       },
-    }
-  );
+    },
+  });
 const local = generateMiningSpace('patrol-order-test', 4217, undefined, 'empty');
 local.ship.position = { x: 200, y: 200 };
 const { getPlayerShipDefinition } = load('src/systems/ships/ship-registry.ts');
@@ -193,7 +189,6 @@ assert(messages.some((message) => message.includes('BESTÄTIGT')));
 contact.stage = 'stop-approach';
 cancelPatrolApproach(ctx);
 assert.equal(contact.stage, 'approaching', 'manual navigation cancels automatic interception');
-
 
 // One click owns the approach and measurement, even when the first route ends short.
 async function verifySingleClickScan() {

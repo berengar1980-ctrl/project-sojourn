@@ -102,6 +102,22 @@ function createPatrolContactSystems(
   );
 }
 
+function patrolEntryPosition(
+  arena: ReturnType<typeof createDuelField>['arena'],
+  gate: PatrolContact['gate']
+): PatrolContact['gate'] {
+  // Keep the shared exit clear of the stationary player: the NPC must be
+  // able to plan its entire departure leg without waiting for player input.
+  const inward = {
+    x: gate.x + (arena.width / 2 - gate.x) * 0.35,
+    y: gate.y + (arena.height / 2 - gate.y) * 0.35,
+  };
+  const entry = clearCombatSpawn(arena, inward);
+  return Math.hypot(entry.x - gate.x, entry.y - gate.y) >= 300
+      ? entry
+      : clearCombatSpawn(arena, inward, gate);
+}
+
 /** Use the existing PvP field presets with the ordinary local scene and exit. */
 export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcState): boolean {
   const definition = getShipDefinition(npc.shipId);
@@ -116,17 +132,7 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
   const instance = field.mining ?? generateMiningSpace(locationId, seed, undefined, 'empty');
   const gate = seededLocalGate(instance.width, instance.height, seed);
   const arena = field.arena;
-  // Keep the shared exit clear of the stationary player: the NPC must be
-  // able to plan its entire departure leg without waiting for player input.
-  const inward = {
-    x: gate.x + (instance.width / 2 - gate.x) * 0.35,
-    y: gate.y + (instance.height / 2 - gate.y) * 0.35,
-  };
-  const entry = clearCombatSpawn(arena, inward);
-  instance.ship.position =
-    Math.hypot(entry.x - gate.x, entry.y - gate.y) >= 300
-      ? entry
-      : clearCombatSpawn(arena, inward, gate);
+  instance.ship.position = patrolEntryPosition(arena, gate);
   const spawn = clearCombatSpawn(
     arena,
     { x: instance.width - gate.x, y: instance.height - gate.y },

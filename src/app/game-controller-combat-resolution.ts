@@ -216,15 +216,8 @@ export function resolveControllerCombat(
   context.engagements.finishPlayerCombat();
   restoreSurvivingDrone(context, snapshot);
   state.embeddedCombat = null;
-  // A field exercise is a continuous scenario, not a single campaign duel.
-  // Only loss of the player ends it automatically; later waves remain scheduled.
-  if (context.finishFieldExercise && snapshot.attacker.hullHp > 0) {
-    state.combatReengageSeconds = 0;
-    return;
-  }
   presentCombatResult(context, snapshot, scenes);
 }
-
 
 function presentCombatResult(
   context: ControllerRuntimeContext,
@@ -232,6 +225,13 @@ function presentCombatResult(
   scenes: CombatReturnScenes
 ): void {
   const { state } = context;
+  // A field exercise is a continuous scenario, not a single campaign duel.
+  // Only loss of the player ends it automatically; later waves remain scheduled.
+  if (context.finishFieldExercise && snapshot.attacker.hullHp > 0) {
+    state.combatReengageSeconds = 0;
+    state.combatResultPending = false;
+    return;
+  }
   state.combatResultPending = true;
   showCampaignCombatSummary(context.root, snapshot, () => {
     // Resolve the previous encounter before any further simulation frame.
