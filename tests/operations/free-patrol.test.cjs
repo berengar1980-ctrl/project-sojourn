@@ -37,7 +37,8 @@ assert(patrol.acceptInspection(npc.id));
 assert.equal(patrol.inspectionTarget(), npc.id);
 assert.equal(
   new PatrolCareerService(world, npcs, player, patrol.exportState()).inspectionTarget(),
-  npc.id
+  null,
+  'an unfinished inspection must not survive a career reload'
 );
 const losses = {};
 const evidence = scanPlayerPatrolCargo(npc, 100, () => 0);

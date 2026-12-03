@@ -17,7 +17,10 @@ import {
 } from '../systems/navigation/field-traffic-obstacles';
 import { bindLiveFieldShips } from './game-controller-field-traffic';
 import { clearCombatSpawn } from '../systems/combat/combat-field-spawns';
-import { createLocalSpaceShipSystems, type LocalSpaceShipSystems } from '../systems/local-space/local-space-ship-systems';
+import {
+  createLocalSpaceShipSystems,
+  type LocalSpaceShipSystems,
+} from '../systems/local-space/local-space-ship-systems';
 import { npcCombatant } from '../systems/combat/npc-combatant-setup';
 import type { StrategicCombatService } from '../systems/combat/strategic-combat-service';
 import {
@@ -74,6 +77,27 @@ export function destroyPatrolLocal(c: ControllerRuntimeContext): void {
   contacts.delete(c);
 }
 
+function createPatrolContactSystems(
+  npc: SectorNpcState,
+  definition: PatrolContact['definition'],
+  combatant: NonNullable<ReturnType<typeof npcCombatant>>
+): LocalSpaceShipSystems {
+  return createLocalSpaceShipSystems(
+    {
+      shieldMaxHp: combatant.shieldMaxHp ?? combatant.shieldHp,
+      shieldModifier: combatant.shieldGeometry?.modifier ?? 1,
+      hullMaxHp: combatant.hullMaxHp ?? npc.hullMaxHp,
+      hullCurrentHp: npc.hullHp,
+      scanAvailable: true,
+      sensorModifier: 1,
+      sensorCrewSkill: combatant.sensorCrewSkill ?? 0,
+      reactorOutput: 0,
+      reactorContinuousUsed: 0,
+    },
+    definition.sprite.hardpoints
+  );
+}
+
 /** Use the existing PvP field presets with the ordinary local scene and exit. */
 export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcState): boolean {
   const definition = getShipDefinition(npc.shipId);
@@ -101,20 +125,7 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
   const playerRadius = shipShieldFootprint(ship, gate, heading).radius;
   const contact: PatrolContact = {
     npc,
-    systems: createLocalSpaceShipSystems(
-      {
-        shieldMaxHp: combatant.shieldMaxHp ?? combatant.shieldHp,
-        shieldModifier: combatant.shieldGeometry?.modifier ?? 1,
-        hullMaxHp: combatant.hullMaxHp ?? npc.hullMaxHp,
-        hullCurrentHp: npc.hullHp,
-        scanAvailable: true,
-        sensorModifier: 1,
-        sensorCrewSkill: combatant.sensorCrewSkill ?? 0,
-        reactorOutput: 0,
-        reactorContinuousUsed: 0,
-      },
-      definition.sprite.hardpoints
-    ),
+    systems: createPatrolContactSystems(npc, definition, combatant),
     salvage: field.salvage,
     definition,
     pose,

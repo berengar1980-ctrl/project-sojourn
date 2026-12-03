@@ -79,7 +79,7 @@ export function drawFieldNpcShipBase(
   );
   shieldImpacts.draw(
     context,
-    combatant?.shieldImpacts ?? npc.shieldImpacts ?? [],
+    combatant ? combatant.shieldImpacts : (npc.shieldImpacts ?? []),
     npc.hardpoints,
     geometry
   );

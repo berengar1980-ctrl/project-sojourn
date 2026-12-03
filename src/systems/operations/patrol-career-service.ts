@@ -30,7 +30,6 @@ export class PatrolCareerService {
       this.day = saved.day;
       this.completed = saved.completed;
       this.inspections = saved.inspections ?? 0;
-      this.inspectionTargetId = saved.inspectionTargetId ?? null;
       Object.assign(this.inspectedDay, saved.inspectedDay ?? {});
       this.mandate = saved.mandate;
       this.reputation = saved.reputation;
@@ -48,7 +47,6 @@ export class PatrolCareerService {
       reputation: this.reputation,
       completed: this.completed,
       inspections: this.inspections,
-      inspectionTargetId: this.inspectionTargetId,
       inspectedDay: { ...this.inspectedDay },
       day: this.day,
       assignments: this.assignments.map((job) => ({

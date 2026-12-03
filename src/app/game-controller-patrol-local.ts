@@ -73,6 +73,7 @@ export async function startPatrolLocalScan(c: ControllerRuntimeContext): Promise
     contact.result ||
     contact.scanning ||
     contact.scanApproach ||
+    contact.scanPlanning ||
     c.state.selectedNpcId !== contact.npc.id ||
     !space.getSnapshot().scanAvailable ||
     !c.economy.patrol.canInspect(contact.npc.id)
@@ -101,7 +102,12 @@ export async function startPatrolLocalScan(c: ControllerRuntimeContext): Promise
     contact.scanPlanning = false;
   }
   if (contacts.get(c) !== contact || c.state.localSpace !== space || !contact.scanApproach) return;
-  if (contact.stage !== 'stopped' || contact.departed || plan.compromised || plan.route.length < 2) {
+  if (
+    contact.stage !== 'stopped' ||
+    contact.departed ||
+    plan.compromised ||
+    plan.route.length < 2
+  ) {
     contact.scanApproach = false;
     c.systemLog.write('SCAN > ANFLUG NICHT MÖGLICH · ERNEUT VERSUCHEN');
     return;
