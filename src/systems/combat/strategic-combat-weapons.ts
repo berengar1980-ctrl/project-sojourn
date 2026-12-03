@@ -223,7 +223,7 @@ function fireRuntimeWeapon(
   );
 }
 
-/** Use the native weapon launch path for one deliberate, non-damaging warning shot. */
+/** Front mounts use the ordinary weapon launch and hit calculation. */
 export function launchRuntimeWarningShot(
   runtime: StrategicCombatRuntime,
   side: StrategicCombatSide
@@ -231,22 +231,22 @@ export function launchRuntimeWarningShot(
   const source = runtimeCombatant(runtime, side);
   const target = runtimeEnemy(runtime, side);
   if (source.hullHp <= 0 || target.hullHp <= 0 || source.powerFault) return false;
-  const index = source.setup.weapons.findIndex((component, slot) =>
-    Boolean(
-      component.weapon &&
-      (source.cooldowns[slot] ?? 0) <= 0 &&
-      distance(source.position, target.position) <= component.weapon.rangeMeters &&
-      weaponInArc(source, target.position, slot, component.weapon) &&
-      hasClearCombatShot(source, target, slot, runtime.arena)
-    )
-  );
-  if (index < 0) return false;
-  const weapon = source.setup.weapons[index]!;
-  if (!fireRuntimeWeapon(runtime, side, source, target, weapon, index, true)) return false;
-  source.cooldowns[index] = weaponCycleSeconds(weapon.weapon!, source.setup.cycleTimeMultiplier);
-  recordWeaponFired(source, index, runtime.elapsedSeconds);
-  commitFireControlVolley(source, runtime.elapsedSeconds, [index]);
-  runtime.lastEvent = 'WARNSCHUSS · ' + weapon.name;
+  const volley: number[] = [];
+  for (const [index, component] of source.setup.weapons.entries()) {
+    const profile = component.weapon;
+    const mount = source.setup.weaponMounts?.find((point) => point.slotIndex === index);
+    if (!profile || mount?.facing !== 'forward') continue;
+    if ((source.cooldowns[index] ?? 0) > 0) continue;
+    if (!weaponInArc(source, target.position, index, profile)) continue;
+    if (!hasClearCombatShot(source, target, index, runtime.arena)) continue;
+    if (!fireRuntimeWeapon(runtime, side, source, target, component, index)) continue;
+    source.cooldowns[index] = weaponCycleSeconds(profile, source.setup.cycleTimeMultiplier);
+    recordWeaponFired(source, index, runtime.elapsedSeconds);
+    volley.push(index);
+  }
+  if (!volley.length) return false;
+  commitFireControlVolley(source, runtime.elapsedSeconds, volley);
+  runtime.lastEvent = 'WARNSCHUSS';
   return true;
 }
 

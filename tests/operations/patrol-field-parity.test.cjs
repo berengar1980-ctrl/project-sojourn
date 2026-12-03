@@ -13,9 +13,7 @@ const { planPointRoute } = load('src/systems/local-space/local-space-navigation.
 const { LocalSpaceScanClock } = load('src/systems/local-space/local-space-scan-clock.ts');
 const { seededLocalGate } = load('src/core/local-space-exit.ts');
 const { getPlayerShipDefinition } = load('src/systems/ships/ship-registry.ts');
-const { createLocalSpaceShipSystems } = load(
-  'src/systems/local-space/local-space-ship-systems.ts'
-);
+const { createLocalSpaceShipSystems } = load('src/systems/local-space/local-space-ship-systems.ts');
 const { resolveShipShieldCollisions } = load('src/systems/local-space/ship-shield-collision.ts');
 
 assert.equal(DUEL_MAPS.length, 5);

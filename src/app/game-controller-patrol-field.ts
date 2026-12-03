@@ -63,6 +63,9 @@ export interface PatrolContact {
     | 'released';
   hold: WorldPoint | null;
   warning: StrategicCombatService | null;
+  warningPlanning?: boolean;
+  warningFired?: boolean;
+  warningRetry?: number;
 }
 
 export const contacts = new WeakMap<ControllerRuntimeContext, PatrolContact>();
