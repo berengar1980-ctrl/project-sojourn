@@ -125,7 +125,38 @@ assert.match(
   /pointWreckAwareRouteOptions\(this\.options, target, this\.shield\)/,
   'point navigation uses wreck obstacles'
 );
-assert.match(local, /resolveLocalWreckContacts\(/, 'shield contacts include real wreck bodies');
+assert.match(local, /applyFieldShipContacts\(/, 'local ship uses shared contact dispatch');
+assert.match(collisions, /resolveLocalWreckContacts\(/, 'dispatch retains real wreck contacts');
+const { applyFieldShipContacts } = load('src/systems/local-space/local-space-wreck-contacts.ts');
+const sharedHits = [];
+const liveBody = bodies[0];
+const contactPose = {
+  position: { x: liveBody.position.x - 8, y: liveBody.position.y },
+  headingRadians: 0,
+  velocity: { x: 20, y: 0 },
+  speed: 20,
+  turnRateRadiansPerSecond: 0,
+  angularThrust: 0,
+  lateralThrust: 0,
+};
+let synchronized = false;
+applyFieldShipContacts(
+  {
+    snapshot: () => ({ shield: { currentHp: 100 } }),
+    applyCollision: (impact) => sharedHits.push(impact),
+  },
+  contactPose,
+  contactPose.velocity,
+  [],
+  bodies,
+  { centerOffset: { x: 0, y: 0 }, radiusX: 24, radiusY: 18 },
+  60,
+  () => {
+    synchronized = true;
+  }
+);
+assert(sharedHits.some((hit) => hit.asteroidId === wreck.id));
+assert(synchronized, 'shared contact dispatch synchronizes additional wreck bodies');
 assert.match(
   wiring,
   /combatWreckPhysicsBodies\(location\.id\)/,
