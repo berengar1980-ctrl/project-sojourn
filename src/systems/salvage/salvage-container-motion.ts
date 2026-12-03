@@ -8,12 +8,11 @@ import type {
   SalvageWreck,
 } from '../../core/salvage-types';
 import type { ShipHardpoints } from '../../core/ship-types';
-import { integrateAsteroids } from '../local-space/local-space-physics';
+import { advanceFieldBodies } from '../local-space/field-body-runtime';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
 import { shipPhysicalContactGeometry } from '../../core/ship-contact-geometry';
 import {
   createShieldWorldGeometry,
-  resolveAsteroidCollisions,
   resolveShieldCollisions,
   type ShieldCollisionImpact,
 } from '../local-space/local-space-collision';
@@ -159,8 +158,7 @@ export function advanceSalvageContainerDrift(field: SalvageField, deltaSeconds: 
   const dt = boundedSimulationStep(deltaSeconds, LOCAL_PHYSICS_STEP_SECONDS);
   if (dt <= 0) return;
   const world = getPhysics(field);
-  integrateAsteroids(world.bodies, dt, field.width, field.height);
-  resolveAsteroidCollisions(world.bodies);
+  advanceFieldBodies(world.bodies, dt, field.width, field.height);
   syncBodyPositions(world, dt);
 }
 

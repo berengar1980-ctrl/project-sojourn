@@ -13,12 +13,11 @@ import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/ph
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import {
   createShieldWorldGeometry,
-  resolveAsteroidCollisions,
   type ShieldWorldGeometry,
   type ShieldCollisionImpact,
 } from './local-space-collision';
 import { faceAutopilotTarget, resetAutopilotMotion } from './local-space-autopilot';
-import { integrateAsteroids } from './local-space-physics';
+import { advanceFieldBodies } from './field-body-runtime';
 import { calculateMiningImpact } from './mining-impact';
 import {
   localShipVelocity,
@@ -282,13 +281,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.shipSystems.advance(clamped);
     this.scanClock.advanceLong(clamped);
     if (!combatOwnsBodies) {
-      integrateAsteroids(
-        this.instance.asteroids,
-        clamped,
-        this.instance.width,
-        this.instance.height
-      );
-      resolveAsteroidCollisions(this.instance.asteroids);
+      advanceFieldBodies(this.instance.asteroids, clamped, this.instance.width, this.instance.height);
     }
     const asteroid = this.findAsteroid(this.activeTargetId());
     if (!asteroid && this.miningPhase !== 'idle') {
