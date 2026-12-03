@@ -19,7 +19,8 @@ export function drawCombatBeamVisual(
   context: CanvasRenderingContext2D,
   beam: CombatBeamSnapshot,
   start: BeamPoint,
-  end: BeamPoint
+  end: BeamPoint,
+  scale = 1
 ): void {
   const ageSeconds = Math.max(0, beam.maxTtlSeconds - beam.ttlSeconds);
   if (beam.kind === 'tractor') {
@@ -33,17 +34,17 @@ export function drawCombatBeamVisual(
       Math.min(1, beam.ttlSeconds / Math.max(0.001, beam.maxTtlSeconds))
     );
   } else if (beam.family === 'flux_projector') {
-    drawFluxProjectorPulse(context, start, end, ageSeconds);
+    drawFluxProjectorPulse(context, start, end, ageSeconds, scale);
   } else if (beam.family === 'front_repeater') {
-    drawVisionFrontRepeater(context, start, end, ageSeconds);
+    drawVisionFrontRepeater(context, start, end, ageSeconds, scale);
   } else if (beam.family === 'pulse_laser') {
-    drawVisionPulseLaser(context, start, end, ageSeconds);
+    drawVisionPulseLaser(context, start, end, ageSeconds, scale);
   } else if (beam.family === 'ion_laser') {
-    drawVisionIonLaser(context, start, end, ageSeconds, beam.id);
+    drawVisionIonLaser(context, start, end, ageSeconds, beam.id, scale);
   } else if (beam.family === 'ion_cannon') {
-    drawIonCannonArc(context, start, end, ageSeconds, beam.id);
+    drawIonCannonArc(context, start, end, ageSeconds, beam.id, scale);
   } else if (beam.family === 'railgun') {
-    drawRailgunLance(context, start, end, ageSeconds);
+    drawRailgunLance(context, start, end, ageSeconds, scale);
   } else {
     drawLegacyCombatBeam(context, beam, start, end);
   }

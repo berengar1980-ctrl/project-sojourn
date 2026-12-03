@@ -87,7 +87,7 @@ export function drawLocalNpcCombatEffects(
     if (duel.winner !== null) continue;
     for (const beam of duel.beams) {
       if (beam.ttlSeconds <= 0) continue;
-      drawCombatBeamVisual(context, beam, screen(beam.origin), screen(beam.end));
+      drawCombatBeamVisual(context, beam, screen(beam.origin), screen(beam.end), camera.scale(1));
     }
     let bursts = autocannonBursts.get(duelKey);
     if (!bursts) {
@@ -121,7 +121,8 @@ export function drawLocalNpcCombatEffects(
       (side) => {
         const ship = duel[side];
         return camera.scale(getShipDefinition(ship.shipId)?.nominalLengthMeters ?? 60) / 2;
-      }
+      },
+      (side) => screen(duel[side].position)
     );
   }
   retainActiveEffects(active);
