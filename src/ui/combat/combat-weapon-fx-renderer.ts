@@ -13,10 +13,6 @@ export interface WeaponFxPoint {
   readonly y: number;
 }
 
-function clamp01(value: number): number {
-  return Math.max(0, Math.min(1, value));
-}
-
 function noise(seed: number): number {
   const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
   return value - Math.floor(value);
@@ -57,7 +53,7 @@ export function drawIonCannonArc(context: CanvasRenderingContext2D, from: Weapon
   labBeam(context,'ion_cannon',from,to,ageSeconds,ION_CANNON_ARC_SECONDS,.075,scale);
 }
 
-/** Every spark stays within a few screen pixels of the fading lance. */
+/** Legacy geometry helper retained for existing diagnostics. */
 export function railLanceParticle(
   from: WeaponFxPoint,
   to: WeaponFxPoint,
@@ -81,12 +77,12 @@ export function drawRailgunLance(context: CanvasRenderingContext2D, from: Weapon
   labBeam(context,'railgun',from,to,ageSeconds,RAIL_LANCE_SECONDS,.045,scale);
 }
 
-/** Four phased ultraviolet flechettes for one gameplay shot, not four damage events. */
+/** Morsekamm: phased visual packets, one gameplay shot. */
 export function drawVisionFrontRepeater(context: CanvasRenderingContext2D, from: WeaponFxPoint, to: WeaponFxPoint, ageSeconds: number, scale = 1): void {
   labBeam(context,'front_repeater',from,to,ageSeconds,VISION_REPEATER_SECONDS,.045,scale);
 }
 
-/** Prismatic fracture, not the autocannon's copper sparks and shell flashes. */
+/** Morsekamm contact signature. */
 export function drawVisionRepeaterImpact(context: CanvasRenderingContext2D, point: WeaponFxPoint, ageSeconds: number, _seed: number, shield: boolean): void {
   labImpact(context,'front_repeater',point,ageSeconds,shield);
 }

@@ -1,7 +1,7 @@
 /** Selected visual-only effects from Waffenlabor 03. All dimensions are local world units.
  * No projectile positions, damage, firing cadence, or gameplay timers are modified. */
 import type { ShipWeaponFamily } from '../../core/ship-types';
-import type { WeaponFxPoint } from './combat-weapon-fx-renderer';
+interface WeaponFxPoint { readonly x: number; readonly y: number; }
 
 type Pair = readonly [number, number];
 const { sin, cos, PI, abs } = Math;
@@ -59,41 +59,46 @@ function local(ctx: CanvasRenderingContext2D, point: WeaponFxPoint, angle: numbe
   } finally { ctx.restore(); }
 }
 
-function packet(ctx: CanvasRenderingContext2D, family: ShipWeaponFamily, t: number, u: number, index: number) {
+function packet_pulse_laser(ctx: CanvasRenderingContext2D, family: ShipWeaponFamily, t: number, _u: number, _index: number) {
   const c = palette[family];
-  const {path:P,line:L,dot:D,poly:B,ellipse:E} = pen(ctx,c);
-  switch (family) {
-    case 'pulse_laser': { // Schlitzblende
-      const q = cos(t*27);
+  const { line: L, ellipse: E } = pen(ctx,c);
+  const q = cos(t*27);
       L(-40,0,0,0,.85,.82,white);
       for (let j=0;j<3;j++) {
         const k=-8-j*9;
         E(k,0,1.2+abs(q)*2,4.4,c,.8-j*.16,.85);
         L(k,-4*q,k,4*q,.55,.6,white);
       }
-      break;
-    }
-    case 'front_repeater': { // Morsekamm
-      const len = [4,18,4,10][index%4]!;
+}
+
+function packet_front_repeater(ctx: CanvasRenderingContext2D, family: ShipWeaponFamily, _t: number, _u: number, index: number) {
+  const c = palette[family];
+  const { line: L, dot: D } = pen(ctx,c);
+  const len = [4,18,4,10][index%4]!;
       L(-len,0,0,0,1.1,1,white);
       for(let j=0;j<3;j++) D(-len-4-j*3,0,.65,c,.8-j*.18);
-      break;
-    }
-    case 'flux_projector': { // Möbius
-      for(const q of [-1,1]) P(points(41,p=>[-46*(1-p),4.8*sin(p*3*PI+t*15+(q===1?0:PI))*sin(PI*p)]),.95,.85,q===1?c:'#f0ffff');
+}
+
+function packet_flux_projector(ctx: CanvasRenderingContext2D, family: ShipWeaponFamily, t: number, _u: number, _index: number) {
+  const c = palette[family];
+  const { path: P, ellipse: E } = pen(ctx,c);
+  for(const q of [-1,1]) P(points(41,p=>[-46*(1-p),4.8*sin(p*3*PI+t*15+(q===1?0:PI))*sin(PI*p)]),.95,.85,q===1?c:'#f0ffff');
       E(-23,0,18,1.2+3*abs(sin(t*11)),c,.3,.65);
-      break;
-    }
-    case 'plasma_battery': { // Schmelzkapsel
-      B([[0,0],[-5,-3.3],[-15,-3.8],[-23,0],[-15,3.8],[-5,3.3]],'#632e38');
+}
+
+function packet_plasma_battery(ctx: CanvasRenderingContext2D, family: ShipWeaponFamily, t: number, _u: number, _index: number) {
+  const c = palette[family];
+  const { path: P, line: L, poly: B } = pen(ctx,c);
+  B([[0,0],[-5,-3.3],[-15,-3.8],[-23,0],[-15,3.8],[-5,3.3]],'#632e38');
       B([[-2,0],[-7,-1.9],[-15,-2],[-20,0],[-15,2],[-7,1.9]],c,.95);
       P([[-5,-3],[-9,-.6+sin(t*12)*.5],[-13,-2.7],[-17,1.5+cos(t*12)*.5],[-21,0]],.7,.9,white);
       L(-36,0,-22,0,.8,.5);
-      break;
-    }
-    case 'guided_missile':
-    case 'he_missile': { // Kaltgleiter / Kaskadenzünder: original length, HE 40% narrower.
-      const he = family==='he_missile';
+}
+
+function packet_guided_missile(ctx: CanvasRenderingContext2D, family: ShipWeaponFamily, t: number, u: number, _index: number) {
+  const c = palette[family];
+  const { line: L, dot: D, poly: B } = pen(ctx,c);
+  const he = family==='he_missile';
       const r=he?1.8:1.9, len=he?17:12;
       B([[0,0],[-4,-r],[-len,-r],[-len-2,0],[-len,r],[-4,r]],he?'#aab0a6':'#b8c5c6');
       L(-len,-r,-4,-r,.65,1,'#e4f2e9'); L(-len+2,0,-3,0,.8,1,'#2e3b44');
@@ -104,15 +109,32 @@ function packet(ctx: CanvasRenderingContext2D, family: ShipWeaponFamily, t: numb
         B([[-len,-r*.75],[-len-flame,0],[-len,r*.75]],c,.42);
         L(-len-flame*.55,0,-len,0,he?.75:1.25,.95,'#fff4d0');
       }
-      break;
-    }
-    case 'autocannon': { // Schrapnellnadel
-      B([[0,0],[-4,-1.3],[-15,-1.3],[-15,1.3],[-4,1.3]],metal);
+}
+
+function packet_autocannon(ctx: CanvasRenderingContext2D, family: ShipWeaponFamily, _t: number, _u: number, _index: number) {
+  const c = palette[family];
+  const { line: L, poly: B } = pen(ctx,c);
+  B([[0,0],[-4,-1.3],[-15,-1.3],[-15,1.3],[-4,1.3]],metal);
       for(let j=0;j<3;j++) L(-5-j*3,-1.4,-5-j*3,1.4,.65,.9,c);
       L(-29,0,-16,0,.7,.8);
-      break;
-    }
-    default: break;
+}
+
+function packet(ctx: CanvasRenderingContext2D, family: ShipWeaponFamily, t: number, u: number, index: number) {
+  switch(family) {
+    case 'pulse_laser':
+      packet_pulse_laser(ctx,family,t,u,index); return;
+    case 'front_repeater':
+      packet_front_repeater(ctx,family,t,u,index); return;
+    case 'flux_projector':
+      packet_flux_projector(ctx,family,t,u,index); return;
+    case 'plasma_battery':
+      packet_plasma_battery(ctx,family,t,u,index); return;
+    case 'guided_missile':
+    case 'he_missile':
+      packet_guided_missile(ctx,family,t,u,index); return;
+    case 'autocannon':
+      packet_autocannon(ctx,family,t,u,index); return;
+    default: return;
   }
 }
 
@@ -177,12 +199,9 @@ export const LAB_IMPACT_SECONDS: Readonly<Record<ShipWeaponFamily,number>> = {
 };
 
 /** Local contact geometry from the selected lab variants. Positive x points into the target. */
-export function labImpact(ctx: CanvasRenderingContext2D, family: ShipWeaponFamily, point: WeaponFxPoint, age: number, shield: boolean): void {
-  const duration=LAB_IMPACT_SECONDS[family];
-  if(age<0 || age>=duration) return;
-  const u=age/duration,a=(1-u)**1.35,z=sin(PI*u),k=1-u,c=palette[family];
-  local(ctx,point,0,1,()=>{
-    const {path:P,line:L,dot:D,poly:B,ellipse:E}=pen(ctx,c);
+function impactFrame(ctx: CanvasRenderingContext2D, family: ShipWeaponFamily, u: number, shield: boolean) {
+  const a=(1-u)**1.35,z=sin(PI*u),k=1-u,c=palette[family];
+    const {path:P,line:L,dot:D,poly:B}=pen(ctx,c);
     const cap=(dx:number,h:number,dep:number,op=a,col=c)=>P(points(18,p=>[dx-dep*sin(PI*p),(p*2-1)*h]),.85,op,col);
     const surface=(h:number,dep:number,op=a,col=field)=>cap(1,h,dep,op,col);
     const shard=(dx:number,dy:number,ang:number,len:number,op=a,col=metal)=>{
@@ -191,58 +210,88 @@ export function labImpact(ctx: CanvasRenderingContext2D, family: ShipWeaponFamil
     };
     const fracture=(h:number,op=a,col=hot)=>P([[0,-h],[1,-h*.6],[-1,-h*.25],[.5,0],[-1.3,h*.4],[.4,h*.7],[0,h]],.8,op,col);
     const flash=(rad=2)=>{if(u<.23)D(0,0,rad*(1-u*2),white,1-u*3);};
-    switch(family){
-      case 'pulse_laser':
-        for(const q of [-1,1]){const h=3+u*10;P([[0,q*1.5],[-3*z,q*h],[shield?1:-6*u,q*(h+2)]],1,a,q===1?c:white);D(-3*z,q*h,.8,white,a);}
+    return {P,L,D,B,cap,surface,shard,fracture,flash,u,a,z,k,c,shield};
+}
+type ImpactFrame = ReturnType<typeof impactFrame>;
+
+function impact_pulse_laser({ P, D, surface, fracture, u, a, z, c, shield }: ImpactFrame) {
+  for(const q of [-1,1]){const h=3+u*10;P([[0,q*1.5],[-3*z,q*h],[shield?1:-6*u,q*(h+2)]],1,a,q===1?c:white);D(-3*z,q*h,.8,white,a);}
         if(shield)surface(6+u*9,2,a*.45);else fracture(5,a);
-        break;
-      case 'front_repeater':
-        for(let index=0;index<4;index++){
+}
+
+function impact_front_repeater({ L, D, u, a, shield }: ImpactFrame) {
+  for(let index=0;index<4;index++){
           const yy=(index-1.5)*3.2,len=[2,8,2,5][index]!;
           const p=clamp((u-index*.09)/.73),op=(1-p)*a;
           if(u<index*.09)continue;
           L(-len*p,yy,1,yy,.85,op,white);D(-len*p,yy,.9,shield?field:hot,op);
           if(!shield)D(0,yy,.85,dark,op);
         }
-        break;
-      case 'flux_projector':
-        for(const q of [-1,1]) P(points(36,b=>{const theta=b*TAU;return [-3*z-5*z*cos(theta),q*(3+u*7)*sin(theta)*cos(theta+u*2)];}),.9,a,q===1?c:white);
+}
+
+function impact_flux_projector({ P, D, u, a, z, c, shield }: ImpactFrame) {
+  for(const q of [-1,1]) P(points(36,b=>{const theta=b*TAU;return [-3*z-5*z*cos(theta),q*(3+u*7)*sin(theta)*cos(theta+u*2)];}),.9,a,q===1?c:white);
         if(!shield)for(const q of [-1,1])D(-5*u,q*5*z,.9,hot,a);
-        break;
-      case 'plasma_battery': {
-        const h=3+5*z;
+}
+
+function impact_plasma_battery({ P, D, B, surface, u, a, z, shield }: ImpactFrame) {
+  const h=3+5*z;
         B([[0,-h],[-5*z,-h*.7],[-8*z,0],[-4*z,h*.8],[0,h]],shield?'#f4959d':'#ac4f38',a*.8);
         for(const q of [-1,1])P([[0,q*2],[-3*z,q*h],[-6*u,q*(h+6*u)]],1.1,a,hot);
         if(shield)surface(h+5,3,a*.65);else D(0,0,2.3,hot,a);
-        break;
-      }
-      case 'guided_missile':
-        if(u<.3)L(0,-3*z,0,3*z,1.1,a,white);
+}
+
+function impact_guided_missile({ L, D, B, surface, u, a, z, shield }: ImpactFrame) {
+  if(u<.3)L(0,-3*z,0,3*z,1.1,a,white);
         else {const p=(u-.3)/.7; B([[0,0],[-5-9*p,-2*p],[-4-5*p,0],[-5-9*p,2*p]],shield?field:hot,a);if(shield)surface(3+9*p,3,a*.7);else D(0,0,1.7,hot,a);}
-        break;
-      case 'ion_laser':
-        for(const q of [-1,1]){const h=2+12*u;P(points(23,p=>[sin(p*TAU*2-u*15)*2.1,q*h*p]),.8,a,c);D(0,q*h,1.2,white,a);}
+}
+
+function impact_ion_laser({ P, D, fracture, u, a, c, shield }: ImpactFrame) {
+  for(const q of [-1,1]){const h=2+12*u;P(points(23,p=>[sin(p*TAU*2-u*15)*2.1,q*h*p]),.8,a,c);D(0,q*h,1.2,white,a);}
         if(!shield)fracture(4,a*.7,white);
-        break;
-      case 'ion_cannon': {
-        const h=2+8*(1-u);
+}
+
+function impact_ion_cannon({ P, D, surface, u, a, k, c, shield }: ImpactFrame) {
+  const h=2+8*(1-u);
         P(points(19,(p,j)=>{const theta=p*TAU,r=h*(j%2?1:.65);return [r*.65*cos(theta),r*sin(theta)];}),1,a,c);
-        D(0,0,1.6*k+.4,white,a);if(shield)surface(h+4,3,a*.55);break;
-      }
-      case 'autocannon':
-        for(let j=0;j<5;j++){const ang=PI+(j-2)*.22,dist=2+u*(8+j*4),dx=cos(ang)*dist,dy=sin(ang)*dist;
+        D(0,0,1.6*k+.4,white,a);if(shield)surface(h+4,3,a*.55);
+}
+
+function impact_autocannon({ L, shard, flash, u, a, shield }: ImpactFrame) {
+  for(let j=0;j<5;j++){const ang=PI+(j-2)*.22,dist=2+u*(8+j*4),dx=cos(ang)*dist,dy=sin(ang)*dist;
           if(shield)L(dx+3,dy*.8,dx,dy,.75,a,field);else shard(dx,dy,ang,1.7,a,j%2?hot:metal);}
-        flash();break;
-      case 'railgun': {
-        const h=3+9*u;cap(-13*u,h,3*z,a,white);L(-2,0,-17*u,0,.8,a,shield?field:hot);
+        flash();
+}
+
+function impact_railgun({ L, cap, shard, flash, u, a, z, shield }: ImpactFrame) {
+  const h=3+9*u;cap(-13*u,h,3*z,a,white);L(-2,0,-17*u,0,.8,a,shield?field:hot);
         if(!shield)for(const q of [-1,1])shard(-10*u,q*4*u,PI+q*.2,3,a);
-        flash(2.2);break;
-      }
-      case 'he_missile':
-        for(let j=0;j<2;j++){if(u<j*.24)continue;const p=clamp((u-j*.24)/(.76-j*.1)),h=2+(j?13:7)*sin(PI*p*.7);
+        flash(2.2);
+}
+
+function impact_he_missile({ cap, shard, flash, u, shield }: ImpactFrame) {
+  for(let j=0;j<2;j++){if(u<j*.24)continue;const p=clamp((u-j*.24)/(.76-j*.1)),h=2+(j?13:7)*sin(PI*p*.7);
           cap(-p*(j?7:3),h,3+p*3,1-p,j===0?white:(shield?field:hot));
           if(!shield&&j===1)for(const q of [-1,1])shard(-9*p,q*h*.6,PI+q*.4,2.8,1-p);}
-        flash(3.2);break;
+        flash(3.2);
+}
+
+export function labImpact(ctx: CanvasRenderingContext2D, family: ShipWeaponFamily, point: WeaponFxPoint, age: number, shield: boolean): void {
+  const duration=LAB_IMPACT_SECONDS[family];
+  if(age<0 || age>=duration) return;
+  local(ctx,point,0,1,()=>{
+    const frame=impactFrame(ctx,family,age/duration,shield);
+    switch(family){
+      case 'pulse_laser': impact_pulse_laser(frame); return;
+      case 'front_repeater': impact_front_repeater(frame); return;
+      case 'flux_projector': impact_flux_projector(frame); return;
+      case 'plasma_battery': impact_plasma_battery(frame); return;
+      case 'guided_missile': impact_guided_missile(frame); return;
+      case 'ion_laser': impact_ion_laser(frame); return;
+      case 'ion_cannon': impact_ion_cannon(frame); return;
+      case 'autocannon': impact_autocannon(frame); return;
+      case 'railgun': impact_railgun(frame); return;
+      case 'he_missile': impact_he_missile(frame); return;
     }
   });
 }

@@ -81,7 +81,7 @@ assert(
 );
 assert.equal(RAIL_LANCE_SECONDS, 1.35);
 const flechettes = mockContext();
-effects.drawVisionFrontRepeater(flechettes.context, start, end, 0.075);
+effects.drawVisionFrontRepeater(flechettes.context, start, end, 0.04);
 assert(
   flechettes.strokes.length >= 1 && flechettes.fills.length >= 3,
   'one repeater fire event renders a Morse packet with trailing dots'
