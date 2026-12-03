@@ -35,7 +35,9 @@ export function createSalvageLocalSpaceSnapshot(input: SnapshotInput): SalvageLo
       input.crewSkill
     ),
     longRangeScanProgress:
-      input.longRangeScanElapsed === null ? null : scanMeasurementProgress(input.longRangeScanElapsed),
+      input.longRangeScanElapsed === null
+        ? null
+        : scanMeasurementProgress(input.longRangeScanElapsed),
     activeResourceId: input.activeResourceId,
     lastRecovery: input.lastRecovery,
     recoverySerial: input.recoverySerial,

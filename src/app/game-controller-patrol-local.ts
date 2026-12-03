@@ -8,7 +8,7 @@ import { FIELD_EXIT_RADIUS } from '../core/local-space-exit';
 import { shipFlightBounds } from '../core/ship-flight-physics';
 import { boundedSimulationStep, LOCAL_PHYSICS_STEP_SECONDS } from '../core/simulation-step';
 import { shipShieldGeometry } from '../core/ship-contact-geometry';
-import { resolveLocalWreckContacts } from '../systems/local-space/local-space-wreck-contacts';
+import { applyFieldShipContacts } from '../systems/local-space/local-space-wreck-contacts';
 import { startFieldApproach } from './game-controller-field-approach';
 import { advancePositionKeeping } from '../systems/local-space/local-space-station-keeping';
 import { endTrafficLeg } from '../systems/navigation/field-traffic-priority';
@@ -85,12 +85,16 @@ export async function startPatrolLocalScan(c: ControllerRuntimeContext): Promise
   }
   contact.scanPlanning = true;
   try {
-    const result = await startFieldApproach(space, contact.pose.position, contact.range - 16, () =>
-      contacts.get(c) === contact &&
-      c.state.localSpace === space &&
-      contact.scanApproach &&
-      contact.stage === 'stopped' &&
-      !contact.departed
+    const result = await startFieldApproach(
+      space,
+      contact.pose.position,
+      contact.range - 16,
+      () =>
+        contacts.get(c) === contact &&
+        c.state.localSpace === space &&
+        contact.scanApproach &&
+        contact.stage === 'stopped' &&
+        !contact.departed
     );
     if (result === 'blocked') {
       contact.scanApproach = false;
@@ -228,7 +232,7 @@ function advanceContact(c: ControllerRuntimeContext, contact: PatrolContact, dt:
 export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): void {
   const contact = contacts.get(c);
   const space = c.state.localSpace;
-  if (!contact || !space) return;
+  if (!contact || !space || contact.stage === 'combat') return;
   const dt = boundedSimulationStep(seconds, LOCAL_PHYSICS_STEP_SECONDS);
   if (contact.salvage) advanceSalvageContainerDrift(contact.salvage, dt);
   if (contact.departed) return;
@@ -238,7 +242,8 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
   const arrived = advanceContact(c, contact, dt);
   const instance = space.getSnapshot().instance;
   contact.systems.advance(dt);
-  const collisions = resolveLocalWreckContacts(
+  applyFieldShipContacts(
+    contact.systems,
     contact.pose,
     contact.pose.velocity,
     instance.asteroids,
@@ -248,10 +253,8 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
     () => {
       if (contact.salvage) syncSalvagePhysicsContacts(contact.salvage);
     },
-    undefined,
-    contact.systems.snapshot().shield.currentHp > 0
+    undefined
   );
-  for (const impact of collisions) contact.systems.applyCollision(impact);
   fieldShipContactResolver(
     instance,
     'player',
@@ -302,9 +305,9 @@ export function markPatrolCombatStarted(c: ControllerRuntimeContext, id: string)
   const actor = first?.setup.id === id ? first : second;
   const player = first?.setup.id === id ? second : first;
   if (player && contact.warningCooldowns) {
-    player.cooldowns = player.cooldowns.map(
-      (value, index) => contact.warningCooldowns?.[index] ?? value
-    );
+    player.cooldowns.forEach((value, index) => {
+      player.cooldowns[index] = contact.warningCooldowns?.[index] ?? value;
+    });
   }
   if (actor?.setup.id !== id) return;
   const condition = contact.systems.snapshot();

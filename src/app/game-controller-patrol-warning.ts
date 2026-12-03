@@ -54,11 +54,15 @@ async function planWarningApproach(
   const space = c.state.localSpace!;
   contact.warningPlanning = true;
   try {
-    await startFieldApproach(space, contact.pose.position, range * 0.65, () =>
-      contacts.get(c) === contact &&
-      c.state.localSpace === space &&
-      !contact.departed &&
-      contact.stage === 'warning'
+    await startFieldApproach(
+      space,
+      contact.pose.position,
+      range * 0.65,
+      () =>
+        contacts.get(c) === contact &&
+        c.state.localSpace === space &&
+        !contact.departed &&
+        contact.stage === 'warning'
     );
   } catch {
     // Retry through the ordinary route planner on the next approach interval.
@@ -110,6 +114,9 @@ function tryWarningApproach(c: ControllerRuntimeContext, contact: PatrolContact,
     if (warning?.fireWarningShot?.('attacker')) {
       contact.warning = warning;
       contact.warningFired = true;
+      const target = warning.getSnapshot().defender;
+      contact.systems.syncCombatCondition(target.shieldHp, target.hullHp);
+      contact.npc.hullHp = target.hullHp;
       c.systemLog.write('WAFFEN > WARNSCHUSS ABGEGEBEN');
       return;
     }
@@ -144,12 +151,19 @@ export function advanceWarning(
     actor.position = { ...contact.pose.position };
     actor.headingRadians = contact.pose.headingRadians;
     actor.velocity = { ...contact.pose.velocity };
+    const condition = contact.systems.snapshot();
+    actor.shieldHp = condition.shield.currentHp;
+    actor.hullHp = condition.hull.currentHp;
   }
   warning.advanceWarningShot?.(dt);
   const frame = warning.getSnapshot();
   contact.systems.syncCombatCondition(frame.defender.shieldHp, frame.defender.hullHp);
   contact.npc.hullHp = frame.defender.hullHp;
-  if (frame.elapsedSeconds < 2 || frame.projectiles.length || frame.beams.length) return;
+  if (
+    frame.defender.hullHp > 0 &&
+    (frame.elapsedSeconds < 2 || frame.projectiles.length || frame.beams.length)
+  )
+    return;
   contact.warningCooldowns = player ? [...player.cooldowns] : [];
   contact.warning = null;
   if (frame.defender.hullHp <= 0) {
