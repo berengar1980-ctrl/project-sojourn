@@ -156,7 +156,7 @@ for (const mine of SHIP_MINE_CATALOG) {
     Math.abs(native.shieldDamage - rawShield * baseline) < 0.000001,
     mine.id + ': precomputed combat shield damage differs'
   );
-  assert.equal(mine.shieldDamage, native.shieldDamage, 'catalog uses canonical combat shield damage');
+  assert.equal(mine.shieldDamage, native.shieldDamage, 'catalog uses native shield damage');
   const shieldTarget = ship('shield-target', 'defender', 2000, 1);
   const shieldHit = applyDamage(
     shieldTarget,
