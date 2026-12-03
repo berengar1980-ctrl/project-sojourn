@@ -4,6 +4,7 @@ import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import { controllerLocalModel, controllerStarModel } from './game-controller-models';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
 import { advanceCareerSalvageDrones } from './game-controller-salvage-drone-world';
+import { tickPatrolLocal } from './game-controller-patrol-local';
 
 // The simulation still runs every animation frame. The full-resolution canvas
 // and sensor/market view-model need not be rebuilt 60+ times per second.
@@ -61,6 +62,7 @@ export function tickControllerScene(context: ControllerRuntimeContext, deltaSeco
       state.localSpace!.tick(deltaSeconds, Boolean(engagement))
     );
     if (engagement) syncFieldTrafficImpulses(field.asteroids, engagement.arena);
+    tickPatrolLocal(context, deltaSeconds);
     const localSnapshot = state.localSpace.getSnapshot();
     context.shipOperations.recordHull(
       state.activeShip,

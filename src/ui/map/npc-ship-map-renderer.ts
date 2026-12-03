@@ -104,10 +104,10 @@ export class NpcShipMapRenderer {
         radius: navMode ? 19 : Math.max(20, Math.max(widthPx, geometry.height) * 0.85 + 8),
       });
 
-      if (labelsVisible) {
+      if (labelsVisible || npc.isInspectionTarget) {
         pendingLabels.push({
           id: npc.id,
-          name: npc.name,
+          name: npc.isInspectionTarget ? 'KONTROLLE · ' + npc.name : npc.name,
           x: point.x,
           y: point.y,
           shipWidth: navMode ? 14 : widthPx,
@@ -204,7 +204,7 @@ export class NpcShipMapRenderer {
       this.orbitalTransitions.angle(target.id, orbitalAngles.get(target.id))
     );
     this.context.save();
-    this.context.strokeStyle = 'rgba(221, 82, 67, .58)';
+    this.context.strokeStyle = target.isInspectionTarget ? '#80c8e8' : 'rgba(221, 82, 67, .58)';
     this.context.lineWidth = 1.3;
     this.context.setLineDash([4, 5]);
     this.context.beginPath();
@@ -299,14 +299,16 @@ export class NpcShipMapRenderer {
   ): void {
     const npc = model.npcShips.find((candidate) => candidate.id === npcId);
     // Ordinary NPC pursuits must not cover an entire busy port in orange circles.
-    if (!npc || (!npc.isSelected && !npc.isPursuitTarget)) return;
+    if (!npc || (!npc.isSelected && !npc.isPursuitTarget && !npc.isInspectionTarget)) return;
 
     this.context.save();
-    this.context.strokeStyle = npc.isPursuitTarget
-      ? 'rgba(233, 102, 83, .95)'
-      : npc.combatMode
-        ? 'rgba(225, 142, 75, .82)'
-        : 'rgba(231, 193, 101, .84)';
+    this.context.strokeStyle = npc.isInspectionTarget
+      ? '#80c8e8'
+      : npc.isPursuitTarget
+        ? 'rgba(233, 102, 83, .95)'
+        : npc.combatMode
+          ? 'rgba(225, 142, 75, .82)'
+          : 'rgba(231, 193, 101, .84)';
     this.context.lineWidth = npc.isPursuitTarget ? 2.2 : 1.5;
     this.context.beginPath();
     this.context.arc(x, y, Math.max(width, height) * 0.72 + 5, 0, Math.PI * 2);

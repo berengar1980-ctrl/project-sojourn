@@ -4,6 +4,7 @@ import { pickNearestHitArea } from '../salvage/salvage-hit-test';
 import { drawLocalSecurityDrone, localDroneShieldHits } from './local-security-drone-visual';
 import { drawLocalNpcCombatEffects } from './local-space-npc-combat-effects';
 import { drawMiningCombatWrecks, type CombatWreckHitArea } from './local-combat-wreck-renderer';
+import { drawSalvageFieldScenery } from '../salvage/salvage-body-renderer';
 import { drawLocalNavigationRoute } from './local-space-navigation-route';
 import { FleetNativeCombatRenderer } from '../combat/fleet-native-combat-renderer';
 import { pickCombatMapNpcTarget } from '../combat/combat-map-target-picking';
@@ -243,6 +244,15 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
       return areas;
     });
 
+    if (this.model.salvageScenery)
+      drawSalvageFieldScenery(
+        this.context,
+        this.camera,
+        this.model.salvageScenery,
+        width,
+        height,
+        timeSeconds
+      );
     this.combatWreckHitAreas = drawMiningCombatWrecks(
       this.context,
       this.camera,

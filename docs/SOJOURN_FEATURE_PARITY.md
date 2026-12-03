@@ -2492,3 +2492,12 @@ Werft, NPC-Erzeugung und PvP verwenden die bestehenden Systeme.
 Kampagne und PvP teilen die experimentelle 8-fache Zoomgrenze und alle
 Schiffe die pixelgerechte Beleuchtung ohne Kontrastfilter. Messung der
 visuellen Qualität und Frametime steht aus.
+
+## Review-Log (2026-12-02): Berufsregister und Auftragsnavigation
+
+Keine Statusänderung der historischen 241 Voidbound-Feature-IDs. Rollenbezogene
+Karrierevorschau, Verknüpfungen zu vorhandenen Auftragsdiensten, getrennte
+Ereignisnavigation und Hafenzugang. Vorhandene Mechaniken bleiben nutzbar;
+keine neue Freischaltlogik, kein Fortschrittsspeicher und keine Schemaänderung.
+
+- Folgekorrektur: Dialog-Erzeugung getrennt und Launcher-CSS spezifischer gefasst; keine Statusänderung.

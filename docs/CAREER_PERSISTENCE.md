@@ -1142,3 +1142,49 @@ are optional JSON state on the existing physical actor. Miner and armed
 traffic checkpoints already copy their actor; the drone explicitly copies
 this state. Pairwise object identity maps are transient. Legacy checkpoints
 may omit progress. Multi-field reload parity remains a mandatory test.
+
+## Berufsregister und Rangvorschau (PR #424)
+
+Das Berufsregister liest bestehende, bereits persistierte Auftrags- und
+Rufdaten. Der neue UI-Zugangsparameter `careerLevel` ist noch kein
+persistenter Fortschrittswert; ohne autoritative Quelle gilt Rang 1.
+Sperrstatus, ausgewählter Reiter und aufklappbare Vorschau sind abgeleitete
+Darstellungsdaten. Bestehende Verpflichtungen bleiben abrechenbar.
+Es gibt keine Änderung am Save-Schema oder einen neuen Save-Owner.
+Die spätere echte Berufsprogression benötigt einen kanonischen Owner mit
+Checkpoint und Restore-Regressionen.
+
+Die Sternkarten-Sichtbarkeit und Auftragszugänge verwenden dieselbe reine
+Rangprüfung wie die UI. Keine zusätzliche persistente Zustandsquelle.
+Bereits angenommene Aufträge bleiben sichtbar; kein Save-Schema-Wechsel.
+
+## Sicherheitsdienst (PR #424)
+
+Der vorhandene PatrolCareerService besitzt Kontrollzähler, Tagesbelege und
+eine optionale inspectionTargetId im bestehenden versionierten
+CareerPatrolCheckpoint. Alte Saves bleiben gültig. Fracht, Geldstrafen und
+Prämien nutzen bestehende NPC-, Spieler- und Ressourcen-Owner.
+
+Die Kontrollbegegnung benutzt den normalen lokalen Kartendienst, die
+gemeinsame Scan-Uhr, den normalen Ausgang und bestehende Feldnavigation.
+Es gibt keinen eigenen Scan-Owner und keine separate Patrouillen-UI mehr.
+Die lokale Kontaktpose und laufende Messung sind flüchtig. Der dynamische
+Freiraum wird nicht als Asteroidenkonzession gespeichert. Speichern bleibt
+während des lokalen Einsatzes wie bei den übrigen lokalen Szenen gesperrt.
+Der Auftrag wird bei Abschluss oder Verlassen des Einsatzes beendet.
+Die Regression prüft Auftragsidentität, Fracht, Auszahlung, den normalen
+Ausgang, bestehende NPC-Navigation und die gemeinsame Messzeit.
+
+Anhaltebefehl, Warnschusslaufzeit und lokale Befehlsphase sind flüchtige Zustände des bestehenden Kontrollauftrags; keine neue Save-Version oder Waffenzustandsquelle. Der gemeinsame Gefechtsdienst erzeugt einen einzelnen absichtlichen Fehlschuss ohne autonome Kampfticks. Nach erfolgter Eskalation greift die normale Gefechtsauflösung.
+
+Funkpuls und Scan-Anflug sind flüchtige lokale Befehlszustände; Navigation und Scan-Uhr bleiben die vorhandenen Dienste.
+
+Schiffskontakte nutzen dieselbe Schild-/Hüllenschadensverarbeitung wie Feldkontakte; kein zusätzlicher persistenter Schildzustand.
+
+Runtime-Optionen wurden aus der Präsentationsschicht in einen gemeinsamen Controller-Helper extrahiert, ohne zusätzliche Autorität oder Save-Daten.
+
+Die erste Abflugroute des Kontrollziels wird mit dem vorhandenen Routenworker vorbereitet. Der bestehende Feldautopilot übernimmt danach die Route. Die Vorbereitung bleibt flüchtig.
+
+Der lokale Patrouillencontroller wurde in Feldinitialisierung und Einsatzsteuerung
+aufgeteilt. Beide Module verwenden denselben flüchtigen Kontaktzustand;
+Save-Schema, Zustandsautorität und Gameplay bleiben unverändert.

@@ -16,6 +16,8 @@ export interface LocalSpacePanelOptions {
   readonly onSelectAsteroid: (id: string | null) => void;
   readonly onSelectNpc: (id: string | null) => void;
   readonly onAttackNpc: (id: string) => void;
+  readonly onOrderStop?: () => void;
+  readonly onWarningShot?: () => void;
   readonly onCombatTactic: (tactic: CombatTactic) => void;
   readonly onCombatGrapple: () => void;
   readonly onNavigate: (target: WorldPoint) => Promise<'safe' | 'risk' | false>;
@@ -52,6 +54,8 @@ interface LocalSpaceControls {
   readonly mineButton: HTMLButtonElement;
   readonly claimButton: HTMLButtonElement;
   readonly shortScanButton: HTMLButtonElement;
+  readonly stopButton: HTMLButtonElement;
+  readonly warningButton: HTMLButtonElement;
   readonly attackButton: HTMLButtonElement;
   readonly longScanButton: HTMLButtonElement;
   readonly cancelButton: HTMLButtonElement;
@@ -68,8 +72,13 @@ export function createLocalSpaceShell(options: LocalSpacePanelOptions): HTMLElem
   const shell = document.createElement('section');
   shell.className = 'local-space-shell';
   shell.innerHTML = [
-    '<canvas class="local-space-canvas" aria-label="Lokales Abbaugebiet"></canvas>',
-    localOperationsHeader('MINING // LOKALER EINSATZ', options.model.title),
+    '<canvas class="local-space-canvas" aria-label="Lokales Einsatzgebiet"></canvas>',
+    localOperationsHeader(
+      options.model.contactInspection
+        ? 'PATROUILLE // LOKALER EINSATZ'
+        : 'MINING // LOKALER EINSATZ',
+      options.model.title
+    ),
     '<div class="local-combat-tactics combat-tactics" hidden>',
     '<button type="button" data-tactic="fight">KAMPF</button>',
     '<button type="button" data-tactic="kite">DISTANZ</button>',
@@ -86,6 +95,8 @@ export function createLocalSpaceShell(options: LocalSpacePanelOptions): HTMLElem
     '<div class="local-selection-name"></div><div class="local-selection-meta"></div>',
     '<div class="local-ore-bar"><div></div></div>',
     '<div class="mining-resource-selector" hidden></div>',
+    '<button class="local-stop-button" type="button" hidden>ANHALTEN</button>',
+    '<button class="local-warning-button" type="button" hidden>WARNSCHUSS</button>',
     '<button class="short-scan-button" type="button">NAHBEREICHSSCAN</button>',
     '<button class="mine-button" type="button">MINING</button>',
     '<button class="asteroid-claim-button" type="button" hidden>KONZESSION REGISTRIEREN</button>',
@@ -112,6 +123,8 @@ export function localSpaceControls(shell: HTMLElement): LocalSpaceControls {
     mineButton: query<HTMLButtonElement>('.mine-button'),
     claimButton: query<HTMLButtonElement>('.asteroid-claim-button'),
     shortScanButton: query<HTMLButtonElement>('.short-scan-button'),
+    stopButton: query<HTMLButtonElement>('.local-stop-button'),
+    warningButton: query<HTMLButtonElement>('.local-warning-button'),
     attackButton: query<HTMLButtonElement>('.local-attack-button'),
     longScanButton: query<HTMLButtonElement>('.long-scan-button'),
     cancelButton: query<HTMLButtonElement>('.operations-cancel-button'),

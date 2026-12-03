@@ -10,6 +10,7 @@ import { recordPlayerCombatHull } from './game-controller-ship-service';
 import { recordCareerCombatWrecks } from './game-controller-combat-wrecks';
 import { startCombatBoarding } from './game-controller-combat-boarding';
 import { emitCampaignCombatEnded } from './game-controller-campaign-events';
+import { resolvePatrolCombat } from './game-controller-patrol-local';
 
 export interface CombatReturnScenes {
   starMap(): void;
@@ -129,7 +130,8 @@ function startEmbeddedBoarding(
     context,
     snapshot,
     (boardingOutcome) => {
-      if (context.finishFieldExercise) return context.finishFieldExercise();
+      if (context.finishFieldExercise && boardingOutcome === 'enemy_win')
+        return context.finishFieldExercise();
       if (boardingOutcome === 'enemy_win') return scenes.starMap();
       if (origin === 'local-space') scenes.mining(true, true);
       else if (origin === 'salvage-space') scenes.salvage(true, preservedSalvageField, snapshot);
@@ -200,7 +202,8 @@ export function resolveControllerCombat(
       : state.salvageScene?.getField().sourceLocationId;
   if (state.embeddedCombat === 'local-space') {
     syncLocalPlayerCombatReturn(context, snapshot);
-    synchronizeLocalDefender(context, snapshot.defender);
+    if (!resolvePatrolCombat(context, snapshot))
+      synchronizeLocalDefender(context, snapshot.defender);
   } else {
     state.salvageScene?.finishCombat(snapshot);
   }
@@ -213,6 +216,22 @@ export function resolveControllerCombat(
   context.engagements.finishPlayerCombat();
   restoreSurvivingDrone(context, snapshot);
   state.embeddedCombat = null;
+  presentCombatResult(context, snapshot, scenes);
+}
+
+function presentCombatResult(
+  context: ControllerRuntimeContext,
+  snapshot: StrategicCombatSnapshot,
+  scenes: CombatReturnScenes
+): void {
+  const { state } = context;
+  // A field exercise is a continuous scenario, not a single campaign duel.
+  // Only loss of the player ends it automatically; later waves remain scheduled.
+  if (context.finishFieldExercise && snapshot.attacker.hullHp > 0) {
+    state.combatReengageSeconds = 0;
+    state.combatResultPending = false;
+    return;
+  }
   state.combatResultPending = true;
   showCampaignCombatSummary(context.root, snapshot, () => {
     // Resolve the previous encounter before any further simulation frame.

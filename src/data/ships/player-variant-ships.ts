@@ -2,6 +2,7 @@ import type { ShipDefinition, ShipHardpoints } from '../../core/ship-types';
 import { STANDARD_HULL_DEFAULTS } from './ship-role-profiles';
 import hardpoints1 from './patrol-60m-player-01.hardpoints.json';
 import hardpoints2 from './patrol-60m-player-02.hardpoints.json';
+import hardpointsPatrol03 from './patrol-60m-player-03.hardpoints.json';
 import hardpoints3 from './miner-80m-player-01.hardpoints.json';
 import hardpoints4 from './miner-80m-player-02.hardpoints.json';
 import hardpoints5 from './salvage-100m-player-01.hardpoints.json';
@@ -39,6 +40,21 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       heightPx: 159,
       facing: 'right',
       hardpoints: hardpoints2 as ShipHardpoints,
+    },
+  },
+  {
+    id: 'patrol-60m-player-03',
+    name: '60 m Patrol Prototyp III',
+    role: 'patrol',
+    nominalLengthMeters: 60,
+    ...STANDARD_HULL_DEFAULTS.patrol,
+    sprite: {
+      assetUrl: new URL('../../../resources/ships/patrol/patrol-60m-player-03.png', import.meta.url)
+        .href,
+      widthPx: 260,
+      heightPx: 162,
+      facing: 'right',
+      hardpoints: hardpointsPatrol03 as ShipHardpoints,
     },
   },
   {

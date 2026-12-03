@@ -1,4 +1,5 @@
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
+import { salvageOfferVisible } from '../core/career-access';
 import { enteredMiningLocation, enteredSalvageLocation } from './game-controller-models';
 import { runSceneZoomTransition } from '../ui/scene-transition';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
@@ -27,13 +28,14 @@ export function handleControllerLocationEntry(
     runSceneZoomTransition(context.root, mountMining);
     return;
   }
+  const event = economy.salvageEvents.event(currentLocationId);
   const enteredSalvage =
     state.mode === 'star-map' &&
     state.previousLocationId !== currentLocationId &&
     (enteredSalvageLocation(state.mode, state.previousLocationId, currentLocationId) ||
-      economy.salvageEvents.event(currentLocationId) !== null);
+      (event !== null && salvageOfferVisible({ shipRole: state.activeShip.role }, event)));
   if (enteredSalvage) {
-    if (economy.salvageEvents.event(currentLocationId)) {
+    if (event && salvageOfferVisible({ shipRole: state.activeShip.role }, event)) {
       economy.salvageEvents.acceptForPlayer(currentLocationId!);
     }
     runSceneZoomTransition(context.root, mountSalvage);

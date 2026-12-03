@@ -13,11 +13,11 @@ import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/ph
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import {
   createShieldWorldGeometry,
-  resolveAsteroidCollisions,
   type ShieldWorldGeometry,
+  type ShieldCollisionImpact,
 } from './local-space-collision';
 import { faceAutopilotTarget, resetAutopilotMotion } from './local-space-autopilot';
-import { integrateAsteroids } from './local-space-physics';
+import { advanceFieldBodies } from './field-body-runtime';
 import { calculateMiningImpact } from './mining-impact';
 import {
   localShipVelocity,
@@ -41,7 +41,7 @@ import {
   selectedWreckAwareRouteOptions,
 } from './local-space-wreck-navigation';
 import { LocalSpaceAutopilotHazards } from './local-space-autopilot-hazards';
-import { resolveLocalWreckContacts } from './local-space-wreck-contacts';
+import { applyFieldShipContacts } from './local-space-wreck-contacts';
 import { LocalSpaceScanClock } from './local-space-scan-clock';
 import type { LocalSpaceServiceOptions } from './local-space-options';
 import { createLocalSpaceShipSystems } from './local-space-ship-systems';
@@ -57,7 +57,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
   private readonly miningEvents: ReturnType<typeof createMiningEventController>;
   private readonly miningResources: MiningResourceRuntime;
   private readonly hazards: LocalSpaceAutopilotHazards;
-  private readonly scanClock: LocalSpaceScanClock;
+  readonly scanClock: LocalSpaceScanClock;
   private selectedAsteroidId: string | null = null;
   private miningTargetId: string | null = null;
   private scanTargetId: string | null = null;
@@ -162,6 +162,10 @@ class LocalSpaceRuntime implements LocalSpaceService {
 
   getPointRouteOptions(target: WorldPoint): PointRoutePlanningOptions {
     return pointWreckAwareRouteOptions(this.options, target, this.shield);
+  }
+  cancelNavigation(): LocalSpaceSnapshot {
+    this.finishManualNavigation();
+    return this.getSnapshot();
   }
   startNavigation(target: WorldPoint, route: readonly WorldPoint[]): LocalSpaceSnapshot {
     if (this.miningEvents.pending || route.length < 2) return this.getSnapshot();
@@ -268,18 +272,21 @@ class LocalSpaceRuntime implements LocalSpaceService {
     return this.getSnapshot();
   }
 
+  applyExternalCollision(collision: ShieldCollisionImpact): void {
+    this.shipSystems.applyCollision(collision);
+  }
+
   tick(deltaSeconds: number, combatOwnsBodies?: boolean): LocalSpaceSnapshot {
     const clamped = boundedSimulationStep(deltaSeconds, LOCAL_PHYSICS_STEP_SECONDS);
     this.shipSystems.advance(clamped);
     this.scanClock.advanceLong(clamped);
     if (!combatOwnsBodies) {
-      integrateAsteroids(
+      advanceFieldBodies(
         this.instance.asteroids,
         clamped,
         this.instance.width,
         this.instance.height
       );
-      resolveAsteroidCollisions(this.instance.asteroids);
     }
     const asteroid = this.findAsteroid(this.activeTargetId());
     if (!asteroid && this.miningPhase !== 'idle') {
@@ -303,7 +310,8 @@ class LocalSpaceRuntime implements LocalSpaceService {
     } else if (asteroid && this.miningPhase === 'extracting') {
       this.updateMining(clamped, asteroid);
     }
-    const collisions = resolveLocalWreckContacts(
+    applyFieldShipContacts(
+      this.shipSystems,
       this.instance.ship,
       this.instance.ship.velocity,
       this.instance.asteroids,
@@ -311,10 +319,8 @@ class LocalSpaceRuntime implements LocalSpaceService {
       this.shield,
       this.options.nominalLengthMeters,
       this.options.onAdditionalObstacleContact,
-      () => this.hazards.noteSolidContact(),
-      this.shipSystems.snapshot().shield.currentHp > 0
+      () => this.hazards.noteSolidContact()
     );
-    for (const collision of collisions) this.shipSystems.applyCollision(collision);
     this.miningResources.advanceChunks(this.instance.ship, clamped);
     return this.getSnapshot();
   }

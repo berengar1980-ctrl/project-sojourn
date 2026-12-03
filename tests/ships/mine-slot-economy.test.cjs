@@ -36,13 +36,11 @@ assert.deepEqual(
   combatEquippedMines(['mine-ion-1', '', 'mine-hunter-2']).map((mine) => mine.id),
   ['mine-ion-1', 'mine-ion-1', 'mine-hunter-2', 'mine-hunter-2']
 );
-assert.deepEqual(
-  combatEquippedMines([improved.id]).map(nativeMineDamage),
-  [
-    { shieldDamage: 13.46, hullDamage: 1.04 },
-    { shieldDamage: 13.46, hullDamage: 1.04 },
-  ]
-);
+const improvedAmmo = combatEquippedMines([improved.id]).map(nativeMineDamage);
+assert.deepEqual(improvedAmmo, [
+  { shieldDamage: 13.46, hullDamage: 1.04 },
+  { shieldDamage: 13.46, hullDamage: 1.04 },
+]);
 
 const source = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const player = source('src/app/game-controller-combat.ts');

@@ -8,13 +8,10 @@ import type {
   SalvageWreck,
 } from '../../core/salvage-types';
 import type { ShipHardpoints } from '../../core/ship-types';
-import { integrateAsteroids } from '../local-space/local-space-physics';
-import { shipContactMassProperties } from '../../core/ship-contact-mass';
-import { shipPhysicalContactGeometry } from '../../core/ship-contact-geometry';
+import { advanceFieldBodies } from '../local-space/field-body-runtime';
+import { resolveLocalWreckContacts } from '../local-space/local-space-wreck-contacts';
 import {
   createShieldWorldGeometry,
-  resolveAsteroidCollisions,
-  resolveShieldCollisions,
   type ShieldCollisionImpact,
 } from '../local-space/local-space-collision';
 
@@ -159,8 +156,7 @@ export function advanceSalvageContainerDrift(field: SalvageField, deltaSeconds: 
   const dt = boundedSimulationStep(deltaSeconds, LOCAL_PHYSICS_STEP_SECONDS);
   if (dt <= 0) return;
   const world = getPhysics(field);
-  integrateAsteroids(world.bodies, dt, field.width, field.height);
-  resolveAsteroidCollisions(world.bodies);
+  advanceFieldBodies(world.bodies, dt, field.width, field.height);
   syncBodyPositions(world, dt);
 }
 
@@ -174,13 +170,16 @@ export function resolveSalvageShieldContacts(
 ): ShieldCollisionImpact[] {
   const world = getPhysics(field);
   const shield = createShieldWorldGeometry(hardpoints, lengthMeters);
-  const { mass } = shipContactMassProperties(lengthMeters, shield);
-  const collisions = resolveShieldCollisions(
+  const collisions = resolveLocalWreckContacts(
     ship,
     ship.velocity,
     world.bodies,
-    shipPhysicalContactGeometry(lengthMeters, shield, shieldActive),
-    mass
+    [],
+    shield,
+    lengthMeters,
+    undefined,
+    undefined,
+    shieldActive
   );
   syncBodyPositions(world, 0);
   return collisions;

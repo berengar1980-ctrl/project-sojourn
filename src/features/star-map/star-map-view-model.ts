@@ -55,6 +55,7 @@ export interface NpcShipMapView {
   readonly hardpoints: ShipHardpoints;
   readonly isSelected?: boolean;
   readonly isPursuitTarget?: boolean;
+  readonly isInspectionTarget?: boolean;
 }
 
 export interface PlayerShipMapView {

@@ -73,7 +73,7 @@ assert(
 );
 assert(
   miningCombatAction.includes('defenderHeadingRadians: target.headingRadians') &&
-    miningCombatAction.includes('defenderVelocity: {'),
+    miningCombatAction.includes('defenderVelocity: patrolCombatTarget(context, id)?.velocity ?? {'),
   'mining combat also inherits the target ship motion'
 );
 assert(
@@ -223,9 +223,6 @@ const { duelCombatant } = loadStandaloneTypeScriptModule(
   root,
   'src/ui/start/duel-combatant-setup.ts'
 );
-const duelPlayer = duelCombatant(
-  0,
-  { shipId: hull.id, weapons: [], mines: ['mine-ion-1'], crewId: '' },
-  hull
-);
-assert.deepEqual(duelPlayer.mines, player.mines, 'duel and campaign use identical ammunition per slot');
+const mineDraft = { shipId: hull.id, weapons: [], mines: ['mine-ion-1'], crewId: '' };
+const duelPlayer = duelCombatant(0, mineDraft, hull);
+assert.deepEqual(duelPlayer.mines, player.mines);

@@ -158,3 +158,166 @@ body:has(.star-map-shell) .operations-launch,
 body:has(.port-shell) .operations-launch {
   display: block;
 }
+
+/* Shared career register and launchers in the existing scene navigation. */
+.star-map-shell .star-map-menu__toolbar .operations-launch {
+  position: static;
+  display: grid;
+  padding: 3px;
+  font-size: inherit;
+}
+.port-shell .port-tabs .operations-launch {
+  position: static;
+  display: inline-block;
+  padding: 7px 12px;
+}
+.operations-career-launch {
+  top: 118px;
+}
+.career-register {
+  color: #c9dbe0;
+  font-family: 'Courier New', ui-monospace, monospace;
+}
+.career-heading {
+  border-bottom: 1px solid #344d56;
+  padding-bottom: 12px;
+}
+.career-heading small,
+.career-next small,
+.career-legend {
+  color: #8ca7b1;
+  letter-spacing: 0.06em;
+}
+.career-heading h3 {
+  margin: 4px 0;
+  color: #a4d5ba;
+  font-size: 22px;
+}
+.career-statistics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.career-statistics > span {
+  flex: 1 1 180px;
+  padding: 8px;
+  border: 1px solid #31464f;
+  background: #0c171e;
+  font-size: 12px;
+}
+.career-statistics b {
+  display: block;
+  color: #afd6c0;
+  font-size: 16px;
+}
+.career-statistics progress {
+  display: block;
+  max-width: 100%;
+  accent-color: #80ae91;
+}
+.career-next {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid #716342;
+  background: #1d211c;
+}
+.career-next strong {
+  color: #e0c58d;
+}
+.career-next p,
+.career-confidential p {
+  margin: 0;
+}
+.career-stages {
+  display: grid;
+  gap: 6px;
+}
+.career-stage {
+  border: 1px solid #34454e;
+  border-left: 3px solid #586b77;
+  background: #0b171e;
+}
+.career-stage--available {
+  border-left-color: #78ae91;
+}
+.career-stage--partial {
+  border-left-color: #ba9b5b;
+}
+.career-stage summary {
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  cursor: pointer;
+}
+.career-stage summary small,
+.career-stage summary strong {
+  display: block;
+}
+.career-stage summary small {
+  color: #9badb4;
+  font-size: 12px;
+}
+.career-index,
+.career-readiness {
+  color: #879ca6;
+  font-size: 11px;
+}
+.career-stage--available .career-readiness {
+  color: #9fd0af;
+}
+.career-stage--partial .career-readiness {
+  color: #d3b77b;
+}
+.career-stage-detail {
+  padding: 0 12px 8px 53px;
+}
+.career-stage-detail p {
+  margin: 4px 0;
+  color: #a2b3bb;
+}
+.career-confidential {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px dashed #665645;
+  color: #baaa95;
+}
+@media (max-width: 600px) {
+  .career-stage summary {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .career-readiness {
+    grid-column: 2;
+  }
+  .career-stage-detail {
+    padding-left: 46px;
+  }
+}
+
+.career-lock {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+.career-stage--locked {
+  border-left-color: #586b77;
+  background: #10191f;
+}
+.career-stage--locked summary strong,
+.career-stage--locked .career-readiness {
+  color: #95a5ad;
+}
+.career-stage--unlocked .career-readiness {
+  color: #9fd0af;
+}
+.operations-dialog nav button:disabled {
+  opacity: 0.65;
+  color: #9badb4;
+  border-color: #3a4b53;
+  background: #111d25;
+}

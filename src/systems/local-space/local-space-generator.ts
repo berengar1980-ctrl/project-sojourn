@@ -163,7 +163,7 @@ export function generateMiningSpace(
   sourceLocationId: string,
   seed: number,
   resourceIds?: readonly string[],
-  density: 'sparse' | 'standard' = 'standard'
+  density: 'sparse' | 'standard' | 'empty' = 'standard'
 ): LocalSpaceInstance {
   const width = COMBAT_MAP_WIDTH;
   const height = COMBAT_MAP_HEIGHT;
@@ -175,10 +175,13 @@ export function generateMiningSpace(
     seed,
     width,
     height,
-    asteroids: [
-      ...createResourceAsteroids(seed, random, width, height, resourceIds, density),
-      ...createDebris(seed, random, width, height, density),
-    ],
+    asteroids:
+      density === 'empty'
+        ? []
+        : [
+            ...createResourceAsteroids(seed, random, width, height, resourceIds, density),
+            ...createDebris(seed, random, width, height, density),
+          ],
     chunks: [],
     ship: {
       position: seededLocalGate(width, height, seed),

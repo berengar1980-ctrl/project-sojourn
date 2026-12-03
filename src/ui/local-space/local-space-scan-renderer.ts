@@ -11,7 +11,7 @@ export function drawLocalShortRangeScan(
   timeSeconds: number
 ): void {
   const progress = model.shortRangeScanProgress;
-  const target = model.scanTarget;
+  const target = model.scanContact ?? model.scanTarget;
   if (progress === null || !target) return;
   drawTargetDetailScanAtWorld(
     context,
@@ -33,6 +33,16 @@ export function drawLocalLongRangeScan(
   height: number,
   timeSeconds: number
 ): void {
+  if (model.radioOrder) {
+    drawWideAreaScan(
+      context,
+      camera.worldToScreen(model.ship.position, width, height),
+      model.radioOrder.progress,
+      timeSeconds,
+      width,
+      height
+    );
+  }
   const progress = model.longRangeScanProgress;
   if (progress === null) return;
   drawWideAreaScan(

@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const shipsDir = path.resolve(__dirname, '../../src/data/ships');
 const files = fs.readdirSync(shipsDir).filter((name) => name.endsWith('.hardpoints.json'));
-assert.equal(files.length, 36);
+assert.equal(files.length, 37);
 
 for (const file of files) {
   const ship = JSON.parse(fs.readFileSync(path.join(shipsDir, file), 'utf8'));
@@ -32,4 +32,4 @@ for (const file of files) {
     assert(mount.y >= 0 && mount.y <= ship.sourceHeight, file + ': mount y');
   });
 }
-console.log('PASS 36 ships have six slots with dual front, two broadside and two universal mounts');
+console.log('PASS 37 ships have six slots with dual front, two broadside and two universal mounts');

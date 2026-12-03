@@ -2,6 +2,11 @@ import type { LocalAsteroid, LocalSpaceInstance } from '../../core/local-space-t
 import type { WorldPoint } from '../../core/world-types';
 import type { ShipFlightPerformance } from '../../core/ship-flight-physics';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
+import {
+  advanceScanMeasurement,
+  FIELD_SCAN_SECONDS,
+  scanMeasurementProgress,
+} from '../scanning/scanner-service';
 import { runLongRangeAsteroidScan } from './local-space-scanning';
 import {
   updateIdleStationKeeping,
@@ -21,11 +26,11 @@ export class LocalSpaceScanClock {
   ) {}
 
   longProgress(): number | null {
-    return this.longParameters ? Math.min(1, this.longElapsed / 5) : null;
+    return this.longParameters ? scanMeasurementProgress(this.longElapsed) : null;
   }
 
   shortProgress(scanning: boolean): number | null {
-    return scanning ? Math.min(1, this.shortElapsed / 5) : null;
+    return scanning ? scanMeasurementProgress(this.shortElapsed) : null;
   }
 
   beginLong(sensorModifier: number, crewSkill: number): void {
@@ -36,8 +41,9 @@ export class LocalSpaceScanClock {
 
   advanceLong(seconds: number): void {
     if (!this.longParameters) return;
-    this.longElapsed += seconds;
-    if (this.longElapsed < 5) return;
+    const measurement = advanceScanMeasurement(this.longElapsed, seconds);
+    this.longElapsed = measurement.elapsed;
+    if (!measurement.complete) return;
     runLongRangeAsteroidScan(
       this.instance,
       this.longParameters.sensorModifier,
@@ -49,6 +55,24 @@ export class LocalSpaceScanClock {
 
   resetShort(): void {
     this.shortElapsed = 0;
+  }
+
+  /** One short-range measurement clock for stationary and moving scan targets. */
+  advanceShortTime(seconds: number, inRange = true): boolean {
+    if (!inRange) {
+      this.resetShort();
+      return false;
+    }
+    const measurement = advanceScanMeasurement(
+      this.shortElapsed,
+      Math.max(0, seconds),
+      FIELD_SCAN_SECONDS,
+      1e-8
+    );
+    this.shortElapsed = measurement.elapsed;
+    if (!measurement.complete) return false;
+    this.shortElapsed = FIELD_SCAN_SECONDS;
+    return true;
   }
 
   keepStation(seconds: number, idle: IdleStationKeepingState, station: WorldPoint): void {
@@ -69,17 +93,9 @@ export class LocalSpaceScanClock {
     idle: IdleStationKeepingState,
     station: WorldPoint
   ): boolean {
-    this.shortElapsed += seconds;
-    updateIdleStationKeeping(
-      idle,
-      this.instance.ship,
-      station,
-      this.instance.seed,
-      seconds,
-      this.performance,
-      shipFlightBounds(this.instance.width, this.instance.height)
-    );
-    if (this.shortElapsed < 5) return false;
+    const complete = this.advanceShortTime(seconds);
+    this.keepStation(seconds, idle, station);
+    if (!complete) return false;
     asteroid.scanLevel = 'analyzed';
     for (const deposit of asteroid.deposits) deposit.identified = true;
     return true;

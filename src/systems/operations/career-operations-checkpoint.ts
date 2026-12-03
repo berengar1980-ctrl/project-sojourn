@@ -50,6 +50,9 @@ export interface CareerPatrolCheckpoint {
   readonly completed: number;
   readonly day: number;
   readonly assignments: readonly PatrolAssignment[];
+  readonly inspectionTargetId?: string | null;
+  readonly inspections?: number;
+  readonly inspectedDay?: Readonly<Record<string, number>>;
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -159,6 +162,20 @@ function validPatrolAssignment(
     : npcs.some((npc) => npc.id === value.targetId && npc.pirate);
 }
 
+function validPatrolInspectionFields(saved: Record<string, unknown>): boolean {
+  const target = saved.inspectionTargetId;
+  return (
+    (target === undefined ||
+      target === null ||
+      (typeof target === 'string' && target.length > 0)) &&
+    (saved.inspections === undefined || count(saved.inspections)) &&
+    (saved.inspectedDay === undefined ||
+      (record(saved.inspectedDay) &&
+        Object.keys(saved.inspectedDay).length <= 10000 &&
+        Object.values(saved.inspectedDay).every(count)))
+  );
+}
+
 export function stageCareerPatrol(
   candidate: unknown,
   world: WorldMap,
@@ -176,7 +193,8 @@ export function stageCareerPatrol(
     (saved.reputation as number) < -100 ||
     (saved.reputation as number) > 100 ||
     !Array.isArray(saved.assignments) ||
-    saved.assignments.length > 10000
+    saved.assignments.length > 10000 ||
+    !validPatrolInspectionFields(saved)
   ) {
     throw new Error('Invalid patrol career checkpoint');
   }

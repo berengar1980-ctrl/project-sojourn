@@ -15,6 +15,10 @@ import {
 } from './local-space-panel-controls';
 
 function miningStatus(model: LocalSpaceViewModel): string {
+  if (model.radioOrder) return model.radioOrder.message;
+  if (model.contactInspection?.approaching) return 'ANFLUG FÜR NAHBEREICHSSCAN';
+  if (model.contactInspection?.result) return model.contactInspection.result;
+  if (model.contactInspection?.departed) return 'KONTROLLZIEL HAT DAS EINSATZGEBIET VERLASSEN';
   if (model.miningEvent) return 'MINING PAUSIERT · ENTSCHEIDUNG ERFORDERLICH';
   if (model.miningRecoverySeconds > 0) {
     return 'MINING-SYSTEME NEUSTART · ' + Math.ceil(model.miningRecoverySeconds) + ' s';
@@ -189,6 +193,38 @@ function showEmptyMiningSelection(
   mineButton.hidden = true;
 }
 
+function renderContactInspection(context: LocalOverlayContext, selectedId: string): void {
+  const { model, controls } = context;
+  const { stopButton, warningButton, shortScanButton, attackButton, meta, oreBar } = controls;
+  const inspection = model.contactInspection;
+  const target = inspection?.targetId === selectedId ? inspection : null;
+  const stage = target?.stage;
+  stopButton.hidden = stage !== 'approaching';
+  stopButton.disabled = stage !== 'approaching';
+  stopButton.title = 'Anhaltebefehl · Funkreichweite ' + (target?.stopRange ?? 0) + ' m';
+  warningButton.hidden = stage !== 'refused';
+  warningButton.disabled = stage !== 'refused';
+  shortScanButton.hidden = stage !== 'stopped';
+  shortScanButton.disabled = !target || target.active || !model.scanAvailable;
+  attackButton.hidden = Boolean(inspection);
+  if (!target) return;
+  const labels = {
+    approaching: target.stopInRange
+      ? 'KONTROLLZIEL · ANHALTEBEFEHL ERTEILEN'
+      : 'KONTROLLZIEL · AUTOMATISCHER ANFLUG BEI ANHALTEBEFEHL',
+    'stop-approach': 'ABFANGKURS · ANHALTEBEFEHL IN FUNKREICHWEITE',
+    refused: 'ANHALTEBEFEHL IGNORIERT · WARNSCHUSS',
+    warning: 'WARNSCHUSS · ANFLUG / REAKTION ABWARTEN',
+    resisting: 'WARNUNG IGNORIERT · ANGRIFF FREIGEGEBEN',
+    stopping: 'ZIEL BREMST AB',
+    stopped: target.approaching ? 'ANFLUG FÜR NAHBEREICHSSCAN' : 'ZIEL STEHT · NAHBEREICHSSCAN',
+    combat: 'GEFECHT',
+    released: 'KONTROLLE ABGESCHLOSSEN',
+  };
+  if (!model.combat) meta.textContent = target.result ?? labels[target.stage];
+  oreBar.style.width = Math.round((model.shortRangeScanProgress ?? 0) * 100) + '%';
+}
+
 function renderLocalSelection(
   context: LocalOverlayContext,
   eventActive: boolean,
@@ -198,6 +234,8 @@ function renderLocalSelection(
   const { card, name, meta, oreBar, mineButton, shortScanButton, attackButton } = controls;
   const selectedNpc = model.npcShips.find((npc) => npc.isSelected);
   const selected = model.selectedAsteroid;
+  controls.stopButton.hidden = true;
+  controls.warningButton.hidden = true;
   if (selectedNpc) {
     const kind = card.querySelector<HTMLElement>('.local-selection-kind');
     if (kind) kind.textContent = 'SCHIFF';
@@ -212,9 +250,8 @@ function renderLocalSelection(
           ? 'GEFECHT · NEUES ZIEL MIT ANGREIFEN BESTÄTIGEN'
           : 'SCHIFF · ' + selectedNpc.phase.toUpperCase();
     oreBar.style.width = '100%';
-    shortScanButton.hidden = true;
+    renderContactInspection(context, selectedNpc.id);
     mineButton.hidden = true;
-    attackButton.hidden = false;
     miningResourceSelector.update(model, true, false);
     return;
   }
@@ -284,7 +321,7 @@ export function updateLocalOverlay(context: LocalOverlayContext): void {
   miningEventPanel.update(model.miningEvent, model.miningRecoverySeconds);
   canvas.classList.toggle('is-locked', eventActive);
   card.hidden = false;
-  cancelButton.hidden = !miningActive;
+  cancelButton.hidden = !miningActive && !model.contactInspection?.active;
   cancelButton.disabled = eventActive;
   updateLocalExitButton(backButton, model, eventActive);
   renderCargo(model, cargoTotal, cargoList);
@@ -307,6 +344,9 @@ export function updateLocalOverlay(context: LocalOverlayContext): void {
     controls.card,
     combatTactics,
     model.combat !== null,
-    model.npcShips.some((npc) => npc.isSelected)
+    (!model.contactInspection ||
+      model.contactInspection.stage === 'resisting' ||
+      model.combat !== null) &&
+      model.npcShips.some((npc) => npc.isSelected)
   );
 }

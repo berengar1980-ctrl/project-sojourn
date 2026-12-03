@@ -14,7 +14,7 @@ import type {
   MiningPhase,
 } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
-import type { SalvageWreck } from '../../core/salvage-types';
+import type { SalvageField, SalvageWreck } from '../../core/salvage-types';
 import { miningResourceById } from '../../data/resources/mining-resources';
 
 export interface LocalAsteroidDepositView {
@@ -57,6 +57,7 @@ export interface LocalCargoResourceView {
 }
 
 export interface LocalNpcShipView extends Partial<ManeuveringShipControls> {
+  readonly shieldImpacts?: readonly ShieldImpactEffect[];
   readonly pirateMark?: 'broken-spear' | 'black-tide';
   readonly id: string;
   readonly name: string;
@@ -94,6 +95,32 @@ export interface LocalShipView extends Partial<ManeuveringShipControls> {
 }
 
 export interface LocalSpaceViewModel {
+  readonly salvageScenery?: SalvageField;
+  readonly radioOrder?: { readonly progress: number; readonly message: string };
+  readonly scanContact?: {
+    readonly position: WorldPoint;
+    readonly radius: number;
+  };
+  readonly contactInspection?: {
+    readonly targetId: string;
+    readonly inRange: boolean;
+    readonly active: boolean;
+    readonly approaching: boolean;
+    readonly stopInRange: boolean;
+    readonly stopRange: number;
+    readonly result: string | null;
+    readonly departed: boolean;
+    readonly stage:
+      | 'approaching'
+      | 'stop-approach'
+      | 'refused'
+      | 'warning'
+      | 'resisting'
+      | 'stopping'
+      | 'stopped'
+      | 'combat'
+      | 'released';
+  };
   readonly selectedAsteroidClaimOwner?: string | null;
   readonly securityDrone?: {
     readonly position: WorldPoint;
