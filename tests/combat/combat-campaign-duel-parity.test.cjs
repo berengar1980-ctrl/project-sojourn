@@ -215,7 +215,14 @@ assert.equal(player.tractorRangeMeters, profile.tractorRangeMeters);
 assert.deepEqual(player.power, profile.power);
 assert.equal(
   player.mines.length,
-  3,
+  2,
   'installed campaign mine rack is not lost by runtime filtering'
 );
 assert(player.mines.every((mine) => mine.id === 'mine-ion-1'));
+const { duelCombatant } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/start/duel-combatant-setup.ts'
+);
+const mineDraft = { shipId: hull.id, weapons: [], mines: ['mine-ion-1'], crewId: '' };
+const duelPlayer = duelCombatant(0, mineDraft, hull);
+assert.deepEqual(duelPlayer.mines, player.mines);

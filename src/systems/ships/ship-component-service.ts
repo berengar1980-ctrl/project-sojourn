@@ -118,8 +118,8 @@ function performanceFields(
       ? {
           mine: {
             ...base.mine,
-            shieldDamage: boost(base.mine.shieldDamage),
-            hullDamage: boost(base.mine.hullDamage),
+            shieldDamage: Math.round(base.mine.shieldDamage * (100 + pct)) / 100,
+            hullDamage: Math.round(base.mine.hullDamage * (100 + pct)) / 100,
           },
         }
       : {}),

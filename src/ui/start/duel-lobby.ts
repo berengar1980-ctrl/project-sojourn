@@ -20,6 +20,7 @@ import { createGameAudioService } from '../../systems/audio/game-audio-service';
 import { createSettingsMenu } from '../settings/settings-menu';
 
 import { SHIP_MINE_CATALOG } from '../../data/combat/ship-mines';
+import { MINES_PER_SLOT } from '../../systems/combat/combat-loadout-mounts';
 import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
 import { createFleetNativeCombatPanel } from '../combat/fleet-native-combat-panel';
 import {
@@ -75,7 +76,7 @@ function mineSelectors(draft: DuelDraft, rerender: () => void): HTMLLabelElement
       draft.mines[index] = select.value;
       rerender();
     });
-    return createLabel('Minenplatz ' + (index + 1), select);
+    return createLabel('Minenplatz ' + (index + 1) + ' (' + MINES_PER_SLOT + ' Minen)', select);
   });
 }
 

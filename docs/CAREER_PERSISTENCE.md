@@ -1188,3 +1188,20 @@ Die erste Abflugroute des Kontrollziels wird mit dem vorhandenen Routenworker vo
 Der lokale Patrouillencontroller wurde in Feldinitialisierung und Einsatzsteuerung
 aufgeteilt. Beide Module verwenden denselben flüchtigen Kontaktzustand;
 Save-Schema, Zustandsautorität und Gameplay bleiben unverändert.
+
+## Einheitliche Minenbestückung und Schadenswerte (PR #425)
+
+Installierte Minenmodule behalten ihre bestehenden IDs und ihre bisherigen
+Loadout-Slots. Neue Kampfaufbauten leiten zwei Minen je belegtem Slot aus
+dem vorhandenen Loadout ab, identisch für Spieler, NPCs und PvP. Der laufende
+Combat-Checkpoint bleibt Eigentümer von Minenvorrat, ausgelegten Minen und
+Cooldowns; beim Restore wird bereits verbrauchte Munition nicht aufgefüllt.
+
+Die Minendefinitionen verwenden die bisherigen nativen Kampfschadenswerte
+als kanonische Werte. Historische Combat-Snapshots mit den optionalen
+`combatShieldDamage`- und `combatHullDamage`-Feldern bleiben durch die
+bestehende Fallback-Auflösung kompatibel. Leistungsboni neu aufgelöster
+Module wirken auf den kanonischen Schaden. Keine neuen persistierten Felder,
+kein neuer Save-Owner, keine Änderung der Save-Version. Die bestehenden
+Career- und Combat-Regressionen sowie die neue Minenparitätsprüfung sind
+Bestandteil des Quality Gates.

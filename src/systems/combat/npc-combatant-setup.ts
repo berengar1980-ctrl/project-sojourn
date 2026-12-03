@@ -1,8 +1,12 @@
 import { DRONE_SHIELD_RADIUS_METERS, isSecurityDrone } from '../../core/security-drone';
-import { combatEquippedWeapons, combatWeaponMounts } from './combat-loadout-mounts';
+import {
+  combatEquippedMines,
+  combatEquippedWeapons,
+  combatWeaponMounts,
+} from './combat-loadout-mounts';
 import type { SectorNpcState } from '../../core/npc-types';
 
-import { getShipComponent, getShipDefinition, resolveShipCombatProfile } from '../ships';
+import { getShipDefinition, resolveShipCombatProfile } from '../ships';
 
 import { npcDefenseReaction } from '../npcs/npc-combat-ai';
 import { civilianCombatOpening, civilianCombatRole } from './combat-civilian-policy';
@@ -49,10 +53,7 @@ export function npcCombatant(npc: SectorNpcState): StrategicCombatantSetup | nul
   const drone = isSecurityDrone(npc.id);
   const armor = drone && profile.armor ? radialDroneArmor(profile.armor) : profile.armor;
   const equippedWeapons = combatEquippedWeapons(ship, installed.weapon ?? []);
-  const mines = (installed.mine ?? []).flatMap((id) => {
-    const component = getShipComponent('mine', id);
-    return component?.mine ? [component.mine, component.mine, component.mine] : [];
-  });
+  const mines = combatEquippedMines(installed.mine ?? []);
 
   return {
     id: npc.id,
