@@ -225,8 +225,13 @@ for (const origin of ['local-space', 'salvage-space']) {
     test.resolve();
     simulatedMilliseconds += 2201;
     test.resolve();
-    test.dismiss();
-    assert.deepEqual(test.calls.at(-1), ['fleet-menu']);
+    if (playerHull > 0) {
+      assert.equal(test.context.state.combatResultPending, false);
+      assert(!test.calls.some(([name]) => ['summary', 'fleet-menu'].includes(name)));
+    } else {
+      test.dismiss();
+      assert.deepEqual(test.calls.at(-1), ['fleet-menu']);
+    }
     assert(!test.calls.some(([name]) => name === 'starMap'));
   }
   const test = scenario(origin, true);

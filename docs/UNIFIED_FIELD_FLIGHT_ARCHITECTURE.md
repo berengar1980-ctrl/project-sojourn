@@ -2376,7 +2376,6 @@ aus dem grünen CI-Lauf 46866610800, nicht aus geschätzten Werten.
 Report-Bypass im Helper und temporärer Workflow-Diagnoseblock entfernt.
 Keine Produktionscodeänderung. Neuer strikter CI-Lauf vor Merge zwingend.
 
-
 ### PR #424 – Scan- und Kontaktmigration, 03.12.2026
 
 Stand 311ae42: Quality 47184546597 und Diagnostics 47184546530 melden

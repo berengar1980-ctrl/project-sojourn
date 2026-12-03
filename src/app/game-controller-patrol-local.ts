@@ -183,7 +183,10 @@ export function orderPatrolStop(c: ControllerRuntimeContext): void {
   advanceStopApproach(c, contact, 0);
 }
 
-async function planStopApproach(c: ControllerRuntimeContext, contact: PatrolContact): Promise<void> {
+async function planStopApproach(
+  c: ControllerRuntimeContext,
+  contact: PatrolContact
+): Promise<void> {
   const space = c.state.localSpace;
   if (!space) return;
   contact.stopPlanning = true;
@@ -277,6 +280,17 @@ function advanceContact(c: ControllerRuntimeContext, contact: PatrolContact, dt:
   );
 }
 
+function retirePatrolContact(c: ControllerRuntimeContext, contact: PatrolContact): void {
+  contact.departed = true;
+  if (contact.stage === 'stop-approach' || contact.stage === 'warning')
+    c.state.localSpace?.cancelNavigation();
+  cancelPatrolLocalScan(c);
+  if (!contact.result) {
+    c.economy.patrol.cancelInspection();
+    c.systemLog.write('PATROUILLE > KONTROLLZIEL ENTWISCHT');
+  }
+}
+
 export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): void {
   const contact = contacts.get(c);
   const space = c.state.localSpace;
@@ -313,14 +327,7 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
   )?.();
   contact.npc.hullHp = contact.systems.snapshot().hull.currentHp;
   if (arrived || contact.npc.hullHp <= 0 || contact.npc.retiredUntilDay !== undefined) {
-    contact.departed = true;
-    if (contact.stage === 'stop-approach' || contact.stage === 'warning')
-      space.cancelNavigation();
-    cancelPatrolLocalScan(c);
-    if (!contact.result) {
-      c.economy.patrol.cancelInspection();
-      c.systemLog.write('PATROUILLE > KONTROLLZIEL ENTWISCHT');
-    }
+    retirePatrolContact(c, contact);
     return;
   }
   advanceStopApproach(c, contact, dt);

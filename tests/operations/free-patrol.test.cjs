@@ -118,8 +118,10 @@ console.log('PASS standard local gate, shared NPC routing and shared short-range
 // Exercise the real patrol controller without requiring DOM or a route worker.
 const contactMap = new WeakMap();
 const requestedRoutes = [];
-const { orderPatrolStop, tickPatrolLocal, cancelPatrolApproach } =
-  loadStandaloneTypeScriptModule(root, 'src/app/game-controller-patrol-local.ts', {
+const { orderPatrolStop, tickPatrolLocal, cancelPatrolApproach } = loadStandaloneTypeScriptModule(
+  root,
+  'src/app/game-controller-patrol-local.ts',
+  {
     'src/app/game-controller-patrol-field.ts': { contacts: contactMap },
     'src/app/game-controller-field-approach.ts': {
       async startFieldApproach(space, center, range, current) {
@@ -128,7 +130,8 @@ const { orderPatrolStop, tickPatrolLocal, cancelPatrolApproach } =
         return 'started';
       },
     },
-  });
+  }
+);
 const local = generateMiningSpace('patrol-order-test', 4217, undefined, 'empty');
 local.ship.position = { x: 200, y: 200 };
 const { getPlayerShipDefinition } = load('src/systems/ships/ship-registry.ts');
@@ -136,7 +139,7 @@ const { createLocalSpaceShipSystems } = load('src/systems/local-space/local-spac
 const definition = getPlayerShipDefinition('patrol-60m-player-03');
 const targetPose = createLocalNpcPhysicalPose({ x: 2500, y: 200 }, Math.PI, 100);
 const contact = {
-  npc: { id: 'target', name: 'Target', smuggler: false, hullHp: 100 },
+  npc: { id: 'target', name: 'Target', smuggler: false, hullHp: 100, cargo: {} },
   definition,
   systems: createLocalSpaceShipSystems(undefined, definition.sprite.hardpoints),
   pose: targetPose,

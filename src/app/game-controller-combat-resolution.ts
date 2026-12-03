@@ -222,6 +222,16 @@ export function resolveControllerCombat(
     state.combatReengageSeconds = 0;
     return;
   }
+  presentCombatResult(context, snapshot, scenes);
+}
+
+
+function presentCombatResult(
+  context: ControllerRuntimeContext,
+  snapshot: StrategicCombatSnapshot,
+  scenes: CombatReturnScenes
+): void {
+  const { state } = context;
   state.combatResultPending = true;
   showCampaignCombatSummary(context.root, snapshot, () => {
     // Resolve the previous encounter before any further simulation frame.
