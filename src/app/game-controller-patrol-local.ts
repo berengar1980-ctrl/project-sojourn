@@ -298,7 +298,17 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
 
 export function markPatrolCombatStarted(c: ControllerRuntimeContext, id: string): void {
   const contact = contacts.get(c);
-  if (contact?.npc.id === id) contact.stage = 'combat';
+  if (contact?.npc.id !== id) return;
+  contact.stage = 'combat';
+  const combat = c.engagements.activePlayerCombat();
+  const frame = combat?.getSnapshot();
+  if (!frame) return;
+  const side = frame.defender.id === id ? 'defender' : 'attacker';
+  const actor = combat?.getParallelActor?.(side);
+  if (actor?.setup.id !== id) return;
+  const condition = contact.systems.snapshot();
+  actor.shieldHp = Math.min(actor.shieldMaxHp, condition.shield.currentHp);
+  actor.hullHp = Math.min(actor.hullMaxHp, condition.hull.currentHp);
 }
 
 export function resolvePatrolCombat(

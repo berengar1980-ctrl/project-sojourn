@@ -186,17 +186,15 @@ function fireRuntimeWeapon(
   source: MutableCombatant,
   target: MutableCombatant,
   weapon: ShipComponentDefinition,
-  weaponIndex: number,
-  intentionalMiss = false
+  weaponIndex: number
 ): string {
   if (!weapon.weapon || distance(source.position, target.position) > weapon.weapon.rangeMeters) {
     return '';
   }
   const hitChance = clamp(source.setup.hitChance - target.setup.dodgeChance, 0.2, 0.98);
-  const critical =
-    !intentionalMiss && runtime.random() < clamp(source.setup.criticalChance, 0, 0.5);
+  const critical = runtime.random() < clamp(source.setup.criticalChance, 0, 0.5);
   const kind = weaponKind(weapon.weapon.family);
-  const hit = !intentionalMiss && runtime.random() <= hitChance;
+  const hit = runtime.random() <= hitChance;
   if (kind === 'laser' || kind === 'rail') {
     return fireRuntimeInstantWeapon(
       runtime,

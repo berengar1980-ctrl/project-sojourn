@@ -24,7 +24,7 @@ import {
   syncSalvageCombatState,
 } from './salvage-local-motion';
 import { resolveSalvageShieldContact } from './salvage-shield-contact';
-import { advanceScanMeasurement } from '../scanning/scanner-service';
+import { scanMeasurementComplete } from '../scanning/scanner-service';
 import { advanceSalvageLongRangeScan } from './salvage-field-scan';
 import {
   INSPECTION_SECONDS,
@@ -423,9 +423,8 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     const target = findSalvageWreck(this.options.field, this.workTargetId);
     if (!target) return this.finishIdle();
     if (!salvageWorkInRange(this.ship.position, target)) return;
-    const measurement = advanceScanMeasurement(this.elapsed, deltaSeconds, INSPECTION_SECONDS);
-    this.elapsed = measurement.elapsed;
-    if (!measurement.complete) return;
+    this.elapsed += deltaSeconds;
+    if (!scanMeasurementComplete(this.elapsed, INSPECTION_SECONDS)) return;
     const wreck = this.salvage.inspectWreck(target.id);
     if (wreck) this.events.inspect(wreck);
     this.finishIdle();
@@ -438,13 +437,8 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.beginApproach(target, 'diagnose');
       return;
     }
-    const measurement = advanceScanMeasurement(
-      this.elapsed,
-      deltaSeconds,
-      DISTRESS_DIAGNOSIS_SECONDS
-    );
-    this.elapsed = measurement.elapsed;
-    if (!measurement.complete) return;
+    this.elapsed += deltaSeconds;
+    if (!scanMeasurementComplete(this.elapsed, DISTRESS_DIAGNOSIS_SECONDS)) return;
     this.diagnosisSerial += 1;
     this.finishIdle();
   }

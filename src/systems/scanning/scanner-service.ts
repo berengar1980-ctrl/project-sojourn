@@ -26,12 +26,17 @@ export function advanceScanMeasurement(
   tolerance = 0
 ): { readonly elapsed: number; readonly complete: boolean } {
   const next = elapsed + seconds;
-  return { elapsed: next, complete: !(next < duration - tolerance) };
+  return { elapsed: next, complete: scanMeasurementComplete(next, duration, tolerance) };
 }
 
-export function scanMeasurementProgress(
+export function scanMeasurementComplete(
   elapsed: number,
-  duration = FIELD_SCAN_SECONDS
-): number {
+  duration = FIELD_SCAN_SECONDS,
+  tolerance = 0
+): boolean {
+  return !(elapsed < duration - tolerance);
+}
+
+export function scanMeasurementProgress(elapsed: number, duration = FIELD_SCAN_SECONDS): number {
   return Math.min(1, elapsed / duration);
 }
