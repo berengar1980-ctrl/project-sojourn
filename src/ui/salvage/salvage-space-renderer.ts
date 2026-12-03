@@ -178,8 +178,16 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       cameraZoom: this.camera.getZoom(),
       timeSeconds,
     });
-    drawSalvageFieldFragments(this.context, this.camera, this.model.sections, this.model.debris,
-      width, height, timeSeconds, new Set((this.model.combat?.thrownAsteroids ?? []).map(rock => rock.asteroidId)));
+    drawSalvageFieldFragments(
+      this.context,
+      this.camera,
+      this.model.sections,
+      this.model.debris,
+      width,
+      height,
+      timeSeconds,
+      new Set((this.model.combat?.thrownAsteroids ?? []).map((rock) => rock.asteroidId))
+    );
     const hitAreas: WreckHitArea[] = [];
     for (const wreck of this.model.wrecks) {
       if (this.model.distressTow && wreck.id.startsWith('event-wreck-')) continue;

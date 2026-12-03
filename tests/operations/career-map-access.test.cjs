@@ -25,10 +25,13 @@ for (const careerLevel of [1, 2, 3, 4]) {
   assert.equal(salvageOfferVisible(access, { ...distress, playerAccepted: true }), true);
 }
 assert.equal(
-  salvageOfferVisible({ shipRole: 'freighter', careerLevel: 7 }, {
-    type: 'special-wreck',
-    playerAccepted: false,
-  }),
+  salvageOfferVisible(
+    { shipRole: 'freighter', careerLevel: 7 },
+    {
+      type: 'special-wreck',
+      playerAccepted: false,
+    }
+  ),
   false
 );
 console.log('PASS career access: locked map offers stay hidden; accepted rescue remains visible');

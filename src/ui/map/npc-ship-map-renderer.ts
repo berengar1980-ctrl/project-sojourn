@@ -305,10 +305,10 @@ export class NpcShipMapRenderer {
     this.context.strokeStyle = npc.isInspectionTarget
       ? '#80c8e8'
       : npc.isPursuitTarget
-      ? 'rgba(233, 102, 83, .95)'
-      : npc.combatMode
-        ? 'rgba(225, 142, 75, .82)'
-        : 'rgba(231, 193, 101, .84)';
+        ? 'rgba(233, 102, 83, .95)'
+        : npc.combatMode
+          ? 'rgba(225, 142, 75, .82)'
+          : 'rgba(231, 193, 101, .84)';
     this.context.lineWidth = npc.isPursuitTarget ? 2.2 : 1.5;
     this.context.beginPath();
     this.context.arc(x, y, Math.max(width, height) * 0.72 + 5, 0, Math.PI * 2);

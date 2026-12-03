@@ -76,7 +76,10 @@ const known = [
     combatMode: null,
   },
 ];
-const entries = controllerWorldEvents(economy, world, known, { shipRole: 'mining', careerLevel: 3 });
+const entries = controllerWorldEvents(economy, world, known, {
+  shipRole: 'mining',
+  careerLevel: 3,
+});
 assert.equal(entries.filter((event) => event.kind === 'blockade').length, 1);
 assert.equal(entries.find((event) => event.kind === 'mining').detail, '2 registrierte Abbaurechte');
 assert(entries.some((event) => event.kind === 'trade'));
@@ -86,7 +89,10 @@ const locked = controllerWorldEvents(economy, world, known, { shipRole: 'mining'
 assert(!locked.some((event) => event.kind === 'mining' || event.kind === 'salvage'));
 assert(locked.some((event) => event.kind === 'trade'));
 assert(locked.some((event) => event.id === 'patrol:assignment'));
-const salvage = controllerWorldEvents(economy, world, known, { shipRole: 'salvage', careerLevel: 2 });
+const salvage = controllerWorldEvents(economy, world, known, {
+  shipRole: 'salvage',
+  careerLevel: 2,
+});
 assert(salvage.some((event) => event.kind === 'salvage'));
 assert(!salvage.some((event) => event.kind === 'mining'));
 assert(entries.every((event) => !event.id.includes('secret')));

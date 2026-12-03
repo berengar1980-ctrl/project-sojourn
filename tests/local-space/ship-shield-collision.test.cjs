@@ -65,7 +65,10 @@ assert(hit.firstImpact && hit.secondImpact, 'real relative motion yields both sh
 assert(hit.firstImpact.kineticEnergy > 0);
 assert.equal(hit.firstImpact.impactSpeed, 110);
 assert.equal(hit.firstImpact.asteroidId, 'npc');
-const { createLocalSpaceShipSystems } = loadStandaloneTypeScriptModule(root, 'src/systems/local-space/local-space-ship-systems.ts');
+const { createLocalSpaceShipSystems } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/local-space-ship-systems.ts'
+);
 const systems = createLocalSpaceShipSystems(undefined, miner.sprite.hardpoints);
 const before = systems.snapshot().shield.currentHp;
 systems.applyCollision(hit.firstImpact);

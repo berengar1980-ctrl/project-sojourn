@@ -340,7 +340,9 @@ function patrolStatistics(patrol: CareerRegisterModel['patrol']): string {
 function stageMarkup(s: CareerStage, index: number, level: number): string {
   const required = index + 1;
   const unlocked = level >= required && s.readiness !== 'planned';
-  const status = unlocked ? 'Freigeschaltet' : 'Gesperrt · Rang ' + String(required).padStart(2, '0');
+  const status = unlocked
+    ? 'Freigeschaltet'
+    : 'Gesperrt · Rang ' + String(required).padStart(2, '0');
   const link =
     s.tab && unlocked ? `<button type="button" data-tab="${s.tab}">Funktion öffnen</button>` : '';
   return `<details class="career-stage career-stage--${s.readiness} ${unlocked ? 'career-stage--unlocked' : 'career-stage--locked'}" ${index === level - 1 || index === level ? 'open' : ''}>

@@ -119,13 +119,17 @@ function activeOrdersMarkup(m: OperationsModel): string {
     );
   const inspectionId = m.patrol.inspectionTargetId;
   if (inspectionId) {
-    patrols.push(`<li>Kontrollauftrag · ${escape(m.names[inspectionId] ?? inspectionId)}${button('inspection-intercept', 'Abfangkurs aufnehmen', '', !m.starMap || !m.patrolShip)}</li>`);
+    patrols.push(
+      `<li>Kontrollauftrag · ${escape(m.names[inspectionId] ?? inspectionId)}${button('inspection-intercept', 'Abfangkurs aufnehmen', '', !m.starMap || !m.patrolShip)}</li>`
+    );
   }
   const freight = m.freight?.active;
   const cargo: string[] = [];
   if (freight) {
     const destination = escape(m.names[freight.targetId] ?? freight.targetId);
-    cargo.push(`<li>Frachtauftrag · ${freight.tons} t · Ziel: ${destination}${button('navigate', 'Kurs zum Ziel setzen', freight.targetId)}${button('freight-deliver', 'Fracht abliefern', '', !m.port || m.locationId !== freight.targetId || m.shipRole !== 'freighter')}</li>`);
+    cargo.push(
+      `<li>Frachtauftrag · ${freight.tons} t · Ziel: ${destination}${button('navigate', 'Kurs zum Ziel setzen', freight.targetId)}${button('freight-deliver', 'Fracht abliefern', '', !m.port || m.locationId !== freight.targetId || m.shipRole !== 'freighter')}</li>`
+    );
   }
   return `<h3>Laufende Verpflichtungen</h3><p>Auch nach einem Schiffswechsel sichtbar.</p>
     <ul>${[...blockades, ...patrols, ...cargo].join('') || '<li>Derzeit keine laufenden Aufträge.</li>'}</ul>`;
@@ -189,9 +193,15 @@ function updateBlockadeReason(
 }
 
 function operationsTabs(m: OperationsModel): [string, string][] {
-  const tabs: [string, string][] = [['active', 'Laufende Aufträge'], ['career', 'Karriere']];
+  const tabs: [string, string][] = [
+    ['active', 'Laufende Aufträge'],
+    ['career', 'Karriere'],
+  ];
   if (m.shipRole === 'freighter') {
-    tabs.push(['freight', 'Frachtaufträge (' + (m.freight?.offers.length ?? 0) + ')'], ['blockades', 'Blockaden']);
+    tabs.push(
+      ['freight', 'Frachtaufträge (' + (m.freight?.offers.length ?? 0) + ')'],
+      ['blockades', 'Blockaden']
+    );
   }
   if (m.shipRole === 'patrol') tabs.push(['patrol', 'Patrouille']);
   if (m.shipRole === 'mining' || m.shipRole === 'salvage')
