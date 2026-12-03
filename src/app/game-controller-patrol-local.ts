@@ -62,6 +62,10 @@ function contactDistance(c: ControllerRuntimeContext, contact: PatrolContact): n
     : Infinity;
 }
 
+function scanAlreadyActive(contact: PatrolContact): boolean {
+  return contact.scanning || contact.scanApproach || contact.scanPlanning;
+}
+
 /** One approach to the stopped contact using the same asynchronous point-route planner. */
 export async function startPatrolLocalScan(c: ControllerRuntimeContext): Promise<void> {
   const contact = contacts.get(c);
@@ -71,9 +75,7 @@ export async function startPatrolLocalScan(c: ControllerRuntimeContext): Promise
     !space ||
     contact.stage !== 'stopped' ||
     contact.result ||
-    contact.scanning ||
-    contact.scanApproach ||
-    contact.scanPlanning ||
+    scanAlreadyActive(contact) ||
     c.state.selectedNpcId !== contact.npc.id ||
     !space.getSnapshot().scanAvailable ||
     !c.economy.patrol.canInspect(contact.npc.id)
