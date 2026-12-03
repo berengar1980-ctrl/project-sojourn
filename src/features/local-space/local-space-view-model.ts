@@ -112,6 +112,7 @@ export interface LocalSpaceViewModel {
     readonly departed: boolean;
     readonly stage:
       | 'approaching'
+      | 'stop-approach'
       | 'refused'
       | 'warning'
       | 'resisting'

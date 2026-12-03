@@ -177,11 +177,54 @@ function selectedContact(c: ControllerRuntimeContext): PatrolContact | null {
 export function orderPatrolStop(c: ControllerRuntimeContext): void {
   const contact = selectedContact(c);
   if (contact?.stage !== 'approaching') return;
-  if (contactDistance(c, contact) > contact.stopRange) {
-    c.systemLog.write('FUNK > KONTROLLZIEL AUSSERHALB DER FUNKREICHWEITE');
+  contact.stage = 'stop-approach';
+  contact.stopRetry = 0;
+  c.systemLog.write('NAV > ABFANGKURS FÜR ANHALTEBEFEHL');
+  advanceStopApproach(c, contact, 0);
+}
+
+async function planStopApproach(c: ControllerRuntimeContext, contact: PatrolContact): Promise<void> {
+  const space = c.state.localSpace;
+  if (!space) return;
+  contact.stopPlanning = true;
+  try {
+    await startFieldApproach(
+      space,
+      contact.pose.position,
+      contact.stopRange * 0.6,
+      () =>
+        contacts.get(c) === contact &&
+        c.state.localSpace === space &&
+        contact.stage === 'stop-approach' &&
+        !contact.departed
+    );
+  } catch {
+    // The next simulation interval retries with the current target position.
+  } finally {
+    contact.stopPlanning = false;
+  }
+}
+
+function advanceStopApproach(c: ControllerRuntimeContext, contact: PatrolContact, dt: number): void {
+  if (contact.stage !== 'stop-approach') return;
+  const space = c.state.localSpace;
+  if (!space) return;
+  if (contactDistance(c, contact) <= contact.stopRange) {
+    space.cancelNavigation();
+    requestStop(c, contact, false);
     return;
   }
-  requestStop(c, contact, false);
+  contact.stopRetry = Math.max(0, (contact.stopRetry ?? 0) - dt);
+  if (contact.stopPlanning || contact.stopRetry > 0) return;
+  contact.stopRetry = 2;
+  void planStopApproach(c, contact);
+}
+
+export function cancelPatrolApproach(c: ControllerRuntimeContext): void {
+  const contact = contacts.get(c);
+  if (contact?.stage === 'stop-approach') contact.stage = 'approaching';
+  if (contact?.stage === 'warning' && !contact.warningFired) contact.stage = 'refused';
+  cancelPatrolLocalScan(c);
 }
 
 export function patrolCombatTarget(c: ControllerRuntimeContext, id: string) {
@@ -209,7 +252,6 @@ function advanceContact(c: ControllerRuntimeContext, contact: PatrolContact, dt:
     if (contact.stage === 'stopping' && contact.pose.speed <= 1) contact.stage = 'stopped';
     return false;
   }
-  if (contact.departurePlanning) return false;
   return moveFieldShip(
     contact.pose,
     contact.gate,
@@ -266,6 +308,8 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
   contact.npc.hullHp = contact.systems.snapshot().hull.currentHp;
   if (arrived || contact.npc.hullHp <= 0 || contact.npc.retiredUntilDay !== undefined) {
     contact.departed = true;
+    if (contact.stage === 'stop-approach' || contact.stage === 'warning')
+      space.cancelNavigation();
     cancelPatrolLocalScan(c);
     if (!contact.result) {
       c.economy.patrol.cancelInspection();
@@ -273,6 +317,7 @@ export function tickPatrolLocal(c: ControllerRuntimeContext, seconds: number): v
     }
     return;
   }
+  advanceStopApproach(c, contact, dt);
   advanceWarning(c, contact, dt, () => requestStop(c, contact, true));
   if (contact.scanApproach && !contact.scanPlanning && !space.getSnapshot().navigationTarget) {
     contact.scanApproach = false;

@@ -200,9 +200,10 @@ function renderContactInspection(context: LocalOverlayContext, selectedId: strin
   const target = inspection?.targetId === selectedId ? inspection : null;
   const stage = target?.stage;
   stopButton.hidden = stage !== 'approaching';
-  stopButton.disabled = !target?.stopInRange;
+  stopButton.disabled = stage !== 'approaching';
   stopButton.title = 'Anhaltebefehl · Funkreichweite ' + (target?.stopRange ?? 0) + ' m';
   warningButton.hidden = stage !== 'refused';
+  warningButton.disabled = stage !== 'refused';
   shortScanButton.hidden = stage !== 'stopped';
   shortScanButton.disabled = !target || target.active || !model.scanAvailable;
   attackButton.hidden = Boolean(inspection);
@@ -210,9 +211,10 @@ function renderContactInspection(context: LocalOverlayContext, selectedId: strin
   const labels = {
     approaching: target.stopInRange
       ? 'KONTROLLZIEL · ANHALTEBEFEHL ERTEILEN'
-      : 'KONTROLLZIEL · FUNKREICHWEITE ' + target.stopRange + ' m',
+      : 'KONTROLLZIEL · AUTOMATISCHER ANFLUG BEI ANHALTEBEFEHL',
+    'stop-approach': 'ABFANGKURS · ANHALTEBEFEHL IN FUNKREICHWEITE',
     refused: 'ANHALTEBEFEHL IGNORIERT · WARNSCHUSS',
-    warning: 'WARNSCHUSS · REAKTION ABWARTEN',
+    warning: 'WARNSCHUSS · ANFLUG / REAKTION ABWARTEN',
     resisting: 'WARNUNG IGNORIERT · ANGRIFF FREIGEGEBEN',
     stopping: 'ZIEL BREMST AB',
     stopped: target.approaching ? 'ANFLUG FÜR NAHBEREICHSSCAN' : 'ZIEL STEHT · NAHBEREICHSSCAN',

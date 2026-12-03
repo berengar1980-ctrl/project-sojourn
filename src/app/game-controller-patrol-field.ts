@@ -8,13 +8,10 @@ import {
 } from '../systems/salvage/salvage-container-motion';
 import { seededLocalGate } from '../core/local-space-exit';
 import { shipShieldFootprint } from '../core/ship-contact-geometry';
-import { generateMiningSpace, planPointRouteAsync } from '../systems/local-space';
+import { generateMiningSpace } from '../systems/local-space';
 import { workSurfaceDistance } from '../systems/local-space/local-space-work-geometry';
 import { registerTrafficPose } from '../systems/navigation/field-traffic-priority';
-import {
-  fieldTrafficObstacles,
-  trafficRouteBodies,
-} from '../systems/navigation/field-traffic-obstacles';
+import { fieldTrafficObstacles } from '../systems/navigation/field-traffic-obstacles';
 import { bindLiveFieldShips } from './game-controller-field-traffic';
 import { clearCombatSpawn } from '../systems/combat/combat-field-spawns';
 import {
@@ -46,7 +43,8 @@ export interface PatrolContact {
   scanning: boolean;
   scanApproach: boolean;
   scanPlanning: boolean;
-  departurePlanning: boolean;
+  stopPlanning?: boolean;
+  stopRetry?: number;
   radioSeconds: number;
   radioMessage: string;
   readonly stopRange: number;
@@ -54,6 +52,7 @@ export interface PatrolContact {
   result: string | null;
   stage:
     | 'approaching'
+    | 'stop-approach'
     | 'refused'
     | 'warning'
     | 'resisting'
@@ -141,7 +140,6 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
     scanning: false,
     scanApproach: false,
     scanPlanning: false,
-    departurePlanning: true,
     radioSeconds: 0,
     radioMessage: '',
     stopRange: 1800,
@@ -199,39 +197,5 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
   c.state.localNpcMining = null;
   c.state.selectedNpcId = null;
   c.navigation.stopPursuit();
-  void prepareDepartureRoute(c, contact);
   return true;
-}
-
-/** Plan the first NPC leg off the render thread; the existing field autopilot owns all motion. */
-async function prepareDepartureRoute(
-  c: ControllerRuntimeContext,
-  contact: PatrolContact
-): Promise<void> {
-  const instance = c.state.localSpace?.getSnapshot().instance;
-  if (!instance) {
-    contact.departurePlanning = false;
-    return;
-  }
-  try {
-    const plan = await planPointRouteAsync({
-      start: contact.pose.position,
-      target: contact.gate,
-      asteroids: [
-        ...instance.asteroids,
-        ...(contact.salvage ? salvageFieldPhysicsBodies(contact.salvage) : []),
-        ...trafficRouteBodies(fieldTrafficObstacles(instance, contact.npc.id)),
-      ],
-      clearance: contact.radius,
-      width: instance.width,
-      height: instance.height,
-    });
-    if (contacts.get(c) !== contact || contact.hold || contact.departed) return;
-    if (plan.route.length >= 2 && !plan.compromised)
-      contact.pose.routeState = { target: { ...contact.gate }, points: plan.route, index: 1 };
-  } catch {
-    // The normal field-route lifecycle can retry if the worker is unavailable.
-  } finally {
-    contact.departurePlanning = false;
-  }
 }

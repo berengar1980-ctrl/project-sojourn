@@ -1,6 +1,6 @@
 import type { SystemLogService } from '../core/system-log-types';
 import {
-  cancelPatrolLocalScan,
+  cancelPatrolApproach,
   patrolLocalActive,
   startPatrolLocalScan,
 } from './game-controller-patrol-local';
@@ -159,7 +159,7 @@ export function createControllerLocalActions(
   return {
     ...actions,
     onNavigate: (target) => {
-      cancelPatrolLocalScan(context);
+      cancelPatrolApproach(context);
       return actions.onNavigate(target);
     },
     async onShortRangeScan() {
@@ -168,7 +168,7 @@ export function createControllerLocalActions(
       else await actions.onShortRangeScan();
     },
     onCancelMining() {
-      cancelPatrolLocalScan(context);
+      cancelPatrolApproach(context);
       actions.onCancelMining();
     },
   };

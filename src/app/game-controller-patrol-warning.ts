@@ -29,6 +29,7 @@ export function beginPatrolWarning(c: ControllerRuntimeContext, contact: PatrolC
     c.systemLog.write('WAFFEN > KEINE FRONTWAFFE INSTALLIERT');
     return;
   }
+  c.state.localSpace?.cancelNavigation();
   contact.stage = 'warning';
   contact.warningFired = false;
   contact.warningRetry = 0;
@@ -122,7 +123,7 @@ function tryWarningApproach(c: ControllerRuntimeContext, contact: PatrolContact,
     }
   }
   if (contact.warningRetry > 0) return;
-  contact.warningRetry = 1;
+  contact.warningRetry = 2;
   void planWarningApproach(c, contact, range);
 }
 
