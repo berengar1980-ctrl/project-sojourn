@@ -179,7 +179,6 @@ export interface StrategicCombatantSnapshot {
   readonly pirateMark?: 'broken-spear' | 'black-tide';
   readonly shieldImpacts: readonly ShieldImpactEffect[];
 }
-
 export interface CombatProjectileSnapshot {
   readonly missileAgeSeconds?: number;
   readonly id: number;
@@ -193,7 +192,6 @@ export interface CombatProjectileSnapshot {
   readonly direction: CombatPoint;
   readonly missed?: boolean;
 }
-
 export interface CombatBeamSnapshot {
   readonly tractorMotion?: 'pull' | 'push';
   /** Animation time for a continuous, snapshot-only tractor link. */
@@ -209,7 +207,6 @@ export interface CombatBeamSnapshot {
   readonly maxTtlSeconds: number;
   readonly missed?: boolean;
 }
-
 export interface CombatMineSnapshot {
   readonly id: number;
   readonly owner: StrategicCombatSide;
@@ -222,7 +219,6 @@ export interface CombatMineSnapshot {
   readonly radius: number;
   readonly detection: MineContactLevel;
 }
-
 export interface CombatImpactSnapshot {
   readonly serial: number;
   readonly target: StrategicCombatSide;
@@ -234,7 +230,6 @@ export interface CombatImpactSnapshot {
   readonly weaponFamily?: ShipWeaponFamily;
   readonly source?: 'tractor_asteroid';
 }
-
 export interface ThrownAsteroidSnapshot {
   readonly debrisVariant?: SalvageDebrisVariant;
   readonly sectionVariant?: SalvageSectionVariant;
