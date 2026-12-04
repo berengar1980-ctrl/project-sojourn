@@ -1271,3 +1271,11 @@ unsichtbar. Der bestehende Combat-Checkpoint bleibt unverändert Eigentümer
 von Minenpositionen, Scharfschaltung, Verfolgung, Vorrat und Cooldowns.
 Keine neuen Save-Felder, Zustandsbesitzer, Migrationen oder Save-Versionen.
 Die Minen-UI-Regression prüft Asset-Zuordnung und Renderer-Anbindung.
+
+## Gemischte Minenbestückung in PvP-Testmodi
+
+Die drei Mk-I-Minenmodule im Duell und im FleetCombat-Testlabor sind flüchtige
+Testausrüstung. Nur der nicht speicherbare Feldtest erstellt einen Loadout-Service
+mit drei Minenplätzen. Karriere-Loadouts behalten ihren einzelnen Minenplatz;
+Kampfsnapshots verwenden weiterhin die bestehenden Munitionsfelder und zwei
+Minen pro Modul. Keine Save-Schema- oder Save-Version-Änderung.
