@@ -1223,3 +1223,10 @@ vom bestehenden Waffen-Hardpoint des Schützen. Der physische Trefferpunkt
 und die gespeicherte Abschussgeometrie bleiben unverändert. Railgun und
 Ion Cannon zeichnen nur flüchtige Impulse bis zur bestehenden Trefferzeit.
 Es entstehen keine persistierten Felder, Zustandsbesitzer oder Migrationen.
+
+## Waffen-VFX: konstante Quermaße
+
+Strahlwellenlänge, Queramplitude und Punktabstand sind feste Weltmaße;
+Schussdistanz verändert nur die Position oder die Länge des Strahls.
+Die bestehende Kameraskalierung bleibt erhalten. Keine Änderung von
+Kampfsnapshots, Save-Feldern, Trefferzeiten oder Schadenswerten.
