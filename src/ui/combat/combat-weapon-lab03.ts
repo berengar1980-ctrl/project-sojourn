@@ -1,5 +1,6 @@
 /** Weapon-lab shots use shared world-space geometry. */
 import type { ShipWeaponFamily } from '../../core/ship-types';
+import { missileThrust } from '../../core/missile-flight-profile';
 import {
   type WeaponFxPoint,
   TAU,
@@ -124,7 +125,7 @@ function packet_guided_missile(
   ctx: CanvasRenderingContext2D,
   family: ShipWeaponFamily,
   t: number,
-  u: number,
+  age: number,
   _index: number
 ) {
   const c = palette[family];
@@ -145,7 +146,11 @@ function packet_guided_missile(
   );
   L(-len, -r, -4, -r, 0.65, 1, '#e4f2e9');
   L(-len + 2, 0, -3, 0, 0.8, 1, '#2e3b44');
-  const flame = he ? (u > 0.76 ? 25 : 6) : u < 0.68 ? 0 : 19;
+  const thrust = missileThrust(family, age);
+  const flame = thrust > 0 ? (he ? 25 : 19) * (0.25 + 0.75 * thrust) : 0;
+  // Distinct motor housing and nozzle remain visible before ignition.
+  L(-len + 1, -r, -len + 1, r, 1, 1, '#46535b');
+  L(-len - 1, -r * 0.65, -len - 1, r * 0.65, 0.8, 1, '#85949b');
   if (he) L(-len + 2, -r + 1, -len + 2, r - 1, 1, 0.9);
   else D(-5, 0, 1.05, c, 0.25 + 0.75 * abs(sin(t * 20)));
   if (flame) {
@@ -159,6 +164,7 @@ function packet_guided_missile(
       0.42
     );
     L(-len - flame * 0.55, 0, -len, 0, he ? 0.75 : 1.25, 0.95, '#fff4d0');
+    D(-len, 0, r * 0.55, '#fff4d0', 0.8);
   }
 }
 
@@ -331,7 +337,7 @@ export function labProjectile(
 ): void {
   if (!(scale > 0)) return;
   local(ctx, point, Math.atan2(direction.y, direction.x), scale, () =>
-    packet(ctx, family, elapsed, clamp(progress), 0)
+    packet(ctx, family, elapsed, Math.max(0, progress), 0)
   );
 }
 
