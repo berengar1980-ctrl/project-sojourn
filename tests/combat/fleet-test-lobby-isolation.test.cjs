@@ -25,7 +25,7 @@ assert(bootstrap.includes('createCombatTestTabs('));
 assert(fleet.includes('DUEL_MAPS'), 'fleet supports existing five maps');
 assert(roster.includes('reactor4'), 'fleet uses mk4 reactors');
 assert(roster.includes('item.tier === 1'), 'weapons are mk1');
-assert(roster.includes('item.tier === 1'), 'mines are mk1');
+assert(roster.includes('defaultPvpMines()'), 'fleet uses mixed PvP mine modules');
 assert(roster.includes('fitsWeaponHardpoint'), 'weapons respect mount sizes');
 const fleetFactory = read('src/systems/combat/dynamic-fleet-combat.ts');
 const parallel = read('src/systems/combat/parallel-native-duels.ts');
