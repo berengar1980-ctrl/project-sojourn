@@ -122,7 +122,10 @@ function audit(seed, closePass) {
   if (closePass) {
     assert(deployed > 0, 'equipped fleet must deploy mines in a controlled closing pass');
     assert(peakRendered > 0, 'deployed fleet mines must reach the renderer');
-    assert(remaining.some((actor) => actor.mines < 6), 'deployment consumes real stock');
+    assert(
+      remaining.some((actor) => actor.mines < 6),
+      'deployment consumes real stock'
+    );
   }
   const report = {
     seed,
