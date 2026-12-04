@@ -10,12 +10,55 @@ interface Point {
   readonly y: number;
 }
 
-/** Only the marker changes with arming state; the mine's gameplay stays independent. */
+const MINE_SPRITE_PATHS: Record<CombatMineSnapshot['kind'], string> = {
+  shaped_charge: '/mines/sojourn-shaped-charge.png',
+  ion: '/mines/sojourn-ion.png',
+  hunter: '/mines/sojourn-hunter.png',
+};
+const MINE_DIAMETER_METERS = 3;
+const mineImages = new Map<CombatMineSnapshot['kind'], HTMLImageElement>();
+
+function mineSprite(kind: CombatMineSnapshot['kind']): HTMLImageElement | null {
+  if (typeof Image === 'undefined') return null;
+  let image = mineImages.get(kind);
+  if (!image) {
+    image = new Image();
+    image.src = MINE_SPRITE_PATHS[kind];
+    mineImages.set(kind, image);
+  }
+  return image.complete && image.naturalWidth > 0 ? image : null;
+}
+
+/** Bounded, deterministic visual motion only; the simulation position never changes. */
 export function drawCombatMineMarker(
   context: CanvasRenderingContext2D,
   mine: CombatMineSnapshot,
-  point: Point
+  point: Point,
+  scale = 4,
+  timeSeconds = 0
 ): void {
+  if (mine.detection === 'hidden') return;
+  // Do not disclose a mine's type before its sensor contact is identified.
+  const sprite = mine.detection === 'identified' ? mineSprite(mine.kind) : null;
+  if (sprite) {
+    const size = Math.max(4, MINE_DIAMETER_METERS * scale);
+    const phase = mine.id * 2.399963 + (mine.owner === 'attacker' ? 0 : Math.PI);
+    const amplitude = Math.min(size * 0.13, Math.max(0.35, scale * 0.4));
+    const direction = mine.id % 2 === 0 ? 1 : -1;
+    context.save();
+    context.translate(
+      point.x + Math.sin(timeSeconds * 0.72 + phase) * amplitude,
+      point.y + Math.sin(timeSeconds * 0.51 + phase * 1.7) * amplitude
+    );
+    context.rotate(phase + timeSeconds * 0.08 * direction);
+    context.globalAlpha *= mine.armed ? 1 : 0.65;
+    context.imageSmoothingEnabled = true;
+    context.drawImage(sprite, -size / 2, -size / 2, size, size);
+    context.restore();
+    return;
+  }
+
+  // Keep the generic contact marker while an image loads or the type is unknown.
   context.save();
   context.translate(point.x, point.y);
   context.strokeStyle = mine.armed ? 'rgba(226, 108, 82, .76)' : 'rgba(175, 177, 151, .48)';

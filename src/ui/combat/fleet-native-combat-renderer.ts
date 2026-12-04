@@ -276,7 +276,7 @@ export class FleetNativeCombatRenderer {
     );
     drawCombatEscapeGate(this.context, this.screen(this.model.exitPoint, width, height));
     this.fleetMarkers.drawLines(this.context, (ship) => this.shipGeometry(ship, width, height));
-    this.drawMines(width, height);
+    this.drawMines(width, height, timeSeconds);
     drawVisibleCombatProjectiles(this.model, false, (shot) =>
       this.drawProjectile(shot, width, height)
     );
@@ -400,8 +400,14 @@ export class FleetNativeCombatRenderer {
       this.camera.scale(width, height, this.model.arena.width, this.model.arena.height)
     );
   }
-  private drawMines(width: number, height: number): void {
-    paintNativeMines(this.context, this.model.mines, (point) => this.screen(point, width, height));
+  private drawMines(width: number, height: number, timeSeconds: number): void {
+    paintNativeMines(
+      this.context,
+      this.model.mines,
+      (point) => this.screen(point, width, height),
+      this.camera.scale(width, height, this.model.arena.width, this.model.arena.height),
+      timeSeconds
+    );
   }
   private markedPlayerId: string | null = null;
 

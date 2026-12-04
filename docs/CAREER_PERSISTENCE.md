@@ -1260,3 +1260,14 @@ Metadatum; ein separater Test prüft die Ankerprojektion.
 Auch der Unified-Flight-Replay (Railgun/Autocannon) ignoriert ausschließlich
 `targetLocal` im historischen Snapshot-Digest. Alle bestehenden SHA-256-Werte,
 Bewegungsmetriken und Determinismusprüfungen bleiben unverändert.
+
+## Minen-Sprites und visuelle Eigenbewegung (PR #431)
+
+Die drei Minentypen erhalten statische PNG-Sprites. Rotation und begrenztes
+Schweben werden rein visuell aus Minen-ID, Besitzer, Renderzeit und
+Kameraskalierung abgeleitet. Der Bildcache ist flüchtig. Nicht identifizierte
+Kontakte behalten ihre neutrale Darstellung; versteckte Minen bleiben
+unsichtbar. Der bestehende Combat-Checkpoint bleibt unverändert Eigentümer
+von Minenpositionen, Scharfschaltung, Verfolgung, Vorrat und Cooldowns.
+Keine neuen Save-Felder, Zustandsbesitzer, Migrationen oder Save-Versionen.
+Die Minen-UI-Regression prüft Asset-Zuordnung und Renderer-Anbindung.

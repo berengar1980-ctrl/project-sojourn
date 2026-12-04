@@ -2551,3 +2551,14 @@ Schadenswerte bleiben erhalten; die Flugzeit ändert sich bewusst.
 und zugehöriger Aufprall verwenden Fadenblitz aus dem Variantenlabor. Die
 Trefferanimation bleibt bei Schild- und Hüllenkontakt am bewegten Ziel;
 Fehlschüsse und Hindernisse bleiben weltfest. Keine Schadensänderung.
+
+## Review-Log (2026-12-04): Minen-Sprites und Eigenbewegung (PR #431)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Die drei
+bestehenden Minentypen erhalten eigene PNG-Sprites (Seemine, Rook und Rivet).
+Der gemeinsame native Kampf-Renderer zeichnet identifizierte Minen mit
+langsamer Rotation und begrenztem visuellem Schweben. Sensorerkennung,
+physische Positionen, Zielverfolgung, Auslösung, Munition und Schadenswerte
+bleiben unverändert. Die Minen-UI-Regression prüft die Asset-Zuordnung und
+Anbindung der nativen sowie parallelen Kampfansicht. Die visuelle Abnahme
+im Spiel steht noch aus.

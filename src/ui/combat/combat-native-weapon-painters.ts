@@ -99,11 +99,13 @@ export function paintNativeAutocannonBursts(
 export function paintNativeMines(
   context: CanvasRenderingContext2D,
   mines: readonly CombatMineSnapshot[],
-  project: (point: Point) => Point
+  project: (point: Point) => Point,
+  scale = 4,
+  timeSeconds = 0
 ): void {
   for (const mine of mines) {
     if (mine.detection === 'hidden') continue;
-    drawCombatMineMarker(context, mine, project(mine.position));
+    drawCombatMineMarker(context, mine, project(mine.position), scale, timeSeconds);
   }
 }
 
