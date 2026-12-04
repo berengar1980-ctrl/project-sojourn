@@ -175,7 +175,11 @@ function chooseWeaponPosture(input: WeaponPostureInput): {
   readonly strafe?: CombatPoint;
 } {
   const { combatant, enemy, range, desired, toward, travel } = input;
-  if (!input.canAim || input.deliberateRam || isUncrewedDrone(combatant.setup.id, combatant.setup.shipId))
+  if (
+    !input.canAim ||
+    input.deliberateRam ||
+    isUncrewedDrone(combatant.setup.id, combatant.setup.shipId)
+  )
     return { heading: travel };
 
   const dx = enemy.position.x - combatant.position.x;
