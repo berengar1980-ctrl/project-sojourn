@@ -13,7 +13,11 @@ import { buildCombatArena } from './strategic-combat-arena';
 import { NativeFleetBoarding } from './native-fleet-boarding';
 import { advanceNativeFleetFrame, escapedNativeFleetShips } from './native-fleet-advance';
 import { fieldContactRevision } from './field-contact-authority';
-import { reassignNativeFleetTargets, type NativeFleetDriver } from './native-fleet-reassignment';
+import {
+  reassignNativeFleetTargets,
+  repairNativeFleetSupportChains,
+  type NativeFleetDriver,
+} from './native-fleet-reassignment';
 import {
   activeNativeFleetEngagements,
   type NativeFleetEngagement,
@@ -355,6 +359,12 @@ export function createParallelNativeDuels(
     getEngagements: () => getSnapshot().engagements,
   });
 
+  const repairSupportChains = (): void =>
+    repairNativeFleetSupportChains(
+      { services, drivers, ships: actors, teams, hostility, escaped: escapedRecords },
+      playerTargeting.isRedLink
+    );
+
   const advance = (seconds: number, beforePrimaryAttackerReplacement?: () => void): void => {
     if (!Number.isFinite(seconds) || seconds <= 0) return;
     const dt = boundedSimulationStep(seconds, COMBAT_STEP_SECONDS);
@@ -389,6 +399,7 @@ export function createParallelNativeDuels(
       hostility,
       escaped: escapedRecords,
     });
+    repairSupportChains();
     playerTargeting.settleLinks();
     cachedSnapshot = null;
   };
@@ -426,6 +437,7 @@ export function createParallelNativeDuels(
       const entrant = actors.at(-1)!;
       actorById.set(ship.id, entrant);
       playerTargeting.joinedShip(joining.link, entrant);
+      repairSupportChains();
       cachedSnapshot = null;
     }
     return joined;
