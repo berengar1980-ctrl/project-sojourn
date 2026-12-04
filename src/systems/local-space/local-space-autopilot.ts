@@ -259,7 +259,7 @@ function advanceRouteMotion(
     finalWaypoint,
     allowReverseCorrection
   );
-  if (canCorrectReverse) {
+  if (!performance?.omnidirectional && canCorrectReverse) {
     advanceReverseCorrection(
       ship,
       waypoint,
@@ -389,6 +389,10 @@ function routeCommandContext(
   };
 }
 
+function needsRouteTranslation(terminal: boolean, headingError: number): boolean {
+  return terminal && Math.abs(headingError) > 0.35;
+}
+
 function advanceForwardRoute(
   ship: LocalShipState,
   waypoint: WorldPoint,
@@ -402,11 +406,18 @@ function advanceForwardRoute(
   bounds?: ShipFlightBounds
 ): void {
   const desiredHeading = heading(ship.position, waypoint);
-  const initialHeadingError = flightAngleDelta(ship.headingRadians, desiredHeading);
+  const omni = performance?.omnidirectional === true;
+  const initialHeadingError = omni ? 0 : flightAngleDelta(ship.headingRadians, desiredHeading);
   const turnRate = performance?.turnRateRadiansPerSecond ?? MAX_TURN_RATE * turnRateMultiplier;
-  const remainingTurn = Math.abs(
-    turnShipTowardHeading(ship, desiredHeading, turnRate, deltaSeconds, performance?.authority)
-  );
+  let remainingTurn = 0;
+  if (omni) {
+    ship.turnRateRadiansPerSecond = 0;
+    ship.angularThrust = 0;
+  } else {
+    const authority = performance?.authority;
+    const turn = turnShipTowardHeading(ship, desiredHeading, turnRate, deltaSeconds, authority);
+    remainingTurn = Math.abs(turn);
+  }
   ship.lateralThrust = 0;
 
   const desiredSpeed =
@@ -421,13 +432,16 @@ function advanceForwardRoute(
   const dx = waypoint.x - ship.position.x;
   const dy = waypoint.y - ship.position.y;
   const magnitude = Math.hypot(dx, dy);
-  const rcsTranslation =
-    brakeAtFinalWaypoint && finalWaypoint && Math.abs(initialHeadingError) > 0.35;
+  const rcsTranslation = needsRouteTranslation(
+    brakeAtFinalWaypoint && finalWaypoint,
+    initialHeadingError
+  );
   const translation = magnitude > 0 ? { x: dx / magnitude, y: dy / magnitude } : { x: 0, y: 0 };
   applySteeredShipThrust(ship, {
     headingError: initialHeadingError,
     referenceSpeed: performance?.combatSpeed ?? cruiseSpeed,
-    ...(rcsTranslation ? { translation } : {}),
+    ...(omni || rcsTranslation ? { translation } : {}),
+    ...(omni ? { translationMultiplier: 1 } : {}),
     ...routeCommandContext(brakeAtFinalWaypoint && finalWaypoint, performance, bounds),
     targetSpeed: desiredSpeed,
     deltaSeconds,

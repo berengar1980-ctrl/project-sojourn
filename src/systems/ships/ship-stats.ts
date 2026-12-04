@@ -1,3 +1,4 @@
+import { SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';
 import type {
   ResolvedShipGameplayStats,
   ShipDefinition,
@@ -43,6 +44,7 @@ export function resolveShipCombatMovementStats(
   pilotingSkill = 0
 ): {
   readonly combatSpeed: number;
+  readonly omnidirectional?: boolean;
   readonly turnRateRadiansPerSecond: number;
   readonly accelerationMetersPerSecond2: number;
 } {
@@ -58,6 +60,7 @@ export function resolveShipCombatMovementStats(
   const acceleration = Math.max(20, Math.min(38, 46 - ship.nominalLengthMeters * 0.18));
   return {
     combatSpeed: Math.round(baseSpeed * patrolSpeedFactor * drive * crewSpeed),
+    ...(ship.id === SECURITY_DRONE_SHIP_ID ? { omnidirectional: true } : {}),
     turnRateRadiansPerSecond:
       Math.max(0.4, Math.min(0.86, 1.02 - ship.nominalLengthMeters * 0.006)) * drive * crewTurn,
     accelerationMetersPerSecond2: acceleration * (1 + (drive - 1) * 0.5),

@@ -2570,3 +2570,15 @@ FleetCombat-Testlabor erhalten alle Schiffe je ein Mk-I-Modul jeder Minenfamilie
 einschließlich zeitversetzter Nachrücker und Sicherheitsdrohnen. Der gemeinsame
 Kampfkern liefert unverändert zwei Minen pro Modul. Die Kampagnenausrüstung
 und die Schadenswerte bleiben unverändert.
+
+## Review-Log (2026-12-04): Flottenkampf und Traktorstrahl (PR #433)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Korrekturen
+betreffen vorhandene Flotten-Zielbeziehungen, Wrack-/Schadensdarstellung,
+omnidirektionale Sicherheitsdrohnen ohne Enterberechtigung und die
+spielerorientierte Minensicht. Die bisherige Minentaktik bleibt bestehen.
+Der vorhandene Flucht-Traktorlock verwendet die physische Sichtprüfung
+des Kampfkerns; ein bestehender Lock hält bis 110 % der Modulreichweite.
+Neue Locks verwenden die normale Reichweite. Ein Hindernis unterbricht
+den Strahl und verhindert neue Traktorimpulse. Keine neuen historischen
+Feature-IDs oder Änderungen an der Minenausrüstung und Schadensbalance.

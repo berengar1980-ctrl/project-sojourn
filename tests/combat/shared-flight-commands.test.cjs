@@ -235,3 +235,41 @@ assert.deepEqual(waitingDrone.position, expectedWait.position);
 assert.deepEqual(waitingDrone.velocity, expectedWait.velocity);
 assert(waitingDrone.position.x > 500, 'route search delay does not freeze physical motion');
 assert(waitingDrone.speed < 80, 'waiting drone decelerates through the common integrator');
+
+const { advanceAutopilotRoute } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/local-space-autopilot.ts'
+);
+const omniPerformance = securityDroneFlightPerformance();
+assert.equal(omniPerformance.omnidirectional, true);
+for (const direction of [0, Math.PI / 2, Math.PI]) {
+  const drone = ship({ x: 500, y: 500 });
+  const destination = {
+    x: 500 + Math.cos(direction) * 400,
+    y: 500 + Math.sin(direction) * 400,
+  };
+  advanceAutopilotRoute(
+    drone,
+    [destination],
+    0,
+    100,
+    0.1,
+    true,
+    true,
+    1,
+    undefined,
+    omniPerformance
+  );
+  close(drone.headingRadians, 0, 'drone does not turn its physical heading');
+  close(drone.turnRateRadiansPerSecond, 0, 'drone angular rate');
+  close(
+    Math.hypot(drone.velocity.x, drone.velocity.y),
+    omniPerformance.accelerationMetersPerSecond2 * 0.1,
+    'equal forward, lateral and backward acceleration'
+  );
+  close(
+    drone.velocity.x * Math.cos(direction) + drone.velocity.y * Math.sin(direction),
+    Math.hypot(drone.velocity.x, drone.velocity.y),
+    'velocity follows the requested direction immediately'
+  );
+}

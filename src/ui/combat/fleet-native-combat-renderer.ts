@@ -119,6 +119,7 @@ export class FleetNativeCombatRenderer {
     this.visibleImpacts.clear();
     this.autocannonBursts.clear();
     this.damageParticles.clear();
+    this.fleetWreckEffects.reset();
     this.destructionStartedAt = null;
     this.effectClock = new CombatEffectClock();
   }
@@ -132,8 +133,12 @@ export class FleetNativeCombatRenderer {
     display?: FleetDisplayPreferences
   ): void {
     const sources = fleet && fleetRenderSources(model, fleet.duels, fleet.supporters);
+    // The player result can be frozen before later fleet wrecks are created.
+    const liveArena = fleet?.duels[0]?.arena;
     this.update(
-      model,
+      liveArena
+        ? { ...model, arena: { ...model.arena, asteroids: liveArena.asteroids ?? [] } }
+        : model,
       sources?.additional,
       sources?.supportingFromIndex,
       fleet?.escapedShipIds,

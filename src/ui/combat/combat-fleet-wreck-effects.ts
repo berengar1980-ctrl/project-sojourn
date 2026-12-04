@@ -35,12 +35,17 @@ export function nativeFleetVisibility(
 
 /**
  * The wreck's actual 3D mesh is drawn by the existing asteroid/salvage painter.
- * This overlay adds the initial breakup and a persistent smoke/fire emitter,
+ * This overlay adds the initial breakup and a temporary smoke/fire emitter,
  * anchored to the drifting physical wreck instead of the vanished ship.
  */
 export class CombatFleetWreckEffects {
   private readonly firstSeenAt = new Map<string, number>();
   private readonly smokeById = new Map<string, DistressDamageParticles>();
+
+  reset(): void {
+    this.firstSeenAt.clear();
+    this.smokeById.clear();
+  }
 
   draw(
     context: CanvasRenderingContext2D,
@@ -66,16 +71,22 @@ export class CombatFleetWreckEffects {
       if (age < 2.8) {
         drawShipDestruction(context, center.x, center.y, size * 0.7, age);
       }
+      // Fade the wreck emitter after the breakup; it must not obscure the hull forever.
+      if (age >= 12) {
+        this.smokeById.delete(id);
+        continue;
+      }
       let particles = this.smokeById.get(id);
       if (!particles) {
         particles = new DistressDamageParticles();
         this.smokeById.set(id, particles);
       }
+      if (age >= 2.8) particles.beginExtinguish();
       particles.update(
         now,
         rock.position,
         rock.rotation,
-        rock.radius * 2,
+        rock.radius,
         camera,
         context,
         width,

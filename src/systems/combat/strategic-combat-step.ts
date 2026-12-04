@@ -1,3 +1,4 @@
+import { isUncrewedDrone } from '../../core/security-drone';
 import { boundedSimulationStep, COMBAT_STEP_SECONDS } from '../../core/simulation-step';
 import type { FleetCombatContacts } from './strategic-combat-service-types';
 import { claimAsteroidImpactPair, type AsteroidImpactClaim } from './field-contact-authority';
@@ -294,6 +295,8 @@ export function tryFireGrapple(
   if (runtimeCombatant(runtime, side).powerFault === 'total') return false;
   const attacker = runtimeCombatant(runtime, side);
   const victim = runtimeEnemy(runtime, side);
+  if (isUncrewedDrone(attacker.setup.id, attacker.setup.shipId)) return false;
+  if (isUncrewedDrone(victim.setup.id, victim.setup.shipId)) return false;
   if (distance(attacker.position, victim.position) > 900) return false;
   const launched = fireCombatGrapple(
     side,

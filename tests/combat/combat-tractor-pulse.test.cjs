@@ -49,3 +49,24 @@ ship.tractorPulseCooldown = 0;
 pulseCombatTractor(runtime, 'attacker', ship, enemy, 0.08);
 assert.equal(enemy.velocity.x, once, 'ships without tractor cannot fire pulse');
 console.log('PASS tractor pulse range, equipment and cooldown');
+
+const blockedShip = mkShip(600);
+const blockedEnemy = mkShip(0);
+blockedEnemy.position.x = 750;
+blockedEnemy.velocity.x = 100;
+const blockedRuntime = {
+  elapsedSeconds: 2,
+  combatLog: [],
+  beams: [],
+  beamSerial: 0,
+  lastEvent: '',
+  arena: {
+    width: 1800,
+    height: 1200,
+    obstacles: [{ id: 'rock', position: { x: 625, y: 500 }, radius: 40 }],
+  },
+};
+pulseCombatTractor(blockedRuntime, 'attacker', blockedShip, blockedEnemy, 0.08);
+assert.equal(blockedEnemy.velocity.x, 100, 'blocked beam applies no impulse');
+assert.equal(blockedRuntime.beams.length, 0, 'blocked pulse creates no beam');
+assert.equal(blockedShip.tractorPulseCooldown, 0, 'blocked pulse spends no cooldown');

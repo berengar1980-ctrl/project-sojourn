@@ -1,5 +1,9 @@
 import { contactToWorld } from '../../core/combat-contact-anchor';
-import { isTractorLocked } from './combat-tractor-pulse';
+import {
+  hasClearTractorPath,
+  isTractorLocked,
+  tractorWithinReleaseRange,
+} from './combat-tractor-pulse';
 import type {
   CombatBeamSnapshot,
   StrategicCombatRuntime,
@@ -49,13 +53,25 @@ export function snapshotBeamEnd(beam: CombatBeamSnapshot, target: MutableCombata
   return { ...beam.end };
 }
 
+function visibleTractorPulse(beam: CombatBeamSnapshot, runtime: StrategicCombatRuntime): boolean {
+  if (beam.kind !== 'tractor') return true;
+  const source = runtime[beam.owner];
+  const target = runtimeEnemy(runtime, beam.owner);
+  return (
+    tractorWithinReleaseRange(target, source) &&
+    hasClearTractorPath(source.position, target.position, runtime.arena)
+  );
+}
+
 /** Active tractor links are projected from the real command, never added to runtime weapons. */
 function snapshotCombatBeams(runtime: StrategicCombatRuntime): CombatBeamSnapshot[] {
-  const beams: CombatBeamSnapshot[] = runtime.beams.map((beam) => ({
-    ...beam,
-    origin: snapshotBeamOrigin(beam, runtime[beam.owner]),
-    end: snapshotBeamEnd(beam, runtimeEnemy(runtime, beam.owner)),
-  }));
+  const beams: CombatBeamSnapshot[] = runtime.beams
+    .filter((beam) => visibleTractorPulse(beam, runtime))
+    .map((beam) => ({
+      ...beam,
+      origin: snapshotBeamOrigin(beam, runtime[beam.owner]),
+      end: snapshotBeamEnd(beam, runtimeEnemy(runtime, beam.owner)),
+    }));
   if (runtime.winner !== null) return beams.filter((beam) => beam.kind !== 'tractor');
   for (const [index, owner] of (['attacker', 'defender'] as const).entries()) {
     const source = runtime[owner];
@@ -70,7 +86,7 @@ function snapshotCombatBeams(runtime: StrategicCombatRuntime): CombatBeamSnapsho
       maxTtlSeconds: 1,
       tractorElapsedSeconds: runtime.elapsedSeconds,
     };
-    if (isTractorLocked(target, source)) {
+    if (isTractorLocked(target, source, runtime.arena)) {
       beams.push({
         ...continuous,
         id: -1 - index,
@@ -97,11 +113,11 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
   return {
     attacker: {
       ...snapshot(runtime.attacker),
-      tractorLocked: isTractorLocked(runtime.attacker, runtime.defender),
+      tractorLocked: isTractorLocked(runtime.attacker, runtime.defender, runtime.arena),
     },
     defender: {
       ...snapshot(runtime.defender),
-      tractorLocked: isTractorLocked(runtime.defender, runtime.attacker),
+      tractorLocked: isTractorLocked(runtime.defender, runtime.attacker, runtime.arena),
     },
     elapsedSeconds: runtime.elapsedSeconds,
     exitPoint: escapeGate,

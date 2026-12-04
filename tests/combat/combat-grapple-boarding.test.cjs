@@ -146,3 +146,19 @@ assert(
 console.log(
   'PASS once-only combat hooks, 30–60% chance, NPC attack, boarding and gear-only-on-boarding'
 );
+
+// The uncrewed hull is ineligible as both source and target, even with no shield.
+for (const droneFirst of [true, false]) {
+  const drone = { ...ship('gc87', true), shipId: '24m-security-drone' };
+  const manned = ship('manned', true);
+  const pair = droneFirst ? [drone, manned] : [manned, drone];
+  const fight = combat.createStrategicCombatService(pair[0], pair[1], 29, arena);
+  assert.equal(fight.fireGrapple('attacker'), false);
+  assert.equal(fight.fireGrapple('defender'), false);
+  for (let frame = 0; frame < 5; frame++) fight.tick(0.08);
+  const state = fight.getSnapshot();
+  assert.equal(state.grapple, null);
+  assert.equal(state.grappleUsed.attacker, false);
+  assert.equal(state.grappleUsed.defender, false);
+  assert.equal(state.boardingInitiator, null);
+}
