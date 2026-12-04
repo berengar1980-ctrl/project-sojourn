@@ -61,12 +61,13 @@ export function shipCanFitWeapon(ship: ShipDefinition, weapon: ShipWeaponProfile
   );
 }
 
-function slotLimit(ship: ShipDefinition, type: ShipComponentType): number {
+function slotLimit(ship: ShipDefinition, type: ShipComponentType, mineSlots: number): number {
   if (type === 'weapon')
     return (
       ship.sprite.hardpoints.weaponMounts?.length ?? resolveShipGameplayStats(ship).weaponSlots
     );
-  if (type === 'mine' || type === 'tractor') return 1;
+  if (type === 'mine') return mineSlots;
+  if (type === 'tractor') return 1;
   if (type === 'mining') return ship.role === 'mining' ? 1 : 0;
   if (type === 'salvage') return ship.role === 'salvage' ? 1 : 0;
   return 1;
@@ -76,9 +77,10 @@ function validSlotChange(
   ship: ShipDefinition,
   type: ShipComponentType,
   index: number,
-  componentId: string | null
+  componentId: string | null,
+  mineSlots: number
 ): boolean {
-  const limit = slotLimit(ship, type);
+  const limit = slotLimit(ship, type, mineSlots);
   if (!Number.isInteger(index) || index < 0 || index >= limit) return false;
   if (!componentId) return true;
   const component = getShipComponent(type, componentId);
@@ -93,7 +95,7 @@ function validSlotChange(
   return true;
 }
 
-export function createShipLoadoutService(): ShipLoadoutService {
+export function createShipLoadoutService(mineSlots = 1): ShipLoadoutService {
   const byShipId = new Map<string, InstalledShipComponents>();
 
   function get(ship: ShipDefinition): InstalledShipComponents {
@@ -114,10 +116,12 @@ export function createShipLoadoutService(): ShipLoadoutService {
     preview(ship) {
       return cloneInstalled(byShipId.get(ship.id) ?? defaultInstalledShipComponents(ship));
     },
-    canSetSlot: validSlotChange,
+    canSetSlot(ship, type, index, componentId) {
+      return validSlotChange(ship, type, index, componentId, mineSlots);
+    },
     setSlot(ship, type, index, componentId) {
-      if (!validSlotChange(ship, type, index, componentId)) return false;
-      const limit = slotLimit(ship, type);
+      if (!validSlotChange(ship, type, index, componentId, mineSlots)) return false;
+      const limit = slotLimit(ship, type, mineSlots);
       const current = cloneInstalled(get(ship));
       const slots = [...(current[type] ?? [])];
       while (slots.length < limit) slots.push('');
