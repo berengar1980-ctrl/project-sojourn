@@ -80,9 +80,8 @@ function fleetShip(team, index, closePass) {
 }
 
 function audit(seed, closePass) {
-  const ships = ['a', 'b'].flatMap((team) =>
-    [0, 1].map((index) => fleetShip(team, index, closePass))
-  );
+  const teams = ['a', 'b'];
+  const ships = teams.flatMap((team) => [0, 1].map((index) => fleetShip(team, index, closePass)));
   const fleet = createDynamicFleetCombat(ships, { width: 4200, height: 2600 }, seed);
   assert(fleet.fieldActors().every((actor) => actor.mineStock.length === 6));
   if (closePass) {
