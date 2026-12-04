@@ -147,7 +147,7 @@ assert.equal(updateTractorLock(fleeing, pursuing, bufferedArena), false, 'releas
 pursuing.position.x = 1740;
 assert.equal(updateTractorLock(fleeing, pursuing, bufferedArena), false, 'no outer-band reacquire');
 pursuing.position.x = 1200;
-assert.equal(updateTractorLock(fleeing, pursuing, bufferedArena), true, 'reacquire at normal range');
+assert.equal(updateTractorLock(fleeing, pursuing, bufferedArena), true, 'reacquire in range');
 blockerPosition.y = 550;
 assert.equal(updateTractorLock(fleeing, pursuing, bufferedArena), false, 'solid rock cuts lock');
 assert.equal(buffered.getSnapshot().attacker.tractorLocked, false);
