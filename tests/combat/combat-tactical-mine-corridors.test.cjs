@@ -110,9 +110,19 @@ for (const playerTeam of ['a', 'b']) {
   assert.equal(usefulMineCorridor(pilot, opponent), false);
   view.setTactic('attacker', 'minefield');
   fleet.tick(0.08);
+  assert.equal(view.getSnapshot().attacker.mineCount, 2, 'tactic selection alone spends no mine');
+  assert.equal(view.getSnapshot().mines.length, 0, 'distant enemies do not trigger deployment');
+
+  // A genuinely approaching enemy now crosses the predicted mine corridor.
+  pilot.position = { x: 1200, y: 1200 };
+  pilot.velocity = { x: 0, y: 0 };
+  opponent.position = { x: 900, y: 1200 };
+  opponent.velocity = { x: 60, y: 0 };
+  assert.equal(usefulMineCorridor(pilot, opponent), true);
+  fleet.tick(0.08);
   const state = view.getSnapshot();
-  assert.equal(state.attacker.mineCount, 1, 'ordered mine consumes exactly one round');
-  assert.equal(state.mines.length, 1, 'a distant enemy does not block a deliberate mine order');
+  assert.equal(state.attacker.mineCount, 1, 'valid corridor consumes exactly one round');
+  assert.equal(state.mines.length, 1, 'valid corridor permits deployment');
   assert.equal(state.mines[0].owner, 'attacker');
   assert.equal(state.mines[0].detection, 'identified', 'own mines are always visible');
   fleet.tick(0.08);
