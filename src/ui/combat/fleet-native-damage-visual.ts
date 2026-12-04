@@ -17,7 +17,11 @@ export function drawFleetCombatDamageShip(
   hidden: ReadonlySet<string>,
   painted: Set<string>
 ): void {
-  if (hidden.has(fighter.id) || painted.has(fighter.id)) return;
+  if (fighter.hullHp <= 0 || hidden.has(fighter.id)) {
+    particles.delete(fighter.id);
+    return;
+  }
+  if (painted.has(fighter.id)) return;
   painted.add(fighter.id);
   drawCombatDamageParticles(context, fighter, geometry(fighter), particles, now, width, height);
 }
