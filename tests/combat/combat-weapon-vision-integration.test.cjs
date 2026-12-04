@@ -25,6 +25,8 @@ function recordingCanvas() {
     },
     beginPath() {},
     closePath() {},
+    rect() {},
+    clip() {},
     arc() {},
     moveTo() {},
     lineTo() {},
@@ -41,141 +43,80 @@ function recordingCanvas() {
   return { context, operations };
 }
 
-const from = { x: 30, y: 50 };
-const to = { x: 750, y: 50 };
-const pulse1 = recordingCanvas();
-effects.drawVisionPulseLaser(pulse1.context, from, to, 0.01);
-const pulse3 = recordingCanvas();
-effects.drawVisionPulseLaser(pulse3.context, from, to, 0.18);
-assert(
-  pulse3.operations.length > pulse1.operations.length,
-  'pulse laser emits three individually timed red needles'
-);
-assert(
-  pulse3.operations.some((op) => op.color === '#ff817c'),
-  'pulse laser uses its independent coral-red palette'
-);
-const pulseExpired = recordingCanvas();
-effects.drawVisionPulseLaser(pulseExpired.context, from, to, timing.VISION_PULSE_SECONDS + 0.01);
-assert.equal(pulseExpired.operations.length, 0, 'expired pulse beams vanish');
-
-const repeaterShot = recordingCanvas();
-effects.drawVisionFrontRepeater(repeaterShot.context, from, to, 0.06);
-assert(repeaterShot.operations.length >= 8, 'each shot contains multiple phased flechettes');
-assert(
-  repeaterShot.operations.some((op) => op.color === '#d24fff') &&
-    !repeaterShot.operations.some((op) => op.color === '#b86f40'),
-  'repeater uses its own ultraviolet palette, never copper autocannon tracers'
-);
-const repeaterGone = recordingCanvas();
-effects.drawVisionFrontRepeater(
-  repeaterGone.context,
-  from,
-  to,
-  timing.VISION_REPEATER_SECONDS + 0.01
-);
-assert.equal(repeaterGone.operations.length, 0);
-const repeaterHit = recordingCanvas();
-effects.drawVisionWeaponImpact(repeaterHit.context, 'front_repeater', to, 0.08, 11, false);
-assert(repeaterHit.operations.length >= 4, 'repeater impact has multiple angular fissures');
-assert(
-  repeaterHit.operations.some((op) => op.color === '#d88cff'),
-  'repeater impact is prismatic violet, not ballistic copper sparks'
-);
-const expiredHit = recordingCanvas();
-const impactEnd = timing.VISION_REPEATER_IMPACT_SECONDS + 0.01;
-effects.drawVisionWeaponImpact(expiredHit.context, 'front_repeater', to, impactEnd, 11, true);
-assert.equal(expiredHit.operations.length, 0);
-
-const ionLaser = recordingCanvas();
-effects.drawVisionIonLaser(ionLaser.context, from, to, 0.2, 11);
-assert(
-  ionLaser.operations.filter((op) => op.type === 'stroke').length >= 20,
-  'ion laser receives the selected ion cannon beam with fourteen transverse discharges'
-);
-assert(
-  ionLaser.operations.some((op) => op.color === '#48eacb'),
-  'ion laser draws the cyan-green ion cannon beam, not purple fibers'
-);
-
+const from = { x: 30, y: 50 },
+  to = { x: 750, y: 50 };
+const lab = loadStandaloneTypeScriptModule(root, 'src/ui/combat/combat-weapon-lab03.ts');
+const families = Object.keys(lab.LAB_IMPACT_SECONDS);
+assert.equal(families.length, 10);
+const beams = {
+  pulse_laser: [timing.VISION_PULSE_SECONDS, 0.42],
+  front_repeater: [timing.VISION_REPEATER_SECONDS, 0.045],
+  flux_projector: [0.45, 0.13],
+  ion_laser: [timing.VISION_ION_LASER_SECONDS, 0.1],
+  ion_cannon: [timing.ION_CANNON_ARC_SECONDS, 0.075],
+  railgun: [timing.RAIL_LANCE_SECONDS, 0.045],
+};
+for (const [family, [lifetime, delay]] of Object.entries(beams)) {
+  for (const scale of [0.25, 1, 2]) {
+    const image = recordingCanvas();
+    lab.labBeam(image.context, family, from, to, 0.02, lifetime, delay, scale);
+    assert.deepEqual(
+      image.operations[0],
+      { type: 'scale', x: scale, y: scale },
+      family + ' uses camera scale exactly once'
+    );
+    assert(image.operations.length > 1, family + ' draws visible shot geometry');
+    const expired = recordingCanvas();
+    lab.labBeam(expired.context, family, from, to, lifetime + 0.01, lifetime, delay, scale);
+    assert.equal(expired.operations.length, 0);
+  }
+}
 for (const family of ['plasma_battery', 'guided_missile', 'he_missile']) {
-  const image = recordingCanvas();
-  assert.equal(
-    effects.drawVisionProjectile(image.context, family, { x: 240, y: 50 }, { x: 1, y: 0 }, 0.25, 5),
-    true,
-    family + ' uses the new visual while retaining simulation-provided position/direction'
-  );
-  assert(image.operations.length > 0, family + ' draws visible projectile content');
-  const zoomed = recordingCanvas();
-  effects.drawVisionProjectile(
-    zoomed.context,
-    family,
-    { x: 240, y: 50 },
-    { x: 1, y: 0 },
-    0.25,
-    5,
-    0.25
-  );
-  assert.deepEqual(zoomed.operations[0], { type: 'scale', x: 0.25, y: 0.25 });
-  assert.deepEqual(zoomed.operations.slice(1), image.operations.slice(1));
+  for (const scale of [0.25, 1, 2]) {
+    const image = recordingCanvas();
+    assert(
+      effects.drawVisionProjectile(image.context, family, to, { x: 1, y: 0 }, 0.25, 5, scale, 0.8)
+    );
+    assert.deepEqual(image.operations[0], { type: 'scale', x: scale, y: scale });
+    assert(image.operations.length > 1);
+  }
 }
 assert.equal(
-  effects.drawVisionProjectile(
-    recordingCanvas().context,
-    'railgun',
-    { x: 40, y: 50 },
-    { x: 1, y: 0 },
-    0.2,
-    1
-  ),
-  false,
-  'railgun must keep the existing game beam instead of the interpretation projectile'
+  effects.drawVisionProjectile(recordingCanvas().context, 'railgun', to, { x: 1, y: 0 }, 0.2, 1),
+  false
 );
-
 const cannon = recordingCanvas();
 effects.drawVisionAutocannon(cannon.context, from, to, 0.24, 0.6);
-assert(cannon.operations.length >= 14, 'autocannon renders multiple copper rounds and casings');
 assert(
-  cannon.operations.some((op) => op.color === '#b86f40'),
-  'autocannon changes from the old yellow tracer to the new copper streak'
+  cannon.operations.some((op) => op.color === '#b2b4a9'),
+  'Schrapnellnadel has a metal body'
 );
-
-const families = [
-  'pulse_laser',
-  'front_repeater',
-  'plasma_battery',
-  'guided_missile',
-  'ion_laser',
-  'ion_cannon',
-  'autocannon',
-  'railgun',
-  'he_missile',
-];
 for (const family of families) {
-  const hit = recordingCanvas();
-  effects.drawVisionWeaponImpact(hit.context, family, to, 0.13, 37, true);
-  assert(hit.operations.length >= 2, family + ' has its own visible contact effect');
-  const faded = recordingCanvas();
-  effects.drawVisionWeaponImpact(
-    faded.context,
-    family,
-    to,
-    timing.VISION_IMPACT_SECONDS + 0.1,
-    37,
-    false
-  );
-  assert.equal(faded.operations.length, 0, family + ' impact expires without persistent artifacts');
+  for (const shield of [true, false]) {
+    const hit = recordingCanvas();
+    effects.drawVisionWeaponImpact(hit.context, family, to, 0.13, 37, shield);
+    assert(hit.operations.length >= 2, family + ' renders a contact effect');
+    const faded = recordingCanvas();
+    effects.drawVisionWeaponImpact(
+      faded.context,
+      family,
+      to,
+      lab.LAB_IMPACT_SECONDS[family] + 0.01,
+      37,
+      shield
+    );
+    assert.equal(faded.operations.length, 0, family + ' expires cleanly');
+  }
 }
-const ionImpact = recordingCanvas();
-const cannonImpact = recordingCanvas();
+const ionImpact = recordingCanvas(),
+  cannonImpact = recordingCanvas();
 effects.drawVisionWeaponImpact(ionImpact.context, 'ion_laser', to, 0.2, 19, false);
 effects.drawVisionWeaponImpact(cannonImpact.context, 'ion_cannon', to, 0.2, 19, false);
-assert.deepEqual(
+assert.notDeepEqual(
   ionImpact.operations,
   cannonImpact.operations,
-  'ion laser and ion cannon share precisely the selected ion cannon interpretation impact'
+  'Interferometer and Koronafalle have distinct contact visuals'
 );
-
 const runtime = fs.readFileSync(
   path.join(root, 'src/systems/combat/strategic-combat-weapons.ts'),
   'utf8'
@@ -229,4 +170,4 @@ assert(
   !runtime.includes('AUTOCANNON_ROUNDS'),
   'visual seven-shot salvo never multiplies real weapon damage'
 );
-console.log('PASS nine distinct impacts including rapid repeater shot and contact');
+console.log('PASS ten selected Waffenlabor 03 effects, scale, expiry and native integration');

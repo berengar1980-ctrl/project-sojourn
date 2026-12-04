@@ -2512,3 +2512,11 @@ Werte. Leistungsboni wirken auf den tatsächlichen Schaden. Die Regression
 prüft weiterhin die ursprüngliche Kampfbalance aller Mk-Stufen, jetzt
 für Schild und Hülle, sowie die gemeinsame Bestückung. Auslöse- und
 Explosionsradien, Minenerkennung, KI und Traktorwürfe bleiben unverändert.
+
+## Review-Log (2026-12-04): Waffenlabor 03 (PR #426)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Zehn
+vorhandene Waffenfamilien erhalten neue Schuss- und Trefferanimationen.
+Die gemeinsame Darstellung skaliert mit der Kamera und verwendet weiterhin
+bestehende Kampfsnapshots. Schadenswerte, Munition, Feuerrate und Flugbahnen
+bleiben unverändert. Die visuelle Abnahme im Spiel steht noch aus.

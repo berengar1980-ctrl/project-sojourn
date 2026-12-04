@@ -52,6 +52,12 @@ function mockContext() {
   const context = {
     save() {},
     restore() {},
+    translate() {},
+    rotate() {},
+    scale() {},
+    rect() {},
+    clip() {},
+    closePath() {},
     beginPath() {},
     moveTo() {},
     lineTo() {},
@@ -69,8 +75,8 @@ function mockContext() {
 
 const initial = mockContext();
 effects.drawRailgunLance(initial.context, start, end, 0.15);
-assert(initial.strokes.length >= 3, 'railgun renders multiple glow layers');
-assert(initial.fills.length >= 40, 'railgun renders both vapor and fine particles');
+assert(initial.strokes.length === 4, 'railgun renders its needle and three compression fronts');
+assert.equal(initial.fills.length, 0, 'Stoßnadel replaces old vapor and glitter');
 const late = mockContext();
 effects.drawRailgunLance(late.context, start, end, 1.15);
 assert(late.strokes.length >= 3, 'white rail trail lingers past the first second');
@@ -80,14 +86,17 @@ assert(
 );
 assert.equal(RAIL_LANCE_SECONDS, 1.35);
 const flechettes = mockContext();
-effects.drawVisionFrontRepeater(flechettes.context, start, end, 0.075);
+effects.drawVisionFrontRepeater(flechettes.context, start, end, 0.04);
 assert(
-  flechettes.strokes.length >= 8,
-  'one repeater fire event renders overlapping prismatic flechettes'
+  flechettes.strokes.length >= 1 && flechettes.fills.length >= 3,
+  'one repeater fire event renders a Morse packet with trailing dots'
 );
 const shattered = mockContext();
 effects.drawVisionRepeaterImpact(shattered.context, end, 0.1, 13, false);
-assert(shattered.strokes.length >= 8, 'hull strike fractures into violet shards');
+assert(
+  shattered.strokes.length >= 2 && shattered.fills.length >= 4,
+  'hull strike draws a staggered Morse signature'
+);
 
 const burst = mockContext();
 effects.drawAutocannonBurst(burst.context, start, end, 0.25, 0.7);

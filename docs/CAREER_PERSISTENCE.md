@@ -1205,3 +1205,13 @@ Module wirken auf den kanonischen Schaden. Keine neuen persistierten Felder,
 kein neuer Save-Owner, keine Änderung der Save-Version. Die bestehenden
 Career- und Combat-Regressionen sowie die neue Minenparitätsprüfung sind
 Bestandteil des Quality Gates.
+
+## Waffenlabor 03 – rein visuelle Effekte (PR #426)
+
+Schuss- und Trefferanimationen leiten ihre Geometrie aus bestehenden
+Kampfsnapshots, Ereigniszeiten und der Kameraskalierung ab. Die neuen
+Renderer halten keinen persistenten Zustand. Schadenswerte, Munition,
+Feuerrate, Flugbahnen und die vorhandene Checkpoint-Autorität bleiben
+unverändert. Kein neues Save-Feld, keine Migration oder Save-Version.
+Die visuellen Regressionen prüfen die Darstellung und das Ablaufen
+von Effekten; bestehende Career-Regressionen bleiben unverändert.

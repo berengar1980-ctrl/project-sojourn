@@ -21,6 +21,15 @@ export function paintNativeProjectile(
   elapsedSeconds: number,
   scale: number
 ): void {
+  const travelled = Math.hypot(
+    projectile.position.x - projectile.origin.x,
+    projectile.position.y - projectile.origin.y
+  );
+  const remaining = Math.hypot(
+    projectile.target.x - projectile.position.x,
+    projectile.target.y - projectile.position.y
+  );
+  const progress = travelled / Math.max(0.001, travelled + remaining);
   if (
     drawVisionProjectile(
       context,
@@ -29,7 +38,8 @@ export function paintNativeProjectile(
       projectile.direction,
       elapsedSeconds,
       projectile.id,
-      scale
+      scale,
+      progress
     )
   ) {
     return;

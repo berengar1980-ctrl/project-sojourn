@@ -10,7 +10,8 @@ export function drawCombatImpactBatch(
   impacts: readonly VisibleCombatImpact[],
   elapsedSeconds: number,
   screen: (position: Point) => Point,
-  shipHeight: (side: StrategicCombatSide) => number
+  shipHeight: (side: StrategicCombatSide) => number,
+  targetCenter?: (side: StrategicCombatSide) => Point
 ): void {
   for (const visible of impacts) {
     const impact = visible.impact;
@@ -23,12 +24,17 @@ export function drawCombatImpactBatch(
         impact.weaponFamily,
         impact.layer === 'shield'
       );
+      if (!(view.scale > 0)) continue;
       context.save();
       context.beginPath();
       context.arc(point.x, point.y, view.radius, 0, Math.PI * 2);
       context.clip();
       context.translate(point.x, point.y);
       context.scale(view.scale, view.scale);
+      if (targetCenter) {
+        const center = targetCenter(impact.target);
+        context.rotate(Math.atan2(center.y - point.y, center.x - point.x));
+      }
       drawVisionWeaponImpact(
         context,
         impact.weaponFamily,

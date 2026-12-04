@@ -84,6 +84,11 @@ assert.equal(upgraded.weapon.combatHullDamage, 2.1);
 const check = {
   save() {},
   restore() {},
+  translate() {},
+  rotate() {},
+  scale() {},
+  rect() {},
+  clip() {},
   beginPath() {},
   moveTo() {},
   lineTo() {},
@@ -94,8 +99,10 @@ const check = {
   strokes: 0,
 };
 fx.drawFluxProjectorPulse(check, { x: 0, y: 0 }, { x: 200, y: 0 }, 0.08);
+assert.equal(check.strokes, 3, 'Möbius pulse draws two intertwined paths and an envelope');
+check.strokes = 0;
 fx.drawFluxProjectorImpact(check, { x: 200, y: 0 }, 0.15, 7, true);
-assert(check.strokes >= 10, 'flux has independent firing and impact effects');
+assert.equal(check.strokes, 2, 'Möbius shield contact draws two independent field paths');
 
 const mountsDir = path.join(root, 'src/data/ships');
 const mounts = fs.readdirSync(mountsDir).filter((name) => name.endsWith('.hardpoints.json'));

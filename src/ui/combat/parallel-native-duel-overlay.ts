@@ -186,7 +186,8 @@ export function paintParallelNativeDuels(options: {
       visibleImpacts.get(combatEffectSource(duel)) ?? [],
       visualElapsed,
       project,
-      (side) => geometry(duel[side]).height
+      (side) => geometry(duel[side]).height,
+      (side) => project(duel[side].position)
     );
   }
 }
