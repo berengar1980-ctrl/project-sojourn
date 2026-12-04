@@ -2138,3 +2138,15 @@ Der Durchmesser in Weltmetern, visuelle Rotation, Schweben und Sensorstatus
 bleiben unverändert. Die FleetCombat-Diagnose zählt Abwürfe, Detonationen,
 Restmunition und sichtbare Zeichenaufrufe ausschließlich im Test. Keine neuen
 Runtime-Zustandsbesitzer, Save-Felder oder Migrationen.
+
+## Austausch der Player-Rümpfe und Hardpoint-Editor (PR #435)
+
+Die beiden Ersatzsprites verwenden unveränderte Schiffs-IDs und Assetpfade.
+Katalogabmessungen, Pivot, Schildzentrum und Hardpoint-Positionen sind
+statische Rumpfdefinitionen; sie werden aus dem vorhandenen Schiffskatalog
+bezogen. Bestehende Saves behalten ihre Schiffs- und Waffen-Slot-IDs.
+Die neuen Positionen beeinflussen die Geometrie neu aufgelöster Schiffe.
+Es entstehen keine neuen Save-Felder, Zustandsbesitzer, Migrationen oder
+Save-Versionen. Der Hardpoint-Editor bearbeitet weiterhin die vorhandenen
+JSON-Dateien. Die Katalog-, Hardpoint- und Restore-Regressionen bleiben
+Bestandteil des Quality Gates; die visuelle Abnahme steht aus.
