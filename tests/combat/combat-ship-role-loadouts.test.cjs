@@ -77,7 +77,12 @@ for (const [index, draft] of duelDefaults.entries()) {
   assert.equal(draft.hullId, 'hull1');
   assert.equal(draft.sensorId, 'sensor1');
   assert.equal(draft.tractorId, 'tractor1');
-  assert.equal(draft.mines.length, 0);
+  assert.deepEqual(draft.mines, ['mine-ion-1', 'mine-shaped-charge-1', 'mine-hunter-1']);
+  assert.deepEqual(
+    setup.mines.map((mine) => mine.id),
+    draft.mines.flatMap((id) => [id, id]),
+    'each default PvP mine module supplies two charges of its own type'
+  );
 }
 assert.equal(duelDefaults[0].armorId, 'armor-front-6');
 assert.equal(duelDefaults[1].armorId, 'armor-all-6');
