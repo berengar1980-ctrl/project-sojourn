@@ -2562,3 +2562,11 @@ physische Positionen, Zielverfolgung, Auslösung, Munition und Schadenswerte
 bleiben unverändert. Die Minen-UI-Regression prüft die Asset-Zuordnung und
 Anbindung der nativen sowie parallelen Kampfansicht. Die visuelle Abnahme
 im Spiel steht noch aus.
+
+## Review-Log (2026-12-04): Gemischte PvP-Minenbestückung
+
+Keine Statusänderung historischer Voidbound-Feature-IDs. Im freien Duell und
+FleetCombat-Testlabor erhalten alle Schiffe je ein Mk-I-Modul jeder Minenfamilie,
+einschließlich zeitversetzter Nachrücker und Sicherheitsdrohnen. Der gemeinsame
+Kampfkern liefert unverändert zwei Minen pro Modul. Die Kampagnenausrüstung
+und die Schadenswerte bleiben unverändert.
