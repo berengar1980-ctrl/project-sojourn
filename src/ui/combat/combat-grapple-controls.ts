@@ -1,3 +1,4 @@
+import { isUncrewedDrone } from '../../core/security-drone';
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
 
 export function updateCombatGrappleButton(
@@ -14,6 +15,8 @@ export function updateCombatGrappleButton(
     : Infinity;
   button.disabled =
     !combat ||
+    isUncrewedDrone(combat.attacker.id, combat.attacker.shipId) ||
+    isUncrewedDrone(combat.defender.id, combat.defender.shipId) ||
     combat.winner !== null ||
     combat.grapple !== null ||
     combat.grappleUsed.attacker ||
