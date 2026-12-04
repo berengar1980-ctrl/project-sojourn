@@ -194,6 +194,14 @@ function chooseWeaponPosture(input: WeaponPostureInput): {
   return forward ? { heading: forward, strafe: travel } : { heading: travel };
 }
 
+function stopDestroyedCombatant(combatant: MutableCombatant): void {
+  delete combatant.tractorLockSourceId;
+  combatant.velocity.x = 0;
+  combatant.velocity.y = 0;
+  combatant.turnRateRadiansPerSecond = 0;
+  combatant.angularThrust = 0;
+}
+
 export function moveCombatant(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -205,11 +213,7 @@ export function moveCombatant(
 ): void {
   clearCombatTractorAnchor(combatant);
   if (combatant.hullHp <= 0) {
-    delete combatant.tractorLockSourceId;
-    combatant.velocity.x = 0;
-    combatant.velocity.y = 0;
-    combatant.turnRateRadiansPerSecond = 0;
-    combatant.angularThrust = 0;
+    stopDestroyedCombatant(combatant);
     return;
   }
 
