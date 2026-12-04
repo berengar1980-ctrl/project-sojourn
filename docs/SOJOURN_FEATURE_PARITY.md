@@ -2590,3 +2590,12 @@ Minenrenderer nutzt mindestens zehn Bildschirmpixel pro identifiziertem Sprite.
 Modelle, Sensorregeln, Animation, Abwurfbedingungen und Schaden bleiben gleich.
 Ein FleetCombat-Test untersucht drei Seeds mit Abwurf-, Detonations-, Munitions-
 und Canvas-Zeichenzählern. Die visuelle Abnahme im Browser steht noch aus.
+
+## Review-Log (2026-12-04): Patrouille 03 im Hardpoint-Editor (PR #435)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Der
+bestehende Patrouillenrumpf `patrol-60m-player-03` und seine vorhandene
+Hardpoint-JSON sind im Editor auswählbar. Ein Regressionstest sichert die
+Aufnahme in die Auswahlliste. Kampfmechanik, Schiffswerte und vorhandene
+Hardpoint-Koordinaten bleiben unverändert. Die zwei Ersatzsprites sind
+nicht Bestandteil dieses PRs; die visuelle Abnahme steht aus.
