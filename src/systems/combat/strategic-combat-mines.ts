@@ -91,10 +91,14 @@ export function maybeDropRuntimeMine(
     (target.velocity.x - source.velocity.x) * (target.position.x - source.position.x) +
       (target.velocity.y - source.velocity.y) * (target.position.y - source.position.y) <
       0;
-  const zoneMine = source.tactic === 'minefield' && usefulMineCorridor(source, target);
+  // A deliberate tactic order is not a prediction of the enemy's approach.
+  // Keep the stock, cooldown and spacing constraints for both player and AI.
+  const orderedMine = source.tactic === 'minefield' && source.combatTacticLocked === true;
+  const zoneMine =
+    source.tactic === 'minefield' && (orderedMine || usefulMineCorridor(source, target));
   if (!canDeployMine(runtime, side, source, Boolean(zoneMine || defensiveMine || tacticalMine)))
     return;
-  if (range > 720) return;
+  if (!orderedMine && range > 720) return;
   const definition = defensiveMine
     ? (source.mineStock.find((mine) => mine.kind === 'hunter') ?? chooseRuntimeMine(source, target))
     : chooseRuntimeMine(source, target);
