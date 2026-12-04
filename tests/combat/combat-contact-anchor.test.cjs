@@ -39,4 +39,4 @@ assert.deepEqual(snapshotBeamEnd({ ...beam, missed: true }, target), point);
 assert.deepEqual(snapshotBeamEnd({ ...beam, targetLocal: undefined }, target), point);
 assert.deepEqual(snapshotBeamEnd({ ...beam, family: 'pulse_laser' }, target), point);
 assert.deepEqual(impactContact({ layer: 'hull', position: point }, target), point);
-console.log('PASS ship-local hits and beam contacts follow translation and rotation; misses stay fixed');
+console.log('PASS ship-local hit anchors follow movement; misses stay fixed');

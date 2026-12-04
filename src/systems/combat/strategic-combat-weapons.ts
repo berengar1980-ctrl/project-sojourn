@@ -2,7 +2,6 @@ import { contactToLocal } from '../../core/combat-contact-anchor';
 import { nativeWeaponDamage } from './combat-native-damage';
 import { recordWeaponDamage, recordWeaponFired } from './combat-weapon-telemetry';
 import type { ShipComponentDefinition } from '../../data/ships/ship-component-catalog';
-
 import type {
   StrategicCombatRuntime,
   StrategicCombatSide,
@@ -13,16 +12,14 @@ import type {
   CombatPoint,
   ShieldSegmentHit,
 } from './strategic-combat-types';
-
 import {
-  combatShieldGeometry,
   combatShieldCenter,
   segmentShieldHit,
   firstObstacleHit,
   applyDamage,
   projectileSpeed,
+  projectileHullEntry,
 } from './strategic-combat-damage';
-
 import {
   addRuntimeBeam,
   noteRuntimeImpact,
@@ -30,7 +27,6 @@ import {
   runtimeCombatant,
   runtimeEnemy,
 } from './strategic-combat-runtime';
-
 import { distance, clamp, weaponKind, normalize } from './strategic-combat-geometry';
 import {
   advanceWeaponCooldowns,
@@ -39,12 +35,7 @@ import {
   selectFireControlVolley,
   commitFireControlVolley,
 } from './combat-weapon-fire-control';
-import {
-  projectileHullEntry,
-  segmentContact,
-  weaponInArc,
-  weaponMuzzle,
-} from './combat-weapon-geometry';
+import { segmentContact, weaponInArc, weaponMuzzle } from './combat-weapon-geometry';
 import { ballisticInterceptPoint } from './combat-weapon-aim';
 import { missedShotEnd } from './combat-miss-depth';
 import { advanceProjectileDistance, projectileLaunchFlight } from './combat-projectile-flight';
@@ -97,7 +88,6 @@ function fireRuntimeInstantWeapon(
     );
     return source.setup.name + ': ' + weapon.name + ' trifft Hindernis';
   }
-
   const contact =
     shieldHit?.point ??
     segmentContact(muzzle, beamEnd, projectileHullEntry(muzzle, beamEnd, target) ?? 1);
@@ -118,7 +108,6 @@ function fireRuntimeInstantWeapon(
     noteRuntimeImpact(runtime, targetSide, 'miss', 0, targetPoint, kind, weapon.weapon.family);
     return source.setup.name + ': ' + weapon.name + ' verfehlt';
   }
-
   runtime.impactSerial += 1;
   const result = applyDamage(
     target,

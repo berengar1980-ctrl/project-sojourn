@@ -227,6 +227,32 @@ function packet(
   }
 }
 
+function drawFadenblitz(ctx: CanvasRenderingContext2D, end: number, age: number, fade: number) {
+  const c = palette.ion_laser;
+  const { line: L, path: P } = pen(ctx, c);
+  // Fadenblitz: narrow core and fixed-size, flickering contact branches.
+  L(0, 0, end, 0, 1.35, fade * 0.65, c);
+  L(0, 0, end, 0, 0.55, fade, white);
+  const phase = Math.floor(age * 27);
+  for (let x = 7, j = 0; x < end - 2; x += 13, j++) {
+    if (fadenNoise(j + phase * 37) < 0.49) continue;
+    const envelope = clamp(Math.min(x, end - x) / 8);
+    const y = (fadenNoise(j + phase * 91) > 0.5 ? 1 : -1) * 3.3 * envelope;
+    P(
+      [
+        [x - 4, 0],
+        [x - 1, y * 0.25],
+        [x + 1, y],
+        [Math.min(end, x + 4), y * 0.4],
+        [Math.min(end, x + 5), 0],
+      ],
+      0.75,
+      fade * 0.85,
+      j % 3 === 0 ? white : c
+    );
+  }
+}
+
 /** Draw moving packets on the physical segment, with the original presentation hit delay. */
 export function labBeam(
   ctx: CanvasRenderingContext2D,
@@ -254,27 +280,7 @@ export function labBeam(
     const reach = clamp(age / Math.max(0.001, hitDelay)),
       end = len * reach;
     if (family === 'ion_laser') {
-      // Fadenblitz: narrow core and fixed-size, flickering contact branches.
-      L(0, 0, end, 0, 1.35, fade * 0.65, c);
-      L(0, 0, end, 0, 0.55, fade, white);
-      const phase = Math.floor(age * 27);
-      for (let x = 7, j = 0; x < end - 2; x += 13, j++) {
-        if (fadenNoise(j + phase * 37) < 0.49) continue;
-        const envelope = clamp(Math.min(x, end - x) / 8);
-        const y = (fadenNoise(j + phase * 91) > 0.5 ? 1 : -1) * 3.3 * envelope;
-        P(
-          [
-            [x - 4, 0],
-            [x - 1, y * 0.25],
-            [x + 1, y],
-            [Math.min(end, x + 4), y * 0.4],
-            [Math.min(end, x + 5), 0],
-          ],
-          0.75,
-          fade * 0.85,
-          j % 3 === 0 ? white : c
-        );
-      }
+      drawFadenblitz(ctx, end, age, fade);
     } else if (family === 'ion_cannon') {
       // Koronafalle
       // The corona is a detached, travelling discharge, not a sustained beam.
