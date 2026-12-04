@@ -52,6 +52,7 @@ export function scenarioArrivals(roster: readonly FleetScenarioShip[], location:
     delete npc.orbit;
     if (!npc.pirate) delete npc.pirateMark;
     if (ship.group === 'drone') equipSecurityDroneMk3(npc);
+    npc.installedComponents = { ...npc.installedComponents, mine: [...ship.draft.mines] };
     arrivals.push({ at: ship.arrivalSeconds, npc });
   }
   return arrivals.sort((a, b) => a.at - b.at);

@@ -1,6 +1,7 @@
 import { recordPerformance } from '../../core/performance-diagnostics';
 import {
   createDefaultDuelDrafts,
+  defaultPvpMines,
   duelCombatant,
   duelInstalledComponents,
   type DuelDraft,
@@ -184,8 +185,9 @@ function campaignPresetSelector(
   }
   select.value = draft.campaignNpcId ?? '';
   select.addEventListener('change', () => {
-    if (select.value) Object.assign(draft, campaignPresetDraft(select.value));
-    else {
+    if (select.value) {
+      Object.assign(draft, campaignPresetDraft(select.value), { mines: defaultPvpMines() });
+    } else {
       delete draft.campaignNpcId;
       Object.assign(
         draft,

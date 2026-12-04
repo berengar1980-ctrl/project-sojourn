@@ -406,7 +406,8 @@ export function createGameController(options: GameControllerOptions): GameContro
   if (!saved) economy.smuggling.activateShip(options.ship.id);
   const state = createInitialControllerState(options, economy);
   const crew = saved?.crew ?? createCrewRosterService(state.playerProfile);
-  const loadouts = saved?.commerce.ships.loadouts ?? createShipLoadoutService();
+  const loadouts =
+    saved?.commerce.ships.loadouts ?? createShipLoadoutService(options.fieldExercise ? 3 : 1);
   const shipOperations =
     saved?.commerce.ships.operating ?? createShipOperatingService(economy.trade);
   const fuelJourney = createFuelJourneyService();

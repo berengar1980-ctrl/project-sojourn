@@ -28,6 +28,11 @@ export interface DuelDraft {
   cargoId?: string;
 }
 
+/** Test loadouts use one Mk I module of each mine family. */
+export function defaultPvpMines(): string[] {
+  return ['mine-ion-1', 'mine-shaped-charge-1', 'mine-hunter-1'];
+}
+
 export function createDefaultDuelDrafts(
   crewIds: readonly [string, string]
 ): [DuelDraft, DuelDraft] {
@@ -42,7 +47,7 @@ export function createDefaultDuelDrafts(
         'weapon-ion-laser-1',
         'weapon-railgun-1',
       ],
-      mines: [],
+      mines: defaultPvpMines(),
       crewId: crewIds[0],
       reactorId: 'reactor6',
       engineId: 'engine1',
@@ -62,7 +67,7 @@ export function createDefaultDuelDrafts(
         'weapon-ion-laser-1',
         'weapon-front-repeater-1',
       ],
-      mines: [],
+      mines: defaultPvpMines(),
       crewId: crewIds[1],
       reactorId: 'reactor6',
       engineId: 'engine1',
@@ -101,6 +106,7 @@ export function duelCombatant(
 ): StrategicCombatantSetup {
   if (draft.campaignNpcId) {
     const npc = campaignCombatPreset(draft.campaignNpcId);
+    npc.installedComponents = { ...npc.installedComponents, mine: [...draft.mines] };
     const id = (campaignPresetIsDrone(npc) ? 'security-drone:' : '') + 'duelist-' + index;
     const setup = npcCombatant({ ...npc, id });
     if (!setup) throw new Error('Missing campaign combatant: ' + npc.shipId);

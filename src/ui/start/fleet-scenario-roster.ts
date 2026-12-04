@@ -4,11 +4,10 @@ import {
   SECURITY_DRONE_PRESET_ID,
 } from './campaign-combat-preset';
 import { npcJobShipRole } from '../../core/npc-types';
-import { SHIP_MINE_CATALOG } from '../../data/combat/ship-mines';
 import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
 import { crewDefinitions } from '../../data/crew/crew-definitions';
 import { fitsWeaponHardpoint, getPlayerShipDefinitions } from '../../systems/ships';
-import type { DuelDraft } from './duel-combatant-setup';
+import { defaultPvpMines, type DuelDraft } from './duel-combatant-setup';
 
 export type FleetScenarioGroup = 'npc' | 'pirates-yellow' | 'pirates-red' | 'drone';
 export type FleetScenarioRole = FleetScenarioGroup | 'player';
@@ -59,7 +58,6 @@ function randomDraft(
   if (group !== 'player') return campaignDraft(group, workRole);
   const ship = pick(getPlayerShipDefinitions());
   const weapons = (SHIP_COMPONENT_CATALOG.weapon ?? []).filter((item) => item.tier === 1);
-  const mines = SHIP_MINE_CATALOG.filter((item) => item.tier === 1);
   const weaponIds = (ship.sprite.hardpoints.weaponMounts ?? []).map((mount) => {
     const compatible = weapons.filter(
       (item) => item.weapon && fitsWeaponHardpoint(ship, mount.slotIndex, item.weapon)
@@ -71,7 +69,7 @@ function randomDraft(
     draft: {
       shipId: ship.id,
       weapons: weaponIds,
-      mines: [pick(mines).id],
+      mines: defaultPvpMines(),
       crewId: pick(crewDefinitions).id,
       reactorId: 'reactor4',
       engineId: 'engine1',
@@ -100,7 +98,10 @@ function campaignDraft(
     );
   });
   const npc = pick(candidates);
-  return { name: npc.name, draft: campaignPresetDraft(npc.id) };
+  return {
+    name: npc.name,
+    draft: { ...campaignPresetDraft(npc.id), mines: defaultPvpMines() },
+  };
 }
 
 /** Generate all combatants, including future reinforcements, before battle start. */
