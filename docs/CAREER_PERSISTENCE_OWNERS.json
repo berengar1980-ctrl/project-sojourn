@@ -37,6 +37,10 @@
       "mode": "derived",
       "reason": "Resets existing combat actor strategy, approach and route fields; owns no state or new checkpoint."
     },
+    "src/systems/combat/combat-projectile-flight.ts": {
+      "mode": "derived",
+      "reason": "Stateless flight integration updates the supplied authoritative MutableProjectile, including its optional missile age; the existing native combat checkpoint owns and copies projectile state."
+    },
     "src/systems/combat/dynamic-fleet-combat.ts": {
       "mode": "transient",
       "reason": "Shared native PvP/campaign combat coordinator; extra actors and targets currently not included in Career combat checkpoint."
