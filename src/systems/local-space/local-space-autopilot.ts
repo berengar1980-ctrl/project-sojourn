@@ -252,7 +252,7 @@ function advanceRouteMotion(
   performance?: ShipFlightPerformance,
   bounds?: ShipFlightBounds
 ): void {
-  const canCorrectReverse = canReverseToFinalWaypoint(
+  const canCorrectReverse = !performance?.omnidirectional && canReverseToFinalWaypoint(
     ship,
     waypoint,
     remainingDistance,
@@ -402,11 +402,18 @@ function advanceForwardRoute(
   bounds?: ShipFlightBounds
 ): void {
   const desiredHeading = heading(ship.position, waypoint);
-  const initialHeadingError = flightAngleDelta(ship.headingRadians, desiredHeading);
+  const omni = performance?.omnidirectional === true;
+  const initialHeadingError = omni ? 0 : flightAngleDelta(ship.headingRadians, desiredHeading);
   const turnRate = performance?.turnRateRadiansPerSecond ?? MAX_TURN_RATE * turnRateMultiplier;
-  const remainingTurn = Math.abs(
-    turnShipTowardHeading(ship, desiredHeading, turnRate, deltaSeconds, performance?.authority)
-  );
+  const remainingTurn = omni
+    ? 0
+    : Math.abs(
+        turnShipTowardHeading(ship, desiredHeading, turnRate, deltaSeconds, performance?.authority)
+      );
+  if (omni) {
+    ship.turnRateRadiansPerSecond = 0;
+    ship.angularThrust = 0;
+  }
   ship.lateralThrust = 0;
 
   const desiredSpeed =
@@ -427,7 +434,7 @@ function advanceForwardRoute(
   applySteeredShipThrust(ship, {
     headingError: initialHeadingError,
     referenceSpeed: performance?.combatSpeed ?? cruiseSpeed,
-    ...(rcsTranslation ? { translation } : {}),
+    ...(omni ? { translation, translationMultiplier: 1 } : rcsTranslation ? { translation } : {}),
     ...routeCommandContext(brakeAtFinalWaypoint && finalWaypoint, performance, bounds),
     targetSpeed: desiredSpeed,
     deltaSeconds,
