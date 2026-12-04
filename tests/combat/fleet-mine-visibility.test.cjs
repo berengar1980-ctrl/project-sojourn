@@ -6,7 +6,8 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { createDynamicFleetCombat } = load('src/systems/combat/dynamic-fleet-combat.ts');
-const { createDefaultDuelDrafts, duelCombatant } = load('src/ui/start/duel-combatant-setup.ts');
+const setupModule = load('src/ui/start/duel-combatant-setup.ts');
+const { createDefaultDuelDrafts, duelCombatant } = setupModule;
 const { getShipDefinition } = load('src/systems/ships/ship-registry.ts');
 const { paintNativeMines } = load('src/ui/combat/combat-native-weapon-painters.ts');
 
@@ -34,7 +35,9 @@ const context = {
   stroke: noop,
   moveTo: noop,
   lineTo: noop,
-  drawImage(image, x, y, width, height) {
+  drawImage(...args) {
+    const width = args[3];
+    const height = args[4];
     draws.push({ width, height });
   },
 };
@@ -66,22 +69,20 @@ function fleetShip(team, index, closePass) {
     id,
     name: id,
   };
-  return {
-    id,
-    team,
-    setup,
-    ...(closePass
-      ? {
-          position: { x: team === 'a' ? 1400 : 1700, y: 800 + index * 1000 },
-          velocity: { x: team === 'a' ? 50 : -50, y: 0 },
-        }
-      : {}),
-  };
+  const ship = { id, team, setup };
+  if (closePass) {
+    ship.position = { x: team === 'a' ? 1400 : 1700, y: 800 + index * 1000 };
+    ship.velocity = { x: team === 'a' ? 50 : -50, y: 0 };
+  }
+  return ship;
 }
 
 function audit(seed, closePass) {
   const teams = ['a', 'b'];
-  const ships = teams.flatMap((team) => [0, 1].map((index) => fleetShip(team, index, closePass)));
+  const ships = [];
+  for (const team of teams) {
+    for (const index of [0, 1]) ships.push(fleetShip(team, index, closePass));
+  }
   const fleet = createDynamicFleetCombat(ships, { width: 4200, height: 2600 }, seed);
   assert(fleet.fieldActors().every((actor) => actor.mineStock.length === 6));
   if (closePass) {
@@ -101,14 +102,15 @@ function audit(seed, closePass) {
     draws = [];
     contactMarkers = 0;
     paintNativeMines(context, mines, project, 0.2, snapshot.elapsedSeconds);
-    assert.equal(draws.length, visible.length, 'each identified mine reaches the sprite painter');
+    assert.equal(draws.length, visible.length, 'identified mines reach the sprite painter');
     assert(draws.every((draw) => draw.width === 10 && draw.height === 10));
     assert.equal(draws.length + contactMarkers, mines.length - hidden.length);
     peakRendered = Math.max(peakRendered, draws.length + contactMarkers);
     peakActive = Math.max(peakActive, mines.length);
     peakHidden = Math.max(peakHidden, hidden.length);
   }
-  const log = [...fleet.duels, ...fleet.supporters].flatMap((service) => service.getCombatLog());
+  const services = [...fleet.duels, ...fleet.supporters];
+  const log = services.flatMap((service) => service.getCombatLog());
   const deployed = log.filter((entry) => entry.detail.startsWith('MINE_DEPLOY ')).length;
   const detonated = log.filter((entry) => entry.detail.startsWith('MINE_DETONATE ')).length;
   const remaining = fleet.fieldActors().map((actor) => ({
@@ -122,19 +124,17 @@ function audit(seed, closePass) {
     assert(peakRendered > 0, 'deployed fleet mines must reach the renderer');
     assert(remaining.some((actor) => actor.mines < 6), 'deployment consumes real stock');
   }
-  console.warn(
-    'FLEET MINE AUDIT ' +
-      JSON.stringify({
-        seed,
-        closePass,
-        deployed,
-        detonated,
-        remaining,
-        peakActive,
-        peakHidden,
-        peakRendered,
-      })
-  );
+  const report = {
+    seed,
+    closePass,
+    deployed,
+    detonated,
+    remaining,
+    peakActive,
+    peakHidden,
+    peakRendered,
+  };
+  console.warn('FLEET MINE AUDIT ' + JSON.stringify(report));
 }
 
 audit(4321, true);
