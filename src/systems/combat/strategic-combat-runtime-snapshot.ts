@@ -3,11 +3,13 @@ import type {
   CombatBeamSnapshot,
   StrategicCombatRuntime,
   StrategicCombatSnapshot,
+  MutableCombatant,
 } from './strategic-combat-types';
 import { combatTractorAnchor } from './combat-inertial-thrust';
 import { snapshot } from './strategic-combat-geometry';
 import { runtimeEnemy } from './strategic-combat-runtime';
 import { mineDetection } from './strategic-combat-movement';
+import { weaponMuzzle } from './combat-weapon-geometry';
 
 function snapshotArenaAsteroid(
   rock: NonNullable<StrategicCombatRuntime['arena']['asteroids']>[number]
@@ -30,11 +32,18 @@ function snapshotArenaAsteroid(
   };
 }
 
+/** Only sustained visual links follow the live emitter; detached shots keep their launch origin. */
+export function snapshotBeamOrigin(beam: CombatBeamSnapshot, source: MutableCombatant) {
+  if (beam.kind === 'tractor') return { ...source.position };
+  if (beam.family === 'ion_laser') return weaponMuzzle(source, beam.weaponIndex);
+  return { ...beam.origin };
+}
+
 /** Active tractor links are projected from the real command, never added to runtime weapons. */
 function snapshotCombatBeams(runtime: StrategicCombatRuntime): CombatBeamSnapshot[] {
   const beams: CombatBeamSnapshot[] = runtime.beams.map((beam) => ({
     ...beam,
-    origin: { ...(beam.kind === 'tractor' ? runtime[beam.owner].position : beam.origin) },
+    origin: snapshotBeamOrigin(beam, runtime[beam.owner]),
     end: { ...(beam.kind === 'tractor' ? runtimeEnemy(runtime, beam.owner).position : beam.end) },
   }));
   if (runtime.winner !== null) return beams.filter((beam) => beam.kind !== 'tractor');

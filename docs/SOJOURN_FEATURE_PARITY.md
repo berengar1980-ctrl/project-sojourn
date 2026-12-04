@@ -2520,3 +2520,11 @@ vorhandene Waffenfamilien erhalten neue Schuss- und Trefferanimationen.
 Die gemeinsame Darstellung skaliert mit der Kamera und verwendet weiterhin
 bestehende Kampfsnapshots. Schadenswerte, Munition, Feuerrate und Flugbahnen
 bleiben unverändert. Die visuelle Abnahme im Spiel steht noch aus.
+
+## Review-Log (2026-12-04): Waffen-VFX ohne falsche Verbindungslinien
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Railgun
+und Ion Cannon behalten kompakte, getrennte Schusseffekte ohne bleibende
+Verbindungslinie. Der Ionenlaser folgt dem bestehenden Waffen-Hardpoint
+auch während Schiffsbewegung und Rotation. Die übrigen Waffen, Treffer,
+Schadenswerte und die Kameraskalierung bleiben unverändert.

@@ -229,6 +229,8 @@ export function labBeam(
   scale = 1
 ): void {
   if (age < 0 || age >= lifetime || !(scale > 0)) return;
+  const detached = family === 'railgun' || family === 'ion_cannon';
+  if (detached && age >= hitDelay) return;
   const dx = to.x - from.x,
     dy = to.y - from.y;
   const len = Math.hypot(dx, dy) / scale,
@@ -253,8 +255,8 @@ export function labBeam(
       for (let j = 1; j < 10; j++) D(((j / 10 + u * 0.36) % 1) * end, 0, 0.9, white, 0.85 * fade);
     } else if (family === 'ion_cannon') {
       // Koronafalle
-      L(0, 0, end, 0, 0.55, 0.42 * fade);
-      const k = end * clamp(u * 1.7);
+      // The corona is a detached, travelling discharge, not a sustained beam.
+      const k = end;
       for (let j = 0; j < 14; j++) {
         const a = (j * TAU) / 14,
           an = a + 0.4,
@@ -272,15 +274,15 @@ export function labBeam(
       D(k, 0, 1.4, white, fade);
     } else if (family === 'railgun') {
       // Stoßnadel
-      L(0, 0, end, 0, 1, fade, white);
-      const k = end * (1 - u * 0.68);
+      // A compact kinetic needle moves forward and vanishes at contact.
+      L(Math.max(0, end - 24), 0, end, 0, 1, fade, white);
       for (let j = 0; j < 3; j++) {
-        const x = k - j * end * 0.04;
+        const x = Math.max(0, end - j * 7);
         P(
           [
-            [x - end * 0.02, -4.5 + j],
+            [Math.max(0, x - 5), -4.5 + j],
             [x, 0],
-            [x - end * 0.02, 4.5 - j],
+            [Math.max(0, x - 5), 4.5 - j],
           ],
           0.75,
           (0.85 - j * 0.18) * fade,
