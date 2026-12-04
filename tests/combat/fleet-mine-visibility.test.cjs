@@ -16,6 +16,7 @@ global.Image = class {
 };
 
 let draws = [];
+let contactMarkers = 0;
 const noop = () => {};
 const context = {
   globalAlpha: 1,
@@ -27,7 +28,9 @@ const context = {
   rotate: noop,
   beginPath: noop,
   arc: noop,
-  fill: noop,
+  fill() {
+    contactMarkers += 1;
+  },
   stroke: noop,
   moveTo: noop,
   lineTo: noop,
@@ -97,10 +100,12 @@ function audit(seed, closePass) {
     const visible = mines.filter((mine) => mine.detection === 'identified');
     const hidden = mines.filter((mine) => mine.detection === 'hidden');
     draws = [];
+    contactMarkers = 0;
     paintNativeMines(context, mines, project, 0.2, snapshot.elapsedSeconds);
     assert.equal(draws.length, visible.length, 'each identified mine reaches the sprite painter');
     assert(draws.every((draw) => draw.width === 10 && draw.height === 10));
-    peakRendered = Math.max(peakRendered, draws.length);
+    assert.equal(draws.length + contactMarkers, mines.length - hidden.length);
+    peakRendered = Math.max(peakRendered, draws.length + contactMarkers);
     peakActive = Math.max(peakActive, mines.length);
     peakHidden = Math.max(peakHidden, hidden.length);
   }
