@@ -252,13 +252,15 @@ function advanceRouteMotion(
   performance?: ShipFlightPerformance,
   bounds?: ShipFlightBounds
 ): void {
-  const canCorrectReverse = !performance?.omnidirectional && canReverseToFinalWaypoint(
-    ship,
-    waypoint,
-    remainingDistance,
-    finalWaypoint,
-    allowReverseCorrection
-  );
+  const canCorrectReverse =
+    !performance?.omnidirectional &&
+    canReverseToFinalWaypoint(
+      ship,
+      waypoint,
+      remainingDistance,
+      finalWaypoint,
+      allowReverseCorrection
+    );
   if (canCorrectReverse) {
     advanceReverseCorrection(
       ship,
@@ -434,7 +436,11 @@ function advanceForwardRoute(
   applySteeredShipThrust(ship, {
     headingError: initialHeadingError,
     referenceSpeed: performance?.combatSpeed ?? cruiseSpeed,
-    ...(omni ? { translation, translationMultiplier: 1 } : rcsTranslation ? { translation } : {}),
+    ...(omni
+      ? { translation, translationMultiplier: 1 }
+      : rcsTranslation
+        ? { translation }
+        : {}),
     ...routeCommandContext(brakeAtFinalWaypoint && finalWaypoint, performance, bounds),
     targetSpeed: desiredSpeed,
     deltaSeconds,
