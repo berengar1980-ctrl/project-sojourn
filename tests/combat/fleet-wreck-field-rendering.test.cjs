@@ -40,3 +40,36 @@ assert.match(
   'only displayed hulls and fragments shrink; collision radii remain unchanged'
 );
 console.log('PASS FleetCombat wreck visibility and half-original visual scale');
+
+const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const { CombatFleetWreckEffects } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/combat/combat-fleet-wreck-effects.ts'
+);
+const effects = new CombatFleetWreckEffects();
+const context = new Proxy(
+  {},
+  {
+    get: (target, key) =>
+      target[key] ??
+      (() => ({
+        addColorStop() {},
+      })),
+  }
+);
+const wreck = {
+  id: 'fleet-wreck:destroyed',
+  position: { x: 100, y: 100 },
+  rotation: 0,
+  radius: 36,
+};
+const project = (point) => point;
+effects.draw(context, [wreck], project, 1, 100, 800, 600);
+assert.equal(effects.smokeById.size, 1, 'a new wreck starts an emitter');
+effects.draw(context, [wreck], project, 1, 103, 800, 600);
+assert.equal(effects.smokeById.size, 1);
+effects.draw(context, [wreck], project, 1, 113, 800, 600);
+assert.equal(effects.smokeById.size, 0, 'old wrecks no longer emit fire or smoke');
+effects.reset();
+effects.draw(context, [wreck], project, 1, 114, 800, 600);
+assert.equal(effects.smokeById.size, 1, 'a reused ship ID in a new encounter gets fresh effects');
