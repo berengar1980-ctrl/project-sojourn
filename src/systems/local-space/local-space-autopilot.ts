@@ -389,6 +389,10 @@ function routeCommandContext(
   };
 }
 
+function needsRouteTranslation(terminal: boolean, headingError: number): boolean {
+  return terminal && Math.abs(headingError) > 0.35;
+}
+
 function advanceForwardRoute(
   ship: LocalShipState,
   waypoint: WorldPoint,
@@ -428,8 +432,10 @@ function advanceForwardRoute(
   const dx = waypoint.x - ship.position.x;
   const dy = waypoint.y - ship.position.y;
   const magnitude = Math.hypot(dx, dy);
-  const rcsTranslation =
-    brakeAtFinalWaypoint && finalWaypoint && Math.abs(initialHeadingError) > 0.35;
+  const rcsTranslation = needsRouteTranslation(
+    brakeAtFinalWaypoint && finalWaypoint,
+    initialHeadingError
+  );
   const translation = magnitude > 0 ? { x: dx / magnitude, y: dy / magnitude } : { x: 0, y: 0 };
   applySteeredShipThrust(ship, {
     headingError: initialHeadingError,
