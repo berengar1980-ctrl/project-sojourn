@@ -38,7 +38,9 @@ for (const file of tests) {
   if (result.status === 0) {
     console.log(`PASS ${label}`);
     for (const line of (result.stderr ?? '').split('\n')) {
-      if (line.startsWith('HISTORICAL REPLAY DIFF ')) console.warn(line);
+      if (line.startsWith('HISTORICAL REPLAY DIFF ') || line.startsWith('FLEET MINE AUDIT ')) {
+        console.warn(line);
+      }
     }
   } else {
     failed++;

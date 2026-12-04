@@ -16,6 +16,7 @@ const MINE_SPRITE_PATHS: Record<CombatMineSnapshot['kind'], string> = {
   hunter: '/mines/sojourn-hunter.png',
 };
 const MINE_DIAMETER_METERS = 3;
+const MIN_MINE_SPRITE_PIXELS = 10;
 const mineImages = new Map<CombatMineSnapshot['kind'], HTMLImageElement>();
 
 function mineSprite(kind: CombatMineSnapshot['kind']): HTMLImageElement | null {
@@ -41,7 +42,7 @@ export function drawCombatMineMarker(
   // Do not disclose a mine's type before its sensor contact is identified.
   const sprite = mine.detection === 'identified' ? mineSprite(mine.kind) : null;
   if (sprite) {
-    const size = Math.max(4, MINE_DIAMETER_METERS * scale);
+    const size = Math.max(MIN_MINE_SPRITE_PIXELS, MINE_DIAMETER_METERS * scale);
     const phase = mine.id * 2.399963 + (mine.owner === 'attacker' ? 0 : Math.PI);
     const amplitude = Math.min(size * 0.13, Math.max(0.35, scale * 0.4));
     const direction = mine.id % 2 === 0 ? 1 : -1;
