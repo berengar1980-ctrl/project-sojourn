@@ -1246,3 +1246,13 @@ Der produktive Raketenflug wird für alle drei Seeds auf deterministische
 Wiederholung geprüft; Seed 7 erhält zusätzlich die neue, im CI-Lauf
 47290088808 ermittelte exakte Snapshot-Referenz. Keine Referenzprüfung
 wird übersprungen; die alte Flugregel ist nur im Test verfügbar.
+
+## Waffen-VFX: Fadenblitz und lokale Trefferanker
+
+Schild- und Hüllentreffer speichern optional targetLocal am vorhandenen
+Impact-Ereignis. Ein erfolgreicher Ionenlaser speichert denselben lokalen
+Kontakt am vorhandenen Beam. Der native Kampfcheckpoint kopiert diese
+Felder; Altstände ohne Anker verwenden weiterhin die Weltkoordinaten.
+Kollision, Schaden und ursprüngliche Trefferposition bleiben unverändert.
+Der historische Physik-Replay ignoriert ausschließlich das neue visuelle
+Metadatum; ein separater Test prüft die Ankerprojektion.

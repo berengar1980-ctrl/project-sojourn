@@ -2544,3 +2544,10 @@ Missile und HE Missile erhalten eine langsame Ausstoßphase, zeitgesteuerte
 Zündung und Beschleunigung. Die HE Missile erreicht eine niedrigere
 Reisegeschwindigkeit. Bestehende Lenkung, Kollisionsprüfung, Munition und
 Schadenswerte bleiben erhalten; die Flugzeit ändert sich bewusst.
+
+## Review-Log (2026-12-04): Fadenblitz und bewegte Treffer
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Ionenlaser
+und zugehöriger Aufprall verwenden Fadenblitz aus dem Variantenlabor. Die
+Trefferanimation bleibt bei Schild- und Hüllenkontakt am bewegten Ziel;
+Fehlschüsse und Hindernisse bleiben weltfest. Keine Schadensänderung.

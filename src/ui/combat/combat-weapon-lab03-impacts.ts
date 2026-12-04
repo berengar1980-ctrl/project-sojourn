@@ -179,18 +179,23 @@ function impact_guided_missile({ L, D, B, surface, u, a, z, shield }: ImpactFram
   }
 }
 
-function impact_ion_laser({ P, D, fracture, u, a, c, shield }: ImpactFrame) {
-  for (const q of [-1, 1]) {
-    const h = 2 + 12 * u;
+function impact_ion_laser({ P, D, u, a, c, shield }: ImpactFrame) {
+  for (let j = 0; j < 7; j++) {
+    const s = j % 2 ? 1 : -1;
+    const y = s * (2 + u * (8 + j));
     P(
-      points(23, (p) => [sin(p * TAU * 2 - u * 15) * 2.1, q * h * p]),
-      0.8,
-      a,
-      c
+      [
+        [0, 0],
+        [-2 - u * 4, y * 0.5],
+        [shield ? -4 : -1, y],
+        [-3 - u * 7, y + s * 2],
+      ],
+      0.75,
+      a * (0.8 - j * 0.055),
+      j % 2 ? c : white
     );
-    D(0, q * h, 1.2, white, a);
   }
-  if (!shield) fracture(4, a * 0.7, white);
+  D(0, 0, 1.8 * (1 - u) + 0.5, white, a);
 }
 
 function impact_ion_cannon({ P, D, surface, u, a, k, c, shield }: ImpactFrame) {

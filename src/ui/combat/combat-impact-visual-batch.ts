@@ -1,3 +1,4 @@
+import { impactContact, type CombatContactPose } from '../../core/combat-contact-anchor';
 import type { StrategicCombatSide } from '../../systems/combat/strategic-combat-service';
 import type { VisibleCombatImpact, Point } from './strategic-combat-renderer-types';
 import { drawVisionWeaponImpact } from './combat-weapon-vision-renderer';
@@ -11,13 +12,14 @@ export function drawCombatImpactBatch(
   elapsedSeconds: number,
   screen: (position: Point) => Point,
   shipHeight: (side: StrategicCombatSide) => number,
-  targetCenter?: (side: StrategicCombatSide) => Point
+  targetCenter?: (side: StrategicCombatSide) => Point,
+  targetPose?: (side: StrategicCombatSide) => CombatContactPose
 ): void {
   for (const visible of impacts) {
     const impact = visible.impact;
     const age = elapsedSeconds - visible.startedAt;
     if (age < 0) continue;
-    const point = screen(impact.position);
+    const point = screen(impactContact(impact, targetPose?.(impact.target)));
     if (impact.weaponFamily && impact.layer !== 'miss') {
       const view = weaponImpactView(
         shipHeight(impact.target),
@@ -31,7 +33,7 @@ export function drawCombatImpactBatch(
       context.clip();
       context.translate(point.x, point.y);
       context.scale(view.scale, view.scale);
-      if (targetCenter) {
+      if (targetCenter && impact.layer !== 'obstacle') {
         const center = targetCenter(impact.target);
         context.rotate(Math.atan2(center.y - point.y, center.x - point.x));
       }

@@ -122,7 +122,8 @@ export function drawLocalNpcCombatEffects(
         const ship = duel[side];
         return camera.scale(getShipDefinition(ship.shipId)?.nominalLengthMeters ?? 60) / 2;
       },
-      (side) => screen(duel[side].position)
+      (side) => screen(duel[side].position),
+      (side) => duel[side]
     );
   }
   retainActiveEffects(active);

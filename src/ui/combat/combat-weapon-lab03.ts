@@ -15,6 +15,10 @@ import {
 export { LAB_IMPACT_SECONDS, labImpact } from './combat-weapon-lab03-impacts';
 
 const { sin, cos, PI, abs } = Math;
+function fadenNoise(seed: number): number {
+  const value = sin(seed * 127.1 + 311.7) * 43758.5453;
+  return value - Math.floor(value);
+}
 const smooth = (n: number) => {
   const t = clamp(n);
   return t * t * (3 - 2 * t);
@@ -250,26 +254,27 @@ export function labBeam(
     const reach = clamp(age / Math.max(0.001, hitDelay)),
       end = len * reach;
     if (family === 'ion_laser') {
-      // Interferometer: fixed wavelength, amplitude and dot spacing in world units.
-      // Extra range adds cycles rather than stretching the existing waveform.
-      const wavelength = 30;
-      const amplitude = 3;
-      const taper = 8;
-      const samples = Math.max(2, Math.ceil(end / 3) + 1);
-      for (const sign of [-1, 1])
+      // Fadenblitz: narrow core and fixed-size, flickering contact branches.
+      L(0, 0, end, 0, 1.35, fade * 0.65, c);
+      L(0, 0, end, 0, 0.55, fade, white);
+      const phase = Math.floor(age * 27);
+      for (let x = 7, j = 0; x < end - 2; x += 13, j++) {
+        if (fadenNoise(j + phase * 37) < 0.49) continue;
+        const envelope = clamp(Math.min(x, end - x) / 8);
+        const y = (fadenNoise(j + phase * 91) > 0.5 ? 1 : -1) * 3.3 * envelope;
         P(
-          points(samples, (p) => {
-            const x = p * end;
-            const envelope = clamp(Math.min(x, end - x) / taper);
-            return [x, sign * sin((x / wavelength) * TAU + age * 24) * amplitude * envelope];
-          }),
+          [
+            [x - 4, 0],
+            [x - 1, y * 0.25],
+            [x + 1, y],
+            [Math.min(end, x + 4), y * 0.4],
+            [Math.min(end, x + 5), 0],
+          ],
           0.75,
-          0.9 * fade,
-          sign === 1 ? c : white
+          fade * 0.85,
+          j % 3 === 0 ? white : c
         );
-      const spacing = 15;
-      const offset = (age * 54) % spacing;
-      for (let x = offset; x < end; x += spacing) D(x, 0, 0.9, white, 0.85 * fade);
+      }
     } else if (family === 'ion_cannon') {
       // Koronafalle
       // The corona is a detached, travelling discharge, not a sustained beam.
