@@ -1,3 +1,4 @@
+import { isUncrewedDrone } from '../../core/security-drone';
 import type { CombatCamera, CombatCameraPose } from './combat-camera';
 import type {
   StrategicCombatService,
@@ -267,6 +268,8 @@ function updateCombatActionButtons(
 ): void {
   if (grappleButton) {
     grappleButton.disabled =
+      isUncrewedDrone(model.attacker.id, model.attacker.shipId) ||
+      isUncrewedDrone(model.defender.id, model.defender.shipId) ||
       model.winner !== null ||
       model.grapple !== null ||
       model.grappleUsed.attacker ||
