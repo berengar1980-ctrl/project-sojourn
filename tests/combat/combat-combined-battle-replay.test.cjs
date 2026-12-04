@@ -9,20 +9,22 @@ const { createStrategicCombatService } = loadStandaloneTypeScriptModule(
   'src/systems/combat/strategic-combat-service.ts'
 );
 // The original golden replays use the former constant-speed flight law only.
-const { createStrategicCombatService: createLegacyFlightCombat } = loadStandaloneTypeScriptModule(
+const legacyFlight = {
+  'src/systems/combat/combat-projectile-flight.ts': {
+    projectileLaunchFlight(_kind, _family, speed, range) {
+      return { speed, ttlSeconds: Math.max(0.4, range / speed + 0.8) };
+    },
+    advanceProjectileDistance(projectile, delta) {
+      return projectile.speed * delta;
+    },
+  },
+};
+const legacyService = loadStandaloneTypeScriptModule(
   root,
   'src/systems/combat/strategic-combat-service.ts',
-  {
-    'src/systems/combat/combat-projectile-flight.ts': {
-      projectileLaunchFlight(_kind, _family, speed, range) {
-        return { speed, ttlSeconds: Math.max(0.4, range / speed + 0.8) };
-      },
-      advanceProjectileDistance(projectile, delta) {
-        return projectile.speed * delta;
-      },
-    },
-  }
+  legacyFlight
 );
+const createLegacyFlightCombat = legacyService.createStrategicCombatService;
 const { getShipMine } = loadStandaloneTypeScriptModule(root, 'src/data/combat/ship-mines.ts');
 const laser = {
   id: 'integration-laser',
@@ -91,12 +93,7 @@ const arena = {
   obstacles: [{ id: 'test-rock', position: { x: 1000, y: 650 }, radius: 135 }],
 };
 function simulate(seed, createCombat = createStrategicCombatService) {
-  const combat = createCombat(
-    setup('miner', 'minefield'),
-    setup('hunter', 'fight'),
-    seed,
-    arena
-  );
+  const combat = createCombat(setup('miner', 'minefield'), setup('hunter', 'fight'), seed, arena);
   const digest = require('node:crypto').createHash('sha256');
   const trace = [];
   for (let frame = 0; frame < 180; frame += 1) {
@@ -156,7 +153,7 @@ for (const seed of [7, 19, 1337]) {
       first.digest,
       'd6c656a0c82f6a61de2cd1124524dbf3dcb13794c208481cb20fb1e42e2518e7'
     );
-    assert.notEqual(first.digest, legacy.digest, 'the approved missile flight change is exercised');
+    assert.notEqual(first.digest, legacy.digest, 'the new flight law is exercised');
   }
   assert(first.trace.length > 20, 'battle simulation advances beyond opening exchanges');
 }
