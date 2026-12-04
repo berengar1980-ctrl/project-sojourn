@@ -14,3 +14,8 @@ export const DRONE_SHIELD_RADIUS_METERS = 18;
 export function isSecurityDrone(id?: string): boolean {
   return id?.startsWith('security-drone:') ?? false;
 }
+
+/** The GC-87 is uncrewed, irrespective of how its encounter ID was assigned. */
+export function isUncrewedDrone(id?: string, shipId?: string): boolean {
+  return isSecurityDrone(id) || shipId === SECURITY_DRONE_SHIP_ID;
+}
