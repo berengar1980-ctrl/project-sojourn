@@ -27,6 +27,7 @@ export interface ShipFlightAuthority {
 
 export interface ShipFlightPerformance {
   readonly combatSpeed: number;
+  readonly omnidirectional?: boolean;
   readonly turnRateRadiansPerSecond: number;
   readonly accelerationMetersPerSecond2: number;
   readonly authority?: ShipFlightAuthority;
