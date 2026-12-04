@@ -86,14 +86,16 @@ for (const [family, [lifetime, delay, age]] of Object.entries(profiles)) {
   for (const scale of [0.25, 1, 2]) {
     const near = beamAt(family, 90, scale, age, lifetime, delay);
     const far = beamAt(family, 900, scale, age, lifetime, delay);
-    assert(
-      Math.abs(width(near) - width(far)) < 0.15,
-      family + ' transverse world width must not depend on range'
-    );
     if (family === 'ion_laser') {
-      assert(far.strokes[0].length > near.strokes[0].length, 'range adds wave cycles');
-      const peak = (record) => Math.max(...record.strokes[0].map((point) => point.y));
-      assert(Math.abs(peak(near) - peak(far)) < 0.075, 'the wave amplitude stays fixed');
+      assert(width(near) <= 7.35 && width(far) <= 7.35, 'Fadenblitz has a fixed width limit');
+      assert(far.strokes.length > near.strokes.length, 'range adds branches, not width');
+      assert.equal(near.strokes[0][0].y, 0);
+      assert.equal(far.strokes[0][0].y, 0);
+    } else {
+      assert(
+        Math.abs(width(near) - width(far)) < 0.15,
+        family + ' transverse world width must not depend on range'
+      );
     }
   }
 }

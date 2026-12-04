@@ -226,3 +226,35 @@ export function firstObstacleHit(
   }
   return nearest;
 }
+
+export function projectileHullEntry(
+  from: CombatPoint,
+  next: CombatPoint,
+  target: MutableCombatant
+): number | null {
+  const hitRadius = Math.max(28, Math.min(45, combatShieldGeometry(target).radiusY));
+  const dx = next.x - from.x;
+  const dy = next.y - from.y;
+  const x = from.x - target.position.x;
+  const y = from.y - target.position.y;
+  const c = x * x + y * y - hitRadius * hitRadius;
+  if (c <= 0) return 0;
+  const a = dx * dx + dy * dy;
+  const halfB = x * dx + y * dy;
+  const discriminant = halfB * halfB - a * c;
+  if (a <= 0 || discriminant < 0) return null;
+  const entry = (-halfB - Math.sqrt(discriminant)) / a;
+  return entry >= 0 && entry <= 1 ? entry : null;
+}
+
+/** Visual hull contact uses the same collision radius as travelling projectiles. */
+export function weaponVisualContact(
+  from: CombatPoint,
+  end: CombatPoint,
+  target: MutableCombatant,
+  shieldHit: ShieldSegmentHit | null
+): CombatPoint {
+  if (shieldHit) return shieldHit.point;
+  const entry = projectileHullEntry(from, end, target) ?? 1;
+  return { x: from.x + (end.x - from.x) * entry, y: from.y + (end.y - from.y) * entry };
+}

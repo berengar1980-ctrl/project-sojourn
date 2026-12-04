@@ -1,3 +1,4 @@
+import { contactToWorld } from '../../core/combat-contact-anchor';
 import { isTractorLocked } from './combat-tractor-pulse';
 import type {
   CombatBeamSnapshot,
@@ -39,12 +40,21 @@ export function snapshotBeamOrigin(beam: CombatBeamSnapshot, source: MutableComb
   return { ...beam.origin };
 }
 
+/** Successful sustained beams follow the target's original local contact. */
+export function snapshotBeamEnd(beam: CombatBeamSnapshot, target: MutableCombatant) {
+  if (beam.kind === 'tractor') return { ...target.position };
+  if (beam.family === 'ion_laser' && !beam.missed && beam.targetLocal) {
+    return contactToWorld(beam.targetLocal, target);
+  }
+  return { ...beam.end };
+}
+
 /** Active tractor links are projected from the real command, never added to runtime weapons. */
 function snapshotCombatBeams(runtime: StrategicCombatRuntime): CombatBeamSnapshot[] {
   const beams: CombatBeamSnapshot[] = runtime.beams.map((beam) => ({
     ...beam,
     origin: snapshotBeamOrigin(beam, runtime[beam.owner]),
-    end: { ...(beam.kind === 'tractor' ? runtimeEnemy(runtime, beam.owner).position : beam.end) },
+    end: snapshotBeamEnd(beam, runtimeEnemy(runtime, beam.owner)),
   }));
   if (runtime.winner !== null) return beams.filter((beam) => beam.kind !== 'tractor');
   for (const [index, owner] of (['attacker', 'defender'] as const).entries()) {
@@ -148,6 +158,7 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
     recentImpacts: runtime.recentImpacts.map((impact) => ({
       ...impact,
       position: { ...impact.position },
+      ...(impact.targetLocal ? { targetLocal: { ...impact.targetLocal } } : {}),
     })),
     arena: {
       width: runtime.arena.width,

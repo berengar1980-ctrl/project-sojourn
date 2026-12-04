@@ -98,7 +98,10 @@ function simulate(seed, createCombat = createStrategicCombatService) {
   const trace = [];
   for (let frame = 0; frame < 180; frame += 1) {
     const snapshot = combat.tick(0.08);
-    digest.update(JSON.stringify(snapshot));
+    // The local contact is presentation metadata, not part of the historical physics digest.
+    digest.update(
+      JSON.stringify(snapshot, (key, value) => (key === 'targetLocal' ? undefined : value))
+    );
     for (const ship of [snapshot.attacker, snapshot.defender]) {
       assert(Number.isFinite(ship.position.x) && Number.isFinite(ship.position.y));
       assert(ship.position.x >= 0 && ship.position.x <= arena.width);

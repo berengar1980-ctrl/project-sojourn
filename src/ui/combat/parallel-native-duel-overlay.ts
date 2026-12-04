@@ -187,7 +187,8 @@ export function paintParallelNativeDuels(options: {
       visualElapsed,
       project,
       (side) => geometry(duel[side]).height,
-      (side) => project(duel[side].position)
+      (side) => project(duel[side].position),
+      (side) => duel[side]
     );
   }
 }

@@ -193,6 +193,7 @@ export interface CombatProjectileSnapshot {
   readonly missed?: boolean;
 }
 export interface CombatBeamSnapshot {
+  readonly targetLocal?: CombatPoint;
   readonly tractorMotion?: 'pull' | 'push';
   /** Animation time for a continuous, snapshot-only tractor link. */
   readonly tractorElapsedSeconds?: number;
@@ -220,6 +221,7 @@ export interface CombatMineSnapshot {
   readonly detection: MineContactLevel;
 }
 export interface CombatImpactSnapshot {
+  readonly targetLocal?: CombatPoint;
   readonly serial: number;
   readonly target: StrategicCombatSide;
   readonly layer: CombatImpactLayer;
@@ -422,6 +424,7 @@ export interface MutableProjectile {
 }
 
 interface MutableBeam {
+  targetLocal?: CombatPoint;
   tractorMotion?: 'pull' | 'push';
   id: number;
   owner: StrategicCombatSide;
@@ -434,7 +437,6 @@ interface MutableBeam {
   maxTtlSeconds: number;
   missed?: boolean;
 }
-
 export interface MutableMine {
   id: number;
   owner: StrategicCombatSide;
@@ -445,7 +447,6 @@ export interface MutableMine {
 }
 
 export type { ShieldSegmentHit } from './combat-shield-segment-types';
-
 export interface MutableThrownAsteroid {
   readonly debrisVariant?: SalvageDebrisVariant;
   readonly sectionVariant?: SalvageSectionVariant;
@@ -464,7 +465,6 @@ export interface MutableThrownAsteroid {
   phase: 'capture' | 'charge' | 'flight';
   origin: CombatPoint;
 }
-
 export interface StrategicCombatRuntime {
   readonly seed: number;
   randomCalls: number;

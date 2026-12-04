@@ -53,3 +53,10 @@ export function weaponInArc(
   const delta = Math.atan2(Math.sin(bearing - facing), Math.cos(bearing - facing));
   return Math.abs(delta) <= (degrees * Math.PI) / 360 + 0.000001;
 }
+
+export function segmentContact(from: CombatPoint, to: CombatPoint, fraction: number): CombatPoint {
+  return {
+    x: from.x + (to.x - from.x) * fraction,
+    y: from.y + (to.y - from.y) * fraction,
+  };
+}

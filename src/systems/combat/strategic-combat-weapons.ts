@@ -1,7 +1,6 @@
 import { nativeWeaponDamage } from './combat-native-damage';
 import { recordWeaponDamage, recordWeaponFired } from './combat-weapon-telemetry';
 import type { ShipComponentDefinition } from '../../data/ships/ship-component-catalog';
-
 import type {
   StrategicCombatRuntime,
   StrategicCombatSide,
@@ -12,16 +11,15 @@ import type {
   CombatPoint,
   ShieldSegmentHit,
 } from './strategic-combat-types';
-
 import {
-  combatShieldGeometry,
   combatShieldCenter,
   segmentShieldHit,
   firstObstacleHit,
   applyDamage,
   projectileSpeed,
+  projectileHullEntry,
+  weaponVisualContact,
 } from './strategic-combat-damage';
-
 import {
   addRuntimeBeam,
   noteRuntimeImpact,
@@ -29,7 +27,6 @@ import {
   runtimeCombatant,
   runtimeEnemy,
 } from './strategic-combat-runtime';
-
 import { distance, clamp, weaponKind, normalize } from './strategic-combat-geometry';
 import {
   advanceWeaponCooldowns,
@@ -38,7 +35,7 @@ import {
   selectFireControlVolley,
   commitFireControlVolley,
 } from './combat-weapon-fire-control';
-import { weaponInArc, weaponMuzzle } from './combat-weapon-geometry';
+import { segmentContact, weaponInArc, weaponMuzzle } from './combat-weapon-geometry';
 import { ballisticInterceptPoint } from './combat-weapon-aim';
 import { missedShotEnd } from './combat-miss-depth';
 import { advanceProjectileDistance, projectileLaunchFlight } from './combat-projectile-flight';
@@ -91,13 +88,22 @@ function fireRuntimeInstantWeapon(
     );
     return source.setup.name + ': ' + weapon.name + ' trifft Hindernis';
   }
-
-  addRuntimeBeam(runtime, side, kind, weapon.weapon.family, muzzle, beamEnd, weaponIndex, !hit);
+  const contact = weaponVisualContact(muzzle, beamEnd, target, shieldHit);
+  addRuntimeBeam(
+    runtime,
+    side,
+    kind,
+    weapon.weapon.family,
+    muzzle,
+    beamEnd,
+    weaponIndex,
+    !hit,
+    contact
+  );
   if (!hit) {
     noteRuntimeImpact(runtime, targetSide, 'miss', 0, targetPoint, kind, weapon.weapon.family);
     return source.setup.name + ': ' + weapon.name + ' verfehlt';
   }
-
   runtime.impactSerial += 1;
   const result = applyDamage(
     target,
@@ -112,16 +118,20 @@ function fireRuntimeInstantWeapon(
     effectiveTargetSubsystem(source, target)
   );
   recordWeaponDamage(source, weaponIndex, result.layer, result.damage, result.subsystem);
-  recordRuntimeImpact(runtime, {
-    serial: runtime.impactSerial,
-    target: targetSide,
-    layer: result.layer,
-    ...(result.subsystem ? { subsystem: result.subsystem } : {}),
-    damage: result.damage,
-    position: { ...result.point },
-    weaponKind: kind,
-    weaponFamily: weapon.weapon.family,
-  });
+  recordRuntimeImpact(
+    runtime,
+    {
+      serial: runtime.impactSerial,
+      target: targetSide,
+      layer: result.layer,
+      ...(result.subsystem ? { subsystem: result.subsystem } : {}),
+      damage: result.damage,
+      position: { ...result.point },
+      weaponKind: kind,
+      weaponFamily: weapon.weapon.family,
+    },
+    contact
+  );
   return (
     source.setup.name +
     ': ' +
@@ -297,7 +307,8 @@ function recordProjectileDamage(
   projectile: MutableProjectile,
   source: MutableCombatant,
   target: MutableCombatant,
-  shieldHit?: ShieldSegmentHit
+  shieldHit: ShieldSegmentHit | undefined,
+  contact: CombatPoint
 ): ReturnType<typeof applyDamage> {
   runtime.impactSerial += 1;
   const result = applyDamage(
@@ -316,15 +327,19 @@ function recordProjectileDamage(
   );
   const targetSide: StrategicCombatSide = projectile.owner === 'attacker' ? 'defender' : 'attacker';
   recordWeaponDamage(source, projectile.weaponIndex, result.layer, result.damage, result.subsystem);
-  recordRuntimeImpact(runtime, {
-    serial: runtime.impactSerial,
-    target: targetSide,
-    layer: result.layer,
-    damage: result.damage,
-    position: { ...result.point },
-    weaponKind: projectile.kind,
-    weaponFamily: projectile.family,
-  });
+  recordRuntimeImpact(
+    runtime,
+    {
+      serial: runtime.impactSerial,
+      target: targetSide,
+      layer: result.layer,
+      damage: result.damage,
+      position: { ...result.point },
+      weaponKind: projectile.kind,
+      weaponFamily: projectile.family,
+    },
+    contact
+  );
   return result;
 }
 
@@ -348,26 +363,6 @@ function expireProjectile(
   runtime.projectiles.splice(index, 1);
 }
 
-function projectileHullEntry(
-  from: CombatPoint,
-  next: CombatPoint,
-  target: MutableCombatant
-): number | null {
-  const hitRadius = Math.max(28, Math.min(45, combatShieldGeometry(target).radiusY));
-  const dx = next.x - from.x;
-  const dy = next.y - from.y;
-  const x = from.x - target.position.x;
-  const y = from.y - target.position.y;
-  const c = x * x + y * y - hitRadius * hitRadius;
-  if (c <= 0) return 0;
-  const a = dx * dx + dy * dy;
-  const halfB = x * dx + y * dy;
-  const discriminant = halfB * halfB - a * c;
-  if (a <= 0 || discriminant < 0) return null;
-  const entry = (-halfB - Math.sqrt(discriminant)) / a;
-  return entry >= 0 && entry <= 1 ? entry : null;
-}
-
 function projectileTargetHit(
   projectile: MutableProjectile,
   next: CombatPoint,
@@ -388,6 +383,7 @@ function completeProjectileHit(
   source: MutableCombatant,
   target: MutableCombatant,
   shieldHit: ShieldSegmentHit | null,
+  contact: CombatPoint,
   index: number
 ): void {
   const result = recordProjectileDamage(
@@ -395,7 +391,8 @@ function completeProjectileHit(
     projectile,
     source,
     target,
-    shieldHit ?? undefined
+    shieldHit ?? undefined,
+    contact
   );
   runtime.lastEvent =
     source.setup.name +
@@ -464,7 +461,8 @@ function advanceRuntimeProjectile(
     return;
   }
   if (targetEntry !== null) {
-    completeProjectileHit(runtime, projectile, source, target, shieldHit, index);
+    const contact = shieldHit?.point ?? segmentContact(projectile.position, next, targetEntry);
+    completeProjectileHit(runtime, projectile, source, target, shieldHit, contact, index);
     return;
   }
   projectile.position = next;

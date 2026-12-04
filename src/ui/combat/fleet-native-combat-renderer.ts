@@ -314,7 +314,8 @@ export class FleetNativeCombatRenderer {
       visualElapsed,
       (point) => this.screen(point, width, height),
       (side) => this.shipGeometry(this.model[side], width, height).height,
-      (side) => this.screen(this.model[side].position, width, height)
+      (side) => this.screen(this.model[side].position, width, height),
+      (side) => this.model[side]
     );
     this.destructionStartedAt = paintNativeDuelDestruction(
       this.context,
