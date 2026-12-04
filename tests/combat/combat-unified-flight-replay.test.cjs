@@ -73,7 +73,10 @@ function replayDigest(label, first, second) {
     const battle = createStrategicCombatService(first, second, seed);
     for (let tick = 0; tick < 1000; tick++) {
       const state = battle.tick(0.08);
-      hash.update(JSON.stringify(state));
+      // Keep the historical physics digest independent of ship-local VFX metadata.
+      hash.update(
+        JSON.stringify(state, (key, value) => (key === 'targetLocal' ? undefined : value))
+      );
       if (state.winner) break;
     }
   }

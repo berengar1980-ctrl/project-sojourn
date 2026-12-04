@@ -1256,3 +1256,7 @@ Felder; Altstände ohne Anker verwenden weiterhin die Weltkoordinaten.
 Kollision, Schaden und ursprüngliche Trefferposition bleiben unverändert.
 Der historische Physik-Replay ignoriert ausschließlich das neue visuelle
 Metadatum; ein separater Test prüft die Ankerprojektion.
+
+Auch der Unified-Flight-Replay (Railgun/Autocannon) ignoriert ausschließlich
+`targetLocal` im historischen Snapshot-Digest. Alle bestehenden SHA-256-Werte,
+Bewegungsmetriken und Determinismusprüfungen bleiben unverändert.
