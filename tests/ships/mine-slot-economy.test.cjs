@@ -42,6 +42,28 @@ assert.deepEqual(improvedAmmo, [
   { shieldDamage: 13.46, hullDamage: 1.04 },
 ]);
 
+const { createDefaultDuelDrafts } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/start/duel-combatant-setup.ts'
+);
+const { createShipLoadoutService } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/ships/ship-loadout-service.ts'
+);
+const { getShipDefinition } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/ships/ship-registry.ts'
+);
+for (const draft of createDefaultDuelDrafts(['crew-a', 'crew-b'])) {
+  assert.deepEqual(draft.mines, ['mine-ion-1', 'mine-shaped-charge-1', 'mine-hunter-1']);
+  assert.equal(combatEquippedMines(draft.mines).length, 6);
+  const hull = getShipDefinition(draft.shipId);
+  const exercise = createShipLoadoutService(3);
+  draft.mines.forEach((id, index) => assert(exercise.setSlot(hull, 'mine', index, id)));
+  assert.deepEqual(exercise.get(hull).mine, draft.mines);
+  assert(!createShipLoadoutService().canSetSlot(hull, 'mine', 1, draft.mines[1]));
+}
+
 const source = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const player = source('src/app/game-controller-combat.ts');
 const npc = source('src/systems/combat/npc-combatant-setup.ts');
