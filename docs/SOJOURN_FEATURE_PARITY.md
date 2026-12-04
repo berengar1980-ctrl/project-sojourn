@@ -2582,3 +2582,11 @@ des Kampfkerns; ein bestehender Lock hält bis 110 % der Modulreichweite.
 Neue Locks verwenden die normale Reichweite. Ein Hindernis unterbricht
 den Strahl und verhindert neue Traktorimpulse. Keine neuen historischen
 Feature-IDs oder Änderungen an der Minenausrüstung und Schadensbalance.
+
+## Review-Log (2026-12-04): Minen-Sichtbarkeit und FleetCombat-Diagnose
+
+Keine Statusänderung historischer Voidbound-Feature-IDs. Der gemeinsame
+Minenrenderer nutzt mindestens zehn Bildschirmpixel pro identifiziertem Sprite.
+Modelle, Sensorregeln, Animation, Abwurfbedingungen und Schaden bleiben gleich.
+Ein FleetCombat-Test untersucht drei Seeds mit Abwurf-, Detonations-, Munitions-
+und Canvas-Zeichenzählern. Die visuelle Abnahme im Browser steht noch aus.
