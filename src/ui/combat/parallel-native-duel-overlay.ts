@@ -155,7 +155,7 @@ export function paintParallelNativeDuels(options: {
     });
     for (const mine of duel.mines) {
       if (mine.detection === 'hidden') continue;
-      drawCombatMineMarker(context, mine, project(mine.position));
+      drawCombatMineMarker(context, mine, project(mine.position), scale, timeSeconds);
     }
     for (const projectile of duel.projectiles) {
       if (projectile.kind === 'autocannon') continue;
