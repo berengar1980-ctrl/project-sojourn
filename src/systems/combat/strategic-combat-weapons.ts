@@ -1,4 +1,3 @@
-import { contactToLocal } from '../../core/combat-contact-anchor';
 import { nativeWeaponDamage } from './combat-native-damage';
 import { recordWeaponDamage, recordWeaponFired } from './combat-weapon-telemetry';
 import type { ShipComponentDefinition } from '../../data/ships/ship-component-catalog';
@@ -19,6 +18,7 @@ import {
   applyDamage,
   projectileSpeed,
   projectileHullEntry,
+  weaponVisualContact,
 } from './strategic-combat-damage';
 import {
   addRuntimeBeam,
@@ -88,11 +88,7 @@ function fireRuntimeInstantWeapon(
     );
     return source.setup.name + ': ' + weapon.name + ' trifft Hindernis';
   }
-  const contact =
-    shieldHit?.point ??
-    segmentContact(muzzle, beamEnd, projectileHullEntry(muzzle, beamEnd, target) ?? 1);
-  const targetLocal =
-    hit && weapon.weapon.family === 'ion_laser' ? contactToLocal(contact, target) : undefined;
+  const contact = weaponVisualContact(muzzle, beamEnd, target, shieldHit);
   addRuntimeBeam(
     runtime,
     side,
@@ -102,7 +98,7 @@ function fireRuntimeInstantWeapon(
     beamEnd,
     weaponIndex,
     !hit,
-    targetLocal
+    contact
   );
   if (!hit) {
     noteRuntimeImpact(runtime, targetSide, 'miss', 0, targetPoint, kind, weapon.weapon.family);

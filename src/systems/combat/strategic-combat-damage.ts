@@ -246,3 +246,15 @@ export function projectileHullEntry(
   const entry = (-halfB - Math.sqrt(discriminant)) / a;
   return entry >= 0 && entry <= 1 ? entry : null;
 }
+
+/** Visual hull contact uses the same collision radius as travelling projectiles. */
+export function weaponVisualContact(
+  from: CombatPoint,
+  end: CombatPoint,
+  target: MutableCombatant,
+  shieldHit: ShieldSegmentHit | null
+): CombatPoint {
+  if (shieldHit) return shieldHit.point;
+  const entry = projectileHullEntry(from, end, target) ?? 1;
+  return { x: from.x + (end.x - from.x) * entry, y: from.y + (end.y - from.y) * entry };
+}

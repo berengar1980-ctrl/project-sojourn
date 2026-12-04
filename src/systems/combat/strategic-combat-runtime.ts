@@ -75,11 +75,15 @@ export function addRuntimeBeam(
   end: CombatPoint,
   weaponIndex: number,
   missed = false,
-  targetLocal?: CombatPoint
+  contact?: CombatPoint
 ): void {
   runtime.beamSerial += 1;
   const fallbackSeconds = kind === 'laser' ? 0.16 : 0.09;
   const maxTtlSeconds = WEAPON_VISUALS[family].beamSeconds ?? fallbackSeconds;
+  const targetLocal =
+    contact && !missed && family === 'ion_laser'
+      ? contactToLocal(contact, runtimeEnemy(runtime, side))
+      : undefined;
   runtime.beams.push({
     id: runtime.beamSerial,
     owner: side,
