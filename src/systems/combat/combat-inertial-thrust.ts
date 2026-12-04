@@ -54,10 +54,11 @@ export function applyInertialThrust(
   clearCombatTractorAnchor(combatant);
   const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
   const omni = isUncrewedDrone(combatant.setup.id, combatant.setup.shipId);
-  const direction = travelDirection ?? rcsStrafe ?? {
+  const fallbackDirection = {
     x: Math.cos(combatant.headingRadians + headingError),
     y: Math.sin(combatant.headingRadians + headingError),
   };
+  const direction = travelDirection ?? rcsStrafe ?? fallbackDirection;
   applySteeredShipThrust(combatant, {
     headingError: omni ? 0 : headingError,
     referenceSpeed: baseSpeed,
