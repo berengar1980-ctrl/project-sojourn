@@ -261,3 +261,26 @@ assert.equal(orderedActor.ramApproach, undefined, 'new tactic cancels the previo
 assert.deepEqual(orderedActor.position, physicalPosition);
 assert.equal(orderedActor.velocity.x, 75, 'a new maneuver does not reset inertia');
 assert.equal(orderedActor.boostSeconds, 1.7, 'a new maneuver does not refill boost');
+
+// A newcomer must never create a one-way chain of ordinary supporters.
+const chain = createParallelNativeDuels(roster(1, 1), arena(), 1212);
+assert(chain.addShip(ship('a2', 'a'), 'a', 'b1'));
+assert(chain.addShip(ship('b2', 'b'), 'b', 'a2'));
+assert(chain.addShip(ship('a3', 'a'), 'a', 'b2'));
+
+function assertSupportTopology(fleet) {
+  const links = fleet.getSnapshot().engagements;
+  const duelists = new Set(
+    links.filter((link) => link.role === 'duel').flatMap((link) => [link.sourceId, link.targetId])
+  );
+  for (const link of links.filter((entry) => entry.role === 'support')) {
+    assert(duelists.has(link.targetId), 'ordinary support must point to a main duelist');
+    assert.notEqual(link.sourceId[0], link.targetId[0], 'allies must not be targeted');
+  }
+}
+assertSupportTopology(chain);
+chain.tick(0.08);
+assertSupportTopology(chain);
+chain.getActor('b1').hullHp = 0;
+chain.tick(0.08);
+assertSupportTopology(chain);
