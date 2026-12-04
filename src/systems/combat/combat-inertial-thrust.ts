@@ -1,3 +1,4 @@
+import { isUncrewedDrone } from '../../core/security-drone';
 import type {
   MutableCombatant,
   StrategicCombatArenaOptions,
@@ -47,14 +48,24 @@ export function applyInertialThrust(
   tractorLocked: boolean,
   dt: number,
   arena: StrategicCombatArenaOptions,
-  rcsStrafe?: CombatPoint
+  rcsStrafe?: CombatPoint,
+  travelDirection?: CombatPoint
 ): void {
   clearCombatTractorAnchor(combatant);
   const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
+  const omni = isUncrewedDrone(combatant.setup.id, combatant.setup.shipId);
+  const direction = travelDirection ?? rcsStrafe ?? {
+    x: Math.cos(combatant.headingRadians + headingError),
+    y: Math.sin(combatant.headingRadians + headingError),
+  };
   applySteeredShipThrust(combatant, {
-    headingError,
+    headingError: omni ? 0 : headingError,
     referenceSpeed: baseSpeed,
-    ...(rcsStrafe ? { translation: rcsStrafe } : {}),
+    ...(omni
+      ? { translation: direction, translationMultiplier: 1 }
+      : rcsStrafe
+        ? { translation: rcsStrafe }
+        : {}),
     acceleration,
     deltaSeconds: dt,
     maneuver: combatManeuver(combatant, arena, tractorLocked),
