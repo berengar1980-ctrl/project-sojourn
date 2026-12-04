@@ -1279,3 +1279,24 @@ Testausrüstung. Nur der nicht speicherbare Feldtest erstellt einen Loadout-Serv
 mit drei Minenplätzen. Karriere-Loadouts behalten ihren einzelnen Minenplatz;
 Kampfsnapshots verwenden weiterhin die bestehenden Munitionsfelder und zwei
 Minen pro Modul. Keine Save-Schema- oder Save-Version-Änderung.
+
+## Flottenkampf, Drohnen und Minensicht (PR #433)
+
+**Keine Speicheränderung:** Die Korrektur der Unterstützerketten arbeitet mit
+den vorhandenen Combat-Actors, Zielreferenzen, Treibern und roten
+Spielerverbindungen. Es entsteht kein zusätzlicher persistenter Owner.
+Die Drohneneigenschaft wird aus der bestehenden Actor- bzw. Rumpf-ID
+abgeleitet. Omnidirektionaler Schub verwendet die vorhandenen Flugzustände
+und die gemeinsame Schubintegration. Position, Geschwindigkeit und
+Manöverzustand verbleiben bei ihren bisherigen Kampf- und Feld-Ownern.
+Die Entersperre ist eine aus der Drohneneigenschaft abgeleitete Regel für
+neue Enterversuche; sie benötigt keine neuen Checkpoint-Felder.
+
+Wrack- und Schadenseffekte lesen den bestehenden Kampf- bzw. Feldzustand.
+Partikel und ihre Renderzeit bleiben flüchtig. Die Ansicht der Minen wird
+für die Spielerseite aus den vorhandenen Minen- und Sensordaten abgeleitet;
+der Combat-Checkpoint bleibt für Minenpositionen, Vorrat und Cooldowns
+zuständig. Der erzwungene Abwurf wurde zurückgenommen, die bisherige
+Korridor- und Fluchtlogik bleibt bestehen. Kein neues Save-Schema,
+keine Migration und keine neue Save-Version. Die Funktions- und
+Restore-Regressionen sind noch durch das Quality Gate zu bestätigen.
