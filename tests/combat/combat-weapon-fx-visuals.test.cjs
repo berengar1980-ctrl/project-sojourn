@@ -49,6 +49,8 @@ assert.equal(effects.autocannonTracers(3, 0.7).length, 0);
 function mockContext() {
   const strokes = [];
   const fills = [];
+  const paths = [];
+  let vertices = [];
   const context = {
     save() {},
     restore() {},
@@ -58,32 +60,48 @@ function mockContext() {
     rect() {},
     clip() {},
     closePath() {},
-    beginPath() {},
-    moveTo() {},
-    lineTo() {},
+    beginPath() {
+      vertices = [];
+    },
+    moveTo(x, y) {
+      vertices.push({ x, y });
+    },
+    lineTo(x, y) {
+      vertices.push({ x, y });
+    },
     ellipse() {},
     arc() {},
     stroke() {
       strokes.push({ opacity: this.globalAlpha, width: this.lineWidth });
+      paths.push(vertices.slice());
     },
     fill() {
       fills.push({ opacity: this.globalAlpha });
     },
   };
-  return { context, strokes, fills };
+  return { context, strokes, fills, paths };
 }
 
 const initial = mockContext();
-effects.drawRailgunLance(initial.context, start, end, 0.15);
-assert(initial.strokes.length === 4, 'railgun renders its needle and three compression fronts');
+effects.drawRailgunLance(initial.context, start, end, 0.02);
+assert.equal(initial.strokes.length, 4, 'railgun renders its needle and three compression fronts');
 assert.equal(initial.fills.length, 0, 'Stoßnadel replaces old vapor and glitter');
-const late = mockContext();
-effects.drawRailgunLance(late.context, start, end, 1.15);
-assert(late.strokes.length >= 3, 'white rail trail lingers past the first second');
 assert(
-  late.strokes[2].opacity < initial.strokes[2].opacity,
-  'the entire luminous lance fades smoothly'
+  initial.paths.flat().every((p) => p.x > 250 && p.x < 320),
+  'the rail needle is detached and compact, never a muzzle-to-target trail'
 );
+const late = mockContext();
+effects.drawRailgunLance(late.context, start, end, 0.05);
+assert.equal(late.strokes.length, 0, 'railgun leaves no line after the projectile arrives');
+const corona = mockContext();
+effects.drawIonCannonArc(corona.context, start, end, 0.04, 7);
+assert(
+  corona.paths.length > 0 && corona.paths.flat().every((p) => p.x > 350 && p.x < 390),
+  'Koronafalle is a travelling discharge, not a tether'
+);
+const expiredCorona = mockContext();
+effects.drawIonCannonArc(expiredCorona.context, start, end, 0.08, 7);
+assert.equal(expiredCorona.strokes.length, 0, 'only the separate impact remains after contact');
 assert.equal(RAIL_LANCE_SECONDS, 1.35);
 const flechettes = mockContext();
 effects.drawVisionFrontRepeater(flechettes.context, start, end, 0.04);

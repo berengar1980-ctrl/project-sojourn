@@ -1215,3 +1215,11 @@ Feuerrate, Flugbahnen und die vorhandene Checkpoint-Autorität bleiben
 unverändert. Kein neues Save-Feld, keine Migration oder Save-Version.
 Die visuellen Regressionen prüfen die Darstellung und das Ablaufen
 von Effekten; bestehende Career-Regressionen bleiben unverändert.
+
+## Waffen-VFX: bewegter Hardpoint und getrennte Impulse
+
+Der laufende Ionenlaser liest seinen Ursprung bei der Snapshot-Erzeugung
+vom bestehenden Waffen-Hardpoint des Schützen. Der physische Trefferpunkt
+und die gespeicherte Abschussgeometrie bleiben unverändert. Railgun und
+Ion Cannon zeichnen nur flüchtige Impulse bis zur bestehenden Trefferzeit.
+Es entstehen keine persistierten Felder, Zustandsbesitzer oder Migrationen.
