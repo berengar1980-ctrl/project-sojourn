@@ -1,4 +1,4 @@
-import { isSecurityDrone } from '../../core/security-drone';
+import { isUncrewedDrone } from '../../core/security-drone';
 import { resolveCombatAsteroidContacts } from './combat-asteroid-contacts';
 import type { AsteroidImpactClaim } from './field-contact-authority';
 import { isTractorLocked } from './combat-tractor-pulse';
@@ -119,7 +119,12 @@ export function performCombatThrust(
   const headingError = flightAngleDelta(combatant.headingRadians, desiredHeading);
   const maxTurn = Math.max(0.25, combatant.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE);
   const authority = combatFlightAuthority(combatant);
-  turnShipTowardHeading(combatant, desiredHeading, maxTurn, deltaSeconds, authority);
+  if (isUncrewedDrone(combatant.setup.id, combatant.setup.shipId)) {
+    combatant.turnRateRadiansPerSecond = 0;
+    combatant.angularThrust = 0;
+  } else {
+    turnShipTowardHeading(combatant, desiredHeading, maxTurn, deltaSeconds, authority);
+  }
 
   const baseSpeed = Math.max(65, combatant.setup.combatSpeed ?? 120);
   const acceleration = Math.max(
@@ -147,7 +152,8 @@ export function performCombatThrust(
     isTractorLocked(combatant, enemy),
     deltaSeconds,
     arena,
-    strafeDirection
+    strafeDirection,
+    headingDirection
   );
   resolveArenaObstacles(combatant, arena, claimImpact);
 }
@@ -169,7 +175,7 @@ function chooseWeaponPosture(input: WeaponPostureInput): {
   readonly strafe?: CombatPoint;
 } {
   const { combatant, enemy, range, desired, toward, travel } = input;
-  if (!input.canAim || input.deliberateRam || isSecurityDrone(combatant.setup.id))
+  if (!input.canAim || input.deliberateRam || isUncrewedDrone(combatant.setup.id, combatant.setup.shipId))
     return { heading: travel };
 
   const dx = enemy.position.x - combatant.position.x;
