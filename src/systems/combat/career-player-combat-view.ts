@@ -1,11 +1,30 @@
 import type { ParallelNativeDuels } from './parallel-native-duels';
 import type { StrategicCombatService } from './strategic-combat-service-types';
-import type { StrategicCombatSnapshot } from './strategic-combat-types';
+import type { MutableCombatant, StrategicCombatSnapshot } from './strategic-combat-types';
+import { getShipMine } from '../../data/combat/ship-mines';
+import { mineDetection } from './combat-route-steering';
+
+function orientPlayerMines(model: StrategicCombatSnapshot, viewer?: MutableCombatant) {
+  return model.mines.map((mine) => {
+    const definition = getShipMine(mine.mineId);
+    return {
+      ...mine,
+      owner: mine.owner === 'defender' ? ('attacker' as const) : ('defender' as const),
+      detection:
+        mine.owner === 'defender'
+          ? ('identified' as const)
+          : viewer && definition
+            ? mineDetection(definition, viewer, mine.position)
+            : ('hidden' as const),
+    };
+  });
+}
 
 function orientPlayerSnapshot(
   model: StrategicCombatSnapshot,
   playerId: string,
-  hideEffects = false
+  hideEffects = false,
+  viewer?: MutableCombatant
 ): StrategicCombatSnapshot {
   if (model.attacker.id === playerId) return model;
   return {
@@ -25,6 +44,7 @@ function orientPlayerSnapshot(
       owner: model.grapple.owner === 'attacker' ? 'defender' : 'attacker',
     },
     grappleUsed: { attacker: model.grappleUsed.defender, defender: model.grappleUsed.attacker },
+    mines: orientPlayerMines(model, viewer),
     ...(hideEffects ? { projectiles: [], beams: [], mines: [], thrownAsteroids: [] } : {}),
   };
 }
@@ -47,7 +67,14 @@ export function playerCombatView(
       const boarding = fleet.boardingService(playerId);
       if (boarding) return orientPlayerSnapshot(boarding.getSnapshot(), playerId, true);
       const current = owner();
-      return current ? orientPlayerSnapshot(current.service.getSnapshot(), playerId) : fallback();
+      return current
+        ? orientPlayerSnapshot(
+            current.service.getSnapshot(),
+            playerId,
+            false,
+            current.service.getParallelActor?.(current.side)
+          )
+        : fallback();
     },
     getStatus() {
       const current = owner();
