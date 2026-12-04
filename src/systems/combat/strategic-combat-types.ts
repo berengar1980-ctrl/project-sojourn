@@ -181,6 +181,7 @@ export interface StrategicCombatantSnapshot {
 }
 
 export interface CombatProjectileSnapshot {
+  readonly missileAgeSeconds?: number;
   readonly id: number;
   readonly owner: StrategicCombatSide;
   readonly kind: CombatProjectileKind;
@@ -403,6 +404,8 @@ export interface MutableCombatant extends ManeuveringShipState {
 }
 
 export interface MutableProjectile {
+  /** Optional for legacy in-flight saves; new missiles start with an ejection phase. */
+  missileAgeSeconds?: number;
   /** Fixed launch endpoint for ballistic tracer visuals; absent in legacy saves. */
   visualAim?: CombatPoint;
   id: number;

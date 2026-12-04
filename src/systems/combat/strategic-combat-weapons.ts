@@ -41,6 +41,7 @@ import {
 import { weaponInArc, weaponMuzzle } from './combat-weapon-geometry';
 import { ballisticInterceptPoint } from './combat-weapon-aim';
 import { missedShotEnd } from './combat-miss-depth';
+import { advanceProjectileDistance, projectileLaunchFlight } from './combat-projectile-flight';
 import { hasClearCombatShot } from './combat-line-of-sight';
 import {
   effectiveTargetSubsystem,
@@ -169,8 +170,7 @@ function fireRuntimeProjectileWeapon(
     position: { ...muzzle },
     direction: normalize(targetPoint.x - muzzle.x, targetPoint.y - muzzle.y),
     target: side === 'attacker' ? 'defender' : 'attacker',
-    speed,
-    ttlSeconds: Math.max(0.4, distance(muzzle, targetPoint) / speed + 0.8),
+    ...projectileLaunchFlight(kind, weapon.weapon.family, speed, distance(muzzle, targetPoint)),
     shieldDamage: hit ? nativeWeaponDamage(weapon).shieldDamage : 0,
     hullDamage: hit ? nativeWeaponDamage(weapon).hullDamage : 0,
     critical: hit && critical,
@@ -421,7 +421,7 @@ function advanceRuntimeProjectile(
 
   const dx = target.position.x - projectile.position.x;
   const dy = target.position.y - projectile.position.y;
-  const step = projectile.speed * deltaSeconds;
+  const step = advanceProjectileDistance(projectile, deltaSeconds);
   projectile.ttlSeconds -= deltaSeconds;
   if (projectile.kind === 'missile' && !projectile.missed) {
     const desired = Math.atan2(dy, dx);

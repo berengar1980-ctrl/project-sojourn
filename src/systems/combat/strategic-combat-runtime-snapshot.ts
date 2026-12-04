@@ -117,6 +117,9 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
       position: { ...projectile.position },
       target: { ...(projectile.visualAim ?? runtimeEnemy(runtime, projectile.owner).position) },
       ttlSeconds: projectile.ttlSeconds,
+      ...(projectile.missileAgeSeconds === undefined
+        ? {}
+        : { missileAgeSeconds: projectile.missileAgeSeconds }),
       direction: { ...projectile.direction },
       missed: projectile.missed === true,
     })),

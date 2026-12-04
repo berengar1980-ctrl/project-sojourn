@@ -1230,3 +1230,12 @@ Strahlwellenlänge, Queramplitude und Punktabstand sind feste Weltmaße;
 Schussdistanz verändert nur die Position oder die Länge des Strahls.
 Die bestehende Kameraskalierung bleibt erhalten. Keine Änderung von
 Kampfsnapshots, Save-Feldern, Trefferzeiten oder Schadenswerten.
+
+## Raketenstart: Ausstoß, Zündung und Beschleunigung
+
+Der bestehende MutableProjectile enthält für neue Raketen eine optionale
+missileAgeSeconds, die zusammen mit Position, Geschwindigkeit und TTL über
+den vorhandenen nativen JSON-Kampfcheckpoint kopiert wird. Altstände ohne
+Startuhr behalten ihre gespeicherte Geschwindigkeit und gelten als gezündet.
+Die Uhr läuft nur mit der Simulation; der Snapshot übergibt sie an die
+bestehende Darstellung. Keine neue Speicherautorität oder Schemaversion.

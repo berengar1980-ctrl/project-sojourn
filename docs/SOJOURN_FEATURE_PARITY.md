@@ -2536,3 +2536,11 @@ Ionenlaser nutzt konstante Wellenlänge, Queramplitude und Punktabstände.
 Auch die ältere Lichtbogengeometrie besitzt eine feste Amplitude. Die
 Regression vergleicht kurze und lange Schussbahnen aller zehn Waffen
 bei gleichem Zoom; Kampffunktion und Trefferauflösung bleiben unverändert.
+
+## Review-Log (2026-12-04): Raketen mit verzögerter Zündung
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Guided
+Missile und HE Missile erhalten eine langsame Ausstoßphase, zeitgesteuerte
+Zündung und Beschleunigung. Die HE Missile erreicht eine niedrigere
+Reisegeschwindigkeit. Bestehende Lenkung, Kollisionsprüfung, Munition und
+Schadenswerte bleiben erhalten; die Flugzeit ändert sich bewusst.
