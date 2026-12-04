@@ -8,6 +8,21 @@ const { createStrategicCombatService } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/combat/strategic-combat-service.ts'
 );
+// The original golden replays use the former constant-speed flight law only.
+const { createStrategicCombatService: createLegacyFlightCombat } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/strategic-combat-service.ts',
+  {
+    'src/systems/combat/combat-projectile-flight.ts': {
+      projectileLaunchFlight(_kind, _family, speed, range) {
+        return { speed, ttlSeconds: Math.max(0.4, range / speed + 0.8) };
+      },
+      advanceProjectileDistance(projectile, delta) {
+        return projectile.speed * delta;
+      },
+    },
+  }
+);
 const { getShipMine } = loadStandaloneTypeScriptModule(root, 'src/data/combat/ship-mines.ts');
 const laser = {
   id: 'integration-laser',
@@ -75,8 +90,8 @@ const arena = {
   defenderPosition: { x: 1400, y: 650 },
   obstacles: [{ id: 'test-rock', position: { x: 1000, y: 650 }, radius: 135 }],
 };
-function simulate(seed) {
-  const combat = createStrategicCombatService(
+function simulate(seed, createCombat = createStrategicCombatService) {
+  const combat = createCombat(
     setup('miner', 'minefield'),
     setup('hunter', 'fight'),
     seed,
@@ -117,9 +132,9 @@ function simulate(seed) {
   }
   return { trace, digest: digest.digest('hex') };
 }
-// Strict snapshot baseline from c7eacd0 (CI 46866610800), after approved balance changes.
+// Strict legacy-flight snapshot baseline from c7eacd0 (CI 46866610800).
 // Historical f8f6569 hashes are retained in the architecture evidence log.
-const reference = new Map([
+const legacyReference = new Map([
   [7, '69e413c638eaf40f7e50d766ec8f530acda867abbfe362890b549db9f601e6f0'],
   [19, '829e28ba41d4c4e7667652334ba9f940435731871c6a12b1d72db5c1427cbc17'],
   [1337, '0a5dee09cfe3930c48c1d399c079780c8bd8eae34c5d2b725f7f38f21bdac922'],
@@ -128,11 +143,21 @@ for (const seed of [7, 19, 1337]) {
   const first = simulate(seed);
   const repeat = simulate(seed);
   assert.deepEqual(first, repeat, 'combined weapons/mines/obstacles reproduce for seed ' + seed);
+  const legacy = simulate(seed, createLegacyFlightCombat);
   compareHistoricalReplay(
-    'pre-integration 1vs1 replay for seed ' + seed,
-    first.digest,
-    reference.get(seed)
+    'historical constant-speed 1vs1 replay for seed ' + seed,
+    legacy.digest,
+    legacyReference.get(seed)
   );
+  // The new flight law has its own exact reference verified by CI 47290088808.
+  if (seed === 7) {
+    compareHistoricalReplay(
+      'accelerating missile 1vs1 replay for seed 7',
+      first.digest,
+      'd6c656a0c82f6a61de2cd1124524dbf3dcb13794c208481cb20fb1e42e2518e7'
+    );
+    assert.notEqual(first.digest, legacy.digest, 'the approved missile flight change is exercised');
+  }
   assert(first.trace.length > 20, 'battle simulation advances beyond opening exchanges');
 }
 console.log('PASS multi-seed combined weapons, minefield and asteroid simulation');

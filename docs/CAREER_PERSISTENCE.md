@@ -1239,3 +1239,10 @@ den vorhandenen nativen JSON-Kampfcheckpoint kopiert wird. Altstände ohne
 Startuhr behalten ihre gespeicherte Geschwindigkeit und gelten als gezündet.
 Die Uhr läuft nur mit der Simulation; der Snapshot übergibt sie an die
 bestehende Darstellung. Keine neue Speicherautorität oder Schemaversion.
+
+Replay-Regression: Die drei historischen SHA-256-Referenzen bleiben mit
+der früheren Konstantgeschwindigkeit als isolierter Testvariante erhalten.
+Der produktive Raketenflug wird für alle drei Seeds auf deterministische
+Wiederholung geprüft; Seed 7 erhält zusätzlich die neue, im CI-Lauf
+47290088808 ermittelte exakte Snapshot-Referenz. Keine Referenzprüfung
+wird übersprungen; die alte Flugregel ist nur im Test verfügbar.
