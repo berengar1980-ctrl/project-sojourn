@@ -396,6 +396,8 @@ export interface MutableCombatant extends ManeuveringShipState {
   mineCooldown: number;
   /** Brief window after a real enemy tractor action, not mere tractor ownership. */
   tractorThreatenedUntil?: number;
+  /** Source of an acquired sustained lock; retained only through the release buffer. */
+  tractorLockSourceId?: string;
   tractorPulseCooldown?: number;
   tractorThrowCooldown?: number;
 }

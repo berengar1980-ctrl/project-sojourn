@@ -109,3 +109,48 @@ assert.deepEqual(lock.origin, mutual.getSnapshot().defender.position);
 assert.deepEqual(lock.end, mutual.getSnapshot().attacker.position);
 mutual.setTactic('attacker', 'fight');
 assert(!mutual.getSnapshot().beams.some((beam) => beam.tractorElapsedSeconds !== undefined));
+
+const { updateTractorLock } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/combat-tractor-pulse.ts'
+);
+const blockerPosition = { x: 1100, y: 950 };
+const bufferedArena = {
+  width: 3000,
+  height: 1600,
+  attackerPosition: { x: 900, y: 550 },
+  defenderPosition: { x: 1200, y: 550 },
+  obstacles: [{ id: 'tractor-blocker', position: blockerPosition, radius: 50 }],
+};
+const bufferedRunner = combatant('buffered-runner', 0);
+const bufferedHunter = combatant('buffered-hunter', 100, 800);
+const buffered = createStrategicCombatService(bufferedRunner, bufferedHunter, 123, bufferedArena);
+buffered.setTactic('attacker', 'flee');
+buffered.tick(0.08);
+const fleeing = buffered.getParallelActor('attacker');
+const pursuing = buffered.getParallelActor('defender');
+assert.equal(fleeing.tractorLockSourceId, pursuing.setup.id);
+Object.assign(fleeing.position, { x: 900, y: 550 });
+Object.assign(pursuing.position, { x: 1740, y: 550 });
+assert.equal(buffered.getSnapshot().attacker.tractorLocked, true, 'hold within 10% buffer');
+const bufferedSave = buffered.exportCareerState();
+const resumed = createStrategicCombatService(
+  bufferedRunner,
+  bufferedHunter,
+  123,
+  bufferedArena,
+  JSON.parse(JSON.stringify(bufferedSave))
+);
+assert.equal(resumed.getSnapshot().attacker.tractorLocked, true, 'buffer survives restore');
+pursuing.position.x = 1790;
+assert.equal(updateTractorLock(fleeing, pursuing, bufferedArena), false, 'release past 110%');
+pursuing.position.x = 1740;
+assert.equal(updateTractorLock(fleeing, pursuing, bufferedArena), false, 'no outer-band reacquire');
+pursuing.position.x = 1200;
+assert.equal(updateTractorLock(fleeing, pursuing, bufferedArena), true, 'reacquire at normal range');
+blockerPosition.y = 550;
+assert.equal(updateTractorLock(fleeing, pursuing, bufferedArena), false, 'solid rock cuts lock');
+assert.equal(buffered.getSnapshot().attacker.tractorLocked, false);
+assert(!buffered.getSnapshot().beams.some((beam) => beam.tractorElapsedSeconds !== undefined));
+blockerPosition.y = 950;
+assert.equal(updateTractorLock(fleeing, pursuing, bufferedArena), true, 'clear path reacquires');

@@ -32,7 +32,9 @@ function validCombatant(value: unknown, setup: StrategicCombatantSetup): boolean
     finite(value.shieldMaxHp) &&
     value.hullHp <= value.hullMaxHp &&
     value.shieldHp <= value.shieldMaxHp &&
-    typeof value.tactic === 'string'
+    typeof value.tactic === 'string' &&
+    (value.tractorLockSourceId === undefined ||
+      (typeof value.tractorLockSourceId === 'string' && value.tractorLockSourceId.length > 0))
   );
 }
 

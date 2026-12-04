@@ -1,7 +1,7 @@
 import { isUncrewedDrone } from '../../core/security-drone';
 import { resolveCombatAsteroidContacts } from './combat-asteroid-contacts';
 import type { AsteroidImpactClaim } from './field-contact-authority';
-import { isTractorLocked } from './combat-tractor-pulse';
+import { updateTractorLock } from './combat-tractor-pulse';
 import { usefulRamAttempt } from './combat-ram-opportunity';
 import { advancePowerlessDrift, combatFlightAuthority } from './combat-power-service';
 import { chooseCombatFlightIntent } from './combat-flight-intent';
@@ -119,6 +119,7 @@ export function performCombatThrust(
   const headingError = flightAngleDelta(combatant.headingRadians, desiredHeading);
   const maxTurn = Math.max(0.25, combatant.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE);
   const authority = combatFlightAuthority(combatant);
+  const tractorLocked = updateTractorLock(combatant, enemy, arena);
   if (isUncrewedDrone(combatant.setup.id, combatant.setup.shipId)) {
     combatant.turnRateRadiansPerSecond = 0;
     combatant.angularThrust = 0;
@@ -149,7 +150,7 @@ export function performCombatThrust(
     targetSpeedFactor,
     baseSpeed,
     acceleration,
-    isTractorLocked(combatant, enemy),
+    tractorLocked,
     deltaSeconds,
     arena,
     strafeDirection,
@@ -204,6 +205,7 @@ export function moveCombatant(
 ): void {
   clearCombatTractorAnchor(combatant);
   if (combatant.hullHp <= 0) {
+    delete combatant.tractorLockSourceId;
     combatant.velocity.x = 0;
     combatant.velocity.y = 0;
     combatant.turnRateRadiansPerSecond = 0;
@@ -217,6 +219,7 @@ export function moveCombatant(
   const toward = normalize(dx, dy);
   const desired = combatant.strategy?.desiredRange ?? preferredRange(combatant);
   if (combatant.powerFault === 'total') {
+    updateTractorLock(combatant, enemy, arena);
     combatant.boostActive = false;
     combatant.combatIntent = 'ENERGIEAUSFALL';
     advancePowerlessDrift(combatant, arena, deltaSeconds);

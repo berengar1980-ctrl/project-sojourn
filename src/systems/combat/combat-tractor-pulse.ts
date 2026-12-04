@@ -1,5 +1,7 @@
 import type {
   MutableCombatant,
+  StrategicCombatArenaOptions,
+  CombatPoint,
   StrategicCombatRuntime,
   StrategicCombatSide,
 } from './strategic-combat-types';
@@ -8,20 +10,76 @@ import {
   relativeVelocity,
   tetherAxis,
 } from '../../core/tether-geometry';
+import { firstObstacleHit } from './strategic-combat-damage';
 
-/** Sustained interdiction is a pursuit decision, not a passive proximity effect. */
-export function isTractorLocked(target: MutableCombatant, source: MutableCombatant): boolean {
+// A sustained link can stretch ten percent past its acquisition range.
+const TRACTOR_RELEASE_FACTOR = 1.1;
+
+export function hasClearTractorPath(
+  from: CombatPoint,
+  to: CombatPoint,
+  arena?: StrategicCombatArenaOptions
+): boolean {
+  const rocks = arena?.asteroids ?? [];
+  const blockers = (arena?.obstacles ?? []).filter(
+    (body) => !body.id.startsWith('ship:') && !arena?.fieldWorld?.removedIds.has(body.id)
+  );
+  const known = new Set(blockers.map((body) => body.id));
+  for (const rock of rocks) {
+    if (known.has(rock.id) || arena?.fieldWorld?.removedIds.has(rock.id)) continue;
+    blockers.push({
+      id: rock.id,
+      position: rock.position,
+      radius: rock.collisionRadius ?? rock.radius,
+    });
+  }
+  return firstObstacleHit(from, to, blockers, rocks) === null;
+}
+
+export function tractorWithinReleaseRange(
+  target: MutableCombatant,
+  source: MutableCombatant
+): boolean {
   const reach = source.setup.tractorRangeMeters ?? 0;
   return (
+    reach > 0 &&
+    tetherAxis(target.position, source.position).distance <= reach * TRACTOR_RELEASE_FACTOR
+  );
+}
+
+/** Sustained interdiction is a pursuit decision, not a passive proximity effect. */
+export function isTractorLocked(
+  target: MutableCombatant,
+  source: MutableCombatant,
+  arena?: StrategicCombatArenaOptions
+): boolean {
+  const range = source.setup.tractorRangeMeters ?? 0;
+  const reach =
+    target.tractorLockSourceId === source.setup.id ? range * TRACTOR_RELEASE_FACTOR : range;
+  return (
     target.tactic === 'flee' &&
+    target.hullHp > 0 &&
     source.tactic !== 'flee' &&
     target.shieldHp <= 0 &&
     source.hullHp > 0 &&
     source.subsystems.tractor > 0 &&
     source.powerFault !== 'total' &&
     reach > 0 &&
-    tetherAxis(target.position, source.position).distance <= reach
+    tetherAxis(target.position, source.position).distance <= reach &&
+    hasClearTractorPath(source.position, target.position, arena)
   );
+}
+
+/** Only the physical actor tick commits acquisition and release. Snapshots are observational. */
+export function updateTractorLock(
+  target: MutableCombatant,
+  source: MutableCombatant,
+  arena: StrategicCombatArenaOptions
+): boolean {
+  const locked = isTractorLocked(target, source, arena);
+  if (locked) target.tractorLockSourceId = source.setup.id;
+  else delete target.tractorLockSourceId;
+  return locked;
 }
 
 function tractorPulseRange(ship: MutableCombatant, enemy: MutableCombatant): number {
@@ -60,6 +118,7 @@ export function pulseCombatTractor(
     separation < Math.min(350, range);
   const intercept = ship.tactic !== 'flee' && radial > 18;
   if (!repel && !intercept) return;
+  if (!hasClearTractorPath(ship.position, enemy.position, runtime.arena)) return;
   ship.tractorPulseCooldown = 6;
   const impulse = Math.min(22, Math.max(6, Math.abs(radial) * 0.18));
   const sign = repel ? 1 : -1;

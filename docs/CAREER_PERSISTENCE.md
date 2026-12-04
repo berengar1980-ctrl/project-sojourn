@@ -2118,3 +2118,15 @@ zuständig. Der erzwungene Abwurf wurde zurückgenommen, die bisherige
 Korridor- und Fluchtlogik bleibt bestehen. Kein neues Save-Schema,
 keine Migration und keine neue Save-Version. Die Funktions- und
 Restore-Regressionen sind noch durch das Quality Gate zu bestätigen.
+
+## Traktorstrahl: Hindernis und Reichweitenpuffer (PR #433)
+
+Der bestehende native Combat-Actor speichert optional die ID des Schiffs,
+das seinen Flucht-Traktorlock aufgebaut hat (`tractorLockSourceId`).
+Nur die vorhandene Bewegungsautorität aktualisiert dieses Feld. Der native
+JSON-Checkpoint kopiert es bereits mit dem Actor und validiert den optionalen
+String. Altstände ohne das Feld beginnen mit normaler Erfassungsreichweite.
+Ein Zielwechsel oder ein beendeter Lock verwirft die alte ID. Die Sichtprüfung
+liest die vorhandenen physischen Feldkörper; keine zweite Positionsautorität,
+kein zusätzlicher Save-Owner, keine Änderung der Save-Version. Die Regression
+prüft Erfassung, Abbruch, erneute Erfassung und Restore im Reichweitenpuffer.

@@ -2387,3 +2387,18 @@ zusätzlichen Wrackkörpern werden nun auch dynamisch geprüft. Keine
 Änderung an historischen Combat-Replays oder Produktionsphysik in dieser
 CI-Korrektur. Erneute CI und integrierte Abnahme ausstehend; F02–F08 nicht
 aufgrund von Helper-Reuse als abgeschlossen markiert.
+
+### PR #433 – Flottenkorrekturen und Traktor-Lock, 04.12.2026
+
+Die angeforderten Drohnenbefehle verwenden dieselbe Schubintegration wie
+andere Schiffe; die omnidirektionale Translation ist ein aus dem Rumpf
+abgeleiteter Eingabeparameter. Flotten-Zielkorrektur verwendet die
+vorhandenen physischen Actors und ihre Treiber. Traktor-Interdiction
+verwendet dieselbe Segment-/Festkörperprüfung wie Kampfwaffen, einschließlich
+lebender Asteroidenpositionen. Die Lock-ID liegt beim bestehenden Actor,
+nicht beim Renderer oder einer zweiten Physik. Der Reichweitenpuffer
+beträgt 10 %; die normale Modulreichweite bleibt Erfassungsschwelle.
+CI 47414317168: Format, Lint, TypeScript, Abhängigkeiten und Persistenz
+bestanden; 429 Tests bestanden, Feature-Paritätsreview fehlte.
+Neue Verhaltens- und Restore-Regressionen sowie endgültige CI-Abnahme
+stehen aus. Historische Replay-Referenzen bleiben unverändert.
