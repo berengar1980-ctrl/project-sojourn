@@ -52,18 +52,14 @@ for (const family of ['guided_missile', 'he_missile']) {
   assert(Math.abs(advanceProjectileDistance(shot, 0.2) - profile.ejectSpeed * 0.2) < 1e-8);
   const before = shot.missileAgeSeconds;
   const distance = advanceProjectileDistance(shot, 1.8);
-  assert(
-    Math.abs(
-      distance -
-        (missileTravel(family, 2, shot.speed) - missileTravel(family, before, shot.speed))
-    ) < 1e-8
-  );
+  const expected = missileTravel(family, 2, shot.speed) - missileTravel(family, before, shot.speed);
+  assert(Math.abs(distance - expected) < 1e-8);
   assert(Math.abs(advanceProjectileDistance(shot, 0.1) - shot.speed * 0.1) < 1e-8);
   assert(missileTravel(family, launch.ttlSeconds, shot.speed) > 900);
 }
-assert(
-  missileFlightProfile('he_missile').cruiseSpeed < missileFlightProfile('guided_missile').cruiseSpeed
-);
+const heavy = missileFlightProfile('he_missile');
+const guided = missileFlightProfile('guided_missile');
+assert(heavy.cruiseSpeed < guided.cruiseSpeed);
 assert.equal(advanceProjectileDistance({ kind: 'missile', speed: 360 }, 0.2), 72);
 assert.deepEqual(projectileLaunchFlight('plasma', 'plasma_battery', 520, 520), {
   speed: 520,
