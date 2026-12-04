@@ -2528,3 +2528,11 @@ und Ion Cannon behalten kompakte, getrennte Schusseffekte ohne bleibende
 Verbindungslinie. Der Ionenlaser folgt dem bestehenden Waffen-Hardpoint
 auch während Schiffsbewegung und Rotation. Die übrigen Waffen, Treffer,
 Schadenswerte und die Kameraskalierung bleiben unverändert.
+
+## Review-Log (2026-12-04): Distanzunabhängige Waffen-VFX
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Der
+Ionenlaser nutzt konstante Wellenlänge, Queramplitude und Punktabstände.
+Auch die ältere Lichtbogengeometrie besitzt eine feste Amplitude. Die
+Regression vergleicht kurze und lange Schussbahnen aller zehn Waffen
+bei gleichem Zoom; Kampffunktion und Trefferauflösung bleiben unverändert.

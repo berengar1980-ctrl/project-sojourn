@@ -244,15 +244,26 @@ export function labBeam(
     const reach = clamp(age / Math.max(0.001, hitDelay)),
       end = len * reach;
     if (family === 'ion_laser') {
-      // Interferometer
+      // Interferometer: fixed wavelength, amplitude and dot spacing in world units.
+      // Extra range adds cycles rather than stretching the existing waveform.
+      const wavelength = 30;
+      const amplitude = 3;
+      const taper = 8;
+      const samples = Math.max(2, Math.ceil(end / 3) + 1);
       for (const sign of [-1, 1])
         P(
-          points(65, (p) => [p * end, sign * sin(p * TAU * 5 + age * 24) * 3 * sin(PI * p)]),
+          points(samples, (p) => {
+            const x = p * end;
+            const envelope = clamp(Math.min(x, end - x) / taper);
+            return [x, sign * sin((x / wavelength) * TAU + age * 24) * amplitude * envelope];
+          }),
           0.75,
           0.9 * fade,
           sign === 1 ? c : white
         );
-      for (let j = 1; j < 10; j++) D(((j / 10 + u * 0.36) % 1) * end, 0, 0.9, white, 0.85 * fade);
+      const spacing = 15;
+      const offset = (age * 54) % spacing;
+      for (let x = offset; x < end; x += spacing) D(x, 0, 0.9, white, 0.85 * fade);
     } else if (family === 'ion_cannon') {
       // Koronafalle
       // The corona is a detached, travelling discharge, not a sustained beam.

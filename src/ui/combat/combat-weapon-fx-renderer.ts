@@ -32,7 +32,7 @@ export function ionArcVertices(
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const length = Math.hypot(dx, dy) || 1;
-  const amplitude = Math.min(12, 3 + length * 0.018);
+  const amplitude = 3;
   const offsetX = -dy / length;
   const offsetY = dx / length;
   const vertices: WeaponFxPoint[] = [{ ...from }];
