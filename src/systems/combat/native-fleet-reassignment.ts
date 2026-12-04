@@ -123,6 +123,8 @@ function chooseTarget(
         other.owner !== friendly.target &&
         other.owner !== free &&
         live(other.owner, context) &&
+        enemy(free, other.owner, context) &&
+        enemy(other.owner, free, context) &&
         context.drivers[other.serviceIndex] !== 'both'
     );
     for (const secondary of secondaries) {
@@ -181,6 +183,57 @@ export function reassignNativeFleetTargets(context: FleetAssignment): void {
     // create a new service or advance any actor a second time.
     if (choice.intercept) {
       context.services[choice.intercept.serviceIndex]?.redirectParallelSupport?.(available.ship);
+    }
+  }
+}
+
+/** A supporter may target a primary duelist, never another ordinary supporter.
+ * Reciprocal single-owner links count as a real duel without merging drivers.
+ */
+function mainDuelists(engagements: readonly Engagement[]): Set<MutableCombatant> {
+  const main = new Set<MutableCombatant>();
+  for (const link of engagements) {
+    if (engagements.some((other) => other.owner === link.target && other.target === link.owner)) {
+      main.add(link.owner);
+      main.add(link.target);
+    }
+  }
+  return main;
+}
+
+/** Repair actual AI targets, not merely the map overlay. Keep red player links intact. */
+export function repairNativeFleetSupportChains(
+  context: FleetAssignment,
+  isLinked: (sourceId: string, targetId: string) => boolean
+): void {
+  for (const initial of activeEngagements(context)) {
+    const links = activeEngagements(context);
+    const main = mainDuelists(links);
+    const link = links.find((entry) => entry.owner === initial.owner);
+    if (!link || main.has(link.owner) || main.has(link.target)) continue;
+    if (isLinked(link.owner.setup.id, link.target.setup.id)) continue;
+    const targetLink = links.find((entry) => entry.owner === link.target);
+    if (!targetLink) continue;
+    const service = context.services[link.serviceIndex]!;
+    if (context.drivers[link.serviceIndex] === 'both' || service.getStatus().boardingInitiator)
+      continue;
+
+    const primary = [...main]
+      .filter((target) => enemy(link.owner, target, context))
+      .sort((a, b) => separation(link.owner, a) - separation(link.owner, b))[0];
+    if (primary && service.redirectParallelSupport?.(primary)) continue;
+
+    // No hostile main duel is available. Pair the two independent owners,
+    // rather than adding another link to the end of a support chain.
+    const targetService = context.services[targetLink.serviceIndex]!;
+    if (
+      context.drivers[targetLink.serviceIndex] !== 'both' &&
+      !targetService.getStatus().boardingInitiator &&
+      !isLinked(targetLink.owner.setup.id, targetLink.target.setup.id) &&
+      enemy(link.owner, link.target, context) &&
+      enemy(link.target, link.owner, context)
+    ) {
+      targetService.redirectParallelSupport?.(link.owner);
     }
   }
 }
