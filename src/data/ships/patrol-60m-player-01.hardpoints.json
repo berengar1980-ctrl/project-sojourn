@@ -1,22 +1,22 @@
 {
   "sourceWidth": 260,
-  "sourceHeight": 162,
+  "sourceHeight": 180,
   "pivot": {
     "x": 130,
-    "y": 81
+    "y": 90
   },
   "engines": [
     {
       "id": "engine-upper",
-      "x": 11,
-      "y": 53,
+      "x": 10,
+      "y": 44,
       "width": 22,
       "layer": "below"
     },
     {
       "id": "engine-lower",
-      "x": 11,
-      "y": 109,
+      "x": 10,
+      "y": 134,
       "width": 22,
       "layer": "below"
     }
@@ -26,8 +26,8 @@
     {
       "id": "weapon-front-primary",
       "slotIndex": 0,
-      "x": 218,
-      "y": 66,
+      "x": 220,
+      "y": 77,
       "width": 6,
       "facing": "forward",
       "layer": "below",
@@ -38,7 +38,7 @@
     {
       "id": "weapon-port",
       "slotIndex": 1,
-      "x": 165,
+      "x": 152,
       "y": 40,
       "width": 6,
       "facing": "port",
@@ -50,8 +50,8 @@
     {
       "id": "weapon-starboard",
       "slotIndex": 2,
-      "x": 165,
-      "y": 121,
+      "x": 152,
+      "y": 140,
       "width": 6,
       "facing": "starboard",
       "layer": "below",
@@ -62,8 +62,8 @@
     {
       "id": "weapon-universal-primary",
       "slotIndex": 3,
-      "x": 104,
-      "y": 81,
+      "x": 106,
+      "y": 90,
       "width": 6,
       "facing": "forward",
       "layer": "below",
@@ -74,8 +74,8 @@
     {
       "id": "weapon-universal-secondary",
       "slotIndex": 4,
-      "x": 160,
-      "y": 81,
+      "x": 168,
+      "y": 90,
       "width": 6,
       "facing": "forward",
       "layer": "below",
@@ -86,8 +86,8 @@
     {
       "id": "weapon-front-secondary",
       "slotIndex": 5,
-      "x": 218,
-      "y": 96,
+      "x": 220,
+      "y": 103,
       "width": 6,
       "facing": "forward",
       "layer": "below",
@@ -100,8 +100,8 @@
   "tractorBeams": [
     {
       "id": "utility-tractor",
-      "x": 198,
-      "y": 81,
+      "x": 239,
+      "y": 90,
       "width": 6,
       "layer": "above"
     }
@@ -110,7 +110,7 @@
     {
       "id": "utility-grapple",
       "x": 64,
-      "y": 81,
+      "y": 90,
       "width": 4,
       "layer": "below"
     }
@@ -119,7 +119,7 @@
     {
       "id": "rcs-bow-upper",
       "x": 180,
-      "y": 42,
+      "y": 48,
       "width": 5,
       "forceX": 0,
       "forceY": 1,
@@ -128,7 +128,7 @@
     {
       "id": "rcs-bow-lower",
       "x": 180,
-      "y": 119,
+      "y": 132,
       "width": 5,
       "forceX": 0,
       "forceY": -1,
@@ -137,7 +137,7 @@
     {
       "id": "rcs-stern-upper",
       "x": 49,
-      "y": 23,
+      "y": 25,
       "width": 5,
       "forceX": 0,
       "forceY": 1,
@@ -146,7 +146,7 @@
     {
       "id": "rcs-stern-lower",
       "x": 49,
-      "y": 138,
+      "y": 155,
       "width": 5,
       "forceX": 0,
       "forceY": -1,
@@ -154,8 +154,8 @@
     },
     {
       "id": "rcs-front-upper",
-      "x": 246,
-      "y": 70,
+      "x": 239,
+      "y": 76,
       "width": 5,
       "forceX": -1,
       "forceY": 0,
@@ -163,8 +163,8 @@
     },
     {
       "id": "rcs-front-lower",
-      "x": 244,
-      "y": 92,
+      "x": 239,
+      "y": 104,
       "width": 5,
       "forceX": -1,
       "forceY": 0,
@@ -173,7 +173,7 @@
   ],
   "shield": {
     "centerX": 130,
-    "centerY": 81,
+    "centerY": 90,
     "radiusX": 138,
     "radiusY": 101,
     "maxHp": 100,

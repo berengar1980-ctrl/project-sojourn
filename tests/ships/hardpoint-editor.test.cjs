@@ -8,6 +8,12 @@ const root = path.resolve(__dirname, '../..');
 const editor = fs.readFileSync(path.join(root, 'tools/hardpoint-editor.html'), 'utf8');
 const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
+const shipIdsMatch = editor.match(/const SHIP_IDS=\[([\s\S]*?)\];/);
+assert(shipIdsMatch, 'editor must declare ship IDs');
+assert(
+  shipIdsMatch[1].includes('"patrol-60m-player-03"'),
+  'third player patrol sprite must be selectable and editable'
+);
 assert(editor.includes('loadShipsFromServer()'), 'editor must preload ships on startup');
 assert(
   editor.includes('async function loadShipsFromServer()'),

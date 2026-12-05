@@ -22,7 +22,7 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       assetUrl: new URL('../../../resources/ships/patrol/patrol-60m-player-01.png', import.meta.url)
         .href,
       widthPx: 260,
-      heightPx: 162,
+      heightPx: 180,
       facing: 'right',
       hardpoints: hardpoints1 as ShipHardpoints,
     },
@@ -99,7 +99,7 @@ export const playerVariantShips: readonly ShipDefinition[] = [
         import.meta.url
       ).href,
       widthPx: 432,
-      heightPx: 268,
+      heightPx: 260,
       facing: 'right',
       hardpoints: hardpoints5 as ShipHardpoints,
     },
