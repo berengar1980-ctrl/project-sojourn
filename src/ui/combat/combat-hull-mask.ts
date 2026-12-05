@@ -1,4 +1,4 @@
-import type { HullScar } from '../../systems/combat/combat-hull-scars';
+import type { HullScar } from '../../core/hull-scars';
 import type { ShipHardpoints } from '../../core/ship-types';
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 

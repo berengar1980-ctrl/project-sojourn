@@ -18,15 +18,18 @@ export function applySalvageShieldContact(
     y: ship.position.y + normal.y * scale,
   };
   const kineticEnergy = 3500 + Math.min(15000, overlap * 650);
-  shields.applyCollision({
-    asteroidId: 'npc-contact',
-    point: contactPoint,
-    normal,
-    surfaceAnchor: local,
-    mass: 350,
-    impactSpeed: Math.sqrt((2 * kineticEnergy) / 350),
-    kineticEnergy,
-  }, ship);
+  shields.applyCollision(
+    {
+      asteroidId: 'npc-contact',
+      point: contactPoint,
+      normal,
+      surfaceAnchor: local,
+      mass: 350,
+      impactSpeed: Math.sqrt((2 * kineticEnergy) / 350),
+      kineticEnergy,
+    },
+    ship
+  );
 }
 
 export function resolveSalvageShieldContact(

@@ -3,7 +3,10 @@ import type { ShipHardpoints } from '../../core/ship-types';
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import { drawHullMask, scarLocalScreen, scarUV } from './combat-hull-mask';
 
-type Fighter = StrategicCombatSnapshot['attacker'];
+type Fighter = Pick<
+  StrategicCombatSnapshot['attacker'],
+  'id' | 'position' | 'velocity' | 'hullHp' | 'hullMaxHp' | 'hullScars'
+>;
 type Point = { x: number; y: number };
 interface Particle extends Point {
   vx: number;
@@ -172,4 +175,43 @@ export function drawCombatDamageParticles(
     particlesById.set(combatant.id, particles);
   }
   particles.update(context, combatant, geometry, image, hardpoints, length, now, scale);
+}
+
+/** The same effects on the non-combat field renderer. */
+export function drawFieldHullDamage(
+  ctx: CanvasRenderingContext2D,
+  ship: {
+    readonly position: Point;
+    readonly velocity?: Point;
+    readonly nominalLengthMeters: number;
+    readonly hullScars?: Fighter['hullScars'];
+    readonly hullHp?: number;
+    readonly hullMaxHp?: number;
+    readonly spriteUrl: string;
+  },
+  geometry: ShipScreenGeometry,
+  particles: Map<string, CombatHullParticles>,
+  now: number,
+  image: HTMLImageElement,
+  hardpoints: ShipHardpoints
+): void {
+  const max = ship.hullMaxHp ?? 1;
+  drawCombatDamageParticles(
+    ctx,
+    {
+      id: ship.spriteUrl,
+      position: ship.position,
+      velocity: ship.velocity ?? { x: 0, y: 0 },
+      hullHp: ship.hullHp ?? max,
+      hullMaxHp: max,
+      hullScars: ship.hullScars ?? [],
+    },
+    geometry,
+    particles,
+    now,
+    image,
+    hardpoints,
+    ship.nominalLengthMeters,
+    geometry.width / ship.nominalLengthMeters
+  );
 }

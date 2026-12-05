@@ -1,3 +1,4 @@
+import { drawFieldHullDamage, type CombatHullParticles } from '../combat/combat-damage-visual';
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { isStationedDrone } from '../../systems/npcs/npc-combat-ai';
 import { pickNearestHitArea } from '../salvage/salvage-hit-test';
@@ -51,6 +52,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
   protected readonly asteroidBackdrop: AsteroidBackdropRenderer;
   protected readonly spaceBodies: ProceduralSpaceBodyRenderer;
   protected readonly shipImage = new Image();
+  private readonly hullParticles = new Map<string, CombatHullParticles>();
   protected readonly npcImages = new Map<string, HTMLImageElement>();
   protected model: LocalSpaceViewModel;
   protected hitAreas: readonly AsteroidHitArea[] = [];
@@ -469,6 +471,15 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
       );
     drawThrusters('below');
     drawFieldShipSprite(this.context, this.shipLighting, this.shipImage, source, geometry);
+    drawFieldHullDamage(
+      this.context,
+      this.model.ship,
+      geometry,
+      this.hullParticles,
+      timeSeconds,
+      this.shipImage,
+      source
+    );
     drawThrusters('above');
 
     this.shieldImpacts.draw(

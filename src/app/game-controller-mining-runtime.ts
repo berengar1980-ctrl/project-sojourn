@@ -45,7 +45,14 @@ export function ensureMiningCombatWorld(
     },
     field.instance,
     {
-      hullScars: context.shipOperations.snapshot(state.activeShip, resolveShipRuntimeSetup(state.activeShip, controllerShipRuntimeOptions(context, state.activeShip)).hullMaxHp).hullScars ?? [],
+      hullScars:
+        context.shipOperations.snapshot(
+          state.activeShip,
+          resolveShipRuntimeSetup(
+            state.activeShip,
+            controllerShipRuntimeOptions(context, state.activeShip)
+          ).hullMaxHp
+        ).hullScars ?? [],
       additionalObstacles: () => fieldWorldFor(context).combatWreckPhysicsBodies(location.id),
       getTrafficObstacles: () => miningTrafficObstacles(field.instance, 'player'),
       onAdditionalObstacleContact: () =>

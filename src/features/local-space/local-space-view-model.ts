@@ -1,3 +1,4 @@
+import type { HullScar } from '../../core/hull-scars';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { ParallelNativeDuelSnapshot } from '../../systems/combat/parallel-native-duels';
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-service';
@@ -82,6 +83,10 @@ export interface LocalNpcShipView extends Partial<ManeuveringShipControls> {
 }
 
 export interface LocalShipView extends Partial<ManeuveringShipControls> {
+  readonly hullScars?: readonly HullScar[];
+  readonly hullHp?: number;
+  readonly hullMaxHp?: number;
+  readonly velocity?: WorldPoint;
   readonly position: WorldPoint;
   readonly headingRadians: number;
   readonly turnRateRadiansPerSecond: number;
@@ -250,6 +255,10 @@ export function createLocalSpaceViewModel(
       lateralThrust: snapshot.instance.ship.lateralThrust,
       longitudinalThrust: snapshot.instance.ship.longitudinalThrust,
       speed: combat?.attacker.speed ?? snapshot.instance.ship.speed,
+      hullScars: combat?.attacker.hullScars ?? snapshot.hull?.scars ?? [],
+      hullHp: combat?.attacker.hullHp ?? snapshot.hull?.currentHp ?? 1,
+      hullMaxHp: combat?.attacker.hullMaxHp ?? snapshot.hull?.maxHp ?? 1,
+      velocity: combat?.attacker.velocity ?? snapshot.instance.ship.velocity,
       nominalLengthMeters: ship.nominalLengthMeters,
       spriteUrl: ship.sprite.assetUrl,
       spriteAspectRatio: ship.sprite.widthPx / ship.sprite.heightPx,
