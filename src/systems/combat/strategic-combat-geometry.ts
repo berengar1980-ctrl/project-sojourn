@@ -128,10 +128,7 @@ export function snapshot(combatant: MutableCombatant): StrategicCombatantSnapsho
     shieldHp: combatant.shieldHp,
     shieldMaxHp: combatant.shieldMaxHp,
     hullHp: combatant.hullHp,
-    hullScars:
-      combatant.hullHp >= combatant.hullMaxHp
-        ? []
-        : copyHullScars(combatant.hullScars),
+    hullScars: combatant.hullHp >= combatant.hullMaxHp ? [] : copyHullScars(combatant.hullScars),
     hullMaxHp: combatant.hullMaxHp,
     subsystems: { ...combatant.subsystems },
     position: { ...combatant.position },
@@ -189,7 +186,5 @@ export function weaponKind(
 }
 
 function initialHullScars(setup: StrategicCombatantSetup): Pick<MutableCombatant, 'hullScars'> {
-  return setup.hullScars?.length
-    ? { hullScars: copyHullScars(setup.hullScars) }
-    : {};
+  return setup.hullScars?.length ? { hullScars: copyHullScars(setup.hullScars) } : {};
 }

@@ -98,7 +98,9 @@ export function scarUV(
   if (image || scar.weaponSource) return null;
   const x = p.x + scar.local.x / Math.max(1, length);
   const y = p.y + (scar.local.y * aspect) / Math.max(1, length);
-  return { x: Math.max(0.08, Math.min(0.92, x)), y: Math.max(0.08, Math.min(0.92, y)) };
+  const clampedX = Math.max(0.08, Math.min(0.92, x));
+  const clampedY = Math.max(0.08, Math.min(0.92, y));
+  return { x: clampedX, y: clampedY };
 }
 
 export function scarLocalScreen(

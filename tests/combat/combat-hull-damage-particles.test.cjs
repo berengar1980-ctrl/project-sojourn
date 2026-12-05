@@ -21,10 +21,12 @@ addHullScar(ship, { x: 220, y: 104 }, 20);
 assert.deepEqual(ship.hullScars[0].local, { x: 20, y: 4 });
 ship.headingRadians = Math.PI / 2;
 ship.hullHp = 65;
-addHullScar(ship, { x: 196, y: 120 }, 15);
+addHullScar(ship, { x: 196, y: 120 }, 15, { x: 100, y: 120 });
 assert(Math.abs(ship.hullScars[1].local.x - 20) < 0.00001);
 assert(Math.abs(ship.hullScars[1].local.y - 4) < 0.00001);
 assert.equal(ship.hullScars.length, 2, 'different hits retain their individual marks');
+assert(Math.abs(ship.hullScars[1].weaponSource.x - 20) < 0.00001);
+assert(Math.abs(ship.hullScars[1].weaponSource.y - 100) < 0.00001);
 
 function simulate(severity) {
   const effects = new CombatHullParticles();

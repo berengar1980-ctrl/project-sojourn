@@ -4,13 +4,9 @@
 
 **keine Statusänderung** der 241 Voidbound-Feature-IDs. Native Duelle und Flottenkämpfe laden Schilde nicht auf; die lokalen Career-Schiffssysteme sperren Regeneration während der Kampfautorität. Freiflug behält die bisherige Regenerationsrate, Ingenieurboni und Kollisionssperren. Regressionstests für Duell, Flotte und Freiflug ergänzen den Review.
 
-**Snapshot:** 2026-10-06  
-**Historischer Referenzstand (Voidbound):** `830ff178cb94eec1da7ded77888a922f51af944c`  
-**Project Sojourn baseline:** `a19a3e8c4818aa9aef5bc17cd9030937e657a379`
-
 ## Review-Log (2026-12-05): Ortsgebundene Hüllenschäden
 
-**keine Statusänderung** der 241 Voidbound-Feature-IDs. Sojourn ergänzt schiffslokale Brandspuren, Rauch, Feuer und kurzlebige Trümmer über den gemeinsamen Kampfrenderer. Der bestehende Schiffsbetriebszustand speichert die Marken des Spielerschiffs; lokale Felder übernehmen sie, Reparaturen entfernen sie. Keine neue Voidbound-Feature-ID. NPC-Persistenz über getrennte Gefechte ist noch offen.
+**keine Statusänderung** der 241 Voidbound-Feature-IDs. Sojourn ergänzt schiffslokale Brandspuren, Rauch, Feuer und kurzlebige Trümmer über den gemeinsamen Kampfrenderer. Waffentreffer behalten Einschlagseite und Längsdrittel; die deterministische Tiefenverteilung beträgt 50/30/20. Brandspuren und Feuer werden an der originalen Sprite-Alpha begrenzt; die Kampfphysik bleibt unverändert. Der bestehende Schiffsbetriebszustand speichert die Marken des Spielerschiffs; lokale Felder übernehmen sie, Reparaturen entfernen sie. Keine neue Voidbound-Feature-ID. NPC-Persistenz über getrennte Gefechte ist noch offen.
 
 **Snapshot:** 2026-10-06  
 **Historischer Referenzstand (Voidbound):** `830ff178cb94eec1da7ded77888a922f51af944c`  
