@@ -61,7 +61,18 @@ for (const ship of player) {
   assert.equal(png.readUInt32BE(20), points.sourceHeight);
   assert.equal(ship.sprite.widthPx, points.sourceWidth);
   assert.equal(ship.sprite.heightPx, points.sourceHeight);
-  assert.equal(points.engines.length, 2);
+  if (ship.id === 'patrol-60m-player-03') {
+    assert.equal(points.engines.length, 3);
+    assert.deepEqual(
+      points.engines.map((engine) => engine.id),
+      ['engine-upper', 'engine-center', 'engine-lower']
+    );
+    assert(points.engines.every((engine) => engine.x <= 12));
+    assert(points.engines[0].y < points.engines[1].y);
+    assert(points.engines[1].y < points.engines[2].y);
+  } else {
+    assert.equal(points.engines.length, 2);
+  }
   assert.equal(points.maneuverThrusters.length, 6);
   assert.equal(points.weaponMounts.length, 6);
   assert.equal(points.miningLasers.length, ship.role === 'mining' ? 3 : 0);
