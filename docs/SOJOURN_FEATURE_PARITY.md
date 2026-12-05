@@ -2638,3 +2638,14 @@ für beide aktiven Schilde eine visuelle Reaktion aus, auch bei schnellen
 Flottenkontakten außerhalb des aktiven Duells. Kampfschaden, Impuls,
 Waffenwerte und Kollisionsregeln bleiben unverändert. Die visuelle
 Abnahme im Spiel steht aus.
+
+## Review-Log (2026-12-05): Patrol Player-03 Ersatzsprite (PR #440)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Der
+bestehende Player-03-Rumpf erhält ein unbeleuchtetes Ersatzsprite mit
+angepasster Leinwand, Waffen-, Utility- und Manövrier-Hardpoints sowie
+passend zu den drei sichtbaren Haupttriebwerken drei Engine-Hardpoints.
+Schiffs-ID, Rolle, Waffen-Slot-Kompatibilität und Klassenwerte bleiben
+unverändert. Der Katalogtest prüft die drei Engine-Hardpoints dieses
+Rumpfs explizit; alle übrigen Spielerrümpfe behalten zwei. Die visuelle
+Abnahme im Spiel steht aus.
