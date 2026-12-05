@@ -267,7 +267,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       const delta = Math.min(0.05, remaining);
       remaining -= delta;
       this.events.tick(delta);
-      this.collisionShields?.advance(delta);
+      this.collisionShields?.advance(delta, this.combatOwnsShip);
       this.shipContactCooldown = Math.max(0, this.shipContactCooldown - delta);
       this.longRangeScanElapsed = advanceSalvageLongRangeScan(
         this.longRangeScanElapsed,
