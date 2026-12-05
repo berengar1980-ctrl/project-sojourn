@@ -2202,3 +2202,14 @@ Kein zusätzlicher Save-Owner, keine Migration oder Schema-Version.
 Die historische Replay-Prüfung entfernt ausschließlich die neuen
 Schiffskontakt-Effekte aus dem Digest, ohne Referenzwerte zu ändern.
 Schadensberechnung, Kontaktimpuls und Waffenereignisse bleiben unverändert.
+
+## Patrol Player-03 – Ersatzsprite und Hardpoints (PR #440)
+
+Die bestehende Rumpf-ID und der Assetpfad bleiben unverändert. Spritegröße,
+Pivot, Schildzentrum und Hardpoint-Geometrie stammen aus den statischen
+Rumpfdefinitionen. Die sechs Waffen-Slot-IDs und ihre Kompatibilität bleiben
+bestehen. Drei Triebwerkspositionen ersetzen die bisherigen zwei; sie werden
+wie bisher aus dem Schiffskatalog bezogen. Keine neuen Save-Felder,
+Zustandsbesitzer, Migrationen oder Save-Versionen. Bestehende Spielstände
+behalten ihre Schiffs- und Waffen-Slot-IDs. Die visuelle Abnahme und die
+Career- und Combat-Regressionen bleiben Bestandteil der Prüfung.
