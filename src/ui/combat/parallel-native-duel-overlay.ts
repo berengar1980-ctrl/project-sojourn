@@ -119,7 +119,6 @@ export function paintParallelNativeDuels(options: {
     context,
     duels,
     supportingFromIndex,
-    hiddenIds,
     scale,
     project,
     geometry,
@@ -127,8 +126,6 @@ export function paintParallelNativeDuels(options: {
     paintBeam,
     paintProjectile,
     visibleImpacts,
-    width,
-    height,
     timeSeconds,
     visualElapsed,
   } = options;
