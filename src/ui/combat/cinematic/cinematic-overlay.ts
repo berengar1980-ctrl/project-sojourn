@@ -14,7 +14,7 @@ function installControls(doc: Document): void {
   style.textContent = `
     .${ACTIVE} > :not(canvas):not(.${TOGGLE}) { display: none !important; }
     .${TOGGLE} {
-      position: absolute; top: 12px; right: 12px; z-index: 40;
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 40;
       cursor: pointer; border: 1px solid #607c89; background: #101c24;
       color: #dbeef3; font: 11px ui-monospace, monospace; padding: 7px 10px;
     }
@@ -25,7 +25,10 @@ function installControls(doc: Document): void {
     'keydown',
     (event) => {
       if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]'))
+      if (
+        event.target instanceof Element &&
+        event.target.closest('input, textarea, select, [contenteditable]')
+      )
         return;
       const key = event.key.toLowerCase();
       if (key !== 'c' && key !== 'escape') return;
@@ -55,7 +58,10 @@ export function createCinematicOverlay(
   button.textContent = 'KINOMODUS · C';
   button.setAttribute('aria-pressed', 'false');
   button.setAttribute('aria-keyshortcuts', 'C Escape');
-  button.addEventListener('click', toggle);
+  button.addEventListener('click', () => {
+    if (!active && parent.querySelector('[role="dialog"]:not([hidden])')) return;
+    toggle();
+  });
   parent.append(button);
 
   let active = false;

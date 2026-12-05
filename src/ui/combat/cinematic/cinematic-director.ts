@@ -104,16 +104,17 @@ export class CinematicDirector {
       return shipFocus(eventShip);
     const shot = Math.floor(Math.max(0, now - this.startedAt) / SHOT_SECONDS);
     const pairs = duels.filter(
-      (duel) => duel.winner === null && living(duel.attacker, escaped) && living(duel.defender, escaped)
+      (duel) =>
+        duel.winner === null && living(duel.attacker, escaped) && living(duel.defender, escaped)
     );
-    const pair = pairs[Math.floor(shot / 3) % pairs.length];
+    const pair = pairs.length > 0 ? pairs[Math.floor(shot / 3) % pairs.length] : undefined;
     if (pair) {
       if (shot % 3 === 1) return shipFocus(pair.attacker);
       if (shot % 3 === 2) return shipFocus(pair.defender);
       return pairFocus(pair.attacker, pair.defender, width, height, scale);
     }
     const survivors = [...ships.values()].filter((ship) => living(ship, escaped));
-    const survivor = survivors[shot % survivors.length];
+    const survivor = survivors.length > 0 ? survivors[shot % survivors.length] : undefined;
     return survivor ? shipFocus(survivor) : null;
   }
 

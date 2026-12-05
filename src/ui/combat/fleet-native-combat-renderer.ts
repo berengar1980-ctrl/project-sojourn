@@ -195,7 +195,8 @@ export class FleetNativeCombatRenderer {
       this.visibleImpacts
     );
     this.model = model;
-    this.cinematicOverlay ??= createCinematicOverlay(this.canvas, () => this.toggleCinematic());
+    if (this.active)
+      this.cinematicOverlay ??= createCinematicOverlay(this.canvas, () => this.toggleCinematic());
     this.draw();
   }
   private toggleCinematic(): void {
@@ -515,8 +516,11 @@ export class FleetNativeCombatRenderer {
       );
       this.shieldImpacts.draw(this.context, combatant.shieldImpacts, hardpoints, geometry);
     }
-    if (this.cinematic.active) drawCombatRamEffect(this.context, combatant, geometry, visualElapsed);
-    else this.fleetMarkers.paintAnnotations(this.context, combatant, geometry, hullRatio, visualElapsed);
+    if (this.cinematic.active) {
+      drawCombatRamEffect(this.context, combatant, geometry, visualElapsed);
+    } else {
+      this.fleetMarkers.paintAnnotations(this.context, combatant, geometry, hullRatio, visualElapsed);
+    }
     if (!this.cinematic.active && combatant.id === this.markedPlayerId && hullRatio > 0) {
       drawCombatPlayerMarker(this.context, geometry);
     }
