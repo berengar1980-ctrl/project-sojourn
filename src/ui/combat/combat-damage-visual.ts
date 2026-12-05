@@ -27,7 +27,13 @@ export class CombatHullParticles {
     return this.seed / 4294967296;
   }
 
-  private spawn(origin: Point, velocity: Point, angle: number, kind: Particle['kind'], severity: number): void {
+  private spawn(
+    origin: Point,
+    velocity: Point,
+    angle: number,
+    kind: Particle['kind'],
+    severity: number
+  ): void {
     if (this.particles.length >= 180) return;
     const r = this.random();
     const speed = kind === 'metal' ? 12 + severity * 34 : kind === 'spark' ? 28 : 4;
@@ -80,12 +86,24 @@ export class CombatHullParticles {
       if (fresh.includes(scar)) {
         const count = 2 + Math.floor(scar.severity * 10);
         for (let i = 0; i < count; i += 1) {
-          this.spawn(origin, ship.velocity, angle, scar.severity > 0.28 && i % 2 === 0 ? 'metal' : 'spark', scar.severity);
+          this.spawn(
+            origin,
+            ship.velocity,
+            angle,
+            scar.severity > 0.28 && i % 2 === 0 ? 'metal' : 'spark',
+            scar.severity
+          );
         }
       }
       if (scar.severity >= 0.38) {
         for (let i = 0; i < emit; i += 1) {
-          this.spawn(origin, ship.velocity, angle, scar.severity >= 0.65 && this.random() < 0.48 ? 'fire' : 'smoke', scar.severity);
+          this.spawn(
+            origin,
+            ship.velocity,
+            angle,
+            scar.severity >= 0.65 && this.random() < 0.48 ? 'fire' : 'smoke',
+            scar.severity
+          );
         }
       }
     }
@@ -98,11 +116,20 @@ export class CombatHullParticles {
     }
   }
 
-  private paint(ctx: CanvasRenderingContext2D, p: Particle, center: Point, geometry: ShipScreenGeometry, scale: number): void {
+  private paint(
+    ctx: CanvasRenderingContext2D,
+    p: Particle,
+    center: Point,
+    geometry: ShipScreenGeometry,
+    scale: number
+  ): void {
     const alpha = Math.max(0, 1 - p.age / p.life);
     const radius = Math.max(0.55, p.size * scale * (p.kind === 'smoke' ? 1 + p.age : 1));
     ctx.save();
-    ctx.translate(geometry.center.x + (p.x - center.x) * scale, geometry.center.y + (p.y - center.y) * scale);
+    ctx.translate(
+      geometry.center.x + (p.x - center.x) * scale,
+      geometry.center.y + (p.y - center.y) * scale
+    );
     ctx.globalAlpha = alpha;
     if (p.kind === 'metal') {
       ctx.rotate(p.angle + p.age * 4);

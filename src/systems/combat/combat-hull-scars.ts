@@ -18,7 +18,10 @@ export function addHullScar(
 ): void {
   if (!(damage > 0) || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return;
   const local = contactToLocal(point, ship);
-  const severity = Math.min(1, damage / Math.max(12, ship.hullMaxHp * 0.12));
+  if (!Number.isFinite(local.x) || !Number.isFinite(local.y)) return;
+  const maximum = Number.isFinite(ship.hullMaxHp) ? ship.hullMaxHp : 100;
+  const severity = Math.min(1, damage / Math.max(12, maximum * 0.12));
+  if (ship.hullHp + damage >= maximum && ship.hullScars?.length) ship.hullScars = [];
   const scars = ship.hullScars ?? (ship.hullScars = []);
   const id = (ship.hullScarSerial ?? 0) + 1;
   ship.hullScarSerial = id;

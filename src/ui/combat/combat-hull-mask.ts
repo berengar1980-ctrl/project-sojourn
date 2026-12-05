@@ -18,8 +18,9 @@ function spriteMask(image: HTMLImageElement): SpriteMask | undefined {
   if (cached) return cached;
   if (!image.complete || !image.naturalWidth || !image.naturalHeight) return undefined;
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(160 * image.naturalWidth / Math.max(image.naturalWidth, image.naturalHeight)));
-  canvas.height = Math.max(1, Math.round(160 * image.naturalHeight / Math.max(image.naturalWidth, image.naturalHeight)));
+  const scale = 160 / Math.max(image.naturalWidth, image.naturalHeight);
+  canvas.width = Math.max(1, Math.round(scale * image.naturalWidth));
+  canvas.height = Math.max(1, Math.round(scale * image.naturalHeight));
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return undefined;
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -31,7 +32,10 @@ function spriteMask(image: HTMLImageElement): SpriteMask | undefined {
 
 function pivot(hardpoints?: ShipHardpoints): Point {
   return hardpoints
-    ? { x: hardpoints.pivot.x / hardpoints.sourceWidth, y: hardpoints.pivot.y / hardpoints.sourceHeight }
+    ? {
+        x: hardpoints.pivot.x / hardpoints.sourceWidth,
+        y: hardpoints.pivot.y / hardpoints.sourceHeight,
+      }
     : { x: 0.5, y: 0.5 };
 }
 
@@ -47,9 +51,13 @@ export function scarUV(
   const x = p.x + scar.local.x / Math.max(1, length);
   const y = p.y + scar.local.y * aspect / Math.max(1, length);
   const mask = image && spriteMask(image);
-  if (!image || !mask) return { x: Math.max(0.08, Math.min(0.92, x)), y: Math.max(0.08, Math.min(0.92, y)) };
+  if (!image || !mask)
+    return { x: Math.max(0.08, Math.min(0.92, x)), y: Math.max(0.08, Math.min(0.92, y)) };
   let cache = anchors.get(image);
-  if (!cache) { cache = new Map(); anchors.set(image, cache); }
+  if (!cache) {
+    cache = new Map();
+    anchors.set(image, cache);
+  }
   const key = Math.round(x * 160) + ':' + Math.round(y * 160);
   const cached = cache.get(key);
   if (cached) return cached;
@@ -69,7 +77,11 @@ export function scarUV(
   return result;
 }
 
-export function scarLocalScreen(uv: Point, geometry: ShipScreenGeometry, hardpoints?: ShipHardpoints): Point {
+export function scarLocalScreen(
+  uv: Point,
+  geometry: ShipScreenGeometry,
+  hardpoints?: ShipHardpoints
+): Point {
   const p = pivot(hardpoints);
   return { x: (uv.x - p.x) * geometry.width, y: (uv.y - p.y) * geometry.height };
 }
@@ -119,6 +131,12 @@ export function drawHullMask(
   ctx.save();
   ctx.translate(geometry.center.x, geometry.center.y);
   ctx.rotate(geometry.angle);
-  ctx.drawImage(mask.canvas, -p.x * geometry.width, -p.y * geometry.height, geometry.width, geometry.height);
+  ctx.drawImage(
+    mask.canvas,
+    -p.x * geometry.width,
+    -p.y * geometry.height,
+    geometry.width,
+    geometry.height
+  );
   ctx.restore();
 }

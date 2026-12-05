@@ -1,6 +1,6 @@
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
-import { CombatHullParticles, drawCombatDamageParticles } from './combat-damage-visual';
+import { type CombatHullParticles, drawCombatDamageParticles } from './combat-damage-visual';
 import { getShipDefinition } from '../../systems/ships';
 
 type Fighter = StrategicCombatSnapshot['attacker'];
@@ -25,7 +25,17 @@ export function drawFleetCombatDamageShip(
   painted.add(fighter.id);
   const screen = geometry(fighter);
   const length = getShipDefinition(fighter.shipId)?.nominalLengthMeters ?? 60;
-  drawCombatDamageParticles(context, fighter, screen, particles, now, null, undefined, length, screen.width / length);
+  drawCombatDamageParticles(
+    context,
+    fighter,
+    screen,
+    particles,
+    now,
+    null,
+    undefined,
+    length,
+    screen.width / length
+  );
 }
 
 export function drawFleetCombatDamagePair(

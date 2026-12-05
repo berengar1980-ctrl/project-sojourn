@@ -126,9 +126,10 @@ export function snapshot(combatant: MutableCombatant): StrategicCombatantSnapsho
     shieldHp: combatant.shieldHp,
     shieldMaxHp: combatant.shieldMaxHp,
     hullHp: combatant.hullHp,
-    hullScars: combatant.hullHp >= combatant.hullMaxHp
-      ? []
-      : (combatant.hullScars ?? []).map((scar) => ({ ...scar, local: { ...scar.local } })),
+    hullScars:
+      combatant.hullHp >= combatant.hullMaxHp
+        ? []
+        : (combatant.hullScars ?? []).map((scar) => ({ ...scar, local: { ...scar.local } })),
     hullMaxHp: combatant.hullMaxHp,
     subsystems: { ...combatant.subsystems },
     position: { ...combatant.position },
