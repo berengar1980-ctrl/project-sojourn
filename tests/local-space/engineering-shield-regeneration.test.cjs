@@ -102,7 +102,11 @@ assert.equal(systems.snapshot().shield.currentHp, 18, 'free flight resumes engin
 assert.equal(systems.snapshot().hull.currentHp, 63, 'shield recharge never repairs the hull');
 collapsed.syncCombatCondition(0, 25);
 collapsed.advance(60, true);
-assert.equal(collapsed.snapshot().shield.currentHp, 0, 'collapsed shields remain offline in combat');
+assert.equal(
+  collapsed.snapshot().shield.currentHp,
+  0,
+  'collapsed shields remain offline in combat'
+);
 collapsed.advance(1);
 assert.equal(collapsed.snapshot().shield.currentHp, 0.4, 'collapsed shield recovers after combat');
 systems.syncCombatCondition(1000, -20);
