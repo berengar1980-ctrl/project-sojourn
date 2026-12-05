@@ -4,12 +4,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
-const {
-  buildHullPixelMask,
-  hullHitDepth,
-  hullLongitudinalThird,
-  selectWeaponHullPixel,
-} = loadStandaloneTypeScriptModule(root, 'src/ui/combat/hull-hit-distribution.ts');
+const { buildHullPixelMask, hullHitDepth, hullLongitudinalThird, selectWeaponHullPixel } =
+  loadStandaloneTypeScriptModule(root, 'src/ui/combat/hull-hit-distribution.ts');
 
 function makeMask(width, height, visible) {
   const rgba = new Uint8ClampedArray(width * height * 4);
@@ -75,4 +71,6 @@ assert.equal(
   selectWeaponHullPixel(emptyFrontSide, { x: 95, y: 54 }, { x: 95, y: 180 }, centerY, 1),
   null
 );
-console.log('PASS weighted hull depth, locked side and third, deterministic opaque-pixel selection');
+console.log(
+  'PASS weighted hull depth, locked side and third, deterministic opaque-pixel selection'
+);
