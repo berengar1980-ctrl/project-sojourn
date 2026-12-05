@@ -431,7 +431,12 @@ export function advanceControllerFieldWorld(
         activeCombat.attacker.position,
         activeCombat.attacker.headingRadians,
         activeCombat.attacker.velocity,
-        activeCombat.attacker
+        activeCombat.attacker,
+        {
+          shieldHp: activeCombat.attacker.shieldHp,
+          hullHp: activeCombat.attacker.hullHp,
+          ...(activeCombat.attacker.hullScars ? { hullScars: activeCombat.attacker.hullScars } : {}),
+        }
       );
     }
     const grouped = (activeCombat ? localBySeed : backgroundBySeed).get(field.instance.seed) ?? [];

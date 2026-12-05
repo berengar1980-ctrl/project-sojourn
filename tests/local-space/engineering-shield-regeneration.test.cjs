@@ -95,6 +95,20 @@ assert(
 systems.syncCombatCondition(17, 63);
 assert.equal(systems.snapshot().shield.currentHp, 17);
 assert.equal(systems.snapshot().hull.currentHp, 63);
+for (let frame = 0; frame < 300; frame += 1) systems.advance(0.1, true);
+assert.equal(systems.snapshot().shield.currentHp, 17, 'no recharge during a long combat pause');
+systems.advance(2, false);
+assert.equal(systems.snapshot().shield.currentHp, 18, 'free flight resumes engineering recharge');
+assert.equal(systems.snapshot().hull.currentHp, 63, 'shield recharge never repairs the hull');
+collapsed.syncCombatCondition(0, 25);
+collapsed.advance(60, true);
+assert.equal(
+  collapsed.snapshot().shield.currentHp,
+  0,
+  'collapsed shields remain offline in combat'
+);
+collapsed.advance(1);
+assert.equal(collapsed.snapshot().shield.currentHp, 0.4, 'collapsed shield recovers after combat');
 systems.syncCombatCondition(1000, -20);
 assert.equal(systems.snapshot().shield.currentHp, 100, 'combat return clamps shield to capacity');
 assert.equal(systems.snapshot().hull.currentHp, 0, 'combat return clamps hull to zero');
