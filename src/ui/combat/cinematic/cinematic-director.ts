@@ -150,11 +150,12 @@ export class CinematicDirector {
       if (this.missileLast) {
         this.eventUntil = Math.min(this.eventUntil, now + 1.4);
         const impact = duel?.lastImpact;
+        const last = this.missileLast;
         const distance = impact
-          ? Math.hypot(impact.position.x - this.missileLast.x, impact.position.y - this.missileLast.y)
+          ? Math.hypot(impact.position.x - last.x, impact.position.y - last.y)
           : Infinity;
-        const point =
-          impact?.weaponKind === 'missile' && distance < 200 ? impact.position : this.missileLast;
+        const hit = impact?.weaponKind === 'missile' && distance < 200;
+        const point = hit ? impact.position : last;
         this.event = { kind: 'missile', priority: 60, position: point };
         this.missileLast = null;
       }
@@ -176,8 +177,10 @@ export class CinematicDirector {
     );
     const current = pairs.find((duel) => duelKey(duel) === this.pairId);
     if (current && now < this.nextShotAt) return current;
-    const score = (duel: StrategicCombatSnapshot): number =>
-      50 + intensity(duel) + Math.min(30, now - (this.lastShown.get(duelKey(duel)) ?? now - 30));
+    const score = (duel: StrategicCombatSnapshot): number => {
+      const shown = this.lastShown.get(duelKey(duel)) ?? now - 30;
+      return 50 + intensity(duel) + Math.min(30, now - shown);
+    };
     const selected = [...pairs].sort((a, b) => score(b) - score(a))[0];
     if (selected) {
       this.shot += 1;
@@ -207,13 +210,8 @@ export class CinematicDirector {
     if (pair) {
       if (this.shot % 3 === 2) return follow(pair.attacker);
       if (this.shot % 3 === 0) return follow(pair.defender);
-      return pairFocus(
-        pair.attacker,
-        pair.defender,
-        viewport.width,
-        viewport.height,
-        viewport.scale
-      );
+      const { width, height, scale } = viewport;
+      return pairFocus(pair.attacker, pair.defender, width, height, scale);
     }
     const survivor = [...ships.values()].find((ship) => living(ship, escaped));
     return survivor ? follow(survivor) : null;
