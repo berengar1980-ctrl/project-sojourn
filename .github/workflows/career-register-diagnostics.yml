@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   diagnostics:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feature/career-register-ui'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feature/career-register-ui' || github.head_ref == 'feature/impact-local-hull-damage'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -48,7 +48,7 @@ export function scarUV(
 ): Point {
   const p = pivot(hardpoints);
   const x = p.x + scar.local.x / Math.max(1, length);
-  const y = p.y + scar.local.y * aspect / Math.max(1, length);
+  const y = p.y + (scar.local.y * aspect) / Math.max(1, length);
   const mask = image && spriteMask(image);
   if (!image || !mask) {
     const clampedX = Math.max(0.08, Math.min(0.92, x));
