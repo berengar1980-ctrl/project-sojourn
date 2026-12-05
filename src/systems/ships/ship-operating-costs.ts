@@ -1,4 +1,9 @@
-import { copyHullScars, repairHullScars, validHullScars, type HullScar } from '../../core/hull-scars';
+import {
+  copyHullScars,
+  repairHullScars,
+  validHullScars,
+  type HullScar,
+} from '../../core/hull-scars';
 import {
   fuelForDistance,
   FUEL_ROUTE_RESERVE,

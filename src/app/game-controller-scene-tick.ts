@@ -2,7 +2,11 @@ import { resolveShipRuntimeSetup } from '../systems/ships';
 import { syncFieldTrafficImpulses } from '../systems/combat/field-combat-arena';
 import { measurePerformance } from '../core/performance-diagnostics';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
-import { controllerLocalModel, controllerStarModel, controllerShipRuntimeOptions } from './game-controller-models';
+import {
+  controllerLocalModel,
+  controllerStarModel,
+  controllerShipRuntimeOptions,
+} from './game-controller-models';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
 import { advanceCareerSalvageDrones } from './game-controller-salvage-drone-world';
 import { tickPatrolLocal } from './game-controller-patrol-local';

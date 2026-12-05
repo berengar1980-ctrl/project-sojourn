@@ -5,10 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
-const { addHullScar } = loadStandaloneTypeScriptModule(
-  root,
-  'src/systems/combat/combat-hull-scars.ts'
-);
+const { addHullScar } = loadStandaloneTypeScriptModule(root, 'src/systems/combat/combat-hull-scars.ts');
 const { CombatHullParticles } = loadStandaloneTypeScriptModule(
   root,
   'src/ui/combat/combat-damage-visual.ts'
