@@ -225,10 +225,7 @@ export function createShipOperatingService(
     repairEstimate: estimate,
     recordHull(ship, hullHp, hullMaxHp, scars) {
       if (!Number.isFinite(hullHp) || !Number.isFinite(hullMaxHp) || hullMaxHp <= 0) return;
-      const state = ensure(ship);
-      state.damage = Math.max(0, hullMaxHp - Math.min(hullMaxHp, Math.max(0, hullHp)));
-      if (state.damage === 0) state.scars = [];
-      else if (scars) state.scars = copyHullScars(scars);
+      recordHullDamage(ensure(ship), hullHp, hullMaxHp, scars);
     },
   };
 }
@@ -265,4 +262,15 @@ export function stageCareerShipOperating(
   }
   const restored = records.map((record) => ({ ...record }));
   return createShipOperatingService(wallet, restored);
+}
+
+function recordHullDamage(
+  state: HullState,
+  hullHp: number,
+  hullMaxHp: number,
+  scars?: readonly HullScar[]
+): void {
+  state.damage = Math.max(0, hullMaxHp - Math.min(hullMaxHp, Math.max(0, hullHp)));
+  if (state.damage === 0) state.scars = [];
+  else if (scars) state.scars = copyHullScars(scars);
 }

@@ -1,3 +1,4 @@
+import type { HullScar } from '../../core/hull-scars';
 import type { ShipArmorProtection, ShipWeaponFamily } from '../../core/ship-types';
 import type { AsteroidPhysics } from '../../core/local-space-types';
 import type {
@@ -100,7 +101,7 @@ export interface StrategicCombatantSetup {
   readonly hullHp: number;
   /** Maximum capacity is separate so persistent hull damage is not normalized away. */
   readonly hullMaxHp?: number;
-  readonly hullScars?: readonly import('../../core/hull-scars').HullScar[];
+  readonly hullScars?: readonly HullScar[];
   readonly armor?: ShipArmorProtection;
   readonly power?: CombatPowerBudget;
   readonly weapons: readonly ShipComponentDefinition[];
@@ -143,7 +144,7 @@ export interface WeaponTelemetrySnapshot extends Readonly<WeaponTelemetry> {
   readonly displayOrder: number;
 }
 export interface StrategicCombatantSnapshot {
-  readonly hullScars?: readonly import('../../core/hull-scars').HullScar[];
+  readonly hullScars?: readonly HullScar[];
   readonly id: string;
   readonly name: string;
   readonly shipId: string;
@@ -252,7 +253,6 @@ export interface ThrownAsteroidSnapshot {
   readonly phase: 'capture' | 'charge' | 'flight';
   readonly origin: CombatPoint;
 }
-
 export interface StrategicCombatSnapshot {
   readonly attacker: StrategicCombatantSnapshot;
   readonly defender: StrategicCombatantSnapshot;
@@ -279,7 +279,6 @@ export interface StrategicCombatSnapshot {
     readonly backdropSeed?: number;
   };
 }
-
 export interface CombatVisualAsteroid {
   readonly destroyedShipId?: string;
   readonly contactGeometry?: 'circle';
@@ -303,20 +302,17 @@ export interface CombatVisualAsteroid {
   /** Physical route classification carried across combat/local-space transitions. */
   readonly routeBlocking?: boolean;
 }
-
 export interface StrategicCombatObstacle {
   readonly id: string;
   readonly position: CombatPoint;
   readonly radius: number;
   readonly velocity?: CombatPoint;
 }
-
 export interface SharedFieldCombatWorld {
   readonly asteroids: CombatVisualAsteroid[];
   readonly removedIds: Set<string>;
   advanced: boolean;
 }
-
 export interface StrategicCombatArenaOptions {
   readonly fieldWorld?: SharedFieldCombatWorld;
   readonly useFieldBounds?: boolean;
@@ -335,9 +331,8 @@ export interface StrategicCombatArenaOptions {
   readonly exitPoint?: CombatPoint;
   readonly backdropSeed?: number;
 }
-
 export interface MutableCombatant extends ManeuveringShipState, CombatRamState {
-  hullScars?: import('../../core/hull-scars').HullScar[];
+  hullScars?: HullScar[];
   hullScarSerial?: number;
   readonly setup: StrategicCombatantSetup;
   readonly shieldMaxHp: number;
@@ -402,7 +397,6 @@ export interface MutableCombatant extends ManeuveringShipState, CombatRamState {
   tractorPulseCooldown?: number;
   tractorThrowCooldown?: number;
 }
-
 export interface MutableProjectile {
   /** Optional for legacy in-flight saves; new missiles start with an ejection phase. */
   missileAgeSeconds?: number;
@@ -425,7 +419,6 @@ export interface MutableProjectile {
   missed?: boolean;
   targetSubsystem?: CombatTargetSubsystem;
 }
-
 interface MutableBeam {
   targetLocal?: CombatPoint;
   tractorMotion?: 'pull' | 'push';
@@ -448,7 +441,6 @@ export interface MutableMine {
   pursuitRemaining: number;
   definition: ShipMineDefinition;
 }
-
 export type { ShieldSegmentHit } from './combat-shield-segment-types';
 export interface MutableThrownAsteroid {
   readonly debrisVariant?: SalvageDebrisVariant;

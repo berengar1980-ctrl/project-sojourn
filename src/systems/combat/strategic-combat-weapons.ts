@@ -61,16 +61,10 @@ function fireRuntimeInstantWeapon(
   const muzzle = weaponMuzzle(source, weaponIndex);
   const center = combatShieldCenter(target);
   const aimCenter = target.shieldHp > 0 ? center : target.position;
-  const bearing = Math.atan2(aimCenter.y - muzzle.y, aimCenter.x - muzzle.x);
-  const spread = target.shieldHp > 0 ? 0 : Math.sin((runtime.beamSerial + 1) * 2.39996) * 9;
-  const targetPoint = hit
-    ? { x: aimCenter.x - Math.sin(bearing) * spread, y: aimCenter.y + Math.cos(bearing) * spread }
-    : missedShotEnd(muzzle, aimCenter);
+  const targetPoint = hit ? aimCenter : missedShotEnd(muzzle, aimCenter);
   const shieldHit = hit ? segmentShieldHit(muzzle, targetPoint, target) : null;
   const beamEnd = shieldHit?.point ?? targetPoint;
-  // Even a missed shot must terminate on the first solid asteroid.
-  // Previously only successful hit rolls checked cover, so visible misses
-  // could draw straight through an asteroid on both PvP and campaign maps.
+  // Missed shots also terminate at solid cover.
   const obstacle = firstObstacleHit(
     muzzle,
     beamEnd,
@@ -92,7 +86,8 @@ function fireRuntimeInstantWeapon(
     );
     return source.setup.name + ': ' + weapon.name + ' trifft Hindernis';
   }
-  const contact = weaponVisualContact(muzzle, beamEnd, target, shieldHit);
+  const visualEnd = hullVisualAim(runtime.beamSerial, muzzle, beamEnd, target.shieldHp);
+  const contact = weaponVisualContact(muzzle, visualEnd, target, shieldHit);
   addRuntimeBeam(
     runtime,
     side,
@@ -493,4 +488,12 @@ export function advanceRuntimeProjectiles(
   for (let index = runtime.projectiles.length - 1; index >= 0; index -= 1) {
     advanceRuntimeProjectile(runtime, runtime.projectiles[index]!, index, deltaSeconds);
   }
+}
+
+/** Vary visual hull contact without changing the historical obstruction or damage ray. */
+function hullVisualAim(serial: number, muzzle: CombatPoint, end: CombatPoint, shieldHp: number) {
+  if (shieldHp > 0) return end;
+  const bearing = Math.atan2(end.y - muzzle.y, end.x - muzzle.x);
+  const spread = Math.sin((serial + 1) * 2.39996) * 9;
+  return { x: end.x - Math.sin(bearing) * spread, y: end.y + Math.cos(bearing) * spread };
 }

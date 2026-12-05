@@ -90,9 +90,7 @@ export function createCombatant(
     hullMaxHp,
     shieldHp: Math.max(0, setup.shieldHp),
     hullHp: Math.max(1, setup.hullHp),
-    ...(setup.hullScars?.length
-      ? { hullScars: setup.hullScars.map((scar) => ({ ...scar, local: { ...scar.local } })) }
-      : {}),
+    ...initialHullScars(setup),
     subsystems: {
       engine: hullMaxHp,
       tractor: setup.tractorRangeMeters ? hullMaxHp : 0,
@@ -187,4 +185,10 @@ export function weaponKind(
   if (family === 'railgun') return 'rail';
   if (family === 'autocannon') return 'autocannon';
   return 'laser';
+}
+
+function initialHullScars(setup: StrategicCombatantSetup): Pick<MutableCombatant, 'hullScars'> {
+  return setup.hullScars?.length
+    ? { hullScars: setup.hullScars.map((scar) => ({ ...scar, local: { ...scar.local } })) }
+    : {};
 }

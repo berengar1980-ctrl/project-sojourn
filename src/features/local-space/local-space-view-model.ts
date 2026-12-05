@@ -247,23 +247,7 @@ export function createLocalSpaceViewModel(
     backgroundSeed: snapshot.instance.seed,
     width: snapshot.instance.width,
     height: snapshot.instance.height,
-    ship: {
-      position: combat?.attacker.position ?? snapshot.instance.ship.position,
-      headingRadians: combat?.attacker.headingRadians ?? snapshot.instance.ship.headingRadians,
-      turnRateRadiansPerSecond: snapshot.instance.ship.turnRateRadiansPerSecond,
-      angularThrust: snapshot.instance.ship.angularThrust,
-      lateralThrust: snapshot.instance.ship.lateralThrust,
-      longitudinalThrust: snapshot.instance.ship.longitudinalThrust,
-      speed: combat?.attacker.speed ?? snapshot.instance.ship.speed,
-      hullScars: combat?.attacker.hullScars ?? snapshot.hull?.scars ?? [],
-      hullHp: combat?.attacker.hullHp ?? snapshot.hull?.currentHp ?? 1,
-      hullMaxHp: combat?.attacker.hullMaxHp ?? snapshot.hull?.maxHp ?? 1,
-      velocity: combat?.attacker.velocity ?? snapshot.instance.ship.velocity,
-      nominalLengthMeters: ship.nominalLengthMeters,
-      spriteUrl: ship.sprite.assetUrl,
-      spriteAspectRatio: ship.sprite.widthPx / ship.sprite.heightPx,
-      hardpoints: ship.sprite.hardpoints,
-    },
+    ship: localShipView(snapshot, ship, combat),
     npcShips: npcShips.map((npc) => ({
       ...npc,
       ...(combat?.defender.id === npc.id && {
@@ -297,5 +281,29 @@ export function createLocalSpaceViewModel(
     collectedOre: snapshot.collectedOre,
     cargoResources: mapCargo(snapshot),
     combat,
+  };
+}
+
+function localShipView(
+  snapshot: LocalSpaceSnapshot,
+  ship: ShipDefinition,
+  combat: StrategicCombatSnapshot | null
+): LocalShipView {
+  return {
+    position: combat?.attacker.position ?? snapshot.instance.ship.position,
+    headingRadians: combat?.attacker.headingRadians ?? snapshot.instance.ship.headingRadians,
+    turnRateRadiansPerSecond: snapshot.instance.ship.turnRateRadiansPerSecond,
+    angularThrust: snapshot.instance.ship.angularThrust,
+    lateralThrust: snapshot.instance.ship.lateralThrust,
+    longitudinalThrust: snapshot.instance.ship.longitudinalThrust,
+    speed: combat?.attacker.speed ?? snapshot.instance.ship.speed,
+    hullScars: combat?.attacker.hullScars ?? snapshot.hull.scars ?? [],
+    hullHp: combat?.attacker.hullHp ?? snapshot.hull.currentHp,
+    hullMaxHp: combat?.attacker.hullMaxHp ?? snapshot.hull.maxHp,
+    velocity: combat?.attacker.velocity ?? snapshot.instance.ship.velocity,
+    nominalLengthMeters: ship.nominalLengthMeters,
+    spriteUrl: ship.sprite.assetUrl,
+    spriteAspectRatio: ship.sprite.widthPx / ship.sprite.heightPx,
+    hardpoints: ship.sprite.hardpoints,
   };
 }

@@ -1,3 +1,4 @@
+import type { HullScar } from './hull-scars';
 import type { AsteroidScanLevel } from './resource-types';
 import type { ShieldImpactEffect, ShieldState } from './shield-types';
 import type { WorldPoint } from './world-types';
@@ -62,7 +63,7 @@ export interface ResourceCargoEntry {
 export interface LocalHullState {
   readonly maxHp: number;
   currentHp: number;
-  scars?: readonly import('./hull-scars').HullScar[];
+  scars?: readonly HullScar[];
 }
 
 export interface LocalReactorState {

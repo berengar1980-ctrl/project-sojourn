@@ -76,7 +76,7 @@ function replayDigest(label, first, second) {
       // Keep the historical physics digest independent of ship-local VFX metadata.
       hash.update(
         JSON.stringify(state, (key, value) => {
-          if (key === 'targetLocal') return undefined;
+          if (key === 'targetLocal' || key === 'hullScars') return undefined;
           if (key === 'shieldImpacts') return value.filter((impact) => impact.source !== 'ship');
           return value;
         })

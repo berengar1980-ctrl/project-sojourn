@@ -64,19 +64,7 @@ export function createMiningLocalSpace(
       ),
       yieldMultiplier: runtime.mining.yieldMultiplier * runtime.crewEffects.mining.yieldMultiplier,
     },
-    systems: {
-      shieldMaxHp: runtime.shieldMaxHp,
-      shieldModifier: runtime.shieldModifier,
-      hullMaxHp: runtime.hullMaxHp,
-      ...(currentHullHp === undefined ? {} : { hullCurrentHp: currentHullHp }),
-      ...(wreckPhysics?.hullScars ? { hullScars: wreckPhysics.hullScars } : {}),
-      scanAvailable: runtime.scanAvailable,
-      sensorModifier: runtime.sensorModifier,
-      sensorCrewSkill: runtime.sensorCrewSkill,
-      reactorOutput: runtime.energy.output,
-      reactorContinuousUsed: runtime.energy.baseUsed,
-      shieldRegenMultiplier: runtime.crewEffects.engineering.shieldRegenMultiplier,
-    },
+    systems: miningShipSystems(runtime, currentHullHp, wreckPhysics?.hullScars),
     fundMiningBonus: (asteroidId, id, amount) =>
       mining.fundDiscoveredOre?.(id, JSON.stringify([location.id, asteroidId]), amount) ?? 0,
     onMiningChunkCollected: (resourceId, amount, asteroidId) => {
@@ -119,4 +107,24 @@ export function createMiningLocalSpace(
       return accepted;
     },
   });
+}
+
+function miningShipSystems(
+  runtime: ReturnType<typeof resolveShipRuntimeSetup>,
+  currentHullHp: number | undefined,
+  hullScars: readonly HullScar[] | undefined
+) {
+  return {
+    shieldMaxHp: runtime.shieldMaxHp,
+    shieldModifier: runtime.shieldModifier,
+    hullMaxHp: runtime.hullMaxHp,
+    ...(currentHullHp === undefined ? {} : { hullCurrentHp: currentHullHp }),
+    ...(hullScars ? { hullScars } : {}),
+    scanAvailable: runtime.scanAvailable,
+    sensorModifier: runtime.sensorModifier,
+    sensorCrewSkill: runtime.sensorCrewSkill,
+    reactorOutput: runtime.energy.output,
+    reactorContinuousUsed: runtime.energy.baseUsed,
+    shieldRegenMultiplier: runtime.crewEffects.engineering.shieldRegenMultiplier,
+  };
 }

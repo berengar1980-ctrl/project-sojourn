@@ -43,7 +43,7 @@ import { drawCombatEscapeGate } from './combat-escape-gate-renderer';
 import { drawCombatBeamVisual } from './combat-beam-visual';
 import { clamp01 } from './strategic-combat-renderer-math';
 import { drawCombatBackground } from './combat-background-renderer';
-import { CombatHullParticles, drawCombatDamageParticles } from './combat-damage-visual';
+import { type CombatHullParticles, drawCombatDamageParticles } from './combat-damage-visual';
 import { paintNativeDuelDestruction } from './fleet-native-destruction-visual';
 import { CombatFleetWreckEffects, nativeFleetVisibility } from './combat-fleet-wreck-effects';
 import { drawCombatGrapple } from './combat-grapple-renderer';

@@ -109,7 +109,11 @@ function syncLocalPlayerCombatReturn(
     snapshot.attacker.headingRadians,
     snapshot.attacker.velocity,
     snapshot.attacker,
-    snapshot.attacker
+    {
+      shieldHp: snapshot.attacker.shieldHp,
+      hullHp: snapshot.attacker.hullHp,
+      ...(snapshot.attacker.hullScars ? { hullScars: snapshot.attacker.hullScars } : {}),
+    }
   );
 }
 

@@ -276,6 +276,7 @@ function shipView(
   ship: ShipDefinition,
   combat: StrategicCombatSnapshot | null
 ): SalvageShipView {
+  const hull = snapshot.hull ?? { currentHp: 1, maxHp: 1, scars: [] };
   return {
     position: combat?.attacker.position ?? snapshot.ship.position,
     headingRadians: combat?.attacker.headingRadians ?? snapshot.ship.headingRadians,
@@ -284,9 +285,9 @@ function shipView(
     lateralThrust: snapshot.ship.lateralThrust,
     longitudinalThrust: snapshot.ship.longitudinalThrust,
     speed: combat?.attacker.speed ?? snapshot.ship.speed,
-    hullScars: combat?.attacker.hullScars ?? snapshot.hull?.scars ?? [],
-    hullHp: combat?.attacker.hullHp ?? snapshot.hull?.currentHp ?? 1,
-    hullMaxHp: combat?.attacker.hullMaxHp ?? snapshot.hull?.maxHp ?? 1,
+    hullScars: combat?.attacker.hullScars ?? hull.scars ?? [],
+    hullHp: combat?.attacker.hullHp ?? hull.currentHp,
+    hullMaxHp: combat?.attacker.hullMaxHp ?? hull.maxHp,
     velocity: combat?.attacker.velocity ?? snapshot.ship.velocity,
     nominalLengthMeters: ship.nominalLengthMeters,
     spriteUrl: ship.sprite.assetUrl,
