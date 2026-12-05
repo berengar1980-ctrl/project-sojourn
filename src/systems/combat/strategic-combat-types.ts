@@ -100,6 +100,7 @@ export interface StrategicCombatantSetup {
   readonly hullHp: number;
   /** Maximum capacity is separate so persistent hull damage is not normalized away. */
   readonly hullMaxHp?: number;
+  readonly hullScars?: readonly import('../../core/hull-scars').HullScar[];
   readonly armor?: ShipArmorProtection;
   readonly power?: CombatPowerBudget;
   readonly weapons: readonly ShipComponentDefinition[];
@@ -142,7 +143,7 @@ export interface WeaponTelemetrySnapshot extends Readonly<WeaponTelemetry> {
   readonly displayOrder: number;
 }
 export interface StrategicCombatantSnapshot {
-  readonly hullScars?: readonly import('./combat-hull-scars').HullScar[];
+  readonly hullScars?: readonly import('../../core/hull-scars').HullScar[];
   readonly id: string;
   readonly name: string;
   readonly shipId: string;
@@ -336,7 +337,7 @@ export interface StrategicCombatArenaOptions {
 }
 
 export interface MutableCombatant extends ManeuveringShipState, CombatRamState {
-  hullScars?: import('./combat-hull-scars').HullScar[];
+  hullScars?: import('../../core/hull-scars').HullScar[];
   hullScarSerial?: number;
   readonly setup: StrategicCombatantSetup;
   readonly shieldMaxHp: number;

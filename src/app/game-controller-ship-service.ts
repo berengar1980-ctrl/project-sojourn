@@ -1,3 +1,4 @@
+import type { HullCondition } from '../core/hull-scars';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
 import type { NavigationSnapshot } from '../systems/navigation/navigation-types';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
@@ -74,7 +75,12 @@ export function recordPlayerCombatHull(
   const ship = context.state.activeShip;
   const options = controllerShipRuntimeOptions(context, ship);
   const runtime = resolveShipRuntimeSetup(ship, options);
-  context.shipOperations.recordHull(ship, snapshot.attacker.hullHp, runtime.hullMaxHp);
+  context.shipOperations.recordHull(
+    ship,
+    snapshot.attacker.hullHp,
+    runtime.hullMaxHp,
+    snapshot.attacker.hullScars
+  );
 }
 
 /** The captain explicitly calls a paid remote tanker while stationary on the map. */
@@ -108,7 +114,7 @@ export function servicedPlayerCombatant(
   crew: CrewRosterService,
   loadouts: ShipLoadoutService,
   operations: ShipOperatingService,
-  fieldCondition?: { readonly shieldHp: number; readonly hullHp: number }
+  fieldCondition?: HullCondition
 ) {
   const setup = createPlayerCombatant(ship, {
     ...crew.runtimeOptions(ship),
@@ -120,6 +126,7 @@ export function servicedPlayerCombatant(
     shieldMaxHp: setup.shieldHp,
     hullHp: Math.max(1, fieldCondition?.hullHp ?? operations.snapshot(ship, setup.hullHp).hullHp),
     hullMaxHp: setup.hullHp,
+    hullScars: fieldCondition?.hullScars ?? operations.snapshot(ship, setup.hullHp).hullScars ?? [],
   };
 }
 

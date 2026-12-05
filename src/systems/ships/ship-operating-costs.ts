@@ -1,3 +1,4 @@
+import { copyHullScars, repairHullScars, validHullScars, type HullScar } from '../../core/hull-scars';
 import {
   fuelForDistance,
   FUEL_ROUTE_RESERVE,
@@ -66,6 +67,7 @@ export function quoteRepair(
 interface HullState {
   fuel: number;
   damage: number;
+  scars?: readonly HullScar[];
 }
 
 export interface ShipOperatingSnapshot {
@@ -73,12 +75,14 @@ export interface ShipOperatingSnapshot {
   readonly fuelCapacity: number;
   readonly hullHp: number;
   readonly hullMaxHp: number;
+  readonly hullScars?: readonly HullScar[];
 }
 
 export interface ShipOperatingRecord {
   readonly shipId: string;
   readonly fuel: number;
   readonly damage: number;
+  readonly hullScars?: readonly HullScar[];
 }
 
 export interface ShipOperatingService {
@@ -111,7 +115,12 @@ export interface ShipOperatingService {
     shipyard: boolean,
     engineeringMultiplier?: number
   ): RepairQuote;
-  recordHull(ship: ShipDefinition, hullHp: number, hullMaxHp: number): void;
+  recordHull(
+    ship: ShipDefinition,
+    hullHp: number,
+    hullMaxHp: number,
+    scars?: readonly HullScar[]
+  ): void;
 }
 
 export function createShipOperatingService(
@@ -119,7 +128,10 @@ export function createShipOperatingService(
   restoredHulls: readonly ShipOperatingRecord[] = []
 ): ShipOperatingService {
   const hulls = new Map<string, HullState>(
-    restoredHulls.map((record) => [record.shipId, { fuel: record.fuel, damage: record.damage }])
+    restoredHulls.map((record) => [
+      record.shipId,
+      { fuel: record.fuel, damage: record.damage, scars: copyHullScars(record.hullScars) },
+    ])
   );
   const ensure = (ship: ShipDefinition): HullState => {
     let state = hulls.get(ship.id);
@@ -137,6 +149,7 @@ export function createShipOperatingService(
       fuelCapacity,
       hullHp: Math.max(0, hullMaxHp - state.damage),
       hullMaxHp,
+      ...(state.scars?.length ? { hullScars: copyHullScars(state.scars) } : {}),
     };
   };
   function estimate(
@@ -156,6 +169,7 @@ export function createShipOperatingService(
           shipId,
           fuel: state.fuel,
           damage: state.damage,
+          ...(state.scars?.length ? { hullScars: copyHullScars(state.scars) } : {}),
         })),
       };
     },
@@ -198,14 +212,18 @@ export function createShipOperatingService(
       if (quote.cost > 0 && wallet.takeCredits(quote.cost)) {
         const state = ensure(ship);
         state.damage = Math.max(0, state.damage - quote.points);
+        state.scars = state.damage === 0 ? [] : repairHullScars(state.scars ?? [], quote.points);
         return quote;
       }
       return { points: 0, cost: 0 };
     },
     repairEstimate: estimate,
-    recordHull(ship, hullHp, hullMaxHp) {
+    recordHull(ship, hullHp, hullMaxHp, scars) {
       if (!Number.isFinite(hullHp) || !Number.isFinite(hullMaxHp) || hullMaxHp <= 0) return;
-      ensure(ship).damage = Math.max(0, hullMaxHp - Math.min(hullMaxHp, Math.max(0, hullHp)));
+      const state = ensure(ship);
+      state.damage = Math.max(0, hullMaxHp - Math.min(hullMaxHp, Math.max(0, hullHp)));
+      if (state.damage === 0) state.scars = [];
+      else if (scars) state.scars = copyHullScars(scars);
     },
   };
 }
@@ -233,7 +251,8 @@ export function stageCareerShipOperating(
       record.fuel > capacity ||
       typeof record.damage !== 'number' ||
       !Number.isFinite(record.damage) ||
-      record.damage < 0
+      record.damage < 0 ||
+      (record.hullScars !== undefined && !validHullScars(record.hullScars))
     ) {
       throw new Error('Invalid ship fuel or damage');
     }

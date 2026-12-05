@@ -90,6 +90,9 @@ export function createCombatant(
     hullMaxHp,
     shieldHp: Math.max(0, setup.shieldHp),
     hullHp: Math.max(1, setup.hullHp),
+    ...(setup.hullScars?.length
+      ? { hullScars: setup.hullScars.map((scar) => ({ ...scar, local: { ...scar.local } })) }
+      : {}),
     subsystems: {
       engine: hullMaxHp,
       tractor: setup.tractorRangeMeters ? hullMaxHp : 0,
