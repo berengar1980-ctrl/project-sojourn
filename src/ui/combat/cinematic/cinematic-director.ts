@@ -52,8 +52,11 @@ function pairFocus(
 function shipFocus(ship: CinematicShip, scale: number, length: number, now: number): Focus {
   const heading = ship.headingRadians || 0;
   const zoom = Math.max(1, Math.min(8, 220 / Math.max(1, length * scale)));
-  const lead = Math.min(160, length * 0.45);
-  const drift = Math.sin(now * 0.45) * length * 0.12;
+  // Large vessels get a slower longitudinal tracking shot instead of a tight fighter crop.
+  const lead = length >= 400 ? 0 : Math.min(160, length * 0.45);
+  const driftRate = length >= 400 ? 0.25 : 0.45;
+  const driftDistance = length * (length >= 400 ? 0.32 : 0.12);
+  const drift = Math.sin(now * driftRate) * driftDistance;
   return {
     x: ship.position.x + Math.cos(heading) * (lead + drift),
     y: ship.position.y + Math.sin(heading) * (lead + drift),
@@ -120,8 +123,9 @@ export class CinematicDirector {
     now: number
   ): void {
     const event = this.events.observe(duels, ships, escaped);
-    if (!event || (this.event && now < this.eventUntil && event.priority <= this.event.priority))
+    if (!event || (this.event && now < this.eventUntil && event.priority <= this.event.priority)) {
       return;
+    }
     this.event = event;
     if (event.priority >= 70) this.highlight += 1;
     this.eventUntil = now + (event.kind === 'missile' ? 8 : 3.2);
@@ -146,13 +150,11 @@ export class CinematicDirector {
       if (this.missileLast) {
         this.eventUntil = Math.min(this.eventUntil, now + 1.4);
         const impact = duel?.lastImpact;
+        const distance = impact
+          ? Math.hypot(impact.position.x - this.missileLast.x, impact.position.y - this.missileLast.y)
+          : Infinity;
         const point =
-          impact &&
-          impact.weaponKind === 'missile' &&
-          Math.hypot(impact.position.x - this.missileLast.x, impact.position.y - this.missileLast.y) <
-            200
-            ? impact.position
-            : this.missileLast;
+          impact?.weaponKind === 'missile' && distance < 200 ? impact.position : this.missileLast;
         this.event = { kind: 'missile', priority: 60, position: point };
         this.missileLast = null;
       }
@@ -205,7 +207,13 @@ export class CinematicDirector {
     if (pair) {
       if (this.shot % 3 === 2) return follow(pair.attacker);
       if (this.shot % 3 === 0) return follow(pair.defender);
-      return pairFocus(pair.attacker, pair.defender, viewport.width, viewport.height, viewport.scale);
+      return pairFocus(
+        pair.attacker,
+        pair.defender,
+        viewport.width,
+        viewport.height,
+        viewport.scale
+      );
     }
     const survivor = [...ships.values()].find((ship) => living(ship, escaped));
     return survivor ? follow(survivor) : null;

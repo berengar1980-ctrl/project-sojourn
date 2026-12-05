@@ -211,7 +211,7 @@ export class FleetNativeCombatRenderer {
       () => this.toggleCinematic(),
       (settings) => {
         this.cinematic.configure(settings);
-        this.cinematicReplay.reset();
+        this.cinematicReplay.reset(this.cinematic.highlight);
       }
     );
     if (!this.cinematic.active) return;
@@ -296,7 +296,6 @@ export class FleetNativeCombatRenderer {
       timeSeconds
     );
   }
-  // eslint-disable-next-line max-lines-per-function -- all native scene layers share one canvas pass.
   private draw(): void {
     if (!this.active) return;
     this.paintedShips.clear();
@@ -305,16 +304,7 @@ export class FleetNativeCombatRenderer {
     const height = rect.height;
     const timeSeconds = performance.now() / 1000;
     const visualElapsed = this.effectClock.elapsed(timeSeconds);
-    if (this.cinematic.active)
-      this.cinematic.update(
-        this.camera,
-        [this.model, ...this.parallelDuels],
-        this.hiddenShipIds,
-        width,
-        height,
-        timeSeconds,
-        (shipId) => getShipDefinition(shipId)?.nominalLengthMeters ?? 60
-      );
+    this.updateCinematicCamera(width, height, timeSeconds);
     this.context.clearRect(0, 0, width, height);
     const shake = ramCameraImpulse(this.model.attacker, this.model.defender, visualElapsed);
     this.context.save();
@@ -396,6 +386,18 @@ export class FleetNativeCombatRenderer {
     this.drawCareerActors?.(this.camera.pose(), width, height, timeSeconds);
     this.context.restore();
     if (this.cinematic.active) this.drawCinematicFinish(width, height, timeSeconds);
+  }
+  private updateCinematicCamera(width: number, height: number, now: number): void {
+    if (!this.cinematic.active) return;
+    this.cinematic.update(
+      this.camera,
+      [this.model, ...this.parallelDuels],
+      this.hiddenShipIds,
+      width,
+      height,
+      now,
+      (shipId) => getShipDefinition(shipId)?.nominalLengthMeters ?? 60
+    );
   }
   private drawCinematicFinish(width: number, height: number, now: number): void {
     paintCinematicBars(this.context, width, height);
@@ -560,7 +562,13 @@ export class FleetNativeCombatRenderer {
     if (this.cinematic.active) {
       drawCombatRamEffect(this.context, combatant, geometry, visualElapsed);
     } else {
-      this.fleetMarkers.paintAnnotations(this.context, combatant, geometry, hullRatio, visualElapsed);
+      this.fleetMarkers.paintAnnotations(
+        this.context,
+        combatant,
+        geometry,
+        hullRatio,
+        visualElapsed
+      );
     }
     if (!this.cinematic.active && combatant.id === this.markedPlayerId && hullRatio > 0) {
       drawCombatPlayerMarker(this.context, geometry);

@@ -54,8 +54,9 @@ export class CinematicEvents {
       return [{ ...focus, kind: 'destruction', priority: 100 }];
     if (ship.ramImpactAt !== undefined && ship.ramImpactAt !== old.ramImpactAt)
       return [{ ...focus, kind: 'ram', priority: 90 }];
-    if (old.shieldHp > 0 && ship.shieldHp <= 0)
+    if (old.shieldHp > 0 && ship.shieldHp <= 0) {
       return [{ ...focus, kind: 'shield', priority: 70 }];
+    }
     return [];
   }
 
@@ -116,5 +117,6 @@ export class CinematicEvents {
 
 export function intensity(duel: StrategicCombatSnapshot): number {
   const impacts = (duel.recentImpacts ?? []).filter((impact) => impact.damage > 0).length;
-  return Math.min(20, impacts * 3 + (duel.beams?.length ?? 0) * 2 + (duel.projectiles?.length ?? 0));
+  const activity = impacts * 3 + (duel.beams?.length ?? 0) * 2 + (duel.projectiles?.length ?? 0);
+  return Math.min(20, activity);
 }

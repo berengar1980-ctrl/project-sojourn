@@ -16,11 +16,11 @@ export class CinematicReplay {
   private triggerAt: number | null = null;
   private startedAt = 0;
 
-  reset(): void {
+  reset(highlight = 0): void {
     this.history = [];
     this.playback = [];
     this.lastCapture = -Infinity;
-    this.highlight = 0;
+    this.highlight = highlight;
     this.triggerAt = null;
   }
 

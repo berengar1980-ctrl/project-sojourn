@@ -13,7 +13,8 @@ export function createCinematicControls(
   element.className = 'sojourn-cinematic-controls';
   element.style.cssText =
     'position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:41;' +
-    'display:none;align-items:center;gap:8px;color:#c7d4da;font:11px monospace;';
+    'display:none;align-items:center;justify-content:center;flex-wrap:wrap;max-width:95vw;' +
+    'gap:8px;color:#c7d4da;font:11px monospace;';
   const target = doc.createElement('select');
   target.setAttribute('aria-label', 'Kameraziel');
   const frequency = doc.createElement('select');
