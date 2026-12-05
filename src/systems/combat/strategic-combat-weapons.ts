@@ -61,7 +61,11 @@ function fireRuntimeInstantWeapon(
   const muzzle = weaponMuzzle(source, weaponIndex);
   const center = combatShieldCenter(target);
   const aimCenter = target.shieldHp > 0 ? center : target.position;
-  const targetPoint = hit ? aimCenter : missedShotEnd(muzzle, aimCenter);
+  const bearing = Math.atan2(aimCenter.y - muzzle.y, aimCenter.x - muzzle.x);
+  const spread = target.shieldHp > 0 ? 0 : Math.sin((runtime.beamSerial + 1) * 2.39996) * 9;
+  const targetPoint = hit
+    ? { x: aimCenter.x - Math.sin(bearing) * spread, y: aimCenter.y + Math.cos(bearing) * spread }
+    : missedShotEnd(muzzle, aimCenter);
   const shieldHit = hit ? segmentShieldHit(muzzle, targetPoint, target) : null;
   const beamEnd = shieldHit?.point ?? targetPoint;
   // Even a missed shot must terminate on the first solid asteroid.
@@ -115,7 +119,8 @@ function fireRuntimeInstantWeapon(
     'laser',
     runtime.impactSerial,
     shieldHit ?? undefined,
-    effectiveTargetSubsystem(source, target)
+    effectiveTargetSubsystem(source, target),
+    contact
   );
   recordWeaponDamage(source, weaponIndex, result.layer, result.damage, result.subsystem);
   recordRuntimeImpact(
@@ -323,7 +328,8 @@ function recordProjectileDamage(
     shieldHit,
     projectile.targetSubsystem === 'engine' && !engineShotAvailable(projectile, target)
       ? 'hull'
-      : (projectile.targetSubsystem ?? 'hull')
+      : (projectile.targetSubsystem ?? 'hull'),
+    contact
   );
   const targetSide: StrategicCombatSide = projectile.owner === 'attacker' ? 'defender' : 'attacker';
   recordWeaponDamage(source, projectile.weaponIndex, result.layer, result.damage, result.subsystem);

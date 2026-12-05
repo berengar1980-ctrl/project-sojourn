@@ -142,6 +142,7 @@ export interface WeaponTelemetrySnapshot extends Readonly<WeaponTelemetry> {
   readonly displayOrder: number;
 }
 export interface StrategicCombatantSnapshot {
+  readonly hullScars?: readonly import('./combat-hull-scars').HullScar[];
   readonly id: string;
   readonly name: string;
   readonly shipId: string;
@@ -335,6 +336,8 @@ export interface StrategicCombatArenaOptions {
 }
 
 export interface MutableCombatant extends ManeuveringShipState, CombatRamState {
+  hullScars?: import('./combat-hull-scars').HullScar[];
+  hullScarSerial?: number;
   readonly setup: StrategicCombatantSetup;
   readonly shieldMaxHp: number;
   readonly hullMaxHp: number;

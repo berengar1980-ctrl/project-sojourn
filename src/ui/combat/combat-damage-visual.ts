@@ -1,36 +1,148 @@
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
-import { DistressDamageParticles } from '../salvage/distress-damage-particles';
+import type { ShipHardpoints } from '../../core/ship-types';
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { drawHullMask, scarLocalScreen, scarUV } from './combat-hull-mask';
+
+type Fighter = StrategicCombatSnapshot['attacker'];
+type Point = { x: number; y: number };
+interface Particle extends Point {
+  vx: number;
+  vy: number;
+  age: number;
+  life: number;
+  size: number;
+  angle: number;
+  kind: 'smoke' | 'fire' | 'metal' | 'spark';
+}
+
+export class CombatHullParticles {
+  private particles: Particle[] = [];
+  private latest = 0;
+  private clock = 0;
+  private seed = 173;
+  private emission = 0;
+
+  private random(): number {
+    this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
+    return this.seed / 4294967296;
+  }
+
+  private spawn(origin: Point, velocity: Point, angle: number, kind: Particle['kind'], severity: number): void {
+    if (this.particles.length >= 180) return;
+    const r = this.random();
+    const speed = kind === 'metal' ? 12 + severity * 34 : kind === 'spark' ? 28 : 4;
+    const direction = angle + (this.random() - 0.5) * 1.8;
+    this.particles.push({
+      ...origin,
+      vx: velocity.x + Math.cos(direction) * speed,
+      vy: velocity.y + Math.sin(direction) * speed,
+      age: 0,
+      life: kind === 'metal' ? 2 + r * 3 : kind === 'smoke' ? 1.5 + r * 2 : 0.25 + r * 0.5,
+      size: kind === 'smoke' ? 1.8 + r * 2.5 : kind === 'metal' ? 0.6 + severity * r * 2 : 0.7 + r,
+      angle: r * Math.PI * 2,
+      kind,
+    });
+  }
+
+  update(
+    ctx: CanvasRenderingContext2D,
+    ship: Fighter,
+    geometry: ShipScreenGeometry,
+    image: HTMLImageElement | null,
+    hardpoints: ShipHardpoints | undefined,
+    length: number,
+    now: number,
+    scale: number
+  ): void {
+    const scars = ship.hullScars ?? [];
+    const dt = this.clock ? Math.min(0.05, Math.max(0, now - this.clock)) : 0;
+    this.clock = now;
+    if (ship.hullHp >= ship.hullMaxHp) {
+      this.latest = 0;
+      this.particles = [];
+      return;
+    }
+    const cos = Math.cos(geometry.angle);
+    const sin = Math.sin(geometry.angle);
+    const fresh = scars.filter((scar) => scar.id > this.latest);
+    this.latest = Math.max(this.latest, ...scars.map((scar) => scar.id));
+    this.emission += dt * 12;
+    const emit = Math.floor(this.emission);
+    this.emission -= emit;
+    for (const scar of scars) {
+      const uv = scarUV(scar, length, geometry.width / geometry.height, image, hardpoints);
+      const local = scarLocalScreen(uv, geometry, hardpoints);
+      const origin = {
+        x: ship.position.x + (local.x * cos - local.y * sin) / Math.max(scale, 0.0001),
+        y: ship.position.y + (local.x * sin + local.y * cos) / Math.max(scale, 0.0001),
+      };
+      const angle = Math.atan2(origin.y - ship.position.y, origin.x - ship.position.x);
+      if (fresh.includes(scar)) {
+        const count = 2 + Math.floor(scar.severity * 10);
+        for (let i = 0; i < count; i += 1) {
+          this.spawn(origin, ship.velocity, angle, scar.severity > 0.28 && i % 2 === 0 ? 'metal' : 'spark', scar.severity);
+        }
+      }
+      if (scar.severity >= 0.38) {
+        for (let i = 0; i < emit; i += 1) {
+          this.spawn(origin, ship.velocity, angle, scar.severity >= 0.65 && this.random() < 0.48 ? 'fire' : 'smoke', scar.severity);
+        }
+      }
+    }
+    this.particles = this.particles.filter((p) => p.age < p.life);
+    for (const p of this.particles) {
+      p.age += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      this.paint(ctx, p, ship.position, geometry, scale);
+    }
+  }
+
+  private paint(ctx: CanvasRenderingContext2D, p: Particle, center: Point, geometry: ShipScreenGeometry, scale: number): void {
+    const alpha = Math.max(0, 1 - p.age / p.life);
+    const radius = Math.max(0.55, p.size * scale * (p.kind === 'smoke' ? 1 + p.age : 1));
+    ctx.save();
+    ctx.translate(geometry.center.x + (p.x - center.x) * scale, geometry.center.y + (p.y - center.y) * scale);
+    ctx.globalAlpha = alpha;
+    if (p.kind === 'metal') {
+      ctx.rotate(p.angle + p.age * 4);
+      ctx.fillStyle = '#a4a8aa';
+      ctx.beginPath();
+      ctx.moveTo(-radius, -radius * 0.3);
+      ctx.lineTo(radius * 0.4, -radius);
+      ctx.lineTo(radius, radius * 0.35);
+      ctx.lineTo(-radius * 0.4, radius);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillStyle = p.kind === 'smoke' ? '#55565b' : p.kind === 'fire' ? '#ff8427' : '#ffe4a8';
+      if (p.kind === 'smoke') ctx.globalAlpha *= 0.35;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
 
 export function drawCombatDamageParticles(
   context: CanvasRenderingContext2D,
-  combatant: StrategicCombatSnapshot['attacker'],
+  combatant: Fighter,
   geometry: ShipScreenGeometry,
-  particlesById: Map<string, DistressDamageParticles>,
+  particlesById: Map<string, CombatHullParticles>,
   now: number,
-  width: number,
-  height: number
+  image: HTMLImageElement | null,
+  hardpoints: ShipHardpoints | undefined,
+  length: number,
+  scale: number
 ): void {
-  const fraction = Math.max(0, Math.min(1, combatant.hullHp / Math.max(1, combatant.hullMaxHp)));
-  if (fraction > 0.85 && !particlesById.has(combatant.id)) return;
+  const scars = combatant.hullScars ?? [];
+  if (!scars.length && !particlesById.has(combatant.id)) return;
+  drawHullMask(context, image, geometry, hardpoints, scars, length);
   let particles = particlesById.get(combatant.id);
   if (!particles) {
-    particles = new DistressDamageParticles();
+    particles = new CombatHullParticles();
     particlesById.set(combatant.id, particles);
   }
-  const camera = {
-    worldToScreen: (point: { x: number; y: number }) => point,
-    scale: (meters: number) => meters,
-  };
-  particles.update(
-    now,
-    geometry.center,
-    geometry.angle,
-    geometry.width,
-    camera,
-    context,
-    width,
-    height,
-    fraction
-  );
+  particles.update(context, combatant, geometry, image, hardpoints, length, now, scale);
 }

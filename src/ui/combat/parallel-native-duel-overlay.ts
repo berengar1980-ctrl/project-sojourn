@@ -2,7 +2,6 @@ import { drawTractorThrows } from './combat-tractor-throw-renderer';
 import { drawCombatScrap } from './combat-scrap-renderer';
 import { drawCombatGrapple } from './combat-grapple-renderer';
 import { drawCombatMineMarker } from './combat-ship-detail-renderer';
-import { drawFleetDuelDamage } from './fleet-native-damage-visual';
 import { drawCombatImpactBatch } from './combat-impact-visual-batch';
 import { appendCombatImpacts, combatEffectSource } from './combat-effect-clock';
 import { VISION_IMPACT_SECONDS } from '../../core/combat-visual-timings';
@@ -15,7 +14,6 @@ import type {
   StrategicCombatSnapshot,
   StrategicCombatantSnapshot,
 } from '../../systems/combat/strategic-combat-types';
-import type { DistressDamageParticles } from '../salvage/distress-damage-particles';
 import type {
   Point,
   VisibleCombatImpact,
@@ -105,14 +103,12 @@ export function paintParallelNativeDuels(options: {
   /** Support snapshots share their defender with a regular duel; draw it once. */
   readonly supportingFromIndex?: number;
   readonly hiddenIds?: ReadonlySet<string>;
-  readonly damagePaintedIds?: Set<string>;
   readonly scale: number;
   readonly project: (point: Point) => Point;
   readonly geometry: (ship: StrategicCombatantSnapshot) => ShipScreenGeometry;
   readonly paintShip: (ship: StrategicCombatantSnapshot) => void;
   readonly paintBeam: (beam: CombatBeamSnapshot) => void;
   readonly paintProjectile: (shot: CombatProjectileSnapshot) => void;
-  readonly damageParticles: Map<string, DistressDamageParticles>;
   readonly visibleImpacts: ReadonlyMap<string, readonly VisibleCombatImpact[]>;
   readonly width: number;
   readonly height: number;
@@ -124,14 +120,12 @@ export function paintParallelNativeDuels(options: {
     duels,
     supportingFromIndex,
     hiddenIds,
-    damagePaintedIds,
     scale,
     project,
     geometry,
     paintShip,
     paintBeam,
     paintProjectile,
-    damageParticles,
     visibleImpacts,
     width,
     height,
@@ -169,18 +163,6 @@ export function paintParallelNativeDuels(options: {
     if (!supporting && (duel.winner === null || duel.defender.hullHp > 0)) {
       paintShip(duel.defender);
     }
-    drawFleetDuelDamage(
-      context,
-      duel,
-      supporting,
-      geometry,
-      damageParticles,
-      timeSeconds,
-      width,
-      height,
-      hiddenIds,
-      damagePaintedIds
-    );
     drawCombatImpactBatch(
       context,
       visibleImpacts.get(combatEffectSource(duel)) ?? [],
