@@ -59,7 +59,7 @@ export class ShieldImpactRenderer {
   ): void {
     const profile = shieldFlashProfile(impact);
     const angle = Math.atan2(impact.surfaceAnchor.y, impact.surfaceAnchor.x);
-    const point = { x: Math.cos(angle), y: Math.sin(angle) };
+    const point = impact.surfaceAnchor;
     const fade = (1 - progress) ** 1.65;
     const growth = 1 - (1 - clamp01(progress / 0.38)) ** 2.5;
     const radius = profile.radius * (0.58 + 0.42 * growth);
@@ -80,13 +80,7 @@ export class ShieldImpactRenderer {
       context.fillStyle = `rgba(99, 202, 255, ${profile.flash * fade * 0.34})`;
       context.fillRect(-1, -1, 2, 2);
     }
-    const gradient = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius);
-    gradient.addColorStop(0, `rgba(225, 251, 255, ${profile.alpha * fade})`);
-    gradient.addColorStop(0.34, `rgba(122, 220, 255, ${profile.alpha * fade * 0.84})`);
-    gradient.addColorStop(0.78, `rgba(57, 153, 255, ${profile.alpha * fade * 0.38})`);
-    gradient.addColorStop(1, 'rgba(55, 135, 255, 0)');
-    context.fillStyle = gradient;
-    context.fillRect(-1, -1, 2, 2);
+    this.drawEnergyPatch(context, point, radius, profile.alpha * fade, progress, impact.id);
 
     this.drawLightning(context, impact, point, angle, radius, arc, pixel, progress);
     this.drawCore(context, point, profile.strength, radius, fade);
@@ -104,6 +98,52 @@ export class ShieldImpactRenderer {
     context.shadowBlur = Math.min(20, minimumRadius * 0.22 * profile.strength);
     context.stroke();
     context.restore();
+  }
+
+  private drawEnergyPatch(
+    context: CanvasRenderingContext2D,
+    point: ScreenPoint,
+    radius: number,
+    alpha: number,
+    progress: number,
+    seed: number
+  ): void {
+    context.save();
+    this.traceIrregularPatch(context, point, radius, seed);
+    context.clip();
+    const gradient = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius);
+    const clearRadius = clamp01((progress - 0.48) / 0.52) * 0.82;
+    if (clearRadius > 0) {
+      gradient.addColorStop(0, 'rgba(225, 251, 255, 0)');
+      gradient.addColorStop(clearRadius, 'rgba(122, 220, 255, 0)');
+      gradient.addColorStop(clearRadius + 0.09, `rgba(122, 220, 255, ${alpha})`);
+    } else {
+      gradient.addColorStop(0, `rgba(225, 251, 255, ${alpha})`);
+      gradient.addColorStop(0.34, `rgba(122, 220, 255, ${alpha * 0.84})`);
+      gradient.addColorStop(0.78, `rgba(57, 153, 255, ${alpha * 0.38})`);
+    }
+    gradient.addColorStop(1, 'rgba(55, 135, 255, 0)');
+    context.fillStyle = gradient;
+    context.fillRect(-1, -1, 2, 2);
+    context.restore();
+  }
+
+  private traceIrregularPatch(
+    context: CanvasRenderingContext2D,
+    point: ScreenPoint,
+    radius: number,
+    seed: number
+  ): void {
+    context.beginPath();
+    for (let index = 0; index < 32; index += 1) {
+      const angle = (index / 32) * Math.PI * 2;
+      const extent = radius * (1 + irregularity(seed, index));
+      const x = point.x + Math.cos(angle) * extent;
+      const y = point.y + Math.sin(angle) * extent;
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.closePath();
   }
 
   private drawCore(
@@ -146,7 +186,8 @@ export class ShieldImpactRenderer {
     const fade = (1 - progress / 0.76) ** 1.4;
     context.save();
     context.strokeStyle = `rgba(226, 249, 255, ${fade * (0.35 + profile.strength * 0.6)})`;
-    context.lineWidth = Math.min(0.07, Math.max(pixel * 0.6, 0.008 + profile.strength * 0.016));
+    const thinLine = 0.28 + impact.strength * 0.38;
+    context.lineWidth = Math.min(0.07, Math.max(pixel * thinLine, 0.008 + profile.strength * 0.016));
     context.shadowColor = '#9fe8ff';
     context.shadowBlur = 1 + profile.strength * 5;
 

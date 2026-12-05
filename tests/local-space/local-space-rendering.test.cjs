@@ -361,8 +361,11 @@ assert(
   'local space must render localized shield impacts'
 );
 assert(
-  shieldImpact.includes('impact.surfaceAnchor.x * shield.radiusX'),
-  'shield impact must stay anchored to ship-local shield coordinates'
+  shieldImpact.includes('const point = impact.surfaceAnchor;') &&
+    shieldImpact.includes('context.translate(shield.center.x, shield.center.y)') &&
+    shieldImpact.includes('context.rotate(shield.angle)') &&
+    shieldImpact.includes('context.scale(shield.radiusX, shield.radiusY)'),
+  'normalized shield contact must be projected with the live ship pose and ellipse'
 );
 assert(
   shieldImpact.includes('traceIrregularPatch'),

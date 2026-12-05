@@ -10,7 +10,7 @@ import type { MineContactLevel, ShipMineDefinition } from '../../core/combat-typ
 import type { ShieldImpactEffect } from '../../core/shield-types';
 import type { ShipComponentDefinition } from '../../data/ships/ship-component-catalog';
 import type { CombatPowerBudget } from './combat-power-types';
-import type { RamApproachState } from './combat-ram-approach-types';
+import type { CombatRamState } from './combat-ram-approach-types';
 import type { CombatSubsystemHealth } from './strategic-combat-checkpoint-types';
 import type { ManeuveringShipControls, ManeuveringShipState } from '../../core/physical-ship-state';
 export type {
@@ -334,7 +334,7 @@ export interface StrategicCombatArenaOptions {
   readonly backdropSeed?: number;
 }
 
-export interface MutableCombatant extends ManeuveringShipState {
+export interface MutableCombatant extends ManeuveringShipState, CombatRamState {
   readonly setup: StrategicCombatantSetup;
   readonly shieldMaxHp: number;
   readonly hullMaxHp: number;
@@ -355,9 +355,6 @@ export interface MutableCombatant extends ManeuveringShipState {
   escapeGate?: CombatPoint;
   /** Stable side while clearing an enemy hull on the escape corridor. */
   escapeAvoidanceSide?: -1 | 1;
-  /** Stable approach side and impact commitment for autonomous ramming. */
-  ramApproach?: RamApproachState;
-  ramImpactAt?: number;
   /** Current geometric flyby, owned only by the ship's tactical flight controller. */
   flightPass?: {
     readonly direction: CombatPoint;
@@ -392,8 +389,6 @@ export interface MutableCombatant extends ManeuveringShipState {
   hullHp: number;
   subsystems: { engine: number; tractor: number; maximum: number };
   shieldImpacts: ShieldImpactEffect[];
-  /** Presentation-only collision flashes, separate from weapon/asteroid impact identities. */
-  ramShieldImpacts?: ShieldImpactEffect[];
   mineStock: ShipMineDefinition[];
   mineCooldown: number;
   /** Brief window after a real enemy tractor action, not mere tractor ownership. */
