@@ -54,8 +54,7 @@ for (const [band, share] of [0.5, 0.3, 0.2].entries()) {
   assert(Math.abs(actual[band] / 1200 - share) < 0.05, 'actual rendered band ' + band);
 }
 
-const perforated = (x, y) =>
-  visible(x, y) && !(x >= 89 && x <= 97 && y >= 36 && y <= 49);
+const perforated = (x, y) => visible(x, y) && !(x >= 89 && x <= 97 && y >= 36 && y <= 49);
 const damagedMask = makeMask(width, height, perforated);
 for (const x of [25, 60, 95]) {
   for (const side of [-1, 1]) {
