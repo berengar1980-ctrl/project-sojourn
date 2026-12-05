@@ -141,7 +141,11 @@ export function controllerPlayerCombatant(
       ? (() => {
           const snapshot = state.localSpace?.getSnapshot();
           return snapshot
-            ? { shieldHp: snapshot.shield.currentHp, hullHp: snapshot.hull.currentHp }
+            ? {
+                shieldHp: snapshot.shield.currentHp,
+                hullHp: snapshot.hull.currentHp,
+                ...(snapshot.hull.scars ? { hullScars: snapshot.hull.scars } : {}),
+              }
             : undefined;
         })()
       : state.mode === 'salvage-space'

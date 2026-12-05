@@ -1,3 +1,4 @@
+import type { HullCondition, HullScar } from '../core/hull-scars';
 import type { ParallelNativeDuelSnapshot } from '../systems/combat/parallel-native-duels';
 import type { SalvageNpcAttackArena } from './game-controller-salvage-attack';
 import type { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
@@ -22,7 +23,7 @@ export interface SalvageSceneController {
   body(id: string): { position: WorldPoint; headingRadians: number; speed: number } | undefined;
   attackNpc(id: string, playerInitiated?: boolean): void;
   getField(): SalvageField;
-  getCombatCondition(): { readonly shieldHp: number; readonly hullHp: number } | undefined;
+  getCombatCondition(): HullCondition | undefined;
   beginDistressTow(event: SectorSalvageEvent): void;
   canAttachDistressTow(): boolean;
   updateSectorEvent(event: SectorSalvageEvent | null): void;
@@ -47,6 +48,7 @@ export interface SalvageSceneOptions {
   readonly componentInventory: ShipComponentInventoryService;
   readonly runtimeOptions?: ShipRuntimeOptions;
   readonly currentHullHp?: number;
+  readonly hullScars?: readonly HullScar[];
   readonly log: SystemLogService;
   readonly audio: GameAudioService;
   readonly onReturnToStarMap: () => void;

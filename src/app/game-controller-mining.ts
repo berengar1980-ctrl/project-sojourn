@@ -1,3 +1,4 @@
+import type { HullScar } from '../core/hull-scars';
 import type { LocalSpaceInstance } from '../core/local-space-types';
 import type { LocalSpaceServiceOptions } from '../systems/local-space/local-space-options';
 import type { ShipDefinition } from '../core/ship-types';
@@ -31,7 +32,7 @@ export function createMiningLocalSpace(
   wreckPhysics?: Pick<
     LocalSpaceServiceOptions,
     'additionalObstacles' | 'onAdditionalObstacleContact' | 'getTrafficObstacles'
-  >
+  > & { readonly hullScars?: readonly HullScar[] }
 ): LocalSpaceService {
   const runtime = resolveShipRuntimeSetup(ship, runtimeOptions);
   const flightPerformance = resolveShipCombatMovementStats(
@@ -68,6 +69,7 @@ export function createMiningLocalSpace(
       shieldModifier: runtime.shieldModifier,
       hullMaxHp: runtime.hullMaxHp,
       ...(currentHullHp === undefined ? {} : { hullCurrentHp: currentHullHp }),
+      ...(wreckPhysics?.hullScars ? { hullScars: wreckPhysics.hullScars } : {}),
       scanAvailable: runtime.scanAvailable,
       sensorModifier: runtime.sensorModifier,
       sensorCrewSkill: runtime.sensorCrewSkill,
