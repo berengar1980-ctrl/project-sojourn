@@ -146,17 +146,8 @@ export function createShipOperatingService(
     }
     return state;
   };
-  const snapshot = (ship: ShipDefinition, hullMaxHp: number): ShipOperatingSnapshot => {
-    const state = ensure(ship);
-    const fuelCapacity = resolveShipGameplayStats(ship).fuelCapacity;
-    return {
-      fuel: Math.max(0, Math.min(state.fuel, fuelCapacity)),
-      fuelCapacity,
-      hullHp: Math.max(0, hullMaxHp - state.damage),
-      hullMaxHp,
-      ...(state.scars?.length ? { hullScars: copyHullScars(state.scars) } : {}),
-    };
-  };
+  const snapshot = (ship: ShipDefinition, hullMaxHp: number) =>
+    operatingSnapshot(ship, ensure(ship), hullMaxHp);
   function estimate(
     ship: ShipDefinition,
     hullMaxHp: number,
@@ -273,4 +264,19 @@ function recordHullDamage(
   state.damage = Math.max(0, hullMaxHp - Math.min(hullMaxHp, Math.max(0, hullHp)));
   if (state.damage === 0) state.scars = [];
   else if (scars) state.scars = copyHullScars(scars);
+}
+
+function operatingSnapshot(
+  ship: ShipDefinition,
+  state: HullState,
+  hullMaxHp: number
+): ShipOperatingSnapshot {
+  const fuelCapacity = resolveShipGameplayStats(ship).fuelCapacity;
+  return {
+    fuel: Math.max(0, Math.min(state.fuel, fuelCapacity)),
+    fuelCapacity,
+    hullHp: Math.max(0, hullMaxHp - state.damage),
+    hullMaxHp,
+    ...(state.scars?.length ? { hullScars: copyHullScars(state.scars) } : {}),
+  };
 }

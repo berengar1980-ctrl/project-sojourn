@@ -289,6 +289,7 @@ function localShipView(
   ship: ShipDefinition,
   combat: StrategicCombatSnapshot | null
 ): LocalShipView {
+  const hull = snapshot.hull ?? { currentHp: 1, maxHp: 1, scars: [] };
   return {
     position: combat?.attacker.position ?? snapshot.instance.ship.position,
     headingRadians: combat?.attacker.headingRadians ?? snapshot.instance.ship.headingRadians,
@@ -297,9 +298,9 @@ function localShipView(
     lateralThrust: snapshot.instance.ship.lateralThrust,
     longitudinalThrust: snapshot.instance.ship.longitudinalThrust,
     speed: combat?.attacker.speed ?? snapshot.instance.ship.speed,
-    hullScars: combat?.attacker.hullScars ?? snapshot.hull.scars ?? [],
-    hullHp: combat?.attacker.hullHp ?? snapshot.hull.currentHp,
-    hullMaxHp: combat?.attacker.hullMaxHp ?? snapshot.hull.maxHp,
+    hullScars: combat?.attacker.hullScars ?? hull.scars ?? [],
+    hullHp: combat?.attacker.hullHp ?? hull.currentHp,
+    hullMaxHp: combat?.attacker.hullMaxHp ?? hull.maxHp,
     velocity: combat?.attacker.velocity ?? snapshot.instance.ship.velocity,
     nominalLengthMeters: ship.nominalLengthMeters,
     spriteUrl: ship.sprite.assetUrl,
