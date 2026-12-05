@@ -80,6 +80,7 @@ export class CombatHullParticles {
     this.emission -= emit;
     for (const scar of scars) {
       const uv = scarUV(scar, length, geometry.width / geometry.height, image, hardpoints);
+      if (!uv) continue;
       const local = scarLocalScreen(uv, geometry, hardpoints);
       const origin = {
         x: ship.position.x + (local.x * cos - local.y * sin) / Math.max(scale, 0.0001),
@@ -104,7 +105,7 @@ export class CombatHullParticles {
             origin,
             ship.velocity,
             angle,
-            scar.severity >= 0.65 && this.random() < 0.48 ? 'fire' : 'smoke',
+            !image && scar.severity >= 0.65 && this.random() < 0.48 ? 'fire' : 'smoke',
             scar.severity
           );
         }
@@ -168,7 +169,7 @@ export function drawCombatDamageParticles(
 ): void {
   const scars = combatant.hullScars ?? [];
   if (!scars.length && !particlesById.has(combatant.id)) return;
-  drawHullMask(context, image, geometry, hardpoints, scars, length);
+  drawHullMask(context, image, geometry, hardpoints, scars, length, now);
   let particles = particlesById.get(combatant.id);
   if (!particles) {
     particles = new CombatHullParticles();

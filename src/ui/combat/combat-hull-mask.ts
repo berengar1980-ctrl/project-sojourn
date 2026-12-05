@@ -1,31 +1,37 @@
 import type { HullScar } from '../../core/hull-scars';
 import type { ShipHardpoints } from '../../core/ship-types';
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import {
+  buildHullPixelMask,
+  nearestHullPixel,
+  selectWeaponHullPixel,
+  type HullPixelMask,
+} from './hull-hit-distribution';
 
 type Point = { x: number; y: number };
 interface SpriteMask {
   readonly width: number;
   readonly height: number;
-  readonly pixels: Uint8ClampedArray;
+  readonly hull: HullPixelMask;
   readonly canvas: HTMLCanvasElement;
   readonly context: CanvasRenderingContext2D;
 }
 const masks = new WeakMap<HTMLImageElement, SpriteMask>();
-const anchors = new WeakMap<HTMLImageElement, Map<string, Point>>();
+const anchors = new WeakMap<HTMLImageElement, Map<string, Point | null>>();
 
 function spriteMask(image: HTMLImageElement): SpriteMask | undefined {
   const cached = masks.get(image);
   if (cached) return cached;
   if (!image.complete || !image.naturalWidth || !image.naturalHeight) return undefined;
   const canvas = document.createElement('canvas');
-  const scale = 160 / Math.max(image.naturalWidth, image.naturalHeight);
-  canvas.width = Math.max(1, Math.round(scale * image.naturalWidth));
-  canvas.height = Math.max(1, Math.round(scale * image.naturalHeight));
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return undefined;
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-  const result = { canvas, context, pixels, width: canvas.width, height: canvas.height };
+  const hull = buildHullPixelMask(canvas.width, canvas.height, pixels);
+  const result = { canvas, context, hull, width: canvas.width, height: canvas.height };
   masks.set(image, result);
   return result;
 }
@@ -38,45 +44,61 @@ function pivot(hardpoints?: ShipHardpoints): Point {
   };
 }
 
-/** Snap an approximate physics contact to the closest actual opaque sprite pixel. */
+function pixelForLocal(
+  local: Point,
+  length: number,
+  aspect: number,
+  p: Point,
+  mask: SpriteMask
+): Point {
+  const x = p.x + local.x / Math.max(1, length);
+  const y = p.y + (local.y * aspect) / Math.max(1, length);
+  return { x: x * mask.width, y: y * mask.height };
+}
+
+function cachedScarUV(
+  scar: HullScar,
+  length: number,
+  aspect: number,
+  p: Point,
+  mask: SpriteMask,
+  image: HTMLImageElement
+): Point | null {
+  let cache = anchors.get(image);
+  if (!cache) {
+    cache = new Map();
+    anchors.set(image, cache);
+  }
+  const key = JSON.stringify([scar.id, scar.local, scar.weaponSource, length, aspect, p]);
+  const cached = cache.get(key);
+  if (cached !== undefined) return cached;
+  const contact = pixelForLocal(scar.local, length, aspect, p, mask);
+  const source = scar.weaponSource && pixelForLocal(scar.weaponSource, length, aspect, p, mask);
+  const hit = source
+    ? selectWeaponHullPixel(mask.hull, contact, source, p.y * mask.height, scar.id)
+    : nearestHullPixel(mask.hull, contact);
+  const result = hit ? { x: hit.x / mask.width, y: hit.y / mask.height } : null;
+  if (cache.size > 2048) cache.clear();
+  cache.set(key, result);
+  return result;
+}
+
+/** Weapon marks stay in the incoming half and original third of the opaque sprite. */
 export function scarUV(
   scar: HullScar,
   length: number,
   aspect: number,
   image?: HTMLImageElement | null,
   hardpoints?: ShipHardpoints
-): Point {
+): Point | null {
   const p = pivot(hardpoints);
+  const mask = image && spriteMask(image);
+  if (image && mask) return cachedScarUV(scar, length, aspect, p, mask, image);
+  // Never invent a weapon mark if its sprite/sector cannot be verified.
+  if (image || scar.weaponSource) return null;
   const x = p.x + scar.local.x / Math.max(1, length);
   const y = p.y + (scar.local.y * aspect) / Math.max(1, length);
-  const mask = image && spriteMask(image);
-  if (!image || !mask) {
-    const clampedX = Math.max(0.08, Math.min(0.92, x));
-    const clampedY = Math.max(0.08, Math.min(0.92, y));
-    return { x: clampedX, y: clampedY };
-  }
-  let cache = anchors.get(image);
-  if (!cache) {
-    cache = new Map();
-    anchors.set(image, cache);
-  }
-  const key = Math.round(x * 160) + ':' + Math.round(y * 160);
-  const cached = cache.get(key);
-  if (cached) return cached;
-  let best = Infinity;
-  let result = { x: p.x, y: p.y };
-  for (let py = 0; py < mask.height; py += 1) {
-    for (let px = 0; px < mask.width; px += 1) {
-      if (mask.pixels[(py * mask.width + px) * 4 + 3]! < 120) continue;
-      const d = (px - x * mask.width) ** 2 + (py - y * mask.height) ** 2;
-      if (d >= best) continue;
-      best = d;
-      result = { x: (px + 0.5) / mask.width, y: (py + 0.5) / mask.height };
-    }
-  }
-  if (cache.size > 2048) cache.clear();
-  cache.set(key, result);
-  return result;
+  return { x: Math.max(0.08, Math.min(0.92, x)), y: Math.max(0.08, Math.min(0.92, y)) };
 }
 
 export function scarLocalScreen(
@@ -95,7 +117,8 @@ export function drawHullMask(
   geometry: ShipScreenGeometry,
   hardpoints: ShipHardpoints | undefined,
   scars: readonly HullScar[],
-  length: number
+  length: number,
+  now = 0
 ): void {
   if (!image || !scars.length) return;
   const mask = spriteMask(image);
@@ -104,6 +127,7 @@ export function drawHullMask(
   layer.clearRect(0, 0, mask.width, mask.height);
   for (const scar of scars) {
     const uv = scarUV(scar, length, geometry.width / geometry.height, image, hardpoints);
+    if (!uv) continue;
     const x = uv.x * mask.width;
     const y = uv.y * mask.height;
     const radius = Math.max(2, mask.width * (0.016 + scar.severity * 0.065));
@@ -125,6 +149,7 @@ export function drawHullMask(
         layer.stroke();
       }
     }
+    if (scar.severity >= 0.65) drawHullFire(layer, x, y, radius, scar.id, now);
   }
   layer.globalCompositeOperation = 'destination-in';
   layer.drawImage(image, 0, 0, mask.width, mask.height);
@@ -137,4 +162,24 @@ export function drawHullMask(
   const offsetY = -p.y * geometry.height;
   ctx.drawImage(mask.canvas, offsetX, offsetY, geometry.width, geometry.height);
   ctx.restore();
+}
+
+/** Flames are attached to the damaged sprite and clipped with the same alpha mask. */
+function drawHullFire(
+  layer: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  id: number,
+  now: number
+): void {
+  const flicker = 0.7 + 0.3 * Math.sin(now * 14 + id * 2.4);
+  const size = Math.max(1, radius * 0.42 * flicker);
+  const flame = layer.createRadialGradient(x, y, 0, x, y, size);
+  flame.addColorStop(0, '#fff0a5');
+  flame.addColorStop(0.35, '#ffb840');
+  flame.addColorStop(0.75, 'rgba(255, 91, 20, .8)');
+  flame.addColorStop(1, 'rgba(255, 51, 0, 0)');
+  layer.fillStyle = flame;
+  layer.fillRect(x - size, y - size, size * 2, size * 2);
 }
