@@ -1,3 +1,4 @@
+import { addHullScar } from './combat-hull-scars';
 import { absorbDamage } from '../../core/layered-damage';
 import { isSecurityDrone } from '../../core/security-drone';
 import { usesNaturalCombatContour } from './combat-visible-collider';
@@ -129,7 +130,8 @@ export function applyDamage(
   source: ShieldDamageSource,
   impactId: number,
   shieldImpact?: ShieldSegmentHit,
-  targetSubsystem: CombatTargetSubsystem = 'hull'
+  targetSubsystem: CombatTargetSubsystem = 'hull',
+  hullContact?: CombatPoint
 ): {
   layer: CombatImpactLayer;
   damage: number;
@@ -170,7 +172,15 @@ export function applyDamage(
   const hit = absorbDamage(remaining, effective);
   const damage = hit.absorbed;
   if (directed) target.subsystems[targetSubsystem] = hit.remaining;
-  else target.hullHp = hit.remaining;
+  else {
+    target.hullHp = hit.remaining;
+    addHullScar(
+      target,
+      hullContact ?? weaponVisualContact(sourcePosition, target.position, target, null),
+      damage,
+      source === 'laser' || source === 'missile' ? sourcePosition : undefined
+    );
+  }
   return {
     layer: 'hull',
     damage,

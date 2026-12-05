@@ -1,3 +1,4 @@
+import { addHullScar } from './combat-hull-scars';
 import { absorbDamage } from '../../core/layered-damage';
 import { isSecurityDrone } from '../../core/security-drone';
 import type { MutableCombatant, StrategicCombatRuntime } from './strategic-combat-types';
@@ -61,7 +62,13 @@ export function applyCombatRamImpact(
       overflow,
       ship === attacker ? defender.position : attacker.position
     );
-    ship.hullHp = Math.max(0, ship.hullHp - armorAdjusted);
+    const before = ship.hullHp;
+    ship.hullHp = Math.max(0, before - armorAdjusted);
+    addHullScar(
+      ship,
+      { x: ship.position.x + contactX * 28, y: ship.position.y + contactY * 28 },
+      before - ship.hullHp
+    );
     const facing =
       Math.cos(ship.headingRadians) * contactX + Math.sin(ship.headingRadians) * contactY;
     if (!isSecurityDrone(ship.setup?.id) && facing < -0.5 && overflow > 0) {

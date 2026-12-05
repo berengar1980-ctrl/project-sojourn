@@ -101,7 +101,7 @@ function simulate(seed, createCombat = createStrategicCombatService) {
     // The local contact is presentation metadata, not part of the historical physics digest.
     digest.update(
       JSON.stringify(snapshot, (key, value) => {
-        if (key === 'targetLocal') return undefined;
+        if (key === 'targetLocal' || key === 'hullScars') return undefined;
         if (key === 'shieldImpacts') return value.filter((impact) => impact.source !== 'ship');
         return value;
       })

@@ -1,3 +1,4 @@
+import type { HullCondition } from '../../core/hull-scars';
 import type {
   LocalSpaceSnapshot,
   MiningEventResolution,
@@ -32,7 +33,7 @@ export interface LocalSpaceService {
     headingRadians: number,
     velocity: WorldPoint,
     maneuvering?: Partial<ManeuveringShipControls>,
-    condition?: { readonly shieldHp: number; readonly hullHp: number }
+    condition?: HullCondition
   ): LocalSpaceSnapshot;
   tickCombatEnvironment(deltaSeconds: number): LocalSpaceSnapshot;
   tick(deltaSeconds: number, combatOwnsBodies?: boolean): LocalSpaceSnapshot;

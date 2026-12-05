@@ -1,3 +1,4 @@
+import { addHullScar } from './combat-hull-scars';
 import { nativeMineDamage } from './combat-native-damage';
 import { applyDamage, directionalHullDamage } from './strategic-combat-damage';
 import { distance, normalize } from './strategic-combat-geometry';
@@ -198,7 +199,9 @@ function hitThrownAsteroid(runtime: StrategicCombatRuntime, rock: MutableThrownA
     enemy.shieldHp <= 0 ? THROWN_OBJECT_HULL_DAMAGE : 0,
     rock.position
   );
-  enemy.hullHp = Math.max(0, enemy.hullHp - hullDamage);
+  const before = enemy.hullHp;
+  enemy.hullHp = Math.max(0, before - hullDamage);
+  addHullScar(enemy, rock.position, before - enemy.hullHp);
   runtime.impactSerial += 1;
   runtime.lastImpact = {
     serial: runtime.impactSerial,

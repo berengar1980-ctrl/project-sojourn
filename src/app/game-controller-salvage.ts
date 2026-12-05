@@ -276,7 +276,7 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
       combat.attacker.headingRadians,
       combat.attacker.velocity,
       combat.attacker,
-      { shieldHp: combat.attacker.shieldHp, hullHp: combat.attacker.hullHp },
+      combat.attacker,
       { preserveWork: true, combatActive: true }
     );
     npcSalvage.tick(deltaSeconds, combat.defender.id, true);
@@ -368,6 +368,7 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
       shieldModifier: runtime.shieldModifier,
       hullMaxHp: runtime.hullMaxHp,
       ...(options.currentHullHp === undefined ? {} : { hullCurrentHp: options.currentHullHp }),
+      ...(options.hullScars ? { hullScars: options.hullScars } : {}),
       scanAvailable: runtime.scanAvailable,
       sensorModifier: runtime.sensorModifier,
       sensorCrewSkill: runtime.sensorCrewSkill,
@@ -444,7 +445,13 @@ function sceneController(context: SalvageSceneRuntime): SalvageSceneController {
     },
     getCombatCondition() {
       const { shield, hull } = service.getSnapshot();
-      return shield && hull ? { shieldHp: shield.currentHp, hullHp: hull.currentHp } : undefined;
+      return shield && hull
+        ? {
+            shieldHp: shield.currentHp,
+            hullHp: hull.currentHp,
+            ...(hull.scars ? { hullScars: hull.scars } : {}),
+          }
+        : undefined;
     },
     canAttachDistressTow() {
       const wreck = context.field.wrecks[0];

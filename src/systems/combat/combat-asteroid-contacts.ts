@@ -2,6 +2,7 @@ import { applyShieldHit } from '../shields/shield-service';
 import type { LocalAsteroid } from '../../core/local-space-types';
 import { resolveShieldCollisions } from '../local-space/local-space-collision';
 import { nativeCombatAsteroids, syncCombatAsteroidMotion } from './combat-asteroid-motion';
+import { addHullScar } from './combat-hull-scars';
 import { directionalHullDamage } from './strategic-combat-damage';
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
@@ -71,8 +72,10 @@ export function resolveCombatAsteroidContacts(
       Math.min(14, Math.max(0, hit.impactSpeed - 7) * 0.22) /
       Math.max(0.1, geometry?.modifier ?? 1);
     if (damage <= 0) continue;
+    const before = ship.hullHp;
     if (ship.shieldHp <= 0) {
       ship.hullHp = Math.max(0, ship.hullHp - directionalHullDamage(ship, damage, hit.point));
+      addHullScar(ship, hit.point, before - ship.hullHp);
       continue;
     }
     const effect = applyShieldHit(
@@ -91,6 +94,7 @@ export function resolveCombatAsteroidContacts(
       0,
       ship.hullHp - directionalHullDamage(ship, effect.overflowDamage, hit.point)
     );
+    addHullScar(ship, hit.point, before - ship.hullHp);
     ship.shieldImpacts.push(effect.impact);
   }
 }

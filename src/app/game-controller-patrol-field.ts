@@ -180,6 +180,7 @@ export function preparePatrolLocal(c: ControllerRuntimeContext, npc: SectorNpcSt
     undefined,
     instance,
     {
+      hullScars: c.shipOperations.snapshot(ship, setup.hullMaxHp).hullScars ?? [],
       getTrafficObstacles: () => fieldTrafficObstacles(instance, 'player'),
       ...(field.salvage && {
         additionalObstacles: () => salvageFieldPhysicsBodies(field.salvage!),

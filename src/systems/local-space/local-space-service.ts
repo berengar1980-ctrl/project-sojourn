@@ -1,3 +1,4 @@
+import type { HullCondition } from '../../core/hull-scars';
 import { boundedSimulationStep, LOCAL_PHYSICS_STEP_SECONDS } from '../../core/simulation-step';
 import type {
   LocalAsteroid,
@@ -240,7 +241,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     headingRadians: number,
     velocity: WorldPoint,
     maneuvering?: Partial<ManeuveringShipControls>,
-    condition?: { readonly shieldHp: number; readonly hullHp: number }
+    condition?: HullCondition
   ): LocalSpaceSnapshot {
     this.instance.ship.position = {
       x: Math.max(0, Math.min(this.instance.width, position.x)),
@@ -260,7 +261,12 @@ class LocalSpaceRuntime implements LocalSpaceService {
     resetIdleStationKeeping(this.idleStationKeeping, this.instance.ship);
     setLocalShipVelocity(this.instance.ship, velocity);
     if (maneuvering) syncShipManeuvering(this.instance.ship, maneuvering);
-    if (condition) this.shipSystems.syncCombatCondition(condition.shieldHp, condition.hullHp);
+    if (condition)
+      this.shipSystems.syncCombatCondition(
+        condition.shieldHp,
+        condition.hullHp,
+        condition.hullScars
+      );
     return this.getSnapshot();
   }
 
@@ -273,7 +279,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
   }
 
   applyExternalCollision(collision: ShieldCollisionImpact): void {
-    this.shipSystems.applyCollision(collision);
+    this.shipSystems.applyCollision(collision, this.instance.ship);
   }
 
   tick(deltaSeconds: number, combatOwnsBodies?: boolean): LocalSpaceSnapshot {

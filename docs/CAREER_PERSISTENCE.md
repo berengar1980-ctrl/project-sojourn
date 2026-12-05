@@ -10,6 +10,23 @@ Die bisherige Regenerationsrate und Ingenieurboni bleiben unverändert.
 Der Kampfstatus wird aus den vorhandenen Laufzeitdiensten abgeleitet;
 kein zusätzlicher Checkpoint, keine neue Speicherkennung oder Version.
 
+## Ortsgebundene Hüllenschäden (PR #437)
+
+Hüllenschadensmarken sind optionale JSON-Daten in der bestehenden
+Schiffsbetriebsautorität und in aktiven Combat-Actors. Der bestehende
+Career-Schiffscheckpoint übernimmt die Marken pro Schiffs-ID; ältere
+Datensätze ohne Marken bleiben gültig. Positionen liegen in Schiffsachsen.
+Waffentreffer speichern optional die lokale Herkunftsposition (`weaponSource`).
+Daraus und aus der stabilen Treffer-ID wird die 50/30/20-Tiefenverteilung
+im erlaubten Schiffsdrittel und in der beschossenen Hälfte rekonstruiert.
+Die Alpha-Maske ist statische Asset-Information und wird nicht gespeichert.
+Reparaturen reduzieren beziehungsweise entfernen die Marken. Lokale
+Mining-, Patrol- und Salvage-Systeme übernehmen die gespeicherten Marken
+und melden Hüllenschäden zurück. Feuer-, Rauch- und Trümmerpartikel sind
+rein transient und werden aus den Marken neu abgeleitet. Dauerhafte
+NPC-Marken über getrennte Gefechte hinweg sind nicht Bestandteil dieses
+Adapters. Keine neue Checkpoint-Version oder zusätzliche State-Autorität.
+
 ## Spielerschiffkatalog (PR #423)
 
 Die experimentelle gemeinsame Zoomgrenze und Beleuchtungsauflösung sind

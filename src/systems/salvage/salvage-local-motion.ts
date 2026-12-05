@@ -1,3 +1,4 @@
+import type { HullCondition } from '../../core/hull-scars';
 import type { LocalShipState } from '../../core/local-space-types';
 import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { SalvageField, SalvageLocalPhase } from '../../core/salvage-types';
@@ -88,7 +89,7 @@ export function resolveSalvageLocalShipContacts(
     shields.snapshot().shield.currentHp > 0
   );
   for (const collision of collisions) {
-    shields.applyCollision(collision);
+    shields.applyCollision(collision, ship);
   }
 }
 
@@ -105,7 +106,7 @@ export function syncSalvageCombatState(
   headingRadians: number,
   velocity: WorldPoint,
   maneuvering: Partial<ManeuveringShipControls> | undefined,
-  condition: { readonly shieldHp: number; readonly hullHp: number } | undefined,
+  condition: HullCondition | undefined,
   options: { readonly preserveWork: boolean; readonly combatActive: boolean },
   syncCondition?: (shieldHp: number, hullHp: number) => void
 ): {

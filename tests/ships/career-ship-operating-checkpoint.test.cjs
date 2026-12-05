@@ -22,11 +22,20 @@ const wallet = {
 const live = createShipOperatingService(wallet);
 const initial = live.snapshot(ship, 100);
 live.burn(ship, 100);
-live.recordHull(ship, 72, 100);
+const scar = {
+  id: 1,
+  local: { x: 15, y: 8 },
+  weaponSource: { x: 15, y: 200 },
+  damage: 28,
+  severity: 1,
+};
+live.recordHull(ship, 72, 100, [scar]);
 const checkpoint = live.snapshotAll().hulls;
 const restored = stageCareerShipOperating(checkpoint, wallet, [ship.id]);
 assert.deepEqual(restored.snapshotAll().hulls, checkpoint);
 assert.equal(restored.snapshot(ship, 100).hullHp, 72);
+assert.deepEqual(restored.snapshot(ship, 100).hullScars, [scar]);
+assert.notEqual(restored.snapshot(ship, 100).hullScars[0].weaponSource, scar.weaponSource);
 assert.equal(debits, 0, 'restoring hull state must not debit credits');
 restored.recordHull(ship, 50, 100);
 assert.equal(live.snapshot(ship, 100).hullHp, 72, 'restored state must be independent');
@@ -36,6 +45,7 @@ for (const invalid of [
   [{ ...checkpoint[0], fuel: Infinity }],
   [{ ...checkpoint[0], damage: -1 }],
   [{ ...checkpoint[0], damage: NaN }],
+  [{ ...checkpoint[0], hullScars: [{ ...scar, weaponSource: { x: NaN, y: 1 } }] }],
   [{ ...checkpoint[0], shipId: 'unknown' }],
   [checkpoint[0], checkpoint[0]],
 ]) {

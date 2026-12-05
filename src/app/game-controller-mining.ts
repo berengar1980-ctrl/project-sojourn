@@ -1,3 +1,4 @@
+import type { HullScar } from '../core/hull-scars';
 import type { LocalSpaceInstance } from '../core/local-space-types';
 import type { LocalSpaceServiceOptions } from '../systems/local-space/local-space-options';
 import type { ShipDefinition } from '../core/ship-types';
@@ -31,7 +32,7 @@ export function createMiningLocalSpace(
   wreckPhysics?: Pick<
     LocalSpaceServiceOptions,
     'additionalObstacles' | 'onAdditionalObstacleContact' | 'getTrafficObstacles'
-  >
+  > & { readonly hullScars?: readonly HullScar[] }
 ): LocalSpaceService {
   const runtime = resolveShipRuntimeSetup(ship, runtimeOptions);
   const flightPerformance = resolveShipCombatMovementStats(
@@ -63,18 +64,7 @@ export function createMiningLocalSpace(
       ),
       yieldMultiplier: runtime.mining.yieldMultiplier * runtime.crewEffects.mining.yieldMultiplier,
     },
-    systems: {
-      shieldMaxHp: runtime.shieldMaxHp,
-      shieldModifier: runtime.shieldModifier,
-      hullMaxHp: runtime.hullMaxHp,
-      ...(currentHullHp === undefined ? {} : { hullCurrentHp: currentHullHp }),
-      scanAvailable: runtime.scanAvailable,
-      sensorModifier: runtime.sensorModifier,
-      sensorCrewSkill: runtime.sensorCrewSkill,
-      reactorOutput: runtime.energy.output,
-      reactorContinuousUsed: runtime.energy.baseUsed,
-      shieldRegenMultiplier: runtime.crewEffects.engineering.shieldRegenMultiplier,
-    },
+    systems: miningShipSystems(runtime, currentHullHp, wreckPhysics?.hullScars),
     fundMiningBonus: (asteroidId, id, amount) =>
       mining.fundDiscoveredOre?.(id, JSON.stringify([location.id, asteroidId]), amount) ?? 0,
     onMiningChunkCollected: (resourceId, amount, asteroidId) => {
@@ -117,4 +107,24 @@ export function createMiningLocalSpace(
       return accepted;
     },
   });
+}
+
+function miningShipSystems(
+  runtime: ReturnType<typeof resolveShipRuntimeSetup>,
+  currentHullHp: number | undefined,
+  hullScars: readonly HullScar[] | undefined
+) {
+  return {
+    shieldMaxHp: runtime.shieldMaxHp,
+    shieldModifier: runtime.shieldModifier,
+    hullMaxHp: runtime.hullMaxHp,
+    ...(currentHullHp === undefined ? {} : { hullCurrentHp: currentHullHp }),
+    ...(hullScars ? { hullScars } : {}),
+    scanAvailable: runtime.scanAvailable,
+    sensorModifier: runtime.sensorModifier,
+    sensorCrewSkill: runtime.sensorCrewSkill,
+    reactorOutput: runtime.energy.output,
+    reactorContinuousUsed: runtime.energy.baseUsed,
+    shieldRegenMultiplier: runtime.crewEffects.engineering.shieldRegenMultiplier,
+  };
 }

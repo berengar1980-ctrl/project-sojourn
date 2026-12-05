@@ -157,7 +157,7 @@ const portController = readModuleSource(root, 'src/app/game-controller-port.ts')
 const miningController = readModuleSource(root, 'src/app/game-controller-mining.ts');
 assert(portController.includes('canShipCarryResource(ship, resourceId)'));
 assert(portController.includes('runtime.cargoCapacityTons'));
-assert(miningController.includes('systems: {'));
+assert(miningController.includes('systems: miningShipSystems('));
 assert(miningController.includes('sensorCrewSkill: runtime.sensorCrewSkill'));
 
 console.log('PASS Phase 2B ship runtime, hull overflow, sensors, reactor and cargo specialization');

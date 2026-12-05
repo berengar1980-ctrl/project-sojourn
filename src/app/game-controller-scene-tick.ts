@@ -1,7 +1,12 @@
+import { resolveShipRuntimeSetup } from '../systems/ships';
 import { syncFieldTrafficImpulses } from '../systems/combat/field-combat-arena';
 import { measurePerformance } from '../core/performance-diagnostics';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
-import { controllerLocalModel, controllerStarModel } from './game-controller-models';
+import {
+  controllerLocalModel,
+  controllerStarModel,
+  controllerShipRuntimeOptions,
+} from './game-controller-models';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
 import { advanceCareerSalvageDrones } from './game-controller-salvage-drone-world';
 import { tickPatrolLocal } from './game-controller-patrol-local';
@@ -47,6 +52,19 @@ export function tickControllerScene(context: ControllerRuntimeContext, deltaSeco
   }
   if (state.mode === 'salvage-space') {
     measurePerformance('scene.salvage.tick', () => state.salvageScene?.tick(deltaSeconds));
+    const condition = state.salvageScene?.getCombatCondition();
+    if (condition && state.embeddedCombat !== 'salvage-space') {
+      const maximum = resolveShipRuntimeSetup(
+        state.activeShip,
+        controllerShipRuntimeOptions(context, state.activeShip)
+      ).hullMaxHp;
+      context.shipOperations.recordHull(
+        state.activeShip,
+        condition.hullHp,
+        maximum,
+        condition.hullScars
+      );
+    }
     return;
   }
   if (state.mode !== 'local-space' || !state.localSpace) return;
@@ -67,7 +85,8 @@ export function tickControllerScene(context: ControllerRuntimeContext, deltaSeco
     context.shipOperations.recordHull(
       state.activeShip,
       localSnapshot.hull.currentHp,
-      localSnapshot.hull.maxHp
+      localSnapshot.hull.maxHp,
+      localSnapshot.hull.scars
     );
     context.audio.updatePlayerRcs(
       state.activeShip.sprite.hardpoints,

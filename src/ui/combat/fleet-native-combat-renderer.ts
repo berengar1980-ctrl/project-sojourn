@@ -43,8 +43,7 @@ import { drawCombatEscapeGate } from './combat-escape-gate-renderer';
 import { drawCombatBeamVisual } from './combat-beam-visual';
 import { clamp01 } from './strategic-combat-renderer-math';
 import { drawCombatBackground } from './combat-background-renderer';
-import type { DistressDamageParticles } from '../salvage/distress-damage-particles';
-import { drawFleetCombatDamagePair as drawCombatDamagePair } from './fleet-native-damage-visual';
+import { type CombatHullParticles, drawCombatDamageParticles } from './combat-damage-visual';
 import { paintNativeDuelDestruction } from './fleet-native-destruction-visual';
 import { CombatFleetWreckEffects, nativeFleetVisibility } from './combat-fleet-wreck-effects';
 import { drawCombatGrapple } from './combat-grapple-renderer';
@@ -69,9 +68,8 @@ export class FleetNativeCombatRenderer {
   private readonly spaceBodies: ProceduralSpaceBodyRenderer;
   private readonly asteroidBackdrop: CombatAsteroidBackdrop;
   private readonly sprites = new FleetNativeShipSprites(() => this.draw());
-  private readonly damageParticles = new Map<string, DistressDamageParticles>();
+  private readonly damageParticles = new Map<string, CombatHullParticles>();
   private readonly paintedShips = new Set<string>();
-  private readonly paintedDamage = new Set<string>();
   private readonly fleetWreckEffects = new CombatFleetWreckEffects();
   private hiddenShipIds: ReadonlySet<string> = new Set();
   private hiddenDamageIds: ReadonlySet<string> = new Set();
@@ -251,7 +249,6 @@ export class FleetNativeCombatRenderer {
   private draw(): void {
     if (!this.active) return;
     this.paintedShips.clear();
-    this.paintedDamage.clear();
     const rect = this.canvas.getBoundingClientRect();
     const width = rect.width;
     const height = rect.height;
@@ -298,17 +295,6 @@ export class FleetNativeCombatRenderer {
       this.drawShip(this.model.attacker, width, height, timeSeconds, visualElapsed);
     if (this.model.winner === null || this.model.defender.hullHp > 0)
       this.drawShip(this.model.defender, width, height, timeSeconds, visualElapsed);
-    drawCombatDamagePair(
-      this.context,
-      [this.model.attacker, this.model.defender],
-      (combatant) => this.shipGeometry(combatant, width, height),
-      this.damageParticles,
-      timeSeconds,
-      width,
-      height,
-      this.hiddenDamageIds,
-      this.paintedDamage
-    );
     drawVisibleCombatProjectiles(this.model, true, (shot) =>
       this.drawProjectile(shot, width, height)
     );
@@ -355,14 +341,12 @@ export class FleetNativeCombatRenderer {
       duels: this.parallelDuels,
       supportingFromIndex: this.supportingFromIndex,
       hiddenIds: this.hiddenDamageIds,
-      damagePaintedIds: this.paintedDamage,
       scale: this.camera.scale(width, height, this.model.arena.width, this.model.arena.height),
       project: (point) => this.screen(point, width, height),
       geometry: (ship) => this.shipGeometry(ship, width, height),
       paintShip: (ship) => this.drawShip(ship, width, height, timeSeconds, visualElapsed),
       paintBeam: (beam) => this.drawBeam(beam, width, height),
       paintProjectile: (shot) => this.drawProjectile(shot, width, height),
-      damageParticles: this.damageParticles,
       visibleImpacts: this.visibleImpacts,
       width,
       height,
@@ -451,6 +435,19 @@ export class FleetNativeCombatRenderer {
       this.sprites.image(combatant.shipId, isDrone),
       hardpoints,
       this.lighting
+    );
+    const image = this.sprites.image(combatant.shipId, isDrone);
+    const scale = this.camera.scale(width, height, this.model.arena.width, this.model.arena.height);
+    drawCombatDamageParticles(
+      this.context,
+      combatant,
+      spriteGeometry,
+      this.damageParticles,
+      timeSeconds,
+      image,
+      hardpoints,
+      definition?.nominalLengthMeters ?? 60,
+      scale
     );
     if (isDrone) {
       drawDroneShield(

@@ -1,3 +1,4 @@
+import { drawFieldHullDamage, type CombatHullParticles } from '../combat/combat-damage-visual';
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { centerLocalFieldCamera } from '../map/local-field-camera-centering';
 import { FleetNativeCombatRenderer } from '../combat/fleet-native-combat-renderer';
@@ -42,6 +43,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
   protected readonly shipLighting = new ShipLightingRenderer();
   protected readonly shieldImpacts = new ShieldImpactRenderer();
   protected readonly shipImage = new Image();
+  private readonly hullParticles = new Map<string, CombatHullParticles>();
   protected readonly distressParticles = new DistressDamageParticles();
   protected readonly npcImages = new Map<string, HTMLImageElement>();
   protected model: SalvageSpaceViewModel;
@@ -397,6 +399,15 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       );
     drawThrusters('below');
     drawFieldShipSprite(this.context, this.shipLighting, this.shipImage, source, geometry);
+    drawFieldHullDamage(
+      this.context,
+      this.model.ship,
+      geometry,
+      this.hullParticles,
+      timeSeconds,
+      this.shipImage,
+      source
+    );
     drawThrusters('above');
     this.shieldImpacts.draw(
       this.context,

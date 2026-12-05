@@ -311,6 +311,9 @@ function mountControllerSalvage(
     componentInventory: economy.components,
     runtimeOptions: controllerShipRuntimeOptions(context, state.activeShip),
     currentHullHp: currentPlayerHullHp(context),
+    hullScars:
+      context.shipOperations.snapshotAll().hulls.find((hull) => hull.shipId === state.activeShip.id)
+        ?.hullScars ?? [],
     log: context.systemLog,
     audio: context.audio,
     selectedNpcId: state.selectedNpcId,

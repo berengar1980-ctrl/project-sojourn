@@ -1,3 +1,4 @@
+import { copyHullScars } from '../../core/hull-scars';
 import { COMBAT_MAP_WIDTH, COMBAT_MAP_HEIGHT } from '../../core/combat-map-dimensions';
 import { createWeaponTelemetry } from './combat-weapon-telemetry';
 import { weaponCycleSeconds } from './combat-weapon-fire-control';
@@ -90,6 +91,7 @@ export function createCombatant(
     hullMaxHp,
     shieldHp: Math.max(0, setup.shieldHp),
     hullHp: Math.max(1, setup.hullHp),
+    ...initialHullScars(setup),
     subsystems: {
       engine: hullMaxHp,
       tractor: setup.tractorRangeMeters ? hullMaxHp : 0,
@@ -126,6 +128,7 @@ export function snapshot(combatant: MutableCombatant): StrategicCombatantSnapsho
     shieldHp: combatant.shieldHp,
     shieldMaxHp: combatant.shieldMaxHp,
     hullHp: combatant.hullHp,
+    hullScars: combatant.hullHp >= combatant.hullMaxHp ? [] : copyHullScars(combatant.hullScars),
     hullMaxHp: combatant.hullMaxHp,
     subsystems: { ...combatant.subsystems },
     position: { ...combatant.position },
@@ -180,4 +183,8 @@ export function weaponKind(
   if (family === 'railgun') return 'rail';
   if (family === 'autocannon') return 'autocannon';
   return 'laser';
+}
+
+function initialHullScars(setup: StrategicCombatantSetup): Pick<MutableCombatant, 'hullScars'> {
+  return setup.hullScars?.length ? { hullScars: copyHullScars(setup.hullScars) } : {};
 }

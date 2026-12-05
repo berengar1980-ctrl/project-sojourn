@@ -303,7 +303,7 @@ assert(
 );
 assert(
   localService.includes('resolveSalvageLocalShipContacts') &&
-    localMotion.includes('shields.applyCollision(collision)'),
+    localMotion.includes('shields.applyCollision(collision, ship)'),
   'player collisions must produce visible shield impacts'
 );
 assert(

@@ -1,7 +1,7 @@
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
-import type { DistressDamageParticles } from '../salvage/distress-damage-particles';
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
-import { drawCombatDamageParticles } from './combat-damage-visual';
+import { type CombatHullParticles, drawCombatDamageParticles } from './combat-damage-visual';
+import { getShipDefinition } from '../../systems/ships';
 
 type Fighter = StrategicCombatSnapshot['attacker'];
 
@@ -10,10 +10,10 @@ export function drawFleetCombatDamageShip(
   context: CanvasRenderingContext2D,
   fighter: Fighter,
   geometry: (fighter: Fighter) => ShipScreenGeometry,
-  particles: Map<string, DistressDamageParticles>,
+  particles: Map<string, CombatHullParticles>,
   now: number,
-  width: number,
-  height: number,
+  _width: number,
+  _height: number,
   hidden: ReadonlySet<string>,
   painted: Set<string>
 ): void {
@@ -23,14 +23,26 @@ export function drawFleetCombatDamageShip(
   }
   if (painted.has(fighter.id)) return;
   painted.add(fighter.id);
-  drawCombatDamageParticles(context, fighter, geometry(fighter), particles, now, width, height);
+  const screen = geometry(fighter);
+  const length = getShipDefinition(fighter.shipId)?.nominalLengthMeters ?? 60;
+  drawCombatDamageParticles(
+    context,
+    fighter,
+    screen,
+    particles,
+    now,
+    null,
+    undefined,
+    length,
+    screen.width / length
+  );
 }
 
 export function drawFleetCombatDamagePair(
   context: CanvasRenderingContext2D,
   combatants: readonly [Fighter, Fighter],
   geometryFor: (combatant: Fighter) => ShipScreenGeometry,
-  particlesById: Map<string, DistressDamageParticles>,
+  particlesById: Map<string, CombatHullParticles>,
   now: number,
   width: number,
   height: number,
@@ -58,7 +70,7 @@ export function drawFleetDuelDamage(
   duel: StrategicCombatSnapshot,
   supporting: boolean,
   geometry: (combatant: Fighter) => ShipScreenGeometry,
-  particles: Map<string, DistressDamageParticles>,
+  particles: Map<string, CombatHullParticles>,
   now: number,
   width: number,
   height: number,

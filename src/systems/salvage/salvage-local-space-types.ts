@@ -1,3 +1,4 @@
+import type { HullCondition } from '../../core/hull-scars';
 import type { ShipHardpoints } from '../../core/ship-types';
 import type {
   SalvageEventResolution,
@@ -29,7 +30,7 @@ export interface SalvageLocalSpaceService {
     headingRadians: number,
     velocity: WorldPoint,
     maneuvering?: Partial<ManeuveringShipControls>,
-    condition?: { readonly shieldHp: number; readonly hullHp: number },
+    condition?: HullCondition,
     options?: { readonly preserveWork: boolean; readonly combatActive: boolean }
   ): SalvageLocalSpaceSnapshot;
   tick(deltaSeconds: number, combatOwnsBodies?: boolean): SalvageLocalSpaceSnapshot;

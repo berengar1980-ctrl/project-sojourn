@@ -1,3 +1,4 @@
+import type { HullScar } from '../../core/hull-scars';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { ParallelNativeDuelSnapshot } from '../../systems/combat/parallel-native-duels';
 import type { SecurityDroneSnapshot } from '../../systems/operations/asteroid-security-drone';
@@ -89,6 +90,10 @@ export interface SalvageNpcShipView extends Partial<ManeuveringShipControls> {
 }
 
 export interface SalvageShipView extends Partial<ManeuveringShipControls> {
+  readonly hullScars?: readonly HullScar[];
+  readonly hullHp?: number;
+  readonly hullMaxHp?: number;
+  readonly velocity?: WorldPoint;
   readonly position: WorldPoint;
   readonly headingRadians: number;
   readonly turnRateRadiansPerSecond: number;
@@ -271,6 +276,7 @@ function shipView(
   ship: ShipDefinition,
   combat: StrategicCombatSnapshot | null
 ): SalvageShipView {
+  const hull = snapshot.hull ?? { currentHp: 1, maxHp: 1, scars: [] };
   return {
     position: combat?.attacker.position ?? snapshot.ship.position,
     headingRadians: combat?.attacker.headingRadians ?? snapshot.ship.headingRadians,
@@ -279,6 +285,10 @@ function shipView(
     lateralThrust: snapshot.ship.lateralThrust,
     longitudinalThrust: snapshot.ship.longitudinalThrust,
     speed: combat?.attacker.speed ?? snapshot.ship.speed,
+    hullScars: combat?.attacker.hullScars ?? hull.scars ?? [],
+    hullHp: combat?.attacker.hullHp ?? hull.currentHp,
+    hullMaxHp: combat?.attacker.hullMaxHp ?? hull.maxHp,
+    velocity: combat?.attacker.velocity ?? snapshot.ship.velocity,
     nominalLengthMeters: ship.nominalLengthMeters,
     spriteUrl: ship.sprite.assetUrl,
     spriteAspectRatio: ship.sprite.widthPx / ship.sprite.heightPx,
