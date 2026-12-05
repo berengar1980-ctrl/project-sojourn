@@ -65,5 +65,5 @@ assert(heavy.has('#a4a8aa'), 'heavy hits eject temporary metal fragments');
 const rendererPath = path.join(root, 'src/ui/combat/fleet-native-combat-renderer.ts');
 const render = fs.readFileSync(rendererPath, 'utf8');
 assert(render.includes('drawCombatDamageParticles('));
-assert(!render.includes('DistressDamageParticles'), 'combat does not use scripted distress emitters');
+assert(!render.includes('DistressDamageParticles'), 'no scripted distress emitters');
 console.log('PASS ship-local hull scars and severity-dependent smoke, fire and debris');

@@ -31,12 +31,11 @@ function spriteMask(image: HTMLImageElement): SpriteMask | undefined {
 }
 
 function pivot(hardpoints?: ShipHardpoints): Point {
-  return hardpoints
-    ? {
-        x: hardpoints.pivot.x / hardpoints.sourceWidth,
-        y: hardpoints.pivot.y / hardpoints.sourceHeight,
-      }
-    : { x: 0.5, y: 0.5 };
+  if (!hardpoints) return { x: 0.5, y: 0.5 };
+  return {
+    x: hardpoints.pivot.x / hardpoints.sourceWidth,
+    y: hardpoints.pivot.y / hardpoints.sourceHeight,
+  };
 }
 
 /** Snap an approximate physics contact to the closest actual opaque sprite pixel. */
@@ -52,7 +51,9 @@ export function scarUV(
   const y = p.y + scar.local.y * aspect / Math.max(1, length);
   const mask = image && spriteMask(image);
   if (!image || !mask) {
-    return { x: Math.max(0.08, Math.min(0.92, x)), y: Math.max(0.08, Math.min(0.92, y)) };
+    const clampedX = Math.max(0.08, Math.min(0.92, x));
+    const clampedY = Math.max(0.08, Math.min(0.92, y));
+    return { x: clampedX, y: clampedY };
   }
   let cache = anchors.get(image);
   if (!cache) {
@@ -132,12 +133,8 @@ export function drawHullMask(
   ctx.save();
   ctx.translate(geometry.center.x, geometry.center.y);
   ctx.rotate(geometry.angle);
-  ctx.drawImage(
-    mask.canvas,
-    -p.x * geometry.width,
-    -p.y * geometry.height,
-    geometry.width,
-    geometry.height
-  );
+  const offsetX = -p.x * geometry.width;
+  const offsetY = -p.y * geometry.height;
+  ctx.drawImage(mask.canvas, offsetX, offsetY, geometry.width, geometry.height);
   ctx.restore();
 }
