@@ -33,7 +33,7 @@ import type {
   ParallelNativeDuelSnapshot,
   NativeFleetEngagement,
 } from '../../systems/combat/parallel-native-duels';
-import { ramCameraImpulse } from './combat-ram-effect-renderer';
+import { drawCombatRamEffect, ramCameraImpulse } from './combat-ram-effect-renderer';
 import { CombatEffectClock, combatEffectSource } from './combat-effect-clock';
 import { drawCombatImpactBatch } from './combat-impact-visual-batch';
 import { CombatCamera, type CombatCameraPose } from './combat-camera';
@@ -63,6 +63,13 @@ import {
   drawVisibleCombatBeams,
   drawVisibleCombatProjectiles,
 } from './fleet-native-combat-weapon-visibility';
+import { CinematicDirector } from './cinematic/cinematic-director';
+import {
+  createCinematicOverlay,
+  paintCinematicBars,
+  type CinematicOverlay,
+} from './cinematic/cinematic-overlay';
+
 export class FleetNativeCombatRenderer {
   private readonly context: CanvasRenderingContext2D;
   private readonly spaceBodies: ProceduralSpaceBodyRenderer;
@@ -85,6 +92,8 @@ export class FleetNativeCombatRenderer {
   private readonly seenImpacts = new Map<string, number>();
   private readonly visibleImpacts = new Map<string, VisibleCombatImpact[]>();
   private effectClock = new CombatEffectClock();
+  private readonly cinematic = new CinematicDirector();
+  private cinematicOverlay: CinematicOverlay | null = null;
   constructor(
     private readonly canvas: HTMLCanvasElement,
     model: StrategicCombatSnapshot,
@@ -108,6 +117,8 @@ export class FleetNativeCombatRenderer {
   /** Retain sprite and camera resources, but reset transient effects for a new fight. */
   beginEncounter(model: StrategicCombatSnapshot): void {
     this.active = true;
+    this.cinematic.stop(this.camera);
+    this.cinematicOverlay?.setActive(false);
     this.model = model;
     this.parallelDuels = [];
     this.hiddenShipIds = new Set();
@@ -124,6 +135,9 @@ export class FleetNativeCombatRenderer {
   /** Pause native drawing while the normal mining/salvage scene owns the canvas. */
   suspend(): void {
     this.active = false;
+    this.cinematic.stop(this.camera);
+    this.cinematicOverlay?.dispose();
+    this.cinematicOverlay = null;
   }
   updateEncounter(
     model: StrategicCombatSnapshot,
@@ -181,6 +195,13 @@ export class FleetNativeCombatRenderer {
       this.visibleImpacts
     );
     this.model = model;
+    this.cinematicOverlay ??= createCinematicOverlay(this.canvas, () => this.toggleCinematic());
+    this.draw();
+  }
+  private toggleCinematic(): void {
+    if (this.cinematic.active) this.cinematic.stop(this.camera);
+    else this.cinematic.start(this.camera, performance.now() / 1000);
+    this.cinematicOverlay?.setActive(this.cinematic.active);
     this.draw();
   }
   resize(): void {
@@ -192,15 +213,18 @@ export class FleetNativeCombatRenderer {
     this.draw();
   }
   pan(dx: number, dy: number): void {
+    if (this.cinematic.active) return;
     this.camera.pan(dx, dy);
     this.draw();
   }
   zoomAt(factor: number, x: number, y: number): void {
+    if (this.cinematic.active) return;
     const rect = this.canvas.getBoundingClientRect();
     this.camera.zoomAt(factor, x, y, rect.width, rect.height);
     this.draw();
   }
   pickShip(x: number, y: number): string | null {
+    if (this.cinematic.active) return null;
     const rect = this.canvas.getBoundingClientRect();
     const ships = new Map<string, StrategicCombatSnapshot['attacker']>();
     for (const duel of [this.model, ...this.parallelDuels]) {
@@ -254,6 +278,15 @@ export class FleetNativeCombatRenderer {
     const height = rect.height;
     const timeSeconds = performance.now() / 1000;
     const visualElapsed = this.effectClock.elapsed(timeSeconds);
+    if (this.cinematic.active)
+      this.cinematic.update(
+        this.camera,
+        [this.model, ...this.parallelDuels],
+        this.hiddenShipIds,
+        width,
+        height,
+        timeSeconds
+      );
     this.context.clearRect(0, 0, width, height);
     const shake = ramCameraImpulse(this.model.attacker, this.model.defender, visualElapsed);
     this.context.save();
@@ -276,8 +309,10 @@ export class FleetNativeCombatRenderer {
       (point) => this.screen(point, width, height),
       timeSeconds
     );
-    drawCombatEscapeGate(this.context, this.screen(this.model.exitPoint, width, height));
-    this.fleetMarkers.drawLines(this.context, (ship) => this.shipGeometry(ship, width, height));
+    if (!this.cinematic.active) {
+      drawCombatEscapeGate(this.context, this.screen(this.model.exitPoint, width, height));
+      this.fleetMarkers.drawLines(this.context, (ship) => this.shipGeometry(ship, width, height));
+    }
     this.drawMines(width, height, timeSeconds);
     drawVisibleCombatProjectiles(this.model, false, (shot) =>
       this.drawProjectile(shot, width, height)
@@ -326,9 +361,11 @@ export class FleetNativeCombatRenderer {
       width,
       height
     );
-    this.fleetMarkers.drawBadges(this.context, (ship) => this.shipGeometry(ship, width, height));
+    if (!this.cinematic.active)
+      this.fleetMarkers.drawBadges(this.context, (ship) => this.shipGeometry(ship, width, height));
     this.drawCareerActors?.(this.camera.pose(), width, height, timeSeconds);
     this.context.restore();
+    if (this.cinematic.active) paintCinematicBars(this.context, width, height);
   }
   private drawAdditionalDuels(
     width: number,
@@ -478,8 +515,9 @@ export class FleetNativeCombatRenderer {
       );
       this.shieldImpacts.draw(this.context, combatant.shieldImpacts, hardpoints, geometry);
     }
-    this.fleetMarkers.paintAnnotations(this.context, combatant, geometry, hullRatio, visualElapsed);
-    if (combatant.id === this.markedPlayerId && hullRatio > 0) {
+    if (this.cinematic.active) drawCombatRamEffect(this.context, combatant, geometry, visualElapsed);
+    else this.fleetMarkers.paintAnnotations(this.context, combatant, geometry, hullRatio, visualElapsed);
+    if (!this.cinematic.active && combatant.id === this.markedPlayerId && hullRatio > 0) {
       drawCombatPlayerMarker(this.context, geometry);
     }
   }
