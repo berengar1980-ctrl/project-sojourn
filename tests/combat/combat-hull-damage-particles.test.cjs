@@ -5,11 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
-const { addHullScar } = loadStandaloneTypeScriptModule(root, 'src/systems/combat/combat-hull-scars.ts');
-const { CombatHullParticles } = loadStandaloneTypeScriptModule(
-  root,
-  'src/ui/combat/combat-damage-visual.ts'
-);
+const load = (file) => loadStandaloneTypeScriptModule(root, file);
+const { addHullScar } = load('src/systems/combat/combat-hull-scars.ts');
+const { CombatHullParticles } = load('src/ui/combat/combat-damage-visual.ts');
 const ship = {
   position: { x: 200, y: 100 },
   velocity: { x: 0, y: 0 },
@@ -64,10 +62,8 @@ assert(simulate(0.5).has('#55565b'), 'medium hits emit smoke at their impact');
 const heavy = simulate(1);
 assert(heavy.has('#ff8427'), 'heavy hits emit fire');
 assert(heavy.has('#a4a8aa'), 'heavy hits eject temporary metal fragments');
-const render = fs.readFileSync(
-  path.join(root, 'src/ui/combat/fleet-native-combat-renderer.ts'),
-  'utf8'
-);
+const rendererPath = path.join(root, 'src/ui/combat/fleet-native-combat-renderer.ts');
+const render = fs.readFileSync(rendererPath, 'utf8');
 assert(render.includes('drawCombatDamageParticles('));
 assert(!render.includes('DistressDamageParticles'), 'combat does not use scripted distress emitters');
 console.log('PASS ship-local hull scars and severity-dependent smoke, fire and debris');

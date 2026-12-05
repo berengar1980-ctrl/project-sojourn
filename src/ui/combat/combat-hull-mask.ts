@@ -51,7 +51,9 @@ export function scarUV(
   const x = p.x + scar.local.x / Math.max(1, length);
   const y = p.y + scar.local.y * aspect / Math.max(1, length);
   const mask = image && spriteMask(image);
-  if (!image || !mask) return { x: Math.max(0.08, Math.min(0.92, x)), y: Math.max(0.08, Math.min(0.92, y)) };
+  if (!image || !mask) {
+    return { x: Math.max(0.08, Math.min(0.92, x)), y: Math.max(0.08, Math.min(0.92, y)) };
+  }
   let cache = anchors.get(image);
   if (!cache) {
     cache = new Map();
