@@ -1,3 +1,4 @@
+import type { HullCondition } from '../../core/hull-scars';
 import type { SalvageLocalSpaceService, SalvageRuntimeOptions } from './salvage-local-space-types';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
@@ -230,7 +231,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     headingRadians: number,
     velocity: WorldPoint,
     maneuvering?: Partial<ManeuveringShipControls>,
-    condition?: { readonly shieldHp: number; readonly hullHp: number },
+    condition?: HullCondition,
     options: { readonly preserveWork: boolean; readonly combatActive: boolean } = RESET_SALVAGE_WORK
   ): SalvageLocalSpaceSnapshot {
     const result = syncSalvageCombatState(
@@ -248,7 +249,8 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       maneuvering,
       condition,
       options,
-      (shieldHp, hullHp) => this.collisionShields?.syncCombatCondition(shieldHp, hullHp)
+      (shieldHp, hullHp) =>
+        this.collisionShields?.syncCombatCondition(shieldHp, hullHp, condition?.hullScars)
     );
     this.combatOwnsShip = result.combatOwnsShip;
     if (result.resetWork) this.finishIdle();

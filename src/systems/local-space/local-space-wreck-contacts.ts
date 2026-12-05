@@ -64,5 +64,5 @@ export function applyFieldShipContacts(
     onSolidContact,
     systems.snapshot().shield.currentHp > 0
   );
-  for (const impact of impacts) systems.applyCollision(impact);
+  for (const impact of impacts) systems.applyCollision(impact, ship);
 }

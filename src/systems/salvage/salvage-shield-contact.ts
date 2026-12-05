@@ -26,7 +26,7 @@ export function applySalvageShieldContact(
     mass: 350,
     impactSpeed: Math.sqrt((2 * kineticEnergy) / 350),
     kineticEnergy,
-  });
+  }, ship);
 }
 
 export function resolveSalvageShieldContact(

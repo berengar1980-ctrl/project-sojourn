@@ -62,6 +62,7 @@ export interface ResourceCargoEntry {
 export interface LocalHullState {
   readonly maxHp: number;
   currentHp: number;
+  scars?: readonly import('./hull-scars').HullScar[];
 }
 
 export interface LocalReactorState {

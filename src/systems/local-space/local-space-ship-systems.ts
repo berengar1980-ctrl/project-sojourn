@@ -1,3 +1,5 @@
+import { appendHullScar, copyHullScars, type HullScar } from '../../core/hull-scars';
+import type { CombatContactPose } from '../../core/combat-contact-anchor';
 import type {
   LocalHullState,
   LocalReactorState,
@@ -13,6 +15,7 @@ export interface LocalSpaceSystemsOptions {
   readonly shieldModifier: number;
   readonly hullMaxHp: number;
   readonly hullCurrentHp?: number;
+  readonly hullScars?: readonly HullScar[];
   readonly scanAvailable: boolean;
   readonly sensorModifier: number;
   readonly sensorCrewSkill: number;
@@ -32,9 +35,9 @@ export interface LocalSpaceShipSystems {
   readonly sensorCrewSkill: number;
   snapshot(): ShipSystemsSnapshot;
   advance(deltaSeconds: number): void;
-  syncCombatCondition(shieldHp: number, hullHp: number): void;
+  syncCombatCondition(shieldHp: number, hullHp: number, scars?: readonly HullScar[]): void;
   damageHullFraction(fraction: number): number;
-  applyCollision(collision: ShieldCollisionImpact): void;
+  applyCollision(collision: ShieldCollisionImpact, pose?: CombatContactPose): void;
 }
 
 function initialHullState(
@@ -42,7 +45,11 @@ function initialHullState(
   maxHp: number
 ): LocalHullState {
   const current = options?.hullCurrentHp ?? maxHp;
-  return { maxHp, currentHp: Math.max(0, Math.min(maxHp, current)) };
+  return {
+    maxHp,
+    currentHp: Math.max(0, Math.min(maxHp, current)),
+    ...(options?.hullScars?.length ? { scars: copyHullScars(options.hullScars) } : {}),
+  };
 }
 
 export function createLocalSpaceShipSystems(
@@ -96,9 +103,11 @@ export function createLocalSpaceShipSystems(
       }
     },
 
-    syncCombatCondition(shieldHp, hullHp) {
+    syncCombatCondition(shieldHp, hullHp, scars) {
       shield.currentHp = Math.max(0, Math.min(shield.maxHp, shieldHp));
       hull.currentHp = Math.max(0, Math.min(hull.maxHp, hullHp));
+      if (hull.currentHp === hull.maxHp) delete hull.scars;
+      else if (scars) hull.scars = copyHullScars(scars);
       shieldRegenBlockedSeconds = 0;
     },
 
@@ -111,7 +120,7 @@ export function createLocalSpaceShipSystems(
       return damage;
     },
 
-    applyCollision(collision) {
+    applyCollision(collision, pose) {
       const result = applyShieldHit(
         shield,
         {
@@ -132,7 +141,17 @@ export function createLocalSpaceShipSystems(
         );
       }
       if (result.overflowDamage > 0) {
+        const before = hull.currentHp;
         hull.currentHp = Math.max(0, hull.currentHp - result.overflowDamage);
+        if (pose) {
+          hull.scars = appendHullScar(
+            hull.scars ?? [],
+            pose,
+            collision.point,
+            before - hull.currentHp,
+            hull.maxHp
+          );
+        }
       }
     },
   };
