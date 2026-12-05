@@ -1,3 +1,5 @@
+import type { ShieldImpactEffect } from '../../core/shield-types';
+
 /** Persistent geometric ram choice, independent of the opponent's tactic label. */
 export interface RamApproachState {
   side: -1 | 1;
@@ -6,4 +8,11 @@ export interface RamApproachState {
   intercept?: boolean;
   impactElapsedSeconds?: number;
   retryCooldownSeconds?: number;
+}
+
+/** Ram approach and short-lived visual state owned by the existing combat actor. */
+export interface CombatRamState {
+  ramApproach?: RamApproachState;
+  ramImpactAt?: number;
+  ramShieldImpacts?: ShieldImpactEffect[];
 }

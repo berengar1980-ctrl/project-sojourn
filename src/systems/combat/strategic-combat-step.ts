@@ -260,6 +260,9 @@ export function tickStrategicCombat(
   for (const side of sides) {
     const ship = runtimeCombatant(runtime, side);
     ship.shieldImpacts = advanceShieldImpacts(ship.shieldImpacts, dt);
+    if (ship.ramShieldImpacts) {
+      ship.ramShieldImpacts = advanceShieldImpacts(ship.ramShieldImpacts, dt);
+    }
   }
   advanceRuntimeBeams(runtime, dt);
   for (const side of sides) {

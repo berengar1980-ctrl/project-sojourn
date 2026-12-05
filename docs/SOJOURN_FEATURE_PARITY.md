@@ -2608,3 +2608,13 @@ bisherigen Assetpfaden und IDs. Katalogabmessungen, Pivot, Schildzentrum
 und Hardpoint-Positionen sind an die neuen Leinwände angepasst. Waffen-
 Slot-IDs, Kompatibilität, Rollen, Schiffswerte und Schild-HP bleiben
 unverändert. Die visuelle Feinabstimmung im Editor steht aus.
+
+## Review-Log (2026-12-05): Schildreaktion und Schiffskontakt
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Die
+gemeinsame Schilddarstellung skaliert Leuchtfläche, Randbogen und Blitze
+mit Trefferstärke und Schiffsgeometrie. Die native Schiffskollision löst
+für beide aktiven Schilde eine visuelle Reaktion aus, auch bei schnellen
+Flottenkontakten außerhalb des aktiven Duells. Kampfschaden, Impuls,
+Waffenwerte und Kollisionsregeln bleiben unverändert. Die visuelle
+Abnahme im Spiel steht aus.

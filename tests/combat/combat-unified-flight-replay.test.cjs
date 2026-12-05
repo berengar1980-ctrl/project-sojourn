@@ -75,7 +75,11 @@ function replayDigest(label, first, second) {
       const state = battle.tick(0.08);
       // Keep the historical physics digest independent of ship-local VFX metadata.
       hash.update(
-        JSON.stringify(state, (key, value) => (key === 'targetLocal' ? undefined : value))
+        JSON.stringify(state, (key, value) => {
+          if (key === 'targetLocal') return undefined;
+          if (key === 'shieldImpacts') return value.filter((impact) => impact.source !== 'ship');
+          return value;
+        })
       );
       if (state.winner) break;
     }

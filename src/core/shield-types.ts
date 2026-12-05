@@ -1,6 +1,6 @@
 import type { WorldPoint } from './world-types';
 
-export type ShieldDamageSource = 'asteroid' | 'laser' | 'missile';
+export type ShieldDamageSource = 'asteroid' | 'laser' | 'missile' | 'ship';
 
 export interface ShieldState {
   readonly maxHp: number;

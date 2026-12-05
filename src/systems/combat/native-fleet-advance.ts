@@ -137,7 +137,7 @@ function fleetContacts(frame: NativeFleetFrame, escaped: ReadonlySet<string>): F
       // bystander correction first would swallow that pair's ram impact.
       const active = activePairs.has(pairKey(ship.setup.id, bystanderId));
       if (!active && other.hullHp > 0 && !escaped.has(bystanderId)) {
-        const resolved = resolveCombatantCollision(ship, other, claimHullContact);
+        const resolved = resolveCombatantCollision(ship, other, claimHullContact, undefined, true);
         if (resolved && !local && world) recordForeignContact(world);
       }
       return true;
