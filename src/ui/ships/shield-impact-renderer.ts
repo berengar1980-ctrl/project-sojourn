@@ -114,7 +114,14 @@ export class ShieldImpactRenderer {
     fade: number
   ): void {
     const coreRadius = Math.min(radius * 0.45, 0.06 + strength * 0.19);
-    const gradient = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, coreRadius);
+    const gradient = context.createRadialGradient(
+      point.x,
+      point.y,
+      0,
+      point.x,
+      point.y,
+      coreRadius
+    );
     gradient.addColorStop(0, `rgba(250, 255, 255, ${fade * (0.65 + strength * 0.35)})`);
     gradient.addColorStop(0.4, `rgba(174, 237, 255, ${fade * 0.62})`);
     gradient.addColorStop(1, 'rgba(68, 151, 255, 0)');
