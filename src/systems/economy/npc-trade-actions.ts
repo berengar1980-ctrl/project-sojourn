@@ -19,7 +19,7 @@ import type { EconomyMarketService } from './market-service';
 
 import { findNpcResourceSideTrade, type EconomyPoint } from './npc-resource-side-trade';
 
-import { quantity, cargoFreeFor, cargoFree, npcCargoUsed } from './npc-cargo';
+import { quantity, cargoFreeFor, npcCargoUsed } from './npc-cargo';
 import { npcNeedsSafeReturn } from '../npcs/npc-operating-policy';
 
 import { observeNpcMarket, npcKnownMarketViews } from './npc-market-knowledge';
@@ -147,7 +147,12 @@ function tradeCandidates(
     const risk = illegal ? Math.ceil(buy.price * 0.12) : 0;
     const margin = npcNetSaleUnitPrice(npc, sell.price) - buy.price - risk;
     if (margin <= 0) continue;
-    candidates.push({ resourceId: resource.id, stock: quantity(buy.stock), price: buy.price, margin });
+    candidates.push({
+      resourceId: resource.id,
+      stock: quantity(buy.stock),
+      price: buy.price,
+      margin,
+    });
   }
   return candidates.sort((a, b) => b.margin - a.margin || a.resourceId.localeCompare(b.resourceId));
 }

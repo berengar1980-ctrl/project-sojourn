@@ -87,7 +87,15 @@ function completeMixedLoading(
   const profitable = pending.saleResourceId || plan.profit > (quote?.fuelExpense ?? 0);
   if (funded && profitable) {
     for (const lot of plan.lots) {
-      const moved = buyFromMarket(npc, markets, npc.locationId, lot.resourceId, lot.quantity, day, capacity);
+      const moved = buyFromMarket(
+        npc,
+        markets,
+        npc.locationId,
+        lot.resourceId,
+        lot.quantity,
+        day,
+        capacity
+      );
       if (moved > 0 && !delivered.includes(lot.resourceId)) delivered.push(lot.resourceId);
     }
   }
@@ -189,6 +197,7 @@ function completeUnloading(
   const price = markets.getEntry(npc.locationId, resourceId)?.price ?? 0;
   const moved = sellToMarket(npc, markets, npc.locationId, resourceId, day, requested);
   if (moved > 0) options.onSale?.(npc, resourceId, moved, moved * npcNetSaleUnitPrice(npc, price));
+  else delete autonomy.delivery;
   if (
     npc.sideTradePlan &&
     npc.sideTradePlan.resourceId === resourceId &&
