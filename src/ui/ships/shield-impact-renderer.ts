@@ -187,7 +187,8 @@ export class ShieldImpactRenderer {
     context.save();
     context.strokeStyle = `rgba(226, 249, 255, ${fade * (0.35 + profile.strength * 0.6)})`;
     const thinLine = 0.28 + impact.strength * 0.38;
-    context.lineWidth = Math.min(0.07, Math.max(pixel * thinLine, 0.008 + profile.strength * 0.016));
+    const scaledLine = Math.max(pixel * thinLine, 0.008 + profile.strength * 0.016);
+    context.lineWidth = Math.min(0.07, scaledLine);
     context.shadowColor = '#9fe8ff';
     context.shadowBlur = 1 + profile.strength * 5;
 
