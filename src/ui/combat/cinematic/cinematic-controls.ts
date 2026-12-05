@@ -1,0 +1,80 @@
+import type { CinematicSettings } from './cinematic-director';
+
+export interface CinematicControls {
+  readonly element: HTMLElement;
+  update(ships: readonly { id: string; name: string }[]): void;
+}
+
+export function createCinematicControls(
+  doc: Document,
+  change: (settings: CinematicSettings) => void
+): CinematicControls {
+  const element = doc.createElement('div');
+  element.className = 'sojourn-cinematic-controls';
+  element.style.cssText =
+    'position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:41;' +
+    'display:none;align-items:center;gap:8px;color:#c7d4da;font:11px monospace;';
+  const target = doc.createElement('select');
+  target.setAttribute('aria-label', 'Kameraziel');
+  const frequency = doc.createElement('select');
+  frequency.setAttribute('aria-label', 'Häufigkeit Kamerawechsel');
+  for (const [value, name] of [
+    ['3', 'SCHNELL'],
+    ['5.5', 'NORMAL'],
+    ['10', 'LANGSAM'],
+  ]) {
+    const option = doc.createElement('option');
+    option.value = value ?? '';
+    option.textContent = name ?? '';
+    frequency.append(option);
+  }
+  frequency.value = '5.5';
+  const rotation = doc.createElement('input');
+  rotation.type = 'checkbox';
+  rotation.checked = true;
+  const label = doc.createElement('label');
+  label.append(rotation, doc.createTextNode('DREHUNG'));
+  const emit = (): void =>
+    change({
+      interval: Number(frequency.value),
+      rotation: rotation.checked,
+      shipId: target.value || null,
+    });
+  for (const control of [target, frequency, rotation]) control.addEventListener('change', emit);
+  element.append(target, frequency, label);
+  let signature: string | null = null;
+  return {
+    element,
+    update(ships) {
+      const next = JSON.stringify(ships);
+      if (next === signature) return;
+      signature = next;
+      const selected = target.value;
+      target.replaceChildren();
+      for (const ship of [{ id: '', name: 'AUTOMATISCHE REGIE' }, ...ships]) {
+        const option = doc.createElement('option');
+        option.value = ship.id;
+        option.textContent = ship.name;
+        target.append(option);
+      }
+      target.value = ships.some((ship) => ship.id === selected) ? selected : '';
+      if (target.value !== selected) emit();
+    },
+  };
+}
+
+/** A small canvas-only roll; tactical projection and hit testing remain unmodified. */
+export function applyCinematicRotation(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  angle: number
+): void {
+  if (Math.abs(angle) < 0.0001) return;
+  context.translate(width / 2, height / 2);
+  const aspect = Math.max(width / height, height / width);
+  const overscan = Math.abs(Math.cos(angle)) + aspect * Math.abs(Math.sin(angle));
+  context.scale(overscan, overscan);
+  context.rotate(angle);
+  context.translate(-width / 2, -height / 2);
+}

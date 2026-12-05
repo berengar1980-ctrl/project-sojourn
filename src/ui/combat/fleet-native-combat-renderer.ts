@@ -64,6 +64,8 @@ import {
   drawVisibleCombatProjectiles,
 } from './fleet-native-combat-weapon-visibility';
 import { CinematicDirector } from './cinematic/cinematic-director';
+import { applyCinematicRotation } from './cinematic/cinematic-controls';
+import { collectShips, living } from './cinematic/cinematic-events';
 import {
   createCinematicOverlay,
   paintCinematicBars,
@@ -195,14 +197,29 @@ export class FleetNativeCombatRenderer {
       this.visibleImpacts
     );
     this.model = model;
-    if (this.active)
-      this.cinematicOverlay ??= createCinematicOverlay(this.canvas, () => this.toggleCinematic());
+    this.updateCinematicControls();
     this.draw();
+  }
+  private updateCinematicControls(): void {
+    if (!this.active) return;
+    this.cinematicOverlay ??= createCinematicOverlay(
+      this.canvas,
+      () => this.toggleCinematic(),
+      (settings) => this.cinematic.configure(settings)
+    );
+    if (!this.cinematic.active) return;
+    const ships = collectShips([this.model, ...this.parallelDuels]);
+    this.cinematicOverlay?.updateShips(
+      [...ships.values()]
+        .filter((ship) => living(ship, this.hiddenShipIds))
+        .map(({ id, name }) => ({ id, name }))
+    );
   }
   private toggleCinematic(): void {
     if (this.cinematic.active) this.cinematic.stop(this.camera);
     else this.cinematic.start(this.camera, performance.now() / 1000);
     this.cinematicOverlay?.setActive(this.cinematic.active);
+    this.updateCinematicControls();
     this.draw();
   }
   resize(): void {
@@ -271,6 +288,7 @@ export class FleetNativeCombatRenderer {
       timeSeconds
     );
   }
+  // eslint-disable-next-line max-lines-per-function -- all native scene layers share one canvas pass.
   private draw(): void {
     if (!this.active) return;
     this.paintedShips.clear();
@@ -286,12 +304,15 @@ export class FleetNativeCombatRenderer {
         this.hiddenShipIds,
         width,
         height,
-        timeSeconds
+        timeSeconds,
+        (shipId) => getShipDefinition(shipId)?.nominalLengthMeters ?? 60
       );
     this.context.clearRect(0, 0, width, height);
     const shake = ramCameraImpulse(this.model.attacker, this.model.defender, visualElapsed);
     this.context.save();
     this.context.translate(shake.x, shake.y);
+    if (this.cinematic.active)
+      applyCinematicRotation(this.context, width, height, this.cinematic.angle);
     if (this.drawField) {
       this.drawField(width, height, timeSeconds);
       drawFleetFieldWrecks(

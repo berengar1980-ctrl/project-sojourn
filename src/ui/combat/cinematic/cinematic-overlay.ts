@@ -1,5 +1,9 @@
+import { createCinematicControls } from './cinematic-controls';
+import type { CinematicSettings } from './cinematic-director';
+
 export interface CinematicOverlay {
   setActive(active: boolean): void;
+  updateShips(ships: readonly { id: string; name: string }[]): void;
   dispose(): void;
 }
 
@@ -12,7 +16,8 @@ function installControls(doc: Document): void {
   installedDocuments.add(doc);
   const style = doc.createElement('style');
   style.textContent = `
-    .${ACTIVE} > :not(canvas):not(.${TOGGLE}) { display: none !important; }
+    .${ACTIVE} > :not(canvas):not(.${TOGGLE}):not(.sojourn-cinematic-controls) { display: none !important; }
+    .${ACTIVE} > .sojourn-cinematic-controls { display: flex !important; }
     .${TOGGLE} {
       position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 40;
       cursor: pointer; border: 1px solid #607c89; background: #101c24;
@@ -46,7 +51,8 @@ function installControls(doc: Document): void {
 /** Owns only the temporary viewport UI; never changes stored display preferences. */
 export function createCinematicOverlay(
   canvas: HTMLCanvasElement,
-  toggle: () => void
+  toggle: () => void,
+  configure: (settings: CinematicSettings) => void
 ): CinematicOverlay | null {
   const parent = canvas.parentElement;
   if (!parent || !canvas.isConnected || typeof document === 'undefined') return null;
@@ -62,7 +68,8 @@ export function createCinematicOverlay(
     if (!active && parent.querySelector('[role="dialog"]:not([hidden])')) return;
     toggle();
   });
-  parent.append(button);
+  const controls = createCinematicControls(doc, configure);
+  parent.append(button, controls.element);
 
   let active = false;
   const blockedEvents = [
@@ -91,10 +98,12 @@ export function createCinematicOverlay(
   };
   return {
     setActive,
+    updateShips: controls.update,
     dispose() {
       setActive(false);
       for (const type of blockedEvents) canvas.removeEventListener(type, blockInput, true);
       button.remove();
+      controls.element.remove();
     },
   };
 }
