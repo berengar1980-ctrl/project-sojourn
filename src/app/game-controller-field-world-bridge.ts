@@ -431,6 +431,7 @@ export function advanceControllerFieldWorld(
         activeCombat.attacker.position,
         activeCombat.attacker.headingRadians,
         activeCombat.attacker.velocity,
+        activeCombat.attacker,
         activeCombat.attacker
       );
     }

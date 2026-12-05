@@ -266,7 +266,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
 
   tickCombatEnvironment(deltaSeconds: number): LocalSpaceSnapshot {
     const clamped = boundedSimulationStep(deltaSeconds, LOCAL_PHYSICS_STEP_SECONDS);
-    this.shipSystems.advance(clamped);
+    this.shipSystems.advance(clamped, true);
     this.scanClock.advanceLong(clamped);
     this.miningResources.advanceChunks(this.instance.ship, clamped);
     return this.getSnapshot();

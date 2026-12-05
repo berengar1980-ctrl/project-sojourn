@@ -1,5 +1,15 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Schildregeneration außerhalb aktiver Gefechte (PR #438)
+
+Keine Speicheränderung. Der native Kampfzustand bleibt die Autorität für
+Schild-HP während eines Gefechts. Die lokalen Schiffssysteme unterdrücken
+Regeneration bei aktiver Kampfautorität; Schildtreffereffekte altern weiter.
+Der bestehende Rückkehradapter übernimmt den aktuellen Schildzustand.
+Die bisherige Regenerationsrate und Ingenieurboni bleiben unverändert.
+Der Kampfstatus wird aus den vorhandenen Laufzeitdiensten abgeleitet;
+kein zusätzlicher Checkpoint, keine neue Speicherkennung oder Version.
+
 ## Spielerschiffkatalog (PR #423)
 
 Die experimentelle gemeinsame Zoomgrenze und Beleuchtungsauflösung sind

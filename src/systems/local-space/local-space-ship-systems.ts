@@ -31,7 +31,8 @@ export interface LocalSpaceShipSystems {
   readonly sensorModifier: number;
   readonly sensorCrewSkill: number;
   snapshot(): ShipSystemsSnapshot;
-  advance(deltaSeconds: number): void;
+  /** Combat locks regeneration, but existing shield impact visuals still age. */
+  advance(deltaSeconds: number, combatActive?: boolean): void;
   syncCombatCondition(shieldHp: number, hullHp: number): void;
   damageHullFraction(fraction: number): number;
   applyCollision(collision: ShieldCollisionImpact): void;
@@ -82,9 +83,10 @@ export function createLocalSpaceShipSystems(
       };
     },
 
-    advance(deltaSeconds) {
+    advance(deltaSeconds, combatActive = false) {
       const delta = Math.max(0, deltaSeconds);
       shieldImpacts = advanceShieldImpacts(shieldImpacts, delta);
+      if (combatActive) return;
       const blockedBeforeAdvance = shieldRegenBlockedSeconds;
       shieldRegenBlockedSeconds = Math.max(0, blockedBeforeAdvance - delta);
       const regenSeconds = Math.max(0, delta - blockedBeforeAdvance);
