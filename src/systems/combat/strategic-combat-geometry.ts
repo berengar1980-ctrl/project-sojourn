@@ -1,3 +1,4 @@
+import { copyHullScars } from '../../core/hull-scars';
 import { COMBAT_MAP_WIDTH, COMBAT_MAP_HEIGHT } from '../../core/combat-map-dimensions';
 import { createWeaponTelemetry } from './combat-weapon-telemetry';
 import { weaponCycleSeconds } from './combat-weapon-fire-control';
@@ -130,7 +131,7 @@ export function snapshot(combatant: MutableCombatant): StrategicCombatantSnapsho
     hullScars:
       combatant.hullHp >= combatant.hullMaxHp
         ? []
-        : (combatant.hullScars ?? []).map((scar) => ({ ...scar, local: { ...scar.local } })),
+        : copyHullScars(combatant.hullScars),
     hullMaxHp: combatant.hullMaxHp,
     subsystems: { ...combatant.subsystems },
     position: { ...combatant.position },
@@ -189,6 +190,6 @@ export function weaponKind(
 
 function initialHullScars(setup: StrategicCombatantSetup): Pick<MutableCombatant, 'hullScars'> {
   return setup.hullScars?.length
-    ? { hullScars: setup.hullScars.map((scar) => ({ ...scar, local: { ...scar.local } })) }
+    ? { hullScars: copyHullScars(setup.hullScars) }
     : {};
 }

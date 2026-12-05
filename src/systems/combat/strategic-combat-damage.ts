@@ -177,7 +177,8 @@ export function applyDamage(
     addHullScar(
       target,
       hullContact ?? weaponVisualContact(sourcePosition, target.position, target, null),
-      damage
+      damage,
+      source === 'laser' || source === 'missile' ? sourcePosition : undefined
     );
   }
   return {
