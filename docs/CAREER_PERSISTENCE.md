@@ -1,5 +1,18 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Ortsgebundene Hüllenschäden (PR #437)
+
+Hüllenschadensmarken sind optionale JSON-Daten in der bestehenden
+Schiffsbetriebsautorität und in aktiven Combat-Actors. Der bestehende
+Career-Schiffscheckpoint übernimmt die Marken pro Schiffs-ID; ältere
+Datensätze ohne Marken bleiben gültig. Positionen liegen in Schiffsachsen.
+Reparaturen reduzieren beziehungsweise entfernen die Marken. Lokale
+Mining-, Patrol- und Salvage-Systeme übernehmen die gespeicherten Marken
+und melden Hüllenschäden zurück. Feuer-, Rauch- und Trümmerpartikel sind
+rein transient und werden aus den Marken neu abgeleitet. Dauerhafte
+NPC-Marken über getrennte Gefechte hinweg sind nicht Bestandteil dieses
+Adapters. Keine neue Checkpoint-Version oder zusätzliche State-Autorität.
+
 ## Spielerschiffkatalog (PR #423)
 
 Die experimentelle gemeinsame Zoomgrenze und Beleuchtungsauflösung sind

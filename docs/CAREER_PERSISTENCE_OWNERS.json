@@ -33,6 +33,10 @@
       "mode": "derived",
       "reason": "Pure deterministic selection of safe initial PvP positions among existing bodies; no persistent gameplay state."
     },
+    "src/systems/combat/combat-hull-scars.ts": {
+      "mode": "derived",
+      "reason": "Stateless mutation helper for hull marks owned by the existing combat actor and ship operating checkpoint; no independent state."
+    },
     "src/systems/combat/combat-maneuver-state.ts": {
       "mode": "derived",
       "reason": "Resets existing combat actor strategy, approach and route fields; owns no state or new checkpoint."
