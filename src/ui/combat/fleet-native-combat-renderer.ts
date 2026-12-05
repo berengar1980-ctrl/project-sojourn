@@ -26,19 +26,18 @@ import type {
   AutocannonVisualBurst,
   VisibleCombatImpact,
 } from './strategic-combat-renderer-types';
-import { drawCombatPlayerMarker } from './combat-ship-detail-renderer';
+import { drawCombatPlayerMarker, drawCombatShipBody } from './combat-ship-detail-renderer';
 import type { FleetDisplayPreferences } from './fleet-display-menu';
 import { FleetEngagementMarkerPainter } from './fleet-engagement-markers';
 import type {
   ParallelNativeDuelSnapshot,
   NativeFleetEngagement,
 } from '../../systems/combat/parallel-native-duels';
-import { drawCombatRamEffect, ramCameraImpulse } from './combat-ram-effect-renderer';
+import { ramCameraImpulse } from './combat-ram-effect-renderer';
 import { CombatEffectClock, combatEffectSource } from './combat-effect-clock';
 import { drawCombatImpactBatch } from './combat-impact-visual-batch';
 import { CombatCamera, type CombatCameraPose } from './combat-camera';
 import { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
-import { drawCombatShipBody } from './combat-ship-detail-renderer';
 import { drawCombatEscapeGate } from './combat-escape-gate-renderer';
 import { drawCombatBeamVisual } from './combat-beam-visual';
 import { clamp01 } from './strategic-combat-renderer-math';
@@ -63,16 +62,7 @@ import {
   drawVisibleCombatBeams,
   drawVisibleCombatProjectiles,
 } from './fleet-native-combat-weapon-visibility';
-import { CinematicDirector } from './cinematic/cinematic-director';
-import { CinematicReplay } from './cinematic/cinematic-replay';
-import { applyCinematicRotation } from './cinematic/cinematic-controls';
-import { collectShips, living } from './cinematic/cinematic-events';
-import {
-  createCinematicOverlay,
-  paintCinematicBars,
-  type CinematicOverlay,
-} from './cinematic/cinematic-overlay';
-
+import { CinematicSession } from './cinematic/cinematic-session';
 export class FleetNativeCombatRenderer {
   private readonly context: CanvasRenderingContext2D;
   private readonly spaceBodies: ProceduralSpaceBodyRenderer;
@@ -95,9 +85,8 @@ export class FleetNativeCombatRenderer {
   private readonly seenImpacts = new Map<string, number>();
   private readonly visibleImpacts = new Map<string, VisibleCombatImpact[]>();
   private effectClock = new CombatEffectClock();
-  private readonly cinematic = new CinematicDirector();
-  private readonly cinematicReplay = new CinematicReplay();
-  private cinematicOverlay: CinematicOverlay | null = null;
+  private readonly cinematic: CinematicSession;
+  private markedPlayerId: string | null = null;
   constructor(
     private readonly canvas: HTMLCanvasElement,
     model: StrategicCombatSnapshot,
@@ -116,14 +105,13 @@ export class FleetNativeCombatRenderer {
     this.spaceBodies = new ProceduralSpaceBodyRenderer(context);
     this.asteroidBackdrop = new CombatAsteroidBackdrop(context, model.arena);
     this.model = model;
+    this.cinematic = new CinematicSession(canvas, this.camera, () => this.draw());
     this.resize();
   }
   /** Retain sprite and camera resources, but reset transient effects for a new fight. */
   beginEncounter(model: StrategicCombatSnapshot): void {
     this.active = true;
-    this.cinematic.stop(this.camera);
-    this.cinematicReplay.reset();
-    this.cinematicOverlay?.setActive(false);
+    this.cinematic.reset();
     this.model = model;
     this.parallelDuels = [];
     this.hiddenShipIds = new Set();
@@ -140,10 +128,7 @@ export class FleetNativeCombatRenderer {
   /** Pause native drawing while the normal mining/salvage scene owns the canvas. */
   suspend(): void {
     this.active = false;
-    this.cinematic.stop(this.camera);
-    this.cinematicReplay.reset();
-    this.cinematicOverlay?.dispose();
-    this.cinematicOverlay = null;
+    this.cinematic.reset();
   }
   updateEncounter(
     model: StrategicCombatSnapshot,
@@ -201,33 +186,7 @@ export class FleetNativeCombatRenderer {
       this.visibleImpacts
     );
     this.model = model;
-    this.updateCinematicControls();
-    this.draw();
-  }
-  private updateCinematicControls(): void {
-    if (!this.active) return;
-    this.cinematicOverlay ??= createCinematicOverlay(
-      this.canvas,
-      () => this.toggleCinematic(),
-      (settings) => {
-        this.cinematic.configure(settings);
-        this.cinematicReplay.reset(this.cinematic.highlight);
-      }
-    );
-    if (!this.cinematic.active) return;
-    const ships = collectShips([this.model, ...this.parallelDuels]);
-    this.cinematicOverlay?.updateShips(
-      [...ships.values()]
-        .filter((ship) => living(ship, this.hiddenShipIds))
-        .map(({ id, name }) => ({ id, name }))
-    );
-  }
-  private toggleCinematic(): void {
-    if (this.cinematic.active) this.cinematic.stop(this.camera);
-    else this.cinematic.start(this.camera, performance.now() / 1000);
-    this.cinematicReplay.reset();
-    this.cinematicOverlay?.setActive(this.cinematic.active);
-    this.updateCinematicControls();
+    if (this.active) this.cinematic.sync(visibleDuels, this.hiddenShipIds);
     this.draw();
   }
   resize(): void {
@@ -277,7 +236,6 @@ export class FleetNativeCombatRenderer {
   ): ShipScreenGeometry {
     return this.sprites.geometry(combatant, width, height, this.camera, this.model.arena);
   }
-
   private drawArena(width: number, height: number, timeSeconds: number): void {
     drawCombatBackground(
       this.context,
@@ -304,13 +262,13 @@ export class FleetNativeCombatRenderer {
     const height = rect.height;
     const timeSeconds = performance.now() / 1000;
     const visualElapsed = this.effectClock.elapsed(timeSeconds);
-    this.updateCinematicCamera(width, height, timeSeconds);
+    this.cinematic.frame(width, height, timeSeconds);
+    this.fleetMarkers.setCinematic(this.cinematic.active);
     this.context.clearRect(0, 0, width, height);
     const shake = ramCameraImpulse(this.model.attacker, this.model.defender, visualElapsed);
     this.context.save();
     this.context.translate(shake.x, shake.y);
-    if (this.cinematic.active)
-      applyCinematicRotation(this.context, width, height, this.cinematic.angle);
+    this.cinematic.rotate(this.context, width, height);
     if (this.drawField) {
       this.drawField(width, height, timeSeconds);
       drawFleetFieldWrecks(
@@ -329,10 +287,9 @@ export class FleetNativeCombatRenderer {
       (point) => this.screen(point, width, height),
       timeSeconds
     );
-    if (!this.cinematic.active) {
+    if (!this.cinematic.active)
       drawCombatEscapeGate(this.context, this.screen(this.model.exitPoint, width, height));
-      this.fleetMarkers.drawLines(this.context, (ship) => this.shipGeometry(ship, width, height));
-    }
+    this.fleetMarkers.drawLines(this.context, (ship) => this.shipGeometry(ship, width, height));
     this.drawMines(width, height, timeSeconds);
     drawVisibleCombatProjectiles(this.model, false, (shot) =>
       this.drawProjectile(shot, width, height)
@@ -381,35 +338,10 @@ export class FleetNativeCombatRenderer {
       width,
       height
     );
-    if (!this.cinematic.active)
-      this.fleetMarkers.drawBadges(this.context, (ship) => this.shipGeometry(ship, width, height));
+    this.fleetMarkers.drawBadges(this.context, (ship) => this.shipGeometry(ship, width, height));
     this.drawCareerActors?.(this.camera.pose(), width, height, timeSeconds);
     this.context.restore();
-    if (this.cinematic.active) this.drawCinematicFinish(width, height, timeSeconds);
-  }
-  private updateCinematicCamera(width: number, height: number, now: number): void {
-    if (!this.cinematic.active) return;
-    this.cinematic.update(
-      this.camera,
-      [this.model, ...this.parallelDuels],
-      this.hiddenShipIds,
-      width,
-      height,
-      now,
-      (shipId) => getShipDefinition(shipId)?.nominalLengthMeters ?? 60
-    );
-  }
-  private drawCinematicFinish(width: number, height: number, now: number): void {
-    paintCinematicBars(this.context, width, height);
-    if (!this.cinematic.replayEnabled) return;
-    this.cinematicReplay.draw(
-      this.canvas,
-      this.context,
-      width,
-      height,
-      now,
-      this.cinematic.highlight
-    );
+    this.cinematic.finish(this.context, width, height, timeSeconds);
   }
   private drawAdditionalDuels(
     width: number,
@@ -479,8 +411,6 @@ export class FleetNativeCombatRenderer {
       timeSeconds
     );
   }
-  private markedPlayerId: string | null = null;
-
   private drawShip(
     combatant: StrategicCombatSnapshot['attacker'],
     width: number,
@@ -559,17 +489,7 @@ export class FleetNativeCombatRenderer {
       );
       this.shieldImpacts.draw(this.context, combatant.shieldImpacts, hardpoints, geometry);
     }
-    if (this.cinematic.active) {
-      drawCombatRamEffect(this.context, combatant, geometry, visualElapsed);
-    } else {
-      this.fleetMarkers.paintAnnotations(
-        this.context,
-        combatant,
-        geometry,
-        hullRatio,
-        visualElapsed
-      );
-    }
+    this.fleetMarkers.paintAnnotations(this.context, combatant, geometry, hullRatio, visualElapsed);
     if (!this.cinematic.active && combatant.id === this.markedPlayerId && hullRatio > 0) {
       drawCombatPlayerMarker(this.context, geometry);
     }

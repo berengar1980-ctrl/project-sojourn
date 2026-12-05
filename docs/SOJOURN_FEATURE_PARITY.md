@@ -1,5 +1,17 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-05): Cinematic View (PR #439)
+
+**keine Statusänderung** der 241 Voidbound-Feature-IDs. Sojourn ergänzt
+den gemeinsamen nativen Kampf-Renderer um einen optionalen Kinomodus
+mit automatischer Ereignisregie, manueller Schiffsverfolgung, Drehung,
+einstellbaren Wechselintervallen und einem flüchtigen Zeitlupen-Replay.
+Die ursprüngliche taktische Kamera und HUD-Einstellungen werden beim
+Verlassen wiederhergestellt. Kampfphysik, Waffen, Ausrüstung, Navigation
+und Career-Speicherzustand bleiben unverändert. Die visuellen Drohnen-
+und Architekturregressionen bleiben unverändert verbindlich. Die
+visuelle Abnahme im Browser steht noch aus.
+
 ## Review-Log (2026-12-05): Schildregeneration im Gefecht
 
 **keine Statusänderung** der 241 Voidbound-Feature-IDs. Native Duelle und Flottenkämpfe laden Schilde nicht auf; die lokalen Career-Schiffssysteme sperren Regeneration während der Kampfautorität. Freiflug behält die bisherige Regenerationsrate, Ingenieurboni und Kollisionssperren. Regressionstests für Duell, Flotte und Freiflug ergänzen den Review.
