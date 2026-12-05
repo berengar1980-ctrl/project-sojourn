@@ -14,17 +14,24 @@ function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
-function irregularity(seed: number, index: number): number {
-  const first = Math.sin(seed * 1.713 + index * 2.417);
-  const second = Math.sin(seed * 0.731 + index * 5.113);
-  return first * 0.11 + second * 0.055;
+/** Shared visual scale. A radius of two spans the entire unit shield from its rim. */
+export function shieldFlashProfile(impact: Pick<ShieldImpactEffect, 'source' | 'strength'>) {
+  const strength = clamp01(impact.strength);
+  const collision = impact.source === 'ship';
+  return {
+    radius: collision ? 0.3 + 2.05 * strength : 0.22 + 1.38 * strength ** 1.4,
+    arc: Math.PI * (collision ? 0.08 + 0.86 * strength : 0.06 + 0.48 * strength ** 1.2),
+    alpha: 0.16 + 0.54 * strength,
+    branches: Math.round(2 + (collision ? 14 : 9) * strength),
+    flash: collision ? strength ** 2 : 0,
+    strength,
+  };
 }
 
-function surfacePoint(impact: ShieldImpactEffect, shield: ShieldEllipse): ScreenPoint {
-  return {
-    x: impact.surfaceAnchor.x * shield.radiusX,
-    y: impact.surfaceAnchor.y * shield.radiusY,
-  };
+function irregularity(seed: number, index: number): number {
+  return (
+    Math.sin(seed * 1.713 + index * 2.417) * 0.075 + Math.sin(seed * 0.731 + index * 5.113) * 0.035
+  );
 }
 
 export class ShieldImpactRenderer {
@@ -36,11 +43,11 @@ export class ShieldImpactRenderer {
   ): void {
     if (impacts.length === 0) return;
     const shield = projectShieldGeometry(hardpoints.shield, hardpoints, geometry);
-
+    if (shield.radiusX <= 0 || shield.radiusY <= 0) return;
     for (const impact of impacts) {
-      const progress = clamp01(impact.ageSeconds / impact.lifetimeSeconds);
-      const point = surfacePoint(impact, shield);
-      this.drawSurfaceImpact(context, shield, impact, point, progress);
+      const progress = clamp01(impact.ageSeconds / Math.max(0.001, impact.lifetimeSeconds));
+      if (progress >= 1) continue;
+      this.drawSurfaceImpact(context, shield, impact, progress);
     }
   }
 
@@ -48,162 +55,120 @@ export class ShieldImpactRenderer {
     context: CanvasRenderingContext2D,
     shield: ShieldEllipse,
     impact: ShieldImpactEffect,
-    point: ScreenPoint,
     progress: number
   ): void {
+    const profile = shieldFlashProfile(impact);
+    const angle = Math.atan2(impact.surfaceAnchor.y, impact.surfaceAnchor.x);
+    const point = { x: Math.cos(angle), y: Math.sin(angle) };
+    const fade = (1 - progress) ** 1.65;
+    const growth = 1 - (1 - clamp01(progress / 0.38)) ** 2.5;
+    const radius = profile.radius * (0.58 + 0.42 * growth);
+    const arc = profile.arc * (0.68 + 0.32 * growth);
+    const minimumRadius = Math.min(shield.radiusX, shield.radiusY);
+    const pixel = 1 / Math.max(1, minimumRadius);
+
+    context.save();
+    context.translate(shield.center.x, shield.center.y);
+    context.rotate(shield.angle);
+    context.scale(shield.radiusX, shield.radiusY);
+    context.beginPath();
+    context.arc(0, 0, 1, 0, Math.PI * 2);
+    context.clip();
+
+    // Strong collisions excite the whole surface, not just the contact spot.
+    if (profile.flash > 0) {
+      context.fillStyle = `rgba(99, 202, 255, ${profile.flash * fade * 0.34})`;
+      context.fillRect(-1, -1, 2, 2);
+    }
+    const gradient = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius);
+    gradient.addColorStop(0, `rgba(225, 251, 255, ${profile.alpha * fade})`);
+    gradient.addColorStop(0.34, `rgba(122, 220, 255, ${profile.alpha * fade * 0.84})`);
+    gradient.addColorStop(0.78, `rgba(57, 153, 255, ${profile.alpha * fade * 0.38})`);
+    gradient.addColorStop(1, 'rgba(55, 135, 255, 0)');
+    context.fillStyle = gradient;
+    context.fillRect(-1, -1, 2, 2);
+
+    this.drawLightning(context, impact, point, angle, radius, arc, pixel, progress);
+    this.drawCore(context, point, profile.strength, radius, fade);
+    context.restore();
+
+    // Draw the excited section of the rim outside the clipped surface pass.
     context.save();
     context.translate(shield.center.x, shield.center.y);
     context.rotate(shield.angle);
     context.beginPath();
-    context.ellipse(0, 0, shield.radiusX, shield.radiusY, 0, 0, Math.PI * 2);
-    context.clip();
-
-    this.drawEnergyPatch(context, shield, point, impact, progress);
-    this.drawLightning(context, shield, point, impact, progress);
-    this.drawCore(context, point, impact, progress);
-
+    context.ellipse(0, 0, shield.radiusX, shield.radiusY, 0, angle - arc, angle + arc);
+    context.strokeStyle = `rgba(164, 232, 255, ${fade * (0.35 + profile.strength * 0.6)})`;
+    context.lineWidth = Math.max(0.5, minimumRadius * (0.012 + profile.strength * 0.025));
+    context.shadowColor = '#7bd5ff';
+    context.shadowBlur = Math.min(20, minimumRadius * 0.22 * profile.strength);
+    context.stroke();
     context.restore();
-  }
-
-  private drawEnergyPatch(
-    context: CanvasRenderingContext2D,
-    shield: ShieldEllipse,
-    point: ScreenPoint,
-    impact: ShieldImpactEffect,
-    progress: number
-  ): void {
-    const growth = clamp01(progress / 0.58);
-    const decay = clamp01((progress - 0.52) / 0.48);
-    const maximumRadius =
-      Math.min(shield.radiusX, shield.radiusY) * (0.62 + impact.strength * 0.42);
-    const radius = maximumRadius * (0.16 + 0.84 * (1 - Math.pow(1 - growth, 2.1)));
-    const alpha = 0.2 + impact.strength * 0.34;
-
-    context.save();
-    this.traceIrregularPatch(context, point, radius, impact.id);
-    context.clip();
-
-    const gradient = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius);
-    if (decay <= 0) {
-      gradient.addColorStop(0, `rgba(194, 241, 255, ${alpha * 1.25})`);
-      gradient.addColorStop(0.42, `rgba(96, 198, 255, ${alpha})`);
-      gradient.addColorStop(0.82, `rgba(70, 158, 255, ${alpha * 0.48})`);
-      gradient.addColorStop(1, 'rgba(55, 135, 255, 0)');
-    } else {
-      const clearRadius = Math.min(0.82, decay * 0.82);
-      const liveStart = Math.min(0.9, clearRadius + 0.09);
-      gradient.addColorStop(0, 'rgba(90, 190, 255, 0)');
-      gradient.addColorStop(clearRadius, 'rgba(90, 190, 255, 0)');
-      gradient.addColorStop(liveStart, `rgba(111, 213, 255, ${alpha * (1 - decay * 0.35)})`);
-      gradient.addColorStop(1, 'rgba(55, 135, 255, 0)');
-    }
-
-    context.fillStyle = gradient;
-    context.shadowColor = 'rgba(99, 201, 255, .55)';
-    context.shadowBlur = 4 + impact.strength * 5;
-    context.fillRect(point.x - radius, point.y - radius, radius * 2, radius * 2);
-    context.restore();
-  }
-
-  private traceIrregularPatch(
-    context: CanvasRenderingContext2D,
-    point: ScreenPoint,
-    radius: number,
-    seed: number
-  ): void {
-    const segments = 32;
-    context.beginPath();
-
-    for (let index = 0; index < segments; index += 1) {
-      const angle = (index / segments) * Math.PI * 2;
-      const wobble = 1 + irregularity(seed, index);
-      const radial = radius * wobble;
-      const x = point.x + Math.cos(angle) * radial;
-      const y = point.y + Math.sin(angle) * radial * (0.72 + 0.08 * Math.sin(seed * 0.37));
-      if (index === 0) context.moveTo(x, y);
-      else context.lineTo(x, y);
-    }
-
-    context.closePath();
   }
 
   private drawCore(
     context: CanvasRenderingContext2D,
     point: ScreenPoint,
-    impact: ShieldImpactEffect,
-    progress: number
+    strength: number,
+    radius: number,
+    fade: number
   ): void {
-    const decay = clamp01((progress - 0.42) / 0.28);
-    const alpha = 1 - decay;
-    if (alpha <= 0.001) return;
-
-    const radius = 3 + impact.strength * 5.8;
-    const gradient = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius);
-    gradient.addColorStop(0, `rgba(247, 254, 255, ${0.96 * alpha})`);
-    gradient.addColorStop(0.32, `rgba(155, 232, 255, ${0.64 * alpha})`);
+    const coreRadius = Math.min(radius * 0.45, 0.06 + strength * 0.19);
+    const gradient = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, coreRadius);
+    gradient.addColorStop(0, `rgba(250, 255, 255, ${fade * (0.65 + strength * 0.35)})`);
+    gradient.addColorStop(0.4, `rgba(174, 237, 255, ${fade * 0.62})`);
     gradient.addColorStop(1, 'rgba(68, 151, 255, 0)');
     context.fillStyle = gradient;
     context.beginPath();
-    context.arc(point.x, point.y, radius, 0, Math.PI * 2);
+    context.arc(point.x, point.y, coreRadius, 0, Math.PI * 2);
     context.fill();
   }
 
   private drawLightning(
     context: CanvasRenderingContext2D,
-    shield: ShieldEllipse,
-    point: ScreenPoint,
     impact: ShieldImpactEffect,
+    point: ScreenPoint,
+    angle: number,
+    radius: number,
+    arc: number,
+    pixel: number,
     progress: number
   ): void {
-    if (progress > 0.56 || impact.strength < 0.14) return;
-
-    const fade = Math.pow(1 - progress / 0.56, 1.3);
-    const branchCount = Math.max(3, Math.round(3 + impact.strength * 4));
+    if (progress >= 0.76) return;
+    const profile = shieldFlashProfile(impact);
+    const fade = (1 - progress / 0.76) ** 1.4;
     context.save();
-    context.strokeStyle = `rgba(226, 249, 255, ${fade * (0.52 + impact.strength * 0.32)})`;
-    context.lineWidth = 0.28 + impact.strength * 0.38;
-    context.shadowColor = 'rgba(180, 232, 255, .68)';
-    context.shadowBlur = 1.8;
+    context.strokeStyle = `rgba(226, 249, 255, ${fade * (0.35 + profile.strength * 0.6)})`;
+    context.lineWidth = Math.min(0.07, Math.max(pixel * 0.6, 0.008 + profile.strength * 0.016));
+    context.shadowColor = '#9fe8ff';
+    context.shadowBlur = 1 + profile.strength * 5;
 
-    for (let branch = 0; branch < branchCount; branch += 1) {
-      this.drawLightningBranch(context, shield, point, impact, branch, progress);
+    for (let branch = 0; branch < profile.branches; branch += 1) {
+      const side = branch % 2 === 0 ? 1 : -1;
+      const fraction = (Math.floor(branch / 2) + 1) / Math.ceil(profile.branches / 2);
+      const endAngle = angle + side * arc * (0.25 + 0.75 * fraction);
+      const phase = impact.id * 1.73 + branch * 2.31 + Math.floor(progress * 23) * 0.47;
+      const end = { x: Math.cos(endAngle), y: Math.sin(endAngle) };
+      const reach = Math.min(1, radius * (0.4 + fraction * 0.6));
+      const target = { x: end.x * (1 - 0.22 * reach), y: end.y * (1 - 0.22 * reach) };
+      context.beginPath();
+      context.moveTo(point.x, point.y);
+      for (let segment = 1; segment <= 9; segment += 1) {
+        const t = segment / 9;
+        const bend = Math.sin(Math.PI * t);
+        const zig = irregularity(phase, segment) * reach * bend;
+        const x = point.x + (target.x - point.x) * t + Math.cos(endAngle) * zig;
+        const y = point.y + (target.y - point.y) * t + Math.sin(endAngle) * zig;
+        context.lineTo(x, y);
+      }
+      context.stroke();
+      if (profile.strength > 0.55 && branch % 2 === 0) {
+        context.beginPath();
+        context.moveTo(target.x, target.y);
+        context.lineTo(end.x * 0.96, end.y * 0.96);
+        context.stroke();
+      }
     }
     context.restore();
-  }
-
-  private drawLightningBranch(
-    context: CanvasRenderingContext2D,
-    shield: ShieldEllipse,
-    start: ScreenPoint,
-    impact: ShieldImpactEffect,
-    branch: number,
-    progress: number
-  ): void {
-    const phase = impact.id * 1.73 + branch * 2.31 + Math.floor(progress * 18) * 0.47;
-    const tangent = { x: -start.y / shield.radiusY, y: start.x / shield.radiusX };
-    const tangentLength = Math.hypot(tangent.x, tangent.y) || 1;
-    const tangentUnit = { x: tangent.x / tangentLength, y: tangent.y / tangentLength };
-    const side = (branch % 2 === 0 ? 1 : -1) * (0.2 + branch * 0.04);
-    const inward = 0.5 + impact.strength * 0.24;
-    const segments = 7;
-
-    context.beginPath();
-    context.moveTo(start.x, start.y);
-
-    for (let segment = 1; segment <= segments; segment += 1) {
-      const t = segment / segments;
-      const zig = Math.sin(phase + segment * 2.7) * (1 - t) * 4.1;
-      const x =
-        start.x * (1 - inward * t) +
-        tangentUnit.x * shield.radiusX * side * t +
-        tangentUnit.x * zig;
-      const y =
-        start.y * (1 - inward * t) +
-        tangentUnit.y * shield.radiusY * side * t +
-        tangentUnit.y * zig;
-      context.lineTo(x, y);
-    }
-
-    context.stroke();
   }
 }

@@ -392,6 +392,8 @@ export interface MutableCombatant extends ManeuveringShipState {
   hullHp: number;
   subsystems: { engine: number; tractor: number; maximum: number };
   shieldImpacts: ShieldImpactEffect[];
+  /** Presentation-only collision flashes, separate from weapon/asteroid impact identities. */
+  ramShieldImpacts?: ShieldImpactEffect[];
   mineStock: ShipMineDefinition[];
   mineCooldown: number;
   /** Brief window after a real enemy tractor action, not mere tractor ownership. */

@@ -3,7 +3,11 @@ import { isSecurityDrone } from '../../core/security-drone';
 import type { MutableCombatant, StrategicCombatRuntime } from './strategic-combat-types';
 import { shipContact } from './combat-ship-contact-geometry';
 import { directionalHullDamage } from './strategic-combat-damage';
-import { captureRamVisuals, emitRamContactSpark } from './combat-ram-visual-events';
+import {
+  captureRamVisuals,
+  emitRamContactSpark,
+  flashCombatShipContact,
+} from './combat-ram-visual-events';
 
 function ramExposure(
   ship: MutableCombatant,
@@ -45,6 +49,7 @@ export function applyCombatRamImpact(
   const damage = closing < 35 ? 0.2 : 0.2 + 90 * (1 - Math.exp(-energy / 30000));
   const firstDamage = damage * ramExposure(attacker, nx, ny);
   const secondDamage = damage * ramExposure(defender, -nx, -ny);
+  flashCombatShipContact(attacker, defender, normal, closing, firstDamage, secondDamage);
   for (const [ship, impact, contactX, contactY] of [
     [attacker, firstDamage, nx, ny],
     [defender, secondDamage, -nx, -ny],

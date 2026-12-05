@@ -2150,3 +2150,15 @@ Es entstehen keine neuen Save-Felder, Zustandsbesitzer, Migrationen oder
 Save-Versionen. Der Hardpoint-Editor bearbeitet weiterhin die vorhandenen
 JSON-Dateien. Die Katalog-, Hardpoint- und Restore-Regressionen bleiben
 Bestandteil des Quality Gates; die visuelle Abnahme steht aus.
+
+## Schildreaktion bei Schiffskollisionen
+
+Die vorhandenen Combat-Actors halten optional kurzlebige
+`ramShieldImpacts` getrennt von Waffen- und Asteroidentreffern.
+Diese Präsentationsdaten werden im Snapshot in die vorhandene
+Schildtrefferliste integriert. Der bestehende JSON-Checkpoint kopiert
+sie mit dem Actor; alte Saves ohne die optionale Liste bleiben gültig.
+Kein zusätzlicher Save-Owner, keine Migration oder Schema-Version.
+Die historische Replay-Prüfung entfernt ausschließlich die neuen
+Schiffskontakt-Effekte aus dem Digest, ohne Referenzwerte zu ändern.
+Schadensberechnung, Kontaktimpuls und Waffenereignisse bleiben unverändert.

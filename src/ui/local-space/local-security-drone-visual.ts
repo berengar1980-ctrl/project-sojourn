@@ -3,6 +3,7 @@ import { DRONE_SCAN_RADIUS } from '../../core/security-drone';
 import type { LocalSpaceViewModel } from '../../features/local-space/local-space-view-model';
 import type { MapCamera } from '../map/map-camera';
 import type { ShieldImpactEffect } from '../../core/shield-types';
+import { shieldFlashProfile } from '../ships/shield-impact-renderer';
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
 
 const DRONE_SPRITE_URL = '/drones/security-drone-gc87r8.webp';
@@ -61,13 +62,14 @@ export function drawDroneShieldHits(
     if (age < 0 || age >= 1) continue;
     const angle = Math.atan2(impact.surfaceAnchor.y, impact.surfaceAnchor.x);
     const fade = Math.pow(1 - age, 1.35);
+    const profile = shieldFlashProfile(impact);
     ctx.save();
     ctx.beginPath();
     ctx.strokeStyle = 'rgba(215, 249, 255, ' + 0.95 * fade + ')';
     ctx.lineWidth = 2.2 + 2.5 * impact.strength * fade;
     ctx.shadowColor = '#91eaff';
     ctx.shadowBlur = 8 * fade + 3;
-    ctx.arc(x, y, radius, angle - 0.34, angle + 0.34);
+    ctx.arc(x, y, radius, angle - profile.arc, angle + profile.arc);
     ctx.stroke();
     ctx.restore();
   }
