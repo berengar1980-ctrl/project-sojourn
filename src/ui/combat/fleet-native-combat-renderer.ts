@@ -64,6 +64,7 @@ import {
   drawVisibleCombatProjectiles,
 } from './fleet-native-combat-weapon-visibility';
 import { CinematicDirector } from './cinematic/cinematic-director';
+import { CinematicReplay } from './cinematic/cinematic-replay';
 import { applyCinematicRotation } from './cinematic/cinematic-controls';
 import { collectShips, living } from './cinematic/cinematic-events';
 import {
@@ -95,6 +96,7 @@ export class FleetNativeCombatRenderer {
   private readonly visibleImpacts = new Map<string, VisibleCombatImpact[]>();
   private effectClock = new CombatEffectClock();
   private readonly cinematic = new CinematicDirector();
+  private readonly cinematicReplay = new CinematicReplay();
   private cinematicOverlay: CinematicOverlay | null = null;
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -120,6 +122,7 @@ export class FleetNativeCombatRenderer {
   beginEncounter(model: StrategicCombatSnapshot): void {
     this.active = true;
     this.cinematic.stop(this.camera);
+    this.cinematicReplay.reset();
     this.cinematicOverlay?.setActive(false);
     this.model = model;
     this.parallelDuels = [];
@@ -138,6 +141,7 @@ export class FleetNativeCombatRenderer {
   suspend(): void {
     this.active = false;
     this.cinematic.stop(this.camera);
+    this.cinematicReplay.reset();
     this.cinematicOverlay?.dispose();
     this.cinematicOverlay = null;
   }
@@ -205,7 +209,10 @@ export class FleetNativeCombatRenderer {
     this.cinematicOverlay ??= createCinematicOverlay(
       this.canvas,
       () => this.toggleCinematic(),
-      (settings) => this.cinematic.configure(settings)
+      (settings) => {
+        this.cinematic.configure(settings);
+        this.cinematicReplay.reset();
+      }
     );
     if (!this.cinematic.active) return;
     const ships = collectShips([this.model, ...this.parallelDuels]);
@@ -218,6 +225,7 @@ export class FleetNativeCombatRenderer {
   private toggleCinematic(): void {
     if (this.cinematic.active) this.cinematic.stop(this.camera);
     else this.cinematic.start(this.camera, performance.now() / 1000);
+    this.cinematicReplay.reset();
     this.cinematicOverlay?.setActive(this.cinematic.active);
     this.updateCinematicControls();
     this.draw();
@@ -387,7 +395,19 @@ export class FleetNativeCombatRenderer {
       this.fleetMarkers.drawBadges(this.context, (ship) => this.shipGeometry(ship, width, height));
     this.drawCareerActors?.(this.camera.pose(), width, height, timeSeconds);
     this.context.restore();
-    if (this.cinematic.active) paintCinematicBars(this.context, width, height);
+    if (this.cinematic.active) this.drawCinematicFinish(width, height, timeSeconds);
+  }
+  private drawCinematicFinish(width: number, height: number, now: number): void {
+    paintCinematicBars(this.context, width, height);
+    if (!this.cinematic.replayEnabled) return;
+    this.cinematicReplay.draw(
+      this.canvas,
+      this.context,
+      width,
+      height,
+      now,
+      this.cinematic.highlight
+    );
   }
   private drawAdditionalDuels(
     width: number,

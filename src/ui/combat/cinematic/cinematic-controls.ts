@@ -34,14 +34,20 @@ export function createCinematicControls(
   rotation.checked = true;
   const label = doc.createElement('label');
   label.append(rotation, doc.createTextNode('DREHUNG'));
+  const replay = doc.createElement('input');
+  replay.type = 'checkbox';
+  const replayLabel = doc.createElement('label');
+  replayLabel.append(replay, doc.createTextNode('ZEITLUPEN-REPLAY'));
   const emit = (): void =>
     change({
       interval: Number(frequency.value),
       rotation: rotation.checked,
       shipId: target.value || null,
+      replay: replay.checked,
     });
-  for (const control of [target, frequency, rotation]) control.addEventListener('change', emit);
-  element.append(target, frequency, label);
+  for (const control of [target, frequency, rotation, replay])
+    control.addEventListener('change', emit);
+  element.append(target, frequency, label, replayLabel);
   let signature: string | null = null;
   return {
     element,
@@ -70,7 +76,7 @@ export function applyCinematicRotation(
   height: number,
   angle: number
 ): void {
-  if (Math.abs(angle) < 0.0001) return;
+  if (Math.abs(angle) < 0.0001 || width <= 0 || height <= 0) return;
   context.translate(width / 2, height / 2);
   const aspect = Math.max(width / height, height / width);
   const overscan = Math.abs(Math.cos(angle)) + aspect * Math.abs(Math.sin(angle));

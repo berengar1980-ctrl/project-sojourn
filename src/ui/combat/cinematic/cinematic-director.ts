@@ -22,6 +22,7 @@ export interface CinematicSettings {
   readonly interval: number;
   readonly rotation: boolean;
   readonly shipId: string | null;
+  readonly replay?: boolean;
 }
 
 const DEFAULT_SETTINGS: CinematicSettings = { interval: 5.5, rotation: true, shipId: null };
@@ -74,6 +75,11 @@ export class CinematicDirector {
   private readonly lastShown = new Map<string, number>();
   private settings = DEFAULT_SETTINGS;
   angle = 0;
+  highlight = 0;
+
+  get replayEnabled(): boolean {
+    return this.settings.replay === true;
+  }
 
   get active(): boolean {
     return this.original !== null;
@@ -90,6 +96,7 @@ export class CinematicDirector {
     this.lastFrameAt = now - 1 / 60;
     this.nextShotAt = now;
     this.shot = 0;
+    this.highlight = 0;
     this.pairId = null;
     this.event = null;
     this.missileLast = null;
@@ -116,6 +123,7 @@ export class CinematicDirector {
     if (!event || (this.event && now < this.eventUntil && event.priority <= this.event.priority))
       return;
     this.event = event;
+    if (event.priority >= 70) this.highlight += 1;
     this.eventUntil = now + (event.kind === 'missile' ? 8 : 3.2);
     this.missileLast = event.position;
   }
@@ -137,7 +145,14 @@ export class CinematicDirector {
       }
       if (this.missileLast) {
         this.eventUntil = Math.min(this.eventUntil, now + 1.4);
-        const point = duel?.lastImpact?.position ?? this.missileLast;
+        const impact = duel?.lastImpact;
+        const point =
+          impact &&
+          impact.weaponKind === 'missile' &&
+          Math.hypot(impact.position.x - this.missileLast.x, impact.position.y - this.missileLast.y) <
+            200
+            ? impact.position
+            : this.missileLast;
         this.event = { kind: 'missile', priority: 60, position: point };
         this.missileLast = null;
       }
