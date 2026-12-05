@@ -1,5 +1,18 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Kinomodus im gemeinsamen Kampf-Renderer (PR #439)
+
+**Keine Speicheränderung:** Die Cinematic View liest ausschließlich die
+vorhandenen Combat-Snapshots und Ereignisprotokolle. Kameraposition,
+Regieprioritäten, Zielauswahl, Drehung und Wechselintervalle sind flüchtige
+UI-Daten. Der ursprüngliche Kamerazustand wird beim Verlassen wiederhergestellt.
+Die optionale Zeitlupenwiederholung hält nur einen begrenzten Bildpuffer im
+Arbeitsspeicher; die autoritative Kampfsimulation läuft unverändert weiter.
+Kampf-Checkpoint, Career-Save-Schema und Save-Version bleiben unverändert.
+Es entstehen keine neuen Domainmodule oder persistenten Zustandsbesitzer.
+Nach einem Neustart beginnt die Ansicht im normalen Modus.
+Die Kamera-Regression prüft Zustandsrestauration und Ereignispriorisierung.
+
 ## Schildregeneration außerhalb aktiver Gefechte (PR #438)
 
 Keine Speicheränderung. Der native Kampfzustand bleibt die Autorität für

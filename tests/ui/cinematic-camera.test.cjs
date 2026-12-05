@@ -1,0 +1,80 @@
+'use strict';
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const root = path.resolve(__dirname, '../..');
+const { CombatCamera } = loadStandaloneTypeScriptModule(root, 'src/ui/combat/combat-camera.ts');
+const { CinematicDirector } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/combat/cinematic/cinematic-director.ts'
+);
+const { CinematicEvents, collectShips } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/combat/cinematic/cinematic-events.ts'
+);
+const camera = new CombatCamera();
+camera.restorePose({ zoom: 2, offsetX: 75, offsetY: -30 });
+const original = camera.pose();
+const director = new CinematicDirector();
+const arena = { width: 4200, height: 2600 };
+const ship = (id, x, y, hullHp = 100, shieldHp = 100) => ({
+  id,
+  shipId: id,
+  position: { x, y },
+  headingRadians: 0,
+  hullHp,
+  shieldHp,
+});
+const duel = (a, b, extra = {}) => ({
+  attacker: a,
+  defender: b,
+  arena,
+  winner: null,
+  projectiles: [],
+  beams: [],
+  combatLog: [],
+  ...extra,
+});
+const first = duel(ship('a', 1000, 600), ship('b', 1400, 600));
+const second = duel(ship('c', 3100, 1900), ship('d', 3500, 1900));
+const battles = [first, second];
+const frozen = JSON.stringify(battles);
+const escaped = new Set();
+
+director.update(camera, battles, escaped, 1600, 900, 0);
+assert.deepEqual(camera.pose(), original);
+director.start(camera, 0);
+for (let frame = 0; frame < 180; frame++)
+  director.update(camera, battles, escaped, 1600, 900, frame / 60);
+const midpoint = camera.project({ x: 1200, y: 600 }, 1600, 900, arena.width, arena.height);
+assert(Math.abs(midpoint.x - 800) < 3);
+assert(Math.abs(midpoint.y - 450) < 3);
+assert(camera.zoom > 2 && camera.zoom <= 8);
+assert.equal(JSON.stringify(battles), frozen);
+
+director.configure({ interval: 3, rotation: false, shipId: 'c' });
+for (let frame = 180; frame < 420; frame++)
+  director.update(camera, battles, escaped, 1600, 900, frame / 60);
+const followed = camera.project(second.attacker.position, 1600, 900, arena.width, arena.height);
+assert(Math.abs(followed.x - 800) < 100);
+assert(Math.abs(followed.y - 450) < 3);
+assert.equal(director.angle, 0);
+director.stop(camera);
+assert.deepEqual(camera.pose(), original);
+assert.equal(director.active, false);
+
+const events = new CinematicEvents();
+const observe = (duels) => events.observe(duels, collectShips(duels), escaped);
+assert.equal(observe(battles), undefined);
+const missile = { kind: 'missile', id: 1, position: { x: 1200, y: 600 } };
+const firing = duel(first.attacker, first.defender, { projectiles: [missile] });
+assert.equal(observe([firing, second]).kind, 'missile');
+assert.equal(observe([firing, second]), undefined);
+const log = [{ side: 'attacker', detail: 'MINE_DETONATE ion shield 10' }];
+const detonation = duel(first.attacker, first.defender, { combatLog: log });
+assert.equal(observe([detonation, second]).kind, 'mine');
+assert.equal(observe([detonation, second]), undefined);
+const shield = duel(first.attacker, ship('b', 1400, 600, 100, 0), { combatLog: log });
+const destroyed = duel(second.attacker, ship('d', 3500, 1900, 0));
+assert.equal(observe([shield, destroyed]).kind, 'destruction');
+console.log('PASS cinematic camera restoration, manual tracking and weighted event priority');

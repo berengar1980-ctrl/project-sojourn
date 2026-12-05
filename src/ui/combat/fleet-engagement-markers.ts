@@ -6,6 +6,7 @@ import type {
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { FleetDisplayPreferences } from './fleet-display-menu';
 import { paintFleetShipAnnotations } from './fleet-native-ship-annotations';
+import { drawCombatRamEffect } from './combat-ram-effect-renderer';
 
 export interface FleetShipBadge {
   readonly id: string;
@@ -122,6 +123,11 @@ export class FleetEngagementMarkerPainter {
   private showLines = true;
   private showBadges = true;
   private display: FleetDisplayPreferences | null = null;
+  private cinematic = false;
+
+  setCinematic(active: boolean): void {
+    this.cinematic = active;
+  }
 
   update(
     duels: readonly StrategicCombatSnapshot[],
@@ -141,7 +147,7 @@ export class FleetEngagementMarkerPainter {
     context: CanvasRenderingContext2D,
     geometry: (ship: StrategicCombatantSnapshot) => ShipScreenGeometry
   ): void {
-    if (!this.showLines) return;
+    if (this.cinematic || !this.showLines) return;
     paintFleetEngagementLines(context, this.duels, this.engagements, this.escaped, geometry);
   }
 
@@ -149,7 +155,7 @@ export class FleetEngagementMarkerPainter {
     context: CanvasRenderingContext2D,
     geometry: (ship: StrategicCombatantSnapshot) => ShipScreenGeometry
   ): void {
-    if (!this.showBadges) return;
+    if (this.cinematic || !this.showBadges) return;
     const rect = context.canvas.getBoundingClientRect();
     paintFleetShipBadges(
       context,
@@ -169,6 +175,7 @@ export class FleetEngagementMarkerPainter {
     hullRatio: number,
     visualElapsed: number
   ): void {
-    paintFleetShipAnnotations(context, ship, geometry, hullRatio, visualElapsed, this.display);
+    if (this.cinematic) drawCombatRamEffect(context, ship, geometry, visualElapsed);
+    else paintFleetShipAnnotations(context, ship, geometry, hullRatio, visualElapsed, this.display);
   }
 }
