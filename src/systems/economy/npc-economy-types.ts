@@ -81,6 +81,7 @@ export interface NpcEconomyService {
     sourceId?: string
   ): number;
   setWorkPlanning(planning: NpcWorkPlanning): void;
+  enablePhysicalDepotVisits(): void;
   setPhysicalSalvageWorker(worker: (npc: NpcEconomyState, day: number) => void): void;
   dispatchLoadedWorker(npc: NpcEconomyState): boolean;
   tick(deltaSeconds: number): void;
@@ -90,6 +91,7 @@ export interface NpcEconomyService {
 
 export interface NpcEconomyServiceOptions {
   readonly depotPlayer?: PlayerEconomyState;
+  readonly physicalDepotVisits?: boolean;
   readonly depotLogistics?: NpcDepotLogistics;
   readonly workPlanning?: NpcWorkPlanning;
   readonly isManaged?: (npc: NpcEconomyState) => boolean;

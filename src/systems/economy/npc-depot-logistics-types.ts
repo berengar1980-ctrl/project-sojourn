@@ -40,6 +40,8 @@ export interface PlayerDepotOperations {
 
 export interface NpcDepotLogistics extends DepotWallet {
   readonly player?: PlayerDepotOperations;
+  transferAtDepot(npc: NpcEconomyState, day: number): boolean;
+  finishDepotVisit(npc: NpcEconomyState): boolean;
   deliverWorker(npc: NpcEconomyState, day: number, quoteTravel?: NpcTravelQuoteFn): boolean;
   choose(npc: NpcEconomyState, day: number, quoteTravel?: NpcTravelQuoteFn): boolean;
   settle(npc: NpcEconomyState, resourceId: string, quantity: number, gross?: number): void;

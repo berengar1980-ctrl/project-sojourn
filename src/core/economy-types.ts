@@ -123,6 +123,7 @@ export interface NpcAutonomyState {
     readonly destinationId: EconomyLocationId;
     readonly resourceIds: readonly EconomyResourceId[];
   };
+  depotVisit?: 'approach' | 'departing' | 'complete';
   pendingSaleResourceId?: EconomyResourceId;
   lastTradeDestinationId?: EconomyLocationId;
 }

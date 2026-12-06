@@ -159,6 +159,7 @@ function installPermanentSalvageEconomy(context: ControllerRuntimeContext): void
   // The shared local salvage runtime owns extraction at all permanent sites.
   // A registered callback suppresses the economy service's abstract extraction.
   npcs.setPhysicalSalvageWorker(() => {});
+  npcs.enablePhysicalDepotVisits();
 }
 
 function registerInitialAsteroidStocks(

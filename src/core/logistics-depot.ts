@@ -1,3 +1,5 @@
+import type { NpcEconomyState } from './economy-types';
+
 export const LOGISTICS_DEPOT_IDS = [
   'logistics-depot-alpha',
   'logistics-depot-beta',
@@ -29,5 +31,21 @@ export function depotTransferReady(
     Math.abs(ship.speed) <= 5 &&
     Math.hypot(ship.position.x - depot.position.x, ship.position.y - depot.position.y) <=
       depot.radius + 125
+  );
+}
+
+export function npcDepotVisitor(npc: NpcEconomyState): boolean {
+  return (
+    isLogisticsDepotId(npc.locationId) &&
+    ['miner', 'salvager', 'patrol', 'freighter'].includes(npc.role) &&
+    !('pirate' in npc && npc.pirate) &&
+    !npc.id.startsWith('security-drone:')
+  );
+}
+
+export function npcDepotVisitActive(npc: NpcEconomyState): boolean {
+  return (
+    npcDepotVisitor(npc) &&
+    (npc.autonomy?.depotVisit === 'approach' || npc.autonomy?.depotVisit === 'departing')
   );
 }

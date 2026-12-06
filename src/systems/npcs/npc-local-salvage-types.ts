@@ -39,6 +39,7 @@ export interface NpcLocalSalvageOptions {
   readonly locationId: string;
   readonly field: SalvageField;
   readonly salvagers: readonly SectorNpcState[];
+  readonly depotTransfer?: (npc: SectorNpcState) => boolean;
   readonly initialPosition?: (id: string) => WorldPoint | undefined;
   readonly initialWorkers?: readonly LocalNpcSalvagerState[];
   readonly onWreckEventResolved?: (

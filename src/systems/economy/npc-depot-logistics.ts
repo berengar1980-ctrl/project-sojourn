@@ -8,6 +8,7 @@ import {
   LOGISTICS_DEPOT_IDS,
   PLAYER_DEPOT_APPLICANT,
   isLogisticsDepotId,
+  npcDepotVisitActive,
 } from '../../core/logistics-depot';
 import { createMulberryRandom } from '../../core/seeded-random';
 import { scheduleNpcTravel, beginNpcAutonomyPhase } from '../npcs/npc-autonomy';
@@ -22,7 +23,7 @@ import type {
   NpcDepotLogistics,
 } from './npc-depot-logistics-types';
 import { stageNpcDepotCheckpoint } from './npc-depot-checkpoint';
-import { chooseWorkerDepotDelivery } from './npc-depot-worker-delivery';
+import { chooseWorkerDepotDelivery, unloadWorkerAtDepot } from './npc-depot-worker-delivery';
 import { depotSlotTargets } from './npc-depot-capacity';
 import { createPlayerDepotOperations } from './player-depot-operations';
 import { settleDepotFreight } from './depot-freight-settlement';
@@ -250,6 +251,21 @@ export function createNpcDepotLogistics(
   return {
     ...wallet,
     ...(playerOperations ? { player: playerOperations } : {}),
+    transferAtDepot(npc, day) {
+      if (!npcDepotVisitActive(npc) || npc.autonomy?.depotVisit !== 'approach') return false;
+      rotateLeases(day);
+      const lease = state.leases.find((entry) => entry.npcId === npc.id);
+      const moved = npc.role === 'freighter'
+        ? Boolean(lease && collect(npc, lease, pools, resources, day))
+        : unloadWorkerAtDepot(npc, { pools, resources, markets, wallet, positions });
+      beginNpcAutonomyPhase(npc, 'working', 0).depotVisit = 'departing';
+      return moved;
+    },
+    finishDepotVisit(npc) {
+      if (!npcDepotVisitActive(npc) || npc.autonomy?.depotVisit !== 'departing') return false;
+      beginNpcAutonomyPhase(npc, 'thinking').depotVisit = 'complete';
+      return true;
+    },
     deliverWorker(npc, day, quoteTravel) {
       return chooseWorkerDepotDelivery(
         npc,
@@ -265,7 +281,7 @@ export function createNpcDepotLogistics(
       const lease = state.leases.find((entry) => entry.npcId === npc.id);
       if (lease && lease.remaining > 0 && hasStock(pools, lease.depotId)) {
         if (npc.locationId === lease.depotId) {
-          if (collect(npc, lease, pools, resources, day)) return true;
+          if (npc.autonomy?.depotVisit !== 'complete' && collect(npc, lease, pools, resources, day)) return true;
         } else if (!quoteTravel || quoteTravel(npc, lease.depotId, npc.credits)) {
           scheduleNpcTravel(npc, lease.depotId, 'Depot · Warenabholung');
           return true;

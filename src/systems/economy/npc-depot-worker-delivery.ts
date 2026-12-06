@@ -114,6 +114,7 @@ export function chooseWorkerDepotDelivery(
     | { pricing: DepotPricingOptions; lots: DepotDeliveryLot[]; payout: number; score: number }
     | undefined;
   for (const depotId of LOGISTICS_DEPOT_IDS) {
+    if (npc.locationId === depotId && npc.autonomy?.depotVisit === 'complete') continue;
     const pricing = { ...options, depotId };
     const lots = planDepotDelivery(pricing, (id) => quantity(npc.cargo[id] ?? 0));
     const payout = lots.reduce((sum, lot) => sum + lot.payout, 0);
@@ -127,4 +128,16 @@ export function chooseWorkerDepotDelivery(
   }
   scheduleNpcTravel(npc, best.pricing.depotId, 'Depot · Warenanlieferung');
   return true;
+}
+
+export function unloadWorkerAtDepot(npc: NpcEconomyState, options: WorkerDepotOptions): boolean {
+  if (
+    !isLogisticsDepotId(npc.locationId) ||
+    !['miner', 'salvager', 'patrol'].includes(npc.role) ||
+    ('pirate' in npc && npc.pirate)
+  ) return false;
+  const pricing = { ...options, depotId: npc.locationId };
+  const lots = planDepotDelivery(pricing, (id) => quantity(npc.cargo[id] ?? 0));
+  const payout = lots.reduce((sum, lot) => sum + lot.payout, 0);
+  return payout > 0 && unload(npc, pricing, lots, payout);
 }

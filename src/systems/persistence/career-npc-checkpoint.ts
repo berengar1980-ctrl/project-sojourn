@@ -121,6 +121,10 @@ function validNpcFinances(value: Record<string, unknown>): boolean {
 
 function validDelivery(autonomy: unknown, world: WorldMap): boolean {
   if (!record(autonomy)) return true;
+  if (
+    autonomy.depotVisit !== undefined &&
+    !['approach', 'departing', 'complete'].includes(String(autonomy.depotVisit))
+  ) return false;
   const delivery = autonomy.delivery;
   if (delivery !== undefined) {
     if (!record(delivery) || !location(world, delivery.destinationId)) return false;

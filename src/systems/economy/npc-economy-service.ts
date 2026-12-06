@@ -1,3 +1,4 @@
+import { npcDepotVisitor, npcDepotVisitActive } from '../../core/logistics-depot';
 import { boundedSimulationStep, SECTOR_STEP_SECONDS } from '../../core/simulation-step';
 import { measurePerformance } from '../../core/performance-diagnostics';
 import { validateNpcEconomyCheckpoint } from './npc-economy-checkpoint';
@@ -163,6 +164,7 @@ function chooseReadyAction(
     return;
   }
 
+  if (beginDepotVisit(npc, options)) return;
   const quoteTravel = decisionTravelQuotes(options.travel?.quoteTravel);
   if (npc.role === 'trader' || npc.role === 'freighter') {
     if (options.depotLogistics?.choose(npc, day, quoteTravel)) return;
@@ -178,7 +180,16 @@ function chooseReadyAction(
   beginRest(npc);
 }
 
+function beginDepotVisit(npc: NpcEconomyState, options: NpcEconomyServiceOptions): boolean {
+  if (!options.physicalDepotVisits || !options.depotLogistics || !npcDepotVisitor(npc)) return false;
+  if (npc.autonomy?.depotVisit === 'complete') return false;
+  const autonomy = beginNpcAutonomyPhase(npc, 'working', 0);
+  autonomy.depotVisit ??= 'approach';
+  return true;
+}
+
 function advanceWorkingPhase(npc: NpcEconomyState, options: NpcEconomyServiceOptions): void {
+  if (npcDepotVisitActive(npc)) return;
   const misplaced = options.workPlanning && npc.workLocationId !== npc.locationId;
   // A physical salvager must fly to the field exit before the economy may
   // dispatch its loaded cargo. The local service calls dispatchLoadedWorker.
@@ -260,7 +271,7 @@ function abstractWorkerDay(
   options: NpcEconomyServiceOptions
 ): void {
   const autonomy = ensureNpcAutonomy(npc);
-  if (autonomy.phase !== 'working') return;
+  if (autonomy.phase !== 'working' || npcDepotVisitActive(npc)) return;
   if (npc.workLocationId && npc.locationId !== npc.workLocationId) return;
   if (npc.role === 'salvager' && options.physicalSalvageWorker) {
     options.physicalSalvageWorker(npc, day);
@@ -434,6 +445,9 @@ export function createNpcEconomyService(
     },
     setWorkPlanning(planning) {
       dailyOptions = { ...dailyOptions, workPlanning: planning };
+    },
+    enablePhysicalDepotVisits() {
+      dailyOptions = { ...dailyOptions, physicalDepotVisits: true };
     },
     setPhysicalSalvageWorker(worker) {
       dailyOptions = { ...dailyOptions, physicalSalvageWorker: worker };
