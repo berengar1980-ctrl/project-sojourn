@@ -13,7 +13,7 @@ import {
   localDroneShieldHits,
 } from '../local-space/local-security-drone-visual';
 import { drawLocalNpcCombatEffects } from '../local-space/local-space-npc-combat-effects';
-import { drawSalvageWorkEffect } from './salvage-work-effect-renderer';
+import { drawDepotTransferEffect, drawSalvageWorkEffect } from './salvage-work-effect-renderer';
 import { salvageWorkInRange } from '../../systems/salvage/salvage-work-navigation';
 import type {
   SalvageNpcShipView,
@@ -187,7 +187,16 @@ export abstract class SalvageSceneLayers {
       ? this.model.wrecks.find((entry) => entry.id === npc.targetWreckId)
       : null;
     if (!wreck) return;
-    if (npc.phase === 'scanning') {
+    if (npc.depotTransfer) {
+      drawDepotTransferEffect(
+        this.context,
+        this.camera,
+        this.model,
+        npc.position,
+        npc.depotTransfer,
+        { width, height, timeSeconds }
+      );
+    } else if (npc.phase === 'scanning') {
       if (salvageWorkInRange(npc.position, wreck))
         this.drawNpcScan(
           point,

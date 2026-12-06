@@ -1,4 +1,9 @@
-import { handleDepotUnload } from './game-controller-depot-actions';
+import {
+  cancelDepotTransfer,
+  depotTransferPresentation,
+  handleDepotUnload,
+  tickDepotTransfer,
+} from './game-controller-depot-actions';
 import { isLogisticsDepotId } from '../core/logistics-depot';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
 import { salvageFieldPhysicsBodies } from '../systems/salvage/salvage-container-motion';
@@ -96,6 +101,7 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
   );
   return {
     ...model,
+    ...depotTransferPresentation(service),
     ...(options.depotTrade
       ? { depotDelivery: options.depotTrade.quote(model.cargoCapacityTons) }
       : {}),
@@ -144,6 +150,7 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
     },
     ...salvageCombatControlOptions(options, refresh),
     onNavigate(target) {
+      cancelDepotTransfer(options, service);
       service.startNavigation(target);
       options.log.write('NAV > PUNKTROUTE IM WRACKFELD');
       refresh();
@@ -189,11 +196,13 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
     ...(options.onTowDistress ? { onTowDistress: options.onTowDistress } : {}),
     ...(options.onEvacuateDistress ? { onEvacuateDistress: options.onEvacuateDistress } : {}),
     onCancel() {
+      cancelDepotTransfer(options, service);
       service.cancelOperation();
       options.log.write('BERGUNG > VORGANG ABGEBROCHEN');
       refresh();
     },
     onReturnToStarMap() {
+      cancelDepotTransfer(options, service);
       returnToStarMapFromSalvage({
         service,
         activeSectorEvent: state.activeSectorEvent,
@@ -335,6 +344,7 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
     );
     options.onCombatTrafficImpulses?.(context.field, salvageFieldPhysicsBodies(context.field));
   }
+  tickDepotTransfer(options, service, deltaSeconds);
   refreshSalvagePresentation(context);
 }
 

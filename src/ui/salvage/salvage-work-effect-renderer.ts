@@ -1,4 +1,6 @@
 import type { SalvageSpaceViewModel } from '../../features/salvage/salvage-space-view-model';
+import type { DepotTransferProgress } from '../../core/logistics-depot';
+import type { WorldPoint } from '../../core/world-types';
 import type { MapCamera } from '../map/map-camera';
 import { projectHardpoint, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import { drawWorkBeam } from '../local-operations/work-beam-visual';
@@ -16,6 +18,14 @@ export function drawPlayerSalvageWorkEffect(
   height: number,
   timeSeconds: number
 ): void {
+  if (model.depotTransfer) {
+    drawDepotTransferEffect(context, camera, model, model.ship.position, model.depotTransfer, {
+      width,
+      height,
+      timeSeconds,
+    });
+    return;
+  }
   if (model.phase !== 'stripping' && model.phase !== 'extracting-component') return;
   const wreck = model.wrecks.find((entry) => entry.isWorkTarget);
   if (!wreck || !salvageWorkInRange(model.ship.position, wreck)) return;
@@ -98,5 +108,53 @@ export function drawSalvageWorkEffect(
   context.beginPath();
   context.arc(wreckPoint.x, wreckPoint.y, 12 + pulse * 5, 0, Math.PI * 2);
   context.stroke();
+  context.restore();
+}
+
+/** Shared player/NPC cargo stream; cargo blocks travel in the actual transfer direction. */
+export function drawDepotTransferEffect(
+  context: CanvasRenderingContext2D,
+  camera: MapCamera,
+  model: SalvageSpaceViewModel,
+  shipPosition: WorldPoint,
+  transfer: DepotTransferProgress,
+  viewport: { width: number; height: number; timeSeconds: number }
+): void {
+  const depot = model.wrecks.find((wreck) => wreck.id === transfer.depotId);
+  if (!depot) return;
+  const { width, height, timeSeconds } = viewport;
+  const ship = camera.worldToScreen(shipPosition, width, height);
+  const center = camera.worldToScreen(depot.position, width, height);
+  const dx = ship.x - center.x;
+  const dy = ship.y - center.y;
+  const length = Math.max(1, Math.hypot(dx, dy));
+  const port = {
+    x: center.x + (dx / length) * camera.scale(depot.radius * 0.48),
+    y: center.y + (dy / length) * camera.scale(depot.radius * 0.48),
+  };
+  const from = transfer.pickup ? port : ship;
+  const to = transfer.pickup ? ship : port;
+  drawWorkBeam(context, from, to, {
+    glowColor: '#67d6d3',
+    glowStrokeColor: 'rgba(86, 204, 206, 0.48)',
+    glowWidth: 6,
+    glowBlur: 9,
+    coreColor: 'rgba(203, 250, 239, 0.9)',
+    coreWidth: 1.3,
+    coreBlur: 2,
+    coreDash: [8, 6],
+    dashOffset: -timeSeconds * 30,
+  });
+  context.save();
+  context.fillStyle = '#b7eee0';
+  context.shadowColor = '#55d6c9';
+  context.shadowBlur = 5;
+  for (let index = 0; index < 8; index++) {
+    const t = fractional(timeSeconds * 1.3 + index / 8);
+    const x = from.x + (to.x - from.x) * t;
+    const y = from.y + (to.y - from.y) * t;
+    context.globalAlpha = Math.sin(t * Math.PI) * 0.9;
+    context.fillRect(x - 2, y - 2, 4, 4);
+  }
   context.restore();
 }

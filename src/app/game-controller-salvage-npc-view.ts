@@ -1,3 +1,4 @@
+import { DEPOT_TRANSFER_SECONDS, isLogisticsDepotId } from '../core/logistics-depot';
 import { getShipDefinition } from '../systems/ships';
 import type { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import type { SectorNpcState } from '../core/npc-types';
@@ -22,6 +23,15 @@ export function salvageNpcShips(npcSalvage: NpcLocalSalvageService) {
         targetWreckId: npc.targetWreckId,
         salvageActive: npc.salvageActive,
         scanProgress: npc.scanProgress,
+        ...(isLogisticsDepotId(npc.targetWreckId) && npc.workAccumulator > 0
+          ? {
+              depotTransfer: {
+                depotId: npc.targetWreckId!,
+                pickup: definition.role === 'freighter',
+                progress: Math.min(1, npc.workAccumulator / DEPOT_TRANSFER_SECONDS),
+              },
+            }
+          : {}),
         nominalLengthMeters: definition.nominalLengthMeters,
         spriteUrl: definition.sprite.assetUrl,
         spriteAspectRatio: definition.sprite.widthPx / definition.sprite.heightPx,

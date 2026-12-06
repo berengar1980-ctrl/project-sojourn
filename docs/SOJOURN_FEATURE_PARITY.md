@@ -2748,3 +2748,13 @@ für die massive Station gilt die reduzierte Kontaktmasse.
 Die Sternkartensymbole, Wirtschaftsregeln und Konzessionen bleiben
 unverändert. Physik- und NPC-Transferregressionen sowie die visuelle
 Abnahme im Spiel sind erforderlich.
+
+## Review-Log (2026-12-06): Depotmaßstab und Umschlagfeedback
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Die Depotstationen samt Schild werden doppelt so groß. Spieler- und
+NPC-Frachtumschlag dauern drei Sekunden und nutzen eine richtungsabhängige
+Frachtstromdarstellung. Der Spieler erhält die tatsächliche Menge und
+Gutschrift beziehungsweise die erst beim Verkauf fällige Kostenbasis
+als Abschlussmeldung. Bestehende Handels- und Konzessionsregeln bleiben
+unverändert. Die visuelle Abnahme steht aus.

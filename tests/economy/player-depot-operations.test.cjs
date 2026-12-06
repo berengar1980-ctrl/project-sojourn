@@ -65,6 +65,7 @@ assert.equal(lease.depotId, alpha);
 assert.equal(lease.remaining, 3);
 assert.equal(checkpoint.leases.length, 6);
 assert.equal(service.player.quote(alpha, 20).quantity, 20);
+assert.equal(service.player.quote(alpha, 20).cargoCost, 1000);
 assert.equal(service.player.execute(alpha, 20, day, trade).action, 'pickup');
 assert.equal(trade.player.cargo.ore.qty, 20);
 assert.equal(trade.player.credits, 1000);

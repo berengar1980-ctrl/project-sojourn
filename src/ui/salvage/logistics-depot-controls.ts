@@ -1,4 +1,5 @@
 import {
+  DEPOT_TRANSFER_SECONDS,
   depotTransferReady,
   isLogisticsDepotId,
   type DepotDeliveryQuote,
@@ -20,11 +21,14 @@ export function showLogisticsDepot(
   const inRange = depotTransferReady(model.ship, wreck);
   ui.name.textContent = wreck.name;
   ui.integrity.style.width = '100%';
-  ui.meta.textContent = depotStatus(quote);
+  ui.meta.textContent = depotTransferStatus(model) ?? depotStatus(quote);
   ui.inspectButton.hidden = false;
   ui.inspectButton.textContent = inRange ? depotAction(quote) : 'DEPOT ANFLIEGEN';
   ui.inspectButton.disabled =
-    model.phase !== 'idle' || model.combat !== null || (inRange && !depotActionAvailable(quote));
+    Boolean(model.depotTransfer) ||
+    model.phase !== 'idle' ||
+    model.combat !== null ||
+    (inRange && !depotActionAvailable(quote));
   ui.inspectButton.title = inRange && !depotActionAvailable(quote) ? (quote?.status ?? '') : '';
 }
 
@@ -34,7 +38,7 @@ export function activateDepotContact(
 ): boolean {
   const wreck = model.selectedWreck;
   if (!wreck || !isLogisticsDepotId(wreck.id)) return false;
-  if (model.combat || model.phase !== 'idle') return true;
+  if (model.combat || model.depotTransfer || model.phase !== 'idle') return true;
   if (depotTransferReady(model.ship, wreck)) {
     if (depotActionAvailable(model.depotDelivery)) options.onInspect(wreck.id);
   } else {
@@ -46,6 +50,14 @@ export function activateDepotContact(
     );
   }
   return true;
+}
+
+export function depotTransferStatus(model: SalvageSpaceViewModel): string | undefined {
+  const transfer = model.depotTransfer;
+  if (!transfer) return model.depotTransferMessage;
+  const action = transfer.pickup ? 'LADUNG WIRD ÜBERNOMMEN' : 'FRACHT WIRD ABGELADEN';
+  const remaining = (1 - transfer.progress) * DEPOT_TRANSFER_SECONDS;
+  return action + ' · ' + remaining.toFixed(1) + ' s';
 }
 
 function depotActionAvailable(quote: DepotDeliveryQuote | undefined): boolean {

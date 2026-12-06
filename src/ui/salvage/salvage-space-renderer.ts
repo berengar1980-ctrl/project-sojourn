@@ -365,7 +365,6 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     );
   }
   protected drawPlayerSalvageEffect(width: number, height: number, timeSeconds: number): void {
-    if (this.model.phase !== 'stripping' && this.model.phase !== 'extracting-component') return;
     drawPlayerSalvageWorkEffect(
       this.context,
       this.camera,

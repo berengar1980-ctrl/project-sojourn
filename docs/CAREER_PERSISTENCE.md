@@ -2347,3 +2347,16 @@ Depotbestände, Kassen, Konzessionen und NPC-Transferphasen bleiben bei
 ihren bisherigen Checkpoint-Ownern. Keine neue Save-Version oder Migration.
 Die Depotfeld-Regression prüft Kontaktgeometrie, Drift und Kollisionsimpulse;
 die bestehenden NPC-Transfer- und Restore-Regressionen bleiben unverändert.
+
+### Logistikdepots – Maßstab und Umschlaganzeige
+
+Der Depot-Feldradius beträgt 220 statt 110 Meter; Schild, Navigation und
+Sprite verwenden denselben Feldradius. Die vorhandene Seed-Erzeugung
+stellt die neuen Maße auch beim Wiederaufbau eines alten Feldes bereit.
+Die Spieler-Umschlagphase und Abschlussmeldung sind flüchtige Zustände
+der lokalen Szene; erst nach drei Sekunden wird die bestehende
+wirtschaftliche Transaktion ausgeführt. Ein Abbruch verändert weder
+Fracht noch Credits oder Konzessionen. NPCs nutzen ihren vorhandenen
+gespeicherten Arbeitsakkumulator mit derselben Dauer. Der angezeigte
+Warenwert wird aus der bestehenden Kostenbasis berechnet, ohne zusätzliche
+Buchung oder Save-Felder. Keine neue Save-Version oder Migration.

@@ -118,6 +118,7 @@ function quotePlayerDepot(
     action: 'pickup',
     remaining,
     quantity: amount,
+    cargoCost: lots.reduce((sum, lot) => sum + lot.cost, 0),
     eligible: amount > 0,
     status: amount ? 'LADUNG ÜBERNEHMEN' : 'KEINE WARE ODER KEIN FRACHTRAUM',
   };

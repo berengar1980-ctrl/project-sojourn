@@ -3,7 +3,7 @@ import type { WorldLocation, WorldPoint } from '../../core/world-types';
 import { seededLocalGate } from '../../core/local-space-exit';
 import { createDuelField, DUEL_MAPS } from '../combat/duel-arena-presets';
 
-const DEPOT_RADIUS = 110;
+const DEPOT_RADIUS = 220;
 
 function depotPosition(field: SalvageField): WorldPoint {
   const gate = seededLocalGate(field.width, field.height, field.seed);
