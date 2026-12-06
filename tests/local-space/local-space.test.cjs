@@ -502,10 +502,39 @@ assert(
   shipSystems.includes('overflowDamage') && shipSystems.includes('hull.currentHp'),
   'shield overflow damage must continue into the ship hull'
 );
-assert(
-  collision.includes('kineticEnergy: 0.5 * asteroid.physics.mass * impactSpeed * impactSpeed'),
-  'asteroid shield damage must derive from mass and normal impact speed'
-);
+{
+  const { resolveShieldCollisions } = loadStandaloneTypeScriptModule(
+    root,
+    'src/systems/local-space/local-space-collision.ts'
+  );
+  const rock = {
+    id: 'mass-regression',
+    kind: 'resource',
+    routeBlocking: true,
+    position: { x: 19, y: 0 },
+    radius: 10,
+    rotation: 0,
+    physics: {
+      mass: 100,
+      centerOfMassOffset: { x: 0, y: 0 },
+      velocity: { x: -20, y: 0 },
+      angularVelocity: 0,
+      momentOfInertia: 5000,
+    },
+    deposits: [],
+    scanLevel: 'unscanned',
+  };
+  const [hit] = resolveShieldCollisions(
+    { position: { x: 0, y: 0 }, headingRadians: 0 },
+    { x: 0, y: 0 },
+    [rock],
+    { centerOffset: { x: 0, y: 0 }, radiusX: 10, radiusY: 10 },
+    500
+  );
+  assert.equal(hit.mass, 100);
+  assert.equal(hit.impactSpeed, 20);
+  assert.equal(hit.kineticEnergy, 20000, 'ordinary asteroid damage retains full rock mass');
+}
 assert(
   collision.includes('resolveContactImpulse('),
   'shield rebound must resolve relative velocity in the shared contact frame'

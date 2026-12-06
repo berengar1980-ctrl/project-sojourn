@@ -2736,3 +2736,15 @@ Der gemeinsame Minenrenderer nutzt mindestens 20 Bildschirmpixel statt 10.
 Weltmaßstab, Sensorerkennung, Bewegung, Schaden und Abwurflogik bleiben gleich.
 Der FleetCombat-Regressionstest prüft die neue Mindestgröße und die Skalierung
 bei stärkerem Zoom.
+
+## Review-Log (2026-12-06): Physische Depotstation (PR #445)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Die fünf Depotfeld-Presets verwenden das Stationssprite und ein ovales
+Schild mit gemeinsamer Kontakt- und Impulsphysik. Die Station driftet
+langsam, behält aber ihre bestehende Depot-ID und Transferreichweite.
+Normale Asteroidenkontakte behalten ihre bisherige Schadensformel;
+für die massive Station gilt die reduzierte Kontaktmasse.
+Die Sternkartensymbole, Wirtschaftsregeln und Konzessionen bleiben
+unverändert. Physik- und NPC-Transferregressionen sowie die visuelle
+Abnahme im Spiel sind erforderlich.

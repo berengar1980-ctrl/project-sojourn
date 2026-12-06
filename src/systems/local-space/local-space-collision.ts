@@ -276,6 +276,25 @@ function collisionBuckets(asteroids: readonly LocalAsteroid[]): Map<number, Map<
   return rows;
 }
 
+/** A circular fragment receives the shield impulse through its actual radial contact.
+ * SAT support vertices on a long station face can otherwise invent a large lever arm.
+ */
+function depotCircleContactPoint(
+  a: LocalAsteroid,
+  b: LocalAsteroid,
+  normal: WorldPoint
+): WorldPoint | undefined {
+  if (a.contactEllipse && !usesCompoundContact(b)) {
+    const radius = localAsteroidContactRadius(b);
+    return { x: b.position.x - normal.x * radius, y: b.position.y - normal.y * radius };
+  }
+  if (b.contactEllipse && !usesCompoundContact(a)) {
+    const radius = localAsteroidContactRadius(a);
+    return { x: a.position.x + normal.x * radius, y: a.position.y + normal.y * radius };
+  }
+  return undefined;
+}
+
 function resolveCollisionPair(a: LocalAsteroid, b: LocalAsteroid): void {
   const maximumDistance = localAsteroidContactRadius(a) + localAsteroidContactRadius(b);
   const dx = b.position.x - a.position.x;
@@ -289,7 +308,7 @@ function resolveCollisionPair(a: LocalAsteroid, b: LocalAsteroid): void {
   const distance = Math.hypot(dx, dy);
   const normal = contact?.normal ?? collisionNormal(a, b);
   const overlap = contact?.depth ?? maximumDistance - distance;
-  const contactPoint = contact?.point ?? {
+  const contactPoint = depotCircleContactPoint(a, b, normal) ?? contact?.point ?? {
     x: a.position.x + normal.x * localAsteroidContactRadius(a),
     y: a.position.y + normal.y * localAsteroidContactRadius(a),
   };

@@ -92,6 +92,10 @@ fragment.position.y = 1078;
 resolveAsteroidCollisions([station, fragment]);
 assert(fragment.position.y > 1078, 'fragment must separate from the shield');
 assert(fragment.physics.velocity.y > 0, 'fragment must bounce away');
+assert(
+  Math.abs(fragment.physics.angularVelocity) < 0.000001,
+  'a radial shield contact must not invent torque on a circular fragment'
+);
 const ship = { position: { x: 1119, y: 1000 }, headingRadians: 0 };
 const velocity = { x: -20, y: 0 };
 const impacts = resolveShieldCollisions(
