@@ -1,6 +1,6 @@
 import type { NpcEconomyState } from '../../core/economy-types';
 import type { DepotWallet } from './logistics-depot-transactions';
-import type { NpcTravelQuoteFn } from './npc-operating-decisions';
+import type { NpcTravelQuoteFn } from '../../core/npc-travel-quote';
 
 export interface DepotFreightLot {
   quantity: number;

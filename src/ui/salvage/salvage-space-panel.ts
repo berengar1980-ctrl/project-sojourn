@@ -164,7 +164,6 @@ function showSalvageWreck(
   wreck: SelectedWreck
 ): void {
   const kind = ui.card.querySelector<HTMLElement>('.local-selection-kind');
-  if (isLogisticsDepotId(wreck.id)) return showLogisticsDepot(model, ui, wreck);
   if (kind) {
     if (!wreck.inspected) kind.textContent = 'KONTAKT';
     else kind.textContent = wreck.containerVariant ? 'CONTAINER' : 'WRACK';
@@ -220,6 +219,8 @@ function renderSelection(model: SalvageSpaceViewModel, ui: SalvageControls): voi
   ui.claimButton.hidden = true;
   if (npc) {
     showSalvageNpc(model, ui, npc);
+  } else if (wreck && isLogisticsDepotId(wreck.id)) {
+    showLogisticsDepot(model, ui, wreck);
   } else if (wreck) {
     showSalvageWreck(model, ui, wreck);
   } else {

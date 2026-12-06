@@ -1,5 +1,6 @@
 import type { NpcEconomyState } from '../../core/economy-types';
-import type { NpcTravelOperatingQuote } from './npc-economy-types';
+import type { NpcTravelOperatingQuote, NpcTravelQuoteFn } from '../../core/npc-travel-quote';
+export type { NpcTravelQuoteFn } from '../../core/npc-travel-quote';
 
 /** Operating reserves are retained for wages, repairs and fuel, not speculative purchases. */
 export function npcWorkingCapital(npc: NpcEconomyState): number {
@@ -11,12 +12,6 @@ export function npcWorkingCapital(npc: NpcEconomyState): number {
   if (npc.role === 'freighter' || npc.role === 'trader') return large ? 650000 : 300000;
   return 0;
 }
-
-export type NpcTravelQuoteFn = (
-  npc: NpcEconomyState,
-  destinationId: string,
-  availableCredits: number
-) => NpcTravelOperatingQuote | null;
 
 interface DestinationQuotes {
   direct?: NpcTravelOperatingQuote;

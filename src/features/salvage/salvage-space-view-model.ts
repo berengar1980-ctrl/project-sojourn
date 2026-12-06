@@ -215,6 +215,12 @@ function wreckBoardingAttempts(
   return wreck.boardingAttempts ?? 0;
 }
 
+function wreckDepleted(wreck: SalvageLocalSpaceSnapshot['field']['wrecks'][number]): boolean {
+  return (
+    !isLogisticsDepotId(wreck.id) && wreck.resources.every((entry) => entry.remainingAmount <= 0)
+  );
+}
+
 function wreckViews(snapshot: SalvageLocalSpaceSnapshot): readonly SalvageWreckView[] {
   return snapshot.field.wrecks.map((wreck): SalvageWreckView => {
     const componentDefinition =
@@ -244,9 +250,7 @@ function wreckViews(snapshot: SalvageLocalSpaceSnapshot): readonly SalvageWreckV
       boardingAttempts: wreckBoardingAttempts(wreck),
       boardable: wreckCanBoard(wreck),
       scanLevel: wreck.inspected ? 'analyzed' : (wreck.scanLevel ?? 'unscanned'),
-      depleted:
-        !isLogisticsDepotId(wreck.id) &&
-        wreck.resources.every((entry) => entry.remainingAmount <= 0),
+      depleted: wreckDepleted(wreck),
       componentSignal: wreck.inspected && wreck.component !== null,
       component:
         wreck.inspected && wreck.component

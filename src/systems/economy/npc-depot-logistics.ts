@@ -71,7 +71,10 @@ function rotate(
   const cap = Math.max(0, Math.min(8, active.length - ORDINARY_FREIGHTERS));
   const order = [
     ...LOGISTICS_DEPOT_IDS.map((depotId) => ({ depotId, slots: BASE_SLOTS })),
-    ...targets.order.map((depotId) => ({ depotId, slots: BASE_SLOTS + (targets.extra[depotId] ?? 0) })),
+    ...targets.order.map((depotId) => ({
+      depotId,
+      slots: BASE_SLOTS + (targets.extra[depotId] ?? 0),
+    })),
   ];
   for (const { depotId, slots } of order) {
     while (
@@ -187,9 +190,11 @@ export function createNpcDepotLogistics(
     return undefined;
   }
   const state = stageNpcDepotCheckpoint(saved, npcs, resources);
-  const cash = state.cash ?? Object.fromEntries(
-    LOGISTICS_DEPOT_IDS.map((id) => [id, INITIAL_DEPOT_CASH + (state.repaid[id] ?? 0)])
-  );
+  const cash =
+    state.cash ??
+    Object.fromEntries(
+      LOGISTICS_DEPOT_IDS.map((id) => [id, INITIAL_DEPOT_CASH + (state.repaid[id] ?? 0)])
+    );
   Object.assign(state, { cash });
   const wallet = {
     funds: (id: string) => cash[id] ?? 0,
@@ -203,7 +208,12 @@ export function createNpcDepotLogistics(
   return {
     ...wallet,
     deliverWorker(npc, day, quoteTravel) {
-      return chooseWorkerDepotDelivery(npc, { pools, resources, markets, wallet, positions }, day, quoteTravel);
+      return chooseWorkerDepotDelivery(
+        npc,
+        { pools, resources, markets, wallet, positions },
+        day,
+        quoteTravel
+      );
     },
     choose(npc, day, quoteTravel) {
       if (!activeFreighter(npc)) return false;

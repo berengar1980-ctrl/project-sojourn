@@ -81,10 +81,7 @@ function deliveryLots(options: DepotDeliveryOptions): DepotDeliveryLot[] {
 }
 
 /** Shared stock mutation, after the caller validates and removes the cargo. */
-export function storeDepotLot(
-  options: DepotPricingOptions,
-  lot: DepotDeliveryLot
-): void {
+export function storeDepotLot(options: DepotPricingOptions, lot: DepotDeliveryLot): void {
   const pool = options.pools[lot.resourceId]!;
   const source = depotStockSource(options.depotId);
   const stocks = (pool.physicalStocks ??= {});

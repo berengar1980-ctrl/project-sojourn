@@ -6,14 +6,7 @@ function count(n: number): boolean {
   return Number.isSafeInteger(n) && n >= 0;
 }
 
-export function stageNpcDepotCheckpoint(
-  saved: NpcDepotCheckpoint | undefined,
-  npcs: readonly NpcEconomyState[],
-  resources: readonly EconomyResourceDefinition[]
-): NpcDepotCheckpoint {
-  if (!saved) return { serial: 0, lastWon: {}, leases: [], repaid: {} };
-  const ids = new Set(npcs.map((npc) => npc.id));
-  const resourceIds = new Set(resources.filter((r) => r.legality === 'legal').map((r) => r.id));
+function validateHeader(saved: NpcDepotCheckpoint, ids: ReadonlySet<string>): void {
   if (
     !count(saved.serial) ||
     !saved.lastWon ||
@@ -32,6 +25,17 @@ export function stageNpcDepotCheckpoint(
   ) {
     throw new Error('Invalid logistics depot checkpoint');
   }
+}
+
+export function stageNpcDepotCheckpoint(
+  saved: NpcDepotCheckpoint | undefined,
+  npcs: readonly NpcEconomyState[],
+  resources: readonly EconomyResourceDefinition[]
+): NpcDepotCheckpoint {
+  if (!saved) return { serial: 0, lastWon: {}, leases: [], repaid: {} };
+  const ids = new Set(npcs.map((npc) => npc.id));
+  const resourceIds = new Set(resources.filter((r) => r.legality === 'legal').map((r) => r.id));
+  validateHeader(saved, ids);
   for (const id of LOGISTICS_DEPOT_IDS) {
     if (saved.leases.filter((lease) => lease.depotId === id).length > 4)
       throw new Error('Too many depot concessions');

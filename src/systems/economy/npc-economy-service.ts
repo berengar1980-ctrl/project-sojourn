@@ -134,6 +134,21 @@ function startPendingTravel(npc: NpcEconomyState, options: NpcEconomyServiceOpti
   }
 }
 
+function choosePatrolAction(
+  npc: NpcEconomyState,
+  positions: Readonly<Record<string, EconomyPoint>>,
+  day: number,
+  options: NpcEconomyServiceOptions,
+  quoteTravel: ReturnType<typeof decisionTravelQuotes>
+): void {
+  const pirate = 'pirate' in npc && npc.pirate;
+  if (!pirate && options.depotLogistics?.deliverWorker(npc, day, quoteTravel)) return;
+  if (!pirate && handleCargoSale(npc, positions, day, quoteTravel)) return;
+  const accepted = options.travel?.requestPatrol?.(npc) ?? false;
+  if (accepted) markNpcTravelStarted(npc);
+  else beginNpcAutonomyPhase(npc, 'patrol-rest');
+}
+
 function chooseReadyAction(
   npc: NpcEconomyState,
   markets: EconomyMarketService,
@@ -159,15 +174,7 @@ function chooseReadyAction(
     chooseWorkerAction(npc, markets, resources, positions, day, quoteTravel, options.workPlanning);
     return;
   }
-  if (npc.role === 'patrol') {
-    const pirate = 'pirate' in npc && npc.pirate;
-    if (!pirate && options.depotLogistics?.deliverWorker(npc, day, quoteTravel)) return;
-    if (!pirate && handleCargoSale(npc, positions, day, quoteTravel)) return;
-    const accepted = options.travel?.requestPatrol?.(npc) ?? false;
-    if (accepted) markNpcTravelStarted(npc);
-    else beginNpcAutonomyPhase(npc, 'patrol-rest');
-    return;
-  }
+  if (npc.role === 'patrol') return choosePatrolAction(npc, positions, day, options, quoteTravel);
   beginRest(npc);
 }
 
@@ -335,6 +342,28 @@ function processNpcEconomyDay(
   }
 }
 
+function salvageLocalCargo(
+  allocator: PhysicalResourceAllocator,
+  npc: NpcEconomyState,
+  resourceId: string,
+  requestedQuantity: number,
+  sourceId?: string
+): number {
+  beginNpcAutonomyPhase(npc, 'working', 0);
+  const wanted = Math.min(quantity(requestedQuantity), cargoFree(npc));
+  if (wanted <= 0) return 0;
+  const stock = sourceId ? allocator.getPhysicalStock?.(resourceId, sourceId) : undefined;
+  const allocated =
+    sourceId && allocator.getPhysicalStock && allocator.withdrawPhysicalStock
+      ? stock === undefined
+        ? 0
+        : allocator.withdrawPhysicalStock(resourceId, sourceId, wanted)
+      : allocator.allocatePhysicalResource(resourceId, wanted);
+  if (allocated <= 0) return 0;
+  npc.cargo[resourceId] = quantity(npc.cargo[resourceId] ?? 0) + allocated;
+  return allocated;
+}
+
 export function createNpcEconomyService(
   markets: EconomyMarketService,
   allocator: PhysicalResourceAllocator,
@@ -400,19 +429,7 @@ export function createNpcEconomyService(
       return allocated;
     },
     salvageLocal(npc, resourceId, requestedQuantity, sourceId) {
-      beginNpcAutonomyPhase(npc, 'working', 0);
-      const wanted = Math.min(quantity(requestedQuantity), cargoFree(npc));
-      if (wanted <= 0) return 0;
-      const stock = sourceId ? allocator.getPhysicalStock?.(resourceId, sourceId) : undefined;
-      const allocated =
-        sourceId && allocator.getPhysicalStock && allocator.withdrawPhysicalStock
-          ? stock === undefined
-            ? 0
-            : allocator.withdrawPhysicalStock(resourceId, sourceId, wanted)
-          : allocator.allocatePhysicalResource(resourceId, wanted);
-      if (allocated <= 0) return 0;
-      npc.cargo[resourceId] = quantity(npc.cargo[resourceId] ?? 0) + allocated;
-      return allocated;
+      return salvageLocalCargo(allocator, npc, resourceId, requestedQuantity, sourceId);
     },
     setWorkPlanning(planning) {
       dailyOptions = { ...dailyOptions, workPlanning: planning };
