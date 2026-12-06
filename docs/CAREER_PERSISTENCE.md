@@ -2347,3 +2347,7 @@ Depotbestände, Kassen, Konzessionen und NPC-Transferphasen bleiben bei
 ihren bisherigen Checkpoint-Ownern. Keine neue Save-Version oder Migration.
 Die Depotfeld-Regression prüft Kontaktgeometrie, Drift und Kollisionsimpulse;
 die bestehenden NPC-Transfer- und Restore-Regressionen bleiben unverändert.
+
+### Wiederherstellung des organischen Gefahrennebels
+
+Die Sternkarte verwendet wieder ausschließlich die festen Gefahrenregionen für den Nebelatlas. Lokale Farbkerne an Kartensymbolen entfallen; keine Änderung an Navigation, Gefahrenstufen, Depotzuständen oder Save-Schema.
