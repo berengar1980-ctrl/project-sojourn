@@ -1,4 +1,5 @@
 import { isLogisticsDepotId, type DepotDeliveryQuote } from '../../core/logistics-depot';
+import type { LocalAsteroid } from '../../core/local-space-types';
 import type { HullScar } from '../../core/hull-scars';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { ParallelNativeDuelSnapshot } from '../../systems/combat/parallel-native-duels';
@@ -134,6 +135,7 @@ export interface SalvageSpaceViewModel {
   readonly securityDrone?: SecurityDroneSnapshot;
   readonly wrecks: readonly SalvageWreckView[];
   readonly debris: readonly SalvageDebris[];
+  readonly nativeAsteroids?: readonly LocalAsteroid[];
   readonly sections: readonly SalvageSection[];
   readonly selectedWreck: SalvageWreckView | null;
   readonly wreckClaimOwners: Readonly<Record<string, string>>;
@@ -350,6 +352,7 @@ export function createSalvageSpaceViewModel(
     npcShips: npcShipViews(npcShips, selectedNpcId, combat),
     wrecks,
     debris: snapshot.field.debris ?? [],
+    ...(snapshot.field.nativeAsteroids ? { nativeAsteroids: snapshot.field.nativeAsteroids } : {}),
     sections: snapshot.field.sections ?? [],
     selectedWreck: wrecks.find((wreck) => wreck.isSelected) ?? null,
     navigationTarget: snapshot.navigationTarget,

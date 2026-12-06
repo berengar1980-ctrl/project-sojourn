@@ -2301,3 +2301,14 @@ fehlenden Warenkosten begleichen. Vor einer weiteren Entnahme muss
 alte Depotfracht vollständig abgewickelt sein. Keine Ablieferung durch
 Rollenwechsel, solange Depotfracht offen ist. Drei Entnahmen und sieben
 Tage Nichtnutzung gelten ebenfalls für den Spieler. Keine neue Save-Version.
+
+## Logistikdepots – alle nativen Kartenvarianten
+
+Die Feldart folgt deterministisch dem vorhandenen Seed (fünf native
+Duel-Presets). Natürliche Asteroiden in Depotfeldern besitzen keine
+abbaubaren Ressourcen und sind keine weitere Wirtschaftspool-Autorität.
+Sie werden wie andere Kulissenkörper beim Feldaufbau aus dem bestehenden
+Seed erzeugt; laufende Kontakt- und Kampfzustände verwenden dieselben
+Objektreferenzen. Die bisherige Save/Load-Regel für lokale Kulissen bleibt
+unverändert, keine zusätzliche dauerhafte Positionserfassung. Depotfracht
+und Konzessionen sind davon unabhängig und bleiben gespeichert.

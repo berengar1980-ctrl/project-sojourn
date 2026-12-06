@@ -1,7 +1,7 @@
 import type { EconomyResourceId } from './economy-types';
 import type { AsteroidScanLevel } from './resource-types';
 import type { ShieldImpactEffect, ShieldState } from './shield-types';
-import type { LocalHullState, LocalShipState } from './local-space-types';
+import type { LocalAsteroid, LocalHullState, LocalShipState } from './local-space-types';
 import type { ShipComponentType } from './ship-types';
 import type { WorldPoint } from './world-types';
 
@@ -109,6 +109,8 @@ export interface SalvageField {
   readonly width: number;
   readonly height: number;
   readonly wrecks: SalvageWreck[];
+  /** Native non-mineable rocks in mixed logistics fields, shared with the combat solver. */
+  readonly nativeAsteroids?: LocalAsteroid[];
   /** Optional for event maps and compatibility with older field snapshots. */
   readonly debris?: SalvageDebris[];
   /** Large explorable-looking sections, visually independent of the throwable scrap pieces. */

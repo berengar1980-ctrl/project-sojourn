@@ -1,13 +1,18 @@
 import type { SalvageField } from '../../core/salvage-types';
 import type { WorldLocation, WorldPoint } from '../../core/world-types';
 import { seededLocalGate } from '../../core/local-space-exit';
-import { createDuelField } from '../combat/duel-arena-presets';
+import { createDuelField, DUEL_MAPS } from '../combat/duel-arena-presets';
 
 const DEPOT_RADIUS = 110;
 
 function depotPosition(field: SalvageField): WorldPoint {
   const gate = seededLocalGate(field.width, field.height, field.seed);
-  const bodies = [...field.wrecks, ...(field.debris ?? [])];
+  const bodies = [
+    ...field.wrecks,
+    ...(field.debris ?? []),
+    ...(field.sections ?? []),
+    ...(field.nativeAsteroids ?? []),
+  ];
   let best = { x: field.width / 2, y: field.height / 2 };
   let bestClearance = -Infinity;
   for (const x of [0.3, 0.4, 0.5, 0.6, 0.7]) {
@@ -27,10 +32,21 @@ function depotPosition(field: SalvageField): WorldPoint {
   return best;
 }
 
-/** Reuse the two native wreck presets. Scenery is not an additional salvage source. */
+/** Select one of the five native presets from the existing deterministic field seed. */
 export function createLogisticsDepotField(location: WorldLocation, seed: number): SalvageField {
-  const preset = seed % 2 === 0 ? 'scrap_scattered' : 'scrap_field';
-  const field = createDuelField(preset, seed, location.id).salvage!;
+  const preset = DUEL_MAPS[Math.abs(Math.trunc(seed)) % DUEL_MAPS.length]!.id;
+  const native = createDuelField(preset, seed, location.id);
+  const field: SalvageField = native.salvage ?? {
+    id: 'logistics-field:' + location.id + ':' + seed,
+    sourceLocationId: location.id,
+    seed,
+    width: native.arena.width,
+    height: native.arena.height,
+    wrecks: [],
+    ...(native.mining ? { nativeAsteroids: native.mining.asteroids } : {}),
+  };
+  // Native rocks remain the same physical objects but cannot supply additional cargo.
+  for (const asteroid of field.nativeAsteroids ?? []) asteroid.deposits.length = 0;
   const position = depotPosition(field);
   // No economic resources are created by a visit to a logistics location.
   for (let index = 0; index < field.wrecks.length; index += 1) {

@@ -2699,3 +2699,12 @@ Ein Spielerfrachter kann lokal am Depot eine Konzession beantragen und
 nach Vergabe bis zu dreimal Waren übernehmen. Dieselben Slots, dieselbe
 Losvergabe und dieselbe nachgelagerte Verkaufsabrechnung wie NPCs.
 Die lokale NPC-Bewegungsintegration und die Kartenvarianten bleiben offen.
+
+## Review-Log (2026-12-06): Logistikdepots, fünf native Karten
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Die fünf vorhandenen Duel-Presets werden anhand des Feldseeds ausgewählt.
+Die lokalen Depotinteraktionen bleiben in der bestehenden Feldszene;
+Asteroiden sind native physische Objekte ohne abbaubare Ressourcen.
+Kollisions-, Routen-, Kampf- und Renderpfade werden wiederverwendet.
+Die visuelle Abnahme und integrierte NPC-Umschlagmanöver stehen aus.

@@ -30,6 +30,24 @@ function salvageBodyPhysics(
   };
 }
 
+function nativeAsteroidCombatBody(asteroid: LocalAsteroid): CombatVisualAsteroid {
+  return bindFieldCombatBody(
+    {
+      id: asteroid.id,
+      kind: asteroid.kind,
+      routeBlocking: asteroid.routeBlocking,
+      position: { ...asteroid.position },
+      velocity: { ...asteroid.physics.velocity },
+      angularVelocity: asteroid.physics.angularVelocity,
+      physics: { ...asteroid.physics, velocity: { ...asteroid.physics.velocity } },
+      radius: asteroid.radius,
+      ...(asteroid.collisionRadius !== undefined ? { collisionRadius: asteroid.collisionRadius } : {}),
+      rotation: asteroid.rotation,
+    },
+    asteroid
+  );
+}
+
 /** Preserve every native mining body, including its real velocity and contact radius. */
 export function miningFieldCombatArena(
   instance: LocalSpaceInstance,
@@ -45,25 +63,7 @@ export function miningFieldCombatArena(
     attackerHeadingRadians: instance.ship.headingRadians,
     attackerVelocity: { ...velocity },
     asteroids: [
-      ...instance.asteroids.map((asteroid) =>
-        bindFieldCombatBody(
-          {
-            id: asteroid.id,
-            kind: asteroid.kind,
-            routeBlocking: asteroid.routeBlocking,
-            position: { ...asteroid.position },
-            velocity: { ...asteroid.physics.velocity },
-            angularVelocity: asteroid.physics.angularVelocity,
-            physics: { ...asteroid.physics, velocity: { ...asteroid.physics.velocity } },
-            radius: asteroid.radius,
-            ...(asteroid.collisionRadius !== undefined
-              ? { collisionRadius: asteroid.collisionRadius }
-              : {}),
-            rotation: asteroid.rotation,
-          },
-          asteroid
-        )
-      ),
+      ...instance.asteroids.map(nativeAsteroidCombatBody),
       ...wreckBodies,
     ],
     obstacles: [
@@ -186,7 +186,7 @@ export function salvageFieldCombatArena(field: SalvageField): StrategicCombatAre
   const unknownDebris = (field.debris ?? []).filter((debris) => !knownIds.has(debris.id));
   const unknownSections = (field.sections ?? []).filter((section) => !knownIds.has(section.id));
   const physics = new Map(salvageFieldPhysicsBodies(field).map((body) => [body.id, body]));
-  const asteroids = [
+  const salvageBodies = [
     ...unknownDebris.map(debrisCombatBody),
     ...field.wrecks.map(wreckCombatBody),
     ...unknownSections.map(sectionCombatBody),
@@ -209,6 +209,7 @@ export function salvageFieldCombatArena(field: SalvageField): StrategicCombatAre
       local
     );
   });
+  const asteroids = [...salvageBodies, ...(field.nativeAsteroids ?? []).map(nativeAsteroidCombatBody)];
   return {
     width: field.width,
     height: field.height,
@@ -292,6 +293,7 @@ export function syncSalvageCombatField(
     reconcileSalvageBodies(field.wrecks, remaining);
     reconcileSalvageBodies(field.debris, remaining);
     reconcileSalvageBodies(field.sections, remaining);
+    if (field.nativeAsteroids) syncMiningCombatField(field.nativeAsteroids, remaining);
     invalidateSalvagePhysics(field);
   }
 }

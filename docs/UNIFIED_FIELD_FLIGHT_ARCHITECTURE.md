@@ -2402,3 +2402,23 @@ CI 47414317168: Format, Lint, TypeScript, Abhängigkeiten und Persistenz
 bestanden; 429 Tests bestanden, Feature-Paritätsreview fehlte.
 Neue Verhaltens- und Restore-Regressionen sowie endgültige CI-Abnahme
 stehen aus. Historische Replay-Referenzen bleiben unverändert.
+
+
+### Logistikdepots – gemischte lokale Felder, 06.12.2026 (PR #442)
+
+Neue fachliche Anforderung: Depotkontakt in einem der fünf vorhandenen
+Duel-Presets. Keine neue Flug- oder Kontaktphysik. Die optionalen
+`SalvageField.nativeAsteroids` sind die Originalobjekte aus
+`createDuelField` / `generateMiningSpace`; nur die abbaubaren Deposits
+werden für reine Depotkulisse entfernt. `salvageFieldPhysicsBodies`
+führt sie zusammen mit den bisherigen Wrackkörpern; `advanceFieldBodies`
+bleibt der Integrator. Die Projektion zurück auf Wrackdaten betrifft nur
+Wrackbesitzer, nicht die bereits autoritativen Asteroiden.
+`nativeAsteroidCombatBody` wird sowohl im Mining- als auch im Depotfeld
+verwendet, `syncMiningCombatField` reconciliert dieselben nativen Körper.
+Der lokale Depot-Painter delegiert an den vorhandenen
+`ProceduralSpaceBodyRenderer`. Kein zusätzlicher Kontakt- oder Bewegungstick.
+Test: `tests/navigation/logistics-depot-field.test.cjs` prüft die fünf
+Seeds, Körperidentität und fehlende zusätzliche Rohstoffe. Der bestehende
+Architekturstatus wird nicht geändert. Integrierte CI und visuelle
+Abnahme noch ausstehend; lokale NPC-Umschlagbewegungen bleiben offen.
