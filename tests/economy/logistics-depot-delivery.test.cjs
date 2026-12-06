@@ -7,14 +7,23 @@ const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { createPlayerTradeService } = load('src/systems/economy/player-trade-service.ts');
 const { createEconomyMarketService } = load('src/systems/economy/market-service.ts');
-const { createEconomySimulationService } = load('src/systems/economy/economy-simulation-service.ts');
+const { createEconomySimulationService } = load(
+  'src/systems/economy/economy-simulation-service.ts'
+);
 const { depotTransferReady } = load('src/core/logistics-depot.ts');
 const { quoteDepotDelivery, deliverPlayerDepotCargo, depotStockSource } = load(
   'src/systems/economy/logistics-depot-transactions.ts'
 );
 const resources = [
   { id: 'ore', name: 'Ore', categoryId: 'raw', category: 'Raw', basePrice: 100, legality: 'legal' },
-  { id: 'illegal', name: 'Illegal', categoryId: 'contraband', category: 'Illegal', basePrice: 100, legality: 'illegal' },
+  {
+    id: 'illegal',
+    name: 'Illegal',
+    categoryId: 'contraband',
+    category: 'Illegal',
+    basePrice: 100,
+    legality: 'illegal',
+  },
 ];
 const markets = createEconomyMarketService([], resources);
 const trade = createPlayerTradeService(markets, 1000);
@@ -48,8 +57,16 @@ assert.equal(deliverPlayerDepotCargo(options), null);
 assert.equal(deliverPlayerDepotCargo({ ...options, role: 'freighter' }), null);
 assert.equal(deliverPlayerDepotCargo({ ...options, depotId: 'morrow-depot' }), null);
 const checkpoint = JSON.parse(JSON.stringify(simulation.exportState()));
-const restored = createEconomySimulationService(markets, trade.player, resources, 7, [], checkpoint);
+const restored = createEconomySimulationService(
+  markets,
+  trade.player,
+  resources,
+  7,
+  [],
+  checkpoint
+);
 assert.equal(restored.getPhysicalStock('ore', depotStockSource(options.depotId)), 90);
+assert.equal(restored.pools.ore.depotCostBasis[depotStockSource(options.depotId)], quote.payout);
 assert.equal(restored.getResourceTotal('ore'), before);
 trade.player.cargo.ore = { qty: 100, totalCost: 0, hiddenQty: 10 };
 assert(quoteDepotDelivery(options).payout < quote.payout);

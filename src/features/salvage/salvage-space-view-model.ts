@@ -245,7 +245,8 @@ function wreckViews(snapshot: SalvageLocalSpaceSnapshot): readonly SalvageWreckV
       boardable: wreckCanBoard(wreck),
       scanLevel: wreck.inspected ? 'analyzed' : (wreck.scanLevel ?? 'unscanned'),
       depleted:
-        !isLogisticsDepotId(wreck.id) && wreck.resources.every((entry) => entry.remainingAmount <= 0),
+        !isLogisticsDepotId(wreck.id) &&
+        wreck.resources.every((entry) => entry.remainingAmount <= 0),
       componentSignal: wreck.inspected && wreck.component !== null,
       component:
         wreck.inspected && wreck.component

@@ -2675,3 +2675,11 @@ mit Mining-, Bergungs- oder Patrol-Schiffen können nach lokalem Anflug
 legale sichtbare Fracht abladen. Preisangebot und physischer Depotbestand
 werden aus bestehenden Wirtschaftsautoritäten abgeleitet. Entnahmen und
 Konzessionen bleiben gesperrt bis zur Folgeintegration.
+
+## Review-Log (2026-12-06): Logistikdepots, NPC-Konzessionen
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Grundkonzessionen, rotationsbasierte Losvergabe, physische Entnahmen
+und nachgelagerte Kostenerstattung nutzen den vorhandenen NPC-Handel.
+Die lokale sichtbare Abholbewegung, NPC-Anlieferung, Spieler-Konzessionen,
+Großhandelsbonus und dynamische Zusatzkonzessionen sind noch offen.

@@ -28,7 +28,10 @@ function stockOf(options: DepotDeliveryOptions, resourceId: string): number {
   return options.pools[resourceId]?.physicalStocks?.[depotStockSource(options.depotId)] ?? 0;
 }
 
-function priceForDelivery(options: DepotDeliveryOptions, resource: EconomyResourceDefinition): number {
+function priceForDelivery(
+  options: DepotDeliveryOptions,
+  resource: EconomyResourceDefinition
+): number {
   const prices = options.markets
     .snapshot()
     .flatMap((market) => (market.entries[resource.id] ? [market.entries[resource.id]!.price] : []));
@@ -55,7 +58,10 @@ function deliveryLots(options: DepotDeliveryOptions): DepotDeliveryLot[] {
   });
 }
 
-function summarize(options: DepotDeliveryOptions, lots: readonly DepotDeliveryLot[]): DepotDeliveryQuote {
+function summarize(
+  options: DepotDeliveryOptions,
+  lots: readonly DepotDeliveryLot[]
+): DepotDeliveryQuote {
   return {
     depotId: options.depotId,
     eligible: isLogisticsDepotId(options.depotId) && options.role !== 'freighter',
@@ -87,17 +93,25 @@ export function deliverPlayerDepotCargo(options: DepotDeliveryOptions): DepotDel
   for (const lot of lots) {
     const pool = options.pools[lot.resourceId]!;
     if (!Number.isSafeInteger(stockOf(options, lot.resourceId) + lot.quantity)) return null;
+    if (!Number.isSafeInteger((pool.depotCostBasis?.[source] ?? 0) + lot.payout)) return null;
     const cargo = player.cargo[lot.resourceId]!;
-    if (!Number.isSafeInteger(cargo.qty) || !Number.isFinite(cargo.totalCost) || cargo.totalCost < 0)
+    if (
+      !Number.isSafeInteger(cargo.qty) ||
+      !Number.isFinite(cargo.totalCost) ||
+      cargo.totalCost < 0
+    )
       return null;
     if (!pool) return null;
   }
   // All lots have been validated synchronously; the authoritative cargo service removes them.
   for (const lot of lots) {
-    if (!options.trade.removeCargo(lot.resourceId, lot.quantity)) throw new Error('Depot cargo changed');
+    if (!options.trade.removeCargo(lot.resourceId, lot.quantity))
+      throw new Error('Depot cargo changed');
     const pool = options.pools[lot.resourceId]!;
     const stocks = (pool.physicalStocks ??= {});
     stocks[source] = (stocks[source] ?? 0) + lot.quantity;
+    const basis = (pool.depotCostBasis ??= {});
+    basis[source] = (basis[source] ?? 0) + lot.payout;
   }
   options.trade.grantCredits(quote.payout);
   for (const lot of lots) notifyPlayerSale(player, lot.resourceId);

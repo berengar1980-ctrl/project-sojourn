@@ -37,6 +37,7 @@ import { npcCargoUsed, cargoFree, quantity } from './npc-cargo';
 import { decisionTravelQuotes } from './npc-operating-decisions';
 import { sellToMarket, npcNetSaleUnitPrice } from './npc-market-transactions';
 import { completeLoading } from './npc-trade-loading';
+import { createNpcDepotLogistics } from './npc-depot-logistics';
 import { chargeNpcDailyOperatingExpenses } from './npc-operating-expenses';
 import { finishNpcWorksite } from './npc-work-planning';
 
@@ -84,7 +85,10 @@ function completeUnloading(
       : Number.POSITIVE_INFINITY;
   const price = markets.getEntry(npc.locationId, resourceId)?.price ?? 0;
   const moved = sellToMarket(npc, markets, npc.locationId, resourceId, day, requested);
-  if (moved > 0) options.onSale?.(npc, resourceId, moved, moved * npcNetSaleUnitPrice(npc, price));
+  if (moved > 0) {
+    options.depotLogistics?.settle(npc, resourceId, moved);
+    options.onSale?.(npc, resourceId, moved, moved * npcNetSaleUnitPrice(npc, price));
+  }
   else delete autonomy.delivery;
   if (
     npc.sideTradePlan &&
@@ -146,6 +150,7 @@ function chooseReadyAction(
 
   const quoteTravel = decisionTravelQuotes(options.travel?.quoteTravel);
   if (npc.role === 'trader' || npc.role === 'freighter') {
+    if (options.depotLogistics?.choose(npc, day, quoteTravel)) return;
     chooseTraderAction(npc, markets, resources, positions, day, quoteTravel);
     return;
   }
@@ -338,8 +343,17 @@ export function createNpcEconomyService(
 ): NpcEconomyService {
   if (checkpoint) validateNpcEconomyCheckpoint(checkpoint, npcs);
   let lastDay = checkpoint?.lastDay ?? -1;
-  let dailyOptions = options;
   const positions = options.positions ?? {};
+  const depotLogistics = createNpcDepotLogistics(
+    allocator.pools,
+    npcs,
+    resources,
+    markets,
+    positions,
+    options.isManaged,
+    checkpoint?.depotLogistics
+  );
+  let dailyOptions = depotLogistics ? { ...options, depotLogistics } : options;
   if (!checkpoint) initializeNpcEconomy(npcs, markets, positions);
 
   const advanceDay = (day: number): void => {
@@ -360,6 +374,7 @@ export function createNpcEconomyService(
         version: 1,
         lastDay,
         npcIds: npcs.map((npc) => npc.id),
+        ...(depotLogistics ? { depotLogistics: depotLogistics.exportState() } : {}),
       };
     },
     npcs,

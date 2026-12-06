@@ -1,0 +1,49 @@
+import { LOGISTICS_DEPOT_IDS, isLogisticsDepotId } from '../../core/logistics-depot';
+import type { EconomyResourceDefinition, NpcEconomyState } from '../../core/economy-types';
+import type { NpcDepotCheckpoint } from './npc-depot-logistics-types';
+
+function count(n: number): boolean {
+  return Number.isSafeInteger(n) && n >= 0;
+}
+
+export function stageNpcDepotCheckpoint(
+  saved: NpcDepotCheckpoint | undefined,
+  npcs: readonly NpcEconomyState[],
+  resources: readonly EconomyResourceDefinition[]
+): NpcDepotCheckpoint {
+  if (!saved) return { serial: 0, lastWon: {}, leases: [], repaid: {} };
+  const ids = new Set(npcs.map((npc) => npc.id));
+  const resourceIds = new Set(resources.filter((r) => r.legality === 'legal').map((r) => r.id));
+  if (
+    !count(saved.serial) ||
+    !saved.lastWon ||
+    !saved.repaid ||
+    !Array.isArray(saved.leases) ||
+    saved.leases.length > 6 ||
+    new Set(saved.leases.map((lease) => lease.npcId)).size !== saved.leases.length ||
+    Object.entries(saved.lastWon).some(([id, n]) => !ids.has(id) || !count(n) || n > saved.serial) ||
+    Object.entries(saved.repaid).some(([id, n]) => !isLogisticsDepotId(id) || !count(n))
+  ) {
+    throw new Error('Invalid logistics depot checkpoint');
+  }
+  for (const id of LOGISTICS_DEPOT_IDS) {
+    if (saved.leases.filter((lease) => lease.depotId === id).length > 2)
+      throw new Error('Too many depot concessions');
+  }
+  for (const lease of saved.leases) {
+    if (
+      !isLogisticsDepotId(lease.depotId) ||
+      !npcs.some((npc) => npc.id === lease.npcId && npc.role === 'freighter') ||
+      !count(lease.remaining) ||
+      lease.remaining > 3 ||
+      !count(lease.lastActivityDay) ||
+      !lease.lots ||
+      Object.entries(lease.lots).some(
+        ([id, lot]) => !resourceIds.has(id) || !count(lot.quantity) || !lot.quantity || !count(lot.cost)
+      )
+    ) {
+      throw new Error('Invalid depot concession');
+    }
+  }
+  return structuredClone(saved);
+}

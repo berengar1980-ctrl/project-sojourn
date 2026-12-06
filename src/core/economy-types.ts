@@ -33,6 +33,8 @@ export interface EconomyResourcePool {
   combatBuffer?: number;
   /** Material committed to individual physical resource objects. */
   physicalStocks?: Record<string, number>;
+  /** Original purchase cost of material in logistics depots, by physical stock key. */
+  depotCostBasis?: Record<string, number>;
 }
 
 export interface ResourceCirculationState {

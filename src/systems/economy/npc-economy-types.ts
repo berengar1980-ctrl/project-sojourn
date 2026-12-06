@@ -1,4 +1,5 @@
-import type { EconomyResourceId, NpcEconomyState } from '../../core/economy-types';
+import type { NpcDepotLogistics, NpcDepotCheckpoint } from './npc-depot-logistics-types';
+import type { EconomyResourcePool, EconomyResourceId, NpcEconomyState } from '../../core/economy-types';
 
 export interface EconomyPoint {
   readonly x: number;
@@ -33,6 +34,7 @@ export interface NpcWorkPlanning {
 }
 
 export interface PhysicalResourceAllocator {
+  readonly pools?: Readonly<Record<string, EconomyResourcePool>>;
   createMinedResource(resourceId: EconomyResourceId, amount: number): number;
   allocatePhysicalResource(resourceId: EconomyResourceId, amount: number): number;
   getPhysicalStock?(resourceId: string, sourceId: string): number | undefined;
@@ -52,6 +54,7 @@ export interface NpcEconomyCheckpoint {
   readonly version: 1;
   readonly lastDay: number;
   readonly npcIds: readonly string[];
+  readonly depotLogistics?: NpcDepotCheckpoint;
 }
 
 export interface NpcEconomyService {
@@ -88,6 +91,7 @@ export interface NpcTravelOperatingQuote {
 }
 
 export interface NpcEconomyServiceOptions {
+  readonly depotLogistics?: NpcDepotLogistics;
   readonly workPlanning?: NpcWorkPlanning;
   readonly isManaged?: (npc: NpcEconomyState) => boolean;
   readonly physicalSalvageWorker?: (npc: NpcEconomyState, day: number) => void;

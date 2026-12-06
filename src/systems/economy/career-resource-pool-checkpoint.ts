@@ -1,4 +1,5 @@
 import type { EconomyResourceDefinition, EconomyResourcePool } from '../../core/economy-types';
+import { isLogisticsDepotId } from '../../core/logistics-depot';
 
 export interface CareerResourcePoolCheckpoint {
   readonly version: 1;
@@ -26,7 +27,11 @@ export function captureCareerResourcePools(
     pools: Object.fromEntries(
       Object.entries(pools).map(([id, pool]) => [
         id,
-        { ...pool, ...(pool.physicalStocks ? { physicalStocks: { ...pool.physicalStocks } } : {}) },
+        {
+          ...pool,
+          ...(pool.physicalStocks ? { physicalStocks: { ...pool.physicalStocks } } : {}),
+          ...(pool.depotCostBasis ? { depotCostBasis: { ...pool.depotCostBasis } } : {}),
+        },
       ])
     ),
   };
@@ -63,6 +68,23 @@ function validateCatalog(
   return ids;
 }
 
+function validDepotBasis(pool: Readonly<EconomyResourcePool>): boolean {
+  const basis = pool.depotCostBasis;
+  if (basis === undefined) return true;
+  return (
+    basis !== null &&
+    typeof basis === 'object' &&
+    !Array.isArray(basis) &&
+    Object.entries(basis).every(
+      ([key, amount]) =>
+        key.startsWith('depot-stock:') &&
+        isLogisticsDepotId(key.slice('depot-stock:'.length)) &&
+        validCount(amount) &&
+        (amount === 0 || (pool.physicalStocks?.[key] ?? 0) > 0)
+    )
+  );
+}
+
 function copyValidatedPool(pool: Readonly<EconomyResourcePool> | undefined): EconomyResourcePool {
   if (
     !pool ||
@@ -77,6 +99,7 @@ function copyValidatedPool(pool: Readonly<EconomyResourcePool> | undefined): Eco
           'recordedLosses',
           'combatBuffer',
           'physicalStocks',
+          'depotCostBasis',
         ].includes(key)
     ) ||
     (pool.combatBuffer !== undefined && !validCount(pool.combatBuffer)) ||
@@ -85,6 +108,7 @@ function copyValidatedPool(pool: Readonly<EconomyResourcePool> | undefined): Eco
         typeof pool.physicalStocks !== 'object' ||
         Array.isArray(pool.physicalStocks) ||
         Object.entries(pool.physicalStocks).some(([id, amount]) => !id || !validCount(amount)))) ||
+    !validDepotBasis(pool) ||
     !validCount(pool.target) ||
     !validCount(pool.reserve) ||
     !validCount(pool.externalImports) ||
@@ -99,6 +123,7 @@ function copyValidatedPool(pool: Readonly<EconomyResourcePool> | undefined): Eco
     recordedLosses: pool.recordedLosses,
     ...(pool.combatBuffer !== undefined ? { combatBuffer: pool.combatBuffer } : {}),
     ...(pool.physicalStocks ? { physicalStocks: { ...pool.physicalStocks } } : {}),
+    ...(pool.depotCostBasis ? { depotCostBasis: { ...pool.depotCostBasis } } : {}),
   };
 }
 

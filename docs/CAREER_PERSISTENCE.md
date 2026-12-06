@@ -2248,3 +2248,21 @@ Anlieferung verschiebt vorhandene legale, sichtbare Fracht; weder Poolziel
 noch Reserve werden erhöht. Der Abgabepreis sinkt mit dem Bestand. Die
 Ankaufszahlung nutzt zunächst das bestehende Markt-Wallet-Modell; eine
 Depotkasse und die konzessionsgebundene Entnahme sind noch offen.
+
+## Logistikdepots – NPC-Konzessionen und Entnahmen
+
+Der bestehende NPC-Economy-Checkpoint besitzt optional den Zustand
+`depotLogistics` (Loszähler, letzte Vergabe, Konzessionen, offene
+Warenkosten und verbuchte Rückzahlungen). Der bestehende Ressourcenpool
+speichert optional `depotCostBasis` pro physischem Depotschlüssel.
+Alte Saves ohne diese Felder bleiben lesbar. Die Entnahme verschiebt
+physische Bestände in den existierenden NPC-Frachtraum, ohne Reserven
+oder Poolziele zu verändern; die tatsächlichen Ankaufskosten werden
+anteilig beim Verkauf abgerechnet. Bei Verlust oder Zahlungsunfähigkeit
+trägt das Depot den ungedeckten Anteil. Die Rückzahlungen werden
+verbucht; eine auszahlungsbegrenzende Depotkasse ist noch offen.
+Zwei Grundkonzessionen pro Depot, höchstens eine je Frachter, drei
+positive Entnahmen, anschließende Neuvergabe an länger wartende
+Bewerber, Ablauf nach sieben Tagen ohne Entnahme und ohne offene
+Depotfracht. NPCs ohne verfügbare Depotware handeln regulär. Die
+Anlieferung durch NPC-Arbeitsschiffe und Zusatzkonzessionen sind offen.

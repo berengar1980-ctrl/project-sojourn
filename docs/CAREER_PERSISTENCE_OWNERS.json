@@ -169,6 +169,20 @@
       "mode": "derived",
       "reason": "Stateless delivery quotes and transactions mutate existing checkpointed resource pool physical stocks and player trade authority; owns no independent state."
     },
+    "src/systems/economy/npc-depot-checkpoint.ts": {
+      "mode": "derived",
+      "reason": "Validates and clones the depot concession state owned by the NPC economy checkpoint."
+    },
+    "src/systems/economy/npc-depot-logistics-types.ts": {
+      "mode": "derived",
+      "reason": "Type contracts only; no mutable runtime state."
+    },
+    "src/systems/economy/npc-depot-logistics.ts": {
+      "mode": "persisted",
+      "reason": "Owns concession rotation, pickup claims and deferred freight settlements; stored as optional depotLogistics in the existing NPC economy checkpoint.",
+      "checkpoint": "src/systems/economy/npc-depot-checkpoint.ts",
+      "test": "tests/economy/npc-depot-logistics.test.cjs"
+    },
     "src/systems/economy/npc-economy-checkpoint.ts": {
       "mode": "derived",
       "reason": "Validates the existing NPC economy checkpoint and identity set without owning or mutating runtime state."

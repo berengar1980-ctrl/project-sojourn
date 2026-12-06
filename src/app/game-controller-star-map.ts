@@ -24,7 +24,7 @@ function locationHasActivity(
   const location = world.locations.find((entry) => entry.id === locationId);
   return Boolean(
     location &&
-      (location.activities[activity] || (activity === 'salvage' && isLogisticsDepotId(location.id)))
+    (location.activities[activity] || (activity === 'salvage' && isLogisticsDepotId(location.id)))
   );
 }
 

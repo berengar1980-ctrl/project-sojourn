@@ -30,7 +30,9 @@ for (const depot of depots) {
     assert(contact?.inspected);
     assert.equal(contact.integrity, 100);
     assert(field.wrecks.every((wreck) => wreck.resources.length === 0 && !wreck.component));
-    assert(salvageFieldPhysicsBodies(field).some((body) => body.id === depot.id && body.routeBlocking));
+    assert(
+      salvageFieldPhysicsBodies(field).some((body) => body.id === depot.id && body.routeBlocking)
+    );
   }
 }
 assert(!isLogisticsDepotId('morrow-depot'));

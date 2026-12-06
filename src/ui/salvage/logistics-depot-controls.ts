@@ -25,7 +25,8 @@ export function showLogisticsDepot(
     model.phase !== 'idle' ||
     model.combat !== null ||
     (inRange && (!quote?.eligible || !quote.quantity));
-  ui.inspectButton.title = inRange && !quote?.eligible ? 'Ladungsübernahme noch nicht verfügbar' : '';
+  ui.inspectButton.title =
+    inRange && !quote?.eligible ? 'Ladungsübernahme noch nicht verfügbar' : '';
 }
 
 export function activateDepotContact(
