@@ -181,3 +181,32 @@ assert(
 );
 
 console.log('PASS NPC miners enter, scan, mine until full and leave asteroid fields');
+
+const loadedMiner = {
+  ...miner,
+  cargo: { ferrite: 20 },
+  autonomy: { ...miner.autonomy, phase: 'working' },
+};
+let resumedDeparture = 0;
+const restoredLoaded = localMining.createNpcLocalMiningService({
+  locationId: 'test-field',
+  seed: fieldSeed,
+  width: 1000,
+  height: 800,
+  miners: [loadedMiner],
+  getAsteroids: () => [asteroid],
+  mine: () => { throw new Error('Full worker must not mine again'); },
+  depart: (npc) => {
+    resumedDeparture++;
+    npc.autonomy.phase = 'thinking';
+    return true;
+  },
+});
+assert.equal(restoredLoaded.ships.length, 1, 'full miners need a departure path after losing a pose');
+assert.equal(restoredLoaded.ships[0].phase, 'exiting');
+restoredLoaded.tick(0.08);
+restoredLoaded.tick(0.08);
+assert.equal(resumedDeparture, 1);
+assert.equal(restoredLoaded.ships.length, 0);
+assert.equal(loadedMiner.cargo.ferrite, 20);
+console.log('PASS full miner reentry completes physical departure without new extraction');

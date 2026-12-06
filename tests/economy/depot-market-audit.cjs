@@ -127,7 +127,8 @@ function createMarketObserver(markets, resources) {
         daysObserved: dayCount - 1,
         initialStock: total(Object.values(initial).map((row) => row.stock)),
         finalStock: total(Object.values(latest).map((row) => row.stock)),
-        emptyMarketEntryShare: total(Object.values(rows).map((row) => row.empty)) /
+        emptyMarketEntryShare:
+          total(Object.values(rows).map((row) => row.empty)) /
           Math.max(1, total(Object.values(rows).map((row) => row.samples))),
         resources: result,
       };
@@ -135,9 +136,8 @@ function createMarketObserver(markets, resources) {
   };
 }
 
-function createDepotMarketAudit(logistics, physical, markets, resources, ships) {
-  assert(logistics, 'depot logistics must be enabled in the horizon audit');
-  const depots = Object.fromEntries(
+function initialDepotRows(logistics) {
+  return Object.fromEntries(
     DEPOTS.map((id) => [
       id,
       {
@@ -157,6 +157,11 @@ function createDepotMarketAudit(logistics, physical, markets, resources, ships) 
       },
     ])
   );
+}
+
+function createDepotMarketAudit(logistics, physical, markets, resources, ships) {
+  assert(logistics, 'depot logistics must be enabled in the horizon audit');
+  const depots = initialDepotRows(logistics);
   const deliveriesByRole = {};
   const pickupsByShip = {};
   const depotSales = {};
@@ -224,7 +229,9 @@ function createDepotMarketAudit(logistics, physical, markets, resources, ships) 
         grants: state.serial,
         distinctWinners: Object.keys(state.lastWon).length,
         peakConcessions,
-        minimumUnlicensedActive: Number.isFinite(minimumUnlicensedActive) ? minimumUnlicensedActive : null,
+        minimumUnlicensedActive: Number.isFinite(minimumUnlicensedActive)
+          ? minimumUnlicensedActive
+          : null,
         sites,
         deliveriesByRole,
         pickupsByShip,

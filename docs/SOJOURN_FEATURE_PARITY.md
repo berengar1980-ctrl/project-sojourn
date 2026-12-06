@@ -2720,7 +2720,6 @@ Logistikdepots ohne regulären Markt. Alpha und Gamma erhalten die
 Gefahrenstufe 2 ihrer bestehenden geografischen Zonen, Beta bleibt 1.
 Keine Änderung an historischen Feature-IDs oder Handelsparametern.
 
-
 ### Depot-Economy-Audit, 90/180/360/365 Tage
 
 Keine Änderung historischer Feature-IDs oder der Handelsbalance. Die

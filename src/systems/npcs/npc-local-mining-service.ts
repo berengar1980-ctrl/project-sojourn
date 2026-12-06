@@ -113,7 +113,7 @@ function syncArrivals(runtime: MinerRuntime): void {
       name: npc.name,
       shipId: npc.shipId,
       ...createLocalNpcPhysicalPose(spawn, 0, speed),
-      phase: 'entering',
+      phase: workerCargoFull(npc) ? 'exiting' : 'entering',
       targetAsteroidId: null,
       laserActive: false,
       scanProgress: 0,
@@ -403,7 +403,8 @@ function tickMinerRuntime(runtime: MinerRuntime, deltaSeconds: number, combatant
       npc.hullHp <= 0 ||
       npc.locationId !== runtime.options.locationId ||
       (runtime.options.dynamicRoster &&
-        (npc.travel || npc.workLocationId !== npc.locationId || ship.name !== npc.name))
+        (npc.travel || npc.workLocationId !== npc.locationId || ship.name !== npc.name ||
+          npc.autonomy?.phase !== 'working'))
     ) {
       runtime.combatReturnPositions.delete(ship.npcId);
       runtime.ships.splice(index, 1);

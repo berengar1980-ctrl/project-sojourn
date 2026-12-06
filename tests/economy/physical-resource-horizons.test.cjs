@@ -23,7 +23,9 @@ const { permanentSalvageField, balancePermanentSalvageStocks } = load(
 const { generateMiningSpace } = load('src/systems/local-space/local-space-generator.ts');
 const { balanceAsteroidStocks } = load('src/app/game-controller-asteroid-stocks.ts');
 
-const { sellToMarket, npcNetSaleUnitPrice } = load('src/systems/economy/npc-market-transactions.ts');
+const { sellToMarket, npcNetSaleUnitPrice } = load(
+  'src/systems/economy/npc-market-transactions.ts'
+);
 const { LOGISTICS_DEPOT_IDS } = load('src/core/logistics-depot.ts');
 const { depotStockSource } = load('src/systems/economy/logistics-depot-transactions.ts');
 const positions = Object.fromEntries(
@@ -209,7 +211,14 @@ for (let day = 0; day < days; day++) {
     );
     claims = new WreckClaimRegistry();
     claims.restoreState(savedClaims);
-    npcs = createNpcEconomyService(markets, simulation, economyResources, ships, { positions }, savedNpcs);
+    npcs = createNpcEconomyService(
+      markets,
+      simulation,
+      economyResources,
+      ships,
+      { positions },
+      savedNpcs
+    );
     assert.deepEqual(npcs.exportState(), savedNpcs);
     depotAudit.reloads++;
     context = { economy: { simulation, wreckClaims: claims, npcs } };
@@ -227,7 +236,10 @@ for (let day = 0; day < days; day++) {
       0
     );
     assert.equal(stock, depotAudit.delivered - depotAudit.collected);
-    assert.equal(balance.reduce((sum, row) => sum + row.depotStock, 0), stock);
+    assert.equal(
+      balance.reduce((sum, row) => sum + row.depotStock, 0),
+      stock
+    );
     assert.equal(npcs.depotLogistics.funds(depotId), 1000000 - depotAudit.paid + depotAudit.repaid);
     assert(depotAudit.delivered > 0 && depotAudit.collected > 0);
     console.log(

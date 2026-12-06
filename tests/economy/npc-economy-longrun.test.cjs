@@ -116,10 +116,9 @@ const smuggling = createNpcSmugglingService(
   0,
   recordConfiscation
 );
-let depotAudit;
 const economy = createNpcEconomyService(markets, physical, economyResources, ships, {
   onSale: (npc, resourceId, quantity, gross) => {
-    depotAudit?.recordSale(npc, resourceId, quantity, gross);
+    depotAudit.recordSale(npc, resourceId, quantity, gross);
     smuggling.recordSale(npc, resourceId, quantity, gross);
     population.collectTradeCommission(Math.max(0, Math.round((gross * 0.06) / 0.94)));
   },
@@ -142,7 +141,13 @@ const economy = createNpcEconomyService(markets, physical, economyResources, shi
 });
 
 const { createDepotMarketAudit } = require('./depot-market-audit.cjs');
-depotAudit = createDepotMarketAudit(economy.depotLogistics, physical, markets, economyResources, ships);
+const depotAudit = createDepotMarketAudit(
+  economy.depotLogistics,
+  physical,
+  markets,
+  economyResources,
+  ships
+);
 
 const { createIntegratedFieldAudit } = require('./integrated-field-audit.cjs');
 const fieldAudit = integrated
@@ -254,6 +259,11 @@ function workerStatus(ship) {
     cargoUnits: Object.values(ship.cargo).reduce((total, units) => total + units, 0),
     cargoCapacity: ship.cargoCapacity,
     target: ship.travel?.finalTargetId,
+    depotVisit: ship.autonomy?.depotVisit,
+    pendingDestination: ship.autonomy?.pendingDestinationId,
+    combatMode: ship.combatMovement?.mode,
+    combatRecoverySeconds: ship.combatRecoverySeconds,
+    local: fieldAudit?.workerPose(ship),
   };
 }
 

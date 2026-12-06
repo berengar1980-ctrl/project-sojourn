@@ -10,6 +10,7 @@ import {
   isLogisticsDepotId,
   npcDepotVisitActive,
 } from '../../core/logistics-depot';
+import type { SectorNpcState } from '../../core/npc-types';
 import { createMulberryRandom } from '../../core/seeded-random';
 import { scheduleNpcTravel, beginNpcAutonomyPhase } from '../npcs/npc-autonomy';
 import type { EconomyMarketService } from './market-service';
@@ -53,6 +54,15 @@ function reconcileLostCargo(lease: NpcDepotLease, npc: NpcEconomyState): void {
   }
 }
 
+function pickupInProgress(npc: NpcEconomyState, depotId: string): boolean {
+  const sectorNpc = npc as Partial<SectorNpcState>;
+  return (
+    sectorNpc.travel?.finalTargetId === depotId ||
+    npc.autonomy?.pendingDestinationId === depotId ||
+    (npc.locationId === depotId && npcDepotVisitActive(npc))
+  );
+}
+
 function rotate(
   state: NpcDepotCheckpoint,
   npcs: readonly NpcEconomyState[],
@@ -78,13 +88,34 @@ function rotate(
     const outstanding = Object.keys(lease.lots).length > 0;
     if (
       !npc ||
-      (!outstanding && lease.remaining === 0 && npcCargoUsed(npc) === 0) ||
-      (!outstanding && day - lease.lastActivityDay >= UNUSED_DAYS)
+      (!outstanding && lease.remaining === 0) ||
+      (!outstanding && day - lease.lastActivityDay >= UNUSED_DAYS &&
+        !pickupInProgress(npc, lease.depotId))
     ) {
       state.leases.splice(i, 1);
     }
   }
   grantLeases(state, active, day, pools, managed, player);
+}
+
+function preferReadyApplicants(
+  candidates: string[],
+  active: readonly NpcEconomyState[],
+  pools: Readonly<Record<string, EconomyResourcePool>>,
+  depotId: string
+): void {
+  if (!hasStock(pools, depotId)) return;
+  const ready = candidates.filter(
+    (id) =>
+      id === PLAYER_DEPOT_APPLICANT ||
+      active.some((npc) => npc.id === id && availableForPickup(npc))
+  );
+  if (ready.length) candidates.splice(0, candidates.length, ...ready);
+}
+
+function availableForPickup(npc: NpcEconomyState): boolean {
+  const sectorNpc = npc as Partial<SectorNpcState>;
+  return npcCargoUsed(npc) === 0 && !sectorNpc.travel && !sectorNpc.combatMovement;
 }
 
 function grantLeases(
@@ -120,6 +151,7 @@ function grantLeases(
       ) {
         candidates.push(PLAYER_DEPOT_APPLICANT);
       }
+      preferReadyApplicants(candidates, active, pools, depotId);
       candidates.sort();
       if (!candidates.length) break;
       // The longest-waiting applicants enter the lottery first. Equal applicants
@@ -285,6 +317,7 @@ export function createNpcDepotLogistics(
           if (npc.autonomy?.depotVisit !== 'complete' && collect(npc, lease, pools, resources, day))
             return true;
         } else if (!quoteTravel || quoteTravel(npc, lease.depotId, npc.credits)) {
+          lease.lastActivityDay = day;
           scheduleNpcTravel(npc, lease.depotId, 'Depot · Warenabholung');
           return true;
         }
