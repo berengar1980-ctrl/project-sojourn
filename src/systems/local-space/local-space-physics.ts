@@ -60,6 +60,20 @@ export function applyAngularImpulseAtPoint(
   asteroid.physics.angularVelocity += cross(lever, impulse) / asteroid.physics.momentOfInertia;
 }
 
+/** Slow, bounded physical drift; collisions still use the ordinary impulse solver. */
+function advanceStationKeeping(asteroid: LocalAsteroid, dt: number): void {
+  const hold = asteroid.stationKeeping;
+  if (!hold) return;
+  const velocity = asteroid.physics.velocity;
+  const x = velocity.x + (hold.anchor.x - asteroid.position.x) * 0.006 * dt;
+  const y = velocity.y + (hold.anchor.y - asteroid.position.y) * 0.006 * dt;
+  const scale = Math.min(1, 1.5 / (Math.hypot(x, y) || 1));
+  asteroid.physics.velocity = { x: x * scale, y: y * scale };
+  const angle = hold.heading - asteroid.rotation;
+  const turn = asteroid.physics.angularVelocity + Math.atan2(Math.sin(angle), Math.cos(angle)) * 0.01 * dt;
+  asteroid.physics.angularVelocity = Math.max(-0.006, Math.min(0.006, turn));
+}
+
 export function integrateAsteroids(
   asteroids: readonly LocalAsteroid[],
   deltaSeconds: number,
@@ -67,6 +81,7 @@ export function integrateAsteroids(
   height: number
 ): void {
   for (const asteroid of asteroids) {
+    advanceStationKeeping(asteroid, deltaSeconds);
     let vx = asteroid.physics.velocity.x;
     let vy = asteroid.physics.velocity.y;
     let x = asteroid.position.x + vx * deltaSeconds;

@@ -107,14 +107,14 @@ function resolveShieldContact(
   if (relative.x * relative.x + relative.y * relative.y > maximumDistance * maximumDistance)
     return null;
   const local = rotate(relative, -ship.headingRadians);
-  const contact =
-    asteroid.contactGeometry === 'silhouette'
-      ? compoundContact(
-          shieldContactBody(center, ship.headingRadians, shield.radiusX, shield.radiusY),
-          rockContactBody(asteroid)
-        )
-      : null;
-  if (asteroid.contactGeometry === 'silhouette' && !contact) return null;
+  const compound = asteroid.contactGeometry === 'silhouette' || asteroid.contactEllipse !== undefined;
+  const contact = compound
+    ? compoundContact(
+        shieldContactBody(center, ship.headingRadians, shield.radiusX, shield.radiusY),
+        rockContactBody(asteroid)
+      )
+    : null;
+  if (compound && !contact) return null;
   const separationLocal = contact
     ? rotate(
         {
@@ -149,6 +149,10 @@ function resolveShieldContact(
     y: velocityAtContact.y - shipVelocity.y,
   };
   const impactSpeed = Math.max(0, -dot(relativeVelocity, normal));
+  // A massive depot must not turn its entire station mass into ship damage.
+  const impactMass = asteroid.contactEllipse
+    ? (shipMass * asteroid.physics.mass) / (shipMass + asteroid.physics.mass)
+    : asteroid.physics.mass;
   const impact =
     impactSpeed > 0.01 && (claimImpact?.(asteroid) ?? true)
       ? {
@@ -156,9 +160,9 @@ function resolveShieldContact(
           point: contactPoint,
           normal,
           surfaceAnchor,
-          mass: asteroid.physics.mass,
+          mass: impactMass,
           impactSpeed,
-          kineticEnergy: 0.5 * asteroid.physics.mass * impactSpeed * impactSpeed,
+          kineticEnergy: 0.5 * impactMass * impactSpeed * impactSpeed,
         }
       : null;
 
@@ -271,12 +275,13 @@ function resolveCollisionPair(a: LocalAsteroid, b: LocalAsteroid): void {
   const dy = b.position.y - a.position.y;
   if (dx * dx + dy * dy >= maximumDistance * maximumDistance) return;
 
-  const contact =
-    a.contactGeometry === 'silhouette' || b.contactGeometry === 'silhouette'
-      ? compoundContact(rockContactBody(a), rockContactBody(b))
-      : null;
-  if ((a.contactGeometry === 'silhouette' || b.contactGeometry === 'silhouette') && !contact)
-    return;
+  const compound =
+    a.contactGeometry === 'silhouette' ||
+    b.contactGeometry === 'silhouette' ||
+    a.contactEllipse !== undefined ||
+    b.contactEllipse !== undefined;
+  const contact = compound ? compoundContact(rockContactBody(a), rockContactBody(b)) : null;
+  if (compound && !contact) return;
 
   const distance = Math.hypot(dx, dy);
   const normal = contact?.normal ?? collisionNormal(a, b);

@@ -58,7 +58,8 @@ export function advanceDepotWorker(
   const preferred = workPoint(npc.id, depot);
   const saved = ship.routeState?.target;
   const savedRange = saved ? Math.hypot(saved.x - depot.position.x, saved.y - depot.position.y) : 0;
-  let point = saved && Math.abs(savedRange - depot.radius - 105) <= 12 ? saved : preferred;
+  if (saved && Math.abs(savedRange - depot.radius - 105) > 12) delete ship.routeState;
+  let point = ship.routeState && saved ? saved : preferred;
   if (!ship.routeState) {
     const route = planMiningApproachRoute({
       start: ship.position,
