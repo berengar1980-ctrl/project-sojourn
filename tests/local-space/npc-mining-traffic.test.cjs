@@ -195,14 +195,20 @@ const restoredLoaded = localMining.createNpcLocalMiningService({
   height: 800,
   miners: [loadedMiner],
   getAsteroids: () => [asteroid],
-  mine: () => { throw new Error('Full worker must not mine again'); },
+  mine: () => {
+    throw new Error('Full worker must not mine again');
+  },
   depart: (npc) => {
     resumedDeparture++;
     npc.autonomy.phase = 'thinking';
     return true;
   },
 });
-assert.equal(restoredLoaded.ships.length, 1, 'full miners need a departure path after losing a pose');
+assert.equal(
+  restoredLoaded.ships.length,
+  1,
+  'full miners need a departure path after losing a pose'
+);
 assert.equal(restoredLoaded.ships[0].phase, 'exiting');
 restoredLoaded.tick(0.08);
 restoredLoaded.tick(0.08);

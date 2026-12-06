@@ -35,7 +35,13 @@ export function advanceDepotWorker(
     delete ship.routeState;
     endTrafficLeg(ship);
     advanceSalvageWorkStationKeeping(
-      ship, ship.position, depot.position, dt, performance, bounds, depot.driftVelocity
+      ship,
+      ship.position,
+      depot.position,
+      dt,
+      performance,
+      bounds,
+      depot.driftVelocity
     );
     ship.workAccumulator = depotTransferReady(ship, depot) ? ship.workAccumulator + dt : 0;
     if (ship.workAccumulator >= 2) {

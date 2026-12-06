@@ -161,7 +161,13 @@ const travelFleet = Array.from({ length: 11 }, (_, i) => ({
   workResourceIds: [],
 }));
 const travelPools = { ore: { physicalStocks: {}, depotCostBasis: {} } };
-const travelService = createNpcDepotLogistics(travelPools, travelFleet, resources, markets, positions);
+const travelService = createNpcDepotLogistics(
+  travelPools,
+  travelFleet,
+  resources,
+  markets,
+  positions
+);
 travelService.choose(travelFleet[0], 0);
 const firstLease = travelService.exportState().leases[0];
 const traveller = travelFleet.find((ship) => ship.id === firstLease.npcId);
@@ -174,9 +180,11 @@ const unlicensed = travelFleet.find(
   (ship) => !travelService.exportState().leases.some((entry) => entry.npcId === ship.id)
 );
 travelService.choose(unlicensed, 20);
-assert(travelService.exportState().leases.some(
-  (entry) => entry.npcId === traveller.id && entry.depotId === firstLease.depotId
-));
+assert(
+  travelService
+    .exportState()
+    .leases.some((entry) => entry.npcId === traveller.id && entry.depotId === firstLease.depotId)
+);
 delete traveller.travel;
 traveller.locationId = firstLease.depotId;
 traveller.autonomy = {
@@ -187,6 +195,9 @@ traveller.autonomy = {
 };
 assert(travelService.transferAtDepot(traveller, 21));
 assert.equal(traveller.cargo.ore, 20);
-assert.equal(travelService.exportState().leases.find((entry) => entry.npcId === traveller.id).remaining, 2);
+assert.equal(
+  travelService.exportState().leases.find((entry) => entry.npcId === traveller.id).remaining,
+  2
+);
 assert(travelService.finishDepotVisit(traveller));
 console.log('PASS active pickup survives expiry during travel and local arrival');

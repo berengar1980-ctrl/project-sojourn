@@ -164,12 +164,19 @@ function createFieldAuditCallbacks({
     stats,
     workerPose(npc) {
       const miners = fields.field(npc.locationId)?.miners.ships ?? [];
-      const salvagers = salvageWorld.backgroundSalvagePatrol(context, npc.locationId)?.salvagers.ships ?? [];
+      const salvagers =
+        salvageWorld.backgroundSalvagePatrol(context, npc.locationId)?.salvagers.ships ?? [];
       const ship = [...miners, ...salvagers].find((entry) => entry.npcId === npc.id);
       if (!ship) return null;
-      return { phase: ship.phase, position: ship.position, speed: ship.speed,
-        target: ship.targetWreckId ?? ship.targetAsteroidId, exitPoint: ship.exitPoint,
-        route: ship.routeState, traffic: ship.trafficProgress };
+      return {
+        phase: ship.phase,
+        position: ship.position,
+        speed: ship.speed,
+        target: ship.targetWreckId ?? ship.targetAsteroidId,
+        exitPoint: ship.exitPoint,
+        route: ship.routeState,
+        traffic: ship.trafficProgress,
+      };
     },
     hooks: {
       ...bridge.fieldEngagementHooks(() => context),

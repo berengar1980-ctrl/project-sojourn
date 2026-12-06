@@ -89,7 +89,8 @@ function rotate(
     if (
       !npc ||
       (!outstanding && lease.remaining === 0) ||
-      (!outstanding && day - lease.lastActivityDay >= UNUSED_DAYS &&
+      (!outstanding &&
+        day - lease.lastActivityDay >= UNUSED_DAYS &&
         !pickupInProgress(npc, lease.depotId))
     ) {
       state.leases.splice(i, 1);
