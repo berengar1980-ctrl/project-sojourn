@@ -92,6 +92,16 @@ export function resolveShieldCollisions(
   return impacts;
 }
 
+function usesCompoundContact(asteroid: LocalAsteroid): boolean {
+  return asteroid.contactGeometry === 'silhouette' || asteroid.contactEllipse !== undefined;
+}
+
+/** A massive depot must not turn its entire station mass into ship damage. */
+function shieldImpactMass(asteroid: LocalAsteroid, shipMass: number): number {
+  const mass = asteroid.physics.mass;
+  return asteroid.contactEllipse ? (shipMass * mass) / (shipMass + mass) : mass;
+}
+
 function resolveShieldContact(
   ship: Pick<LocalShipState, 'position' | 'headingRadians'>,
   shipVelocity: WorldPoint,
@@ -107,8 +117,7 @@ function resolveShieldContact(
   if (relative.x * relative.x + relative.y * relative.y > maximumDistance * maximumDistance)
     return null;
   const local = rotate(relative, -ship.headingRadians);
-  const compound =
-    asteroid.contactGeometry === 'silhouette' || asteroid.contactEllipse !== undefined;
+  const compound = usesCompoundContact(asteroid);
   const contact = compound
     ? compoundContact(
         shieldContactBody(center, ship.headingRadians, shield.radiusX, shield.radiusY),
@@ -150,10 +159,7 @@ function resolveShieldContact(
     y: velocityAtContact.y - shipVelocity.y,
   };
   const impactSpeed = Math.max(0, -dot(relativeVelocity, normal));
-  // A massive depot must not turn its entire station mass into ship damage.
-  const impactMass = asteroid.contactEllipse
-    ? (shipMass * asteroid.physics.mass) / (shipMass + asteroid.physics.mass)
-    : asteroid.physics.mass;
+  const impactMass = shieldImpactMass(asteroid, shipMass);
   const impact =
     impactSpeed > 0.01 && (claimImpact?.(asteroid) ?? true)
       ? {
@@ -276,11 +282,7 @@ function resolveCollisionPair(a: LocalAsteroid, b: LocalAsteroid): void {
   const dy = b.position.y - a.position.y;
   if (dx * dx + dy * dy >= maximumDistance * maximumDistance) return;
 
-  const compound =
-    a.contactGeometry === 'silhouette' ||
-    b.contactGeometry === 'silhouette' ||
-    a.contactEllipse !== undefined ||
-    b.contactEllipse !== undefined;
+  const compound = usesCompoundContact(a) || usesCompoundContact(b);
   const contact = compound ? compoundContact(rockContactBody(a), rockContactBody(b)) : null;
   if (compound && !contact) return;
 
