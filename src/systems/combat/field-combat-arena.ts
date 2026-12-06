@@ -41,7 +41,9 @@ function nativeAsteroidCombatBody(asteroid: LocalAsteroid): CombatVisualAsteroid
       angularVelocity: asteroid.physics.angularVelocity,
       physics: { ...asteroid.physics, velocity: { ...asteroid.physics.velocity } },
       radius: asteroid.radius,
-      ...(asteroid.collisionRadius !== undefined ? { collisionRadius: asteroid.collisionRadius } : {}),
+      ...(asteroid.collisionRadius !== undefined
+        ? { collisionRadius: asteroid.collisionRadius }
+        : {}),
       rotation: asteroid.rotation,
     },
     asteroid
@@ -62,10 +64,7 @@ export function miningFieldCombatArena(
     attackerPosition: { ...instance.ship.position },
     attackerHeadingRadians: instance.ship.headingRadians,
     attackerVelocity: { ...velocity },
-    asteroids: [
-      ...instance.asteroids.map(nativeAsteroidCombatBody),
-      ...wreckBodies,
-    ],
+    asteroids: [...instance.asteroids.map(nativeAsteroidCombatBody), ...wreckBodies],
     obstacles: [
       ...instance.asteroids
         .filter((asteroid) => asteroid.routeBlocking)
@@ -209,7 +208,10 @@ export function salvageFieldCombatArena(field: SalvageField): StrategicCombatAre
       local
     );
   });
-  const asteroids = [...salvageBodies, ...(field.nativeAsteroids ?? []).map(nativeAsteroidCombatBody)];
+  const asteroids = [
+    ...salvageBodies,
+    ...(field.nativeAsteroids ?? []).map(nativeAsteroidCombatBody),
+  ];
   return {
     width: field.width,
     height: field.height,

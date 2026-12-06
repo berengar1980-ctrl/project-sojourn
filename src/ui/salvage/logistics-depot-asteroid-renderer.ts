@@ -22,7 +22,8 @@ export function drawNativeDepotAsteroids(
       point.y < -padding ||
       point.x > width + padding ||
       point.y > height + padding
-    ) continue;
+    )
+      continue;
     renderer.drawAsteroid({
       id: rock.id,
       x: point.x,

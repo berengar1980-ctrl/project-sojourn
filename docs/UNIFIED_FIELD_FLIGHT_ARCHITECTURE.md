@@ -2403,7 +2403,6 @@ bestanden; 429 Tests bestanden, Feature-Paritätsreview fehlte.
 Neue Verhaltens- und Restore-Regressionen sowie endgültige CI-Abnahme
 stehen aus. Historische Replay-Referenzen bleiben unverändert.
 
-
 ### Logistikdepots – gemischte lokale Felder, 06.12.2026 (PR #442)
 
 Neue fachliche Anforderung: Depotkontakt in einem der fünf vorhandenen
