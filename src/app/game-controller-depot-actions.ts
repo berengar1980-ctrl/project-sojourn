@@ -70,7 +70,8 @@ export function handleDepotUnload(
     return true;
   }
   if (quote.action === 'register' || quote.action === 'repay') {
-    report(options, feedback, depotResultText(options.depotTrade.unload(snapshot.cargoCapacityTons)));
+    const result = options.depotTrade.unload(snapshot.cargoCapacityTons);
+    report(options, feedback, depotResultText(result));
   } else if (quote.quantity > 0) {
     feedback.message = '';
     feedback.messageSeconds = 0;

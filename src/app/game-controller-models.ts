@@ -12,6 +12,7 @@ import { createSystemLogService } from '../systems/system-log/system-log-service
 import { runSceneZoomTransition } from '../ui/scene-transition';
 
 import { createControllerStarModel } from './game-controller-star-map';
+import { controllerDepotOverview } from './game-controller-depot-overview';
 import { patrolLocalModel } from './game-controller-patrol-local';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
 import { fieldNpcCombatViews } from './local-npc-combat-contacts';
@@ -123,6 +124,7 @@ export function controllerStarModel(context: ControllerRuntimeContext) {
   const worldTarget = context.world.world().locations.some((location) => location.id === target);
   return {
     ...base,
+    depots: controllerDepotOverview(context),
     ...(route ? { route } : {}),
     fuelStatus: {
       fuel: tank.fuel,

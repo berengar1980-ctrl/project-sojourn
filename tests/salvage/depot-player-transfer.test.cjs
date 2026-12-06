@@ -4,8 +4,9 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
-const { handleDepotUnload, tickDepotTransfer, depotTransferPresentation, cancelDepotTransfer } =
-  loadStandaloneTypeScriptModule(root, 'src/app/game-controller-depot-actions.ts');
+const transfer = loadStandaloneTypeScriptModule(root, 'src/app/game-controller-depot-actions.ts');
+const { handleDepotUnload, tickDepotTransfer } = transfer;
+const { depotTransferPresentation, cancelDepotTransfer } = transfer;
 const { LOGISTICS_DEPOT_IDS, DEPOT_TRANSFER_SECONDS } = loadStandaloneTypeScriptModule(
   root,
   'src/core/logistics-depot.ts'
@@ -86,4 +87,4 @@ function scenario(pickup) {
 
 scenario(false);
 scenario(true);
-console.log('PASS depot delivery and pickup complete once after three seconds; cancellation is free');
+console.log('PASS timed depot delivery, pickup and cancellation');

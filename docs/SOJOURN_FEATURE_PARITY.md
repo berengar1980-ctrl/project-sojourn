@@ -2758,3 +2758,12 @@ Frachtstromdarstellung. Der Spieler erhält die tatsächliche Menge und
 Gutschrift beziehungsweise die erst beim Verkauf fällige Kostenbasis
 als Abschlussmeldung. Bestehende Handels- und Konzessionsregeln bleiben
 unverändert. Die visuelle Abnahme steht aus.
+
+## Review-Log (2026-12-06): Depotübersicht auf der Sternkarte
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Das Handelsmenü zeigt die Bestände aller Depots nach Rohstoff,
+den persönlichen Konzessionsstatus, verbleibende Entnahmen und
+die Belegung der Konzessionsplätze. Die Ortsauswahl nutzt die normale
+Sternkartennavigation; die Vergabemeldung nutzt das Systemlog.
+Keine Änderung an Vergabe, Entnahme, Handelsbonus oder Ressourcenbilanz.

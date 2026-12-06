@@ -102,7 +102,26 @@ export interface StarMapWorldEvent {
   readonly dangerLevel: 0 | 1 | 2 | 3;
 }
 
+export interface DepotMapView {
+  readonly id: string;
+  readonly name: string;
+  readonly stock: number;
+  readonly resources: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly quantity: number;
+  }[];
+  readonly occupiedSlots: number;
+  readonly slots: number;
+  readonly playerState: 'none' | 'waiting' | 'licensed';
+  readonly remaining?: number;
+  readonly expiresIn?: number;
+  readonly outstanding?: boolean;
+  readonly grantSerial?: number;
+}
+
 export interface StarMapViewModel {
+  readonly depots?: readonly DepotMapView[];
   readonly worldEvents?: readonly StarMapWorldEvent[];
   readonly fuelStatus?: StarMapFuelView;
   readonly worldId: string;

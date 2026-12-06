@@ -1,4 +1,5 @@
 import { isLogisticsDepotId } from '../../core/logistics-depot';
+import { bindDepotDirectory, depotSelectionDescription } from './star-map-depot-directory';
 import { renderStarMapMissionPane } from './star-map-mission-pane';
 import type { CampaignJournalEntry } from '../../core/campaign-types';
 import type { RouteProfile } from '../../systems/navigation/route-planner';
@@ -166,7 +167,7 @@ function createSelectionUpdater(
 
     kind.textContent = selected.kind.replace('-', ' ').toUpperCase();
     name.textContent = selected.name;
-    description.textContent = selected.description;
+    description.textContent = depotSelectionDescription(model, selected.id) ?? selected.description;
     const route = model.route ? ` · ROUTE ${Math.round(model.route.distance)}` : '';
     const assessment = model.fuelStatus?.personalRisk;
     const personal = assessment
@@ -344,11 +345,17 @@ function createMenuContentRefresher(
       actions.onSelectLocation(id);
     },
   };
+  const refreshDepots = bindDepotDirectory(
+    menu.tradePane,
+    getModel,
+    directoryActions.onSelectLocation
+  );
   const refreshMissionView = (): void => {
     if (menu.activeSection() === 'missions') refresh();
   };
   const refresh = (): void => {
     const section = menu.activeSection();
+    if (section === 'trade') refreshDepots();
     if (section === 'trade') renderCargoScanner();
     else if (section === 'contacts') {
       renderStarMapContacts(getModel(), menu.contactsPane, directoryActions);

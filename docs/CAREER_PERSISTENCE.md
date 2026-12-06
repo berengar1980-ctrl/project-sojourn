@@ -2360,3 +2360,12 @@ Fracht noch Credits oder Konzessionen. NPCs nutzen ihren vorhandenen
 gespeicherten Arbeitsakkumulator mit derselben Dauer. Der angezeigte
 Warenwert wird aus der bestehenden Kostenbasis berechnet, ohne zusätzliche
 Buchung oder Save-Felder. Keine neue Save-Version oder Migration.
+
+### Logistikdepots – Sternkartenübersicht
+
+Die Übersicht liest physische Depotbestände und den vorhandenen
+NPC-Depot-Checkpoint. Mengen, Konzessionsstatus, Restentnahmen und
+Ablauf werden abgeleitet; der Kurzzeitcache und die Meldung über die
+Vergabe sind flüchtig. Keine neue Zustandsautorität, keine zusätzlichen
+Save-Felder. Der freie Anflug und die bestehende Vergaberegel bleiben
+unverändert.
