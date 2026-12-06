@@ -29,7 +29,12 @@ export interface NpcDepotCheckpoint {
 
 export interface PlayerDepotOperations {
   quote(depotId: string, capacity: number): DepotDeliveryQuote;
-  execute(depotId: string, capacity: number, day: number, trade: PlayerTradeService): DepotDeliveryQuote | null;
+  execute(
+    depotId: string,
+    capacity: number,
+    day: number,
+    trade: PlayerTradeService
+  ): DepotDeliveryQuote | null;
   hasOutstanding(): boolean;
 }
 

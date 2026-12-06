@@ -37,8 +37,7 @@ export function controllerDepotTrade(context: ControllerRuntimeContext) {
           ? { ...quote, eligible: false, quantity: 0, payout: 0, status: 'OFFENE DEPOTFRACHT' }
           : quote;
       },
-      unload: () =>
-        concession?.hasOutstanding() ? null : deliverPlayerDepotCargo(options),
+      unload: () => (concession?.hasOutstanding() ? null : deliverPlayerDepotCargo(options)),
     },
   };
 }

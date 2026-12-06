@@ -64,7 +64,10 @@ export interface PlayerTradeService extends PlayerCampaignEconomyActions {
 type DepotSaleSettlement = (resourceId: string, quantity: number, gross: number) => number;
 const depotSaleSettlements = new WeakMap<PlayerEconomyState, DepotSaleSettlement>();
 
-export function observePlayerDepotSales(player: PlayerEconomyState, settle: DepotSaleSettlement): void {
+export function observePlayerDepotSales(
+  player: PlayerEconomyState,
+  settle: DepotSaleSettlement
+): void {
   depotSaleSettlements.set(player, settle);
 }
 

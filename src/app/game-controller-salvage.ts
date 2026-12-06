@@ -93,7 +93,9 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
   );
   return {
     ...model,
-    ...(options.depotTrade ? { depotDelivery: options.depotTrade.quote(model.cargoCapacityTons) } : {}),
+    ...(options.depotTrade
+      ? { depotDelivery: options.depotTrade.quote(model.cargoCapacityTons) }
+      : {}),
     fleet: model.combat ? (options.getFleet?.() ?? null) : null,
     securityDrone: context.drone.snapshot(),
     npcCombats: (options.getNpcCombats?.() ?? []).filter((duel) =>

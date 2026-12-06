@@ -4,7 +4,11 @@ import type {
   NpcEconomyState,
   PlayerEconomyState,
 } from '../../core/economy-types';
-import { LOGISTICS_DEPOT_IDS, PLAYER_DEPOT_APPLICANT, isLogisticsDepotId } from '../../core/logistics-depot';
+import {
+  LOGISTICS_DEPOT_IDS,
+  PLAYER_DEPOT_APPLICANT,
+  isLogisticsDepotId,
+} from '../../core/logistics-depot';
 import { createMulberryRandom } from '../../core/seeded-random';
 import { scheduleNpcTravel, beginNpcAutonomyPhase } from '../npcs/npc-autonomy';
 import type { EconomyMarketService } from './market-service';
@@ -60,7 +64,10 @@ function rotate(
   for (let i = state.leases.length - 1; i >= 0; i--) {
     const lease = state.leases[i]!;
     if (lease.npcId === PLAYER_DEPOT_APPLICANT && player) {
-      if (!Object.keys(lease.lots).length && (lease.remaining === 0 || day - lease.lastActivityDay >= UNUSED_DAYS)) {
+      if (
+        !Object.keys(lease.lots).length &&
+        (lease.remaining === 0 || day - lease.lastActivityDay >= UNUSED_DAYS)
+      ) {
         state.leases.splice(i, 1);
       }
       continue;
@@ -105,7 +112,11 @@ function grantLeases(
       const candidates = active
         .filter((npc) => !managed?.(npc) && !state.leases.some((lease) => lease.npcId === npc.id))
         .map((npc) => npc.id);
-      if (player && state.playerRequest === depotId && !state.leases.some((lease) => lease.npcId === PLAYER_DEPOT_APPLICANT)) {
+      if (
+        player &&
+        state.playerRequest === depotId &&
+        !state.leases.some((lease) => lease.npcId === PLAYER_DEPOT_APPLICANT)
+      ) {
         candidates.push(PLAYER_DEPOT_APPLICANT);
       }
       candidates.sort();

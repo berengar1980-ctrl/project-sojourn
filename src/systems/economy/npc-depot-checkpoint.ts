@@ -1,4 +1,8 @@
-import { LOGISTICS_DEPOT_IDS, PLAYER_DEPOT_APPLICANT, isLogisticsDepotId } from '../../core/logistics-depot';
+import {
+  LOGISTICS_DEPOT_IDS,
+  PLAYER_DEPOT_APPLICANT,
+  isLogisticsDepotId,
+} from '../../core/logistics-depot';
 import type { EconomyResourceDefinition, NpcEconomyState } from '../../core/economy-types';
 import type { NpcDepotCheckpoint } from './npc-depot-logistics-types';
 
@@ -36,7 +40,10 @@ export function stageNpcDepotCheckpoint(
   if (!saved) return { serial: 0, lastWon: {}, leases: [], repaid: {} };
   const ids = new Set(npcs.filter((npc) => npc.role === 'freighter').map((npc) => npc.id));
   if (playerAvailable) ids.add(PLAYER_DEPOT_APPLICANT);
-  if (saved.playerRequest !== undefined && (!playerAvailable || !isLogisticsDepotId(saved.playerRequest))) {
+  if (
+    saved.playerRequest !== undefined &&
+    (!playerAvailable || !isLogisticsDepotId(saved.playerRequest))
+  ) {
     throw new Error('Invalid player depot application');
   }
   const resourceIds = new Set(resources.filter((r) => r.legality === 'legal').map((r) => r.id));

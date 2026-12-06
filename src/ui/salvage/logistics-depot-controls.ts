@@ -1,4 +1,8 @@
-import { depotTransferReady, isLogisticsDepotId, type DepotDeliveryQuote } from '../../core/logistics-depot';
+import {
+  depotTransferReady,
+  isLogisticsDepotId,
+  type DepotDeliveryQuote,
+} from '../../core/logistics-depot';
 import type { SalvageSpaceViewModel } from '../../features/salvage/salvage-space-view-model';
 import { workPointFromDirection } from '../../systems/local-space/local-space-work-geometry';
 import type { SalvageControls, SalvageSpacePanelOptions } from './salvage-space-panel-controls';
@@ -20,9 +24,7 @@ export function showLogisticsDepot(
   ui.inspectButton.hidden = false;
   ui.inspectButton.textContent = inRange ? depotAction(quote) : 'DEPOT ANFLIEGEN';
   ui.inspectButton.disabled =
-    model.phase !== 'idle' ||
-    model.combat !== null ||
-    (inRange && !depotActionAvailable(quote));
+    model.phase !== 'idle' || model.combat !== null || (inRange && !depotActionAvailable(quote));
   ui.inspectButton.title = inRange && !depotActionAvailable(quote) ? (quote?.status ?? '') : '';
 }
 
@@ -67,7 +69,9 @@ function depotStatus(quote: DepotDeliveryQuote | undefined): string {
       quote.remaining === undefined ? '' : 'ENTNAHMEN ' + quote.remaining + '/3',
       quote.quantity ? quote.quantity + ' t' : '',
       quote.payout < 0 ? Math.abs(quote.payout) + ' CR' : '',
-    ].filter(Boolean).join(' · ');
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
   return base + ' · ANKAUF ' + quote.quantity + ' t / ' + quote.payout + ' CR';
 }

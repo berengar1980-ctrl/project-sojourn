@@ -96,4 +96,6 @@ assert.equal(debt.payout, -1000);
 assert(restored.player.execute(alpha, 20, day, trade));
 assert.equal(restored.player.hasOutstanding(), false);
 assert.equal(restored.player.quote(alpha, 20).remaining, 1);
-console.log('PASS player lottery, free pickup, save/restore, market settlement and missing cargo repayment');
+console.log(
+  'PASS player lottery, free pickup, save/restore, market settlement and missing cargo repayment'
+);

@@ -61,7 +61,10 @@ function pickupLots(context: PlayerDepotContext, depotId: string, capacity: numb
 
 function missingLots(context: PlayerDepotContext, lease: NpcDepotLease): PickupLot[] {
   return Object.entries(lease.lots).flatMap(([resourceId, lot]) => {
-    const missing = Math.max(0, lot.quantity - quantity(context.player.cargo[resourceId]?.qty ?? 0));
+    const missing = Math.max(
+      0,
+      lot.quantity - quantity(context.player.cargo[resourceId]?.qty ?? 0)
+    );
     return missing
       ? [{ resourceId, quantity: missing, cost: Math.round((lot.cost * missing) / lot.quantity) }]
       : [];
