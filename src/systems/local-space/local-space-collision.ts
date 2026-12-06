@@ -310,10 +310,11 @@ function resolveCollisionPair(a: LocalAsteroid, b: LocalAsteroid): void {
   const normal = contact?.normal ?? collisionNormal(a, b);
   const overlap = contact?.depth ?? maximumDistance - distance;
   const radialPoint = depotCircleContactPoint(a, b, normal);
-  const contactPoint = radialPoint ?? contact?.point ?? {
+  const defaultPoint = {
     x: a.position.x + normal.x * localAsteroidContactRadius(a),
     y: a.position.y + normal.y * localAsteroidContactRadius(a),
   };
+  const contactPoint = radialPoint ?? contact?.point ?? defaultPoint;
   resolvePairImpulse(a, b, normal, contactPoint);
   separateContactBodies(asteroidContactBody(a), asteroidContactBody(b), normal, overlap);
 }
