@@ -87,4 +87,5 @@ jobs:
           node tests/navigation/logistics-depot-field.test.cjs || status=1
           node tests/economy/logistics-depot-delivery.test.cjs || status=1
           node tests/economy/npc-depot-logistics.test.cjs || status=1
+          node tests/economy/player-depot-operations.test.cjs || status=1
           exit "$status"
