@@ -1,3 +1,4 @@
+import { isLogisticsDepotId } from '../../core/logistics-depot';
 import { renderStarMapMissionPane } from './star-map-mission-pane';
 import type { CampaignJournalEntry } from '../../core/campaign-types';
 import type { RouteProfile } from '../../systems/navigation/route-planner';
@@ -43,6 +44,7 @@ function activityLabels(model: StarMapViewModel): string {
     selected.activities.trade ? 'HANDEL' : null,
     selected.activities.mine ? 'MINING' : null,
     selected.activities.salvage ? 'BERGUNG' : null,
+    isLogisticsDepotId(selected.id) ? 'LOGISTIKDEPOT' : null,
     selected.activities.refuel ? 'TREIBSTOFF' : null,
     selected.activities.missions ? 'MISSIONEN' : null,
     selected.activities.shipyard ? 'WERFT' : null,

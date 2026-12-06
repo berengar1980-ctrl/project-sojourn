@@ -1,3 +1,4 @@
+import { isLogisticsDepotId } from '../../core/logistics-depot';
 import { drawFieldHullDamage, type CombatHullParticles } from '../combat/combat-damage-visual';
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { centerLocalFieldCamera } from '../map/local-field-camera-centering';
@@ -296,6 +297,12 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     point: { x: number; y: number },
     radius: number
   ): void {
+    if (isLogisticsDepotId(wreck.id)) {
+      this.context.fillStyle = '#d1e4eb';
+      this.context.font = '12px ui-monospace, monospace';
+      this.context.fillText(wreck.name.toUpperCase(), point.x + radius + 8, point.y);
+      return;
+    }
     if (!this.scanLabelsVisible) return;
     if (wreck.scanLevel === 'surveyed' || wreck.scanLevel === 'analyzed') {
       const lines =

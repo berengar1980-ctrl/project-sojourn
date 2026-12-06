@@ -1,3 +1,4 @@
+import { isLogisticsDepotId } from '../core/logistics-depot';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
 import { salvageFieldPhysicsBodies } from '../systems/salvage/salvage-container-motion';
 import { measurePerformance } from '../core/performance-diagnostics';
@@ -79,7 +80,7 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
     options.ship,
     options.player,
     options.componentInventory.list(),
-    options.location.name + ' // Bergung',
+    options.location.name + (isLogisticsDepotId(options.location.id) ? ' // Logistik' : ' // Bergung'),
     [
       ...salvageNpcShips(npcSalvage),
       ...salvagePirateShips(context.pirates, options.sectorNpcs),

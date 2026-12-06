@@ -2660,3 +2660,10 @@ Schiffs-ID, Rolle, Waffen-Slot-Kompatibilität und Klassenwerte bleiben
 unverändert. Der Katalogtest prüft die drei Engine-Hardpoints dieses
 Rumpfs explizit; alle übrigen Spielerrümpfe behalten zwei. Die visuelle
 Abnahme im Spiel steht aus.
+
+## Review-Log (2026-12-06): Logistikdepots, Kartenintegration
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Drei
+Depotstandorte erhalten Quadersymbole, lokale Wrackfeld-Presets und eine
+anklickbare Annäherungsaktion. Bestehende Navigation, Flug- und
+Kontaktlogik bleiben erhalten. Warenübergabe und Konzessionen sind offen.

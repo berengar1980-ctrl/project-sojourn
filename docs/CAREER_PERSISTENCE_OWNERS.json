@@ -401,6 +401,10 @@
       "mode": "derived",
       "reason": "Pure wreck factory mutating an explicitly passed live salvage field; the field owns its spawned wrecks and this module retains no private state."
     },
+    "src/systems/salvage/logistics-depot-field.ts": {
+      "mode": "derived",
+      "reason": "Regenerates depot scenery from the existing location ID and checkpointed field seed; owns no independent stock, cargo or credits."
+    },
     "src/systems/salvage/salvage-local-motion.ts": {
       "mode": "derived",
       "reason": "Synchronizes the live salvage ship with combat and field motion; pose, work phase and cargo remain owned by existing runtime authorities."

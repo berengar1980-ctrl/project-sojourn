@@ -1,3 +1,4 @@
+import { isLogisticsDepotId } from '../../core/logistics-depot';
 import type { HullScar } from '../../core/hull-scars';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { ParallelNativeDuelSnapshot } from '../../systems/combat/parallel-native-duels';
@@ -191,6 +192,7 @@ function cargoView(player: Pick<PlayerEconomyState, 'cargo'>): readonly SalvageC
 function salvageWreckKindLabel(
   wreck: SalvageLocalSpaceSnapshot['field']['wrecks'][number]
 ): string {
+  if (isLogisticsDepotId(wreck.id)) return 'LOGISTIKDEPOT';
   return wreck.combatWreckVariant
     ? 'KAMPFWRACK'
     : wreck.sectionVariant
@@ -241,7 +243,8 @@ function wreckViews(snapshot: SalvageLocalSpaceSnapshot): readonly SalvageWreckV
       boardingAttempts: wreckBoardingAttempts(wreck),
       boardable: wreckCanBoard(wreck),
       scanLevel: wreck.inspected ? 'analyzed' : (wreck.scanLevel ?? 'unscanned'),
-      depleted: wreck.resources.every((entry) => entry.remainingAmount <= 0),
+      depleted:
+        !isLogisticsDepotId(wreck.id) && wreck.resources.every((entry) => entry.remainingAmount <= 0),
       componentSignal: wreck.inspected && wreck.component !== null,
       component:
         wreck.inspected && wreck.component

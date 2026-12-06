@@ -1,3 +1,5 @@
+import { isLogisticsDepotId } from '../../core/logistics-depot';
+import { drawLogisticsDepotMarker } from './logistics-depot-marker';
 import { measurePerformance } from '../../core/performance-diagnostics';
 import { resizeMapCanvasBackingStore } from './map-canvas-backing-store';
 import type { WorldPoint } from '../../core/world-types';
@@ -388,8 +390,9 @@ export class TopdownMapRenderer {
     const radius = mapLocationVisualRadius(location, this.camera.getRelativeZoom());
     const starPoint = this.camera.worldToScreen(this.model.star.position, width, height);
     const light = { x: starPoint.x - point.x, y: starPoint.y - point.y };
-
-    if (this.displayMode === 'nav') this.navRenderer.drawLocation(location, point, radius);
+    if (isLogisticsDepotId(location.id)) {
+      drawLogisticsDepotMarker(this.context, point, radius, this.displayMode === 'nav');
+    } else if (this.displayMode === 'nav') this.navRenderer.drawLocation(location, point, radius);
     else if (location.kind === 'asteroid-field') {
       this.spaceBodies.drawAsteroidField(location.id, point.x, point.y, radius, light);
     } else if (location.kind === 'station') {
@@ -403,7 +406,6 @@ export class TopdownMapRenderer {
       });
     } else if (location.kind === 'wreck') drawStarMapWreckMarker(this.context, point, radius);
     else this.drawPlanet(location, point, radius, light);
-
     drawSectorEventMarker(this.context, location.id, point, radius, this.model.worldEvents);
     const cargoRating = this.cargoOverlay.get(location.id);
     if (cargoRating) drawCargoMarketMarker(this.context, point, radius, cargoRating);
@@ -414,11 +416,9 @@ export class TopdownMapRenderer {
       this.context.arc(point.x, point.y, radius + 9, 0, Math.PI * 2);
       this.context.stroke();
     }
-
     if (this.labelsVisible && this.shouldDrawLabel(location)) {
       this.drawLocationLabel(location, point.x, point.y + radius + 20);
     }
-
     return {
       kind: 'location',
       id: location.id,
@@ -428,7 +428,7 @@ export class TopdownMapRenderer {
     };
   }
   private shouldDrawLabel(location: StarMapLocationView): boolean {
-    if (location.isSelected || location.isCurrent) return true;
+    if (location.isSelected || location.isCurrent || isLogisticsDepotId(location.id)) return true;
     if (location.id.startsWith('salvage-special-') || location.id.startsWith('salvage-distress-')) {
       return true;
     }

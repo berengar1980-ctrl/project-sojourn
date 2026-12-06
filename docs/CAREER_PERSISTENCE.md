@@ -2227,3 +2227,12 @@ wie bisher aus dem Schiffskatalog bezogen. Keine neuen Save-Felder,
 Zustandsbesitzer, Migrationen oder Save-Versionen. Bestehende Spielstände
 behalten ihre Schiffs- und Waffen-Slot-IDs. Die visuelle Abnahme und die
 Career- und Combat-Regressionen bleiben Bestandteil der Prüfung.
+
+## Logistikdepots – Kartenintegration
+
+Drei statische Sektorstandorte nutzen die bestehenden Orts-IDs und die
+vorhandene Navigation. Lokale Felder verwenden zwei der fünf nativen
+Kampfkarten-Presets (Schrottfelder). Die bereits vorhandene Wrackfeld-
+Seed- und Navigationsspeicherung bleibt zuständig; die Kulisse erzeugt
+keine neuen wirtschaftlichen Ressourcen. Depotbestand, Auszahlung und
+Konzessionen sind noch nicht implementiert; kein neues Save-Schema.

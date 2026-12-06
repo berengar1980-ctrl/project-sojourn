@@ -1,3 +1,4 @@
+import { isLogisticsDepotId } from '../core/logistics-depot';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-service';
 import type { ShipDefinition } from '../core/ship-types';
 import type { WorldLocation } from '../core/world-types';
@@ -68,7 +69,9 @@ export function miningLocationById(locationId: string | null): WorldLocation | n
 export function salvageLocationById(locationId: string | null): WorldLocation | null {
   if (!locationId) return null;
   const location = narrowsSector.locations.find((entry) => entry.id === locationId);
-  return location?.activities.salvage ? location : null;
+  return location && (location.activities.salvage || isLogisticsDepotId(location.id))
+    ? location
+    : null;
 }
 
 export function createControllerLocalModel(

@@ -1,3 +1,5 @@
+import { isLogisticsDepotId } from '../../core/logistics-depot';
+import { workPointFromDirection } from '../../systems/local-space/local-space-work-geometry';
 import {
   bindScanDataToggle,
   updateLongRangeScanButton,
@@ -162,6 +164,17 @@ function showSalvageWreck(
   wreck: SelectedWreck
 ): void {
   const kind = ui.card.querySelector<HTMLElement>('.local-selection-kind');
+  if (isLogisticsDepotId(wreck.id)) {
+    if (kind) kind.textContent = 'LOGISTIKDEPOT';
+    ui.name.textContent = wreck.name;
+    ui.meta.textContent = 'UMSCHLAGPUNKT · WARENTRANSFER NOCH NICHT FREIGESCHALTET';
+    ui.integrity.style.width = '100%';
+    ui.inspectButton.hidden = false;
+    ui.inspectButton.disabled = model.phase !== 'idle' || model.combat !== null;
+    ui.inspectButton.textContent = 'DEPOT ANFLIEGEN';
+    ui.inspectButton.title = '';
+    return;
+  }
   if (kind) {
     if (!wreck.inspected) kind.textContent = 'KONTAKT';
     else kind.textContent = wreck.containerVariant ? 'CONTAINER' : 'WRACK';
@@ -327,8 +340,18 @@ function bindSalvagePanelActions(
   ui.longScanButton.addEventListener('click', options.onLongRangeScan);
   bindScanDataToggle(ui.scanLabelsButton, (visible) => renderer.setScanLabelsVisible(visible));
   ui.inspectButton.addEventListener('click', () => {
-    const wreck = getModel().selectedWreck;
-    if (wreck) options.onInspect(wreck.id);
+    const model = getModel();
+    const wreck = model.selectedWreck;
+    if (!wreck) return;
+    if (isLogisticsDepotId(wreck.id)) {
+      if (model.combat || model.phase !== 'idle') return;
+      options.onNavigate(
+        workPointFromDirection(wreck.position, wreck.radius, 105, {
+          x: model.ship.position.x - wreck.position.x,
+          y: model.ship.position.y - wreck.position.y,
+        })
+      );
+    } else options.onInspect(wreck.id);
   });
   ui.claimButton.addEventListener('click', () => {
     const selected = getModel().selectedWreck;
@@ -443,7 +466,7 @@ export function createSalvageSpacePanel(options: SalvageSpacePanelOptions): Salv
       model.combat !== null,
       npcSelected
     );
-    workSelector.update(model, !npcSelected);
+    workSelector.update(model, !npcSelected && !isLogisticsDepotId(model.selectedWreck?.id));
     if (npcSelected) ui.sectorEventContainer.hidden = true;
     trackRecovery(model);
   };
