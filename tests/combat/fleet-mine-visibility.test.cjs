@@ -52,10 +52,10 @@ const example = {
   armed: true,
 };
 paintNativeMines(context, [example], project, 0.2, 1);
-assert.deepEqual(draws, [{ width: 10, height: 10 }], 'minimum visible sprite size');
+assert.deepEqual(draws, [{ width: 20, height: 20 }], 'minimum visible sprite size');
 draws = [];
-paintNativeMines(context, [example], project, 4, 1);
-assert.deepEqual(draws, [{ width: 12, height: 12 }], 'world scale still applies when zoomed');
+paintNativeMines(context, [example], project, 8, 1);
+assert.deepEqual(draws, [{ width: 24, height: 24 }], 'world scale still applies when zoomed');
 draws = [];
 paintNativeMines(context, [{ ...example, detection: 'hidden' }], project, 0.2, 1);
 assert.equal(draws.length, 0, 'hidden mines must remain invisible');
@@ -103,7 +103,7 @@ function audit(seed, closePass) {
     contactMarkers = 0;
     paintNativeMines(context, mines, project, 0.2, snapshot.elapsedSeconds);
     assert.equal(draws.length, visible.length, 'identified mines reach the sprite painter');
-    assert(draws.every((draw) => draw.width === 10 && draw.height === 10));
+    assert(draws.every((draw) => draw.width === 20 && draw.height === 20));
     assert.equal(draws.length + contactMarkers, mines.length - hidden.length);
     peakRendered = Math.max(peakRendered, draws.length + contactMarkers);
     peakActive = Math.max(peakActive, mines.length);
