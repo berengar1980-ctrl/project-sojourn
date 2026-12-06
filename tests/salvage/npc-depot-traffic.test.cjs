@@ -60,7 +60,13 @@ const worker = visitor('delivery', 'salvager');
 worker.cargo.ore = 20;
 const freighters = Array.from({ length: 11 }, (_, i) => visitor('freighter-' + i, 'freighter'));
 for (const npc of freighters) npc.locationId = 'market';
-const logistics = createNpcDepotLogistics(pools, [...freighters, worker], resources, markets, positions);
+const logistics = createNpcDepotLogistics(
+  pools,
+  [...freighters, worker],
+  resources,
+  markets,
+  positions
+);
 
 function visit(npc) {
   let transfers = 0;
@@ -112,6 +118,11 @@ freighter.locationId = alpha;
 visit(freighter);
 assert.equal(freighter.cargo.ore, 20);
 assert.equal(pools.ore.physicalStocks[source], 0);
-assert.equal(logistics.exportState().leases.find((entry) => entry.npcId === freighter.id).remaining, 2);
+assert.equal(
+  logistics.exportState().leases.find((entry) => entry.npcId === freighter.id).remaining,
+  2
+);
 assert.equal(logistics.transferAtDepot(freighter, 0), false);
-console.log('PASS depot delivery and pickup use physical approach, transfer once and exit after restore');
+console.log(
+  'PASS depot delivery and pickup use physical approach, transfer once and exit after restore'
+);

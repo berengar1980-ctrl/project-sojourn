@@ -43,7 +43,9 @@ const npc = (id, role) => ({
   workResourceIds: ['ore'],
 });
 const freighters = Array.from({ length: 11 }, (_, i) => npc('freighter-' + i, 'freighter'));
-const workers = Array.from({ length: 9 }, (_, i) => npc('worker-' + i, i < 5 ? 'miner' : 'salvager'));
+const workers = Array.from({ length: 9 }, (_, i) =>
+  npc('worker-' + i, i < 5 ? 'miner' : 'salvager')
+);
 const all = [...freighters, ...workers];
 let logistics = createNpcDepotLogistics(pools, all, resources, markets, positions);
 let extracted = 0;
@@ -56,7 +58,7 @@ let peakStock = 0;
 let normalized = false;
 const pickupIds = new Set();
 
-function stock() {
+function depotStock() {
   return Object.values(pools.ore.physicalStocks).reduce((sum, units) => sum + units, 0);
 }
 
@@ -74,9 +76,9 @@ function validate() {
   assert(all.every((entry) => entry.credits >= 0));
   const aboard = all.reduce((sum, entry) => sum + (entry.cargo.ore ?? 0), 0);
   const onMarkets = entries.reduce((sum, entry) => sum + entry.entries.ore.stock, 0);
-  assert.equal(stock() + aboard + onMarkets, 100000 + extracted);
+  assert.equal(depotStock() + aboard + onMarkets, 100000 + extracted);
   peakSlots = Math.max(peakSlots, state.leases.length);
-  peakStock = Math.max(peakStock, stock());
+  peakStock = Math.max(peakStock, depotStock());
   return state;
 }
 
@@ -127,10 +129,18 @@ for (let day = 0; day < 180; day++) {
   }
   const state = validate();
   if (day > 0 && day % 30 === 29) {
-    assert.equal(stock(), 0, 'temporary backlog must clear in the quiet interval');
+    assert.equal(depotStock(), 0, 'temporary backlog must clear in the quiet interval');
     assert.equal(state.leases.length, 6);
     normalized = true;
-    logistics = createNpcDepotLogistics(pools, all, resources, markets, positions, undefined, state);
+    logistics = createNpcDepotLogistics(
+      pools,
+      all,
+      resources,
+      markets,
+      positions,
+      undefined,
+      state
+    );
     assert.deepEqual(logistics.exportState(), state);
   }
 }
@@ -143,5 +153,14 @@ assert(normalized);
 assert.equal(pools.ore.physicalStocks[source], 0);
 console.log(
   'PASS controlled 180-day depot cycle',
-  JSON.stringify({ extracted, deliveries, direct, pickups, ordinary, peakSlots, peakStock, pickupShips: pickupIds.size })
+  JSON.stringify({
+    extracted,
+    deliveries,
+    direct,
+    pickups,
+    ordinary,
+    peakSlots,
+    peakStock,
+    pickupShips: pickupIds.size,
+  })
 );
