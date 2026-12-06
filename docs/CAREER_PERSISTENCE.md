@@ -2331,3 +2331,19 @@ separat; die Gesamtmengenformel und gespeicherten Zustände bleiben unverändert
 Der physische 90/180/360/365-Tage-Test stellt den bestehenden NPC-Economy-
 Checkpoint und die Depotbestände gemeinsam wieder her. Audit-Zähler
 sind nur Testtelemetrie und werden nicht in Spielständen gespeichert.
+
+### Logistikdepots – Stationssprite, Schild und Drift (PR #445)
+
+Das Stationssprite und der Bildcache sind reine Präsentation. Die ovale
+Kontaktgeometrie und die Stationsmasse werden aus der bestehenden Depot-ID
+und dem Feldradius abgeleitet. Position, Driftgeschwindigkeit und Rotation
+nutzen die bereits vorhandenen Wrackfeld- und Physikzustände. Der lokale
+Physikcache rekonstruiert den Haltepunkt aus der jeweils übernommenen
+Stationsposition; er ist keine zusätzliche persistente Zustandsautorität.
+Neu erzeugte Felder erhalten eine deterministische Anfangsbewegung,
+bestehende Feldzustände behalten ihre vorhandene Pose und Geschwindigkeit.
+Die vorhandene Save/Load-Regel für lokale Kulissen bleibt bestehen.
+Depotbestände, Kassen, Konzessionen und NPC-Transferphasen bleiben bei
+ihren bisherigen Checkpoint-Ownern. Keine neue Save-Version oder Migration.
+Die Depotfeld-Regression prüft Kontaktgeometrie, Drift und Kollisionsimpulse;
+die bestehenden NPC-Transfer- und Restore-Regressionen bleiben unverändert.
