@@ -138,12 +138,8 @@ function depotResultText(result: DepotDeliveryQuote | null): string {
   if (!result) return 'KEIN UMSCHLAG VERFÜGBAR';
   if (result.action === 'register') return 'BEWERBUNG REGISTRIERT';
   if (result.action === 'pickup') {
-    return (
-      result.quantity +
-      ' t ÜBERNOMMEN · ' +
-      (result.cargoCost ?? 0) +
-      ' CR BEI VERKAUF FÄLLIG'
-    );
+    const cost = result.cargoCost ?? 0;
+    return result.quantity + ' t ÜBERNOMMEN · ' + cost + ' CR BEI VERKAUF FÄLLIG';
   }
   if (result.action === 'repay') return 'WARENKOSTEN BEGLICHEN · ' + result.payout + ' CR';
   return result.quantity + ' t ABGELADEN · +' + result.payout + ' CR';
