@@ -2236,3 +2236,15 @@ Kampfkarten-Presets (Schrottfelder). Die bereits vorhandene Wrackfeld-
 Seed- und Navigationsspeicherung bleibt zuständig; die Kulisse erzeugt
 keine neuen wirtschaftlichen Ressourcen. Depotbestand, Auszahlung und
 Konzessionen sind noch nicht implementiert; kein neues Save-Schema.
+
+## Logistikdepots – lokale Anlieferung
+
+Der bestehende Economy-Ressourcenpool hält eingelieferte Mengen als
+physische Bestände unter stabilen Schlüsseln `depot-stock:<locationId>`.
+Die bestehende Ressourcenpool-Checkpoint-Erfassung und staged Restore
+speichern diese Bestände ohne neues Save-Feld oder Schemawechsel. Der
+Spielerfracht- und Credit-Zustand bleibt in der vorhandenen Trade-Autorität.
+Anlieferung verschiebt vorhandene legale, sichtbare Fracht; weder Poolziel
+noch Reserve werden erhöht. Der Abgabepreis sinkt mit dem Bestand. Die
+Ankaufszahlung nutzt zunächst das bestehende Markt-Wallet-Modell; eine
+Depotkasse und die konzessionsgebundene Entnahme sind noch offen.

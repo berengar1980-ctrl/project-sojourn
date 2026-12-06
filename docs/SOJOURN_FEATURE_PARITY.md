@@ -2667,3 +2667,11 @@ Abnahme im Spiel steht aus.
 Depotstandorte erhalten Quadersymbole, lokale Wrackfeld-Presets und eine
 anklickbare Annäherungsaktion. Bestehende Navigation, Flug- und
 Kontaktlogik bleiben erhalten. Warenübergabe und Konzessionen sind offen.
+
+## Review-Log (2026-12-06): Logistikdepots, lokale Anlieferung
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Spieler
+mit Mining-, Bergungs- oder Patrol-Schiffen können nach lokalem Anflug
+legale sichtbare Fracht abladen. Preisangebot und physischer Depotbestand
+werden aus bestehenden Wirtschaftsautoritäten abgeleitet. Entnahmen und
+Konzessionen bleiben gesperrt bis zur Folgeintegration.

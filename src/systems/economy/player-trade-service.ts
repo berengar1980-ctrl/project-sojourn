@@ -71,6 +71,10 @@ export function observePlayerSales(
   saleObservers.set(player, observer);
 }
 
+export function notifyPlayerSale(player: PlayerEconomyState, resourceId: string): void {
+  saleObservers.get(player)?.(resourceId);
+}
+
 export function createPlayerTradeService(
   markets: EconomyMarketService,
   initialCredits = 238450
@@ -153,7 +157,7 @@ export function createPlayerTradeService(
       lot.qty -= quantity;
       lot.totalCost = Math.max(0, lot.totalCost - averageCost * quantity);
       if (lot.qty <= 0) delete player.cargo[resourceId];
-      saleObservers.get(player)?.(resourceId);
+      notifyPlayerSale(player, resourceId);
 
       markets.recalculate(locationId, resourceId);
       return {

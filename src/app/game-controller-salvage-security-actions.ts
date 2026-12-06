@@ -1,3 +1,4 @@
+import { controllerDepotTrade } from './game-controller-depot-trade';
 import type { WreckRecoveryObserver } from './game-controller-salvage-claims';
 import type { WorldPoint } from '../core/world-types';
 import type { SectorNpcState } from '../core/npc-types';
@@ -27,6 +28,7 @@ export function salvageSecurityActions(
       : [];
   };
   return {
+    ...controllerDepotTrade(context),
     ...(playerStart && { playerStart }),
     ...(context.fieldExerciseSpawns && { spawnPositions: context.fieldExerciseSpawns }),
     resolveDrone: (field: Parameters<typeof careerSalvageDrone>[1]) =>

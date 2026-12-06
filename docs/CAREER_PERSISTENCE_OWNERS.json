@@ -165,6 +165,10 @@
       "checkpoint": "src/systems/economy/career-economy-session.ts",
       "test": "tests/economy/career-economy-session.test.cjs"
     },
+    "src/systems/economy/logistics-depot-transactions.ts": {
+      "mode": "derived",
+      "reason": "Stateless delivery quotes and transactions mutate existing checkpointed resource pool physical stocks and player trade authority; owns no independent state."
+    },
     "src/systems/economy/npc-economy-checkpoint.ts": {
       "mode": "derived",
       "reason": "Validates the existing NPC economy checkpoint and identity set without owning or mutating runtime state."

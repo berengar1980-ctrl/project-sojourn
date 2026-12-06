@@ -43,3 +43,19 @@ jobs:
       - name: Build
         if: always()
         run: npm run build
+  logistics-depot-format:
+    if: github.head_ref == 'feature/logistics-depot-map-entry'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Produce exact depot formatting patch
+        run: |
+          git diff --name-only --diff-filter=ACM origin/main...HEAD -- '*.ts' '*.cjs' '*.json' '*.md' | xargs -r npx prettier --write
+          git diff -- .

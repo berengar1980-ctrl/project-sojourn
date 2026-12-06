@@ -7,3 +7,22 @@ export const LOGISTICS_DEPOT_IDS = [
 export function isLogisticsDepotId(id: string | null | undefined): boolean {
   return LOGISTICS_DEPOT_IDS.some((candidate) => candidate === id);
 }
+
+export interface DepotDeliveryQuote {
+  readonly depotId: string;
+  readonly quantity: number;
+  readonly payout: number;
+  readonly stock: number;
+  readonly eligible: boolean;
+}
+
+export function depotTransferReady(
+  ship: { readonly position: { readonly x: number; readonly y: number }; readonly speed: number },
+  depot: { readonly position: { readonly x: number; readonly y: number }; readonly radius: number }
+): boolean {
+  return (
+    Math.abs(ship.speed) <= 5 &&
+    Math.hypot(ship.position.x - depot.position.x, ship.position.y - depot.position.y) <=
+      depot.radius + 125
+  );
+}

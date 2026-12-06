@@ -1,5 +1,5 @@
 import { isLogisticsDepotId } from '../../core/logistics-depot';
-import { workPointFromDirection } from '../../systems/local-space/local-space-work-geometry';
+import { activateDepotContact, showLogisticsDepot } from './logistics-depot-controls';
 import {
   bindScanDataToggle,
   updateLongRangeScanButton,
@@ -164,17 +164,7 @@ function showSalvageWreck(
   wreck: SelectedWreck
 ): void {
   const kind = ui.card.querySelector<HTMLElement>('.local-selection-kind');
-  if (isLogisticsDepotId(wreck.id)) {
-    if (kind) kind.textContent = 'LOGISTIKDEPOT';
-    ui.name.textContent = wreck.name;
-    ui.meta.textContent = 'UMSCHLAGPUNKT · WARENTRANSFER NOCH NICHT FREIGESCHALTET';
-    ui.integrity.style.width = '100%';
-    ui.inspectButton.hidden = false;
-    ui.inspectButton.disabled = model.phase !== 'idle' || model.combat !== null;
-    ui.inspectButton.textContent = 'DEPOT ANFLIEGEN';
-    ui.inspectButton.title = '';
-    return;
-  }
+  if (isLogisticsDepotId(wreck.id)) return showLogisticsDepot(model, ui, wreck);
   if (kind) {
     if (!wreck.inspected) kind.textContent = 'KONTAKT';
     else kind.textContent = wreck.containerVariant ? 'CONTAINER' : 'WRACK';
@@ -342,16 +332,7 @@ function bindSalvagePanelActions(
   ui.inspectButton.addEventListener('click', () => {
     const model = getModel();
     const wreck = model.selectedWreck;
-    if (!wreck) return;
-    if (isLogisticsDepotId(wreck.id)) {
-      if (model.combat || model.phase !== 'idle') return;
-      options.onNavigate(
-        workPointFromDirection(wreck.position, wreck.radius, 105, {
-          x: model.ship.position.x - wreck.position.x,
-          y: model.ship.position.y - wreck.position.y,
-        })
-      );
-    } else options.onInspect(wreck.id);
+    if (wreck && !activateDepotContact(model, options)) options.onInspect(wreck.id);
   });
   ui.claimButton.addEventListener('click', () => {
     const selected = getModel().selectedWreck;
