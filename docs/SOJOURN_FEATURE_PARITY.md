@@ -2767,3 +2767,13 @@ den persönlichen Konzessionsstatus, verbleibende Entnahmen und
 die Belegung der Konzessionsplätze. Die Ortsauswahl nutzt die normale
 Sternkartennavigation; die Vergabemeldung nutzt das Systemlog.
 Keine Änderung an Vergabe, Entnahme, Handelsbonus oder Ressourcenbilanz.
+
+### Fernbewerbung und Spielervorrang
+
+Die Fernbewerbung verwendet die bestehende gespeicherte playerRequest-ID.
+Bei einer freien Konzession wird der Spieler vor dem NPC-Losverfahren
+berücksichtigt. Bestehende Konzessionen werden nicht entzogen. Es bleibt
+bei einer Bewerbung beziehungsweise einer aktiven Konzession pro Spieler.
+Nach der letzten Entnahme und Abrechnung ist eine erneute Bewerbung nötig.
+NPCs prüfen vor dem Abflug weiterhin den tatsächlichen Depotbestand.
+Keine neuen Save-Felder; die bestehenden Kapazitätsgrenzen bleiben erhalten.

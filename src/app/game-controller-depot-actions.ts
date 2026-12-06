@@ -80,10 +80,7 @@ export function handleDepotUnload(
   return true;
 }
 
-export function cancelDepotTransfer(
-  options: SalvageSceneOptions,
-  service: SalvageLocalSpaceService
-): void {
+export function cancelDepotTransfer(options: SalvageSceneOptions, service: SalvageLocalSpaceService) {
   const feedback = feedbackByScene.get(service);
   if (feedback?.pending) report(options, feedback, 'UMSCHLAG ABGEBROCHEN');
 }
@@ -114,10 +111,12 @@ export function tickDepotTransfer(
   report(options, feedback, depotResultText(result));
 }
 
-export function depotTransferPresentation(service: SalvageLocalSpaceService): {
+interface DepotPresentation {
   depotTransfer?: DepotTransferProgress;
   depotTransferMessage?: string;
-} {
+}
+
+export function depotTransferPresentation(service: SalvageLocalSpaceService): DepotPresentation {
   const feedback = feedbackByScene.get(service);
   if (!feedback) return {};
   const pending = feedback.pending;

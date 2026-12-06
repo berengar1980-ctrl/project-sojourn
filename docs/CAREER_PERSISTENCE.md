@@ -2369,3 +2369,13 @@ Ablauf werden abgeleitet; der Kurzzeitcache und die Meldung über die
 Vergabe sind flüchtig. Keine neue Zustandsautorität, keine zusätzlichen
 Save-Felder. Der freie Anflug und die bestehende Vergaberegel bleiben
 unverändert.
+
+### Fernbewerbung und Spielervorrang
+
+Die Fernbewerbung verwendet die bestehende gespeicherte playerRequest-ID.
+Bei einer freien Konzession wird der Spieler vor dem NPC-Losverfahren
+berücksichtigt. Bestehende Konzessionen werden nicht entzogen. Es bleibt
+bei einer Bewerbung beziehungsweise einer aktiven Konzession pro Spieler.
+Nach der letzten Entnahme und Abrechnung ist eine erneute Bewerbung nötig.
+NPCs prüfen vor dem Abflug weiterhin den tatsächlichen Depotbestand.
+Keine neuen Save-Felder; die bestehenden Kapazitätsgrenzen bleiben erhalten.

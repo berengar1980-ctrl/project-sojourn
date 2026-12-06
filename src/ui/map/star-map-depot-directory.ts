@@ -65,3 +65,38 @@ export function bindDepotDirectory(
     container.append(hint);
   };
 }
+
+export function depotRequestAvailable(model: StarMapViewModel, id: string): boolean {
+  if (model.playerShip.role !== 'freighter') return false;
+  const depots = model.depots ?? [];
+  if (!depots.some((depot) => depot.id === id)) return false;
+  return !depots.some(
+    (depot) =>
+      depot.playerState === 'waiting' ||
+      (depot.playerState === 'licensed' && (depot.remaining !== 0 || depot.outstanding))
+  );
+}
+
+export function bindDepotRequestButton(
+  card: HTMLElement,
+  getModel: () => StarMapViewModel,
+  request?: (id: string) => void
+): () => void {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'travel-button';
+  button.textContent = 'KONZESSION BEANTRAGEN';
+  button.hidden = true;
+  card.querySelector('.selection-actions')?.append(button);
+  button.addEventListener('click', () => {
+    const model = getModel();
+    const id = model.navigation.selectedDestinationId;
+    if (id && depotRequestAvailable(model, id)) request?.(id);
+  });
+  return () => {
+    const model = getModel();
+    const id = model.navigation.selectedDestinationId;
+    const npcSelected = model.npcShips.some((npc) => npc.isSelected);
+    button.hidden = !request || npcSelected || !id || !depotRequestAvailable(model, id);
+  };
+}

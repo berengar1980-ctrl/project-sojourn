@@ -73,6 +73,7 @@ import {
 import { createControllerLocalActions } from './game-controller-local-actions';
 import { handleControllerLocationEntry } from './game-controller-location-entry';
 import { salvageLocationById } from './game-controller-local-model';
+import { requestControllerDepotConcession } from './game-controller-depot-overview';
 import { prepareControllerMining } from './game-controller-mining-runtime';
 import { createActivePortPanel } from './game-controller-port';
 import { createSalvageScene } from './game-controller-salvage';
@@ -126,6 +127,7 @@ function mountControllerStarMap(context: ControllerRuntimeContext): void {
     returnFromCampaignSystem: () => context.world.returnFromSystem(),
     log: context.systemLog,
     getModel: () => controllerStarModel(context),
+    onRequestDepot: (id) => requestControllerDepotConcession(context, id),
     onEnterLocalSpace: () =>
       runSceneZoomTransition(context.root, () => mountControllerMining(context)),
     onEnterSalvageSpace: () =>

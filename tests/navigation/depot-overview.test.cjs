@@ -12,7 +12,7 @@ const { LOGISTICS_DEPOT_IDS, PLAYER_DEPOT_APPLICANT } = loadStandaloneTypeScript
   root,
   'src/core/logistics-depot.ts'
 );
-const { depotSelectionDescription } = loadStandaloneTypeScriptModule(
+const { depotSelectionDescription, depotRequestAvailable } = loadStandaloneTypeScriptModule(
   root,
   'src/ui/map/star-map-depot-directory.ts'
 );
@@ -43,10 +43,12 @@ const before = structuredClone({ pools, state });
 let depots = buildDepotOverview(locations, resources, pools, state, 10);
 assert.equal(depots.length, 3);
 assert.equal(depots[0].stock, 55);
-assert.deepEqual(depots[0].resources.map((resource) => resource.quantity), [20, 35]);
+const amounts = depots[0].resources.map((resource) => resource.quantity);
+assert.deepEqual(amounts, [20, 35]);
 assert.equal(depots[1].stock, 15);
 assert.equal(depots[1].slots, 3);
 assert.equal(depots[1].playerState, 'waiting');
+assert.equal(depotRequestAvailable({ depots, playerShip: { role: 'freighter' } }, alpha), false);
 assert.equal(depots[2].stock, 0);
 assert.deepEqual({ pools, state }, before, 'overview does not mutate the economic ledger');
 delete state.playerRequest;
@@ -69,4 +71,9 @@ depots = buildDepotOverview(locations, resources, pools, state, 10);
 assert.equal(depots[1].outstanding, true);
 assert.equal(depots[1].expiresIn, undefined);
 assert(depotSelectionDescription({ depots }, beta).includes('OFFENE DEPOTFRACHT'));
-console.log('PASS live depot stocks, concession status and read-only star map overview');
+state.leases[0].remaining = 0;
+state.leases[0].lots = {};
+depots = buildDepotOverview(locations, resources, pools, state, 10);
+assert(depotRequestAvailable({ depots, playerShip: { role: 'freighter' } }, alpha));
+assert(!depotRequestAvailable({ depots, playerShip: { role: 'miner' } }, alpha));
+console.log('PASS depot stocks, concession status and remote applications');

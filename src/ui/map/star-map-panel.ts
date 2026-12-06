@@ -1,5 +1,9 @@
 import { isLogisticsDepotId } from '../../core/logistics-depot';
-import { bindDepotDirectory, depotSelectionDescription } from './star-map-depot-directory';
+import {
+  bindDepotDirectory,
+  bindDepotRequestButton,
+  depotSelectionDescription,
+} from './star-map-depot-directory';
 import { renderStarMapMissionPane } from './star-map-mission-pane';
 import type { CampaignJournalEntry } from '../../core/campaign-types';
 import type { RouteProfile } from '../../systems/navigation/route-planner';
@@ -33,6 +37,7 @@ interface StarMapPanelOptions {
   readonly onEmergencyRefuel?: () => void;
   readonly onRouteProfileChange?: (profile: RouteProfile) => void;
   readonly onDock: () => void;
+  readonly onRequestDepot?: (id: string) => void;
   readonly getCampaignJournal?: () => readonly CampaignJournalEntry[];
   readonly onCampaignChoice?: (campaignId: string, dialogueId: string, choiceId: string) => void;
 }
@@ -455,11 +460,13 @@ export function createStarMapPanel(options: StarMapPanelOptions): StarMapPanel {
     attackButton
   );
 
+  const updateDepotRequest = bindDepotRequestButton(card, () => model, options.onRequestDepot);
   const updateSelection = (): void => {
     updateTravelStatus(model, travelStatus);
     updateStarMapFuelStatus(model, fuelStatus, options.onEmergencyRefuel);
     const hasSelection = updateNpcSelection() || updateLocationSelection();
     card.hidden = !hasSelection;
+    updateDepotRequest();
   };
 
   const observer = new ResizeObserver(() => renderer.resize());

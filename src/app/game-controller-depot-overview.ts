@@ -19,7 +19,8 @@ export function buildDepotOverview(
   return depotLocations.map((location) => {
     const source = depotStockSource(location.id);
     const stock = resources.flatMap((resource) => {
-      const quantity = Math.max(0, Math.floor(pools[resource.id]?.physicalStocks?.[source] ?? 0));
+      const stored = pools[resource.id]?.physicalStocks?.[source] ?? 0;
+      const quantity = Math.max(0, Math.floor(stored));
       return quantity ? [{ id: resource.id, name: resource.name, quantity }] : [];
     });
     const leases = state.leases.filter((lease) => lease.depotId === location.id);
@@ -47,6 +48,7 @@ export function buildDepotOverview(
 
 const readDepotReport = createTimedMapReportCache<readonly DepotMapView[]>(800);
 const announcedGrant = new WeakMap<object, number>();
+const requestRevision = new WeakMap<object, number>();
 
 export function controllerDepotOverview(context: ControllerRuntimeContext): readonly DepotMapView[] {
   const { economy } = context;
@@ -54,9 +56,12 @@ export function controllerDepotOverview(context: ControllerRuntimeContext): read
   if (!logistics || context.world.inForeignSystem()) return [];
   const world = context.world.world();
   const day = economy.situations.currentDay;
-  const depots = readDepotReport(economy, world.id + ':' + day, () => {
+  const revision = requestRevision.get(economy) ?? 0;
+  const key = world.id + ':' + day + ':' + revision;
+  const depots = readDepotReport(economy, key, () => {
     const pools = economy.simulation.pools;
-    return buildDepotOverview(world.locations, economyResources, pools, logistics.exportState(), day);
+    const state = logistics.exportState();
+    return buildDepotOverview(world.locations, economyResources, pools, state, day);
   });
   const granted = depots.find((depot) => depot.playerState === 'licensed');
   if (granted?.grantSerial !== undefined && announcedGrant.get(economy) !== granted.grantSerial) {
@@ -64,4 +69,19 @@ export function controllerDepotOverview(context: ControllerRuntimeContext): read
     context.systemLog.write('DEPOT > KONZESSION ERTEILT · ' + granted.name.toUpperCase());
   }
   return depots;
+}
+
+export function requestControllerDepotConcession(
+  context: ControllerRuntimeContext,
+  id: string
+): void {
+  const { economy } = context;
+  if (context.state.activeShip.role !== 'freighter' || context.world.inForeignSystem()) return;
+  const location = context.world.world().locations.find((entry) => entry.id === id);
+  if (!location || !isLogisticsDepotId(id)) return;
+  const player = economy.npcs.depotLogistics?.player;
+  if (!player?.request(id, economy.situations.currentDay)) return;
+  requestRevision.set(economy, (requestRevision.get(economy) ?? 0) + 1);
+  context.systemLog.write('DEPOT > BEWERBUNG REGISTRIERT · ' + location.name.toUpperCase());
+  controllerDepotOverview(context);
 }
