@@ -135,7 +135,8 @@ export function unloadWorkerAtDepot(npc: NpcEconomyState, options: WorkerDepotOp
     !isLogisticsDepotId(npc.locationId) ||
     !['miner', 'salvager', 'patrol'].includes(npc.role) ||
     ('pirate' in npc && npc.pirate)
-  ) return false;
+  )
+    return false;
   const pricing = { ...options, depotId: npc.locationId };
   const lots = planDepotDelivery(pricing, (id) => quantity(npc.cargo[id] ?? 0));
   const payout = lots.reduce((sum, lot) => sum + lot.payout, 0);

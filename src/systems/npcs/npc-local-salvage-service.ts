@@ -63,8 +63,12 @@ import {
 
 function assigned(npc: SectorNpcState, options: NpcLocalSalvageOptions): boolean {
   return options.depotTransfer
-    ? npcDepotVisitActive(npc) && npc.locationId === options.locationId && !npc.travel &&
-      npc.hullHp > 0 && npc.retiredUntilDay === undefined && !workerCombatSuspended(npc)
+    ? npcDepotVisitActive(npc) &&
+        npc.locationId === options.locationId &&
+        !npc.travel &&
+        npc.hullHp > 0 &&
+        npc.retiredUntilDay === undefined &&
+        !workerCombatSuspended(npc)
     : eligible(npc, options.locationId);
 }
 
@@ -421,8 +425,11 @@ class LocalSalvageService implements NpcLocalSalvageService {
         continue;
       }
 
-      if (this.options.depotTransfer ? !npcDepotVisitActive(npc) :
-          npc.workLocationId !== this.options.locationId || npc.autonomy?.phase !== 'working') {
+      if (
+        this.options.depotTransfer
+          ? !npcDepotVisitActive(npc)
+          : npc.workLocationId !== this.options.locationId || npc.autonomy?.phase !== 'working'
+      ) {
         this.ships.splice(index, 1);
         continue;
       }

@@ -111,11 +111,18 @@ export function createNpcSalvageRuntime(
     backgroundTraffic: undefined,
     onClaimRecovery: options.onClaimRecovery,
   };
-  const depot = isLogisticsDepotId(options.location.id) ? options.npcEconomy.depotLogistics : undefined;
+  const depot = isLogisticsDepotId(options.location.id)
+    ? options.npcEconomy.depotLogistics
+    : undefined;
   const runtime: NpcLocalSalvageService = createNpcLocalSalvageService({
     locationId: options.location.id,
     field,
-    ...(depot ? { depotTransfer: (npc: SectorNpcState) => depot.transferAtDepot(npc, options.getCurrentDay()) } : {}),
+    ...(depot
+      ? {
+          depotTransfer: (npc: SectorNpcState) =>
+            depot.transferAtDepot(npc, options.getCurrentDay()),
+        }
+      : {}),
     getTrafficObstacles: (id) => fieldTrafficObstacles(field, id),
     initialPosition: (id) => options.spawnPositions?.get(id),
     initialWorkers: options.wreckClaims.workerCheckpoint(field),
@@ -160,7 +167,8 @@ export function createNpcSalvageRuntime(
     },
     recover: (npc, resourceId, requested, sourceId) =>
       options.npcEconomy.salvageLocal(npc, resourceId, requested, sourceId),
-    depart: (npc) => depot ? depot.finishDepotVisit(npc) : options.npcEconomy.dispatchLoadedWorker(npc),
+    depart: (npc) =>
+      depot ? depot.finishDepotVisit(npc) : options.npcEconomy.dispatchLoadedWorker(npc),
     get playerShip() {
       return binding.player?.ship;
     },
@@ -171,6 +179,16 @@ export function createNpcSalvageRuntime(
       binding.player?.service.recordShipShieldContact(normal, overlap),
   });
   runtimes.set(field, { runtime, binding });
+  bindSalvageRuntimeTraffic(options, field, runtime, binding);
+  return runtime;
+}
+
+function bindSalvageRuntimeTraffic(
+  options: SalvageNpcRuntimeOptions,
+  field: SalvageField,
+  runtime: NpcLocalSalvageService,
+  binding: SharedSalvageRuntime['binding']
+): void {
   const index = new Map<string, SectorNpcState>();
   bindLiveFieldShips(field, () => {
     const byId = refreshNpcIndex(options.sectorNpcs, index);
@@ -193,5 +211,4 @@ export function createNpcSalvageRuntime(
       field
     );
   });
-  return runtime;
 }

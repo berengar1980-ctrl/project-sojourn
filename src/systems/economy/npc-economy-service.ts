@@ -181,7 +181,8 @@ function chooseReadyAction(
 }
 
 function beginDepotVisit(npc: NpcEconomyState, options: NpcEconomyServiceOptions): boolean {
-  if (!options.physicalDepotVisits || !options.depotLogistics || !npcDepotVisitor(npc)) return false;
+  if (!options.physicalDepotVisits || !options.depotLogistics || !npcDepotVisitor(npc))
+    return false;
   if (npc.autonomy?.depotVisit === 'complete') return false;
   const autonomy = beginNpcAutonomyPhase(npc, 'working', 0);
   autonomy.depotVisit ??= 'approach';

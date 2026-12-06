@@ -275,6 +275,10 @@
       "mode": "transient",
       "reason": "Per-live-pose traffic priority, progress and committed escape waypoint are reconstructed from the current route after loading; no independent physics state."
     },
+    "src/systems/npcs/npc-local-depot-worker.ts": {
+      "mode": "derived",
+      "reason": "Depot visit policy uses the existing local worker checkpoint, NPC autonomy and depot transaction authority; no separate state."
+    },
     "src/systems/npcs/npc-local-field-arrivals.ts": {
       "mode": "derived",
       "reason": "Admission derives from the current worker poses, shared gate, ship geometry and live field traffic; waiting is already represented by a sector worker without a materialized local pose."

@@ -2708,3 +2708,7 @@ Die lokalen Depotinteraktionen bleiben in der bestehenden Feldszene;
 Asteroiden sind native physische Objekte ohne abbaubare Ressourcen.
 Kollisions-, Routen-, Kampf- und Renderpfade werden wiederverwendet.
 Die visuelle Abnahme und integrierte NPC-Umschlagmanöver stehen aus.
+
+### Local NPC depot visits
+
+Depot approaches and departures use the existing salvage traffic runtime and worker checkpoint. The optional NPC autonomy visit phase is saved with the NPC; existing saves require no migration. Transfer requires physical arrival and two seconds in range; the departure phase prevents duplicate transactions after restoration. Background and mounted depot traffic share the canonical field. The local traffic and controlled long-run regression tests cover this path; the full career quality gate remains required.

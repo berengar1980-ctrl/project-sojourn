@@ -255,9 +255,10 @@ export function createNpcDepotLogistics(
       if (!npcDepotVisitActive(npc) || npc.autonomy?.depotVisit !== 'approach') return false;
       rotateLeases(day);
       const lease = state.leases.find((entry) => entry.npcId === npc.id);
-      const moved = npc.role === 'freighter'
-        ? Boolean(lease && collect(npc, lease, pools, resources, day))
-        : unloadWorkerAtDepot(npc, { pools, resources, markets, wallet, positions });
+      const moved =
+        npc.role === 'freighter'
+          ? Boolean(lease && collect(npc, lease, pools, resources, day))
+          : unloadWorkerAtDepot(npc, { pools, resources, markets, wallet, positions });
       beginNpcAutonomyPhase(npc, 'working', 0).depotVisit = 'departing';
       return moved;
     },
@@ -281,7 +282,8 @@ export function createNpcDepotLogistics(
       const lease = state.leases.find((entry) => entry.npcId === npc.id);
       if (lease && lease.remaining > 0 && hasStock(pools, lease.depotId)) {
         if (npc.locationId === lease.depotId) {
-          if (npc.autonomy?.depotVisit !== 'complete' && collect(npc, lease, pools, resources, day)) return true;
+          if (npc.autonomy?.depotVisit !== 'complete' && collect(npc, lease, pools, resources, day))
+            return true;
         } else if (!quoteTravel || quoteTravel(npc, lease.depotId, npc.credits)) {
           scheduleNpcTravel(npc, lease.depotId, 'Depot · Warenabholung');
           return true;
