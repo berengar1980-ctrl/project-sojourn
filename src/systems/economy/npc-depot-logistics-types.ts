@@ -1,4 +1,5 @@
 import type { NpcEconomyState } from '../../core/economy-types';
+import type { DepotWallet } from './logistics-depot-transactions';
 import type { NpcTravelQuoteFn } from './npc-operating-decisions';
 
 export interface DepotFreightLot {
@@ -19,10 +20,13 @@ export interface NpcDepotCheckpoint {
   readonly lastWon: Record<string, number>;
   readonly leases: NpcDepotLease[];
   readonly repaid: Record<string, number>;
+  readonly cash?: Record<string, number>;
+  readonly extraSlots?: Record<string, number>;
 }
 
-export interface NpcDepotLogistics {
+export interface NpcDepotLogistics extends DepotWallet {
+  deliverWorker(npc: NpcEconomyState, day: number, quoteTravel?: NpcTravelQuoteFn): boolean;
   choose(npc: NpcEconomyState, day: number, quoteTravel?: NpcTravelQuoteFn): boolean;
-  settle(npc: NpcEconomyState, resourceId: string, quantity: number): void;
+  settle(npc: NpcEconomyState, resourceId: string, quantity: number, gross?: number): void;
   exportState(): NpcDepotCheckpoint;
 }

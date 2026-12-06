@@ -17,10 +17,13 @@ import type {
   NpcDepotLogistics,
 } from './npc-depot-logistics-types';
 import { stageNpcDepotCheckpoint } from './npc-depot-checkpoint';
+import { chooseWorkerDepotDelivery } from './npc-depot-worker-delivery';
+import { depotSlotTargets } from './npc-depot-capacity';
 
 const BASE_SLOTS = 2;
 const WITHDRAWALS = 3;
-const ORDINARY_FREIGHTERS = 5;
+const ORDINARY_FREIGHTERS = 3;
+const INITIAL_DEPOT_CASH = 1000000;
 const UNUSED_DAYS = 7;
 
 function activeFreighter(npc: NpcEconomyState): boolean {
@@ -46,6 +49,7 @@ function rotate(
   state: NpcDepotCheckpoint,
   npcs: readonly NpcEconomyState[],
   day: number,
+  pools: Readonly<Record<string, EconomyResourcePool>>,
   managed?: (npc: NpcEconomyState) => boolean
 ): void {
   const active = npcs.filter(activeFreighter);
@@ -62,14 +66,17 @@ function rotate(
       state.leases.splice(i, 1);
     }
   }
-  const cap = Math.max(
-    0,
-    Math.min(LOGISTICS_DEPOT_IDS.length * BASE_SLOTS, active.length - ORDINARY_FREIGHTERS)
-  );
-  for (const depotId of LOGISTICS_DEPOT_IDS) {
+  const targets = depotSlotTargets(pools, active, state.extraSlots ?? {});
+  Object.assign(state, { extraSlots: targets.extra });
+  const cap = Math.max(0, Math.min(8, active.length - ORDINARY_FREIGHTERS));
+  const order = [
+    ...LOGISTICS_DEPOT_IDS.map((depotId) => ({ depotId, slots: BASE_SLOTS })),
+    ...targets.order.map((depotId) => ({ depotId, slots: BASE_SLOTS + (targets.extra[depotId] ?? 0) })),
+  ];
+  for (const { depotId, slots } of order) {
     while (
       state.leases.length < cap &&
-      state.leases.filter((lease) => lease.depotId === depotId).length < BASE_SLOTS
+      state.leases.filter((lease) => lease.depotId === depotId).length < slots
     ) {
       const candidates = active
         .filter((npc) => !managed?.(npc) && !state.leases.some((lease) => lease.npcId === npc.id))
@@ -95,10 +102,7 @@ function rotate(
   }
 }
 
-function hasStock(
-  pools: Readonly<Record<string, EconomyResourcePool>>,
-  depotId: string
-): boolean {
+function hasStock(pools: Readonly<Record<string, EconomyResourcePool>>, depotId: string): boolean {
   const source = depotStockSource(depotId);
   return Object.values(pools).some((pool) => quantity(pool.physicalStocks?.[source] ?? 0) > 0);
 }
@@ -183,10 +187,27 @@ export function createNpcDepotLogistics(
     return undefined;
   }
   const state = stageNpcDepotCheckpoint(saved, npcs, resources);
+  const cash = state.cash ?? Object.fromEntries(
+    LOGISTICS_DEPOT_IDS.map((id) => [id, INITIAL_DEPOT_CASH + (state.repaid[id] ?? 0)])
+  );
+  Object.assign(state, { cash });
+  const wallet = {
+    funds: (id: string) => cash[id] ?? 0,
+    debit(id: string, amount: number): boolean {
+      if (!isLogisticsDepotId(id) || !Number.isSafeInteger(amount) || amount <= 0) return false;
+      if ((cash[id] ?? 0) < amount) return false;
+      cash[id]! -= amount;
+      return true;
+    },
+  };
   return {
+    ...wallet,
+    deliverWorker(npc, day, quoteTravel) {
+      return chooseWorkerDepotDelivery(npc, { pools, resources, markets, wallet, positions }, day, quoteTravel);
+    },
     choose(npc, day, quoteTravel) {
       if (!activeFreighter(npc)) return false;
-      rotate(state, npcs, day, managed);
+      rotate(state, npcs, day, pools, managed);
       if (npcCargoUsed(npc) > 0) return false;
       const lease = state.leases.find((entry) => entry.npcId === npc.id);
       if (lease && lease.remaining > 0 && hasStock(pools, lease.depotId)) {
@@ -202,16 +223,20 @@ export function createNpcDepotLogistics(
         ? returnToMarket(npc, markets, positions, quoteTravel)
         : false;
     },
-    settle(npc, resourceId, moved) {
+    settle(npc, resourceId, moved, gross = 0) {
       const lease = state.leases.find((entry) => entry.npcId === npc.id);
       const lot = lease?.lots[resourceId];
       if (!lease || !lot) return;
       const sold = Math.min(lot.quantity, quantity(moved));
       if (!sold) return;
       const cost = Math.min(lot.cost, Math.round((lot.cost * sold) / lot.quantity));
+      // Wholesale premium applies only to actual consigned units, not extra cargo.
+      const bonus = Math.max(0, Math.round((gross * sold * 0.05) / moved));
+      npc.credits += bonus;
       const payment = Math.min(quantity(npc.credits), cost);
       npc.credits -= payment;
       state.repaid[lease.depotId] = (state.repaid[lease.depotId] ?? 0) + payment;
+      cash[lease.depotId] = (cash[lease.depotId] ?? 0) + payment;
       lot.cost -= cost;
       lot.quantity -= sold;
       if (!lot.quantity) delete lease.lots[resourceId];

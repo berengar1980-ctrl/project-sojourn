@@ -2266,3 +2266,22 @@ positive Entnahmen, anschließende Neuvergabe an länger wartende
 Bewerber, Ablauf nach sieben Tagen ohne Entnahme und ohne offene
 Depotfracht. NPCs ohne verfügbare Depotware handeln regulär. Die
 Anlieferung durch NPC-Arbeitsschiffe und Zusatzkonzessionen sind offen.
+
+## Logistikdepots – wirtschaftlicher Kreislauf
+
+Der NPC-Depot-Checkpoint enthält zusätzlich optional Depotkassen
+(`cash`) und die Hysterese der Zusatzkonzessionen (`extraSlots`).
+Startkapital pro Depot: 1.000.000 CR; Altstände ohne Kasse werden
+initialisiert. Spieler- und NPC-Ankauf werden gegen dieselbe Kasse
+abgerechnet, Rückzahlungen erhöhen diese Kasse. Bei fehlender Liquidität
+wird nur finanzierbare Ware angenommen. Die Lagerkapazität bleibt offen.
+NPC-Arbeitsschiffe vergleichen erwarteten Erlös pro Reiseaufwand mit
+bekannten Absatzmärkten; keine erzwungene Depotanlieferung. Die tatsächliche
+Depotfracht erhält beim Absatz einen Aufschlag von 5 Prozent auf den
+Nettoerlös. Die Zusatzkonzessionen orientieren sich an durchschnittlicher
+Frachtraumkapazität (zwei Grundfrachter pro Abholrunde); Schwellen 2/4,
+Rücknahmeschwellen 1,5/3 Runden. Höchstens vier Konzessionen je Depot,
+acht im Sektor, mindestens drei nicht konzessionierte Frachter soweit
+vorhanden. Bestehende Zusatzkonzessionen laufen regulär aus. Es werden
+keine neuen Ressourcen erzeugt. Sichtbare lokale NPC-Umschlagmanöver,
+Spielerentnahme, vollständige Kartenvarianten und Langzeitbalancing offen.

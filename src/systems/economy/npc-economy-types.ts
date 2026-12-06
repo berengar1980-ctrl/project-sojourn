@@ -1,5 +1,9 @@
 import type { NpcDepotLogistics, NpcDepotCheckpoint } from './npc-depot-logistics-types';
-import type { EconomyResourcePool, EconomyResourceId, NpcEconomyState } from '../../core/economy-types';
+import type {
+  EconomyResourcePool,
+  EconomyResourceId,
+  NpcEconomyState,
+} from '../../core/economy-types';
 
 export interface EconomyPoint {
   readonly x: number;
@@ -58,6 +62,7 @@ export interface NpcEconomyCheckpoint {
 }
 
 export interface NpcEconomyService {
+  readonly depotLogistics?: NpcDepotLogistics;
   exportState(): NpcEconomyCheckpoint;
   readonly npcs: readonly NpcEconomyState[];
   mineLocal(

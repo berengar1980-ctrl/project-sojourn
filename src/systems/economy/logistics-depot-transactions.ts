@@ -5,16 +5,25 @@ import type { ShipRole } from '../../core/ship-types';
 import type { EconomyMarketService } from './market-service';
 import { notifyPlayerSale, type PlayerTradeService } from './player-trade-service';
 
-interface DepotDeliveryOptions {
+export interface DepotWallet {
+  funds(depotId: string): number;
+  debit(depotId: string, amount: number): boolean;
+}
+
+export interface DepotPricingOptions {
   readonly depotId: string;
-  readonly role: ShipRole;
-  readonly trade: PlayerTradeService;
   readonly markets: EconomyMarketService;
   readonly pools: Readonly<Record<string, EconomyResourcePool>>;
   readonly resources: readonly EconomyResourceDefinition[];
+  readonly wallet?: DepotWallet;
 }
 
-interface DepotDeliveryLot {
+interface DepotDeliveryOptions extends DepotPricingOptions {
+  readonly role: ShipRole;
+  readonly trade: PlayerTradeService;
+}
+
+export interface DepotDeliveryLot {
   readonly resourceId: string;
   readonly quantity: number;
   readonly payout: number;
@@ -24,12 +33,12 @@ export function depotStockSource(depotId: string): string {
   return 'depot-stock:' + depotId;
 }
 
-function stockOf(options: DepotDeliveryOptions, resourceId: string): number {
+function stockOf(options: DepotPricingOptions, resourceId: string): number {
   return options.pools[resourceId]?.physicalStocks?.[depotStockSource(options.depotId)] ?? 0;
 }
 
-function priceForDelivery(
-  options: DepotDeliveryOptions,
+export function priceForDelivery(
+  options: DepotPricingOptions,
   resource: EconomyResourceDefinition
 ): number {
   const prices = options.markets
@@ -44,18 +53,44 @@ function priceForDelivery(
   return Math.max(0, Math.floor((reference * 0.65) / (1 + stock / scale)));
 }
 
-function deliveryLots(options: DepotDeliveryOptions): DepotDeliveryLot[] {
-  if (!isLogisticsDepotId(options.depotId) || options.role === 'freighter') return [];
+/** Quote legal cargo against current stock and the remaining depot budget. */
+export function planDepotDelivery(
+  options: DepotPricingOptions,
+  available: (id: string) => number
+): DepotDeliveryLot[] {
+  if (!isLogisticsDepotId(options.depotId)) return [];
+  let funds = options.wallet?.funds(options.depotId) ?? Number.MAX_SAFE_INTEGER;
   return options.resources.flatMap((resource) => {
-    const lot = options.trade.player.cargo[resource.id];
-    if (!lot || resource.legality !== 'legal' || !options.pools[resource.id]) return [];
-    const quantity = visibleCargoQuantity(lot);
+    if (resource.legality !== 'legal' || !options.pools[resource.id]) return [];
     const price = priceForDelivery(options, resource);
+    if (price <= 0) return [];
+    const quantity = Math.min(available(resource.id), Math.floor(funds / price));
     const payout = quantity * price;
-    return quantity > 0 && payout > 0 && Number.isSafeInteger(payout)
-      ? [{ resourceId: resource.id, quantity, payout }]
-      : [];
+    if (quantity <= 0 || !Number.isSafeInteger(payout)) return [];
+    funds -= payout;
+    return [{ resourceId: resource.id, quantity, payout }];
   });
+}
+
+function deliveryLots(options: DepotDeliveryOptions): DepotDeliveryLot[] {
+  if (options.role === 'freighter') return [];
+  return planDepotDelivery(options, (id) => {
+    const lot = options.trade.player.cargo[id];
+    return lot ? visibleCargoQuantity(lot) : 0;
+  });
+}
+
+/** Shared stock mutation, after the caller validates and removes the cargo. */
+export function storeDepotLot(
+  options: DepotPricingOptions,
+  lot: DepotDeliveryLot
+): void {
+  const pool = options.pools[lot.resourceId]!;
+  const source = depotStockSource(options.depotId);
+  const stocks = (pool.physicalStocks ??= {});
+  stocks[source] = (stocks[source] ?? 0) + lot.quantity;
+  const basis = (pool.depotCostBasis ??= {});
+  basis[source] = (basis[source] ?? 0) + lot.payout;
 }
 
 function summarize(
@@ -103,15 +138,12 @@ export function deliverPlayerDepotCargo(options: DepotDeliveryOptions): DepotDel
       return null;
     if (!pool) return null;
   }
+  if (options.wallet && !options.wallet.debit(options.depotId, quote.payout)) return null;
   // All lots have been validated synchronously; the authoritative cargo service removes them.
   for (const lot of lots) {
     if (!options.trade.removeCargo(lot.resourceId, lot.quantity))
       throw new Error('Depot cargo changed');
-    const pool = options.pools[lot.resourceId]!;
-    const stocks = (pool.physicalStocks ??= {});
-    stocks[source] = (stocks[source] ?? 0) + lot.quantity;
-    const basis = (pool.depotCostBasis ??= {});
-    basis[source] = (basis[source] ?? 0) + lot.payout;
+    storeDepotLot(options, lot);
   }
   options.trade.grantCredits(quote.payout);
   for (const lot of lots) notifyPlayerSale(player, lot.resourceId);

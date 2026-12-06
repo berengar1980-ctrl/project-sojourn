@@ -86,10 +86,10 @@ function completeUnloading(
   const price = markets.getEntry(npc.locationId, resourceId)?.price ?? 0;
   const moved = sellToMarket(npc, markets, npc.locationId, resourceId, day, requested);
   if (moved > 0) {
-    options.depotLogistics?.settle(npc, resourceId, moved);
-    options.onSale?.(npc, resourceId, moved, moved * npcNetSaleUnitPrice(npc, price));
-  }
-  else delete autonomy.delivery;
+    const gross = moved * npcNetSaleUnitPrice(npc, price);
+    options.depotLogistics?.settle(npc, resourceId, moved, gross);
+    options.onSale?.(npc, resourceId, moved, gross);
+  } else delete autonomy.delivery;
   if (
     npc.sideTradePlan &&
     npc.sideTradePlan.resourceId === resourceId &&
@@ -155,11 +155,13 @@ function chooseReadyAction(
     return;
   }
   if (npc.role === 'miner' || npc.role === 'salvager') {
+    if (options.depotLogistics?.deliverWorker(npc, day, quoteTravel)) return;
     chooseWorkerAction(npc, markets, resources, positions, day, quoteTravel, options.workPlanning);
     return;
   }
   if (npc.role === 'patrol') {
     const pirate = 'pirate' in npc && npc.pirate;
+    if (!pirate && options.depotLogistics?.deliverWorker(npc, day, quoteTravel)) return;
     if (!pirate && handleCargoSale(npc, positions, day, quoteTravel)) return;
     const accepted = options.travel?.requestPatrol?.(npc) ?? false;
     if (accepted) markNpcTravelStarted(npc);
@@ -369,6 +371,7 @@ export function createNpcEconomyService(
   };
 
   return {
+    ...(depotLogistics ? { depotLogistics } : {}),
     exportState() {
       return {
         version: 1,

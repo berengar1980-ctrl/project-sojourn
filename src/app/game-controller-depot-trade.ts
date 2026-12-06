@@ -17,6 +17,7 @@ export function controllerDepotTrade(context: ControllerRuntimeContext) {
     markets: economy.markets,
     pools: economy.simulation.pools,
     resources: economyResources,
+    ...(economy.npcs.depotLogistics ? { wallet: economy.npcs.depotLogistics } : {}),
   };
   return {
     depotTrade: {

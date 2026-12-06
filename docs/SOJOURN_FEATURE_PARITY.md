@@ -2683,3 +2683,11 @@ Grundkonzessionen, rotationsbasierte Losvergabe, physische Entnahmen
 und nachgelagerte Kostenerstattung nutzen den vorhandenen NPC-Handel.
 Die lokale sichtbare Abholbewegung, NPC-Anlieferung, Spieler-Konzessionen,
 Großhandelsbonus und dynamische Zusatzkonzessionen sind noch offen.
+
+## Review-Log (2026-12-06): Logistikdepots, Wirtschaftskreislauf
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Arbeitsschiffe vergleichen Depots mit bekannten Absatzmärkten. Die
+Ankaufsfinanzierung, Zusatzkonzessionen mit Hysterese und Großhandelsbonus
+für Depotfracht nutzen vorhandene Wirtschaftszustände. Die sichtbare
+lokale NPC-Interaktion und Langzeitabnahme stehen aus.
