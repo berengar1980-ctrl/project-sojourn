@@ -90,4 +90,10 @@ jobs:
           node tests/economy/player-depot-operations.test.cjs || status=1
           node tests/salvage/npc-depot-traffic.test.cjs || status=1
           node tests/economy/depot-cycle-longrun.test.cjs || status=1
+          node tests/economy/sector-economy-coverage.test.cjs || status=1
+          node tests/navigation/star-map-density.test.cjs || status=1
+          node tests/npcs/npc-hunt-routing-regression.test.cjs || status=1
+          node tests/persistence/career-full-session.test.cjs || status=1
+          node tests/quality/architecture.test.cjs || status=1
+          node tests/salvage/salvage-drifting-containers.test.cjs || status=1
           exit "$status"

@@ -128,11 +128,16 @@ function getPhysics(field: SalvageField): WorldPhysics {
     nativeAsteroids: [...(field.nativeAsteroids ?? [])],
   };
   const sectionIds = new Set((field.sections ?? []).map((section) => section.id));
-  const salvageBodies =
-    previous && sameRoster(previous.owners, owners)
-      ? previous.bodies.slice(0, owners.length)
-      : owners.map((owner) => toLocalAsteroid(owner, sectionIds.has(owner.id)));
-  const bodies = [...salvageBodies, ...roster.nativeAsteroids];
+  const unchangedOwners = previous && sameRoster(previous.owners, owners);
+  const bodies =
+    unchangedOwners && sameRoster(previous.roster.nativeAsteroids, field.nativeAsteroids)
+      ? previous.bodies
+      : [
+          ...(unchangedOwners
+            ? previous.bodies.slice(0, owners.length)
+            : owners.map((owner) => toLocalAsteroid(owner, sectionIds.has(owner.id)))),
+          ...roster.nativeAsteroids,
+        ];
   const fresh: WorldPhysics = { roster, owners, bodies };
   physicsByField.set(field, fresh);
   return fresh;

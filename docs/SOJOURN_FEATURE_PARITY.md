@@ -2712,3 +2712,10 @@ Die visuelle Abnahme und integrierte NPC-Umschlagmanöver stehen aus.
 ### Local NPC depot visits
 
 Depot approaches and departures use the existing salvage traffic runtime and worker checkpoint. The optional NPC autonomy visit phase is saved with the NPC; existing saves require no migration. Transfer requires physical arrival and two seconds in range; the departure phase prevents duplicate transactions after restoration. Background and mounted depot traffic share the canonical field. The local traffic and controlled long-run regression tests cover this path; the full career quality gate remains required.
+
+### PR #442 – Regressionen der Sektor-Erweiterung
+
+Die 15 vorhandenen Stationen bleiben erhalten; hinzu kommen genau drei
+Logistikdepots ohne regulären Markt. Alpha und Gamma erhalten die
+Gefahrenstufe 2 ihrer bestehenden geografischen Zonen, Beta bleibt 1.
+Keine Änderung an historischen Feature-IDs oder Handelsparametern.

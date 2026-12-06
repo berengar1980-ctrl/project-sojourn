@@ -2316,3 +2316,10 @@ und Konzessionen sind davon unabhängig und bleiben gespeichert.
 ### Local NPC depot visits
 
 Depot approaches and departures use the existing salvage traffic runtime and worker checkpoint. The optional NPC autonomy visit phase is saved with the NPC; existing saves require no migration. Transfer requires physical arrival and two seconds in range; the departure phase prevents duplicate transactions after restoration. Background and mounted depot traffic share the canonical field. The local traffic and controlled long-run regression tests cover this path; the full career quality gate remains required.
+
+### Depot-Checkpoint: Altstand und aktueller Roundtrip
+
+Der Full-Session-Test erzeugt die Depotautorität mit denselben
+Weltpositionen wie der staged Restore. Ein separater Altstand ohne
+Depot-Checkpoint wird auf den aktuellen initialen Zustand migriert.
+Der vollständige Vergleich aller Save-Domänen bleibt erhalten.

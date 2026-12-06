@@ -12,7 +12,7 @@ export const narrowsLogisticsDepots: readonly WorldLocation[] = [
     radius: 24,
     description: 'Logistikdepot im westlichen Sektor. Lokalen Umschlagpunkt anfliegen.',
     activities: {},
-    dangerLevel: 1,
+    dangerLevel: 2,
   },
   {
     id: LOGISTICS_DEPOT_IDS[1],
@@ -34,6 +34,6 @@ export const narrowsLogisticsDepots: readonly WorldLocation[] = [
     radius: 24,
     description: 'Logistikdepot im südöstlichen Sektor. Lokalen Umschlagpunkt anfliegen.',
     activities: {},
-    dangerLevel: 1,
+    dangerLevel: 2,
   },
 ];

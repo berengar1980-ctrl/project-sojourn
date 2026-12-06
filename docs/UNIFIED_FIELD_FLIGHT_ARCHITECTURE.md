@@ -2421,3 +2421,13 @@ Test: `tests/navigation/logistics-depot-field.test.cjs` prüft die fünf
 Seeds, Körperidentität und fehlende zusätzliche Rohstoffe. Der bestehende
 Architekturstatus wird nicht geändert. Integrierte CI und visuelle
 Abnahme noch ausstehend; lokale NPC-Umschlagbewegungen bleiben offen.
+
+
+### PR #442 – Depot-Regressionskorrektur
+
+Quality 47665157394 auf d152383a: 435/441 Tests bestanden.
+Unveränderte dynamische Körperlisten behalten auch bei zusätzlichen
+stationären Kontakten ihre Array-Identität; native Asteroiden bleiben
+in derselben autoritativen Körperliste. Keine Änderung der Flugphysik
+oder der historischen Replay-Referenzen. Der bestehende Referenztest
+bleibt unverändert. Erneute CI und integrierte Abnahme ausstehend.

@@ -116,7 +116,10 @@ const simulation = createEconomySimulationService(
   npcs
 );
 const intel = createMarketIntelService(markets);
-const npcEconomy = createNpcEconomyService(markets, simulation, economyResources, npcs);
+const npcEconomy = createNpcEconomyService(markets, simulation, economyResources, npcs, {
+  positions: Object.fromEntries(world.locations.map((location) => [location.id, location.position])),
+  depotPlayer: trade.player,
+});
 const economy = captureCareerEconomySession({
   markets,
   simulation,
@@ -209,6 +212,15 @@ assert.deepEqual(
   JSON.parse(JSON.stringify(captureCareerFullSession(staged, world))),
   JSON.parse(JSON.stringify(snapshot))
 );
+// Legacy snapshots without a depot checkpoint must initialize the new authority once.
+const legacySnapshot = JSON.parse(JSON.stringify(snapshot));
+delete legacySnapshot.sections.economy.npcEconomy.depotLogistics;
+const migrated = stageCareerFullSession(legacySnapshot, options);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(captureCareerFullSession(migrated, world))),
+  JSON.parse(JSON.stringify(snapshot))
+);
+migrated.campaigns.campaigns.destroy();
 slot.install(staged);
 staged.activate();
 assert.strictEqual(slot.current(), staged);

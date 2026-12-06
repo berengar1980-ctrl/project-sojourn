@@ -203,9 +203,6 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
   });
 }
 
-function fieldDuels(options: SalvageSceneOptions) {
-  return options.getFieldDuels?.() ?? options.getNpcCombats?.() ?? [];
-}
 function tickSalvageTraffic(
   context: SalvageSceneRuntime,
   deltaSeconds: number,
@@ -264,7 +261,7 @@ function refreshSalvagePresentation(context: SalvageSceneRuntime): void {
 function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): void {
   const { options, service, npcSalvage } = context;
   const combat = options.isCombatActive?.() ? (options.getCombat?.() ?? null) : null;
-  const duels = fieldDuels(options).filter(
+  const duels = (options.getFieldDuels?.() ?? options.getNpcCombats?.() ?? []).filter(
     (duel) => duel.arena.backdropSeed === context.field.seed
   );
   const fieldCombat = combat ?? duels[0];

@@ -67,7 +67,13 @@ for (const port of sectorPorts) {
 
 const planets = narrowsSector.locations.filter((location) => location.kind === 'planet');
 const moons = narrowsSector.locations.filter((location) => location.kind === 'moon');
-const stations = narrowsSector.locations.filter((location) => location.kind === 'station');
+const { isLogisticsDepotId } = loadStandaloneTypeScriptModule(root, 'src/core/logistics-depot.ts');
+const depots = narrowsSector.locations.filter((location) => isLogisticsDepotId(location.id));
+const stations = narrowsSector.locations.filter(
+  (location) => location.kind === 'station' && !isLogisticsDepotId(location.id)
+);
+assert.equal(depots.length, 3, 'three logistics depots are additional to the existing stations');
+assert(depots.every((depot) => depot.kind === 'station' && !depot.activities.trade));
 const miningSites = narrowsSector.locations.filter((location) => location.activities.mine);
 const salvageSites = narrowsSector.locations.filter((location) => location.activities.salvage);
 
