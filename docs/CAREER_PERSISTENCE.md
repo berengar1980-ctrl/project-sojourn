@@ -2187,7 +2187,7 @@ prüft Erfassung, Abbruch, erneute Erfassung und Restore im Reichweitenpuffer.
 
 ## Minen-Sichtbarkeit und FleetCombat-Diagnose
 
-Die Mindestgröße identifizierter Minen-Sprites beträgt zehn Bildschirmpixel.
+Die Mindestgröße identifizierter Minen-Sprites beträgt zwanzig Bildschirmpixel.
 Der Durchmesser in Weltmetern, visuelle Rotation, Schweben und Sensorstatus
 bleiben unverändert. Die FleetCombat-Diagnose zählt Abwürfe, Detonationen,
 Restmunition und sichtbare Zeichenaufrufe ausschließlich im Test. Keine neuen
