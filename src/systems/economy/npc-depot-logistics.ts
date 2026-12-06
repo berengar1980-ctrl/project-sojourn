@@ -108,7 +108,6 @@ function preferReadyApplicants(
   if (!hasStock(pools, depotId)) return;
   const ready = candidates.filter(
     (id) =>
-      id === PLAYER_DEPOT_APPLICANT ||
       active.some((npc) => npc.id === id && availableForPickup(npc))
   );
   if (ready.length) candidates.splice(0, candidates.length, ...ready);
@@ -117,6 +116,34 @@ function preferReadyApplicants(
 function availableForPickup(npc: NpcEconomyState): boolean {
   const sectorNpc = npc as Partial<SectorNpcState>;
   return npcCargoUsed(npc) === 0 && !sectorNpc.travel && !sectorNpc.combatMovement;
+}
+
+function assignLease(state: NpcDepotCheckpoint, depotId: string, winner: string, day: number): void {
+  const serial = state.serial + 1;
+  Object.assign(state, { serial });
+  state.lastWon[winner] = serial;
+  if (winner === PLAYER_DEPOT_APPLICANT) delete state.playerRequest;
+  state.leases.push({
+    depotId,
+    npcId: winner,
+    remaining: WITHDRAWALS,
+    lastActivityDay: day,
+    lots: {},
+  });
+}
+
+function grantPriorityPlayer(
+  state: NpcDepotCheckpoint,
+  day: number,
+  cap: number,
+  player: PlayerEconomyState | undefined
+): void {
+  const depotId = state.playerRequest;
+  if (!player || !depotId || state.leases.length >= cap) return;
+  if (state.leases.some((lease) => lease.npcId === PLAYER_DEPOT_APPLICANT)) return;
+  const occupied = state.leases.filter((lease) => lease.depotId === depotId).length;
+  if (occupied >= BASE_SLOTS + (state.extraSlots?.[depotId] ?? 0)) return;
+  assignLease(state, depotId, PLAYER_DEPOT_APPLICANT, day);
 }
 
 function grantLeases(
@@ -130,6 +157,7 @@ function grantLeases(
   const targets = depotSlotTargets(pools, active, state.extraSlots ?? {});
   Object.assign(state, { extraSlots: targets.extra });
   const cap = Math.max(0, Math.min(8, active.length - ORDINARY_FREIGHTERS));
+  grantPriorityPlayer(state, day, cap, player);
   const order = [
     ...LOGISTICS_DEPOT_IDS.map((depotId) => ({ depotId, slots: BASE_SLOTS })),
     ...targets.order.map((depotId) => ({
@@ -145,13 +173,6 @@ function grantLeases(
       const candidates = active
         .filter((npc) => !managed?.(npc) && !state.leases.some((lease) => lease.npcId === npc.id))
         .map((npc) => npc.id);
-      if (
-        player &&
-        state.playerRequest === depotId &&
-        !state.leases.some((lease) => lease.npcId === PLAYER_DEPOT_APPLICANT)
-      ) {
-        candidates.push(PLAYER_DEPOT_APPLICANT);
-      }
       preferReadyApplicants(candidates, active, pools, depotId);
       candidates.sort();
       if (!candidates.length) break;
@@ -162,16 +183,7 @@ function grantLeases(
       const serial = state.serial + 1;
       const random = createMulberryRandom(serial * 7919 + day * 104729);
       const winner = waiting[Math.floor(random() * waiting.length)]!;
-      Object.assign(state, { serial });
-      state.lastWon[winner] = serial;
-      if (winner === PLAYER_DEPOT_APPLICANT) delete state.playerRequest;
-      state.leases.push({
-        depotId,
-        npcId: winner,
-        remaining: WITHDRAWALS,
-        lastActivityDay: day,
-        lots: {},
-      });
+      assignLease(state, depotId, winner, day);
     }
   }
 }

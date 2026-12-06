@@ -29,6 +29,7 @@ export interface NpcDepotCheckpoint {
 
 export interface PlayerDepotOperations {
   quote(depotId: string, capacity: number): DepotDeliveryQuote;
+  request(depotId: string, day: number): boolean;
   execute(
     depotId: string,
     capacity: number,
