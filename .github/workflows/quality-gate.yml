@@ -34,6 +34,11 @@ jobs:
         run: npm ci
       - name: Check Prettier
         run: npm run format:check
+      - name: Show exact formatting diff on failure
+        if: failure()
+        run: |
+          npx prettier --write src/app/game-controller-depot-actions.ts src/app/game-controller-depot-overview.ts src/systems/economy/npc-depot-logistics.ts
+          git diff -- src/app/game-controller-depot-actions.ts src/app/game-controller-depot-overview.ts src/systems/economy/npc-depot-logistics.ts
       - name: Check ESLint
         run: npm run lint
       - name: Check TypeScript

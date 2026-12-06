@@ -107,10 +107,8 @@ export function tickDepotTransfer(
   if (pending.elapsed + 0.000001 < DEPOT_TRANSFER_SECONDS) return;
   const quote = options.depotTrade.quote(snapshot.cargoCapacityTons);
   const expectedAction = pending.pickup ? 'pickup' : undefined;
-  const result =
-    quote.eligible && quote.quantity > 0 && quote.action === expectedAction
-      ? options.depotTrade.unload(snapshot.cargoCapacityTons)
-      : null;
+  const eligible = quote.eligible && quote.quantity > 0 && quote.action === expectedAction;
+  const result = eligible ? options.depotTrade.unload(snapshot.cargoCapacityTons) : null;
   report(options, feedback, depotResultText(result));
 }
 
@@ -123,18 +121,16 @@ export function depotTransferPresentation(service: SalvageLocalSpaceService): De
   const feedback = feedbackByScene.get(service);
   if (!feedback) return {};
   const pending = feedback.pending;
-  return {
-    ...(pending
-      ? {
-          depotTransfer: {
-            depotId: pending.depotId,
-            pickup: pending.pickup,
-            progress: Math.min(1, pending.elapsed / DEPOT_TRANSFER_SECONDS),
-          },
-        }
-      : {}),
-    ...(feedback.messageSeconds > 0 ? { depotTransferMessage: feedback.message } : {}),
-  };
+  const presentation: DepotPresentation = {};
+  if (pending) {
+    presentation.depotTransfer = {
+      depotId: pending.depotId,
+      pickup: pending.pickup,
+      progress: Math.min(1, pending.elapsed / DEPOT_TRANSFER_SECONDS),
+    };
+  }
+  if (feedback.messageSeconds > 0) presentation.depotTransferMessage = feedback.message;
+  return presentation;
 }
 
 function depotResultText(result: DepotDeliveryQuote | null): string {

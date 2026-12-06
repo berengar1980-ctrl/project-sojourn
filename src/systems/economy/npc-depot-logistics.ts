@@ -106,9 +106,8 @@ function preferReadyApplicants(
   depotId: string
 ): void {
   if (!hasStock(pools, depotId)) return;
-  const ready = candidates.filter(
-    (id) => active.some((npc) => npc.id === id && availableForPickup(npc))
-  );
+  const readyIds = new Set(active.filter(availableForPickup).map((npc) => npc.id));
+  const ready = candidates.filter((id) => readyIds.has(id));
   if (ready.length) candidates.splice(0, candidates.length, ...ready);
 }
 
@@ -117,19 +116,14 @@ function availableForPickup(npc: NpcEconomyState): boolean {
   return npcCargoUsed(npc) === 0 && !sectorNpc.travel && !sectorNpc.combatMovement;
 }
 
-function assignLease(
-  state: NpcDepotCheckpoint,
-  depotId: string,
-  winner: string,
-  day: number
-): void {
+function assignLease(state: NpcDepotCheckpoint, depotId: string, id: string, day: number): void {
   const serial = state.serial + 1;
   Object.assign(state, { serial });
-  state.lastWon[winner] = serial;
-  if (winner === PLAYER_DEPOT_APPLICANT) delete state.playerRequest;
+  state.lastWon[id] = serial;
+  if (id === PLAYER_DEPOT_APPLICANT) delete state.playerRequest;
   state.leases.push({
     depotId,
-    npcId: winner,
+    npcId: id,
     remaining: WITHDRAWALS,
     lastActivityDay: day,
     lots: {},

@@ -26,6 +26,8 @@ export function buildDepotOverview(
     const leases = state.leases.filter((lease) => lease.depotId === location.id);
     const own = leases.find((lease) => lease.npcId === PLAYER_DEPOT_APPLICANT);
     const outstanding = Boolean(own && Object.keys(own.lots).length);
+    const playerState = own ? 'licensed' : state.playerRequest === location.id ? 'waiting' : 'none';
+    const expiresIn = own && !outstanding ? Math.max(0, 7 - (day - own.lastActivityDay)) : undefined;
     return {
       id: location.id,
       name: location.name,
@@ -33,13 +35,13 @@ export function buildDepotOverview(
       resources: stock,
       occupiedSlots: leases.length,
       slots: 2 + (state.extraSlots?.[location.id] ?? 0),
-      playerState: own ? 'licensed' : state.playerRequest === location.id ? 'waiting' : 'none',
+      playerState,
       ...(own
         ? {
             remaining: own.remaining,
             outstanding,
             grantSerial: state.lastWon[PLAYER_DEPOT_APPLICANT] ?? 0,
-            ...(!outstanding ? { expiresIn: Math.max(0, 7 - (day - own.lastActivityDay)) } : {}),
+            ...(expiresIn === undefined ? {} : { expiresIn }),
           }
         : {}),
     };
@@ -50,9 +52,9 @@ const readDepotReport = createTimedMapReportCache<readonly DepotMapView[]>(800);
 const announcedGrant = new WeakMap<object, number>();
 const requestRevision = new WeakMap<object, number>();
 
-export function controllerDepotOverview(
-  context: ControllerRuntimeContext
-): readonly DepotMapView[] {
+type DepotOverview = readonly DepotMapView[];
+
+export function controllerDepotOverview(context: ControllerRuntimeContext): DepotOverview {
   const { economy } = context;
   const logistics = economy.npcs?.depotLogistics;
   if (!logistics || context.world.inForeignSystem()) return [];
@@ -73,7 +75,10 @@ export function controllerDepotOverview(
   return depots;
 }
 
-export function requestControllerDepotConcession(context: ControllerRuntimeContext, id: string): void {
+export function requestControllerDepotConcession(
+  context: ControllerRuntimeContext,
+  id: string
+): void {
   const { economy } = context;
   if (context.state.activeShip.role !== 'freighter' || context.world.inForeignSystem()) return;
   const location = context.world.world().locations.find((entry) => entry.id === id);
