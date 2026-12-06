@@ -50,7 +50,9 @@ const readDepotReport = createTimedMapReportCache<readonly DepotMapView[]>(800);
 const announcedGrant = new WeakMap<object, number>();
 const requestRevision = new WeakMap<object, number>();
 
-export function controllerDepotOverview(context: ControllerRuntimeContext): readonly DepotMapView[] {
+export function controllerDepotOverview(
+  context: ControllerRuntimeContext
+): readonly DepotMapView[] {
   const { economy } = context;
   const logistics = economy.npcs?.depotLogistics;
   if (!logistics || context.world.inForeignSystem()) return [];
@@ -71,10 +73,7 @@ export function controllerDepotOverview(context: ControllerRuntimeContext): read
   return depots;
 }
 
-export function requestControllerDepotConcession(
-  context: ControllerRuntimeContext,
-  id: string
-): void {
+export function requestControllerDepotConcession(context: ControllerRuntimeContext, id: string): void {
   const { economy } = context;
   if (context.state.activeShip.role !== 'freighter' || context.world.inForeignSystem()) return;
   const location = context.world.world().locations.find((entry) => entry.id === id);

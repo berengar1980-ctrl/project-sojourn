@@ -80,7 +80,10 @@ export function handleDepotUnload(
   return true;
 }
 
-export function cancelDepotTransfer(options: SalvageSceneOptions, service: SalvageLocalSpaceService) {
+export function cancelDepotTransfer(
+  options: SalvageSceneOptions,
+  service: SalvageLocalSpaceService
+): void {
   const feedback = feedbackByScene.get(service);
   if (feedback?.pending) report(options, feedback, 'UMSCHLAG ABGEBROCHEN');
 }
