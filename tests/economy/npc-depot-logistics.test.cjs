@@ -150,3 +150,54 @@ workerPositions.market = { x: 0, y: 1 };
 assert.equal(workerService.deliverWorker(worker, 0), false);
 assert.equal(worker.cargo.ore, 20);
 console.log('PASS adaptive concession ceiling, hysteresis, funded NPC delivery and self-sale');
+
+const travelFleet = Array.from({ length: 11 }, (_, i) => ({
+  id: 'travel-' + i,
+  role: 'freighter',
+  locationId: 'market',
+  credits: 1000,
+  cargoCapacity: 20,
+  cargo: {},
+  workResourceIds: [],
+}));
+const travelPools = { ore: { physicalStocks: {}, depotCostBasis: {} } };
+const travelService = createNpcDepotLogistics(
+  travelPools,
+  travelFleet,
+  resources,
+  markets,
+  positions
+);
+travelService.choose(travelFleet[0], 0);
+const firstLease = travelService.exportState().leases[0];
+const traveller = travelFleet.find((ship) => ship.id === firstLease.npcId);
+const travelSource = depotStockSource(firstLease.depotId);
+travelPools.ore.physicalStocks[travelSource] = 20;
+travelPools.ore.depotCostBasis[travelSource] = 100;
+assert(travelService.choose(traveller, 6));
+traveller.travel = { finalTargetId: firstLease.depotId };
+const unlicensed = travelFleet.find(
+  (ship) => !travelService.exportState().leases.some((entry) => entry.npcId === ship.id)
+);
+travelService.choose(unlicensed, 20);
+assert(
+  travelService
+    .exportState()
+    .leases.some((entry) => entry.npcId === traveller.id && entry.depotId === firstLease.depotId)
+);
+delete traveller.travel;
+traveller.locationId = firstLease.depotId;
+traveller.autonomy = {
+  ...traveller.autonomy,
+  phase: 'working',
+  lastLocationId: firstLease.depotId,
+  depotVisit: 'approach',
+};
+assert(travelService.transferAtDepot(traveller, 21));
+assert.equal(traveller.cargo.ore, 20);
+assert.equal(
+  travelService.exportState().leases.find((entry) => entry.npcId === traveller.id).remaining,
+  2
+);
+assert(travelService.finishDepotVisit(traveller));
+console.log('PASS active pickup survives expiry during travel and local arrival');

@@ -18,7 +18,7 @@ assert(audit.includes('npm run test:economy-horizons'));
 assert(audit.includes('workflow_dispatch:'));
 assert(!audit.includes('pull_request:'));
 assert(audit.includes("default: '90'"));
-assert(audit.includes("options: ['90', '180', '365']"));
+assert(audit.includes("options: ['90', '180', '360', '365']"));
 assert(audit.includes('mode: [strategic, physical, integrated]'));
 assert(audit.includes('fail-fast: false'));
 assert(audit.includes('SOJOURN_AUDIT_MODE: ${{ matrix.mode }}'));

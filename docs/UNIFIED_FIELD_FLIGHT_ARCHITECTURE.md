@@ -2437,3 +2437,16 @@ Persistenzprüfung bestanden. Die Duellauswahl wird ohne Verhaltensänderung
 in die vorhandenen Combat-Controls ausgelagert, um die ESLint-Komplexität
 des Controllers wieder einzuhalten. Der vollständige Quality Gate bleibt
 erforderlich.
+
+### 360-day audit follow-up (PR #443)
+
+The integrated baseline showed full working miners stranded for the entire horizon
+and depot visitors without completed collection. A full mining worker may now
+enter the local roster for its exit leg rather than being excluded by cargo
+capacity. Depot workers use the existing approach-route planner and salvage
+station keeping, retaining all collision bodies. An active depot journey or
+local visit protects the assigned lease from premature expiry. No teleportation,
+extra physics authority, new save schema or price change. Regression tests cover
+full-worker admission and concession retention. Horizon diagnostics now include
+the actual local route, traffic and combat states. Integrated before/after
+validation remains required.

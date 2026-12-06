@@ -308,6 +308,7 @@ export function handleCargoSale(
     }
   }
   if (!best) {
+    if (markets && seekCargoMarket(npc, markets, positions, quoteTravel)) return true;
     beginRest(npc);
     return true;
   }
@@ -327,6 +328,41 @@ export function handleCargoSale(
   ) {
     scheduleNpcTravel(npc, best.locationId, 'Verkaufsroute');
   }
+  return true;
+}
+
+function seekCargoMarket(
+  npc: NpcEconomyState,
+  markets: EconomyMarketService,
+  positions: Readonly<Record<string, EconomyPoint>>,
+  quoteTravel?: NpcTravelQuoteFn
+): boolean {
+  // Discover a market that lists the cargo, not its remote price or current inventory.
+  const candidates = markets
+    .snapshot()
+    .filter(
+      (market) =>
+        market.locationId !== npc.locationId &&
+        Object.keys(npc.cargo).some(
+          (id) =>
+            quantity(npc.cargo[id] ?? 0) > 0 &&
+            Boolean(market.entries[id]) &&
+            !npc.marketIntel?.[market.locationId]?.entries[id]
+        )
+    );
+  const reachable = candidates.flatMap((market) => {
+    const quote = quoteTravel?.(npc, market.locationId, npc.credits);
+    if (quoteTravel && !quote) return [];
+    return [
+      {
+        id: market.locationId,
+        distance: quote?.distance ?? distanceBetween(positions, npc.locationId, market.locationId),
+      },
+    ];
+  });
+  reachable.sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id));
+  if (!reachable[0]) return false;
+  scheduleNpcTravel(npc, reachable[0].id, 'Absatzmarkt erkunden');
   return true;
 }
 

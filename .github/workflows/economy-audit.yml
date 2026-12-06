@@ -6,7 +6,7 @@ on:
       days:
         description: Simulation days
         type: choice
-        options: ['90', '180', '365']
+        options: ['90', '180', '360', '365']
         default: '90'
       profile:
         description: Collect detailed performance timings
@@ -38,4 +38,12 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Run selected economy audit
-        run: npm run test:economy-horizons
+        run: |
+          set -o pipefail
+          npm run test:economy-horizons | tee economy-audit-${{ matrix.mode }}.jsonl
+      - name: Retain audit output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: economy-audit-${{ matrix.mode }}
+          path: economy-audit-${{ matrix.mode }}.jsonl

@@ -113,7 +113,7 @@ function syncArrivals(runtime: MinerRuntime): void {
       name: npc.name,
       shipId: npc.shipId,
       ...createLocalNpcPhysicalPose(spawn, 0, speed),
-      phase: 'entering',
+      phase: workerCargoFull(npc) ? 'exiting' : 'entering',
       targetAsteroidId: null,
       laserActive: false,
       scanProgress: 0,
@@ -385,6 +385,15 @@ function advanceMiner(
   return false;
 }
 
+function minerAssignmentChanged(npc: SectorNpcState, ship: LocalNpcMinerState): boolean {
+  return (
+    Boolean(npc.travel) ||
+    npc.workLocationId !== npc.locationId ||
+    ship.name !== npc.name ||
+    npc.autonomy?.phase !== 'working'
+  );
+}
+
 function tickMinerRuntime(runtime: MinerRuntime, deltaSeconds: number, combatantId?: string): void {
   const dt = workerStepSeconds(deltaSeconds);
   if (dt <= 0) return;
@@ -402,8 +411,7 @@ function tickMinerRuntime(runtime: MinerRuntime, deltaSeconds: number, combatant
       !npc ||
       npc.hullHp <= 0 ||
       npc.locationId !== runtime.options.locationId ||
-      (runtime.options.dynamicRoster &&
-        (npc.travel || npc.workLocationId !== npc.locationId || ship.name !== npc.name))
+      (runtime.options.dynamicRoster && minerAssignmentChanged(npc, ship))
     ) {
       runtime.combatReturnPositions.delete(ship.npcId);
       runtime.ships.splice(index, 1);
