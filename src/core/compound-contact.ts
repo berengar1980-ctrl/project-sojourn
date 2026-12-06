@@ -23,6 +23,7 @@ export interface RockContactData {
   readonly radius: number;
   readonly collisionRadius?: number;
   readonly contactGeometry?: 'silhouette';
+  readonly contactEllipse?: { readonly radiusX: number; readonly radiusY: number };
 }
 
 const SEGMENTS = 20;
@@ -139,6 +140,14 @@ export function compoundContact(first: ContactBody, second: ContactBody): Contac
 }
 
 export function rockContactBody(rock: RockContactData): ContactBody {
+  if (rock.contactEllipse) {
+    return shieldContactBody(
+      rock.position,
+      rock.rotation,
+      rock.contactEllipse.radiusX,
+      rock.contactEllipse.radiusY
+    );
+  }
   const scale = rock.radius;
   const shapes: readonly RockContactShape[] =
     rock.contactGeometry === 'silhouette'

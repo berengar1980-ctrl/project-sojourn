@@ -32,6 +32,10 @@ export interface LocalAsteroid {
   readonly collisionRadius?: number;
   /** Natural rocks use the same seeded contour for render and narrow-phase physics. */
   readonly contactGeometry?: 'silhouette';
+  /** Optional explicit elliptical shield for a non-asteroid field body. */
+  readonly contactEllipse?: { readonly radiusX: number; readonly radiusY: number };
+  /** Massive stations drift gently around their original position and heading. */
+  readonly stationKeeping?: { readonly anchor: WorldPoint; readonly heading: number };
   rotation: number;
   physics: AsteroidPhysics;
   readonly deposits: AsteroidResourceDeposit[];

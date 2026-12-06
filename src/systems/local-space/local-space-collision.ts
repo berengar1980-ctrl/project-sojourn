@@ -92,6 +92,16 @@ export function resolveShieldCollisions(
   return impacts;
 }
 
+function usesCompoundContact(asteroid: LocalAsteroid): boolean {
+  return asteroid.contactGeometry === 'silhouette' || asteroid.contactEllipse !== undefined;
+}
+
+/** A massive depot must not turn its entire station mass into ship damage. */
+function shieldImpactMass(asteroid: LocalAsteroid, shipMass: number): number {
+  const mass = asteroid.physics.mass;
+  return asteroid.contactEllipse ? (shipMass * mass) / (shipMass + mass) : mass;
+}
+
 function resolveShieldContact(
   ship: Pick<LocalShipState, 'position' | 'headingRadians'>,
   shipVelocity: WorldPoint,
@@ -107,14 +117,14 @@ function resolveShieldContact(
   if (relative.x * relative.x + relative.y * relative.y > maximumDistance * maximumDistance)
     return null;
   const local = rotate(relative, -ship.headingRadians);
-  const contact =
-    asteroid.contactGeometry === 'silhouette'
-      ? compoundContact(
-          shieldContactBody(center, ship.headingRadians, shield.radiusX, shield.radiusY),
-          rockContactBody(asteroid)
-        )
-      : null;
-  if (asteroid.contactGeometry === 'silhouette' && !contact) return null;
+  const compound = usesCompoundContact(asteroid);
+  const contact = compound
+    ? compoundContact(
+        shieldContactBody(center, ship.headingRadians, shield.radiusX, shield.radiusY),
+        rockContactBody(asteroid)
+      )
+    : null;
+  if (compound && !contact) return null;
   const separationLocal = contact
     ? rotate(
         {
@@ -149,6 +159,7 @@ function resolveShieldContact(
     y: velocityAtContact.y - shipVelocity.y,
   };
   const impactSpeed = Math.max(0, -dot(relativeVelocity, normal));
+  const impactMass = shieldImpactMass(asteroid, shipMass);
   const impact =
     impactSpeed > 0.01 && (claimImpact?.(asteroid) ?? true)
       ? {
@@ -156,9 +167,9 @@ function resolveShieldContact(
           point: contactPoint,
           normal,
           surfaceAnchor,
-          mass: asteroid.physics.mass,
+          mass: impactMass,
           impactSpeed,
-          kineticEnergy: 0.5 * asteroid.physics.mass * impactSpeed * impactSpeed,
+          kineticEnergy: 0.5 * impactMass * impactSpeed * impactSpeed,
         }
       : null;
 
@@ -265,26 +276,45 @@ function collisionBuckets(asteroids: readonly LocalAsteroid[]): Map<number, Map<
   return rows;
 }
 
+/**
+ * A circular fragment receives the shield impulse through its actual radial contact.
+ * SAT support vertices on a long station face can otherwise invent a large lever arm.
+ */
+function depotCircleContactPoint(
+  a: LocalAsteroid,
+  b: LocalAsteroid,
+  normal: WorldPoint
+): WorldPoint | undefined {
+  if (a.contactEllipse && !usesCompoundContact(b)) {
+    const radius = localAsteroidContactRadius(b);
+    return { x: b.position.x - normal.x * radius, y: b.position.y - normal.y * radius };
+  }
+  if (b.contactEllipse && !usesCompoundContact(a)) {
+    const radius = localAsteroidContactRadius(a);
+    return { x: a.position.x + normal.x * radius, y: a.position.y + normal.y * radius };
+  }
+  return undefined;
+}
+
 function resolveCollisionPair(a: LocalAsteroid, b: LocalAsteroid): void {
   const maximumDistance = localAsteroidContactRadius(a) + localAsteroidContactRadius(b);
   const dx = b.position.x - a.position.x;
   const dy = b.position.y - a.position.y;
   if (dx * dx + dy * dy >= maximumDistance * maximumDistance) return;
 
-  const contact =
-    a.contactGeometry === 'silhouette' || b.contactGeometry === 'silhouette'
-      ? compoundContact(rockContactBody(a), rockContactBody(b))
-      : null;
-  if ((a.contactGeometry === 'silhouette' || b.contactGeometry === 'silhouette') && !contact)
-    return;
+  const compound = usesCompoundContact(a) || usesCompoundContact(b);
+  const contact = compound ? compoundContact(rockContactBody(a), rockContactBody(b)) : null;
+  if (compound && !contact) return;
 
   const distance = Math.hypot(dx, dy);
   const normal = contact?.normal ?? collisionNormal(a, b);
   const overlap = contact?.depth ?? maximumDistance - distance;
-  const contactPoint = contact?.point ?? {
+  const radialPoint = depotCircleContactPoint(a, b, normal);
+  const defaultPoint = {
     x: a.position.x + normal.x * localAsteroidContactRadius(a),
     y: a.position.y + normal.y * localAsteroidContactRadius(a),
   };
+  const contactPoint = radialPoint ?? contact?.point ?? defaultPoint;
   resolvePairImpulse(a, b, normal, contactPoint);
   separateContactBodies(asteroidContactBody(a), asteroidContactBody(b), normal, overlap);
 }

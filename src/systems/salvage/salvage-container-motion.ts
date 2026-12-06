@@ -1,5 +1,6 @@
 import { boundedSimulationStep, LOCAL_PHYSICS_STEP_SECONDS } from '../../core/simulation-step';
 import type { LocalAsteroid, LocalShipState } from '../../core/local-space-types';
+import { DEPOT_SHIELD_MINOR_RATIO, isLogisticsDepotId } from '../../core/logistics-depot';
 import { salvageSolidContactRadius } from '../../core/salvage-contact-profile';
 import type {
   SalvageDebris,
@@ -66,8 +67,9 @@ function toLocalAsteroid(owner: SalvageBody, isFieldSection: boolean): LocalAste
     : 'containerVariant' in owner && owner.containerVariant
       ? 'container'
       : 'debris';
-  const physicalRadius = salvageSolidContactRadius(owner.radius, kind);
-  const density = isHeavy ? 10 : owner.radius >= 28 ? 3.2 : 1.3;
+  const depot = isLogisticsDepotId(owner.id);
+  const physicalRadius = depot ? owner.radius : salvageSolidContactRadius(owner.radius, kind);
+  const density = depot ? 100 : isHeavy ? 10 : owner.radius >= 28 ? 3.2 : 1.3;
   const mass = Math.max(1, Math.PI * owner.radius ** 2 * density);
   return {
     id: owner.id,
@@ -77,6 +79,15 @@ function toLocalAsteroid(owner: SalvageBody, isFieldSection: boolean): LocalAste
     routeBlocking: isHeavy,
     position: { ...owner.position },
     radius: physicalRadius,
+    ...(depot
+      ? {
+          contactEllipse: {
+            radiusX: owner.radius,
+            radiusY: owner.radius * DEPOT_SHIELD_MINOR_RATIO,
+          },
+          stationKeeping: { anchor: { ...owner.position }, heading: 0 },
+        }
+      : {}),
     rotation: owner.rotation3d?.z ?? ('rotation' in owner ? owner.rotation : 0),
     physics: {
       mass,

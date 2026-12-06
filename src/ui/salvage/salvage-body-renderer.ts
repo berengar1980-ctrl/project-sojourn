@@ -1,4 +1,4 @@
-import { isLogisticsDepotId } from '../../core/logistics-depot';
+import { DEPOT_SHIELD_MINOR_RATIO, isLogisticsDepotId } from '../../core/logistics-depot';
 import { drawLogisticsDepotMarker } from '../map/logistics-depot-marker';
 import type {
   SalvageWreck,
@@ -11,6 +11,41 @@ import { drawSalvageContainer3d } from './salvage-container-mesh';
 import { drawSalvageDebris3d } from './salvage-debris-mesh';
 import { drawSalvageSection3d } from './salvage-section-mesh';
 import { drawCombatWreck3d } from './combat-wreck-mesh';
+
+let depotImage: HTMLImageElement | undefined;
+
+function drawDepotStation(
+  context: CanvasRenderingContext2D,
+  radius: number,
+  rotation: number
+): void {
+  if (!depotImage && typeof Image !== 'undefined') {
+    depotImage = new Image();
+    depotImage.src = './depots/logistics-depot.webp';
+  }
+  context.save();
+  context.rotate(rotation);
+  context.beginPath();
+  context.ellipse(0, 0, radius, radius * DEPOT_SHIELD_MINOR_RATIO, 0, 0, Math.PI * 2);
+  context.fillStyle = 'rgba(76, 158, 218, 0.045)';
+  context.fill();
+  if (depotImage?.complete && depotImage.naturalWidth > 0) {
+    const width = radius * 1.7;
+    const height = width * (depotImage.naturalHeight / depotImage.naturalWidth);
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(depotImage, -width / 2, -height / 2, width, height);
+  } else {
+    drawLogisticsDepotMarker(context, { x: 0, y: 0 }, radius * 0.8);
+  }
+  context.beginPath();
+  context.ellipse(0, 0, radius, radius * DEPOT_SHIELD_MINOR_RATIO, 0, 0, Math.PI * 2);
+  context.strokeStyle = 'rgba(109, 195, 247, 0.62)';
+  context.lineWidth = 1.2;
+  context.shadowColor = 'rgba(71, 151, 238, 0.55)';
+  context.shadowBlur = 5;
+  context.stroke();
+  context.restore();
+}
 
 export function drawSalvageWreckBody(
   context: CanvasRenderingContext2D,
@@ -28,7 +63,7 @@ export function drawSalvageWreckBody(
   timeSeconds: number
 ): void {
   if (isLogisticsDepotId(wreck.id)) {
-    drawLogisticsDepotMarker(context, { x: 0, y: 0 }, radius);
+    drawDepotStation(context, radius, wreck.rotation);
   } else if (wreck.combatWreckVariant) {
     drawCombatWreck3d(
       context,
