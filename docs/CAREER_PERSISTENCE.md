@@ -9,7 +9,10 @@ JSON-Felder mit und validiert die Ziel-ID und Ressourcen-IDs beim Restore.
 Ältere Saves ohne diese optionalen Felder bleiben gültig. Die Ladungsplanung
 selbst wird beim zeitgesteuerten Einkauf aus lokalen Beständen und
 persönlichem Marktgedächtnis neu berechnet. Keine neue Save-Version oder
-zusätzlicher Zustandsbesitzer.
+zusätzlicher Zustandsbesitzer. Die ausgelagerten Module für Markttransaktionen
+und Ladephasen arbeiten weiterhin ausschließlich auf diesen vorhandenen
+Autoritäten. Die Routenbewertung verwendet die bestehende
+persönlichkeitsabhängige Distanzgewichtung ohne zusätzlichen Distanzteiler.
 
 ## Kinomodus im gemeinsamen Kampf-Renderer (PR #439)
 
