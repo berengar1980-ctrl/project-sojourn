@@ -7,9 +7,6 @@ const { readModuleSource } = require('../module-source.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const fog = loadStandaloneTypeScriptModule(root, 'src/ui/map/star-map-danger-fog-field.ts');
-const { narrowsSector } = loadStandaloneTypeScriptModule(root, 'src/data/maps/narrows-sector.ts');
-const locationFog = loadStandaloneTypeScriptModule(root, 'src/ui/map/star-map-location-fog.ts');
-const visualScale = loadStandaloneTypeScriptModule(root, 'src/ui/map/map-visual-scale.ts');
 const center = { x: 520, y: 440 };
 const green = {
   id: 'civilian-cloud',
@@ -93,31 +90,6 @@ for (let x = 25; x <= 1450; x += 12) {
 assert(colored > 12, 'danger cloud must have a broad feathered edge rather than a sharp circle');
 assert(largestStep < 0.3, 'danger cloud must not change abruptly between adjacent map pixels');
 
-// Every permanent location must fit its declared band across the full overview symbol.
-const anchors = locationFog.createLocationFogAnchors(narrowsSector.locations);
-assert.equal(anchors.length, narrowsSector.locations.length);
-for (const location of narrowsSector.locations) {
-  const band = location.dangerLevel <= 1 ? 'green' : location.dangerLevel === 2 ? 'yellow' : 'red';
-  const radius = Math.max(location.radius, visualScale.mapLocationVisualRadius(location, 1) / 0.17);
-  for (let index = 0; index <= 16; index++) {
-    const angle = (index * Math.PI) / 8;
-    const distance = index === 16 ? 0 : radius + 12;
-    const point = {
-      x: location.position.x + Math.cos(angle) * distance,
-      y: location.position.y + Math.sin(angle) * distance,
-    };
-    const base = fog.sampleDangerFog(narrowsSector.regions, point);
-    const corrected = locationFog.applyLocationFog(base, point, anchors);
-    assert(corrected[band] >= 0.75, location.id + ' must be fully in its declared band');
-    for (const [other, weight] of Object.entries(corrected)) {
-      if (other !== band) assert(weight < 0.01, location.id + ' must not be masked by ' + other);
-    }
-  }
-}
-const remote = { x: -1000, y: -1000 };
-const remoteBase = fog.sampleDangerFog(narrowsSector.regions, remote);
-assert.deepEqual(locationFog.applyLocationFog(remoteBase, remote, anchors), remoteBase);
-
 const renderer = readModuleSource(root, 'src/ui/map/star-map-danger-regions.ts');
 assert(
   renderer.includes('ctx.fillRect(0, 0, width, height)'),
@@ -143,6 +115,8 @@ assert(
   renderer.includes("buffer.band === 'red' && defaultDanger === 3 ? 0"),
   'Narrows must never paint extra dark red circles on its existing red background'
 );
+assert(!renderer.includes('createLocationFogAnchors'), 'locations must not add point-like fog');
+assert(!renderer.includes('applyLocationFog'), 'only curated regions may color the atlas');
 assert(!renderer.includes('highlightedPocket'), 'old darkened red hotspots must be removed');
 assert(
   renderer.includes('sampleDangerFog('),
