@@ -210,8 +210,7 @@ function bestTradeRoute(
     if (profit <= 0) continue;
     const distance = quote?.distance ?? distanceBetween(positions, npc.locationId, id);
     const age = Math.max(0, day - destination.observedDay);
-    const score =
-      npcPersonalityTradeWeight(npc, profit, distance, age, id) / (1 + distance / 1800);
+    const score = npcPersonalityTradeWeight(npc, profit, distance, age, id) / (1 + distance / 1800);
     if (!best || score > best.score) {
       best = { ...first, destinationId: id, observedDay: destination.observedDay, score };
     }

@@ -175,7 +175,10 @@ const mixedMarket = {
   }),
 };
 const mixedPlan = actions.planCargoTrade(mixedNpc, mixedMarket, mixedResources, 'near', quote);
-assert.equal(mixedPlan.lots.reduce((sum, lot) => sum + lot.quantity, 0), 200);
+assert.equal(
+  mixedPlan.lots.reduce((sum, lot) => sum + lot.quantity, 0),
+  200
+);
 assert.equal(mixedPlan.lots.length, 2);
 actions.chooseTraderAction(mixedNpc, mixedMarket, mixedResources, positions, 0, quote);
 assert.equal(mixedNpc.autonomy.pendingTrade.destinationId, 'near');

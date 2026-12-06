@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   diagnostics:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feature/career-register-ui' || github.head_ref == 'feature/impact-local-hull-damage' || github.head_ref == 'feature/npc-mixed-cargo-trade'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feature/career-register-ui' || github.head_ref == 'feature/impact-local-hull-damage'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,17 +43,3 @@ jobs:
       - name: Build
         if: always()
         run: npm run build
-  npc-format-patch:
-    if: github.head_ref == 'feature/npc-mixed-cargo-trade'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: npm
-      - run: npm ci
-      - name: Produce exact NPC formatting patch
-        run: |
-          npx prettier --write src/systems/economy/npc-trade-actions.ts tests/economy/npc-operational-decisions.test.cjs
-          git diff -- .
