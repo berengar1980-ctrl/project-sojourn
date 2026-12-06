@@ -2720,6 +2720,16 @@ Logistikdepots ohne regulären Markt. Alpha und Gamma erhalten die
 Gefahrenstufe 2 ihrer bestehenden geografischen Zonen, Beta bleibt 1.
 Keine Änderung an historischen Feature-IDs oder Handelsparametern.
 
+### Depot-Economy-Audit, 90/180/360/365 Tage
+
+Keine Änderung historischer Feature-IDs oder der Handelsbalance. Die
+bestehenden strategischen, physischen und integrierten Langzeitaudits
+erfassen jetzt Depotumschlag, Konzessionen, Geldbestand, Kapitalverluste,
+Direktverkäufe und Marktpreise. Fehlende Depotnutzung wird als Befund
+berichtet, nicht durch erzwungene NPC-Handelsentscheidungen kaschiert.
+Der separate physische Ledger-Test führt kontrollierte Einlagerungen
+und Entnahmen einschließlich Checkpoint-Restore durch.
+
 ## Review-Log (2026-12-06): Minen-Sichtbarkeit
 
 Der gemeinsame Minenrenderer nutzt mindestens 20 Bildschirmpixel statt 10.

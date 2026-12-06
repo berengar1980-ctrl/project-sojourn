@@ -1,4 +1,4 @@
-import { workerAtAssignment, workerCargoFull } from './npc-worker-primitives';
+import { workerAtAssignment } from './npc-worker-primitives';
 export { cargoUsed, chooseEventChoice } from './npc-worker-primitives';
 import { stableHash as hashId } from '../../core/stable-hash';
 import { distance } from '../../core/field-geometry';
@@ -175,11 +175,8 @@ export function approachPoint(npcId: string, asteroid: LocalAsteroid): WorldPoin
 }
 
 export function eligibleMiner(npc: SectorNpcState, locationId: string): boolean {
-  return (
-    npcOperationalRoleAllowed(npc, 'mining') &&
-    workerAtAssignment(npc, locationId) &&
-    !workerCargoFull(npc)
-  );
+  // A full worker without a live local pose must still be admitted for departure.
+  return npcOperationalRoleAllowed(npc, 'mining') && workerAtAssignment(npc, locationId);
 }
 
 /** Preserve the committed approach side while the target drifts within tolerance. */

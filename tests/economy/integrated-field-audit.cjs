@@ -117,6 +117,7 @@ function createIntegratedFieldAudit(
   return createFieldAuditCallbacks({
     stats,
     bridge,
+    salvageWorld,
     context,
     events,
     balanceDailyAsteroids,
@@ -136,6 +137,7 @@ function createIntegratedFieldAudit(
 function createFieldAuditCallbacks({
   stats,
   bridge,
+  salvageWorld,
   context,
   events,
   balanceDailyAsteroids,
@@ -160,6 +162,22 @@ function createFieldAuditCallbacks({
   };
   return {
     stats,
+    workerPose(npc) {
+      const miners = fields.field(npc.locationId)?.miners.ships ?? [];
+      const salvagers =
+        salvageWorld.backgroundSalvagePatrol(context, npc.locationId)?.salvagers.ships ?? [];
+      const ship = [...miners, ...salvagers].find((entry) => entry.npcId === npc.id);
+      if (!ship) return null;
+      return {
+        phase: ship.phase,
+        position: ship.position,
+        speed: ship.speed,
+        target: ship.targetWreckId ?? ship.targetAsteroidId,
+        exitPoint: ship.exitPoint,
+        route: ship.routeState,
+        traffic: ship.trafficProgress,
+      };
+    },
     hooks: {
       ...bridge.fieldEngagementHooks(() => context),
       onFieldFleetLosses(snapshot, losses, locationId) {

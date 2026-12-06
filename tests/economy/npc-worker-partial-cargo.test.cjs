@@ -79,3 +79,20 @@ for (const role of ['miner', 'salvager', 'freighter', 'patrol']) {
   assert.equal(npc.autonomy.pendingSaleResourceId, 'steel', role);
 }
 console.log('PASS all four civilian roles compare sale value across mixed cargo');
+
+const stranded = createSectorNpcEconomyStates().find((entry) => entry.job === 'salvager');
+stranded.locationId = 'test-field';
+stranded.marketIntel = {};
+stranded.cargo = { ferrite: 10 };
+const discoveryMarket = {
+  snapshot: () => [
+    { locationId: 'near-no-buyer', entries: { steel: { price: 500 } } },
+    { locationId: 'buyer', entries: { ferrite: { price: 10 } } },
+  ],
+};
+assert(tradeActions.handleCargoSale(stranded, {}, 90, undefined, discoveryMarket));
+assert.equal(stranded.autonomy.pendingDestinationId, 'buyer');
+assert.equal(stranded.autonomy.phase, 'launch-prep');
+assert.deepEqual(stranded.marketIntel, {}, 'remote prices must remain unknown until arrival');
+assert.equal(stranded.cargo.ferrite, 10);
+console.log('PASS loaded worker discovers a viable market without privileged price knowledge');

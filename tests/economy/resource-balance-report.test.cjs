@@ -27,7 +27,8 @@ const pool = {
     '["ilex-salvage-9","wreck-9-1"]': 12,
     'combat-wreck-test': 8,
     '["sector-event-field-salvage-special-1-1","event-wreck-1"]': 6,
-    'unknown-source': 6,
+    'depot-stock:logistics-depot-alpha': 4,
+    'unknown-source': 2,
   },
 };
 const balance = () => resourceBalanceReport('steel', markets, player, npcs, pool);
@@ -46,7 +47,8 @@ assert.deepEqual(balance(), {
   salvageStock: 12,
   combatWreckStock: 8,
   eventWreckStock: 6,
-  unclassifiedStock: 6,
+  depotStock: 4,
+  unclassifiedStock: 2,
   actualTotal: 88,
   discrepancy: 0,
   marketsWithResource: 2,
