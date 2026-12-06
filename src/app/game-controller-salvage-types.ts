@@ -38,8 +38,8 @@ export interface SalvageSceneController {
 export interface SalvageSceneOptions {
   readonly root: HTMLElement;
   readonly depotTrade?: {
-    readonly quote: () => DepotDeliveryQuote;
-    readonly unload: () => DepotDeliveryQuote | null;
+    readonly quote: (capacity: number) => DepotDeliveryQuote;
+    readonly unload: (capacity: number) => DepotDeliveryQuote | null;
   };
   readonly ship: ShipDefinition;
   readonly seed: number;

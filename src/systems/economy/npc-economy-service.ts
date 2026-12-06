@@ -382,7 +382,8 @@ export function createNpcEconomyService(
     markets,
     positions,
     options.isManaged,
-    checkpoint?.depotLogistics
+    checkpoint?.depotLogistics,
+    options.depotPlayer
   );
   let dailyOptions = depotLogistics ? { ...options, depotLogistics } : options;
   if (!checkpoint) initializeNpcEconomy(npcs, markets, positions);

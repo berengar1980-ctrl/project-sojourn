@@ -2,8 +2,9 @@ import type {
   EconomyResourceDefinition,
   EconomyResourcePool,
   NpcEconomyState,
+  PlayerEconomyState,
 } from '../../core/economy-types';
-import { LOGISTICS_DEPOT_IDS, isLogisticsDepotId } from '../../core/logistics-depot';
+import { LOGISTICS_DEPOT_IDS, PLAYER_DEPOT_APPLICANT, isLogisticsDepotId } from '../../core/logistics-depot';
 import { createMulberryRandom } from '../../core/seeded-random';
 import { scheduleNpcTravel, beginNpcAutonomyPhase } from '../npcs/npc-autonomy';
 import type { EconomyMarketService } from './market-service';
@@ -19,6 +20,8 @@ import type {
 import { stageNpcDepotCheckpoint } from './npc-depot-checkpoint';
 import { chooseWorkerDepotDelivery } from './npc-depot-worker-delivery';
 import { depotSlotTargets } from './npc-depot-capacity';
+import { createPlayerDepotOperations } from './player-depot-operations';
+import { settleDepotFreight } from './depot-freight-settlement';
 
 const BASE_SLOTS = 2;
 const WITHDRAWALS = 3;
@@ -50,11 +53,18 @@ function rotate(
   npcs: readonly NpcEconomyState[],
   day: number,
   pools: Readonly<Record<string, EconomyResourcePool>>,
-  managed?: (npc: NpcEconomyState) => boolean
+  managed?: (npc: NpcEconomyState) => boolean,
+  player?: PlayerEconomyState
 ): void {
   const active = npcs.filter(activeFreighter);
   for (let i = state.leases.length - 1; i >= 0; i--) {
     const lease = state.leases[i]!;
+    if (lease.npcId === PLAYER_DEPOT_APPLICANT && player) {
+      if (!Object.keys(lease.lots).length && (lease.remaining === 0 || day - lease.lastActivityDay >= UNUSED_DAYS)) {
+        state.leases.splice(i, 1);
+      }
+      continue;
+    }
     const npc = active.find((candidate) => candidate.id === lease.npcId);
     if (npc) reconcileLostCargo(lease, npc);
     const outstanding = Object.keys(lease.lots).length > 0;
@@ -66,6 +76,17 @@ function rotate(
       state.leases.splice(i, 1);
     }
   }
+  grantLeases(state, active, day, pools, managed, player);
+}
+
+function grantLeases(
+  state: NpcDepotCheckpoint,
+  active: readonly NpcEconomyState[],
+  day: number,
+  pools: Readonly<Record<string, EconomyResourcePool>>,
+  managed?: (npc: NpcEconomyState) => boolean,
+  player?: PlayerEconomyState
+): void {
   const targets = depotSlotTargets(pools, active, state.extraSlots ?? {});
   Object.assign(state, { extraSlots: targets.extra });
   const cap = Math.max(0, Math.min(8, active.length - ORDINARY_FREIGHTERS));
@@ -83,20 +104,25 @@ function rotate(
     ) {
       const candidates = active
         .filter((npc) => !managed?.(npc) && !state.leases.some((lease) => lease.npcId === npc.id))
-        .sort((a, b) => a.id.localeCompare(b.id));
+        .map((npc) => npc.id);
+      if (player && state.playerRequest === depotId && !state.leases.some((lease) => lease.npcId === PLAYER_DEPOT_APPLICANT)) {
+        candidates.push(PLAYER_DEPOT_APPLICANT);
+      }
+      candidates.sort();
       if (!candidates.length) break;
       // The longest-waiting applicants enter the lottery first. Equal applicants
       // are drawn deterministically, so restoring a save does not reroll a grant.
-      const oldest = Math.min(...candidates.map((npc) => state.lastWon[npc.id] ?? 0));
-      const waiting = candidates.filter((npc) => (state.lastWon[npc.id] ?? 0) === oldest);
+      const oldest = Math.min(...candidates.map((id) => state.lastWon[id] ?? 0));
+      const waiting = candidates.filter((id) => (state.lastWon[id] ?? 0) === oldest);
       const serial = state.serial + 1;
       const random = createMulberryRandom(serial * 7919 + day * 104729);
       const winner = waiting[Math.floor(random() * waiting.length)]!;
       Object.assign(state, { serial });
-      state.lastWon[winner.id] = serial;
+      state.lastWon[winner] = serial;
+      if (winner === PLAYER_DEPOT_APPLICANT) delete state.playerRequest;
       state.leases.push({
         depotId,
-        npcId: winner.id,
+        npcId: winner,
         remaining: WITHDRAWALS,
         lastActivityDay: day,
         lots: {},
@@ -183,13 +209,14 @@ export function createNpcDepotLogistics(
   markets: EconomyMarketService,
   positions: Readonly<Record<string, EconomyPoint>>,
   managed?: (npc: NpcEconomyState) => boolean,
-  saved?: NpcDepotCheckpoint
+  saved?: NpcDepotCheckpoint,
+  player?: PlayerEconomyState
 ): NpcDepotLogistics | undefined {
   if (!pools || !LOGISTICS_DEPOT_IDS.every((id) => positions[id])) {
     if (saved) throw new Error('Depot checkpoint without depot locations');
     return undefined;
   }
-  const state = stageNpcDepotCheckpoint(saved, npcs, resources);
+  const state = stageNpcDepotCheckpoint(saved, npcs, resources, Boolean(player));
   const cash =
     state.cash ??
     Object.fromEntries(
@@ -205,8 +232,13 @@ export function createNpcDepotLogistics(
       return true;
     },
   };
+  const rotateLeases = (day: number) => rotate(state, npcs, day, pools, managed, player);
+  const playerOperations = player
+    ? createPlayerDepotOperations(state, player, pools, resources, cash, rotateLeases)
+    : undefined;
   return {
     ...wallet,
+    ...(playerOperations ? { player: playerOperations } : {}),
     deliverWorker(npc, day, quoteTravel) {
       return chooseWorkerDepotDelivery(
         npc,
@@ -217,7 +249,7 @@ export function createNpcDepotLogistics(
     },
     choose(npc, day, quoteTravel) {
       if (!activeFreighter(npc)) return false;
-      rotate(state, npcs, day, pools, managed);
+      rotateLeases(day);
       if (npcCargoUsed(npc) > 0) return false;
       const lease = state.leases.find((entry) => entry.npcId === npc.id);
       if (lease && lease.remaining > 0 && hasStock(pools, lease.depotId)) {
@@ -234,22 +266,7 @@ export function createNpcDepotLogistics(
         : false;
     },
     settle(npc, resourceId, moved, gross = 0) {
-      const lease = state.leases.find((entry) => entry.npcId === npc.id);
-      const lot = lease?.lots[resourceId];
-      if (!lease || !lot) return;
-      const sold = Math.min(lot.quantity, quantity(moved));
-      if (!sold) return;
-      const cost = Math.min(lot.cost, Math.round((lot.cost * sold) / lot.quantity));
-      // Wholesale premium applies only to actual consigned units, not extra cargo.
-      const bonus = Math.max(0, Math.round((gross * sold * 0.05) / moved));
-      npc.credits += bonus;
-      const payment = Math.min(quantity(npc.credits), cost);
-      npc.credits -= payment;
-      state.repaid[lease.depotId] = (state.repaid[lease.depotId] ?? 0) + payment;
-      cash[lease.depotId] = (cash[lease.depotId] ?? 0) + payment;
-      lot.cost -= cost;
-      lot.quantity -= sold;
-      if (!lot.quantity) delete lease.lots[resourceId];
+      settleDepotFreight(state, cash, npc.id, npc, resourceId, moved, gross);
     },
     exportState() {
       return structuredClone(state);

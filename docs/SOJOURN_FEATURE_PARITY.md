@@ -2691,3 +2691,11 @@ Arbeitsschiffe vergleichen Depots mit bekannten Absatzmärkten. Die
 Ankaufsfinanzierung, Zusatzkonzessionen mit Hysterese und Großhandelsbonus
 für Depotfracht nutzen vorhandene Wirtschaftszustände. Die sichtbare
 lokale NPC-Interaktion und Langzeitabnahme stehen aus.
+
+## Review-Log (2026-12-06): Logistikdepots, Spielerkonzessionen
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Ein Spielerfrachter kann lokal am Depot eine Konzession beantragen und
+nach Vergabe bis zu dreimal Waren übernehmen. Dieselben Slots, dieselbe
+Losvergabe und dieselbe nachgelagerte Verkaufsabrechnung wie NPCs.
+Die lokale NPC-Bewegungsintegration und die Kartenvarianten bleiben offen.

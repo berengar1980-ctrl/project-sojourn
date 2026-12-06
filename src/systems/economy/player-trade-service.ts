@@ -61,6 +61,13 @@ export interface PlayerTradeService extends PlayerCampaignEconomyActions {
   ): number;
 }
 
+type DepotSaleSettlement = (resourceId: string, quantity: number, gross: number) => number;
+const depotSaleSettlements = new WeakMap<PlayerEconomyState, DepotSaleSettlement>();
+
+export function observePlayerDepotSales(player: PlayerEconomyState, settle: DepotSaleSettlement): void {
+  depotSaleSettlements.set(player, settle);
+}
+
 const saleObservers = new WeakMap<PlayerEconomyState, (resourceId: string) => void>();
 
 /** One live observer; only successful sales can classify tagged cargo as stolen. */
@@ -149,7 +156,7 @@ export function createPlayerTradeService(
       const unitPrice = playerSaleUnitPrice(entry.price, saleFeeRate);
       const averageCost = lot.qty > 0 ? lot.totalCost / lot.qty : 0;
       const revenue = quantity * unitPrice;
-      const realizedProfit = Math.round(revenue - averageCost * quantity);
+      const adjustment = depotSaleSettlements.get(player);
 
       player.credits += revenue;
       applyMarketSale(entry, quantity);
@@ -157,6 +164,7 @@ export function createPlayerTradeService(
       lot.qty -= quantity;
       lot.totalCost = Math.max(0, lot.totalCost - averageCost * quantity);
       if (lot.qty <= 0) delete player.cargo[resourceId];
+      const settled = adjustment?.(resourceId, quantity, revenue) ?? 0;
       notifyPlayerSale(player, resourceId);
 
       markets.recalculate(locationId, resourceId);
@@ -164,8 +172,8 @@ export function createPlayerTradeService(
         resourceId,
         quantity,
         unitPrice,
-        creditsDelta: revenue,
-        realizedProfit,
+        creditsDelta: revenue + settled,
+        realizedProfit: Math.round(revenue + settled - averageCost * quantity),
       };
     },
   };

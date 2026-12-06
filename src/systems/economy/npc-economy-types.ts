@@ -5,6 +5,7 @@ import type {
   EconomyResourcePool,
   EconomyResourceId,
   NpcEconomyState,
+  PlayerEconomyState,
 } from '../../core/economy-types';
 
 export interface EconomyPoint {
@@ -88,6 +89,7 @@ export interface NpcEconomyService {
 }
 
 export interface NpcEconomyServiceOptions {
+  readonly depotPlayer?: PlayerEconomyState;
   readonly depotLogistics?: NpcDepotLogistics;
   readonly workPlanning?: NpcWorkPlanning;
   readonly isManaged?: (npc: NpcEconomyState) => boolean;

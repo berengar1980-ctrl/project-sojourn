@@ -329,6 +329,7 @@ export function createControllerEconomy(
   const npcPrisoners = new Set<string>();
   const npcEconomy = createNpcEconomyService(markets, simulation, economyResources, npcStates, {
     ...npcOperationsPolicy(blockades, npcPrisoners, trade),
+    depotPlayer: trade.player,
     onSale: (npc, resourceId, quantity, gross) => {
       npcSmuggling.recordSale(npc as SectorNpcState, resourceId, quantity, gross);
       population.collectTradeCommission(Math.max(0, Math.round((gross * 0.06) / 0.94)));

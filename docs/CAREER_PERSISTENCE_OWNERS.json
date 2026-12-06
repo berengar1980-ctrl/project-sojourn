@@ -165,6 +165,10 @@
       "checkpoint": "src/systems/economy/career-economy-session.ts",
       "test": "tests/economy/career-economy-session.test.cjs"
     },
+    "src/systems/economy/depot-freight-settlement.ts": {
+      "mode": "derived",
+      "reason": "Common sale settlement mutates the checkpointed depot lease, wallet and existing holder credits; owns no state."
+    },
     "src/systems/economy/logistics-depot-transactions.ts": {
       "mode": "derived",
       "reason": "Stateless delivery quotes and transactions mutate existing checkpointed resource pool physical stocks and player trade authority; owns no independent state."
@@ -210,6 +214,10 @@
     "src/systems/economy/physical-reserve-policy.ts": {
       "mode": "derived",
       "reason": "Deterministic daily budget transfers operate on the persisted resource pools; the policy owns no independent state."
+    },
+    "src/systems/economy/player-depot-operations.ts": {
+      "mode": "derived",
+      "reason": "Player concession requests and withdrawals share the NPC economy checkpoint, player cargo and physical pool authorities; no independent state."
     },
     "src/systems/economy/player-resource-transfer.ts": {
       "mode": "derived",

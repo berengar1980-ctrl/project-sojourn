@@ -2285,3 +2285,19 @@ acht im Sektor, mindestens drei nicht konzessionierte Frachter soweit
 vorhanden. Bestehende Zusatzkonzessionen laufen regulär aus. Es werden
 keine neuen Ressourcen erzeugt. Sichtbare lokale NPC-Umschlagmanöver,
 Spielerentnahme, vollständige Kartenvarianten und Langzeitbalancing offen.
+
+## Logistikdepots – Spielerkonzessionen
+
+Der optionale Antrag `playerRequest` und die reservierte Kennung
+`player:logistics` benutzen die bestehende Depotkonzessionsliste im
+NPC-Economy-Checkpoint. Keine zusätzlichen Konzessionsplätze. Die
+bestehende Spielerfracht und Credits bleiben autoritativ; das gemeinsame
+Depot-Ledger speichert die offenen Warenkosten. Der Verkaufshook wird
+bei frischem Aufbau und staged Restore an die neue Spielerautorität
+gebunden. Normale Marktverkäufe rechnen die Depotware zuerst ab und
+weisen Bonus und Rückzahlung im tatsächlichen TradeResult aus. Bei
+fehlender Fracht kann der Spieler am konzessionierten Depot die
+fehlenden Warenkosten begleichen. Vor einer weiteren Entnahme muss
+alte Depotfracht vollständig abgewickelt sein. Keine Ablieferung durch
+Rollenwechsel, solange Depotfracht offen ist. Drei Entnahmen und sieben
+Tage Nichtnutzung gelten ebenfalls für den Spieler. Keine neue Save-Version.

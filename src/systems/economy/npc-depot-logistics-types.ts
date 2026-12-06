@@ -1,3 +1,5 @@
+import type { DepotDeliveryQuote } from '../../core/logistics-depot';
+import type { PlayerTradeService } from './player-trade-service';
 import type { NpcEconomyState } from '../../core/economy-types';
 import type { DepotWallet } from './logistics-depot-transactions';
 import type { NpcTravelQuoteFn } from '../../core/npc-travel-quote';
@@ -22,9 +24,17 @@ export interface NpcDepotCheckpoint {
   readonly repaid: Record<string, number>;
   readonly cash?: Record<string, number>;
   readonly extraSlots?: Record<string, number>;
+  playerRequest?: string;
+}
+
+export interface PlayerDepotOperations {
+  quote(depotId: string, capacity: number): DepotDeliveryQuote;
+  execute(depotId: string, capacity: number, day: number, trade: PlayerTradeService): DepotDeliveryQuote | null;
+  hasOutstanding(): boolean;
 }
 
 export interface NpcDepotLogistics extends DepotWallet {
+  readonly player?: PlayerDepotOperations;
   deliverWorker(npc: NpcEconomyState, day: number, quoteTravel?: NpcTravelQuoteFn): boolean;
   choose(npc: NpcEconomyState, day: number, quoteTravel?: NpcTravelQuoteFn): boolean;
   settle(npc: NpcEconomyState, resourceId: string, quantity: number, gross?: number): void;

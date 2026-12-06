@@ -8,12 +8,17 @@ export function isLogisticsDepotId(id: string | null | undefined): boolean {
   return LOGISTICS_DEPOT_IDS.some((candidate) => candidate === id);
 }
 
+export const PLAYER_DEPOT_APPLICANT = 'player:logistics';
+
 export interface DepotDeliveryQuote {
   readonly depotId: string;
   readonly quantity: number;
   readonly payout: number;
   readonly stock: number;
   readonly eligible: boolean;
+  readonly action?: 'register' | 'pickup' | 'repay';
+  readonly remaining?: number;
+  readonly status?: string;
 }
 
 export function depotTransferReady(
