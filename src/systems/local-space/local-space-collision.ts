@@ -107,7 +107,8 @@ function resolveShieldContact(
   if (relative.x * relative.x + relative.y * relative.y > maximumDistance * maximumDistance)
     return null;
   const local = rotate(relative, -ship.headingRadians);
-  const compound = asteroid.contactGeometry === 'silhouette' || asteroid.contactEllipse !== undefined;
+  const compound =
+    asteroid.contactGeometry === 'silhouette' || asteroid.contactEllipse !== undefined;
   const contact = compound
     ? compoundContact(
         shieldContactBody(center, ship.headingRadians, shield.radiusX, shield.radiusY),

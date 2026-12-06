@@ -81,7 +81,10 @@ function toLocalAsteroid(owner: SalvageBody, isFieldSection: boolean): LocalAste
     radius: physicalRadius,
     ...(depot
       ? {
-          contactEllipse: { radiusX: owner.radius, radiusY: owner.radius * DEPOT_SHIELD_MINOR_RATIO },
+          contactEllipse: {
+            radiusX: owner.radius,
+            radiusY: owner.radius * DEPOT_SHIELD_MINOR_RATIO,
+          },
           stationKeeping: { anchor: { ...owner.position }, heading: 0 },
         }
       : {}),

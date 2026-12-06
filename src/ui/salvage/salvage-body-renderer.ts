@@ -14,7 +14,11 @@ import { drawCombatWreck3d } from './combat-wreck-mesh';
 
 let depotImage: HTMLImageElement | undefined;
 
-function drawDepotStation(context: CanvasRenderingContext2D, radius: number, rotation: number): void {
+function drawDepotStation(
+  context: CanvasRenderingContext2D,
+  radius: number,
+  rotation: number
+): void {
   if (!depotImage && typeof Image !== 'undefined') {
     depotImage = new Image();
     depotImage.src = './depots/logistics-depot.webp';

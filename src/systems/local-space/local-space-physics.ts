@@ -70,7 +70,8 @@ function advanceStationKeeping(asteroid: LocalAsteroid, dt: number): void {
   const scale = Math.min(1, 1.5 / (Math.hypot(x, y) || 1));
   asteroid.physics.velocity = { x: x * scale, y: y * scale };
   const angle = hold.heading - asteroid.rotation;
-  const turn = asteroid.physics.angularVelocity + Math.atan2(Math.sin(angle), Math.cos(angle)) * 0.01 * dt;
+  const turn =
+    asteroid.physics.angularVelocity + Math.atan2(Math.sin(angle), Math.cos(angle)) * 0.01 * dt;
   asteroid.physics.angularVelocity = Math.max(-0.006, Math.min(0.006, turn));
 }
 
