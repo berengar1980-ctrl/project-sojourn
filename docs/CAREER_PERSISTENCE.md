@@ -2323,3 +2323,11 @@ Der Full-Session-Test erzeugt die Depotautorität mit denselben
 Weltpositionen wie der staged Restore. Ein separater Altstand ohne
 Depot-Checkpoint wird auf den aktuellen initialen Zustand migriert.
 Der vollständige Vergleich aller Save-Domänen bleibt erhalten.
+
+### Wirtschaftsaudit mit Depotbeständen
+
+Die Ressourcenbilanz klassifiziert die vorhandenen Depot-Bestandsschlüssel
+separat; die Gesamtmengenformel und gespeicherten Zustände bleiben unverändert.
+Der physische 90/180/360/365-Tage-Test stellt den bestehenden NPC-Economy-
+Checkpoint und die Depotbestände gemeinsam wieder her. Audit-Zähler
+sind nur Testtelemetrie und werden nicht in Spielständen gespeichert.

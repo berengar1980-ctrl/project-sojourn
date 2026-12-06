@@ -1,12 +1,19 @@
 name: Sojourn economy audit
 
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/economy-audit.yml'
+      - 'scripts/audit-economy-horizons.cjs'
+      - 'tests/economy/**'
   workflow_dispatch:
     inputs:
       days:
         description: Simulation days
         type: choice
-        options: ['90', '180', '365']
+        options: ['90', '180', '360', '365']
         default: '90'
       profile:
         description: Collect detailed performance timings
@@ -18,6 +25,7 @@ permissions:
 
 jobs:
   economy-audit:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feature/depot-economy-horizon-audit'
     strategy:
       fail-fast: false
       matrix:
@@ -26,7 +34,7 @@ jobs:
     timeout-minutes: 120
     env:
       SOJOURN_AUDIT_MODE: ${{ matrix.mode }}
-      SOJOURN_AUDIT_DAYS: ${{ inputs.days }}
+      SOJOURN_AUDIT_DAYS: ${{ inputs.days || '360' }}
       SOJOURN_PROFILE: ${{ inputs.profile && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
@@ -38,4 +46,12 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Run selected economy audit
-        run: npm run test:economy-horizons
+        run: |
+          set -o pipefail
+          npm run test:economy-horizons | tee economy-audit-${{ matrix.mode }}.jsonl
+      - name: Retain audit output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: economy-audit-${{ matrix.mode }}
+          path: economy-audit-${{ matrix.mode }}.jsonl

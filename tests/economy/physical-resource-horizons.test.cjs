@@ -23,6 +23,12 @@ const { permanentSalvageField, balancePermanentSalvageStocks } = load(
 const { generateMiningSpace } = load('src/systems/local-space/local-space-generator.ts');
 const { balanceAsteroidStocks } = load('src/app/game-controller-asteroid-stocks.ts');
 
+const { sellToMarket, npcNetSaleUnitPrice } = load('src/systems/economy/npc-market-transactions.ts');
+const { LOGISTICS_DEPOT_IDS } = load('src/core/logistics-depot.ts');
+const { depotStockSource } = load('src/systems/economy/logistics-depot-transactions.ts');
+const positions = Object.fromEntries(
+  narrowsSector.locations.map((location) => [location.id, location.position])
+);
 const markets = createEconomyMarketService(sectorPorts, economyResources);
 const ships = createSectorNpcEconomyStates();
 const npc = ships.find((entry) => entry.job === 'salvager');
@@ -30,7 +36,7 @@ assert(npc);
 const player = { credits: 0, cargo: {} };
 let simulation = createEconomySimulationService(markets, player, economyResources, 71, ships);
 let claims = new WreckClaimRegistry();
-let npcs = createNpcEconomyService(markets, simulation, economyResources, ships);
+let npcs = createNpcEconomyService(markets, simulation, economyResources, ships, { positions });
 let context = { economy: { simulation, wreckClaims: claims, npcs } };
 const locations = narrowsSector.locations.filter((location) => location.activities.salvage);
 const red = locations.filter((location) => location.dangerLevel === 3);
@@ -100,14 +106,68 @@ function checkField(field) {
   }
 }
 
+const depotId = LOGISTICS_DEPOT_IDS[0];
+const source = depotStockSource(depotId);
+const depotAudit = { delivered: 0, collected: 0, paid: 0, repaid: 0, reloads: 0 };
+const cargoUnits = (ship) => Object.values(ship.cargo).reduce((sum, units) => sum + units, 0);
+
+function approach(ship) {
+  ship.locationId = depotId;
+  ship.autonomy = {
+    phase: 'working',
+    lastLocationId: depotId,
+    wasTravelling: false,
+    secondsRemaining: 0,
+    depotVisit: 'approach',
+  };
+}
+
+function depositCargo(day) {
+  if (!cargoUnits(npc)) return;
+  const before = cargoUnits(npc);
+  const credits = npc.credits;
+  approach(npc);
+  if (npcs.depotLogistics.transferAtDepot(npc, day)) {
+    depotAudit.delivered += before - cargoUnits(npc);
+    depotAudit.paid += npc.credits - credits;
+  }
+  assert(npcs.depotLogistics.finishDepotVisit(npc));
+}
+
+function collectDepot(day) {
+  const logistics = npcs.depotLogistics;
+  const state = logistics.exportState();
+  const lease = state.leases.find((entry) => entry.depotId === depotId && entry.remaining > 0);
+  if (!lease) return;
+  const ship = ships.find((entry) => entry.id === lease.npcId);
+  assert.equal(cargoUnits(ship), 0);
+  approach(ship);
+  const credits = ship.credits;
+  if (logistics.transferAtDepot(ship, day)) {
+    assert.equal(ship.credits, credits);
+    depotAudit.collected += cargoUnits(ship);
+    for (const [id, quantity] of Object.entries(ship.cargo)) {
+      const market = markets.snapshot().find((entry) => entry.entries[id]);
+      assert(market);
+      const gross = quantity * npcNetSaleUnitPrice(ship, market.entries[id].price);
+      assert.equal(sellToMarket(ship, markets, market.locationId, id, day), quantity);
+      logistics.settle(ship, id, quantity, gross);
+    }
+  }
+  assert(logistics.finishDepotVisit(ship));
+  depotAudit.repaid = logistics.exportState().repaid[depotId] ?? 0;
+}
+
 const days = Number(process.env.SOJOURN_PHYSICAL_DAYS ?? 365);
-assert([90, 180, 365].includes(days));
+assert([90, 180, 360, 365].includes(days));
 let extracted = 0;
 for (let day = 0; day < days; day++) {
   simulation.advanceDay(day);
+  if (day % 10 === 0) collectDepot(day);
   const amount = simulation.withdrawPhysicalStock(ore.resourceId, rockId, 3);
   ore.oreRemaining -= amount;
   npc.cargo[ore.resourceId] = (npc.cargo[ore.resourceId] ?? 0) + amount;
+  if (day % 10 === 9) depositCargo(day);
   returnNpcCargo();
   const field = permanentSalvageField(context, red[0]);
   // Scripted extraction isolates conservation from the worker's travel and scan timing.
@@ -135,8 +195,9 @@ for (let day = 0; day < days; day++) {
   balanceAsteroidStocks(simulation, mining, () => true);
   assertConservation();
 
-  if ([89, 179, 364].includes(day)) {
+  if ([89, 179, 359, 364].includes(day)) {
     const saved = simulation.exportState();
+    const savedNpcs = npcs.exportState();
     const savedClaims = claims.exportState();
     simulation = createEconomySimulationService(
       markets,
@@ -148,7 +209,9 @@ for (let day = 0; day < days; day++) {
     );
     claims = new WreckClaimRegistry();
     claims.restoreState(savedClaims);
-    npcs = createNpcEconomyService(markets, simulation, economyResources, ships);
+    npcs = createNpcEconomyService(markets, simulation, economyResources, ships, { positions }, savedNpcs);
+    assert.deepEqual(npcs.exportState(), savedNpcs);
+    depotAudit.reloads++;
     context = { economy: { simulation, wreckClaims: claims, npcs } };
     for (const location of locations) {
       checkField(permanentSalvageField(context, location));
@@ -159,7 +222,22 @@ for (let day = 0; day < days; day++) {
     assert(balance.every((row) => row.discrepancy === 0 && row.unclassifiedStock === 0));
     assert(balance.some((row) => row.asteroidStock > 0));
     assert(balance.some((row) => row.salvageStock > 0));
-    console.log(JSON.stringify({ days: day + 1, physicalFields: true, resourceBalance: balance }));
+    const stock = Object.values(simulation.pools).reduce(
+      (sum, pool) => sum + (pool.physicalStocks?.[source] ?? 0),
+      0
+    );
+    assert.equal(stock, depotAudit.delivered - depotAudit.collected);
+    assert.equal(balance.reduce((sum, row) => sum + row.depotStock, 0), stock);
+    assert.equal(npcs.depotLogistics.funds(depotId), 1000000 - depotAudit.paid + depotAudit.repaid);
+    assert(depotAudit.delivered > 0 && depotAudit.collected > 0);
+    console.log(
+      JSON.stringify({
+        days: day + 1,
+        physicalFields: true,
+        resourceBalance: balance,
+        depotAudit: { ...depotAudit, stock, cash: npcs.depotLogistics.funds(depotId) },
+      })
+    );
     console.log('PASS physical resource circulation and reload at day ' + (day + 1));
   }
 }
