@@ -46,11 +46,11 @@ function canTransfer(
   const depot = snapshot.field.wrecks.find((wreck) => wreck.id === targetId);
   return Boolean(
     options.depotTrade &&
-      options.location.id === targetId &&
-      depot &&
-      depotTransferReady(snapshot.ship, depot) &&
-      snapshot.phase === 'idle' &&
-      !options.isCombatActive?.()
+    options.location.id === targetId &&
+    depot &&
+    depotTransferReady(snapshot.ship, depot) &&
+    snapshot.phase === 'idle' &&
+    !options.isCombatActive?.()
   );
 }
 

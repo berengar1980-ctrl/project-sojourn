@@ -27,7 +27,8 @@ export function buildDepotOverview(
     const own = leases.find((lease) => lease.npcId === PLAYER_DEPOT_APPLICANT);
     const outstanding = Boolean(own && Object.keys(own.lots).length);
     const playerState = own ? 'licensed' : state.playerRequest === location.id ? 'waiting' : 'none';
-    const expiresIn = own && !outstanding ? Math.max(0, 7 - (day - own.lastActivityDay)) : undefined;
+    const expiresIn =
+      own && !outstanding ? Math.max(0, 7 - (day - own.lastActivityDay)) : undefined;
     return {
       id: location.id,
       name: location.name,
