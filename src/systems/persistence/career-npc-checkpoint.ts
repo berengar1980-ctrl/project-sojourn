@@ -119,6 +119,21 @@ function validNpcFinances(value: Record<string, unknown>): boolean {
   );
 }
 
+function validDelivery(autonomy: unknown, world: WorldMap): boolean {
+  if (!record(autonomy)) return true;
+  const delivery = autonomy.delivery;
+  if (delivery !== undefined) {
+    if (!record(delivery) || !location(world, delivery.destinationId)) return false;
+    if (!Array.isArray(delivery.resourceIds) || !delivery.resourceIds.length) return false;
+    if (!delivery.resourceIds.every((id) => typeof id === 'string' && id.length > 0)) return false;
+  }
+  const pending = autonomy.pendingTrade;
+  if (record(pending) && pending.saleResourceId !== undefined) {
+    return typeof pending.saleResourceId === 'string' && pending.saleResourceId.length > 0;
+  }
+  return true;
+}
+
 function validNpcActivity(
   value: Record<string, unknown>,
   world: WorldMap,
@@ -127,6 +142,7 @@ function validNpcActivity(
   if (!travel(value.travel, world, value) || !movement(value.combatMovement, ids)) return false;
   if (value.travel !== undefined && value.combatMovement !== undefined) return false;
   if (!orbit(value.orbit, world, value)) return false;
+  if (!validDelivery(value.autonomy, world)) return false;
   if (record(value.orbit) && value.orbit.locationId !== value.locationId) return false;
   if (value.combatRecoverySeconds !== undefined && !number(value.combatRecoverySeconds)) {
     return false;

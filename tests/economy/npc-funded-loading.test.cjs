@@ -79,3 +79,34 @@ assert.equal(trader.autonomy.pendingDestinationId, 'destination');
 assert.equal(trader.autonomy.phase, 'launch-prep');
 
 console.log('PASS NPC loads an affordable shipment without spending required travel funds');
+
+// Multiple commodities share the same hold and the same funded voyage.
+resources.push({ ...resources[0], id: 'copper', name: 'Copper' });
+source.entries.steel.stock = 60;
+source.entries.copper = { ...source.entries.steel, resourceId: 'copper', stock: 140 };
+destination.entries.copper = { ...destination.entries.steel, resourceId: 'copper' };
+const mixed = {
+  id: 'mixed-loaded-trader',
+  role: 'freighter',
+  locationId: 'source',
+  credits: 22000,
+  cargoCapacity: 200,
+  cargo: {},
+  workResourceIds: [],
+};
+const mixedService = economy.createNpcEconomyService(markets, allocator, resources, [mixed]);
+mixed.autonomy.pendingTrade = {
+  resourceId: 'steel',
+  destinationId: 'destination',
+  quantity: 60,
+  reason: 'Handelsroute',
+};
+autonomy.beginNpcAutonomyPhase(mixed, 'loading', 0);
+mixedService.tick(0.25);
+assert.equal(mixed.cargo.steel, 60);
+assert.equal(mixed.cargo.copper, 140);
+assert.equal(mixed.credits, 2000);
+assert.deepEqual(new Set(mixed.autonomy.delivery.resourceIds), new Set(['steel', 'copper']));
+assert.equal(mixed.autonomy.delivery.destinationId, 'destination');
+assert.equal(source.entries.steel.stock, 0);
+assert.equal(source.entries.copper.stock, 0);

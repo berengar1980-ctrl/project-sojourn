@@ -169,6 +169,14 @@
       "mode": "derived",
       "reason": "Validates the existing NPC economy checkpoint and identity set without owning or mutating runtime state."
     },
+    "src/systems/economy/npc-market-transactions.ts": {
+      "mode": "derived",
+      "reason": "Stateless market settlement helpers mutate the existing authoritative NPC cargo, credits and market entries; no independent state."
+    },
+    "src/systems/economy/npc-trade-loading.ts": {
+      "mode": "derived",
+      "reason": "Stateless loading transition uses existing checkpointed NPC autonomy, cargo, credits and market entries; no independent state."
+    },
     "src/systems/economy/npc-work-planning.ts": {
       "mode": "derived",
       "reason": "Scores public worksite profiles using existing NPC market observations and route quotes; active and last work IDs remain on the checkpointed sector NPC."

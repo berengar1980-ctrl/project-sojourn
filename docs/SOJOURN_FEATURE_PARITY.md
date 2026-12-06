@@ -1,5 +1,16 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log: NPC-Sammelfracht und Zusatzhandel
+
+**Keine Statusänderung** der 241 Voidbound-Feature-IDs. Frachter bewerten
+bekannte Ziele anhand kombinierter Warenladungen ohne das bisherige
+32-Einheiten-Limit. Miner und Bergungsschiffe nutzen bei bereits gewählten
+Verkaufsreisen freien normalen Frachtraum für legalen Zusatzhandel.
+Kapital, Bestand und finanzierbare Treibstoffroute bleiben verbindlich.
+Die bestehende Nebenhandelsroute zum Arbeitsgebiet bleibt erhalten.
+Zielgebundene Ladungsabsicht wird im vorhandenen NPC-Checkpoint gespeichert.
+Keine vollständige Mehrstopp- oder Marktpreisprognose.
+
 ## Review-Log (2026-12-05): Cinematic View (PR #439)
 
 **keine Statusänderung** der 241 Voidbound-Feature-IDs. Sojourn ergänzt

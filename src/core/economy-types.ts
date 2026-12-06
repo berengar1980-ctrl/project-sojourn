@@ -106,6 +106,7 @@ export interface NpcPendingTrade {
   readonly destinationId: EconomyLocationId;
   readonly quantity: number;
   readonly reason: string;
+  readonly saleResourceId?: EconomyResourceId;
 }
 
 export interface NpcAutonomyState {
@@ -116,6 +117,10 @@ export interface NpcAutonomyState {
   pendingDestinationId?: EconomyLocationId;
   pendingReason?: string;
   pendingTrade?: NpcPendingTrade;
+  delivery?: {
+    readonly destinationId: EconomyLocationId;
+    readonly resourceIds: readonly EconomyResourceId[];
+  };
   pendingSaleResourceId?: EconomyResourceId;
   lastTradeDestinationId?: EconomyLocationId;
 }

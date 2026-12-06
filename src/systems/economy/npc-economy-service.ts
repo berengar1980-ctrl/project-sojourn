@@ -25,19 +25,18 @@ import type {
 } from './npc-economy-types';
 
 import {
-  buyFromMarket,
   beginRest,
-  sellToMarket,
   chooseTraderAction,
   chooseWorkerAction,
   handleCargoSale,
-  npcNetSaleUnitPrice,
 } from './npc-trade-actions';
 
 import { observeNpcMarket, initializeNpcMarketIntel } from './npc-market-knowledge';
 
 import { npcCargoUsed, cargoFree, quantity } from './npc-cargo';
-import { decisionTravelQuotes, maxAffordableShipment } from './npc-operating-decisions';
+import { decisionTravelQuotes } from './npc-operating-decisions';
+import { sellToMarket, npcNetSaleUnitPrice } from './npc-market-transactions';
+import { completeLoading } from './npc-trade-loading';
 import { chargeNpcDailyOperatingExpenses } from './npc-operating-expenses';
 import { finishNpcWorksite } from './npc-work-planning';
 
@@ -59,60 +58,6 @@ function requestNpcTravel(
   return true;
 }
 
-function completeLoading(
-  npc: NpcEconomyState,
-  markets: EconomyMarketService,
-  day: number,
-  options: NpcEconomyServiceOptions
-): void {
-  const autonomy = ensureNpcAutonomy(npc);
-  const pending = autonomy.pendingTrade;
-  if (!pending) {
-    beginNpcAutonomyPhase(npc, 'thinking');
-    return;
-  }
-
-  if (options.canTrade?.(npc, pending.destinationId, pending.resourceId) === false) {
-    delete autonomy.pendingTrade;
-    beginNpcAutonomyPhase(npc, 'thinking');
-    return;
-  }
-  const capacity =
-    npc.sideTradePlan && pending.reason === 'Nebenhandel'
-      ? (npc.normalCargoCapacity ?? npc.cargoCapacity)
-      : npc.cargoCapacity;
-  const unitPrice = markets.getEntry(npc.locationId, pending.resourceId)?.price ?? 0;
-  const fundedQuantity =
-    unitPrice > 0
-      ? maxAffordableShipment(
-          npc,
-          pending.destinationId,
-          pending.quantity,
-          unitPrice,
-          options.travel?.quoteTravel
-        )
-      : 0;
-  const moved = buyFromMarket(
-    npc,
-    markets,
-    npc.locationId,
-    pending.resourceId,
-    fundedQuantity,
-    day,
-    capacity
-  );
-  delete autonomy.pendingTrade;
-  if (moved <= 0) {
-    if (npc.sideTradePlan) delete npc.sideTradePlan;
-    beginNpcAutonomyPhase(npc, 'thinking');
-    return;
-  }
-
-  autonomy.pendingDestinationId = pending.destinationId;
-  autonomy.pendingReason = pending.reason;
-  beginNpcAutonomyPhase(npc, 'launch-prep');
-}
-
 function completeUnloading(
   npc: NpcEconomyState,
   markets: EconomyMarketService,
@@ -128,6 +73,7 @@ function completeUnloading(
 
   if (options.canTrade?.(npc, npc.locationId, resourceId) === false) {
     delete npc.sideTradePlan;
+    delete autonomy.delivery;
     delete autonomy.pendingSaleResourceId;
     beginNpcAutonomyPhase(npc, 'thinking');
     return;
@@ -139,6 +85,7 @@ function completeUnloading(
   const price = markets.getEntry(npc.locationId, resourceId)?.price ?? 0;
   const moved = sellToMarket(npc, markets, npc.locationId, resourceId, day, requested);
   if (moved > 0) options.onSale?.(npc, resourceId, moved, moved * npcNetSaleUnitPrice(npc, price));
+  else delete autonomy.delivery;
   if (
     npc.sideTradePlan &&
     npc.sideTradePlan.resourceId === resourceId &&
@@ -171,6 +118,7 @@ function startPendingTravel(npc: NpcEconomyState, options: NpcEconomyServiceOpti
   if (!accepted) {
     if (options.workPlanning && destinationId === npc.workLocationId) finishNpcWorksite(npc);
     clearNpcPendingTravel(npc);
+    delete autonomy.delivery;
     beginNpcAutonomyPhase(npc, 'thinking');
     return;
   }
@@ -280,7 +228,7 @@ function advanceNpcActivity(
       chooseReadyAction(npc, markets, resources, positions, day, options)
     );
   } else if (autonomy.phase === 'loading') {
-    completeLoading(npc, markets, day, options);
+    completeLoading(npc, markets, resources, day, options);
   } else if (autonomy.phase === 'launch-prep') {
     startPendingTravel(npc, options);
   } else if (autonomy.phase === 'patrol-rest') {

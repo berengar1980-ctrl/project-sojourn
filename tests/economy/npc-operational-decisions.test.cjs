@@ -142,3 +142,56 @@ assert.equal(operating.npcRepairPriority(limited, false), 'critical');
 console.log(
   'PASS NPC net-trading decisions, cargo liquidity, worker retreat and repair priorities'
 );
+
+// A 200-unit ship should compare whole shipments instead of a single commodity.
+const mixedNpc = {
+  ...npc,
+  id: 'mixed-freighter',
+  credits: 100000,
+  cargoCapacity: 200,
+  cargo: {},
+  autonomy: undefined,
+  marketIntel: {
+    near: {
+      locationId: 'near',
+      observedDay: 0,
+      entries: {
+        steel: { resourceId: 'steel', price: 180, stock: 100 },
+        copper: { resourceId: 'copper', price: 180, stock: 100 },
+      },
+    },
+    far: {
+      locationId: 'far',
+      observedDay: 0,
+      entries: { steel: { resourceId: 'steel', price: 220, stock: 100 } },
+    },
+  },
+};
+const mixedResources = [...resources, { ...resources[0], id: 'copper', name: 'Copper' }];
+const mixedMarket = {
+  getMarket: () => ({
+    locationId: 'origin',
+    entries: { steel: origin, copper: { ...origin, resourceId: 'copper' } },
+  }),
+};
+const mixedPlan = actions.planCargoTrade(mixedNpc, mixedMarket, mixedResources, 'near', quote);
+assert.equal(
+  mixedPlan.lots.reduce((sum, lot) => sum + lot.quantity, 0),
+  200
+);
+assert.equal(mixedPlan.lots.length, 2);
+actions.chooseTraderAction(mixedNpc, mixedMarket, mixedResources, positions, 0, quote);
+assert.equal(mixedNpc.autonomy.pendingTrade.destinationId, 'near');
+
+const loadedWorker = {
+  ...mixedNpc,
+  id: 'worker-extra',
+  role: 'miner',
+  normalCargoCapacity: 60,
+  cargo: { steel: 20 },
+  autonomy: undefined,
+};
+actions.chooseWorkerAction(loadedWorker, mixedMarket, mixedResources, positions, 0, quote);
+assert.equal(loadedWorker.autonomy.pendingTrade.reason, 'Verkaufsroute · Zusatzfracht');
+assert.equal(loadedWorker.autonomy.pendingTrade.quantity, 40);
+assert.equal(loadedWorker.autonomy.pendingTrade.saleResourceId, 'steel');

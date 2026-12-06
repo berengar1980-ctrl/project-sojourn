@@ -1,5 +1,19 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## NPC-Sammelfracht und Zusatzhandel
+
+Der bestehende NPC-Autonomiezustand enthält optional eine Lieferabsicht
+(Ziel-ID und Ressourcen-IDs) und die ursprüngliche Verkaufsressource einer
+Zusatzhandelsfahrt. Der bestehende Career-NPC-Checkpoint kopiert diese
+JSON-Felder mit und validiert die Ziel-ID und Ressourcen-IDs beim Restore.
+Ältere Saves ohne diese optionalen Felder bleiben gültig. Die Ladungsplanung
+selbst wird beim zeitgesteuerten Einkauf aus lokalen Beständen und
+persönlichem Marktgedächtnis neu berechnet. Keine neue Save-Version oder
+zusätzlicher Zustandsbesitzer. Die ausgelagerten Module für Markttransaktionen
+und Ladephasen arbeiten weiterhin ausschließlich auf diesen vorhandenen
+Autoritäten. Die Routenbewertung verwendet die bestehende
+persönlichkeitsabhängige Distanzgewichtung ohne zusätzlichen Distanzteiler.
+
 ## Kinomodus im gemeinsamen Kampf-Renderer (PR #439)
 
 **Keine Speicheränderung:** Die Cinematic View liest ausschließlich die
