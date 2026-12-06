@@ -2719,3 +2719,10 @@ Die 15 vorhandenen Stationen bleiben erhalten; hinzu kommen genau drei
 Logistikdepots ohne regulären Markt. Alpha und Gamma erhalten die
 Gefahrenstufe 2 ihrer bestehenden geografischen Zonen, Beta bleibt 1.
 Keine Änderung an historischen Feature-IDs oder Handelsparametern.
+
+## Review-Log (2026-12-06): Minen-Sichtbarkeit
+
+Der gemeinsame Minenrenderer nutzt mindestens 20 Bildschirmpixel statt 10.
+Weltmaßstab, Sensorerkennung, Bewegung, Schaden und Abwurflogik bleiben gleich.
+Der FleetCombat-Regressionstest prüft die neue Mindestgröße und die Skalierung
+bei stärkerem Zoom.
