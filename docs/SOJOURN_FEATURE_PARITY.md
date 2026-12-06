@@ -2729,3 +2729,10 @@ Direktverkäufe und Marktpreise. Fehlende Depotnutzung wird als Befund
 berichtet, nicht durch erzwungene NPC-Handelsentscheidungen kaschiert.
 Der separate physische Ledger-Test führt kontrollierte Einlagerungen
 und Entnahmen einschließlich Checkpoint-Restore durch.
+
+## Review-Log (2026-12-06): Minen-Sichtbarkeit
+
+Der gemeinsame Minenrenderer nutzt mindestens 20 Bildschirmpixel statt 10.
+Weltmaßstab, Sensorerkennung, Bewegung, Schaden und Abwurflogik bleiben gleich.
+Der FleetCombat-Regressionstest prüft die neue Mindestgröße und die Skalierung
+bei stärkerem Zoom.

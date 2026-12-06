@@ -16,7 +16,7 @@ const MINE_SPRITE_PATHS: Record<CombatMineSnapshot['kind'], string> = {
   hunter: '/mines/sojourn-hunter.png',
 };
 const MINE_DIAMETER_METERS = 3;
-const MIN_MINE_SPRITE_PIXELS = 10;
+const MIN_MINE_SPRITE_PIXELS = 20;
 const mineImages = new Map<CombatMineSnapshot['kind'], HTMLImageElement>();
 
 function mineSprite(kind: CombatMineSnapshot['kind']): HTMLImageElement | null {
