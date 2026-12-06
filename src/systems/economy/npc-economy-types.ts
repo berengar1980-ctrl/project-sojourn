@@ -1,4 +1,12 @@
-import type { EconomyResourceId, NpcEconomyState } from '../../core/economy-types';
+import type { NpcTravelOperatingQuote } from '../../core/npc-travel-quote';
+export type { NpcTravelOperatingQuote } from '../../core/npc-travel-quote';
+import type { NpcDepotLogistics, NpcDepotCheckpoint } from './npc-depot-logistics-types';
+import type {
+  EconomyResourcePool,
+  EconomyResourceId,
+  NpcEconomyState,
+  PlayerEconomyState,
+} from '../../core/economy-types';
 
 export interface EconomyPoint {
   readonly x: number;
@@ -33,6 +41,7 @@ export interface NpcWorkPlanning {
 }
 
 export interface PhysicalResourceAllocator {
+  readonly pools?: Readonly<Record<string, EconomyResourcePool>>;
   createMinedResource(resourceId: EconomyResourceId, amount: number): number;
   allocatePhysicalResource(resourceId: EconomyResourceId, amount: number): number;
   getPhysicalStock?(resourceId: string, sourceId: string): number | undefined;
@@ -52,9 +61,11 @@ export interface NpcEconomyCheckpoint {
   readonly version: 1;
   readonly lastDay: number;
   readonly npcIds: readonly string[];
+  readonly depotLogistics?: NpcDepotCheckpoint;
 }
 
 export interface NpcEconomyService {
+  readonly depotLogistics?: NpcDepotLogistics;
   exportState(): NpcEconomyCheckpoint;
   readonly npcs: readonly NpcEconomyState[];
   mineLocal(
@@ -70,6 +81,7 @@ export interface NpcEconomyService {
     sourceId?: string
   ): number;
   setWorkPlanning(planning: NpcWorkPlanning): void;
+  enablePhysicalDepotVisits(): void;
   setPhysicalSalvageWorker(worker: (npc: NpcEconomyState, day: number) => void): void;
   dispatchLoadedWorker(npc: NpcEconomyState): boolean;
   tick(deltaSeconds: number): void;
@@ -77,17 +89,10 @@ export interface NpcEconomyService {
   advanceNextDay(): void;
 }
 
-/** Estimated cash requirements and fuel cost for a real, affordable physical voyage. */
-export interface NpcTravelOperatingQuote {
-  readonly distance: number;
-  readonly refuelCost: number;
-  /** Certified direct flight using only fuel already aboard; valid for any nonnegative budget. */
-  readonly budgetIndependent?: true;
-  /** Economic cost of consumed fuel, including fuel already aboard. */
-  readonly fuelExpense: number;
-}
-
 export interface NpcEconomyServiceOptions {
+  readonly depotPlayer?: PlayerEconomyState;
+  readonly physicalDepotVisits?: boolean;
+  readonly depotLogistics?: NpcDepotLogistics;
   readonly workPlanning?: NpcWorkPlanning;
   readonly isManaged?: (npc: NpcEconomyState) => boolean;
   readonly physicalSalvageWorker?: (npc: NpcEconomyState, day: number) => void;

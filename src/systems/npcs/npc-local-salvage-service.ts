@@ -1,3 +1,5 @@
+import { npcDepotVisitActive } from '../../core/logistics-depot';
+import { advanceDepotWorker } from './npc-local-depot-worker';
 import { economyResourceById } from '../../data/economy/economy-resources';
 import { salvagedComponentAppraisal } from '../ships/ship-component-service';
 import {
@@ -59,6 +61,17 @@ import {
   recoveryAmount,
 } from './npc-local-salvage-helpers';
 
+function assigned(npc: SectorNpcState, options: NpcLocalSalvageOptions): boolean {
+  return options.depotTransfer
+    ? npcDepotVisitActive(npc) &&
+        npc.locationId === options.locationId &&
+        !npc.travel &&
+        npc.hullHp > 0 &&
+        npc.retiredUntilDay === undefined &&
+        !workerCombatSuspended(npc)
+    : eligible(npc, options.locationId);
+}
+
 class LocalSalvageService implements NpcLocalSalvageService {
   readonly ships: LocalNpcSalvagerState[] = [];
   private readonly byId: Map<string, SectorNpcState>;
@@ -73,7 +86,7 @@ class LocalSalvageService implements NpcLocalSalvageService {
     );
     for (const saved of options.initialWorkers ?? []) {
       const npc = this.byId.get(saved.npcId);
-      if (!npc || !eligible(npc, options.locationId) || npc.shipId !== saved.shipId) continue;
+      if (!npc || !assigned(npc, options) || npc.shipId !== saved.shipId) continue;
       const ship = structuredClone(saved);
       ensurePhysicalShipVelocity(ship);
       if (
@@ -112,7 +125,7 @@ class LocalSalvageService implements NpcLocalSalvageService {
           createSalvageEventController(hashId(this.options.locationId + ':' + npc.id))
         );
       }
-      if (active.has(npc.id) || !eligible(npc, this.options.locationId)) continue;
+      if (active.has(npc.id) || !assigned(npc, this.options)) continue;
       const entry = seededLocalGate(
         this.options.field.width,
         this.options.field.height,
@@ -130,7 +143,7 @@ class LocalSalvageService implements NpcLocalSalvageService {
         name: npc.name,
         shipId: npc.shipId,
         ...createLocalNpcPhysicalPose(explicit ?? entry, 0, speed),
-        phase: workerCargoFull(npc) ? 'exiting' : 'entering',
+        phase: !this.options.depotTransfer && workerCargoFull(npc) ? 'exiting' : 'entering',
         targetWreckId: null,
         salvageActive: false,
         scanProgress: 0,
@@ -412,11 +425,16 @@ class LocalSalvageService implements NpcLocalSalvageService {
         continue;
       }
 
-      if (npc.workLocationId !== this.options.locationId || npc.autonomy?.phase !== 'working') {
+      if (
+        this.options.depotTransfer
+          ? !npcDepotVisitActive(npc)
+          : npc.workLocationId !== this.options.locationId || npc.autonomy?.phase !== 'working'
+      ) {
         this.ships.splice(index, 1);
         continue;
       }
-      if (workerCargoFull(npc) && ship.phase !== 'exiting') this.beginExit(ship);
+      if (!this.options.depotTransfer && workerCargoFull(npc) && ship.phase !== 'exiting')
+        this.beginExit(ship);
 
       if (this.advanceWorker(ship, npc, dt)) this.ships.splice(index, 1);
     }
@@ -425,6 +443,10 @@ class LocalSalvageService implements NpcLocalSalvageService {
       this.resolveLocalCollisions(combatantId, skipPlayer);
   };
   private advanceWorker(ship: LocalNpcSalvagerState, npc: SectorNpcState, dt: number): boolean {
+    if (this.options.depotTransfer && ship.phase !== 'exiting') {
+      advanceDepotWorker(ship, npc, dt, this.options, () => this.beginExit(ship));
+      return false;
+    }
     if (ship.phase === 'entering') {
       if (!this.assignTarget(ship, npc)) return false;
     }

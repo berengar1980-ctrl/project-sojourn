@@ -1,3 +1,5 @@
+import { isLogisticsDepotId } from '../../core/logistics-depot';
+import { drawLogisticsDepotMarker } from '../map/logistics-depot-marker';
 import type {
   SalvageWreck,
   SalvageField,
@@ -13,6 +15,7 @@ import { drawCombatWreck3d } from './combat-wreck-mesh';
 export function drawSalvageWreckBody(
   context: CanvasRenderingContext2D,
   wreck: {
+    readonly id?: string;
     readonly rotation: number;
     readonly combatWreckVariant?: SalvageWreck['combatWreckVariant'];
     readonly sectionVariant?: SalvageWreck['sectionVariant'];
@@ -24,7 +27,9 @@ export function drawSalvageWreckBody(
   radius: number,
   timeSeconds: number
 ): void {
-  if (wreck.combatWreckVariant) {
+  if (isLogisticsDepotId(wreck.id)) {
+    drawLogisticsDepotMarker(context, { x: 0, y: 0 }, radius);
+  } else if (wreck.combatWreckVariant) {
     drawCombatWreck3d(
       context,
       wreck.combatWreckVariant,

@@ -150,6 +150,7 @@ export function markNpcArrival(npc: NpcEconomyState): void {
   const autonomy = ensureNpcAutonomy(npc);
   autonomy.wasTravelling = false;
   autonomy.lastLocationId = npc.locationId;
+  delete autonomy.depotVisit;
   delete autonomy.pendingDestinationId;
   delete autonomy.pendingReason;
   delete autonomy.pendingTrade;

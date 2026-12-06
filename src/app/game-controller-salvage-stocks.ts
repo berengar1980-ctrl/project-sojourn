@@ -1,3 +1,5 @@
+import { isLogisticsDepotId } from '../core/logistics-depot';
+import { createLogisticsDepotField } from '../systems/salvage/logistics-depot-field';
 import type { SalvageField, SalvageWreck } from '../core/salvage-types';
 import type { WorldLocation } from '../core/world-types';
 import { hashId } from '../systems/npcs/npc-mining-targets';
@@ -96,8 +98,11 @@ export function permanentSalvageField(
   }
   const existing = fields.get(location.id);
   if (existing) return existing;
-  const field = generateSalvageField(location.id, seed, location.dangerLevel);
-  if (seed === canonicalSeed) {
+  const depot = isLogisticsDepotId(location.id);
+  const field = depot
+    ? createLogisticsDepotField(location, seed)
+    : generateSalvageField(location.id, seed, location.dangerLevel);
+  if (!depot && seed === canonicalSeed) {
     for (const wreck of field.wrecks) applyRegionalStockProfile(wreck, location.dangerLevel);
   }
   wreckClaims.restoreField(field);

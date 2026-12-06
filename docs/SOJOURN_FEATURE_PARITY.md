@@ -2660,3 +2660,62 @@ Schiffs-ID, Rolle, Waffen-Slot-Kompatibilität und Klassenwerte bleiben
 unverändert. Der Katalogtest prüft die drei Engine-Hardpoints dieses
 Rumpfs explizit; alle übrigen Spielerrümpfe behalten zwei. Die visuelle
 Abnahme im Spiel steht aus.
+
+## Review-Log (2026-12-06): Logistikdepots, Kartenintegration
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Drei
+Depotstandorte erhalten Quadersymbole, lokale Wrackfeld-Presets und eine
+anklickbare Annäherungsaktion. Bestehende Navigation, Flug- und
+Kontaktlogik bleiben erhalten. Warenübergabe und Konzessionen sind offen.
+
+## Review-Log (2026-12-06): Logistikdepots, lokale Anlieferung
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs. Spieler
+mit Mining-, Bergungs- oder Patrol-Schiffen können nach lokalem Anflug
+legale sichtbare Fracht abladen. Preisangebot und physischer Depotbestand
+werden aus bestehenden Wirtschaftsautoritäten abgeleitet. Entnahmen und
+Konzessionen bleiben gesperrt bis zur Folgeintegration.
+
+## Review-Log (2026-12-06): Logistikdepots, NPC-Konzessionen
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Grundkonzessionen, rotationsbasierte Losvergabe, physische Entnahmen
+und nachgelagerte Kostenerstattung nutzen den vorhandenen NPC-Handel.
+Die lokale sichtbare Abholbewegung, NPC-Anlieferung, Spieler-Konzessionen,
+Großhandelsbonus und dynamische Zusatzkonzessionen sind noch offen.
+
+## Review-Log (2026-12-06): Logistikdepots, Wirtschaftskreislauf
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Arbeitsschiffe vergleichen Depots mit bekannten Absatzmärkten. Die
+Ankaufsfinanzierung, Zusatzkonzessionen mit Hysterese und Großhandelsbonus
+für Depotfracht nutzen vorhandene Wirtschaftszustände. Die sichtbare
+lokale NPC-Interaktion und Langzeitabnahme stehen aus.
+
+## Review-Log (2026-12-06): Logistikdepots, Spielerkonzessionen
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Ein Spielerfrachter kann lokal am Depot eine Konzession beantragen und
+nach Vergabe bis zu dreimal Waren übernehmen. Dieselben Slots, dieselbe
+Losvergabe und dieselbe nachgelagerte Verkaufsabrechnung wie NPCs.
+Die lokale NPC-Bewegungsintegration und die Kartenvarianten bleiben offen.
+
+## Review-Log (2026-12-06): Logistikdepots, fünf native Karten
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Die fünf vorhandenen Duel-Presets werden anhand des Feldseeds ausgewählt.
+Die lokalen Depotinteraktionen bleiben in der bestehenden Feldszene;
+Asteroiden sind native physische Objekte ohne abbaubare Ressourcen.
+Kollisions-, Routen-, Kampf- und Renderpfade werden wiederverwendet.
+Die visuelle Abnahme und integrierte NPC-Umschlagmanöver stehen aus.
+
+### Local NPC depot visits
+
+Depot approaches and departures use the existing salvage traffic runtime and worker checkpoint. The optional NPC autonomy visit phase is saved with the NPC; existing saves require no migration. Transfer requires physical arrival and two seconds in range; the departure phase prevents duplicate transactions after restoration. Background and mounted depot traffic share the canonical field. The local traffic and controlled long-run regression tests cover this path; the full career quality gate remains required.
+
+### PR #442 – Regressionen der Sektor-Erweiterung
+
+Die 15 vorhandenen Stationen bleiben erhalten; hinzu kommen genau drei
+Logistikdepots ohne regulären Markt. Alpha und Gamma erhalten die
+Gefahrenstufe 2 ihrer bestehenden geografischen Zonen, Beta bleibt 1.
+Keine Änderung an historischen Feature-IDs oder Handelsparametern.

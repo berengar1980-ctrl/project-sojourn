@@ -1,3 +1,5 @@
+import { handleDepotUnload } from './game-controller-depot-actions';
+import { isLogisticsDepotId } from '../core/logistics-depot';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
 import { salvageFieldPhysicsBodies } from '../systems/salvage/salvage-container-motion';
 import { measurePerformance } from '../core/performance-diagnostics';
@@ -34,7 +36,10 @@ import {
 } from './game-controller-salvage-combat-return';
 import { returnToStarMapFromSalvage } from './game-controller-salvage-exit';
 import { createWreckClaimActions, wreckClaimOwners } from './game-controller-salvage-claims';
-import { salvageCombatControlOptions } from './game-controller-salvage-combat-controls';
+import {
+  salvageCombatControlOptions,
+  salvageFieldDuels,
+} from './game-controller-salvage-combat-controls';
 import {
   bindSalvageArmedTraffic,
   createNpcSalvageRuntime,
@@ -49,7 +54,6 @@ import { liveFieldBystanders, visitArmedFieldTraffic } from './game-controller-f
 import type { SalvageSceneOptions, SalvageSceneController } from './game-controller-salvage-types';
 export type { SalvageSceneOptions, SalvageSceneController } from './game-controller-salvage-types';
 type SalvageLocalService = ReturnType<typeof createSalvageLocalSpaceService>;
-
 interface SalvageSceneState {
   selectedNpcId: string | null;
   sectorEventResolved: boolean;
@@ -59,7 +63,6 @@ interface SalvageSceneState {
   distressRepairing: boolean;
   panel: SalvageSpacePanel | null;
 }
-
 interface SalvageSceneRuntime {
   readonly options: SalvageSceneOptions;
   readonly runtime: ReturnType<typeof resolveShipRuntimeSetup>;
@@ -70,7 +73,6 @@ interface SalvageSceneRuntime {
   readonly drone: AsteroidSecurityDrone;
   readonly state: SalvageSceneState;
 }
-
 function salvageSceneModel(context: SalvageSceneRuntime) {
   const { options, service, npcSalvage, state } = context;
   const escaped = options.escapedFieldShipIds?.();
@@ -79,7 +81,8 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
     options.ship,
     options.player,
     options.componentInventory.list(),
-    options.location.name + ' // Bergung',
+    options.location.name +
+      (isLogisticsDepotId(options.location.id) ? ' // Logistik' : ' // Bergung'),
     [
       ...salvageNpcShips(npcSalvage),
       ...salvagePirateShips(context.pirates, options.sectorNpcs),
@@ -93,6 +96,9 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
   );
   return {
     ...model,
+    ...(options.depotTrade
+      ? { depotDelivery: options.depotTrade.quote(model.cargoCapacityTons) }
+      : {}),
     fleet: model.combat ? (options.getFleet?.() ?? null) : null,
     securityDrone: context.drone.snapshot(),
     npcCombats: (options.getNpcCombats?.() ?? []).filter((duel) =>
@@ -105,11 +111,9 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
     wreckClaimOwners: wreckClaimOwners(context.field, options.wreckClaims, options.getCurrentDay()),
   };
 }
-
 function refreshSalvageScene(context: SalvageSceneRuntime): void {
   context.state.panel?.update(salvageSceneModel(context));
 }
-
 function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
   const { options, service, state } = context;
   const refresh = (): void => refreshSalvageScene(context);
@@ -158,8 +162,10 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
     },
     onClaimWreck: claims.claim,
     onInspect(wreckId) {
-      service.startInspect(wreckId);
-      options.log.write('BERGUNG > ANFLUG UND WRACKANALYSE');
+      if (!handleDepotUnload(options, service, wreckId)) {
+        service.startInspect(wreckId);
+        options.log.write('BERGUNG > ANFLUG UND WRACKANALYSE');
+      }
       refresh();
     },
     onStrip(wreckId, resourceId) {
@@ -200,9 +206,6 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
   });
 }
 
-function fieldDuels(options: SalvageSceneOptions) {
-  return options.getFieldDuels?.() ?? options.getNpcCombats?.() ?? [];
-}
 function tickSalvageTraffic(
   context: SalvageSceneRuntime,
   deltaSeconds: number,
@@ -261,9 +264,7 @@ function refreshSalvagePresentation(context: SalvageSceneRuntime): void {
 function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): void {
   const { options, service, npcSalvage } = context;
   const combat = options.isCombatActive?.() ? (options.getCombat?.() ?? null) : null;
-  const duels = fieldDuels(options).filter(
-    (duel) => duel.arena.backdropSeed === context.field.seed
-  );
+  const duels = salvageFieldDuels(options, context.field.seed);
   const fieldCombat = combat ?? duels[0];
   if (fieldCombat) {
     syncSalvageCombatField(context.field, fieldCombat);

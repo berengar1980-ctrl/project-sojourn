@@ -1,3 +1,5 @@
+import { isLogisticsDepotId } from '../../core/logistics-depot';
+import { activateDepotContact, showLogisticsDepot } from './logistics-depot-controls';
 import {
   bindScanDataToggle,
   updateLongRangeScanButton,
@@ -217,6 +219,8 @@ function renderSelection(model: SalvageSpaceViewModel, ui: SalvageControls): voi
   ui.claimButton.hidden = true;
   if (npc) {
     showSalvageNpc(model, ui, npc);
+  } else if (wreck && isLogisticsDepotId(wreck.id)) {
+    showLogisticsDepot(model, ui, wreck);
   } else if (wreck) {
     showSalvageWreck(model, ui, wreck);
   } else {
@@ -327,8 +331,9 @@ function bindSalvagePanelActions(
   ui.longScanButton.addEventListener('click', options.onLongRangeScan);
   bindScanDataToggle(ui.scanLabelsButton, (visible) => renderer.setScanLabelsVisible(visible));
   ui.inspectButton.addEventListener('click', () => {
-    const wreck = getModel().selectedWreck;
-    if (wreck) options.onInspect(wreck.id);
+    const model = getModel();
+    const wreck = model.selectedWreck;
+    if (wreck && !activateDepotContact(model, options)) options.onInspect(wreck.id);
   });
   ui.claimButton.addEventListener('click', () => {
     const selected = getModel().selectedWreck;
@@ -443,7 +448,7 @@ export function createSalvageSpacePanel(options: SalvageSpacePanelOptions): Salv
       model.combat !== null,
       npcSelected
     );
-    workSelector.update(model, !npcSelected);
+    workSelector.update(model, !npcSelected && !isLogisticsDepotId(model.selectedWreck?.id));
     if (npcSelected) ui.sectorEventContainer.hidden = true;
     trackRecovery(model);
   };

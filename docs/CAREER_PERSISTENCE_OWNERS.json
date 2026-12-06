@@ -165,6 +165,36 @@
       "checkpoint": "src/systems/economy/career-economy-session.ts",
       "test": "tests/economy/career-economy-session.test.cjs"
     },
+    "src/systems/economy/depot-freight-settlement.ts": {
+      "mode": "derived",
+      "reason": "Common sale settlement mutates the checkpointed depot lease, wallet and existing holder credits; owns no state."
+    },
+    "src/systems/economy/logistics-depot-transactions.ts": {
+      "mode": "derived",
+      "reason": "Stateless delivery quotes and transactions mutate existing checkpointed resource pool physical stocks and player trade authority; owns no independent state."
+    },
+    "src/systems/economy/npc-depot-capacity.ts": {
+      "mode": "derived",
+      "reason": "Calculates concession targets from existing physical stock, fleet capacity and previous checkpointed hysteresis state."
+    },
+    "src/systems/economy/npc-depot-checkpoint.ts": {
+      "mode": "derived",
+      "reason": "Validates and clones the depot concession state owned by the NPC economy checkpoint."
+    },
+    "src/systems/economy/npc-depot-logistics-types.ts": {
+      "mode": "derived",
+      "reason": "Type contracts only; no mutable runtime state."
+    },
+    "src/systems/economy/npc-depot-logistics.ts": {
+      "mode": "persisted",
+      "reason": "Owns concession rotation, pickup claims and deferred freight settlements; stored as optional depotLogistics in the existing NPC economy checkpoint.",
+      "checkpoint": "src/systems/economy/npc-depot-checkpoint.ts",
+      "test": "tests/economy/npc-depot-logistics.test.cjs"
+    },
+    "src/systems/economy/npc-depot-worker-delivery.ts": {
+      "mode": "derived",
+      "reason": "Compares and settles depot deliveries using existing NPC cargo, depot wallet and physical stock authorities; no independent state."
+    },
     "src/systems/economy/npc-economy-checkpoint.ts": {
       "mode": "derived",
       "reason": "Validates the existing NPC economy checkpoint and identity set without owning or mutating runtime state."
@@ -184,6 +214,10 @@
     "src/systems/economy/physical-reserve-policy.ts": {
       "mode": "derived",
       "reason": "Deterministic daily budget transfers operate on the persisted resource pools; the policy owns no independent state."
+    },
+    "src/systems/economy/player-depot-operations.ts": {
+      "mode": "derived",
+      "reason": "Player concession requests and withdrawals share the NPC economy checkpoint, player cargo and physical pool authorities; no independent state."
     },
     "src/systems/economy/player-resource-transfer.ts": {
       "mode": "derived",
@@ -240,6 +274,10 @@
     "src/systems/navigation/field-traffic-priority.ts": {
       "mode": "transient",
       "reason": "Per-live-pose traffic priority, progress and committed escape waypoint are reconstructed from the current route after loading; no independent physics state."
+    },
+    "src/systems/npcs/npc-local-depot-worker.ts": {
+      "mode": "derived",
+      "reason": "Depot visit policy uses the existing local worker checkpoint, NPC autonomy and depot transaction authority; no separate state."
     },
     "src/systems/npcs/npc-local-field-arrivals.ts": {
       "mode": "derived",
@@ -400,6 +438,10 @@
     "src/systems/salvage/combat-destruction-wreck.ts": {
       "mode": "derived",
       "reason": "Pure wreck factory mutating an explicitly passed live salvage field; the field owns its spawned wrecks and this module retains no private state."
+    },
+    "src/systems/salvage/logistics-depot-field.ts": {
+      "mode": "derived",
+      "reason": "Regenerates depot scenery from the existing location ID and checkpointed field seed; owns no independent stock, cargo or credits."
     },
     "src/systems/salvage/salvage-local-motion.ts": {
       "mode": "derived",

@@ -1,3 +1,4 @@
+import type { DepotDeliveryQuote } from '../core/logistics-depot';
 import type { HullCondition, HullScar } from '../core/hull-scars';
 import type { ParallelNativeDuelSnapshot } from '../systems/combat/parallel-native-duels';
 import type { SalvageNpcAttackArena } from './game-controller-salvage-attack';
@@ -36,6 +37,10 @@ export interface SalvageSceneController {
 
 export interface SalvageSceneOptions {
   readonly root: HTMLElement;
+  readonly depotTrade?: {
+    readonly quote: (capacity: number) => DepotDeliveryQuote;
+    readonly unload: (capacity: number) => DepotDeliveryQuote | null;
+  };
   readonly ship: ShipDefinition;
   readonly seed: number;
   readonly location: WorldLocation;

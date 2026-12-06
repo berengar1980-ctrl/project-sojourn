@@ -19,10 +19,16 @@ assert.equal(
   8,
   'The Narrows should have eight asteroid fields like the Voidbound system'
 );
+const { isLogisticsDepotId } = loadStandaloneTypeScriptModule(root, 'src/core/logistics-depot.ts');
+const depots = narrowsSector.locations.filter((location) => isLogisticsDepotId(location.id));
+assert.equal(depots.length, 3, 'three additional logistics depots');
+assert.equal(count('station'), 18, '15 regular stations plus three logistics depots');
 assert.equal(
-  count('station'),
+  narrowsSector.locations.filter(
+    (location) => location.kind === 'station' && !isLogisticsDepotId(location.id)
+  ).length,
   15,
-  'The Narrows should carry a comparable station/shipyard density'
+  'The Narrows should retain its original station/shipyard density'
 );
 assert(
   narrowsSector.locations.filter((location) => location.kind === 'planet' && location.showOrbit)

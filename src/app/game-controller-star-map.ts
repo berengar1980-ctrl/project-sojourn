@@ -1,3 +1,4 @@
+import { isLogisticsDepotId } from '../core/logistics-depot';
 import { measurePerformance } from '../core/performance-diagnostics';
 import { salvageOfferVisible } from '../core/career-access';
 import { controllerWorldEvents } from './game-controller-world-events';
@@ -21,7 +22,10 @@ function locationHasActivity(
   activity: 'mine' | 'salvage'
 ): boolean {
   const location = world.locations.find((entry) => entry.id === locationId);
-  return Boolean(location?.activities[activity]);
+  return Boolean(
+    location &&
+    (location.activities[activity] || (activity === 'salvage' && isLogisticsDepotId(location.id)))
+  );
 }
 
 // eslint-disable-next-line max-lines-per-function -- timing wrappers preserve the existing controller callbacks.

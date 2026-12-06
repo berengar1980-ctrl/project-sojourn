@@ -21,6 +21,7 @@ interface FieldRoster {
   readonly dynamic: readonly boolean[];
   readonly debris: readonly SalvageDebris[];
   readonly sections: readonly SalvageSection[];
+  readonly nativeAsteroids: readonly LocalAsteroid[];
 }
 
 interface WorldPhysics {
@@ -101,7 +102,8 @@ function rosterMatches(roster: FieldRoster, field: SalvageField): boolean {
   if (
     !sameRoster(roster.wrecks, field.wrecks) ||
     !sameRoster(roster.debris, field.debris) ||
-    !sameRoster(roster.sections, field.sections)
+    !sameRoster(roster.sections, field.sections) ||
+    !sameRoster(roster.nativeAsteroids, field.nativeAsteroids)
   )
     return false;
   // An existing wreck can become dynamic (or stationary) without being replaced.
@@ -123,20 +125,27 @@ function getPhysics(field: SalvageField): WorldPhysics {
     dynamic: field.wrecks.map(isDynamicWreck),
     debris: [...(field.debris ?? [])],
     sections: [...(field.sections ?? [])],
+    nativeAsteroids: [...(field.nativeAsteroids ?? [])],
   };
   const sectionIds = new Set((field.sections ?? []).map((section) => section.id));
+  const unchangedOwners = previous && sameRoster(previous.owners, owners);
   const bodies =
-    previous && sameRoster(previous.owners, owners)
+    unchangedOwners && sameRoster(previous.roster.nativeAsteroids, field.nativeAsteroids)
       ? previous.bodies
-      : owners.map((owner) => toLocalAsteroid(owner, sectionIds.has(owner.id)));
+      : [
+          ...(unchangedOwners
+            ? previous.bodies.slice(0, owners.length)
+            : owners.map((owner) => toLocalAsteroid(owner, sectionIds.has(owner.id)))),
+          ...roster.nativeAsteroids,
+        ];
   const fresh: WorldPhysics = { roster, owners, bodies };
   physicsByField.set(field, fresh);
   return fresh;
 }
 
 function syncBodyPositions(world: WorldPhysics, dt: number): void {
-  world.bodies.forEach((body, index) => {
-    const owner = world.owners[index]!;
+  world.owners.forEach((owner, index) => {
+    const body = world.bodies[index]!;
     owner.position = { ...body.position };
     owner.driftVelocity = { ...body.physics.velocity };
     if (owner.spin3d) Object.assign(owner.spin3d, { z: body.physics.angularVelocity });

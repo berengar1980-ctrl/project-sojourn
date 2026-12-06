@@ -5,6 +5,7 @@ import { narrowsDangerZones } from './narrows-danger-zones';
 import { narrowsLocations1 } from './narrows-locations-1';
 import { narrowsLocations2 } from './narrows-locations-2';
 import { narrowsLocations3 } from './narrows-locations-3';
+import { narrowsLogisticsDepots } from './narrows-logistics-depots';
 
 // prettier-ignore
 export const narrowsSector: WorldMap = {
@@ -23,5 +24,5 @@ export const narrowsSector: WorldMap = {
   },
   defaultDangerLevel: 3,
   regions: narrowsDangerZones,
-  locations: [...narrowsLocations1, ...narrowsLocations2, ...narrowsLocations3],
+  locations: [...narrowsLocations1, ...narrowsLocations2, ...narrowsLocations3, ...narrowsLogisticsDepots],
 };

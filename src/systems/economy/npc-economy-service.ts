@@ -1,3 +1,4 @@
+import { npcDepotVisitor, npcDepotVisitActive } from '../../core/logistics-depot';
 import { boundedSimulationStep, SECTOR_STEP_SECONDS } from '../../core/simulation-step';
 import { measurePerformance } from '../../core/performance-diagnostics';
 import { validateNpcEconomyCheckpoint } from './npc-economy-checkpoint';
@@ -37,6 +38,7 @@ import { npcCargoUsed, cargoFree, quantity } from './npc-cargo';
 import { decisionTravelQuotes } from './npc-operating-decisions';
 import { sellToMarket, npcNetSaleUnitPrice } from './npc-market-transactions';
 import { completeLoading } from './npc-trade-loading';
+import { createNpcDepotLogistics } from './npc-depot-logistics';
 import { chargeNpcDailyOperatingExpenses } from './npc-operating-expenses';
 import { finishNpcWorksite } from './npc-work-planning';
 
@@ -84,8 +86,11 @@ function completeUnloading(
       : Number.POSITIVE_INFINITY;
   const price = markets.getEntry(npc.locationId, resourceId)?.price ?? 0;
   const moved = sellToMarket(npc, markets, npc.locationId, resourceId, day, requested);
-  if (moved > 0) options.onSale?.(npc, resourceId, moved, moved * npcNetSaleUnitPrice(npc, price));
-  else delete autonomy.delivery;
+  if (moved > 0) {
+    const gross = moved * npcNetSaleUnitPrice(npc, price);
+    options.depotLogistics?.settle(npc, resourceId, moved, gross);
+    options.onSale?.(npc, resourceId, moved, gross);
+  } else delete autonomy.delivery;
   if (
     npc.sideTradePlan &&
     npc.sideTradePlan.resourceId === resourceId &&
@@ -130,6 +135,21 @@ function startPendingTravel(npc: NpcEconomyState, options: NpcEconomyServiceOpti
   }
 }
 
+function choosePatrolAction(
+  npc: NpcEconomyState,
+  positions: Readonly<Record<string, EconomyPoint>>,
+  day: number,
+  options: NpcEconomyServiceOptions,
+  quoteTravel: ReturnType<typeof decisionTravelQuotes>
+): void {
+  const pirate = 'pirate' in npc && npc.pirate;
+  if (!pirate && options.depotLogistics?.deliverWorker(npc, day, quoteTravel)) return;
+  if (!pirate && handleCargoSale(npc, positions, day, quoteTravel)) return;
+  const accepted = options.travel?.requestPatrol?.(npc) ?? false;
+  if (accepted) markNpcTravelStarted(npc);
+  else beginNpcAutonomyPhase(npc, 'patrol-rest');
+}
+
 function chooseReadyAction(
   npc: NpcEconomyState,
   markets: EconomyMarketService,
@@ -144,27 +164,33 @@ function chooseReadyAction(
     return;
   }
 
+  if (beginDepotVisit(npc, options)) return;
   const quoteTravel = decisionTravelQuotes(options.travel?.quoteTravel);
   if (npc.role === 'trader' || npc.role === 'freighter') {
+    if (options.depotLogistics?.choose(npc, day, quoteTravel)) return;
     chooseTraderAction(npc, markets, resources, positions, day, quoteTravel);
     return;
   }
   if (npc.role === 'miner' || npc.role === 'salvager') {
+    if (options.depotLogistics?.deliverWorker(npc, day, quoteTravel)) return;
     chooseWorkerAction(npc, markets, resources, positions, day, quoteTravel, options.workPlanning);
     return;
   }
-  if (npc.role === 'patrol') {
-    const pirate = 'pirate' in npc && npc.pirate;
-    if (!pirate && handleCargoSale(npc, positions, day, quoteTravel)) return;
-    const accepted = options.travel?.requestPatrol?.(npc) ?? false;
-    if (accepted) markNpcTravelStarted(npc);
-    else beginNpcAutonomyPhase(npc, 'patrol-rest');
-    return;
-  }
+  if (npc.role === 'patrol') return choosePatrolAction(npc, positions, day, options, quoteTravel);
   beginRest(npc);
 }
 
+function beginDepotVisit(npc: NpcEconomyState, options: NpcEconomyServiceOptions): boolean {
+  if (!options.physicalDepotVisits || !options.depotLogistics || !npcDepotVisitor(npc))
+    return false;
+  if (npc.autonomy?.depotVisit === 'complete') return false;
+  const autonomy = beginNpcAutonomyPhase(npc, 'working', 0);
+  autonomy.depotVisit ??= 'approach';
+  return true;
+}
+
 function advanceWorkingPhase(npc: NpcEconomyState, options: NpcEconomyServiceOptions): void {
+  if (npcDepotVisitActive(npc)) return;
   const misplaced = options.workPlanning && npc.workLocationId !== npc.locationId;
   // A physical salvager must fly to the field exit before the economy may
   // dispatch its loaded cargo. The local service calls dispatchLoadedWorker.
@@ -246,7 +272,7 @@ function abstractWorkerDay(
   options: NpcEconomyServiceOptions
 ): void {
   const autonomy = ensureNpcAutonomy(npc);
-  if (autonomy.phase !== 'working') return;
+  if (autonomy.phase !== 'working' || npcDepotVisitActive(npc)) return;
   if (npc.workLocationId && npc.locationId !== npc.workLocationId) return;
   if (npc.role === 'salvager' && options.physicalSalvageWorker) {
     options.physicalSalvageWorker(npc, day);
@@ -328,6 +354,28 @@ function processNpcEconomyDay(
   }
 }
 
+function salvageLocalCargo(
+  allocator: PhysicalResourceAllocator,
+  npc: NpcEconomyState,
+  resourceId: string,
+  requestedQuantity: number,
+  sourceId?: string
+): number {
+  beginNpcAutonomyPhase(npc, 'working', 0);
+  const wanted = Math.min(quantity(requestedQuantity), cargoFree(npc));
+  if (wanted <= 0) return 0;
+  const stock = sourceId ? allocator.getPhysicalStock?.(resourceId, sourceId) : undefined;
+  const allocated =
+    sourceId && allocator.getPhysicalStock && allocator.withdrawPhysicalStock
+      ? stock === undefined
+        ? 0
+        : allocator.withdrawPhysicalStock(resourceId, sourceId, wanted)
+      : allocator.allocatePhysicalResource(resourceId, wanted);
+  if (allocated <= 0) return 0;
+  npc.cargo[resourceId] = quantity(npc.cargo[resourceId] ?? 0) + allocated;
+  return allocated;
+}
+
 export function createNpcEconomyService(
   markets: EconomyMarketService,
   allocator: PhysicalResourceAllocator,
@@ -338,8 +386,18 @@ export function createNpcEconomyService(
 ): NpcEconomyService {
   if (checkpoint) validateNpcEconomyCheckpoint(checkpoint, npcs);
   let lastDay = checkpoint?.lastDay ?? -1;
-  let dailyOptions = options;
   const positions = options.positions ?? {};
+  const depotLogistics = createNpcDepotLogistics(
+    allocator.pools,
+    npcs,
+    resources,
+    markets,
+    positions,
+    options.isManaged,
+    checkpoint?.depotLogistics,
+    options.depotPlayer
+  );
+  let dailyOptions = depotLogistics ? { ...options, depotLogistics } : options;
   if (!checkpoint) initializeNpcEconomy(npcs, markets, positions);
 
   const advanceDay = (day: number): void => {
@@ -355,11 +413,13 @@ export function createNpcEconomyService(
   };
 
   return {
+    ...(depotLogistics ? { depotLogistics } : {}),
     exportState() {
       return {
         version: 1,
         lastDay,
         npcIds: npcs.map((npc) => npc.id),
+        ...(depotLogistics ? { depotLogistics: depotLogistics.exportState() } : {}),
       };
     },
     npcs,
@@ -382,22 +442,13 @@ export function createNpcEconomyService(
       return allocated;
     },
     salvageLocal(npc, resourceId, requestedQuantity, sourceId) {
-      beginNpcAutonomyPhase(npc, 'working', 0);
-      const wanted = Math.min(quantity(requestedQuantity), cargoFree(npc));
-      if (wanted <= 0) return 0;
-      const stock = sourceId ? allocator.getPhysicalStock?.(resourceId, sourceId) : undefined;
-      const allocated =
-        sourceId && allocator.getPhysicalStock && allocator.withdrawPhysicalStock
-          ? stock === undefined
-            ? 0
-            : allocator.withdrawPhysicalStock(resourceId, sourceId, wanted)
-          : allocator.allocatePhysicalResource(resourceId, wanted);
-      if (allocated <= 0) return 0;
-      npc.cargo[resourceId] = quantity(npc.cargo[resourceId] ?? 0) + allocated;
-      return allocated;
+      return salvageLocalCargo(allocator, npc, resourceId, requestedQuantity, sourceId);
     },
     setWorkPlanning(planning) {
       dailyOptions = { ...dailyOptions, workPlanning: planning };
+    },
+    enablePhysicalDepotVisits() {
+      dailyOptions = { ...dailyOptions, physicalDepotVisits: true };
     },
     setPhysicalSalvageWorker(worker) {
       dailyOptions = { ...dailyOptions, physicalSalvageWorker: worker };

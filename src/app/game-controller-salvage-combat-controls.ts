@@ -16,3 +16,9 @@ export function salvageCombatControlOptions(
     },
   };
 }
+
+export function salvageFieldDuels(options: SalvageSceneOptions, seed: number) {
+  return (options.getFieldDuels?.() ?? options.getNpcCombats?.() ?? []).filter(
+    (duel) => duel.arena.backdropSeed === seed
+  );
+}

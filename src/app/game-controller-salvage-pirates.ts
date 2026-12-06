@@ -1,3 +1,4 @@
+import { npcDepotVisitor } from '../core/logistics-depot';
 import { pirateHuntAllowedAt } from '../systems/npcs/npc-pirate-classes';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import type { LocalShieldShipBody } from '../systems/local-space/ship-shield-collision';
@@ -223,6 +224,7 @@ export function advanceSalvagePirateResponse(options: SalvagePirateResponseOptio
   const livePirates = options.sectorNpcs.filter(
     (npc) =>
       localArmedTraffic(npc) &&
+      !npcDepotVisitor(npc) &&
       npc.locationId === options.field.sourceLocationId &&
       npc.hullHp > 0 &&
       (options.allowOutOfRegionPirates || !location || pirateHuntAllowedAt(npc, location))

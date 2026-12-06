@@ -1,3 +1,4 @@
+import { isLogisticsDepotId } from '../../core/logistics-depot';
 import { drawFieldHullDamage, type CombatHullParticles } from '../combat/combat-damage-visual';
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { centerLocalFieldCamera } from '../map/local-field-camera-centering';
@@ -30,10 +31,13 @@ import { type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import { drawFieldShipSprite, projectFieldShipGeometry } from '../ships/field-ship-sprite';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
+import { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
+import { drawNativeDepotAsteroids } from './logistics-depot-asteroid-renderer';
 import { SpaceBackgroundRenderer } from '../space/space-background-renderer';
 import { type NpcHitArea, SalvageSceneLayers, type WreckHitArea } from './salvage-scene-layers';
 export class SalvageSpaceRenderer extends SalvageSceneLayers {
   protected readonly context: CanvasRenderingContext2D;
+  private readonly nativeRocks: ProceduralSpaceBodyRenderer;
   private sharedCombatRenderer: FleetNativeCombatRenderer | null = null;
   private sharedCombatActive = false;
   protected readonly camera: PvPMapCamera;
@@ -67,6 +71,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Salvage-space canvas context unavailable.');
     this.context = context;
+    this.nativeRocks = new ProceduralSpaceBodyRenderer(context);
     this.model = model;
     this.camera = new PvPMapCamera(model.width, model.height);
     this.background = new SpaceBackgroundRenderer(context, model.backgroundSeed);
@@ -180,6 +185,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       cameraZoom: this.camera.getZoom(),
       timeSeconds,
     });
+    drawNativeDepotAsteroids(this.nativeRocks, this.camera, this.model, width, height);
     drawSalvageFieldFragments(
       this.context,
       this.camera,
@@ -296,6 +302,12 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     point: { x: number; y: number },
     radius: number
   ): void {
+    if (isLogisticsDepotId(wreck.id)) {
+      this.context.fillStyle = '#d1e4eb';
+      this.context.font = '12px ui-monospace, monospace';
+      this.context.fillText(wreck.name.toUpperCase(), point.x + radius + 8, point.y);
+      return;
+    }
     if (!this.scanLabelsVisible) return;
     if (wreck.scanLevel === 'surveyed' || wreck.scanLevel === 'analyzed') {
       const lines =

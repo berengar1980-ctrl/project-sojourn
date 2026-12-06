@@ -2227,3 +2227,99 @@ wie bisher aus dem Schiffskatalog bezogen. Keine neuen Save-Felder,
 Zustandsbesitzer, Migrationen oder Save-Versionen. Bestehende Spielstände
 behalten ihre Schiffs- und Waffen-Slot-IDs. Die visuelle Abnahme und die
 Career- und Combat-Regressionen bleiben Bestandteil der Prüfung.
+
+## Logistikdepots – Kartenintegration
+
+Drei statische Sektorstandorte nutzen die bestehenden Orts-IDs und die
+vorhandene Navigation. Lokale Felder verwenden zwei der fünf nativen
+Kampfkarten-Presets (Schrottfelder). Die bereits vorhandene Wrackfeld-
+Seed- und Navigationsspeicherung bleibt zuständig; die Kulisse erzeugt
+keine neuen wirtschaftlichen Ressourcen. Depotbestand, Auszahlung und
+Konzessionen sind noch nicht implementiert; kein neues Save-Schema.
+
+## Logistikdepots – lokale Anlieferung
+
+Der bestehende Economy-Ressourcenpool hält eingelieferte Mengen als
+physische Bestände unter stabilen Schlüsseln `depot-stock:<locationId>`.
+Die bestehende Ressourcenpool-Checkpoint-Erfassung und staged Restore
+speichern diese Bestände ohne neues Save-Feld oder Schemawechsel. Der
+Spielerfracht- und Credit-Zustand bleibt in der vorhandenen Trade-Autorität.
+Anlieferung verschiebt vorhandene legale, sichtbare Fracht; weder Poolziel
+noch Reserve werden erhöht. Der Abgabepreis sinkt mit dem Bestand. Die
+Ankaufszahlung nutzt zunächst das bestehende Markt-Wallet-Modell; eine
+Depotkasse und die konzessionsgebundene Entnahme sind noch offen.
+
+## Logistikdepots – NPC-Konzessionen und Entnahmen
+
+Der bestehende NPC-Economy-Checkpoint besitzt optional den Zustand
+`depotLogistics` (Loszähler, letzte Vergabe, Konzessionen, offene
+Warenkosten und verbuchte Rückzahlungen). Der bestehende Ressourcenpool
+speichert optional `depotCostBasis` pro physischem Depotschlüssel.
+Alte Saves ohne diese Felder bleiben lesbar. Die Entnahme verschiebt
+physische Bestände in den existierenden NPC-Frachtraum, ohne Reserven
+oder Poolziele zu verändern; die tatsächlichen Ankaufskosten werden
+anteilig beim Verkauf abgerechnet. Bei Verlust oder Zahlungsunfähigkeit
+trägt das Depot den ungedeckten Anteil. Die Rückzahlungen werden
+verbucht; eine auszahlungsbegrenzende Depotkasse ist noch offen.
+Zwei Grundkonzessionen pro Depot, höchstens eine je Frachter, drei
+positive Entnahmen, anschließende Neuvergabe an länger wartende
+Bewerber, Ablauf nach sieben Tagen ohne Entnahme und ohne offene
+Depotfracht. NPCs ohne verfügbare Depotware handeln regulär. Die
+Anlieferung durch NPC-Arbeitsschiffe und Zusatzkonzessionen sind offen.
+
+## Logistikdepots – wirtschaftlicher Kreislauf
+
+Der NPC-Depot-Checkpoint enthält zusätzlich optional Depotkassen
+(`cash`) und die Hysterese der Zusatzkonzessionen (`extraSlots`).
+Startkapital pro Depot: 1.000.000 CR; Altstände ohne Kasse werden
+initialisiert. Spieler- und NPC-Ankauf werden gegen dieselbe Kasse
+abgerechnet, Rückzahlungen erhöhen diese Kasse. Bei fehlender Liquidität
+wird nur finanzierbare Ware angenommen. Die Lagerkapazität bleibt offen.
+NPC-Arbeitsschiffe vergleichen erwarteten Erlös pro Reiseaufwand mit
+bekannten Absatzmärkten; keine erzwungene Depotanlieferung. Die tatsächliche
+Depotfracht erhält beim Absatz einen Aufschlag von 5 Prozent auf den
+Nettoerlös. Die Zusatzkonzessionen orientieren sich an durchschnittlicher
+Frachtraumkapazität (zwei Grundfrachter pro Abholrunde); Schwellen 2/4,
+Rücknahmeschwellen 1,5/3 Runden. Höchstens vier Konzessionen je Depot,
+acht im Sektor, mindestens drei nicht konzessionierte Frachter soweit
+vorhanden. Bestehende Zusatzkonzessionen laufen regulär aus. Es werden
+keine neuen Ressourcen erzeugt. Sichtbare lokale NPC-Umschlagmanöver,
+Spielerentnahme, vollständige Kartenvarianten und Langzeitbalancing offen.
+
+## Logistikdepots – Spielerkonzessionen
+
+Der optionale Antrag `playerRequest` und die reservierte Kennung
+`player:logistics` benutzen die bestehende Depotkonzessionsliste im
+NPC-Economy-Checkpoint. Keine zusätzlichen Konzessionsplätze. Die
+bestehende Spielerfracht und Credits bleiben autoritativ; das gemeinsame
+Depot-Ledger speichert die offenen Warenkosten. Der Verkaufshook wird
+bei frischem Aufbau und staged Restore an die neue Spielerautorität
+gebunden. Normale Marktverkäufe rechnen die Depotware zuerst ab und
+weisen Bonus und Rückzahlung im tatsächlichen TradeResult aus. Bei
+fehlender Fracht kann der Spieler am konzessionierten Depot die
+fehlenden Warenkosten begleichen. Vor einer weiteren Entnahme muss
+alte Depotfracht vollständig abgewickelt sein. Keine Ablieferung durch
+Rollenwechsel, solange Depotfracht offen ist. Drei Entnahmen und sieben
+Tage Nichtnutzung gelten ebenfalls für den Spieler. Keine neue Save-Version.
+
+## Logistikdepots – alle nativen Kartenvarianten
+
+Die Feldart folgt deterministisch dem vorhandenen Seed (fünf native
+Duel-Presets). Natürliche Asteroiden in Depotfeldern besitzen keine
+abbaubaren Ressourcen und sind keine weitere Wirtschaftspool-Autorität.
+Sie werden wie andere Kulissenkörper beim Feldaufbau aus dem bestehenden
+Seed erzeugt; laufende Kontakt- und Kampfzustände verwenden dieselben
+Objektreferenzen. Die bisherige Save/Load-Regel für lokale Kulissen bleibt
+unverändert, keine zusätzliche dauerhafte Positionserfassung. Depotfracht
+und Konzessionen sind davon unabhängig und bleiben gespeichert.
+
+### Local NPC depot visits
+
+Depot approaches and departures use the existing salvage traffic runtime and worker checkpoint. The optional NPC autonomy visit phase is saved with the NPC; existing saves require no migration. Transfer requires physical arrival and two seconds in range; the departure phase prevents duplicate transactions after restoration. Background and mounted depot traffic share the canonical field. The local traffic and controlled long-run regression tests cover this path; the full career quality gate remains required.
+
+### Depot-Checkpoint: Altstand und aktueller Roundtrip
+
+Der Full-Session-Test erzeugt die Depotautorität mit denselben
+Weltpositionen wie der staged Restore. Ein separater Altstand ohne
+Depot-Checkpoint wird auf den aktuellen initialen Zustand migriert.
+Der vollständige Vergleich aller Save-Domänen bleibt erhalten.

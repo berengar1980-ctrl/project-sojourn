@@ -1,3 +1,4 @@
+import { isLogisticsDepotId } from '../core/logistics-depot';
 import { permanentSalvageField } from './game-controller-salvage-stocks';
 import type { SalvageField, SectorSalvageEvent } from '../core/salvage-types';
 import type { WorldLocation } from '../core/world-types';
@@ -42,7 +43,9 @@ export function fieldWithCareerCombatWrecks(
   const world = fieldWorldFor(context);
   const combatWrecks = world.combatWrecks(location.id);
   let field: SalvageField | undefined;
-  if (sectorEvent) {
+  if (isLogisticsDepotId(location.id)) {
+    field = permanentSalvageField(context, location, seed);
+  } else if (sectorEvent) {
     field = getOrCreateEventField(context, sectorEvent);
   } else if (combatWrecks.length && location.activities.mine && !location.activities.salvage) {
     const miningField = world.field(location.id)?.instance;

@@ -1,3 +1,4 @@
+import { isLogisticsDepotId } from '../core/logistics-depot';
 import type { SalvageField } from '../core/salvage-types';
 import { measurePerformance } from '../core/performance-diagnostics';
 import { narrowsSector } from '../data/maps/narrows-sector';
@@ -65,7 +66,7 @@ export function careerSalvageDrone(
   const npc = context.economy.sectorNpcs.npcs.find((entry) => entry.id === id);
   if (!npc?.combatMovement) drone.syncAvailability(npc);
   const location = narrowsSector.locations.find((entry) => entry.id === field.sourceLocationId);
-  if (location?.activities.salvage) {
+  if (location && (location.activities.salvage || isLogisticsDepotId(location.id))) {
     const salvagers = createNpcSalvageRuntime(
       {
         location,
@@ -100,13 +101,13 @@ function restoreKnownPatrols(context: ControllerRuntimeContext): void {
   for (const saved of context.economy.wreckClaims.droneLocations()) {
     if (worlds(context).has(saved.locationId)) continue;
     const location = narrowsSector.locations.find((entry) => entry.id === saved.locationId);
-    if (!location?.activities.salvage) continue;
+    if (!location || (!location.activities.salvage && !isLogisticsDepotId(location.id))) continue;
     const field = permanentSalvageField(context, location, saved.seed);
     careerSalvageDrone(context, field);
   }
   // Permanent salvage security exists before the player visits a field.
   for (const location of narrowsSector.locations) {
-    if (!location.activities.salvage) continue;
+    if (!location.activities.salvage && !isLogisticsDepotId(location.id)) continue;
     if (worlds(context).has(location.id)) continue;
     careerSalvageDrone(context, permanentSalvageField(context, location));
   }
@@ -143,7 +144,7 @@ export function advanceCareerSalvageDrones(
       if (locationId === activeLocation || phase <= from || phase > to) continue;
       // One-off event maps retain their existing on-entry lifecycle.
       const location = narrowsSector.locations.find((entry) => entry.id === locationId);
-      if (!location?.activities.salvage) continue;
+      if (!location || (!location.activities.salvage && !isLogisticsDepotId(location.id))) continue;
       measurePerformance('sim.salvage-world.field', () =>
         advanceSalvageField(context, world, wreckWorld, locationId, 1)
       );

@@ -1,3 +1,5 @@
+import { isLogisticsDepotId, type DepotDeliveryQuote } from '../../core/logistics-depot';
+import type { LocalAsteroid } from '../../core/local-space-types';
 import type { HullScar } from '../../core/hull-scars';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { ParallelNativeDuelSnapshot } from '../../systems/combat/parallel-native-duels';
@@ -121,6 +123,7 @@ export interface SalvageLooseComponentView {
 
 export interface SalvageSpaceViewModel {
   readonly title: string;
+  readonly depotDelivery?: DepotDeliveryQuote;
   readonly backgroundSeed: number;
   readonly width: number;
   readonly height: number;
@@ -132,6 +135,7 @@ export interface SalvageSpaceViewModel {
   readonly securityDrone?: SecurityDroneSnapshot;
   readonly wrecks: readonly SalvageWreckView[];
   readonly debris: readonly SalvageDebris[];
+  readonly nativeAsteroids?: readonly LocalAsteroid[];
   readonly sections: readonly SalvageSection[];
   readonly selectedWreck: SalvageWreckView | null;
   readonly wreckClaimOwners: Readonly<Record<string, string>>;
@@ -191,6 +195,7 @@ function cargoView(player: Pick<PlayerEconomyState, 'cargo'>): readonly SalvageC
 function salvageWreckKindLabel(
   wreck: SalvageLocalSpaceSnapshot['field']['wrecks'][number]
 ): string {
+  if (isLogisticsDepotId(wreck.id)) return 'LOGISTIKDEPOT';
   return wreck.combatWreckVariant
     ? 'KAMPFWRACK'
     : wreck.sectionVariant
@@ -210,6 +215,12 @@ function wreckBoardingAttempts(
   wreck: SalvageLocalSpaceSnapshot['field']['wrecks'][number]
 ): number {
   return wreck.boardingAttempts ?? 0;
+}
+
+function wreckDepleted(wreck: SalvageLocalSpaceSnapshot['field']['wrecks'][number]): boolean {
+  return (
+    !isLogisticsDepotId(wreck.id) && wreck.resources.every((entry) => entry.remainingAmount <= 0)
+  );
 }
 
 function wreckViews(snapshot: SalvageLocalSpaceSnapshot): readonly SalvageWreckView[] {
@@ -241,7 +252,7 @@ function wreckViews(snapshot: SalvageLocalSpaceSnapshot): readonly SalvageWreckV
       boardingAttempts: wreckBoardingAttempts(wreck),
       boardable: wreckCanBoard(wreck),
       scanLevel: wreck.inspected ? 'analyzed' : (wreck.scanLevel ?? 'unscanned'),
-      depleted: wreck.resources.every((entry) => entry.remainingAmount <= 0),
+      depleted: wreckDepleted(wreck),
       componentSignal: wreck.inspected && wreck.component !== null,
       component:
         wreck.inspected && wreck.component
@@ -341,6 +352,7 @@ export function createSalvageSpaceViewModel(
     npcShips: npcShipViews(npcShips, selectedNpcId, combat),
     wrecks,
     debris: snapshot.field.debris ?? [],
+    ...(snapshot.field.nativeAsteroids ? { nativeAsteroids: snapshot.field.nativeAsteroids } : {}),
     sections: snapshot.field.sections ?? [],
     selectedWreck: wrecks.find((wreck) => wreck.isSelected) ?? null,
     navigationTarget: snapshot.navigationTarget,

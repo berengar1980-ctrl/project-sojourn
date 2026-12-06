@@ -122,7 +122,7 @@ export function stageCareerEconomySession(
     simulation,
     resources,
     npcs,
-    npcOptions,
+    { ...npcOptions, depotPlayer: restoredPlayer },
     checkpoint.npcEconomy
   );
   return { markets, simulation, situations, intel, npcs: npcService };
