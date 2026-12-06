@@ -36,7 +36,10 @@ import {
 } from './game-controller-salvage-combat-return';
 import { returnToStarMapFromSalvage } from './game-controller-salvage-exit';
 import { createWreckClaimActions, wreckClaimOwners } from './game-controller-salvage-claims';
-import { salvageCombatControlOptions } from './game-controller-salvage-combat-controls';
+import {
+  salvageCombatControlOptions,
+  salvageFieldDuels,
+} from './game-controller-salvage-combat-controls';
 import {
   bindSalvageArmedTraffic,
   createNpcSalvageRuntime,
@@ -261,9 +264,7 @@ function refreshSalvagePresentation(context: SalvageSceneRuntime): void {
 function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): void {
   const { options, service, npcSalvage } = context;
   const combat = options.isCombatActive?.() ? (options.getCombat?.() ?? null) : null;
-  const duels = (options.getFieldDuels?.() ?? options.getNpcCombats?.() ?? []).filter(
-    (duel) => duel.arena.backdropSeed === context.field.seed
-  );
+  const duels = salvageFieldDuels(options, context.field.seed);
   const fieldCombat = combat ?? duels[0];
   if (fieldCombat) {
     syncSalvageCombatField(context.field, fieldCombat);

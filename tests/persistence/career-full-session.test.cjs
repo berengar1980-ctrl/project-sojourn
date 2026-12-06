@@ -117,7 +117,9 @@ const simulation = createEconomySimulationService(
 );
 const intel = createMarketIntelService(markets);
 const npcEconomy = createNpcEconomyService(markets, simulation, economyResources, npcs, {
-  positions: Object.fromEntries(world.locations.map((location) => [location.id, location.position])),
+  positions: Object.fromEntries(
+    world.locations.map((location) => [location.id, location.position])
+  ),
   depotPlayer: trade.player,
 });
 const economy = captureCareerEconomySession({

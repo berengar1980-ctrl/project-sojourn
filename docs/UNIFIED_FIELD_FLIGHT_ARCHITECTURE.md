@@ -2422,7 +2422,6 @@ Seeds, Körperidentität und fehlende zusätzliche Rohstoffe. Der bestehende
 Architekturstatus wird nicht geändert. Integrierte CI und visuelle
 Abnahme noch ausstehend; lokale NPC-Umschlagbewegungen bleiben offen.
 
-
 ### PR #442 – Depot-Regressionskorrektur
 
 Quality 47665157394 auf d152383a: 435/441 Tests bestanden.
@@ -2431,3 +2430,10 @@ stationären Kontakten ihre Array-Identität; native Asteroiden bleiben
 in derselben autoritativen Körperliste. Keine Änderung der Flugphysik
 oder der historischen Replay-Referenzen. Der bestehende Referenztest
 bleibt unverändert. Erneute CI und integrierte Abnahme ausstehend.
+
+Diagnostics 47667444772 auf 930b6771: alle sechs zuvor fehlgeschlagenen
+Regressionstests sowie die Depot-Tests, TypeScript, Abhängigkeits- und
+Persistenzprüfung bestanden. Die Duellauswahl wird ohne Verhaltensänderung
+in die vorhandenen Combat-Controls ausgelagert, um die ESLint-Komplexität
+des Controllers wieder einzuhalten. Der vollständige Quality Gate bleibt
+erforderlich.
