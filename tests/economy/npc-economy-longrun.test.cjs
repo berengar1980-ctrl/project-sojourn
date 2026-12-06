@@ -116,8 +116,10 @@ const smuggling = createNpcSmugglingService(
   0,
   recordConfiscation
 );
+let depotAudit;
 const economy = createNpcEconomyService(markets, physical, economyResources, ships, {
   onSale: (npc, resourceId, quantity, gross) => {
+    depotAudit?.recordSale(npc, resourceId, quantity, gross);
     smuggling.recordSale(npc, resourceId, quantity, gross);
     population.collectTradeCommission(Math.max(0, Math.round((gross * 0.06) / 0.94)));
   },
@@ -138,6 +140,9 @@ const economy = createNpcEconomyService(markets, physical, economyResources, shi
     quoteTravel: (npc, destination, credits) => sector.quoteTravel(npc, destination, credits),
   },
 });
+
+const { createDepotMarketAudit } = require('./depot-market-audit.cjs');
+depotAudit = createDepotMarketAudit(economy.depotLogistics, physical, markets, economyResources, ships);
 
 const { createIntegratedFieldAudit } = require('./integrated-field-audit.cjs');
 const fieldAudit = integrated
@@ -315,6 +320,8 @@ function printReport(elapsedDays) {
         externalFunding: population.externalFunding,
       },
       report,
+      depotAudit: depotAudit.depotReport(),
+      marketAudit: depotAudit.marketReport(),
       securityDrones: {
         count: ships.filter(isDrone).length,
         defeated: ships.filter(isDrone).reduce((sum, ship) => sum + (ship.combatDefeats ?? 0), 0),
@@ -352,11 +359,12 @@ for (let day = 0; day < days; day += 1) {
     tickFields(0.25);
   }
   validateDay(day);
+  depotAudit.observeDay(day + 1);
   if ((day + 1) % 5 === 0 || day === 0 || day + 1 === days) {
     if (profiling) printProgress(day + 1, days, setupMs);
     else if (integrated) console.error('Integrated simulation day ' + (day + 1) + '/' + days);
   }
-  if ([90, 180, 365].includes(day + 1) && day + 1 !== days) {
+  if ([90, 180, 360, 365].includes(day + 1) && day + 1 !== days) {
     printReport(day + 1);
   }
 }

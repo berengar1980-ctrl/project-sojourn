@@ -8,8 +8,8 @@ const test = path.resolve(__dirname, '../tests/economy/npc-economy-longrun.test.
 
 const mode = process.env.SOJOURN_AUDIT_MODE ?? 'all';
 const days = Number(process.env.SOJOURN_AUDIT_DAYS ?? 365);
-assert([90, 180, 365].includes(days));
-const horizons = [90, 180, 365].filter((day) => day <= days);
+assert([90, 180, 360, 365].includes(days));
+const horizons = [90, 180, 360, 365].filter((day) => day <= days);
 assert(['all', 'strategic', 'physical', 'integrated'].includes(mode));
 
 function auditStrategic() {
@@ -42,6 +42,8 @@ function auditStrategic() {
     );
     assert(summary.population.insuranceFundCredits >= 0);
     assert(summary.report.every((group) => group.finalCredits >= 0));
+    assert(summary.depotAudit, 'strategic depot audit missing');
+    assert(summary.marketAudit, 'strategic market audit missing');
     console.log(
       JSON.stringify({
         days: reportDay,
@@ -51,6 +53,8 @@ function auditStrategic() {
         lossAudit: summary.lossAudit,
         hullUpgrades: summary.report.reduce((sum, group) => sum + group.hullUpgrades, 0),
         completedLegs: summary.report.reduce((sum, group) => sum + group.completedLegs, 0),
+        depotAudit: summary.depotAudit,
+        marketAudit: summary.marketAudit,
         resourceBalance: summary.resourceBalance,
         unexplainedResources: summary.resourceBalance.filter((row) => row.discrepancy !== 0),
         roles: summary.report,
@@ -83,6 +87,7 @@ function auditPhysical() {
   assert.deepEqual(physicalDays, horizons);
   for (const report of physicalReports) {
     assert(report.resourceBalance.every((row) => row.discrepancy === 0));
+    assert(report.depotAudit, 'physical depot audit missing');
     console.log(JSON.stringify(report));
   }
   console.log('PASS selected-horizon physical resource balance audit');
@@ -116,6 +121,8 @@ function auditIntegrated() {
   assert.deepEqual(integratedDays, horizons);
   for (const report of integratedReports) {
     assert.equal(report.secondsPerDay, 180);
+    assert(report.depotAudit, 'integrated depot audit missing');
+    assert(report.marketAudit, 'integrated market audit missing');
     const populationSize = report.report.reduce((sum, group) => sum + group.ships, 0);
     assert.equal(populationSize, 33);
     const discrepancies = report.resourceBalance.filter((row) => row.discrepancy !== 0);

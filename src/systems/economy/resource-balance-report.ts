@@ -1,3 +1,4 @@
+import { isLogisticsDepotId } from '../../core/logistics-depot';
 import { wholeQuantity as quantity } from '../../core/economy-quantity';
 import type {
   EconomyCargoHold,
@@ -21,6 +22,7 @@ export interface ResourceBalanceReport {
   readonly salvageStock: number;
   readonly combatWreckStock: number;
   readonly eventWreckStock: number;
+  readonly depotStock: number;
   readonly unclassifiedStock: number;
   readonly actualTotal: number;
   readonly discrepancy: number;
@@ -31,6 +33,8 @@ export interface ResourceBalanceReport {
 }
 
 function classifyStock(sourceId: string): keyof PhysicalStockBreakdown {
+  if (sourceId.startsWith('depot-stock:') && isLogisticsDepotId(sourceId.slice(12)))
+    return 'depotStock';
   if (sourceId.startsWith('combat-wreck-')) return 'combatWreckStock';
   if (sourceId.startsWith('["sector-event-field-')) return 'eventWreckStock';
   if (sourceId.startsWith('["') && sourceId.includes('","asteroid-')) return 'asteroidStock';
@@ -40,7 +44,12 @@ function classifyStock(sourceId: string): keyof PhysicalStockBreakdown {
 
 type PhysicalStockBreakdown = Pick<
   ResourceBalanceReport,
-  'asteroidStock' | 'salvageStock' | 'combatWreckStock' | 'eventWreckStock' | 'unclassifiedStock'
+  | 'asteroidStock'
+  | 'salvageStock'
+  | 'combatWreckStock'
+  | 'eventWreckStock'
+  | 'depotStock'
+  | 'unclassifiedStock'
 >;
 
 function physicalBreakdown(pool: EconomyResourcePool): PhysicalStockBreakdown {
@@ -49,6 +58,7 @@ function physicalBreakdown(pool: EconomyResourcePool): PhysicalStockBreakdown {
     salvageStock: 0,
     combatWreckStock: 0,
     eventWreckStock: 0,
+    depotStock: 0,
     unclassifiedStock: 0,
   };
   for (const [id, amount] of Object.entries(pool.physicalStocks ?? {})) {
