@@ -124,7 +124,36 @@ assert(service.includes('miningAvailable: this.miningEnabled'));
 assert(
   service.includes('const cycleSeconds = this.miningEvents.cycleSeconds(this.miningCycleSeconds)')
 );
-assert(service.includes('this.miningAccumulator >= cycleSeconds'));
+assert(service.includes('this.miningResources.advanceExtraction('));
+const { MiningResourceRuntime } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/mining-resource-runtime.ts'
+);
+const extractionField = {
+  seed: 1,
+  ship: { position: { x: 0, y: 0 }, headingRadians: 0 },
+  chunks: [],
+};
+const extractionTarget = {
+  id: 'cycle-test-rock',
+  position: { x: 200, y: 0 },
+  radius: 40,
+  deposits: [{ resourceId: 'ferrite', oreRemaining: 12 }],
+};
+const extraction = new MiningResourceRuntime(extractionField, miner.sprite.hardpoints, 80, 1);
+const cycle = baseline.cycleSeconds;
+let step = extraction.advanceExtraction(extractionTarget, cycle / 2, cycle);
+assert.equal(extractionField.chunks.length, 0, 'no extraction before a full module cycle');
+assert.equal(step.remaining, cycle / 2);
+step = extraction.advanceExtraction(extractionTarget, step.remaining + cycle / 2, cycle);
+assert.equal(extractionField.chunks.length, 1);
+assert.equal(extractionTarget.deposits[0].oreRemaining, 6);
+assert.equal(step.remaining, 0);
+step = extraction.advanceExtraction(extractionTarget, cycle * 2, cycle);
+assert.equal(extractionField.chunks.length, 2, 'exhaustion prevents extra chunks');
+assert.equal(extractionTarget.deposits[0].oreRemaining, 0);
+assert.equal(step.exhausted, true);
+assert.equal(step.remaining, cycle);
 assert(controller.includes('const runtime = resolveShipRuntimeSetup(ship, runtimeOptions)'));
 assert(
   controller.includes('miningWorkCycleSeconds(') &&

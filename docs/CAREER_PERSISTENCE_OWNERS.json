@@ -259,6 +259,10 @@
       "mode": "derived",
       "reason": "Pure shared mining cycle-time and yield rounding; progress remains owned by existing player and NPC mining accumulators."
     },
+    "src/systems/local-space/work-target-stabilization.ts": {
+      "mode": "derived",
+      "reason": "Stateless shared tractor setup and bounded physical impulse calculation; updates existing authoritative ship and field-body velocities without owning separate checkpoint state."
+    },
     "src/systems/navigation/field-patrol-route.ts": {
       "mode": "derived",
       "reason": "Pure bounded obstacle-visibility path calculation; the resulting patrol waypoint is checkpointed by the drone authority, while geometry is reconstructed from the current field."

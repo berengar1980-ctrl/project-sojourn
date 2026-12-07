@@ -56,6 +56,7 @@ export function advanceNpcCombatMovement(
 ): void {
   const movement = npc.combatMovement;
   if (!movement || movement.mode === 'engaged') return;
+  if (npc.fuelUse > 0 && npc.fuel <= 0) return;
   ensurePhysicalShipVelocity(movement);
   const away = movement.mode === 'flee';
   const dx = away ? movement.position.x - target.x : target.x - movement.position.x;

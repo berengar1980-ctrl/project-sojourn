@@ -90,7 +90,7 @@ export interface SalvageWreck {
   readonly component: SalvageComponentCandidate | null;
   componentStatus: 'none' | 'available' | 'recovered' | 'destroyed';
   inspected: boolean;
-  /** Nonzero defenders require securing the interior before salvage extraction. */
+  /** Nonzero defenders require securing the interior before component extraction. */
   readonly boardingHostiles?: number;
   /** Cleared only after a victorious tactical wreck boarding. */
   boardingCleared?: boolean;

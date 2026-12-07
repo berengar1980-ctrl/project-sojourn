@@ -1,3 +1,4 @@
+import type { WorkerApproachRecovery } from './npc-worker-primitives';
 import type { FieldRouteState, FieldRouteObstacle } from '../navigation/field-ship-routing';
 import type { LocalShipState } from '../../core/local-space-types';
 import type { SectorNpcState } from '../../core/npc-types';
@@ -15,6 +16,7 @@ export interface LocalNpcSalvagerState extends PhysicalShipState {
   readonly shipId: string;
   readonly speed: number;
   routeState?: FieldRouteState;
+  workRecovery?: WorkerApproachRecovery;
   phase: LocalNpcSalvagePhase;
   targetWreckId: string | null;
   salvageActive: boolean;

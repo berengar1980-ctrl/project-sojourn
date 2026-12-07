@@ -233,7 +233,7 @@ function coneEncounter() {
   assert.deepEqual(first, { defeated: 1, remaining: 2, secured: false });
   assert.equal(wreck.boardingAttempts, 1);
   assert.equal(wreckRules.wreckDefenderCount(wreck), 2);
-  assert(wreckRules.wreckCanBoard(wreck), 'a retreat never unlocks salvage');
+  assert(wreckRules.wreckCanBoard(wreck), 'a retreat never secures the interior');
   const second = wreckRules.recordWreckBoardingOutcome(wreck, {
     ...retreated,
     outcome: 'player_win',

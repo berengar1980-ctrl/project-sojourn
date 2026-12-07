@@ -87,3 +87,23 @@ assert(departure, 'a stalled ship also recovers from solid geometry, not only ot
 assert.deepEqual(priority.trafficEscapeWaypoint(stranded, [solid], 40), departure);
 priority.completeTrafficEscape(stranded);
 assert.equal(priority.needsTrafficEscape(stranded), false);
+
+// A geometrically clear escape can still fail at the physical step. It must expire.
+const frozen = { position: { x: 300, y: 300 }, headingRadians: 0, speed: 0 };
+beginTrafficLeg(frozen, { x: 900, y: 300 });
+priority.noteTrafficProgress(frozen, 3.1, true);
+const firstEscape = priority.trafficEscapeWaypoint(frozen, [solid], 40);
+assert(firstEscape);
+priority.noteTrafficProgress(frozen, 2.1, true);
+const alternate = priority.trafficEscapeWaypoint(frozen, [solid], 40);
+assert(alternate);
+assert.notDeepEqual(alternate, firstEscape, 'blocked escape must choose a different safe point');
+
+// A non-rejected step that produces no actual movement must also expire.
+const motionless = { position: { x: 300, y: 300 }, headingRadians: 0, speed: 0 };
+beginTrafficLeg(motionless, { x: 900, y: 300 });
+priority.noteTrafficProgress(motionless, 3.1, true);
+const stale = priority.trafficEscapeWaypoint(motionless, [solid], 40);
+assert(stale);
+for (let frame = 0; frame < 25; frame++) priority.noteTrafficProgress(motionless, 0.1, false);
+assert.notDeepEqual(priority.trafficEscapeWaypoint(motionless, [solid], 40), stale);

@@ -1,3 +1,6 @@
+import { getShipDefinition } from '../ships';
+import { distance, engagementRange } from './npc-engagement-geometry';
+import { advanceChaseProgress, cooldownNpcChase, npcChaseFuelLow } from './star-map-npc-chases';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { StrategicCombatArenaOptions } from './strategic-combat-service';
 import type { EngagementRuntime } from './star-map-engagement-runtime-types';
@@ -41,4 +44,121 @@ export function attackPlayerFleetNpc(
   arena: StrategicCombatArenaOptions
 ): boolean {
   return attackActivePlayerFleet(runtime, target, arena);
+}
+
+const PLAYER_ID = 'player';
+const NPC_ATTACK_SCAN_RANGE = 650;
+const FLEE_GAIN_REQUIRED = 520;
+
+type BeginPlayerCombat = (
+  runtime: EngagementRuntime,
+  target: SectorNpcState,
+  arena?: StrategicCombatArenaOptions,
+  playerInitiated?: boolean
+) => void;
+
+function engagementNpc(runtime: EngagementRuntime, id: string): SectorNpcState | null {
+  return runtime.options.sectorNpcs.npcs.find((npc) => npc.id === id) ?? null;
+}
+
+export function updatePiratePlayerChase(
+  runtime: EngagementRuntime,
+  deltaSeconds: number,
+  beginPlayerCombat: BeginPlayerCombat
+): void {
+  const chase = runtime.piratePlayerChase;
+  if (!chase || runtime.playerCombat) return;
+  const pirate = engagementNpc(runtime, chase.attackerId);
+  if (
+    !pirate ||
+    pirate.hullHp <= 0 ||
+    pirate.retiredUntilDay !== undefined ||
+    pirate.combatMovement?.mode !== 'pursue' ||
+    pirate.combatMovement.targetKind !== 'player' ||
+    pirate.combatMovement.targetId !== PLAYER_ID
+  ) {
+    runtime.piratePlayerChase = null;
+    return;
+  }
+  if (runtime.options.mayInterceptPlayer?.(pirate) === false) {
+    runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Abfangkurs beendet');
+    cooldownNpcChase(runtime, pirate);
+    runtime.piratePlayerChase = null;
+    return;
+  }
+  const playerPosition = runtime.options.navigation.getSnapshot().currentPosition;
+  const piratePosition = runtime.options.sectorNpcs.livePosition(pirate);
+  const pirateShip = getShipDefinition(pirate.shipId);
+  const playerShip = runtime.options.getPlayerShip();
+  if (!pirateShip) {
+    runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Ziel nicht verfügbar');
+    runtime.piratePlayerChase = null;
+    return;
+  }
+  const currentDistance = distance(piratePosition, playerPosition);
+  if (currentDistance <= engagementRange(pirateShip, playerShip)) {
+    runtime.piratePlayerChase = null;
+    beginPlayerCombat(runtime, pirate);
+    return;
+  }
+  if (
+    currentDistance >= NPC_ATTACK_SCAN_RANGE * 2.2 ||
+    npcChaseFuelLow(pirate) ||
+    advanceChaseProgress(chase, currentDistance, deltaSeconds)
+  ) {
+    runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Abfangversuch beendet');
+    cooldownNpcChase(runtime, pirate);
+    runtime.piratePlayerChase = null;
+  }
+}
+
+export function updatePlayerChase(
+  runtime: EngagementRuntime,
+  beginPlayerCombat: BeginPlayerCombat
+): void {
+  const chase = runtime.playerChase;
+  if (!chase || runtime.playerCombat || runtime.options.inStarMap?.() === false) return;
+  const target = engagementNpc(runtime, chase.targetId);
+  const navigation = runtime.options.navigation.getSnapshot();
+  if (!target || target.hullHp <= 0 || target.retiredUntilDay !== undefined) {
+    runtime.options.navigation.stopPursuit();
+    runtime.playerChase = null;
+    return;
+  }
+  if (navigation.pursuitTargetId !== chase.targetId) {
+    if (
+      target.combatMovement?.targetKind === 'player' &&
+      target.combatMovement.mode !== 'engaged'
+    ) {
+      runtime.options.sectorNpcs.recoverFromCombat(target, 'Verfolgung beendet');
+      cooldownNpcChase(runtime, target);
+    }
+    runtime.playerChase = null;
+    return;
+  }
+
+  const playerPosition = runtime.options.navigation.getSnapshot().currentPosition;
+  const targetPosition = runtime.options.sectorNpcs.livePosition(target);
+  const currentDistance = distance(playerPosition, targetPosition);
+  const playerShip = runtime.options.getPlayerShip();
+  const npcShip = getShipDefinition(target.shipId);
+  if (!npcShip) {
+    runtime.options.navigation.stopPursuit();
+    runtime.options.sectorNpcs.recoverFromCombat(target, 'Verfolgung beendet');
+    runtime.playerChase = null;
+    return;
+  }
+  if (currentDistance <= engagementRange(playerShip, npcShip)) {
+    beginPlayerCombat(runtime, target, undefined, true);
+    return;
+  }
+  if (
+    runtime.options.sectorNpcs.combatMode(target) === 'flee' &&
+    currentDistance >= chase.initialDistance + FLEE_GAIN_REQUIRED
+  ) {
+    runtime.options.navigation.stopPursuit();
+    runtime.options.sectorNpcs.recoverFromCombat(target, 'Flucht gelungen');
+    runtime.options.log('COMBAT > ZIEL IST ENTKOMMEN');
+    runtime.playerChase = null;
+  }
 }

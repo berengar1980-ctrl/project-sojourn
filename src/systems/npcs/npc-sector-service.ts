@@ -31,6 +31,7 @@ import {
   patrolDestination,
   pirateHuntDestination,
   routeFuel,
+  assignNpcTravel,
   routeHeading,
   routePoint,
   routeProfile,
@@ -91,19 +92,7 @@ class SectorService implements NpcSectorService {
     const route = this.buildRoute(npc, npc.locationId, targetLocationId);
     const fuelRequired = routeFuel(npc, route);
     if (fuelRequired > npc.fuel + 0.001) return false;
-    npc.travel = {
-      finalTargetId,
-      targetLocationId,
-      routePoints: route.points,
-      routeDistance: route.distance,
-      distanceTravelled: 0,
-      fuelRequired,
-      profile: route.profile,
-      refuelStops,
-    };
-    npc.activityId = 'travel';
-    npc.activity = reason;
-    return true;
+    return assignNpcTravel(npc, route, targetLocationId, finalTargetId, refuelStops, reason);
   };
   private startDeepSpaceLeg = (
     npc: SectorNpcState,
@@ -123,20 +112,14 @@ class SectorService implements NpcSectorService {
       npcOrbitDestination(this.world, npc, destinationId)
     );
     const fuelRequired = routeFuel(npc, route);
-    if (fuelRequired > npc.fuel + 0.001) return false;
-    npc.travel = {
-      finalTargetId: destinationId,
-      targetLocationId: destinationId,
-      routePoints: route.points,
-      routeDistance: route.distance,
-      distanceTravelled: 0,
-      fuelRequired,
-      profile: route.profile,
-      refuelStops: [],
-    };
-    npc.activityId = 'travel';
-    npc.activity = reason;
-    return true;
+    if (fuelRequired > npc.fuel + 0.001) {
+      const emergency = quoteEmergencyRefuel(npc.fuel, npc.fuelCapacity, npc.credits);
+      if (npc.fuel + emergency.units + 0.001 < fuelRequired) return false;
+      npc.fuel = Math.min(npc.fuelCapacity, npc.fuel + emergency.units);
+      npc.credits -= emergency.cost;
+      reason += ' · Notbetankung';
+    }
+    return assignNpcTravel(npc, route, destinationId, destinationId, [], reason);
   };
   private beginCombatMovement = (
     npc: SectorNpcState,
@@ -366,8 +349,15 @@ class SectorService implements NpcSectorService {
     delete npc.combatMovement;
     if (remainInField || isSecurityDrone(npc.id)) return resumeNpcFieldActivity(npc, reason);
     const destinationId = nearestLocation(this.world, position);
-    if (!destinationId) return false;
-    return this.startDeepSpaceLeg(npc, position, destinationId, reason);
+    if (destinationId && this.startDeepSpaceLeg(npc, position, destinationId, reason)) return true;
+    // Keep the actual last pose if the ship cannot afford a return leg.
+    npc.orbit = {
+      locationId: npc.locationId,
+      center: position,
+      radius: 0,
+      angleRadians: movement.headingRadians - Math.PI * 0.5,
+    };
+    return resumeNpcFieldActivity(npc, reason + ' · Rückflug nicht finanzierbar');
   };
   combatMode = (npc: SectorNpcState): NpcCombatMovementMode | null => {
     return npc.combatMovement?.mode ?? null;
