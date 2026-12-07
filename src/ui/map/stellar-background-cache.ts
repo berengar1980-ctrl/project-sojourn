@@ -1,0 +1,61 @@
+import {
+  SpaceBackgroundRenderer,
+  type SpaceBackgroundView,
+} from '../space/space-background-renderer';
+
+/** Preserve the existing nebula and stars, refreshing their slow drift independently. */
+export class StellarBackgroundCache {
+  private readonly canvas = document.createElement('canvas');
+  private renderer: SpaceBackgroundRenderer | null = null;
+  private seed = -1;
+  private stamp = '';
+
+  draw(
+    target: CanvasRenderingContext2D,
+    view: SpaceBackgroundView,
+    seed: number,
+    animationMultiplier: number
+  ): boolean {
+    const context = this.canvas.getContext('2d');
+    if (!context) return false;
+    const dpr = Math.min(2, Math.max(1, target.getTransform().a));
+    const width = Math.max(1, Math.ceil(view.width * dpr));
+    const height = Math.max(1, Math.ceil(view.height * dpr));
+    const step = animationMultiplier / 12;
+    const time = Math.floor(view.timeSeconds / step) * step;
+    const stamp = [
+      seed,
+      width,
+      height,
+      view.width,
+      view.height,
+      view.cameraCenter.x,
+      view.cameraCenter.y,
+      view.cameraZoom,
+      view.orientation?.yaw,
+      view.orientation?.tilt,
+      time,
+    ].join(':');
+    if (!this.renderer || this.seed !== seed) {
+      this.renderer = new SpaceBackgroundRenderer(context, seed);
+      this.seed = seed;
+      this.stamp = '';
+    }
+    if (this.stamp !== stamp) {
+      if (this.canvas.width !== width) this.canvas.width = width;
+      if (this.canvas.height !== height) this.canvas.height = height;
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.renderer.draw({ ...view, timeSeconds: time });
+      this.stamp = stamp;
+    }
+    target.drawImage(this.canvas, 0, 0, view.width, view.height);
+    return true;
+  }
+
+  destroy(): void {
+    this.renderer = null;
+    this.canvas.width = 1;
+    this.canvas.height = 1;
+    this.stamp = '';
+  }
+}
