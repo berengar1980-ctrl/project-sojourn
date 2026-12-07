@@ -76,12 +76,12 @@ export class NpcShipMapRenderer {
         center: point,
         width: widthPx,
         height: widthPx / aspect,
-        angle: npc.headingRadians,
+        angle: camera.screenHeading(npc.headingRadians),
       };
 
       if (navMode) {
         const size = Math.min(12, Math.max(7, widthPx * 0.34));
-        this.drawNavContact(point, npc.headingRadians, size);
+        this.drawNavContact(point, geometry.angle, size);
         this.drawContactRing(model, npc.id, point.x, point.y, size * 2, size * 2);
       } else if (image) {
         this.drawShip(
@@ -258,7 +258,7 @@ export class NpcShipMapRenderer {
     this.maneuvers.drawExhaust(this.context, npc.hardpoints, geometry, demand, timeSeconds);
     this.context.save();
     this.context.translate(geometry.center.x, geometry.center.y);
-    this.context.rotate(headingRadians);
+    this.context.rotate(geometry.angle);
     this.context.globalAlpha = isTravelling ? 0.96 : 0.8;
     if (image.complete && image.naturalWidth > 0) {
       const offset = spriteDrawOffset(npc.hardpoints, geometry);
@@ -266,7 +266,7 @@ export class NpcShipMapRenderer {
         image,
         width: geometry.width,
         height: geometry.height,
-        angle: headingRadians,
+        angle: geometry.angle,
         light: {
           x: starPoint.x - geometry.center.x,
           y: starPoint.y - geometry.center.y,
