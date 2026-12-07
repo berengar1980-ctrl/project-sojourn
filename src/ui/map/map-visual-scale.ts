@@ -18,6 +18,11 @@ export function shipSymbolScale(relativeZoom: number): number {
   return clamp(Math.pow(overview, 0.45), 0.78, 1.95) * closeZoomMultiplier(relativeZoom);
 }
 
+/** Only a presentation depth; the original hull silhouette and scale are unchanged. */
+export function mapShipHullDepth(height: number, tilt: number): number {
+  return Math.min(12, height * 0.18 * Math.sin(Math.max(0, tilt)));
+}
+
 export function starMapShipWidth(nominalLengthMeters: number, relativeZoom: number): number {
   const baseWidth = clamp(nominalLengthMeters * 0.22, 18, 28);
   return baseWidth * shipSymbolScale(relativeZoom);
