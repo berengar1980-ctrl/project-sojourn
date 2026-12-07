@@ -1,3 +1,4 @@
+import { resolveWorkTractor } from '../systems/local-space/work-target-stabilization';
 import type { HullScar } from '../core/hull-scars';
 import type { LocalSpaceInstance } from '../core/local-space-types';
 import type { LocalSpaceServiceOptions } from '../systems/local-space/local-space-options';
@@ -51,6 +52,7 @@ export function createMiningLocalSpace(
     flightPerformance,
     hardpoints: ship.sprite.hardpoints,
     nominalLengthMeters: ship.nominalLengthMeters,
+    workTractor: resolveWorkTractor(ship, runtime.installed),
     hazardCrew: {
       piloting: runtime.stationSkills.piloting,
       sensors: runtime.stationSkills.sensors,

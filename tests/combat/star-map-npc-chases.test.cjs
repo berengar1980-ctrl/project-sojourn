@@ -7,10 +7,7 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const chases = loadStandaloneTypeScriptModule(root, 'src/systems/combat/star-map-npc-chases.ts');
 const data = loadStandaloneTypeScriptModule(root, 'src/data/economy/sector-npc-economy.ts');
-const sectorModule = loadStandaloneTypeScriptModule(
-  root,
-  'src/systems/npcs/npc-sector-service.ts'
-);
+const sectorModule = loadStandaloneTypeScriptModule(root, 'src/systems/npcs/npc-sector-service.ts');
 const { narrowsSector } = loadStandaloneTypeScriptModule(root, 'src/data/maps/narrows-sector.ts');
 
 function fixture() {

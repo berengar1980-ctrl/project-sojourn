@@ -213,6 +213,21 @@ assert.equal(measurement.shortProgress(true), 0.5);
 assert.equal(measurement.advanceShortTime(2.49), false);
 assert.equal(measurement.advanceShortTime(0.02), true);
 assert.equal(measurement.shortProgress(true), 1);
+// The real work-scan entry point must not count tractor stabilization as measurement time.
+measurement.resetShort();
+measurement.keepStation = () => {};
+const station = { x: 0, y: 0 };
+assert.equal(measurement.advanceWorkShort(2.5, scanTarget, {}, station, false, null, 40), false);
+assert.equal(measurement.shortProgress(true), 0.5);
+assert.equal(measurement.advanceWorkShort(10, scanTarget, {}, station, true, null, 40), false);
+assert.equal(measurement.shortProgress(true), 0.5);
+assert.equal(scanTarget.scanLevel, 'surveyed');
+assert.equal(scanTarget.deposits[0].identified, false);
+assert.equal(measurement.advanceWorkShort(2.49, scanTarget, {}, station, false, null, 40), false);
+assert.equal(scanTarget.deposits[0].identified, false);
+assert.equal(measurement.advanceWorkShort(0.02, scanTarget, {}, station, false, null, 40), true);
+assert.equal(scanTarget.scanLevel, 'analyzed');
+assert.equal(scanTarget.deposits[0].identified, true);
 assert(service.includes('startShortRangeScan'), 'service must expose close asteroid analysis');
 assert(
   service.includes("this.miningPhase === 'scanning'") &&
@@ -220,7 +235,9 @@ assert(
   'close-range scan must expose a dedicated five-second scanning phase'
 );
 assert(
-  service.includes('this.scanClock.advanceShort(') && scanClock.includes('advanceScanMeasurement('),
+  service.includes('this.scanClock.advanceWorkShort(') &&
+    scanClock.includes('this.advanceShort(seconds, asteroid, idle, station)') &&
+    scanClock.includes('advanceScanMeasurement('),
   'close-range scan must not reveal asteroid contents before five seconds'
 );
 assert(

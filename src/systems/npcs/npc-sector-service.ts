@@ -31,6 +31,7 @@ import {
   patrolDestination,
   pirateHuntDestination,
   routeFuel,
+  assignNpcTravel,
   routeHeading,
   routePoint,
   routeProfile,
@@ -91,19 +92,7 @@ class SectorService implements NpcSectorService {
     const route = this.buildRoute(npc, npc.locationId, targetLocationId);
     const fuelRequired = routeFuel(npc, route);
     if (fuelRequired > npc.fuel + 0.001) return false;
-    npc.travel = {
-      finalTargetId,
-      targetLocationId,
-      routePoints: route.points,
-      routeDistance: route.distance,
-      distanceTravelled: 0,
-      fuelRequired,
-      profile: route.profile,
-      refuelStops,
-    };
-    npc.activityId = 'travel';
-    npc.activity = reason;
-    return true;
+    return assignNpcTravel(npc, route, targetLocationId, finalTargetId, refuelStops, reason);
   };
   private startDeepSpaceLeg = (
     npc: SectorNpcState,
@@ -130,19 +119,7 @@ class SectorService implements NpcSectorService {
       npc.credits -= emergency.cost;
       reason += ' · Notbetankung';
     }
-    npc.travel = {
-      finalTargetId: destinationId,
-      targetLocationId: destinationId,
-      routePoints: route.points,
-      routeDistance: route.distance,
-      distanceTravelled: 0,
-      fuelRequired,
-      profile: route.profile,
-      refuelStops: [],
-    };
-    npc.activityId = 'travel';
-    npc.activity = reason;
-    return true;
+    return assignNpcTravel(npc, route, destinationId, destinationId, [], reason);
   };
   private beginCombatMovement = (
     npc: SectorNpcState,

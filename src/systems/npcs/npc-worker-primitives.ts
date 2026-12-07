@@ -64,3 +64,86 @@ export function chooseEventChoice<T extends WorkerEventChoice>(
     )[0] ?? null
   );
 }
+
+/** Pursuit is measured separately from ordinary traffic progress. */
+export interface WorkerApproachRecovery {
+  targetId: string;
+  bestError: number;
+  elapsed: number;
+  idle: number;
+  retried: boolean;
+  rejected: string[];
+}
+
+interface WorkerApproachOwner {
+  workRecovery?: WorkerApproachRecovery;
+}
+
+export function validWorkerApproachRecovery(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!value || typeof value !== 'object') return false;
+  const state = value as WorkerApproachRecovery;
+  return (
+    typeof state.targetId === 'string' &&
+    [state.bestError, state.elapsed, state.idle].every(
+      (number) => Number.isFinite(number) && number >= 0
+    ) &&
+    typeof state.retried === 'boolean' &&
+    Array.isArray(state.rejected) &&
+    state.rejected.every((id) => typeof id === 'string')
+  );
+}
+
+export function rejectedWorkerTargets(ship: WorkerApproachOwner): readonly string[] {
+  return ship.workRecovery?.rejected ?? [];
+}
+
+/** Extraction resets the pursuit, but rejected targets remain excluded this visit. */
+export function resetWorkerApproach(ship: WorkerApproachOwner): void {
+  if (ship.workRecovery) {
+    ship.workRecovery.targetId = '';
+    ship.workRecovery.elapsed = 0;
+    ship.workRecovery.idle = 0;
+    ship.workRecovery.retried = false;
+  }
+}
+
+/** At most one alternate berth, then reject the target. No extra movement solver. */
+export function recoverWorkerApproach(
+  ship: WorkerApproachOwner,
+  targetId: string,
+  error: number,
+  dt: number,
+  blocked: boolean,
+  alternate: () => boolean,
+  switchTarget: () => void
+): boolean {
+  if (ship.workRecovery?.targetId !== targetId) {
+    ship.workRecovery = {
+      targetId,
+      bestError: error,
+      elapsed: 0,
+      idle: 0,
+      retried: false,
+      rejected: [...rejectedWorkerTargets(ship)],
+    };
+  }
+  const state = ship.workRecovery!;
+  state.elapsed += dt;
+  state.idle += dt;
+  if (state.bestError - error >= 8) {
+    state.bestError = error;
+    state.idle = 0;
+  }
+  if (!blocked && state.idle < 30 && state.elapsed < 120) return false;
+  if (!state.retried && alternate()) {
+    state.retried = true;
+    state.bestError = error;
+    state.elapsed = 0;
+    state.idle = 0;
+    return true;
+  }
+  if (!state.rejected.includes(targetId)) state.rejected.push(targetId);
+  switchTarget();
+  return true;
+}

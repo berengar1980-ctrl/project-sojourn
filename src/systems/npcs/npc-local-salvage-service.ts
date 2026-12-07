@@ -8,6 +8,9 @@ import {
   workerCombatSuspended,
   workerMustExit,
   workerStepSeconds,
+  rejectedWorkerTargets,
+  resetWorkerApproach,
+  validWorkerApproachRecovery,
 } from './npc-worker-primitives';
 import type {
   LocalNpcSalvagerState,
@@ -22,19 +25,19 @@ export type {
   NpcLocalSalvageOptions,
 } from './npc-local-salvage-types';
 import { salvageStockId } from '../salvage/salvage-stock-id';
+import { stabilizeSalvageWorkTarget } from '../salvage/salvage-container-motion';
+import { WORK_TARGET_DRIFT_SPEED } from '../local-space/work-target-stabilization';
 import { salvageDroneObstacleAsteroids } from '../salvage/salvage-patrol-geometry';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { moveFieldShip } from '../navigation/field-ship-routing';
+import { endTrafficLeg } from '../navigation/field-traffic-priority';
 import { workerGateAvailable } from './npc-local-field-arrivals';
 import { FIELD_EXIT_RADIUS, seededLocalGate } from '../../core/local-space-exit';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { SalvageWreck } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
-import {
-  advanceSalvageWorkStationKeeping,
-  salvageWorkInRange,
-} from '../salvage/salvage-work-navigation';
+import { salvageWorkInRange } from '../salvage/salvage-work-navigation';
 import { createSalvageEventController } from '../salvage/salvage-event-service';
 import { INSPECTION_SECONDS } from '../salvage/salvage-operation-progress';
 import { createSalvageFieldService } from '../salvage/salvage-field-service';
@@ -43,6 +46,7 @@ import {
   createLocalNpcPhysicalPose,
   localNpcCruiseSpeed,
   localNpcFlightPerformance,
+  npcWorkTractor,
   syncLocalNpcWorkerPose,
 } from './npc-local-physical-pose';
 import { resolveNpcSalvageLocalContacts } from './npc-local-salvage-contacts';
@@ -59,6 +63,9 @@ import {
   workPoint,
   chooseEventChoice,
   recoveryAmount,
+  recoverSalvageApproach,
+  advanceSalvageApproaching,
+  holdSalvageWorkPoint,
 } from './npc-local-salvage-helpers';
 
 function assigned(npc: SectorNpcState, options: NpcLocalSalvageOptions): boolean {
@@ -88,6 +95,8 @@ class LocalSalvageService implements NpcLocalSalvageService {
       const npc = this.byId.get(saved.npcId);
       if (!npc || !assigned(npc, options) || npc.shipId !== saved.shipId) continue;
       const ship = structuredClone(saved);
+      if (!validWorkerApproachRecovery(ship.workRecovery))
+        throw new Error('Invalid saved worker approach recovery');
       ensurePhysicalShipVelocity(ship);
       if (
         ship.targetWreckId &&
@@ -106,6 +115,7 @@ class LocalSalvageService implements NpcLocalSalvageService {
     ship.phase = 'exiting';
     delete ship.routeState;
     ship.targetWreckId = null;
+    delete ship.workRecovery;
     ship.salvageActive = false;
     ship.scanProgress = 0;
     ship.exitPoint = seededLocalGate(
@@ -160,6 +170,7 @@ class LocalSalvageService implements NpcLocalSalvageService {
         .filter((candidate) => candidate.npcId !== ship.npcId && candidate.targetWreckId)
         .map((candidate) => candidate.targetWreckId as string)
     );
+    for (const id of rejectedWorkerTargets(ship)) occupied.add(id);
     for (const wreck of this.options.field.wrecks) {
       if (this.options.canWorkWreck && !this.options.canWorkWreck(npc, wreck)) {
         occupied.add(wreck.id);
@@ -172,6 +183,7 @@ class LocalSalvageService implements NpcLocalSalvageService {
     }
     ship.targetWreckId = wreck.id;
     delete ship.routeState;
+    endTrafficLeg(ship);
     ship.phase = 'approaching';
     ship.salvageActive = false;
     ship.scanProgress = 0;
@@ -298,36 +310,6 @@ class LocalSalvageService implements NpcLocalSalvageService {
         }),
       this.options.field
     );
-  private advanceApproaching = (
-    ship: LocalNpcSalvagerState,
-    npc: SectorNpcState,
-    dt: number
-  ): void => {
-    const wreck = this.options.field.wrecks.find((entry) => entry.id === ship.targetWreckId);
-    if (!wreck || (wreckRemaining(wreck) <= 0 && wreck.componentStatus !== 'available')) {
-      this.assignTarget(ship, npc);
-      return;
-    }
-    if (
-      moveFieldShip(
-        ship,
-        workPoint(npc.id, wreck),
-        localNpcCruiseSpeed(npc, FLIGHT_SPEED),
-        dt,
-        [
-          ...solidFieldRockObstacles(salvageDroneObstacleAsteroids(this.options.field)),
-          ...(this.options.getTrafficObstacles?.(npc.id) ?? []),
-        ],
-        65,
-        localNpcFlightPerformance(npc, FLIGHT_SPEED),
-        shipFlightBounds(this.options.field.width, this.options.field.height)
-      )
-    ) {
-      ship.phase = 'scanning';
-      ship.scanProgress = 0;
-    }
-    return;
-  };
   private advanceScanning = (
     ship: LocalNpcSalvagerState,
     npc: SectorNpcState,
@@ -338,8 +320,12 @@ class LocalSalvageService implements NpcLocalSalvageService {
       this.beginExit(ship);
       return;
     }
-    this.holdAtWorkPoint(ship, npc, wreck, dt);
-    if (!salvageWorkInRange(ship.position, wreck)) return;
+    holdSalvageWorkPoint(this.options, ship, npc, wreck, dt);
+    if (!salvageWorkInRange(ship.position, wreck)) {
+      const point = workPoint(npc.id, wreck);
+      recoverSalvageApproach(this.options, ship, npc, wreck, dt, point, this.assignTarget);
+      return;
+    }
     if (!advanceWorkerScan(ship, dt, INSPECTION_SECONDS)) return;
     wreck.inspected = true;
     wreck.scanLevel = 'analyzed';
@@ -364,9 +350,14 @@ class LocalSalvageService implements NpcLocalSalvageService {
       this.beginExit(ship);
       return;
     }
-    this.holdAtWorkPoint(ship, npc, wreck, dt);
+    holdSalvageWorkPoint(this.options, ship, npc, wreck, dt);
     ship.salvageActive = salvageWorkInRange(ship.position, wreck);
-    if (!ship.salvageActive) return;
+    if (!ship.salvageActive) {
+      const point = workPoint(npc.id, wreck);
+      recoverSalvageApproach(this.options, ship, npc, wreck, dt, point, this.assignTarget);
+      return;
+    }
+    resetWorkerApproach(ship);
     ship.workAccumulator += dt;
     if (ship.workAccumulator < 0) return;
     const cycleSeconds = salvageWorkerCycleSeconds(npc);
@@ -375,23 +366,6 @@ class LocalSalvageService implements NpcLocalSalvageService {
       this.recover(ship, npc, wreck);
     }
     return;
-  };
-  private holdAtWorkPoint = (
-    ship: LocalNpcSalvagerState,
-    npc: SectorNpcState,
-    wreck: SalvageWreck,
-    dt: number
-  ): void => {
-    const performance = localNpcFlightPerformance(npc, FLIGHT_SPEED);
-    advanceSalvageWorkStationKeeping(
-      ship,
-      workPoint(npc.id, wreck),
-      wreck.position,
-      dt,
-      performance,
-      shipFlightBounds(this.options.field.width, this.options.field.height),
-      wreck.driftVelocity
-    );
   };
   tick = (deltaSeconds: number, combatantId?: string, skipPlayer = false): void => {
     const dt = workerStepSeconds(deltaSeconds);
@@ -451,8 +425,16 @@ class LocalSalvageService implements NpcLocalSalvageService {
       if (!this.assignTarget(ship, npc)) return false;
     }
 
+    const target = this.options.field.wrecks.find((wreck) => wreck.id === ship.targetWreckId);
+    if (
+      target?.driftVelocity &&
+      ship.phase !== 'exiting' &&
+      Math.hypot(target.driftVelocity.x, target.driftVelocity.y) > WORK_TARGET_DRIFT_SPEED
+    ) {
+      stabilizeSalvageWorkTarget(this.options.field, ship, target.id, npcWorkTractor(npc), dt);
+    }
     if (ship.phase === 'approaching') {
-      this.advanceApproaching(ship, npc, dt);
+      advanceSalvageApproaching(this.options, ship, npc, dt, this.assignTarget);
       return false;
     }
 

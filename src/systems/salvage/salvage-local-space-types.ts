@@ -8,6 +8,7 @@ import type {
 import type { EconomyResourceId } from '../../core/economy-types';
 import type { WorldPoint } from '../../core/world-types';
 import type { ShipFlightPerformance } from '../../core/ship-flight-physics';
+import type { WorkTractorSetup } from '../local-space/work-target-stabilization';
 import type { LocalSpaceSystemsOptions } from '../local-space/local-space-ship-systems';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { ShipSalvageSetup } from '../ships/ship-salvage-capability';
@@ -42,6 +43,7 @@ export interface SalvageLocalSpaceService {
 export interface SalvageRuntimeOptions {
   readonly field: SalvageLocalSpaceSnapshot['field'];
   readonly setup: ShipSalvageSetup;
+  readonly workTractor?: WorkTractorSetup;
   readonly crewSkill: number;
   readonly collect: SalvageResourceCollector;
   readonly onWreckEventResolved?: (

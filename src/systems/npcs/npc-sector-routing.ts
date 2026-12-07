@@ -26,6 +26,30 @@ export function routeFuel(npc: SectorNpcState, route: RoutePlan): number {
   return Math.max(MIN_ROUTE_FUEL, fuelForDistance(route.distance, npc.fuelUse));
 }
 
+/** Assign a physical leg only after its fuel and budget checks have succeeded. */
+export function assignNpcTravel(
+  npc: SectorNpcState,
+  route: RoutePlan,
+  targetLocationId: string,
+  finalTargetId: string,
+  refuelStops: readonly string[],
+  reason: string
+): boolean {
+  npc.travel = {
+    finalTargetId,
+    targetLocationId,
+    routePoints: route.points,
+    routeDistance: route.distance,
+    distanceTravelled: 0,
+    fuelRequired: routeFuel(npc, route),
+    profile: route.profile,
+    refuelStops,
+  };
+  npc.activityId = 'travel';
+  npc.activity = reason;
+  return true;
+}
+
 /** NPC captains weigh nearby real piracy against patrol cover using their own risk preference. */
 export function npcRouteThreats(
   self: SectorNpcState,

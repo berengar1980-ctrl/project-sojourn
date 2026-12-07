@@ -216,3 +216,115 @@ assert.equal(resumedDeparture, 1);
 assert.equal(restoredLoaded.ships.length, 0);
 assert.equal(loadedMiner.cargo.ferrite, 20);
 console.log('PASS full miner reentry completes physical departure without new extraction');
+
+// The former work point has become blocked by a barren neighboring asteroid.
+const recoveryNpc = {
+  ...miner,
+  id: 'miner-recovery',
+  cargo: {},
+  autonomy: { ...miner.autonomy, phase: 'working' },
+};
+const oreRock = structuredClone(asteroid);
+oreRock.position = { x: 500, y: 400 };
+oreRock.deposits[0].oreRemaining = 100;
+const blocker = {
+  ...structuredClone(oreRock),
+  id: 'empty-blocker',
+  position: { x: 583, y: 400 },
+  deposits: [],
+};
+const recoveryService = localMining.createNpcLocalMiningService({
+  locationId: 'test-field',
+  width: 1000,
+  height: 800,
+  miners: [recoveryNpc],
+  getAsteroids: () => [oreRock, blocker],
+  mine: () => 0,
+  depart: () => true,
+});
+const recovering = recoveryService.ships[0];
+recovering.position = { x: 250, y: 400 };
+recovering.velocity = { x: 0, y: 0 };
+recovering.phase = 'approaching';
+recovering.targetAsteroidId = oreRock.id;
+recovering.routeState = {
+  target: { ...blocker.position },
+  points: [recovering.position, blocker.position],
+  index: 1,
+};
+recovering.trafficProgress = {
+  id: recoveryNpc.id,
+  priority: 1,
+  fixed: false,
+  waiting: 9,
+  sampleSeconds: 0,
+  sampleDistance: 333,
+  escapeBlockedSeconds: 0,
+};
+recoveryService.tick(0.0625);
+assert.equal(recovering.targetAsteroidId, oreRock.id);
+assert(recovering.routeState, 'recovery must plan a reachable alternative berth');
+assert(
+  Math.hypot(
+    recovering.routeState.target.x - blocker.position.x,
+    recovering.routeState.target.y - blocker.position.y
+  ) >=
+    blocker.radius + 65,
+  'the alternate berth clears the empty neighboring asteroid'
+);
+
+const { recoverWorkerApproach, rejectedWorkerTargets, validWorkerApproachRecovery } =
+  loadStandaloneTypeScriptModule(root, 'src/systems/npcs/npc-worker-primitives.ts');
+const workOwner = {};
+let retries = 0;
+let switches = 0;
+for (let seconds = 0; seconds < 60; seconds++) {
+  recoverWorkerApproach(
+    workOwner,
+    'fast-rock',
+    1,
+    1,
+    false,
+    () => {
+      retries++;
+      return true;
+    },
+    () => {
+      switches++;
+    }
+  );
+}
+assert.equal(retries, 1, 'a moving target with no work progress gets one alternate approach');
+assert.equal(switches, 1, 'a failed moving target is released even without traffic waiting');
+assert.deepEqual(rejectedWorkerTargets(workOwner), ['fast-rock']);
+assert(validWorkerApproachRecovery(JSON.parse(JSON.stringify(workOwner.workRecovery))));
+assert(!validWorkerApproachRecovery({ ...workOwner.workRecovery, elapsed: -1 }));
+console.log('PASS shared worker recovery rejects persistent moving targets');
+
+const { stabilizeWorkTarget, WORK_TARGET_DRIFT_SPEED } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/work-target-stabilization.ts'
+);
+const fastRock = structuredClone(oreRock);
+fastRock.physics.velocity = { x: 48, y: 0 };
+fastRock.position = { x: 200, y: 100 };
+const tug = { position: { x: 100, y: 100 }, velocity: { x: 0, y: 0 } };
+const tractor = { range: 340, shipMass: 1000 };
+const initialMomentum = fastRock.physics.mass * 48;
+assert(!stabilizeWorkTarget(tug, fastRock, undefined, 0.05, []));
+assert(!stabilizeWorkTarget(tug, fastRock, { ...tractor, range: 50 }, 0.05, []));
+const obstruction = { ...fastRock, id: 'beam-blocker', position: { x: 150, y: 100 } };
+assert(!stabilizeWorkTarget(tug, fastRock, tractor, 0.05, [obstruction]));
+for (let step = 0; step < 300; step++) {
+  stabilizeWorkTarget(tug, fastRock, tractor, 0.05, [fastRock]);
+}
+assert(Math.abs(fastRock.physics.velocity.x - WORK_TARGET_DRIFT_SPEED) < 1e-8);
+assert(
+  Math.abs(
+    fastRock.physics.mass * fastRock.physics.velocity.x +
+      tractor.shipMass * tug.velocity.x -
+      initialMomentum
+  ) < 1e-7
+);
+assert(!stabilizeWorkTarget(tug, fastRock, tractor, 0.05, [fastRock]));
+console.log('PASS work tractor respects range, obstruction, drift floor and momentum');
