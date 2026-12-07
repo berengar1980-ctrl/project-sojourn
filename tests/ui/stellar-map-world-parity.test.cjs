@@ -16,7 +16,11 @@ function transpile(file) {
 // Load the real world definitions, not a second list of demo bodies.
 require.extensions['.ts'] = (module, filename) => module._compile(transpile(filename), filename);
 const { narrowsSector } = require('../../src/data/maps/narrows-sector.ts');
-const { MapCamera } = require('../../src/ui/map/map-camera.ts');
+const {
+  MapCamera,
+  STANDARD_MAP_MAX_ZOOM,
+  STELLAR_MAP_MAX_ZOOM,
+} = require('../../src/ui/map/map-camera.ts');
 const scale = require('../../src/ui/map/map-visual-scale.ts');
 const { projectPlanetRing } = require('../../src/ui/map/planet-ring-renderer.ts');
 
@@ -141,6 +145,15 @@ for (const [index, body] of stellar.entries()) {
 render('stellar-3d', Math.PI / 3, Math.PI / 4);
 camera.zoomAt(3, { x: width / 2, y: height / 2 }, width, height);
 render('stellar-3d', -0.8, Math.PI / 3);
+camera.setCloseZoomEnabled(true);
+camera.focus(narrowsSector.star.position);
+render('stellar-3d', 0.6, 0.4);
+const closeMultiplier = STELLAR_MAP_MAX_ZOOM / STANDARD_MAP_MAX_ZOOM;
+for (const location of locations) {
+  const overviewRadius = scale.mapLocationVisualRadius(location, STANDARD_MAP_MAX_ZOOM);
+  const closeRadius = scale.mapLocationVisualRadius(location, STELLAR_MAP_MAX_ZOOM);
+  assert.ok(Math.abs(closeRadius / overviewRadius - closeMultiplier) < 1e-8);
+}
 assert.equal(JSON.stringify(narrowsSector), worldBefore);
 
 // Rotation must preserve the true radius of a ring, including its depth component.
