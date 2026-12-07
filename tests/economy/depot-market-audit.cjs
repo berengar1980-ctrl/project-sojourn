@@ -154,12 +154,7 @@ function initialDepotRows() {
   );
 }
 
-function createDepotMarketAudit(logistics, physical, markets, resources, ships) {
-  assert(logistics, 'depot logistics must be enabled in the horizon audit');
-  const depots = initialDepotRows();
-  const deliveriesByRole = {};
-  const pickupsByShip = {};
-  const depotSales = {};
+function observeWorkerDecisions(logistics) {
   const workerDecisions = {};
   logistics.observeWorkerDecisions?.((decision) => {
     const role = (workerDecisions[decision.role] ??= {});
@@ -168,6 +163,16 @@ function createDepotMarketAudit(logistics, physical, markets, resources, ships) 
     row.marketScoreSum += decision.marketScore;
     row.depotScoreSum += decision.depotScore;
   });
+  return workerDecisions;
+}
+
+function createDepotMarketAudit(logistics, physical, markets, resources, ships) {
+  assert(logistics, 'depot logistics must be enabled in the horizon audit');
+  const depots = initialDepotRows();
+  const deliveriesByRole = {};
+  const pickupsByShip = {};
+  const depotSales = {};
+  const workerDecisions = observeWorkerDecisions(logistics);
   const salesByRole = {};
   const salesByMarket = {};
   const salesByResource = {};
