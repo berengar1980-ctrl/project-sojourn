@@ -82,7 +82,8 @@ export class ProceduralStationRenderer {
     this.context.imageSmoothingQuality = 'high';
     if (options.orientation && options.detailLevel === 'map') {
       const { point, radius, orientation } = options;
-      drawProjectedStationSprite(this.context, this.spriteCanvas, point, radius, extent, orientation);
+      const sprite = this.spriteCanvas;
+      drawProjectedStationSprite(this.context, sprite, point, radius, extent, orientation);
     } else {
       this.context.drawImage(
         this.spriteCanvas,
