@@ -458,7 +458,13 @@ export class StarMapRenderer {
     const starPoint = this.camera.worldToScreen(this.model.star.position, width, height);
     const light = { x: starPoint.x - point.x, y: starPoint.y - point.y };
     if (isLogisticsDepotId(location.id)) {
-      drawLogisticsDepotMarker(this.context, point, radius, this.displayMode === 'nav');
+      drawLogisticsDepotMarker(
+        this.context,
+        point,
+        radius,
+        this.displayMode === 'nav',
+        this.is3dMode() ? this.camera.getOrientation() : undefined
+      );
     } else if (this.displayMode === 'nav') this.navRenderer.drawLocation(location, point, radius);
     else if (location.kind === 'asteroid-field') {
       this.spaceBodies.drawAsteroidField(location.id, point.x, point.y, radius, light);
