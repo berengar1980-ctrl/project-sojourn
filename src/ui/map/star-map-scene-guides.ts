@@ -165,3 +165,21 @@ export function drawLocationLabel(
   context.fillText(location.name, x, y);
   context.restore();
 }
+
+export function starMapContentBounds(model: StarMapViewModel) {
+  const points = [
+    model.star.position,
+    ...model.locations.map((location) => location.position),
+  ];
+  const minX = Math.min(...points.map((point) => point.x));
+  const maxX = Math.max(...points.map((point) => point.x));
+  const minY = Math.min(...points.map((point) => point.y));
+  const maxY = Math.max(...points.map((point) => point.y));
+  const padding = 180;
+  return {
+    minX: minX - padding,
+    minY: minY - padding,
+    maxX: maxX + padding,
+    maxY: maxY + padding,
+  };
+}
