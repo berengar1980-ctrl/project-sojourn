@@ -224,6 +224,7 @@ export class StarMapRenderer {
           width,
           height,
           cameraCenter: this.camera.getCenter(),
+          ...(this.is3dMode() ? { orientation: this.camera.getOrientation() } : {}),
           cameraZoom: this.camera.getZoom(),
           timeSeconds,
         });
