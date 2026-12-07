@@ -81,6 +81,7 @@ export class StarMapRenderer {
   update(model: StarMapViewModel): void {
     if (model.worldId !== this.model.worldId) {
       this.camera = new MapCamera(model.width, model.height);
+      this.camera.setCloseZoomEnabled(this.is3dMode());
       if (this.is3dMode()) this.camera.setOrientation(this.orientation.yaw, this.orientation.tilt);
       this.orbitalProjection.reset();
       this.npcShips.resetOrbitVisuals();
@@ -114,6 +115,15 @@ export class StarMapRenderer {
     if (this.is3dMode()) this.camera.setOrientation(0, this.orientation.tilt);
     this.draw();
   }
+  focusSelection(): void {
+    const target =
+      this.model.npcShips.find((npc) => npc.isSelected) ??
+      this.model.locations.find((location) => location.isSelected) ??
+      this.model.playerShip;
+    this.camera.focus(target.position);
+    this.draw();
+  }
+
   toggleHardpointDebug(): void {
     this.shipRenderer.toggleHardpointDebug();
   }
@@ -128,6 +138,7 @@ export class StarMapRenderer {
       this.stellar = null;
       this.camera.setOrientation(0, 0);
     }
+    this.camera.setCloseZoomEnabled(mode === 'stellar-3d');
     this.displayMode = mode;
     this.draw();
     return mode;
