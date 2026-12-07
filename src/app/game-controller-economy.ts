@@ -1,5 +1,6 @@
 import { freightManagedNpc } from '../systems/operations/freight-contract-service';
 import { fieldSecurityDroneCount, isSecurityDrone } from '../core/security-drone';
+import { isLogisticsDepotId } from '../core/logistics-depot';
 import type { NpcEconomyServiceOptions } from '../systems/economy/npc-economy-types';
 import { BlockadeService } from '../systems/operations/blockade-service';
 import { WreckClaimRegistry } from '../systems/operations/wreck-claim-registry';
@@ -164,16 +165,21 @@ function createOperationsEconomy(
   return { patrol, blockades };
 }
 
+function securityDroneCountForLocation(location: (typeof narrowsSector.locations)[number]): number {
+  return isLogisticsDepotId(location.id) ? 2 : fieldSecurityDroneCount(location.dangerLevel);
+}
+
 export function registerSecurityDroneCombatants(npcStates: SectorNpcState[]): void {
   // Drones have normal sector NPC combatants so the existing two-ship AI
   // combat mode can be entered without creating a second combat engine.
   // The local drone service remains the authority for field sensor movement.
   const fields = narrowsSector.locations.filter(
-    (location) => location.activities.mine || location.activities.salvage
+    (location) =>
+      location.activities.mine || location.activities.salvage || isLogisticsDepotId(location.id)
   );
   const expected = fields.flatMap((field) => {
     const id = 'security-drone:' + field.id;
-    return Array.from({ length: fieldSecurityDroneCount(field.dangerLevel) }, (_, index) =>
+    return Array.from({ length: securityDroneCountForLocation(field) }, (_, index) =>
       index === 0 ? id : id + ':escort-' + (index + 1)
     );
   });
@@ -187,7 +193,7 @@ export function registerSecurityDroneCombatants(npcStates: SectorNpcState[]): vo
   if (!patrolTemplate) return;
   for (const location of fields) {
     const id = 'security-drone:' + location.id;
-    for (let index = 0; index < fieldSecurityDroneCount(location.dangerLevel); index++) {
+    for (let index = 0; index < securityDroneCountForLocation(location); index++) {
       const droneId = index === 0 ? id : id + ':escort-' + (index + 1);
       const existing = npcStates.find((npc) => npc.id === droneId);
       if (existing) {

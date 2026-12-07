@@ -2791,3 +2791,20 @@ Marktpreis nach zehn Prozent Abschlag mit dem Depotangebot und dem
 Reiseaufwand. Arbeitsgebietsranking berücksichtigt nahe Depots.
 Der Langzeitaudit protokolliert Entscheidungen und Zahlungssalden;
 die vollständige Langzeitabnahme steht aus.
+
+## Review-Log (2026-12-07): Freie Logistikfelder
+
+Die drei Logistikfelder verwenden ausschließlich die Depotstation als
+generierte Kulisse. Die übrigen fünf Duel-Presets bleiben unverändert.
+Der NPC-Anflug bevorzugt die nächstgelegene Stationsseite und bremst
+im Nahbereich ab. Keine Änderung der Handels- oder Konzessionsregeln.
+Regressionen prüfen die leeren Felder und physischen Depotbesuche mit
+einem echten Mining-Rumpf. Die visuelle Abnahme steht aus.
+
+## Review-Log (2026-12-07): Depot-Sicherheit
+
+Jedes der drei Depots erhält genau zwei vorhandene GC-87-Drohnen
+(Hauptdrohne und Eskorte). Registrierung, Patrouille, Kontakte,
+Kampferkennung und Ersatz folgen der vorhandenen Feldsicherheit.
+Andere Gebiete behalten ihre bisherige gefahrengesteuerte Drohnenzahl.
+Die gemeinsame Navigation bleibt unverändert.

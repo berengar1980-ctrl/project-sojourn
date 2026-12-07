@@ -2401,3 +2401,24 @@ Einlagerungskosten werden nicht rückwirkend umbewertet. Rollenpreise,
 Arbeitsgebietsbewertung und Audit-Telemetrie benötigen keine Save-Felder.
 Regressionen prüfen Teilentnahme, Sofortzahlung, Herkunftsbonus,
 Frachtverlust und Wiederherstellung älterer Checkpoints.
+
+### Logistikdepots – freie Felder und direkter Anflug
+
+Alle drei Depotfelder werden aus ihrem vorhandenen Seed ohne natürliche
+Asteroiden, Schrottkulisse oder zusätzliche Container aufgebaut. Die
+bestehenden Feld-IDs und Maße bleiben erhalten, ebenso Depotbestände,
+Konzessionen und die echte Kampfwrack-Autorität. Alte Kulissen werden
+nicht erneut generiert; die vorhandene Wreck-Registry restauriert nur
+noch vorhandene Kontakte. NPC-Anflugpunkte werden aus der aktuellen
+Position relativ zum Depot abgeleitet, ohne neue Save-Felder. Die
+bestehende Kollisionsphysik und der Transferzustand bleiben erhalten.
+
+### Logistikdepots – Sicherheitsdrohnen
+
+Die bestehende Drohnenregistrierung ergänzt je Depot eine Hauptdrohne
+und die vorhandene Eskorte mit Suffix escort-2. Die alten Gefahrengrenzen
+aller anderen Felder bleiben unverändert. Frischer Start und geladene
+Karrieren verwenden dieselbe idempotente Registrierung; keine neue
+Save-Version. Hauptdrohne, Eskorte, Kampf und Ersatz nutzen die bisherigen
+NPC- und lokalen Feld-Checkpoint-Owner. Es wird keine neue Bewegungs-
+oder Kampfinstanz eingeführt.
