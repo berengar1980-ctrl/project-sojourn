@@ -89,6 +89,7 @@ try {
   ];
   const events = [];
   const renderer = {
+    is3dMode: () => false,
     pickContacts: () => contacts,
     pan: (dx, dy) => events.push(['pan', dx, dy]),
     zoomAt: () => events.push(['zoom']),
@@ -103,7 +104,7 @@ try {
     onSelectLocation: (id) => selected.push('location:' + id),
   });
   const click = (x = 140, y = 150) => {
-    const event = { clientX: x, clientY: y, pointerId: 1 };
+    const event = { clientX: x, clientY: y, pointerId: 1, button: 0 };
     canvas.dispatch('pointerdown', event);
     canvas.dispatch('pointerup', event);
   };
@@ -142,9 +143,9 @@ try {
   assert.equal(picker.hidden, true, 'zoom dismisses stale overlap targets');
 
   click();
-  canvas.dispatch('pointerdown', { clientX: 120, clientY: 130, pointerId: 1 });
-  canvas.dispatch('pointermove', { clientX: 150, clientY: 155 });
-  canvas.dispatch('pointerup', { clientX: 150, clientY: 155 });
+  canvas.dispatch('pointerdown', { clientX: 120, clientY: 130, pointerId: 1, button: 0 });
+  canvas.dispatch('pointermove', { clientX: 150, clientY: 155, pointerId: 1 });
+  canvas.dispatch('pointerup', { clientX: 150, clientY: 155, pointerId: 1 });
   assert.equal(picker.hidden, true, 'panning does not reopen selection');
   assert(events.some(([name]) => name === 'pan'));
 
