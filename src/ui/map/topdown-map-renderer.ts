@@ -322,6 +322,8 @@ export class StarMapRenderer {
     const radius = 54 * mapSymbolScale(this.camera.getRelativeZoom()) * breathe;
     const drawn = this.stellar?.draw(this.context, {
       id: this.model.star.id,
+      viewportWidth: width,
+      viewportHeight: height,
       biome: 'star',
       center: point,
       radius,
@@ -456,7 +458,7 @@ export class StarMapRenderer {
         light,
       });
     } else if (location.kind === 'wreck') drawStarMapWreckMarker(this.context, point, radius);
-    else this.drawPlanet(location, point, radius, light);
+    else this.drawPlanet(location, point, radius, light, width, height);
     drawSectorEventMarker(this.context, location.id, point, radius, this.model.worldEvents);
     const cargoRating = this.cargoOverlay.get(location.id);
     if (cargoRating) drawCargoMarketMarker(this.context, point, radius, cargoRating);
@@ -530,13 +532,17 @@ export class StarMapRenderer {
     location: StarMapLocationView,
     point: WorldPoint,
     radius: number,
-    light: WorldPoint
+    light: WorldPoint,
+    width: number,
+    height: number
   ): void {
     if (location.ringStyle) {
       this.planetRings.drawBack(location.ringStyle, location.id, point, radius);
     }
     const drawn = this.stellar?.draw(this.context, {
       id: location.id,
+      viewportWidth: width,
+      viewportHeight: height,
       biome: location.planetBiome ?? 'temperate',
       center: point,
       radius,
