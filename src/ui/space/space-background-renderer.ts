@@ -31,6 +31,7 @@ export interface SpaceBackgroundView {
   readonly cameraCenter: WorldPoint;
   readonly cameraZoom: number;
   readonly timeSeconds: number;
+  readonly orientation?: { readonly yaw: number; readonly tilt: number };
 }
 
 function createRandom(seed: number): () => number {
@@ -47,6 +48,17 @@ function createRandom(seed: number): () => number {
 function wrap(value: number, extent: number): number {
   if (extent <= 0) return 0;
   return ((value % extent) + extent) % extent;
+}
+
+/** Preserve the existing parallax layers, projecting their camera offset in tilted views. */
+function parallaxOffset(view: SpaceBackgroundView, factor: number): WorldPoint {
+  const x = -view.cameraCenter.x * view.cameraZoom * factor;
+  const y = -view.cameraCenter.y * view.cameraZoom * factor;
+  if (!view.orientation) return { x, y };
+  const { yaw, tilt } = view.orientation;
+  const c = Math.cos(yaw);
+  const s = Math.sin(yaw);
+  return { x: x * c - y * s, y: (x * s + y * c) * Math.cos(tilt) };
 }
 
 export class SpaceBackgroundRenderer {
@@ -168,8 +180,7 @@ export class SpaceBackgroundRenderer {
   ): void {
     const spanX = view.width + 180;
     const spanY = view.height + 180;
-    const offsetX = -view.cameraCenter.x * view.cameraZoom * parallax;
-    const offsetY = -view.cameraCenter.y * view.cameraZoom * parallax;
+    const { x: offsetX, y: offsetY } = parallaxOffset(view, parallax);
 
     for (const star of stars) {
       const x = wrap(star.x * spanX + offsetX, spanX) - 90;
@@ -180,12 +191,11 @@ export class SpaceBackgroundRenderer {
   }
 
   private drawMilkyWay(view: SpaceBackgroundView): void {
-    const offsetX = -view.cameraCenter.x * view.cameraZoom * 0.09;
-    const offsetY = -view.cameraCenter.y * view.cameraZoom * 0.09;
+    const { x: offsetX, y: offsetY } = parallaxOffset(view, 0.09);
 
     this.context.save();
     this.context.translate(view.width * 0.54 + offsetX, view.height * 0.5 + offsetY);
-    this.context.rotate(-0.32);
+    this.context.rotate(-0.32 + (view.orientation?.yaw ?? 0));
 
     const bandWidth = Math.max(view.width, view.height) * 1.9;
     const bandHeight = Math.max(220, view.height * 0.42);
@@ -204,8 +214,7 @@ export class SpaceBackgroundRenderer {
 
   private drawNebulae(view: SpaceBackgroundView): void {
     const parallax = 0.24;
-    const offsetX = -view.cameraCenter.x * view.cameraZoom * parallax;
-    const offsetY = -view.cameraCenter.y * view.cameraZoom * parallax;
+    const { x: offsetX, y: offsetY } = parallaxOffset(view, parallax);
     const spanX = view.width + 700;
     const spanY = view.height + 560;
 
