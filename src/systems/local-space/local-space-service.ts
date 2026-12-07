@@ -296,14 +296,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
       );
     }
     const asteroid = this.findAsteroid(this.activeTargetId());
-    let stabilizing = false;
-    if (asteroid && this.miningPhase !== 'idle' && !combatOwnsBodies) {
-      const ship = this.instance.ship;
-      const tractor = this.options.workTractor;
-      const extra = this.options.additionalObstacles?.() ?? [];
-      const obstacles = [...this.instance.asteroids, ...extra];
-      stabilizing = stabilizeWorkTarget(ship, asteroid, tractor, clamped, obstacles);
-    }
+    const stabilizing = this.stabilizeActiveTarget(asteroid, clamped, combatOwnsBodies);
     if (!asteroid && this.miningPhase !== 'idle') {
       this.finishMining();
     } else if (this.miningPhase === 'idle' && this.navigationTarget) {
@@ -350,6 +343,19 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.miningResources.advanceChunks(this.instance.ship, clamped);
     return this.getSnapshot();
   }
+  private stabilizeActiveTarget(
+    asteroid: LocalAsteroid | null,
+    seconds: number,
+    combatOwnsBodies?: boolean
+  ): boolean {
+    if (!asteroid || this.miningPhase === 'idle' || combatOwnsBodies) return false;
+    const ship = this.instance.ship;
+    const tractor = this.options.workTractor;
+    const extra = this.options.additionalObstacles?.() ?? [];
+    const obstacles = [...this.instance.asteroids, ...extra];
+    return stabilizeWorkTarget(ship, asteroid, tractor, seconds, obstacles);
+  }
+
   private prepareApproach(route: readonly WorldPoint[]): void {
     this.finishManualNavigation();
     this.miningAccumulator = 0;
