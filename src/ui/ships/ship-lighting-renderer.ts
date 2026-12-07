@@ -1,3 +1,9 @@
+import {
+  shipBucketDirection,
+  shipLightBucket,
+  type ShipLightingCache,
+} from './ship-lighting-cache';
+
 export interface ShipLightVector {
   readonly x: number;
   readonly y: number;
@@ -13,6 +19,7 @@ interface LitShipDrawOptions {
   readonly offsetY: number;
   readonly directionalStrength?: number;
   readonly hullDepth?: number;
+  readonly cache?: ShipLightingCache | undefined;
 }
 
 function normalize(light: ShipLightVector): ShipLightVector {
@@ -44,36 +51,63 @@ export class ShipLightingRenderer {
     const renderScale = Math.max(1, Math.hypot(transform.a, transform.b));
     const pixelWidth = Math.max(1, Math.ceil(options.width * renderScale));
     const pixelHeight = Math.max(1, Math.ceil(options.height * renderScale));
-    this.resize(pixelWidth, pixelHeight);
-
-    const offscreen = this.context;
-    offscreen.clearRect(0, 0, pixelWidth, pixelHeight);
-    offscreen.globalCompositeOperation = 'source-over';
-    offscreen.imageSmoothingEnabled = true;
-    offscreen.imageSmoothingQuality = 'high';
-    offscreen.drawImage(options.image, 0, 0, pixelWidth, pixelHeight);
-
-    const worldLight = normalize(options.light);
-    const localLight = toShipLocal(worldLight, options.angle);
-    this.applyDirectionalLight(
-      pixelWidth,
-      pixelHeight,
-      localLight,
-      options.directionalStrength ?? 1
-    );
+    const raster = this.litRaster(options, pixelWidth, pixelHeight);
 
     context.save();
     context.globalAlpha = 0.97;
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    this.drawHullDepth(context, options);
+    this.drawHullDepth(context, options, raster);
     context.filter = 'none';
-    context.drawImage(this.canvas, options.offsetX, options.offsetY, options.width, options.height);
+    context.drawImage(raster, options.offsetX, options.offsetY, options.width, options.height);
     context.restore();
   }
 
+  private litRaster(
+    options: LitShipDrawOptions,
+    pixelWidth: number,
+    pixelHeight: number
+  ): HTMLCanvasElement {
+    const worldLight = normalize(options.light);
+    const localLight = toShipLocal(worldLight, options.angle);
+    const strength = options.directionalStrength ?? 1;
+    const cache = options.cache;
+    if (!cache) {
+      this.paintRaster(options.image, pixelWidth, pixelHeight, localLight, strength);
+      return this.canvas;
+    }
+    const bucket = shipLightBucket(localLight.x, localLight.y);
+    const source = options.image.currentSrc || options.image.src;
+    const key = [source, pixelWidth, pixelHeight, bucket, strength].join(':');
+    const cached = cache.get(key);
+    if (cached) return cached;
+    this.paintRaster(options.image, pixelWidth, pixelHeight, shipBucketDirection(bucket), strength);
+    return cache.store(key, this.canvas);
+  }
+
+  private paintRaster(
+    image: HTMLImageElement,
+    pixelWidth: number,
+    pixelHeight: number,
+    localLight: ShipLightVector,
+    strength: number
+  ): void {
+    this.resize(pixelWidth, pixelHeight);
+    const offscreen = this.context;
+    offscreen.clearRect(0, 0, pixelWidth, pixelHeight);
+    offscreen.globalCompositeOperation = 'source-over';
+    offscreen.imageSmoothingEnabled = true;
+    offscreen.imageSmoothingQuality = 'high';
+    offscreen.drawImage(image, 0, 0, pixelWidth, pixelHeight);
+    this.applyDirectionalLight(pixelWidth, pixelHeight, localLight, strength);
+  }
+
   /** A thin silhouette extrusion, with the original sprite and hardpoint plane fixed. */
-  private drawHullDepth(context: CanvasRenderingContext2D, options: LitShipDrawOptions): void {
+  private drawHullDepth(
+    context: CanvasRenderingContext2D,
+    options: LitShipDrawOptions,
+    raster = this.canvas
+  ): void {
     const depth = options.hullDepth ?? 0;
     if (depth < 0.5) return;
     const dx = Math.sin(options.angle) * depth;
@@ -84,7 +118,7 @@ export class ShipLightingRenderer {
     for (let layer = layers; layer > 0; layer -= 1) {
       const fraction = layer / layers;
       context.drawImage(
-        this.canvas,
+        raster,
         options.offsetX + dx * fraction,
         options.offsetY + dy * fraction,
         options.width,

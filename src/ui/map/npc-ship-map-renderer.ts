@@ -2,6 +2,7 @@ import type { StarMapViewModel } from '../../features/star-map/star-map-view-mod
 import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
+import type { ShipLightingCache } from '../ships/ship-lighting-cache';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { MapCamera } from './map-camera';
@@ -45,7 +46,8 @@ export class NpcShipMapRenderer {
     labelsVisible: boolean,
     navMode = false,
     orbitalAngles: ReadonlyMap<string, number> = new Map(),
-    tilt = 0
+    tilt = 0,
+    lightingCache?: ShipLightingCache
   ): NpcShipMapHitArea[] {
     const hits: NpcShipMapHitArea[] = [];
     const zoom = camera.getRelativeZoom();
@@ -102,7 +104,8 @@ export class NpcShipMapRenderer {
           starPoint,
           npc.headingRadians,
           npc.isTravelling,
-          timeSeconds
+          timeSeconds,
+          lightingCache
         );
         if (npc.pirateMark) drawPirateInsignia(this.context, npc.pirateMark, geometry);
         this.drawContactRing(model, npc.id, point.x, point.y, widthPx, geometry.height);
@@ -242,7 +245,8 @@ export class NpcShipMapRenderer {
     starPoint: { readonly x: number; readonly y: number },
     headingRadians: number,
     isTravelling: boolean,
-    timeSeconds: number
+    timeSeconds: number,
+    lightingCache?: ShipLightingCache
   ): void {
     const npc = model.npcShips.find((candidate) => candidate.id === npcId);
     if (!npc) return;
@@ -284,6 +288,7 @@ export class NpcShipMapRenderer {
         offsetX: offset.x,
         offsetY: offset.y,
         hullDepth: geometry.hullDepth ?? 0,
+        cache: lightingCache,
       });
     } else {
       this.context.fillStyle =

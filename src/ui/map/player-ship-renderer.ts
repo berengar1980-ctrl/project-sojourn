@@ -12,6 +12,7 @@ import {
   longitudinalManeuverDemand,
   type ManeuverDemand,
 } from '../../systems/ships/ship-maneuver-thrusters';
+import type { ShipLightingCache } from '../ships/ship-lighting-cache';
 import { ShipLightingRenderer, type ShipLightVector } from '../ships/ship-lighting-renderer';
 import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { ScreenPoint } from './map-camera';
@@ -55,7 +56,8 @@ export class PlayerShipRenderer {
     timeSeconds: number,
     light: ShipLightVector,
     projectHeading: (heading: number) => number = (heading) => heading,
-    tilt = 0
+    tilt = 0,
+    lightingCache?: ShipLightingCache
   ): void {
     this.ensureImage(ship.spriteUrl);
 
@@ -120,6 +122,7 @@ export class PlayerShipRenderer {
         offsetX: offset.x,
         offsetY: offset.y,
         hullDepth: geometry.hullDepth ?? 0,
+        cache: lightingCache,
       });
     } else {
       this.drawFallback(context, geometry.width, geometry.height);

@@ -112,10 +112,10 @@ export class StarMapRenderer {
     resizeMapCanvasBackingStore(this.canvas, this.context, rect.width, rect.height, ratio);
     if (rect.width >= 200 && rect.height >= 200) {
       if (!this.hasFitted) {
-        this.camera.fit(rect.width, rect.height, this.contentBounds());
+        this.camera.fit(rect.width, rect.height, starMapContentBounds(this.model));
         this.hasFitted = true;
       } else {
-        this.camera.updateViewport(rect.width, rect.height, this.contentBounds());
+        this.camera.updateViewport(rect.width, rect.height, starMapContentBounds(this.model));
       }
     }
     this.draw();
@@ -123,7 +123,7 @@ export class StarMapRenderer {
 
   resetCamera(): void {
     const rect = this.canvas.getBoundingClientRect();
-    this.camera.fit(rect.width, rect.height, this.contentBounds());
+    this.camera.fit(rect.width, rect.height, starMapContentBounds(this.model));
     this.orientation = { yaw: 0, tilt: Math.PI / 6 };
     if (this.is3dMode()) this.camera.setOrientation(0, this.orientation.tilt);
     this.draw();
@@ -308,16 +308,14 @@ export class StarMapRenderer {
           this.labelsVisible,
           this.displayMode === 'nav',
           orbitalAngles,
-          this.camera.getOrientation().tilt
+          this.camera.getOrientation().tilt,
+          this.stellar?.shipLighting
         )
         .map((hit) => ({ ...hit, kind: 'npc' as const }))
     );
     this.stellar?.countVisibleShips(npcHits, width, height);
     this.hitAreas = [...npcHits, ...locationHits];
     this.drawPlayerShip(width, height, playerPoint);
-  }
-  private contentBounds() {
-    return starMapContentBounds(this.model);
   }
   private drawPlayerShip(width: number, height: number, point: ScreenPoint): void {
     if (this.displayMode === 'nav') {
@@ -338,7 +336,8 @@ export class StarMapRenderer {
       performance.now() / 1000,
       { x: starPoint.x - point.x, y: starPoint.y - point.y },
       (heading) => this.camera.screenHeading(heading),
-      this.camera.getOrientation().tilt
+      this.camera.getOrientation().tilt,
+      this.stellar?.shipLighting
     );
   }
   private drawStar(width: number, height: number): void {
