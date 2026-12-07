@@ -29,7 +29,7 @@ export class StellarFrameLoop {
         this.lastFrame = now;
         const start = performance.now();
         render();
-        this.budget.record(start, performance.now() - start);
+        this.budget.record(start, performance.now() - start, stats().gpuMs);
         if (now - this.lastHud >= 500) {
           this.lastHud = now;
           this.updateHud(stats());
@@ -76,7 +76,7 @@ export class StellarFrameLoop {
     const gpu = stats.gpuMs === null ? 'n/a' : stats.gpuMs.toFixed(1) + ' ms';
     this.readout.textContent =
       `${this.budget.framesPerSecond.toFixed(0)} FPS · CPU ${this.budget.frameMs.toFixed(1)} ms\n` +
-      `GPU Himmelskörper: ${gpu} · Auflösung ${this.budget.resolutionScale.toFixed(2)}×\n` +
+      `GPU letzte Charge: ${gpu} · Auflösung ${this.budget.resolutionScale.toFixed(2)}×\n` +
       `Objekte ${stats.locations} · Himmelskörper ${stats.visible} · neu ${stats.rendered}\n` +
       `Atlas-Transfers ${stats.copies}`;
   }
