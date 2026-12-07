@@ -108,7 +108,9 @@ export function recoverSalvageApproach(
   point: WorldPoint,
   assignTarget: (ship: LocalNpcSalvagerState, npc: SectorNpcState) => boolean
 ): boolean {
-  const error = Math.abs(distance(ship.position, wreck.position) - wreck.radius - APPROACH_DISTANCE);
+  const error = Math.abs(
+    distance(ship.position, wreck.position) - wreck.radius - APPROACH_DISTANCE
+  );
   return recoverWorkerApproach(
     ship,
     wreck.id,
