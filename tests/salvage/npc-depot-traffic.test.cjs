@@ -13,6 +13,8 @@ const { createLogisticsDepotField } = load('src/systems/salvage/logistics-depot-
 const { createNpcLocalSalvageService } = load('src/systems/npcs/npc-local-salvage-service.ts');
 const { createNpcDepotLogistics } = load('src/systems/economy/npc-depot-logistics.ts');
 const { depotStockSource } = load('src/systems/economy/logistics-depot-transactions.ts');
+const { depotApproachPoint } = load('src/systems/npcs/npc-local-depot-worker.ts');
+const { createSectorNpcEconomyStates } = load('src/data/economy/sector-npc-economy.ts');
 
 const alpha = LOGISTICS_DEPOT_IDS[0];
 const source = depotStockSource(alpha);
@@ -58,7 +60,19 @@ function visitor(id, role) {
   };
 }
 
-const worker = visitor('delivery', 'salvager');
+const worker = visitor('delivery', 'miner');
+const miner = createSectorNpcEconomyStates().find((npc) => npc.job === 'miner');
+assert(miner);
+worker.shipId = miner.shipId;
+worker.hullHp = miner.hullHp;
+worker.hullMaxHp = miner.hullMaxHp;
+for (const direction of [-1, 1]) {
+  const start = { x: depot.position.x + direction * 800, y: depot.position.y };
+  assert.deepEqual(depotApproachPoint(start, depot), {
+    x: depot.position.x + direction * (depot.radius + 105),
+    y: depot.position.y,
+  });
+}
 worker.cargo.ore = 20;
 const freighters = Array.from({ length: 11 }, (_, i) => visitor('freighter-' + i, 'freighter'));
 for (const npc of freighters) npc.locationId = 'market';

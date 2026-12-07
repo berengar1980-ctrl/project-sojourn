@@ -43,15 +43,11 @@ for (const depot of depots) {
       radiusY: contact.radius * DEPOT_SHIELD_MINOR_RATIO,
     });
     assert(station.stationKeeping);
-    if (seed % 5 === 0) assert.equal(bodies.length, 1);
-    if (seed % 5 === 1 || seed % 5 === 2) {
-      assert(field.nativeAsteroids?.length);
-      for (const rock of field.nativeAsteroids) {
-        assert.equal(rock.deposits.length, 0);
-        assert(bodies.includes(rock));
-      }
-    }
-    if (seed % 5 >= 3) assert(field.wrecks.length > 1 || field.debris?.length);
+    assert.equal(bodies.length, 1, 'only the depot is a generated physics body');
+    assert.equal(field.wrecks.length, 1);
+    assert.equal(field.nativeAsteroids?.length ?? 0, 0);
+    assert.equal(field.debris?.length ?? 0, 0);
+    assert.equal(field.sections?.length ?? 0, 0);
   }
 }
 const field = createLogisticsDepotField(depots[0], 25);
@@ -111,4 +107,4 @@ assert(ship.position.x > 1229, 'ship must separate from the station shield');
 assert(velocity.x > 0, 'ship must bounce away from the station shield');
 assert(impacts[0].mass <= 500, 'massive depot must use the reduced collision mass for damage');
 assert(!isLogisticsDepotId('morrow-depot'));
-console.log('PASS logistics depot locations, deterministic native fields and solid contacts');
+console.log('PASS logistics depot locations, deterministic empty fields and solid contacts');

@@ -2779,3 +2779,20 @@ bei einer Bewerbung beziehungsweise einer aktiven Konzession pro Spieler.
 Nach der letzten Entnahme und Abrechnung ist eine erneute Bewerbung nötig.
 NPCs prüfen vor dem Abflug weiterhin den tatsächlichen Depotbestand.
 Keine neuen Save-Felder; die bestehenden Kapazitätsgrenzen bleiben erhalten.
+
+## Review-Log (2026-12-07): Freie Logistikfelder
+
+Die drei Logistikfelder verwenden ausschließlich die Depotstation als
+generierte Kulisse. Die übrigen fünf Duel-Presets bleiben unverändert.
+Der NPC-Anflug bevorzugt die nächstgelegene Stationsseite und bremst
+im Nahbereich ab. Keine Änderung der Handels- oder Konzessionsregeln.
+Regressionen prüfen die leeren Felder und physischen Depotbesuche mit
+einem echten Mining-Rumpf. Die visuelle Abnahme steht aus.
+
+## Review-Log (2026-12-07): Depot-Sicherheit
+
+Jedes der drei Depots erhält genau zwei vorhandene GC-87-Drohnen
+(Hauptdrohne und Eskorte). Registrierung, Patrouille, Kontakte,
+Kampferkennung und Ersatz folgen der vorhandenen Feldsicherheit.
+Andere Gebiete behalten ihre bisherige gefahrengesteuerte Drohnenzahl.
+Die gemeinsame Navigation bleibt unverändert.
