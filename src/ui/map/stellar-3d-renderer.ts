@@ -1,5 +1,6 @@
 import type { PlanetBiome, WorldPoint } from '../../core/world-types';
 import { mapBackgroundSeed } from './map-visual-scale';
+import { packStellarTiles, StellarRenderBudget, type StellarTile } from './stellar-render-budget';
 import { stellarFragmentShader, stellarVertexShader } from './stellar-3d-shaders';
 
 const bodyKinds: Readonly<Record<PlanetBiome, number>> = {
@@ -12,13 +13,14 @@ const bodyKinds: Readonly<Record<PlanetBiome, number>> = {
 };
 const MAX_RESOLUTION = 768;
 const MAX_CACHED_BODIES = 96;
+const ATLAS_EXTENT = 2048;
 
 interface CachedBody {
   readonly canvas: HTMLCanvasElement;
   readonly stamp: string;
 }
 
-interface BodyDrawOptions {
+export interface BodyDrawOptions {
   readonly id: string;
   readonly viewportWidth: number;
   readonly viewportHeight: number;
@@ -31,6 +33,16 @@ interface BodyDrawOptions {
   readonly time: number;
   readonly colorCore?: string;
   readonly colorCorona?: string;
+}
+
+interface RenderJob {
+  readonly options: BodyDrawOptions;
+  readonly extent: number;
+  readonly size: number;
+  readonly stamp: string;
+  readonly lightX: number;
+  readonly lightY: number;
+  readonly sampleTime: number;
 }
 
 function rgb(color: string | undefined, fallback: readonly [number, number, number]) {
@@ -78,6 +90,13 @@ export class Stellar3dRenderer {
   private readonly vertices: WebGLBuffer;
   private readonly uniforms = new Map<string, WebGLUniformLocation | null>();
   private readonly bodyCache = new Map<string, CachedBody>();
+  readonly budget = new StellarRenderBudget();
+  private readonly staging = document.createElement('canvas');
+  private readonly prepared = new Map<string, RenderJob>();
+  private atlasExtent = ATLAS_EXTENT;
+  private rendered = 0;
+  private copies = 0;
+  private visible = 0;
 
   static create(): Stellar3dRenderer | null {
     try {
@@ -90,8 +109,6 @@ export class Stellar3dRenderer {
 
   private constructor() {
     this.canvas = document.createElement('canvas');
-    this.canvas.width = MAX_RESOLUTION;
-    this.canvas.height = MAX_RESOLUTION;
     const gl = this.canvas.getContext('webgl', {
       alpha: true,
       antialias: false,
@@ -100,6 +117,10 @@ export class Stellar3dRenderer {
     });
     if (!gl) throw new Error('WebGL unavailable.');
     this.gl = gl;
+    const limits = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array;
+    this.atlasExtent = Math.min(ATLAS_EXTENT, limits[0] ?? ATLAS_EXTENT, limits[1] ?? ATLAS_EXTENT);
+    this.canvas.width = this.atlasExtent;
+    this.canvas.height = this.atlasExtent;
     this.program = createProgram(gl);
     const vertices = gl.createBuffer();
     if (!vertices) throw new Error('Unable to allocate stellar vertices.');
@@ -118,9 +139,41 @@ export class Stellar3dRenderer {
     return !this.gl.isContextLost();
   }
 
+  get statistics() {
+    return { visible: this.visible, rendered: this.rendered, copies: this.copies };
+  }
+
+  prepare(bodies: readonly BodyDrawOptions[]): void {
+    this.prepared.clear();
+    this.rendered = 0;
+    this.copies = 0;
+    this.visible = 0;
+    if (!this.available) return;
+    const jobs: RenderJob[] = [];
+    for (const body of bodies) {
+      const job = this.createJob(body);
+      if (!job) continue;
+      this.visible += 1;
+      this.prepared.set(body.id, job);
+      if (this.bodyCache.get(body.id)?.stamp !== job.stamp) jobs.push(job);
+    }
+    this.renderJobs(jobs);
+  }
+
   draw(target: CanvasRenderingContext2D, options: BodyDrawOptions): boolean {
     if (!this.available) return false;
-    const { center, radius, biome } = options;
+    const job = this.prepared.get(options.id) ?? this.createJob(options);
+    if (!job) return true;
+    if (this.bodyCache.get(options.id)?.stamp !== job.stamp) this.renderJobs([job]);
+    const image = this.bodyCache.get(options.id)?.canvas;
+    if (!image) return false;
+    const half = options.radius * job.extent;
+    target.drawImage(image, options.center.x - half, options.center.y - half, half * 2, half * 2);
+    return true;
+  }
+
+  private createJob(options: BodyDrawOptions): RenderJob | null {
+    const { center, radius, biome, id, light, yaw, tilt, time } = options;
     const extent = biome === 'star' ? 2.5 : 1.15;
     const half = radius * extent;
     if (
@@ -129,26 +182,17 @@ export class Stellar3dRenderer {
       center.x - half > options.viewportWidth ||
       center.y - half > options.viewportHeight
     ) {
-      return true;
+      return null;
     }
-    const size = Math.min(MAX_RESOLUTION, Math.max(24, Math.ceil(half * 2 * 1.5)));
-    const image = this.bodyImage(options, extent, size);
-    if (!image) return false;
-    target.drawImage(image, center.x - half, center.y - half, half * 2, half * 2);
-    return true;
-  }
-
-  private bodyImage(
-    options: BodyDrawOptions,
-    extent: number,
-    size: number
-  ): HTMLCanvasElement | null {
-    const { id, biome, light, yaw, tilt, time } = options;
+    const size = Math.min(
+      MAX_RESOLUTION,
+      this.atlasExtent,
+      Math.max(24, Math.ceil(half * 2 * this.budget.resolutionScale))
+    );
     const length = Math.hypot(light.x, light.y) || 1;
     const lightX = light.x / length;
     const lightY = light.y / length;
-    const animationStep = biome === 'star' ? 0.05 : size < 64 ? 0.5 : 0.125;
-    // Spread refreshes of small bodies across frames rather than updating the sector at once.
+    const animationStep = (biome === 'star' ? 0.05 : 0.125) * this.budget.animationMultiplier;
     const phase = (mapBackgroundSeed(id) % 1000) / 1000;
     const tick = Math.floor(time / animationStep + phase);
     const sampleTime = (tick - phase) * animationStep;
@@ -159,46 +203,78 @@ export class Stellar3dRenderer {
       tilt,
       lightX,
       lightY,
-      tick,
+      sampleTime,
       options.colorCore,
       options.colorCorona,
     ].join(':');
-    const previous = this.bodyCache.get(id);
-    if (previous?.stamp === stamp) return previous.canvas;
-    const canvas = previous?.canvas ?? document.createElement('canvas');
-    if (canvas.width !== size) canvas.width = size;
-    if (canvas.height !== size) canvas.height = size;
+    return { options, extent, size, stamp, lightX, lightY, sampleTime };
+  }
+
+  private renderJobs(jobs: readonly RenderJob[]): void {
+    let index = 0;
+    for (const page of packStellarTiles(jobs.map((job) => job.size), this.atlasExtent)) {
+      const width = Math.max(...page.map((tile) => tile.x + tile.size));
+      const height = Math.max(...page.map((tile) => tile.y + tile.size));
+      if (this.staging.width !== width) this.staging.width = width;
+      if (this.staging.height !== height) this.staging.height = height;
+      const staging = this.staging.getContext('2d');
+      if (!staging) return;
+      const batch = jobs.slice(index, index + page.length);
+      index += page.length;
+      for (const [offset, tile] of page.entries()) {
+        const job = batch[offset]!;
+        this.renderBody(job, tile);
+        this.rendered += 1;
+      }
+      // One WebGL-to-Canvas transfer per atlas page, not one per planet.
+      staging.clearRect(0, 0, width, height);
+      staging.drawImage(this.canvas, 0, this.atlasExtent - height, width, height, 0, 0, width, height);
+      this.copies += 1;
+      for (const [offset, tile] of page.entries()) {
+        this.cacheTile(batch[offset]!, tile);
+      }
+    }
+  }
+
+  private cacheTile(job: RenderJob, tile: StellarTile): void {
+    const id = job.options.id;
+    const canvas = this.bodyCache.get(id)?.canvas ?? document.createElement('canvas');
+    if (canvas.width !== tile.size) canvas.width = tile.size;
+    if (canvas.height !== tile.size) canvas.height = tile.size;
     const context = canvas.getContext('2d');
-    if (!context) return null;
-    this.renderBody(options, extent, size, lightX, lightY, sampleTime);
-    context.clearRect(0, 0, size, size);
-    context.drawImage(this.canvas, 0, MAX_RESOLUTION - size, size, size, 0, 0, size, size);
+    if (!context) return;
+    context.clearRect(0, 0, tile.size, tile.size);
+    context.drawImage(
+      this.staging,
+      tile.x,
+      this.staging.height - tile.y - tile.size,
+      tile.size,
+      tile.size,
+      0,
+      0,
+      tile.size,
+      tile.size
+    );
     this.bodyCache.delete(id);
-    this.bodyCache.set(id, { canvas, stamp });
+    this.bodyCache.set(id, { canvas, stamp: job.stamp });
     if (this.bodyCache.size > MAX_CACHED_BODIES) {
       const oldest = this.bodyCache.keys().next().value;
       if (oldest !== undefined) this.bodyCache.delete(oldest);
     }
-    return canvas;
   }
 
-  private renderBody(
-    options: BodyDrawOptions,
-    extent: number,
-    size: number,
-    lightX: number,
-    lightY: number,
-    time: number
-  ): void {
+  private renderBody(job: RenderJob, tile: StellarTile): void {
+    const { options, extent, lightX, lightY, sampleTime } = job;
     const { id, biome, yaw, tilt } = options;
+    const { x, y, size } = tile;
     const gl = this.gl;
     const uniform = (name: string) => this.uniform(name);
-    gl.viewport(0, 0, size, size);
-    gl.scissor(0, 0, size, size);
+    gl.viewport(x, y, size, size);
+    gl.scissor(x, y, size, size);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform3f(uniform('uLight'), lightX, lightY, 0);
     gl.uniform2f(uniform('uAngles'), yaw, tilt);
-    gl.uniform1f(uniform('uTime'), time);
+    gl.uniform1f(uniform('uTime'), sampleTime);
     gl.uniform1f(uniform('uSeed'), mapBackgroundSeed(id) / 4294967296);
     gl.uniform1f(uniform('uKind'), biome === 'star' ? 0 : bodyKinds[biome]);
     gl.uniform1f(uniform('uExtent'), extent);
@@ -216,6 +292,7 @@ export class Stellar3dRenderer {
 
   destroy(): void {
     this.bodyCache.clear();
+    this.prepared.clear();
     this.gl.deleteBuffer(this.vertices);
     this.gl.deleteProgram(this.program);
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
