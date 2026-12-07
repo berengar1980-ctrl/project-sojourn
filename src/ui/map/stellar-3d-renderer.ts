@@ -231,13 +231,13 @@ export class Stellar3dRenderer {
     const size = Math.min(
       MAX_RESOLUTION,
       this.atlasExtent,
-      Math.max(24, Math.ceil(half * 2 * this.budget.resolutionScale))
+      Math.max(24, Math.ceil((half * 2 * this.budget.resolutionScale) / 8) * 8)
     );
     const length = Math.hypot(light.x, light.y) || 1;
     const lightX = light.x / length;
     const lightY = light.y / length;
     const animationStep =
-      (biome === 'star' ? 0.05 : size < 64 ? 0.5 : 0.125) * this.budget.animationMultiplier;
+      (biome === 'star' ? 0.05 : Math.ceil(half * 3) < 64 ? 0.5 : 0.125) * this.budget.animationMultiplier;
     const phase = (mapBackgroundSeed(id) % 1000) / 1000;
     const tick = Math.floor(time / animationStep + phase);
     const sampleTime = (tick - phase) * animationStep;
@@ -260,8 +260,8 @@ export class Stellar3dRenderer {
     for (const page of packStellarTiles(jobs.map((job) => job.size), this.atlasExtent)) {
       const width = Math.max(...page.map((tile) => tile.x + tile.size));
       const height = Math.max(...page.map((tile) => tile.y + tile.size));
-      if (this.staging.width !== width) this.staging.width = width;
-      if (this.staging.height !== height) this.staging.height = height;
+      if (this.staging.width < width) this.staging.width = width;
+      if (this.staging.height < height) this.staging.height = height;
       const staging = this.staging.getContext('2d');
       if (!staging) return;
       const batch = jobs.slice(index, index + page.length);
@@ -276,12 +276,12 @@ export class Stellar3dRenderer {
       staging.drawImage(this.canvas, 0, this.atlasExtent - height, width, height, 0, 0, width, height);
       this.copies += 1;
       for (const [offset, tile] of page.entries()) {
-        this.cacheTile(batch[offset]!, tile);
+        this.cacheTile(batch[offset]!, tile, height);
       }
     }
   }
 
-  private cacheTile(job: RenderJob, tile: StellarTile): void {
+  private cacheTile(job: RenderJob, tile: StellarTile, pageHeight: number): void {
     const id = job.options.id;
     const canvas = this.bodyCache.get(id)?.canvas ?? document.createElement('canvas');
     if (canvas.width !== tile.size) canvas.width = tile.size;
@@ -292,7 +292,7 @@ export class Stellar3dRenderer {
     context.drawImage(
       this.staging,
       tile.x,
-      this.staging.height - tile.y - tile.size,
+      pageHeight - tile.y - tile.size,
       tile.size,
       tile.size,
       0,
