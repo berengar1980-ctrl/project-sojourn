@@ -37,11 +37,8 @@ export function resolveWorkTractor(
 
 export function workTargetNeedsStabilization(target: LocalAsteroid): boolean {
   const speed = Math.hypot(target.physics.velocity.x, target.physics.velocity.y);
-  return (
-    !target.stationKeeping &&
-    !isLogisticsDepotId(target.id) &&
-    speed > WORK_TARGET_DRIFT_SPEED + 1e-8
-  );
+  if (target.stationKeeping || isLogisticsDepotId(target.id)) return false;
+  return speed > WORK_TARGET_DRIFT_SPEED + 1e-8;
 }
 
 /** Vectoring tractor field: limited equal-and-opposite impulse at the mass center.
@@ -59,21 +56,12 @@ export function stabilizeWorkTarget(
   const mass = target.physics.mass;
   if (!Number.isFinite(mass) || mass <= 0 || tractor.shipMass <= 0) return false;
   if (squaredDistance(ship.position, target.position) > tractor.range ** 2) return false;
-  if (
-    obstacles.some(
-      (rock) =>
-        rock.id !== target.id &&
-        rock.routeBlocking &&
-        !circleRouteLegClear(
-          ship.position,
-          target.position,
-          rock.position,
-          localAsteroidContactRadius(rock)
-        )
-    )
-  ) {
-    return false;
-  }
+  const obstructed = obstacles.some((rock) => {
+    if (rock.id === target.id || !rock.routeBlocking) return false;
+    const radius = localAsteroidContactRadius(rock);
+    return !circleRouteLegClear(ship.position, target.position, rock.position, radius);
+  });
+  if (obstructed) return false;
   const velocity = target.physics.velocity;
   const speed = Math.hypot(velocity.x, velocity.y);
   const impulse = Math.min(

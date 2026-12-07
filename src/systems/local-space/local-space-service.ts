@@ -296,17 +296,13 @@ class LocalSpaceRuntime implements LocalSpaceService {
       );
     }
     const asteroid = this.findAsteroid(this.activeTargetId());
-    const stabilizing =
-      asteroid &&
-      this.miningPhase !== 'idle' &&
-      !combatOwnsBodies &&
-      stabilizeWorkTarget(
-        this.instance.ship,
-        asteroid,
-        this.options.workTractor,
-        clamped,
-        [...this.instance.asteroids, ...(this.options.additionalObstacles?.() ?? [])]
-      );
+    let stabilizing = false;
+    if (asteroid && this.miningPhase !== 'idle' && !combatOwnsBodies) {
+      const ship = this.instance.ship;
+      const tractor = this.options.workTractor;
+      const obstacles = [...this.instance.asteroids, ...(this.options.additionalObstacles?.() ?? [])];
+      stabilizing = stabilizeWorkTarget(ship, asteroid, tractor, clamped, obstacles);
+    }
     if (!asteroid && this.miningPhase !== 'idle') {
       this.finishMining();
     } else if (this.miningPhase === 'idle' && this.navigationTarget) {
