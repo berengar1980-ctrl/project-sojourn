@@ -1,35 +1,12 @@
 import type { WorldPoint } from '../../core/world-types';
 
-interface DepotVertex extends WorldPoint {
-  readonly depth: number;
-}
-
-interface DepotOrientation {
-  readonly yaw: number;
-  readonly tilt: number;
-}
-
-function projectDepotVertex(
-  x: number,
-  y: number,
-  z: number,
-  orientation: DepotOrientation
-): DepotVertex {
-  const c = Math.cos(orientation.yaw);
-  const s = Math.sin(orientation.yaw);
-  const rotatedY = x * s + y * c;
-  return {
-    x: x * c - y * s,
-    y: rotatedY * Math.cos(orientation.tilt) - z * Math.sin(orientation.tilt),
-    depth: rotatedY * Math.sin(orientation.tilt) + z * Math.cos(orientation.tilt),
-  };
-}
+import { projectSpaceOffset, type SpaceViewOrientation } from '../space/space-view-projection';
 
 function drawProjectedDepot(
   context: CanvasRenderingContext2D,
   point: WorldPoint,
   radius: number,
-  orientation: DepotOrientation
+  orientation: SpaceViewOrientation
 ): void {
   const x = radius * 0.86;
   const y = radius * 0.52;
@@ -43,7 +20,7 @@ function drawProjectedDepot(
     [x, -y, z],
     [x, y, z],
     [-x, y, z],
-  ].map(([vx, vy, vz]) => projectDepotVertex(vx!, vy!, vz!, orientation));
+  ].map(([vx, vy, vz]) => projectSpaceOffset(vx!, vy!, vz!, orientation));
   const faces = [
     { indices: [0, 1, 2, 3], fill: '#293940' },
     { indices: [0, 1, 5, 4], fill: '#4c626c' },
@@ -74,8 +51,8 @@ function drawProjectedDepot(
     context.stroke();
   }
   for (const seam of [-0.5, 0, 0.5]) {
-    const from = projectDepotVertex(x * seam, -y, z, orientation);
-    const to = projectDepotVertex(x * seam, y, z, orientation);
+    const from = projectSpaceOffset(x * seam, -y, z, orientation);
+    const to = projectSpaceOffset(x * seam, y, z, orientation);
     context.beginPath();
     context.moveTo(from.x, from.y);
     context.lineTo(to.x, to.y);
@@ -89,7 +66,7 @@ export function drawLogisticsDepotMarker(
   point: WorldPoint,
   radius: number,
   radar = false,
-  orientation?: DepotOrientation
+  orientation?: SpaceViewOrientation
 ): void {
   if (orientation && !radar) {
     drawProjectedDepot(context, point, radius, orientation);
