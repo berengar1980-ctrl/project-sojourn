@@ -2430,3 +2430,10 @@ Miner suchen nach acht Sekunden ohne Fortschritt bei geringer Geschwindigkeit
 einen anderen erreichbaren Arbeitspunkt mit dem gemeinsamen Routenplaner.
 Falls dieser fehlt, prüfen sie bis zu acht alternative Erzasteroiden und
 verlassen andernfalls das Feld regulär. Keine neuen Save-Felder oder IDs.
+
+### Arbeitsziel-Recovery (Miner und Berger)
+
+Optionaler `workRecovery`-Zustand an der vorhandenen lokalen NPC-Pose. Alte
+Spielstände ohne Feld bleiben gültig; Ziel-ID, Fortschrittsmessung, Versuch
+und abgelehnte IDs werden mit der Pose gespeichert. Ablehnungen gelten nur
+für diesen Feldbesuch. Keine neue Save-Version oder zweite Navigationsautorität.

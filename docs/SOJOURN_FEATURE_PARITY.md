@@ -2819,3 +2819,11 @@ wechseln bei Bedarf den Erzasteroiden. Kein Teleport, keine neue Flugengine,
 keine Änderung an Preisen, Depots, Waffen oder Ressourcenregeneration.
 Regressionen decken die beobachtete Audit-Geometrie und blockierte Arbeits-
 punkte ab; erneute Langzeitabnahme ausstehend.
+
+### Arbeitsziel-Recovery
+
+NPC-Miner verwenden den Bergungs-Arbeitsabstand (105 m, Navigationsfreiraum
+65 m). Beide lokalen Arbeitssysteme nutzen dieselbe begrenzte Fortschrittsprüfung
+und den bestehenden Routenplaner. Nach 30 s ohne Annäherungsfortschritt oder
+120 s Anflugzeit folgt ein alternativer Anflug, danach Zielwechsel. Keine
+Änderung der Kampf-, Traktor-, Kollisions- oder Spieler-Mining-Physik.

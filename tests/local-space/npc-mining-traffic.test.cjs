@@ -269,6 +269,34 @@ assert(
     recovering.routeState.target.x - blocker.position.x,
     recovering.routeState.target.y - blocker.position.y
   ) >=
-    blocker.radius + 46,
+    blocker.radius + 65,
   'the alternate berth clears the empty neighboring asteroid'
 );
+
+const { recoverWorkerApproach, rejectedWorkerTargets, validWorkerApproachRecovery } =
+  loadStandaloneTypeScriptModule(root, 'src/systems/npcs/npc-worker-primitives.ts');
+const workOwner = {};
+let retries = 0;
+let switches = 0;
+for (let seconds = 0; seconds < 60; seconds++) {
+  recoverWorkerApproach(
+    workOwner,
+    'fast-rock',
+    1,
+    1,
+    false,
+    () => {
+      retries++;
+      return true;
+    },
+    () => {
+      switches++;
+    }
+  );
+}
+assert.equal(retries, 1, 'a moving target with no work progress gets one alternate approach');
+assert.equal(switches, 1, 'a failed moving target is released even without traffic waiting');
+assert.deepEqual(rejectedWorkerTargets(workOwner), ['fast-rock']);
+assert(validWorkerApproachRecovery(JSON.parse(JSON.stringify(workOwner.workRecovery))));
+assert(!validWorkerApproachRecovery({ ...workOwner.workRecovery, elapsed: -1 }));
+console.log('PASS shared worker recovery rejects persistent moving targets');
