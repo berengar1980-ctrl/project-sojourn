@@ -63,6 +63,11 @@ export type { SalvageSceneOptions, SalvageSceneController } from './game-control
 function salvageSceneModel(context: SalvageSceneRuntime) {
   const { options, service, npcSalvage, state } = context;
   const escaped = options.escapedFieldShipIds?.();
+  const droneContacts = stationedDroneContact(
+    context.field.sourceLocationId,
+    context.drone,
+    options.sectorNpcs
+  );
   const model = createSalvageSpaceViewModel(
     service.getSnapshot(),
     options.ship,
@@ -73,9 +78,11 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
     [
       ...salvageNpcShips(npcSalvage),
       ...salvagePirateShips(context.pirates, options.sectorNpcs),
-      ...stationedDroneContact(context.field.sourceLocationId, context.drone, options.sectorNpcs).map(
-        (contact) => ({ ...contact, targetWreckId: null, salvageActive: false })
-      ),
+      ...droneContacts.map((contact) => ({
+        ...contact,
+        targetWreckId: null,
+        salvageActive: false,
+      })),
     ].filter((ship) => !escaped?.has(ship.id)),
     state.selectedNpcId,
     options.getCombat?.() ?? null,

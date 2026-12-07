@@ -20,6 +20,8 @@ export interface ShieldCollisionImpact {
   readonly normal: WorldPoint;
   readonly surfaceAnchor: WorldPoint;
   readonly mass: number;
+  /** Present on physical field-body contacts, not synthetic ship-pair hits. */
+  readonly asteroidMassRatio?: number;
   readonly impactSpeed: number;
   readonly kineticEnergy: number;
 }
@@ -168,6 +170,7 @@ function resolveShieldContact(
           normal,
           surfaceAnchor,
           mass: impactMass,
+          asteroidMassRatio: asteroid.physics.mass / Math.max(1, shipMass),
           impactSpeed,
           kineticEnergy: 0.5 * impactMass * impactSpeed * impactSpeed,
         }

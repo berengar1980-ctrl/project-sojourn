@@ -9,6 +9,7 @@ import type { ShieldImpactEffect, ShieldState } from '../../core/shield-types';
 import type { ShipHardpoints } from '../../core/ship-types';
 import { advanceShieldImpacts, applyShieldHit, createShieldState } from '../shields';
 import type { ShieldCollisionImpact } from './local-space-collision';
+import { asteroidCollisionDamage } from '../../core/asteroid-collision-damage';
 
 export interface LocalSpaceSystemsOptions {
   readonly shieldMaxHp: number;
@@ -123,6 +124,8 @@ export function createLocalSpaceShipSystems(
     },
 
     applyCollision(collision, pose) {
+      const physicalBody = collision.asteroidMassRatio !== undefined;
+      const shieldWasActive = shield.currentHp > 0;
       const result = applyShieldHit(
         shield,
         {
@@ -130,13 +133,20 @@ export function createLocalSpaceShipSystems(
           point: collision.point,
           normal: collision.normal,
           surfaceAnchor: collision.surfaceAnchor,
-          impactEnergy: collision.kineticEnergy,
+          ...(collision.asteroidMassRatio === undefined
+            ? { impactEnergy: collision.kineticEnergy }
+            : {
+                directDamage: asteroidCollisionDamage(
+                  collision.impactSpeed,
+                  collision.asteroidMassRatio
+                ),
+              }),
         },
         shieldImpactCounter
       );
       shieldImpactCounter += 1;
       if (result.damage > 0) {
-        shieldImpacts.push(result.impact);
+        if (!physicalBody || shieldWasActive) shieldImpacts.push(result.impact);
         shieldRegenBlockedSeconds = Math.max(
           shieldRegenBlockedSeconds,
           shield.currentHp <= 0 ? 7 : 3

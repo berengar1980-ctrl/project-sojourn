@@ -21,15 +21,16 @@ export function startPlayerMiningCombat(
   const local = state.localSpace?.getSnapshot();
   const locationId = local?.instance.sourceLocationId ?? '';
   const drone = stationedDroneTarget(locationId, context.economy.securityDrones.get(locationId), id);
-  const target = patrolLocalActive(context)
-    ? patrolCombatTarget(context, id)
-    : (state.localNpcMining?.ships.find((entry) => entry.npcId === id) ??
-      context.economy.localPirates
-        .get(local?.instance.sourceLocationId ?? '')
-        ?.snapshot(context.economy.sectorNpcs.npcs)
-        .find((entry) => entry.npcId === id) ??
-      drone);
+  const localTarget =
+    state.localNpcMining?.ships.find((entry) => entry.npcId === id) ??
+    context.economy.localPirates
+      .get(locationId)
+      ?.snapshot(context.economy.sectorNpcs.npcs)
+      .find((entry) => entry.npcId === id) ??
+    drone;
+  const target = patrolLocalActive(context) ? patrolCombatTarget(context, id) : localTarget;
   if (!local || !target) return;
+  const targetVelocity = patrolCombatTarget(context, id)?.velocity ?? drone?.velocity;
   const arena =
     patrolCombatArena(context) ??
     localMiningCombatArena(
@@ -43,7 +44,7 @@ export function startPlayerMiningCombat(
       ...arena,
       defenderPosition: { ...target.position },
       defenderHeadingRadians: target.headingRadians,
-      defenderVelocity: patrolCombatTarget(context, id)?.velocity ?? drone?.velocity ?? {
+      defenderVelocity: targetVelocity ?? {
         x: Math.cos(target.headingRadians) * target.speed,
         y: Math.sin(target.headingRadians) * target.speed,
       },
