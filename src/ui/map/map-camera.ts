@@ -1,4 +1,9 @@
 import type { WorldPoint } from '../../core/world-types';
+import {
+  projectSpaceOffset,
+  unprojectSpacePlane,
+  type SpaceViewOrientation,
+} from '../space/space-view-projection';
 
 export const STANDARD_MAP_MAX_ZOOM = 4.6;
 export const STELLAR_MAP_MAX_ZOOM = 24;
@@ -105,12 +110,8 @@ export class MapCamera {
   worldToScreen(point: WorldPoint, viewWidth: number, viewHeight: number): ScreenPoint {
     const dx = (point.x - this.x) * this.zoom;
     const dy = (point.y - this.y) * this.zoom;
-    const c = Math.cos(this.yaw);
-    const s = Math.sin(this.yaw);
-    return {
-      x: dx * c - dy * s + viewWidth / 2,
-      y: (dx * s + dy * c) * Math.cos(this.tilt) + viewHeight / 2,
-    };
+    const offset = projectSpaceOffset(dx, dy, 0, this.getOrientation());
+    return { x: offset.x + viewWidth / 2, y: offset.y + viewHeight / 2 };
   }
 
   screenToWorld(point: ScreenPoint, viewWidth: number, viewHeight: number): WorldPoint {
@@ -119,11 +120,7 @@ export class MapCamera {
   }
 
   private inverseOffset(x: number, y: number): WorldPoint {
-    const dx = x / this.zoom;
-    const dy = y / (this.zoom * Math.cos(this.tilt));
-    const c = Math.cos(this.yaw);
-    const s = Math.sin(this.yaw);
-    return { x: dx * c + dy * s, y: -dx * s + dy * c };
+    return unprojectSpacePlane(x / this.zoom, y / this.zoom, this.getOrientation());
   }
 
   setOrientation(yaw: number, tilt: number): void {
@@ -131,14 +128,19 @@ export class MapCamera {
     this.tilt = Math.min(Math.PI / 3, Math.max(0, tilt));
   }
 
-  getOrientation(): { yaw: number; tilt: number } {
+  getOrientation(): SpaceViewOrientation {
     return { yaw: this.yaw, tilt: this.tilt };
   }
 
   screenHeading(heading: number): number {
     if (this.yaw === 0 && this.tilt === 0) return heading;
-    const angle = heading + this.yaw;
-    return Math.atan2(Math.sin(angle) * Math.cos(this.tilt), Math.cos(angle));
+    const direction = projectSpaceOffset(
+      Math.cos(heading),
+      Math.sin(heading),
+      0,
+      this.getOrientation()
+    );
+    return Math.atan2(direction.y, direction.x);
   }
 
   traceWorldCircle(context: CanvasRenderingContext2D, center: ScreenPoint, radius: number): void {
