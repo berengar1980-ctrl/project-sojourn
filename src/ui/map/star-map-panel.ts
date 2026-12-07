@@ -277,6 +277,12 @@ function bindMapDisplayOptions(
   resetButton: HTMLButtonElement
 ): void {
   resetButton.addEventListener('click', () => renderer.resetCamera());
+  const focusButton = document.createElement('button');
+  focusButton.type = 'button';
+  focusButton.className = 'star-map-menu__action';
+  focusButton.textContent = 'ZIEL / SCHIFF FOKUSSIEREN';
+  focusButton.addEventListener('click', () => renderer.focusSelection());
+  resetButton.after(focusButton);
   const applyDisplayMode = (mode: StarMapDisplayMode): void => {
     const actual = renderer.setDisplayMode(mode);
     preferredDisplayMode = actual;
