@@ -5,8 +5,8 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const { MapCamera, STANDARD_MAP_MAX_ZOOM, STELLAR_MAP_MAX_ZOOM } =
-  loadStandaloneTypeScriptModule(root, 'src/ui/map/map-camera.ts');
+const moduleExports = loadStandaloneTypeScriptModule(root, 'src/ui/map/map-camera.ts');
+const { MapCamera, STANDARD_MAP_MAX_ZOOM, STELLAR_MAP_MAX_ZOOM } = moduleExports;
 
 const width = 1280;
 const height = 800;
