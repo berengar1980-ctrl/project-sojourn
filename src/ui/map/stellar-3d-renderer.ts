@@ -10,7 +10,13 @@ const bodyKinds: Readonly<Record<PlanetBiome, number>> = {
   barren: 5,
   'gas-giant': 6,
 };
-const MAX_RESOLUTION = 384;
+const MAX_RESOLUTION = 512;
+const MAX_CACHED_BODIES = 96;
+
+interface CachedBody {
+  readonly canvas: HTMLCanvasElement;
+  readonly stamp: string;
+}
 
 interface BodyDrawOptions {
   readonly id: string;
@@ -63,11 +69,13 @@ export class Stellar3dRenderer {
   private readonly program: WebGLProgram;
   private readonly vertices: WebGLBuffer;
   private readonly uniforms = new Map<string, WebGLUniformLocation | null>();
+  private readonly bodyCache = new Map<string, CachedBody>();
 
   static create(): Stellar3dRenderer | null {
     try {
       return new Stellar3dRenderer();
-    } catch {
+    } catch (error) {
+      console.warn('Stellar renderer unavailable:', error);
       return null;
     }
   }
@@ -103,7 +111,7 @@ export class Stellar3dRenderer {
 
   draw(target: CanvasRenderingContext2D, options: BodyDrawOptions): boolean {
     if (!this.available) return false;
-    const { center, radius, biome, light, yaw, tilt, time, id } = options;
+    const { center, radius, biome } = options;
     const extent = biome === 'star' ? 2.5 : 1.15;
     const half = radius * extent;
     if (
@@ -115,30 +123,59 @@ export class Stellar3dRenderer {
       return true;
     }
     const size = Math.min(MAX_RESOLUTION, Math.max(24, Math.ceil(half * 2 * 1.5)));
+    const image = this.bodyImage(options, extent, size);
+    if (!image) return false;
+    target.drawImage(image, center.x - half, center.y - half, half * 2, half * 2);
+    return true;
+  }
+
+  private bodyImage(options: BodyDrawOptions, extent: number, size: number): HTMLCanvasElement | null {
+    const { id, biome, light, yaw, tilt, time } = options;
+    const length = Math.hypot(light.x, light.y) || 1;
+    const lightX = light.x / length;
+    const lightY = light.y / length;
+    const animationStep = biome === 'star' ? 0.05 : 0.125;
+    const tick = Math.floor(time / animationStep);
+    const stamp = [biome, size, yaw, tilt, lightX, lightY, tick].join(':');
+    const previous = this.bodyCache.get(id);
+    if (previous?.stamp === stamp) return previous.canvas;
+    const canvas = previous?.canvas ?? document.createElement('canvas');
+    if (canvas.width !== size) canvas.width = size;
+    if (canvas.height !== size) canvas.height = size;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    this.renderBody(options, extent, size, lightX, lightY, tick * animationStep);
+    context.clearRect(0, 0, size, size);
+    context.drawImage(this.canvas, 0, MAX_RESOLUTION - size, size, size, 0, 0, size, size);
+    this.bodyCache.delete(id);
+    this.bodyCache.set(id, { canvas, stamp });
+    if (this.bodyCache.size > MAX_CACHED_BODIES) {
+      const oldest = this.bodyCache.keys().next().value;
+      if (oldest !== undefined) this.bodyCache.delete(oldest);
+    }
+    return canvas;
+  }
+
+  private renderBody(
+    options: BodyDrawOptions,
+    extent: number,
+    size: number,
+    lightX: number,
+    lightY: number,
+    time: number
+  ): void {
+    const { id, biome, yaw, tilt } = options;
     const gl = this.gl;
     const uniform = (name: string) => this.uniform(name);
-    const length = Math.hypot(light.x, light.y) || 1;
     gl.viewport(0, 0, size, size);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform3f(uniform('uLight'), light.x / length, light.y / length, 0);
+    gl.uniform3f(uniform('uLight'), lightX, lightY, 0);
     gl.uniform2f(uniform('uAngles'), yaw, tilt);
     gl.uniform1f(uniform('uTime'), time);
     gl.uniform1f(uniform('uSeed'), mapBackgroundSeed(id) / 4294967296);
     gl.uniform1f(uniform('uKind'), biome === 'star' ? 0 : bodyKinds[biome]);
     gl.uniform1f(uniform('uExtent'), extent);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    target.drawImage(
-      this.canvas,
-      0,
-      MAX_RESOLUTION - size,
-      size,
-      size,
-      center.x - half,
-      center.y - half,
-      half * 2,
-      half * 2
-    );
-    return true;
   }
 
   private uniform(name: string): WebGLUniformLocation | null {
@@ -149,6 +186,7 @@ export class Stellar3dRenderer {
   }
 
   destroy(): void {
+    this.bodyCache.clear();
     this.gl.deleteBuffer(this.vertices);
     this.gl.deleteProgram(this.program);
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
