@@ -1,6 +1,7 @@
 import type { WorldPoint } from '../../core/world-types';
 
-const MAX_RELATIVE_ZOOM = 4.6;
+export const STANDARD_MAP_MAX_ZOOM = 4.6;
+export const STELLAR_MAP_MAX_ZOOM = 24;
 const MIN_RELATIVE_ZOOM = 1;
 
 export interface ScreenPoint {
@@ -22,6 +23,7 @@ export class MapCamera {
   private minimumZoom = 0.25;
   private maximumZoom = 4;
   private fitZoom = 1;
+  private relativeZoomLimit = STANDARD_MAP_MAX_ZOOM;
   private yaw = 0;
   private tilt = 0;
 
@@ -41,7 +43,7 @@ export class MapCamera {
 
   updateViewport(viewWidth: number, viewHeight: number, bounds?: MapBounds): void {
     const relativeZoom = Math.min(
-      MAX_RELATIVE_ZOOM,
+      this.relativeZoomLimit,
       Math.max(MIN_RELATIVE_ZOOM, this.getRelativeZoom())
     );
     this.applyZoomLimits(this.calculateFitZoom(viewWidth, viewHeight, bounds), relativeZoom);
@@ -71,8 +73,19 @@ export class MapCamera {
   private applyZoomLimits(fitZoom: number, relativeZoom: number): void {
     this.fitZoom = fitZoom;
     this.minimumZoom = fitZoom * MIN_RELATIVE_ZOOM;
-    this.maximumZoom = fitZoom * MAX_RELATIVE_ZOOM;
+    this.maximumZoom = fitZoom * this.relativeZoomLimit;
     this.zoom = Math.min(this.maximumZoom, Math.max(this.minimumZoom, fitZoom * relativeZoom));
+  }
+
+  setCloseZoomEnabled(enabled: boolean): void {
+    this.relativeZoomLimit = enabled ? STELLAR_MAP_MAX_ZOOM : STANDARD_MAP_MAX_ZOOM;
+    this.applyZoomLimits(this.fitZoom, this.getRelativeZoom());
+  }
+
+  focus(point: WorldPoint): void {
+    this.x = point.x;
+    this.y = point.y;
+    this.zoom = this.maximumZoom;
   }
 
   pan(screenDx: number, screenDy: number): void {
