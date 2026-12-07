@@ -134,6 +134,10 @@ export class MapCamera {
     radius: number
   ): void {
     const screenRadius = this.scale(radius);
+    if (this.tilt === 0) {
+      context.arc(center.x, center.y, screenRadius, 0, Math.PI * 2);
+      return;
+    }
     context.ellipse(
       center.x,
       center.y,
