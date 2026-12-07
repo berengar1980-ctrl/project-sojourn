@@ -374,7 +374,7 @@ export function planWorkApproachRoute(
     if (candidates.length >= MAX_ROUTE_CANDIDATES) break;
   }
   candidates.sort((a, b) => a.cost - b.cost);
-  return candidates[0]?.points ?? [];
+  return candidates[0]?.points.map((point) => ({ ...point })) ?? [];
 }
 
 export function planMiningApproachRoute(options: RoutePlanningOptions): readonly WorldPoint[] {

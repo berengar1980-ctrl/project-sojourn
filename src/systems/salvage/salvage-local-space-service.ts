@@ -24,7 +24,6 @@ import {
   resolveSalvageLocalShipContacts,
   syncSalvageCombatState,
 } from './salvage-local-motion';
-import { stabilizeSalvageWorkTarget } from './salvage-container-motion';
 import { resolveSalvageShieldContact } from './salvage-shield-contact';
 import { scanMeasurementComplete } from '../scanning/scanner-service';
 import { advanceSalvageLongRangeScan } from './salvage-field-scan';
@@ -286,32 +285,22 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
         this.options.sensorModifier ?? 1,
         this.options.sensorCrewSkill ?? this.options.crewSkill
       );
-      const stabilizing =
-        this.workTargetId &&
-        !this.combatOwnsShip &&
-        !combatOwnsBodies &&
-        stabilizeSalvageWorkTarget(
-          this.options.field,
-          this.ship,
-          this.workTargetId,
-          this.options.workTractor,
-          delta
-        );
-      advanceSalvageLocalMotion(
+      const stabilizing = advanceSalvageLocalMotion(
         this.options.field,
         this.ship,
         this.phase,
         this.workTargetId,
         delta,
         this.options.flightPerformance,
-        combatOwnsBodies === true
+        combatOwnsBodies === true,
+        this.combatOwnsShip ? undefined : this.options.workTractor
       );
       if (this.phase === 'navigating' || this.phase === 'approaching') {
         this.updateRoute(delta);
-      } else if (this.phase === 'inspecting') {
-        if (!stabilizing) this.updateInspection(delta);
-      } else if (this.phase === 'diagnosing') {
-        if (!stabilizing) this.updateDiagnosis(delta);
+      } else if (this.phase === 'inspecting' && !stabilizing) {
+        this.updateInspection(delta);
+      } else if (this.phase === 'diagnosing' && !stabilizing) {
+        this.updateDiagnosis(delta);
       } else if (this.phase === 'stripping') {
         this.updateStripping(delta);
       } else if (this.phase === 'extracting-component') {

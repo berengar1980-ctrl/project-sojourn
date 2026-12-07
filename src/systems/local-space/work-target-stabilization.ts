@@ -1,4 +1,5 @@
 import type { LocalAsteroid } from '../../core/local-space-types';
+import type { LocalSpaceServiceOptions } from './local-space-options';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import type { ShipDefinition } from '../../core/ship-types';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
@@ -36,8 +37,8 @@ export function resolveWorkTractor(
 }
 
 export function workTargetNeedsStabilization(target: LocalAsteroid): boolean {
+  if (!target.physics || target.stationKeeping || isLogisticsDepotId(target.id)) return false;
   const speed = Math.hypot(target.physics.velocity.x, target.physics.velocity.y);
-  if (target.stationKeeping || isLogisticsDepotId(target.id)) return false;
   return speed > WORK_TARGET_DRIFT_SPEED + 1e-8;
 }
 
@@ -76,4 +77,19 @@ export function stabilizeWorkTarget(
   const vy = ship.velocity.y + y / tractor.shipMass;
   ship.velocity = { x: vx, y: vy };
   return true;
+}
+
+export function stabilizeMiningTarget(
+  options: LocalSpaceServiceOptions,
+  target: LocalAsteroid | null,
+  seconds: number,
+  enabled: boolean
+): boolean {
+  if (!target || !enabled) return false;
+  const { instance, workTractor } = options;
+  const extra = options.additionalObstacles?.() ?? [];
+  return stabilizeWorkTarget(instance.ship, target, workTractor, seconds, [
+    ...instance.asteroids,
+    ...extra,
+  ]);
 }

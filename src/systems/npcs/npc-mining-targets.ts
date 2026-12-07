@@ -169,7 +169,7 @@ export function chooseAsteroid(
   );
   const stocked = preferred.length > 0 ? preferred : fallback;
   const slow = stocked.filter(
-    (rock) => Math.hypot(rock.physics.velocity.x, rock.physics.velocity.y) <= 15
+    (rock) => Math.hypot(rock.physics?.velocity.x ?? 0, rock.physics?.velocity.y ?? 0) <= 15
   );
   const pool = slow.length ? slow : stocked;
   if (pool.length === 0) return null;
@@ -280,8 +280,8 @@ export function minerReadyForWork(ship: LocalNpcMinerState, asteroid: LocalAster
     distance(ship.position, asteroid.position) >=
       asteroid.radius + NPC_MINING_SURFACE_DISTANCE - 2 &&
     Math.hypot(
-      ship.velocity.x - asteroid.physics.velocity.x,
-      ship.velocity.y - asteroid.physics.velocity.y
+      ship.velocity.x - (asteroid.physics?.velocity.x ?? 0),
+      ship.velocity.y - (asteroid.physics?.velocity.y ?? 0)
     ) <= 5
   );
 }

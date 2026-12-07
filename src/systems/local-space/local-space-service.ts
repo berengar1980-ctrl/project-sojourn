@@ -18,7 +18,7 @@ import {
   type ShieldCollisionImpact,
 } from './local-space-collision';
 import { faceAutopilotTarget, resetAutopilotMotion } from './local-space-autopilot';
-import { stabilizeWorkTarget } from './work-target-stabilization';
+import { stabilizeMiningTarget } from './work-target-stabilization';
 import { advanceFieldBodies } from './field-body-runtime';
 import { calculateMiningImpact } from './mining-impact';
 import {
@@ -296,7 +296,12 @@ class LocalSpaceRuntime implements LocalSpaceService {
       );
     }
     const asteroid = this.findAsteroid(this.activeTargetId());
-    const stabilizing = this.stabilizeActiveTarget(asteroid, clamped, combatOwnsBodies);
+    const stabilizing = stabilizeMiningTarget(
+      this.options,
+      asteroid,
+      clamped,
+      this.miningPhase !== 'idle' && !combatOwnsBodies
+    );
     if (!asteroid && this.miningPhase !== 'idle') {
       this.finishMining();
     } else if (this.miningPhase === 'idle' && this.navigationTarget) {
@@ -306,26 +311,16 @@ class LocalSpaceRuntime implements LocalSpaceService {
     } else if (asteroid && this.miningPhase === 'approaching') {
       this.updateApproach(clamped, asteroid);
     } else if (asteroid && this.miningPhase === 'scanning') {
-      if (stabilizing) {
-        advanceFieldMiningFormation(
-          this.instance,
-          asteroid,
-          this.miningHoldOffset,
-          this.shield.radiusX,
-          clamped,
-          this.options.flightPerformance
-        );
-        this.stationKeepingPosition = { ...this.instance.ship.position };
-      } else if (
-        this.scanClock.advanceShort(
-          clamped,
-          asteroid,
-          this.idleStationKeeping,
-          this.stationKeepingPosition
-        )
-      ) {
-        this.finishMining();
-      }
+      const complete = this.scanClock.advanceWorkShort(
+        clamped,
+        asteroid,
+        this.idleStationKeeping,
+        this.stationKeepingPosition,
+        stabilizing,
+        this.miningHoldOffset,
+        this.shield.radiusX
+      );
+      if (complete) this.finishMining();
     } else if (asteroid && this.miningPhase === 'extracting') {
       this.updateMining(clamped, asteroid);
     }
@@ -343,19 +338,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.miningResources.advanceChunks(this.instance.ship, clamped);
     return this.getSnapshot();
   }
-  private stabilizeActiveTarget(
-    asteroid: LocalAsteroid | null,
-    seconds: number,
-    combatOwnsBodies?: boolean
-  ): boolean {
-    if (!asteroid || this.miningPhase === 'idle' || combatOwnsBodies) return false;
-    const ship = this.instance.ship;
-    const tractor = this.options.workTractor;
-    const extra = this.options.additionalObstacles?.() ?? [];
-    const obstacles = [...this.instance.asteroids, ...extra];
-    return stabilizeWorkTarget(ship, asteroid, tractor, seconds, obstacles);
-  }
-
   private prepareApproach(route: readonly WorldPoint[]): void {
     this.finishManualNavigation();
     this.miningAccumulator = 0;
@@ -365,27 +347,19 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.hazards.reset();
     this.approachIndex = this.approachRoute.length > 1 ? 1 : 0;
   }
-
   private activeTargetId(): string | null {
     return this.approachPurpose === 'scan' ? this.scanTargetId : this.miningTargetId;
   }
-
   private findAsteroid(id: string | null): LocalAsteroid | null {
     return selectedAsteroid(this.instance, id);
   }
-
   private currentMiningImpact(): MiningImpact | null {
     if (this.miningPhase !== 'extracting' || this.miningEvents.extractionPaused) return null;
     const asteroid = this.findAsteroid(this.miningTargetId);
     if (!asteroid) return null;
-    return calculateMiningImpact(
-      this.instance.ship,
-      asteroid,
-      this.options.hardpoints,
-      this.options.nominalLengthMeters
-    );
+    const { hardpoints, nominalLengthMeters } = this.options;
+    return calculateMiningImpact(this.instance.ship, asteroid, hardpoints, nominalLengthMeters);
   }
-
   private finishMining(): void {
     this.miningPhase = 'idle';
     this.miningTargetId = null;
@@ -401,7 +375,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.stationKeepingPosition = { ...this.instance.ship.position };
     resetIdleStationKeeping(this.idleStationKeeping, this.instance.ship);
   }
-
   private updateManualNavigation(deltaSeconds: number): void {
     const reviewed = this.hazards.review(
       deltaSeconds,
@@ -427,7 +400,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.navigationIndex = result.nextIndex;
     if (result.completed) this.finishManualNavigation();
   }
-
   private finishManualNavigation(): void {
     this.navigationTarget = null;
     this.navigationRoute = [];
@@ -436,7 +408,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.stationKeepingPosition = { ...this.instance.ship.position };
     resetIdleStationKeeping(this.idleStationKeeping, this.instance.ship);
   }
-
   private updateApproach(deltaSeconds: number, asteroid: LocalAsteroid): void {
     const reviewed = this.hazards.review(
       deltaSeconds,
@@ -464,7 +435,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     );
     this.approachIndex = result.nextIndex;
   }
-
   private finishApproachFacing(deltaSeconds: number, asteroid: LocalAsteroid): void {
     const ship = this.instance.ship;
     const turnRateMultiplier = this.turnRateMultiplier;
@@ -479,13 +449,13 @@ class LocalSpaceRuntime implements LocalSpaceService {
       )
     )
       return;
+    this.miningHoldOffset = {
+      x: ship.position.x - asteroid.position.x,
+      y: ship.position.y - asteroid.position.y,
+    };
     if (this.approachPurpose === 'scan') {
       resetAutopilotMotion(ship);
       this.stationKeepingPosition = { ...ship.position };
-      this.miningHoldOffset = {
-        x: ship.position.x - asteroid.position.x,
-        y: ship.position.y - asteroid.position.y,
-      };
       this.scanClock.resetShort();
       this.miningPhase = 'scanning';
       return;
@@ -494,15 +464,10 @@ class LocalSpaceRuntime implements LocalSpaceService {
       this.finishMining();
       return;
     }
-    this.miningHoldOffset = {
-      x: ship.position.x - asteroid.position.x,
-      y: ship.position.y - asteroid.position.y,
-    };
     this.stationKeepingPosition = { ...ship.position };
     this.miningEvents.begin(asteroid);
     this.miningPhase = 'extracting';
   }
-
   private updateMining(deltaSeconds: number, asteroid: LocalAsteroid): void {
     advanceFieldMiningFormation(
       this.instance,
@@ -515,12 +480,13 @@ class LocalSpaceRuntime implements LocalSpaceService {
     if (this.miningEvents.pauseExtraction(asteroid, deltaSeconds)) return;
     this.miningAccumulator += deltaSeconds;
     const cycleSeconds = this.miningEvents.cycleSeconds(this.miningCycleSeconds);
-    const selection = this.miningResources.selectionFor(asteroid.id);
-    while (this.miningAccumulator >= cycleSeconds && hasMineableDeposits(asteroid, selection)) {
-      this.miningAccumulator -= cycleSeconds;
-      this.miningResources.spawnChunk(asteroid);
-    }
-    if (!hasMineableDeposits(asteroid, selection)) this.finishMining();
+    const result = this.miningResources.advanceExtraction(
+      asteroid,
+      this.miningAccumulator,
+      cycleSeconds
+    );
+    this.miningAccumulator = result.remaining;
+    if (result.exhausted) this.finishMining();
   }
 }
 

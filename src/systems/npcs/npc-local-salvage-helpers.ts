@@ -1,10 +1,21 @@
-import { workerAtAssignment } from './npc-worker-primitives';
+import { recoverWorkerApproach, workerAtAssignment } from './npc-worker-primitives';
 export { cargoUsed, chooseEventChoice } from './npc-worker-primitives';
 import { stableHash as hashId } from '../../core/stable-hash';
 import { npcOperationalRoleAllowed } from '../operations/ship-operation-permissions';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { SalvageField, SalvageWreck } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
+import type { LocalNpcSalvagerState, NpcLocalSalvageOptions } from './npc-local-salvage-types';
+import { distance } from '../../core/field-geometry';
+import { shipFlightBounds } from '../../core/ship-flight-physics';
+import { planWorkApproachRoute } from '../local-space/local-space-navigation';
+import { endTrafficLeg } from '../navigation/field-traffic-priority';
+import { trafficRouteBodies } from '../navigation/field-traffic-obstacles';
+import { moveFieldShip } from '../navigation/field-ship-routing';
+import { salvageDroneObstacleAsteroids } from '../salvage/salvage-patrol-geometry';
+import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
+import { localNpcCruiseSpeed, localNpcFlightPerformance } from './npc-local-physical-pose';
+import { advanceSalvageWorkStationKeeping } from '../salvage/salvage-work-navigation';
 import { getShipDefinition, resolveShipRuntimeSetup } from '../ships';
 import {
   salvageResourceYieldAmount,
@@ -13,6 +24,7 @@ import {
 import { ensureNpcInstalledComponents } from './npc-upgrade-service';
 import {
   FIELD_WORK_STANDOFF,
+  FIELD_WORK_CLEARANCE,
   workPointFromDirection,
 } from '../local-space/local-space-work-geometry';
 
@@ -85,4 +97,111 @@ export function salvageWorkerCycleSeconds(npc: SectorNpcState): number {
     installed: ensureNpcInstalledComponents(npc),
   }).salvage;
   return salvageWorkCycleSeconds(setup.cycleSeconds, salvageWorkerCrewSkill(npc));
+}
+
+export function recoverSalvageApproach(
+  options: NpcLocalSalvageOptions,
+  ship: LocalNpcSalvagerState,
+  npc: SectorNpcState,
+  wreck: SalvageWreck,
+  dt: number,
+  point: WorldPoint,
+  assignTarget: (ship: LocalNpcSalvagerState, npc: SectorNpcState) => boolean
+): boolean {
+  const error = Math.abs(distance(ship.position, wreck.position) - wreck.radius - APPROACH_DISTANCE);
+  return recoverWorkerApproach(
+    ship,
+    wreck.id,
+    error,
+    dt,
+    false,
+    () => {
+      const points = planWorkApproachRoute(
+        {
+          start: ship.position,
+          asteroids: [
+            ...salvageDroneObstacleAsteroids(options.field),
+            ...trafficRouteBodies(options.getTrafficObstacles?.(npc.id) ?? []),
+          ],
+          clearance: FIELD_WORK_CLEARANCE,
+          width: options.field.width,
+          height: options.field.height,
+        },
+        wreck.position,
+        wreck.radius + APPROACH_DISTANCE,
+        ship.position,
+        point
+      );
+      const endpoint = points[points.length - 1];
+      if (!endpoint || points.length < 2) return false;
+      ship.routeState = { target: { ...endpoint }, points, index: 1 };
+      ship.phase = 'approaching';
+      ship.salvageActive = false;
+      endTrafficLeg(ship);
+      return true;
+    },
+    () => assignTarget(ship, npc)
+  );
+}
+
+export function advanceSalvageApproaching(
+  options: NpcLocalSalvageOptions,
+  ship: LocalNpcSalvagerState,
+  npc: SectorNpcState,
+  dt: number,
+  assignTarget: (ship: LocalNpcSalvagerState, npc: SectorNpcState) => boolean
+): void {
+  const wreck = options.field.wrecks.find((entry) => entry.id === ship.targetWreckId);
+  if (!wreck || (wreckRemaining(wreck) <= 0 && wreck.componentStatus !== 'available')) {
+    assignTarget(ship, npc);
+    return;
+  }
+  const saved = ship.routeState?.target;
+  const point = saved
+    ? workPointFromDirection(wreck.position, wreck.radius, APPROACH_DISTANCE, {
+        x: saved.x - wreck.position.x,
+        y: saved.y - wreck.position.y,
+      })
+    : workPoint(npc.id, wreck);
+  if (recoverSalvageApproach(options, ship, npc, wreck, dt, point, assignTarget)) return;
+  if (
+    moveFieldShip(
+      ship,
+      point,
+      localNpcCruiseSpeed(npc, FLIGHT_SPEED),
+      dt,
+      [
+        ...solidFieldRockObstacles(salvageDroneObstacleAsteroids(options.field)),
+        ...(options.getTrafficObstacles?.(npc.id) ?? []),
+      ],
+      FIELD_WORK_CLEARANCE,
+      localNpcFlightPerformance(npc, FLIGHT_SPEED),
+      shipFlightBounds(options.field.width, options.field.height)
+    )
+  ) {
+    ship.phase = 'scanning';
+    ship.scanProgress = 0;
+  }
+}
+
+export function holdSalvageWorkPoint(
+  options: NpcLocalSalvageOptions,
+  ship: LocalNpcSalvagerState,
+  npc: SectorNpcState,
+  wreck: SalvageWreck,
+  dt: number
+): void {
+  const performance = localNpcFlightPerformance(npc, FLIGHT_SPEED);
+  advanceSalvageWorkStationKeeping(
+    ship,
+    workPointFromDirection(wreck.position, wreck.radius, APPROACH_DISTANCE, {
+      x: ship.position.x - wreck.position.x,
+      y: ship.position.y - wreck.position.y,
+    }),
+    wreck.position,
+    dt,
+    performance,
+    shipFlightBounds(options.field.width, options.field.height),
+    wreck.driftVelocity
+  );
 }
