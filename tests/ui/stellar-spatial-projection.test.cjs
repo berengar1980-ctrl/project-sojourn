@@ -15,6 +15,8 @@ require.extensions['.ts'] = (module, filename) =>
 const projection = require('../../src/ui/space/space-view-projection.ts');
 const { projectSpaceOffset, transformSpacePlane } = projection;
 const { MapCamera } = require('../../src/ui/map/map-camera.ts');
+const { mapShipHullDepth } = require('../../src/ui/map/map-visual-scale.ts');
+const { ShipLightingRenderer } = require('../../src/ui/ships/ship-lighting-renderer.ts');
 const bodyModule = require('../../src/ui/space/procedural-space-body-renderer.ts');
 const { ProceduralSpaceBodyRenderer } = bodyModule;
 
@@ -72,4 +74,25 @@ for (const [index, item] of tilted.entries()) {
   assert.ok(Number.isFinite(item.x) && Number.isFinite(item.y));
 }
 assert.ok(tilted.some((item, index) => item.x !== flat[index].x || item.y !== flat[index].y));
-console.log('PASS shared spatial projection and seeded asteroid field parity');
+// The shared ship painter adds depth behind, never displacing the top sprite.
+assert.equal(mapShipHullDepth(30, 0), 0);
+assert.ok(mapShipHullDepth(30, 0.6) > 0);
+assert.equal(mapShipHullDepth(10000, Math.PI / 3), 12);
+const painter = Object.create(ShipLightingRenderer.prototype);
+painter.canvas = {};
+const drawn = [];
+const context = {
+  save() {},
+  restore() {},
+  drawImage: (...args) => drawn.push(args),
+};
+const options = { width: 40, height: 20, angle: Math.PI / 2, offsetX: -20, offsetY: -10 };
+painter.drawHullDepth(context, options);
+assert.equal(drawn.length, 0);
+painter.drawHullDepth(context, { ...options, hullDepth: 4 });
+assert.equal(drawn.length, 4);
+close(drawn[0][1], -16);
+close(drawn[0][2], -10);
+assert.ok(drawn.every(([, , , width, height]) => width === 40 && height === 20));
+
+console.log('PASS shared spatial projection, asteroid identity and ship hull depth');
