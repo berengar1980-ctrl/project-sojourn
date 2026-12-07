@@ -2383,3 +2383,14 @@ bei einer Bewerbung beziehungsweise einer aktiven Konzession pro Spieler.
 Nach der letzten Entnahme und Abrechnung ist eine erneute Bewerbung nötig.
 NPCs prüfen vor dem Abflug weiterhin den tatsächlichen Depotbestand.
 Keine neuen Save-Felder; die bestehenden Kapazitätsgrenzen bleiben erhalten.
+
+### Logistikdepots – freie Felder und direkter Anflug
+
+Alle drei Depotfelder werden aus ihrem vorhandenen Seed ohne natürliche
+Asteroiden, Schrottkulisse oder zusätzliche Container aufgebaut. Die
+bestehenden Feld-IDs und Maße bleiben erhalten, ebenso Depotbestände,
+Konzessionen und die echte Kampfwrack-Autorität. Alte Kulissen werden
+nicht erneut generiert; die vorhandene Wreck-Registry restauriert nur
+noch vorhandene Kontakte. NPC-Anflugpunkte werden aus der aktuellen
+Position relativ zum Depot abgeleitet, ohne neue Save-Felder. Die
+bestehende Kollisionsphysik und der Transferzustand bleiben erhalten.
