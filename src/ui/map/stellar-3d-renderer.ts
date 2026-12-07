@@ -14,6 +14,8 @@ const MAX_RESOLUTION = 384;
 
 interface BodyDrawOptions {
   readonly id: string;
+  readonly viewportWidth: number;
+  readonly viewportHeight: number;
   readonly biome: PlanetBiome | 'star';
   readonly center: WorldPoint;
   readonly radius: number;
@@ -60,6 +62,7 @@ export class Stellar3dRenderer {
   private readonly gl: WebGLRenderingContext;
   private readonly program: WebGLProgram;
   private readonly vertices: WebGLBuffer;
+  private readonly uniforms = new Map<string, WebGLUniformLocation | null>();
 
   static create(): Stellar3dRenderer | null {
     try {
@@ -107,9 +110,17 @@ export class Stellar3dRenderer {
     const { center, radius, biome, light, yaw, tilt, time, id } = options;
     const extent = biome === 'star' ? 2.5 : 1.15;
     const half = radius * extent;
+    if (
+      center.x + half < 0 ||
+      center.y + half < 0 ||
+      center.x - half > options.viewportWidth ||
+      center.y - half > options.viewportHeight
+    ) {
+      return true;
+    }
     const size = Math.min(MAX_RESOLUTION, Math.max(24, Math.ceil(half * 2 * 1.5)));
     const gl = this.gl;
-    const uniform = (name: string) => gl.getUniformLocation(this.program, name);
+    const uniform = (name: string) => this.uniform(name);
     const length = Math.hypot(light.x, light.y) || 1;
     gl.viewport(0, 0, size, size);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -132,6 +143,13 @@ export class Stellar3dRenderer {
       half * 2
     );
     return true;
+  }
+
+  private uniform(name: string): WebGLUniformLocation | null {
+    if (!this.uniforms.has(name)) {
+      this.uniforms.set(name, this.gl.getUniformLocation(this.program, name));
+    }
+    return this.uniforms.get(name) ?? null;
   }
 
   destroy(): void {
