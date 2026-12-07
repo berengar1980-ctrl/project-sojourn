@@ -103,7 +103,10 @@ export function beginTrafficLeg(pose: TrafficPose, target: WorldPoint, id?: stri
   const length = Math.hypot(dx, dy);
   if (length > 0.001) entry.direction = { x: dx / length, y: dy / length };
   else delete entry.direction;
-  if (entry.sampleSeconds === 0) entry.sampleDistance = length;
+  if (entry.sampleSeconds === 0)
+    entry.sampleDistance = entry.escape
+      ? Math.sqrt(squaredDistance(pose.position, entry.escape))
+      : length;
 }
 
 export function endTrafficLeg(pose: TrafficPose): void {
@@ -167,13 +170,20 @@ export function noteTrafficProgress(pose: TrafficPose, dt: number, blocked: bool
   if (blocked) {
     entry.waiting += dt;
     if (entry.escape) entry.escapeBlockedSeconds += dt;
-  } else entry.escapeBlockedSeconds = 0;
-  if (!entry.target) return;
+  } else if (!entry.escape) entry.escapeBlockedSeconds = 0;
+  const target = entry.escape ?? entry.target;
+  if (!target) return;
   entry.sampleSeconds += dt;
   if (entry.sampleSeconds < 2) return;
-  const remaining = Math.sqrt(squaredDistance(pose.position, entry.target));
-  if (entry.sampleDistance - remaining > 8 && !blocked) entry.waiting = 0;
-  else if (!blocked) entry.waiting += entry.sampleSeconds;
+  const remaining = Math.sqrt(squaredDistance(pose.position, target));
+  const progressed = entry.sampleDistance - remaining > (entry.escape ? 1 : 8);
+  if (progressed && !blocked) {
+    entry.waiting = 0;
+    entry.escapeBlockedSeconds = 0;
+  } else if (!blocked) {
+    entry.waiting += entry.sampleSeconds;
+    if (entry.escape) entry.escapeBlockedSeconds += entry.sampleSeconds;
+  }
   entry.sampleSeconds = 0;
   entry.sampleDistance = remaining;
 }
@@ -330,6 +340,8 @@ export function trafficEscapeWaypoint(
   if (escape) {
     entry.escape = escape;
     entry.escapeBlockedSeconds = 0;
+    entry.sampleSeconds = 0;
+    entry.sampleDistance = Math.sqrt(squaredDistance(pose.position, escape));
   } else if (rejected) completeTrafficEscape(pose);
   return escape;
 }
