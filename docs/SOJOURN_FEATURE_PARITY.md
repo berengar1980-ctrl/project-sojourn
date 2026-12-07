@@ -1,5 +1,17 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-07): Materialbergung und Mehrfachauswahl (PR #449)
+
+**keine Statusänderung** der 241 Voidbound-Feature-IDs. Alle verfügbaren
+Materialien eines analysierten Wracks sind vorausgewählt und einzeln
+abwählbar. Ausgewählte Ressourcen werden mit unveränderter Zyklusdauer
+nacheinander geborgen; abgewählte Bestände bleiben erhalten. Externe
+Materialbergung bleibt auch nach einer Niederlage im Enterkampf möglich.
+Besondere Schiffsmodule erfordern weiterhin gesicherte Decks; Verluste
+und Verteidigerzustand bleiben erhalten. Keine Änderung des Save-Schemas.
+Regressionstests prüfen die Auswahl, die tatsächliche Materialentnahme
+und die weiterhin geschützte Komponentenbergung.
+
 ## Review-Log: NPC-Sammelfracht und Zusatzhandel
 
 **Keine Statusänderung** der 241 Voidbound-Feature-IDs. Frachter bewerten

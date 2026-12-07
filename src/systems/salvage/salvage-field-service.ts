@@ -6,7 +6,10 @@ import type {
   SalvageWreck,
 } from '../../core/salvage-types';
 import type { ShipComponentType } from '../../core/ship-types';
-import { salvageResourceYieldAmount } from './salvage-operation-progress';
+import {
+  advanceSalvageCycleProgress,
+  salvageResourceYieldAmount,
+} from './salvage-operation-progress';
 import { wreckRequiresBoarding } from './salvage-boarding-rules';
 import type { ShipSalvageSetup } from '../ships/ship-salvage-capability';
 
@@ -35,6 +38,69 @@ export interface SalvageFieldService {
   componentChance(wreckId: string): number | null;
   recoverComponent(wreckId: string): SalvageComponentRecoveryResult | null;
   recoverResource(wreckId: string, resourceId?: string): SalvageRecoveryResult | null;
+}
+
+/** Transient material queue; all stock mutations still use the field service. */
+export class SalvageMaterialWork {
+  private resourceIds: readonly string[] = [];
+  lastRecovery: SalvageRecoveryResult | null = null;
+  recoverySerial = 0;
+
+  constructor(
+    private readonly service: SalvageFieldService,
+    private readonly setup: ShipSalvageSetup,
+    private readonly crewSkill: number
+  ) {}
+
+  start(wreck: SalvageWreck, resourceIds: string | readonly string[]): string | null {
+    const selected = new Set(typeof resourceIds === 'string' ? [resourceIds] : resourceIds);
+    const available = wreck.resources
+      .filter((entry) => entry.remainingAmount > 0 && selected.has(entry.resourceId))
+      .map((entry) => entry.resourceId);
+    const first = available[0];
+    if (first === undefined) return null;
+    this.resourceIds = available;
+    return first;
+  }
+
+  clear(): void {
+    this.resourceIds = [];
+  }
+
+  private next(wreck: SalvageWreck): string | null {
+    return (
+      this.resourceIds.find((resourceId) =>
+        wreck.resources.some(
+          (entry) => entry.resourceId === resourceId && entry.remainingAmount > 0
+        )
+      ) ?? null
+    );
+  }
+
+  advance(
+    wreck: SalvageWreck,
+    elapsed: number,
+    deltaSeconds: number
+  ): { elapsed: number; activeResourceId: string | null } {
+    const activeResourceId = this.next(wreck);
+    if (!activeResourceId || deltaSeconds <= 0) return { elapsed, activeResourceId };
+    const cycle = advanceSalvageCycleProgress(
+      elapsed,
+      deltaSeconds,
+      this.setup.cycleSeconds,
+      this.crewSkill
+    );
+    if (!cycle.completed) return { elapsed: cycle.elapsed, activeResourceId };
+    const recovery = this.service.recoverResource(wreck.id, activeResourceId);
+    if (recovery) {
+      this.lastRecovery = recovery;
+      this.recoverySerial += 1;
+    }
+    return {
+      elapsed: cycle.elapsed,
+      activeResourceId: recovery ? this.next(wreck) : null,
+    };
+  }
 }
 
 function deterministicComponentRoll(field: SalvageField, wreck: SalvageWreck): number {

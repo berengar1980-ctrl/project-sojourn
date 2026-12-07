@@ -49,10 +49,8 @@ export class SalvageWorkSelector {
       if (this.choices.has('component')) {
         this.onComponent(wreck.id);
       } else {
-        this.onStrip(
-          wreck.id,
-          [...this.choices].map((choice) => choice.slice(RESOURCE_PREFIX.length))
-        );
+        const resourceIds = [...this.choices].map((choice) => choice.slice(RESOURCE_PREFIX.length));
+        this.onStrip(wreck.id, resourceIds);
       }
     });
   }
