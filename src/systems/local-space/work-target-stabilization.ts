@@ -69,8 +69,8 @@ export function stabilizeWorkTarget(
     mass * MAX_TARGET_DECELERATION * seconds,
     tractor.shipMass * MAX_SHIP_REACTION_ACCELERATION * seconds
   );
-  const x = velocity.x / speed * impulse;
-  const y = velocity.y / speed * impulse;
+  const x = (velocity.x / speed) * impulse;
+  const y = (velocity.y / speed) * impulse;
   target.physics.velocity = { x: velocity.x - x / mass, y: velocity.y - y / mass };
   const vx = ship.velocity.x + x / tractor.shipMass;
   const vy = ship.velocity.y + y / tractor.shipMass;
