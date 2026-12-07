@@ -1,5 +1,16 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-07): 3D-Sternkarte – Renderbudget und Caches
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Nur der 3D-Renderer nutzt gebündelte WebGL-Atlas-Transfers, adaptive
+Renderauflösung und Aktualisierungsfrequenzen, Sichtbarkeitsprüfungen
+und Caches für Stationen und Hintergrund. Die vollen Oberflächen-Shader
+und alle Kartenobjekte bleiben erhalten; keine neuen LOD-Stufen.
+Alle Kontakt-IDs und Trefferflächen bleiben bei Culling erhalten.
+Die Performance-Anzeige misst CPU-Framezeit und optional GPU-Chargenzeit.
+Beide 2D-Renderpfade und die Simulation bleiben unverändert.
+
 ## Review-Log (2026-12-07): Räumliche Sternkartenobjekte (PR #455)
 
 **Keine Statusänderung** der historischen Voidbound-Feature-IDs.

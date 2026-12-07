@@ -2489,3 +2489,11 @@ Schiffs-Rumpftiefe und Ausblendung außerhalb des Viewports sind reine
 Darstellung. Originale Sprite-Pivots, Hardpoints, Ziel-IDs, Triebwerks-
 effekte und Kollisionsgeometrien bleiben unverändert. Touch-Gesten
 ändern ausschließlich den vorhandenen Kartenkamerazustand.
+
+### 3D-Sternkarte – Renderbudget und Caches
+
+Atlas-Seiten, Renderauflösung, GPU-Timer, Frame-Takt und Stations-/
+Hintergrundcaches sind ausschließlich flüchtige Grafikzustände der
+3D-Ansicht. Beide 2D-Modi benutzen weiterhin ihren bisherigen Renderpfad.
+Culling überspringt nur Zeichenoperationen; Positions- und Auswahldaten
+bleiben erhalten. Keine LOD-Stufen, keine Save- oder Simulationsänderung.
