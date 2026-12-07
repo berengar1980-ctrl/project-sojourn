@@ -18,6 +18,7 @@ import {
   type ShieldCollisionImpact,
 } from './local-space-collision';
 import { faceAutopilotTarget, resetAutopilotMotion } from './local-space-autopilot';
+import { stabilizeWorkTarget } from './work-target-stabilization';
 import { advanceFieldBodies } from './field-body-runtime';
 import { calculateMiningImpact } from './mining-impact';
 import {
@@ -295,6 +296,17 @@ class LocalSpaceRuntime implements LocalSpaceService {
       );
     }
     const asteroid = this.findAsteroid(this.activeTargetId());
+    const stabilizing =
+      asteroid &&
+      this.miningPhase !== 'idle' &&
+      !combatOwnsBodies &&
+      stabilizeWorkTarget(
+        this.instance.ship,
+        asteroid,
+        this.options.workTractor,
+        clamped,
+        [...this.instance.asteroids, ...(this.options.additionalObstacles?.() ?? [])]
+      );
     if (!asteroid && this.miningPhase !== 'idle') {
       this.finishMining();
     } else if (this.miningPhase === 'idle' && this.navigationTarget) {
@@ -304,7 +316,17 @@ class LocalSpaceRuntime implements LocalSpaceService {
     } else if (asteroid && this.miningPhase === 'approaching') {
       this.updateApproach(clamped, asteroid);
     } else if (asteroid && this.miningPhase === 'scanning') {
-      if (
+      if (stabilizing) {
+        advanceFieldMiningFormation(
+          this.instance,
+          asteroid,
+          this.miningHoldOffset,
+          this.shield.radiusX,
+          clamped,
+          this.options.flightPerformance
+        );
+        this.stationKeepingPosition = { ...this.instance.ship.position };
+      } else if (
         this.scanClock.advanceShort(
           clamped,
           asteroid,
@@ -456,6 +478,10 @@ class LocalSpaceRuntime implements LocalSpaceService {
     if (this.approachPurpose === 'scan') {
       resetAutopilotMotion(ship);
       this.stationKeepingPosition = { ...ship.position };
+      this.miningHoldOffset = {
+        x: ship.position.x - asteroid.position.x,
+        y: ship.position.y - asteroid.position.y,
+      };
       this.scanClock.resetShort();
       this.miningPhase = 'scanning';
       return;

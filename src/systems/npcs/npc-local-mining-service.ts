@@ -7,6 +7,10 @@ import {
   recoverWorkerApproach,
   resetWorkerApproach,
 } from './npc-worker-primitives';
+import {
+  stabilizeWorkTarget,
+  workTargetNeedsStabilization,
+} from '../local-space/work-target-stabilization';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { moveFieldShip } from '../navigation/field-ship-routing';
 import { endTrafficLeg } from '../navigation/field-traffic-priority';
@@ -25,6 +29,7 @@ import {
   createLocalNpcPhysicalPose,
   localNpcCruiseSpeed,
   localNpcFlightPerformance,
+  npcWorkTractor,
   syncLocalNpcWorkerPose,
 } from './npc-local-physical-pose';
 import { resolveMinerCollisions } from './npc-local-mining-contacts';
@@ -333,6 +338,10 @@ function advanceMiner(
   npc: SectorNpcState,
   dt: number
 ): boolean {
+  const target = runtime.options.getAsteroids().find((rock) => rock.id === ship.targetAsteroidId);
+  if (target && ship.phase !== 'exiting' && workTargetNeedsStabilization(target)) {
+    stabilizeWorkTarget(ship, target, npcWorkTractor(npc), dt, runtime.options.getAsteroids());
+  }
   holdMinerWorkRange(
     ship,
     runtime.options.getAsteroids(),

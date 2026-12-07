@@ -1,4 +1,9 @@
 import { boundedSimulationStep, LOCAL_PHYSICS_STEP_SECONDS } from '../../core/simulation-step';
+import type { PhysicalShipState } from '../../core/physical-ship-state';
+import {
+  stabilizeWorkTarget,
+  type WorkTractorSetup,
+} from '../local-space/work-target-stabilization';
 import type { LocalAsteroid, LocalShipState } from '../../core/local-space-types';
 import { DEPOT_SHIELD_MINOR_RATIO, isLogisticsDepotId } from '../../core/logistics-depot';
 import { salvageSolidContactRadius } from '../../core/salvage-contact-profile';
@@ -218,4 +223,23 @@ export function syncSalvagePhysicsContacts(field: SalvageField): void {
 /** Called after combat consumed a throwable fragment to avoid resurrecting it. */
 export function invalidateSalvagePhysics(field: SalvageField): void {
   physicsByField.delete(field);
+}
+
+/** Both salvage controllers use the authoritative cached physical wreck body. */
+export function stabilizeSalvageWorkTarget(
+  field: SalvageField,
+  ship: PhysicalShipState,
+  targetId: string,
+  tractor: WorkTractorSetup | undefined,
+  seconds: number
+): boolean {
+  if (!tractor || tractor.range <= 0 || isLogisticsDepotId(targetId)) return false;
+  const world = getPhysics(field);
+  const target = world.bodies.find((body) => body.id === targetId);
+  if (!target || !stabilizeWorkTarget(ship, target, tractor, seconds, world.bodies))
+    return false;
+  // Publish only the affected owner's velocity; no second integration pass.
+  const owner = world.owners.find((body) => body.id === targetId);
+  if (owner) owner.driftVelocity = { ...target.physics.velocity };
+  return true;
 }

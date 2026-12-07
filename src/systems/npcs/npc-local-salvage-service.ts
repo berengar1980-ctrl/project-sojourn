@@ -26,6 +26,8 @@ export type {
   NpcLocalSalvageOptions,
 } from './npc-local-salvage-types';
 import { salvageStockId } from '../salvage/salvage-stock-id';
+import { stabilizeSalvageWorkTarget } from '../salvage/salvage-container-motion';
+import { WORK_TARGET_DRIFT_SPEED } from '../local-space/work-target-stabilization';
 import { salvageDroneObstacleAsteroids } from '../salvage/salvage-patrol-geometry';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { moveFieldShip } from '../navigation/field-ship-routing';
@@ -55,6 +57,7 @@ import {
   createLocalNpcPhysicalPose,
   localNpcCruiseSpeed,
   localNpcFlightPerformance,
+  npcWorkTractor,
   syncLocalNpcWorkerPose,
 } from './npc-local-physical-pose';
 import { resolveNpcSalvageLocalContacts } from './npc-local-salvage-contacts';
@@ -532,6 +535,14 @@ class LocalSalvageService implements NpcLocalSalvageService {
       if (!this.assignTarget(ship, npc)) return false;
     }
 
+    const target = this.options.field.wrecks.find((wreck) => wreck.id === ship.targetWreckId);
+    if (
+      target?.driftVelocity &&
+      ship.phase !== 'exiting' &&
+      Math.hypot(target.driftVelocity.x, target.driftVelocity.y) > WORK_TARGET_DRIFT_SPEED
+    ) {
+      stabilizeSalvageWorkTarget(this.options.field, ship, target.id, npcWorkTractor(npc), dt);
+    }
     if (ship.phase === 'approaching') {
       this.advanceApproaching(ship, npc, dt);
       return false;

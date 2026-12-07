@@ -11,7 +11,10 @@ import {
   salvageWorkCycleSeconds,
 } from '../salvage/salvage-operation-progress';
 import { ensureNpcInstalledComponents } from './npc-upgrade-service';
-import { FIELD_WORK_STANDOFF, workPointFromDirection } from '../local-space/local-space-work-geometry';
+import {
+  FIELD_WORK_STANDOFF,
+  workPointFromDirection,
+} from '../local-space/local-space-work-geometry';
 
 // Match the player's standard salvage work standoff.
 export const APPROACH_DISTANCE = FIELD_WORK_STANDOFF;
