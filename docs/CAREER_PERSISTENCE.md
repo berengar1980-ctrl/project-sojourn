@@ -2497,3 +2497,12 @@ Hintergrundcaches sind ausschließlich flüchtige Grafikzustände der
 3D-Ansicht. Beide 2D-Modi benutzen weiterhin ihren bisherigen Renderpfad.
 Culling überspringt nur Zeichenoperationen; Positions- und Auswahldaten
 bleiben erhalten. Keine LOD-Stufen, keine Save- oder Simulationsänderung.
+
+### 3D-Sternkarte – GPU-Arbeitsbudget und Speichergrenzen
+
+GPU-Arbeitswarteschlange, Beleuchtungswinkel-Caches, RGBA-Speicherbudgets
+und vorberechnete Shader-Konstanten sind ausschließlich flüchtige
+Renderdaten. Bei ausstehenden Shader-Chargen bleibt die zuletzt berechnete
+Oberfläche sichtbar; ohne Cache greift vorübergehend der bestehende
+Ersatzrenderer. Keine neue Detailstufe oder Save-Autorität, keine Änderung
+an Schiffs-Hardpoints, Weltpositionen, Navigation oder Spielständen.

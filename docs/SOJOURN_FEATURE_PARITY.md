@@ -1,5 +1,15 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-07): GPU-Budget und Grafikcache (PR #454)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Nur in der 3D-Ansicht begrenzen ein geschätztes GPU-Zeitbudget und
+LRU-Rastercaches die Rendering-Last. Die Oberflächenberechnung behält
+alle bisherigen Noise-Oktaven, Biome und Effekte. Spieler und NPCs
+verwenden einen gemeinsamen Cache für beleuchtete Schiffssprites;
+Lichtwinkel werden in Zwei-Grad-Intervalle gerundet. Weltpositionen,
+Hardpoints, Eingaben und Simulation bleiben unverändert. Kein LOD.
+
 ## Review-Log (2026-12-07): 3D-Sternkarte – Renderbudget und Caches
 
 **Keine Statusänderung** der historischen Voidbound-Feature-IDs.
