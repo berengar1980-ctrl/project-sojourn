@@ -1,0 +1,32 @@
+name: Stellar branch diagnostics
+on:
+  push:
+    branches:
+      - feature/experimental-3d-star-map
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Exact formatting diff
+        run: |
+          npx prettier --write src/ui/map/planet-ring-renderer.ts src/ui/map/stellar-3d-renderer.ts tests/ui/stellar-map-world-parity.test.cjs
+          git diff -- src/ui/map/planet-ring-renderer.ts src/ui/map/stellar-3d-renderer.ts tests/ui/stellar-map-world-parity.test.cjs
+      - name: TypeScript
+        run: npm run typecheck
+        continue-on-error: true
+      - name: ESLint
+        run: npm run lint
+        continue-on-error: true
+      - name: Focused regression tests
+        run: |
+          node tests/ui/stellar-map-camera.test.cjs
+          node tests/ui/stellar-map-world-parity.test.cjs
+        continue-on-error: true
