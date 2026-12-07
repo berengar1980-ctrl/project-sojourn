@@ -254,7 +254,8 @@ function populateStarMapMenu(
   menu.mapPane.append(resetButton);
   const hint = document.createElement('p');
   hint.className = 'star-map-menu__hint';
-  hint.textContent = 'Mausrad: Zoom · Ziehen: Verschieben · Doppelklick: Zentrieren';
+  hint.textContent =
+    'Mausrad: Zoom · Ziehen: Verschieben · 3D: Rechts/Shift-Ziehen zum Drehen · Touch: Zwei Finger zum Zoom';
   menu.mapPane.append(hint);
 
   const tradeHeading = document.createElement('p');
@@ -277,13 +278,31 @@ function bindMapDisplayOptions(
 ): void {
   resetButton.addEventListener('click', () => renderer.resetCamera());
   const applyDisplayMode = (mode: StarMapDisplayMode): void => {
-    preferredDisplayMode = mode;
-    shell.classList.toggle('is-nav-mode', mode === 'nav');
-    modeToggle.textContent = mode === 'nav' ? 'ANSICHT // NAV' : 'ANSICHT // PHYSISCH';
-    renderer.setDisplayMode(mode);
+    const actual = renderer.setDisplayMode(mode);
+    preferredDisplayMode = actual;
+    shell.classList.toggle('is-nav-mode', actual === 'nav');
+    modeToggle.textContent = {
+      nav: 'ANSICHT // NAV',
+      physical: 'ANSICHT // PHYSISCH',
+      'stellar-3d': 'ANSICHT // 3D',
+    }[actual];
+    modeToggle.title = mode === actual ? '' : 'WebGL nicht verfügbar – NAV als Rückfall';
+    const mapControls = shell.querySelector('.map-controls');
+    if (mapControls) {
+      mapControls.textContent =
+        actual === 'stellar-3d'
+          ? 'RECHTS / SHIFT-ZIEHEN · DREHEN   MAUSRAD · ZOOM   DOPPELKLICK · RESET'
+          : 'DOPPELKLICK · ANSICHT ZURÜCKSETZEN   MAUSRAD · ZOOM';
+    }
   };
   modeToggle.addEventListener('click', () =>
-    applyDisplayMode(preferredDisplayMode === 'physical' ? 'nav' : 'physical')
+    applyDisplayMode(
+      preferredDisplayMode === 'nav'
+        ? 'physical'
+        : preferredDisplayMode === 'physical'
+          ? 'stellar-3d'
+          : 'nav'
+    )
   );
   labelToggle.addEventListener('click', () => {
     preferredLabelsVisible = !preferredLabelsVisible;
@@ -482,6 +501,7 @@ export function createStarMapPanel(options: StarMapPanelOptions): StarMapPanel {
     },
     destroy(): void {
       unbindInput();
+      renderer.destroy();
       observer.disconnect();
       systemLog.destroy();
       menu.destroy();
