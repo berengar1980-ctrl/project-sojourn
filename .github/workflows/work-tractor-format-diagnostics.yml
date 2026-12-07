@@ -1,0 +1,31 @@
+name: Work tractor format diagnostics
+
+on:
+  push:
+    branches:
+      - diagnostics/work-tractor-prettier-2026-12-07
+
+permissions:
+  contents: read
+
+jobs:
+  formatter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Show exact formatter diff
+        run: |
+          npx prettier --write src/systems/local-space/work-target-stabilization.ts
+          git diff -- src/systems/local-space/work-target-stabilization.ts
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Targeted mining test
+        if: always()
+        run: node tests/local-space/npc-mining-traffic.test.cjs
