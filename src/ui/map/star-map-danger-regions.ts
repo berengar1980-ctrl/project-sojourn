@@ -166,13 +166,7 @@ export function drawStarMapDangerRegions(
   // adding an opaque or darker red stamp over the ambient nebula.
   for (const band of ['yellow', 'green', 'red'] as const) {
     if (!bands[band]) continue;
-    ctx.drawImage(
-      cached.layers[band],
-      0,
-      0,
-      cached.extentWidth,
-      cached.extentHeight
-    );
+    ctx.drawImage(cached.layers[band], 0, 0, cached.extentWidth, cached.extentHeight);
   }
   ctx.restore();
 }
