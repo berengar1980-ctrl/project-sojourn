@@ -12,7 +12,7 @@ void main() {
 export const stellarFragmentShader = `
 precision highp float;
 varying vec2 vPosition;
-uniform vec3 uLight;
+uniform vec3 uLight, uColorCore, uColorCorona;
 uniform vec2 uAngles;
 uniform float uTime, uSeed, uKind, uExtent;
 
@@ -55,7 +55,8 @@ vec3 stellarSurface(vec3 p, float limb) {
   vec3 c=mix(vec3(.39,.025,.002),vec3(1.,.34,.018),smoothstep(.15,.55,heat));
   c=mix(c,vec3(1.,.87,.35),smoothstep(.53,.87,heat));
   c+=vec3(.27,.12,.02)*pow(max(0.,1.-abs(noise3(q*2.8)-.5)*2.),12.);
-  return clamp(c*(1.25-limb*.32),0.,1.);
+  c=mix(c,c*mix(uColorCorona,uColorCore,smoothstep(.35,.8,heat)),.38);
+  return clamp(c*(1.38-limb*.32),0.,1.);
 }
 vec4 atmosphere(vec2 p,float r) {
   float a=atan(p.y,p.x);
@@ -64,12 +65,15 @@ vec4 atmosphere(vec2 p,float r) {
     float filament=pow(max(0.,sin(a*39.+ray*8.+uTime*.2)),8.);
     float loop=exp(-abs(r-1.08-.25*pow(abs(sin(a*7.+uTime*.08)),3.))*95.);
     float alpha=exp(-(r-1.)*7.)*(.22+ray*.7+filament*.7)+loop*.16;
-    return vec4(1.,.27+ray*.36,.035,clamp(alpha,0.,.95));
+    vec3 glow=mix(vec3(1.,.27+ray*.36,.035),uColorCorona,.35);
+    float fade=1.-smoothstep(1.75,uExtent,r);
+    return vec4(glow,clamp(alpha,0.,.95)*fade);
   }
   if(uKind>3.5 && uKind<5.5) return vec4(0.);
   vec3 air=uKind>1.5 && uKind<2.5?vec3(1.,.55,.23):vec3(.23,.57,1.);
+  if(uKind>5.5) air=vec3(.82,.65,.42);
   float day=.25+.75*max(dot(worldNormal(vec3(normalize(p),0.)),uLight),0.);
-  return vec4(air,exp(-(r-1.)*38.)*.64*day);
+  return vec4(air,exp(-(r-1.)*38.)*.64*day*(1.-smoothstep(1.08,uExtent,r)));
 }
 vec3 planetSurface(vec3 p,vec3 normal,float limb) {
   vec3 q=p+(vec3(noise3(p*3.+4.),noise3(p*3.+11.),noise3(p*3.+19.))-.5)*.37
@@ -99,6 +103,7 @@ vec3 planetSurface(vec3 p,vec3 normal,float limb) {
     float fissure=pow(1.-abs(noise3(q*26.)-.5)*2.,15.);
     c=mix(vec3(.33,.57,.72),vec3(.89,.94,.97),smoothstep(.30,.67,h));
     c=mix(c,vec3(.035,.12,.21),max(water,fissure*.38));
+    c=mix(c,vec3(.94,.97,.99),ice);
   } else if(uKind<4.5) {
     c=mix(vec3(.065,.044,.038),vec3(.43,.26,.16),h);
     c+=vec3(.75,.11,.015)*pow(1.-abs(noise3(q*19.)-.5)*2.,19.);
@@ -111,11 +116,12 @@ vec3 planetSurface(vec3 p,vec3 normal,float limb) {
   }
   c*=.81+detail*.36;
   if(uKind<3.5) {
-    float clouds=smoothstep(.53,.73,fb(rotateZ(p,uTime*.004)*10.+q*.8));
+    vec3 cloudPoint=rotateZ(p,uTime*.004)*10.+q*.8;
+    float clouds=smoothstep(.51,.70,fb(cloudPoint));
     c=mix(c,vec3(.93,.95,.98),clouds*(uKind>1.5 && uKind<2.5?.24:.72));
   }
   float nd=dot(normal,uLight);
-  float diffuse=.065+.94*pow(max(nd,0.),.72);
+  float diffuse=.10+.90*pow(max(nd,0.),.72);
   vec3 view=worldNormal(vec3(0.,0.,1.));
   float spec=pow(max(dot(normal,normalize(uLight+view+vec3(.0001))),0.),50.)*water;
   vec3 air=uKind>1.5 && uKind<2.5?vec3(.83,.35,.12):vec3(.12,.42,.90);
