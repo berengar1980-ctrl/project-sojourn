@@ -28,6 +28,18 @@ export function projectSpaceOffset(
   };
 }
 
+/** Invert a projected point on the world plane (camera tilt is limited to 60 degrees). */
+export function unprojectSpacePlane(
+  x: number,
+  y: number,
+  orientation: SpaceViewOrientation
+): WorldPoint {
+  const c = Math.cos(orientation.yaw);
+  const s = Math.sin(orientation.yaw);
+  const planarY = y / Math.cos(orientation.tilt);
+  return { x: x * c + planarY * s, y: -x * s + planarY * c };
+}
+
 /** Apply the ground plane's linear transform about an already projected centre. */
 export function transformSpacePlane(
   context: CanvasRenderingContext2D,
