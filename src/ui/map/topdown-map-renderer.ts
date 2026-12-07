@@ -325,6 +325,8 @@ export class StarMapRenderer {
       viewportWidth: width,
       viewportHeight: height,
       biome: 'star',
+      colorCore: this.model.star.colorCore,
+      colorCorona: this.model.star.colorCorona,
       center: point,
       radius,
       light: { x: 0, y: 0 },
