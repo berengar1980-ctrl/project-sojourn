@@ -5,7 +5,10 @@ import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint
 import { planMiningApproachRoute } from '../local-space/local-space-navigation';
 import { trafficRouteBodies } from '../navigation/field-traffic-obstacles';
 import { endTrafficLeg } from '../navigation/field-traffic-priority';
-import { advanceSalvageWorkStationKeeping } from '../salvage/salvage-work-navigation';
+import {
+  advanceSalvageWorkStationKeeping,
+  WORK_STANDOFF,
+} from '../salvage/salvage-work-navigation';
 import { moveFieldShip } from '../navigation/field-ship-routing';
 import { salvageDroneObstacleAsteroids } from '../salvage/salvage-patrol-geometry';
 import { localNpcFlightPerformance } from './npc-local-physical-pose';
@@ -15,14 +18,13 @@ import type { SalvageWreck } from '../../core/salvage-types';
 import type { WorldPoint } from '../../core/world-types';
 import type { LocalNpcSalvagerState, NpcLocalSalvageOptions } from './npc-local-salvage-types';
 
-const DEPOT_STANDOFF = 105;
 const DEPOT_CLEARANCE = 65;
 
 /** Prefer the ship's current side of the depot, not a random far-side berth. */
 export function depotApproachPoint(ship: WorldPoint, depot: SalvageWreck): WorldPoint {
   const dx = ship.x - depot.position.x;
   const dy = ship.y - depot.position.y;
-  return workPointFromDirection(depot.position, depot.radius, DEPOT_STANDOFF, {
+  return workPointFromDirection(depot.position, depot.radius, WORK_STANDOFF, {
     x: dx || (dy === 0 ? 1 : 0),
     y: dy,
   });
@@ -74,14 +76,14 @@ export function advanceDepotWorker(
   const preferred = depotApproachPoint(ship.position, depot);
   const saved = ship.routeState?.target;
   const savedRange = saved ? Math.hypot(saved.x - depot.position.x, saved.y - depot.position.y) : 0;
-  if (saved && Math.abs(savedRange - depot.radius - DEPOT_STANDOFF) > 12) delete ship.routeState;
+  if (saved && Math.abs(savedRange - depot.radius - WORK_STANDOFF) > 12) delete ship.routeState;
   let point = ship.routeState && saved ? saved : preferred;
   if (!ship.routeState) {
     const route = planMiningApproachRoute({
       start: ship.position,
       target,
       preferredApproach: preferred,
-      surfaceDistance: DEPOT_STANDOFF,
+      surfaceDistance: WORK_STANDOFF,
       asteroids: [...rocks, ...trafficRouteBodies(traffic)],
       clearance: DEPOT_CLEARANCE,
       width: options.field.width,

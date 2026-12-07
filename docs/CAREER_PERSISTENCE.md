@@ -2394,3 +2394,13 @@ nicht erneut generiert; die vorhandene Wreck-Registry restauriert nur
 noch vorhandene Kontakte. NPC-Anflugpunkte werden aus der aktuellen
 Position relativ zum Depot abgeleitet, ohne neue Save-Felder. Die
 bestehende Kollisionsphysik und der Transferzustand bleiben erhalten.
+
+### Logistikdepots – Sicherheitsdrohnen
+
+Die bestehende Drohnenregistrierung ergänzt je Depot eine Hauptdrohne
+und die vorhandene Eskorte mit Suffix escort-2. Die alten Gefahrengrenzen
+aller anderen Felder bleiben unverändert. Frischer Start und geladene
+Karrieren verwenden dieselbe idempotente Registrierung; keine neue
+Save-Version. Hauptdrohne, Eskorte, Kampf und Ersatz nutzen die bisherigen
+NPC- und lokalen Feld-Checkpoint-Owner. Es wird keine neue Bewegungs-
+oder Kampfinstanz eingeführt.

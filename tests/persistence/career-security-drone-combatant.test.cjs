@@ -59,3 +59,41 @@ delete drone.combatMovement;
 delete drone.orbit;
 assert.equal(captureCareerNpcs(narrowsSector, [drone]).npcs.length, 1);
 console.log('PASS fresh security drone never inherits another patrol ship movement or orbit');
+
+const { registerSecurityDroneCombatants } = load('src/app/game-controller-economy.ts');
+const { LOGISTICS_DEPOT_IDS } = load('src/core/logistics-depot.ts');
+const { fieldSecurityDroneCount, SECURITY_DRONE_SHIP_ID } = load('src/core/security-drone.ts');
+const { localArmedTraffic, isStationedDrone } = load('src/systems/npcs/npc-combat-ai.ts');
+
+const roster = createSectorNpcEconomyStates();
+registerSecurityDroneCombatants(roster);
+for (const location of narrowsSector.locations) {
+  const local = roster.filter(
+    (npc) => npc.id.startsWith('security-drone:') && npc.locationId === location.id
+  );
+  const depot = LOGISTICS_DEPOT_IDS.includes(location.id);
+  const expected = depot
+    ? 2
+    : location.activities.mine || location.activities.salvage
+      ? fieldSecurityDroneCount(location.dangerLevel)
+      : 0;
+  assert.equal(local.length, expected, location.id);
+  if (!depot) continue;
+  const primary = local.find((npc) => npc.id === 'security-drone:' + location.id);
+  const escort = local.find((npc) => npc.id === 'security-drone:' + location.id + ':escort-2');
+  assert(primary && escort);
+  assert(isStationedDrone(primary.id));
+  assert(localArmedTraffic(escort));
+  for (const npc of local) {
+    assert.equal(npc.shipId, SECURITY_DRONE_SHIP_ID);
+    assert.equal(npc.homePortId, location.id);
+    assert.equal(npc.cargoCapacity, 0);
+    assert.equal(npc.travel, undefined);
+  }
+}
+const count = roster.length;
+registerSecurityDroneCombatants(roster);
+assert.equal(roster.length, count, 'restoring must not duplicate drones');
+assert.equal(new Set(roster.map((npc) => npc.id)).size, count);
+assert.equal(captureCareerNpcs(narrowsSector, roster).npcs.length, count);
+console.log('PASS exactly two native security drones per depot, idempotent registration and save');
