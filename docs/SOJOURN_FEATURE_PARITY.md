@@ -2779,3 +2779,15 @@ bei einer Bewerbung beziehungsweise einer aktiven Konzession pro Spieler.
 Nach der letzten Entnahme und Abrechnung ist eine erneute Bewerbung nötig.
 NPCs prüfen vor dem Abflug weiterhin den tatsächlichen Depotbestand.
 Keine neuen Save-Felder; die bestehenden Kapazitätsgrenzen bleiben erhalten.
+
+## Review-Log (2026-12-07): Depotpreis und Sofortzahlung
+
+Keine Änderung historischer Feature-IDs. Depotkassen entfallen; neue
+Entnahmen werden sofort bezahlt, mit Teilentnahmen bei knappen Credits.
+Der Herkunftsbonus von fünf Prozent bleibt erhalten. Der Ankaufspreis
+für neue Lieferungen beträgt 85 Prozent des aktuellen Sektormittels,
+unabhängig vom Lagerbestand. Arbeitsschiffe vergleichen den regulären
+Marktpreis nach zehn Prozent Abschlag mit dem Depotangebot und dem
+Reiseaufwand. Arbeitsgebietsranking berücksichtigt nahe Depots.
+Der Langzeitaudit protokolliert Entscheidungen und Zahlungssalden;
+die vollständige Langzeitabnahme steht aus.
