@@ -16,6 +16,7 @@ import { controllerDepotOverview } from './game-controller-depot-overview';
 import { patrolLocalModel } from './game-controller-patrol-local';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
 import { fieldNpcCombatViews } from './local-npc-combat-contacts';
+import { stationedDroneContact } from './game-controller-field-drone-contact';
 import { forecastPlayerFuelRoute, fuelPerTravelUnit } from './game-controller-fuel-forecast';
 import { assessRouteRisk } from '../systems/navigation/route-safety';
 import { quoteEmergencyRefuel } from '../systems/ships/ship-operating-costs';
@@ -242,6 +243,16 @@ function standardControllerLocalModel(context: ControllerRuntimeContext) {
   const escaped = fieldDepartures(context);
   const npcCombats = localNpcCombatSnapshots(context, locationId);
   const drone = locationId ? context.economy.securityDrones.get(locationId) : null;
+  const droneShips = stationedDroneContact(
+    locationId ?? '',
+    drone,
+    context.economy.sectorNpcs.npcs
+  ).map((contact) => ({
+    ...contact,
+    targetAsteroidId: null,
+    laserActive: false,
+    isSelected: context.state.selectedNpcId === contact.id,
+  }));
   const asteroids = model.asteroids.map((asteroid) => ({
     ...asteroid,
     claimOwnerId: claimByAsteroid.get(asteroid.id)?.ownerId ?? null,
@@ -260,7 +271,7 @@ function standardControllerLocalModel(context: ControllerRuntimeContext) {
     ...model,
     selectedAsteroidClaimOwner: owner,
     npcShips: fieldNpcCombatViews(
-      [...model.npcShips, ...pirateShips],
+      [...model.npcShips, ...pirateShips, ...droneShips],
       npcCombats,
       context.economy.sectorNpcs.npcs,
       escaped,

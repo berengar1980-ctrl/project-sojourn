@@ -110,7 +110,10 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
             this.npcHitAreas = this.drawNpcShips(width, height, timeSeconds, active);
             // Native combat renders the drone at its authoritative hitbox.
             // Never paint a second, potentially stale drone over that fighter.
-            if (![...active].some(isStationedDrone)) {
+            if (
+              ![...active].some(isStationedDrone) &&
+              !this.model.npcShips.some((npc) => isStationedDrone(npc.id))
+            ) {
               drawLocalSecurityDrone(
                 this.context,
                 this.camera,
@@ -286,15 +289,17 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
       width,
       height
     );
-    drawLocalSecurityDrone(
-      this.context,
-      this.camera,
-      this.model.securityDrone,
-      width,
-      height,
-      timeSeconds,
-      localDroneShieldHits(this.model.npcCombats)
-    );
+    if (!this.model.npcShips.some((npc) => isStationedDrone(npc.id))) {
+      drawLocalSecurityDrone(
+        this.context,
+        this.camera,
+        this.model.securityDrone,
+        width,
+        height,
+        timeSeconds,
+        localDroneShieldHits(this.model.npcCombats)
+      );
+    }
     this.drawChunks(width, height);
     this.drawNavigationRoute(width, height);
     drawLocalSpaceExitGate(

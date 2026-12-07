@@ -10,7 +10,7 @@ export function pickNativeCombatShip(
 ): string | null {
   let selected: { readonly id: string; readonly distance: number } | null = null;
   for (const ship of ships) {
-    if (hiddenShipIds.has(ship.id)) continue;
+    if (ship.hullHp <= 0 || hiddenShipIds.has(ship.id)) continue;
     const geometry = geometryOf(ship);
     const distance = Math.hypot(x - geometry.center.x, y - geometry.center.y);
     const hitRadius = Math.max(14, Math.max(geometry.width, geometry.height) * 0.48);

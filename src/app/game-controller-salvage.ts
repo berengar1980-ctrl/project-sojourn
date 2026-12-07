@@ -10,6 +10,7 @@ import { resolveWorkTractor } from '../systems/local-space/work-target-stabiliza
 import { salvageFieldPhysicsBodies } from '../systems/salvage/salvage-container-motion';
 import { measurePerformance } from '../core/performance-diagnostics';
 import { attackSalvageNpc } from './game-controller-salvage-attack';
+import { stationedDroneContact } from './game-controller-field-drone-contact';
 import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import { advanceSalvagePirateResponse } from './game-controller-salvage-pirates';
 import { completeSalvageSectorEvent } from './game-controller-salvage-event-progress';
@@ -72,6 +73,9 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
     [
       ...salvageNpcShips(npcSalvage),
       ...salvagePirateShips(context.pirates, options.sectorNpcs),
+      ...stationedDroneContact(context.field.sourceLocationId, context.drone, options.sectorNpcs).map(
+        (contact) => ({ ...contact, targetWreckId: null, salvageActive: false })
+      ),
     ].filter((ship) => !escaped?.has(ship.id)),
     state.selectedNpcId,
     options.getCombat?.() ?? null,
@@ -127,7 +131,16 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
       refresh();
     },
     onAttackNpc(id) {
-      attackSalvageNpc(options, context.field, service, context.npcSalvage, context.pirates, id);
+      attackSalvageNpc(
+        options,
+        context.field,
+        service,
+        context.npcSalvage,
+        context.pirates,
+        id,
+        true,
+        context.drone
+      );
     },
     ...salvageCombatControlOptions(options, refresh),
     onNavigate(target) {
@@ -432,7 +445,8 @@ function sceneController(context: SalvageSceneRuntime): SalvageSceneController {
         context.npcSalvage,
         context.pirates,
         id,
-        playerInitiated
+        playerInitiated,
+        context.drone
       );
     },
     getField() {

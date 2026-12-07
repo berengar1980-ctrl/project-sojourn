@@ -257,6 +257,13 @@ export function labImpact(
   if (age < 0 || age >= duration) return;
   local(ctx, point, 0, 1, () => {
     const frame = impactFrame(ctx, family, age / duration, shield);
+    // The impact layer is captured at contact, including the shield-breaking shot.
+    // Never draw hull fractures, hot debris or explosive hull effects on that layer.
+    if (shield) {
+      frame.surface(3 + frame.u * 12, 2 + frame.z * 3, frame.a * 0.8);
+      frame.flash(2);
+      return;
+    }
     switch (family) {
       case 'pulse_laser':
         impact_pulse_laser(frame);

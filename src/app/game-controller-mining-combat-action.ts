@@ -1,5 +1,6 @@
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
+import { stationedDroneTarget } from './game-controller-field-drone-contact';
 import { localMiningCombatArena } from './game-controller-combat';
 import { controllerLocalModel } from './game-controller-models';
 import {
@@ -18,13 +19,16 @@ export function startPlayerMiningCombat(
   const { state } = context;
   state.selectedNpcId = id;
   const local = state.localSpace?.getSnapshot();
+  const locationId = local?.instance.sourceLocationId ?? '';
+  const drone = stationedDroneTarget(locationId, context.economy.securityDrones.get(locationId), id);
   const target = patrolLocalActive(context)
     ? patrolCombatTarget(context, id)
     : (state.localNpcMining?.ships.find((entry) => entry.npcId === id) ??
       context.economy.localPirates
         .get(local?.instance.sourceLocationId ?? '')
         ?.snapshot(context.economy.sectorNpcs.npcs)
-        .find((entry) => entry.npcId === id));
+        .find((entry) => entry.npcId === id) ??
+      drone);
   if (!local || !target) return;
   const arena =
     patrolCombatArena(context) ??
@@ -39,7 +43,7 @@ export function startPlayerMiningCombat(
       ...arena,
       defenderPosition: { ...target.position },
       defenderHeadingRadians: target.headingRadians,
-      defenderVelocity: patrolCombatTarget(context, id)?.velocity ?? {
+      defenderVelocity: patrolCombatTarget(context, id)?.velocity ?? drone?.velocity ?? {
         x: Math.cos(target.headingRadians) * target.speed,
         y: Math.sin(target.headingRadians) * target.speed,
       },

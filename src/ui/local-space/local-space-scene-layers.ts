@@ -5,6 +5,7 @@ import { drawFieldNpcShipBase } from '../ships/field-npc-ship-renderer';
 import { drawFieldNpcName, drawFieldNpcSelection } from '../ships/field-ship-annotations';
 import { drawEmbeddedCombatShipTelemetry } from '../combat/embedded-combat-ship-telemetry';
 import { drawFieldEscort } from './local-security-drone-visual';
+import { isStationedDrone } from '../../systems/npcs/npc-combat-ai';
 import type { PvPMapCamera } from '../combat/pvp-map-camera';
 import { drawTargetDetailScanAtWorld } from '../local-operations/scan-effects';
 import { drawMiningChunkVisual, type MiningEffectsRenderer } from './mining-effects-renderer';
@@ -83,7 +84,8 @@ export abstract class LocalSpaceSceneLayers {
             width,
             height,
             timeSeconds,
-            this.model.npcCombats
+            this.model.npcCombats,
+            isStationedDrone(npc.id) ? this.model.securityDrone : undefined
           )
         );
         continue;
