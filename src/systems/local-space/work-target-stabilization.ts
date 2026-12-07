@@ -1,5 +1,4 @@
-import type { LocalAsteroid } from '../../core/local-space-types';
-import type { LocalSpaceServiceOptions } from './local-space-options';
+import type { LocalAsteroid, LocalSpaceInstance } from '../../core/local-space-types';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import type { ShipDefinition } from '../../core/ship-types';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
@@ -80,7 +79,11 @@ export function stabilizeWorkTarget(
 }
 
 export function stabilizeMiningTarget(
-  options: LocalSpaceServiceOptions,
+  options: {
+    readonly instance: LocalSpaceInstance;
+    readonly workTractor?: WorkTractorSetup;
+    readonly additionalObstacles?: () => readonly LocalAsteroid[];
+  },
   target: LocalAsteroid | null,
   seconds: number,
   enabled: boolean
