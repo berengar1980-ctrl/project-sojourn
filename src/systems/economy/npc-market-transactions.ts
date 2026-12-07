@@ -33,6 +33,10 @@ export function buyFromMarket(
 }
 
 export function npcNetSaleUnitPrice(npc: NpcEconomyState, price: number): number {
+  if (npc.role === 'miner' || npc.role === 'salvager' || npc.role === 'patrol') {
+    return Math.max(1, Math.round(price * 0.9));
+  }
+  if (npc.role === 'freighter') return Math.max(1, Math.round(price));
   const charter = 'tradeCharter' in npc ? npc.tradeCharter : undefined;
   const multiplier = charter === 'veylan' ? 0.93 : charter === 'mercator' ? 0.935 : 0.94;
   return Math.max(1, Math.round(price * multiplier));

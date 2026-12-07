@@ -120,7 +120,7 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
     systemMarketRows(location.id, context.marketIntel),
     Math.max(0, context.currentDay),
     runtime.cargoCapacityTons - context.smuggling.normalPenalty(ship.id),
-    context.charters.saleFeeRate(runtime.crewEffects.logistics.saleFeeRate),
+    ship.role === 'freighter' ? context.charters.saleFeeRate(0) : 0.1,
     {
       loose: context.componentInventory.list(),
       variants: shipyardTypes.flatMap((type) =>
@@ -173,7 +173,7 @@ function createTradeCallbacks(
 ): Pick<PortPanelOptions, 'onMarketRoute' | 'onBuy' | 'onSell' | 'onSellAll'> {
   const { navigation, trade, ship, marketIntel, location, currentDay, runtime, log, onRefresh } =
     context;
-  const saleFeeRate = context.charters.saleFeeRate(runtime.crewEffects.logistics.saleFeeRate);
+  const saleFeeRate = ship.role === 'freighter' ? context.charters.saleFeeRate(0) : 0.1;
 
   return {
     onMarketRoute: (destinationId) => {

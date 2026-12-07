@@ -31,20 +31,25 @@ function stockOf(options: DepotPricingOptions, resourceId: string): number {
   return options.pools[resourceId]?.physicalStocks?.[depotStockSource(options.depotId)] ?? 0;
 }
 
-export function priceForDelivery(
-  options: DepotPricingOptions,
+/** Published sector quote: 15% logistics margin, independent of stored quantity. */
+export function sectorDepotUnitPrice(
+  markets: EconomyMarketService,
   resource: EconomyResourceDefinition
 ): number {
-  const prices = options.markets
+  const prices = markets
     .snapshot()
     .flatMap((market) => (market.entries[resource.id] ? [market.entries[resource.id]!.price] : []));
   const reference = prices.length
     ? prices.reduce((sum, price) => sum + price, 0) / prices.length
     : resource.basePrice;
-  // Initial calibration: 65% of the sector mean at zero stock, declining with backlog.
-  const scale = Math.max(100, Math.round(240000 / resource.basePrice));
-  const stock = stockOf(options, resource.id);
-  return Math.max(0, Math.floor((reference * 0.65) / (1 + stock / scale)));
+  return Math.max(1, Math.round(reference * 0.85));
+}
+
+export function priceForDelivery(
+  options: DepotPricingOptions,
+  resource: EconomyResourceDefinition
+): number {
+  return sectorDepotUnitPrice(options.markets, resource);
 }
 
 /** Quote legal cargo against current stock without a depot cash limit. */
@@ -55,9 +60,9 @@ export function planDepotDelivery(
   if (!isLogisticsDepotId(options.depotId)) return [];
   return options.resources.flatMap((resource) => {
     if (resource.legality !== 'legal' || !options.pools[resource.id]) return [];
-    const price = priceForDelivery(options, resource);
-    if (price <= 0) return [];
     const quantity = available(resource.id);
+    if (quantity <= 0) return [];
+    const price = priceForDelivery(options, resource);
     const payout = quantity * price;
     if (quantity <= 0 || !Number.isSafeInteger(payout)) return [];
     return [{ resourceId: resource.id, quantity, payout }];

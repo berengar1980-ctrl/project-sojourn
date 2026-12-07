@@ -173,7 +173,7 @@ function bestSaleLocation(
   for (const market of Object.values(npc.marketIntel ?? {})) {
     const entry = market.entries[resourceId];
     if (!entry) continue;
-    const expectedRevenue = Math.round(entry.price * 0.94) * aboard;
+    const expectedRevenue = npcNetSaleUnitPrice(npc, entry.price) * aboard;
     const distance = distanceBetween(positions, npc.locationId, market.locationId);
     const quote = evaluateNpcSaleVoyage(
       npc,
@@ -473,7 +473,7 @@ export function chooseWorkerAction(
     finishNpcWorksite(npc);
   }
   if (planning && !npc.workLocationId) {
-    const candidate = chooseNpcWorksite(npc, planning, resources, positions, quoteTravel, day);
+    const candidate = chooseNpcWorksite(npc, planning, resources, positions, quoteTravel, day, markets);
     if (!candidate) {
       beginRest(npc);
       return;

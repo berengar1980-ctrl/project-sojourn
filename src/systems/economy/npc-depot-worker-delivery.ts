@@ -41,10 +41,11 @@ function routeScore(
   const travel = id === npc.locationId ? undefined : quoteTravel?.(npc, id, npc.credits);
   if (id !== npc.locationId && quoteTravel && !travel) return 0;
   const length = travel?.distance ?? distance(options, npc.locationId, id);
-  return (
-    Math.max(0, payout - (travel?.fuelExpense ?? 0)) /
-    (600 + length + returnDistance(npc, options, id))
-  );
+  const returning = returnDistance(npc, options, id);
+  const fallbackRate = 'fuelUse' in npc ? Math.max(0.1, Number(npc.fuelUse)) * 0.25 : 0.25;
+  const fuelRate = travel && length > 0 ? travel.fuelExpense / length : fallbackRate;
+  const expense = (travel?.fuelExpense ?? length * fuelRate) + returning * fuelRate;
+  return Math.max(0, payout - expense) / (600 + length + returning);
 }
 
 function directSaleScore(

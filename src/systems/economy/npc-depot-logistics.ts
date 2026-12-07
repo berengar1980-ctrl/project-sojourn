@@ -301,18 +301,20 @@ export function createNpcDepotLogistics(
       return true;
     },
     deliverWorker(npc, day, quoteTravel) {
-      return chooseWorkerDepotDelivery(npc, { pools, resources, markets, positions }, day, quoteTravel);
+      return chooseWorkerDepotDelivery(
+        npc,
+        { pools, resources, markets, positions },
+        day,
+        quoteTravel
+      );
     },
     choose(npc, day, quoteTravel) {
       if (!activeFreighter(npc)) return false;
       rotateLeases(day);
       if (npcCargoUsed(npc) > 0) return false;
       const lease = state.leases.find((entry) => entry.npcId === npc.id);
-      if (
-        lease &&
-        lease.remaining > 0 &&
-        npcPickupLots(npc, lease.depotId, pools, resources).length > 0
-      ) {
+      const available = lease && npcPickupLots(npc, lease.depotId, pools, resources).length > 0;
+      if (lease && lease.remaining > 0 && available) {
         if (npc.locationId === lease.depotId) {
           if (
             npc.autonomy?.depotVisit !== 'complete' &&

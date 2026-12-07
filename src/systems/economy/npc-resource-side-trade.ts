@@ -13,6 +13,7 @@ import type {
   NpcTravelOperatingQuote,
 } from './npc-economy-types';
 import { npcMarketConfidence } from './npc-market-knowledge';
+import { npcNetSaleUnitPrice } from './npc-market-transactions';
 
 export type { EconomyPoint, NpcTradeMarketEntry, NpcTradeMarketView } from './npc-economy-types';
 
@@ -135,6 +136,7 @@ interface ScoredPlan {
 }
 
 function destinationCandidate(
+  npc: NpcEconomyState,
   resource: EconomyResourceDefinition,
   source: NpcTradeMarketView,
   destination: NpcTradeMarketView,
@@ -153,7 +155,7 @@ function destinationCandidate(
   const { extraDistance, extraExpense } = detour;
   const day = context.day ?? 0;
   const confidence = npcMarketConfidence(destination.observedDay ?? day, day);
-  const sellUnitPrice = Math.max(1, Math.floor(sell.price * 0.94 * confidence));
+  const sellUnitPrice = Math.max(1, Math.floor(npcNetSaleUnitPrice(npc, sell.price) * confidence));
   const costBasis = maxQuantity * buy.price;
   const expectedProfit = maxQuantity * sellUnitPrice - costBasis - extraExpense;
   const roi = expectedProfit / Math.max(1, costBasis);
@@ -200,6 +202,7 @@ function bestResourceCandidate(
   let best: ScoredPlan | null = null;
   for (const destination of context.markets) {
     const candidate = destinationCandidate(
+      npc,
       resource,
       source,
       destination,
