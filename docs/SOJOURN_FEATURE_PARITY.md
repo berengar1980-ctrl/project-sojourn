@@ -2838,3 +2838,17 @@ Drift von 5,8 m/s, nicht Stillstand. Wracks nutzen die vorhandenen physischen
 Körper; Depots und statische Wracks sind ausgeschlossen. Nahscan und
 Wrackinspektion warten während einer aktiven Stabilisierung. Kampftraktor,
 Kollisionen und Navigation behalten ihre bisherigen Zuständigkeiten.
+
+## Review-Log (2026-12-07): Strategische NPC-Verfolgung (PR #453)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Die vorhandene strategische Kampfsteuerung beendet erfolglose Verfolgungen
+nach 60 Sekunden ohne ausreichende Annäherung oder 180 Sekunden Gesamtdauer
+sowie bei Erreichen der Treibstoffreserve. Verwaiste Verfolgungszustände
+werden bereinigt, ohne aktive Gefechte anderer Teilnehmer aufzulösen.
+Eine kurze Wiederangriffssperre verhindert unmittelbare Wiederholung.
+Der physische Rückflug nutzt bei Bedarf die vorhandene kostenpflichtige
+Notbetankung. Keine neue Flug- oder Kampfengine, keine Änderung der
+taktischen Kampfphysik, Depotpreise oder Save-Version. Die gezielten
+Regressionen und Architekturprüfungen sind bestanden; die erneute
+Langzeitsimulation und der vollständige Quality Gate stehen aus.
