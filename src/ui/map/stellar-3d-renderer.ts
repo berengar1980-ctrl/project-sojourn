@@ -137,7 +137,11 @@ export class Stellar3dRenderer {
     return true;
   }
 
-  private bodyImage(options: BodyDrawOptions, extent: number, size: number): HTMLCanvasElement | null {
+  private bodyImage(
+    options: BodyDrawOptions,
+    extent: number,
+    size: number
+  ): HTMLCanvasElement | null {
     const { id, biome, light, yaw, tilt, time } = options;
     const length = Math.hypot(light.x, light.y) || 1;
     const lightX = light.x / length;
