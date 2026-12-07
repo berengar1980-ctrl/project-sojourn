@@ -5,6 +5,12 @@ import {
   type StationModuleLayout,
 } from './station-layout-generator';
 
+import {
+  projectSpaceOffset,
+  transformSpacePlane,
+  type SpaceViewOrientation,
+} from './space-view-projection';
+
 export type StationDetailLevel = 'map' | 'dock';
 
 interface StationDrawOptions {
@@ -14,6 +20,7 @@ interface StationDrawOptions {
   readonly radius: number;
   readonly detailLevel: StationDetailLevel;
   readonly light?: WorldPoint;
+  readonly orientation?: SpaceViewOrientation;
 }
 
 function normalize(point: WorldPoint): WorldPoint {
@@ -70,17 +77,52 @@ export class ProceduralStationRenderer {
     this.applyDirectionalLight(options.radius, layout.rotation, options.light);
     sprite.restore();
 
+    this.drawStationSprite(options, extent);
+  }
+
+  private drawStationSprite(options: StationDrawOptions, extent: number): void {
     this.context.save();
     this.context.imageSmoothingEnabled = true;
     this.context.imageSmoothingQuality = 'high';
-    this.context.drawImage(
-      this.spriteCanvas,
-      options.point.x - extent / 2,
-      options.point.y - extent / 2,
-      extent,
-      extent
-    );
+    if (options.orientation && options.detailLevel === 'map') {
+      this.drawProjectedSprite(options, extent, options.orientation);
+    } else {
+      this.context.drawImage(
+        this.spriteCanvas,
+        options.point.x - extent / 2,
+        options.point.y - extent / 2,
+        extent,
+        extent
+      );
+    }
     this.context.restore();
+  }
+
+  private drawProjectedSprite(
+    options: StationDrawOptions,
+    extent: number,
+    orientation: SpaceViewOrientation
+  ): void {
+    const context = this.context;
+    const thickness = options.radius * 0.18;
+    const drawLayer = (height: number): void => {
+      const offset = projectSpaceOffset(0, 0, height, orientation);
+      context.save();
+      transformSpacePlane(
+        context,
+        { x: options.point.x + offset.x, y: options.point.y + offset.y },
+        orientation
+      );
+      context.drawImage(this.spriteCanvas, -extent / 2, -extent / 2, extent, extent);
+      context.restore();
+    };
+    context.filter = 'brightness(0.48)';
+    const layers = Math.max(1, Math.min(12, Math.ceil(thickness * Math.sin(orientation.tilt))));
+    for (let layer = 0; layer < layers; layer += 1) {
+      drawLayer(thickness * (layer / layers - 0.5));
+    }
+    context.filter = 'none';
+    drawLayer(thickness * 0.5);
   }
 
   private layout(id: string, type: StationType): StationLayout {
