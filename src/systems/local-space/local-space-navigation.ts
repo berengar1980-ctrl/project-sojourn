@@ -28,6 +28,7 @@ interface RouteCandidate {
 export interface RoutePlanningOptions {
   readonly surfaceDistance?: number;
   readonly preferredApproach?: WorldPoint;
+  readonly avoidApproach?: WorldPoint;
   readonly start: WorldPoint;
   readonly target: LocalAsteroid;
   readonly asteroids: readonly RouteObstacle[];
@@ -352,7 +353,8 @@ export function planWorkApproachRoute(
   options: Omit<PointRoutePlanningOptions, 'target'>,
   center: WorldPoint,
   range: number,
-  preferred: WorldPoint
+  preferred: WorldPoint,
+  avoidApproach?: WorldPoint
 ): readonly WorldPoint[] {
   const baseAngle = Math.atan2(preferred.y - center.y, preferred.x - center.x);
   const candidates: RouteCandidate[] = [];
@@ -365,6 +367,7 @@ export function planWorkApproachRoute(
     });
     if (target.x <= 0 || target.y <= 0 || target.x >= options.width || target.y >= options.height)
       continue;
+    if (avoidApproach && distance(target, avoidApproach) < 24) continue;
     const plan = planPointRoute({ ...options, target });
     if (plan.compromised || plan.route.length < 2) continue;
     candidates.push({ points: plan.route, cost: routeCost(plan.route) });
@@ -385,7 +388,8 @@ export function planMiningApproachRoute(options: RoutePlanningOptions): readonly
     },
     options.target.position,
     workSurfaceDistance(options.target.radius, options.surfaceDistance ?? 120),
-    options.preferredApproach ?? options.start
+    options.preferredApproach ?? options.start,
+    options.avoidApproach
   );
 }
 

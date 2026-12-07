@@ -1,5 +1,20 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Mehrfachauswahl bei der Materialbergung (PR #449)
+
+**Keine Speicheränderung:** Die ausgewählten Material-IDs und die Reihenfolge
+der laufenden Bergung sind flüchtige Zustände der lokalen Bergungsszene.
+Nach einem Szenenwechsel oder Neustart sind wieder alle verfügbaren
+Materialien vorausgewählt. Bereits geborgene Mengen und verbleibende
+Wrackreserven nutzen weiterhin die bestehenden Fracht-, Wirtschafts- und
+Feldautoritäten; es werden keine zusätzlichen Bestände angelegt.
+Die vorhandenen Boarding-Ergebnisse, verbleibenden Verteidiger und
+Crew-Verletzungen bleiben unverändert gespeichert. Ungesicherte Decks
+blockieren nur die separate Extraktion besonderer Schiffsmodule, nicht
+die externe Materialbergung. Keine neue Save-Version oder Domainautorität.
+Die Regressionstests prüfen Materialentnahme nach einer Niederlage,
+abgewählte Ressourcen und die weiterhin gesperrte Komponentenbergung.
+
 ## NPC-Sammelfracht und Zusatzhandel
 
 Der bestehende NPC-Autonomiezustand enthält optional eine Lieferabsicht
@@ -2384,24 +2399,6 @@ Nach der letzten Entnahme und Abrechnung ist eine erneute Bewerbung nötig.
 NPCs prüfen vor dem Abflug weiterhin den tatsächlichen Depotbestand.
 Keine neuen Save-Felder; die bestehenden Kapazitätsgrenzen bleiben erhalten.
 
-### Logistikdepots – Sofortzahlung und sektorweiter Preis
-
-Neue Entnahmen belasten das bestehende Spieler- oder NPC-Guthaben sofort
-und reduzieren die physische Depot-Kostenbasis proportional. Die bisherige
-Konzessionsliste speichert die Herkunft der Bonusfracht weiterhin; neue
-Lose haben keine offene Schuld (cost = 0). Der vorhandene repaid-Zähler
-summiert nun Sofortzahlungen und noch nötige Alt-Abrechnungen. Beim Restore
-wird das bisherige optionale cash-Feld verworfen; bereits unbezahlte
-Alt-Lose behalten ihre offene Kostenbasis bis zur bisherigen Abrechnung.
-Keine neue Save-Version oder weitere Zustandsautorität. Der neue
-Pickup-Plan ist eine zustandslose Berechnung aus Bestand, Kostenbasis,
-Kapazität und Guthaben. Preise für neue Einlagerungen sind 85 Prozent
-des aktuellen Sektormittels, unabhängig vom Depotbestand. Bestehende
-Einlagerungskosten werden nicht rückwirkend umbewertet. Rollenpreise,
-Arbeitsgebietsbewertung und Audit-Telemetrie benötigen keine Save-Felder.
-Regressionen prüfen Teilentnahme, Sofortzahlung, Herkunftsbonus,
-Frachtverlust und Wiederherstellung älterer Checkpoints.
-
 ### Logistikdepots – freie Felder und direkter Anflug
 
 Alle drei Depotfelder werden aus ihrem vorhandenen Seed ohne natürliche
@@ -2422,3 +2419,32 @@ Karrieren verwenden dieselbe idempotente Registrierung; keine neue
 Save-Version. Hauptdrohne, Eskorte, Kampf und Ersatz nutzen die bisherigen
 NPC- und lokalen Feld-Checkpoint-Owner. Es wird keine neue Bewegungs-
 oder Kampfinstanz eingeführt.
+
+### Gemeinsame Feldnavigation – blockierte Ausweich- und Arbeitsziele
+
+Die vorhandenen TrafficProgress- und RouteState-Checkpoints bleiben die
+einzigen Autoritäten. Ein physisch blockierter Ausweichpunkt wird nach
+zwei Sekunden neu bewertet; die vorhandenen Warte- und Blockadezähler
+steuern den Wiederanlauf. Die bestehende Kollisionsphysik bleibt aktiv.
+Miner suchen nach acht Sekunden ohne Fortschritt bei geringer Geschwindigkeit
+einen anderen erreichbaren Arbeitspunkt mit dem gemeinsamen Routenplaner.
+Falls dieser fehlt, prüfen sie bis zu acht alternative Erzasteroiden und
+verlassen andernfalls das Feld regulär. Keine neuen Save-Felder oder IDs.
+
+### Logistikdepots – Sofortzahlung und sektorweiter Preis
+
+Neue Entnahmen belasten das bestehende Spieler- oder NPC-Guthaben sofort
+und reduzieren die physische Depot-Kostenbasis proportional. Die bisherige
+Konzessionsliste speichert die Herkunft der Bonusfracht weiterhin; neue
+Lose haben keine offene Schuld (cost = 0). Der vorhandene repaid-Zähler
+summiert nun Sofortzahlungen und noch nötige Alt-Abrechnungen. Beim Restore
+wird das bisherige optionale cash-Feld verworfen; bereits unbezahlte
+Alt-Lose behalten ihre offene Kostenbasis bis zur bisherigen Abrechnung.
+Keine neue Save-Version oder weitere Zustandsautorität. Der neue
+Pickup-Plan ist eine zustandslose Berechnung aus Bestand, Kostenbasis,
+Kapazität und Guthaben. Preise für neue Einlagerungen sind 90 Prozent
+des aktuellen Sektormittels, unabhängig vom Depotbestand. Bestehende
+Einlagerungskosten werden nicht rückwirkend umbewertet. Rollenpreise,
+Arbeitsgebietsbewertung und Audit-Telemetrie benötigen keine Save-Felder.
+Regressionen prüfen Teilentnahme, Sofortzahlung, Herkunftsbonus,
+Frachtverlust und Wiederherstellung älterer Checkpoints.

@@ -31,7 +31,7 @@ function stockOf(options: DepotPricingOptions, resourceId: string): number {
   return options.pools[resourceId]?.physicalStocks?.[depotStockSource(options.depotId)] ?? 0;
 }
 
-/** Published sector quote: 15% logistics margin, independent of stored quantity. */
+/** Published sector quote: 10% logistics margin, independent of stored quantity. */
 export function sectorDepotUnitPrice(
   markets: EconomyMarketService,
   resource: EconomyResourceDefinition
@@ -42,7 +42,7 @@ export function sectorDepotUnitPrice(
   const reference = prices.length
     ? prices.reduce((sum, price) => sum + price, 0) / prices.length
     : resource.basePrice;
-  return Math.max(1, Math.round(reference * 0.85));
+  return Math.max(1, Math.round(reference * 0.9));
 }
 
 export function priceForDelivery(

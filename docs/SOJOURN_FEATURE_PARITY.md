@@ -1,5 +1,17 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-07): Materialbergung und Mehrfachauswahl (PR #449)
+
+**keine Statusänderung** der 241 Voidbound-Feature-IDs. Alle verfügbaren
+Materialien eines analysierten Wracks sind vorausgewählt und einzeln
+abwählbar. Ausgewählte Ressourcen werden mit unveränderter Zyklusdauer
+nacheinander geborgen; abgewählte Bestände bleiben erhalten. Externe
+Materialbergung bleibt auch nach einer Niederlage im Enterkampf möglich.
+Besondere Schiffsmodule erfordern weiterhin gesicherte Decks; Verluste
+und Verteidigerzustand bleiben erhalten. Keine Änderung des Save-Schemas.
+Regressionstests prüfen die Auswahl, die tatsächliche Materialentnahme
+und die weiterhin geschützte Komponentenbergung.
+
 ## Review-Log: NPC-Sammelfracht und Zusatzhandel
 
 **Keine Statusänderung** der 241 Voidbound-Feature-IDs. Frachter bewerten
@@ -2780,18 +2792,6 @@ Nach der letzten Entnahme und Abrechnung ist eine erneute Bewerbung nötig.
 NPCs prüfen vor dem Abflug weiterhin den tatsächlichen Depotbestand.
 Keine neuen Save-Felder; die bestehenden Kapazitätsgrenzen bleiben erhalten.
 
-## Review-Log (2026-12-07): Depotpreis und Sofortzahlung
-
-Keine Änderung historischer Feature-IDs. Depotkassen entfallen; neue
-Entnahmen werden sofort bezahlt, mit Teilentnahmen bei knappen Credits.
-Der Herkunftsbonus von fünf Prozent bleibt erhalten. Der Ankaufspreis
-für neue Lieferungen beträgt 85 Prozent des aktuellen Sektormittels,
-unabhängig vom Lagerbestand. Arbeitsschiffe vergleichen den regulären
-Marktpreis nach zehn Prozent Abschlag mit dem Depotangebot und dem
-Reiseaufwand. Arbeitsgebietsranking berücksichtigt nahe Depots.
-Der Langzeitaudit protokolliert Entscheidungen und Zahlungssalden;
-die vollständige Langzeitabnahme steht aus.
-
 ## Review-Log (2026-12-07): Freie Logistikfelder
 
 Die drei Logistikfelder verwenden ausschließlich die Depotstation als
@@ -2808,3 +2808,26 @@ Jedes der drei Depots erhält genau zwei vorhandene GC-87-Drohnen
 Kampferkennung und Ersatz folgen der vorhandenen Feldsicherheit.
 Andere Gebiete behalten ihre bisherige gefahrengesteuerte Drohnenzahl.
 Die gemeinsame Navigation bleibt unverändert.
+
+## Review-Log (2026-12-07): Feldnavigation Stillstand
+
+Die gemeinsame Verkehrsprüfung ermöglicht eine kontrollierte Auswärts-
+bewegung aus einem bereits unterschrittenen Sicherheitsabstand, weiterhin
+mit physischer Kontaktprüfung. Dauerhaft blockierte Ausweichpunkte werden
+verworfen. Miner verwenden die vorhandene Arbeitsanflugplanung erneut und
+wechseln bei Bedarf den Erzasteroiden. Kein Teleport, keine neue Flugengine,
+keine Änderung an Preisen, Depots, Waffen oder Ressourcenregeneration.
+Regressionen decken die beobachtete Audit-Geometrie und blockierte Arbeits-
+punkte ab; erneute Langzeitabnahme ausstehend.
+
+## Review-Log (2026-12-07): Depotpreis und Sofortzahlung
+
+Keine Änderung historischer Feature-IDs. Depotkassen entfallen; neue
+Entnahmen werden sofort bezahlt, mit Teilentnahmen bei knappen Credits.
+Der Herkunftsbonus von fünf Prozent bleibt erhalten. Der Ankaufspreis
+für neue Lieferungen beträgt 90 Prozent des aktuellen Sektormittels,
+unabhängig vom Lagerbestand. Arbeitsschiffe vergleichen den regulären
+Marktpreis nach zehn Prozent Abschlag mit dem Depotangebot und dem
+Reiseaufwand. Arbeitsgebietsranking berücksichtigt nahe Depots.
+Der Langzeitaudit protokolliert Entscheidungen und Zahlungssalden;
+die vollständige Langzeitabnahme steht aus.

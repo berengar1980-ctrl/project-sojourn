@@ -26,10 +26,10 @@ const positions = {
 };
 const decision = [];
 const options = { resources, markets, pools, positions, onDecision: (row) => decision.push(row) };
-assert.equal(priceForDelivery({ ...options, depotId: alpha }, resources[0]), 85);
-assert.equal(priceForDelivery({ ...options, depotId: beta }, resources[0]), 85);
+assert.equal(priceForDelivery({ ...options, depotId: alpha }, resources[0]), 90);
+assert.equal(priceForDelivery({ ...options, depotId: beta }, resources[0]), 90);
 marketEntries[1].entries.ore.price = 100;
-assert.equal(priceForDelivery({ ...options, depotId: alpha }, resources[0]), 94);
+assert.equal(priceForDelivery({ ...options, depotId: alpha }, resources[0]), 99);
 marketEntries[1].entries.ore.price = 80;
 function worker(role) {
   return {
