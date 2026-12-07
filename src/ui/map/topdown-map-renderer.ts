@@ -283,7 +283,8 @@ export class StarMapRenderer {
           height,
           this.labelsVisible,
           this.displayMode === 'nav',
-          orbitalAngles
+          orbitalAngles,
+          this.camera.getOrientation().tilt
         )
         .map((hit) => ({ ...hit, kind: 'npc' as const }))
     );
@@ -325,7 +326,8 @@ export class StarMapRenderer {
       this.camera.getRelativeZoom(),
       performance.now() / 1000,
       { x: starPoint.x - point.x, y: starPoint.y - point.y },
-      (heading) => this.camera.screenHeading(heading)
+      (heading) => this.camera.screenHeading(heading),
+      this.camera.getOrientation().tilt
     );
   }
   private drawStar(width: number, height: number): void {
