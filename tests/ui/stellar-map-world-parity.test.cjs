@@ -18,6 +18,7 @@ require.extensions['.ts'] = (module, filename) => module._compile(transpile(file
 const { narrowsSector } = require('../../src/data/maps/narrows-sector.ts');
 const { MapCamera } = require('../../src/ui/map/map-camera.ts');
 const scale = require('../../src/ui/map/map-visual-scale.ts');
+const { projectPlanetRing } = require('../../src/ui/map/planet-ring-renderer.ts');
 
 const noop = () => {};
 const calls = [];
@@ -122,7 +123,10 @@ function render(mode, yaw, tilt) {
   assert.equal(fog.regions, narrowsSector.regions);
   assert.equal(fog.bands.yellow, false);
   assert.equal(fog.visible, true);
-  assert.equal(calls.some((call) => call.type === 'background'), mode !== 'nav');
+  assert.equal(
+    calls.some((call) => call.type === 'background'),
+    mode !== 'nav'
+  );
   return bodies;
 }
 
@@ -138,6 +142,25 @@ render('stellar-3d', Math.PI / 3, Math.PI / 4);
 camera.zoomAt(3, { x: width / 2, y: height / 2 }, width, height);
 render('stellar-3d', -0.8, Math.PI / 3);
 assert.equal(JSON.stringify(narrowsSector), worldBefore);
+
+// Rotation must preserve the true radius of a ring, including its depth component.
+for (const yaw of [0, 0.6, -2.2, Math.PI]) {
+  for (const tilt of [0, 0.4, Math.PI / 3]) {
+    const orientation = { yaw, tilt };
+    for (const ratio of [0.33, 0.38]) {
+      for (let index = 0; index < 36; index += 1) {
+        const angle = (index * Math.PI) / 18;
+        const point = projectPlanetRing(angle, 60, ratio, orientation);
+        assert.ok(Math.abs(Math.hypot(point.x, point.y, point.depth) - 60) < 1e-8);
+      }
+    }
+  }
+}
+
+const front = projectPlanetRing(Math.PI / 2, 60, 0.33, { yaw: 0, tilt: 0 });
+const back = projectPlanetRing((3 * Math.PI) / 2, 60, 0.33, { yaw: 0, tilt: 0 });
+assert.ok(front.depth > 0 && back.depth < 0);
+assert.ok(Math.abs(front.depth + back.depth) < 1e-8);
 
 console.log(
   `PASS all ${locations.length} Narrows celestial bodies, picking and shared nebula paths`
