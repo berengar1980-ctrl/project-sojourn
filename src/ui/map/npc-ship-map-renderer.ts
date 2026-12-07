@@ -5,7 +5,7 @@ import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-rend
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { MapCamera } from './map-camera';
-import { mapLocationVisualRadius, starMapShipWidth } from './map-visual-scale';
+import { mapLocationVisualRadius, mapShipHullDepth, starMapShipWidth } from './map-visual-scale';
 import { OrbitalMapTransitions, projectOrbitalMapShip } from './orbital-map-projection';
 import {
   layoutNpcMapLabels,
@@ -44,7 +44,8 @@ export class NpcShipMapRenderer {
     height: number,
     labelsVisible: boolean,
     navMode = false,
-    orbitalAngles: ReadonlyMap<string, number> = new Map()
+    orbitalAngles: ReadonlyMap<string, number> = new Map(),
+    tilt = 0
   ): NpcShipMapHitArea[] {
     const hits: NpcShipMapHitArea[] = [];
     const zoom = camera.getRelativeZoom();
@@ -77,6 +78,7 @@ export class NpcShipMapRenderer {
         width: widthPx,
         height: widthPx / aspect,
         angle: camera.screenHeading(npc.headingRadians),
+        hullDepth: mapShipHullDepth(widthPx / aspect, tilt),
       };
 
       if (navMode) {
@@ -273,6 +275,7 @@ export class NpcShipMapRenderer {
         },
         offsetX: offset.x,
         offsetY: offset.y,
+        hullDepth: geometry.hullDepth ?? 0,
       });
     } else {
       this.context.fillStyle =
