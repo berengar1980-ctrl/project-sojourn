@@ -4,7 +4,13 @@ import {
   workerCombatSuspended,
   workerMustExit,
   workerStepSeconds,
+  recoverWorkerApproach,
+  resetWorkerApproach,
 } from './npc-worker-primitives';
+import {
+  stabilizeWorkTarget,
+  workTargetNeedsStabilization,
+} from '../local-space/work-target-stabilization';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { moveFieldShip } from '../navigation/field-ship-routing';
 import { endTrafficLeg } from '../navigation/field-traffic-priority';
@@ -12,6 +18,7 @@ import { workerGateAvailable } from './npc-local-field-arrivals';
 import { FIELD_EXIT_RADIUS, seededLocalGate } from '../../core/local-space-exit';
 import { cloneCareerJson } from '../persistence/career-save-contract';
 import { stageLocalMinerCheckpoint } from './npc-local-mining-checkpoint';
+import { distance } from '../../core/field-geometry';
 import type { LocalAsteroid } from '../../core/local-space-types';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import type { SectorNpcState } from '../../core/npc-types';
@@ -22,6 +29,7 @@ import {
   createLocalNpcPhysicalPose,
   localNpcCruiseSpeed,
   localNpcFlightPerformance,
+  npcWorkTractor,
   syncLocalNpcWorkerPose,
 } from './npc-local-physical-pose';
 import { resolveMinerCollisions } from './npc-local-mining-contacts';
@@ -36,6 +44,7 @@ import {
   selectMinerWorkTarget,
   planMinerApproach,
   MINING_APPROACH_CLEARANCE,
+  NPC_MINING_SURFACE_DISTANCE,
   holdMinerWorkRange,
   minerReadyForWork,
   chooseEventChoice,
@@ -64,6 +73,7 @@ function beginExit(runtime: MinerRuntime, ship: LocalNpcMinerState): void {
   delete ship.routeState;
   endTrafficLeg(ship);
   ship.targetAsteroidId = null;
+  delete ship.workRecovery;
   ship.laserActive = false;
   ship.scanProgress = 0;
   ship.exitPoint = seededLocalGate(
@@ -171,6 +181,7 @@ function mine(
     };
     deposit.oreRemaining = Math.max(0, deposit.oreRemaining - accepted);
     runtime.options.onAsteroidMined?.(npc, asteroid, deposit.resourceId, accepted);
+    resetWorkerApproach(ship);
   }
   if (workerMustExit(npc, accepted)) {
     beginExit(runtime, ship);
@@ -227,14 +238,22 @@ function advanceApproaching(
     assignTarget(runtime, ship, npc);
     return;
   }
-  if ((ship.trafficProgress?.waiting ?? 0) >= 8 && ship.speed < 5) {
-    const rejected = miningApproachPoint(ship, asteroid);
-    if (!planMinerApproach(ship, asteroid, runtime.options, rejected)) {
-      assignTarget(runtime, ship, npc, asteroid.id);
-    }
-    return;
-  }
   const point = miningApproachPoint(ship, asteroid);
+  const error = Math.abs(
+    distance(ship.position, asteroid.position) - asteroid.radius - NPC_MINING_SURFACE_DISTANCE
+  );
+  if (
+    recoverWorkerApproach(
+      ship,
+      asteroid.id,
+      error,
+      dt,
+      (ship.trafficProgress?.waiting ?? 0) >= 8 && Math.abs(ship.speed) < 5,
+      () => planMinerApproach(ship, asteroid, runtime.options, point),
+      () => assignTarget(runtime, ship, npc, asteroid.id)
+    )
+  )
+    return;
   const rockBlockers = solidFieldRockObstacles(runtime.options.getAsteroids());
   const arrived = moveFieldShip(
     ship,
@@ -319,6 +338,10 @@ function advanceMiner(
   npc: SectorNpcState,
   dt: number
 ): boolean {
+  const target = runtime.options.getAsteroids().find((rock) => rock.id === ship.targetAsteroidId);
+  if (target && ship.phase !== 'exiting' && workTargetNeedsStabilization(target)) {
+    stabilizeWorkTarget(ship, target, npcWorkTractor(npc), dt, runtime.options.getAsteroids());
+  }
   holdMinerWorkRange(
     ship,
     runtime.options.getAsteroids(),

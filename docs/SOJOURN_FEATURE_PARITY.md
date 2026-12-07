@@ -2831,3 +2831,22 @@ Marktpreis nach zehn Prozent Abschlag mit dem Depotangebot und dem
 Reiseaufwand. Arbeitsgebietsranking berücksichtigt nahe Depots.
 Der Langzeitaudit protokolliert Entscheidungen und Zahlungssalden;
 die vollständige Langzeitabnahme steht aus.
+
+### Arbeitsziel-Recovery
+
+NPC-Miner verwenden den Bergungs-Arbeitsabstand (105 m, Navigationsfreiraum
+65 m). Beide lokalen Arbeitssysteme nutzen dieselbe begrenzte Fortschrittsprüfung
+und den bestehenden Routenplaner. Nach 30 s ohne Annäherungsfortschritt oder
+120 s Anflugzeit folgt ein alternativer Anflug, danach Zielwechsel. Keine
+Änderung der Kampf-, Traktor-, Kollisions- oder Spieler-Mining-Physik.
+
+### Automatische Traktor-Stabilisierung
+
+Nahscan, Mining und Wrackarbeit verwenden denselben physikalischen
+Arbeitsziel-Stabilisator für Spieler und NPC. Die installierte Traktor-
+reichweite und Energieversorgung begrenzen die Aktivierung, die Körpermasse
+und der begrenzte Gegenimpuls bestimmen die Abbremsdauer. Ziel ist eine
+Drift von 5,8 m/s, nicht Stillstand. Wracks nutzen die vorhandenen physischen
+Körper; Depots und statische Wracks sind ausgeschlossen. Nahscan und
+Wrackinspektion warten während einer aktiven Stabilisierung. Kampftraktor,
+Kollisionen und Navigation behalten ihre bisherigen Zuständigkeiten.

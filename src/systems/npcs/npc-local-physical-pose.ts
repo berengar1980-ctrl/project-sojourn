@@ -9,6 +9,10 @@ import {
   resolveShipCombatMovementStats,
 } from '../ships';
 import { SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';
+import {
+  resolveWorkTractor,
+  type WorkTractorSetup,
+} from '../local-space/work-target-stabilization';
 import { ensureNpcInstalledComponents, npcCombatSkill } from './npc-upgrade-service';
 
 export type LocalNpcPhysicalPose = PhysicalShipState & { readonly speed: number };
@@ -90,4 +94,10 @@ export function syncLocalNpcWorkerPose<T extends PhysicalShipState & { npcId: st
   if (!ship) return;
   setLocalNpcPhysicalPose(ship, position, headingRadians, velocity, maneuvering, bounds);
   afterSync(ship);
+}
+
+export function npcWorkTractor(npc: SectorNpcState): WorkTractorSetup | undefined {
+  const definition = getShipDefinition(npc.shipId);
+  if (!definition) return undefined;
+  return resolveWorkTractor(definition, ensureNpcInstalledComponents(npc));
 }

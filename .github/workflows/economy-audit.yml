@@ -3,7 +3,7 @@ name: Sojourn economy audit
 on:
   push:
     branches:
-      - audit/depot-90percent-nav-90d-2026-12-07
+      - audit/depot-work-tractor-90d-2026-12-07
   workflow_dispatch:
     inputs:
       days:

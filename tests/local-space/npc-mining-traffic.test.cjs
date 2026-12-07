@@ -269,6 +269,62 @@ assert(
     recovering.routeState.target.x - blocker.position.x,
     recovering.routeState.target.y - blocker.position.y
   ) >=
-    blocker.radius + 46,
+    blocker.radius + 65,
   'the alternate berth clears the empty neighboring asteroid'
 );
+
+const { recoverWorkerApproach, rejectedWorkerTargets, validWorkerApproachRecovery } =
+  loadStandaloneTypeScriptModule(root, 'src/systems/npcs/npc-worker-primitives.ts');
+const workOwner = {};
+let retries = 0;
+let switches = 0;
+for (let seconds = 0; seconds < 60; seconds++) {
+  recoverWorkerApproach(
+    workOwner,
+    'fast-rock',
+    1,
+    1,
+    false,
+    () => {
+      retries++;
+      return true;
+    },
+    () => {
+      switches++;
+    }
+  );
+}
+assert.equal(retries, 1, 'a moving target with no work progress gets one alternate approach');
+assert.equal(switches, 1, 'a failed moving target is released even without traffic waiting');
+assert.deepEqual(rejectedWorkerTargets(workOwner), ['fast-rock']);
+assert(validWorkerApproachRecovery(JSON.parse(JSON.stringify(workOwner.workRecovery))));
+assert(!validWorkerApproachRecovery({ ...workOwner.workRecovery, elapsed: -1 }));
+console.log('PASS shared worker recovery rejects persistent moving targets');
+
+const { stabilizeWorkTarget, WORK_TARGET_DRIFT_SPEED } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/work-target-stabilization.ts'
+);
+const fastRock = structuredClone(oreRock);
+fastRock.physics.velocity = { x: 48, y: 0 };
+fastRock.position = { x: 200, y: 100 };
+const tug = { position: { x: 100, y: 100 }, velocity: { x: 0, y: 0 } };
+const tractor = { range: 340, shipMass: 1000 };
+const initialMomentum = fastRock.physics.mass * 48;
+assert(!stabilizeWorkTarget(tug, fastRock, undefined, 0.05, []));
+assert(!stabilizeWorkTarget(tug, fastRock, { ...tractor, range: 50 }, 0.05, []));
+const obstruction = { ...fastRock, id: 'beam-blocker', position: { x: 150, y: 100 } };
+assert(!stabilizeWorkTarget(tug, fastRock, tractor, 0.05, [obstruction]));
+for (let step = 0; step < 300; step++) {
+  stabilizeWorkTarget(tug, fastRock, tractor, 0.05, [fastRock]);
+}
+assert(Math.abs(fastRock.physics.velocity.x - WORK_TARGET_DRIFT_SPEED) < 1e-8);
+assert(
+  Math.abs(
+    fastRock.physics.mass * fastRock.physics.velocity.x +
+      tractor.shipMass * tug.velocity.x -
+      initialMomentum
+  ) < 1e-7
+);
+assert(!stabilizeWorkTarget(tug, fastRock, tractor, 0.05, [fastRock]));
+console.log('PASS work tractor respects range, obstruction, drift floor and momentum');

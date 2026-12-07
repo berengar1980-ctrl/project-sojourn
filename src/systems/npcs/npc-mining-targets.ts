@@ -1,4 +1,8 @@
-import { workerAtAssignment } from './npc-worker-primitives';
+import {
+  workerAtAssignment,
+  rejectedWorkerTargets,
+  type WorkerApproachRecovery,
+} from './npc-worker-primitives';
 import { planMiningApproachRoute } from '../local-space/local-space-navigation';
 import { trafficRouteBodies } from '../navigation/field-traffic-obstacles';
 import { endTrafficLeg } from '../navigation/field-traffic-priority';
@@ -18,7 +22,12 @@ import { type ShipFlightBounds, type ShipFlightPerformance } from '../../core/sh
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { MiningEventCheckpoint } from '../local-space/mining-event-checkpoint';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
-import { withinWorkRange, workPointFromDirection } from '../local-space/local-space-work-geometry';
+import {
+  FIELD_WORK_STANDOFF,
+  FIELD_WORK_CLEARANCE,
+  withinWorkRange,
+  workPointFromDirection,
+} from '../local-space/local-space-work-geometry';
 import { advanceMiningFormation } from '../local-space/local-space-mining-formation';
 import { getShipDefinition } from '../ships/ship-registry';
 import { shipShieldGeometry } from '../../core/ship-contact-geometry';
@@ -38,6 +47,7 @@ export interface LocalNpcMinerState extends PhysicalShipState {
   readonly shipId: string;
   readonly speed: number;
   routeState?: FieldRouteState;
+  workRecovery?: WorkerApproachRecovery;
   phase: LocalNpcMiningPhase;
   targetAsteroidId: string | null;
   laserActive: boolean;
@@ -110,8 +120,8 @@ const ENTRY_MARGIN = 18;
 
 const EXIT_MARGIN = 90;
 
-export const NPC_MINING_SURFACE_DISTANCE = 48;
-export const MINING_APPROACH_CLEARANCE = NPC_MINING_SURFACE_DISTANCE - 2;
+export const NPC_MINING_SURFACE_DISTANCE = FIELD_WORK_STANDOFF;
+export const MINING_APPROACH_CLEARANCE = FIELD_WORK_CLEARANCE;
 
 export const FLIGHT_SPEED = 92;
 
@@ -157,7 +167,11 @@ export function chooseAsteroid(
       !occupied.has(asteroid.id) &&
       asteroid.deposits.some((deposit) => deposit.oreRemaining > 0)
   );
-  const pool = preferred.length > 0 ? preferred : fallback;
+  const stocked = preferred.length > 0 ? preferred : fallback;
+  const slow = stocked.filter(
+    (rock) => Math.hypot(rock.physics.velocity.x, rock.physics.velocity.y) <= 15
+  );
+  const pool = slow.length ? slow : stocked;
   if (pool.length === 0) return null;
   return (
     [...pool].sort(
@@ -210,6 +224,7 @@ export function selectMinerWorkTarget(
       .filter((candidate) => candidate.npcId !== ship.npcId && candidate.targetAsteroidId)
       .map((candidate) => candidate.targetAsteroidId as string)
   );
+  for (const id of rejectedWorkerTargets(ship)) occupied.add(id);
   if (rejectedId) occupied.add(rejectedId);
   const rocks = options.getAsteroids();
   for (let attempt = 0; attempt < 8; attempt++) {
@@ -238,9 +253,12 @@ export function eligibleMiner(npc: SectorNpcState, locationId: string): boolean 
 export function miningApproachPoint(ship: LocalNpcMinerState, asteroid: LocalAsteroid): WorldPoint {
   const saved = ship.routeState?.target;
   const range = asteroid.radius + NPC_MINING_SURFACE_DISTANCE;
-  return saved && Math.abs(distance(saved, asteroid.position) - range) <= 12
-    ? saved
-    : approachPoint(ship.npcId, asteroid);
+  if (!saved) return approachPoint(ship.npcId, asteroid);
+  if (Math.abs(distance(saved, asteroid.position) - range) <= 12) return saved;
+  return workPointFromDirection(asteroid.position, asteroid.radius, NPC_MINING_SURFACE_DISTANCE, {
+    x: saved.x - asteroid.position.x,
+    y: saved.y - asteroid.position.y,
+  });
 }
 
 const WORK_RANGE_TOLERANCE = 16;

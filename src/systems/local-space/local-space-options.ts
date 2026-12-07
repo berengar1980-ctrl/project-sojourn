@@ -3,6 +3,7 @@ import type { ShipFlightPerformance } from '../../core/ship-flight-physics';
 import type { ShipHardpoints } from '../../core/ship-types';
 import type { FieldRouteObstacle } from '../navigation/field-ship-routing';
 import type { MiningChunkCollector } from './mining-chunk-service';
+import type { WorkTractorSetup } from './work-target-stabilization';
 import type { LocalSpaceSystemsOptions } from './local-space-ship-systems';
 
 export interface LocalSpaceMiningOptions {
@@ -20,6 +21,7 @@ export interface LocalSpaceServiceOptions {
   readonly hardpoints: ShipHardpoints;
   readonly nominalLengthMeters: number;
   readonly mining?: LocalSpaceMiningOptions;
+  readonly workTractor?: WorkTractorSetup;
   readonly systems?: LocalSpaceSystemsOptions;
   readonly fundMiningBonus?: (asteroidId: string, resourceId: string, amount: number) => number;
   readonly onMiningChunkCollected?: MiningChunkCollector;

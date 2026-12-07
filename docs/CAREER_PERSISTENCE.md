@@ -2448,3 +2448,10 @@ Einlagerungskosten werden nicht rückwirkend umbewertet. Rollenpreise,
 Arbeitsgebietsbewertung und Audit-Telemetrie benötigen keine Save-Felder.
 Regressionen prüfen Teilentnahme, Sofortzahlung, Herkunftsbonus,
 Frachtverlust und Wiederherstellung älterer Checkpoints.
+
+### Arbeitsziel-Recovery (Miner und Berger)
+
+Optionaler `workRecovery`-Zustand an der vorhandenen lokalen NPC-Pose. Alte
+Spielstände ohne Feld bleiben gültig; Ziel-ID, Fortschrittsmessung, Versuch
+und abgelehnte IDs werden mit der Pose gespeichert. Ablehnungen gelten nur
+für diesen Feldbesuch. Keine neue Save-Version oder zweite Navigationsautorität.
