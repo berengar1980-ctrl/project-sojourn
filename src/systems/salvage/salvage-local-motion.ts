@@ -1,3 +1,4 @@
+import type { WorkTractorSetup } from '../local-space/work-target-stabilization';
 import type { HullCondition } from '../../core/hull-scars';
 import type { LocalShipState } from '../../core/local-space-types';
 import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/physical-ship-state';
@@ -15,6 +16,7 @@ import { resetAutopilotMotion } from '../local-space/local-space-autopilot';
 import {
   advanceSalvageContainerDrift,
   resolveSalvageShieldContacts,
+  stabilizeSalvageWorkTarget,
 } from './salvage-container-motion';
 import {
   advanceSalvageFieldWorkPosition,
@@ -54,8 +56,13 @@ export function advanceSalvageLocalMotion(
   workTargetId: string | null,
   deltaSeconds: number,
   performance: ShipFlightPerformance | undefined,
-  combatOwnsBodies: boolean
-): void {
+  combatOwnsBodies: boolean,
+  tractor?: WorkTractorSetup
+): boolean {
+  const stabilizing =
+    !combatOwnsBodies && Boolean(workTargetId) && Boolean(tractor)
+      ? stabilizeSalvageWorkTarget(field, ship, workTargetId!, tractor, deltaSeconds)
+      : false;
   if (!combatOwnsBodies) {
     advanceSalvageContainerDrift(field, deltaSeconds);
     if (phase === 'idle') {
@@ -71,6 +78,7 @@ export function advanceSalvageLocalMotion(
     performance,
     combatOwnsBodies
   );
+  return stabilizing;
 }
 
 export function resolveSalvageLocalShipContacts(

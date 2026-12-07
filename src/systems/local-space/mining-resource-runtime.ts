@@ -9,6 +9,7 @@ import {
   advanceAndCollectMiningChunks,
   createMiningChunk,
   identifyMinedResource,
+  hasMineableDeposits,
   type MiningChunkCollector,
 } from './mining-chunk-service';
 
@@ -71,6 +72,19 @@ export class MiningResourceRuntime {
         amount,
       })),
     };
+  }
+
+  advanceExtraction(
+    asteroid: LocalAsteroid,
+    remaining: number,
+    cycleSeconds: number
+  ): { remaining: number; exhausted: boolean } {
+    const selection = this.selectionFor(asteroid.id);
+    while (remaining >= cycleSeconds && hasMineableDeposits(asteroid, selection)) {
+      remaining -= cycleSeconds;
+      this.spawnChunk(asteroid);
+    }
+    return { remaining, exhausted: !hasMineableDeposits(asteroid, selection) };
   }
 
   spawnChunk(asteroid: LocalAsteroid): void {

@@ -1,6 +1,9 @@
 import type { WorldPoint } from '../../core/world-types';
 import { distance } from '../../core/field-geometry';
 
+export const FIELD_WORK_STANDOFF = 105;
+export const FIELD_WORK_CLEARANCE = 65;
+
 /** Shared work-site geometry for mining, salvage, and future field interactions. */
 export function workSurfaceDistance(radius: number, standoff: number): number {
   return Math.max(0, radius) + Math.max(0, standoff);

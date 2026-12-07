@@ -27,7 +27,11 @@ import {
   type ShipFlightPerformance,
 } from '../../core/ship-flight-physics';
 import { advancePositionKeeping } from '../local-space/local-space-station-keeping';
-import { withinWorkRange, workPointFromDirection } from '../local-space/local-space-work-geometry';
+import {
+  FIELD_WORK_STANDOFF,
+  withinWorkRange,
+  workPointFromDirection,
+} from '../local-space/local-space-work-geometry';
 import { salvageFieldPhysicsBodies } from './salvage-container-motion';
 import {
   fieldTrafficObstacles,
@@ -35,7 +39,7 @@ import {
   trafficRouteBodies,
 } from '../navigation/field-traffic-obstacles';
 
-export const WORK_STANDOFF = 105;
+export const WORK_STANDOFF = FIELD_WORK_STANDOFF;
 export const DISTRESS_DIAGNOSIS_STANDOFF = 70;
 
 export function clampPoint(point: WorldPoint, width: number, height: number): WorldPoint {

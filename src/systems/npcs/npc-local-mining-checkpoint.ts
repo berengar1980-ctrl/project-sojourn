@@ -1,3 +1,4 @@
+import { validWorkerApproachRecovery } from './npc-worker-primitives';
 import { validFieldTrafficProgress } from '../../core/field-traffic-types';
 import type { LocalMinerCheckpoint, NpcLocalMiningOptions } from './npc-mining-targets';
 import { stageMiningEventCheckpoint } from '../local-space/mining-event-checkpoint';
@@ -42,7 +43,7 @@ function validMiningProgress(value: Record<string, unknown>): boolean {
   if (value.oreCollection !== undefined && !validOreCollection(value.oreCollection)) return false;
   if (value.trafficProgress !== undefined && !validFieldTrafficProgress(value.trafficProgress))
     return false;
-  return true;
+  return validWorkerApproachRecovery(value.workRecovery);
 }
 
 function validShip(value: unknown, options: NpcLocalMiningOptions): boolean {

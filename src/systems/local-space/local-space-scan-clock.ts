@@ -8,6 +8,7 @@ import {
   scanMeasurementProgress,
 } from '../scanning/scanner-service';
 import { runLongRangeAsteroidScan } from './local-space-scanning';
+import { advanceFieldMiningFormation } from './local-space-mining-formation';
 import {
   updateIdleStationKeeping,
   type IdleStationKeepingState,
@@ -85,6 +86,28 @@ export class LocalSpaceScanClock {
       this.performance,
       shipFlightBounds(this.instance.width, this.instance.height)
     );
+  }
+
+  advanceWorkShort(
+    seconds: number,
+    asteroid: LocalAsteroid,
+    idle: IdleStationKeepingState,
+    station: WorldPoint,
+    stabilizing: boolean,
+    holdOffset: WorldPoint | null,
+    shieldRadiusX: number
+  ): boolean {
+    if (!stabilizing) return this.advanceShort(seconds, asteroid, idle, station);
+    advanceFieldMiningFormation(
+      this.instance,
+      asteroid,
+      holdOffset,
+      shieldRadiusX,
+      seconds,
+      this.performance
+    );
+    Object.assign(station, this.instance.ship.position);
+    return false;
   }
 
   advanceShort(
