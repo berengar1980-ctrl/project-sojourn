@@ -1,0 +1,142 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const ts = require('typescript');
+
+const root = path.resolve(__dirname, '../..');
+function transpile(file) {
+  return ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+}
+
+// Load the real world definitions, not a second list of demo bodies.
+require.extensions['.ts'] = (module, filename) => module._compile(transpile(filename), filename);
+const { narrowsSector } = require('../../src/data/maps/narrows-sector.ts');
+const { MapCamera } = require('../../src/ui/map/map-camera.ts');
+const scale = require('../../src/ui/map/map-visual-scale.ts');
+
+const noop = () => {};
+const calls = [];
+const dependencies = {
+  '../../core/logistics-depot': { isLogisticsDepotId: () => false },
+  '../../core/performance-diagnostics': { measurePerformance: (_name, run) => run() },
+  './map-visual-scale': scale,
+  './star-map-danger-regions': {
+    drawStarMapDangerRegions: (_ctx, _camera, regions, bands, visible) => {
+      calls.push({ type: 'fog', regions, bands, visible });
+    },
+  },
+  './star-map-safe-destination-rings': { drawSafeDestinationRings: noop },
+  './sector-event-marker': { drawSectorEventMarker: noop },
+  './cargo-market-marker': { drawCargoMarketMarker: noop },
+};
+const sandbox = {
+  exports: {},
+  require: (specifier) => dependencies[specifier] ?? {},
+  performance: { now: () => 1000 },
+};
+vm.runInNewContext(transpile(path.join(root, 'src/ui/map/topdown-map-renderer.ts')), sandbox);
+const { StarMapRenderer } = sandbox.exports;
+
+const locations = narrowsSector.locations.filter(
+  (location) => location.kind === 'planet' || location.kind === 'moon'
+);
+assert.ok(locations.length >= 28);
+assert.equal(new Set(locations.map((location) => location.id)).size, locations.length);
+const worldBefore = JSON.stringify(narrowsSector);
+
+const width = 1280;
+const height = 800;
+const camera = new MapCamera(narrowsSector.width, narrowsSector.height);
+camera.fit(width, height);
+
+function render(mode, yaw, tilt) {
+  calls.length = 0;
+  camera.setOrientation(yaw, tilt);
+  const renderer = Object.create(StarMapRenderer.prototype);
+  const bodies = [];
+  Object.assign(renderer, {
+    canvas: { getBoundingClientRect: () => ({ width, height }) },
+    context: { clearRect: noop },
+    camera,
+    displayMode: mode,
+    model: { ...narrowsSector, locations, worldId: narrowsSector.id },
+    backgroundRenderer: { draw: (view) => calls.push({ type: 'background', view }) },
+    navRenderer: {
+      drawBackground: noop,
+      drawLocation: (location, point, radius) => {
+        bodies.push({ id: location.id, center: point, radius, biome: location.planetBiome });
+      },
+    },
+    dangerBands: { green: true, yellow: false, red: true },
+    dangerOverlayVisible: true,
+    labelsVisible: false,
+    cargoOverlay: new Map(),
+    orbitalProjection: { angles: () => new Map(), playerPoint: () => ({ x: 0, y: 0 }) },
+    npcShips: { drawPursuitLine: noop, draw: () => [] },
+    planetRings: { drawBack: noop, drawFront: noop },
+    spaceBodies: {
+      drawPlanet: (body) =>
+        bodies.push({
+          id: body.id,
+          center: { x: body.x, y: body.y },
+          radius: body.radius,
+          biome: body.biome,
+        }),
+    },
+    stellar:
+      mode === 'stellar-3d'
+        ? {
+            draw: (bodyContext, body) => {
+              assert.equal(bodyContext, renderer.context);
+              bodies.push(body);
+              return true;
+            },
+          }
+        : null,
+    drawStar: noop,
+    drawOrbits: noop,
+    drawRoute: noop,
+    drawPlayerShip: noop,
+  });
+  renderer.drawFrame();
+  assert.equal(bodies.length, locations.length);
+  assert.equal(renderer.hitAreas.length, locations.length);
+  for (const [index, body] of bodies.entries()) {
+    const location = locations[index];
+    assert.equal(body.id, location.id);
+    assert.equal(body.biome, location.planetBiome);
+    assert.equal(body.radius, scale.mapLocationVisualRadius(location, camera.getRelativeZoom()));
+    const expected = camera.worldToScreen(location.position, width, height);
+    assert.equal(body.center.x, expected.x);
+    assert.equal(body.center.y, expected.y);
+    assert.equal(renderer.hitAreas[index].id, body.id);
+    assert.equal(renderer.hitAreas[index].x, body.center.x);
+    assert.equal(renderer.hitAreas[index].y, body.center.y);
+  }
+  const fog = calls.find((call) => call.type === 'fog');
+  assert.equal(fog.regions, narrowsSector.regions);
+  assert.equal(fog.bands.yellow, false);
+  assert.equal(fog.visible, true);
+  assert.equal(calls.some((call) => call.type === 'background'), mode !== 'nav');
+  return bodies;
+}
+
+const flat = render('physical', 0, 0);
+render('nav', 0, 0);
+const stellar = render('stellar-3d', 0, 0);
+for (const [index, body] of stellar.entries()) {
+  assert.equal(body.center.x, flat[index].center.x);
+  assert.equal(body.center.y, flat[index].center.y);
+  assert.equal(body.radius, flat[index].radius);
+}
+render('stellar-3d', Math.PI / 3, Math.PI / 4);
+camera.zoomAt(3, { x: width / 2, y: height / 2 }, width, height);
+render('stellar-3d', -0.8, Math.PI / 3);
+assert.equal(JSON.stringify(narrowsSector), worldBefore);
+
+console.log(`PASS all ${locations.length} Narrows celestial bodies, picking and shared nebula paths`);
