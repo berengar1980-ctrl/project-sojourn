@@ -212,6 +212,7 @@ assert(service.getSnapshot().recoverySerial > 0);
 const multiField = generator.generateSalvageField('multi-resource', 604, 1);
 const multiWreck = multiField.wrecks[0];
 multiWreck.inspected = true;
+multiWreck.boardingHostiles = 3;
 multiWreck.boardingHostilesRemaining = 3;
 multiWreck.boardingAttempts = 1;
 multiWreck.boardingLastOutcome = 'enemy_win';

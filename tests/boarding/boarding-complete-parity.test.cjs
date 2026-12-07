@@ -144,7 +144,19 @@ const eventField = eventGenerator.generateSectorSalvageEventField({
   specialComponent: true,
   salvageRights: false,
 });
-assert(eventField.wrecks[0].boardingHostiles >= 2, 'special container is now boardable');
+const guardedComponent = eventField.wrecks[0];
+assert(guardedComponent.boardingHostiles >= 2, 'special container is now boardable');
+const componentSalvage = fieldService.createSalvageFieldService({
+  field: eventField,
+  setup: { available: true, cargoCapacityTons: 1000, chanceBonus: 0, yieldMultiplier: 1 },
+  crewSkill: 60,
+  collect: (_, amount) => amount,
+});
+componentSalvage.inspectWreck(guardedComponent.id);
+assert.equal(componentSalvage.componentChance(guardedComponent.id), null);
+assert.equal(componentSalvage.recoverComponent(guardedComponent.id), null);
+guardedComponent.boardingCleared = true;
+assert.notEqual(componentSalvage.componentChance(guardedComponent.id), null);
 const app = fs.readFileSync(path.join(root, 'src/app/game-controller-events.ts'), 'utf8');
 assert(app.includes('wreckCanBoard(wreck)'));
 assert(app.includes('boardingMapForWreck(wreck)'));

@@ -483,7 +483,9 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   private nextStripResource(wreck: SalvageWreck): EconomyResourceId | null {
     return (
       this.stripResourceIds.find((resourceId) =>
-        wreck.resources.some((entry) => entry.resourceId === resourceId && entry.remainingAmount > 0)
+        wreck.resources.some(
+          (entry) => entry.resourceId === resourceId && entry.remainingAmount > 0
+        )
       ) ?? null
     );
   }
