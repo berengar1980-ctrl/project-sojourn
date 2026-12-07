@@ -240,7 +240,7 @@ for (let day = 0; day < days; day++) {
       balance.reduce((sum, row) => sum + row.depotStock, 0),
       stock
     );
-    const basis = Object.values(physical.pools).reduce(
+    const basis = Object.values(simulation.pools).reduce(
       (sum, pool) => sum + (pool.depotCostBasis?.[source] ?? 0),
       0
     );

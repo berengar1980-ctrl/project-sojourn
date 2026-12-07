@@ -119,4 +119,14 @@ const migrated = createNpcDepotLogistics(
 );
 assert.equal(migrated.exportState().cash, undefined);
 assert.deepEqual(migrated.exportState(), renewed);
+pools.ore.physicalStocks[source] = 100;
+pools.ore.depotCostBasis[source] = 8000;
+trade.player.credits = 480;
+assert.equal(migrated.player.quote(alpha, 100).quantity, 6);
+assert.equal(migrated.player.quote(alpha, 100).cargoCost, 480);
+assert(migrated.player.execute(alpha, 100, day, trade));
+assert.equal(trade.player.credits, 0);
+assert.equal(trade.player.cargo.ore.qty, 6);
+assert.equal(pools.ore.physicalStocks[source], 94);
+assert.equal(pools.ore.depotCostBasis[source], 7520);
 console.log('PASS priority concession, prepaid cargo, loss, renewal and save/restore');

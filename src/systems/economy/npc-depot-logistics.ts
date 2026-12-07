@@ -191,6 +191,21 @@ function hasStock(pools: Readonly<Record<string, EconomyResourcePool>>, depotId:
   return Object.values(pools).some((pool) => quantity(pool.physicalStocks?.[source] ?? 0) > 0);
 }
 
+function npcPickupLots(
+  npc: NpcEconomyState,
+  depotId: string,
+  pools: Readonly<Record<string, EconomyResourcePool>>,
+  resources: readonly EconomyResourceDefinition[]
+) {
+  return planDepotPickup(
+    pools,
+    resources,
+    depotId,
+    cargoFreeFor(npc, npc.normalCargoCapacity ?? npc.cargoCapacity),
+    npc.credits
+  );
+}
+
 function collect(
   state: NpcDepotCheckpoint,
   npc: NpcEconomyState,
@@ -207,13 +222,7 @@ function collect(
   ) {
     return false;
   }
-  const lots = planDepotPickup(
-    pools,
-    resources,
-    lease.depotId,
-    cargoFreeFor(npc, npc.normalCargoCapacity ?? npc.cargoCapacity),
-    npc.credits
-  );
+  const lots = npcPickupLots(npc, lease.depotId, pools, resources);
   if (!lots.length) return false;
   const source = depotStockSource(lease.depotId);
   for (const lot of lots) {
@@ -292,12 +301,7 @@ export function createNpcDepotLogistics(
       return true;
     },
     deliverWorker(npc, day, quoteTravel) {
-      return chooseWorkerDepotDelivery(
-        npc,
-        { pools, resources, markets, positions },
-        day,
-        quoteTravel
-      );
+      return chooseWorkerDepotDelivery(npc, { pools, resources, markets, positions }, day, quoteTravel);
     },
     choose(npc, day, quoteTravel) {
       if (!activeFreighter(npc)) return false;
@@ -307,16 +311,13 @@ export function createNpcDepotLogistics(
       if (
         lease &&
         lease.remaining > 0 &&
-        planDepotPickup(
-          pools,
-          resources,
-          lease.depotId,
-          cargoFreeFor(npc, npc.normalCargoCapacity ?? npc.cargoCapacity),
-          npc.credits
-        ).length
+        npcPickupLots(npc, lease.depotId, pools, resources).length > 0
       ) {
         if (npc.locationId === lease.depotId) {
-          if (npc.autonomy?.depotVisit !== 'complete' && collect(state, npc, lease, pools, resources, day))
+          if (
+            npc.autonomy?.depotVisit !== 'complete' &&
+            collect(state, npc, lease, pools, resources, day)
+          )
             return true;
         } else if (!quoteTravel || quoteTravel(npc, lease.depotId, npc.credits)) {
           lease.lastActivityDay = day;
