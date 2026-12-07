@@ -2465,3 +2465,14 @@ Einlagerungskosten werden nicht rückwirkend umbewertet. Rollenpreise,
 Arbeitsgebietsbewertung und Audit-Telemetrie benötigen keine Save-Felder.
 Regressionen prüfen Teilentnahme, Sofortzahlung, Herkunftsbonus,
 Frachtverlust und Wiederherstellung älterer Checkpoints.
+
+### Experimentelle 3D-Sternkarte (PR #454)
+
+Kartenmodus, Kameraorientierung, Zoom, Fokus, GPU-Ressourcen und
+Oberflächencaches sind flüchtige Präsentationszustände. Planeten, Monde,
+Positionen, Größen, Gefahrenregionen und Schiffe werden aus dem bestehenden
+StarMapViewModel abgeleitet. Die Zielauswahl benutzt dieselben IDs und
+Navigationsaktionen wie in den 2D-Modi. Keine neue Save-Version, keine
+zusätzliche Simulationsautorität und keine Änderung an Checkpoint-Ownern.
+Die Kamera- und Weltparitätstests prüfen die gemeinsame Projektion und
+alle vorhandenen Himmelskörper.
