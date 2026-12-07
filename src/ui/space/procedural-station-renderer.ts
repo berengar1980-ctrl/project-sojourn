@@ -4,7 +4,6 @@ import {
   type StationLayout,
   type StationModuleLayout,
 } from './station-layout-generator';
-
 import type { SpaceViewOrientation } from './space-view-projection';
 import { drawProjectedStationSprite } from './projected-station-sprite';
 
@@ -82,14 +81,8 @@ export class ProceduralStationRenderer {
     this.context.imageSmoothingEnabled = true;
     this.context.imageSmoothingQuality = 'high';
     if (options.orientation && options.detailLevel === 'map') {
-      drawProjectedStationSprite(
-        this.context,
-        this.spriteCanvas,
-        options.point,
-        options.radius,
-        extent,
-        options.orientation
-      );
+      const { point, radius, orientation } = options;
+      drawProjectedStationSprite(this.context, this.spriteCanvas, point, radius, extent, orientation);
     } else {
       this.context.drawImage(
         this.spriteCanvas,
