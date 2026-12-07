@@ -1,6 +1,8 @@
 import type { PlanetBiome, WorldPoint } from '../../core/world-types';
 import { mapBackgroundSeed } from './map-visual-scale';
 import { packStellarTiles, StellarRenderBudget, type StellarTile } from './stellar-render-budget';
+import type { SpaceBackgroundView } from '../space/space-background-renderer';
+import { StellarBackgroundCache } from './stellar-background-cache';
 import { StellarGpuTimer } from './stellar-gpu-timer';
 import { StellarFrameLoop } from './stellar-frame-loop';
 import { StellarStationCache, type StationCacheOptions } from './stellar-station-cache';
@@ -96,6 +98,7 @@ export class Stellar3dRenderer {
   readonly budget = new StellarRenderBudget();
   private readonly frameLoop = new StellarFrameLoop(this.budget);
   private readonly stations = new StellarStationCache();
+  private readonly background = new StellarBackgroundCache();
   private readonly gpuTimer: StellarGpuTimer;
   private readonly staging = document.createElement('canvas');
   private readonly prepared = new Map<string, RenderJob>();
@@ -163,6 +166,14 @@ export class Stellar3dRenderer {
 
   markLocation(): void {
     this.locations += 1;
+  }
+
+  drawBackground(
+    target: CanvasRenderingContext2D,
+    view: SpaceBackgroundView,
+    seed: number
+  ): boolean {
+    return this.background.draw(target, view, seed, this.budget.animationMultiplier);
   }
 
   drawStation(target: CanvasRenderingContext2D, options: StationCacheOptions): boolean {
@@ -328,6 +339,7 @@ export class Stellar3dRenderer {
     this.frameLoop.destroy();
     this.gpuTimer.destroy();
     this.stations.destroy();
+    this.background.destroy();
     this.bodyCache.clear();
     this.prepared.clear();
     this.gl.deleteBuffer(this.vertices);
