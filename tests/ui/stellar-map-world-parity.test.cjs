@@ -100,6 +100,7 @@ function render(mode, yaw, tilt) {
       mode === 'stellar-3d'
         ? {
             markLocation: noop,
+            drawBackground: () => false,
             draw: (bodyContext, body) => {
               assert.equal(bodyContext, renderer.context);
               bodies.push(body);
