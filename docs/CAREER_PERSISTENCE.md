@@ -2484,3 +2484,8 @@ und Wrackmarkern verwendet ausschließlich bestehende Objekt-IDs, Radien,
 Layouts und Seeds. Die zusätzlichen Höhenwerte und Sprite-Schichten sind
 rein visuell; sie ändern keine Weltkoordinaten, Anflugpunkte, lokalen
 Feldzustände, Kollisionskörper oder Checkpoints. Keine neuen Save-Felder.
+
+Schiffs-Rumpftiefe und Ausblendung außerhalb des Viewports sind reine
+Darstellung. Originale Sprite-Pivots, Hardpoints, Ziel-IDs, Triebwerks-
+effekte und Kollisionsgeometrien bleiben unverändert. Touch-Gesten
+ändern ausschließlich den vorhandenen Kartenkamerazustand.

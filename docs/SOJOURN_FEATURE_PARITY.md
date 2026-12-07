@@ -7,6 +7,10 @@ Stationen, Depots, Ringe, Asteroiden und Wracks verwenden die vorhandenen
 Layouts, Positionen, Größen und Seeds. Die Höhen und Sprite-Schichten
 sind nur visuell; Navigation, Auswahl und Spielstände bleiben gleich.
 Die räumliche Projektion und Asset-Identität werden getestet.
+Spieler und NPCs verwenden dieselbe visuelle Rumpftiefe, ohne die
+Sprite-Pivots und Hardpoints zu verschieben. Touch-Gesten und Auswahl
+nutzen die bestehende Steuerung; außerhalb des Viewports entfällt
+unnötiges Schiffsrendering. Keine Änderung der Spiellogik.
 
 ## Review-Log (2026-12-07): Experimentelle 3D-Sternkarte (PR #454)
 
