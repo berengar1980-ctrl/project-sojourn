@@ -1,0 +1,41 @@
+name: Field worker regression diagnostics
+
+on:
+  push:
+    branches:
+      - diagnostics/field-worker-regressions-2026-12-07
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Format and show exact differences
+        run: |
+          git diff --name-only origin/main...HEAD -- src tests docs | xargs -r npx prettier --write
+          git diff
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        if: always()
+        run: npm run lint
+      - name: Targeted regressions
+        if: always()
+        run: |
+          status=0
+          for test in tests/combat/shared-flight-integrator-parity.test.cjs tests/local-space/npc-miner-debris-contact.test.cjs tests/operations/multifield-world-reload.test.cjs tests/quality/architecture.test.cjs tests/local-space/npc-mining-traffic.test.cjs; do
+            echo "TEST $test"
+            node "$test" || status=1
+          done
+          exit "$status"
