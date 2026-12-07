@@ -2864,3 +2864,13 @@ Marktpreis nach zehn Prozent Abschlag mit dem Depotangebot und dem
 Reiseaufwand. Arbeitsgebietsranking berücksichtigt nahe Depots.
 Der Langzeitaudit protokolliert Entscheidungen und Zahlungssalden;
 die vollständige Langzeitabnahme steht aus.
+
+## Review-Log (2026-12-07): Vollständige Langzeit-Audit-Ausgabe (PR #448)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Die integrierte Wirtschaftssimulation lässt den Node-Prozess regulär
+auslaufen, damit auch große JSON-Berichte vollständig in der Pipeline
+ankommen. Der separate strategische Piraten-Wiederverkaufstest bleibt
+erhalten. Eine Regression prüft die vollständige Ausgabe eines
+512-KiB-Berichts. Keine Änderung der Spiellogik, Wirtschaftsbalance,
+Ressourcenbilanz oder Save-Daten.
