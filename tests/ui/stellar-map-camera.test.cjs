@@ -12,7 +12,7 @@ const compiled = ts.transpileModule(source, {
 }).outputText;
 const sandbox = { exports: {} };
 vm.runInNewContext(compiled, sandbox);
-const { MapCamera } = sandbox.exports;
+const { MapCamera, STANDARD_MAP_MAX_ZOOM, STELLAR_MAP_MAX_ZOOM } = sandbox.exports;
 
 const width = 1280;
 const height = 800;
@@ -62,4 +62,14 @@ close(camera.getOrientation().tilt, Math.PI / 3);
 camera.setOrientation(0, 0);
 camera.fit(width, height);
 closePoint(camera.worldToScreen(world, width, height), flat);
-console.log('PASS shared star-map camera projection and round-trip input');
+camera.setCloseZoomEnabled(true);
+camera.focus(world);
+close(camera.getRelativeZoom(), STELLAR_MAP_MAX_ZOOM);
+closePoint(camera.worldToScreen(world, width, height), { x: width / 2, y: height / 2 });
+camera.updateViewport(width, height);
+close(camera.getRelativeZoom(), STELLAR_MAP_MAX_ZOOM);
+camera.setCloseZoomEnabled(false);
+close(camera.getRelativeZoom(), STANDARD_MAP_MAX_ZOOM);
+closePoint(camera.getCenter(), world);
+
+console.log('PASS shared star-map camera projection, zoom, focus and round-trip input');
