@@ -147,7 +147,8 @@ export class PlanetRingRenderer {
       const projected = orientation
         ? projectPlanetRing(angle, orbit, 0.38, orientation)
         : { x: Math.cos(angle) * orbit, y: Math.sin(angle) * orbit * 0.38, depth: -1 };
-      if (orientation && (projected.depth >= 0) !== front) continue;
+      const isFront = projected.depth >= 0;
+      if (orientation && isFront !== front) continue;
       const size = 0.8 + (((seed + index * 43) >>> 5) % 8) / 8;
       context.beginPath();
       context.arc(point.x + projected.x, point.y + projected.y, size, 0, Math.PI * 2);
