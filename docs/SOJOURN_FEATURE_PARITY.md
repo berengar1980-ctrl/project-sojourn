@@ -1,5 +1,16 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-07): Sphärische GPU-Texturen (PR #454)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Der 3D-Renderer erzeugt feste Materialkarten und separate Wolkenmasken
+abschnittsweise aus dem bestehenden prozeduralen Materialrezept. Die
+laufende Darstellung verwendet Texturabtastung statt wiederholter
+Oberflächen-Noise-Berechnung. Beleuchtung, Wasserreflexe, Atmosphäre
+und Rotation bleiben dynamisch. Bis zur ersten vollständigen Textur
+bleibt die bisherige physische Planetenansicht als Ersatz sichtbar.
+Keine LOD-Stufen, unveränderte Weltpositionen und Navigation.
+
 ## Review-Log (2026-12-07): GPU-Budget und Grafikcache (PR #454)
 
 **Keine Statusänderung** der historischen Voidbound-Feature-IDs.

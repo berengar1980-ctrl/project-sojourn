@@ -250,8 +250,10 @@ export class Stellar3dRenderer {
       this.prepared.set(body.id, job);
       const request = surfaceRequest(body);
       if (request && !this.textures.has(request)) {
-        this.waitingTextures += 1;
-        requests.push({ request, size: job.size });
+        if (this.textures.canBake(request)) {
+          this.waitingTextures += 1;
+          requests.push({ request, size: job.size });
+        }
         continue;
       }
       if (this.bodyCache.get(body.id)?.stamp !== job.stamp) jobs.push(job);

@@ -2506,3 +2506,11 @@ Renderdaten. Bei ausstehenden Shader-Chargen bleibt die zuletzt berechnete
 Oberfläche sichtbar; ohne Cache greift vorübergehend der bestehende
 Ersatzrenderer. Keine neue Detailstufe oder Save-Autorität, keine Änderung
 an Schiffs-Hardpoints, Weltpositionen, Navigation oder Spielständen.
+
+### 3D-Sternkarte – sphärische Oberflächentexturen
+
+Die festen Material- und Wolkenkarten werden deterministisch aus vorhandenen
+Planeten-IDs und Biomen auf der GPU erzeugt. Wasser, Beleuchtung und Rotation
+bleiben reine Darstellung. Die Texturen sind flüchtige Grafikressourcen
+und werden beim Beenden des 3D-Renderers freigegeben. Keine Save-Felder,
+keine neue Welt- oder Simulationsautorität, keine LOD-Stufen.

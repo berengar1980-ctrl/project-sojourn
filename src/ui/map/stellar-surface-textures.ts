@@ -74,14 +74,13 @@ export class StellarSurfaceTextures {
     return this.entries.has(stellarSurfaceKey(request));
   }
 
+  canBake(request: StellarSurfaceRequest): boolean {
+    const key = stellarSurfaceKey(request);
+    return !this.entries.has(key) && !this.failed.has(key);
+  }
+
   needsWork(requests: readonly StellarSurfaceRequest[]): boolean {
-    return (
-      this.pending !== null ||
-      requests.some((request) => {
-        const key = stellarSurfaceKey(request);
-        return !this.entries.has(key) && !this.failed.has(key);
-      })
-    );
+    return this.pending !== null || requests.some((request) => this.canBake(request));
   }
 
   observe(milliseconds: number): void {
@@ -92,10 +91,7 @@ export class StellarSurfaceTextures {
 
   step(requests: readonly StellarSurfaceRequest[]): boolean {
     if (!this.pending) {
-      const next = requests.find((request) => {
-        const key = stellarSurfaceKey(request);
-        return !this.entries.has(key) && !this.failed.has(key);
-      });
+      const next = requests.find((request) => this.canBake(request));
       if (!next) return false;
       this.pending = this.createPending(next);
     }
@@ -125,6 +121,7 @@ export class StellarSurfaceTextures {
       if (task.row >= height) this.finishLayer(task);
       return true;
     } finally {
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
   }

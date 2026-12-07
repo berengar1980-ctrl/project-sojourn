@@ -1,0 +1,33 @@
+name: Stellar branch diagnostics
+on:
+  push:
+    branches: [feature/experimental-3d-star-map]
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Exact formatting diff
+        run: |
+          npx prettier --write 'src/ui/map/stellar-*.ts' 'tests/ui/stellar-*.test.cjs'
+          git diff -- 'src/ui/map/stellar-*.ts' 'tests/ui/stellar-*.test.cjs'
+      - name: TypeScript
+        continue-on-error: true
+        run: npm run typecheck
+      - name: ESLint
+        continue-on-error: true
+        run: npm run lint
+      - name: Focused stellar tests
+        continue-on-error: true
+        run: |
+          status=0
+          for file in tests/ui/stellar-*.test.cjs tests/ui/local-collision-salvage-map-controls.test.cjs; do
+            echo "TEST $file"
+            node "$file" || status=1
+          done
+          exit "$status"
