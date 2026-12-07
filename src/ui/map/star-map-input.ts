@@ -34,6 +34,7 @@ function bindPointerGestures(
 ): () => void {
   const pointers = new Map<number, ScreenPoint>();
   let moved = false;
+  let dragging = false;
   let down: ScreenPoint = { x: 0, y: 0 };
 
   const pointerDown = (event: PointerEvent): void => {
@@ -42,8 +43,12 @@ function bindPointerGestures(
     const point = pointerPoint(canvas, event);
     if (pointers.size === 0) {
       moved = event.button !== 0;
+      dragging = false;
       down = point;
-    } else moved = true;
+    } else {
+      moved = true;
+      dragging = true;
+    }
     pointers.set(event.pointerId, point);
     canvas.setPointerCapture(event.pointerId);
   };
@@ -63,9 +68,12 @@ function bindPointerGestures(
       }
       return;
     }
-    const dx = point.x - last.x;
-    const dy = point.y - last.y;
-    if (Math.hypot(point.x - down.x, point.y - down.y) > 6) moved = true;
+    if (!dragging && Math.hypot(point.x - down.x, point.y - down.y) <= 6) return;
+    const origin = dragging ? last : down;
+    const dx = point.x - origin.x;
+    const dy = point.y - origin.y;
+    moved = true;
+    dragging = true;
     if (
       renderer.is3dMode() &&
       (event.pointerType === 'touch' || event.shiftKey || event.buttons === 2)
@@ -82,8 +90,7 @@ function bindPointerGestures(
     else if (contacts[0]) select(contacts[0]);
   };
   const cancel = (event: PointerEvent): void => {
-    pointers.delete(event.pointerId);
-    moved = true;
+    if (pointers.delete(event.pointerId)) moved = true;
   };
   const contextMenu = (event: MouseEvent): void => {
     if (renderer.is3dMode()) event.preventDefault();
@@ -93,12 +100,14 @@ function bindPointerGestures(
   canvas.addEventListener('pointermove', pointerMove);
   canvas.addEventListener('pointerup', pointerUp);
   canvas.addEventListener('pointercancel', cancel);
+  canvas.addEventListener('lostpointercapture', cancel);
   canvas.addEventListener('contextmenu', contextMenu);
   return () => {
     canvas.removeEventListener('pointerdown', pointerDown);
     canvas.removeEventListener('pointermove', pointerMove);
     canvas.removeEventListener('pointerup', pointerUp);
     canvas.removeEventListener('pointercancel', cancel);
+    canvas.removeEventListener('lostpointercapture', cancel);
     canvas.removeEventListener('contextmenu', contextMenu);
   };
 }
@@ -114,7 +123,8 @@ export function bindStarMapInput(options: StarMapInputOptions): () => void {
   const wheel = (event: WheelEvent): void => {
     event.preventDefault();
     picker.close();
-    renderer.zoomAt(event.deltaY, event.offsetX, event.offsetY);
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+    renderer.zoomAt(event.deltaY * unit, event.offsetX, event.offsetY);
   };
   const reset = (): void => {
     picker.close();
