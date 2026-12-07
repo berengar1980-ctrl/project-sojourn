@@ -2437,3 +2437,13 @@ Optionaler `workRecovery`-Zustand an der vorhandenen lokalen NPC-Pose. Alte
 Spielstände ohne Feld bleiben gültig; Ziel-ID, Fortschrittsmessung, Versuch
 und abgelehnte IDs werden mit der Pose gespeichert. Ablehnungen gelten nur
 für diesen Feldbesuch. Keine neue Save-Version oder zweite Navigationsautorität.
+
+### Strategische Verfolgung und Rückkehr
+
+Verfolgungszeit, Annäherungsfortschritt und kurze Wiederangriffssperren sind
+flüchtige Daten des bestehenden Engagement-Runtimes. Nach einem Neustart
+werden verwaiste Verfolgungszustände anhand der vorhandenen NPC-Kampfpose
+bereinigt; aktive Gefechte bleiben unter ihrer bisherigen Autorität. Die
+kostenpflichtige Notbetankung und der physische Rückflug aktualisieren die
+bereits gespeicherten Credits, Treibstoff-, Reise- und Orbitdaten. Keine
+neue Save-Version oder zusätzliche Zustandsautorität.
