@@ -300,7 +300,8 @@ class LocalSpaceRuntime implements LocalSpaceService {
     if (asteroid && this.miningPhase !== 'idle' && !combatOwnsBodies) {
       const ship = this.instance.ship;
       const tractor = this.options.workTractor;
-      const obstacles = [...this.instance.asteroids, ...(this.options.additionalObstacles?.() ?? [])];
+      const extra = this.options.additionalObstacles?.() ?? [];
+      const obstacles = [...this.instance.asteroids, ...extra];
       stabilizing = stabilizeWorkTarget(ship, asteroid, tractor, clamped, obstacles);
     }
     if (!asteroid && this.miningPhase !== 'idle') {
