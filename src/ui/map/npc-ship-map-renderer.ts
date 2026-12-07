@@ -81,11 +81,19 @@ export class NpcShipMapRenderer {
         hullDepth: mapShipHullDepth(widthPx / aspect, tilt),
       };
 
+      // Keep contact geometry and transitions even when an expensive sprite is off-screen.
+      const margin = Math.max(100, widthPx * 2);
+      const visible =
+        point.x >= -margin &&
+        point.y >= -margin &&
+        point.x <= width + margin &&
+        point.y <= height + margin;
+
       if (navMode) {
         const size = Math.min(12, Math.max(7, widthPx * 0.34));
         this.drawNavContact(point, geometry.angle, size);
         this.drawContactRing(model, npc.id, point.x, point.y, size * 2, size * 2);
-      } else if (image) {
+      } else if (image && visible) {
         this.drawShip(
           model,
           npc.id,
@@ -106,7 +114,7 @@ export class NpcShipMapRenderer {
         radius: navMode ? 19 : Math.max(20, Math.max(widthPx, geometry.height) * 0.85 + 8),
       });
 
-      if (labelsVisible || npc.isInspectionTarget) {
+      if (visible && (labelsVisible || npc.isInspectionTarget)) {
         pendingLabels.push({
           id: npc.id,
           name: npc.isInspectionTarget ? 'KONTROLLE · ' + npc.name : npc.name,
