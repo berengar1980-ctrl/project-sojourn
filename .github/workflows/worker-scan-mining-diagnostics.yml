@@ -1,0 +1,35 @@
+name: Worker scan and mining diagnostics
+
+on:
+  push:
+    branches:
+      - diagnostics/worker-scan-mining-2026-12-07
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Check exact formatting
+        run: |
+          npx prettier --write tests/local-space/local-space.test.cjs tests/ships/ship-mining-integration.test.cjs
+          git diff
+      - name: Run both regression tests
+        run: |
+          status=0
+          node tests/local-space/local-space.test.cjs || status=1
+          node tests/ships/ship-mining-integration.test.cjs || status=1
+          exit "$status"
+      - name: Production build
+        if: always()
+        run: npm run build
