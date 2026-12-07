@@ -10,6 +10,8 @@ import {
   type AsteroidTextureDetail,
 } from './procedural-surface-textures';
 
+import { projectSpaceOffset, type SpaceViewOrientation } from './space-view-projection';
+
 export interface SpaceLight {
   readonly x: number;
   readonly y: number;
@@ -109,18 +111,31 @@ export class ProceduralSpaceBodyRenderer {
     this.drawPlanetAtmosphere(options.x, options.y, options.radius, light, biome);
   }
 
-  drawAsteroidField(id: string, x: number, y: number, radius: number, light: SpaceLight): void {
+  drawAsteroidField(
+    id: string,
+    x: number,
+    y: number,
+    radius: number,
+    light: SpaceLight,
+    orientation?: SpaceViewOrientation
+  ): void {
     const random = createRandom(hashSeed(id));
     for (let index = 0; index < 18; index += 1) {
       const angle = index * 2.399 + random() * 0.35;
       const spread = radius * (0.18 + random() * 0.72);
       const size = 1.8 + random() * 3.4;
+      const dx = Math.cos(angle) * spread;
+      const dy = Math.sin(angle) * spread;
+      const depth = Math.sin(index * 2.71) * radius * 0.14;
+      const offset = orientation
+        ? projectSpaceOffset(dx, dy, depth, orientation)
+        : { x: dx, y: dy };
       this.drawAsteroid({
         id: id + '-map-' + index,
-        x: x + Math.cos(angle) * spread,
-        y: y + Math.sin(angle) * spread,
+        x: x + offset.x,
+        y: y + offset.y,
         radius: size,
-        rotation: random() * Math.PI * 2,
+        rotation: random() * Math.PI * 2 + (orientation?.yaw ?? 0),
         kind: index % 5 === 0 ? 'resource' : 'debris',
         light,
       });
