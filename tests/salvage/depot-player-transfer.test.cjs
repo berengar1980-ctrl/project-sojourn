@@ -61,7 +61,7 @@ function scenario(pickup) {
   assert.equal(transfers, 1);
   assert.equal(presentation().depotTransfer, undefined);
   const expected = pickup
-    ? '20 t ÜBERNOMMEN · 800 CR BEI VERKAUF FÄLLIG'
+    ? '20 t ÜBERNOMMEN · −800 CR'
     : '20 t ABGELADEN · +1200 CR';
   assert.equal(presentation().depotTransferMessage, expected);
   assert.equal(messages.at(-1), 'DEPOT > ' + expected);
