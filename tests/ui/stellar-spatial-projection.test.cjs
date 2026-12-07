@@ -15,7 +15,8 @@ require.extensions['.ts'] = (module, filename) =>
 const projection = require('../../src/ui/space/space-view-projection.ts');
 const { projectSpaceOffset, transformSpacePlane } = projection;
 const { MapCamera } = require('../../src/ui/map/map-camera.ts');
-const { ProceduralSpaceBodyRenderer } = require('../../src/ui/space/procedural-space-body-renderer.ts');
+const bodyModule = require('../../src/ui/space/procedural-space-body-renderer.ts');
+const { ProceduralSpaceBodyRenderer } = bodyModule;
 
 const width = 1280;
 const height = 800;
