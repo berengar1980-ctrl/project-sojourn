@@ -139,4 +139,22 @@ renderer.gpuTimer.busy = false;
 renderer.prepare(rotated);
 assert.equal(renderer.statistics.deferred, 0);
 
+// A slow bake query must not monopolize all future frames.
+renderer.textures.needsWork = () => true;
+renderer.bakeTurn = true;
+let baked = 0;
+renderer.bakeSurface = () => {
+  baked += 1;
+};
+const nextRotation = bodies.map((body) => ({ ...body, yaw: 2 }));
+renderer.prepare(nextRotation);
+assert.equal(baked, 1);
+assert.equal(renderer.statistics.rendered, 0);
+renderer.gpuTimer.busy = true;
+renderer.prepare(nextRotation);
+assert.equal(baked, 1);
+renderer.gpuTimer.busy = false;
+renderer.prepare(nextRotation);
+assert.equal(baked, 1);
+assert.ok(renderer.statistics.rendered > 0, 'completed bake must yield to display work');
 console.log('PASS stellar batching, cache reuse, culling, adaptive resolution and deferred work');

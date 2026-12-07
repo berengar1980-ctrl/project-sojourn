@@ -285,7 +285,7 @@ export class Stellar3dRenderer {
       this.bakeSurface(pending);
       return;
     }
-    this.bakeTurn = true;
+    if (!this.gpuTimer.busy) this.bakeTurn = true;
     const work = jobs.map((job) => ({
       id: job.options.id,
       pixels: job.size * job.size,
