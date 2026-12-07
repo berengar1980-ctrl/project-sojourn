@@ -139,4 +139,6 @@ camera.zoomAt(3, { x: width / 2, y: height / 2 }, width, height);
 render('stellar-3d', -0.8, Math.PI / 3);
 assert.equal(JSON.stringify(narrowsSector), worldBefore);
 
-console.log(`PASS all ${locations.length} Narrows celestial bodies, picking and shared nebula paths`);
+console.log(
+  `PASS all ${locations.length} Narrows celestial bodies, picking and shared nebula paths`
+);
