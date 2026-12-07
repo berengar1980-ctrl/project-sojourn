@@ -160,6 +160,14 @@ function createDepotMarketAudit(logistics, physical, markets, resources, ships) 
   const deliveriesByRole = {};
   const pickupsByShip = {};
   const depotSales = {};
+  const workerDecisions = {};
+  logistics.observeWorkerDecisions?.((decision) => {
+    const role = (workerDecisions[decision.role] ??= {});
+    const row = (role[decision.outcome] ??= { count: 0, marketScoreSum: 0, depotScoreSum: 0 });
+    row.count++;
+    row.marketScoreSum += decision.marketScore;
+    row.depotScoreSum += decision.depotScore;
+  });
   const salesByRole = {};
   const salesByMarket = {};
   const salesByResource = {};
@@ -230,6 +238,7 @@ function createDepotMarketAudit(logistics, physical, markets, resources, ships) 
           : null,
         sites,
         deliveriesByRole,
+        workerDecisions,
         pickupsByShip,
         depotSales,
         noDelivery: sites.every((site) => site.delivered === 0),

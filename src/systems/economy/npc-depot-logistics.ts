@@ -22,6 +22,7 @@ import type {
   NpcDepotCheckpoint,
   NpcDepotLease,
   NpcDepotLogistics,
+  WorkerDepotDecision,
 } from './npc-depot-logistics-types';
 import { stageNpcDepotCheckpoint } from './npc-depot-checkpoint';
 import { chooseWorkerDepotDelivery, unloadWorkerAtDepot } from './npc-depot-worker-delivery';
@@ -279,11 +280,15 @@ export function createNpcDepotLogistics(
   }
   const state = stageNpcDepotCheckpoint(saved, npcs, resources, Boolean(player));
   const rotateLeases = (day: number) => rotate(state, npcs, day, pools, managed, player);
+  let onDecision: ((decision: WorkerDepotDecision) => void) | undefined;
   const playerOperations = player
     ? createPlayerDepotOperations(state, player, pools, resources, rotateLeases)
     : undefined;
   return {
     ...(playerOperations ? { player: playerOperations } : {}),
+    observeWorkerDecisions(observer) {
+      onDecision = observer;
+    },
     transferAtDepot(npc, day) {
       if (!npcDepotVisitActive(npc) || npc.autonomy?.depotVisit !== 'approach') return false;
       rotateLeases(day);
@@ -303,7 +308,7 @@ export function createNpcDepotLogistics(
     deliverWorker(npc, day, quoteTravel) {
       return chooseWorkerDepotDelivery(
         npc,
-        { pools, resources, markets, positions },
+        { pools, resources, markets, positions, ...(onDecision ? { onDecision } : {}) },
         day,
         quoteTravel
       );

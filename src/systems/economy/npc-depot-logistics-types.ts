@@ -41,7 +41,15 @@ export interface PlayerDepotOperations {
   hasOutstanding(): boolean;
 }
 
+export interface WorkerDepotDecision {
+  readonly role: NpcEconomyState['role'];
+  readonly marketScore: number;
+  readonly depotScore: number;
+  readonly outcome: 'depot' | 'market' | 'no-viable-depot';
+}
+
 export interface NpcDepotLogistics {
+  observeWorkerDecisions?(observer: (decision: WorkerDepotDecision) => void): void;
   readonly player?: PlayerDepotOperations;
   transferAtDepot(npc: NpcEconomyState, day: number): boolean;
   finishDepotVisit(npc: NpcEconomyState): boolean;

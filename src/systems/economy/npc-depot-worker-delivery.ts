@@ -14,9 +14,11 @@ import {
   type DepotDeliveryLot,
 } from './logistics-depot-transactions';
 import type { NpcTravelQuoteFn } from './npc-operating-decisions';
+import type { WorkerDepotDecision } from './npc-depot-logistics-types';
 
 interface WorkerDepotOptions extends Omit<DepotPricingOptions, 'depotId'> {
   readonly positions: Readonly<Record<string, EconomyPoint>>;
+  readonly onDecision?: (decision: WorkerDepotDecision) => void;
 }
 
 function distance(options: WorkerDepotOptions, a: string, b: string): number {
@@ -120,9 +122,16 @@ export function chooseWorkerDepotDelivery(
     const payout = lots.reduce((sum, lot) => sum + lot.payout, 0);
     if (!payout) continue;
     const score = routeScore(npc, options, depotId, payout, quoteTravel);
-    if (score > direct && (!best || score > best.score)) best = { pricing, lots, payout, score };
+    if (!best || score > best.score) best = { pricing, lots, payout, score };
   }
-  if (!best) return false;
+  const depotScore = best?.score ?? 0;
+  options.onDecision?.({
+    role: npc.role,
+    marketScore: direct,
+    depotScore,
+    outcome: depotScore > direct ? 'depot' : direct > 0 ? 'market' : 'no-viable-depot',
+  });
+  if (!best || depotScore <= direct) return false;
   if (npc.locationId === best.pricing.depotId && isLogisticsDepotId(npc.locationId)) {
     return unload(npc, best.pricing, best.lots, best.payout);
   }
