@@ -333,8 +333,9 @@ class LocalSpaceRuntime implements LocalSpaceService {
           this.idleStationKeeping,
           this.stationKeepingPosition
         )
-      )
+      ) {
         this.finishMining();
+      }
     } else if (asteroid && this.miningPhase === 'extracting') {
       this.updateMining(clamped, asteroid);
     }

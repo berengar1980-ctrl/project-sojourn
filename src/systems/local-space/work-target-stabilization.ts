@@ -27,13 +27,8 @@ export function resolveWorkTractor(
   installed: InstalledShipComponents
 ): WorkTractorSetup {
   const energy = calculateShipEnergy(installed);
-  const range =
-    energy.output > 0 && energy.baseFree >= 0
-      ? Math.max(
-          0,
-          ...(installed.tractor ?? []).map((id) => getShipComponent('tractor', id)?.range ?? 0)
-        )
-      : 0;
+  const ranges = (installed.tractor ?? []).map((id) => getShipComponent('tractor', id)?.range ?? 0);
+  const range = energy.output > 0 && energy.baseFree >= 0 ? Math.max(0, ...ranges) : 0;
   return {
     range,
     shipMass: shipContactMassProperties(ship.nominalLengthMeters, shipShieldGeometry(ship)).mass,
@@ -41,10 +36,11 @@ export function resolveWorkTractor(
 }
 
 export function workTargetNeedsStabilization(target: LocalAsteroid): boolean {
+  const speed = Math.hypot(target.physics.velocity.x, target.physics.velocity.y);
   return (
     !target.stationKeeping &&
     !isLogisticsDepotId(target.id) &&
-    Math.hypot(target.physics.velocity.x, target.physics.velocity.y) > WORK_TARGET_DRIFT_SPEED + 1e-8
+    speed > WORK_TARGET_DRIFT_SPEED + 1e-8
   );
 }
 
@@ -57,8 +53,9 @@ export function stabilizeWorkTarget(
   seconds: number,
   obstacles: readonly LocalAsteroid[]
 ): boolean {
-  if (!tractor || tractor.range <= 0 || seconds <= 0 || !workTargetNeedsStabilization(target))
+  if (!tractor || tractor.range <= 0 || seconds <= 0 || !workTargetNeedsStabilization(target)) {
     return false;
+  }
   const mass = target.physics.mass;
   if (!Number.isFinite(mass) || mass <= 0 || tractor.shipMass <= 0) return false;
   if (squaredDistance(ship.position, target.position) > tractor.range ** 2) return false;
@@ -74,8 +71,9 @@ export function stabilizeWorkTarget(
           localAsteroidContactRadius(rock)
         )
     )
-  )
+  ) {
     return false;
+  }
   const velocity = target.physics.velocity;
   const speed = Math.hypot(velocity.x, velocity.y);
   const impulse = Math.min(

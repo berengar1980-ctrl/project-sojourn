@@ -98,7 +98,6 @@ export function syncLocalNpcWorkerPose<T extends PhysicalShipState & { npcId: st
 
 export function npcWorkTractor(npc: SectorNpcState): WorkTractorSetup | undefined {
   const definition = getShipDefinition(npc.shipId);
-  return definition
-    ? resolveWorkTractor(definition, ensureNpcInstalledComponents(npc))
-    : undefined;
+  if (!definition) return undefined;
+  return resolveWorkTractor(definition, ensureNpcInstalledComponents(npc));
 }

@@ -236,8 +236,9 @@ export function stabilizeSalvageWorkTarget(
   if (!tractor || tractor.range <= 0 || isLogisticsDepotId(targetId)) return false;
   const world = getPhysics(field);
   const target = world.bodies.find((body) => body.id === targetId);
-  if (!target || !stabilizeWorkTarget(ship, target, tractor, seconds, world.bodies))
+  if (!target || !stabilizeWorkTarget(ship, target, tractor, seconds, world.bodies)) {
     return false;
+  }
   // Publish only the affected owner's velocity; no second integration pass.
   const owner = world.owners.find((body) => body.id === targetId);
   if (owner) owner.driftVelocity = { ...target.physics.velocity };
