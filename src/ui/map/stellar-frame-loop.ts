@@ -82,7 +82,7 @@ export class StellarFrameLoop {
       `GPU letzte Charge: ${gpu} · Auflösung ${this.budget.resolutionScale.toFixed(2)}×\n` +
       `Kartenorte ${stats.locations} · NPCs sichtbar ${stats.ships}\n` +
       `Himmelskörper ${stats.visible} · neu ${stats.rendered}\n` +
-      `Atlas-Transfers ${stats.copies} · wartend ${stats.deferred}\\n` +
+      `Atlas-Transfers ${stats.copies} · wartend ${stats.deferred}\n` +
       `Rastercache ${(stats.cacheBytes / 1048576).toFixed(1)} / 60 MiB`;
   }
 

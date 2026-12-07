@@ -11,6 +11,10 @@ const stellarModule = loadStandaloneTypeScriptModule(root, 'src/ui/map/stellar-3
 const { Stellar3dRenderer } = stellarModule;
 const sceneModule = loadStandaloneTypeScriptModule(root, 'src/ui/map/stellar-scene-bodies.ts');
 const { stellarLocationVisible } = sceneModule;
+const schedulerModule = loadStandaloneTypeScriptModule(root, 'src/ui/map/stellar-work-scheduler.ts');
+const { StellarWorkScheduler } = schedulerModule;
+const rasterModule = loadStandaloneTypeScriptModule(root, 'src/ui/space/raster-cache.ts');
+const { RasterCache } = rasterModule;
 
 const sizes = [80, 50, 40, 100, 60, 120, 20, 45, 70];
 const pages = packStellarTiles(sizes, 128);
@@ -60,10 +64,16 @@ Object.assign(renderer, {
     begin: () => false,
     end() {},
     milliseconds: null,
+    sample: 0,
+    busy: false,
   },
   budget: new StellarRenderBudget(),
   prepared: new Map(),
-  bodyCache: new Map(),
+  bodyCache: new RasterCache(32 * 1024 * 1024, 96),
+  scheduler: new StellarWorkScheduler(),
+  lastGpuSample: 0,
+  stations: { bytes: 0 },
+  shipLighting: { bytes: 0 },
   atlasExtent: 512,
   canvas: {},
   staging: {
@@ -76,7 +86,10 @@ Object.assign(renderer, {
   },
   renderBody: (job, tile) => painted.push({ id: job.options.id, tile }),
   cacheTile(job) {
-    this.bodyCache.set(job.options.id, { stamp: job.stamp, canvas: {} });
+    this.bodyCache.set(job.options.id, {
+      stamp: job.stamp,
+      canvas: { width: job.size, height: job.size },
+    });
   },
 });
 const bodies = Array.from({ length: 10 }, (_, index) => ({
@@ -109,4 +122,20 @@ assert.equal(renderer.statistics.copies, 0);
 renderer.prepare(bodies.map((body) => ({ ...body, yaw: 0.9 })));
 assert.equal(renderer.statistics.rendered, bodies.length);
 assert.equal(renderer.statistics.copies, 1);
-console.log('PASS stellar atlas batching, cache reuse, culling and adaptive resolution');
+// A pending GPU batch cannot trigger an unbudgeted render from ordered composition.
+renderer.gpuTimer.busy = true;
+const rotated = bodies.map((body) => ({ ...body, yaw: 1.4 }));
+renderer.prepare(rotated);
+assert.equal(renderer.statistics.deferred, bodies.length);
+assert.equal(renderer.statistics.rendered, 0);
+const before = transfers.length;
+assert.equal(renderer.draw({ drawImage() {} }, rotated[0]), true);
+assert.equal(transfers.length, before);
+const cold = { ...rotated[0], id: 'cold' };
+assert.equal(renderer.draw({ drawImage() {} }, cold), false);
+assert.equal(transfers.length, before);
+renderer.gpuTimer.busy = false;
+renderer.prepare(rotated);
+assert.equal(renderer.statistics.deferred, 0);
+
+console.log('PASS stellar batching, cache reuse, culling, adaptive resolution and deferred work');
