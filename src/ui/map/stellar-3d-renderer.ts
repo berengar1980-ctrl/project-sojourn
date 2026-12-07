@@ -29,6 +29,14 @@ interface BodyDrawOptions {
   readonly yaw: number;
   readonly tilt: number;
   readonly time: number;
+  readonly colorCore?: string;
+  readonly colorCorona?: string;
+}
+
+function rgb(color: string | undefined, fallback: readonly [number, number, number]) {
+  if (!color || !/^#[0-9a-f]{6}$/i.test(color)) return fallback;
+  const value = Number.parseInt(color.slice(1), 16);
+  return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255] as const;
 }
 
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
@@ -136,7 +144,17 @@ export class Stellar3dRenderer {
     const lightY = light.y / length;
     const animationStep = biome === 'star' ? 0.05 : 0.125;
     const tick = Math.floor(time / animationStep);
-    const stamp = [biome, size, yaw, tilt, lightX, lightY, tick].join(':');
+    const stamp = [
+      biome,
+      size,
+      yaw,
+      tilt,
+      lightX,
+      lightY,
+      tick,
+      options.colorCore,
+      options.colorCorona,
+    ].join(':');
     const previous = this.bodyCache.get(id);
     if (previous?.stamp === stamp) return previous.canvas;
     const canvas = previous?.canvas ?? document.createElement('canvas');
@@ -175,6 +193,8 @@ export class Stellar3dRenderer {
     gl.uniform1f(uniform('uSeed'), mapBackgroundSeed(id) / 4294967296);
     gl.uniform1f(uniform('uKind'), biome === 'star' ? 0 : bodyKinds[biome]);
     gl.uniform1f(uniform('uExtent'), extent);
+    gl.uniform3f(uniform('uColorCore'), ...rgb(options.colorCore, [1, 0.96, 0.78]));
+    gl.uniform3f(uniform('uColorCorona'), ...rgb(options.colorCorona, [0.94, 0.65, 0.29]));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
