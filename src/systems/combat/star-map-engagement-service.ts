@@ -1,5 +1,13 @@
 import { startFreightAmbush } from './freight-ambush';
-import { updateNpcChases } from './star-map-npc-chases';
+import {
+  advanceChaseProgress,
+  cooldownNpcChase,
+  npcChaseFuelLow,
+  npcChaseReady,
+  recoverOrphanedNpcChases,
+  updateNpcChases,
+  updateNpcChaseCooldowns,
+} from './star-map-npc-chases';
 import { reactToPlayerAttack } from './player-attack-reaction';
 import { createCareerFleetEncounter, createNpcFleetEncounter } from './career-fleet-encounter';
 import type {
@@ -114,6 +122,7 @@ function scanForPiratePlayerAttack(runtime: EngagementRuntime): void {
         pirateMayIntercept(world, npc, navigation.currentPosition) &&
         runtime.options.mayInitiateAttack?.(npc) !== false &&
         npcMayInitiateAttack(npc) &&
+        npcChaseReady(runtime, npc) &&
         !runtime.options.playerProtectedFromPirate?.(npc)
     )
     .map((npc) => ({
@@ -184,6 +193,7 @@ function scanForNpcAttacks(runtime: EngagementRuntime): void {
       runtime.options.fieldOwnsContact?.(attacker) ||
       runtime.options.mayInitiateAttack?.(attacker) === false ||
       !npcMayInitiateAttack(attacker) ||
+      !npcChaseReady(runtime, attacker) ||
       runtime.npcChases.has(attacker.id)
     )
       continue;
@@ -225,16 +235,24 @@ function beginPlayerCombat(
   runtime.options.log('COMBAT > KONTAKT · KAMPF BEGINNT GEGEN ' + target.name.toUpperCase());
 }
 
-function updatePiratePlayerChase(runtime: EngagementRuntime): void {
+function updatePiratePlayerChase(runtime: EngagementRuntime, deltaSeconds: number): void {
   const chase = runtime.piratePlayerChase;
   if (!chase || runtime.playerCombat) return;
   const pirate = engagementNpc(runtime, chase.attackerId);
-  if (!pirate || pirate.hullHp <= 0) {
+  if (
+    !pirate ||
+    pirate.hullHp <= 0 ||
+    pirate.retiredUntilDay !== undefined ||
+    pirate.combatMovement?.mode !== 'pursue' ||
+    pirate.combatMovement.targetKind !== 'player' ||
+    pirate.combatMovement.targetId !== PLAYER_ID
+  ) {
     runtime.piratePlayerChase = null;
     return;
   }
   if (runtime.options.mayInterceptPlayer?.(pirate) === false) {
     runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Abfangkurs beendet');
+    cooldownNpcChase(runtime, pirate);
     runtime.piratePlayerChase = null;
     return;
   }
@@ -249,8 +267,13 @@ function updatePiratePlayerChase(runtime: EngagementRuntime): void {
     beginPlayerCombat(runtime, pirate);
     return;
   }
-  if (currentDistance >= NPC_ATTACK_SCAN_RANGE * 2.2) {
-    runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Beute außer Reichweite');
+  if (
+    currentDistance >= NPC_ATTACK_SCAN_RANGE * 2.2 ||
+    npcChaseFuelLow(pirate) ||
+    advanceChaseProgress(chase, currentDistance, deltaSeconds)
+  ) {
+    runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Abfangversuch beendet');
+    cooldownNpcChase(runtime, pirate);
     runtime.piratePlayerChase = null;
   }
 }
@@ -259,8 +282,20 @@ function updatePlayerChase(runtime: EngagementRuntime): void {
   const chase = runtime.playerChase;
   if (!chase || runtime.playerCombat || runtime.options.inStarMap?.() === false) return;
   const target = engagementNpc(runtime, chase.targetId);
-  if (!target || target.hullHp <= 0) {
+  const navigation = runtime.options.navigation.getSnapshot();
+  if (!target || target.hullHp <= 0 || target.retiredUntilDay !== undefined) {
     runtime.options.navigation.stopPursuit();
+    runtime.playerChase = null;
+    return;
+  }
+  if (navigation.pursuitTargetId !== chase.targetId) {
+    if (
+      target.combatMovement?.targetKind === 'player' &&
+      target.combatMovement.mode !== 'engaged'
+    ) {
+      runtime.options.sectorNpcs.recoverFromCombat(target, 'Verfolgung beendet');
+      cooldownNpcChase(runtime, target);
+    }
     runtime.playerChase = null;
     return;
   }
@@ -373,7 +408,10 @@ function syncPlayerPursuitTarget(runtime: EngagementRuntime): void {
 function tickEngagements(runtime: EngagementRuntime, deltaSeconds: number): void {
   runtime.finishedFieldDuels.length = 0;
   resetFieldCombatSteps(runtime);
+  updateNpcChaseCooldowns(runtime, deltaSeconds);
+  recoverOrphanedNpcChases(runtime);
   if (runtime.options.isPlayerInCampaignSystem?.()) {
+    updateNpcChases(runtime, beginBackgroundCombat, deltaSeconds);
     resolveBackgroundCombats(runtime, deltaSeconds);
     return;
   }
@@ -383,9 +421,9 @@ function tickEngagements(runtime: EngagementRuntime, deltaSeconds: number): void
     scanForPiratePlayerAttack(runtime);
     scanForNpcAttacks(runtime);
   }
-  updatePiratePlayerChase(runtime);
+  updatePiratePlayerChase(runtime, deltaSeconds);
   updatePlayerChase(runtime);
-  updateNpcChases(runtime, beginBackgroundCombat);
+  updateNpcChases(runtime, beginBackgroundCombat, deltaSeconds);
   resolveBackgroundCombats(runtime, deltaSeconds);
   if (runtime.playerFleet) {
     runtime.playerFleet.joinNearby(
@@ -411,6 +449,7 @@ export function createStarMapEngagementService(
     playerEnemy: null,
     piratePlayerChase: null,
     npcChases: new Map(),
+    npcChaseCooldowns: new Map(),
     backgroundCombats: new Map(),
     finishedFieldDuels: [],
     attackScanAccumulator: 0,

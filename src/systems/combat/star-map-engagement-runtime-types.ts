@@ -8,6 +8,9 @@ export interface ChaseRecord {
   readonly attackerId: string;
   readonly targetId: string;
   readonly initialDistance: number;
+  elapsedSeconds?: number;
+  idleSeconds?: number;
+  bestDistance?: number;
 }
 
 export interface BackgroundCombat {
@@ -25,6 +28,7 @@ export interface EngagementRuntime {
   playerEnemy: SectorNpcState | null;
   piratePlayerChase: ChaseRecord | null;
   readonly npcChases: Map<string, ChaseRecord>;
+  readonly npcChaseCooldowns: Map<string, number>;
   readonly backgroundCombats: Map<string, BackgroundCombat>;
   readonly finishedFieldDuels: StrategicCombatSnapshot[];
   attackScanAccumulator: number;

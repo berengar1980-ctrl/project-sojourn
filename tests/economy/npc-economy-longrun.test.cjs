@@ -262,6 +262,10 @@ function workerStatus(ship) {
     depotVisit: ship.autonomy?.depotVisit,
     pendingDestination: ship.autonomy?.pendingDestinationId,
     combatMode: ship.combatMovement?.mode,
+    combatTargetId: ship.combatMovement?.targetId,
+    combatTargetKind: ship.combatMovement?.targetKind,
+    combatPosition: ship.combatMovement?.position,
+    combatSpeed: ship.combatMovement?.speed,
     combatRecoverySeconds: ship.combatRecoverySeconds,
     local: fieldAudit?.workerPose(ship),
   };
