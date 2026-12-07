@@ -1,0 +1,43 @@
+name: Strategic chase diagnostics
+
+on:
+  push:
+    branches:
+      - diagnostics/strategic-chase-2026-12-07
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Exact formatter diff
+        run: |
+          git diff --name-only origin/main...HEAD -- src tests docs | xargs -r npx prettier --write
+          git diff
+      - name: TypeScript
+        run: npm run typecheck
+      - name: ESLint
+        if: always()
+        run: npm run lint
+      - name: Targeted regressions and architecture
+        if: always()
+        run: |
+          status=0
+          for test in tests/combat/star-map-npc-chases.test.cjs tests/combat/star-map-engagement.test.cjs tests/economy/npc-sector-simulation.test.cjs tests/quality/architecture.test.cjs; do
+            echo "TEST $test"
+            node "$test" || status=1
+          done
+          node scripts/dependency-report.cjs || status=1
+          node scripts/check-career-persistence.cjs || status=1
+          exit "$status"
