@@ -5,10 +5,8 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const { packStellarTiles, StellarRenderBudget } = loadStandaloneTypeScriptModule(
-  root,
-  'src/ui/map/stellar-render-budget.ts'
-);
+const budgetModule = loadStandaloneTypeScriptModule(root, 'src/ui/map/stellar-render-budget.ts');
+const { packStellarTiles, StellarRenderBudget } = budgetModule;
 const stellarModule = loadStandaloneTypeScriptModule(root, 'src/ui/map/stellar-3d-renderer.ts');
 const { Stellar3dRenderer } = stellarModule;
 const sceneModule = loadStandaloneTypeScriptModule(root, 'src/ui/map/stellar-scene-bodies.ts');
@@ -16,17 +14,15 @@ const { stellarLocationVisible } = sceneModule;
 
 const sizes = [80, 50, 40, 100, 60, 120, 20, 45, 70];
 const pages = packStellarTiles(sizes, 128);
-assert.deepEqual(pages.flat().map((tile) => tile.size), sizes);
+const packedSizes = pages.flat().map((tile) => tile.size);
+assert.deepEqual(packedSizes, sizes);
 for (const page of pages) {
   for (const [index, a] of page.entries()) {
     assert.ok(a.x >= 0 && a.y >= 0 && a.x + a.size <= 128 && a.y + a.size <= 128);
     for (const b of page.slice(index + 1)) {
-      assert.ok(
-        a.x + a.size <= b.x ||
-          b.x + b.size <= a.x ||
-          a.y + a.size <= b.y ||
-          b.y + b.size <= a.y
-      );
+      const separateX = a.x + a.size <= b.x || b.x + b.size <= a.x;
+      const separateY = a.y + a.size <= b.y || b.y + b.size <= a.y;
+      assert.ok(separateX || separateY);
     }
   }
 }
@@ -38,9 +34,11 @@ assert.equal(budget.resolutionScale, 1.5);
 for (let frame = 1; frame <= 30; frame += 1) budget.record(frame * 35, 30);
 assert.equal(budget.resolutionScale, 0.75);
 assert.equal(budget.animationMultiplier, 3);
+assert.equal(budget.stationLayers, 4);
 budget.quality = 'full';
 assert.equal(budget.resolutionScale, 1.5);
 assert.equal(budget.animationMultiplier, 1);
+assert.equal(budget.stationLayers, 12);
 budget.quality = 'auto';
 for (let frame = 1; frame <= 400; frame += 1) budget.record(1050 + frame * 17, 3);
 assert.equal(budget.resolutionScale, 1.5);
@@ -57,7 +55,12 @@ const draws = [];
 const painted = [];
 Object.assign(renderer, {
   gl: { isContextLost: () => false },
-  gpuTimer: { poll() {}, begin: () => false, end() {}, milliseconds: null },
+  gpuTimer: {
+    poll() {},
+    begin: () => false,
+    end() {},
+    milliseconds: null,
+  },
   budget: new StellarRenderBudget(),
   prepared: new Map(),
   bodyCache: new Map(),

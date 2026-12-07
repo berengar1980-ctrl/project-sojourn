@@ -130,7 +130,9 @@ export class Stellar3dRenderer {
     this.gl = gl;
     this.gpuTimer = new StellarGpuTimer(gl);
     const limits = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array;
-    this.atlasExtent = Math.min(ATLAS_EXTENT, limits[0] ?? ATLAS_EXTENT, limits[1] ?? ATLAS_EXTENT);
+    const maximumWidth = limits[0] ?? ATLAS_EXTENT;
+    const maximumHeight = limits[1] ?? ATLAS_EXTENT;
+    this.atlasExtent = Math.min(ATLAS_EXTENT, maximumWidth, maximumHeight);
     this.canvas.width = this.atlasExtent;
     this.canvas.height = this.atlasExtent;
     this.program = createProgram(gl);
@@ -249,7 +251,8 @@ export class Stellar3dRenderer {
     const length = Math.hypot(light.x, light.y) || 1;
     const lightX = light.x / length;
     const lightY = light.y / length;
-    const baseStep = biome === 'star' ? 0.05 : Math.ceil(half * 3) < 64 ? 0.5 : 0.125;
+    const planetStep = Math.ceil(half * 3) < 64 ? 0.5 : 0.125;
+    const baseStep = biome === 'star' ? 0.05 : planetStep;
     const animationStep = baseStep * this.budget.animationMultiplier;
     const phase = (mapBackgroundSeed(id) % 1000) / 1000;
     const tick = Math.floor(time / animationStep + phase);

@@ -45,7 +45,8 @@ export class StellarRenderBudget {
   quality: StellarQuality = 'auto';
 
   get resolutionScale(): number {
-    return this.quality === 'full' ? 1.5 : [1.5, 1, 0.75][this.level] ?? 1.5;
+    if (this.quality === 'full') return 1.5;
+    return [1.5, 1, 0.75][this.level] ?? 1.5;
   }
 
   get animationMultiplier(): number {
@@ -53,7 +54,8 @@ export class StellarRenderBudget {
   }
 
   get stationLayers(): number {
-    return this.quality === 'full' ? 12 : [12, 8, 4][this.level] ?? 12;
+    if (this.quality === 'full') return 12;
+    return [12, 8, 4][this.level] ?? 12;
   }
 
   get frameMs(): number {

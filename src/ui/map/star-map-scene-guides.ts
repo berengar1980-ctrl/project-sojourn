@@ -167,10 +167,7 @@ export function drawLocationLabel(
 }
 
 export function starMapContentBounds(model: StarMapViewModel) {
-  const points = [
-    model.star.position,
-    ...model.locations.map((location) => location.position),
-  ];
+  const points = [model.star.position, ...model.locations.map((location) => location.position)];
   const minX = Math.min(...points.map((point) => point.x));
   const maxX = Math.max(...points.map((point) => point.x));
   const minY = Math.min(...points.map((point) => point.y));
