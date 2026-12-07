@@ -10,7 +10,7 @@ const bodyKinds: Readonly<Record<PlanetBiome, number>> = {
   barren: 5,
   'gas-giant': 6,
 };
-const MAX_RESOLUTION = 512;
+const MAX_RESOLUTION = 768;
 const MAX_CACHED_BODIES = 96;
 
 interface CachedBody {
