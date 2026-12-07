@@ -143,17 +143,35 @@ export function drawStarMapDangerRegions(
   }
 
   const origin = camera.worldToScreen({ x: cached.originX, y: cached.originY }, width, height);
+  const endX = camera.worldToScreen(
+    { x: cached.originX + cached.extentWidth, y: cached.originY },
+    width,
+    height
+  );
+  const endY = camera.worldToScreen(
+    { x: cached.originX, y: cached.originY + cached.extentHeight },
+    width,
+    height
+  );
   ctx.imageSmoothingEnabled = true;
+  ctx.transform(
+    (endX.x - origin.x) / cached.extentWidth,
+    (endX.y - origin.y) / cached.extentWidth,
+    (endY.x - origin.x) / cached.extentHeight,
+    (endY.y - origin.y) / cached.extentHeight,
+    origin.x,
+    origin.y
+  );
   // Yellow first, green second: both remain soft; red pockets interrupt without
   // adding an opaque or darker red stamp over the ambient nebula.
   for (const band of ['yellow', 'green', 'red'] as const) {
     if (!bands[band]) continue;
     ctx.drawImage(
       cached.layers[band],
-      origin.x,
-      origin.y,
-      camera.scale(cached.extentWidth),
-      camera.scale(cached.extentHeight)
+      0,
+      0,
+      cached.extentWidth,
+      cached.extentHeight
     );
   }
   ctx.restore();
