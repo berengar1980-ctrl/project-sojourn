@@ -1,5 +1,13 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-07): Räumliche Sternkartenobjekte (PR #455)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Stationen, Depots, Ringe, Asteroiden und Wracks verwenden die vorhandenen
+Layouts, Positionen, Größen und Seeds. Die Höhen und Sprite-Schichten
+sind nur visuell; Navigation, Auswahl und Spielstände bleiben gleich.
+Die räumliche Projektion und Asset-Identität werden getestet.
+
 ## Review-Log (2026-12-07): Experimentelle 3D-Sternkarte (PR #454)
 
 **Keine Statusänderung** der 241 Voidbound-Feature-IDs. Die neue
@@ -9,7 +17,6 @@ Die beiden bisherigen Ansichten bleiben verfügbar. Kamera, GPU-Shader
 und grafische Caches sind flüchtige Präsentationszustände. Die
 Regressionen prüfen die Kartenparität, den erweiterten Zoom und die
 Auswahl überlappender Kontakte. Die visuelle Browserabnahme bleibt offen.
-
 
 ## Review-Log (2026-12-07): Materialbergung und Mehrfachauswahl (PR #449)
 
