@@ -82,7 +82,6 @@ function unload(
     )
       return false;
   }
-  if (!options.wallet?.debit(options.depotId, payout)) return false;
   for (const lot of lots) {
     const remaining = quantity(npc.cargo[lot.resourceId] ?? 0) - lot.quantity;
     if (remaining > 0) npc.cargo[lot.resourceId] = remaining;

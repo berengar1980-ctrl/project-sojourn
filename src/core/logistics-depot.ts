@@ -27,7 +27,7 @@ export interface DepotDeliveryQuote {
   readonly quantity: number;
   readonly payout: number;
   readonly stock: number;
-  /** Acquisition cost owed only when the concession cargo is sold. */
+  /** Acquisition cost charged immediately on pickup. */
   readonly cargoCost?: number;
   readonly eligible: boolean;
   readonly action?: 'register' | 'pickup' | 'repay';

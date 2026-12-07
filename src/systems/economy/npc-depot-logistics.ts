@@ -28,11 +28,11 @@ import { chooseWorkerDepotDelivery, unloadWorkerAtDepot } from './npc-depot-work
 import { depotSlotTargets } from './npc-depot-capacity';
 import { createPlayerDepotOperations } from './player-depot-operations';
 import { settleDepotFreight } from './depot-freight-settlement';
+import { planDepotPickup } from './depot-pickup-plan';
 
 const BASE_SLOTS = 2;
 const WITHDRAWALS = 3;
 const ORDINARY_FREIGHTERS = 3;
-const INITIAL_DEPOT_CASH = 1000000;
 const UNUSED_DAYS = 7;
 
 function activeFreighter(npc: NpcEconomyState): boolean {
@@ -192,6 +192,7 @@ function hasStock(pools: Readonly<Record<string, EconomyResourcePool>>, depotId:
 }
 
 function collect(
+  state: NpcDepotCheckpoint,
   npc: NpcEconomyState,
   lease: NpcDepotLease,
   pools: Readonly<Record<string, EconomyResourcePool>>,
@@ -206,29 +207,25 @@ function collect(
   ) {
     return false;
   }
-  let free = cargoFreeFor(npc, npc.normalCargoCapacity ?? npc.cargoCapacity);
+  const lots = planDepotPickup(
+    pools,
+    resources,
+    lease.depotId,
+    cargoFreeFor(npc, npc.normalCargoCapacity ?? npc.cargoCapacity),
+    npc.credits
+  );
+  if (!lots.length) return false;
   const source = depotStockSource(lease.depotId);
-  for (const resource of resources) {
-    if (free <= 0) break;
-    if (resource.legality !== 'legal') continue;
-    const pool = pools[resource.id];
-    const stocks = pool?.physicalStocks;
-    if (!pool || !stocks) continue;
-    const available = quantity(stocks[source] ?? 0);
-    const moved = Math.min(free, available);
-    if (!moved) continue;
+  for (const lot of lots) {
+    const pool = pools[lot.resourceId]!;
+    pool.physicalStocks![source]! -= lot.quantity;
     const basis = (pool.depotCostBasis ??= {});
-    const cost = Math.min(
-      basis[source] ?? 0,
-      Math.round(((basis[source] ?? 0) * moved) / available)
-    );
-    stocks[source] = available - moved;
-    basis[source] = (basis[source] ?? 0) - cost;
-    npc.cargo[resource.id] = moved;
-    lease.lots[resource.id] = { quantity: moved, cost };
-    free -= moved;
+    basis[source] = (basis[source] ?? 0) - lot.cost;
+    npc.credits -= lot.cost;
+    state.repaid[lease.depotId] = (state.repaid[lease.depotId] ?? 0) + lot.cost;
+    npc.cargo[lot.resourceId] = lot.quantity;
+    lease.lots[lot.resourceId] = { quantity: lot.quantity, cost: 0 };
   }
-  if (!Object.keys(lease.lots).length) return false;
   lease.remaining--;
   lease.lastActivityDay = day;
   beginNpcAutonomyPhase(npc, 'resting');
@@ -272,27 +269,11 @@ export function createNpcDepotLogistics(
     return undefined;
   }
   const state = stageNpcDepotCheckpoint(saved, npcs, resources, Boolean(player));
-  const cash =
-    state.cash ??
-    Object.fromEntries(
-      LOGISTICS_DEPOT_IDS.map((id) => [id, INITIAL_DEPOT_CASH + (state.repaid[id] ?? 0)])
-    );
-  Object.assign(state, { cash });
-  const wallet = {
-    funds: (id: string) => cash[id] ?? 0,
-    debit(id: string, amount: number): boolean {
-      if (!isLogisticsDepotId(id) || !Number.isSafeInteger(amount) || amount <= 0) return false;
-      if ((cash[id] ?? 0) < amount) return false;
-      cash[id]! -= amount;
-      return true;
-    },
-  };
   const rotateLeases = (day: number) => rotate(state, npcs, day, pools, managed, player);
   const playerOperations = player
-    ? createPlayerDepotOperations(state, player, pools, resources, cash, rotateLeases)
+    ? createPlayerDepotOperations(state, player, pools, resources, rotateLeases)
     : undefined;
   return {
-    ...wallet,
     ...(playerOperations ? { player: playerOperations } : {}),
     transferAtDepot(npc, day) {
       if (!npcDepotVisitActive(npc) || npc.autonomy?.depotVisit !== 'approach') return false;
@@ -300,8 +281,8 @@ export function createNpcDepotLogistics(
       const lease = state.leases.find((entry) => entry.npcId === npc.id);
       const moved =
         npc.role === 'freighter'
-          ? Boolean(lease && collect(npc, lease, pools, resources, day))
-          : unloadWorkerAtDepot(npc, { pools, resources, markets, wallet, positions });
+          ? Boolean(lease && collect(state, npc, lease, pools, resources, day))
+          : unloadWorkerAtDepot(npc, { pools, resources, markets, positions });
       beginNpcAutonomyPhase(npc, 'working', 0).depotVisit = 'departing';
       return moved;
     },
@@ -313,7 +294,7 @@ export function createNpcDepotLogistics(
     deliverWorker(npc, day, quoteTravel) {
       return chooseWorkerDepotDelivery(
         npc,
-        { pools, resources, markets, wallet, positions },
+        { pools, resources, markets, positions },
         day,
         quoteTravel
       );
@@ -323,9 +304,19 @@ export function createNpcDepotLogistics(
       rotateLeases(day);
       if (npcCargoUsed(npc) > 0) return false;
       const lease = state.leases.find((entry) => entry.npcId === npc.id);
-      if (lease && lease.remaining > 0 && hasStock(pools, lease.depotId)) {
+      if (
+        lease &&
+        lease.remaining > 0 &&
+        planDepotPickup(
+          pools,
+          resources,
+          lease.depotId,
+          cargoFreeFor(npc, npc.normalCargoCapacity ?? npc.cargoCapacity),
+          npc.credits
+        ).length
+      ) {
         if (npc.locationId === lease.depotId) {
-          if (npc.autonomy?.depotVisit !== 'complete' && collect(npc, lease, pools, resources, day))
+          if (npc.autonomy?.depotVisit !== 'complete' && collect(state, npc, lease, pools, resources, day))
             return true;
         } else if (!quoteTravel || quoteTravel(npc, lease.depotId, npc.credits)) {
           lease.lastActivityDay = day;
@@ -339,7 +330,7 @@ export function createNpcDepotLogistics(
         : false;
     },
     settle(npc, resourceId, moved, gross = 0) {
-      settleDepotFreight(state, cash, npc.id, npc, resourceId, moved, gross);
+      settleDepotFreight(state, npc.id, npc, resourceId, moved, gross);
     },
     exportState() {
       return structuredClone(state);

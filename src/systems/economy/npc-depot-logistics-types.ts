@@ -1,11 +1,11 @@
 import type { DepotDeliveryQuote } from '../../core/logistics-depot';
 import type { PlayerTradeService } from './player-trade-service';
 import type { NpcEconomyState } from '../../core/economy-types';
-import type { DepotWallet } from './logistics-depot-transactions';
 import type { NpcTravelQuoteFn } from '../../core/npc-travel-quote';
 
 export interface DepotFreightLot {
   quantity: number;
+  /** Unpaid legacy acquisition cost; new prepaid lots always have zero here. */
   cost: number;
 }
 
@@ -21,7 +21,9 @@ export interface NpcDepotCheckpoint {
   readonly serial: number;
   readonly lastWon: Record<string, number>;
   readonly leases: NpcDepotLease[];
+  /** Cumulative credits removed by pickups and legacy settlements. */
   readonly repaid: Record<string, number>;
+  /** Legacy checkpoint field, discarded when loading. */
   readonly cash?: Record<string, number>;
   readonly extraSlots?: Record<string, number>;
   playerRequest?: string;
@@ -39,7 +41,7 @@ export interface PlayerDepotOperations {
   hasOutstanding(): boolean;
 }
 
-export interface NpcDepotLogistics extends DepotWallet {
+export interface NpcDepotLogistics {
   readonly player?: PlayerDepotOperations;
   transferAtDepot(npc: NpcEconomyState, day: number): boolean;
   finishDepotVisit(npc: NpcEconomyState): boolean;

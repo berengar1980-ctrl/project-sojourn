@@ -11,6 +11,7 @@ import {
 import { playerCargoFree } from '../../core/player-cargo';
 import { quantity } from './npc-cargo';
 import { depotStockSource } from './logistics-depot-transactions';
+import { planDepotPickup, type DepotPickupLot } from './depot-pickup-plan';
 import { settleDepotFreight } from './depot-freight-settlement';
 import { observePlayerDepotSales, type PlayerTradeService } from './player-trade-service';
 import type {
@@ -19,47 +20,42 @@ import type {
   PlayerDepotOperations,
 } from './npc-depot-logistics-types';
 
-interface PickupLot {
-  resourceId: string;
-  quantity: number;
-  cost: number;
-}
-
 interface PlayerDepotContext {
   state: NpcDepotCheckpoint;
   player: PlayerEconomyState;
   pools: Readonly<Record<string, EconomyResourcePool>>;
   resources: readonly EconomyResourceDefinition[];
-  cash: Record<string, number>;
 }
 
 function playerLease(state: NpcDepotCheckpoint): NpcDepotLease | undefined {
   return state.leases.find((lease) => lease.npcId === PLAYER_DEPOT_APPLICANT);
 }
 
-function pickupLots(context: PlayerDepotContext, depotId: string, capacity: number): PickupLot[] {
-  let free = playerCargoFree(context.player, capacity);
-  const source = depotStockSource(depotId);
-  const lots: PickupLot[] = [];
-  for (const resource of context.resources) {
-    if (free <= 0) break;
-    if (resource.legality !== 'legal') continue;
-    const pool = context.pools[resource.id];
-    const stock = quantity(pool?.physicalStocks?.[source] ?? 0);
-    const moved = Math.min(stock, free);
-    if (!moved) continue;
-    const basis = pool?.depotCostBasis?.[source] ?? 0;
-    lots.push({
-      resourceId: resource.id,
-      quantity: moved,
-      cost: Math.min(basis, Math.round((basis * moved) / stock)),
-    });
-    free -= moved;
-  }
-  return lots;
+function pickupLots(
+  context: PlayerDepotContext,
+  depotId: string,
+  capacity: number
+): DepotPickupLot[] {
+  return planDepotPickup(
+    context.pools,
+    context.resources,
+    depotId,
+    playerCargoFree(context.player, capacity),
+    context.player.credits
+  );
 }
 
-function missingLots(context: PlayerDepotContext, lease: NpcDepotLease): PickupLot[] {
+function reconcilePaidCargo(context: PlayerDepotContext): void {
+  const lease = playerLease(context.state);
+  if (!lease) return;
+  for (const [id, lot] of Object.entries(lease.lots)) {
+    if (lot.cost > 0) continue;
+    lot.quantity = Math.min(lot.quantity, quantity(context.player.cargo[id]?.qty ?? 0));
+    if (!lot.quantity) delete lease.lots[id];
+  }
+}
+
+function missingLots(context: PlayerDepotContext, lease: NpcDepotLease): DepotPickupLot[] {
   return Object.entries(lease.lots).flatMap(([resourceId, lot]) => {
     const missing = Math.max(
       0,
@@ -77,6 +73,7 @@ function requestPlayerDepot(
   day: number,
   rotate: (day: number) => void
 ): boolean {
+  reconcilePaidCargo(context);
   if (!isLogisticsDepotId(depotId) || context.state.playerRequest) return false;
   const lease = playerLease(context.state);
   if (lease && (lease.remaining > 0 || Object.keys(lease.lots).length)) return false;
@@ -90,6 +87,7 @@ function quotePlayerDepot(
   depotId: string,
   capacity: number
 ): DepotDeliveryQuote {
+  reconcilePaidCargo(context);
   const source = depotStockSource(depotId);
   const stock = Object.values(context.pools).reduce(
     (sum, pool) => sum + quantity(pool.physicalStocks?.[source] ?? 0),
@@ -138,7 +136,7 @@ function quotePlayerDepot(
     quantity: amount,
     cargoCost: lots.reduce((sum, lot) => sum + lot.cost, 0),
     eligible: amount > 0,
-    status: amount ? 'LADUNG ÜBERNEHMEN' : 'KEINE WARE ODER KEIN FRACHTRAUM',
+    status: amount ? 'LADUNG ÜBERNEHMEN' : 'KEINE WARE / FRACHTRAUM / GUTHABEN',
   };
 }
 
@@ -151,6 +149,9 @@ function collectPlayerCargo(
 ): void {
   const source = depotStockSource(lease.depotId);
   const lots = pickupLots(context, lease.depotId, capacity);
+  const cost = lots.reduce((sum, lot) => sum + lot.cost, 0);
+  if (cost > 0 && !trade.takeCredits(cost)) throw new Error('Depot pickup funds changed');
+  context.state.repaid[lease.depotId] = (context.state.repaid[lease.depotId] ?? 0) + cost;
   for (const lot of lots) {
     const pool = context.pools[lot.resourceId]!;
     if (!trade.grantCargo(lot.resourceId, lot.quantity, Math.floor(capacity), lease.depotId)) {
@@ -159,7 +160,8 @@ function collectPlayerCargo(
     pool.physicalStocks![source]! -= lot.quantity;
     const basis = (pool.depotCostBasis ??= {});
     basis[source] = (basis[source] ?? 0) - lot.cost;
-    lease.lots[lot.resourceId] = { quantity: lot.quantity, cost: lot.cost };
+    context.player.cargo[lot.resourceId]!.totalCost += lot.cost;
+    lease.lots[lot.resourceId] = { quantity: lot.quantity, cost: 0 };
   }
   if (lots.length) {
     lease.remaining--;
@@ -171,7 +173,6 @@ function repayMissing(context: PlayerDepotContext, lease: NpcDepotLease): void {
   for (const lot of missingLots(context, lease)) {
     settleDepotFreight(
       context.state,
-      context.cash,
       PLAYER_DEPOT_APPLICANT,
       context.player,
       lot.resourceId,
@@ -186,17 +187,19 @@ export function createPlayerDepotOperations(
   player: PlayerEconomyState,
   pools: Readonly<Record<string, EconomyResourcePool>>,
   resources: readonly EconomyResourceDefinition[],
-  cash: Record<string, number>,
   rotate: (day: number) => void
 ): PlayerDepotOperations {
-  const context = { state, player, pools, resources, cash };
+  const context = { state, player, pools, resources };
   observePlayerDepotSales(player, (id, moved, gross) =>
-    settleDepotFreight(state, cash, PLAYER_DEPOT_APPLICANT, player, id, moved, gross)
+    settleDepotFreight(state, PLAYER_DEPOT_APPLICANT, player, id, moved, gross)
   );
   return {
     quote: (id, capacity) => quotePlayerDepot(context, id, capacity),
     request: (id, day) => requestPlayerDepot(context, id, day, rotate),
-    hasOutstanding: () => Boolean(Object.keys(playerLease(state)?.lots ?? {}).length),
+    hasOutstanding() {
+      reconcilePaidCargo(context);
+      return Boolean(Object.keys(playerLease(state)?.lots ?? {}).length);
+    },
     execute(id, capacity, day, trade) {
       if (trade.player !== player) return null;
       const initial = quotePlayerDepot(context, id, capacity);

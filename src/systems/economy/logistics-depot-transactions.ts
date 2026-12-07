@@ -5,17 +5,11 @@ import type { ShipRole } from '../../core/ship-types';
 import type { EconomyMarketService } from './market-service';
 import { notifyPlayerSale, type PlayerTradeService } from './player-trade-service';
 
-export interface DepotWallet {
-  funds(depotId: string): number;
-  debit(depotId: string, amount: number): boolean;
-}
-
 export interface DepotPricingOptions {
   readonly depotId: string;
   readonly markets: EconomyMarketService;
   readonly pools: Readonly<Record<string, EconomyResourcePool>>;
   readonly resources: readonly EconomyResourceDefinition[];
-  readonly wallet?: DepotWallet;
 }
 
 interface DepotDeliveryOptions extends DepotPricingOptions {
@@ -53,21 +47,19 @@ export function priceForDelivery(
   return Math.max(0, Math.floor((reference * 0.65) / (1 + stock / scale)));
 }
 
-/** Quote legal cargo against current stock and the remaining depot budget. */
+/** Quote legal cargo against current stock without a depot cash limit. */
 export function planDepotDelivery(
   options: DepotPricingOptions,
   available: (id: string) => number
 ): DepotDeliveryLot[] {
   if (!isLogisticsDepotId(options.depotId)) return [];
-  let funds = options.wallet?.funds(options.depotId) ?? Number.MAX_SAFE_INTEGER;
   return options.resources.flatMap((resource) => {
     if (resource.legality !== 'legal' || !options.pools[resource.id]) return [];
     const price = priceForDelivery(options, resource);
     if (price <= 0) return [];
-    const quantity = Math.min(available(resource.id), Math.floor(funds / price));
+    const quantity = available(resource.id);
     const payout = quantity * price;
     if (quantity <= 0 || !Number.isSafeInteger(payout)) return [];
-    funds -= payout;
     return [{ resourceId: resource.id, quantity, payout }];
   });
 }
@@ -135,7 +127,6 @@ export function deliverPlayerDepotCargo(options: DepotDeliveryOptions): DepotDel
       return null;
     if (!pool) return null;
   }
-  if (options.wallet && !options.wallet.debit(options.depotId, quote.payout)) return null;
   // All lots have been validated synchronously; the authoritative cargo service removes them.
   for (const lot of lots) {
     if (!options.trade.removeCargo(lot.resourceId, lot.quantity))

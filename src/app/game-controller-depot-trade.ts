@@ -17,7 +17,6 @@ export function controllerDepotTrade(context: ControllerRuntimeContext) {
     markets: economy.markets,
     pools: economy.simulation.pools,
     resources: economyResources,
-    ...(economy.npcs.depotLogistics ? { wallet: economy.npcs.depotLogistics } : {}),
   };
   const concession = economy.npcs.depotLogistics?.player;
   if (options.role === 'freighter' && concession) {
