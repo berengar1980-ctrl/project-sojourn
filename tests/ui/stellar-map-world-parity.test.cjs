@@ -22,6 +22,7 @@ const {
   STELLAR_MAP_MAX_ZOOM,
 } = require('../../src/ui/map/map-camera.ts');
 const scale = require('../../src/ui/map/map-visual-scale.ts');
+const sceneBodies = require('../../src/ui/map/stellar-scene-bodies.ts');
 const { projectPlanetRing } = require('../../src/ui/map/planet-ring-renderer.ts');
 const { drawLogisticsDepotMarker } = require('../../src/ui/map/logistics-depot-marker.ts');
 
@@ -31,6 +32,7 @@ const dependencies = {
   '../../core/logistics-depot': { isLogisticsDepotId: () => false },
   '../../core/performance-diagnostics': { measurePerformance: (_name, run) => run() },
   './map-visual-scale': scale,
+  './stellar-scene-bodies': sceneBodies,
   './star-map-danger-regions': {
     drawStarMapDangerRegions: (_ctx, _camera, regions, bands, visible) => {
       calls.push({ type: 'fog', regions, bands, visible });
@@ -97,6 +99,7 @@ function render(mode, yaw, tilt) {
     stellar:
       mode === 'stellar-3d'
         ? {
+            markLocation: noop,
             draw: (bodyContext, body) => {
               assert.equal(bodyContext, renderer.context);
               bodies.push(body);
@@ -110,19 +113,33 @@ function render(mode, yaw, tilt) {
     drawPlayerShip: noop,
   });
   renderer.drawFrame();
-  assert.equal(bodies.length, locations.length);
+  const visible = locations.filter((location) => {
+    const center = camera.worldToScreen(location.position, width, height);
+    const radius = scale.mapLocationVisualRadius(location, camera.getRelativeZoom());
+    return (
+      mode !== 'stellar-3d' ||
+      sceneBodies.stellarLocationVisible(center, radius, location.name, width, height)
+    );
+  });
+  assert.equal(bodies.length, visible.length);
   assert.equal(renderer.hitAreas.length, locations.length);
   for (const [index, body] of bodies.entries()) {
-    const location = locations[index];
+    const location = visible[index];
     assert.equal(body.id, location.id);
     assert.equal(body.biome, location.planetBiome);
     assert.equal(body.radius, scale.mapLocationVisualRadius(location, camera.getRelativeZoom()));
     const expected = camera.worldToScreen(location.position, width, height);
     assert.equal(body.center.x, expected.x);
     assert.equal(body.center.y, expected.y);
-    assert.equal(renderer.hitAreas[index].id, body.id);
-    assert.equal(renderer.hitAreas[index].x, body.center.x);
-    assert.equal(renderer.hitAreas[index].y, body.center.y);
+    const hit = renderer.hitAreas.find((entry) => entry.id === body.id);
+    assert.equal(hit.x, body.center.x);
+    assert.equal(hit.y, body.center.y);
+  }
+  for (const location of locations) {
+    const hit = renderer.hitAreas.find((entry) => entry.id === location.id);
+    const expected = camera.worldToScreen(location.position, width, height);
+    assert.equal(hit.x, expected.x);
+    assert.equal(hit.y, expected.y);
   }
   const fog = calls.find((call) => call.type === 'fog');
   assert.equal(fog.regions, narrowsSector.regions);
@@ -145,10 +162,11 @@ function render(mode, yaw, tilt) {
 const flat = render('physical', 0, 0);
 render('nav', 0, 0);
 const stellar = render('stellar-3d', 0, 0);
-for (const [index, body] of stellar.entries()) {
-  assert.equal(body.center.x, flat[index].center.x);
-  assert.equal(body.center.y, flat[index].center.y);
-  assert.equal(body.radius, flat[index].radius);
+for (const body of stellar) {
+  const previous = flat.find((entry) => entry.id === body.id);
+  assert.equal(body.center.x, previous.center.x);
+  assert.equal(body.center.y, previous.center.y);
+  assert.equal(body.radius, previous.radius);
 }
 render('stellar-3d', Math.PI / 3, Math.PI / 4);
 camera.zoomAt(3, { x: width / 2, y: height / 2 }, width, height);
