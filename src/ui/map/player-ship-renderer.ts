@@ -53,7 +53,8 @@ export class PlayerShipRenderer {
     point: ScreenPoint,
     relativeZoom: number,
     timeSeconds: number,
-    light: ShipLightVector
+    light: ShipLightVector,
+    projectHeading: (heading: number) => number = (heading) => heading
   ): void {
     this.ensureImage(ship.spriteUrl);
 
@@ -67,7 +68,7 @@ export class PlayerShipRenderer {
           y: point.y + idle.position.y * pixelsPerMeter,
         }
       : point;
-    const angle = idle?.headingRadians ?? ship.headingRadians;
+    const angle = projectHeading(idle?.headingRadians ?? ship.headingRadians);
     const geometry: ShipScreenGeometry = {
       center,
       width,
