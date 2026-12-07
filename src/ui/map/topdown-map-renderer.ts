@@ -536,8 +536,9 @@ export class StarMapRenderer {
     width: number,
     height: number
   ): void {
+    const ringOrientation = this.is3dMode() ? this.camera.getOrientation() : undefined;
     if (location.ringStyle) {
-      this.planetRings.drawBack(location.ringStyle, location.id, point, radius);
+      this.planetRings.drawBack(location.ringStyle, location.id, point, radius, ringOrientation);
     }
     const drawn = this.stellar?.draw(this.context, {
       id: location.id,
@@ -564,7 +565,9 @@ export class StarMapRenderer {
         light,
       });
     }
-    if (location.ringStyle) this.planetRings.drawFront(location.ringStyle, point, radius);
+    if (location.ringStyle) {
+      this.planetRings.drawFront(location.ringStyle, point, radius, ringOrientation, location.id);
+    }
   }
 }
 
