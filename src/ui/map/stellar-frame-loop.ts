@@ -9,6 +9,9 @@ interface FrameStatistics {
   readonly gpuMs: number | null;
   readonly deferred: number;
   readonly cacheBytes: number;
+  readonly surfaceBytes: number;
+  readonly surfaceCount: number;
+  readonly waitingTextures: number;
 }
 
 export class StellarFrameLoop {
@@ -83,7 +86,9 @@ export class StellarFrameLoop {
       `Kartenorte ${stats.locations} · NPCs sichtbar ${stats.ships}\n` +
       `Himmelskörper ${stats.visible} · neu ${stats.rendered}\n` +
       `Atlas-Transfers ${stats.copies} · wartend ${stats.deferred}\n` +
-      `Rastercache ${(stats.cacheBytes / 1048576).toFixed(1)} / 60 MiB`;
+      `Rastercache ${(stats.cacheBytes / 1048576).toFixed(1)} / 60 MiB\n` +
+      `GPU-Texturen ${stats.surfaceCount} · wartend ${stats.waitingTextures}\n` +
+      `Texturcache ${(stats.surfaceBytes / 1048576).toFixed(1)} / 80 MiB`;
   }
 
   destroy(): void {

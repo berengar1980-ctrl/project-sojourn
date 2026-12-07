@@ -70,6 +70,7 @@ Object.assign(renderer, {
   budget: new StellarRenderBudget(),
   prepared: new Map(),
   bodyCache: new RasterCache(32 * 1024 * 1024, 96),
+  textures: { has: () => true, needsWork: () => false, bytes: 0, readyCount: 0 },
   scheduler: new StellarWorkScheduler(),
   lastGpuSample: 0,
   stations: { bytes: 0 },

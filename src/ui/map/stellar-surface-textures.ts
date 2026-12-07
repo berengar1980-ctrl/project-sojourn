@@ -36,6 +36,7 @@ export function stellarSurfaceBytes(kind: number): number {
 /** Fixed-resolution spherical material maps, baked in bounded GPU slices. */
 export class StellarSurfaceTextures {
   private readonly framebuffer: WebGLFramebuffer;
+  private readonly neutral: WebGLTexture;
   private readonly entries = new Map<string, SurfaceEntry>();
   private readonly failed = new Set<string>();
   private pending: PendingSurface | null = null;
@@ -53,6 +54,9 @@ export class StellarSurfaceTextures {
     const framebuffer = gl.createFramebuffer();
     if (!framebuffer) throw new Error('Unable to allocate stellar texture framebuffer.');
     this.framebuffer = framebuffer;
+    const neutral = this.allocate(1, 1);
+    if (!neutral) throw new Error('Unable to allocate stellar fallback texture.');
+    this.neutral = neutral;
     this.seedUniform = gl.getUniformLocation(program, 'uSeed');
     this.kindUniform = gl.getUniformLocation(program, 'uKind');
     this.cloudUniform = gl.getUniformLocation(program, 'uBakeCloud');
@@ -131,13 +135,21 @@ export class StellarSurfaceTextures {
     if (!entry) return false;
     this.entries.delete(key);
     this.entries.set(key, entry);
+    this.bindPair(entry.material, entry.clouds ?? this.neutral);
+    return true;
+  }
+
+  bindNeutral(): void {
+    this.bindPair(this.neutral, this.neutral);
+  }
+
+  private bindPair(material: WebGLTexture, clouds: WebGLTexture): void {
     const gl = this.gl;
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, entry.material);
+    gl.bindTexture(gl.TEXTURE_2D, material);
     gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, entry.clouds ?? entry.material);
+    gl.bindTexture(gl.TEXTURE_2D, clouds);
     gl.activeTexture(gl.TEXTURE0);
-    return true;
   }
 
   private allocate(width: number, height: number): WebGLTexture | null {
@@ -205,6 +217,7 @@ export class StellarSurfaceTextures {
     this.failed.clear();
     this.pending = null;
     this.used = 0;
+    this.gl.deleteTexture(this.neutral);
     this.gl.deleteFramebuffer(this.framebuffer);
     this.gl.deleteProgram(this.program);
   }

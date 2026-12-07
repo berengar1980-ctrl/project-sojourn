@@ -9,6 +9,8 @@ import { StellarWorkScheduler } from './stellar-work-scheduler';
 import { StellarGpuTimer } from './stellar-gpu-timer';
 import { StellarFrameLoop } from './stellar-frame-loop';
 import { StellarStationCache, type StationCacheOptions } from './stellar-station-cache';
+import { stellarBakeFragmentShader } from './stellar-material-shaders';
+import { StellarSurfaceTextures, type StellarSurfaceRequest } from './stellar-surface-textures';
 import { stellarShaderConstants } from './stellar-shader-constants';
 import { stellarFragmentShader, stellarVertexShader } from './stellar-3d-shaders';
 
@@ -54,6 +56,15 @@ interface RenderJob {
   readonly sampleTime: number;
 }
 
+function surfaceRequest(body: BodyDrawOptions): StellarSurfaceRequest | null {
+  if (body.biome === 'star') return null;
+  return {
+    id: body.id,
+    kind: bodyKinds[body.biome],
+    seed: mapBackgroundSeed(body.id) / 4294967296,
+  };
+}
+
 function rgb(color: string | undefined, fallback: readonly [number, number, number]) {
   if (!color || !/^#[0-9a-f]{6}$/i.test(color)) return fallback;
   const value = Number.parseInt(color.slice(1), 16);
@@ -73,13 +84,17 @@ function compile(gl: WebGLRenderingContext, type: number, source: string): WebGL
   return shader;
 }
 
-function createProgram(gl: WebGLRenderingContext): WebGLProgram {
+function createProgram(
+  gl: WebGLRenderingContext,
+  fragmentSource = stellarFragmentShader
+): WebGLProgram {
   const vertex = compile(gl, gl.VERTEX_SHADER, stellarVertexShader);
-  const fragment = compile(gl, gl.FRAGMENT_SHADER, stellarFragmentShader);
+  const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
   const program = gl.createProgram();
   if (!program) throw new Error('Unable to allocate stellar program.');
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
+  gl.bindAttribLocation(program, 0, 'aPosition');
   gl.linkProgram(program);
   gl.deleteShader(vertex);
   gl.deleteShader(fragment);
@@ -97,6 +112,9 @@ export class Stellar3dRenderer {
   private readonly gl: WebGLRenderingContext;
   private readonly program: WebGLProgram;
   private readonly vertices: WebGLBuffer;
+  private readonly textures: StellarSurfaceTextures;
+  private bakeTurn = true;
+  private waitingTextures = 0;
   private readonly uniforms = new Map<string, WebGLUniformLocation | null>();
   private readonly bodyCache = new RasterCache<CachedBody>(BODY_CACHE_BYTES, 96);
   readonly shipLighting = new ShipLightingCache();
@@ -145,10 +163,14 @@ export class Stellar3dRenderer {
     this.canvas.width = this.atlasExtent;
     this.canvas.height = this.atlasExtent;
     this.program = createProgram(gl);
+    this.textures = new StellarSurfaceTextures(gl, createProgram(gl, stellarBakeFragmentShader));
     const vertices = gl.createBuffer();
     if (!vertices) throw new Error('Unable to allocate stellar vertices.');
     this.vertices = vertices;
     gl.useProgram(this.program);
+    gl.uniform1i(this.uniform('uSurface'), 0);
+    gl.uniform1i(this.uniform('uClouds'), 1);
+    this.textures.bindNeutral();
     gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const position = gl.getAttribLocation(this.program, 'aPosition');
@@ -171,6 +193,9 @@ export class Stellar3dRenderer {
       ships: this.ships,
       gpuMs: this.gpuTimer.milliseconds,
       deferred: this.deferred,
+      surfaceBytes: this.textures.bytes,
+      surfaceCount: this.textures.readyCount,
+      waitingTextures: this.waitingTextures,
       cacheBytes: this.bodyCache.bytes + this.stations.bytes + this.shipLighting.bytes,
     };
   }
@@ -216,24 +241,49 @@ export class Stellar3dRenderer {
     this.gpuTimer.poll();
     this.observeGpuSample();
     const jobs: RenderJob[] = [];
+    const requests: { request: StellarSurfaceRequest; size: number }[] = [];
+    this.waitingTextures = 0;
     for (const body of bodies) {
       const job = this.createJob(body);
       if (!job) continue;
       this.visible += 1;
       this.prepared.set(body.id, job);
+      const request = surfaceRequest(body);
+      if (request && !this.textures.has(request)) {
+        this.waitingTextures += 1;
+        requests.push({ request, size: job.size });
+        continue;
+      }
       if (this.bodyCache.get(body.id)?.stamp !== job.stamp) jobs.push(job);
     }
-    this.scheduleJobs(jobs);
+    const pending = requests.sort((a, b) => b.size - a.size).map(({ request }) => request);
+    this.scheduleJobs(jobs, pending);
   }
 
   private observeGpuSample(): void {
     if (this.gpuTimer.sample === this.lastGpuSample) return;
     this.lastGpuSample = this.gpuTimer.sample;
     const milliseconds = this.gpuTimer.milliseconds;
-    if (milliseconds !== null) this.scheduler.observe(this.timedPixels, milliseconds);
+    if (milliseconds === null) return;
+    if (this.timedPixels > 0) this.scheduler.observe(this.timedPixels, milliseconds);
+    else this.textures.observe(milliseconds);
   }
 
-  private scheduleJobs(jobs: readonly RenderJob[]): void {
+  private scheduleJobs(
+    jobs: readonly RenderJob[],
+    pending: readonly StellarSurfaceRequest[]
+  ): void {
+    if (
+      !this.gpuTimer.busy &&
+      this.textures.needsWork(pending) &&
+      (this.bakeTurn || jobs.length === 0)
+    ) {
+      this.bakeTurn = false;
+      this.deferred = jobs.length;
+      this.bakeSurface(pending);
+      return;
+    }
+    this.bakeTurn = true;
     const work = jobs.map((job) => ({
       id: job.options.id,
       pixels: job.size * job.size,
@@ -251,6 +301,17 @@ export class Stellar3dRenderer {
     } finally {
       if (timed) this.gpuTimer.end();
       else if (pixels > 0) this.scheduler.observe(pixels, performance.now() - start);
+    }
+  }
+
+  private bakeSurface(pending: readonly StellarSurfaceRequest[]): void {
+    const timed = this.gpuTimer.begin();
+    if (timed) this.timedPixels = 0;
+    try {
+      this.textures.step(pending);
+    } finally {
+      this.gl.useProgram(this.program);
+      if (timed) this.gpuTimer.end();
     }
   }
 
@@ -361,6 +422,9 @@ export class Stellar3dRenderer {
     const { x, y, size } = tile;
     const gl = this.gl;
     const uniform = (name: string) => this.uniform(name);
+    const request = surfaceRequest(options);
+    if (request) this.textures.bind(request);
+    else this.textures.bindNeutral();
     gl.viewport(x, y, size, size);
     gl.scissor(x, y, size, size);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -371,7 +435,6 @@ export class Stellar3dRenderer {
     gl.uniform4f(uniform('uSpinTrig'), ...constants.spin);
     gl.uniform3f(uniform('uHalfVector'), ...constants.halfVector);
     gl.uniform1f(uniform('uTime'), sampleTime);
-    gl.uniform1f(uniform('uSeed'), seed);
     gl.uniform1f(uniform('uKind'), biome === 'star' ? 0 : bodyKinds[biome]);
     gl.uniform1f(uniform('uExtent'), extent);
     gl.uniform3f(uniform('uColorCore'), ...rgb(options.colorCore, [1, 0.96, 0.78]));
@@ -391,6 +454,7 @@ export class Stellar3dRenderer {
     this.gpuTimer.destroy();
     this.stations.destroy();
     this.background.destroy();
+    this.textures.destroy();
     this.bodyCache.clear();
     this.shipLighting.clear();
     this.prepared.clear();
