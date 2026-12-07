@@ -23,6 +23,7 @@ const {
 } = require('../../src/ui/map/map-camera.ts');
 const scale = require('../../src/ui/map/map-visual-scale.ts');
 const { projectPlanetRing } = require('../../src/ui/map/planet-ring-renderer.ts');
+const { drawLogisticsDepotMarker } = require('../../src/ui/map/logistics-depot-marker.ts');
 
 const noop = () => {};
 const calls = [];
@@ -131,6 +132,13 @@ function render(mode, yaw, tilt) {
     calls.some((call) => call.type === 'background'),
     mode !== 'nav'
   );
+  const background = calls.find((call) => call.type === 'background');
+  if (mode === 'stellar-3d') {
+    assert.equal(background.view.orientation.yaw, yaw);
+    assert.equal(background.view.orientation.tilt, tilt);
+  } else if (background) {
+    assert.equal(background.view.orientation, undefined);
+  }
   return bodies;
 }
 
@@ -174,6 +182,27 @@ const front = projectPlanetRing(Math.PI / 2, 60, 0.33, { yaw: 0, tilt: 0 });
 const back = projectPlanetRing((3 * Math.PI) / 2, 60, 0.33, { yaw: 0, tilt: 0 });
 assert.ok(front.depth > 0 && back.depth < 0);
 assert.ok(Math.abs(front.depth + back.depth) < 1e-8);
+
+// The existing depot marker must draw projected faces and keep its centre unchanged.
+const depotCalls = [];
+const depotContext = {
+  save: noop,
+  restore: noop,
+  beginPath: noop,
+  closePath: noop,
+  fill: noop,
+  stroke: noop,
+  translate: (x, y) => depotCalls.push(['center', x, y]),
+  moveTo: (x, y) => depotCalls.push(['move', x, y]),
+  lineTo: (x, y) => depotCalls.push(['line', x, y]),
+};
+drawLogisticsDepotMarker(depotContext, { x: 120, y: 80 }, 30, false, {
+  yaw: 0.8,
+  tilt: 0.6,
+});
+assert.deepEqual(depotCalls[0], ['center', 120, 80]);
+assert.ok(depotCalls.length > 20);
+assert.ok(depotCalls.every(([, x, y]) => Number.isFinite(x) && Number.isFinite(y)));
 
 console.log(
   `PASS all ${locations.length} Narrows celestial bodies, picking and shared nebula paths`
