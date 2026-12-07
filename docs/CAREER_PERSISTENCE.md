@@ -1,5 +1,20 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Mehrfachauswahl bei der Materialbergung (PR #449)
+
+**Keine Speicheränderung:** Die ausgewählten Material-IDs und die Reihenfolge
+der laufenden Bergung sind flüchtige Zustände der lokalen Bergungsszene.
+Nach einem Szenenwechsel oder Neustart sind wieder alle verfügbaren
+Materialien vorausgewählt. Bereits geborgene Mengen und verbleibende
+Wrackreserven nutzen weiterhin die bestehenden Fracht-, Wirtschafts- und
+Feldautoritäten; es werden keine zusätzlichen Bestände angelegt.
+Die vorhandenen Boarding-Ergebnisse, verbleibenden Verteidiger und
+Crew-Verletzungen bleiben unverändert gespeichert. Ungesicherte Decks
+blockieren nur die separate Extraktion besonderer Schiffsmodule, nicht
+die externe Materialbergung. Keine neue Save-Version oder Domainautorität.
+Die Regressionstests prüfen Materialentnahme nach einer Niederlage,
+abgewählte Ressourcen und die weiterhin gesperrte Komponentenbergung.
+
 ## NPC-Sammelfracht und Zusatzhandel
 
 Der bestehende NPC-Autonomiezustand enthält optional eine Lieferabsicht
