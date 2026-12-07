@@ -1,6 +1,9 @@
 import type { PlanetBiome, WorldPoint } from '../../core/world-types';
 import { mapBackgroundSeed } from './map-visual-scale';
 import { packStellarTiles, StellarRenderBudget, type StellarTile } from './stellar-render-budget';
+import { StellarGpuTimer } from './stellar-gpu-timer';
+import { StellarFrameLoop } from './stellar-frame-loop';
+import { StellarStationCache, type StationCacheOptions } from './stellar-station-cache';
 import { stellarFragmentShader, stellarVertexShader } from './stellar-3d-shaders';
 
 const bodyKinds: Readonly<Record<PlanetBiome, number>> = {
@@ -91,12 +94,16 @@ export class Stellar3dRenderer {
   private readonly uniforms = new Map<string, WebGLUniformLocation | null>();
   private readonly bodyCache = new Map<string, CachedBody>();
   readonly budget = new StellarRenderBudget();
+  private readonly frameLoop = new StellarFrameLoop(this.budget);
+  private readonly stations = new StellarStationCache();
+  private readonly gpuTimer: StellarGpuTimer;
   private readonly staging = document.createElement('canvas');
   private readonly prepared = new Map<string, RenderJob>();
   private atlasExtent = ATLAS_EXTENT;
   private rendered = 0;
   private copies = 0;
   private visible = 0;
+  private locations = 0;
 
   static create(): Stellar3dRenderer | null {
     try {
@@ -117,6 +124,7 @@ export class Stellar3dRenderer {
     });
     if (!gl) throw new Error('WebGL unavailable.');
     this.gl = gl;
+    this.gpuTimer = new StellarGpuTimer(gl);
     const limits = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array;
     this.atlasExtent = Math.min(ATLAS_EXTENT, limits[0] ?? ATLAS_EXTENT, limits[1] ?? ATLAS_EXTENT);
     this.canvas.width = this.atlasExtent;
@@ -140,7 +148,25 @@ export class Stellar3dRenderer {
   }
 
   get statistics() {
-    return { visible: this.visible, rendered: this.rendered, copies: this.copies };
+    return {
+      visible: this.visible,
+      rendered: this.rendered,
+      copies: this.copies,
+      locations: this.locations,
+      gpuMs: this.gpuTimer.milliseconds,
+    };
+  }
+
+  start(canvas: HTMLCanvasElement, render: () => void): void {
+    this.frameLoop.start(canvas, render, () => this.statistics);
+  }
+
+  markLocation(): void {
+    this.locations += 1;
+  }
+
+  drawStation(target: CanvasRenderingContext2D, options: StationCacheOptions): boolean {
+    return this.stations.draw(target, options);
   }
 
   prepare(bodies: readonly BodyDrawOptions[]): void {
@@ -148,7 +174,9 @@ export class Stellar3dRenderer {
     this.rendered = 0;
     this.copies = 0;
     this.visible = 0;
+    this.locations = 0;
     if (!this.available) return;
+    this.gpuTimer.poll();
     const jobs: RenderJob[] = [];
     for (const body of bodies) {
       const job = this.createJob(body);
@@ -157,7 +185,12 @@ export class Stellar3dRenderer {
       this.prepared.set(body.id, job);
       if (this.bodyCache.get(body.id)?.stamp !== job.stamp) jobs.push(job);
     }
-    this.renderJobs(jobs);
+    const timed = jobs.length > 0 && this.gpuTimer.begin();
+    try {
+      this.renderJobs(jobs);
+    } finally {
+      if (timed) this.gpuTimer.end();
+    }
   }
 
   draw(target: CanvasRenderingContext2D, options: BodyDrawOptions): boolean {
@@ -192,7 +225,8 @@ export class Stellar3dRenderer {
     const length = Math.hypot(light.x, light.y) || 1;
     const lightX = light.x / length;
     const lightY = light.y / length;
-    const animationStep = (biome === 'star' ? 0.05 : 0.125) * this.budget.animationMultiplier;
+    const animationStep =
+      (biome === 'star' ? 0.05 : size < 64 ? 0.5 : 0.125) * this.budget.animationMultiplier;
     const phase = (mapBackgroundSeed(id) % 1000) / 1000;
     const tick = Math.floor(time / animationStep + phase);
     const sampleTime = (tick - phase) * animationStep;
@@ -291,6 +325,9 @@ export class Stellar3dRenderer {
   }
 
   destroy(): void {
+    this.frameLoop.destroy();
+    this.gpuTimer.destroy();
+    this.stations.destroy();
     this.bodyCache.clear();
     this.prepared.clear();
     this.gl.deleteBuffer(this.vertices);
