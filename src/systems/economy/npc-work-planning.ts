@@ -3,6 +3,10 @@ import { ensureNpcPersonality } from '../npcs/npc-autonomy';
 import type { EconomyPoint, NpcWorkPlanning, NpcWorksite } from './npc-economy-types';
 import type { NpcTravelQuoteFn } from './npc-operating-decisions';
 import { npcMarketConfidence } from './npc-market-knowledge';
+import { LOGISTICS_DEPOT_IDS } from '../../core/logistics-depot';
+import { sectorDepotUnitPrice } from './logistics-depot-transactions';
+import type { EconomyMarketService } from './market-service';
+import { npcNetSaleUnitPrice } from './npc-market-transactions';
 
 export type { NpcWorkPlanning, NpcWorksite } from './npc-economy-types';
 
@@ -52,7 +56,8 @@ function scoreSite(
   planning: NpcWorkPlanning,
   resources: readonly EconomyResourceDefinition[],
   positions: Readonly<Record<string, EconomyPoint>>,
-  day: number
+  day: number,
+  markets?: EconomyMarketService
 ): WorkCandidate | null {
   const priced = site.resourceIds
     .map((id) => ({ id, price: knownWorkPrice(npc, id, resources, day) }))
@@ -61,7 +66,7 @@ function scoreSite(
   if (!priced.length) return null;
   const origin = positions[npc.locationId] ?? site.position;
   const outbound = distance(origin, site.position);
-  const roundTrip = outbound + marketDistance(npc, site, positions);
+  const marketTrip = outbound + marketDistance(npc, site, positions);
   const personality = ensureNpcPersonality(npc);
   const condition =
     'hullHp' in npc && 'hullMaxHp' in npc
@@ -78,14 +83,36 @@ function scoreSite(
   ).length;
   const expectedUnits = Math.min(npc.cargoCapacity, npc.role === 'miner' ? 40 : 20);
   const average = priced.reduce((sum, entry) => sum + entry.price, 0) / priced.length;
-  const revenue = expectedUnits * average * 0.94;
+  const marketRevenue = expectedUnits * npcNetSaleUnitPrice(npc, average);
   const fuelRate = 'fuelUse' in npc ? Math.max(0.1, Number(npc.fuelUse)) * 0.25 : 0.25;
-  const net = revenue - roundTrip * fuelRate - 150;
   const claim = planning.knownClaimValue?.(npc, site.id) ?? 0;
   const repeat = npc.lastWorkLocationId === site.id ? 0.15 : 1;
-  const benefit = (net + Math.min(revenue, claim) * 0.25) * repeat;
-  const cost = (600 + roundTrip) * riskPenalty * (1 + rivals * 0.5);
-  const score = benefit / cost;
+  const scoreRoute = (revenue: number, trip: number) => {
+    const net = revenue - trip * fuelRate - 150;
+    const benefit = (net + Math.min(revenue, claim) * 0.25) * repeat;
+    return benefit / ((600 + trip) * riskPenalty * (1 + rivals * 0.5));
+  };
+  let revenue = marketRevenue;
+  let score = scoreRoute(revenue, marketTrip);
+  if (markets && LOGISTICS_DEPOT_IDS.every((id) => positions[id])) {
+    const legal = resources.filter(
+      (resource) => resource.legality === 'legal' && site.resourceIds.includes(resource.id)
+    );
+    if (legal.length) {
+      const averageDepotPrice =
+        legal.reduce((sum, resource) => sum + sectorDepotUnitPrice(markets, resource), 0) /
+        legal.length;
+      const depotRevenue = expectedUnits * averageDepotPrice;
+      for (const id of LOGISTICS_DEPOT_IDS) {
+        const trip = outbound + distance(site.position, positions[id]!);
+        const depotScore = scoreRoute(depotRevenue, trip);
+        if (depotScore > score) {
+          score = depotScore;
+          revenue = depotRevenue;
+        }
+      }
+    }
+  }
   return { site, resourceIds: priced.map((entry) => entry.id), score, revenue };
 }
 
@@ -96,12 +123,13 @@ export function chooseNpcWorksite(
   resources: readonly EconomyResourceDefinition[],
   positions: Readonly<Record<string, EconomyPoint>>,
   quoteTravel?: NpcTravelQuoteFn,
-  day = 0
+  day = 0,
+  markets?: EconomyMarketService
 ): WorkCandidate | null {
   const ranked = planning.sites
     .filter((site) => site.role === npc.role)
     .flatMap((site) => {
-      const candidate = scoreSite(npc, site, planning, resources, positions, day);
+      const candidate = scoreSite(npc, site, planning, resources, positions, day, markets);
       return candidate && candidate.score > 0 ? [candidate] : [];
     })
     .sort((a, b) => b.score - a.score || a.site.id.localeCompare(b.site.id));

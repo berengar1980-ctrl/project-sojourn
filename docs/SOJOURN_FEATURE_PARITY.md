@@ -1,5 +1,17 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-07): Materialbergung und Mehrfachauswahl (PR #449)
+
+**keine Statusänderung** der 241 Voidbound-Feature-IDs. Alle verfügbaren
+Materialien eines analysierten Wracks sind vorausgewählt und einzeln
+abwählbar. Ausgewählte Ressourcen werden mit unveränderter Zyklusdauer
+nacheinander geborgen; abgewählte Bestände bleiben erhalten. Externe
+Materialbergung bleibt auch nach einer Niederlage im Enterkampf möglich.
+Besondere Schiffsmodule erfordern weiterhin gesicherte Decks; Verluste
+und Verteidigerzustand bleiben erhalten. Keine Änderung des Save-Schemas.
+Regressionstests prüfen die Auswahl, die tatsächliche Materialentnahme
+und die weiterhin geschützte Komponentenbergung.
+
 ## Review-Log: NPC-Sammelfracht und Zusatzhandel
 
 **Keine Statusänderung** der 241 Voidbound-Feature-IDs. Frachter bewerten
@@ -2779,3 +2791,86 @@ bei einer Bewerbung beziehungsweise einer aktiven Konzession pro Spieler.
 Nach der letzten Entnahme und Abrechnung ist eine erneute Bewerbung nötig.
 NPCs prüfen vor dem Abflug weiterhin den tatsächlichen Depotbestand.
 Keine neuen Save-Felder; die bestehenden Kapazitätsgrenzen bleiben erhalten.
+
+## Review-Log (2026-12-07): Freie Logistikfelder
+
+Die drei Logistikfelder verwenden ausschließlich die Depotstation als
+generierte Kulisse. Die übrigen fünf Duel-Presets bleiben unverändert.
+Der NPC-Anflug bevorzugt die nächstgelegene Stationsseite und bremst
+im Nahbereich ab. Keine Änderung der Handels- oder Konzessionsregeln.
+Regressionen prüfen die leeren Felder und physischen Depotbesuche mit
+einem echten Mining-Rumpf. Die visuelle Abnahme steht aus.
+
+## Review-Log (2026-12-07): Depot-Sicherheit
+
+Jedes der drei Depots erhält genau zwei vorhandene GC-87-Drohnen
+(Hauptdrohne und Eskorte). Registrierung, Patrouille, Kontakte,
+Kampferkennung und Ersatz folgen der vorhandenen Feldsicherheit.
+Andere Gebiete behalten ihre bisherige gefahrengesteuerte Drohnenzahl.
+Die gemeinsame Navigation bleibt unverändert.
+
+## Review-Log (2026-12-07): Feldnavigation Stillstand
+
+Die gemeinsame Verkehrsprüfung ermöglicht eine kontrollierte Auswärts-
+bewegung aus einem bereits unterschrittenen Sicherheitsabstand, weiterhin
+mit physischer Kontaktprüfung. Dauerhaft blockierte Ausweichpunkte werden
+verworfen. Miner verwenden die vorhandene Arbeitsanflugplanung erneut und
+wechseln bei Bedarf den Erzasteroiden. Kein Teleport, keine neue Flugengine,
+keine Änderung an Preisen, Depots, Waffen oder Ressourcenregeneration.
+Regressionen decken die beobachtete Audit-Geometrie und blockierte Arbeits-
+punkte ab; erneute Langzeitabnahme ausstehend.
+
+### Arbeitsziel-Recovery
+
+NPC-Miner verwenden den Bergungs-Arbeitsabstand (105 m, Navigationsfreiraum
+65 m). Beide lokalen Arbeitssysteme nutzen dieselbe begrenzte Fortschrittsprüfung
+und den bestehenden Routenplaner. Nach 30 s ohne Annäherungsfortschritt oder
+120 s Anflugzeit folgt ein alternativer Anflug, danach Zielwechsel. Keine
+Änderung der Kampf-, Traktor-, Kollisions- oder Spieler-Mining-Physik.
+
+### Automatische Traktor-Stabilisierung
+
+Nahscan, Mining und Wrackarbeit verwenden denselben physikalischen
+Arbeitsziel-Stabilisator für Spieler und NPC. Die installierte Traktor-
+reichweite und Energieversorgung begrenzen die Aktivierung, die Körpermasse
+und der begrenzte Gegenimpuls bestimmen die Abbremsdauer. Ziel ist eine
+Drift von 5,8 m/s, nicht Stillstand. Wracks nutzen die vorhandenen physischen
+Körper; Depots und statische Wracks sind ausgeschlossen. Nahscan und
+Wrackinspektion warten während einer aktiven Stabilisierung. Kampftraktor,
+Kollisionen und Navigation behalten ihre bisherigen Zuständigkeiten.
+
+## Review-Log (2026-12-07): Strategische NPC-Verfolgung (PR #453)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Die vorhandene strategische Kampfsteuerung beendet erfolglose Verfolgungen
+nach 60 Sekunden ohne ausreichende Annäherung oder 180 Sekunden Gesamtdauer
+sowie bei Erreichen der Treibstoffreserve. Verwaiste Verfolgungszustände
+werden bereinigt, ohne aktive Gefechte anderer Teilnehmer aufzulösen.
+Eine kurze Wiederangriffssperre verhindert unmittelbare Wiederholung.
+Der physische Rückflug nutzt bei Bedarf die vorhandene kostenpflichtige
+Notbetankung. Keine neue Flug- oder Kampfengine, keine Änderung der
+taktischen Kampfphysik, Depotpreise oder Save-Version. Die gezielten
+Regressionen und Architekturprüfungen sind bestanden; die erneute
+Langzeitsimulation und der vollständige Quality Gate stehen aus.
+
+## Review-Log (2026-12-07): Depotpreis und Sofortzahlung
+
+Keine Änderung historischer Feature-IDs. Depotkassen entfallen; neue
+Entnahmen werden sofort bezahlt, mit Teilentnahmen bei knappen Credits.
+Der Herkunftsbonus von fünf Prozent bleibt erhalten. Der Ankaufspreis
+für neue Lieferungen beträgt 90 Prozent des aktuellen Sektormittels,
+unabhängig vom Lagerbestand. Arbeitsschiffe vergleichen den regulären
+Marktpreis nach zehn Prozent Abschlag mit dem Depotangebot und dem
+Reiseaufwand. Arbeitsgebietsranking berücksichtigt nahe Depots.
+Der Langzeitaudit protokolliert Entscheidungen und Zahlungssalden;
+die vollständige Langzeitabnahme steht aus.
+
+## Review-Log (2026-12-07): Vollständige Langzeit-Audit-Ausgabe (PR #448)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Die integrierte Wirtschaftssimulation lässt den Node-Prozess regulär
+auslaufen, damit auch große JSON-Berichte vollständig in der Pipeline
+ankommen. Der separate strategische Piraten-Wiederverkaufstest bleibt
+erhalten. Eine Regression prüft die vollständige Ausgabe eines
+512-KiB-Berichts. Keine Änderung der Spiellogik, Wirtschaftsbalance,
+Ressourcenbilanz oder Save-Daten.

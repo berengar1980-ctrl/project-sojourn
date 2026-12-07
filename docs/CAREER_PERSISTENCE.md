@@ -1,5 +1,20 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Mehrfachauswahl bei der Materialbergung (PR #449)
+
+**Keine Speicheränderung:** Die ausgewählten Material-IDs und die Reihenfolge
+der laufenden Bergung sind flüchtige Zustände der lokalen Bergungsszene.
+Nach einem Szenenwechsel oder Neustart sind wieder alle verfügbaren
+Materialien vorausgewählt. Bereits geborgene Mengen und verbleibende
+Wrackreserven nutzen weiterhin die bestehenden Fracht-, Wirtschafts- und
+Feldautoritäten; es werden keine zusätzlichen Bestände angelegt.
+Die vorhandenen Boarding-Ergebnisse, verbleibenden Verteidiger und
+Crew-Verletzungen bleiben unverändert gespeichert. Ungesicherte Decks
+blockieren nur die separate Extraktion besonderer Schiffsmodule, nicht
+die externe Materialbergung. Keine neue Save-Version oder Domainautorität.
+Die Regressionstests prüfen Materialentnahme nach einer Niederlage,
+abgewählte Ressourcen und die weiterhin gesperrte Komponentenbergung.
+
 ## NPC-Sammelfracht und Zusatzhandel
 
 Der bestehende NPC-Autonomiezustand enthält optional eine Lieferabsicht
@@ -2383,3 +2398,70 @@ bei einer Bewerbung beziehungsweise einer aktiven Konzession pro Spieler.
 Nach der letzten Entnahme und Abrechnung ist eine erneute Bewerbung nötig.
 NPCs prüfen vor dem Abflug weiterhin den tatsächlichen Depotbestand.
 Keine neuen Save-Felder; die bestehenden Kapazitätsgrenzen bleiben erhalten.
+
+### Logistikdepots – freie Felder und direkter Anflug
+
+Alle drei Depotfelder werden aus ihrem vorhandenen Seed ohne natürliche
+Asteroiden, Schrottkulisse oder zusätzliche Container aufgebaut. Die
+bestehenden Feld-IDs und Maße bleiben erhalten, ebenso Depotbestände,
+Konzessionen und die echte Kampfwrack-Autorität. Alte Kulissen werden
+nicht erneut generiert; die vorhandene Wreck-Registry restauriert nur
+noch vorhandene Kontakte. NPC-Anflugpunkte werden aus der aktuellen
+Position relativ zum Depot abgeleitet, ohne neue Save-Felder. Die
+bestehende Kollisionsphysik und der Transferzustand bleiben erhalten.
+
+### Logistikdepots – Sicherheitsdrohnen
+
+Die bestehende Drohnenregistrierung ergänzt je Depot eine Hauptdrohne
+und die vorhandene Eskorte mit Suffix escort-2. Die alten Gefahrengrenzen
+aller anderen Felder bleiben unverändert. Frischer Start und geladene
+Karrieren verwenden dieselbe idempotente Registrierung; keine neue
+Save-Version. Hauptdrohne, Eskorte, Kampf und Ersatz nutzen die bisherigen
+NPC- und lokalen Feld-Checkpoint-Owner. Es wird keine neue Bewegungs-
+oder Kampfinstanz eingeführt.
+
+### Gemeinsame Feldnavigation – blockierte Ausweich- und Arbeitsziele
+
+Die vorhandenen TrafficProgress- und RouteState-Checkpoints bleiben die
+einzigen Autoritäten. Ein physisch blockierter Ausweichpunkt wird nach
+zwei Sekunden neu bewertet; die vorhandenen Warte- und Blockadezähler
+steuern den Wiederanlauf. Die bestehende Kollisionsphysik bleibt aktiv.
+Miner suchen nach acht Sekunden ohne Fortschritt bei geringer Geschwindigkeit
+einen anderen erreichbaren Arbeitspunkt mit dem gemeinsamen Routenplaner.
+Falls dieser fehlt, prüfen sie bis zu acht alternative Erzasteroiden und
+verlassen andernfalls das Feld regulär. Keine neuen Save-Felder oder IDs.
+
+### Arbeitsziel-Recovery (Miner und Berger)
+
+Optionaler `workRecovery`-Zustand an der vorhandenen lokalen NPC-Pose. Alte
+Spielstände ohne Feld bleiben gültig; Ziel-ID, Fortschrittsmessung, Versuch
+und abgelehnte IDs werden mit der Pose gespeichert. Ablehnungen gelten nur
+für diesen Feldbesuch. Keine neue Save-Version oder zweite Navigationsautorität.
+
+### Strategische Verfolgung und Rückkehr
+
+Verfolgungszeit, Annäherungsfortschritt und kurze Wiederangriffssperren sind
+flüchtige Daten des bestehenden Engagement-Runtimes. Nach einem Neustart
+werden verwaiste Verfolgungszustände anhand der vorhandenen NPC-Kampfpose
+bereinigt; aktive Gefechte bleiben unter ihrer bisherigen Autorität. Die
+kostenpflichtige Notbetankung und der physische Rückflug aktualisieren die
+bereits gespeicherten Credits, Treibstoff-, Reise- und Orbitdaten. Keine
+neue Save-Version oder zusätzliche Zustandsautorität.
+
+### Logistikdepots – Sofortzahlung und sektorweiter Preis
+
+Neue Entnahmen belasten das bestehende Spieler- oder NPC-Guthaben sofort
+und reduzieren die physische Depot-Kostenbasis proportional. Die bisherige
+Konzessionsliste speichert die Herkunft der Bonusfracht weiterhin; neue
+Lose haben keine offene Schuld (cost = 0). Der vorhandene repaid-Zähler
+summiert nun Sofortzahlungen und noch nötige Alt-Abrechnungen. Beim Restore
+wird das bisherige optionale cash-Feld verworfen; bereits unbezahlte
+Alt-Lose behalten ihre offene Kostenbasis bis zur bisherigen Abrechnung.
+Keine neue Save-Version oder weitere Zustandsautorität. Der neue
+Pickup-Plan ist eine zustandslose Berechnung aus Bestand, Kostenbasis,
+Kapazität und Guthaben. Preise für neue Einlagerungen sind 90 Prozent
+des aktuellen Sektormittels, unabhängig vom Depotbestand. Bestehende
+Einlagerungskosten werden nicht rückwirkend umbewertet. Rollenpreise,
+Arbeitsgebietsbewertung und Audit-Telemetrie benötigen keine Save-Felder.
+Regressionen prüfen Teilentnahme, Sofortzahlung, Herkunftsbonus,
+Frachtverlust und Wiederherstellung älterer Checkpoints.

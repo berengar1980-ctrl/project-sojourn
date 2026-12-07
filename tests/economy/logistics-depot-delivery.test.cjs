@@ -43,7 +43,7 @@ const target = simulation.pools.ore.target;
 const reserve = simulation.pools.ore.reserve;
 const quote = quoteDepotDelivery(options);
 assert.equal(quote.quantity, 90);
-assert(quote.payout > 0);
+assert.equal(quote.payout, 90 * 90);
 assert.deepEqual(deliverPlayerDepotCargo(options), quote);
 assert.equal(trade.player.credits, 1000 + quote.payout);
 assert.equal(trade.player.cargo.ore.qty, 10);
@@ -69,10 +69,12 @@ assert.equal(restored.getPhysicalStock('ore', depotStockSource(options.depotId))
 assert.equal(restored.pools.ore.depotCostBasis[depotStockSource(options.depotId)], quote.payout);
 assert.equal(restored.getResourceTotal('ore'), before);
 trade.player.cargo.ore = { qty: 100, totalCost: 0, hiddenQty: 10 };
-assert(quoteDepotDelivery(options).payout < quote.payout);
+assert.equal(quoteDepotDelivery(options).payout, quote.payout);
 assert.equal(quoteDepotDelivery({ ...options, depotId: 'logistics-depot-beta' }).stock, 0);
 const depot = { position: { x: 0, y: 0 }, radius: 110 };
 assert(depotTransferReady({ position: { x: 215, y: 0 }, speed: 0 }, depot));
 assert(!depotTransferReady({ position: { x: 500, y: 0 }, speed: 0 }, depot));
 assert(!depotTransferReady({ position: { x: 215, y: 0 }, speed: 20 }, depot));
-console.log('PASS depot delivery preserves cargo accounting, price decay, and restored stock');
+console.log(
+  'PASS depot delivery preserves cargo accounting, stock-independent price, and restored stock'
+);

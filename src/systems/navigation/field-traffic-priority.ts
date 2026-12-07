@@ -23,6 +23,7 @@ type TrafficProgress = FieldTrafficProgress;
 // belong to the owning physical actor and survive a checkpoint.
 const encounterMaps = new WeakMap<TrafficProgress, WeakMap<TrafficProgress, string>>();
 const intentOwners = new WeakMap<FieldTrafficIntent, TrafficProgress>();
+const ESCAPE_BLOCK_TIMEOUT = 2;
 
 function encounters(entry: TrafficProgress): WeakMap<TrafficProgress, string> {
   const existing = encounterMaps.get(entry);
@@ -65,6 +66,7 @@ export function registerTrafficPose(
   if (fixed || pose.phase === 'mining' || pose.phase === 'salvaging' || pose.phase === 'scanning') {
     delete entry.direction;
     delete entry.escape;
+    entry.escapeBlockedSeconds = 0;
     encounterMaps.delete(entry);
     entry.waiting = 0;
   }
@@ -101,7 +103,10 @@ export function beginTrafficLeg(pose: TrafficPose, target: WorldPoint, id?: stri
   const length = Math.hypot(dx, dy);
   if (length > 0.001) entry.direction = { x: dx / length, y: dy / length };
   else delete entry.direction;
-  if (entry.sampleSeconds === 0) entry.sampleDistance = length;
+  if (entry.sampleSeconds === 0)
+    entry.sampleDistance = entry.escape
+      ? Math.sqrt(squaredDistance(pose.position, entry.escape))
+      : length;
 }
 
 export function endTrafficLeg(pose: TrafficPose): void {
@@ -111,6 +116,7 @@ export function endTrafficLeg(pose: TrafficPose): void {
   delete entry.target;
   encounterMaps.delete(entry);
   delete entry.escape;
+  entry.escapeBlockedSeconds = 0;
   entry.waiting = 0;
   entry.sampleSeconds = 0;
 }
@@ -164,13 +170,20 @@ export function noteTrafficProgress(pose: TrafficPose, dt: number, blocked: bool
   if (blocked) {
     entry.waiting += dt;
     if (entry.escape) entry.escapeBlockedSeconds += dt;
-  } else entry.escapeBlockedSeconds = 0;
-  if (!entry.target) return;
+  } else if (!entry.escape) entry.escapeBlockedSeconds = 0;
+  const target = entry.escape ?? entry.target;
+  if (!target) return;
   entry.sampleSeconds += dt;
   if (entry.sampleSeconds < 2) return;
-  const remaining = Math.sqrt(squaredDistance(pose.position, entry.target));
-  if (entry.sampleDistance - remaining > 8 && !blocked) entry.waiting = 0;
-  else if (!blocked) entry.waiting += entry.sampleSeconds;
+  const remaining = Math.sqrt(squaredDistance(pose.position, target));
+  const progressed = entry.sampleDistance - remaining > (entry.escape ? 1 : 8);
+  if (progressed && !blocked) {
+    entry.waiting = 0;
+    entry.escapeBlockedSeconds = 0;
+  } else if (!blocked) {
+    entry.waiting += entry.sampleSeconds;
+    if (entry.escape) entry.escapeBlockedSeconds += entry.sampleSeconds;
+  }
   entry.sampleSeconds = 0;
   entry.sampleDistance = remaining;
 }
@@ -210,19 +223,20 @@ function escapePoint(
   obstacles: readonly FieldRouteObstacle[],
   clearance: number,
   direction: WorldPoint,
-  limits?: ShipFlightBounds
+  limits?: ShipFlightBounds,
+  rejected?: WorldPoint
 ): WorldPoint | undefined {
   const length = Math.max(80, blocker.radius + clearance + 24);
   // Screen coordinates: right of a forward vector is (-y, x).
   const angles = blocker.intent
     ? [Math.PI / 2, -Math.PI / 2, Math.PI]
     : [
+        0,
+        Math.PI / 4,
+        -Math.PI / 4,
         Math.PI / 2,
         -Math.PI / 2,
         Math.PI,
-        Math.PI / 4,
-        -Math.PI / 4,
-        0,
         (3 * Math.PI) / 4,
         (-3 * Math.PI) / 4,
       ];
@@ -230,6 +244,7 @@ function escapePoint(
     const x = direction.x * Math.cos(angle) - direction.y * Math.sin(angle);
     const y = direction.x * Math.sin(angle) + direction.y * Math.cos(angle);
     const point = { x: pose.position.x + x * length, y: pose.position.y + y * length };
+    if (rejected && squaredDistance(point, rejected) < 24 ** 2) continue;
     if (!insideTrafficBounds(pose, point, limits)) continue;
     if (
       obstacles.some(
@@ -240,6 +255,22 @@ function escapePoint(
     if (escapePathClear(pose.position, point, obstacles, clearance)) return point;
   }
   return undefined;
+}
+
+/** Prefer actual separation from a solid that already overlaps the route margin. */
+function escapeDirection(
+  pose: TrafficPose,
+  blocker: FieldRouteObstacle,
+  clearance: number,
+  direction: WorldPoint
+): WorldPoint {
+  const x = pose.position.x - blocker.position.x;
+  const y = pose.position.y - blocker.position.y;
+  const length = Math.hypot(x, y);
+  if (!blocker.intent && length > 0 && length < blocker.radius + clearance) {
+    return { x: x / length, y: y / length };
+  }
+  return direction;
 }
 
 /** One committed local escape, never a teleport or a second movement step. */
@@ -264,12 +295,19 @@ export function trafficEscapeWaypoint(
   arrivalRadius = 2
 ): WorldPoint | null | undefined {
   const entry = state(pose);
+  let rejected: WorldPoint | undefined;
   if (entry.escape) {
     if (squaredDistance(pose.position, entry.escape) > arrivalRadius ** 2) {
-      if (escapePathClear(pose.position, entry.escape, obstacles, clearance)) return entry.escape;
-      if (entry.escapeBlockedSeconds < 2) return null;
+      if (entry.escapeBlockedSeconds < ESCAPE_BLOCK_TIMEOUT) {
+        return escapePathClear(pose.position, entry.escape, obstacles, clearance)
+          ? entry.escape
+          : null;
+      }
+      rejected = entry.escape;
     }
+    const waiting = entry.waiting;
     completeTrafficEscape(pose);
+    if (rejected) entry.waiting = waiting;
   }
   if (entry.fixed || entry.waiting < 1.5 || !entry.direction) return undefined;
   // Ships participate in right-of-way. After a longer stall, a solid rock
@@ -290,10 +328,20 @@ export function trafficEscapeWaypoint(
   }
   const yields = !blocker.intent || yieldsToTraffic(pose, blocker, clearance);
   if (!yields && entry.waiting < 5) return undefined;
-  const escape = escapePoint(pose, blocker, obstacles, clearance, entry.direction, limits);
+  const escape = escapePoint(
+    pose,
+    blocker,
+    obstacles,
+    clearance,
+    escapeDirection(pose, blocker, clearance, entry.direction),
+    limits,
+    rejected
+  );
   if (escape) {
     entry.escape = escape;
     entry.escapeBlockedSeconds = 0;
-  }
+    entry.sampleSeconds = 0;
+    entry.sampleDistance = Math.sqrt(squaredDistance(pose.position, escape));
+  } else if (rejected) completeTrafficEscape(pose);
   return escape;
 }

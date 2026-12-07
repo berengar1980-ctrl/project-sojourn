@@ -237,7 +237,9 @@ for (const definition of definitions) {
 // Mining work uses the same production formation controller, not merely
 // identical lower-level mathematics.
 const { advanceMiningFormation } = load('src/systems/local-space/local-space-mining-formation.ts');
-const { holdMinerWorkRange } = load('src/systems/npcs/npc-mining-targets.ts');
+const { holdMinerWorkRange, NPC_MINING_SURFACE_DISTANCE } = load(
+  'src/systems/npcs/npc-mining-targets.ts'
+);
 const { shipShieldGeometry } = load('src/core/ship-contact-geometry.ts');
 const minerDefinition = getShipDefinition('miner-80m-variant-01');
 const miningPerformance = resolveShipCombatMovementStats(minerDefinition);
@@ -258,7 +260,7 @@ for (const drift of [
     id: 'work-rock',
     kind: 'resource',
     radius: 40,
-    position: { x: 10088, y: 10000 },
+    position: { x: 10000 + 40 + NPC_MINING_SURFACE_DISTANCE, y: 10000 },
     physics: { velocity: drift },
   };
   for (let frame = 0; frame < 60; frame++) {
@@ -267,7 +269,7 @@ for (const drift of [
       ship: playerMiner,
       asteroid: rock,
       asteroids: [rock],
-      holdOffset: { x: -88, y: 0 },
+      holdOffset: { x: -(40 + NPC_MINING_SURFACE_DISTANCE), y: 0 },
       shieldRadiusX: shipShieldGeometry(minerDefinition).radiusX,
       deltaSeconds: dt,
       performance: miningPerformance,

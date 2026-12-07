@@ -138,7 +138,7 @@ function depotResultText(result: DepotDeliveryQuote | null): string {
   if (result.action === 'register') return 'BEWERBUNG REGISTRIERT';
   if (result.action === 'pickup') {
     const cost = result.cargoCost ?? 0;
-    return result.quantity + ' t ÜBERNOMMEN · ' + cost + ' CR BEI VERKAUF FÄLLIG';
+    return result.quantity + ' t ÜBERNOMMEN · −' + cost + ' CR';
   }
   if (result.action === 'repay') return 'WARENKOSTEN BEGLICHEN · ' + result.payout + ' CR';
   return result.quantity + ' t ABGELADEN · +' + result.payout + ' CR';

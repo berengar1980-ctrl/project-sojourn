@@ -68,5 +68,7 @@ export function stageNpcDepotCheckpoint(
       throw new Error('Invalid depot concession');
     }
   }
-  return structuredClone(saved);
+  const checkpoint = structuredClone(saved);
+  Reflect.deleteProperty(checkpoint, 'cash');
+  return checkpoint;
 }

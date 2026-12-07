@@ -69,10 +69,10 @@ function validate() {
   assert.equal(new Set(state.leases.map((lease) => lease.npcId)).size, state.leases.length);
   for (const id of LOGISTICS_DEPOT_IDS) {
     assert(state.leases.filter((lease) => lease.depotId === id).length <= 4);
-    assert(logistics.funds(id) >= 0);
     assert((pools.ore.depotCostBasis[depotStockSource(id)] ?? 0) >= 0);
   }
   assert(state.leases.every((lease) => lease.remaining >= 0 && lease.remaining <= 3));
+  assert.equal(state.cash, undefined);
   assert(all.every((entry) => entry.credits >= 0));
   const aboard = all.reduce((sum, entry) => sum + (entry.cargo.ore ?? 0), 0);
   const onMarkets = entries.reduce((sum, entry) => sum + entry.entries.ore.stock, 0);

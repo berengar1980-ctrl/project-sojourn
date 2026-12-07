@@ -233,7 +233,7 @@ console.log('PASS timed bounded NPC side trade, dwell and work resumption');
   const refreshed = sideTradeModule.findNpcResourceSideTrade(miner, 'work', context);
   assert(refreshed, 'fresh profitable observation must restore side-trade eligibility');
   assert.equal(refreshed.tradeLocationId, 'near-stop');
-  assert.equal(refreshed.expectedProfit, 270);
+  assert.equal(refreshed.expectedProfit, 250);
   context.day = 49;
   const older = sideTradeModule.findNpcResourceSideTrade(miner, 'work', context);
   assert(older && older.expectedProfit < refreshed.expectedProfit);
@@ -258,7 +258,7 @@ console.log('PASS side-trade confidence affects profitability without changing m
     });
     assert(plan);
     assert.equal(plan.extraDistance, 15);
-    assert.equal(plan.expectedProfit, 260);
+    assert.equal(plan.expectedProfit, 240);
     assert.equal(plan.workLocationId, 'work');
     assert.equal(worker.locationId, 'source');
     const tooLong = (npc, destination) => {

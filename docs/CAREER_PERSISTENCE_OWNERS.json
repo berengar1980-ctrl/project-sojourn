@@ -167,7 +167,11 @@
     },
     "src/systems/economy/depot-freight-settlement.ts": {
       "mode": "derived",
-      "reason": "Common sale settlement mutates the checkpointed depot lease, wallet and existing holder credits; owns no state."
+      "reason": "Awards the sale bonus and settles legacy debt against the existing lease and holder credits; owns no state."
+    },
+    "src/systems/economy/depot-pickup-plan.ts": {
+      "mode": "derived",
+      "reason": "Pure affordable pickup quote from persisted physical stock, cost basis, capacity and credits; owns no runtime state."
     },
     "src/systems/economy/logistics-depot-transactions.ts": {
       "mode": "derived",
@@ -187,13 +191,13 @@
     },
     "src/systems/economy/npc-depot-logistics.ts": {
       "mode": "persisted",
-      "reason": "Owns concession rotation, pickup claims and deferred freight settlements; stored as optional depotLogistics in the existing NPC economy checkpoint.",
+      "reason": "Owns concession rotation, prepaid cargo tags and legacy settlement; stored as optional depotLogistics in the existing NPC economy checkpoint.",
       "checkpoint": "src/systems/economy/npc-depot-checkpoint.ts",
       "test": "tests/economy/npc-depot-logistics.test.cjs"
     },
     "src/systems/economy/npc-depot-worker-delivery.ts": {
       "mode": "derived",
-      "reason": "Compares and settles depot deliveries using existing NPC cargo, depot wallet and physical stock authorities; no independent state."
+      "reason": "Compares and settles depot deliveries using existing NPC cargo, credits and physical stocks; owns no independent state."
     },
     "src/systems/economy/npc-economy-checkpoint.ts": {
       "mode": "derived",
@@ -254,6 +258,10 @@
     "src/systems/local-space/mining-operation-progress.ts": {
       "mode": "derived",
       "reason": "Pure shared mining cycle-time and yield rounding; progress remains owned by existing player and NPC mining accumulators."
+    },
+    "src/systems/local-space/work-target-stabilization.ts": {
+      "mode": "derived",
+      "reason": "Stateless shared tractor setup and bounded physical impulse calculation; updates existing authoritative ship and field-body velocities without owning separate checkpoint state."
     },
     "src/systems/navigation/field-patrol-route.ts": {
       "mode": "derived",

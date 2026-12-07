@@ -108,7 +108,7 @@ export function controllerStarModel(context: ControllerRuntimeContext) {
     runtime.sensorModifier,
     context.world.world(),
     context.world.inForeignSystem(),
-    runtime.crewEffects.logistics.saleFeeRate
+    context.state.activeShip.role === 'freighter' ? 0 : 0.1
   );
   const tank = context.shipOperations.snapshot(context.state.activeShip, runtime.hullMaxHp);
   const nav = context.navigation.getSnapshot();

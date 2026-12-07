@@ -146,7 +146,7 @@ function collectDepot(day) {
   approach(ship);
   const credits = ship.credits;
   if (logistics.transferAtDepot(ship, day)) {
-    assert.equal(ship.credits, credits);
+    assert(ship.credits <= credits);
     depotAudit.collected += cargoUnits(ship);
     for (const [id, quantity] of Object.entries(ship.cargo)) {
       const market = markets.snapshot().find((entry) => entry.entries[id]);
@@ -240,14 +240,18 @@ for (let day = 0; day < days; day++) {
       balance.reduce((sum, row) => sum + row.depotStock, 0),
       stock
     );
-    assert.equal(npcs.depotLogistics.funds(depotId), 1000000 - depotAudit.paid + depotAudit.repaid);
+    const basis = Object.values(simulation.pools).reduce(
+      (sum, pool) => sum + (pool.depotCostBasis?.[source] ?? 0),
+      0
+    );
+    assert.equal(basis, depotAudit.paid - depotAudit.repaid);
     assert(depotAudit.delivered > 0 && depotAudit.collected > 0);
     console.log(
       JSON.stringify({
         days: day + 1,
         physicalFields: true,
         resourceBalance: balance,
-        depotAudit: { ...depotAudit, stock, cash: npcs.depotLogistics.funds(depotId) },
+        depotAudit: { ...depotAudit, stock, stockCost: basis },
       })
     );
     console.log('PASS physical resource circulation and reload at day ' + (day + 1));

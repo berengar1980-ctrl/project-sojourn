@@ -46,7 +46,7 @@ export function boardingMapForWreck(wreck: SalvageWreck): string {
 export function boardingBriefingForWreck(wreck: SalvageWreck): string {
   const section = wreck.sectionVariant
     ? WRECK_BRIEFINGS[wreck.sectionVariant]
-    : 'Unbekannte Rumpfstruktur. Vor der Bergung muss der Innenraum gesichert werden.';
+    : 'Unbekannte Rumpfstruktur. Vor der Komponentenbergung muss der Innenraum gesichert werden.';
   return section + ' · Verteidiger: ' + wreckDefenderCount(wreck);
 }
 

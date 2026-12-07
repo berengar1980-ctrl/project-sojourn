@@ -6,6 +6,7 @@ import {
 } from './game-controller-depot-actions';
 import { isLogisticsDepotId } from '../core/logistics-depot';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
+import { resolveWorkTractor } from '../systems/local-space/work-target-stabilization';
 import { salvageFieldPhysicsBodies } from '../systems/salvage/salvage-container-motion';
 import { measurePerformance } from '../core/performance-diagnostics';
 import { attackSalvageNpc } from './game-controller-salvage-attack';
@@ -155,10 +156,12 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
       }
       refresh();
     },
-    onStrip(wreckId, resourceId) {
+    onStrip(wreckId, resourceIds) {
       if (!claims.canWork(wreckId)) return;
-      service.startStrip(wreckId, resourceId);
-      options.log.write('BERGUNG > MATERIALBERGUNG GESTARTET');
+      const snapshot = service.startStrip(wreckId, resourceIds);
+      if (snapshot.phase === 'approaching' || snapshot.phase === 'stripping') {
+        options.log.write('BERGUNG > MATERIALBERGUNG GESTARTET');
+      }
       refresh();
     },
     onRecoverComponent(wreckId) {
@@ -343,6 +346,7 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
   const service: SalvageLocalService = createSalvageLocalSpaceService({
     field,
     setup: runtime.salvage,
+    workTractor: resolveWorkTractor(options.ship, runtime.installed),
     crewSkill: runtime.salvageCrewSkill,
     scanAvailable: runtime.scanAvailable,
     sensorModifier: runtime.sensorModifier,

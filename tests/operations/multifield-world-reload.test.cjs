@@ -12,6 +12,7 @@ const { AsteroidClaimRegistry } = load('src/systems/operations/asteroid-claim-re
 const { AsteroidFieldWorld } = load('src/systems/operations/asteroid-field-world.ts');
 const { SectorLegalRegistry } = load('src/systems/operations/sector-legal-registry.ts');
 const { createNpcLocalMiningService } = load('src/systems/npcs/npc-local-mining-service.ts');
+const { NPC_MINING_SURFACE_DISTANCE } = load('src/systems/npcs/npc-mining-targets.ts');
 const { captureCareerFieldLegalSession, stageCareerFieldLegalSession } = load(
   'src/systems/persistence/career-field-legal-session.ts'
 );
@@ -88,7 +89,10 @@ function prepareMining(world) {
         entry.kind === 'resource' && entry.deposits.some((deposit) => deposit.oreRemaining > 5)
     );
     assert(rock);
-    ship.position = { x: rock.position.x + rock.radius + 48, y: rock.position.y };
+    ship.position = {
+      x: rock.position.x + rock.radius + NPC_MINING_SURFACE_DISTANCE,
+      y: rock.position.y,
+    };
     ship.phase = 'mining';
     ship.targetAsteroidId = rock.id;
     ship.laserActive = true;

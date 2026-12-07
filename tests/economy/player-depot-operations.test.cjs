@@ -67,7 +67,9 @@ assert.equal(service.player.quote(alpha, 20).quantity, 20);
 assert.equal(service.player.quote(alpha, 20).cargoCost, 1000);
 assert.equal(service.player.execute(alpha, 20, day, trade).action, 'pickup');
 assert.equal(trade.player.cargo.ore.qty, 20);
-assert.equal(trade.player.credits, 1000);
+assert.equal(trade.player.credits, 0);
+assert.equal(trade.player.cargo.ore.totalCost, 1000);
+assert.equal(service.exportState().repaid[alpha], 1000);
 assert.equal(pools.ore.physicalStocks[source], 40);
 assert.equal(service.player.quote(alpha, 20).eligible, false);
 checkpoint = service.exportState();
@@ -83,17 +85,17 @@ const restored = createNpcDepotLogistics(
 );
 assert.deepEqual(restored.exportState(), checkpoint);
 const sale = trade.sell('market', 'ore', 20, 0);
-assert.equal(sale.creditsDelta, 1100);
+assert.equal(sale.creditsDelta, 2100);
+assert.equal(sale.realizedProfit, 1100);
 assert.equal(trade.player.credits, 2100);
 assert.equal(restored.exportState().repaid[alpha], 1000);
-assert.equal(restored.funds(alpha), 1001000);
+assert.equal(restored.exportState().cash, undefined);
 assert.equal(restored.player.quote(alpha, 20).remaining, 2);
 assert(restored.player.execute(alpha, 20, day, trade));
 assert(trade.removeCargo('ore', 20));
-const debt = restored.player.quote(alpha, 20);
-assert.equal(debt.action, 'repay');
-assert.equal(debt.payout, -1000);
-assert(restored.player.execute(alpha, 20, day, trade));
+assert.equal(trade.player.credits, 1100);
+assert.equal(restored.player.quote(alpha, 20).action, 'pickup');
+assert.equal(restored.exportState().repaid[alpha], 2000);
 assert.equal(restored.player.hasOutstanding(), false);
 assert.equal(restored.player.quote(alpha, 20).remaining, 1);
 assert.equal(restored.player.request(alpha, day), false);
@@ -102,4 +104,29 @@ assert.equal(restored.player.request(alpha, day), false);
 trade.sell('market', 'ore', 20, 0);
 assert(restored.player.request(alpha, day));
 assert.equal(restored.player.quote(alpha, 20).remaining, 3);
-console.log('PASS priority concession, settlement, renewal and save/restore');
+const renewed = restored.exportState();
+const legacy = structuredClone(renewed);
+legacy.cash = { [alpha]: 12345 };
+const migrated = createNpcDepotLogistics(
+  pools,
+  npcs,
+  resources,
+  markets,
+  positions,
+  undefined,
+  legacy,
+  trade.player
+);
+assert.equal(migrated.exportState().cash, undefined);
+assert.deepEqual(migrated.exportState(), renewed);
+pools.ore.physicalStocks[source] = 100;
+pools.ore.depotCostBasis[source] = 8000;
+trade.player.credits = 480;
+assert.equal(migrated.player.quote(alpha, 100).quantity, 6);
+assert.equal(migrated.player.quote(alpha, 100).cargoCost, 480);
+assert(migrated.player.execute(alpha, 100, day, trade));
+assert.equal(trade.player.credits, 0);
+assert.equal(trade.player.cargo.ore.qty, 6);
+assert.equal(pools.ore.physicalStocks[source], 94);
+assert.equal(pools.ore.depotCostBasis[source], 7520);
+console.log('PASS priority concession, prepaid cargo, loss, renewal and save/restore');

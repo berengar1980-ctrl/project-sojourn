@@ -80,6 +80,7 @@ function depotStatus(quote: DepotDeliveryQuote | undefined): string {
       quote.status,
       quote.remaining === undefined ? '' : 'ENTNAHMEN ' + quote.remaining + '/3',
       quote.quantity ? quote.quantity + ' t' : '',
+      quote.action === 'pickup' ? 'KAUFPREIS ' + (quote.cargoCost ?? 0) + ' CR' : '',
       quote.payout < 0 ? Math.abs(quote.payout) + ' CR' : '',
     ]
       .filter(Boolean)
