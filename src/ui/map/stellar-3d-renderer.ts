@@ -3,6 +3,9 @@ import { mapBackgroundSeed } from './map-visual-scale';
 import { packStellarTiles, StellarRenderBudget, type StellarTile } from './stellar-render-budget';
 import type { SpaceBackgroundView } from '../space/space-background-renderer';
 import { StellarBackgroundCache } from './stellar-background-cache';
+import { RasterCache } from '../space/raster-cache';
+import { ShipLightingCache } from '../ships/ship-lighting-cache';
+import { StellarWorkScheduler } from './stellar-work-scheduler';
 import { StellarGpuTimer } from './stellar-gpu-timer';
 import { StellarFrameLoop } from './stellar-frame-loop';
 import { StellarStationCache, type StationCacheOptions } from './stellar-station-cache';
@@ -17,7 +20,7 @@ const bodyKinds: Readonly<Record<PlanetBiome, number>> = {
   'gas-giant': 6,
 };
 const MAX_RESOLUTION = 768;
-const MAX_CACHED_BODIES = 96;
+const BODY_CACHE_BYTES = 32 * 1024 * 1024;
 const ATLAS_EXTENT = 2048;
 
 interface CachedBody {
@@ -94,7 +97,12 @@ export class Stellar3dRenderer {
   private readonly program: WebGLProgram;
   private readonly vertices: WebGLBuffer;
   private readonly uniforms = new Map<string, WebGLUniformLocation | null>();
-  private readonly bodyCache = new Map<string, CachedBody>();
+  private readonly bodyCache = new RasterCache<CachedBody>(BODY_CACHE_BYTES, 96);
+  readonly shipLighting = new ShipLightingCache();
+  private readonly scheduler = new StellarWorkScheduler();
+  private timedPixels = 0;
+  private lastGpuSample = 0;
+  private deferred = 0;
   readonly budget = new StellarRenderBudget();
   private readonly frameLoop = new StellarFrameLoop(this.budget);
   private readonly stations = new StellarStationCache();
@@ -161,6 +169,8 @@ export class Stellar3dRenderer {
       locations: this.locations,
       ships: this.ships,
       gpuMs: this.gpuTimer.milliseconds,
+      deferred: this.deferred,
+      cacheBytes: this.bodyCache.bytes + this.stations.bytes + this.shipLighting.bytes,
     };
   }
 
@@ -203,6 +213,7 @@ export class Stellar3dRenderer {
     this.locations = 0;
     if (!this.available) return;
     this.gpuTimer.poll();
+    this.observeGpuSample();
     const jobs: RenderJob[] = [];
     for (const body of bodies) {
       const job = this.createJob(body);
@@ -211,11 +222,34 @@ export class Stellar3dRenderer {
       this.prepared.set(body.id, job);
       if (this.bodyCache.get(body.id)?.stamp !== job.stamp) jobs.push(job);
     }
-    const timed = jobs.length > 0 && this.gpuTimer.begin();
+    this.scheduleJobs(jobs);
+  }
+
+  private observeGpuSample(): void {
+    if (this.gpuTimer.sample === this.lastGpuSample) return;
+    this.lastGpuSample = this.gpuTimer.sample;
+    const milliseconds = this.gpuTimer.milliseconds;
+    if (milliseconds !== null) this.scheduler.observe(this.timedPixels, milliseconds);
+  }
+
+  private scheduleJobs(jobs: readonly RenderJob[]): void {
+    const work = jobs.map((job) => ({
+      id: job.options.id,
+      pixels: job.size * job.size,
+      cold: !this.bodyCache.get(job.options.id),
+      job,
+    }));
+    const selected = this.scheduler.select(work, this.gpuTimer.busy);
+    this.deferred = jobs.length - selected.length;
+    const timed = selected.length > 0 && this.gpuTimer.begin();
+    const start = performance.now();
+    const pixels = selected.reduce((sum, item) => sum + item.pixels, 0);
+    if (timed) this.timedPixels = pixels;
     try {
-      this.renderJobs(jobs);
+      this.renderJobs(selected.map((item) => item.job));
     } finally {
       if (timed) this.gpuTimer.end();
+      else if (pixels > 0) this.scheduler.observe(pixels, performance.now() - start);
     }
   }
 
@@ -223,7 +257,6 @@ export class Stellar3dRenderer {
     if (!this.available) return false;
     const job = this.prepared.get(options.id) ?? this.createJob(options);
     if (!job) return true;
-    if (this.bodyCache.get(options.id)?.stamp !== job.stamp) this.renderJobs([job]);
     const image = this.bodyCache.get(options.id)?.canvas;
     if (!image) return false;
     const half = options.radius * job.extent;
@@ -301,6 +334,7 @@ export class Stellar3dRenderer {
   private cacheTile(job: RenderJob, tile: StellarTile, pageHeight: number): void {
     const id = job.options.id;
     const canvas = this.bodyCache.get(id)?.canvas ?? document.createElement('canvas');
+    this.bodyCache.delete(id);
     if (canvas.width !== tile.size) canvas.width = tile.size;
     if (canvas.height !== tile.size) canvas.height = tile.size;
     const context = canvas.getContext('2d');
@@ -317,12 +351,7 @@ export class Stellar3dRenderer {
       tile.size,
       tile.size
     );
-    this.bodyCache.delete(id);
     this.bodyCache.set(id, { canvas, stamp: job.stamp });
-    if (this.bodyCache.size > MAX_CACHED_BODIES) {
-      const oldest = this.bodyCache.keys().next().value;
-      if (oldest !== undefined) this.bodyCache.delete(oldest);
-    }
   }
 
   private renderBody(job: RenderJob, tile: StellarTile): void {
@@ -358,6 +387,7 @@ export class Stellar3dRenderer {
     this.stations.destroy();
     this.background.destroy();
     this.bodyCache.clear();
+    this.shipLighting.clear();
     this.prepared.clear();
     this.gl.deleteBuffer(this.vertices);
     this.gl.deleteProgram(this.program);

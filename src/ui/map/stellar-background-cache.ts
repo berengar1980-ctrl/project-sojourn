@@ -18,7 +18,11 @@ export class StellarBackgroundCache {
   ): boolean {
     const context = this.canvas.getContext('2d');
     if (!context) return false;
-    const dpr = Math.min(2, Math.max(1, target.getTransform().a));
+    const requestedDpr = Math.min(2, Math.max(1, target.getTransform().a));
+    // Bound this single viewport raster separately from the LRU caches.
+    const maxPixels = 4 * 1024 * 1024;
+    const area = Math.max(1, view.width * view.height);
+    const dpr = Math.min(requestedDpr, Math.sqrt(maxPixels / area));
     const width = Math.max(1, Math.ceil(view.width * dpr));
     const height = Math.max(1, Math.ceil(view.height * dpr));
     const step = animationMultiplier / 12;

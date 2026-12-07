@@ -1,3 +1,4 @@
+import { RasterCache } from '../space/raster-cache';
 import type { StationType, WorldPoint } from '../../core/world-types';
 import { ProceduralStationRenderer } from '../space/procedural-station-renderer';
 import { drawProjectedStationSprite } from '../space/projected-station-sprite';
@@ -17,13 +18,17 @@ interface CachedStation {
   readonly canvas: HTMLCanvasElement;
 }
 
-const MAX_STATIONS = 32;
+const STATION_CACHE_BYTES = 12 * 1024 * 1024;
 
 /** Reuse the original station renderer; only 3D uses this sprite cache. */
 export class StellarStationCache {
-  private readonly cache = new Map<string, CachedStation>();
+  private readonly cache = new RasterCache<CachedStation>(STATION_CACHE_BYTES, 32);
   private readonly scratch = document.createElement('canvas');
   private renderer: ProceduralStationRenderer | null = null;
+
+  get bytes(): number {
+    return this.cache.bytes;
+  }
 
   draw(target: CanvasRenderingContext2D, options: StationCacheOptions, maxLayers = 12): boolean {
     const extent = options.radius * 2.35;
@@ -37,15 +42,11 @@ export class StellarStationCache {
     ].join(':');
     let cached = this.cache.get(options.id);
     if (cached?.stamp !== stamp) {
+      this.cache.delete(options.id);
       const canvas = this.createSprite(options, extent, pixels, cached?.canvas);
       if (!canvas) return false;
       cached = { stamp, canvas };
-      this.cache.delete(options.id);
       this.cache.set(options.id, cached);
-      if (this.cache.size > MAX_STATIONS) {
-        const oldest = this.cache.keys().next().value;
-        if (oldest !== undefined) this.cache.delete(oldest);
-      }
     }
     target.save();
     target.imageSmoothingEnabled = true;

@@ -7,6 +7,8 @@ interface FrameStatistics {
   readonly locations: number;
   readonly ships: number;
   readonly gpuMs: number | null;
+  readonly deferred: number;
+  readonly cacheBytes: number;
 }
 
 export class StellarFrameLoop {
@@ -80,7 +82,8 @@ export class StellarFrameLoop {
       `GPU letzte Charge: ${gpu} · Auflösung ${this.budget.resolutionScale.toFixed(2)}×\n` +
       `Kartenorte ${stats.locations} · NPCs sichtbar ${stats.ships}\n` +
       `Himmelskörper ${stats.visible} · neu ${stats.rendered}\n` +
-      `Atlas-Transfers ${stats.copies}`;
+      `Atlas-Transfers ${stats.copies} · wartend ${stats.deferred}\\n` +
+      `Rastercache ${(stats.cacheBytes / 1048576).toFixed(1)} / 60 MiB`;
   }
 
   destroy(): void {
