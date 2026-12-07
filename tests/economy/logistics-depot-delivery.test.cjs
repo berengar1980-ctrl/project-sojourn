@@ -75,4 +75,6 @@ const depot = { position: { x: 0, y: 0 }, radius: 110 };
 assert(depotTransferReady({ position: { x: 215, y: 0 }, speed: 0 }, depot));
 assert(!depotTransferReady({ position: { x: 500, y: 0 }, speed: 0 }, depot));
 assert(!depotTransferReady({ position: { x: 215, y: 0 }, speed: 20 }, depot));
-console.log('PASS depot delivery preserves cargo accounting, stock-independent price, and restored stock');
+console.log(
+  'PASS depot delivery preserves cargo accounting, stock-independent price, and restored stock'
+);

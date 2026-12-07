@@ -473,7 +473,15 @@ export function chooseWorkerAction(
     finishNpcWorksite(npc);
   }
   if (planning && !npc.workLocationId) {
-    const candidate = chooseNpcWorksite(npc, planning, resources, positions, quoteTravel, day, markets);
+    const candidate = chooseNpcWorksite(
+      npc,
+      planning,
+      resources,
+      positions,
+      quoteTravel,
+      day,
+      markets
+    );
     if (!candidate) {
       beginRest(npc);
       return;
