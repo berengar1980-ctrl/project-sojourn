@@ -244,14 +244,20 @@ export class StarMapRenderer {
           this.camera.getRelativeZoom()
         );
       } else {
-        this.backgroundRenderer.draw({
+        const view = {
           width,
           height,
           cameraCenter: this.camera.getCenter(),
           ...(this.is3dMode() ? { orientation: this.camera.getOrientation() } : {}),
           cameraZoom: this.camera.getZoom(),
           timeSeconds,
-        });
+        };
+        const cached = this.stellar?.drawBackground(
+          this.context,
+          view,
+          mapBackgroundSeed(this.model.worldId)
+        );
+        if (!cached) this.backgroundRenderer.draw(view);
       }
     });
     measurePerformance('canvas.star.danger-fog', () =>
@@ -345,7 +351,7 @@ export class StarMapRenderer {
     const options = stellarStarOptions(this.model, this.camera, width, height, timeSeconds);
     const radius = options.radius;
     const drawn = this.stellar?.draw(this.context, options);
-    if (!drawn) this.drawPhysicalStar(point, radius, timeSeconds);
+    if (!drawn) drawPhysicalStar(this.context, this.model, point, radius, timeSeconds);
 
     if (this.labelsVisible) {
       this.context.fillStyle = 'rgba(255,244,215,.86)';
@@ -353,10 +359,6 @@ export class StarMapRenderer {
       this.context.textAlign = 'center';
       this.context.fillText(this.model.star.name.toUpperCase(), point.x, point.y + radius + 22);
     }
-  }
-
-  private drawPhysicalStar(point: ScreenPoint, radius: number, timeSeconds: number): void {
-    drawPhysicalStar(this.context, this.model, point, radius, timeSeconds);
   }
 
   private drawOrbits(width: number, height: number): void {
