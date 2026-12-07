@@ -1,5 +1,9 @@
 import { isLogisticsDepotId } from '../../core/logistics-depot';
-import { activateDepotContact, showLogisticsDepot } from './logistics-depot-controls';
+import {
+  activateDepotContact,
+  depotTransferStatus,
+  showLogisticsDepot,
+} from './logistics-depot-controls';
 import {
   bindScanDataToggle,
   updateLongRangeScanButton,
@@ -38,6 +42,8 @@ export interface SalvageSpacePanel {
 }
 
 function statusText(model: SalvageSpaceViewModel): string {
+  const depotStatus = depotTransferStatus(model);
+  if (depotStatus) return depotStatus;
   if (model.longRangeScanProgress !== null) {
     return 'FERNBEREICHSSCAN · ' + Math.round(model.longRangeScanProgress * 100) + ' %';
   }
@@ -415,7 +421,7 @@ export function createSalvageSpacePanel(options: SalvageSpacePanelOptions): Salv
       model.longRangeScanProgress,
       model.salvageEvent !== null
     );
-    ui.cancelButton.hidden = model.phase === 'idle';
+    ui.cancelButton.hidden = model.phase === 'idle' && !model.depotTransfer;
     const atExit = playerAtLocalExit(
       model.ship.position,
       model.width,
@@ -424,6 +430,7 @@ export function createSalvageSpacePanel(options: SalvageSpacePanelOptions): Salv
     );
     ui.backButton.disabled =
       !atExit ||
+      Boolean(model.depotTransfer) ||
       model.phase !== 'idle' ||
       model.salvageEvent !== null ||
       model.salvageEventRecoverySeconds > 0;
@@ -451,6 +458,7 @@ export function createSalvageSpacePanel(options: SalvageSpacePanelOptions): Salv
     workSelector.update(model, !npcSelected && !isLogisticsDepotId(model.selectedWreck?.id));
     if (npcSelected) ui.sectorEventContainer.hidden = true;
     trackRecovery(model);
+    if (model.depotTransferMessage) systemLog.update();
   };
 
   const unbindInput = bindSalvagePanelActions(ui, renderer, options, () => model);

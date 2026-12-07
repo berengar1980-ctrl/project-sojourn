@@ -1,9 +1,13 @@
 import { isLogisticsDepotId } from '../../core/logistics-depot';
+import {
+  bindDepotDirectory,
+  bindDepotRequestButton,
+  depotSelectionDescription,
+} from './star-map-depot-directory';
 import { renderStarMapMissionPane } from './star-map-mission-pane';
-import type { CampaignJournalEntry } from '../../core/campaign-types';
-import type { RouteProfile } from '../../systems/navigation/route-planner';
 import type { StarMapViewModel } from '../../features/star-map/star-map-view-model';
 import type { SystemLogService } from '../../core/system-log-types';
+import type { StarMapPanelOptions } from './star-map-panel-types';
 import { bindCargoMarketScanner } from './star-map-cargo-scanner';
 import { bindStarMapInput } from './star-map-input';
 import { TopdownMapRenderer, type StarMapDisplayMode } from './topdown-map-renderer';
@@ -20,21 +24,6 @@ export interface StarMapPanel {
 
 let preferredDisplayMode: StarMapDisplayMode = 'nav';
 let preferredLabelsVisible = true;
-
-interface StarMapPanelOptions {
-  readonly root: HTMLElement;
-  readonly model: StarMapViewModel;
-  readonly log: SystemLogService;
-  readonly onSelectLocation: (id: string) => void;
-  readonly onSelectNpc: (id: string) => void;
-  readonly onAttackNpc: (id: string) => void;
-  readonly onStartTravel: () => void;
-  readonly onEmergencyRefuel?: () => void;
-  readonly onRouteProfileChange?: (profile: RouteProfile) => void;
-  readonly onDock: () => void;
-  readonly getCampaignJournal?: () => readonly CampaignJournalEntry[];
-  readonly onCampaignChoice?: (campaignId: string, dialogueId: string, choiceId: string) => void;
-}
 
 function activityLabels(model: StarMapViewModel): string {
   const selected = model.locations.find((location) => location.isSelected);
@@ -166,7 +155,7 @@ function createSelectionUpdater(
 
     kind.textContent = selected.kind.replace('-', ' ').toUpperCase();
     name.textContent = selected.name;
-    description.textContent = selected.description;
+    description.textContent = depotSelectionDescription(model, selected.id) ?? selected.description;
     const route = model.route ? ` · ROUTE ${Math.round(model.route.distance)}` : '';
     const assessment = model.fuelStatus?.personalRisk;
     const personal = assessment
@@ -344,11 +333,17 @@ function createMenuContentRefresher(
       actions.onSelectLocation(id);
     },
   };
+  const refreshDepots = bindDepotDirectory(
+    menu.tradePane,
+    getModel,
+    directoryActions.onSelectLocation
+  );
   const refreshMissionView = (): void => {
     if (menu.activeSection() === 'missions') refresh();
   };
   const refresh = (): void => {
     const section = menu.activeSection();
+    if (section === 'trade') refreshDepots();
     if (section === 'trade') renderCargoScanner();
     else if (section === 'contacts') {
       renderStarMapContacts(getModel(), menu.contactsPane, directoryActions);
@@ -448,11 +443,13 @@ export function createStarMapPanel(options: StarMapPanelOptions): StarMapPanel {
     attackButton
   );
 
+  const updateDepotRequest = bindDepotRequestButton(card, () => model, options.onRequestDepot);
   const updateSelection = (): void => {
     updateTravelStatus(model, travelStatus);
     updateStarMapFuelStatus(model, fuelStatus, options.onEmergencyRefuel);
     const hasSelection = updateNpcSelection() || updateLocationSelection();
     card.hidden = !hasSelection;
+    updateDepotRequest();
   };
 
   const observer = new ResizeObserver(() => renderer.resize());

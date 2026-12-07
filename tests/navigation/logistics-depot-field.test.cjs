@@ -36,6 +36,7 @@ for (const depot of depots) {
     const bodies = salvageFieldPhysicsBodies(field);
     const station = bodies.find((body) => body.id === depot.id);
     assert(station?.routeBlocking);
+    assert.equal(contact.radius, 220);
     assert.equal(station.radius, contact.radius);
     assert.deepEqual(station.contactEllipse, {
       radiusX: contact.radius,
@@ -73,7 +74,7 @@ const fragment = {
   id: 'test-fragment',
   kind: 'debris',
   routeBlocking: false,
-  position: { x: 1000, y: 1100 },
+  position: { x: 1000, y: 1200 },
   radius: 5,
   rotation: 0,
   physics: {
@@ -87,16 +88,16 @@ const fragment = {
   scanLevel: 'unscanned',
 };
 resolveAsteroidCollisions([station, fragment]);
-assert.equal(fragment.position.y, 1100, 'short-axis empty space must not be a circular wall');
-fragment.position.y = 1078;
+assert.equal(fragment.position.y, 1200, 'short-axis empty space must not be a circular wall');
+fragment.position.y = 1157;
 resolveAsteroidCollisions([station, fragment]);
-assert(fragment.position.y > 1078, 'fragment must separate from the shield');
+assert(fragment.position.y > 1157, 'fragment must separate from the shield');
 assert(fragment.physics.velocity.y > 0, 'fragment must bounce away');
 assert(
   Math.abs(fragment.physics.angularVelocity) < 0.000001,
   'a radial shield contact must not invent torque on a circular fragment'
 );
-const ship = { position: { x: 1119, y: 1000 }, headingRadians: 0 };
+const ship = { position: { x: 1229, y: 1000 }, headingRadians: 0 };
 const velocity = { x: -20, y: 0 };
 const impacts = resolveShieldCollisions(
   ship,
@@ -106,7 +107,7 @@ const impacts = resolveShieldCollisions(
   500
 );
 assert.equal(impacts.length, 1);
-assert(ship.position.x > 1119, 'ship must separate from the station shield');
+assert(ship.position.x > 1229, 'ship must separate from the station shield');
 assert(velocity.x > 0, 'ship must bounce away from the station shield');
 assert(impacts[0].mass <= 500, 'massive depot must use the reduced collision mass for damage');
 assert(!isLogisticsDepotId('morrow-depot'));

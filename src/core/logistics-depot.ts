@@ -12,6 +12,13 @@ export function isLogisticsDepotId(id: string | null | undefined): boolean {
 
 /** Minor axis relative to the depot's existing maximum shield/navigation radius. */
 export const DEPOT_SHIELD_MINOR_RATIO = 0.72;
+export const DEPOT_TRANSFER_SECONDS = 3;
+
+export interface DepotTransferProgress {
+  readonly depotId: string;
+  readonly pickup: boolean;
+  readonly progress: number;
+}
 
 export const PLAYER_DEPOT_APPLICANT = 'player:logistics';
 
@@ -20,6 +27,8 @@ export interface DepotDeliveryQuote {
   readonly quantity: number;
   readonly payout: number;
   readonly stock: number;
+  /** Acquisition cost owed only when the concession cargo is sold. */
+  readonly cargoCost?: number;
   readonly eligible: boolean;
   readonly action?: 'register' | 'pickup' | 'repay';
   readonly remaining?: number;

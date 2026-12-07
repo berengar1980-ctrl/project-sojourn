@@ -1,4 +1,8 @@
-import { isLogisticsDepotId, type DepotDeliveryQuote } from '../../core/logistics-depot';
+import {
+  isLogisticsDepotId,
+  type DepotDeliveryQuote,
+  type DepotTransferProgress,
+} from '../../core/logistics-depot';
 import type { LocalAsteroid } from '../../core/local-space-types';
 import type { HullScar } from '../../core/hull-scars';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
@@ -84,6 +88,7 @@ export interface SalvageNpcShipView extends Partial<ManeuveringShipControls> {
   readonly targetWreckId: string | null;
   readonly salvageActive: boolean;
   readonly scanProgress: number;
+  readonly depotTransfer?: DepotTransferProgress;
   readonly nominalLengthMeters: number;
   readonly spriteUrl: string;
   readonly spriteAspectRatio: number;
@@ -124,6 +129,8 @@ export interface SalvageLooseComponentView {
 export interface SalvageSpaceViewModel {
   readonly title: string;
   readonly depotDelivery?: DepotDeliveryQuote;
+  readonly depotTransfer?: DepotTransferProgress;
+  readonly depotTransferMessage?: string;
   readonly backgroundSeed: number;
   readonly width: number;
   readonly height: number;

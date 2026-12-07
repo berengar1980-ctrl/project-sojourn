@@ -31,6 +31,7 @@ const pools = { ore: { physicalStocks: {}, depotCostBasis: {} } };
 const service = createNpcDepotLogistics(pools, npcs, resources, markets, positions);
 service.choose(npcs[0], 0);
 const first = service.exportState();
+assert.equal(npcs[0].autonomy?.pendingDestinationId, undefined);
 assert.equal(first.leases.length, 6);
 assert.equal(new Set(first.leases.map((lease) => lease.npcId)).size, 6);
 for (const id of LOGISTICS_DEPOT_IDS) {

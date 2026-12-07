@@ -6,7 +6,9 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { narrowsSector } = load('src/data/maps/narrows-sector.ts');
-const { LOGISTICS_DEPOT_IDS, depotTransferReady } = load('src/core/logistics-depot.ts');
+const { LOGISTICS_DEPOT_IDS, DEPOT_TRANSFER_SECONDS, depotTransferReady } = load(
+  'src/core/logistics-depot.ts'
+);
 const { createLogisticsDepotField } = load('src/systems/salvage/logistics-depot-field.ts');
 const { createNpcLocalSalvageService } = load('src/systems/npcs/npc-local-salvage-service.ts');
 const { createNpcDepotLogistics } = load('src/systems/economy/npc-depot-logistics.ts');
@@ -81,6 +83,7 @@ function visit(npc) {
     },
     depotTransfer: (entry) => {
       assert(depotTransferReady(service.ships[0], depot));
+      assert(service.ships[0].workAccumulator >= DEPOT_TRANSFER_SECONDS);
       transfers++;
       return logistics.transferAtDepot(entry, 0);
     },

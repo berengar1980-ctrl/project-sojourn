@@ -2750,3 +2750,32 @@ für die massive Station gilt die reduzierte Kontaktmasse.
 Die Sternkartensymbole, Wirtschaftsregeln und Konzessionen bleiben
 unverändert. Physik- und NPC-Transferregressionen sowie die visuelle
 Abnahme im Spiel sind erforderlich.
+
+## Review-Log (2026-12-06): Depotmaßstab und Umschlagfeedback
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Die Depotstationen samt Schild werden doppelt so groß. Spieler- und
+NPC-Frachtumschlag dauern drei Sekunden und nutzen eine richtungsabhängige
+Frachtstromdarstellung. Der Spieler erhält die tatsächliche Menge und
+Gutschrift beziehungsweise die erst beim Verkauf fällige Kostenbasis
+als Abschlussmeldung. Bestehende Handels- und Konzessionsregeln bleiben
+unverändert. Die visuelle Abnahme steht aus.
+
+## Review-Log (2026-12-06): Depotübersicht auf der Sternkarte
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Das Handelsmenü zeigt die Bestände aller Depots nach Rohstoff,
+den persönlichen Konzessionsstatus, verbleibende Entnahmen und
+die Belegung der Konzessionsplätze. Die Ortsauswahl nutzt die normale
+Sternkartennavigation; die Vergabemeldung nutzt das Systemlog.
+Keine Änderung an Vergabe, Entnahme, Handelsbonus oder Ressourcenbilanz.
+
+### Fernbewerbung und Spielervorrang
+
+Die Fernbewerbung verwendet die bestehende gespeicherte playerRequest-ID.
+Bei einer freien Konzession wird der Spieler vor dem NPC-Losverfahren
+berücksichtigt. Bestehende Konzessionen werden nicht entzogen. Es bleibt
+bei einer Bewerbung beziehungsweise einer aktiven Konzession pro Spieler.
+Nach der letzten Entnahme und Abrechnung ist eine erneute Bewerbung nötig.
+NPCs prüfen vor dem Abflug weiterhin den tatsächlichen Depotbestand.
+Keine neuen Save-Felder; die bestehenden Kapazitätsgrenzen bleiben erhalten.

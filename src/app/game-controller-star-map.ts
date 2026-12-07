@@ -44,6 +44,7 @@ export function createControllerStarPanel(options: {
   readonly onSelectNpc: (id: string) => void;
   readonly onAttackNpc: (id: string) => void;
   readonly onDock: () => void;
+  readonly onRequestDepot?: (id: string) => void;
   readonly canStartTravel?: () => boolean;
   readonly onEmergencyRefuel?: () => void;
   readonly startFuelTravel?: () => boolean;
@@ -131,6 +132,10 @@ export function createControllerStarPanel(options: {
         panel?.update(options.getModel());
       }),
     onDock: options.onDock,
+    onRequestDepot: (id) => {
+      options.onRequestDepot?.(id);
+      panel?.update(options.getModel());
+    },
     ...(options.onEmergencyRefuel ? { onEmergencyRefuel: options.onEmergencyRefuel } : {}),
   });
   return panel;

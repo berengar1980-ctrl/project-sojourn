@@ -71,6 +71,20 @@ function missingLots(context: PlayerDepotContext, lease: NpcDepotLease): PickupL
   });
 }
 
+function requestPlayerDepot(
+  context: PlayerDepotContext,
+  depotId: string,
+  day: number,
+  rotate: (day: number) => void
+): boolean {
+  if (!isLogisticsDepotId(depotId) || context.state.playerRequest) return false;
+  const lease = playerLease(context.state);
+  if (lease && (lease.remaining > 0 || Object.keys(lease.lots).length)) return false;
+  context.state.playerRequest = depotId;
+  rotate(day);
+  return true;
+}
+
 function quotePlayerDepot(
   context: PlayerDepotContext,
   depotId: string,
@@ -85,12 +99,14 @@ function quotePlayerDepot(
   if (!isLogisticsDepotId(depotId)) return base;
   const lease = playerLease(context.state);
   if (!lease) {
-    const waiting = context.state.playerRequest === depotId;
+    const request = context.state.playerRequest;
+    const waiting = request === depotId;
+    const status = waiting ? 'BEWERBUNG LÄUFT' : 'BEWERBUNG AN ANDEREM DEPOT';
     return {
       ...base,
       action: 'register',
-      eligible: !waiting,
-      status: waiting ? 'BEWERBUNG LÄUFT' : 'KONZESSION BEANTRAGEN',
+      eligible: !request,
+      status: request ? status : 'KONZESSION BEANTRAGEN',
     };
   }
   if (lease.depotId !== depotId) return { ...base, status: 'KONZESSION AN ANDEREM DEPOT' };
@@ -110,7 +126,9 @@ function quotePlayerDepot(
     }
     return { ...base, remaining, status: 'OFFENE DEPOTFRACHT ZUERST VERKAUFEN' };
   }
-  if (remaining <= 0) return { ...base, remaining, status: 'KONZESSION BEENDET' };
+  if (remaining <= 0) {
+    return { ...base, remaining, action: 'register', eligible: true, status: 'NEU BEWERBEN' };
+  }
   const lots = pickupLots(context, depotId, capacity);
   const amount = lots.reduce((sum, lot) => sum + lot.quantity, 0);
   return {
@@ -118,6 +136,7 @@ function quotePlayerDepot(
     action: 'pickup',
     remaining,
     quantity: amount,
+    cargoCost: lots.reduce((sum, lot) => sum + lot.cost, 0),
     eligible: amount > 0,
     status: amount ? 'LADUNG ÜBERNEHMEN' : 'KEINE WARE ODER KEIN FRACHTRAUM',
   };
@@ -176,17 +195,17 @@ export function createPlayerDepotOperations(
   );
   return {
     quote: (id, capacity) => quotePlayerDepot(context, id, capacity),
+    request: (id, day) => requestPlayerDepot(context, id, day, rotate),
     hasOutstanding: () => Boolean(Object.keys(playerLease(state)?.lots ?? {}).length),
     execute(id, capacity, day, trade) {
       if (trade.player !== player) return null;
+      const initial = quotePlayerDepot(context, id, capacity);
+      if (initial.action === 'register') {
+        return requestPlayerDepot(context, id, day, rotate) ? initial : null;
+      }
       rotate(day);
       const quote = quotePlayerDepot(context, id, capacity);
-      if (!quote.eligible) return null;
-      if (quote.action === 'register') {
-        state.playerRequest = id;
-        rotate(day);
-        return quote;
-      }
+      if (!quote.eligible || quote.action === 'register') return null;
       const lease = playerLease(state);
       if (!lease || lease.depotId !== id) return null;
       if (quote.action === 'pickup') collectPlayerCargo(context, trade, lease, capacity, day);

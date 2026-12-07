@@ -1,4 +1,9 @@
-import { handleDepotUnload } from './game-controller-depot-actions';
+import {
+  cancelDepotTransfer,
+  depotTransferPresentation,
+  handleDepotUnload,
+  tickDepotTransfer,
+} from './game-controller-depot-actions';
 import { isLogisticsDepotId } from '../core/logistics-depot';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
 import { salvageFieldPhysicsBodies } from '../systems/salvage/salvage-container-motion';
@@ -7,24 +12,19 @@ import { attackSalvageNpc } from './game-controller-salvage-attack';
 import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import { advanceSalvagePirateResponse } from './game-controller-salvage-pirates';
 import { completeSalvageSectorEvent } from './game-controller-salvage-event-progress';
-import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
 import { createSalvageSecurityDrone } from './game-controller-salvage-drone';
 import { recoveryCollectors } from './game-controller-salvage-recovery';
 import {
   advanceDistressRamming,
   createDistressRammingState,
   distressRammingShip,
-  type DistressRammingState,
 } from '../systems/salvage/distress-ramming-physics';
 import {
   advanceDistressTow,
   createDistressTowState,
   distressTowWithinRange,
-  type DistressTowState,
 } from '../systems/salvage/distress-tow-physics';
-import type { SalvageField, SectorSalvageEvent } from '../core/salvage-types';
 import { createSalvageSpaceViewModel } from '../features/salvage/salvage-space-view-model';
-import type { NpcLocalSalvageService } from '../systems/npcs/npc-local-salvage-service';
 import { createSalvageLocalSpaceService, generateSalvageField } from '../systems/salvage';
 import { grantDistressSalvageRights } from '../systems/salvage/distress-salvage-rights';
 import { resolveShipCombatMovementStats, resolveShipRuntimeSetup } from '../systems/ships';
@@ -51,28 +51,13 @@ import {
   tickDistressDiagnosis,
 } from './game-controller-salvage-diagnosis';
 import { liveFieldBystanders, visitArmedFieldTraffic } from './game-controller-field-traffic';
-import type { SalvageSceneOptions, SalvageSceneController } from './game-controller-salvage-types';
+import type {
+  SalvageLocalService,
+  SalvageSceneOptions,
+  SalvageSceneController,
+  SalvageSceneRuntime,
+} from './game-controller-salvage-types';
 export type { SalvageSceneOptions, SalvageSceneController } from './game-controller-salvage-types';
-type SalvageLocalService = ReturnType<typeof createSalvageLocalSpaceService>;
-interface SalvageSceneState {
-  selectedNpcId: string | null;
-  sectorEventResolved: boolean;
-  activeSectorEvent: SectorSalvageEvent | null;
-  distressTow: DistressTowState | null;
-  distressRamming: DistressRammingState | null;
-  distressRepairing: boolean;
-  panel: SalvageSpacePanel | null;
-}
-interface SalvageSceneRuntime {
-  readonly options: SalvageSceneOptions;
-  readonly runtime: ReturnType<typeof resolveShipRuntimeSetup>;
-  readonly field: SalvageField;
-  readonly service: SalvageLocalService;
-  readonly npcSalvage: NpcLocalSalvageService;
-  readonly pirates: LocalPirateTraffic;
-  readonly drone: AsteroidSecurityDrone;
-  readonly state: SalvageSceneState;
-}
 function salvageSceneModel(context: SalvageSceneRuntime) {
   const { options, service, npcSalvage, state } = context;
   const escaped = options.escapedFieldShipIds?.();
@@ -96,6 +81,7 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
   );
   return {
     ...model,
+    ...depotTransferPresentation(service),
     ...(options.depotTrade
       ? { depotDelivery: options.depotTrade.quote(model.cargoCapacityTons) }
       : {}),
@@ -144,6 +130,7 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
     },
     ...salvageCombatControlOptions(options, refresh),
     onNavigate(target) {
+      cancelDepotTransfer(options, service);
       service.startNavigation(target);
       options.log.write('NAV > PUNKTROUTE IM WRACKFELD');
       refresh();
@@ -189,11 +176,13 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
     ...(options.onTowDistress ? { onTowDistress: options.onTowDistress } : {}),
     ...(options.onEvacuateDistress ? { onEvacuateDistress: options.onEvacuateDistress } : {}),
     onCancel() {
+      cancelDepotTransfer(options, service);
       service.cancelOperation();
       options.log.write('BERGUNG > VORGANG ABGEBROCHEN');
       refresh();
     },
     onReturnToStarMap() {
+      cancelDepotTransfer(options, service);
       returnToStarMapFromSalvage({
         service,
         activeSectorEvent: state.activeSectorEvent,
@@ -335,6 +324,7 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
     );
     options.onCombatTrafficImpulses?.(context.field, salvageFieldPhysicsBodies(context.field));
   }
+  tickDepotTransfer(options, service, deltaSeconds);
   refreshSalvagePresentation(context);
 }
 

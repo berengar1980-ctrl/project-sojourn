@@ -18,7 +18,16 @@ import type { WorldLocation, WorldPoint } from '../core/world-types';
 import type { SalvageEconomyService } from '../systems/economy/salvage-economy-service';
 import type { NpcEconomyService } from '../systems/economy/npc-economy-service';
 import type { SectorNpcState } from '../core/npc-types';
-import type { ShipComponentInventoryService, ShipRuntimeOptions } from '../systems/ships';
+import type {
+  resolveShipRuntimeSetup,
+  ShipComponentInventoryService,
+  ShipRuntimeOptions,
+} from '../systems/ships';
+import type { createSalvageLocalSpaceService } from '../systems/salvage';
+import type { DistressRammingState } from '../systems/salvage/distress-ramming-physics';
+import type { DistressTowState } from '../systems/salvage/distress-tow-physics';
+import type { NpcLocalSalvageService } from '../systems/npcs/npc-local-salvage-service';
+import type { SalvageSpacePanel } from '../ui/salvage/salvage-space-panel';
 
 export interface SalvageSceneController {
   body(id: string): { position: WorldPoint; headingRadians: number; speed: number } | undefined;
@@ -114,4 +123,25 @@ export interface SalvageSceneOptions {
   readonly isCombatActive?: () => boolean;
   readonly onCombatTactic?: (tactic: 'fight' | 'kite' | 'flee' | 'minefield') => void;
   readonly onCombatGrapple?: () => void;
+}
+
+export type SalvageLocalService = ReturnType<typeof createSalvageLocalSpaceService>;
+interface SalvageSceneState {
+  selectedNpcId: string | null;
+  sectorEventResolved: boolean;
+  activeSectorEvent: SectorSalvageEvent | null;
+  distressTow: DistressTowState | null;
+  distressRamming: DistressRammingState | null;
+  distressRepairing: boolean;
+  panel: SalvageSpacePanel | null;
+}
+export interface SalvageSceneRuntime {
+  readonly options: SalvageSceneOptions;
+  readonly runtime: ReturnType<typeof resolveShipRuntimeSetup>;
+  readonly field: SalvageField;
+  readonly service: SalvageLocalService;
+  readonly npcSalvage: NpcLocalSalvageService;
+  readonly pirates: LocalPirateTraffic;
+  readonly drone: AsteroidSecurityDrone;
+  readonly state: SalvageSceneState;
 }

@@ -2351,3 +2351,35 @@ die bestehenden NPC-Transfer- und Restore-Regressionen bleiben unverändert.
 ### Wiederherstellung des organischen Gefahrennebels
 
 Die Sternkarte verwendet wieder ausschließlich die festen Gefahrenregionen für den Nebelatlas. Lokale Farbkerne an Kartensymbolen entfallen; keine Änderung an Navigation, Gefahrenstufen, Depotzuständen oder Save-Schema.
+
+### Logistikdepots – Maßstab und Umschlaganzeige
+
+Der Depot-Feldradius beträgt 220 statt 110 Meter; Schild, Navigation und
+Sprite verwenden denselben Feldradius. Die vorhandene Seed-Erzeugung
+stellt die neuen Maße auch beim Wiederaufbau eines alten Feldes bereit.
+Die Spieler-Umschlagphase und Abschlussmeldung sind flüchtige Zustände
+der lokalen Szene; erst nach drei Sekunden wird die bestehende
+wirtschaftliche Transaktion ausgeführt. Ein Abbruch verändert weder
+Fracht noch Credits oder Konzessionen. NPCs nutzen ihren vorhandenen
+gespeicherten Arbeitsakkumulator mit derselben Dauer. Der angezeigte
+Warenwert wird aus der bestehenden Kostenbasis berechnet, ohne zusätzliche
+Buchung oder Save-Felder. Keine neue Save-Version oder Migration.
+
+### Logistikdepots – Sternkartenübersicht
+
+Die Übersicht liest physische Depotbestände und den vorhandenen
+NPC-Depot-Checkpoint. Mengen, Konzessionsstatus, Restentnahmen und
+Ablauf werden abgeleitet; der Kurzzeitcache und die Meldung über die
+Vergabe sind flüchtig. Keine neue Zustandsautorität, keine zusätzlichen
+Save-Felder. Der freie Anflug und die bestehende Vergaberegel bleiben
+unverändert.
+
+### Fernbewerbung und Spielervorrang
+
+Die Fernbewerbung verwendet die bestehende gespeicherte playerRequest-ID.
+Bei einer freien Konzession wird der Spieler vor dem NPC-Losverfahren
+berücksichtigt. Bestehende Konzessionen werden nicht entzogen. Es bleibt
+bei einer Bewerbung beziehungsweise einer aktiven Konzession pro Spieler.
+Nach der letzten Entnahme und Abrechnung ist eine erneute Bewerbung nötig.
+NPCs prüfen vor dem Abflug weiterhin den tatsächlichen Depotbestand.
+Keine neuen Save-Felder; die bestehenden Kapazitätsgrenzen bleiben erhalten.

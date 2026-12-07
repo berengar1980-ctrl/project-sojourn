@@ -1,4 +1,4 @@
-import { depotTransferReady } from '../../core/logistics-depot';
+import { DEPOT_TRANSFER_SECONDS, depotTransferReady } from '../../core/logistics-depot';
 import type { SectorNpcState } from '../../core/npc-types';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
@@ -44,7 +44,7 @@ export function advanceDepotWorker(
       depot.driftVelocity
     );
     ship.workAccumulator = depotTransferReady(ship, depot) ? ship.workAccumulator + dt : 0;
-    if (ship.workAccumulator >= 2) {
+    if (ship.workAccumulator >= DEPOT_TRANSFER_SECONDS) {
       options.depotTransfer(npc);
       beginExit();
     }
