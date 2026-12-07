@@ -22,6 +22,8 @@ export class MapCamera {
   private minimumZoom = 0.25;
   private maximumZoom = 4;
   private fitZoom = 1;
+  private yaw = 0;
+  private tilt = 0;
 
   constructor(
     private readonly worldWidth: number,
@@ -74,8 +76,9 @@ export class MapCamera {
   }
 
   pan(screenDx: number, screenDy: number): void {
-    this.x -= screenDx / this.zoom;
-    this.y -= screenDy / this.zoom;
+    const offset = this.inverseOffset(screenDx, screenDy);
+    this.x -= offset.x;
+    this.y -= offset.y;
   }
 
   zoomAt(factor: number, screen: ScreenPoint, viewWidth: number, viewHeight: number): void {
@@ -87,17 +90,59 @@ export class MapCamera {
   }
 
   worldToScreen(point: WorldPoint, viewWidth: number, viewHeight: number): ScreenPoint {
+    const dx = (point.x - this.x) * this.zoom;
+    const dy = (point.y - this.y) * this.zoom;
+    const c = Math.cos(this.yaw);
+    const s = Math.sin(this.yaw);
     return {
-      x: (point.x - this.x) * this.zoom + viewWidth / 2,
-      y: (point.y - this.y) * this.zoom + viewHeight / 2,
+      x: dx * c - dy * s + viewWidth / 2,
+      y: (dx * s + dy * c) * Math.cos(this.tilt) + viewHeight / 2,
     };
   }
 
   screenToWorld(point: ScreenPoint, viewWidth: number, viewHeight: number): WorldPoint {
-    return {
-      x: (point.x - viewWidth / 2) / this.zoom + this.x,
-      y: (point.y - viewHeight / 2) / this.zoom + this.y,
-    };
+    const offset = this.inverseOffset(point.x - viewWidth / 2, point.y - viewHeight / 2);
+    return { x: offset.x + this.x, y: offset.y + this.y };
+  }
+
+  private inverseOffset(x: number, y: number): WorldPoint {
+    const dx = x / this.zoom;
+    const dy = y / (this.zoom * Math.cos(this.tilt));
+    const c = Math.cos(this.yaw);
+    const s = Math.sin(this.yaw);
+    return { x: dx * c + dy * s, y: -dx * s + dy * c };
+  }
+
+  setOrientation(yaw: number, tilt: number): void {
+    this.yaw = yaw;
+    this.tilt = Math.min(Math.PI / 3, Math.max(0, tilt));
+  }
+
+  getOrientation(): { yaw: number; tilt: number } {
+    return { yaw: this.yaw, tilt: this.tilt };
+  }
+
+  screenHeading(heading: number): number {
+    if (this.yaw === 0 && this.tilt === 0) return heading;
+    const angle = heading + this.yaw;
+    return Math.atan2(Math.sin(angle) * Math.cos(this.tilt), Math.cos(angle));
+  }
+
+  traceWorldCircle(
+    context: CanvasRenderingContext2D,
+    center: ScreenPoint,
+    radius: number
+  ): void {
+    const screenRadius = this.scale(radius);
+    context.ellipse(
+      center.x,
+      center.y,
+      screenRadius,
+      screenRadius * Math.cos(this.tilt),
+      0,
+      0,
+      Math.PI * 2
+    );
   }
 
   scale(value: number): number {
