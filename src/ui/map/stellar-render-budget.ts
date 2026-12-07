@@ -60,7 +60,7 @@ export class StellarRenderBudget {
     return this.interval > 0 ? 1000 / this.interval : 0;
   }
 
-  record(start: number, duration: number): void {
+  record(start: number, duration: number, gpuMs: number | null = null): void {
     this.average = this.average ? this.average * 0.9 + duration * 0.1 : duration;
     if (this.previous && start > this.previous) {
       const elapsed = start - this.previous;
@@ -68,8 +68,9 @@ export class StellarRenderBudget {
     }
     this.previous = start;
     if (this.quality !== 'auto') return;
-    this.slow = this.average > 16.7 ? this.slow + 1 : 0;
-    this.fast = this.average < 8 ? this.fast + 1 : 0;
+    const pressure = Math.max(this.average, gpuMs ?? 0);
+    this.slow = pressure > 16.7 ? this.slow + 1 : 0;
+    this.fast = pressure < 8 ? this.fast + 1 : 0;
     if (this.slow >= 12 && this.level < 2) {
       this.level += 1;
       this.slow = 0;
