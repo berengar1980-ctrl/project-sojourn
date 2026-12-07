@@ -111,6 +111,7 @@ export class Stellar3dRenderer {
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
     gl.clearColor(0, 0, 0, 0);
+    gl.enable(gl.SCISSOR_TEST);
   }
 
   get available(): boolean {
@@ -146,8 +147,11 @@ export class Stellar3dRenderer {
     const length = Math.hypot(light.x, light.y) || 1;
     const lightX = light.x / length;
     const lightY = light.y / length;
-    const animationStep = biome === 'star' ? 0.05 : 0.125;
-    const tick = Math.floor(time / animationStep);
+    const animationStep = biome === 'star' ? 0.05 : size < 64 ? 0.5 : 0.125;
+    // Spread refreshes of small bodies across frames rather than updating the sector at once.
+    const phase = (mapBackgroundSeed(id) % 1000) / 1000;
+    const tick = Math.floor(time / animationStep + phase);
+    const sampleTime = (tick - phase) * animationStep;
     const stamp = [
       biome,
       size,
@@ -166,7 +170,7 @@ export class Stellar3dRenderer {
     if (canvas.height !== size) canvas.height = size;
     const context = canvas.getContext('2d');
     if (!context) return null;
-    this.renderBody(options, extent, size, lightX, lightY, tick * animationStep);
+    this.renderBody(options, extent, size, lightX, lightY, sampleTime);
     context.clearRect(0, 0, size, size);
     context.drawImage(this.canvas, 0, MAX_RESOLUTION - size, size, size, 0, 0, size, size);
     this.bodyCache.delete(id);
@@ -190,6 +194,7 @@ export class Stellar3dRenderer {
     const gl = this.gl;
     const uniform = (name: string) => this.uniform(name);
     gl.viewport(0, 0, size, size);
+    gl.scissor(0, 0, size, size);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform3f(uniform('uLight'), lightX, lightY, 0);
     gl.uniform2f(uniform('uAngles'), yaw, tilt);
