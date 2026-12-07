@@ -1,6 +1,9 @@
 name: Sojourn economy audit
 
 on:
+  push:
+    branches:
+      - audit/economy-90d-2026-12-07
   workflow_dispatch:
     inputs:
       days:
@@ -26,7 +29,7 @@ jobs:
     timeout-minutes: 120
     env:
       SOJOURN_AUDIT_MODE: ${{ matrix.mode }}
-      SOJOURN_AUDIT_DAYS: ${{ inputs.days }}
+      SOJOURN_AUDIT_DAYS: ${{ inputs.days || '90' }}
       SOJOURN_PROFILE: ${{ inputs.profile && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
