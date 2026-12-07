@@ -43,7 +43,7 @@ const target = simulation.pools.ore.target;
 const reserve = simulation.pools.ore.reserve;
 const quote = quoteDepotDelivery(options);
 assert.equal(quote.quantity, 90);
-assert.equal(quote.payout, 90 * 85);
+assert.equal(quote.payout, 90 * 90);
 assert.deepEqual(deliverPlayerDepotCargo(options), quote);
 assert.equal(trade.player.credits, 1000 + quote.payout);
 assert.equal(trade.player.cargo.ore.qty, 10);

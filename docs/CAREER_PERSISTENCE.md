@@ -2395,7 +2395,7 @@ wird das bisherige optionale cash-Feld verworfen; bereits unbezahlte
 Alt-Lose behalten ihre offene Kostenbasis bis zur bisherigen Abrechnung.
 Keine neue Save-Version oder weitere Zustandsautorität. Der neue
 Pickup-Plan ist eine zustandslose Berechnung aus Bestand, Kostenbasis,
-Kapazität und Guthaben. Preise für neue Einlagerungen sind 85 Prozent
+Kapazität und Guthaben. Preise für neue Einlagerungen sind 90 Prozent
 des aktuellen Sektormittels, unabhängig vom Depotbestand. Bestehende
 Einlagerungskosten werden nicht rückwirkend umbewertet. Rollenpreise,
 Arbeitsgebietsbewertung und Audit-Telemetrie benötigen keine Save-Felder.
