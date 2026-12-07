@@ -10,7 +10,8 @@ import type { SystemLogService } from '../../core/system-log-types';
 import type { StarMapPanelOptions } from './star-map-panel-types';
 import { bindCargoMarketScanner } from './star-map-cargo-scanner';
 import { bindStarMapInput } from './star-map-input';
-import { TopdownMapRenderer, type StarMapDisplayMode } from './topdown-map-renderer';
+import { TopdownMapRenderer } from './topdown-map-renderer';
+import { bindMapDisplayOptions } from './star-map-display-controls';
 import { createSystemLogPanel } from '../system-log/system-log-panel';
 import { renderStarMapContacts } from './star-map-menu-content';
 import { createStarMapMenu, type StarMapMenu } from './star-map-menu';
@@ -21,9 +22,6 @@ export interface StarMapPanel {
   update(model: StarMapViewModel): void;
   destroy(): void;
 }
-
-let preferredDisplayMode: StarMapDisplayMode = 'nav';
-let preferredLabelsVisible = true;
 
 function activityLabels(model: StarMapViewModel): string {
   const selected = model.locations.find((location) => location.isSelected);
@@ -267,59 +265,6 @@ function populateStarMapMenu(
   cargoSelect.removeAttribute('style');
   menu.tradePane.append(tradeHeading, cargoToggle, cargoPanel);
   return resetButton;
-}
-
-function bindMapDisplayOptions(
-  shell: HTMLElement,
-  renderer: TopdownMapRenderer,
-  modeToggle: HTMLButtonElement,
-  labelToggle: HTMLButtonElement,
-  resetButton: HTMLButtonElement
-): void {
-  resetButton.addEventListener('click', () => renderer.resetCamera());
-  const focusButton = document.createElement('button');
-  focusButton.type = 'button';
-  focusButton.className = 'star-map-menu__action';
-  focusButton.textContent = 'ZIEL / SCHIFF FOKUSSIEREN';
-  focusButton.addEventListener('click', () => renderer.focusSelection());
-  resetButton.after(focusButton);
-  const applyDisplayMode = (mode: StarMapDisplayMode): void => {
-    const actual = renderer.setDisplayMode(mode);
-    preferredDisplayMode = actual;
-    shell.classList.toggle('is-nav-mode', actual === 'nav');
-    modeToggle.textContent = {
-      nav: 'ANSICHT // NAV',
-      physical: 'ANSICHT // PHYSISCH',
-      'stellar-3d': 'ANSICHT // 3D',
-    }[actual];
-    modeToggle.title = mode === actual ? '' : 'WebGL nicht verfügbar – NAV als Rückfall';
-    const mapControls = shell.querySelector('.map-controls');
-    if (mapControls) {
-      mapControls.textContent =
-        actual === 'stellar-3d'
-          ? 'RECHTS / SHIFT-ZIEHEN · DREHEN   MAUSRAD · ZOOM   DOPPELKLICK · RESET'
-          : 'DOPPELKLICK · ANSICHT ZURÜCKSETZEN   MAUSRAD · ZOOM';
-    }
-  };
-  modeToggle.addEventListener('click', () =>
-    applyDisplayMode(
-      preferredDisplayMode === 'nav'
-        ? 'physical'
-        : preferredDisplayMode === 'physical'
-          ? 'stellar-3d'
-          : 'nav'
-    )
-  );
-  labelToggle.addEventListener('click', () => {
-    preferredLabelsVisible = !preferredLabelsVisible;
-    labelToggle.textContent = preferredLabelsVisible ? 'NAMEN // AN' : 'NAMEN // AUS';
-    labelToggle.classList.toggle('is-off', !preferredLabelsVisible);
-    renderer.setLabelsVisible(preferredLabelsVisible);
-  });
-  applyDisplayMode(preferredDisplayMode);
-  labelToggle.textContent = preferredLabelsVisible ? 'NAMEN // AN' : 'NAMEN // AUS';
-  labelToggle.classList.toggle('is-off', !preferredLabelsVisible);
-  renderer.setLabelsVisible(preferredLabelsVisible);
 }
 
 function createStarMapTicker(shell: HTMLElement, log: SystemLogService): () => void {

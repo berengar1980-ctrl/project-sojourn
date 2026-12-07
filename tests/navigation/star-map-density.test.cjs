@@ -57,7 +57,9 @@ assert(
   'fully zoomed-out view must stay locked to the fitted system after viewport changes'
 );
 assert(
-  scaleSource.includes('Math.pow(relativeZoom, 0.45)') && shipSource.includes('starMapShipWidth('),
+  scaleSource.includes('Math.pow(overview, 0.45)') &&
+    scaleSource.includes('closeZoomMultiplier(relativeZoom)') &&
+    shipSource.includes('starMapShipWidth('),
   'strategic ship scale must remain much smaller than planets at close zoom'
 );
 assert(

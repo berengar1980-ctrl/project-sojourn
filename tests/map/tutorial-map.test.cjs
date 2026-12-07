@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '../..');
 const data = readModuleSource(root, 'src/data/maps/narrows-sector.ts');
 const renderer = readModuleSource(root, 'src/ui/map/topdown-map-renderer.ts');
 const navRenderer = fs.readFileSync(path.join(root, 'src/ui/map/nav-map-renderer.ts'), 'utf8');
-const panel = fs.readFileSync(path.join(root, 'src/ui/map/star-map-panel.ts'), 'utf8');
+const panel = readModuleSource(root, 'src/ui/map/star-map-panel.ts');
 
 assert(data.includes("id: 'solis'"), 'sector needs a central star');
 assert(data.includes('star: {'), 'star must be a world object, not a travel location');
@@ -39,7 +39,10 @@ assert(
   renderer.includes('location.parentLocationId'),
   'renderer must draw moon and station orbits around parent bodies'
 );
-assert(renderer.includes('class TopdownMapRenderer'), 'top-down renderer missing');
+assert(
+  renderer.includes('class StarMapRenderer') && renderer.includes('as TopdownMapRenderer'),
+  'shared star-map renderer and compatibility export must exist'
+);
 assert(renderer.includes('shouldDrawLabel'), 'renderer must reduce minor labels at overview zoom');
 assert(
   renderer.includes('this.stations.draw(') &&
@@ -54,11 +57,13 @@ assert(
 assert(panel.includes("'WERFT'"), 'star map must identify shipyard locations');
 assert(
   panel.includes('map-mode-toggle') &&
-    panel.includes("preferredDisplayMode === 'physical' ? 'nav' : 'physical'"),
-  'star map must expose a live physical/NAV comparison toggle'
+    panel.includes("preferredDisplayMode === 'physical'") &&
+    panel.includes("'stellar-3d'") &&
+    panel.includes("preferredDisplayMode === 'nav'"),
+  'star map must expose a live three-mode comparison toggle'
 );
 assert(
-  renderer.includes("export type StarMapDisplayMode = 'physical' | 'nav'") &&
+  renderer.includes("export type StarMapDisplayMode = 'physical' | 'nav' | 'stellar-3d'") &&
     renderer.includes('NavMapRenderer'),
   'star map must delegate NAV mode to a separate renderer'
 );

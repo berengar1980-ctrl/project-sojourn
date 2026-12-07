@@ -21,8 +21,10 @@ assert(
   'planet rendering and ship-ring projection must share exactly the same symbol radius'
 );
 assert(
-  camera.includes('const MAX_RELATIVE_ZOOM = 4.6;') &&
-    camera.includes('this.maximumZoom = fitZoom * MAX_RELATIVE_ZOOM;'),
+  camera.includes('const STANDARD_MAP_MAX_ZOOM = 4.6;') &&
+    camera.includes('this.maximumZoom = fitZoom * this.relativeZoomLimit;') &&
+    camera.includes('setCloseZoomEnabled') &&
+    scale.includes('closeZoomMultiplier'),
   'star-map zoom must stop before spacing changes outlive useful symbol growth'
 );
 assert(

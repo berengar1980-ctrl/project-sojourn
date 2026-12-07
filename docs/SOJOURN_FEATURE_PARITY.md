@@ -1,5 +1,16 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-07): Experimentelle 3D-Sternkarte (PR #454)
+
+**Keine Statusänderung** der 241 Voidbound-Feature-IDs. Die neue
+Ansicht nutzt dieselben Weltobjekte, Biome, Größen, Gefahrenregionen,
+Schiffs- und Navigationsdaten sowie dieselben Auswahl- und Kartenaktionen.
+Die beiden bisherigen Ansichten bleiben verfügbar. Kamera, GPU-Shader
+und grafische Caches sind flüchtige Präsentationszustände. Die
+Regressionen prüfen die Kartenparität, den erweiterten Zoom und die
+Auswahl überlappender Kontakte. Die visuelle Browserabnahme bleibt offen.
+
+
 ## Review-Log (2026-12-07): Materialbergung und Mehrfachauswahl (PR #449)
 
 **keine Statusänderung** der 241 Voidbound-Feature-IDs. Alle verfügbaren
@@ -2864,3 +2875,13 @@ Marktpreis nach zehn Prozent Abschlag mit dem Depotangebot und dem
 Reiseaufwand. Arbeitsgebietsranking berücksichtigt nahe Depots.
 Der Langzeitaudit protokolliert Entscheidungen und Zahlungssalden;
 die vollständige Langzeitabnahme steht aus.
+
+## Review-Log (2026-12-07): Vollständige Langzeit-Audit-Ausgabe (PR #448)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Die integrierte Wirtschaftssimulation lässt den Node-Prozess regulär
+auslaufen, damit auch große JSON-Berichte vollständig in der Pipeline
+ankommen. Der separate strategische Piraten-Wiederverkaufstest bleibt
+erhalten. Eine Regression prüft die vollständige Ausgabe eines
+512-KiB-Berichts. Keine Änderung der Spiellogik, Wirtschaftsbalance,
+Ressourcenbilanz oder Save-Daten.
