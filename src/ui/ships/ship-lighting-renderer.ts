@@ -12,6 +12,7 @@ interface LitShipDrawOptions {
   readonly offsetX: number;
   readonly offsetY: number;
   readonly directionalStrength?: number;
+  readonly hullDepth?: number;
 }
 
 function normalize(light: ShipLightVector): ShipLightVector {
@@ -65,8 +66,31 @@ export class ShipLightingRenderer {
     context.globalAlpha = 0.97;
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
+    this.drawHullDepth(context, options);
     context.filter = 'none';
     context.drawImage(this.canvas, options.offsetX, options.offsetY, options.width, options.height);
+    context.restore();
+  }
+
+  /** A thin silhouette extrusion, with the original sprite and hardpoint plane fixed. */
+  private drawHullDepth(context: CanvasRenderingContext2D, options: LitShipDrawOptions): void {
+    const depth = options.hullDepth ?? 0;
+    if (depth < 0.5) return;
+    const dx = Math.sin(options.angle) * depth;
+    const dy = Math.cos(options.angle) * depth;
+    const layers = Math.min(8, Math.ceil(depth));
+    context.save();
+    context.filter = 'brightness(0.42)';
+    for (let layer = layers; layer > 0; layer -= 1) {
+      const fraction = layer / layers;
+      context.drawImage(
+        this.canvas,
+        options.offsetX + dx * fraction,
+        options.offsetY + dy * fraction,
+        options.width,
+        options.height
+      );
+    }
     context.restore();
   }
 
