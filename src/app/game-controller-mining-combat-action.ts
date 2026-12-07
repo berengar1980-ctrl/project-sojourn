@@ -21,13 +21,11 @@ export function startPlayerMiningCombat(
   const local = state.localSpace?.getSnapshot();
   const locationId = local?.instance.sourceLocationId ?? '';
   const drone = stationedDroneTarget(locationId, context.economy.securityDrones.get(locationId), id);
-  const localTarget =
-    state.localNpcMining?.ships.find((entry) => entry.npcId === id) ??
-    context.economy.localPirates
-      .get(locationId)
-      ?.snapshot(context.economy.sectorNpcs.npcs)
-      .find((entry) => entry.npcId === id) ??
-    drone;
+  const miner = state.localNpcMining?.ships.find((entry) => entry.npcId === id);
+  const pirates = context.economy.localPirates.get(locationId);
+  const pirateContacts = pirates?.snapshot(context.economy.sectorNpcs.npcs);
+  const pirate = pirateContacts?.find((entry) => entry.npcId === id);
+  const localTarget = miner ?? pirate ?? drone;
   const target = patrolLocalActive(context) ? patrolCombatTarget(context, id) : localTarget;
   if (!local || !target) return;
   const targetVelocity = patrolCombatTarget(context, id)?.velocity ?? drone?.velocity;
