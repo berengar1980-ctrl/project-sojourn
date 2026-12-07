@@ -12,7 +12,8 @@ require.extensions['.ts'] = (module, filename) =>
     filename
   );
 
-const { projectSpaceOffset, transformSpacePlane } = require('../../src/ui/space/space-view-projection.ts');
+const projection = require('../../src/ui/space/space-view-projection.ts');
+const { projectSpaceOffset, transformSpacePlane } = projection;
 const { MapCamera } = require('../../src/ui/map/map-camera.ts');
 const { ProceduralSpaceBodyRenderer } = require('../../src/ui/space/procedural-space-body-renderer.ts');
 
@@ -41,11 +42,8 @@ for (const yaw of [0, 0.6, -2.2, Math.PI]) {
     const point = projectSpaceOffset(120, -80, 30, orientation);
     close(Math.hypot(point.x, point.y, point.depth), Math.hypot(120, -80, 30));
     let matrix;
-    transformSpacePlane(
-      { transform: (...values) => (matrix = values) },
-      { x: 120, y: 80 },
-      orientation
-    );
+    const context = { transform: (...values) => (matrix = values) };
+    transformSpacePlane(context, { x: 120, y: 80 }, orientation);
     close(matrix[0] * 120 + matrix[2] * -80 + matrix[4], 120 + offset.x);
     close(matrix[1] * 120 + matrix[3] * -80 + matrix[5], 80 + offset.y);
   }
