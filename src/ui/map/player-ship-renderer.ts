@@ -15,7 +15,7 @@ import {
 import { ShipLightingRenderer, type ShipLightVector } from '../ships/ship-lighting-renderer';
 import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { ScreenPoint } from './map-camera';
-import { starMapShipWidth } from './map-visual-scale';
+import { mapShipHullDepth, starMapShipWidth } from './map-visual-scale';
 
 function idleSeed(name: string): number {
   let hash = 2166136261;
@@ -54,7 +54,8 @@ export class PlayerShipRenderer {
     relativeZoom: number,
     timeSeconds: number,
     light: ShipLightVector,
-    projectHeading: (heading: number) => number = (heading) => heading
+    projectHeading: (heading: number) => number = (heading) => heading,
+    tilt = 0
   ): void {
     this.ensureImage(ship.spriteUrl);
 
@@ -74,6 +75,7 @@ export class PlayerShipRenderer {
       width,
       height: width / aspectRatio,
       angle,
+      hullDepth: mapShipHullDepth(width / aspectRatio, tilt),
     };
 
     const maneuverDemand: ManeuverDemand = {
@@ -117,6 +119,7 @@ export class PlayerShipRenderer {
         light,
         offsetX: offset.x,
         offsetY: offset.y,
+        hullDepth: geometry.hullDepth ?? 0,
       });
     } else {
       this.drawFallback(context, geometry.width, geometry.height);
