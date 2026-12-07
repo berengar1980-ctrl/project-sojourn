@@ -1,4 +1,7 @@
 import { workerAtAssignment } from './npc-worker-primitives';
+import { planMiningApproachRoute } from '../local-space/local-space-navigation';
+import { trafficRouteBodies } from '../navigation/field-traffic-obstacles';
+import { endTrafficLeg } from '../navigation/field-traffic-priority';
 export { cargoUsed, chooseEventChoice } from './npc-worker-primitives';
 import { stableHash as hashId } from '../../core/stable-hash';
 import { distance } from '../../core/field-geometry';
@@ -108,6 +111,7 @@ const ENTRY_MARGIN = 18;
 const EXIT_MARGIN = 90;
 
 export const NPC_MINING_SURFACE_DISTANCE = 48;
+export const MINING_APPROACH_CLEARANCE = NPC_MINING_SURFACE_DISTANCE - 2;
 
 export const FLIGHT_SPEED = 92;
 
@@ -164,6 +168,57 @@ export function chooseAsteroid(
     pool[0] ??
     null
   );
+}
+
+/** Shared work-route planner, with one optional rejected berth for recovery. */
+export function planMinerApproach(
+  ship: LocalNpcMinerState,
+  asteroid: LocalAsteroid,
+  options: NpcLocalMiningOptions,
+  avoidApproach?: WorldPoint
+): boolean {
+  const route = planMiningApproachRoute({
+    start: ship.position,
+    target: asteroid,
+    surfaceDistance: NPC_MINING_SURFACE_DISTANCE,
+    asteroids: [
+      ...options.getAsteroids(),
+      ...trafficRouteBodies(options.getTrafficObstacles?.(ship.npcId) ?? []),
+    ],
+    clearance: MINING_APPROACH_CLEARANCE,
+    width: options.width,
+    height: options.height,
+    ...(avoidApproach ? { avoidApproach } : {}),
+  });
+  const endpoint = route[route.length - 1];
+  if (!endpoint || route.length < 2) return false;
+  ship.routeState = { target: { ...endpoint }, points: route, index: 1 };
+  endTrafficLeg(ship);
+  return true;
+}
+
+/** Try a bounded set of stocked, unreserved targets, never a known blocked berth. */
+export function selectMinerWorkTarget(
+  ship: LocalNpcMinerState,
+  npc: SectorNpcState,
+  options: NpcLocalMiningOptions,
+  ships: readonly LocalNpcMinerState[],
+  rejectedId?: string
+): LocalAsteroid | null {
+  const occupied = new Set(
+    ships
+      .filter((candidate) => candidate.npcId !== ship.npcId && candidate.targetAsteroidId)
+      .map((candidate) => candidate.targetAsteroidId as string)
+  );
+  if (rejectedId) occupied.add(rejectedId);
+  const rocks = options.getAsteroids();
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const asteroid = chooseAsteroid(npc, rocks, occupied, options.dynamicRoster);
+    if (!asteroid) return null;
+    if (planMinerApproach(ship, asteroid, options)) return asteroid;
+    occupied.add(asteroid.id);
+  }
+  return null;
 }
 
 export function approachPoint(npcId: string, asteroid: LocalAsteroid): WorldPoint {

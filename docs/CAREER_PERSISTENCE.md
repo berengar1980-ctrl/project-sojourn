@@ -2419,3 +2419,14 @@ Karrieren verwenden dieselbe idempotente Registrierung; keine neue
 Save-Version. Hauptdrohne, Eskorte, Kampf und Ersatz nutzen die bisherigen
 NPC- und lokalen Feld-Checkpoint-Owner. Es wird keine neue Bewegungs-
 oder Kampfinstanz eingeführt.
+
+### Gemeinsame Feldnavigation – blockierte Ausweich- und Arbeitsziele
+
+Die vorhandenen TrafficProgress- und RouteState-Checkpoints bleiben die
+einzigen Autoritäten. Ein physisch blockierter Ausweichpunkt wird nach
+zwei Sekunden neu bewertet; die vorhandenen Warte- und Blockadezähler
+steuern den Wiederanlauf. Die bestehende Kollisionsphysik bleibt aktiv.
+Miner suchen nach acht Sekunden ohne Fortschritt bei geringer Geschwindigkeit
+einen anderen erreichbaren Arbeitspunkt mit dem gemeinsamen Routenplaner.
+Falls dieser fehlt, prüfen sie bis zu acht alternative Erzasteroiden und
+verlassen andernfalls das Feld regulär. Keine neuen Save-Felder oder IDs.

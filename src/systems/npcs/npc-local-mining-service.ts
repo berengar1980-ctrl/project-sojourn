@@ -5,9 +5,7 @@ import {
   workerMustExit,
   workerStepSeconds,
 } from './npc-worker-primitives';
-import { planMiningApproachRoute } from '../local-space/local-space-navigation';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
-import { trafficRouteBodies } from '../navigation/field-traffic-obstacles';
 import { moveFieldShip } from '../navigation/field-ship-routing';
 import { endTrafficLeg } from '../navigation/field-traffic-priority';
 import { workerGateAvailable } from './npc-local-field-arrivals';
@@ -35,8 +33,9 @@ import {
   type LocalNpcMinerState,
   eligibleMiner,
   FLIGHT_SPEED,
-  chooseAsteroid,
-  NPC_MINING_SURFACE_DISTANCE,
+  selectMinerWorkTarget,
+  planMinerApproach,
+  MINING_APPROACH_CLEARANCE,
   holdMinerWorkRange,
   minerReadyForWork,
   chooseEventChoice,
@@ -51,9 +50,6 @@ export type {
   NpcLocalMiningService,
   NpcLocalMiningOptions,
 } from './npc-mining-targets';
-// Cruise clearance includes a safety halo; working clearance must permit the
-// existing 48 m surface standoff without removing the solid target body.
-const MINING_APPROACH_CLEARANCE = NPC_MINING_SURFACE_DISTANCE - 2;
 
 interface MinerRuntime {
   readonly options: NpcLocalMiningOptions;
@@ -66,6 +62,7 @@ interface MinerRuntime {
 function beginExit(runtime: MinerRuntime, ship: LocalNpcMinerState): void {
   ship.phase = 'exiting';
   delete ship.routeState;
+  endTrafficLeg(ship);
   ship.targetAsteroidId = null;
   ship.laserActive = false;
   ship.scanProgress = 0;
@@ -130,19 +127,10 @@ function syncArrivals(runtime: MinerRuntime): void {
 function assignTarget(
   runtime: MinerRuntime,
   ship: LocalNpcMinerState,
-  npc: SectorNpcState
+  npc: SectorNpcState,
+  rejectedId?: string
 ): boolean {
-  const occupied = new Set(
-    runtime.ships
-      .filter((candidate) => candidate.npcId !== ship.npcId && candidate.targetAsteroidId)
-      .map((candidate) => candidate.targetAsteroidId as string)
-  );
-  const asteroid = chooseAsteroid(
-    npc,
-    runtime.options.getAsteroids(),
-    occupied,
-    runtime.options.dynamicRoster
-  );
+  const asteroid = selectMinerWorkTarget(ship, npc, runtime.options, runtime.ships, rejectedId);
   if (!asteroid) {
     beginExit(runtime, ship);
     return false;
@@ -151,24 +139,6 @@ function assignTarget(
   ship.phase = 'approaching';
   ship.laserActive = false;
   ship.scanProgress = 0;
-  // Pick an actually reachable approach position, not an arbitrary fixed angle
-  // that can be trapped behind solid asteroids.
-  const route = planMiningApproachRoute({
-    start: ship.position,
-    target: asteroid,
-    surfaceDistance: NPC_MINING_SURFACE_DISTANCE,
-    asteroids: [
-      ...runtime.options.getAsteroids(),
-      ...trafficRouteBodies(runtime.options.getTrafficObstacles?.(npc.id) ?? []),
-    ],
-    clearance: MINING_APPROACH_CLEARANCE,
-    width: runtime.options.width,
-    height: runtime.options.height,
-  });
-  const endpoint = route[route.length - 1];
-  if (endpoint && route.length >= 2)
-    ship.routeState = { target: { ...endpoint }, points: route, index: 1 };
-  else delete ship.routeState;
   return true;
 }
 
@@ -255,6 +225,13 @@ function advanceApproaching(
     .find((candidate) => candidate.id === ship.targetAsteroidId);
   if (!asteroid || !asteroid.deposits.some((deposit) => deposit.oreRemaining > 0)) {
     assignTarget(runtime, ship, npc);
+    return;
+  }
+  if ((ship.trafficProgress?.waiting ?? 0) >= 8 && ship.speed < 5) {
+    const rejected = miningApproachPoint(ship, asteroid);
+    if (!planMinerApproach(ship, asteroid, runtime.options, rejected)) {
+      assignTarget(runtime, ship, npc, asteroid.id);
+    }
     return;
   }
   const point = miningApproachPoint(ship, asteroid);

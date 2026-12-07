@@ -93,6 +93,24 @@ function relativeMotionClear(
   return pointToSegmentDistanceSquared(origin, start, end) >= radius * radius;
 }
 
+/** The safety halo is not a physical wall. Allow an outward first acceleration
+ * step while retaining the swept contact check against the actual solid body. */
+function solidClearanceRecovery(
+  start: WorldPoint,
+  displacement: WorldPoint,
+  velocity: WorldPoint,
+  seconds: number,
+  obstacle: FieldRouteObstacle,
+  radius: number
+): boolean {
+  return (
+    !obstacle.intent &&
+    start.x * start.x + start.y * start.y < radius * radius &&
+    start.x * displacement.x + start.y * displacement.y >= 0 &&
+    relativeMotionClear(start, displacement, velocity, seconds, obstacle.radius)
+  );
+}
+
 function trafficContactAllowsStep(
   from: WorldPoint,
   to: WorldPoint,
@@ -112,6 +130,8 @@ function trafficContactAllowsStep(
     Math.hypot(displacement.x, displacement.y) * (horizon / seconds) +
     Math.hypot(velocity.x, velocity.y) * horizon;
   if (!contactCandidate(start.x, start.y, reach)) return true;
+  if (solidClearanceRecovery(start, displacement, velocity, seconds, obstacle, radius))
+    return true;
   if (!relativeMotionClear(start, displacement, velocity, seconds, radius)) return false;
   if (!yieldRequired || (velocity.x === 0 && velocity.y === 0)) return true;
   const projected = {

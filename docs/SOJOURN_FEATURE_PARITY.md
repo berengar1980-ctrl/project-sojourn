@@ -2808,3 +2808,14 @@ Jedes der drei Depots erhält genau zwei vorhandene GC-87-Drohnen
 Kampferkennung und Ersatz folgen der vorhandenen Feldsicherheit.
 Andere Gebiete behalten ihre bisherige gefahrengesteuerte Drohnenzahl.
 Die gemeinsame Navigation bleibt unverändert.
+
+## Review-Log (2026-12-07): Feldnavigation Stillstand
+
+Die gemeinsame Verkehrsprüfung ermöglicht eine kontrollierte Auswärts-
+bewegung aus einem bereits unterschrittenen Sicherheitsabstand, weiterhin
+mit physischer Kontaktprüfung. Dauerhaft blockierte Ausweichpunkte werden
+verworfen. Miner verwenden die vorhandene Arbeitsanflugplanung erneut und
+wechseln bei Bedarf den Erzasteroiden. Kein Teleport, keine neue Flugengine,
+keine Änderung an Preisen, Depots, Waffen oder Ressourcenregeneration.
+Regressionen decken die beobachtete Audit-Geometrie und blockierte Arbeits-
+punkte ab; erneute Langzeitabnahme ausstehend.

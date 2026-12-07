@@ -216,3 +216,58 @@ assert.equal(resumedDeparture, 1);
 assert.equal(restoredLoaded.ships.length, 0);
 assert.equal(loadedMiner.cargo.ferrite, 20);
 console.log('PASS full miner reentry completes physical departure without new extraction');
+
+// The former work point has become blocked by a barren neighboring asteroid.
+const recoveryNpc = {
+  ...miner,
+  id: 'miner-recovery',
+  cargo: {},
+  autonomy: { ...miner.autonomy, phase: 'working' },
+};
+const oreRock = structuredClone(asteroid);
+oreRock.position = { x: 500, y: 400 };
+oreRock.deposits[0].oreRemaining = 100;
+const blocker = {
+  ...structuredClone(oreRock),
+  id: 'empty-blocker',
+  position: { x: 583, y: 400 },
+  deposits: [],
+};
+const recoveryService = localMining.createNpcLocalMiningService({
+  locationId: 'test-field',
+  width: 1000,
+  height: 800,
+  miners: [recoveryNpc],
+  getAsteroids: () => [oreRock, blocker],
+  mine: () => 0,
+  depart: () => true,
+});
+const recovering = recoveryService.ships[0];
+recovering.position = { x: 250, y: 400 };
+recovering.velocity = { x: 0, y: 0 };
+recovering.phase = 'approaching';
+recovering.targetAsteroidId = oreRock.id;
+recovering.routeState = {
+  target: { ...blocker.position },
+  points: [recovering.position, blocker.position],
+  index: 1,
+};
+recovering.trafficProgress = {
+  id: recoveryNpc.id,
+  priority: 1,
+  fixed: false,
+  waiting: 9,
+  sampleSeconds: 0,
+  sampleDistance: 333,
+  escapeBlockedSeconds: 0,
+};
+recoveryService.tick(0.0625);
+assert.equal(recovering.targetAsteroidId, oreRock.id);
+assert(recovering.routeState, 'recovery must plan a reachable alternative berth');
+assert(
+  Math.hypot(
+    recovering.routeState.target.x - blocker.position.x,
+    recovering.routeState.target.y - blocker.position.y
+  ) >= blocker.radius + 46,
+  'the alternate berth clears the empty neighboring asteroid'
+);
