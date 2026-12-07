@@ -128,11 +128,7 @@ export class MapCamera {
     return Math.atan2(Math.sin(angle) * Math.cos(this.tilt), Math.cos(angle));
   }
 
-  traceWorldCircle(
-    context: CanvasRenderingContext2D,
-    center: ScreenPoint,
-    radius: number
-  ): void {
+  traceWorldCircle(context: CanvasRenderingContext2D, center: ScreenPoint, radius: number): void {
     const screenRadius = this.scale(radius);
     if (this.tilt === 0) {
       context.arc(center.x, center.y, screenRadius, 0, Math.PI * 2);
