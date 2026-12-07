@@ -1,4 +1,7 @@
-import type { StarMapLocationView, StarMapViewModel } from '../../features/star-map/star-map-view-model';
+import type {
+  StarMapLocationView,
+  StarMapViewModel,
+} from '../../features/star-map/star-map-view-model';
 import type { MapCamera, ScreenPoint } from './map-camera';
 
 export function drawPhysicalStar(
@@ -84,9 +87,7 @@ function drawChildOrbits(
   const drawn = new Set<string>();
   for (const location of model.locations) {
     if (!location.parentLocationId || location.orbitRadius == null) continue;
-    const parent = model.locations.find(
-      (candidate) => candidate.id === location.parentLocationId
-    );
+    const parent = model.locations.find((candidate) => candidate.id === location.parentLocationId);
     if (!parent) continue;
     const key = location.parentLocationId + ':' + location.orbitRadius;
     if (drawn.has(key)) continue;
@@ -144,8 +145,7 @@ export function drawLocationLabel(
   const width = context.measureText(location.name).width;
   const horizontalPadding = 6;
   const height = 17;
-  context.fillStyle =
-    displayMode === 'nav' ? 'rgba(3, 16, 12, .78)' : 'rgba(4, 11, 16, .78)';
+  context.fillStyle = displayMode === 'nav' ? 'rgba(3, 16, 12, .78)' : 'rgba(4, 11, 16, .78)';
   context.strokeStyle =
     location.isSelected || location.isCurrent
       ? 'rgba(140, 211, 229, .48)'
