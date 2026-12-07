@@ -6,6 +6,7 @@ export interface ShipScreenGeometry {
   readonly width: number;
   readonly height: number;
   readonly angle: number;
+  readonly hullDepth?: number;
 }
 
 export interface ShieldScreenGeometry {
