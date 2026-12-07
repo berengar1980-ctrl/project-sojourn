@@ -1,14 +1,13 @@
 import type { PlanetRingStyle, WorldPoint } from '../../core/world-types';
 import { mapBackgroundSeed } from './map-visual-scale';
 
-export interface RingOrientation {
-  readonly yaw: number;
-  readonly tilt: number;
-}
+import {
+  projectSpaceOffset,
+  type ProjectedSpacePoint,
+  type SpaceViewOrientation,
+} from '../space/space-view-projection';
 
-interface RingPoint extends WorldPoint {
-  readonly depth: number;
-}
+export type RingOrientation = SpaceViewOrientation;
 
 /** Project the same ring plane into the tilted map, retaining its major radius. */
 export function projectPlanetRing(
@@ -16,18 +15,11 @@ export function projectPlanetRing(
   radius: number,
   ratio: number,
   orientation: RingOrientation
-): RingPoint {
+): ProjectedSpacePoint {
   const x = Math.cos(angle) * radius;
   const y = Math.sin(angle) * radius * ratio;
   const z = Math.sin(angle) * radius * Math.sqrt(1 - ratio * ratio);
-  const a = orientation.yaw - 0.22;
-  const rotatedX = x * Math.cos(a) - y * Math.sin(a);
-  const rotatedY = x * Math.sin(a) + y * Math.cos(a);
-  return {
-    x: rotatedX,
-    y: rotatedY * Math.cos(orientation.tilt) - z * Math.sin(orientation.tilt),
-    depth: rotatedY * Math.sin(orientation.tilt) + z * Math.cos(orientation.tilt),
-  };
+  return projectSpaceOffset(x, y, z, { yaw: orientation.yaw - 0.22, tilt: orientation.tilt });
 }
 
 function traceProjectedRing(

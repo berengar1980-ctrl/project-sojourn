@@ -4,6 +4,8 @@ import {
   type StationLayout,
   type StationModuleLayout,
 } from './station-layout-generator';
+import type { SpaceViewOrientation } from './space-view-projection';
+import { drawProjectedStationSprite } from './projected-station-sprite';
 
 export type StationDetailLevel = 'map' | 'dock';
 
@@ -14,6 +16,7 @@ interface StationDrawOptions {
   readonly radius: number;
   readonly detailLevel: StationDetailLevel;
   readonly light?: WorldPoint;
+  readonly orientation?: SpaceViewOrientation;
 }
 
 function normalize(point: WorldPoint): WorldPoint {
@@ -70,16 +73,25 @@ export class ProceduralStationRenderer {
     this.applyDirectionalLight(options.radius, layout.rotation, options.light);
     sprite.restore();
 
+    this.drawStationSprite(options, extent);
+  }
+
+  private drawStationSprite(options: StationDrawOptions, extent: number): void {
     this.context.save();
     this.context.imageSmoothingEnabled = true;
     this.context.imageSmoothingQuality = 'high';
-    this.context.drawImage(
-      this.spriteCanvas,
-      options.point.x - extent / 2,
-      options.point.y - extent / 2,
-      extent,
-      extent
-    );
+    if (options.orientation && options.detailLevel === 'map') {
+      const { point, radius, orientation } = options;
+      drawProjectedStationSprite(this.context, this.spriteCanvas, point, radius, extent, orientation);
+    } else {
+      this.context.drawImage(
+        this.spriteCanvas,
+        options.point.x - extent / 2,
+        options.point.y - extent / 2,
+        extent,
+        extent
+      );
+    }
     this.context.restore();
   }
 

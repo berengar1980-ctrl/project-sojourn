@@ -2476,3 +2476,11 @@ Navigationsaktionen wie in den 2D-Modi. Keine neue Save-Version, keine
 zusätzliche Simulationsautorität und keine Änderung an Checkpoint-Ownern.
 Die Kamera- und Weltparitätstests prüfen die gemeinsame Projektion und
 alle vorhandenen Himmelskörper.
+
+### 3D-Sternkarte – räumliche Kartenobjekte
+
+Die räumliche Projektion von Stationen, Depotmarkern, Ringen, Asteroiden
+und Wrackmarkern verwendet ausschließlich bestehende Objekt-IDs, Radien,
+Layouts und Seeds. Die zusätzlichen Höhenwerte und Sprite-Schichten sind
+rein visuell; sie ändern keine Weltkoordinaten, Anflugpunkte, lokalen
+Feldzustände, Kollisionskörper oder Checkpoints. Keine neuen Save-Felder.

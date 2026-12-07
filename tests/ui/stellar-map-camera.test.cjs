@@ -1,18 +1,12 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
-const ts = require('typescript');
+const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
-const source = fs.readFileSync(path.join(__dirname, '../../src/ui/map/map-camera.ts'), 'utf8');
-const compiled = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-}).outputText;
-const sandbox = { exports: {} };
-vm.runInNewContext(compiled, sandbox);
-const { MapCamera, STANDARD_MAP_MAX_ZOOM, STELLAR_MAP_MAX_ZOOM } = sandbox.exports;
+const root = path.resolve(__dirname, '../..');
+const { MapCamera, STANDARD_MAP_MAX_ZOOM, STELLAR_MAP_MAX_ZOOM } =
+  loadStandaloneTypeScriptModule(root, 'src/ui/map/map-camera.ts');
 
 const width = 1280;
 const height = 800;

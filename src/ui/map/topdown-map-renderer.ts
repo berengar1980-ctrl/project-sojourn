@@ -378,17 +378,18 @@ export class StarMapRenderer {
     const radius = mapLocationVisualRadius(location, this.camera.getRelativeZoom());
     const starPoint = this.camera.worldToScreen(this.model.star.position, width, height);
     const light = { x: starPoint.x - point.x, y: starPoint.y - point.y };
+    const orientation = this.is3dMode() ? this.camera.getOrientation() : undefined;
     if (isLogisticsDepotId(location.id)) {
       drawLogisticsDepotMarker(
         this.context,
         point,
         radius,
         this.displayMode === 'nav',
-        this.is3dMode() ? this.camera.getOrientation() : undefined
+        orientation
       );
     } else if (this.displayMode === 'nav') this.navRenderer.drawLocation(location, point, radius);
     else if (location.kind === 'asteroid-field') {
-      this.spaceBodies.drawAsteroidField(location.id, point.x, point.y, radius, light);
+      this.spaceBodies.drawAsteroidField(location.id, point.x, point.y, radius, light, orientation);
     } else if (location.kind === 'station') {
       this.stations.draw({
         id: location.id,
@@ -396,10 +397,17 @@ export class StarMapRenderer {
         point,
         radius,
         detailLevel: 'map',
-        light,
+        light: orientation
+          ? {
+              x: this.model.star.position.x - location.position.x,
+              y: this.model.star.position.y - location.position.y,
+            }
+          : light,
+        ...(orientation ? { orientation } : {}),
       });
-    } else if (location.kind === 'wreck') drawStarMapWreckMarker(this.context, point, radius);
-    else this.drawPlanet(location, point, radius, light, width, height);
+    } else if (location.kind === 'wreck') {
+      drawStarMapWreckMarker(this.context, point, radius, orientation);
+    } else this.drawPlanet(location, point, radius, light, width, height);
     drawSectorEventMarker(this.context, location.id, point, radius, this.model.worldEvents);
     const cargoRating = this.cargoOverlay.get(location.id);
     if (cargoRating) drawCargoMarketMarker(this.context, point, radius, cargoRating);

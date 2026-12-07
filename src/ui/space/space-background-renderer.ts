@@ -1,4 +1,5 @@
 import type { WorldPoint } from '../../core/world-types';
+import { projectSpaceOffset, type SpaceViewOrientation } from './space-view-projection';
 
 interface BackgroundStar {
   readonly x: number;
@@ -31,7 +32,7 @@ export interface SpaceBackgroundView {
   readonly cameraCenter: WorldPoint;
   readonly cameraZoom: number;
   readonly timeSeconds: number;
-  readonly orientation?: { readonly yaw: number; readonly tilt: number };
+  readonly orientation?: SpaceViewOrientation;
 }
 
 function createRandom(seed: number): () => number {
@@ -55,10 +56,7 @@ function parallaxOffset(view: SpaceBackgroundView, factor: number): WorldPoint {
   const x = -view.cameraCenter.x * view.cameraZoom * factor;
   const y = -view.cameraCenter.y * view.cameraZoom * factor;
   if (!view.orientation) return { x, y };
-  const { yaw, tilt } = view.orientation;
-  const c = Math.cos(yaw);
-  const s = Math.sin(yaw);
-  return { x: x * c - y * s, y: (x * s + y * c) * Math.cos(tilt) };
+  return projectSpaceOffset(x, y, 0, view.orientation);
 }
 
 export class SpaceBackgroundRenderer {
