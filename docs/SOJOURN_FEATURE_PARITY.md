@@ -10,7 +10,6 @@ und grafische Caches sind flüchtige Präsentationszustände. Die
 Regressionen prüfen die Kartenparität, den erweiterten Zoom und die
 Auswahl überlappender Kontakte. Die visuelle Browserabnahme bleibt offen.
 
-
 ## Review-Log (2026-12-07): Materialbergung und Mehrfachauswahl (PR #449)
 
 **keine Statusänderung** der 241 Voidbound-Feature-IDs. Alle verfügbaren
