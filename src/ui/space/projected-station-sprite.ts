@@ -11,7 +11,8 @@ export function drawProjectedStationSprite(
   point: WorldPoint,
   radius: number,
   extent: number,
-  orientation: SpaceViewOrientation
+  orientation: SpaceViewOrientation,
+  maxLayers = 12
 ): void {
   const thickness = radius * 0.18;
   const drawLayer = (height: number): void => {
@@ -23,7 +24,8 @@ export function drawProjectedStationSprite(
   };
   context.save();
   context.filter = 'brightness(0.48)';
-  const layers = Math.max(1, Math.min(12, Math.ceil(thickness * Math.sin(orientation.tilt))));
+  const thicknessOnScreen = thickness * Math.sin(orientation.tilt);
+  const layers = Math.max(1, Math.min(maxLayers, Math.ceil(thicknessOnScreen)));
   for (let layer = 0; layer < layers; layer += 1) {
     drawLayer(thickness * (layer / layers - 0.5));
   }

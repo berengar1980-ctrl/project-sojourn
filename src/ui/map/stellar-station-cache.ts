@@ -25,7 +25,7 @@ export class StellarStationCache {
   private readonly scratch = document.createElement('canvas');
   private renderer: ProceduralStationRenderer | null = null;
 
-  draw(target: CanvasRenderingContext2D, options: StationCacheOptions): boolean {
+  draw(target: CanvasRenderingContext2D, options: StationCacheOptions, maxLayers = 12): boolean {
     const extent = options.radius * 2.35;
     const pixels = Math.max(8, Math.ceil(extent * 2));
     const length = Math.hypot(options.light.x, options.light.y) || 1;
@@ -56,7 +56,8 @@ export class StellarStationCache {
       options.point,
       options.radius,
       extent,
-      options.orientation
+      options.orientation,
+      maxLayers
     );
     target.restore();
     return true;

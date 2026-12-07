@@ -312,6 +312,7 @@ export class StarMapRenderer {
         )
         .map((hit) => ({ ...hit, kind: 'npc' as const }))
     );
+    this.stellar?.countVisibleShips(npcHits, width, height);
     this.hitAreas = [...npcHits, ...locationHits];
     this.drawPlayerShip(width, height, playerPoint);
   }

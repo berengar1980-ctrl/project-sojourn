@@ -5,6 +5,7 @@ interface FrameStatistics {
   readonly rendered: number;
   readonly copies: number;
   readonly locations: number;
+  readonly ships: number;
   readonly gpuMs: number | null;
 }
 
@@ -24,7 +25,7 @@ export class StellarFrameLoop {
     this.attachPanel(canvas);
     const tick = (now: number): void => {
       if (!this.running) return;
-      const minimumInterval = this.budget.animationMultiplier > 1 ? 31 : 15;
+      const minimumInterval = [15, 31, 48][this.budget.animationMultiplier - 1] ?? 15;
       if (!this.lastFrame || now - this.lastFrame >= minimumInterval) {
         this.lastFrame = now;
         const start = performance.now();
@@ -77,7 +78,8 @@ export class StellarFrameLoop {
     this.readout.textContent =
       `${this.budget.framesPerSecond.toFixed(0)} FPS · CPU ${this.budget.frameMs.toFixed(1)} ms\n` +
       `GPU letzte Charge: ${gpu} · Auflösung ${this.budget.resolutionScale.toFixed(2)}×\n` +
-      `Objekte ${stats.locations} · Himmelskörper ${stats.visible} · neu ${stats.rendered}\n` +
+      `Kartenorte ${stats.locations} · NPCs sichtbar ${stats.ships}\n` +
+      `Himmelskörper ${stats.visible} · neu ${stats.rendered}\n` +
       `Atlas-Transfers ${stats.copies}`;
   }
 

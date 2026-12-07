@@ -52,6 +52,10 @@ export class StellarRenderBudget {
     return this.quality === 'full' ? 1 : this.level + 1;
   }
 
+  get stationLayers(): number {
+    return this.quality === 'full' ? 12 : [12, 8, 4][this.level] ?? 12;
+  }
+
   get frameMs(): number {
     return this.average;
   }

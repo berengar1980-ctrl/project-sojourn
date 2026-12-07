@@ -107,6 +107,7 @@ export class Stellar3dRenderer {
   private copies = 0;
   private visible = 0;
   private locations = 0;
+  private ships = 0;
 
   static create(): Stellar3dRenderer | null {
     try {
@@ -156,6 +157,7 @@ export class Stellar3dRenderer {
       rendered: this.rendered,
       copies: this.copies,
       locations: this.locations,
+      ships: this.ships,
       gpuMs: this.gpuTimer.milliseconds,
     };
   }
@@ -168,6 +170,17 @@ export class Stellar3dRenderer {
     this.locations += 1;
   }
 
+  countVisibleShips(
+    contacts: readonly { x: number; y: number; radius: number }[],
+    width: number,
+    height: number
+  ): void {
+    this.ships = contacts.filter(
+      ({ x, y, radius }) =>
+        x + radius >= 0 && y + radius >= 0 && x - radius <= width && y - radius <= height
+    ).length;
+  }
+
   drawBackground(
     target: CanvasRenderingContext2D,
     view: SpaceBackgroundView,
@@ -177,7 +190,7 @@ export class Stellar3dRenderer {
   }
 
   drawStation(target: CanvasRenderingContext2D, options: StationCacheOptions): boolean {
-    return this.stations.draw(target, options);
+    return this.stations.draw(target, options, this.budget.stationLayers);
   }
 
   prepare(bodies: readonly BodyDrawOptions[]): void {
@@ -236,8 +249,8 @@ export class Stellar3dRenderer {
     const length = Math.hypot(light.x, light.y) || 1;
     const lightX = light.x / length;
     const lightY = light.y / length;
-    const animationStep =
-      (biome === 'star' ? 0.05 : Math.ceil(half * 3) < 64 ? 0.5 : 0.125) * this.budget.animationMultiplier;
+    const baseStep = biome === 'star' ? 0.05 : Math.ceil(half * 3) < 64 ? 0.5 : 0.125;
+    const animationStep = baseStep * this.budget.animationMultiplier;
     const phase = (mapBackgroundSeed(id) % 1000) / 1000;
     const tick = Math.floor(time / animationStep + phase);
     const sampleTime = (tick - phase) * animationStep;
@@ -273,7 +286,8 @@ export class Stellar3dRenderer {
       }
       // One WebGL-to-Canvas transfer per atlas page, not one per planet.
       staging.clearRect(0, 0, width, height);
-      staging.drawImage(this.canvas, 0, this.atlasExtent - height, width, height, 0, 0, width, height);
+      const sourceY = this.atlasExtent - height;
+      staging.drawImage(this.canvas, 0, sourceY, width, height, 0, 0, width, height);
       this.copies += 1;
       for (const [offset, tile] of page.entries()) {
         this.cacheTile(batch[offset]!, tile, height);
