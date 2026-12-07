@@ -131,9 +131,11 @@ assert.equal(pools.ore.physicalStocks[source], 20);
 assert(worker.credits > 3000000);
 const lease = logistics.exportState().leases.find((entry) => entry.depotId === alpha);
 const freighter = freighters.find((entry) => entry.id === lease.npcId);
+const purchaseCost = pools.ore.depotCostBasis[source];
 freighter.locationId = alpha;
 visit(freighter);
 assert.equal(freighter.cargo.ore, 20);
+assert.equal(freighter.credits, 3000000 - purchaseCost);
 assert.equal(pools.ore.physicalStocks[source], 0);
 assert.equal(
   logistics.exportState().leases.find((entry) => entry.npcId === freighter.id).remaining,

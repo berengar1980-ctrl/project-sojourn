@@ -14,9 +14,11 @@ import {
   type DepotDeliveryLot,
 } from './logistics-depot-transactions';
 import type { NpcTravelQuoteFn } from './npc-operating-decisions';
+import type { WorkerDepotDecision } from './npc-depot-logistics-types';
 
 interface WorkerDepotOptions extends Omit<DepotPricingOptions, 'depotId'> {
   readonly positions: Readonly<Record<string, EconomyPoint>>;
+  readonly onDecision?: (decision: WorkerDepotDecision) => void;
 }
 
 function distance(options: WorkerDepotOptions, a: string, b: string): number {
@@ -41,10 +43,11 @@ function routeScore(
   const travel = id === npc.locationId ? undefined : quoteTravel?.(npc, id, npc.credits);
   if (id !== npc.locationId && quoteTravel && !travel) return 0;
   const length = travel?.distance ?? distance(options, npc.locationId, id);
-  return (
-    Math.max(0, payout - (travel?.fuelExpense ?? 0)) /
-    (600 + length + returnDistance(npc, options, id))
-  );
+  const returning = returnDistance(npc, options, id);
+  const fallbackRate = 'fuelUse' in npc ? Math.max(0.1, Number(npc.fuelUse)) * 0.25 : 0.25;
+  const fuelRate = travel && length > 0 ? travel.fuelExpense / length : fallbackRate;
+  const expense = (travel?.fuelExpense ?? length * fuelRate) + returning * fuelRate;
+  return Math.max(0, payout - expense) / (600 + length + returning);
 }
 
 function directSaleScore(
@@ -82,7 +85,6 @@ function unload(
     )
       return false;
   }
-  if (!options.wallet?.debit(options.depotId, payout)) return false;
   for (const lot of lots) {
     const remaining = quantity(npc.cargo[lot.resourceId] ?? 0) - lot.quantity;
     if (remaining > 0) npc.cargo[lot.resourceId] = remaining;
@@ -92,6 +94,26 @@ function unload(
   npc.credits += payout;
   beginNpcAutonomyPhase(npc, 'resting');
   return true;
+}
+
+function bestDepotDelivery(
+  npc: NpcEconomyState,
+  options: WorkerDepotOptions,
+  quoteTravel?: NpcTravelQuoteFn
+) {
+  let best:
+    | { pricing: DepotPricingOptions; lots: DepotDeliveryLot[]; payout: number; score: number }
+    | undefined;
+  for (const depotId of LOGISTICS_DEPOT_IDS) {
+    if (npc.locationId === depotId && npc.autonomy?.depotVisit === 'complete') continue;
+    const pricing = { ...options, depotId };
+    const lots = planDepotDelivery(pricing, (id) => quantity(npc.cargo[id] ?? 0));
+    const payout = lots.reduce((sum, lot) => sum + lot.payout, 0);
+    if (!payout) continue;
+    const score = routeScore(npc, options, depotId, payout, quoteTravel);
+    if (!best || score > best.score) best = { pricing, lots, payout, score };
+  }
+  return best;
 }
 
 export function chooseWorkerDepotDelivery(
@@ -110,19 +132,15 @@ export function chooseWorkerDepotDelivery(
   )
     return false;
   const direct = directSaleScore(npc, options, day, quoteTravel);
-  let best:
-    | { pricing: DepotPricingOptions; lots: DepotDeliveryLot[]; payout: number; score: number }
-    | undefined;
-  for (const depotId of LOGISTICS_DEPOT_IDS) {
-    if (npc.locationId === depotId && npc.autonomy?.depotVisit === 'complete') continue;
-    const pricing = { ...options, depotId };
-    const lots = planDepotDelivery(pricing, (id) => quantity(npc.cargo[id] ?? 0));
-    const payout = lots.reduce((sum, lot) => sum + lot.payout, 0);
-    if (!payout) continue;
-    const score = routeScore(npc, options, depotId, payout, quoteTravel);
-    if (score > direct && (!best || score > best.score)) best = { pricing, lots, payout, score };
-  }
-  if (!best) return false;
+  const best = bestDepotDelivery(npc, options, quoteTravel);
+  const depotScore = best?.score ?? 0;
+  options.onDecision?.({
+    role: npc.role,
+    marketScore: direct,
+    depotScore,
+    outcome: depotScore > direct ? 'depot' : direct > 0 ? 'market' : 'no-viable-depot',
+  });
+  if (!best || depotScore <= direct) return false;
   if (npc.locationId === best.pricing.depotId && isLogisticsDepotId(npc.locationId)) {
     return unload(npc, best.pricing, best.lots, best.payout);
   }

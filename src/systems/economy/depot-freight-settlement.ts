@@ -1,10 +1,9 @@
 import { quantity } from './npc-cargo';
 import type { NpcDepotCheckpoint } from './npc-depot-logistics-types';
 
-/** Settles only actually sold consignment tons, ahead of any ordinary cargo of the same kind. */
+/** Awards the sale bonus; only legacy unpaid cargo needs a deferred payment. */
 export function settleDepotFreight(
   state: NpcDepotCheckpoint,
-  cash: Record<string, number>,
   holderId: string,
   holder: { credits: number },
   resourceId: string,
@@ -22,7 +21,6 @@ export function settleDepotFreight(
   const payment = Math.min(quantity(holder.credits), cost);
   holder.credits -= payment;
   state.repaid[lease.depotId] = (state.repaid[lease.depotId] ?? 0) + payment;
-  cash[lease.depotId] = (cash[lease.depotId] ?? 0) + payment;
   lot.cost -= cost;
   lot.quantity -= sold;
   if (!lot.quantity) delete lease.lots[resourceId];

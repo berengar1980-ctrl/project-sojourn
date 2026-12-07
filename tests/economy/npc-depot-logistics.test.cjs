@@ -51,8 +51,8 @@ for (let i = 0; i < 3; i++) {
   assert.equal(npc.cargo.ore, 20);
   assert.equal(service.exportState().leases.find((l) => l.npcId === npc.id).remaining, 2 - i);
   assert.equal(pools.ore.physicalStocks[source], 40 - i * 20);
-  assert.equal(npc.credits, 1000 + i * 100);
-  // Actual sale at the existing market adds 200; settlement repays the original 100.
+  assert.equal(npc.credits, 900 + i * 100);
+  // Actual sale adds 200; acquisition cost was already paid at pickup.
   delete npc.cargo.ore;
   npc.credits += 200;
   service.settle(npc, 'ore', 20);
@@ -83,7 +83,7 @@ assert.throws(() =>
     leases: [...rotated.leases, rotated.leases[0]],
   })
 );
-console.log('PASS depot concessions, rotation, free pickup and deferred settlement');
+console.log('PASS depot concessions, rotation and prepaid pickup');
 
 const { depotSlotTargets } = loadStandaloneTypeScriptModule(
   root,
@@ -136,21 +136,19 @@ const workerService = createNpcDepotLogistics(
   workerMarket,
   workerPositions
 );
-const startingCash = workerService.funds(alpha);
 assert(workerService.deliverWorker(worker, 0));
 const paid = worker.credits - 100;
 assert(paid > 0);
-assert.equal(workerService.funds(alpha), startingCash - paid);
 assert.equal(workerPools.ore.physicalStocks[alphaSource], 20);
 assert.equal(workerPools.ore.depotCostBasis[alphaSource], paid);
 assert.equal(worker.cargo.ore, undefined);
 assert.equal(workerService.deliverWorker(worker, 0), false);
-assert.equal(workerService.debit(alpha, startingCash), false);
+assert.equal(workerService.exportState().cash, undefined);
 worker.cargo.ore = 20;
 workerPositions.market = { x: 0, y: 1 };
 assert.equal(workerService.deliverWorker(worker, 0), false);
 assert.equal(worker.cargo.ore, 20);
-console.log('PASS adaptive concession ceiling, hysteresis, funded NPC delivery and self-sale');
+console.log('PASS adaptive concession ceiling, hysteresis, unlimited NPC delivery and self-sale');
 
 const travelFleet = Array.from({ length: 11 }, (_, i) => ({
   id: 'travel-' + i,

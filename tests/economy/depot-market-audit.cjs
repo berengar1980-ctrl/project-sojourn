@@ -19,7 +19,6 @@ function readDepot(physical, state, id) {
   return {
     stock: total(stock),
     stockCost: total(basis),
-    cash: state.cash[id],
     repaid: state.repaid[id] ?? 0,
     inTransit: total(lots.map((lot) => lot.quantity)),
     outstandingCost: total(lots.map((lot) => lot.cost)),
@@ -36,19 +35,18 @@ function observeTransactions(logistics, depots, deliveriesByRole, pickupsByShip,
       if (!row) return original(npc, ...args);
       const before = cargoUnits(npc);
       const credits = npc.credits;
-      const funds = logistics.funds(npc.locationId);
       const result = original(npc, ...args);
       const change = cargoUnits(npc) - before;
       if (change < 0) {
         const paid = npc.credits - credits;
-        assert.equal(funds - logistics.funds(npc.locationId), paid, 'delivery cash must reconcile');
         assert(paid > 0);
         row.delivered -= change;
         row.deliveries++;
         row.paid += paid;
         counter(deliveriesByRole, npc.job ?? npc.role, -change);
       } else if (change > 0) {
-        assert.equal(npc.credits, credits, 'pickup cannot charge in advance');
+        assert(npc.credits <= credits, 'pickup must charge in advance');
+        row.pickupPayments += credits - npc.credits;
         row.collected += change;
         row.pickups++;
         counter(pickupsByShip, npc.id, change);
@@ -62,14 +60,12 @@ function observeTransactions(logistics, depots, deliveriesByRole, pickupsByShip,
     const lot = lease?.lots[resourceId];
     if (!lot) return settle(npc, resourceId, moved, gross);
     const row = depots[lease.depotId];
-    const funds = logistics.funds(lease.depotId);
     const credits = npc.credits;
     const sold = Math.min(moved, lot.quantity);
     settle(npc, resourceId, moved, gross);
-    const payment = logistics.funds(lease.depotId) - funds;
     row.sold += sold;
     row.saleRevenue += Math.round((gross * sold) / moved);
-    row.bonus += npc.credits - credits + payment;
+    row.bonus += npc.credits - credits;
     counter(depotSales, resourceId, sold);
   };
 }
@@ -136,12 +132,11 @@ function createMarketObserver(markets, resources) {
   };
 }
 
-function initialDepotRows(logistics) {
+function initialDepotRows() {
   return Object.fromEntries(
     DEPOTS.map((id) => [
       id,
       {
-        initialCash: logistics.funds(id),
         delivered: 0,
         collected: 0,
         deliveries: 0,
@@ -151,7 +146,7 @@ function initialDepotRows(logistics) {
         saleRevenue: 0,
         bonus: 0,
         peakStock: 0,
-        minimumCash: logistics.funds(id),
+        pickupPayments: 0,
         emptyDays: 0,
         extraSlotDays: 0,
       },
@@ -159,12 +154,25 @@ function initialDepotRows(logistics) {
   );
 }
 
+function observeWorkerDecisions(logistics) {
+  const workerDecisions = {};
+  logistics.observeWorkerDecisions?.((decision) => {
+    const role = (workerDecisions[decision.role] ??= {});
+    const row = (role[decision.outcome] ??= { count: 0, marketScoreSum: 0, depotScoreSum: 0 });
+    row.count++;
+    row.marketScoreSum += decision.marketScore;
+    row.depotScoreSum += decision.depotScore;
+  });
+  return workerDecisions;
+}
+
 function createDepotMarketAudit(logistics, physical, markets, resources, ships) {
   assert(logistics, 'depot logistics must be enabled in the horizon audit');
-  const depots = initialDepotRows(logistics);
+  const depots = initialDepotRows();
   const deliveriesByRole = {};
   const pickupsByShip = {};
   const depotSales = {};
+  const workerDecisions = observeWorkerDecisions(logistics);
   const salesByRole = {};
   const salesByMarket = {};
   const salesByResource = {};
@@ -191,11 +199,12 @@ function createDepotMarketAudit(logistics, physical, markets, resources, ships) 
     for (const id of DEPOTS) {
       const row = depots[id];
       const now = readDepot(physical, state, id);
-      assert(now.concessions <= 4 && now.cash >= 0 && now.stockCost >= 0);
+      assert(now.concessions <= 4 && now.stockCost >= 0);
       assert.equal(now.stock, row.delivered - row.collected, id + ' stock reconciliation');
-      assert.equal(now.cash, row.initialCash - row.paid + now.repaid, id + ' cash reconciliation');
+      assert.equal(now.repaid, row.pickupPayments, id + ' pickup payment reconciliation');
+      assert.equal(now.stockCost, row.paid - now.repaid, id + ' stock cost reconciliation');
+      assert.equal(now.outstandingCost, 0, id + ' prepaid cargo cannot carry debt');
       row.peakStock = Math.max(row.peakStock, now.stock);
-      row.minimumCash = Math.min(row.minimumCash, now.cash);
       row.emptyDays += Number(now.stock === 0);
       row.extraSlotDays += Number(now.extraSlots > 0);
     }
@@ -221,7 +230,7 @@ function createDepotMarketAudit(logistics, physical, markets, resources, ships) 
           id,
           ...row,
           ...now,
-          capitalShortfall: row.initialCash - now.cash - now.stockCost - now.outstandingCost,
+          netCreditsCreated: row.paid - now.repaid,
         };
       });
       return {
@@ -234,6 +243,7 @@ function createDepotMarketAudit(logistics, physical, markets, resources, ships) 
           : null,
         sites,
         deliveriesByRole,
+        workerDecisions,
         pickupsByShip,
         depotSales,
         noDelivery: sites.every((site) => site.delivered === 0),

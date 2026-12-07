@@ -2447,3 +2447,21 @@ bereinigt; aktive Gefechte bleiben unter ihrer bisherigen Autorität. Die
 kostenpflichtige Notbetankung und der physische Rückflug aktualisieren die
 bereits gespeicherten Credits, Treibstoff-, Reise- und Orbitdaten. Keine
 neue Save-Version oder zusätzliche Zustandsautorität.
+
+### Logistikdepots – Sofortzahlung und sektorweiter Preis
+
+Neue Entnahmen belasten das bestehende Spieler- oder NPC-Guthaben sofort
+und reduzieren die physische Depot-Kostenbasis proportional. Die bisherige
+Konzessionsliste speichert die Herkunft der Bonusfracht weiterhin; neue
+Lose haben keine offene Schuld (cost = 0). Der vorhandene repaid-Zähler
+summiert nun Sofortzahlungen und noch nötige Alt-Abrechnungen. Beim Restore
+wird das bisherige optionale cash-Feld verworfen; bereits unbezahlte
+Alt-Lose behalten ihre offene Kostenbasis bis zur bisherigen Abrechnung.
+Keine neue Save-Version oder weitere Zustandsautorität. Der neue
+Pickup-Plan ist eine zustandslose Berechnung aus Bestand, Kostenbasis,
+Kapazität und Guthaben. Preise für neue Einlagerungen sind 90 Prozent
+des aktuellen Sektormittels, unabhängig vom Depotbestand. Bestehende
+Einlagerungskosten werden nicht rückwirkend umbewertet. Rollenpreise,
+Arbeitsgebietsbewertung und Audit-Telemetrie benötigen keine Save-Felder.
+Regressionen prüfen Teilentnahme, Sofortzahlung, Herkunftsbonus,
+Frachtverlust und Wiederherstellung älterer Checkpoints.
