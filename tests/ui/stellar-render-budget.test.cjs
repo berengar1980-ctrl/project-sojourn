@@ -11,7 +11,10 @@ const stellarModule = loadStandaloneTypeScriptModule(root, 'src/ui/map/stellar-3
 const { Stellar3dRenderer } = stellarModule;
 const sceneModule = loadStandaloneTypeScriptModule(root, 'src/ui/map/stellar-scene-bodies.ts');
 const { stellarLocationVisible } = sceneModule;
-const schedulerModule = loadStandaloneTypeScriptModule(root, 'src/ui/map/stellar-work-scheduler.ts');
+const schedulerModule = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/map/stellar-work-scheduler.ts'
+);
 const { StellarWorkScheduler } = schedulerModule;
 const rasterModule = loadStandaloneTypeScriptModule(root, 'src/ui/space/raster-cache.ts');
 const { RasterCache } = rasterModule;

@@ -27,6 +27,15 @@ function idleSeed(name: string): number {
   return hash >>> 0;
 }
 
+function mapManeuverDemand(ship: PlayerShipMapView, idle: LocalShipState | null): ManeuverDemand {
+  return {
+    turnRateRadiansPerSecond: idle?.turnRateRadiansPerSecond ?? ship.turnRateRadiansPerSecond,
+    angularThrust: idle?.angularThrust ?? ship.angularThrust,
+    lateralThrust: idle?.lateralThrust ?? ship.lateralThrust,
+    longitudinalThrust: longitudinalManeuverDemand(idle?.speed ?? 0),
+  };
+}
+
 export class PlayerShipRenderer {
   private readonly image = new Image();
   private readonly engineEffects = new ShipEngineEffectsRenderer();
@@ -80,12 +89,7 @@ export class PlayerShipRenderer {
       hullDepth: mapShipHullDepth(width / aspectRatio, tilt),
     };
 
-    const maneuverDemand: ManeuverDemand = {
-      turnRateRadiansPerSecond: idle?.turnRateRadiansPerSecond ?? ship.turnRateRadiansPerSecond,
-      angularThrust: idle?.angularThrust ?? ship.angularThrust,
-      lateralThrust: idle?.lateralThrust ?? ship.lateralThrust,
-      longitudinalThrust: longitudinalManeuverDemand(idle?.speed ?? 0),
-    };
+    const maneuverDemand = mapManeuverDemand(ship, idle);
     const engineIntensity = ship.isTravelling ? 0.82 : 0;
 
     if (ship.isTravelling) {

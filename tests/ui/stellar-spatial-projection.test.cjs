@@ -93,6 +93,8 @@ painter.drawHullDepth(context, { ...options, hullDepth: 4 });
 assert.equal(drawn.length, 4);
 close(drawn[0][1], -16);
 close(drawn[0][2], -10);
-assert.ok(drawn.every(([, , , width, height]) => width === 40 && height === 20));
+assert.ok(
+  drawn.every(([, , , spriteWidth, spriteHeight]) => spriteWidth === 40 && spriteHeight === 20)
+);
 
 console.log('PASS shared spatial projection, asteroid identity and ship hull depth');

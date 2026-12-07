@@ -370,7 +370,10 @@ export class Stellar3dRenderer {
 
   private renderJobs(jobs: readonly RenderJob[]): void {
     let index = 0;
-    for (const page of packStellarTiles(jobs.map((job) => job.size), this.atlasExtent)) {
+    for (const page of packStellarTiles(
+      jobs.map((job) => job.size),
+      this.atlasExtent
+    )) {
       const width = Math.max(...page.map((tile) => tile.x + tile.size));
       const height = Math.max(...page.map((tile) => tile.y + tile.size));
       if (this.staging.width < width) this.staging.width = width;

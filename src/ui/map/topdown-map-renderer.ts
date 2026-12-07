@@ -23,6 +23,7 @@ import {
   stellarPlanetOptions,
   stellarSceneBodies,
   stellarLocationVisible,
+  drawStarMapStation,
 } from './stellar-scene-bodies';
 import { drawStarMapDangerRegions } from './star-map-danger-regions';
 import { drawSafeDestinationRings } from './star-map-safe-destination-rings';
@@ -410,13 +411,7 @@ export class StarMapRenderer {
             }
           : light,
       };
-      if (!orientation || !this.stellar?.drawStation(this.context, { ...options, orientation })) {
-        this.stations.draw({
-          ...options,
-          detailLevel: 'map',
-          ...(orientation ? { orientation } : {}),
-        });
-      }
+      drawStarMapStation(this.context, this.stations, this.stellar, options, orientation);
     } else if (location.kind === 'wreck') {
       drawStarMapWreckMarker(this.context, point, radius, orientation);
     } else this.drawPlanet(location, point, radius, light, width, height);

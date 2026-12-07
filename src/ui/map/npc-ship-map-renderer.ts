@@ -5,7 +5,7 @@ import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-rend
 import type { ShipLightingCache } from '../ships/ship-lighting-cache';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
-import type { MapCamera } from './map-camera';
+import type { MapCamera, ScreenPoint } from './map-camera';
 import { mapLocationVisualRadius, mapShipHullDepth, starMapShipWidth } from './map-visual-scale';
 import { OrbitalMapTransitions, projectOrbitalMapShip } from './orbital-map-projection';
 import {
@@ -19,6 +19,27 @@ export interface NpcShipMapHitArea {
   readonly x: number;
   readonly y: number;
   readonly radius: number;
+}
+
+function shipImageAspect(image: HTMLImageElement | null, fallback: number): number {
+  return image && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0
+    ? image.naturalWidth / image.naturalHeight
+    : fallback;
+}
+
+function shipInViewport(
+  point: ScreenPoint,
+  widthPx: number,
+  width: number,
+  height: number
+): boolean {
+  const margin = Math.max(100, widthPx * 2);
+  return (
+    point.x >= -margin &&
+    point.y >= -margin &&
+    point.x <= width + margin &&
+    point.y <= height + margin
+  );
 }
 
 export class NpcShipMapRenderer {
@@ -71,10 +92,7 @@ export class NpcShipMapRenderer {
         this.orbitalTransitions.blend(npc.id, stationary, timeSeconds * 1000),
         this.orbitalTransitions.angle(npc.id, orbitalAngles.get(npc.id))
       );
-      const aspect =
-        image && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0
-          ? image.naturalWidth / image.naturalHeight
-          : npc.spriteAspectRatio;
+      const aspect = shipImageAspect(image, npc.spriteAspectRatio);
       const geometry: ShipScreenGeometry = {
         center: point,
         width: widthPx,
@@ -84,12 +102,7 @@ export class NpcShipMapRenderer {
       };
 
       // Keep contact geometry and transitions even when an expensive sprite is off-screen.
-      const margin = Math.max(100, widthPx * 2);
-      const visible =
-        point.x >= -margin &&
-        point.y >= -margin &&
-        point.x <= width + margin &&
-        point.y <= height + margin;
+      const visible = shipInViewport(point, widthPx, width, height);
 
       if (navMode) {
         const size = Math.min(12, Math.max(7, widthPx * 0.34));

@@ -4,7 +4,10 @@ import type {
 } from '../../features/star-map/star-map-view-model';
 import type { WorldPoint } from '../../core/world-types';
 import type { MapCamera } from './map-camera';
-import type { BodyDrawOptions } from './stellar-3d-renderer';
+import type { BodyDrawOptions, Stellar3dRenderer } from './stellar-3d-renderer';
+import type { ProceduralStationRenderer } from '../space/procedural-station-renderer';
+import type { SpaceViewOrientation } from '../space/space-view-projection';
+import type { StationCacheOptions } from './stellar-station-cache';
 import { mapLocationVisualRadius, mapSymbolScale } from './map-visual-scale';
 
 export function stellarStarOptions(
@@ -88,4 +91,19 @@ export function stellarLocationVisible(
     point.x - margin <= width &&
     point.y - margin <= height
   );
+}
+
+export function drawStarMapStation(
+  context: CanvasRenderingContext2D,
+  stations: ProceduralStationRenderer,
+  stellar: Stellar3dRenderer | null,
+  options: Omit<StationCacheOptions, 'orientation'>,
+  orientation: SpaceViewOrientation | undefined
+): void {
+  if (orientation && stellar?.drawStation(context, { ...options, orientation })) return;
+  stations.draw({
+    ...options,
+    detailLevel: 'map',
+    ...(orientation ? { orientation } : {}),
+  });
 }

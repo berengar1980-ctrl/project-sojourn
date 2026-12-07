@@ -5,7 +5,10 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const moduleExports = loadStandaloneTypeScriptModule(root, 'src/ui/map/stellar-surface-textures.ts');
+const moduleExports = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/map/stellar-surface-textures.ts'
+);
 const {
   StellarSurfaceTextures,
   stellarSurfaceKey,
