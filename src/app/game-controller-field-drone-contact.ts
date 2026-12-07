@@ -9,9 +9,7 @@ export function stationedDroneTarget(
   drone: AsteroidSecurityDrone | null | undefined,
   id: string
 ): AsteroidSecurityDrone | undefined {
-  return id === 'security-drone:' + locationId && drone?.snapshot().operational
-    ? drone
-    : undefined;
+  return id === 'security-drone:' + locationId && drone?.snapshot().operational ? drone : undefined;
 }
 
 /** Share contact identity and live pose across mining and salvage view models. */
