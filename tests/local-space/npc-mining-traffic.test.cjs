@@ -268,6 +268,7 @@ assert(
   Math.hypot(
     recovering.routeState.target.x - blocker.position.x,
     recovering.routeState.target.y - blocker.position.y
-  ) >= blocker.radius + 46,
+  ) >=
+    blocker.radius + 46,
   'the alternate berth clears the empty neighboring asteroid'
 );

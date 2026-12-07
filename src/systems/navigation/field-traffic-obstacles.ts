@@ -130,8 +130,7 @@ function trafficContactAllowsStep(
     Math.hypot(displacement.x, displacement.y) * (horizon / seconds) +
     Math.hypot(velocity.x, velocity.y) * horizon;
   if (!contactCandidate(start.x, start.y, reach)) return true;
-  if (solidClearanceRecovery(start, displacement, velocity, seconds, obstacle, radius))
-    return true;
+  if (solidClearanceRecovery(start, displacement, velocity, seconds, obstacle, radius)) return true;
   if (!relativeMotionClear(start, displacement, velocity, seconds, radius)) return false;
   if (!yieldRequired || (velocity.x === 0 && velocity.y === 0)) return true;
   const projected = {

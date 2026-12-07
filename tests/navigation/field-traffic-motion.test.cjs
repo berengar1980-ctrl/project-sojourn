@@ -149,11 +149,23 @@ const auditRock = {
   velocity: { x: -2.3569835393916625, y: 2.8995933284739137 },
 };
 assert(
-  trafficStepClear(auditStart, { x: auditStart.x - 0.02, y: auditStart.y }, 0.0625, [auditRock], 65),
+  trafficStepClear(
+    auditStart,
+    { x: auditStart.x - 0.02, y: auditStart.y },
+    0.0625,
+    [auditRock],
+    65
+  ),
   'the first outward acceleration step must not be rejected by the safety halo'
 );
 assert(
-  !trafficStepClear(auditStart, { x: auditStart.x + 0.02, y: auditStart.y }, 0.0625, [auditRock], 65),
+  !trafficStepClear(
+    auditStart,
+    { x: auditStart.x + 0.02, y: auditStart.y },
+    0.0625,
+    [auditRock],
+    65
+  ),
   'an inward step is still blocked'
 );
 const escapeShip = {
