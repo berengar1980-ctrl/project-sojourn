@@ -9,6 +9,7 @@ import { StellarWorkScheduler } from './stellar-work-scheduler';
 import { StellarGpuTimer } from './stellar-gpu-timer';
 import { StellarFrameLoop } from './stellar-frame-loop';
 import { StellarStationCache, type StationCacheOptions } from './stellar-station-cache';
+import { stellarShaderConstants } from './stellar-shader-constants';
 import { stellarFragmentShader, stellarVertexShader } from './stellar-3d-shaders';
 
 const bodyKinds: Readonly<Record<PlanetBiome, number>> = {
@@ -364,9 +365,13 @@ export class Stellar3dRenderer {
     gl.scissor(x, y, size, size);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform3f(uniform('uLight'), lightX, lightY, 0);
-    gl.uniform2f(uniform('uAngles'), yaw, tilt);
+    const seed = mapBackgroundSeed(id) / 4294967296;
+    const constants = stellarShaderConstants(yaw, tilt, sampleTime, seed, lightX, lightY);
+    gl.uniform4f(uniform('uCameraTrig'), ...constants.camera);
+    gl.uniform4f(uniform('uSpinTrig'), ...constants.spin);
+    gl.uniform3f(uniform('uHalfVector'), ...constants.halfVector);
     gl.uniform1f(uniform('uTime'), sampleTime);
-    gl.uniform1f(uniform('uSeed'), mapBackgroundSeed(id) / 4294967296);
+    gl.uniform1f(uniform('uSeed'), seed);
     gl.uniform1f(uniform('uKind'), biome === 'star' ? 0 : bodyKinds[biome]);
     gl.uniform1f(uniform('uExtent'), extent);
     gl.uniform3f(uniform('uColorCore'), ...rgb(options.colorCore, [1, 0.96, 0.78]));

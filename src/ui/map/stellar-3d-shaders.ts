@@ -13,7 +13,8 @@ export const stellarFragmentShader = `
 precision highp float;
 varying vec2 vPosition;
 uniform vec3 uLight, uColorCore, uColorCorona;
-uniform vec2 uAngles;
+uniform vec4 uCameraTrig, uSpinTrig;
+uniform vec3 uHalfVector;
 uniform float uTime, uSeed, uKind, uExtent;
 
 float hash(vec3 p) {
@@ -37,13 +38,12 @@ float fb(vec3 p) {
   }
   return v;
 }
-vec3 rotateZ(vec3 p,float a) {
-  float s=sin(a), c=cos(a);
-  return vec3(c*p.x-s*p.y,s*p.x+c*p.y,p.z);
+vec3 rotateZ(vec3 p,vec2 cs) {
+  return vec3(cs.x*p.x-cs.y*p.y,cs.y*p.x+cs.x*p.y,p.z);
 }
 vec3 worldNormal(vec3 p) {
-  float s=sin(uAngles.y),c=cos(uAngles.y);
-  return rotateZ(vec3(p.x,-p.y*c+p.z*s,p.y*s+p.z*c),-uAngles.x);
+  float c=uCameraTrig.z,s=uCameraTrig.w;
+  return rotateZ(vec3(p.x,-p.y*c+p.z*s,p.y*s+p.z*c),vec2(uCameraTrig.x,-uCameraTrig.y));
 }
 vec3 stellarSurface(vec3 p, float limb) {
   vec3 q=p*13.;
@@ -59,9 +59,10 @@ vec3 stellarSurface(vec3 p, float limb) {
   return clamp(c*(1.38-limb*.32),0.,1.);
 }
 vec4 atmosphere(vec2 p,float r) {
-  float a=atan(p.y,p.x);
+  if(r>=uExtent) return vec4(0.);
   if(uKind<.5) {
-    float ray=fb(vec3(cos(a)*19.,sin(a)*19.,r*3.-uTime*.16));
+    float a=atan(p.y,p.x);
+    float ray=fb(vec3(p/r*19.,r*3.-uTime*.16));
     float filament=pow(max(0.,sin(a*39.+ray*8.+uTime*.2)),8.);
     float loop=exp(-abs(r-1.08-.25*pow(abs(sin(a*7.+uTime*.08)),3.))*95.);
     float alpha=exp(-(r-1.)*7.)*(.22+ray*.7+filament*.7)+loop*.16;
@@ -72,14 +73,17 @@ vec4 atmosphere(vec2 p,float r) {
   if(uKind>3.5 && uKind<5.5) return vec4(0.);
   vec3 air=uKind>1.5 && uKind<2.5?vec3(1.,.55,.23):vec3(.23,.57,1.);
   if(uKind>5.5) air=vec3(.82,.65,.42);
-  float day=.25+.75*max(dot(worldNormal(vec3(normalize(p),0.)),uLight),0.);
+  float day=.25+.75*max(dot(worldNormal(vec3(p/r,0.)),uLight),0.);
   return vec4(air,exp(-(r-1.)*38.)*.64*day*(1.-smoothstep(1.08,uExtent,r)));
 }
 vec3 planetSurface(vec3 p,vec3 normal,float limb) {
   vec3 q=p+(vec3(noise3(p*3.+4.),noise3(p*3.+11.),noise3(p*3.+19.))-.5)*.37
     +vec3(uSeed*19.,uKind*8.,uSeed*7.);
-  float h=fb(q*3.1), detail=fb(q*39.), climate=fb(q*5.7), lat=abs(p.z);
-  float ice=smoothstep(.72,.93,lat+(h-.48)*.35);
+  float h=0., climate=0., ice=0.;
+  float detail=fb(q*39.), lat=abs(p.z);
+  if(uKind<5.5) h=fb(q*3.1);
+  if(uKind<2.5 || uKind>5.5) climate=fb(q*5.7);
+  if(uKind<3.5) ice=smoothstep(.72,.93,lat+(h-.48)*.35);
   float water=0.;
   vec3 c;
   if(uKind<1.5) {
@@ -116,28 +120,29 @@ vec3 planetSurface(vec3 p,vec3 normal,float limb) {
   }
   c*=.81+detail*.36;
   if(uKind<3.5) {
-    vec3 cloudPoint=rotateZ(p,uTime*.004)*10.+q*.8;
+    vec3 cloudPoint=rotateZ(p,uSpinTrig.zw)*10.+q*.8;
     float clouds=smoothstep(.51,.70,fb(cloudPoint));
     c=mix(c,vec3(.93,.95,.98),clouds*(uKind>1.5 && uKind<2.5?.24:.72));
   }
   float nd=dot(normal,uLight);
   float diffuse=.10+.90*pow(max(nd,0.),.72);
-  vec3 view=worldNormal(vec3(0.,0.,1.));
-  float spec=pow(max(dot(normal,normalize(uLight+view+vec3(.0001))),0.),50.)*water;
+  float spec=0.;
+  if(water>0.) spec=pow(max(dot(normal,uHalfVector),0.),50.)*water;
   vec3 air=uKind>1.5 && uKind<2.5?vec3(.83,.35,.12):vec3(.12,.42,.90);
   float haze=uKind<3.5 || uKind>5.5?pow(limb,2.4)*smoothstep(-.2,.25,nd)*.55:0.;
   return c*diffuse+spec*.8+haze*air;
 }
 void main() {
   vec2 p=vPosition*uExtent;
-  float r=length(p);
-  if(r>1.) {
-    gl_FragColor=atmosphere(p,r);
+  float r2=dot(p,p);
+  if(r2>1.) {
+    gl_FragColor=atmosphere(p,sqrt(r2));
     return;
   }
-  vec3 normal=worldNormal(vec3(p,sqrt(max(0.,1.-r*r))));
-  vec3 surface=rotateZ(normal,uTime*.035+uSeed*6.283);
-  float limb=1.-sqrt(max(0.,1.-r*r));
+  float depth=sqrt(max(0.,1.-r2));
+  vec3 normal=worldNormal(vec3(p,depth));
+  vec3 surface=rotateZ(normal,uSpinTrig.xy);
+  float limb=1.-depth;
   vec3 color=uKind<.5?stellarSurface(surface,limb):planetSurface(surface,normal,limb);
   gl_FragColor=vec4(clamp(color,0.,1.),1.);
 }
