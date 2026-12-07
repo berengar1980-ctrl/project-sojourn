@@ -38,6 +38,7 @@ import {
   drawOrbits,
   drawPhysicalStar,
   drawRoute,
+  starMapContentBounds,
 } from './star-map-scene-guides';
 import { PlanetRingRenderer } from './planet-ring-renderer';
 import { ProceduralStationRenderer } from '../space/procedural-station-renderer';
@@ -309,21 +310,7 @@ export class StarMapRenderer {
     this.drawPlayerShip(width, height, playerPoint);
   }
   private contentBounds() {
-    const points = [
-      this.model.star.position,
-      ...this.model.locations.map((location) => location.position),
-    ];
-    const minX = Math.min(...points.map((point) => point.x));
-    const maxX = Math.max(...points.map((point) => point.x));
-    const minY = Math.min(...points.map((point) => point.y));
-    const maxY = Math.max(...points.map((point) => point.y));
-    const padding = 180;
-    return {
-      minX: minX - padding,
-      minY: minY - padding,
-      maxX: maxX + padding,
-      maxY: maxY + padding,
-    };
+    return starMapContentBounds(this.model);
   }
   private drawPlayerShip(width: number, height: number, point: ScreenPoint): void {
     if (this.displayMode === 'nav') {
@@ -474,17 +461,19 @@ export class StarMapRenderer {
     if (location.ringStyle) {
       this.planetRings.drawBack(location.ringStyle, location.id, point, radius, ringOrientation);
     }
-    const options = stellarPlanetOptions(
-      this.model,
-      this.camera,
-      location,
-      point,
-      radius,
-      width,
-      height,
-      performance.now() / 1000
+    const drawn = this.stellar?.draw(
+      this.context,
+      stellarPlanetOptions(
+        this.model,
+        this.camera,
+        location,
+        point,
+        radius,
+        width,
+        height,
+        performance.now() / 1000
+      )
     );
-    const drawn = this.stellar?.draw(this.context, options);
     if (!drawn) {
       this.spaceBodies.drawPlanet({
         id: location.id,
