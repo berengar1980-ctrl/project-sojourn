@@ -207,6 +207,70 @@ assert(collected > 0, 'stripping must collect physical salvage cargo');
 assert(firstDeposit.remainingAmount < before, 'stripping must deplete the selected wreck reserve');
 assert(service.getSnapshot().recoverySerial > 0);
 
+// Multi-resource stripping keeps the original cycle rate, skips depleted selected
+// deposits and never recovers an explicitly deselected resource.
+const multiField = generator.generateSalvageField('multi-resource', 604, 1);
+const multiWreck = multiField.wrecks[0];
+multiWreck.inspected = true;
+multiWreck.boardingHostilesRemaining = 3;
+multiWreck.boardingAttempts = 1;
+multiWreck.boardingLastOutcome = 'enemy_win';
+multiWreck.resources.splice(
+  0,
+  multiWreck.resources.length,
+  { resourceId: 'electronics', initialAmount: 2, remainingAmount: 2 },
+  { resourceId: 'ship-parts', initialAmount: 3, remainingAmount: 3 },
+  { resourceId: 'steel', initialAmount: 4, remainingAmount: 4 }
+);
+const multiCargo = {};
+const multi = local.createSalvageLocalSpaceService({
+  field: multiField,
+  setup: {
+    available: true,
+    yieldMultiplier: 1,
+    chanceBonus: 0,
+    cycleSeconds: 0.1,
+    cargoCapacityTons: 260,
+    reactorOutput: 40,
+    continuousPowerUsed: 16,
+  },
+  crewSkill: 60,
+  approachSpeed: 400,
+  collect(resourceId, amount) {
+    multiCargo[resourceId] = (multiCargo[resourceId] ?? 0) + amount;
+    return amount;
+  },
+});
+multi.syncCombatPose(
+  { x: multiWreck.position.x + multiWreck.radius + 105, y: multiWreck.position.y },
+  0,
+  { x: 0, y: 0 }
+);
+assert.equal(multi.startStrip(multiWreck.id, []).phase, 'idle');
+multi.startStrip(multiWreck.id, ['electronics', 'ship-parts']);
+for (let frame = 0; frame < 400 && multi.getSnapshot().phase !== 'idle'; frame += 1) {
+  multi.tick(0.05);
+}
+assert.deepEqual(multiCargo, { electronics: 2, 'ship-parts': 3 });
+assert.equal(multiWreck.resources[2].remainingAmount, 4);
+assert.equal(multi.getSnapshot().phase, 'idle');
+assert.equal(multi.getSnapshot().activeResourceId, null);
+
+const selector = loadStandaloneTypeScriptModule(root, 'src/ui/salvage/salvage-work-selector.ts');
+const allChoices = ['resource:electronics', 'resource:ship-parts', 'resource:steel'];
+const selected = selector.toggleSalvageWorkChoice(new Set(), 'all', allChoices);
+assert.deepEqual([...selected], allChoices);
+const partial = selector.toggleSalvageWorkChoice(selected, 'resource:steel', allChoices);
+assert.deepEqual([...partial], allChoices.slice(0, 2));
+assert.deepEqual(
+  [...selector.toggleSalvageWorkChoice(partial, 'resource:steel', allChoices)],
+  allChoices
+);
+assert.deepEqual(
+  [...selector.toggleSalvageWorkChoice(selected, 'component', allChoices)],
+  ['component']
+);
+
 const shipPosition = service.getSnapshot().ship.position;
 service.startNavigation({ x: shipPosition.x + 80, y: shipPosition.y + 40 });
 assert.equal(service.getSnapshot().phase, 'navigating');

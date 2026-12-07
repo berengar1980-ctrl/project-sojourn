@@ -354,7 +354,7 @@ export function mountControllerWreckBoarding(
       );
       if (snapshot.outcome === 'player_win') {
         wreck.boardingCleared = true;
-        context.systemLog.write('BOARDING > DECKS GESICHERT · BERGUNG FREIGEGEBEN');
+        context.systemLog.write('BOARDING > DECKS GESICHERT · KOMPONENTENBERGUNG FREIGEGEBEN');
       } else {
         context.systemLog.write('BOARDING > WRACKEINSATZ ' + snapshot.outcome.toUpperCase());
       }

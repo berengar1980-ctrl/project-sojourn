@@ -127,14 +127,13 @@ const salvage = fieldService.createSalvageFieldService({
 });
 assert(salvage.inspectWreck(wreck.id));
 assert(wreckRules.wreckCanBoard(wreck));
-assert.equal(
-  salvage.recoverResource(wreck.id),
-  null,
-  'guarded wreck cannot be looted before victory'
-);
+assert(salvage.recoverResource(wreck.id), 'external materials do not require boarding victory');
+wreck.boardingLastOutcome = 'enemy_win';
+wreck.boardingAttempts = 1;
+assert(wreckRules.wreckCanBoard(wreck));
+assert(salvage.recoverResource(wreck.id), 'external materials remain recoverable after defeat');
 wreck.boardingCleared = true;
 assert(!wreckRules.wreckCanBoard(wreck));
-assert(salvage.recoverResource(wreck.id), 'loot is unlocked after boarding victory');
 const variant = { ...wreck, sectionVariant: 'reactor-hall' };
 assert.equal(wreckRules.boardingMapForWreck(variant), 'wreck-reactor');
 const eventField = eventGenerator.generateSectorSalvageEventField({

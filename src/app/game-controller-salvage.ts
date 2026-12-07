@@ -155,10 +155,12 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
       }
       refresh();
     },
-    onStrip(wreckId, resourceId) {
+    onStrip(wreckId, resourceIds) {
       if (!claims.canWork(wreckId)) return;
-      service.startStrip(wreckId, resourceId);
-      options.log.write('BERGUNG > MATERIALBERGUNG GESTARTET');
+      const snapshot = service.startStrip(wreckId, resourceIds);
+      if (snapshot.phase === 'approaching' || snapshot.phase === 'stripping') {
+        options.log.write('BERGUNG > MATERIALBERGUNG GESTARTET');
+      }
       refresh();
     },
     onRecoverComponent(wreckId) {

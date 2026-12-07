@@ -1,32 +1,58 @@
 import type { SalvageSpaceViewModel } from '../../features/salvage/salvage-space-view-model';
 
-/** Select a salvage target first, then start one operation; preserve DOM during HUD ticks. */
+const RESOURCE_PREFIX = 'resource:';
+
+export function toggleSalvageWorkChoice(
+  selected: ReadonlySet<string>,
+  choice: string,
+  availableResources: readonly string[]
+): Set<string> {
+  if (choice === 'all') return new Set(availableResources);
+  if (choice === 'component') return new Set(selected.has(choice) ? [] : [choice]);
+  const next = new Set(selected);
+  next.delete('component');
+  if (next.has(choice)) next.delete(choice);
+  else if (availableResources.includes(choice)) next.add(choice);
+  return next;
+}
+
+/** Select several materials for one operation; preserve DOM and choices across HUD ticks. */
 export class SalvageWorkSelector {
   private model: SalvageSpaceViewModel | null = null;
   private layoutKey: string | null = null;
-  private choice: string | null = null;
+  private wreckId: string | null = null;
+  private choices = new Set<string>();
 
   constructor(
     private readonly container: HTMLElement,
     private readonly startButton: HTMLButtonElement,
-    private readonly onStrip: (wreckId: string, resourceId: string) => void,
+    private readonly onStrip: (wreckId: string, resourceIds: readonly string[]) => void,
     private readonly onComponent: (wreckId: string) => void
   ) {
     container.addEventListener('click', (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
       const button = target.closest<HTMLButtonElement>('button[data-work-choice]');
-      if (!button || button.disabled || !container.contains(button)) return;
-      this.choice = button.dataset.workChoice ?? null;
+      if (!button || button.disabled || !container.contains(button) || !this.model) return;
+      const choice = button.dataset.workChoice;
+      if (!choice) return;
+      this.choices = toggleSalvageWorkChoice(
+        this.choices,
+        choice,
+        this.availableResources(this.model)
+      );
       this.refresh();
     });
     startButton.addEventListener('click', () => {
       const wreck = this.model?.selectedWreck;
-      if (!wreck || startButton.disabled || !this.choice) return;
-      if (this.choice === 'component') {
+      if (!wreck || startButton.disabled || this.choices.size === 0) return;
+      if (this.choices.has('component')) {
         this.onComponent(wreck.id);
-      } else if (this.choice.startsWith('resource:')) {
-        this.onStrip(wreck.id, this.choice.slice('resource:'.length));
+      } else {
+        this.onStrip(
+          wreck.id,
+          [...this.choices].map((choice) => choice.slice(RESOURCE_PREFIX.length))
+        );
       }
     });
   }
@@ -38,20 +64,28 @@ export class SalvageWorkSelector {
       this.container.hidden = true;
       this.startButton.hidden = true;
       this.layoutKey = null;
-      this.choice = null;
+      this.wreckId = null;
+      this.choices.clear();
       return;
     }
     const choices = [
-      ...wreck.resources.map((resource) => 'resource:' + resource.resourceId),
+      ...(wreck.resources.length > 0 ? ['all'] : []),
+      ...wreck.resources.map((resource) => RESOURCE_PREFIX + resource.resourceId),
       ...(wreck.component ? ['component'] : []),
     ];
+    if (wreck.id !== this.wreckId) {
+      this.wreckId = wreck.id;
+      this.choices = new Set(this.availableResources(model));
+      if (this.choices.size === 0 && this.isAvailable('component', model)) {
+        this.choices.add('component');
+      }
+    }
     const key = wreck.id + ':' + choices.join('|');
     if (key !== this.layoutKey) {
       this.layoutKey = key;
-      this.choice = choices.find((choice) => this.isAvailable(choice, model)) ?? null;
       const heading = document.createElement('div');
       heading.className = 'mining-resource-selector__title';
-      heading.textContent = 'BERGUNG // ZIEL AUSWÄHLEN';
+      heading.textContent = 'BERGUNG // ZIELRESSOURCEN';
       const buttons = document.createElement('div');
       buttons.className = 'mining-resource-selector__choices';
       for (const choice of choices) {
@@ -62,7 +96,7 @@ export class SalvageWorkSelector {
       }
       const hint = document.createElement('div');
       hint.className = 'mining-resource-selector__hint';
-      hint.textContent = 'MATERIAL ODER KOMPONENTE WÄHLEN · EIN ZIEL PRO VORGANG';
+      hint.textContent = 'MATERIALIEN FREI KOMBINIEREN · KOMPONENTEN SEPARAT BERGEN';
       this.container.replaceChildren(heading, buttons, hint);
     }
     this.container.hidden = false;
@@ -70,31 +104,37 @@ export class SalvageWorkSelector {
     this.refresh();
   }
 
+  private availableResources(model: SalvageSpaceViewModel): string[] {
+    return (model.selectedWreck?.resources ?? [])
+      .filter((resource) => resource.remaining > 0)
+      .map((resource) => RESOURCE_PREFIX + resource.resourceId);
+  }
+
   private isAvailable(choice: string, model: SalvageSpaceViewModel): boolean {
     const wreck = model.selectedWreck;
     if (!wreck) return false;
-    if (choice === 'component') return wreck.component?.status === 'available';
-    if (!choice.startsWith('resource:')) return false;
-    return wreck.resources.some(
-      (item) => item.resourceId === choice.slice('resource:'.length) && item.remaining > 0
-    );
+    if (choice === 'component') {
+      return !wreck.boardable && wreck.component?.status === 'available';
+    }
+    if (choice === 'all') return this.availableResources(model).length > 0;
+    return this.availableResources(model).includes(choice);
   }
 
   private choiceLabel(
     choice: string,
     wreck: NonNullable<SalvageSpaceViewModel['selectedWreck']>
   ): string {
+    if (choice === 'all') return 'ALLE';
     if (choice === 'component' && wreck.component) {
       return (
         'KOMPONENTE · ' +
         wreck.component.name.toUpperCase() +
         ' · ' +
-        wreck.component.chancePercent +
-        ' %'
+        (wreck.boardable ? 'DECKS UNGESICHERT' : wreck.component.chancePercent + ' %')
       );
     }
-    const resource = choice.startsWith('resource:')
-      ? wreck.resources.find((entry) => entry.resourceId === choice.slice('resource:'.length))
+    const resource = choice.startsWith(RESOURCE_PREFIX)
+      ? wreck.resources.find((entry) => entry.resourceId === choice.slice(RESOURCE_PREFIX.length))
       : null;
     return resource
       ? resource.name.toUpperCase() + ' · ' + Math.round(resource.remaining) + ' t'
@@ -106,12 +146,19 @@ export class SalvageWorkSelector {
     wreck: NonNullable<SalvageSpaceViewModel['selectedWreck']>,
     busy: boolean
   ): void {
+    const available = this.availableResources(model);
     for (const button of this.container.querySelectorAll<HTMLButtonElement>('[data-work-choice]')) {
       const choice = button.dataset.workChoice ?? '';
+      const active =
+        choice === 'all'
+          ? available.length > 0 && available.every((id) => this.choices.has(id))
+          : this.choices.has(choice);
       button.textContent = this.choiceLabel(choice, wreck);
       button.disabled = busy || !this.isAvailable(choice, model);
-      button.classList.toggle('is-active', choice === this.choice);
-      button.setAttribute('aria-pressed', String(choice === this.choice));
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+      button.title =
+        choice === 'component' && wreck.boardable ? 'Zuerst die Decks durch Entern sichern.' : '';
     }
   }
 
@@ -128,11 +175,9 @@ export class SalvageWorkSelector {
         : undefined;
       this.startButton.textContent =
         owner && owner !== 'player' ? 'UNBEFUGTE BERGUNG STARTEN' : 'BERGUNG STARTEN';
-      this.startButton.title = this.choice
-        ? ''
-        : 'Kein bergbares Material oder keine verfügbare Komponente';
+      this.startButton.title = this.choices.size > 0 ? '' : 'Mindestens ein Bergungsziel auswählen';
     }
-    this.startButton.disabled = busy || !model.salvageAvailable || this.choice === null;
+    this.startButton.disabled = busy || !model.salvageAvailable || this.choices.size === 0;
   }
 
   private refresh(): void {
@@ -143,12 +188,7 @@ export class SalvageWorkSelector {
       model.phase !== 'idle' ||
       model.salvageEvent !== null ||
       model.salvageEventRecoverySeconds > 0;
-    if (this.choice && !this.isAvailable(this.choice, model)) {
-      this.choice =
-        [...wreck.resources.map((item) => 'resource:' + item.resourceId), 'component'].find(
-          (item) => this.isAvailable(item, model)
-        ) ?? null;
-    }
+    this.choices = new Set([...this.choices].filter((choice) => this.isAvailable(choice, model)));
     this.updateChoiceButtons(model, wreck, busy);
     this.updateStartButton(model, busy);
   }

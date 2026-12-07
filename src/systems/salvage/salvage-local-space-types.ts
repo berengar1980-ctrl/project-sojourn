@@ -21,7 +21,10 @@ export interface SalvageLocalSpaceService {
   startNavigation(target: WorldPoint): SalvageLocalSpaceSnapshot;
   startInspect(wreckId: string): SalvageLocalSpaceSnapshot;
   startDistressDiagnosis(wreckId: string): SalvageLocalSpaceSnapshot;
-  startStrip(wreckId: string, resourceId: EconomyResourceId): SalvageLocalSpaceSnapshot;
+  startStrip(
+    wreckId: string,
+    resourceIds: EconomyResourceId | readonly EconomyResourceId[]
+  ): SalvageLocalSpaceSnapshot;
   startComponentRecovery(wreckId: string): SalvageLocalSpaceSnapshot;
   resolveSalvageEvent(choiceId: string): SalvageLocalSpaceSnapshot['lastEventResolution'];
   cancelOperation(): SalvageLocalSpaceSnapshot;

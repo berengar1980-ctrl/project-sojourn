@@ -64,6 +64,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   workTargetId: string | null = null;
   phase: SalvageLocalPhase = 'idle';
   activeResourceId: EconomyResourceId | null = null;
+  private stripResourceIds: readonly EconomyResourceId[] = [];
   navigationTarget: WorldPoint | null = null;
   navigationRoute: readonly WorldPoint[] = [];
   routeIndex = 0;
@@ -154,6 +155,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     const clamped = clampPoint(target, this.options.field.width, this.options.field.height);
     this.workTargetId = null;
     this.activeResourceId = null;
+    this.stripResourceIds = [];
     this.approachPurpose = null;
     this.beginRoute(clamped, 'navigating');
     return this.getSnapshot();
@@ -181,16 +183,22 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     return this.getSnapshot();
   }
 
-  startStrip(wreckId: string, resourceId: EconomyResourceId): SalvageLocalSpaceSnapshot {
+  startStrip(
+    wreckId: string,
+    resourceIds: EconomyResourceId | readonly EconomyResourceId[]
+  ): SalvageLocalSpaceSnapshot {
     const wreck = findSalvageWreck(this.options.field, wreckId);
     if (!wreck?.inspected || !this.options.setup.available || this.events.blocked) {
       return this.getSnapshot();
     }
-    const deposit = wreck.resources.find(
-      (entry) => entry.resourceId === resourceId && entry.remainingAmount > 0
-    );
-    if (!deposit) return this.getSnapshot();
-    this.beginWorkAt(wreck, 'strip', resourceId, salvageWorkInRange(this.ship.position, wreck));
+    const selected = new Set(typeof resourceIds === 'string' ? [resourceIds] : resourceIds);
+    const available = wreck.resources
+      .filter((entry) => entry.remainingAmount > 0 && selected.has(entry.resourceId))
+      .map((entry) => entry.resourceId);
+    const first = available[0];
+    if (first === undefined) return this.getSnapshot();
+    this.stripResourceIds = available;
+    this.beginWorkAt(wreck, 'strip', first, salvageWorkInRange(this.ship.position, wreck));
     return this.getSnapshot();
   }
 
@@ -199,6 +207,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     if (
       !wreck?.inspected ||
       wreck.componentStatus !== 'available' ||
+      this.salvage.componentChance(wreckId) === null ||
       !this.options.setup.available ||
       this.events.blocked
     ) {
@@ -329,6 +338,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     this.selectedWreckId = wreck.id;
     this.workTargetId = wreck.id;
     this.activeResourceId = resourceId;
+    if (purpose !== 'strip') this.stripResourceIds = [];
     if (!inRange) return this.beginApproach(wreck, purpose);
     this.beginWorkPhase(SALVAGE_WORK_PHASE[purpose]);
   }
@@ -447,7 +457,9 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
 
   private updateStripping(deltaSeconds: number): void {
     const target = findSalvageWreck(this.options.field, this.workTargetId);
-    if (!target || !this.activeResourceId) return this.finishIdle();
+    if (!target) return this.finishIdle();
+    this.activeResourceId = this.nextStripResource(target);
+    if (!this.activeResourceId) return this.finishIdle();
     if (!salvageWorkInRange(this.ship.position, target)) return;
     const cycle = advanceSalvageCycleProgress(
       this.elapsed,
@@ -462,7 +474,18 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     if (!result) return this.finishIdle();
     this.lastRecovery = result;
     this.recoverySerial += 1;
-    if (result.remaining <= 0 || result.depleted) this.finishIdle();
+    if (result.remaining <= 0 || result.depleted) {
+      this.activeResourceId = this.nextStripResource(target);
+      if (!this.activeResourceId) this.finishIdle();
+    }
+  }
+
+  private nextStripResource(wreck: SalvageWreck): EconomyResourceId | null {
+    return (
+      this.stripResourceIds.find((resourceId) =>
+        wreck.resources.some((entry) => entry.resourceId === resourceId && entry.remainingAmount > 0)
+      ) ?? null
+    );
   }
 
   private updateComponentRecovery(deltaSeconds: number): void {
@@ -489,6 +512,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   private finishIdle(): void {
+    this.stripResourceIds = [];
     resetSalvageWorkState(this, this.ship);
   }
 }

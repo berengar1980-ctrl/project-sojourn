@@ -22,7 +22,7 @@ export interface SalvageSpacePanelOptions {
   readonly onClaimWreck: (wreckId: string) => void;
   readonly onBoardWreck?: (wreckId: string) => void;
   readonly onLongRangeScan: () => void;
-  readonly onStrip: (wreckId: string, resourceId: string) => void;
+  readonly onStrip: (wreckId: string, resourceIds: readonly string[]) => void;
   readonly onRecoverComponent: (wreckId: string) => void;
   readonly onEventChoice: (choiceId: string) => SalvageSpaceViewModel['lastEventResolution'];
   readonly onStartDistressDiagnosis: (eventId: string) => void;

@@ -146,7 +146,8 @@ export function createSalvageFieldService(options: {
     recoverResource(wreckId, resourceId) {
       if (!setup.available) return null;
       const wreck = findWreck(wreckId);
-      if (!wreck?.inspected || wreckRequiresBoarding(wreck)) return null;
+      // External material stripping does not require the interior to be secured.
+      if (!wreck?.inspected) return null;
 
       const deposit =
         wreck.resources.find(
