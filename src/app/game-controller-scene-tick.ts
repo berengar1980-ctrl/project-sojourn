@@ -39,7 +39,9 @@ export function tickControllerScene(context: ControllerRuntimeContext, deltaSeco
   );
   if (state.mode === 'combat') {
     const player = context.engagements.activePlayerCombat()?.getSnapshot().attacker;
-    context.audio.setEngineThrust(player && player.hullHp > 0 ? (player.longitudinalThrust ?? 0) : 0);
+    context.audio.setEngineThrust(
+      player && player.hullHp > 0 ? (player.longitudinalThrust ?? 0) : 0
+    );
     if (shouldUpdate(lastCombatUpdate, context, COMBAT_MAP_MIN_FRAME_MS))
       measurePerformance('scene.combat.update', () => state.combatPanel?.update());
     return;
@@ -76,7 +78,9 @@ export function tickControllerScene(context: ControllerRuntimeContext, deltaSeco
   }
   if (state.embeddedCombat === 'local-space') {
     const player = context.engagements.activePlayerCombat()?.getSnapshot().attacker;
-    context.audio.setEngineThrust(player && player.hullHp > 0 ? (player.longitudinalThrust ?? 0) : 0);
+    context.audio.setEngineThrust(
+      player && player.hullHp > 0 ? (player.longitudinalThrust ?? 0) : 0
+    );
     // Keep non-navigation local systems alive; the duel owns ship and asteroid motion.
     measurePerformance('scene.local.combat-environment', () =>
       state.localSpace!.tickCombatEnvironment(deltaSeconds)
