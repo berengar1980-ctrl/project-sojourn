@@ -1,0 +1,29 @@
+name: Materialize selected original ambience
+
+on:
+  push:
+    branches:
+      - feature/ship-ambience-loops
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy scipy
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python scripts/generate-selected-ambience.py
+      - name: Commit only the generated audio files
+        run: |
+          git add public/audio/deep-space.ogg public/audio/ion-drive.ogg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Bundle original Panoramafenster and Ionenantrieb loops"
+          git push origin HEAD:feature/ship-ambience-loops
