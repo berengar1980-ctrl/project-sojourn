@@ -26,6 +26,7 @@ import {
   stellarLocationVisible,
   drawStarMapStation,
 } from './stellar-scene-bodies';
+import { drawStarMapBackground } from './star-map-background';
 import { drawStarMapDangerRegions } from './star-map-danger-regions';
 import { drawSafeDestinationRings } from './star-map-safe-destination-rings';
 import { drawStarMapWreckMarker } from './star-map-wreck-marker';
@@ -237,33 +238,20 @@ export class StarMapRenderer {
     const height = rect.height;
     this.context.clearRect(0, 0, width, height);
     const timeSeconds = performance.now() / 1000;
-    measurePerformance('canvas.star.background', () => {
-      if (this.displayMode === 'nav') {
-        const origin = this.camera.worldToScreen(this.model.star.position, width, height);
-        this.navRenderer.drawBackground(
-          width,
-          height,
-          timeSeconds,
-          origin,
-          this.camera.getRelativeZoom()
-        );
-      } else {
-        const view = {
-          width,
-          height,
-          cameraCenter: this.camera.getCenter(),
-          ...(this.is3dMode() ? { orientation: this.camera.getOrientation() } : {}),
-          cameraZoom: this.camera.getZoom(),
-          timeSeconds,
-        };
-        const cached = this.stellar?.drawBackground(
-          this.context,
-          view,
-          mapBackgroundSeed(this.model.worldId)
-        );
-        if (!cached) this.backgroundRenderer.draw(view);
-      }
-    });
+    measurePerformance('canvas.star.background', () =>
+      drawStarMapBackground(
+        this.context,
+        this.camera,
+        this.model,
+        this.displayMode,
+        this.navRenderer,
+        this.backgroundRenderer,
+        this.stellar,
+        width,
+        height,
+        timeSeconds
+      )
+    );
     measurePerformance('canvas.star.danger-fog', () =>
       drawStarMapDangerRegions(
         this.context,

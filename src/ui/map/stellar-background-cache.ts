@@ -3,11 +3,14 @@ import {
   type SpaceBackgroundView,
 } from '../space/space-background-renderer';
 
-/** Preserve the existing nebula and stars, refreshing their slow drift independently. */
+import { StellarStarfield } from './stellar-starfield';
+
+/** Preserve cached nebulae and project a seeded 3D sky independently. */
 export class StellarBackgroundCache {
   private readonly canvas = document.createElement('canvas');
   private renderer: SpaceBackgroundRenderer | null = null;
   private seed = -1;
+  private starfield: StellarStarfield | null = null;
   private stamp = '';
 
   draw(
@@ -43,13 +46,15 @@ export class StellarBackgroundCache {
     if (!this.renderer || this.seed !== seed) {
       this.renderer = new SpaceBackgroundRenderer(context, seed);
       this.seed = seed;
+      this.starfield = new StellarStarfield(seed);
       this.stamp = '';
     }
     if (this.stamp !== stamp) {
       if (this.canvas.width !== width) this.canvas.width = width;
       if (this.canvas.height !== height) this.canvas.height = height;
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
-      this.renderer.draw({ ...view, timeSeconds: time });
+      this.renderer.draw({ ...view, timeSeconds: time, spatialStars: true });
+      this.starfield?.draw(context, view);
       this.stamp = stamp;
     }
     target.drawImage(this.canvas, 0, 0, view.width, view.height);
@@ -58,6 +63,7 @@ export class StellarBackgroundCache {
 
   destroy(): void {
     this.renderer = null;
+    this.starfield = null;
     this.canvas.width = 1;
     this.canvas.height = 1;
     this.stamp = '';

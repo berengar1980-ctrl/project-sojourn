@@ -33,6 +33,7 @@ export interface SpaceBackgroundView {
   readonly cameraZoom: number;
   readonly timeSeconds: number;
   readonly orientation?: SpaceViewOrientation;
+  readonly spatialStars?: boolean;
 }
 
 function createRandom(seed: number): () => number {
@@ -80,9 +81,11 @@ export class SpaceBackgroundRenderer {
     this.drawBase(view.width, view.height);
     this.drawMilkyWay(view);
     this.drawNebulae(view);
-    this.drawStars(this.farStars, view, 0.13);
-    this.drawStars(this.midStars, view, 0.36);
-    this.drawStars(this.nearStars, view, 0.62);
+    if (!view.spatialStars) {
+      this.drawStars(this.farStars, view, 0.13);
+      this.drawStars(this.midStars, view, 0.36);
+      this.drawStars(this.nearStars, view, 0.62);
+    }
   }
 
   private createStars(
