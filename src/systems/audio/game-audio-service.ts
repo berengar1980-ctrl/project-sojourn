@@ -126,6 +126,28 @@ function tryPlayAmbience(ambience: HTMLAudioElement, enabled: boolean): void {
   });
 }
 
+function updateRcsBursts(
+  hardpoints: ShipHardpoints,
+  state: Parameters<GameAudioService['updatePlayerRcs']>[1],
+  timeSeconds: number,
+  activeThrusters: ReadonlySet<string>,
+  playRcsBurst: (intensity: number, timeSeconds: number) => void
+): Set<string> {
+  const demand: ManeuverDemand = {
+    turnRateRadiansPerSecond: state.turnRateRadiansPerSecond,
+    angularThrust: state.angularThrust,
+    lateralThrust: state.lateralThrust,
+    longitudinalThrust: longitudinalManeuverDemand(state.speed),
+  };
+  const bursts = activeManeuverThrusterBursts(hardpoints, demand, timeSeconds);
+  const next = new Set(bursts.map((burst) => burst.id));
+  const started = bursts.filter((burst) => !activeThrusters.has(burst.id));
+  if (started.length > 0) {
+    playRcsBurst(Math.max(...started.map((burst) => burst.intensity)), timeSeconds);
+  }
+  return next;
+}
+
 export function createGameAudioService(): GameAudioService {
   let settings = loadStoredSettings();
   const combat = createCombatAudio(settings.combatVolume);
@@ -212,19 +234,7 @@ export function createGameAudioService(): GameAudioService {
 
     updatePlayerRcs(hardpoints, state, timeSeconds) {
       playAmbience();
-      const demand: ManeuverDemand = {
-        turnRateRadiansPerSecond: state.turnRateRadiansPerSecond,
-        angularThrust: state.angularThrust,
-        lateralThrust: state.lateralThrust,
-        longitudinalThrust: longitudinalManeuverDemand(state.speed),
-      };
-      const bursts = activeManeuverThrusterBursts(hardpoints, demand, timeSeconds);
-      const next = new Set(bursts.map((burst) => burst.id));
-      const started = bursts.filter((burst) => !activeThrusters.has(burst.id));
-      if (started.length > 0) {
-        playRcsBurst(Math.max(...started.map((burst) => burst.intensity)), timeSeconds);
-      }
-      activeThrusters = next;
+      activeThrusters = updateRcsBursts(hardpoints, state, timeSeconds, activeThrusters, playRcsBurst);
     },
 
     clearPlayerRcs() {

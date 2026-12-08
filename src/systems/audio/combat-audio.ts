@@ -19,6 +19,53 @@ interface Cursor {
   impact: number;
 }
 
+function observeLaunches(
+  duel: StrategicCombatSnapshot,
+  cursor: Cursor,
+  baseline: boolean,
+  emit: (sound: CombatSound) => void
+): void {
+  for (const launch of duel.recentWeaponLaunches ?? []) {
+    if (launch.serial <= cursor.launch) continue;
+    cursor.launch = launch.serial;
+    if (!baseline && duel.elapsedSeconds - launch.elapsedSeconds < 0.5) {
+      emit({ family: launch.family, phase: 'launch', delay: 0 });
+    }
+  }
+}
+
+function observeImpacts(
+  duel: StrategicCombatSnapshot,
+  cursor: Cursor,
+  baseline: boolean,
+  emit: (sound: CombatSound) => void
+): void {
+  // The final impact may also be present in recentImpacts: serial deduplication
+  // ensures exactly one sound per real shield/hull damage event.
+  const impacts = [
+    ...(duel.recentImpacts ?? []),
+    ...(duel.lastImpact ? [duel.lastImpact] : []),
+  ].sort((a, b) => a.serial - b.serial);
+  for (const impact of impacts) {
+    if (impact.serial <= cursor.impact) continue;
+    cursor.impact = impact.serial;
+    const family = impact.weaponFamily ?? impact.mineKind;
+    if (
+      baseline ||
+      !family ||
+      impact.damage <= 0 ||
+      (impact.layer !== 'shield' && impact.layer !== 'hull')
+    ) {
+      continue;
+    }
+    emit({
+      family,
+      phase: impact.layer,
+      delay: impact.weaponFamily ? WEAPON_VISUALS[impact.weaponFamily].impactDelaySeconds : 0,
+    });
+  }
+}
+
 /** One shared cursor per duel, independent of the number of views or redraws. */
 export class CombatAudioEvents {
   private readonly cursors = new Map<string, Cursor>();
@@ -45,37 +92,8 @@ export class CombatAudioEvents {
       const baseline = cursor.elapsed < 0 && duel.elapsedSeconds > 0.3;
       cursor.elapsed = Math.max(cursor.elapsed, duel.elapsedSeconds);
       cursor.lastSeen = now;
-      for (const launch of duel.recentWeaponLaunches ?? []) {
-        if (launch.serial <= cursor.launch) continue;
-        cursor.launch = launch.serial;
-        if (!baseline && duel.elapsedSeconds - launch.elapsedSeconds < 0.5) {
-          emit({ family: launch.family, phase: 'launch', delay: 0 });
-        }
-      }
-      // The final impact may also be present in recentImpacts: serial deduplication
-      // ensures exactly one sound per real shield/hull damage event.
-      const impacts = [
-        ...(duel.recentImpacts ?? []),
-        ...(duel.lastImpact ? [duel.lastImpact] : []),
-      ].sort((a, b) => a.serial - b.serial);
-      for (const impact of impacts) {
-        if (impact.serial <= cursor.impact) continue;
-        cursor.impact = impact.serial;
-        const family = impact.weaponFamily ?? impact.mineKind;
-        if (
-          baseline ||
-          !family ||
-          impact.damage <= 0 ||
-          (impact.layer !== 'shield' && impact.layer !== 'hull')
-        ) {
-          continue;
-        }
-        emit({
-          family,
-          phase: impact.layer,
-          delay: impact.weaponFamily ? WEAPON_VISUALS[impact.weaponFamily].impactDelaySeconds : 0,
-        });
-      }
+      observeLaunches(duel, cursor, baseline, emit);
+      observeImpacts(duel, cursor, baseline, emit);
     }
   }
 }
