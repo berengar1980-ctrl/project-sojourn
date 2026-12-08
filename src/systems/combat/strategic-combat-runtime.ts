@@ -41,7 +41,7 @@ export function recordRuntimeWeaponLaunch(
 }
 
 /** Preserve the legacy mine impact stream while retaining each audio event. */
-export function recordRuntimeMineImpact(
+export function recordMineImpact(
   runtime: StrategicCombatRuntime,
   impact: CombatImpactSnapshot,
   mineKind: NonNullable<CombatImpactSnapshot['mineKind']>

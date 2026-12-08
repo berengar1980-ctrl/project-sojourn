@@ -7,8 +7,7 @@ import type {
   CombatWreckVariant,
   SalvageContainerVariant,
 } from '../../core/salvage-types';
-import type { MineContactLevel, ShipMineDefinition } from '../../core/combat-types';
-import type { CombatWeaponLaunchSnapshot } from '../../core/combat-types';
+import type { MineContactLevel, ShipMineDefinition, WeaponLaunch } from '../../core/combat-types';
 import type { ShieldImpactEffect } from '../../core/shield-types';
 import type { ShipComponentDefinition } from '../../data/ships/ship-component-catalog';
 import type { CombatPowerBudget } from './combat-power-types';
@@ -273,7 +272,7 @@ export interface StrategicCombatSnapshot {
   readonly thrownAsteroids: readonly ThrownAsteroidSnapshot[];
   readonly lastImpact: CombatImpactSnapshot | null;
   readonly recentImpacts: readonly CombatImpactSnapshot[];
-  readonly recentWeaponLaunches?: readonly CombatWeaponLaunchSnapshot[];
+  readonly recentWeaponLaunches?: readonly WeaponLaunch[];
   readonly recentMineImpacts?: readonly CombatImpactSnapshot[];
   readonly arena: {
     readonly width: number;
@@ -493,6 +492,6 @@ export interface StrategicCombatRuntime {
   impactSerial: number;
   lastImpact: CombatImpactSnapshot | null;
   recentImpacts: CombatImpactSnapshot[];
-  recentWeaponLaunches?: CombatWeaponLaunchSnapshot[];
+  recentWeaponLaunches?: WeaponLaunch[];
   recentMineImpacts?: CombatImpactSnapshot[];
 }

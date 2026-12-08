@@ -51,7 +51,7 @@ export interface MineDetectionResult {
 }
 
 /** Presentation metadata for an actual weapon launch. */
-export interface CombatWeaponLaunchSnapshot {
+export interface WeaponLaunch {
   readonly serial: number;
   readonly family: ShipWeaponFamily;
   readonly elapsedSeconds: number;

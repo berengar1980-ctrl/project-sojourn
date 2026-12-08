@@ -11,7 +11,7 @@ import type {
 
 import { distance, MINE_DROP_COOLDOWN, normalize } from './strategic-combat-geometry';
 
-import { runtimeEnemy, runtimeCombatant, recordRuntimeMineImpact } from './strategic-combat-runtime';
+import { runtimeEnemy, runtimeCombatant, recordMineImpact } from './strategic-combat-runtime';
 
 import { applyDamage } from './strategic-combat-damage';
 
@@ -165,7 +165,7 @@ function advanceRuntimeMine(
     'missile',
     runtime.impactSerial
   );
-  recordRuntimeMineImpact(
+  recordMineImpact(
     runtime,
     {
       serial: runtime.impactSerial,

@@ -37,7 +37,12 @@ export function ballisticInterceptPoint(
 }
 
 /** Vary visual hull contact without changing the historical obstruction or damage ray. */
-export function hullVisualAim(serial: number, muzzle: CombatPoint, end: CombatPoint, shieldHp: number) {
+export function hullVisualAim(
+  serial: number,
+  muzzle: CombatPoint,
+  end: CombatPoint,
+  shieldHp: number
+) {
   if (shieldHp > 0) return end;
   const bearing = Math.atan2(end.y - muzzle.y, end.x - muzzle.x);
   const spread = Math.sin((serial + 1) * 2.39996) * 9;
