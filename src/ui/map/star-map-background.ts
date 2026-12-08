@@ -3,7 +3,7 @@ import type { SpaceBackgroundRenderer } from '../space/space-background-renderer
 import type { MapCamera } from './map-camera';
 import type { NavMapRenderer } from './nav-map-renderer';
 import type { Stellar3dRenderer } from './stellar-3d-renderer';
-import type { StarMapDisplayMode } from './topdown-map-renderer';
+import type { StarMapDisplayMode } from './star-map-display-mode';
 import { mapBackgroundSeed } from './map-visual-scale';
 
 export function drawStarMapBackground(

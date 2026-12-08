@@ -28,6 +28,7 @@ import {
   drawStarMapStation,
 } from './stellar-scene-bodies';
 import { drawStarMapBackground } from './star-map-background';
+import type { StarMapDisplayMode } from './star-map-display-mode';
 import { drawStarMapDangerRegions } from './star-map-danger-regions';
 import { drawSafeDestinationRings } from './star-map-safe-destination-rings';
 import { drawStarMapWreckMarker } from './star-map-wreck-marker';
@@ -47,7 +48,7 @@ import {
 import { PlanetRingRenderer } from './planet-ring-renderer';
 import { ProceduralStationRenderer } from '../space/procedural-station-renderer';
 
-export type StarMapDisplayMode = 'physical' | 'nav' | 'stellar-3d';
+export type { StarMapDisplayMode } from './star-map-display-mode';
 /** Shared scene orchestration; only celestial drawing and camera projection vary by mode. */
 export class StarMapRenderer {
   private readonly context: CanvasRenderingContext2D;
