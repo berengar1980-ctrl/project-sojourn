@@ -2496,3 +2496,9 @@ Einlagerungskosten werden nicht rückwirkend umbewertet. Rollenpreise,
 Arbeitsgebietsbewertung und Audit-Telemetrie benötigen keine Save-Felder.
 Regressionen prüfen Teilentnahme, Sofortzahlung, Herkunftsbonus,
 Frachtverlust und Wiederherstellung älterer Checkpoints.
+
+### Schiffsumgebung und Antriebsloop
+
+Panoramafenster und Ionenantrieb sind reine Audio-Präsentation im bestehenden
+GameAudioService. Der vorhandene Umgebungsregler steuert beide Loops.
+Schubzustand und Reisephase werden nur gelesen; keine neuen Save-Felder.

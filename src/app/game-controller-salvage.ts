@@ -275,6 +275,9 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
   }
   tickSalvageTraffic(context, deltaSeconds, combat, duels);
   if (combat) {
+    options.audio.setEngineThrust(
+      combat.attacker.hullHp > 0 ? (combat.attacker.longitudinalThrust ?? 0) : 0
+    );
     service.syncCombatPose(
       combat.attacker.position,
       combat.attacker.headingRadians,
