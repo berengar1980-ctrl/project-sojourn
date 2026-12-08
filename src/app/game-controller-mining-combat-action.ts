@@ -29,6 +29,10 @@ export function startPlayerMiningCombat(
   const target = patrolLocalActive(context) ? patrolCombatTarget(context, id) : localTarget;
   if (!local || !target) return;
   const targetVelocity = patrolCombatTarget(context, id)?.velocity ?? drone?.velocity;
+  const fallbackVelocity = {
+    x: Math.cos(target.headingRadians) * target.speed,
+    y: Math.sin(target.headingRadians) * target.speed,
+  };
   const arena =
     patrolCombatArena(context) ??
     localMiningCombatArena(
@@ -42,10 +46,7 @@ export function startPlayerMiningCombat(
       ...arena,
       defenderPosition: { ...target.position },
       defenderHeadingRadians: target.headingRadians,
-      defenderVelocity: targetVelocity ?? {
-        x: Math.cos(target.headingRadians) * target.speed,
-        y: Math.sin(target.headingRadians) * target.speed,
-      },
+      defenderVelocity: targetVelocity ?? fallbackVelocity,
     },
     playerInitiated
   );
