@@ -5,7 +5,7 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
-const { resolveAsteroidCollisions } = load('src/systems/local-space/local-space-collision.ts');
+const { resolveAsteroidCollisionPass } = load('src/systems/local-space/local-space-collision.ts');
 const { integrateAsteroids } = load('src/systems/local-space/local-space-physics.ts');
 const { generateSalvageField } = load('src/systems/salvage/salvage-field-generator.ts');
 const { salvageFieldPhysicsBodies } = load('src/systems/salvage/salvage-container-motion.ts');
@@ -30,7 +30,7 @@ function referenceCollisions(bodies) {
       for (let x = -reach; x <= reach; x++) {
         for (const second of buckets.get(column + x + ':' + (row + y)) ?? []) {
           if (second <= first) continue;
-          resolveAsteroidCollisions([body, bodies[second]]);
+          resolveAsteroidCollisionPass([body, bodies[second]]);
         }
       }
     }
@@ -45,13 +45,13 @@ for (const seed of [1, 17, 42]) {
     actual[i].position = { x: -35 + i * 18, y: 160 + (i % 3) * 12 };
   }
   const expected = structuredClone(actual);
-  resolveAsteroidCollisions(actual);
+  resolveAsteroidCollisionPass(actual);
   referenceCollisions(expected);
   assert.deepEqual(actual, expected);
   for (let step = 0; step < 8; step++) {
     integrateAsteroids(actual, 0.05, field.width, field.height);
     integrateAsteroids(expected, 0.05, field.width, field.height);
-    resolveAsteroidCollisions(actual);
+    resolveAsteroidCollisionPass(actual);
     referenceCollisions(expected);
     assert.deepEqual(actual, expected, 'numeric buckets must preserve exact body states');
   }

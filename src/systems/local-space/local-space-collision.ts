@@ -9,7 +9,13 @@ import {
 } from './local-space-physics';
 import { resolveContactImpulse, separateContactBodies } from '../../core/contact-impulse';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
-import { compoundContact, rockContactBody, shieldContactBody } from '../../core/compound-contact';
+import {
+  compoundContact,
+  rockContactBody,
+  rockPairBound,
+  rockPairContact,
+  shieldContactBody,
+} from '../../core/compound-contact';
 
 export { createShieldWorldGeometry } from '../../core/ship-contact-geometry';
 export type { ShieldWorldGeometry } from '../../core/ship-contact-geometry';
@@ -299,15 +305,15 @@ function depotCircleContactPoint(
   return undefined;
 }
 
-function resolveCollisionPair(a: LocalAsteroid, b: LocalAsteroid): void {
-  const maximumDistance = localAsteroidContactRadius(a) + localAsteroidContactRadius(b);
+function resolveCollisionPair(a: LocalAsteroid, b: LocalAsteroid, impulses: boolean): boolean {
+  const maximumDistance = rockPairBound(a) + rockPairBound(b);
   const dx = b.position.x - a.position.x;
   const dy = b.position.y - a.position.y;
-  if (dx * dx + dy * dy >= maximumDistance * maximumDistance) return;
+  if (dx * dx + dy * dy >= maximumDistance * maximumDistance) return false;
 
   const compound = usesCompoundContact(a) || usesCompoundContact(b);
-  const contact = compound ? compoundContact(rockContactBody(a), rockContactBody(b)) : null;
-  if (compound && !contact) return;
+  const contact = compound ? rockPairContact(a, b) : null;
+  if (compound && !contact) return false;
 
   const distance = Math.hypot(dx, dy);
   const normal = contact?.normal ?? collisionNormal(a, b);
@@ -318,24 +324,30 @@ function resolveCollisionPair(a: LocalAsteroid, b: LocalAsteroid): void {
     y: a.position.y + normal.y * localAsteroidContactRadius(a),
   };
   const contactPoint = radialPoint ?? contact?.point ?? defaultPoint;
-  resolvePairImpulse(a, b, normal, contactPoint);
+  if (impulses) resolvePairImpulse(a, b, normal, contactPoint);
   separateContactBodies(asteroidContactBody(a), asteroidContactBody(b), normal, overlap);
+  return overlap > 0.001;
 }
 
-export function resolveAsteroidCollisions(asteroids: readonly LocalAsteroid[]): void {
+/** One spatial-grid pass, exported for broad-phase parity tests. */
+export function resolveAsteroidCollisionPass(
+  asteroids: readonly LocalAsteroid[],
+  impulses = true
+): boolean {
   const buckets = collisionBuckets(asteroids);
+  let moved = false;
   // Standard mining fields use one cell. Large ship sections can overlap
   // objects two cells away; expand only when oversized obstacles exist.
   let maxRadius = 0;
   for (const body of asteroids) {
-    maxRadius = Math.max(maxRadius, localAsteroidContactRadius(body));
+    maxRadius = Math.max(maxRadius, rockPairBound(body));
   }
 
   asteroids.forEach((asteroid, first) => {
     const column = Math.floor(asteroid.position.x / COLLISION_CELL_SIZE);
     const row = Math.floor(asteroid.position.y / COLLISION_CELL_SIZE);
 
-    const reachDistance = localAsteroidContactRadius(asteroid) + maxRadius;
+    const reachDistance = rockPairBound(asteroid) + maxRadius;
     const reach = Math.max(1, Math.ceil(reachDistance / COLLISION_CELL_SIZE));
     for (let rowOffset = -reach; rowOffset <= reach; rowOffset += 1) {
       const columns = buckets.get(row + rowOffset);
@@ -345,9 +357,17 @@ export function resolveAsteroidCollisions(asteroids: readonly LocalAsteroid[]): 
         if (!candidates) continue;
         for (const second of candidates) {
           if (second <= first) continue;
-          resolveCollisionPair(asteroid, asteroids[second]!);
+          if (resolveCollisionPair(asteroid, asteroids[second]!, impulses)) moved = true;
         }
       }
     }
   });
+  return moved;
+}
+
+/** Rebuild the spatial grid after displacement; correction passes never add restitution kicks. */
+export function resolveAsteroidCollisions(asteroids: readonly LocalAsteroid[]): void {
+  for (let pass = 0; pass < 3; pass += 1) {
+    if (!resolveAsteroidCollisionPass(asteroids, pass === 0)) break;
+  }
 }
