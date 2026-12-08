@@ -193,7 +193,11 @@ export function projectOrbitalMapShip(
   const worldAngle = assignedAngle ?? Math.atan2(deltaY, deltaX);
   const angle = camera.screenHeading?.(worldAngle, location.position) ?? worldAngle;
   const scale = camera.perspectiveScale?.(location.position) ?? 1;
-  const radius = orbitalMapShipRadius(location, camera.getRelativeZoom(), shipWidth / scale) * scale;
+  const radius =
+    mapLocationVisualRadius(location, camera.getRelativeZoom()) * scale +
+    ORBIT_OUTLINE_OFFSET +
+    shipWidth * 0.5 +
+    SHIP_GAP;
   const target = {
     x: center.x + Math.cos(angle) * radius,
     y: center.y + Math.sin(angle) * radius,

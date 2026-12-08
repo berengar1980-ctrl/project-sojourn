@@ -123,7 +123,7 @@ export function drawStarMapDangerRegions(
 
   // Screen-wide base, not clipped to world x=0..width or y=0..height.
   // This is the ONLY red background in the Narrows, including pirate hotspots.
-  if (defaultDanger === 3 && bands.red && !camera.isPerspective()) {
+  if (defaultDanger === 3 && bands.red && !camera.isPerspective?.()) {
     const ambient = ctx.createLinearGradient(0, 0, width, height);
     ambient.addColorStop(0, 'rgba(168,47,65,0.21)');
     ambient.addColorStop(0.5, 'rgba(178,51,68,0.24)');
@@ -143,7 +143,7 @@ export function drawStarMapDangerRegions(
     cloudCache.set(regions, cached);
   }
 
-  if (camera.isPerspective()) {
+  if (camera.isPerspective?.()) {
     drawStellarDangerFog(ctx, camera, cached, bands, width, height);
     ctx.restore();
     return;

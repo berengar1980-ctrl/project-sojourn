@@ -33,6 +33,8 @@ const dependencies = {
   '../../core/performance-diagnostics': { measurePerformance: (_name, run) => run() },
   './map-visual-scale': scale,
   './stellar-scene-bodies': sceneBodies,
+  './stellar-depth-queue': require('../../src/ui/map/stellar-depth-queue.ts'),
+  './star-map-background': require('../../src/ui/map/star-map-background.ts'),
   './star-map-danger-regions': {
     drawStarMapDangerRegions: (_ctx, _camera, regions, bands, visible) => {
       calls.push({ type: 'fog', regions, bands, visible });
@@ -64,6 +66,7 @@ camera.fit(width, height);
 
 function render(mode, yaw, tilt) {
   calls.length = 0;
+  camera.setPerspectiveEnabled(mode === 'stellar-3d');
   camera.setOrientation(yaw, tilt);
   const renderer = Object.create(StarMapRenderer.prototype);
   const bodies = [];
@@ -72,7 +75,12 @@ function render(mode, yaw, tilt) {
     context: { clearRect: noop },
     camera,
     displayMode: mode,
-    model: { ...narrowsSector, locations, worldId: narrowsSector.id },
+    model: {
+      ...narrowsSector,
+      locations,
+      worldId: narrowsSector.id,
+      playerShip: { position: narrowsSector.star.position },
+    },
     backgroundRenderer: { draw: (view) => calls.push({ type: 'background', view }) },
     navRenderer: {
       drawBackground: noop,
@@ -117,19 +125,28 @@ function render(mode, yaw, tilt) {
   renderer.drawFrame();
   const visible = locations.filter((location) => {
     const center = camera.worldToScreen(location.position, width, height);
-    const radius = scale.mapLocationVisualRadius(location, camera.getRelativeZoom());
+    const radius =
+      scale.mapLocationVisualRadius(location, camera.getRelativeZoom()) *
+      camera.perspectiveScale(location.position);
     return (
       mode !== 'stellar-3d' ||
       sceneBodies.stellarLocationVisible(center, radius, location.name, width, height)
     );
   });
   assert.equal(bodies.length, visible.length);
+  if (mode === 'stellar-3d') {
+    visible.sort((a, b) => camera.depthAt(a.position) - camera.depthAt(b.position));
+  }
   assert.equal(renderer.hitAreas.length, locations.length);
   for (const [index, body] of bodies.entries()) {
     const location = visible[index];
     assert.equal(body.id, location.id);
     assert.equal(body.biome, location.planetBiome);
-    assert.equal(body.radius, scale.mapLocationVisualRadius(location, camera.getRelativeZoom()));
+    assert.equal(
+      body.radius,
+      scale.mapLocationVisualRadius(location, camera.getRelativeZoom()) *
+        camera.perspectiveScale(location.position)
+    );
     const expected = camera.worldToScreen(location.position, width, height);
     assert.equal(body.center.x, expected.x);
     assert.equal(body.center.y, expected.y);

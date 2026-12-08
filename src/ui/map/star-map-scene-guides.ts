@@ -65,9 +65,11 @@ export function drawOrbits(
     .sort((a, b) => a.radius - b.radius);
   context.save();
   for (const [index, orbit] of starOrbits.entries()) {
-    const major = camera.isPerspective() && index % 4 === 0;
+    const major = camera.isPerspective?.() && index % 4 === 0;
     context.strokeStyle = orbit.emphasized
-      ? camera.isPerspective() ? 'rgba(129, 151, 174, .24)' : 'rgba(129, 151, 174, .12)'
+      ? camera.isPerspective?.()
+        ? 'rgba(129, 151, 174, .24)'
+        : 'rgba(129, 151, 174, .12)'
       : major
         ? 'rgba(129, 151, 174, .16)'
         : 'rgba(129, 151, 174, .026)';

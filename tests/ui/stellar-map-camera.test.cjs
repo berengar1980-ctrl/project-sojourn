@@ -66,4 +66,33 @@ camera.setCloseZoomEnabled(false);
 close(camera.getRelativeZoom(), STANDARD_MAP_MAX_ZOOM);
 closePoint(camera.getCenter(), world);
 
+// The new projection changes only the 3D presentation and is exactly invertible.
+camera.fit(width, height);
+camera.setPerspectiveEnabled(true);
+camera.setOrientation(0, Math.PI / 3);
+const origin = camera.getCenter();
+const nearer = { x: origin.x, y: origin.y + 1800 };
+const farther = { x: origin.x, y: origin.y - 1800 };
+assert.ok(camera.perspectiveScale(nearer) > 1);
+assert.ok(camera.perspectiveScale(farther) < 1);
+assert.ok(camera.depthAt(nearer) > camera.depthAt(farther));
+for (const yaw of [0, 0.6, -2.2, Math.PI]) {
+  for (const tilt of [0, 0.4, Math.PI / 3]) {
+    camera.setOrientation(yaw, tilt);
+    for (const point of [world, nearer, farther, { x: 100000, y: -100000 }]) {
+      closePoint(
+        camera.screenToWorld(camera.worldToScreen(point, width, height), width, height),
+        point
+      );
+    }
+  }
+}
+camera.setOrientation(0.7, 0.8);
+const perspectiveAnchor = { x: 400, y: 570 };
+const worldAnchor = camera.screenToWorld(perspectiveAnchor, width, height);
+camera.zoomAt(2, perspectiveAnchor, width, height);
+closePoint(camera.screenToWorld(perspectiveAnchor, width, height), worldAnchor);
+camera.setPerspectiveEnabled(false);
+assert.equal(camera.perspectiveScale(nearer), 1);
+assert.equal(camera.depthAt(nearer), 0);
 console.log('PASS shared star-map camera projection, zoom, focus and round-trip input');
