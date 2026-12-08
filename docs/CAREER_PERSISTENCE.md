@@ -1,5 +1,25 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Drohnenzielwahl, Trefferdarstellung und Kollisionsschaden (PR #456)
+
+**Keine Änderung am Save-Schema:** Die auswählbare Hauptdrohne verwendet
+die bereits registrierte NPC-ID und die vorhandene lokale Drohnenpose.
+Zielauswahl und Kampfbeitritt nutzen die bestehenden Szenen- und
+Engagement-Owner. Es wird kein zusätzlicher Combat-Actor gespeichert.
+Minenzoom, Schwebebewegung und die Trennung von Schild- und Hülleneffekten
+sind reine Darstellung aus bestehenden Snapshots und Laufzeitdaten.
+
+Das Masseverhältnis eines Asteroiden zum Schiff ist ein flüchtiger Wert
+des Kontaktresultats und wird aus den vorhandenen Körpermassen berechnet.
+Die gemeinsame Schadensformel erzeugt keine neue Zustandsautorität.
+Schild-HP, Hüllen-HP und Hüllenmarken verbleiben bei den bisherigen
+Local-Space-, Combat- und Ship-Operating-Ownern; bestehende Checkpoint-
+und Rückkehradapter bleiben unverändert. NPCs außerhalb aktiver Gefechte
+behalten ihre bisherige Kontaktbehandlung ohne Kollisionsschaden.
+Keine neue Save-Version oder Migration. Regressionstests prüfen die
+Massenskalierung, die lokale und native Schildschadensparität sowie
+Drohnenauswahl, Minenzoom und Schildtreffereffekte.
+
 ## Mehrfachauswahl bei der Materialbergung (PR #449)
 
 **Keine Speicheränderung:** Die ausgewählten Material-IDs und die Reihenfolge
