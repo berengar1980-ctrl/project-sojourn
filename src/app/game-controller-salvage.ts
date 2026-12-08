@@ -112,6 +112,18 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
 function refreshSalvageScene(context: SalvageSceneRuntime): void {
   context.state.panel?.update(salvageSceneModel(context));
 }
+function attackSceneNpc(context: SalvageSceneRuntime, id: string, playerInitiated = true): void {
+  attackSalvageNpc(
+    context.options,
+    context.field,
+    context.service,
+    context.npcSalvage,
+    context.pirates,
+    id,
+    playerInitiated,
+    context.drone
+  );
+}
 function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
   const { options, service, state } = context;
   const refresh = (): void => refreshSalvageScene(context);
@@ -138,16 +150,7 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
       refresh();
     },
     onAttackNpc(id) {
-      attackSalvageNpc(
-        options,
-        context.field,
-        service,
-        context.npcSalvage,
-        context.pirates,
-        id,
-        true,
-        context.drone
-      );
+      attackSceneNpc(context, id);
     },
     ...salvageCombatControlOptions(options, refresh),
     onNavigate(target) {
@@ -445,16 +448,7 @@ function sceneController(context: SalvageSceneRuntime): SalvageSceneController {
       return context.pirates.body(id) ?? context.npcSalvage.ships.find((ship) => ship.npcId === id);
     },
     attackNpc(id, playerInitiated) {
-      attackSalvageNpc(
-        options,
-        field,
-        service,
-        context.npcSalvage,
-        context.pirates,
-        id,
-        playerInitiated,
-        context.drone
-      );
+      attackSceneNpc(context, id, playerInitiated);
     },
     getField() {
       return field;

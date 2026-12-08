@@ -191,23 +191,8 @@ export function controllerLocalModel(context: ControllerRuntimeContext) {
   return patrol ?? standardControllerLocalModel(context);
 }
 
-function standardControllerLocalModel(context: ControllerRuntimeContext) {
-  const model = createControllerLocalModel(
-    context.state.localSpace,
-    context.state.activeShip,
-    context.navigation,
-    context.state.localNpcMining,
-    context.state.selectedNpcId,
-    context.state.embeddedCombat === 'local-space'
-      ? (context.engagements.activePlayerCombat()?.getSnapshot() ?? null)
-      : null
-  );
-  const locationId = context.state.localSpace?.getSnapshot().instance.sourceLocationId;
-  const asteroidId = model.selectedAsteroid?.id;
-  const knownClaims = locationId ? context.economy.asteroidClaims.claimsAt(locationId) : [];
-  const claimByAsteroid = new Map(knownClaims.map((claim) => [claim.asteroidId, claim]));
-  const owner = asteroidId ? (claimByAsteroid.get(asteroidId)?.ownerId ?? null) : null;
-  const pirateShips = locationId
+function localPirateContacts(context: ControllerRuntimeContext, locationId: string | undefined) {
+  return locationId
     ? (
         context.economy.localPirates.get(locationId)?.snapshot(context.economy.sectorNpcs.npcs) ??
         []
@@ -240,6 +225,25 @@ function standardControllerLocalModel(context: ControllerRuntimeContext) {
         ];
       })
     : [];
+}
+
+function standardControllerLocalModel(context: ControllerRuntimeContext) {
+  const model = createControllerLocalModel(
+    context.state.localSpace,
+    context.state.activeShip,
+    context.navigation,
+    context.state.localNpcMining,
+    context.state.selectedNpcId,
+    context.state.embeddedCombat === 'local-space'
+      ? (context.engagements.activePlayerCombat()?.getSnapshot() ?? null)
+      : null
+  );
+  const locationId = context.state.localSpace?.getSnapshot().instance.sourceLocationId;
+  const asteroidId = model.selectedAsteroid?.id;
+  const knownClaims = locationId ? context.economy.asteroidClaims.claimsAt(locationId) : [];
+  const claimByAsteroid = new Map(knownClaims.map((claim) => [claim.asteroidId, claim]));
+  const owner = asteroidId ? (claimByAsteroid.get(asteroidId)?.ownerId ?? null) : null;
+  const pirateShips = localPirateContacts(context, locationId);
   const escaped = fieldDepartures(context);
   const npcCombats = localNpcCombatSnapshots(context, locationId);
   const drone = locationId ? context.economy.securityDrones.get(locationId) : null;

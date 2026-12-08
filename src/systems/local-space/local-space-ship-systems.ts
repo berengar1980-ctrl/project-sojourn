@@ -54,6 +54,31 @@ function initialHullState(
   };
 }
 
+function applyLocalCollisionHit(
+  shield: ShieldState,
+  collision: ShieldCollisionImpact,
+  impactId: number
+) {
+  return applyShieldHit(
+    shield,
+    {
+      source: 'asteroid',
+      point: collision.point,
+      normal: collision.normal,
+      surfaceAnchor: collision.surfaceAnchor,
+      ...(collision.asteroidMassRatio === undefined
+        ? { impactEnergy: collision.kineticEnergy }
+        : {
+            directDamage: asteroidCollisionDamage(
+              collision.impactSpeed,
+              collision.asteroidMassRatio
+            ),
+          }),
+    },
+    impactId
+  );
+}
+
 export function createLocalSpaceShipSystems(
   options: LocalSpaceSystemsOptions | undefined,
   hardpoints: ShipHardpoints
@@ -126,24 +151,7 @@ export function createLocalSpaceShipSystems(
     applyCollision(collision, pose) {
       const physicalBody = collision.asteroidMassRatio !== undefined;
       const shieldWasActive = shield.currentHp > 0;
-      const result = applyShieldHit(
-        shield,
-        {
-          source: 'asteroid',
-          point: collision.point,
-          normal: collision.normal,
-          surfaceAnchor: collision.surfaceAnchor,
-          ...(collision.asteroidMassRatio === undefined
-            ? { impactEnergy: collision.kineticEnergy }
-            : {
-                directDamage: asteroidCollisionDamage(
-                  collision.impactSpeed,
-                  collision.asteroidMassRatio
-                ),
-              }),
-        },
-        shieldImpactCounter
-      );
+      const result = applyLocalCollisionHit(shield, collision, shieldImpactCounter);
       shieldImpactCounter += 1;
       if (result.damage > 0) {
         if (!physicalBody || shieldWasActive) shieldImpacts.push(result.impact);
