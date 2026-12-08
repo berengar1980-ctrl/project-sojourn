@@ -9,7 +9,7 @@ import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat
 import { resolveWorkTractor } from '../systems/local-space/work-target-stabilization';
 import { salvageFieldPhysicsBodies } from '../systems/salvage/salvage-container-motion';
 import { measurePerformance } from '../core/performance-diagnostics';
-import { attackSalvageNpc } from './game-controller-salvage-attack';
+import { attackSceneNpc } from './game-controller-salvage-attack';
 import { stationedDroneContact } from './game-controller-field-drone-contact';
 import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import { advanceSalvagePirateResponse } from './game-controller-salvage-pirates';
@@ -111,18 +111,6 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
 }
 function refreshSalvageScene(context: SalvageSceneRuntime): void {
   context.state.panel?.update(salvageSceneModel(context));
-}
-function attackSceneNpc(context: SalvageSceneRuntime, id: string, playerInitiated = true): void {
-  attackSalvageNpc(
-    context.options,
-    context.field,
-    context.service,
-    context.npcSalvage,
-    context.pirates,
-    id,
-    playerInitiated,
-    context.drone
-  );
 }
 function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
   const { options, service, state } = context;

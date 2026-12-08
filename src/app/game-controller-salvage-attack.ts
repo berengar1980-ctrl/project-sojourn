@@ -1,4 +1,5 @@
 import type { SalvageField } from '../core/salvage-types';
+import type { SalvageSceneRuntime } from './game-controller-salvage-types';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
 import { stationedDroneTarget } from './game-controller-field-drone-contact';
 import type { NpcLocalSalvageService } from '../systems/npcs/npc-local-salvage-service';
@@ -71,5 +72,18 @@ export function attackSalvageNpc(
       },
     },
     playerInitiated
+  );
+}
+
+export function attackSceneNpc(context: SalvageSceneRuntime, id: string, playerInitiated = true): void {
+  attackSalvageNpc(
+    context.options,
+    context.field,
+    context.service,
+    context.npcSalvage,
+    context.pirates,
+    id,
+    playerInitiated,
+    context.drone
   );
 }

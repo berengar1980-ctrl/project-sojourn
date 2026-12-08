@@ -260,6 +260,10 @@ export function labImpact(
     // The impact layer is captured at contact, including the shield-breaking shot.
     // Never draw hull fractures, hot debris or explosive hull effects on that layer.
     if (shield) {
+      if (family === 'flux_projector') {
+        impact_flux_projector({ ...frame, c: field });
+        return;
+      }
       frame.surface(3 + frame.u * 12, 2 + frame.z * 3, frame.a * 0.8);
       frame.flash(2);
       return;
