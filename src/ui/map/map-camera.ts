@@ -202,7 +202,10 @@ export class MapCamera {
       for (let index = 0; index <= 72; index += 1) {
         const angle = (index * Math.PI * 2) / 72;
         const point = this.worldToScreen(
-          { x: worldCenter.x + Math.cos(angle) * radius, y: worldCenter.y + Math.sin(angle) * radius },
+          {
+            x: worldCenter.x + Math.cos(angle) * radius,
+            y: worldCenter.y + Math.sin(angle) * radius,
+          },
           width,
           height
         );

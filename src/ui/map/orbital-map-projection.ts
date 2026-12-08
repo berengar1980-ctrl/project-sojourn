@@ -72,9 +72,10 @@ export class OrbitalMapTransitions {
 export function orbitalMapShipRadius(
   location: StarMapLocationView,
   relativeZoom: number,
-  shipWidth: number
+  shipWidth: number,
+  perspectiveScale = 1
 ): number {
-  const bodyRadius = mapLocationVisualRadius(location, relativeZoom);
+  const bodyRadius = mapLocationVisualRadius(location, relativeZoom) * perspectiveScale;
   return bodyRadius + ORBIT_OUTLINE_OFFSET + shipWidth * 0.5 + SHIP_GAP;
 }
 
@@ -193,11 +194,7 @@ export function projectOrbitalMapShip(
   const worldAngle = assignedAngle ?? Math.atan2(deltaY, deltaX);
   const angle = camera.screenHeading?.(worldAngle, location.position) ?? worldAngle;
   const scale = camera.perspectiveScale?.(location.position) ?? 1;
-  const radius =
-    mapLocationVisualRadius(location, camera.getRelativeZoom()) * scale +
-    ORBIT_OUTLINE_OFFSET +
-    shipWidth * 0.5 +
-    SHIP_GAP;
+  const radius = orbitalMapShipRadius(location, camera.getRelativeZoom(), shipWidth, scale);
   const target = {
     x: center.x + Math.cos(angle) * radius,
     y: center.y + Math.sin(angle) * radius,

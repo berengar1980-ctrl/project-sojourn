@@ -98,6 +98,15 @@ class StellarFogProjection {
     target.drawImage(this.viewport, 0, 0, width, height);
   }
 
+  destroy(): void {
+    this.rotated.width = 1;
+    this.rotated.height = 1;
+    this.viewport.width = 1;
+    this.viewport.height = 1;
+    this.geometry = null;
+    this.atlas = null;
+  }
+
   private compose(
     atlas: FogAtlas,
     bands: Readonly<Record<Band, boolean>>,
@@ -130,7 +139,14 @@ class StellarFogProjection {
         atlas.extentHeight
       );
     }
-    return { canvas: this.rotated, center, size, scale, cosine: Math.cos(yaw), sine: Math.sin(yaw) };
+    return {
+      canvas: this.rotated,
+      center,
+      size,
+      scale,
+      cosine: Math.cos(yaw),
+      sine: Math.sin(yaw),
+    };
   }
 
   private project(camera: MapCamera, atlas: RotatedAtlas, width: number, height: number): void {
@@ -174,4 +190,9 @@ export function drawStellarDangerFog(
     caches.set(camera, cache);
   }
   cache.draw(ctx, camera, atlas, bands, width, height);
+}
+
+export function releaseStellarDangerFog(camera: MapCamera): void {
+  caches.get(camera)?.destroy();
+  caches.delete(camera);
 }

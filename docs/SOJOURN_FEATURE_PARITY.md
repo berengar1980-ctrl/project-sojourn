@@ -1,5 +1,15 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-08): Perspektivische Bildkomposition (PR #454)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Der 3D-Modus erhält perspektivische Skalierung und Tiefensortierung,
+einen deterministischen räumlichen Sternenhintergrund, perspektivisch
+projizierte bestehende Gefahrenatlanten mit weichen roten Nebelloben,
+hellere Nachtseiten und differenzierte Orbitlinien. Die Planetenmaterialien
+bleiben feste GPU-Texturen. Weltkoordinaten, sichere Anflugbereiche,
+Kontakt-IDs, Simulation und 2D-Renderpfade bleiben erhalten.
+
 ## Review-Log (2026-12-08): Feldkampf, Drohnen und Minen (PR #456)
 
 **keine Statusänderung** der 241 Voidbound-Feature-IDs. Hauptdrohnen

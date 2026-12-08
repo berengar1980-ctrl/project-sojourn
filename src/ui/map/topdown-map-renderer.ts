@@ -19,6 +19,7 @@ import { OrbitalMapSceneProjection } from './orbital-map-scene-projection';
 import { NavMapRenderer } from './nav-map-renderer';
 import { Stellar3dRenderer } from './stellar-3d-renderer';
 import { StellarDepthQueue } from './stellar-depth-queue';
+import { releaseStellarDangerFog } from './stellar-danger-projection';
 import {
   stellarStarOptions,
   stellarPlanetOptions,
@@ -96,6 +97,7 @@ export class StarMapRenderer {
 
   update(model: StarMapViewModel): void {
     if (model.worldId !== this.model.worldId) {
+      releaseStellarDangerFog(this.camera);
       this.camera = new MapCamera(model.width, model.height);
       this.camera.setCloseZoomEnabled(this.is3dMode());
       this.camera.setPerspectiveEnabled(this.is3dMode());
@@ -108,7 +110,6 @@ export class StarMapRenderer {
     if (!this.hasFitted) this.resize();
     else this.draw();
   }
-
   resize(): void {
     const rect = this.canvas.getBoundingClientRect();
     // Match the local-space renderer's pixel budget on high-DPI displays.
@@ -124,7 +125,6 @@ export class StarMapRenderer {
     }
     this.draw();
   }
-
   resetCamera(): void {
     const rect = this.canvas.getBoundingClientRect();
     this.camera.fit(rect.width, rect.height, starMapContentBounds(this.model));
@@ -140,7 +140,6 @@ export class StarMapRenderer {
     this.camera.focus(target.position);
     this.draw();
   }
-
   toggleHardpointDebug(): void {
     this.shipRenderer.toggleHardpointDebug();
   }
@@ -152,6 +151,7 @@ export class StarMapRenderer {
       this.camera.setOrientation(this.orientation.yaw, this.orientation.tilt);
     } else {
       this.stellar?.destroy();
+      releaseStellarDangerFog(this.camera);
       this.stellar = null;
       this.camera.setOrientation(0, 0);
     }
@@ -161,11 +161,9 @@ export class StarMapRenderer {
     this.draw();
     return mode;
   }
-
   is3dMode(): boolean {
     return this.displayMode === 'stellar-3d';
   }
-
   rotate(dx: number, dy: number): void {
     if (!this.is3dMode()) return;
     this.camera.setOrientation(
@@ -175,9 +173,9 @@ export class StarMapRenderer {
     this.orientation = this.camera.getOrientation();
     this.draw();
   }
-
   destroy(): void {
     this.destroyed = true;
+    releaseStellarDangerFog(this.camera);
     this.stellar?.destroy();
     this.stellar = null;
   }
@@ -317,7 +315,7 @@ export class StarMapRenderer {
     const paintPlayer = () => this.drawPlayerShip(width, height, playerPoint);
     if (queue) {
       queue.add(this.model.playerShip.position, paintPlayer);
-      queue.flush();
+      measurePerformance('canvas.star.depth-composition', () => queue.flush());
     } else paintPlayer();
     this.hitAreas = [...npcHits, ...locationHits];
   }

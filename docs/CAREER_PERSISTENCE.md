@@ -2534,3 +2534,13 @@ Planeten-IDs und Biomen auf der GPU erzeugt. Wasser, Beleuchtung und Rotation
 bleiben reine Darstellung. Die Texturen sind flüchtige Grafikressourcen
 und werden beim Beenden des 3D-Renderers freigegeben. Keine Save-Felder,
 keine neue Welt- oder Simulationsautorität, keine LOD-Stufen.
+
+### 3D-Sternkarte – Perspektive und räumliche Bildkomposition
+
+Perspektivische Kamera, Tiefenreihenfolge, räumlicher Sternenhintergrund,
+Nebelprojektion, Orbitlinien und indirekte Planetenbeleuchtung sind nur
+Darstellungszustände. Die Kamera verwendet eine invertierbare, begrenzte
+perspektivische Projektion, ohne die strategische 2D-Welt zu verändern.
+Gefahrenfarben werden aus vorhandener Geografie projiziert; zusätzliche
+rote Nebelloben sind rein dekorativ. Keine neue Save-Autorität, keine
+LOD-Stufen, unveränderte Navigation und lokale Einsatzkarten.
