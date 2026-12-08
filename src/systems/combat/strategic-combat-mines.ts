@@ -11,7 +11,7 @@ import type {
 
 import { distance, MINE_DROP_COOLDOWN, normalize } from './strategic-combat-geometry';
 
-import { runtimeEnemy, runtimeCombatant } from './strategic-combat-runtime';
+import { runtimeEnemy, runtimeCombatant, recordRuntimeImpact } from './strategic-combat-runtime';
 
 import { applyDamage } from './strategic-combat-damage';
 
@@ -165,13 +165,14 @@ function advanceRuntimeMine(
     'missile',
     runtime.impactSerial
   );
-  runtime.lastImpact = {
+  recordRuntimeImpact(runtime, {
     serial: runtime.impactSerial,
     target: mine.owner === 'attacker' ? 'defender' : 'attacker',
     layer: result.layer,
     damage: result.damage,
     position: { ...target.position },
-  };
+    mineKind: mine.definition.kind,
+  });
   runtime.lastEvent =
     source.setup.name +
     ': ' +

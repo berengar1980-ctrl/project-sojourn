@@ -1,3 +1,4 @@
+import { observeCombatAudio } from '../../systems/audio/combat-audio';
 import { updateParallelAutocannonBursts } from '../combat/parallel-native-duel-overlay';
 import type { AutocannonVisualBurst } from '../combat/strategic-combat-renderer-types';
 import { getShipDefinition } from '../../systems/ships';
@@ -38,6 +39,7 @@ export function drawLocalNpcCombatEffects(
   const screen = (position: { readonly x: number; readonly y: number }) =>
     camera.worldToScreen(position, width, height);
   impactTimeline.retain(combats);
+  observeCombatAudio(combats, 0.55);
   const active = new Set<string>();
   for (const duel of combats) {
     const duelKey = duel.attacker.id + ':' + duel.defender.id;

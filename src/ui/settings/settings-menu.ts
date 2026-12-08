@@ -103,6 +103,12 @@ function createSettingsShell(): HTMLDivElement {
             <output data-audio-value="rcs"></output>
             <input data-audio-volume="rcs" type="range" min="0" max="100" step="1" />
           </label>
+
+          <label class="settings-menu__slider">
+            <span>WAFFEN &amp; TREFFER</span>
+            <output data-audio-value="combat"></output>
+            <input data-audio-volume="combat" type="range" min="0" max="100" step="1" />
+          </label>
         </section>
 
         <section class="settings-menu__future">
@@ -290,6 +296,8 @@ function bindSettingsAudio(audio: GameAudioService, shell: HTMLDivElement): () =
   const rcs = shell.querySelector<HTMLInputElement>('[data-audio-volume="rcs"]')!;
   const ambienceValue = shell.querySelector<HTMLOutputElement>('[data-audio-value="ambience"]')!;
   const rcsValue = shell.querySelector<HTMLOutputElement>('[data-audio-value="rcs"]')!;
+  const combat = shell.querySelector<HTMLInputElement>('[data-audio-volume="combat"]')!;
+  const combatValue = shell.querySelector<HTMLOutputElement>('[data-audio-value="combat"]')!;
   const onAmbience = (): void => {
     audio.setAmbienceVolume(Number(ambience.value) / 100);
     ambienceValue.value = percent(audio.getSettings().ambienceVolume);
@@ -298,16 +306,24 @@ function bindSettingsAudio(audio: GameAudioService, shell: HTMLDivElement): () =
     audio.setRcsVolume(Number(rcs.value) / 100);
     rcsValue.value = percent(audio.getSettings().rcsVolume);
   };
+  const onCombat = (): void => {
+    audio.setCombatVolume(Number(combat.value) / 100);
+    combatValue.value = percent(audio.getSettings().combatVolume);
+  };
   const settings = audio.getSettings();
   ambience.value = String(Math.round(settings.ambienceVolume * 100));
   rcs.value = String(Math.round(settings.rcsVolume * 100));
   ambienceValue.value = percent(settings.ambienceVolume);
   rcsValue.value = percent(settings.rcsVolume);
+  combat.value = String(Math.round(settings.combatVolume * 100));
+  combatValue.value = percent(settings.combatVolume);
+  combat.addEventListener('input', onCombat);
   ambience.addEventListener('input', onAmbience);
   rcs.addEventListener('input', onRcs);
   return () => {
     ambience.removeEventListener('input', onAmbience);
     rcs.removeEventListener('input', onRcs);
+    combat.removeEventListener('input', onCombat);
   };
 }
 

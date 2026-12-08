@@ -1,3 +1,4 @@
+import { observeCombatAudio } from '../../systems/audio/combat-audio';
 import { isSecurityDrone } from '../../core/security-drone';
 import { FleetNativeShipSprites } from './fleet-native-ship-sprites';
 import { drawCombatAsteroids } from './combat-asteroid-renderer';
@@ -167,6 +168,7 @@ export class FleetNativeCombatRenderer {
     this.hiddenShipIds = visibility.escaped;
     this.hiddenDamageIds = visibility.damageHidden;
     const visibleDuels = [model, ...parallelDuels];
+    if (this.active) observeCombatAudio(visibleDuels);
     if (display) this.fleetMarkers.update(visibleDuels, engagements, visibility.escaped, display);
     if (model.winner !== null && this.model.winner === null)
       this.destructionStartedAt = performance.now() / 1000;

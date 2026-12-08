@@ -6,6 +6,8 @@ import {
   type ManeuverDemand,
 } from '../ships/ship-maneuver-thrusters';
 
+import { createCombatAudio } from './combat-audio';
+
 // Optional files can be installed later without rebuilding the audio system.
 // Missing or invalid assets leave the respective channel silent.
 const AMBIENCE_URL = '/audio/deep-space.ogg';
@@ -13,6 +15,7 @@ const RCS_BURST_URL = '/audio/spacecraft-rcs-thruster-burst.ogg';
 
 const DEFAULT_AMBIENCE_VOLUME = 0.22;
 const DEFAULT_RCS_VOLUME = 0.46;
+const DEFAULT_COMBAT_VOLUME = 0.55;
 const AUDIO_SETTINGS_STORAGE_KEY = 'sojourn.audio-settings.v1';
 const RCS_POOL_SIZE = 4;
 const RCS_RETRIGGER_SECONDS = 0.12;
@@ -20,12 +23,14 @@ const RCS_RETRIGGER_SECONDS = 0.12;
 export interface GameAudioSettings {
   readonly ambienceVolume: number;
   readonly rcsVolume: number;
+  readonly combatVolume: number;
 }
 
 export interface GameAudioService {
   getSettings(): GameAudioSettings;
   setAmbienceVolume(volume: number): void;
   setRcsVolume(volume: number): void;
+  setCombatVolume(volume: number): void;
   updatePlayerRcs(
     hardpoints: ShipHardpoints,
     state: Pick<
@@ -47,6 +52,7 @@ function loadStoredSettings(): GameAudioSettings {
     const parsed = JSON.parse(window.localStorage.getItem(AUDIO_SETTINGS_STORAGE_KEY) ?? '{}') as {
       ambienceVolume?: unknown;
       rcsVolume?: unknown;
+      combatVolume?: unknown;
     };
     return {
       ambienceVolume:
@@ -55,11 +61,16 @@ function loadStoredSettings(): GameAudioSettings {
           : DEFAULT_AMBIENCE_VOLUME,
       rcsVolume:
         typeof parsed.rcsVolume === 'number' ? clampVolume(parsed.rcsVolume) : DEFAULT_RCS_VOLUME,
+      combatVolume:
+        typeof parsed.combatVolume === 'number'
+          ? clampVolume(parsed.combatVolume)
+          : DEFAULT_COMBAT_VOLUME,
     };
   } catch {
     return {
       ambienceVolume: DEFAULT_AMBIENCE_VOLUME,
       rcsVolume: DEFAULT_RCS_VOLUME,
+      combatVolume: DEFAULT_COMBAT_VOLUME,
     };
   }
 }
@@ -117,6 +128,7 @@ function tryPlayAmbience(ambience: HTMLAudioElement, enabled: boolean): void {
 
 export function createGameAudioService(): GameAudioService {
   let settings = loadStoredSettings();
+  const combat = createCombatAudio(settings.combatVolume);
   const ambience = createAudio('', settings.ambienceVolume);
   ambience.loop = true;
 
@@ -152,6 +164,7 @@ export function createGameAudioService(): GameAudioService {
   const unlock = (): void => {
     if (destroyed) return;
     unlocked = true;
+    combat.unlock();
     playAmbience();
   };
 
@@ -191,6 +204,12 @@ export function createGameAudioService(): GameAudioService {
       storeSettings(settings);
     },
 
+    setCombatVolume(volume) {
+      settings = { ...settings, combatVolume: clampVolume(volume) };
+      combat.setVolume(settings.combatVolume);
+      storeSettings(settings);
+    },
+
     updatePlayerRcs(hardpoints, state, timeSeconds) {
       playAmbience();
       const demand: ManeuverDemand = {
@@ -215,6 +234,7 @@ export function createGameAudioService(): GameAudioService {
 
     destroy() {
       destroyed = true;
+      combat.destroy();
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
       ambience.pause();

@@ -171,6 +171,7 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
           : mineDetection(mine.definition, runtime.attacker, mine.position),
     })),
     lastImpact: runtime.lastImpact,
+    recentWeaponLaunches: (runtime.recentWeaponLaunches ?? []).map((launch) => ({ ...launch })),
     recentImpacts: runtime.recentImpacts.map((impact) => ({
       ...impact,
       position: { ...impact.position },

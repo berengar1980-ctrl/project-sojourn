@@ -205,6 +205,14 @@ function fireRuntimeWeapon(
   const critical = runtime.random() < clamp(source.setup.criticalChance, 0, 0.5);
   const kind = weaponKind(weapon.weapon.family);
   const hit = runtime.random() <= hitChance;
+  // Retain launch events even if a close-range projectile hits before the next render.
+  const launches = (runtime.recentWeaponLaunches ??= []);
+  launches.push({
+    serial: runtime.beamSerial + runtime.projectileSerial + 1,
+    family: weapon.weapon.family,
+    elapsedSeconds: runtime.elapsedSeconds,
+  });
+  if (launches.length > 64) launches.splice(0, launches.length - 64);
   if (kind === 'laser' || kind === 'rail') {
     return fireRuntimeInstantWeapon(
       runtime,

@@ -223,6 +223,11 @@ export interface CombatMineSnapshot {
   readonly radius: number;
   readonly detection: MineContactLevel;
 }
+export interface CombatWeaponLaunchSnapshot {
+  readonly serial: number;
+  readonly family: ShipWeaponFamily;
+  readonly elapsedSeconds: number;
+}
 export interface CombatImpactSnapshot {
   readonly targetLocal?: CombatPoint;
   readonly serial: number;
@@ -233,6 +238,7 @@ export interface CombatImpactSnapshot {
   readonly damage: number;
   readonly weaponKind?: CombatProjectileKind | CombatBeamKind;
   readonly weaponFamily?: ShipWeaponFamily;
+  readonly mineKind?: ShipMineDefinition['kind'];
   readonly source?: 'tractor_asteroid';
 }
 export interface ThrownAsteroidSnapshot {
@@ -271,6 +277,7 @@ export interface StrategicCombatSnapshot {
   readonly thrownAsteroids: readonly ThrownAsteroidSnapshot[];
   readonly lastImpact: CombatImpactSnapshot | null;
   readonly recentImpacts: readonly CombatImpactSnapshot[];
+  readonly recentWeaponLaunches?: readonly CombatWeaponLaunchSnapshot[];
   readonly arena: {
     readonly width: number;
     readonly height: number;
@@ -489,4 +496,5 @@ export interface StrategicCombatRuntime {
   impactSerial: number;
   lastImpact: CombatImpactSnapshot | null;
   recentImpacts: CombatImpactSnapshot[];
+  recentWeaponLaunches?: CombatWeaponLaunchSnapshot[];
 }
