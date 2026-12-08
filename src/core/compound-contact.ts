@@ -1,4 +1,5 @@
 import type { WorldPoint } from './world-types';
+import { asteroidPairOutline, ASTEROID_VISUAL_BOUND } from './asteroid-pair-outline';
 import { asteroidContactProfile, type RockContactShape } from './asteroid-contact-profile';
 
 export interface ContactBody {
@@ -192,4 +193,38 @@ export function shieldContactBody(
     shapes: [{ kind: 'ellipse', x: 0, y: 0, radiusX, radiusY, angle: 0 }],
     bound: Math.max(radiusX, radiusY),
   };
+}
+
+/** Outer silhouette for rock pairs only; shield and projectile contacts stay unchanged. */
+export function rockPairBound(rock: RockContactData): number {
+  return rock.contactGeometry === 'silhouette'
+    ? rock.radius * ASTEROID_VISUAL_BOUND
+    : (rock.collisionRadius ?? rock.radius);
+}
+
+function rockPairPolygons(rock: RockContactData): WorldPoint[][] {
+  if (rock.contactGeometry !== 'silhouette' || rock.contactEllipse) {
+    const body = rockContactBody(rock);
+    return body.shapes.map((shape) => polygon(body, shape));
+  }
+  return [
+    asteroidPairOutline(rock.id, rock.kind).map((point) => {
+      const offset = rotate(point.x * rock.radius, point.y * rock.radius, rock.rotation);
+      return { x: rock.position.x + offset.x, y: rock.position.y + offset.y };
+    }),
+  ];
+}
+
+/** Natural rocks meet at their visible envelope instead of deeply interlocking inner solids. */
+export function rockPairContact(first: RockContactData, second: RockContactData): Contact | null {
+  const a = rockPairPolygons(first);
+  const b = rockPairPolygons(second);
+  let strongest: Contact | null = null;
+  for (const firstPolygon of a) {
+    for (const secondPolygon of b) {
+      const contact = polygonContact(firstPolygon, secondPolygon);
+      if (contact && (!strongest || contact.depth > strongest.depth)) strongest = contact;
+    }
+  }
+  return strongest;
 }

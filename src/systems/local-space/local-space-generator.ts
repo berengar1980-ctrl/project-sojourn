@@ -1,6 +1,8 @@
 import { COMBAT_MAP_WIDTH, COMBAT_MAP_HEIGHT } from '../../core/combat-map-dimensions';
 import { seededLocalGate } from '../../core/local-space-exit';
 import { asteroidContactBound } from '../../core/asteroid-contact-profile';
+import { ASTEROID_VISUAL_BOUND } from '../../core/asteroid-pair-outline';
+import type { WorldPoint } from '../../core/world-types';
 import type {
   AsteroidPhysics,
   LocalAsteroid,
@@ -159,6 +161,77 @@ function createDebris(
   return debris;
 }
 
+const SPAWN_GAP = 3;
+
+function clearRockPosition(
+  point: WorldPoint,
+  radius: number,
+  placed: readonly LocalAsteroid[],
+  width: number,
+  height: number
+): boolean {
+  if (
+    point.x < radius ||
+    point.x > width - radius ||
+    point.y < radius ||
+    point.y > height - radius
+  ) {
+    return false;
+  }
+  return placed.every((other) => {
+    const distance = radius + other.radius * ASTEROID_VISUAL_BOUND + SPAWN_GAP;
+    return (point.x - other.position.x) ** 2 + (point.y - other.position.y) ** 2 >= distance ** 2;
+  });
+}
+
+function clearRockSpawn(
+  rock: LocalAsteroid,
+  placed: readonly LocalAsteroid[],
+  width: number,
+  height: number,
+  random: () => number
+): WorldPoint {
+  const radius = rock.radius * ASTEROID_VISUAL_BOUND;
+  const clear = (point: WorldPoint) => clearRockPosition(point, radius, placed, width, height);
+  if (clear(rock.position)) return rock.position;
+  const sideBias = rock.position.x < width / 2 ? 0.22 : 0.78;
+  for (let attempt = 0; attempt < 96; attempt += 1) {
+    const candidate =
+      rock.kind === 'resource'
+        ? {
+            x: width * (sideBias + (random() - 0.5) * 0.42),
+            y: height * (0.12 + random() * 0.76),
+          }
+        : {
+            x: radius + random() * (width - radius * 2),
+            y: radius + random() * (height - radius * 2),
+          };
+    if (clear(candidate)) return candidate;
+  }
+  // Deterministic bounded fallback, without dropping ore or debris on a crowded seed.
+  for (let y = radius; y <= height - radius; y += 16) {
+    for (let x = radius; x <= width - radius; x += 16) {
+      if (clear({ x, y })) return { x, y };
+    }
+  }
+  throw new Error('No clear spawn position for asteroid ' + rock.id);
+}
+
+function placeGeneratedAsteroids(
+  asteroids: LocalAsteroid[],
+  seed: number,
+  width: number,
+  height: number
+): LocalAsteroid[] {
+  const random = createRandom(seed ^ 0x7f4a7c15);
+  const placed: LocalAsteroid[] = [];
+  for (const rock of asteroids) {
+    rock.position = clearRockSpawn(rock, placed, width, height, random);
+    placed.push(rock);
+  }
+  return asteroids;
+}
+
 export function generateMiningSpace(
   sourceLocationId: string,
   seed: number,
@@ -178,10 +251,15 @@ export function generateMiningSpace(
     asteroids:
       density === 'empty'
         ? []
-        : [
-            ...createResourceAsteroids(seed, random, width, height, resourceIds, density),
-            ...createDebris(seed, random, width, height, density),
-          ],
+        : placeGeneratedAsteroids(
+            [
+              ...createResourceAsteroids(seed, random, width, height, resourceIds, density),
+              ...createDebris(seed, random, width, height, density),
+            ],
+            seed,
+            width,
+            height
+          ),
     chunks: [],
     ship: {
       position: seededLocalGate(width, height, seed),
