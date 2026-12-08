@@ -26,7 +26,11 @@ export function stellarStarOptions(
     colorCore: model.star.colorCore,
     colorCorona: model.star.colorCorona,
     center: camera.worldToScreen(model.star.position, width, height),
-    radius: 54 * mapSymbolScale(camera.getRelativeZoom()) * breathe,
+    radius:
+      54 *
+      mapSymbolScale(camera.getRelativeZoom()) *
+      breathe *
+      camera.perspectiveScale(model.star.position),
     light: { x: 0, y: 0 },
     ...camera.getOrientation(),
     time,
@@ -70,7 +74,9 @@ export function stellarSceneBodies(
   for (const location of model.locations) {
     if (location.kind !== 'planet' && location.kind !== 'moon') continue;
     const center = camera.worldToScreen(location.position, width, height);
-    const radius = mapLocationVisualRadius(location, camera.getRelativeZoom());
+    const radius =
+      mapLocationVisualRadius(location, camera.getRelativeZoom()) *
+      camera.perspectiveScale(location.position);
     bodies.push(stellarPlanetOptions(model, camera, location, center, radius, width, height, time));
   }
   return bodies;

@@ -18,6 +18,7 @@ import { mapLocationVisualRadius, mapBackgroundSeed } from './map-visual-scale';
 import { OrbitalMapSceneProjection } from './orbital-map-scene-projection';
 import { NavMapRenderer } from './nav-map-renderer';
 import { Stellar3dRenderer } from './stellar-3d-renderer';
+import { StellarDepthQueue } from './stellar-depth-queue';
 import {
   stellarStarOptions,
   stellarPlanetOptions,
@@ -96,6 +97,7 @@ export class StarMapRenderer {
     if (model.worldId !== this.model.worldId) {
       this.camera = new MapCamera(model.width, model.height);
       this.camera.setCloseZoomEnabled(this.is3dMode());
+      this.camera.setPerspectiveEnabled(this.is3dMode());
       if (this.is3dMode()) this.camera.setOrientation(this.orientation.yaw, this.orientation.tilt);
       this.orbitalProjection.reset();
       this.npcShips.resetOrbitVisuals();
@@ -153,6 +155,7 @@ export class StarMapRenderer {
       this.camera.setOrientation(0, 0);
     }
     this.camera.setCloseZoomEnabled(mode === 'stellar-3d');
+    this.camera.setPerspectiveEnabled(mode === 'stellar-3d');
     this.displayMode = mode;
     this.draw();
     return mode;
@@ -286,7 +289,9 @@ export class StarMapRenderer {
       orbitalAngles
     );
     this.drawOrbits(width, height);
-    this.drawStar(width, height);
+    const queue = this.stellar ? new StellarDepthQueue(this.camera) : undefined;
+    if (queue) queue.add(this.model.star.position, () => this.drawStar(width, height));
+    else this.drawStar(width, height);
     this.drawRoute(width, height, playerPoint);
     this.npcShips.drawPursuitLine(
       this.model,
@@ -296,9 +301,14 @@ export class StarMapRenderer {
       playerPoint,
       orbitalAngles
     );
-    const locationHits = measurePerformance('canvas.star.locations', () =>
-      this.model.locations.map((location) => this.drawLocation(location, width, height))
-    );
+    const locationHits: HitArea[] = [];
+    measurePerformance('canvas.star.locations', () => {
+      for (const location of this.model.locations) {
+        const paint = () => locationHits.push(this.drawLocation(location, width, height));
+        if (queue) queue.add(location.position, paint);
+        else paint();
+      }
+    });
     const npcHits = measurePerformance('canvas.star.npc-ships', () =>
       this.npcShips
         .draw(
@@ -310,13 +320,18 @@ export class StarMapRenderer {
           this.displayMode === 'nav',
           orbitalAngles,
           this.camera.getOrientation().tilt,
-          this.stellar?.shipLighting
+          this.stellar?.shipLighting,
+          queue
         )
         .map((hit) => ({ ...hit, kind: 'npc' as const }))
     );
     this.stellar?.countVisibleShips(npcHits, width, height);
+    const paintPlayer = () => this.drawPlayerShip(width, height, playerPoint);
+    if (queue) {
+      queue.add(this.model.playerShip.position, paintPlayer);
+      queue.flush();
+    } else paintPlayer();
     this.hitAreas = [...npcHits, ...locationHits];
-    this.drawPlayerShip(width, height, playerPoint);
   }
   private drawPlayerShip(width: number, height: number, point: ScreenPoint): void {
     if (this.displayMode === 'nav') {
@@ -336,9 +351,10 @@ export class StarMapRenderer {
       this.camera.getRelativeZoom(),
       performance.now() / 1000,
       { x: starPoint.x - point.x, y: starPoint.y - point.y },
-      (heading) => this.camera.screenHeading(heading),
+      (heading) => this.camera.screenHeading(heading, this.model.playerShip.position),
       this.camera.getOrientation().tilt,
-      this.stellar?.shipLighting
+      this.stellar?.shipLighting,
+      this.camera.perspectiveScale(this.model.playerShip.position)
     );
   }
   private drawStar(width: number, height: number): void {
@@ -372,7 +388,9 @@ export class StarMapRenderer {
 
   private drawLocation(location: StarMapLocationView, width: number, height: number): HitArea {
     const point = this.camera.worldToScreen(location.position, width, height);
-    const radius = mapLocationVisualRadius(location, this.camera.getRelativeZoom());
+    const radius =
+      mapLocationVisualRadius(location, this.camera.getRelativeZoom()) *
+      this.camera.perspectiveScale(location.position);
     const starPoint = this.camera.worldToScreen(this.model.star.position, width, height);
     const light = { x: starPoint.x - point.x, y: starPoint.y - point.y };
     const orientation = this.is3dMode() ? this.camera.getOrientation() : undefined;
@@ -426,7 +444,7 @@ export class StarMapRenderer {
       this.context.stroke();
     }
     if (this.labelsVisible && this.shouldDrawLabel(location)) {
-      this.drawLocationLabel(location, point.x, point.y + radius + 20);
+      drawLocationLabel(this.context, this.displayMode, location, point.x, point.y + radius + 20);
     }
     return hit;
   }
@@ -440,10 +458,6 @@ export class StarMapRenderer {
     if (location.kind === 'station') return zoom >= 0.98;
     if (location.kind === 'moon') return zoom >= 1.18;
     return zoom >= 1.05;
-  }
-
-  private drawLocationLabel(location: StarMapLocationView, x: number, y: number): void {
-    drawLocationLabel(this.context, this.displayMode, location, x, y);
   }
 
   private drawPlanet(

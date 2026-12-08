@@ -5,6 +5,12 @@ import {
   type SpaceViewOrientation,
 } from '../space/space-view-projection';
 
+import {
+  projectStellarPlane,
+  stellarPerspectiveFactor,
+  unprojectStellarPlane,
+} from './stellar-perspective';
+
 export const STANDARD_MAP_MAX_ZOOM = 4.6;
 export const STELLAR_MAP_MAX_ZOOM = 24;
 const MIN_RELATIVE_ZOOM = 1;
@@ -29,6 +35,7 @@ export class MapCamera {
   private maximumZoom = 4;
   private fitZoom = 1;
   private relativeZoomLimit = STANDARD_MAP_MAX_ZOOM;
+  private perspective = false;
   private yaw = 0;
   private tilt = 0;
 
@@ -87,6 +94,29 @@ export class MapCamera {
     this.applyZoomLimits(this.fitZoom, this.getRelativeZoom());
   }
 
+  setPerspectiveEnabled(enabled: boolean): void {
+    this.perspective = enabled;
+  }
+
+  isPerspective(): boolean {
+    return this.perspective;
+  }
+
+  private perspectiveDistance(): number {
+    return Math.max(1, Math.hypot(this.worldWidth, this.worldHeight) * 0.85);
+  }
+
+  depthAt(point: WorldPoint): number {
+    if (!this.perspective) return 0;
+    return projectSpaceOffset(point.x - this.x, point.y - this.y, 0, this.getOrientation()).depth;
+  }
+
+  perspectiveScale(point: WorldPoint): number {
+    return this.perspective
+      ? stellarPerspectiveFactor(this.depthAt(point), this.perspectiveDistance())
+      : 1;
+  }
+
   focus(point: WorldPoint): void {
     this.x = point.x;
     this.y = point.y;
@@ -108,9 +138,14 @@ export class MapCamera {
   }
 
   worldToScreen(point: WorldPoint, viewWidth: number, viewHeight: number): ScreenPoint {
-    const dx = (point.x - this.x) * this.zoom;
-    const dy = (point.y - this.y) * this.zoom;
-    const offset = projectSpaceOffset(dx, dy, 0, this.getOrientation());
+    const dx = point.x - this.x;
+    const dy = point.y - this.y;
+    const orientation = this.getOrientation();
+    if (this.perspective) {
+      const offset = projectStellarPlane(dx, dy, orientation, this.perspectiveDistance());
+      return { x: offset.x * this.zoom + viewWidth / 2, y: offset.y * this.zoom + viewHeight / 2 };
+    }
+    const offset = projectSpaceOffset(dx * this.zoom, dy * this.zoom, 0, orientation);
     return { x: offset.x + viewWidth / 2, y: offset.y + viewHeight / 2 };
   }
 
@@ -120,7 +155,10 @@ export class MapCamera {
   }
 
   private inverseOffset(x: number, y: number): WorldPoint {
-    return unprojectSpacePlane(x / this.zoom, y / this.zoom, this.getOrientation());
+    const orientation = this.getOrientation();
+    return this.perspective
+      ? unprojectStellarPlane(x / this.zoom, y / this.zoom, orientation, this.perspectiveDistance())
+      : unprojectSpacePlane(x / this.zoom, y / this.zoom, orientation);
   }
 
   setOrientation(yaw: number, tilt: number): void {
@@ -132,7 +170,16 @@ export class MapCamera {
     return { yaw: this.yaw, tilt: this.tilt };
   }
 
-  screenHeading(heading: number): number {
+  screenHeading(heading: number, position?: WorldPoint): number {
+    if (this.perspective && position) {
+      const a = this.worldToScreen(position, 0, 0);
+      const b = this.worldToScreen(
+        { x: position.x + Math.cos(heading), y: position.y + Math.sin(heading) },
+        0,
+        0
+      );
+      return Math.atan2(b.y - a.y, b.x - a.x);
+    }
     if (this.yaw === 0 && this.tilt === 0) return heading;
     const direction = projectSpaceOffset(
       Math.cos(heading),
@@ -143,7 +190,28 @@ export class MapCamera {
     return Math.atan2(direction.y, direction.x);
   }
 
-  traceWorldCircle(context: CanvasRenderingContext2D, center: ScreenPoint, radius: number): void {
+  traceWorldCircle(
+    context: CanvasRenderingContext2D,
+    center: ScreenPoint,
+    radius: number,
+    worldCenter?: WorldPoint,
+    width = 0,
+    height = 0
+  ): void {
+    if (this.perspective && worldCenter) {
+      for (let index = 0; index <= 72; index += 1) {
+        const angle = (index * Math.PI * 2) / 72;
+        const point = this.worldToScreen(
+          { x: worldCenter.x + Math.cos(angle) * radius, y: worldCenter.y + Math.sin(angle) * radius },
+          width,
+          height
+        );
+        if (index === 0) context.moveTo(point.x, point.y);
+        else context.lineTo(point.x, point.y);
+      }
+      context.closePath();
+      return;
+    }
     const screenRadius = this.scale(radius);
     if (this.tilt === 0) {
       context.arc(center.x, center.y, screenRadius, 0, Math.PI * 2);

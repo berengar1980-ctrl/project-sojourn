@@ -21,7 +21,7 @@ export function drawSafeDestinationRings(
     const center = camera.worldToScreen(location.position, width, height);
     if (camera.scale(radius) <= 2) continue;
     ctx.beginPath();
-    camera.traceWorldCircle(ctx, center, radius);
+    camera.traceWorldCircle(ctx, center, radius, location.position, width, height);
     ctx.fill();
     ctx.stroke();
   }

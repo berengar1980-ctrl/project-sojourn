@@ -66,11 +66,12 @@ export class PlayerShipRenderer {
     light: ShipLightVector,
     projectHeading: (heading: number) => number = (heading) => heading,
     tilt = 0,
-    lightingCache?: ShipLightingCache
+    lightingCache?: ShipLightingCache,
+    perspectiveScale = 1
   ): void {
     this.ensureImage(ship.spriteUrl);
 
-    const width = starMapShipWidth(ship.nominalLengthMeters, relativeZoom);
+    const width = starMapShipWidth(ship.nominalLengthMeters, relativeZoom) * perspectiveScale;
     const aspectRatio = this.imageAspectRatio(ship.spriteAspectRatio);
     const idle = ship.isTravelling ? null : this.updateIdleShip(ship, timeSeconds);
     const pixelsPerMeter = width / ship.nominalLengthMeters;

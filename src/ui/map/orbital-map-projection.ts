@@ -6,7 +6,8 @@ import { mapLocationVisualRadius } from './map-visual-scale';
 export interface MapProjectionCamera {
   worldToScreen(point: WorldPoint, width: number, height: number): ScreenPoint;
   getRelativeZoom(): number;
-  screenHeading?(heading: number): number;
+  screenHeading?(heading: number, position?: WorldPoint): number;
+  perspectiveScale?(position: WorldPoint): number;
 }
 
 export interface OrbitalMapContact {
@@ -190,8 +191,9 @@ export function projectOrbitalMapShip(
 
   const center = camera.worldToScreen(location.position, viewportWidth, viewportHeight);
   const worldAngle = assignedAngle ?? Math.atan2(deltaY, deltaX);
-  const angle = camera.screenHeading?.(worldAngle) ?? worldAngle;
-  const radius = orbitalMapShipRadius(location, camera.getRelativeZoom(), shipWidth);
+  const angle = camera.screenHeading?.(worldAngle, location.position) ?? worldAngle;
+  const scale = camera.perspectiveScale?.(location.position) ?? 1;
+  const radius = orbitalMapShipRadius(location, camera.getRelativeZoom(), shipWidth / scale) * scale;
   const target = {
     x: center.x + Math.cos(angle) * radius,
     y: center.y + Math.sin(angle) * radius,

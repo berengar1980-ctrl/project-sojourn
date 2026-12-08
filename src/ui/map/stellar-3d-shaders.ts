@@ -71,7 +71,7 @@ vec3 planetSurface(vec3 p,vec3 normal,float limb) {
     c=mix(c,vec3(.93,.95,.98),clouds*(uKind>1.5 && uKind<2.5?.24:.72));
   }
   float nd=dot(normal,uLight);
-  float diffuse=.10+.90*pow(max(nd,0.),.72);
+  float diffuse=.24+.76*pow(max(nd,0.),.72);
   float spec=0.;
   if(water>0.) spec=pow(max(dot(normal,uHalfVector),0.),50.)*water;
   vec3 air=uKind>1.5 && uKind<2.5?vec3(.83,.35,.12):vec3(.12,.42,.90);

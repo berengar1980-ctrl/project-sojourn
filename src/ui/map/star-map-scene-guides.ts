@@ -64,13 +64,16 @@ export function drawOrbits(
     .filter((orbit): orbit is { radius: number; emphasized: boolean } => orbit.radius != null)
     .sort((a, b) => a.radius - b.radius);
   context.save();
-  for (const orbit of starOrbits) {
+  for (const [index, orbit] of starOrbits.entries()) {
+    const major = camera.isPerspective() && index % 4 === 0;
     context.strokeStyle = orbit.emphasized
-      ? 'rgba(129, 151, 174, .12)'
-      : 'rgba(129, 151, 174, .026)';
-    context.lineWidth = orbit.emphasized ? 1.2 : 0.7;
+      ? camera.isPerspective() ? 'rgba(129, 151, 174, .24)' : 'rgba(129, 151, 174, .12)'
+      : major
+        ? 'rgba(129, 151, 174, .16)'
+        : 'rgba(129, 151, 174, .026)';
+    context.lineWidth = orbit.emphasized ? 1.2 : major ? 1 : 0.7;
     context.beginPath();
-    camera.traceWorldCircle(context, star, orbit.radius);
+    camera.traceWorldCircle(context, star, orbit.radius, model.star.position, width, height);
     context.stroke();
   }
 
@@ -94,7 +97,7 @@ function drawChildOrbits(
     drawn.add(key);
     const center = camera.worldToScreen(parent.position, width, height);
     context.beginPath();
-    camera.traceWorldCircle(context, center, location.orbitRadius);
+    camera.traceWorldCircle(context, center, location.orbitRadius, parent.position, width, height);
     context.stroke();
   }
 }

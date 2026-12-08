@@ -7,6 +7,7 @@ import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { MapCamera, ScreenPoint } from './map-camera';
 import { mapLocationVisualRadius, mapShipHullDepth, starMapShipWidth } from './map-visual-scale';
+import type { StellarDepthQueue } from './stellar-depth-queue';
 import { OrbitalMapTransitions, projectOrbitalMapShip } from './orbital-map-projection';
 import {
   layoutNpcMapLabels,
@@ -68,7 +69,8 @@ export class NpcShipMapRenderer {
     navMode = false,
     orbitalAngles: ReadonlyMap<string, number> = new Map(),
     tilt = 0,
-    lightingCache?: ShipLightingCache
+    lightingCache?: ShipLightingCache,
+    queue?: StellarDepthQueue
   ): NpcShipMapHitArea[] {
     const hits: NpcShipMapHitArea[] = [];
     const zoom = camera.getRelativeZoom();
@@ -78,7 +80,8 @@ export class NpcShipMapRenderer {
 
     for (const npc of model.npcShips) {
       const image = navMode ? null : this.image(npc.spriteUrl);
-      const widthPx = starMapShipWidth(npc.nominalLengthMeters, zoom);
+      const widthPx =
+        starMapShipWidth(npc.nominalLengthMeters, zoom) * camera.perspectiveScale(npc.position);
       const location = model.locations.find((entry) => entry.id === npc.locationId);
       const stationary = !npc.isTravelling && !npc.combatMode;
       const point = projectOrbitalMapShip(
@@ -97,7 +100,7 @@ export class NpcShipMapRenderer {
         center: point,
         width: widthPx,
         height: widthPx / aspect,
-        angle: camera.screenHeading(npc.headingRadians),
+        angle: camera.screenHeading(npc.headingRadians, npc.position),
         hullDepth: mapShipHullDepth(widthPx / aspect, tilt),
       };
 
@@ -109,19 +112,23 @@ export class NpcShipMapRenderer {
         this.drawNavContact(point, geometry.angle, size);
         this.drawContactRing(model, npc.id, point.x, point.y, size * 2, size * 2);
       } else if (image && visible) {
-        this.drawShip(
-          model,
-          npc.id,
-          image,
-          geometry,
-          starPoint,
-          npc.headingRadians,
-          npc.isTravelling,
-          timeSeconds,
-          lightingCache
-        );
-        if (npc.pirateMark) drawPirateInsignia(this.context, npc.pirateMark, geometry);
-        this.drawContactRing(model, npc.id, point.x, point.y, widthPx, geometry.height);
+        const paint = () => {
+          this.drawShip(
+            model,
+            npc.id,
+            image,
+            geometry,
+            starPoint,
+            npc.headingRadians,
+            npc.isTravelling,
+            timeSeconds,
+            lightingCache
+          );
+          if (npc.pirateMark) drawPirateInsignia(this.context, npc.pirateMark, geometry);
+          this.drawContactRing(model, npc.id, point.x, point.y, widthPx, geometry.height);
+        };
+        if (queue) queue.add(npc.position, paint);
+        else paint();
       }
       hits.push({
         id: npc.id,
@@ -145,7 +152,11 @@ export class NpcShipMapRenderer {
       }
     }
 
-    this.drawNpcLabels(model, camera, width, height, zoom, navMode, pendingLabels);
+    const paintLabels = () => {
+      this.drawNpcLabels(model, camera, width, height, zoom, navMode, pendingLabels);
+    };
+    if (queue) queue.overlay(paintLabels);
+    else paintLabels();
     return hits;
   }
 
@@ -162,7 +173,8 @@ export class NpcShipMapRenderer {
     const obstacles: MapLabelBox[] = [];
     for (const location of model.locations) {
       const point = camera.worldToScreen(location.position, width, height);
-      const radius = mapLocationVisualRadius(location, zoom);
+      const radius =
+        mapLocationVisualRadius(location, zoom) * camera.perspectiveScale(location.position);
       obstacles.push({ x: point.x, y: point.y, width: radius * 2, height: radius * 2 });
       obstacles.push({
         x: point.x,
@@ -224,7 +236,8 @@ export class NpcShipMapRenderer {
       camera,
       width,
       height,
-      starMapShipWidth(target.nominalLengthMeters, camera.getRelativeZoom()),
+      starMapShipWidth(target.nominalLengthMeters, camera.getRelativeZoom()) *
+        camera.perspectiveScale(target.position),
       stationary,
       this.orbitalTransitions.blend(target.id, stationary, performance.now()),
       this.orbitalTransitions.angle(target.id, orbitalAngles.get(target.id))

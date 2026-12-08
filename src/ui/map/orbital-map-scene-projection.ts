@@ -60,7 +60,8 @@ export class OrbitalMapSceneProjection {
       camera,
       width,
       height,
-      starMapShipWidth(player.nominalLengthMeters, camera.getRelativeZoom()),
+      starMapShipWidth(player.nominalLengthMeters, camera.getRelativeZoom()) *
+        camera.perspectiveScale(player.position),
       !player.isTravelling,
       this.playerTransitions.blend('player', !player.isTravelling, performance.now()),
       this.playerTransitions.angle('player', angles.get('player'))
