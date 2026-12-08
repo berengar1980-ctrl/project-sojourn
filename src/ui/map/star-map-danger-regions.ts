@@ -1,6 +1,7 @@
 import type { WorldRegion } from '../../core/world-types';
 import type { MapCamera } from './map-camera';
 import { potentialDangerFogBounds, sampleDangerFog } from './star-map-danger-fog-field';
+import { drawStellarDangerFog } from './stellar-danger-projection';
 
 type DangerBand = 'green' | 'yellow' | 'red';
 
@@ -122,7 +123,7 @@ export function drawStarMapDangerRegions(
 
   // Screen-wide base, not clipped to world x=0..width or y=0..height.
   // This is the ONLY red background in the Narrows, including pirate hotspots.
-  if (defaultDanger === 3 && bands.red) {
+  if (defaultDanger === 3 && bands.red && !camera.isPerspective()) {
     const ambient = ctx.createLinearGradient(0, 0, width, height);
     ambient.addColorStop(0, 'rgba(168,47,65,0.21)');
     ambient.addColorStop(0.5, 'rgba(178,51,68,0.24)');
@@ -140,6 +141,12 @@ export function drawStarMapDangerRegions(
   ) {
     cached = buildDangerClouds(regions, worldWidth, worldHeight, defaultDanger);
     cloudCache.set(regions, cached);
+  }
+
+  if (camera.isPerspective()) {
+    drawStellarDangerFog(ctx, camera, cached, bands, width, height);
+    ctx.restore();
+    return;
   }
 
   const origin = camera.worldToScreen({ x: cached.originX, y: cached.originY }, width, height);
