@@ -121,6 +121,7 @@ export function createCombatAudio(initialVolume: number): CombatAudio {
   const samples = new Map<string, AudioBuffer>();
   const voices = new Set<AudioBufferSourceNode>();
   const events = new CombatAudioEvents();
+  let variation = 0;
 
   const play = (sound: CombatSound, intensity: number): void => {
     if (!context || !master || context.state !== 'running' || volume <= 0) return;
@@ -136,7 +137,10 @@ export function createCombatAudio(initialVolume: number): CombatAudio {
     const source = context.createBufferSource();
     const gain = context.createGain();
     source.buffer = sample;
-    gain.gain.value = intensity * (sound.phase === 'launch' ? 0.26 : 0.32);
+    // Small playback variations avoid identical repeated mechanical transients.
+    variation = (variation + 1) % 11;
+    source.playbackRate.value = 0.97 + variation * 0.006;
+    gain.gain.value = intensity * (sound.phase === 'launch' ? 0.34 : 0.41);
     source.connect(gain);
     gain.connect(master);
     voices.add(source);

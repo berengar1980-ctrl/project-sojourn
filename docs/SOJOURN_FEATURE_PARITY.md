@@ -2900,3 +2900,14 @@ Schaden noch Flugphysik, RNG, Waffenzyklen oder den historischen
 Trefferstrom. Die bisherigen Replay-Referenzwerte bleiben verbindlich;
 lediglich die neuen Präsentationsdaten werden beim Hashen ausgelassen.
 Die akustische Abnahme im Browser steht aus.
+
+## Review-Log (2026-12-08): Industrielles Waffen-Sounddesign
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Die bisherigen melodischen Frequenzverläufe werden durch geschichtete
+Druckwellen, gefiltertes Rauschen, mechanische Transienten, unharmonische
+Materialresonanzen und kurze Reflexionen ersetzt. Abschuss, Schild und
+Hülle nutzen getrennte Klanggestaltung; leichte Wiedergabevariationen
+vermeiden identische Wiederholungen. Kampfereignisse, Waffenbalance,
+Lautstärkeregler und Stimmenlimit bleiben unverändert. Die akustische
+Abnahme im Spiel steht aus.

@@ -2501,3 +2501,10 @@ bleiben bei der bestehenden Kampfautorität. Keine neue Save-Version
 oder zusätzliche Checkpoint-Domäne. Der bestehende Combat-Roundtrip
 prüft die Wiederherstellung des Runtime-Zustands; die Audio-Regression
 prüft Ereignis-Deduplizierung und die Unterdrückung alter Ereignisse.
+
+### Industrielles Waffen-Sounddesign
+
+Die neuen Klangschichten und kleinen Wiedergabevariationen sind weiterhin
+rein abgeleitete beziehungsweise flüchtige Präsentationsdaten. Die
+bestehenden Audiohistorien, Checkpoint-Felder und Lautstärkeeinstellungen
+bleiben unverändert. Keine neue Save-Version oder Migration.

@@ -30,9 +30,12 @@ const signatures = new Set();
 for (const family of families) {
   for (const phase of ['launch', 'shield', 'hull']) {
     const pcm = synthesizeCombatSound(family, phase, 24000);
-    assert(pcm.length > 1000);
+    assert(pcm.length >= 4800);
+    assert.deepEqual(pcm, synthesizeCombatSound(family, phase, 24000));
     assert(pcm.every((value) => Number.isFinite(value) && Math.abs(value) <= 0.81));
     assert(Math.abs(pcm[0]) < 0.001 && Math.abs(pcm[pcm.length - 1]) < 0.001);
+    const energy = pcm.reduce((sum, value) => sum + value * value, 0) / pcm.length;
+    assert(energy > 0.0001 && energy < 0.3, 'audible signal with headroom');
     signatures.add(Array.from(pcm.slice(100, 120)).join(','));
   }
 }
