@@ -1,9 +1,6 @@
 import type { StrategicCombatSnapshot } from '../combat/strategic-combat-types';
 import { WEAPON_VISUALS } from '../../core/weapon-visual-profiles';
-import {
-  type CombatSoundFamily,
-  type CombatSoundPhase,
-} from './combat-audio-profiles';
+import type { CombatSoundFamily, CombatSoundPhase } from './combat-audio-profiles';
 import { createCombatRecordingBank } from './combat-recordings';
 
 interface CombatSound {
