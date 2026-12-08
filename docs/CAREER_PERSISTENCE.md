@@ -1,5 +1,16 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Überlappungsfreie Asteroidenfelder
+
+Die zusätzliche Platzierungskorrektur verwendet einen unabhängigen Seed-
+Zufallsstrom, damit IDs, Ressourcen, Masse, Anzahl und ursprüngliche
+Driftwerte unverändert bleiben. Neue Felder erhalten getrennte Startpositionen.
+Wiederhergestellte Posen werden nicht neu erzeugt; laufende Kontaktkorrekturen
+arbeiten auf den bestehenden physischen Körpern. Die äußere Kontaktkontur
+wird aus der stabilen Asteroiden-ID abgeleitet und nur im Arbeitsspeicher
+gecacht. Schild- und Projektilkontaktprofile bleiben unverändert.
+Keine neue Save-Version oder zusätzliche Zustandsautorität.
+
 ## Drohnenzielwahl, Trefferdarstellung und Kollisionsschaden (PR #456)
 
 **Keine Änderung am Save-Schema:** Die auswählbare Hauptdrohne verwendet

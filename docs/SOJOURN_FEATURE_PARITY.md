@@ -1,5 +1,17 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-08): Asteroidenüberlappung
+
+**keine Statusänderung** der 241 Voidbound-Feature-IDs. Der gemeinsame
+Mining-/PvP-Feldgenerator prüft die visuellen Radien bei der Platzierung.
+IDs, Rohstoffvorkommen, Anzahl und Massen bleiben erhalten. Natürliche
+Asteroidenkontakte verwenden die konservative sichtbare Außenkontur.
+Der gemeinsame Feldsolver korrigiert Kettenkontakte in höchstens drei
+Durchläufen; zusätzliche Durchläufe erzeugen keine weiteren Rückstöße.
+Schildkontakt, Navigation, Projektilgeometrie und Schadensformel bleiben
+unverändert. Regressionen prüfen deterministische Platzierung und
+Kettenkontakte. Die visuelle und langfristige Abnahme steht aus.
+
 ## Review-Log (2026-12-08): Perspektivische Bildkomposition (PR #454)
 
 **Keine Statusänderung** der historischen Voidbound-Feature-IDs.
