@@ -75,7 +75,11 @@ export function attackSalvageNpc(
   );
 }
 
-export function attackSceneNpc(context: SalvageSceneRuntime, id: string, playerInitiated = true): void {
+export function attackSceneNpc(
+  context: SalvageSceneRuntime,
+  id: string,
+  playerInitiated = true
+): void {
   attackSalvageNpc(
     context.options,
     context.field,
