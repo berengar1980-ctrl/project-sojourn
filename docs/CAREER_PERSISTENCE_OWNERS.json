@@ -1,6 +1,14 @@
 {
   "version": 1,
   "modules": {
+    "src/systems/audio/combat-audio-profiles.ts": {
+      "mode": "derived",
+      "reason": "Deterministic waveform synthesis from weapon family and sound phase; owns no career state."
+    },
+    "src/systems/audio/combat-audio.ts": {
+      "mode": "transient",
+      "reason": "Browser audio playback, sample cache and event cursors are presentation-only and are rebuilt per audio service lifetime."
+    },
     "src/systems/campaigns/career-campaign-world-checkpoint.ts": {
       "mode": "persisted",
       "reason": "Validates versioned dynamic campaign world overlay, active foreign system and saved home return position.",
