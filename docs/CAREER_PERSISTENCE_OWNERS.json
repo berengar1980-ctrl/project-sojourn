@@ -9,6 +9,10 @@
       "mode": "transient",
       "reason": "Browser audio playback, sample cache and event cursors are presentation-only and are rebuilt per audio service lifetime."
     },
+    "src/systems/audio/combat-recordings.ts": {
+      "mode": "transient",
+      "reason": "Loads and mixes bundled CC0 audio recordings into ephemeral presentation buffers; no independent career state."
+    },
     "src/systems/campaigns/career-campaign-world-checkpoint.ts": {
       "mode": "persisted",
       "reason": "Validates versioned dynamic campaign world overlay, active foreign system and saved home return position.",

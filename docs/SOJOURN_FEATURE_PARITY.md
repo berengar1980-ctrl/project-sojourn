@@ -2911,3 +2911,12 @@ Hülle nutzen getrennte Klanggestaltung; leichte Wiedergabevariationen
 vermeiden identische Wiederholungen. Kampfereignisse, Waffenbalance,
 Lautstärkeregler und Stimmenlimit bleiben unverändert. Die akustische
 Abnahme im Spiel steht aus.
+
+## Review-Log (2026-12-08): Aufnahmebasierte Kampfgeräusche
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Sieben lokal mitgelieferte CC0-Samples liefern die Anschläge und den
+Klangkörper; waffenspezifische Rezepte kombinieren Geschützknall, Metall,
+Explosion und Donner. Synthetische Energieanteile bleiben eine zusätzliche
+Klangschicht. Die gemeinsamen Ereignis-Cursor, das Stimmenlimit und die
+Kampfphysik bleiben unverändert. Akustische Abnahme im Spiel ausstehend.

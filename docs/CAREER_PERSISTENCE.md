@@ -2508,3 +2508,10 @@ Die neuen Klangschichten und kleinen Wiedergabevariationen sind weiterhin
 rein abgeleitete beziehungsweise flüchtige Präsentationsdaten. Die
 bestehenden Audiohistorien, Checkpoint-Felder und Lautstärkeeinstellungen
 bleiben unverändert. Keine neue Save-Version oder Migration.
+
+### Aufnahmebasierte Kampfgeräusche
+
+Die lokal ausgelieferten CC0-Audioquellen, dekodierten PCM-Puffer und
+Klangrezepte sind reine Präsentation. Der Sample-Cache wird beim Ende
+des bestehenden Audiodienstes verworfen. Keine Änderung an gespeicherten
+Kampfereignissen, Einstellungen, Checkpoint-Feldern oder Save-Version.

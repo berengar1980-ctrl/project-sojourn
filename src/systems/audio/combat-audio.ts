@@ -1,10 +1,10 @@
 import type { StrategicCombatSnapshot } from '../combat/strategic-combat-types';
 import { WEAPON_VISUALS } from '../../core/weapon-visual-profiles';
 import {
-  synthesizeCombatSound,
   type CombatSoundFamily,
   type CombatSoundPhase,
 } from './combat-audio-profiles';
+import { createCombatRecordingBank } from './combat-recordings';
 
 interface CombatSound {
   readonly family: CombatSoundFamily;
@@ -122,14 +122,15 @@ export function createCombatAudio(initialVolume: number): CombatAudio {
   const voices = new Set<AudioBufferSourceNode>();
   const events = new CombatAudioEvents();
   let variation = 0;
+  const recordings = createCombatRecordingBank();
 
   const play = (sound: CombatSound, intensity: number): void => {
     if (!context || !master || context.state !== 'running' || volume <= 0) return;
     if (voices.size >= MAX_VOICES) return;
-    const key = sound.family + ':' + sound.phase;
+    const key = sound.family + ':' + sound.phase + ':' + recordings.revision();
     let sample = samples.get(key);
     if (!sample) {
-      const waveform = synthesizeCombatSound(sound.family, sound.phase, context.sampleRate);
+      const waveform = recordings.mix(sound.family, sound.phase, context.sampleRate);
       sample = context.createBuffer(1, waveform.length, context.sampleRate);
       sample.getChannelData(0).set(waveform);
       samples.set(key, sample);
@@ -140,7 +141,7 @@ export function createCombatAudio(initialVolume: number): CombatAudio {
     // Small playback variations avoid identical repeated mechanical transients.
     variation = (variation + 1) % 11;
     source.playbackRate.value = 0.97 + variation * 0.006;
-    gain.gain.value = intensity * (sound.phase === 'launch' ? 0.34 : 0.41);
+    gain.gain.value = intensity * (sound.phase === 'launch' ? 0.55 : 0.68);
     source.connect(gain);
     gain.connect(master);
     voices.add(source);
@@ -160,10 +161,13 @@ export function createCombatAudio(initialVolume: number): CombatAudio {
           master = context.createGain();
           master.gain.value = volume;
           const limiter = context.createDynamicsCompressor();
-          limiter.threshold.value = -12;
-          limiter.ratio.value = 8;
+          limiter.threshold.value = -8;
+          limiter.ratio.value = 4;
+          limiter.attack.value = 0.009;
+          limiter.release.value = 0.18;
           master.connect(limiter);
           limiter.connect(context.destination);
+          void recordings.prepare(context).then(() => samples.clear());
         }
         if (context.state === 'suspended') void context.resume().catch(() => {});
       } catch {
@@ -182,6 +186,7 @@ export function createCombatAudio(initialVolume: number): CombatAudio {
       for (const voice of voices) voice.stop();
       voices.clear();
       samples.clear();
+      recordings.destroy();
       if (context) void context.close().catch(() => {});
       context = null;
       master = null;

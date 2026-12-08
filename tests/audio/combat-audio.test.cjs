@@ -1,12 +1,16 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const load = (module) => loadStandaloneTypeScriptModule(root, module);
 const { COMBAT_SOUND_PROFILES, synthesizeCombatSound } = load(
   'src/systems/audio/combat-audio-profiles.ts'
+);
+const { COMBAT_RECORDINGS, mixRecordedCombatSound } = load(
+  'src/systems/audio/combat-recordings.ts'
 );
 const { CombatAudioEvents } = load('src/systems/audio/combat-audio.ts');
 
@@ -40,6 +44,25 @@ for (const family of families) {
   }
 }
 assert.equal(signatures.size, families.length * 3);
+const recordingKeys = Object.keys(COMBAT_RECORDINGS);
+const fakeRecording = Float32Array.from({ length: 24000 }, (_, i) =>
+  i < 80 ? i / 80 : Math.exp(-(i - 80) / 1800) * Math.cos(i * 0.7)
+);
+const recorded = new Map(recordingKeys.map((key) => [key, fakeRecording]));
+for (const name of Object.values(COMBAT_RECORDINGS)) {
+  const file = fs.readFileSync(path.join(root, 'public/audio/combat', name));
+  assert(file.length > 3000, 'recorded source is bundled: ' + name);
+}
+for (const family of families) {
+  for (const phase of ['launch', 'shield', 'hull']) {
+    const synth = synthesizeCombatSound(family, phase, 24000);
+    const mixed = mixRecordedCombatSound(family, phase, 24000, recorded);
+    assert.notDeepEqual(mixed, synth, 'recorded layers must affect every cue');
+    assert(mixed.every((value) => Number.isFinite(value) && Math.abs(value) <= 0.89));
+    assert.equal(mixed[mixed.length - 1], 0);
+    assert.deepEqual(mixRecordedCombatSound(family, phase, 24000, new Map()), synth);
+  }
+}
 const tracker = new CombatAudioEvents();
 const sounds = [];
 const emit = (sound) => sounds.push(sound);
