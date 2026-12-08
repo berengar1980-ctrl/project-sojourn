@@ -6,7 +6,7 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const moduleExports = loadStandaloneTypeScriptModule(root, 'src/ui/map/map-camera.ts');
-const { MapCamera, STANDARD_MAP_MAX_ZOOM, STELLAR_MAP_MAX_ZOOM } = moduleExports;
+const { MapCamera, STANDARD_MAP_MAX_ZOOM, STELLAR_MAP_MAX_ZOOM, STELLAR_MAP_MAX_TILT } = moduleExports;
 
 const width = 1280;
 const height = 800;
@@ -52,7 +52,8 @@ const afterPan = camera.worldToScreen(world, width, height);
 closePoint(afterPan, { x: beforePan.x + 34, y: beforePan.y - 22 });
 
 camera.setOrientation(0, 4);
-close(camera.getOrientation().tilt, Math.PI / 3);
+close(camera.getOrientation().tilt, STELLAR_MAP_MAX_TILT);
+close(STELLAR_MAP_MAX_TILT, Math.PI / 3);
 camera.setOrientation(0, 0);
 camera.fit(width, height);
 closePoint(camera.worldToScreen(world, width, height), flat);

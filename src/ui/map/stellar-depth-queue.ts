@@ -30,3 +30,14 @@ export class StellarDepthQueue {
     this.overlays.length = 0;
   }
 }
+
+/** Immediate paint in 2D; ordered paint or overlay in 3D. */
+export function enqueueStellarPaint(
+  queue: StellarDepthQueue | undefined,
+  position: WorldPoint | null,
+  paint: () => void
+): void {
+  if (!queue) paint();
+  else if (position) queue.add(position, paint);
+  else queue.overlay(paint);
+}

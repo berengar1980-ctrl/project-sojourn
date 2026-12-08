@@ -6,10 +6,7 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const { MapCamera } = loadStandaloneTypeScriptModule(root, 'src/ui/map/map-camera.ts');
-const { StellarDepthQueue } = loadStandaloneTypeScriptModule(
-  root,
-  'src/ui/map/stellar-depth-queue.ts'
-);
+const { StellarDepthQueue } = loadStandaloneTypeScriptModule(root, 'src/ui/map/stellar-depth-queue.ts');
 const { StellarStarfield } = loadStandaloneTypeScriptModule(root, 'src/ui/map/stellar-starfield.ts');
 
 const camera = new MapCamera(6200, 5200);

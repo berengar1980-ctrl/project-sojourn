@@ -13,6 +13,7 @@ import {
 
 export const STANDARD_MAP_MAX_ZOOM = 4.6;
 export const STELLAR_MAP_MAX_ZOOM = 24;
+export const STELLAR_MAP_MAX_TILT = Math.PI / 3;
 const MIN_RELATIVE_ZOOM = 1;
 
 export interface ScreenPoint {
@@ -163,7 +164,7 @@ export class MapCamera {
 
   setOrientation(yaw: number, tilt: number): void {
     this.yaw = yaw;
-    this.tilt = Math.min(Math.PI / 3, Math.max(0, tilt));
+    this.tilt = Math.min(STELLAR_MAP_MAX_TILT, Math.max(0, tilt));
   }
 
   getOrientation(): SpaceViewOrientation {

@@ -7,7 +7,7 @@ import type {
   StarMapLocationView,
   StarMapViewModel,
 } from '../../features/star-map/star-map-view-model';
-import { MapCamera, type ScreenPoint } from './map-camera';
+import { MapCamera, STELLAR_MAP_MAX_TILT, type ScreenPoint } from './map-camera';
 import {
   collectStarMapPickOptions,
   type StarMapHitArea as HitArea,
@@ -64,7 +64,7 @@ export class StarMapRenderer {
   private model: StarMapViewModel;
   private displayMode: StarMapDisplayMode = 'nav';
   private stellar: Stellar3dRenderer | null = null;
-  private orientation = { yaw: 0, tilt: Math.PI / 6 };
+  private orientation = { yaw: 0, tilt: STELLAR_MAP_MAX_TILT };
   private destroyed = false;
   private labelsVisible = true;
   private dangerOverlayVisible = true;
@@ -129,7 +129,7 @@ export class StarMapRenderer {
   resetCamera(): void {
     const rect = this.canvas.getBoundingClientRect();
     this.camera.fit(rect.width, rect.height, starMapContentBounds(this.model));
-    this.orientation = { yaw: 0, tilt: Math.PI / 6 };
+    this.orientation = { yaw: 0, tilt: STELLAR_MAP_MAX_TILT };
     if (this.is3dMode()) this.camera.setOrientation(0, this.orientation.tilt);
     this.draw();
   }

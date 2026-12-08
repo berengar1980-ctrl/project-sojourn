@@ -7,7 +7,7 @@ import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { MapCamera, ScreenPoint } from './map-camera';
 import { mapLocationVisualRadius, mapShipHullDepth, starMapShipWidth } from './map-visual-scale';
-import type { StellarDepthQueue } from './stellar-depth-queue';
+import { enqueueStellarPaint, type StellarDepthQueue } from './stellar-depth-queue';
 import { OrbitalMapTransitions, projectOrbitalMapShip } from './orbital-map-projection';
 import {
   layoutNpcMapLabels,
@@ -127,8 +127,7 @@ export class NpcShipMapRenderer {
           if (npc.pirateMark) drawPirateInsignia(this.context, npc.pirateMark, geometry);
           this.drawContactRing(model, npc.id, point.x, point.y, widthPx, geometry.height);
         };
-        if (queue) queue.add(npc.position, paint);
-        else paint();
+        enqueueStellarPaint(queue, npc.position, paint);
       }
       hits.push({
         id: npc.id,
@@ -155,8 +154,7 @@ export class NpcShipMapRenderer {
     const paintLabels = () => {
       this.drawNpcLabels(model, camera, width, height, zoom, navMode, pendingLabels);
     };
-    if (queue) queue.overlay(paintLabels);
-    else paintLabels();
+    enqueueStellarPaint(queue, null, paintLabels);
     return hits;
   }
 
