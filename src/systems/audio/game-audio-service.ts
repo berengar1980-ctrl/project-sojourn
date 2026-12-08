@@ -148,6 +148,14 @@ function updateRcsBursts(
   return next;
 }
 
+function releaseAudio(elements: readonly HTMLAudioElement[], objectUrl: string | null): void {
+  for (const audio of elements) {
+    audio.pause();
+    audio.removeAttribute('src');
+  }
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+}
+
 export function createGameAudioService(): GameAudioService {
   let settings = loadStoredSettings();
   const combat = createCombatAudio(settings.combatVolume);
@@ -253,14 +261,8 @@ export function createGameAudioService(): GameAudioService {
       combat.destroy();
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
-      ambience.pause();
-      ambience.removeAttribute('src');
-      if (ambienceObjectUrl) URL.revokeObjectURL(ambienceObjectUrl);
-      for (const audio of rcsPool) {
-        audio.pause();
-        audio.removeAttribute('src');
-      }
-      if (rcsObjectUrl) URL.revokeObjectURL(rcsObjectUrl);
+      releaseAudio([ambience], ambienceObjectUrl);
+      releaseAudio(rcsPool, rcsObjectUrl);
       activeThrusters.clear();
     },
   };
