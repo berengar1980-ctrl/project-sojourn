@@ -9,7 +9,7 @@ import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat
 import { resolveWorkTractor } from '../systems/local-space/work-target-stabilization';
 import { salvageFieldPhysicsBodies } from '../systems/salvage/salvage-container-motion';
 import { measurePerformance } from '../core/performance-diagnostics';
-import { attackSceneNpc } from './game-controller-salvage-attack';
+import { attackSceneNpc } from './game-controller-salvage-scene-attack';
 import { stationedDroneContact } from './game-controller-field-drone-contact';
 import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import { advanceSalvagePirateResponse } from './game-controller-salvage-pirates';
