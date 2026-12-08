@@ -20,7 +20,8 @@ export function startPlayerMiningCombat(
   state.selectedNpcId = id;
   const local = state.localSpace?.getSnapshot();
   const locationId = local?.instance.sourceLocationId ?? '';
-  const drone = stationedDroneTarget(locationId, context.economy.securityDrones.get(locationId), id);
+  const stationedDrone = context.economy.securityDrones.get(locationId);
+  const drone = stationedDroneTarget(locationId, stationedDrone, id);
   const miner = state.localNpcMining?.ships.find((entry) => entry.npcId === id);
   const pirates = context.economy.localPirates.get(locationId);
   const pirateContacts = pirates?.snapshot(context.economy.sectorNpcs.npcs);
