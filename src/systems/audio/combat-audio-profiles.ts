@@ -62,11 +62,9 @@ export function synthesizeCombatSound(
     const envelope = Math.min(1, t / 0.004) * Math.pow(1 - u, hull ? 2.8 : 1.8);
     const body = Math.sin(lowAngle) * Math.exp(-4 * u) * (bass + (hull ? 0.4 : 0));
     const tone = shield ? ring + 0.4 * Math.sin(angle * 1.71) : ring;
-    const value =
-      envelope *
-      (tone * (1 - noise * 0.8) * flutter +
-        texture * (noise + (hull ? 0.28 : 0)) +
-        body);
+    const tonalComponent = tone * (1 - noise * 0.8) * flutter;
+    const noiseComponent = texture * (noise + (hull ? 0.28 : 0));
+    const value = envelope * (tonalComponent + noiseComponent + body);
     output[i] = value;
     peak = Math.max(peak, Math.abs(value));
   }

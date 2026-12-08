@@ -91,10 +91,7 @@ let activeAudio: CombatAudio | null = null;
 const MAX_VOICES = 24;
 
 /** Only the existing scene audio service owns this channel and its lifetime. */
-export function observeCombatAudio(
-  duels: readonly StrategicCombatSnapshot[],
-  intensity = 1
-): void {
+export function observeCombatAudio(duels: readonly StrategicCombatSnapshot[], intensity = 1): void {
   activeAudio?.observe(duels, intensity);
 }
 
