@@ -9,7 +9,7 @@ const load = (module) => loadStandaloneTypeScriptModule(root, module);
 const { COMBAT_SOUND_PROFILES, synthesizeCombatSound } = load(
   'src/systems/audio/combat-audio-profiles.ts'
 );
-const { COMBAT_RECORDINGS, mixRecordedCombatSound } = load(
+const { COMBAT_RECORDINGS, cleanCombatRecording, mixRecordedCombatSound } = load(
   'src/systems/audio/combat-recordings.ts'
 );
 const { CombatAudioEvents } = load('src/systems/audio/combat-audio.ts');
@@ -44,6 +44,20 @@ for (const family of families) {
   }
 }
 assert.equal(signatures.size, families.length * 3);
+// Noisy lead-in, DC offset, strong attack and a quiet residual tail.
+const noisy = Float32Array.from({ length: 24000 }, (_, i) => {
+  const background = 0.14 + 0.008 * Math.sin(i * 2.1);
+  const t = i - 4800;
+  return background + (t < 0 ? 0 : 0.8 * Math.exp(-t / 500) * Math.sin(t * 0.35));
+});
+const clean = cleanCombatRecording(noisy, 24000);
+assert(clean.length < 20500, 'low-level recording lead-in must be removed');
+assert(clean.length > 18000, 'the real attack and tail are preserved');
+assert(clean[0] === 0 && clean.every(Number.isFinite));
+assert(clean.some((value) => Math.abs(value) > 0.85), 'strong transients remain intact');
+const tailEnergy = clean.slice(-2400).reduce((sum, value) => sum + value * value, 0) / 2400;
+assert(tailEnergy < 0.00003, 'quiet residual noise is attenuated');
+assert.equal(cleanCombatRecording(new Float32Array(1000).fill(0.2), 24000).length, 0);
 const recordingKeys = Object.keys(COMBAT_RECORDINGS);
 const fakeRecording = Float32Array.from({ length: 24000 }, (_, i) =>
   i < 80 ? i / 80 : Math.exp(-(i - 80) / 1800) * Math.cos(i * 0.7)

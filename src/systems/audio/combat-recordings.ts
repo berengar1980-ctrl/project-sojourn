@@ -31,17 +31,17 @@ type Recipe = readonly [report: Layer, body: Layer, detail: Layer];
 const LAUNCHES: Readonly<Record<CombatSoundFamily, Recipe>> = {
   pulse_laser: [
     ['report', 1.28, 0, 0.72, 0.15],
-    ['tank', 1.12, 0.012, 0.48, 0.38],
-    ['thunder', 1.4, 0.03, 0.27, 0.55],
+    ['thunder', 1.25, 0.009, 0.42, 0.38],
+    ['debris', 1.32, 0.018, 0.22, 0.25],
   ],
   front_repeater: [
     ['report', 1.45, 0, 0.85, 0.12],
-    ['tank', 1.42, 0.006, 0.42, 0.21],
-    ['crack', 1.2, 0.025, 0.24, 0.14],
+    ['tank', 1.28, 0.004, 0.28, 0.17],
+    ['crack', 1.2, 0.018, 0.18, 0.12],
   ],
   flux_projector: [
-    ['naval', 0.7, 0, 0.72, 0.75],
-    ['thunder', 0.72, 0.025, 0.8, 1.35],
+    ['naval', 0.85, 0, 0.8, 0.53],
+    ['thunder', 0.85, 0.016, 0.75, 1.05],
     ['debris', 0.84, 0.04, 0.25, 0.65],
   ],
   plasma_battery: [
@@ -70,9 +70,9 @@ const LAUNCHES: Readonly<Record<CombatSoundFamily, Recipe>> = {
     ['steel', 1.15, 0.052, 0.35, 0.23],
   ],
   railgun: [
-    ['naval', 0.77, 0, 1.0, 1.05],
-    ['report', 0.84, 0.002, 0.75, 0.26],
-    ['steel', 0.69, 0.065, 0.38, 0.48],
+    ['naval', 0.9, 0, 1.0, 0.8],
+    ['thunder', 0.85, 0.008, 0.7, 1.05],
+    ['steel', 0.86, 0.038, 0.32, 0.32],
   ],
   he_missile: [
     ['naval', 0.88, 0, 0.84, 0.8],
@@ -102,15 +102,15 @@ function impactRecipe(family: CombatSoundFamily, phase: 'shield' | 'hull'): Reci
   const heavy = Math.max(0.65, Math.min(1.25, rate));
   if (phase === 'shield') {
     return [
-      ['tank', heavy * 1.13, 0, 0.85, 0.45],
-      ['thunder', heavy, 0.012, 0.48, 0.72 / heavy],
-      ['crack', heavy * 1.38, 0.003, 0.25, 0.15],
+      ['tank', heavy * 1.08, 0, 0.85, 0.32],
+      ['thunder', heavy, 0.008, 0.62, 0.58 / heavy],
+      ['crack', heavy * 1.2, 0.009, 0.32, 0.16],
     ];
   }
   return [
-    ['steel', heavy * 0.78, 0, 0.9, 0.45 / heavy],
-    [report[0], rate * 0.91, 0.002, 0.8, report[4] * 1.2],
-    ['debris', body[1] * 0.85, 0.022, 0.64, 0.8 / heavy],
+    ['steel', heavy * 0.92, 0, 1, 0.36 / heavy],
+    [report[0], rate * 0.96, 0.006, 0.66, Math.min(0.42, report[4])],
+    ['debris', body[1] * 0.95, 0.016, 0.48, 0.6 / heavy],
   ];
 }
 
@@ -120,33 +120,101 @@ function peakOf(samples: Float32Array): number {
   return peak;
 }
 
-function trimRecording(samples: Float32Array, sampleRate: number): Float32Array {
-  const peak = peakOf(samples);
-  if (peak < 0.0001) return new Float32Array(0);
-  const first = samples.findIndex((value) => Math.abs(value) > peak * 0.025);
-  const start = Math.max(0, first - Math.round(sampleRate * 0.004));
-  const result = samples.slice(start);
-  for (let i = 0; i < result.length; i++) result[i] = result[i]! / peak;
+function lowPassCoefficient(hz: number, sampleRate: number): number {
+  return 1 - Math.exp((-2 * Math.PI * Math.min(hz, sampleRate * 0.42)) / sampleRate);
+}
+
+/** Remove DC, subsonic handling noise and excess recording hiss without crushing attacks. */
+function cleanFrequencyBand(samples: Float32Array, sampleRate: number): Float32Array {
+  const result = new Float32Array(samples.length);
+  const subPole = lowPassCoefficient(32, sampleRate);
+  const airPole = lowPassCoefficient(10500, sampleRate);
+  let sub = samples[0] ?? 0;
+  let air = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const value = samples[i]!;
+    sub += (value - sub) * subPole;
+    const highPassed = value - sub;
+    air += (highPassed - air) * airPole;
+    result[i] = air * 0.7 + highPassed * 0.3;
+  }
   return result;
+}
+
+function attackStart(samples: Float32Array, peak: number, sampleRate: number): number {
+  const coefficient = lowPassCoefficient(160, sampleRate);
+  let envelope = 0;
+  for (let i = 0; i < samples.length; i++) {
+    envelope += (Math.abs(samples[i]!) - envelope) * coefficient;
+    if (envelope > peak * 0.065) {
+      return Math.max(0, i - Math.round(sampleRate * 0.009));
+    }
+  }
+  return 0;
+}
+
+/** Trim low-level lead-in and gently expand the residual floor after the initial strike. */
+export function cleanCombatRecording(samples: Float32Array, sampleRate: number): Float32Array {
+  const filtered = cleanFrequencyBand(samples, sampleRate);
+  const peak = peakOf(filtered);
+  if (peak < 0.0001) return new Float32Array(0);
+  const start = attackStart(filtered, peak, sampleRate);
+  const result = filtered.slice(start);
+  const release = lowPassCoefficient(9, sampleRate);
+  const attack = lowPassCoefficient(1200, sampleRate);
+  let envelope = 0;
+  for (let i = 0; i < result.length; i++) {
+    const value = result[i]! / peak;
+    const magnitude = Math.abs(value);
+    envelope += (magnitude - envelope) * (magnitude > envelope ? attack : release);
+    const floorGain = Math.min(1, envelope / 0.035);
+    const expand = i < sampleRate * 0.065 ? 1 : 0.12 + 0.88 * floorGain * floorGain;
+    const fade = Math.min(1, i / Math.max(1, sampleRate * 0.001));
+    result[i] = value * expand * fade * 0.94;
+  }
+  return result;
+}
+
+/** Keep the report full-band; reserve separate frequency space for body and detail. */
+function createLayerFilter(role: number, sampleRate: number): (value: number) => number {
+  const lowPole = lowPassCoefficient(role === 1 ? 42 : 105, sampleRate);
+  const midPole = lowPassCoefficient(role === 1 ? 1150 : 430, sampleRate);
+  const highPole = lowPassCoefficient(role === 2 ? 7600 : 9800, sampleRate);
+  let low = 0;
+  let mid = 0;
+  let high = 0;
+  return (value) => {
+    low += (value - low) * lowPole;
+    mid += (value - mid) * midPole;
+    high += (value - high) * highPole;
+    if (role === 1) return (mid - low) * 0.95;
+    if (role === 2) return high - mid;
+    // Preserve the broadband crack while lightly reducing congested low mids.
+    return high - low * 0.32 - (mid - low) * 0.23 + (value - high) * 0.32;
+  };
 }
 
 function addLayer(
   target: Float32Array,
   source: Float32Array,
   layer: Layer,
-  sampleRate: number
+  sampleRate: number,
+  role: number
 ): void {
   const [, rate, delay, gain, seconds] = layer;
+  const filter = createLayerFilter(role, sampleRate);
+  const layerGain = gain * (role === 0 ? 1 : role === 1 ? 0.8 : 0.66);
   const offset = Math.round(delay * sampleRate);
   const length = Math.min(Math.floor(source.length / rate), Math.round(seconds * sampleRate));
-  const fade = Math.max(1, Math.min(Math.round(sampleRate * 0.035), length));
+  const fade = Math.max(1, Math.min(Math.round(sampleRate * 0.045), length));
+  const attack = Math.max(1, sampleRate * (role === 1 ? 0.008 : 0.0007));
   for (let i = 0; i < length && i + offset < target.length; i++) {
     const pos = i * rate;
     const index = Math.floor(pos);
     const fraction = pos - index;
     const value = source[index]! * (1 - fraction) + (source[index + 1] ?? 0) * fraction;
-    const envelope = Math.min(1, i / Math.max(1, sampleRate * 0.0007), (length - i) / fade);
-    target[i + offset] = target[i + offset]! + value * gain * envelope;
+    const envelope = Math.min(1, i / attack, (length - i) / fade);
+    target[i + offset] = target[i + offset]! + filter(value) * layerGain * envelope;
   }
 }
 
@@ -163,12 +231,23 @@ export function mixRecordedCombatSound(
   if (!layers.length) return dry;
   const seconds = Math.max(dry.length / sampleRate, ...layers.map((layer) => layer[2] + layer[4]));
   const mixed = new Float32Array(Math.ceil(seconds * sampleRate));
-  const textureGain = phase === 'shield' ? 0.43 : phase === 'hull' ? 0.19 : 0.3;
-  for (let i = 0; i < dry.length; i++) mixed[i] = dry[i]! * textureGain;
-  for (const layer of layers) addLayer(mixed, samples.get(layer[0])!, layer, sampleRate);
+  const textureGain = phase === 'shield' ? 0.3 : phase === 'hull' ? 0.1 : 0.19;
+  // Give the physical recording the first few milliseconds instead of stacking two attacks.
+  const textureAttack = Math.max(1, sampleRate * 0.014);
+  for (let i = 0; i < dry.length; i++) {
+    mixed[i] = dry[i]! * textureGain * Math.min(1, i / textureAttack);
+  }
+  for (const [role, layer] of recipe.entries()) {
+    const source = samples.get(layer[0]);
+    if (source) addLayer(mixed, source, layer, sampleRate, role);
+  }
   const peak = peakOf(mixed);
-  const scale = peak > 0 ? 0.88 / peak : 1;
-  for (let i = 0; i < mixed.length; i++) mixed[i] = mixed[i]! * scale;
+  const scale = peak > 0 ? Math.min(1.6, 0.86 / peak) : 1;
+  const tailFade = Math.max(1, Math.round(sampleRate * 0.04));
+  for (let i = 0; i < mixed.length; i++) {
+    const fade = Math.min(1, (mixed.length - 1 - i) / tailFade);
+    mixed[i] = mixed[i]! * scale * fade;
+  }
   mixed[mixed.length - 1] = 0;
   return mixed;
 }
@@ -185,7 +264,7 @@ async function loadRecording(context: AudioContext, name: string): Promise<Float
         mono[i] = mono[i]! + samples[i]! / decoded.numberOfChannels;
       }
     }
-    const trimmed = trimRecording(mono, context.sampleRate);
+    const trimmed = cleanCombatRecording(mono, context.sampleRate);
     return trimmed.length > 0 ? trimmed : null;
   } catch {
     return null;

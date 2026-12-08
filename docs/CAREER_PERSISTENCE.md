@@ -2515,3 +2515,9 @@ Die lokal ausgelieferten CC0-Audioquellen, dekodierten PCM-Puffer und
 Klangrezepte sind reine Präsentation. Der Sample-Cache wird beim Ende
 des bestehenden Audiodienstes verworfen. Keine Änderung an gespeicherten
 Kampfereignissen, Einstellungen, Checkpoint-Feldern oder Save-Version.
+
+### Audio-Mastering
+
+Die Säuberung der Aufnahmen, frequenzgetrennte Klangschichten und
+stimmenabhängige Aussteuerung sind ausschließlich Präsentation. Es werden
+keine neuen persistenten Zustände, Save-Felder oder Einstellungen eingeführt.

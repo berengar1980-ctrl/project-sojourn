@@ -137,8 +137,9 @@ export function createCombatAudio(initialVolume: number): CombatAudio {
     source.buffer = sample;
     // Small playback variations avoid identical repeated mechanical transients.
     variation = (variation + 1) % 11;
-    source.playbackRate.value = 0.97 + variation * 0.006;
-    gain.gain.value = intensity * (sound.phase === 'launch' ? 0.55 : 0.68);
+    source.playbackRate.value = 0.985 + variation * 0.003;
+    const headroom = 1 / Math.sqrt(1 + voices.size * 0.2);
+    gain.gain.value = intensity * headroom * (sound.phase === 'launch' ? 0.57 : 0.7);
     source.connect(gain);
     gain.connect(master);
     voices.add(source);
@@ -159,9 +160,9 @@ export function createCombatAudio(initialVolume: number): CombatAudio {
           master.gain.value = volume;
           const limiter = context.createDynamicsCompressor();
           limiter.threshold.value = -8;
-          limiter.ratio.value = 4;
-          limiter.attack.value = 0.009;
-          limiter.release.value = 0.18;
+          limiter.ratio.value = 5;
+          limiter.attack.value = 0.004;
+          limiter.release.value = 0.12;
           master.connect(limiter);
           limiter.connect(context.destination);
           void recordings.prepare(context).then(() => samples.clear());

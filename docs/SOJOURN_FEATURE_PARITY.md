@@ -2920,3 +2920,13 @@ Klangkörper; waffenspezifische Rezepte kombinieren Geschützknall, Metall,
 Explosion und Donner. Synthetische Energieanteile bleiben eine zusätzliche
 Klangschicht. Die gemeinsamen Ereignis-Cursor, das Stimmenlimit und die
 Kampfphysik bleiben unverändert. Akustische Abnahme im Spiel ausstehend.
+
+## Review-Log (2026-12-08): Sauberer Kampfklang
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Aufnahmen werden von Gleichanteil, Subsonik, leisen Vorläufen und
+Restgeräuschen bereinigt. Anschlag, Druckkörper und Materialdetails
+belegen getrennte Frequenzbereiche; kürzere Klangschichten und eine
+stimmenabhängige Aussteuerung reduzieren Überlagerungen. Die bestehenden
+Kampfereignisse, Waffenbalance und Save-Daten bleiben unverändert.
+Die akustische Abnahme im Spiel steht aus.
