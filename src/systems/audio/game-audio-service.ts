@@ -234,7 +234,13 @@ export function createGameAudioService(): GameAudioService {
 
     updatePlayerRcs(hardpoints, state, timeSeconds) {
       playAmbience();
-      activeThrusters = updateRcsBursts(hardpoints, state, timeSeconds, activeThrusters, playRcsBurst);
+      activeThrusters = updateRcsBursts(
+        hardpoints,
+        state,
+        timeSeconds,
+        activeThrusters,
+        playRcsBurst
+      );
     },
 
     clearPlayerRcs() {
