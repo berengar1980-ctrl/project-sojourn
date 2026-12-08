@@ -44,6 +44,7 @@ function observeImpacts(
   // ensures exactly one sound per real shield/hull damage event.
   const impacts = [
     ...(duel.recentImpacts ?? []),
+    ...(duel.recentMineImpacts ?? []),
     ...(duel.lastImpact ? [duel.lastImpact] : []),
   ].sort((a, b) => a.serial - b.serial);
   for (const impact of impacts) {

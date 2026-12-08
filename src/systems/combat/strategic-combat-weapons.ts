@@ -24,6 +24,7 @@ import {
   addRuntimeBeam,
   noteRuntimeImpact,
   recordRuntimeImpact,
+  recordRuntimeWeaponLaunch,
   runtimeCombatant,
   runtimeEnemy,
 } from './strategic-combat-runtime';
@@ -36,7 +37,7 @@ import {
   commitFireControlVolley,
 } from './combat-weapon-fire-control';
 import { segmentContact, weaponInArc, weaponMuzzle } from './combat-weapon-geometry';
-import { ballisticInterceptPoint } from './combat-weapon-aim';
+import { ballisticInterceptPoint, hullVisualAim } from './combat-weapon-aim';
 import { missedShotEnd } from './combat-miss-depth';
 import { advanceProjectileDistance, projectileLaunchFlight } from './combat-projectile-flight';
 import { hasClearCombatShot } from './combat-line-of-sight';
@@ -205,14 +206,7 @@ function fireRuntimeWeapon(
   const critical = runtime.random() < clamp(source.setup.criticalChance, 0, 0.5);
   const kind = weaponKind(weapon.weapon.family);
   const hit = runtime.random() <= hitChance;
-  // Retain launch events even if a close-range projectile hits before the next render.
-  const launches = (runtime.recentWeaponLaunches ??= []);
-  launches.push({
-    serial: runtime.beamSerial + runtime.projectileSerial + 1,
-    family: weapon.weapon.family,
-    elapsedSeconds: runtime.elapsedSeconds,
-  });
-  if (launches.length > 64) launches.splice(0, launches.length - 64);
+  recordRuntimeWeaponLaunch(runtime, weapon.weapon.family);
   if (kind === 'laser' || kind === 'rail') {
     return fireRuntimeInstantWeapon(
       runtime,
@@ -496,12 +490,4 @@ export function advanceRuntimeProjectiles(
   for (let index = runtime.projectiles.length - 1; index >= 0; index -= 1) {
     advanceRuntimeProjectile(runtime, runtime.projectiles[index]!, index, deltaSeconds);
   }
-}
-
-/** Vary visual hull contact without changing the historical obstruction or damage ray. */
-function hullVisualAim(serial: number, muzzle: CombatPoint, end: CombatPoint, shieldHp: number) {
-  if (shieldHp > 0) return end;
-  const bearing = Math.atan2(end.y - muzzle.y, end.x - muzzle.x);
-  const spread = Math.sin((serial + 1) * 2.39996) * 9;
-  return { x: end.x - Math.sin(bearing) * spread, y: end.y + Math.cos(bearing) * spread };
 }

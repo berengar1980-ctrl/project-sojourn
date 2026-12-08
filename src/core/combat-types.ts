@@ -1,3 +1,5 @@
+import type { ShipWeaponFamily } from './ship-types';
+
 export type ShipMineKind = 'ion' | 'shaped_charge' | 'hunter';
 
 export type MineContactLevel = 'hidden' | 'unknown' | 'mine' | 'identified';
@@ -46,4 +48,11 @@ export interface MineDetectionResult {
   readonly detectionMargin: number;
   readonly detectionRangeMeters: number;
   readonly confidence: number;
+}
+
+/** Presentation metadata for an actual weapon launch. */
+export interface CombatWeaponLaunchSnapshot {
+  readonly serial: number;
+  readonly family: ShipWeaponFamily;
+  readonly elapsedSeconds: number;
 }

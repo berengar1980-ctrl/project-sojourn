@@ -2888,3 +2888,15 @@ ankommen. Der separate strategische Piraten-Wiederverkaufstest bleibt
 erhalten. Eine Regression prüft die vollständige Ausgabe eines
 512-KiB-Berichts. Keine Änderung der Spiellogik, Wirtschaftsbalance,
 Ressourcenbilanz oder Save-Daten.
+
+## Review-Log (2026-12-08): Waffen- und Trefferaudio (PR #458)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Alle zehn vorhandenen Waffenfamilien erhalten eigene Abschuss-, Schild-
+und Hüllentrefferklänge; drei Minentypen erhalten eigene Detonationsprofile.
+Die gemeinsame Audioautorität verwendet reale Kampfereignisse und einen
+separaten Lautstärkeregler. Die optionalen Audiohistorien ändern weder
+Schaden noch Flugphysik, RNG, Waffenzyklen oder den historischen
+Trefferstrom. Die bisherigen Replay-Referenzwerte bleiben verbindlich;
+lediglich die neuen Präsentationsdaten werden beim Hashen ausgelassen.
+Die akustische Abnahme im Browser steht aus.

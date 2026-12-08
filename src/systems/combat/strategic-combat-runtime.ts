@@ -26,6 +26,32 @@ export function runtimeEnemy(
   return side === 'attacker' ? runtime.defender : runtime.attacker;
 }
 
+/** Keep the launch even when its projectile expires before a presentation frame. */
+export function recordRuntimeWeaponLaunch(
+  runtime: StrategicCombatRuntime,
+  family: ShipWeaponFamily
+): void {
+  const launches = (runtime.recentWeaponLaunches ??= []);
+  launches.push({
+    serial: runtime.beamSerial + runtime.projectileSerial + 1,
+    family,
+    elapsedSeconds: runtime.elapsedSeconds,
+  });
+  if (launches.length > 64) launches.splice(0, launches.length - 64);
+}
+
+/** Preserve the legacy mine impact stream while retaining each audio event. */
+export function recordRuntimeMineImpact(
+  runtime: StrategicCombatRuntime,
+  impact: CombatImpactSnapshot,
+  mineKind: NonNullable<CombatImpactSnapshot['mineKind']>
+): void {
+  runtime.lastImpact = impact;
+  const impacts = (runtime.recentMineImpacts ??= []);
+  impacts.push({ ...impact, mineKind });
+  if (impacts.length > 64) impacts.splice(0, impacts.length - 64);
+}
+
 /** Keep each physical hit in the shared combat event stream, including simultaneous mount hits. */
 export function recordRuntimeImpact(
   runtime: StrategicCombatRuntime,

@@ -1,7 +1,10 @@
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { compareHistoricalReplay } = require('./historical-replay-reference.cjs');
+const {
+  compareHistoricalReplay,
+  historicalCombatSnapshotReplacer,
+} = require('./historical-replay-reference.cjs');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const { createStrategicCombatService } = loadStandaloneTypeScriptModule(
@@ -99,13 +102,7 @@ function simulate(seed, createCombat = createStrategicCombatService) {
   for (let frame = 0; frame < 180; frame += 1) {
     const snapshot = combat.tick(0.08);
     // The local contact is presentation metadata, not part of the historical physics digest.
-    digest.update(
-      JSON.stringify(snapshot, (key, value) => {
-        if (key === 'targetLocal' || key === 'hullScars') return undefined;
-        if (key === 'shieldImpacts') return value.filter((impact) => impact.source !== 'ship');
-        return value;
-      })
-    );
+    digest.update(JSON.stringify(snapshot, historicalCombatSnapshotReplacer));
     for (const ship of [snapshot.attacker, snapshot.defender]) {
       assert(Number.isFinite(ship.position.x) && Number.isFinite(ship.position.y));
       assert(ship.position.x >= 0 && ship.position.x <= arena.width);

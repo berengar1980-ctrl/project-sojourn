@@ -2,7 +2,10 @@
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const path = require('node:path');
-const { compareHistoricalReplay } = require('./historical-replay-reference.cjs');
+const {
+  compareHistoricalReplay,
+  historicalCombatSnapshotReplacer,
+} = require('./historical-replay-reference.cjs');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const { createMotionMetrics } = require('../../scripts/combat-motion-metrics.cjs');
 const root = path.resolve(__dirname, '../..');
@@ -74,13 +77,7 @@ function replayDigest(label, first, second) {
     for (let tick = 0; tick < 1000; tick++) {
       const state = battle.tick(0.08);
       // Keep the historical physics digest independent of ship-local VFX metadata.
-      hash.update(
-        JSON.stringify(state, (key, value) => {
-          if (key === 'targetLocal' || key === 'hullScars') return undefined;
-          if (key === 'shieldImpacts') return value.filter((impact) => impact.source !== 'ship');
-          return value;
-        })
-      );
+      hash.update(JSON.stringify(state, historicalCombatSnapshotReplacer));
       if (state.winner) break;
     }
   }

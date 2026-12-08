@@ -2491,9 +2491,9 @@ Frachtverlust und Wiederherstellung älterer Checkpoints.
 Klangsynthese, Audiopuffer, aktive Stimmen und die Wiedergabe-Cursor sind
 reine Präsentation; sie besitzen keine eigene Karriere-Zustandsautorität.
 Die Lautstärke bleibt wie die übrigen Audioeinstellungen im lokalen
-Browser-Speicher. Die begrenzte optionale Abschusshistorie und die
-optionale Minentyp-Kennung bei Treffern werden vom vorhandenen Combat-
-Runtime-Checkpoint mitgeführt. Alte Spielstände ohne diese Zusatzdaten
+Browser-Speicher. Die begrenzten optionalen Abschuss- und Minentrefferhistorien werden
+vom vorhandenen Combat-Runtime-Checkpoint mitgeführt. Der bisherige
+Trefferstrom bleibt unverändert. Alte Spielstände ohne diese Zusatzdaten
 bleiben gültig; neue Abschüsse ergänzen die Historie bei Bedarf. Die
 Audio-Cursor werden bei einem Szenenneustart neu aufgebaut, ohne alte
 Gefechtsereignisse erneut abzuspielen. Schaden, Waffenzyklen und RNG

@@ -172,6 +172,10 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
     })),
     lastImpact: runtime.lastImpact,
     recentWeaponLaunches: (runtime.recentWeaponLaunches ?? []).map((launch) => ({ ...launch })),
+    recentMineImpacts: (runtime.recentMineImpacts ?? []).map((impact) => ({
+      ...impact,
+      position: { ...impact.position },
+    })),
     recentImpacts: runtime.recentImpacts.map((impact) => ({
       ...impact,
       position: { ...impact.position },

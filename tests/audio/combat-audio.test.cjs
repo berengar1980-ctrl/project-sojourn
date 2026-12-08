@@ -61,7 +61,7 @@ tracker.observe([{ ...duel, recentImpacts: [impact, hull, miss], lastImpact: mis
 assert.equal(sounds.length, 3);
 assert.equal(sounds[2].phase, 'hull');
 const mine = { serial: 4, layer: 'shield', damage: 4, mineKind: 'ion' };
-tracker.observe([{ ...duel, recentImpacts: [mine], lastImpact: mine }], 1.3, emit);
+tracker.observe([{ ...duel, recentMineImpacts: [mine], lastImpact: mine }], 1.3, emit);
 assert.equal(sounds[3].family, 'ion');
 assert.equal(sounds[3].phase, 'shield');
 const fresh = new CombatAudioEvents();
