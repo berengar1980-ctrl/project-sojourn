@@ -9,7 +9,8 @@ import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat
 import { resolveWorkTractor } from '../systems/local-space/work-target-stabilization';
 import { salvageFieldPhysicsBodies } from '../systems/salvage/salvage-container-motion';
 import { measurePerformance } from '../core/performance-diagnostics';
-import { attackSalvageNpc } from './game-controller-salvage-attack';
+import { attackSceneNpc } from './game-controller-salvage-scene-attack';
+import { stationedDroneContact } from './game-controller-field-drone-contact';
 import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import { advanceSalvagePirateResponse } from './game-controller-salvage-pirates';
 import { completeSalvageSectorEvent } from './game-controller-salvage-event-progress';
@@ -62,6 +63,11 @@ export type { SalvageSceneOptions, SalvageSceneController } from './game-control
 function salvageSceneModel(context: SalvageSceneRuntime) {
   const { options, service, npcSalvage, state } = context;
   const escaped = options.escapedFieldShipIds?.();
+  const droneContacts = stationedDroneContact(
+    context.field.sourceLocationId,
+    context.drone,
+    options.sectorNpcs
+  );
   const model = createSalvageSpaceViewModel(
     service.getSnapshot(),
     options.ship,
@@ -72,6 +78,11 @@ function salvageSceneModel(context: SalvageSceneRuntime) {
     [
       ...salvageNpcShips(npcSalvage),
       ...salvagePirateShips(context.pirates, options.sectorNpcs),
+      ...droneContacts.map((contact) => ({
+        ...contact,
+        targetWreckId: null,
+        salvageActive: false,
+      })),
     ].filter((ship) => !escaped?.has(ship.id)),
     state.selectedNpcId,
     options.getCombat?.() ?? null,
@@ -127,7 +138,7 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
       refresh();
     },
     onAttackNpc(id) {
-      attackSalvageNpc(options, context.field, service, context.npcSalvage, context.pirates, id);
+      attackSceneNpc(context, id);
     },
     ...salvageCombatControlOptions(options, refresh),
     onNavigate(target) {
@@ -425,15 +436,7 @@ function sceneController(context: SalvageSceneRuntime): SalvageSceneController {
       return context.pirates.body(id) ?? context.npcSalvage.ships.find((ship) => ship.npcId === id);
     },
     attackNpc(id, playerInitiated) {
-      attackSalvageNpc(
-        options,
-        field,
-        service,
-        context.npcSalvage,
-        context.pirates,
-        id,
-        playerInitiated
-      );
+      attackSceneNpc(context, id, playerInitiated);
     },
     getField() {
       return field;

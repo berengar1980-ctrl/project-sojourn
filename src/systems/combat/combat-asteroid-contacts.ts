@@ -1,4 +1,5 @@
 import { applyShieldHit } from '../shields/shield-service';
+import { asteroidCollisionDamage } from '../../core/asteroid-collision-damage';
 import type { LocalAsteroid } from '../../core/local-space-types';
 import { resolveShieldCollisions } from '../local-space/local-space-collision';
 import { nativeCombatAsteroids, syncCombatAsteroidMotion } from './combat-asteroid-motion';
@@ -69,8 +70,8 @@ export function resolveCombatAsteroidContacts(
   native.forEach((body, index) => syncCombatAsteroidMotion(arena.asteroids![index]!, body, arena));
   for (const hit of hits) {
     const damage =
-      Math.min(14, Math.max(0, hit.impactSpeed - 7) * 0.22) /
-      Math.max(0.1, geometry?.modifier ?? 1);
+      asteroidCollisionDamage(hit.impactSpeed, hit.asteroidMassRatio ?? 1) /
+      Math.max(0.01, geometry?.modifier ?? 1);
     if (damage <= 0) continue;
     const before = ship.hullHp;
     if (ship.shieldHp <= 0) {

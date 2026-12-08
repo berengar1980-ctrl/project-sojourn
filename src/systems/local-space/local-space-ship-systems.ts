@@ -9,6 +9,7 @@ import type { ShieldImpactEffect, ShieldState } from '../../core/shield-types';
 import type { ShipHardpoints } from '../../core/ship-types';
 import { advanceShieldImpacts, applyShieldHit, createShieldState } from '../shields';
 import type { ShieldCollisionImpact } from './local-space-collision';
+import { asteroidCollisionDamage } from '../../core/asteroid-collision-damage';
 
 export interface LocalSpaceSystemsOptions {
   readonly shieldMaxHp: number;
@@ -51,6 +52,31 @@ function initialHullState(
     currentHp: Math.max(0, Math.min(maxHp, current)),
     ...(options?.hullScars?.length ? { scars: copyHullScars(options.hullScars) } : {}),
   };
+}
+
+function applyLocalCollisionHit(
+  shield: ShieldState,
+  collision: ShieldCollisionImpact,
+  impactId: number
+) {
+  return applyShieldHit(
+    shield,
+    {
+      source: 'asteroid',
+      point: collision.point,
+      normal: collision.normal,
+      surfaceAnchor: collision.surfaceAnchor,
+      ...(collision.asteroidMassRatio === undefined
+        ? { impactEnergy: collision.kineticEnergy }
+        : {
+            directDamage: asteroidCollisionDamage(
+              collision.impactSpeed,
+              collision.asteroidMassRatio
+            ),
+          }),
+    },
+    impactId
+  );
 }
 
 export function createLocalSpaceShipSystems(
@@ -123,20 +149,12 @@ export function createLocalSpaceShipSystems(
     },
 
     applyCollision(collision, pose) {
-      const result = applyShieldHit(
-        shield,
-        {
-          source: 'asteroid',
-          point: collision.point,
-          normal: collision.normal,
-          surfaceAnchor: collision.surfaceAnchor,
-          impactEnergy: collision.kineticEnergy,
-        },
-        shieldImpactCounter
-      );
+      const physicalBody = collision.asteroidMassRatio !== undefined;
+      const shieldWasActive = shield.currentHp > 0;
+      const result = applyLocalCollisionHit(shield, collision, shieldImpactCounter);
       shieldImpactCounter += 1;
       if (result.damage > 0) {
-        shieldImpacts.push(result.impact);
+        if (!physicalBody || shieldWasActive) shieldImpacts.push(result.impact);
         shieldRegenBlockedSeconds = Math.max(
           shieldRegenBlockedSeconds,
           shield.currentHp <= 0 ? 7 : 3

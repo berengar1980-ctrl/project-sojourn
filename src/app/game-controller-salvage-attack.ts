@@ -1,4 +1,6 @@
 import type { SalvageField } from '../core/salvage-types';
+import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
+import { stationedDroneTarget } from './game-controller-field-drone-contact';
 import type { NpcLocalSalvageService } from '../systems/npcs/npc-local-salvage-service';
 import type { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import type { SalvageLocalSpaceService } from '../systems/salvage/salvage-local-space-service';
@@ -41,11 +43,14 @@ export function attackSalvageNpc(
   salvage: NpcLocalSalvageService,
   pirates: LocalPirateTraffic,
   id: string,
-  playerInitiated = true
+  playerInitiated = true,
+  drone?: AsteroidSecurityDrone
 ): void {
+  const stationed = stationedDroneTarget(field.sourceLocationId, drone, id);
   const target =
     salvage.ships.find((entry) => entry.npcId === id) ??
-    pirates.snapshot(options.sectorNpcs).find((entry) => entry.npcId === id);
+    pirates.snapshot(options.sectorNpcs).find((entry) => entry.npcId === id) ??
+    stationed;
   if (!target) return;
   const playerShip = service.getSnapshot().ship;
   options.onAttackNpc?.(
@@ -56,7 +61,7 @@ export function attackSalvageNpc(
       defenderPosition: { ...target.position },
       attackerHeadingRadians: playerShip.headingRadians,
       defenderHeadingRadians: target.headingRadians,
-      defenderVelocity: {
+      defenderVelocity: stationed?.velocity ?? {
         x: Math.cos(target.headingRadians) * target.speed,
         y: Math.sin(target.headingRadians) * target.speed,
       },

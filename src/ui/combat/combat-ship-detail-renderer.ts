@@ -16,7 +16,8 @@ const MINE_SPRITE_PATHS: Record<CombatMineSnapshot['kind'], string> = {
   hunter: '/mines/sojourn-hunter.png',
 };
 const MINE_DIAMETER_METERS = 3;
-const MIN_MINE_SPRITE_PIXELS = 20;
+// Render a readable contact at the fitted view without a fixed screen-pixel floor.
+const MINE_VISUAL_SCALE = 5;
 const mineImages = new Map<CombatMineSnapshot['kind'], HTMLImageElement>();
 
 function mineSprite(kind: CombatMineSnapshot['kind']): HTMLImageElement | null {
@@ -41,17 +42,18 @@ export function drawCombatMineMarker(
   if (mine.detection === 'hidden') return;
   // Do not disclose a mine's type before its sensor contact is identified.
   const sprite = mine.detection === 'identified' ? mineSprite(mine.kind) : null;
+  const size = MINE_DIAMETER_METERS * scale * MINE_VISUAL_SCALE;
+  if (!(size > 0)) return;
+  const phase = mine.id * 2.399963 + (mine.owner === 'attacker' ? 0 : Math.PI);
+  const amplitude = size * 0.22;
+  const direction = mine.id % 2 === 0 ? 1 : -1;
+  context.save();
+  context.translate(
+    point.x + Math.sin(timeSeconds * 1.05 + phase) * amplitude,
+    point.y + Math.sin(timeSeconds * 0.79 + phase * 1.7) * amplitude
+  );
   if (sprite) {
-    const size = Math.max(MIN_MINE_SPRITE_PIXELS, MINE_DIAMETER_METERS * scale);
-    const phase = mine.id * 2.399963 + (mine.owner === 'attacker' ? 0 : Math.PI);
-    const amplitude = Math.min(size * 0.13, Math.max(0.35, scale * 0.4));
-    const direction = mine.id % 2 === 0 ? 1 : -1;
-    context.save();
-    context.translate(
-      point.x + Math.sin(timeSeconds * 0.72 + phase) * amplitude,
-      point.y + Math.sin(timeSeconds * 0.51 + phase * 1.7) * amplitude
-    );
-    context.rotate(phase + timeSeconds * 0.08 * direction);
+    context.rotate(phase + timeSeconds * 0.16 * direction);
     context.globalAlpha *= mine.armed ? 1 : 0.65;
     context.imageSmoothingEnabled = true;
     context.drawImage(sprite, -size / 2, -size / 2, size, size);
@@ -60,8 +62,7 @@ export function drawCombatMineMarker(
   }
 
   // Keep the generic contact marker while an image loads or the type is unknown.
-  context.save();
-  context.translate(point.x, point.y);
+  context.scale(size / 20, size / 20);
   context.strokeStyle = mine.armed ? 'rgba(226, 108, 82, .76)' : 'rgba(175, 177, 151, .48)';
   context.fillStyle = 'rgba(44, 49, 51, .9)';
   context.lineWidth = 1;

@@ -1,5 +1,19 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-08): Feldkampf, Drohnen und Minen (PR #456)
+
+**keine Statusänderung** der 241 Voidbound-Feature-IDs. Hauptdrohnen
+sind in Mining- und Bergungsfeldern mit vorhandener NPC-ID auswählbar.
+Der native Kampf übernimmt die reale Zielpose und Geschwindigkeit.
+Schildtreffer zeigen ausschließlich Feldeffekte; die beiden Möbius-
+Feldpfade bleiben erhalten. Hüllenschadeneffekte benötigen Hüllenschaden.
+Minen skalieren proportional zum Kartenzoom und schweben rein visuell.
+Die gemeinsame Kollisionsschadensformel verwendet Masseverhältnis und
+normale Aufprallgeschwindigkeit, ohne die Impulsphysik zu ändern.
+Die vorhandene Behandlung unbeteiligter NPCs bleibt unverändert.
+Keine neue Speicherautorität oder Save-Version. Die Regressionen prüfen
+Zielbewegung, Schildtreffer, Minensichtbarkeit und Massenskalierung.
+
 ## Review-Log (2026-12-07): Sphärische GPU-Texturen (PR #454)
 
 **Keine Statusänderung** der historischen Voidbound-Feature-IDs.

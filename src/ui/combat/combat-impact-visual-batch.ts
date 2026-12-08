@@ -18,7 +18,7 @@ export function drawCombatImpactBatch(
   for (const visible of impacts) {
     const impact = visible.impact;
     const age = elapsedSeconds - visible.startedAt;
-    if (age < 0) continue;
+    if (age < 0 || (impact.layer === 'hull' && !(impact.damage > 0))) continue;
     const point = screen(impactContact(impact, targetPose?.(impact.target)));
     if (impact.weaponFamily && impact.layer !== 'miss') {
       const view = weaponImpactView(
