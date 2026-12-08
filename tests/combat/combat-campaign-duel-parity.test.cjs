@@ -73,7 +73,9 @@ assert(
 );
 assert(
   miningCombatAction.includes('defenderHeadingRadians: target.headingRadians') &&
-    miningCombatAction.includes('defenderVelocity: patrolCombatTarget(context, id)?.velocity ?? {'),
+    miningCombatAction.includes('patrolCombatTarget(context, id)?.velocity ?? drone?.velocity') &&
+    miningCombatAction.includes('defenderVelocity: targetVelocity ?? fallbackVelocity') &&
+    miningCombatAction.includes('Math.cos(target.headingRadians) * target.speed'),
   'mining combat also inherits the target ship motion'
 );
 assert(
@@ -93,7 +95,8 @@ assert(
 );
 assert(
   salvageCombatEntry.includes('defenderHeadingRadians: target.headingRadians') &&
-    salvageCombatEntry.includes('defenderVelocity: {'),
+    salvageCombatEntry.includes('defenderVelocity: stationed?.velocity ?? {') &&
+    salvageCombatEntry.includes('Math.cos(target.headingRadians) * target.speed'),
   'salvage combat also inherits the target ship motion'
 );
 assert(

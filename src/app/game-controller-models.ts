@@ -16,6 +16,7 @@ import { controllerDepotOverview } from './game-controller-depot-overview';
 import { patrolLocalModel } from './game-controller-patrol-local';
 import { fieldWorldFor } from './game-controller-field-world-bridge';
 import { fieldNpcCombatViews } from './local-npc-combat-contacts';
+import { stationedDroneContact } from './game-controller-field-drone-contact';
 import { forecastPlayerFuelRoute, fuelPerTravelUnit } from './game-controller-fuel-forecast';
 import { assessRouteRisk } from '../systems/navigation/route-safety';
 import { quoteEmergencyRefuel } from '../systems/ships/ship-operating-costs';
@@ -190,23 +191,8 @@ export function controllerLocalModel(context: ControllerRuntimeContext) {
   return patrol ?? standardControllerLocalModel(context);
 }
 
-function standardControllerLocalModel(context: ControllerRuntimeContext) {
-  const model = createControllerLocalModel(
-    context.state.localSpace,
-    context.state.activeShip,
-    context.navigation,
-    context.state.localNpcMining,
-    context.state.selectedNpcId,
-    context.state.embeddedCombat === 'local-space'
-      ? (context.engagements.activePlayerCombat()?.getSnapshot() ?? null)
-      : null
-  );
-  const locationId = context.state.localSpace?.getSnapshot().instance.sourceLocationId;
-  const asteroidId = model.selectedAsteroid?.id;
-  const knownClaims = locationId ? context.economy.asteroidClaims.claimsAt(locationId) : [];
-  const claimByAsteroid = new Map(knownClaims.map((claim) => [claim.asteroidId, claim]));
-  const owner = asteroidId ? (claimByAsteroid.get(asteroidId)?.ownerId ?? null) : null;
-  const pirateShips = locationId
+function localPirateContacts(context: ControllerRuntimeContext, locationId: string | undefined) {
+  return locationId
     ? (
         context.economy.localPirates.get(locationId)?.snapshot(context.economy.sectorNpcs.npcs) ??
         []
@@ -239,9 +225,38 @@ function standardControllerLocalModel(context: ControllerRuntimeContext) {
         ];
       })
     : [];
+}
+
+function standardControllerLocalModel(context: ControllerRuntimeContext) {
+  const model = createControllerLocalModel(
+    context.state.localSpace,
+    context.state.activeShip,
+    context.navigation,
+    context.state.localNpcMining,
+    context.state.selectedNpcId,
+    context.state.embeddedCombat === 'local-space'
+      ? (context.engagements.activePlayerCombat()?.getSnapshot() ?? null)
+      : null
+  );
+  const locationId = context.state.localSpace?.getSnapshot().instance.sourceLocationId;
+  const asteroidId = model.selectedAsteroid?.id;
+  const knownClaims = locationId ? context.economy.asteroidClaims.claimsAt(locationId) : [];
+  const claimByAsteroid = new Map(knownClaims.map((claim) => [claim.asteroidId, claim]));
+  const owner = asteroidId ? (claimByAsteroid.get(asteroidId)?.ownerId ?? null) : null;
+  const pirateShips = localPirateContacts(context, locationId);
   const escaped = fieldDepartures(context);
   const npcCombats = localNpcCombatSnapshots(context, locationId);
   const drone = locationId ? context.economy.securityDrones.get(locationId) : null;
+  const droneShips = stationedDroneContact(
+    locationId ?? '',
+    drone,
+    context.economy.sectorNpcs.npcs
+  ).map((contact) => ({
+    ...contact,
+    targetAsteroidId: null,
+    laserActive: false,
+    isSelected: context.state.selectedNpcId === contact.id,
+  }));
   const asteroids = model.asteroids.map((asteroid) => ({
     ...asteroid,
     claimOwnerId: claimByAsteroid.get(asteroid.id)?.ownerId ?? null,
@@ -260,7 +275,7 @@ function standardControllerLocalModel(context: ControllerRuntimeContext) {
     ...model,
     selectedAsteroidClaimOwner: owner,
     npcShips: fieldNpcCombatViews(
-      [...model.npcShips, ...pirateShips],
+      [...model.npcShips, ...pirateShips, ...droneShips],
       npcCombats,
       context.economy.sectorNpcs.npcs,
       escaped,

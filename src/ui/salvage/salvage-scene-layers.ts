@@ -98,14 +98,19 @@ export abstract class SalvageSceneLayers {
             width,
             height,
             timeSeconds,
-            this.model.npcCombats
+            this.model.npcCombats,
+            isStationedDrone(npc.id) ? this.model.securityDrone : undefined
           )
         );
         continue;
       }
       const image = this.ensureNpcImage(npc.spriteUrl);
       const combatDefender =
-        this.model.combat?.defender.id === npc.id ? this.model.combat.defender : null;
+        this.model.combat?.defender.id === npc.id
+          ? this.model.combat.defender
+          : (this.model.npcCombats
+              ?.flatMap((duel) => [duel.attacker, duel.defender])
+              .find((combatant) => combatant.id === npc.id) ?? null);
       const { point, geometry } = drawFieldNpcShipBase(
         this.context,
         this.camera,
@@ -161,7 +166,8 @@ export abstract class SalvageSceneLayers {
     // In a player duel the native combat renderer owns the drone body.
     if (
       !isStationedDrone(this.model.combat?.defender.id) &&
-      ![...excludedIds].some(isStationedDrone)
+      ![...excludedIds].some(isStationedDrone) &&
+      !this.model.npcShips.some((npc) => isStationedDrone(npc.id))
     ) {
       drawLocalSecurityDrone(
         this.context,

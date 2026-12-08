@@ -4,6 +4,7 @@ import type { LocalSpaceViewModel } from '../../features/local-space/local-space
 import type { MapCamera } from '../map/map-camera';
 import type { ShieldImpactEffect } from '../../core/shield-types';
 import { shieldFlashProfile } from '../ships/shield-impact-renderer';
+import { drawFieldNpcSelection } from '../ships/field-ship-annotations';
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
 
 const DRONE_SPRITE_URL = '/drones/security-drone-gc87r8.webp';
@@ -133,24 +134,35 @@ export function drawLocalSecurityDrone(
 export function drawFieldEscort(
   ctx: CanvasRenderingContext2D,
   camera: MapCamera,
-  npc: { id: string; position: { x: number; y: number } },
+  npc: { id: string; position: { x: number; y: number }; isSelected?: boolean },
   width: number,
   height: number,
   time: number,
-  combats: readonly StrategicCombatSnapshot[] = []
+  combats: readonly StrategicCombatSnapshot[] = [],
+  stationed?: LocalSpaceViewModel['securityDrone']
 ) {
   drawLocalSecurityDrone(
     ctx,
     camera,
-    { position: npc.position, operational: true, scanRadius: DRONE_SCAN_RADIUS },
+    stationed ?? { position: npc.position, operational: true, scanRadius: DRONE_SCAN_RADIUS },
     width,
     height,
     time,
     localDroneShieldHits(combats, npc.id)
   );
+  const point = camera.worldToScreen(stationed?.position ?? npc.position, width, height);
+  const diameter = DRONE_DIAMETER_PX * camera.getRelativeZoom();
+  if (npc.isSelected) {
+    drawFieldNpcSelection(ctx, point, {
+      center: point,
+      width: diameter,
+      height: diameter,
+      angle: 0,
+    });
+  }
   return {
     id: npc.id,
-    point: camera.worldToScreen(npc.position, width, height),
+    point,
     radius: Math.max(18, (DRONE_DIAMETER_PX * camera.getRelativeZoom()) / 2),
   };
 }

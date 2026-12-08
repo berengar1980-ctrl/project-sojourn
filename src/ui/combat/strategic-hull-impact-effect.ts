@@ -9,7 +9,7 @@ export function drawStrategicHullImpact(
 ): void {
   if (!impact) return;
   drawCombatHullImpact(context, impact, impactAge, point);
-  if (impact.source === 'tractor_asteroid' && impactAge < 1) {
+  if (impact.source === 'tractor_asteroid' && impact.layer !== 'shield' && impactAge < 1) {
     const progress = impactAge;
     context.save();
     context.globalAlpha = 1 - progress;

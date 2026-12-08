@@ -27,6 +27,7 @@ const context = {
   },
   translate: noop,
   rotate: noop,
+  scale: noop,
   beginPath: noop,
   arc: noop,
   fill() {
@@ -52,10 +53,15 @@ const example = {
   armed: true,
 };
 paintNativeMines(context, [example], project, 0.2, 1);
-assert.deepEqual(draws, [{ width: 20, height: 20 }], 'minimum visible sprite size');
+assert.equal(draws.length, 1);
+assert(Math.abs(draws[0].width - 3) < 1e-9, 'mine shrinks with map zoom');
+assert.equal(draws[0].height, draws[0].width);
+const farWidth = draws[0].width;
 draws = [];
 paintNativeMines(context, [example], project, 8, 1);
-assert.deepEqual(draws, [{ width: 24, height: 24 }], 'world scale still applies when zoomed');
+assert.equal(draws.length, 1);
+assert(Math.abs(draws[0].width / farWidth - 40) < 1e-9, 'sprite scales linearly with zoom');
+assert.equal(draws[0].height, draws[0].width);
 draws = [];
 paintNativeMines(context, [{ ...example, detection: 'hidden' }], project, 0.2, 1);
 assert.equal(draws.length, 0, 'hidden mines must remain invisible');
@@ -103,7 +109,7 @@ function audit(seed, closePass) {
     contactMarkers = 0;
     paintNativeMines(context, mines, project, 0.2, snapshot.elapsedSeconds);
     assert.equal(draws.length, visible.length, 'identified mines reach the sprite painter');
-    assert(draws.every((draw) => draw.width === 20 && draw.height === 20));
+    assert(draws.every((draw) => Math.abs(draw.width - 3) < 1e-9 && draw.height === draw.width));
     assert.equal(draws.length + contactMarkers, mines.length - hidden.length);
     peakRendered = Math.max(peakRendered, draws.length + contactMarkers);
     peakActive = Math.max(peakActive, mines.length);

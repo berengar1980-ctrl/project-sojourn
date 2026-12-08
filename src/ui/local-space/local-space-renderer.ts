@@ -2,7 +2,6 @@ import { drawFieldHullDamage, type CombatHullParticles } from '../combat/combat-
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { isStationedDrone } from '../../systems/npcs/npc-combat-ai';
 import { pickNearestHitArea } from '../salvage/salvage-hit-test';
-import { drawLocalSecurityDrone, localDroneShieldHits } from './local-security-drone-visual';
 import { drawLocalNpcCombatEffects } from './local-space-npc-combat-effects';
 import { drawMiningCombatWrecks, type CombatWreckHitArea } from './local-combat-wreck-renderer';
 import { drawSalvageFieldScenery } from '../salvage/salvage-body-renderer';
@@ -111,15 +110,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
             // Native combat renders the drone at its authoritative hitbox.
             // Never paint a second, potentially stale drone over that fighter.
             if (![...active].some(isStationedDrone)) {
-              drawLocalSecurityDrone(
-                this.context,
-                this.camera,
-                this.model.securityDrone,
-                width,
-                height,
-                timeSeconds,
-                localDroneShieldHits(this.model.npcCombats)
-              );
+              this.drawUnlistedDrone(width, height, timeSeconds);
             }
             drawLocalNpcCombatEffects(
               this.context,
@@ -286,15 +277,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
       width,
       height
     );
-    drawLocalSecurityDrone(
-      this.context,
-      this.camera,
-      this.model.securityDrone,
-      width,
-      height,
-      timeSeconds,
-      localDroneShieldHits(this.model.npcCombats)
-    );
+    this.drawUnlistedDrone(width, height, timeSeconds);
     this.drawChunks(width, height);
     this.drawNavigationRoute(width, height);
     drawLocalSpaceExitGate(
