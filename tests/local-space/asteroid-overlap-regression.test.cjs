@@ -22,7 +22,8 @@ function assertClear(field) {
     for (let j = 0; j < i; j++) {
       const b = bodies[j];
       const distance = Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y);
-      assert(distance >= radius + rockPairBound(b), 'generated rocks overlap: ' + a.id + '/' + b.id);
+      const message = 'generated rocks overlap: ' + a.id + '/' + b.id;
+      assert(distance >= radius + rockPairBound(b), message);
     }
   }
 }
@@ -40,7 +41,9 @@ for (const density of ['sparse', 'standard']) {
 }
 assert.equal(generateMiningSpace('overlap', 1, undefined, 'empty').asteroids.length, 0);
 
-const sample = generateMiningSpace('overlap', 17).asteroids.find((rock) => rock.kind === 'resource');
+const sampleField = generateMiningSpace('overlap', 17);
+const sample = sampleField.asteroids.find((rock) => rock.kind === 'resource');
+assert(sample);
 function body(id, x) {
   return {
     ...structuredClone(sample),

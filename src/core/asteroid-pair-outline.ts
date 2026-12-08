@@ -11,10 +11,7 @@ function cross(a: WorldPoint, b: WorldPoint, c: WorldPoint): number {
 function hullHalf(points: readonly WorldPoint[]): WorldPoint[] {
   const half: WorldPoint[] = [];
   for (const point of points) {
-    while (
-      half.length >= 2 &&
-      cross(half[half.length - 2]!, half[half.length - 1]!, point) <= 0
-    ) {
+    while (half.length >= 2 && cross(half[half.length - 2]!, half[half.length - 1]!, point) <= 0) {
       half.pop();
     }
     half.push(point);

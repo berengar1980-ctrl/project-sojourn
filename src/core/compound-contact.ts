@@ -195,7 +195,7 @@ export function shieldContactBody(
   };
 }
 
-/** Only rock-to-rock contacts use the outer silhouette; ship shield and ray tests stay unchanged. */
+/** Outer silhouette for rock pairs only; shield and projectile contacts stay unchanged. */
 export function rockPairBound(rock: RockContactData): number {
   return rock.contactGeometry === 'silhouette'
     ? rock.radius * ASTEROID_VISUAL_BOUND
