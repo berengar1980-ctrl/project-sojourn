@@ -52,9 +52,7 @@ import {
 } from './salvage-field-service';
 
 export { DISTRESS_DIAGNOSIS_SECONDS } from './salvage-operation-progress';
-
 const RESET_SALVAGE_WORK = { preserveWork: false, combatActive: false } as const;
-
 class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   private readonly salvage: SalvageFieldService;
   private readonly events;
@@ -496,6 +494,5 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     resetSalvageWorkState(this, this.ship);
   }
 }
-
 export const createSalvageLocalSpaceService = (options: SalvageRuntimeOptions) =>
   new SalvageLocalSpaceRuntime(options);

@@ -2991,3 +2991,19 @@ Antrieb und RCS zentral. Umgebung, Haupttriebwerk und RCS sind getrennt
 regelbar; alte Browsereinstellungen übernehmen zunächst den bisherigen
 Umgebungswert für den Antrieb. Keine Änderung der Flugphysik oder des
 Karriere-Save-Schemas. Akustische Abnahme steht aus.
+
+## Review-Log (2026-12-09): Gemeinsame RCS-Effekte und Leerlaufdrift (PR #463)
+
+**Keine Statusänderung** der 241 historischen Feature-IDs.
+Normaler Flug und Kampf behalten Beschleunigung, Wendegeschwindigkeit,
+Flugbahnen und taktische Entscheidungen. Lokale Felder, PvP und
+Kampagnenkämpfe verwenden die gemeinsame Auswahl der Düsen und denselben
+Audio-Service. Drehimpulse nutzen diagonale Düsenpaare; Seitenschub und
+Gegenschub bleiben bei Bedarf aktiv. Der freie Spieler-Leerlauf erhält
+kleine physische Drift- und Rotationsimpulse über den vorhandenen
+Integrator; die präzise Arbeitspositionierung bleibt getrennt.
+Regressionen prüfen die Effektzuordnung, Audio und begrenzte Drift.
+Der erste vollständige Testlauf bestand 452 von 456 Tests; die vier
+gemeldeten Fehler werden mit diesem Review und den zugehörigen
+Test- und Architekturkorrekturen adressiert. Die erneute vollständige
+CI- und visuelle beziehungsweise akustische Abnahme steht aus.

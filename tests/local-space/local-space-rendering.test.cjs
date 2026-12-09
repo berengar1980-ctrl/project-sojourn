@@ -248,13 +248,12 @@ assert(
   maneuverSelection.includes('demand.angularThrust'),
   'RCS turn selection must follow commanded angular thrust'
 );
-assert(maneuverSelection.includes('shouldBurst'), 'small RCS corrections must fire in bursts');
+assert(maneuverSelection.includes('turnPulse'), 'rotational RCS must fire in bursts');
 assert(
-  stationKeeping.includes('idleDisturbance(state, seed, deltaSeconds)') &&
-    stationKeeping.includes(
-      'advancePositionKeeping(ship, hold, deltaSeconds, performance, 0.8, 0.4'
-    ),
-  'idle station keeping must allow visible low-speed drift before correcting'
+  stationKeeping.includes('scheduleIdleTranslation(') &&
+    stationKeeping.includes('advanceIdleTranslation(') &&
+    stationKeeping.includes('advanceIdleRotation('),
+  'idle station keeping must allow bounded inertial drift with separate correction impulses'
 );
 assert(maneuvers.includes('rgba(213, 244, 255'), 'RCS exhaust must use a white-blue core');
 assert(effects.includes('projectHardpoint'), 'mining lasers must use shared hardpoint projection');
