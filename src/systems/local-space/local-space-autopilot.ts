@@ -127,8 +127,8 @@ interface RouteMotionOptions {
   readonly brakeAtFinalWaypoint: boolean;
   readonly allowReverseCorrection: boolean;
   readonly turnRateMultiplier: number;
-  readonly performance?: ShipFlightPerformance;
-  readonly bounds?: ShipFlightBounds;
+  readonly performance: ShipFlightPerformance | undefined;
+  readonly bounds: ShipFlightBounds | undefined;
 }
 
 function routeSpeedProfile(options: RouteMotionOptions): RouteSpeedProfile {
@@ -143,7 +143,7 @@ function routeSpeedProfile(options: RouteMotionOptions): RouteSpeedProfile {
 
 function routePerformance(options: RouteMotionOptions, speed: number): ShipFlightPerformance {
   const profile = routeSpeedProfile(options);
-  const performance = options.performance ?? {
+  const performance: ShipFlightPerformance = options.performance ?? {
     combatSpeed: profile.cruiseSpeed,
     turnRateRadiansPerSecond: profile.turnRate,
     accelerationMetersPerSecond2: profile.acceleration,
@@ -162,7 +162,9 @@ function advanceCommittedRouteStep(
 ): { stop: boolean; speed: number } {
   const profile = routeSpeedProfile(options);
   const lateral =
-    !escape && !options.performance?.omnidirectional && routeShouldStrafe(ship, route, index, profile);
+    !escape &&
+    !options.performance?.omnidirectional &&
+    routeShouldStrafe(ship, route, index, profile);
   const final = index === route.length - 1;
   const stop = final || escape || lateral || routeCornerRequiresStop(route, index);
   const speed = escape
