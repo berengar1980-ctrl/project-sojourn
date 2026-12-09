@@ -46,8 +46,6 @@ const flightPerformance = {
 };
 let index = 1;
 let intermediateSpeed = 0;
-let lateralFrames = 0;
-let maximumCrossTrack = 0;
 let completed = false;
 
 for (let frame = 0; frame < 300; frame += 1) {
@@ -68,12 +66,6 @@ for (let frame = 0; frame < 300; frame += 1) {
   assert(Math.abs(ship.position.x - before.x - ship.velocity.x * 0.1) < 1e-8);
   assert(Math.abs(ship.position.y - before.y - ship.velocity.y * 0.1) < 1e-8);
   index = result.nextIndex;
-  if (previousIndex === 2) {
-    maximumCrossTrack = Math.max(maximumCrossTrack, Math.abs(ship.position.x - 300));
-    if (Math.abs(ship.lateralThrust) > 0.1 && Math.abs(ship.headingRadians) < 0.1) {
-      lateralFrames += 1;
-    }
-  }
   if (previousIndex === 1 && index === 2) intermediateSpeed = ship.speed;
   if (result.completed) {
     completed = true;
@@ -82,9 +74,70 @@ for (let frame = 0; frame < 300; frame += 1) {
 }
 
 assert(intermediateSpeed <= 0.1, 'a sharp corner is a real braking point');
-assert(lateralFrames > 5, 'a short perpendicular leg uses physical lateral RCS');
-assert(maximumCrossTrack < 2, 'the ship remains inside the lateral route corridor');
+assert(Math.abs(ship.headingRadians) > 1, 'a long transverse leg uses ordinary turning');
 assert(completed, 'the ship reaches the final waypoint instead of circling around the first turn');
+
+const offsetRoute = [
+  { x: 0, y: 0 },
+  { x: 140, y: 0 },
+  { x: 140, y: 40 },
+  { x: 300, y: 40 },
+];
+const offset = {
+  position: { ...offsetRoute[1] },
+  velocity: { x: 0, y: 0 },
+  headingRadians: 0,
+  speed: 0,
+};
+let offsetIndex = 2;
+let lateralFrames = 0;
+let maxCrossTrack = 0;
+let offsetCompleted = false;
+for (let frame = 0; frame < 600; frame++) {
+  const beforeIndex = offsetIndex;
+  const result = advanceAutopilotRoute(
+    offset,
+    offsetRoute,
+    offsetIndex,
+    100,
+    0.1,
+    true,
+    false,
+    1,
+    undefined,
+    flightPerformance
+  );
+  offsetIndex = result.nextIndex;
+  if (beforeIndex === 2) {
+    maxCrossTrack = Math.max(maxCrossTrack, Math.abs(offset.position.x - 140));
+    assert(Math.abs(offset.headingRadians) < 0.01, 'offset keeps its original bow orientation');
+    if (Math.abs(offset.lateralThrust) > 0.1) lateralFrames += 1;
+    if (offsetIndex === 3) assert(Math.hypot(offset.velocity.x, offset.velocity.y) <= 0.1);
+  }
+  if (result.completed) {
+    offsetCompleted = true;
+    break;
+  }
+}
+assert(offsetCompleted, 'a short offset is followed by forward travel to the destination');
+assert(lateralFrames > 5, 'offset accelerates and brakes using real lateral RCS');
+assert(maxCrossTrack < 2, 'offset remains inside its committed corridor');
+
+const { routeShouldStrafe, routePlannedSpeed } = loadStandaloneTypeScriptModule(
+  root,
+  'src/core/field-geometry.ts'
+);
+const profile = { cruiseSpeed: 100, acceleration: 30, turnRate: 0.6, brakeAtEnd: true };
+const stopped = { headingRadians: 0, velocity: { x: 0, y: 0 } };
+assert(routeShouldStrafe(stopped, offsetRoute, 2, profile));
+assert(!routeShouldStrafe(stopped, offsetRoute, 2, { ...profile, turnRate: 8 }));
+assert(!routeShouldStrafe({ ...stopped, velocity: { x: 50, y: 0 } }, offsetRoute, 2, profile));
+assert(!routeShouldStrafe(stopped, route, 2, profile));
+assert(
+  routePlannedSpeed({ x: 260, y: 0 }, route, 1, profile) <
+    routePlannedSpeed({ x: 100, y: 0 }, route, 1, profile),
+  'the shared envelope reduces speed approaching a sharp corner'
+);
 
 const worker = {
   position: { ...route[0] },
