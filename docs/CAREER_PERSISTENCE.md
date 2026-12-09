@@ -2571,3 +2571,23 @@ perspektivische Projektion, ohne die strategische 2D-Welt zu verändern.
 Gefahrenfarben werden aus vorhandener Geografie projiziert; zusätzliche
 rote Nebelloben sind rein dekorativ. Keine neue Save-Autorität, keine
 LOD-Stufen, unveränderte Navigation und lokale Einsatzkarten.
+
+### Gemeinsame RCS-Effekte und langsame Stillstandsdrift (PR #463)
+
+Düsenauswahl, Impulstakt und Cockpit-Sound lesen die vorhandenen
+Schubsteuerwerte. Die optionale Kennung `rcsOnly` dient der Präsentation
+kleiner Leerlaufimpulse; normale Geschwindigkeitsbefehle und
+Auftragswechsel entfernen sie wieder. Sie ist keine neue
+Checkpoint-Autorität.
+
+Die lokale Stillstandsregelung verwendet die bestehende physische Pose
+und den gemeinsamen Flugintegrator. Haltepunkt, Referenzwinkel und
+Impulsplanung sind flüchtige Zustände der lokalen Spieler-Szene und
+werden beim Eintritt in den Leerlauf neu initialisiert. Die vorhandenen
+Positionen, Geschwindigkeiten, Heading- und Kampfzustände bleiben bei
+ihren bisherigen Ownern. Keine neue Save-Version oder Migration;
+exakte Impulsphasen müssen nicht über einen Neustart erhalten bleiben.
+Aktiver Flug, Kampf-KI und präzise Arbeitspositionierung behalten ihre
+bisherigen Bewegungsbefehle. Die erweiterten gemeinsamen Flug- und
+RCS-Regressionen prüfen begrenzte Drift, Rückkehr zur normalen
+Schubanzeige und die gemeinsame Effektauswahl.
