@@ -149,10 +149,13 @@ function createEngineLoop(initialVolume: number) {
     if (destroyed || !unlocked || !objectUrl) return;
     if (engineLoopLevel(thrust, volume) > 0 && audio.paused && !pending) {
       pending = true;
-      void audio.play().catch(() => {}).finally(() => {
-        pending = false;
-        if (destroyed || engineLoopLevel(thrust, volume) === 0) audio.pause();
-      });
+      void audio
+        .play()
+        .catch(() => {})
+        .finally(() => {
+          pending = false;
+          if (destroyed || engineLoopLevel(thrust, volume) === 0) audio.pause();
+        });
     }
     if (!frame) {
       lastTime = 0;
