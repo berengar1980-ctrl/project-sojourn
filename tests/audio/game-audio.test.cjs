@@ -83,6 +83,10 @@ for (let frame = 0; frame < 600; frame++) {
   assert.equal(gate.update(0.8, 10 + frame / 60), 0.8, 'strong sustained thrust stays audible');
 }
 assert.equal(gate.update(0, 20.2), 0);
+assert.equal(gate.update(0.2, 21, true), 0.2, 'weak translation remains audible');
+assert.equal(gate.update(0, 21.1, true), 0, 'translation audio stops with thrust');
+assert.equal(gate.update(0.04, 22, false, true), 0.04, 'idle impulse is quiet but audible');
+assert.equal(gate.update(0, 22.1, false, true), 0);
 const { activeManeuverThrusterBursts } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/ships/ship-maneuver-thrusters.ts'
@@ -145,7 +149,7 @@ assert(
 
 assert(
   audio.includes('state.longitudinalThrust ?? 0') &&
-    audio.includes('rcsGate.update(intensity, timeSeconds)') &&
+    audio.includes('rcsGate.update(intensity, timeSeconds, sustained, demand.rcsOnly)') &&
     audio.includes('RCS_WEAK_INTERVAL_SECONDS'),
   'RCS audio must follow actual thrust and bound weak retriggers'
 );

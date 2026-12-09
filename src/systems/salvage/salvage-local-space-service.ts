@@ -52,9 +52,7 @@ import {
 } from './salvage-field-service';
 
 export { DISTRESS_DIAGNOSIS_SECONDS } from './salvage-operation-progress';
-
 const RESET_SALVAGE_WORK = { preserveWork: false, combatActive: false } as const;
-
 class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   private readonly salvage: SalvageFieldService;
   private readonly events;
@@ -293,7 +291,9 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
         delta,
         this.options.flightPerformance,
         combatOwnsBodies === true,
-        this.combatOwnsShip ? undefined : this.options.workTractor
+        this.combatOwnsShip ? undefined : this.options.workTractor,
+        this.options.shipLengthMeters,
+        !this.combatOwnsShip
       );
       if (this.phase === 'navigating' || this.phase === 'approaching') {
         this.updateRoute(delta);
@@ -494,6 +494,5 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     resetSalvageWorkState(this, this.ship);
   }
 }
-
 export const createSalvageLocalSpaceService = (options: SalvageRuntimeOptions) =>
   new SalvageLocalSpaceRuntime(options);

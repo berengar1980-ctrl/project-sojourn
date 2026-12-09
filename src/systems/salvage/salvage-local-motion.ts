@@ -4,14 +4,15 @@ import type { LocalShipState } from '../../core/local-space-types';
 import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { SalvageField, SalvageLocalPhase } from '../../core/salvage-types';
 import type { ShipHardpoints } from '../../core/ship-types';
-import {
-  brakeShip,
-  shipFlightBounds,
-  type ShipFlightPerformance,
-} from '../../core/ship-flight-physics';
+import { shipFlightBounds, type ShipFlightPerformance } from '../../core/ship-flight-physics';
 import type { WorldPoint } from '../../core/world-types';
 import type { EconomyResourceId } from '../../core/economy-types';
 import type { LocalSpaceShipSystems } from '../local-space/local-space-ship-systems';
+import {
+  createIdleStationKeepingState,
+  updateIdleStationKeeping,
+  type IdleStationKeepingState,
+} from '../local-space/local-space-station-keeping';
 import { resetAutopilotMotion } from '../local-space/local-space-autopilot';
 import {
   advanceSalvageContainerDrift,
@@ -49,6 +50,11 @@ export function resetSalvageWorkState(
   resetAutopilotMotion(ship);
 }
 
+const idleDrift = new WeakMap<
+  LocalShipState,
+  { readonly state: IdleStationKeepingState; readonly anchor: WorldPoint }
+>();
+
 export function advanceSalvageLocalMotion(
   field: SalvageField,
   ship: LocalShipState,
@@ -57,16 +63,36 @@ export function advanceSalvageLocalMotion(
   deltaSeconds: number,
   performance: ShipFlightPerformance | undefined,
   combatOwnsBodies: boolean,
-  tractor?: WorkTractorSetup
+  tractor?: WorkTractorSetup,
+  shipLengthMeters = 100,
+  idleEnabled = true
 ): boolean {
   const stabilizing =
     !combatOwnsBodies && Boolean(workTargetId) && Boolean(tractor)
       ? stabilizeSalvageWorkTarget(field, ship, workTargetId!, tractor, deltaSeconds)
       : false;
+  if (combatOwnsBodies || !idleEnabled || phase !== 'idle') idleDrift.delete(ship);
   if (!combatOwnsBodies) {
     advanceSalvageContainerDrift(field, deltaSeconds);
-    if (phase === 'idle') {
-      brakeShip(ship, deltaSeconds, performance, shipFlightBounds(field.width, field.height));
+    if (phase === 'idle' && idleEnabled) {
+      let idle = idleDrift.get(ship);
+      if (!idle) {
+        idle = {
+          state: createIdleStationKeepingState(field.seed, ship),
+          anchor: { ...ship.position },
+        };
+        idleDrift.set(ship, idle);
+      }
+      updateIdleStationKeeping(
+        idle.state,
+        ship,
+        idle.anchor,
+        field.seed,
+        deltaSeconds,
+        performance,
+        shipFlightBounds(field.width, field.height),
+        shipLengthMeters
+      );
     }
   }
   advanceSalvageFieldWorkPosition(

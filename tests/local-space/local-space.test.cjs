@@ -194,9 +194,21 @@ const scanTarget = {
   scanLevel: 'unscanned',
   deposits: [{ identified: false }],
 };
+const scanShip = {
+  position: { x: 0, y: 0 },
+  velocity: { x: 0, y: 0 },
+  headingRadians: 0,
+  turnRateRadiansPerSecond: 0,
+  angularThrust: 0,
+  lateralThrust: 0,
+  longitudinalThrust: 0,
+};
 const measurement = new LocalSpaceScanClock({
-  ship: { position: { x: 0, y: 0 } },
+  ship: scanShip,
   asteroids: [scanTarget],
+  seed: 1337,
+  width: 1000,
+  height: 1000,
 });
 measurement.beginLong(1, 20);
 measurement.advanceLong(2.5);
@@ -215,17 +227,33 @@ assert.equal(measurement.advanceShortTime(0.02), true);
 assert.equal(measurement.shortProgress(true), 1);
 // The real work-scan entry point must not count tractor stabilization as measurement time.
 measurement.resetShort();
-measurement.keepStation = () => {};
+const { createIdleStationKeepingState } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/local-space/local-space-station-keeping.ts'
+);
+const scanIdle = createIdleStationKeepingState(1337, scanShip);
 const station = { x: 0, y: 0 };
-assert.equal(measurement.advanceWorkShort(2.5, scanTarget, {}, station, false, null, 40), false);
+assert.equal(
+  measurement.advanceWorkShort(2.5, scanTarget, scanIdle, station, false, null, 40),
+  false
+);
 assert.equal(measurement.shortProgress(true), 0.5);
-assert.equal(measurement.advanceWorkShort(10, scanTarget, {}, station, true, null, 40), false);
+assert.equal(
+  measurement.advanceWorkShort(10, scanTarget, scanIdle, station, true, null, 40),
+  false
+);
 assert.equal(measurement.shortProgress(true), 0.5);
 assert.equal(scanTarget.scanLevel, 'surveyed');
 assert.equal(scanTarget.deposits[0].identified, false);
-assert.equal(measurement.advanceWorkShort(2.49, scanTarget, {}, station, false, null, 40), false);
+assert.equal(
+  measurement.advanceWorkShort(2.49, scanTarget, scanIdle, station, false, null, 40),
+  false
+);
 assert.equal(scanTarget.deposits[0].identified, false);
-assert.equal(measurement.advanceWorkShort(0.02, scanTarget, {}, station, false, null, 40), true);
+assert.equal(
+  measurement.advanceWorkShort(0.02, scanTarget, scanIdle, station, false, null, 40),
+  true
+);
 assert.equal(scanTarget.scanLevel, 'analyzed');
 assert.equal(scanTarget.deposits[0].identified, true);
 assert(service.includes('startShortRangeScan'), 'service must expose close asteroid analysis');
@@ -327,12 +355,12 @@ assert(
   'idle state must use extracted physical station keeping'
 );
 assert(
-  stationKeeping.includes('idleDisturbance'),
-  'idle station keeping must receive recurring small disturbances'
+  stationKeeping.includes('scheduleIdleTranslation'),
+  'idle station keeping must schedule small corrections at the drift boundary'
 );
 assert(
-  stationKeeping.includes('applyHeadingKeeping'),
-  'idle station keeping must correct residual rotation'
+  stationKeeping.includes('advanceIdleRotation'),
+  'idle station keeping must reverse slow rotation at the heading boundary'
 );
 assert(
   stationKeeping.includes('turnShipTowardHeading'),

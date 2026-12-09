@@ -1,6 +1,7 @@
 import type { ShipEffectLayer, ShipHardpoints } from '../../core/ship-types';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { StrategicCombatantSnapshot } from '../../systems/combat/strategic-combat-types';
+import { mainEngineThrust } from '../../systems/ships/ship-maneuver-thrusters';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
@@ -12,12 +13,13 @@ const maneuver = new ShipManeuverEffectsRenderer();
 export function shipThrusterDemand(ship: Partial<ManeuveringShipControls>) {
   const longitudinalThrust = ship.longitudinalThrust ?? 0;
   return {
-    intensity: Math.max(0, Math.min(1, longitudinalThrust)),
+    intensity: mainEngineThrust(ship),
     demand: {
       turnRateRadiansPerSecond: ship.turnRateRadiansPerSecond ?? 0,
       angularThrust: ship.angularThrust ?? 0,
       lateralThrust: ship.lateralThrust ?? 0,
       longitudinalThrust,
+      ...(ship.rcsOnly ? { rcsOnly: true } : {}),
     },
   };
 }

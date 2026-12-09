@@ -57,7 +57,7 @@ export class ShipManeuverEffectsRenderer {
       this.glow.draw(context, {
         center: nozzle,
         radius: nozzleWidth * 2.7,
-        intensity: 0.4 + burst.intensity * 0.6,
+        intensity: burst.intensity,
         flicker,
         warmth: 0.08,
       });
@@ -98,7 +98,7 @@ export class ShipManeuverEffectsRenderer {
       Math.sin(timeSeconds * 31 + (hashId(thruster.id) % 11)) * 0.12 +
       Math.sin(timeSeconds * 53 + (hashId(thruster.id) % 7)) * 0.04;
     const nozzleWidth = Math.max(1.5, (thruster.width / source.sourceWidth) * geometry.width);
-    const length = nozzleWidth * (1.5 + intensity * 1.8) * flicker;
+    const length = nozzleWidth * (0.3 + intensity * 3) * flicker;
     const tail = {
       x: nozzle.x + exhaustWorld.x * length,
       y: nozzle.y + exhaustWorld.y * length,
@@ -108,14 +108,14 @@ export class ShipManeuverEffectsRenderer {
     context.lineCap = 'round';
     context.shadowColor = 'rgba(177, 229, 255, .95)';
     context.shadowBlur = 4 + intensity * 5;
-    context.strokeStyle = 'rgba(213, 244, 255, ' + (0.55 + intensity * 0.4) + ')';
+    context.strokeStyle = 'rgba(213, 244, 255, ' + (0.15 + intensity * 0.8) + ')';
     context.lineWidth = Math.max(1, nozzleWidth * 0.72);
     context.beginPath();
     context.moveTo(nozzle.x, nozzle.y);
     context.lineTo(tail.x, tail.y);
     context.stroke();
 
-    context.strokeStyle = 'rgba(114, 190, 255, ' + (0.2 + intensity * 0.35) + ')';
+    context.strokeStyle = 'rgba(114, 190, 255, ' + (0.05 + intensity * 0.5) + ')';
     context.lineWidth = Math.max(1, nozzleWidth * 1.35);
     context.beginPath();
     context.moveTo(nozzle.x, nozzle.y);
