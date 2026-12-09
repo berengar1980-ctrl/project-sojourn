@@ -56,6 +56,7 @@ export function moveFieldShip(
             performance?.accelerationMetersPerSecond2 ?? 30
           ),
           ...goal,
+          advanceWaypoints: false,
           owner: ship,
           deltaSeconds: dt,
         })
