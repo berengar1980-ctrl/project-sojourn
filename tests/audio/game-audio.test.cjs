@@ -9,7 +9,7 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 
 const audio = read('src/systems/audio/game-audio-service.ts');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
-const { engineLoopLevel } = loadStandaloneTypeScriptModule(
+const { engineLoopLevel, rcsLoopLevel, createRcsPlaybackGate } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/audio/game-audio-service.ts'
 );
@@ -21,6 +21,56 @@ assert(engineLoopLevel(0.5, 0.5) < engineLoopLevel(1, 0.5));
 assert(audio.includes('state.longitudinalThrust ?? 0'));
 assert(audio.includes('engine.setThrust(0)'));
 assert(audio.includes('audio.loop = true'));
+assert.equal(rcsLoopLevel(0, 0.46), 0);
+assert.equal(rcsLoopLevel(1, 0), 0);
+assert.equal(rcsLoopLevel(1, 1), 0.25);
+const gate = createRcsPlaybackGate();
+let weakOnsets = 0;
+let previous = 0;
+let weakFrames = 0;
+for (let frame = 0; frame < 3600; frame++) {
+  const current = gate.update(0.2, frame / 60);
+  if (current > 0 && previous === 0) weakOnsets++;
+  if (current > 0) weakFrames++;
+  previous = current;
+}
+assert(weakOnsets <= 67 && weakFrames < 750, 'weak corrections must not become continuous audio');
+gate.reset();
+for (let frame = 0; frame < 600; frame++) {
+  assert.equal(gate.update(0.02, frame / 60), 0, 'idle micro-corrections are silent');
+}
+for (let frame = 0; frame < 600; frame++) {
+  assert.equal(gate.update(0.8, 10 + frame / 60), 0.8, 'strong sustained thrust stays audible');
+}
+assert.equal(gate.update(0, 20.2), 0);
+const { activeManeuverThrusterBursts } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/ships/ship-maneuver-thrusters.ts'
+);
+const hardpoints = {
+  pivot: { x: 0, y: 0 },
+  maneuverThrusters: [{ id: 'test', x: 1, y: 0, forceX: 0, forceY: 1 }],
+};
+const idle = {
+  turnRateRadiansPerSecond: 0.3,
+  angularThrust: 0,
+  lateralThrust: 0,
+  longitudinalThrust: 0,
+};
+let visualStarts = 0;
+let wasActive = false;
+for (let frame = 0; frame < 3600; frame++) {
+  const now = frame / 60;
+  assert.equal(activeManeuverThrusterBursts(hardpoints, idle, now).length, 0);
+  const active =
+    activeManeuverThrusterBursts(hardpoints, { ...idle, angularThrust: 0.2 }, now).length > 0;
+  if (active && !wasActive) visualStarts++;
+  wasActive = active;
+}
+assert(
+  visualStarts >= 59 && visualStarts <= 61,
+  'weak visual pulses limited to about one per second'
+);
 const bursts = read('src/systems/ships/ship-maneuver-thrusters.ts');
 const visual = read('src/ui/ships/ship-maneuver-effects-renderer.ts');
 const controller = read('src/app/game-controller.ts');
@@ -34,10 +84,8 @@ const settingsCall =
   '';
 
 const rcsPath = path.join(root, 'public/audio/spacecraft-rcs-thruster-burst.ogg');
-if (fs.existsSync(rcsPath)) {
-  const rcs = fs.readFileSync(rcsPath);
-  assert.equal(rcs.subarray(0, 4).toString('ascii'), 'OggS');
-}
+const rcs = fs.readFileSync(rcsPath);
+assert.equal(rcs.subarray(0, 4).toString('ascii'), 'OggS');
 
 assert(
   audio.includes('AMBIENCE_URL') &&
@@ -56,10 +104,10 @@ assert(
 );
 
 assert(
-  audio.includes('longitudinalManeuverDemand(state.speed)') &&
-    audio.includes('!activeThrusters.has(burst.id)') &&
-    audio.includes('RCS_RETRIGGER_SECONDS'),
-  'RCS audio must fire on burst onset without frame-by-frame audio spam'
+  audio.includes('state.longitudinalThrust ?? 0') &&
+    audio.includes('rcsGate.update(intensity, timeSeconds)') &&
+    audio.includes('RCS_WEAK_INTERVAL_SECONDS'),
+  'RCS audio must follow actual thrust and bound weak retriggers'
 );
 
 assert(

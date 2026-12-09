@@ -33,7 +33,15 @@ function shouldUpdate(
 
 function updateCombatEngineAudio(context: ControllerRuntimeContext): void {
   const player = context.engagements.activePlayerCombat()?.getSnapshot().attacker;
-  context.audio.setEngineThrust(player && player.hullHp > 0 ? (player.longitudinalThrust ?? 0) : 0);
+  if (!player || player.hullHp <= 0) {
+    context.audio.clearPlayerRcs();
+    return;
+  }
+  context.audio.updatePlayerRcs(
+    context.state.activeShip.sprite.hardpoints,
+    player,
+    performance.now() / 1000
+  );
 }
 
 /** Presentation tick: the campaign engine never owns or mutates these scene services. */
@@ -75,7 +83,7 @@ export function tickControllerScene(context: ControllerRuntimeContext, deltaSeco
     return;
   }
   if (state.mode !== 'local-space' || !state.localSpace) {
-    context.audio.setEngineThrust(0);
+    context.audio.clearPlayerRcs();
     return;
   }
   if (state.embeddedCombat === 'local-space') {
@@ -115,7 +123,7 @@ export function tickControllerScene(context: ControllerRuntimeContext, deltaSeco
 /** Refresh only the visible scene while the simulation clock is stopped. */
 export function refreshPausedControllerScene(context: ControllerRuntimeContext): void {
   const { state } = context;
-  context.audio.setEngineThrust(0);
+  context.audio.clearPlayerRcs();
   if (state.mode === 'combat') {
     if (shouldUpdate(lastCombatUpdate, context, COMBAT_MAP_MIN_FRAME_MS))
       measurePerformance('scene.combat.update', () => state.combatPanel?.update());
