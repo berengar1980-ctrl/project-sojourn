@@ -274,7 +274,10 @@ export function moveCombatant(
     canAim: steering.canAim,
     deliberateRam,
   });
-  const headingDirection = posture.heading;
+  const routeStrafe = steering.routeStrafe && !posture.strafe;
+  const headingDirection = routeStrafe
+    ? { x: Math.cos(combatant.headingRadians), y: Math.sin(combatant.headingRadians) }
+    : posture.heading;
   // RCS corrects the escape velocity before the hull completes its turn.
   const headingError = flightAngleDelta(
     combatant.headingRadians,
@@ -299,7 +302,7 @@ export function moveCombatant(
     arena,
     headingDirection,
     targetSpeedFactor,
-    escapeStrafe ? direction : posture.strafe,
+    escapeStrafe || routeStrafe ? direction : posture.strafe,
     claimImpact
   );
 }
