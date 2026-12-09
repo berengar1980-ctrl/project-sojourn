@@ -2467,3 +2467,24 @@ steering still needs integrated speed/strafe policy and replay validation;
 this increment does not claim F01–F09 reacceptance or full combat parity.
 Local checkout unavailable (DNS); all tests, formatting and integrated
 collision/traffic performance are pending CI and in-game acceptance.
+
+### Selective maneuver choice and tactical detours (PR #464)
+
+User requires lateral maneuvers only where useful. The initial CI on
+6d389317 failed ESLint (advanceAutopilotRoute: 110 lines and complexity
+27); Prettier and browser restart smoke passed. Typecheck and full gate
+were skipped. Extracted the route-step policy and moved the speed envelope,
+corner angles and offset decision into existing shared field geometry.
+Safe rounded routes are preferred; compact two-corner offsets are retained
+as candidates. Lateral flight requires an approximately perpendicular leg,
+restored onward heading, negligible forward momentum and at least 15%
+estimated time advantage over forward travel plus both yaw maneuvers.
+Tactical detours use the same speed envelope, a low fly-through floor and
+closer waypoint capture; only an intercept with a validated direction can
+request a lateral offset. Weapon-specific posture retains priority, and
+ram, escape, mines, boundary and collision evasion do not request the new
+sideways policy. Native combat still owns its existing physical tick;
+no extra integrator or save field. Tests cover a complete offset, ordinary
+long turn, fast-yaw rejection and momentum rejection. Historical replay
+references unchanged; actual collision/replay comparison, formatting,
+lint, full tests and build on this revision remain unverified. No merge.
