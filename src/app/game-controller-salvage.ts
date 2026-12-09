@@ -5,6 +5,7 @@ import {
   tickDepotTransfer,
 } from './game-controller-depot-actions';
 import { isLogisticsDepotId } from '../core/logistics-depot';
+import { updateCombatShipAudio } from '../systems/audio/game-audio-service';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
 import { resolveWorkTractor } from '../systems/local-space/work-target-stabilization';
 import { salvageFieldPhysicsBodies } from '../systems/salvage/salvage-container-motion';
@@ -326,11 +327,13 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
       options.onSectorEventResolved
     );
   }
-  options.audio.updatePlayerRcs(
-    options.ship.sprite.hardpoints,
-    combat ? (combat.attacker.hullHp > 0 ? combat.attacker : {}) : service.getSnapshot().ship,
-    performance.now() / 1000
-  );
+  const audioTime = performance.now() / 1000;
+  const hardpoints = options.ship.sprite.hardpoints;
+  if (combat) {
+    updateCombatShipAudio(options.audio, hardpoints, combat, audioTime);
+  } else {
+    options.audio.updatePlayerRcs(hardpoints, service.getSnapshot().ship, audioTime);
+  }
   if (fieldCombat) {
     options.onCombatBystanders?.(
       context.field,

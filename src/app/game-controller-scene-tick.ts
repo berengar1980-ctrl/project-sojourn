@@ -1,4 +1,5 @@
 import { resolveShipRuntimeSetup } from '../systems/ships';
+import { updateCombatShipAudio } from '../systems/audio/game-audio-service';
 import { syncFieldTrafficImpulses } from '../systems/combat/field-combat-arena';
 import { measurePerformance } from '../core/performance-diagnostics';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
@@ -32,14 +33,10 @@ function shouldUpdate(
 }
 
 function updateCombatEngineAudio(context: ControllerRuntimeContext): void {
-  const player = context.engagements.activePlayerCombat()?.getSnapshot().attacker;
-  if (!player || player.hullHp <= 0) {
-    context.audio.clearPlayerRcs();
-    return;
-  }
-  context.audio.updatePlayerRcs(
+  updateCombatShipAudio(
+    context.audio,
     context.state.activeShip.sprite.hardpoints,
-    player,
+    context.engagements.activePlayerCombat()?.getSnapshot(),
     performance.now() / 1000
   );
 }
