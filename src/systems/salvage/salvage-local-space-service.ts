@@ -293,7 +293,9 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
         delta,
         this.options.flightPerformance,
         combatOwnsBodies === true,
-        this.combatOwnsShip ? undefined : this.options.workTractor
+        this.combatOwnsShip ? undefined : this.options.workTractor,
+        this.options.shipLengthMeters,
+        !this.combatOwnsShip
       );
       if (this.phase === 'navigating' || this.phase === 'approaching') {
         this.updateRoute(delta);

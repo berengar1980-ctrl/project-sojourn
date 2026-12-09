@@ -45,6 +45,7 @@ export function resetAutopilotMotion(ship: LocalShipState): void {
   ship.angularThrust = 0;
   ship.lateralThrust = 0;
   ship.longitudinalThrust = 0;
+  delete ship.rcsOnly;
 }
 
 function canReverseToFinalWaypoint(

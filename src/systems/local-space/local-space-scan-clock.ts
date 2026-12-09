@@ -11,6 +11,7 @@ import { runLongRangeAsteroidScan } from './local-space-scanning';
 import { advanceFieldMiningFormation } from './local-space-mining-formation';
 import {
   updateIdleStationKeeping,
+  updateScanStationKeeping,
   type IdleStationKeepingState,
 } from './local-space-station-keeping';
 
@@ -23,7 +24,8 @@ export class LocalSpaceScanClock {
 
   constructor(
     private readonly instance: LocalSpaceInstance,
-    private readonly performance?: ShipFlightPerformance
+    private readonly performance?: ShipFlightPerformance,
+    private readonly nominalLengthMeters = 80
   ) {}
 
   longProgress(): number | null {
@@ -84,7 +86,8 @@ export class LocalSpaceScanClock {
       this.instance.seed,
       seconds,
       this.performance,
-      shipFlightBounds(this.instance.width, this.instance.height)
+      shipFlightBounds(this.instance.width, this.instance.height),
+      this.nominalLengthMeters
     );
   }
 
@@ -117,7 +120,15 @@ export class LocalSpaceScanClock {
     station: WorldPoint
   ): boolean {
     const complete = this.advanceShortTime(seconds);
-    this.keepStation(seconds, idle, station);
+    updateScanStationKeeping(
+      idle,
+      this.instance.ship,
+      station,
+      this.instance.seed,
+      seconds,
+      this.performance,
+      shipFlightBounds(this.instance.width, this.instance.height)
+    );
     if (!complete) return false;
     asteroid.scanLevel = 'analyzed';
     for (const deposit of asteroid.deposits) deposit.identified = true;

@@ -273,3 +273,48 @@ for (const direction of [0, Math.PI / 2, Math.PI]) {
     'velocity follows the requested direction immediately'
   );
 }
+
+// Free idle motion is real, bounded, and almost entirely unpowered coasting.
+const freeIdle = ship({ x: 500, y: 500 });
+const freeHold = { ...freeIdle.position };
+const freeState = createIdleStationKeepingState(1337, freeIdle);
+freeState.disturbanceTimer = 0;
+const freePerformance = {
+  combatSpeed: 120,
+  accelerationMetersPerSecond2: 30,
+  turnRateRadiansPerSecond: 1,
+};
+let movingFrames = 0;
+let pulseFrames = 0;
+let minAngle = 0;
+let maxAngle = 0;
+for (let frame = 0; frame < 18000; frame++) {
+  updateIdleStationKeeping(freeState, freeIdle, freeHold, 1337, 0.05, freePerformance);
+  assert(Math.hypot(freeIdle.position.x - freeHold.x, freeIdle.position.y - freeHold.y) <= 5.6);
+  assert(Math.abs(freeIdle.headingRadians) <= (15 * Math.PI) / 180 + 1e-6);
+  assert(Math.hypot(freeIdle.velocity.x, freeIdle.velocity.y) <= 0.24 + 1e-6);
+  assert(Math.abs(freeIdle.angularThrust) <= 0.04 + 1e-6);
+  assert(Math.abs(freeIdle.lateralThrust) <= 0.04 + 1e-6);
+  assert(Math.abs(freeIdle.longitudinalThrust) <= 0.04 + 1e-6);
+  assert.equal(shipThrusterDemand(freeIdle).intensity, 0, 'idle never fires the main engine');
+  if (Math.hypot(freeIdle.velocity.x, freeIdle.velocity.y) > 0.01) movingFrames++;
+  if (
+    Math.abs(freeIdle.angularThrust) > 0.005 ||
+    Math.abs(freeIdle.lateralThrust) > 0.005 ||
+    Math.abs(freeIdle.longitudinalThrust) > 0.005
+  ) {
+    pulseFrames++;
+  }
+  minAngle = Math.min(minAngle, freeIdle.headingRadians);
+  maxAngle = Math.max(maxAngle, freeIdle.headingRadians);
+}
+assert(movingFrames > 17000, 'idle motion does not stop between correction impulses');
+assert(pulseFrames < 500, 'idle corrections are rare, short impulses');
+assert(minAngle < -0.15 && maxAngle > 0.15, 'idle heading drifts in both directions');
+applyShipVelocityCommand(freeIdle, {
+  direction: { x: 1, y: 0 },
+  targetSpeed: 100,
+  acceleration: 30,
+  deltaSeconds: 0.1,
+});
+assert.equal(freeIdle.rcsOnly, undefined, 'normal flight immediately resumes normal exhaust');

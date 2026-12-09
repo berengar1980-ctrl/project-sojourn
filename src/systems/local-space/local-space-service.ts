@@ -78,7 +78,11 @@ class LocalSpaceRuntime implements LocalSpaceService {
   constructor(private readonly options: LocalSpaceServiceOptions) {
     this.instance = options.instance;
     ensureLocalShipPhysicalState(this.instance.ship);
-    this.scanClock = new LocalSpaceScanClock(options.instance, options.flightPerformance);
+    this.scanClock = new LocalSpaceScanClock(
+      options.instance,
+      options.flightPerformance,
+      options.nominalLengthMeters
+    );
     this.approachSpeed = options.approachSpeed;
     this.turnRateMultiplier = options.turnRateMultiplier ?? 1;
     this.miningEnabled = options.mining?.enabled ?? true;
