@@ -197,6 +197,23 @@ function createEngineLoop(initialVolume: number) {
   };
 }
 
+function playRcsAudio(audio: HTMLAudioElement, volume: number, intensity: number): void {
+  audio.pause();
+  audio.currentTime = 0;
+  audio.volume = Math.min(1, volume * (0.7 + intensity * 0.3));
+  void audio.play().catch(() => {
+    // A future user gesture will unlock playback if the browser blocked this attempt.
+  });
+}
+
+function releaseAudio(elements: readonly HTMLAudioElement[], objectUrl: string | null): void {
+  for (const audio of elements) {
+    audio.pause();
+    audio.removeAttribute('src');
+  }
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+}
+
 export function createGameAudioService(): GameAudioService {
   let settings = loadStoredSettings();
   const ambience = createAudio('', settings.ambienceVolume);
@@ -247,12 +264,7 @@ export function createGameAudioService(): GameAudioService {
 
     const audio = rcsPool[rcsPoolIndex]!;
     rcsPoolIndex = (rcsPoolIndex + 1) % rcsPool.length;
-    audio.pause();
-    audio.currentTime = 0;
-    audio.volume = Math.min(1, settings.rcsVolume * (0.7 + intensity * 0.3));
-    void audio.play().catch(() => {
-      // A future user gesture will unlock playback if the browser blocked this attempt.
-    });
+    playRcsAudio(audio, settings.rcsVolume, intensity);
   };
 
   window.addEventListener('pointerdown', unlock, { passive: true });
@@ -309,14 +321,8 @@ export function createGameAudioService(): GameAudioService {
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
       engine.destroy();
-      ambience.pause();
-      ambience.removeAttribute('src');
-      if (ambienceObjectUrl) URL.revokeObjectURL(ambienceObjectUrl);
-      for (const audio of rcsPool) {
-        audio.pause();
-        audio.removeAttribute('src');
-      }
-      if (rcsObjectUrl) URL.revokeObjectURL(rcsObjectUrl);
+      releaseAudio([ambience], ambienceObjectUrl);
+      releaseAudio(rcsPool, rcsObjectUrl);
       activeThrusters.clear();
     },
   };
