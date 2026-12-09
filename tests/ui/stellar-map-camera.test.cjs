@@ -7,8 +7,8 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const moduleExports = loadStandaloneTypeScriptModule(root, 'src/ui/map/map-camera.ts');
-const { MapCamera, STANDARD_MAP_MAX_ZOOM, STELLAR_MAP_MAX_ZOOM, STELLAR_MAP_MAX_TILT } =
-  moduleExports;
+const { MapCamera, STANDARD_MAP_MAX_ZOOM, STELLAR_MAP_MAX_ZOOM } = moduleExports;
+const { STELLAR_MAP_MAX_TILT } = moduleExports;
 
 const width = 1280;
 const height = 800;
@@ -56,7 +56,8 @@ closePoint(afterPan, { x: beforePan.x + 34, y: beforePan.y - 22 });
 camera.setOrientation(0, 4);
 close(camera.getOrientation().tilt, STELLAR_MAP_MAX_TILT);
 close(STELLAR_MAP_MAX_TILT, Math.PI / 3);
-const rendererSource = fs.readFileSync(path.join(root, 'src/ui/map/topdown-map-renderer.ts'), 'utf8');
+const rendererPath = path.join(root, 'src/ui/map/topdown-map-renderer.ts');
+const rendererSource = fs.readFileSync(rendererPath, 'utf8');
 assert.equal(
   (rendererSource.match(/tilt: STELLAR_MAP_MAX_TILT/g) ?? []).length,
   2,
