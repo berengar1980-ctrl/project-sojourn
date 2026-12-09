@@ -87,3 +87,38 @@ const forward = thrusters.activeManeuverThrusterBursts(
 assert.equal(forward.length, 0, 'forward flight must not fire reverse-only front RCS');
 
 console.log('PASS reverse-only front RCS and turn-only lateral RCS semantics');
+
+const demand = {
+  turnRateRadiansPerSecond: 0,
+  angularThrust: 0,
+  lateralThrust: 0,
+  longitudinalThrust: 0,
+};
+const ids = (controls, time, points = hardpoints) =>
+  thrusters
+    .activeManeuverThrusterBursts(points, { ...demand, ...controls }, time)
+    .map((entry) => entry.id)
+    .sort();
+assert.deepEqual(ids({ angularThrust: 1 }, 0), ['rcs-bow-upper', 'rcs-stern-lower']);
+assert.deepEqual(ids({ angularThrust: -1 }, 0), ['rcs-bow-lower', 'rcs-stern-upper']);
+assert.deepEqual(ids({ angularThrust: 1 }, 0.4), [], 'strong turns also have a coast phase');
+for (const time of [0, 0.4, 0.8, 1.3]) {
+  assert.deepEqual(ids({ lateralThrust: 0.2 }, time), ['rcs-bow-upper', 'rcs-stern-upper']);
+  assert.deepEqual(ids({ longitudinalThrust: -0.2 }, time), ['rcs-front-lower', 'rcs-front-upper']);
+}
+const withRearJet = {
+  ...hardpoints,
+  engines: [{ id: 'main' }],
+  maneuverThrusters: [
+    ...hardpoints.maneuverThrusters,
+    { id: 'rear', x: 10, y: 100, forceX: 1, forceY: 0 },
+  ],
+};
+assert.deepEqual(ids({ longitudinalThrust: 1 }, 0, withRearJet), []);
+assert.equal(thrusters.mainEngineThrust({ longitudinalThrust: 1 }), 1);
+assert.deepEqual(ids({ longitudinalThrust: 0.04, rcsOnly: true }, 0.4, withRearJet), ['rear']);
+assert.equal(thrusters.mainEngineThrust({ longitudinalThrust: 0.04, rcsOnly: true }), 0);
+assert.deepEqual(ids({ angularThrust: 0.04, rcsOnly: true }, 0.4), [
+  'rcs-bow-upper',
+  'rcs-stern-lower',
+]);

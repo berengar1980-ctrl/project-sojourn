@@ -1,6 +1,7 @@
 import type { ShipHardpoints } from '../../core/ship-types';
 import {
   activeManeuverThrusterBursts,
+  mainEngineThrust,
   type ManeuverDemand,
 } from '../ships/ship-maneuver-thrusters';
 
@@ -154,7 +155,12 @@ export function createRcsPlaybackGate() {
   let nextWeakAt = -Infinity;
   let heldIntensity = 0;
   return {
-    update(intensity: number, now: number): number {
+    update(intensity: number, now: number, sustained = false, microPulse = false): number {
+      if (sustained || microPulse) {
+        heldIntensity = 0;
+        holdUntil = -Infinity;
+        return intensity;
+      }
       if (intensity >= 0.45 || (intensity >= 0.12 && now >= nextWeakAt)) {
         heldIntensity = intensity;
         holdUntil = now + RCS_MIN_BURST_SECONDS;
@@ -319,16 +325,21 @@ export function createGameAudioService(): GameAudioService {
 
     updatePlayerRcs(hardpoints, state, timeSeconds) {
       playAmbience();
-      engine.setThrust(hardpoints.engines.length ? (state.longitudinalThrust ?? 0) : 0);
+      engine.setThrust(hardpoints.engines.length ? mainEngineThrust(state) : 0);
       const demand: ManeuverDemand = {
         turnRateRadiansPerSecond: state.turnRateRadiansPerSecond ?? 0,
         angularThrust: state.angularThrust ?? 0,
         lateralThrust: state.lateralThrust ?? 0,
         longitudinalThrust: state.longitudinalThrust ?? 0,
+        ...('rcsOnly' in state && state.rcsOnly === true ? { rcsOnly: true } : {}),
       };
       const bursts = activeManeuverThrusterBursts(hardpoints, demand, timeSeconds);
       const intensity = Math.max(0, ...bursts.map((burst) => burst.intensity));
-      rcs.setThrust(rcsGate.update(intensity, timeSeconds));
+      const sustained =
+        Math.abs(demand.lateralThrust) > 0.08 ||
+        demand.longitudinalThrust < -0.08 ||
+        (!hardpoints.engines.length && demand.longitudinalThrust > 0.08);
+      rcs.setThrust(rcsGate.update(intensity, timeSeconds, sustained, demand.rcsOnly));
     },
 
     setEngineThrust(thrust) {
