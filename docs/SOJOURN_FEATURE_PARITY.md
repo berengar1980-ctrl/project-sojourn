@@ -3025,3 +3025,12 @@ visualization no longer invents curves. Existing combat tactical steering,
 manual flight, ship stats, contact physics and save schema remain unchanged.
 Behavioral corner/strafe and renderer regressions are added to the existing
 route test. Full gate, replay and integrated gameplay acceptance pending.
+
+## Review-Log (2026-12-09): Selective offset maneuver and combat detours
+
+The shared speed profile limits corner approaches. A compact transverse
+leg may keep heading only when estimated travel time including yaw costs
+is favorable; ordinary curves remain preferred when safe. Combat consumes
+the shared detour envelope without replacing its weapon-specific posture,
+ram or evasive intents. No feature ID or persistence schema changes.
+CI and integrated replay/collision acceptance remain pending.
