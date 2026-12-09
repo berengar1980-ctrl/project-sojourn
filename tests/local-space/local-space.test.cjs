@@ -233,15 +233,27 @@ const { createIdleStationKeepingState } = loadStandaloneTypeScriptModule(
 );
 const scanIdle = createIdleStationKeepingState(1337, scanShip);
 const station = { x: 0, y: 0 };
-assert.equal(measurement.advanceWorkShort(2.5, scanTarget, scanIdle, station, false, null, 40), false);
+assert.equal(
+  measurement.advanceWorkShort(2.5, scanTarget, scanIdle, station, false, null, 40),
+  false
+);
 assert.equal(measurement.shortProgress(true), 0.5);
-assert.equal(measurement.advanceWorkShort(10, scanTarget, scanIdle, station, true, null, 40), false);
+assert.equal(
+  measurement.advanceWorkShort(10, scanTarget, scanIdle, station, true, null, 40),
+  false
+);
 assert.equal(measurement.shortProgress(true), 0.5);
 assert.equal(scanTarget.scanLevel, 'surveyed');
 assert.equal(scanTarget.deposits[0].identified, false);
-assert.equal(measurement.advanceWorkShort(2.49, scanTarget, scanIdle, station, false, null, 40), false);
+assert.equal(
+  measurement.advanceWorkShort(2.49, scanTarget, scanIdle, station, false, null, 40),
+  false
+);
 assert.equal(scanTarget.deposits[0].identified, false);
-assert.equal(measurement.advanceWorkShort(0.02, scanTarget, scanIdle, station, false, null, 40), true);
+assert.equal(
+  measurement.advanceWorkShort(0.02, scanTarget, scanIdle, station, false, null, 40),
+  true
+);
 assert.equal(scanTarget.scanLevel, 'analyzed');
 assert.equal(scanTarget.deposits[0].identified, true);
 assert(service.includes('startShortRangeScan'), 'service must expose close asteroid analysis');
