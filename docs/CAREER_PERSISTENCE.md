@@ -2512,3 +2512,62 @@ beenden die Schubgeräusche.
 Die Cockpit-Schleife und die zeitliche Drosselung schwacher Düsenimpulse sind
 reine Präsentation. Der vorhandene RCS-Regler bleibt unverändert gespeichert.
 Düsenaktivierung liest tatsächliche Steuerwerte; keine neuen Save-Felder.
+
+### Experimentelle 3D-Sternkarte (PR #454)
+
+Kartenmodus, Kameraorientierung, Zoom, Fokus, GPU-Ressourcen und
+Oberflächencaches sind flüchtige Präsentationszustände. Planeten, Monde,
+Positionen, Größen, Gefahrenregionen und Schiffe werden aus dem bestehenden
+StarMapViewModel abgeleitet. Die Zielauswahl benutzt dieselben IDs und
+Navigationsaktionen wie in den 2D-Modi. Keine neue Save-Version, keine
+zusätzliche Simulationsautorität und keine Änderung an Checkpoint-Ownern.
+Die Kamera- und Weltparitätstests prüfen die gemeinsame Projektion und
+alle vorhandenen Himmelskörper.
+
+### 3D-Sternkarte – räumliche Kartenobjekte
+
+Die räumliche Projektion von Stationen, Depotmarkern, Ringen, Asteroiden
+und Wrackmarkern verwendet ausschließlich bestehende Objekt-IDs, Radien,
+Layouts und Seeds. Die zusätzlichen Höhenwerte und Sprite-Schichten sind
+rein visuell; sie ändern keine Weltkoordinaten, Anflugpunkte, lokalen
+Feldzustände, Kollisionskörper oder Checkpoints. Keine neuen Save-Felder.
+
+Schiffs-Rumpftiefe und Ausblendung außerhalb des Viewports sind reine
+Darstellung. Originale Sprite-Pivots, Hardpoints, Ziel-IDs, Triebwerks-
+effekte und Kollisionsgeometrien bleiben unverändert. Touch-Gesten
+ändern ausschließlich den vorhandenen Kartenkamerazustand.
+
+### 3D-Sternkarte – Renderbudget und Caches
+
+Atlas-Seiten, Renderauflösung, GPU-Timer, Frame-Takt und Stations-/
+Hintergrundcaches sind ausschließlich flüchtige Grafikzustände der
+3D-Ansicht. Beide 2D-Modi benutzen weiterhin ihren bisherigen Renderpfad.
+Culling überspringt nur Zeichenoperationen; Positions- und Auswahldaten
+bleiben erhalten. Keine LOD-Stufen, keine Save- oder Simulationsänderung.
+
+### 3D-Sternkarte – GPU-Arbeitsbudget und Speichergrenzen
+
+GPU-Arbeitswarteschlange, Beleuchtungswinkel-Caches, RGBA-Speicherbudgets
+und vorberechnete Shader-Konstanten sind ausschließlich flüchtige
+Renderdaten. Bei ausstehenden Shader-Chargen bleibt die zuletzt berechnete
+Oberfläche sichtbar; ohne Cache greift vorübergehend der bestehende
+Ersatzrenderer. Keine neue Detailstufe oder Save-Autorität, keine Änderung
+an Schiffs-Hardpoints, Weltpositionen, Navigation oder Spielständen.
+
+### 3D-Sternkarte – sphärische Oberflächentexturen
+
+Die festen Material- und Wolkenkarten werden deterministisch aus vorhandenen
+Planeten-IDs und Biomen auf der GPU erzeugt. Wasser, Beleuchtung und Rotation
+bleiben reine Darstellung. Die Texturen sind flüchtige Grafikressourcen
+und werden beim Beenden des 3D-Renderers freigegeben. Keine Save-Felder,
+keine neue Welt- oder Simulationsautorität, keine LOD-Stufen.
+
+### 3D-Sternkarte – Perspektive und räumliche Bildkomposition
+
+Perspektivische Kamera, Tiefenreihenfolge, räumlicher Sternenhintergrund,
+Nebelprojektion, Orbitlinien und indirekte Planetenbeleuchtung sind nur
+Darstellungszustände. Die Kamera verwendet eine invertierbare, begrenzte
+perspektivische Projektion, ohne die strategische 2D-Welt zu verändern.
+Gefahrenfarben werden aus vorhandener Geografie projiziert; zusätzliche
+rote Nebelloben sind rein dekorativ. Keine neue Save-Autorität, keine
+LOD-Stufen, unveränderte Navigation und lokale Einsatzkarten.

@@ -53,11 +53,39 @@ assert(
   cameraSource.includes('MIN_RELATIVE_ZOOM = 1') &&
     cameraSource.includes('updateViewport') &&
     rendererSource.includes('this.camera.updateViewport') &&
-    rendererSource.includes('this.contentBounds()'),
+    rendererSource.includes('starMapContentBounds(this.model)'),
   'fully zoomed-out view must stay locked to the fitted system after viewport changes'
 );
+const { MapCamera } = loadStandaloneTypeScriptModule(root, 'src/ui/map/map-camera.ts');
+const { starMapContentBounds } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/map/star-map-scene-guides.ts'
+);
+const bounds = starMapContentBounds(narrowsSector);
+const fitted = new MapCamera(narrowsSector.width, narrowsSector.height);
+fitted.fit(1280, 800, bounds);
+for (const [viewWidth, viewHeight] of [
+  [1600, 900],
+  [960, 720],
+  [1280, 800],
+]) {
+  fitted.updateViewport(viewWidth, viewHeight, bounds);
+  const reference = new MapCamera(narrowsSector.width, narrowsSector.height);
+  reference.fit(viewWidth, viewHeight, bounds);
+  assert.equal(fitted.getRelativeZoom(), 1);
+  assert.equal(fitted.getZoom(), reference.getZoom());
+  assert.deepEqual(fitted.getCenter(), reference.getCenter());
+  for (const location of narrowsSector.locations) {
+    assert.deepEqual(
+      fitted.worldToScreen(location.position, viewWidth, viewHeight),
+      reference.worldToScreen(location.position, viewWidth, viewHeight)
+    );
+  }
+}
 assert(
-  scaleSource.includes('Math.pow(relativeZoom, 0.45)') && shipSource.includes('starMapShipWidth('),
+  scaleSource.includes('Math.pow(overview, 0.45)') &&
+    scaleSource.includes('closeZoomMultiplier(relativeZoom)') &&
+    shipSource.includes('starMapShipWidth('),
   'strategic ship scale must remain much smaller than planets at close zoom'
 );
 assert(

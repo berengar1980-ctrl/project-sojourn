@@ -19,15 +19,9 @@ export function drawSafeDestinationRings(
     const radius = safeDestinationRadius(location);
     if (!radius) continue;
     const center = camera.worldToScreen(location.position, width, height);
-    const edge = camera.worldToScreen(
-      { x: location.position.x + radius, y: location.position.y },
-      width,
-      height
-    );
-    const ringRadius = Math.hypot(edge.x - center.x, edge.y - center.y);
-    if (ringRadius <= 2) continue;
+    if (camera.scale(radius) <= 2) continue;
     ctx.beginPath();
-    ctx.arc(center.x, center.y, ringRadius, 0, Math.PI * 2);
+    camera.traceWorldCircle(ctx, center, radius, location.position, width, height);
     ctx.fill();
     ctx.stroke();
   }

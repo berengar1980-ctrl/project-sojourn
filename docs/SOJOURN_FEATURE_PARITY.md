@@ -12,6 +12,16 @@ Schildkontakt, Navigation, Projektilgeometrie und Schadensformel bleiben
 unverändert. Regressionen prüfen deterministische Platzierung und
 Kettenkontakte. Die visuelle und langfristige Abnahme steht aus.
 
+## Review-Log (2026-12-08): Perspektivische Bildkomposition (PR #454)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Der 3D-Modus erhält perspektivische Skalierung und Tiefensortierung,
+einen deterministischen räumlichen Sternenhintergrund, perspektivisch
+projizierte bestehende Gefahrenatlanten mit weichen roten Nebelloben,
+hellere Nachtseiten und differenzierte Orbitlinien. Die Planetenmaterialien
+bleiben feste GPU-Texturen. Weltkoordinaten, sichere Anflugbereiche,
+Kontakt-IDs, Simulation und 2D-Renderpfade bleiben erhalten.
+
 ## Review-Log (2026-12-08): Feldkampf, Drohnen und Minen (PR #456)
 
 **keine Statusänderung** der 241 Voidbound-Feature-IDs. Hauptdrohnen
@@ -25,6 +35,60 @@ normale Aufprallgeschwindigkeit, ohne die Impulsphysik zu ändern.
 Die vorhandene Behandlung unbeteiligter NPCs bleibt unverändert.
 Keine neue Speicherautorität oder Save-Version. Die Regressionen prüfen
 Zielbewegung, Schildtreffer, Minensichtbarkeit und Massenskalierung.
+
+## Review-Log (2026-12-07): Sphärische GPU-Texturen (PR #454)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Der 3D-Renderer erzeugt feste Materialkarten und separate Wolkenmasken
+abschnittsweise aus dem bestehenden prozeduralen Materialrezept. Die
+laufende Darstellung verwendet Texturabtastung statt wiederholter
+Oberflächen-Noise-Berechnung. Beleuchtung, Wasserreflexe, Atmosphäre
+und Rotation bleiben dynamisch. Bis zur ersten vollständigen Textur
+bleibt die bisherige physische Planetenansicht als Ersatz sichtbar.
+Keine LOD-Stufen, unveränderte Weltpositionen und Navigation.
+
+## Review-Log (2026-12-07): GPU-Budget und Grafikcache (PR #454)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Nur in der 3D-Ansicht begrenzen ein geschätztes GPU-Zeitbudget und
+LRU-Rastercaches die Rendering-Last. Die Oberflächenberechnung behält
+alle bisherigen Noise-Oktaven, Biome und Effekte. Spieler und NPCs
+verwenden einen gemeinsamen Cache für beleuchtete Schiffssprites;
+Lichtwinkel werden in Zwei-Grad-Intervalle gerundet. Weltpositionen,
+Hardpoints, Eingaben und Simulation bleiben unverändert. Kein LOD.
+
+## Review-Log (2026-12-07): 3D-Sternkarte – Renderbudget und Caches
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Nur der 3D-Renderer nutzt gebündelte WebGL-Atlas-Transfers, adaptive
+Renderauflösung und Aktualisierungsfrequenzen, Sichtbarkeitsprüfungen
+und Caches für Stationen und Hintergrund. Die vollen Oberflächen-Shader
+und alle Kartenobjekte bleiben erhalten; keine neuen LOD-Stufen.
+Alle Kontakt-IDs und Trefferflächen bleiben bei Culling erhalten.
+Die Performance-Anzeige misst CPU-Framezeit und optional GPU-Chargenzeit.
+Beide 2D-Renderpfade und die Simulation bleiben unverändert.
+
+## Review-Log (2026-12-07): Räumliche Sternkartenobjekte (PR #455)
+
+**Keine Statusänderung** der historischen Voidbound-Feature-IDs.
+Stationen, Depots, Ringe, Asteroiden und Wracks verwenden die vorhandenen
+Layouts, Positionen, Größen und Seeds. Die Höhen und Sprite-Schichten
+sind nur visuell; Navigation, Auswahl und Spielstände bleiben gleich.
+Die räumliche Projektion und Asset-Identität werden getestet.
+Spieler und NPCs verwenden dieselbe visuelle Rumpftiefe, ohne die
+Sprite-Pivots und Hardpoints zu verschieben. Touch-Gesten und Auswahl
+nutzen die bestehende Steuerung; außerhalb des Viewports entfällt
+unnötiges Schiffsrendering. Keine Änderung der Spiellogik.
+
+## Review-Log (2026-12-07): Experimentelle 3D-Sternkarte (PR #454)
+
+**Keine Statusänderung** der 241 Voidbound-Feature-IDs. Die neue
+Ansicht nutzt dieselben Weltobjekte, Biome, Größen, Gefahrenregionen,
+Schiffs- und Navigationsdaten sowie dieselben Auswahl- und Kartenaktionen.
+Die beiden bisherigen Ansichten bleiben verfügbar. Kamera, GPU-Shader
+und grafische Caches sind flüchtige Präsentationszustände. Die
+Regressionen prüfen die Kartenparität, den erweiterten Zoom und die
+Auswahl überlappender Kontakte. Die visuelle Browserabnahme bleibt offen.
 
 ## Review-Log (2026-12-07): Materialbergung und Mehrfachauswahl (PR #449)
 

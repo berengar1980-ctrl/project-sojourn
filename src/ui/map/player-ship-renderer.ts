@@ -12,10 +12,11 @@ import {
   longitudinalManeuverDemand,
   type ManeuverDemand,
 } from '../../systems/ships/ship-maneuver-thrusters';
+import type { ShipLightingCache } from '../ships/ship-lighting-cache';
 import { ShipLightingRenderer, type ShipLightVector } from '../ships/ship-lighting-renderer';
 import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { ScreenPoint } from './map-camera';
-import { starMapShipWidth } from './map-visual-scale';
+import { mapShipHullDepth, starMapShipWidth } from './map-visual-scale';
 
 function idleSeed(name: string): number {
   let hash = 2166136261;
@@ -24,6 +25,15 @@ function idleSeed(name: string): number {
     hash = Math.imul(hash, 16777619);
   }
   return hash >>> 0;
+}
+
+function mapManeuverDemand(ship: PlayerShipMapView, idle: LocalShipState | null): ManeuverDemand {
+  return {
+    turnRateRadiansPerSecond: idle?.turnRateRadiansPerSecond ?? ship.turnRateRadiansPerSecond,
+    angularThrust: idle?.angularThrust ?? ship.angularThrust,
+    lateralThrust: idle?.lateralThrust ?? ship.lateralThrust,
+    longitudinalThrust: longitudinalManeuverDemand(idle?.speed ?? 0),
+  };
 }
 
 export class PlayerShipRenderer {
@@ -53,11 +63,15 @@ export class PlayerShipRenderer {
     point: ScreenPoint,
     relativeZoom: number,
     timeSeconds: number,
-    light: ShipLightVector
+    light: ShipLightVector,
+    projectHeading: (heading: number) => number = (heading) => heading,
+    tilt = 0,
+    lightingCache?: ShipLightingCache,
+    perspectiveScale = 1
   ): void {
     this.ensureImage(ship.spriteUrl);
 
-    const width = starMapShipWidth(ship.nominalLengthMeters, relativeZoom);
+    const width = starMapShipWidth(ship.nominalLengthMeters, relativeZoom) * perspectiveScale;
     const aspectRatio = this.imageAspectRatio(ship.spriteAspectRatio);
     const idle = ship.isTravelling ? null : this.updateIdleShip(ship, timeSeconds);
     const pixelsPerMeter = width / ship.nominalLengthMeters;
@@ -67,20 +81,16 @@ export class PlayerShipRenderer {
           y: point.y + idle.position.y * pixelsPerMeter,
         }
       : point;
-    const angle = idle?.headingRadians ?? ship.headingRadians;
+    const angle = projectHeading(idle?.headingRadians ?? ship.headingRadians);
     const geometry: ShipScreenGeometry = {
       center,
       width,
       height: width / aspectRatio,
       angle,
+      hullDepth: mapShipHullDepth(width / aspectRatio, tilt),
     };
 
-    const maneuverDemand: ManeuverDemand = {
-      turnRateRadiansPerSecond: idle?.turnRateRadiansPerSecond ?? ship.turnRateRadiansPerSecond,
-      angularThrust: idle?.angularThrust ?? ship.angularThrust,
-      lateralThrust: idle?.lateralThrust ?? ship.lateralThrust,
-      longitudinalThrust: longitudinalManeuverDemand(idle?.speed ?? 0),
-    };
+    const maneuverDemand = mapManeuverDemand(ship, idle);
     const engineIntensity = ship.isTravelling ? 0.82 : 0;
 
     if (ship.isTravelling) {
@@ -116,6 +126,8 @@ export class PlayerShipRenderer {
         light,
         offsetX: offset.x,
         offsetY: offset.y,
+        hullDepth: geometry.hullDepth ?? 0,
+        cache: lightingCache,
       });
     } else {
       this.drawFallback(context, geometry.width, geometry.height);

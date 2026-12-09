@@ -2,10 +2,12 @@ import type { StarMapViewModel } from '../../features/star-map/star-map-view-mod
 import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
+import type { ShipLightingCache } from '../ships/ship-lighting-cache';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
-import type { MapCamera } from './map-camera';
-import { mapLocationVisualRadius, starMapShipWidth } from './map-visual-scale';
+import type { MapCamera, ScreenPoint } from './map-camera';
+import { mapLocationVisualRadius, mapShipHullDepth, starMapShipWidth } from './map-visual-scale';
+import { enqueueStellarPaint, type StellarDepthQueue } from './stellar-depth-queue';
 import { OrbitalMapTransitions, projectOrbitalMapShip } from './orbital-map-projection';
 import {
   layoutNpcMapLabels,
@@ -18,6 +20,27 @@ export interface NpcShipMapHitArea {
   readonly x: number;
   readonly y: number;
   readonly radius: number;
+}
+
+function shipImageAspect(image: HTMLImageElement | null, fallback: number): number {
+  return image && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0
+    ? image.naturalWidth / image.naturalHeight
+    : fallback;
+}
+
+function shipInViewport(
+  point: ScreenPoint,
+  widthPx: number,
+  width: number,
+  height: number
+): boolean {
+  const margin = Math.max(100, widthPx * 2);
+  return (
+    point.x >= -margin &&
+    point.y >= -margin &&
+    point.x <= width + margin &&
+    point.y <= height + margin
+  );
 }
 
 export class NpcShipMapRenderer {
@@ -44,7 +67,10 @@ export class NpcShipMapRenderer {
     height: number,
     labelsVisible: boolean,
     navMode = false,
-    orbitalAngles: ReadonlyMap<string, number> = new Map()
+    orbitalAngles: ReadonlyMap<string, number> = new Map(),
+    tilt = 0,
+    lightingCache?: ShipLightingCache,
+    queue?: StellarDepthQueue
   ): NpcShipMapHitArea[] {
     const hits: NpcShipMapHitArea[] = [];
     const zoom = camera.getRelativeZoom();
@@ -54,7 +80,8 @@ export class NpcShipMapRenderer {
 
     for (const npc of model.npcShips) {
       const image = navMode ? null : this.image(npc.spriteUrl);
-      const widthPx = starMapShipWidth(npc.nominalLengthMeters, zoom);
+      const widthPx =
+        starMapShipWidth(npc.nominalLengthMeters, zoom) * camera.perspectiveScale(npc.position);
       const location = model.locations.find((entry) => entry.id === npc.locationId);
       const stationary = !npc.isTravelling && !npc.combatMode;
       const point = projectOrbitalMapShip(
@@ -68,34 +95,39 @@ export class NpcShipMapRenderer {
         this.orbitalTransitions.blend(npc.id, stationary, timeSeconds * 1000),
         this.orbitalTransitions.angle(npc.id, orbitalAngles.get(npc.id))
       );
-      const aspect =
-        image && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0
-          ? image.naturalWidth / image.naturalHeight
-          : npc.spriteAspectRatio;
+      const aspect = shipImageAspect(image, npc.spriteAspectRatio);
       const geometry: ShipScreenGeometry = {
         center: point,
         width: widthPx,
         height: widthPx / aspect,
-        angle: npc.headingRadians,
+        angle: camera.screenHeading(npc.headingRadians, npc.position),
+        hullDepth: mapShipHullDepth(widthPx / aspect, tilt),
       };
+
+      // Keep contact geometry and transitions even when an expensive sprite is off-screen.
+      const visible = shipInViewport(point, widthPx, width, height);
 
       if (navMode) {
         const size = Math.min(12, Math.max(7, widthPx * 0.34));
-        this.drawNavContact(point, npc.headingRadians, size);
+        this.drawNavContact(point, geometry.angle, size);
         this.drawContactRing(model, npc.id, point.x, point.y, size * 2, size * 2);
-      } else if (image) {
-        this.drawShip(
-          model,
-          npc.id,
-          image,
-          geometry,
-          starPoint,
-          npc.headingRadians,
-          npc.isTravelling,
-          timeSeconds
-        );
-        if (npc.pirateMark) drawPirateInsignia(this.context, npc.pirateMark, geometry);
-        this.drawContactRing(model, npc.id, point.x, point.y, widthPx, geometry.height);
+      } else if (image && visible) {
+        const paint = () => {
+          this.drawShip(
+            model,
+            npc.id,
+            image,
+            geometry,
+            starPoint,
+            npc.headingRadians,
+            npc.isTravelling,
+            timeSeconds,
+            lightingCache
+          );
+          if (npc.pirateMark) drawPirateInsignia(this.context, npc.pirateMark, geometry);
+          this.drawContactRing(model, npc.id, point.x, point.y, widthPx, geometry.height);
+        };
+        enqueueStellarPaint(queue, npc.position, paint);
       }
       hits.push({
         id: npc.id,
@@ -104,7 +136,7 @@ export class NpcShipMapRenderer {
         radius: navMode ? 19 : Math.max(20, Math.max(widthPx, geometry.height) * 0.85 + 8),
       });
 
-      if (labelsVisible || npc.isInspectionTarget) {
+      if (visible && (labelsVisible || npc.isInspectionTarget)) {
         pendingLabels.push({
           id: npc.id,
           name: npc.isInspectionTarget ? 'KONTROLLE · ' + npc.name : npc.name,
@@ -119,7 +151,10 @@ export class NpcShipMapRenderer {
       }
     }
 
-    this.drawNpcLabels(model, camera, width, height, zoom, navMode, pendingLabels);
+    const paintLabels = () => {
+      this.drawNpcLabels(model, camera, width, height, zoom, navMode, pendingLabels);
+    };
+    enqueueStellarPaint(queue, null, paintLabels);
     return hits;
   }
 
@@ -136,7 +171,8 @@ export class NpcShipMapRenderer {
     const obstacles: MapLabelBox[] = [];
     for (const location of model.locations) {
       const point = camera.worldToScreen(location.position, width, height);
-      const radius = mapLocationVisualRadius(location, zoom);
+      const radius =
+        mapLocationVisualRadius(location, zoom) * camera.perspectiveScale(location.position);
       obstacles.push({ x: point.x, y: point.y, width: radius * 2, height: radius * 2 });
       obstacles.push({
         x: point.x,
@@ -198,7 +234,8 @@ export class NpcShipMapRenderer {
       camera,
       width,
       height,
-      starMapShipWidth(target.nominalLengthMeters, camera.getRelativeZoom()),
+      starMapShipWidth(target.nominalLengthMeters, camera.getRelativeZoom()) *
+        camera.perspectiveScale(target.position),
       stationary,
       this.orbitalTransitions.blend(target.id, stationary, performance.now()),
       this.orbitalTransitions.angle(target.id, orbitalAngles.get(target.id))
@@ -232,7 +269,8 @@ export class NpcShipMapRenderer {
     starPoint: { readonly x: number; readonly y: number },
     headingRadians: number,
     isTravelling: boolean,
-    timeSeconds: number
+    timeSeconds: number,
+    lightingCache?: ShipLightingCache
   ): void {
     const npc = model.npcShips.find((candidate) => candidate.id === npcId);
     if (!npc) return;
@@ -258,7 +296,7 @@ export class NpcShipMapRenderer {
     this.maneuvers.drawExhaust(this.context, npc.hardpoints, geometry, demand, timeSeconds);
     this.context.save();
     this.context.translate(geometry.center.x, geometry.center.y);
-    this.context.rotate(headingRadians);
+    this.context.rotate(geometry.angle);
     this.context.globalAlpha = isTravelling ? 0.96 : 0.8;
     if (image.complete && image.naturalWidth > 0) {
       const offset = spriteDrawOffset(npc.hardpoints, geometry);
@@ -266,13 +304,15 @@ export class NpcShipMapRenderer {
         image,
         width: geometry.width,
         height: geometry.height,
-        angle: headingRadians,
+        angle: geometry.angle,
         light: {
           x: starPoint.x - geometry.center.x,
           y: starPoint.y - geometry.center.y,
         },
         offsetX: offset.x,
         offsetY: offset.y,
+        hullDepth: geometry.hullDepth ?? 0,
+        cache: lightingCache,
       });
     } else {
       this.context.fillStyle =

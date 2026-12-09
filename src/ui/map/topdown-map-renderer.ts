@@ -7,16 +7,28 @@ import type {
   StarMapLocationView,
   StarMapViewModel,
 } from '../../features/star-map/star-map-view-model';
-import { MapCamera, type ScreenPoint } from './map-camera';
+import { MapCamera, STELLAR_MAP_MAX_TILT, type ScreenPoint } from './map-camera';
 import {
   collectStarMapPickOptions,
   type StarMapHitArea as HitArea,
   type StarMapPick,
   type StarMapPickOption,
 } from './star-map-contact-picking';
-import { mapLocationVisualRadius, mapSymbolScale, mapBackgroundSeed } from './map-visual-scale';
+import { mapLocationVisualRadius, mapBackgroundSeed } from './map-visual-scale';
 import { OrbitalMapSceneProjection } from './orbital-map-scene-projection';
 import { NavMapRenderer } from './nav-map-renderer';
+import { Stellar3dRenderer } from './stellar-3d-renderer';
+import { StellarDepthQueue } from './stellar-depth-queue';
+import { releaseStellarDangerFog } from './stellar-danger-projection';
+import {
+  stellarStarOptions,
+  stellarPlanetOptions,
+  stellarSceneBodies,
+  stellarLocationVisible,
+  drawStarMapStation,
+} from './stellar-scene-bodies';
+import { drawStarMapBackground } from './star-map-background';
+import type { StarMapDisplayMode } from './star-map-display-mode';
 import { drawStarMapDangerRegions } from './star-map-danger-regions';
 import { drawSafeDestinationRings } from './star-map-safe-destination-rings';
 import { drawStarMapWreckMarker } from './star-map-wreck-marker';
@@ -26,11 +38,19 @@ import { NpcShipMapRenderer } from './npc-ship-map-renderer';
 import { PlayerShipRenderer } from './player-ship-renderer';
 import { SpaceBackgroundRenderer } from '../space/space-background-renderer';
 import { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
+import {
+  drawLocationLabel,
+  drawOrbits,
+  drawPhysicalStar,
+  drawRoute,
+  starMapContentBounds,
+} from './star-map-scene-guides';
 import { PlanetRingRenderer } from './planet-ring-renderer';
 import { ProceduralStationRenderer } from '../space/procedural-station-renderer';
 
-export type StarMapDisplayMode = 'physical' | 'nav';
-export class TopdownMapRenderer {
+export type { StarMapDisplayMode } from './star-map-display-mode';
+/** Shared scene orchestration; only celestial drawing and camera projection vary by mode. */
+export class StarMapRenderer {
   private readonly context: CanvasRenderingContext2D;
   private camera: MapCamera;
   private readonly shipRenderer: PlayerShipRenderer;
@@ -43,6 +63,9 @@ export class TopdownMapRenderer {
   private readonly orbitalProjection = new OrbitalMapSceneProjection();
   private model: StarMapViewModel;
   private displayMode: StarMapDisplayMode = 'nav';
+  private stellar: Stellar3dRenderer | null = null;
+  private orientation = { yaw: 0, tilt: STELLAR_MAP_MAX_TILT };
+  private destroyed = false;
   private labelsVisible = true;
   private dangerOverlayVisible = true;
   private dangerBands = { green: true, yellow: true, red: true };
@@ -75,7 +98,11 @@ export class TopdownMapRenderer {
 
   update(model: StarMapViewModel): void {
     if (model.worldId !== this.model.worldId) {
+      releaseStellarDangerFog(this.camera);
       this.camera = new MapCamera(model.width, model.height);
+      this.camera.setCloseZoomEnabled(this.is3dMode());
+      this.camera.setPerspectiveEnabled(this.is3dMode());
+      if (this.is3dMode()) this.camera.setOrientation(this.orientation.yaw, this.orientation.tilt);
       this.orbitalProjection.reset();
       this.npcShips.resetOrbitVisuals();
       this.hasFitted = false;
@@ -84,7 +111,6 @@ export class TopdownMapRenderer {
     if (!this.hasFitted) this.resize();
     else this.draw();
   }
-
   resize(): void {
     const rect = this.canvas.getBoundingClientRect();
     // Match the local-space renderer's pixel budget on high-DPI displays.
@@ -92,27 +118,67 @@ export class TopdownMapRenderer {
     resizeMapCanvasBackingStore(this.canvas, this.context, rect.width, rect.height, ratio);
     if (rect.width >= 200 && rect.height >= 200) {
       if (!this.hasFitted) {
-        this.camera.fit(rect.width, rect.height, this.contentBounds());
+        this.camera.fit(rect.width, rect.height, starMapContentBounds(this.model));
         this.hasFitted = true;
       } else {
-        this.camera.updateViewport(rect.width, rect.height, this.contentBounds());
+        this.camera.updateViewport(rect.width, rect.height, starMapContentBounds(this.model));
       }
     }
     this.draw();
   }
-
   resetCamera(): void {
     const rect = this.canvas.getBoundingClientRect();
-    this.camera.fit(rect.width, rect.height, this.contentBounds());
+    this.camera.fit(rect.width, rect.height, starMapContentBounds(this.model));
+    this.orientation = { yaw: 0, tilt: STELLAR_MAP_MAX_TILT };
+    if (this.is3dMode()) this.camera.setOrientation(0, this.orientation.tilt);
+    this.draw();
+  }
+  focusSelection(): void {
+    const target =
+      this.model.npcShips.find((npc) => npc.isSelected) ??
+      this.model.locations.find((location) => location.isSelected) ??
+      this.model.playerShip;
+    this.camera.focus(target.position);
     this.draw();
   }
   toggleHardpointDebug(): void {
     this.shipRenderer.toggleHardpointDebug();
   }
-  setDisplayMode(mode: StarMapDisplayMode): void {
-    if (this.displayMode === mode) return;
+  setDisplayMode(mode: StarMapDisplayMode): StarMapDisplayMode {
+    if (this.displayMode === mode) return mode;
+    if (mode === 'stellar-3d') {
+      this.stellar = Stellar3dRenderer.create();
+      if (!this.stellar) return this.setDisplayMode('nav');
+      this.camera.setOrientation(this.orientation.yaw, this.orientation.tilt);
+    } else {
+      this.stellar?.destroy();
+      releaseStellarDangerFog(this.camera);
+      this.stellar = null;
+      this.camera.setOrientation(0, 0);
+    }
+    this.camera.setCloseZoomEnabled(mode === 'stellar-3d');
+    this.camera.setPerspectiveEnabled(mode === 'stellar-3d');
     this.displayMode = mode;
     this.draw();
+    return mode;
+  }
+  is3dMode(): boolean {
+    return this.displayMode === 'stellar-3d';
+  }
+  rotate(dx: number, dy: number): void {
+    if (!this.is3dMode()) return;
+    this.camera.setOrientation(
+      this.orientation.yaw + dx * 0.006,
+      this.orientation.tilt + dy * 0.006
+    );
+    this.orientation = this.camera.getOrientation();
+    this.draw();
+  }
+  destroy(): void {
+    this.destroyed = true;
+    releaseStellarDangerFog(this.camera);
+    this.stellar?.destroy();
+    this.stellar = null;
   }
   setLabelsVisible(visible: boolean): void {
     if (this.labelsVisible === visible) return;
@@ -151,7 +217,18 @@ export class TopdownMapRenderer {
     return first ? { kind: first.kind, id: first.id } : null;
   }
   private draw(): void {
-    measurePerformance('canvas.star.draw', () => this.drawFrame());
+    if (this.destroyed) return;
+    const stellar = this.stellar;
+    if (!stellar) {
+      measurePerformance('canvas.star.draw', () => this.drawFrame());
+      return;
+    }
+    stellar.start(this.canvas, () => {
+      const { width, height } = this.canvas.getBoundingClientRect();
+      const time = performance.now() / 1000;
+      stellar.prepare(stellarSceneBodies(this.model, this.camera, width, height, time));
+      measurePerformance('canvas.star.draw', () => this.drawFrame());
+    });
   }
 
   private drawFrame(): void {
@@ -160,26 +237,20 @@ export class TopdownMapRenderer {
     const height = rect.height;
     this.context.clearRect(0, 0, width, height);
     const timeSeconds = performance.now() / 1000;
-    measurePerformance('canvas.star.background', () => {
-      if (this.displayMode === 'nav') {
-        const origin = this.camera.worldToScreen(this.model.star.position, width, height);
-        this.navRenderer.drawBackground(
-          width,
-          height,
-          timeSeconds,
-          origin,
-          this.camera.getRelativeZoom()
-        );
-      } else {
-        this.backgroundRenderer.draw({
-          width,
-          height,
-          cameraCenter: this.camera.getCenter(),
-          cameraZoom: this.camera.getZoom(),
-          timeSeconds,
-        });
-      }
-    });
+    measurePerformance('canvas.star.background', () =>
+      drawStarMapBackground(
+        this.context,
+        this.camera,
+        this.model,
+        this.displayMode,
+        this.navRenderer,
+        this.backgroundRenderer,
+        this.stellar,
+        width,
+        height,
+        timeSeconds
+      )
+    );
     measurePerformance('canvas.star.danger-fog', () =>
       drawStarMapDangerRegions(
         this.context,
@@ -205,7 +276,9 @@ export class TopdownMapRenderer {
       orbitalAngles
     );
     this.drawOrbits(width, height);
-    this.drawStar(width, height);
+    const queue = this.stellar ? new StellarDepthQueue(this.camera) : undefined;
+    if (queue) queue.add(this.model.star.position, () => this.drawStar(width, height));
+    else this.drawStar(width, height);
     this.drawRoute(width, height, playerPoint);
     this.npcShips.drawPursuitLine(
       this.model,
@@ -215,9 +288,14 @@ export class TopdownMapRenderer {
       playerPoint,
       orbitalAngles
     );
-    const locationHits = measurePerformance('canvas.star.locations', () =>
-      this.model.locations.map((location) => this.drawLocation(location, width, height))
-    );
+    const locationHits: HitArea[] = [];
+    measurePerformance('canvas.star.locations', () => {
+      for (const location of this.model.locations) {
+        const paint = () => locationHits.push(this.drawLocation(location, width, height));
+        if (queue) queue.add(location.position, paint);
+        else paint();
+      }
+    });
     const npcHits = measurePerformance('canvas.star.npc-ships', () =>
       this.npcShips
         .draw(
@@ -227,29 +305,20 @@ export class TopdownMapRenderer {
           height,
           this.labelsVisible,
           this.displayMode === 'nav',
-          orbitalAngles
+          orbitalAngles,
+          this.camera.getOrientation().tilt,
+          this.stellar?.shipLighting,
+          queue
         )
         .map((hit) => ({ ...hit, kind: 'npc' as const }))
     );
+    this.stellar?.countVisibleShips(npcHits, width, height);
+    const paintPlayer = () => this.drawPlayerShip(width, height, playerPoint);
+    if (queue) {
+      queue.add(this.model.playerShip.position, paintPlayer);
+      measurePerformance('canvas.star.depth-composition', () => queue.flush());
+    } else paintPlayer();
     this.hitAreas = [...npcHits, ...locationHits];
-    this.drawPlayerShip(width, height, playerPoint);
-  }
-  private contentBounds() {
-    const points = [
-      this.model.star.position,
-      ...this.model.locations.map((location) => location.position),
-    ];
-    const minX = Math.min(...points.map((point) => point.x));
-    const maxX = Math.max(...points.map((point) => point.x));
-    const minY = Math.min(...points.map((point) => point.y));
-    const maxY = Math.max(...points.map((point) => point.y));
-    const padding = 180;
-    return {
-      minX: minX - padding,
-      minY: minY - padding,
-      maxX: maxX + padding,
-      maxY: maxY + padding,
-    };
   }
   private drawPlayerShip(width: number, height: number, point: ScreenPoint): void {
     if (this.displayMode === 'nav') {
@@ -268,7 +337,11 @@ export class TopdownMapRenderer {
       point,
       this.camera.getRelativeZoom(),
       performance.now() / 1000,
-      { x: starPoint.x - point.x, y: starPoint.y - point.y }
+      { x: starPoint.x - point.x, y: starPoint.y - point.y },
+      (heading) => this.camera.screenHeading(heading, this.model.playerShip.position),
+      this.camera.getOrientation().tilt,
+      this.stellar?.shipLighting,
+      this.camera.perspectiveScale(this.model.playerShip.position)
     );
   }
   private drawStar(width: number, height: number): void {
@@ -279,43 +352,10 @@ export class TopdownMapRenderer {
     }
 
     const timeSeconds = performance.now() / 1000;
-    const breathe = 1 + Math.sin(timeSeconds * 1.25) * 0.045;
-    const shimmer = 0.92 + Math.sin(timeSeconds * 2.1 + 0.7) * 0.08;
-    const radius = 54 * mapSymbolScale(this.camera.getRelativeZoom()) * breathe;
-    const corona = this.context.createRadialGradient(
-      point.x,
-      point.y,
-      radius * 0.65,
-      point.x,
-      point.y,
-      radius * 2.1
-    );
-    corona.addColorStop(0, 'rgba(255, 246, 206, ' + 0.5 * shimmer + ')');
-    corona.addColorStop(0.28, 'rgba(255, 214, 117, ' + 0.3 * shimmer + ')');
-    corona.addColorStop(0.62, 'rgba(244, 164, 64, ' + 0.13 * shimmer + ')');
-    corona.addColorStop(1, 'rgba(240, 150, 56, 0)');
-    this.context.fillStyle = corona;
-    this.context.beginPath();
-    this.context.arc(point.x, point.y, radius * 2.1, 0, Math.PI * 2);
-    this.context.fill();
-
-    const body = this.context.createRadialGradient(
-      point.x - radius * 0.25,
-      point.y - radius * 0.3,
-      radius * 0.12,
-      point.x,
-      point.y,
-      radius
-    );
-    body.addColorStop(0, '#ffffff');
-    body.addColorStop(0.18, '#fffdf1');
-    body.addColorStop(0.5, this.model.star.colorCore);
-    body.addColorStop(0.82, this.model.star.colorCorona);
-    body.addColorStop(1, '#c66a25');
-    this.context.fillStyle = body;
-    this.context.beginPath();
-    this.context.arc(point.x, point.y, radius, 0, Math.PI * 2);
-    this.context.fill();
+    const options = stellarStarOptions(this.model, this.camera, width, height, timeSeconds);
+    const radius = options.radius;
+    const drawn = this.stellar?.draw(this.context, options);
+    if (!drawn) drawPhysicalStar(this.context, this.model, point, radius, timeSeconds);
 
     if (this.labelsVisible) {
       this.context.fillStyle = 'rgba(255,244,215,.86)';
@@ -324,87 +364,62 @@ export class TopdownMapRenderer {
       this.context.fillText(this.model.star.name.toUpperCase(), point.x, point.y + radius + 22);
     }
   }
+
   private drawOrbits(width: number, height: number): void {
-    const star = this.camera.worldToScreen(this.model.star.position, width, height);
-    const starOrbits = this.model.locations
-      .filter((location) => location.kind === 'planet' && location.showOrbit)
-      .map((location) => ({
-        radius: location.orbitRadius,
-        emphasized: location.isSelected || location.isCurrent,
-      }))
-      .filter((orbit): orbit is { radius: number; emphasized: boolean } => orbit.radius != null)
-      .sort((a, b) => a.radius - b.radius);
-    this.context.save();
-    for (const orbit of starOrbits) {
-      this.context.strokeStyle = orbit.emphasized
-        ? 'rgba(129, 151, 174, .12)'
-        : 'rgba(129, 151, 174, .026)';
-      this.context.lineWidth = orbit.emphasized ? 1.2 : 0.7;
-      this.context.beginPath();
-      this.context.arc(star.x, star.y, this.camera.scale(orbit.radius), 0, Math.PI * 2);
-      this.context.stroke();
-    }
+    drawOrbits(this.context, this.model, this.camera, width, height);
+  }
 
-    if (this.camera.getRelativeZoom() >= 1.35) this.drawChildOrbits(width, height);
-    this.context.restore();
-  }
-  private drawChildOrbits(width: number, height: number): void {
-    const drawn = new Set<string>();
-    for (const location of this.model.locations) {
-      if (!location.parentLocationId || location.orbitRadius == null) continue;
-      const parent = this.model.locations.find(
-        (candidate) => candidate.id === location.parentLocationId
-      );
-      if (!parent) continue;
-      const key = location.parentLocationId + ':' + location.orbitRadius;
-      if (drawn.has(key)) continue;
-      drawn.add(key);
-      const center = this.camera.worldToScreen(parent.position, width, height);
-      this.context.beginPath();
-      this.context.arc(center.x, center.y, this.camera.scale(location.orbitRadius), 0, Math.PI * 2);
-      this.context.stroke();
-    }
-  }
   private drawRoute(width: number, height: number, playerPoint: ScreenPoint): void {
-    const route = this.model.route;
-    if (!route || route.points.length < 2) return;
-    const routePoints = [...route.points];
-    if (this.model.navigation.isTravelling) routePoints[0] = this.model.playerShip.position;
-
-    this.context.save();
-    this.context.strokeStyle = 'rgba(111, 190, 210, 0.72)';
-    this.context.lineWidth = 1.4;
-    this.context.setLineDash([6, 7]);
-    this.context.beginPath();
-    routePoints.forEach((point, index) => {
-      const screen = index === 0 ? playerPoint : this.camera.worldToScreen(point, width, height);
-      if (index === 0) this.context.moveTo(screen.x, screen.y);
-      else this.context.lineTo(screen.x, screen.y);
-    });
-    this.context.stroke();
-    this.context.restore();
+    drawRoute(this.context, this.model, this.camera, width, height, playerPoint);
   }
+
   private drawLocation(location: StarMapLocationView, width: number, height: number): HitArea {
     const point = this.camera.worldToScreen(location.position, width, height);
-    const radius = mapLocationVisualRadius(location, this.camera.getRelativeZoom());
+    const radius =
+      mapLocationVisualRadius(location, this.camera.getRelativeZoom()) *
+      this.camera.perspectiveScale(location.position);
     const starPoint = this.camera.worldToScreen(this.model.star.position, width, height);
     const light = { x: starPoint.x - point.x, y: starPoint.y - point.y };
+    const orientation = this.is3dMode() ? this.camera.getOrientation() : undefined;
+    const hit = {
+      kind: 'location' as const,
+      id: location.id,
+      x: point.x,
+      y: point.y,
+      radius: radius + 12,
+    };
+    if (this.stellar && !stellarLocationVisible(point, radius, location.name, width, height)) {
+      return hit;
+    }
+    this.stellar?.markLocation();
     if (isLogisticsDepotId(location.id)) {
-      drawLogisticsDepotMarker(this.context, point, radius, this.displayMode === 'nav');
+      drawLogisticsDepotMarker(
+        this.context,
+        point,
+        radius,
+        this.displayMode === 'nav',
+        orientation
+      );
     } else if (this.displayMode === 'nav') this.navRenderer.drawLocation(location, point, radius);
     else if (location.kind === 'asteroid-field') {
-      this.spaceBodies.drawAsteroidField(location.id, point.x, point.y, radius, light);
+      this.spaceBodies.drawAsteroidField(location.id, point.x, point.y, radius, light, orientation);
     } else if (location.kind === 'station') {
-      this.stations.draw({
+      const options = {
         id: location.id,
         type: location.stationType ?? 'utility',
         point,
         radius,
-        detailLevel: 'map',
-        light,
-      });
-    } else if (location.kind === 'wreck') drawStarMapWreckMarker(this.context, point, radius);
-    else this.drawPlanet(location, point, radius, light);
+        light: orientation
+          ? {
+              x: this.model.star.position.x - location.position.x,
+              y: this.model.star.position.y - location.position.y,
+            }
+          : light,
+      };
+      drawStarMapStation(this.context, this.stations, this.stellar, options, orientation);
+    } else if (location.kind === 'wreck') {
+      drawStarMapWreckMarker(this.context, point, radius, orientation);
+    } else this.drawPlanet(location, point, radius, light, width, height);
     drawSectorEventMarker(this.context, location.id, point, radius, this.model.worldEvents);
     const cargoRating = this.cargoOverlay.get(location.id);
     if (cargoRating) drawCargoMarketMarker(this.context, point, radius, cargoRating);
@@ -416,15 +431,9 @@ export class TopdownMapRenderer {
       this.context.stroke();
     }
     if (this.labelsVisible && this.shouldDrawLabel(location)) {
-      this.drawLocationLabel(location, point.x, point.y + radius + 20);
+      drawLocationLabel(this.context, this.displayMode, location, point.x, point.y + radius + 20);
     }
-    return {
-      kind: 'location',
-      id: location.id,
-      x: point.x,
-      y: point.y,
-      radius: radius + 12,
-    };
+    return hit;
   }
   private shouldDrawLabel(location: StarMapLocationView): boolean {
     if (location.isSelected || location.isCurrent || isLogisticsDepotId(location.id)) return true;
@@ -438,60 +447,47 @@ export class TopdownMapRenderer {
     return zoom >= 1.05;
   }
 
-  private drawLocationLabel(location: StarMapLocationView, x: number, y: number): void {
-    const font =
-      this.displayMode === 'nav'
-        ? '10px ui-monospace, monospace'
-        : location.kind === 'planet'
-          ? '11px system-ui'
-          : '10px system-ui';
-    this.context.save();
-    this.context.font = font;
-    this.context.textAlign = 'center';
-    this.context.textBaseline = 'middle';
-    const width = this.context.measureText(location.name).width;
-    const horizontalPadding = 6;
-    const height = 17;
-    this.context.fillStyle =
-      this.displayMode === 'nav' ? 'rgba(3, 16, 12, .78)' : 'rgba(4, 11, 16, .78)';
-    this.context.strokeStyle =
-      location.isSelected || location.isCurrent
-        ? 'rgba(140, 211, 229, .48)'
-        : 'rgba(112, 139, 151, .24)';
-    this.context.lineWidth = 1;
-    this.context.beginPath();
-    this.context.roundRect(
-      x - width / 2 - horizontalPadding,
-      y - height / 2,
-      width + horizontalPadding * 2,
-      height,
-      3
-    );
-    this.context.fill();
-    this.context.stroke();
-    this.context.fillStyle = this.displayMode === 'nav' ? '#8fd7b1' : '#dfe8f3';
-    this.context.fillText(location.name, x, y);
-    this.context.restore();
-  }
-
   private drawPlanet(
     location: StarMapLocationView,
     point: WorldPoint,
     radius: number,
-    light: WorldPoint
+    light: WorldPoint,
+    width: number,
+    height: number
   ): void {
+    const ringOrientation = this.is3dMode() ? this.camera.getOrientation() : undefined;
     if (location.ringStyle) {
-      this.planetRings.drawBack(location.ringStyle, location.id, point, radius);
+      this.planetRings.drawBack(location.ringStyle, location.id, point, radius, ringOrientation);
     }
-    this.spaceBodies.drawPlanet({
-      id: location.id,
-      x: point.x,
-      y: point.y,
-      radius,
-      dangerLevel: location.dangerLevel,
-      biome: location.planetBiome ?? 'temperate',
-      light,
-    });
-    if (location.ringStyle) this.planetRings.drawFront(location.ringStyle, point, radius);
+    const drawn = this.stellar?.draw(
+      this.context,
+      stellarPlanetOptions(
+        this.model,
+        this.camera,
+        location,
+        point,
+        radius,
+        width,
+        height,
+        performance.now() / 1000
+      )
+    );
+    if (!drawn) {
+      this.spaceBodies.drawPlanet({
+        id: location.id,
+        x: point.x,
+        y: point.y,
+        radius,
+        dangerLevel: location.dangerLevel,
+        biome: location.planetBiome ?? 'temperate',
+        light,
+      });
+    }
+    if (location.ringStyle) {
+      this.planetRings.drawFront(location.ringStyle, point, radius, ringOrientation, location.id);
+    }
   }
 }
+
+// Backward-compatible name for existing consumers during the renderer migration.
+export { StarMapRenderer as TopdownMapRenderer };

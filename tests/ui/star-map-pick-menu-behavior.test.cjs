@@ -88,7 +88,10 @@ try {
     { kind: 'npc', id: 'freighter', name: 'Quint Quell', detail: 'SCHIFF // FREIGHTER' },
   ];
   const events = [];
+  let is3d = false;
   const renderer = {
+    is3dMode: () => is3d,
+    rotate: (dx, dy) => events.push(['rotate', dx, dy]),
     pickContacts: () => contacts,
     pan: (dx, dy) => events.push(['pan', dx, dy]),
     zoomAt: () => events.push(['zoom']),
@@ -103,7 +106,7 @@ try {
     onSelectLocation: (id) => selected.push('location:' + id),
   });
   const click = (x = 140, y = 150) => {
-    const event = { clientX: x, clientY: y, pointerId: 1 };
+    const event = { clientX: x, clientY: y, pointerId: 1, button: 0 };
     canvas.dispatch('pointerdown', event);
     canvas.dispatch('pointerup', event);
   };
@@ -142,11 +145,43 @@ try {
   assert.equal(picker.hidden, true, 'zoom dismisses stale overlap targets');
 
   click();
-  canvas.dispatch('pointerdown', { clientX: 120, clientY: 130, pointerId: 1 });
-  canvas.dispatch('pointermove', { clientX: 150, clientY: 155 });
-  canvas.dispatch('pointerup', { clientX: 150, clientY: 155 });
+  canvas.dispatch('pointerdown', { clientX: 120, clientY: 130, pointerId: 1, button: 0 });
+  canvas.dispatch('pointermove', { clientX: 150, clientY: 155, pointerId: 1 });
+  canvas.dispatch('pointerup', { clientX: 150, clientY: 155, pointerId: 1 });
   assert.equal(picker.hidden, true, 'panning does not reopen selection');
   assert(events.some(([name]) => name === 'pan'));
+
+  is3d = true;
+  const touch = (pointerId, clientX, clientY) => ({
+    pointerId,
+    clientX,
+    clientY,
+    button: 0,
+    pointerType: 'touch',
+  });
+  const selectedBefore = selected.length;
+  const eventCount = events.length;
+  canvas.dispatch('pointerdown', touch(1, 120, 130));
+  canvas.dispatch('pointermove', touch(1, 122, 132));
+  canvas.dispatch('pointerup', touch(1, 122, 132));
+  assert.equal(events.length, eventCount, 'tap jitter must not rotate the map');
+  assert.equal(picker.hidden, false);
+  canvas.dispatch('pointerdown', touch(1, 120, 130));
+  canvas.dispatch('pointermove', touch(1, 170, 150));
+  canvas.dispatch('pointerup', touch(1, 170, 150));
+  assert(events.some(([name]) => name === 'rotate'));
+  assert.equal(picker.hidden, true);
+  canvas.dispatch('pointerdown', touch(1, 100, 100));
+  canvas.dispatch('pointerdown', touch(2, 200, 100));
+  canvas.dispatch('pointermove', touch(2, 250, 100));
+  canvas.dispatch('pointerup', touch(2, 250, 100));
+  canvas.dispatch('pointerup', touch(1, 100, 100));
+  assert.equal(events.at(-1)[0], 'zoom');
+  assert.equal(selected.length, selectedBefore, 'rotation and pinch must not select a contact');
+  canvas.dispatch('pointerdown', touch(1, 100, 100));
+  canvas.dispatch('lostpointercapture', touch(1, 100, 100));
+  canvas.dispatch('pointerup', touch(1, 100, 100));
+  assert.equal(selected.length, selectedBefore);
 
   unbind();
   assert.equal(shell.children.length, 1, 'picker must be removed on destroy');

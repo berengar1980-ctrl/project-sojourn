@@ -10,7 +10,8 @@ import type { SystemLogService } from '../../core/system-log-types';
 import type { StarMapPanelOptions } from './star-map-panel-types';
 import { bindCargoMarketScanner } from './star-map-cargo-scanner';
 import { bindStarMapInput } from './star-map-input';
-import { TopdownMapRenderer, type StarMapDisplayMode } from './topdown-map-renderer';
+import { TopdownMapRenderer } from './topdown-map-renderer';
+import { bindMapDisplayOptions } from './star-map-display-controls';
 import { createSystemLogPanel } from '../system-log/system-log-panel';
 import { renderStarMapContacts } from './star-map-menu-content';
 import { createStarMapMenu, type StarMapMenu } from './star-map-menu';
@@ -21,9 +22,6 @@ export interface StarMapPanel {
   update(model: StarMapViewModel): void;
   destroy(): void;
 }
-
-let preferredDisplayMode: StarMapDisplayMode = 'nav';
-let preferredLabelsVisible = true;
 
 function activityLabels(model: StarMapViewModel): string {
   const selected = model.locations.find((location) => location.isSelected);
@@ -254,7 +252,8 @@ function populateStarMapMenu(
   menu.mapPane.append(resetButton);
   const hint = document.createElement('p');
   hint.className = 'star-map-menu__hint';
-  hint.textContent = 'Mausrad: Zoom · Ziehen: Verschieben · Doppelklick: Zentrieren';
+  hint.textContent =
+    'Mausrad: Zoom · Ziehen: Verschieben · 3D: Rechts/Shift-Ziehen zum Drehen · Touch: Zwei Finger zum Zoom';
   menu.mapPane.append(hint);
 
   const tradeHeading = document.createElement('p');
@@ -266,35 +265,6 @@ function populateStarMapMenu(
   cargoSelect.removeAttribute('style');
   menu.tradePane.append(tradeHeading, cargoToggle, cargoPanel);
   return resetButton;
-}
-
-function bindMapDisplayOptions(
-  shell: HTMLElement,
-  renderer: TopdownMapRenderer,
-  modeToggle: HTMLButtonElement,
-  labelToggle: HTMLButtonElement,
-  resetButton: HTMLButtonElement
-): void {
-  resetButton.addEventListener('click', () => renderer.resetCamera());
-  const applyDisplayMode = (mode: StarMapDisplayMode): void => {
-    preferredDisplayMode = mode;
-    shell.classList.toggle('is-nav-mode', mode === 'nav');
-    modeToggle.textContent = mode === 'nav' ? 'ANSICHT // NAV' : 'ANSICHT // PHYSISCH';
-    renderer.setDisplayMode(mode);
-  };
-  modeToggle.addEventListener('click', () =>
-    applyDisplayMode(preferredDisplayMode === 'physical' ? 'nav' : 'physical')
-  );
-  labelToggle.addEventListener('click', () => {
-    preferredLabelsVisible = !preferredLabelsVisible;
-    labelToggle.textContent = preferredLabelsVisible ? 'NAMEN // AN' : 'NAMEN // AUS';
-    labelToggle.classList.toggle('is-off', !preferredLabelsVisible);
-    renderer.setLabelsVisible(preferredLabelsVisible);
-  });
-  applyDisplayMode(preferredDisplayMode);
-  labelToggle.textContent = preferredLabelsVisible ? 'NAMEN // AN' : 'NAMEN // AUS';
-  labelToggle.classList.toggle('is-off', !preferredLabelsVisible);
-  renderer.setLabelsVisible(preferredLabelsVisible);
 }
 
 function createStarMapTicker(shell: HTMLElement, log: SystemLogService): () => void {
@@ -482,6 +452,7 @@ export function createStarMapPanel(options: StarMapPanelOptions): StarMapPanel {
     },
     destroy(): void {
       unbindInput();
+      renderer.destroy();
       observer.disconnect();
       systemLog.destroy();
       menu.destroy();
