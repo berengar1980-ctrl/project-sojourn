@@ -99,6 +99,12 @@ function createSettingsShell(): HTMLDivElement {
           </label>
 
           <label class="settings-menu__slider">
+            <span>HAUPTTRIEBWERK</span>
+            <output data-audio-value="engine"></output>
+            <input data-audio-volume="engine" type="range" min="0" max="100" step="1" />
+          </label>
+
+          <label class="settings-menu__slider">
             <span>RCS</span>
             <output data-audio-value="rcs"></output>
             <input data-audio-volume="rcs" type="range" min="0" max="100" step="1" />
@@ -285,30 +291,42 @@ function createSettingsConfirmation(shell: HTMLDivElement) {
   };
 }
 
+export const AUDIO_VOLUME_CONTROLS = [
+  { id: 'ambience', label: 'Umgebung', setting: 'ambienceVolume', setter: 'setAmbienceVolume' },
+  { id: 'engine', label: 'Haupttriebwerk', setting: 'engineVolume', setter: 'setEngineVolume' },
+  { id: 'rcs', label: 'RCS', setting: 'rcsVolume', setter: 'setRcsVolume' },
+] as const;
+
+export function bindAudioVolumeControl(
+  audio: GameAudioService,
+  control: (typeof AUDIO_VOLUME_CONTROLS)[number],
+  input: HTMLInputElement,
+  output: HTMLOutputElement
+): () => void {
+  const refresh = (): void => {
+    const value = audio.getSettings()[control.setting];
+    input.value = String(Math.round(value * 100));
+    output.value = percent(value);
+  };
+  const onInput = (): void => {
+    audio[control.setter](Number(input.value) / 100);
+    refresh();
+  };
+  refresh();
+  input.addEventListener('input', onInput);
+  return () => input.removeEventListener('input', onInput);
+}
+
 function bindSettingsAudio(audio: GameAudioService, shell: HTMLDivElement): () => void {
-  const ambience = shell.querySelector<HTMLInputElement>('[data-audio-volume="ambience"]')!;
-  const rcs = shell.querySelector<HTMLInputElement>('[data-audio-volume="rcs"]')!;
-  const ambienceValue = shell.querySelector<HTMLOutputElement>('[data-audio-value="ambience"]')!;
-  const rcsValue = shell.querySelector<HTMLOutputElement>('[data-audio-value="rcs"]')!;
-  const onAmbience = (): void => {
-    audio.setAmbienceVolume(Number(ambience.value) / 100);
-    ambienceValue.value = percent(audio.getSettings().ambienceVolume);
-  };
-  const onRcs = (): void => {
-    audio.setRcsVolume(Number(rcs.value) / 100);
-    rcsValue.value = percent(audio.getSettings().rcsVolume);
-  };
-  const settings = audio.getSettings();
-  ambience.value = String(Math.round(settings.ambienceVolume * 100));
-  rcs.value = String(Math.round(settings.rcsVolume * 100));
-  ambienceValue.value = percent(settings.ambienceVolume);
-  rcsValue.value = percent(settings.rcsVolume);
-  ambience.addEventListener('input', onAmbience);
-  rcs.addEventListener('input', onRcs);
-  return () => {
-    ambience.removeEventListener('input', onAmbience);
-    rcs.removeEventListener('input', onRcs);
-  };
+  const detach = AUDIO_VOLUME_CONTROLS.map((control) =>
+    bindAudioVolumeControl(
+      audio,
+      control,
+      shell.querySelector<HTMLInputElement>(`[data-audio-volume="${control.id}"]`)!,
+      shell.querySelector<HTMLOutputElement>(`[data-audio-value="${control.id}"]`)!
+    )
+  );
+  return () => detach.forEach((unbind) => unbind());
 }
 
 function bindPauseButton(

@@ -9,10 +9,50 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 
 const audio = read('src/systems/audio/game-audio-service.ts');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
-const { engineLoopLevel, rcsLoopLevel, createRcsPlaybackGate } = loadStandaloneTypeScriptModule(
-  root,
-  'src/systems/audio/game-audio-service.ts'
+const {
+  engineLoopLevel,
+  rcsLoopLevel,
+  createRcsPlaybackGate,
+  resolveAudioSettings,
+  updateCombatShipAudio,
+} = loadStandaloneTypeScriptModule(root, 'src/systems/audio/game-audio-service.ts');
+
+assert.deepEqual(resolveAudioSettings({ ambienceVolume: 0.32, rcsVolume: 1 }), {
+  ambienceVolume: 0.32,
+  engineVolume: 0.32,
+  rcsVolume: 1,
+});
+assert.deepEqual(resolveAudioSettings({ ambienceVolume: 0, engineVolume: 0.8, rcsVolume: 0.5 }), {
+  ambienceVolume: 0,
+  engineVolume: 0.8,
+  rcsVolume: 0.5,
+});
+assert.equal(resolveAudioSettings({ engineVolume: 0 }).engineVolume, 0);
+const combatAudioCalls = [];
+const combatAudio = {
+  updatePlayerRcs: (...args) => combatAudioCalls.push(args),
+  clearPlayerRcs: () => combatAudioCalls.push('clear'),
+};
+const combatHardpoints = { engines: [], maneuverThrusters: [] };
+const attacker = { hullHp: 10, longitudinalThrust: 0.8, angularThrust: 0.5 };
+const liveCombat = { attacker, winner: null };
+updateCombatShipAudio(combatAudio, combatHardpoints, liveCombat, 1);
+updateCombatShipAudio(combatAudio, combatHardpoints, null, 2);
+updateCombatShipAudio(combatAudio, combatHardpoints, { ...liveCombat, winner: 'attacker' }, 3);
+updateCombatShipAudio(
+  combatAudio,
+  combatHardpoints,
+  { ...liveCombat, attacker: { ...attacker, hullHp: 0 } },
+  4
 );
+updateCombatShipAudio(combatAudio, undefined, liveCombat, 5);
+assert.deepEqual(combatAudioCalls, [
+  [combatHardpoints, attacker, 1],
+  'clear',
+  'clear',
+  'clear',
+  'clear',
+]);
 assert.equal(engineLoopLevel(0, 0.5), 0);
 assert.equal(engineLoopLevel(-1, 0.5), 0);
 assert.equal(engineLoopLevel(1, 0), 0);
@@ -120,6 +160,7 @@ assert(
 assert(
   audio.includes('getSettings(): GameAudioSettings') &&
     audio.includes('setAmbienceVolume(volume: number)') &&
+    audio.includes('setEngineVolume(volume: number)') &&
     audio.includes('setRcsVolume(volume: number)') &&
     audio.includes('localStorage.setItem'),
   'audio volume settings must be adjustable and persist in browser storage'
@@ -131,6 +172,7 @@ assert(
     settingsCall.includes('state.playerProfile') &&
     settings.includes('EINSTELLUNGEN') &&
     settings.includes('data-audio-volume="ambience"') &&
+    settings.includes('data-audio-volume="engine"') &&
     settings.includes('data-audio-volume="rcs"') &&
     settings.includes('settings-menu__main-menu') &&
     settings.includes('settings-menu__backdrop') &&
@@ -148,6 +190,9 @@ assert(
 assert(
   duel.includes('createSettingsMenu(audio, onBack)') &&
     duel.includes('settingsMenu.destroy()') &&
+    duel.includes('updateCombatShipAudio(audio, hardpoints, simulationPaused ? null : snapshot') &&
+    sceneTick.includes('updateCombatShipAudio(') &&
+    salvage.includes('updateCombatShipAudio(') &&
     styles.includes('.settings-menu__chrome') &&
     styles.includes('body.app-has-system-bar #app') &&
     !styles.includes('body:has(.local-space-shell) .settings-menu'),

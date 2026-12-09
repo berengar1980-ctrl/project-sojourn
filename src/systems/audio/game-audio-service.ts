@@ -17,12 +17,14 @@ const RCS_MIN_BURST_SECONDS = 0.16;
 
 export interface GameAudioSettings {
   readonly ambienceVolume: number;
+  readonly engineVolume: number;
   readonly rcsVolume: number;
 }
 
 export interface GameAudioService {
   getSettings(): GameAudioSettings;
   setAmbienceVolume(volume: number): void;
+  setEngineVolume(volume: number): void;
   setRcsVolume(volume: number): void;
   updatePlayerRcs(
     hardpoints: ShipHardpoints,
@@ -34,29 +36,52 @@ export interface GameAudioService {
   destroy(): void;
 }
 
+/** The same cockpit audio route for standalone and embedded combat. */
+export function updateCombatShipAudio(
+  audio: GameAudioService,
+  hardpoints: ShipHardpoints | undefined,
+  combat:
+    | {
+        readonly attacker: Partial<ManeuverDemand> & { readonly hullHp: number };
+        readonly winner: string | null;
+      }
+    | null
+    | undefined,
+  timeSeconds: number
+): void {
+  if (!hardpoints || !combat || combat.winner !== null || combat.attacker.hullHp <= 0) {
+    audio.clearPlayerRcs();
+    return;
+  }
+  audio.updatePlayerRcs(hardpoints, combat.attacker, timeSeconds);
+}
+
 function clampVolume(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
+function storedVolume(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? clampVolume(value) : fallback;
+}
+
+export function resolveAudioSettings(
+  parsed: Partial<Record<keyof GameAudioSettings, unknown>> | null
+): GameAudioSettings {
+  const ambienceVolume = storedVolume(parsed?.ambienceVolume, DEFAULT_AMBIENCE_VOLUME);
+  return {
+    ambienceVolume,
+    engineVolume: storedVolume(parsed?.engineVolume, ambienceVolume),
+    rcsVolume: storedVolume(parsed?.rcsVolume, DEFAULT_RCS_VOLUME),
+  };
+}
+
 function loadStoredSettings(): GameAudioSettings {
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(AUDIO_SETTINGS_STORAGE_KEY) ?? '{}') as {
-      ambienceVolume?: unknown;
-      rcsVolume?: unknown;
-    };
-    return {
-      ambienceVolume:
-        typeof parsed.ambienceVolume === 'number'
-          ? clampVolume(parsed.ambienceVolume)
-          : DEFAULT_AMBIENCE_VOLUME,
-      rcsVolume:
-        typeof parsed.rcsVolume === 'number' ? clampVolume(parsed.rcsVolume) : DEFAULT_RCS_VOLUME,
-    };
+    return resolveAudioSettings(
+      JSON.parse(window.localStorage.getItem(AUDIO_SETTINGS_STORAGE_KEY) ?? '{}')
+    );
   } catch {
-    return {
-      ambienceVolume: DEFAULT_AMBIENCE_VOLUME,
-      rcsVolume: DEFAULT_RCS_VOLUME,
-    };
+    return resolveAudioSettings(null);
   }
 }
 
@@ -239,7 +264,7 @@ export function createGameAudioService(): GameAudioService {
   let settings = loadStoredSettings();
   const ambience = createAudio('', settings.ambienceVolume);
   ambience.loop = true;
-  const engine = createThrustLoop(ENGINE_URL, settings.ambienceVolume, engineLoopLevel, 0.12, 0.12);
+  const engine = createThrustLoop(ENGINE_URL, settings.engineVolume, engineLoopLevel, 0.12, 0.12);
   const rcs = createThrustLoop(RCS_BURST_URL, settings.rcsVolume, rcsLoopLevel, 0.025, 0.055);
   const rcsGate = createRcsPlaybackGate();
   let ambienceObjectUrl: string | null = null;
@@ -277,7 +302,12 @@ export function createGameAudioService(): GameAudioService {
     setAmbienceVolume(volume) {
       settings = { ...settings, ambienceVolume: clampVolume(volume) };
       ambience.volume = settings.ambienceVolume;
-      engine.setVolume(settings.ambienceVolume);
+      storeSettings(settings);
+    },
+
+    setEngineVolume(volume) {
+      settings = { ...settings, engineVolume: clampVolume(volume) };
+      engine.setVolume(settings.engineVolume);
       storeSettings(settings);
     },
 

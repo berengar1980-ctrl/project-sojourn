@@ -12,6 +12,7 @@ import { withPlayerShipName, type PlayerProfile } from '../core/player-profile';
 import { launchFleetField } from './fleet-field-session';
 import { createCombatTestTabs } from '../ui/start/combat-test-tabs';
 import { createGameAudioService } from '../systems/audio/game-audio-service';
+import { AUDIO_VOLUME_CONTROLS, bindAudioVolumeControl } from '../ui/settings/settings-menu';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { createNavigationService } from '../systems/navigation';
 import {
@@ -199,29 +200,20 @@ function showStartOptions(root: HTMLElement, back: () => void): void {
   const description = document.createElement('p');
   description.textContent = 'Audioeinstellungen gelten auch im Kampagnenspiel.';
   screen.append(title, description);
-  const addSlider = (label: string, volume: number, onChange: (value: number) => void): void => {
+  for (const control of AUDIO_VOLUME_CONTROLS) {
     const row = document.createElement('label');
     row.className = 'harrow-options__slider';
-    row.textContent = label;
+    row.textContent = control.label;
     const input = document.createElement('input');
     input.type = 'range';
     input.min = '0';
     input.max = '100';
-    input.value = String(Math.round(volume * 100));
+    input.step = '1';
     const output = document.createElement('output');
-    output.textContent = input.value + '%';
-    input.addEventListener('input', () => {
-      onChange(Number(input.value) / 100);
-      output.textContent = input.value + '%';
-    });
+    bindAudioVolumeControl(audio, control, input, output);
     row.append(input, output);
     screen.append(row);
-  };
-  const settings = audio.getSettings();
-  addSlider('Umgebungslautstärke', settings.ambienceVolume, (value) =>
-    audio.setAmbienceVolume(value)
-  );
-  addSlider('RCS-Lautstärke', settings.rcsVolume, (value) => audio.setRcsVolume(value));
+  }
   const button = document.createElement('button');
   button.textContent = 'Zurück zum Hauptmenü';
   button.addEventListener('click', () => {
