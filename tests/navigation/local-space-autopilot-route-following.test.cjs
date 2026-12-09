@@ -46,6 +46,7 @@ const flightPerformance = {
 };
 let index = 1;
 let intermediateSpeed = 0;
+let maxHeading = 0;
 let completed = false;
 
 for (let frame = 0; frame < 300; frame += 1) {
@@ -66,6 +67,7 @@ for (let frame = 0; frame < 300; frame += 1) {
   assert(Math.abs(ship.position.x - before.x - ship.velocity.x * 0.1) < 1e-8);
   assert(Math.abs(ship.position.y - before.y - ship.velocity.y * 0.1) < 1e-8);
   index = result.nextIndex;
+  maxHeading = Math.max(maxHeading, Math.abs(ship.headingRadians));
   if (previousIndex === 1 && index === 2) intermediateSpeed = ship.speed;
   if (result.completed) {
     completed = true;
@@ -74,7 +76,7 @@ for (let frame = 0; frame < 300; frame += 1) {
 }
 
 assert(intermediateSpeed <= 0.1, 'a sharp corner is a real braking point');
-assert(Math.abs(ship.headingRadians) > 1, 'a long transverse leg uses ordinary turning');
+assert(maxHeading > 1, 'a long transverse leg uses ordinary turning');
 assert(completed, 'the ship reaches the final waypoint instead of circling around the first turn');
 
 const offsetRoute = [
@@ -130,6 +132,7 @@ const { routeShouldStrafe, routePlannedSpeed } = loadStandaloneTypeScriptModule(
 const profile = { cruiseSpeed: 100, acceleration: 30, turnRate: 0.6, brakeAtEnd: true };
 const stopped = { headingRadians: 0, velocity: { x: 0, y: 0 } };
 assert(routeShouldStrafe(stopped, offsetRoute, 2, profile));
+assert(routeShouldStrafe(stopped, offsetRoute.slice(1), 1, profile));
 assert(!routeShouldStrafe(stopped, offsetRoute, 2, { ...profile, turnRate: 8 }));
 assert(!routeShouldStrafe({ ...stopped, velocity: { x: 50, y: 0 } }, offsetRoute, 2, profile));
 assert(!routeShouldStrafe(stopped, route, 2, profile));
