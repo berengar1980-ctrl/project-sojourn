@@ -3016,3 +3016,12 @@ Leerlaufdrehung und Driftgeschwindigkeit werden verdoppelt, der
 Positionsradius bleibt bei sieben Prozent der Rumpflänge.
 Die Korrekturimpulse lenken die freie Drift auf wechselnde
 Diagonalen. Keine Statusänderung der historischen Feature-IDs.
+
+## Review-Log (2026-12-09): Inertial route following
+
+No change to the historical feature IDs. Civilian player and NPC routes
+share physical corner braking and short transverse RCS travel. Route
+visualization no longer invents curves. Existing combat tactical steering,
+manual flight, ship stats, contact physics and save schema remain unchanged.
+Behavioral corner/strafe and renderer regressions are added to the existing
+route test. Full gate, replay and integrated gameplay acceptance pending.
