@@ -46,6 +46,8 @@ const flightPerformance = {
 };
 let index = 1;
 let intermediateSpeed = 0;
+let lateralFrames = 0;
+let maximumCrossTrack = 0;
 let completed = false;
 
 for (let frame = 0; frame < 300; frame += 1) {
@@ -66,6 +68,12 @@ for (let frame = 0; frame < 300; frame += 1) {
   assert(Math.abs(ship.position.x - before.x - ship.velocity.x * 0.1) < 1e-8);
   assert(Math.abs(ship.position.y - before.y - ship.velocity.y * 0.1) < 1e-8);
   index = result.nextIndex;
+  if (previousIndex === 2) {
+    maximumCrossTrack = Math.max(maximumCrossTrack, Math.abs(ship.position.x - 300));
+    if (Math.abs(ship.lateralThrust) > 0.1 && Math.abs(ship.headingRadians) < 0.1) {
+      lateralFrames += 1;
+    }
+  }
   if (previousIndex === 1 && index === 2) intermediateSpeed = ship.speed;
   if (result.completed) {
     completed = true;
@@ -73,7 +81,9 @@ for (let frame = 0; frame < 300; frame += 1) {
   }
 }
 
-assert(intermediateSpeed > 80, 'the ship carries speed through an intermediate route turn');
+assert(intermediateSpeed <= 0.1, 'a sharp corner is a real braking point');
+assert(lateralFrames > 5, 'a short perpendicular leg uses physical lateral RCS');
+assert(maximumCrossTrack < 2, 'the ship remains inside the lateral route corridor');
 assert(completed, 'the ship reaches the final waypoint instead of circling around the first turn');
 
 const worker = {
@@ -169,8 +179,10 @@ drawRoundedRoute(
 );
 assert.equal(
   curveCommands.filter(([command]) => command === 'quadraticCurveTo').length,
-  1,
-  'the route display rounds its course change to match continuous flight'
+  0,
+  'the route display must not round a committed sharp corner again'
 );
 
-console.log('PASS continuous local route following and remaining-route display');
+assert(curveCommands.some(([command, x, y]) => command === 'lineTo' && x === 300 && y === 0));
+
+console.log('PASS inertial route following, lateral RCS and remaining-route display');
