@@ -2450,3 +2450,20 @@ extra physics authority, new save schema or price change. Regression tests cover
 full-worker admission and concession retention. Horizon diagnostics now include
 the actual local route, traffic and combat states. Integrated before/after
 validation remains required.
+
+### Inertial route following and lateral legs, 09.12.2026
+
+New requirement: the displayed route must agree with local physical travel.
+Identified defects: full-speed intermediate fly-through, early waypoint capture,
+fixed geometric rounding and an additional renderer-only rounding pass.
+The existing local autopilot derives corner speed limits and braking distance
+from the hull's existing acceleration and turn rate. Sharp corners require a
+physical stop; short transverse legs can retain the heading and use the
+existing RCS translation command. Civilian NPC route advancement remains
+owned by the same autopilot. The point planner preserves sharp grid corners;
+the renderer draws the actual committed geometry without further smoothing.
+No new physics or checkpoint authority. Existing native tactical combat
+steering still needs integrated speed/strafe policy and replay validation;
+this increment does not claim F01–F09 reacceptance or full combat parity.
+Local checkout unavailable (DNS); all tests, formatting and integrated
+collision/traffic performance are pending CI and in-game acceptance.
