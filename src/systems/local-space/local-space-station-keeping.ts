@@ -220,6 +220,26 @@ export function updateIdleStationKeeping(
     state.disturbanceTimer = IDLE_PULSE_SECONDS;
   }
 
+  scheduleIdleTranslation(state, ship, drift, hold, radius, driftSpeed, phase);
+
+  advanceIdleTranslation(ship, drift, acceleration, deltaSeconds, authority, bounds);
+  advanceIdleRotation(state, ship, drift, seed, deltaSeconds, performance);
+  ship.rcsOnly = true;
+}
+
+function scheduleIdleTranslation(
+  state: IdleStationKeepingState,
+  ship: LocalShipState,
+  drift: IdleDriftState,
+  hold: WorldPoint,
+  radius: number,
+  driftSpeed: number,
+  phase: number
+): void {
+  const offsetX = ship.position.x - hold.x;
+  const offsetY = ship.position.y - hold.y;
+  const distance = Math.hypot(offsetX, offsetY);
+  const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
   if (drift.started && drift.translationPulse <= 0) {
     const outward = offsetX * ship.velocity.x + offsetY * ship.velocity.y;
     if (distance >= radius * 0.85 && (outward >= 0 || speed < driftSpeed * 0.1)) {
@@ -238,10 +258,6 @@ export function updateIdleStationKeeping(
       drift.translationPulse = IDLE_PULSE_SECONDS;
     }
   }
-
-  advanceIdleTranslation(ship, drift, acceleration, deltaSeconds, authority, bounds);
-  advanceIdleRotation(state, ship, drift, seed, deltaSeconds, performance);
-  ship.rcsOnly = true;
 }
 
 function advanceIdleTranslation(
