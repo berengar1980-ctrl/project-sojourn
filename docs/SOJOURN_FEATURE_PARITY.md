@@ -2981,3 +2981,13 @@ Loop statt überlappender Samples. Kleine Korrekturen bleiben leise oder stumm;
 schwache visuelle Düsenimpulse sind auf etwa einen pro Sekunde begrenzt.
 Starker Dauerschub bleibt hörbar, ohne die Flugphysik zu verändern.
 Keine Änderung der historischen Feature-IDs. Akustische Abnahme steht aus.
+
+## Review-Log (2026-12-09): Gemeinsamer Kampf-Audiopfad
+
+**Keine Statusänderung** der historischen Feature-IDs. Standalone-PvP liest
+für das erste Schiff denselben tatsächlichen Schubzustand wie die
+Kampagne und FleetCombat. Der bestehende Audio-Service verarbeitet
+Antrieb und RCS zentral. Umgebung, Haupttriebwerk und RCS sind getrennt
+regelbar; alte Browsereinstellungen übernehmen zunächst den bisherigen
+Umgebungswert für den Antrieb. Keine Änderung der Flugphysik oder des
+Karriere-Save-Schemas. Akustische Abnahme steht aus.

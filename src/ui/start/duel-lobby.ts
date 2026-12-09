@@ -17,7 +17,10 @@ import {
 import { campaignCombatPresets, campaignPresetDraft } from './campaign-combat-preset';
 import { createStrategicCombatService } from '../../systems/combat';
 import { crewDefinitions } from '../../data/crew/crew-definitions';
-import { createGameAudioService } from '../../systems/audio/game-audio-service';
+import {
+  createGameAudioService,
+  updateCombatShipAudio,
+} from '../../systems/audio/game-audio-service';
 import { createSettingsMenu } from '../settings/settings-menu';
 
 import { SHIP_MINE_CATALOG } from '../../data/combat/ship-mines';
@@ -278,22 +281,7 @@ function duelSetups(
   );
 }
 
-function mountDuelSettings(onBack: () => void): () => void {
-  const audio = createGameAudioService();
-  const settingsMenu = createSettingsMenu(audio, onBack);
-  return () => {
-    settingsMenu.destroy();
-    audio.destroy();
-  };
-}
-
-export function createDuelLobby(
-  root: HTMLElement,
-  onBack: () => void,
-  onCombatActiveChange: (active: boolean) => void = () => {}
-): { destroy(): void } {
-  const ships = getPlayerShipDefinitions();
-  const drafts = createDefaultDuelDrafts([crewDefinitions[0]!.id, crewDefinitions[1]!.id]);
+function createDuelLobbyShell(onBack: () => void) {
   const { mapLabel, mapSelect } = createDuelMapSelector();
   const shell = document.createElement('section');
   shell.className = 'harrow-duel';
@@ -313,13 +301,25 @@ export function createDuelLobby(
   fight.textContent = 'Duell starten';
   actions.append(back, fight);
   shell.append(title, description, mapLabel, actions, cards);
+  return { shell, cards, fight, mapSelect };
+}
+
+export function createDuelLobby(
+  root: HTMLElement,
+  onBack: () => void,
+  onCombatActiveChange: (active: boolean) => void = () => {}
+): { destroy(): void } {
+  const ships = getPlayerShipDefinitions();
+  const drafts = createDefaultDuelDrafts([crewDefinitions[0]!.id, crewDefinitions[1]!.id]);
+  const { shell, cards, fight, mapSelect } = createDuelLobbyShell(onBack);
   root.replaceChildren(shell);
   let simulationPaused = false;
   const onPauseChange = (event: Event): void => {
     simulationPaused = (event as CustomEvent<{ paused: boolean }>).detail.paused;
   };
   window.addEventListener('sojourn:simulation-pause-change', onPauseChange);
-  const destroySettings = mountDuelSettings(onBack);
+  const audio = createGameAudioService();
+  const settingsMenu = createSettingsMenu(audio, onBack);
 
   let activePanel: ReturnType<typeof createFleetNativeCombatPanel> | null = null;
   let canceled = false;
@@ -334,7 +334,9 @@ export function createDuelLobby(
     cancelAnimationFrame(frame);
     activePanel?.destroy();
     const generation = duelGeneration;
+    audio.clearPlayerRcs();
     const setups = duelSetups(drafts, ships);
+    const hardpoints = getShipDefinition(setups[0]!.shipId)?.sprite.hardpoints;
     // Preserve the same prepared combatants on every PvP map: in particular,
     // never silently replace the working asteroid map's shield defaults.
     const duelSeed = Math.floor(Math.random() * 0x7fffffff);
@@ -353,6 +355,7 @@ export function createDuelLobby(
         cancelAnimationFrame(frame);
         activePanel?.destroy();
         activePanel = null;
+        audio.clearPlayerRcs();
         root.replaceChildren(shell);
         onCombatActiveChange(false);
       },
@@ -364,11 +367,13 @@ export function createDuelLobby(
       previous = now;
       const simulationStart = performance.now();
       if (!simulationPaused) combat.advance(dt);
+      const snapshot = combat.getSnapshot();
+      updateCombatShipAudio(audio, hardpoints, simulationPaused ? null : snapshot, now / 1000);
       const renderStart = performance.now();
       activePanel.update();
       recordPerformance('pvp.duel.simulation', renderStart - simulationStart);
       recordPerformance('pvp.duel.render', performance.now() - renderStart);
-      logSlowDuelFrame(simulationStart, renderStart, 'custom', combat.getSnapshot().elapsedSeconds);
+      logSlowDuelFrame(simulationStart, renderStart, 'custom', snapshot.elapsedSeconds);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -382,7 +387,8 @@ export function createDuelLobby(
       cancelAnimationFrame(frame);
       activePanel?.destroy();
       onCombatActiveChange(false);
-      destroySettings();
+      settingsMenu.destroy();
+      audio.destroy();
       shell.remove();
     },
   };
