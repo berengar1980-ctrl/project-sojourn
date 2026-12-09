@@ -118,6 +118,7 @@ const panel = (name) => (options) => {
 };
 const replacements = {
   'src/systems/audio/game-audio-service.ts': {
+    ...loadStandaloneTypeScriptModule(root, 'src/systems/audio/game-audio-service.ts'),
     createGameAudioService: () => new Proxy({}, { get: () => () => {} }),
   },
   'src/app/game-controller-switcher-bridge.ts': { mountControllerShipSwitcher() {} },

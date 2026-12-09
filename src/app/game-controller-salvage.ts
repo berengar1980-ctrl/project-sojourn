@@ -328,14 +328,11 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
     );
   }
   const audioTime = performance.now() / 1000;
+  const hardpoints = options.ship.sprite.hardpoints;
   if (combat) {
-    updateCombatShipAudio(options.audio, options.ship.sprite.hardpoints, combat, audioTime);
+    updateCombatShipAudio(options.audio, hardpoints, combat, audioTime);
   } else {
-    options.audio.updatePlayerRcs(
-      options.ship.sprite.hardpoints,
-      service.getSnapshot().ship,
-      audioTime
-    );
+    options.audio.updatePlayerRcs(hardpoints, service.getSnapshot().ship, audioTime);
   }
   if (fieldCombat) {
     options.onCombatBystanders?.(
