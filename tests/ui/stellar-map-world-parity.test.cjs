@@ -123,6 +123,12 @@ function render(mode, yaw, tilt) {
     drawPlayerShip: noop,
   });
   renderer.drawFrame();
+  assertBodyParity(renderer, bodies, mode);
+  assertOverlayParity(mode, yaw, tilt);
+  return bodies;
+}
+
+function assertBodyParity(renderer, bodies, mode) {
   const visible = locations.filter((location) => {
     const center = camera.worldToScreen(location.position, width, height);
     const radius =
@@ -160,6 +166,9 @@ function render(mode, yaw, tilt) {
     assert.equal(hit.x, expected.x);
     assert.equal(hit.y, expected.y);
   }
+}
+
+function assertOverlayParity(mode, yaw, tilt) {
   const fog = calls.find((call) => call.type === 'fog');
   assert.equal(fog.regions, narrowsSector.regions);
   assert.equal(fog.bands.yellow, false);
@@ -175,7 +184,6 @@ function render(mode, yaw, tilt) {
   } else if (background) {
     assert.equal(background.view.orientation, undefined);
   }
-  return bodies;
 }
 
 const flat = render('physical', 0, 0);
