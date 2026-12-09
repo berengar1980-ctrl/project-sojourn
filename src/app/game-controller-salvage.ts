@@ -275,9 +275,6 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
   }
   tickSalvageTraffic(context, deltaSeconds, combat, duels);
   if (combat) {
-    options.audio.setEngineThrust(
-      combat.attacker.hullHp > 0 ? (combat.attacker.longitudinalThrust ?? 0) : 0
-    );
     service.syncCombatPose(
       combat.attacker.position,
       combat.attacker.headingRadians,
@@ -321,11 +318,6 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
         };
       }
     }
-    options.audio.updatePlayerRcs(
-      options.ship.sprite.hardpoints,
-      service.getSnapshot().ship,
-      performance.now() / 1000
-    );
     npcSalvage.tick(deltaSeconds);
     context.state.sectorEventResolved = completeSalvageSectorEvent(
       context.state.activeSectorEvent,
@@ -334,6 +326,11 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
       options.onSectorEventResolved
     );
   }
+  options.audio.updatePlayerRcs(
+    options.ship.sprite.hardpoints,
+    combat ? (combat.attacker.hullHp > 0 ? combat.attacker : {}) : service.getSnapshot().ship,
+    performance.now() / 1000
+  );
   if (fieldCombat) {
     options.onCombatBystanders?.(
       context.field,

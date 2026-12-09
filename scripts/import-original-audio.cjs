@@ -1,6 +1,7 @@
 'use strict';
 
 // Optional audio importer: use only sounds for which redistribution is permitted.
+// RCS replacement must be a seamless loop, not a pre-faded one-shot.
 const fs = require('node:fs');
 const path = require('node:path');
 

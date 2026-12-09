@@ -2908,3 +2908,12 @@ reproduzierbare Original-Loops gebündelt. Die Umgebung läuft durchgehend,
 der Ionenantrieb folgt dem tatsächlichen Vorwärtsschub bzw. der aktiven
 Sternkartenreise. Ausblenden bei Schubende und Pause; gemeinsamer bestehender
 Umgebungsregler. Keine Änderung der historischen Feature-IDs oder Spielmechanik.
+
+## Review-Log (2026-12-09): Cockpit-RCS
+
+Preset 19 aus Audio Lab V wird als Original-Klangrezept reproduziert und
+gebündelt. Die vorhandene RCS-Lautstärke steuert einen einzelnen gedämpften
+Loop statt überlappender Samples. Kleine Korrekturen bleiben leise oder stumm;
+schwache visuelle Düsenimpulse sind auf etwa einen pro Sekunde begrenzt.
+Starker Dauerschub bleibt hörbar, ohne die Flugphysik zu verändern.
+Keine Änderung der historischen Feature-IDs. Akustische Abnahme steht aus.
