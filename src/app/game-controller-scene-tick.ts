@@ -31,6 +31,11 @@ function shouldUpdate(
   return true;
 }
 
+function updateCombatEngineAudio(context: ControllerRuntimeContext): void {
+  const player = context.engagements.activePlayerCombat()?.getSnapshot().attacker;
+  context.audio.setEngineThrust(player && player.hullHp > 0 ? (player.longitudinalThrust ?? 0) : 0);
+}
+
 /** Presentation tick: the campaign engine never owns or mutates these scene services. */
 export function tickControllerScene(context: ControllerRuntimeContext, deltaSeconds: number): void {
   const { state } = context;
@@ -38,11 +43,13 @@ export function tickControllerScene(context: ControllerRuntimeContext, deltaSeco
     advanceCareerSalvageDrones(context, deltaSeconds, fieldWorldFor(context))
   );
   if (state.mode === 'combat') {
+    updateCombatEngineAudio(context);
     if (shouldUpdate(lastCombatUpdate, context, COMBAT_MAP_MIN_FRAME_MS))
       measurePerformance('scene.combat.update', () => state.combatPanel?.update());
     return;
   }
   if (state.mode === 'star-map') {
+    context.audio.setEngineThrust(context.navigation.getSnapshot().isTravelling ? 1 : 0);
     if (shouldUpdate(lastStarMapUpdate, context, STAR_MAP_MIN_FRAME_MS))
       measurePerformance('scene.star.update', () => {
         const model = measurePerformance('scene.star.model', () => controllerStarModel(context));
@@ -67,8 +74,12 @@ export function tickControllerScene(context: ControllerRuntimeContext, deltaSeco
     }
     return;
   }
-  if (state.mode !== 'local-space' || !state.localSpace) return;
+  if (state.mode !== 'local-space' || !state.localSpace) {
+    context.audio.setEngineThrust(0);
+    return;
+  }
   if (state.embeddedCombat === 'local-space') {
+    updateCombatEngineAudio(context);
     // Keep non-navigation local systems alive; the duel owns ship and asteroid motion.
     measurePerformance('scene.local.combat-environment', () =>
       state.localSpace!.tickCombatEnvironment(deltaSeconds)
@@ -104,6 +115,7 @@ export function tickControllerScene(context: ControllerRuntimeContext, deltaSeco
 /** Refresh only the visible scene while the simulation clock is stopped. */
 export function refreshPausedControllerScene(context: ControllerRuntimeContext): void {
   const { state } = context;
+  context.audio.setEngineThrust(0);
   if (state.mode === 'combat') {
     if (shouldUpdate(lastCombatUpdate, context, COMBAT_MAP_MIN_FRAME_MS))
       measurePerformance('scene.combat.update', () => state.combatPanel?.update());

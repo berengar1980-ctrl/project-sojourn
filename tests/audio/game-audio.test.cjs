@@ -8,6 +8,19 @@ const root = path.resolve(__dirname, '../..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 
 const audio = read('src/systems/audio/game-audio-service.ts');
+const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const { engineLoopLevel } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/audio/game-audio-service.ts'
+);
+assert.equal(engineLoopLevel(0, 0.5), 0);
+assert.equal(engineLoopLevel(-1, 0.5), 0);
+assert.equal(engineLoopLevel(1, 0), 0);
+assert.equal(engineLoopLevel(1, 0.5), 0.4);
+assert(engineLoopLevel(0.5, 0.5) < engineLoopLevel(1, 0.5));
+assert(audio.includes('state.longitudinalThrust ?? 0'));
+assert(audio.includes('engine.setThrust(0)'));
+assert(audio.includes('audio.loop = true'));
 const bursts = read('src/systems/ships/ship-maneuver-thrusters.ts');
 const visual = read('src/ui/ships/ship-maneuver-effects-renderer.ts');
 const controller = read('src/app/game-controller.ts');
