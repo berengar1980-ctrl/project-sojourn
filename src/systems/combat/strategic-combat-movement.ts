@@ -194,6 +194,22 @@ function chooseWeaponPosture(input: WeaponPostureInput): {
   return forward ? { heading: forward, strafe: travel } : { heading: travel };
 }
 
+function chooseNavigationPosture(
+  input: WeaponPostureInput,
+  targetSpeedFactor: number,
+  routeStrafeSpeedFactor: number | undefined
+) {
+  const posture = chooseWeaponPosture(input);
+  if (routeStrafeSpeedFactor === undefined || posture.strafe)
+    return { ...posture, targetSpeedFactor };
+  const heading = input.combatant.headingRadians;
+  return {
+    heading: { x: Math.cos(heading), y: Math.sin(heading) },
+    strafe: input.travel,
+    targetSpeedFactor: routeStrafeSpeedFactor,
+  };
+}
+
 function stopDestroyedCombatant(combatant: MutableCombatant): void {
   delete combatant.tractorLockSourceId;
   combatant.velocity.x = 0;
@@ -264,20 +280,22 @@ export function moveCombatant(
   direction = steering.direction;
   targetSpeedFactor = steering.targetSpeedFactor;
 
-  const posture = chooseWeaponPosture({
-    combatant,
-    enemy,
-    range,
-    desired,
-    toward,
-    travel: direction,
-    canAim: steering.canAim,
-    deliberateRam,
-  });
-  const routeStrafe = steering.routeStrafe && !posture.strafe;
-  const headingDirection = routeStrafe
-    ? { x: Math.cos(combatant.headingRadians), y: Math.sin(combatant.headingRadians) }
-    : posture.heading;
+  const posture = chooseNavigationPosture(
+    {
+      combatant,
+      enemy,
+      range,
+      desired,
+      toward,
+      travel: direction,
+      canAim: steering.canAim,
+      deliberateRam,
+    },
+    targetSpeedFactor,
+    steering.routeStrafeSpeedFactor
+  );
+  const headingDirection = posture.heading;
+  targetSpeedFactor = posture.targetSpeedFactor;
   // RCS corrects the escape velocity before the hull completes its turn.
   const headingError = flightAngleDelta(
     combatant.headingRadians,
@@ -302,7 +320,7 @@ export function moveCombatant(
     arena,
     headingDirection,
     targetSpeedFactor,
-    escapeStrafe || routeStrafe ? direction : posture.strafe,
+    escapeStrafe ? direction : posture.strafe,
     claimImpact
   );
 }
