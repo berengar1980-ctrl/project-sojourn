@@ -2603,3 +2603,7 @@ Corner speed limits and lateral-leg decisions are derived from existing
 route points, index, heading, velocity and hull performance on each tick.
 There is no new persisted field, route owner, save version or migration.
 The existing checkpoint retains physical pose and committed route progress.
+
+Selective offset and tactical detour speed decisions are recomputed from the
+existing physical actor, route points and ship performance. No new saved
+state, transient route owner or checkpoint migration is introduced.
