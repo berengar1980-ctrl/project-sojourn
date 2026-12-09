@@ -323,8 +323,10 @@ export function routeShouldStrafe(
   const target = route[index];
   const next = route[index + 1];
   if (!previous || !target || !next || !Number.isFinite(pose.headingRadians)) return false;
-  if (!routeCornerRequiresStop(route, index - 1) || !routeCornerRequiresStop(route, index))
-    return false;
+  // Tactical checkpoints retain the origin of the current leg, not the
+  // completed inbound leg. Its heading is represented by the real bow.
+  if (index > 1 && !routeCornerRequiresStop(route, index - 1)) return false;
+  if (!routeCornerRequiresStop(route, index)) return false;
   const leg = routeHeading(previous, target);
   const onward = routeHeading(target, next);
   const turnIn = headingDifference(pose.headingRadians, leg);
