@@ -20,7 +20,8 @@ export function mainEngineThrust(demand: {
   readonly longitudinalThrust?: number;
   readonly rcsOnly?: boolean;
 }): number {
-  return demand.rcsOnly ? 0 : Math.max(0, Math.min(1, demand.longitudinalThrust ?? 0));
+  const thrust = Math.max(0, Math.min(1, demand.longitudinalThrust ?? 0));
+  return demand.rcsOnly || thrust <= 0.01 ? 0 : thrust;
 }
 
 function torqueSign(thruster: ShipManeuverThruster, source: ShipHardpoints): number {

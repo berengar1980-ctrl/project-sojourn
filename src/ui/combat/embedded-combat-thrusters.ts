@@ -10,7 +10,7 @@ const engines = new ShipEngineEffectsRenderer();
 const maneuver = new ShipManeuverEffectsRenderer();
 
 /** Observational rendering only: no inferred thrust from ship velocity. */
-export function shipThrusterDemand(ship: Partial<ManeuveringShipControls> & { readonly rcsOnly?: boolean }) {
+export function shipThrusterDemand(ship: Partial<ManeuveringShipControls>) {
   const longitudinalThrust = ship.longitudinalThrust ?? 0;
   return {
     intensity: mainEngineThrust(ship),

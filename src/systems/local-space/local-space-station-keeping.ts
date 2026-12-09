@@ -203,7 +203,10 @@ export function updateIdleStationKeeping(
     angularPulse: 0,
     started: false,
   });
-  const phase = ((seed % 997) / 997) * Math.PI * 2;
+  // Start primarily sideways: standard hulls have lateral and reverse RCS,
+  // but do not necessarily have forward-facing thrust at the stern.
+  const side = seed % 2 === 0 ? 1 : -1;
+  const phase = state.targetHeading + side * (Math.PI / 2);
   state.disturbanceTimer -= deltaSeconds;
   if (!drift.started && state.disturbanceTimer <= 0) {
     drift.started = true;
@@ -300,10 +303,7 @@ function advanceIdleRotation(
 
   const previous = drift.angularVelocity;
   const maxChange = (rate * 2 * Math.min(dt, drift.angularPulse)) / IDLE_PULSE_SECONDS;
-  const change = Math.max(
-    -maxChange,
-    Math.min(maxChange, drift.targetAngularVelocity - previous)
-  );
+  const change = Math.max(-maxChange, Math.min(maxChange, drift.targetAngularVelocity - previous));
   drift.angularVelocity += change;
   drift.angularPulse = Math.max(0, drift.angularPulse - dt);
   turnShipTowardHeading(

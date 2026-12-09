@@ -331,7 +331,7 @@ export function createGameAudioService(): GameAudioService {
         angularThrust: state.angularThrust ?? 0,
         lateralThrust: state.lateralThrust ?? 0,
         longitudinalThrust: state.longitudinalThrust ?? 0,
-        ...('rcsOnly' in state && state.rcsOnly === true ? { rcsOnly: true } : {}),
+        ...(state.rcsOnly ? { rcsOnly: true } : {}),
       };
       const bursts = activeManeuverThrusterBursts(hardpoints, demand, timeSeconds);
       const intensity = Math.max(0, ...bursts.map((burst) => burst.intensity));
