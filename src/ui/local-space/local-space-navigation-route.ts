@@ -97,37 +97,13 @@ export function drawRoundedRoute(
   route: readonly { readonly x: number; readonly y: number }[],
   project: (point: { readonly x: number; readonly y: number }) => { x: number; y: number }
 ): void {
+  // Geometry is already rounded by the planner where it is safe.
+  // Never invent an extra shortcut or round a deliberate RCS stop.
+  if (!route.length) return;
   const first = project(route[0]!);
   context.moveTo(first.x, first.y);
-  if (route.length < 3) {
-    for (const point of route.slice(1)) {
-      const screen = project(point);
-      context.lineTo(screen.x, screen.y);
-    }
-    return;
+  for (const point of route.slice(1)) {
+    const screen = project(point);
+    context.lineTo(screen.x, screen.y);
   }
-
-  for (let index = 1; index < route.length - 1; index += 1) {
-    const previous = route[index - 1]!;
-    const corner = route[index]!;
-    const next = route[index + 1]!;
-    const incomingLength = Math.hypot(previous.x - corner.x, previous.y - corner.y);
-    const outgoingLength = Math.hypot(next.x - corner.x, next.y - corner.y);
-    const incomingRatio = Math.min(0.38, 34 / Math.max(1, incomingLength));
-    const outgoingRatio = Math.min(0.38, 34 / Math.max(1, outgoingLength));
-    const entry = project({
-      x: corner.x + (previous.x - corner.x) * incomingRatio,
-      y: corner.y + (previous.y - corner.y) * incomingRatio,
-    });
-    const control = project(corner);
-    const exit = project({
-      x: corner.x + (next.x - corner.x) * outgoingRatio,
-      y: corner.y + (next.y - corner.y) * outgoingRatio,
-    });
-    context.lineTo(entry.x, entry.y);
-    context.quadraticCurveTo(control.x, control.y, exit.x, exit.y);
-  }
-
-  const last = project(route[route.length - 1]!);
-  context.lineTo(last.x, last.y);
 }
