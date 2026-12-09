@@ -288,14 +288,20 @@ let movingFrames = 0;
 let pulseFrames = 0;
 let minAngle = 0;
 let maxAngle = 0;
+let maxXOffset = 0;
+let maxYOffset = 0;
+let maxDriftSpeed = 0;
 for (let frame = 0; frame < 18000; frame++) {
   updateIdleStationKeeping(freeState, freeIdle, freeHold, 1337, 0.05, freePerformance);
   assert(Math.hypot(freeIdle.position.x - freeHold.x, freeIdle.position.y - freeHold.y) <= 5.6);
-  assert(Math.abs(freeIdle.headingRadians) <= (15 * Math.PI) / 180 + 1e-6);
-  assert(Math.hypot(freeIdle.velocity.x, freeIdle.velocity.y) <= 0.24 + 1e-6);
-  assert(Math.abs(freeIdle.angularThrust) <= 0.04 + 1e-6);
-  assert(Math.abs(freeIdle.lateralThrust) <= 0.04 + 1e-6);
-  assert(Math.abs(freeIdle.longitudinalThrust) <= 0.04 + 1e-6);
+  assert(Math.abs(freeIdle.headingRadians) <= (30 * Math.PI) / 180 + 1e-6);
+  assert(Math.hypot(freeIdle.velocity.x, freeIdle.velocity.y) <= 0.48 + 1e-6);
+  assert(Math.abs(freeIdle.angularThrust) <= 0.08 + 1e-6);
+  assert(Math.abs(freeIdle.lateralThrust) <= 0.08 + 1e-6);
+  assert(Math.abs(freeIdle.longitudinalThrust) <= 0.08 + 1e-6);
+  maxXOffset = Math.max(maxXOffset, Math.abs(freeIdle.position.x - freeHold.x));
+  maxYOffset = Math.max(maxYOffset, Math.abs(freeIdle.position.y - freeHold.y));
+  maxDriftSpeed = Math.max(maxDriftSpeed, Math.hypot(freeIdle.velocity.x, freeIdle.velocity.y));
   assert.equal(shipThrusterDemand(freeIdle).intensity, 0, 'idle never fires the main engine');
   if (Math.hypot(freeIdle.velocity.x, freeIdle.velocity.y) > 0.01) movingFrames++;
   if (
@@ -310,7 +316,9 @@ for (let frame = 0; frame < 18000; frame++) {
 }
 assert(movingFrames > 17000, 'idle motion does not stop between correction impulses');
 assert(pulseFrames < 500, 'idle corrections are rare, short impulses');
-assert(minAngle < -0.15 && maxAngle > 0.15, 'idle heading drifts in both directions');
+assert(minAngle < -0.3 && maxAngle > 0.3, 'idle heading drifts more visibly in both directions');
+assert(maxXOffset > 1 && maxYOffset > 1, 'idle drift moves along both world axes');
+assert(maxDriftSpeed >= 0.13, 'idle drift uses the increased speed');
 applyShipVelocityCommand(freeIdle, {
   direction: { x: 1, y: 0 },
   targetSpeed: 100,

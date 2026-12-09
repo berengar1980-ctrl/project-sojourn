@@ -28,7 +28,7 @@ interface IdleDriftState {
 }
 
 const IDLE_PULSE_SECONDS = 0.12;
-const IDLE_THRUST_FRACTION = 0.04;
+const IDLE_THRUST_FRACTION = 0.08;
 
 /**
  * Use the shared inertial flight response to hold a physical ship at a moving
@@ -175,7 +175,7 @@ export function updateIdleStationKeeping(
   // A full reversal fits inside one weak valve pulse. Heavier, lower-
   // acceleration hulls consequently drift more slowly.
   const driftSpeed = Math.min(
-    lengthMeters * 0.003,
+    lengthMeters * 0.006,
     acceleration * IDLE_THRUST_FRACTION * IDLE_PULSE_SECONDS * 0.5
   );
   const offsetX = ship.position.x - hold.x;
@@ -202,10 +202,10 @@ export function updateIdleStationKeeping(
     angularPulse: 0,
     started: false,
   });
-  // Start primarily sideways: standard hulls have lateral and reverse RCS,
-  // but do not necessarily have forward-facing thrust at the stern.
+  // Begin diagonally backwards and sideways instead of following a single
+  // lateral axis. The first impulse can use the bow and lateral RCS.
   const side = seed % 2 === 0 ? 1 : -1;
-  const phase = state.targetHeading + side * (Math.PI / 2);
+  const phase = state.targetHeading + side * ((2 * Math.PI) / 3);
   state.disturbanceTimer -= deltaSeconds;
   if (!drift.started && state.disturbanceTimer <= 0) {
     drift.started = true;
@@ -243,10 +243,15 @@ function scheduleIdleTranslation(
   if (drift.started && drift.translationPulse <= 0) {
     const outward = offsetX * ship.velocity.x + offsetY * ship.velocity.y;
     if (distance >= radius * 0.85 && (outward >= 0 || speed < driftSpeed * 0.1)) {
+      // Aim into the circle on a slightly different diagonal each time.
+      // This remains a real velocity impulse, not a position animation.
+      const inward = Math.atan2(-offsetY, -offsetX);
+      const angle = inward + (Math.PI / 9) * (state.disturbanceIndex % 2 === 0 ? 1 : -1);
       drift.targetVelocity = {
-        x: (-offsetX / Math.max(distance, 0.001)) * driftSpeed,
-        y: (-offsetY / Math.max(distance, 0.001)) * driftSpeed,
+        x: Math.cos(angle) * driftSpeed,
+        y: Math.sin(angle) * driftSpeed,
       };
+      state.disturbanceIndex += 1;
       drift.translationPulse = IDLE_PULSE_SECONDS;
     } else if (speed < driftSpeed * 0.1) {
       // A boundary or small external disturbance may leave the hull stopped.
@@ -291,7 +296,7 @@ function advanceIdleTranslation(
 }
 
 function idleAngularRate(seed: number): number {
-  const rate = (0.12 + ((Math.abs(seed) % 97) / 96) * 0.12) * (Math.PI / 180);
+  const rate = (0.24 + ((Math.abs(seed) % 97) / 96) * 0.24) * (Math.PI / 180);
   return seed % 2 === 0 ? rate : -rate;
 }
 
@@ -304,7 +309,7 @@ function advanceIdleRotation(
   performance?: ShipFlightPerformance
 ): void {
   const rate = Math.abs(idleAngularRate(seed));
-  const limit = (10 + (Math.abs(seed) % 6)) * (Math.PI / 180);
+  const limit = (20 + (Math.abs(seed) % 6) * 2) * (Math.PI / 180);
   const angle = flightAngleDelta(state.targetHeading, ship.headingRadians);
   if (
     drift.started &&

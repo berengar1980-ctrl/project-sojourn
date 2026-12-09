@@ -3007,3 +3007,12 @@ Der erste vollständige Testlauf bestand 452 von 456 Tests; die vier
 gemeldeten Fehler werden mit diesem Review und den zugehörigen
 Test- und Architekturkorrekturen adressiert. Die erneute vollständige
 CI- und visuelle beziehungsweise akustische Abnahme steht aus.
+
+Nachabstimmung desselben PR: Die Drehdüsen haben auch in ihren
+Impulspausen Vorrang vor seitlichen Korrektursignalen. Die
+Düsenauswahl und der zugehörige Sound bleiben gemeinsame
+Präsentation; normale Flug- und Kampfbefehle bleiben unverändert.
+Leerlaufdrehung und Driftgeschwindigkeit werden verdoppelt, der
+Positionsradius bleibt bei sieben Prozent der Rumpflänge.
+Die Korrekturimpulse lenken die freie Drift auf wechselnde
+Diagonalen. Keine Statusänderung der historischen Feature-IDs.

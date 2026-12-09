@@ -2591,3 +2591,8 @@ Aktiver Flug, Kampf-KI und präzise Arbeitspositionierung behalten ihre
 bisherigen Bewegungsbefehle. Die erweiterten gemeinsamen Flug- und
 RCS-Regressionen prüfen begrenzte Drift, Rückkehr zur normalen
 Schubanzeige und die gemeinsame Effektauswahl.
+
+Die Nachabstimmung der Leerlaufgeschwindigkeit, Winkelgrenzen,
+Düsenpriorisierung und Impulsrichtung ändert nur die flüchtige
+Leerlaufregelung beziehungsweise Effektauswahl. Weiterhin keine
+zusätzlichen Save-Felder oder Migration.

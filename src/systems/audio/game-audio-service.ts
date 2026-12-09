@@ -1,6 +1,7 @@
 import type { ShipHardpoints } from '../../core/ship-types';
 import {
   activeManeuverThrusterBursts,
+  hasRotationDemand,
   mainEngineThrust,
   type ManeuverDemand,
 } from '../ships/ship-maneuver-thrusters';
@@ -336,6 +337,7 @@ export function createGameAudioService(): GameAudioService {
       const bursts = activeManeuverThrusterBursts(hardpoints, demand, timeSeconds);
       const intensity = Math.max(0, ...bursts.map((burst) => burst.intensity));
       const sustained =
+        hasRotationDemand(demand) ||
         Math.abs(demand.lateralThrust) > 0.08 ||
         demand.longitudinalThrust < -0.08 ||
         (!hardpoints.engines.length && demand.longitudinalThrust > 0.08);

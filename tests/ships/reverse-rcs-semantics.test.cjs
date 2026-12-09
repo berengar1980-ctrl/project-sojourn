@@ -122,3 +122,20 @@ assert.deepEqual(ids({ angularThrust: 0.04, rcsOnly: true }, 0.4), [
   'rcs-bow-upper',
   'rcs-stern-lower',
 ]);
+
+// During a normal turn, simultaneous lateral corrections cannot recruit a
+// same-side pair, even while the diagonal pair is in its coast phase.
+for (const lateralThrust of [-1, -0.4, 0.4, 1]) {
+  const leftTurn = { angularThrust: -1, turnRateRadiansPerSecond: -0.5, lateralThrust };
+  const rightTurn = { angularThrust: 1, turnRateRadiansPerSecond: 0.5, lateralThrust };
+  assert.deepEqual(ids(leftTurn, 0), ['rcs-bow-lower', 'rcs-stern-upper']);
+  assert.deepEqual(ids(rightTurn, 0), ['rcs-bow-upper', 'rcs-stern-lower']);
+  assert.deepEqual(ids(leftTurn, 0.4), []);
+  assert.deepEqual(ids(rightTurn, 0.4), []);
+}
+assert.deepEqual(ids({ angularThrust: 0, turnRateRadiansPerSecond: 0.2, lateralThrust: 1 }, 0), []);
+assert.deepEqual(
+  ids({ turnRateRadiansPerSecond: 0.2, lateralThrust: 0.04, rcsOnly: true }, 0.4),
+  ['rcs-bow-upper', 'rcs-stern-upper'],
+  'idle rotation without angular thrust does not suppress a real translation impulse'
+);
