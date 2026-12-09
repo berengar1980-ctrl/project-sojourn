@@ -30,7 +30,6 @@ interface IdleDriftState {
 const IDLE_PULSE_SECONDS = 0.12;
 const IDLE_THRUST_FRACTION = 0.04;
 
-
 /**
  * Use the shared inertial flight response to hold a physical ship at a moving
  * work point. The caller chooses a context-appropriate speed cap and thrust.

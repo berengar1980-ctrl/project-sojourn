@@ -4,10 +4,7 @@ import type { LocalShipState } from '../../core/local-space-types';
 import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { SalvageField, SalvageLocalPhase } from '../../core/salvage-types';
 import type { ShipHardpoints } from '../../core/ship-types';
-import {
-  shipFlightBounds,
-  type ShipFlightPerformance,
-} from '../../core/ship-flight-physics';
+import { shipFlightBounds, type ShipFlightPerformance } from '../../core/ship-flight-physics';
 import type { WorldPoint } from '../../core/world-types';
 import type { EconomyResourceId } from '../../core/economy-types';
 import type { LocalSpaceShipSystems } from '../local-space/local-space-ship-systems';
