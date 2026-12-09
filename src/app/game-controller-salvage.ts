@@ -318,11 +318,6 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
         };
       }
     }
-    options.audio.updatePlayerRcs(
-      options.ship.sprite.hardpoints,
-      service.getSnapshot().ship,
-      performance.now() / 1000
-    );
     npcSalvage.tick(deltaSeconds);
     context.state.sectorEventResolved = completeSalvageSectorEvent(
       context.state.activeSectorEvent,
@@ -331,6 +326,11 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
       options.onSectorEventResolved
     );
   }
+  options.audio.updatePlayerRcs(
+    options.ship.sprite.hardpoints,
+    combat ? (combat.attacker.hullHp > 0 ? combat.attacker : {}) : service.getSnapshot().ship,
+    performance.now() / 1000
+  );
   if (fieldCombat) {
     options.onCombatBystanders?.(
       context.field,

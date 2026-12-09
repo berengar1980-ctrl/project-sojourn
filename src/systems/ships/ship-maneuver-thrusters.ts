@@ -43,10 +43,8 @@ function demandForThruster(
     return 0;
   }
 
-  const turnCommand =
-    Math.abs(demand.angularThrust) > 0.02
-      ? demand.angularThrust
-      : demand.turnRateRadiansPerSecond / 1.15;
+  // Rotation alone is not thrust: use the actual delivered steering command.
+  const turnCommand = demand.angularThrust;
   const turnSign = Math.sign(turnCommand);
   const lateralSign = Math.sign(demand.lateralThrust);
   let intensity = 0;
@@ -74,10 +72,11 @@ function hashId(id: string): number {
 function shouldBurst(id: string, intensity: number, timeSeconds: number): boolean {
   if (intensity >= 0.72) return true;
 
-  const phase = hashId(id) % 17;
-  const pulse = Math.sin(timeSeconds * (13 + intensity * 8) + phase);
-  if (intensity < 0.32) return pulse > 0.72;
-  return pulse > 0.15;
+  const phase = (hashId(id) % 17) / 17;
+  const frequency = intensity < 0.32 ? 1 : 1.6;
+  const cycle = timeSeconds * frequency + phase;
+  const duty = intensity < 0.32 ? 0.18 : 0.45;
+  return cycle - Math.floor(cycle) < duty;
 }
 
 export function activeManeuverThrusterBursts(
@@ -87,7 +86,7 @@ export function activeManeuverThrusterBursts(
 ): readonly ManeuverThrusterBurst[] {
   return source.maneuverThrusters.flatMap((thruster) => {
     const intensity = demandForThruster(thruster, source, demand);
-    if (intensity <= 0.03 || !shouldBurst(thruster.id, intensity, timeSeconds)) return [];
+    if (intensity <= 0.08 || !shouldBurst(thruster.id, intensity, timeSeconds)) return [];
     return [{ id: thruster.id, intensity }];
   });
 }

@@ -2497,6 +2497,18 @@ Arbeitsgebietsbewertung und Audit-Telemetrie benötigen keine Save-Felder.
 Regressionen prüfen Teilentnahme, Sofortzahlung, Herkunftsbonus,
 Frachtverlust und Wiederherstellung älterer Checkpoints.
 
+### Schiffsumgebung und Antriebsloop
+
+Panoramafenster und Ionenantrieb sind reine Audio-Präsentation im bestehenden
+GameAudioService. Der vorhandene Umgebungsregler steuert beide Loops.
+Schubzustand und Reisephase werden nur gelesen; keine neuen Save-Felder.
+
+### Cockpit-RCS
+
+Die Cockpit-Schleife und die zeitliche Drosselung schwacher Düsenimpulse sind
+reine Präsentation. Der vorhandene RCS-Regler bleibt unverändert gespeichert.
+Düsenaktivierung liest tatsächliche Steuerwerte; keine neuen Save-Felder.
+
 ### Experimentelle 3D-Sternkarte (PR #454)
 
 Kartenmodus, Kameraorientierung, Zoom, Fokus, GPU-Ressourcen und

@@ -1,21 +1,19 @@
-import type { LocalShipState } from '../../core/local-space-types';
 import type { ShipHardpoints } from '../../core/ship-types';
 import {
   activeManeuverThrusterBursts,
-  longitudinalManeuverDemand,
   type ManeuverDemand,
 } from '../ships/ship-maneuver-thrusters';
 
-// Optional files can be installed later without rebuilding the audio system.
-// Missing or invalid assets leave the respective channel silent.
+// Bundled ambience and drive loops; missing or invalid assets remain silent.
 const AMBIENCE_URL = '/audio/deep-space.ogg';
+const ENGINE_URL = '/audio/ion-drive.ogg';
 const RCS_BURST_URL = '/audio/spacecraft-rcs-thruster-burst.ogg';
 
 const DEFAULT_AMBIENCE_VOLUME = 0.22;
 const DEFAULT_RCS_VOLUME = 0.46;
 const AUDIO_SETTINGS_STORAGE_KEY = 'sojourn.audio-settings.v1';
-const RCS_POOL_SIZE = 4;
-const RCS_RETRIGGER_SECONDS = 0.12;
+const RCS_WEAK_INTERVAL_SECONDS = 0.9;
+const RCS_MIN_BURST_SECONDS = 0.16;
 
 export interface GameAudioSettings {
   readonly ambienceVolume: number;
@@ -28,12 +26,10 @@ export interface GameAudioService {
   setRcsVolume(volume: number): void;
   updatePlayerRcs(
     hardpoints: ShipHardpoints,
-    state: Pick<
-      LocalShipState,
-      'speed' | 'turnRateRadiansPerSecond' | 'angularThrust' | 'lateralThrust'
-    >,
+    state: Partial<ManeuverDemand>,
     timeSeconds: number
   ): void;
+  setEngineThrust(thrust: number): void;
   clearPlayerRcs(): void;
   destroy(): void;
 }
@@ -115,17 +111,138 @@ function tryPlayAmbience(ambience: HTMLAudioElement, enabled: boolean): void {
   });
 }
 
+/** The same actual forward thrust that drives the exhaust controls the audio layer. */
+export function engineLoopLevel(thrust: number, volume: number): number {
+  const active = Number.isFinite(thrust) ? clampVolume(thrust) : 0;
+  return active > 0.01 ? clampVolume(volume) * (0.45 + active * 0.55) * 0.8 : 0;
+}
+
+/** Quiet cabin-level output, including when a previously saved RCS slider is at 100%. */
+export function rcsLoopLevel(thrust: number, volume: number): number {
+  const active = Number.isFinite(thrust) ? clampVolume(thrust) : 0;
+  return clampVolume(volume) * Math.sqrt(active) * 0.25;
+}
+
+/** One audible cabin layer for all jets; do not stack weak, staggered valve pulses. */
+export function createRcsPlaybackGate() {
+  let holdUntil = -Infinity;
+  let nextWeakAt = -Infinity;
+  let heldIntensity = 0;
+  return {
+    update(intensity: number, now: number): number {
+      if (intensity >= 0.45 || (intensity >= 0.12 && now >= nextWeakAt)) {
+        heldIntensity = intensity;
+        holdUntil = now + RCS_MIN_BURST_SECONDS;
+        nextWeakAt = now + RCS_WEAK_INTERVAL_SECONDS;
+      }
+      return now < holdUntil ? heldIntensity : 0;
+    },
+    reset(): void {
+      holdUntil = -Infinity;
+      nextWeakAt = -Infinity;
+      heldIntensity = 0;
+    },
+  };
+}
+
+function createThrustLoop(
+  url: string,
+  initialVolume: number,
+  level: (thrust: number, volume: number) => number,
+  attackSeconds: number,
+  releaseSeconds: number
+) {
+  const audio = createAudio('', 0);
+  audio.loop = true;
+  let volume = initialVolume;
+  let thrust = 0;
+  let unlocked = false;
+  let destroyed = false;
+  let frame = 0;
+  let objectUrl: string | null = null;
+  let pending = false;
+  let lastTime = 0;
+
+  const step = (now: number): void => {
+    frame = 0;
+    const target = level(thrust, volume);
+    const dt = lastTime ? Math.min(0.1, (now - lastTime) / 1000) : 1 / 60;
+    lastTime = now;
+    const tau = target > audio.volume ? attackSeconds : releaseSeconds;
+    const next = audio.volume + (target - audio.volume) * (1 - Math.exp(-dt / tau));
+    audio.volume = Math.abs(next - target) < 0.001 ? target : clampVolume(next);
+    if (audio.volume !== target) frame = requestAnimationFrame(step);
+    else if (target === 0) audio.pause();
+  };
+
+  const update = (): void => {
+    if (destroyed || !unlocked || !objectUrl) return;
+    if (level(thrust, volume) > 0 && audio.paused && !pending) {
+      pending = true;
+      void audio
+        .play()
+        .catch(() => {})
+        .finally(() => {
+          pending = false;
+          if (destroyed || (level(thrust, volume) === 0 && audio.volume === 0)) audio.pause();
+        });
+    }
+    if (!frame) {
+      lastTime = 0;
+      frame = requestAnimationFrame(step);
+    }
+  };
+
+  attachOptionalAudio(
+    url,
+    (loadedUrl) => {
+      objectUrl = loadedUrl;
+      audio.src = loadedUrl;
+      update();
+    },
+    () => destroyed
+  );
+
+  return {
+    unlock() {
+      unlocked = true;
+      update();
+    },
+    setVolume(next: number) {
+      volume = next;
+      update();
+    },
+    setThrust(next: number) {
+      if (thrust === next) return;
+      thrust = next;
+      update();
+    },
+    destroy() {
+      destroyed = true;
+      if (frame) cancelAnimationFrame(frame);
+      audio.pause();
+      audio.removeAttribute('src');
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    },
+  };
+}
+
+function releaseAudio(elements: readonly HTMLAudioElement[], objectUrl: string | null): void {
+  for (const audio of elements) {
+    audio.pause();
+    audio.removeAttribute('src');
+  }
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+}
+
 export function createGameAudioService(): GameAudioService {
   let settings = loadStoredSettings();
   const ambience = createAudio('', settings.ambienceVolume);
   ambience.loop = true;
-
-  const rcsPool = Array.from({ length: RCS_POOL_SIZE }, () => createAudio('', settings.rcsVolume));
+  const engine = createThrustLoop(ENGINE_URL, settings.ambienceVolume, engineLoopLevel, 0.12, 0.12);
+  const rcs = createThrustLoop(RCS_BURST_URL, settings.rcsVolume, rcsLoopLevel, 0.025, 0.055);
+  const rcsGate = createRcsPlaybackGate();
   let ambienceObjectUrl: string | null = null;
-  let rcsObjectUrl: string | null = null;
-  let rcsPoolIndex = 0;
-  let activeThrusters = new Set<string>();
-  let lastRcsPlaySeconds = Number.NEGATIVE_INFINITY;
   let unlocked = false;
   let destroyed = false;
 
@@ -140,35 +257,13 @@ export function createGameAudioService(): GameAudioService {
     },
     () => destroyed
   );
-  attachOptionalAudio(
-    RCS_BURST_URL,
-    (url) => {
-      rcsObjectUrl = url;
-      for (const audio of rcsPool) audio.src = url;
-    },
-    () => destroyed
-  );
 
   const unlock = (): void => {
     if (destroyed) return;
     unlocked = true;
     playAmbience();
-  };
-
-  const playRcsBurst = (intensity: number, timeSeconds: number): void => {
-    if (!unlocked || !rcsObjectUrl || timeSeconds - lastRcsPlaySeconds < RCS_RETRIGGER_SECONDS) {
-      return;
-    }
-    lastRcsPlaySeconds = timeSeconds;
-
-    const audio = rcsPool[rcsPoolIndex]!;
-    rcsPoolIndex = (rcsPoolIndex + 1) % rcsPool.length;
-    audio.pause();
-    audio.currentTime = 0;
-    audio.volume = Math.min(1, settings.rcsVolume * (0.7 + intensity * 0.3));
-    void audio.play().catch(() => {
-      // A future user gesture will unlock playback if the browser blocked this attempt.
-    });
+    engine.unlock();
+    rcs.unlock();
   };
 
   window.addEventListener('pointerdown', unlock, { passive: true });
@@ -182,34 +277,38 @@ export function createGameAudioService(): GameAudioService {
     setAmbienceVolume(volume) {
       settings = { ...settings, ambienceVolume: clampVolume(volume) };
       ambience.volume = settings.ambienceVolume;
+      engine.setVolume(settings.ambienceVolume);
       storeSettings(settings);
     },
 
     setRcsVolume(volume) {
       settings = { ...settings, rcsVolume: clampVolume(volume) };
-      for (const audio of rcsPool) audio.volume = settings.rcsVolume;
+      rcs.setVolume(settings.rcsVolume);
       storeSettings(settings);
     },
 
     updatePlayerRcs(hardpoints, state, timeSeconds) {
       playAmbience();
+      engine.setThrust(hardpoints.engines.length ? (state.longitudinalThrust ?? 0) : 0);
       const demand: ManeuverDemand = {
-        turnRateRadiansPerSecond: state.turnRateRadiansPerSecond,
-        angularThrust: state.angularThrust,
-        lateralThrust: state.lateralThrust,
-        longitudinalThrust: longitudinalManeuverDemand(state.speed),
+        turnRateRadiansPerSecond: state.turnRateRadiansPerSecond ?? 0,
+        angularThrust: state.angularThrust ?? 0,
+        lateralThrust: state.lateralThrust ?? 0,
+        longitudinalThrust: state.longitudinalThrust ?? 0,
       };
       const bursts = activeManeuverThrusterBursts(hardpoints, demand, timeSeconds);
-      const next = new Set(bursts.map((burst) => burst.id));
-      const started = bursts.filter((burst) => !activeThrusters.has(burst.id));
-      if (started.length > 0) {
-        playRcsBurst(Math.max(...started.map((burst) => burst.intensity)), timeSeconds);
-      }
-      activeThrusters = next;
+      const intensity = Math.max(0, ...bursts.map((burst) => burst.intensity));
+      rcs.setThrust(rcsGate.update(intensity, timeSeconds));
+    },
+
+    setEngineThrust(thrust) {
+      engine.setThrust(thrust);
     },
 
     clearPlayerRcs() {
-      activeThrusters = new Set();
+      engine.setThrust(0);
+      rcsGate.reset();
+      rcs.setThrust(0);
       playAmbience();
     },
 
@@ -217,15 +316,10 @@ export function createGameAudioService(): GameAudioService {
       destroyed = true;
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
-      ambience.pause();
-      ambience.removeAttribute('src');
-      if (ambienceObjectUrl) URL.revokeObjectURL(ambienceObjectUrl);
-      for (const audio of rcsPool) {
-        audio.pause();
-        audio.removeAttribute('src');
-      }
-      if (rcsObjectUrl) URL.revokeObjectURL(rcsObjectUrl);
-      activeThrusters.clear();
+      engine.destroy();
+      releaseAudio([ambience], ambienceObjectUrl);
+      rcs.destroy();
+      rcsGate.reset();
     },
   };
 }
