@@ -2596,3 +2596,10 @@ Die Nachabstimmung der Leerlaufgeschwindigkeit, Winkelgrenzen,
 Düsenpriorisierung und Impulsrichtung ändert nur die flüchtige
 Leerlaufregelung beziehungsweise Effektauswahl. Weiterhin keine
 zusätzlichen Save-Felder oder Migration.
+
+### Inertial route following (09.12.2026)
+
+Corner speed limits and lateral-leg decisions are derived from existing
+route points, index, heading, velocity and hull performance on each tick.
+There is no new persisted field, route owner, save version or migration.
+The existing checkpoint retains physical pose and committed route progress.
