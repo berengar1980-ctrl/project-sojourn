@@ -211,3 +211,139 @@ export function routePhysicalSpeed(pose: {
 }): number {
   return pose.velocity ? Math.hypot(pose.velocity.x, pose.velocity.y) : Math.abs(pose.speed);
 }
+
+/** A discontinuous corner needs a low crossing speed; rounded samples do not. */
+export const ROUTE_STOP_CORNER_ANGLE = 1.05;
+export const ROUTE_ACCELERATION_MARGIN = 0.4;
+
+function routeHeading(from: WorldPoint, to: WorldPoint): number {
+  return Math.atan2(to.y - from.y, to.x - from.x);
+}
+
+function headingDifference(a: number, b: number): number {
+  return Math.acos(Math.max(-1, Math.min(1, Math.cos(b - a))));
+}
+
+export function routeCornerAngle(route: readonly WorldPoint[], index: number): number {
+  const previous = route[index - 1];
+  const corner = route[index];
+  const next = route[index + 1];
+  if (!previous || !corner || !next) return 0;
+  if (distance(previous, corner) < 0.01 || distance(corner, next) < 0.01) return 0;
+  return headingDifference(routeHeading(previous, corner), routeHeading(corner, next));
+}
+
+export function routeCornerRequiresStop(route: readonly WorldPoint[], index: number): boolean {
+  return routeCornerAngle(route, index) >= ROUTE_STOP_CORNER_ANGLE;
+}
+
+function cornerSpeedLimit(
+  route: readonly WorldPoint[],
+  index: number,
+  acceleration: number,
+  turnRate: number,
+  minimumCornerSpeed: number
+): number {
+  const angle = routeCornerAngle(route, index);
+  if (angle >= ROUTE_STOP_CORNER_ANGLE) return minimumCornerSpeed;
+  if (angle < 0.025) return Infinity;
+  const corner = route[index]!;
+  const length = Math.min(distance(route[index - 1]!, corner), distance(corner, route[index + 1]!));
+  const radius = length / (2 * Math.sin(angle / 2));
+  return Math.min(Math.sqrt(acceleration * radius), turnRate * radius) * 0.75;
+}
+
+export interface RouteSpeedProfile {
+  readonly cruiseSpeed: number;
+  readonly acceleration: number;
+  readonly turnRate: number;
+  readonly brakeAtEnd: boolean;
+  /** Tactical fly-through can retain a small speed instead of stopping in enemy fire. */
+  readonly minimumCornerSpeed?: number;
+}
+
+/** One distance-based speed envelope for civilian and tactical detours. */
+export function routePlannedSpeed(
+  position: WorldPoint,
+  route: readonly WorldPoint[],
+  index: number,
+  profile: RouteSpeedProfile
+): number {
+  const acceleration = Math.max(0.01, profile.acceleration * ROUTE_ACCELERATION_MARGIN);
+  const cruise = profile.cruiseSpeed;
+  let range = distance(position, route[index]!);
+  let speed = cruise;
+  for (let cursor = index; cursor < route.length; cursor += 1) {
+    const final = cursor === route.length - 1;
+    const cornerSpeed =
+      final && profile.brakeAtEnd
+        ? 0
+        : cornerSpeedLimit(
+            route,
+            cursor,
+            acceleration,
+            profile.turnRate,
+            profile.minimumCornerSpeed ?? 0
+          );
+    speed = Math.min(speed, Math.sqrt(cornerSpeed ** 2 + 2 * acceleration * range));
+    if (range > cruise ** 2 / (2 * acceleration)) break;
+    if (!final) range += distance(route[cursor]!, route[cursor + 1]!);
+  }
+  return speed;
+}
+
+export function routeLateralSpeed(cruiseSpeed: number): number {
+  return Math.min(32, cruiseSpeed * 0.32);
+}
+
+function restToRestSeconds(length: number, speed: number, acceleration: number): number {
+  const cap = Math.max(0.01, speed);
+  const a = Math.max(0.01, acceleration);
+  const rampDistance = cap ** 2 / a;
+  return length <= rampDistance
+    ? 2 * Math.sqrt(length / a)
+    : (2 * cap) / a + (length - rampDistance) / cap;
+}
+
+interface LateralRoutePose {
+  readonly headingRadians: number;
+  readonly velocity: WorldPoint;
+}
+
+/** Keep the bow only for a compact offset that restores the original course.
+ * Compare full-leg travel and two yaw costs, not the shrinking remaining range.
+ */
+export function routeShouldStrafe(
+  pose: LateralRoutePose,
+  route: readonly WorldPoint[],
+  index: number,
+  profile: RouteSpeedProfile
+): boolean {
+  const previous = route[index - 1];
+  const target = route[index];
+  const next = route[index + 1];
+  if (!previous || !target || !next || !Number.isFinite(pose.headingRadians)) return false;
+  if (!routeCornerRequiresStop(route, index - 1) || !routeCornerRequiresStop(route, index))
+    return false;
+  const leg = routeHeading(previous, target);
+  const onward = routeHeading(target, next);
+  const turnIn = headingDifference(pose.headingRadians, leg);
+  const turnOut = headingDifference(leg, onward);
+  if (Math.abs(turnIn - Math.PI / 2) > 0.25) return false;
+  if (headingDifference(pose.headingRadians, onward) > 0.3) return false;
+  const forwardVelocity =
+    Math.cos(pose.headingRadians) * pose.velocity.x +
+    Math.sin(pose.headingRadians) * pose.velocity.y;
+  if (Math.abs(forwardVelocity) > 3) return false;
+  const length = distance(previous, target);
+  const lateral = restToRestSeconds(
+    length,
+    routeLateralSpeed(profile.cruiseSpeed),
+    profile.acceleration * ROUTE_ACCELERATION_MARGIN
+  );
+  const forward =
+    restToRestSeconds(length, profile.cruiseSpeed, profile.acceleration) +
+    (turnIn + turnOut) / Math.max(0.01, profile.turnRate);
+  // A small margin avoids selecting a slow offset on near-ties.
+  return lateral < forward * 0.85;
+}
