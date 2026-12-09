@@ -281,13 +281,7 @@ function duelSetups(
   );
 }
 
-export function createDuelLobby(
-  root: HTMLElement,
-  onBack: () => void,
-  onCombatActiveChange: (active: boolean) => void = () => {}
-): { destroy(): void } {
-  const ships = getPlayerShipDefinitions();
-  const drafts = createDefaultDuelDrafts([crewDefinitions[0]!.id, crewDefinitions[1]!.id]);
+function createDuelLobbyShell(onBack: () => void) {
   const { mapLabel, mapSelect } = createDuelMapSelector();
   const shell = document.createElement('section');
   shell.className = 'harrow-duel';
@@ -307,6 +301,17 @@ export function createDuelLobby(
   fight.textContent = 'Duell starten';
   actions.append(back, fight);
   shell.append(title, description, mapLabel, actions, cards);
+  return { shell, cards, fight, mapSelect };
+}
+
+export function createDuelLobby(
+  root: HTMLElement,
+  onBack: () => void,
+  onCombatActiveChange: (active: boolean) => void = () => {}
+): { destroy(): void } {
+  const ships = getPlayerShipDefinitions();
+  const drafts = createDefaultDuelDrafts([crewDefinitions[0]!.id, crewDefinitions[1]!.id]);
+  const { shell, cards, fight, mapSelect } = createDuelLobbyShell(onBack);
   root.replaceChildren(shell);
   let simulationPaused = false;
   const onPauseChange = (event: Event): void => {
