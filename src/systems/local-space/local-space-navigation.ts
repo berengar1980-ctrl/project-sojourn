@@ -313,6 +313,14 @@ function roundRoute(route: readonly WorldPoint[]): readonly WorldPoint[] {
     const previous = route[index - 1]!;
     const corner = route[index]!;
     const next = route[index + 1]!;
+    // Preserve tight corners as explicit stop/translation points.
+    const incoming = Math.atan2(corner.y - previous.y, corner.x - previous.x);
+    const outgoing = Math.atan2(next.y - corner.y, next.x - corner.x);
+    const change = Math.acos(Math.cos(outgoing - incoming));
+    if (change >= 0.75) {
+      result.push(corner);
+      continue;
+    }
     const incomingRatio = Math.min(0.42, CORNER_RADIUS / Math.max(1, distance(previous, corner)));
     const outgoingRatio = Math.min(0.42, CORNER_RADIUS / Math.max(1, distance(corner, next)));
     const entry = interpolate(corner, previous, incomingRatio);
