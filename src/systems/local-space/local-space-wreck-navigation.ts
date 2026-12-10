@@ -1,6 +1,6 @@
 import type { LocalSpaceInstance } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
-import { routePredictionSeconds, type RouteEntryMotion } from '../../core/field-geometry';
+import { routeMotionInputs } from '../../core/field-geometry';
 import type { ShieldWorldGeometry } from './local-space-collision';
 import type {
   PointRoutePlanningOptions,
@@ -70,19 +70,10 @@ export function pointWreckAwareRouteOptions(
 
 function routeMotionOptions(
   options: Pick<LocalSpaceServiceOptions, 'instance' | 'flightPerformance'>
-): { entryMotion: RouteEntryMotion; predictionSeconds: number } {
-  const ship = options.instance.ship;
-  const acceleration = options.flightPerformance?.accelerationMetersPerSecond2 ?? 30;
-  return {
-    entryMotion: {
-      velocity: { ...ship.velocity },
-      headingRadians: ship.headingRadians,
-      acceleration,
-      turnRate: options.flightPerformance?.turnRateRadiansPerSecond ?? 1.15,
-    },
-    predictionSeconds: routePredictionSeconds(
-      Math.hypot(ship.velocity.x, ship.velocity.y),
-      acceleration
-    ),
-  };
+) {
+  return routeMotionInputs(
+    options.instance.ship,
+    options.flightPerformance?.accelerationMetersPerSecond2 ?? 30,
+    options.flightPerformance?.turnRateRadiansPerSecond ?? 1.15
+  );
 }
