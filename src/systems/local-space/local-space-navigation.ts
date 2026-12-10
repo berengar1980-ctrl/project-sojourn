@@ -34,6 +34,8 @@ interface RouteCandidate {
 
 export interface RoutePlanningOptions {
   readonly entryMotion?: RouteEntryMotion;
+  readonly predictionSeconds?: number;
+  readonly minimumClearance?: number;
   readonly surfaceDistance?: number;
   readonly preferredApproach?: WorldPoint;
   readonly avoidApproach?: WorldPoint;
@@ -47,6 +49,7 @@ export interface RoutePlanningOptions {
 
 export interface PointRoutePlanningOptions {
   readonly entryMotion?: RouteEntryMotion;
+  readonly minimumClearance?: number;
   readonly start: WorldPoint;
   readonly target: WorldPoint;
   readonly asteroids: readonly RouteObstacle[];
@@ -401,8 +404,10 @@ function planGeometricPointRoute(options: PointRoutePlanningOptions): PointRoute
     options.clearance * 0.2,
     0,
   ];
+  const minimum = Math.min(options.clearance, options.minimumClearance ?? 0);
+  const attempts = [...new Set(clearances.map((clearance) => Math.max(minimum, clearance)))];
 
-  for (const clearance of clearances) {
+  for (const clearance of attempts) {
     if (!pointClear(target, obstacles, clearance)) continue;
     const fast = fastFlankRoute(
       options.start,
