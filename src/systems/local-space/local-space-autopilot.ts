@@ -35,6 +35,7 @@ import { distance, heading } from './local-space-motion';
 import {
   routeSpeedProfile,
   routePerformance,
+  routeTranslation,
   type RouteMotionOptions,
 } from './local-space-route-motion-policy';
 
@@ -446,15 +447,10 @@ function advanceForwardRoute(
         deltaSeconds
       )
     : cruiseSpeed;
-  const dx = waypoint.x - ship.position.x;
-  const dy = waypoint.y - ship.position.y;
-  const magnitude = Math.hypot(dx, dy);
-  const translation = magnitude > 0 ? { x: dx / magnitude, y: dy / magnitude } : { x: 0, y: 0 };
-  const rcsTranslation = terminal && Math.abs(initialHeadingError) > 0.35;
   applySteeredShipThrust(ship, {
     headingError: initialHeadingError,
     referenceSpeed: performance?.combatSpeed ?? cruiseSpeed,
-    ...(omni || rcsTranslation || constrained ? { translation } : {}),
+    ...routeTranslation(ship.position, waypoint, omni, constrained, terminal, initialHeadingError),
     ...(omni || (constrained && Math.abs(initialHeadingError) < 0.12)
       ? { translationMultiplier: 1 }
       : {}),
