@@ -212,7 +212,10 @@ function detourMotion(
   if (range > 0.01 && along / range < 0.98) return { targetSpeedFactor: factor };
   const route = [ship.asteroidRouteOrigin ?? ship.position, ...remaining];
   const baseSpeed = Math.max(65, ship.setup.combatSpeed ?? 120);
-  const acceleration = Math.max(12, ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION);
+  const acceleration = Math.max(
+    12,
+    ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION
+  );
   const profile = {
     cruiseSpeed: baseSpeed * factor,
     acceleration,
