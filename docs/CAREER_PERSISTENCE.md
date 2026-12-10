@@ -2629,3 +2629,9 @@ The progress baseline uses a transient active-point copy, reset on new
 manual navigation. Combat uses existing route origin, waypoints, velocity
 and traffic progress. No schema or owner registry changes. Reload and
 historical replay must be verified by CI.
+
+PR #466 audit follow-up: combat progress sampling reuses the existing
+serializable trafficProgress fields; it introduces no persistent value.
+The paired audit wraps existing contact delivery only in a diagnostic
+process and adds no runtime owner or save state. Manual retry remains
+transient. Full checkpoint and replay validation pending.
