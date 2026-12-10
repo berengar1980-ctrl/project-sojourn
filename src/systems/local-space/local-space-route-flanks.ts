@@ -112,3 +112,45 @@ export function fastFlankRoute(
   }
   return null;
 }
+
+const CORNER_RADIUS = 34;
+
+function interpolate(a: WorldPoint, b: WorldPoint, ratio: number): WorldPoint {
+  return {
+    x: a.x + (b.x - a.x) * ratio,
+    y: a.y + (b.y - a.y) * ratio,
+  };
+}
+
+function quadratic(a: WorldPoint, b: WorldPoint, c: WorldPoint, t: number): WorldPoint {
+  const oneMinus = 1 - t;
+  return {
+    x: oneMinus * oneMinus * a.x + 2 * oneMinus * t * b.x + t * t * c.x,
+    y: oneMinus * oneMinus * a.y + 2 * oneMinus * t * b.y + t * t * c.y,
+  };
+}
+
+export function roundRoute(route: readonly WorldPoint[]): readonly WorldPoint[] {
+  if (route.length <= 2) return route;
+
+  const result: WorldPoint[] = [route[0]!];
+
+  for (let index = 1; index < route.length - 1; index += 1) {
+    const previous = route[index - 1]!;
+    const corner = route[index]!;
+    const next = route[index + 1]!;
+    const incomingRatio = Math.min(0.42, CORNER_RADIUS / Math.max(1, distance(previous, corner)));
+    const outgoingRatio = Math.min(0.42, CORNER_RADIUS / Math.max(1, distance(corner, next)));
+    const entry = interpolate(corner, previous, incomingRatio);
+    const exit = interpolate(corner, next, outgoingRatio);
+    result.push(entry);
+
+    for (let sample = 1; sample <= 5; sample += 1) {
+      result.push(quadratic(entry, corner, exit, sample / 6));
+    }
+    result.push(exit);
+  }
+
+  result.push(route[route.length - 1]!);
+  return result;
+}
