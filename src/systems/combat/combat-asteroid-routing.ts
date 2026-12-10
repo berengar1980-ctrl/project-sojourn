@@ -2,6 +2,7 @@ import {
   fieldRouteLegClear,
   routeMotionInputs,
   routePredictionSeconds,
+  routeShouldStrafe,
 } from '../../core/field-geometry';
 import { shipFlightBounds, type ShipFlightBounds } from '../../core/ship-flight-physics';
 import {
@@ -147,6 +148,21 @@ function headingForRoute(
 }
 
 /** Ordinary tactical routes retain their proven capture/attack behavior. */
+function lateralCaptureLimit(ship: MutableCombatant): number | undefined {
+  const remaining = ship.asteroidRoute;
+  if (!remaining || remaining.length < 2 || ship.ramApproach || ship.flightPass)
+    return undefined;
+  if (ship.tactic === 'flee') return undefined;
+  const route = [ship.asteroidRouteOrigin ?? ship.position, ...remaining];
+  const profile = {
+    cruiseSpeed: Math.max(65, ship.setup.combatSpeed ?? 120),
+    acceleration: ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION,
+    turnRate: ship.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE,
+    brakeAtEnd: false,
+  };
+  return routeShouldStrafe(ship, route, 1, profile) ? 4 : undefined;
+}
+
 function stalledRouteMotion(ship: MutableCombatant) {
   if (
     ship.tactic === 'flee' ||
@@ -199,11 +215,13 @@ export function combatRouteHeading(
   // Preserve the existing combat checkpoint/telemetry shape. The adapter does
   // not decide which route to take or when to replace its committed waypoint.
   const pose = routePose(ship, speed);
+  const capture = lateralCaptureLimit(ship);
   const waypoint = fieldRouteTarget(pose, goal, obstacles, clearance, bounds, {
     radius: fleeing ? COMBAT_EXIT_RADIUS : 0,
     fallbackRadius,
     predictionSeconds,
     ...stalledRouteMotion(ship),
+    ...(capture === undefined ? {} : { waypointCaptureLimit: capture }),
     owner: ship,
     deltaSeconds,
   });
