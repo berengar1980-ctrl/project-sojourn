@@ -239,9 +239,17 @@
       "mode": "derived",
       "reason": "Stateless shared contact physics for lightweight field debris; authoritative existing asteroid positions and velocities are checkpointed by the field world."
     },
+    "src/systems/local-space/local-space-autopilot-traffic.ts": {
+      "mode": "derived",
+      "reason": "Stateless adapter for existing traffic leg and escape helpers and swept step checks; all mutable coordination remains owned by the existing traffic priority service and ship state."
+    },
     "src/systems/local-space/local-space-route-flanks.ts": {
       "mode": "derived",
       "reason": "Pure shared route geometry and flank search; waypoint commitment remains on existing ship state and no checkpoint authority is introduced."
+    },
+    "src/systems/local-space/local-space-route-motion-policy.ts": {
+      "mode": "derived",
+      "reason": "Pure route speed, performance and translation policy calculated from existing ship and waypoint data; no independent mutable state or checkpoint."
     },
     "src/systems/local-space/local-space-work-geometry.ts": {
       "mode": "derived",
