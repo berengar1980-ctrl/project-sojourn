@@ -349,3 +349,53 @@ export function routeShouldStrafe(
   // A small margin avoids selecting a slow offset on near-ties.
   return lateral < forward * 0.85;
 }
+
+/** Serializable inputs to route planning; no new flight state or integrator. */
+export interface RouteEntryMotion {
+  readonly velocity: WorldPoint;
+  readonly headingRadians: number;
+  readonly acceleration: number;
+  readonly turnRate: number;
+}
+
+/** Limit entry speed only when significant live momentum opposes the new leg. */
+export function routeEntrySpeedLimit(
+  start: WorldPoint,
+  waypoint: WorldPoint,
+  motion: RouteEntryMotion,
+  cruiseSpeed: number
+): number {
+  const speed = Math.hypot(motion.velocity.x, motion.velocity.y);
+  const range = distance(start, waypoint);
+  if (speed < 12 || range < 1) return cruiseSpeed;
+  const direction = routeHeading(start, waypoint);
+  const drift = Math.atan2(motion.velocity.y, motion.velocity.x);
+  const mismatch = headingDifference(drift, direction);
+  if (mismatch < 0.9) return cruiseSpeed;
+  const turnSeconds =
+    headingDifference(motion.headingRadians, direction) / Math.max(0.1, motion.turnRate);
+  const brakingSpeed = Math.sqrt(2 * Math.max(1, motion.acceleration) * range);
+  const turnSpeed = range / Math.max(1, turnSeconds);
+  return Math.min(cruiseSpeed, 8, brakingSpeed, turnSpeed);
+}
+
+/** Candidate endpoint of a real, acceleration-limited braking maneuver. */
+export function routeEntryBrakingPoint(
+  start: WorldPoint,
+  waypoint: WorldPoint,
+  motion: RouteEntryMotion
+): WorldPoint | undefined {
+  const speed = Math.hypot(motion.velocity.x, motion.velocity.y);
+  if (speed < 20 || routeEntrySpeedLimit(start, waypoint, motion, speed) >= speed)
+    return undefined;
+  const seconds = speed / Math.max(1, motion.acceleration);
+  return {
+    x: start.x + motion.velocity.x * seconds * 0.5,
+    y: start.y + motion.velocity.y * seconds * 0.5,
+  };
+}
+
+/** A bounded retry policy; collision handling remains the physical world's job. */
+export function routeRecoverySpeedFactor(waitingSeconds: number): number {
+  return waitingSeconds >= 8 ? 0.35 : 0;
+}
