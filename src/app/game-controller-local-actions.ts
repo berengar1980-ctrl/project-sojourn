@@ -66,15 +66,15 @@ export function createLocalPanelActions(context: LocalActionContext): LocalPanel
       const plan = await calculatePointRoute(activeSpace, target);
       if (
         context.getSpace() !== activeSpace ||
-        request !== navigationRequest ||
-        plan.route.length < 2
+        request !== navigationRequest
       ) {
         return false;
       }
 
-      activeSpace.startNavigation(plan.route[plan.route.length - 1]!, plan.route);
+      const endpoint = plan.route[plan.route.length - 1] ?? target;
+      activeSpace.startNavigation(endpoint, plan.route);
       context.refresh();
-      return plan.compromised ? 'risk' : 'safe';
+      return plan.compromised || plan.route.length < 2 ? 'risk' : 'safe';
     },
     onMiningResourceSelection(resourceIds) {
       context.getSpace()?.setMiningResourceSelection(resourceIds);
