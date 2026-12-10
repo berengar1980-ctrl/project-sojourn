@@ -125,6 +125,10 @@ export class LocalSpaceAutopilotHazards {
     const forceRecovery = this.recoveryPending;
     this.recoveryPending = false;
     if (this.retried && !forceRecovery && !route[index] && !workTarget) return { route, index };
+    if (!route.length && destination && !workTarget) {
+      const recovered = this.recoverEmptyOrder(destination);
+      if (recovered.length >= 2) return { route: recovered, index: 1 };
+    }
     const clearance = Math.max(this.shield.radiusX, this.shield.radiusY) + 24;
     const endpoint = route[route.length - 1];
     if (
@@ -173,6 +177,26 @@ export class LocalSpaceAutopilotHazards {
     );
     if (!traffic.route.length && this.canRetainLeg(route[index])) return { route, index };
     return this.reviewAsteroidHazard(traffic.route, traffic.index, clearance);
+  }
+
+  private recoverEmptyOrder(destination: WorldPoint): readonly WorldPoint[] {
+    const clearance = Math.max(this.shield.radiusX, this.shield.radiusY);
+    const plan = planPointRoute({
+      start: { ...this.instance.ship.position },
+      ...this.motionOptions(),
+      predictionSeconds: 0,
+      asteroids: [
+        ...this.instance.asteroids,
+        ...this.additionalObstacles(),
+        ...trafficRouteBodies(this.getTraffic()),
+      ],
+      clearance,
+      minimumClearance: clearance,
+      width: this.instance.width,
+      height: this.instance.height,
+      target: destination,
+    });
+    return plan.route;
   }
 
   private canRetainLeg(waypoint: WorldPoint | undefined): boolean {
