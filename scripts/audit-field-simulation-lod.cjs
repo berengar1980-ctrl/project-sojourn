@@ -26,7 +26,9 @@ function run(lod, count, dt) {
     withFieldSimulationLod(lod, () => {
       for (const [index, ship] of ships.entries()) {
         if (arrived.has(index)) continue;
-        if (moveFieldShip(ship, { x: 1500, y: 80 + index * 80 }, 100, dt, [], 20, undefined, bounds))
+        if (
+          moveFieldShip(ship, { x: 1500, y: 80 + index * 80 }, 100, dt, [], 20, undefined, bounds)
+        )
           arrived.add(index);
       }
     });
