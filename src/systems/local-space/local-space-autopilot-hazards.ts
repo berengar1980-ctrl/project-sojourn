@@ -30,6 +30,7 @@ export class LocalSpaceAutopilotHazards {
   private bestRange = Infinity;
   private progressRoute: readonly WorldPoint[] | undefined;
   private progressIndex = -1;
+  private progressWaypoint: WorldPoint | undefined;
   private retried = false;
   private fallback = false;
 
@@ -87,6 +88,7 @@ export class LocalSpaceAutopilotHazards {
     this.bestRange = Infinity;
     this.progressRoute = undefined;
     this.progressIndex = -1;
+    this.progressWaypoint = undefined;
     this.retried = false;
     this.fallback = false;
   }
@@ -168,7 +170,8 @@ export class LocalSpaceAutopilotHazards {
       ...routeMotionInputs(
         this.instance.ship,
         this.performance?.accelerationMetersPerSecond2 ?? 30,
-        this.performance?.turnRateRadiansPerSecond ?? 1.15
+        this.performance?.turnRateRadiansPerSecond ?? 1.15,
+        this.speed
       ),
       minimumClearance: Math.max(this.shield.radiusX, this.shield.radiusY),
     };
@@ -182,17 +185,20 @@ export class LocalSpaceAutopilotHazards {
     destination: WorldPoint
   ): { route: readonly WorldPoint[]; index: number } | undefined {
     if (this.fallback) return { route, index };
-    const range = distance(this.instance.ship.position, route[index] ?? destination);
+    const waypoint = route[index] ?? destination;
+    const range = distance(this.instance.ship.position, waypoint);
     if (route === this.progressRoute && index > this.progressIndex) {
       this.stalledSeconds = 0;
       this.retried = false;
     }
-    if (route !== this.progressRoute || index !== this.progressIndex) {
+    if (!this.progressWaypoint || distance(this.progressWaypoint, waypoint) > 0.5) {
       this.bestRange = range;
-      this.progressRoute = route;
-      this.progressIndex = index;
+      this.progressWaypoint = { ...waypoint };
     }
-    if (range < this.bestRange - 4) {
+    this.progressRoute = route;
+    this.progressIndex = index;
+    const requiredProgress = Math.min(4, Math.max(0.15, this.bestRange * 0.1));
+    if (range < this.bestRange - requiredProgress) {
       this.stalledSeconds = 0;
       this.bestRange = range;
       this.retried = false;
