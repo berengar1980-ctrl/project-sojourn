@@ -5,6 +5,7 @@ import {
   combatLateralWaypoint,
   combatRouteHeading,
   ordinaryCombatNavigation,
+  tacticalGuidancePoint,
 } from './combat-asteroid-routing';
 import {
   routeEntrySpeedLimit,
@@ -209,8 +210,9 @@ export function tacticalRouteRecoverySpeed(
   const waypoint = ship.asteroidRoute?.[0];
   if (!waypoint || !ordinaryCombatNavigation(ship, kind)) return factor;
   if ((ship.asteroidRoute?.length ?? 0) < 2 && waiting < 4) return factor;
-  const dx = waypoint.x - ship.position.x;
-  const dy = waypoint.y - ship.position.y;
+  const aim = tacticalGuidancePoint(ship, waypoint);
+  const dx = aim.x - ship.position.x;
+  const dy = aim.y - ship.position.y;
   const length = Math.hypot(dx, dy);
   if (length < 1 || (dx * direction.x + dy * direction.y) / length < 0.98) return factor;
   const profile = combatDetourProfile(ship);
@@ -331,17 +333,12 @@ export function steerCombatRoute(
   );
 
   const boundary = arenaBoundaryAvoidance(combatant, arena);
-  if (boundary && combatant.tactic !== 'flee') {
-    const steeringWeight = 1.8 + boundary.strength * 4.2;
-    direction = normalize(
-      direction.x + boundary.x * steeringWeight,
-      direction.y + boundary.y * steeringWeight
-    );
-    targetSpeedFactor = Math.min(
-      targetSpeedFactor,
-      Math.max(0.38, 0.76 - boundary.strength * 0.34)
-    );
-  }
+  ({ direction, targetSpeedFactor } = applyBoundarySteering(
+    combatant,
+    direction,
+    targetSpeedFactor,
+    boundary
+  ));
 
   const safety = evaluateSteeringSafety(combatant, {
     mines: Boolean(mineAvoidance),
@@ -359,6 +356,20 @@ export function steerCombatRoute(
     posture.intentKind,
     safety
   );
+}
+
+function applyBoundarySteering(
+  ship: MutableCombatant,
+  direction: CombatPoint,
+  targetSpeedFactor: number,
+  boundary: ReturnType<typeof arenaBoundaryAvoidance>
+) {
+  if (!boundary || ship.tactic === 'flee') return { direction, targetSpeedFactor };
+  const weight = 1.8 + boundary.strength * 4.2;
+  return {
+    direction: normalize(direction.x + boundary.x * weight, direction.y + boundary.y * weight),
+    targetSpeedFactor: Math.min(targetSpeedFactor, Math.max(0.38, 0.76 - boundary.strength * 0.34)),
+  };
 }
 
 function finishTacticalSteering(

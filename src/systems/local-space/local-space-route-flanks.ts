@@ -5,6 +5,8 @@ import {
   clampedSegmentProjection,
   distance,
   routeManeuverSeconds,
+  routeCornerAngle,
+  ROUTE_ACCELERATION_MARGIN,
   routeShouldStrafe,
   squaredDistance,
   type RouteEntryMotion,
@@ -300,4 +302,101 @@ export function predictedObstacles(
       },
     ];
   });
+}
+
+/** A tangent circular fillet, sampled for the actual shared route follower. */
+function cornerArc(
+  previous: WorldPoint,
+  corner: WorldPoint,
+  next: WorldPoint,
+  radius: number,
+  angle: number
+): readonly WorldPoint[] {
+  const inHeading = Math.atan2(corner.y - previous.y, corner.x - previous.x);
+  const outHeading = Math.atan2(next.y - corner.y, next.x - corner.x);
+  const sign = Math.sign(Math.sin(outHeading - inHeading));
+  const trim = radius * Math.tan(angle / 2);
+  const entry = {
+    x: corner.x - Math.cos(inHeading) * trim,
+    y: corner.y - Math.sin(inHeading) * trim,
+  };
+  const center = {
+    x: entry.x - sign * Math.sin(inHeading) * radius,
+    y: entry.y + sign * Math.cos(inHeading) * radius,
+  };
+  const startAngle = Math.atan2(entry.y - center.y, entry.x - center.x);
+  const count = Math.max(3, Math.min(24, Math.ceil(Math.max(angle / 0.18, radius * angle / 18))));
+  return Array.from({ length: count + 1 }, (_, index) => {
+    const theta = startAngle + (sign * angle * index) / count;
+    return { x: center.x + radius * Math.cos(theta), y: center.y + radius * Math.sin(theta) };
+  });
+}
+
+function clearArc(
+  route: readonly WorldPoint[],
+  index: number,
+  motion: RouteEntryMotion,
+  obstacles: readonly RouteObstacle[],
+  clearance: number,
+  bounds: { width: number; height: number }
+): readonly WorldPoint[] | undefined {
+  const previous = route[index - 1]!;
+  const corner = route[index]!;
+  const next = route[index + 1]!;
+  const angle = routeCornerAngle(route, index);
+  if (angle < 0.28 || angle > Math.PI - 0.2) return undefined;
+  const cruise = motion.cruiseSpeed ?? 80;
+  const radius = Math.max(
+    cruise ** 2 / Math.max(1, motion.acceleration * ROUTE_ACCELERATION_MARGIN),
+    cruise / Math.max(0.1, motion.turnRate)
+  );
+  const available = Math.min(distance(previous, corner), distance(corner, next)) * 0.44;
+  const maximum = Math.min(radius, available / Math.tan(angle / 2));
+  for (const fraction of [1, 0.65, 0.4]) {
+    const candidateRadius = maximum * fraction;
+    if (candidateRadius < 15) break;
+    const arc = cornerArc(previous, corner, next, candidateRadius, angle);
+    if (!arc.every((point) => pointInside(point, bounds))) continue;
+    const corridor = [previous, ...arc, next];
+    if (segmentsClear(corridor, obstacles, clearance)) return arc;
+  }
+  return undefined;
+}
+
+function pointInside(point: WorldPoint, bounds: { width: number; height: number }): boolean {
+  return point.x >= 0 && point.x <= bounds.width && point.y >= 0 && point.y <= bounds.height;
+}
+
+function segmentsClear(
+  points: readonly WorldPoint[],
+  obstacles: readonly RouteObstacle[],
+  clearance: number
+): boolean {
+  return points
+    .slice(1)
+    .every((point, index) => routeSegmentClear(points[index]!, point, obstacles, clearance));
+}
+
+/** Round all eligible ordinary detour corners, not explicit RCS offsets or reversal stops. */
+export function inertialRoundedRoute(
+  route: readonly WorldPoint[],
+  motion: RouteEntryMotion,
+  obstacles: readonly RouteObstacle[],
+  clearance: number,
+  width: number,
+  height: number,
+  preserveFirstStop = false
+): readonly WorldPoint[] {
+  if (!motion.cruiseSpeed || route.length < 3) return route;
+  const result: WorldPoint[] = [route[0]!];
+  for (let index = 1; index < route.length - 1; index += 1) {
+    const arc =
+      preserveFirstStop && index === 1
+        ? undefined
+        : clearArc(route, index, motion, obstacles, clearance, { width, height });
+    result.push(...(arc ?? [route[index]!]));
+  }
+  result.push(route[route.length - 1]!);
+  // Adjacent fillets share a leg. Validate the entire assembled geometry as well.
+  return segmentsClear(result, obstacles, clearance) ? result : route;
 }

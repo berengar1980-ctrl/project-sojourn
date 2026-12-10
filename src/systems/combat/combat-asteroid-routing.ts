@@ -21,7 +21,10 @@ import {
   noteTrafficProgress,
   trafficEscapeWaypoint,
 } from '../navigation/field-traffic-priority';
-import { routeCornerCapture } from '../local-space/local-space-route-motion-policy';
+import {
+  routeCornerCapture,
+  routeGuidancePoint,
+} from '../local-space/local-space-route-motion-policy';
 import { COMBAT_EXIT_RADIUS } from './combat-escape-evaluation';
 import type { CombatFlightIntent } from './combat-flight-intent';
 import { EDGE_PADDING, DEFAULT_ACCELERATION, DEFAULT_TURN_RATE } from './strategic-combat-geometry';
@@ -160,10 +163,19 @@ function headingForRoute(
     waypoint.y === goal.y
   )
     return null;
-  const dx = waypoint.x - ship.position.x;
-  const dy = waypoint.y - ship.position.y;
+  const aim = tacticalGuidancePoint(ship, waypoint);
+  const dx = aim.x - ship.position.x;
+  const dy = aim.y - ship.position.y;
   const distance = Math.hypot(dx, dy);
   return distance > 0.001 ? { x: dx / distance, y: dy / distance } : { x: 0, y: 0 };
+}
+
+/** Ordinary rounded detours use the same look-ahead as civilian flight. */
+export function tacticalGuidancePoint(ship: MutableCombatant, waypoint: CombatPoint): CombatPoint {
+  const remaining = ship.asteroidRoute;
+  if (!remaining || remaining.length < 2 || !ordinaryCombatNavigation(ship)) return waypoint;
+  const route = [ship.asteroidRouteOrigin ?? ship.position, ...remaining];
+  return routeGuidancePoint(ship, route, 1, waypoint, !routeCornerRequiresStop(route, 1));
 }
 
 /** Ordinary tactical routes retain their proven capture/attack behavior. */
@@ -218,8 +230,9 @@ function combatCaptureLimit(
   if (!remaining || remaining.length < 2 || !ordinaryCombatNavigation(ship, kind)) return undefined;
   if (combatLateralWaypoint(ship)) return 4;
   const route = [ship.asteroidRouteOrigin ?? ship.position, ...remaining];
-  if (!routeCornerRequiresStop(route, 1)) return undefined;
-  return routeCornerCapture(route, 1, routeWaypointCaptureRadius(speed), 12, 24);
+  const sharp = routeCornerRequiresStop(route, 1);
+  const capture = routeWaypointCaptureRadius(speed);
+  return routeCornerCapture(route, 1, capture, sharp ? 12 : 4, sharp ? 24 : 12);
 }
 
 /** Combat supplies a tactical goal; the field router owns commitment and revalidation. */

@@ -11,6 +11,7 @@ import { planFieldPatrolRoute } from '../navigation/field-patrol-route';
 import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
 import {
   fastFlankRoute,
+  inertialRoundedRoute,
   roundRoute,
   preferredOffsetRoute,
   pointClear,
@@ -346,7 +347,9 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
   if (continuation.compromised || continuation.route.length < 2) return ordinary;
   const route = [options.start, ...continuation.route];
   // The committed braking point must be recognized as a stop by the shared follower.
-  return routeCornerRequiresStop(route, 1) ? { route, compromised: false } : ordinary;
+  return routeCornerRequiresStop(route, 1)
+    ? { route: roundedMotionRoute(options, route, false, true), compromised: false }
+    : considerOffsetRoute(options, ordinary);
 }
 
 /** A forecast is a warning, not a permanent wall. Never relax the physical floor. */
@@ -375,17 +378,33 @@ function considerOffsetRoute(
   options: PointRoutePlanningOptions,
   ordinary: PointRoutePlan
 ): PointRoutePlan {
-  const motion = options.entryMotion!;
-  const obstacles = pointRouteObstacles(options);
   const route = preferredOffsetRoute(
     ordinary.route,
-    motion,
-    obstacles,
+    options.entryMotion!,
+    pointRouteObstacles(options),
     options.clearance,
     options.width,
     options.height
   );
-  return route === ordinary.route ? ordinary : { route, compromised: false };
+  if (route !== ordinary.route) return { route, compromised: false };
+  return { ...ordinary, route: roundedMotionRoute(options, route, ordinary.compromised) };
+}
+
+function roundedMotionRoute(
+  options: PointRoutePlanningOptions,
+  route: readonly WorldPoint[],
+  compromised: boolean,
+  preserveFirstStop = false
+): readonly WorldPoint[] {
+  return inertialRoundedRoute(
+    route,
+    options.entryMotion!,
+    pointRouteObstacles(options),
+    compromised ? (options.minimumClearance ?? options.clearance) : options.clearance,
+    options.width,
+    options.height,
+    preserveFirstStop
+  );
 }
 
 function safeRouteEntry(options: PointRoutePlanningOptions, entry: WorldPoint): boolean {

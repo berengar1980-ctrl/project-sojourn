@@ -2,6 +2,7 @@ import type { WorldPoint } from '../../core/world-types';
 import {
   clampedSegmentProjection,
   distance,
+  routeCornerRequiresStop,
   routeEntrySpeedLimit,
   type RouteSpeedProfile,
 } from '../../core/field-geometry';
@@ -123,7 +124,30 @@ export function routeGuidancePoint(
   if (length < 1) return waypoint;
   const along = clampedSegmentProjection(ship.position, origin, dx, dy, length ** 2);
   const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
-  const lookahead = Math.max(24, Math.min(110, speed * 0.9));
-  const fraction = Math.min(1, along + lookahead / length);
-  return { x: origin.x + dx * fraction, y: origin.y + dy * fraction };
+  const lookahead = Math.max(8, Math.min(28, speed * 0.4));
+  const projected = { x: origin.x + dx * along, y: origin.y + dy * along };
+  return pointAheadOnRoute(route, index, projected, lookahead);
+}
+
+function pointAheadOnRoute(
+  route: readonly WorldPoint[],
+  index: number,
+  origin: WorldPoint,
+  remaining: number
+): WorldPoint {
+  for (let cursor = index; cursor < route.length; cursor += 1) {
+    const target = route[cursor]!;
+    const length = distance(origin, target);
+    if (remaining <= length && length > 0) {
+      const ratio = remaining / length;
+      return {
+        x: origin.x + (target.x - origin.x) * ratio,
+        y: origin.y + (target.y - origin.y) * ratio,
+      };
+    }
+    if (routeCornerRequiresStop(route, cursor)) return target;
+    remaining -= length;
+    origin = target;
+  }
+  return route[route.length - 1] ?? origin;
 }
