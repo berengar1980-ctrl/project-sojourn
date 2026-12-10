@@ -113,6 +113,45 @@ function commandClock(ship: MutableCombatant): InertialNavigationRuntime {
   return runtime;
 }
 
+function combatFlightObstacles(
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  deliberateRam: boolean
+) {
+  const otherShield = enemy.setup.shieldGeometry;
+  const obstacles = [...(arena.obstacles ?? [])];
+  if (!deliberateRam && enemy.hullHp > 0) {
+    obstacles.push({
+      id: 'ship:' + enemy.setup.id,
+      position: enemy.position,
+      radius: Math.max(otherShield?.radiusX ?? 30, otherShield?.radiusY ?? 30),
+      velocity: enemy.velocity,
+    });
+  }
+  return obstacles;
+}
+
+function combatFlightPerformance(
+  combatant: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  tractorLocked: boolean
+) {
+  return {
+    combatSpeed: Math.max(65, combatant.setup.combatSpeed ?? 120),
+    turnRateRadiansPerSecond: Math.max(
+      0.25,
+      combatant.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE
+    ),
+    accelerationMetersPerSecond2: Math.max(
+      12,
+      combatant.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION
+    ),
+    authority: combatFlightAuthority(combatant),
+    maneuver: combatManeuver(combatant, arena, tractorLocked),
+    omnidirectional: isUncrewedDrone(combatant.setup.id, combatant.setup.shipId),
+  };
+}
+
 export function performCombatThrust(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -129,17 +168,8 @@ export function performCombatThrust(
   const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
   const bounds = shipFlightBounds(arena.width, arena.height, padding);
   const direction = strafeDirection ?? headingDirection;
+  const obstacles = combatFlightObstacles(enemy, arena, deliberateRam);
   const shield = combatant.setup.shieldGeometry;
-  const otherShield = enemy.setup.shieldGeometry;
-  const obstacles = [...(arena.obstacles ?? [])];
-  if (!deliberateRam && enemy.hullHp > 0) {
-    obstacles.push({
-      id: 'ship:' + enemy.setup.id,
-      position: enemy.position,
-      radius: Math.max(otherShield?.radiusX ?? 30, otherShield?.radiusY ?? 30),
-      velocity: enemy.velocity,
-    });
-  }
   const tractorLocked = updateTractorLock(combatant, enemy, arena);
   const destination =
     combatant.tactic === 'flee' ? (combatant.escapeGate ?? arena.exitPoint) : intendedDestination;
@@ -151,20 +181,7 @@ export function performCombatThrust(
     {
       ship: combatant,
       target: targetSpeedFactor > 0 ? target : combatant.position,
-      performance: {
-        combatSpeed: Math.max(65, combatant.setup.combatSpeed ?? 120),
-        turnRateRadiansPerSecond: Math.max(
-          0.25,
-          combatant.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE
-        ),
-        accelerationMetersPerSecond2: Math.max(
-          12,
-          combatant.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION
-        ),
-        authority: combatFlightAuthority(combatant),
-        maneuver: combatManeuver(combatant, arena, tractorLocked),
-        omnidirectional: isUncrewedDrone(combatant.setup.id, combatant.setup.shipId),
-      },
+      performance: combatFlightPerformance(combatant, arena, tractorLocked),
       obstacles,
       clearance: Math.max(shield?.radiusX ?? 30, shield?.radiusY ?? 30),
       bounds,
@@ -225,6 +242,20 @@ function stopDestroyedCombatant(combatant: MutableCombatant): void {
   combatant.angularThrust = 0;
 }
 
+function movePowerlessCombatant(
+  combatant: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  deltaSeconds: number,
+  claimImpact?: AsteroidImpactClaim
+): void {
+  updateTractorLock(combatant, enemy, arena);
+  combatant.boostActive = false;
+  combatant.combatIntent = 'ENERGIEAUSFALL';
+  advancePowerlessDrift(combatant, arena, deltaSeconds);
+  resolveArenaObstacles(combatant, arena, claimImpact);
+}
+
 export function moveCombatant(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -247,11 +278,7 @@ export function moveCombatant(
   const toward = normalize(dx, dy);
   const desired = combatant.strategy?.desiredRange ?? preferredRange(combatant);
   if (combatant.powerFault === 'total') {
-    updateTractorLock(combatant, enemy, arena);
-    combatant.boostActive = false;
-    combatant.combatIntent = 'ENERGIEAUSFALL';
-    advancePowerlessDrift(combatant, arena, deltaSeconds);
-    resolveArenaObstacles(combatant, arena, claimImpact);
+    movePowerlessCombatant(combatant, enemy, arena, deltaSeconds, claimImpact);
     return;
   }
   const deliberateRam = usefulRamAttempt(combatant, enemy);

@@ -99,6 +99,16 @@ export function advanceFlightManeuver(
     brakeShip(ship, seconds, performance, bounds);
     return;
   }
+  advancePoweredManeuver(ship, maneuver, performance, seconds, bounds);
+}
+
+function advancePoweredManeuver(
+  ship: PhysicalShipState,
+  maneuver: Extract<FlightCommand, { kind: 'drive' | 'translate' | 'turn-translate' }>,
+  performance: ShipFlightPerformance,
+  seconds: number,
+  bounds?: ShipFlightBounds
+): void {
   const turns = maneuver.kind === 'drive' || maneuver.kind === 'turn-translate';
   const headingError =
     turns && !performance.omnidirectional
@@ -335,28 +345,36 @@ function forecast(
   return { maneuver, trajectory, safe: true, score, durationSeconds: horizon };
 }
 
+function betterPlan(plan: ManeuverPlan, best: ManeuverPlan | undefined): boolean {
+  if (!best || (plan.safe && (!best.safe || plan.score > best.score))) return true;
+  return !best.safe && !plan.safe && (plan.contactSeconds ?? 0) > (best.contactSeconds ?? 0);
+}
+
+function searchCandidates(
+  input: ManeuverPlanningInput,
+  obstacles: readonly FieldRouteObstacle[],
+  horizon: number,
+  previous: FlightManeuver | undefined,
+  compact: boolean,
+  best?: ManeuverPlan
+): ManeuverPlan | undefined {
+  for (const command of candidates(input, previous, compact)) {
+    const plan = forecast(input, command, obstacles, horizon, previous);
+    if (betterPlan(plan, best)) best = plan;
+  }
+  return best;
+}
+
 /** Bounded receding-horizon search. Samples commands, never a reference polyline. */
 export function planFlightManeuver(input: ManeuverPlanningInput): ManeuverPlan {
   const horizon = Math.max(STEP, Math.min(6, input.horizonSeconds ?? 3));
   const obstacles = nearbyObstacles(input, horizon);
-  let best: ManeuverPlan | undefined;
   const previous = remainingManeuver(input);
   const compact =
     input.adaptiveSearch === true && (obstacles.length === 0 || input.backgroundSearch === true);
-  const commands = candidates(input, previous, compact);
-  for (const command of commands) {
-    const plan = forecast(input, command, obstacles, horizon, previous);
-    if (!best || (plan.safe && (!best.safe || plan.score > best.score))) best = plan;
-    else if (!best.safe && !plan.safe && (plan.contactSeconds ?? 0) > (best.contactSeconds ?? 0))
-      best = plan;
-  }
+  let best = searchCandidates(input, obstacles, horizon, previous, compact);
   if (input.backgroundSearch && compact && obstacles.length && (!best?.safe || best.score < 1)) {
-    for (const command of candidates(input, previous, false)) {
-      const plan = forecast(input, command, obstacles, horizon, previous);
-      if (!best || (plan.safe && (!best.safe || plan.score > best.score))) best = plan;
-      else if (!best.safe && !plan.safe && (plan.contactSeconds ?? 0) > (best.contactSeconds ?? 0))
-        best = plan;
-    }
+    best = searchCandidates(input, obstacles, horizon, previous, false, best);
   }
   return forecast(input, best!.maneuver, obstacles, horizon, previous, true);
 }

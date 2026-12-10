@@ -226,6 +226,27 @@ function stepAsteroidImpactClaim(contacts?: FleetCombatContacts): AsteroidImpact
   );
 }
 
+function advanceCombatMovement(
+  runtime: StrategicCombatRuntime,
+  sides: readonly StrategicCombatSide[],
+  dt: number,
+  claimImpact: AsteroidImpactClaim,
+  budget: FleetCombatContacts['planningBudget']
+): void {
+  for (const side of sides) {
+    moveCombatant(
+      runtimeCombatant(runtime, side),
+      runtimeEnemy(runtime, side),
+      side,
+      dt,
+      runtime.arena,
+      runtime.mines,
+      claimImpact,
+      budget
+    );
+  }
+}
+
 export function tickStrategicCombat(
   runtime: StrategicCombatRuntime,
   deltaSeconds: number,
@@ -272,18 +293,7 @@ export function tickStrategicCombat(
     if (ship.powerFault !== 'total')
       reviewAndExecute(runtime, ship, runtimeEnemy(runtime, side), side);
   }
-  for (const side of sides) {
-    moveCombatant(
-      runtimeCombatant(runtime, side),
-      runtimeEnemy(runtime, side),
-      side,
-      dt,
-      runtime.arena,
-      runtime.mines,
-      claimImpact,
-      contacts?.planningBudget
-    );
-  }
+  advanceCombatMovement(runtime, sides, dt, claimImpact, contacts?.planningBudget);
   if (!coupled) {
     if (advanceRuntimeGrapple(runtime, dt, drivenSide, contacts)) return;
     advanceCombatContacts(runtime, bystanders, sides, claimImpact, drivenSide, contacts);
