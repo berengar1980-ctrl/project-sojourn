@@ -79,9 +79,13 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           SOJOURN_NAV_AUDIT_SECONDS: '600'
+          SOJOURN_NAV_AUDIT_SEEDS: '868725394,1337,7421'
         run: |
           git worktree add --detach "$RUNNER_TEMP/sojourn-route-base" "$BASE_SHA"
-          echo "BASE $BASE_SHA"
-          node scripts/audit-navigation-field.cjs "$RUNNER_TEMP/sojourn-route-base"
-          echo "CANDIDATE $(git rev-parse HEAD)"
-          node scripts/audit-navigation-field.cjs
+          for seconds in 20 90; do
+            export SOJOURN_NAV_ORDER_SECONDS="$seconds"
+            echo "BASE $BASE_SHA · order interval $seconds"
+            node scripts/audit-navigation-field.cjs "$RUNNER_TEMP/sojourn-route-base"
+            echo "CANDIDATE $(git rev-parse HEAD) · order interval $seconds"
+            node scripts/audit-navigation-field.cjs
+          done

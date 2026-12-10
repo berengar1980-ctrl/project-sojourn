@@ -219,12 +219,17 @@ export function preferredOffsetRoute(
     brakeAtEnd: true,
   };
   let best = ordinary;
-  let bestTime = routeManeuverSeconds(ordinary, motion, profile) * 0.85;
+  let bestTime = routeManeuverSeconds(ordinary, motion, profile);
   for (const anchor of offsetAnchors(ordinary)) {
     const prefixes = offsetCandidates(ordinary[0]!, ordinary[anchor]!, motion.headingRadians);
+    const originalPrefix = ordinary.slice(0, anchor + 1);
+    const localBudget = routeManeuverSeconds(originalPrefix, motion, profile) * 0.85;
     for (const prefix of prefixes) {
+      if (routeManeuverSeconds(prefix, motion, profile) >= localBudget) continue;
+      const candidate = [...prefix, ...ordinary.slice(anchor + 1)];
       const valid = validOffsetCandidate(
-        prefix,
+        candidate,
+        prefix.length - 2,
         motion,
         profile,
         obstacles,
@@ -233,7 +238,6 @@ export function preferredOffsetRoute(
         height
       );
       if (!valid) continue;
-      const candidate = [...prefix, ...ordinary.slice(anchor + 1)];
       const seconds = routeManeuverSeconds(candidate, motion, profile);
       if (seconds >= bestTime) continue;
       bestTime = seconds;
@@ -245,6 +249,7 @@ export function preferredOffsetRoute(
 
 function validOffsetCandidate(
   route: readonly WorldPoint[],
+  index: number,
   motion: RouteEntryMotion,
   profile: RouteSpeedProfile,
   obstacles: readonly RouteObstacle[],
@@ -252,7 +257,6 @@ function validOffsetCandidate(
   width: number,
   height: number
 ): boolean {
-  const index = route.length - 2;
   const velocity = index === 1 ? motion.velocity : { x: 0, y: 0 };
   const pose = { headingRadians: motion.headingRadians, velocity };
   if (!routeShouldStrafe(pose, route, index, profile)) return false;

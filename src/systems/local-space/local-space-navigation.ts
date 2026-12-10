@@ -380,15 +380,19 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
   return routeCornerRequiresStop(route, 1) ? { route, compromised: false } : ordinary;
 }
 
+function pointRouteObstacles(options: PointRoutePlanningOptions): readonly RouteObstacle[] {
+  return predictedObstacles(
+    options.asteroids.filter((rock) => rock.routeBlocking),
+    options.predictionSeconds ?? 0
+  );
+}
+
 function considerOffsetRoute(
   options: PointRoutePlanningOptions,
   ordinary: PointRoutePlan
 ): PointRoutePlan {
   const motion = options.entryMotion!;
-  const obstacles = predictedObstacles(
-    options.asteroids.filter((rock) => rock.routeBlocking),
-    options.predictionSeconds ?? 0
-  );
+  const obstacles = pointRouteObstacles(options);
   const route = preferredOffsetRoute(
     ordinary.route,
     motion,
@@ -397,18 +401,13 @@ function considerOffsetRoute(
     options.width,
     options.height
   );
-  if (route === ordinary.route) return ordinary;
-  if (!routeSegmentsClear(route, obstacles, options.clearance)) return ordinary;
-  return { route, compromised: false };
+  return route === ordinary.route ? ordinary : { route, compromised: false };
 }
 
 function safeRouteEntry(options: PointRoutePlanningOptions, entry: WorldPoint): boolean {
   if (entry.x < 0 || entry.y < 0 || entry.x > options.width || entry.y > options.height)
     return false;
-  const obstacles = predictedObstacles(
-    options.asteroids.filter((rock) => rock.routeBlocking),
-    options.predictionSeconds ?? 0
-  );
+  const obstacles = pointRouteObstacles(options);
   return routeSegmentClear(options.start, entry, obstacles, options.clearance);
 }
 
@@ -417,10 +416,7 @@ function planGeometricPointRoute(options: PointRoutePlanningOptions): PointRoute
     x: Math.max(0, Math.min(options.width, options.target.x)),
     y: Math.max(0, Math.min(options.height, options.target.y)),
   };
-  const obstacles = predictedObstacles(
-    options.asteroids.filter((asteroid) => asteroid.routeBlocking),
-    options.predictionSeconds ?? 0
-  );
+  const obstacles = pointRouteObstacles(options);
   const clearances = [
     options.clearance,
     options.clearance * 0.72,

@@ -105,6 +105,27 @@ function outsideRouteBounds(point: WorldPoint, width: number, height: number): b
   return point.x < 0 || point.y < 0 || point.x > width || point.y > height;
 }
 
+function directRouteClear(
+  start: WorldPoint,
+  target: WorldPoint,
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number,
+  goal: RouteGoalOptions
+): boolean {
+  if (goal.entryMotion && routeEntryBrakingPoint(start, target, goal.entryMotion)) return false;
+  return obstacles.every((rock) =>
+    fieldRouteLegClear(start, target, rock, clearance, goal.predictionSeconds ?? 0)
+  );
+}
+
+function routePlanningMotion(goal: RouteGoalOptions) {
+  return {
+    predictionSeconds: goal.predictionSeconds ?? 0,
+    ...(goal.entryMotion ? { entryMotion: goal.entryMotion } : {}),
+    ...(goal.minimumClearance === undefined ? {} : { minimumClearance: goal.minimumClearance }),
+  };
+}
+
 /** One planner entry for fixed, moving and region goals, including exits. */
 function makeRoute(
   start: WorldPoint,
@@ -137,22 +158,14 @@ function makeRoute(
     const planning = trafficPlanningObstacles(candidate, obstacles, clearance);
     if (trafficDestinationOccupied(candidate, planning, clearance)) continue;
     const planningIds = new Set(planning.map((body) => body.id));
-    const predictionSeconds = goal.predictionSeconds ?? 0;
-    if (
-      (!goal.entryMotion || !routeEntryBrakingPoint(start, candidate, goal.entryMotion)) &&
-      planning.every((rock) =>
-        fieldRouteLegClear(start, candidate, rock, clearance, predictionSeconds)
-      )
-    )
+    if (directRouteClear(start, candidate, planning, clearance, goal))
       return [{ ...start }, candidate];
     const planned = planPointRoute({
       start: local(start),
       target: destination,
       asteroids: rocks.filter((rock) => planningIds.has(rock.id)),
       clearance,
-      predictionSeconds,
-      ...(goal.entryMotion ? { entryMotion: goal.entryMotion } : {}),
-      ...(goal.minimumClearance === undefined ? {} : { minimumClearance: goal.minimumClearance }),
+      ...routePlanningMotion(goal),
       width,
       height,
     });
@@ -164,7 +177,13 @@ function makeRoute(
         .slice(1)
         .every((point, index) =>
           planning.every((rock) =>
-            fieldRouteLegClear(points[index]!, point, rock, minimumClearance, predictionSeconds)
+            fieldRouteLegClear(
+              points[index]!,
+              point,
+              rock,
+              minimumClearance,
+              goal.predictionSeconds ?? 0
+            )
           )
         )
     )

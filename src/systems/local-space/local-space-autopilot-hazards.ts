@@ -62,7 +62,7 @@ export class LocalSpaceAutopilotHazards {
         obstacles: this.getTraffic(),
         ...(this.destination ? { destination: this.destination } : {}),
         ...(this.fallback
-          ? {}
+          ? { manageLeg: false }
           : {
               solids: () =>
                 solidFieldRockObstacles([
@@ -212,13 +212,29 @@ export class LocalSpaceAutopilotHazards {
       this.fallback = true;
       endTrafficLeg(this.instance.ship);
       this.notice('NAV > KURS BLOCKIERT · RISIKOFLUG MIT REDUZIERTEM TEMPO');
-      return { route: [{ ...this.instance.ship.position }, destination], index: 1 };
+      return { route: this.riskRoute(destination), index: 1 };
     }
     if (!this.retried && this.stalledSeconds >= 4) {
       this.retried = true;
       this.recoveryPending = true;
     }
     return undefined;
+  }
+
+  /** One final low-margin route, then a committed risk course if none exists. */
+  private riskRoute(destination: WorldPoint): readonly WorldPoint[] {
+    const start = { ...this.instance.ship.position };
+    const clearance = Math.max(this.shield.radiusX, this.shield.radiusY);
+    const plan = planPointRoute({
+      start,
+      target: destination,
+      asteroids: [...this.instance.asteroids, ...this.additionalObstacles()],
+      clearance,
+      minimumClearance: clearance,
+      width: this.instance.width,
+      height: this.instance.height,
+    });
+    return plan.route.length >= 2 ? plan.route : [start, destination];
   }
 
   private reviewAsteroidHazard(

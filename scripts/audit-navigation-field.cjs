@@ -6,9 +6,11 @@ const { loadStandaloneTypeScriptModule } = require('../tests/ts-module-loader.cj
 
 const root = path.resolve(process.argv[2] ?? path.join(__dirname, '..'));
 const duration = Number(process.env.SOJOURN_NAV_AUDIT_SECONDS ?? 600);
+const orderSeconds = Number(process.env.SOJOURN_NAV_ORDER_SECONDS ?? 20);
 const seeds = (process.env.SOJOURN_NAV_AUDIT_SEEDS ?? '868725394').split(',').map(Number);
 assert(Number.isFinite(duration) && duration > 0 && duration <= 600);
 assert(seeds.every(Number.isSafeInteger));
+assert(Number.isFinite(orderSeconds) && orderSeconds >= 1 && orderSeconds <= duration);
 const load = (file, replacements) => loadStandaloneTypeScriptModule(root, file, replacements);
 const { generateMiningSpace } = load('src/systems/local-space/local-space-generator.ts');
 const { planPointRoute } = load('src/systems/local-space/local-space-navigation.ts');
@@ -41,7 +43,7 @@ function clearGoals(instance) {
     'audit needs clear points on both sides'
   );
   const random = createXorshiftRandom(instance.seed ^ 0x7d1e);
-  return Array.from({ length: Math.ceil(duration / 20) }, (_, index) => {
+  return Array.from({ length: Math.ceil(duration / orderSeconds) }, (_, index) => {
     const side = candidates[index % 2];
     return side[Math.floor(random() * side.length)];
   });
@@ -183,7 +185,7 @@ function simulate(hull, seed) {
   const lateralState = { kind: null, seconds: 0 };
   let deviationSum = 0;
   let deviationSamples = 0;
-  const orderFrames = Math.round(20 / dt);
+  const orderFrames = Math.round(orderSeconds / dt);
 
   for (let frame = 0; frame < Math.round(duration / dt); frame++) {
     const ship = instance.ship;
@@ -223,6 +225,7 @@ function simulate(hull, seed) {
   return {
     ship: hull.id,
     seed,
+    orderSeconds,
     ...metrics,
     elapsedSeconds: Math.round(metrics.elapsedSeconds * 10) / 10,
     damage: Math.round(metrics.damage * 100) / 100,
