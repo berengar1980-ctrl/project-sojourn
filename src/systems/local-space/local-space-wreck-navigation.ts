@@ -37,6 +37,7 @@ export function selectedWreckAwareRouteOptions(
     ? {
         ...route,
         ...routeMotionOptions(options),
+        minimumClearance: Math.max(shield.radiusX, shield.radiusY),
         asteroids: navigationBodies(instance, additional),
       }
     : null;
@@ -61,6 +62,7 @@ export function pointWreckAwareRouteOptions(
     target,
     asteroids: navigationBodies(instance, additional),
     clearance: Math.max(shield.radiusX, shield.radiusY) + 24,
+    minimumClearance: Math.max(shield.radiusX, shield.radiusY),
     width: instance.width,
     height: instance.height,
   };
