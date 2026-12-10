@@ -69,8 +69,6 @@ export interface RouteGoalOptions {
   readonly deltaSeconds?: number;
   /** Player order execution already owns waypoint advancement. */
   readonly advanceWaypoints?: boolean;
-  /** Detours with a physical speed envelope must not skip the corner early. */
-  readonly waypointCaptureLimit?: number;
   /** Crew detection and crossing-traffic yielding decide when to replan moving bodies. */
   readonly retainMovingObstacles?: boolean;
 }
@@ -284,7 +282,7 @@ export function fieldRouteTarget(
         ship.position,
         saved.points[saved.index]!,
         saved.points[saved.index - 1],
-        Math.min(capture, goal.waypointCaptureLimit ?? Infinity)
+        capture
       )
     )
       saved.index += 1;
