@@ -7,14 +7,11 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 
-const audio = read('src/systems/audio/game-audio-service.ts');
+const audioPath = 'src/systems/audio/game-audio-service.ts';
+const audio = read(audioPath);
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
-const {
-  engineLoopLevel,
-  rcsLoopLevel,
-  resolveAudioSettings,
-  updateCombatShipAudio,
-} = loadStandaloneTypeScriptModule(root, 'src/systems/audio/game-audio-service.ts');
+const api = loadStandaloneTypeScriptModule(root, audioPath);
+const { engineLoopLevel, rcsLoopLevel, resolveAudioSettings, updateCombatShipAudio } = api;
 
 assert.deepEqual(resolveAudioSettings({ ambienceVolume: 0.32, rcsVolume: 1 }), {
   ambienceVolume: 0.32,
