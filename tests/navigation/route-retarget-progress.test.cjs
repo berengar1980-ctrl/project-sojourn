@@ -11,7 +11,9 @@ const { routeEntrySpeedLimit, routeMotionInputs, routeRecoverySpeedFactor } = lo
   'src/core/field-geometry.ts'
 );
 const { tacticalRouteRecoverySpeed } = load('src/systems/combat/combat-route-steering.ts');
-const { LocalSpaceAutopilotHazards } = load('src/systems/local-space/local-space-autopilot-hazards.ts');
+const { LocalSpaceAutopilotHazards } = load(
+  'src/systems/local-space/local-space-autopilot-hazards.ts'
+);
 const { remainingNavigationRoute } = load('src/ui/local-space/local-space-navigation-route.ts');
 
 const start = { x: 1000, y: 1000 };
@@ -149,4 +151,4 @@ const visible = remainingNavigationRoute(
 );
 assert.deepEqual(visible[1], { x: 1500, y: 1000 }, 'display must not skip the active waypoint');
 
-console.log('PASS live retarget braking lead, shield clearance, bounded recovery and route display');
+console.log('PASS route entry, shield clearance, bounded recovery and active waypoint display');
