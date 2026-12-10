@@ -192,7 +192,9 @@ function advanceCommittedRouteStep(
     escape || (stop && (!final || options.brakeAtFinalWaypoint)),
     options.allowReverseCorrection,
     options.turnRateMultiplier,
-    constrained || speed < planned ? routePerformance(options, profile, speed) : options.performance,
+    constrained || speed < planned
+      ? routePerformance(options, profile, speed)
+      : options.performance,
     options.bounds,
     constrained
   );
