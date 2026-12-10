@@ -168,16 +168,15 @@ assert.deepEqual(
   'a time advantage does not permit an obstructed offset'
 );
 
+const tacticalWaypoint = { x: 100, y: 140 };
+const tacticalContinuation = { x: 500, y: 140 };
 const tacticalOffset = {
   ...fighter,
   position: { x: 100, y: 100 },
   velocity: { x: 0, y: 0 },
   setup: { id: 'patrol', shipId: 'patrol-60m-variant-01', combatSpeed: 100 },
   asteroidRouteOrigin: { x: 100, y: 100 },
-  asteroidRoute: [
-    { x: 100, y: 140 },
-    { x: 500, y: 140 },
-  ],
+  asteroidRoute: [tacticalWaypoint, tacticalContinuation],
 };
 assert(tacticalLateralSpeed(tacticalOffset, { x: 0, y: 1 }, 'intercept') > 0);
 assert.equal(tacticalLateralSpeed(tacticalOffset, { x: 1, y: 0 }, 'intercept'), undefined);
