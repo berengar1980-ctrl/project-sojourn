@@ -24,6 +24,7 @@ import {
 } from '../systems/combat/field-combat-arena';
 import type { AsteroidFieldWorld } from '../systems/operations/asteroid-field-world';
 import {
+  advanceBackgroundSalvageDrift,
   advanceSalvageContainerDrift,
   invalidateSalvagePhysics,
   salvageFieldPhysicsBodies,
@@ -243,25 +244,22 @@ function advanceSalvageWorkerSlice(
   world: SalvagePatrolWorld,
   locationId: string
 ): void {
-  // Keep debris integration at its existing step. Only abstract worker
-  // decisions, movement and contacts can consume a coarser time slice.
   const abstract = currentFieldSimulationLod() === 'abstract';
-  if (abstract)
+  const steps = abstract ? 1 : 4;
+  const seconds = 0.2 / steps;
+  for (let step = 0; step < steps; step++) {
     measurePerformance('sim.salvage-world.workers', () =>
-      world.salvagers.tick(0.2, undefined, true)
+      world.salvagers.tick(seconds, undefined, true)
     );
-  for (let step = 0; step < 4; step++) {
-    if (!abstract)
-      measurePerformance('sim.salvage-world.workers', () =>
-        world.salvagers.tick(0.05, undefined, true)
-      );
     const combatOwnsPhysics =
       context.engagements.hasFieldCombat?.(locationId, world.field.seed) ??
       Boolean(context.engagements.fieldCombat?.(locationId, world.field.seed));
-    if (!combatOwnsPhysics)
-      measurePerformance('sim.salvage-world.drift', () =>
-        advanceSalvageContainerDrift(world.field, 0.05)
-      );
+    if (!combatOwnsPhysics) {
+      measurePerformance('sim.salvage-world.drift', () => {
+        if (abstract) advanceBackgroundSalvageDrift(world.field, seconds);
+        else advanceSalvageContainerDrift(world.field, seconds);
+      });
+    }
   }
 }
 

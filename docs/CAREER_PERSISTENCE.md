@@ -2725,3 +2725,9 @@ unchanged. Salvage debris still advances in 50 ms physics steps. Work cycles,
 stock ownership and combat authority are unchanged; coarse timing and handoff
 parity are subject to campaign regression. The existing background planning
 budget is no longer consulted by free field traffic in this LOD branch.
+
+Remote permanent salvage fields now integrate slow debris once per existing
+200 ms slice using the same body solver and cached owner mapping. Fast bodies
+fall back to the existing 50 ms integration cadence. The full elapsed slice
+is published immediately, with no deferred drift debt at scene entry. Warm,
+visible and combat-owned bodies retain their existing integration policy.

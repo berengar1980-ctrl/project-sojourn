@@ -7,6 +7,7 @@ on:
       - 'src/systems/navigation/abstract-field-navigation.ts'
       - 'src/systems/navigation/field-simulation-lod.ts'
       - 'tests/navigation/field-simulation-lod.test.cjs'
+      - 'tests/salvage/salvage-background-drift.test.cjs'
       - 'src/app/game-controller-field-simulation-lod.ts'
       - 'src/systems/combat/**'
       - 'src/systems/operations/asteroid-field-world.ts'
@@ -42,7 +43,9 @@ jobs:
       - name: Run targeted regression
         run: node tests/navigation/inertial-maneuver-planner.test.cjs
       - name: Field simulation LOD regression
-        run: node tests/navigation/field-simulation-lod.test.cjs
+        run: |
+          node tests/navigation/field-simulation-lod.test.cjs
+          node tests/salvage/salvage-background-drift.test.cjs
       - name: Run navigation diagnostic matrix
         if: always()
         run: node scripts/audit-inertial-navigation.cjs

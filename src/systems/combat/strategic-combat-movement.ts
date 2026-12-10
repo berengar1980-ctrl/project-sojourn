@@ -291,8 +291,6 @@ export function moveCombatant(
     deltaSeconds,
     deliberateRam
   );
-  let { direction } = intent;
-  let targetSpeedFactor = intent.speedFactor;
   if (intent.kind === 'pass') combatant.combatIntent = 'ANGRIFFSPASSAGE';
   if (intent.kind === 'extend') combatant.combatIntent = 'ABSTAND GEWINNEN';
 
@@ -306,14 +304,13 @@ export function moveCombatant(
     toward,
     deliberateRam,
     {
-      direction,
-      targetSpeedFactor,
+      direction: intent.direction,
+      targetSpeedFactor: intent.speedFactor,
       intentKind: intent.kind,
       ...(intent.destination ? { destination: intent.destination } : {}),
     }
   );
-  direction = steering.direction;
-  targetSpeedFactor = steering.targetSpeedFactor;
+  const { direction, targetSpeedFactor } = steering;
 
   const posture = chooseWeaponPosture({
     combatant,

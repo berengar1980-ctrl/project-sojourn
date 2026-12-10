@@ -176,6 +176,32 @@ function syncBodyPositions(world: WorldPhysics, dt: number): void {
   });
 }
 
+/** Coarse remote integration is allowed only for slow bodies. Fast or tiny
+ * fragments retain the established physical substep to limit tunneling.
+ */
+function backgroundDriftSteps(bodies: readonly LocalAsteroid[], seconds: number): number {
+  const fast = bodies.some(
+    (body) =>
+      Math.hypot(body.physics.velocity.x, body.physics.velocity.y) * seconds >
+      Math.max(0.5, body.radius * 0.25)
+  );
+  return fast ? Math.ceil(seconds / LOCAL_PHYSICS_STEP_SECONDS) : 1;
+}
+
+/** Advance the same physical bodies and publish their actual pose. No deferred
+ * time debt or parallel wreck state may survive a field handoff.
+ */
+export function advanceBackgroundSalvageDrift(field: SalvageField, deltaSeconds: number): void {
+  const dt = boundedSimulationStep(deltaSeconds, 0.25);
+  if (dt <= 0) return;
+  const world = getPhysics(field);
+  const steps = backgroundDriftSteps(world.bodies, dt);
+  for (let step = 0; step < steps; step++) {
+    advanceFieldBodies(world.bodies, dt / steps, field.width, field.height);
+  }
+  syncBodyPositions(world, dt);
+}
+
 /** Keep the asteroid engine authoritative instead of maintaining a second salvage solver. */
 export function advanceSalvageContainerDrift(field: SalvageField, deltaSeconds: number): void {
   const dt = boundedSimulationStep(deltaSeconds, LOCAL_PHYSICS_STEP_SECONDS);
