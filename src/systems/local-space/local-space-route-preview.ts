@@ -201,6 +201,8 @@ function clearanceAlternative(options: PointRoutePlanningOptions, plan: PointRou
   // A larger margin cannot solve an empty plan. Try present geometry at the
   // physical floor first; actual swept contact checks still use that floor.
   if (!plan.route.length && options.minimumClearance !== undefined) {
+    if (options.clearance === options.minimumClearance && !options.predictionSeconds)
+      return plan;
     return planPointRoute({
       ...options,
       clearance: options.minimumClearance,

@@ -165,6 +165,26 @@ assert(
 );
 assert(Math.hypot(worker.velocity.x, worker.velocity.y) <= 0.1);
 
+const turningWorker = {
+  position: { x: 100, y: 100 },
+  velocity: { x: 0, y: 0 },
+  headingRadians: 0,
+  speed: 0,
+};
+advanceAutopilotRoute(
+  turningWorker,
+  [turningWorker.position, { x: 100, y: 500 }],
+  1,
+  100,
+  0.1,
+  true,
+  false,
+  1,
+  { obstacles: [], clearance: 30, manageLeg: false },
+  flightPerformance
+);
+assert(turningWorker.headingRadians > 0, 'a checked flight step commits its actual hull heading');
+
 const blockedShip = {
   position: { x: 200, y: 200 },
   velocity: { x: 20, y: 0 },

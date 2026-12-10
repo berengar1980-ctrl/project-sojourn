@@ -185,8 +185,8 @@ function findGridRoute(
 
   const columns = Math.max(1, Math.ceil(width / GRID_SIZE));
   const rows = Math.max(1, Math.ceil(height / GRID_SIZE));
-  const startNode = closestGridNode(start, columns, rows);
-  const endNode = closestGridNode(end, columns, rows);
+  const startNode = { ...closestGridNode(start, columns, rows), ...start };
+  const endNode = { ...closestGridNode(end, columns, rows), ...end };
   const open = new MinPriorityQueue();
   const nodes = new Map<string, GridNode>();
   const cameFrom = new Map<string, string>();
@@ -221,20 +221,21 @@ function findGridRoute(
     for (const neighbor of neighbors(current, columns, rows)) {
       const neighborKey = key(neighbor.column, neighbor.row);
       if (closed.has(neighborKey)) continue;
-      const tentative = (cost.get(entry.key) ?? Infinity) + distance(current, neighbor);
+      const next = neighborKey === endKey ? endNode : neighbor;
+      const tentative = (cost.get(entry.key) ?? Infinity) + distance(current, next);
       if (tentative >= (cost.get(neighborKey) ?? Infinity)) continue;
       const cell = neighbor.row * columns + neighbor.column;
       let availability = pointAvailability[cell];
       if (!availability) {
-        availability = pointClear(neighbor, obstacles, clearance) ? 1 : 2;
+        availability = pointClear(next, obstacles, clearance) ? 1 : 2;
         pointAvailability[cell] = availability;
       }
       if (availability === 2) continue;
-      if (!routeSegmentClear(current, neighbor, obstacles, clearance * 0.92)) continue;
+      if (!routeSegmentClear(current, next, obstacles, clearance)) continue;
 
-      const priority = tentative + distance(neighbor, endNode);
+      const priority = tentative + distance(next, endNode);
       cameFrom.set(neighborKey, entry.key);
-      nodes.set(neighborKey, neighbor);
+      nodes.set(neighborKey, next);
       cost.set(neighborKey, tentative);
       estimate.set(neighborKey, priority);
       open.push({ key: neighborKey, priority });

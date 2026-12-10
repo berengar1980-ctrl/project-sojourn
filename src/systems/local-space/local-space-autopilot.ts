@@ -396,6 +396,7 @@ function commitFlightRotation(ship: LocalShipState, trial: LocalShipState): void
 function commitFlightPose(ship: LocalShipState, trial: LocalShipState): void {
   Object.assign(ship.position, trial.position);
   Object.assign(ship.velocity, trial.velocity);
+  ship.headingRadians = trial.headingRadians;
   syncShipManeuvering(ship, trial);
 }
 
