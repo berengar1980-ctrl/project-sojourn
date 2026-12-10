@@ -1,3 +1,4 @@
+import type { WorldPoint } from '../../core/world-types';
 import type { RouteSpeedProfile } from '../../core/field-geometry';
 import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-flight-physics';
 
@@ -36,4 +37,21 @@ export function routePerformance(
   };
   if (speed >= profile.cruiseSpeed) return performance;
   return { ...performance, maneuver: { ...performance.maneuver, boostActive: false } };
+}
+
+/** Select translation only when the current navigation policy allows it. */
+export function routeTranslation(
+  position: WorldPoint,
+  waypoint: WorldPoint,
+  omni: boolean,
+  constrained: boolean,
+  terminal: boolean,
+  headingError: number
+): { translation?: WorldPoint } {
+  if (!omni && !constrained && !(terminal && Math.abs(headingError) > 0.35)) return {};
+  const dx = waypoint.x - position.x;
+  const dy = waypoint.y - position.y;
+  const magnitude = Math.hypot(dx, dy);
+  const translation = magnitude > 0 ? { x: dx / magnitude, y: dy / magnitude } : { x: 0, y: 0 };
+  return { translation };
 }
