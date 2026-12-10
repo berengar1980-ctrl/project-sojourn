@@ -2642,3 +2642,8 @@ The candidate planner evaluates detached physical poses and returns commands
 and predicted positions. It is not connected to live navigation yet and owns
 no saved state. Existing checkpoints, physical integrator and routes remain
 unchanged.
+
+Timed maneuver sequences and combined translation/rotation are simulated
+without a reference path. Command elapsed time is supplied by the caller;
+the planner still owns no runtime or persisted state. Live integration
+and full CI acceptance remain pending.

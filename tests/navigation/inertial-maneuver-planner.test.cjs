@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
-const { planFlightManeuver, advanceFlightManeuver } = loadStandaloneTypeScriptModule(
+const { planFlightManeuver, advanceManeuverSequence } = loadStandaloneTypeScriptModule(
   path.resolve(__dirname, '../..'),
   'src/systems/navigation/inertial-maneuver-planner.ts'
 );
@@ -35,7 +35,7 @@ assert(clear.safe);
 assert.equal(JSON.stringify(ship), initial, 'planning never mutates the live pose');
 assert(clear.trajectory.at(-1).x > 100);
 const live = structuredClone(ship);
-advanceFlightManeuver(live, clear.maneuver, performance, 0.1);
+advanceManeuverSequence(live, clear.maneuver, performance, 0, 0.1);
 assert.deepEqual(live.position, clear.trajectory[1], 'forecast uses the live integrator');
 assert(live.position.x > 0, 'existing momentum survives the command');
 
@@ -51,3 +51,37 @@ const moving = planFlightManeuver({
 });
 assert(moving.safe);
 console.log('PASS inertial command search, detached prediction and swept obstacle clearance');
+
+const sequence = {
+  kind: 'sequence',
+  first: { kind: 'coast' },
+  second: { kind: 'brake' },
+  switchSeconds: 0.8,
+};
+const staged = structuredClone(ship);
+advanceManeuverSequence(staged, sequence, performance, 0, 0.8);
+assert.equal(staged.velocity.x, 70);
+advanceManeuverSequence(staged, sequence, performance, 0.8, 0.1);
+assert(staged.velocity.x < 70);
+const sideways = structuredClone(ship);
+sideways.velocity = { x: 0, y: 0 };
+advanceManeuverSequence(
+  sideways,
+  { kind: 'translate', direction: { x: 0, y: 1 }, speed: 40 },
+  performance,
+  0,
+  0.1
+);
+assert.equal(sideways.headingRadians, 0);
+assert(sideways.velocity.y > 0);
+const diagonal = structuredClone(sideways);
+advanceManeuverSequence(
+  diagonal,
+  { kind: 'turn-translate', heading: 0.5, direction: { x: 0.6, y: 0.8 }, speed: 40 },
+  performance,
+  0,
+  0.1
+);
+assert(diagonal.headingRadians > 0);
+assert(diagonal.velocity.x > 0);
+console.log('PASS timed sequences and independent translation and rotation');

@@ -11,11 +11,27 @@ import {
   type ShipFlightPerformance,
 } from '../../core/ship-flight-physics';
 
-export type FlightManeuver =
+export type FlightCommand =
   | { readonly kind: 'drive'; readonly heading: number; readonly speed: number }
   | { readonly kind: 'translate'; readonly direction: WorldPoint; readonly speed: number }
+  | { readonly kind: 'turn'; readonly heading: number }
+  | {
+      readonly kind: 'turn-translate';
+      readonly heading: number;
+      readonly direction: WorldPoint;
+      readonly speed: number;
+    }
   | { readonly kind: 'coast' }
   | { readonly kind: 'brake' };
+
+export interface FlightManeuverSequence {
+  readonly kind: 'sequence';
+  readonly first: FlightCommand;
+  readonly second: FlightCommand;
+  readonly switchSeconds: number;
+}
+
+export type FlightManeuver = FlightCommand | FlightManeuverSequence;
 
 export interface ManeuverPlanningInput {
   readonly ship: PhysicalShipState;
@@ -26,6 +42,7 @@ export interface ManeuverPlanningInput {
   readonly bounds?: ShipFlightBounds;
   readonly horizonSeconds?: number;
   readonly previous?: FlightManeuver;
+  readonly previousElapsedSeconds?: number;
 }
 
 export interface ManeuverPlan {
@@ -34,6 +51,7 @@ export interface ManeuverPlan {
   readonly safe: boolean;
   readonly score: number;
   readonly contactSeconds?: number;
+  readonly durationSeconds: number;
 }
 
 const STEP = 0.1;
@@ -45,16 +63,25 @@ function range(a: WorldPoint, b: WorldPoint): number {
 /** Execute the same command used in the forecast, without a path-error feedback term. */
 export function advanceFlightManeuver(
   ship: PhysicalShipState,
-  maneuver: FlightManeuver,
+  maneuver: FlightCommand,
   performance: ShipFlightPerformance,
   seconds: number,
   bounds?: ShipFlightBounds
 ): void {
-  if (maneuver.kind !== 'drive') {
+  if (maneuver.kind !== 'drive' && maneuver.kind !== 'turn' && maneuver.kind !== 'turn-translate') {
     ship.angularThrust = 0;
     ship.turnRateRadiansPerSecond = 0;
   }
-  if (maneuver.kind === 'coast') {
+  if (maneuver.kind === 'turn') {
+    turnShipTowardHeading(
+      ship,
+      maneuver.heading,
+      performance.turnRateRadiansPerSecond,
+      seconds,
+      performance.authority
+    );
+  }
+  if (maneuver.kind === 'coast' || maneuver.kind === 'turn') {
     ship.longitudinalThrust = 0;
     ship.lateralThrust = 0;
     delete ship.cruiseThrust;
@@ -67,7 +94,7 @@ export function advanceFlightManeuver(
     return;
   }
   const headingError =
-    maneuver.kind === 'drive'
+    maneuver.kind === 'drive' || maneuver.kind === 'turn-translate'
       ? turnShipTowardHeading(
           ship,
           maneuver.heading,
@@ -82,7 +109,7 @@ export function advanceFlightManeuver(
     targetSpeed: maneuver.speed,
     acceleration: performance.accelerationMetersPerSecond2,
     deltaSeconds: seconds,
-    ...(maneuver.kind === 'translate'
+    ...(maneuver.kind === 'translate' || maneuver.kind === 'turn-translate'
       ? { translation: maneuver.direction, translationMultiplier: 0.4 }
       : {}),
     ...(performance.authority ? { authority: performance.authority } : {}),
@@ -90,7 +117,33 @@ export function advanceFlightManeuver(
   });
 }
 
-function candidates(input: ManeuverPlanningInput): FlightManeuver[] {
+/** Sequences use elapsed command time, not proximity to predicted positions. */
+export function advanceManeuverSequence(
+  ship: PhysicalShipState,
+  maneuver: FlightManeuver,
+  performance: ShipFlightPerformance,
+  elapsed: number,
+  seconds: number,
+  bounds?: ShipFlightBounds
+): void {
+  if (maneuver.kind !== 'sequence') {
+    advanceFlightManeuver(ship, maneuver, performance, seconds, bounds);
+    return;
+  }
+  const firstSeconds = Math.max(0, Math.min(seconds, maneuver.switchSeconds - elapsed));
+  if (firstSeconds > 0) advanceFlightManeuver(ship, maneuver.first, performance, firstSeconds, bounds);
+  if (seconds > firstSeconds)
+    advanceFlightManeuver(ship, maneuver.second, performance, seconds - firstSeconds, bounds);
+}
+
+function remainingManeuver(input: ManeuverPlanningInput): FlightManeuver | undefined {
+  const previous = input.previous;
+  if (previous?.kind !== 'sequence') return previous;
+  const remaining = previous.switchSeconds - (input.previousElapsedSeconds ?? 0);
+  return remaining > 0 ? { ...previous, switchSeconds: remaining } : previous.second;
+}
+
+function candidates(input: ManeuverPlanningInput, previous?: FlightManeuver): FlightManeuver[] {
   const { ship, target, performance } = input;
   const dx = target.x - ship.position.x;
   const dy = target.y - ship.position.y;
@@ -101,7 +154,7 @@ function candidates(input: ManeuverPlanningInput): FlightManeuver[] {
     Math.sqrt(2 * performance.accelerationMetersPerSecond2 * distance)
   );
   const commands: FlightManeuver[] = [{ kind: 'brake' }, { kind: 'coast' }];
-  if (input.previous) commands.push(input.previous);
+  if (previous) commands.push(previous);
   for (const offset of [0, -0.35, 0.35, -0.75, 0.75, -1.2, 1.2, -1.57, 1.57]) {
     commands.push({ kind: 'drive', heading: bearing + offset, speed });
     commands.push({ kind: 'drive', heading: bearing + offset, speed: speed * 0.55 });
@@ -115,7 +168,43 @@ function candidates(input: ManeuverPlanningInput): FlightManeuver[] {
       });
     }
   }
+  addCompositeCandidates(commands, input, bearing, speed);
   return commands;
+}
+
+function addCompositeCandidates(
+  commands: FlightManeuver[],
+  input: ManeuverPlanningInput,
+  bearing: number,
+  speed: number
+): void {
+  const drive: FlightCommand = { kind: 'drive', heading: bearing, speed };
+  for (const offset of [-0.75, 0.75]) {
+    const heading = bearing + offset;
+    const direction = { x: Math.cos(heading), y: Math.sin(heading) };
+    const first: FlightCommand = { kind: 'drive', heading, speed };
+    commands.push({ kind: 'sequence', first, second: drive, switchSeconds: 1.2 });
+    commands.push({
+      kind: 'turn-translate',
+      heading: bearing,
+      direction,
+      speed: Math.min(speed, input.performance.combatSpeed * 0.4),
+    });
+  }
+  commands.push({ kind: 'sequence', first: { kind: 'coast' }, second: drive, switchSeconds: 0.8 });
+  const velocity = input.ship.velocity;
+  if (Math.hypot(velocity.x, velocity.y) < 1) return;
+  const reverseHeading = Math.atan2(-velocity.y, -velocity.x);
+  const angle = Math.atan2(
+    Math.sin(reverseHeading - input.ship.headingRadians),
+    Math.cos(reverseHeading - input.ship.headingRadians)
+  );
+  commands.push({
+    kind: 'sequence',
+    first: { kind: 'turn', heading: reverseHeading },
+    second: { kind: 'brake' },
+    switchSeconds: Math.abs(angle) / Math.max(0.01, input.performance.turnRateRadiansPerSecond),
+  });
 }
 
 function detachedPose(ship: PhysicalShipState): PhysicalShipState {
@@ -137,7 +226,8 @@ function forecast(
   input: ManeuverPlanningInput,
   maneuver: FlightManeuver,
   obstacles: readonly FieldRouteObstacle[],
-  horizon: number
+  horizon: number,
+  previous: FlightManeuver | undefined
 ): ManeuverPlan {
   const trial = detachedPose(input.ship);
   const trajectory: WorldPoint[] = [{ ...trial.position }];
@@ -145,13 +235,21 @@ function forecast(
   for (let time = 0; time < horizon - 0.000001;) {
     const seconds = Math.min(STEP, horizon - time);
     const start = { ...trial.position };
-    advanceFlightManeuver(trial, maneuver, input.performance, seconds, input.bounds);
+    advanceManeuverSequence(trial, maneuver, input.performance, time, seconds, input.bounds);
     trajectory.push({ ...trial.position });
     const contact = obstacles.some((rock) =>
       flightStepContactsObstacle(start, trial.position, rock, input.clearance, time, time + seconds)
     );
-    if (contact)
-      return { maneuver, trajectory, safe: false, score: -Infinity, contactSeconds: time + seconds };
+    if (contact) {
+      return {
+        maneuver,
+        trajectory,
+        safe: false,
+        score: -Infinity,
+        contactSeconds: time + seconds,
+        durationSeconds: time + seconds,
+      };
+    }
     effort +=
       (Math.abs(trial.angularThrust) +
         Math.abs(trial.lateralThrust) +
@@ -161,15 +259,16 @@ function forecast(
   }
   const remaining = range(trial.position, input.target);
   const speed = Math.hypot(trial.velocity.x, trial.velocity.y);
-  const stoppingDistance = speed ** 2 / Math.max(1, 2 * input.performance.accelerationMetersPerSecond2);
+  const stoppingDistance =
+    speed ** 2 / Math.max(1, 2 * input.performance.accelerationMetersPerSecond2);
   const overshoot = Math.max(0, stoppingDistance - remaining);
   const score =
     range(input.ship.position, input.target) -
     remaining -
     overshoot * 2 -
     effort * 0.5 +
-    (maneuver === input.previous ? 3 : 0);
-  return { maneuver, trajectory, safe: true, score };
+    (maneuver === previous ? 3 : 0);
+  return { maneuver, trajectory, safe: true, score, durationSeconds: horizon };
 }
 
 /** Bounded receding-horizon search. Samples commands, never a reference polyline. */
@@ -177,8 +276,9 @@ export function planFlightManeuver(input: ManeuverPlanningInput): ManeuverPlan {
   const horizon = Math.max(STEP, Math.min(6, input.horizonSeconds ?? 3));
   const obstacles = nearbyObstacles(input, horizon);
   let best: ManeuverPlan | undefined;
-  for (const command of candidates(input)) {
-    const plan = forecast(input, command, obstacles, horizon);
+  const previous = remainingManeuver(input);
+  for (const command of candidates(input, previous)) {
+    const plan = forecast(input, command, obstacles, horizon, previous);
     if (!best || (plan.safe && (!best.safe || plan.score > best.score))) best = plan;
     else if (!best.safe && !plan.safe && (plan.contactSeconds ?? 0) > (best.contactSeconds ?? 0))
       best = plan;

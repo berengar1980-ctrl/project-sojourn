@@ -3070,3 +3070,8 @@ No historical feature IDs change. The new bounded command search simulates
 drive, translation, coasting and braking with the shared flight integrator
 and swept collision checks. Existing route and combat controllers are not
 yet connected. Dedicated regression and full CI acceptance pending.
+
+Timed maneuver sequences and combined translation/rotation are simulated
+without a reference path. Command elapsed time is supplied by the caller;
+the planner still owns no runtime or persisted state. Live integration
+and full CI acceptance remain pending.
