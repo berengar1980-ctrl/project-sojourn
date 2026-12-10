@@ -2488,3 +2488,23 @@ no extra integrator or save field. Tests cover a complete offset, ordinary
 long turn, fast-yaw rejection and momentum rejection. Historical replay
 references unchanged; actual collision/replay comparison, formatting,
 lint, full tests and build on this revision remain unverified. No merge.
+
+### PR #464 – regression containment after full CI, 10.12.2026
+
+Quality gate 48489803517 on 3d617a31: format, lint, TypeScript,
+dependency and persistence architecture passed; 448 tests passed, eight
+failed. The new selective lateral-route test passed. Failures: historical
+combined replay, dense attack passage, obstructed ram, shared integrator
+parity, reverse-correction source contract, blocked traffic step,
+multifield drone reload, and two oversized modules in architecture test.
+The broad tactical route envelope, capture and route-rounding changes are
+withdrawn to the base revision. One existing planner remains authoritative.
+Direct orders and omnidirectional hulls keep their existing command and
+waypoint policy; the new braking/lateral policy applies to multi-leg
+non-omnidirectional routes. Reverse translation still delegates to the
+same fixed-heading command. Traffic helpers and route parameters are
+extracted without a second physics tick; route display remains a polyline.
+Historical replay hashes and all test criteria are unchanged. Tactical
+integration and safe alternate-path search are explicitly open again.
+The multifield reload and all remaining tests must be confirmed by CI;
+no local build environment, no acceptance or merge.
