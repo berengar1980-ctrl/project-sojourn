@@ -116,6 +116,7 @@ export class LocalSpaceAutopilotHazards {
     this.elapsed = 0;
     const forceRecovery = this.recoveryPending;
     this.recoveryPending = false;
+    if (this.retried && !forceRecovery && !route[index] && !workTarget) return { route, index };
     const clearance = Math.max(this.shield.radiusX, this.shield.radiusY) + 24;
     const endpoint = route[route.length - 1];
     if (
