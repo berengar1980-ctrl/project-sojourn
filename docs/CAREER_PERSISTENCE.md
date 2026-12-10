@@ -2626,3 +2626,12 @@ the omnidirectional drone trajectory after a multifield reload. Restored
 the existing omni waypoint lifecycle and direct flight command policy.
 No checkpoint schema changes or test expectation changes; restore
 continuity must be confirmed on the new CI revision.
+
+### Continuous cruise presentation and flight forecast (PR #467)
+
+The optional `cruiseThrust` flag is derived presentation telemetry for the
+current powered flight command. It is cleared on braking, power loss and
+order reset; it is not a new checkpoint authority or required save field.
+The shared swept-contact forecast advances a detached physical pose and
+retains no state. Existing flight commands, route decisions, ship stats,
+checkpoint owners and save versions remain unchanged.
