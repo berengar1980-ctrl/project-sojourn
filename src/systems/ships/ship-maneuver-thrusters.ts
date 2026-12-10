@@ -7,6 +7,7 @@ export interface ManeuverDemand {
   readonly angularThrust: number;
   readonly lateralThrust: number;
   readonly longitudinalThrust: number;
+  readonly cruiseThrust?: boolean;
   /** A small physical station-keeping impulse, not a main-engine command. */
   readonly rcsOnly?: boolean;
 }
@@ -18,10 +19,14 @@ export interface ManeuverThrusterBurst {
 
 export function mainEngineThrust(demand: {
   readonly longitudinalThrust?: number;
+  readonly cruiseThrust?: boolean;
   readonly rcsOnly?: boolean;
 }): number {
-  const thrust = Math.max(0, Math.min(1, demand.longitudinalThrust ?? 0));
-  return demand.rcsOnly || thrust <= 0.01 ? 0 : thrust;
+  const delivered = demand.longitudinalThrust ?? 0;
+  if (demand.rcsOnly || delivered < -0.02) return 0;
+  const floor = demand.cruiseThrust ? 0.4 : 0;
+  const thrust = Math.max(floor, Math.min(1, delivered));
+  return thrust <= 0.01 ? 0 : thrust;
 }
 
 function torqueSign(thruster: ShipManeuverThruster, source: ShipHardpoints): number {
@@ -134,6 +139,8 @@ export class ThrusterPresentation {
       : this.lateral.update(demand.lateralThrust, 0.08, now);
     const threshold =
       demand.longitudinalThrust > 0 && source.engines?.length ? 0.01 : turning ? 0.02 : 0.08;
+    // Braking must extinguish the drive immediately, including small sign changes.
+    if (demand.longitudinalThrust < -0.02) this.longitudinal.reset();
     const longitudinalThrust = this.longitudinal.update(demand.longitudinalThrust, threshold, now);
     return { ...demand, angularThrust, lateralThrust, longitudinalThrust };
   }

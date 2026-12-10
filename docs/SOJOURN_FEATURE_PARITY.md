@@ -3055,3 +3055,11 @@ Flugphysik, Routen, Kampfentscheidungen und Save-Schema bleiben unverändert.
 Regressionen prüfen kontinuierliche Effekte, getrennte Schiffe und die
 gemeinsame Nutzung in Kampagne und PvP. Visuelle und akustische Abnahme
 im Spiel bleibt offen.
+
+## Review-Log (2026-12-10): Cruise presentation foundation (PR #467)
+
+No change to historical feature IDs. Main-engine presentation and cockpit
+audio share derived cruise telemetry and extinguish on braking. The new
+swept-contact forecast is a reusable helper, not yet integrated into route
+or combat decisions. Existing flight physics and navigation remain unchanged.
+Full test and build acceptance remains pending.

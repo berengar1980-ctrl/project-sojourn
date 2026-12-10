@@ -161,6 +161,7 @@ export interface StrategicCombatantSnapshot {
   readonly angularThrust: number;
   readonly lateralThrust?: number;
   readonly longitudinalThrust?: number;
+  readonly cruiseThrust?: boolean;
   readonly boostSeconds: number;
   readonly boostActive: boolean;
   readonly boostCooldownSeconds: number;

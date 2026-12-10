@@ -150,6 +150,7 @@ export class LocalPirateTraffic {
         angularThrust: ship.angularThrust ?? 0,
         lateralThrust: ship.lateralThrust ?? 0,
         longitudinalThrust: ship.longitudinalThrust ?? 0,
+        cruiseThrust: ship.cruiseThrust === true,
         velocity: { ...ship.velocity },
       });
     }
