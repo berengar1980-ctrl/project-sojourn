@@ -72,6 +72,7 @@ export interface RouteGoalOptions {
   readonly deltaSeconds?: number;
   /** Player order execution already owns waypoint advancement. */
   readonly advanceWaypoints?: boolean;
+  readonly waypointCaptureLimit?: number;
   /** Crew detection and crossing-traffic yielding decide when to replan moving bodies. */
   readonly retainMovingObstacles?: boolean;
 }
@@ -279,7 +280,10 @@ export function fieldRouteTarget(
   const planning = trafficPlanningObstacles(target, forecast, clearance);
   const validation = routeValidationObstacles(planning, goal);
   const saved = refreshMovingRouteGoal(ship, target, planning, clearance, goal, bounds);
-  const capture = routeWaypointCaptureRadius(routePhysicalSpeed(ship));
+  const capture = Math.min(
+    routeWaypointCaptureRadius(routePhysicalSpeed(ship)),
+    goal.waypointCaptureLimit ?? Infinity
+  );
   if (saved) {
     while (
       goal.advanceWaypoints !== false &&
