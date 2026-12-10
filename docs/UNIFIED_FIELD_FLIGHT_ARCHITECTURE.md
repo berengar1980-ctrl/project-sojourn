@@ -2880,3 +2880,55 @@ does not yet apply to every synchronous NPC/combat replan or mining
 work order. Actual visual line forecast, empirical lateral frequency,
 rapid retarget quality and full regression/replay/build acceptance
 remain open. No merge.
+
+### Verified route presentation and shared work/departure forecasts
+
+CI 48549219744 on d0db5095 passed all nine focused regressions,
+the paired audit and browser restart smoke; the full gate stopped on
+an exact test formatting diff. Applied it in 4fc825c3.
+
+The route worker now returns completed contact-free flight traces with
+active waypoint indices, including samples at index transitions. A
+presentation-only WeakMap keyed by the committed route array retains
+these traces. Both mining-field and salvage navigation drawing clip to
+the current leg and actual position; if the ship diverges more than
+30m or the route is replaced, the committed geometry is drawn instead.
+No preview is used as a second authoritative route. No additional
+per-frame simulation is needed for display. Mining/scan worker verifies
+its selected work approach and tests one alternate angle on a failed
+trace. Existing safe geometry and live crew response remain available.
+
+Salvage point and work planning now receives live velocity, bow, actual
+performance and the existing traffic clearance floor. Initial route
+selection may run the shared full trace; moving-target/traffic reviews
+use motion-aware geometry, not repeated 120-second traces. Salvage
+snapshot/view expose the existing active route index. NPCs with
+physical performance check a new committed point route against nearby
+static solids using the shared 2.4-second actual-autopilot forecast.
+Only if threatened, test one wider-clearance route and commit it if
+its departure is clear. Existing exit/fallback regions, drones, moving
+traffic priority and actual contact handling remain unchanged.
+The civilian crew forecast delegates to that same short-horizon helper.
+
+Audit now runs the actual point-order preview planner when available
+and the historical planner otherwise. Complete comparison on 4fc825c3:
+20s orders base/candidate 40/14 solid contacts, 192.55/77.91 damage,
+32/16 arrivals, RMS 8.62/24.06m, empty plans 6/41, risk courses 0/37,
+lateral/diagonal episodes 0/2 vs 0/4.
+90s orders 65/62 contacts, 135.65/96.70 damage, 76/79 arrivals,
+RMS 10.34/9.75m, empty plans 0/3, risk courses 0/6, lateral/diagonal
+0/5 vs 0/2. Total 105/76 contacts, 328.20/174.61 damage, 108/95
+arrivals. Rapid retarget efficiency and sustained lateral use remain
+unaccepted; these data are not an acceptance pass.
+
+CI 48551317626 on 4fc825c3 passed nine focused regressions and audit;
+Prettier failed in salvage service, addressed by removing the redundant
+route-motion adapter. CI 48552030440 on 4b6646d3 passed nine focused
+regressions including new detached departure test; exact Prettier
+test diff applied here. Full lint/typecheck/dependency/persistence,
+replay and production build still unverified. Local git ls-remote
+again failed to resolve github.com. No change to historical hashes,
+physics or ship statistics. Combat retains its 2.4s native forecast;
+a long fixed trajectory is not yet a safe model for moving tactical
+goals. Remaining work: rapid retarget recovery, empirical RCS use,
+full gate, visual playtest and NPC/combat route-preview acceptance.

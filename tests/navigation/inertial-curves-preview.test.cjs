@@ -215,15 +215,10 @@ assert(!collisionTrace.completed);
 const departing = pose(start);
 const departureBefore = JSON.stringify(departing);
 assert.equal(
-  previewAutopilotContact(
-    departing,
-    [start, { x: 500, y: 100 }],
-    1,
-    [obstacle],
-    25,
-    100,
-    { ...flightPerformance, combatSpeed: 100 }
-  )?.obstacle.id,
+  previewAutopilotContact(departing, [start, { x: 500, y: 100 }], 1, [obstacle], 25, 100, {
+    ...flightPerformance,
+    combatSpeed: 100,
+  })?.obstacle.id,
   obstacle.id
 );
 assert.equal(

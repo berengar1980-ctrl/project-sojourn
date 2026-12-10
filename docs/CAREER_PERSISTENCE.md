@@ -2686,3 +2686,11 @@ save field or migration. The optional previewEntryLead planner input
 is transient. Direct RCS arrivals reuse the physical controller and
 do not add a persisted mode flag. NPC cruise telemetry is a derived
 view copy. Final checkpoint/reload tests remain pending.
+
+PR #466 route presentation/work follow-up: the completed trace cache is
+presentation-only, keyed weakly by an existing route array, and never
+serialized or used by the flight controller. Salvage exposes its
+existing route index in the view snapshot. Work approach and NPC
+departure forecasts use detached poses and existing waypoint commitment;
+no new authoritative fields, migration, or independent state owner.
+Full checkpoint and replay acceptance remains pending.

@@ -3161,3 +3161,17 @@ damage, 93 vs 108 arrivals; rapid target changes remain problematic.
 All nine focused tests and Prettier passed on 66b06cbb; test-global
 name conflict fixed in 209558fe, latest checks pending. Full
 trajectory display and synchronous NPC/combat preview remain open.
+
+## Review-log (2026-12-10): predicted flight display and work approaches
+
+Added completed-trace presentation in mining and salvage navigation,
+invalidated on changed route or significant deviation. Mining/scan
+worker verifies work approach and one alternative; salvage receives
+live entry motion and uses the same trace for initial orders. NPC
+new-route departures use the shared short forecast and one bounded
+alternative only when threatened. The paired audit now uses the real
+point-order worker planner when present: 76 vs 105 solid contacts,
+174.61 vs 328.20 damage, 95 vs 108 arrivals. Rapid retarget fidelity
+and sustained lateral episodes still open. Nine focused tests passed
+on 4b6646d3; exact formatting diff corrected. Full gate, replay/build
+and visual acceptance not yet verified.
