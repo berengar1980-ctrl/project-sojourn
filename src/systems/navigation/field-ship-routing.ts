@@ -1,7 +1,11 @@
 import type { WorldPoint } from '../../core/world-types';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import { ensurePhysicalShipVelocity } from '../../core/physical-ship-state';
-import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-flight-physics';
+import {
+  brakeShip,
+  type ShipFlightBounds,
+  type ShipFlightPerformance,
+} from '../../core/ship-flight-physics';
 import { distance, routeGoalMoved } from '../../core/field-geometry';
 import { fieldExitReached } from '../../core/local-space-exit';
 import { InertialNavigationRuntime } from './inertial-navigation-runtime';
@@ -83,6 +87,16 @@ function tryAbstractFieldOrder(
   return undefined;
 }
 
+function unreachableFieldTarget(target: WorldPoint, bounds?: ShipFlightBounds): boolean {
+  return Boolean(
+    bounds &&
+      (target.x < bounds.left ||
+        target.x > bounds.right ||
+        target.y < bounds.top ||
+        target.y > bounds.bottom)
+  );
+}
+
 export function moveFieldShip(
   ship: FieldRouteShip,
   target: WorldPoint,
@@ -98,6 +112,13 @@ export function moveFieldShip(
   bounds ??= registeredTrafficFlightBounds(ship);
   if (goal.radius && fieldExitReached(ship.position, target, goal.radius)) {
     return finishFieldOrder(ship);
+  }
+  if (!goal.radius && unreachableFieldTarget(target, bounds)) {
+    finishFieldOrder(ship);
+    brakeShip(ship, dt, performance, bounds);
+    ship.angularThrust = 0;
+    ship.turnRateRadiansPerSecond = 0;
+    return false;
   }
   beginTrafficLeg(ship, target);
   const abstract = tryAbstractFieldOrder(

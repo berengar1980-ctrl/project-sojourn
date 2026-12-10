@@ -71,7 +71,7 @@ for (const relative of sharedProductionPaths) {
 }
 
 const sharedTurningPaths = [
-  'src/systems/combat/strategic-combat-movement.ts',
+  'src/systems/navigation/inertial-maneuver-planner.ts',
   'src/systems/npcs/npc-sector-combat-movement.ts',
   'src/systems/local-space/local-space-autopilot.ts',
   'src/systems/local-space/local-space-mining-formation.ts',
@@ -112,7 +112,10 @@ for (const [relative, expectedDelegate] of [
 for (const [file, delegate] of [
   ['src/systems/combat/combat-inertial-thrust.ts', 'applySteeredShipThrust'],
   ['src/systems/local-space/local-space-autopilot.ts', 'applySteeredShipThrust'],
-  ['src/systems/navigation/field-ship-routing.ts', 'advanceAutopilotRoute'],
+  ['src/systems/navigation/field-ship-routing.ts', 'InertialNavigationRuntime'],
+  ['src/systems/combat/strategic-combat-movement.ts', 'InertialNavigationRuntime'],
+  ['src/systems/navigation/inertial-navigation-runtime.ts', 'advanceManeuverSequence'],
+  ['src/systems/navigation/inertial-maneuver-planner.ts', 'applySteeredShipThrust'],
 ]) {
   assert(fs.readFileSync(path.join(root, file), 'utf8').includes(delegate), file);
 }

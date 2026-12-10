@@ -211,13 +211,9 @@ const clearance = Math.max(
 let minimumGap = Infinity;
 for (let tick = 0; tick < 150; tick++) {
   moveCombatant(steeringShip, steeringTarget, 'attacker', 0.08, steeringArena, []);
-  minimumGap = Math.min(
-    minimumGap,
-    Math.hypot(
-      steeringShip.position.x - obstacle.position.x,
-      steeringShip.position.y - obstacle.position.y
-    )
-  );
+  const dx = steeringShip.position.x - obstacle.position.x;
+  const dy = steeringShip.position.y - obstacle.position.y;
+  minimumGap = Math.min(minimumGap, Math.hypot(dx, dy));
 }
 console.log(
   'COMBAT DETOUR ' +

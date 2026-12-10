@@ -2739,3 +2739,9 @@ application state and does not belong in the systems-only owner registry.
 
 Player local navigation now prefers bow-first travel on longer orders. The
 preference is a derived planning input, not a saved flag or a combat policy.
+
+Combat command clocks now invalidate their transient maneuver when the tactical
+order changes or power is lost; no checkpoint schema change is needed. Invalid
+out-of-bounds field orders use the shared brake command rather than attempting
+to reach an impossible coordinate. Regression diagnostics retain strict replay
+references while the functional combat behavior is being verified.
