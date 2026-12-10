@@ -257,7 +257,7 @@ export function chooseCombatFlightIntent(
   }
   if (deliberateRam) {
     delete ship.flightPass;
-    const destination = ramFlankTarget(ship, enemy, deltaSeconds);
+    const destination = ramFlankTarget(ship, enemy, deltaSeconds, Boolean(arena.obstacles?.length));
     return {
       kind: 'ram',
       destination,

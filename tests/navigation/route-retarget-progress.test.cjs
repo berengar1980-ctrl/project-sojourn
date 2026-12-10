@@ -169,6 +169,12 @@ for (let frame = 0; frame < 25; frame++) {
   emptyRoute = reviewed.route;
   emptyIndex = reviewed.index;
 }
+assert.equal(notices.filter((message) => message.includes('RISIKOFLUG')).length, 0);
+for (let frame = 0; frame < 75; frame++) {
+  const reviewed = hazards.review(0.1, emptyRoute, emptyIndex, undefined, destination);
+  emptyRoute = reviewed.route;
+  emptyIndex = reviewed.index;
+}
 assert.equal(notices.filter((message) => message.includes('RISIKOFLUG')).length, 1);
 assert.deepEqual(emptyRoute.at(-1), destination);
 assert.equal(emptyIndex, 1);

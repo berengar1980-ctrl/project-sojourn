@@ -66,7 +66,8 @@ function advanceRamApproach(
   range: number,
   sideX: number,
   sideY: number,
-  deltaSeconds: number
+  deltaSeconds: number,
+  obstructedArena: boolean
 ): void {
   if (!ship.ramApproach) {
     const dx = ship.position.x - enemy.position.x;
@@ -81,7 +82,7 @@ function advanceRamApproach(
     const closingSpeed =
       (ship.velocity.x - enemy.velocity.x) * towardX +
       (ship.velocity.y - enemy.velocity.y) * towardY;
-    advanceRamImpact(approach, range, closingSpeed, sideX, sideY, deltaSeconds);
+    advanceRamImpact(approach, range, closingSpeed, sideX, sideY, deltaSeconds, obstructedArena);
   }
   advanceRetryCooldown(approach, deltaSeconds);
   if (approach.retryCooldownSeconds === undefined && shouldIntercept(enemy)) {
@@ -97,12 +98,15 @@ function advanceRamImpact(
   closingSpeed: number,
   sideX: number,
   sideY: number,
-  deltaSeconds: number
+  deltaSeconds: number,
+  obstructedArena: boolean
 ): void {
   approach.impactElapsedSeconds = (approach.impactElapsedSeconds ?? 0) + deltaSeconds;
   const stalledNearContact = range <= RAM_RETRY_DISTANCE && closingSpeed < 25;
+  // In an obstacle field, release a stalled charge earlier to rebuild separation.
+  const retrySeconds = obstructedArena && stalledNearContact ? 4 : RAM_IMPACT_RETRY_SECONDS;
   if (
-    approach.impactElapsedSeconds < RAM_IMPACT_RETRY_SECONDS ||
+    approach.impactElapsedSeconds < retrySeconds ||
     (range <= RAM_RETRY_DISTANCE && !stalledNearContact)
   ) {
     return;
@@ -134,7 +138,8 @@ function advanceRetryCooldown(
 export function ramFlankTarget(
   ship: MutableCombatant,
   enemy: MutableCombatant,
-  deltaSeconds: number
+  deltaSeconds: number,
+  obstructedArena = false
 ): CombatPoint {
   if (!Number.isFinite(enemy.headingRadians)) return enemy.position;
   const sideX = -Math.sin(enemy.headingRadians);
@@ -142,7 +147,7 @@ export function ramFlankTarget(
   const relativeX = ship.position.x - enemy.position.x;
   const relativeY = ship.position.y - enemy.position.y;
   const range = Math.hypot(relativeX, relativeY);
-  advanceRamApproach(ship, enemy, range, sideX, sideY, deltaSeconds);
+  advanceRamApproach(ship, enemy, range, sideX, sideY, deltaSeconds, obstructedArena);
   const approach = ship.ramApproach!;
 
   const predicted = ramPredictedPosition(enemy, ramInterceptSeconds(ship, enemy));

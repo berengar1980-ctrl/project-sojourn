@@ -180,7 +180,9 @@ function chooseFaster(
   if (second.trace && !second.trace.contactId && first.trace?.contactId) return second;
   if (!first.plan.route.length && second.plan.route.length) return second;
   if (first.trace && second.trace && !first.trace.contactId && !second.trace.contactId) {
-    if (partialDistance(second.trace, options.target) < partialDistance(first.trace, options.target))
+    if (
+      partialDistance(second.trace, options.target) < partialDistance(first.trace, options.target)
+    )
       return second;
   }
   return first;
