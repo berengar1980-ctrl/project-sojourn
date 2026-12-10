@@ -1,13 +1,6 @@
 import type { MineContactLevel, ShipMineDefinition } from '../../core/combat-types';
 import { detectShipMine } from './mine-detection-service';
 import { combatRouteHeading } from './combat-asteroid-routing';
-import {
-  routeLateralSpeed,
-  routePlannedSpeed,
-  routeShouldStrafe,
-  ROUTE_ACCELERATION_MARGIN,
-} from '../../core/field-geometry';
-import { isUncrewedDrone } from '../../core/security-drone';
 import { shieldWorldCenter } from '../../core/ship-contact-geometry';
 import { asteroidCoverHeading } from './combat-asteroid-cover';
 import { predictedCollisionEvasion } from './combat-collision-evasion';
@@ -21,12 +14,7 @@ import type {
   MutableMine,
 } from './strategic-combat-types';
 import { clamp, distance, normalize } from './strategic-combat-geometry';
-import {
-  EDGE_WARNING_DISTANCE,
-  EDGE_PADDING,
-  DEFAULT_ACCELERATION,
-  DEFAULT_TURN_RATE,
-} from './strategic-combat-geometry';
+import { EDGE_WARNING_DISTANCE, EDGE_PADDING } from './strategic-combat-geometry';
 
 function arenaBoundaryAvoidance(
   combatant: MutableCombatant,
@@ -195,49 +183,6 @@ function routeTravelDirection(
   return waypoint ?? cover ?? direction;
 }
 
-/** Tactical policy supplies the same route envelope, without replacing weapon aim. */
-function detourMotion(
-  ship: MutableCombatant,
-  direction: CombatPoint,
-  factor: number,
-  allowLateral: boolean
-): { targetSpeedFactor: number; routeStrafeSpeedFactor?: number } {
-  const remaining = ship.asteroidRoute ?? [];
-  if (remaining.length < 2) return { targetSpeedFactor: factor };
-  const waypoint = remaining[0]!;
-  const range = distance(ship.position, waypoint);
-  const along =
-    (waypoint.x - ship.position.x) * direction.x + (waypoint.y - ship.position.y) * direction.y;
-  // Do not impose a stale geometric limit on a different evasive command.
-  if (range > 0.01 && along / range < 0.98) return { targetSpeedFactor: factor };
-  const route = [ship.asteroidRouteOrigin ?? ship.position, ...remaining];
-  const baseSpeed = Math.max(65, ship.setup.combatSpeed ?? 120);
-  const acceleration = Math.max(
-    12,
-    ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION
-  );
-  const profile = {
-    cruiseSpeed: baseSpeed * factor,
-    acceleration,
-    turnRate: Math.max(0.25, ship.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE),
-    brakeAtEnd: false,
-    minimumCornerSpeed: 8,
-  };
-  const lateral =
-    allowLateral &&
-    !isUncrewedDrone(ship.setup.id, ship.setup.shipId) &&
-    routeShouldStrafe(ship, route, 1, profile);
-  const speed = routePlannedSpeed(ship.position, route, 1, profile);
-  const targetSpeedFactor = Math.min(factor, speed / baseSpeed);
-  if (!lateral) return { targetSpeedFactor };
-  const lateralSpeed = Math.min(
-    speed,
-    routeLateralSpeed(profile.cruiseSpeed),
-    Math.sqrt(2 * acceleration * ROUTE_ACCELERATION_MARGIN * range)
-  );
-  return { targetSpeedFactor, routeStrafeSpeedFactor: lateralSpeed / baseSpeed };
-}
-
 export function steerCombatRoute(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -258,7 +203,6 @@ export function steerCombatRoute(
   targetSpeedFactor: number;
   clear: boolean;
   canAim: boolean;
-  routeStrafeSpeedFactor?: number;
 } {
   let { direction, targetSpeedFactor } = posture;
   const mineAvoidance = avoidDetectedMine(combatant, side, activeMines, direction);
@@ -325,7 +269,7 @@ export function steerCombatRoute(
     );
   }
 
-  return finishSteering(combatant, direction, targetSpeedFactor, posture.intentKind, {
+  const safety = evaluateSteeringSafety(combatant, {
     mines: Boolean(mineAvoidance),
     obstacle: Boolean(obstacle),
     boundary: Boolean(boundary),
@@ -334,19 +278,5 @@ export function steerCombatRoute(
     collision: Boolean(evasion),
     detour: routeBlocked,
   });
-}
-
-function finishSteering(
-  ship: MutableCombatant,
-  direction: CombatPoint,
-  targetSpeedFactor: number,
-  kind: CombatFlightIntent['kind'],
-  hazards: Parameters<typeof evaluateSteeringSafety>[1]
-) {
-  const safety = evaluateSteeringSafety(ship, hazards);
-  const motion =
-    hazards.waypoint && safety.canAim
-      ? detourMotion(ship, direction, targetSpeedFactor, kind === 'intercept')
-      : { targetSpeedFactor };
-  return { direction, ...motion, ...safety };
+  return { direction, targetSpeedFactor, ...safety };
 }
