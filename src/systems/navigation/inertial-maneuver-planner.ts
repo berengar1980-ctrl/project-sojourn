@@ -158,11 +158,7 @@ function candidates(input: ManeuverPlanningInput, previous?: FlightManeuver): Fl
   if (distance < 30) {
     const direction = { x: Math.cos(bearing), y: Math.sin(bearing) };
     for (const fraction of [0.1, 0.25, 0.5]) {
-      commands.push({
-        kind: 'translate',
-        direction,
-        speed: Math.min(speed, distance * fraction),
-      });
+      commands.push({ kind: 'translate', direction, speed: Math.min(speed, distance * fraction) });
     }
   }
   if (previous) commands.push(previous);
@@ -238,16 +234,17 @@ function forecast(
   maneuver: FlightManeuver,
   obstacles: readonly FieldRouteObstacle[],
   horizon: number,
-  previous: FlightManeuver | undefined
+  previous: FlightManeuver | undefined,
+  recordTrajectory = false
 ): ManeuverPlan {
   const trial = detachedPose(input.ship);
-  const trajectory: WorldPoint[] = [{ ...trial.position }];
+  const trajectory: WorldPoint[] = recordTrajectory ? [{ ...trial.position }] : [];
   let effort = 0;
   for (let time = 0; time < horizon - 0.000001;) {
     const seconds = Math.min(STEP, horizon - time);
-    const start = { ...trial.position };
+    const start = obstacles.length ? { ...trial.position } : trial.position;
     advanceManeuverSequence(trial, maneuver, input.performance, time, seconds, input.bounds);
-    trajectory.push({ ...trial.position });
+    if (recordTrajectory) trajectory.push({ ...trial.position });
     const contact = obstacles.some((rock) =>
       flightStepContactsObstacle(start, trial.position, rock, input.clearance, time, time + seconds)
     );
@@ -294,5 +291,5 @@ export function planFlightManeuver(input: ManeuverPlanningInput): ManeuverPlan {
     else if (!best.safe && !plan.safe && (plan.contactSeconds ?? 0) > (best.contactSeconds ?? 0))
       best = plan;
   }
-  return best!;
+  return forecast(input, best!.maneuver, obstacles, horizon, previous, true);
 }

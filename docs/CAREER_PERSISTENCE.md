@@ -2654,3 +2654,8 @@ The command clock is transient and resets on order replacement, contact or
 combat handoff. No new save schema or checkpoint owner; work approaches,
 salvage point orders, NPCs and combat retain their previous controllers.
 Full regression, arrival and visual acceptance remain pending.
+
+Navigation diagnostics record transient command categories and planning counts.
+Forecast samples are retained only for the selected command. Immediate contact
+checks remain per tick; longer checks are amortized. No checkpoint additions.
+The expanded audit includes stock hull movement profiles and dense fields.

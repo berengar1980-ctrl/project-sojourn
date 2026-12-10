@@ -12,11 +12,22 @@ const { flightStepContactsObstacle } = loadStandaloneTypeScriptModule(
   root,
   'src/core/ship-flight-physics.ts'
 );
+const { playerVariantShips } = loadStandaloneTypeScriptModule(
+  root,
+  'src/data/ships/player-variant-ships.ts'
+);
+const { resolveShipCombatMovementStats } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/ships/ship-stats.ts'
+);
 const dt = 0.05;
 const profiles = [
   { id: 'light', combatSpeed: 120, accelerationMetersPerSecond2: 40, turnRateRadiansPerSecond: 1.2 },
   { id: 'medium', combatSpeed: 100, accelerationMetersPerSecond2: 30, turnRateRadiansPerSecond: 0.8 },
   { id: 'heavy', combatSpeed: 75, accelerationMetersPerSecond2: 15, turnRateRadiansPerSecond: 0.4 },
+  ...playerVariantShips
+    .filter((ship) => ship.id.endsWith('-01'))
+    .map((ship) => ({ id: ship.id, ...resolveShipCombatMovementStats(ship) })),
 ];
 const rock = (id, x, y, radius, vx = 0, vy = 0) => ({
   id,
@@ -40,6 +51,19 @@ const scenarios = [
   { id: 'sideways', target: { x: 100, y: 460 }, obstacles: [] },
   { id: 'diagonal', target: { x: 150, y: 450 }, obstacles: [] },
   { id: 'reverse', target: { x: 40, y: 400 }, obstacles: [] },
+  {
+    id: 'dense',
+    target: { x: 1100, y: 400 },
+    obstacles: [
+      rock('a', 280, 340, 70),
+      rock('b', 430, 490, 85),
+      rock('c', 580, 350, 70),
+      rock('d', 740, 480, 80),
+      rock('e', 900, 340, 65),
+      rock('f', 500, 140, 70),
+      rock('g', 820, 650, 90),
+    ],
+  },
   { id: 'blocked', target: { x: 600, y: 400 }, obstacles: [rock('a', 600, 400, 80)] },
 ];
 const rounded = (n) => Math.round(n * 1000) / 1000;
@@ -76,10 +100,13 @@ function run(profile, scenario) {
   let steps = 0;
   let stallSeconds = 0;
   let longestStallSeconds = 0;
+  const commands = {};
   for (let frame = 0; frame < 1800; frame++) {
     const before = { ...ship.position };
     const start = clock.now();
     runtime.advance(input, dt);
+    const kind = runtime.diagnostics().kind;
+    commands[kind] = (commands[kind] ?? 0) + 1;
     const ms = clock.now() - start;
     totalMs += ms;
     maxMs = Math.max(maxMs, ms);
@@ -117,6 +144,8 @@ function run(profile, scenario) {
     finalGap: rounded(Math.hypot(ship.position.x - input.target.x, ship.position.y - input.target.y)),
     finalSpeed: rounded(Math.hypot(ship.velocity.x, ship.velocity.y)),
     contactFrames,
+    ...runtime.diagnostics(),
+    commands,
     peakSpeed: rounded(peakSpeed),
     distanceFlown: rounded(distanceFlown),
     lateralSeconds: rounded(lateralSeconds),

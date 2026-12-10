@@ -22,6 +22,12 @@ jobs:
           node-version: '20'
           cache: npm
       - run: npm ci
+      - name: Show exact formatting differences
+        run: |
+          for file in src/systems/navigation/inertial-*.ts scripts/audit-inertial-navigation.cjs; do
+            npx prettier "$file" > /tmp/sojourn-format
+            diff -u "$file" /tmp/sojourn-format || true
+          done
       - name: Run targeted regression
         run: node tests/navigation/inertial-maneuver-planner.test.cjs
       - name: Run navigation diagnostic matrix
