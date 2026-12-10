@@ -194,22 +194,6 @@ function chooseWeaponPosture(input: WeaponPostureInput): {
   return forward ? { heading: forward, strafe: travel } : { heading: travel };
 }
 
-function chooseNavigationPosture(
-  input: WeaponPostureInput,
-  targetSpeedFactor: number,
-  routeStrafeSpeedFactor: number | undefined
-) {
-  const posture = chooseWeaponPosture(input);
-  if (routeStrafeSpeedFactor === undefined || posture.strafe)
-    return { ...posture, targetSpeedFactor };
-  const heading = input.combatant.headingRadians;
-  return {
-    heading: { x: Math.cos(heading), y: Math.sin(heading) },
-    strafe: input.travel,
-    targetSpeedFactor: routeStrafeSpeedFactor,
-  };
-}
-
 function stopDestroyedCombatant(combatant: MutableCombatant): void {
   delete combatant.tractorLockSourceId;
   combatant.velocity.x = 0;
@@ -256,6 +240,8 @@ export function moveCombatant(
     deltaSeconds,
     deliberateRam
   );
+  let { direction } = intent;
+  let targetSpeedFactor = intent.speedFactor;
   if (intent.kind === 'pass') combatant.combatIntent = 'ANGRIFFSPASSAGE';
   if (intent.kind === 'extend') combatant.combatIntent = 'ABSTAND GEWINNEN';
 
@@ -269,29 +255,26 @@ export function moveCombatant(
     toward,
     deliberateRam,
     {
-      direction: intent.direction,
-      targetSpeedFactor: intent.speedFactor,
+      direction,
+      targetSpeedFactor,
       intentKind: intent.kind,
       ...(intent.destination ? { destination: intent.destination } : {}),
     }
   );
-  const direction = steering.direction;
+  direction = steering.direction;
+  targetSpeedFactor = steering.targetSpeedFactor;
 
-  const posture = chooseNavigationPosture(
-    {
-      combatant,
-      enemy,
-      range,
-      desired,
-      toward,
-      travel: direction,
-      canAim: steering.canAim,
-      deliberateRam,
-    },
-    steering.targetSpeedFactor,
-    steering.routeStrafeSpeedFactor
-  );
-  const targetSpeedFactor = posture.targetSpeedFactor;
+  const posture = chooseWeaponPosture({
+    combatant,
+    enemy,
+    range,
+    desired,
+    toward,
+    travel: direction,
+    canAim: steering.canAim,
+    deliberateRam,
+  });
+  const headingDirection = posture.heading;
   // RCS corrects the escape velocity before the hull completes its turn.
   const headingError = flightAngleDelta(
     combatant.headingRadians,
@@ -301,7 +284,7 @@ export function moveCombatant(
   updateStandardCombatBoost(
     combatant,
     enemy,
-    posture.heading,
+    headingDirection,
     range,
     desired,
     targetSpeedFactor,
@@ -314,7 +297,7 @@ export function moveCombatant(
     enemy,
     deltaSeconds,
     arena,
-    posture.heading,
+    headingDirection,
     targetSpeedFactor,
     escapeStrafe ? direction : posture.strafe,
     claimImpact
