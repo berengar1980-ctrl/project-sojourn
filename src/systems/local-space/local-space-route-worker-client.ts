@@ -1,14 +1,14 @@
 import type { WorldPoint } from '../../core/world-types';
+import { rememberRouteFlight } from '../../core/route-flight-preview';
+import type { PreviewedRoutePlan } from './local-space-route-preview';
 import type {
   PointRoutePlan,
   PointRoutePlanningOptions,
   RoutePlanningOptions,
 } from './local-space-navigation';
 
-interface RouteWorkerResponse {
+interface RouteWorkerResponse extends PreviewedRoutePlan {
   readonly id: number;
-  readonly route: readonly WorldPoint[];
-  readonly compromised: boolean;
 }
 
 let nextRequestId = 0;
@@ -27,6 +27,7 @@ function requestRoute(
     worker.addEventListener('message', (event: MessageEvent<RouteWorkerResponse>) => {
       if (event.data.id !== requestId) return;
       worker.terminate();
+      rememberRouteFlight(event.data.route, event.data.flightPreview);
       resolve(event.data);
     });
 

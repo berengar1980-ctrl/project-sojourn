@@ -1,5 +1,6 @@
 import type { LocalSpaceViewModel } from '../../features/local-space/local-space-view-model';
 import type { MapCamera } from '../map/map-camera';
+import { remainingFlightPreview } from '../../core/route-flight-preview';
 
 export function drawLocalNavigationRoute(
   context: CanvasRenderingContext2D,
@@ -32,6 +33,8 @@ export function remainingNavigationRoute(
   position: { readonly x: number; readonly y: number },
   activeIndex?: number
 ): readonly { readonly x: number; readonly y: number }[] {
+  const forecast = remainingFlightPreview(route, position, activeIndex);
+  if (forecast) return forecast;
   if (activeIndex !== undefined) return [position, ...route.slice(activeIndex)];
   if (route.length < 2) return route;
   let closestIndex = 0;

@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../tests/ts-module-loader.cjs');
 
@@ -14,6 +15,10 @@ assert(Number.isFinite(orderSeconds) && orderSeconds >= 1 && orderSeconds <= dur
 const load = (file, replacements) => loadStandaloneTypeScriptModule(root, file, replacements);
 const { generateMiningSpace } = load('src/systems/local-space/local-space-generator.ts');
 const { planPointRoute } = load('src/systems/local-space/local-space-navigation.ts');
+const previewModule = 'src/systems/local-space/local-space-route-preview.ts';
+const planOrder = fs.existsSync(path.join(root, previewModule))
+  ? load(previewModule).planPointRouteWithPreview
+  : planPointRoute;
 const { playerVariantShips } = load('src/data/ships/player-variant-ships.ts');
 const { resolveShipCombatMovementStats, shipHullMaxHp, shipShieldMaxHp } = load(
   'src/systems/ships/ship-stats.ts'
@@ -193,7 +198,7 @@ function simulate(hull, seed) {
       activeGoal = goals[goalIndex++];
       metrics.orders++;
       if (Math.hypot(ship.velocity.x, ship.velocity.y) > 5) metrics.movingRetargets++;
-      const plan = planPointRoute(service.getPointRouteOptions(activeGoal));
+      const plan = planOrder(service.getPointRouteOptions(activeGoal));
       if (plan.compromised) metrics.compromisedPlans++;
       if (plan.route.length < 2) metrics.emptyPlans++;
       service.startNavigation(activeGoal, plan.route);

@@ -1,11 +1,9 @@
-import type { WorldPoint } from '../../core/world-types';
+import type { PointRoutePlanningOptions, RoutePlanningOptions } from './local-space-navigation';
 import {
-  planMiningApproachRoute,
-  type PointRoutePlanningOptions,
-  type RoutePlanningOptions,
-} from './local-space-navigation';
-
-import { planPointRouteWithPreview } from './local-space-route-preview';
+  planMiningApproachWithPreview,
+  planPointRouteWithPreview,
+  type PreviewedRoutePlan,
+} from './local-space-route-preview';
 
 type RouteWorkerRequest =
   | {
@@ -19,17 +17,15 @@ type RouteWorkerRequest =
       readonly options: PointRoutePlanningOptions;
     };
 
-interface RouteWorkerResponse {
+interface RouteWorkerResponse extends PreviewedRoutePlan {
   readonly id: number;
-  readonly route: readonly WorldPoint[];
-  readonly compromised: boolean;
 }
 
 self.addEventListener('message', (event: MessageEvent<RouteWorkerRequest>) => {
   const plan =
     event.data.kind === 'point'
       ? planPointRouteWithPreview(event.data.options)
-      : { route: planMiningApproachRoute(event.data.options), compromised: false };
+      : planMiningApproachWithPreview(event.data.options);
   const response: RouteWorkerResponse = { id: event.data.id, ...plan };
   self.postMessage(response);
 });

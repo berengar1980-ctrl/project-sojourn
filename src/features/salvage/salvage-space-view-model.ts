@@ -148,6 +148,7 @@ export interface SalvageSpaceViewModel {
   readonly wreckClaimOwners: Readonly<Record<string, string>>;
   readonly navigationTarget: WorldPoint | null;
   readonly navigationRoute: readonly WorldPoint[];
+  readonly navigationRouteIndex?: number;
   readonly phase: SalvageLocalSpaceSnapshot['phase'];
   readonly operationProgress: number | null;
   readonly longRangeScanProgress: number | null;
@@ -366,6 +367,9 @@ export function createSalvageSpaceViewModel(
     selectedWreck: wrecks.find((wreck) => wreck.isSelected) ?? null,
     navigationTarget: snapshot.navigationTarget,
     navigationRoute: snapshot.navigationRoute,
+    ...(snapshot.navigationRouteIndex === undefined
+      ? {}
+      : { navigationRouteIndex: snapshot.navigationRouteIndex }),
     phase: snapshot.phase,
     operationProgress: snapshot.operationProgress,
     longRangeScanProgress: snapshot.longRangeScanProgress ?? null,

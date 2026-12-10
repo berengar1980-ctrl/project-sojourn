@@ -378,7 +378,11 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
   protected drawRoute(width: number, height: number): void {
     if (this.model.combat || !this.model.navigationTarget || this.model.navigationRoute.length < 2)
       return;
-    const route = remainingNavigationRoute(this.model.navigationRoute, this.model.ship.position);
+    const route = remainingNavigationRoute(
+      this.model.navigationRoute,
+      this.model.ship.position,
+      this.model.navigationRouteIndex
+    );
     if (route.length < 2) return;
     this.context.save();
     this.context.strokeStyle = 'rgba(224, 177, 88, 0.68)';

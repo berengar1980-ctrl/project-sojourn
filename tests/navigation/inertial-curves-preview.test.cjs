@@ -186,6 +186,19 @@ assert(!retarget.compromised);
 const chosenTrace = traceRouteFlight(previewOptions, retarget.route);
 const entryTrace = traceRouteFlight(previewOptions, curvedEntry.route);
 assert(chosenTrace.completed);
+assert(retarget.flightPreview?.completed, 'the selected route transports its verified trace');
+const { rememberRouteFlight, remainingFlightPreview } = load('src/core/route-flight-preview.ts');
+rememberRouteFlight(retarget.route, retarget.flightPreview);
+const firstSample = retarget.flightPreview.samples[0];
+const displayed = remainingFlightPreview(
+  retarget.route,
+  firstSample.position,
+  firstSample.routeIndex
+);
+assert(displayed.length > retarget.route.length, 'display uses actual flight samples');
+assert.equal(remainingFlightPreview([...retarget.route], firstSample.position), undefined);
+assert.equal(remainingFlightPreview(retarget.route, { x: 9000, y: 9000 }), undefined);
+assert.equal(remainingFlightPreview(retarget.route, firstSample.position), undefined);
 if (entryTrace.completed) {
   assert(chosenTrace.samples.at(-1).seconds <= entryTrace.samples.at(-1).seconds);
 }
@@ -200,7 +213,10 @@ const collisionTrace = traceRouteFlight(
 assert.equal(collisionTrace.contactId, obstacle.id);
 assert(!collisionTrace.completed);
 
-for (const shortTarget of [{ x: 100, y: 140 }, { x: 120, y: 135 }]) {
+for (const shortTarget of [
+  { x: 100, y: 140 },
+  { x: 120, y: 135 },
+]) {
   const shortOptions = {
     ...previewOptions,
     target: shortTarget,

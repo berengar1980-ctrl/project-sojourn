@@ -27,6 +27,9 @@ export function createSalvageLocalSpaceSnapshot(input: SnapshotInput): SalvageLo
     workTargetId: input.workTargetId,
     navigationTarget: input.navigationTarget,
     navigationRoute: input.navigationRoute,
+    ...(input.navigationRouteIndex === undefined
+      ? {}
+      : { navigationRouteIndex: input.navigationRouteIndex }),
     phase: input.phase,
     operationProgress: salvageOperationProgressForCrew(
       input.phase,

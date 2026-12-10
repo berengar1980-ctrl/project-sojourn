@@ -1,5 +1,6 @@
 import type { WorldPoint } from '../../core/world-types';
-import { routeGoalMoved } from '../../core/field-geometry';
+import { routeGoalMoved, routeMotionInputs } from '../../core/field-geometry';
+import { rememberRouteFlight } from '../../core/route-flight-preview';
 
 export type SalvageApproachPurpose = 'inspect' | 'diagnose' | 'strip' | 'component';
 export const SALVAGE_WORK_PHASE: Record<
@@ -20,6 +21,11 @@ import {
   type RouteObstacle,
 } from '../local-space/local-space-navigation';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
+import {
+  planPointRouteWithPreview,
+  traceRouteFlight,
+  type PreviewedRoutePlan,
+} from '../local-space/local-space-route-preview';
 import {
   shipFlightBounds,
   turnShipTowardHeading,
@@ -239,12 +245,30 @@ function salvageRouteBodies(field: SalvageField): RouteObstacle[] {
   return bodies;
 }
 
+type SalvageRouteMotion = ReturnType<typeof routeMotionInputs>;
+
+export function salvageRouteMotion(
+  ship: LocalShipState,
+  speed: number,
+  performance?: ShipFlightPerformance
+): SalvageRouteMotion | undefined {
+  if (!performance || performance.omnidirectional || !ship.velocity) return undefined;
+  return routeMotionInputs(
+    ship,
+    performance.accelerationMetersPerSecond2,
+    performance.turnRateRadiansPerSecond,
+    speed
+  );
+}
+
 export function planSalvageRoute(
   field: SalvageField,
   from: WorldPoint,
   target: WorldPoint,
   shipLengthMeters: number,
-  workWreckId?: string
+  workWreckId?: string,
+  motion?: SalvageRouteMotion,
+  preview = false
 ): readonly WorldPoint[] {
   const clearance = Math.max(32, shipLengthMeters * 0.46);
   const asteroids = [
@@ -256,12 +280,16 @@ export function planSalvageRoute(
     target: destination,
     asteroids,
     clearance,
+    ...(motion ? { ...motion, minimumClearance: clearance } : {}),
     width: field.width,
     height: field.height,
   });
-  const preferred = planPointRoute(options(target));
-  if (preferred.route.length >= 2 && (!workWreckId || !preferred.compromised))
-    return preferred.route;
+  const preferred: PreviewedRoutePlan = preview
+    ? planPointRouteWithPreview(options(target))
+    : planPointRoute(options(target));
+  if (preferred.route.length >= 2 && (!workWreckId || !preferred.compromised)) {
+    return rememberRouteFlight(preferred.route, preferred.flightPreview);
+  }
 
   const wreck = field.wrecks.find((entry) => entry.id === workWreckId);
   if (!wreck) return workWreckId ? [] : preferred.route;
@@ -272,7 +300,8 @@ export function planSalvageRoute(
         : WORK_STANDOFF),
     Math.hypot(target.x - wreck.position.x, target.y - wreck.position.y)
   );
-  return planWorkApproachRoute(options(target), wreck.position, radius, target);
+  const route = planWorkApproachRoute(options(target), wreck.position, radius, target);
+  return preview ? rememberRouteFlight(route, traceRouteFlight(options(target), route)) : route;
 }
 
 export function salvageTrafficSolids(field: SalvageField) {
@@ -285,13 +314,16 @@ export function reviewSalvageTrafficRoute(
   route: readonly WorldPoint[],
   index: number,
   shipLengthMeters: number,
-  destination?: WorldPoint
+  destination?: WorldPoint,
+  motion?: SalvageRouteMotion
 ): { readonly route: readonly WorldPoint[]; readonly index: number } {
+  const clearance = Math.max(32, shipLengthMeters * 0.46);
   return reviewFieldTrafficRoute(
     {
       start: from,
       asteroids: salvageRouteBodies(field),
-      clearance: Math.max(32, shipLengthMeters * 0.46),
+      clearance,
+      ...(motion ? { ...motion, minimumClearance: clearance } : {}),
       width: field.width,
       height: field.height,
     },
@@ -310,7 +342,8 @@ export function reviewSalvageNavigation(
   route: readonly WorldPoint[],
   index: number,
   shipLengthMeters: number,
-  navigationTarget?: WorldPoint
+  navigationTarget?: WorldPoint,
+  motion?: SalvageRouteMotion
 ): {
   readonly route: readonly WorldPoint[];
   readonly index: number;
@@ -325,7 +358,8 @@ export function reviewSalvageNavigation(
           ship.position,
           destination,
           shipLengthMeters,
-          wreckId ?? undefined
+          wreckId ?? undefined,
+          motion
         ),
         index: 1,
         target: destination,
@@ -338,7 +372,8 @@ export function reviewSalvageNavigation(
     route,
     index,
     shipLengthMeters,
-    navigationTarget
+    navigationTarget,
+    motion
   );
 }
 

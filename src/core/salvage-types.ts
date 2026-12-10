@@ -181,6 +181,7 @@ export interface SalvageLocalSpaceSnapshot {
   readonly workTargetId: string | null;
   readonly navigationTarget: WorldPoint | null;
   readonly navigationRoute: readonly WorldPoint[];
+  readonly navigationRouteIndex?: number;
   readonly phase: SalvageLocalPhase;
   readonly operationProgress: number | null;
   readonly longRangeScanProgress?: number | null;

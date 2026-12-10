@@ -1,6 +1,7 @@
 import type { WorldPoint } from '../../core/world-types';
 import type { LocalShipState } from '../../core/local-space-types';
 import type { FieldRouteObstacle } from '../../core/field-traffic-types';
+import type { RouteFlightPreview, RouteFlightSample } from '../../core/route-flight-preview';
 import { LOCAL_PHYSICS_STEP_SECONDS } from '../../core/simulation-step';
 import {
   flightStepContactsObstacle,
@@ -9,27 +10,20 @@ import {
 } from '../../core/ship-flight-physics';
 import { advanceAutopilotRoute } from './local-space-autopilot';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
-import { routeObstacleVelocity } from './local-space-route-flanks';
+import { routeEntryTurnLead, routeObstacleVelocity } from './local-space-route-flanks';
 import {
+  planMiningApproachRoute,
   planPointRoute,
   type PointRoutePlan,
   type PointRoutePlanningOptions,
+  type RoutePlanningOptions,
 } from './local-space-navigation';
 
 const MAX_PREVIEW_SECONDS = 120;
 const MOVING_FORECAST_SECONDS = 3;
 
-export interface RouteFlightSample {
-  readonly position: WorldPoint;
-  readonly velocity: WorldPoint;
-  readonly headingRadians: number;
-  readonly seconds: number;
-}
-
-export interface RouteFlightPreview {
-  readonly samples: readonly RouteFlightSample[];
-  readonly completed: boolean;
-  readonly contactId?: string;
+export interface PreviewedRoutePlan extends PointRoutePlan {
+  readonly flightPreview?: RouteFlightPreview;
 }
 
 function previewObstacles(options: PointRoutePlanningOptions): FieldRouteObstacle[] {
@@ -43,12 +37,13 @@ function previewObstacles(options: PointRoutePlanningOptions): FieldRouteObstacl
     }));
 }
 
-function sample(ship: LocalShipState, seconds: number): RouteFlightSample {
+function sample(ship: LocalShipState, seconds: number, routeIndex: number): RouteFlightSample {
   return {
     position: { ...ship.position },
     velocity: { ...ship.velocity },
     headingRadians: ship.headingRadians,
     seconds,
+    routeIndex,
   };
 }
 
@@ -95,7 +90,7 @@ export function traceRouteFlight(
   const obstacles = previewObstacles(options);
   const bounds = shipFlightBounds(options.width, options.height);
   const clearance = options.minimumClearance ?? options.clearance;
-  const samples = [sample(ship, 0)];
+  const samples = [sample(ship, 0, 1)];
   const dt = LOCAL_PHYSICS_STEP_SECONDS;
   let index = 1;
   for (let frame = 0; frame < MAX_PREVIEW_SECONDS / dt; frame += 1) {
@@ -114,6 +109,7 @@ export function traceRouteFlight(
       performance,
       bounds
     );
+    const advanced = result.nextIndex !== index;
     index = result.nextIndex;
     const contact = previewContact(
       start,
@@ -123,7 +119,8 @@ export function traceRouteFlight(
       seconds - dt,
       seconds
     );
-    if (frame % 8 === 7 || contact || result.completed) samples.push(sample(ship, seconds));
+    if (frame % 8 === 7 || contact || result.completed || advanced)
+      samples.push(sample(ship, seconds, index));
     if (contact) return { samples, completed: false, contactId: contact.id };
     if (result.completed) return { samples, completed: true };
   }
@@ -138,18 +135,60 @@ function routeSeconds(preview: RouteFlightPreview | undefined): number {
   return verified(preview) ? (preview?.samples.at(-1)?.seconds ?? Infinity) : Infinity;
 }
 
+function withFlightPreview(
+  plan: PointRoutePlan,
+  preview: RouteFlightPreview | undefined
+): PreviewedRoutePlan {
+  return preview && verified(preview) ? { ...plan, flightPreview: preview } : plan;
+}
+
 /** Compare a live curved entry with the direct plan; only actual traversal earns priority. */
-export function planPointRouteWithPreview(options: PointRoutePlanningOptions): PointRoutePlan {
+export function planPointRouteWithPreview(options: PointRoutePlanningOptions): PreviewedRoutePlan {
   const plan = planPointRoute(options);
+  const motion = options.entryMotion;
+  if (!motion?.cruiseSpeed) return plan;
   const preview = traceRouteFlight(options, plan.route);
-  if (!options.entryMotion?.cruiseSpeed) return plan;
-  const curved = planPointRoute({ ...options, previewEntryLead: true });
+  const first = plan.route[1];
+  const lead = first && routeEntryTurnLead(options.start, first, motion);
+  const curved = lead ? planPointRoute({ ...options, previewEntryLead: true }) : plan;
   const same = JSON.stringify(curved.route) === JSON.stringify(plan.route);
   const curvedPreview = same ? preview : traceRouteFlight(options, curved.route);
-  if (routeSeconds(curvedPreview) < routeSeconds(preview)) return curved;
-  if (verified(preview)) return plan;
+  if (routeSeconds(curvedPreview) < routeSeconds(preview))
+    return withFlightPreview(curved, curvedPreview);
+  if (verified(preview)) return withFlightPreview(plan, preview);
   const alternative = planPointRoute({ ...options, clearance: options.clearance + 28 });
-  if (verified(traceRouteFlight(options, alternative.route))) return alternative;
+  const checked = traceRouteFlight(options, alternative.route);
+  if (verified(checked)) return withFlightPreview(alternative, checked);
   // Retain a possible course; live crew checks and bounded risk recovery still own execution.
   return { ...(plan.route.length ? plan : curved), compromised: true };
+}
+
+function traceMiningApproach(options: RoutePlanningOptions, route: readonly WorldPoint[]) {
+  const target = route.at(-1);
+  if (!target) return undefined;
+  return traceRouteFlight(
+    {
+      ...options,
+      target,
+      asteroids: [
+        ...options.asteroids.filter((body) => body.id !== options.target.id),
+        { ...options.target, routeBlocking: true },
+      ],
+    },
+    route
+  );
+}
+
+/** Verify the work approach and try one different approach angle, not another solver. */
+export function planMiningApproachWithPreview(options: RoutePlanningOptions): PreviewedRoutePlan {
+  const route = planMiningApproachRoute(options);
+  const plan = { route, compromised: route.length < 2 };
+  const preview = traceMiningApproach(options, route);
+  if (!preview || verified(preview)) return withFlightPreview(plan, preview);
+  const endpoint = route.at(-1)!;
+  const alternative = planMiningApproachRoute({ ...options, avoidApproach: endpoint });
+  const checked = traceMiningApproach(options, alternative);
+  if (verified(checked))
+    return withFlightPreview({ route: alternative, compromised: false }, checked);
+  return { ...plan, compromised: true };
 }
