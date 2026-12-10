@@ -6,6 +6,7 @@ import {
   type ManeuverPlan,
 } from './inertial-maneuver-planner';
 import { previewFlightContact } from '../../core/ship-flight-physics';
+import { recoveryGoal, waitingGoal } from './inertial-navigation-goal';
 
 /** Transient command clock; the predicted points are never steering inputs. */
 export class InertialNavigationRuntime {
@@ -15,6 +16,11 @@ export class InertialNavigationRuntime {
   private planningCount = 0;
   private changeCount = 0;
   private commandKind = '';
+  private stall = 0;
+  private escape: WorldPoint | undefined;
+  private escapeAge = 0;
+  private waiting = false;
+  private recoveries = 0;
 
   constructor(private readonly phase = 0) {}
 
@@ -23,6 +29,8 @@ export class InertialNavigationRuntime {
       plans: this.planningCount,
       changes: this.changeCount,
       kind: this.commandKind,
+      recoveries: this.recoveries,
+      waiting: this.waiting,
     };
   }
 
@@ -33,10 +41,16 @@ export class InertialNavigationRuntime {
     this.planningCount = 0;
     this.changeCount = 0;
     this.commandKind = '';
+    this.stall = 0;
+    this.escape = undefined;
+    this.escapeAge = 0;
+    this.waiting = false;
+    this.recoveries = 0;
   }
 
   advance(input: ManeuverPlanningInput, seconds: number): readonly WorldPoint[] {
     if (seconds <= 0) return this.plan?.trajectory ?? [];
+    input = this.resolveGoal(input, seconds);
     const ship = input.ship;
     const distance = Math.hypot(input.target.x - ship.position.x, input.target.y - ship.position.y);
     const interval = distance < 35 ? 0.15 : 0.6 + Math.max(0, Math.min(0.15, this.phase));
@@ -44,7 +58,9 @@ export class InertialNavigationRuntime {
     if (!this.plan || this.elapsed >= interval || this.contactAhead(input)) {
       this.plan = planFlightManeuver({
         ...input,
-        ...(this.plan ? { previous: this.plan.maneuver, previousElapsedSeconds: this.elapsed } : {}),
+        ...(this.plan
+          ? { previous: this.plan.maneuver, previousElapsedSeconds: this.elapsed }
+          : {}),
         horizonSeconds: distance < 35 ? 1 : 3,
       });
       this.elapsed = 0;
@@ -54,7 +70,9 @@ export class InertialNavigationRuntime {
     const maneuver = plan.maneuver;
     const kind =
       maneuver.kind === 'sequence'
-        ? (this.elapsed < maneuver.switchSeconds ? maneuver.first.kind : maneuver.second.kind)
+        ? this.elapsed < maneuver.switchSeconds
+          ? maneuver.first.kind
+          : maneuver.second.kind
         : maneuver.kind;
     if (kind !== this.commandKind) this.changeCount++;
     this.commandKind = kind;
@@ -69,6 +87,47 @@ export class InertialNavigationRuntime {
     this.elapsed += seconds;
     const index = Math.min(plan.trajectory.length, Math.ceil(this.elapsed / 0.05));
     return [{ ...ship.position }, ...plan.trajectory.slice(index + 1)];
+  }
+
+  private resolveGoal(input: ManeuverPlanningInput, seconds: number): ManeuverPlanningInput {
+    const ship = input.ship;
+    const occupied = input.obstacles.some(
+      (body) =>
+        Math.hypot(input.target.x - body.position.x, input.target.y - body.position.y) <
+        body.radius + input.clearance + 2
+    );
+    if (occupied !== this.waiting) {
+      this.waiting = occupied;
+      this.escape = undefined;
+      this.plan = undefined;
+    }
+    if (occupied && (!this.escape || this.escapeAge >= 2)) {
+      this.escape = waitingGoal(input);
+      this.escapeAge = 0;
+      this.plan = undefined;
+    }
+    this.escapeAge += seconds;
+    if (!occupied && this.escape) {
+      const gap = Math.hypot(ship.position.x - this.escape.x, ship.position.y - this.escape.y);
+      if (gap < 18 || this.escapeAge > 12) {
+        this.escape = undefined;
+        this.plan = undefined;
+        this.stall = 0;
+      }
+    }
+    const distance = Math.hypot(ship.position.x - input.target.x, ship.position.y - input.target.y);
+    const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
+    this.stall = !occupied && distance > 35 && speed < 1 ? this.stall + seconds : 0;
+    if (!occupied && !this.escape && this.stall >= 1.5) {
+      this.escape = recoveryGoal(input);
+      this.escapeAge = 0;
+      this.stall = 0;
+      if (this.escape) {
+        this.recoveries++;
+        this.plan = undefined;
+      }
+    }
+    return this.escape ? { ...input, target: this.escape } : input;
   }
 
   private contactAhead(input: ManeuverPlanningInput): boolean {

@@ -295,6 +295,10 @@
       "mode": "derived",
       "reason": "Pure bounded command search over detached poses; no independent mutable state or checkpoint authority."
     },
+    "src/systems/navigation/inertial-navigation-goal.ts": {
+      "mode": "derived",
+      "reason": "Selects temporary safe navigation regions from existing obstacles and target without owning mutable or saved state."
+    },
     "src/systems/navigation/inertial-navigation-runtime.ts": {
       "mode": "transient",
       "reason": "Local manual navigation command clock and forecast reset on new orders and combat handoffs; no independent checkpoint authority."

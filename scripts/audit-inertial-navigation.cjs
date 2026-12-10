@@ -22,8 +22,18 @@ const { resolveShipCombatMovementStats } = loadStandaloneTypeScriptModule(
 );
 const dt = 0.05;
 const profiles = [
-  { id: 'light', combatSpeed: 120, accelerationMetersPerSecond2: 40, turnRateRadiansPerSecond: 1.2 },
-  { id: 'medium', combatSpeed: 100, accelerationMetersPerSecond2: 30, turnRateRadiansPerSecond: 0.8 },
+  {
+    id: 'light',
+    combatSpeed: 120,
+    accelerationMetersPerSecond2: 40,
+    turnRateRadiansPerSecond: 1.2,
+  },
+  {
+    id: 'medium',
+    combatSpeed: 100,
+    accelerationMetersPerSecond2: 30,
+    turnRateRadiansPerSecond: 0.8,
+  },
   { id: 'heavy', combatSpeed: 75, accelerationMetersPerSecond2: 15, turnRateRadiansPerSecond: 0.4 },
   ...playerVariantShips
     .filter((ship) => ship.id.endsWith('-01'))
@@ -141,7 +151,9 @@ function run(profile, scenario) {
     scenario: scenario.id,
     arrived,
     seconds: rounded(elapsed),
-    finalGap: rounded(Math.hypot(ship.position.x - input.target.x, ship.position.y - input.target.y)),
+    finalGap: rounded(
+      Math.hypot(ship.position.x - input.target.x, ship.position.y - input.target.y)
+    ),
     finalSpeed: rounded(Math.hypot(ship.velocity.x, ship.velocity.y)),
     contactFrames,
     ...runtime.diagnostics(),
@@ -167,3 +179,39 @@ console.log(
       unresolved: results.filter((r) => !r.arrived && r.scenario !== 'blocked').length,
     })
 );
+
+// Independent concurrent command clocks; this is a CPU stress test, not fleet combat.
+function concurrent(count) {
+  const fleet = Array.from({ length: count }, (_, index) => ({
+    runtime: new InertialNavigationRuntime(((index % 10) / 10) * 0.15),
+    input: {
+      ship: {
+        position: { x: 100, y: 100 + index * 10 },
+        velocity: { x: 0, y: 0 },
+        headingRadians: 0,
+        turnRateRadiansPerSecond: 0,
+        angularThrust: 0,
+        lateralThrust: 0,
+        longitudinalThrust: 0,
+      },
+      target: { x: 1000, y: 100 + index * 10 },
+      performance: profiles[index % profiles.length],
+      obstacles: [],
+      clearance: 20,
+    },
+  }));
+  const samples = [];
+  for (let frame = 0; frame < 200; frame++) {
+    const start = clock.now();
+    for (const actor of fleet) actor.runtime.advance(actor.input, dt);
+    samples.push(clock.now() - start);
+  }
+  samples.sort((a, b) => a - b);
+  return {
+    count,
+    meanMs: rounded(samples.reduce((sum, ms) => sum + ms, 0) / samples.length),
+    p95Ms: rounded(samples[Math.floor(samples.length * 0.95)]),
+    maxMs: rounded(samples.at(-1)),
+  };
+}
+console.log('INERTIAL CONCURRENT ' + JSON.stringify([10, 20, 50].map(concurrent)));

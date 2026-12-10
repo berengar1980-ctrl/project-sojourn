@@ -225,7 +225,9 @@ function nearbyObstacles(input: ManeuverPlanningInput, horizon: number): FieldRo
   const reach = Math.max(performance.combatSpeed, Math.hypot(ship.velocity.x, ship.velocity.y));
   return input.obstacles.filter((rock) => {
     const drift = Math.hypot(rock.velocity?.x ?? 0, rock.velocity?.y ?? 0);
-    return range(ship.position, rock.position) <= (reach + drift) * horizon + rock.radius + clearance;
+    return (
+      range(ship.position, rock.position) <= (reach + drift) * horizon + rock.radius + clearance
+    );
   });
 }
 

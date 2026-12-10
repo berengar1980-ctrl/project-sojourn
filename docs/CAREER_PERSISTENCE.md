@@ -2659,3 +2659,9 @@ Navigation diagnostics record transient command categories and planning counts.
 Forecast samples are retained only for the selected command. Immediate contact
 checks remain per tick; longer checks are amortized. No checkpoint additions.
 The expanded audit includes stock hull movement profiles and dense fields.
+
+Stalled manual navigation may choose a temporary recovery goal from the
+existing visibility search, without tracking its path. Occupied orders
+retain the original destination and use a temporary waiting region.
+Recovery timers and goals are transient; no checkpoint changes. Concurrent
+command-clock diagnostics test CPU scaling without tactical combat.
