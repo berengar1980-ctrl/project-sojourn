@@ -128,13 +128,14 @@ export function combatForecastSpeed(
 ): number {
   if (order.speedFactor <= 0 || !arena.asteroids?.length) return order.speedFactor;
   if (!ordinaryCombatNavigation(ship)) return order.speedFactor;
-  const obstacles = routeObstacles(arena);
   const clearance = Math.max(
     25,
     ship.setup.shieldGeometry?.radiusX ?? 30,
     ship.setup.shieldGeometry?.radiusY ?? 30
   );
   const horizon = combatForecastHorizon(ship, order.acceleration);
+  const obstacles = nearbyCombatObstacles(ship, arena, order, clearance, horizon);
+  if (!obstacles.length) return order.speedFactor;
   const safe = (factor: number) =>
     !previewFlightContact(
       ship,
@@ -151,6 +152,21 @@ export function combatForecastSpeed(
   // Do not permanently suppress an already committed risk departure.
   const waiting = ship.trafficProgress?.waiting ?? 0;
   return waiting >= 8 ? Math.min(order.speedFactor, 0.35) : 0;
+}
+
+function nearbyCombatObstacles(
+  ship: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  order: CombatPreviewOrder,
+  clearance: number,
+  horizon: number
+) {
+  const reach = Math.max(order.baseSpeed * 1.65, Math.hypot(ship.velocity.x, ship.velocity.y));
+  return routeObstacles(arena).filter((rock) => {
+    const drift = Math.hypot(rock.velocity?.x ?? 0, rock.velocity?.y ?? 0);
+    const radius = (reach + drift) * horizon + rock.radius + clearance;
+    return Math.hypot(ship.position.x - rock.position.x, ship.position.y - rock.position.y) <= radius;
+  });
 }
 
 /** Re-evaluate the live tactical order over its braking horizon, never a fixed long pursuit. */

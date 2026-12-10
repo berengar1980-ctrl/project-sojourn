@@ -197,9 +197,7 @@ function reviewWorkerDeparture(
   const { performance, obstacles, clearance, speed, bounds, goal, target } = options;
   if (!route || route.points === previous || !hasWorkerMotion(performance)) return route;
   if (goal.radius || goal.fallbackRadius || route.index !== 1) return route;
-  const solids = obstacles.filter(
-    (rock) => !rock.intent && Math.hypot(rock.velocity?.x ?? 0, rock.velocity?.y ?? 0) < 1
-  );
+  const solids = obstacles.filter((rock) => !rock.intent);
   if (!solids.length) return route;
   const threatens = (candidate: FieldRouteState) =>
     previewAutopilotContact(

@@ -17,7 +17,10 @@ import {
   type ShipFlightBounds,
   type ShipFlightPerformance,
 } from '../../core/ship-flight-physics';
-import { ensurePhysicalShipVelocity } from '../../core/physical-ship-state';
+import {
+  ensurePhysicalShipVelocity,
+  syncShipManeuvering,
+} from '../../core/physical-ship-state';
 import {
   completeTrafficEscape,
   endTrafficLeg,
@@ -396,14 +399,7 @@ function commitFlightRotation(ship: LocalShipState, trial: LocalShipState): void
 function commitFlightPose(ship: LocalShipState, trial: LocalShipState): void {
   Object.assign(ship.position, trial.position);
   Object.assign(ship.velocity, trial.velocity);
-  commitFlightRotation(ship, trial);
-  Object.assign(ship, {
-    lateralThrust: trial.lateralThrust,
-    longitudinalThrust: trial.longitudinalThrust,
-  });
-  if (!trial.rcsOnly) delete ship.rcsOnly;
-  if (trial.cruiseThrust) ship.cruiseThrust = true;
-  else delete ship.cruiseThrust;
+  syncShipManeuvering(ship, trial);
 }
 
 function routeCommandContext(

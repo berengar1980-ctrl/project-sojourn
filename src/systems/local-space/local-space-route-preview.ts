@@ -127,6 +127,8 @@ export function traceRouteFlight(
     if (contact) return { samples, completed: false, contactId: contact.id };
     if (result.completed) return { samples, completed: true };
   }
+  const elapsed = Math.ceil(MAX_PREVIEW_SECONDS / dt) * dt;
+  if (samples.at(-1)?.seconds !== elapsed) samples.push(sample(ship, elapsed, index));
   return { samples, completed: false };
 }
 
@@ -176,16 +178,23 @@ function chooseFaster(
 ): CheckedRoute {
   if (JSON.stringify(candidate.route) === JSON.stringify(first.plan.route)) return first;
   const second = checkRoute(options, candidate);
-  if (routeSeconds(second.trace) < routeSeconds(first.trace)) return second;
-  if (second.trace && !second.trace.contactId && first.trace?.contactId) return second;
-  if (!first.plan.route.length && second.plan.route.length) return second;
-  if (first.trace && second.trace && !first.trace.contactId && !second.trace.contactId) {
-    if (
-      partialDistance(second.trace, options.target) < partialDistance(first.trace, options.target)
-    )
-      return second;
-  }
+  if (preferCheckedRoute(first, second, options.target)) return second;
   return first;
+}
+
+function preferCheckedRoute(first: CheckedRoute, second: CheckedRoute, target: WorldPoint): boolean {
+  const a = first.trace;
+  const b = second.trace;
+  if (!b) return false;
+  if (!a) return true;
+  if (verified(a) || verified(b)) return routeSeconds(b) < routeSeconds(a);
+  if (Boolean(a.contactId) !== Boolean(b.contactId)) return !b.contactId;
+  if (a.contactId && b.contactId) {
+    const safeA = a.samples.at(-1)?.seconds ?? 0;
+    const safeB = b.samples.at(-1)?.seconds ?? 0;
+    if (Math.abs(safeA - safeB) > 0.5) return safeB > safeA;
+  }
+  return partialDistance(b, target) < partialDistance(a, target);
 }
 
 function clearanceAlternative(options: PointRoutePlanningOptions, plan: PointRoutePlan) {

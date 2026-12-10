@@ -227,6 +227,21 @@ function extendIntent(away: CombatPoint, side: CombatPoint): CombatFlightIntent 
   };
 }
 
+function ramIntent(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  deltaSeconds: number
+): CombatFlightIntent {
+  const destination = ramFlankTarget(ship, enemy, deltaSeconds, Boolean(arena.obstacles?.length));
+  return {
+    kind: 'ram',
+    destination,
+    direction: normalize(destination.x - ship.position.x, destination.y - ship.position.y),
+    speedFactor: 1,
+  };
+}
+
 export function chooseCombatFlightIntent(
   ship: MutableCombatant,
   enemy: MutableCombatant,
@@ -257,13 +272,7 @@ export function chooseCombatFlightIntent(
   }
   if (deliberateRam) {
     delete ship.flightPass;
-    const destination = ramFlankTarget(ship, enemy, deltaSeconds, Boolean(arena.obstacles?.length));
-    return {
-      kind: 'ram',
-      destination,
-      direction: normalize(destination.x - ship.position.x, destination.y - ship.position.y),
-      speedFactor: 1,
-    };
+    return ramIntent(ship, enemy, arena, deltaSeconds);
   }
   if (stalledCloseEncounter(ship, enemy, range, toward)) {
     delete ship.flightPass;

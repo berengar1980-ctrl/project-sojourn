@@ -136,6 +136,28 @@ const order = {
 assert(combatForecastSpeed(fighter, arena, order) < 1, 'opening combat contact triggers braking');
 assert.equal(combatForecastSpeed({ ...fighter, ramApproach: {} }, arena, order), 1);
 
+const crossing = {
+  id: 'moving-crossing',
+  position: { x: 160, y: 20 },
+  radius: 10,
+  velocity: { x: 0, y: 80 },
+};
+assert(
+  physics.flightStepContactsObstacle(start, { x: 220, y: 100 }, crossing, 10, 0, 2),
+  'swept forecast detects a rock crossing between sampled endpoints'
+);
+assert(
+  !physics.flightStepContactsObstacle(
+    start,
+    { x: 80, y: 100 },
+    { id: 'near-rock', position: { x: 110, y: 100 }, radius: 15 },
+    10,
+    0,
+    1
+  ),
+  'a separating ship is not trapped by its current clearance overlap'
+);
+
 const cruising = pose(start, 80);
 const points = { engines: [{ id: 'main' }], maneuverThrusters: [], pivot: { x: 0, y: 0 } };
 const presentation = new ThrusterPresentation();

@@ -383,7 +383,7 @@ function considerOffsetRoute(
     options.width,
     options.height
   );
-  if (route !== ordinary.route) return { route, compromised: false };
+  if (route !== ordinary.route) return { route, compromised: ordinary.compromised };
   return { ...ordinary, route: roundedMotionRoute(options, route, ordinary.compromised) };
 }
 

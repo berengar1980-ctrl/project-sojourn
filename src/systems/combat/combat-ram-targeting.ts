@@ -104,7 +104,8 @@ function advanceRamImpact(
   approach.impactElapsedSeconds = (approach.impactElapsedSeconds ?? 0) + deltaSeconds;
   const stalledNearContact = range <= RAM_RETRY_DISTANCE && closingSpeed < 25;
   // In an obstacle field, release a stalled charge earlier to rebuild separation.
-  const retrySeconds = obstructedArena && stalledNearContact ? 4 : RAM_IMPACT_RETRY_SECONDS;
+  const retrySeconds =
+    obstructedArena && stalledNearContact && range < 85 ? 6 : RAM_IMPACT_RETRY_SECONDS;
   if (
     approach.impactElapsedSeconds < retrySeconds ||
     (range <= RAM_RETRY_DISTANCE && !stalledNearContact)
