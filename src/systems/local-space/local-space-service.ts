@@ -105,7 +105,8 @@ class LocalSpaceRuntime implements LocalSpaceService {
       options.avoidanceRandom ?? Math.random,
       options.onNavigationNotice ?? (() => {}),
       options.additionalObstacles,
-      options.getTrafficObstacles
+      options.getTrafficObstacles,
+      options.flightPerformance
     );
     this.stationKeepingPosition = { ...options.instance.ship.position };
     this.idleStationKeeping = createIdleStationKeepingState(
@@ -174,11 +175,11 @@ class LocalSpaceRuntime implements LocalSpaceService {
     return this.getSnapshot();
   }
   startNavigation(target: WorldPoint, route: readonly WorldPoint[]): LocalSpaceSnapshot {
-    if (this.miningEvents.pending || route.length < 2) return this.getSnapshot();
+    if (this.miningEvents.pending) return this.getSnapshot();
     if (this.miningPhase !== 'idle') this.finishMining();
     this.navigationTarget = { ...target };
     this.navigationRoute = route;
-    this.navigationIndex = 1;
+    this.navigationIndex = route.length > 1 ? 1 : 0;
     this.hazards.reset();
     resetAutopilotMotion(this.instance.ship);
     resetIdleStationKeeping(this.idleStationKeeping, this.instance.ship);
