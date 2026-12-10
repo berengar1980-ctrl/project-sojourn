@@ -90,10 +90,10 @@ function tryAbstractFieldOrder(
 function unreachableFieldTarget(target: WorldPoint, bounds?: ShipFlightBounds): boolean {
   return Boolean(
     bounds &&
-      (target.x < bounds.left ||
-        target.x > bounds.right ||
-        target.y < bounds.top ||
-        target.y > bounds.bottom)
+    (target.x < bounds.left ||
+      target.x > bounds.right ||
+      target.y < bounds.top ||
+      target.y > bounds.bottom)
   );
 }
 

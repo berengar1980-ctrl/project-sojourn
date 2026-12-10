@@ -2745,3 +2745,11 @@ order changes or power is lost; no checkpoint schema change is needed. Invalid
 out-of-bounds field orders use the shared brake command rather than attempting
 to reach an impossible coordinate. Regression diagnostics retain strict replay
 references while the functional combat behavior is being verified.
+
+CI 48648792953 confirmed the three inertial 1v1 replay digests twice per
+scenario and all twelve seeded motion checks, so the exact native reference
+was advanced deliberately. Previous c7eacd0 digests: front/broadside
+`de7aa734c570dbc42b4128be72bf24bbde6b806b95e0c5d2e67ed8d8763bfa6b`, fast/slow
+`d6dde1c3b681df51cf18d0ef319c571f5aeddee54b65847daeb419b172538eb0`, both front
+`b56007db645d6ab615e999422898965dc1f5552487cc77ab099a7b6751371c0e`.
+This does not certify ram, minefield or other failed combat regressions.

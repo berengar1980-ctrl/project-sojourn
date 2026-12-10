@@ -220,7 +220,10 @@ console.log(
     JSON.stringify({ minimumGap, clearance, progress: steeringShip.position.x - startX })
 );
 assert(minimumGap >= obstacle.radius + clearance - 0.5, 'inertial detour must clear asteroid');
-assert(steeringShip.position.x > obstacle.position.x + obstacle.radius, 'detour must pass asteroid');
+assert(
+  steeringShip.position.x > obstacle.position.x + obstacle.radius,
+  'detour must pass asteroid'
+);
 
 function ship(id) {
   return {

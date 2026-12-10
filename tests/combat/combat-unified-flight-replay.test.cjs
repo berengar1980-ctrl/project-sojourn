@@ -59,12 +59,13 @@ const scenarios = [
     second: setup('beta', front),
   },
 ];
-// Strict snapshot baseline from c7eacd0 (CI 46866610800), after approved balance changes.
-// Historical 9ba7f68 hashes are retained in the architecture evidence log.
+// Inertial navigation baseline: CI 48648792953 confirmed deterministic repeat
+// and all twelve seeded motion regressions. Previous c7eacd0 values are
+// retained in git history and the persistence review.
 const referenceTraces = {
-  'front vs broadside': 'de7aa734c570dbc42b4128be72bf24bbde6b806b95e0c5d2e67ed8d8763bfa6b',
-  'fast vs slow': 'd6dde1c3b681df51cf18d0ef319c571f5aeddee54b65847daeb419b172538eb0',
-  'both front': 'b56007db645d6ab615e999422898965dc1f5552487cc77ab099a7b6751371c0e',
+  'front vs broadside': '874cdd49f2f19d8bd685dfc625897ee6335e5d4c56e18f184d1d33516dc1f04a',
+  'fast vs slow': '4278d10fd4fdbf37aa114cf0c12c4af36a41e7fbb2ba5cc5cb8f70d89ad86834',
+  'both front': '473f07bfacc78bd8aa87f6a0b12e250a12dffd2d4091691d731a40a28e61ec79',
 };
 function replayDigest(label, first, second) {
   assert(label, 'replay scenario identity');

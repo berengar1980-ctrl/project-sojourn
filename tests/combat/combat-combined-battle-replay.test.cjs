@@ -143,25 +143,33 @@ const legacyReference = new Map([
   [19, '829e28ba41d4c4e7667652334ba9f940435731871c6a12b1d72db5c1427cbc17'],
   [1337, '0a5dee09cfe3930c48c1d399c079780c8bd8eae34c5d2b725f7f38f21bdac922'],
 ]);
+const mismatches = [];
 for (const seed of [7, 19, 1337]) {
   const first = simulate(seed);
   const repeat = simulate(seed);
   assert.deepEqual(first, repeat, 'combined weapons/mines/obstacles reproduce for seed ' + seed);
   const legacy = simulate(seed, createLegacyFlightCombat);
-  compareHistoricalReplay(
+  assert.deepEqual(legacy, simulate(seed, createLegacyFlightCombat));
+  console.log(
+    'COMBINED REPLAY ' + JSON.stringify({ seed, legacy: legacy.digest, native: first.digest })
+  );
+  mismatches.push([
     'historical constant-speed 1vs1 replay for seed ' + seed,
     legacy.digest,
-    legacyReference.get(seed)
-  );
+    legacyReference.get(seed),
+  ]);
   // The new flight law has its own exact reference verified by CI 47290088808.
   if (seed === 7) {
-    compareHistoricalReplay(
+    mismatches.push([
       'accelerating missile 1vs1 replay for seed 7',
       first.digest,
-      'd6c656a0c82f6a61de2cd1124524dbf3dcb13794c208481cb20fb1e42e2518e7'
-    );
+      'd6c656a0c82f6a61de2cd1124524dbf3dcb13794c208481cb20fb1e42e2518e7',
+    ]);
     assert.notEqual(first.digest, legacy.digest, 'the new flight law is exercised');
   }
   assert(first.trace.length > 20, 'battle simulation advances beyond opening exchanges');
+}
+for (const [label, actual, expected] of mismatches) {
+  compareHistoricalReplay(label, actual, expected);
 }
 console.log('PASS multi-seed combined weapons, minefield and asteroid simulation');
