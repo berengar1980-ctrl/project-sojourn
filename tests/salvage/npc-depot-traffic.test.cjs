@@ -4,7 +4,9 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
-const load = (file) => loadStandaloneTypeScriptModule(root, file);
+const policyPath = 'src/systems/navigation/field-simulation-lod.ts';
+const policy = loadStandaloneTypeScriptModule(root, policyPath);
+const load = (file) => loadStandaloneTypeScriptModule(root, file, { [policyPath]: policy });
 const { narrowsSector } = load('src/data/maps/narrows-sector.ts');
 const { LOGISTICS_DEPOT_IDS, DEPOT_TRANSFER_SECONDS, depotTransferReady } = load(
   'src/core/logistics-depot.ts'
@@ -109,7 +111,9 @@ function visit(npc) {
   service = createNpcLocalSalvageService(options);
   assert.equal(service.ships.length, 1);
   assert.equal(transfers, 0);
-  for (let step = 0; step < 12000 && transfers === 0; step++) service.tick(0.08);
+  for (let step = 0; step < 4000 && transfers === 0; step++) {
+    policy.withFieldSimulationLod('abstract', () => service.tick(0.25));
+  }
   assert.equal(transfers, 1, 'transfer must follow physical approach');
   assert.equal(npc.autonomy.depotVisit, 'departing');
   assert.equal(departures, 0);
@@ -118,7 +122,9 @@ function visit(npc) {
     ...options,
     initialWorkers: structuredClone(service.ships),
   });
-  for (let step = 0; step < 12000 && departures === 0; step++) service.tick(0.08);
+  for (let step = 0; step < 12000 && departures === 0; step++) {
+    policy.withFieldSimulationLod('warm', () => service.tick(0.08));
+  }
   assert.equal(departures, 1);
   assert.equal(transfers, 1);
   assert.equal(npc.autonomy.depotVisit, 'complete');

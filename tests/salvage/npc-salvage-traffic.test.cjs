@@ -9,9 +9,12 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const { seededLocalGate } = loadStandaloneTypeScriptModule(root, 'src/core/local-space-exit.ts');
+const policyPath = 'src/systems/navigation/field-simulation-lod.ts';
+const policy = loadStandaloneTypeScriptModule(root, policyPath);
 const localSalvage = loadStandaloneTypeScriptModule(
   root,
-  'src/systems/npcs/npc-local-salvage-service.ts'
+  'src/systems/npcs/npc-local-salvage-service.ts',
+  { [policyPath]: policy }
 );
 const workerHelpers = loadStandaloneTypeScriptModule(
   root,
@@ -265,3 +268,37 @@ assert(
 );
 
 console.log('PASS NPC salvagers enter, scan, salvage until full, resolve player events and leave');
+
+{
+  const npc = salvager('remote-salvager-handoff', 'safe');
+  const remoteField = field();
+  const stock = () =>
+    remoteField.wrecks[0].resources.reduce((sum, item) => sum + item.remainingAmount, 0);
+  const cargo = () => Object.values(npc.cargo).reduce((sum, amount) => sum + amount, 0);
+  const initial = stock() + cargo();
+  const options = {
+    locationId: 'wreck-field',
+    field: remoteField,
+    salvagers: [npc],
+    recover: (worker, resourceId, requested) => {
+      const accepted = Math.min(requested, worker.cargoCapacity - cargo());
+      worker.cargo[resourceId] = (worker.cargo[resourceId] ?? 0) + accepted;
+      return accepted;
+    },
+    depart: () => true,
+  };
+  let service = localSalvage.createNpcLocalSalvageService(options);
+  for (let step = 0; step < 2000 && cargo() === 0; step++) {
+    policy.withFieldSimulationLod('abstract', () => service.tick(0.2));
+  }
+  assert(cargo() > 0, 'remote worker must recover real wreck resources before entry');
+  assert.equal(stock() + cargo(), initial, 'remote extraction must conserve stock');
+  const saved = structuredClone(service.ships);
+  service = localSalvage.createNpcLocalSalvageService({ ...options, initialWorkers: saved });
+  assert.equal(service.ships[0].npcId, npc.id);
+  assert.deepEqual(service.ships[0].position, saved[0].position);
+  assert.equal(service.ships[0].workAccumulator, saved[0].workAccumulator);
+  for (let step = 0; step < 200 && service.ships.length; step++) service.tick(0.05);
+  assert.equal(stock() + cargo(), initial, 'entry and restore must not duplicate extraction');
+}
+console.log('PASS remote salvage extraction and worker checkpoint handoff');

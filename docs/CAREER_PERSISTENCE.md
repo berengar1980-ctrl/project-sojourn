@@ -2731,3 +2731,8 @@ Remote permanent salvage fields now integrate slow debris once per existing
 fall back to the existing 50 ms integration cadence. The full elapsed slice
 is published immediately, with no deferred drift debt at scene entry. Warm,
 visible and combat-owned bodies retain their existing integration policy.
+
+LOD verification now exercises real remote miners, warm and visible handoffs,
+worker restore during salvage, depot transfer idempotency, and the existing
+integrated physical stock audit. The controller relevance helper is derived
+application state and does not belong in the systems-only owner registry.

@@ -17,6 +17,9 @@ on:
       - 'src/systems/navigation/field-ship-routing.ts'
       - 'tests/combat/**'
       - 'scripts/audit-inertial-navigation.cjs'
+      - 'scripts/audit-field-simulation-lod.cjs'
+      - 'tests/operations/multifield-world-reload.test.cjs'
+      - 'tests/salvage/npc-*.test.cjs'
       - '.github/workflows/inertial-navigation-audit.yml'
   workflow_dispatch:
 
@@ -36,7 +39,7 @@ jobs:
       - run: npm ci
       - name: Show exact formatting differences
         run: |
-          for file in src/systems/navigation/abstract-field-navigation.ts src/systems/navigation/field-simulation-lod.ts src/systems/npcs/npc-worker-primitives.ts src/systems/operations/asteroid-field-world.ts src/app/game-controller-salvage-drone-world.ts tests/navigation/field-simulation-lod.test.cjs src/systems/navigation/inertial-*.ts src/systems/navigation/field-ship-routing.ts src/systems/combat/strategic-combat-movement.ts src/systems/combat/combat-route-steering.ts src/systems/combat/parallel-native-duels.ts scripts/audit-inertial-navigation.cjs; do
+          for file in scripts/audit-field-simulation-lod.cjs tests/operations/multifield-world-reload.test.cjs tests/salvage/npc-salvage-traffic.test.cjs tests/salvage/npc-depot-traffic.test.cjs tests/economy/integrated-field-audit.cjs src/systems/navigation/abstract-field-navigation.ts src/systems/navigation/field-simulation-lod.ts src/systems/npcs/npc-worker-primitives.ts src/systems/operations/asteroid-field-world.ts src/app/game-controller-salvage-drone-world.ts tests/navigation/field-simulation-lod.test.cjs src/systems/navigation/inertial-*.ts src/systems/navigation/field-ship-routing.ts src/systems/combat/strategic-combat-movement.ts src/systems/combat/combat-route-steering.ts src/systems/combat/parallel-native-duels.ts scripts/audit-inertial-navigation.cjs; do
             npx prettier "$file" > /tmp/sojourn-format
             diff -u "$file" /tmp/sojourn-format || true
           done
@@ -46,6 +49,17 @@ jobs:
         run: |
           node tests/navigation/field-simulation-lod.test.cjs
           node tests/salvage/salvage-background-drift.test.cjs
+      - name: Field LOD persistence and economy continuity
+        if: always()
+        run: |
+          status=0
+          for test in tests/operations/multifield-world-reload.test.cjs tests/persistence/career-local-miner-checkpoint.test.cjs tests/salvage/npc-salvage-traffic.test.cjs tests/salvage/npc-depot-traffic.test.cjs; do
+            node "$test" || status=1
+          done
+          exit "$status"
+      - name: Compare physical and abstract movement performance
+        if: always()
+        run: node scripts/audit-field-simulation-lod.cjs
       - name: Run navigation diagnostic matrix
         if: always()
         run: node scripts/audit-inertial-navigation.cjs

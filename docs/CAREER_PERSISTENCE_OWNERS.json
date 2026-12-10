@@ -1,10 +1,6 @@
 {
   "version": 1,
   "modules": {
-    "src/app/game-controller-field-simulation-lod.ts": {
-      "mode": "derived",
-      "reason": "Warm location derived from existing committed navigation and scene state."
-    },
     "src/systems/campaigns/career-campaign-world-checkpoint.ts": {
       "mode": "persisted",
       "reason": "Validates versioned dynamic campaign world overlay, active foreign system and saved home return position.",
