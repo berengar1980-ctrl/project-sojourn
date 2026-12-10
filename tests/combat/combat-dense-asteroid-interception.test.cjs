@@ -73,6 +73,10 @@ assert.deepEqual(
   waypoint,
   'unchanged asteroid flank remains committed beyond the former 750 ms refresh'
 );
+assert(
+  routeShip.trafficProgress.waiting >= 2,
+  'a stationary combatant must accumulate progress debt even when its detour exists'
+);
 
 // A front-gun combatant inside nominal range must close for a genuine
 // attack passage, not enter a permanent tangent orbit around its own position.
