@@ -1,11 +1,18 @@
 import type { LocalAsteroid } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
-import { distance, squaredDistance } from '../../core/field-geometry';
+import {
+  distance,
+  routeCornerRequiresStop,
+  routeEntryBrakingPoint,
+  squaredDistance,
+  type RouteEntryMotion,
+} from '../../core/field-geometry';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
 import { planFieldPatrolRoute } from '../navigation/field-patrol-route';
 import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
 import {
   fastFlankRoute,
+  roundRoute,
   routeObstacleVelocity,
   routeSegmentClear,
   type RouteObstacle,
@@ -26,6 +33,7 @@ interface RouteCandidate {
 }
 
 export interface RoutePlanningOptions {
+  readonly entryMotion?: RouteEntryMotion;
   readonly surfaceDistance?: number;
   readonly preferredApproach?: WorldPoint;
   readonly avoidApproach?: WorldPoint;
@@ -38,6 +46,7 @@ export interface RoutePlanningOptions {
 }
 
 export interface PointRoutePlanningOptions {
+  readonly entryMotion?: RouteEntryMotion;
   readonly start: WorldPoint;
   readonly target: WorldPoint;
   readonly asteroids: readonly RouteObstacle[];
@@ -105,7 +114,6 @@ class MinPriorityQueue {
 
 const GRID_SIZE = 44;
 const APPROACH_SAMPLES = 16;
-const CORNER_RADIUS = 34;
 const MAX_ROUTE_CANDIDATES = 4;
 
 function key(column: number, row: number): string {
@@ -289,46 +297,6 @@ function simplifyRoute(
   return result;
 }
 
-function interpolate(a: WorldPoint, b: WorldPoint, ratio: number): WorldPoint {
-  return {
-    x: a.x + (b.x - a.x) * ratio,
-    y: a.y + (b.y - a.y) * ratio,
-  };
-}
-
-function quadratic(a: WorldPoint, b: WorldPoint, c: WorldPoint, t: number): WorldPoint {
-  const oneMinus = 1 - t;
-  return {
-    x: oneMinus * oneMinus * a.x + 2 * oneMinus * t * b.x + t * t * c.x,
-    y: oneMinus * oneMinus * a.y + 2 * oneMinus * t * b.y + t * t * c.y,
-  };
-}
-
-function roundRoute(route: readonly WorldPoint[]): readonly WorldPoint[] {
-  if (route.length <= 2) return route;
-
-  const result: WorldPoint[] = [route[0]!];
-
-  for (let index = 1; index < route.length - 1; index += 1) {
-    const previous = route[index - 1]!;
-    const corner = route[index]!;
-    const next = route[index + 1]!;
-    const incomingRatio = Math.min(0.42, CORNER_RADIUS / Math.max(1, distance(previous, corner)));
-    const outgoingRatio = Math.min(0.42, CORNER_RADIUS / Math.max(1, distance(corner, next)));
-    const entry = interpolate(corner, previous, incomingRatio);
-    const exit = interpolate(corner, next, outgoingRatio);
-    result.push(entry);
-
-    for (let sample = 1; sample <= 5; sample += 1) {
-      result.push(quadratic(entry, corner, exit, sample / 6));
-    }
-    result.push(exit);
-  }
-
-  result.push(route[route.length - 1]!);
-  return result;
-}
-
 function routeSegmentsClear(
   points: readonly WorldPoint[],
   obstacles: readonly RouteObstacle[],
@@ -393,7 +361,31 @@ export function planMiningApproachRoute(options: RoutePlanningOptions): readonly
   );
 }
 
+/** Plan from the live pose; prefer a safe braking lead when momentum opposes the first leg. */
 export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePlan {
+  const ordinary = planGeometricPointRoute(options);
+  const first = ordinary.route[1];
+  if (!options.entryMotion || !first || ordinary.compromised) return ordinary;
+  const entry = routeEntryBrakingPoint(options.start, first, options.entryMotion);
+  if (!entry || !safeRouteEntry(options, entry)) return ordinary;
+  const continuation = planGeometricPointRoute({ ...options, start: entry });
+  if (continuation.compromised || continuation.route.length < 2) return ordinary;
+  const route = [options.start, ...continuation.route];
+  // The committed braking point must be recognized as a stop by the shared follower.
+  return routeCornerRequiresStop(route, 1) ? { route, compromised: false } : ordinary;
+}
+
+function safeRouteEntry(options: PointRoutePlanningOptions, entry: WorldPoint): boolean {
+  if (entry.x < 0 || entry.y < 0 || entry.x > options.width || entry.y > options.height)
+    return false;
+  const obstacles = predictedObstacles(
+    options.asteroids.filter((rock) => rock.routeBlocking),
+    options.predictionSeconds ?? 0
+  );
+  return routeSegmentClear(options.start, entry, obstacles, options.clearance);
+}
+
+function planGeometricPointRoute(options: PointRoutePlanningOptions): PointRoutePlan {
   const target = {
     x: Math.max(0, Math.min(options.width, options.target.x)),
     y: Math.max(0, Math.min(options.height, options.target.y)),
