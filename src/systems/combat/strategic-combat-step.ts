@@ -280,7 +280,8 @@ export function tickStrategicCombat(
       dt,
       runtime.arena,
       runtime.mines,
-      claimImpact
+      claimImpact,
+      contacts?.planningBudget
     );
   }
   if (!coupled) {

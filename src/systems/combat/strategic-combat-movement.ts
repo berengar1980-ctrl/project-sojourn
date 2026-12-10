@@ -8,12 +8,12 @@ import { chooseCombatFlightIntent } from './combat-flight-intent';
 import { steerCombatRoute } from './combat-route-steering';
 export { mineDetection, avoidDetectedMine } from './combat-route-steering';
 import { updateStandardCombatBoost } from './combat-standard-boost';
-import { applyInertialThrust, clearCombatTractorAnchor } from './combat-inertial-thrust';
+import { combatManeuver, clearCombatTractorAnchor } from './combat-inertial-thrust';
+import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
+import type { InertialPlanningBudget } from '../navigation/inertial-planning-budget';
 import {
-  advanceUnpoweredShip,
   flightAngleDelta,
   shipFlightBounds,
-  turnShipTowardHeading,
 } from '../../core/ship-flight-physics';
 import { preferredRange } from './combat-tactic-choice';
 export { updateAiTactic } from './combat-tactic-choice';
@@ -105,6 +105,17 @@ function forwardWeaponSteering(
   return toward;
 }
 
+const commandClocks = new WeakMap<MutableCombatant, InertialNavigationRuntime>();
+
+function commandClock(ship: MutableCombatant): InertialNavigationRuntime {
+  let runtime = commandClocks.get(ship);
+  if (!runtime) {
+    runtime = new InertialNavigationRuntime();
+    commandClocks.set(ship, runtime);
+  }
+  return runtime;
+}
+
 export function performCombatThrust(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -113,48 +124,59 @@ export function performCombatThrust(
   headingDirection: CombatPoint,
   targetSpeedFactor: number,
   strafeDirection?: CombatPoint,
-  claimImpact?: AsteroidImpactClaim
+  claimImpact?: AsteroidImpactClaim,
+  budget?: InertialPlanningBudget,
+  deliberateRam = false
 ): void {
-  const desiredHeading = Math.atan2(headingDirection.y, headingDirection.x);
-  const headingError = flightAngleDelta(combatant.headingRadians, desiredHeading);
-  const maxTurn = Math.max(0.25, combatant.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE);
-  const authority = combatFlightAuthority(combatant);
+  const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
+  const bounds = shipFlightBounds(arena.width, arena.height, padding);
+  const direction = strafeDirection ?? headingDirection;
+  const shield = combatant.setup.shieldGeometry;
+  const otherShield = enemy.setup.shieldGeometry;
+  const obstacles = [...(arena.obstacles ?? [])];
+  if (!deliberateRam && enemy.hullHp > 0) {
+    obstacles.push({
+      id: 'ship:' + enemy.setup.id,
+      position: enemy.position,
+      radius: Math.max(otherShield?.radiusX ?? 30, otherShield?.radiusY ?? 30),
+      velocity: enemy.velocity,
+    });
+  }
   const tractorLocked = updateTractorLock(combatant, enemy, arena);
-  if (isUncrewedDrone(combatant.setup.id, combatant.setup.shipId)) {
-    combatant.turnRateRadiansPerSecond = 0;
-    combatant.angularThrust = 0;
-  } else {
-    turnShipTowardHeading(combatant, desiredHeading, maxTurn, deltaSeconds, authority);
-  }
-
-  const baseSpeed = Math.max(65, combatant.setup.combatSpeed ?? 120);
-  const acceleration = Math.max(
-    12,
-    combatant.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION
-  );
-  if (!authority.engineAvailable || !authority.powerAvailable) {
-    const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
-    // With no main engine the ship keeps drifting; only RCS can turn its bow.
-    advanceUnpoweredShip(
-      combatant,
-      deltaSeconds,
-      shipFlightBounds(arena.width, arena.height, padding),
-      authority
-    );
-    resolveArenaObstacles(combatant, arena, claimImpact);
-    return;
-  }
-  applyInertialThrust(
-    combatant,
-    headingError,
-    targetSpeedFactor,
-    baseSpeed,
-    acceleration,
-    tractorLocked,
+  const destination = combatant.tactic === 'flee' ? combatant.escapeGate ?? arena.exitPoint : undefined;
+  const target = destination ?? {
+    x: Math.max(bounds.left, Math.min(bounds.right, combatant.position.x + direction.x * 700)),
+    y: Math.max(bounds.top, Math.min(bounds.bottom, combatant.position.y + direction.y * 700)),
+  };
+  commandClock(combatant).advance(
+    {
+      ship: combatant,
+      target: targetSpeedFactor > 0 ? target : combatant.position,
+      performance: {
+        combatSpeed: Math.max(65, combatant.setup.combatSpeed ?? 120),
+        turnRateRadiansPerSecond: Math.max(
+          0.25,
+          combatant.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE
+        ),
+        accelerationMetersPerSecond2: Math.max(
+          12,
+          combatant.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION
+        ),
+        authority: combatFlightAuthority(combatant),
+        maneuver: combatManeuver(combatant, arena, tractorLocked),
+        omnidirectional: isUncrewedDrone(combatant.setup.id, combatant.setup.shipId),
+      },
+      obstacles,
+      clearance: Math.max(shield?.radiusX ?? 30, shield?.radiusY ?? 30),
+      bounds,
+      adaptiveSearch: true,
+      speedFactor: targetSpeedFactor,
+      ...(strafeDirection
+        ? { preferredHeading: Math.atan2(headingDirection.y, headingDirection.x) }
+        : {}),
+    },
     deltaSeconds,
-    arena,
-    strafeDirection,
-    headingDirection
+    budget
   );
   resolveArenaObstacles(combatant, arena, claimImpact);
 }
@@ -210,7 +232,8 @@ export function moveCombatant(
   deltaSeconds: number,
   arena: StrategicCombatArenaOptions,
   activeMines: readonly MutableMine[],
-  claimImpact?: AsteroidImpactClaim
+  claimImpact?: AsteroidImpactClaim,
+  budget?: InertialPlanningBudget
 ): void {
   clearCombatTractorAnchor(combatant);
   if (combatant.hullHp <= 0) {
@@ -301,6 +324,8 @@ export function moveCombatant(
     headingDirection,
     targetSpeedFactor,
     escapeStrafe ? direction : posture.strafe,
-    claimImpact
+    claimImpact,
+    budget,
+    deliberateRam
   );
 }

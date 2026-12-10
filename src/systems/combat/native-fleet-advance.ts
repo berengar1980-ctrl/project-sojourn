@@ -1,3 +1,4 @@
+import { InertialPlanningBudget } from '../navigation/inertial-planning-budget';
 import type { NativeFleetBoarding } from './native-fleet-boarding';
 import { advanceCombatAsteroids } from './combat-asteroid-motion';
 import { getShipDefinition } from '../ships';
@@ -106,7 +107,10 @@ function fleetContacts(frame: NativeFleetFrame, escaped: ReadonlySet<string>): F
   const world = hasFieldContactStep(frame.arena.fieldWorld) ? frame.arena.fieldWorld : undefined;
   const claimHullContact = (first: string, second: string) =>
     world ? claimFieldContact(world, first, second) : claimPair(hullContacts, first, second);
+  const planningBudget = new InertialPlanningBudget(3);
+  planningBudget.beginTick();
   return {
+    planningBudget,
     elapsedSeconds: frame.elapsed,
     isBoarding: (id) => frame.boarding.includes(id),
     claimActorTick(id) {

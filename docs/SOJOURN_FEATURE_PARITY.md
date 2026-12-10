@@ -3111,3 +3111,11 @@ moveFieldShip. Command clocks are transient per physical actor; the
 existing saved route target remains the order contract. Traffic escape
 and arrival-region ownership stay with the existing traffic layer.
 Combat integration and full checkpoint replay validation remain pending.
+
+Native duel movement now delegates powered flight to the common inertial
+command runtime. Fleet frames share a routine planning allowance; deliberate
+ramming excludes the intended opponent from avoidance, while other obstacles
+remain in the forecast. Weapon posture is a preferred heading and equipment
+context is supplied to the common integrator. Forecasts suppress tractor
+visual observers. Dynamic fleet creation rejects more than twenty ships.
+Combat behavior, replay determinism, and performance require validation.

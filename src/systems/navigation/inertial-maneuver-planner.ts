@@ -44,6 +44,8 @@ export interface ManeuverPlanningInput {
   readonly previous?: FlightManeuver;
   readonly previousElapsedSeconds?: number;
   readonly adaptiveSearch?: boolean;
+  readonly preferredHeading?: number;
+  readonly speedFactor?: number;
 }
 
 export interface ManeuverPlan {
@@ -111,9 +113,10 @@ export function advanceFlightManeuver(
     acceleration: performance.accelerationMetersPerSecond2,
     deltaSeconds: seconds,
     ...(maneuver.kind === 'translate' || maneuver.kind === 'turn-translate'
-      ? { translation: maneuver.direction, translationMultiplier: 0.4 }
+      ? { translation: maneuver.direction, translationMultiplier: performance.omnidirectional ? 1 : 0.4 }
       : {}),
     ...(performance.authority ? { authority: performance.authority } : {}),
+    ...(performance.maneuver ? { maneuver: performance.maneuver } : {}),
     ...(bounds ? { bounds } : {}),
   });
 }
@@ -156,7 +159,7 @@ function candidates(
   const distance = Math.hypot(dx, dy);
   const bearing = Math.atan2(dy, dx);
   const speed = Math.min(
-    performance.combatSpeed,
+    performance.combatSpeed * (input.speedFactor ?? 1),
     Math.sqrt(2 * performance.accelerationMetersPerSecond2 * distance)
   );
   const commands: FlightManeuver[] = [{ kind: 'brake' }, { kind: 'coast' }];
@@ -182,6 +185,14 @@ function candidates(
         speed: Math.min(speed, performance.combatSpeed * 0.4),
       });
     }
+  }
+  if (input.preferredHeading !== undefined) {
+    commands.push({
+      kind: 'turn-translate',
+      heading: input.preferredHeading,
+      direction: { x: Math.cos(bearing), y: Math.sin(bearing) },
+      speed,
+    });
   }
   addCompositeCandidates(commands, input, bearing, speed);
   return commands;
@@ -248,12 +259,16 @@ function forecast(
   recordTrajectory = false
 ): ManeuverPlan {
   const trial = detachedPose(input.ship);
+  const maneuverContext = input.performance.maneuver;
+  const trialPerformance = maneuverContext
+    ? { ...input.performance, maneuver: { ...maneuverContext, onTractorAnchor: () => {} } }
+    : input.performance;
   const trajectory: WorldPoint[] = recordTrajectory ? [{ ...trial.position }] : [];
   let effort = 0;
   for (let time = 0; time < horizon - 0.000001;) {
     const seconds = Math.min(STEP, horizon - time);
     const start = obstacles.length ? { ...trial.position } : trial.position;
-    advanceManeuverSequence(trial, maneuver, input.performance, time, seconds, input.bounds);
+    advanceManeuverSequence(trial, maneuver, trialPerformance, time, seconds, input.bounds);
     if (recordTrajectory) trajectory.push({ ...trial.position });
     const contact = obstacles.some((rock) =>
       flightStepContactsObstacle(start, trial.position, rock, input.clearance, time, time + seconds)
@@ -284,7 +299,10 @@ function forecast(
     range(input.ship.position, input.target) -
     remaining -
     overshoot * 2 -
-    effort * 0.5 +
+    effort * 0.5 -
+    (input.preferredHeading === undefined
+      ? 0
+      : 35 * Math.abs(Math.sin((trial.headingRadians - input.preferredHeading) / 2))) +
     (maneuver === previous ? Math.min(3, remaining * 0.05) : 0);
   return { maneuver, trajectory, safe: true, score, durationSeconds: horizon };
 }

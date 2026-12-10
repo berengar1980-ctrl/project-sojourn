@@ -1,3 +1,4 @@
+import type { InertialPlanningBudget } from '../navigation/inertial-planning-budget';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
 import type { CareerStrategicCombatCheckpoint } from './strategic-combat-checkpoint-types';
 import type {
@@ -20,6 +21,7 @@ export interface StrategicCombatStatus {
 }
 
 export interface FleetCombatContacts {
+  readonly planningBudget?: InertialPlanningBudget;
   readonly elapsedSeconds: number;
   isBoarding?(shipId: string): boolean;
   claimActorTick?(shipId: string): boolean;
