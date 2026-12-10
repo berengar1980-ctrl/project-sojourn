@@ -42,7 +42,9 @@ export function projectFieldShipGeometry(
   height: number
 ): ShipScreenGeometry {
   const center = camera.worldToScreen(ship.position, width, height);
-  const shipWidth = camera.scale(shipAssetCanvasLengthMeters(ship.hardpoints, ship.nominalLengthMeters));
+  const shipWidth = camera.scale(
+    shipAssetCanvasLengthMeters(ship.hardpoints, ship.nominalLengthMeters)
+  );
   return createShipScreenGeometry(
     center,
     shipWidth,

@@ -19,11 +19,16 @@ export function createShieldWorldGeometry(
 ): ShieldWorldGeometry {
   const scale = shipAssetMetersPerPixel(hardpoints, nominalLengthMeters);
   const hull = hardpoints.hull;
-  const hullGeometry: HullWorldGeometry = hull ? {
-    centerOffset: { x: (hull.centerX - hardpoints.pivot.x) * scale, y: (hull.centerY - hardpoints.pivot.y) * scale },
-    radiusX: hull.radiusX * scale,
-    radiusY: hull.radiusY * scale,
-  } : { centerOffset: { x: 0, y: 0 }, ...combatHullRadii(nominalLengthMeters) };
+  const hullGeometry: HullWorldGeometry = hull
+    ? {
+        centerOffset: {
+          x: (hull.centerX - hardpoints.pivot.x) * scale,
+          y: (hull.centerY - hardpoints.pivot.y) * scale,
+        },
+        radiusX: hull.radiusX * scale,
+        radiusY: hull.radiusY * scale,
+      }
+    : { centerOffset: { x: 0, y: 0 }, ...combatHullRadii(nominalLengthMeters) };
   return {
     centerOffset: {
       x: (hardpoints.shield.centerX - hardpoints.pivot.x) * scale,

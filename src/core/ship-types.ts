@@ -148,10 +148,6 @@ export interface ShipHullGeometry {
 }
 
 export interface ShipShieldGeometry extends ShipHullGeometry {
-  readonly centerX: number;
-  readonly centerY: number;
-  readonly radiusX: number;
-  readonly radiusY: number;
   readonly maxHp: number;
   readonly modifier: number;
 }

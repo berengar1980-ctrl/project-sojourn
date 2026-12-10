@@ -37,7 +37,9 @@ export class FleetNativeShipSprites {
     const definition = getShipDefinition(combatant.shipId);
     const nominalLength = definition?.nominalLengthMeters ?? 60;
     const canvasScale = camera.scale(width, height, arena.width, arena.height);
-    const shipWidth = isDrone ? DRONE_DIAMETER_PX * camera.zoom : shipAssetCanvasLengthMeters(definition?.sprite.hardpoints, nominalLength) * canvasScale;
+    const shipWidth = isDrone
+      ? DRONE_DIAMETER_PX * camera.zoom
+      : shipAssetCanvasLengthMeters(definition?.sprite.hardpoints, nominalLength) * canvasScale;
     const fallbackAspect = isDrone
       ? 1
       : definition

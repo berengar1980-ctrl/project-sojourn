@@ -61,7 +61,9 @@ export function tractorHardpointWorldPosition(
   nominalLengthMeters: number,
   hardpointId: string | null
 ): WorldPoint {
-  const tractor = [...(hardpoints.collectionPoints ?? []), ...(hardpoints.tractorBeams ?? [])].find((entry) => entry.id === hardpointId);
+  const tractor =
+    hardpoints.collectionPoints?.find((entry) => entry.id === hardpointId) ??
+    hardpoints.tractorBeams?.find((entry) => entry.id === hardpointId);
   if (!tractor) return { ...ship.position };
   const scale = shipAssetMetersPerPixel(hardpoints, nominalLengthMeters);
   const local = {

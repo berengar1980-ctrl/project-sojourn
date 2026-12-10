@@ -42,7 +42,7 @@ function contactEnvelope(ship: ContactShip, tacticalHull: boolean): OrientedCont
       : nominal
         ? Number(nominal[1])
         : 60;
-  const shield = ship.hullShieldGeometry ??
+  const shield: ShieldWorldGeometry = ship.hullShieldGeometry ??
     ship.setup?.shieldGeometry ??
     (definition ? shipShieldGeometry(definition) : undefined) ?? {
       centerOffset: { x: 0, y: 0 },
@@ -50,8 +50,14 @@ function contactEnvelope(ship: ContactShip, tacticalHull: boolean): OrientedCont
       radiusY: length * 0.34,
     };
   const registered = ship.setup?.shipId ? getShipDefinition(ship.setup.shipId) : undefined;
-  const hull = ('hull' in shield ? shield.hull as ShieldWorldGeometry['hull'] : undefined) ?? (registered ? shipShieldGeometry(registered).hull : undefined);
-  return shipContactEnvelope(ship.position, ship.headingRadians ?? 0, length, hull ? { ...shield, hull } : shield, shieldActive);
+  const hull = shield.hull ?? (registered ? shipShieldGeometry(registered).hull : undefined);
+  return shipContactEnvelope(
+    ship.position,
+    ship.headingRadians ?? 0,
+    length,
+    hull ? { ...shield, hull } : shield,
+    shieldActive
+  );
 }
 
 /** Physical contact by default; tactical avoidance may request the legacy hull envelope. */
