@@ -195,14 +195,7 @@ export class InertialNavigationRuntime {
       input.clearance,
       input.performance.combatSpeed * (input.performance.maneuver?.boostActive ? 1.65 : 1.05),
       (trial, seconds) => {
-        advanceManeuverSequence(
-          trial,
-          plan.maneuver,
-          performance,
-          elapsed,
-          seconds,
-          input.bounds
-        );
+        advanceManeuverSequence(trial, plan.maneuver, performance, elapsed, seconds, input.bounds);
         elapsed += seconds;
       },
       horizon

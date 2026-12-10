@@ -142,9 +142,7 @@ export function performCombatThrust(
   }
   const tractorLocked = updateTractorLock(combatant, enemy, arena);
   const destination =
-    combatant.tactic === 'flee'
-      ? combatant.escapeGate ?? arena.exitPoint
-      : intendedDestination;
+    combatant.tactic === 'flee' ? (combatant.escapeGate ?? arena.exitPoint) : intendedDestination;
   const target = destination ?? {
     x: Math.max(bounds.left, Math.min(bounds.right, combatant.position.x + direction.x * 700)),
     y: Math.max(bounds.top, Math.min(bounds.bottom, combatant.position.y + direction.y * 700)),
