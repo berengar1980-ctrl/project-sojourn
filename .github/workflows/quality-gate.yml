@@ -33,7 +33,13 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Check Prettier
+        id: format
         run: npm run format:check
+      - name: Show exact formatting diff
+        if: failure() && steps.format.outcome == 'failure'
+        run: |
+          npm run format
+          git --no-pager diff -- .
       - name: Check ESLint
         run: npm run lint
       - name: Check TypeScript
