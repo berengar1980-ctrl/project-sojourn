@@ -2622,3 +2622,10 @@ with that order. No new authoritative saved field or schema. NPC and
 combat recovery reuse existing checkpointed route and traffic progress.
 No added domain module requires a new owner classification. Existing
 multifield reload regression and full CI must be confirmed.
+
+PR #466 follow-up: compact route alternatives are represented only by
+existing waypoint arrays; no new saved maneuver type or physics state.
+The progress baseline uses a transient active-point copy, reset on new
+manual navigation. Combat uses existing route origin, waypoints, velocity
+and traffic progress. No schema or owner registry changes. Reload and
+historical replay must be verified by CI.
