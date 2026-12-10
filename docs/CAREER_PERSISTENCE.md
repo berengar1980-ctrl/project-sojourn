@@ -2677,3 +2677,9 @@ Player mining approach and salvage navigation now use the shared inertial
 command runtime. Existing work destinations, scan/extraction state machines,
 traffic reviews and collision resolution remain in their current owners.
 No persisted fields are introduced. NPC and combat integration remain pending.
+
+Shared NPC field movement now calls InertialNavigationRuntime through
+moveFieldShip. Command clocks are transient per physical actor; the
+existing saved route target remains the order contract. Traffic escape
+and arrival-region ownership stay with the existing traffic layer.
+Combat integration and full checkpoint replay validation remain pending.
