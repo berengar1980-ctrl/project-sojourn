@@ -86,6 +86,8 @@ jobs:
             tests/navigation/field-traffic-stress.test.cjs \
             tests/navigation/local-space-autopilot-route-following.test.cjs \
             tests/navigation/route-retarget-progress.test.cjs \
+            tests/navigation/inertial-curves-preview.test.cjs \
+            tests/audio/game-audio.test.cjs \
             tests/local-space/mining-traffic-route-obstacles.test.cjs; do
             echo "REGRESSION $test"
             node "$test" || status=1

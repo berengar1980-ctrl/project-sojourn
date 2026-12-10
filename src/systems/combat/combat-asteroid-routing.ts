@@ -153,7 +153,8 @@ function headingForRoute(
   ship: MutableCombatant,
   waypoint: CombatPoint,
   goal: CombatPoint,
-  blocked: boolean
+  blocked: boolean,
+  kind?: CombatFlightIntent['kind']
 ): CombatPoint | null {
   // The direct tactical heading stays eligible for normal boost and aiming.
   if (
@@ -163,7 +164,9 @@ function headingForRoute(
     waypoint.y === goal.y
   )
     return null;
-  const aim = tacticalGuidancePoint(ship, waypoint);
+  const aim = ordinaryCombatNavigation(ship, kind)
+    ? tacticalGuidancePoint(ship, waypoint)
+    : waypoint;
   const dx = aim.x - ship.position.x;
   const dy = aim.y - ship.position.y;
   const distance = Math.hypot(dx, dy);
@@ -231,6 +234,11 @@ function combatCaptureLimit(
   if (combatLateralWaypoint(ship)) return 4;
   const route = [ship.asteroidRouteOrigin ?? ship.position, ...remaining];
   const sharp = routeCornerRequiresStop(route, 1);
+  const sampleLength = Math.hypot(
+    remaining[1]!.x - remaining[0]!.x,
+    remaining[1]!.y - remaining[0]!.y
+  );
+  if (!sharp && sampleLength > 25) return undefined;
   const capture = routeWaypointCaptureRadius(speed);
   return routeCornerCapture(route, 1, capture, sharp ? 12 : 4, sharp ? 24 : 12);
 }
@@ -295,5 +303,5 @@ export function combatRouteHeading(
   );
   if (recovery) return recovery;
   if (!waypoint) return { x: 0, y: 0 };
-  return headingForRoute(ship, waypoint, goal, blocked);
+  return headingForRoute(ship, waypoint, goal, blocked, intentKind);
 }

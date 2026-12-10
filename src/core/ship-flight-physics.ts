@@ -450,7 +450,7 @@ export function previewFlightContact<T extends PhysicalShipState>(
   if (!nearby.length) return undefined;
   const trial = { ...ship, position: { ...ship.position }, velocity: { ...ship.velocity } };
   delete trial.trafficProgress;
-  for (let time = 0; time < horizon - 0.0001; ) {
+  for (let time = 0; time < horizon - 0.0001;) {
     const step = Math.min(0.16, horizon - time);
     const start = { ...trial.position };
     advance(trial, step);
@@ -478,6 +478,9 @@ function forecastSweptContact(
   const relativeEnd = { x: end.x - vx * to, y: end.y - vy * to };
   const radiusSquared = (rock.radius + clearance) ** 2;
   const initial = squaredDistance(relativeStart, rock.position);
-  if (initial < radiusSquared && squaredDistance(relativeEnd, rock.position) >= initial) return false;
+  const outward =
+    (relativeStart.x - rock.position.x) * (relativeEnd.x - relativeStart.x) +
+    (relativeStart.y - rock.position.y) * (relativeEnd.y - relativeStart.y);
+  if (initial < radiusSquared && outward >= 0) return false;
   return pointToSegmentDistanceSquared(rock.position, relativeStart, relativeEnd) < radiusSquared;
 }

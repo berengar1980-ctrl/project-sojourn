@@ -325,7 +325,7 @@ function cornerArc(
     y: entry.y + sign * Math.cos(inHeading) * radius,
   };
   const startAngle = Math.atan2(entry.y - center.y, entry.x - center.x);
-  const count = Math.max(3, Math.min(24, Math.ceil(Math.max(angle / 0.18, radius * angle / 18))));
+  const count = Math.max(3, Math.min(24, Math.ceil(Math.max(angle / 0.18, (radius * angle) / 18))));
   return Array.from({ length: count + 1 }, (_, index) => {
     const theta = startAngle + (sign * angle * index) / count;
     return { x: center.x + radius * Math.cos(theta), y: center.y + radius * Math.sin(theta) };

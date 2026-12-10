@@ -15,7 +15,7 @@ import {
   type ShipManeuverAnchor,
 } from '../../core/ship-flight-physics';
 import { EDGE_PADDING } from './strategic-combat-geometry';
-import { routeObstacles } from './combat-asteroid-routing';
+import { ordinaryCombatNavigation, routeObstacles } from './combat-asteroid-routing';
 
 // Visual-only observation of the last physical command; never a save or physics owner.
 const tractorAnchors = new WeakMap<MutableCombatant, ShipManeuverAnchor>();
@@ -127,7 +127,7 @@ export function combatForecastSpeed(
   order: CombatPreviewOrder
 ): number {
   if (order.speedFactor <= 0 || !arena.asteroids?.length) return order.speedFactor;
-  if (isUncrewedDrone(ship.setup.id, ship.setup.shipId)) return order.speedFactor;
+  if (!ordinaryCombatNavigation(ship)) return order.speedFactor;
   const obstacles = routeObstacles(arena);
   const clearance = Math.max(
     25,
@@ -157,5 +157,8 @@ export function combatForecastSpeed(
     });
   if (safe(order.speedFactor)) return order.speedFactor;
   const reduced = order.speedFactor * 0.45;
-  return safe(reduced) ? reduced : 0;
+  if (safe(reduced)) return reduced;
+  // Do not permanently suppress an already committed risk departure.
+  const waiting = ship.trafficProgress?.waiting ?? 0;
+  return waiting >= 8 ? Math.min(order.speedFactor, 0.35) : 0;
 }

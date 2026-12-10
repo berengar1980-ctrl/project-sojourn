@@ -1,0 +1,159 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const root = path.resolve(__dirname, '../..');
+const load = (file) => loadStandaloneTypeScriptModule(root, file);
+const physics = load('src/core/ship-flight-physics.ts');
+const geometry = load('src/core/field-geometry.ts');
+const { inertialRoundedRoute, routeSegmentClear } = load(
+  'src/systems/local-space/local-space-route-flanks.ts'
+);
+const { advanceAutopilotRoute } = load('src/systems/local-space/local-space-autopilot.ts');
+const { combatForecastSpeed } = load('src/systems/combat/combat-inertial-thrust.ts');
+const { mainEngineThrust, ThrusterPresentation } = load(
+  'src/systems/ships/ship-maneuver-thrusters.ts'
+);
+
+function pose(position, vx = 0) {
+  return {
+    position: { ...position },
+    velocity: { x: vx, y: 0 },
+    headingRadians: 0,
+    turnRateRadiansPerSecond: 0,
+    angularThrust: 0,
+    lateralThrust: 0,
+    longitudinalThrust: 0,
+    speed: vx,
+  };
+}
+
+const start = { x: 100, y: 100 };
+const corner = { x: 500, y: 100 };
+const goal = { x: 500, y: 500 };
+const raw = [start, corner, goal];
+const motion = geometry.routeMotionInputs(pose(start, 65), 30, 0.6, 80).entryMotion;
+const curved = inertialRoundedRoute(raw, motion, [], 35, 1000, 1000);
+assert(curved.length > 3, 'a wide right-angle route receives actual tangent arc samples');
+assert.deepEqual(curved[0], start);
+assert.deepEqual(curved.at(-1), goal);
+assert(
+  curved.slice(1, -1).every((_, index) => !geometry.routeCornerRequiresStop(curved, index + 1)),
+  'a feasible arc has no forced intermediate stop'
+);
+const block = { id: 'inner-rock', position: { x: 452, y: 145 }, radius: 5, routeBlocking: true };
+const safeCurve = inertialRoundedRoute(raw, motion, [block], 35, 1000, 1000);
+assert(
+  safeCurve.slice(1).every((point, index) =>
+    routeSegmentClear(safeCurve[index], point, [block], 35)
+  ),
+  'rounding must never cut through the protected obstacle margin'
+);
+assert.deepEqual(
+  inertialRoundedRoute(raw, motion, [], 35, 1000, 1000, true),
+  raw,
+  'a deliberate braking lead retains its sharp stop'
+);
+
+const flight = pose(start, 65);
+const performance = {
+  combatSpeed: 80,
+  accelerationMetersPerSecond2: 30,
+  turnRateRadiansPerSecond: 0.6,
+};
+let active = 1;
+let completed = false;
+let minimumIntermediateSpeed = Infinity;
+for (let frame = 0; frame < 1000; frame++) {
+  const result = advanceAutopilotRoute(
+    flight,
+    curved,
+    active,
+    80,
+    0.08,
+    true,
+    true,
+    1,
+    undefined,
+    performance
+  );
+  active = result.nextIndex;
+  if (active > 1 && active < curved.length - 1) {
+    minimumIntermediateSpeed = Math.min(
+      minimumIntermediateSpeed,
+      Math.hypot(flight.velocity.x, flight.velocity.y)
+    );
+  }
+  if (result.completed) {
+    completed = true;
+    break;
+  }
+}
+assert(completed, 'rounded route arrives using real acceleration-limited flight');
+assert(minimumIntermediateSpeed > 5, 'wide curved traversal does not stop at each sample');
+
+const stationary = pose(start);
+const obstacle = { id: 'opening-rock', position: { x: 180, y: 100 }, radius: 15 };
+const before = JSON.stringify(stationary);
+const forecast = physics.previewFlightContact(stationary, [obstacle], 25, 100, (trial, dt) => {
+  physics.applySteeredShipThrust(trial, {
+    headingError: 0,
+    referenceSpeed: 100,
+    targetSpeed: 100,
+    acceleration: 30,
+    deltaSeconds: dt,
+  });
+});
+assert.equal(forecast?.obstacle.id, obstacle.id, 'forecast sees acceleration from a standing start');
+assert(forecast.timeSeconds > 0 && forecast.timeSeconds <= 2.4);
+assert.equal(JSON.stringify(stationary), before, 'forecast may not change the live pose');
+const fighter = {
+  ...stationary,
+  setup: { id: 'test-patrol', shipId: 'patrol-60m-variant-01', combatSpeed: 100 },
+  subsystems: { engine: 100, tractor: 0 },
+  tactic: 'fight',
+};
+const arena = {
+  width: 1200,
+  height: 1000,
+  useFieldBounds: true,
+  obstacles: [obstacle],
+  asteroids: [{ ...obstacle, velocity: { x: 0, y: 0 }, routeBlocking: true }],
+};
+const order = {
+  heading: { x: 1, y: 0 },
+  speedFactor: 1,
+  baseSpeed: 100,
+  acceleration: 30,
+  turnRate: 0.6,
+  tractorLocked: false,
+};
+assert(combatForecastSpeed(fighter, arena, order) < 1, 'opening combat contact triggers braking');
+assert.equal(combatForecastSpeed({ ...fighter, ramApproach: {} }, arena, order), 1);
+
+const cruising = pose(start, 80);
+const points = { engines: [{ id: 'main' }], maneuverThrusters: [], pivot: { x: 0, y: 0 } };
+const presentation = new ThrusterPresentation();
+for (let frame = 0; frame < 120; frame++) {
+  physics.applySteeredShipThrust(cruising, {
+    headingError: 0,
+    referenceSpeed: 80,
+    targetSpeed: 80,
+    acceleration: 30,
+    deltaSeconds: 0.08,
+  });
+  assert.equal(cruising.longitudinalThrust, 0, 'cruise changes presentation, not acceleration');
+  assert.equal(cruising.cruiseThrust, true);
+  assert(mainEngineThrust(presentation.update(points, cruising, frame * 0.08)) >= 0.4);
+}
+physics.brakeShip(cruising, 0.08, performance);
+assert.equal(cruising.cruiseThrust, undefined);
+assert.equal(mainEngineThrust(presentation.update(points, cruising, 9.6)), 0);
+physics.advanceUnpoweredShip(cruising, 0.08, undefined, {
+  engineAvailable: false,
+  powerAvailable: false,
+});
+assert.equal(cruising.cruiseThrust, undefined);
+
+console.log('PASS inertial fillets, continuous cruise presentation and opening contact prediction');

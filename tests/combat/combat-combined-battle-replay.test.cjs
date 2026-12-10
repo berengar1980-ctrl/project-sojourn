@@ -98,10 +98,10 @@ function simulate(seed, createCombat = createStrategicCombatService) {
   const trace = [];
   for (let frame = 0; frame < 180; frame += 1) {
     const snapshot = combat.tick(0.08);
-    // The local contact is presentation metadata, not part of the historical physics digest.
+    // Presentation-only contact, scar and cruise telemetry do not enter the physics digest.
     digest.update(
       JSON.stringify(snapshot, (key, value) => {
-        if (key === 'targetLocal' || key === 'hullScars') return undefined;
+        if (key === 'targetLocal' || key === 'hullScars' || key === 'cruiseThrust') return undefined;
         if (key === 'shieldImpacts') return value.filter((impact) => impact.source !== 'ship');
         return value;
       })
