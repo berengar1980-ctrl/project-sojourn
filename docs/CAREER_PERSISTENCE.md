@@ -1,5 +1,18 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Kontinuierliche Triebwerks- und RCS-Effekte (PR #465)
+
+**Keine Speicheränderung:** Die gemeinsame Schubglättung für Rendering und
+Audio hält ausschließlich flüchtige Darstellungswerte pro Schiff beziehungsweise
+Audioinstanz im Arbeitsspeicher. Die 250-ms-Nachlaufzeit wird aus den vorhandenen
+Schubsignalen abgeleitet und nicht in Career-Snapshots übernommen.
+Beim Neustart beginnt die Darstellung ohne gehaltenen Schub.
+Physikalische Position, Geschwindigkeit, Manöversteuerung und die vorhandenen
+Combat- und Field-Checkpoint-Adapter bleiben unverändert.
+Keine neue Save-Version, Migration oder zusätzliche Gameplay-Autorität.
+Regressionstests prüfen kontinuierliche Effekte, kurze Signalunterbrechungen,
+Richtungswechsel, einzelne Standimpulse und die Trennung der Schiffe.
+
 ## Überlappungsfreie Asteroidenfelder
 
 Die zusätzliche Platzierungskorrektur verwendet einen unabhängigen Seed-
