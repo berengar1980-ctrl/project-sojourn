@@ -1,6 +1,6 @@
 import type { LocalAsteroid, LocalSpaceInstance } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
-import { shipFlightBounds } from '../../core/ship-flight-physics';
+import { shipFlightBounds, type ShipFlightPerformance } from '../../core/ship-flight-physics';
 import { advanceAutopilotRoute } from './local-space-autopilot';
 import {
   fieldTrafficObstacles,
@@ -12,7 +12,13 @@ import type { ShieldWorldGeometry } from './local-space-collision';
 import { planMiningApproachRoute, planPointRoute } from './local-space-navigation';
 import { solidFieldRockObstacles } from './local-asteroid-footprint';
 import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
-import { routeGoalMoved } from '../../core/field-geometry';
+import {
+  distance,
+  routeGoalMoved,
+  routePredictionSeconds,
+  routeRecoverySpeedFactor,
+} from '../../core/field-geometry';
+import { endTrafficLeg } from '../navigation/field-traffic-priority';
 import { crewAvoidsAsteroid, findRouteAsteroidHazard } from './local-space-hazard-avoidance';
 
 export class LocalSpaceAutopilotHazards {
@@ -20,6 +26,12 @@ export class LocalSpaceAutopilotHazards {
   private recoveryPending = false;
   private destination: WorldPoint | undefined;
   private readonly checked = new Set<string>();
+  private stalledSeconds = 0;
+  private bestRange = Infinity;
+  private progressRoute: readonly WorldPoint[] | undefined;
+  private progressIndex = -1;
+  private retried = false;
+  private fallback = false;
 
   constructor(
     private readonly instance: LocalSpaceInstance,
@@ -30,7 +42,8 @@ export class LocalSpaceAutopilotHazards {
     private readonly notice: (message: string) => void,
     private readonly additionalObstacles: () => readonly LocalAsteroid[] = () => [],
     private readonly getTraffic: () => readonly FieldRouteObstacle[] = () =>
-      fieldTrafficObstacles(instance, 'player')
+      fieldTrafficObstacles(instance, 'player'),
+    private readonly performance?: ShipFlightPerformance
   ) {}
 
   advanceRoute(...args: Parameters<typeof advanceAutopilotRoute>) {
@@ -39,7 +52,7 @@ export class LocalSpaceAutopilotHazards {
       ship,
       route,
       index,
-      speed,
+      this.fallback ? speed * routeRecoverySpeedFactor(8) : speed,
       dt,
       brake,
       reverse,
@@ -47,8 +60,15 @@ export class LocalSpaceAutopilotHazards {
       {
         obstacles: this.getTraffic(),
         ...(this.destination ? { destination: this.destination } : {}),
-        solids: () =>
-          solidFieldRockObstacles([...this.instance.asteroids, ...this.additionalObstacles()]),
+        ...(this.fallback
+          ? {}
+          : {
+              solids: () =>
+                solidFieldRockObstacles([
+                  ...this.instance.asteroids,
+                  ...this.additionalObstacles(),
+                ]),
+            }),
         clearance: Math.max(this.shield.radiusX, this.shield.radiusY),
       },
       performance,
@@ -61,6 +81,12 @@ export class LocalSpaceAutopilotHazards {
     this.checked.clear();
     this.destination = undefined;
     this.recoveryPending = false;
+    this.stalledSeconds = 0;
+    this.bestRange = Infinity;
+    this.progressRoute = undefined;
+    this.progressIndex = -1;
+    this.retried = false;
+    this.fallback = false;
   }
 
   noteSolidContact(): void {
@@ -76,6 +102,11 @@ export class LocalSpaceAutopilotHazards {
     destination?: WorldPoint
   ): { readonly route: readonly WorldPoint[]; readonly index: number } {
     this.destination = destination ?? route[route.length - 1] ?? this.destination;
+    const recovery =
+      destination && !workTarget
+        ? this.reviewProgress(seconds, route, index, destination)
+        : undefined;
+    if (recovery) return recovery;
     this.elapsed += seconds;
     if (this.elapsed < 0.65) return { route, index };
     this.elapsed = 0;
@@ -98,6 +129,7 @@ export class LocalSpaceAutopilotHazards {
     ) {
       const updated = planMiningApproachRoute({
         start: this.instance.ship.position,
+        ...this.motionOptions(),
         target: workTarget,
         preferredApproach: endpoint ?? this.instance.ship.position,
         asteroids: [
@@ -114,6 +146,7 @@ export class LocalSpaceAutopilotHazards {
     const traffic = reviewFieldTrafficRoute(
       {
         start: this.instance.ship.position,
+        ...this.motionOptions(),
         asteroids: [...this.instance.asteroids, ...this.additionalObstacles()],
         clearance,
         width: this.instance.width,
@@ -126,6 +159,62 @@ export class LocalSpaceAutopilotHazards {
       forceRecovery
     );
     return this.reviewAsteroidHazard(traffic.route, traffic.index, clearance);
+  }
+
+  private motionOptions() {
+    const ship = this.instance.ship;
+    const acceleration = this.performance?.accelerationMetersPerSecond2 ?? 30;
+    return {
+      entryMotion: {
+        velocity: { ...ship.velocity },
+        headingRadians: ship.headingRadians,
+        acceleration,
+        turnRate: this.performance?.turnRateRadiansPerSecond ?? 1.15,
+      },
+      predictionSeconds: routePredictionSeconds(
+        Math.hypot(ship.velocity.x, ship.velocity.y),
+        acceleration
+      ),
+      minimumClearance: Math.max(this.shield.radiusX, this.shield.radiusY),
+    };
+  }
+
+  /** Progress is measured against the active leg, not the distant destination. */
+  private reviewProgress(
+    seconds: number,
+    route: readonly WorldPoint[],
+    index: number,
+    destination: WorldPoint
+  ): { route: readonly WorldPoint[]; index: number } | undefined {
+    if (this.fallback) return { route, index };
+    const range = distance(this.instance.ship.position, route[index] ?? destination);
+    if (route === this.progressRoute && index > this.progressIndex) {
+      this.stalledSeconds = 0;
+      this.retried = false;
+    }
+    if (route !== this.progressRoute || index !== this.progressIndex) {
+      this.bestRange = range;
+      this.progressRoute = route;
+      this.progressIndex = index;
+    }
+    if (range < this.bestRange - 4) {
+      this.stalledSeconds = 0;
+      this.bestRange = range;
+      this.retried = false;
+    } else {
+      this.stalledSeconds += seconds;
+    }
+    if (routeRecoverySpeedFactor(this.stalledSeconds) > 0) {
+      this.fallback = true;
+      endTrafficLeg(this.instance.ship);
+      this.notice('NAV > KURS BLOCKIERT · RISIKOFLUG MIT REDUZIERTEM TEMPO');
+      return { route: [{ ...this.instance.ship.position }, destination], index: 1 };
+    }
+    if (!this.retried && this.stalledSeconds >= 4) {
+      this.retried = true;
+      this.recoveryPending = true;
+    }
+    return undefined;
   }
 
   private reviewAsteroidHazard(
@@ -157,6 +246,7 @@ export class LocalSpaceAutopilotHazards {
     );
     const detour = planPointRoute({
       start: this.instance.ship.position,
+      ...this.motionOptions(),
       target: waypoint,
       asteroids: projected,
       clearance,
