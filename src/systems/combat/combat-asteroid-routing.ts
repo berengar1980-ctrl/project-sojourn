@@ -34,7 +34,7 @@ import type {
   StrategicCombatArenaOptions,
 } from './strategic-combat-types';
 
-function routeObstacles(arena: StrategicCombatArenaOptions): FieldRouteObstacle[] {
+export function routeObstacles(arena: StrategicCombatArenaOptions): FieldRouteObstacle[] {
   const bodies = new Map((arena.asteroids ?? []).map((body) => [body.id, body]));
   return (arena.obstacles ?? []).map((obstacle) => {
     const body = bodies.get(obstacle.id);

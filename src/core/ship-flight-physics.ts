@@ -1,6 +1,8 @@
 import type { PhysicalShipState } from './physical-ship-state';
 import type { WorldPoint } from './world-types';
 import { clamp, wrapAngle } from './numeric-geometry';
+import type { FieldRouteObstacle } from './field-traffic-types';
+import { pointToSegmentDistanceSquared, squaredDistance } from './field-geometry';
 
 export interface ShipFlightBounds {
   readonly left: number;
@@ -423,4 +425,59 @@ export function advanceShipBoostRamp(ship: ShipBoostState, dt: number): void {
     ship.boostActive === true
       ? Math.min(SHIP_BOOST_RAMP_SECONDS, (ship.boostRampSeconds ?? 0) + dt)
       : 0;
+}
+
+export interface FlightContactForecast {
+  readonly obstacle: FieldRouteObstacle;
+  readonly timeSeconds: number;
+}
+
+/** Forecast relative swept clearance by advancing a detached pose with the live flight integrator. */
+export function previewFlightContact<T extends PhysicalShipState>(
+  ship: T,
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number,
+  maximumSpeed: number,
+  advance: (trial: T, seconds: number) => void,
+  horizon = 2.4
+): FlightContactForecast | undefined {
+  const reach = Math.max(maximumSpeed, Math.hypot(ship.velocity.x, ship.velocity.y)) * horizon;
+  const nearby = obstacles.filter((rock) => {
+    const drift = Math.hypot(rock.velocity?.x ?? 0, rock.velocity?.y ?? 0) * horizon;
+    const radius = reach + drift + rock.radius + clearance;
+    return squaredDistance(ship.position, rock.position) <= radius ** 2;
+  });
+  if (!nearby.length) return undefined;
+  const trial = { ...ship, position: { ...ship.position }, velocity: { ...ship.velocity } };
+  delete trial.trafficProgress;
+  for (let time = 0; time < horizon - 0.0001; ) {
+    const step = Math.min(0.16, horizon - time);
+    const start = { ...trial.position };
+    advance(trial, step);
+    const end = time + step;
+    const obstacle = nearby.find((rock) =>
+      forecastSweptContact(start, trial.position, rock, clearance, time, end)
+    );
+    if (obstacle) return { obstacle, timeSeconds: end };
+    time = end;
+  }
+  return undefined;
+}
+
+function forecastSweptContact(
+  start: WorldPoint,
+  end: WorldPoint,
+  rock: FieldRouteObstacle,
+  clearance: number,
+  from: number,
+  to: number
+): boolean {
+  const vx = rock.velocity?.x ?? 0;
+  const vy = rock.velocity?.y ?? 0;
+  const relativeStart = { x: start.x - vx * from, y: start.y - vy * from };
+  const relativeEnd = { x: end.x - vx * to, y: end.y - vy * to };
+  const radiusSquared = (rock.radius + clearance) ** 2;
+  const initial = squaredDistance(relativeStart, rock.position);
+  if (initial < radiusSquared && squaredDistance(relativeEnd, rock.position) >= initial) return false;
+  return pointToSegmentDistanceSquared(rock.position, relativeStart, relativeEnd) < radiusSquared;
 }

@@ -8,7 +8,11 @@ import { chooseCombatFlightIntent } from './combat-flight-intent';
 import { steerCombatRoute } from './combat-route-steering';
 export { mineDetection, avoidDetectedMine } from './combat-route-steering';
 import { updateStandardCombatBoost } from './combat-standard-boost';
-import { applyInertialThrust, clearCombatTractorAnchor } from './combat-inertial-thrust';
+import {
+  applyInertialThrust,
+  clearCombatTractorAnchor,
+  combatForecastSpeed,
+} from './combat-inertial-thrust';
 import {
   advanceUnpoweredShip,
   flightAngleDelta,
@@ -120,6 +124,23 @@ export function performCombatThrust(
   const maxTurn = Math.max(0.25, combatant.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE);
   const authority = combatFlightAuthority(combatant);
   const tractorLocked = updateTractorLock(combatant, enemy, arena);
+  const baseSpeed = Math.max(65, combatant.setup.combatSpeed ?? 120);
+  const acceleration = Math.max(
+    12,
+    combatant.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION
+  );
+  const safeSpeed =
+    authority.engineAvailable && authority.powerAvailable
+      ? combatForecastSpeed(combatant, arena, {
+          heading: headingDirection,
+          speedFactor: targetSpeedFactor,
+          baseSpeed,
+          acceleration,
+          turnRate: maxTurn,
+          tractorLocked,
+          ...(strafeDirection ? { strafe: strafeDirection } : {}),
+        })
+      : targetSpeedFactor;
   if (isUncrewedDrone(combatant.setup.id, combatant.setup.shipId)) {
     combatant.turnRateRadiansPerSecond = 0;
     combatant.angularThrust = 0;
@@ -127,11 +148,6 @@ export function performCombatThrust(
     turnShipTowardHeading(combatant, desiredHeading, maxTurn, deltaSeconds, authority);
   }
 
-  const baseSpeed = Math.max(65, combatant.setup.combatSpeed ?? 120);
-  const acceleration = Math.max(
-    12,
-    combatant.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION
-  );
   if (!authority.engineAvailable || !authority.powerAvailable) {
     const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
     // With no main engine the ship keeps drifting; only RCS can turn its bow.
@@ -147,7 +163,7 @@ export function performCombatThrust(
   applyInertialThrust(
     combatant,
     headingError,
-    targetSpeedFactor,
+    safeSpeed,
     baseSpeed,
     acceleration,
     tractorLocked,

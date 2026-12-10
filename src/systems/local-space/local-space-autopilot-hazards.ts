@@ -23,7 +23,11 @@ import {
   routeRecoverySpeedFactor,
 } from '../../core/field-geometry';
 import { endTrafficLeg } from '../navigation/field-traffic-priority';
-import { crewAvoidsAsteroid, findRouteAsteroidHazard } from './local-space-hazard-avoidance';
+import {
+  crewAvoidsAsteroid,
+  findRouteAsteroidHazard,
+  previewRouteAsteroidHazard,
+} from './local-space-hazard-avoidance';
 
 export class LocalSpaceAutopilotHazards {
   private elapsed = 0;
@@ -250,6 +254,19 @@ export class LocalSpaceAutopilotHazards {
     return plan.route.length >= 2 ? plan.route : [start, destination];
   }
 
+  private trajectoryHazard(route: readonly WorldPoint[], index: number, clearance: number) {
+    if (!this.performance) return null;
+    return previewRouteAsteroidHazard(
+      this.instance.ship,
+      route,
+      index,
+      [...this.instance.asteroids, ...this.additionalObstacles()],
+      Math.min(clearance, Math.max(this.shield.radiusX, this.shield.radiusY)),
+      this.speed,
+      this.performance
+    );
+  }
+
   private reviewAsteroidHazard(
     route: readonly WorldPoint[],
     index: number,
@@ -257,15 +274,17 @@ export class LocalSpaceAutopilotHazards {
   ): { readonly route: readonly WorldPoint[]; readonly index: number } {
     const waypoint = route[index];
     if (!waypoint) return { route, index };
-    const hazard = findRouteAsteroidHazard(
-      this.instance.ship,
-      waypoint,
-      [...this.instance.asteroids, ...this.additionalObstacles()],
-      clearance,
-      this.speed,
-      null,
-      this.performance?.accelerationMetersPerSecond2 ?? 30
-    );
+    const hazard =
+      this.trajectoryHazard(route, index, clearance) ??
+      findRouteAsteroidHazard(
+        this.instance.ship,
+        waypoint,
+        [...this.instance.asteroids, ...this.additionalObstacles()],
+        clearance,
+        this.speed,
+        null,
+        this.performance?.accelerationMetersPerSecond2 ?? 30
+      );
     if (!hazard || this.checked.has(hazard.asteroid.id)) return { route, index };
     this.checked.add(hazard.asteroid.id);
     if (

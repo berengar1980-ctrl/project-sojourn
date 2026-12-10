@@ -1,6 +1,8 @@
 import type { LocalAsteroid, LocalShipState } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
-import { localAsteroidContactRadius } from './local-asteroid-footprint';
+import { localAsteroidContactRadius, solidFieldRockObstacles } from './local-asteroid-footprint';
+import { previewFlightContact, type ShipFlightPerformance } from '../../core/ship-flight-physics';
+import { advanceAutopilotRoute } from './local-space-autopilot';
 import { routeLegTravelSeconds } from '../../core/field-geometry';
 
 export interface PredictedAsteroidHazard {
@@ -100,4 +102,53 @@ export function crewAvoidsAsteroid(
 ): boolean {
   const odds = asteroidAvoidanceOdds(pilotingSkill, sensorSkill, seconds);
   return random() < odds.detect && random() < odds.react;
+}
+
+/** Use a detached actual route follower to detect drift into moving rocks. */
+export function previewRouteAsteroidHazard(
+  ship: LocalShipState,
+  route: readonly WorldPoint[],
+  index: number,
+  asteroids: readonly LocalAsteroid[],
+  clearance: number,
+  cruiseSpeed: number,
+  performance: ShipFlightPerformance
+): PredictedAsteroidHazard | null {
+  if (!route[index]) return null;
+  let nextIndex = index;
+  const { onTractorAnchor: _observer, ...maneuver } = performance.maneuver ?? {};
+  const safePerformance = { ...performance, maneuver };
+  const forecast = previewFlightContact(
+    ship,
+    solidFieldRockObstacles(asteroids),
+    clearance,
+    cruiseSpeed * 1.65,
+    (trial, dt) => {
+      const result = advanceAutopilotRoute(
+        trial,
+        route,
+        nextIndex,
+        cruiseSpeed,
+        dt,
+        true,
+        true,
+        1,
+        undefined,
+        safePerformance
+      );
+      nextIndex = result.nextIndex;
+    }
+  );
+  if (!forecast) return null;
+  const asteroid = asteroids.find((rock) => rock.id === forecast.obstacle.id);
+  if (!asteroid) return null;
+  const seconds = forecast.timeSeconds;
+  return {
+    asteroid,
+    timeToCrossing: seconds,
+    predictedPosition: {
+      x: asteroid.position.x + (asteroid.physics?.velocity.x ?? 0) * seconds,
+      y: asteroid.position.y + (asteroid.physics?.velocity.y ?? 0) * seconds,
+    },
+  };
 }
