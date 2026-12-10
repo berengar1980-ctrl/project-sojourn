@@ -2677,3 +2677,12 @@ checkpoint field or schema migration. Legacy saves remain valid and
 the next flight command recomputes it. Ordinary snapshots expose it to
 shared audio/visual presentation. No new domain module or owner.
 Full reload, replay, and NPC presentation-copy audit remain open.
+
+PR #466 route-trace follow-up: local-space-route-preview is classified
+derived. It builds a detached pose and returns time-sampled diagnostics
+from existing route geometry and performance; candidate selection
+commits only existing waypoint arrays. No new authoritative state,
+save field or migration. The optional previewEntryLead planner input
+is transient. Direct RCS arrivals reuse the physical controller and
+do not add a persisted mode flag. NPC cruise telemetry is a derived
+view copy. Final checkpoint/reload tests remain pending.

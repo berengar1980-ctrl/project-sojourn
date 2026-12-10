@@ -3144,3 +3144,20 @@ Added arc execution, cruise and opening-forecast regressions. Historical
 reference hashes untouched; only new presentation field excluded
 from physics digest. Whole-route time-parameterized preview, retarget
 quality, lateral frequency and final acceptance remain open.
+
+## Review-log (2026-12-10): complete point-route flight preview
+
+Added a bounded 120-second full traversal trace in explicit point
+order worker using actual physics steps and shared swept clearance.
+Moving bodies forecast only three seconds. Compare normal and
+drift-aligned curved entry traversal, then one wider-clearance
+alternative; keep existing risk fallback. Refresh on changed live
+position, velocity or heading. Ordinary synchronous planner no
+longer unconditionally adds moderate entry leads after audit showed
+rapid-order arrival regression. Added short direct RCS arrivals,
+actual lateral/diagonal regression coverage and NPC cruise view
+forwarding. 66b06cbb audit 71 vs 105 contacts, 174.89 vs 328.20
+damage, 93 vs 108 arrivals; rapid target changes remain problematic.
+All nine focused tests and Prettier passed on 66b06cbb; test-global
+name conflict fixed in 209558fe, latest checks pending. Full
+trajectory display and synchronous NPC/combat preview remain open.

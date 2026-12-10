@@ -2825,3 +2825,58 @@ arrivals, RMS 10.34 vs 9.75m, 0 vs 3 empty plans, 0 vs 6 risk courses,
 328.20 vs 173.25 damage; encouraging but rapid retarget fidelity and
 sustained RCS use remain open. No quality acceptance. Local checkout
 still fails DNS; latest full gate and build must pass before merge.
+
+### Full point-order flight trace and short direct RCS arrivals
+
+CI 48546060942 on 87dc0bf9: all nine focused regressions, complete
+48-run audit and browser restart smoke passed. Full gate stopped on
+two exact test formatting diffs; applied in 66b06cbb. CI 48548069561
+on 66b06cbb passed Prettier and all nine focused tests, including the
+new full-route preview regressions; ESLint reported a test-local
+performance variable conflicting with the global. Renamed it in
+209558fe. TypeScript, dependency/persistence, full suite and build
+remain unverified on this increment.
+
+Implemented a detached time-parameterized route trace using the
+existing advanceAutopilotRoute and LOCAL_PHYSICS_STEP_SECONDS,
+up to 120 seconds, sampling position, heading and velocity every
+0.4 seconds. Uses the same swept-contact predicate as the short
+forecast. Static obstacles are checked throughout; moving obstacles
+are extrapolated for three seconds only. No live traffic, boost,
+crew RNG, damage or physics side effects are simulated. Explicit
+point orders in the route worker can evaluate a drift-aligned
+tangent lead and the normal route, select the faster verified
+traversal, and try one wider-clearance candidate if needed. No
+successful forecast is required to preserve a risk course. The
+worker refresh is bounded to one retry if position, velocity or
+heading materially changed. The displayed route is still the
+committed waypoint geometry, not the sampled forecast trace.
+
+Audit on 66b06cbb, with the moderate entry lead enabled globally:
+20s orders base/candidate 40/15 solid contacts, 192.55/80.67 damage,
+32/14 arrivals, RMS 8.62/25.08m, empty plans 6/38, risk courses
+0/34, lateral/diagonal episodes 0/2 vs 0/4.
+90s orders 65/56 contacts, 135.65/94.22 damage, 76/79 arrivals,
+RMS 10.34/8.97m, empty plans 0/3, risk courses 0/6, lateral/diagonal
+0/5 vs 0/2. Total 105/71 contacts, 328.20/174.89 damage, 108/93
+arrivals. Compared with prior candidate, long orders improved but
+rapid retarget arrivals regressed from 23 to 14. Consequently the
+moderate entry lead is now a candidate selected by full traversal
+in the explicit order worker rather than an unconditional global
+detour. Ordinary shared planning retains the previous tangent
+fillets and severe-reversal braking lead; no separate planner.
+
+Short direct stop orders (8–110m, appreciable sideways angle,
+compatible live velocity) can now use fixed-heading RCS when the
+estimated physical travel time beats turning and accelerating.
+Reuses existing rest-to-rest time calculation and fixed-heading
+thrust integrator; no fixed percentage threshold, random selection
+or change to equipment. Added actual short lateral/diagonal arrival
+tests, and comparison of selected entry traversal duration against
+the curved candidate. Cruise telemetry forwarded to miner, salvager,
+pirate and native combat NPC view copies. No new physical state.
+Latest CI 48549012352 on 209558fe pending. Full-route worker preview
+does not yet apply to every synchronous NPC/combat replan or mining
+work order. Actual visual line forecast, empirical lateral frequency,
+rapid retarget quality and full regression/replay/build acceptance
+remain open. No merge.
