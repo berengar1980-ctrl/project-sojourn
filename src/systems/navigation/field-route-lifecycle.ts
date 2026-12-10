@@ -5,6 +5,7 @@ import { measurePerformance } from '../../core/performance-diagnostics';
 import {
   fieldRouteLegClear,
   routePhysicalSpeed,
+  routeEntryBrakingPoint,
   routeGoalMoved,
   routeWaypointCaptureRadius,
   routeWaypointPassed,
@@ -137,7 +138,7 @@ function makeRoute(
     const planningIds = new Set(planning.map((body) => body.id));
     const predictionSeconds = goal.predictionSeconds ?? 0;
     if (
-      !goal.entryMotion &&
+      (!goal.entryMotion || !routeEntryBrakingPoint(start, candidate, goal.entryMotion)) &&
       planning.every((rock) =>
         fieldRouteLegClear(start, candidate, rock, clearance, predictionSeconds)
       )
