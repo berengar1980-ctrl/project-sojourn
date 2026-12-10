@@ -1,9 +1,5 @@
 import type { WorldPoint } from '../../core/world-types';
-import {
-  distance,
-  routeEntrySpeedLimit,
-  type RouteSpeedProfile,
-} from '../../core/field-geometry';
+import { distance, routeEntrySpeedLimit, type RouteSpeedProfile } from '../../core/field-geometry';
 import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-flight-physics';
 
 export interface RouteMotionOptions {
@@ -83,8 +79,7 @@ export function routeEntryLimitedSpeed(
   options: RouteMotionOptions,
   escape: boolean
 ): number {
-  if (escape || index > 1 || options.performance?.omnidirectional || !profile.brakeAtEnd)
-    return speed;
+  if (escape || index > 1 || options.performance?.omnidirectional || !profile.brakeAtEnd) return speed;
   return routeEntrySpeedLimit(
     ship.position,
     waypoint,
