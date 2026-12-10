@@ -2665,3 +2665,59 @@ reliable arrival, demonstrate useful sustained RCS maneuvers empirically,
 verify all tests and replays, and integrate the shared entry/corner
 envelope into ordinary tactical detours without damaging protected
 attack, ram, escape and drone behavior. No full acceptance or main merge.
+
+### Closing remaining navigation feature integration (PR #466)
+
+Latest completed full gate on 8032ed97 (CI 48513059299) passed format,
+lint, typecheck, dependency and persistence checks and browser smoke.
+Full tests: 453 passed, four failed; economy smoke and build skipped.
+Failures: combat-flight-intent partial module mock missing new helper,
+mining-traffic-route-obstacles position-only fixture lacked velocity,
+field-traffic-stress crossing ships did not finish in 90s, and new
+route-retarget-progress failed to select the expected RCS alternative.
+The existing historical combat replay, dense attack pass and ram
+regressions passed on that revision. No baseline changes.
+
+Paired audit (three seeds, 12 runs per mode and revision):
+20-second retarget base vs candidate: 40 vs 24 solid contacts, 192.55 vs
+84.89 damage, 32 vs 14 arrivals out of 360 orders, mean per-run route RMS
+8.62 vs 29.87 m, empty plans 6 vs 37, risk courses 0 vs 48, sustained
+lateral/diagonal episodes 0/2 vs 2/3.
+90-second orders: 65 vs 74 solid contacts, 135.65 vs 116.01 damage,
+76 vs 79 arrivals out of 84, mean RMS 10.34 vs 12.31 m, empty plans
+0 vs 1, risk courses 0 vs 3, lateral/diagonal episodes 0/5 vs 0/1.
+These results require further quality acceptance, especially rapid
+retargets. Partial intermediate audit 48515573473 was cancelled after
+six candidate 20-second runs; it is not comparable to the complete set.
+
+Implemented bounded present-geometry planning when a moving forecast
+alone disconnects the route; physical shield floor is retained and
+such a route is marked compromised. Revalidation may retain a still
+clear leg and uses live pose. Ordinary multi-leg following aims ahead
+on its committed segment, rather than always chasing the corner.
+Entry speed varies smoothly with moderate drift mismatch and an explicit
+braking lead is reserved for severe changes. Civilian NPC traffic
+progress uses its active waypoint when physical performance is known.
+Position-only and legacy performance inputs preserve their previous
+geometric behavior rather than introducing NaN or throwing.
+
+The common maneuver-time estimate now includes reachable entry/exit
+speed, acceleration, braking and a partial yaw overlap penalty. This
+corrects the unrealistic constant-speed estimate of ordinary detours.
+Real route selection and execution are covered together, without
+forcing RCS on clear straight routes. Ordinary tactical detour search,
+entry/corner speed limiting and adaptive capture now participate from
+the start, not only after prolonged stalls. Weapon aim still controls
+heading; eligible lateral speed limits also apply when weapons request
+strafe. Direct flight, committed ram/pass, flee and drone policies
+remain protected. All movement continues through the existing integrator.
+
+Added actual physical-performance crossing stress cases, forecast
+fallback, selected-offset execution and ordinary tactical pre-stall
+braking regressions. The existing required tests and historical replay
+hashes are not weakened. Fast targeted regressions now run in the
+independent diagnostic job before the paired audit; failure remains a
+failure and does not suppress the diagnostic comparison. Intermediate
+CI 48515573473 reported two formatting diffs, addressed in b8d449c0.
+Latest source/test changes and empirical improvement still unverified;
+local clone again failed GitHub DNS. No merge or quality acceptance.

@@ -2655,3 +2655,10 @@ forecast and the one-shot low-margin fallback use existing ship pose and
 transient order state. No new saved fields or migration. The audit
 measured reduced contact damage but worse route fidelity; acceptance
 remains open, as does latest reload/CI verification.
+
+PR #466 closing implementation: live segment guidance, present-geometry
+forecast fallback, reachable maneuver-time estimates and ordinary combat
+entry/corner/capture policies are derived from existing pose, performance,
+waypoints and progress. No new saved fields, owner or migration. Invalid
+legacy inputs use prior geometry instead of deriving non-finite motion.
+Actual replay, checkpoint and full CI acceptance remains pending.

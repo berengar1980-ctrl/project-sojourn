@@ -75,7 +75,24 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Run targeted navigation and combat regressions
+        id: navigation-regressions
+        run: |
+          status=0
+          for test in \
+            tests/combat/combat-flight-intent.test.cjs \
+            tests/combat/combat-dense-asteroid-interception.test.cjs \
+            tests/combat/combat-ram-approach-replay.test.cjs \
+            tests/navigation/field-traffic-stress.test.cjs \
+            tests/navigation/local-space-autopilot-route-following.test.cjs \
+            tests/navigation/route-retarget-progress.test.cjs \
+            tests/local-space/mining-traffic-route-obstacles.test.cjs; do
+            echo "REGRESSION $test"
+            node "$test" || status=1
+          done
+          exit "$status"
       - name: Compare ten-minute navigation runs
+        if: success() || steps.navigation-regressions.outcome == 'failure'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           SOJOURN_NAV_AUDIT_SECONDS: '600'

@@ -3104,3 +3104,16 @@ usable routes after failed recovery, one low-margin retry before risk
 flight and signed-motion asteroid crossing forecasts. Expanded audit
 to three seeds and two order intervals. Exact CI formatting and
 complexity diagnostics addressed; latest checks and acceptance pending.
+
+## Review-log (2026-12-10): close ordinary navigation integration
+
+Full gate 48513059299 had 453 passing and four failing tests. Addressed
+missing motion in legacy fixtures, tactical helper use without a route,
+non-finite legacy performance and unrealistic route time estimates.
+Added current-geometry forecast fallback at physical clearance, active
+leg look-ahead, smooth entry speed, NPC active-leg progress, shared
+ordinary tactical route planning/speed/capture and real offset execution
+coverage. Protected combat intents and physical integration remain.
+48-run audit showed lower overall damage but worse rapid-retarget
+arrival and RMS deviation; no acceptance claim. New paired and targeted
+regression checks pending, historical hashes unchanged.

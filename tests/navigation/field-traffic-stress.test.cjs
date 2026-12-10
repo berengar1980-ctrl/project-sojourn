@@ -15,7 +15,7 @@ const { moveFieldShip } = loadStandaloneTypeScriptModule(
 );
 const bounds = { width: 1200, height: 1200 };
 
-function crossing(legs, reverse = false) {
+function crossing(legs, reverse = false, performance = 'patrol') {
   const ships = legs.map(([start, target], index) => ({
     npcId: 'ship-' + index,
     position: { x: start[0], y: start[1] },
@@ -45,7 +45,7 @@ function crossing(legs, reverse = false) {
           intent: priority.trafficIntent(other, other.npcId),
         }));
       const before = { ...ship.position };
-      ship.arrived = moveFieldShip(ship, ship.target, 100, 0.1, obstacles, 25, 'patrol');
+      ship.arrived = moveFieldShip(ship, ship.target, 100, 0.1, obstacles, 25, performance);
       assert(Math.hypot(ship.position.x - before.x, ship.position.y - before.y) <= 10.001);
       assert(Number.isFinite(ship.position.x) && Number.isFinite(ship.position.y));
       assert(ship.position.x >= 0 && ship.position.x <= bounds.width);
@@ -105,4 +105,11 @@ crossing(headOn);
 crossing(headOn, true);
 crossing(fourWay);
 crossing(fourWay, true);
+const physicalPerformance = {
+  combatSpeed: 100,
+  accelerationMetersPerSecond2: 30,
+  turnRateRadiansPerSecond: 0.6,
+};
+crossing(headOn, false, physicalPerformance);
+crossing(headOn, true, physicalPerformance);
 console.log('PASS crossing traffic makes bounded progress in both scheduler orders');
