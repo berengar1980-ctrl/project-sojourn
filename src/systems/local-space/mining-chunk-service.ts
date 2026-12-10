@@ -1,3 +1,4 @@
+import { shipAssetMetersPerPixel } from '../../core/ship-asset-scale';
 import type {
   LocalAsteroid,
   LocalShipState,
@@ -60,9 +61,9 @@ export function tractorHardpointWorldPosition(
   nominalLengthMeters: number,
   hardpointId: string | null
 ): WorldPoint {
-  const tractor = (hardpoints.tractorBeams ?? []).find((entry) => entry.id === hardpointId);
+  const tractor = [...(hardpoints.collectionPoints ?? []), ...(hardpoints.tractorBeams ?? [])].find((entry) => entry.id === hardpointId);
   if (!tractor) return { ...ship.position };
-  const scale = nominalLengthMeters / hardpoints.sourceWidth;
+  const scale = shipAssetMetersPerPixel(hardpoints, nominalLengthMeters);
   const local = {
     x: (tractor.x - hardpoints.pivot.x) * scale,
     y: (tractor.y - hardpoints.pivot.y) * scale,
@@ -131,8 +132,8 @@ export function createMiningChunk(
     ageSeconds: 0,
     tractorActive: false,
     tractorHardpointId:
-      (hardpoints.tractorBeams ?? [])[
-        chunkCounter % Math.max(1, hardpoints.tractorBeams?.length ?? 0)
+      (hardpoints.collectionPoints ?? hardpoints.tractorBeams ?? [])[
+        chunkCounter % Math.max(1, (hardpoints.collectionPoints ?? hardpoints.tractorBeams)?.length ?? 0)
       ]?.id ?? null,
   };
 }

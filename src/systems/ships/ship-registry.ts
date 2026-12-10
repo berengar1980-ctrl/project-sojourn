@@ -40,6 +40,7 @@ function ensureUtilityHardpoints(definition: ShipDefinition): ShipDefinition {
         tractorBeams: points.tractorBeams?.length
           ? points.tractorBeams
           : [{ ...mount, id: 'utility-tractor' }],
+        collectionPoints: points.collectionPoints ?? (points.tractorBeams?.length ? points.tractorBeams : [{ ...mount, id: 'utility-tractor' }]).map((point, index) => ({ ...point, id: 'collection-' + (index + 1) })),
         weaponMounts: points.weaponMounts ?? [],
         grapplingHooks: points.grapplingHooks?.length
           ? points.grapplingHooks.map((point) => ({ ...point, layer: 'below' as const }))
@@ -73,6 +74,7 @@ const securityDrone: ShipDefinition = {
       sourceWidth: 96,
       sourceHeight: 96,
       pivot: { x: 48, y: 48 },
+      hull: { centerX: 48, centerY: 48, radiusX: 63.36, radiusY: 63.36 },
       engines: [],
       maneuverThrusters: [],
       miningLasers: [],

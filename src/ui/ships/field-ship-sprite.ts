@@ -1,3 +1,5 @@
+import { shipAssetCanvasLengthMeters } from '../../core/ship-asset-scale';
+import type { ShipHardpoints } from '../../core/ship-types';
 import { spriteDrawOffset, type ShipScreenGeometry } from './ship-hardpoint-projector';
 import type { ShipLightingRenderer } from './ship-lighting-renderer';
 import type { MapCamera, ScreenPoint } from '../map/map-camera';
@@ -8,6 +10,7 @@ export interface FieldShipGeometrySource {
   readonly position: { readonly x: number; readonly y: number };
   readonly nominalLengthMeters: number;
   readonly spriteAspectRatio: number;
+  readonly hardpoints?: ShipHardpoints;
   readonly headingRadians: number;
 }
 
@@ -39,7 +42,7 @@ export function projectFieldShipGeometry(
   height: number
 ): ShipScreenGeometry {
   const center = camera.worldToScreen(ship.position, width, height);
-  const shipWidth = camera.scale(ship.nominalLengthMeters);
+  const shipWidth = camera.scale(shipAssetCanvasLengthMeters(ship.hardpoints, ship.nominalLengthMeters));
   return createShipScreenGeometry(
     center,
     shipWidth,

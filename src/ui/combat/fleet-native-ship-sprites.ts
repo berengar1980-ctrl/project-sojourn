@@ -1,3 +1,4 @@
+import { shipAssetCanvasLengthMeters } from '../../core/ship-asset-scale';
 import { getShipDefinition } from '../../systems/ships';
 import { DRONE_DIAMETER_PX } from '../local-space/local-security-drone-visual';
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
@@ -36,7 +37,7 @@ export class FleetNativeShipSprites {
     const definition = getShipDefinition(combatant.shipId);
     const nominalLength = definition?.nominalLengthMeters ?? 60;
     const canvasScale = camera.scale(width, height, arena.width, arena.height);
-    const shipWidth = isDrone ? DRONE_DIAMETER_PX * camera.zoom : nominalLength * canvasScale;
+    const shipWidth = isDrone ? DRONE_DIAMETER_PX * camera.zoom : shipAssetCanvasLengthMeters(definition?.sprite.hardpoints, nominalLength) * canvasScale;
     const fallbackAspect = isDrone
       ? 1
       : definition
