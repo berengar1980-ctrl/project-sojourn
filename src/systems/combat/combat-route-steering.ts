@@ -1,6 +1,7 @@
 import type { MineContactLevel, ShipMineDefinition } from '../../core/combat-types';
 import { detectShipMine } from './mine-detection-service';
 import { combatRouteHeading } from './combat-asteroid-routing';
+import { routeEntrySpeedLimit, routeRecoverySpeedFactor } from '../../core/field-geometry';
 import { shieldWorldCenter } from '../../core/ship-contact-geometry';
 import { asteroidCoverHeading } from './combat-asteroid-cover';
 import { predictedCollisionEvasion } from './combat-collision-evasion';
@@ -14,7 +15,12 @@ import type {
   MutableMine,
 } from './strategic-combat-types';
 import { clamp, distance, normalize } from './strategic-combat-geometry';
-import { EDGE_WARNING_DISTANCE, EDGE_PADDING } from './strategic-combat-geometry';
+import {
+  EDGE_WARNING_DISTANCE,
+  EDGE_PADDING,
+  DEFAULT_ACCELERATION,
+  DEFAULT_TURN_RATE,
+} from './strategic-combat-geometry';
 
 function arenaBoundaryAvoidance(
   combatant: MutableCombatant,
@@ -183,6 +189,38 @@ function routeTravelDirection(
   return waypoint ?? cover ?? direction;
 }
 
+/** Apply recovery only to stalled maneuvering, not a committed attack or escape. */
+export function tacticalRouteRecoverySpeed(
+  ship: MutableCombatant,
+  direction: CombatPoint,
+  factor: number,
+  kind: CombatFlightIntent['kind'],
+  blocked: boolean
+): number {
+  const waiting = ship.trafficProgress?.waiting ?? 0;
+  if (kind === 'ram' || kind === 'pass' || kind === 'escape') return blocked ? 0 : factor;
+  if (blocked) return Math.min(factor, routeRecoverySpeedFactor(waiting));
+  const waypoint = ship.asteroidRoute?.[0];
+  if (!waypoint || waiting < 4) return factor;
+  const dx = waypoint.x - ship.position.x;
+  const dy = waypoint.y - ship.position.y;
+  const length = Math.hypot(dx, dy);
+  if (length < 1 || (dx * direction.x + dy * direction.y) / length < 0.98) return factor;
+  const baseSpeed = Math.max(65, ship.setup.combatSpeed ?? 120);
+  const limit = routeEntrySpeedLimit(
+    ship.position,
+    waypoint,
+    {
+      velocity: ship.velocity,
+      headingRadians: ship.headingRadians,
+      acceleration: ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION,
+      turnRate: ship.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE,
+    },
+    baseSpeed * factor
+  );
+  return Math.min(factor, Math.max(0.25, limit / baseSpeed));
+}
+
 export function steerCombatRoute(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -253,8 +291,14 @@ export function steerCombatRoute(
     direction = normalize(direction.x + obstacle.x * 2.4, direction.y + obstacle.y * 2.4);
   }
 
-  // A blocked goal stops thrust until the common route can be repaired.
-  if (routeBlocked) targetSpeedFactor = 0;
+  // Only a genuinely stalled route gets reduced-speed fallback or entry correction.
+  targetSpeedFactor = tacticalRouteRecoverySpeed(
+    combatant,
+    direction,
+    targetSpeedFactor,
+    posture.intentKind,
+    routeBlocked
+  );
 
   const boundary = arenaBoundaryAvoidance(combatant, arena);
   if (boundary && combatant.tactic !== 'flee') {
