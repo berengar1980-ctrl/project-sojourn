@@ -394,7 +394,9 @@ export function routeEntrySpeedLimit(
     headingDifference(motion.headingRadians, direction) / Math.max(0.1, motion.turnRate);
   const brakingSpeed = Math.sqrt(2 * Math.max(1, motion.acceleration) * range);
   const turnSpeed = range / Math.max(1, turnSeconds);
-  return Math.min(cruiseSpeed, 8, brakingSpeed, turnSpeed);
+  const alignment = Math.max(0, Math.min(1, (2.2 - mismatch) / 1.3));
+  const entrySpeed = 8 + Math.max(0, cruiseSpeed - 8) * alignment;
+  return Math.min(cruiseSpeed, entrySpeed, brakingSpeed, turnSpeed);
 }
 
 /** Candidate endpoint of a real, acceleration-limited braking maneuver. */
@@ -404,7 +406,9 @@ export function routeEntryBrakingPoint(
   motion: RouteEntryMotion
 ): WorldPoint | undefined {
   const speed = Math.hypot(motion.velocity.x, motion.velocity.y);
-  if (speed < 20 || routeEntrySpeedLimit(start, waypoint, motion, speed) >= speed) return undefined;
+  if (speed < 20) return undefined;
+  const drift = Math.atan2(motion.velocity.y, motion.velocity.x);
+  if (headingDifference(drift, routeHeading(start, waypoint)) < 1.65) return undefined;
   const seconds = speed / Math.max(1, motion.acceleration);
   return {
     x: start.x + motion.velocity.x * seconds * 0.5,

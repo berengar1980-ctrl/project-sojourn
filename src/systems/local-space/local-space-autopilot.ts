@@ -38,6 +38,7 @@ import {
   routeTranslation,
   routeCornerCapture,
   routeEntryLimitedSpeed,
+  routeGuidancePoint,
   type RouteMotionOptions,
 } from './local-space-route-motion-policy';
 
@@ -192,7 +193,7 @@ function advanceCommittedRouteStep(
   }
   advanceRouteMotion(
     ship,
-    waypoint,
+    routeGuidancePoint(ship, route, index, waypoint, constrained && !stop),
     speed,
     options.deltaSeconds,
     range,

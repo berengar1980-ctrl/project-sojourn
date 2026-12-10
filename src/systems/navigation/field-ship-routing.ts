@@ -5,6 +5,7 @@ import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-fl
 import {
   distance,
   routeMotionInputs,
+  routeGoalMoved,
   routePhysicalSpeed,
   routePredictionSeconds,
 } from '../../core/field-geometry';
@@ -51,7 +52,7 @@ export function moveFieldShip(
     endTrafficLeg(ship);
     return true;
   }
-  beginTrafficLeg(ship, target);
+  beginTrafficLeg(ship, workerProgressTarget(ship, target, performance));
   const escape = trafficEscapeWaypoint(ship, obstacles, clearance, bounds);
   const waypoint =
     escape === undefined
@@ -123,4 +124,15 @@ function workerRouteMotion(
     performance.turnRateRadiansPerSecond,
     speed
   );
+}
+
+function workerProgressTarget(
+  ship: FieldRouteShip,
+  target: WorldPoint,
+  performance?: ShipFlightPerformance
+): WorldPoint {
+  const route = ship.routeState;
+  if (!performance || performance.omnidirectional || !route || routeGoalMoved(route.target, target))
+    return target;
+  return route.points[route.index] ?? target;
 }

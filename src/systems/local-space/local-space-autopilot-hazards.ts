@@ -9,7 +9,11 @@ import {
 } from '../navigation/field-traffic-obstacles';
 import type { FieldRouteObstacle } from '../navigation/field-ship-routing';
 import type { ShieldWorldGeometry } from './local-space-collision';
-import { planMiningApproachRoute, planPointRoute } from './local-space-navigation';
+import {
+  planMiningApproachRoute,
+  planPointRoute,
+  routeSegmentClear,
+} from './local-space-navigation';
 import { solidFieldRockObstacles } from './local-asteroid-footprint';
 import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
 import {
@@ -163,9 +167,18 @@ export class LocalSpaceAutopilotHazards {
       destination ?? endpoint,
       forceRecovery
     );
-    const retained = forceRecovery && !traffic.route.length && route[index];
-    if (retained) return { route, index };
+    if (!traffic.route.length && this.canRetainLeg(route[index])) return { route, index };
     return this.reviewAsteroidHazard(traffic.route, traffic.index, clearance);
+  }
+
+  private canRetainLeg(waypoint: WorldPoint | undefined): boolean {
+    if (!waypoint) return false;
+    return routeSegmentClear(
+      this.instance.ship.position,
+      waypoint,
+      [...this.instance.asteroids, ...this.additionalObstacles()],
+      Math.max(this.shield.radiusX, this.shield.radiusY)
+    );
   }
 
   private motionOptions() {

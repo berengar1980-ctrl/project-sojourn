@@ -4,7 +4,6 @@ import {
   distance,
   routeCornerRequiresStop,
   routeEntryBrakingPoint,
-  squaredDistance,
   type RouteEntryMotion,
 } from '../../core/field-geometry';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
@@ -14,7 +13,8 @@ import {
   fastFlankRoute,
   roundRoute,
   preferredOffsetRoute,
-  routeObstacleVelocity,
+  pointClear,
+  predictedObstacles,
   routeSegmentClear,
   type RouteObstacle,
 } from './local-space-route-flanks';
@@ -122,38 +122,6 @@ const MAX_ROUTE_CANDIDATES = 4;
 
 function key(column: number, row: number): string {
   return column + ':' + row;
-}
-
-function pointClear(
-  point: WorldPoint,
-  obstacles: readonly RouteObstacle[],
-  clearance: number
-): boolean {
-  return obstacles.every((asteroid) => {
-    const radius = localAsteroidContactRadius(asteroid) + clearance;
-    return squaredDistance(point, asteroid.position) >= radius * radius;
-  });
-}
-
-function predictedObstacles(
-  obstacles: readonly RouteObstacle[],
-  seconds: number
-): readonly RouteObstacle[] {
-  if (!(seconds > 0)) return obstacles;
-  return obstacles.flatMap((obstacle) => {
-    const velocity = routeObstacleVelocity(obstacle);
-    if (!velocity || (velocity.x === 0 && velocity.y === 0)) return [obstacle];
-    return [
-      obstacle,
-      {
-        ...obstacle,
-        position: {
-          x: obstacle.position.x + velocity.x * seconds,
-          y: obstacle.position.y + velocity.y * seconds,
-        },
-      },
-    ];
-  });
 }
 
 function gridNode(column: number, row: number): GridNode {
@@ -368,6 +336,7 @@ export function planMiningApproachRoute(options: RoutePlanningOptions): readonly
 /** Plan from the live pose; prefer a safe braking lead when momentum opposes the first leg. */
 export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePlan {
   const ordinary = planGeometricPointRoute(options);
+  if (!ordinary.route.length) return presentGeometryRoute(options, ordinary);
   const first = ordinary.route[1];
   if (!options.entryMotion || !first) return ordinary;
   if (ordinary.compromised) return considerOffsetRoute(options, ordinary);
@@ -378,6 +347,21 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
   const route = [options.start, ...continuation.route];
   // The committed braking point must be recognized as a stop by the shared follower.
   return routeCornerRequiresStop(route, 1) ? { route, compromised: false } : ordinary;
+}
+
+/** A forecast is a warning, not a permanent wall. Never relax the physical floor. */
+function presentGeometryRoute(
+  options: PointRoutePlanningOptions,
+  failed: PointRoutePlan
+): PointRoutePlan {
+  if (
+    !options.entryMotion ||
+    options.minimumClearance === undefined ||
+    !(options.predictionSeconds && options.predictionSeconds > 0)
+  )
+    return failed;
+  const current = planGeometricPointRoute({ ...options, predictionSeconds: 0 });
+  return { route: current.route, compromised: true };
 }
 
 function pointRouteObstacles(options: PointRoutePlanningOptions): readonly RouteObstacle[] {

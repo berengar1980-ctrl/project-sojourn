@@ -1,5 +1,10 @@
 import type { WorldPoint } from '../../core/world-types';
-import { distance, routeEntrySpeedLimit, type RouteSpeedProfile } from '../../core/field-geometry';
+import {
+  clampedSegmentProjection,
+  distance,
+  routeEntrySpeedLimit,
+  type RouteSpeedProfile,
+} from '../../core/field-geometry';
 import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-flight-physics';
 
 export interface RouteMotionOptions {
@@ -93,4 +98,25 @@ export function routeEntryLimitedSpeed(
     },
     speed
   );
+}
+
+/** A physical look-ahead along the committed leg reduces corner cutting and cross-track drift. */
+export function routeGuidancePoint(
+  ship: { position: WorldPoint; velocity: WorldPoint },
+  route: readonly WorldPoint[],
+  index: number,
+  waypoint: WorldPoint,
+  followLeg: boolean
+): WorldPoint {
+  const origin = route[index - 1];
+  if (!followLeg || !origin) return waypoint;
+  const dx = waypoint.x - origin.x;
+  const dy = waypoint.y - origin.y;
+  const length = Math.hypot(dx, dy);
+  if (length < 1) return waypoint;
+  const along = clampedSegmentProjection(ship.position, origin, dx, dy, length ** 2);
+  const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
+  const lookahead = Math.max(24, Math.min(110, speed * 0.9));
+  const fraction = Math.min(1, along + lookahead / length);
+  return { x: origin.x + dx * fraction, y: origin.y + dy * fraction };
 }

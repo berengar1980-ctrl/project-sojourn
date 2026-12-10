@@ -6,6 +6,7 @@ import {
   distance,
   routeManeuverSeconds,
   routeShouldStrafe,
+  squaredDistance,
   type RouteEntryMotion,
   type RouteSpeedProfile,
 } from '../../core/field-geometry';
@@ -270,4 +271,36 @@ function validOffsetCandidate(
         point.y <= height &&
         routeSegmentClear(route[i]!, point, obstacles, clearance)
     );
+}
+
+export function pointClear(
+  point: WorldPoint,
+  obstacles: readonly RouteObstacle[],
+  clearance: number
+): boolean {
+  return obstacles.every((asteroid) => {
+    const radius = localAsteroidContactRadius(asteroid) + clearance;
+    return squaredDistance(point, asteroid.position) >= radius * radius;
+  });
+}
+
+export function predictedObstacles(
+  obstacles: readonly RouteObstacle[],
+  seconds: number
+): readonly RouteObstacle[] {
+  if (!(seconds > 0)) return obstacles;
+  return obstacles.flatMap((obstacle) => {
+    const velocity = routeObstacleVelocity(obstacle);
+    if (!velocity || (velocity.x === 0 && velocity.y === 0)) return [obstacle];
+    return [
+      obstacle,
+      {
+        ...obstacle,
+        position: {
+          x: obstacle.position.x + velocity.x * seconds,
+          y: obstacle.position.y + velocity.y * seconds,
+        },
+      },
+    ];
+  });
 }

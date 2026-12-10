@@ -156,7 +156,8 @@ function makeRoute(
     const destination = local(candidate);
     if (outsideRouteBounds(destination, width, height)) continue;
     const planning = trafficPlanningObstacles(candidate, obstacles, clearance);
-    if (trafficDestinationOccupied(candidate, planning, clearance)) continue;
+    if (trafficDestinationOccupied(candidate, planning, goal.minimumClearance ?? clearance))
+      continue;
     const planningIds = new Set(planning.map((body) => body.id));
     if (directRouteClear(start, candidate, planning, clearance, goal))
       return [{ ...start }, candidate];
@@ -171,25 +172,28 @@ function makeRoute(
     });
     const points = planned.route.map(global);
     if (points.length < 2) continue;
-    const minimumClearance = goal.minimumClearance ?? clearance;
-    if (
-      points
-        .slice(1)
-        .every((point, index) =>
-          planning.every((rock) =>
-            fieldRouteLegClear(
-              points[index]!,
-              point,
-              rock,
-              minimumClearance,
-              goal.predictionSeconds ?? 0
-            )
-          )
-        )
-    )
-      return points;
+    if (plannedRouteClear(points, planning, clearance, goal, planned.compromised)) return points;
   }
   return [];
+}
+
+function plannedRouteClear(
+  points: readonly WorldPoint[],
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number,
+  goal: RouteGoalOptions,
+  compromised: boolean
+): boolean {
+  const minimum = goal.minimumClearance ?? clearance;
+  const currentOnly = compromised && goal.retainMovingObstacles && goal.entryMotion;
+  const prediction = currentOnly ? 0 : (goal.predictionSeconds ?? 0);
+  return points
+    .slice(1)
+    .every((point, index) =>
+      obstacles.every((rock) =>
+        fieldRouteLegClear(points[index]!, point, rock, minimum, prediction)
+      )
+    );
 }
 
 function insideRouteBounds(point: WorldPoint, bounds?: ShipFlightBounds): boolean {
