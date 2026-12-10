@@ -2546,3 +2546,37 @@ braking lead rejection, physical margin, manual stall, tactical recovery
 and active display. No local checkout (GitHub DNS failure); format, lint,
 tests, replay and build are unverified on this branch. Real in-game
 reproduction and collision comparisons remain open.
+
+### Selective offset search and targeted combat integration (PR #466)
+
+CI 48505534096 on d7b76637 failed the Prettier step in four files;
+browser restart smoke succeeded. Lint, typecheck, regression tests and
+build were skipped. Formatting diagnostics addressed in the next increment;
+the actual formatter and checkout are unavailable locally.
+
+The existing planner now compares up to eight short forward/lateral or
+forward/diagonal lane changes against the normal detour using an estimated
+maneuver duration from the shared route speed envelope and RCS cost.
+Candidates must stay inside the field, clear current and projected
+obstacle circles at the requested clearance, retain a forward continuation,
+and beat the ordinary estimate by at least 15%. A direct or compromised
+route remains unchanged. This is a bounded heuristic, not a second solver
+or guaranteed time-optimal trajectory. The shared lateral decision uses
+velocity perpendicular to the actual leg so a diagonal RCS command can
+remain eligible during motion. Sharp intermediate stops retain physical
+braking, with 1.5m position tolerance and no final-point yaw hunting;
+final arrival still uses the original 0.5m / 0.1m/s contract.
+
+The manual progress monitor preserves its range baseline when a replan
+returns a new array with the same active point, and recognizes small
+leg progress close to a waypoint. Existing transient order ownership
+remains. Tactical routing and movement recognize compact RCS offsets
+through one shared predicate. Capture is narrowed only for an eligible
+offset. Navigation-only lateral posture preserves bow orientation and
+caps speed, while weapon posture has priority. The common corner envelope
+also limits prolonged valid tactical detours after a stall; pass, ram,
+escape and drone lateral behavior retain their dedicated existing policies.
+No historical hashes, base physics, ship stats, contacts or audio changed.
+New tests cover candidate selection/rejection and tactical eligibility.
+Actual complete combat trajectories, collision frequency and dense field
+retargeting remain to be verified on this head; no merge or full acceptance.
