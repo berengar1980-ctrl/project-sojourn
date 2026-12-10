@@ -3,8 +3,10 @@ import {
   routeMotionInputs,
   routePredictionSeconds,
   routeShouldStrafe,
+  type RouteSpeedProfile,
 } from '../../core/field-geometry';
 import { shipFlightBounds, type ShipFlightBounds } from '../../core/ship-flight-physics';
+import { isUncrewedDrone } from '../../core/security-drone';
 import {
   fieldRouteTarget,
   type FieldRouteObstacle,
@@ -148,19 +150,22 @@ function headingForRoute(
 }
 
 /** Ordinary tactical routes retain their proven capture/attack behavior. */
-function lateralCaptureLimit(ship: MutableCombatant): number | undefined {
+/** Recognize the same committed offset for capture and tactical thrust selection. */
+export function combatLateralWaypoint(
+  ship: MutableCombatant
+): { waypoint: CombatPoint; profile: RouteSpeedProfile } | undefined {
   const remaining = ship.asteroidRoute;
-  if (!remaining || remaining.length < 2 || ship.ramApproach || ship.flightPass)
-    return undefined;
-  if (ship.tactic === 'flee') return undefined;
+  if (!remaining || remaining.length < 2 || ship.ramApproach || ship.flightPass) return undefined;
+  if (ship.tactic === 'flee' || isUncrewedDrone(ship.setup.id, ship.setup.shipId)) return undefined;
   const route = [ship.asteroidRouteOrigin ?? ship.position, ...remaining];
   const profile = {
     cruiseSpeed: Math.max(65, ship.setup.combatSpeed ?? 120),
-    acceleration: ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION,
-    turnRate: ship.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE,
+    acceleration: Math.max(12, ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION),
+    turnRate: Math.max(0.25, ship.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE),
     brakeAtEnd: false,
   };
-  return routeShouldStrafe(ship, route, 1, profile) ? 4 : undefined;
+  if (!routeShouldStrafe(ship, route, 1, profile)) return undefined;
+  return { waypoint: remaining[0]!, profile };
 }
 
 function stalledRouteMotion(ship: MutableCombatant) {
@@ -215,7 +220,7 @@ export function combatRouteHeading(
   // Preserve the existing combat checkpoint/telemetry shape. The adapter does
   // not decide which route to take or when to replace its committed waypoint.
   const pose = routePose(ship, speed);
-  const capture = lateralCaptureLimit(ship);
+  const capture = combatLateralWaypoint(ship) ? 4 : undefined;
   const waypoint = fieldRouteTarget(pose, goal, obstacles, clearance, bounds, {
     radius: fleeing ? COMBAT_EXIT_RADIUS : 0,
     fallbackRadius,
