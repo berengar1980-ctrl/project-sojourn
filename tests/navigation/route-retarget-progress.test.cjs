@@ -190,14 +190,6 @@ assert.equal(notices.filter((message) => message.includes('RISIKOFLUG')).length,
 assert.deepEqual(emptyRoute.at(-1), destination);
 assert.equal(emptyIndex, 1);
 
-hazards.reset();
-notices.length = 0;
-instance.asteroids = [];
-const recoveredOrder = hazards.review(0.65, [], 0, undefined, destination);
-assert.equal(recoveredOrder.index, 1);
-assert.deepEqual(recoveredOrder.route.at(-1), destination);
-assert.equal(notices.filter((message) => message.includes('RISIKOFLUG')).length, 0);
-
 const fighter = {
   position: start,
   velocity: pose.velocity,

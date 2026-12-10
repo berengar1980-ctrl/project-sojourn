@@ -420,13 +420,8 @@ function presentGeometryRoute(
     !(options.predictionSeconds && options.predictionSeconds > 0)
   )
     return failed;
-  const currentOptions = { ...options, predictionSeconds: 0 };
-  const current = planGeometricPointRoute(currentOptions);
-  if (!current.route.length) return failed;
-  return {
-    route: roundedMotionRoute(currentOptions, current.route, true),
-    compromised: true,
-  };
+  const current = planGeometricPointRoute({ ...options, predictionSeconds: 0 });
+  return { route: current.route, compromised: true };
 }
 
 function pointRouteObstacles(options: PointRoutePlanningOptions): readonly RouteObstacle[] {
@@ -545,7 +540,7 @@ function planGeometricPointRoute(options: PointRoutePlanningOptions): PointRoute
     if (!raw) continue;
 
     const simplified = simplifyRoute(raw, obstacles, clearance);
-    const rounded = options.entryMotion ? simplified : roundRoute(simplified);
+    const rounded = roundRoute(simplified);
     const route = routeSegmentsClear(rounded, obstacles, clearance) ? rounded : simplified;
     if (!routeSegmentsClear(route, obstacles, clearance)) continue;
     if (

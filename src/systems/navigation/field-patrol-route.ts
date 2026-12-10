@@ -117,7 +117,7 @@ export function planFieldPatrolRoute(
     visited[current] = 1;
     for (let index = 1; index < nodes.length; index += 1) {
       if (visited[index]) continue;
-      if (!clearPath(nodes[current]!, nodes[index]!, obstacles, clearance)) continue;
+      if (!clearPath(nodes[current]!, nodes[index]!, nearby, clearance)) continue;
       const length = Math.hypot(
         nodes[current]!.x - nodes[index]!.x,
         nodes[current]!.y - nodes[index]!.y

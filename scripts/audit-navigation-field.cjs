@@ -29,6 +29,52 @@ const { advanceAutopilotRoute } = load('src/systems/local-space/local-space-auto
 const contactModule = 'src/systems/local-space/local-space-wreck-contacts.ts';
 const original = load(contactModule);
 const { distance, pointToSegmentDistanceSquared } = load('src/core/field-geometry.ts');
+const { performance } = require('node:perf_hooks');
+
+// Diagnostics run only after an empty order; never feed counterfactual plans into the service.
+function obstacleMargin(point, rocks, clearance) {
+  return rocks.reduce((minimum, rock) => {
+    const gap = distance(point, rock.position) - (rock.collisionRadius ?? rock.radius) - clearance;
+    return Math.min(minimum, gap);
+  }, Infinity);
+}
+
+function diagnoseEmptyOrder(options) {
+  const rocks = options.asteroids.filter((rock) => rock.routeBlocking);
+  const minimum = options.minimumClearance ?? options.clearance;
+  const startMargin = obstacleMargin(options.start, rocks, minimum);
+  const targetMargin = obstacleMargin(options.target, rocks, minimum);
+  const present = { ...options, predictionSeconds: 0 };
+  const stationary = rocks.filter((rock) => {
+    const velocity = rock.velocity ?? rock.physics?.velocity;
+    return Math.hypot(velocity?.x ?? 0, velocity?.y ?? 0) < 1;
+  });
+  const presentRoute = planPointRoute(present).route.length >= 2;
+  const minimumRoute = planPointRoute({ ...present, clearance: minimum }).route.length >= 2;
+  const stationaryRoute =
+    planPointRoute({ ...present, asteroids: stationary, clearance: minimum }).route.length >= 2;
+  const geometryRoute =
+    planPointRoute({ ...present, entryMotion: undefined, clearance: minimum }).route.length >= 2;
+  let reason = 'disconnected-or-search';
+  if (targetMargin < 0) reason = 'target-overlap';
+  else if (presentRoute) reason = 'forecast';
+  else if (minimumRoute) reason = 'nominal-margin';
+  else if (geometryRoute) reason = 'entry-motion';
+  else if (stationaryRoute) reason = 'moving-body';
+  else if (startMargin < 0) reason = 'departure-overlap';
+  return {
+    reason,
+    startMargin,
+    targetMargin,
+    clearance: options.clearance,
+    minimum,
+    predictionSeconds: options.predictionSeconds ?? 0,
+    presentRoute,
+    minimumRoute,
+    stationaryRoute,
+    geometryRoute,
+  };
+}
 
 function clearGoals(instance) {
   const rocks = instance.asteroids.filter((rock) => rock.routeBlocking);
@@ -169,6 +215,9 @@ function simulate(hull, seed) {
     orders: 0,
     movingRetargets: 0,
     emptyPlans: 0,
+    emptyReasons: {},
+    planningMilliseconds: 0,
+    maximumPlanningMilliseconds: 0,
     compromisedPlans: 0,
     arrivals: 0,
     riskCourses: 0,
@@ -199,9 +248,32 @@ function simulate(hull, seed) {
       activeGoal = goals[goalIndex++];
       metrics.orders++;
       if (Math.hypot(ship.velocity.x, ship.velocity.y) > 5) metrics.movingRetargets++;
-      const plan = planOrder(service.getPointRouteOptions(activeGoal));
+      const options = service.getPointRouteOptions(activeGoal);
+      const started = performance.now();
+      const plan = planOrder(options);
+      const elapsed = performance.now() - started;
+      metrics.planningMilliseconds += elapsed;
+      metrics.maximumPlanningMilliseconds = Math.max(metrics.maximumPlanningMilliseconds, elapsed);
       if (plan.compromised) metrics.compromisedPlans++;
-      if (plan.route.length < 2) metrics.emptyPlans++;
+      if (plan.route.length < 2) {
+        metrics.emptyPlans++;
+        const diagnostic = diagnoseEmptyOrder(options);
+        metrics.emptyReasons[diagnostic.reason] = (metrics.emptyReasons[diagnostic.reason] ?? 0) + 1;
+        console.log(
+          'EMPTY ROUTE DIAGNOSTIC ' +
+            JSON.stringify({
+              ship: hull.id,
+              seed,
+              orderSeconds,
+              order: metrics.orders,
+              start: { ...options.start },
+              target: { ...options.target },
+              velocity: { ...ship.velocity },
+              heading: ship.headingRadians,
+              ...diagnostic,
+            })
+        );
+      }
       service.startNavigation(activeGoal, plan.route);
     }
     const before = service.getSnapshot();
