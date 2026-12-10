@@ -32,8 +32,14 @@
       "facing": "forward",
       "layer": "below",
       "arcDegrees": 60,
-      "allowedMounts": ["forward"],
-      "allowedFamilies": ["railgun", "front_repeater", "flux_projector"]
+      "allowedMounts": [
+        "forward"
+      ],
+      "allowedFamilies": [
+        "railgun",
+        "front_repeater",
+        "flux_projector"
+      ]
     },
     {
       "id": "weapon-port",
@@ -44,8 +50,14 @@
       "facing": "port",
       "layer": "below",
       "arcDegrees": 90,
-      "allowedMounts": ["broadside"],
-      "allowedFamilies": ["plasma_battery", "ion_cannon", "autocannon"]
+      "allowedMounts": [
+        "broadside"
+      ],
+      "allowedFamilies": [
+        "plasma_battery",
+        "ion_cannon",
+        "autocannon"
+      ]
     },
     {
       "id": "weapon-starboard",
@@ -56,8 +68,14 @@
       "facing": "starboard",
       "layer": "below",
       "arcDegrees": 90,
-      "allowedMounts": ["broadside"],
-      "allowedFamilies": ["plasma_battery", "ion_cannon", "autocannon"]
+      "allowedMounts": [
+        "broadside"
+      ],
+      "allowedFamilies": [
+        "plasma_battery",
+        "ion_cannon",
+        "autocannon"
+      ]
     },
     {
       "id": "weapon-universal-primary",
@@ -68,8 +86,16 @@
       "facing": "forward",
       "layer": "below",
       "arcDegrees": 360,
-      "allowedMounts": ["turret", "guided"],
-      "allowedFamilies": ["pulse_laser", "ion_laser", "guided_missile", "he_missile"]
+      "allowedMounts": [
+        "turret",
+        "guided"
+      ],
+      "allowedFamilies": [
+        "pulse_laser",
+        "ion_laser",
+        "guided_missile",
+        "he_missile"
+      ]
     },
     {
       "id": "weapon-universal-secondary",
@@ -80,8 +106,16 @@
       "facing": "forward",
       "layer": "below",
       "arcDegrees": 360,
-      "allowedMounts": ["turret", "guided"],
-      "allowedFamilies": ["pulse_laser", "ion_laser", "guided_missile", "he_missile"]
+      "allowedMounts": [
+        "turret",
+        "guided"
+      ],
+      "allowedFamilies": [
+        "pulse_laser",
+        "ion_laser",
+        "guided_missile",
+        "he_missile"
+      ]
     },
     {
       "id": "weapon-front-secondary",
@@ -92,8 +126,14 @@
       "facing": "forward",
       "layer": "below",
       "arcDegrees": 60,
-      "allowedMounts": ["forward"],
-      "allowedFamilies": ["railgun", "front_repeater", "flux_projector"]
+      "allowedMounts": [
+        "forward"
+      ],
+      "allowedFamilies": [
+        "railgun",
+        "front_repeater",
+        "flux_projector"
+      ]
     }
   ],
   "miningLasers": [],
@@ -178,5 +218,21 @@
     "radiusY": 196,
     "maxHp": 100,
     "modifier": 1
-  }
+  },
+  "visibleWidthPx": 480,
+  "hull": {
+    "centerX": 259,
+    "centerY": 158,
+    "radiusX": 242,
+    "radiusY": 172.48
+  },
+  "collectionPoints": [
+    {
+      "id": "collection-1",
+      "x": 396,
+      "y": 157,
+      "width": 12,
+      "layer": "above"
+    }
+  ]
 }
