@@ -217,12 +217,7 @@ export function advanceAutopilotRoute(
   if (route.length && index >= route.length) return { nextIndex: index, completed: true };
   ensurePhysicalShipVelocity(ship);
   const start = { ...ship.position };
-  const escape = autopilotEscape(
-    ship,
-    route[index] ?? traffic?.destination,
-    traffic,
-    bounds
-  );
+  const escape = autopilotEscape(ship, route[index] ?? traffic?.destination, traffic, bounds);
   if (escape === null || (!route.length && !escape)) {
     brakeShip(ship, deltaSeconds, performance, bounds);
     noteTrafficProgress(ship, deltaSeconds, true);
