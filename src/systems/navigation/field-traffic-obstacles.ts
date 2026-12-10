@@ -204,7 +204,17 @@ export function reviewFieldTrafficRoute(
     blockers,
     options.clearance,
     { left: 0, top: 0, right: options.width, bottom: options.height },
-    { advanceWaypoints: false, retainMovingObstacles: true }
+    {
+      advanceWaypoints: false,
+      retainMovingObstacles: true,
+      ...(options.entryMotion ? { entryMotion: options.entryMotion } : {}),
+      ...(options.predictionSeconds === undefined
+        ? {}
+        : { predictionSeconds: options.predictionSeconds }),
+      ...(options.minimumClearance === undefined
+        ? {}
+        : { minimumClearance: options.minimumClearance }),
+    }
   );
   return pose.routeState
     ? { route: pose.routeState.points, index: pose.routeState.index }
