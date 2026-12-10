@@ -3093,3 +3093,10 @@ existing visibility search, without tracking its path. Occupied orders
 retain the original destination and use a temporary waiting region.
 Recovery timers and goals are transient; no checkpoint changes. Concurrent
 command-clock diagnostics test CPU scaling without tactical combat.
+
+Fleet navigation capacity target is twenty concurrent ships. The transient
+shared planning allowance limits routine searches per simulation tick;
+collision emergencies bypass it. The audit rotates actor order to avoid
+starvation. Adaptive search reduces heading samples in clear space, while
+occupied destinations can hold without repeating full searches. Fleet
+combat integration and enforcement of a mode-level ship cap remain pending.

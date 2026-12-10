@@ -5,8 +5,9 @@ import {
   type ManeuverPlanningInput,
   type ManeuverPlan,
 } from './inertial-maneuver-planner';
-import { previewFlightContact } from '../../core/ship-flight-physics';
+import { brakeShip, previewFlightContact } from '../../core/ship-flight-physics';
 import { recoveryGoal, waitingGoal } from './inertial-navigation-goal';
+import type { InertialPlanningBudget } from './inertial-planning-budget';
 
 /** Transient command clock; the predicted points are never steering inputs. */
 export class InertialNavigationRuntime {
@@ -48,14 +49,28 @@ export class InertialNavigationRuntime {
     this.recoveries = 0;
   }
 
-  advance(input: ManeuverPlanningInput, seconds: number): readonly WorldPoint[] {
+  advance(
+    input: ManeuverPlanningInput,
+    seconds: number,
+    budget?: InertialPlanningBudget
+  ): readonly WorldPoint[] {
     if (seconds <= 0) return this.plan?.trajectory ?? [];
     input = this.resolveGoal(input, seconds);
     const ship = input.ship;
     const distance = Math.hypot(input.target.x - ship.position.x, input.target.y - ship.position.y);
     const interval = distance < 35 ? 0.15 : 0.6 + Math.max(0, Math.min(0.15, this.phase));
     this.checks++;
-    if (!this.plan || this.elapsed >= interval || this.contactAhead(input)) {
+    const urgent = this.plan ? this.contactAhead(input) : this.contactWhileWaiting(input);
+    if (this.waiting && distance < 0.5 && Math.hypot(ship.velocity.x, ship.velocity.y) < 0.1) {
+      if (!urgent && !this.contactWhileWaiting(input)) {
+        brakeShip(ship, seconds, input.performance, input.bounds);
+        this.commandKind = 'brake';
+        this.plan = undefined;
+        return [{ ...ship.position }];
+      }
+    }
+    const due = !this.plan || this.elapsed >= interval;
+    if ((urgent || due) && (!budget || budget.claim(urgent))) {
       this.plan = planFlightManeuver({
         ...input,
         ...(this.plan
@@ -67,6 +82,11 @@ export class InertialNavigationRuntime {
       this.planningCount++;
     }
     const plan = this.plan;
+    if (!plan) {
+      brakeShip(ship, seconds, input.performance, input.bounds);
+      this.commandKind = 'brake';
+      return [{ ...ship.position }];
+    }
     const maneuver = plan.maneuver;
     const kind =
       maneuver.kind === 'sequence'
@@ -128,6 +148,17 @@ export class InertialNavigationRuntime {
       }
     }
     return this.escape ? { ...input, target: this.escape } : input;
+  }
+
+  private contactWhileWaiting(input: ManeuverPlanningInput): boolean {
+    return !!previewFlightContact(
+      input.ship,
+      input.obstacles,
+      input.clearance,
+      input.performance.combatSpeed,
+      (trial, seconds) => brakeShip(trial, seconds, input.performance, input.bounds),
+      0.6
+    );
   }
 
   private contactAhead(input: ManeuverPlanningInput): boolean {

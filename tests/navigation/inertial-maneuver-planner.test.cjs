@@ -101,3 +101,19 @@ runtime.advance(runtimeInput, 0.05);
 assert(movingShip.position.x > before.x);
 runtime.reset();
 console.log('PASS live command clock and presentation-only forecast');
+
+const { InertialPlanningBudget, MAX_INERTIAL_FLEET_SHIPS } = loadStandaloneTypeScriptModule(
+  path.resolve(__dirname, '../..'),
+  'src/systems/navigation/inertial-planning-budget.ts'
+);
+assert.equal(MAX_INERTIAL_FLEET_SHIPS, 20);
+const budget = new InertialPlanningBudget(2);
+budget.beginTick();
+assert(budget.claim());
+assert(budget.claim());
+assert(!budget.claim());
+assert(budget.claim(true), 'collision emergency bypasses the routine allowance');
+assert.deepEqual(budget.diagnostics(), { routine: 2, emergency: 1 });
+budget.beginTick();
+assert(budget.claim());
+console.log('PASS shared planning allowance with emergency bypass');

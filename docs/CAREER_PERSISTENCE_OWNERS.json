@@ -303,6 +303,10 @@
       "mode": "transient",
       "reason": "Local manual navigation command clock and forecast reset on new orders and combat handoffs; no independent checkpoint authority."
     },
+    "src/systems/navigation/inertial-planning-budget.ts": {
+      "mode": "transient",
+      "reason": "Per simulation tick routine planning allowance; no persisted state or checkpoint authority."
+    },
     "src/systems/npcs/npc-local-depot-worker.ts": {
       "mode": "derived",
       "reason": "Depot visit policy uses the existing local worker checkpoint, NPC autonomy and depot transaction authority; no separate state."

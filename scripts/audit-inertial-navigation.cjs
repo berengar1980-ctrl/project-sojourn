@@ -20,6 +20,10 @@ const { resolveShipCombatMovementStats } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/ships/ship-stats.ts'
 );
+const { InertialPlanningBudget, MAX_INERTIAL_FLEET_SHIPS } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/navigation/inertial-planning-budget.ts'
+);
 const dt = 0.05;
 const profiles = [
   {
@@ -96,6 +100,7 @@ function run(profile, scenario) {
     performance: profile,
     obstacles,
     clearance: 20,
+    adaptiveSearch: true,
     bounds: { left: 0, top: 0, right: 1200, bottom: 800 },
   };
   let elapsed = 0;
@@ -182,6 +187,7 @@ console.log(
 
 // Independent concurrent command clocks; this is a CPU stress test, not fleet combat.
 function concurrent(count) {
+  const budget = new InertialPlanningBudget(3);
   const fleet = Array.from({ length: count }, (_, index) => ({
     runtime: new InertialNavigationRuntime(((index % 10) / 10) * 0.15),
     input: {
@@ -198,12 +204,17 @@ function concurrent(count) {
       performance: profiles[index % profiles.length],
       obstacles: [],
       clearance: 20,
+      adaptiveSearch: true,
     },
   }));
   const samples = [];
   for (let frame = 0; frame < 200; frame++) {
     const start = clock.now();
-    for (const actor of fleet) actor.runtime.advance(actor.input, dt);
+    budget.beginTick();
+    for (let offset = 0; offset < count; offset++) {
+      const actor = fleet[(frame + offset) % count];
+      actor.runtime.advance(actor.input, dt, budget);
+    }
     samples.push(clock.now() - start);
   }
   samples.sort((a, b) => a - b);
@@ -214,4 +225,6 @@ function concurrent(count) {
     maxMs: rounded(samples.at(-1)),
   };
 }
-console.log('INERTIAL CONCURRENT ' + JSON.stringify([10, 20, 50].map(concurrent)));
+console.log(
+  'INERTIAL CONCURRENT ' + JSON.stringify([2, 5, 10, MAX_INERTIAL_FLEET_SHIPS].map(concurrent))
+);

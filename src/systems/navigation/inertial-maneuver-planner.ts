@@ -43,6 +43,7 @@ export interface ManeuverPlanningInput {
   readonly horizonSeconds?: number;
   readonly previous?: FlightManeuver;
   readonly previousElapsedSeconds?: number;
+  readonly adaptiveSearch?: boolean;
 }
 
 export interface ManeuverPlan {
@@ -144,7 +145,11 @@ function remainingManeuver(input: ManeuverPlanningInput): FlightManeuver | undef
   return remaining > 0 ? { ...previous, switchSeconds: remaining } : previous.second;
 }
 
-function candidates(input: ManeuverPlanningInput, previous?: FlightManeuver): FlightManeuver[] {
+function candidates(
+  input: ManeuverPlanningInput,
+  previous: FlightManeuver | undefined,
+  compact: boolean
+): FlightManeuver[] {
   const { ship, target, performance } = input;
   const dx = target.x - ship.position.x;
   const dy = target.y - ship.position.y;
@@ -162,7 +167,10 @@ function candidates(input: ManeuverPlanningInput, previous?: FlightManeuver): Fl
     }
   }
   if (previous) commands.push(previous);
-  for (const offset of [0, -0.35, 0.35, -0.75, 0.75, -1.2, 1.2, -1.57, 1.57]) {
+  const offsets = compact
+    ? [0, -0.35, 0.35]
+    : [0, -0.35, 0.35, -0.75, 0.75, -1.2, 1.2, -1.57, 1.57];
+  for (const offset of offsets) {
     commands.push({ kind: 'drive', heading: bearing + offset, speed });
     commands.push({ kind: 'drive', heading: bearing + offset, speed: speed * 0.55 });
   }
@@ -287,7 +295,8 @@ export function planFlightManeuver(input: ManeuverPlanningInput): ManeuverPlan {
   const obstacles = nearbyObstacles(input, horizon);
   let best: ManeuverPlan | undefined;
   const previous = remainingManeuver(input);
-  for (const command of candidates(input, previous)) {
+  const compact = input.adaptiveSearch === true && obstacles.length === 0;
+  for (const command of candidates(input, previous, compact)) {
     const plan = forecast(input, command, obstacles, horizon, previous);
     if (!best || (plan.safe && (!best.safe || plan.score > best.score))) best = plan;
     else if (!best.safe && !plan.safe && (plan.contactSeconds ?? 0) > (best.contactSeconds ?? 0))

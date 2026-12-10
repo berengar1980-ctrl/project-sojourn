@@ -8,9 +8,7 @@ function distance(a: WorldPoint, b: WorldPoint): number {
 
 function insideBounds(point: WorldPoint, input: ManeuverPlanningInput): boolean {
   const b = input.bounds;
-  return (
-    !b || (point.x >= b.left && point.x <= b.right && point.y >= b.top && point.y <= b.bottom)
-  );
+  return !b || (point.x >= b.left && point.x <= b.right && point.y >= b.top && point.y <= b.bottom);
 }
 
 function clearPoint(point: WorldPoint, input: ManeuverPlanningInput, margin = 0): boolean {
