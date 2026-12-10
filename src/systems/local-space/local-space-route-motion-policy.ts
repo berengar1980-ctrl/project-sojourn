@@ -79,7 +79,9 @@ export function routeEntryLimitedSpeed(
   options: RouteMotionOptions,
   escape: boolean
 ): number {
-  if (escape || index > 1 || options.performance?.omnidirectional || !profile.brakeAtEnd) return speed;
+  const useEntryLimit =
+    !escape && index <= 1 && !options.performance?.omnidirectional && profile.brakeAtEnd;
+  if (!useEntryLimit) return speed;
   return routeEntrySpeedLimit(
     ship.position,
     waypoint,
