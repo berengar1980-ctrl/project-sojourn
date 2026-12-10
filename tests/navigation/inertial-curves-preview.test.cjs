@@ -45,9 +45,9 @@ assert(
 const block = { id: 'inner-rock', position: { x: 452, y: 145 }, radius: 5, routeBlocking: true };
 const safeCurve = inertialRoundedRoute(raw, motion, [block], 35, 1000, 1000);
 assert(
-  safeCurve.slice(1).every((point, index) =>
-    routeSegmentClear(safeCurve[index], point, [block], 35)
-  ),
+  safeCurve
+    .slice(1)
+    .every((point, index) => routeSegmentClear(safeCurve[index], point, [block], 35)),
   'rounding must never cut through the protected obstacle margin'
 );
 assert.deepEqual(
@@ -105,7 +105,11 @@ const forecast = physics.previewFlightContact(stationary, [obstacle], 25, 100, (
     deltaSeconds: dt,
   });
 });
-assert.equal(forecast?.obstacle.id, obstacle.id, 'forecast sees acceleration from a standing start');
+assert.equal(
+  forecast?.obstacle.id,
+  obstacle.id,
+  'forecast sees acceleration from a standing start'
+);
 assert(forecast.timeSeconds > 0 && forecast.timeSeconds <= 2.4);
 assert.equal(JSON.stringify(stationary), before, 'forecast may not change the live pose');
 const fighter = {
@@ -155,5 +159,37 @@ physics.advanceUnpoweredShip(cruising, 0.08, undefined, {
   powerAvailable: false,
 });
 assert.equal(cruising.cruiseThrust, undefined);
+
+const { traceRouteFlight, planPointRouteWithPreview } = load(
+  'src/systems/local-space/local-space-route-preview.ts'
+);
+const previewOptions = {
+  start,
+  target: goal,
+  asteroids: [],
+  width: 1000,
+  height: 1000,
+  clearance: 50,
+  minimumClearance: 25,
+  entryMotion: motion,
+};
+const trace = traceRouteFlight(previewOptions, curved);
+assert(trace.completed, 'the full route preview reaches the destination');
+assert(trace.samples.length > 10);
+assert(trace.samples.at(-1).seconds > 2.4);
+assert(Math.hypot(trace.samples.at(-1).velocity.x, trace.samples.at(-1).velocity.y) < 0.11);
+const retarget = planPointRouteWithPreview(previewOptions);
+assert(retarget.route.length > 2, 'moderate live drift receives a curved lead instead of a snap');
+assert(!retarget.compromised);
+const collisionTrace = traceRouteFlight(
+  {
+    ...previewOptions,
+    target: { x: 500, y: 100 },
+    asteroids: [{ ...obstacle, routeBlocking: true }],
+  },
+  [start, { x: 500, y: 100 }]
+);
+assert.equal(collisionTrace.contactId, obstacle.id);
+assert(!collisionTrace.completed);
 
 console.log('PASS inertial fillets, continuous cruise presentation and opening contact prediction');

@@ -456,7 +456,7 @@ export function previewFlightContact<T extends PhysicalShipState>(
     advance(trial, step);
     const end = time + step;
     const obstacle = nearby.find((rock) =>
-      forecastSweptContact(start, trial.position, rock, clearance, time, end)
+      flightStepContactsObstacle(start, trial.position, rock, clearance, time, end)
     );
     if (obstacle) return { obstacle, timeSeconds: end };
     time = end;
@@ -464,7 +464,7 @@ export function previewFlightContact<T extends PhysicalShipState>(
   return undefined;
 }
 
-function forecastSweptContact(
+export function flightStepContactsObstacle(
   start: WorldPoint,
   end: WorldPoint,
   rock: FieldRouteObstacle,

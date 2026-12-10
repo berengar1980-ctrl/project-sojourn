@@ -47,12 +47,22 @@ async function calculateScanRoute(service: LocalSpaceService): Promise<readonly 
   return options ? planMiningApproachRouteAsync(options) : [];
 }
 
+type LiveRouteOptions = ReturnType<LocalSpaceService['getPointRouteOptions']>;
+
+function routeEntryChanged(initial: LiveRouteOptions, current: LiveRouteOptions): boolean {
+  if (distance(initial.start, current.start) > 8) return true;
+  const before = initial.entryMotion;
+  const after = current.entryMotion;
+  if (!before || !after) return false;
+  if (distance(before.velocity, after.velocity) > 8) return true;
+  return Math.cos(before.headingRadians - after.headingRadians) < Math.cos(0.18);
+}
+
 async function calculatePointRoute(service: LocalSpaceService, target: WorldPoint) {
   const initial = service.getPointRouteOptions(target);
   const plan = await planPointRouteAsync(initial);
   const current = service.getPointRouteOptions(target);
-  // One bounded refresh if the ship moved while the worker was planning.
-  if (distance(initial.start, current.start) > 16) return planPointRouteAsync(current);
+  if (routeEntryChanged(initial, current)) return planPointRouteAsync(current);
   return plan;
 }
 

@@ -1,10 +1,11 @@
 import type { WorldPoint } from '../../core/world-types';
 import {
   planMiningApproachRoute,
-  planPointRoute,
   type PointRoutePlanningOptions,
   type RoutePlanningOptions,
 } from './local-space-navigation';
+
+import { planPointRouteWithPreview } from './local-space-route-preview';
 
 type RouteWorkerRequest =
   | {
@@ -27,7 +28,7 @@ interface RouteWorkerResponse {
 self.addEventListener('message', (event: MessageEvent<RouteWorkerRequest>) => {
   const plan =
     event.data.kind === 'point'
-      ? planPointRoute(event.data.options)
+      ? planPointRouteWithPreview(event.data.options)
       : { route: planMiningApproachRoute(event.data.options), compromised: false };
   const response: RouteWorkerResponse = { id: event.data.id, ...plan };
   self.postMessage(response);

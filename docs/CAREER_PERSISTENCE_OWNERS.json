@@ -251,6 +251,10 @@
       "mode": "derived",
       "reason": "Pure route speed, performance and translation policy calculated from existing ship and waypoint data; no independent mutable state or checkpoint."
     },
+    "src/systems/local-space/local-space-route-preview.ts": {
+      "mode": "derived",
+      "reason": "Detached time-sampled flight trace and bounded candidate verification for route orders; no live pose, random state or save ownership."
+    },
     "src/systems/local-space/local-space-work-geometry.ts": {
       "mode": "derived",
       "reason": "Pure worksite distance, approach-point, and range geometry shared by player and NPC mining and salvage; no independent state or checkpoint."

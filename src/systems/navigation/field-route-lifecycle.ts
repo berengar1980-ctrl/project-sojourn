@@ -13,6 +13,7 @@ import {
   type RouteEntryMotion,
 } from '../../core/field-geometry';
 import { planPointRoute } from '../local-space/local-space-navigation';
+import { routeEntryTurnLead } from '../local-space/local-space-route-flanks';
 
 function occupiesTrafficDestination(
   target: WorldPoint,
@@ -113,6 +114,9 @@ function directRouteClear(
   goal: RouteGoalOptions
 ): boolean {
   if (goal.entryMotion && routeEntryBrakingPoint(start, target, goal.entryMotion)) return false;
+  if (goal.entryMotion && goal.minimumClearance !== undefined) {
+    if (routeEntryTurnLead(start, target, goal.entryMotion)) return false;
+  }
   return obstacles.every((rock) =>
     fieldRouteLegClear(start, target, rock, clearance, goal.predictionSeconds ?? 0)
   );

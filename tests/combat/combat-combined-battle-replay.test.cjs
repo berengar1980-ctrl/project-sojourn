@@ -101,7 +101,8 @@ function simulate(seed, createCombat = createStrategicCombatService) {
     // Presentation-only contact, scar and cruise telemetry do not enter the physics digest.
     digest.update(
       JSON.stringify(snapshot, (key, value) => {
-        if (key === 'targetLocal' || key === 'hullScars' || key === 'cruiseThrust') return undefined;
+        if (key === 'targetLocal' || key === 'hullScars' || key === 'cruiseThrust')
+          return undefined;
         if (key === 'shieldImpacts') return value.filter((impact) => impact.source !== 'ship');
         return value;
       })

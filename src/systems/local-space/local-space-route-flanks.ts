@@ -400,3 +400,53 @@ export function inertialRoundedRoute(
   // Adjacent fillets share a leg. Validate the entire assembled geometry as well.
   return segmentsClear(result, obstacles, clearance) ? result : route;
 }
+
+/** A live-drift tangent lead for a moderate retarget, rather than a full braking stop. */
+export function routeEntryTurnLead(
+  start: WorldPoint,
+  waypoint: WorldPoint,
+  motion: RouteEntryMotion
+): WorldPoint | undefined {
+  const speed = Math.hypot(motion.velocity.x, motion.velocity.y);
+  const range = distance(start, waypoint);
+  if (!motion.cruiseSpeed || speed < 20 || range < 80) return undefined;
+  const drift = Math.atan2(motion.velocity.y, motion.velocity.x);
+  const heading = Math.atan2(waypoint.y - start.y, waypoint.x - start.x);
+  const angle = Math.acos(Math.max(-1, Math.min(1, Math.cos(drift - heading))));
+  if (angle < 0.55 || angle >= 1.65) return undefined;
+  const radius = Math.max(
+    speed ** 2 / Math.max(1, motion.acceleration * ROUTE_ACCELERATION_MARGIN),
+    speed / Math.max(0.1, motion.turnRate)
+  );
+  const lead = Math.min(range * 0.38, radius * Math.tan(angle / 2), 180);
+  return { x: start.x + Math.cos(drift) * lead, y: start.y + Math.sin(drift) * lead };
+}
+
+export function roundedEntryRoute(
+  route: readonly WorldPoint[],
+  motion: RouteEntryMotion,
+  obstacles: readonly RouteObstacle[],
+  clearance: number,
+  width: number,
+  height: number,
+  preserveFirstStop = false,
+  allowEntryLead = false
+): readonly WorldPoint[] {
+  const ordinary = inertialRoundedRoute(
+    route,
+    motion,
+    obstacles,
+    clearance,
+    width,
+    height,
+    preserveFirstStop
+  );
+  if (!allowEntryLead || preserveFirstStop || route.length < 2) return ordinary;
+  const lead = routeEntryTurnLead(route[0]!, route[1]!, motion);
+  if (!lead || !pointInside(lead, { width, height })) return ordinary;
+  const candidate = [route[0]!, lead, ...route.slice(1)];
+  if (!segmentsClear(candidate, obstacles, clearance)) return ordinary;
+  const rounded = inertialRoundedRoute(candidate, motion, obstacles, clearance, width, height);
+  if (distance(rounded[1]!, lead) < 0.01) return ordinary;
+  return rounded;
+}

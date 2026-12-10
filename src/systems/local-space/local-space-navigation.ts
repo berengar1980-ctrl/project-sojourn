@@ -11,7 +11,7 @@ import { planFieldPatrolRoute } from '../navigation/field-patrol-route';
 import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
 import {
   fastFlankRoute,
-  inertialRoundedRoute,
+  roundedEntryRoute,
   roundRoute,
   preferredOffsetRoute,
   pointClear,
@@ -23,7 +23,6 @@ export { planFlankWaypoint, routeSegmentClear } from './local-space-route-flanks
 export { fastFlankRoute } from './local-space-route-flanks';
 export type { RouteObstacle } from './local-space-route-flanks';
 
-/** The point-route planner needs geometry, not a simulated asteroid body. */
 interface GridNode extends WorldPoint {
   readonly column: number;
   readonly row: number;
@@ -393,14 +392,15 @@ function roundedMotionRoute(
   compromised: boolean,
   preserveFirstStop = false
 ): readonly WorldPoint[] {
-  return inertialRoundedRoute(
+  return roundedEntryRoute(
     route,
     options.entryMotion!,
     pointRouteObstacles(options),
     compromised ? (options.minimumClearance ?? options.clearance) : options.clearance,
     options.width,
     options.height,
-    preserveFirstStop
+    preserveFirstStop,
+    options.minimumClearance !== undefined
   );
 }
 
