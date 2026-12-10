@@ -71,8 +71,10 @@ export function pointWreckAwareRouteOptions(
 function routeMotionOptions(
   options: Pick<LocalSpaceServiceOptions, 'instance' | 'flightPerformance'>
 ) {
+  const ship = options.instance.ship;
+  if (!ship.velocity || !Number.isFinite(ship.headingRadians)) return {};
   return routeMotionInputs(
-    options.instance.ship,
+    ship,
     options.flightPerformance?.accelerationMetersPerSecond2 ?? 30,
     options.flightPerformance?.turnRateRadiansPerSecond ?? 1.15,
     options.flightPerformance?.combatSpeed

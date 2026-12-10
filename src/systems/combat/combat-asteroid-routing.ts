@@ -20,6 +20,7 @@ import {
   trafficEscapeWaypoint,
 } from '../navigation/field-traffic-priority';
 import { COMBAT_EXIT_RADIUS } from './combat-escape-evaluation';
+import type { CombatFlightIntent } from './combat-flight-intent';
 import { EDGE_PADDING, DEFAULT_ACCELERATION, DEFAULT_TURN_RATE } from './strategic-combat-geometry';
 import type {
   CombatPoint,
@@ -186,16 +187,17 @@ export function combatLateralWaypoint(
   return { waypoint: remaining[0]!, profile };
 }
 
-function stalledRouteMotion(ship: MutableCombatant) {
-  if (isUncrewedDrone(ship.setup.id, ship.setup.shipId)) return {};
-  if (!Number.isFinite(ship.headingRadians)) return {};
-  if (
-    ship.tactic === 'flee' ||
-    ship.ramApproach ||
-    ship.flightPass ||
-    (ship.trafficProgress?.waiting ?? 0) < 4
-  )
-    return {};
+export function ordinaryCombatNavigation(
+  ship: MutableCombatant,
+  kind?: CombatFlightIntent['kind']
+): boolean {
+  if (isUncrewedDrone(ship.setup.id, ship.setup.shipId)) return false;
+  if (ship.tactic === 'flee' || ship.ramApproach || ship.flightPass) return false;
+  return kind !== 'ram' && kind !== 'pass' && kind !== 'escape';
+}
+
+function combatRouteMotion(ship: MutableCombatant, kind?: CombatFlightIntent['kind']) {
+  if (!ordinaryCombatNavigation(ship, kind) || !Number.isFinite(ship.headingRadians)) return {};
   return routeMotionInputs(
     ship,
     ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION,
@@ -211,7 +213,8 @@ export function combatRouteHeading(
   arena: StrategicCombatArenaOptions,
   deltaSeconds: number,
   extraObstacles: readonly FieldRouteObstacle[] = [],
-  fallbackRadius = 0
+  fallbackRadius = 0,
+  intentKind?: CombatFlightIntent['kind']
 ): CombatPoint | null {
   const obstacles = [...routeObstacles(arena), ...extraObstacles];
   const fleeing = ship.tactic === 'flee';
@@ -245,7 +248,7 @@ export function combatRouteHeading(
     radius: fleeing ? COMBAT_EXIT_RADIUS : 0,
     fallbackRadius,
     predictionSeconds,
-    ...stalledRouteMotion(ship),
+    ...combatRouteMotion(ship, intentKind),
     ...(capture === undefined ? {} : { waypointCaptureLimit: capture }),
     owner: ship,
     deltaSeconds,

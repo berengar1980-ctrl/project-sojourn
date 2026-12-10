@@ -440,9 +440,25 @@ export function routeMotionInputs(
   };
 }
 
-/** Estimate travel time with the same corner speed envelope used by the follower.
- * Turning and translation can overlap; sharp stops and RCS legs are explicit.
- */
+function legManeuverSeconds(
+  length: number,
+  entry: number,
+  exit: number,
+  profile: RouteSpeedProfile
+): number {
+  const a = Math.max(0.01, profile.acceleration);
+  const b = a * ROUTE_ACCELERATION_MARGIN;
+  const peak = Math.min(
+    profile.cruiseSpeed,
+    Math.sqrt((2 * length + entry ** 2 / a + exit ** 2 / b) / (1 / a + 1 / b))
+  );
+  const up = Math.max(0, peak - entry) / a;
+  const down = Math.max(0, peak - exit) / b;
+  const ramp = ((peak + entry) * up + (peak + exit) * down) / 2;
+  return up + down + Math.max(0, length - ramp) / Math.max(1, peak);
+}
+
+/** Estimate travel time with the same speed envelope, including acceleration and corner braking. */
 export function routeManeuverSeconds(
   route: readonly WorldPoint[],
   motion: RouteEntryMotion,
@@ -450,26 +466,31 @@ export function routeManeuverSeconds(
 ): number {
   let total = 0;
   let heading = motion.headingRadians;
+  let velocity = motion.velocity;
   for (let index = 1; index < route.length; index += 1) {
     const start = route[index - 1]!;
     const end = route[index]!;
     const legHeading = routeHeading(start, end);
     const length = distance(start, end);
-    const velocity = index === 1 ? motion.velocity : { x: 0, y: 0 };
     if (routeShouldStrafe({ headingRadians: heading, velocity }, route, index, profile)) {
       total += restToRestSeconds(
         length,
         routeLateralSpeed(profile.cruiseSpeed),
         profile.acceleration * ROUTE_ACCELERATION_MARGIN
       );
+      velocity = { x: 0, y: 0 };
       continue;
     }
     const turn = headingDifference(heading, legHeading) / Math.max(0.1, profile.turnRate);
-    const stop = routeCornerRequiresStop(route, index) || index === route.length - 1;
-    const travel = stop
-      ? restToRestSeconds(length, profile.cruiseSpeed, profile.acceleration)
-      : length / Math.max(1, routePlannedSpeed(start, route, index, profile));
-    total += Math.max(turn, travel);
+    const along = velocity.x * Math.cos(legHeading) + velocity.y * Math.sin(legHeading);
+    const entry = Math.max(0, Math.min(along, routePlannedSpeed(start, route, index, profile)));
+    const exit = Math.min(
+      routePlannedSpeed(end, route, index, profile),
+      Math.sqrt(entry ** 2 + 2 * profile.acceleration * length)
+    );
+    const travel = legManeuverSeconds(length, entry, exit, profile);
+    total += Math.max(turn, travel) + Math.min(turn, travel) * 0.25;
+    velocity = { x: Math.cos(legHeading) * exit, y: Math.sin(legHeading) * exit };
     heading = legHeading;
   }
   return total;

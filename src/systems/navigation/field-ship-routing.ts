@@ -117,7 +117,7 @@ function workerRouteMotion(
   speed: number,
   performance?: ShipFlightPerformance
 ) {
-  if (!performance || performance.omnidirectional) return {};
+  if (!hasWorkerMotion(performance)) return {};
   return routeMotionInputs(
     ship,
     performance.accelerationMetersPerSecond2,
@@ -132,7 +132,16 @@ function workerProgressTarget(
   performance?: ShipFlightPerformance
 ): WorldPoint {
   const route = ship.routeState;
-  if (!performance || performance.omnidirectional || !route || routeGoalMoved(route.target, target))
+  if (!hasWorkerMotion(performance) || !route || routeGoalMoved(route.target, target))
     return target;
   return route.points[route.index] ?? target;
+}
+
+function hasWorkerMotion(performance?: ShipFlightPerformance): performance is ShipFlightPerformance {
+  return (
+    !!performance &&
+    !performance.omnidirectional &&
+    Number.isFinite(performance.accelerationMetersPerSecond2) &&
+    Number.isFinite(performance.turnRateRadiansPerSecond)
+  );
 }

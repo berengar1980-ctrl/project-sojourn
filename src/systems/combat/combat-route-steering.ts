@@ -4,6 +4,7 @@ import {
   combatDetourProfile,
   combatLateralWaypoint,
   combatRouteHeading,
+  ordinaryCombatNavigation,
 } from './combat-asteroid-routing';
 import {
   routeEntrySpeedLimit,
@@ -206,7 +207,8 @@ export function tacticalRouteRecoverySpeed(
   if (kind === 'ram' || kind === 'pass' || kind === 'escape') return blocked ? 0 : factor;
   if (blocked) return Math.min(factor, routeRecoverySpeedFactor(waiting));
   const waypoint = ship.asteroidRoute?.[0];
-  if (!waypoint || waiting < 4) return factor;
+  if (!waypoint || !ordinaryCombatNavigation(ship, kind)) return factor;
+  if ((ship.asteroidRoute?.length ?? 0) < 2 && waiting < 4) return factor;
   const dx = waypoint.x - ship.position.x;
   const dy = waypoint.y - ship.position.y;
   const length = Math.hypot(dx, dy);
@@ -236,6 +238,7 @@ export function tacticalLateralSpeed(
   kind: CombatFlightIntent['kind']
 ): number | undefined {
   if (kind !== 'intercept' && kind !== 'pursuit') return undefined;
+  if ((ship.asteroidRoute?.length ?? 0) < 2) return undefined;
   const offset = combatLateralWaypoint(ship);
   if (!offset) return undefined;
   const { waypoint, profile } = offset;
@@ -305,7 +308,8 @@ export function steerCombatRoute(
     arena,
     deltaSeconds,
     fleeing && enemy.hullHp > 0 ? [pursuerObstacle(enemy)] : [],
-    tacticalFallbackRadius(combatant, posture.intentKind, !evasion && Boolean(posture.destination))
+    tacticalFallbackRadius(combatant, posture.intentKind, !evasion && Boolean(posture.destination)),
+    posture.intentKind
   );
   const routeBlocked = waypoint?.x === 0 && waypoint.y === 0;
   const obstacle = obstacleAvoidance(combatant, arena);
