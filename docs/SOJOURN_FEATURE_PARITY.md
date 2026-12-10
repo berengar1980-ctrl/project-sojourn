@@ -3100,3 +3100,8 @@ collision emergencies bypass it. The audit rotates actor order to avoid
 starvation. Adaptive search reduces heading samples in clear space, while
 occupied destinations can hold without repeating full searches. Fleet
 combat integration and enforcement of a mode-level ship cap remain pending.
+
+Player mining approach and salvage navigation now use the shared inertial
+command runtime. Existing work destinations, scan/extraction state machines,
+traffic reviews and collision resolution remain in their current owners.
+No persisted fields are introduced. NPC and combat integration remain pending.

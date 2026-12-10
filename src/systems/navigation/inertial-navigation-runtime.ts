@@ -61,13 +61,8 @@ export class InertialNavigationRuntime {
     const interval = distance < 35 ? 0.15 : 0.6 + Math.max(0, Math.min(0.15, this.phase));
     this.checks++;
     const urgent = this.plan ? this.contactAhead(input) : this.contactWhileWaiting(input);
-    if (this.waiting && distance < 0.5 && Math.hypot(ship.velocity.x, ship.velocity.y) < 0.1) {
-      if (!urgent && !this.contactWhileWaiting(input)) {
-        brakeShip(ship, seconds, input.performance, input.bounds);
-        this.commandKind = 'brake';
-        this.plan = undefined;
-        return [{ ...ship.position }];
-      }
+    if (this.holdWaitingPosition(input, seconds, distance, urgent)) {
+      return [{ ...ship.position }];
     }
     const due = !this.plan || this.elapsed >= interval;
     if ((urgent || due) && (!budget || budget.claim(urgent))) {
@@ -107,6 +102,28 @@ export class InertialNavigationRuntime {
     this.elapsed += seconds;
     const index = Math.min(plan.trajectory.length, Math.ceil(this.elapsed / 0.05));
     return [{ ...ship.position }, ...plan.trajectory.slice(index + 1)];
+  }
+
+  private holdWaitingPosition(
+    input: ManeuverPlanningInput,
+    seconds: number,
+    distance: number,
+    urgent: boolean
+  ): boolean {
+    const ship = input.ship;
+    if (
+      !this.waiting ||
+      distance >= 0.5 ||
+      Math.hypot(ship.velocity.x, ship.velocity.y) >= 0.1 ||
+      urgent ||
+      this.contactWhileWaiting(input)
+    ) {
+      return false;
+    }
+    brakeShip(ship, seconds, input.performance, input.bounds);
+    this.commandKind = 'brake';
+    this.plan = undefined;
+    return true;
   }
 
   private resolveGoal(input: ManeuverPlanningInput, seconds: number): ManeuverPlanningInput {

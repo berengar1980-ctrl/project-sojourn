@@ -8,7 +8,7 @@ const { planFlightManeuver, advanceManeuverSequence } = loadStandaloneTypeScript
   'src/systems/navigation/inertial-maneuver-planner.ts'
 );
 
-const performance = {
+const flightPerformance = {
   combatSpeed: 100,
   accelerationMetersPerSecond2: 30,
   turnRateRadiansPerSecond: 0.8,
@@ -26,7 +26,7 @@ const initial = JSON.stringify(ship);
 const input = {
   ship,
   target: { x: 500, y: 150 },
-  performance,
+  performance: flightPerformance,
   obstacles: [],
   clearance: 20,
 };
@@ -35,7 +35,7 @@ assert(clear.safe);
 assert.equal(JSON.stringify(ship), initial, 'planning never mutates the live pose');
 assert(clear.trajectory.at(-1).x > 100);
 const live = structuredClone(ship);
-advanceManeuverSequence(live, clear.maneuver, performance, 0, 0.05);
+advanceManeuverSequence(live, clear.maneuver, flightPerformance, 0, 0.05);
 assert.deepEqual(live.position, clear.trajectory[1], 'forecast uses the live integrator');
 assert(live.position.x > 0, 'existing momentum survives the command');
 
@@ -59,16 +59,16 @@ const sequence = {
   switchSeconds: 0.8,
 };
 const staged = structuredClone(ship);
-advanceManeuverSequence(staged, sequence, performance, 0, 0.8);
+advanceManeuverSequence(staged, sequence, flightPerformance, 0, 0.8);
 assert.equal(staged.velocity.x, 70);
-advanceManeuverSequence(staged, sequence, performance, 0.8, 0.1);
+advanceManeuverSequence(staged, sequence, flightPerformance, 0.8, 0.1);
 assert(staged.velocity.x < 70);
 const sideways = structuredClone(ship);
 sideways.velocity = { x: 0, y: 0 };
 advanceManeuverSequence(
   sideways,
   { kind: 'translate', direction: { x: 0, y: 1 }, speed: 40 },
-  performance,
+  flightPerformance,
   0,
   0.1
 );
@@ -78,7 +78,7 @@ const diagonal = structuredClone(sideways);
 advanceManeuverSequence(
   diagonal,
   { kind: 'turn-translate', heading: 0.5, direction: { x: 0.6, y: 0.8 }, speed: 40 },
-  performance,
+  flightPerformance,
   0,
   0.1
 );

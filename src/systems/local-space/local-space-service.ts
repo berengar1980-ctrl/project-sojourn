@@ -374,6 +374,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     return calculateMiningImpact(this.instance.ship, asteroid, hardpoints, nominalLengthMeters);
   }
   private finishMining(): void {
+    this.inertialNavigation.reset();
     this.miningPhase = 'idle';
     this.miningTargetId = null;
     this.scanTargetId = null;
@@ -399,9 +400,13 @@ class LocalSpaceRuntime implements LocalSpaceService {
       this.finishManualNavigation();
       return;
     }
-    this.navigationRoute = this.inertialNavigation.advance(
+    this.navigationRoute = this.advanceInertial(target, deltaSeconds);
+  }
+
+  private advanceInertial(target: WorldPoint, deltaSeconds: number): readonly WorldPoint[] {
+    return this.inertialNavigation.advance(
       {
-        ship,
+        ship: this.instance.ship,
         target,
         performance: this.options.flightPerformance ?? {
           combatSpeed: this.approachSpeed,
@@ -416,6 +421,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
           ...(this.options.getTrafficObstacles?.() ??
             fieldTrafficObstacles(this.instance, 'player')),
         ],
+        adaptiveSearch: true,
         clearance: Math.max(this.shield.radiusX, this.shield.radiusY),
         bounds: shipFlightBounds(this.instance.width, this.instance.height),
       },
@@ -443,19 +449,18 @@ class LocalSpaceRuntime implements LocalSpaceService {
       this.finishApproachFacing(deltaSeconds, asteroid);
       return;
     }
-    const result = this.hazards.advanceRoute(
-      this.instance.ship,
-      this.approachRoute,
-      this.approachIndex,
-      this.approachSpeed,
-      deltaSeconds,
-      true,
-      true,
-      this.turnRateMultiplier,
-      undefined,
-      this.options.flightPerformance
-    );
-    this.approachIndex = result.nextIndex;
+    const target = this.approachRoute.at(-1);
+    if (!target) return;
+    const ship = this.instance.ship;
+    if (
+      Math.hypot(ship.position.x - target.x, ship.position.y - target.y) <= 0.5 &&
+      Math.hypot(ship.velocity.x, ship.velocity.y) <= 0.1
+    ) {
+      this.approachIndex = this.approachRoute.length;
+      this.inertialNavigation.reset();
+      return;
+    }
+    this.advanceInertial(target, deltaSeconds);
   }
   private finishApproachFacing(deltaSeconds: number, asteroid: LocalAsteroid): void {
     const ship = this.instance.ship;
