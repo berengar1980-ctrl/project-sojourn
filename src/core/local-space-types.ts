@@ -129,6 +129,7 @@ export interface LocalSpaceSnapshot {
   readonly scanTargetId: string | null;
   readonly navigationTarget: WorldPoint | null;
   readonly navigationRoute: readonly WorldPoint[];
+  readonly navigationRouteIndex?: number;
   readonly longRangeScanProgress: number | null;
   readonly shortRangeScanProgress: number | null;
   readonly miningPhase: MiningPhase;
