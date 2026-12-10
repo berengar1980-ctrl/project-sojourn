@@ -46,6 +46,7 @@ const REVERSE_CORRECTION_DISTANCE = 120;
 const REVERSE_HEADING_THRESHOLD = Math.PI * 0.58;
 const MAX_REVERSE_SPEED = 18;
 const ARRIVAL_POSITION_TOLERANCE = 0.5;
+const CORNER_STOP_TOLERANCE = 1.5;
 const ARRIVAL_SPEED_TOLERANCE = 0.1;
 
 export interface RouteAdvanceResult {
@@ -169,6 +170,12 @@ function advanceCommittedRouteStep(
     : profile.cruiseSpeed;
   const speed = routeEntryLimitedSpeed(ship, waypoint, index, planned, profile, options, escape);
   const range = distance(ship.position, waypoint);
+  if (stop && constrained && !final && range <= CORNER_STOP_TOLERANCE) {
+    ship.angularThrust = 0;
+    ship.turnRateRadiansPerSecond = 0;
+    brakeShip(ship, options.deltaSeconds, options.performance, options.bounds);
+    return { stop, speed: 0, constrained };
+  }
   if (lateral) {
     advanceFixedHeadingCorrection(
       ship,
@@ -343,8 +350,12 @@ function routeWaypointReached(
         : routeWaypointCaptureRadius(routePhysicalSpeed(ship))
     );
   }
+  const tolerance =
+    constrained && !escape && index < route.length - 1
+      ? CORNER_STOP_TOLERANCE
+      : ARRIVAL_POSITION_TOLERANCE;
   return (
-    distance(ship.position, waypoint) <= ARRIVAL_POSITION_TOLERANCE &&
+    distance(ship.position, waypoint) <= tolerance &&
     Math.hypot(ship.velocity.x, ship.velocity.y) <= ARRIVAL_SPEED_TOLERANCE
   );
 }
