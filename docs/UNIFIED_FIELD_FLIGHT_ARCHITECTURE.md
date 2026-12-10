@@ -2508,3 +2508,41 @@ Historical replay hashes and all test criteria are unchanged. Tactical
 integration and safe alternate-path search are explicitly open again.
 The multifield reload and all remaining tests must be confirmed by CI;
 no local build environment, no acceptance or merge.
+
+### Live retarget and bounded recovery (10.12.2026)
+
+Reopened after the user observed circles, stops and asteroid contact after
+changing destination during flight in Frostline Belt. PR #464 was merged
+at 08c26d04 after CI 48498114333 passed all 456 tests and production build.
+Confirmed source defects: geometric player planner omitted actual momentum;
+direct worker requests could become stale; narrow capture and final-goal
+traffic sampling could stall a detour; route display chose a nearest leg
+instead of the active one; safety margins could shrink to zero.
+
+This increment uses one shared entry-motion snapshot, braking-lead candidate,
+entry speed limit and recovery speed policy. Player point and work planners
+receive the live velocity, bow, acceleration and turn rate; a clear projected
+braking lead is considered only for significant opposing momentum, and
+existing geometry remains the fallback. The route worker refreshes once
+after significant displacement. Civilian NPC planning receives the same
+motion inputs; omnidirectional hulls retain their previous lifecycle.
+The physical shield clearance is the minimum for normal player plans.
+Ordinary intermediate capture scales with adjacent leg length, while the
+existing sharp-stop and final-arrival contracts remain. The player route
+display uses its actual active index. Manual navigation progress is sampled
+against the active waypoint, with one forced recovery after four seconds
+without progress and a committed reduced-speed risk course after eight.
+Existing traffic yielding, physical collision handling and crew hazard
+checks remain. No direct risk fallback for work extraction orders.
+
+Combat uses the same motion and speed-limit policy for prolonged stalled
+detours and a reduced-speed blocked-route fallback after eight seconds.
+Committed ram, attack pass and escape keep their validated tactics; ordinary
+combat routes retain their capture and speed policy. Full tactical route
+entry integration and active search for useful lateral alternatives remain
+open; not a claim of full parity. No physics, hull, RCS/audio or historical
+replay reference changes. New tests exercise four hull profiles, unsafe
+braking lead rejection, physical margin, manual stall, tactical recovery
+and active display. No local checkout (GitHub DNS failure); format, lint,
+tests, replay and build are unverified on this branch. Real in-game
+reproduction and collision comparisons remain open.
