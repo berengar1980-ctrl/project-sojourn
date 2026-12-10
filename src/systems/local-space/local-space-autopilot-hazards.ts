@@ -225,11 +225,7 @@ export class LocalSpaceAutopilotHazards {
     } else {
       this.stalledSeconds += seconds;
     }
-    const emptyCourse = !route[index] && !route.length;
-    const recoveryDue = emptyCourse
-      ? this.stalledSeconds >= 2
-      : routeRecoverySpeedFactor(this.stalledSeconds) > 0;
-    if (recoveryDue) {
+    if (routeRecoverySpeedFactor(this.stalledSeconds) > 0) {
       this.fallback = true;
       endTrafficLeg(this.instance.ship);
       this.notice('NAV > KURS BLOCKIERT · RISIKOFLUG MIT REDUZIERTEM TEMPO');

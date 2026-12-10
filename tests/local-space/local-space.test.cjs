@@ -437,7 +437,7 @@ assert(
   'mining route planning must run in a web worker'
 );
 assert(
-  routeWorker.includes('planMiningApproachRoute(event.data.options)'),
+  routeWorker.includes('planMiningApproachWithPreview(event.data.options)'),
   'route worker must own the expensive route calculation'
 );
 assert(

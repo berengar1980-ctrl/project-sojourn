@@ -164,6 +164,11 @@ function entryAlternative(options: PointRoutePlanningOptions, plan: PointRoutePl
   return plan;
 }
 
+function partialDistance(trace: RouteFlightPreview, target: WorldPoint): number {
+  const end = trace.samples.at(-1)?.position;
+  return end ? Math.hypot(end.x - target.x, end.y - target.y) : Infinity;
+}
+
 function chooseFaster(
   options: PointRoutePlanningOptions,
   first: CheckedRoute,
@@ -174,6 +179,10 @@ function chooseFaster(
   if (routeSeconds(second.trace) < routeSeconds(first.trace)) return second;
   if (second.trace && !second.trace.contactId && first.trace?.contactId) return second;
   if (!first.plan.route.length && second.plan.route.length) return second;
+  if (first.trace && second.trace && !first.trace.contactId && !second.trace.contactId) {
+    if (partialDistance(second.trace, options.target) < partialDistance(first.trace, options.target))
+      return second;
+  }
   return first;
 }
 
