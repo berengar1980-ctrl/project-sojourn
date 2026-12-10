@@ -3063,3 +3063,10 @@ audio share derived cruise telemetry and extinguish on braking. The new
 swept-contact forecast is a reusable helper, not yet integrated into route
 or combat decisions. Existing flight physics and navigation remain unchanged.
 Full test and build acceptance remains pending.
+
+## Review-Log (2026-12-10): Inertial maneuver search foundation
+
+No historical feature IDs change. The new bounded command search simulates
+drive, translation, coasting and braking with the shared flight integrator
+and swept collision checks. Existing route and combat controllers are not
+yet connected. Dedicated regression and full CI acceptance pending.

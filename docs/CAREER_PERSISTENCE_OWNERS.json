@@ -291,6 +291,10 @@
       "mode": "transient",
       "reason": "Per-live-pose traffic priority, progress and committed escape waypoint are reconstructed from the current route after loading; no independent physics state."
     },
+    "src/systems/navigation/inertial-maneuver-planner.ts": {
+      "mode": "derived",
+      "reason": "Pure bounded command search over detached poses; no independent mutable state or checkpoint authority."
+    },
     "src/systems/npcs/npc-local-depot-worker.ts": {
       "mode": "derived",
       "reason": "Depot visit policy uses the existing local worker checkpoint, NPC autonomy and depot transaction authority; no separate state."

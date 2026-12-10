@@ -2635,3 +2635,10 @@ order reset; it is not a new checkpoint authority or required save field.
 The shared swept-contact forecast advances a detached physical pose and
 retains no state. Existing flight commands, route decisions, ship stats,
 checkpoint owners and save versions remain unchanged.
+
+### Inertial maneuver search foundation
+
+The candidate planner evaluates detached physical poses and returns commands
+and predicted positions. It is not connected to live navigation yet and owns
+no saved state. Existing checkpoints, physical integrator and routes remain
+unchanged.
