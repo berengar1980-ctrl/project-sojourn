@@ -12,6 +12,7 @@ import {
 } from '../../core/ship-flight-physics';
 import { advanceAutopilotRoute } from './local-space-autopilot';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
+import { routeEntryBrakingPoint } from '../../core/field-geometry';
 import { routeEntryTurnLead, routeObstacleVelocity } from './local-space-route-flanks';
 import {
   planMiningApproachRoute,
@@ -144,25 +145,64 @@ function withFlightPreview(
   return preview && verified(preview) ? { ...plan, flightPreview: preview } : plan;
 }
 
-/** Compare a live curved entry with the direct plan; only actual traversal earns priority. */
+interface CheckedRoute {
+  readonly plan: PointRoutePlan;
+  readonly trace: RouteFlightPreview | undefined;
+}
+
+function checkRoute(options: PointRoutePlanningOptions, plan: PointRoutePlan): CheckedRoute {
+  return { plan, trace: traceRouteFlight(options, plan.route) };
+}
+
+function entryAlternative(options: PointRoutePlanningOptions, plan: PointRoutePlan) {
+  const motion = options.entryMotion!;
+  const first = plan.route[1];
+  const reverse = routeEntryBrakingPoint(options.start, options.target, motion);
+  if (reverse) return planPointRoute({ ...options, previewDirectEntry: true });
+  if (first && routeEntryTurnLead(options.start, first, motion))
+    return planPointRoute({ ...options, previewEntryLead: true });
+  return plan;
+}
+
+function chooseFaster(
+  options: PointRoutePlanningOptions,
+  first: CheckedRoute,
+  candidate: PointRoutePlan
+): CheckedRoute {
+  if (JSON.stringify(candidate.route) === JSON.stringify(first.plan.route)) return first;
+  const second = checkRoute(options, candidate);
+  if (routeSeconds(second.trace) < routeSeconds(first.trace)) return second;
+  if (!first.plan.route.length && second.plan.route.length) return second;
+  return first;
+}
+
+function clearanceAlternative(options: PointRoutePlanningOptions, plan: PointRoutePlan) {
+  // A larger margin cannot solve an empty plan. Try present geometry at the
+  // physical floor first; actual swept contact checks still use that floor.
+  if (!plan.route.length && options.minimumClearance !== undefined) {
+    return planPointRoute({
+      ...options,
+      clearance: options.minimumClearance,
+      predictionSeconds: 0,
+    });
+  }
+  return planPointRoute({ ...options, clearance: options.clearance + 28 });
+}
+
+/** Compare entry choices with actual traversal, retaining a bounded risk course. */
 export function planPointRouteWithPreview(options: PointRoutePlanningOptions): PreviewedRoutePlan {
   const plan = planPointRoute(options);
-  const motion = options.entryMotion;
-  if (!motion?.cruiseSpeed) return plan;
-  const preview = traceRouteFlight(options, plan.route);
-  const first = plan.route[1];
-  const lead = first && routeEntryTurnLead(options.start, first, motion);
-  const curved = lead ? planPointRoute({ ...options, previewEntryLead: true }) : plan;
-  const same = JSON.stringify(curved.route) === JSON.stringify(plan.route);
-  const curvedPreview = same ? preview : traceRouteFlight(options, curved.route);
-  if (routeSeconds(curvedPreview) < routeSeconds(preview))
-    return withFlightPreview(curved, curvedPreview);
-  if (verified(preview)) return withFlightPreview(plan, preview);
-  const alternative = planPointRoute({ ...options, clearance: options.clearance + 28 });
-  const checked = traceRouteFlight(options, alternative.route);
-  if (verified(checked)) return withFlightPreview(alternative, checked);
-  // Retain a possible course; live crew checks and bounded risk recovery still own execution.
-  return { ...(plan.route.length ? plan : curved), compromised: true };
+  if (!options.entryMotion?.cruiseSpeed) return plan;
+  const first = checkRoute(options, plan);
+  const best = chooseFaster(options, first, entryAlternative(options, plan));
+  if (verified(best.trace)) return withFlightPreview(best.plan, best.trace);
+  const alternative = clearanceAlternative(options, best.plan);
+  const chosen = chooseFaster(options, best, alternative);
+  if (verified(chosen.trace)) return withFlightPreview(chosen.plan, chosen.trace);
+  // A horizon limit is not a predicted collision. Do not penalize a valid
+  // long route just because it takes more than the preview budget to finish.
+  if (chosen.trace && !chosen.trace.contactId) return chosen.plan;
+  return { ...chosen.plan, compromised: true };
 }
 
 function traceMiningApproach(options: RoutePlanningOptions, route: readonly WorldPoint[]) {

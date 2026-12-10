@@ -58,17 +58,14 @@ export function moveFieldShip(
   const previous = ship.routeState?.points;
   const waypoint =
     escape === undefined
-      ? fieldRouteTarget(ship, target, obstacles, clearance, bounds, {
-          predictionSeconds: routePredictionSeconds(
-            routePhysicalSpeed(ship),
-            performance?.accelerationMetersPerSecond2 ?? 30
-          ),
-          ...workerRouteMotion(ship, speed, performance),
-          ...goal,
-          ...(performance?.omnidirectional ? {} : { advanceWaypoints: false }),
-          owner: ship,
-          deltaSeconds: dt,
-        })
+      ? fieldRouteTarget(
+          ship,
+          target,
+          obstacles,
+          clearance,
+          bounds,
+          workerRouteGoal(ship, speed, dt, performance, goal)
+        )
       : escape;
   if (!waypoint) {
     advanceAutopilotRoute(ship, [], 0, speed, dt, true, true, 1, undefined, performance, bounds);
@@ -122,6 +119,26 @@ export function moveFieldShip(
   delete ship.routeState;
   endTrafficLeg(ship);
   return distance(ship.position, target) <= 2 && Math.hypot(ship.velocity.x, ship.velocity.y) <= 2;
+}
+
+function workerRouteGoal(
+  ship: FieldRouteShip,
+  speed: number,
+  dt: number,
+  performance: ShipFlightPerformance | undefined,
+  goal: RouteGoalOptions
+): RouteGoalOptions {
+  return {
+    predictionSeconds: routePredictionSeconds(
+      routePhysicalSpeed(ship),
+      performance?.accelerationMetersPerSecond2 ?? 30
+    ),
+    ...workerRouteMotion(ship, speed, performance),
+    ...goal,
+    ...(performance?.omnidirectional ? {} : { advanceWaypoints: false }),
+    owner: ship,
+    deltaSeconds: dt,
+  };
 }
 
 function workerRouteMotion(

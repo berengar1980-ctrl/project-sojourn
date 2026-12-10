@@ -19,8 +19,7 @@ import {
   routeSegmentClear,
   type RouteObstacle,
 } from './local-space-route-flanks';
-export { planFlankWaypoint, routeSegmentClear } from './local-space-route-flanks';
-export { fastFlankRoute } from './local-space-route-flanks';
+export { fastFlankRoute, planFlankWaypoint, routeSegmentClear } from './local-space-route-flanks';
 export type { RouteObstacle } from './local-space-route-flanks';
 
 interface GridNode extends WorldPoint {
@@ -61,6 +60,7 @@ export interface PointRoutePlanningOptions {
   readonly predictionSeconds?: number;
   readonly startRecoveryClearance?: number;
   readonly previewEntryLead?: boolean;
+  readonly previewDirectEntry?: boolean;
 }
 
 export interface PointRoutePlan {
@@ -338,7 +338,8 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
   if (!ordinary.route.length) return presentGeometryRoute(options, ordinary);
   const first = ordinary.route[1];
   if (!options.entryMotion || !first) return ordinary;
-  if (ordinary.compromised) return considerOffsetRoute(options, ordinary);
+  if (ordinary.compromised || options.previewDirectEntry)
+    return considerOffsetRoute(options, ordinary);
   const entry = routeEntryBrakingPoint(options.start, first, options.entryMotion);
   if (!entry || !safeRouteEntry(options, entry)) return considerOffsetRoute(options, ordinary);
   const continuation = planGeometricPointRoute({ ...options, start: entry });

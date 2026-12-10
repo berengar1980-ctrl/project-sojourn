@@ -331,8 +331,8 @@ export function routeShouldStrafe(
   const onward = routeHeading(target, next);
   const turnIn = headingDifference(pose.headingRadians, leg);
   const turnOut = headingDifference(leg, onward);
-  if (Math.abs(turnIn - Math.PI / 2) > 0.45) return false;
-  if (headingDifference(pose.headingRadians, onward) > 0.3) return false;
+  if (Math.abs(turnIn - Math.PI / 2) > 0.6) return false;
+  if (headingDifference(pose.headingRadians, onward) > 0.4) return false;
   const crossVelocity = Math.cos(leg) * pose.velocity.y - Math.sin(leg) * pose.velocity.x;
   if (Math.abs(crossVelocity) > 3) return false;
   const length = distance(previous, target);

@@ -225,7 +225,11 @@ export class LocalSpaceAutopilotHazards {
     } else {
       this.stalledSeconds += seconds;
     }
-    if (routeRecoverySpeedFactor(this.stalledSeconds) > 0) {
+    const emptyCourse = !route[index] && !route.length;
+    const recoveryDue = emptyCourse
+      ? this.stalledSeconds >= 2
+      : routeRecoverySpeedFactor(this.stalledSeconds) > 0;
+    if (recoveryDue) {
       this.fallback = true;
       endTrafficLeg(this.instance.ship);
       this.notice('NAV > KURS BLOCKIERT · RISIKOFLUG MIT REDUZIERTEM TEMPO');
@@ -245,6 +249,8 @@ export class LocalSpaceAutopilotHazards {
     const plan = planPointRoute({
       start,
       target: destination,
+      ...this.motionOptions(),
+      predictionSeconds: 0,
       asteroids: [...this.instance.asteroids, ...this.additionalObstacles()],
       clearance,
       minimumClearance: clearance,

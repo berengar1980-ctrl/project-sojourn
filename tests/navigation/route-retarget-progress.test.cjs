@@ -152,6 +152,26 @@ assert.deepEqual(route, [player.position, destination]);
 assert.equal(index, 1);
 assert.equal(routeRecoverySpeedFactor(7.99), 0);
 assert.equal(routeRecoverySpeedFactor(8), 0.35);
+hazards.reset();
+notices.length = 0;
+instance.asteroids = [
+  {
+    ...rock,
+    position: { x: 890, y: 300 },
+    radius: 25,
+    physics: { velocity: { x: 0, y: 0 } },
+  },
+];
+let emptyRoute = [];
+let emptyIndex = 0;
+for (let frame = 0; frame < 25; frame++) {
+  const reviewed = hazards.review(0.1, emptyRoute, emptyIndex, undefined, destination);
+  emptyRoute = reviewed.route;
+  emptyIndex = reviewed.index;
+}
+assert.equal(notices.filter((message) => message.includes('RISIKOFLUG')).length, 1);
+assert.deepEqual(emptyRoute.at(-1), destination);
+assert.equal(emptyIndex, 1);
 
 const fighter = {
   position: start,

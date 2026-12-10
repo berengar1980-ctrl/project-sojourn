@@ -212,6 +212,22 @@ const collisionTrace = traceRouteFlight(
 );
 assert.equal(collisionTrace.contactId, obstacle.id);
 assert(!collisionTrace.completed);
+const reverseOptions = {
+  ...previewOptions,
+  start: { x: 500, y: 500 },
+  target: { x: 100, y: 500 },
+};
+const reversePlan = planPointRouteWithPreview(reverseOptions);
+const reverseTrace = traceRouteFlight(reverseOptions, reversePlan.route);
+assert(reverseTrace.completed, 'a moving reversal selects a traversable departure');
+const normalReverse = traceRouteFlight(reverseOptions, planPointRoute(reverseOptions).route);
+if (normalReverse.completed) {
+  assert(reverseTrace.samples.at(-1).seconds <= normalReverse.samples.at(-1).seconds);
+}
+const longOptions = { ...previewOptions, width: 15000, target: { x: 14000, y: 100 } };
+const longPlan = planPointRouteWithPreview(longOptions);
+assert(longPlan.route.length >= 2);
+assert(!longPlan.compromised, 'an unfinished but contact-free forecast is not a collision');
 const departing = pose(start);
 const departureBefore = JSON.stringify(departing);
 assert.equal(
