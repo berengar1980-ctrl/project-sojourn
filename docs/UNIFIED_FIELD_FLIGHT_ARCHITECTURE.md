@@ -2932,3 +2932,41 @@ physics or ship statistics. Combat retains its 2.4s native forecast;
 a long fixed trajectory is not yet a safe model for moving tactical
 goals. Remaining work: rapid retarget recovery, empirical RCS use,
 full gate, visual playtest and NPC/combat route-preview acceptance.
+
+### Rapid retarget and adaptive combat forecast
+
+CI 48552560440 on 958e9d06: Prettier, all nine targeted regressions,
+paired audit and browser restart smoke passed. Full gate stopped on
+moveFieldShip complexity 22 > 20. Extracted workerRouteGoal without
+changing the route options. Previous paired results reproduced:
+105/76 solid contacts, 328.20/174.61 damage, 108/95 arrivals,
+20s orders 32/16 arrivals and RMS 8.62/24.06m. Not accepted.
+
+Explicit preview orders now compare a severe-reversal braking lead
+with normal geometry without that extra stop, but only choose a
+faster completed physical trace. Moderate drift lead remains optional.
+An empty geometric plan first retries present geometry at the
+existing physical shield floor rather than widening the margin.
+A non-contact horizon limit is not marked as a collision, and
+contact-free incomplete traces outrank predicted contact. The live
+player hazard controller initiates its already established reduced
+speed risk fallback after two seconds without a route, rather than
+eight seconds of no progress; a nonempty stalled route still uses
+the original eight seconds. Risk geometry now includes actual pose
+and performance. No collision solver or clearance floor removed.
+
+Compact RCS offset angle eligibility widened modestly, preserving
+cross-velocity, clearance and estimated travel-time checks. Added
+actual reversal, long forecast limit and empty-course recovery
+regressions. Separate RCS audit reports actual short lateral/diagonal
+orders for each hull, including completion, elapsed time and bow
+rotation; existing long-field comparison remains unchanged.
+
+Ordinary combat forecast re-evaluates the current live tactical
+command over a braking-speed-dependent horizon (2.4–4.2 seconds),
+testing full, 70%, 45% and 20% speed before stopping. The same
+physical command and detached swept contact test are used; protected
+ram/pass/escape/drone policies and risk departure remain. No long
+fixed pursuit forecast pretending that moving enemies are stationary.
+Latest changes pushed but not yet verified by full gate or audit.
+Local preflight unavailable in earlier attempts; no merge.

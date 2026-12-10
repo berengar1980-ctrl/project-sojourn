@@ -134,31 +134,54 @@ export function combatForecastSpeed(
     ship.setup.shieldGeometry?.radiusX ?? 30,
     ship.setup.shieldGeometry?.radiusY ?? 30
   );
+  const horizon = combatForecastHorizon(ship, order.acceleration);
   const safe = (factor: number) =>
-    !previewFlightContact(ship, obstacles, clearance, order.baseSpeed * 1.65, (trial, dt) => {
-      const heading = Math.atan2(order.heading.y, order.heading.x);
-      const error = flightAngleDelta(trial.headingRadians, heading);
-      turnShipTowardHeading(trial, heading, order.turnRate, dt);
-      const command = combatVelocityCommand(
-        trial,
-        error,
-        factor,
-        order.baseSpeed,
-        order.acceleration,
-        order.tractorLocked,
-        dt,
-        arena,
-        order.strafe,
-        order.heading
-      );
-      // Preview has no impact, RNG, tractor-anchor observer or live-state writes.
-      const { onTractorAnchor: _observer, ...maneuver } = command.maneuver ?? {};
-      applySteeredShipThrust(trial, { ...command, maneuver });
-    });
-  if (safe(order.speedFactor)) return order.speedFactor;
-  const reduced = order.speedFactor * 0.45;
-  if (safe(reduced)) return reduced;
+    !previewFlightContact(
+      ship,
+      obstacles,
+      clearance,
+      order.baseSpeed * 1.65,
+      (trial, dt) => advanceCombatForecast(trial, arena, order, factor, dt),
+      horizon
+    );
+  for (const fraction of [1, 0.7, 0.45, 0.2]) {
+    const candidate = order.speedFactor * fraction;
+    if (safe(candidate)) return candidate;
+  }
   // Do not permanently suppress an already committed risk departure.
   const waiting = ship.trafficProgress?.waiting ?? 0;
   return waiting >= 8 ? Math.min(order.speedFactor, 0.35) : 0;
+}
+
+/** Re-evaluate the live tactical order over its braking horizon, never a fixed long pursuit. */
+export function combatForecastHorizon(ship: MutableCombatant, acceleration: number): number {
+  const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
+  return Math.max(2.4, Math.min(4.2, 0.65 + speed / Math.max(1, acceleration)));
+}
+
+function advanceCombatForecast(
+  trial: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  order: CombatPreviewOrder,
+  factor: number,
+  dt: number
+): void {
+  const heading = Math.atan2(order.heading.y, order.heading.x);
+  const error = flightAngleDelta(trial.headingRadians, heading);
+  turnShipTowardHeading(trial, heading, order.turnRate, dt);
+  const command = combatVelocityCommand(
+    trial,
+    error,
+    factor,
+    order.baseSpeed,
+    order.acceleration,
+    order.tractorLocked,
+    dt,
+    arena,
+    order.strafe,
+    order.heading
+  );
+  // Preview has no impact, RNG, tractor-anchor observer or live-state writes.
+  const { onTractorAnchor: _observer, ...maneuver } = command.maneuver ?? {};
+  applySteeredShipThrust(trial, { ...command, maneuver });
 }

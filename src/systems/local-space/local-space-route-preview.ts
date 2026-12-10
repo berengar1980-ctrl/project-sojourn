@@ -172,6 +172,7 @@ function chooseFaster(
   if (JSON.stringify(candidate.route) === JSON.stringify(first.plan.route)) return first;
   const second = checkRoute(options, candidate);
   if (routeSeconds(second.trace) < routeSeconds(first.trace)) return second;
+  if (second.trace && !second.trace.contactId && first.trace?.contactId) return second;
   if (!first.plan.route.length && second.plan.route.length) return second;
   return first;
 }

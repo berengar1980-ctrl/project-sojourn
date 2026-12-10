@@ -2694,3 +2694,10 @@ existing route index in the view snapshot. Work approach and NPC
 departure forecasts use detached poses and existing waypoint commitment;
 no new authoritative fields, migration, or independent state owner.
 Full checkpoint and replay acceptance remains pending.
+
+PR #466 rapid-retarget follow-up: optional previewDirectEntry is a
+transient candidate selector, not saved flight mode. Empty-course
+recovery reuses existing hazard timers and risk policy; combat horizon
+and RCS angle eligibility are derived from existing pose and stats.
+No save schema or owner changes. Replay and checkpoint verification
+pending.

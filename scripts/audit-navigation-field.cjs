@@ -25,6 +25,7 @@ const { resolveShipCombatMovementStats, shipHullMaxHp, shipShieldMaxHp } = load(
 );
 const { createXorshiftRandom } = load('src/core/seeded-random.ts');
 const { LOCAL_PHYSICS_STEP_SECONDS: dt } = load('src/core/simulation-step.ts');
+const { advanceAutopilotRoute } = load('src/systems/local-space/local-space-autopilot.ts');
 const contactModule = 'src/systems/local-space/local-space-wreck-contacts.ts';
 const original = load(contactModule);
 const { distance, pointToSegmentDistanceSquared } = load('src/core/field-geometry.ts');
@@ -248,4 +249,63 @@ for (const seed of seeds) {
     assert(hull, 'missing hull for ' + role);
     console.log('NAVIGATION AUDIT ' + JSON.stringify(simulate(hull, seed)));
   }
+}
+
+/** Measure short maneuver opportunities separately from the long cross-field orders. */
+function auditShortRcs(hull) {
+  const stats = resolveShipCombatMovementStats(hull, undefined, 50);
+  for (const offset of [
+    { x: 0, y: 40 },
+    { x: 20, y: 35 },
+  ]) {
+    const start = { x: 500, y: 500 };
+    const target = { x: start.x + offset.x, y: start.y + offset.y };
+    const ship = {
+      position: { ...start },
+      velocity: { x: 0, y: 0 },
+      headingRadians: 0,
+      speed: 0,
+    };
+    let index = 1;
+    let lateralSeconds = 0;
+    let completed = false;
+    let elapsed = 0;
+    let maxYaw = 0;
+    for (let frame = 0; frame < 20 / dt; frame++) {
+      const result = advanceAutopilotRoute(
+        ship,
+        [start, target],
+        index,
+        stats.combatSpeed,
+        dt,
+        true,
+        true,
+        1,
+        undefined,
+        stats
+      );
+      index = result.nextIndex;
+      elapsed += dt;
+      if (lateralKind(ship)) lateralSeconds += dt;
+      maxYaw = Math.max(maxYaw, Math.abs(ship.headingRadians));
+      if (result.completed) {
+        completed = true;
+        break;
+      }
+    }
+    console.log(
+      'RCS AUDIT ' +
+        JSON.stringify({
+          ship: hull.id,
+          offset,
+          completed,
+          seconds: Math.round(elapsed * 100) / 100,
+          lateralSeconds: Math.round(lateralSeconds * 100) / 100,
+          maxYaw,
+        })
+    );
+  }
+}
+for (const role of ['patrol', 'mining', 'salvage', 'freighter']) {
+  auditShortRcs(playerVariantShips.find((ship) => ship.role === role));
 }

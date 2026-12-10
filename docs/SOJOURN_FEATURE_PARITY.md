@@ -3175,3 +3175,15 @@ point-order worker planner when present: 76 vs 105 solid contacts,
 and sustained lateral episodes still open. Nine focused tests passed
 on 4b6646d3; exact formatting diff corrected. Full gate, replay/build
 and visual acceptance not yet verified.
+
+## Review-log (2026-12-10): retarget and tactical braking horizon
+
+Compare reversal entry candidates by actual traversal, retry empty
+plans at existing physical floor with present geometry, distinguish
+preview timeout from predicted contact and enter existing risk
+fallback earlier on truly empty routes. Ordinary tactical preview
+uses speed-dependent 2.4–4.2s horizon and graded speed choices;
+protected intents unchanged. Broaden eligible compact offset angles
+and report short RCS maneuvers separately for each hull. Prior
+nine focused tests/audit passed; reported worker complexity extracted.
+Latest verification pending; no merge.
