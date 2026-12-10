@@ -105,6 +105,17 @@ const blocked = planPointRoute({
 });
 assert.equal(blocked.route.length, 0, 'minimum shield clearance cannot silently become zero');
 
+const escapeStart = { x: 1000, y: 1000 };
+const escapePlan = planPointRoute({
+  ...base,
+  start: escapeStart,
+  target: { x: 1500, y: 1000 },
+  ...motion,
+  asteroids: [{ ...rock, position: { x: 970, y: 1000 }, radius: 25 }],
+});
+assert(escapePlan.route.length >= 2, 'existing shield overlap permits outward departure');
+assert.deepEqual(escapePlan.route.at(-1), { x: 1500, y: 1000 });
+
 const forecastRock = {
   ...rock,
   id: 'temporary-forecast',

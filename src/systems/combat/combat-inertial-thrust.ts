@@ -165,7 +165,9 @@ function nearbyCombatObstacles(
   return routeObstacles(arena).filter((rock) => {
     const drift = Math.hypot(rock.velocity?.x ?? 0, rock.velocity?.y ?? 0);
     const radius = (reach + drift) * horizon + rock.radius + clearance;
-    return Math.hypot(ship.position.x - rock.position.x, ship.position.y - rock.position.y) <= radius;
+    return (
+      Math.hypot(ship.position.x - rock.position.x, ship.position.y - rock.position.y) <= radius
+    );
   });
 }
 

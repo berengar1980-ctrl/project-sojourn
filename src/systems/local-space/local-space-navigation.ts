@@ -335,7 +335,7 @@ export function planMiningApproachRoute(options: RoutePlanningOptions): readonly
 
 export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePlan {
   const ordinary = planGeometricPointRoute(options);
-  if (!ordinary.route.length) return presentGeometryRoute(options, ordinary);
+  if (!ordinary.route.length) return recoverEmptyPointRoute(options, ordinary);
   const first = ordinary.route[1];
   if (!options.entryMotion || !first) return ordinary;
   if (ordinary.compromised || options.previewDirectEntry)
@@ -348,6 +348,65 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
   return routeCornerRequiresStop(route, 1)
     ? { route: roundedMotionRoute(options, route, false, true), compromised: false }
     : considerOffsetRoute(options, ordinary);
+}
+
+function recoverEmptyPointRoute(
+  options: PointRoutePlanningOptions,
+  failed: PointRoutePlan
+): PointRoutePlan {
+  const present = presentGeometryRoute(options, failed);
+  if (present.route.length || !options.entryMotion || options.minimumClearance === undefined)
+    return present;
+  return planClearanceDeparture(options, present);
+}
+
+function planClearanceDeparture(
+  options: PointRoutePlanningOptions,
+  failed: PointRoutePlan
+): PointRoutePlan {
+  const clearance = options.minimumClearance!;
+  const obstacles = options.asteroids.filter((rock) => rock.routeBlocking);
+  if (!pointClear(options.target, obstacles, clearance)) return failed;
+  if (pointClear(options.start, obstacles, clearance)) return failed;
+  const candidates = departureCandidates(options, obstacles, clearance);
+  for (const start of candidates.slice(0, 3)) {
+    const continuation = planGeometricPointRoute({
+      ...options,
+      start,
+      clearance,
+      predictionSeconds: 0,
+    });
+    if (continuation.route.length >= 2)
+      return { route: [options.start, ...continuation.route], compromised: true };
+  }
+  return failed;
+}
+
+function departureCandidates(
+  options: PointRoutePlanningOptions,
+  obstacles: readonly RouteObstacle[],
+  clearance: number
+): WorldPoint[] {
+  const points: WorldPoint[] = [];
+  const heading = Math.atan2(
+    options.target.y - options.start.y,
+    options.target.x - options.start.x
+  );
+  for (const length of [48, 96, 192]) {
+    for (let index = 0; index < 16; index += 1) {
+      const angle = heading + (index * Math.PI) / 8;
+      const point = {
+        x: options.start.x + Math.cos(angle) * length,
+        y: options.start.y + Math.sin(angle) * length,
+      };
+      if (point.x < 0 || point.y < 0 || point.x > options.width || point.y > options.height)
+        continue;
+      if (!pointClear(point, obstacles, clearance)) continue;
+      if (routeSegmentClear(options.start, point, obstacles, clearance)) points.push(point);
+    }
+    if (points.length >= 3) break;
+  }
+  return points.sort((a, b) => distance(a, options.target) - distance(b, options.target));
 }
 
 function presentGeometryRoute(

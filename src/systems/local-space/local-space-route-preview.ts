@@ -182,18 +182,18 @@ function chooseFaster(
   return first;
 }
 
-function preferCheckedRoute(first: CheckedRoute, second: CheckedRoute, target: WorldPoint): boolean {
+function preferCheckedRoute(
+  first: CheckedRoute,
+  second: CheckedRoute,
+  target: WorldPoint
+): boolean {
   const a = first.trace;
   const b = second.trace;
   if (!b) return false;
   if (!a) return true;
   if (verified(a) || verified(b)) return routeSeconds(b) < routeSeconds(a);
   if (Boolean(a.contactId) !== Boolean(b.contactId)) return !b.contactId;
-  if (a.contactId && b.contactId) {
-    const safeA = a.samples.at(-1)?.seconds ?? 0;
-    const safeB = b.samples.at(-1)?.seconds ?? 0;
-    if (Math.abs(safeA - safeB) > 0.5) return safeB > safeA;
-  }
+  if (a.contactId && b.contactId) return false;
   return partialDistance(b, target) < partialDistance(a, target);
 }
 
@@ -253,7 +253,7 @@ export function planMiningApproachWithPreview(options: RoutePlanningOptions): Pr
   const checked = traceMiningApproach(options, alternative);
   if (verified(checked))
     return withFlightPreview({ route: alternative, compromised: false }, checked);
-  return { ...plan, compromised: true };
+  return preview.contactId ? { ...plan, compromised: true } : plan;
 }
 
 /** Shared short-horizon forecast; the same follower runs on a detached live pose. */

@@ -17,10 +17,7 @@ import {
   type ShipFlightBounds,
   type ShipFlightPerformance,
 } from '../../core/ship-flight-physics';
-import {
-  ensurePhysicalShipVelocity,
-  syncShipManeuvering,
-} from '../../core/physical-ship-state';
+import { ensurePhysicalShipVelocity, syncShipManeuvering } from '../../core/physical-ship-state';
 import {
   completeTrafficEscape,
   endTrafficLeg,
