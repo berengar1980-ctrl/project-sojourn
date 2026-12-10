@@ -2,7 +2,6 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { performance } = require('node:perf_hooks');
 const { loadStandaloneTypeScriptModule } = require('../tests/ts-module-loader.cjs');
 const root = path.resolve(__dirname, '..');
 const { moveFieldShip, withFieldSimulationLod } = loadStandaloneTypeScriptModule(
