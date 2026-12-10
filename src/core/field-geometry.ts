@@ -348,6 +348,25 @@ export function routeShouldStrafe(
   return lateral < forward * 0.85;
 }
 
+/** Estimate time to a point on a leg using signed current velocity and acceleration.
+ * Negative entry speed accounts for momentum in the opposite direction.
+ */
+export function routeLegTravelSeconds(
+  length: number,
+  initialSpeed: number,
+  cruiseSpeed: number,
+  acceleration: number
+): number {
+  if (length <= 0) return 0;
+  const cap = Math.max(1, cruiseSpeed);
+  const a = Math.max(0.01, acceleration);
+  const initial = Math.max(-cap, Math.min(cap, initialSpeed));
+  const rampSeconds = (cap - initial) / a;
+  const rampDistance = ((initial + cap) / 2) * rampSeconds;
+  if (length <= rampDistance) return (Math.sqrt(initial ** 2 + 2 * a * length) - initial) / a;
+  return rampSeconds + (length - rampDistance) / cap;
+}
+
 /** Serializable inputs to route planning; no new flight state or integrator. */
 export interface RouteEntryMotion {
   readonly velocity: WorldPoint;

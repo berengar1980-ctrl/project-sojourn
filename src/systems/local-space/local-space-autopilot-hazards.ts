@@ -249,7 +249,9 @@ export class LocalSpaceAutopilotHazards {
       waypoint,
       [...this.instance.asteroids, ...this.additionalObstacles()],
       clearance,
-      this.speed
+      this.speed,
+      null,
+      this.performance?.accelerationMetersPerSecond2 ?? 30
     );
     if (!hazard || this.checked.has(hazard.asteroid.id)) return { route, index };
     this.checked.add(hazard.asteroid.id);

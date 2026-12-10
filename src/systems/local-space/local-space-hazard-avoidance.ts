@@ -1,6 +1,7 @@
 import type { LocalAsteroid, LocalShipState } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
+import { routeLegTravelSeconds } from '../../core/field-geometry';
 
 export interface PredictedAsteroidHazard {
   readonly asteroid: LocalAsteroid;
@@ -15,7 +16,8 @@ export function findRouteAsteroidHazard(
   asteroids: readonly LocalAsteroid[],
   clearance: number,
   cruiseSpeed: number,
-  excludedId: string | null = null
+  excludedId: string | null = null,
+  acceleration?: number
 ): PredictedAsteroidHazard | null {
   const dx = waypoint.x - ship.position.x;
   const dy = waypoint.y - ship.position.y;
@@ -25,6 +27,11 @@ export function findRouteAsteroidHazard(
   let bestGap = Infinity;
   const segmentLength = Math.sqrt(length2);
   const speed = Math.max(18, cruiseSpeed);
+  const initialSpeed = ((ship.velocity?.x ?? 0) * dx + (ship.velocity?.y ?? 0) * dy) / segmentLength;
+  const travelSeconds = (projection: number) =>
+    acceleration === undefined
+      ? (segmentLength * projection) / speed
+      : routeLegTravelSeconds(segmentLength * projection, initialSpeed, speed, acceleration);
   for (const asteroid of asteroids) {
     if (!asteroid.routeBlocking || asteroid.id === excludedId) continue;
     // Two predictive iterations track a rock crossing the line while our ship approaches.
@@ -37,7 +44,7 @@ export function findRouteAsteroidHazard(
           length2
       )
     );
-    let seconds = Math.min(4.5, (segmentLength * projection) / speed);
+    let seconds = Math.min(4.5, travelSeconds(projection));
     let predicted: WorldPoint = {
       x: asteroid.position.x + asteroid.physics.velocity.x * seconds,
       y: asteroid.position.y + asteroid.physics.velocity.y * seconds,
@@ -49,7 +56,8 @@ export function findRouteAsteroidHazard(
         ((predicted.x - ship.position.x) * dx + (predicted.y - ship.position.y) * dy) / length2
       )
     );
-    seconds = Math.min(4.5, (segmentLength * projection) / speed);
+    seconds = travelSeconds(projection);
+    if (seconds > 4.5) continue;
     predicted = {
       x: asteroid.position.x + asteroid.physics.velocity.x * seconds,
       y: asteroid.position.y + asteroid.physics.velocity.y * seconds,
@@ -63,7 +71,7 @@ export function findRouteAsteroidHazard(
       localAsteroidContactRadius(asteroid) -
       clearance;
     // The current overlap is handled by collision physics; do not teleport out of it.
-    if (gap > 12 || projection < 0.025 || seconds > 4.5) continue;
+    if (gap > 12 || projection < 0.025) continue;
     if (gap < bestGap) {
       bestGap = gap;
       best = { asteroid, predictedPosition: predicted, timeToCrossing: seconds };

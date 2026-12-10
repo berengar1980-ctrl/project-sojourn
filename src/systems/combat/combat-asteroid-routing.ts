@@ -187,6 +187,8 @@ export function combatLateralWaypoint(
 }
 
 function stalledRouteMotion(ship: MutableCombatant) {
+  if (isUncrewedDrone(ship.setup.id, ship.setup.shipId)) return {};
+  if (!Number.isFinite(ship.headingRadians)) return {};
   if (
     ship.tactic === 'flee' ||
     ship.ramApproach ||

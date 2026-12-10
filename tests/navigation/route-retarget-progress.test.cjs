@@ -7,9 +7,9 @@ const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { planPointRoute } = load('src/systems/local-space/local-space-navigation.ts');
 const { advanceAutopilotRoute } = load('src/systems/local-space/local-space-autopilot.ts');
-const { routeEntrySpeedLimit, routeMotionInputs, routeRecoverySpeedFactor } = load(
-  'src/core/field-geometry.ts'
-);
+const geometry = load('src/core/field-geometry.ts');
+const { routeEntrySpeedLimit, routeMotionInputs, routeRecoverySpeedFactor } = geometry;
+const { routeLegTravelSeconds } = geometry;
 const { tacticalRouteRecoverySpeed, tacticalLateralSpeed } = load(
   'src/systems/combat/combat-route-steering.ts'
 );
@@ -84,6 +84,10 @@ for (const [speed, acceleration, turnRate] of [
   }
   assert(completed, 'reversed course must eventually reach the destination');
 }
+
+assert.equal(routeLegTravelSeconds(100, 50, 50, 25), 2);
+assert(routeLegTravelSeconds(100, 0, 50, 25) > 2);
+assert(routeLegTravelSeconds(100, -50, 50, 25) > routeLegTravelSeconds(100, 0, 50, 25));
 
 const rock = {
   id: 'blocked-braking-lead',
