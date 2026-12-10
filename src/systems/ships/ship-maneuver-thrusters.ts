@@ -107,7 +107,7 @@ export class ThrusterPresentation {
   private readonly angular = new ThrustChannel();
   private readonly lateral = new ThrustChannel();
   private readonly longitudinal = new ThrustChannel();
-  private source?: ShipHardpoints;
+  private source: ShipHardpoints | undefined;
   private lastTime = -Infinity;
 
   update(source: ShipHardpoints, demand: ManeuverDemand, now: number): ManeuverDemand {
