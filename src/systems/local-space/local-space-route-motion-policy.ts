@@ -1,5 +1,9 @@
 import type { WorldPoint } from '../../core/world-types';
-import type { RouteSpeedProfile } from '../../core/field-geometry';
+import {
+  distance,
+  routeEntrySpeedLimit,
+  type RouteSpeedProfile,
+} from '../../core/field-geometry';
 import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-flight-physics';
 
 export interface RouteMotionOptions {
@@ -54,4 +58,42 @@ export function routeTranslation(
   const magnitude = Math.hypot(dx, dy);
   const translation = magnitude > 0 ? { x: dx / magnitude, y: dy / magnitude } : { x: 0, y: 0 };
   return { translation };
+}
+
+/** A small sampled curve and a long straight leg need different capture distances. */
+export function routeCornerCapture(
+  route: readonly WorldPoint[],
+  index: number,
+  normalCapture: number
+): number {
+  const corner = route[index]!;
+  const previous = route[index - 1];
+  const next = route[index + 1];
+  if (!previous || !next) return normalCapture;
+  const length = Math.min(distance(previous, corner), distance(corner, next));
+  return Math.min(normalCapture, 12, Math.max(4, length * 0.25));
+}
+
+export function routeEntryLimitedSpeed(
+  ship: { position: WorldPoint; velocity: WorldPoint; headingRadians: number },
+  waypoint: WorldPoint,
+  index: number,
+  speed: number,
+  profile: RouteSpeedProfile,
+  options: RouteMotionOptions,
+  escape: boolean
+): number {
+  if (escape || index > 1 || options.performance?.omnidirectional || !profile.brakeAtEnd)
+    return speed;
+  return routeEntrySpeedLimit(
+    ship.position,
+    waypoint,
+    {
+      velocity: ship.velocity,
+      headingRadians: ship.headingRadians,
+      acceleration: profile.acceleration,
+      turnRate: profile.turnRate,
+    },
+    speed
+  );
 }
