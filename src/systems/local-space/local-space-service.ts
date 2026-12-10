@@ -12,6 +12,9 @@ import type {
 import type { WorldPoint } from '../../core/world-types';
 import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/physical-ship-state';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
+import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
+import { fieldTrafficObstacles } from '../navigation/field-traffic-obstacles';
+import { solidFieldRockObstacles } from './local-asteroid-footprint';
 import {
   createShieldWorldGeometry,
   type ShieldWorldGeometry,
@@ -69,7 +72,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
   private approachIndex = 0;
   private navigationTarget: WorldPoint | null = null;
   private navigationRoute: readonly WorldPoint[] = [];
-  private navigationIndex = 0;
+  private readonly inertialNavigation = new InertialNavigationRuntime();
   private miningAccumulator = 0;
   private miningHoldOffset: WorldPoint | null = null;
   private stationKeepingPosition: WorldPoint;
@@ -173,12 +176,15 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.finishManualNavigation();
     return this.getSnapshot();
   }
-  startNavigation(target: WorldPoint, route: readonly WorldPoint[]): LocalSpaceSnapshot {
-    if (this.miningEvents.pending || route.length < 2) return this.getSnapshot();
+  startNavigation(target: WorldPoint, _route: readonly WorldPoint[]): LocalSpaceSnapshot {
+    if (this.miningEvents.pending) return this.getSnapshot();
     if (this.miningPhase !== 'idle') this.finishMining();
-    this.navigationTarget = { ...target };
-    this.navigationRoute = route;
-    this.navigationIndex = 1;
+    this.navigationTarget = {
+      x: Math.max(0, Math.min(this.instance.width, target.x)),
+      y: Math.max(0, Math.min(this.instance.height, target.y)),
+    };
+    this.navigationRoute = [];
+    this.inertialNavigation.reset();
     this.hazards.reset();
     resetAutopilotMotion(this.instance.ship);
     resetIdleStationKeeping(this.idleStationKeeping, this.instance.ship);
@@ -256,7 +262,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.stationKeepingPosition = { ...this.instance.ship.position };
     this.navigationTarget = null;
     this.navigationRoute = [];
-    this.navigationIndex = 0;
+    this.inertialNavigation.reset();
     this.approachRoute = [];
     this.approachIndex = 0;
     this.miningPhase = 'idle';
@@ -337,7 +343,10 @@ class LocalSpaceRuntime implements LocalSpaceService {
       this.shield,
       this.options.nominalLengthMeters,
       this.options.onAdditionalObstacleContact,
-      () => this.hazards.noteSolidContact()
+      () => {
+        this.hazards.noteSolidContact();
+        this.inertialNavigation.reset();
+      }
     );
     this.miningResources.advanceChunks(this.instance.ship, clamped);
     return this.getSnapshot();
@@ -380,34 +389,42 @@ class LocalSpaceRuntime implements LocalSpaceService {
     resetIdleStationKeeping(this.idleStationKeeping, this.instance.ship);
   }
   private updateManualNavigation(deltaSeconds: number): void {
-    const reviewed = this.hazards.review(
-      deltaSeconds,
-      this.navigationRoute,
-      this.navigationIndex,
-      undefined,
-      this.navigationTarget ?? undefined
+    const target = this.navigationTarget;
+    if (!target) return;
+    const ship = this.instance.ship;
+    if (
+      Math.hypot(ship.position.x - target.x, ship.position.y - target.y) <= 0.5 &&
+      Math.hypot(ship.velocity.x, ship.velocity.y) <= 0.1
+    ) {
+      this.finishManualNavigation();
+      return;
+    }
+    this.navigationRoute = this.inertialNavigation.advance(
+      {
+        ship,
+        target,
+        performance: this.options.flightPerformance ?? {
+          combatSpeed: this.approachSpeed,
+          accelerationMetersPerSecond2: 30,
+          turnRateRadiansPerSecond: 1.15 * this.turnRateMultiplier,
+        },
+        obstacles: [
+          ...solidFieldRockObstacles([
+            ...this.instance.asteroids,
+            ...(this.options.additionalObstacles?.() ?? []),
+          ]),
+          ...(this.options.getTrafficObstacles?.() ?? fieldTrafficObstacles(this.instance, 'player')),
+        ],
+        clearance: Math.max(this.shield.radiusX, this.shield.radiusY),
+        bounds: shipFlightBounds(this.instance.width, this.instance.height),
+      },
+      deltaSeconds
     );
-    this.navigationRoute = reviewed.route;
-    this.navigationIndex = reviewed.index;
-    const result = this.hazards.advanceRoute(
-      this.instance.ship,
-      this.navigationRoute,
-      this.navigationIndex,
-      this.approachSpeed,
-      deltaSeconds,
-      true,
-      true,
-      this.turnRateMultiplier,
-      undefined,
-      this.options.flightPerformance
-    );
-    this.navigationIndex = result.nextIndex;
-    if (result.completed) this.finishManualNavigation();
   }
   private finishManualNavigation(): void {
     this.navigationTarget = null;
     this.navigationRoute = [];
-    this.navigationIndex = 0;
+    this.inertialNavigation.reset();
     resetAutopilotMotion(this.instance.ship);
     this.stationKeepingPosition = { ...this.instance.ship.position };
     resetIdleStationKeeping(this.idleStationKeeping, this.instance.ship);

@@ -3075,3 +3075,10 @@ Timed maneuver sequences and combined translation/rotation are simulated
 without a reference path. Command elapsed time is supplied by the caller;
 the planner still owns no runtime or persisted state. Live integration
 and full CI acceptance remain pending.
+
+Manual point orders in the local asteroid field now execute timed inertial
+commands, and their displayed route is the remaining short-term forecast.
+The command clock is transient and resets on order replacement, contact or
+combat handoff. No new save schema or checkpoint owner; work approaches,
+salvage point orders, NPCs and combat retain their previous controllers.
+Full regression, arrival and visual acceptance remain pending.

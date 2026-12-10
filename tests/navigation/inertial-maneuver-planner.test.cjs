@@ -35,7 +35,7 @@ assert(clear.safe);
 assert.equal(JSON.stringify(ship), initial, 'planning never mutates the live pose');
 assert(clear.trajectory.at(-1).x > 100);
 const live = structuredClone(ship);
-advanceManeuverSequence(live, clear.maneuver, performance, 0, 0.1);
+advanceManeuverSequence(live, clear.maneuver, performance, 0, 0.05);
 assert.deepEqual(live.position, clear.trajectory[1], 'forecast uses the live integrator');
 assert(live.position.x > 0, 'existing momentum survives the command');
 
@@ -85,3 +85,19 @@ advanceManeuverSequence(
 assert(diagonal.headingRadians > 0);
 assert(diagonal.velocity.x > 0);
 console.log('PASS timed sequences and independent translation and rotation');
+
+const { InertialNavigationRuntime } = loadStandaloneTypeScriptModule(
+  path.resolve(__dirname, '../..'),
+  'src/systems/navigation/inertial-navigation-runtime.ts'
+);
+const runtime = new InertialNavigationRuntime();
+const movingShip = structuredClone(ship);
+const runtimeInput = { ...input, ship: movingShip };
+const preview = runtime.advance(runtimeInput, 0.05);
+assert.deepEqual(preview[0], movingShip.position);
+assert(preview.length > 2);
+const before = { ...movingShip.position };
+runtime.advance(runtimeInput, 0.05);
+assert(movingShip.position.x > before.x);
+runtime.reset();
+console.log('PASS live command clock and presentation-only forecast');

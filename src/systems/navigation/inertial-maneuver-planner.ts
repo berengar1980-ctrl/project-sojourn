@@ -54,7 +54,7 @@ export interface ManeuverPlan {
   readonly durationSeconds: number;
 }
 
-const STEP = 0.1;
+const STEP = 0.05;
 
 function range(a: WorldPoint, b: WorldPoint): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -68,7 +68,11 @@ export function advanceFlightManeuver(
   seconds: number,
   bounds?: ShipFlightBounds
 ): void {
-  if (maneuver.kind !== 'drive' && maneuver.kind !== 'turn' && maneuver.kind !== 'turn-translate') {
+  if (
+    maneuver.kind !== 'drive' &&
+    maneuver.kind !== 'turn' &&
+    maneuver.kind !== 'turn-translate'
+  ) {
     ship.angularThrust = 0;
     ship.turnRateRadiansPerSecond = 0;
   }
@@ -131,7 +135,8 @@ export function advanceManeuverSequence(
     return;
   }
   const firstSeconds = Math.max(0, Math.min(seconds, maneuver.switchSeconds - elapsed));
-  if (firstSeconds > 0) advanceFlightManeuver(ship, maneuver.first, performance, firstSeconds, bounds);
+  if (firstSeconds > 0)
+    advanceFlightManeuver(ship, maneuver.first, performance, firstSeconds, bounds);
   if (seconds > firstSeconds)
     advanceFlightManeuver(ship, maneuver.second, performance, seconds - firstSeconds, bounds);
 }
@@ -154,6 +159,12 @@ function candidates(input: ManeuverPlanningInput, previous?: FlightManeuver): Fl
     Math.sqrt(2 * performance.accelerationMetersPerSecond2 * distance)
   );
   const commands: FlightManeuver[] = [{ kind: 'brake' }, { kind: 'coast' }];
+  if (distance < 30) {
+    const direction = { x: Math.cos(bearing), y: Math.sin(bearing) };
+    for (const fraction of [0.1, 0.25, 0.5]) {
+      commands.push({ kind: 'translate', direction, speed: Math.min(speed, distance * fraction) });
+    }
+  }
   if (previous) commands.push(previous);
   for (const offset of [0, -0.35, 0.35, -0.75, 0.75, -1.2, 1.2, -1.57, 1.57]) {
     commands.push({ kind: 'drive', heading: bearing + offset, speed });
@@ -267,7 +278,7 @@ function forecast(
     remaining -
     overshoot * 2 -
     effort * 0.5 +
-    (maneuver === previous ? 3 : 0);
+    (maneuver === previous ? Math.min(3, remaining * 0.05) : 0);
   return { maneuver, trajectory, safe: true, score, durationSeconds: horizon };
 }
 

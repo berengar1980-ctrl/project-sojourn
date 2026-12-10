@@ -10,7 +10,6 @@ import type { WorldPoint } from '../core/world-types';
 import { playerAtLocalExit } from '../ui/map/local-space-exit-gate';
 import {
   planMiningApproachRouteAsync,
-  planPointRouteAsync,
   type LocalSpaceService,
 } from '../systems/local-space';
 
@@ -46,13 +45,7 @@ async function calculateScanRoute(service: LocalSpaceService): Promise<readonly 
   return options ? planMiningApproachRouteAsync(options) : [];
 }
 
-async function calculatePointRoute(service: LocalSpaceService, target: WorldPoint) {
-  return planPointRouteAsync(service.getPointRouteOptions(target));
-}
-
 export function createLocalPanelActions(context: LocalActionContext): LocalPanelActions {
-  let navigationRequest = 0;
-
   return {
     onSelectAsteroid(id) {
       context.getSpace()?.selectAsteroid(id);
@@ -61,20 +54,9 @@ export function createLocalPanelActions(context: LocalActionContext): LocalPanel
     async onNavigate(target) {
       const activeSpace = context.getSpace();
       if (!activeSpace) return false;
-      navigationRequest += 1;
-      const request = navigationRequest;
-      const plan = await calculatePointRoute(activeSpace, target);
-      if (
-        context.getSpace() !== activeSpace ||
-        request !== navigationRequest ||
-        plan.route.length < 2
-      ) {
-        return false;
-      }
-
-      activeSpace.startNavigation(plan.route[plan.route.length - 1]!, plan.route);
+      const snapshot = activeSpace.startNavigation(target, []);
       context.refresh();
-      return plan.compromised ? 'risk' : 'safe';
+      return snapshot.navigationTarget ? 'safe' : false;
     },
     onMiningResourceSelection(resourceIds) {
       context.getSpace()?.setMiningResourceSelection(resourceIds);
