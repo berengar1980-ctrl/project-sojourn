@@ -150,6 +150,16 @@ function headingForRoute(
 }
 
 /** Ordinary tactical routes retain their proven capture/attack behavior. */
+export function combatDetourProfile(ship: MutableCombatant): RouteSpeedProfile {
+  return {
+    cruiseSpeed: Math.max(65, ship.setup.combatSpeed ?? 120),
+    acceleration: Math.max(12, ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION),
+    turnRate: Math.max(0.25, ship.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE),
+    brakeAtEnd: false,
+    minimumCornerSpeed: 8,
+  };
+}
+
 /** Recognize the same committed offset for capture and tactical thrust selection. */
 export function combatLateralWaypoint(
   ship: MutableCombatant
@@ -158,12 +168,7 @@ export function combatLateralWaypoint(
   if (!remaining || remaining.length < 2 || ship.ramApproach || ship.flightPass) return undefined;
   if (ship.tactic === 'flee' || isUncrewedDrone(ship.setup.id, ship.setup.shipId)) return undefined;
   const route = [ship.asteroidRouteOrigin ?? ship.position, ...remaining];
-  const profile = {
-    cruiseSpeed: Math.max(65, ship.setup.combatSpeed ?? 120),
-    acceleration: Math.max(12, ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION),
-    turnRate: Math.max(0.25, ship.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE),
-    brakeAtEnd: false,
-  };
+  const profile = combatDetourProfile(ship);
   if (!routeShouldStrafe(ship, route, 1, profile)) return undefined;
   return { waypoint: remaining[0]!, profile };
 }
