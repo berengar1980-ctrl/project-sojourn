@@ -108,6 +108,13 @@ function boundedTacticalGoal(target: CombatPoint, bounds: ShipFlightBounds): Com
   };
 }
 
+/** Sample the active detour rather than the enemy's moving destination. */
+function monitoredCombatLeg(ship: MutableCombatant, blocked: boolean): CombatPoint | undefined {
+  if (blocked || ship.ramApproach || ship.flightPass || ship.tactic === 'flee') return undefined;
+  if (isUncrewedDrone(ship.setup.id, ship.setup.shipId)) return undefined;
+  return (ship.asteroidRoute?.length ?? 0) > 1 ? ship.asteroidRoute![0] : undefined;
+}
+
 function recoverCombatRoute(
   ship: MutableCombatant,
   goal: CombatPoint,
@@ -117,9 +124,15 @@ function recoverCombatRoute(
   dt: number,
   blocked: boolean
 ): CombatPoint | undefined {
-  beginTrafficLeg(ship, goal, ship.setup.id);
+  const leg = monitoredCombatLeg(ship, blocked);
+  beginTrafficLeg(ship, leg ?? goal, ship.setup.id);
   // A committed ram already has a failed-charge retry; do not replace its target.
-  if (ship.ramApproach || (!blocked && !needsTrafficEscape(ship))) return undefined;
+  if (ship.ramApproach) return undefined;
+  if (leg && !ship.trafficProgress?.escape && (ship.trafficProgress?.waiting ?? 0) < 4) {
+    noteTrafficProgress(ship, dt, false);
+    return undefined;
+  }
+  if (!blocked && !needsTrafficEscape(ship)) return undefined;
   noteTrafficProgress(ship, dt, blocked);
   const escape = trafficEscapeWaypoint(ship, obstacles, clearance, bounds, 18);
   if (!escape) return undefined;
