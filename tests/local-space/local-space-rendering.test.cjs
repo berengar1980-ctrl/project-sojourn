@@ -248,7 +248,12 @@ assert(
   maneuverSelection.includes('demand.angularThrust'),
   'RCS turn selection must follow commanded angular thrust'
 );
-assert(maneuverSelection.includes('turnPulse'), 'rotational RCS must fire in bursts');
+assert(
+  !maneuverSelection.includes('turnPulse') &&
+    maneuverSelection.includes('const turn = demand.angularThrust;') &&
+    fieldThrust.includes('ThrusterPresentation'),
+  'rotational RCS must use continuous shared presentation instead of clock-driven pulses'
+);
 assert(
   stationKeeping.includes('scheduleIdleTranslation(') &&
     stationKeeping.includes('advanceIdleTranslation(') &&
