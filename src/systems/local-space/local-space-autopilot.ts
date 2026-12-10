@@ -436,8 +436,9 @@ function advanceForwardRoute(
   }
   ship.lateralThrust = 0;
 
+  const terminal = brakeAtFinalWaypoint && finalWaypoint;
   const desiredSpeed =
-    brakeAtFinalWaypoint && finalWaypoint
+    terminal
       ? terminalApproachSpeed(
           cruiseSpeed,
           remainingDistance,
@@ -450,8 +451,7 @@ function advanceForwardRoute(
   const dy = waypoint.y - ship.position.y;
   const magnitude = Math.hypot(dx, dy);
   const translation = magnitude > 0 ? { x: dx / magnitude, y: dy / magnitude } : { x: 0, y: 0 };
-  const rcsTranslation =
-    brakeAtFinalWaypoint && finalWaypoint && Math.abs(initialHeadingError) > 0.35;
+  const rcsTranslation = terminal && Math.abs(initialHeadingError) > 0.35;
   applySteeredShipThrust(ship, {
     headingError: initialHeadingError,
     referenceSpeed: performance?.combatSpeed ?? cruiseSpeed,
@@ -459,7 +459,7 @@ function advanceForwardRoute(
     ...(omni || (constrained && Math.abs(initialHeadingError) < 0.12)
       ? { translationMultiplier: 1 }
       : {}),
-    ...routeCommandContext(brakeAtFinalWaypoint && finalWaypoint, performance, bounds),
+    ...routeCommandContext(terminal, performance, bounds),
     targetSpeed: desiredSpeed,
     deltaSeconds,
   });
