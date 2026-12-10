@@ -158,7 +158,8 @@ function stalledRouteMotion(ship: MutableCombatant) {
   return routeMotionInputs(
     ship,
     ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION,
-    ship.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE
+    ship.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE,
+    Math.max(65, ship.setup.combatSpeed ?? 120)
   );
 }
 
