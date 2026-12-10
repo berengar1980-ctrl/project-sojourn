@@ -15,7 +15,7 @@ import { workPointFromDirection, workSurfaceDistance } from './local-space-work-
 import {
   distance,
   routeGoalMoved,
-  routePredictionSeconds,
+  routeMotionInputs,
   routeRecoverySpeedFactor,
 } from '../../core/field-geometry';
 import { endTrafficLeg } from '../navigation/field-traffic-priority';
@@ -71,7 +71,9 @@ export class LocalSpaceAutopilotHazards {
             }),
         clearance: Math.max(this.shield.radiusX, this.shield.radiusY),
       },
-      performance,
+      this.fallback && performance
+        ? { ...performance, maneuver: { ...performance.maneuver, boostActive: false } }
+        : performance,
       bounds ?? shipFlightBounds(this.instance.width, this.instance.height)
     );
   }
@@ -162,18 +164,11 @@ export class LocalSpaceAutopilotHazards {
   }
 
   private motionOptions() {
-    const ship = this.instance.ship;
-    const acceleration = this.performance?.accelerationMetersPerSecond2 ?? 30;
     return {
-      entryMotion: {
-        velocity: { ...ship.velocity },
-        headingRadians: ship.headingRadians,
-        acceleration,
-        turnRate: this.performance?.turnRateRadiansPerSecond ?? 1.15,
-      },
-      predictionSeconds: routePredictionSeconds(
-        Math.hypot(ship.velocity.x, ship.velocity.y),
-        acceleration
+      ...routeMotionInputs(
+        this.instance.ship,
+        this.performance?.accelerationMetersPerSecond2 ?? 30,
+        this.performance?.turnRateRadiansPerSecond ?? 1.15
       ),
       minimumClearance: Math.max(this.shield.radiusX, this.shield.radiusY),
     };
