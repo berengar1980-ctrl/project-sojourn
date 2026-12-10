@@ -3034,3 +3034,12 @@ is favorable; ordinary curves remain preferred when safe. Combat consumes
 the shared detour envelope without replacing its weapon-specific posture,
 ram or evasive intents. No feature ID or persistence schema changes.
 CI and integrated replay/collision acceptance remain pending.
+
+## Review-Log (2026-12-10): Inertial-route regression containment
+
+CI 48489803517 reported eight failures (448 passing). The broad combat
+routing and planner geometry changes were withdrawn to preserve validated
+tactics; direct and omni paths retain the previous command policy. The
+multi-leg civilian braking and selective lateral offset remain, with the
+existing physical integrator. Full tactical integration, alternate route
+search and repeat CI acceptance remain open. No test baselines changed.
