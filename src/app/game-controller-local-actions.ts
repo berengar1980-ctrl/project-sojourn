@@ -7,6 +7,7 @@ import {
 import { controllerLocalModel, createStarMapReturnAction } from './game-controller-models';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import type { WorldPoint } from '../core/world-types';
+import { distance } from '../core/field-geometry';
 import { playerAtLocalExit } from '../ui/map/local-space-exit-gate';
 import {
   planMiningApproachRouteAsync,
@@ -47,7 +48,12 @@ async function calculateScanRoute(service: LocalSpaceService): Promise<readonly 
 }
 
 async function calculatePointRoute(service: LocalSpaceService, target: WorldPoint) {
-  return planPointRouteAsync(service.getPointRouteOptions(target));
+  const initial = service.getPointRouteOptions(target);
+  const plan = await planPointRouteAsync(initial);
+  const current = service.getPointRouteOptions(target);
+  // One bounded refresh if the ship moved while the worker was planning.
+  if (distance(initial.start, current.start) > 16) return planPointRouteAsync(current);
+  return plan;
 }
 
 export function createLocalPanelActions(context: LocalActionContext): LocalPanelActions {
