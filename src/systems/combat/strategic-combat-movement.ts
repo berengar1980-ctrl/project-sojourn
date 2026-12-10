@@ -326,7 +326,6 @@ export function moveCombatant(
     deliberateRam,
   });
   const headingDirection = posture.heading;
-  // RCS corrects the escape velocity before the hull completes its turn.
   const headingError = flightAngleDelta(
     combatant.headingRadians,
     Math.atan2(direction.y, direction.x)
