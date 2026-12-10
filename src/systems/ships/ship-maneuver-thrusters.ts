@@ -39,22 +39,10 @@ export function longitudinalManeuverDemand(speed: number): number {
   return Math.max(-1, Math.min(0, speed / REVERSE_REFERENCE_SPEED));
 }
 
-/** A turn owns the lateral jets, including the coast between its pulses. */
+/** A turn owns the lateral jets, including unpowered angular coast. */
 export function hasRotationDemand(demand: ManeuverDemand): boolean {
   if (demand.rcsOnly) return Math.abs(demand.angularThrust) > 0.005;
   return Math.abs(demand.angularThrust) > 0.02 || Math.abs(demand.turnRateRadiansPerSecond) > 0.01;
-}
-
-/** Rotation uses short, synchronized diagonal pulses; translation is sustained. */
-function turnPulse(demand: ManeuverDemand, timeSeconds: number): number {
-  const turn = demand.angularThrust;
-  if (demand.rcsOnly) return turn; // Idle already supplies real short impulses.
-  const intensity = Math.abs(turn);
-  if (intensity <= 0.02) return 0;
-  const frequency = intensity < 0.32 ? 1 : 1.6;
-  const cycle = timeSeconds * frequency;
-  const duty = intensity < 0.32 ? 0.12 : 0.24;
-  return cycle - Math.floor(cycle) < duty ? turn : 0;
 }
 
 function demandForThruster(
@@ -70,8 +58,7 @@ function demandForThruster(
     return Math.max(0, Math.min(1, longitudinal * Math.sign(thruster.forceX)));
   }
 
-  // Turning takes precedence over lateral velocity corrections. Never switch
-  // to a same-side translation pair in the off phase of a rotational pulse.
+  // Turning takes precedence over lateral velocity corrections; use the diagonal pair.
   const command = hasRotationDemand(demand)
     ? turn * torqueSign(thruster, source)
     : demand.lateralThrust * Math.sign(thruster.forceY);
@@ -81,13 +68,81 @@ function demandForThruster(
 export function activeManeuverThrusterBursts(
   source: ShipHardpoints,
   demand: ManeuverDemand,
-  timeSeconds: number
+  _timeSeconds: number
 ): readonly ManeuverThrusterBurst[] {
-  const turn = turnPulse(demand, timeSeconds);
+  const turn = demand.angularThrust;
   const threshold = demand.rcsOnly ? 0.005 : hasRotationDemand(demand) ? 0.02 : 0.08;
   return source.maneuverThrusters.flatMap((thruster) => {
     const intensity = demandForThruster(thruster, source, demand, turn);
     if (intensity <= threshold) return [];
     return [{ id: thruster.id, intensity }];
   });
+}
+
+/** Bridge brief telemetry gaps for presentation only, never for physical thrust. */
+const THRUST_RELEASE_SECONDS = 0.25;
+
+class ThrustChannel {
+  private value = 0;
+  private until = -Infinity;
+
+  update(value: number, threshold: number, now: number): number {
+    if (Math.abs(value) > threshold) {
+      this.value = value;
+      this.until = now + THRUST_RELEASE_SECONDS;
+      return value;
+    }
+    if (value !== 0 && Math.sign(value) !== Math.sign(this.value)) this.reset();
+    return now < this.until ? this.value : value;
+  }
+
+  reset(): void {
+    this.value = 0;
+    this.until = -Infinity;
+  }
+}
+
+/** One signed, per-ship presentation envelope shared by visuals and cockpit audio. */
+export class ThrusterPresentation {
+  private readonly angular = new ThrustChannel();
+  private readonly lateral = new ThrustChannel();
+  private readonly longitudinal = new ThrustChannel();
+  private source?: ShipHardpoints;
+  private lastTime = -Infinity;
+
+  update(source: ShipHardpoints, demand: ManeuverDemand, now: number): ManeuverDemand {
+    if (
+      source !== this.source ||
+      now < this.lastTime ||
+      now - this.lastTime > THRUST_RELEASE_SECONDS
+    )
+      this.reset();
+    this.source = source;
+    this.lastTime = now;
+    if (demand.rcsOnly) {
+      this.reset();
+      return demand;
+    }
+
+    // A genuine change from turning to translation must not retain the old diagonal pair.
+    if (!hasRotationDemand(demand) && Math.abs(demand.lateralThrust) > 0.08) this.angular.reset();
+    const angularThrust = this.angular.update(demand.angularThrust, 0.02, now);
+    const turning = hasRotationDemand({ ...demand, angularThrust });
+    if (turning) this.lateral.reset();
+    const lateralThrust = turning
+      ? demand.lateralThrust
+      : this.lateral.update(demand.lateralThrust, 0.08, now);
+    const threshold =
+      demand.longitudinalThrust > 0 && source.engines?.length ? 0.01 : turning ? 0.02 : 0.08;
+    const longitudinalThrust = this.longitudinal.update(demand.longitudinalThrust, threshold, now);
+    return { ...demand, angularThrust, lateralThrust, longitudinalThrust };
+  }
+
+  reset(): void {
+    this.angular.reset();
+    this.lateral.reset();
+    this.longitudinal.reset();
+    this.source = undefined;
+    this.lastTime = -Infinity;
+  }
 }

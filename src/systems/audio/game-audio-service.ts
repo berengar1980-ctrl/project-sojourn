@@ -1,7 +1,7 @@
 import type { ShipHardpoints } from '../../core/ship-types';
 import {
   activeManeuverThrusterBursts,
-  hasRotationDemand,
+  ThrusterPresentation,
   mainEngineThrust,
   type ManeuverDemand,
 } from '../ships/ship-maneuver-thrusters';
@@ -14,8 +14,6 @@ const RCS_BURST_URL = '/audio/spacecraft-rcs-thruster-burst.ogg';
 const DEFAULT_AMBIENCE_VOLUME = 0.22;
 const DEFAULT_RCS_VOLUME = 0.46;
 const AUDIO_SETTINGS_STORAGE_KEY = 'sojourn.audio-settings.v1';
-const RCS_WEAK_INTERVAL_SECONDS = 0.9;
-const RCS_MIN_BURST_SECONDS = 0.16;
 
 export interface GameAudioSettings {
   readonly ambienceVolume: number;
@@ -150,33 +148,6 @@ export function rcsLoopLevel(thrust: number, volume: number): number {
   return clampVolume(volume) * Math.sqrt(active) * 0.25;
 }
 
-/** One audible cabin layer for all jets; do not stack weak, staggered valve pulses. */
-export function createRcsPlaybackGate() {
-  let holdUntil = -Infinity;
-  let nextWeakAt = -Infinity;
-  let heldIntensity = 0;
-  return {
-    update(intensity: number, now: number, sustained = false, microPulse = false): number {
-      if (sustained || microPulse) {
-        heldIntensity = 0;
-        holdUntil = -Infinity;
-        return intensity;
-      }
-      if (intensity >= 0.45 || (intensity >= 0.12 && now >= nextWeakAt)) {
-        heldIntensity = intensity;
-        holdUntil = now + RCS_MIN_BURST_SECONDS;
-        nextWeakAt = now + RCS_WEAK_INTERVAL_SECONDS;
-      }
-      return now < holdUntil ? heldIntensity : 0;
-    },
-    reset(): void {
-      holdUntil = -Infinity;
-      nextWeakAt = -Infinity;
-      heldIntensity = 0;
-    },
-  };
-}
-
 function createThrustLoop(
   url: string,
   initialVolume: number,
@@ -273,7 +244,7 @@ export function createGameAudioService(): GameAudioService {
   ambience.loop = true;
   const engine = createThrustLoop(ENGINE_URL, settings.engineVolume, engineLoopLevel, 0.12, 0.12);
   const rcs = createThrustLoop(RCS_BURST_URL, settings.rcsVolume, rcsLoopLevel, 0.025, 0.055);
-  const rcsGate = createRcsPlaybackGate();
+  const presentation = new ThrusterPresentation();
   let ambienceObjectUrl: string | null = null;
   let unlocked = false;
   let destroyed = false;
@@ -326,31 +297,28 @@ export function createGameAudioService(): GameAudioService {
 
     updatePlayerRcs(hardpoints, state, timeSeconds) {
       playAmbience();
-      engine.setThrust(hardpoints.engines.length ? mainEngineThrust(state) : 0);
-      const demand: ManeuverDemand = {
+      const raw: ManeuverDemand = {
         turnRateRadiansPerSecond: state.turnRateRadiansPerSecond ?? 0,
         angularThrust: state.angularThrust ?? 0,
         lateralThrust: state.lateralThrust ?? 0,
         longitudinalThrust: state.longitudinalThrust ?? 0,
         ...(state.rcsOnly ? { rcsOnly: true } : {}),
       };
+      const demand = presentation.update(hardpoints, raw, timeSeconds);
+      engine.setThrust(hardpoints.engines.length ? mainEngineThrust(demand) : 0);
       const bursts = activeManeuverThrusterBursts(hardpoints, demand, timeSeconds);
-      const intensity = Math.max(0, ...bursts.map((burst) => burst.intensity));
-      const sustained =
-        hasRotationDemand(demand) ||
-        Math.abs(demand.lateralThrust) > 0.08 ||
-        demand.longitudinalThrust < -0.08 ||
-        (!hardpoints.engines.length && demand.longitudinalThrust > 0.08);
-      rcs.setThrust(rcsGate.update(intensity, timeSeconds, sustained, demand.rcsOnly));
+      rcs.setThrust(Math.max(0, ...bursts.map((burst) => burst.intensity)));
     },
 
     setEngineThrust(thrust) {
+      presentation.reset();
+      rcs.setThrust(0);
       engine.setThrust(thrust);
     },
 
     clearPlayerRcs() {
       engine.setThrust(0);
-      rcsGate.reset();
+      presentation.reset();
       rcs.setThrust(0);
       playAmbience();
     },
@@ -362,7 +330,7 @@ export function createGameAudioService(): GameAudioService {
       engine.destroy();
       releaseAudio([ambience], ambienceObjectUrl);
       rcs.destroy();
-      rcsGate.reset();
+      presentation.reset();
     },
   };
 }

@@ -12,7 +12,6 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const {
   engineLoopLevel,
   rcsLoopLevel,
-  createRcsPlaybackGate,
   resolveAudioSettings,
   updateCombatShipAudio,
 } = loadStandaloneTypeScriptModule(root, 'src/systems/audio/game-audio-service.ts');
@@ -64,35 +63,11 @@ assert(audio.includes('audio.loop = true'));
 assert.equal(rcsLoopLevel(0, 0.46), 0);
 assert.equal(rcsLoopLevel(1, 0), 0);
 assert.equal(rcsLoopLevel(1, 1), 0.25);
-const gate = createRcsPlaybackGate();
-let weakOnsets = 0;
-let previous = 0;
-let weakFrames = 0;
-for (let frame = 0; frame < 3600; frame++) {
-  const current = gate.update(0.2, frame / 60);
-  if (current > 0 && previous === 0) weakOnsets++;
-  if (current > 0) weakFrames++;
-  previous = current;
-}
-assert(weakOnsets <= 67 && weakFrames < 750, 'weak corrections must not become continuous audio');
-gate.reset();
-for (let frame = 0; frame < 600; frame++) {
-  assert.equal(gate.update(0.02, frame / 60), 0, 'idle micro-corrections are silent');
-}
-for (let frame = 0; frame < 600; frame++) {
-  assert.equal(gate.update(0.8, 10 + frame / 60), 0.8, 'strong sustained thrust stays audible');
-}
-assert.equal(gate.update(0, 20.2), 0);
-assert.equal(gate.update(0.2, 21, true), 0.2, 'weak translation remains audible');
-assert.equal(gate.update(0, 21.1, true), 0, 'translation audio stops with thrust');
-assert.equal(gate.update(0.04, 22, false, true), 0.04, 'idle impulse is quiet but audible');
-assert.equal(gate.update(0, 22.1, false, true), 0);
-const { activeManeuverThrusterBursts } = loadStandaloneTypeScriptModule(
-  root,
-  'src/systems/ships/ship-maneuver-thrusters.ts'
-);
+const { activeManeuverThrusterBursts, mainEngineThrust, ThrusterPresentation } =
+  loadStandaloneTypeScriptModule(root, 'src/systems/ships/ship-maneuver-thrusters.ts');
 const hardpoints = {
   pivot: { x: 0, y: 0 },
+  engines: [{ id: 'main' }],
   maneuverThrusters: [{ id: 'test', x: 1, y: 0, forceX: 0, forceY: 1 }],
 };
 const idle = {
@@ -101,20 +76,54 @@ const idle = {
   lateralThrust: 0,
   longitudinalThrust: 0,
 };
-let visualStarts = 0;
-let wasActive = false;
+const envelope = new ThrusterPresentation();
+const neutral = { ...idle, turnRateRadiansPerSecond: 0 };
 for (let frame = 0; frame < 3600; frame++) {
   const now = frame / 60;
   assert.equal(activeManeuverThrusterBursts(hardpoints, idle, now).length, 0);
-  const active =
-    activeManeuverThrusterBursts(hardpoints, { ...idle, angularThrust: 0.2 }, now).length > 0;
-  if (active && !wasActive) visualStarts++;
-  wasActive = active;
+  for (const angularThrust of [0.2, 0.8]) {
+    const active = activeManeuverThrusterBursts(hardpoints, { ...idle, angularThrust }, now);
+    assert.equal(active[0].intensity, angularThrust, 'turns must not be clock-pulsed');
+  }
+  const raw =
+    frame % 4 === 0 ? neutral : { ...neutral, angularThrust: 0.2, longitudinalThrust: 0.5 };
+  const presented = envelope.update(hardpoints, raw, now);
+  if (frame > 0) {
+    assert.equal(activeManeuverThrusterBursts(hardpoints, presented, now)[0].intensity, 0.2);
+    assert.equal(mainEngineThrust(presented), 0.5, 'brief gaps must not extinguish the drive');
+  }
 }
-assert(
-  visualStarts >= 59 && visualStarts <= 61,
-  'weak visual pulses limited to about one per second'
+assert.deepEqual(envelope.update(hardpoints, neutral, 61), neutral, 'long gaps end all effects');
+const turn = { ...neutral, angularThrust: 0.5 };
+envelope.update(hardpoints, turn, 62);
+assert.equal(envelope.update(hardpoints, neutral, 62.2).angularThrust, 0.5);
+assert.equal(envelope.update(hardpoints, neutral, 62.3).angularThrust, 0);
+envelope.update(hardpoints, turn, 63);
+assert.equal(
+  envelope.update(hardpoints, { ...turn, angularThrust: -0.5 }, 63.1).angularThrust,
+  -0.5
 );
+const translation = { ...neutral, lateralThrust: 0.3 };
+assert.deepEqual(envelope.update(hardpoints, translation, 63.2), translation);
+assert.equal(envelope.update(hardpoints, neutral, 63.3).lateralThrust, 0.3);
+const impulse = { ...neutral, angularThrust: 0.04, rcsOnly: true };
+assert.deepEqual(envelope.update(hardpoints, impulse, 63.4), impulse);
+assert.deepEqual(envelope.update(hardpoints, { ...neutral, rcsOnly: true }, 63.5), {
+  ...neutral,
+  rcsOnly: true,
+});
+assert.deepEqual(envelope.update(hardpoints, neutral, 63.6), neutral);
+envelope.update(hardpoints, turn, 64);
+assert.deepEqual(envelope.update({ ...hardpoints }, neutral, 64.1), neutral);
+envelope.update(hardpoints, turn, 65);
+assert.deepEqual(envelope.update(hardpoints, neutral, 1), neutral, 'clock rewind resets effects');
+envelope.update(hardpoints, { ...neutral, longitudinalThrust: 0.7 }, 2);
+assert.equal(
+  mainEngineThrust(envelope.update(hardpoints, { ...neutral, longitudinalThrust: -0.5 }, 2.1)),
+  0
+);
+envelope.reset();
+assert.deepEqual(envelope.update(hardpoints, neutral, 2.2), neutral);
 const bursts = read('src/systems/ships/ship-maneuver-thrusters.ts');
 const visual = read('src/ui/ships/ship-maneuver-effects-renderer.ts');
 const controller = read('src/app/game-controller.ts');
@@ -149,9 +158,9 @@ assert(
 
 assert(
   audio.includes('state.longitudinalThrust ?? 0') &&
-    audio.includes('rcsGate.update(intensity, timeSeconds, sustained, demand.rcsOnly)') &&
-    audio.includes('RCS_WEAK_INTERVAL_SECONDS'),
-  'RCS audio must follow actual thrust and bound weak retriggers'
+    audio.includes('presentation.update(hardpoints, raw, timeSeconds)') &&
+    audio.includes('presentation.reset()'),
+  'RCS audio must follow the common presentation envelope and reset on scene transitions'
 );
 
 assert(
