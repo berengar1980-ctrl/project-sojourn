@@ -11,10 +11,7 @@ import { updateStandardCombatBoost } from './combat-standard-boost';
 import { combatManeuver, clearCombatTractorAnchor } from './combat-inertial-thrust';
 import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
 import type { InertialPlanningBudget } from '../navigation/inertial-planning-budget';
-import {
-  flightAngleDelta,
-  shipFlightBounds,
-} from '../../core/ship-flight-physics';
+import { flightAngleDelta, shipFlightBounds } from '../../core/ship-flight-physics';
 import { preferredRange } from './combat-tactic-choice';
 export { updateAiTactic } from './combat-tactic-choice';
 
@@ -126,7 +123,8 @@ export function performCombatThrust(
   strafeDirection?: CombatPoint,
   claimImpact?: AsteroidImpactClaim,
   budget?: InertialPlanningBudget,
-  deliberateRam = false
+  deliberateRam = false,
+  intendedDestination?: CombatPoint
 ): void {
   const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
   const bounds = shipFlightBounds(arena.width, arena.height, padding);
@@ -143,7 +141,10 @@ export function performCombatThrust(
     });
   }
   const tractorLocked = updateTractorLock(combatant, enemy, arena);
-  const destination = combatant.tactic === 'flee' ? combatant.escapeGate ?? arena.exitPoint : undefined;
+  const destination =
+    combatant.tactic === 'flee'
+      ? combatant.escapeGate ?? arena.exitPoint
+      : intendedDestination;
   const target = destination ?? {
     x: Math.max(bounds.left, Math.min(bounds.right, combatant.position.x + direction.x * 700)),
     y: Math.max(bounds.top, Math.min(bounds.bottom, combatant.position.y + direction.y * 700)),
@@ -171,6 +172,7 @@ export function performCombatThrust(
       bounds,
       adaptiveSearch: true,
       speedFactor: targetSpeedFactor,
+      continuousFlight: targetSpeedFactor > 0 && combatant.tactic !== 'flee',
       ...(strafeDirection
         ? { preferredHeading: Math.atan2(headingDirection.y, headingDirection.x) }
         : {}),
@@ -326,6 +328,11 @@ export function moveCombatant(
     escapeStrafe ? direction : posture.strafe,
     claimImpact,
     budget,
+    deliberateRam,
     deliberateRam
+      ? intent.destination
+      : intent.kind === 'pass'
+        ? combatant.flightPass?.destination
+        : undefined
   );
 }

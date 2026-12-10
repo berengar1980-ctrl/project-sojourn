@@ -6,6 +6,7 @@ import {
   applySteeredShipThrust,
   brakeShip,
   flightStepContactsObstacle,
+  flightAngleDelta,
   turnShipTowardHeading,
   type ShipFlightBounds,
   type ShipFlightPerformance,
@@ -46,6 +47,7 @@ export interface ManeuverPlanningInput {
   readonly adaptiveSearch?: boolean;
   readonly preferredHeading?: number;
   readonly speedFactor?: number;
+  readonly continuousFlight?: boolean;
 }
 
 export interface ManeuverPlan {
@@ -96,16 +98,24 @@ export function advanceFlightManeuver(
     brakeShip(ship, seconds, performance, bounds);
     return;
   }
+  const turns = maneuver.kind === 'drive' || maneuver.kind === 'turn-translate';
   const headingError =
-    maneuver.kind === 'drive' || maneuver.kind === 'turn-translate'
-      ? turnShipTowardHeading(
-          ship,
-          maneuver.heading,
-          performance.turnRateRadiansPerSecond,
-          seconds,
-          performance.authority
-        )
+    turns && !performance.omnidirectional
+      ? flightAngleDelta(ship.headingRadians, maneuver.heading)
       : 0;
+  if (turns && !performance.omnidirectional) {
+    turnShipTowardHeading(
+      ship,
+      maneuver.heading,
+      performance.turnRateRadiansPerSecond,
+      seconds,
+      performance.authority
+    );
+  }
+  if (performance.omnidirectional) {
+    ship.angularThrust = 0;
+    ship.turnRateRadiansPerSecond = 0;
+  }
   applySteeredShipThrust(ship, {
     headingError,
     referenceSpeed: performance.combatSpeed,
@@ -113,8 +123,16 @@ export function advanceFlightManeuver(
     acceleration: performance.accelerationMetersPerSecond2,
     deltaSeconds: seconds,
     ...(maneuver.kind === 'translate' || maneuver.kind === 'turn-translate'
-      ? { translation: maneuver.direction, translationMultiplier: performance.omnidirectional ? 1 : 0.4 }
-      : {}),
+      ? {
+          translation: maneuver.direction,
+          translationMultiplier: performance.omnidirectional ? 1 : 0.4,
+        }
+      : performance.omnidirectional && maneuver.kind === 'drive'
+        ? {
+            translation: { x: Math.cos(maneuver.heading), y: Math.sin(maneuver.heading) },
+            translationMultiplier: 1,
+          }
+        : {}),
     ...(performance.authority ? { authority: performance.authority } : {}),
     ...(performance.maneuver ? { maneuver: performance.maneuver } : {}),
     ...(bounds ? { bounds } : {}),
@@ -160,7 +178,9 @@ function candidates(
   const bearing = Math.atan2(dy, dx);
   const speed = Math.min(
     performance.combatSpeed * (input.speedFactor ?? 1),
-    Math.sqrt(2 * performance.accelerationMetersPerSecond2 * distance)
+    input.continuousFlight
+      ? performance.combatSpeed
+      : Math.sqrt(2 * performance.accelerationMetersPerSecond2 * distance)
   );
   const commands: FlightManeuver[] = [{ kind: 'brake' }, { kind: 'coast' }];
   if (distance < 30) {
@@ -186,7 +206,7 @@ function candidates(
       });
     }
   }
-  if (input.preferredHeading !== undefined) {
+  if (input.preferredHeading !== undefined && !performance.omnidirectional) {
     commands.push({
       kind: 'turn-translate',
       heading: input.preferredHeading,
@@ -233,6 +253,15 @@ function addCompositeCandidates(
   });
 }
 
+export function detachedFlightPerformance(
+  performance: ShipFlightPerformance
+): ShipFlightPerformance {
+  const maneuver = performance.maneuver;
+  return maneuver
+    ? { ...performance, maneuver: { ...maneuver, onTractorAnchor: () => {} } }
+    : performance;
+}
+
 function detachedPose(ship: PhysicalShipState): PhysicalShipState {
   const trial = { ...ship, position: { ...ship.position }, velocity: { ...ship.velocity } };
   delete trial.trafficProgress;
@@ -241,7 +270,8 @@ function detachedPose(ship: PhysicalShipState): PhysicalShipState {
 
 function nearbyObstacles(input: ManeuverPlanningInput, horizon: number): FieldRouteObstacle[] {
   const { ship, performance, clearance } = input;
-  const reach = Math.max(performance.combatSpeed, Math.hypot(ship.velocity.x, ship.velocity.y));
+  const maximum = performance.combatSpeed * (performance.maneuver?.boostActive ? 1.65 : 1.05);
+  const reach = Math.max(maximum, Math.hypot(ship.velocity.x, ship.velocity.y));
   return input.obstacles.filter((rock) => {
     const drift = Math.hypot(rock.velocity?.x ?? 0, rock.velocity?.y ?? 0);
     return (
@@ -259,10 +289,7 @@ function forecast(
   recordTrajectory = false
 ): ManeuverPlan {
   const trial = detachedPose(input.ship);
-  const maneuverContext = input.performance.maneuver;
-  const trialPerformance = maneuverContext
-    ? { ...input.performance, maneuver: { ...maneuverContext, onTractorAnchor: () => {} } }
-    : input.performance;
+  const trialPerformance = detachedFlightPerformance(input.performance);
   const trajectory: WorldPoint[] = recordTrajectory ? [{ ...trial.position }] : [];
   let effort = 0;
   for (let time = 0; time < horizon - 0.000001;) {
@@ -294,7 +321,7 @@ function forecast(
   const speed = Math.hypot(trial.velocity.x, trial.velocity.y);
   const stoppingDistance =
     speed ** 2 / Math.max(1, 2 * input.performance.accelerationMetersPerSecond2);
-  const overshoot = Math.max(0, stoppingDistance - remaining);
+  const overshoot = input.continuousFlight ? 0 : Math.max(0, stoppingDistance - remaining);
   const score =
     range(input.ship.position, input.target) -
     remaining -

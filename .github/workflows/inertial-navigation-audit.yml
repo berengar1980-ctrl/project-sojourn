@@ -4,6 +4,11 @@ on:
   pull_request:
     paths:
       - 'src/systems/navigation/inertial-*.ts'
+      - 'src/systems/combat/**'
+      - 'src/systems/local-space/**'
+      - 'src/systems/salvage/**'
+      - 'src/systems/navigation/field-ship-routing.ts'
+      - 'tests/combat/**'
       - 'scripts/audit-inertial-navigation.cjs'
       - '.github/workflows/inertial-navigation-audit.yml'
   workflow_dispatch:
@@ -24,7 +29,7 @@ jobs:
       - run: npm ci
       - name: Show exact formatting differences
         run: |
-          for file in src/systems/navigation/inertial-*.ts scripts/audit-inertial-navigation.cjs; do
+          for file in src/systems/navigation/inertial-*.ts src/systems/navigation/field-ship-routing.ts src/systems/combat/strategic-combat-movement.ts src/systems/combat/combat-route-steering.ts src/systems/combat/parallel-native-duels.ts scripts/audit-inertial-navigation.cjs; do
             npx prettier "$file" > /tmp/sojourn-format
             diff -u "$file" /tmp/sojourn-format || true
           done
@@ -33,3 +38,11 @@ jobs:
       - name: Run navigation diagnostic matrix
         if: always()
         run: node scripts/audit-inertial-navigation.cjs
+      - name: Combat and fleet regression
+        if: always()
+        run: |
+          status=0
+          for test in tests/combat/fleet-1v1-isolation.test.cjs tests/combat/dynamic-fleet-combat.test.cjs tests/combat/combat-asteroid-ai-impact-regression.test.cjs tests/combat/combat-unified-flight-replay.test.cjs tests/combat/combat-dense-asteroid-interception.test.cjs tests/combat/combat-standard-boost-ram.test.cjs tests/combat/combat-forward-gun-tracking.test.cjs; do
+            node "$test" || status=1
+          done
+          exit "$status"

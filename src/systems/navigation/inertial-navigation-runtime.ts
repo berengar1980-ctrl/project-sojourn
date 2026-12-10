@@ -1,6 +1,7 @@
 import type { WorldPoint } from '../../core/world-types';
 import {
   advanceManeuverSequence,
+  detachedFlightPerformance,
   planFlightManeuver,
   type ManeuverPlanningInput,
   type ManeuverPlan,
@@ -128,11 +129,13 @@ export class InertialNavigationRuntime {
 
   private resolveGoal(input: ManeuverPlanningInput, seconds: number): ManeuverPlanningInput {
     const ship = input.ship;
-    const occupied = input.obstacles.some(
-      (body) =>
-        Math.hypot(input.target.x - body.position.x, input.target.y - body.position.y) <
-        body.radius + input.clearance + 2
-    );
+    const occupied =
+      !input.continuousFlight &&
+      input.obstacles.some(
+        (body) =>
+          Math.hypot(input.target.x - body.position.x, input.target.y - body.position.y) <
+          body.radius + input.clearance + 2
+      );
     if (occupied !== this.waiting) {
       this.waiting = occupied;
       this.escape = undefined;
@@ -168,12 +171,13 @@ export class InertialNavigationRuntime {
   }
 
   private contactWhileWaiting(input: ManeuverPlanningInput): boolean {
+    const performance = detachedFlightPerformance(input.performance);
     return !!previewFlightContact(
       input.ship,
       input.obstacles,
       input.clearance,
-      input.performance.combatSpeed,
-      (trial, seconds) => brakeShip(trial, seconds, input.performance, input.bounds),
+      input.performance.combatSpeed * (input.performance.maneuver?.boostActive ? 1.65 : 1.05),
+      (trial, seconds) => brakeShip(trial, seconds, performance, input.bounds),
       0.6
     );
   }
@@ -184,16 +188,17 @@ export class InertialNavigationRuntime {
     // Every tick checks immediate motion; the longer lookahead is amortized.
     const horizon = this.checks % 3 === 0 ? 0.6 : 0.16;
     let elapsed = this.elapsed;
+    const performance = detachedFlightPerformance(input.performance);
     return !!previewFlightContact(
       input.ship,
       input.obstacles,
       input.clearance,
-      input.performance.combatSpeed,
+      input.performance.combatSpeed * (input.performance.maneuver?.boostActive ? 1.65 : 1.05),
       (trial, seconds) => {
         advanceManeuverSequence(
           trial,
           plan.maneuver,
-          input.performance,
+          performance,
           elapsed,
           seconds,
           input.bounds

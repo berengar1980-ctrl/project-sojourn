@@ -90,9 +90,9 @@ export function moveFieldShip(
     runtime.reset();
     return false;
   }
-  if (goal.radius && fieldExitReached(ship.position, target, goal.radius))
+  if (goal.radius && fieldExitReached(ship.position, target, goal.radius)) {
     return finishFieldOrder(ship);
-  if (!escape && distance(ship.position, target) <= 0.5 && stopped)
-    return finishFieldOrder(ship);
+  }
+  if (!escape && distance(ship.position, target) <= 0.5 && stopped) return finishFieldOrder(ship);
   return false;
 }

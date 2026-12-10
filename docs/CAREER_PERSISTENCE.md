@@ -2691,3 +2691,11 @@ remain in the forecast. Weapon posture is a preferred heading and equipment
 context is supplied to the common integrator. Forecasts suppress tractor
 visual observers. Dynamic fleet creation rejects more than twenty ships.
 Combat behavior, replay determinism, and performance require validation.
+
+Combat tactical steering no longer follows the geometric asteroid route or
+applies the separate predicted hull evasion controller. Tactical cover,
+mines and boundary intentions remain inputs. The shared planner owns swept
+avoidance, supports continuous combat movement, preserves drone translation
+and suppresses tractor observers in all forecasts. Fleet reinforcement joins
+are capped at twenty active vessels. Regression workflow covers native combat
+and fleet contracts separately from the free-flight matrix.

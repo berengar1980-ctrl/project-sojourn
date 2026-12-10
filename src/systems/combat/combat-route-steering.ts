@@ -1,9 +1,6 @@
 import type { MineContactLevel, ShipMineDefinition } from '../../core/combat-types';
 import { detectShipMine } from './mine-detection-service';
-import { combatRouteHeading } from './combat-asteroid-routing';
-import { shieldWorldCenter } from '../../core/ship-contact-geometry';
 import { asteroidCoverHeading } from './combat-asteroid-cover';
-import { predictedCollisionEvasion } from './combat-collision-evasion';
 import { evaluateSteeringSafety } from './combat-steering-safety';
 import type { CombatFlightIntent } from './combat-flight-intent';
 import type {
@@ -126,71 +123,14 @@ function applyMineAvoidance(direction: CombatPoint, avoidance: CombatPoint | nul
   return normalize(direction.x + avoidance.x * 2, direction.y + avoidance.y * 2);
 }
 
-function combatRouteDestination(
-  ship: MutableCombatant,
-  enemy: MutableCombatant,
-  arena: StrategicCombatArenaOptions,
-  direction: CombatPoint,
-  intentKind: CombatFlightIntent['kind'],
-  intendedDestination?: CombatPoint
-): CombatPoint {
-  const directionalGoal = {
-    x: ship.position.x + direction.x * 700,
-    y: ship.position.y + direction.y * 700,
-  };
-  if (ship.tactic === 'flee') return ship.escapeGate ?? arena.exitPoint ?? directionalGoal;
-  // The committed pass or explicit intercept owns its actual destination.
-  if (intentKind === 'pass') return ship.flightPass?.destination ?? directionalGoal;
-  if (intentKind === 'ram') return intendedDestination ?? enemy.position;
-  return intendedDestination ?? directionalGoal;
-}
-
-function pursuerObstacle(enemy: MutableCombatant) {
-  const shield = enemy.setup.shieldGeometry;
-  return {
-    id: 'ship:' + enemy.setup.id,
-    position: shield
-      ? shieldWorldCenter(enemy.position, enemy.headingRadians, shield)
-      : enemy.position,
-    radius: Math.max(shield?.radiusX ?? 30, shield?.radiusY ?? 30),
-    velocity: enemy.velocity,
-  };
-}
-
-/** Tactical alternatives use the same point planner; a ram or escape keeps its own goal. */
-function tacticalFallbackRadius(
-  ship: MutableCombatant,
-  kind: CombatFlightIntent['kind'],
-  hasDestination: boolean
-): number {
-  if (kind === 'ram' || kind === 'escape') return 0;
-  if (hasDestination && (kind === 'intercept' || kind === 'pursuit')) {
-    return Math.max(180, (ship.strategy?.desiredRange ?? 300) * 0.8);
-  }
-  return 180;
-}
-
-function routeTravelDirection(
-  direction: CombatPoint,
-  waypoint: CombatPoint | null,
-  cover: CombatPoint | null,
-  obstacle: CombatPoint | null,
-  routeBlocked: boolean,
-  fleeing: boolean
-): CombatPoint {
-  if (routeBlocked) return obstacle ?? direction;
-  if (fleeing) return waypoint ?? direction;
-  return waypoint ?? cover ?? direction;
-}
-
 export function steerCombatRoute(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
   side: StrategicCombatSide,
-  deltaSeconds: number,
+  _deltaSeconds: number,
   arena: StrategicCombatArenaOptions,
   activeMines: readonly MutableMine[],
-  toward: CombatPoint,
+  _toward: CombatPoint,
   deliberateRam: boolean,
   posture: {
     direction: CombatPoint;
@@ -206,55 +146,16 @@ export function steerCombatRoute(
 } {
   let { direction, targetSpeedFactor } = posture;
   const mineAvoidance = avoidDetectedMine(combatant, side, activeMines, direction);
-  // A fleeing ship has ONE persistent pursuer-clearance controller below.
-  // Mixing generic collision evasion with its escape detour made the heading
-  // jump between competing avoidance directions on consecutive frames.
-  const evasion =
-    deliberateRam || combatant.tactic === 'flee'
-      ? null
-      : predictedCollisionEvasion(combatant, enemy, side, toward, targetSpeedFactor);
-  if (evasion) {
-    direction = evasion.direction;
-    targetSpeedFactor = evasion.speedFactor;
-  }
-
+  const fleeing = posture.intentKind === 'escape';
+  const cover = deliberateRam || fleeing ? null : asteroidCoverHeading(combatant, enemy, arena);
+  // Only tactical goals here. The common maneuver planner owns obstacle avoidance.
+  direction = applyMineAvoidance(cover ?? direction, mineAvoidance);
   if (deliberateRam) {
     direction = posture.direction;
     targetSpeedFactor = 1;
     combatant.combatIntent = 'RAMMEN';
   }
-  const fleeing = posture.intentKind === 'escape';
-  const cover = deliberateRam || fleeing ? null : asteroidCoverHeading(combatant, enemy, arena);
-  const destination = combatRouteDestination(
-    combatant,
-    enemy,
-    arena,
-    direction,
-    posture.intentKind,
-    evasion ? undefined : posture.destination
-  );
-  const waypoint = combatRouteHeading(
-    combatant,
-    destination,
-    arena,
-    deltaSeconds,
-    fleeing && enemy.hullHp > 0 ? [pursuerObstacle(enemy)] : [],
-    tacticalFallbackRadius(combatant, posture.intentKind, !evasion && Boolean(posture.destination))
-  );
-  const routeBlocked = waypoint?.x === 0 && waypoint.y === 0;
   const obstacle = obstacleAvoidance(combatant, arena);
-  // Only a nearby collision hazard overrides tactical cover.
-  direction = applyMineAvoidance(
-    routeTravelDirection(direction, waypoint, cover, obstacle, routeBlocked, fleeing),
-    mineAvoidance
-  );
-  // Never override a committed asteroid clearance waypoint with radial repulsion.
-  if (obstacle && !waypoint && !fleeing) {
-    direction = normalize(direction.x + obstacle.x * 2.4, direction.y + obstacle.y * 2.4);
-  }
-
-  // A blocked goal stops thrust until the common route can be repaired.
-  if (routeBlocked) targetSpeedFactor = 0;
 
   const boundary = arenaBoundaryAvoidance(combatant, arena);
   if (boundary && combatant.tactic !== 'flee') {
@@ -273,10 +174,10 @@ export function steerCombatRoute(
     mines: Boolean(mineAvoidance),
     obstacle: Boolean(obstacle),
     boundary: Boolean(boundary),
-    waypoint: Boolean(waypoint) && !routeBlocked,
+    waypoint: false,
     cover: Boolean(cover),
-    collision: Boolean(evasion),
-    detour: routeBlocked,
+    collision: false,
+    detour: false,
   });
   return { direction, targetSpeedFactor, ...safety };
 }

@@ -15,17 +15,17 @@ const weapons = read('src/systems/combat/strategic-combat-weapons.ts');
 
 assert(
   movement.includes('steerCombatRoute(') &&
-    /combatRouteHeading\(\s*combatant,\s*destination/.test(steering) &&
-    steering.includes('evasion ? undefined : posture.destination'),
-  'autonomous movement routes through obstacle navigation'
+    movement.includes('commandClock(combatant).advance(') &&
+    !steering.includes('combatRouteHeading('),
+  'tactical goals delegate physical avoidance to the shared maneuver runtime'
 );
 assert(
   steering.includes('asteroidCoverHeading(combatant, enemy, arena)'),
-  'cover and asteroid avoidance remain part of the canonical pilot'
+  'cover remains a tactical goal rather than a second movement controller'
 );
 assert(
   routing.includes('fieldRouteLegClear(') && routing.includes('fieldRouteTarget('),
-  'direct line and shared planner check asteroid clearance'
+  'legacy geometric route utility retains its clearance contract during migration'
 );
 assert(
   physics.includes('shipContactMassProperties') &&
