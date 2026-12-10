@@ -3044,6 +3044,18 @@ multi-leg civilian braking and selective lateral offset remain, with the
 existing physical integrator. Full tactical integration, alternate route
 search and repeat CI acceptance remain open. No test baselines changed.
 
+## Review-Log (2026-12-10): Kontinuierliche Triebwerks- und RCS-Effekte (PR #465)
+
+**Keine Statusänderung** der 241 historischen Feature-IDs.
+Die bisher künstlich getakteten Drehimpulse werden durch kontinuierliche
+Effekte aus dem vorhandenen Schubbefehl ersetzt. Haupttriebwerk, RCS und
+Cockpit-Audio überbrücken kurze Signalunterbrechungen bis zu 250 ms mit
+derselben Darstellungslogik. Einzelne Leerlaufimpulse bleiben erhalten.
+Flugphysik, Routen, Kampfentscheidungen und Save-Schema bleiben unverändert.
+Regressionen prüfen kontinuierliche Effekte, getrennte Schiffe und die
+gemeinsame Nutzung in Kampagne und PvP. Visuelle und akustische Abnahme
+im Spiel bleibt offen.
+
 ## Review-log (2026-12-10): live retarget and bounded route recovery
 
 User observed circles and collisions after changing destination during
