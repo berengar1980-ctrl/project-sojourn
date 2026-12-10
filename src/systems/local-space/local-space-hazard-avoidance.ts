@@ -27,7 +27,9 @@ export function findRouteAsteroidHazard(
   let bestGap = Infinity;
   const segmentLength = Math.sqrt(length2);
   const speed = Math.max(18, cruiseSpeed);
-  const initialSpeed = ((ship.velocity?.x ?? 0) * dx + (ship.velocity?.y ?? 0) * dy) / segmentLength;
+  const velocityX = ship.velocity?.x ?? 0;
+  const velocityY = ship.velocity?.y ?? 0;
+  const initialSpeed = (velocityX * dx + velocityY * dy) / segmentLength;
   const travelSeconds = (projection: number) =>
     acceleration === undefined
       ? (segmentLength * projection) / speed

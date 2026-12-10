@@ -173,13 +173,7 @@ assert.deepEqual(
 );
 
 const farGoal = { x: 700, y: 900 };
-const localDetour = [
-  laneStart,
-  { x: 150, y: 650 },
-  { x: 650, y: 650 },
-  laneTarget,
-  farGoal,
-];
+const localDetour = [laneStart, { x: 150, y: 650 }, { x: 650, y: 650 }, laneTarget, farGoal];
 const localOffset = preferredOffsetRoute(localDetour, laneMotion.entryMotion, [], 26, 1000, 1000);
 assert.notDeepEqual(localOffset, localDetour, 'local lane change need not align with final goal');
 assert.deepEqual(localOffset.slice(-2), [laneTarget, farGoal]);

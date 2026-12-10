@@ -3091,3 +3091,16 @@ RCS movement, physical contacts, damage, arrivals and route deviation.
 The previous CI failed at Prettier (two files); browser smoke passed.
 Exact formatter diff is now printed on failure without weakening the
 gate. Actual audit results and all remaining CI checks are pending.
+
+## Review-log (2026-12-10): merged main and audit-directed corrections
+
+Merged main 38ed93e0 into the navigation branch with both evidence
+histories retained. Single-seed audit after merge: 14 versus 9 solid
+contact episodes, 61.20 versus 45.31 damage, 15 versus 5 arrivals.
+No sustained lateral episodes, increased route deviation. The prior
+candidate had 5 contacts but also worse fidelity than base. Added
+local prefix offset search, full-candidate clearance checks, retained
+usable routes after failed recovery, one low-margin retry before risk
+flight and signed-motion asteroid crossing forecasts. Expanded audit
+to three seeds and two order intervals. Exact CI formatting and
+complexity diagnostics addressed; latest checks and acceptance pending.

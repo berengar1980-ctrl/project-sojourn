@@ -2617,3 +2617,51 @@ probability. Additional seeds may be set through SOJOURN_NAV_AUDIT_SEEDS.
 Remove the branch-specific job trigger after this acceptance work.
 No historical reference or test criterion weakened. Full CI, actual
 comparison results and normal tactical detour integration remain open.
+
+### Main synchronization, audit findings and local recovery (PR #466)
+
+Merged main 38ed93e0 (continuous thrust and RCS/audio presentation PR #465)
+into the branch with merge commit 883a5430, preserving both document
+histories. No flight physics, equipment values or audio changes introduced
+by this navigation increment.
+
+CI 48510425032 on 31999cea: audit completed, browser smoke passed,
+format failed in two files; exact formatter diff applied. In the first
+paired 600-second, one-seed, 20-second-retarget diagnostic, physical
+solid-contact episodes totalled 14 on base versus 5 on candidate;
+delivered damage 61.20 versus 20.59; arrivals 15 versus 11. No sustained
+sideways/diagonal episode was recorded on either version. Route RMS error
+increased for all hulls. These are measurements on one seed, not a
+population estimate. New audit on merged branch eefc3932 (run 48511946746)
+completed: same base 14 contacts / 61.20 damage / 15 arrivals, candidate
+9 / 45.31 / 5. Again no sustained lateral episode; larger RMS deviations.
+The results demonstrate incomplete navigation quality, not acceptance.
+
+CI 48511946746 passed actual Prettier; ESLint reported makeRoute complexity
+24 versus allowed 20. Extracted direct-route eligibility and route motion
+options. Subsequent CI 48512563108 identified a test array format diff;
+applied exact diff. Later checks remain unverified. Local git checkout
+continues to fail DNS. No change to required gates or historical hashes.
+
+Local offset search now tries early route anchors in addition to the final
+goal, evaluates up to 32 bounded candidates, requires at least 15% local
+estimated improvement and an overall time improvement, and validates all
+segments at requested clearance. Existing usable routes survive an empty
+forced retry. Revalidation uses live speed. At the final timeout, try one
+physical-minimum-margin route before direct risk travel; the old solid
+escape controller cannot restart during that committed fallback, while
+moving-ship swept checks and physical contacts remain active.
+Asteroid crossing estimates now account for signed entry velocity and
+acceleration; the intended 4.5-second detection horizon is enforced.
+Drone tactical routing retains the previous special policy. Added local
+prefix and travel-time regressions.
+
+Expanded audit to three seeds and both 20- and 90-second order intervals
+on each of four hull classes, base and candidate; 48 ten-minute runs in
+total, with early termination on hull destruction. This distinguishes
+rapid retarget stress from longer orders. The actual output is pending
+for the latest revision. Remaining work: restore route fidelity and
+reliable arrival, demonstrate useful sustained RCS maneuvers empirically,
+verify all tests and replays, and integrate the shared entry/corner
+envelope into ordinary tactical detours without damaging protected
+attack, ram, escape and drone behavior. No full acceptance or main merge.

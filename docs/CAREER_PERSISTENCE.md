@@ -2648,3 +2648,10 @@ serializable trafficProgress fields; it introduces no persistent value.
 The paired audit wraps existing contact delivery only in a diagnostic
 process and adds no runtime owner or save state. Manual retry remains
 transient. Full checkpoint and replay validation pending.
+
+PR #466 main synchronization and audit: retained the RCS presentation
+persistence notes from main. Local route search, signed travel-time
+forecast and the one-shot low-margin fallback use existing ship pose and
+transient order state. No new saved fields or migration. The audit
+measured reduced contact damage but worse route fidelity; acceptance
+remains open, as does latest reload/CI verification.
