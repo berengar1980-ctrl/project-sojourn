@@ -164,8 +164,8 @@ assert.deepEqual(
   'a committed pass owns a fixed destination'
 );
 
-// A nearby asteroid's radial avoidance must never reverse an established
-// waypoint; the ship's actual initial thrust must follow the committed flank.
+// The inertial planner no longer follows the legacy geometric waypoint.
+// Verify the actual maneuver clears the obstacle and makes forward progress.
 const steeringArena = {
   width: 3400,
   height: 2200,
@@ -202,17 +202,29 @@ steeringShip.strategy = {
   score: 1,
   reason: 'track the target while clearing an asteroid',
 };
-const detour = combatRouteHeading(steeringShip, steeringTarget.position, steeringArena, 0.08);
-assert(detour, 'nearby asteroid must produce a navigable flank');
-moveCombatant(steeringShip, steeringTarget, 'attacker', 0.08, steeringArena, []);
-const thrust = Math.hypot(steeringShip.velocity.x, steeringShip.velocity.y);
-const committedProgress =
-  (steeringShip.velocity.x * detour.x + steeringShip.velocity.y * detour.y) /
-  Math.max(0.001, thrust);
-assert(
-  committedProgress > 0.7,
-  'radial asteroid repulsion must not overpower the already chosen safe detour'
+const obstacle = steeringArena.obstacles[0];
+const startX = steeringShip.position.x;
+const clearance = Math.max(
+  steeringShip.setup.shieldGeometry?.radiusX ?? 30,
+  steeringShip.setup.shieldGeometry?.radiusY ?? 30
 );
+let minimumGap = Infinity;
+for (let tick = 0; tick < 150; tick++) {
+  moveCombatant(steeringShip, steeringTarget, 'attacker', 0.08, steeringArena, []);
+  minimumGap = Math.min(
+    minimumGap,
+    Math.hypot(
+      steeringShip.position.x - obstacle.position.x,
+      steeringShip.position.y - obstacle.position.y
+    )
+  );
+}
+console.log(
+  'COMBAT DETOUR ' +
+    JSON.stringify({ minimumGap, clearance, progress: steeringShip.position.x - startX })
+);
+assert(minimumGap >= obstacle.radius + clearance - 0.5, 'inertial detour must clear asteroid');
+assert(steeringShip.position.x > obstacle.position.x + obstacle.radius, 'detour must pass asteroid');
 
 function ship(id) {
   return {

@@ -87,10 +87,14 @@ function replayDigest(label, first, second) {
   return hash.digest('hex');
 }
 
+const replayMismatches = [];
 for (const { label, first, second } of scenarios) {
   const digest = replayDigest(label, first, second);
   assert.equal(digest, replayDigest(label, first, second), label + ': deterministic replay');
-  compareHistoricalReplay('1vs1 replay changed: ' + label, digest, referenceTraces[label]);
+  console.log(
+    'COMBAT REPLAY ' + JSON.stringify({ label, digest, expected: referenceTraces[label] })
+  );
+  if (digest !== referenceTraces[label]) replayMismatches.push({ label, digest });
 }
 
 for (const scenario of scenarios) {
@@ -117,3 +121,6 @@ for (const scenario of scenarios) {
   }
 }
 console.log('PASS unified flight avoids sustained stalls in twelve seeded weapon duels');
+for (const { label, digest } of replayMismatches) {
+  compareHistoricalReplay('1vs1 replay changed: ' + label, digest, referenceTraces[label]);
+}
