@@ -9,9 +9,7 @@ const { createShieldWorldGeometry, shipPhysicalContactGeometry } = load(
   'src/core/ship-contact-geometry.ts'
 );
 const { shipContactMassProperties } = load('src/core/ship-contact-mass.ts');
-const { shipAssetCanvasLengthMeters, shipAssetMetersPerPixel } = load(
-  'src/core/ship-asset-scale.ts'
-);
+const { shipAssetCanvasLengthMeters, shipAssetMetersPerPixel } = load('src/core/ship-asset-scale.ts');
 const { tractorHardpointWorldPosition } = load('src/systems/local-space/mining-chunk-service.ts');
 const { getShipDefinition } = load('src/systems/ships/ship-registry.ts');
 
@@ -29,7 +27,10 @@ assert.deepEqual(
   shipPhysicalContactGeometry(60, original, false),
   shipPhysicalContactGeometry(60, enlarged, false)
 );
-assert.equal(shipContactMassProperties(60, original).mass, shipContactMassProperties(60, enlarged).mass);
+assert.equal(
+  shipContactMassProperties(60, original).mass,
+  shipContactMassProperties(60, enlarged).mass
+);
 const moved = { ...points, collectionPoints: [{ id: 'intake', x: 150, y: 83 }] };
 const state = { position: { x: 10, y: 20 }, headingRadians: 0 };
 assert.deepEqual(tractorHardpointWorldPosition(state, moved, 60, 'intake'), { x: 15, y: 20 });

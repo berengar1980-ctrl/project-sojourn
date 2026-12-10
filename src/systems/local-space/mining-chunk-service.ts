@@ -135,7 +135,8 @@ export function createMiningChunk(
     tractorActive: false,
     tractorHardpointId:
       (hardpoints.collectionPoints ?? hardpoints.tractorBeams ?? [])[
-        chunkCounter % Math.max(1, (hardpoints.collectionPoints ?? hardpoints.tractorBeams)?.length ?? 0)
+        chunkCounter %
+        Math.max(1, (hardpoints.collectionPoints ?? hardpoints.tractorBeams)?.length ?? 0)
       ]?.id ?? null,
   };
 }
