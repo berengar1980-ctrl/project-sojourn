@@ -3043,3 +3043,16 @@ tactics; direct and omni paths retain the previous command policy. The
 multi-leg civilian braking and selective lateral offset remain, with the
 existing physical integrator. Full tactical integration, alternate route
 search and repeat CI acceptance remain open. No test baselines changed.
+
+## Review-log (2026-12-10): live retarget and bounded route recovery
+
+User observed circles and collisions after changing destination during
+flight. Added shared motion-aware entry planning and speed policy,
+bounded worker refresh, physical margin floor for player plans,
+adaptive capture and active-waypoint display. Manual navigation retries
+once and may fly at reduced speed after prolonged stall; work orders
+retain safe-arrival policy. NPCs use shared entry inputs. Tactical
+recovery shares the same helpers only on stalled routes; committed
+attack, ram and escape policies are preserved. Full tactical lateral
+choice and real collision/trajectory comparison remain open. No changed
+historical hashes or weakened tests; CI verification pending.
