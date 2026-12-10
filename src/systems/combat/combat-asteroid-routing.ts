@@ -1,6 +1,8 @@
 import {
   fieldRouteLegClear,
   routeMotionInputs,
+  routeCornerRequiresStop,
+  routeWaypointCaptureRadius,
   routePredictionSeconds,
   routeShouldStrafe,
   type RouteSpeedProfile,
@@ -19,6 +21,7 @@ import {
   noteTrafficProgress,
   trafficEscapeWaypoint,
 } from '../navigation/field-traffic-priority';
+import { routeCornerCapture } from '../local-space/local-space-route-motion-policy';
 import { COMBAT_EXIT_RADIUS } from './combat-escape-evaluation';
 import type { CombatFlightIntent } from './combat-flight-intent';
 import { EDGE_PADDING, DEFAULT_ACCELERATION, DEFAULT_TURN_RATE } from './strategic-combat-geometry';
@@ -206,6 +209,19 @@ function combatRouteMotion(ship: MutableCombatant, kind?: CombatFlightIntent['ki
   );
 }
 
+function combatCaptureLimit(
+  ship: MutableCombatant,
+  speed: number,
+  kind?: CombatFlightIntent['kind']
+): number | undefined {
+  const remaining = ship.asteroidRoute;
+  if (!remaining || remaining.length < 2 || !ordinaryCombatNavigation(ship, kind)) return undefined;
+  if (combatLateralWaypoint(ship)) return 4;
+  const route = [ship.asteroidRouteOrigin ?? ship.position, ...remaining];
+  if (!routeCornerRequiresStop(route, 1)) return undefined;
+  return routeCornerCapture(route, 1, routeWaypointCaptureRadius(speed), 12, 24);
+}
+
 /** Combat supplies a tactical goal; the field router owns commitment and revalidation. */
 export function combatRouteHeading(
   ship: MutableCombatant,
@@ -243,7 +259,7 @@ export function combatRouteHeading(
   // Preserve the existing combat checkpoint/telemetry shape. The adapter does
   // not decide which route to take or when to replace its committed waypoint.
   const pose = routePose(ship, speed);
-  const capture = combatLateralWaypoint(ship) ? 4 : undefined;
+  const capture = combatCaptureLimit(ship, speed, intentKind);
   const waypoint = fieldRouteTarget(pose, goal, obstacles, clearance, bounds, {
     radius: fleeing ? COMBAT_EXIT_RADIUS : 0,
     fallbackRadius,

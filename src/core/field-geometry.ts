@@ -406,7 +406,7 @@ export function routeEntryBrakingPoint(
   motion: RouteEntryMotion
 ): WorldPoint | undefined {
   const speed = Math.hypot(motion.velocity.x, motion.velocity.y);
-  if (speed < 20) return undefined;
+  if (speed < 20 || distance(start, waypoint) < 1) return undefined;
   const drift = Math.atan2(motion.velocity.y, motion.velocity.x);
   if (headingDifference(drift, routeHeading(start, waypoint)) < 1.65) return undefined;
   const seconds = speed / Math.max(1, motion.acceleration);

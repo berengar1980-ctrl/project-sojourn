@@ -137,7 +137,9 @@ function workerProgressTarget(
   return route.points[route.index] ?? target;
 }
 
-function hasWorkerMotion(performance?: ShipFlightPerformance): performance is ShipFlightPerformance {
+function hasWorkerMotion(
+  performance?: ShipFlightPerformance
+): performance is ShipFlightPerformance {
   return (
     !!performance &&
     !performance.omnidirectional &&

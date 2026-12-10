@@ -65,14 +65,16 @@ export function routeTranslation(
 export function routeCornerCapture(
   route: readonly WorldPoint[],
   index: number,
-  normalCapture: number
+  normalCapture: number,
+  minimum = 4,
+  maximum = 12
 ): number {
   const corner = route[index]!;
   const previous = route[index - 1];
   const next = route[index + 1];
   if (!previous || !next) return normalCapture;
   const length = Math.min(distance(previous, corner), distance(corner, next));
-  return Math.min(normalCapture, 12, Math.max(4, length * 0.25));
+  return Math.min(normalCapture, maximum, Math.max(minimum, length * 0.25));
 }
 
 export function routeEntryLimitedSpeed(
@@ -84,8 +86,13 @@ export function routeEntryLimitedSpeed(
   options: RouteMotionOptions,
   escape: boolean
 ): number {
+  const realPerformance = Number.isFinite(options.performance?.accelerationMetersPerSecond2);
   const useEntryLimit =
-    !escape && index <= 1 && !options.performance?.omnidirectional && profile.brakeAtEnd;
+    realPerformance &&
+    !escape &&
+    index <= 1 &&
+    !options.performance?.omnidirectional &&
+    profile.brakeAtEnd;
   if (!useEntryLimit) return speed;
   return routeEntrySpeedLimit(
     ship.position,

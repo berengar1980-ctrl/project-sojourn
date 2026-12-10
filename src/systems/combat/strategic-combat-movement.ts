@@ -202,7 +202,8 @@ function chooseNavigationPosture(
   const weapons = chooseWeaponPosture(input);
   if (lateral === undefined || !input.canAim || input.deliberateRam)
     return { ...weapons, targetSpeedFactor };
-  if (weapons.strafe) return { ...weapons, targetSpeedFactor: Math.min(targetSpeedFactor, lateral) };
+  const reducedSpeed = Math.min(targetSpeedFactor, lateral);
+  if (weapons.strafe) return { ...weapons, targetSpeedFactor: reducedSpeed };
   const heading = {
     x: Math.cos(input.combatant.headingRadians),
     y: Math.sin(input.combatant.headingRadians),
@@ -210,7 +211,7 @@ function chooseNavigationPosture(
   return {
     heading,
     strafe: input.travel,
-    targetSpeedFactor: Math.min(targetSpeedFactor, lateral),
+    targetSpeedFactor: reducedSpeed,
   };
 }
 

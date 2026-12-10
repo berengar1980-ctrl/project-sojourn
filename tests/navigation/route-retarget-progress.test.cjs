@@ -105,6 +105,22 @@ const blocked = planPointRoute({
 });
 assert.equal(blocked.route.length, 0, 'minimum shield clearance cannot silently become zero');
 
+const forecastRock = {
+  ...rock,
+  id: 'temporary-forecast',
+  position: { x: 500, y: 1300 },
+  velocity: { x: 0, y: -150 },
+};
+const forecast = planPointRoute({
+  ...base,
+  ...motion,
+  predictionSeconds: 2,
+  asteroids: [forecastRock],
+});
+assert(forecast.compromised, 'a route through a forecast obstruction must be marked risky');
+assert(forecast.route.length >= 2, 'a moving forecast must not be a permanent wall');
+assert.deepEqual(forecast.route.at(-1), target);
+
 const notices = [];
 const player = {
   position: { x: 300, y: 300 },
@@ -172,6 +188,52 @@ assert.deepEqual(
   'a time advantage does not permit an obstructed offset'
 );
 
+// Execute the selected candidate, rather than only testing the geometry predicate.
+function flySelectedOffset(points) {
+  const ship = {
+    position: { ...points[0] },
+    velocity: { x: 0, y: 0 },
+    headingRadians: 0,
+    speed: 0,
+  };
+  const performance = {
+    combatSpeed: 100,
+    accelerationMetersPerSecond2: 30,
+    turnRateRadiansPerSecond: 0.5,
+  };
+  let index = 1;
+  let lateralFrames = 0;
+  let arrived = false;
+  for (let frame = 0; frame < 900; frame++) {
+    const result = advanceAutopilotRoute(
+      ship,
+      points,
+      index,
+      100,
+      0.08,
+      true,
+      true,
+      1,
+      undefined,
+      performance
+    );
+    index = result.nextIndex;
+    const cos = Math.cos(ship.headingRadians);
+    const sin = Math.sin(ship.headingRadians);
+    const forward = Math.abs(ship.velocity.x * cos + ship.velocity.y * sin);
+    const side = Math.abs(ship.velocity.y * cos - ship.velocity.x * sin);
+    const stableBow = Math.abs(ship.turnRateRadiansPerSecond) < 0.05;
+    if (side > 5 && forward <= side * 0.65 && stableBow) lateralFrames++;
+    if (result.completed) {
+      arrived = true;
+      break;
+    }
+  }
+  assert(arrived, 'selected offset must reach the actual target');
+  assert(lateralFrames >= 5, 'selected offset must execute sustained lateral or diagonal thrust');
+}
+flySelectedOffset(offset);
+
 const farGoal = { x: 700, y: 900 };
 const localDetour = [laneStart, { x: 150, y: 650 }, { x: 650, y: 650 }, laneTarget, farGoal];
 const localOffset = preferredOffsetRoute(localDetour, laneMotion.entryMotion, [], 26, 1000, 1000);
@@ -191,6 +253,23 @@ const tacticalOffset = {
 assert(tacticalLateralSpeed(tacticalOffset, { x: 0, y: 1 }, 'intercept') > 0);
 assert.equal(tacticalLateralSpeed(tacticalOffset, { x: 1, y: 0 }, 'intercept'), undefined);
 assert.equal(tacticalLateralSpeed(tacticalOffset, { x: 0, y: 1 }, 'pass'), undefined);
+
+const cornerPoint = { x: 200, y: 100 };
+const cornerContinuation = { x: 200, y: 400 };
+const approachingCorner = {
+  ...fighter,
+  position: { x: 190, y: 100 },
+  velocity: { x: 80, y: 0 },
+  trafficProgress: { waiting: 0 },
+  asteroidRouteOrigin: { x: 100, y: 100 },
+  asteroidRoute: [cornerPoint, cornerContinuation],
+};
+const east = { x: 1, y: 0 };
+assert(
+  tacticalRouteRecoverySpeed(approachingCorner, east, 1, 'intercept', false) < 1,
+  'ordinary tactical corner braking must start before a stall'
+);
+assert.equal(tacticalRouteRecoverySpeed(approachingCorner, east, 1, 'pass', false), 1);
 
 const visible = remainingNavigationRoute(
   [start, { x: 1500, y: 1000 }, { x: 1000, y: 1100 }, target],
