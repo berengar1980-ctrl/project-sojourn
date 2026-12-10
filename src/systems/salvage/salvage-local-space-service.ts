@@ -405,6 +405,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
           clearance: Math.max(32, (this.options.shipLengthMeters ?? 70) * 0.46),
           bounds: shipFlightBounds(this.options.field.width, this.options.field.height),
           adaptiveSearch: true,
+          preferForwardTravel: true,
         },
         deltaSeconds
       );

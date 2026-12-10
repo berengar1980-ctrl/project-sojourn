@@ -2736,3 +2736,6 @@ LOD verification now exercises real remote miners, warm and visible handoffs,
 worker restore during salvage, depot transfer idempotency, and the existing
 integrated physical stock audit. The controller relevance helper is derived
 application state and does not belong in the systems-only owner registry.
+
+Player local navigation now prefers bow-first travel on longer orders. The
+preference is a derived planning input, not a saved flag or a combat policy.

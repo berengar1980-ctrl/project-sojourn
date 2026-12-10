@@ -422,6 +422,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
             fieldTrafficObstacles(this.instance, 'player')),
         ],
         adaptiveSearch: true,
+        preferForwardTravel: true,
         clearance: Math.max(this.shield.radiusX, this.shield.radiusY),
         bounds: shipFlightBounds(this.instance.width, this.instance.height),
       },

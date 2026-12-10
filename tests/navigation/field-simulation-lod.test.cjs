@@ -73,3 +73,42 @@ for (let i = 0; i < 240 && !remoteArrived; i++) {
 }
 assert(remoteArrived, 'coarse background steps preserve obstacle clearance and progress');
 console.log('PASS coarse step policy, exception-safe scope and remote obstacle detour');
+
+const { InertialNavigationRuntime } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/navigation/inertial-navigation-runtime.ts'
+);
+for (const heading of [Math.PI, -Math.PI + 0.01]) {
+  const vessel = {
+    position: { x: 200, y: 400 },
+    headingRadians: heading,
+    velocity: { x: 0, y: 0 },
+    turnRateRadiansPerSecond: 0,
+    angularThrust: 0,
+    lateralThrust: 0,
+    longitudinalThrust: 0,
+  };
+  const runtime = new InertialNavigationRuntime();
+  for (let i = 0; i < 100; i++) {
+    runtime.advance(
+      {
+        ship: vessel,
+        target: { x: 1000, y: 400 },
+        performance: {
+          combatSpeed: 100,
+          turnRateRadiansPerSecond: 0.8,
+          accelerationMetersPerSecond2: 30,
+        },
+        obstacles: [],
+        clearance: 20,
+        bounds,
+        adaptiveSearch: true,
+        preferForwardTravel: true,
+      },
+      0.05
+    );
+  }
+  assert(Math.cos(vessel.headingRadians) > 0.8, 'long reverse order must turn bow toward goal');
+  assert(vessel.position.x > 200, 'turn must make progress toward destination');
+}
+console.log('PASS player long reverse order turns toward destination');

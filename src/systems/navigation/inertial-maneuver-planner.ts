@@ -47,6 +47,7 @@ export interface ManeuverPlanningInput {
   readonly adaptiveSearch?: boolean;
   readonly backgroundSearch?: boolean;
   readonly preferredHeading?: number;
+  readonly preferForwardTravel?: boolean;
   readonly speedFactor?: number;
   readonly continuousFlight?: boolean;
 }
@@ -225,8 +226,33 @@ function candidates(
       speed,
     });
   }
+  if (forwardTravelWeight(input) > 0) {
+    commands.push({
+      kind: 'turn-translate',
+      heading: bearing,
+      direction: { x: Math.cos(bearing), y: Math.sin(bearing) },
+      speed: Math.min(speed, performance.combatSpeed * 0.4),
+    });
+  }
   addCompositeCandidates(commands, input, bearing, speed);
   return commands;
+}
+
+function forwardTravelWeight(input: ManeuverPlanningInput): number {
+  if (!input.preferForwardTravel || input.performance.omnidirectional) return 0;
+  const distance = range(input.ship.position, input.target);
+  return Math.min(1, Math.max(0, (distance - 60) / 100));
+}
+
+function forwardTravelPenalty(input: ManeuverPlanningInput, trial: PhysicalShipState): number {
+  const weight = forwardTravelWeight(input);
+  if (weight === 0) return 0;
+  const bearing = Math.atan2(
+    input.target.y - input.ship.position.y,
+    input.target.x - input.ship.position.x
+  );
+  const error = Math.abs(flightAngleDelta(trial.headingRadians, bearing));
+  return weight * input.performance.combatSpeed * 1.5 * (1 - Math.cos(error));
 }
 
 function addCompositeCandidates(
@@ -338,6 +364,7 @@ function forecast(
     remaining -
     overshoot * 2 -
     effort * 0.5 -
+    forwardTravelPenalty(input, trial) -
     (input.preferredHeading === undefined
       ? 0
       : 35 * Math.abs(Math.sin((trial.headingRadians - input.preferredHeading) / 2))) +
