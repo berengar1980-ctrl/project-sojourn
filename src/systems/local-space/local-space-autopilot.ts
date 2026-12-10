@@ -437,16 +437,15 @@ function advanceForwardRoute(
   ship.lateralThrust = 0;
 
   const terminal = brakeAtFinalWaypoint && finalWaypoint;
-  const desiredSpeed =
-    terminal
-      ? terminalApproachSpeed(
-          cruiseSpeed,
-          remainingDistance,
-          (performance?.accelerationMetersPerSecond2 ?? 30) *
-            (constrained || remainingTurn > 0.35 ? ROUTE_ACCELERATION_MARGIN : 1),
-          deltaSeconds
-        )
-      : cruiseSpeed;
+  const desiredSpeed = terminal
+    ? terminalApproachSpeed(
+        cruiseSpeed,
+        remainingDistance,
+        (performance?.accelerationMetersPerSecond2 ?? 30) *
+          (constrained || remainingTurn > 0.35 ? ROUTE_ACCELERATION_MARGIN : 1),
+        deltaSeconds
+      )
+    : cruiseSpeed;
   const dx = waypoint.x - ship.position.x;
   const dy = waypoint.y - ship.position.y;
   const magnitude = Math.hypot(dx, dy);
