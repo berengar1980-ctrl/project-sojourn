@@ -64,12 +64,7 @@ export function createLocalPanelActions(context: LocalActionContext): LocalPanel
       navigationRequest += 1;
       const request = navigationRequest;
       const plan = await calculatePointRoute(activeSpace, target);
-      if (
-        context.getSpace() !== activeSpace ||
-        request !== navigationRequest
-      ) {
-        return false;
-      }
+      if (context.getSpace() !== activeSpace || request !== navigationRequest) return false;
 
       const endpoint = plan.route[plan.route.length - 1] ?? target;
       activeSpace.startNavigation(endpoint, plan.route);
