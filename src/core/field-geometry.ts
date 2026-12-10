@@ -399,3 +399,22 @@ export function routeEntryBrakingPoint(
 export function routeRecoverySpeedFactor(waitingSeconds: number): number {
   return waitingSeconds >= 8 ? 0.35 : 0;
 }
+
+export function routeMotionInputs(
+  pose: { velocity: WorldPoint; headingRadians: number },
+  acceleration: number,
+  turnRate: number
+): { entryMotion: RouteEntryMotion; predictionSeconds: number } {
+  return {
+    entryMotion: {
+      velocity: { ...pose.velocity },
+      headingRadians: pose.headingRadians,
+      acceleration,
+      turnRate,
+    },
+    predictionSeconds: routePredictionSeconds(
+      Math.hypot(pose.velocity.x, pose.velocity.y),
+      acceleration
+    ),
+  };
+}
