@@ -113,6 +113,32 @@ calls.length = 0;
 renderers.drawFieldNpcThrusters({}, {}, {}, { longitudinalThrust: -0.5 }, null, 1, 'below', engine);
 assert.equal(calls[0].intensity, 0, 'counterthrust does not fire the main engines');
 assert.equal(calls[2].demand.longitudinalThrust, -0.5);
+// Two hulls on the same canvas must never share a held thrust command.
+const sharedContext = {};
+const sharedPoints = {};
+const renderShip = (ship, time) => {
+  renderers.drawFieldNpcThrusters(
+    sharedContext,
+    sharedPoints,
+    {},
+    ship,
+    null,
+    time,
+    'below',
+    engine
+  );
+  return calls.splice(0);
+};
+calls.length = 0;
+const powered = { id: 'one', longitudinalThrust: 0.6, angularThrust: 0.5 };
+assert.equal(renderShip(powered, 2)[0].intensity, 0.6);
+assert.equal(renderShip({ id: 'two' }, 2)[0].intensity, 0);
+const held = renderShip({ id: 'one' }, 2.1);
+assert.equal(held[0].intensity, 0.6);
+assert.equal(held[2].demand.angularThrust, 0.5);
+assert.equal(renderShip({ id: 'two' }, 2.1)[2].demand.angularThrust, 0);
+assert.equal(renderShip({ id: 'one', longitudinalThrust: -0.5 }, 2.15)[0].intensity, 0);
+assert.equal(renderShip({ id: 'one' }, 2.4)[2].demand.angularThrust, 0);
 for (const field of [miningPlayer, salvagePlayer]) {
   assert(field.includes('new FleetNativeCombatRenderer(') && field.includes('model.combat,'));
   assert(field.includes('drawFieldPlayerThrusters('));

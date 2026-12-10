@@ -1,13 +1,50 @@
 import type { ShipEffectLayer, ShipHardpoints } from '../../core/ship-types';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { StrategicCombatantSnapshot } from '../../systems/combat/strategic-combat-types';
-import { mainEngineThrust } from '../../systems/ships/ship-maneuver-thrusters';
+import {
+  mainEngineThrust,
+  ThrusterPresentation,
+} from '../../systems/ships/ship-maneuver-thrusters';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 
 const engines = new ShipEngineEffectsRenderer();
 const maneuver = new ShipManeuverEffectsRenderer();
+
+interface ThrusterScene {
+  readonly ships: Map<string, { presentation: ThrusterPresentation; seenAt: number }>;
+  lastSweep: number;
+}
+
+const scenes = new WeakMap<CanvasRenderingContext2D, ThrusterScene>();
+
+function scenePresentation(
+  context: CanvasRenderingContext2D,
+  ship: Partial<ManeuveringShipControls> & { readonly id?: string },
+  time: number
+): ThrusterPresentation {
+  let scene = scenes.get(context);
+  if (!scene) {
+    scene = { ships: new Map(), lastSweep: time };
+    scenes.set(context, scene);
+  }
+  if (time < scene.lastSweep) scene.ships.clear();
+  if (time < scene.lastSweep || time - scene.lastSweep >= 1) {
+    for (const [id, entry] of scene.ships) {
+      if (time - entry.seenAt > 1) scene.ships.delete(id);
+    }
+    scene.lastSweep = time;
+  }
+  const key = ship.id ?? 'field-player';
+  let entry = scene.ships.get(key);
+  if (!entry) {
+    entry = { presentation: new ThrusterPresentation(), seenAt: time };
+    scene.ships.set(key, entry);
+  }
+  entry.seenAt = time;
+  return entry.presentation;
+}
 
 /** Observational rendering only: no inferred thrust from ship velocity. */
 export function shipThrusterDemand(ship: Partial<ManeuveringShipControls>) {
@@ -35,7 +72,9 @@ function drawPhysicalThrusters(
   maneuverRenderer: ShipManeuverEffectsRenderer,
   boosted = false
 ): void {
-  const { intensity, demand } = shipThrusterDemand(ship);
+  const raw = shipThrusterDemand(ship).demand;
+  const demand = scenePresentation(context, ship, timeSeconds).update(source, raw, timeSeconds);
+  const intensity = mainEngineThrust(demand);
   engineRenderer.drawExhaust(context, source, geometry, intensity, timeSeconds, layer, boosted);
   engineRenderer.drawGlow(context, source, geometry, intensity, timeSeconds, layer);
   maneuverRenderer.draw(context, source, geometry, demand, timeSeconds, layer);
