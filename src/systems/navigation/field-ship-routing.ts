@@ -60,7 +60,7 @@ export function moveFieldShip(
             routePhysicalSpeed(ship),
             performance?.accelerationMetersPerSecond2 ?? 30
           ),
-          ...workerRouteMotion(ship, performance),
+          ...workerRouteMotion(ship, speed, performance),
           ...goal,
           ...(performance?.omnidirectional ? {} : { advanceWaypoints: false }),
           owner: ship,
@@ -111,11 +111,16 @@ export function moveFieldShip(
   return distance(ship.position, target) <= 2 && Math.hypot(ship.velocity.x, ship.velocity.y) <= 2;
 }
 
-function workerRouteMotion(ship: FieldRouteShip, performance?: ShipFlightPerformance) {
+function workerRouteMotion(
+  ship: FieldRouteShip,
+  speed: number,
+  performance?: ShipFlightPerformance
+) {
   if (!performance || performance.omnidirectional) return {};
   return routeMotionInputs(
     ship,
     performance.accelerationMetersPerSecond2,
-    performance.turnRateRadiansPerSecond
+    performance.turnRateRadiansPerSecond,
+    speed
   );
 }
