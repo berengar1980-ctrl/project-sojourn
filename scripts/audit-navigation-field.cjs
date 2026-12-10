@@ -135,6 +135,21 @@ function lateralKind(ship) {
   return null;
 }
 
+function recordLateral(snapshot, ship, state, metrics) {
+  const currentKind = snapshot.navigationTarget ? lateralKind(ship) : null;
+  if (currentKind !== state.kind) {
+    state.kind = currentKind;
+    state.seconds = 0;
+  }
+  if (!state.kind) return;
+  state.seconds += dt;
+  metrics.lateralSeconds += dt;
+  if (state.seconds >= 0.4 && state.seconds - dt < 0.4) {
+    if (state.kind === 'sideways') metrics.sidewaysEpisodes++;
+    else metrics.diagonalEpisodes++;
+  }
+}
+
 function simulate(hull, seed) {
   const instance = generateMiningSpace('navigation-audit', seed);
   const goals = clearGoals(instance);
@@ -162,8 +177,7 @@ function simulate(hull, seed) {
   let activeGoal;
   let goalIndex = 0;
   let wasContact = false;
-  let kind = null;
-  let kindSeconds = 0;
+  const lateralState = { kind: null, seconds: 0 };
   let deviationSum = 0;
   let deviationSamples = 0;
   const orderFrames = Math.round(20 / dt);
@@ -192,19 +206,7 @@ function simulate(hull, seed) {
     if (arrived && distance(ship.position, activeGoal) <= 2) metrics.arrivals++;
     if (Math.hypot(ship.velocity.x, ship.velocity.y) > 5) metrics.movingSeconds += dt;
 
-    const currentKind = snapshot.navigationTarget ? lateralKind(ship) : null;
-    if (currentKind !== kind) {
-      kind = currentKind;
-      kindSeconds = 0;
-    }
-    if (kind) {
-      kindSeconds += dt;
-      metrics.lateralSeconds += dt;
-      if (kindSeconds >= 0.4 && kindSeconds - dt < 0.4) {
-        if (kind === 'sideways') metrics.sidewaysEpisodes++;
-        else metrics.diagonalEpisodes++;
-      }
-    }
+    recordLateral(snapshot, ship, lateralState, metrics);
 
     // Same nearest-segment metric for the historical base and the candidate.
     const squared = routeDeviation(ship.position, snapshot.navigationRoute);
