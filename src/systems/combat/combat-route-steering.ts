@@ -1,14 +1,12 @@
 import type { MineContactLevel, ShipMineDefinition } from '../../core/combat-types';
 import { detectShipMine } from './mine-detection-service';
-import { combatRouteHeading } from './combat-asteroid-routing';
+import { combatLateralWaypoint, combatRouteHeading } from './combat-asteroid-routing';
 import {
   routeEntrySpeedLimit,
   routeLateralSpeed,
   routeRecoverySpeedFactor,
-  routeShouldStrafe,
   ROUTE_ACCELERATION_MARGIN,
 } from '../../core/field-geometry';
-import { isUncrewedDrone } from '../../core/security-drone';
 import { shieldWorldCenter } from '../../core/ship-contact-geometry';
 import { asteroidCoverHeading } from './combat-asteroid-cover';
 import { predictedCollisionEvasion } from './combat-collision-evasion';
@@ -235,20 +233,14 @@ export function tacticalLateralSpeed(
   kind: CombatFlightIntent['kind']
 ): number | undefined {
   if (kind !== 'intercept' && kind !== 'pursuit') return undefined;
-  if (isUncrewedDrone(ship.setup.id, ship.setup.shipId)) return undefined;
-  const remaining = ship.asteroidRoute;
-  if (!remaining || remaining.length < 2) return undefined;
-  const waypoint = remaining[0]!;
+  const offset = combatLateralWaypoint(ship);
+  if (!offset) return undefined;
+  const { waypoint, profile } = offset;
   const dx = waypoint.x - ship.position.x;
   const dy = waypoint.y - ship.position.y;
   const range = Math.hypot(dx, dy);
   if (range < 1 || (dx * direction.x + dy * direction.y) / range < 0.98) return undefined;
-  const cruiseSpeed = Math.max(65, ship.setup.combatSpeed ?? 120);
-  const acceleration = Math.max(12, ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION);
-  const turnRate = Math.max(0.25, ship.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE);
-  const route = [ship.asteroidRouteOrigin ?? ship.position, ...remaining];
-  const profile = { cruiseSpeed, acceleration, turnRate, brakeAtEnd: false };
-  if (!routeShouldStrafe(ship, route, 1, profile)) return undefined;
+  const { cruiseSpeed, acceleration } = profile;
   const brakingSpeed = Math.sqrt(2 * acceleration * ROUTE_ACCELERATION_MARGIN * range);
   return Math.min(routeLateralSpeed(cruiseSpeed), brakingSpeed) / cruiseSpeed;
 }
