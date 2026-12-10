@@ -256,8 +256,6 @@ export function moveCombatant(
     deltaSeconds,
     deliberateRam
   );
-  let { direction } = intent;
-  let targetSpeedFactor = intent.speedFactor;
   if (intent.kind === 'pass') combatant.combatIntent = 'ANGRIFFSPASSAGE';
   if (intent.kind === 'extend') combatant.combatIntent = 'ABSTAND GEWINNEN';
 
@@ -271,14 +269,13 @@ export function moveCombatant(
     toward,
     deliberateRam,
     {
-      direction,
-      targetSpeedFactor,
+      direction: intent.direction,
+      targetSpeedFactor: intent.speedFactor,
       intentKind: intent.kind,
       ...(intent.destination ? { destination: intent.destination } : {}),
     }
   );
-  direction = steering.direction;
-  targetSpeedFactor = steering.targetSpeedFactor;
+  const direction = steering.direction;
 
   const posture = chooseNavigationPosture(
     {
@@ -291,11 +288,10 @@ export function moveCombatant(
       canAim: steering.canAim,
       deliberateRam,
     },
-    targetSpeedFactor,
+    steering.targetSpeedFactor,
     steering.routeStrafeSpeedFactor
   );
-  const headingDirection = posture.heading;
-  targetSpeedFactor = posture.targetSpeedFactor;
+  const targetSpeedFactor = posture.targetSpeedFactor;
   // RCS corrects the escape velocity before the hull completes its turn.
   const headingError = flightAngleDelta(
     combatant.headingRadians,
@@ -305,7 +301,7 @@ export function moveCombatant(
   updateStandardCombatBoost(
     combatant,
     enemy,
-    headingDirection,
+    posture.heading,
     range,
     desired,
     targetSpeedFactor,
@@ -318,7 +314,7 @@ export function moveCombatant(
     enemy,
     deltaSeconds,
     arena,
-    headingDirection,
+    posture.heading,
     targetSpeedFactor,
     escapeStrafe ? direction : posture.strafe,
     claimImpact
