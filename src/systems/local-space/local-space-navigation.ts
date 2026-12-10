@@ -13,6 +13,7 @@ import { workPointFromDirection, workSurfaceDistance } from './local-space-work-
 import {
   fastFlankRoute,
   roundRoute,
+  preferredOffsetRoute,
   routeObstacleVelocity,
   routeSegmentClear,
   type RouteObstacle,
@@ -370,12 +371,32 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
   const first = ordinary.route[1];
   if (!options.entryMotion || !first || ordinary.compromised) return ordinary;
   const entry = routeEntryBrakingPoint(options.start, first, options.entryMotion);
-  if (!entry || !safeRouteEntry(options, entry)) return ordinary;
+  if (!entry || !safeRouteEntry(options, entry)) return considerOffsetRoute(options, ordinary);
   const continuation = planGeometricPointRoute({ ...options, start: entry });
   if (continuation.compromised || continuation.route.length < 2) return ordinary;
   const route = [options.start, ...continuation.route];
   // The committed braking point must be recognized as a stop by the shared follower.
   return routeCornerRequiresStop(route, 1) ? { route, compromised: false } : ordinary;
+}
+
+function considerOffsetRoute(
+  options: PointRoutePlanningOptions,
+  ordinary: PointRoutePlan
+): PointRoutePlan {
+  const motion = options.entryMotion!;
+  const obstacles = predictedObstacles(
+    options.asteroids.filter((rock) => rock.routeBlocking),
+    options.predictionSeconds ?? 0
+  );
+  const route = preferredOffsetRoute(
+    ordinary.route,
+    motion,
+    obstacles,
+    options.clearance,
+    options.width,
+    options.height
+  );
+  return { ...ordinary, route };
 }
 
 function safeRouteEntry(options: PointRoutePlanningOptions, entry: WorldPoint): boolean {
