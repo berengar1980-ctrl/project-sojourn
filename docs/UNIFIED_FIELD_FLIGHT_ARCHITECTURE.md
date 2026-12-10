@@ -2580,3 +2580,40 @@ No historical hashes, base physics, ship stats, contacts or audio changed.
 New tests cover candidate selection/rejection and tactical eligibility.
 Actual complete combat trajectories, collision frequency and dense field
 retargeting remain to be verified on this head; no merge or full acceptance.
+
+### Production-path navigation audit and combat progress sampling (PR #466)
+
+CI 48507515809 on 985e358f failed Prettier in local-space-route-flanks.ts
+and route-retarget-progress.test.cjs; browser restart smoke passed. The
+subsequent checks were skipped. The two files were revised, and the
+existing quality gate now prints the actual formatter diff on failure
+without relaxing the required check. Local GitHub checkout still fails
+DNS resolution; no claim of successful local preflight.
+
+The tactical recovery previously sampled progress only after a route
+was blocked or escape debt already existed. Existing but stalled ordinary
+multi-leg detours now sample distance to the active committed waypoint
+using the existing traffic progress owner. A four-second stall can enter
+the existing recovery policy. Ram, committed pass, escape and drone
+routes retain their previous monitoring behavior. The dense interception
+regression now checks that a stationary combatant accumulates debt while
+its valid route remains committed. Manual point navigation avoids
+repeated empty-route searches between its bounded retry and risk course.
+
+Added scripts/audit-navigation-field.cjs, a diagnostic that uses the
+actual generated standard field, canonical player hull and movement
+definitions, local scene service, body integration and physical contact
+solver. Identical seeded goal sequences alternate sides every 20 seconds
+for 600 simulated seconds per hull (or until hull destruction).
+It reports moving retargets, arrivals, empty/compromised plans, risk
+courses, contact events and episodes, delivered impact damage, sustained
+lateral/diagonal translation episodes and seconds, travel time and
+nearest-route-segment RMS deviation. It observes the existing contact
+boundary only; it does not change physics or damage. The temporary
+PR-specific navigation-audit CI job runs the same diagnostic on the
+exact base and candidate in separate worktrees, independently of the
+quality gate. One seed per hull is a smoke comparison, not a population
+probability. Additional seeds may be set through SOJOURN_NAV_AUDIT_SEEDS.
+Remove the branch-specific job trigger after this acceptance work.
+No historical reference or test criterion weakened. Full CI, actual
+comparison results and normal tactical detour integration remain open.
