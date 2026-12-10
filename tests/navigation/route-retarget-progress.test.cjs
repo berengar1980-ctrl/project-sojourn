@@ -11,9 +11,7 @@ const { routeEntrySpeedLimit, routeMotionInputs, routeRecoverySpeedFactor } = lo
   'src/core/field-geometry.ts'
 );
 const { tacticalRouteRecoverySpeed } = load('src/systems/combat/combat-route-steering.ts');
-const { LocalSpaceAutopilotHazards } = load(
-  'src/systems/local-space/local-space-autopilot-hazards.ts'
-);
+const { LocalSpaceAutopilotHazards } = load('src/systems/local-space/local-space-autopilot-hazards.ts');
 const { remainingNavigationRoute } = load('src/ui/local-space/local-space-navigation-route.ts');
 
 const start = { x: 1000, y: 1000 };
