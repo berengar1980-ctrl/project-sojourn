@@ -164,13 +164,14 @@ function advanceCommittedRouteStep(
   const constrained = !escape && !options.performance?.omnidirectional && route.length > 2;
   const lateral = constrained && routeShouldStrafe(ship, route, index, profile);
   const final = index === route.length - 1;
-  const stop = final || escape || (constrained && routeCornerRequiresStop(route, index));
+  const cornerStop = constrained && routeCornerRequiresStop(route, index);
+  const stop = final || escape || cornerStop;
   const planned = constrained
     ? routePlannedSpeed(ship.position, route, index, profile)
     : profile.cruiseSpeed;
   const speed = routeEntryLimitedSpeed(ship, waypoint, index, planned, profile, options, escape);
   const range = distance(ship.position, waypoint);
-  if (stop && constrained && !final && range <= CORNER_STOP_TOLERANCE) {
+  if (cornerStop && range <= CORNER_STOP_TOLERANCE) {
     ship.angularThrust = 0;
     ship.turnRateRadiansPerSecond = 0;
     brakeShip(ship, options.deltaSeconds, options.performance, options.bounds);
