@@ -350,7 +350,13 @@ export function steerCombatRoute(
     collision: Boolean(evasion),
     detour: routeBlocked,
   });
-  return finishTacticalSteering(combatant, direction, targetSpeedFactor, posture.intentKind, safety);
+  return finishTacticalSteering(
+    combatant,
+    direction,
+    targetSpeedFactor,
+    posture.intentKind,
+    safety
+  );
 }
 
 function finishTacticalSteering(
