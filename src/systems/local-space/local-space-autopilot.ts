@@ -36,6 +36,8 @@ import {
   routeSpeedProfile,
   routePerformance,
   routeTranslation,
+  routeCornerCapture,
+  routeEntryLimitedSpeed,
   type RouteMotionOptions,
 } from './local-space-route-motion-policy';
 
@@ -162,9 +164,10 @@ function advanceCommittedRouteStep(
   const lateral = constrained && routeShouldStrafe(ship, route, index, profile);
   const final = index === route.length - 1;
   const stop = final || escape || (constrained && routeCornerRequiresStop(route, index));
-  const speed = constrained
+  const planned = constrained
     ? routePlannedSpeed(ship.position, route, index, profile)
     : profile.cruiseSpeed;
+  const speed = routeEntryLimitedSpeed(ship, waypoint, index, planned, profile, options, escape);
   const range = distance(ship.position, waypoint);
   if (lateral) {
     advanceFixedHeadingCorrection(
@@ -189,7 +192,7 @@ function advanceCommittedRouteStep(
     escape || (stop && (!final || options.brakeAtFinalWaypoint)),
     options.allowReverseCorrection,
     options.turnRateMultiplier,
-    constrained ? routePerformance(options, profile, speed) : options.performance,
+    constrained || speed < planned ? routePerformance(options, profile, speed) : options.performance,
     options.bounds,
     constrained
   );
@@ -214,7 +217,7 @@ export function advanceAutopilotRoute(
   const start = { ...ship.position };
   const escape = autopilotEscape(
     ship,
-    traffic?.destination ?? route[route.length - 1],
+    route[index] ?? traffic?.destination,
     traffic,
     bounds
   );
@@ -339,7 +342,7 @@ function routeWaypointReached(
       waypoint,
       route[index - 1],
       constrained
-        ? Math.min(4, routeWaypointCaptureRadius(routePhysicalSpeed(ship)))
+        ? routeCornerCapture(route, index, routeWaypointCaptureRadius(routePhysicalSpeed(ship)))
         : routeWaypointCaptureRadius(routePhysicalSpeed(ship))
     );
   }
