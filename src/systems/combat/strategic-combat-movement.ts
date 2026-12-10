@@ -217,6 +217,7 @@ function chooseNavigationPosture(
 
 function stopDestroyedCombatant(combatant: MutableCombatant): void {
   delete combatant.tractorLockSourceId;
+  delete combatant.cruiseThrust;
   combatant.velocity.x = 0;
   combatant.velocity.y = 0;
   combatant.turnRateRadiansPerSecond = 0;

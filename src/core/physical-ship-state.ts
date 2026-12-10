@@ -15,6 +15,8 @@ export interface PhysicalShipState {
   angularThrust: number;
   lateralThrust: number;
   longitudinalThrust: number;
+  /** Presentation-only powered forward command at steady speed. */
+  cruiseThrust?: boolean;
   /** True only for deliberately small station-keeping RCS impulses. */
   rcsOnly?: boolean;
 }
@@ -24,6 +26,7 @@ export interface ManeuveringShipControls {
   angularThrust: number;
   lateralThrust?: number;
   longitudinalThrust?: number;
+  cruiseThrust?: boolean;
   rcsOnly?: boolean;
 }
 
@@ -75,6 +78,8 @@ export function syncShipManeuvering(
   ship.angularThrust = maneuvering.angularThrust ?? 0;
   ship.lateralThrust = maneuvering.lateralThrust ?? 0;
   ship.longitudinalThrust = maneuvering.longitudinalThrust ?? 0;
+  if (maneuvering.cruiseThrust) ship.cruiseThrust = true;
+  else delete ship.cruiseThrust;
   if (maneuvering.rcsOnly) ship.rcsOnly = true;
   else delete ship.rcsOnly;
 }

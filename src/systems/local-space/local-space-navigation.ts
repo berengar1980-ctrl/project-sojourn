@@ -334,7 +334,6 @@ export function planMiningApproachRoute(options: RoutePlanningOptions): readonly
   );
 }
 
-/** Plan from the live pose; prefer a safe braking lead when momentum opposes the first leg. */
 export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePlan {
   const ordinary = planGeometricPointRoute(options);
   if (!ordinary.route.length) return presentGeometryRoute(options, ordinary);
@@ -346,13 +345,11 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
   const continuation = planGeometricPointRoute({ ...options, start: entry });
   if (continuation.compromised || continuation.route.length < 2) return ordinary;
   const route = [options.start, ...continuation.route];
-  // The committed braking point must be recognized as a stop by the shared follower.
   return routeCornerRequiresStop(route, 1)
     ? { route: roundedMotionRoute(options, route, false, true), compromised: false }
     : considerOffsetRoute(options, ordinary);
 }
 
-/** A forecast is a warning, not a permanent wall. Never relax the physical floor. */
 function presentGeometryRoute(
   options: PointRoutePlanningOptions,
   failed: PointRoutePlan

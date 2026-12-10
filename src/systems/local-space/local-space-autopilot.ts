@@ -63,6 +63,7 @@ export function resetAutopilotMotion(ship: LocalShipState): void {
   ship.lateralThrust = 0;
   ship.longitudinalThrust = 0;
   delete ship.rcsOnly;
+  delete ship.cruiseThrust;
 }
 
 function canReverseToFinalWaypoint(
@@ -161,7 +162,6 @@ function advanceCommittedRouteStep(
   options: RouteMotionOptions
 ): { stop: boolean; speed: number; constrained: boolean } {
   const profile = routeSpeedProfile(options, MAX_TURN_RATE);
-  // A direct order or omnidirectional hull does not need a corner controller.
   const constrained = !escape && !options.performance?.omnidirectional && route.length > 2;
   const lateral = constrained && routeShouldStrafe(ship, route, index, profile);
   const final = index === route.length - 1;
@@ -265,8 +265,6 @@ export function advanceAutopilotRoute(
       recoveryTraffic(traffic, escape)
     )
   ) {
-    // Reject the translation, not the turn. Otherwise a ship facing a rock
-    // repeatedly proposes the same blocked step and can never turn clear.
     commitFlightRotation(ship, trial);
     brakeShip(ship, deltaSeconds, performance, bounds);
     noteTrafficProgress(ship, deltaSeconds, true);
@@ -404,6 +402,8 @@ function commitFlightPose(ship: LocalShipState, trial: LocalShipState): void {
     longitudinalThrust: trial.longitudinalThrust,
   });
   if (!trial.rcsOnly) delete ship.rcsOnly;
+  if (trial.cruiseThrust) ship.cruiseThrust = true;
+  else delete ship.cruiseThrust;
 }
 
 function routeCommandContext(

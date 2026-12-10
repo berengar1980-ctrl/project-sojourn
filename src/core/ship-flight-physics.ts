@@ -158,6 +158,7 @@ export function applyShipVelocityCommand(
   if (dt === 0) return;
   // Idle RCS telemetry is transient; ordinary flight never inherits it.
   delete ship.rcsOnly;
+  delete ship.cruiseThrust;
   if (command.authority && !flightCanTranslate(command.authority)) {
     advanceUnpoweredShip(ship, dt, command.bounds, command.authority);
     return;
@@ -247,6 +248,23 @@ export function applySteeredShipThrust(
     targetSpeed,
     ...(translation ? { rcsMultiplier: translationMultiplier } : {}),
   });
+  if (command.deltaSeconds > 0 && forwardCruiseCommand(ship, command, direction, targetSpeed))
+    ship.cruiseThrust = true;
+}
+
+/** Visual intent only: an aligned powered cruise is not an acceleration impulse. */
+function forwardCruiseCommand(
+  ship: PhysicalShipState,
+  command: SteeredShipThrustCommand,
+  direction: WorldPoint,
+  speed: number
+): boolean {
+  if (command.authority && !flightCanTranslate(command.authority)) return false;
+  if (speed < 12 || ship.longitudinalThrust < -0.02) return false;
+  const forward =
+    Math.cos(ship.headingRadians) * direction.x + Math.sin(ship.headingRadians) * direction.y;
+  const current = Math.hypot(ship.velocity.x, ship.velocity.y);
+  return forward >= 0.94 && current >= speed * 0.7;
 }
 
 /** Record the acceleration actually delivered by the shared command. */
@@ -291,6 +309,7 @@ export function advanceUnpoweredShip(
 ): void {
   ship.longitudinalThrust = 0;
   ship.lateralThrust = 0;
+  delete ship.cruiseThrust;
   if (!authority.powerAvailable) {
     ship.turnRateRadiansPerSecond = 0;
     ship.angularThrust = 0;
