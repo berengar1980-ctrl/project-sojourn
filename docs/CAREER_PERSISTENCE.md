@@ -2706,3 +2706,14 @@ that allowance. Background searches use a compact candidate set with full
 fallback on unsafe or stalled forecasts, and a longer routine refresh interval
 away from arrival. Physics steps, economic work clocks and mounted-scene
 commands are unchanged. Campaign performance and replay require verification.
+
+## Campaign field simulation LOD
+
+The existing field schedulers select visible, warm (committed player destination
+or current star-map location), or abstract. Only free NPC movement changes in
+abstract fields: the shared route lifecycle advances distance and writes the
+same pose and velocity, using the existing traffic clearance check. Full
+movement resumes from that pose without spawning a replacement actor. The
+worker, resource, depot, detection, combat and checkpoint authorities remain
+unchanged. Existing contact and work ticks are retained in this first package;
+full background combat also stays native. LOD is derived, not serialized.

@@ -6,6 +6,8 @@ import { distance, routeGoalMoved } from '../../core/field-geometry';
 import { fieldExitReached } from '../../core/local-space-exit';
 import { InertialNavigationRuntime } from './inertial-navigation-runtime';
 import { currentBackgroundPlanningBudget } from './inertial-planning-budget';
+import { currentFieldSimulationLod } from './field-simulation-lod';
+import { advanceAbstractFieldOrder } from './abstract-field-navigation';
 import { measurePerformance } from '../../core/performance-diagnostics';
 import type { FieldRouteState, RouteGoalOptions } from './field-route-lifecycle';
 import {
@@ -20,6 +22,7 @@ import type { FieldRouteObstacle } from '../../core/field-traffic-types';
 
 export type { FieldRouteObstacle } from '../../core/field-traffic-types';
 export { fieldRouteTarget, type FieldRouteState } from './field-route-lifecycle';
+export { withFieldSimulationLod } from './field-simulation-lod';
 
 export interface FieldRouteShip extends PhysicalShipState {
   readonly speed: number;
@@ -44,6 +47,43 @@ function finishFieldOrder(ship: FieldRouteShip): true {
   return true;
 }
 
+function tryAbstractFieldOrder(
+  ship: FieldRouteShip,
+  target: WorldPoint,
+  speed: number,
+  dt: number,
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number,
+  goal: RouteGoalOptions,
+  performance?: ShipFlightPerformance,
+  bounds?: ShipFlightBounds
+): boolean | undefined {
+  if (
+    currentFieldSimulationLod() === 'abstract' &&
+    (!performance?.authority ||
+      (performance.authority.engineAvailable && performance.authority.powerAvailable))
+  ) {
+    if (fieldCommandClocks.delete(ship)) delete ship.routeState;
+    const before = { ...ship.position };
+    const arrived = measurePerformance('sim.field.abstract-advance', () =>
+      advanceAbstractFieldOrder({
+        ship,
+        target,
+        seconds: dt,
+        cruiseSpeed: speed,
+        obstacles,
+        clearance,
+        goal,
+        ...(performance ? { performance } : {}),
+        ...(bounds ? { bounds } : {}),
+      })
+    );
+    noteTrafficProgress(ship, dt, distance(before, ship.position) < 0.01);
+    return arrived ? finishFieldOrder(ship) : false;
+  }
+  return undefined;
+}
+
 export function moveFieldShip(
   ship: FieldRouteShip,
   target: WorldPoint,
@@ -61,6 +101,18 @@ export function moveFieldShip(
     return finishFieldOrder(ship);
   }
   beginTrafficLeg(ship, target);
+  const abstract = tryAbstractFieldOrder(
+    ship,
+    target,
+    speed,
+    dt,
+    obstacles,
+    clearance,
+    goal,
+    performance,
+    bounds
+  );
+  if (abstract !== undefined) return abstract;
   const escape = trafficEscapeWaypoint(ship, obstacles, clearance, bounds);
   const runtime = fieldCommandClock(ship);
   const old = ship.routeState?.target;

@@ -1,3 +1,4 @@
+import { warmFieldLocation } from './game-controller-field-simulation-lod';
 import { recoverNpcEventField } from './game-controller-npc-event-stocks';
 import {
   balancePermanentSalvageStocks,
@@ -412,7 +413,7 @@ export function advanceControllerFieldWorld(
     const npc = context.economy.sectorNpcs.npcs.find((entry) => entry.id === duel.attacker.id);
     if (npc) combatLocations.add(npc.locationId);
   }
-  fieldWorld.tick(deltaSeconds, localId, (field, seconds) => {
+  const advanceField = (field: AsteroidFieldRuntime, seconds: number) => {
     const activeCombat = field.locationId === localId ? combat : null;
     const fieldCombat =
       activeCombat ?? context.engagements.fieldCombat?.(field.locationId, field.instance.seed);
@@ -461,7 +462,8 @@ export function advanceControllerFieldWorld(
         !activeCombat && field.locationId === localId ? scene?.instance.ship : undefined
       );
     }
-  });
+  };
+  fieldWorld.tick(deltaSeconds, localId, advanceField, warmFieldLocation(context));
   advanceRemainingWreckMotion(context, fieldWorld, deltaSeconds, localId, combatLocations);
 }
 

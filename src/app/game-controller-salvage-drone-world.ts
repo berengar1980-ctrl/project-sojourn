@@ -1,7 +1,8 @@
 import {
-  InertialPlanningBudget,
-  withBackgroundPlanningBudget,
-} from '../systems/navigation/inertial-planning-budget';
+  fieldSimulationLod,
+  withFieldSimulationLod,
+} from '../systems/navigation/field-simulation-lod';
+import { warmFieldLocation } from './game-controller-field-simulation-lod';
 import { isLogisticsDepotId } from '../core/logistics-depot';
 import type { SalvageField } from '../core/salvage-types';
 import { measurePerformance } from '../core/performance-diagnostics';
@@ -141,8 +142,7 @@ export function advanceCareerSalvageDrones(
       ? context.state.salvageScene?.getField().sourceLocationId
       : null;
   const fields = worlds(context);
-  const budget = new InertialPlanningBudget(6);
-  budget.beginTick();
+  const warmLocation = warmFieldLocation(context);
   const advanceWindow = (from: number, to: number) => {
     let index = 0;
     for (const [locationId, world] of fields) {
@@ -151,8 +151,9 @@ export function advanceCareerSalvageDrones(
       // One-off event maps retain their existing on-entry lifecycle.
       const location = narrowsSector.locations.find((entry) => entry.id === locationId);
       if (!location || (!location.activities.salvage && !isLogisticsDepotId(location.id))) continue;
+      const lod = fieldSimulationLod(locationId, activeLocation ?? null, warmLocation);
       measurePerformance('sim.salvage-world.field', () =>
-        withBackgroundPlanningBudget(budget, () =>
+        withFieldSimulationLod(lod, () =>
           advanceSalvageField(context, world, wreckWorld, locationId, 1)
         )
       );

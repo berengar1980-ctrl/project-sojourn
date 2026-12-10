@@ -1,7 +1,4 @@
-import {
-  InertialPlanningBudget,
-  withBackgroundPlanningBudget,
-} from '../navigation/inertial-planning-budget';
+import { fieldSimulationLod, withFieldSimulationLod } from '../navigation/field-simulation-lod';
 import { measurePerformance } from '../../core/performance-diagnostics';
 import { isCombatWreckVariant } from '../../core/combat-wreck-variant';
 import type { LocalAsteroid, LocalSpaceInstance, MiningChunk } from '../../core/local-space-types';
@@ -444,15 +441,14 @@ export class AsteroidFieldWorld {
   tick(
     deltaSeconds: number,
     activeLocationId: string | null,
-    onStep: (field: AsteroidFieldRuntime, seconds: number) => void
+    onStep: (field: AsteroidFieldRuntime, seconds: number) => void,
+    warmLocationId: string | null = null
   ): void {
     const dt = Math.min(0.25, Math.max(0, deltaSeconds));
     if (dt <= 0) return;
     const active = activeLocationId ? this.fields.get(activeLocationId) : null;
     if (active)
       measurePerformance('sim.field.active-step', () => onStep(active, Math.min(dt, 0.08)));
-    const budget = new InertialPlanningBudget(6);
-    budget.beginTick();
     const start = this.backgroundAccumulator;
     const end = start + dt;
     this.backgroundAccumulator = end >= 0.25 ? end - 0.25 : end;
@@ -464,7 +460,8 @@ export class AsteroidFieldWorld {
         const phase = (0.25 * ++index) / this.fields.size;
         if (field === active || phase <= from || phase > to) continue;
         measurePerformance('sim.field.background-field', () => {
-          withBackgroundPlanningBudget(budget, () => {
+          const lod = fieldSimulationLod(field.locationId, activeLocationId, warmLocationId);
+          withFieldSimulationLod(lod, () => {
             for (let i = 0; i < 4; i++) onStep(field, 0.0625);
           });
         });

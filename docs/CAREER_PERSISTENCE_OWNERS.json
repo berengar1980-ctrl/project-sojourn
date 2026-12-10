@@ -1,6 +1,10 @@
 {
   "version": 1,
   "modules": {
+    "src/app/game-controller-field-simulation-lod.ts": {
+      "mode": "derived",
+      "reason": "Warm location derived from existing committed navigation and scene state."
+    },
     "src/systems/campaigns/career-campaign-world-checkpoint.ts": {
       "mode": "persisted",
       "reason": "Validates versioned dynamic campaign world overlay, active foreign system and saved home return position.",
@@ -271,6 +275,10 @@
       "mode": "derived",
       "reason": "Stateless shared tractor setup and bounded physical impulse calculation; updates existing authoritative ship and field-body velocities without owning separate checkpoint state."
     },
+    "src/systems/navigation/abstract-field-navigation.ts": {
+      "mode": "derived",
+      "reason": "Time-distance progression over existing persisted field routes and physical poses; no independent state."
+    },
     "src/systems/navigation/field-patrol-route.ts": {
       "mode": "derived",
       "reason": "Pure bounded obstacle-visibility path calculation; the resulting patrol waypoint is checkpointed by the drone authority, while geometry is reconstructed from the current field."
@@ -282,6 +290,10 @@
     "src/systems/navigation/field-ship-routing.ts": {
       "mode": "transient",
       "reason": "Route waypoints are held on the existing ship routeState; no independent route cache is owned by this module. Persistence follows the owning ship checkpoint."
+    },
+    "src/systems/navigation/field-simulation-lod.ts": {
+      "mode": "transient",
+      "reason": "Synchronous field relevance scope; no saved or independently advanced actors."
     },
     "src/systems/navigation/field-traffic-obstacles.ts": {
       "mode": "derived",
