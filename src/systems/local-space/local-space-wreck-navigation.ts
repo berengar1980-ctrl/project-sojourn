@@ -74,6 +74,7 @@ function routeMotionOptions(
   return routeMotionInputs(
     options.instance.ship,
     options.flightPerformance?.accelerationMetersPerSecond2 ?? 30,
-    options.flightPerformance?.turnRateRadiansPerSecond ?? 1.15
+    options.flightPerformance?.turnRateRadiansPerSecond ?? 1.15,
+    options.flightPerformance?.combatSpeed
   );
 }
