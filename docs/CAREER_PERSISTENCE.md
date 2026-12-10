@@ -2613,3 +2613,12 @@ the omnidirectional drone trajectory after a multifield reload. Restored
 the existing omni waypoint lifecycle and direct flight command policy.
 No checkpoint schema changes or test expectation changes; restore
 continuity must be confirmed on the new CI revision.
+
+Live retarget and bounded recovery: planner motion inputs are derived
+from existing physical ship state and equipment; route display index is
+observational. The manual navigation retry/progress counters and risk
+mode belong to the existing transient local scene order and are cleared
+with that order. No new authoritative saved field or schema. NPC and
+combat recovery reuse existing checkpointed route and traffic progress.
+No added domain module requires a new owner classification. Existing
+multifield reload regression and full CI must be confirmed.
