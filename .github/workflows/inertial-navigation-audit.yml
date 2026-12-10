@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/systems/navigation/inertial-*.ts'
       - 'src/systems/combat/**'
+      - 'src/systems/operations/asteroid-field-world.ts'
+      - 'src/app/game-controller-salvage-drone-world.ts'
       - 'src/systems/local-space/**'
       - 'src/systems/salvage/**'
       - 'src/systems/navigation/field-ship-routing.ts'

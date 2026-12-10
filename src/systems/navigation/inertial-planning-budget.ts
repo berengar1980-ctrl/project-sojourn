@@ -29,3 +29,24 @@ export class InertialPlanningBudget {
     return { routine: this.used, emergency: this.emergency };
   }
 }
+
+// Background field batches are synchronous. Scope the shared allowance to the
+// existing campaign tick, without changing visible scene or combat commands.
+let backgroundBudget: InertialPlanningBudget | undefined;
+
+export function currentBackgroundPlanningBudget(): InertialPlanningBudget | undefined {
+  return backgroundBudget;
+}
+
+export function withBackgroundPlanningBudget<T>(
+  budget: InertialPlanningBudget,
+  advance: () => T
+): T {
+  const previous = backgroundBudget;
+  backgroundBudget = budget;
+  try {
+    return advance();
+  } finally {
+    backgroundBudget = previous;
+  }
+}

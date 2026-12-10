@@ -5,6 +5,8 @@ import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-fl
 import { distance, routeGoalMoved } from '../../core/field-geometry';
 import { fieldExitReached } from '../../core/local-space-exit';
 import { InertialNavigationRuntime } from './inertial-navigation-runtime';
+import { currentBackgroundPlanningBudget } from './inertial-planning-budget';
+import { measurePerformance } from '../../core/performance-diagnostics';
 import type { FieldRouteState, RouteGoalOptions } from './field-route-lifecycle';
 import {
   beginTrafficLeg,
@@ -65,21 +67,26 @@ export function moveFieldShip(
   if (!old || routeGoalMoved(old, target)) runtime.reset();
   const destination = escape ?? target;
   const before = { ...ship.position };
-  const points = runtime.advance(
-    {
-      ship,
-      target: destination,
-      performance: performance ?? {
-        combatSpeed: Math.max(0, speed),
-        turnRateRadiansPerSecond: 1.15,
-        accelerationMetersPerSecond2: 30,
+  const budget = currentBackgroundPlanningBudget();
+  const points = measurePerformance('sim.field.inertial-advance', () =>
+    runtime.advance(
+      {
+        ship,
+        target: destination,
+        performance: performance ?? {
+          combatSpeed: Math.max(0, speed),
+          turnRateRadiansPerSecond: 1.15,
+          accelerationMetersPerSecond2: 30,
+        },
+        obstacles,
+        clearance,
+        adaptiveSearch: true,
+        ...(budget ? { backgroundSearch: true } : {}),
+        ...(bounds ? { bounds } : {}),
       },
-      obstacles,
-      clearance,
-      adaptiveSearch: true,
-      ...(bounds ? { bounds } : {}),
-    },
-    dt
+      dt,
+      budget
+    )
   );
   // Keep the existing saved target contract; forecast samples are presentation only.
   ship.routeState = { target: { ...target }, points, index: 1 };

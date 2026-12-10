@@ -60,12 +60,13 @@ export class InertialNavigationRuntime {
     const ship = input.ship;
     const distance = Math.hypot(input.target.x - ship.position.x, input.target.y - ship.position.y);
     const interval = distance < 35 ? 0.15 : 0.6 + Math.max(0, Math.min(0.15, this.phase));
+    const routineInterval = input.backgroundSearch && distance >= 35 ? interval * 2 : interval;
     this.checks++;
     const urgent = this.plan ? this.contactAhead(input) : this.contactWhileWaiting(input);
     if (this.holdWaitingPosition(input, seconds, distance, urgent)) {
       return [{ ...ship.position }];
     }
-    const due = !this.plan || this.elapsed >= interval;
+    const due = !this.plan || this.elapsed >= routineInterval;
     if ((urgent || due) && (!budget || budget.claim(urgent))) {
       this.plan = planFlightManeuver({
         ...input,

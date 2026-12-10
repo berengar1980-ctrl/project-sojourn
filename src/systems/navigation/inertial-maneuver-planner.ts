@@ -45,6 +45,7 @@ export interface ManeuverPlanningInput {
   readonly previous?: FlightManeuver;
   readonly previousElapsedSeconds?: number;
   readonly adaptiveSearch?: boolean;
+  readonly backgroundSearch?: boolean;
   readonly preferredHeading?: number;
   readonly speedFactor?: number;
   readonly continuousFlight?: boolean;
@@ -340,12 +341,22 @@ export function planFlightManeuver(input: ManeuverPlanningInput): ManeuverPlan {
   const obstacles = nearbyObstacles(input, horizon);
   let best: ManeuverPlan | undefined;
   const previous = remainingManeuver(input);
-  const compact = input.adaptiveSearch === true && obstacles.length === 0;
-  for (const command of candidates(input, previous, compact)) {
+  const compact =
+    input.adaptiveSearch === true && (obstacles.length === 0 || input.backgroundSearch === true);
+  const commands = candidates(input, previous, compact);
+  for (const command of commands) {
     const plan = forecast(input, command, obstacles, horizon, previous);
     if (!best || (plan.safe && (!best.safe || plan.score > best.score))) best = plan;
     else if (!best.safe && !plan.safe && (plan.contactSeconds ?? 0) > (best.contactSeconds ?? 0))
       best = plan;
+  }
+  if (input.backgroundSearch && compact && obstacles.length && (!best?.safe || best.score < 1)) {
+    for (const command of candidates(input, previous, false)) {
+      const plan = forecast(input, command, obstacles, horizon, previous);
+      if (!best || (plan.safe && (!best.safe || plan.score > best.score))) best = plan;
+      else if (!best.safe && !plan.safe && (plan.contactSeconds ?? 0) > (best.contactSeconds ?? 0))
+        best = plan;
+    }
   }
   return forecast(input, best!.maneuver, obstacles, horizon, previous, true);
 }

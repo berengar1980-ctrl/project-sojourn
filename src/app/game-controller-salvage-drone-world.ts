@@ -1,3 +1,7 @@
+import {
+  InertialPlanningBudget,
+  withBackgroundPlanningBudget,
+} from '../systems/navigation/inertial-planning-budget';
 import { isLogisticsDepotId } from '../core/logistics-depot';
 import type { SalvageField } from '../core/salvage-types';
 import { measurePerformance } from '../core/performance-diagnostics';
@@ -137,6 +141,8 @@ export function advanceCareerSalvageDrones(
       ? context.state.salvageScene?.getField().sourceLocationId
       : null;
   const fields = worlds(context);
+  const budget = new InertialPlanningBudget(6);
+  budget.beginTick();
   const advanceWindow = (from: number, to: number) => {
     let index = 0;
     for (const [locationId, world] of fields) {
@@ -146,7 +152,9 @@ export function advanceCareerSalvageDrones(
       const location = narrowsSector.locations.find((entry) => entry.id === locationId);
       if (!location || (!location.activities.salvage && !isLogisticsDepotId(location.id))) continue;
       measurePerformance('sim.salvage-world.field', () =>
-        advanceSalvageField(context, world, wreckWorld, locationId, 1)
+        withBackgroundPlanningBudget(budget, () =>
+          advanceSalvageField(context, world, wreckWorld, locationId, 1)
+        )
       );
     }
   };

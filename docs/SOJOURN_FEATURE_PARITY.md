@@ -3127,3 +3127,10 @@ avoidance, supports continuous combat movement, preserves drone translation
 and suppresses tractor observers in all forecasts. Fleet reinforcement joins
 are capped at twenty active vessels. Regression workflow covers native combat
 and fleet contracts separately from the free-flight matrix.
+
+Offscreen mining and salvage field batches each share a transient six-search
+routine allowance per controller update. Immediate predicted contacts bypass
+that allowance. Background searches use a compact candidate set with full
+fallback on unsafe or stalled forecasts, and a longer routine refresh interval
+away from arrival. Physics steps, economic work clocks and mounted-scene
+commands are unchanged. Campaign performance and replay require verification.
