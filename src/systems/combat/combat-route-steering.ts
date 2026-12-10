@@ -313,7 +313,6 @@ export function steerCombatRoute(
   );
   const routeBlocked = waypoint?.x === 0 && waypoint.y === 0;
   const obstacle = obstacleAvoidance(combatant, arena);
-  // Only a nearby collision hazard overrides tactical cover.
   direction = applyMineAvoidance(
     routeTravelDirection(direction, waypoint, cover, obstacle, routeBlocked, fleeing),
     mineAvoidance
@@ -323,7 +322,6 @@ export function steerCombatRoute(
     direction = normalize(direction.x + obstacle.x * 2.4, direction.y + obstacle.y * 2.4);
   }
 
-  // Only a genuinely stalled route gets reduced-speed fallback or entry correction.
   targetSpeedFactor = tacticalRouteRecoverySpeed(
     combatant,
     direction,

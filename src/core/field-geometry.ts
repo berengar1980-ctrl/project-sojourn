@@ -344,8 +344,8 @@ export function routeShouldStrafe(
   const forward =
     restToRestSeconds(length, profile.cruiseSpeed, profile.acceleration) +
     (turnIn + turnOut) / Math.max(0.01, profile.turnRate);
-  // A small margin avoids selecting a slow offset on near-ties.
-  return lateral < forward * 0.85;
+  // A safe compact offset is eligible even when its estimated duration ties turning.
+  return lateral <= forward;
 }
 
 /** Estimate time to a point on a leg using signed current velocity and acceleration.

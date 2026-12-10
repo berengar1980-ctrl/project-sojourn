@@ -3117,3 +3117,12 @@ coverage. Protected combat intents and physical integration remain.
 48-run audit showed lower overall damage but worse rapid-retarget
 arrival and RMS deviation; no acceptance claim. New paired and targeted
 regression checks pending, historical hashes unchanged.
+
+## Review-log (2026-12-10): remove fixed RCS time hurdle
+
+Removed both 15% time-advantage gates, retained clearance and estimated
+time ranking, and added a near-tie eligibility regression. Previous
+focused tests passed; fixed two reported ESLint issues. Proposed
+continuous inertial curved trajectories, cruise presentation and
+opening-combat obstacle checks are not yet implemented. Full acceptance
+and latest CI pending.

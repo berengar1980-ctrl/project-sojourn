@@ -223,10 +223,7 @@ export function preferredOffsetRoute(
   let bestTime = routeManeuverSeconds(ordinary, motion, profile);
   for (const anchor of offsetAnchors(ordinary)) {
     const prefixes = offsetCandidates(ordinary[0]!, ordinary[anchor]!, motion.headingRadians);
-    const originalPrefix = ordinary.slice(0, anchor + 1);
-    const localBudget = routeManeuverSeconds(originalPrefix, motion, profile) * 0.85;
     for (const prefix of prefixes) {
-      if (routeManeuverSeconds(prefix, motion, profile) >= localBudget) continue;
       const candidate = [...prefix, ...ordinary.slice(anchor + 1)];
       const valid = validOffsetCandidate(
         candidate,
@@ -240,7 +237,7 @@ export function preferredOffsetRoute(
       );
       if (!valid) continue;
       const seconds = routeManeuverSeconds(candidate, motion, profile);
-      if (seconds >= bestTime) continue;
+      if (seconds > bestTime) continue;
       bestTime = seconds;
       best = candidate;
     }

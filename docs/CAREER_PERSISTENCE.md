@@ -2662,3 +2662,7 @@ entry/corner/capture policies are derived from existing pose, performance,
 waypoints and progress. No new saved fields, owner or migration. Invalid
 legacy inputs use prior geometry instead of deriving non-finite motion.
 Actual replay, checkpoint and full CI acceptance remains pending.
+
+Playtest follow-up: fixed RCS time-advantage gates removed; existing
+waypoint and motion state unchanged. No new persistent owner or field.
+The proposed curve/trajectory and presentation work remains open.

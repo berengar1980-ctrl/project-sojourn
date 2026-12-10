@@ -133,6 +133,10 @@ const profile = { cruiseSpeed: 100, acceleration: 30, turnRate: 0.6, brakeAtEnd:
 const stopped = { headingRadians: 0, velocity: { x: 0, y: 0 } };
 assert(routeShouldStrafe(stopped, offsetRoute, 2, profile));
 assert(routeShouldStrafe(stopped, offsetRoute.slice(1), 1, profile));
+assert(
+  routeShouldStrafe(stopped, offsetRoute, 2, { ...profile, turnRate: 2 }),
+  'compact RCS offsets do not need a 15 percent time advantage'
+);
 assert(!routeShouldStrafe(stopped, offsetRoute, 2, { ...profile, turnRate: 8 }));
 assert(!routeShouldStrafe({ ...stopped, velocity: { x: 50, y: 0 } }, offsetRoute, 2, profile));
 assert(!routeShouldStrafe(stopped, route, 2, profile));

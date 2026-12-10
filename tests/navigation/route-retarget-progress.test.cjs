@@ -201,14 +201,14 @@ function flySelectedOffset(points) {
     accelerationMetersPerSecond2: 30,
     turnRateRadiansPerSecond: 0.5,
   };
-  let index = 1;
+  let offsetIndex = 1;
   let lateralFrames = 0;
   let arrived = false;
   for (let frame = 0; frame < 900; frame++) {
     const result = advanceAutopilotRoute(
       ship,
       points,
-      index,
+      offsetIndex,
       100,
       0.08,
       true,
@@ -217,7 +217,7 @@ function flySelectedOffset(points) {
       undefined,
       performance
     );
-    index = result.nextIndex;
+    offsetIndex = result.nextIndex;
     const cos = Math.cos(ship.headingRadians);
     const sin = Math.sin(ship.headingRadians);
     const forward = Math.abs(ship.velocity.x * cos + ship.velocity.y * sin);

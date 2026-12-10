@@ -2721,3 +2721,40 @@ failure and does not suppress the diagnostic comparison. Intermediate
 CI 48515573473 reported two formatting diffs, addressed in b8d449c0.
 Latest source/test changes and empirical improvement still unverified;
 local clone again failed GitHub DNS. No merge or quality acceptance.
+
+### User playtest follow-up: remove fixed RCS advantage threshold
+
+User reported main-engine flicker, angular stop-turn-accelerate routes,
+rare lateral motion and an opening collision in 1vs1 PvP. Main remains
+38ed93e0; PR #466 has not merged, so the exact played revision is not
+established. Source inspection confirms fast flank/patrol paths return
+unrounded segments, the shared follower stops at corners at or above
+1.05 rad, and RCS selection applies two independent 15% time gates.
+Presentation already bridges short 0.25s telemetry gaps; the delivered
+thrust may itself change with the controller. Exact cause of the
+reported opening impact is not yet reproduced.
+
+Removed both fixed 15% gates. Valid short offsets can now tie the
+estimated turn-and-fly duration, and candidate selection uses overall
+time ranking without a separate minimum prefix improvement. Geometry,
+lateral velocity feasibility and clearance checks remain mandatory;
+no artificial maneuver frequency. Added a near-tie eligibility
+regression retaining rejection for fast-turn hulls and cross drift.
+
+CI 48516267821 on 3e47bb8a: all seven focused regressions and 48-run
+audit passed as diagnostic execution; Prettier and browser smoke passed.
+ESLint failed only steerCombatRoute length (101 > 100) and shadowed
+test index. Removed redundant comments and renamed the inner index.
+Latest full checks remain pending. Audit totals base vs candidate:
+105 vs 74 solid contacts, 328.20 vs 201.71 damage, 108 vs 94 arrivals.
+20s orders still had 50 empty plans vs 6 and mean RMS 27.40 vs 8.62m;
+90s orders had 77 vs 76 arrivals, 56 vs 65 contacts. Not accepted.
+
+Proposed next architecture increment, not yet implemented: physically
+feasible rounded detours on all planner paths, speed/turn-radius
+envelope and early steering with current velocity, actual-integrator
+trajectory preview and swept clearance, steady cruise presentation
+without changing physical thrust, and first-seconds combat obstacle
+regression. Preserve full stops only for genuine blocked or compact
+offset maneuvers; maintain bounded risk fallback and existing combat
+tactics. No save schema, physical integrator or equipment changes.
