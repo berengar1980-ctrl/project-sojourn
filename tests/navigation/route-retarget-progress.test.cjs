@@ -10,7 +10,10 @@ const { advanceAutopilotRoute } = load('src/systems/local-space/local-space-auto
 const { routeEntrySpeedLimit, routeMotionInputs, routeRecoverySpeedFactor } = load(
   'src/core/field-geometry.ts'
 );
-const { tacticalRouteRecoverySpeed } = load('src/systems/combat/combat-route-steering.ts');
+const { tacticalRouteRecoverySpeed, tacticalLateralSpeed } = load(
+  'src/systems/combat/combat-route-steering.ts'
+);
+const { preferredOffsetRoute } = load('src/systems/local-space/local-space-route-flanks.ts');
 const { LocalSpaceAutopilotHazards } = load(
   'src/systems/local-space/local-space-autopilot-hazards.ts'
 );
@@ -143,6 +146,44 @@ for (const kind of ['ram', 'pass', 'escape']) {
   assert.equal(tacticalRouteRecoverySpeed(fighter, { x: -1, y: 0 }, 1, kind, true), 0);
 }
 assert.equal(tacticalRouteRecoverySpeed(fighter, { x: -1, y: 0 }, 1, 'intercept', false), 1);
+
+const laneStart = { x: 100, y: 100 };
+const laneTarget = { x: 700, y: 160 };
+const longDetour = [laneStart, { x: 300, y: 400 }, { x: 600, y: 400 }, laneTarget];
+const laneMotion = routeMotionInputs(
+  { velocity: { x: 0, y: 0 }, headingRadians: 0 },
+  30,
+  0.5,
+  100
+);
+const offset = preferredOffsetRoute(longDetour, laneMotion.entryMotion, [], 26, 1000, 1000);
+assert.notDeepEqual(offset, longDetour, 'the planner evaluates a shorter RCS lane change');
+assert.deepEqual(offset[0], laneStart);
+assert.deepEqual(offset.at(-1), laneTarget);
+assert.deepEqual(
+  preferredOffsetRoute(
+    longDetour,
+    laneMotion.entryMotion,
+    [{ id: 'wall', position: { x: 400, y: 130 }, radius: 300, routeBlocking: true }],
+    26,
+    1000,
+    1000
+  ),
+  longDetour,
+  'a time advantage does not permit an obstructed offset'
+);
+
+const tacticalOffset = {
+  ...fighter,
+  position: { x: 100, y: 100 },
+  velocity: { x: 0, y: 0 },
+  setup: { id: 'patrol', shipId: 'patrol-60m-variant-01', combatSpeed: 100 },
+  asteroidRouteOrigin: { x: 100, y: 100 },
+  asteroidRoute: [{ x: 100, y: 140 }, { x: 500, y: 140 }],
+};
+assert(tacticalLateralSpeed(tacticalOffset, { x: 0, y: 1 }, 'intercept') > 0);
+assert.equal(tacticalLateralSpeed(tacticalOffset, { x: 1, y: 0 }, 'intercept'), undefined);
+assert.equal(tacticalLateralSpeed(tacticalOffset, { x: 0, y: 1 }, 'pass'), undefined);
 
 const visible = remainingNavigationRoute(
   [start, { x: 1500, y: 1000 }, { x: 1000, y: 1100 }, target],
