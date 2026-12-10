@@ -4,7 +4,11 @@ import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-fl
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import { distance } from '../../core/field-geometry';
 import { fieldExitReached } from '../../core/local-space-exit';
-import { fieldRouteTarget, type FieldRouteState, type RouteGoalOptions } from './field-route-lifecycle';
+import {
+  fieldRouteTarget,
+  type FieldRouteState,
+  type RouteGoalOptions,
+} from './field-route-lifecycle';
 import { trafficStepClear } from './field-traffic-obstacles';
 
 interface AbstractShip extends PhysicalShipState {
@@ -92,5 +96,9 @@ export function advanceAbstractFieldOrder(order: AbstractFieldOrder): boolean {
     return false;
   }
   stopAbstractShip(ship);
-  return distance(ship.position, target) <= 0.5;
+  if (distance(ship.position, target) <= 0.5) return true;
+  // The target may have drifted less than the route refresh threshold.
+  // Force a new clearance-checked final leg instead of waiting at an old endpoint.
+  delete ship.routeState;
+  return false;
 }

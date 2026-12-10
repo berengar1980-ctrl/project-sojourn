@@ -35,7 +35,7 @@ jobs:
       - run: npm ci
       - name: Show exact formatting differences
         run: |
-          for file in src/systems/navigation/inertial-*.ts src/systems/navigation/field-ship-routing.ts src/systems/combat/strategic-combat-movement.ts src/systems/combat/combat-route-steering.ts src/systems/combat/parallel-native-duels.ts scripts/audit-inertial-navigation.cjs; do
+          for file in src/systems/navigation/abstract-field-navigation.ts src/systems/navigation/field-simulation-lod.ts src/systems/npcs/npc-worker-primitives.ts src/systems/operations/asteroid-field-world.ts src/app/game-controller-salvage-drone-world.ts tests/navigation/field-simulation-lod.test.cjs src/systems/navigation/inertial-*.ts src/systems/navigation/field-ship-routing.ts src/systems/combat/strategic-combat-movement.ts src/systems/combat/combat-route-steering.ts src/systems/combat/parallel-native-duels.ts scripts/audit-inertial-navigation.cjs; do
             npx prettier "$file" > /tmp/sojourn-format
             diff -u "$file" /tmp/sojourn-format || true
           done

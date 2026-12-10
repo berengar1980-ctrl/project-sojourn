@@ -3145,3 +3145,11 @@ movement resumes from that pose without spawning a replacement actor. The
 worker, resource, depot, detection, combat and checkpoint authorities remain
 unchanged. Existing contact and work ticks are retained in this first package;
 full background combat also stays native. LOD is derived, not serialized.
+
+Abstract mining fields now consume each existing 250 ms background slot in one
+worker pass, and abstract salvage workers consume the existing 200 ms traffic
+slice in one pass instead of four. Warm and mounted worker limits remain
+unchanged. Salvage debris still advances in 50 ms physics steps. Work cycles,
+stock ownership and combat authority are unchanged; coarse timing and handoff
+parity are subject to campaign regression. The existing background planning
+budget is no longer consulted by free field traffic in this LOD branch.

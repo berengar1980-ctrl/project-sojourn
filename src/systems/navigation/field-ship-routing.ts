@@ -5,7 +5,6 @@ import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-fl
 import { distance, routeGoalMoved } from '../../core/field-geometry';
 import { fieldExitReached } from '../../core/local-space-exit';
 import { InertialNavigationRuntime } from './inertial-navigation-runtime';
-import { currentBackgroundPlanningBudget } from './inertial-planning-budget';
 import { currentFieldSimulationLod } from './field-simulation-lod';
 import { advanceAbstractFieldOrder } from './abstract-field-navigation';
 import { measurePerformance } from '../../core/performance-diagnostics';
@@ -119,7 +118,6 @@ export function moveFieldShip(
   if (!old || routeGoalMoved(old, target)) runtime.reset();
   const destination = escape ?? target;
   const before = { ...ship.position };
-  const budget = currentBackgroundPlanningBudget();
   const points = measurePerformance('sim.field.inertial-advance', () =>
     runtime.advance(
       {
@@ -133,11 +131,9 @@ export function moveFieldShip(
         obstacles,
         clearance,
         adaptiveSearch: true,
-        ...(budget ? { backgroundSearch: true } : {}),
         ...(bounds ? { bounds } : {}),
       },
-      dt,
-      budget
+      dt
     )
   );
   // Keep the existing saved target contract; forecast samples are presentation only.

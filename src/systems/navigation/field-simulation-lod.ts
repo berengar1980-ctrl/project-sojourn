@@ -27,3 +27,10 @@ export function withFieldSimulationLod<T>(lod: FieldSimulationLod, advance: () =
     currentLod = previous;
   }
 }
+
+/** Abstract workers retain elapsed game time but need fewer decision/contact passes. */
+export const ABSTRACT_FIELD_STEP_SECONDS = 0.25;
+
+export function fieldWorkerStepLimit(physicalLimit: number): number {
+  return currentLod === 'abstract' ? ABSTRACT_FIELD_STEP_SECONDS : physicalLimit;
+}

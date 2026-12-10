@@ -453,7 +453,8 @@ export class AsteroidFieldWorld {
     const end = start + dt;
     this.backgroundAccumulator = end >= 0.25 ? end - 0.25 : end;
     // Stable field order gives each field a fixed phase in the existing 250 ms cycle.
-    // Keep all four integration steps together; only their scheduling phase changes.
+    // Abstract fields advance the same quarter second in one worker pass.
+    // Warm fields retain the four established physical substeps.
     const advanceWindow = (from: number, to: number) => {
       let index = 0;
       for (const field of this.fields.values()) {
@@ -462,7 +463,8 @@ export class AsteroidFieldWorld {
         measurePerformance('sim.field.background-field', () => {
           const lod = fieldSimulationLod(field.locationId, activeLocationId, warmLocationId);
           withFieldSimulationLod(lod, () => {
-            for (let i = 0; i < 4; i++) onStep(field, 0.0625);
+            const steps = lod === 'abstract' ? 1 : 4;
+            for (let i = 0; i < steps; i++) onStep(field, 0.25 / steps);
           });
         });
       }

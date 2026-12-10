@@ -1,4 +1,5 @@
 import {
+  currentFieldSimulationLod,
   fieldSimulationLod,
   withFieldSimulationLod,
 } from '../systems/navigation/field-simulation-lod';
@@ -237,6 +238,33 @@ export function careerSalvagePirates(
   return created;
 }
 
+function advanceSalvageWorkerSlice(
+  context: ControllerRuntimeContext,
+  world: SalvagePatrolWorld,
+  locationId: string
+): void {
+  // Keep debris integration at its existing step. Only abstract worker
+  // decisions, movement and contacts can consume a coarser time slice.
+  const abstract = currentFieldSimulationLod() === 'abstract';
+  if (abstract)
+    measurePerformance('sim.salvage-world.workers', () =>
+      world.salvagers.tick(0.2, undefined, true)
+    );
+  for (let step = 0; step < 4; step++) {
+    if (!abstract)
+      measurePerformance('sim.salvage-world.workers', () =>
+        world.salvagers.tick(0.05, undefined, true)
+      );
+    const combatOwnsPhysics =
+      context.engagements.hasFieldCombat?.(locationId, world.field.seed) ??
+      Boolean(context.engagements.fieldCombat?.(locationId, world.field.seed));
+    if (!combatOwnsPhysics)
+      measurePerformance('sim.salvage-world.drift', () =>
+        advanceSalvageContainerDrift(world.field, 0.05)
+      );
+  }
+}
+
 function advanceSalvageField(
   context: ControllerRuntimeContext,
   world: SalvagePatrolWorld,
@@ -288,19 +316,7 @@ function advanceSalvageField(
       })
     );
     scanPendingWreckThefts(context, world.field, world.drone, 0.2);
-    // The local worker caps each integration step at 80 ms.
-    for (let step = 0; step < 4; step++) {
-      measurePerformance('sim.salvage-world.workers', () =>
-        world.salvagers.tick(0.05, undefined, true)
-      );
-      const combatOwnsPhysics =
-        context.engagements.hasFieldCombat?.(locationId, world.field.seed) ??
-        Boolean(context.engagements.fieldCombat?.(locationId, world.field.seed));
-      if (!combatOwnsPhysics)
-        measurePerformance('sim.salvage-world.drift', () =>
-          advanceSalvageContainerDrift(world.field, 0.05)
-        );
-    }
+    advanceSalvageWorkerSlice(context, world, locationId);
   }
   const currentCombat = context.engagements.fieldCombat?.(
     locationId,
