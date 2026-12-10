@@ -114,7 +114,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
       options.instance.ship
     );
   }
-
   getShipWorldVelocity(): WorldPoint {
     return localShipVelocity(this.instance.ship);
   }
