@@ -4,6 +4,10 @@ import {
   distance,
   routeCornerRequiresStop,
   routeEntrySpeedLimit,
+  routeLateralSpeed,
+  routeShouldStrafe,
+  restToRestSeconds,
+  ROUTE_ACCELERATION_MARGIN,
   type RouteSpeedProfile,
 } from '../../core/field-geometry';
 import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-flight-physics';
@@ -150,4 +154,46 @@ function pointAheadOnRoute(
     origin = target;
   }
   return route[route.length - 1] ?? origin;
+}
+
+/** A short direct destination can be reached with RCS without turning the hull. */
+function directRcsArrival(
+  ship: { velocity: WorldPoint; headingRadians: number },
+  route: readonly WorldPoint[],
+  index: number,
+  profile: RouteSpeedProfile
+): boolean {
+  if (!profile.brakeAtEnd || route.length !== 2 || index !== 1) return false;
+  const start = route[0]!;
+  const end = route[1]!;
+  const length = distance(start, end);
+  if (length < 8 || length > 110) return false;
+  const leg = Math.atan2(end.y - start.y, end.x - start.x);
+  const angle = Math.acos(Math.max(-1, Math.min(1, Math.cos(leg - ship.headingRadians))));
+  if (angle < 0.65 || angle > 1.8) return false;
+  const cross = Math.cos(leg) * ship.velocity.y - Math.sin(leg) * ship.velocity.x;
+  const lateralSpeed = routeLateralSpeed(profile.cruiseSpeed);
+  if (Math.abs(cross) > 3 || Math.hypot(ship.velocity.x, ship.velocity.y) > lateralSpeed + 1)
+    return false;
+  const lateral = restToRestSeconds(
+    length,
+    lateralSpeed,
+    profile.acceleration * ROUTE_ACCELERATION_MARGIN
+  );
+  const turn = angle / Math.max(0.1, profile.turnRate);
+  const forward = restToRestSeconds(length, profile.cruiseSpeed, profile.acceleration) + turn;
+  return lateral <= forward;
+}
+
+export function routeUsesLateralManeuver(
+  ship: { velocity: WorldPoint; headingRadians: number },
+  route: readonly WorldPoint[],
+  index: number,
+  profile: RouteSpeedProfile,
+  options: RouteMotionOptions,
+  escape: boolean
+): boolean {
+  if (escape || options.performance?.omnidirectional) return false;
+  if (routeShouldStrafe(ship, route, index, profile)) return true;
+  return !!options.performance && directRcsArrival(ship, route, index, profile);
 }

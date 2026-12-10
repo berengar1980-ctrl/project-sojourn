@@ -134,14 +134,22 @@ function verified(preview: RouteFlightPreview | undefined): boolean {
   return preview?.completed === true && !preview.contactId;
 }
 
-/** One bounded alternative, using the same geometry planner and actual follower. */
+function routeSeconds(preview: RouteFlightPreview | undefined): number {
+  return verified(preview) ? (preview?.samples.at(-1)?.seconds ?? Infinity) : Infinity;
+}
+
+/** Compare a live curved entry with the direct plan; only actual traversal earns priority. */
 export function planPointRouteWithPreview(options: PointRoutePlanningOptions): PointRoutePlan {
   const plan = planPointRoute(options);
   const preview = traceRouteFlight(options, plan.route);
-  if (!preview || verified(preview)) return plan;
+  if (!options.entryMotion?.cruiseSpeed) return plan;
+  const curved = planPointRoute({ ...options, previewEntryLead: true });
+  const same = JSON.stringify(curved.route) === JSON.stringify(plan.route);
+  const curvedPreview = same ? preview : traceRouteFlight(options, curved.route);
+  if (routeSeconds(curvedPreview) < routeSeconds(preview)) return curved;
+  if (verified(preview)) return plan;
   const alternative = planPointRoute({ ...options, clearance: options.clearance + 28 });
-  const alternativePreview = traceRouteFlight(options, alternative.route);
-  if (verified(alternativePreview)) return alternative;
+  if (verified(traceRouteFlight(options, alternative.route))) return alternative;
   // Retain a possible course; live crew checks and bounded risk recovery still own execution.
-  return { ...plan, compromised: true };
+  return { ...(plan.route.length ? plan : curved), compromised: true };
 }

@@ -5,7 +5,6 @@ import {
   routeCornerRequiresStop,
   routeLateralSpeed,
   routePlannedSpeed,
-  routeShouldStrafe,
   routePhysicalSpeed,
   routeWaypointCaptureRadius,
   routeWaypointPassed,
@@ -39,6 +38,7 @@ import {
   routeCornerCapture,
   routeEntryLimitedSpeed,
   routeGuidancePoint,
+  routeUsesLateralManeuver,
   type RouteMotionOptions,
 } from './local-space-route-motion-policy';
 
@@ -163,7 +163,7 @@ function advanceCommittedRouteStep(
 ): { stop: boolean; speed: number; constrained: boolean } {
   const profile = routeSpeedProfile(options, MAX_TURN_RATE);
   const constrained = !escape && !options.performance?.omnidirectional && route.length > 2;
-  const lateral = constrained && routeShouldStrafe(ship, route, index, profile);
+  const lateral = routeUsesLateralManeuver(ship, route, index, profile, options, escape);
   const final = index === route.length - 1;
   const cornerStop = constrained && routeCornerRequiresStop(route, index);
   const stop = final || escape || cornerStop;

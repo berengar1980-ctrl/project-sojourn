@@ -59,8 +59,8 @@ export interface PointRoutePlanningOptions {
   readonly height: number;
   /** Project moving field bodies by their real velocity before planning. */
   readonly predictionSeconds?: number;
-  /** Permit one safe departure segment when the current position is inside the route margin. */
   readonly startRecoveryClearance?: number;
+  readonly previewEntryLead?: boolean;
 }
 
 export interface PointRoutePlan {
@@ -400,7 +400,7 @@ function roundedMotionRoute(
     options.width,
     options.height,
     preserveFirstStop,
-    options.minimumClearance !== undefined
+    options.previewEntryLead === true
   );
 }
 

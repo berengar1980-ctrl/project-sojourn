@@ -57,7 +57,7 @@ assert.deepEqual(
 );
 
 const flight = pose(start, 65);
-const performance = {
+const flightPerformance = {
   combatSpeed: 80,
   accelerationMetersPerSecond2: 30,
   turnRateRadiansPerSecond: 0.6,
@@ -76,7 +76,7 @@ for (let frame = 0; frame < 1000; frame++) {
     true,
     1,
     undefined,
-    performance
+    flightPerformance
   );
   active = result.nextIndex;
   if (active > 1 && active < curved.length - 1) {
@@ -151,7 +151,7 @@ for (let frame = 0; frame < 120; frame++) {
   assert.equal(cruising.cruiseThrust, true);
   assert(mainEngineThrust(presentation.update(points, cruising, frame * 0.08)) >= 0.4);
 }
-physics.brakeShip(cruising, 0.08, performance);
+physics.brakeShip(cruising, 0.08, flightPerformance);
 assert.equal(cruising.cruiseThrust, undefined);
 assert.equal(mainEngineThrust(presentation.update(points, cruising, 9.6)), 0);
 physics.advanceUnpoweredShip(cruising, 0.08, undefined, {
@@ -178,9 +178,17 @@ assert(trace.completed, 'the full route preview reaches the destination');
 assert(trace.samples.length > 10);
 assert(trace.samples.at(-1).seconds > 2.4);
 assert(Math.hypot(trace.samples.at(-1).velocity.x, trace.samples.at(-1).velocity.y) < 0.11);
+const { planPointRoute } = load('src/systems/local-space/local-space-navigation.ts');
+const curvedEntry = planPointRoute({ ...previewOptions, previewEntryLead: true });
+assert(curvedEntry.route.length > 2, 'moderate live drift has a curved entry candidate');
 const retarget = planPointRouteWithPreview(previewOptions);
-assert(retarget.route.length > 2, 'moderate live drift receives a curved lead instead of a snap');
 assert(!retarget.compromised);
+const chosenTrace = traceRouteFlight(previewOptions, retarget.route);
+const entryTrace = traceRouteFlight(previewOptions, curvedEntry.route);
+assert(chosenTrace.completed);
+if (entryTrace.completed) {
+  assert(chosenTrace.samples.at(-1).seconds <= entryTrace.samples.at(-1).seconds);
+}
 const collisionTrace = traceRouteFlight(
   {
     ...previewOptions,
@@ -191,5 +199,20 @@ const collisionTrace = traceRouteFlight(
 );
 assert.equal(collisionTrace.contactId, obstacle.id);
 assert(!collisionTrace.completed);
+
+for (const shortTarget of [{ x: 100, y: 140 }, { x: 120, y: 135 }]) {
+  const shortOptions = {
+    ...previewOptions,
+    target: shortTarget,
+    entryMotion: geometry.routeMotionInputs(pose(start), 30, 0.4, 80).entryMotion,
+  };
+  const shortTrace = traceRouteFlight(shortOptions, [start, shortTarget]);
+  assert(shortTrace.completed, 'short RCS arrival reaches the destination');
+  assert(shortTrace.samples.every((entry) => Math.abs(entry.headingRadians) < 0.01));
+  assert(
+    shortTrace.samples.some((entry) => Math.abs(entry.velocity.y) > 5),
+    'short direct order can use sustained lateral or diagonal translation'
+  );
+}
 
 console.log('PASS inertial fillets, continuous cruise presentation and opening contact prediction');

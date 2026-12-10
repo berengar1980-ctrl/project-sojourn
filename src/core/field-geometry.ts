@@ -296,7 +296,7 @@ export function routeLateralSpeed(cruiseSpeed: number): number {
   return Math.min(32, cruiseSpeed * 0.32);
 }
 
-function restToRestSeconds(length: number, speed: number, acceleration: number): number {
+export function restToRestSeconds(length: number, speed: number, acceleration: number): number {
   const cap = Math.max(0.01, speed);
   const a = Math.max(0.01, acceleration);
   const rampDistance = cap ** 2 / a;
