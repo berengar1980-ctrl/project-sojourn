@@ -63,8 +63,11 @@ assert(audio.includes('audio.loop = true'));
 assert.equal(rcsLoopLevel(0, 0.46), 0);
 assert.equal(rcsLoopLevel(1, 0), 0);
 assert.equal(rcsLoopLevel(1, 1), 0.25);
-const { activeManeuverThrusterBursts, mainEngineThrust, ThrusterPresentation } =
-  loadStandaloneTypeScriptModule(root, 'src/systems/ships/ship-maneuver-thrusters.ts');
+const thrusters = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/ships/ship-maneuver-thrusters.ts'
+);
+const { activeManeuverThrusterBursts, mainEngineThrust, ThrusterPresentation } = thrusters;
 const hardpoints = {
   pivot: { x: 0, y: 0 },
   engines: [{ id: 'main' }],
@@ -85,8 +88,8 @@ for (let frame = 0; frame < 3600; frame++) {
     const active = activeManeuverThrusterBursts(hardpoints, { ...idle, angularThrust }, now);
     assert.equal(active[0].intensity, angularThrust, 'turns must not be clock-pulsed');
   }
-  const raw =
-    frame % 4 === 0 ? neutral : { ...neutral, angularThrust: 0.2, longitudinalThrust: 0.5 };
+  const powered = { ...neutral, angularThrust: 0.2, longitudinalThrust: 0.5 };
+  const raw = frame % 4 === 0 ? neutral : powered;
   const presented = envelope.update(hardpoints, raw, now);
   if (frame > 0) {
     assert.equal(activeManeuverThrusterBursts(hardpoints, presented, now)[0].intensity, 0.2);
@@ -99,10 +102,8 @@ envelope.update(hardpoints, turn, 62);
 assert.equal(envelope.update(hardpoints, neutral, 62.2).angularThrust, 0.5);
 assert.equal(envelope.update(hardpoints, neutral, 62.3).angularThrust, 0);
 envelope.update(hardpoints, turn, 63);
-assert.equal(
-  envelope.update(hardpoints, { ...turn, angularThrust: -0.5 }, 63.1).angularThrust,
-  -0.5
-);
+const reversed = envelope.update(hardpoints, { ...turn, angularThrust: -0.5 }, 63.1);
+assert.equal(reversed.angularThrust, -0.5);
 const translation = { ...neutral, lateralThrust: 0.3 };
 assert.deepEqual(envelope.update(hardpoints, translation, 63.2), translation);
 assert.equal(envelope.update(hardpoints, neutral, 63.3).lateralThrust, 0.3);
@@ -118,10 +119,8 @@ assert.deepEqual(envelope.update({ ...hardpoints }, neutral, 64.1), neutral);
 envelope.update(hardpoints, turn, 65);
 assert.deepEqual(envelope.update(hardpoints, neutral, 1), neutral, 'clock rewind resets effects');
 envelope.update(hardpoints, { ...neutral, longitudinalThrust: 0.7 }, 2);
-assert.equal(
-  mainEngineThrust(envelope.update(hardpoints, { ...neutral, longitudinalThrust: -0.5 }, 2.1)),
-  0
-);
+const braking = envelope.update(hardpoints, { ...neutral, longitudinalThrust: -0.5 }, 2.1);
+assert.equal(mainEngineThrust(braking), 0);
 envelope.reset();
 assert.deepEqual(envelope.update(hardpoints, neutral, 2.2), neutral);
 const bursts = read('src/systems/ships/ship-maneuver-thrusters.ts');
