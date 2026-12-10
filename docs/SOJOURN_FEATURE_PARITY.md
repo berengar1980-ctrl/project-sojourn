@@ -3126,3 +3126,21 @@ focused tests passed; fixed two reported ESLint issues. Proposed
 continuous inertial curved trajectories, cruise presentation and
 opening-combat obstacle checks are not yet implemented. Full acceptance
 and latest CI pending.
+
+## Review-log (2026-12-10): tangent curves and real-motion forecast
+
+Implemented motion-constrained clearance-checked tangent arcs on
+ordinary detours and shared forward look-ahead; deliberate stops
+retained. Added explicit cruise presentation telemetry for common
+main-engine visuals/audio, separate from actual acceleration, and
+2.4s detached actual-integrator swept forecast for civilian hazards
+and ordinary native combat orders. No duplicate contact/flight solver.
+48-run audit on 463a0d49: 105 vs 74 solid contacts, 328.20 vs 173.25
+damage, 108 vs 102 arrivals, rapid retarget RMS still worse.
+Six of seven focused regressions passed, obstructed ram failed;
+protected-tactic forecast/guidance/capture adjustments and exact
+format diagnostics addressed in 3bb93870, latest checks pending.
+Added arc execution, cruise and opening-forecast regressions. Historical
+reference hashes untouched; only new presentation field excluded
+from physics digest. Whole-route time-parameterized preview, retarget
+quality, lateral frequency and final acceptance remain open.

@@ -2758,3 +2758,70 @@ without changing physical thrust, and first-seconds combat obstacle
 regression. Preserve full stops only for genuine blocked or compact
 offset maneuvers; maintain bounded risk fallback and existing combat
 tactics. No save schema, physical integrator or equipment changes.
+
+### Inertial tangent curves, continuous cruise and short-horizon preview
+
+Playtest follow-up on PR #466. Previous head 05e4cb1b: format and seven
+focused regressions passed, full gate 48540562520 failed on
+steerCombatRoute length (101 > 100). Extracted boundary steering into
+a helper, not just comments, in 4ba736bb.
+
+Implemented clearance-checked circular tangent fillets for ordinary
+motion-aware point routes, including fast flank and patrol results.
+Desired radius derives from cruise speed, acceleration margin and turn
+rate; adjacent straight lengths and obstacle geometry constrain the
+radius. Sampled points are the committed route and feed the existing
+speed envelope; the follower looks ahead across gentle samples without
+crossing deliberate stop corners. Explicit braking lead and compact
+offset stops remain sharp. Unrounded fallback is permitted when a
+clear fillet cannot fit. Ordinary tactical detours use the same
+look-ahead and smaller capture on densely sampled curves. No new
+physical integrator or equipment changes. This is a geometric
+motion-constrained arc planner with a short actual-motion forecast,
+not yet a fully simulated time-parameterized route for the entire trip.
+
+The shared steered command emits derived cruiseThrust on a powered,
+aligned, non-braking forward command at steady speed. The actual
+longitudinal acceleration telemetry remains unchanged. The shared
+thruster presentation keeps main engine intensity at least 0.4 during
+cruise, and braking/power loss/reset clears that intent. Routed through
+combat snapshots, local and salvage player views, audio and visual
+presentation. Other NPC handoff copies still need a consolidated
+source/visual audit. The new field is observational; excluded only
+from the historical snapshot digest alongside existing presentation
+metadata. Gameplay reference hashes remain exactly unchanged.
+
+Added previewFlightContact: nearby broadphase, detached pose, existing
+actual integrator commands, 0.16s steps over 2.4s, relative swept
+moving-rock clearance. Combat reuses the actual thrust command
+construction (observer removed from preview) and checks commanded
+acceleration even from rest. Ordinary combat orders in native asteroid
+fields can reduce speed or brake, with a bounded risk fallback after
+existing stall debt reaches 8s. Deliberate ram, committed attack passes,
+escape and drones retain their specialized controllers. Civilian
+preview advances the real route follower and feeds the existing
+crew-dependent detection/reaction logic. Preview is advisory rather
+than an additional contact solver. No damage, collision claim or RNG
+side effects from the preview.
+
+Actual CI 48544745149 on 463a0d49: six of seven focused regressions
+passed; obstructed ram failed to reach target. Exact formatter diff
+in core ship-flight-physics and route-flanks; addressed in 3bb93870.
+Restricted forecast to ordinary tactics, forwarded explicit intent to
+route guidance and narrowed new combat capture to sharp/sampled legs
+to protect the ram replay. This correction is not verified yet.
+Added inertial-curves-preview tests for actual arc traversal with
+nonzero intermediate speed, clearance and deliberate-stop preservation,
+standing-start obstacle prediction and live pose isolation, cruise
+telemetry and braking. Targeted gate includes new test and audio test.
+
+Complete 48-run audit on 463a0d49, base vs candidate:
+20s orders: 40 vs 12 solid contacts, 192.55 vs 76.55 damage, 32 vs 23
+arrivals, mean per-run route RMS 8.62 vs 25.18m, 6 vs 42 empty plans,
+0 vs 40 risk courses, 0/2 vs 0/2 sideways/diagonal episodes.
+90s orders: 65 vs 62 solid contacts, 135.65 vs 96.70 damage, 76 vs 79
+arrivals, RMS 10.34 vs 9.75m, 0 vs 3 empty plans, 0 vs 6 risk courses,
+0/5 vs 0/2 sideways/diagonal episodes. Overall 105 vs 74 contacts and
+328.20 vs 173.25 damage; encouraging but rapid retarget fidelity and
+sustained RCS use remain open. No quality acceptance. Local checkout
+still fails DNS; latest full gate and build must pass before merge.

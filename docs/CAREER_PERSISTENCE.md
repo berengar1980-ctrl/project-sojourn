@@ -2666,3 +2666,14 @@ Actual replay, checkpoint and full CI acceptance remains pending.
 Playtest follow-up: fixed RCS time-advantage gates removed; existing
 waypoint and motion state unchanged. No new persistent owner or field.
 The proposed curve/trajectory and presentation work remains open.
+
+PR #466 inertial-curve and presentation follow-up: the sampled arcs
+use the existing waypoint array and speed policy, and trajectory
+forecasts use detached ephemeral poses with no RNG/contacts. The
+optional cruiseThrust telemetry is derived from each live powered
+steered command, never used for physical integration or decisions.
+Existing generic combat runtime records may contain it; no required
+checkpoint field or schema migration. Legacy saves remain valid and
+the next flight command recomputes it. Ordinary snapshots expose it to
+shared audio/visual presentation. No new domain module or owner.
+Full reload, replay, and NPC presentation-copy audit remain open.
