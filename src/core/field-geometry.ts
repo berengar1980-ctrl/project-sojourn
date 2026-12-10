@@ -331,12 +331,10 @@ export function routeShouldStrafe(
   const onward = routeHeading(target, next);
   const turnIn = headingDifference(pose.headingRadians, leg);
   const turnOut = headingDifference(leg, onward);
-  if (Math.abs(turnIn - Math.PI / 2) > 0.25) return false;
+  if (Math.abs(turnIn - Math.PI / 2) > 0.45) return false;
   if (headingDifference(pose.headingRadians, onward) > 0.3) return false;
-  const forwardVelocity =
-    Math.cos(pose.headingRadians) * pose.velocity.x +
-    Math.sin(pose.headingRadians) * pose.velocity.y;
-  if (Math.abs(forwardVelocity) > 3) return false;
+  const crossVelocity = Math.cos(leg) * pose.velocity.y - Math.sin(leg) * pose.velocity.x;
+  if (Math.abs(crossVelocity) > 3) return false;
   const length = distance(previous, target);
   const lateral = restToRestSeconds(
     length,
@@ -356,6 +354,7 @@ export interface RouteEntryMotion {
   readonly headingRadians: number;
   readonly acceleration: number;
   readonly turnRate: number;
+  readonly cruiseSpeed?: number;
 }
 
 /** Limit entry speed only when significant live momentum opposes the new leg. */
@@ -386,8 +385,7 @@ export function routeEntryBrakingPoint(
   motion: RouteEntryMotion
 ): WorldPoint | undefined {
   const speed = Math.hypot(motion.velocity.x, motion.velocity.y);
-  if (speed < 20 || routeEntrySpeedLimit(start, waypoint, motion, speed) >= speed)
-    return undefined;
+  if (speed < 20 || routeEntrySpeedLimit(start, waypoint, motion, speed) >= speed) return undefined;
   const seconds = speed / Math.max(1, motion.acceleration);
   return {
     x: start.x + motion.velocity.x * seconds * 0.5,
@@ -403,18 +401,53 @@ export function routeRecoverySpeedFactor(waitingSeconds: number): number {
 export function routeMotionInputs(
   pose: { velocity: WorldPoint; headingRadians: number },
   acceleration: number,
-  turnRate: number
+  turnRate: number,
+  cruiseSpeed?: number
 ): { entryMotion: RouteEntryMotion; predictionSeconds: number } {
+  const speed = Math.hypot(pose.velocity.x, pose.velocity.y);
   return {
     entryMotion: {
       velocity: { ...pose.velocity },
       headingRadians: pose.headingRadians,
       acceleration,
       turnRate,
+      ...(cruiseSpeed === undefined ? {} : { cruiseSpeed }),
     },
-    predictionSeconds: routePredictionSeconds(
-      Math.hypot(pose.velocity.x, pose.velocity.y),
-      acceleration
-    ),
+    predictionSeconds: routePredictionSeconds(speed, acceleration),
   };
+}
+
+/** Estimate travel time with the same corner speed envelope used by the follower.
+ * Turning and translation can overlap; sharp stops and RCS legs are explicit.
+ */
+export function routeManeuverSeconds(
+  route: readonly WorldPoint[],
+  motion: RouteEntryMotion,
+  profile: RouteSpeedProfile
+): number {
+  let total = 0;
+  let heading = motion.headingRadians;
+  for (let index = 1; index < route.length; index += 1) {
+    const start = route[index - 1]!;
+    const end = route[index]!;
+    const legHeading = routeHeading(start, end);
+    const length = distance(start, end);
+    const velocity = index === 1 ? motion.velocity : { x: 0, y: 0 };
+    if (routeShouldStrafe({ headingRadians: heading, velocity }, route, index, profile)) {
+      total += restToRestSeconds(
+        length,
+        routeLateralSpeed(profile.cruiseSpeed),
+        profile.acceleration * ROUTE_ACCELERATION_MARGIN
+      );
+      continue;
+    }
+    const turn = headingDifference(heading, legHeading) / Math.max(0.1, profile.turnRate);
+    const stop = routeCornerRequiresStop(route, index) || index === route.length - 1;
+    const travel = stop
+      ? restToRestSeconds(length, profile.cruiseSpeed, profile.acceleration)
+      : length / Math.max(1, routePlannedSpeed(start, route, index, profile));
+    total += Math.max(turn, travel);
+    heading = legHeading;
+  }
+  return total;
 }
