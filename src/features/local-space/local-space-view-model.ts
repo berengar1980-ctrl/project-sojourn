@@ -147,6 +147,7 @@ export interface LocalSpaceViewModel {
   readonly scanTarget: LocalAsteroidView | null;
   readonly navigationTarget: WorldPoint | null;
   readonly navigationRoute: readonly WorldPoint[];
+  readonly navigationRouteIndex?: number;
   readonly longRangeScanProgress: number | null;
   readonly shortRangeScanProgress: number | null;
   readonly miningPhase: MiningPhase;
@@ -264,6 +265,9 @@ export function createLocalSpaceViewModel(
     scanTarget,
     navigationTarget: snapshot.navigationTarget,
     navigationRoute: snapshot.navigationRoute,
+    ...(snapshot.navigationRouteIndex === undefined
+      ? {}
+      : { navigationRouteIndex: snapshot.navigationRouteIndex }),
     longRangeScanProgress: snapshot.longRangeScanProgress,
     shortRangeScanProgress: snapshot.shortRangeScanProgress,
     miningPhase: snapshot.miningPhase,
