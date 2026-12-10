@@ -140,7 +140,14 @@ export interface ShipManeuverThruster extends ShipHardpoint {
   readonly forceY: number;
 }
 
-export interface ShipShieldGeometry {
+export interface ShipHullGeometry {
+  readonly centerX: number;
+  readonly centerY: number;
+  readonly radiusX: number;
+  readonly radiusY: number;
+}
+
+export interface ShipShieldGeometry extends ShipHullGeometry {
   readonly centerX: number;
   readonly centerY: number;
   readonly radiusX: number;
@@ -152,12 +159,16 @@ export interface ShipShieldGeometry {
 export interface ShipHardpoints {
   readonly sourceWidth: number;
   readonly sourceHeight: number;
+  /** Visible hull width excluding transparent padding. */
+  readonly visibleWidthPx?: number;
+  readonly hull?: ShipHullGeometry;
   readonly pivot: ShipPivot;
   readonly engines: readonly ShipHardpoint[];
   readonly weaponLasers?: readonly ShipHardpoint[];
   readonly weaponMounts?: readonly ShipWeaponHardpoint[];
   readonly miningLasers: readonly ShipHardpoint[];
   readonly tractorBeams?: readonly ShipHardpoint[];
+  readonly collectionPoints?: readonly ShipHardpoint[];
   readonly grapplingHooks?: readonly ShipHardpoint[];
   readonly maneuverThrusters: readonly ShipManeuverThruster[];
   readonly shield: ShipShieldGeometry;

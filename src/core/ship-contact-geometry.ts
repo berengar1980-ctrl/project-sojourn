@@ -1,18 +1,29 @@
 import type { ShipDefinition, ShipHardpoints } from './ship-types';
+import { shipAssetMetersPerPixel } from './ship-asset-scale';
 import type { WorldPoint } from './world-types';
 import { contactAxis, rotatePoint } from './field-geometry';
 
-export interface ShieldWorldGeometry {
+export interface HullWorldGeometry {
   readonly centerOffset: WorldPoint;
   readonly radiusX: number;
   readonly radiusY: number;
+}
+
+export interface ShieldWorldGeometry extends HullWorldGeometry {
+  readonly hull?: HullWorldGeometry;
 }
 
 export function createShieldWorldGeometry(
   hardpoints: ShipHardpoints,
   nominalLengthMeters: number
 ): ShieldWorldGeometry {
-  const scale = nominalLengthMeters / hardpoints.sourceWidth;
+  const scale = shipAssetMetersPerPixel(hardpoints, nominalLengthMeters);
+  const hull = hardpoints.hull;
+  const hullGeometry: HullWorldGeometry = hull ? {
+    centerOffset: { x: (hull.centerX - hardpoints.pivot.x) * scale, y: (hull.centerY - hardpoints.pivot.y) * scale },
+    radiusX: hull.radiusX * scale,
+    radiusY: hull.radiusY * scale,
+  } : { centerOffset: { x: 0, y: 0 }, ...combatHullRadii(nominalLengthMeters) };
   return {
     centerOffset: {
       x: (hardpoints.shield.centerX - hardpoints.pivot.x) * scale,
@@ -20,6 +31,7 @@ export function createShieldWorldGeometry(
     },
     radiusX: hardpoints.shield.radiusX * scale,
     radiusY: hardpoints.shield.radiusY * scale,
+    hull: hullGeometry,
   };
 }
 
@@ -47,11 +59,12 @@ export function shieldWorldCenter(
 /** The legacy combat hull envelope is a separate contact policy, not a shield. */
 export function combatHullRadii(
   nominalLengthMeters: number,
-  shield?: Pick<ShieldWorldGeometry, 'radiusX' | 'radiusY'>
+  geometry?: Pick<ShieldWorldGeometry, 'radiusX' | 'radiusY' | 'hull'>
 ): { radiusX: number; radiusY: number } {
+  if (geometry?.hull) return { radiusX: geometry.hull.radiusX, radiusY: geometry.hull.radiusY };
   return {
-    radiusX: Math.max(5, (shield?.radiusX ?? nominalLengthMeters * 0.5) * 0.88),
-    radiusY: Math.max(4, (shield?.radiusY ?? nominalLengthMeters * 0.34) * 0.88),
+    radiusX: Math.max(5, nominalLengthMeters * 0.5 * 0.88),
+    radiusY: Math.max(4, nominalLengthMeters * 0.34 * 0.88),
   };
 }
 
@@ -62,6 +75,7 @@ export function shipPhysicalContactGeometry(
   shieldActive: boolean
 ): ShieldWorldGeometry {
   if (shieldActive) return shield;
+  if (shield.hull) return shield.hull;
   return {
     centerOffset: { x: 0, y: 0 },
     ...combatHullRadii(nominalLengthMeters, shield),

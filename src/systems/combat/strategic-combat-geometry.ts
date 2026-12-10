@@ -45,6 +45,7 @@ export function createCombatShieldGeometry(
 ): CombatShieldGeometry {
   const geometry = createShieldWorldGeometry(hardpoints, nominalLengthMeters);
   return {
+    ...geometry,
     centerOffset: geometry.centerOffset,
     radiusX: Math.max(1, geometry.radiusX),
     radiusY: Math.max(1, geometry.radiusY),

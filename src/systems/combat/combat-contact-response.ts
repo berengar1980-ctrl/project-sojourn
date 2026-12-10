@@ -12,7 +12,8 @@ export function combatShipMass(combatant: MutableCombatant): number {
     combatant.setup.nominalLengthMeters ?? definition?.nominalLengthMeters ?? 60;
   const geometry =
     combatant.setup.shieldGeometry ?? (definition ? shipShieldGeometry(definition) : undefined);
-  return shipContactMassProperties(nominalLength, geometry).mass;
+  const hull = geometry?.hull ?? (definition ? shipShieldGeometry(definition).hull : undefined);
+  return shipContactMassProperties(nominalLength, geometry && hull ? { ...geometry, hull } : geometry).mass;
 }
 
 export function resolveCombatantCollision(
