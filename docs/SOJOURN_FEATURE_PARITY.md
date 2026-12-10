@@ -3016,3 +3016,30 @@ Leerlaufdrehung und Driftgeschwindigkeit werden verdoppelt, der
 Positionsradius bleibt bei sieben Prozent der Rumpflänge.
 Die Korrekturimpulse lenken die freie Drift auf wechselnde
 Diagonalen. Keine Statusänderung der historischen Feature-IDs.
+
+## Review-Log (2026-12-09): Inertial route following
+
+No change to the historical feature IDs. Civilian player and NPC routes
+share physical corner braking and short transverse RCS travel. Route
+visualization no longer invents curves. Existing combat tactical steering,
+manual flight, ship stats, contact physics and save schema remain unchanged.
+Behavioral corner/strafe and renderer regressions are added to the existing
+route test. Full gate, replay and integrated gameplay acceptance pending.
+
+## Review-Log (2026-12-09): Selective offset maneuver and combat detours
+
+The shared speed profile limits corner approaches. A compact transverse
+leg may keep heading only when estimated travel time including yaw costs
+is favorable; ordinary curves remain preferred when safe. Combat consumes
+the shared detour envelope without replacing its weapon-specific posture,
+ram or evasive intents. No feature ID or persistence schema changes.
+CI and integrated replay/collision acceptance remain pending.
+
+## Review-Log (2026-12-10): Inertial-route regression containment
+
+CI 48489803517 reported eight failures (448 passing). The broad combat
+routing and planner geometry changes were withdrawn to preserve validated
+tactics; direct and omni paths retain the previous command policy. The
+multi-leg civilian braking and selective lateral offset remain, with the
+existing physical integrator. Full tactical integration, alternate route
+search and repeat CI acceptance remain open. No test baselines changed.

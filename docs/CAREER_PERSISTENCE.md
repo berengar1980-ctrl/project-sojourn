@@ -2596,3 +2596,20 @@ Die Nachabstimmung der Leerlaufgeschwindigkeit, Winkelgrenzen,
 Düsenpriorisierung und Impulsrichtung ändert nur die flüchtige
 Leerlaufregelung beziehungsweise Effektauswahl. Weiterhin keine
 zusätzlichen Save-Felder oder Migration.
+
+### Inertial route following (09.12.2026)
+
+Corner speed limits and lateral-leg decisions are derived from existing
+route points, index, heading, velocity and hull performance on each tick.
+There is no new persisted field, route owner, save version or migration.
+The existing checkpoint retains physical pose and committed route progress.
+
+Selective offset and tactical detour speed decisions are recomputed from the
+existing physical actor, route points and ship performance. No new saved
+state, transient route owner or checkpoint migration is introduced.
+
+Regression containment for PR #464: CI 48489803517 detected divergence in
+the omnidirectional drone trajectory after a multifield reload. Restored
+the existing omni waypoint lifecycle and direct flight command policy.
+No checkpoint schema changes or test expectation changes; restore
+continuity must be confirmed on the new CI revision.

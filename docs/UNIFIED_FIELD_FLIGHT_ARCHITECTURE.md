@@ -2450,3 +2450,61 @@ extra physics authority, new save schema or price change. Regression tests cover
 full-worker admission and concession retention. Horizon diagnostics now include
 the actual local route, traffic and combat states. Integrated before/after
 validation remains required.
+
+### Inertial route following and lateral legs, 09.12.2026
+
+New requirement: the displayed route must agree with local physical travel.
+Identified defects: full-speed intermediate fly-through, early waypoint capture,
+fixed geometric rounding and an additional renderer-only rounding pass.
+The existing local autopilot derives corner speed limits and braking distance
+from the hull's existing acceleration and turn rate. Sharp corners require a
+physical stop; short transverse legs can retain the heading and use the
+existing RCS translation command. Civilian NPC route advancement remains
+owned by the same autopilot. The point planner preserves sharp grid corners;
+the renderer draws the actual committed geometry without further smoothing.
+No new physics or checkpoint authority. Existing native tactical combat
+steering still needs integrated speed/strafe policy and replay validation;
+this increment does not claim F01–F09 reacceptance or full combat parity.
+Local checkout unavailable (DNS); all tests, formatting and integrated
+collision/traffic performance are pending CI and in-game acceptance.
+
+### Selective maneuver choice and tactical detours (PR #464)
+
+User requires lateral maneuvers only where useful. The initial CI on
+6d389317 failed ESLint (advanceAutopilotRoute: 110 lines and complexity
+27); Prettier and browser restart smoke passed. Typecheck and full gate
+were skipped. Extracted the route-step policy and moved the speed envelope,
+corner angles and offset decision into existing shared field geometry.
+Safe rounded routes are preferred; compact two-corner offsets are retained
+as candidates. Lateral flight requires an approximately perpendicular leg,
+restored onward heading, negligible forward momentum and at least 15%
+estimated time advantage over forward travel plus both yaw maneuvers.
+Tactical detours use the same speed envelope, a low fly-through floor and
+closer waypoint capture; only an intercept with a validated direction can
+request a lateral offset. Weapon-specific posture retains priority, and
+ram, escape, mines, boundary and collision evasion do not request the new
+sideways policy. Native combat still owns its existing physical tick;
+no extra integrator or save field. Tests cover a complete offset, ordinary
+long turn, fast-yaw rejection and momentum rejection. Historical replay
+references unchanged; actual collision/replay comparison, formatting,
+lint, full tests and build on this revision remain unverified. No merge.
+
+### PR #464 – regression containment after full CI, 10.12.2026
+
+Quality gate 48489803517 on 3d617a31: format, lint, TypeScript,
+dependency and persistence architecture passed; 448 tests passed, eight
+failed. The new selective lateral-route test passed. Failures: historical
+combined replay, dense attack passage, obstructed ram, shared integrator
+parity, reverse-correction source contract, blocked traffic step,
+multifield drone reload, and two oversized modules in architecture test.
+The broad tactical route envelope, capture and route-rounding changes are
+withdrawn to the base revision. One existing planner remains authoritative.
+Direct orders and omnidirectional hulls keep their existing command and
+waypoint policy; the new braking/lateral policy applies to multi-leg
+non-omnidirectional routes. Reverse translation still delegates to the
+same fixed-heading command. Traffic helpers and route parameters are
+extracted without a second physics tick; route display remains a polyline.
+Historical replay hashes and all test criteria are unchanged. Tactical
+integration and safe alternate-path search are explicitly open again.
+The multifield reload and all remaining tests must be confirmed by CI;
+no local build environment, no acceptance or merge.

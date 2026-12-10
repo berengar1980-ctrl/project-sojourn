@@ -1,6 +1,11 @@
 import type { LocalShipState } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import {
+  ROUTE_ACCELERATION_MARGIN,
+  routeCornerRequiresStop,
+  routeLateralSpeed,
+  routePlannedSpeed,
+  routeShouldStrafe,
   routePhysicalSpeed,
   routeWaypointCaptureRadius,
   routeWaypointPassed,
@@ -14,17 +19,25 @@ import {
   type ShipFlightPerformance,
 } from '../../core/ship-flight-physics';
 import { ensurePhysicalShipVelocity } from '../../core/physical-ship-state';
-import type { FieldRouteObstacle } from '../../core/field-traffic-types';
-import { trafficStepClear } from '../navigation/field-traffic-obstacles';
 import {
-  beginTrafficLeg,
   completeTrafficEscape,
   endTrafficLeg,
   noteTrafficProgress,
-  needsTrafficEscape,
-  trafficEscapeWaypoint,
 } from '../navigation/field-traffic-priority';
+import {
+  autopilotEscape,
+  intendedRouteStep,
+  recoveryTraffic,
+  autopilotTrafficStepClear,
+  type AutopilotTraffic,
+} from './local-space-autopilot-traffic';
 import { distance, heading } from './local-space-motion';
+import {
+  routeSpeedProfile,
+  routePerformance,
+  routeTranslation,
+  type RouteMotionOptions,
+} from './local-space-route-motion-policy';
 
 const MAX_TURN_RATE = 1.15;
 const REVERSE_CORRECTION_DISTANCE = 120;
@@ -69,20 +82,23 @@ function canReverseToFinalWaypoint(
   );
 }
 
-function advanceReverseCorrection(
+function advanceFixedHeadingCorrection(
   ship: LocalShipState,
   waypoint: WorldPoint,
   cruiseSpeed: number,
   deltaSeconds: number,
   remainingDistance: number,
   performance?: ShipFlightPerformance,
-  bounds?: ShipFlightBounds
+  bounds?: ShipFlightBounds,
+  lateral = false
 ): void {
-  const reverseSpeed = Math.min(MAX_REVERSE_SPEED, cruiseSpeed * 0.24);
+  const correctionSpeed = lateral
+    ? routeLateralSpeed(cruiseSpeed)
+    : Math.min(MAX_REVERSE_SPEED, cruiseSpeed * 0.24);
   const targetSpeed = terminalApproachSpeed(
-    reverseSpeed,
+    correctionSpeed,
     remainingDistance,
-    performance?.accelerationMetersPerSecond2 ?? 30,
+    (performance?.accelerationMetersPerSecond2 ?? 30) * (lateral ? 0.4 : 1),
     deltaSeconds
   );
   const direction = heading(ship.position, waypoint);
@@ -92,7 +108,7 @@ function advanceReverseCorrection(
     headingError: 0,
     referenceSpeed: performance?.combatSpeed ?? cruiseSpeed,
     translation: { x: Math.cos(direction), y: Math.sin(direction) },
-    translationMultiplier: 1,
+    translationMultiplier: lateral ? 0.4 : 1,
     maneuver: { ...performance?.maneuver, boostActive: false },
     targetSpeed,
     acceleration: performance?.accelerationMetersPerSecond2 ?? 30,
@@ -100,6 +116,26 @@ function advanceReverseCorrection(
     ...(performance?.authority ? { authority: performance.authority } : {}),
     ...(bounds ? { bounds } : {}),
   });
+}
+
+function advanceReverseCorrection(
+  ship: LocalShipState,
+  waypoint: WorldPoint,
+  cruiseSpeed: number,
+  deltaSeconds: number,
+  remainingDistance: number,
+  performance?: ShipFlightPerformance,
+  bounds?: ShipFlightBounds
+): void {
+  advanceFixedHeadingCorrection(
+    ship,
+    waypoint,
+    cruiseSpeed,
+    deltaSeconds,
+    remainingDistance,
+    performance,
+    bounds
+  );
 }
 
 function terminalApproachSpeed(
@@ -112,47 +148,52 @@ function terminalApproachSpeed(
   return Math.min(cruiseSpeed, Math.sqrt(2 * acceleration * range), range / Math.max(dt, 0.001));
 }
 
-interface AutopilotTraffic {
-  readonly obstacles: readonly FieldRouteObstacle[];
-  readonly clearance: number;
-  readonly solids?: () => readonly FieldRouteObstacle[];
-  /** Original order remains available while its route is temporarily empty. */
-  readonly destination?: WorldPoint;
-  /** Field workers already coordinate their leg and escape before delegating flight. */
-  readonly manageLeg?: boolean;
-}
-
-function autopilotEscape(
+function advanceCommittedRouteStep(
   ship: LocalShipState,
-  target: WorldPoint | undefined,
-  traffic?: AutopilotTraffic,
-  bounds?: ShipFlightBounds
-): WorldPoint | null | undefined {
-  if (!target || !traffic || traffic.manageLeg === false) return undefined;
-  beginTrafficLeg(ship, target, 'player');
-  if (!needsTrafficEscape(ship)) return undefined;
-  return trafficEscapeWaypoint(
-    ship,
-    [...(traffic.solids?.() ?? []), ...traffic.obstacles],
-    traffic.clearance,
-    bounds
-  );
-}
-
-function intendedRouteStep(
-  start: WorldPoint,
+  route: readonly WorldPoint[],
+  index: number,
   waypoint: WorldPoint,
-  cruiseSpeed: number,
-  deltaSeconds: number,
-  stop: boolean
-): WorldPoint {
-  const desiredHeading = heading(start, waypoint);
-  const step = cruiseSpeed * deltaSeconds;
-  const intendedDistance = stop ? Math.min(step, distance(start, waypoint)) : step;
-  return {
-    x: start.x + Math.cos(desiredHeading) * intendedDistance,
-    y: start.y + Math.sin(desiredHeading) * intendedDistance,
-  };
+  escape: boolean,
+  options: RouteMotionOptions
+): { stop: boolean; speed: number; constrained: boolean } {
+  const profile = routeSpeedProfile(options, MAX_TURN_RATE);
+  // A direct order or omnidirectional hull does not need a corner controller.
+  const constrained = !escape && !options.performance?.omnidirectional && route.length > 2;
+  const lateral = constrained && routeShouldStrafe(ship, route, index, profile);
+  const final = index === route.length - 1;
+  const stop = final || escape || (constrained && routeCornerRequiresStop(route, index));
+  const speed = constrained
+    ? routePlannedSpeed(ship.position, route, index, profile)
+    : profile.cruiseSpeed;
+  const range = distance(ship.position, waypoint);
+  if (lateral) {
+    advanceFixedHeadingCorrection(
+      ship,
+      waypoint,
+      profile.cruiseSpeed,
+      options.deltaSeconds,
+      range,
+      options.performance,
+      options.bounds,
+      true
+    );
+    return { stop, speed: routeLateralSpeed(profile.cruiseSpeed), constrained };
+  }
+  advanceRouteMotion(
+    ship,
+    waypoint,
+    speed,
+    options.deltaSeconds,
+    range,
+    stop,
+    escape || (stop && (!final || options.brakeAtFinalWaypoint)),
+    options.allowReverseCorrection,
+    options.turnRateMultiplier,
+    constrained ? routePerformance(options, profile, speed) : options.performance,
+    options.bounds,
+    constrained
+  );
+  return { stop, speed, constrained };
 }
 
 export function advanceAutopilotRoute(
@@ -183,32 +224,27 @@ export function advanceAutopilotRoute(
     return { nextIndex: index, completed: false };
   }
   const waypoint = escape ?? route[index]!;
-  const remainingDistance = distance(ship.position, waypoint);
   const finalWaypoint = !escape && index === route.length - 1;
-
   const trial = traffic ? copyFlightPose(ship) : ship;
-  advanceRouteMotion(
-    trial,
-    waypoint,
+  const motion = advanceCommittedRouteStep(trial, route, index, waypoint, Boolean(escape), {
     cruiseSpeed,
     deltaSeconds,
-    remainingDistance,
-    finalWaypoint || Boolean(escape),
-    brakeAtFinalWaypoint || Boolean(escape),
+    brakeAtFinalWaypoint,
     allowReverseCorrection,
     turnRateMultiplier,
     performance,
-    bounds
-  );
-
-  const arrived = routeWaypointReached(trial, route, index, waypoint, finalWaypoint, escape);
-  const intendedNext = intendedRouteStep(
-    start,
+    bounds,
+  });
+  const arrived = routeWaypointReached(
+    trial,
+    route,
+    index,
     waypoint,
-    cruiseSpeed,
-    deltaSeconds,
-    finalWaypoint || Boolean(escape)
+    motion.stop,
+    escape,
+    motion.constrained
   );
+  const intendedNext = intendedRouteStep(start, waypoint, motion.speed, deltaSeconds, motion.stop);
   if (
     traffic &&
     !autopilotTrafficStepClear(
@@ -251,7 +287,8 @@ function advanceRouteMotion(
   allowReverseCorrection: boolean,
   turnRateMultiplier: number,
   performance?: ShipFlightPerformance,
-  bounds?: ShipFlightBounds
+  bounds?: ShipFlightBounds,
+  constrained = false
 ): void {
   const canCorrectReverse = canReverseToFinalWaypoint(
     ship,
@@ -282,7 +319,8 @@ function advanceRouteMotion(
     brakeAtFinalWaypoint,
     turnRateMultiplier,
     performance,
-    bounds
+    bounds,
+    constrained
   );
 }
 
@@ -292,14 +330,17 @@ function routeWaypointReached(
   index: number,
   waypoint: WorldPoint,
   finalWaypoint: boolean,
-  escape: WorldPoint | null | undefined
+  escape: WorldPoint | null | undefined,
+  constrained: boolean
 ): boolean {
   if (!finalWaypoint && !escape) {
     return routeWaypointPassed(
       ship.position,
       waypoint,
       route[index - 1],
-      routeWaypointCaptureRadius(routePhysicalSpeed(ship))
+      constrained
+        ? Math.min(4, routeWaypointCaptureRadius(routePhysicalSpeed(ship)))
+        : routeWaypointCaptureRadius(routePhysicalSpeed(ship))
     );
   }
   return (
@@ -349,29 +390,7 @@ function commitFlightPose(ship: LocalShipState, trial: LocalShipState): void {
     lateralThrust: trial.lateralThrust,
     longitudinalThrust: trial.longitudinalThrust,
   });
-}
-
-function recoveryTraffic(
-  traffic: AutopilotTraffic,
-  escape: WorldPoint | null | undefined
-): AutopilotTraffic {
-  return escape && traffic.solids
-    ? { ...traffic, obstacles: [...traffic.solids(), ...traffic.obstacles] }
-    : traffic;
-}
-
-function autopilotTrafficStepClear(
-  ship: LocalShipState,
-  start: WorldPoint,
-  next: WorldPoint,
-  intendedNext: WorldPoint,
-  deltaSeconds: number,
-  traffic: AutopilotTraffic
-): boolean {
-  return (
-    trafficStepClear(start, next, deltaSeconds, traffic.obstacles, traffic.clearance, ship) &&
-    trafficStepClear(start, intendedNext, deltaSeconds, traffic.obstacles, traffic.clearance, ship)
-  );
+  if (!trial.rcsOnly) delete ship.rcsOnly;
 }
 
 function routeCommandContext(
@@ -390,10 +409,6 @@ function routeCommandContext(
   };
 }
 
-function needsRouteTranslation(terminal: boolean, headingError: number): boolean {
-  return terminal && Math.abs(headingError) > 0.35;
-}
-
 function advanceForwardRoute(
   ship: LocalShipState,
   waypoint: WorldPoint,
@@ -404,7 +419,8 @@ function advanceForwardRoute(
   brakeAtFinalWaypoint: boolean,
   turnRateMultiplier: number,
   performance?: ShipFlightPerformance,
-  bounds?: ShipFlightBounds
+  bounds?: ShipFlightBounds,
+  constrained = false
 ): void {
   const desiredHeading = heading(ship.position, waypoint);
   const omni = performance?.omnidirectional === true;
@@ -421,29 +437,24 @@ function advanceForwardRoute(
   }
   ship.lateralThrust = 0;
 
-  const desiredSpeed =
-    brakeAtFinalWaypoint && finalWaypoint
-      ? terminalApproachSpeed(
-          cruiseSpeed,
-          remainingDistance,
-          (performance?.accelerationMetersPerSecond2 ?? 30) * (remainingTurn > 0.35 ? 0.4 : 1),
-          deltaSeconds
-        )
-      : cruiseSpeed;
-  const dx = waypoint.x - ship.position.x;
-  const dy = waypoint.y - ship.position.y;
-  const magnitude = Math.hypot(dx, dy);
-  const rcsTranslation = needsRouteTranslation(
-    brakeAtFinalWaypoint && finalWaypoint,
-    initialHeadingError
-  );
-  const translation = magnitude > 0 ? { x: dx / magnitude, y: dy / magnitude } : { x: 0, y: 0 };
+  const terminal = brakeAtFinalWaypoint && finalWaypoint;
+  const desiredSpeed = terminal
+    ? terminalApproachSpeed(
+        cruiseSpeed,
+        remainingDistance,
+        (performance?.accelerationMetersPerSecond2 ?? 30) *
+          (constrained || remainingTurn > 0.35 ? ROUTE_ACCELERATION_MARGIN : 1),
+        deltaSeconds
+      )
+    : cruiseSpeed;
   applySteeredShipThrust(ship, {
     headingError: initialHeadingError,
     referenceSpeed: performance?.combatSpeed ?? cruiseSpeed,
-    ...(omni || rcsTranslation ? { translation } : {}),
-    ...(omni ? { translationMultiplier: 1 } : {}),
-    ...routeCommandContext(brakeAtFinalWaypoint && finalWaypoint, performance, bounds),
+    ...routeTranslation(ship.position, waypoint, omni, constrained, terminal, initialHeadingError),
+    ...(omni || (constrained && Math.abs(initialHeadingError) < 0.12)
+      ? { translationMultiplier: 1 }
+      : {}),
+    ...routeCommandContext(terminal, performance, bounds),
     targetSpeed: desiredSpeed,
     deltaSeconds,
   });
