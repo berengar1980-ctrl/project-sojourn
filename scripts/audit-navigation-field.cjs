@@ -36,7 +36,10 @@ function clearGoals(instance) {
       if (x > instance.width * 0.6) candidates[1].push(point);
     }
   }
-  assert(candidates.every((side) => side.length), 'audit needs clear points on both sides');
+  assert(
+    candidates.every((side) => side.length),
+    'audit needs clear points on both sides'
+  );
   const random = createXorshiftRandom(instance.seed ^ 0x7d1e);
   return Array.from({ length: Math.ceil(duration / 20) }, (_, index) => {
     const side = candidates[index % 2];

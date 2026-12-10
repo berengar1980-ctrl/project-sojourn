@@ -163,6 +163,8 @@ export class LocalSpaceAutopilotHazards {
       destination ?? endpoint,
       forceRecovery
     );
+    const retained = forceRecovery && !traffic.route.length && route[index];
+    if (retained) return { route, index };
     return this.reviewAsteroidHazard(traffic.route, traffic.index, clearance);
   }
 

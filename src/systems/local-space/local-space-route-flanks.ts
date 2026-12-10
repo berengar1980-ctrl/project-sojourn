@@ -163,34 +163,27 @@ export function roundRoute(route: readonly WorldPoint[]): readonly WorldPoint[] 
   return result;
 }
 
-/** Search a bounded set of short lane changes, never another grid search. */
-export function preferredOffsetRoute(
-  ordinary: readonly WorldPoint[],
-  motion: RouteEntryMotion,
-  obstacles: readonly RouteObstacle[],
-  clearance: number,
-  width: number,
-  height: number
-): readonly WorldPoint[] {
-  const cruiseSpeed = motion.cruiseSpeed;
-  if (!cruiseSpeed || ordinary.length < 3) return ordinary;
-  const start = ordinary[0]!;
-  const target = ordinary[ordinary.length - 1]!;
-  const forward = { x: Math.cos(motion.headingRadians), y: Math.sin(motion.headingRadians) };
+/** Only change a local prefix; a distant final destination need not align with the bow. */
+function offsetAnchors(route: readonly WorldPoint[]): number[] {
+  const anchors = new Set([route.length - 1]);
+  for (let index = 2; index < Math.min(route.length - 1, 5); index += 1) {
+    anchors.add(index);
+  }
+  return [...anchors];
+}
+
+function offsetCandidates(
+  start: WorldPoint,
+  target: WorldPoint,
+  heading: number
+): readonly (readonly WorldPoint[])[] {
+  const forward = { x: Math.cos(heading), y: Math.sin(heading) };
   const dx = target.x - start.x;
   const dy = target.y - start.y;
   const along = dx * forward.x + dy * forward.y;
   const offset = dy * forward.x - dx * forward.y;
-  if (along < 120 || Math.abs(offset) < 12 || Math.abs(offset) > 180) return ordinary;
-  const profile: RouteSpeedProfile = {
-    cruiseSpeed,
-    acceleration: motion.acceleration,
-    turnRate: motion.turnRate,
-    brakeAtEnd: true,
-  };
-  const baseline = routeManeuverSeconds(ordinary, motion, profile);
-  let best = ordinary;
-  let bestTime = baseline * 0.85;
+  if (along < 120 || Math.abs(offset) < 12 || Math.abs(offset) > 180) return [];
+  const candidates: WorldPoint[][] = [];
   for (const fraction of [0, 0.2, 0.4, 0.6]) {
     const entry = {
       x: start.x + forward.x * along * fraction,
@@ -202,9 +195,36 @@ export function preferredOffsetRoute(
         y: entry.y + forward.x * offset + forward.y * advance,
       };
       if (distance(exit, target) < 40) continue;
-      const candidate = fraction === 0 ? [start, exit, target] : [start, entry, exit, target];
+      candidates.push(fraction === 0 ? [start, exit, target] : [start, entry, exit, target]);
+    }
+  }
+  return candidates;
+}
+
+/** Bounded local lane-change search; preserve the remaining committed geometry. */
+export function preferredOffsetRoute(
+  ordinary: readonly WorldPoint[],
+  motion: RouteEntryMotion,
+  obstacles: readonly RouteObstacle[],
+  clearance: number,
+  width: number,
+  height: number
+): readonly WorldPoint[] {
+  const cruiseSpeed = motion.cruiseSpeed;
+  if (!cruiseSpeed || ordinary.length < 3) return ordinary;
+  const profile: RouteSpeedProfile = {
+    cruiseSpeed,
+    acceleration: motion.acceleration,
+    turnRate: motion.turnRate,
+    brakeAtEnd: true,
+  };
+  let best = ordinary;
+  let bestTime = routeManeuverSeconds(ordinary, motion, profile) * 0.85;
+  for (const anchor of offsetAnchors(ordinary)) {
+    const prefixes = offsetCandidates(ordinary[0]!, ordinary[anchor]!, motion.headingRadians);
+    for (const prefix of prefixes) {
       const valid = validOffsetCandidate(
-        candidate,
+        prefix,
         motion,
         profile,
         obstacles,
@@ -213,6 +233,7 @@ export function preferredOffsetRoute(
         height
       );
       if (!valid) continue;
+      const candidate = [...prefix, ...ordinary.slice(anchor + 1)];
       const seconds = routeManeuverSeconds(candidate, motion, profile);
       if (seconds >= bestTime) continue;
       bestTime = seconds;
@@ -235,12 +256,14 @@ function validOffsetCandidate(
   const velocity = index === 1 ? motion.velocity : { x: 0, y: 0 };
   const pose = { headingRadians: motion.headingRadians, velocity };
   if (!routeShouldStrafe(pose, route, index, profile)) return false;
-  return route.slice(1).every(
-    (point, i) =>
-      point.x >= 0 &&
-      point.x <= width &&
-      point.y >= 0 &&
-      point.y <= height &&
-      routeSegmentClear(route[i]!, point, obstacles, clearance)
-  );
+  return route
+    .slice(1)
+    .every(
+      (point, i) =>
+        point.x >= 0 &&
+        point.x <= width &&
+        point.y >= 0 &&
+        point.y <= height &&
+        routeSegmentClear(route[i]!, point, obstacles, clearance)
+    );
 }

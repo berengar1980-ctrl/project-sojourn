@@ -369,7 +369,8 @@ export function planMiningApproachRoute(options: RoutePlanningOptions): readonly
 export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePlan {
   const ordinary = planGeometricPointRoute(options);
   const first = ordinary.route[1];
-  if (!options.entryMotion || !first || ordinary.compromised) return ordinary;
+  if (!options.entryMotion || !first) return ordinary;
+  if (ordinary.compromised) return considerOffsetRoute(options, ordinary);
   const entry = routeEntryBrakingPoint(options.start, first, options.entryMotion);
   if (!entry || !safeRouteEntry(options, entry)) return considerOffsetRoute(options, ordinary);
   const continuation = planGeometricPointRoute({ ...options, start: entry });
@@ -396,7 +397,9 @@ function considerOffsetRoute(
     options.width,
     options.height
   );
-  return { ...ordinary, route };
+  if (route === ordinary.route) return ordinary;
+  if (!routeSegmentsClear(route, obstacles, options.clearance)) return ordinary;
+  return { route, compromised: false };
 }
 
 function safeRouteEntry(options: PointRoutePlanningOptions, entry: WorldPoint): boolean {

@@ -191,9 +191,10 @@ export function reviewFieldTrafficRoute(
   // An occupied work point is a waiting policy; the physical step still yields.
   if (trafficDestinationOccupied(destination, obstacles, options.clearance))
     return { route, index };
+  const velocity = options.entryMotion?.velocity;
   const pose: { position: WorldPoint; speed: number; routeState?: FieldRouteState } = {
     position: options.start,
-    speed: 0,
+    speed: Math.hypot(velocity?.x ?? 0, velocity?.y ?? 0),
     ...(!forceRecovery && route[index]
       ? { routeState: { target: destination, points: route, index } }
       : {}),
