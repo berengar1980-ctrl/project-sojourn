@@ -2,7 +2,12 @@ import type { WorldPoint } from '../../core/world-types';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import { ensurePhysicalShipVelocity } from '../../core/physical-ship-state';
 import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-flight-physics';
-import { distance, routePhysicalSpeed, routePredictionSeconds } from '../../core/field-geometry';
+import {
+  distance,
+  routeMotionInputs,
+  routePhysicalSpeed,
+  routePredictionSeconds,
+} from '../../core/field-geometry';
 import { fieldExitReached } from '../../core/local-space-exit';
 import { advanceAutopilotRoute } from '../local-space/local-space-autopilot';
 import {
@@ -55,6 +60,7 @@ export function moveFieldShip(
             routePhysicalSpeed(ship),
             performance?.accelerationMetersPerSecond2 ?? 30
           ),
+          ...workerRouteMotion(ship, performance),
           ...goal,
           ...(performance?.omnidirectional ? {} : { advanceWaypoints: false }),
           owner: ship,
@@ -103,4 +109,13 @@ export function moveFieldShip(
   delete ship.routeState;
   endTrafficLeg(ship);
   return distance(ship.position, target) <= 2 && Math.hypot(ship.velocity.x, ship.velocity.y) <= 2;
+}
+
+function workerRouteMotion(ship: FieldRouteShip, performance?: ShipFlightPerformance) {
+  if (!performance || performance.omnidirectional) return {};
+  return routeMotionInputs(
+    ship,
+    performance.accelerationMetersPerSecond2,
+    performance.turnRateRadiansPerSecond
+  );
 }
