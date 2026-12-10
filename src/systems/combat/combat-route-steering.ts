@@ -1,9 +1,14 @@
 import type { MineContactLevel, ShipMineDefinition } from '../../core/combat-types';
 import { detectShipMine } from './mine-detection-service';
-import { combatLateralWaypoint, combatRouteHeading } from './combat-asteroid-routing';
+import {
+  combatDetourProfile,
+  combatLateralWaypoint,
+  combatRouteHeading,
+} from './combat-asteroid-routing';
 import {
   routeEntrySpeedLimit,
   routeLateralSpeed,
+  routePlannedSpeed,
   routeRecoverySpeedFactor,
   ROUTE_ACCELERATION_MARGIN,
 } from '../../core/field-geometry';
@@ -20,12 +25,7 @@ import type {
   MutableMine,
 } from './strategic-combat-types';
 import { clamp, distance, normalize } from './strategic-combat-geometry';
-import {
-  EDGE_WARNING_DISTANCE,
-  EDGE_PADDING,
-  DEFAULT_ACCELERATION,
-  DEFAULT_TURN_RATE,
-} from './strategic-combat-geometry';
+import { EDGE_WARNING_DISTANCE, EDGE_PADDING } from './strategic-combat-geometry';
 
 function arenaBoundaryAvoidance(
   combatant: MutableCombatant,
@@ -211,19 +211,22 @@ export function tacticalRouteRecoverySpeed(
   const dy = waypoint.y - ship.position.y;
   const length = Math.hypot(dx, dy);
   if (length < 1 || (dx * direction.x + dy * direction.y) / length < 0.98) return factor;
-  const baseSpeed = Math.max(65, ship.setup.combatSpeed ?? 120);
+  const profile = combatDetourProfile(ship);
+  const baseSpeed = profile.cruiseSpeed;
   const limit = routeEntrySpeedLimit(
     ship.position,
     waypoint,
     {
       velocity: ship.velocity,
       headingRadians: ship.headingRadians,
-      acceleration: ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION,
-      turnRate: ship.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE,
+      acceleration: profile.acceleration,
+      turnRate: profile.turnRate,
     },
     baseSpeed * factor
   );
-  return Math.min(factor, Math.max(0.25, limit / baseSpeed));
+  const route = [ship.asteroidRouteOrigin ?? ship.position, ...ship.asteroidRoute!];
+  const cornerLimit = routePlannedSpeed(ship.position, route, 1, profile);
+  return Math.min(factor, Math.max(0.25, Math.min(limit, cornerLimit) / baseSpeed));
 }
 
 /** Only a validated compact offset may retain the bow for navigation alone. */
@@ -347,9 +350,17 @@ export function steerCombatRoute(
     collision: Boolean(evasion),
     detour: routeBlocked,
   });
-  const lateral = safety.canAim
-    ? tacticalLateralSpeed(combatant, direction, posture.intentKind)
-    : undefined;
+  return finishTacticalSteering(combatant, direction, targetSpeedFactor, posture.intentKind, safety);
+}
+
+function finishTacticalSteering(
+  ship: MutableCombatant,
+  direction: CombatPoint,
+  targetSpeedFactor: number,
+  kind: CombatFlightIntent['kind'],
+  safety: { clear: boolean; canAim: boolean }
+) {
+  const lateral = safety.canAim ? tacticalLateralSpeed(ship, direction, kind) : undefined;
   return {
     direction,
     targetSpeedFactor,
