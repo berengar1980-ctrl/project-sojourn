@@ -1,0 +1,238 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { loadStandaloneTypeScriptModule } = require('../tests/ts-module-loader.cjs');
+
+const root = path.resolve(process.argv[2] ?? path.join(__dirname, '..'));
+const duration = Number(process.env.SOJOURN_NAV_AUDIT_SECONDS ?? 600);
+const seeds = (process.env.SOJOURN_NAV_AUDIT_SEEDS ?? '868725394').split(',').map(Number);
+assert(Number.isFinite(duration) && duration > 0 && duration <= 600);
+assert(seeds.every(Number.isSafeInteger));
+const load = (file, replacements) => loadStandaloneTypeScriptModule(root, file, replacements);
+const { generateMiningSpace } = load('src/systems/local-space/local-space-generator.ts');
+const { planPointRoute } = load('src/systems/local-space/local-space-navigation.ts');
+const { playerVariantShips } = load('src/data/ships/player-variant-ships.ts');
+const { resolveShipCombatMovementStats, shipHullMaxHp, shipShieldMaxHp } = load(
+  'src/systems/ships/ship-stats.ts'
+);
+const { createXorshiftRandom } = load('src/core/seeded-random.ts');
+const { LOCAL_PHYSICS_STEP_SECONDS: dt } = load('src/core/simulation-step.ts');
+const contactModule = 'src/systems/local-space/local-space-wreck-contacts.ts';
+const original = load(contactModule);
+const { distance, pointToSegmentDistanceSquared } = load('src/core/field-geometry.ts');
+
+function clearGoals(instance) {
+  const rocks = instance.asteroids.filter((rock) => rock.routeBlocking);
+  const candidates = [[], []];
+  for (let y = 180; y < instance.height - 180; y += 180) {
+    for (let x = 180; x < instance.width - 180; x += 180) {
+      const point = { x, y };
+      const occupied = rocks.some(
+        (rock) => distance(rock.position, point) < (rock.collisionRadius ?? rock.radius) + 130
+      );
+      if (occupied) continue;
+      if (x < instance.width * 0.4) candidates[0].push(point);
+      if (x > instance.width * 0.6) candidates[1].push(point);
+    }
+  }
+  assert(candidates.every((side) => side.length), 'audit needs clear points on both sides');
+  const random = createXorshiftRandom(instance.seed ^ 0x7d1e);
+  return Array.from({ length: Math.ceil(duration / 20) }, (_, index) => {
+    const side = candidates[index % 2];
+    return side[Math.floor(random() * side.length)];
+  });
+}
+
+function createMeasuredService(instance, hull, stats, metrics) {
+  const wrapped = {
+    ...original,
+    applyFieldShipContacts(
+      systems,
+      ship,
+      velocity,
+      rocks,
+      additional,
+      shield,
+      length,
+      contact,
+      solid
+    ) {
+      const measured = {
+        snapshot: () => systems.snapshot(),
+        applyCollision(impact, pose) {
+          const before = systems.snapshot();
+          const hp = before.shield.currentHp + before.hull.currentHp;
+          systems.applyCollision(impact, pose);
+          const after = systems.snapshot();
+          metrics.damage += hp - after.shield.currentHp - after.hull.currentHp;
+          metrics.impacts++;
+        },
+      };
+      original.applyFieldShipContacts(
+        measured,
+        ship,
+        velocity,
+        rocks,
+        additional,
+        shield,
+        length,
+        contact,
+        () => {
+          metrics.solidContactEvents++;
+          metrics.contactThisTick = true;
+          solid?.();
+        }
+      );
+    },
+  };
+  const { createLocalSpaceService } = load('src/systems/local-space/local-space-service.ts', {
+    [contactModule]: wrapped,
+  });
+  return createLocalSpaceService({
+    instance,
+    approachSpeed: stats.combatSpeed,
+    flightPerformance: stats,
+    nominalLengthMeters: hull.nominalLengthMeters,
+    hardpoints: hull.sprite.hardpoints,
+    mining: { enabled: false, cycleSeconds: 1 },
+    hazardCrew: { piloting: 50, sensors: 50 },
+    avoidanceRandom: createXorshiftRandom(instance.seed ^ 0x3a11),
+    onNavigationNotice(message) {
+      if (message.includes('RISIKOFLUG')) metrics.riskCourses++;
+    },
+    systems: {
+      shieldMaxHp: shipShieldMaxHp(hull),
+      shieldModifier: hull.sprite.hardpoints.shield.modifier,
+      hullMaxHp: shipHullMaxHp(hull),
+      scanAvailable: true,
+      sensorModifier: 1,
+      sensorCrewSkill: 50,
+      reactorOutput: 0,
+      reactorContinuousUsed: 0,
+    },
+  });
+}
+
+function routeDeviation(position, route) {
+  if (route.length < 2) return undefined;
+  let best = Infinity;
+  for (let index = 1; index < route.length; index++) {
+    best = Math.min(best, pointToSegmentDistanceSquared(position, route[index - 1], route[index]));
+  }
+  return best;
+}
+
+// Count actual sustained translation while holding the bow, not RCS flicker or ordinary turning.
+function lateralKind(ship) {
+  const sin = Math.sin(ship.headingRadians);
+  const cos = Math.cos(ship.headingRadians);
+  const forward = Math.abs(ship.velocity.x * cos + ship.velocity.y * sin);
+  const lateral = Math.abs(-ship.velocity.x * sin + ship.velocity.y * cos);
+  if (lateral < 5 || Math.abs(ship.turnRateRadiansPerSecond) > 0.05) return null;
+  if (forward <= lateral * 0.18) return 'sideways';
+  if (forward <= lateral * 0.65) return 'diagonal';
+  return null;
+}
+
+function simulate(hull, seed) {
+  const instance = generateMiningSpace('navigation-audit', seed);
+  const goals = clearGoals(instance);
+  const stats = resolveShipCombatMovementStats(hull, undefined, 50);
+  const metrics = {
+    orders: 0,
+    movingRetargets: 0,
+    emptyPlans: 0,
+    compromisedPlans: 0,
+    arrivals: 0,
+    riskCourses: 0,
+    impacts: 0,
+    damage: 0,
+    solidContactEvents: 0,
+    solidContactEpisodes: 0,
+    contactThisTick: false,
+    sidewaysEpisodes: 0,
+    diagonalEpisodes: 0,
+    lateralSeconds: 0,
+    movingSeconds: 0,
+    elapsedSeconds: 0,
+  };
+  const service = createMeasuredService(instance, hull, stats, metrics);
+  let snapshot = service.getSnapshot();
+  let activeGoal;
+  let goalIndex = 0;
+  let wasContact = false;
+  let kind = null;
+  let kindSeconds = 0;
+  let deviationSum = 0;
+  let deviationSamples = 0;
+  const orderFrames = Math.round(20 / dt);
+
+  for (let frame = 0; frame < Math.round(duration / dt); frame++) {
+    const ship = instance.ship;
+    if (frame % orderFrames === 0) {
+      activeGoal = goals[goalIndex++];
+      metrics.orders++;
+      if (Math.hypot(ship.velocity.x, ship.velocity.y) > 5) metrics.movingRetargets++;
+      const plan = planPointRoute(service.getPointRouteOptions(activeGoal));
+      if (plan.compromised) metrics.compromisedPlans++;
+      if (plan.route.length < 2) metrics.emptyPlans++;
+      service.startNavigation(activeGoal, plan.route);
+    }
+    const before = service.getSnapshot();
+    metrics.contactThisTick = false;
+    snapshot = service.tick(dt);
+    metrics.elapsedSeconds += dt;
+    assert(Number.isFinite(ship.position.x) && Number.isFinite(ship.position.y));
+    assert(Number.isFinite(ship.velocity.x) && Number.isFinite(ship.velocity.y));
+
+    if (metrics.contactThisTick && !wasContact) metrics.solidContactEpisodes++;
+    wasContact = metrics.contactThisTick;
+    const arrived = before.navigationTarget && !snapshot.navigationTarget;
+    if (arrived && distance(ship.position, activeGoal) <= 2) metrics.arrivals++;
+    if (Math.hypot(ship.velocity.x, ship.velocity.y) > 5) metrics.movingSeconds += dt;
+
+    const currentKind = snapshot.navigationTarget ? lateralKind(ship) : null;
+    if (currentKind !== kind) {
+      kind = currentKind;
+      kindSeconds = 0;
+    }
+    if (kind) {
+      kindSeconds += dt;
+      metrics.lateralSeconds += dt;
+      if (kindSeconds >= 0.4 && kindSeconds - dt < 0.4) {
+        if (kind === 'sideways') metrics.sidewaysEpisodes++;
+        else metrics.diagonalEpisodes++;
+      }
+    }
+
+    // Same nearest-segment metric for the historical base and the candidate.
+    const squared = routeDeviation(ship.position, snapshot.navigationRoute);
+    if (squared !== undefined) {
+      deviationSum += squared;
+      deviationSamples++;
+    }
+    if (snapshot.hull.currentHp <= 0) break;
+  }
+  delete metrics.contactThisTick;
+  return {
+    ship: hull.id,
+    seed,
+    ...metrics,
+    elapsedSeconds: Math.round(metrics.elapsedSeconds * 10) / 10,
+    damage: Math.round(metrics.damage * 100) / 100,
+    lateralSeconds: Math.round(metrics.lateralSeconds * 10) / 10,
+    movingSeconds: Math.round(metrics.movingSeconds * 10) / 10,
+    routeDeviationRmsMeters: deviationSamples ? Math.sqrt(deviationSum / deviationSamples) : null,
+    hullRemaining: snapshot.hull.currentHp,
+    shieldRemaining: snapshot.shield.currentHp,
+  };
+}
+
+for (const seed of seeds) {
+  for (const role of ['patrol', 'mining', 'salvage', 'freighter']) {
+    const hull = playerVariantShips.find((ship) => ship.role === role);
+    assert(hull, 'missing hull for ' + role);
+    console.log('NAVIGATION AUDIT ' + JSON.stringify(simulate(hull, seed)));
+  }
+}
