@@ -1,8 +1,8 @@
 import type { LocalAsteroid, LocalShipState } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import { localAsteroidContactRadius, solidFieldRockObstacles } from './local-asteroid-footprint';
-import { previewFlightContact, type ShipFlightPerformance } from '../../core/ship-flight-physics';
-import { advanceAutopilotRoute } from './local-space-autopilot';
+import type { ShipFlightPerformance } from '../../core/ship-flight-physics';
+import { previewAutopilotContact } from './local-space-route-preview';
 import { routeLegTravelSeconds } from '../../core/field-geometry';
 
 export interface PredictedAsteroidHazard {
@@ -114,30 +114,14 @@ export function previewRouteAsteroidHazard(
   cruiseSpeed: number,
   performance: ShipFlightPerformance
 ): PredictedAsteroidHazard | null {
-  if (!route[index]) return null;
-  let nextIndex = index;
-  const { onTractorAnchor: _observer, ...maneuver } = performance.maneuver ?? {};
-  const safePerformance = { ...performance, maneuver };
-  const forecast = previewFlightContact(
+  const forecast = previewAutopilotContact(
     ship,
+    route,
+    index,
     solidFieldRockObstacles(asteroids),
     clearance,
-    cruiseSpeed * 1.65,
-    (trial, dt) => {
-      const result = advanceAutopilotRoute(
-        trial,
-        route,
-        nextIndex,
-        cruiseSpeed,
-        dt,
-        true,
-        true,
-        1,
-        undefined,
-        safePerformance
-      );
-      nextIndex = result.nextIndex;
-    }
+    cruiseSpeed,
+    performance
   );
   if (!forecast) return null;
   const asteroid = asteroids.find((rock) => rock.id === forecast.obstacle.id);

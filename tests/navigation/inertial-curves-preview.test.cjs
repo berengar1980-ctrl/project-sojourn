@@ -160,7 +160,7 @@ physics.advanceUnpoweredShip(cruising, 0.08, undefined, {
 });
 assert.equal(cruising.cruiseThrust, undefined);
 
-const { traceRouteFlight, planPointRouteWithPreview } = load(
+const { traceRouteFlight, planPointRouteWithPreview, previewAutopilotContact } = load(
   'src/systems/local-space/local-space-route-preview.ts'
 );
 const previewOptions = {
@@ -212,6 +212,25 @@ const collisionTrace = traceRouteFlight(
 );
 assert.equal(collisionTrace.contactId, obstacle.id);
 assert(!collisionTrace.completed);
+const departing = pose(start);
+const departureBefore = JSON.stringify(departing);
+assert.equal(
+  previewAutopilotContact(
+    departing,
+    [start, { x: 500, y: 100 }],
+    1,
+    [obstacle],
+    25,
+    100,
+    { ...flightPerformance, combatSpeed: 100 }
+  )?.obstacle.id,
+  obstacle.id
+);
+assert.equal(
+  JSON.stringify(departing),
+  departureBefore,
+  'NPC departure forecast cannot mutate pose'
+);
 
 for (const shortTarget of [
   { x: 100, y: 140 },

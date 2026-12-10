@@ -347,16 +347,13 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       target,
       this.options.shipLengthMeters ?? 70,
       workWreckId,
-      this.routeMotion(),
+      salvageRouteMotion(this.ship, this.options),
       true
     );
     this.routeIndex = 1;
     this.trafficReviewElapsed = 0;
   }
 
-  private routeMotion() {
-    return salvageRouteMotion(this.ship, this.options.approachSpeed, this.options.flightPerformance);
-  }
   private reviewTraffic(deltaSeconds: number): void {
     this.trafficReviewElapsed += deltaSeconds;
     if (this.trafficReviewElapsed < 0.65) return;
@@ -370,7 +367,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.routeIndex,
       this.options.shipLengthMeters ?? 70,
       this.navigationTarget ?? undefined,
-      this.routeMotion()
+      salvageRouteMotion(this.ship, this.options)
     );
     this.navigationTarget = result.target ?? this.navigationTarget;
     this.navigationRoute = result.route;

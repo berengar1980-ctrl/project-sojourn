@@ -5,7 +5,9 @@ import type { RouteFlightPreview, RouteFlightSample } from '../../core/route-fli
 import { LOCAL_PHYSICS_STEP_SECONDS } from '../../core/simulation-step';
 import {
   flightStepContactsObstacle,
+  previewFlightContact,
   shipFlightBounds,
+  type ShipFlightBounds,
   type ShipFlightPerformance,
 } from '../../core/ship-flight-physics';
 import { advanceAutopilotRoute } from './local-space-autopilot';
@@ -191,4 +193,37 @@ export function planMiningApproachWithPreview(options: RoutePlanningOptions): Pr
   if (verified(checked))
     return withFlightPreview({ route: alternative, compromised: false }, checked);
   return { ...plan, compromised: true };
+}
+
+/** Shared short-horizon forecast; the same follower runs on a detached live pose. */
+export function previewAutopilotContact(
+  ship: LocalShipState,
+  route: readonly WorldPoint[],
+  index: number,
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number,
+  cruiseSpeed: number,
+  performance: ShipFlightPerformance,
+  bounds?: ShipFlightBounds
+) {
+  if (!route[index]) return undefined;
+  let nextIndex = index;
+  const { onTractorAnchor: _observer, ...maneuver } = performance.maneuver ?? {};
+  const safePerformance = { ...performance, maneuver };
+  return previewFlightContact(ship, obstacles, clearance, cruiseSpeed * 1.65, (trial, dt) => {
+    const result = advanceAutopilotRoute(
+      trial,
+      route,
+      nextIndex,
+      cruiseSpeed,
+      dt,
+      true,
+      true,
+      1,
+      undefined,
+      safePerformance,
+      bounds
+    );
+    nextIndex = result.nextIndex;
+  });
 }

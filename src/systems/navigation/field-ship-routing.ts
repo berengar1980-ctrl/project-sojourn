@@ -11,6 +11,7 @@ import {
 } from '../../core/field-geometry';
 import { fieldExitReached } from '../../core/local-space-exit';
 import { advanceAutopilotRoute } from '../local-space/local-space-autopilot';
+import { previewAutopilotContact } from '../local-space/local-space-route-preview';
 import {
   fieldRouteTarget,
   type FieldRouteState,
@@ -54,6 +55,7 @@ export function moveFieldShip(
   }
   beginTrafficLeg(ship, workerProgressTarget(ship, target, performance));
   const escape = trafficEscapeWaypoint(ship, obstacles, clearance, bounds);
+  const previous = ship.routeState?.points;
   const waypoint =
     escape === undefined
       ? fieldRouteTarget(ship, target, obstacles, clearance, bounds, {
@@ -73,7 +75,17 @@ export function moveFieldShip(
     noteTrafficProgress(ship, dt, true);
     return false;
   }
-  const route = ship.routeState;
+  const route = escape
+    ? ship.routeState
+    : reviewWorkerDeparture(ship, previous, {
+        target,
+        obstacles,
+        clearance,
+        speed,
+        performance,
+        bounds,
+        goal,
+      });
   const points = escape ? [waypoint] : route!.points;
   const index = escape ? 0 : route!.index;
   const result = advanceAutopilotRoute(
@@ -146,4 +158,56 @@ function hasWorkerMotion(
     Number.isFinite(performance.accelerationMetersPerSecond2) &&
     Number.isFinite(performance.turnRateRadiansPerSecond)
   );
+}
+
+interface WorkerDepartureOptions {
+  readonly target: WorldPoint;
+  readonly obstacles: readonly FieldRouteObstacle[];
+  readonly clearance: number;
+  readonly speed: number;
+  readonly performance: ShipFlightPerformance | undefined;
+  readonly bounds: ShipFlightBounds | undefined;
+  readonly goal: RouteGoalOptions;
+}
+
+/** Forecast only a new committed point route, not every worker simulation step. */
+function reviewWorkerDeparture(
+  ship: FieldRouteShip,
+  previous: readonly WorldPoint[] | undefined,
+  options: WorkerDepartureOptions
+): FieldRouteState | undefined {
+  const route = ship.routeState;
+  const { performance, obstacles, clearance, speed, bounds, goal, target } = options;
+  if (!route || route.points === previous || !hasWorkerMotion(performance)) return route;
+  if (goal.radius || goal.fallbackRadius || route.index !== 1) return route;
+  const solids = obstacles.filter(
+    (rock) => !rock.intent && Math.hypot(rock.velocity?.x ?? 0, rock.velocity?.y ?? 0) < 1
+  );
+  if (!solids.length) return route;
+  const threatens = (candidate: FieldRouteState) =>
+    previewAutopilotContact(
+      ship,
+      candidate.points,
+      candidate.index,
+      solids,
+      clearance,
+      speed,
+      performance,
+      bounds
+    );
+  if (!threatens(route)) return route;
+  const trial: { position: WorldPoint; speed: number; routeState?: FieldRouteState } = {
+    position: { ...ship.position },
+    speed: routePhysicalSpeed(ship),
+  };
+  fieldRouteTarget(trial, target, obstacles, clearance + 24, bounds, {
+    ...goal,
+    ...workerRouteMotion(ship, speed, performance),
+    minimumClearance: goal.minimumClearance ?? clearance,
+    advanceWaypoints: false,
+    owner: trial,
+  });
+  if (!trial.routeState || threatens(trial.routeState)) return route;
+  ship.routeState = trial.routeState;
+  return ship.routeState;
 }

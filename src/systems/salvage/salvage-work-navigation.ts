@@ -249,15 +249,15 @@ type SalvageRouteMotion = ReturnType<typeof routeMotionInputs>;
 
 export function salvageRouteMotion(
   ship: LocalShipState,
-  speed: number,
-  performance?: ShipFlightPerformance
+  options: { readonly approachSpeed: number; readonly flightPerformance?: ShipFlightPerformance }
 ): SalvageRouteMotion | undefined {
+  const performance = options.flightPerformance;
   if (!performance || performance.omnidirectional || !ship.velocity) return undefined;
   return routeMotionInputs(
     ship,
     performance.accelerationMetersPerSecond2,
     performance.turnRateRadiansPerSecond,
-    speed
+    options.approachSpeed
   );
 }
 
