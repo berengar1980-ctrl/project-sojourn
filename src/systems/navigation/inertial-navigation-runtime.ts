@@ -25,20 +25,15 @@ export class InertialNavigationRuntime {
     if (!this.plan || this.elapsed >= interval || this.contactAhead(input)) {
       this.plan = planFlightManeuver({
         ...input,
-        ...(this.plan ? { previous: this.plan.maneuver, previousElapsedSeconds: this.elapsed } : {}),
+        ...(this.plan
+          ? { previous: this.plan.maneuver, previousElapsedSeconds: this.elapsed }
+          : {}),
         horizonSeconds: distance < 35 ? 1 : 3,
       });
       this.elapsed = 0;
     }
     const plan = this.plan;
-    advanceManeuverSequence(
-      ship,
-      plan.maneuver,
-      input.performance,
-      this.elapsed,
-      seconds,
-      input.bounds
-    );
+    advanceManeuverSequence(ship, plan.maneuver, input.performance, this.elapsed, seconds, input.bounds);
     this.elapsed += seconds;
     const index = Math.min(plan.trajectory.length, Math.ceil(this.elapsed / 0.05));
     return [{ ...ship.position }, ...plan.trajectory.slice(index + 1)];

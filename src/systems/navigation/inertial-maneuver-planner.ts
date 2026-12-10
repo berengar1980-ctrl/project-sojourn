@@ -68,11 +68,7 @@ export function advanceFlightManeuver(
   seconds: number,
   bounds?: ShipFlightBounds
 ): void {
-  if (
-    maneuver.kind !== 'drive' &&
-    maneuver.kind !== 'turn' &&
-    maneuver.kind !== 'turn-translate'
-  ) {
+  if (maneuver.kind !== 'drive' && maneuver.kind !== 'turn' && maneuver.kind !== 'turn-translate') {
     ship.angularThrust = 0;
     ship.turnRateRadiansPerSecond = 0;
   }
@@ -162,7 +158,11 @@ function candidates(input: ManeuverPlanningInput, previous?: FlightManeuver): Fl
   if (distance < 30) {
     const direction = { x: Math.cos(bearing), y: Math.sin(bearing) };
     for (const fraction of [0.1, 0.25, 0.5]) {
-      commands.push({ kind: 'translate', direction, speed: Math.min(speed, distance * fraction) });
+      commands.push({
+        kind: 'translate',
+        direction,
+        speed: Math.min(speed, distance * fraction),
+      });
     }
   }
   if (previous) commands.push(previous);

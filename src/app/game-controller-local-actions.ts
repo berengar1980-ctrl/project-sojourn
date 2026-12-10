@@ -8,10 +8,7 @@ import { controllerLocalModel, createStarMapReturnAction } from './game-controll
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import type { WorldPoint } from '../core/world-types';
 import { playerAtLocalExit } from '../ui/map/local-space-exit-gate';
-import {
-  planMiningApproachRouteAsync,
-  type LocalSpaceService,
-} from '../systems/local-space';
+import { planMiningApproachRouteAsync, type LocalSpaceService } from '../systems/local-space';
 
 export interface LocalPanelActions {
   readonly onSelectAsteroid: (id: string | null) => void;
@@ -56,7 +53,7 @@ export function createLocalPanelActions(context: LocalActionContext): LocalPanel
       if (!activeSpace) return false;
       const snapshot = activeSpace.startNavigation(target, []);
       context.refresh();
-      return snapshot.navigationTarget ? 'safe' : false;
+      return Promise.resolve(snapshot.navigationTarget ? 'safe' : false);
     },
     onMiningResourceSelection(resourceIds) {
       context.getSpace()?.setMiningResourceSelection(resourceIds);

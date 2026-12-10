@@ -413,7 +413,8 @@ class LocalSpaceRuntime implements LocalSpaceService {
             ...this.instance.asteroids,
             ...(this.options.additionalObstacles?.() ?? []),
           ]),
-          ...(this.options.getTrafficObstacles?.() ?? fieldTrafficObstacles(this.instance, 'player')),
+          ...(this.options.getTrafficObstacles?.() ??
+            fieldTrafficObstacles(this.instance, 'player')),
         ],
         clearance: Math.max(this.shield.radiusX, this.shield.radiusY),
         bounds: shipFlightBounds(this.instance.width, this.instance.height),
