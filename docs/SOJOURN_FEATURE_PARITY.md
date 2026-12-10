@@ -3067,3 +3067,15 @@ Combat recognizes eligible compact offsets and uses existing weapon
 posture and RCS thrust; prolonged stalled detours use the same corner
 envelope. No independent solver, historical hash changes or new save
 schema. Full CI and practical collision/trajectory comparison pending.
+
+## Review-log (2026-12-10): measured navigation acceptance
+
+Fixed the missing progress sampling for existing stalled ordinary combat
+detours and limited repeated empty manual-route searches. Added an
+independent paired base/candidate ten-minute audit for the four standard
+player hull classes with identical seeded fields and retargets. This
+uses the actual local service and contact solver and records sustained
+RCS movement, physical contacts, damage, arrivals and route deviation.
+The previous CI failed at Prettier (two files); browser smoke passed.
+Exact formatter diff is now printed on failure without weakening the
+gate. Actual audit results and all remaining CI checks are pending.
