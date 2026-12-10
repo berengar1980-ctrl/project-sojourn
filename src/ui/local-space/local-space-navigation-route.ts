@@ -15,7 +15,11 @@ export function drawLocalNavigationRoute(
   const target = model.navigationTarget;
   if (!target || route.length === 0) return;
 
-  const remainingRoute = remainingNavigationRoute(route, model.ship.position);
+  const remainingRoute = remainingNavigationRoute(
+    route,
+    model.ship.position,
+    model.navigationRouteIndex
+  );
   if (remainingRoute.length === 0) return;
   drawNavigationRoutePoints(context, remainingRoute, target, (point) =>
     camera.worldToScreen(point, width, height)
@@ -25,8 +29,10 @@ export function drawLocalNavigationRoute(
 /** Clip the completed part of a route and show a short rejoin lead if needed. */
 export function remainingNavigationRoute(
   route: readonly { readonly x: number; readonly y: number }[],
-  position: { readonly x: number; readonly y: number }
+  position: { readonly x: number; readonly y: number },
+  activeIndex?: number
 ): readonly { readonly x: number; readonly y: number }[] {
+  if (activeIndex !== undefined) return [position, ...route.slice(activeIndex)];
   if (route.length < 2) return route;
   let closestIndex = 0;
   let closestPoint = route[0]!;
