@@ -1,6 +1,14 @@
 import type { LocalAsteroid } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
-import { circleRouteLegClear, clampedSegmentProjection, distance } from '../../core/field-geometry';
+import {
+  circleRouteLegClear,
+  clampedSegmentProjection,
+  distance,
+  routeManeuverSeconds,
+  routeShouldStrafe,
+  type RouteEntryMotion,
+  type RouteSpeedProfile,
+} from '../../core/field-geometry';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
 
 export type RouteObstacle = Pick<
@@ -153,4 +161,77 @@ export function roundRoute(route: readonly WorldPoint[]): readonly WorldPoint[] 
 
   result.push(route[route.length - 1]!);
   return result;
+}
+
+/** Search a bounded set of short lane changes, never another grid search. */
+export function preferredOffsetRoute(
+  ordinary: readonly WorldPoint[],
+  motion: RouteEntryMotion,
+  obstacles: readonly RouteObstacle[],
+  clearance: number,
+  width: number,
+  height: number
+): readonly WorldPoint[] {
+  const cruiseSpeed = motion.cruiseSpeed;
+  if (!cruiseSpeed || ordinary.length < 3) return ordinary;
+  const start = ordinary[0]!;
+  const target = ordinary[ordinary.length - 1]!;
+  const forward = { x: Math.cos(motion.headingRadians), y: Math.sin(motion.headingRadians) };
+  const dx = target.x - start.x;
+  const dy = target.y - start.y;
+  const along = dx * forward.x + dy * forward.y;
+  const offset = dy * forward.x - dx * forward.y;
+  if (along < 120 || Math.abs(offset) < 12 || Math.abs(offset) > 180) return ordinary;
+  const profile: RouteSpeedProfile = {
+    cruiseSpeed,
+    acceleration: motion.acceleration,
+    turnRate: motion.turnRate,
+    brakeAtEnd: true,
+  };
+  const baseline = routeManeuverSeconds(ordinary, motion, profile);
+  let best = ordinary;
+  let bestTime = baseline * 0.85;
+  for (const fraction of [0, 0.2, 0.4, 0.6]) {
+    const entry = {
+      x: start.x + forward.x * along * fraction,
+      y: start.y + forward.y * along * fraction,
+    };
+    for (const advance of [0, Math.abs(offset) * 0.35]) {
+      const exit = {
+        x: entry.x - forward.y * offset + forward.x * advance,
+        y: entry.y + forward.x * offset + forward.y * advance,
+      };
+      const candidate = fraction === 0 ? [start, exit, target] : [start, entry, exit, target];
+      if (!validOffsetCandidate(candidate, motion, profile, obstacles, clearance, width, height))
+        continue;
+      const seconds = routeManeuverSeconds(candidate, motion, profile);
+      if (seconds >= bestTime) continue;
+      bestTime = seconds;
+      best = candidate;
+    }
+  }
+  return best;
+}
+
+function validOffsetCandidate(
+  route: readonly WorldPoint[],
+  motion: RouteEntryMotion,
+  profile: RouteSpeedProfile,
+  obstacles: readonly RouteObstacle[],
+  clearance: number,
+  width: number,
+  height: number
+): boolean {
+  const index = route.length - 2;
+  const velocity = index === 1 ? motion.velocity : { x: 0, y: 0 };
+  if (!routeShouldStrafe({ headingRadians: motion.headingRadians, velocity }, route, index, profile))
+    return false;
+  return route.slice(1).every(
+    (point, i) =>
+      point.x >= 0 &&
+      point.x <= width &&
+      point.y >= 0 &&
+      point.y <= height &&
+      routeSegmentClear(route[i]!, point, obstacles, clearance)
+  );
 }
