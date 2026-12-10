@@ -3056,3 +3056,14 @@ recovery shares the same helpers only on stalled routes; committed
 attack, ram and escape policies are preserved. Full tactical lateral
 choice and real collision/trajectory comparison remain open. No changed
 historical hashes or weakened tests; CI verification pending.
+
+## Review-log (2026-12-10): selective lane-change planning
+
+PR #466 now checks bounded lateral and short diagonal candidates against
+the ordinary route with the common maneuver-time estimate and physical
+clearance. Intermediate corner stop tolerance is 1.5m; final arrival
+tolerance unchanged. Manual progress survives equivalent route rebuilds.
+Combat recognizes eligible compact offsets and uses existing weapon
+posture and RCS thrust; prolonged stalled detours use the same corner
+envelope. No independent solver, historical hash changes or new save
+schema. Full CI and practical collision/trajectory comparison pending.
