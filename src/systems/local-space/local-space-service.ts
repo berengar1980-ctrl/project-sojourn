@@ -117,7 +117,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
   getShipWorldVelocity(): WorldPoint {
     return localShipVelocity(this.instance.ship);
   }
-
   getSnapshot(): LocalSpaceSnapshot {
     return {
       instance: this.instance,
@@ -126,6 +125,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
       scanTargetId: this.scanTargetId,
       navigationTarget: this.navigationTarget,
       navigationRoute: this.navigationRoute,
+      navigationRouteIndex: this.navigationIndex,
       longRangeScanProgress: this.scanClock.longProgress(),
       shortRangeScanProgress: this.scanClock.shortProgress(this.miningPhase === 'scanning'),
       miningPhase: this.miningPhase,
