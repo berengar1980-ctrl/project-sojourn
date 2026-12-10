@@ -201,6 +201,7 @@ export function preferredOffsetRoute(
         x: entry.x - forward.y * offset + forward.x * advance,
         y: entry.y + forward.x * offset + forward.y * advance,
       };
+      if (distance(exit, target) < 40) continue;
       const candidate = fraction === 0 ? [start, exit, target] : [start, entry, exit, target];
       if (!validOffsetCandidate(candidate, motion, profile, obstacles, clearance, width, height))
         continue;
@@ -224,8 +225,8 @@ function validOffsetCandidate(
 ): boolean {
   const index = route.length - 2;
   const velocity = index === 1 ? motion.velocity : { x: 0, y: 0 };
-  if (!routeShouldStrafe({ headingRadians: motion.headingRadians, velocity }, route, index, profile))
-    return false;
+  const pose = { headingRadians: motion.headingRadians, velocity };
+  if (!routeShouldStrafe(pose, route, index, profile)) return false;
   return route.slice(1).every(
     (point, i) =>
       point.x >= 0 &&
