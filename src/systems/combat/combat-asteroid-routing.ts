@@ -1,4 +1,8 @@
-import { fieldRouteLegClear, routePredictionSeconds } from '../../core/field-geometry';
+import {
+  fieldRouteLegClear,
+  routeMotionInputs,
+  routePredictionSeconds,
+} from '../../core/field-geometry';
 import { shipFlightBounds, type ShipFlightBounds } from '../../core/ship-flight-physics';
 import {
   fieldRouteTarget,
@@ -13,7 +17,7 @@ import {
   trafficEscapeWaypoint,
 } from '../navigation/field-traffic-priority';
 import { COMBAT_EXIT_RADIUS } from './combat-escape-evaluation';
-import { EDGE_PADDING } from './strategic-combat-geometry';
+import { EDGE_PADDING, DEFAULT_ACCELERATION, DEFAULT_TURN_RATE } from './strategic-combat-geometry';
 import type {
   CombatPoint,
   MutableCombatant,
@@ -142,6 +146,22 @@ function headingForRoute(
   return distance > 0.001 ? { x: dx / distance, y: dy / distance } : { x: 0, y: 0 };
 }
 
+/** Ordinary tactical routes retain their proven capture/attack behavior. */
+function stalledRouteMotion(ship: MutableCombatant) {
+  if (
+    ship.tactic === 'flee' ||
+    ship.ramApproach ||
+    ship.flightPass ||
+    (ship.trafficProgress?.waiting ?? 0) < 4
+  )
+    return {};
+  return routeMotionInputs(
+    ship,
+    ship.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION,
+    ship.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE
+  );
+}
+
 /** Combat supplies a tactical goal; the field router owns commitment and revalidation. */
 export function combatRouteHeading(
   ship: MutableCombatant,
@@ -182,6 +202,7 @@ export function combatRouteHeading(
     radius: fleeing ? COMBAT_EXIT_RADIUS : 0,
     fallbackRadius,
     predictionSeconds,
+    ...stalledRouteMotion(ship),
     owner: ship,
     deltaSeconds,
   });
