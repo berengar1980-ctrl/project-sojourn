@@ -1,6 +1,6 @@
 import type { LocalAsteroid } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
-import { distance, routeCornerRequiresStop, squaredDistance } from '../../core/field-geometry';
+import { distance, squaredDistance } from '../../core/field-geometry';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
 import { planFieldPatrolRoute } from '../navigation/field-patrol-route';
 import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
@@ -105,7 +105,7 @@ class MinPriorityQueue {
 
 const GRID_SIZE = 44;
 const APPROACH_SAMPLES = 16;
-const CORNER_RADIUS = 100;
+const CORNER_RADIUS = 34;
 const MAX_ROUTE_CANDIDATES = 4;
 
 function key(column: number, row: number): string {
@@ -304,17 +304,6 @@ function quadratic(a: WorldPoint, b: WorldPoint, c: WorldPoint, t: number): Worl
   };
 }
 
-function preserveOffsetCorner(route: readonly WorldPoint[], index: number): boolean {
-  if (!routeCornerRequiresStop(route, index)) return false;
-  const corner = route[index]!;
-  const previous = route[index - 1]!;
-  const next = route[index + 1]!;
-  return (
-    (distance(previous, corner) <= 100 && routeCornerRequiresStop(route, index - 1)) ||
-    (distance(corner, next) <= 100 && routeCornerRequiresStop(route, index + 1))
-  );
-}
-
 function roundRoute(route: readonly WorldPoint[]): readonly WorldPoint[] {
   if (route.length <= 2) return route;
 
@@ -324,11 +313,6 @@ function roundRoute(route: readonly WorldPoint[]): readonly WorldPoint[] {
     const previous = route[index - 1]!;
     const corner = route[index]!;
     const next = route[index + 1]!;
-    // Keep compact offset legs as candidates for deliberate lateral translation.
-    if (preserveOffsetCorner(route, index)) {
-      result.push(corner);
-      continue;
-    }
     const incomingRatio = Math.min(0.42, CORNER_RADIUS / Math.max(1, distance(previous, corner)));
     const outgoingRatio = Math.min(0.42, CORNER_RADIUS / Math.max(1, distance(corner, next)));
     const entry = interpolate(corner, previous, incomingRatio);
@@ -354,15 +338,6 @@ function routeSegmentsClear(
     if (!routeSegmentClear(points[index - 1]!, points[index]!, obstacles, clearance)) return false;
   }
   return true;
-}
-
-function safeRoundedRoute(
-  route: readonly WorldPoint[],
-  obstacles: readonly RouteObstacle[],
-  clearance: number
-): readonly WorldPoint[] {
-  const rounded = roundRoute(route);
-  return routeSegmentsClear(rounded, obstacles, clearance) ? rounded : route;
 }
 
 function routeCost(points: readonly WorldPoint[]): number {
@@ -454,10 +429,7 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
       routeSegmentClear(fast[0]!, fast[1]!, obstacles, options.startRecoveryClearance) &&
       routeSegmentsClear(fast.slice(1), obstacles, clearance);
     if (fast && (regularFastRoute || recoveryFastRoute)) {
-      return {
-        route: regularFastRoute ? safeRoundedRoute(fast, obstacles, clearance) : fast,
-        compromised: clearance < options.clearance * 0.99,
-      };
+      return { route: fast, compromised: clearance < options.clearance * 0.99 };
     }
     {
       const points = planFieldPatrolRoute(
@@ -474,7 +446,7 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
         )
       ) {
         return {
-          route: safeRoundedRoute([options.start, ...points], obstacles, clearance),
+          route: [options.start, ...points],
           compromised: clearance < options.clearance * 0.99,
         };
       }
@@ -490,7 +462,8 @@ export function planPointRoute(options: PointRoutePlanningOptions): PointRoutePl
     if (!raw) continue;
 
     const simplified = simplifyRoute(raw, obstacles, clearance);
-    const route = safeRoundedRoute(simplified, obstacles, clearance);
+    const rounded = roundRoute(simplified);
+    const route = routeSegmentsClear(rounded, obstacles, clearance) ? rounded : simplified;
     if (!routeSegmentsClear(route, obstacles, clearance)) continue;
     if (
       route.some(
