@@ -203,8 +203,16 @@ export function preferredOffsetRoute(
       };
       if (distance(exit, target) < 40) continue;
       const candidate = fraction === 0 ? [start, exit, target] : [start, entry, exit, target];
-      if (!validOffsetCandidate(candidate, motion, profile, obstacles, clearance, width, height))
-        continue;
+      const valid = validOffsetCandidate(
+        candidate,
+        motion,
+        profile,
+        obstacles,
+        clearance,
+        width,
+        height
+      );
+      if (!valid) continue;
       const seconds = routeManeuverSeconds(candidate, motion, profile);
       if (seconds >= bestTime) continue;
       bestTime = seconds;
