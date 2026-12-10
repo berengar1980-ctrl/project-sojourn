@@ -9,6 +9,7 @@ import {
   routeWaypointCaptureRadius,
   routeWaypointPassed,
   squaredDistance,
+  type RouteEntryMotion,
 } from '../../core/field-geometry';
 import { planPointRoute } from '../local-space/local-space-navigation';
 
@@ -64,6 +65,7 @@ export interface RouteGoalOptions {
   /** Optional alternative destinations for a blocked tactical point, not an arrival region. */
   readonly fallbackRadius?: number;
   readonly predictionSeconds?: number;
+  readonly entryMotion?: RouteEntryMotion;
   readonly minimumClearance?: number;
   readonly owner?: object;
   readonly deltaSeconds?: number;
@@ -135,6 +137,7 @@ function makeRoute(
     const planningIds = new Set(planning.map((body) => body.id));
     const predictionSeconds = goal.predictionSeconds ?? 0;
     if (
+      !goal.entryMotion &&
       planning.every((rock) =>
         fieldRouteLegClear(start, candidate, rock, clearance, predictionSeconds)
       )
@@ -146,6 +149,8 @@ function makeRoute(
       asteroids: rocks.filter((rock) => planningIds.has(rock.id)),
       clearance,
       predictionSeconds,
+      ...(goal.entryMotion ? { entryMotion: goal.entryMotion } : {}),
+      ...(goal.minimumClearance === undefined ? {} : { minimumClearance: goal.minimumClearance }),
       width,
       height,
     });
