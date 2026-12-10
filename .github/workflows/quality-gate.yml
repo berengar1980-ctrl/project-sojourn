@@ -58,3 +58,30 @@ jobs:
         run: node tests/economy/npc-economy-longrun.test.cjs
       - name: Build production bundle
         run: npm run build
+
+  navigation-audit:
+    if: github.event_name == 'pull_request' && github.head_ref == 'fix/route-retarget-progress'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout with main history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Compare ten-minute navigation runs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          SOJOURN_NAV_AUDIT_SECONDS: '600'
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/sojourn-route-base" "$BASE_SHA"
+          echo "BASE $BASE_SHA"
+          node scripts/audit-navigation-field.cjs "$RUNNER_TEMP/sojourn-route-base"
+          echo "CANDIDATE $(git rev-parse HEAD)"
+          node scripts/audit-navigation-field.cjs
