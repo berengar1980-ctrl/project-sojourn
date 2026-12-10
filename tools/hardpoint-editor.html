@@ -44,6 +44,8 @@ kbd{border:1px solid #3a515b;border-bottom-width:2px;border-radius:3px;padding:1
 <div class="mode-grid" id="modeGrid">
 <button data-mode="hardpoints" class="active">Hardpoints</button>
 <button data-mode="shield">Schild</button>
+<button data-mode="hull">Rumpf</button>
+<button data-mode="pivot">Pivot</button>
 </div>
 </div>
 <div class="section" id="hardpointControls">
@@ -54,7 +56,9 @@ kbd{border:1px solid #3a515b;border-bottom-width:2px;border-radius:3px;padding:1
 <button data-type="weaponMounts">Waffen-Slots</button>
 <button data-type="miningLasers" class="active">Mining-Laser</button>
 <button data-type="maneuverThrusters">RCS Burst</button>
-<button data-type="tractorBeams">Traktorstrahl</button>
+<button data-type="tractorBeams">Traktorstrahler</button>
+<button data-type="collectionPoints">Sammelpunkt</button>
+<button data-type="grapplingHooks">Greifhaken</button>
 </div>
 <div class="row" style="margin-top:8px">
 <button id="addBtn" class="grow">+ Hardpoint</button>
@@ -72,6 +76,8 @@ kbd{border:1px solid #3a515b;border-bottom-width:2px;border-radius:3px;padding:1
 <span><i class="dot" style="background:#ff4d4d"></i>Mining</span>
 <span><i class="dot" style="background:#f4f7fb"></i>RCS</span>
 <span><i class="dot" style="background:#54ef8d"></i>Traktor</span>
+<span><i class="dot" style="background:#e7a349"></i>Sammelpunkt</span>
+<span><i class="dot" style="background:#e678c0"></i>Greifhaken</span>
 <span><i class="dot" style="background:#4da3ff"></i>Engine</span>
 <span><i class="dot" style="background:#ffd75e"></i>Pivot</span>
 </div>
@@ -115,16 +121,22 @@ kbd{border:1px solid #3a515b;border-bottom-width:2px;border-radius:3px;padding:1
 </div>
 </div>
 <div class="section" id="shieldEditorSection" hidden>
-<label>Schild</label>
+<label id="ellipseLabel">Schild</label>
 <div class="field-grid">
 <div><label>Mittelpunkt X</label><input id="shieldCenterX" type="number" step="1"></div>
 <div><label>Mittelpunkt Y</label><input id="shieldCenterY" type="number" step="1"></div>
 <div><label>Radius X</label><input id="shieldRadiusX" type="number" min="1" step="1"></div>
 <div><label>Radius Y</label><input id="shieldRadiusY" type="number" min="1" step="1"></div>
-<div><label>Max HP</label><input id="shieldMaxHp" type="number" min="1" step="1"></div>
-<div><label>Modifier</label><input id="shieldModifier" type="number" min=".01" step=".05"></div>
+<div id="shieldHpWrap"><label>Max HP</label><input id="shieldMaxHp" type="number" min="1" step="1"></div>
+<div id="shieldModifierWrap"><label>Modifier</label><input id="shieldModifier" type="number" min=".01" step=".05"></div>
 </div>
 <p class="muted">Im Schild-Modus: Mittelpunkt ziehen; rechter Griff ändert Radius X; oberer Griff Radius Y.</p>
+</div>
+<div class="section" id="pivotEditorSection" hidden>
+<label>Pivot</label>
+<div class="field-grid"><div><label>X</label><input id="pivotX" type="number" step="1"></div><div><label>Y</label><input id="pivotY" type="number" step="1"></div></div>
+<button id="pivotReset">Bildmitte</button>
+<p class="muted">Gelben Punkt ziehen. Schild, Rumpf und Hardpoints behalten ihre Bildkoordinaten.</p>
 </div>
 <div class="section">
 <label>Canvas / Referenz</label>
@@ -145,9 +157,11 @@ const TYPES={
  weaponMounts:{label:"Waffen-Slot",color:"#b987ff"},
  miningLasers:{label:"Mining-Laser",color:"#ff4d4d"},
  maneuverThrusters:{label:"RCS Burst",color:"#f4f7fb"},
- tractorBeams:{label:"Traktorstrahl",color:"#54ef8d"}
+ tractorBeams:{label:"Traktorstrahl",color:"#54ef8d"},
+ collectionPoints:{label:"Sammelpunkt",color:"#e7a349"},
+ grapplingHooks:{label:"Greifhaken",color:"#e678c0"}
 };
-const els=Object.fromEntries(["saveBtn","saveAllBtn","status","shipSelect","dirtyInfo","modeGrid","hardpointControls","pointSection","hardpointEditorSection","shieldEditorSection","typeGrid","addBtn","deleteBtn","hardpointList","canvas","editor","emptySelection","fieldId","fieldX","fieldY","fieldWidth","fieldLayer","forceXWrap","forceYWrap","fieldForceX","fieldForceY","fieldFacing","fieldArcDegrees","weaponSummary","weaponFacingWrap","weaponArcWrap","weaponTypesWrap","weaponFamiliesWrap","shieldCenterX","shieldCenterY","shieldRadiusX","shieldRadiusY","shieldMaxHp","shieldModifier","meta"].map(id=>[id,document.getElementById(id)]));
+const els=Object.fromEntries(["saveBtn","saveAllBtn","status","shipSelect","dirtyInfo","modeGrid","hardpointControls","pointSection","hardpointEditorSection","shieldEditorSection","typeGrid","addBtn","deleteBtn","hardpointList","canvas","editor","emptySelection","fieldId","fieldX","fieldY","fieldWidth","fieldLayer","forceXWrap","forceYWrap","fieldForceX","fieldForceY","fieldFacing","fieldArcDegrees","weaponSummary","weaponFacingWrap","weaponArcWrap","weaponTypesWrap","weaponFamiliesWrap","shieldCenterX","shieldCenterY","shieldRadiusX","shieldRadiusY","shieldMaxHp","shieldModifier","ellipseLabel","shieldHpWrap","shieldModifierWrap","pivotEditorSection","pivotX","pivotY","pivotReset","meta"].map(id=>[id,document.getElementById(id)]));
 const ctx=els.canvas.getContext("2d");
 const SHIP_IDS=[
  "freighter-120m-variant-01","freighter-120m-variant-02","freighter-120m-variant-03","freighter-120m-variant-04",
@@ -173,6 +187,8 @@ const state={ships:[],ship:null,mode:"hardpoints",type:"miningLasers",selected:n
 function setStatus(text,error=false){els.status.textContent=text;els.status.style.color=error?"#ff8e95":""}
 function spriteFolder(id){if(id.startsWith("miner-"))return"mining";if(id.startsWith("freighter-"))return"freighter";if(id.startsWith("patrol-"))return"patrol";if(id.startsWith("salvage-"))return"salvage";return""}
 function normalize(data){
+ if(!data.hull)data.hull={centerX:data.pivot.x,centerY:data.pivot.y,radiusX:data.shield.radiusX*.88,radiusY:data.shield.radiusY*.88};
+ if(!Array.isArray(data.collectionPoints))data.collectionPoints=(data.tractorBeams||[]).map((hp,i)=>({...hp,id:"collection-"+(i+1)}));
  for(const key of Object.keys(TYPES))if(!Array.isArray(data[key]))data[key]=[];
  return data;
 }
@@ -213,7 +229,7 @@ async function loadImage(ship){
 async function selectShip(id){
  state.ship=state.ships.find(s=>s.id===id)||null;state.selected=null;state.zoom=1;state.panX=0;state.panY=0;
  if(!state.ship)return;
- await loadImage(state.ship);renderList();renderEditor();renderShieldEditor();resize();updateMeta();updateDirty();
+ await loadImage(state.ship);renderList();renderEditor();renderShieldEditor();renderPivotEditor();resize();updateMeta();updateDirty();
 }
 function points(){return state.ship?.data[state.type]||[]}
 function selectPoint(index){state.selected=index;renderList();renderEditor();draw()}
@@ -237,25 +253,30 @@ function renderEditor(){
  const weapon=state.type==="weaponMounts";els.weaponSummary.hidden=!weapon;els.weaponFacingWrap.hidden=!weapon;els.weaponArcWrap.hidden=!weapon;els.weaponTypesWrap.hidden=!weapon;els.weaponFamiliesWrap.hidden=!weapon;
  if(weapon){els.weaponSummary.textContent="Waffenplatz "+(hp.slotIndex+1)+" · "+weaponHardpointDescription(hp);els.fieldFacing.value=hp.facing||"forward";els.fieldArcDegrees.value=hp.arcDegrees??360;for(const input of document.querySelectorAll(".weaponAllowed"))input.checked=(hp.allowedMounts||["forward","broadside","turret","guided"]).includes(input.value);for(const input of document.querySelectorAll(".weaponFamily"))input.checked=!hp.allowedFamilies||hp.allowedFamilies.includes(input.value)}
 }
+function ellipseMode(){return state.mode==="shield"||state.mode==="hull"}
+function activeEllipse(){return state.ship.data[state.mode==="hull"?"hull":"shield"]}
+function renderPivotEditor(){if(!state.ship)return;els.pivotX.value=state.ship.data.pivot.x;els.pivotY.value=state.ship.data.pivot.y}
+function setPivot(x,y){const d=state.ship.data;d.pivot.x=Math.max(0,Math.min(d.sourceWidth,Math.round(x)));d.pivot.y=Math.max(0,Math.min(d.sourceHeight,Math.round(y)));renderPivotEditor();updateMeta();markDirty();draw()}
 function renderShieldEditor(){
  if(!state.ship)return;
- const shield=state.ship.data.shield;
+ const shield=activeEllipse();
  els.shieldCenterX.value=shield.centerX;
  els.shieldCenterY.value=shield.centerY;
  els.shieldRadiusX.value=shield.radiusX;
  els.shieldRadiusY.value=shield.radiusY;
- els.shieldMaxHp.value=shield.maxHp;
- els.shieldModifier.value=shield.modifier;
+ els.ellipseLabel.textContent=state.mode==="hull"?"Rumpf":"Schild";
+ els.shieldHpWrap.hidden=state.mode==="hull";els.shieldModifierWrap.hidden=state.mode==="hull";
+ els.shieldMaxHp.value=shield.maxHp??"";
+ els.shieldModifier.value=shield.modifier??"";
 }
 function applyShieldFields(){
  if(!state.ship)return;
- const shield=state.ship.data.shield;
+ const shield=activeEllipse();
  shield.centerX=Math.round(Number(els.shieldCenterX.value)||0);
  shield.centerY=Math.round(Number(els.shieldCenterY.value)||0);
  shield.radiusX=Math.max(1,Math.round(Number(els.shieldRadiusX.value)||1));
  shield.radiusY=Math.max(1,Math.round(Number(els.shieldRadiusY.value)||1));
- shield.maxHp=Math.max(1,Number(els.shieldMaxHp.value)||1);
- shield.modifier=Math.max(.01,Number(els.shieldModifier.value)||1);
+ if(state.mode!=="hull"){shield.maxHp=Math.max(1,Number(els.shieldMaxHp.value)||1);shield.modifier=Math.max(.01,Number(els.shieldModifier.value)||1)}
  markDirty();draw();
 }
 function applyFields(){
@@ -316,12 +337,13 @@ function draw(){
  if(state.image){ctx.imageSmoothingEnabled=true;ctx.drawImage(state.image,t.left,t.top,state.ship.data.sourceWidth*t.scale,state.ship.data.sourceHeight*t.scale)}
  else{ctx.strokeStyle="#47606c";ctx.strokeRect(t.left,t.top,state.ship.data.sourceWidth*t.scale,state.ship.data.sourceHeight*t.scale)}
  drawMarker(state.ship.data.pivot,"#ffd75e","PIVOT",t);
- if(state.mode==="shield"){
-  const shield=state.ship.data.shield;
+ if(state.mode==="pivot")return;
+ if(ellipseMode()){
+  const shield=activeEllipse();
   const center=screenPoint({x:shield.centerX,y:shield.centerY},t);
   ctx.save();
-  ctx.strokeStyle="rgba(85,214,194,.95)";
-  ctx.fillStyle="rgba(85,214,194,.08)";
+  ctx.strokeStyle=state.mode==="hull"?"#e7a349":"rgba(85,214,194,.95)";
+  ctx.fillStyle=state.mode==="hull"?"rgba(231,163,73,.08)":"rgba(85,214,194,.08)";
   ctx.lineWidth=2;
   ctx.setLineDash([7,5]);
   ctx.beginPath();
@@ -345,8 +367,11 @@ function pointerPos(event){const r=els.canvas.getBoundingClientRect();return{x:e
 function pointerDown(event){
  if(!state.ship)return;
  const p=pointerPos(event);
- if(state.mode==="shield"){
-  const t=transform(),shield=state.ship.data.shield;
+ if(state.mode==="pivot"){
+  const point=screenPoint(state.ship.data.pivot);if(Math.hypot(p.x-point.x,p.y-point.y)<16){state.dragKind="pivot";state.dragging=true;els.canvas.setPointerCapture(event.pointerId)}return;
+ }
+ if(ellipseMode()){
+  const t=transform(),shield=activeEllipse();
   const handles=[
    {kind:"center",point:screenPoint({x:shield.centerX,y:shield.centerY},t)},
    {kind:"radiusX",point:screenPoint({x:shield.centerX+shield.radiusX,y:shield.centerY},t)},
@@ -362,8 +387,9 @@ function pointerDown(event){
 function pointerMove(event){
  if(!state.dragging||!state.ship)return;
  const p=pointerPos(event),source=sourcePoint(p.x,p.y);
- if(state.mode==="shield"){
-  const shield=state.ship.data.shield;
+ if(state.dragKind==="pivot"){setPivot(source.x,source.y);return}
+ if(ellipseMode()){
+  const shield=activeEllipse();
   if(state.dragKind==="center"){
    shield.centerX=Math.round(Math.max(0,Math.min(state.ship.data.sourceWidth,source.x)));
    shield.centerY=Math.round(Math.max(0,Math.min(state.ship.data.sourceHeight,source.y)));
@@ -379,13 +405,15 @@ function pointerMove(event){
 }
 function pointerUp(event){state.dragging=false;state.dragKind=null;try{els.canvas.releasePointerCapture(event.pointerId)}catch{}renderList()}
 function syncTypeButtons(){for(const b of els.typeGrid.querySelectorAll("button"))b.classList.toggle("active",b.dataset.type===state.type)}
-function updateMeta(){if(!state.ship){els.meta.textContent="–";return}const d=state.ship.data;els.meta.textContent=d.sourceWidth+" × "+d.sourceHeight+" px · Pivot "+d.pivot.x+", "+d.pivot.y}
+function updateMeta(){if(!state.ship){els.meta.textContent="–";return}const d=state.ship.data;els.meta.textContent=d.sourceWidth+" × "+d.sourceHeight+" px · Sichtbar "+(d.visibleWidthPx??d.sourceWidth)+" px · Pivot "+d.pivot.x+", "+d.pivot.y}
 els.saveBtn.onclick=saveCurrent;els.saveAllBtn.onclick=saveAll;els.shipSelect.onchange=()=>selectShip(els.shipSelect.value);
-els.modeGrid.onclick=e=>{const b=e.target.closest("button[data-mode]");if(!b)return;state.mode=b.dataset.mode;state.selected=null;for(const button of els.modeGrid.querySelectorAll("button"))button.classList.toggle("active",button.dataset.mode===state.mode);const shield=state.mode==="shield";els.hardpointControls.hidden=shield;els.pointSection.hidden=shield;els.hardpointEditorSection.hidden=shield;els.shieldEditorSection.hidden=!shield;renderEditor();renderShieldEditor();draw()};
+els.modeGrid.onclick=e=>{const b=e.target.closest("button[data-mode]");if(!b)return;state.mode=b.dataset.mode;state.selected=null;for(const button of els.modeGrid.querySelectorAll("button"))button.classList.toggle("active",button.dataset.mode===state.mode);const hardpoints=state.mode==="hardpoints";els.hardpointControls.hidden=!hardpoints;els.pointSection.hidden=!hardpoints;els.hardpointEditorSection.hidden=!hardpoints;els.shieldEditorSection.hidden=!ellipseMode();els.pivotEditorSection.hidden=state.mode!=="pivot";renderEditor();renderShieldEditor();renderPivotEditor();draw()};
 els.typeGrid.onclick=e=>{const b=e.target.closest("button[data-type]");if(!b)return;state.type=b.dataset.type;state.selected=null;syncTypeButtons();renderList();renderEditor();draw()};
 els.addBtn.onclick=addPoint;els.deleteBtn.onclick=deletePoint;
 for(const el of [els.fieldId,els.fieldX,els.fieldY,els.fieldWidth,els.fieldLayer,els.fieldForceX,els.fieldForceY,els.fieldFacing,els.fieldArcDegrees,...document.querySelectorAll(".weaponAllowed"),...document.querySelectorAll(".weaponFamily")])el.addEventListener("input",applyFields);
 for(const el of [els.shieldCenterX,els.shieldCenterY,els.shieldRadiusX,els.shieldRadiusY,els.shieldMaxHp,els.shieldModifier])el.addEventListener("input",applyShieldFields);
+for(const el of [els.pivotX,els.pivotY])el.addEventListener("change",()=>{if(state.ship)setPivot(Number(els.pivotX.value),Number(els.pivotY.value))});
+els.pivotReset.onclick=()=>{if(state.ship)setPivot(state.ship.data.sourceWidth/2,state.ship.data.sourceHeight/2)};
 els.canvas.addEventListener("pointerdown",pointerDown);els.canvas.addEventListener("pointermove",pointerMove);els.canvas.addEventListener("pointerup",pointerUp);els.canvas.addEventListener("pointercancel",pointerUp);
 els.canvas.addEventListener("wheel",e=>{e.preventDefault();state.zoom=Math.max(.35,Math.min(5,state.zoom*Math.exp(-e.deltaY*.001)));draw()},{passive:false});
 window.addEventListener("keydown",e=>{if(e.key==="0"){state.zoom=1;state.panX=0;state.panY=0;draw()}});
