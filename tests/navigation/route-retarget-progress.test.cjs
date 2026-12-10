@@ -14,9 +14,8 @@ const { tacticalRouteRecoverySpeed, tacticalLateralSpeed } = load(
   'src/systems/combat/combat-route-steering.ts'
 );
 const { preferredOffsetRoute } = load('src/systems/local-space/local-space-route-flanks.ts');
-const { LocalSpaceAutopilotHazards } = load(
-  'src/systems/local-space/local-space-autopilot-hazards.ts'
-);
+const hazardsModule = 'src/systems/local-space/local-space-autopilot-hazards.ts';
+const { LocalSpaceAutopilotHazards } = load(hazardsModule);
 const { remainingNavigationRoute } = load('src/ui/local-space/local-space-navigation-route.ts');
 
 const start = { x: 1000, y: 1000 };
@@ -150,12 +149,8 @@ assert.equal(tacticalRouteRecoverySpeed(fighter, { x: -1, y: 0 }, 1, 'intercept'
 const laneStart = { x: 100, y: 100 };
 const laneTarget = { x: 700, y: 160 };
 const longDetour = [laneStart, { x: 300, y: 400 }, { x: 600, y: 400 }, laneTarget];
-const laneMotion = routeMotionInputs(
-  { velocity: { x: 0, y: 0 }, headingRadians: 0 },
-  30,
-  0.5,
-  100
-);
+const restingPose = { velocity: { x: 0, y: 0 }, headingRadians: 0 };
+const laneMotion = routeMotionInputs(restingPose, 30, 0.5, 100);
 const offset = preferredOffsetRoute(longDetour, laneMotion.entryMotion, [], 26, 1000, 1000);
 assert.notDeepEqual(offset, longDetour, 'the planner evaluates a shorter RCS lane change');
 assert.deepEqual(offset[0], laneStart);
@@ -179,7 +174,10 @@ const tacticalOffset = {
   velocity: { x: 0, y: 0 },
   setup: { id: 'patrol', shipId: 'patrol-60m-variant-01', combatSpeed: 100 },
   asteroidRouteOrigin: { x: 100, y: 100 },
-  asteroidRoute: [{ x: 100, y: 140 }, { x: 500, y: 140 }],
+  asteroidRoute: [
+    { x: 100, y: 140 },
+    { x: 500, y: 140 },
+  ],
 };
 assert(tacticalLateralSpeed(tacticalOffset, { x: 0, y: 1 }, 'intercept') > 0);
 assert.equal(tacticalLateralSpeed(tacticalOffset, { x: 1, y: 0 }, 'intercept'), undefined);
