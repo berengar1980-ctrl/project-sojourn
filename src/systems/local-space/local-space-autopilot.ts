@@ -7,7 +7,6 @@ import {
   routePlannedSpeed,
   routeShouldStrafe,
   routePhysicalSpeed,
-  type RouteSpeedProfile,
   routeWaypointCaptureRadius,
   routeWaypointPassed,
 } from '../../core/field-geometry';
@@ -33,6 +32,11 @@ import {
   type AutopilotTraffic,
 } from './local-space-autopilot-traffic';
 import { distance, heading } from './local-space-motion';
+import {
+  routeSpeedProfile,
+  routePerformance,
+  type RouteMotionOptions,
+} from './local-space-route-motion-policy';
 
 const MAX_TURN_RATE = 1.15;
 const REVERSE_CORRECTION_DISTANCE = 120;
@@ -143,37 +147,6 @@ function terminalApproachSpeed(
   return Math.min(cruiseSpeed, Math.sqrt(2 * acceleration * range), range / Math.max(dt, 0.001));
 }
 
-interface RouteMotionOptions {
-  readonly cruiseSpeed: number;
-  readonly deltaSeconds: number;
-  readonly brakeAtFinalWaypoint: boolean;
-  readonly allowReverseCorrection: boolean;
-  readonly turnRateMultiplier: number;
-  readonly performance: ShipFlightPerformance | undefined;
-  readonly bounds: ShipFlightBounds | undefined;
-}
-
-function routeSpeedProfile(options: RouteMotionOptions): RouteSpeedProfile {
-  return {
-    cruiseSpeed: options.cruiseSpeed,
-    acceleration: options.performance?.accelerationMetersPerSecond2 ?? 30,
-    turnRate:
-      options.performance?.turnRateRadiansPerSecond ?? MAX_TURN_RATE * options.turnRateMultiplier,
-    brakeAtEnd: options.brakeAtFinalWaypoint,
-  };
-}
-
-function routePerformance(options: RouteMotionOptions, speed: number): ShipFlightPerformance {
-  const profile = routeSpeedProfile(options);
-  const performance: ShipFlightPerformance = options.performance ?? {
-    combatSpeed: profile.cruiseSpeed,
-    turnRateRadiansPerSecond: profile.turnRate,
-    accelerationMetersPerSecond2: profile.acceleration,
-  };
-  if (speed >= profile.cruiseSpeed) return performance;
-  return { ...performance, maneuver: { ...performance.maneuver, boostActive: false } };
-}
-
 function advanceCommittedRouteStep(
   ship: LocalShipState,
   route: readonly WorldPoint[],
@@ -182,7 +155,7 @@ function advanceCommittedRouteStep(
   escape: boolean,
   options: RouteMotionOptions
 ): { stop: boolean; speed: number; constrained: boolean } {
-  const profile = routeSpeedProfile(options);
+  const profile = routeSpeedProfile(options, MAX_TURN_RATE);
   // A direct order or omnidirectional hull does not need a corner controller.
   const constrained = !escape && !options.performance?.omnidirectional && route.length > 2;
   const lateral = constrained && routeShouldStrafe(ship, route, index, profile);
@@ -215,7 +188,7 @@ function advanceCommittedRouteStep(
     escape || (stop && (!final || options.brakeAtFinalWaypoint)),
     options.allowReverseCorrection,
     options.turnRateMultiplier,
-    constrained ? routePerformance(options, speed) : options.performance,
+    constrained ? routePerformance(options, profile, speed) : options.performance,
     options.bounds,
     constrained
   );
