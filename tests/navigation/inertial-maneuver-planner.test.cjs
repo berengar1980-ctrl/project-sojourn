@@ -145,10 +145,14 @@ const sideCoast = coastState({ x: 0, y: 40 }, { x: 0, y: 1000 });
 assert.equal(sideCoast.lateralCruiseThrust, 0.18);
 assert.equal(sideCoast.lateralThrust, 0);
 assert.equal(sideCoast.velocity.y, 40);
-const disabled = coastState({ x: 70, y: 0 }, { x: 1000, y: 0 }, {
-  engineAvailable: false,
-  powerAvailable: false,
-});
+const disabled = coastState(
+  { x: 70, y: 0 },
+  { x: 1000, y: 0 },
+  {
+    engineAvailable: false,
+    powerAvailable: false,
+  }
+);
 assert.equal(disabled.cruiseThrust, undefined);
 advanceManeuverSequence(forwardCoast, { kind: 'brake' }, flightPerformance, 0, 0.1);
 assert.equal(forwardCoast.cruiseThrust, undefined);
