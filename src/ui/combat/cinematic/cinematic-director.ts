@@ -98,10 +98,11 @@ function shipFocus(
   const lead = detail ? drift : Math.min(160, length * 0.25) + drift;
   const framed = frameSubjects([subject(ship, length)], viewport);
   const targetPixels = detail ? viewport.height * 0.72 : viewport.height * 0.32;
+  const targetZoom = targetPixels / Math.max(1, length * viewport.scale);
   return {
     x: predicted.x + Math.cos(heading) * lead,
     y: predicted.y + Math.sin(heading) * lead,
-    zoom: clamp(targetPixels / Math.max(1, length * viewport.scale), 0.45, detail ? 8 : framed.zoom),
+    zoom: clamp(targetZoom, 0.45, detail ? 8 : framed.zoom),
     angle: Math.sin(heading + now * (large ? 0.15 : 0.35)) * (large ? 0.07 : 0.12),
   };
 }
@@ -226,7 +227,8 @@ export class CinematicDirector {
         this.event = { kind: 'missile', priority: 60, position: point };
         this.missileLast = null;
       }
-      return frameSubjects([{ ...(this.event?.position ?? event.position), radius: 100 }], viewport);
+      const point = this.event?.position ?? event.position;
+      return frameSubjects([{ ...point, radius: 100 }], viewport);
     }
     if (event.shipId && escaped.has(event.shipId)) return null;
     const ship = event.shipId ? ships.get(event.shipId) : undefined;
