@@ -7,6 +7,7 @@ import { drawCombatBeamVisual } from '../combat/combat-beam-visual';
 import { drawCombatImpactBatch } from '../combat/combat-impact-visual-batch';
 import {
   paintNativeAutocannonBursts,
+  paintNativeMines,
   paintNativeProjectile,
 } from '../combat/combat-native-weapon-painters';
 import { LocalNpcImpactTimeline } from './local-npc-impact-timeline';
@@ -64,27 +65,13 @@ export function drawLocalNpcCombatEffects(
         fraction
       );
     }
-    if (duel.winner !== null) {
-      const now = performance.now() / 1000;
-      if (!destructionStarts.has(duelKey)) destructionStarts.set(duelKey, now);
-      const loser = duel.winner === 'attacker' ? duel.defender : duel.attacker;
-      if (loser.hullHp <= 0) {
-        const point = screen(loser.position);
-        const radius =
-          camera.scale(getShipDefinition(loser.shipId)?.nominalLengthMeters ?? 20) * 0.55;
-        drawShipDestruction(
-          context,
-          point.x,
-          point.y,
-          radius,
-          now - destructionStarts.get(duelKey)!
-        );
-      }
-    }
+    drawLocalDestruction(context, camera, duel, duelKey, screen);
 
+    drawLocalImpacts(context, camera, duel, screen);
     // The simulation clock freezes after a winner; any last-frame beam or
     // tractor tether would otherwise remain permanently visible in the world.
     if (duel.winner !== null) continue;
+    paintNativeMines(context, duel.mines ?? [], screen, camera.scale(1), duel.elapsedSeconds);
     for (const beam of duel.beams) {
       if (beam.ttlSeconds <= 0) continue;
       drawCombatBeamVisual(context, beam, screen(beam.origin), screen(beam.end), camera.scale(1));
@@ -113,18 +100,46 @@ export function drawLocalNpcCombatEffects(
         camera.scale(1)
       );
     }
-    drawCombatImpactBatch(
-      context,
-      impactTimeline.visible(duel),
-      duel.elapsedSeconds,
-      screen,
-      (side) => {
-        const ship = duel[side];
-        return camera.scale(getShipDefinition(ship.shipId)?.nominalLengthMeters ?? 60) / 2;
-      },
-      (side) => screen(duel[side].position),
-      (side) => duel[side]
-    );
   }
   retainActiveEffects(active);
+}
+
+function drawLocalImpacts(
+  context: CanvasRenderingContext2D,
+  camera: MapCamera,
+  duel: StrategicCombatSnapshot,
+  screen: (position: { readonly x: number; readonly y: number }) => { x: number; y: number }
+): void {
+  const now = performance.now() / 1000;
+  const effects = impactTimeline.visible(duel, now);
+  drawCombatImpactBatch(
+    context,
+    effects,
+    impactTimeline.visualElapsed(duel, now),
+    screen,
+    (side) => {
+      const ship = duel[side];
+      return camera.scale(getShipDefinition(ship.shipId)?.nominalLengthMeters ?? 60) / 2;
+    },
+    (side) => screen(duel[side].position),
+    (side) => duel[side]
+  );
+}
+
+function drawLocalDestruction(
+  context: CanvasRenderingContext2D,
+  camera: MapCamera,
+  duel: StrategicCombatSnapshot,
+  duelKey: string,
+  screen: (position: { readonly x: number; readonly y: number }) => { x: number; y: number }
+): void {
+  if (duel.winner === null) return;
+  const now = performance.now() / 1000;
+  if (!destructionStarts.has(duelKey)) destructionStarts.set(duelKey, now);
+  const loser = duel.winner === 'attacker' ? duel.defender : duel.attacker;
+  // Incomplete snapshots must not be interpreted as destroyed ships.
+  if (!(loser.hullHp <= 0) || !loser.position) return;
+  const point = screen(loser.position);
+  const radius = camera.scale(getShipDefinition(loser.shipId)?.nominalLengthMeters ?? 20) * 0.55;
+  drawShipDestruction(context, point.x, point.y, radius, now - destructionStarts.get(duelKey)!);
 }

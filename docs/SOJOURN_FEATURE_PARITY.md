@@ -3224,3 +3224,17 @@ optional replay uses a bounded reusable frame pool. All changes remain in the
 shared combat presentation; combat rules, navigation, economy and persistence
 are unchanged. Camera regression tests passed in CI 48856883788. Visual
 acceptance and the quality gate on the synchronized branch remain pending.
+
+## Review-Log (2026-12-11): Zielverfolgende Minen (PR #481)
+
+**Keine Statusänderung** der 241 historischen Feature-IDs. Alle drei
+Minentypen warten nach der Scharfschaltung auf einen Gegner im bisherigen
+Aktivierungsradius, beschleunigen zum Ziel und detonieren an Schild oder
+Rumpf. Die bisherigen Schadenswerte bleiben unverändert. PvP, Flottenkampf
+und lokale NPC-Kämpfe nutzen gemeinsame Minen- und Explosionseffekte.
+Der bestehende Kampf-Checkpoint speichert optionale Verfolgungsdaten;
+Partikel und Effektuhren bleiben transient. Der Minenregressionstest und
+Navigation Audit bestanden in CI 48868922320 bzw. 48868922075. Der
+NPC-Renderer behandelt unvollständige beendete Kampfsnapshots wieder
+wie zuvor ohne Zerstörungseffekt. Vollständiger erneuter Quality Gate
+und visuelle Spielabnahme stehen aus.
