@@ -161,6 +161,7 @@ export function applyShipVelocityCommand(
   // Idle RCS telemetry is transient; ordinary flight never inherits it.
   delete ship.rcsOnly;
   delete ship.cruiseThrust;
+  delete ship.lateralCruiseThrust;
   if (command.authority && !flightCanTranslate(command.authority)) {
     advanceUnpoweredShip(ship, dt, command.bounds, command.authority);
     return;
@@ -312,6 +313,7 @@ export function advanceUnpoweredShip(
   ship.longitudinalThrust = 0;
   ship.lateralThrust = 0;
   delete ship.cruiseThrust;
+  delete ship.lateralCruiseThrust;
   if (!authority.powerAvailable) {
     ship.turnRateRadiansPerSecond = 0;
     ship.angularThrust = 0;
