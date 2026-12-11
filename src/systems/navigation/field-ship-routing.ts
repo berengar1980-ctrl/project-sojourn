@@ -107,6 +107,7 @@ function stationaryTrafficWait(
   ship: FieldRouteShip,
   target: WorldPoint,
   dt: number,
+  speed: number,
   obstacles: readonly FieldRouteObstacle[],
   clearance: number,
   performance?: ShipFlightPerformance,
@@ -115,7 +116,7 @@ function stationaryTrafficWait(
   if (dt <= 0 || Math.hypot(ship.velocity.x, ship.velocity.y) > 0.1) return false;
   const gap = distance(ship.position, target);
   if (gap <= 0.5) return false;
-  const travel = Math.min(gap, (performance?.accelerationMetersPerSecond2 ?? 30) * dt * dt);
+  const travel = Math.min(gap, Math.max(0, speed) * dt);
   const next = {
     x: ship.position.x + ((target.x - ship.position.x) / gap) * travel,
     y: ship.position.y + ((target.y - ship.position.y) / gap) * travel,
@@ -165,7 +166,15 @@ export function moveFieldShip(
   );
   if (abstract !== undefined) return abstract;
   return advancePhysicalFieldOrder(
-    ship, target, speed, dt, obstacles, clearance, goal, performance, bounds
+    ship,
+    target,
+    speed,
+    dt,
+    obstacles,
+    clearance,
+    goal,
+    performance,
+    bounds
   );
 }
 
@@ -192,8 +201,12 @@ function advancePhysicalFieldOrder(
   }
   const destination = escape ?? target;
   const before = { ...ship.position };
-  if (stationaryTrafficWait(ship, destination, dt, obstacles, clearance, performance, bounds)) {
+  if (
+    !escape &&
+    stationaryTrafficWait(ship, destination, dt, speed, obstacles, clearance, performance, bounds)
+  ) {
     ship.routeState ??= { target: { ...target }, points: [before, target], index: 1 };
+    runtime.reset();
     noteTrafficProgress(ship, dt, true);
     return false;
   }
