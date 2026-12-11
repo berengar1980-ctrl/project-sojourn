@@ -2827,3 +2827,14 @@ normal arrivals and collision damage remain with their existing owners.
 Raid opportunity is derived from existing NPC hull, equipment, aggression,
 cargo and available local security. No new saved fields or parallel combat
 authority. Existing fleet conflict events own witnessed aggression.
+
+### Cinematic camera 2.0 (PR #473)
+
+The director's shot selection, predictive framing, camera profiles, event
+cooldowns, impact shake and replay frame pool are transient presentation
+state. They read existing combat snapshots without changing the simulation.
+Camera settings belong to the current cinematic session and the original
+tactical camera pose is restored when cinematic mode ends. Replay playback
+does not pause or rewind live combat. No new save fields, checkpoint owners,
+save version or migration are introduced. Camera regression tests cover
+restoration, fleet framing, director profiles and critical hull events.
