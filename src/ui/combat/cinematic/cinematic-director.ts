@@ -200,35 +200,7 @@ export class CinematicDirector {
     const event = this.event;
     if (!event || now >= this.eventUntil) return null;
     if (event.kind === 'missile') {
-      const duel = duels.find((candidate) => duelKey(candidate) === event.duelId);
-      const missile = duel?.projectiles?.find((candidate) => candidate.id === event.missileId);
-      if (missile) {
-        this.missileLast = missile.position;
-        const target = missile.owner === 'attacker' ? duel?.defender : duel?.attacker;
-        const dx = (target?.position.x ?? Infinity) - missile.position.x;
-        const dy = (target?.position.y ?? Infinity) - missile.position.y;
-        const distance = Math.hypot(dx, dy);
-        const length = target ? lengthFor(target.shipId) : 60;
-        const projectile = { ...missile.position, radius: 65 };
-        if (target && distance < Math.max(500, length * 3)) {
-          return frameSubjects([projectile, subject(target, length)], viewport);
-        }
-        return { ...missile.position, zoom: 8, angle: 0 };
-      }
-      if (this.missileLast) {
-        this.eventUntil = Math.min(this.eventUntil, now + 1.4);
-        const impact = duel?.lastImpact;
-        const last = this.missileLast;
-        const distance = impact
-          ? Math.hypot(impact.position.x - last.x, impact.position.y - last.y)
-          : Infinity;
-        const hit = impact?.weaponKind === 'missile' && distance < 200;
-        const point = hit ? impact.position : last;
-        this.event = { kind: 'missile', priority: 60, position: point };
-        this.missileLast = null;
-      }
-      const point = this.event?.position ?? event.position;
-      return frameSubjects([{ ...point, radius: 100 }], viewport);
+      return this.missileFocus(event, duels, now, viewport, lengthFor);
     }
     if (event.shipId && escaped.has(event.shipId)) return null;
     const ship = event.shipId ? ships.get(event.shipId) : undefined;
@@ -240,6 +212,74 @@ export class CinematicDirector {
     const elapsed = now - this.eventStarted;
     const zoomOut = event.kind === 'destruction' ? Math.min(0.55, elapsed * 0.09) : 0;
     return { ...focus, zoom: Math.max(0.45, focus.zoom * (1 - zoomOut)) };
+  }
+
+  private missileFocus(
+    event: CinematicEvent,
+    duels: readonly StrategicCombatSnapshot[],
+    now: number,
+    viewport: Viewport,
+    lengthFor: (shipId: string) => number
+  ): Focus {
+    const duel = duels.find((candidate) => duelKey(candidate) === event.duelId);
+    const missile = duel?.projectiles?.find((candidate) => candidate.id === event.missileId);
+    if (!duel || !missile) return this.missileImpactFocus(event, duel, now, viewport);
+    this.missileLast = missile.position;
+    const target = missile.owner === 'attacker' ? duel.defender : duel.attacker;
+    const distance = Math.hypot(
+      target.position.x - missile.position.x,
+      target.position.y - missile.position.y
+    );
+    const length = lengthFor(target.shipId);
+    const projectile = { ...missile.position, radius: 65 };
+    if (distance < Math.max(500, length * 3)) {
+      return frameSubjects([projectile, subject(target, length)], viewport);
+    }
+    return { ...missile.position, zoom: 8, angle: 0 };
+  }
+
+  private missileImpactFocus(
+    event: CinematicEvent,
+    duel: StrategicCombatSnapshot | undefined,
+    now: number,
+    viewport: Viewport
+  ): Focus {
+    if (this.missileLast) {
+      this.eventUntil = Math.min(this.eventUntil, now + 1.4);
+      const impact = duel?.lastImpact;
+      const last = this.missileLast;
+      const distance = impact
+        ? Math.hypot(impact.position.x - last.x, impact.position.y - last.y)
+        : Infinity;
+      const hit = impact?.weaponKind === 'missile' && distance < 200;
+      const point = hit ? impact.position : last;
+      this.event = { kind: 'missile', priority: 60, position: point };
+      this.missileLast = null;
+    }
+    const point = this.event?.position ?? event.position;
+    return frameSubjects([{ ...point, radius: 100 }], viewport);
+  }
+
+  private shotChanged(now: number): boolean {
+    const eventKey =
+      this.event && now < this.eventUntil && !this.settings.shipId ? String(this.eventSerial) : '';
+    const shotKey = this.settings.shipId ?? String(this.shot);
+    const changed = shotKey !== this.lastShotKey || eventKey !== this.lastEventKey;
+    this.lastShotKey = shotKey;
+    this.lastEventKey = eventKey;
+    return changed;
+  }
+
+  private impactShake(now: number, strength: number): number {
+    if (
+      this.settings.shake === false ||
+      !this.lastEventKey ||
+      !this.event ||
+      this.event.priority < 80
+    ) {
+      return 0;
+    }
+    return Math.max(0, 1 - (now - this.eventStarted) / 0.65) * strength * 2;
   }
 
   private choosePair(
@@ -348,21 +388,12 @@ export class CinematicDirector {
     const currentScale = scale * pose.zoom;
     const currentX = arena.width / 2 - pose.offsetX / currentScale;
     const currentY = arena.height / 2 - pose.offsetY / currentScale;
-    const eventKey =
-      this.event && now < this.eventUntil && !this.settings.shipId ? String(this.eventSerial) : '';
-    const shotKey = this.settings.shipId ?? String(this.shot);
-    const changed = shotKey !== this.lastShotKey || eventKey !== this.lastEventKey;
-    this.lastShotKey = shotKey;
-    this.lastEventKey = eventKey;
+    const changed = this.shotChanged(now);
     const travel = Math.hypot(focus.x - currentX, focus.y - currentY) * currentScale;
     const cut = changed && travel > Math.min(width, height) * 0.8;
     const move = cut ? 1 : blend;
     const zoom = pose.zoom + (focus.zoom - pose.zoom) * move;
-    const elapsed = now - this.eventStarted;
-    const shake =
-      this.settings.shake !== false && eventKey && this.event && this.event.priority >= 80
-        ? Math.max(0, 1 - elapsed / 0.65) * style.shake * 2
-        : 0;
+    const shake = this.impactShake(now, style.shake);
     const x = currentX + (focus.x - currentX) * move + (Math.sin(now * 71) * shake) / currentScale;
     const y = currentY + (focus.y - currentY) * move + (Math.cos(now * 83) * shake) / currentScale;
     this.angle += ((this.settings.rotation ? focus.angle * style.roll : 0) - this.angle) * move;
