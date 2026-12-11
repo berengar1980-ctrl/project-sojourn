@@ -81,7 +81,8 @@ const criticalEvents = new CinematicEvents();
 const healthy = duel(first.attacker, { ...first.defender, hullMaxHp: 100 });
 criticalEvents.observe([healthy], collectShips([healthy]), escaped);
 const critical = duel(first.attacker, { ...healthy.defender, hullHp: 25 });
-assert.equal(criticalEvents.observe([critical], collectShips([critical]), escaped).kind, 'critical');
+const criticalEvent = criticalEvents.observe([critical], collectShips([critical]), escaped);
+assert.equal(criticalEvent.kind, 'critical');
 assert.equal(criticalEvents.observe([critical], collectShips([critical]), escaped), undefined);
 
 const fleet = [...battles, duel(ship('e', 900, 2000), ship('f', 3300, 500))];
