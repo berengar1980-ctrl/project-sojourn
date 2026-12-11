@@ -42,7 +42,10 @@ import type { EconomyResourceId } from '../../core/economy-types';
 import type { WorldPoint } from '../../core/world-types';
 import { resetAutopilotMotion } from '../local-space/local-space-autopilot';
 import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
-import { advanceSalvageInertialNavigation } from './salvage-inertial-navigation';
+import {
+  advanceSalvageInertialNavigation,
+  salvageNavigationArrived,
+} from './salvage-inertial-navigation';
 import { createSalvageEventController, resolveSalvageLocalEvent } from './salvage-event-service';
 import {
   createSalvageFieldService,
@@ -381,17 +384,15 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     this.reviewTraffic(deltaSeconds);
     const targetPoint = this.navigationRoute.at(-1) ?? this.navigationTarget;
     if (!targetPoint) return;
-    const gap = Math.hypot(
-      this.ship.position.x - targetPoint.x,
-      this.ship.position.y - targetPoint.y
-    );
     const wreck = findSalvageWreck(this.options.field, this.workTargetId);
-    const ready =
-      this.phase === 'approaching' &&
-      wreck &&
-      salvageApproachInRange(this.ship.position, wreck, this.approachPurpose === 'diagnose') &&
-      Math.hypot(this.ship.velocity.x, this.ship.velocity.y) <= 8;
-    if (!ready && (gap > 0.5 || Math.hypot(this.ship.velocity.x, this.ship.velocity.y) > 0.1)) {
+    if (
+      !salvageNavigationArrived(
+        this.ship,
+        targetPoint,
+        this.phase === 'approaching' ? wreck : null,
+        this.approachPurpose === 'diagnose'
+      )
+    ) {
       advanceSalvageInertialNavigation(
         this.inertialNavigation,
         this.options,
@@ -409,12 +410,11 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.finishIdle();
       return;
     }
-    const target = findSalvageWreck(this.options.field, this.workTargetId);
     if (
-      target &&
-      !salvageApproachInRange(this.ship.position, target, this.approachPurpose === 'diagnose')
+      wreck &&
+      !salvageApproachInRange(this.ship.position, wreck, this.approachPurpose === 'diagnose')
     ) {
-      this.beginApproach(target, this.approachPurpose ?? 'inspect');
+      this.beginApproach(wreck, this.approachPurpose ?? 'inspect');
       return;
     }
     if (this.approachPurpose) {

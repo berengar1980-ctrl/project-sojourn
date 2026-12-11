@@ -1,3 +1,5 @@
+import type { SalvageWreck } from '../../core/salvage-types';
+import { salvageApproachInRange } from './salvage-work-navigation';
 import type { LocalShipState } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
@@ -34,4 +36,15 @@ export function advanceSalvageInertialNavigation(
     },
     deltaSeconds
   );
+}
+
+export function salvageNavigationArrived(
+  ship: LocalShipState,
+  target: WorldPoint,
+  wreck: SalvageWreck | null,
+  diagnosing: boolean
+): boolean {
+  const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
+  if (wreck && salvageApproachInRange(ship.position, wreck, diagnosing) && speed <= 8) return true;
+  return Math.hypot(ship.position.x - target.x, ship.position.y - target.y) <= 0.5 && speed <= 0.1;
 }

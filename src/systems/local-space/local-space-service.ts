@@ -142,7 +142,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     };
   }
   selectAsteroid(id: string | null): LocalSpaceSnapshot {
-    const asteroid = this.findAsteroid(id);
+    const asteroid = selectedAsteroid(this.instance, id);
     if (id && (!asteroid || asteroid.kind !== 'resource')) {
       throw new Error('Unknown mineable asteroid: ' + id);
     }
@@ -154,7 +154,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     if (this.miningEvents.pending) return this.getSnapshot();
     // Retargeting a live mining beam must work between extraction cycles.
     // The mining runtime reads this per-asteroid selection on every new chunk.
-    const asteroid = this.findAsteroid(this.selectedAsteroidId ?? this.miningTargetId);
+    const asteroid = selectedAsteroid(this.instance, this.selectedAsteroidId ?? this.miningTargetId);
     if (!asteroid || asteroid.scanLevel !== 'analyzed') return this.getSnapshot();
     this.miningResources.setSelection(asteroid, resourceIds);
     return this.getSnapshot();
@@ -199,7 +199,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
   }
   startMining(route: readonly WorldPoint[]): LocalSpaceSnapshot {
     if (!this.miningEnabled || this.miningEvents.pending) return this.getSnapshot();
-    const asteroid = this.findAsteroid(this.selectedAsteroidId);
+    const asteroid = selectedAsteroid(this.instance, this.selectedAsteroidId);
     const selection = this.miningResources.selectionFor(asteroid?.id ?? null);
     if (!asteroid || !hasMineableDeposits(asteroid, selection)) return this.getSnapshot();
     this.miningTargetId = asteroid.id;
@@ -212,7 +212,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
 
   startShortRangeScan(route: readonly WorldPoint[]): LocalSpaceSnapshot {
     if (!this.shipSystems.scanAvailable || this.miningEvents.pending) return this.getSnapshot();
-    const asteroid = this.findAsteroid(this.selectedAsteroidId);
+    const asteroid = selectedAsteroid(this.instance, this.selectedAsteroidId);
     if (!asteroid) return this.getSnapshot();
     this.scanTargetId = asteroid.id;
     this.miningTargetId = null;
@@ -224,7 +224,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
   }
 
   resolveMiningEvent(choiceId: string): MiningEventResolution | null {
-    const asteroid = this.findAsteroid(this.miningTargetId);
+    const asteroid = selectedAsteroid(this.instance, this.miningTargetId);
     if (!asteroid) return null;
     const result = this.miningEvents.resolve(
       asteroid,
@@ -304,7 +304,10 @@ class LocalSpaceRuntime implements LocalSpaceService {
         this.instance.height
       );
     }
-    const asteroid = this.findAsteroid(this.activeTargetId());
+    const asteroid = selectedAsteroid(
+      this.instance,
+      this.approachPurpose === 'scan' ? this.scanTargetId : this.miningTargetId
+    );
     const stabilizing = stabilizeMiningTarget(
       this.options,
       asteroid,
@@ -359,15 +362,9 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.hazards.reset();
     this.approachIndex = this.approachRoute.length > 1 ? 1 : 0;
   }
-  private activeTargetId(): string | null {
-    return this.approachPurpose === 'scan' ? this.scanTargetId : this.miningTargetId;
-  }
-  private findAsteroid(id: string | null): LocalAsteroid | null {
-    return selectedAsteroid(this.instance, id);
-  }
   private currentMiningImpact(): MiningImpact | null {
     if (this.miningPhase !== 'extracting' || this.miningEvents.extractionPaused) return null;
-    const asteroid = this.findAsteroid(this.miningTargetId);
+    const asteroid = selectedAsteroid(this.instance, this.miningTargetId);
     if (!asteroid) return null;
     const { hardpoints, nominalLengthMeters } = this.options;
     return calculateMiningImpact(this.instance.ship, asteroid, hardpoints, nominalLengthMeters);
