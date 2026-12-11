@@ -45,7 +45,7 @@ function stepToward(order: AbstractFieldOrder, waypoint: WorldPoint): boolean {
   if (gap <= 0.001) return true;
   const acceleration = Math.max(0.01, performance?.accelerationMetersPerSecond2 ?? 30);
   const speed = Math.min(
-    Math.max(0, performance?.combatSpeed ?? cruiseSpeed),
+    Math.max(0, Math.min(cruiseSpeed, performance?.combatSpeed ?? cruiseSpeed)),
     Math.hypot(ship.velocity.x, ship.velocity.y) + acceleration * seconds,
     Math.sqrt(2 * acceleration * gap)
   );

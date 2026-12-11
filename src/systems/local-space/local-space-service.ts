@@ -52,10 +52,8 @@ import { createLocalSpaceShipSystems } from './local-space-ship-systems';
 
 class LocalSpaceRuntime implements LocalSpaceService {
   private readonly instance: LocalSpaceInstance;
-  private readonly approachSpeed: number;
   private readonly turnRateMultiplier: number;
   private readonly shield: ShieldWorldGeometry;
-  private readonly miningEnabled: boolean;
   private readonly miningCycleSeconds: number;
   private readonly shipSystems: ReturnType<typeof createLocalSpaceShipSystems>;
   private readonly miningEvents: ReturnType<typeof createMiningEventController>;
@@ -85,9 +83,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
       options.flightPerformance,
       options.nominalLengthMeters
     );
-    this.approachSpeed = options.approachSpeed;
     this.turnRateMultiplier = options.turnRateMultiplier ?? 1;
-    this.miningEnabled = options.mining?.enabled ?? true;
     this.miningCycleSeconds = Math.max(0.05, options.mining?.cycleSeconds ?? 0.42);
     this.shipSystems = createLocalSpaceShipSystems(options.systems, options.hardpoints);
     this.miningEvents = createMiningEventController(options.instance.seed);
@@ -102,7 +98,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.hazards = new LocalSpaceAutopilotHazards(
       this.instance,
       this.shield,
-      this.approachSpeed,
+      options.approachSpeed,
       options.hazardCrew ?? { piloting: 0, sensors: 0 },
       options.avoidanceRandom ?? Math.random,
       options.onNavigationNotice ?? (() => {}),
@@ -131,7 +127,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
       longRangeScanProgress: this.scanClock.longProgress(),
       shortRangeScanProgress: this.scanClock.shortProgress(this.miningPhase === 'scanning'),
       miningPhase: this.miningPhase,
-      miningAvailable: this.miningEnabled,
+      miningAvailable: this.options.mining?.enabled ?? true,
       miningResourceSelection: this.miningResources.selectionFor(this.selectedAsteroidId),
       miningEvent: this.miningEvents.pending,
       miningRecoverySeconds: this.miningEvents.recoverySeconds,
@@ -198,7 +194,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     return this.getSnapshot();
   }
   startMining(route: readonly WorldPoint[]): LocalSpaceSnapshot {
-    if (!this.miningEnabled || this.miningEvents.pending) return this.getSnapshot();
+    if (!(this.options.mining?.enabled ?? true) || this.miningEvents.pending) return this.getSnapshot();
     const asteroid = selectedAsteroid(this.instance, this.selectedAsteroidId);
     const selection = this.miningResources.selectionFor(asteroid?.id ?? null);
     if (!asteroid || !hasMineableDeposits(asteroid, selection)) return this.getSnapshot();

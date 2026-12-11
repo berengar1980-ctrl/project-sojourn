@@ -2776,3 +2776,7 @@ mine deployment point, not the moving minelayer. Existing stock, cooldown,
 and mine ownership remain authoritative. No save schema change is needed.
 The focused audit additionally executes field traffic, scheduling and combat
 checkpoint regressions independently of the formatting gate.
+
+Field adapters reuse derived options rather than storing redundant values.
+Abstract navigation respects the requested approach speed as well as the
+fitted hull speed limit. No additional persistent state is introduced.

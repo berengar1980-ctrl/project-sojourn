@@ -13,7 +13,6 @@ import {
   salvageCombatReturnRoute,
   salvageApproachInRange,
   salvageWorkInRange,
-  workPoint,
   type SalvageApproachPurpose,
 } from './salvage-work-navigation';
 import {
@@ -45,6 +44,7 @@ import { InertialNavigationRuntime } from '../navigation/inertial-navigation-run
 import {
   advanceSalvageInertialNavigation,
   salvageNavigationArrived,
+  salvageApproachPoint,
 } from './salvage-inertial-navigation';
 import { createSalvageEventController, resolveSalvageLocalEvent } from './salvage-event-service';
 import {
@@ -322,12 +322,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
 
   private beginApproach(wreck: SalvageWreck, purpose: SalvageApproachPurpose): void {
     this.approachPurpose = purpose;
-    const target = clampPoint(
-      workPoint(this.ship, wreck),
-      this.options.field.width,
-      this.options.field.height
-    );
-    this.beginRoute(target, 'approaching', wreck.id);
+    this.beginRoute(salvageApproachPoint(this.options, this.ship, wreck), 'approaching', wreck.id);
   }
 
   private beginWorkAt(
