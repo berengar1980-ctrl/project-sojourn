@@ -87,7 +87,7 @@ export function drawLocalNpcCombatEffects(
     // The simulation clock freezes after a winner; any last-frame beam or
     // tractor tether would otherwise remain permanently visible in the world.
     if (duel.winner !== null) continue;
-    paintNativeMines(context, duel.mines, screen, camera.scale(1), duel.elapsedSeconds);
+    paintNativeMines(context, duel.mines ?? [], screen, camera.scale(1), duel.elapsedSeconds);
     for (const beam of duel.beams) {
       if (beam.ttlSeconds <= 0) continue;
       drawCombatBeamVisual(context, beam, screen(beam.origin), screen(beam.end), camera.scale(1));

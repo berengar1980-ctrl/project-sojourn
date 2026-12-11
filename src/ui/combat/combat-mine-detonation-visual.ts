@@ -1,4 +1,7 @@
-import type { CombatImpactSnapshot, CombatPoint } from '../../systems/combat/strategic-combat-types';
+import type {
+  CombatImpactSnapshot,
+  CombatPoint,
+} from '../../systems/combat/strategic-combat-types';
 
 type Blast = NonNullable<CombatImpactSnapshot['mineBlast']>;
 const TAU = Math.PI * 2;
@@ -29,13 +32,7 @@ function glow(
   c.fillStyle = g;
   c.fillRect(x - r, y - r, r * 2, r * 2);
 }
-function ring(
-  c: CanvasRenderingContext2D,
-  r: number,
-  rgb: string,
-  a: number,
-  width: number
-): void {
+function ring(c: CanvasRenderingContext2D, r: number, rgb: string, a: number, width: number): void {
   if (r <= 0) return;
   c.beginPath();
   c.arc(0, 0, r, 0, TAU);

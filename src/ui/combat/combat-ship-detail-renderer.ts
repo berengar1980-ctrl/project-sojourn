@@ -53,7 +53,7 @@ export function drawCombatMineMarker(
     point.y + Math.sin(timeSeconds * 0.79 + phase * 1.7) * amplitude
   );
   if (sprite) {
-    context.rotate(mine.homingHeading ?? (phase + timeSeconds * 0.16 * direction));
+    context.rotate(mine.homingHeading ?? phase + timeSeconds * 0.16 * direction);
     context.globalAlpha *= mine.armed ? 1 : 0.65;
     context.imageSmoothingEnabled = true;
     context.drawImage(sprite, -size / 2, -size / 2, size, size);
