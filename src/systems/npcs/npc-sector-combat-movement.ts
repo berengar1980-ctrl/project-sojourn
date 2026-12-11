@@ -69,6 +69,9 @@ export function advanceNpcCombatMovement(
   let clock = pursuitClocks.get(movement);
   if (!clock || clock.mode !== movement.mode) {
     clock = { mode: movement.mode, runtime: new InertialNavigationRuntime() };
+    if (movement.navigationMode === movement.mode && movement.navigationCheckpoint) {
+      clock.runtime.restoreState(movement.navigationCheckpoint);
+    }
     pursuitClocks.set(movement, clock);
   }
   const baseSpeed = npcOperationalSpeed(npc);
@@ -95,6 +98,8 @@ export function advanceNpcCombatMovement(
     },
     deltaSeconds
   );
+  movement.navigationMode = movement.mode;
+  movement.navigationCheckpoint = clock.runtime.exportState();
   const moved = Math.hypot(movement.position.x - start.x, movement.position.y - start.y);
   npc.fuel = Math.max(0, npc.fuel - fuelForDistance(moved, npc.fuelUse));
 }
