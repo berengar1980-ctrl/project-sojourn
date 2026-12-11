@@ -2,6 +2,7 @@ import type { NpcEconomyState } from './economy-types';
 import type { ShipComponentType, ShipRole } from './ship-types';
 import type { WorldPoint } from './world-types';
 import type { PhysicalShipState } from './physical-ship-state';
+import type { InertialNavigationCheckpoint } from '../systems/navigation/inertial-navigation-runtime';
 
 export type NpcJob = 'freighter' | 'miner' | 'salvager' | 'patrol' | 'pirate';
 export type NpcFactionId = 'civilian' | 'pirates' | 'pirates2';
@@ -43,6 +44,8 @@ export interface NpcTravelState {
 
 export interface NpcCombatMovementState extends PhysicalShipState {
   mode: NpcCombatMovementMode;
+  navigationCheckpoint?: InertialNavigationCheckpoint;
+  navigationMode?: NpcCombatMovementMode;
   readonly targetKind: NpcCombatTargetKind;
   readonly targetId: string;
   readonly speed: number;
