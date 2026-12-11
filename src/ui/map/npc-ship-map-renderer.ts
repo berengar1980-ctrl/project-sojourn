@@ -6,7 +6,11 @@ import type { ShipLightingCache } from '../ships/ship-lighting-cache';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { MapCamera, ScreenPoint } from './map-camera';
-import { mapLocationVisualRadius, mapShipHullDepth, starMapShipCanvasWidth } from './map-visual-scale';
+import {
+  mapLocationVisualRadius,
+  mapShipHullDepth,
+  starMapShipCanvasWidth,
+} from './map-visual-scale';
 import { enqueueStellarPaint, type StellarDepthQueue } from './stellar-depth-queue';
 import { OrbitalMapTransitions, projectOrbitalMapShip } from './orbital-map-projection';
 import {
@@ -227,14 +231,14 @@ export class NpcShipMapRenderer {
     const from = playerPoint;
     const location = model.locations.find((entry) => entry.id === target.locationId);
     const stationary = !target.isTravelling && !target.combatMode;
+    const targetWidth = starMapShipCanvasWidth(target, camera.getRelativeZoom());
     const to = projectOrbitalMapShip(
       target.position,
       location,
       camera,
       width,
       height,
-      starMapShipCanvasWidth(target, camera.getRelativeZoom()) *
-        camera.perspectiveScale(target.position),
+      targetWidth * camera.perspectiveScale(target.position),
       stationary,
       this.orbitalTransitions.blend(target.id, stationary, performance.now()),
       this.orbitalTransitions.angle(target.id, orbitalAngles.get(target.id))

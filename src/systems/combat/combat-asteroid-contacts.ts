@@ -50,20 +50,23 @@ export function resolveCombatAsteroidContacts(
   if (!arena.asteroids?.length && !arena.obstacles?.length) return;
   const geometry = ship.setup.shieldGeometry;
   const definition = getShipDefinition(ship.setup.shipId);
-  const shield = geometry ?? (definition ? shipShieldGeometry(definition) : undefined);
+  const registered = definition ? shipShieldGeometry(definition) : undefined;
+  const shield = geometry ?? registered;
   const length = ship.setup.nominalLengthMeters ?? definition?.nominalLengthMeters ?? 60;
-  const contactShield = shield ?? {
+  const fallbackShield = shield ?? {
     centerOffset: { x: 0, y: 0 },
     radiusX: 30,
     radiusY: 20,
   };
+  const hull = shield?.hull ?? registered?.hull;
+  const contactShield = hull ? { ...fallbackShield, hull } : fallbackShield;
   const native = nativeCombatAsteroids(arena);
   const hits = resolveShieldCollisions(
     ship,
     ship.velocity,
     [...native, ...fixedArenaBodies(arena)],
     shipPhysicalContactGeometry(length, contactShield, ship.shieldHp > 0),
-    shipContactMassProperties(length, shield).mass,
+    shipContactMassProperties(length, contactShield).mass,
     undefined,
     claimImpact ? (asteroid) => claimImpact(ship.setup.id, asteroid.id) : undefined
   );
