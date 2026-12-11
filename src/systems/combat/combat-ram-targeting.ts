@@ -6,6 +6,7 @@ const ORBIT_MIN_SPEED = 30;
 const RAM_IMPACT_RETRY_SECONDS = 8;
 const RAM_RETRY_COOLDOWN_SECONDS = 3;
 const RAM_RETRY_DISTANCE = 160;
+const RAM_CLOSE_RETRY_SECONDS = 2;
 
 /**
  * Estimate a near-future interception window from target velocity and the
@@ -102,7 +103,8 @@ function advanceRamImpact(
   approach.impactElapsedSeconds = (approach.impactElapsedSeconds ?? 0) + deltaSeconds;
   const stalledNearContact = range <= RAM_RETRY_DISTANCE && closingSpeed < 25;
   if (
-    approach.impactElapsedSeconds < RAM_IMPACT_RETRY_SECONDS ||
+    approach.impactElapsedSeconds <
+      (stalledNearContact ? RAM_CLOSE_RETRY_SECONDS : RAM_IMPACT_RETRY_SECONDS) ||
     (range <= RAM_RETRY_DISTANCE && !stalledNearContact)
   ) {
     return;
@@ -154,6 +156,19 @@ export function ramFlankTarget(
     return predicted;
   }
 
+  if (approach.retryCooldownSeconds !== undefined && range < RAM_RETRY_DISTANCE) {
+    // Rebuild separation before another charge; a lateral target attached to
+    // the opponent can keep two retreating ships in the same contact pocket.
+    const length = Math.max(1, range);
+    const direction =
+      range > 1
+        ? { x: relativeX / length, y: relativeY / length }
+        : { x: -Math.cos(ship.headingRadians), y: -Math.sin(ship.headingRadians) };
+    return {
+      x: ship.position.x + direction.x * RAM_RETRY_DISTANCE * 2,
+      y: ship.position.y + direction.y * RAM_RETRY_DISTANCE * 2,
+    };
+  }
   const side = approach.side;
   const lateral = approach.flankDirection ?? { x: sideX, y: sideY };
   const forwardX = lateral.y;
