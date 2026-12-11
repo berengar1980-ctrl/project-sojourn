@@ -71,7 +71,12 @@ export function raidCombatStrength(npc: SectorNpcState): number {
     const firepower = weapons ?? (npc.pirate || npc.job === 'patrol' ? 2 : 1);
     return Math.max(0, npc.hullHp) * (0.65 + 0.35 * firepower);
   }
-  const signature = JSON.stringify([npc.shipId, npc.hullHp, npc.aggression, npc.installedComponents]);
+  const signature = JSON.stringify([
+    npc.shipId,
+    npc.hullHp,
+    npc.aggression,
+    npc.installedComponents,
+  ]);
   const cached = threatCache.get(npc);
   if (cached?.signature === signature) return cached.strength;
   const installed = npc.installedComponents ?? defaultInstalledShipComponents(ship);
@@ -81,8 +86,10 @@ export function raidCombatStrength(npc: SectorNpcState): number {
     sensors: skill,
     weapons: skill,
   });
+  const { armor, ...stats } = profile;
   const strength = combatProfileThreat({
-    ...profile,
+    ...stats,
+    ...(armor ? { armor } : {}),
     hullHp: Math.max(0, Math.min(profile.hullMaxHp, npc.hullHp)),
     shieldHp: profile.shieldMaxHp,
     weapons: combatEquippedWeapons(ship, installed.weapon ?? []).map((entry) => entry.component),

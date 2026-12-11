@@ -1,3 +1,4 @@
+import type { RaidTarget } from '../systems/npcs/npc-raid-risk';
 import { npcDepotVisitor } from '../core/logistics-depot';
 import { pirateHuntAllowedAt } from '../systems/npcs/npc-pirate-classes';
 import { narrowsSector } from '../data/maps/narrows-sector';
@@ -37,6 +38,7 @@ export interface SalvagePirateResponseOptions {
   readonly salvagers: NpcLocalSalvageService['ships'];
   readonly playerPosition: WorldPoint | null;
   readonly playerRadius: number;
+  readonly playerThreat?: RaidTarget;
   readonly playerBody?: LocalShieldShipBody;
   readonly onFreighterExit?: (npc: SectorNpcState) => void;
   readonly dt: number;
@@ -216,7 +218,8 @@ function advancePirateTraffic(
     options.playerCombat?.defender.id,
     options.onFreighterExit,
     fieldTrafficProvider(options.field),
-    options.sectorNpcs
+    options.sectorNpcs,
+    options.playerThreat
   );
   resolveSalvageTrafficContacts(options, livePirates, combatants, rocks);
 }

@@ -374,6 +374,10 @@ export function createStarMapEngagementService(
   };
 
   return {
+    playerRaidTarget: () => ({
+      strength: combatProfileThreat(options.getPlayerCombatant()),
+      cargoValue: 0,
+    }),
     engageNpcNow: (npcId) => engageNpc(runtime, npcId),
     engagePirateAmbush: (ids, locationId) =>
       startFreightAmbush(runtime, ids, locationId, beginPlayerCombat),
