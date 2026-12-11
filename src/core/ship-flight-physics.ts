@@ -158,7 +158,6 @@ export function applyShipVelocityCommand(
 ): void {
   const dt = Math.max(0, command.deltaSeconds);
   if (dt === 0) return;
-  // Idle RCS telemetry is transient; ordinary flight never inherits it.
   delete ship.rcsOnly;
   delete ship.cruiseThrust;
   delete ship.lateralCruiseThrust;
