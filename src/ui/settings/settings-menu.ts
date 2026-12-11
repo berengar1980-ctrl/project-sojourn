@@ -1,4 +1,7 @@
-import { detailLightingPreferences, setDetailLightingPreferences } from '../space/detail-space-lighting';
+import {
+  detailLightingPreferences,
+  setDetailLightingPreferences,
+} from '../space/detail-space-lighting';
 import type { GameAudioService } from '../../systems/audio/game-audio-service';
 import { playerPortraitUrl, type PlayerProfile } from '../../core/player-profile';
 

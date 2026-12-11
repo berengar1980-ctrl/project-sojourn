@@ -65,7 +65,12 @@ export function drawFieldShipSprite(
   hullRatio = 1
 ) {
   ctx.save();
-  applyDetailBodyLighting(ctx, geometry.center, Math.min(geometry.width, geometry.height) / 2, true);
+  applyDetailBodyLighting(
+    ctx,
+    geometry.center,
+    Math.min(geometry.width, geometry.height) / 2,
+    true
+  );
   ctx.translate(geometry.center.x, geometry.center.y);
   ctx.rotate(geometry.angle);
   ctx.globalAlpha = hullRatio <= 0 ? 0.28 : 1;
