@@ -392,13 +392,8 @@ class LocalSpaceRuntime implements LocalSpaceService {
   }
 
   private advanceInertial(target: WorldPoint, deltaSeconds: number): readonly WorldPoint[] {
-    return advanceLocalInertialNavigation(
-      this.inertialNavigation,
-      this.options,
-      this.shield,
-      target,
-      deltaSeconds
-    );
+    const runtime = this.inertialNavigation;
+    return advanceLocalInertialNavigation(runtime, this.options, this.shield, target, deltaSeconds);
   }
   private finishManualNavigation(): void {
     this.navigationTarget = null;
