@@ -148,8 +148,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
 
   setMiningResourceSelection(resourceIds: MiningResourceSelection): LocalSpaceSnapshot {
     if (this.miningEvents.pending) return this.getSnapshot();
-    // Retargeting a live mining beam must work between extraction cycles.
-    // The mining runtime reads this per-asteroid selection on every new chunk.
     const asteroid = selectedAsteroid(this.instance, this.selectedAsteroidId ?? this.miningTargetId);
     if (!asteroid || asteroid.scanLevel !== 'analyzed') return this.getSnapshot();
     this.miningResources.setSelection(asteroid, resourceIds);
@@ -194,9 +192,8 @@ class LocalSpaceRuntime implements LocalSpaceService {
     return this.getSnapshot();
   }
   startMining(route: readonly WorldPoint[]): LocalSpaceSnapshot {
-    if (this.options.mining?.enabled === false || this.miningEvents.pending) {
+    if (this.miningEvents.pending || this.options.mining?.enabled === false)
       return this.getSnapshot();
-    }
     const asteroid = selectedAsteroid(this.instance, this.selectedAsteroidId);
     const selection = this.miningResources.selectionFor(asteroid?.id ?? null);
     if (!asteroid || !hasMineableDeposits(asteroid, selection)) return this.getSnapshot();
