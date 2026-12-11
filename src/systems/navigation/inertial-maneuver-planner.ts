@@ -94,10 +94,13 @@ export function advanceFlightManeuver(
       -Math.sin(ship.headingRadians) * maneuver.direction.x +
       Math.cos(ship.headingRadians) * maneuver.direction.y;
     if (
-      Math.abs(side) >= 0.35 && maneuver.speed >= 2 &&
-      (!performance.authority || (performance.authority.engineAvailable && performance.authority.powerAvailable)) &&
+      Math.abs(side) >= 0.35 &&
+      maneuver.speed >= 2 &&
+      (!performance.authority ||
+        (performance.authority.engineAvailable && performance.authority.powerAvailable)) &&
       (Math.abs(ship.lateralThrust) <= 0.02 || Math.sign(ship.lateralThrust) === Math.sign(side))
-    ) ship.lateralCruiseThrust = Math.sign(side) * 0.18;
+    )
+      ship.lateralCruiseThrust = Math.sign(side) * 0.18;
   }
 }
 
