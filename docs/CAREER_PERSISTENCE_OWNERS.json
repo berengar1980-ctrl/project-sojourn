@@ -308,8 +308,10 @@
       "reason": "Selects temporary safe navigation regions from existing obstacles and target without owning mutable or saved state."
     },
     "src/systems/navigation/inertial-navigation-runtime.ts": {
-      "mode": "transient",
-      "reason": "Local manual navigation command clock and forecast reset on new orders and combat handoffs; no independent checkpoint authority."
+      "mode": "persisted",
+      "reason": "Combat command clock affects subsequent physical integration and deterministic resume; local scene previews remain transient.",
+      "checkpoint": "src/systems/combat/career-strategic-combat-checkpoint.ts",
+      "test": "tests/persistence/career-combat-runtime.test.cjs"
     },
     "src/systems/navigation/inertial-planning-budget.ts": {
       "mode": "transient",

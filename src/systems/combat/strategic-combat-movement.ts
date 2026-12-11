@@ -103,13 +103,13 @@ function forwardWeaponSteering(
 }
 
 const commandClocks = new WeakMap<MutableCombatant, InertialNavigationRuntime>();
-const lastFlightOrders = new WeakMap<MutableCombatant, string>();
 
 function commandClock(ship: MutableCombatant): InertialNavigationRuntime {
   let runtime = commandClocks.get(ship);
   if (!runtime) {
     runtime = new InertialNavigationRuntime();
     commandClocks.set(ship, runtime);
+    if (ship.navigationCheckpoint) runtime.restoreState(ship.navigationCheckpoint);
   }
   return runtime;
 }
@@ -179,11 +179,12 @@ export function performCombatThrust(
     y: Math.max(bounds.top, Math.min(bounds.bottom, combatant.position.y + direction.y * 700)),
   };
   const order = combatant.tactic + ':' + deliberateRam;
-  const previousOrder = lastFlightOrders.get(combatant);
+  const previousOrder = combatant.navigationOrder;
   const changed = previousOrder !== undefined && previousOrder !== order;
-  lastFlightOrders.set(combatant, order);
-  if (changed) commandClock(combatant).reset();
-  commandClock(combatant).advance(
+  combatant.navigationOrder = order;
+  const clock = commandClock(combatant);
+  if (changed || !combatant.navigationCheckpoint) clock.reset();
+  clock.advance(
     {
       ship: combatant,
       target: targetSpeedFactor > 0 ? target : combatant.position,
@@ -202,6 +203,7 @@ export function performCombatThrust(
     deltaSeconds,
     changed ? undefined : budget
   );
+  combatant.navigationCheckpoint = clock.exportState();
   resolveArenaObstacles(combatant, arena, claimImpact);
 }
 
@@ -257,6 +259,8 @@ function movePowerlessCombatant(
   claimImpact?: AsteroidImpactClaim
 ): void {
   commandClocks.delete(combatant);
+  delete combatant.navigationCheckpoint;
+  delete combatant.navigationOrder;
   updateTractorLock(combatant, enemy, arena);
   combatant.boostActive = false;
   combatant.combatIntent = 'ENERGIEAUSFALL';

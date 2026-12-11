@@ -27,8 +27,7 @@ export function advanceLocalInertialNavigation(
           ...options.instance.asteroids,
           ...(options.additionalObstacles?.() ?? []),
         ]),
-        ...(options.getTrafficObstacles?.() ??
-          fieldTrafficObstacles(options.instance, 'player')),
+        ...(options.getTrafficObstacles?.() ?? fieldTrafficObstacles(options.instance, 'player')),
       ],
       adaptiveSearch: true,
       preferForwardTravel: true,

@@ -10,7 +10,17 @@ import { brakeShip, previewFlightContact } from '../../core/ship-flight-physics'
 import { recoveryGoal, waitingGoal } from './inertial-navigation-goal';
 import type { InertialPlanningBudget } from './inertial-planning-budget';
 
-/** Transient command clock; the predicted points are never steering inputs. */
+export interface InertialNavigationCheckpoint {
+  readonly plan?: Omit<ManeuverPlan, 'score'>;
+  readonly elapsed: number;
+  readonly checks: number;
+  readonly stall: number;
+  readonly escape?: WorldPoint;
+  readonly escapeAge: number;
+  readonly waiting: boolean;
+}
+
+/** Command clock; predicted points are never steering inputs. */
 export class InertialNavigationRuntime {
   private plan: ManeuverPlan | undefined;
   private elapsed = 0;
@@ -25,6 +35,40 @@ export class InertialNavigationRuntime {
   private recoveries = 0;
 
   constructor(private readonly phase = 0) {}
+
+  exportState(): InertialNavigationCheckpoint {
+    const plan = this.plan;
+    return {
+      ...(plan
+        ? {
+            plan: {
+              maneuver: plan.maneuver,
+              trajectory: plan.trajectory,
+              safe: plan.safe,
+              durationSeconds: plan.durationSeconds,
+              ...(plan.contactSeconds !== undefined ? { contactSeconds: plan.contactSeconds } : {}),
+            },
+          }
+        : {}),
+      elapsed: this.elapsed,
+      checks: this.checks,
+      stall: this.stall,
+      ...(this.escape ? { escape: this.escape } : {}),
+      escapeAge: this.escapeAge,
+      waiting: this.waiting,
+    };
+  }
+
+  restoreState(state: InertialNavigationCheckpoint): void {
+    this.reset();
+    this.plan = state.plan ? { ...state.plan, score: 0 } : undefined;
+    this.elapsed = state.elapsed;
+    this.checks = state.checks;
+    this.stall = state.stall;
+    this.escape = state.escape;
+    this.escapeAge = state.escapeAge;
+    this.waiting = state.waiting;
+  }
 
   diagnostics() {
     return {

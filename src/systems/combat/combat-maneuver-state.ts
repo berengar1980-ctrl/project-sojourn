@@ -10,6 +10,8 @@ export function clearCombatRoute(ship: MutableCombatant): void {
 
 /** New orders and opponent changes invalidate the old target's maneuver, not the ship. */
 export function resetCombatManeuverPlan(ship: MutableCombatant, elapsed: number): void {
+  delete ship.navigationCheckpoint;
+  delete ship.navigationOrder;
   ship.strategy = null;
   ship.nextStrategyReviewAt = elapsed;
   delete ship.flightPass;

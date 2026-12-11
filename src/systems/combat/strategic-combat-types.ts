@@ -1,3 +1,4 @@
+import type { InertialNavigationCheckpoint } from '../navigation/inertial-navigation-runtime';
 import type { HullScar } from '../../core/hull-scars';
 import type { ShipArmorProtection, ShipWeaponFamily } from '../../core/ship-types';
 import type { AsteroidPhysics } from '../../core/local-space-types';
@@ -333,6 +334,8 @@ export interface StrategicCombatArenaOptions {
   readonly backdropSeed?: number;
 }
 export interface MutableCombatant extends ManeuveringShipState, CombatRamState {
+  navigationCheckpoint?: InertialNavigationCheckpoint;
+  navigationOrder?: string;
   hullScars?: HullScar[];
   hullScarSerial?: number;
   readonly setup: StrategicCombatantSetup;

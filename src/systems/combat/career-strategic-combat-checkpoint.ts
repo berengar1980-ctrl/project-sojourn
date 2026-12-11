@@ -15,10 +15,70 @@ function finite(value: unknown, minimum = 0): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= minimum;
 }
 
+function validPoint(value: unknown): boolean {
+  return record(value) && finite(value.x, -Infinity) && finite(value.y, -Infinity);
+}
+
+function validFlightCommand(value: unknown): boolean {
+  if (!record(value)) return false;
+  switch (value.kind) {
+    case 'coast':
+    case 'brake':
+      return true;
+    case 'turn':
+      return finite(value.heading, -Infinity);
+    case 'drive':
+      return finite(value.heading, -Infinity) && finite(value.speed);
+    case 'translate':
+      return validPoint(value.direction) && finite(value.speed);
+    case 'turn-translate':
+      return finite(value.heading, -Infinity) && validPoint(value.direction) && finite(value.speed);
+    default:
+      return false;
+  }
+}
+
+function validNavigationPlan(value: unknown): boolean {
+  if (!record(value) || !record(value.maneuver)) return false;
+  const maneuver = value.maneuver;
+  const valid =
+    maneuver.kind === 'sequence'
+      ? validFlightCommand(maneuver.first) &&
+        validFlightCommand(maneuver.second) &&
+        finite(maneuver.switchSeconds)
+      : validFlightCommand(maneuver);
+  return (
+    valid &&
+    typeof value.safe === 'boolean' &&
+    finite(value.durationSeconds) &&
+    (value.contactSeconds === undefined || finite(value.contactSeconds)) &&
+    Array.isArray(value.trajectory) &&
+    value.trajectory.length <= 122 &&
+    value.trajectory.every(validPoint)
+  );
+}
+
+function validNavigationCheckpoint(value: unknown): boolean {
+  if (value === undefined) return true;
+  return (
+    record(value) &&
+    finite(value.elapsed) &&
+    finite(value.checks) &&
+    Number.isSafeInteger(value.checks) &&
+    finite(value.stall) &&
+    finite(value.escapeAge) &&
+    typeof value.waiting === 'boolean' &&
+    (value.escape === undefined || validPoint(value.escape)) &&
+    (value.plan === undefined || validNavigationPlan(value.plan))
+  );
+}
+
 function validCombatant(value: unknown, setup: StrategicCombatantSetup): boolean {
   if (!record(value) || 'setup' in value || !record(value.position)) return false;
   if (!record(value.subsystems)) return false;
   if (!validCombatVelocity(value)) return false;
+  if (!validNavigationCheckpoint(value.navigationCheckpoint)) return false;
+  if (value.navigationOrder !== undefined && typeof value.navigationOrder !== 'string') return false;
   if (!Array.isArray(value.cooldowns) || value.cooldowns.length !== setup.weapons.length) {
     return false;
   }

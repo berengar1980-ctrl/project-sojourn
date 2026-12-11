@@ -2763,3 +2763,10 @@ to the original blocked destination. Scheduler tests cover both LOD cadences.
 Player mining and salvage navigation adapters delegate to the same inertial
 runtime without independent state. Salvage may enter work when within the
 existing work radius at low speed rather than chase an exact drifting point.
+
+Combat checkpoints now retain the active maneuver, elapsed command time,
+contact-review cadence and recovery goal through the existing combatant
+owner. Diagnostic counters and nonfinite forecast scores are excluded.
+Old saves without the optional command state remain loadable. Invalid
+command state is rejected before combat restoration. The deterministic
+resume regression remains mandatory.
