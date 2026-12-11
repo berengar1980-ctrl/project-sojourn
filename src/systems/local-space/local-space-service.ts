@@ -55,6 +55,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
   private readonly turnRateMultiplier: number;
   private readonly shield: ShieldWorldGeometry;
   private readonly miningCycleSeconds: number;
+  private readonly miningEnabled: boolean;
   private readonly shipSystems: ReturnType<typeof createLocalSpaceShipSystems>;
   private readonly miningEvents: ReturnType<typeof createMiningEventController>;
   private readonly miningResources: MiningResourceRuntime;
@@ -85,6 +86,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     );
     this.turnRateMultiplier = options.turnRateMultiplier ?? 1;
     this.miningCycleSeconds = Math.max(0.05, options.mining?.cycleSeconds ?? 0.42);
+    this.miningEnabled = options.mining?.enabled ?? true;
     this.shipSystems = createLocalSpaceShipSystems(options.systems, options.hardpoints);
     this.miningEvents = createMiningEventController(options.instance.seed);
     this.miningResources = new MiningResourceRuntime(
@@ -127,7 +129,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
       longRangeScanProgress: this.scanClock.longProgress(),
       shortRangeScanProgress: this.scanClock.shortProgress(this.miningPhase === 'scanning'),
       miningPhase: this.miningPhase,
-      miningAvailable: this.options.mining?.enabled ?? true,
+      miningAvailable: this.miningEnabled,
       miningResourceSelection: this.miningResources.selectionFor(this.selectedAsteroidId),
       miningEvent: this.miningEvents.pending,
       miningRecoverySeconds: this.miningEvents.recoverySeconds,
@@ -195,8 +197,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     return this.getSnapshot();
   }
   startMining(route: readonly WorldPoint[]): LocalSpaceSnapshot {
-    const miningEnabled = this.options.mining?.enabled ?? true;
-    if (!miningEnabled || this.miningEvents.pending) return this.getSnapshot();
+    if (!this.miningEnabled || this.miningEvents.pending) return this.getSnapshot();
     const asteroid = selectedAsteroid(this.instance, this.selectedAsteroidId);
     const selection = this.miningResources.selectionFor(asteroid?.id ?? null);
     if (!asteroid || !hasMineableDeposits(asteroid, selection)) return this.getSnapshot();

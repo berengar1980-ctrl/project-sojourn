@@ -6,7 +6,7 @@ const ORBIT_MIN_SPEED = 30;
 const RAM_IMPACT_RETRY_SECONDS = 8;
 const RAM_RETRY_COOLDOWN_SECONDS = 3;
 const RAM_RETRY_DISTANCE = 160;
-const RAM_RESTAGE_DISTANCE = 320;
+const RAM_RESTAGE_DISTANCE = 360;
 const RAM_SINGLE_ATTACK_RESTAGE_DISTANCE = 240;
 const RAM_MOVING_TARGET_RESTAGE_DISTANCE = 300;
 const RAM_CLOSE_RETRY_SECONDS = 2;
@@ -181,7 +181,8 @@ export function ramFlankTarget(
     return predicted;
   }
 
-  if (approach.phase === 'flank' && range < RAM_RETRY_DISTANCE + 40 && !approach.intercept) {
+  const restaging = bilateral || approach.retryCooldownSeconds !== undefined;
+  if (approach.phase === 'flank' && restaging && range < RAM_RETRY_DISTANCE + 40) {
     // Rebuild separation before another charge; a lateral target attached to
     // the opponent can keep two retreating ships in the same contact pocket.
     const length = Math.max(1, range);
