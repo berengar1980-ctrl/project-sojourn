@@ -3238,3 +3238,14 @@ Navigation Audit bestanden in CI 48868922320 bzw. 48868922075. Der
 NPC-Renderer behandelt unvollständige beendete Kampfsnapshots wieder
 wie zuvor ohne Zerstörungseffekt. Vollständiger erneuter Quality Gate
 und visuelle Spielabnahme stehen aus.
+
+## Review-Log (2026-12-11): Triebwerks- und RCS-Darstellung (PR #482)
+
+**Keine Statusänderung** der 241 historischen Feature-IDs. Der gemeinsame
+Flugplaner liefert abgeleitete Reisesignale für Haupttriebwerke und seitliche
+RCS. Darstellung und Cockpit-Audio verwenden dieselben Schubsignale. Die
+physikalische Beschleunigung, Manöverauswahl und Kollisionsberechnung bleiben
+unverändert. Der Navigation Audit bestand mit 63 Szenarien ohne unerwartete
+Kollisionen oder ungelöste reguläre Ziele; 462 Projekttests bestanden vor der
+Synchronisierung mit main. Die erneute vollständige CI und visuelle
+Spielabnahme bleiben ausstehend.
