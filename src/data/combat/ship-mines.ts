@@ -26,8 +26,8 @@ const MINE_SEEDS: readonly MineSeed[] = [
     stealth: 42,
     triggerRadiusMeters: 90,
     blastRadiusMeters: 65,
-    pursuitSeconds: 0,
-    pursuitSpeedMetersPerSecond: 0,
+    pursuitSeconds: 2.5,
+    pursuitSpeedMetersPerSecond: 100,
     cost: 120000,
   },
   {
@@ -38,8 +38,8 @@ const MINE_SEEDS: readonly MineSeed[] = [
     stealth: 55,
     triggerRadiusMeters: 70,
     blastRadiusMeters: 45,
-    pursuitSeconds: 0,
-    pursuitSpeedMetersPerSecond: 0,
+    pursuitSeconds: 2,
+    pursuitSpeedMetersPerSecond: 115,
     cost: 150000,
   },
   {

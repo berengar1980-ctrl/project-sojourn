@@ -11,9 +11,9 @@ import type {
 
 import { distance, MINE_DROP_COOLDOWN, normalize } from './strategic-combat-geometry';
 
-import { runtimeEnemy, runtimeCombatant } from './strategic-combat-runtime';
+import { runtimeEnemy, runtimeCombatant, recordRuntimeImpact } from './strategic-combat-runtime';
 
-import { applyDamage } from './strategic-combat-damage';
+import { applyDamage, combatShieldCenter, projectileHullEntry, segmentShieldHit } from './strategic-combat-damage';
 
 function chooseRuntimeMine(
   source: MutableCombatant,
@@ -131,27 +131,50 @@ function advanceRuntimeMine(
   index: number,
   deltaSeconds: number
 ): void {
+  const dt = Math.max(0, deltaSeconds - mine.armedSeconds);
   mine.armedSeconds = Math.max(0, mine.armedSeconds - deltaSeconds);
   const target = runtimeEnemy(runtime, mine.owner);
   if (target.hullHp <= 0) {
     runtime.mines.splice(index, 1);
     return;
   }
-  if (
-    mine.armedSeconds <= 0 &&
-    mine.pursuitRemaining > 0 &&
-    mine.definition.pursuitSpeedMetersPerSecond > 0
-  ) {
-    const direction = normalize(
-      target.position.x - mine.position.x,
-      target.position.y - mine.position.y
-    );
-    mine.position.x += direction.x * mine.definition.pursuitSpeedMetersPerSecond * deltaSeconds;
-    mine.position.y += direction.y * mine.definition.pursuitSpeedMetersPerSecond * deltaSeconds;
-    mine.pursuitRemaining = Math.max(0, mine.pursuitRemaining - deltaSeconds);
-  }
   if (mine.armedSeconds > 0) return;
-  if (distance(mine.position, target.position) > mine.definition.triggerRadiusMeters) return;
+  const range = distance(mine.position, target.position);
+  if (mine.homingSpeed === undefined) {
+    if (range > mine.definition.triggerRadiusMeters) return;
+    if (mine.pursuitRemaining <= 0) return;
+    mine.homingSpeed = 0;
+  }
+  const aim = target.shieldHp > 0 ? combatShieldCenter(target) : target.position;
+  const direction = normalize(aim.x - mine.position.x, aim.y - mine.position.y);
+  mine.homingHeading = Math.atan2(direction.y, direction.x);
+  const step = Math.min(dt, mine.pursuitRemaining);
+  const maxSpeed = mine.definition.pursuitSpeedMetersPerSecond;
+  const speed = Math.min(maxSpeed, mine.homingSpeed + (maxSpeed / 0.7) * step);
+  const travel = Math.min(distance(mine.position, aim), (mine.homingSpeed + speed) * 0.5 * step);
+  const from = { ...mine.position };
+  const next = { x: from.x + direction.x * travel, y: from.y + direction.y * travel };
+  const shieldHit = segmentShieldHit(from, next, target);
+  // A mine already inside a shield (e.g. a ship swept over it) also contacts.
+  const insideShield =
+    target.shieldHp > 0 && !segmentShieldHit(from, aim, target);
+  const hullEntry = target.shieldHp <= 0 ? projectileHullEntry(from, next, target) : null;
+  const contact = shieldHit?.point ??
+    (insideShield ? from : hullEntry === null ? null : {
+      x: from.x + (next.x - from.x) * hullEntry,
+      y: from.y + (next.y - from.y) * hullEntry,
+    });
+  if (!contact) {
+    mine.position = next;
+    mine.homingSpeed = speed;
+    mine.pursuitRemaining = Math.max(0, mine.pursuitRemaining - step);
+    if (mine.pursuitRemaining <= 0) {
+      // A missed pass ends the chase; the spent mine does not magically explode.
+      runtime.mines.splice(index, 1);
+    }
+    return;
+  }
+  mine.position = { ...contact };
 
   runtime.impactSerial += 1;
   const source = runtimeCombatant(runtime, mine.owner);
@@ -164,15 +187,23 @@ function advanceRuntimeMine(
     false,
     mine.position,
     'missile',
-    runtime.impactSerial
+    runtime.impactSerial,
+    shieldHit ?? undefined,
+    'hull',
+    contact
   );
-  runtime.lastImpact = {
+  recordRuntimeImpact(runtime, {
     serial: runtime.impactSerial,
     target: mine.owner === 'attacker' ? 'defender' : 'attacker',
     layer: result.layer,
     damage: result.damage,
-    position: { ...target.position },
-  };
+    position: { ...mine.position },
+    mineBlast: {
+      kind: mine.definition.kind,
+      radiusMeters: mine.definition.blastRadiusMeters,
+      heading: mine.homingHeading ?? 0,
+    },
+  });
   runtime.lastEvent =
     source.setup.name +
     ': ' +

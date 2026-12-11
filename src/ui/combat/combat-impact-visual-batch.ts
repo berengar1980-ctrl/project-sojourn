@@ -3,6 +3,7 @@ import type { StrategicCombatSide } from '../../systems/combat/strategic-combat-
 import type { VisibleCombatImpact, Point } from './strategic-combat-renderer-types';
 import { drawVisionWeaponImpact } from './combat-weapon-vision-renderer';
 import { weaponImpactView, clamp01 } from './strategic-combat-renderer-math';
+import { drawMineDetonation } from './combat-mine-detonation-visual';
 import { drawStrategicHullImpact } from './strategic-hull-impact-effect';
 
 /** Draw only still-visible physical impact events, independently of game time. */
@@ -18,7 +19,19 @@ export function drawCombatImpactBatch(
   for (const visible of impacts) {
     const impact = visible.impact;
     const age = elapsedSeconds - visible.startedAt;
-    if (age < 0 || (impact.layer === 'hull' && !(impact.damage > 0))) continue;
+    if (age < 0 || (!impact.mineBlast && impact.layer === 'hull' && !(impact.damage > 0))) continue;
+    if (impact.mineBlast) {
+      // Detonations stay at their world-space origin as the ship flies away.
+      const point = screen(impact.position);
+      const axis = screen({
+        x: impact.position.x + Math.cos(impact.mineBlast.heading),
+        y: impact.position.y + Math.sin(impact.mineBlast.heading),
+      });
+      const scale = Math.hypot(axis.x - point.x, axis.y - point.y);
+      drawMineDetonation(context, point, impact.mineBlast, age, scale,
+        Math.atan2(axis.y - point.y, axis.x - point.x), impact.serial);
+      continue;
+    }
     const point = screen(impactContact(impact, targetPose?.(impact.target)));
     if (impact.weaponFamily && impact.layer !== 'miss') {
       const view = weaponImpactView(

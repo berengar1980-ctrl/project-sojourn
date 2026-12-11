@@ -164,6 +164,8 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
       tier: mine.definition.tier,
       position: { ...mine.position },
       armed: mine.armedSeconds <= 0,
+      ...(mine.homingHeading === undefined ? {} : { homingHeading: mine.homingHeading }),
+      ...(mine.homingSpeed === undefined ? {} : { homingSpeed: mine.homingSpeed }),
       radius: mine.definition.triggerRadiusMeters,
       detection:
         mine.owner === 'attacker'

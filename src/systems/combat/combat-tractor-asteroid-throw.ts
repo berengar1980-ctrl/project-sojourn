@@ -176,6 +176,11 @@ function hitThrownAsteroid(runtime: StrategicCombatRuntime, rock: MutableThrownA
       damage: result.damage,
       position: { ...rock.position },
       weaponKind: 'missile',
+      mineBlast: {
+        kind: rock.mineDefinition.kind,
+        radiusMeters: rock.mineDefinition.blastRadiusMeters,
+        heading: Math.atan2(enemy.position.y - rock.position.y, enemy.position.x - rock.position.x),
+      },
     };
     runtime.lastEvent = 'TRAKTORMINE DETONIERT · ' + Math.round(result.damage) + ' HP';
     runtime.combatLog.push({
