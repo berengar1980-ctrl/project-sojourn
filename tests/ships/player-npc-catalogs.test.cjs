@@ -21,7 +21,10 @@ assert(playerIds.has('salvage-100m-player-03'));
 assert(!npc.some((ship) => ship.id === 'patrol-60m-player-03'));
 assert(npc.every((ship) => !playerIds.has(ship.id)));
 for (const role of ['patrol', 'mining', 'salvage', 'freighter']) {
-  assert.equal(player.filter((ship) => ship.role === role).length, role === 'patrol' || role === 'salvage' ? 3 : 2);
+  assert.equal(
+    player.filter((ship) => ship.role === role).length,
+    role === 'patrol' || role === 'salvage' ? 3 : 2
+  );
   assert.equal(registry.getShipsByRole(role).length, 7);
   const oldHulls = catalog.selectCatalogShips(catalog.standardShipCatalog, 'npc', role);
   assert.deepEqual(
