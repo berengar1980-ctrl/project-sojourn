@@ -153,11 +153,7 @@ export function remainingTradeRouteDistance(
   return nearest;
 }
 
-function tradeTrafficProximity(
-  location: WorldPoint,
-  entry: SectorNpcState,
-  point: WorldPoint
-): number {
+function trafficProximity(location: WorldPoint, entry: SectorNpcState, point: WorldPoint): number {
   const distance = Math.hypot(point.x - location.x, point.y - location.y);
   if (distance < 520) return 1;
   if (distance < 1000) return 0.4;
@@ -190,7 +186,7 @@ function pirateTrafficAt(
       if (security.includes(entry)) patrols += raidCombatStrength(entry);
       continue;
     }
-    const proximity = tradeTrafficProximity(location, entry, livePosition(entry));
+    const proximity = trafficProximity(location, entry, livePosition(entry));
     if (!proximity) continue;
     if (entry.pirate) {
       if (entry.id !== pirate.id) rivals += proximity;
