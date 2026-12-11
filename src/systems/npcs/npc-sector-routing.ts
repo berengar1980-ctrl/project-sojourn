@@ -129,6 +129,7 @@ export function remainingTradeRouteDistance(
   location: WorldPoint,
   travel: NonNullable<SectorNpcState['travel']>
 ): number {
+  if (!travel.routePoints?.length || !Number.isFinite(travel.distanceTravelled)) return Infinity;
   let remaining = Math.max(0, travel.distanceTravelled);
   let nearest = Infinity;
   for (let index = 1; index < travel.routePoints.length; index += 1) {

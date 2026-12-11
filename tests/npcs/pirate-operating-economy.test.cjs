@@ -47,8 +47,15 @@ const vessel = {
   pirate: false,
   cargo: { ore: 50 },
   locationId: 'rich',
-  travel: { targetLocationId: 'rich' },
-  hullHp: 100,
+  travel: {
+    targetLocationId: 'rich',
+    routePoints: [
+      { x: 100, y: 0 },
+      { x: 700, y: 0 },
+    ],
+    distanceTravelled: 500,
+  },
+  hullHp: 40,
 };
 const livePosition = (npc) => world.locations.find((entry) => entry.id === npc.locationId).position;
 const quote = (destinationId) => ({
@@ -78,6 +85,12 @@ assert.equal(
   pirateHuntDestination(world, { ...pirate, hullHp: 25 }, [vessel], livePosition, quote),
   'blackjaw-outpost',
   'heavy damage takes priority over hunting opportunities'
+);
+
+assert.equal(
+  pirateHuntDestination(world, { ...pirate }, [{ ...vessel, hullHp: 300 }], livePosition, quote),
+  'blackjaw-outpost',
+  'pirates must reject overpowering prey even when the cargo is valuable'
 );
 
 console.log('PASS pirates favor fundable loot, reject unaffordable raids and retreat when damaged');
