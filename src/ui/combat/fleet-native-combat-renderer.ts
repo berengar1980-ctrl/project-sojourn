@@ -1,4 +1,9 @@
-import { beginDetailLighting, drawDetailDarkness, endDetailLighting, shipDetailLights } from '../space/detail-space-lighting';
+import {
+  beginDetailLighting,
+  drawDetailDarkness,
+  endDetailLighting,
+  shipDetailLights,
+} from '../space/detail-space-lighting';
 import { isSecurityDrone } from '../../core/security-drone';
 import { FleetNativeShipSprites } from './fleet-native-ship-sprites';
 import { drawCombatAsteroids } from './combat-asteroid-renderer';
@@ -274,7 +279,9 @@ export class FleetNativeCombatRenderer {
     beginDetailLighting(
       this.context,
       [this.model.attacker, this.model.defender]
-        .filter((ship) => ship.hullHp > 0 && !this.hiddenShipIds.has(ship.id) && !isSecurityDrone(ship.id))
+        .filter(
+          (ship) => ship.hullHp > 0 && !this.hiddenShipIds.has(ship.id) && !isSecurityDrone(ship.id)
+        )
         .flatMap((ship) => shipDetailLights(this.shipGeometry(ship, width, height), ship.shipId))
     );
     if (this.drawField) {

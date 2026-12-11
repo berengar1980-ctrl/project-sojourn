@@ -172,8 +172,7 @@ export function drawDetailHullLamps(context: CanvasRenderingContext2D, hull: Hul
   if (!lights || hull.width < 5) return;
   context.save();
   for (const light of lights) {
-    if (Math.hypot(hull.center.x - light.owner.x, hull.center.y - light.owner.y) >= 0.01)
-      continue;
+    if (Math.hypot(hull.center.x - light.owner.x, hull.center.y - light.owner.y) >= 0.01) continue;
     const radius = Math.max(0.65, Math.min(2.5, hull.width * 0.012));
     context.fillStyle = '#dcefff';
     context.shadowColor = '#a1d6ff';

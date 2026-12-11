@@ -1,4 +1,10 @@
-import { applyDetailBodyLighting, beginDetailLighting, drawDetailDarkness, endDetailLighting, shipDetailLights } from '../space/detail-space-lighting';
+import {
+  applyDetailBodyLighting,
+  beginDetailLighting,
+  drawDetailDarkness,
+  endDetailLighting,
+  shipDetailLights,
+} from '../space/detail-space-lighting';
 import { isLogisticsDepotId } from '../../core/logistics-depot';
 import { drawFieldHullDamage, type CombatHullParticles } from '../combat/combat-damage-visual';
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
@@ -220,7 +226,13 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       ...shipDetailLights(geometry, this.model.ship.spriteUrl),
       ...this.model.npcShips.slice(0, 8).flatMap((npc) =>
         shipDetailLights(
-          projectFieldShipGeometry(this.camera, npc, this.ensureNpcImage(npc.spriteUrl), width, height),
+          projectFieldShipGeometry(
+            this.camera,
+            npc,
+            this.ensureNpcImage(npc.spriteUrl),
+            width,
+            height
+          ),
           npc.spriteUrl
         )
       ),

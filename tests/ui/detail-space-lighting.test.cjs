@@ -1,18 +1,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
-const ts = require('typescript');
-const source = fs.readFileSync(
-  path.resolve(__dirname, '../../src/ui/space/detail-space-lighting.ts'),
-  'utf8'
-);
-const compiled = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.CommonJS },
-}).outputText;
-const api = {};
-new Function('exports', compiled)(api);
+const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const root = path.resolve(__dirname, '../..');
+const api = loadStandaloneTypeScriptModule(root, 'src/ui/space/detail-space-lighting.ts');
 
 const hull = { center: { x: 0, y: 0 }, width: 100, height: 40, angle: 0 };
 const lights = api.shipDetailLights(hull, 'miner');

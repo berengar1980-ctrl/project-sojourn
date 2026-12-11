@@ -391,6 +391,22 @@ function bindPauseButton(
   };
 }
 
+function bindDetailLightingSettings(shell: HTMLDivElement): void {
+  const ambient = shell.querySelector<HTMLInputElement>('[data-detail-light-ambient]')!;
+  const headlights = shell.querySelector<HTMLInputElement>('[data-detail-headlights]')!;
+  const lightValue = shell.querySelector<HTMLOutputElement>('[data-detail-light-value]')!;
+  const lighting = detailLightingPreferences();
+  ambient.value = String(Math.round(lighting.ambient * 100));
+  headlights.checked = lighting.headlights;
+  lightValue.value = `${ambient.value}%`;
+  const updateLighting = (): void => {
+    setDetailLightingPreferences(Number(ambient.value) / 100, headlights.checked);
+    lightValue.value = `${ambient.value}%`;
+  };
+  ambient.addEventListener('input', updateLighting);
+  headlights.addEventListener('change', updateLighting);
+}
+
 export function createSettingsMenu(
   audio: GameAudioService,
   onReturnToMainMenu: () => void,
@@ -402,19 +418,7 @@ export function createSettingsMenu(
   document.querySelector('.settings-menu')?.remove();
 
   const shell = createSettingsShell();
-  const ambient = shell.querySelector<HTMLInputElement>('[data-detail-light-ambient]')!;
-  const headlights = shell.querySelector<HTMLInputElement>('[data-detail-headlights]')!;
-  const lightValue = shell.querySelector<HTMLOutputElement>('[data-detail-light-value]')!;
-  const lighting = detailLightingPreferences();
-  ambient.value = String(Math.round(lighting.ambient * 100));
-  headlights.checked = lighting.headlights;
-  lightValue.value = ambient.value + '%';
-  const updateLighting = (): void => {
-    setDetailLightingPreferences(Number(ambient.value) / 100, headlights.checked);
-    lightValue.value = ambient.value + '%';
-  };
-  ambient.addEventListener('input', updateLighting);
-  headlights.addEventListener('change', updateLighting);
+  bindDetailLightingSettings(shell);
   if (profile) appendProfileIdentity(shell, profile);
 
   const toggle = shell.querySelector<HTMLButtonElement>('.settings-menu__toggle')!;

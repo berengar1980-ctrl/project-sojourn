@@ -1,4 +1,9 @@
-import { beginDetailLighting, drawDetailDarkness, endDetailLighting, shipDetailLights } from '../space/detail-space-lighting';
+import {
+  beginDetailLighting,
+  drawDetailDarkness,
+  endDetailLighting,
+  shipDetailLights,
+} from '../space/detail-space-lighting';
 import { drawFieldHullDamage, type CombatHullParticles } from '../combat/combat-damage-visual';
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { isStationedDrone } from '../../systems/npcs/npc-combat-ai';
@@ -271,7 +276,13 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
       ...shipDetailLights(geometry, this.model.ship.spriteUrl),
       ...this.model.npcShips.slice(0, 8).flatMap((npc) =>
         shipDetailLights(
-          projectFieldShipGeometry(this.camera, npc, this.ensureNpcImage(npc.spriteUrl), width, height),
+          projectFieldShipGeometry(
+            this.camera,
+            npc,
+            this.ensureNpcImage(npc.spriteUrl),
+            width,
+            height
+          ),
           npc.spriteUrl
         )
       ),
