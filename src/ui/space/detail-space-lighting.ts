@@ -197,8 +197,7 @@ export function detailHeadlightReflections(
   const cosine = Math.cos(hull.angle);
   const sine = Math.sin(hull.angle);
   return lights.flatMap((light, index) => {
-    if (Math.hypot(hull.center.x - light.owner.x, hull.center.y - light.owner.y) >= 0.01)
-      return [];
+    if (Math.hypot(hull.center.x - light.owner.x, hull.center.y - light.owner.y) >= 0.01) return [];
     const dx = light.origin.x - hull.center.x;
     const dy = light.origin.y - hull.center.y;
     return [

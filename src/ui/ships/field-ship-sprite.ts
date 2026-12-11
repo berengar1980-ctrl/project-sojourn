@@ -92,7 +92,10 @@ export function drawFieldShipSprite(
       directionalStrength: 2.05,
       reflections:
         hullRatio > 0
-          ? [...thrusterHullReflections(geometry), ...detailHeadlightReflections(ctx, geometry, offset)]
+          ? [
+              ...thrusterHullReflections(geometry),
+              ...detailHeadlightReflections(ctx, geometry, offset),
+            ]
           : [],
     });
   } else if (image?.complete && image.naturalWidth > 0) {
