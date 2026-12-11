@@ -157,14 +157,16 @@ const mining = {
   },
   instance: { asteroids: [] },
 };
+assert.equal(detectedSecurityPirate(security, mining), null, 'Pirate identity alone is neutral');
+npcs[0].combatMovement = { mode: 'pursue', targetId: 'miner', targetKind: 'npc' };
 assert.equal(
   detectedSecurityPirate(security, mining).id,
   'pirate-1',
-  'Free pirates are pursued even if a different pirate is already fighting'
+  'Aggressive pursuit is actionable even if another pirate is already fighting'
 );
 const point = securityPirateApproach(drone.position, { x: 300, y: 100 });
 assert.deepEqual(point, { x: 175, y: 100 });
-console.log('PASS witnessed wreck theft accounting and free hostile pirate detection');
+console.log('PASS witnessed wreck theft accounting and reactive pirate detection');
 
 const { claimOwnerScanRadius } = load('src/app/game-controller-claim-sensors.ts');
 const sensorOwner = {

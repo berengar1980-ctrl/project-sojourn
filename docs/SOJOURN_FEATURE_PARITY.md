@@ -3173,3 +3173,10 @@ Remote permanent salvage fields now integrate slow debris once per existing
 fall back to the existing 50 ms integration cadence. The full elapsed slice
 is published immediately, with no deferred drift debt at scene entry. Warm,
 visible and combat-owned bodies retain their existing integration policy.
+
+## Review-Log (2026-12-11): Raid risk and reactive security
+
+Keine Statusänderung der historischen Feature-IDs. Shared raid assessment and
+witness-based security change existing campaign and fleet behavior. Regression
+fixtures reflect the new target eligibility; full acceptance and balancing remain
+pending. No change to physical flight, resource accounting or checkpoint owners.

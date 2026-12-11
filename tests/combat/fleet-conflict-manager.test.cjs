@@ -24,7 +24,7 @@ const hostile = (a, b) => manager.isHostile(a, b);
 assert.equal(hostile('pirate-a1', 'pirate-a2'), false);
 assert.equal(hostile('pirate-a1', 'pirate-b1'), true);
 assert.equal(hostile('pirate-a1', 'player'), true);
-assert.equal(hostile('drone', 'pirate-a1'), true);
+assert.equal(hostile('drone', 'pirate-a1'), false);
 assert.equal(hostile('drone', 'player'), false);
 assert.equal(hostile('drone', 'miner'), false);
 assert.equal(hostile('player', 'miner'), false);
@@ -41,7 +41,7 @@ manager.clearEncounter();
 manager.recordAttack({ attackerId: 'player', victimId: 'miner', witnessedBy: ['drone'] });
 assert.equal(hostile('drone', 'player'), true);
 assert.equal(hostile('drone', 'miner'), false);
-assert.equal(hostile('drone', 'pirate-a1'), true);
+assert.equal(hostile('drone', 'pirate-a1'), false);
 assert.equal(hostile('pirate-a1', 'player'), true);
 assert.equal(hostile('pirate-b1', 'pirate-a1'), true);
 
@@ -55,6 +55,8 @@ manager.recordAttack({
 assert.equal(hostile('patrol', 'pirate-a1'), true);
 assert.equal(hostile('freighter', 'player'), false);
 assert.equal(hostile('drone', 'pirate-a1'), true);
+assert.equal(hostile('pirate-a1', 'drone'), true);
+assert.equal(hostile('drone2', 'pirate-a1'), false);
 assert.equal(hostile('patrol', 'player'), false);
 
 // Neutral NPC victims get the same protection.
@@ -73,7 +75,7 @@ manager.recordAttack({ attackerId: 'miner', victimId: 'freighter', witnessedBy: 
 assert.equal(hostile('drone', 'miner'), false);
 assert.equal(hostile('miner', 'freighter'), true);
 assert.equal(hostile('freighter', 'miner'), true);
-assert.equal(hostile('drone', 'pirate-a1'), true);
+assert.equal(hostile('drone', 'pirate-a1'), false);
 
 // A detected concession violation starts as a warning. Security becomes
 // hostile only after the world escalates enforcement; other drones stay neutral.
@@ -104,7 +106,7 @@ assert.throws(
     }),
   /Unknown conflict participant/
 );
-assert.equal(manager.hostility()('drone', 'pirate-b1'), true);
+assert.equal(manager.hostility()('drone', 'pirate-b1'), false);
 console.log(
   'PASS: multi-party conflict rules, player/NPC victim protection, pirates, and observed drone intervention'
 );
