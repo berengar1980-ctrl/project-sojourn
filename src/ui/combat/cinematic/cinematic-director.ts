@@ -271,14 +271,8 @@ export class CinematicDirector {
   }
 
   private impactShake(now: number, strength: number): number {
-    if (
-      this.settings.shake === false ||
-      !this.lastEventKey ||
-      !this.event ||
-      this.event.priority < 80
-    ) {
-      return 0;
-    }
+    if (this.settings.shake === false || !this.lastEventKey) return 0;
+    if (!this.event || this.event.priority < 80) return 0;
     return Math.max(0, 1 - (now - this.eventStarted) / 0.65) * strength * 2;
   }
 
