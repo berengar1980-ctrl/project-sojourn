@@ -46,7 +46,7 @@ assert(
 assert(
   lighting.includes('context.getTransform()') &&
     !lighting.includes('preserveDetail') &&
-    npcShips.includes('starMapShipWidth(') &&
+    npcShips.includes('starMapShipCanvasWidth(') &&
     !npcShips.includes('preserveDetail'),
   'star-map ships use the same device-pixel-aware lighting as local fields'
 );

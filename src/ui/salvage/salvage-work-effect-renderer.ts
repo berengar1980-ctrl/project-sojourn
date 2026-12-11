@@ -61,6 +61,10 @@ export function drawSalvageWorkEffect(
     hardpoints.length > 0
       ? hardpoints.map((hardpoint) => projectHardpoint(hardpoint, shipHardpoints, geometry))
       : [geometry.center];
+  const collectionPoints = shipHardpoints.collectionPoints ?? hardpoints;
+  const destinations = collectionPoints.length
+    ? collectionPoints.map((point) => projectHardpoint(point, shipHardpoints, geometry))
+    : [geometry.center];
   const pulse = 0.68 + Math.sin(timeSeconds * 7.5) * 0.2;
   context.save();
   for (const emitter of emitters) {
@@ -83,7 +87,7 @@ export function drawSalvageWorkEffect(
   }
   context.setLineDash([]);
   for (let index = 0; index < 9; index += 1) {
-    const destination = emitters[index % emitters.length] ?? geometry.center;
+    const destination = destinations[index % destinations.length] ?? geometry.center;
     const phase = fractional(timeSeconds * (0.55 + index * 0.017) + index * 0.137 + progress * 0.2);
     const curve = Math.sin(phase * Math.PI) * (index % 2 === 0 ? 8 : -8);
     const dx = destination.x - wreckPoint.x;

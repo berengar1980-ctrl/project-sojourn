@@ -73,6 +73,11 @@ export class ShipHardpointDebugRenderer {
       });
     }
 
+    for (const intake of source.collectionPoints ?? []) {
+      const point = projectHardpoint(intake, source, geometry);
+      drawMarker(context, point.x, point.y, { fill: '#e7a349', label: intake.id });
+    }
+
     for (const thruster of source.maneuverThrusters) {
       const point = projectHardpoint(thruster, source, geometry);
       drawMarker(context, point.x, point.y, {
@@ -81,21 +86,30 @@ export class ShipHardpointDebugRenderer {
       });
     }
 
+    if (source.hull) {
+      const hull = projectShieldGeometry(source.hull, source, geometry);
+      drawDebugEllipse(context, hull, '#e7a349', 'HULL');
+    }
     const shield = projectShieldGeometry(source.shield, source, geometry);
-    context.save();
-    context.translate(shield.center.x, shield.center.y);
-    context.rotate(shield.angle);
-    context.strokeStyle = 'rgba(63, 224, 255, .8)';
-    context.lineWidth = 1;
-    context.setLineDash([4, 4]);
-    context.beginPath();
-    context.ellipse(0, 0, shield.radiusX, shield.radiusY, 0, 0, Math.PI * 2);
-    context.stroke();
-    context.restore();
-
-    drawMarker(context, shield.center.x, shield.center.y, {
-      fill: '#44e5ff',
-      label: 'SHIELD',
-    });
+    drawDebugEllipse(context, shield, '#44e5ff', 'SHIELD');
   }
+}
+
+function drawDebugEllipse(
+  context: CanvasRenderingContext2D,
+  ellipse: ReturnType<typeof projectShieldGeometry>,
+  color: string,
+  label: string
+): void {
+  context.save();
+  context.translate(ellipse.center.x, ellipse.center.y);
+  context.rotate(ellipse.angle);
+  context.strokeStyle = color;
+  context.lineWidth = 1;
+  context.setLineDash([4, 4]);
+  context.beginPath();
+  context.ellipse(0, 0, ellipse.radiusX, ellipse.radiusY, 0, 0, Math.PI * 2);
+  context.stroke();
+  context.restore();
+  drawMarker(context, ellipse.center.x, ellipse.center.y, { fill: color, label });
 }

@@ -13,7 +13,7 @@ export interface ShipContactMassProperties {
 /** Derive effective mass from the structured, metric hull envelope, never sprite pixels. */
 export function shipContactMassProperties(
   nominalLengthMeters: number,
-  shield?: Pick<ShieldWorldGeometry, 'radiusX' | 'radiusY'>
+  shield?: Pick<ShieldWorldGeometry, 'radiusX' | 'radiusY' | 'hull'>
 ): ShipContactMassProperties {
   const { radiusX, radiusY } = combatHullRadii(nominalLengthMeters, shield);
   const mass = Math.max(1, Math.PI * radiusX * radiusY * CONTACT_REFERENCE_DENSITY);
@@ -33,5 +33,10 @@ export function securityDroneContactMass(): number {
   return shipContactMassProperties(24, {
     radiusX: DRONE_SHIELD_RADIUS_METERS,
     radiusY: DRONE_SHIELD_RADIUS_METERS,
+    hull: {
+      centerOffset: { x: 0, y: 0 },
+      radiusX: DRONE_SHIELD_RADIUS_METERS * 0.88,
+      radiusY: DRONE_SHIELD_RADIUS_METERS * 0.88,
+    },
   }).mass;
 }

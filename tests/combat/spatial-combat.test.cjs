@@ -128,6 +128,12 @@ const { resolveCombatAsteroidContacts } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/combat/combat-asteroid-contacts.ts'
 );
+const { getShipDefinition } = loadStandaloneTypeScriptModule(root, 'src/systems/ships/index.ts');
+const { shipShieldGeometry, shipPhysicalContactGeometry } = loadStandaloneTypeScriptModule(
+  root,
+  'src/core/ship-contact-geometry.ts'
+);
+const patrolGeometry = shipShieldGeometry(getShipDefinition('patrol-60m-variant-01'));
 const fixedRock = { id: 'fixed-rock', position: { x: 1000, y: 700 }, radius: 140 };
 const fixedArena = { width: 2200, height: 1400, obstacles: [fixedRock] };
 for (const shieldActive of [true, false]) {
@@ -147,7 +153,14 @@ for (const shieldActive of [true, false]) {
     shieldImpacts: [],
   };
   resolveCombatAsteroidContacts(physicalShip, fixedArena);
-  assert(physicalShip.position.x < 800, 'fixed obstacle resolves actual hull or shield overlap');
+  const shield = { ...physicalShip.setup.shieldGeometry, hull: patrolGeometry.hull };
+  const envelope = shipPhysicalContactGeometry(60, shield, shieldActive);
+  const contactX = fixedRock.position.x - fixedRock.radius - envelope.radiusX;
+  const resolvedCenterX = physicalShip.position.x + envelope.centerOffset.x;
+  assert(
+    Math.abs(resolvedCenterX - (contactX - 2)) < 1e-6,
+    'fixed obstacle resolves the selected physical envelope with the existing contact clearance'
+  );
   assert(physicalShip.velocity.x <= 0, 'fixed obstacle stops inward physical velocity');
   assert.deepEqual(fixedRock.position, { x: 1000, y: 700 }, 'fixed geometry never moves');
 }

@@ -296,8 +296,10 @@ assert(!panel.includes('dialog'), 'salvage interaction must remain embedded in l
 assert(renderer.includes('drawSalvageContainer3d'));
 assert(renderer.includes('pickWreck'));
 assert(
-  renderer.includes('emitters[index % emitters.length]'),
-  'salvage tractor particles must travel to individual tractor emitters, not one shared center'
+  renderer.includes('shipHardpoints.collectionPoints ?? hardpoints') &&
+    renderer.includes('destinations[index % destinations.length]') &&
+    renderer.includes('for (const emitter of emitters)'),
+  'salvage beams use emitters while particles travel to individual collection points'
 );
 
 console.log('PASS live salvage approach, inspection, stripping, cargo and wreck-field UI');

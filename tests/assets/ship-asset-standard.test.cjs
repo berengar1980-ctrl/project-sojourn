@@ -386,6 +386,15 @@ for (const file of assets) {
     }
   }
 
+  const referenceFile = path.join(hardpointsRoot, `${spec.base}.hardpoints.json`);
+  if (fs.existsSync(referenceFile)) {
+    const reference = JSON.parse(fs.readFileSync(referenceFile, 'utf8'));
+    if (reference.visibleWidthPx !== metrics.visibleWidth) {
+      failures.push(
+        `${spec.relative}: stored visibleWidthPx ${reference.visibleWidthPx} differs from measured ${metrics.visibleWidth}`
+      );
+    }
+  }
   failures.push(...validateTypeSpecific(spec, metrics));
 
   console.log(

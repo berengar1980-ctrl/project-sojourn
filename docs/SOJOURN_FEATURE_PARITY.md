@@ -1,5 +1,19 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-11): Schiffsgeometrie (PR #470)
+
+**keine Statusänderung** der 241 Voidbound-Feature-IDs. Spieler, NPCs,
+Feldkampf und Sternkarte verwenden gemeinsame kalibrierte Asset- und
+Hardpoint-Maßstäbe; die Sternkarte behält ihre symbolische Darstellung.
+Schildkontakt, unabhängige Rumpfellipse und Kollisionsmasse werden aus
+statischen Schiffsdefinitionen abgeleitet. Greifhaken und Sammelpunkte
+sind getrennt von Traktorstrahlern editierbar. Die vorhandenen
+Ressourcen- und Kampfautoritäten, Flugparameter und Save-Version
+bleiben bestehen. Regressionen prüfen die aktualisierten Kontaktgrenzen,
+Boarding, sichtbare Asset-Breiten, Sammelziele und Renderparität.
+Die integrierte Abnahme erfolgt mit dem vorhandenen 3-Tage-Wirtschaftstest;
+keine Änderung der Wirtschaftsregeln oder der Erfolgskriterien.
+
 ## Review-Log (2026-12-08): Asteroidenüberlappung
 
 **keine Statusänderung** der 241 Voidbound-Feature-IDs. Der gemeinsame

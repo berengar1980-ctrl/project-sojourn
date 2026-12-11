@@ -1,3 +1,4 @@
+import { shipAssetCanvasLengthMeters } from '../../core/ship-asset-scale';
 import type { LocalShipState } from '../../core/local-space-types';
 import type { PlayerShipMapView } from '../../features/star-map/star-map-view-model';
 import {
@@ -16,7 +17,7 @@ import type { ShipLightingCache } from '../ships/ship-lighting-cache';
 import { ShipLightingRenderer, type ShipLightVector } from '../ships/ship-lighting-renderer';
 import { spriteDrawOffset, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import type { ScreenPoint } from './map-camera';
-import { mapShipHullDepth, starMapShipWidth } from './map-visual-scale';
+import { mapShipHullDepth, starMapShipCanvasWidth } from './map-visual-scale';
 
 function idleSeed(name: string): number {
   let hash = 2166136261;
@@ -71,10 +72,11 @@ export class PlayerShipRenderer {
   ): void {
     this.ensureImage(ship.spriteUrl);
 
-    const width = starMapShipWidth(ship.nominalLengthMeters, relativeZoom) * perspectiveScale;
+    const width = starMapShipCanvasWidth(ship, relativeZoom) * perspectiveScale;
     const aspectRatio = this.imageAspectRatio(ship.spriteAspectRatio);
     const idle = ship.isTravelling ? null : this.updateIdleShip(ship, timeSeconds);
-    const pixelsPerMeter = width / ship.nominalLengthMeters;
+    const canvasLength = shipAssetCanvasLengthMeters(ship.hardpoints, ship.nominalLengthMeters);
+    const pixelsPerMeter = width / canvasLength;
     const center = idle
       ? {
           x: point.x + idle.position.x * pixelsPerMeter,

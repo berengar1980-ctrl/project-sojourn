@@ -1,18 +1,13 @@
 import type { MutableCombatant } from './strategic-combat-types';
-import { shipContact } from './combat-ship-contact-geometry';
+import { resolveCombatContactProfile, shipContact } from './combat-ship-contact-geometry';
 import { resolveTranslationalPairContact } from '../../core/contact-impulse';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
-import { getShipDefinition } from '../ships';
 import { flashCombatShipContact } from './combat-ram-visual-events';
-import { shipShieldGeometry, SHIP_PAIR_CONTACT_SLOP } from '../../core/ship-contact-geometry';
+import { SHIP_PAIR_CONTACT_SLOP } from '../../core/ship-contact-geometry';
 
 export function combatShipMass(combatant: MutableCombatant): number {
-  const definition = getShipDefinition(combatant.setup.shipId);
-  const nominalLength =
-    combatant.setup.nominalLengthMeters ?? definition?.nominalLengthMeters ?? 60;
-  const geometry =
-    combatant.setup.shieldGeometry ?? (definition ? shipShieldGeometry(definition) : undefined);
-  return shipContactMassProperties(nominalLength, geometry).mass;
+  const { length, geometry } = resolveCombatContactProfile(combatant);
+  return shipContactMassProperties(length, geometry).mass;
 }
 
 export function resolveCombatantCollision(

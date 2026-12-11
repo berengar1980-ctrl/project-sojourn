@@ -45,7 +45,14 @@ const dock = loadStandaloneTypeScriptModule(root, 'src/systems/combat/combat-gra
 const grappleShip = (x, vx = 0) => ({
   position: { x, y: 0 },
   velocity: { x: vx, y: 0 },
-  setup: { shieldGeometry: { radiusX: 45, radiusY: 28 } },
+  setup: {
+    shieldGeometry: {
+      centerOffset: { x: 0, y: 0 },
+      radiusX: 45,
+      radiusY: 28,
+      hull: { centerOffset: { x: 0, y: 0 }, radiusX: 39.6, radiusY: 24.64 },
+    },
+  },
 });
 assert(
   !dock.canDockGrappledShips(grappleShip(0), grappleShip(170)),
@@ -63,6 +70,15 @@ assert(
   dock.canDockGrappledShips(grappleShip(0, 5), grappleShip(75, 7)),
   'boarding may start at actual hull-contact distance with settled velocity'
 );
+
+// A large shield does not permit boarding through the empty space around a smaller hull.
+const smallerHull = (x) => {
+  const vessel = grappleShip(x);
+  vessel.setup.shieldGeometry.hull.radiusX = 25;
+  return vessel;
+};
+assert(!dock.canDockGrappledShips(smallerHull(0), smallerHull(75)));
+assert(dock.canDockGrappledShips(smallerHull(0), smallerHull(53)));
 
 const combat = loadStandaloneTypeScriptModule(
   root,

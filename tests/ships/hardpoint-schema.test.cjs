@@ -15,6 +15,12 @@ assert(files.length > 0, 'expected ship hardpoint files');
 
 for (const name of files) {
   const data = JSON.parse(fs.readFileSync(path.join(shipsDir, name), 'utf8'));
+  assert(
+    data.visibleWidthPx > 0 && data.visibleWidthPx <= data.sourceWidth,
+    name + ': visible width'
+  );
+  assert(data.hull && data.hull.radiusX > 0 && data.hull.radiusY > 0, name + ': independent hull');
+  assert(Array.isArray(data.collectionPoints), name + ': collection points');
   assert(Array.isArray(data.engines), name + ': engines must be an array');
   assert(Array.isArray(data.weaponLasers), name + ': weaponLasers must be an array');
   assert(Array.isArray(data.weaponMounts), name + ': weaponMounts must be an array');
@@ -66,6 +72,7 @@ for (const name of files) {
     ...data.weaponMounts,
     ...data.miningLasers,
     ...data.tractorBeams,
+    ...data.collectionPoints,
     ...data.maneuverThrusters,
   ]) {
     assert(

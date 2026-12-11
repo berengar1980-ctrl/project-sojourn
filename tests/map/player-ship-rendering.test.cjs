@@ -51,7 +51,7 @@ assert(
   'shared ship lighting must not reduce contrast or render resolution'
 );
 assert(
-  shipRenderer.includes('starMapShipWidth('),
+  shipRenderer.includes('starMapShipCanvasWidth('),
   'star-map ship must use the shared physical length scale'
 );
 assert(
