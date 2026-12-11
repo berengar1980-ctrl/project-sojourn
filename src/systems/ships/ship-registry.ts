@@ -31,21 +31,20 @@ function ensureUtilityHardpoints(definition: ShipDefinition): ShipDefinition {
     layer: 'below',
     x: Math.max(0, Math.min(points.sourceWidth, points.pivot.x - points.sourceWidth * 0.24)),
   };
+  const tractorBeams = points.tractorBeams?.length
+    ? points.tractorBeams
+    : [{ ...mount, id: 'utility-tractor' }];
+  const collectionPoints = points.collectionPoints?.length
+    ? points.collectionPoints
+    : tractorBeams.map((point, index) => ({ ...point, id: 'collection-' + (index + 1) }));
   return {
     ...definition,
     sprite: {
       ...definition.sprite,
       hardpoints: {
         ...points,
-        tractorBeams: points.tractorBeams?.length
-          ? points.tractorBeams
-          : [{ ...mount, id: 'utility-tractor' }],
-        collectionPoints:
-          points.collectionPoints ??
-          (points.tractorBeams?.length
-            ? points.tractorBeams
-            : [{ ...mount, id: 'utility-tractor' }]
-          ).map((point, index) => ({ ...point, id: 'collection-' + (index + 1) })),
+        tractorBeams,
+        collectionPoints,
         weaponMounts: points.weaponMounts ?? [],
         grapplingHooks: points.grapplingHooks?.length
           ? points.grapplingHooks.map((point) => ({ ...point, layer: 'below' as const }))

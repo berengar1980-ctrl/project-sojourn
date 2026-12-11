@@ -65,6 +65,15 @@ assert.equal(
   'the view model aspect ratio is used while the sprite is loading'
 );
 
+const paddedShip = {
+  ...ship,
+  hardpoints: { sourceWidth: 260, visibleWidthPx: 240 },
+};
+const paddedGeometry = projectFieldShipGeometry(camera, paddedShip, sprite, 1280, 720);
+assert.equal(paddedGeometry.width, camera.scale(65));
+assert.equal(paddedGeometry.height, camera.scale(65) / 2);
+assert(Math.abs((paddedGeometry.width * 240) / 260 - camera.scale(60)) < 1e-9);
+
 function captureDraw(draw) {
   const calls = [];
   const context = {

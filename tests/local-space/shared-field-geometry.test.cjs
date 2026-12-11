@@ -101,6 +101,7 @@ const hardpoints = {
   sourceWidth: 100,
   pivot: { x: 50, y: 50 },
   shield: { centerX: 60, centerY: 50, radiusX: 40, radiusY: 20 },
+  hull: { centerX: 48, centerY: 52, radiusX: 35, radiusY: 18 },
 };
 const ship = { nominalLengthMeters: 200, sprite: { hardpoints } };
 const geometry = shipShieldGeometry(ship);
@@ -108,6 +109,7 @@ assert.deepEqual(geometry, {
   centerOffset: { x: 20, y: 0 },
   radiusX: 80,
   radiusY: 40,
+  hull: { centerOffset: { x: -4, y: 4 }, radiusX: 70, radiusY: 36 },
 });
 assert.equal(shipShieldGeometry(ship), geometry);
 assert.deepEqual(createShieldWorldGeometry(hardpoints, 200), geometry);
@@ -118,8 +120,19 @@ assert.deepEqual(shieldWorldCenter({ x: 100, y: 100 }, Math.PI / 2, geometry), {
   y: 120,
 });
 const hull = combatHullRadii(200, geometry);
-assert.equal(hull.radiusX, 80 * 0.88);
-assert.equal(hull.radiusY, 40 * 0.88);
+assert.equal(hull.radiusX, 70);
+assert.equal(hull.radiusY, 36);
+const widerShield = createShieldWorldGeometry(
+  { ...hardpoints, shield: { ...hardpoints.shield, radiusX: 80, radiusY: 40 } },
+  200
+);
+assert.deepEqual(combatHullRadii(200, widerShield), hull);
+const fallbackHull = combatHullRadii(200);
+assert.deepEqual(
+  combatHullRadii(200, { radiusX: 10, radiusY: 10 }),
+  fallbackHull,
+  'legacy definitions without a calibrated hull must not inherit shield dimensions'
+);
 assert.equal(orientedHullRadius(1, 0, 0, hull.radiusX, hull.radiusY), hull.radiusX);
 assert.deepEqual(load('src/core/field-geometry.ts').contactAxis(0, 0), {
   distance: 0,

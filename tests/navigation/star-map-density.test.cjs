@@ -85,7 +85,7 @@ for (const [viewWidth, viewHeight] of [
 assert(
   scaleSource.includes('Math.pow(overview, 0.45)') &&
     scaleSource.includes('closeZoomMultiplier(relativeZoom)') &&
-    shipSource.includes('starMapShipWidth('),
+    shipSource.includes('starMapShipCanvasWidth('),
   'strategic ship scale must remain much smaller than planets at close zoom'
 );
 assert(
