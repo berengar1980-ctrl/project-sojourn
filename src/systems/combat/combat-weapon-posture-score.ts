@@ -1,5 +1,6 @@
 import { isSecurityDrone } from '../../core/security-drone';
-import type { MutableCombatant } from './strategic-combat-types';
+import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
+import { hasClearCombatShot } from './combat-line-of-sight';
 import type { ShipWeaponProfile } from '../../core/ship-types';
 import { clamp, wrapAngle } from './strategic-combat-geometry';
 import { weaponInArc } from './combat-weapon-geometry';
@@ -187,7 +188,8 @@ export function projectedPostureDamage(
   ship: MutableCombatant,
   enemy: MutableCombatant,
   group: WeaponPostureGroup,
-  horizon: number
+  horizon: number,
+  arena?: StrategicCombatArenaOptions
 ): number {
   if (ship.powerFault === 'weapons' || ship.powerFault === 'total') return 0;
   const heading = aimedHeading(ship, enemy, group);
@@ -201,6 +203,7 @@ export function projectedPostureDamage(
     if (!profile || !installed || !matches(installed, group)) return total;
     if (range > profile.rangeMeters || !weaponInArc(projected, enemy.position, index, profile))
       return total;
+    if (arena && !hasClearCombatShot(projected, enemy, index, arena)) return total;
     const ready = Math.max(turnSeconds, ship.cooldowns[index] ?? 0);
     if (ready > horizon) return total;
     const cycle = effectiveWeaponCycleSeconds(profile, ship.setup.cycleTimeMultiplier ?? 1);

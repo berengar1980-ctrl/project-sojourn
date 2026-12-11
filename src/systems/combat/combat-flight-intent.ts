@@ -9,18 +9,15 @@ import { weaponInArc } from './combat-weapon-geometry';
 import { hasClearCombatShot } from './combat-line-of-sight';
 import { mineBaitManeuver, pursuitManeuver } from './combat-tactical-maneuvers';
 import { ramFlankTarget } from './combat-ram-targeting';
-import { maneuverUtility, hostileArcDamage, type RegularOption } from './combat-maneuver-utility';
+import {
+  maneuverUtility,
+  hostileArcDamage,
+  preferredFlank,
+  type CombatFlightIntent,
+  type RegularOption,
+} from './combat-maneuver-utility';
+export type { CombatFlightIntent } from './combat-maneuver-utility';
 import { asteroidCoverHeading } from './combat-asteroid-cover';
-
-type TacticalKind = 'escape' | 'ram' | 'pursuit' | 'minefield';
-type FlightKind = TacticalKind | 'intercept' | 'pass' | 'extend' | 'cover';
-
-export interface CombatFlightIntent {
-  readonly direction: CombatPoint;
-  readonly speedFactor: number;
-  readonly kind: FlightKind;
-  readonly destination?: CombatPoint;
-}
 
 /** Do not turn back into the arena when the ship has reached its exit marker. */
 function escapeGateDirection(
@@ -321,7 +318,7 @@ function appendDefensiveOptions(
       baseline: 1.08,
       intent: {
         kind: 'intercept',
-        direction: normalize(-side.x + toward.x * 0.1, -side.y + toward.y * 0.1),
+        direction: preferredFlank(ship, enemy, side, toward, desiredRange, arena),
         speedFactor: 0.85,
       },
     });
@@ -354,7 +351,10 @@ function selectRegularManeuver(
   const passReady = options.some((option) => option.label === 'pass');
   const cooling = coolingUnderFire(ship, enemy, geometry.range);
   // An aligned front battery can start the established attack pass immediately.
-  if (passReady && ship.strategy?.focus === 'forward' && !cooling) {
+  const defensive =
+    ship.shieldHp <= (ship.shieldMaxHp ?? 0) * 0.4 &&
+    hostileArcDamage(enemy, ship, arena, 2) > Math.max(1, ship.hullHp + ship.shieldHp) * 0.18;
+  if (passReady && ship.strategy?.focus === 'forward' && !cooling && !defensive) {
     delete ship.regularManeuver;
     return beginAttackPass(ship, enemy, arena, geometry.range, geometry.side);
   }

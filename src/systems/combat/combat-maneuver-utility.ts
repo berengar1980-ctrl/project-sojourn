@@ -8,19 +8,27 @@ import { effectiveWeaponCycleSeconds } from './combat-weapon-fire-control';
 import { weaponInArc } from './combat-weapon-geometry';
 import { hasClearCombatShot } from './combat-line-of-sight';
 import { directionalHullDamage } from './strategic-combat-damage';
-import { clamp, normalize } from './strategic-combat-geometry';
+import { clamp, normalize, rotate } from './strategic-combat-geometry';
 
 export type RegularManeuverLabel = 'approach' | 'orbit' | 'pass' | 'extend' | 'flank' | 'cover';
 
+export interface CombatFlightIntent {
+  readonly kind:
+    'escape' | 'ram' | 'pursuit' | 'minefield' | 'intercept' | 'pass' | 'extend' | 'cover';
+  readonly direction: CombatPoint;
+  readonly speedFactor: number;
+  readonly destination?: CombatPoint;
+}
+
 export interface RegularOption {
   readonly label: RegularManeuverLabel;
-  readonly intent: {
-    readonly kind: 'escape' | 'ram' | 'pursuit' | 'minefield' | 'intercept' | 'pass' | 'extend' | 'cover';
-    readonly direction: CombatPoint;
-    readonly speedFactor: number;
-    readonly destination?: CombatPoint;
-  };
+  readonly intent: CombatFlightIntent;
   readonly baseline: number;
+}
+
+function armoredDamage(target: MutableCombatant, damage: number, position: CombatPoint): number {
+  const result = directionalHullDamage(target, damage, position);
+  return Number.isFinite(result) ? result : damage;
 }
 
 /** Threat from actual firing arcs, not from an instantly rotated enemy. */
@@ -44,10 +52,11 @@ export function hostileArcDamage(
     const damage =
       target.shieldHp > 0
         ? (gun.combatShieldDamage ?? gun.shieldDamage)
-        : directionalHullDamage(target, gun.combatHullDamage ?? gun.hullDamage, source.position);
+        : armoredDamage(target, gun.combatHullDamage ?? gun.hullDamage, source.position);
     const cycle = effectiveWeaponCycleSeconds(gun, source.setup.cycleTimeMultiplier ?? 1);
     const hit = clamp((source.setup.hitChance ?? 0.75) - (target.setup.dodgeChance ?? 0), 0.2, 0.98);
-    return total + Math.max(0, damage) * hit * (1 + Math.floor((seconds - ready) / cycle));
+    const multiplier = Math.max(0, source.setup.damageMultiplier ?? 1);
+    return total + Math.max(0, damage) * hit * multiplier * (1 + Math.floor((seconds - ready) / cycle));
   }, 0);
 }
 
@@ -74,17 +83,23 @@ function projectedActor(
   };
 }
 
-function tacticDamage(ship: MutableCombatant, enemy: MutableCombatant): number {
+function tacticDamage(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions
+): number {
   if (!ship.setup.weapons?.length) return 0;
   const primary: WeaponPostureGroup =
     ship.strategy?.focus === 'broadside'
       ? { focus: 'broadside', facing: ship.strategy.broadsideFacing ?? 'port' }
       : { focus: ship.strategy?.focus === 'forward' ? 'forward' : 'turret' };
-  const main = projectedPostureDamage(ship, enemy, primary, 2);
+  const main = projectedPostureDamage(ship, enemy, primary, 2, arena);
   const support =
-    primary.focus === 'turret' ? 0 : projectedPostureDamage(ship, enemy, { focus: 'turret' }, 2);
+    primary.focus === 'turret'
+      ? 0
+      : projectedPostureDamage(ship, enemy, { focus: 'turret' }, 2, arena);
   const damage = main + support;
-  return enemy.shieldHp > 0 ? damage : directionalHullDamage(enemy, damage, ship.position);
+  return enemy.shieldHp > 0 ? damage : armoredDamage(enemy, damage, ship.position);
 }
 
 function positionValue(
@@ -96,7 +111,7 @@ function positionValue(
   const range = Math.hypot(ship.position.x - enemy.position.x, ship.position.y - enemy.position.y);
   const error = Math.abs(range - desired) / Math.max(180, desired);
   const danger = range < Math.max(155, desired * 0.45) ? 2 : 0;
-  const own = tacticDamage(ship, enemy);
+  const own = tacticDamage(ship, enemy, arena);
   const hostile = hostileArcDamage(enemy, ship, arena, 2);
   const health = Math.max(1, (ship.hullHp ?? 100) + (ship.shieldHp ?? 0));
   const targetHealth = Math.max(1, (enemy.hullHp ?? 100) + (enemy.shieldHp ?? 0));
@@ -128,6 +143,50 @@ function forecast(
   return { future, target, value: positionValue(future, target, desired, arena) };
 }
 
+/** Choose the side that exposes fewer enemy guns and a weaker armor facing. */
+export function preferredFlank(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  side: CombatPoint,
+  toward: CombatPoint,
+  desired: number,
+  arena: StrategicCombatArenaOptions
+): CombatPoint {
+  const directions = [1, -1].map((sign) =>
+    normalize(side.x * sign + toward.x * 0.1, side.y * sign + toward.y * 0.1)
+  );
+  const score = (direction: CombatPoint) =>
+    forecast(
+      ship,
+      enemy,
+      { label: 'flank', baseline: 1, intent: { kind: 'intercept', direction, speedFactor: 0.85 } },
+      desired,
+      arena
+    ).value;
+  return score(directions[0]!) >= score(directions[1]!) ? directions[0]! : directions[1]!;
+}
+
+function followupOption(
+  option: RegularOption,
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  future: MutableCombatant,
+  target: MutableCombatant
+): RegularOption {
+  // Committed passes and cover positions are fixed in the world. The other
+  // tactical intents follow the changing bearing, not a stale flight vector.
+  if (option.label === 'pass' || option.label === 'cover') return option;
+  const before = Math.atan2(enemy.position.y - ship.position.y, enemy.position.x - ship.position.x);
+  const after = Math.atan2(
+    target.position.y - future.position.y,
+    target.position.x - future.position.x
+  );
+  return {
+    ...option,
+    intent: { ...option.intent, direction: rotate(option.intent.direction, after - before) },
+  };
+}
+
 /** Bounded receding-horizon choice. Only the first live intent is sent to navigation. */
 export function maneuverUtility(
   ship: MutableCombatant,
@@ -140,7 +199,8 @@ export function maneuverUtility(
   const first = forecast(ship, enemy, option, desired, arena);
   const next = Math.max(
     ...options.map((candidate) => {
-      const follow = forecast(first.future, first.target, candidate, desired, arena);
+      const adapted = followupOption(candidate, ship, enemy, first.future, first.target);
+      const follow = forecast(first.future, first.target, adapted, desired, arena);
       return follow.value + candidate.baseline * 0.2;
     })
   );
