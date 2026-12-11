@@ -77,4 +77,40 @@ assert.equal(observe([detonation, second]), undefined);
 const shield = duel(first.attacker, ship('b', 1400, 600, 100, 0), { combatLog: log });
 const destroyed = duel(second.attacker, ship('d', 3500, 1900, 0));
 assert.equal(observe([shield, destroyed]).kind, 'destruction');
-console.log('PASS cinematic camera restoration, manual tracking and weighted event priority');
+const criticalEvents = new CinematicEvents();
+const healthy = duel(first.attacker, { ...first.defender, hullMaxHp: 100 });
+criticalEvents.observe([healthy], collectShips([healthy]), escaped);
+const critical = duel(first.attacker, { ...healthy.defender, hullHp: 25 });
+assert.equal(criticalEvents.observe([critical], collectShips([critical]), escaped).kind, 'critical');
+assert.equal(criticalEvents.observe([critical], collectShips([critical]), escaped), undefined);
+
+const fleet = [...battles, duel(ship('e', 900, 2000), ship('f', 3300, 500))];
+const fleetDirector = new CinematicDirector();
+fleetDirector.start(camera, 0);
+for (let frame = 0; frame < 180; frame++)
+  fleetDirector.update(camera, fleet, escaped, 1600, 900, frame / 60, () => 400);
+for (const combat of fleet) {
+  for (const vessel of [combat.attacker, combat.defender]) {
+    const point = camera.project(vessel.position, 1600, 900, arena.width, arena.height);
+    assert(point.x > 0 && point.x < 1600);
+    assert(point.y > 77 && point.y < 823);
+  }
+}
+fleetDirector.stop(camera);
+assert.deepEqual(camera.pose(), original);
+
+const modes = ['balanced', 'action', 'documentary', 'epic'];
+for (const mode of modes) {
+  const shotDirector = new CinematicDirector();
+  shotDirector.configure({ interval: 3, rotation: false, shipId: null, mode, shake: false });
+  shotDirector.start(camera, 0);
+  for (let frame = 0; frame < 2400; frame++) {
+    shotDirector.update(camera, fleet, escaped, 1600, 900, frame / 60);
+    assert(Number.isFinite(camera.zoom) && camera.zoom >= 0.45 && camera.zoom <= 8);
+    assert(Number.isFinite(camera.offsetX) && Number.isFinite(camera.offsetY));
+    assert.equal(shotDirector.angle, 0);
+  }
+  shotDirector.stop(camera);
+  assert.deepEqual(camera.pose(), original);
+}
+console.log('PASS cinematic camera restoration, fleet framing, profiles and weighted events');
