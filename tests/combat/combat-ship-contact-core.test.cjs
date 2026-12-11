@@ -103,7 +103,9 @@ for (const active of [true, false]) {
 }
 
 const shieldFirst = ship(500, 500, 0, 130);
-const shieldSecond = ship(560, 500, Math.PI, -130);
+// The calibrated patrol hull pair spans 60.72m; the test shields span 64m.
+// A 62m gap touches the shields but leaves the hulls separate.
+const shieldSecond = ship(562, 500, Math.PI, -130);
 shieldFirst.shieldHp = 0.1;
 shieldSecond.shieldHp = 0.1;
 const beforeBreak = shipContact(shieldFirst, shieldSecond);
