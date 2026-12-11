@@ -59,7 +59,8 @@ function obstacleAvoidance(
     const dx = combatant.position.x - obstacle.position.x;
     const dy = combatant.position.y - obstacle.position.y;
     const range = Math.hypot(dx, dy);
-    const safe = obstacle.radius + 150;
+    const shield = combatant.setup.shieldGeometry;
+    const safe = obstacle.radius + Math.max(shield?.radiusX ?? 30, shield?.radiusY ?? 30) + 10;
     if (range >= safe) continue;
     const direction = normalize(dx, dy);
     const strength = clamp((safe - range) / safe, 0, 1);
@@ -184,8 +185,6 @@ export function steerCombatRoute(
     detour: false,
   });
   const destination =
-    !obstacle && (deliberateRam || (!mineAvoidance && !cover && !boundary))
-      ? posture.destination
-      : undefined;
+    deliberateRam || (!mineAvoidance && !cover && !boundary) ? posture.destination : undefined;
   return { direction, targetSpeedFactor, ...safety, ...(destination ? { destination } : {}) };
 }
