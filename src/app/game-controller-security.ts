@@ -3,11 +3,6 @@ import { narrowsSector } from '../data/maps/narrows-sector';
 import { fieldBattleMotion } from './game-controller-field-combat-pose';
 import { localArmedTraffic } from '../systems/npcs/npc-combat-ai';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
-import {
-  detectedSecurityPirate,
-  interceptSecurityPirate,
-  securityPirateApproach,
-} from './game-controller-drone-pirate-response';
 import type { DroneContact } from '../systems/operations/asteroid-security-drone';
 import type { FieldRouteObstacle } from '../systems/navigation/field-ship-routing';
 import { fieldTrafficProvider } from '../systems/navigation/field-traffic-obstacles';
@@ -217,7 +212,7 @@ function reportVisibleDroneContacts(
   }
 }
 
-function moveSecurityDroneAndIntercept(
+function moveSecurityDrone(
   context: ControllerRuntimeContext,
   runtime: AsteroidFieldRuntime,
   seconds: number,
@@ -229,17 +224,15 @@ function moveSecurityDroneAndIntercept(
   const npc = context.economy.sectorNpcs.npcs.find((entry) => entry.id === droneId);
   if (npc?.combatMovement?.mode === 'engaged') return;
   runtime.drone.syncAvailability(npc);
-  const pirate = detectedSecurityPirate(context, runtime);
   const drone = runtime.drone;
   drone.tick(
     seconds,
     runtime.instance.asteroids,
     contacts,
     nearbyShips,
-    pirate ? securityPirateApproach(drone.position, pirate.position) : undefined,
+    undefined,
     fieldShipContactResolver(runtime.instance, droneId)
   );
-  if (pirate) interceptSecurityPirate(context, runtime, pirate);
 }
 
 export function tickFieldSecurity(
@@ -283,7 +276,7 @@ export function tickFieldSecurity(
     runtime,
     active?.instance.ship.position ?? null
   );
-  moveSecurityDroneAndIntercept(context, runtime, seconds, contacts, nearbyShips);
+  moveSecurityDrone(context, runtime, seconds, contacts, nearbyShips);
   reportVisibleDroneContacts(context, runtime, contacts);
 }
 

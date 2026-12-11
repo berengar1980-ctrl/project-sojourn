@@ -9,7 +9,6 @@ import {
 import { isSecurityDrone } from '../../core/security-drone';
 import { resolveShipFieldBodyContacts } from '../local-space/field-debris-contact';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
-import { droneSeesTarget, securityPirateApproach } from '../operations/asteroid-security-drone';
 import { FIELD_EXIT_RADIUS, seededLocalGate } from '../../core/local-space-exit';
 import { fieldGateAvailable } from './npc-local-field-arrivals';
 import type { SectorNpcState } from '../../core/npc-types';
@@ -22,7 +21,7 @@ import {
   type LocalShieldShipBody,
   type ShipShieldCollision,
 } from '../local-space/ship-shield-collision';
-import { fieldInterceptRange, pirateIsAggressor } from './npc-combat-ai';
+import { fieldInterceptRange } from './npc-combat-ai';
 import { edgePoint, hashId } from './npc-mining-targets';
 import {
   moveFieldShip,
@@ -341,37 +340,31 @@ export class LocalPirateTraffic {
   ): void {
     const drone = isSecurityDrone(ship.npcId);
     const operator = npcs.find((npc) => npc.id === ship.npcId);
-    const hostiles = this.snapshot(
+    // Security drones never initiate a pirate interception. The fleet conflict
+    // coordinator enrolls witnesses after an actual attack.
+    if (drone) {
+      flyArmedFieldPatrol(ship, operator, rocks, dt, this.width, this.height, traffic);
+      return;
+    }
+    const distance = (p: WorldPoint) => Math.hypot(p.x - ship.position.x, p.y - ship.position.y);
+    const target = this.snapshot(
       npcs.filter(
         (npc) =>
           npc.pirate &&
-          (!drone || pirateIsAggressor(npc)) &&
           npc.hullHp > 0 &&
           (npc.combatRecoverySeconds ?? 0) <= 0 &&
-          (!npc.combatMovement || (drone && npc.combatMovement.mode === 'engaged'))
+          !npc.combatMovement
       )
-    );
-    const distance = (p: WorldPoint) => Math.hypot(p.x - ship.position.x, p.y - ship.position.y);
-    const visible = hostiles
-      .filter((contact) =>
-        drone
-          ? droneSeesTarget(ship.position, contact.position, rocks)
-          : distance(contact.position) < 650
-      )
-      .sort((a, b) => distance(a.position) - distance(b.position));
-    const target =
-      visible.find((contact) => !npcs.find((npc) => npc.id === contact.npcId)?.combatMovement) ??
-      visible[0];
+    )
+      .filter((contact) => distance(contact.position) < 650)
+      .sort((a, b) => distance(a.position) - distance(b.position))[0];
     if (target && distance(target.position) <= fieldInterceptRange(ship.npcId, false)) {
-      // The fleet coordinator will join the existing fight from this live pose.
-      if (npcs.find((npc) => npc.id === target.npcId)?.combatMovement?.mode === 'engaged') return;
       if (intercept(ship.npcId, target.npcId, ship.position)) {
         ship.awaitingCombat = true;
         return;
       }
     }
-    const pursuit =
-      target && drone ? securityPirateApproach(ship.position, target.position) : target?.position;
+    const pursuit = target?.position;
     const blockers = [
       ...solidFieldRockObstacles(rocks),
       ...traffic.filter((other) => other.id !== target?.npcId),
