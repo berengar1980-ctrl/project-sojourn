@@ -69,6 +69,7 @@ export function shipThrusterDemand(ship: Partial<ManeuveringShipControls>) {
       lateralThrust: ship.lateralThrust ?? 0,
       longitudinalThrust,
       ...(ship.cruiseThrust ? { cruiseThrust: true } : {}),
+      ...(ship.lateralCruiseThrust ? { lateralCruiseThrust: ship.lateralCruiseThrust } : {}),
       ...(ship.rcsOnly ? { rcsOnly: true } : {}),
     },
   };

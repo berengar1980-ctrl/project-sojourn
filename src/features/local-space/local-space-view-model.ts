@@ -298,6 +298,9 @@ function localShipView(
     lateralThrust: snapshot.instance.ship.lateralThrust,
     longitudinalThrust: snapshot.instance.ship.longitudinalThrust,
     ...(snapshot.instance.ship.cruiseThrust ? { cruiseThrust: true } : {}),
+    ...(snapshot.instance.ship.lateralCruiseThrust
+      ? { lateralCruiseThrust: snapshot.instance.ship.lateralCruiseThrust }
+      : {}),
     ...(snapshot.instance.ship.rcsOnly ? { rcsOnly: true } : {}),
     speed: combat?.attacker.speed ?? snapshot.instance.ship.speed,
     hullScars: combat?.attacker.hullScars ?? hull.scars ?? [],

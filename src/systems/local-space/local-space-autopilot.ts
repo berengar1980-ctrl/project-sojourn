@@ -60,6 +60,7 @@ export function resetAutopilotMotion(ship: LocalShipState): void {
   ship.longitudinalThrust = 0;
   delete ship.rcsOnly;
   delete ship.cruiseThrust;
+  delete ship.lateralCruiseThrust;
 }
 
 function canReverseToFinalWaypoint(
@@ -389,6 +390,8 @@ function commitFlightPose(ship: LocalShipState, trial: LocalShipState): void {
   commitFlightRotation(ship, trial);
   if (trial.cruiseThrust) ship.cruiseThrust = true;
   else delete ship.cruiseThrust;
+  if (trial.lateralCruiseThrust) ship.lateralCruiseThrust = trial.lateralCruiseThrust;
+  else delete ship.lateralCruiseThrust;
   Object.assign(ship, {
     lateralThrust: trial.lateralThrust,
     longitudinalThrust: trial.longitudinalThrust,

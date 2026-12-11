@@ -212,6 +212,7 @@ function localPirateContacts(context: ControllerRuntimeContext, locationId: stri
             lateralThrust: contact.lateralThrust ?? 0,
             longitudinalThrust: contact.longitudinalThrust ?? 0,
             cruiseThrust: contact.cruiseThrust === true,
+            lateralCruiseThrust: contact.lateralCruiseThrust ?? 0,
             phase: 'approaching' as const,
             targetAsteroidId: null,
             laserActive: false,

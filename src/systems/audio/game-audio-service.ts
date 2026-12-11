@@ -303,6 +303,7 @@ export function createGameAudioService(): GameAudioService {
         lateralThrust: state.lateralThrust ?? 0,
         longitudinalThrust: state.longitudinalThrust ?? 0,
         ...(state.cruiseThrust ? { cruiseThrust: true } : {}),
+        ...(state.lateralCruiseThrust ? { lateralCruiseThrust: state.lateralCruiseThrust } : {}),
         ...(state.rcsOnly ? { rcsOnly: true } : {}),
       };
       const demand = presentation.update(hardpoints, raw, timeSeconds);
