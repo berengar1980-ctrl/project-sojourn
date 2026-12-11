@@ -7,9 +7,9 @@ import { addHullScar } from './combat-hull-scars';
 import { directionalHullDamage } from './strategic-combat-damage';
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
 import { shipContactMassProperties } from '../../core/ship-contact-mass';
-import { getShipDefinition } from '../ships';
+import { resolveCombatContactProfile } from './combat-ship-contact-geometry';
 import type { AsteroidImpactClaim } from './field-contact-authority';
-import { shipPhysicalContactGeometry, shipShieldGeometry } from '../../core/ship-contact-geometry';
+import { shipPhysicalContactGeometry } from '../../core/ship-contact-geometry';
 
 /** Geometry-only solid blockers have no mobile body. Use the same contact
  * solver with an immovable mass, not a second obstacle response. Ship IDs
@@ -49,17 +49,7 @@ export function resolveCombatAsteroidContacts(
 ): void {
   if (!arena.asteroids?.length && !arena.obstacles?.length) return;
   const geometry = ship.setup.shieldGeometry;
-  const definition = getShipDefinition(ship.setup.shipId);
-  const registered = definition ? shipShieldGeometry(definition) : undefined;
-  const shield = geometry ?? registered;
-  const length = ship.setup.nominalLengthMeters ?? definition?.nominalLengthMeters ?? 60;
-  const fallbackShield = shield ?? {
-    centerOffset: { x: 0, y: 0 },
-    radiusX: 30,
-    radiusY: 20,
-  };
-  const hull = shield?.hull ?? registered?.hull;
-  const contactShield = hull ? { ...fallbackShield, hull } : fallbackShield;
+  const { length, geometry: contactShield } = resolveCombatContactProfile(ship);
   const native = nativeCombatAsteroids(arena);
   const hits = resolveShieldCollisions(
     ship,

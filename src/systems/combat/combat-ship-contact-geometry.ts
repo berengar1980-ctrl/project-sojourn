@@ -60,11 +60,17 @@ function contactGeometry(
   return hull ? { ...shield, hull } : shield;
 }
 
-function contactEnvelope(ship: ContactShip, tacticalHull: boolean): OrientedContactEnvelope {
-  const shieldActive = !tacticalHull && activeShield(ship);
+/** Resolve the same calibrated hull for ship pairs, rocks and collision mass. */
+export function resolveCombatContactProfile(ship: ContactShip, tacticalHull = false) {
   const registered = ship.setup?.shipId ? getShipDefinition(ship.setup.shipId) : null;
   const length = contactLength(ship, tacticalHull ? null : registered);
   const geometry = contactGeometry(ship, length, registered, tacticalHull);
+  return { length, geometry };
+}
+
+function contactEnvelope(ship: ContactShip, tacticalHull: boolean): OrientedContactEnvelope {
+  const shieldActive = !tacticalHull && activeShield(ship);
+  const { length, geometry } = resolveCombatContactProfile(ship, tacticalHull);
   const heading = ship.headingRadians ?? 0;
   return shipContactEnvelope(ship.position, heading, length, geometry, shieldActive);
 }
