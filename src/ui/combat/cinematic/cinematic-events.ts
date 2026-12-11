@@ -6,7 +6,7 @@ import type {
 export type CinematicShip = StrategicCombatSnapshot['attacker'];
 
 export interface CinematicEvent {
-  readonly kind: 'destruction' | 'ram' | 'mine' | 'shield' | 'missile';
+  readonly kind: 'destruction' | 'ram' | 'mine' | 'shield' | 'missile' | 'critical';
   readonly priority: number;
   readonly position: CombatPoint;
   readonly shipId?: string;
@@ -56,6 +56,13 @@ export class CinematicEvents {
       return [{ ...focus, kind: 'ram', priority: 90 }];
     if (old.shieldHp > 0 && ship.shieldHp <= 0) {
       return [{ ...focus, kind: 'shield', priority: 70 }];
+    }
+    if (
+      ship.hullMaxHp > 0 &&
+      old.hullHp / ship.hullMaxHp > 0.3 &&
+      ship.hullHp / ship.hullMaxHp <= 0.3
+    ) {
+      return [{ ...focus, kind: 'critical', priority: 65 }];
     }
     return [];
   }
