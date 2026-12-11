@@ -122,7 +122,9 @@ function stationaryTrafficWait(
     y: ship.position.y + ((target.y - ship.position.y) / gap) * travel,
   };
   const moving = obstacles.filter(
-    (obstacle) => Math.hypot(obstacle.velocity?.x ?? 0, obstacle.velocity?.y ?? 0) > 1
+    (obstacle) =>
+      Math.hypot(obstacle.velocity?.x ?? 0, obstacle.velocity?.y ?? 0) > 1 &&
+      (obstacle.intent || distance(ship.position, obstacle.position) >= obstacle.radius + clearance)
   );
   if (trafficStepClear(ship.position, next, dt, moving, clearance, ship)) return false;
   brakeShip(ship, dt, performance, bounds);
