@@ -52,6 +52,10 @@ assert(editor.includes('fieldLayer'), 'editor must expose above/below effect lay
 assert(editor.includes('width:7,layer:"below"'), 'new hardpoints must default to below');
 assert(editor.includes('pointermove'), 'editor must support drag calibration on the ship sprite');
 assert(editor.includes('data-mode="shield"'), 'editor must expose a dedicated shield mode');
+assert(editor.includes('data-mode="hull"'), 'editor must expose independent hull calibration');
+assert(editor.includes('data-mode="pivot"'), 'editor must expose pivot calibration');
+assert(editor.includes('data-type="collectionPoints"'), 'editor must expose collection points');
+assert(editor.includes('state.dragKind==="pivot"'), 'pivot must be draggable');
 assert(editor.includes('shieldCenterX'), 'shield editor must expose the shield center');
 assert(
   editor.includes('shieldRadiusX') && editor.includes('shieldRadiusY'),

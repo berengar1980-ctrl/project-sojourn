@@ -11,7 +11,7 @@ const renderer = source('src/ui/salvage/salvage-space-renderer.ts');
 const tow = source('src/ui/salvage/distress-tow-renderer.ts');
 
 assert(
-  scan.includes('ship.nominalLengthMeters * pixelsPerMeter'),
+  scan.includes('shipAssetCanvasLengthMeters(') && scan.includes('ship.nominalLengthMeters'),
   'distress ship must use its nominal ship length instead of wreck radius'
 );
 assert(

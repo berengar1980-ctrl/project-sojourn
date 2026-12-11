@@ -168,5 +168,13 @@
     "radiusY": 192,
     "maxHp": 100,
     "modifier": 1
-  }
+  },
+  "visibleWidthPx": 480,
+  "hull": {
+    "centerX": 259,
+    "centerY": 169,
+    "radiusX": 242,
+    "radiusY": 168.96
+  },
+  "collectionPoints": []
 }

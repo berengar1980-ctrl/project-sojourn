@@ -407,13 +407,13 @@ assert(
 assert(
   miningChunks.includes('tractorHardpointId') &&
     miningChunks.includes('tractorHardpointWorldPosition') &&
-    miningChunks.includes('tractor.x - hardpoints.pivot.x') &&
-    miningChunks.includes('tractor.y - hardpoints.pivot.y'),
-  'mining tractor chunks must target their assigned tractor hardpoint instead of ship center'
+    miningChunks.includes('hardpoints.collectionPoints') &&
+    miningChunks.includes('shipAssetWorldPoint(hardpoints, tractor, nominalLengthMeters, ship)'),
+  'mining chunks must target their assigned collection point through the shared world projection'
 );
 assert(
   miningChunks.includes('distance(chunk.position, tractorTarget) < 24'),
-  'mined chunks must be collected at the tractor emitter position'
+  'mined chunks must be collected at the assigned intake position'
 );
 assert(
   miningResourceRuntime.includes('this.hardpoints') &&

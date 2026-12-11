@@ -202,7 +202,7 @@ assert(
 assert(
   renderer.includes('projectFieldShipGeometry(this.camera, this.model.ship') &&
     salvageRenderer.includes('projectFieldShipGeometry(this.camera, this.model.ship') &&
-    shipSprite.includes('camera.scale(ship.nominalLengthMeters)'),
+    shipSprite.includes('shipAssetCanvasLengthMeters(ship.hardpoints, ship.nominalLengthMeters)'),
   'local and salvage player ship visuals must share camera world scale geometry'
 );
 assert(projector.includes('projectHardpoint'), 'shared projector must expose hardpoint projection');

@@ -1,5 +1,25 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Schiffsgeometrie und Hardpoint-Kalibrierung (PR #470)
+
+**Keine neue Save-Version oder zusätzliche Zustandsautorität:** Sichtbare
+Asset-Breite, Pivot, Rumpfellipse, Schildellipse und Sammelpunkte sind
+statische Schiffsdefinitionen. Kollisionsmasse und Weltkoordinaten werden
+daraus abgeleitet und nicht als zusätzliche Career-Daten gespeichert.
+Schiffs-, Ausrüstungs- und Ressourcen-IDs sowie Fracht und HP bleiben
+unverändert. Der Combat-Checkpoint speichert den laufenden Actor-Zustand
+ohne Setup; beim Restore werden Waffenpositionen und Kontaktgeometrie
+aus den aktuellen Definitionen rekonstruiert. Bestehende Posen werden
+nicht absichtlich versetzt, können aber bei der nächsten Kontaktauflösung
+wegen der korrigierten physischen Größe auseinander bewegt werden.
+Ein älterer Erzbrocken mit einer Traktor-Hardpoint-ID kann weiterhin
+seinen bisherigen Zielpunkt auflösen; neue Brocken referenzieren
+Sammelpunkte. Die vorhandenen Mengen- und Ressourcenautoritäten bleiben
+unverändert. Die Sternkarten- und Debug-Skalierung ist reine Darstellung.
+Regressionstests prüfen die Unabhängigkeit von Schild und Rumpf,
+die gemeinsame metrische Projektion, die Kompatibilität alter Ziel-IDs
+und die sichtbaren PNG-Breiten.
+
 ## Kontinuierliche Triebwerks- und RCS-Effekte (PR #465)
 
 **Keine Speicheränderung:** Die gemeinsame Schubglättung für Rendering und

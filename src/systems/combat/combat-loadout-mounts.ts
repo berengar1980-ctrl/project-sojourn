@@ -1,3 +1,4 @@
+import { shipAssetLocalPoint } from '../../core/ship-asset-scale';
 import type { ShipMineDefinition } from '../../core/combat-types';
 import type { ShipDefinition } from '../../core/ship-types';
 import { fitsWeaponHardpoint, getShipComponent } from '../ships';
@@ -28,15 +29,13 @@ export function combatWeaponMounts(
   equipped: readonly { readonly slotIndex: number }[]
 ) {
   const points = ship.sprite.hardpoints;
-  const scale = ship.nominalLengthMeters / points.sourceWidth;
   return equipped.flatMap((entry, slotIndex) => {
     const mount = points.weaponMounts?.find((point) => point.slotIndex === entry.slotIndex);
     return mount
       ? [
           {
             slotIndex,
-            x: (mount.x - points.pivot.x) * scale,
-            y: (mount.y - points.pivot.y) * scale,
+            ...shipAssetLocalPoint(points, mount, ship.nominalLengthMeters),
             facing: mount.facing,
             ...(mount.arcDegrees !== undefined ? { arcDegrees: mount.arcDegrees } : {}),
             ...(mount.allowedMounts ? { allowedMounts: mount.allowedMounts } : {}),

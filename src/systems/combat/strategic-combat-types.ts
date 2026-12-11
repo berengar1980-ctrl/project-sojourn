@@ -84,6 +84,11 @@ export interface CombatGrapple {
   readonly tractorAssisted: boolean;
 }
 export interface CombatShieldGeometry {
+  readonly hull?: {
+    readonly centerOffset: CombatPoint;
+    readonly radiusX: number;
+    readonly radiusY: number;
+  };
   readonly centerOffset: CombatPoint;
   readonly radiusX: number;
   readonly radiusY: number;

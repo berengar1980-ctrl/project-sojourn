@@ -1,24 +1,19 @@
+import { shipAssetLocalPoint } from '../../core/ship-asset-scale';
+import { rotatePoint } from '../../core/field-geometry';
 import type { LocalAsteroid, LocalShipState, MiningImpact } from '../../core/local-space-types';
 import type { ShipHardpoints } from '../../core/ship-types';
 import type { WorldPoint } from '../../core/world-types';
 
-function rotate(point: WorldPoint, angle: number): WorldPoint {
-  return {
-    x: point.x * Math.cos(angle) - point.y * Math.sin(angle),
-    y: point.x * Math.sin(angle) + point.y * Math.cos(angle),
-  };
-}
-
 function averageEmitterOffset(hardpoints: ShipHardpoints, nominalLengthMeters: number): WorldPoint {
   if (hardpoints.miningLasers.length === 0) return { x: 0, y: 0 };
 
-  const scale = nominalLengthMeters / hardpoints.sourceWidth;
   let x = 0;
   let y = 0;
 
   for (const hardpoint of hardpoints.miningLasers) {
-    x += (hardpoint.x - hardpoints.pivot.x) * scale;
-    y += (hardpoint.y - hardpoints.pivot.y) * scale;
+    const offset = shipAssetLocalPoint(hardpoints, hardpoint, nominalLengthMeters);
+    x += offset.x;
+    y += offset.y;
   }
 
   return {
@@ -33,7 +28,7 @@ export function calculateMiningImpact(
   hardpoints: ShipHardpoints,
   nominalLengthMeters: number
 ): MiningImpact {
-  const emitterOffset = rotate(
+  const emitterOffset = rotatePoint(
     averageEmitterOffset(hardpoints, nominalLengthMeters),
     ship.headingRadians
   );

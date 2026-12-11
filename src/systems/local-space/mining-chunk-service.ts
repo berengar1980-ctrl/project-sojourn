@@ -1,3 +1,4 @@
+import { shipAssetWorldPoint } from '../../core/ship-asset-scale';
 import type {
   LocalAsteroid,
   LocalShipState,
@@ -47,31 +48,17 @@ function heading(from: WorldPoint, to: WorldPoint): number {
   return Math.atan2(to.y - from.y, to.x - from.x);
 }
 
-function rotate(point: WorldPoint, angle: number): WorldPoint {
-  return {
-    x: point.x * Math.cos(angle) - point.y * Math.sin(angle),
-    y: point.x * Math.sin(angle) + point.y * Math.cos(angle),
-  };
-}
-
 export function tractorHardpointWorldPosition(
   ship: LocalShipState,
   hardpoints: ShipHardpoints,
   nominalLengthMeters: number,
   hardpointId: string | null
 ): WorldPoint {
-  const tractor = (hardpoints.tractorBeams ?? []).find((entry) => entry.id === hardpointId);
+  const tractor =
+    hardpoints.collectionPoints?.find((entry) => entry.id === hardpointId) ??
+    hardpoints.tractorBeams?.find((entry) => entry.id === hardpointId);
   if (!tractor) return { ...ship.position };
-  const scale = nominalLengthMeters / hardpoints.sourceWidth;
-  const local = {
-    x: (tractor.x - hardpoints.pivot.x) * scale,
-    y: (tractor.y - hardpoints.pivot.y) * scale,
-  };
-  const offset = rotate(local, ship.headingRadians);
-  return {
-    x: ship.position.x + offset.x,
-    y: ship.position.y + offset.y,
-  };
+  return shipAssetWorldPoint(hardpoints, tractor, nominalLengthMeters, ship);
 }
 
 export function createMiningChunk(
@@ -114,6 +101,8 @@ export function createMiningChunk(
     y: impact.normal.y + tangent.y * spread,
   };
   const directionLength = Math.max(0.001, Math.hypot(direction.x, direction.y));
+  const collectionPoints = hardpoints.collectionPoints ?? hardpoints.tractorBeams ?? [];
+  const collectionIndex = chunkCounter % Math.max(1, collectionPoints.length);
 
   return {
     id: 'chunk-' + seed + '-' + chunkCounter,
@@ -130,10 +119,7 @@ export function createMiningChunk(
     amount,
     ageSeconds: 0,
     tractorActive: false,
-    tractorHardpointId:
-      (hardpoints.tractorBeams ?? [])[
-        chunkCounter % Math.max(1, hardpoints.tractorBeams?.length ?? 0)
-      ]?.id ?? null,
+    tractorHardpointId: collectionPoints[collectionIndex]?.id ?? null,
   };
 }
 
