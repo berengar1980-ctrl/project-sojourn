@@ -198,7 +198,9 @@ export function performCombatThrust(
       adaptiveSearch: true,
       speedFactor: targetSpeedFactor,
       continuousFlight: targetSpeedFactor > 0 && combatant.tactic !== 'flee',
-      ...(combatant.tactic === 'flee' || deliberateRam ? { preferForwardTravel: true } : {}),
+      ...(combatant.tactic === 'flee' || combatant.ramApproach?.phase === 'impact'
+        ? { preferForwardTravel: true }
+        : {}),
       ...(strafeDirection
         ? { preferredHeading: Math.atan2(headingDirection.y, headingDirection.x) }
         : {}),

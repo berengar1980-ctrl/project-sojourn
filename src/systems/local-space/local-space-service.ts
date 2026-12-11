@@ -192,7 +192,8 @@ class LocalSpaceRuntime implements LocalSpaceService {
     return this.getSnapshot();
   }
   startMining(route: readonly WorldPoint[]): LocalSpaceSnapshot {
-    if (!(this.options.mining?.enabled ?? true) || this.miningEvents.pending) return this.getSnapshot();
+    const miningEnabled = this.options.mining?.enabled ?? true;
+    if (!miningEnabled || this.miningEvents.pending) return this.getSnapshot();
     const asteroid = selectedAsteroid(this.instance, this.selectedAsteroidId);
     const selection = this.miningResources.selectionFor(asteroid?.id ?? null);
     if (!asteroid || !hasMineableDeposits(asteroid, selection)) return this.getSnapshot();

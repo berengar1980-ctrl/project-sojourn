@@ -7,6 +7,7 @@ const RAM_IMPACT_RETRY_SECONDS = 8;
 const RAM_RETRY_COOLDOWN_SECONDS = 3;
 const RAM_RETRY_DISTANCE = 160;
 const RAM_RESTAGE_DISTANCE = 320;
+const RAM_SINGLE_ATTACK_RESTAGE_DISTANCE = 240;
 const RAM_CLOSE_RETRY_SECONDS = 2;
 
 /**
@@ -152,6 +153,8 @@ export function ramFlankTarget(
   advanceRamApproach(ship, enemy, range, sideX, sideY, deltaSeconds);
   const approach = ship.ramApproach!;
 
+  const bilateral = enemy.ramApproach !== undefined;
+  const restageDistance = bilateral ? RAM_RESTAGE_DISTANCE : RAM_SINGLE_ATTACK_RESTAGE_DISTANCE;
   const predicted = ramPredictedPosition(enemy, ramInterceptSeconds(ship, enemy));
   if (approach.intercept) {
     if (range < 470 && approach.phase !== 'impact') {
@@ -170,8 +173,8 @@ export function ramFlankTarget(
         ? { x: relativeX / length, y: relativeY / length }
         : { x: -Math.cos(ship.headingRadians), y: -Math.sin(ship.headingRadians) };
     return {
-      x: ship.position.x + direction.x * RAM_RESTAGE_DISTANCE,
-      y: ship.position.y + direction.y * RAM_RESTAGE_DISTANCE,
+      x: ship.position.x + direction.x * restageDistance,
+      y: ship.position.y + direction.y * restageDistance,
     };
   }
   const side = approach.side;

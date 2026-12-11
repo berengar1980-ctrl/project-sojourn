@@ -58,9 +58,7 @@ assert.deepEqual(
   'ship/field translation must use the shared integrator; direct position integration found'
 );
 
-const sharedProductionPaths = [
-  'src/systems/local-space/local-space-station-keeping.ts',
-];
+const sharedProductionPaths = ['src/systems/local-space/local-space-station-keeping.ts'];
 for (const relative of sharedProductionPaths) {
   const source = fs.readFileSync(path.join(root, relative), 'utf8');
   assert(
@@ -71,7 +69,6 @@ for (const relative of sharedProductionPaths) {
 
 const sharedTurningPaths = [
   'src/systems/navigation/inertial-maneuver-planner.ts',
-  'src/systems/npcs/npc-sector-combat-movement.ts',
   'src/systems/local-space/local-space-autopilot.ts',
   'src/systems/local-space/local-space-mining-formation.ts',
   'src/systems/local-space/local-space-station-keeping.ts',

@@ -373,10 +373,15 @@ function forecast(
   const stoppingDistance =
     speed ** 2 / Math.max(1, 2 * input.performance.accelerationMetersPerSecond2);
   const overshoot = input.continuousFlight ? 0 : Math.max(0, stoppingDistance - remaining);
+  const commandedSpeed = input.performance.combatSpeed * (input.speedFactor ?? 1);
+  const excessSpeed = input.continuousFlight
+    ? Math.max(0, speed - commandedSpeed * (input.performance.maneuver?.boostActive ? 1.65 : 1))
+    : 0;
   const score =
     range(input.ship.position, input.target) -
     remaining -
     overshoot * 2 -
+    excessSpeed * horizon * 2 -
     effort * 0.5 -
     forwardTravelPenalty(input, trial) -
     (input.preferredHeading === undefined
