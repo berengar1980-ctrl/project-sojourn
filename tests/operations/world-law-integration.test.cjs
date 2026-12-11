@@ -51,6 +51,7 @@ function createScenario(exercise = false) {
   }
   const logs = [];
   const context = {
+    navigation: { getSnapshot: () => ({ destinationId: null, currentLocationId: null }) },
     economy,
     state: { activeShip: getShipDefinition(miner.shipId), mode: 'star-map', localSpace: null },
     world: { world: () => narrowsSector },

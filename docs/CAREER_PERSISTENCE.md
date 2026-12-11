@@ -2753,3 +2753,9 @@ was advanced deliberately. Previous c7eacd0 digests: front/broadside
 `d6dde1c3b681df51cf18d0ef319c571f5aeddee54b65847daeb419b172538eb0`, both front
 `b56007db645d6ab615e999422898965dc1f5552487cc77ab099a7b6751371c0e`.
 This does not certify ram, minefield or other failed combat regressions.
+
+The 90/180/360-day integrated audit (run 48641999243, commit 7c2909d)
+passed resource conservation, mining and salvage production, depot transfers
+and wreck lifecycle. It does not certify subsequent combat or save changes.
+A blocked traffic escape now uses the shared brake rather than falling back
+to the original blocked destination. Scheduler tests cover both LOD cadences.

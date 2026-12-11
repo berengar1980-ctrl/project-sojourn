@@ -137,6 +137,12 @@ export function moveFieldShip(
   const runtime = fieldCommandClock(ship);
   const old = ship.routeState?.target;
   if (!old || routeGoalMoved(old, target)) runtime.reset();
+  if (escape === null) {
+    brakeShip(ship, dt, performance, bounds);
+    runtime.reset();
+    noteTrafficProgress(ship, dt, true);
+    return false;
+  }
   const destination = escape ?? target;
   const before = { ...ship.position };
   const points = measurePerformance('sim.field.inertial-advance', () =>
