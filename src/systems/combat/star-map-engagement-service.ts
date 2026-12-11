@@ -189,8 +189,7 @@ function npcAttackTarget(
       .sort(
         (first, second) =>
           second.score / Math.max(100, second.range) - first.score / Math.max(100, first.range)
-      )[0]
-      ?.candidate ?? null
+      )[0]?.candidate ?? null
   );
 }
 

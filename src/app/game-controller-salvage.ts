@@ -13,7 +13,10 @@ import { measurePerformance } from '../core/performance-diagnostics';
 import { attackSceneNpc } from './game-controller-salvage-scene-attack';
 import { stationedDroneContact } from './game-controller-field-drone-contact';
 import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
-import { advanceSalvagePirateResponse, salvagePlayerThreat } from './game-controller-salvage-pirates';
+import {
+  advanceSalvagePirateResponse,
+  salvagePlayerThreat,
+} from './game-controller-salvage-pirates';
 import { completeSalvageSectorEvent } from './game-controller-salvage-event-progress';
 import { createSalvageSecurityDrone } from './game-controller-salvage-drone';
 import { recoveryCollectors } from './game-controller-salvage-recovery';

@@ -96,7 +96,11 @@ const { remainingTradeRouteDistance } = loadStandaloneTypeScriptModule(
   'src/systems/npcs/npc-sector-routing.ts'
 );
 const route = {
-  routePoints: [{ x: 0, y: 0 }, { x: 1000, y: 0 }, { x: 1000, y: 1000 }],
+  routePoints: [
+    { x: 0, y: 0 },
+    { x: 1000, y: 0 },
+    { x: 1000, y: 1000 },
+  ],
   distanceTravelled: 500,
 };
 assert.equal(remainingTradeRouteDistance({ x: 750, y: 0 }, route), 0);

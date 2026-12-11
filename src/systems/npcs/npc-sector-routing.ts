@@ -142,8 +142,7 @@ export function remainingTradeRouteDistance(
       remaining -= length;
       continue;
     }
-    const projection =
-      ((location.x - from.x) * dx + (location.y - from.y) * dy) / (length * length);
+    const projection = ((location.x - from.x) * dx + (location.y - from.y) * dy) / (length * length);
     const t = Math.max(remaining / length, Math.min(1, projection));
     nearest = Math.min(
       nearest,
@@ -152,6 +151,17 @@ export function remainingTradeRouteDistance(
     remaining = 0;
   }
   return nearest;
+}
+
+function tradeTrafficProximity(
+  location: WorldPoint,
+  entry: SectorNpcState,
+  point: WorldPoint
+): number {
+  const distance = Math.hypot(point.x - location.x, point.y - location.y);
+  if (distance < 520) return 1;
+  if (distance < 1000) return 0.4;
+  return entry.travel && remainingTradeRouteDistance(location, entry.travel) < 520 ? 0.35 : 0;
 }
 
 function pirateTrafficAt(
@@ -180,13 +190,7 @@ function pirateTrafficAt(
       if (security.includes(entry)) patrols += raidCombatStrength(entry);
       continue;
     }
-    const point = livePosition(entry);
-    const distance = Math.hypot(point.x - location.x, point.y - location.y);
-    const routeDistance = entry.travel
-      ? remainingTradeRouteDistance(location, entry.travel)
-      : Infinity;
-    const proximity =
-      distance < 520 ? 1 : distance < 1000 ? 0.4 : routeDistance < 520 ? 0.35 : 0;
+    const proximity = tradeTrafficProximity(location, entry, livePosition(entry));
     if (!proximity) continue;
     if (entry.pirate) {
       if (entry.id !== pirate.id) rivals += proximity;
