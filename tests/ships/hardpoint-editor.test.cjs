@@ -41,6 +41,18 @@ assert(
   'engines must participate in editor selection and dragging'
 );
 assert(editor.includes('data-type="weaponMounts"'), 'editor must expose combat weapon hardpoints');
+assert(editor.includes('data-type="headlights"'), 'editor must expose headlights');
+for (const field of [
+  'lightAngle',
+  'lightArc',
+  'lightRange',
+  'lightIntensity',
+  'lightColor',
+  'lightSoftness',
+  'lightSpill',
+]) {
+  assert(editor.includes(field), 'editor must expose ' + field);
+}
 assert(editor.includes('fieldFacing'), 'editor must allow front / port / starboard calibration');
 assert(editor.includes('fieldArcDegrees'), 'editor must allow hardpoint cone calibration');
 assert(editor.includes('weaponAllowed'), 'editor must configure compatible weapon mount types');

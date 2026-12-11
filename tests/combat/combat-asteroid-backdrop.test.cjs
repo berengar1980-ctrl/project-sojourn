@@ -118,9 +118,17 @@ const arena = read('src/systems/combat/strategic-combat-arena.ts');
 const pvp = read('src/systems/combat/duel-arena-presets.ts');
 const rockPainter = read('src/ui/combat/combat-asteroid-renderer.ts');
 
+const arenaRenderer = read('src/ui/combat/fleet-native-arena-renderer.ts');
+const backdropDraw = arenaRenderer.indexOf('backdrop.draw(');
+const physicalDraw = arenaRenderer.indexOf('drawCombatAsteroids(');
+const darknessDraw = arenaRenderer.indexOf('drawDetailDarkness(');
 assert.ok(
-  combat.indexOf('this.asteroidBackdrop.draw(') < combat.indexOf('drawCombatAsteroids('),
-  'background must render behind physical combat asteroids'
+  combat.includes('drawNativeCombatArena(') &&
+    backdropDraw >= 0 &&
+    physicalDraw > backdropDraw &&
+    darknessDraw > backdropDraw &&
+    darknessDraw < physicalDraw,
+  'background and optional darkness must render behind physical combat asteroids'
 );
 assert.ok(
   combat.includes('Math.min(2, Math.max(1, window.devicePixelRatio || 1))'),

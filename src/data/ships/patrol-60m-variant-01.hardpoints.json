@@ -183,5 +183,35 @@
     "radiusX": 121.44,
     "radiusY": 85.36
   },
-  "collectionPoints": []
+  "collectionPoints": [],
+  "headlights": [
+    {
+      "id": "headlight-port",
+      "x": 232,
+      "y": 67,
+      "width": 3,
+      "layer": "above",
+      "angleDegrees": -5,
+      "arcDegrees": 26,
+      "range": 5,
+      "intensity": 0.9,
+      "color": "#c3e1ff",
+      "softness": 0.85,
+      "spill": 0.72
+    },
+    {
+      "id": "headlight-starboard",
+      "x": 232,
+      "y": 104,
+      "width": 3,
+      "layer": "above",
+      "angleDegrees": 5,
+      "arcDegrees": 26,
+      "range": 5,
+      "intensity": 0.9,
+      "color": "#c3e1ff",
+      "softness": 0.85,
+      "spill": 0.72
+    }
+  ]
 }

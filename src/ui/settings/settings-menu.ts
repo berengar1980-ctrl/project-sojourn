@@ -1,3 +1,4 @@
+import { bindDetailLightingSettings, detailLightingSection } from './detail-lighting-settings';
 import type { GameAudioService } from '../../systems/audio/game-audio-service';
 import { playerPortraitUrl, type PlayerProfile } from '../../core/player-profile';
 
@@ -110,6 +111,8 @@ function createSettingsShell(): HTMLDivElement {
             <input data-audio-volume="rcs" type="range" min="0" max="100" step="1" />
           </label>
         </section>
+
+        ${detailLightingSection()}
 
         <section class="settings-menu__future">
           <span>KARRIERE</span>
@@ -385,6 +388,7 @@ export function createSettingsMenu(
   document.querySelector('.settings-menu')?.remove();
 
   const shell = createSettingsShell();
+  bindDetailLightingSettings(shell);
   if (profile) appendProfileIdentity(shell, profile);
 
   const toggle = shell.querySelector<HTMLButtonElement>('.settings-menu__toggle')!;

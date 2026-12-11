@@ -1,3 +1,10 @@
+import {
+  applyDetailBodyLighting,
+  beginDetailLighting,
+  drawDetailDarkness,
+  endDetailLighting,
+  shipDetailLights,
+} from '../space/detail-space-lighting';
 import { isLogisticsDepotId } from '../../core/logistics-depot';
 import { drawFieldHullDamage, type CombatHullParticles } from '../combat/combat-damage-visual';
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
@@ -185,6 +192,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       cameraZoom: this.camera.getZoom(),
       timeSeconds,
     });
+    drawDetailDarkness(this.context, width, height);
     drawNativeDepotAsteroids(this.nativeRocks, this.camera, this.model, width, height);
     drawSalvageFieldFragments(
       this.context,
@@ -213,6 +221,15 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     const width = rect.width;
     const height = rect.height;
     const timeSeconds = performance.now() / 1000;
+    const geometry = this.shipGeometry(width, height);
+    beginDetailLighting(this.context, () => [
+      ...shipDetailLights(geometry, this.model.ship.spriteUrl, this.model.ship.hardpoints),
+      ...this.model.npcShips.slice(0, 8).flatMap((npc) => {
+        const image = this.ensureNpcImage(npc.spriteUrl);
+        const npcGeometry = projectFieldShipGeometry(this.camera, npc, image, width, height);
+        return shipDetailLights(npcGeometry, npc.spriteUrl, npc.hardpoints);
+      }),
+    ]);
     this.drawField(width, height, timeSeconds);
     this.npcHitAreas = this.drawNpcShips(width, height, timeSeconds);
     this.distressParticles.drawScene(
@@ -238,7 +255,6 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
         height
       );
     }
-    const geometry = this.shipGeometry(width, height);
     drawDistressTow(
       this.context,
       this.camera,
@@ -250,6 +266,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       (url) => this.ensureNpcImage(url)
     );
     this.drawShip(geometry, timeSeconds);
+    endDetailLighting(this.context);
   }
   protected ensureNpcImage(url: string): HTMLImageElement {
     const existing = this.npcImages.get(url);
@@ -276,6 +293,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     this.context.save();
     this.context.translate(point.x, point.y);
     this.context.globalAlpha = wreck.depleted ? 0.38 : 0.95;
+    applyDetailBodyLighting(this.context, point, radius);
     if (wreck.id.startsWith('event-wreck-salvage-distress-')) {
       this.context.rotate(wreck.rotation);
       const drewShip = drawDistressShipSprite(

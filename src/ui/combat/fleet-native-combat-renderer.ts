@@ -1,6 +1,7 @@
+import { endDetailLighting } from '../space/detail-space-lighting';
+import { beginNativeCombatLighting, drawNativeCombatArena } from './fleet-native-arena-renderer';
 import { isSecurityDrone } from '../../core/security-drone';
 import { FleetNativeShipSprites } from './fleet-native-ship-sprites';
-import { drawCombatAsteroids } from './combat-asteroid-renderer';
 import { drawFleetFieldWrecks } from './fleet-field-wreck-renderer';
 import {
   paintParallelNativeDuels,
@@ -41,7 +42,6 @@ import { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-rend
 import { drawCombatEscapeGate } from './combat-escape-gate-renderer';
 import { drawCombatBeamVisual } from './combat-beam-visual';
 import { clamp01 } from './strategic-combat-renderer-math';
-import { drawCombatBackground } from './combat-background-renderer';
 import { type CombatHullParticles, drawCombatDamageParticles } from './combat-damage-visual';
 import { paintNativeDuelDestruction } from './fleet-native-destruction-visual';
 import { CombatFleetWreckEffects, nativeFleetVisibility } from './combat-fleet-wreck-effects';
@@ -237,20 +237,14 @@ export class FleetNativeCombatRenderer {
     return this.sprites.geometry(combatant, width, height, this.camera, this.model.arena);
   }
   private drawArena(width: number, height: number, timeSeconds: number): void {
-    drawCombatBackground(
+    drawNativeCombatArena(
       this.context,
+      this.model,
+      this.camera,
+      this.asteroidBackdrop,
+      this.spaceBodies,
       width,
       height,
-      this.model.attacker.id,
-      this.model.defender.id
-    );
-    this.asteroidBackdrop.draw(width, height, this.camera);
-    drawCombatAsteroids(
-      this.spaceBodies,
-      this.model.arena.asteroids ?? [],
-      this.camera.scale(width, height, this.model.arena.width, this.model.arena.height),
-      (point) => this.screen(point, width, height),
-      this.context,
       timeSeconds
     );
   }
@@ -269,6 +263,9 @@ export class FleetNativeCombatRenderer {
     this.context.save();
     this.context.translate(shake.x, shake.y);
     this.cinematic.rotate(this.context, width, height);
+    beginNativeCombatLighting(this.context, this.model, this.hiddenShipIds, (ship) =>
+      this.shipGeometry(ship, width, height)
+    );
     if (this.drawField) {
       this.drawField(width, height, timeSeconds);
       drawFleetFieldWrecks(
@@ -340,6 +337,7 @@ export class FleetNativeCombatRenderer {
     );
     this.fleetMarkers.drawBadges(this.context, (ship) => this.shipGeometry(ship, width, height));
     this.drawCareerActors?.(this.camera.pose(), width, height, timeSeconds);
+    endDetailLighting(this.context);
     this.context.restore();
     this.cinematic.finish(this.context, width, height, timeSeconds);
   }

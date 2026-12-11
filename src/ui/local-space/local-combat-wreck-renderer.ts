@@ -1,3 +1,4 @@
+import { applyDetailBodyLighting } from '../space/detail-space-lighting';
 import type { SalvageWreck } from '../../core/salvage-types';
 import type { MapCamera } from '../map/map-camera';
 import { drawCombatWreck3d } from '../salvage/combat-wreck-mesh';
@@ -30,6 +31,7 @@ export function drawMiningCombatWrecks(
     )
       continue;
     context.save();
+    applyDetailBodyLighting(context, point, radius);
     context.translate(point.x, point.y);
     context.globalAlpha = wreck.resources.every((resource) => resource.remainingAmount <= 0)
       ? 0.45
