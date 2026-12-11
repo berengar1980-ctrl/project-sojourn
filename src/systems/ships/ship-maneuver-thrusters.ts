@@ -146,8 +146,7 @@ export class ThrusterPresentation {
     const angularThrust = this.angular.update(demand.angularThrust, 0.02, now);
     const turning = hasRotationDemand({ ...demand, angularThrust });
     if (turning && !demand.lateralCruiseThrust) this.lateral.reset();
-    if (demand.lateralCruiseThrust && Math.abs(demand.lateralThrust) <= 0.02)
-      this.lateral.reset();
+    if (demand.lateralCruiseThrust && Math.abs(demand.lateralThrust) <= 0.02) this.lateral.reset();
     const lateralThrust =
       turning && !demand.lateralCruiseThrust
         ? demand.lateralThrust
