@@ -33,6 +33,10 @@
       "mode": "derived",
       "reason": "Pure deterministic selection of safe initial PvP positions among existing bodies; no persistent gameplay state."
     },
+    "src/systems/combat/combat-geometry-types.ts": {
+      "mode": "derived",
+      "reason": "Type-only shared geometry contract; no runtime state or independent checkpoint owner."
+    },
     "src/systems/combat/combat-hull-scars.ts": {
       "mode": "derived",
       "reason": "Stateless mutation helper for hull marks owned by the existing combat actor and ship operating checkpoint; no independent state."
@@ -242,6 +246,10 @@
     "src/systems/local-space/local-space-autopilot-traffic.ts": {
       "mode": "derived",
       "reason": "Stateless adapter for existing traffic leg and escape helpers and swept step checks; all mutable coordination remains owned by the existing traffic priority service and ship state."
+    },
+    "src/systems/local-space/local-space-inertial-navigation.ts": {
+      "mode": "transient",
+      "reason": "Stateless adapter for shared player maneuver execution; no independent world or save owner."
     },
     "src/systems/local-space/local-space-route-flanks.ts": {
       "mode": "derived",
@@ -485,6 +493,10 @@
       "mode": "derived",
       "reason": "Regenerates depot scenery from the existing location ID and checkpointed field seed; owns no independent stock, cargo or credits."
     },
+    "src/systems/salvage/salvage-inertial-navigation.ts": {
+      "mode": "transient",
+      "reason": "Stateless adapter for shared player maneuver execution; no independent world or save owner."
+    },
     "src/systems/salvage/salvage-local-motion.ts": {
       "mode": "derived",
       "reason": "Synchronizes the live salvage ship with combat and field motion; pose, work phase and cargo remain owned by existing runtime authorities."
@@ -520,14 +532,6 @@
     "src/systems/ships/ship-developer-test-loadout.ts": {
       "mode": "derived",
       "reason": "Stateless developer-only preset that updates the existing authoritative ShipLoadoutService; loadouts are already persisted by the Career ships checkpoint."
-    },
-    "src/systems/local-space/local-space-inertial-navigation.ts": {
-      "mode": "transient",
-      "reason": "Stateless adapter for shared player maneuver execution; no independent world or save owner."
-    },
-    "src/systems/salvage/salvage-inertial-navigation.ts": {
-      "mode": "transient",
-      "reason": "Stateless adapter for shared player maneuver execution; no independent world or save owner."
     }
   }
 }

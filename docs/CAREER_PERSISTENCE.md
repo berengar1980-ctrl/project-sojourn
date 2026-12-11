@@ -2805,3 +2805,10 @@ A moving salvage destination invalidates its old maneuver clock. Stationary
 field traffic checks the first acceleration step against crossing bodies
 before commanding thrust. The existing physical brake and traffic state
 remain the only owners; no extra simulation body or checkpoint is created.
+
+### Shared combat geometry and ram staging
+
+The shared geometry types are compile-time contracts with no saved state.
+Mining availability is derived from the fitted equipment at scene creation.
+Ram restaging uses the existing approach state and hull geometry; no new
+checkpoint fields, migrations or state owners are introduced.

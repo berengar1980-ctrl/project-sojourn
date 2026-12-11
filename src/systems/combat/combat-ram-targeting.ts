@@ -182,7 +182,9 @@ export function ramFlankTarget(
   }
 
   const restaging = bilateral || approach.retryCooldownSeconds !== undefined;
-  if (approach.phase === 'flank' && restaging && range < RAM_RETRY_DISTANCE + 40) {
+  const restageRadius =
+    restaging || enemy.setup.shieldGeometry ? RAM_RETRY_DISTANCE + 40 : RAM_RETRY_DISTANCE;
+  if (approach.phase === 'flank' && range < restageRadius) {
     // Rebuild separation before another charge; a lateral target attached to
     // the opponent can keep two retreating ships in the same contact pocket.
     const length = Math.max(1, range);
