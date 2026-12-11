@@ -360,7 +360,7 @@ function draw(){
 }
 function nearest(x,y){
  const t=transform();let best=null;
- for(const [type] of Object.entries(TYPES)){const list=state.ship.data[type]||[];list.forEach((hp,index)=>{const p=screenPoint(hp,t),d=Math.hypot(x-p.x,y-p.y);if(d<14&&(!best||d<best.d))best={type,index,d}})}
+ for(const type of [state.type,...Object.keys(TYPES).filter(key=>key!==state.type)]){const list=state.ship.data[type]||[];list.forEach((hp,index)=>{const p=screenPoint(hp,t),d=Math.hypot(x-p.x,y-p.y);if(d<14&&(!best||d<best.d))best={type,index,d}})}
  return best;
 }
 function pointerPos(event){const r=els.canvas.getBoundingClientRect();return{x:event.clientX-r.left,y:event.clientY-r.top}}

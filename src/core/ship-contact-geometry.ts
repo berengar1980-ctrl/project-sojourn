@@ -1,5 +1,5 @@
 import type { ShipDefinition, ShipHardpoints } from './ship-types';
-import { shipAssetMetersPerPixel } from './ship-asset-scale';
+import { shipAssetLocalPoint, shipAssetMetersPerPixel } from './ship-asset-scale';
 import type { WorldPoint } from './world-types';
 import { contactAxis, rotatePoint } from './field-geometry';
 
@@ -21,19 +21,21 @@ export function createShieldWorldGeometry(
   const hull = hardpoints.hull;
   const hullGeometry: HullWorldGeometry = hull
     ? {
-        centerOffset: {
-          x: (hull.centerX - hardpoints.pivot.x) * scale,
-          y: (hull.centerY - hardpoints.pivot.y) * scale,
-        },
+        centerOffset: shipAssetLocalPoint(
+          hardpoints,
+          { x: hull.centerX, y: hull.centerY },
+          nominalLengthMeters
+        ),
         radiusX: hull.radiusX * scale,
         radiusY: hull.radiusY * scale,
       }
     : { centerOffset: { x: 0, y: 0 }, ...combatHullRadii(nominalLengthMeters) };
   return {
-    centerOffset: {
-      x: (hardpoints.shield.centerX - hardpoints.pivot.x) * scale,
-      y: (hardpoints.shield.centerY - hardpoints.pivot.y) * scale,
-    },
+    centerOffset: shipAssetLocalPoint(
+      hardpoints,
+      { x: hardpoints.shield.centerX, y: hardpoints.shield.centerY },
+      nominalLengthMeters
+    ),
     radiusX: hardpoints.shield.radiusX * scale,
     radiusY: hardpoints.shield.radiusY * scale,
     hull: hullGeometry,

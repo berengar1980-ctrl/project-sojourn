@@ -38,6 +38,7 @@ export function drawDistressTow(
         {
           position: tow.position,
           nominalLengthMeters: ship.nominalLengthMeters,
+          hardpoints: ship.sprite.hardpoints,
           spriteAspectRatio: ratio,
           headingRadians: tow.headingRadians,
         },

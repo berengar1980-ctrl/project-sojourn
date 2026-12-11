@@ -1,4 +1,4 @@
-import { shipAssetMetersPerPixel } from '../../core/ship-asset-scale';
+import { shipAssetWorldPoint } from '../../core/ship-asset-scale';
 import type {
   LocalAsteroid,
   LocalShipState,
@@ -48,13 +48,6 @@ function heading(from: WorldPoint, to: WorldPoint): number {
   return Math.atan2(to.y - from.y, to.x - from.x);
 }
 
-function rotate(point: WorldPoint, angle: number): WorldPoint {
-  return {
-    x: point.x * Math.cos(angle) - point.y * Math.sin(angle),
-    y: point.x * Math.sin(angle) + point.y * Math.cos(angle),
-  };
-}
-
 export function tractorHardpointWorldPosition(
   ship: LocalShipState,
   hardpoints: ShipHardpoints,
@@ -65,16 +58,7 @@ export function tractorHardpointWorldPosition(
     hardpoints.collectionPoints?.find((entry) => entry.id === hardpointId) ??
     hardpoints.tractorBeams?.find((entry) => entry.id === hardpointId);
   if (!tractor) return { ...ship.position };
-  const scale = shipAssetMetersPerPixel(hardpoints, nominalLengthMeters);
-  const local = {
-    x: (tractor.x - hardpoints.pivot.x) * scale,
-    y: (tractor.y - hardpoints.pivot.y) * scale,
-  };
-  const offset = rotate(local, ship.headingRadians);
-  return {
-    x: ship.position.x + offset.x,
-    y: ship.position.y + offset.y,
-  };
+  return shipAssetWorldPoint(hardpoints, tractor, nominalLengthMeters, ship);
 }
 
 export function createMiningChunk(

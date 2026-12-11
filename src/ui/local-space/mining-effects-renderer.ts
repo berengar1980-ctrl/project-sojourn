@@ -1,4 +1,4 @@
-import { shipAssetMetersPerPixel } from '../../core/ship-asset-scale';
+import { shipAssetWorldPoint } from '../../core/ship-asset-scale';
 import { drawMiningLaserBeam, drawMiningTractorBeam } from './mining-beam-visuals';
 import type { ShipEffectLayer } from '../../core/ship-types';
 import type {
@@ -74,19 +74,9 @@ export class MiningEffectsRenderer {
       normal,
     };
     const tractorPort = (npc.hardpoints.collectionPoints ?? npc.hardpoints.tractorBeams)?.[0];
-    const scale = shipAssetMetersPerPixel(npc.hardpoints, npc.nominalLengthMeters);
-    const relative = tractorPort
-      ? {
-          x: (tractorPort.x - npc.hardpoints.pivot.x) * scale,
-          y: (tractorPort.y - npc.hardpoints.pivot.y) * scale,
-        }
-      : { x: 0, y: 0 };
-    const cos = Math.cos(npc.headingRadians);
-    const sin = Math.sin(npc.headingRadians);
-    const destination = {
-      x: npc.position.x + relative.x * cos - relative.y * sin,
-      y: npc.position.y + relative.x * sin + relative.y * cos,
-    };
+    const destination = tractorPort
+      ? shipAssetWorldPoint(npc.hardpoints, tractorPort, npc.nominalLengthMeters, npc)
+      : npc.position;
     // The NPC's actual successful extraction event owns the collection,
     // rather than a perpetual loop of imaginary tractor targets.
     const extraction = npc.oreCollection;

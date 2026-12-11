@@ -1,7 +1,9 @@
+import { shipAssetCanvasLengthMeters } from '../../core/ship-asset-scale';
 import type { SectorSalvageEvent } from '../../core/salvage-types';
 import { getShipsByRole } from '../../systems/ships';
 import type { SalvageSpaceViewModel } from '../../features/salvage/salvage-space-view-model';
 import type { MapCamera } from '../map/map-camera';
+import { spriteDrawOffset } from '../ships/ship-hardpoint-projector';
 
 export function drawDistressScanEffect(
   context: CanvasRenderingContext2D,
@@ -70,13 +72,15 @@ export function drawDistressShipSprite(
   const image = loadImage(ship.sprite.assetUrl);
   if (!image.complete || image.naturalWidth <= 0) return false;
   const aspect = image.naturalWidth / image.naturalHeight;
-  const shipWidth = ship.nominalLengthMeters * pixelsPerMeter;
-  context.drawImage(
-    image,
-    -shipWidth / 2,
-    -shipWidth / (2 * aspect),
-    shipWidth,
-    shipWidth / aspect
-  );
+  const canvasLength = shipAssetCanvasLengthMeters(ship.sprite.hardpoints, ship.nominalLengthMeters);
+  const shipWidth = canvasLength * pixelsPerMeter;
+  const shipHeight = shipWidth / aspect;
+  const offset = spriteDrawOffset(ship.sprite.hardpoints, {
+    center: { x: 0, y: 0 },
+    width: shipWidth,
+    height: shipHeight,
+    angle: 0,
+  });
+  context.drawImage(image, offset.x, offset.y, shipWidth, shipHeight);
   return true;
 }
