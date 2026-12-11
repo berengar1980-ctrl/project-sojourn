@@ -91,7 +91,7 @@ function chain(c: CanvasRenderingContext2D, t: number, r: number, seed: number):
   const f = 1 - t;
   glow(c, 0, 0, r * 0.38, rgb, 0.72 * f, true);
   for (let i = 0; i < 13; i++) {
-    const a = i * TAU / 13 + random(i + 50 + seed) * 0.5;
+    const a = (i * TAU) / 13 + random(i + 50 + seed) * 0.5;
     const length = r * (0.25 + 0.75 * ease(t)) * (0.6 + random(i + seed) * 0.4);
     const k = seed + i * 24 + Math.floor(t * 28) * 17;
     c.beginPath();
@@ -163,7 +163,7 @@ function shaped(c: CanvasRenderingContext2D, t: number, r: number, seed: number)
     const delay = 0.06 + i * 0.045;
     if (t < delay) continue;
     const s = (t - delay) / (1 - delay);
-    const a = i * TAU / 5 + 0.3;
+    const a = (i * TAU) / 5 + 0.3;
     const d = r * (0.25 + random(seed + i + 2) * 0.21);
     cloud(c, Math.cos(a) * d, Math.sin(a) * d, s, r * 0.55, seed + 110 + i * 20, 0.8);
   }
