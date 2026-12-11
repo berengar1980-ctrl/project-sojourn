@@ -3180,3 +3180,7 @@ Keine Statusänderung der historischen Feature-IDs. Shared raid assessment and
 witness-based security change existing campaign and fleet behavior. Regression
 fixtures reflect the new target eligibility; full acceptance and balancing remain
 pending. No change to physical flight, resource accounting or checkpoint owners.
+
+Raid threat estimates now resolve installed weapon damage, cadence, shield capacity,
+armor, mobility and crew effects through the existing combat profile. No actual
+combat statistics or simulation rules change. Balance remains subject to audit.
