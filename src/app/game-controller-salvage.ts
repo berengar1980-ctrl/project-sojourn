@@ -13,7 +13,10 @@ import { measurePerformance } from '../core/performance-diagnostics';
 import { attackSceneNpc } from './game-controller-salvage-scene-attack';
 import { stationedDroneContact } from './game-controller-field-drone-contact';
 import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
-import { advanceSalvagePirateResponse } from './game-controller-salvage-pirates';
+import {
+  advanceSalvagePirateResponse,
+  salvagePlayerThreat,
+} from './game-controller-salvage-pirates';
 import { completeSalvageSectorEvent } from './game-controller-salvage-event-progress';
 import { createSalvageSecurityDrone } from './game-controller-salvage-drone';
 import { recoveryCollectors } from './game-controller-salvage-recovery';
@@ -237,6 +240,7 @@ function tickSalvageTraffic(
     salvagers: npcSalvage.ships,
     playerPosition: combat?.attacker.position ?? service.getSnapshot().ship.position,
     playerRadius: Math.max(18, options.ship.nominalLengthMeters * 0.35),
+    ...(!combat && { playerThreat: salvagePlayerThreat(options) }),
     ...(!combat && {
       playerBody: { id: 'player', ship: options.ship, state: playerBody },
     }),
@@ -246,9 +250,6 @@ function tickSalvageTraffic(
     npcCombats: duels,
     onPirateAttack: (pirateId, targetId, piratePosition, targetPosition) =>
       options.onPirateAttack?.(context.field, pirateId, targetId, piratePosition, targetPosition) ??
-      false,
-    onDroneAttack: (pirateId, piratePosition) =>
-      options.onDroneAttack?.(context.field, pirateId, piratePosition, context.drone.position) ??
       false,
   });
   options.onClaimScan?.(context.field, context.drone, deltaSeconds);

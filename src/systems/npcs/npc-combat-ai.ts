@@ -35,7 +35,7 @@ export function npcAvailableForCombat(npc: SectorNpcState, allowEngaged = false)
 }
 
 export function npcMayInitiateAttack(npc: SectorNpcState): boolean {
-  if (!npcAvailableForCombat(npc)) return false;
+  if (!npcAvailableForCombat(npc) || isSecurityDrone(npc.id)) return false;
   if (npc.pirate) return npc.aggression >= 60;
   // An operational patrol either intercepts known pirates or withdraws when unfit to fight.
   return npc.job === 'patrol' && npcDefenseReaction(npc) === 'fight';
@@ -81,4 +81,9 @@ export function npcMayTargetNpc(
 export function protectedFromPirate(pirate: SectorNpcState, target: SectorNpcState): boolean {
   const protection = target.smugglingProtectionFaction;
   return protection !== undefined && protection === pirateGroupId(pirate);
+}
+
+/** A pirate flag alone is not evidence of an attack against protected traffic. */
+export function pirateIsAggressor(npc: SectorNpcState): boolean {
+  return npc.pirate === true && npc.combatMovement?.mode === 'pursue';
 }

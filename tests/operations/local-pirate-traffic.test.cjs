@@ -17,6 +17,8 @@ function pirateArrivesOnlyAfterSectorArrival() {
     pirate: true,
     locationId: 'greyrock-belt',
     hullHp: 100,
+    aggression: 90,
+    cargo: {},
   };
   traffic.reconcile([{ ...pirate, travel: { targetLocationId: 'greyrock-belt' } }]);
   assert.equal(
@@ -61,6 +63,8 @@ function asteroidCollisionPrevention() {
     pirate: true,
     locationId: 'greyrock-belt',
     hullHp: 100,
+    aggression: 90,
+    cargo: {},
   };
   const traffic = new LocalPirateTraffic(1600, 1200, 77);
   traffic.reconcile([pirate]);
@@ -90,15 +94,28 @@ function absentPlayerUsesRealMinerTarget() {
     pirate: true,
     locationId: 'greyrock-belt',
     hullHp: 100,
+    aggression: 90,
+    cargo: {},
   };
   traffic.reconcile([pirate]);
   const origin = traffic.snapshot([pirate])[0].position;
   const miner = { npcId: 'miner-away', position: { x: origin.x + 120, y: origin.y } };
   let target = null;
-  traffic.tick(0.25, [pirate], null, [miner], [], (_, id) => {
-    target = id;
-    return true;
-  });
+  traffic.tick(
+    0.25,
+    [pirate],
+    null,
+    [miner],
+    [],
+    (_, id) => {
+      target = id;
+      return true;
+    },
+    undefined,
+    undefined,
+    undefined,
+    [pirate, { id: miner.npcId, job: 'miner', hullHp: 40, cargo: { ore: 100 } }]
+  );
   assert.equal(target, 'miner-away', 'Distant pirate cannot attack an absent player');
   traffic.reconcile([{ ...pirate, combatMovement: { mode: 'engaged' } }]);
   assert.equal(traffic.snapshot([pirate]).length, 1, 'background fights retain local contacts');

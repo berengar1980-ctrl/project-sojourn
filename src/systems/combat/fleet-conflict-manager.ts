@@ -71,6 +71,7 @@ export function createConflictManager(
   };
   const baseHostile = (source: ConflictParticipant, target: ConflictParticipant): boolean => {
     if (source.id === target.id) return false;
+    if (source.role === 'drone' || target.role === 'drone') return false;
     if (source.role === 'pirate' || target.role === 'pirate') {
       return !(
         source.role === 'pirate' &&
