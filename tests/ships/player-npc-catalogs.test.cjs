@@ -11,16 +11,20 @@ const economy = loadStandaloneTypeScriptModule(root, 'src/data/economy/sector-np
 const catalog = loadStandaloneTypeScriptModule(root, 'src/data/ships/ship-catalog.ts');
 const player = registry.getPlayerShipDefinitions();
 const npc = registry.getNpcShipDefinitions();
-assert.equal(player.length, 9);
+assert.equal(player.length, 10);
 assert.equal(npc.length, 28);
-assert.equal(registry.getAllShipDefinitions().length, 37);
+assert.equal(registry.getAllShipDefinitions().length, 38);
 const playerIds = new Set(player.map((ship) => ship.id));
-assert.equal(playerIds.size, 9);
+assert.equal(playerIds.size, 10);
 assert(playerIds.has('patrol-60m-player-03'));
+assert(playerIds.has('salvage-100m-player-03'));
 assert(!npc.some((ship) => ship.id === 'patrol-60m-player-03'));
 assert(npc.every((ship) => !playerIds.has(ship.id)));
 for (const role of ['patrol', 'mining', 'salvage', 'freighter']) {
-  assert.equal(player.filter((ship) => ship.role === role).length, role === 'patrol' ? 3 : 2);
+  assert.equal(
+    player.filter((ship) => ship.role === role).length,
+    role === 'patrol' || role === 'salvage' ? 3 : 2
+  );
   assert.equal(registry.getShipsByRole(role).length, 7);
   const oldHulls = catalog.selectCatalogShips(catalog.standardShipCatalog, 'npc', role);
   assert.deepEqual(
@@ -68,6 +72,15 @@ for (const ship of player) {
       ['engine-upper', 'engine-center', 'engine-lower']
     );
     assert(points.engines.every((engine) => engine.x <= 12));
+    assert(points.engines[0].y < points.engines[1].y);
+    assert(points.engines[1].y < points.engines[2].y);
+  } else if (ship.id === 'salvage-100m-player-02' || ship.id === 'salvage-100m-player-03') {
+    assert.equal(points.sourceHeight, ship.id.endsWith('-02') ? 285 : 304);
+    assert.deepEqual(
+      points.engines.map((engine) => engine.id),
+      ['engine-upper', 'engine-center', 'engine-lower']
+    );
+    assert(points.engines.every((engine) => engine.x <= 20));
     assert(points.engines[0].y < points.engines[1].y);
     assert(points.engines[1].y < points.engines[2].y);
   } else {

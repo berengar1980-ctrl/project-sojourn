@@ -14,6 +14,10 @@ assert(
   shipIdsMatch[1].includes('"patrol-60m-player-03"'),
   'third player patrol sprite must be selectable and editable'
 );
+assert(
+  shipIdsMatch[1].includes('"salvage-100m-player-03"'),
+  'third player salvager sprite must be selectable and editable'
+);
 assert(editor.includes('loadShipsFromServer()'), 'editor must preload ships on startup');
 assert(
   editor.includes('async function loadShipsFromServer()'),
