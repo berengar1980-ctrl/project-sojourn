@@ -74,11 +74,24 @@ function validNavigationCheckpoint(value: unknown): boolean {
   );
 }
 
+function validTacticalClock(value: Record<string, unknown>): boolean {
+  if (value.nextWeaponReviewAt !== undefined && !finite(value.nextWeaponReviewAt)) return false;
+  if (value.ramCooldownSeconds !== undefined && !finite(value.ramCooldownSeconds)) return false;
+  const maneuver = value.regularManeuver;
+  if (maneuver === undefined) return true;
+  return (
+    record(maneuver) &&
+    ['approach', 'orbit', 'pass', 'extend'].includes(String(maneuver.label)) &&
+    finite(maneuver.remaining)
+  );
+}
+
 function validCombatant(value: unknown, setup: StrategicCombatantSetup): boolean {
   if (!record(value) || 'setup' in value || !record(value.position)) return false;
   if (!record(value.subsystems)) return false;
   if (!validCombatVelocity(value)) return false;
-  if (!validNavigationCheckpoint(value.navigationCheckpoint)) return false;
+  if (!validNavigationCheckpoint(value.navigationCheckpoint) || !validTacticalClock(value))
+    return false;
   if (value.navigationOrder !== undefined && typeof value.navigationOrder !== 'string')
     return false;
   if (!Array.isArray(value.cooldowns) || value.cooldowns.length !== setup.weapons.length) {

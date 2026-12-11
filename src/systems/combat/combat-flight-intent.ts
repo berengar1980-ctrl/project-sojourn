@@ -374,6 +374,13 @@ function selectRegularManeuver(
   // Preserve the established behavior for unarmed actors and test fixtures.
   const armed = ship.setup.weapons?.some((part) => part.weapon);
   const previous = ship.regularManeuver;
+  const passReady = options.some((option) => option.label === 'pass');
+  const cooling = options.some((option) => option.label === 'extend');
+  // An aligned front battery can start the established attack pass immediately.
+  if (passReady && ship.strategy?.focus === 'forward' && !cooling) {
+    delete ship.regularManeuver;
+    return beginAttackPass(ship, enemy, arena, geometry.range, geometry.side);
+  }
   const remaining = Math.max(0, (previous?.remaining ?? 0) - dt);
   const retained =
     armed && remaining > 0 ? options.find((option) => option.label === previous?.label) : null;

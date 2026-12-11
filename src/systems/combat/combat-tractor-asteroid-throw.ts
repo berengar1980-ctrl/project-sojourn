@@ -1,7 +1,14 @@
 import { addHullScar } from './combat-hull-scars';
 import { nativeMineDamage } from './combat-native-damage';
 import { applyDamage, directionalHullDamage } from './strategic-combat-damage';
-import { ballisticInterceptPoint } from './combat-weapon-aim';
+import {
+  relativePathDistance,
+  safeThrowAim,
+  shipRadius,
+  THROW_CLEARANCE,
+  THROW_SPEED,
+  type ThrowPoint,
+} from './combat-tractor-throw-aim';
 import { distance, normalize } from './strategic-combat-geometry';
 import { recordRuntimeImpact } from './strategic-combat-runtime';
 import type {
@@ -14,126 +21,14 @@ import type {
 } from './strategic-combat-types';
 
 const MAX_RADIUS = 35;
-const THROW_SPEED = 420;
 const COOLDOWN_SECONDS = 6;
 const CAPTURE_SECONDS = 0.65;
 const CHARGE_SECONDS = 0.85;
 const MAX_BLOCKED_SECONDS = 2;
-const THROW_CLEARANCE = 8;
 // Physical asteroid and wreck throws now deal one third of their original damage.
 // Thrown mines still use the unmodified mine definitions.
 const THROWN_OBJECT_SHIELD_DAMAGE = 130 / 3;
 const THROWN_OBJECT_HULL_DAMAGE = 95 / 3;
-
-type ThrowPoint = { x: number; y: number };
-
-function segmentDistance(start: ThrowPoint, end: ThrowPoint): number {
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const fraction = Math.max(
-    0,
-    Math.min(1, -(start.x * dx + start.y * dy) / Math.max(0.000001, dx * dx + dy * dy))
-  );
-  return Math.hypot(start.x + dx * fraction, start.y + dy * fraction);
-}
-
-function relativePathDistance(
-  start: ThrowPoint,
-  end: ThrowPoint,
-  position: ThrowPoint,
-  velocity: ThrowPoint,
-  seconds: number
-): number {
-  return segmentDistance(
-    { x: start.x - position.x, y: start.y - position.y },
-    {
-      x: end.x - position.x - velocity.x * seconds,
-      y: end.y - position.y - velocity.y * seconds,
-    }
-  );
-}
-
-function shipRadius(ship: MutableCombatant): number {
-  return Math.max(
-    ship.setup.shieldGeometry?.radiusX ?? 30,
-    ship.setup.shieldGeometry?.radiusY ?? 20
-  );
-}
-
-/** Only bend the forecast for a target actually moving along its rotating bow. */
-function predictedThrowTarget(target: MutableCombatant, seconds: number): ThrowPoint {
-  const { x, y } = target.velocity;
-  const speed = Math.hypot(x, y);
-  const turn = Math.max(-0.8, Math.min(0.8, target.turnRateRadiansPerSecond ?? 0));
-  const alignment = Math.cos(Math.atan2(y, x) - (target.headingRadians ?? 0));
-  if (speed < 30 || Math.abs(turn) < 0.15 || alignment < 0.85) {
-    return { x: target.position.x + x * seconds, y: target.position.y + y * seconds };
-  }
-  const time = Math.min(seconds, 1.5);
-  const angle = turn * time;
-  const vx = x * Math.cos(angle) - y * Math.sin(angle);
-  const vy = x * Math.sin(angle) + y * Math.cos(angle);
-  return {
-    x:
-      target.position.x +
-      (x * Math.sin(angle) + y * (Math.cos(angle) - 1)) / turn +
-      vx * (seconds - time),
-    y:
-      target.position.y +
-      (x * (1 - Math.cos(angle)) + y * Math.sin(angle)) / turn +
-      vy * (seconds - time),
-  };
-}
-
-function throwIntercept(position: ThrowPoint, target: MutableCombatant): ThrowPoint | null {
-  const linear = ballisticInterceptPoint(position, target.position, target.velocity, THROW_SPEED);
-  let seconds = distance(position, linear) / THROW_SPEED;
-  for (let iteration = 0; iteration < 8; iteration += 1) {
-    const point = predictedThrowTarget(target, seconds);
-    const next = distance(position, point) / THROW_SPEED;
-    if (Math.abs(next - seconds) < 0.003) return point;
-    seconds = next;
-    if (seconds > 8) return null;
-  }
-  const point = predictedThrowTarget(target, seconds);
-  return Math.abs(distance(position, point) / THROW_SPEED - seconds) < 0.02 ? point : null;
-}
-
-function safeThrowAim(
-  runtime: StrategicCombatRuntime,
-  ship: MutableCombatant,
-  target: MutableCombatant,
-  position: ThrowPoint,
-  radius: number,
-  excludedId: string
-): ThrowPoint | null {
-  const point = throwIntercept(position, target);
-  if (!point) return null;
-  const seconds = distance(position, point) / THROW_SPEED;
-  if (seconds <= 0 || seconds > 8) return null;
-  if (
-    relativePathDistance(position, point, ship.position, ship.velocity, seconds) <
-    shipRadius(ship) + radius + THROW_CLEARANCE
-  )
-    return null;
-  const blockers = [...(runtime.arena.obstacles ?? []), ...(runtime.arena.asteroids ?? [])];
-  if (
-    blockers.some(
-      (body) =>
-        body.id !== excludedId &&
-        relativePathDistance(
-          position,
-          point,
-          body.position,
-          body.velocity ?? { x: 0, y: 0 },
-          seconds
-        ) <
-          body.radius + radius
-    )
-  )
-    return null;
-  return normalize(point.x - position.x, point.y - position.y);
-}
 
 function selectThrowable(
   runtime: StrategicCombatRuntime,

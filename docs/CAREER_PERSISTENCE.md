@@ -2889,3 +2889,16 @@ mines. No additional checkpoint owner or save version is introduced. Visual
 effect clocks and particles remain transient; physical mine state is not
 recreated by the renderer. The mine homing and existing combat resume tests
 cover the corresponding runtime behavior.
+
+### Tactical battery planning and tractor throw safety (PR #483)
+
+The existing combat actor owns optional nextWeaponReviewAt, regularManeuver,
+ramCooldownSeconds, and the optional failedAttempts counter on ramApproach.
+Absent fields in old checkpoints use the existing default behavior. The
+short tactical forecast is derived from current weapons and motion and is
+not an additional persistent simulation. The same runtime checkpoint owns
+the held payload (heldRock or heldMine) until release or cancellation.
+These fields are optional for older checkpoints; no save version or new
+persistence owner is introduced. Rendering snapshots omit the held payload
+records and expose only detached presentation data. The existing navigation
+checkpoint, physical motion and civilian navigation remain unchanged.
