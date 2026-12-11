@@ -117,3 +117,42 @@ assert.deepEqual(budget.diagnostics(), { routine: 2, emergency: 1 });
 budget.beginTick();
 assert(budget.claim());
 console.log('PASS shared planning allowance with emergency bypass');
+
+// A real cruise/coast command must not switch off travel effects or add physical acceleration.
+function coastState(velocity, target, authority) {
+  const actor = structuredClone(ship);
+  actor.velocity = velocity;
+  const clock = new InertialNavigationRuntime();
+  clock.restoreState({
+    plan: { maneuver: { kind: 'coast' }, trajectory: [], safe: true, durationSeconds: 3 },
+    elapsed: 0,
+    checks: 0,
+    stall: 0,
+    escapeAge: 0,
+    waiting: false,
+  });
+  const performance = { ...flightPerformance, ...(authority ? { authority } : {}) };
+  for (let frame = 0; frame < 5; frame++) {
+    clock.advance({ ...input, ship: actor, target, performance }, 0.1);
+  }
+  return actor;
+}
+const forwardCoast = coastState({ x: 70, y: 0 }, { x: 1000, y: 0 });
+assert.equal(forwardCoast.cruiseThrust, true);
+assert.equal(forwardCoast.longitudinalThrust, 0);
+assert.equal(forwardCoast.velocity.x, 70);
+const sideCoast = coastState({ x: 0, y: 40 }, { x: 0, y: 1000 });
+assert.equal(sideCoast.lateralCruiseThrust, 0.18);
+assert.equal(sideCoast.lateralThrust, 0);
+assert.equal(sideCoast.velocity.y, 40);
+const disabled = coastState({ x: 70, y: 0 }, { x: 1000, y: 0 }, {
+  engineAvailable: false,
+  powerAvailable: false,
+});
+assert.equal(disabled.cruiseThrust, undefined);
+advanceManeuverSequence(forwardCoast, { kind: 'brake' }, flightPerformance, 0, 0.1);
+assert.equal(forwardCoast.cruiseThrust, undefined);
+assert(forwardCoast.longitudinalThrust < 0);
+advanceManeuverSequence(sideCoast, { kind: 'brake' }, flightPerformance, 0, 0.1);
+assert.equal(sideCoast.lateralCruiseThrust, undefined);
+console.log('PASS aligned coast presentation, physical thrust isolation and braking cutoff');
