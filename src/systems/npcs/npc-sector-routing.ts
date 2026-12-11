@@ -142,7 +142,8 @@ export function remainingTradeRouteDistance(
       remaining -= length;
       continue;
     }
-    const projection = ((location.x - from.x) * dx + (location.y - from.y) * dy) / (length * length);
+    const projection =
+      ((location.x - from.x) * dx + (location.y - from.y) * dy) / (length * length);
     const t = Math.max(remaining / length, Math.min(1, projection));
     nearest = Math.min(
       nearest,
