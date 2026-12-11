@@ -157,6 +157,9 @@ export function steerCombatRoute(
     combatant.combatIntent = 'RAMMEN';
   }
   const obstacle = obstacleAvoidance(combatant, arena);
+  if (obstacle) {
+    direction = normalize(direction.x + obstacle.x * 2, direction.y + obstacle.y * 2);
+  }
 
   const boundary = arenaBoundaryAvoidance(combatant, arena);
   if (boundary && combatant.tactic !== 'flee') {
@@ -181,6 +184,8 @@ export function steerCombatRoute(
     detour: false,
   });
   const destination =
-    deliberateRam || (!mineAvoidance && !cover && !boundary) ? posture.destination : undefined;
+    !obstacle && (deliberateRam || (!mineAvoidance && !cover && !boundary))
+      ? posture.destination
+      : undefined;
   return { direction, targetSpeedFactor, ...safety, ...(destination ? { destination } : {}) };
 }
