@@ -215,6 +215,8 @@ export interface CombatMineSnapshot {
   readonly tier: number;
   readonly position: CombatPoint;
   readonly armed: boolean;
+  readonly homingHeading?: number;
+  readonly homingSpeed?: number;
   readonly radius: number;
   readonly detection: MineContactLevel;
 }
@@ -229,6 +231,11 @@ export interface CombatImpactSnapshot {
   readonly weaponKind?: CombatProjectileKind | CombatBeamKind;
   readonly weaponFamily?: ShipWeaponFamily;
   readonly source?: 'tractor_asteroid';
+  readonly mineBlast?: {
+    readonly kind: ShipMineDefinition['kind'];
+    readonly radiusMeters: number;
+    readonly heading: number;
+  };
 }
 export interface ThrownAsteroidSnapshot {
   readonly debrisVariant?: SalvageDebrisVariant;
@@ -436,6 +443,8 @@ export interface MutableMine {
   position: { x: number; y: number };
   armedSeconds: number;
   pursuitRemaining: number;
+  homingSpeed?: number;
+  homingHeading?: number;
   definition: ShipMineDefinition;
 }
 export type { ShieldSegmentHit } from './combat-shield-segment-types';
