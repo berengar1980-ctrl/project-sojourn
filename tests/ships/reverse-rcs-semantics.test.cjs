@@ -142,15 +142,12 @@ assert.deepEqual(
 // The minimum travel signal drives both the renderer and the common cockpit audio demand.
 assert.equal(thrusters.mainEngineThrust({ cruiseThrust: true }), 0.4);
 assert.equal(thrusters.mainEngineThrust({ cruiseThrust: true, longitudinalThrust: -0.5 }), 0);
+const upperPair = ['rcs-bow-upper', 'rcs-stern-upper'];
+const lowerPair = ['rcs-bow-lower', 'rcs-stern-lower'];
 for (const time of [0, 0.4, 0.8, 1.3]) {
-  assert.deepEqual(ids({ lateralCruiseThrust: 0.18 }, time), ['rcs-bow-upper', 'rcs-stern-upper']);
-  assert.deepEqual(ids({ lateralCruiseThrust: -0.18 }, time), [
-    'rcs-bow-lower',
-    'rcs-stern-lower',
-  ]);
+  assert.deepEqual(ids({ lateralCruiseThrust: 0.18 }, time), upperPair);
+  assert.deepEqual(ids({ lateralCruiseThrust: -0.18 }, time), lowerPair);
 }
-assert.deepEqual(
-  ids({ angularThrust: 0.2, lateralThrust: 0.6, lateralCruiseThrust: 0.18 }, 0),
-  ['rcs-bow-upper', 'rcs-stern-upper']
-);
+const combined = { angularThrust: 0.2, lateralThrust: 0.6, lateralCruiseThrust: 0.18 };
+assert.deepEqual(ids(combined, 0), upperPair);
 console.log('PASS continuous travel presentation and explicit combined translation/rotation');
