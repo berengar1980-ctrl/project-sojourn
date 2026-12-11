@@ -10,11 +10,13 @@ export interface RamApproachState {
   /** Consecutive seconds without adequate closing speed during a charge. */
   stalledSeconds?: number;
   retryCooldownSeconds?: number;
+  failedAttempts?: number;
 }
 
 /** Ram approach and short-lived visual state owned by the existing combat actor. */
 export interface CombatRamState {
   ramApproach?: RamApproachState;
+  ramCooldownSeconds?: number;
   ramImpactAt?: number;
   ramShieldImpacts?: ShieldImpactEffect[];
 }

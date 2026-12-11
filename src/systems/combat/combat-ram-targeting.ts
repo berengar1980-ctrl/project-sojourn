@@ -140,6 +140,7 @@ function advanceRamImpact(
   approach.impactElapsedSeconds = 0;
   approach.stalledSeconds = 0;
   approach.retryCooldownSeconds = RAM_RETRY_COOLDOWN_SECONDS;
+  approach.failedAttempts = (approach.failedAttempts ?? 0) + 1;
 }
 
 function advanceRetryCooldown(

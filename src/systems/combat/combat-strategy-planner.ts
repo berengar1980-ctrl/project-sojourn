@@ -6,6 +6,7 @@ import type {
 
 import {
   scoreWeaponPosture,
+  projectedPostureDamage,
   weaponGroup,
   type WeaponPostureGroup,
 } from './combat-weapon-posture-score';
@@ -288,7 +289,48 @@ function applySelectedPlan(
   };
 }
 
-/** Only strategic reviews can replace a plan; movement ticks never replan. */
+/** Short tactical review, independent of the eight-second strategic clock. */
+function reviewLoadedBattery(ship: MutableCombatant, enemy: MutableCombatant, elapsed: number): void {
+  const current = ship.strategy;
+  if (!current || !directional(current) || ship.ramApproach || ship.tactic === 'flee') return;
+  if (elapsed < (ship.nextWeaponReviewAt ?? 0) || elapsed - (current.postureSince ?? 0) < 2)
+    return;
+  ship.nextWeaponReviewAt = elapsed + 2;
+  const currentGroup: WeaponPostureGroup = {
+    focus: current.focus === 'forward' ? 'forward' : 'broadside',
+    ...(current.broadsideFacing ? { facing: current.broadsideFacing } : {}),
+  };
+  const horizon = 4;
+  const currentDamage = projectedPostureDamage(ship, enemy, currentGroup, horizon);
+  const options = candidatePlans(ship, enemy, elapsed).filter(directional);
+  const ranked = options
+    .map((plan) => ({
+      plan,
+      damage: projectedPostureDamage(
+        ship,
+        enemy,
+        {
+          focus: plan.focus === 'forward' ? 'forward' : 'broadside',
+          ...(plan.broadsideFacing ? { facing: plan.broadsideFacing } : {}),
+        },
+        horizon
+      ),
+    }))
+    .sort((a, b) => b.damage - a.damage);
+  const best = ranked[0];
+  if (!best || best.damage <= currentDamage * 1.35 || best.damage <= 0) return;
+  if (best.plan.kind === current.kind && best.plan.broadsideFacing === current.broadsideFacing)
+    return;
+  applySelectedPlan(
+    ship,
+    enemy,
+    [{ ...best.plan, reason: 'Schussbereite Batterie nach Drehzeit und Ladezeit wählen' }],
+    elapsed,
+    true
+  );
+}
+
+/** Strategic reviews and bounded battery reviews own weapon posture. */
 export function reviewCombatStrategy(
   ship: MutableCombatant,
   enemy: MutableCombatant,
@@ -296,7 +338,11 @@ export function reviewCombatStrategy(
   elapsed: number
 ): void {
   const phaseChanged = damageLayerChanged(ship, enemy);
-  if (ship.hullHp <= 0 || (!phaseChanged && elapsed + 0.00001 < ship.nextStrategyReviewAt)) return;
+  if (ship.hullHp <= 0) return;
+  if (!phaseChanged && elapsed + 0.00001 < ship.nextStrategyReviewAt) {
+    reviewLoadedBattery(ship, enemy, elapsed);
+    return;
+  }
   if (phaseChanged) {
     ship.nextStrategyReviewAt = elapsed;
     ship.lastProgressAt = elapsed;

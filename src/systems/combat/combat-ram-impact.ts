@@ -43,8 +43,12 @@ export function applyCombatRamImpact(
   const visual = captureRamVisuals(runtime, visualElapsed);
   // A physical hit completes the approach. The AI must choose a fresh pass
   // rather than keep boosting into the same overlapping pair of hulls.
-  delete attacker.ramApproach;
-  delete defender.ramApproach;
+  for (const ship of [attacker, defender]) {
+    if (ship.ramApproach) {
+      ship.ramCooldownSeconds = ship.setup?.weapons?.some((part) => part.weapon) ? 35 : 12;
+    }
+    delete ship.ramApproach;
+  }
   // Monotonic kinetic damage: boost speed always matters, with diminishing returns.
   const energy = Math.max(0, closing - 35) ** 2;
   const damage = closing < 35 ? 0.2 : 0.2 + 90 * (1 - Math.exp(-energy / 30000));

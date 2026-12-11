@@ -181,3 +181,36 @@ export function scoreWeaponPosture(
     turnSeconds: group.focus === 'turret' ? 0 : turning / turnRate,
   };
 }
+
+/** Project actual usable salvos after both turning and reloading, in seconds. */
+export function projectedPostureDamage(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  group: WeaponPostureGroup,
+  horizon: number
+): number {
+  if (ship.powerFault === 'weapons' || ship.powerFault === 'total') return 0;
+  const heading = aimedHeading(ship, enemy, group);
+  const turn = Math.abs(wrapAngle(heading - ship.headingRadians));
+  const turnSeconds = turn / Math.max(0.25, ship.setup.turnRateRadiansPerSecond ?? 0.72);
+  const projected = { ...ship, headingRadians: heading };
+  const range = Math.hypot(
+    ship.position.x - enemy.position.x,
+    ship.position.y - enemy.position.y
+  );
+  return ship.setup.weapons.reduce((total, component, index) => {
+    const profile = component.weapon;
+    const installed = weaponGroup(ship, index);
+    if (!profile || !installed || !matches(installed, group)) return total;
+    if (range > profile.rangeMeters || !weaponInArc(projected, enemy.position, index, profile))
+      return total;
+    const ready = Math.max(turnSeconds, ship.cooldowns[index] ?? 0);
+    if (ready > horizon) return total;
+    const cycle = effectiveWeaponCycleSeconds(profile, ship.setup.cycleTimeMultiplier ?? 1);
+    const damage =
+      enemy.shieldHp > 0
+        ? (profile.combatShieldDamage ?? profile.shieldDamage)
+        : (profile.combatHullDamage ?? profile.hullDamage);
+    return total + Math.max(0, damage) * (1 + Math.floor((horizon - ready) / cycle));
+  }, 0);
+}

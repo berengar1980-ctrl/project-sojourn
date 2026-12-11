@@ -1,8 +1,36 @@
 import type { MutableCombatant } from './strategic-combat-types';
 import { estimateRamExchange } from './combat-ram-risk';
+import { projectedPostureDamage } from './combat-weapon-posture-score';
 
 function committedCharge(attacker: MutableCombatant, defender: MutableCombatant): boolean {
   return attacker.ramApproach?.phase === 'impact' && defender.hullHp > 0;
+}
+
+function armedRamWorthwhile(
+  attacker: MutableCombatant,
+  defender: MutableCombatant,
+  range: number,
+  ownCost: number,
+  enemyCost: number,
+  confidence: number
+): boolean {
+  if (!attacker.setup.weapons?.some((part) => part.weapon)) return true;
+  if (attacker.tactic === 'minefield' || attacker.strategy?.kind === 'tractor_lock') return false;
+  const aggression = Math.max(0, Math.min(1, (attacker.setup.aiAggression ?? 50) / 100));
+  if (range > 450 + 200 * confidence || ownCost >= attacker.hullHp * (0.05 + 0.1 * confidence))
+    return false;
+  // Compare a projected impact with the strongest available directional salvo
+  // plus turret support over the time required to close and line up.
+  const horizon = Math.min(8, Math.max(3, range / Math.max(65, attacker.setup.combatSpeed ?? 120)));
+  const weaponDamage =
+    Math.max(
+      projectedPostureDamage(attacker, defender, { focus: 'forward' }, horizon),
+      projectedPostureDamage(attacker, defender, { focus: 'broadside', facing: 'port' }, horizon),
+      projectedPostureDamage(attacker, defender, { focus: 'broadside', facing: 'starboard' }, horizon)
+    ) + projectedPostureDamage(attacker, defender, { focus: 'turret' }, horizon);
+  const impactValue = enemyCost - ownCost * (2 - aggression);
+  const margin = attacker.flightPass ? 2 : 1.25;
+  return impactValue > Math.max(8, weaponDamage * margin) && enemyCost > ownCost * 1.5;
 }
 
 /** Deliberate ram doctrine: reinforced bows justify higher but still bounded risk. */
@@ -10,6 +38,7 @@ export function usefulRamAttempt(attacker: MutableCombatant, defender: MutableCo
   // Campaign players use the same autonomous steering but intentionally omit
   // aiControlled to keep their chosen fight/flee tactic authoritative.
   if (attacker.setup.aiControlled === false || attacker.tactic === 'flee') return false;
+  if ((attacker.ramCooldownSeconds ?? 0) > 0 || defender.hullHp <= 0) return false;
   // Even all-around plating protects the bow, but less than focused bow armor.
   const bowArmor = Math.max(0, attacker.setup?.armor?.front ?? 0);
   const confidence = Math.min(1, bowArmor / 0.15);
@@ -36,6 +65,7 @@ export function usefulRamAttempt(attacker: MutableCombatant, defender: MutableCo
     range <= 850 + 250 * confidence &&
     defender.hullHp < attacker.hullHp * (0.65 + 0.5 * confidence) &&
     (favorable || defender.shieldHp <= defender.shieldMaxHp * (0.3 + 0.4 * confidence)) &&
-    ownCost < attacker.hullHp * 0.45
+    ownCost < attacker.hullHp * 0.45 &&
+    armedRamWorthwhile(attacker, defender, range, ownCost, enemyCost, confidence)
   );
 }
