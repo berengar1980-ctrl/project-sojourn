@@ -1,4 +1,3 @@
-import { SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';
 import type { SectorNpcState } from '../../core/npc-types';
 import { createSectorNpcEconomyStates } from '../../data/economy/sector-npc-economy';
 import { equipSecurityDroneMk3 } from '../../systems/ships/security-drone-weapon-loadout';
@@ -50,8 +49,4 @@ export function campaignPresetDraft(id: string) {
     salvageId: component('salvage'),
     cargoId: component('cargo'),
   };
-}
-
-export function campaignPresetIsDrone(npc: SectorNpcState): boolean {
-  return npc.shipId === SECURITY_DRONE_SHIP_ID;
 }

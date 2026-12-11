@@ -1,7 +1,6 @@
 import { recordPerformance } from '../../core/performance-diagnostics';
 import {
   createDefaultDuelDrafts,
-  defaultPvpMines,
   duelCombatant,
   duelInstalledComponents,
   type DuelDraft,
@@ -14,7 +13,6 @@ import {
   getShipDefinition,
   type ShipDefinition,
 } from '../../systems/ships';
-import { campaignCombatPresets, campaignPresetDraft } from './campaign-combat-preset';
 import { createStrategicCombatService } from '../../systems/combat';
 import { crewDefinitions } from '../../data/crew/crew-definitions';
 import {
@@ -54,7 +52,6 @@ function shipSelector(
   }
   select.value = draft.shipId;
   select.addEventListener('change', () => {
-    delete draft.campaignNpcId;
     draft.shipId = select.value;
     draft.weapons = [];
     rerender();
@@ -175,33 +172,6 @@ function crewSelector(draft: DuelDraft): HTMLLabelElement {
   return createLabel('Crew / Kommandant', select);
 }
 
-function campaignPresetSelector(
-  draft: DuelDraft,
-  index: number,
-  rerender: () => void
-): HTMLLabelElement {
-  const select = document.createElement('select');
-  select.append(new Option('Manuelle Konfiguration', ''));
-  for (const npc of campaignCombatPresets()) {
-    const name = getShipDefinition(npc.shipId)?.name ?? npc.shipId;
-    select.append(new Option(name + ' · ' + npc.name, npc.id));
-  }
-  select.value = draft.campaignNpcId ?? '';
-  select.addEventListener('change', () => {
-    if (select.value) {
-      Object.assign(draft, campaignPresetDraft(select.value), { mines: defaultPvpMines() });
-    } else {
-      delete draft.campaignNpcId;
-      Object.assign(
-        draft,
-        createDefaultDuelDrafts([crewDefinitions[0]!.id, crewDefinitions[1]!.id])[index]
-      );
-    }
-    rerender();
-  });
-  return createLabel('Kampfprofil', select);
-}
-
 function playerCard(
   index: number,
   draft: DuelDraft,
@@ -213,22 +183,7 @@ function playerCard(
   const heading = document.createElement('h2');
   heading.textContent = 'Spieler ' + (index + 1);
   const ship = ships.find((entry) => entry.id === draft.shipId) ?? ships[0]!;
-  card.append(heading, campaignPresetSelector(draft, index, rerender));
-  if (draft.campaignNpcId) {
-    const setup = duelCombatant(index, draft, getShipDefinition(draft.shipId)!);
-    const summary = document.createElement('p');
-    summary.textContent =
-      setup.name +
-      ' · Hülle ' +
-      setup.hullHp +
-      ' · Schild ' +
-      setup.shieldHp +
-      ' · ' +
-      setup.weapons.map((weapon) => weapon.name).join(', ');
-    card.append(summary, powerBudget(draft));
-    return card;
-  }
-  card.append(shipSelector(draft, ships, rerender));
+  card.append(heading, shipSelector(draft, ships, rerender));
   card.append(...buildDuelWeaponSections(draft, ship, rerender));
   for (const [type, key, label] of COMPONENT_SELECTORS) {
     card.append(equipmentSelector(draft, type, key, label, rerender));

@@ -16,6 +16,9 @@ assert(
 );
 assert(lobby.includes('MINES_PER_SLOT'), 'slot label shows shared ammunition capacity');
 assert(!lobby.includes('DUEL_ENCOUNTERS'), 'curated encounter setup removed from lobby');
+assert(!lobby.includes('Kampfprofil'), '1vs1 has no campaign profile selector');
+assert(!lobby.includes('campaign-combat-preset'), '1vs1 lobby has no NPC preset dependency');
+assert(!setup.includes('campaignNpcId'), '1vs1 combatant setup only accepts manual loadouts');
 assert(panel.includes('combatant.mineCount'), 'HUD shows real mine supply');
 assert(panel.includes('Keine Minen ausgerüstet'), 'empty mine loadout is explained');
 assert(mines.includes('tacticalMine'), 'equipped combat AI can deploy opportunistically');
