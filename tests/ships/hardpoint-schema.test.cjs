@@ -72,6 +72,7 @@ for (const name of files) {
     ...data.weaponMounts,
     ...data.miningLasers,
     ...data.tractorBeams,
+    ...data.collectionPoints,
     ...data.maneuverThrusters,
   ]) {
     assert(

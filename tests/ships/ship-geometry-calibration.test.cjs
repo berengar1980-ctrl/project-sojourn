@@ -32,4 +32,24 @@ assert.equal(
 const moved = { ...points, collectionPoints: [{ id: 'intake', x: 150, y: 83 }] };
 const state = { position: { x: 10, y: 20 }, headingRadians: 0 };
 assert.deepEqual(tractorHardpointWorldPosition(state, moved, 60, 'intake'), { x: 15, y: 20 });
+const legacy = points.tractorBeams[0];
+assert.deepEqual(
+  tractorHardpointWorldPosition(state, moved, 60, legacy.id),
+  assetScale.shipAssetWorldPoint(points, legacy, 60, state)
+);
+const shifted = { ...points, pivot: { x: 120, y: 83 } };
+const shiftedGeometry = geometry.createShieldWorldGeometry(shifted, 60);
+assert.equal(shiftedGeometry.hull.centerOffset.x, 2.5);
+assert.equal(shiftedGeometry.centerOffset.x, 2.5);
+assert.equal(shiftedGeometry.hull.radiusX, original.hull.radiusX);
+assert.equal(
+  shipContactMassProperties(60, shiftedGeometry).mass,
+  shipContactMassProperties(60, original).mass
+);
+const rotated = assetScale.shipAssetWorldPoint(moved, moved.collectionPoints[0], 60, {
+  ...state,
+  headingRadians: Math.PI / 2,
+});
+assert(Math.abs(rotated.x - 10) < 1e-9);
+assert(Math.abs(rotated.y - 25) < 1e-9);
 console.log('PASS independent hull, shield, mass, padded scale and collection point');
