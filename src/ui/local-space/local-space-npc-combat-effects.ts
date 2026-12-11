@@ -65,23 +65,7 @@ export function drawLocalNpcCombatEffects(
         fraction
       );
     }
-    if (duel.winner !== null) {
-      const now = performance.now() / 1000;
-      if (!destructionStarts.has(duelKey)) destructionStarts.set(duelKey, now);
-      const loser = duel.winner === 'attacker' ? duel.defender : duel.attacker;
-      if (loser.hullHp <= 0) {
-        const point = screen(loser.position);
-        const radius =
-          camera.scale(getShipDefinition(loser.shipId)?.nominalLengthMeters ?? 20) * 0.55;
-        drawShipDestruction(
-          context,
-          point.x,
-          point.y,
-          radius,
-          now - destructionStarts.get(duelKey)!
-        );
-      }
-    }
+    drawLocalDestruction(context, camera, duel, duelKey, screen);
 
     drawLocalImpacts(context, camera, duel, screen);
     // The simulation clock freezes after a winner; any last-frame beam or
@@ -140,4 +124,21 @@ function drawLocalImpacts(
     (side) => screen(duel[side].position),
     (side) => duel[side]
   );
+}
+
+function drawLocalDestruction(
+  context: CanvasRenderingContext2D,
+  camera: MapCamera,
+  duel: StrategicCombatSnapshot,
+  duelKey: string,
+  screen: (position: { readonly x: number; readonly y: number }) => { x: number; y: number }
+): void {
+  if (duel.winner === null) return;
+  const now = performance.now() / 1000;
+  if (!destructionStarts.has(duelKey)) destructionStarts.set(duelKey, now);
+  const loser = duel.winner === 'attacker' ? duel.defender : duel.attacker;
+  if (loser.hullHp > 0) return;
+  const point = screen(loser.position);
+  const radius = camera.scale(getShipDefinition(loser.shipId)?.nominalLengthMeters ?? 20) * 0.55;
+  drawShipDestruction(context, point.x, point.y, radius, now - destructionStarts.get(duelKey)!);
 }
