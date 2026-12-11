@@ -100,10 +100,10 @@ const prey = npcs.find((npc) => npc.job === 'freighter' && npc.id !== freighter.
 assert(prey);
 prey.locationId = 'meridian-exchange';
 prey.cargo = { ore: 200 };
-// Use a genuinely vulnerable target under the shared combat-profile risk policy.
-prey.hullHp = Math.min(prey.hullHp, 10);
-prey.installedComponents = { shield: [], weapon: [], armor: [] };
 assert.equal(service.requestTravel(prey, 'haven'), true);
+// Simulate damage in transit, after the normal departure safety checks.
+prey.hullHp = Math.min(prey.hullHp, 10);
+prey.installedComponents = { ...prey.installedComponents, shield: [], weapon: [], armor: [] };
 pirate.locationId = 'meridian-exchange';
 pirate.fuel = pirate.fuelCapacity;
 assert.equal(
