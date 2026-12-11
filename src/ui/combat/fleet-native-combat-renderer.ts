@@ -236,6 +236,18 @@ export class FleetNativeCombatRenderer {
   ): ShipScreenGeometry {
     return this.sprites.geometry(combatant, width, height, this.camera, this.model.arena);
   }
+  private drawArena(width: number, height: number, timeSeconds: number): void {
+    drawNativeCombatArena(
+      this.context,
+      this.model,
+      this.camera,
+      this.asteroidBackdrop,
+      this.spaceBodies,
+      width,
+      height,
+      timeSeconds
+    );
+  }
   private draw(): void {
     if (!this.active) return;
     this.paintedShips.clear();
@@ -264,18 +276,7 @@ export class FleetNativeCombatRenderer {
         this.context,
         timeSeconds
       );
-    } else {
-      drawNativeCombatArena(
-        this.context,
-        this.model,
-        this.camera,
-        this.asteroidBackdrop,
-        this.spaceBodies,
-        width,
-        height,
-        timeSeconds
-      );
-    }
+    } else this.drawArena(width, height, timeSeconds);
     paintNativeTractorThrows(
       this.context,
       this.model.winner === null ? this.model.thrownAsteroids : [],
