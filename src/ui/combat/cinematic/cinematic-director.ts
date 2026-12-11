@@ -101,11 +101,7 @@ function shipFocus(
   return {
     x: predicted.x + Math.cos(heading) * lead,
     y: predicted.y + Math.sin(heading) * lead,
-    zoom: clamp(
-      targetPixels / Math.max(1, length * viewport.scale),
-      0.45,
-      detail ? 8 : framed.zoom
-    ),
+    zoom: clamp(targetPixels / Math.max(1, length * viewport.scale), 0.45, detail ? 8 : framed.zoom),
     angle: Math.sin(heading + now * (large ? 0.15 : 0.35)) * (large ? 0.07 : 0.12),
   };
 }
@@ -208,9 +204,9 @@ export class CinematicDirector {
       if (missile) {
         this.missileLast = missile.position;
         const target = missile.owner === 'attacker' ? duel?.defender : duel?.attacker;
-        const distance = target
-          ? Math.hypot(target.position.x - missile.position.x, target.position.y - missile.position.y)
-          : Infinity;
+        const dx = (target?.position.x ?? Infinity) - missile.position.x;
+        const dy = (target?.position.y ?? Infinity) - missile.position.y;
+        const distance = Math.hypot(dx, dy);
         const length = target ? lengthFor(target.shipId) : 60;
         const projectile = { ...missile.position, radius: 65 };
         if (target && distance < Math.max(500, length * 3)) {
@@ -230,10 +226,7 @@ export class CinematicDirector {
         this.event = { kind: 'missile', priority: 60, position: point };
         this.missileLast = null;
       }
-      return frameSubjects(
-        [{ ...(this.event?.position ?? event.position), radius: 100 }],
-        viewport
-      );
+      return frameSubjects([{ ...(this.event?.position ?? event.position), radius: 100 }], viewport);
     }
     if (event.shipId && escaped.has(event.shipId)) return null;
     const ship = event.shipId ? ships.get(event.shipId) : undefined;
@@ -299,10 +292,8 @@ export class CinematicDirector {
       if (shot === 4 || (this.shot === 1 && ships.size >= 6)) {
         const group = [...ships.values()].filter((ship) => living(ship, escaped));
         if (group.length > 2) {
-          return frameSubjects(
-            group.map((ship) => subject(ship, lengthFor(ship.shipId))),
-            viewport
-          );
+          const subjects = group.map((ship) => subject(ship, lengthFor(ship.shipId)));
+          return frameSubjects(subjects, viewport);
         }
       }
       if (shot === 5) {
