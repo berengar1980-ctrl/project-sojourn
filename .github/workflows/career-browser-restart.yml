@@ -8,7 +8,12 @@ on:
       - 'src/app/bootstrap.ts'
       - 'src/app/game-controller-career-*.ts'
       - 'src/systems/persistence/**'
-      - 'src/systems/navigation/**'
+      - 'src/systems/navigation/navigation-*.ts'
+      - 'src/systems/navigation/index.ts'
+      - 'src/systems/navigation/abstract-field-navigation.ts'
+      - 'src/systems/navigation/field-simulation-lod.ts'
+      - 'src/systems/navigation/field-route-lifecycle.ts'
+      - 'src/systems/navigation/field-ship-routing.ts'
       - 'src/systems/combat/field-contact-authority.ts'
       - 'src/systems/npcs/npc-local-field-arrivals.ts'
       - 'src/ui/settings/settings-menu.ts'
@@ -28,6 +33,10 @@ on:
       - 'src/ui/settings/settings-menu.ts'
       - 'src/ui/start/**'
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
