@@ -123,15 +123,7 @@ export class InertialNavigationRuntime {
       this.commandKind = 'brake';
       return [{ ...ship.position }];
     }
-    const maneuver = plan.maneuver;
-    const kind =
-      maneuver.kind === 'sequence'
-        ? this.elapsed < maneuver.switchSeconds
-          ? maneuver.first.kind
-          : maneuver.second.kind
-        : maneuver.kind;
-    if (kind !== this.commandKind) this.changeCount++;
-    this.commandKind = kind;
+    this.noteCommandKind(plan);
     advanceManeuverSequence(
       ship,
       plan.maneuver,
@@ -143,6 +135,18 @@ export class InertialNavigationRuntime {
     this.elapsed += seconds;
     const index = Math.min(plan.trajectory.length, Math.ceil(this.elapsed / 0.05));
     return [{ ...ship.position }, ...plan.trajectory.slice(index + 1)];
+  }
+
+  private noteCommandKind(plan: ManeuverPlan): void {
+    const maneuver = plan.maneuver;
+    const kind =
+      maneuver.kind === 'sequence'
+        ? this.elapsed < maneuver.switchSeconds
+          ? maneuver.first.kind
+          : maneuver.second.kind
+        : maneuver.kind;
+    if (kind !== this.commandKind) this.changeCount++;
+    this.commandKind = kind;
   }
 
   private advanceDisabledDrive(input: ManeuverPlanningInput, seconds: number): boolean {

@@ -221,7 +221,7 @@ export function performCombatThrust(
       speedFactor: targetSpeedFactor,
       continuousFlight: targetSpeedFactor > 0 && combatant.tactic !== 'flee',
       ...(combatant.tactic === 'flee' ||
-        (deliberateRam && (enemy.ramApproach || combatant.ramApproach?.phase === 'impact'))
+      (deliberateRam && (enemy.ramApproach || combatant.ramApproach?.phase === 'impact'))
         ? { preferForwardTravel: true }
         : {}),
       ...(strafeDirection

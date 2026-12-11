@@ -79,7 +79,8 @@ function validCombatant(value: unknown, setup: StrategicCombatantSetup): boolean
   if (!record(value.subsystems)) return false;
   if (!validCombatVelocity(value)) return false;
   if (!validNavigationCheckpoint(value.navigationCheckpoint)) return false;
-  if (value.navigationOrder !== undefined && typeof value.navigationOrder !== 'string') return false;
+  if (value.navigationOrder !== undefined && typeof value.navigationOrder !== 'string')
+    return false;
   if (!Array.isArray(value.cooldowns) || value.cooldowns.length !== setup.weapons.length) {
     return false;
   }
