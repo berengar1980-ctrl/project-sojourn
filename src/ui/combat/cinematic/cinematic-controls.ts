@@ -1,4 +1,4 @@
-import type { CinematicSettings } from './cinematic-director';
+import type { CinematicMode, CinematicSettings } from './cinematic-director';
 
 export interface CinematicControls {
   readonly element: HTMLElement;
@@ -17,6 +17,25 @@ export function createCinematicControls(
     'gap:8px;color:#c7d4da;font:11px monospace;';
   const target = doc.createElement('select');
   target.setAttribute('aria-label', 'Kameraziel');
+  const mode = doc.createElement('select');
+  mode.setAttribute('aria-label', 'Regiestil');
+  for (const [value, name] of [
+    ['balanced', 'AUSGEWOGEN'],
+    ['action', 'ACTION'],
+    ['documentary', 'DOKUMENTARISCH'],
+    ['epic', 'EPISCH'],
+  ]) {
+    const option = doc.createElement('option');
+    option.value = value ?? '';
+    option.textContent = name ?? '';
+    mode.append(option);
+  }
+  mode.value = 'balanced';
+  const shake = doc.createElement('input');
+  shake.type = 'checkbox';
+  shake.checked = true;
+  const shakeLabel = doc.createElement('label');
+  shakeLabel.append(shake, doc.createTextNode('KAMERAZITTERN'));
   const frequency = doc.createElement('select');
   frequency.setAttribute('aria-label', 'Häufigkeit Kamerawechsel');
   for (const [value, name] of [
@@ -45,10 +64,12 @@ export function createCinematicControls(
       rotation: rotation.checked,
       shipId: target.value || null,
       replay: replay.checked,
+      mode: mode.value as CinematicMode,
+      shake: shake.checked,
     });
-  for (const control of [target, frequency, rotation, replay])
+  for (const control of [target, mode, frequency, rotation, shake, replay])
     control.addEventListener('change', emit);
-  element.append(target, frequency, label, replayLabel);
+  element.append(target, mode, frequency, label, shakeLabel, replayLabel);
   let signature: string | null = null;
   return {
     element,
