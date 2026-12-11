@@ -144,7 +144,10 @@ assert.equal(thrusters.mainEngineThrust({ cruiseThrust: true }), 0.4);
 assert.equal(thrusters.mainEngineThrust({ cruiseThrust: true, longitudinalThrust: -0.5 }), 0);
 for (const time of [0, 0.4, 0.8, 1.3]) {
   assert.deepEqual(ids({ lateralCruiseThrust: 0.18 }, time), ['rcs-bow-upper', 'rcs-stern-upper']);
-  assert.deepEqual(ids({ lateralCruiseThrust: -0.18 }, time), ['rcs-bow-lower', 'rcs-stern-lower']);
+  assert.deepEqual(ids({ lateralCruiseThrust: -0.18 }, time), [
+    'rcs-bow-lower',
+    'rcs-stern-lower',
+  ]);
 }
 assert.deepEqual(
   ids({ angularThrust: 0.2, lateralThrust: 0.6, lateralCruiseThrust: 0.18 }, 0),
