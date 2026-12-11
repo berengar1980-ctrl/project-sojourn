@@ -11,6 +11,7 @@ import { fieldExitReached } from '../../core/local-space-exit';
 import { InertialNavigationRuntime } from './inertial-navigation-runtime';
 import { currentFieldSimulationLod } from './field-simulation-lod';
 import { advanceAbstractFieldOrder } from './abstract-field-navigation';
+import { trafficStepClear } from './field-traffic-obstacles';
 import { measurePerformance } from '../../core/performance-diagnostics';
 import type { FieldRouteState, RouteGoalOptions } from './field-route-lifecycle';
 import {
@@ -102,6 +103,31 @@ function invalidFieldOrder(
   );
 }
 
+function stationaryTrafficWait(
+  ship: FieldRouteShip,
+  target: WorldPoint,
+  dt: number,
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number,
+  performance?: ShipFlightPerformance,
+  bounds?: ShipFlightBounds
+): boolean {
+  if (dt <= 0 || Math.hypot(ship.velocity.x, ship.velocity.y) > 0.1) return false;
+  const gap = distance(ship.position, target);
+  if (gap <= 0.5) return false;
+  const travel = Math.min(gap, (performance?.accelerationMetersPerSecond2 ?? 30) * dt * dt);
+  const next = {
+    x: ship.position.x + ((target.x - ship.position.x) / gap) * travel,
+    y: ship.position.y + ((target.y - ship.position.y) / gap) * travel,
+  };
+  const moving = obstacles.filter(
+    (obstacle) => Math.hypot(obstacle.velocity?.x ?? 0, obstacle.velocity?.y ?? 0) > 1
+  );
+  if (trafficStepClear(ship.position, next, dt, moving, clearance, ship)) return false;
+  brakeShip(ship, dt, performance, bounds);
+  return true;
+}
+
 export function moveFieldShip(
   ship: FieldRouteShip,
   target: WorldPoint,
@@ -138,6 +164,22 @@ export function moveFieldShip(
     bounds
   );
   if (abstract !== undefined) return abstract;
+  return advancePhysicalFieldOrder(
+    ship, target, speed, dt, obstacles, clearance, goal, performance, bounds
+  );
+}
+
+function advancePhysicalFieldOrder(
+  ship: FieldRouteShip,
+  target: WorldPoint,
+  speed: number,
+  dt: number,
+  obstacles: readonly FieldRouteObstacle[],
+  clearance: number,
+  goal: RouteGoalOptions,
+  performance?: ShipFlightPerformance,
+  bounds?: ShipFlightBounds
+): boolean {
   const escape = trafficEscapeWaypoint(ship, obstacles, clearance, bounds);
   const runtime = fieldCommandClock(ship);
   const old = ship.routeState?.target;
@@ -150,6 +192,11 @@ export function moveFieldShip(
   }
   const destination = escape ?? target;
   const before = { ...ship.position };
+  if (stationaryTrafficWait(ship, destination, dt, obstacles, clearance, performance, bounds)) {
+    ship.routeState ??= { target: { ...target }, points: [before, target], index: 1 };
+    noteTrafficProgress(ship, dt, true);
+    return false;
+  }
   const points = measurePerformance('sim.field.inertial-advance', () =>
     runtime.advance(
       {

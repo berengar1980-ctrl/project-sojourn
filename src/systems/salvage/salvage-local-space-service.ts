@@ -370,6 +370,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.options.shipLengthMeters ?? 70,
       this.navigationTarget ?? undefined
     );
+    if (result.target) this.inertialNavigation.reset();
     this.navigationTarget = result.target ?? this.navigationTarget;
     this.navigationRoute = result.route;
     this.routeIndex = result.index;

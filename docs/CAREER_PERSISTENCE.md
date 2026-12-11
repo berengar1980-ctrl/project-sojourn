@@ -2780,3 +2780,8 @@ checkpoint regressions independently of the formatting gate.
 Field adapters reuse derived options rather than storing redundant values.
 Abstract navigation respects the requested approach speed as well as the
 fitted hull speed limit. No additional persistent state is introduced.
+
+A moving salvage destination invalidates its old maneuver clock. Stationary
+field traffic checks the first acceleration step against crossing bodies
+before commanding thrust. The existing physical brake and traffic state
+remain the only owners; no extra simulation body or checkpoint is created.
