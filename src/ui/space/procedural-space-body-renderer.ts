@@ -1,4 +1,8 @@
-import { applyDetailBodyLighting } from './detail-space-lighting';
+import {
+  applyDetailAmbient,
+  applyDetailBodyLighting,
+  drawDetailSurfaceLight,
+} from './detail-space-lighting';
 import type { PlanetBiome, WorldPoint } from '../../core/world-types';
 import { measurePerformance } from '../../core/performance-diagnostics';
 import {
@@ -56,7 +60,8 @@ export class ProceduralSpaceBodyRenderer {
     const context = this.context;
 
     context.save();
-    applyDetailBodyLighting(context, options, options.radius);
+    if (options.radius < 5) applyDetailBodyLighting(context, options, options.radius);
+    else applyDetailAmbient(context);
     context.translate(options.x, options.y);
     context.rotate(options.rotation);
     context.drawImage(
@@ -82,6 +87,7 @@ export class ProceduralSpaceBodyRenderer {
     context.save();
     context.clip();
     this.drawSphereLight(options.radius, light, options.kind === 'debris' ? 0.72 : 0.84);
+    drawDetailSurfaceLight(context, options, options.radius);
     context.restore();
     context.strokeStyle = 'rgba(205, 198, 188, .12)';
     context.lineWidth = Math.max(0.7, Math.min(1.15, options.radius * 0.025));

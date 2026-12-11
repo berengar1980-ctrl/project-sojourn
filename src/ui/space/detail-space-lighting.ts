@@ -1,3 +1,5 @@
+import type { ShipHardpoints } from '../../core/ship-types';
+import { beamLightFalloff, paintSoftBeam } from './soft-light-beam';
 import type { HullReflection } from '../ships/ship-hull-reflection';
 
 /** Shared, visual-only lighting for the local field and native combat canvases. */
@@ -19,6 +21,11 @@ export interface DetailLight {
   readonly angle: number;
   readonly range: number;
   readonly halfAngle: number;
+  readonly intensity?: number;
+  readonly color?: string;
+  readonly softness?: number;
+  readonly spill?: number;
+  readonly lampWidth?: number;
 }
 
 const storageKey = 'sojourn.detail-lighting.v1';
@@ -53,7 +60,12 @@ export function setDetailLightingPreferences(value: number, enabled: boolean): v
 const frames = new WeakMap<CanvasRenderingContext2D, readonly DetailLight[]>();
 
 /** Lamp placement follows the rendered hull scale and heading, not screen pixels. */
-export function shipDetailLights(hull: Hull, asset: string): DetailLight[] {
+export function shipDetailLights(
+  hull: Hull,
+  asset: string,
+  hardpoints?: ShipHardpoints
+): DetailLight[] {
+  if (hardpoints?.headlights) return calibratedLights(hull, hardpoints);
   const key = asset.toLowerCase();
   const work = /miner|mining|salvag/.test(key);
   const patrol = /patrol|police/.test(key);
@@ -74,6 +86,30 @@ export function shipDetailLights(hull: Hull, asset: string): DetailLight[] {
       angle: hull.angle + offset * (work ? 1.65 : 0.55),
       range: reach,
       halfAngle: spread,
+    };
+  });
+}
+
+function calibratedLights(hull: Hull, source: ShipHardpoints): DetailLight[] {
+  const cosine = Math.cos(hull.angle);
+  const sine = Math.sin(hull.angle);
+  return (source.headlights ?? []).map((point) => {
+    const x = ((point.x - source.pivot.x) / source.sourceWidth) * hull.width;
+    const y = ((point.y - source.pivot.y) / source.sourceHeight) * hull.height;
+    return {
+      owner: hull.center,
+      origin: {
+        x: hull.center.x + x * cosine - y * sine,
+        y: hull.center.y + x * sine + y * cosine,
+      },
+      angle: hull.angle + (point.angleDegrees * Math.PI) / 180,
+      range: hull.width * Math.max(0, point.range),
+      halfAngle: (Math.max(1, Math.min(160, point.arcDegrees)) * Math.PI) / 360,
+      intensity: Math.max(0, Math.min(1, point.intensity)),
+      color: point.color,
+      softness: point.softness,
+      spill: point.spill,
+      lampWidth: (point.width / source.sourceWidth) * hull.width,
     };
   });
 }
@@ -103,9 +139,8 @@ export function detailLightContribution(light: DetailLight, point: Point, radius
   );
   const allowance = Math.atan2(radius, Math.max(1, distance));
   const edge = Math.max(0, angle - allowance);
-  const angular = 1 - Math.min(1, edge / light.halfAngle);
-  const falloff = 1 - Math.min(1, Math.max(0, distance - radius) / light.range);
-  return angular * angular * Math.sqrt(falloff);
+  const normalizedDistance = Math.max(0, distance - radius) / light.range;
+  return beamLightFalloff(normalizedDistance, edge, light) * (light.intensity ?? 1);
 }
 
 export function detailBodyBrightness(
@@ -147,24 +182,17 @@ export function drawDetailDarkness(
   context.save();
   context.fillStyle = `rgba(0, 0, 0, ${(1 - ambient) * 0.72})`;
   context.fillRect(0, 0, width, height);
-  // Very faint scattering near the lamps, not opaque cones in a vacuum.
+  // Low-opacity scattering in dust, with longitudinal and lateral falloff.
   for (const light of lights) {
-    if (light.range < 2) continue;
-    const reach = light.range * 0.65;
-    context.save();
-    context.translate(light.origin.x, light.origin.y);
-    context.rotate(light.angle);
-    const gradient = context.createRadialGradient(0, 0, 0, 0, 0, reach);
-    gradient.addColorStop(0, 'rgba(190, 219, 255, .09)');
-    gradient.addColorStop(0.3, 'rgba(175, 208, 245, .025)');
-    gradient.addColorStop(1, 'rgba(175, 208, 245, 0)');
-    context.fillStyle = gradient;
-    context.beginPath();
-    context.moveTo(0, 0);
-    context.arc(0, 0, reach, -light.halfAngle, light.halfAngle);
-    context.closePath();
-    context.fill();
-    context.restore();
+    paintSoftBeam(
+      context,
+      light,
+      light.origin.x,
+      light.origin.y,
+      light.angle,
+      light.range,
+      0.09 * (light.intensity ?? 1)
+    );
   }
   context.restore();
 }
@@ -175,9 +203,10 @@ export function drawDetailHullLamps(context: CanvasRenderingContext2D, hull: Hul
   context.save();
   for (const light of lights) {
     if (Math.hypot(hull.center.x - light.owner.x, hull.center.y - light.owner.y) >= 0.01) continue;
-    const radius = Math.max(0.65, Math.min(2.5, hull.width * 0.012));
-    context.fillStyle = '#dcefff';
-    context.shadowColor = '#a1d6ff';
+    const radius = Math.max(0.65, Math.min(4, light.lampWidth ?? hull.width * 0.012));
+    context.globalAlpha = light.intensity ?? 1;
+    context.fillStyle = light.color ?? '#dcefff';
+    context.shadowColor = light.color ?? '#a1d6ff';
     context.shadowBlur = radius * 2.5;
     context.beginPath();
     context.arc(light.origin.x, light.origin.y, radius, 0, Math.PI * 2);
@@ -206,8 +235,38 @@ export function detailHeadlightReflections(
         x: (dx * cosine + dy * sine - offset.x) / hull.width,
         y: (-dx * sine + dy * cosine - offset.y) / hull.height,
         reach: 0.16,
-        strength: 0.72,
+        strength: (light.spill ?? 0.72) * (light.intensity ?? 1),
       },
     ];
   });
+}
+
+/** Paint only the illuminated portion of a clipped surface, in scene coordinates. */
+export function drawDetailSurfaceLight(
+  context: CanvasRenderingContext2D,
+  point: Point,
+  radius: number
+): void {
+  const lights = frames.get(context);
+  if (!lights) return;
+  context.save();
+  context.globalCompositeOperation = 'screen';
+  for (const light of lights) {
+    if (detailLightContribution(light, point, radius) <= 0) continue;
+    paintSoftBeam(
+      context,
+      light,
+      light.origin.x - point.x,
+      light.origin.y - point.y,
+      light.angle,
+      light.range,
+      (1 - ambient) * 0.55 * (light.intensity ?? 1)
+    );
+  }
+  context.restore();
+}
+
+export function applyDetailAmbient(context: CanvasRenderingContext2D): void {
+  if (!frames.has(context)) return;
+  context.filter = ambient >= 0.995 ? 'none' : `brightness(${ambient.toFixed(3)})`;
 }

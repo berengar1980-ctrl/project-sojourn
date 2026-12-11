@@ -40,6 +40,26 @@ function appendConfirmationStyles(shell: HTMLDivElement): void {
   shell.append(style);
 }
 
+function detailLightingSection(): string {
+  return `
+        <section class="settings-menu__section">
+          <div class="settings-menu__section-title">
+            <strong>BELEUCHTUNG</strong>
+            <span>Detailkarten und Kampf</span>
+          </div>
+          <label class="settings-menu__slider">
+            <span>UMGEBUNGSLICHT</span>
+            <output data-detail-light-value></output>
+            <input data-detail-light-ambient type="range" min="8" max="100" step="1" />
+          </label>
+          <label>
+            <input data-detail-headlights type="checkbox" />
+            SCHEINWERFER
+          </label>
+        </section>
+  `;
+}
+
 function createSettingsShell(): HTMLDivElement {
   const shell = document.createElement('div');
   shell.className = 'settings-menu';
@@ -115,21 +135,7 @@ function createSettingsShell(): HTMLDivElement {
           </label>
         </section>
 
-        <section class="settings-menu__section">
-          <div class="settings-menu__section-title">
-            <strong>BELEUCHTUNG</strong>
-            <span>Detailkarten und Kampf</span>
-          </div>
-          <label class="settings-menu__slider">
-            <span>UMGEBUNGSLICHT</span>
-            <output data-detail-light-value></output>
-            <input data-detail-light-ambient type="range" min="8" max="100" step="1" />
-          </label>
-          <label>
-            <input data-detail-headlights type="checkbox" />
-            SCHEINWERFER
-          </label>
-        </section>
+        ${detailLightingSection()}
 
         <section class="settings-menu__future">
           <span>KARRIERE</span>

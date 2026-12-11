@@ -152,6 +152,17 @@ export interface ShipShieldGeometry extends ShipHullGeometry {
   readonly modifier: number;
 }
 
+/** Direction and cone are degrees, range is a multiple of sprite width. */
+export interface ShipLightHardpoint extends ShipHardpoint {
+  readonly angleDegrees: number;
+  readonly arcDegrees: number;
+  readonly range: number;
+  readonly intensity: number;
+  readonly color: string;
+  readonly softness: number;
+  readonly spill: number;
+}
+
 export interface ShipHardpoints {
   readonly sourceWidth: number;
   readonly sourceHeight: number;
@@ -160,6 +171,7 @@ export interface ShipHardpoints {
   readonly hull?: ShipHullGeometry;
   readonly pivot: ShipPivot;
   readonly engines: readonly ShipHardpoint[];
+  readonly headlights?: readonly ShipLightHardpoint[];
   readonly weaponLasers?: readonly ShipHardpoint[];
   readonly weaponMounts?: readonly ShipWeaponHardpoint[];
   readonly miningLasers: readonly ShipHardpoint[];

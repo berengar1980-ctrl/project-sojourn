@@ -282,7 +282,13 @@ export class FleetNativeCombatRenderer {
         .filter(
           (ship) => ship.hullHp > 0 && !this.hiddenShipIds.has(ship.id) && !isSecurityDrone(ship.id)
         )
-        .flatMap((ship) => shipDetailLights(this.shipGeometry(ship, width, height), ship.shipId))
+        .flatMap((ship) =>
+          shipDetailLights(
+            this.shipGeometry(ship, width, height),
+            ship.shipId,
+            getShipDefinition(ship.shipId)?.sprite.hardpoints
+          )
+        )
     );
     if (this.drawField) {
       this.drawField(width, height, timeSeconds);
