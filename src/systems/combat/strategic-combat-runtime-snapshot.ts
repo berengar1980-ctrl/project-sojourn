@@ -150,10 +150,11 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
       missed: projectile.missed === true,
     })),
     beams: snapshotCombatBeams(runtime),
-    thrownAsteroids: runtime.thrownAsteroids.map((rock) => ({
+    thrownAsteroids: runtime.thrownAsteroids.map(({ heldRock: _rock, heldMine: _mine, ...rock }) => ({
       ...rock,
       position: { ...rock.position },
       velocity: { ...rock.velocity },
+      origin: { ...rock.origin },
     })),
     mines: runtime.mines.map((mine) => ({
       id: mine.id,

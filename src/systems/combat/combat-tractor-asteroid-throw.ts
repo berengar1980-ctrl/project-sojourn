@@ -70,6 +70,11 @@ function safeThrowAim(
   const point = ballisticInterceptPoint(position, target.position, target.velocity, THROW_SPEED);
   const seconds = distance(position, point) / THROW_SPEED;
   if (seconds <= 0 || seconds > 8) return null;
+  const futureTarget = {
+    x: target.position.x + target.velocity.x * seconds,
+    y: target.position.y + target.velocity.y * seconds,
+  };
+  if (distance(point, futureTarget) > 1) return null;
   if (
     relativePathDistance(position, point, ship.position, ship.velocity, seconds) <
     shipRadius(ship) + radius + THROW_CLEARANCE
@@ -123,7 +128,7 @@ function selectThrowable(
   // Reuse the same five-phase throw for an existing, armed OWN mine.
   // Never capture an opposing mine or fabricate ammunition.
   const mine = !rock
-    ? runtime.mines.find(
+    ? runtime.mines?.find(
         (candidate) =>
           candidate.owner === side &&
           candidate.armedSeconds <= 0 &&
@@ -352,10 +357,25 @@ function releaseHeldRock(runtime: StrategicCombatRuntime, rock: MutableThrownAst
     const original = rock.heldRock;
     const asteroids = runtime.arena.asteroids as CombatVisualAsteroid[] | undefined;
     const obstacles = runtime.arena.obstacles as StrategicCombatObstacle[] | undefined;
-    const restored = { ...original, position: { ...rock.position }, velocity: { x: 0, y: 0 } };
+    const velocity = { x: 0, y: 0 };
+    const restored = {
+      ...original,
+      position: { ...rock.position },
+      velocity,
+      ...(original.physics ? { physics: { ...original.physics, velocity } } : {}),
+    };
+    runtime.arena.fieldWorld?.removedIds.delete(original.id);
     if (!asteroids?.some((body) => body.id === original.id)) asteroids?.push(restored);
+    const shared = runtime.arena.fieldWorld?.asteroids;
+    if (shared && shared !== asteroids && !shared.some((body) => body.id === original.id)) {
+      shared.push(restored);
+    }
     if (original.routeBlocking && !obstacles?.some((body) => body.id === original.id)) {
-      obstacles?.push({ id: original.id, position: restored.position, radius: original.radius });
+      obstacles?.push({
+        id: original.id,
+        position: restored.position,
+        radius: original.collisionRadius ?? original.radius,
+      });
     }
   }
 }

@@ -229,12 +229,12 @@ function coolingUnderFire(
   const own = ship.setup.weapons ?? [];
   const usable = own.filter((part) => part.weapon && part.weapon.rangeMeters >= range);
   if (!usable.length) return false;
-  if (own.some((part, index) => part.weapon && (ship.cooldowns[index] ?? 0) < 2.5)) return false;
+  if (own.some((part, index) => part.weapon && (ship.cooldowns?.[index] ?? 0) < 2.5)) return false;
   return (enemy.setup.weapons ?? []).some(
     (part, index) =>
       part.weapon &&
       range <= part.weapon.rangeMeters &&
-      (enemy.cooldowns[index] ?? 0) < 0.75 &&
+      (enemy.cooldowns?.[index] ?? 0) < 0.75 &&
       weaponInArc(enemy, ship.position, index, part.weapon)
   );
 }

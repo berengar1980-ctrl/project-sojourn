@@ -291,10 +291,15 @@ function applySelectedPlan(
 }
 
 /** Short tactical review, independent of the eight-second strategic clock. */
-function reviewLoadedBattery(ship: MutableCombatant, enemy: MutableCombatant, elapsed: number): void {
+function reviewLoadedBattery(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  elapsed: number
+): void {
   const current = ship.strategy;
   if (!current || !directional(current) || ship.ramApproach || ship.tactic === 'flee') return;
-  if (elapsed < (ship.nextWeaponReviewAt ?? 0) || elapsed - (current.postureSince ?? 0) < 2) return;
+  if (elapsed < (ship.nextWeaponReviewAt ?? 0) || elapsed - (current.postureSince ?? 0) < 2)
+    return;
   ship.nextWeaponReviewAt = elapsed + 2;
   const currentGroup: WeaponPostureGroup = {
     focus: current.focus === 'forward' ? 'forward' : 'broadside',
