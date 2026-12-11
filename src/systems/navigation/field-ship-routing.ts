@@ -87,7 +87,12 @@ function tryAbstractFieldOrder(
   return undefined;
 }
 
-function unreachableFieldTarget(target: WorldPoint, bounds?: ShipFlightBounds): boolean {
+function invalidFieldOrder(
+  target: WorldPoint,
+  goal: RouteGoalOptions,
+  bounds?: ShipFlightBounds
+): boolean {
+  if (goal.radius) return false;
   return Boolean(
     bounds &&
     (target.x < bounds.left ||
@@ -113,7 +118,7 @@ export function moveFieldShip(
   if (goal.radius && fieldExitReached(ship.position, target, goal.radius)) {
     return finishFieldOrder(ship);
   }
-  if (!goal.radius && unreachableFieldTarget(target, bounds)) {
+  if (invalidFieldOrder(target, goal, bounds)) {
     finishFieldOrder(ship);
     brakeShip(ship, dt, performance, bounds);
     ship.angularThrust = 0;

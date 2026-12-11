@@ -1,7 +1,6 @@
 import type { HullCondition } from '../../core/hull-scars';
 import type { SalvageLocalSpaceService, SalvageRuntimeOptions } from './salvage-local-space-types';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
-import { shipFlightBounds } from '../../core/ship-flight-physics';
 export type { SalvageLocalSpaceService } from './salvage-local-space-types';
 import {
   clampPoint,
@@ -13,7 +12,6 @@ import {
   SALVAGE_WORK_PHASE,
   salvageCombatReturnRoute,
   salvageApproachInRange,
-  salvageTrafficSolids,
   salvageWorkInRange,
   workPoint,
   type SalvageApproachPurpose,
@@ -44,8 +42,7 @@ import type { EconomyResourceId } from '../../core/economy-types';
 import type { WorldPoint } from '../../core/world-types';
 import { resetAutopilotMotion } from '../local-space/local-space-autopilot';
 import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
-import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
-import { fieldTrafficObstacles } from '../navigation/field-traffic-obstacles';
+import { advanceSalvageInertialNavigation } from './salvage-inertial-navigation';
 import { createSalvageEventController, resolveSalvageLocalEvent } from './salvage-event-service';
 import {
   createSalvageFieldService,
@@ -388,25 +385,18 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.ship.position.x - targetPoint.x,
       this.ship.position.y - targetPoint.y
     );
-    if (gap > 0.5 || Math.hypot(this.ship.velocity.x, this.ship.velocity.y) > 0.1) {
-      this.inertialNavigation.advance(
-        {
-          ship: this.ship,
-          target: targetPoint,
-          performance: this.options.flightPerformance ?? {
-            combatSpeed: this.options.approachSpeed,
-            accelerationMetersPerSecond2: 30,
-            turnRateRadiansPerSecond: 1.15 * (this.options.turnRateMultiplier ?? 1),
-          },
-          obstacles: [
-            ...solidFieldRockObstacles(salvageTrafficSolids(this.options.field)),
-            ...fieldTrafficObstacles(this.options.field, 'player'),
-          ],
-          clearance: Math.max(32, (this.options.shipLengthMeters ?? 70) * 0.46),
-          bounds: shipFlightBounds(this.options.field.width, this.options.field.height),
-          adaptiveSearch: true,
-          preferForwardTravel: true,
-        },
+    const wreck = findSalvageWreck(this.options.field, this.workTargetId);
+    const ready =
+      this.phase === 'approaching' &&
+      wreck &&
+      salvageApproachInRange(this.ship.position, wreck, this.approachPurpose === 'diagnose') &&
+      Math.hypot(this.ship.velocity.x, this.ship.velocity.y) <= 8;
+    if (!ready && (gap > 0.5 || Math.hypot(this.ship.velocity.x, this.ship.velocity.y) > 0.1)) {
+      advanceSalvageInertialNavigation(
+        this.inertialNavigation,
+        this.options,
+        this.ship,
+        targetPoint,
         deltaSeconds
       );
       return;

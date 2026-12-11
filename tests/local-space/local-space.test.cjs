@@ -473,7 +473,7 @@ assert(
 );
 assert(
   service.includes('this.advanceInertial(target, deltaSeconds)') &&
-    service.includes('preferForwardTravel: true'),
+    service.includes('advanceLocalInertialNavigation('),
   'manual navigation and mining approach must allow short reverse corrections'
 );
 assert(service.includes('integrateAsteroids'), 'service must advance rigid asteroid physics');

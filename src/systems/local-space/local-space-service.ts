@@ -13,8 +13,7 @@ import type { WorldPoint } from '../../core/world-types';
 import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/physical-ship-state';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
-import { fieldTrafficObstacles } from '../navigation/field-traffic-obstacles';
-import { solidFieldRockObstacles } from './local-asteroid-footprint';
+import { advanceLocalInertialNavigation } from './local-space-inertial-navigation';
 import {
   createShieldWorldGeometry,
   type ShieldWorldGeometry,
@@ -404,28 +403,11 @@ class LocalSpaceRuntime implements LocalSpaceService {
   }
 
   private advanceInertial(target: WorldPoint, deltaSeconds: number): readonly WorldPoint[] {
-    return this.inertialNavigation.advance(
-      {
-        ship: this.instance.ship,
-        target,
-        performance: this.options.flightPerformance ?? {
-          combatSpeed: this.approachSpeed,
-          accelerationMetersPerSecond2: 30,
-          turnRateRadiansPerSecond: 1.15 * this.turnRateMultiplier,
-        },
-        obstacles: [
-          ...solidFieldRockObstacles([
-            ...this.instance.asteroids,
-            ...(this.options.additionalObstacles?.() ?? []),
-          ]),
-          ...(this.options.getTrafficObstacles?.() ??
-            fieldTrafficObstacles(this.instance, 'player')),
-        ],
-        adaptiveSearch: true,
-        preferForwardTravel: true,
-        clearance: Math.max(this.shield.radiusX, this.shield.radiusY),
-        bounds: shipFlightBounds(this.instance.width, this.instance.height),
-      },
+    return advanceLocalInertialNavigation(
+      this.inertialNavigation,
+      this.options,
+      this.shield,
+      target,
       deltaSeconds
     );
   }

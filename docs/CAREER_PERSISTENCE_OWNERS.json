@@ -518,6 +518,14 @@
     "src/systems/ships/ship-developer-test-loadout.ts": {
       "mode": "derived",
       "reason": "Stateless developer-only preset that updates the existing authoritative ShipLoadoutService; loadouts are already persisted by the Career ships checkpoint."
+    },
+    "src/systems/local-space/local-space-inertial-navigation.ts": {
+      "mode": "transient",
+      "reason": "Stateless adapter for shared player maneuver execution; no independent world or save owner."
+    },
+    "src/systems/salvage/salvage-inertial-navigation.ts": {
+      "mode": "transient",
+      "reason": "Stateless adapter for shared player maneuver execution; no independent world or save owner."
     }
   }
 }

@@ -2759,3 +2759,7 @@ passed resource conservation, mining and salvage production, depot transfers
 and wreck lifecycle. It does not certify subsequent combat or save changes.
 A blocked traffic escape now uses the shared brake rather than falling back
 to the original blocked destination. Scheduler tests cover both LOD cadences.
+
+Player mining and salvage navigation adapters delegate to the same inertial
+runtime without independent state. Salvage may enter work when within the
+existing work radius at low speed rather than chase an exact drifting point.
