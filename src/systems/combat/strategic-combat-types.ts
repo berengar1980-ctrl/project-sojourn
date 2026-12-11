@@ -447,6 +447,8 @@ export interface MutableThrownAsteroid {
   readonly rotation3d?: Readonly<{ x: number; y: number; z: number }>;
   readonly effectSeed?: number;
   owner: StrategicCombatSide;
+  heldRock?: CombatVisualAsteroid;
+  heldMine?: MutableMine;
   asteroidId: string;
   mineDefinition?: ShipMineDefinition;
   position: { x: number; y: number };

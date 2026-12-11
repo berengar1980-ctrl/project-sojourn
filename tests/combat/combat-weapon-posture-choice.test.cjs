@@ -292,7 +292,11 @@ battery.strategy = {
 };
 battery.nextStrategyReviewAt = 8;
 reviewCombatStrategy(battery, batteryTarget, 'attacker', 2);
-assert.equal(battery.strategy.kind, 'broadside', 'loaded alternate battery wins the tactical review');
+assert.equal(
+  battery.strategy.kind,
+  'broadside',
+  'loaded alternate battery wins the tactical review'
+);
 assert.equal(battery.nextStrategyReviewAt, 8, 'strategic review clock is unchanged');
 battery.setup.armor = { front: 0.15 };
 battery.hullHp = battery.hullMaxHp;

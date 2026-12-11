@@ -1,6 +1,7 @@
 import { addHullScar } from './combat-hull-scars';
 import { nativeMineDamage } from './combat-native-damage';
 import { applyDamage, directionalHullDamage } from './strategic-combat-damage';
+import { ballisticInterceptPoint } from './combat-weapon-aim';
 import { distance, normalize } from './strategic-combat-geometry';
 import type {
   MutableCombatant,
@@ -16,16 +17,88 @@ const THROW_SPEED = 420;
 const COOLDOWN_SECONDS = 6;
 const CAPTURE_SECONDS = 0.65;
 const CHARGE_SECONDS = 0.85;
+const MAX_BLOCKED_SECONDS = 2;
+const THROW_CLEARANCE = 8;
 // Physical asteroid and wreck throws now deal one third of their original damage.
 // Thrown mines still use the unmodified mine definitions.
 const THROWN_OBJECT_SHIELD_DAMAGE = 130 / 3;
 const THROWN_OBJECT_HULL_DAMAGE = 95 / 3;
 
+type ThrowPoint = { x: number; y: number };
+
+function segmentDistance(start: ThrowPoint, end: ThrowPoint): number {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const fraction = Math.max(
+    0,
+    Math.min(1, -(start.x * dx + start.y * dy) / Math.max(0.000001, dx * dx + dy * dy))
+  );
+  return Math.hypot(start.x + dx * fraction, start.y + dy * fraction);
+}
+
+function relativePathDistance(
+  start: ThrowPoint,
+  end: ThrowPoint,
+  position: ThrowPoint,
+  velocity: ThrowPoint,
+  seconds: number
+): number {
+  return segmentDistance(
+    { x: start.x - position.x, y: start.y - position.y },
+    {
+      x: end.x - position.x - velocity.x * seconds,
+      y: end.y - position.y - velocity.y * seconds,
+    }
+  );
+}
+
+function shipRadius(ship: MutableCombatant): number {
+  return Math.max(
+    ship.setup.shieldGeometry?.radiusX ?? 30,
+    ship.setup.shieldGeometry?.radiusY ?? 20
+  );
+}
+
+function safeThrowAim(
+  runtime: StrategicCombatRuntime,
+  ship: MutableCombatant,
+  target: MutableCombatant,
+  position: ThrowPoint,
+  radius: number,
+  excludedId: string
+): ThrowPoint | null {
+  const point = ballisticInterceptPoint(position, target.position, target.velocity, THROW_SPEED);
+  const seconds = distance(position, point) / THROW_SPEED;
+  if (seconds <= 0 || seconds > 8) return null;
+  if (
+    relativePathDistance(position, point, ship.position, ship.velocity, seconds) <
+    shipRadius(ship) + radius + THROW_CLEARANCE
+  )
+    return null;
+  const blockers = [...(runtime.arena.obstacles ?? []), ...(runtime.arena.asteroids ?? [])];
+  if (
+    blockers.some(
+      (body) =>
+        body.id !== excludedId &&
+        relativePathDistance(
+          position,
+          point,
+          body.position,
+          body.velocity ?? { x: 0, y: 0 },
+          seconds
+        ) < body.radius + radius
+    )
+  )
+    return null;
+  return normalize(point.x - position.x, point.y - position.y);
+}
+
 function selectThrowable(
   runtime: StrategicCombatRuntime,
   side: StrategicCombatSide,
   ship: MutableCombatant,
-  reach: number
+  reach: number,
+  target: MutableCombatant
 ): {
   rock: CombatVisualAsteroid | undefined;
   mine: StrategicCombatRuntime['mines'][number] | undefined;
@@ -36,7 +109,17 @@ function selectThrowable(
     .filter(
       (candidate) => !runtime.thrownAsteroids.some((thrown) => thrown.asteroidId === candidate.id)
     )
-    .sort((a, b) => distance(ship.position, a.position) - distance(ship.position, b.position))[0];
+    .filter((candidate) =>
+      safeThrowAim(
+        runtime,
+        ship,
+        target,
+        candidate.position,
+        candidate.collisionRadius ?? candidate.radius,
+        candidate.id
+      )
+    )
+    .sort((a, b) => distance(a.position, target.position) - distance(b.position, target.position))[0];
   // Reuse the same five-phase throw for an existing, armed OWN mine.
   // Never capture an opposing mine or fabricate ammunition.
   const mine = !rock
@@ -44,7 +127,8 @@ function selectThrowable(
         (candidate) =>
           candidate.owner === side &&
           candidate.armedSeconds <= 0 &&
-          distance(ship.position, candidate.position) <= reach
+          distance(ship.position, candidate.position) <= reach &&
+          safeThrowAim(runtime, ship, target, candidate.position, 9, 'mine-' + candidate.id)
       )
     : undefined;
   return { rock, mine };
@@ -84,7 +168,8 @@ function queueTractorThrow(
     ...(rock?.containerVariant ? { containerVariant: rock.containerVariant } : {}),
     ...(rock?.rotation3d ? { rotation3d: { ...rock.rotation3d } } : {}),
     ...(rock?.effectSeed !== undefined ? { effectSeed: rock.effectSeed } : {}),
-    ...(mine ? { mineDefinition: mine.definition } : {}),
+    ...(mine ? { mineDefinition: mine.definition, heldMine: mine } : {}),
+    ...(rock ? { heldRock: rock } : {}),
     position: { ...position },
     radius: rock?.radius ?? 9,
     collisionRadius: rock?.collisionRadius ?? rock?.radius ?? 9,
@@ -106,14 +191,18 @@ export function maybeLaunchTractorAsteroid(
   if ((ship.tractorThrowCooldown ?? 0) > 0 || target.hullHp <= 0) return;
   const reach = Math.min(700, ship.setup.tractorRangeMeters ?? 0);
   if (reach <= 0 || distance(ship.position, target.position) > 1200) return;
-  const { rock, mine } = selectThrowable(runtime, side, ship, reach);
+  const { rock, mine } = selectThrowable(runtime, side, ship, reach, target);
   if (!rock && !mine) return;
   const position = rock?.position ?? mine!.position;
-  const lead = distance(position, target.position) / THROW_SPEED;
-  const aim = normalize(
-    target.position.x + target.velocity.x * lead - position.x,
-    target.position.y + target.velocity.y * lead - position.y
+  const aim = safeThrowAim(
+    runtime,
+    ship,
+    target,
+    position,
+    rock?.collisionRadius ?? rock?.radius ?? 9,
+    rock?.id ?? 'mine-' + mine!.id
   );
+  if (!aim) return;
   // Remove the captured rock from normal asteroid physics; it now has one
   // authoritative projectile position instead of a duplicate stationary body.
   removeCapturedThrowable(runtime, rock, mine);
@@ -150,12 +239,20 @@ function recordTractorLaunch(
   });
 }
 
-function hitThrownAsteroid(runtime: StrategicCombatRuntime, rock: MutableThrownAsteroid): boolean {
+function hitThrownAsteroid(
+  runtime: StrategicCombatRuntime,
+  rock: MutableThrownAsteroid,
+  previous: ThrowPoint
+): boolean {
   const enemy = rock.owner === 'attacker' ? runtime.defender : runtime.attacker;
   const hitRadius =
     (rock.collisionRadius ?? rock.radius) +
     Math.max(enemy.setup.shieldGeometry?.radiusX ?? 30, enemy.setup.shieldGeometry?.radiusY ?? 20);
-  if (distance(rock.position, enemy.position) > hitRadius) return false;
+  if (
+    relativePathDistance(previous, rock.position, enemy.position, { x: 0, y: 0 }, 0) >
+    hitRadius
+  )
+    return false;
   if (rock.mineDefinition) {
     const source = rock.owner === 'attacker' ? runtime.attacker : runtime.defender;
     runtime.impactSerial += 1;
@@ -231,29 +328,91 @@ function hitThrownAsteroid(runtime: StrategicCombatRuntime, rock: MutableThrownA
   return true;
 }
 
-function advanceRockPhase(rock: MutableThrownAsteroid, dt: number): void {
+/** Keep the held object outside the live ship envelope, not at a stale anchor. */
+function moveHeldRock(rock: MutableThrownAsteroid, ship: MutableCombatant, dt: number): void {
+  rock.origin = { ...ship.position };
+  const dx = rock.position.x - ship.position.x;
+  const dy = rock.position.y - ship.position.y;
+  const length = Math.hypot(dx, dy);
+  const minimum = shipRadius(ship) + (rock.collisionRadius ?? rock.radius) + THROW_CLEARANCE;
+  const direction =
+    length > 0.001
+      ? normalize(dx, dy)
+      : { x: Math.cos(ship.headingRadians ?? 0), y: Math.sin(ship.headingRadians ?? 0) };
+  const preferred = Math.max(110, minimum);
+  const offset = Math.max(minimum, length - Math.min(Math.max(0, length - preferred), 150 * dt));
+  rock.position.x = ship.position.x + direction.x * offset;
+  rock.position.y = ship.position.y + direction.y * offset;
+}
+
+function releaseHeldRock(runtime: StrategicCombatRuntime, rock: MutableThrownAsteroid): void {
+  if (rock.heldMine) {
+    runtime.mines.push({ ...rock.heldMine, position: { ...rock.position } });
+  } else if (rock.heldRock) {
+    const original = rock.heldRock;
+    const asteroids = runtime.arena.asteroids as CombatVisualAsteroid[] | undefined;
+    const obstacles = runtime.arena.obstacles as StrategicCombatObstacle[] | undefined;
+    const restored = { ...original, position: { ...rock.position }, velocity: { x: 0, y: 0 } };
+    if (!asteroids?.some((body) => body.id === original.id)) asteroids?.push(restored);
+    if (original.routeBlocking && !obstacles?.some((body) => body.id === original.id)) {
+      obstacles?.push({ id: original.id, position: restored.position, radius: original.radius });
+    }
+  }
+}
+
+function advanceHeldRock(
+  runtime: StrategicCombatRuntime,
+  rock: MutableThrownAsteroid,
+  dt: number
+): boolean {
+  const ship = runtime[rock.owner];
+  const target = rock.owner === 'attacker' ? runtime.defender : runtime.attacker;
   rock.ageSeconds += dt;
-  if (rock.phase === 'capture') {
-    const dx = rock.origin.x - rock.position.x;
-    const dy = rock.origin.y - rock.position.y;
-    const length = Math.hypot(dx, dy);
-    if (length > 110) {
-      const movement = Math.min(length - 110, 150 * dt);
-      rock.position.x += (dx / length) * movement;
-      rock.position.y += (dy / length) * movement;
-    }
-    if (rock.ageSeconds >= CAPTURE_SECONDS) rock.phase = 'charge';
-    return;
+  moveHeldRock(rock, ship, dt);
+  if (ship.hullHp <= 0 || ship.subsystems.tractor <= 0 || ship.powerFault === 'total') {
+    releaseHeldRock(runtime, rock);
+    return true;
   }
-  if (rock.phase === 'charge') {
-    if (rock.ageSeconds >= CAPTURE_SECONDS + CHARGE_SECONDS) {
-      rock.phase = 'flight';
-      rock.ageSeconds = 0;
-    }
-    return;
+  if (rock.ageSeconds < CAPTURE_SECONDS) return false;
+  rock.phase = 'charge';
+  if (rock.ageSeconds < CAPTURE_SECONDS + CHARGE_SECONDS) return false;
+  const aim = safeThrowAim(
+    runtime,
+    ship,
+    target,
+    rock.position,
+    rock.collisionRadius ?? rock.radius,
+    rock.asteroidId
+  );
+  if (aim && target.hullHp > 0 && ship.shieldHp <= 0) {
+    rock.velocity = { x: aim.x * THROW_SPEED, y: aim.y * THROW_SPEED };
+    rock.phase = 'flight';
+    rock.ageSeconds = 0;
+    delete rock.heldRock;
+    delete rock.heldMine;
+    return false;
   }
+  if (rock.ageSeconds < CAPTURE_SECONDS + CHARGE_SECONDS + MAX_BLOCKED_SECONDS) return false;
+  releaseHeldRock(runtime, rock);
+  return true;
+}
+
+function advanceFlyingRock(
+  runtime: StrategicCombatRuntime,
+  rock: MutableThrownAsteroid,
+  dt: number
+): boolean {
+  const previous = { ...rock.position };
+  rock.ageSeconds += dt;
   rock.position.x += rock.velocity.x * dt;
   rock.position.y += rock.velocity.y * dt;
+  const blocked = [...(runtime.arena.obstacles ?? []), ...(runtime.arena.asteroids ?? [])].some(
+    (body) =>
+      body.id !== rock.asteroidId &&
+      relativePathDistance(previous, rock.position, body.position, { x: 0, y: 0 }, 0) <=
+        body.radius + (rock.collisionRadius ?? rock.radius)
+  );
+  return blocked || hitThrownAsteroid(runtime, rock, previous) || rock.ageSeconds > 8;
 }
 
 export function advanceThrownAsteroids(
@@ -268,11 +427,11 @@ export function advanceThrownAsteroids(
   }
   for (let index = runtime.thrownAsteroids.length - 1; index >= 0; index -= 1) {
     const rock = runtime.thrownAsteroids[index]!;
-    const wasFlying = rock.phase === 'flight';
-    advanceRockPhase(rock, dt);
-    if (rock.phase !== 'flight') continue;
-    if ((wasFlying && hitThrownAsteroid(runtime, rock)) || rock.ageSeconds > 8) {
-      runtime.thrownAsteroids.splice(index, 1);
-    }
+    if (owner !== 'both' && rock.owner !== owner) continue;
+    const finished =
+      rock.phase === 'flight'
+        ? advanceFlyingRock(runtime, rock, dt)
+        : advanceHeldRock(runtime, rock, dt);
+    if (finished) runtime.thrownAsteroids.splice(index, 1);
   }
 }

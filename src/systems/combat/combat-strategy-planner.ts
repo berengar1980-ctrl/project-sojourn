@@ -7,6 +7,7 @@ import type {
 import {
   scoreWeaponPosture,
   projectedPostureDamage,
+  projectedBatterySequence,
   weaponGroup,
   type WeaponPostureGroup,
 } from './combat-weapon-posture-score';
@@ -293,8 +294,7 @@ function applySelectedPlan(
 function reviewLoadedBattery(ship: MutableCombatant, enemy: MutableCombatant, elapsed: number): void {
   const current = ship.strategy;
   if (!current || !directional(current) || ship.ramApproach || ship.tactic === 'flee') return;
-  if (elapsed < (ship.nextWeaponReviewAt ?? 0) || elapsed - (current.postureSince ?? 0) < 2)
-    return;
+  if (elapsed < (ship.nextWeaponReviewAt ?? 0) || elapsed - (current.postureSince ?? 0) < 2) return;
   ship.nextWeaponReviewAt = elapsed + 2;
   const currentGroup: WeaponPostureGroup = {
     focus: current.focus === 'forward' ? 'forward' : 'broadside',
@@ -304,19 +304,18 @@ function reviewLoadedBattery(ship: MutableCombatant, enemy: MutableCombatant, el
   const currentDamage = projectedPostureDamage(ship, enemy, currentGroup, horizon);
   const options = candidatePlans(ship, enemy, elapsed).filter(directional);
   const ranked = options
-    .map((plan) => ({
-      plan,
-      damage: projectedPostureDamage(
-        ship,
-        enemy,
-        {
-          focus: plan.focus === 'forward' ? 'forward' : 'broadside',
-          ...(plan.broadsideFacing ? { facing: plan.broadsideFacing } : {}),
-        },
-        horizon
-      ),
-    }))
-    .sort((a, b) => b.damage - a.damage);
+    .map((plan) => {
+      const group: WeaponPostureGroup = {
+        focus: plan.focus === 'forward' ? 'forward' : 'broadside',
+        ...(plan.broadsideFacing ? { facing: plan.broadsideFacing } : {}),
+      };
+      return {
+        plan,
+        damage: projectedPostureDamage(ship, enemy, group, horizon),
+        sequence: projectedBatterySequence(ship, enemy, group, currentGroup),
+      };
+    })
+    .sort((a, b) => b.damage + b.sequence * 0.25 - (a.damage + a.sequence * 0.25));
   const best = ranked[0];
   if (!best || best.damage <= currentDamage * 1.35 || best.damage <= 0) return;
   if (best.plan.kind === current.kind && best.plan.broadsideFacing === current.broadsideFacing)

@@ -194,10 +194,7 @@ export function projectedPostureDamage(
   const turn = Math.abs(wrapAngle(heading - ship.headingRadians));
   const turnSeconds = turn / Math.max(0.25, ship.setup.turnRateRadiansPerSecond ?? 0.72);
   const projected = { ...ship, headingRadians: heading };
-  const range = Math.hypot(
-    ship.position.x - enemy.position.x,
-    ship.position.y - enemy.position.y
-  );
+  const range = Math.hypot(ship.position.x - enemy.position.x, ship.position.y - enemy.position.y);
   return ship.setup.weapons.reduce((total, component, index) => {
     const profile = component.weapon;
     const installed = weaponGroup(ship, index);
@@ -213,4 +210,27 @@ export function projectedPostureDamage(
         : (profile.combatHullDamage ?? profile.hullDamage);
     return total + Math.max(0, damage) * (1 + Math.floor((horizon - ready) / cycle));
   }, 0);
+}
+
+/** Evaluate a short two-battery sequence without mutating the live actor. */
+export function projectedBatterySequence(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  first: WeaponPostureGroup,
+  next: WeaponPostureGroup
+): number {
+  const firstDamage = projectedPostureDamage(ship, enemy, first, 3);
+  const future = {
+    ...ship,
+    headingRadians: aimedHeading(ship, enemy, first),
+    cooldowns: ship.cooldowns.map((remaining, index) => {
+      const installed = weaponGroup(ship, index);
+      const profile = ship.setup.weapons[index]?.weapon;
+      if (installed && profile && matches(installed, first) && firstDamage > 0) {
+        return Math.max(0, effectiveWeaponCycleSeconds(profile, ship.setup.cycleTimeMultiplier));
+      }
+      return Math.max(0, remaining - 3);
+    }),
+  };
+  return firstDamage + projectedPostureDamage(future, enemy, next, 3) * 0.65;
 }

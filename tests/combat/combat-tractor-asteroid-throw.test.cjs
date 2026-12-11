@@ -83,3 +83,27 @@ runtime.thrownAsteroids.push(wreck);
 advanceThrownAsteroids(runtime, 0.08);
 assert(Math.abs(defender.hullHp - (300 - 95 / 3)) < 1e-8, 'wreck throw uses one-third hull damage');
 console.log('PASS shield-gated tractor asteroid projectile and dual-layer impact');
+
+// A moving opponent during charge must be aimed at using the final rock position.
+const movingOwner = ship(200, 0);
+const movingTarget = ship(650, 120);
+const movingRuntime = {
+  arena: { asteroids: [{ ...asteroid, position: { x: 300, y: 250 } }], obstacles: [] },
+  attacker: movingOwner,
+  defender: movingTarget,
+  thrownAsteroids: [],
+  elapsedSeconds: 0,
+  combatLog: [],
+  impactSerial: 0,
+};
+movingTarget.velocity.y = 120;
+maybeLaunchTractorAsteroid(movingRuntime, 'attacker', movingOwner, movingTarget);
+assert.equal(movingRuntime.thrownAsteroids.length, 1);
+for (let tick = 0; tick < 60; tick += 1) {
+  movingTarget.position.y += movingTarget.velocity.y * 0.08;
+  movingOwner.position.x += 2;
+  advanceThrownAsteroids(movingRuntime, 0.08);
+}
+assert(movingTarget.shieldHp < 120, 'release-time intercept hits the moving target');
+assert.equal(movingOwner.hullHp, 300, 'throw never damages its own source');
+console.log('PASS release-time lead and live tractor anchor');

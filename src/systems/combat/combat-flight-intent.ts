@@ -219,6 +219,26 @@ function stalledCloseEncounter(
   return range < 155 && separating < 12 && enemy.tactic !== 'flee';
 }
 
+function coolingUnderFire(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  range: number
+): boolean {
+  if (!ship.strategy || ship.strategy.kind === 'tractor_lock' || ship.tactic === 'minefield')
+    return false;
+  const own = ship.setup.weapons ?? [];
+  const usable = own.filter((part) => part.weapon && part.weapon.rangeMeters >= range);
+  if (!usable.length) return false;
+  if (own.some((part, index) => part.weapon && (ship.cooldowns[index] ?? 0) < 2.5)) return false;
+  return (enemy.setup.weapons ?? []).some(
+    (part, index) =>
+      part.weapon &&
+      range <= part.weapon.rangeMeters &&
+      (enemy.cooldowns[index] ?? 0) < 0.75 &&
+      weaponInArc(enemy, ship.position, index, part.weapon)
+  );
+}
+
 function extendIntent(away: CombatPoint, side: CombatPoint): CombatFlightIntent {
   return {
     kind: 'extend',
@@ -303,6 +323,10 @@ export function chooseCombatFlightIntent(
   // A ship inside its minimum useful firing envelope must not be ordered
   // towards the enemy by a separate forward-weapon alignment rule.
   if (range < Math.max(155, desiredRange * 0.62)) {
+    return extendIntent(away, side);
+  }
+
+  if (range < desiredRange * 1.15 && coolingUnderFire(ship, enemy, range)) {
     return extendIntent(away, side);
   }
 
