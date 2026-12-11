@@ -106,7 +106,7 @@ assert.equal(check.strokes, 2, 'Möbius shield contact draws two independent fie
 
 const mountsDir = path.join(root, 'src/data/ships');
 const mounts = fs.readdirSync(mountsDir).filter((name) => name.endsWith('.hardpoints.json'));
-assert.equal(mounts.length, 37);
+assert.equal(mounts.length, 38);
 for (const file of mounts) {
   const points = JSON.parse(fs.readFileSync(path.join(mountsDir, file), 'utf8'));
   const fronts = points.weaponMounts.filter(
