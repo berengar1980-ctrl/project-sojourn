@@ -80,7 +80,11 @@ export function activeManeuverThrusterBursts(
   _timeSeconds: number
 ): readonly ManeuverThrusterBurst[] {
   const travel = demand.lateralCruiseThrust ?? 0;
-  if (travel && Math.abs(demand.lateralThrust) < Math.abs(travel)) {
+  if (
+    travel &&
+    Math.abs(demand.lateralThrust) < Math.abs(travel) &&
+    (Math.abs(demand.lateralThrust) <= 0.02 || Math.sign(demand.lateralThrust) === Math.sign(travel))
+  ) {
     demand = { ...demand, lateralThrust: travel };
   }
   const turn = demand.angularThrust;
@@ -142,9 +146,12 @@ export class ThrusterPresentation {
     const angularThrust = this.angular.update(demand.angularThrust, 0.02, now);
     const turning = hasRotationDemand({ ...demand, angularThrust });
     if (turning && !demand.lateralCruiseThrust) this.lateral.reset();
-    const lateralThrust = turning && !demand.lateralCruiseThrust
-      ? demand.lateralThrust
-      : this.lateral.update(demand.lateralThrust, 0.08, now);
+    if (demand.lateralCruiseThrust && Math.abs(demand.lateralThrust) <= 0.02)
+      this.lateral.reset();
+    const lateralThrust =
+      turning && !demand.lateralCruiseThrust
+        ? demand.lateralThrust
+        : this.lateral.update(demand.lateralThrust, 0.08, now);
     const threshold =
       demand.longitudinalThrust > 0 && source.engines?.length ? 0.01 : turning ? 0.02 : 0.08;
     // Braking must extinguish the drive immediately, including small sign changes.
