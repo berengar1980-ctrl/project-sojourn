@@ -39,6 +39,14 @@ jobs:
             git diff -- .
             exit 1
           fi
+      - name: Tactical balance comparison (base and PR)
+        if: always() && github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/sojourn-base" "$BASE_SHA"
+          node scripts/audit-combat-tactical-balance.cjs "$RUNNER_TEMP/sojourn-base"
+          node scripts/audit-combat-tactical-balance.cjs .
       - name: Check ESLint
         run: npm run lint
       - name: Check TypeScript

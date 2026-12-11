@@ -279,6 +279,7 @@ function applySelectedPlan(
   if (changed || phaseChanged || stalled) {
     clearCombatRoute(ship);
     delete ship.flightPass;
+    delete ship.regularManeuver;
     delete ship.lastPlanPhaseChangeAt;
   }
   const { phase: _phase, ...fresh } = selected;

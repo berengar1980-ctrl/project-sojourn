@@ -230,7 +230,13 @@ function coolingUnderFire(
   const own = ship.setup.weapons ?? [];
   const usable = own.filter((part) => part.weapon && part.weapon.rangeMeters >= range);
   if (!usable.length) return false;
-  if (own.some((part, index) => part.weapon && (ship.cooldowns?.[index] ?? 0) < 2.5)) return false;
+  if (
+    own.some(
+      (part, index) =>
+        part.weapon && range <= part.weapon.rangeMeters && (ship.cooldowns?.[index] ?? 0) < 2.5
+    )
+  )
+    return false;
   return (enemy.setup.weapons ?? []).some(
     (part, index) =>
       part.weapon &&
@@ -325,6 +331,7 @@ function projectedCombatant(
 }
 
 function tacticDamage(ship: MutableCombatant, enemy: MutableCombatant): number {
+  if (!ship.setup.weapons?.length) return 0;
   const group: WeaponPostureGroup = {
     focus: ship.strategy?.focus === 'forward' ? 'forward' : 'turret',
   };
@@ -347,7 +354,10 @@ function maneuverUtility(
   const speed = (ship.setup.combatSpeed ?? 120) * option.intent.speedFactor;
   const future = projectedCombatant(ship, option.intent.direction, speed, 2);
   const target = projectedCombatant(enemy, enemy.velocity, 1, 2);
-  const range = Math.hypot(future.position.x - target.position.x, future.position.y - target.position.y);
+  const range = Math.hypot(
+    future.position.x - target.position.x,
+    future.position.y - target.position.y
+  );
   const error = Math.abs(range - desired) / Math.max(180, desired);
   const danger = range < Math.max(155, desired * 0.45) ? 2 : 0;
   const own = tacticDamage(future, target);
@@ -369,7 +379,8 @@ function selectRegularManeuver(
   const armed = ship.setup.weapons?.some((part) => part.weapon);
   const previous = ship.regularManeuver;
   const remaining = Math.max(0, (previous?.remaining ?? 0) - dt);
-  const retained = remaining > 0 ? options.find((option) => option.label === previous?.label) : null;
+  const retained =
+    armed && remaining > 0 ? options.find((option) => option.label === previous?.label) : null;
   const selected =
     retained ??
     options.reduce((best, option) => {

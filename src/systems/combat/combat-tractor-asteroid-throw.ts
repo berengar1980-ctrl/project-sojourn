@@ -367,6 +367,9 @@ function hitThrownAsteroid(
 
 /** Keep the held object outside the live ship envelope, not at a stale anchor. */
 function moveHeldRock(rock: MutableThrownAsteroid, ship: MutableCombatant, dt: number): void {
+  // Preserve the held offset as the tractor source translates.
+  rock.position.x += ship.position.x - rock.origin.x;
+  rock.position.y += ship.position.y - rock.origin.y;
   rock.origin = { ...ship.position };
   const dx = rock.position.x - ship.position.x;
   const dy = rock.position.y - ship.position.y;
