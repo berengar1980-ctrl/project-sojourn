@@ -11,6 +11,9 @@ export function usefulRamAttempt(attacker: MutableCombatant, defender: MutableCo
   const confidence = Math.min(1, bowArmor / 0.15);
   if (attacker.subsystems.engine <= 0) return false;
   if (attacker.hullHp < attacker.hullMaxHp * (0.65 - 0.1 * confidence)) return false;
+  // A committed charge is not a new risk decision on every physics tick.
+  // Damage, explicit retreat and unavailable propulsion still override it.
+  if (attacker.ramApproach?.phase === 'impact' && defender.hullHp > 0) return true;
   if (attacker.shieldMaxHp <= 0) return false;
   // Armored bows can deliberately ram while shields are empty; compare the
   // expected collision cost instead of demanding a fixed shield reserve.

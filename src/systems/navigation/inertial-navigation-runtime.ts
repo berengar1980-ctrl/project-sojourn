@@ -196,6 +196,7 @@ export class InertialNavigationRuntime {
 
   private resolveGoal(input: ManeuverPlanningInput, seconds: number): ManeuverPlanningInput {
     const ship = input.ship;
+    if (input.committedImpact) return input;
     const occupied =
       !input.continuousFlight &&
       input.obstacles.some(

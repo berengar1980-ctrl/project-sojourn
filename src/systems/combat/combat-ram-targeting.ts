@@ -124,11 +124,12 @@ function advanceRamImpact(
   movingTarget: boolean
 ): void {
   approach.impactElapsedSeconds = (approach.impactElapsedSeconds ?? 0) + deltaSeconds;
+  // Measure consecutive lack of closing progress, not the age of the charge.
   const stalledNearContact = range <= RAM_RETRY_DISTANCE && closingSpeed < 25;
+  approach.stalledSeconds = closingSpeed >= 25 ? 0 : (approach.stalledSeconds ?? 0) + deltaSeconds;
   const closeRetry = movingTarget ? RAM_MOVING_TARGET_CLOSE_RETRY_SECONDS : RAM_CLOSE_RETRY_SECONDS;
   if (
-    approach.impactElapsedSeconds < (stalledNearContact ? closeRetry : RAM_IMPACT_RETRY_SECONDS) ||
-    (range <= RAM_RETRY_DISTANCE && !stalledNearContact)
+    approach.stalledSeconds < (stalledNearContact ? closeRetry : RAM_IMPACT_RETRY_SECONDS)
   ) {
     return;
   }
@@ -139,6 +140,7 @@ function advanceRamImpact(
   approach.flankDirection = { x: sideX, y: sideY };
   approach.intercept = false;
   approach.impactElapsedSeconds = 0;
+  approach.stalledSeconds = 0;
   approach.retryCooldownSeconds = RAM_RETRY_COOLDOWN_SECONDS;
 }
 
@@ -211,6 +213,7 @@ export function ramFlankTarget(
     if (range < 470 && approach.phase !== 'impact') {
       approach.phase = 'impact';
       approach.impactElapsedSeconds = 0;
+      approach.stalledSeconds = 0;
     }
     return predicted;
   }
@@ -233,6 +236,7 @@ export function ramFlankTarget(
   ) {
     approach.phase = 'impact';
     approach.impactElapsedSeconds = 0;
+    approach.stalledSeconds = 0;
   }
   if (approach.phase === 'impact') return predicted;
   return {

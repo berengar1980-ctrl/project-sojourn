@@ -35,6 +35,8 @@ export interface ManeuverPlanningInput {
   readonly preferForwardTravel?: boolean;
   readonly speedFactor?: number;
   readonly continuousFlight?: boolean;
+  /** Tactical impact is a through-target pass, not an arrival or docking order. */
+  readonly committedImpact?: boolean;
 }
 
 export interface ManeuverPlan {
@@ -316,6 +318,18 @@ function nearbyObstacles(input: ManeuverPlanningInput, horizon: number): FieldRo
   });
 }
 
+function remainingFlightDistance(input: ManeuverPlanningInput, position: WorldPoint): number {
+  if (!input.committedImpact) return range(position, input.target);
+  // Score forward progress through the target rather than penalizing a
+  // forecast that passes its center after the real contact would occur.
+  const dx = input.target.x - input.ship.position.x;
+  const dy = input.target.y - input.ship.position.y;
+  const distance = Math.max(1, Math.hypot(dx, dy));
+  const x = input.target.x - position.x;
+  const y = input.target.y - position.y;
+  return (x * dx + y * dy + Math.abs(x * dy - y * dx)) / distance;
+}
+
 function forecast(
   input: ManeuverPlanningInput,
   maneuver: FlightManeuver,
@@ -353,13 +367,13 @@ function forecast(
       seconds;
     time += seconds;
   }
-  const remaining = range(trial.position, input.target);
+  const remaining = remainingFlightDistance(input, trial.position);
   const speed = Math.hypot(trial.velocity.x, trial.velocity.y);
   const stoppingDistance =
     speed ** 2 / Math.max(1, 2 * input.performance.accelerationMetersPerSecond2);
   const overshoot = input.continuousFlight ? 0 : Math.max(0, stoppingDistance - remaining);
   const commandedSpeed = input.performance.combatSpeed * (input.speedFactor ?? 1);
-  const excessSpeed = input.continuousFlight
+  const excessSpeed = input.continuousFlight && !input.committedImpact
     ? Math.max(0, speed - commandedSpeed * (input.performance.maneuver?.boostActive ? 1.65 : 1))
     : 0;
   const score =
@@ -369,11 +383,22 @@ function forecast(
     excessSpeed * horizon * 2 -
     effort * 0.5 -
     forwardTravelPenalty(input, trial) -
+    impactVelocityPenalty(input, trial) -
     (input.preferredHeading === undefined
       ? 0
       : 35 * Math.abs(Math.sin((trial.headingRadians - input.preferredHeading) / 2))) +
     (maneuver === previous ? Math.min(3, remaining * 0.05) : 0);
   return { maneuver, trajectory, safe: true, score, durationSeconds: horizon };
+}
+
+function impactVelocityPenalty(input: ManeuverPlanningInput, trial: PhysicalShipState): number {
+  if (!input.committedImpact) return 0;
+  const heading = Math.atan2(
+    input.target.y - input.ship.position.y,
+    input.target.x - input.ship.position.x
+  );
+  const closing = trial.velocity.x * Math.cos(heading) + trial.velocity.y * Math.sin(heading);
+  return Math.max(0, input.performance.combatSpeed - closing);
 }
 
 function betterPlan(plan: ManeuverPlan, best: ManeuverPlan | undefined): boolean {

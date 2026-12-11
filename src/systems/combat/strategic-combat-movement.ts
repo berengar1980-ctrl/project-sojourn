@@ -202,6 +202,7 @@ export function performCombatThrust(
     intendedDestination
   );
   const shield = combatant.setup.shieldGeometry;
+  const committedImpact = deliberateRam && combatant.ramApproach?.phase === 'impact';
   const tractorLocked = updateTractorLock(combatant, enemy, arena);
   const order = [combatant.tactic, deliberateRam, combatant.ramApproach?.phase ?? ''].join(':');
   const previousOrder = combatant.navigationOrder;
@@ -220,8 +221,9 @@ export function performCombatThrust(
       adaptiveSearch: true,
       speedFactor: targetSpeedFactor,
       continuousFlight: targetSpeedFactor > 0 && combatant.tactic !== 'flee',
+      ...(committedImpact ? { committedImpact: true } : {}),
       ...(combatant.tactic === 'flee' ||
-      (deliberateRam && (enemy.ramApproach || combatant.ramApproach?.phase === 'impact'))
+      (deliberateRam && (enemy.ramApproach || committedImpact))
         ? { preferForwardTravel: true }
         : {}),
       ...(strafeDirection

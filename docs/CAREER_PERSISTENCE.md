@@ -2812,3 +2812,12 @@ The shared geometry types are compile-time contracts with no saved state.
 Mining availability is derived from the fitted equipment at scene creation.
 Ram restaging uses the existing approach state and hull geometry; no new
 checkpoint fields, migrations or state owners are introduced.
+
+### Committed ram impact
+
+A final ram charge retains its tactical intent until physical contact or a
+real abort condition. The optional stalledSeconds counter belongs to the
+existing serialized ram approach, defaults to zero for older saves, and
+measures consecutive lack of closing progress. The planner uses a derived
+through-target objective during impact only; unrelated obstacle avoidance,
+normal arrivals and collision damage remain with their existing owners.

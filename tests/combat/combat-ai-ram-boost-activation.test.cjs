@@ -53,6 +53,18 @@ assert(committed.direction.y < 0, 'approach stays committed through contact');
 
 // A target turning through an orbit must be intercepted ahead of its motion,
 // rather than chasing a flank waypoint that rotates with the target's hull.
+// The age of a charge must not count as stalled time while the target closes.
+const closingShip = actor(350);
+const closingTarget = actor(700);
+closingShip.ramApproach = { side: 1, phase: 'impact', impactElapsedSeconds: 7.9 };
+closingShip.velocity = { x: 90, y: 0 };
+for (let tick = 0; tick < 30; tick += 1) {
+  closingShip.position.x += 8;
+  chooseCombatFlightIntent(closingShip, closingTarget, 500, arena, 0.08, true);
+}
+assert.equal(closingShip.ramApproach.phase, 'impact', 'closing charge cannot expire before contact');
+assert.equal(closingShip.ramApproach.stalledSeconds, 0);
+
 const orbiter = actor(700);
 orbiter.position = { x: 700, y: 500 };
 orbiter.velocity = { x: 0, y: 110 };
