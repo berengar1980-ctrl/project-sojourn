@@ -4,6 +4,7 @@ import { applyDamage, directionalHullDamage } from './strategic-combat-damage';
 import {
   relativePathDistance,
   safeThrowAim,
+  throwSelectionCost,
   shipRadius,
   THROW_CLEARANCE,
   THROW_SPEED,
@@ -57,7 +58,9 @@ function selectThrowable(
       )
     )
     .sort(
-      (a, b) => distance(a.position, target.position) - distance(b.position, target.position)
+      (a, b) =>
+        throwSelectionCost(ship, target, a.position, a.collisionRadius ?? a.radius) -
+        throwSelectionCost(ship, target, b.position, b.collisionRadius ?? b.radius)
     )[0];
   // Reuse the same five-phase throw for an existing, armed OWN mine.
   // Never capture an opposing mine or fabricate ammunition.
@@ -380,6 +383,12 @@ function advanceFlyingRock(
   rock.ageSeconds += dt;
   rock.position.x += rock.velocity.x * dt;
   rock.position.y += rock.velocity.y * dt;
+  const owner = runtime[rock.owner];
+  if (
+    relativePathDistance(previous, rock.position, owner.position, { x: 0, y: 0 }, 0) <
+    shipRadius(owner) + (rock.collisionRadius ?? rock.radius)
+  )
+    return true;
   const blocked = [...(runtime.arena.obstacles ?? []), ...(runtime.arena.asteroids ?? [])].some(
     (body) =>
       body.id !== rock.asteroidId &&

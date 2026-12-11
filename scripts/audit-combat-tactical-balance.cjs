@@ -130,5 +130,19 @@ function run(scenario, seed) {
     ...metrics,
   };
 }
-const results = scenarios.flatMap((scenario) => [70, 71].map((seed) => run(scenario, seed)));
+const results = scenarios.flatMap((scenario) =>
+  [25, 60, 90].flatMap((aggression) =>
+    [70, 71].map((seed) => ({
+      aggression,
+      ...run(
+        {
+          ...scenario,
+          first: { ...scenario.first, aiAggression: aggression },
+          second: { ...scenario.second, aiAggression: aggression },
+        },
+        seed
+      ),
+    }))
+  )
+);
 process.stdout.write(JSON.stringify({ root, scenarios: results }, null, 2) + '\n');

@@ -2919,3 +2919,8 @@ The tactical replay baseline was remeasured in CI 48875389285 after the
 intent changes; deterministic repeat, finite state, arena bounds, twelve
 seeded motion regressions and dense-field clearance remained mandatory.
 Prior strict hashes remain in git history.
+
+The tactical maneuver selector also accepts optional flank and cover labels.
+It compares a short two-stage forecast without persisting forecast actors
+or commanding a second navigation system. Existing committed passages,
+explicit retreat and minefield orders retain their priority.

@@ -81,7 +81,7 @@ function validTacticalClock(value: Record<string, unknown>): boolean {
   if (maneuver === undefined) return true;
   return (
     record(maneuver) &&
-    ['approach', 'orbit', 'pass', 'extend'].includes(String(maneuver.label)) &&
+    ['approach', 'orbit', 'pass', 'extend', 'flank', 'cover'].includes(String(maneuver.label)) &&
     finite(maneuver.remaining)
   );
 }

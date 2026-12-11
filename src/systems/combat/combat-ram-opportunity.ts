@@ -33,9 +33,14 @@ function armedRamWorthwhile(
         horizon
       )
     ) + projectedPostureDamage(attacker, defender, { focus: 'turret' }, horizon);
-  const impactValue = enemyCost - ownCost * (2 - aggression);
-  const margin = attacker.flightPass ? 2 : 1.25;
-  return impactValue > Math.max(8, weaponDamage * margin) && enemyCost > ownCost * 1.5;
+  const finish = enemyCost >= defender.hullHp && defender.shieldHp <= 0;
+  const shieldValue = Math.min(defender.shieldHp, enemyCost * 0.2);
+  const impactValue = enemyCost + shieldValue - ownCost * (2 - aggression);
+  const margin = attacker.flightPass ? 1.8 : 1.15 - aggression * confidence * 0.35;
+  return (
+    impactValue > Math.max(8, weaponDamage * margin * (finish ? 0.65 : 1)) &&
+    enemyCost > ownCost * 1.5
+  );
 }
 
 function ramEligible(attacker: MutableCombatant, defender: MutableCombatant): boolean {

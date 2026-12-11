@@ -79,6 +79,20 @@ function throwIntercept(position: ThrowPoint, target: MutableCombatant): ThrowPo
   return Math.abs(distance(position, point) / THROW_SPEED - seconds) < 0.02 ? point : null;
 }
 
+/** Rank a payload by expected flight time and capture effort, not distance alone. */
+export function throwSelectionCost(
+  ship: MutableCombatant,
+  target: MutableCombatant,
+  position: ThrowPoint,
+  radius: number
+): number {
+  const point = throwIntercept(position, target);
+  if (!point) return Infinity;
+  const flight = distance(position, point) / THROW_SPEED;
+  const capture = Math.max(0, distance(ship.position, position) - 110) / 150;
+  return flight * 2 + capture * 0.25 - Math.min(35, radius) * 0.008;
+}
+
 export function safeThrowAim(
   runtime: StrategicCombatRuntime,
   ship: MutableCombatant,
