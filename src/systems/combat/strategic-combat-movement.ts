@@ -168,7 +168,10 @@ export function performCombatThrust(
 ): void {
   const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
   const bounds = shipFlightBounds(arena.width, arena.height, padding);
-  const direction = strafeDirection ?? headingDirection;
+  const direction = normalize(
+    (strafeDirection ?? headingDirection).x,
+    (strafeDirection ?? headingDirection).y
+  );
   const obstacles =
     enemy === combatant
       ? [...(arena.obstacles ?? [])]
@@ -198,7 +201,8 @@ export function performCombatThrust(
       adaptiveSearch: true,
       speedFactor: targetSpeedFactor,
       continuousFlight: targetSpeedFactor > 0 && combatant.tactic !== 'flee',
-      ...(combatant.tactic === 'flee' || combatant.ramApproach?.phase === 'impact'
+      ...(combatant.tactic === 'flee' ||
+      (deliberateRam && (enemy.ramApproach || combatant.ramApproach?.phase === 'impact'))
         ? { preferForwardTravel: true }
         : {}),
       ...(strafeDirection

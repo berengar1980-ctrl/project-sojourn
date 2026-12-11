@@ -5,6 +5,10 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
+const { applyInertialThrust } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/combat-inertial-thrust.ts'
+);
 const { performCombatThrust } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/combat/strategic-combat-movement.ts'
@@ -85,16 +89,6 @@ function compareFlight({
   const combatant = createCombatant(headingRadians, initialVelocity);
   combatant.position = { ...initialPosition };
   Object.assign(combatant.setup, performance);
-  const enemy = {
-    position: { x: 10_000, y: 10_000 },
-    velocity: { x: 0, y: 0 },
-    headingRadians: 0,
-    shieldHp: 100,
-    hullHp: 100,
-    powerFault: undefined,
-    subsystems: { engine: 100, tractor: 0 },
-    setup: { tractorRangeMeters: 0 },
-  };
   const localShip = createLocalShip(headingRadians, initialVelocity);
   localShip.position = { ...initialPosition };
   const route = [
@@ -105,13 +99,16 @@ function compareFlight({
   ];
 
   for (let frame = 0; frame < steps; frame += 1) {
-    performCombatThrust(
+    // Compare the same explicit physical command, not two different navigation policies.
+    applyInertialThrust(
       combatant,
-      enemy,
+      0,
+      speedFactor,
+      performance.combatSpeed,
+      performance.accelerationMetersPerSecond2,
+      false,
       dt,
-      arena,
-      { x: Math.cos(headingRadians), y: Math.sin(headingRadians) },
-      speedFactor
+      arena
     );
     advanceAutopilotRoute(
       localShip,
@@ -347,7 +344,6 @@ fighter.boostActive = true;
 fighter.boostRampSeconds = 1;
 fighter.subsystems.tractor = 100;
 fighter.setup.tractorRangeMeters = 500;
-const { applyInertialThrust } = load('src/systems/combat/combat-inertial-thrust.ts');
 for (let frame = 0; frame < 20; frame++) {
   applyInertialThrust(fighter, 0, 1, 120, 30, false, dt, {
     width: 100000,

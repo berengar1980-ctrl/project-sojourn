@@ -266,12 +266,9 @@ class LocalSpaceRuntime implements LocalSpaceService {
     resetIdleStationKeeping(this.idleStationKeeping, this.instance.ship);
     setLocalShipVelocity(this.instance.ship, velocity);
     if (maneuvering) syncShipManeuvering(this.instance.ship, maneuvering);
-    if (condition)
-      this.shipSystems.syncCombatCondition(
-        condition.shieldHp,
-        condition.hullHp,
-        condition.hullScars
-      );
+    if (condition) {
+      this.shipSystems.syncCombatCondition(condition.shieldHp, condition.hullHp, condition.hullScars);
+    }
     return this.getSnapshot();
   }
 
