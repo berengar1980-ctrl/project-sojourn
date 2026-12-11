@@ -30,7 +30,10 @@ function activeShield(ship: ContactShip): boolean {
   return ship.shieldActive ?? (ship.shieldHp ?? 0) > 0;
 }
 
-function contactLength(ship: ContactShip, definition: ReturnType<typeof getShipDefinition>): number {
+function contactLength(
+  ship: ContactShip,
+  definition: ReturnType<typeof getShipDefinition>
+): number {
   const configuredLength = ship.setup?.nominalLengthMeters ?? definition?.nominalLengthMeters;
   if (configuredLength !== undefined && Number.isFinite(configuredLength) && configuredLength > 0) {
     return configuredLength;
@@ -62,13 +65,8 @@ function contactEnvelope(ship: ContactShip, tacticalHull: boolean): OrientedCont
   const registered = ship.setup?.shipId ? getShipDefinition(ship.setup.shipId) : null;
   const length = contactLength(ship, tacticalHull ? null : registered);
   const geometry = contactGeometry(ship, length, registered, tacticalHull);
-  return shipContactEnvelope(
-    ship.position,
-    ship.headingRadians ?? 0,
-    length,
-    geometry,
-    shieldActive
-  );
+  const heading = ship.headingRadians ?? 0;
+  return shipContactEnvelope(ship.position, heading, length, geometry, shieldActive);
 }
 
 /** Physical contact by default; tactical avoidance may request the legacy hull envelope. */

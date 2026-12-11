@@ -1,4 +1,4 @@
-import type { ShipHardpoint, ShipHardpoints, ShipShieldGeometry } from '../../core/ship-types';
+import type { ShipHardpoint, ShipHardpoints, ShipHullGeometry } from '../../core/ship-types';
 import type { ScreenPoint } from '../map/map-camera';
 
 export interface ShipScreenGeometry {
@@ -49,7 +49,7 @@ export function projectHardpoint(
 }
 
 export function projectShieldGeometry(
-  shield: ShipShieldGeometry,
+  shield: ShipHullGeometry,
   source: ShipHardpoints,
   geometry: ShipScreenGeometry
 ): ShieldScreenGeometry {

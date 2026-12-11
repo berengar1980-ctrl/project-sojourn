@@ -1,6 +1,6 @@
 import type { StarMapViewModel } from '../../features/star-map/star-map-view-model';
 import type { MapCamera, ScreenPoint } from './map-camera';
-import { starMapShipWidth } from './map-visual-scale';
+import { starMapShipCanvasWidth } from './map-visual-scale';
 import {
   layoutOrbitalShipAngles,
   OrbitalMapTransitions,
@@ -26,14 +26,14 @@ export class OrbitalMapSceneProjection {
           id: npc.id,
           locationId: npc.locationId,
           position: npc.position,
-          shipWidth: starMapShipWidth(npc.nominalLengthMeters, zoom),
+          shipWidth: starMapShipCanvasWidth(npc, zoom),
           stationary: !npc.isTravelling && !npc.combatMode,
         })),
         {
           id: 'player',
           locationId: model.navigation.currentLocationId,
           position: player.position,
-          shipWidth: starMapShipWidth(player.nominalLengthMeters, zoom),
+          shipWidth: starMapShipCanvasWidth(player, zoom),
           stationary: !player.isTravelling,
         },
       ],
@@ -60,7 +60,7 @@ export class OrbitalMapSceneProjection {
       camera,
       width,
       height,
-      starMapShipWidth(player.nominalLengthMeters, camera.getRelativeZoom()) *
+      starMapShipCanvasWidth(player, camera.getRelativeZoom()) *
         (camera.perspectiveScale?.(player.position) ?? 1),
       !player.isTravelling,
       this.playerTransitions.blend('player', !player.isTravelling, performance.now()),

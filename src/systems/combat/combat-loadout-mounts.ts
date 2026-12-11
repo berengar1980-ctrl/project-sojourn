@@ -1,3 +1,4 @@
+import { shipAssetMetersPerPixel } from '../../core/ship-asset-scale';
 import type { ShipMineDefinition } from '../../core/combat-types';
 import type { ShipDefinition } from '../../core/ship-types';
 import { fitsWeaponHardpoint, getShipComponent } from '../ships';
@@ -28,7 +29,7 @@ export function combatWeaponMounts(
   equipped: readonly { readonly slotIndex: number }[]
 ) {
   const points = ship.sprite.hardpoints;
-  const scale = ship.nominalLengthMeters / points.sourceWidth;
+  const scale = shipAssetMetersPerPixel(points, ship.nominalLengthMeters);
   return equipped.flatMap((entry, slotIndex) => {
     const mount = points.weaponMounts?.find((point) => point.slotIndex === entry.slotIndex);
     return mount

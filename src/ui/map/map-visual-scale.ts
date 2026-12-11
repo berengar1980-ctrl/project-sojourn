@@ -1,3 +1,5 @@
+import type { ShipHardpoints } from '../../core/ship-types';
+import { shipAssetCanvasLengthMeters } from '../../core/ship-asset-scale';
 import { STANDARD_MAP_MAX_ZOOM } from './map-camera';
 
 function clamp(value: number, minimum: number, maximum: number): number {
@@ -26,6 +28,16 @@ export function mapShipHullDepth(height: number, tilt: number): number {
 export function starMapShipWidth(nominalLengthMeters: number, relativeZoom: number): number {
   const baseWidth = clamp(nominalLengthMeters * 0.22, 18, 28);
   return baseWidth * shipSymbolScale(relativeZoom);
+}
+
+/** The map deliberately uses symbolic sizes; account for padding after symbol sizing. */
+export function starMapShipCanvasWidth(
+  ship: { readonly nominalLengthMeters: number; readonly hardpoints: ShipHardpoints },
+  relativeZoom: number
+): number {
+  const length = ship.nominalLengthMeters;
+  const canvasLength = shipAssetCanvasLengthMeters(ship.hardpoints, length);
+  return (starMapShipWidth(length, relativeZoom) * canvasLength) / length;
 }
 
 /** Exactly the same radius for a rendered body and its ship holding ring. */
