@@ -230,10 +230,15 @@ const armoredThreat = hostileArcDamage(frontGun, exposed, arena, 2);
 exposed.setup.armor.rear = 0;
 assert(hostileArcDamage(frontGun, exposed, arena, 2) > armoredThreat);
 assert.equal(
-  hostileArcDamage(frontGun, exposed, {
-    ...arena,
-    obstacles: [{ id: 'cover', position: { x: 1100, y: 1000 }, radius: 40 }],
-  }, 2),
+  hostileArcDamage(
+    frontGun,
+    exposed,
+    {
+      ...arena,
+      obstacles: [{ id: 'cover', position: { x: 1100, y: 1000 }, radius: 40 }],
+    },
+    2
+  ),
   0,
   'asteroid cover blocks forecast incoming fire'
 );

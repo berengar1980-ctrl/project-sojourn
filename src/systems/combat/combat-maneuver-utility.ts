@@ -38,12 +38,12 @@ export function hostileArcDamage(
   arena: StrategicCombatArenaOptions,
   seconds: number
 ): number {
-  if (source.powerFault) return 0;
+  if (source.powerFault || !source.setup?.weapons?.length) return 0;
   const range = Math.hypot(
     source.position.x - target.position.x,
     source.position.y - target.position.y
   );
-  return (source.setup.weapons ?? []).reduce((total, part, index) => {
+  return source.setup.weapons.reduce((total, part, index) => {
     const gun = part.weapon;
     const ready = source.cooldowns?.[index] ?? 0;
     if (!gun || ready > seconds || gun.rangeMeters < range) return total;
@@ -54,9 +54,15 @@ export function hostileArcDamage(
         ? (gun.combatShieldDamage ?? gun.shieldDamage)
         : armoredDamage(target, gun.combatHullDamage ?? gun.hullDamage, source.position);
     const cycle = effectiveWeaponCycleSeconds(gun, source.setup.cycleTimeMultiplier ?? 1);
-    const hit = clamp((source.setup.hitChance ?? 0.75) - (target.setup.dodgeChance ?? 0), 0.2, 0.98);
+    const hit = clamp(
+      (source.setup.hitChance ?? 0.75) - (target.setup.dodgeChance ?? 0),
+      0.2,
+      0.98
+    );
     const multiplier = Math.max(0, source.setup.damageMultiplier ?? 1);
-    return total + Math.max(0, damage) * hit * multiplier * (1 + Math.floor((seconds - ready) / cycle));
+    return (
+      total + Math.max(0, damage) * hit * multiplier * (1 + Math.floor((seconds - ready) / cycle))
+    );
   }, 0);
 }
 

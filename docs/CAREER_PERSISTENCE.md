@@ -2924,3 +2924,10 @@ The tactical maneuver selector also accepts optional flank and cover labels.
 It compares a short two-stage forecast without persisting forecast actors
 or commanding a second navigation system. Existing committed passages,
 explicit retreat and minefield orders retain their priority.
+
+The second tactical baseline (CI 48877905724, 9af039c) includes the
+defensive options and two-stage forecast. All three combined seeds
+reproduced exactly, as did the three weapon-duel digests; all twelve
+weapon-duel motion regressions passed. Only the exact references are
+updated. Incomplete geometry-only test actors use the original intent
+fallback rather than forecasting weapons that are not installed.

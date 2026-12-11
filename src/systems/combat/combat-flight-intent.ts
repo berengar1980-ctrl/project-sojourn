@@ -310,7 +310,8 @@ function appendDefensiveOptions(
   geometry: RegularGeometry,
   options: RegularOption[]
 ): RegularOption[] {
-  if (!ship.setup.weapons.some((part) => part.weapon) || !ship.strategy) return options;
+  if (!ship.setup.weapons?.some((part) => part.weapon) || !ship.strategy || !enemy.setup)
+    return options;
   const { range, desiredRange, side, toward, away, firingLane } = geometry;
   if (firingLane && range < desiredRange * 1.3 && hostileArcDamage(enemy, ship, arena, 2) > 0) {
     options.push({
@@ -346,7 +347,8 @@ function selectRegularManeuver(
 ): CombatFlightIntent {
   const options = attackOptions(ship, enemy, arena, geometry);
   // Preserve the established behavior for unarmed actors and test fixtures.
-  const armed = ship.setup.weapons?.some((part) => part.weapon);
+  const armed =
+    ship.setup.weapons?.some((part) => part.weapon) && Boolean(enemy.setup) && !!ship.cooldowns;
   const previous = ship.regularManeuver;
   const passReady = options.some((option) => option.label === 'pass');
   const cooling = coolingUnderFire(ship, enemy, geometry.range);
