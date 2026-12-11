@@ -160,8 +160,11 @@ function shouldRestageRam(
   const approach = ship.ramApproach!;
   if (approach.phase !== 'flank' || range >= RAM_RETRY_DISTANCE + 40) return false;
   if (bilateral || approach.retryCooldownSeconds !== undefined) return true;
-  // A moving pair needs room to turn and accelerate. A stationary attacker
-  // already at the flank can commit without first moving away.
+  // Against a reinforced bow, do not retreat just because the other ship
+  // is moving: it may be preparing its own charge. Use the actual flank
+  // alignment until either ship explicitly enters a restaging cycle.
+  if ((enemy.setup.armor?.front ?? 0) >= 0.075) return false;
+  // Against an evasive target, preserve room to turn and accelerate.
   return Math.hypot(ship.velocity.x - enemy.velocity.x, ship.velocity.y - enemy.velocity.y) >= 10;
 }
 
