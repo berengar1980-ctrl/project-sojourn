@@ -6,6 +6,7 @@ const ORBIT_MIN_SPEED = 30;
 const RAM_IMPACT_RETRY_SECONDS = 8;
 const RAM_RETRY_COOLDOWN_SECONDS = 3;
 const RAM_RETRY_DISTANCE = 160;
+const RAM_RESTAGE_DISTANCE = 240;
 const RAM_CLOSE_RETRY_SECONDS = 2;
 
 /**
@@ -85,7 +86,11 @@ function advanceRamApproach(
     advanceRamImpact(approach, range, closingSpeed, sideX, sideY, deltaSeconds);
   }
   advanceRetryCooldown(approach, deltaSeconds);
-  if (approach.retryCooldownSeconds === undefined && shouldIntercept(enemy)) {
+  if (
+    approach.retryCooldownSeconds === undefined &&
+    range >= RAM_RETRY_DISTANCE &&
+    shouldIntercept(enemy)
+  ) {
     // Latch interception mode so the maneuver cannot flip between
     // broadside staging and interception during each direction change.
     approach.intercept = true;
@@ -156,7 +161,7 @@ export function ramFlankTarget(
     return predicted;
   }
 
-  if (approach.retryCooldownSeconds !== undefined && range < RAM_RETRY_DISTANCE) {
+  if (approach.phase === 'flank' && range < RAM_RETRY_DISTANCE && !approach.intercept) {
     // Rebuild separation before another charge; a lateral target attached to
     // the opponent can keep two retreating ships in the same contact pocket.
     const length = Math.max(1, range);
@@ -165,8 +170,8 @@ export function ramFlankTarget(
         ? { x: relativeX / length, y: relativeY / length }
         : { x: -Math.cos(ship.headingRadians), y: -Math.sin(ship.headingRadians) };
     return {
-      x: ship.position.x + direction.x * RAM_RETRY_DISTANCE * 2,
-      y: ship.position.y + direction.y * RAM_RETRY_DISTANCE * 2,
+      x: ship.position.x + direction.x * RAM_RESTAGE_DISTANCE,
+      y: ship.position.y + direction.y * RAM_RESTAGE_DISTANCE,
     };
   }
   const side = approach.side;
