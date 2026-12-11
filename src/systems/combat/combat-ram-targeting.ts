@@ -151,6 +151,37 @@ function advanceRetryCooldown(
   if (approach.retryCooldownSeconds === 0) delete approach.retryCooldownSeconds;
 }
 
+function shouldRestageRam(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  range: number,
+  bilateral: boolean
+): boolean {
+  const approach = ship.ramApproach!;
+  if (approach.phase !== 'flank' || range >= RAM_RETRY_DISTANCE + 40) return false;
+  if (bilateral || approach.retryCooldownSeconds !== undefined) return true;
+  // A moving pair needs room to turn and accelerate. A stationary attacker
+  // already at the flank can commit without first moving away.
+  return Math.hypot(ship.velocity.x - enemy.velocity.x, ship.velocity.y - enemy.velocity.y) >= 10;
+}
+
+function ramRestageTarget(
+  ship: MutableCombatant,
+  relativeX: number,
+  relativeY: number,
+  range: number,
+  distance: number
+): CombatPoint {
+  const direction =
+    range > 1
+      ? { x: relativeX / range, y: relativeY / range }
+      : { x: -Math.cos(ship.headingRadians), y: -Math.sin(ship.headingRadians) };
+  return {
+    x: ship.position.x + direction.x * distance,
+    y: ship.position.y + direction.y * distance,
+  };
+}
+
 /**
  * One persistent approach choice. Slow targets permit a deliberate flank;
  * circling targets require a velocity-led interception, not pursuit of a
@@ -181,21 +212,8 @@ export function ramFlankTarget(
     return predicted;
   }
 
-  const restaging = bilateral || approach.retryCooldownSeconds !== undefined;
-  const restageRadius =
-    restaging || enemy.setup.shieldGeometry ? RAM_RETRY_DISTANCE + 40 : RAM_RETRY_DISTANCE;
-  if (approach.phase === 'flank' && range < restageRadius) {
-    // Rebuild separation before another charge; a lateral target attached to
-    // the opponent can keep two retreating ships in the same contact pocket.
-    const length = Math.max(1, range);
-    const direction =
-      range > 1
-        ? { x: relativeX / length, y: relativeY / length }
-        : { x: -Math.cos(ship.headingRadians), y: -Math.sin(ship.headingRadians) };
-    return {
-      x: ship.position.x + direction.x * restageDistance,
-      y: ship.position.y + direction.y * restageDistance,
-    };
+  if (shouldRestageRam(ship, enemy, range, bilateral)) {
+    return ramRestageTarget(ship, relativeX, relativeY, range, restageDistance);
   }
   const side = approach.side;
   const lateral = approach.flankDirection ?? { x: sideX, y: sideY };
