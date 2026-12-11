@@ -72,7 +72,10 @@ export function drawDistressShipSprite(
   const image = loadImage(ship.sprite.assetUrl);
   if (!image.complete || image.naturalWidth <= 0) return false;
   const aspect = image.naturalWidth / image.naturalHeight;
-  const canvasLength = shipAssetCanvasLengthMeters(ship.sprite.hardpoints, ship.nominalLengthMeters);
+  const canvasLength = shipAssetCanvasLengthMeters(
+    ship.sprite.hardpoints,
+    ship.nominalLengthMeters
+  );
   const shipWidth = canvasLength * pixelsPerMeter;
   const shipHeight = shipWidth / aspect;
   const offset = spriteDrawOffset(ship.sprite.hardpoints, {
