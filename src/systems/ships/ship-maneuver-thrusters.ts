@@ -68,9 +68,8 @@ function demandForThruster(
   const rotation = turn * torqueSign(thruster, source);
   // Ordinary heading corrections keep diagonal priority; deliberate lateral travel
   // combines its force with the requested torque, cancelling opposing demands.
-  const command = hasRotationDemand(demand)
-    ? rotation + (demand.lateralCruiseThrust ? translation : 0)
-    : translation;
+  const combined = rotation + (demand.lateralCruiseThrust ? translation : 0);
+  const command = hasRotationDemand(demand) ? combined : translation;
   return Math.max(0, Math.min(1, command));
 }
 
@@ -80,11 +79,9 @@ export function activeManeuverThrusterBursts(
   _timeSeconds: number
 ): readonly ManeuverThrusterBurst[] {
   const travel = demand.lateralCruiseThrust ?? 0;
-  if (
-    travel &&
-    Math.abs(demand.lateralThrust) < Math.abs(travel) &&
-    (Math.abs(demand.lateralThrust) <= 0.02 || Math.sign(demand.lateralThrust) === Math.sign(travel))
-  ) {
+  const lateral = demand.lateralThrust;
+  const aligned = Math.abs(lateral) <= 0.02 || Math.sign(lateral) === Math.sign(travel);
+  if (travel && Math.abs(lateral) < Math.abs(travel) && aligned) {
     demand = { ...demand, lateralThrust: travel };
   }
   const turn = demand.angularThrust;
@@ -145,12 +142,12 @@ export class ThrusterPresentation {
     if (!hasRotationDemand(demand) && Math.abs(demand.lateralThrust) > 0.08) this.angular.reset();
     const angularThrust = this.angular.update(demand.angularThrust, 0.02, now);
     const turning = hasRotationDemand({ ...demand, angularThrust });
-    if (turning && !demand.lateralCruiseThrust) this.lateral.reset();
-    if (demand.lateralCruiseThrust && Math.abs(demand.lateralThrust) <= 0.02) this.lateral.reset();
-    const lateralThrust =
-      turning && !demand.lateralCruiseThrust
-        ? demand.lateralThrust
-        : this.lateral.update(demand.lateralThrust, 0.08, now);
+    const turningOnly = turning && !demand.lateralCruiseThrust;
+    const steadyTravel = demand.lateralCruiseThrust && Math.abs(demand.lateralThrust) <= 0.02;
+    if (turningOnly || steadyTravel) this.lateral.reset();
+    const lateralThrust = turningOnly
+      ? demand.lateralThrust
+      : this.lateral.update(demand.lateralThrust, 0.08, now);
     const threshold =
       demand.longitudinalThrust > 0 && source.engines?.length ? 0.01 : turning ? 0.02 : 0.08;
     // Braking must extinguish the drive immediately, including small sign changes.
