@@ -2770,3 +2770,9 @@ owner. Diagnostic counters and nonfinite forecast scores are excluded.
 Old saves without the optional command state remain loadable. Invalid
 command state is rejected before combat restoration. The deterministic
 resume regression remains mandatory.
+
+Mine corridor checks now evaluate the target relative to the stationary
+mine deployment point, not the moving minelayer. Existing stock, cooldown,
+and mine ownership remain authoritative. No save schema change is needed.
+The focused audit additionally executes field traffic, scheduling and combat
+checkpoint regressions independently of the formatting gate.

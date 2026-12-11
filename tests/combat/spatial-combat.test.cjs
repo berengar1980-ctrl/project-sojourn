@@ -201,6 +201,18 @@ assert(sawProjectile, 'guided weapons must create visible projectiles');
 assert(sawImpact, 'weapon hits must create impact events');
 assert(shieldDropped, 'combat fire must collapse shield HP before hull HP');
 
+const { usefulMineCorridor } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/strategic-combat-mines.ts'
+);
+const movingLayer = { position: { x: 650, y: 500 }, velocity: { x: -80, y: 0 } };
+const approachingMine = { position: { x: 950, y: 500 }, velocity: { x: -60, y: 0 } };
+assert(usefulMineCorridor(movingLayer, approachingMine), 'pursuit crosses a stationary mine');
+assert(
+  !usefulMineCorridor(movingLayer, { ...approachingMine, velocity: { x: 60, y: 0 } }),
+  'a departing target does not cross the deployment corridor'
+);
+
 const mineCombat = combatModule.createStrategicCombatService(
   setup('miner-player', 'minefield'),
   setup('mine-target', 'fight'),

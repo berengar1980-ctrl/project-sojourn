@@ -32,9 +32,8 @@ function validFlightCommand(value: unknown): boolean {
     case 'translate':
       return validPoint(value.direction) && finite(value.speed);
     case 'turn-translate':
-      return (
-        finite(value.heading, -Infinity) && validPoint(value.direction) && finite(value.speed)
-      );
+      if (!finite(value.heading, -Infinity)) return false;
+      return validPoint(value.direction) && finite(value.speed);
     default:
       return false;
   }

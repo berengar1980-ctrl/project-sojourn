@@ -15,7 +15,8 @@ const weapons = read('src/systems/combat/strategic-combat-weapons.ts');
 
 assert(
   movement.includes('steerCombatRoute(') &&
-    movement.includes('commandClock(combatant).advance(') &&
+    movement.includes('clock.advance(') &&
+    movement.includes('const clock = commandClock(combatant)') &&
     !steering.includes('combatRouteHeading('),
   'tactical goals delegate physical avoidance to the shared maneuver runtime'
 );

@@ -39,7 +39,7 @@ jobs:
       - run: npm ci
       - name: Show exact formatting differences
         run: |
-          for file in tests/combat/combat-dense-asteroid-interception.test.cjs tests/combat/combat-unified-flight-replay.test.cjs tests/architecture/shared-flight-integrator-boundary.test.cjs tests/combat/combat-tactical-cover-parity.test.cjs scripts/audit-field-simulation-lod.cjs tests/operations/multifield-world-reload.test.cjs tests/salvage/npc-salvage-traffic.test.cjs tests/salvage/npc-depot-traffic.test.cjs tests/economy/integrated-field-audit.cjs src/systems/navigation/abstract-field-navigation.ts src/systems/navigation/field-simulation-lod.ts src/systems/npcs/npc-worker-primitives.ts src/systems/operations/asteroid-field-world.ts src/app/game-controller-salvage-drone-world.ts tests/navigation/field-simulation-lod.test.cjs src/systems/navigation/inertial-*.ts src/systems/navigation/field-ship-routing.ts src/systems/combat/strategic-combat-movement.ts src/systems/combat/combat-route-steering.ts src/systems/combat/parallel-native-duels.ts scripts/audit-inertial-navigation.cjs; do
+          for file in src/systems/combat/career-strategic-combat-checkpoint.ts src/systems/combat/strategic-combat-mines.ts tests/combat/spatial-combat.test.cjs tests/combat/combat-asteroid-ai-impact-regression.test.cjs tests/combat/combat-dense-asteroid-interception.test.cjs tests/combat/combat-unified-flight-replay.test.cjs tests/architecture/shared-flight-integrator-boundary.test.cjs tests/combat/combat-tactical-cover-parity.test.cjs scripts/audit-field-simulation-lod.cjs tests/operations/multifield-world-reload.test.cjs tests/salvage/npc-salvage-traffic.test.cjs tests/salvage/npc-depot-traffic.test.cjs tests/economy/integrated-field-audit.cjs src/systems/navigation/abstract-field-navigation.ts src/systems/navigation/field-simulation-lod.ts src/systems/npcs/npc-worker-primitives.ts src/systems/operations/asteroid-field-world.ts src/app/game-controller-salvage-drone-world.ts tests/navigation/field-simulation-lod.test.cjs src/systems/navigation/inertial-*.ts src/systems/navigation/field-ship-routing.ts src/systems/combat/strategic-combat-movement.ts src/systems/combat/combat-route-steering.ts src/systems/combat/parallel-native-duels.ts scripts/audit-inertial-navigation.cjs; do
             npx prettier "$file" > /tmp/sojourn-format
             diff -u "$file" /tmp/sojourn-format || true
           done
@@ -54,6 +54,15 @@ jobs:
         run: |
           status=0
           for test in tests/operations/multifield-world-reload.test.cjs tests/persistence/career-local-miner-checkpoint.test.cjs tests/salvage/npc-salvage-traffic.test.cjs tests/salvage/npc-depot-traffic.test.cjs; do
+            node "$test" || status=1
+          done
+          exit "$status"
+      - name: Full field and combat save regression diagnostics
+        if: always()
+        run: |
+          status=0
+          for test in tests/persistence/career-combat-runtime.test.cjs tests/navigation/field-traffic-motion.test.cjs tests/navigation/field-traffic-stress.test.cjs tests/operations/field-tick-scheduling.test.cjs tests/operations/asteroid-field-world.test.cjs tests/operations/drone-patrol-routing-regression.test.cjs tests/operations/world-law-integration.test.cjs tests/salvage/salvage-local-space-loop.test.cjs tests/quality/architecture.test.cjs tests/quality/ci-provider-switch.test.cjs; do
+            echo "TEST $test"
             node "$test" || status=1
           done
           exit "$status"
