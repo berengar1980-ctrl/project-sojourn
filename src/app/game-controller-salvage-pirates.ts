@@ -94,7 +94,6 @@ function closestVisiblePirate(
         return Boolean(
           npc &&
           pirateIsAggressor(npc) &&
-          !npc.combatMovement &&
           (npc.combatRecoverySeconds ?? 0) <= 0 &&
           salvageDroneCanSee(options.drone, options.field, pirate.position)
         );
@@ -212,7 +211,8 @@ function advancePirateTraffic(
     },
     options.playerCombat?.defender.id,
     options.onFreighterExit,
-    fieldTrafficProvider(options.field)
+    fieldTrafficProvider(options.field),
+    options.sectorNpcs
   );
   resolveSalvageTrafficContacts(options, livePirates, combatants, rocks);
 }

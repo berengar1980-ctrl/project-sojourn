@@ -1,4 +1,4 @@
-import { raidOpportunity } from './npc-raid-risk';
+import { raidOpportunity, raidSecurityStrength, raidTargetScore, type RaidTarget } from './npc-raid-risk';
 import { pirateGroupMark } from '../../core/pirate-ports';
 import {
   separateCoincidentSpawn,
@@ -229,7 +229,9 @@ export class LocalPirateTraffic {
     onIntercept: (pirateId: string, targetId: string | 'player', position: WorldPoint) => boolean,
     combatantId?: string,
     onFreighterExit?: (npc: SectorNpcState) => void,
-    getTrafficObstacles?: FieldTrafficProvider
+    getTrafficObstacles?: FieldTrafficProvider,
+    threatContacts: readonly SectorNpcState[] = npcs,
+    playerThreat?: RaidTarget
   ): void {
     const dt = Math.max(0, Math.min(0.25, deltaSeconds));
     for (const pirate of this.ships.values()) {
@@ -248,7 +250,7 @@ export class LocalPirateTraffic {
         this.advancePatrol(pirate, npcs, asteroids, dt, onIntercept, obstacles);
         continue;
       }
-      const target = this.nearestPrey(pirate, npc, npcs, miners, player);
+      const target = this.nearestPrey(pirate, npc, threatContacts, miners, player, playerThreat);
       if (!target) {
         flyArmedFieldPatrol(
           pirate,
@@ -308,16 +310,26 @@ export class LocalPirateTraffic {
     npc: SectorNpcState,
     npcs: readonly SectorNpcState[],
     miners: ReadonlyArray<{ npcId: string; position: WorldPoint; inCombat?: boolean }>,
-    player: WorldPoint | null
+    player: WorldPoint | null,
+    playerThreat?: RaidTarget
   ) {
     const byId = new Map(npcs.map((other) => [other.id, other]));
     let nearest: { id: string; position: WorldPoint } | undefined;
     let bestDistance = Infinity;
     const consider = (id: string, position: WorldPoint): void => {
       const victim = byId.get(id);
-      const opportunity = victim ? raidOpportunity(npc, victim, npcs) : 1;
+      const opportunity = victim
+        ? raidOpportunity(npc, victim, npcs)
+        : id === 'player'
+          ? raidTargetScore(
+              npc,
+              playerThreat ?? { strength: 100, cargoValue: 0 },
+              raidSecurityStrength(npc, npcs)
+            )
+          : 0;
       if (opportunity <= 0) return;
-      const distance = Math.hypot(position.x - pirate.position.x, position.y - pirate.position.y) / opportunity;
+      const distance =
+        Math.hypot(position.x - pirate.position.x, position.y - pirate.position.y) / opportunity;
       if (!nearest || distance < bestDistance) {
         nearest = { id, position };
         bestDistance = distance;

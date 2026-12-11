@@ -176,7 +176,8 @@ export function tickFieldPirates(
       if (npc.homePortId)
         economy.sectorNpcs.requestTravel(npc, npc.homePortId, 'Rückflug zum Heimathafen');
     },
-    fieldTrafficProvider(field.instance)
+    fieldTrafficProvider(field.instance),
+    economy.sectorNpcs.npcs
   );
   resolvePirateFieldShipContacts(context, field);
   recoverFieldDrone(context, field);

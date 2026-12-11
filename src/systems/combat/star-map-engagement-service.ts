@@ -1,4 +1,4 @@
-import { raidOpportunity } from '../npcs/npc-raid-risk';
+import { raidOpportunity, raidTargetScore } from '../npcs/npc-raid-risk';
 import { startFreightAmbush } from './freight-ambush';
 import {
   npcChaseReady,
@@ -111,6 +111,7 @@ function scanForPiratePlayerAttack(runtime: EngagementRuntime): void {
   if (!navigation.isTravelling || navigation.isPursuing) return;
   const world = runtime.options.world?.();
   if (world && protectedBySafeDestination(world, navigation.currentPosition)) return;
+  const player = runtime.options.getPlayerCombatant();
   const target = runtime.options.sectorNpcs.npcs
     .filter(
       (npc) =>
@@ -120,6 +121,7 @@ function scanForPiratePlayerAttack(runtime: EngagementRuntime): void {
         runtime.options.mayInitiateAttack?.(npc) !== false &&
         npcMayInitiateAttack(npc) &&
         npcChaseReady(runtime, npc) &&
+        raidTargetScore(npc, { strength: player.hullHp + player.shieldHp, cargoValue: 0 }, 0) > 0 &&
         !runtime.options.playerProtectedFromPirate?.(npc)
     )
     .map((npc) => ({
