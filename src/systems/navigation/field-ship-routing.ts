@@ -229,7 +229,11 @@ function advancePhysicalFieldOrder(
     )
   );
   // Keep the existing saved target contract; forecast samples are presentation only.
-  ship.routeState = { target: { ...target }, points, index: 1 };
+  if (ship.routeState && !routeGoalMoved(ship.routeState.target, target)) {
+    Object.assign(ship.routeState, { points, index: 1 });
+  } else {
+    ship.routeState = { target: { ...target }, points, index: 1 };
+  }
   noteTrafficProgress(ship, dt, distance(before, ship.position) < 0.01);
   const stopped = Math.hypot(ship.velocity.x, ship.velocity.y) <= 0.1;
   if (escape && distance(ship.position, escape) <= 0.5 && stopped) {
