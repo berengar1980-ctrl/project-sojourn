@@ -35,3 +35,31 @@ assert.deepEqual(api.detailHeadlightReflections(ctx, hull, { x: -50, y: -20 }), 
 api.endDetailLighting(ctx);
 assert.equal(api.detailBodyBrightness(ctx, { x: 100, y: 0 }), 1);
 console.log('PASS detail-space lighting geometry, falloff, preferences and scene scope');
+
+const calibrated = api.shipDetailLights(hull, 'miner', {
+  sourceWidth: 200,
+  sourceHeight: 100,
+  pivot: { x: 100, y: 50 },
+  headlights: [
+    {
+      id: 'test',
+      x: 160,
+      y: 50,
+      width: 4,
+      angleDegrees: 90,
+      arcDegrees: 40,
+      range: 3,
+      intensity: 0.8,
+      color: '#ffffff',
+      softness: 0.9,
+      spill: 0.6,
+    },
+  ],
+});
+assert.equal(calibrated.length, 1);
+assert.deepEqual(calibrated[0].origin, { x: 30, y: 0 });
+assert.equal(calibrated[0].angle, Math.PI / 2);
+assert.equal(calibrated[0].range, 300);
+assert(api.detailLightContribution(calibrated[0], { x: 30, y: 50 }) > 0.5);
+assert.equal(api.detailLightContribution(calibrated[0], { x: 30, y: 300 }), 0);
+assert.deepEqual(api.shipDetailLights(hull, 'miner', { headlights: [] }), []);
