@@ -135,4 +135,26 @@ for (const scenario of [
   }
 }
 
+// A JSON roundtrip reconstructs the actor and drops its transient runtime cache.
+for (const mode of ['pursue', 'flee']) {
+  const { npc } = createNpc(mode, 0.6, { x: 15, y: 7 });
+  const target = { x: 20_000, y: 13_000 };
+  for (let frame = 0; frame < 17; frame++) {
+    advanceNpcCombatMovement(arena, npc, target, dt);
+  }
+  assert(npc.combatMovement.navigationCheckpoint?.plan, 'active maneuver is checkpointed');
+  const restored = JSON.parse(JSON.stringify(npc));
+  for (let frame = 0; frame < 40; frame++) {
+    advanceNpcCombatMovement(arena, npc, target, dt);
+    advanceNpcCombatMovement(arena, restored, target, dt);
+    assertPoseParity(restored.combatMovement, npc.combatMovement, mode + ' restored ' + frame);
+    assert.equal(restored.fuel, npc.fuel, 'fuel consumption survives reconstruction');
+  }
+  npc.combatMovement.mode = mode === 'pursue' ? 'flee' : 'pursue';
+  restored.combatMovement.mode = npc.combatMovement.mode;
+  advanceNpcCombatMovement(arena, npc, target, dt);
+  advanceNpcCombatMovement(arena, restored, target, dt);
+  assertPoseParity(restored.combatMovement, npc.combatMovement, 'mode switch after restore');
+  assert.equal(restored.combatMovement.navigationMode, restored.combatMovement.mode);
+}
 console.log('PASS campaign NPC pursuit and escape match the shared PvP flight integrator');
