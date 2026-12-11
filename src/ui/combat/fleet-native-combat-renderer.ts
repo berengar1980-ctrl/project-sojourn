@@ -1,3 +1,4 @@
+import { beginDetailLighting, drawDetailDarkness, endDetailLighting, shipDetailLights } from '../space/detail-space-lighting';
 import { isSecurityDrone } from '../../core/security-drone';
 import { FleetNativeShipSprites } from './fleet-native-ship-sprites';
 import { drawCombatAsteroids } from './combat-asteroid-renderer';
@@ -245,6 +246,7 @@ export class FleetNativeCombatRenderer {
       this.model.defender.id
     );
     this.asteroidBackdrop.draw(width, height, this.camera);
+    drawDetailDarkness(this.context, width, height);
     drawCombatAsteroids(
       this.spaceBodies,
       this.model.arena.asteroids ?? [],
@@ -269,6 +271,12 @@ export class FleetNativeCombatRenderer {
     this.context.save();
     this.context.translate(shake.x, shake.y);
     this.cinematic.rotate(this.context, width, height);
+    beginDetailLighting(
+      this.context,
+      [this.model.attacker, this.model.defender]
+        .filter((ship) => ship.hullHp > 0 && !this.hiddenShipIds.has(ship.id) && !isSecurityDrone(ship.id))
+        .flatMap((ship) => shipDetailLights(this.shipGeometry(ship, width, height), ship.shipId))
+    );
     if (this.drawField) {
       this.drawField(width, height, timeSeconds);
       drawFleetFieldWrecks(
@@ -340,6 +348,7 @@ export class FleetNativeCombatRenderer {
     );
     this.fleetMarkers.drawBadges(this.context, (ship) => this.shipGeometry(ship, width, height));
     this.drawCareerActors?.(this.camera.pose(), width, height, timeSeconds);
+    endDetailLighting(this.context);
     this.context.restore();
     this.cinematic.finish(this.context, width, height, timeSeconds);
   }

@@ -1,3 +1,4 @@
+import { applyDetailBodyLighting } from './detail-space-lighting';
 import type { PlanetBiome, WorldPoint } from '../../core/world-types';
 import { measurePerformance } from '../../core/performance-diagnostics';
 import {
@@ -55,6 +56,7 @@ export class ProceduralSpaceBodyRenderer {
     const context = this.context;
 
     context.save();
+    applyDetailBodyLighting(context, options, options.radius);
     context.translate(options.x, options.y);
     context.rotate(options.rotation);
     context.drawImage(

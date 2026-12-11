@@ -1,3 +1,4 @@
+import { detailLightingPreferences, setDetailLightingPreferences } from '../space/detail-space-lighting';
 import type { GameAudioService } from '../../systems/audio/game-audio-service';
 import { playerPortraitUrl, type PlayerProfile } from '../../core/player-profile';
 
@@ -108,6 +109,22 @@ function createSettingsShell(): HTMLDivElement {
             <span>RCS</span>
             <output data-audio-value="rcs"></output>
             <input data-audio-volume="rcs" type="range" min="0" max="100" step="1" />
+          </label>
+        </section>
+
+        <section class="settings-menu__section">
+          <div class="settings-menu__section-title">
+            <strong>BELEUCHTUNG</strong>
+            <span>Detailkarten und Kampf</span>
+          </div>
+          <label class="settings-menu__slider">
+            <span>UMGEBUNGSLICHT</span>
+            <output data-detail-light-value></output>
+            <input data-detail-light-ambient type="range" min="8" max="100" step="1" />
+          </label>
+          <label>
+            <input data-detail-headlights type="checkbox" />
+            SCHEINWERFER
           </label>
         </section>
 
@@ -385,6 +402,19 @@ export function createSettingsMenu(
   document.querySelector('.settings-menu')?.remove();
 
   const shell = createSettingsShell();
+  const ambient = shell.querySelector<HTMLInputElement>('[data-detail-light-ambient]')!;
+  const headlights = shell.querySelector<HTMLInputElement>('[data-detail-headlights]')!;
+  const lightValue = shell.querySelector<HTMLOutputElement>('[data-detail-light-value]')!;
+  const lighting = detailLightingPreferences();
+  ambient.value = String(Math.round(lighting.ambient * 100));
+  headlights.checked = lighting.headlights;
+  lightValue.value = ambient.value + '%';
+  const updateLighting = (): void => {
+    setDetailLightingPreferences(Number(ambient.value) / 100, headlights.checked);
+    lightValue.value = ambient.value + '%';
+  };
+  ambient.addEventListener('input', updateLighting);
+  headlights.addEventListener('change', updateLighting);
   if (profile) appendProfileIdentity(shell, profile);
 
   const toggle = shell.querySelector<HTMLButtonElement>('.settings-menu__toggle')!;
