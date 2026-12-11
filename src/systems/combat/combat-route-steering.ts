@@ -143,6 +143,7 @@ export function steerCombatRoute(
   targetSpeedFactor: number;
   clear: boolean;
   canAim: boolean;
+  destination?: CombatPoint;
 } {
   let { direction, targetSpeedFactor } = posture;
   const mineAvoidance = avoidDetectedMine(combatant, side, activeMines, direction);
@@ -179,5 +180,7 @@ export function steerCombatRoute(
     collision: false,
     detour: false,
   });
-  return { direction, targetSpeedFactor, ...safety };
+  const destination =
+    deliberateRam || (!mineAvoidance && !cover && !boundary) ? posture.destination : undefined;
+  return { direction, targetSpeedFactor, ...safety, ...(destination ? { destination } : {}) };
 }

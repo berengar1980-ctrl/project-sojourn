@@ -70,33 +70,38 @@ assert.equal(
 );
 console.log('PASS independent flight intent, flyby commitment and explicit escape priority');
 
-const routeGoals = [];
 const { steerCombatRoute } = loadStandaloneTypeScriptModule(
   path.resolve(__dirname, '../..'),
   'src/systems/combat/combat-route-steering.ts',
   {
-    'src/systems/combat/combat-asteroid-routing.ts': {
-      combatRouteHeading(_actor, destination) {
-        routeGoals.push(destination);
-        return null;
-      },
-    },
-    'src/systems/combat/combat-collision-evasion.ts': {
-      predictedCollisionEvasion: () => null,
-    },
     'src/systems/combat/combat-asteroid-cover.ts': {
       asteroidCoverHeading: () => null,
     },
   }
 );
 function routeOrder(pilot, enemy, intent) {
-  steerCombatRoute(pilot, enemy, 'attacker', 0.08, arena, [], { x: 1, y: 0 }, false, {
-    direction: intent.direction,
-    targetSpeedFactor: intent.speedFactor,
-    intentKind: intent.kind,
-    destination: intent.destination,
-  });
-  return routeGoals.at(-1);
+  const steering = steerCombatRoute(
+    pilot,
+    enemy,
+    'attacker',
+    0.08,
+    arena,
+    [],
+    { x: 1, y: 0 },
+    false,
+    {
+      direction: intent.direction,
+      targetSpeedFactor: intent.speedFactor,
+      intentKind: intent.kind,
+      destination: intent.destination,
+    }
+  );
+  return (
+    steering.destination ?? {
+      x: pilot.position.x + steering.direction.x * 700,
+      y: pilot.position.y + steering.direction.y * 700,
+    }
+  );
 }
 const pursuer = ship(1000);
 const evader = ship(2000);

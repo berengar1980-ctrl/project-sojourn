@@ -169,7 +169,10 @@ export function performCombatThrust(
   const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
   const bounds = shipFlightBounds(arena.width, arena.height, padding);
   const direction = strafeDirection ?? headingDirection;
-  const obstacles = combatFlightObstacles(enemy, arena, deliberateRam);
+  const obstacles =
+    enemy === combatant
+      ? [...(arena.obstacles ?? [])]
+      : combatFlightObstacles(enemy, arena, deliberateRam);
   const shield = combatant.setup.shieldGeometry;
   const tractorLocked = updateTractorLock(combatant, enemy, arena);
   const destination =
@@ -362,10 +365,7 @@ export function moveCombatant(
     claimImpact,
     budget,
     deliberateRam,
-    deliberateRam
-      ? intent.destination
-      : intent.kind === 'pass'
-        ? combatant.flightPass?.destination
-        : undefined
+    steering.destination ??
+      (intent.kind === 'pass' && steering.clear ? combatant.flightPass?.destination : undefined)
   );
 }
