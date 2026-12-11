@@ -1,3 +1,4 @@
+import type { RaidTarget } from '../npcs/npc-raid-risk';
 import type { CombatVisualAsteroid } from './strategic-combat-types';
 import type { LocalAsteroid } from '../../core/local-space-types';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
@@ -17,6 +18,7 @@ import type {
 } from './strategic-combat-service';
 
 export interface StarMapEngagementService {
+  playerRaidTarget?(): RaidTarget;
   attackNpc(npcId: string): boolean;
   engageNpcNow(npcId: string): boolean;
   engagePirateAmbush?(npcIds: readonly string[], locationId: string): boolean;

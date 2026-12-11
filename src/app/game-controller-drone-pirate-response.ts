@@ -1,5 +1,5 @@
 import { fieldBattleMotion } from './game-controller-field-combat-pose';
-import { fieldInterceptRange } from '../systems/npcs/npc-combat-ai';
+import { fieldInterceptRange, pirateIsAggressor } from '../systems/npcs/npc-combat-ai';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import type { AsteroidFieldRuntime } from '../systems/operations/asteroid-field-world';
 import type { WorldPoint } from '../core/world-types';
@@ -10,7 +10,7 @@ export interface SecurityPirateContact {
   readonly position: WorldPoint;
 }
 
-/** Any sighted pirate is hostile, regardless of its current target.
+/** A sighted pirate is actionable only after an aggressive pursuit.
  * Ships already in a duel remain owned by that combat and cannot be engaged twice.
  */
 export function detectedSecurityPirate(
@@ -22,7 +22,10 @@ export function detectedSecurityPirate(
   const available = ships.filter((ship) => {
     const npc = context.economy.sectorNpcs.npcs.find((entry) => entry.id === ship.npcId);
     return (
-      npc?.pirate && npc.hullHp > 0 && field.drone.detect(ship.position, field.instance.asteroids)
+      npc &&
+      pirateIsAggressor(npc) &&
+      npc.hullHp > 0 &&
+      field.drone.detect(ship.position, field.instance.asteroids)
     );
   });
   available.sort((a, b) => {

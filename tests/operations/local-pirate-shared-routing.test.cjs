@@ -16,6 +16,8 @@ const pirate = {
   pirate: true,
   locationId: 'test-field',
   hullHp: 100,
+  aggression: 90,
+  cargo: {},
 };
 const rock = {
   id: 'blocking-rock',
@@ -24,6 +26,7 @@ const rock = {
   radius: 100,
 };
 const npc = { npcId: 'civilian-miner', position: { x: 950, y: 500 } };
+const miner = { id: npc.npcId, job: 'miner', hullHp: 40, cargo: { ore: 100 } };
 const traffic = new LocalPirateTraffic(1400, 1100, 31);
 traffic.reconcile([pirate]);
 traffic.syncCombatPose(pirate.id, { x: 80, y: 500 }, 0, { x: 0, y: 0 });
@@ -31,11 +34,22 @@ traffic.syncCombatPose(pirate.id, { x: 80, y: 500 }, 0, { x: 0, y: 0 });
 let intercepted = false;
 let closest = Infinity;
 for (let i = 0; i < 400; i += 1) {
-  traffic.tick(0.08, [pirate], null, [npc], [rock], (_, target) => {
-    assert.equal(target, npc.npcId);
-    intercepted = true;
-    return true;
-  });
+  traffic.tick(
+    0.08,
+    [pirate],
+    null,
+    [npc],
+    [rock],
+    (_, target) => {
+      assert.equal(target, npc.npcId);
+      intercepted = true;
+      return true;
+    },
+    undefined,
+    undefined,
+    undefined,
+    [pirate, miner]
+  );
   const pose = traffic.snapshot([pirate])[0].position;
   closest = Math.min(closest, Math.hypot(pose.x - rock.position.x, pose.y - rock.position.y));
   if (i === 75) {
