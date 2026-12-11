@@ -3,6 +3,7 @@ import { nativeMineDamage } from './combat-native-damage';
 import { applyDamage, directionalHullDamage } from './strategic-combat-damage';
 import { ballisticInterceptPoint } from './combat-weapon-aim';
 import { distance, normalize } from './strategic-combat-geometry';
+import { recordRuntimeImpact } from './strategic-combat-runtime';
 import type {
   MutableCombatant,
   CombatVisualAsteroid,
@@ -194,6 +195,16 @@ function removeCapturedThrowable(
   }
 }
 
+function thrownRockVisuals(rock?: CombatVisualAsteroid) {
+  return {
+    ...(rock?.debrisVariant ? { debrisVariant: rock.debrisVariant } : {}),
+    ...(rock?.sectionVariant ? { sectionVariant: rock.sectionVariant } : {}),
+    ...(rock?.containerVariant ? { containerVariant: rock.containerVariant } : {}),
+    ...(rock?.rotation3d ? { rotation3d: { ...rock.rotation3d } } : {}),
+    ...(rock?.effectSeed !== undefined ? { effectSeed: rock.effectSeed } : {}),
+  };
+}
+
 function queueTractorThrow(
   runtime: StrategicCombatRuntime,
   side: StrategicCombatSide,
@@ -206,11 +217,7 @@ function queueTractorThrow(
   runtime.thrownAsteroids.push({
     owner: side,
     asteroidId: rock?.id ?? 'mine-' + mine!.id,
-    ...(rock?.debrisVariant ? { debrisVariant: rock.debrisVariant } : {}),
-    ...(rock?.sectionVariant ? { sectionVariant: rock.sectionVariant } : {}),
-    ...(rock?.containerVariant ? { containerVariant: rock.containerVariant } : {}),
-    ...(rock?.rotation3d ? { rotation3d: { ...rock.rotation3d } } : {}),
-    ...(rock?.effectSeed !== undefined ? { effectSeed: rock.effectSeed } : {}),
+    ...thrownRockVisuals(rock),
     ...(mine ? { mineDefinition: mine.definition, heldMine: mine } : {}),
     ...(rock ? { heldRock: rock } : {}),
     position: { ...position },
@@ -223,15 +230,24 @@ function queueTractorThrow(
   });
 }
 
+function canLaunchThrow(ship: MutableCombatant, target: MutableCombatant): boolean {
+  return (
+    Boolean(ship.setup.tractorCanManipulateObjects) &&
+    ship.shieldHp <= 0 &&
+    ship.subsystems.tractor > 0 &&
+    ship.tactic !== 'flee' &&
+    (ship.tractorThrowCooldown ?? 0) <= 0 &&
+    target.hullHp > 0
+  );
+}
+
 export function maybeLaunchTractorAsteroid(
   runtime: StrategicCombatRuntime,
   side: StrategicCombatSide,
   ship: MutableCombatant,
   target: MutableCombatant
 ): void {
-  if (!ship.setup.tractorCanManipulateObjects) return;
-  if (ship.shieldHp > 0 || ship.subsystems.tractor <= 0 || ship.tactic === 'flee') return;
-  if ((ship.tractorThrowCooldown ?? 0) > 0 || target.hullHp <= 0) return;
+  if (!canLaunchThrow(ship, target)) return;
   const reach = Math.min(700, ship.setup.tractorRangeMeters ?? 0);
   if (reach <= 0 || distance(ship.position, target.position) > 1200) return;
   const { rock, mine } = selectThrowable(runtime, side, ship, reach, target);
@@ -306,14 +322,19 @@ function hitThrownAsteroid(
       'missile',
       runtime.impactSerial
     );
-    runtime.lastImpact = {
+    recordRuntimeImpact(runtime, {
       serial: runtime.impactSerial,
       target: rock.owner === 'attacker' ? 'defender' : 'attacker',
       layer: result.layer,
       damage: result.damage,
       position: { ...rock.position },
       weaponKind: 'missile',
-    };
+      mineBlast: {
+        kind: rock.mineDefinition.kind,
+        radiusMeters: rock.mineDefinition.blastRadiusMeters,
+        heading: Math.atan2(enemy.position.y - rock.position.y, enemy.position.x - rock.position.x),
+      },
+    });
     runtime.lastEvent = 'TRAKTORMINE DETONIERT · ' + Math.round(result.damage) + ' HP';
     runtime.combatLog.push({
       timeSeconds: Number(runtime.elapsedSeconds.toFixed(2)),

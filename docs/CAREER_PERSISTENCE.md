@@ -2876,3 +2876,16 @@ tactical camera pose is restored when cinematic mode ends. Replay playback
 does not pause or rewind live combat. No new save fields, checkpoint owners,
 save version or migration are introduced. Camera regression tests cover
 restoration, fleet framing, director profiles and critical hull events.
+
+### Proximity-guided mines and detonation effects
+
+The existing combat runtime owns the mine position, arming timer and remaining
+propellant. Optional homingSpeed and homingHeading fields are included in
+the same JSON checkpoint, as is optional mineBlast metadata on impact events.
+Older checkpoints without these fields remain readable: an unset homing speed
+means the mine has not acquired a target, and old saved mine definitions keep
+their existing propellant budget until replaced by newly deployed catalog
+mines. No additional checkpoint owner or save version is introduced. Visual
+effect clocks and particles remain transient; physical mine state is not
+recreated by the renderer. The mine homing and existing combat resume tests
+cover the corresponding runtime behavior.

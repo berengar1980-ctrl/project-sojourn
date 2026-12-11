@@ -38,16 +38,24 @@ function armedRamWorthwhile(
   return impactValue > Math.max(8, weaponDamage * margin) && enemyCost > ownCost * 1.5;
 }
 
+function ramEligible(attacker: MutableCombatant, defender: MutableCombatant): boolean {
+  return (
+    attacker.setup.aiControlled !== false &&
+    attacker.tactic !== 'flee' &&
+    (attacker.ramCooldownSeconds ?? 0) <= 0 &&
+    defender.hullHp > 0 &&
+    attacker.subsystems.engine > 0
+  );
+}
+
 /** Deliberate ram doctrine: reinforced bows justify higher but still bounded risk. */
 export function usefulRamAttempt(attacker: MutableCombatant, defender: MutableCombatant): boolean {
   // Campaign players use the same autonomous steering but intentionally omit
   // aiControlled to keep their chosen fight/flee tactic authoritative.
-  if (attacker.setup.aiControlled === false || attacker.tactic === 'flee') return false;
-  if ((attacker.ramCooldownSeconds ?? 0) > 0 || defender.hullHp <= 0) return false;
+  if (!ramEligible(attacker, defender)) return false;
   // Even all-around plating protects the bow, but less than focused bow armor.
   const bowArmor = Math.max(0, attacker.setup?.armor?.front ?? 0);
   const confidence = Math.min(1, bowArmor / 0.15);
-  if (attacker.subsystems.engine <= 0) return false;
   if (attacker.hullHp < attacker.hullMaxHp * (0.65 - 0.1 * confidence)) return false;
   // A committed charge is not a new risk decision on every physics tick.
   // Damage, explicit retreat and unavailable propulsion still override it.

@@ -45,7 +45,7 @@ export function drawCombatMineMarker(
   const size = MINE_DIAMETER_METERS * scale * MINE_VISUAL_SCALE;
   if (!(size > 0)) return;
   const phase = mine.id * 2.399963 + (mine.owner === 'attacker' ? 0 : Math.PI);
-  const amplitude = size * 0.22;
+  const amplitude = mine.homingHeading === undefined ? size * 0.22 : 0;
   const direction = mine.id % 2 === 0 ? 1 : -1;
   context.save();
   context.translate(
@@ -53,7 +53,7 @@ export function drawCombatMineMarker(
     point.y + Math.sin(timeSeconds * 0.79 + phase * 1.7) * amplitude
   );
   if (sprite) {
-    context.rotate(phase + timeSeconds * 0.16 * direction);
+    context.rotate(mine.homingHeading ?? phase + timeSeconds * 0.16 * direction);
     context.globalAlpha *= mine.armed ? 1 : 0.65;
     context.imageSmoothingEnabled = true;
     context.drawImage(sprite, -size / 2, -size / 2, size, size);
