@@ -13,6 +13,7 @@ function combatControls(actor: StrategicCombatantSnapshot) {
     lateralThrust: actor.lateralThrust ?? 0,
     longitudinalThrust: actor.longitudinalThrust ?? 0,
     cruiseThrust: actor.cruiseThrust === true,
+    lateralCruiseThrust: actor.lateralCruiseThrust ?? 0,
   };
 }
 

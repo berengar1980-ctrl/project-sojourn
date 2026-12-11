@@ -8,6 +8,7 @@ export interface ManeuverDemand {
   readonly lateralThrust: number;
   readonly longitudinalThrust: number;
   readonly cruiseThrust?: boolean;
+  readonly lateralCruiseThrust?: number;
   /** A small physical station-keeping impulse, not a main-engine command. */
   readonly rcsOnly?: boolean;
 }
@@ -63,10 +64,12 @@ function demandForThruster(
     return Math.max(0, Math.min(1, longitudinal * Math.sign(thruster.forceX)));
   }
 
-  // Turning takes precedence over lateral velocity corrections; use the diagonal pair.
-  const command = hasRotationDemand(demand)
-    ? turn * torqueSign(thruster, source)
-    : demand.lateralThrust * Math.sign(thruster.forceY);
+  const translation = demand.lateralThrust * Math.sign(thruster.forceY);
+  const rotation = turn * torqueSign(thruster, source);
+  // Ordinary heading corrections keep diagonal priority; deliberate lateral travel
+  // combines its force with the requested torque, cancelling opposing demands.
+  const combined = rotation + (demand.lateralCruiseThrust ? translation : 0);
+  const command = hasRotationDemand(demand) ? combined : translation;
   return Math.max(0, Math.min(1, command));
 }
 
@@ -75,6 +78,12 @@ export function activeManeuverThrusterBursts(
   demand: ManeuverDemand,
   _timeSeconds: number
 ): readonly ManeuverThrusterBurst[] {
+  const travel = demand.lateralCruiseThrust ?? 0;
+  const lateral = demand.lateralThrust;
+  const aligned = Math.abs(lateral) <= 0.02 || Math.sign(lateral) === Math.sign(travel);
+  if (travel && Math.abs(lateral) < Math.abs(travel) && aligned) {
+    demand = { ...demand, lateralThrust: travel };
+  }
   const turn = demand.angularThrust;
   const threshold = demand.rcsOnly ? 0.005 : hasRotationDemand(demand) ? 0.02 : 0.08;
   return source.maneuverThrusters.flatMap((thruster) => {
@@ -133,8 +142,10 @@ export class ThrusterPresentation {
     if (!hasRotationDemand(demand) && Math.abs(demand.lateralThrust) > 0.08) this.angular.reset();
     const angularThrust = this.angular.update(demand.angularThrust, 0.02, now);
     const turning = hasRotationDemand({ ...demand, angularThrust });
-    if (turning) this.lateral.reset();
-    const lateralThrust = turning
+    const turningOnly = turning && !demand.lateralCruiseThrust;
+    const steadyTravel = demand.lateralCruiseThrust && Math.abs(demand.lateralThrust) <= 0.02;
+    if (turningOnly || steadyTravel) this.lateral.reset();
+    const lateralThrust = turningOnly
       ? demand.lateralThrust
       : this.lateral.update(demand.lateralThrust, 0.08, now);
     const threshold =

@@ -285,6 +285,7 @@ function chooseWeaponPosture(input: WeaponPostureInput): {
 function stopDestroyedCombatant(combatant: MutableCombatant): void {
   delete combatant.tractorLockSourceId;
   delete combatant.cruiseThrust;
+  delete combatant.lateralCruiseThrust;
   combatant.velocity.x = 0;
   combatant.velocity.y = 0;
   combatant.turnRateRadiansPerSecond = 0;

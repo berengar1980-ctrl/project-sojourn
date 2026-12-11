@@ -38,6 +38,7 @@ function createActiveLocalModel(
         lateralThrust: npc.lateralThrust ?? 0,
         longitudinalThrust: npc.longitudinalThrust ?? 0,
         cruiseThrust: npc.cruiseThrust === true,
+        lateralCruiseThrust: npc.lateralCruiseThrust ?? 0,
         phase: npc.phase,
         targetAsteroidId: npc.targetAsteroidId,
         laserActive: npc.laserActive,

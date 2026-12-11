@@ -140,6 +140,8 @@ export function snapshot(combatant: MutableCombatant): StrategicCombatantSnapsho
     angularThrust: combatant.angularThrust,
     lateralThrust: combatant.lateralThrust ?? 0,
     longitudinalThrust: combatant.longitudinalThrust ?? 0,
+    ...(combatant.cruiseThrust ? { cruiseThrust: true } : {}),
+    ...(combatant.lateralCruiseThrust ? { lateralCruiseThrust: combatant.lateralCruiseThrust } : {}),
     boostSeconds: combatant.boostSeconds ?? 3.5,
     boostActive: combatant.boostActive === true,
     ...(combatant.setup.power ? { power: { ...combatant.setup.power } } : {}),

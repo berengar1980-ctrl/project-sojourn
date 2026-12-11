@@ -114,4 +114,3 @@ export function safeThrowAim(
     return null;
   return normalize(point.x - position.x, point.y - position.y);
 }
-

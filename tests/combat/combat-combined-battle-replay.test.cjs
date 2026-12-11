@@ -101,6 +101,7 @@ function simulate(seed, createCombat = createStrategicCombatService) {
     // The local contact is presentation metadata, not part of the historical physics digest.
     digest.update(
       JSON.stringify(snapshot, (key, value) => {
+        if (key === 'cruiseThrust' || key === 'lateralCruiseThrust') return undefined;
         if (key === 'targetLocal' || key === 'hullScars') return undefined;
         if (key === 'shieldImpacts') return value.filter((impact) => impact.source !== 'ship');
         return value;
@@ -136,12 +137,12 @@ function simulate(seed, createCombat = createStrategicCombatService) {
   }
   return { trace, digest: digest.digest('hex') };
 }
-// Strict legacy-projectile snapshot baseline after inertial navigation (CI 48750346892).
+// Strict legacy-projectile baseline after tactical planning (CI 48875389285).
 // Historical f8f6569 hashes are retained in the architecture evidence log.
 const legacyReference = new Map([
-  [7, '71943cc99d99815dc10a313feedc6a13a1fba316cf547be88e5f66431e512fda'],
-  [19, '2a56c081f107c53b14a0b5101d7af65d8e5b5a4845a15bea8c0458ab93a06fe7'],
-  [1337, '36f8a27a4f9b51fffe44d15cf3bad8c1a15c1685391a5a32b04d897882dc2fe6'],
+  [7, 'fd5d5fe4f6507cdb50f28b7ac7abe341decf2fbc894552331a35e1d253a68dc6'],
+  [19, 'e3c3baaca3744140c3165cd36dfab6dea6824c155ea50b22c28319c5c71bf1b1'],
+  [1337, 'd8dc1882a29f55d59cb06c5b7a7a90143e3235fbc767049633d6e9b86c07cc10'],
 ]);
 const mismatches = [];
 for (const seed of [7, 19, 1337]) {
@@ -158,12 +159,12 @@ for (const seed of [7, 19, 1337]) {
     legacy.digest,
     legacyReference.get(seed),
   ]);
-  // The new flight law has its own exact reference verified by CI 48750346892.
+  // The native projectile law has its own exact tactical baseline (CI 48875389285).
   if (seed === 7) {
     mismatches.push([
       'accelerating missile 1vs1 replay for seed 7',
       first.digest,
-      'cdb1440216061a674b1831c5522803baf29c900a0a2732558df7642509ab9df3',
+      '4634a7da07d7f7974841a4370a71d4e4b556af99c844754ebdecd24e74a1314c',
     ]);
     assert.notEqual(first.digest, legacy.digest, 'the new flight law is exercised');
   }

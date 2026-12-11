@@ -17,6 +17,8 @@ export interface PhysicalShipState {
   longitudinalThrust: number;
   /** Presentation-only powered forward command at steady speed. */
   cruiseThrust?: boolean;
+  /** Signed lateral travel presentation, not physical acceleration. */
+  lateralCruiseThrust?: number;
   /** True only for deliberately small station-keeping RCS impulses. */
   rcsOnly?: boolean;
 }
@@ -27,6 +29,8 @@ export interface ManeuveringShipControls {
   lateralThrust?: number;
   longitudinalThrust?: number;
   cruiseThrust?: boolean;
+  /** Signed lateral travel presentation, not physical acceleration. */
+  lateralCruiseThrust?: number;
   rcsOnly?: boolean;
 }
 
@@ -80,6 +84,8 @@ export function syncShipManeuvering(
   ship.longitudinalThrust = maneuvering.longitudinalThrust ?? 0;
   if (maneuvering.cruiseThrust) ship.cruiseThrust = true;
   else delete ship.cruiseThrust;
+  if (maneuvering.lateralCruiseThrust) ship.lateralCruiseThrust = maneuvering.lateralCruiseThrust;
+  else delete ship.lateralCruiseThrust;
   if (maneuvering.rcsOnly) ship.rcsOnly = true;
   else delete ship.rcsOnly;
 }
