@@ -1,3 +1,5 @@
+import type { HullReflection } from '../ships/ship-hull-reflection';
+
 /** Shared, visual-only lighting for the local field and native combat canvases. */
 interface Point {
   readonly x: number;
@@ -182,4 +184,31 @@ export function drawDetailHullLamps(context: CanvasRenderingContext2D, hull: Hul
     context.fill();
   }
   context.restore();
+}
+
+/** A small, steady reflection at each lamp, transformed into the sprite's asset plane. */
+export function detailHeadlightReflections(
+  context: CanvasRenderingContext2D,
+  hull: Hull,
+  offset: Point
+): readonly HullReflection[] {
+  const lights = frames.get(context);
+  if (!lights || hull.width <= 0 || hull.height <= 0) return [];
+  const cosine = Math.cos(hull.angle);
+  const sine = Math.sin(hull.angle);
+  return lights.flatMap((light, index) => {
+    if (Math.hypot(hull.center.x - light.owner.x, hull.center.y - light.owner.y) >= 0.01)
+      return [];
+    const dx = light.origin.x - hull.center.x;
+    const dy = light.origin.y - hull.center.y;
+    return [
+      {
+        id: `headlight-${index}`,
+        x: (dx * cosine + dy * sine - offset.x) / hull.width,
+        y: (-dx * sine + dy * cosine - offset.y) / hull.height,
+        reach: 0.16,
+        strength: 0.72,
+      },
+    ];
+  });
 }

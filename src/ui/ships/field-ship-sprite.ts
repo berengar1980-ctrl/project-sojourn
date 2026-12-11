@@ -1,4 +1,9 @@
-import { applyDetailBodyLighting, drawDetailHullLamps } from '../space/detail-space-lighting';
+import {
+  applyDetailBodyLighting,
+  detailHeadlightReflections,
+  drawDetailHullLamps,
+} from '../space/detail-space-lighting';
+import { thrusterHullReflections } from './ship-hull-reflection';
 import { shipAssetCanvasLengthMeters } from '../../core/ship-asset-scale';
 import type { ShipHardpoints } from '../../core/ship-types';
 import { spriteDrawOffset, type ShipScreenGeometry } from './ship-hardpoint-projector';
@@ -85,6 +90,10 @@ export function drawFieldShipSprite(
       offsetX: offset.x,
       offsetY: offset.y,
       directionalStrength: 2.05,
+      reflections:
+        hullRatio > 0
+          ? [...thrusterHullReflections(geometry), ...detailHeadlightReflections(ctx, geometry, offset)]
+          : [],
     });
   } else if (image?.complete && image.naturalWidth > 0) {
     ctx.drawImage(

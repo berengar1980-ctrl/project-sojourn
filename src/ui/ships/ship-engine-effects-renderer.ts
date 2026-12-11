@@ -1,6 +1,7 @@
 import type { ShipEffectLayer, ShipHardpoints } from '../../core/ship-types';
 import { projectHardpoint, type ShipScreenGeometry } from './ship-hardpoint-projector';
 import { ThrusterGlowRenderer } from './thruster-glow-renderer';
+import { hardpointHullReflection, type HullReflection } from './ship-hull-reflection';
 
 function engineFlicker(timeSeconds: number, index: number): number {
   const slow = Math.sin(timeSeconds * 9.5 + index * 0.83) * 0.09;
@@ -11,6 +12,27 @@ function engineFlicker(timeSeconds: number, index: number): number {
 
 export class ShipEngineEffectsRenderer {
   private readonly glow = new ThrusterGlowRenderer();
+
+  hullReflections(
+    source: ShipHardpoints,
+    intensity: number,
+    timeSeconds: number,
+    boosted = false
+  ): readonly HullReflection[] {
+    if (intensity <= 0) return [];
+    const thrust = Math.min(1, intensity);
+    return source.engines.map((point, index) => {
+      const flicker = engineFlicker(timeSeconds, index);
+      const width = point.width / source.sourceWidth;
+      const reach = Math.min(0.48, Math.max(0.1, width * 3.8) * (0.65 + thrust * 0.7));
+      return hardpointHullReflection(
+        source,
+        point,
+        reach * flicker * (boosted ? 1.4 : 1),
+        (0.23 + thrust * 0.72) * flicker
+      );
+    });
+  }
 
   drawExhaust(
     context: CanvasRenderingContext2D,

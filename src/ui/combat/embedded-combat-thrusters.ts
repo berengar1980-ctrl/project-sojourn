@@ -8,12 +8,19 @@ import {
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { HullReflectionAfterglow, setThrusterHullReflections } from '../ships/ship-hull-reflection';
 
 const engines = new ShipEngineEffectsRenderer();
 const maneuver = new ShipManeuverEffectsRenderer();
 
+interface ThrusterPresentationEntry {
+  readonly presentation: ThrusterPresentation;
+  readonly afterglow: HullReflectionAfterglow;
+  seenAt: number;
+}
+
 interface ThrusterScene {
-  readonly ships: Map<string, { presentation: ThrusterPresentation; seenAt: number }>;
+  readonly ships: Map<string, ThrusterPresentationEntry>;
   lastSweep: number;
 }
 
@@ -23,7 +30,7 @@ function scenePresentation(
   context: CanvasRenderingContext2D,
   ship: Partial<ManeuveringShipControls> & { readonly id?: string },
   time: number
-): ThrusterPresentation {
+): ThrusterPresentationEntry {
   let scene = scenes.get(context);
   if (!scene) {
     scene = { ships: new Map(), lastSweep: time };
@@ -39,11 +46,15 @@ function scenePresentation(
   const key = ship.id ?? 'field-player';
   let entry = scene.ships.get(key);
   if (!entry) {
-    entry = { presentation: new ThrusterPresentation(), seenAt: time };
+    entry = {
+      presentation: new ThrusterPresentation(),
+      afterglow: new HullReflectionAfterglow(),
+      seenAt: time,
+    };
     scene.ships.set(key, entry);
   }
   entry.seenAt = time;
-  return entry.presentation;
+  return entry;
 }
 
 /** Observational rendering only: no inferred thrust from ship velocity. */
@@ -74,8 +85,16 @@ function drawPhysicalThrusters(
   boosted = false
 ): void {
   const raw = shipThrusterDemand(ship).demand;
-  const demand = scenePresentation(context, ship, timeSeconds).update(source, raw, timeSeconds);
+  const entry = scenePresentation(context, ship, timeSeconds);
+  const demand = entry.presentation.update(source, raw, timeSeconds);
   const intensity = mainEngineThrust(demand);
+  if (layer === 'below') {
+    const lights = [
+      ...engineRenderer.hullReflections(source, intensity, timeSeconds, boosted),
+      ...maneuverRenderer.hullReflections(source, demand, timeSeconds),
+    ];
+    setThrusterHullReflections(geometry, entry.afterglow.update(lights, timeSeconds));
+  }
   engineRenderer.drawExhaust(context, source, geometry, intensity, timeSeconds, layer, boosted);
   engineRenderer.drawGlow(context, source, geometry, intensity, timeSeconds, layer);
   maneuverRenderer.draw(context, source, geometry, demand, timeSeconds, layer);

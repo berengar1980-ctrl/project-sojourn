@@ -274,18 +274,11 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     const geometry = this.shipGeometry(width, height);
     beginDetailLighting(this.context, [
       ...shipDetailLights(geometry, this.model.ship.spriteUrl),
-      ...this.model.npcShips.slice(0, 8).flatMap((npc) =>
-        shipDetailLights(
-          projectFieldShipGeometry(
-            this.camera,
-            npc,
-            this.ensureNpcImage(npc.spriteUrl),
-            width,
-            height
-          ),
-          npc.spriteUrl
-        )
-      ),
+      ...this.model.npcShips.slice(0, 8).flatMap((npc) => {
+        const image = this.ensureNpcImage(npc.spriteUrl);
+        const npcGeometry = projectFieldShipGeometry(this.camera, npc, image, width, height);
+        return shipDetailLights(npcGeometry, npc.spriteUrl);
+      }),
     ]);
 
     this.drawField(width, height, timeSeconds);

@@ -5,6 +5,7 @@ import {
 } from '../../systems/ships/ship-maneuver-thrusters';
 import { projectHardpoint, type ShipScreenGeometry } from './ship-hardpoint-projector';
 import { ThrusterGlowRenderer } from './thruster-glow-renderer';
+import { hardpointHullReflection, type HullReflection } from './ship-hull-reflection';
 
 function hashId(id: string): number {
   let hash = 2166136261;
@@ -15,8 +16,38 @@ function hashId(id: string): number {
   return hash >>> 0;
 }
 
+function maneuverFlicker(timeSeconds: number, id: string): number {
+  return (
+    0.84 +
+    Math.sin(timeSeconds * 31 + (hashId(id) % 11)) * 0.12 +
+    Math.sin(timeSeconds * 53 + (hashId(id) % 7)) * 0.04
+  );
+}
+
 export class ShipManeuverEffectsRenderer {
   private readonly glow = new ThrusterGlowRenderer();
+
+  hullReflections(
+    source: ShipHardpoints,
+    demand: ManeuverDemand,
+    timeSeconds: number
+  ): readonly HullReflection[] {
+    return activeManeuverThrusterBursts(source, demand, timeSeconds).flatMap((burst) => {
+      const point = source.maneuverThrusters.find((candidate) => candidate.id === burst.id);
+      if (!point) return [];
+      const flicker = maneuverFlicker(timeSeconds, point.id);
+      const width = point.width / source.sourceWidth;
+      const reach = Math.min(0.24, Math.max(0.045, width * 4.5));
+      return [
+        hardpointHullReflection(
+          source,
+          point,
+          reach * (0.65 + burst.intensity * 0.65) * flicker,
+          Math.min(1, burst.intensity * 1.05) * flicker
+        ),
+      ];
+    });
+  }
 
   drawExhaust(
     context: CanvasRenderingContext2D,
@@ -48,10 +79,7 @@ export class ShipManeuverEffectsRenderer {
       if (!thruster || (thruster.layer ?? 'below') !== layer) continue;
 
       const nozzle = projectHardpoint(thruster, source, geometry);
-      const flicker =
-        0.84 +
-        Math.sin(timeSeconds * 31 + (hashId(thruster.id) % 11)) * 0.12 +
-        Math.sin(timeSeconds * 53 + (hashId(thruster.id) % 7)) * 0.04;
+      const flicker = maneuverFlicker(timeSeconds, thruster.id);
       const nozzleWidth = Math.max(1.5, (thruster.width / source.sourceWidth) * geometry.width);
 
       this.glow.draw(context, {
@@ -93,10 +121,7 @@ export class ShipManeuverEffectsRenderer {
       x: exhaustLocal.x * Math.cos(geometry.angle) - exhaustLocal.y * Math.sin(geometry.angle),
       y: exhaustLocal.x * Math.sin(geometry.angle) + exhaustLocal.y * Math.cos(geometry.angle),
     };
-    const flicker =
-      0.84 +
-      Math.sin(timeSeconds * 31 + (hashId(thruster.id) % 11)) * 0.12 +
-      Math.sin(timeSeconds * 53 + (hashId(thruster.id) % 7)) * 0.04;
+    const flicker = maneuverFlicker(timeSeconds, thruster.id);
     const nozzleWidth = Math.max(1.5, (thruster.width / source.sourceWidth) * geometry.width);
     const length = nozzleWidth * (0.3 + intensity * 3) * flicker;
     const tail = {

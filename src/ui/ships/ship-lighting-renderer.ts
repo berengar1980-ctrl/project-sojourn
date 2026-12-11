@@ -3,6 +3,7 @@ import {
   shipLightBucket,
   type ShipLightingCache,
 } from './ship-lighting-cache';
+import { HullReflectionRenderer, type HullReflection } from './ship-hull-reflection';
 
 export interface ShipLightVector {
   readonly x: number;
@@ -20,6 +21,7 @@ interface LitShipDrawOptions {
   readonly directionalStrength?: number;
   readonly hullDepth?: number;
   readonly cache?: ShipLightingCache | undefined;
+  readonly reflections?: readonly HullReflection[];
 }
 
 function normalize(light: ShipLightVector): ShipLightVector {
@@ -39,6 +41,7 @@ function toShipLocal(light: ShipLightVector, angle: number): ShipLightVector {
 export class ShipLightingRenderer {
   private readonly canvas = document.createElement('canvas');
   private readonly context: CanvasRenderingContext2D;
+  private reflections: HullReflectionRenderer | null = null;
 
   constructor() {
     const context = this.canvas.getContext('2d');
@@ -61,6 +64,20 @@ export class ShipLightingRenderer {
     this.drawHullDepth(context, options, raster);
     context.filter = bodyFilter || 'none';
     context.drawImage(raster, options.offsetX, options.offsetY, options.width, options.height);
+    if (options.reflections?.length) {
+      this.reflections ??= new HullReflectionRenderer();
+      this.reflections.draw(
+        context,
+        options.image,
+        options.reflections,
+        options.offsetX,
+        options.offsetY,
+        options.width,
+        options.height,
+        pixelWidth,
+        pixelHeight
+      );
+    }
     context.restore();
   }
 
