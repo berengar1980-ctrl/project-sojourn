@@ -11,15 +11,8 @@ import { brakeShip, previewFlightContact } from '../../core/ship-flight-physics'
 import { recoveryGoal, waitingGoal } from './inertial-navigation-goal';
 import type { InertialPlanningBudget } from './inertial-planning-budget';
 
-export interface InertialNavigationCheckpoint {
-  readonly plan?: Omit<ManeuverPlan, 'score'>;
-  readonly elapsed: number;
-  readonly checks: number;
-  readonly stall: number;
-  readonly escape?: WorldPoint;
-  readonly escapeAge: number;
-  readonly waiting: boolean;
-}
+import type { InertialNavigationCheckpoint } from '../../core/inertial-navigation-types';
+export type { InertialNavigationCheckpoint } from '../../core/inertial-navigation-types';
 
 /** Command clock; predicted points are never steering inputs. */
 export class InertialNavigationRuntime {
@@ -101,25 +94,7 @@ export class InertialNavigationRuntime {
     budget?: InertialPlanningBudget
   ): readonly WorldPoint[] {
     if (seconds <= 0) return this.plan?.trajectory ?? [];
-    const authority = input.performance.authority;
-    if (authority && (!authority.engineAvailable || !authority.powerAvailable)) {
-      // A disabled main drive cannot execute a translation plan, but a powered
-      // attitude controller can still turn toward the current order.
-      this.reset();
-      const heading =
-        input.preferredHeading ??
-        Math.atan2(input.target.y - input.ship.position.y, input.target.x - input.ship.position.x);
-      advanceFlightManeuver(
-        input.ship,
-        authority.powerAvailable && !input.performance.omnidirectional
-          ? { kind: 'turn', heading }
-          : { kind: 'brake' },
-        input.performance,
-        seconds,
-        input.bounds
-      );
-      return [{ ...input.ship.position }];
-    }
+    if (this.advanceDisabledDrive(input, seconds)) return [{ ...input.ship.position }];
     input = this.resolveGoal(input, seconds);
     const ship = input.ship;
     const distance = Math.hypot(input.target.x - ship.position.x, input.target.y - ship.position.y);
@@ -168,6 +143,29 @@ export class InertialNavigationRuntime {
     this.elapsed += seconds;
     const index = Math.min(plan.trajectory.length, Math.ceil(this.elapsed / 0.05));
     return [{ ...ship.position }, ...plan.trajectory.slice(index + 1)];
+  }
+
+  private advanceDisabledDrive(input: ManeuverPlanningInput, seconds: number): boolean {
+    const authority = input.performance.authority;
+    if (authority && (!authority.engineAvailable || !authority.powerAvailable)) {
+      // A disabled main drive cannot execute a translation plan, but a powered
+      // attitude controller can still turn toward the current order.
+      this.reset();
+      const heading =
+        input.preferredHeading ??
+        Math.atan2(input.target.y - input.ship.position.y, input.target.x - input.ship.position.x);
+      advanceFlightManeuver(
+        input.ship,
+        authority.powerAvailable && !input.performance.omnidirectional
+          ? { kind: 'turn', heading }
+          : { kind: 'brake' },
+        input.performance,
+        seconds,
+        input.bounds
+      );
+      return true;
+    }
+    return false;
   }
 
   private holdWaitingPosition(

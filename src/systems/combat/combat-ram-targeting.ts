@@ -8,6 +8,7 @@ const RAM_RETRY_COOLDOWN_SECONDS = 3;
 const RAM_RETRY_DISTANCE = 160;
 const RAM_RESTAGE_DISTANCE = 320;
 const RAM_SINGLE_ATTACK_RESTAGE_DISTANCE = 240;
+const RAM_MOVING_TARGET_RESTAGE_DISTANCE = 300;
 const RAM_CLOSE_RETRY_SECONDS = 2;
 const RAM_MOVING_TARGET_CLOSE_RETRY_SECONDS = 1.5;
 
@@ -64,6 +65,12 @@ function shouldIntercept(enemy: MutableCombatant): boolean {
   );
 }
 
+function singleAttackRestageDistance(enemy: MutableCombatant): number {
+  return Math.hypot(enemy.velocity.x, enemy.velocity.y) >= ORBIT_MIN_SPEED
+    ? RAM_MOVING_TARGET_RESTAGE_DISTANCE
+    : RAM_SINGLE_ATTACK_RESTAGE_DISTANCE;
+}
+
 function advanceRamApproach(
   ship: MutableCombatant,
   enemy: MutableCombatant,
@@ -118,7 +125,9 @@ function advanceRamImpact(
 ): void {
   approach.impactElapsedSeconds = (approach.impactElapsedSeconds ?? 0) + deltaSeconds;
   const stalledNearContact = range <= RAM_RETRY_DISTANCE && closingSpeed < 25;
-  const closeRetry = movingTarget ? RAM_MOVING_TARGET_CLOSE_RETRY_SECONDS : RAM_CLOSE_RETRY_SECONDS;
+  const closeRetry = movingTarget
+    ? RAM_MOVING_TARGET_CLOSE_RETRY_SECONDS
+    : RAM_CLOSE_RETRY_SECONDS;
   if (
     approach.impactElapsedSeconds <
       (stalledNearContact ? closeRetry : RAM_IMPACT_RETRY_SECONDS) ||
@@ -165,7 +174,9 @@ export function ramFlankTarget(
   const approach = ship.ramApproach!;
 
   const bilateral = enemy.ramApproach !== undefined;
-  const restageDistance = bilateral ? RAM_RESTAGE_DISTANCE : RAM_SINGLE_ATTACK_RESTAGE_DISTANCE;
+  const restageDistance = bilateral
+    ? RAM_RESTAGE_DISTANCE
+    : singleAttackRestageDistance(enemy);
   const predicted = ramPredictedPosition(enemy, ramInterceptSeconds(ship, enemy));
   if (approach.intercept) {
     if (range < 470 && approach.phase !== 'impact') {

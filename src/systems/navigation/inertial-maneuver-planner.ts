@@ -12,27 +12,12 @@ import {
   type ShipFlightPerformance,
 } from '../../core/ship-flight-physics';
 
-export type FlightCommand =
-  | { readonly kind: 'drive'; readonly heading: number; readonly speed: number }
-  | { readonly kind: 'translate'; readonly direction: WorldPoint; readonly speed: number }
-  | { readonly kind: 'turn'; readonly heading: number }
-  | {
-      readonly kind: 'turn-translate';
-      readonly heading: number;
-      readonly direction: WorldPoint;
-      readonly speed: number;
-    }
-  | { readonly kind: 'coast' }
-  | { readonly kind: 'brake' };
-
-export interface FlightManeuverSequence {
-  readonly kind: 'sequence';
-  readonly first: FlightCommand;
-  readonly second: FlightCommand;
-  readonly switchSeconds: number;
-}
-
-export type FlightManeuver = FlightCommand | FlightManeuverSequence;
+import type { FlightCommand, FlightManeuver } from '../../core/inertial-navigation-types';
+export type {
+  FlightCommand,
+  FlightManeuver,
+  FlightManeuverSequence,
+} from '../../core/inertial-navigation-types';
 
 export interface ManeuverPlanningInput {
   readonly ship: PhysicalShipState;

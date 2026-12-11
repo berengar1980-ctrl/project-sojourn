@@ -2,7 +2,7 @@ import type { NpcEconomyState } from './economy-types';
 import type { ShipComponentType, ShipRole } from './ship-types';
 import type { WorldPoint } from './world-types';
 import type { PhysicalShipState } from './physical-ship-state';
-import type { InertialNavigationCheckpoint } from '../systems/navigation/inertial-navigation-runtime';
+import type { InertialNavigationCheckpoint } from './inertial-navigation-types';
 
 export type NpcJob = 'freighter' | 'miner' | 'salvager' | 'patrol' | 'pirate';
 export type NpcFactionId = 'civilian' | 'pirates' | 'pirates2';

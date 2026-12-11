@@ -153,6 +153,32 @@ function combatFlightPerformance(
   };
 }
 
+function combatNavigationGoal(
+  combatant: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  headingDirection: CombatPoint,
+  strafeDirection: CombatPoint | undefined,
+  deliberateRam: boolean,
+  intendedDestination: CombatPoint | undefined
+) {
+  const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
+  const bounds = shipFlightBounds(arena.width, arena.height, padding);
+  const travel = strafeDirection ?? headingDirection;
+  const direction = normalize(travel.x, travel.y);
+  const obstacles =
+    enemy === combatant
+      ? [...(arena.obstacles ?? [])]
+      : combatFlightObstacles(enemy, arena, deliberateRam);
+  const destination =
+    combatant.tactic === 'flee' ? (combatant.escapeGate ?? arena.exitPoint) : intendedDestination;
+  const target = destination ?? {
+    x: Math.max(bounds.left, Math.min(bounds.right, combatant.position.x + direction.x * 700)),
+    y: Math.max(bounds.top, Math.min(bounds.bottom, combatant.position.y + direction.y * 700)),
+  };
+  return { target, obstacles, bounds };
+}
+
 export function performCombatThrust(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -166,24 +192,17 @@ export function performCombatThrust(
   deliberateRam = false,
   intendedDestination?: CombatPoint
 ): void {
-  const padding = arena.useFieldBounds ? 0 : EDGE_PADDING;
-  const bounds = shipFlightBounds(arena.width, arena.height, padding);
-  const direction = normalize(
-    (strafeDirection ?? headingDirection).x,
-    (strafeDirection ?? headingDirection).y
+  const { target, obstacles, bounds } = combatNavigationGoal(
+    combatant,
+    enemy,
+    arena,
+    headingDirection,
+    strafeDirection,
+    deliberateRam,
+    intendedDestination
   );
-  const obstacles =
-    enemy === combatant
-      ? [...(arena.obstacles ?? [])]
-      : combatFlightObstacles(enemy, arena, deliberateRam);
   const shield = combatant.setup.shieldGeometry;
   const tractorLocked = updateTractorLock(combatant, enemy, arena);
-  const destination =
-    combatant.tactic === 'flee' ? (combatant.escapeGate ?? arena.exitPoint) : intendedDestination;
-  const target = destination ?? {
-    x: Math.max(bounds.left, Math.min(bounds.right, combatant.position.x + direction.x * 700)),
-    y: Math.max(bounds.top, Math.min(bounds.bottom, combatant.position.y + direction.y * 700)),
-  };
   const order = [combatant.tactic, deliberateRam, combatant.ramApproach?.phase ?? ''].join(':');
   const previousOrder = combatant.navigationOrder;
   const changed = previousOrder !== undefined && previousOrder !== order;
@@ -202,7 +221,7 @@ export function performCombatThrust(
       speedFactor: targetSpeedFactor,
       continuousFlight: targetSpeedFactor > 0 && combatant.tactic !== 'flee',
       ...(combatant.tactic === 'flee' ||
-      (deliberateRam && (enemy.ramApproach || combatant.ramApproach?.phase === 'impact'))
+        (deliberateRam && (enemy.ramApproach || combatant.ramApproach?.phase === 'impact'))
         ? { preferForwardTravel: true }
         : {}),
       ...(strafeDirection

@@ -79,8 +79,7 @@ function validCombatant(value: unknown, setup: StrategicCombatantSetup): boolean
   if (!record(value.subsystems)) return false;
   if (!validCombatVelocity(value)) return false;
   if (!validNavigationCheckpoint(value.navigationCheckpoint)) return false;
-  if (value.navigationOrder !== undefined && typeof value.navigationOrder !== 'string')
-    return false;
+  if (value.navigationOrder !== undefined && typeof value.navigationOrder !== 'string') return false;
   if (!Array.isArray(value.cooldowns) || value.cooldowns.length !== setup.weapons.length) {
     return false;
   }
@@ -88,15 +87,21 @@ function validCombatant(value: unknown, setup: StrategicCombatantSetup): boolean
     value.cooldowns.every((time) => finite(time)) &&
     finite(value.position.x, -Infinity) &&
     finite(value.position.y, -Infinity) &&
+    validCombatHealth(value) &&
+    typeof value.tactic === 'string' &&
+    (value.tractorLockSourceId === undefined ||
+      (typeof value.tractorLockSourceId === 'string' && value.tractorLockSourceId.length > 0))
+  );
+}
+
+function validCombatHealth(value: Record<string, unknown>): boolean {
+  return (
     finite(value.hullHp) &&
     finite(value.shieldHp) &&
     finite(value.hullMaxHp, 1) &&
     finite(value.shieldMaxHp) &&
     value.hullHp <= value.hullMaxHp &&
-    value.shieldHp <= value.shieldMaxHp &&
-    typeof value.tactic === 'string' &&
-    (value.tractorLockSourceId === undefined ||
-      (typeof value.tractorLockSourceId === 'string' && value.tractorLockSourceId.length > 0))
+    value.shieldHp <= value.shieldMaxHp
   );
 }
 
