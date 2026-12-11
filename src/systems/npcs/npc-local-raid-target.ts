@@ -2,7 +2,12 @@ import type { SectorNpcState } from '../../core/npc-types';
 import type { WorldPoint } from '../../core/world-types';
 import type { PirateRuntime } from './npc-local-pirate-geometry';
 import { npcMayTargetNpc, protectedFromPirate, rivalPirateGroups } from './npc-combat-ai';
-import { raidOpportunity, raidSecurityStrength, raidTargetScore, type RaidTarget } from './npc-raid-risk';
+import {
+  raidOpportunity,
+  raidSecurityStrength,
+  raidTargetScore,
+  type RaidTarget,
+} from './npc-raid-risk';
 
 export function nearestRaidPrey(
   ships: ReadonlyMap<string, PirateRuntime>,
