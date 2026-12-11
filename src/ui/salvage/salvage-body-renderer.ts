@@ -1,3 +1,4 @@
+import { applyDetailBodyLighting } from '../space/detail-space-lighting';
 import { DEPOT_SHIELD_MINOR_RATIO, isLogisticsDepotId } from '../../core/logistics-depot';
 import { drawLogisticsDepotMarker } from '../map/logistics-depot-marker';
 import type {
@@ -127,6 +128,7 @@ export function drawSalvageFieldFragments(
     )
       continue;
     context.save();
+    applyDetailBodyLighting(context, point, radius);
     context.translate(point.x, point.y);
     drawSalvageSection3d(context, section, radius, timeSeconds);
     context.restore();
@@ -144,6 +146,7 @@ export function drawSalvageFieldFragments(
     )
       continue;
     context.save();
+    applyDetailBodyLighting(context, point, radius);
     context.translate(point.x, point.y);
     drawSalvageDebris3d(context, part, radius, timeSeconds);
     context.restore();
@@ -179,6 +182,7 @@ export function drawSalvageFieldScenery(
     )
       continue;
     context.save();
+    applyDetailBodyLighting(context, point, radius);
     context.translate(point.x, point.y);
     drawSalvageWreckBody(context, wreck, radius, timeSeconds);
     context.restore();

@@ -1,3 +1,10 @@
+import {
+  applyDetailBodyLighting,
+  detailLightingActive,
+  detailHeadlightReflections,
+  drawDetailHullLamps,
+} from '../space/detail-space-lighting';
+import { thrusterHullReflections } from './ship-hull-reflection';
 import { shipAssetCanvasLengthMeters } from '../../core/ship-asset-scale';
 import type { ShipHardpoints } from '../../core/ship-types';
 import { spriteDrawOffset, type ShipScreenGeometry } from './ship-hardpoint-projector';
@@ -64,6 +71,12 @@ export function drawFieldShipSprite(
   hullRatio = 1
 ) {
   ctx.save();
+  applyDetailBodyLighting(
+    ctx,
+    geometry.center,
+    Math.min(geometry.width, geometry.height) / 2,
+    true
+  );
   ctx.translate(geometry.center.x, geometry.center.y);
   ctx.rotate(geometry.angle);
   ctx.globalAlpha = hullRatio <= 0 ? 0.28 : 1;
@@ -78,6 +91,13 @@ export function drawFieldShipSprite(
       offsetX: offset.x,
       offsetY: offset.y,
       directionalStrength: 2.05,
+      reflections:
+        hullRatio > 0 && detailLightingActive(ctx)
+          ? [
+              ...thrusterHullReflections(geometry),
+              ...detailHeadlightReflections(ctx, geometry, offset),
+            ]
+          : [],
     });
   } else if (image?.complete && image.naturalWidth > 0) {
     ctx.drawImage(
@@ -92,4 +112,5 @@ export function drawFieldShipSprite(
     ctx.fillRect(-geometry.width / 2, -geometry.height / 2, geometry.width, geometry.height);
   }
   ctx.restore();
+  if (hullRatio > 0) drawDetailHullLamps(ctx, geometry);
 }

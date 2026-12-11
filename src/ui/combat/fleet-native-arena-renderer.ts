@@ -1,0 +1,56 @@
+import { isSecurityDrone } from '../../core/security-drone';
+import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-service';
+import { getShipDefinition } from '../../systems/ships';
+import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import {
+  beginDetailLighting,
+  drawDetailDarkness,
+  shipDetailLights,
+} from '../space/detail-space-lighting';
+import type { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
+import { drawCombatAsteroids } from './combat-asteroid-renderer';
+import type { CombatAsteroidBackdrop } from './combat-asteroid-backdrop';
+import { drawCombatBackground } from './combat-background-renderer';
+import type { CombatCamera } from './combat-camera';
+
+export function beginNativeCombatLighting(
+  context: CanvasRenderingContext2D,
+  model: StrategicCombatSnapshot,
+  hiddenIds: ReadonlySet<string>,
+  geometry: (ship: StrategicCombatSnapshot['attacker']) => ShipScreenGeometry
+): void {
+  beginDetailLighting(context, () =>
+    [model.attacker, model.defender]
+      .filter((ship) => ship.hullHp > 0 && !hiddenIds.has(ship.id) && !isSecurityDrone(ship.id))
+      .flatMap((ship) =>
+        shipDetailLights(
+          geometry(ship),
+          ship.shipId,
+          getShipDefinition(ship.shipId)?.sprite.hardpoints
+        )
+      )
+  );
+}
+
+export function drawNativeCombatArena(
+  context: CanvasRenderingContext2D,
+  model: StrategicCombatSnapshot,
+  camera: CombatCamera,
+  backdrop: CombatAsteroidBackdrop,
+  bodies: ProceduralSpaceBodyRenderer,
+  width: number,
+  height: number,
+  timeSeconds: number
+): void {
+  drawCombatBackground(context, width, height, model.attacker.id, model.defender.id);
+  backdrop.draw(width, height, camera);
+  drawDetailDarkness(context, width, height);
+  drawCombatAsteroids(
+    bodies,
+    model.arena.asteroids ?? [],
+    camera.scale(width, height, model.arena.width, model.arena.height),
+    (point) => camera.project(point, width, height, model.arena.width, model.arena.height),
+    context,
+    timeSeconds
+  );
+}

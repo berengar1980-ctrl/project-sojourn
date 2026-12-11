@@ -15,6 +15,29 @@ Greifhaken- und Sammelpunkt-IDs bleiben auflösbar. Keine neue Save-Version,
 Migration, persistente Eigenschaft oder zusätzliche Zustandsautorität.
 Katalog-, Hardpoint- und Editor-Regressionen prüfen die neuen Definitionen.
 
+## Dynamische Detailkarten-Beleuchtung (PR #474)
+
+**Keine Änderung am Career-Save-Schema:** Scheinwerfer-Hardpoints sind
+statische, optionale Asset-Daten. Position, Richtung, Reichweite und
+Lichtparameter werden aus der aktuellen Schiffsdefinition und der
+gerenderten Pose abgeleitet. Bestehende Schiffs- und Hardpoint-IDs für
+Gameplay, Waffen, Ressourcen und Sammelpunkte bleiben unverändert.
+
+Der globale Beleuchtungsschalter, die Umgebungshelligkeit und die
+Scheinwerfereinstellung sind browserlokale Grafikpräferenzen unter
+`sojourn.detail-lighting.v1`, unabhängig vom Career-Snapshot. Ohne
+gespeicherten Schalter bleibt die klassische Darstellung aktiv.
+Die Lichtquellen pro Frame, gecachte Lichttexturen und das Nachleuchten
+von RCS und Triebwerken sind flüchtige Darstellungsdaten. Sie werden
+nicht als Spielzustand gespeichert und beim Rendern neu abgeleitet.
+
+Schubsignale, Audio, Flugphysik, Kollisionen, Schadensberechnung,
+Sensoren, Wirtschaft und bestehende Checkpoint-Adapter bleiben
+unverändert. Kein neuer Domain-Owner, keine Save-Version und keine
+Migration erforderlich. Regressionstests decken Hardpoint-Geometrie,
+Lichtabfall, Nachleuchten und das vollständige Umgehen der neuen
+Lichtberechnung im klassischen Modus ab.
+
 ## Schiffsgeometrie und Hardpoint-Kalibrierung (PR #470)
 
 **Keine neue Save-Version oder zusätzliche Zustandsautorität:** Sichtbare

@@ -1,3 +1,4 @@
+import { applyDetailBodyLighting } from '../space/detail-space-lighting';
 import type { CombatVisualAsteroid } from '../../systems/combat/strategic-combat-types';
 import type { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
 import { drawCombatScrap, isCombatScrap } from './combat-scrap-renderer';
@@ -30,6 +31,7 @@ export function drawCombatAsteroids(
 
     if (context && isCombatScrap(asteroid)) {
       context.save();
+      applyDetailBodyLighting(context, center, radius);
       context.translate(center.x, center.y);
       drawCombatScrap(context, asteroid, radius, timeSeconds);
       context.restore();

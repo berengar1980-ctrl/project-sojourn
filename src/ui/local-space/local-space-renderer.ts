@@ -1,3 +1,9 @@
+import {
+  beginDetailLighting,
+  drawDetailDarkness,
+  endDetailLighting,
+  shipDetailLights,
+} from '../space/detail-space-lighting';
 import { drawFieldHullDamage, type CombatHullParticles } from '../combat/combat-damage-visual';
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { isStationedDrone } from '../../systems/npcs/npc-combat-ai';
@@ -228,6 +234,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
         cameraZoom: this.camera.getZoom(),
       })
     );
+    drawDetailDarkness(this.context, width, height);
     this.hitAreas = measurePerformance('canvas.local.asteroids', () => {
       const areas: AsteroidHitArea[] = [];
       for (const asteroid of this.model.asteroids) {
@@ -265,6 +272,14 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     const { width, height } = rect;
     const timeSeconds = performance.now() / 1000;
     const geometry = this.shipGeometry(width, height);
+    beginDetailLighting(this.context, () => [
+      ...shipDetailLights(geometry, this.model.ship.spriteUrl, this.model.ship.hardpoints),
+      ...this.model.npcShips.slice(0, 8).flatMap((npc) => {
+        const image = this.ensureNpcImage(npc.spriteUrl);
+        const npcGeometry = projectFieldShipGeometry(this.camera, npc, image, width, height);
+        return shipDetailLights(npcGeometry, npc.spriteUrl, npc.hardpoints);
+      }),
+    ]);
 
     this.drawField(width, height, timeSeconds);
     this.npcHitAreas = measurePerformance('canvas.local.npc-ships', () =>
@@ -299,6 +314,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     if (this.debugHardpoints) {
       this.hardpointDebug.draw(this.context, this.model.ship.hardpoints, geometry);
     }
+    endDetailLighting(this.context);
   }
   protected ensureNpcImage(url: string): HTMLImageElement {
     const existing = this.npcImages.get(url);

@@ -22,6 +22,19 @@ for (const name of files) {
   assert(data.hull && data.hull.radiusX > 0 && data.hull.radiusY > 0, name + ': independent hull');
   assert(Array.isArray(data.collectionPoints), name + ': collection points');
   assert(Array.isArray(data.engines), name + ': engines must be an array');
+  assert(Array.isArray(data.headlights), name + ': editable headlights');
+  assert.equal(data.headlights.length, /^(miner|salvage)-/.test(name) ? 3 : 2);
+  for (const light of data.headlights) {
+    assert(light.x >= 0 && light.x <= data.sourceWidth, name + ': light X');
+    assert(light.y >= 0 && light.y <= data.sourceHeight, name + ': light Y');
+    assert(Number.isFinite(light.angleDegrees));
+    assert(light.arcDegrees > 0 && light.arcDegrees <= 160);
+    assert(light.range > 0);
+    assert(light.intensity >= 0 && light.intensity <= 1);
+    assert(light.softness >= 0.1 && light.softness <= 1);
+    assert(light.spill >= 0 && light.spill <= 1);
+    assert(/^#[0-9a-f]{6}$/i.test(light.color));
+  }
   assert(Array.isArray(data.weaponLasers), name + ': weaponLasers must be an array');
   assert(Array.isArray(data.weaponMounts), name + ': weaponMounts must be an array');
   for (const [index, mount] of data.weaponMounts.entries()) {
@@ -68,6 +81,7 @@ for (const name of files) {
 
   for (const hardpoint of [
     ...data.engines,
+    ...data.headlights,
     ...data.weaponLasers,
     ...data.weaponMounts,
     ...data.miningLasers,
