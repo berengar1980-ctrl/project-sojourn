@@ -1,3 +1,5 @@
+import { combatProfileThreat } from '../systems/npcs/npc-raid-risk';
+import { createPlayerCombatant } from './game-controller-combat';
 import {
   cancelDepotTransfer,
   depotTransferPresentation,
@@ -237,6 +239,18 @@ function tickSalvageTraffic(
     salvagers: npcSalvage.ships,
     playerPosition: combat?.attacker.position ?? service.getSnapshot().ship.position,
     playerRadius: Math.max(18, options.ship.nominalLengthMeters * 0.35),
+    ...(!combat && {
+      playerThreat: {
+        strength: combatProfileThreat({
+          ...createPlayerCombatant(options.ship, options.runtimeOptions ?? {}),
+          ...(options.currentHullHp !== undefined && { hullHp: options.currentHullHp }),
+        }),
+        cargoValue: Object.values(options.player.cargo).reduce(
+          (sum, lot) => sum + Math.max(0, lot.totalCost),
+          0
+        ),
+      },
+    }),
     ...(!combat && {
       playerBody: { id: 'player', ship: options.ship, state: playerBody },
     }),
