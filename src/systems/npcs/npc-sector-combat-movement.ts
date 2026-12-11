@@ -1,16 +1,17 @@
 import type { SectorNpcState } from '../../core/npc-types';
 import type { NpcCombatMovementMode, NpcCombatTargetKind } from '../../core/npc-types';
 import { ensurePhysicalShipVelocity } from '../../core/physical-ship-state';
-import {
-  applyShipVelocityCommand,
-  shipFlightBounds,
-  turnShipTowardHeading,
-} from '../../core/ship-flight-physics';
+import { shipFlightBounds } from '../../core/ship-flight-physics';
+import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
 import type { WorldMap, WorldPoint } from '../../core/world-types';
 import { npcOperationalSpeed } from './npc-upgrade-service';
 import { fuelForDistance } from '../../core/fuel-pricing';
 
 const COMBAT_TURN_RATE = 1.15;
+const pursuitClocks = new WeakMap<
+  object,
+  { mode: NpcCombatMovementMode; runtime: InertialNavigationRuntime }
+>();
 
 export function createNpcCombatMovementState(
   mode: NpcCombatMovementMode,
@@ -63,20 +64,37 @@ export function advanceNpcCombatMovement(
   const dy = away ? movement.position.y - target.y : target.y - movement.position.y;
   if (Math.hypot(dx, dy) <= 0.001) return;
 
-  const desiredHeading = Math.atan2(dy, dx);
-  turnShipTowardHeading(movement, desiredHeading, COMBAT_TURN_RATE, deltaSeconds);
+  const length = Math.hypot(dx, dy);
+  const bounds = shipFlightBounds(world.width, world.height);
+  let clock = pursuitClocks.get(movement);
+  if (!clock || clock.mode !== movement.mode) {
+    clock = { mode: movement.mode, runtime: new InertialNavigationRuntime() };
+    pursuitClocks.set(movement, clock);
+  }
   const baseSpeed = npcOperationalSpeed(npc);
   const targetSpeed = baseSpeed * (away ? 1.05 : 1.08);
   const acceleration = Math.max(15, baseSpeed * 0.85);
   const start = { ...movement.position };
-  applyShipVelocityCommand(movement, {
-    direction: { x: Math.cos(movement.headingRadians), y: Math.sin(movement.headingRadians) },
-    targetSpeed,
-    acceleration,
-    deltaSeconds,
-    maxSpeed: targetSpeed,
-    bounds: shipFlightBounds(world.width, world.height),
-  });
+  clock.runtime.advance(
+    {
+      ship: movement,
+      target: {
+        x: Math.max(bounds.left, Math.min(bounds.right, start.x + (dx / length) * 700)),
+        y: Math.max(bounds.top, Math.min(bounds.bottom, start.y + (dy / length) * 700)),
+      },
+      performance: {
+        combatSpeed: targetSpeed,
+        accelerationMetersPerSecond2: acceleration,
+        turnRateRadiansPerSecond: COMBAT_TURN_RATE,
+      },
+      obstacles: [],
+      clearance: 30,
+      bounds,
+      adaptiveSearch: true,
+      continuousFlight: true,
+    },
+    deltaSeconds
+  );
   const moved = Math.hypot(movement.position.x - start.x, movement.position.y - start.y);
   npc.fuel = Math.max(0, npc.fuel - fuelForDistance(moved, npc.fuelUse));
 }
