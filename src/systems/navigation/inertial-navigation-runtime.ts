@@ -132,11 +132,12 @@ export class InertialNavigationRuntime {
       seconds,
       input.bounds
     );
-    const last = plan.maneuver.kind === 'sequence'
-      ? this.elapsed + seconds > plan.maneuver.switchSeconds
-        ? plan.maneuver.second
-        : plan.maneuver.first
-      : plan.maneuver;
+    const last =
+      plan.maneuver.kind === 'sequence'
+        ? this.elapsed + seconds > plan.maneuver.switchSeconds
+          ? plan.maneuver.second
+          : plan.maneuver.first
+        : plan.maneuver;
     if (last.kind === 'coast') this.presentTravelCoast(input);
     this.elapsed += seconds;
     const index = Math.min(plan.trajectory.length, Math.ceil(this.elapsed / 0.05));
@@ -151,10 +152,20 @@ export class InertialNavigationRuntime {
     const dy = target.y - ship.position.y;
     const distance = Math.hypot(dx, dy);
     if (speed < 2 || distance < 1) return;
-    if (!input.continuousFlight && distance <= speed ** 2 / Math.max(1, 2 * performance.accelerationMetersPerSecond2) + 2) return;
+    if (
+      !input.continuousFlight &&
+      distance <= speed ** 2 / Math.max(1, 2 * performance.accelerationMetersPerSecond2) + 2
+    )
+      return;
     if ((ship.velocity.x * dx + ship.velocity.y * dy) / (speed * distance) < 0.94) return;
-    const forward = (Math.cos(ship.headingRadians) * ship.velocity.x + Math.sin(ship.headingRadians) * ship.velocity.y) / speed;
-    const side = (-Math.sin(ship.headingRadians) * ship.velocity.x + Math.cos(ship.headingRadians) * ship.velocity.y) / speed;
+    const forward =
+      (Math.cos(ship.headingRadians) * ship.velocity.x +
+        Math.sin(ship.headingRadians) * ship.velocity.y) /
+      speed;
+    const side =
+      (-Math.sin(ship.headingRadians) * ship.velocity.x +
+        Math.cos(ship.headingRadians) * ship.velocity.y) /
+      speed;
     if (forward >= 0.94) ship.cruiseThrust = true;
     else if (Math.abs(side) >= 0.94) ship.lateralCruiseThrust = Math.sign(side) * 0.18;
   }
