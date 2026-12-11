@@ -117,6 +117,8 @@ export function createMiningChunk(
     y: impact.normal.y + tangent.y * spread,
   };
   const directionLength = Math.max(0.001, Math.hypot(direction.x, direction.y));
+  const collectionPoints = hardpoints.collectionPoints ?? hardpoints.tractorBeams ?? [];
+  const collectionIndex = chunkCounter % Math.max(1, collectionPoints.length);
 
   return {
     id: 'chunk-' + seed + '-' + chunkCounter,
@@ -133,11 +135,7 @@ export function createMiningChunk(
     amount,
     ageSeconds: 0,
     tractorActive: false,
-    tractorHardpointId:
-      (hardpoints.collectionPoints ?? hardpoints.tractorBeams ?? [])[
-        chunkCounter %
-        Math.max(1, (hardpoints.collectionPoints ?? hardpoints.tractorBeams)?.length ?? 0)
-      ]?.id ?? null,
+    tractorHardpointId: collectionPoints[collectionIndex]?.id ?? null,
   };
 }
 
