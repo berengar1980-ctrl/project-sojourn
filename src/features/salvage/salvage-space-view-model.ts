@@ -303,6 +303,7 @@ function shipView(
     lateralThrust: snapshot.ship.lateralThrust,
     longitudinalThrust: snapshot.ship.longitudinalThrust,
     ...(snapshot.ship.cruiseThrust ? { cruiseThrust: true } : {}),
+    ...(snapshot.ship.lateralCruiseThrust ? { lateralCruiseThrust: snapshot.ship.lateralCruiseThrust } : {}),
     ...(snapshot.ship.rcsOnly ? { rcsOnly: true } : {}),
     speed: combat?.attacker.speed ?? snapshot.ship.speed,
     hullScars: combat?.attacker.hullScars ?? hull.scars ?? [],
