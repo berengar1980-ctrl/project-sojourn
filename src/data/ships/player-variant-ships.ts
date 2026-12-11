@@ -7,6 +7,7 @@ import hardpoints3 from './miner-80m-player-01.hardpoints.json';
 import hardpoints4 from './miner-80m-player-02.hardpoints.json';
 import hardpoints5 from './salvage-100m-player-01.hardpoints.json';
 import hardpoints6 from './salvage-100m-player-02.hardpoints.json';
+import hardpointsSalvage03 from './salvage-100m-player-03.hardpoints.json';
 import hardpoints7 from './freighter-120m-player-01.hardpoints.json';
 import hardpoints8 from './freighter-120m-player-02.hardpoints.json';
 
@@ -116,9 +117,26 @@ export const playerVariantShips: readonly ShipDefinition[] = [
         import.meta.url
       ).href,
       widthPx: 432,
-      heightPx: 263,
+      heightPx: 285,
       facing: 'right',
       hardpoints: hardpoints6 as ShipHardpoints,
+    },
+  },
+  {
+    id: 'salvage-100m-player-03',
+    name: '100 m Salvager III',
+    role: 'salvage',
+    nominalLengthMeters: 100,
+    ...STANDARD_HULL_DEFAULTS.salvage,
+    sprite: {
+      assetUrl: new URL(
+        '../../../resources/ships/salvage/salvage-100m-player-03.png',
+        import.meta.url
+      ).href,
+      widthPx: 432,
+      heightPx: 304,
+      facing: 'right',
+      hardpoints: hardpointsSalvage03 as ShipHardpoints,
     },
   },
   {

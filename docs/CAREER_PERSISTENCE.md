@@ -1,5 +1,20 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Spielersalvager II und III (PR #477)
+
+Die vorhandene ID `salvage-100m-player-02` bleibt unverändert. Die neue
+ID `salvage-100m-player-03` ist ausschließlich im statischen Spielerkatalog
+registriert; der bestehende Besitz- und Ausrüstungscheckpoint kann sie
+über die gemeinsame Schiffsregistrierung auflösen. Starter-ID, NPC-Katalog,
+Klassenwerte, Fracht, Ausrüstungs-Slot-IDs und gespeicherte HP bleiben
+unverändert. Bestehende Spielstände erhalten keinen zusätzlichen Besitz.
+Die neue Sprite- und Hardpoint-Geometrie wird beim Laden aus den aktuellen
+Definitionen abgeleitet; gespeicherte Posen bleiben erhalten, können jedoch
+bei der nächsten Kontaktauflösung korrigiert werden. Bestehende Traktor-,
+Greifhaken- und Sammelpunkt-IDs bleiben auflösbar. Keine neue Save-Version,
+Migration, persistente Eigenschaft oder zusätzliche Zustandsautorität.
+Katalog-, Hardpoint- und Editor-Regressionen prüfen die neuen Definitionen.
+
 ## Schiffsgeometrie und Hardpoint-Kalibrierung (PR #470)
 
 **Keine neue Save-Version oder zusätzliche Zustandsautorität:** Sichtbare
