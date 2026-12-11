@@ -325,6 +325,10 @@
       "mode": "transient",
       "reason": "Per simulation tick routine planning allowance; no persisted state or checkpoint authority."
     },
+    "src/systems/npcs/npc-raid-risk.ts": {
+      "mode": "derived",
+      "reason": "Read-only raid opportunity based on existing NPC cargo, combat condition and available security; no saved state."
+    },
     "src/systems/npcs/npc-local-depot-worker.ts": {
       "mode": "derived",
       "reason": "Depot visit policy uses the existing local worker checkpoint, NPC autonomy and depot transaction authority; no separate state."
@@ -352,6 +356,10 @@
     "src/systems/npcs/npc-local-pirate-flight.ts": {
       "mode": "derived",
       "reason": "Derives flight performance from existing NPC and drone definitions; owns no mutable runtime or checkpoint state."
+    },
+    "src/systems/npcs/npc-local-raid-target.ts": {
+      "mode": "derived",
+      "reason": "Read-only local raid target selection over existing physical traffic and NPC threat state."
     },
     "src/systems/npcs/npc-local-pirate-geometry.ts": {
       "mode": "derived",

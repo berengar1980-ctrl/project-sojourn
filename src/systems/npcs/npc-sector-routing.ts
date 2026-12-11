@@ -1,3 +1,4 @@
+import { raidCombatStrength, raidOpportunity } from './npc-raid-risk';
 import { fuelForDistance, FUEL_PRICE_PER_UNIT, MIN_ROUTE_FUEL } from '../../core/fuel-pricing';
 import { pirateHomePort } from '../../core/pirate-ports';
 import { stableHash as hashId } from '../../core/stable-hash';
@@ -123,42 +124,83 @@ function activeContact(npc: SectorNpcState): boolean {
   );
 }
 
+/** Distance to the still-unflown part of the current, authoritative travel leg. */
+export function remainingTradeRouteDistance(
+  location: WorldPoint,
+  travel: NonNullable<SectorNpcState['travel']>
+): number {
+  if (!travel.routePoints?.length || !Number.isFinite(travel.distanceTravelled)) return Infinity;
+  let remaining = Math.max(0, travel.distanceTravelled);
+  let nearest = Infinity;
+  for (let index = 1; index < travel.routePoints.length; index += 1) {
+    const from = travel.routePoints[index - 1]!;
+    const to = travel.routePoints[index]!;
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy);
+    if (length <= 0) continue;
+    if (remaining >= length) {
+      remaining -= length;
+      continue;
+    }
+    const projection =
+      ((location.x - from.x) * dx + (location.y - from.y) * dy) / (length * length);
+    const t = Math.max(remaining / length, Math.min(1, projection));
+    nearest = Math.min(
+      nearest,
+      Math.hypot(location.x - from.x - t * dx, location.y - from.y - t * dy)
+    );
+    remaining = 0;
+  }
+  return nearest;
+}
+
+function trafficProximity(location: WorldPoint, entry: SectorNpcState, point: WorldPoint): number {
+  const distance = Math.hypot(point.x - location.x, point.y - location.y);
+  if (distance < 520) return 1;
+  if (distance < 1000) return 0.4;
+  return entry.travel && remainingTradeRouteDistance(location, entry.travel) < 520 ? 0.35 : 0;
+}
+
 function pirateTrafficAt(
   location: WorldPoint,
   npcs: readonly SectorNpcState[],
   livePosition: (entry: SectorNpcState) => WorldPoint,
-  pirateId: string,
+  pirate: SectorNpcState,
   locationId: string
 ): { traffic: number; cargoUnits: number; rivals: number; patrols: number } {
   let traffic = 0;
   let cargoUnits = 0;
   let rivals = 0;
   let patrols = 0;
+  const security = npcs.filter(
+    (entry) =>
+      activeContact(entry) &&
+      !entry.combatMovement &&
+      !entry.travel &&
+      isSecurityDrone(entry.id) &&
+      entry.locationId === locationId
+  );
+  const fieldPirate = { ...pirate, locationId };
   for (const entry of npcs) {
-    if (!activeContact(entry)) continue;
-    // Local drone combat poses are not sector coordinates. Count only the assigned field.
+    if (!activeContact(entry) || entry.combatMovement) continue;
     if (isSecurityDrone(entry.id)) {
-      if (entry.locationId === locationId) patrols += pirateThreatStrength(entry);
+      if (security.includes(entry)) patrols += raidCombatStrength(entry);
       continue;
     }
-    const point = livePosition(entry);
-    const distance = Math.hypot(point.x - location.x, point.y - location.y);
-    const proximity = distance < 520 ? 1 : distance < 1000 ? 0.4 : 0;
+    const proximity = trafficProximity(location, entry, livePosition(entry));
     if (!proximity) continue;
     if (entry.pirate) {
-      if (entry.id !== pirateId) rivals += proximity;
+      if (entry.id !== pirate.id) rivals += proximity;
     } else if (entry.job === 'patrol') {
-      patrols += proximity * pirateThreatStrength(entry);
-    } else if (
-      entry.hullHp > 0 &&
-      !entry.combatMovement &&
-      (entry.job === 'freighter' || entry.job === 'miner' || entry.job === 'salvager')
-    ) {
+      patrols += proximity * raidCombatStrength(entry);
+    } else if (entry.job === 'freighter' || entry.job === 'miner' || entry.job === 'salvager') {
       const carried = Object.values(entry.cargo).reduce(
         (sum, units) => sum + Math.max(0, Number(units) || 0),
         0
       );
       if (carried <= 0 || (!entry.travel && entry.autonomy?.phase !== 'working')) continue;
+      if (raidOpportunity(fieldPirate, entry, security) <= 0) continue;
       traffic += proximity;
       cargoUnits += proximity * carried;
     }
@@ -200,13 +242,13 @@ export function pirateHuntDestination(
         location.position,
         npcs,
         livePosition,
-        npc.id,
+        npc,
         location.id
       );
       const estimatedOpportunity = traffic * 1400 + Math.min(cargoUnits, 100) * 80;
       // All permanent field drones are sector NPCs from day zero. Only live
       // contacts count, not nominal protection or destroyed replacements.
-      const relativeSecurity = patrols / Math.max(0.25, pirateThreatStrength(npc));
+      const relativeSecurity = patrols / Math.max(1, raidCombatStrength(npc));
       const riskCost =
         relativeSecurity * (1800 - npc.aggression * 9) + rivals * 450 + (1 - hullFraction) * 1400;
       const homeDistance = home

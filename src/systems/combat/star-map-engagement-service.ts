@@ -1,3 +1,4 @@
+import { combatProfileThreat, raidOpportunity, raidTargetScore } from '../npcs/npc-raid-risk';
 import { startFreightAmbush } from './freight-ambush';
 import {
   npcChaseReady,
@@ -110,6 +111,8 @@ function scanForPiratePlayerAttack(runtime: EngagementRuntime): void {
   if (!navigation.isTravelling || navigation.isPursuing) return;
   const world = runtime.options.world?.();
   if (world && protectedBySafeDestination(world, navigation.currentPosition)) return;
+  const player = runtime.options.getPlayerCombatant();
+  const playerStrength = combatProfileThreat(player);
   const target = runtime.options.sectorNpcs.npcs
     .filter(
       (npc) =>
@@ -119,6 +122,7 @@ function scanForPiratePlayerAttack(runtime: EngagementRuntime): void {
         runtime.options.mayInitiateAttack?.(npc) !== false &&
         npcMayInitiateAttack(npc) &&
         npcChaseReady(runtime, npc) &&
+        raidTargetScore(npc, { strength: playerStrength, cargoValue: 0 }, 0) > 0 &&
         !runtime.options.playerProtectedFromPirate?.(npc)
     )
     .map((npc) => ({
@@ -164,7 +168,8 @@ function npcAttackTarget(
         )
           return false;
         if (!npcMayTargetNpc(attacker, candidate)) return false;
-        if (!attacker.pirate || rivalPirateGroups(attacker, candidate)) return true;
+        if (!attacker.pirate) return true;
+        if (rivalPirateGroups(attacker, candidate)) return true;
         // Career geography and cargo rights remain additional world restrictions.
         return canRaidCivilianCargo(
           world,
@@ -176,11 +181,15 @@ function npcAttackTarget(
       .map((candidate) => ({
         candidate,
         range: distance(attackerPosition, runtime.options.sectorNpcs.livePosition(candidate)),
-        priority: !attacker.pirate && candidate.pirate ? 0 : 1,
+        score: attacker.pirate
+          ? raidOpportunity(attacker, candidate, runtime.options.sectorNpcs.npcs)
+          : 1,
       }))
-      .filter((entry) => entry.range <= NPC_ATTACK_SCAN_RANGE)
-      .sort((first, second) => first.priority - second.priority || first.range - second.range)[0]
-      ?.candidate ?? null
+      .filter((entry) => entry.range <= NPC_ATTACK_SCAN_RANGE && entry.score > 0)
+      .sort(
+        (first, second) =>
+          second.score / Math.max(100, second.range) - first.score / Math.max(100, first.range)
+      )[0]?.candidate ?? null
   );
 }
 
@@ -367,6 +376,10 @@ export function createStarMapEngagementService(
   };
 
   return {
+    playerRaidTarget: () => ({
+      strength: combatProfileThreat(options.getPlayerCombatant()),
+      cargoValue: 0,
+    }),
     engageNpcNow: (npcId) => engageNpc(runtime, npcId),
     engagePirateAmbush: (ids, locationId) =>
       startFreightAmbush(runtime, ids, locationId, beginPlayerCombat),

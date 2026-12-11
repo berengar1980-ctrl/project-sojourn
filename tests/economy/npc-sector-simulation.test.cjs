@@ -101,6 +101,9 @@ assert(prey);
 prey.locationId = 'meridian-exchange';
 prey.cargo = { ore: 200 };
 assert.equal(service.requestTravel(prey, 'haven'), true);
+// Simulate damage in transit, after the normal departure safety checks.
+prey.hullHp = Math.min(prey.hullHp, 10);
+prey.installedComponents = { ...prey.installedComponents, shield: [], weapon: [], armor: [] };
 pirate.locationId = 'meridian-exchange';
 pirate.fuel = pirate.fuelCapacity;
 assert.equal(

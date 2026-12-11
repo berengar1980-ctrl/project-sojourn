@@ -2821,3 +2821,9 @@ existing serialized ram approach, defaults to zero for older saves, and
 measures consecutive lack of closing progress. The planner uses a derived
 through-target objective during impact only; unrelated obstacle avoidance,
 normal arrivals and collision damage remain with their existing owners.
+
+### Dynamic threat assessment
+
+Raid opportunity is derived from existing NPC hull, equipment, aggression,
+cargo and available local security. No new saved fields or parallel combat
+authority. Existing fleet conflict events own witnessed aggression.

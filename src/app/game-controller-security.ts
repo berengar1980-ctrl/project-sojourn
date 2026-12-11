@@ -1,15 +1,8 @@
 import { pirateHuntAllowedAt } from '../systems/npcs/npc-pirate-classes';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { fieldBattleMotion } from './game-controller-field-combat-pose';
-import type { SectorNpcState } from '../core/npc-types';
-import { distance } from '../systems/local-space/local-space-motion';
-import { fieldInterceptRange, localArmedTraffic } from '../systems/npcs/npc-combat-ai';
+import { localArmedTraffic } from '../systems/npcs/npc-combat-ai';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
-import {
-  detectedSecurityPirate,
-  interceptSecurityPirate,
-  securityPirateApproach,
-} from './game-controller-drone-pirate-response';
 import type { DroneContact } from '../systems/operations/asteroid-security-drone';
 import type { FieldRouteObstacle } from '../systems/navigation/field-ship-routing';
 import { fieldTrafficProvider } from '../systems/navigation/field-traffic-obstacles';
@@ -61,23 +54,6 @@ function engagePatrolContact(
       defenderHeadingRadians: enemy.headingRadians,
       ...fieldBattleMotion(context, field.locationId, pirateId, targetId),
     })
-  );
-}
-
-function droneCanProtectMiner(
-  field: AsteroidFieldRuntime,
-  protector: SectorNpcState | undefined,
-  piratePosition: { x: number; y: number }
-): boolean {
-  const drone = field.drone;
-  return Boolean(
-    drone.snapshot().operational &&
-    protector &&
-    protector.hullHp > 0 &&
-    !protector.combatMovement &&
-    distance(drone.snapshot().position, piratePosition) <=
-      fieldInterceptRange(protector.id, false) &&
-    drone.detect(piratePosition, field.instance.asteroids)
   );
 }
 
@@ -143,30 +119,23 @@ export function tickFieldPirates(
       if (!miner) return false;
       const minerNpc = economy.sectorNpcs.npcs.find((npc) => npc.id === targetId);
       if (!minerNpc || minerNpc.combatMovement || minerNpc.hullHp <= 0) return false;
-      const drone = field.drone;
-      const protector = economy.sectorNpcs.npcs.find(
-        (npc) => npc.id === 'security-drone:' + locationId
-      );
-      const protecting = droneCanProtectMiner(field, protector, piratePosition);
-      const defenderId = protecting ? protector!.id : targetId;
-      const defenderPosition = protecting ? drone.snapshot().position : miner.position;
       const combatArena = {
         ...arena,
         attackerPosition: piratePosition,
         attackerHeadingRadians: 0,
         attackerVelocity: { x: 0, y: 0 },
-        defenderPosition,
-        defenderHeadingRadians: protecting ? drone.headingRadians : miner.headingRadians,
-        ...fieldBattleMotion(context, locationId, pirateId, defenderId),
+        defenderPosition: miner.position,
+        defenderHeadingRadians: miner.headingRadians,
+        ...fieldBattleMotion(context, locationId, pirateId, targetId),
       };
-      const started = context.engagements.engageNpcsInArena(pirateId, defenderId, combatArena);
+      const started = context.engagements.engageNpcsInArena(pirateId, targetId, combatArena);
       if (started) {
         context.systemLog.write(
           'PIRATEN > ' +
             pirate.name.toUpperCase() +
-            (protecting
-              ? ' VON SICHERHEITSDROHNE ABGEFANGEN'
-              : ' GREIFT MINER ' + minerNpc.name.toUpperCase() + ' AN')
+            ' GREIFT MINER ' +
+            minerNpc.name.toUpperCase() +
+            ' AN'
         );
       }
       return started;
@@ -176,7 +145,9 @@ export function tickFieldPirates(
       if (npc.homePortId)
         economy.sectorNpcs.requestTravel(npc, npc.homePortId, 'Rückflug zum Heimathafen');
     },
-    fieldTrafficProvider(field.instance)
+    fieldTrafficProvider(field.instance),
+    economy.sectorNpcs.npcs,
+    space ? context.engagements.playerRaidTarget?.() : undefined
   );
   resolvePirateFieldShipContacts(context, field);
   recoverFieldDrone(context, field);
@@ -241,7 +212,7 @@ function reportVisibleDroneContacts(
   }
 }
 
-function moveSecurityDroneAndIntercept(
+function moveSecurityDrone(
   context: ControllerRuntimeContext,
   runtime: AsteroidFieldRuntime,
   seconds: number,
@@ -253,17 +224,15 @@ function moveSecurityDroneAndIntercept(
   const npc = context.economy.sectorNpcs.npcs.find((entry) => entry.id === droneId);
   if (npc?.combatMovement?.mode === 'engaged') return;
   runtime.drone.syncAvailability(npc);
-  const pirate = detectedSecurityPirate(context, runtime);
   const drone = runtime.drone;
   drone.tick(
     seconds,
     runtime.instance.asteroids,
     contacts,
     nearbyShips,
-    pirate ? securityPirateApproach(drone.position, pirate.position) : undefined,
+    undefined,
     fieldShipContactResolver(runtime.instance, droneId)
   );
-  if (pirate) interceptSecurityPirate(context, runtime, pirate);
 }
 
 export function tickFieldSecurity(
@@ -307,7 +276,7 @@ export function tickFieldSecurity(
     runtime,
     active?.instance.ship.position ?? null
   );
-  moveSecurityDroneAndIntercept(context, runtime, seconds, contacts, nearbyShips);
+  moveSecurityDrone(context, runtime, seconds, contacts, nearbyShips);
   reportVisibleDroneContacts(context, runtime, contacts);
 }
 

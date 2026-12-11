@@ -1,3 +1,5 @@
+import type { RaidTarget } from './npc-raid-risk';
+import { nearestRaidPrey } from './npc-local-raid-target';
 import { pirateGroupMark } from '../../core/pirate-ports';
 import {
   separateCoincidentSpawn,
@@ -7,7 +9,6 @@ import {
 import { isSecurityDrone } from '../../core/security-drone';
 import { resolveShipFieldBodyContacts } from '../local-space/field-debris-contact';
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
-import { droneSeesTarget, securityPirateApproach } from '../operations/asteroid-security-drone';
 import { FIELD_EXIT_RADIUS, seededLocalGate } from '../../core/local-space-exit';
 import { fieldGateAvailable } from './npc-local-field-arrivals';
 import type { SectorNpcState } from '../../core/npc-types';
@@ -20,12 +21,7 @@ import {
   type LocalShieldShipBody,
   type ShipShieldCollision,
 } from '../local-space/ship-shield-collision';
-import {
-  fieldInterceptRange,
-  npcMayTargetNpc,
-  protectedFromPirate,
-  rivalPirateGroups,
-} from './npc-combat-ai';
+import { fieldInterceptRange } from './npc-combat-ai';
 import { edgePoint, hashId } from './npc-mining-targets';
 import {
   moveFieldShip,
@@ -227,7 +223,9 @@ export class LocalPirateTraffic {
     onIntercept: (pirateId: string, targetId: string | 'player', position: WorldPoint) => boolean,
     combatantId?: string,
     onFreighterExit?: (npc: SectorNpcState) => void,
-    getTrafficObstacles?: FieldTrafficProvider
+    getTrafficObstacles?: FieldTrafficProvider,
+    threatContacts: readonly SectorNpcState[] = npcs,
+    playerThreat?: RaidTarget
   ): void {
     const dt = Math.max(0, Math.min(0.25, deltaSeconds));
     for (const pirate of this.ships.values()) {
@@ -246,7 +244,15 @@ export class LocalPirateTraffic {
         this.advancePatrol(pirate, npcs, asteroids, dt, onIntercept, obstacles);
         continue;
       }
-      const target = this.nearestPrey(pirate, npc, npcs, miners, player);
+      const target = nearestRaidPrey(
+        this.ships,
+        pirate,
+        npc,
+        threatContacts,
+        miners,
+        player,
+        playerThreat
+      );
       if (!target) {
         flyArmedFieldPatrol(
           pirate,
@@ -301,50 +307,6 @@ export class LocalPirateTraffic {
     }
   }
 
-  private nearestPrey(
-    pirate: PirateRuntime,
-    npc: SectorNpcState,
-    npcs: readonly SectorNpcState[],
-    miners: ReadonlyArray<{ npcId: string; position: WorldPoint; inCombat?: boolean }>,
-    player: WorldPoint | null
-  ) {
-    const byId = new Map(npcs.map((other) => [other.id, other]));
-    let nearest: { id: string; position: WorldPoint } | undefined;
-    let bestDistance = Infinity;
-    const consider = (id: string, position: WorldPoint): void => {
-      const distance = Math.hypot(position.x - pirate.position.x, position.y - pirate.position.y);
-      if (!nearest || distance < bestDistance) {
-        nearest = { id, position };
-        bestDistance = distance;
-      }
-    };
-    // Preserve the original stable sort's tie order: rivals, loaded freighters,
-    // workers, then the player. Map iteration is the snapshot's original order.
-    for (const ship of this.ships.values()) {
-      const other = byId.get(ship.npcId);
-      if (other && rivalPirateGroups(npc, other) && npcMayTargetNpc(npc, other))
-        consider(other.id, ship.position);
-    }
-    for (const ship of this.ships.values()) {
-      const other = byId.get(ship.npcId);
-      if (
-        other &&
-        other.job === 'freighter' &&
-        npcMayTargetNpc(npc, other) &&
-        !protectedFromPirate(npc, other) &&
-        Object.values(other.cargo).some((amount) => amount > 0)
-      )
-        consider(other.id, ship.position);
-    }
-    for (const miner of miners) {
-      const worker = byId.get(miner.npcId);
-      if (miner.inCombat || miner.npcId === pirate.npcId) continue;
-      if (worker && protectedFromPirate(npc, worker)) continue;
-      consider(miner.npcId, miner.position);
-    }
-    if (player) consider('player', player);
-    return nearest;
-  }
   private advanceFreighter(
     pirate: PirateRuntime,
     npc: SectorNpcState,
@@ -378,36 +340,31 @@ export class LocalPirateTraffic {
   ): void {
     const drone = isSecurityDrone(ship.npcId);
     const operator = npcs.find((npc) => npc.id === ship.npcId);
-    const hostiles = this.snapshot(
+    // Security drones never initiate a pirate interception. The fleet conflict
+    // coordinator enrolls witnesses after an actual attack.
+    if (drone) {
+      flyArmedFieldPatrol(ship, operator, rocks, dt, this.width, this.height, traffic);
+      return;
+    }
+    const distance = (p: WorldPoint) => Math.hypot(p.x - ship.position.x, p.y - ship.position.y);
+    const target = this.snapshot(
       npcs.filter(
         (npc) =>
           npc.pirate &&
           npc.hullHp > 0 &&
           (npc.combatRecoverySeconds ?? 0) <= 0 &&
-          (!npc.combatMovement || (drone && npc.combatMovement.mode === 'engaged'))
+          !npc.combatMovement
       )
-    );
-    const distance = (p: WorldPoint) => Math.hypot(p.x - ship.position.x, p.y - ship.position.y);
-    const visible = hostiles
-      .filter((contact) =>
-        drone
-          ? droneSeesTarget(ship.position, contact.position, rocks)
-          : distance(contact.position) < 650
-      )
-      .sort((a, b) => distance(a.position) - distance(b.position));
-    const target =
-      visible.find((contact) => !npcs.find((npc) => npc.id === contact.npcId)?.combatMovement) ??
-      visible[0];
+    )
+      .filter((contact) => distance(contact.position) < 650)
+      .sort((a, b) => distance(a.position) - distance(b.position))[0];
     if (target && distance(target.position) <= fieldInterceptRange(ship.npcId, false)) {
-      // The fleet coordinator will join the existing fight from this live pose.
-      if (npcs.find((npc) => npc.id === target.npcId)?.combatMovement?.mode === 'engaged') return;
       if (intercept(ship.npcId, target.npcId, ship.position)) {
         ship.awaitingCombat = true;
         return;
       }
     }
-    const pursuit =
-      target && drone ? securityPirateApproach(ship.position, target.position) : target?.position;
+    const pursuit = target?.position;
     const blockers = [
       ...solidFieldRockObstacles(rocks),
       ...traffic.filter((other) => other.id !== target?.npcId),

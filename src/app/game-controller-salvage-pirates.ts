@@ -1,3 +1,6 @@
+import { combatProfileThreat, type RaidTarget } from '../systems/npcs/npc-raid-risk';
+import { createPlayerCombatant } from './game-controller-combat';
+import type { SalvageSceneOptions } from './game-controller-salvage-types';
 import { npcDepotVisitor } from '../core/logistics-depot';
 import { pirateHuntAllowedAt } from '../systems/npcs/npc-pirate-classes';
 import { narrowsSector } from '../data/maps/narrows-sector';
@@ -5,20 +8,15 @@ import type { LocalShieldShipBody } from '../systems/local-space/ship-shield-col
 import { getShipDefinition } from '../systems/ships';
 import { fieldTrafficProvider } from '../systems/navigation/field-traffic-obstacles';
 import { syncSalvagePhysicsContacts } from '../systems/salvage/salvage-container-motion';
-import { securityPirateApproach } from '../systems/operations/asteroid-security-drone';
-import { fieldInterceptRange, localArmedTraffic } from '../systems/npcs/npc-combat-ai';
+import { localArmedTraffic } from '../systems/npcs/npc-combat-ai';
 import type { SectorNpcState } from '../core/npc-types';
 import type { SalvageField } from '../core/salvage-types';
 import type { WorldPoint } from '../core/world-types';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-service';
-import type {
-  LocalPirateTraffic,
-  LocalPirateContact,
-} from '../systems/npcs/npc-local-pirate-service';
+import type { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import type { NpcLocalSalvageService } from '../systems/npcs/npc-local-salvage-service';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
 import {
-  salvageDroneCanSee,
   salvageDroneObstacleAsteroids,
   salvageDroneShipObstacles,
   tickSalvageSecurityDrone,
@@ -33,6 +31,7 @@ export interface SalvagePirateResponseOptions {
   readonly salvagers: NpcLocalSalvageService['ships'];
   readonly playerPosition: WorldPoint | null;
   readonly playerRadius: number;
+  readonly playerThreat?: RaidTarget;
   readonly playerBody?: LocalShieldShipBody;
   readonly onFreighterExit?: (npc: SectorNpcState) => void;
   readonly dt: number;
@@ -82,30 +81,6 @@ function mirrorSalvageDuels(options: SalvagePirateResponseOptions): Set<string> 
   return combatants;
 }
 
-function closestVisiblePirate(
-  options: SalvagePirateResponseOptions,
-  pirateShips: readonly LocalPirateContact[]
-): LocalPirateContact | null {
-  const dronePosition = options.drone.position;
-  return (
-    pirateShips
-      .filter((pirate) => {
-        const npc = options.sectorNpcs.find((entry) => entry.id === pirate.npcId);
-        return Boolean(
-          npc &&
-          !npc.combatMovement &&
-          (npc.combatRecoverySeconds ?? 0) <= 0 &&
-          salvageDroneCanSee(options.drone, options.field, pirate.position)
-        );
-      })
-      .sort(
-        (a, b) =>
-          Math.hypot(a.position.x - dronePosition.x, a.position.y - dronePosition.y) -
-          Math.hypot(b.position.x - dronePosition.x, b.position.y - dronePosition.y)
-      )[0] ?? null
-  );
-}
-
 function salvageInterceptionObstacles(options: SalvagePirateResponseOptions) {
   const { field, sectorNpcs, salvagers } = options;
   return (
@@ -123,30 +98,17 @@ function salvageInterceptionObstacles(options: SalvagePirateResponseOptions) {
   );
 }
 
-function advanceDroneInterception(
+function advanceDronePatrol(
   options: SalvagePirateResponseOptions,
-  pirateShips: readonly LocalPirateContact[],
   combatants: ReadonlySet<string>
 ): void {
   const { drone, field, sectorNpcs } = options;
   const defender = sectorNpcs.find((npc) => npc.id === 'security-drone:' + field.sourceLocationId);
   const busy = Boolean(defender?.combatMovement || combatants.has(defender?.id ?? ''));
-  if (!busy) drone.syncAvailability(defender);
-  const target = closestVisiblePirate(options, pirateShips);
-  let pursuit: WorldPoint | undefined;
-  if (target && !busy) {
-    pursuit = securityPirateApproach(drone.position, target.position);
-  }
-  const obstacles = salvageInterceptionObstacles(options);
-  if (!busy) tickSalvageSecurityDrone(drone, field, options.dt, obstacles, pursuit);
-  if (!target || !defender || defender.hullHp <= 0 || busy) return;
-  const npc = sectorNpcs.find((entry) => entry.id === target.npcId);
-  if (!npc || npc.combatMovement || (npc.combatRecoverySeconds ?? 0) > 0) return;
-  if (
-    Math.hypot(drone.position.x - target.position.x, drone.position.y - target.position.y) <=
-    fieldInterceptRange(defender.id, false)
-  )
-    options.onDroneAttack?.(npc.id, target.position);
+  if (busy) return;
+  drone.syncAvailability(defender);
+  // Actual attacks are witnessed by the shared fleet coordinator.
+  tickSalvageSecurityDrone(drone, field, options.dt, salvageInterceptionObstacles(options));
 }
 
 function resolveSalvageTrafficContacts(
@@ -211,7 +173,9 @@ function advancePirateTraffic(
     },
     options.playerCombat?.defender.id,
     options.onFreighterExit,
-    fieldTrafficProvider(options.field)
+    fieldTrafficProvider(options.field),
+    options.sectorNpcs,
+    options.playerThreat
   );
   resolveSalvageTrafficContacts(options, livePirates, combatants, rocks);
 }
@@ -231,11 +195,19 @@ export function advanceSalvagePirateResponse(options: SalvagePirateResponseOptio
   );
   options.pirates.reconcile(livePirates, undefined, fieldTrafficProvider(options.field));
   const combatants = mirrorSalvageDuels(options);
-  const ships = options.pirates.snapshot(options.sectorNpcs);
-  advanceDroneInterception(
-    options,
-    ships.filter((ship) => livePirates.some((npc) => npc.id === ship.npcId && npc.pirate)),
-    combatants
-  );
+  advanceDronePatrol(options, combatants);
   advancePirateTraffic(options, livePirates, combatants);
+}
+
+export function salvagePlayerThreat(options: SalvageSceneOptions): RaidTarget {
+  return {
+    strength: combatProfileThreat({
+      ...createPlayerCombatant(options.ship, options.runtimeOptions ?? {}),
+      ...(options.currentHullHp !== undefined && { hullHp: options.currentHullHp }),
+    }),
+    cargoValue: Object.values(options.player.cargo).reduce(
+      (sum, lot) => sum + Math.max(0, lot.totalCost),
+      0
+    ),
+  };
 }
