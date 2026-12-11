@@ -261,6 +261,21 @@ export class FleetNativeCombatRenderer {
       timeSeconds
     );
   }
+  private beginLighting(width: number, height: number): void {
+    beginDetailLighting(this.context, () =>
+      [this.model.attacker, this.model.defender]
+        .filter(
+          (ship) => ship.hullHp > 0 && !this.hiddenShipIds.has(ship.id) && !isSecurityDrone(ship.id)
+        )
+        .flatMap((ship) =>
+          shipDetailLights(
+            this.shipGeometry(ship, width, height),
+            ship.shipId,
+            getShipDefinition(ship.shipId)?.sprite.hardpoints
+          )
+        )
+    );
+  }
   private draw(): void {
     if (!this.active) return;
     this.paintedShips.clear();
@@ -276,19 +291,7 @@ export class FleetNativeCombatRenderer {
     this.context.save();
     this.context.translate(shake.x, shake.y);
     this.cinematic.rotate(this.context, width, height);
-    beginDetailLighting(this.context, () =>
-      [this.model.attacker, this.model.defender]
-        .filter(
-          (ship) => ship.hullHp > 0 && !this.hiddenShipIds.has(ship.id) && !isSecurityDrone(ship.id)
-        )
-        .flatMap((ship) =>
-          shipDetailLights(
-            this.shipGeometry(ship, width, height),
-            ship.shipId,
-            getShipDefinition(ship.shipId)?.sprite.hardpoints
-          )
-        )
-    );
+    this.beginLighting(width, height);
     if (this.drawField) {
       this.drawField(width, height, timeSeconds);
       drawFleetFieldWrecks(
