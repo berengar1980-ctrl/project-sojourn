@@ -169,8 +169,6 @@ function npcAttackTarget(
           return false;
         if (!npcMayTargetNpc(attacker, candidate)) return false;
         if (!attacker.pirate) return true;
-        if (raidOpportunity(attacker, candidate, runtime.options.sectorNpcs.npcs) <= 0)
-          return false;
         if (rivalPirateGroups(attacker, candidate)) return true;
         // Career geography and cargo rights remain additional world restrictions.
         return canRaidCivilianCargo(
@@ -183,10 +181,15 @@ function npcAttackTarget(
       .map((candidate) => ({
         candidate,
         range: distance(attackerPosition, runtime.options.sectorNpcs.livePosition(candidate)),
-        priority: !attacker.pirate && candidate.pirate ? 0 : 1,
+        score: attacker.pirate
+          ? raidOpportunity(attacker, candidate, runtime.options.sectorNpcs.npcs)
+          : 1,
       }))
-      .filter((entry) => entry.range <= NPC_ATTACK_SCAN_RANGE)
-      .sort((first, second) => first.priority - second.priority || first.range - second.range)[0]
+      .filter((entry) => entry.range <= NPC_ATTACK_SCAN_RANGE && entry.score > 0)
+      .sort(
+        (first, second) =>
+          second.score / Math.max(100, second.range) - first.score / Math.max(100, first.range)
+      )[0]
       ?.candidate ?? null
   );
 }

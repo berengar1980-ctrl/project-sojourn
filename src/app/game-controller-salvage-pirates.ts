@@ -1,4 +1,6 @@
-import type { RaidTarget } from '../systems/npcs/npc-raid-risk';
+import { combatProfileThreat, type RaidTarget } from '../systems/npcs/npc-raid-risk';
+import { createPlayerCombatant } from './game-controller-combat';
+import type { SalvageSceneOptions } from './game-controller-salvage-types';
 import { npcDepotVisitor } from '../core/logistics-depot';
 import { pirateHuntAllowedAt } from '../systems/npcs/npc-pirate-classes';
 import { narrowsSector } from '../data/maps/narrows-sector';
@@ -195,4 +197,17 @@ export function advanceSalvagePirateResponse(options: SalvagePirateResponseOptio
   const combatants = mirrorSalvageDuels(options);
   advanceDronePatrol(options, combatants);
   advancePirateTraffic(options, livePirates, combatants);
+}
+
+export function salvagePlayerThreat(options: SalvageSceneOptions): RaidTarget {
+  return {
+    strength: combatProfileThreat({
+      ...createPlayerCombatant(options.ship, options.runtimeOptions ?? {}),
+      ...(options.currentHullHp !== undefined && { hullHp: options.currentHullHp }),
+    }),
+    cargoValue: Object.values(options.player.cargo).reduce(
+      (sum, lot) => sum + Math.max(0, lot.totalCost),
+      0
+    ),
+  };
 }

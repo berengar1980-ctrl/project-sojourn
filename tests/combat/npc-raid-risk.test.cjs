@@ -90,3 +90,16 @@ assert(Number.isFinite(strength) && strength > 0);
 assert.equal(JSON.stringify(real), before, 'Threat estimation must not initialize loadouts');
 real.hullHp = 10;
 assert(raidCombatStrength(real) < strength, 'Damage invalidates the cached estimate');
+
+const { remainingTradeRouteDistance } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/npcs/npc-sector-routing.ts'
+);
+const route = {
+  routePoints: [{ x: 0, y: 0 }, { x: 1000, y: 0 }, { x: 1000, y: 1000 }],
+  distanceTravelled: 500,
+};
+assert.equal(remainingTradeRouteDistance({ x: 750, y: 0 }, route), 0);
+assert.equal(remainingTradeRouteDistance({ x: 100, y: 0 }, route), 400);
+assert.equal(remainingTradeRouteDistance({ x: 1000, y: 800 }, route), 0);
+assert.equal(remainingTradeRouteDistance({ x: 500, y: 100 }, route), 100);
