@@ -203,5 +203,9 @@ for (const pilot of [cooling, armedTarget]) {
 }
 cooling.cooldowns[0] = 6;
 armedTarget.headingRadians = Math.PI;
-assert.equal(order(cooling, armedTarget).kind, 'extend', 'cooling ship avoids a loaded hostile gun');
+assert.equal(
+  order(cooling, armedTarget).kind,
+  'extend',
+  'cooling ship avoids a loaded hostile gun'
+);
 console.log('PASS tactical utility and cooldown-based spacing');

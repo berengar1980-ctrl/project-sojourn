@@ -292,11 +292,14 @@ function applySelectedPlan(
 }
 
 /** Short tactical review, independent of the eight-second strategic clock. */
-function reviewLoadedBattery(ship: MutableCombatant, enemy: MutableCombatant, elapsed: number): void {
+function reviewLoadedBattery(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  elapsed: number
+): void {
   const current = ship.strategy;
   if (!current || !directional(current) || ship.ramApproach || ship.tactic === 'flee') return;
-  if (elapsed < (ship.nextWeaponReviewAt ?? 0) || elapsed - (current.postureSince ?? 0) < 2)
-    return;
+  if (elapsed < (ship.nextWeaponReviewAt ?? 0) || elapsed - (current.postureSince ?? 0) < 2) return;
   ship.nextWeaponReviewAt = elapsed + 2;
   const currentGroup: WeaponPostureGroup = {
     focus: current.focus === 'forward' ? 'forward' : 'broadside',
@@ -305,12 +308,10 @@ function reviewLoadedBattery(ship: MutableCombatant, enemy: MutableCombatant, el
   const horizon = 4;
   const currentDamage = projectedPostureDamage(ship, enemy, currentGroup, horizon);
   const options = candidatePlans(ship, enemy, elapsed).filter(directional);
-  const groups = options.map(
-    (plan): WeaponPostureGroup => ({
-      focus: plan.focus === 'forward' ? 'forward' : 'broadside',
-      ...(plan.broadsideFacing ? { facing: plan.broadsideFacing } : {}),
-    })
-  );
+  const groups = options.map((plan): WeaponPostureGroup => ({
+    focus: plan.focus === 'forward' ? 'forward' : 'broadside',
+    ...(plan.broadsideFacing ? { facing: plan.broadsideFacing } : {}),
+  }));
   if (groups.length < 2) return;
   const ranked = options
     .map((plan, index) => {
@@ -325,8 +326,7 @@ function reviewLoadedBattery(ship: MutableCombatant, enemy: MutableCombatant, el
   const best = ranked[0];
   const currentSequence = projectedBatterySequence(ship, enemy, currentGroup, groups);
   if (!best || best.damage <= 0) return;
-  if (best.damage + best.sequence * 0.25 <= (currentDamage + currentSequence * 0.25) * 1.25)
-    return;
+  if (best.damage + best.sequence * 0.25 <= (currentDamage + currentSequence * 0.25) * 1.25) return;
   if (best.plan.kind === current.kind && best.plan.broadsideFacing === current.broadsideFacing)
     return;
   applySelectedPlan(

@@ -210,7 +210,9 @@ export function projectedPostureDamage(
         : (profile.combatHullDamage ?? profile.hullDamage);
     const hit = clamp((ship.setup.hitChance ?? 0.75) - (enemy.setup.dodgeChance ?? 0), 0.2, 0.98);
     const multiplier = Math.max(0, ship.setup.damageMultiplier ?? 1);
-    return total + Math.max(0, damage) * hit * multiplier * (1 + Math.floor((horizon - ready) / cycle));
+    return (
+      total + Math.max(0, damage) * hit * multiplier * (1 + Math.floor((horizon - ready) / cycle))
+    );
   }, 0);
 }
 

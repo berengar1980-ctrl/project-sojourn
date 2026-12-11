@@ -53,7 +53,10 @@ function relativePathDistance(
 }
 
 function shipRadius(ship: MutableCombatant): number {
-  return Math.max(ship.setup.shieldGeometry?.radiusX ?? 30, ship.setup.shieldGeometry?.radiusY ?? 20);
+  return Math.max(
+    ship.setup.shieldGeometry?.radiusX ?? 30,
+    ship.setup.shieldGeometry?.radiusY ?? 20
+  );
 }
 
 /** Only bend the forecast for a target actually moving along its rotating bow. */
@@ -123,7 +126,8 @@ function safeThrowAim(
           body.position,
           body.velocity ?? { x: 0, y: 0 },
           seconds
-        ) < body.radius + radius
+        ) <
+          body.radius + radius
     )
   )
     return null;
@@ -156,7 +160,9 @@ function selectThrowable(
         candidate.id
       )
     )
-    .sort((a, b) => distance(a.position, target.position) - distance(b.position, target.position))[0];
+    .sort(
+      (a, b) => distance(a.position, target.position) - distance(b.position, target.position)
+    )[0];
   // Reuse the same five-phase throw for an existing, armed OWN mine.
   // Never capture an opposing mine or fabricate ammunition.
   const mine = !rock
@@ -285,10 +291,7 @@ function hitThrownAsteroid(
   const hitRadius =
     (rock.collisionRadius ?? rock.radius) +
     Math.max(enemy.setup.shieldGeometry?.radiusX ?? 30, enemy.setup.shieldGeometry?.radiusY ?? 20);
-  if (
-    relativePathDistance(previous, rock.position, enemy.position, { x: 0, y: 0 }, 0) >
-    hitRadius
-  )
+  if (relativePathDistance(previous, rock.position, enemy.position, { x: 0, y: 0 }, 0) > hitRadius)
     return false;
   if (rock.mineDefinition) {
     const source = rock.owner === 'attacker' ? runtime.attacker : runtime.defender;

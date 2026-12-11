@@ -26,7 +26,12 @@ function armedRamWorthwhile(
     Math.max(
       projectedPostureDamage(attacker, defender, { focus: 'forward' }, horizon),
       projectedPostureDamage(attacker, defender, { focus: 'broadside', facing: 'port' }, horizon),
-      projectedPostureDamage(attacker, defender, { focus: 'broadside', facing: 'starboard' }, horizon)
+      projectedPostureDamage(
+        attacker,
+        defender,
+        { focus: 'broadside', facing: 'starboard' },
+        horizon
+      )
     ) + projectedPostureDamage(attacker, defender, { focus: 'turret' }, horizon);
   const impactValue = enemyCost - ownCost * (2 - aggression);
   const margin = attacker.flightPass ? 2 : 1.25;

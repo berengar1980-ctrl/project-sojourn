@@ -220,11 +220,7 @@ function stalledCloseEncounter(
   return range < 155 && separating < 12 && enemy.tactic !== 'flee';
 }
 
-function coolingUnderFire(
-  ship: MutableCombatant,
-  enemy: MutableCombatant,
-  range: number
-): boolean {
+function coolingUnderFire(ship: MutableCombatant, enemy: MutableCombatant, range: number): boolean {
   if (!ship.strategy || ship.strategy.kind === 'tractor_lock' || ship.tactic === 'minefield')
     return false;
   const own = ship.setup.weapons ?? [];
