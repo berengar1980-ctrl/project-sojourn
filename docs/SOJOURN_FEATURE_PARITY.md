@@ -1,5 +1,16 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-11): Spielersalvager II und III (PR #477)
+
+**keine Statusänderung** der 241 Voidbound-Feature-IDs. Zwei Originalsprites
+ersetzen beziehungsweise erweitern den gemeinsamen Spielerkatalog.
+Die bisherige Salvager-II-ID bleibt erhalten; Salvager III ist ein neuer
+Spielerrumpf für Kampagne und PvP. Hardpoints, Schild- und Rumpfgeometrie
+sind an die jeweiligen Sprites angepasst. Die bestehenden Klassenwerte,
+Waffenfamilien, NPC-Definitionen und Speicherautoritäten bleiben erhalten.
+Asset-, Katalog-, Waffen- und Editor-Regressionen prüfen die Definitionen.
+Die visuelle Abnahme im laufenden Spiel steht noch aus.
+
 ## Review-Log (2026-12-11): Schiffsgeometrie (PR #470)
 
 **keine Statusänderung** der 241 Voidbound-Feature-IDs. Spieler, NPCs,
