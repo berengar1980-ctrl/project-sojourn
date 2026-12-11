@@ -43,9 +43,18 @@ jobs:
             npx prettier "$file" > /tmp/sojourn-format
             diff -u "$file" /tmp/sojourn-format || true
           done
+      - name: Independent quality diagnostics
+        run: |
+          status=0
+          for check in typecheck lint deps:check persistence:check; do
+            npm run "$check" || status=1
+          done
+          exit "$status"
       - name: Run targeted regression
+        if: always()
         run: node tests/navigation/inertial-maneuver-planner.test.cjs
       - name: Field simulation LOD regression
+        if: always()
         run: |
           node tests/navigation/field-simulation-lod.test.cjs
           node tests/salvage/salvage-background-drift.test.cjs

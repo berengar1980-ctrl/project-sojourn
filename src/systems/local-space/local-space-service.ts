@@ -148,7 +148,10 @@ class LocalSpaceRuntime implements LocalSpaceService {
 
   setMiningResourceSelection(resourceIds: MiningResourceSelection): LocalSpaceSnapshot {
     if (this.miningEvents.pending) return this.getSnapshot();
-    const asteroid = selectedAsteroid(this.instance, this.selectedAsteroidId ?? this.miningTargetId);
+    const asteroid = selectedAsteroid(
+      this.instance,
+      this.selectedAsteroidId ?? this.miningTargetId
+    );
     if (!asteroid || asteroid.scanLevel !== 'analyzed') return this.getSnapshot();
     this.miningResources.setSelection(asteroid, resourceIds);
     return this.getSnapshot();
@@ -267,7 +270,11 @@ class LocalSpaceRuntime implements LocalSpaceService {
     setLocalShipVelocity(this.instance.ship, velocity);
     if (maneuvering) syncShipManeuvering(this.instance.ship, maneuvering);
     if (condition) {
-      this.shipSystems.syncCombatCondition(condition.shieldHp, condition.hullHp, condition.hullScars);
+      this.shipSystems.syncCombatCondition(
+        condition.shieldHp,
+        condition.hullHp,
+        condition.hullScars
+      );
     }
     return this.getSnapshot();
   }
@@ -348,7 +355,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
   private prepareApproach(route: readonly WorldPoint[]): void {
     this.finishManualNavigation();
     this.miningAccumulator = 0;
-    resetAutopilotMotion(this.instance.ship);
     this.miningHoldOffset = null;
     this.approachRoute = route;
     this.hazards.reset();
@@ -431,13 +437,12 @@ class LocalSpaceRuntime implements LocalSpaceService {
   }
   private finishApproachFacing(deltaSeconds: number, asteroid: LocalAsteroid): void {
     const ship = this.instance.ship;
-    const turnRateMultiplier = this.turnRateMultiplier;
     if (
       !faceAutopilotTarget(
         ship,
         asteroid.position,
         deltaSeconds,
-        turnRateMultiplier,
+        this.turnRateMultiplier,
         this.options.flightPerformance,
         shipFlightBounds(this.instance.width, this.instance.height)
       )

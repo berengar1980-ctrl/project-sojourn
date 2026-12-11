@@ -1,6 +1,7 @@
 import type { WorldPoint } from '../../core/world-types';
 import {
   advanceManeuverSequence,
+  advanceFlightManeuver,
   detachedFlightPerformance,
   planFlightManeuver,
   type ManeuverPlanningInput,
@@ -100,6 +101,25 @@ export class InertialNavigationRuntime {
     budget?: InertialPlanningBudget
   ): readonly WorldPoint[] {
     if (seconds <= 0) return this.plan?.trajectory ?? [];
+    const authority = input.performance.authority;
+    if (authority && (!authority.engineAvailable || !authority.powerAvailable)) {
+      // A disabled main drive cannot execute a translation plan, but a powered
+      // attitude controller can still turn toward the current order.
+      this.reset();
+      const heading =
+        input.preferredHeading ??
+        Math.atan2(input.target.y - input.ship.position.y, input.target.x - input.ship.position.x);
+      advanceFlightManeuver(
+        input.ship,
+        authority.powerAvailable && !input.performance.omnidirectional
+          ? { kind: 'turn', heading }
+          : { kind: 'brake' },
+        input.performance,
+        seconds,
+        input.bounds
+      );
+      return [{ ...input.ship.position }];
+    }
     input = this.resolveGoal(input, seconds);
     const ship = input.ship;
     const distance = Math.hypot(input.target.x - ship.position.x, input.target.y - ship.position.y);

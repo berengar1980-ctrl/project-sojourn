@@ -59,13 +59,13 @@ const scenarios = [
     second: setup('beta', front),
   },
 ];
-// Inertial navigation baseline: CI 48648792953 confirmed deterministic repeat
+// Inertial navigation baseline: CI 48750346892 confirmed deterministic repeat
 // and all twelve seeded motion regressions. Previous c7eacd0 values are
 // retained in git history and the persistence review.
 const referenceTraces = {
-  'front vs broadside': '874cdd49f2f19d8bd685dfc625897ee6335e5d4c56e18f184d1d33516dc1f04a',
-  'fast vs slow': '4278d10fd4fdbf37aa114cf0c12c4af36a41e7fbb2ba5cc5cb8f70d89ad86834',
-  'both front': '473f07bfacc78bd8aa87f6a0b12e250a12dffd2d4091691d731a40a28e61ec79',
+  'front vs broadside': '8f6b817687f732cdfc0427972dc2bbf2f46b9057b2d91fae7f067d86d5ced53f',
+  'fast vs slow': '67549fc917be4007df04cdd2c4409f55600695fca7685fcdcb15195bec597e1f',
+  'both front': '66d939c29aa82db471321d42e9f1ef967fa904a3c3b5e5ae83ceac19b542c6ab',
 };
 function replayDigest(label, first, second) {
   assert(label, 'replay scenario identity');

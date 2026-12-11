@@ -9,6 +9,7 @@ const RAM_RETRY_DISTANCE = 160;
 const RAM_RESTAGE_DISTANCE = 320;
 const RAM_SINGLE_ATTACK_RESTAGE_DISTANCE = 240;
 const RAM_CLOSE_RETRY_SECONDS = 2;
+const RAM_MOVING_TARGET_CLOSE_RETRY_SECONDS = 1.5;
 
 /**
  * Estimate a near-future interception window from target velocity and the
@@ -84,7 +85,15 @@ function advanceRamApproach(
     const closingSpeed =
       (ship.velocity.x - enemy.velocity.x) * towardX +
       (ship.velocity.y - enemy.velocity.y) * towardY;
-    advanceRamImpact(approach, range, closingSpeed, sideX, sideY, deltaSeconds);
+    advanceRamImpact(
+      approach,
+      range,
+      closingSpeed,
+      sideX,
+      sideY,
+      deltaSeconds,
+      !enemy.ramApproach && shouldIntercept(enemy)
+    );
   }
   advanceRetryCooldown(approach, deltaSeconds);
   if (
@@ -104,13 +113,15 @@ function advanceRamImpact(
   closingSpeed: number,
   sideX: number,
   sideY: number,
-  deltaSeconds: number
+  deltaSeconds: number,
+  movingTarget: boolean
 ): void {
   approach.impactElapsedSeconds = (approach.impactElapsedSeconds ?? 0) + deltaSeconds;
   const stalledNearContact = range <= RAM_RETRY_DISTANCE && closingSpeed < 25;
+  const closeRetry = movingTarget ? RAM_MOVING_TARGET_CLOSE_RETRY_SECONDS : RAM_CLOSE_RETRY_SECONDS;
   if (
     approach.impactElapsedSeconds <
-      (stalledNearContact ? RAM_CLOSE_RETRY_SECONDS : RAM_IMPACT_RETRY_SECONDS) ||
+      (stalledNearContact ? closeRetry : RAM_IMPACT_RETRY_SECONDS) ||
     (range <= RAM_RETRY_DISTANCE && !stalledNearContact)
   ) {
     return;
