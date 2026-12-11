@@ -222,7 +222,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     const height = rect.height;
     const timeSeconds = performance.now() / 1000;
     const geometry = this.shipGeometry(width, height);
-    beginDetailLighting(this.context, [
+    beginDetailLighting(this.context, () => [
       ...shipDetailLights(geometry, this.model.ship.spriteUrl, this.model.ship.hardpoints),
       ...this.model.npcShips.slice(0, 8).flatMap((npc) => {
         const image = this.ensureNpcImage(npc.spriteUrl);

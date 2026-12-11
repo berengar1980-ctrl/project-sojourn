@@ -29,13 +29,17 @@ export interface DetailLight {
 }
 
 const storageKey = 'sojourn.detail-lighting.v1';
+// Classic rendering is the safe default until the new lighting is opted into.
+let lightingEnabled = false;
 let ambient = 0.18;
 let headlights = true;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) ?? '{}') as {
+    enabled?: boolean;
     ambient?: number;
     headlights?: boolean;
   };
+  if (typeof saved.enabled === 'boolean') lightingEnabled = saved.enabled;
   if (typeof saved.ambient === 'number' && Number.isFinite(saved.ambient))
     ambient = Math.max(0.08, Math.min(1, saved.ambient));
   if (typeof saved.headlights === 'boolean') headlights = saved.headlights;
@@ -43,15 +47,24 @@ try {
   // Storage may be unavailable in private browsing or tests.
 }
 
-export function detailLightingPreferences(): { ambient: number; headlights: boolean } {
-  return { ambient, headlights };
+export function detailLightingPreferences(): {
+  enabled: boolean;
+  ambient: number;
+  headlights: boolean;
+} {
+  return { enabled: lightingEnabled, ambient, headlights };
 }
 
-export function setDetailLightingPreferences(value: number, enabled: boolean): void {
+export function setDetailLightingPreferences(
+  value: number,
+  lampsEnabled: boolean,
+  featureEnabled = lightingEnabled
+): void {
   if (Number.isFinite(value)) ambient = Math.max(0.08, Math.min(1, value));
-  headlights = enabled;
+  headlights = lampsEnabled;
+  lightingEnabled = featureEnabled;
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ ambient, headlights }));
+    localStorage.setItem(storageKey, JSON.stringify(detailLightingPreferences()));
   } catch {
     // The session preference still works without persistent storage.
   }
@@ -116,9 +129,19 @@ function calibratedLights(hull: Hull, source: ShipHardpoints): DetailLight[] {
 
 export function beginDetailLighting(
   context: CanvasRenderingContext2D,
-  lights: readonly DetailLight[]
+  lights: readonly DetailLight[] | (() => readonly DetailLight[])
 ): void {
-  frames.set(context, headlights ? lights.slice(0, 32) : []);
+  if (!lightingEnabled) {
+    frames.delete(context);
+    return;
+  }
+  const sources = headlights ? (typeof lights === 'function' ? lights() : lights) : [];
+  frames.set(context, sources.slice(0, 32));
+}
+
+/** A disabled feature is not merely bright: its entire extra rendering pass is bypassed. */
+export function detailLightingActive(context: CanvasRenderingContext2D): boolean {
+  return lightingEnabled && frames.has(context);
 }
 
 export function endDetailLighting(context: CanvasRenderingContext2D): void {
@@ -149,7 +172,7 @@ export function detailBodyBrightness(
   radius = 0,
   hull = false
 ): number {
-  const lights = frames.get(context);
+  const lights = lightingEnabled ? frames.get(context) : undefined;
   if (!lights) return 1;
   let amount = 0;
   for (const light of lights) {
@@ -166,7 +189,7 @@ export function applyDetailBodyLighting(
   radius = 0,
   hull = false
 ): void {
-  if (!frames.has(context)) return;
+  if (!detailLightingActive(context)) return;
   const brightness = detailBodyBrightness(context, point, radius, hull);
   context.filter = brightness >= 0.995 ? 'none' : `brightness(${brightness.toFixed(3)})`;
 }
@@ -177,7 +200,7 @@ export function drawDetailDarkness(
   width: number,
   height: number
 ): void {
-  const lights = frames.get(context);
+  const lights = lightingEnabled ? frames.get(context) : undefined;
   if (!lights) return;
   context.save();
   context.fillStyle = `rgba(0, 0, 0, ${(1 - ambient) * 0.72})`;
@@ -198,7 +221,7 @@ export function drawDetailDarkness(
 }
 
 export function drawDetailHullLamps(context: CanvasRenderingContext2D, hull: Hull): void {
-  const lights = frames.get(context);
+  const lights = lightingEnabled ? frames.get(context) : undefined;
   if (!lights || hull.width < 5) return;
   context.save();
   for (const light of lights) {
@@ -221,7 +244,7 @@ export function detailHeadlightReflections(
   hull: Hull,
   offset: Point
 ): readonly HullReflection[] {
-  const lights = frames.get(context);
+  const lights = lightingEnabled ? frames.get(context) : undefined;
   if (!lights || hull.width <= 0 || hull.height <= 0) return [];
   const cosine = Math.cos(hull.angle);
   const sine = Math.sin(hull.angle);
@@ -247,7 +270,7 @@ export function drawDetailSurfaceLight(
   point: Point,
   radius: number
 ): void {
-  const lights = frames.get(context);
+  const lights = lightingEnabled ? frames.get(context) : undefined;
   if (!lights) return;
   context.save();
   context.globalCompositeOperation = 'screen';
@@ -267,6 +290,6 @@ export function drawDetailSurfaceLight(
 }
 
 export function applyDetailAmbient(context: CanvasRenderingContext2D): void {
-  if (!frames.has(context)) return;
+  if (!detailLightingActive(context)) return;
   context.filter = ambient >= 0.995 ? 'none' : `brightness(${ambient.toFixed(3)})`;
 }

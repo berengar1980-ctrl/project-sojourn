@@ -276,8 +276,7 @@ export class FleetNativeCombatRenderer {
     this.context.save();
     this.context.translate(shake.x, shake.y);
     this.cinematic.rotate(this.context, width, height);
-    beginDetailLighting(
-      this.context,
+    beginDetailLighting(this.context, () =>
       [this.model.attacker, this.model.defender]
         .filter(
           (ship) => ship.hullHp > 0 && !this.hiddenShipIds.has(ship.id) && !isSecurityDrone(ship.id)

@@ -1,5 +1,6 @@
 import {
   applyDetailBodyLighting,
+  detailLightingActive,
   detailHeadlightReflections,
   drawDetailHullLamps,
 } from '../space/detail-space-lighting';
@@ -91,7 +92,7 @@ export function drawFieldShipSprite(
       offsetY: offset.y,
       directionalStrength: 2.05,
       reflections:
-        hullRatio > 0
+        hullRatio > 0 && detailLightingActive(ctx)
           ? [
               ...thrusterHullReflections(geometry),
               ...detailHeadlightReflections(ctx, geometry, offset),

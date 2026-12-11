@@ -30,6 +30,11 @@ export class HullReflectionAfterglow {
   private lights: readonly HullReflection[] = [];
   private lastTime = -Infinity;
 
+  reset(): void {
+    this.lights = [];
+    this.lastTime = -Infinity;
+  }
+
   update(lights: readonly HullReflection[], time: number): readonly HullReflection[] {
     const dt = time - this.lastTime;
     const decay = dt >= 0 && dt < 0.5 ? Math.exp(-dt / 0.065) : 0;

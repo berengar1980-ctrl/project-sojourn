@@ -9,6 +9,7 @@ import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import { HullReflectionAfterglow, setThrusterHullReflections } from '../ships/ship-hull-reflection';
+import { detailLightingActive } from '../space/detail-space-lighting';
 
 const engines = new ShipEngineEffectsRenderer();
 const maneuver = new ShipManeuverEffectsRenderer();
@@ -88,12 +89,14 @@ function drawPhysicalThrusters(
   const entry = scenePresentation(context, ship, timeSeconds);
   const demand = entry.presentation.update(source, raw, timeSeconds);
   const intensity = mainEngineThrust(demand);
-  if (layer === 'below') {
+  if (layer === 'below' && detailLightingActive(context)) {
     const lights = [
       ...engineRenderer.hullReflections(source, intensity, timeSeconds, boosted),
       ...maneuverRenderer.hullReflections(source, demand, timeSeconds),
     ];
     setThrusterHullReflections(geometry, entry.afterglow.update(lights, timeSeconds));
+  } else if (layer === 'below') {
+    entry.afterglow.reset();
   }
   engineRenderer.drawExhaust(context, source, geometry, intensity, timeSeconds, layer, boosted);
   engineRenderer.drawGlow(context, source, geometry, intensity, timeSeconds, layer);
