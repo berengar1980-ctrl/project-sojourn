@@ -89,6 +89,7 @@ function createIntegratedFieldAudit(
       activeShip: getShipDefinition(sector.npcs[0].shipId),
       combatReengageSeconds: 0,
     },
+    navigation: { getSnapshot: () => ({ destinationId: null, currentLocationId: null }) },
     world: { world: () => world },
     systemLog: { write() {} },
   };

@@ -33,6 +33,10 @@
       "mode": "derived",
       "reason": "Pure deterministic selection of safe initial PvP positions among existing bodies; no persistent gameplay state."
     },
+    "src/systems/combat/combat-geometry-types.ts": {
+      "mode": "derived",
+      "reason": "Type-only shared geometry contract; no runtime state or independent checkpoint owner."
+    },
     "src/systems/combat/combat-hull-scars.ts": {
       "mode": "derived",
       "reason": "Stateless mutation helper for hull marks owned by the existing combat actor and ship operating checkpoint; no independent state."
@@ -243,6 +247,10 @@
       "mode": "derived",
       "reason": "Stateless adapter for existing traffic leg and escape helpers and swept step checks; all mutable coordination remains owned by the existing traffic priority service and ship state."
     },
+    "src/systems/local-space/local-space-inertial-navigation.ts": {
+      "mode": "transient",
+      "reason": "Stateless adapter for shared player maneuver execution; no independent world or save owner."
+    },
     "src/systems/local-space/local-space-route-flanks.ts": {
       "mode": "derived",
       "reason": "Pure shared route geometry and flank search; waypoint commitment remains on existing ship state and no checkpoint authority is introduced."
@@ -271,6 +279,10 @@
       "mode": "derived",
       "reason": "Stateless shared tractor setup and bounded physical impulse calculation; updates existing authoritative ship and field-body velocities without owning separate checkpoint state."
     },
+    "src/systems/navigation/abstract-field-navigation.ts": {
+      "mode": "derived",
+      "reason": "Time-distance progression over existing persisted field routes and physical poses; no independent state."
+    },
     "src/systems/navigation/field-patrol-route.ts": {
       "mode": "derived",
       "reason": "Pure bounded obstacle-visibility path calculation; the resulting patrol waypoint is checkpointed by the drone authority, while geometry is reconstructed from the current field."
@@ -283,6 +295,10 @@
       "mode": "transient",
       "reason": "Route waypoints are held on the existing ship routeState; no independent route cache is owned by this module. Persistence follows the owning ship checkpoint."
     },
+    "src/systems/navigation/field-simulation-lod.ts": {
+      "mode": "transient",
+      "reason": "Synchronous field relevance scope; no saved or independently advanced actors."
+    },
     "src/systems/navigation/field-traffic-obstacles.ts": {
       "mode": "derived",
       "reason": "Navigation-only ship footprints derived from existing live poses and ship hardpoints; no independent checkpoint state."
@@ -290,6 +306,24 @@
     "src/systems/navigation/field-traffic-priority.ts": {
       "mode": "transient",
       "reason": "Per-live-pose traffic priority, progress and committed escape waypoint are reconstructed from the current route after loading; no independent physics state."
+    },
+    "src/systems/navigation/inertial-maneuver-planner.ts": {
+      "mode": "derived",
+      "reason": "Pure bounded command search over detached poses; no independent mutable state or checkpoint authority."
+    },
+    "src/systems/navigation/inertial-navigation-goal.ts": {
+      "mode": "derived",
+      "reason": "Selects temporary safe navigation regions from existing obstacles and target without owning mutable or saved state."
+    },
+    "src/systems/navigation/inertial-navigation-runtime.ts": {
+      "mode": "persisted",
+      "reason": "Combat command clock affects subsequent physical integration and deterministic resume; local scene previews remain transient.",
+      "checkpoint": "src/systems/combat/career-strategic-combat-checkpoint.ts",
+      "test": "tests/persistence/career-combat-runtime.test.cjs"
+    },
+    "src/systems/navigation/inertial-planning-budget.ts": {
+      "mode": "transient",
+      "reason": "Per simulation tick routine planning allowance; no persisted state or checkpoint authority."
     },
     "src/systems/npcs/npc-local-depot-worker.ts": {
       "mode": "derived",
@@ -458,6 +492,10 @@
     "src/systems/salvage/logistics-depot-field.ts": {
       "mode": "derived",
       "reason": "Regenerates depot scenery from the existing location ID and checkpointed field seed; owns no independent stock, cargo or credits."
+    },
+    "src/systems/salvage/salvage-inertial-navigation.ts": {
+      "mode": "transient",
+      "reason": "Stateless adapter for shared player maneuver execution; no independent world or save owner."
     },
     "src/systems/salvage/salvage-local-motion.ts": {
       "mode": "derived",

@@ -1,3 +1,4 @@
+import { MAX_INERTIAL_FLEET_SHIPS } from '../navigation/inertial-planning-budget';
 import {
   createParallelNativeDuels,
   type NativeDuelShip,
@@ -22,6 +23,8 @@ export function createDynamicFleetCombat(
   hostility: FleetHostility = defaultFleetHostility,
   conflictKeys: ReadonlyMap<string, string> = new Map()
 ): ParallelNativeDuels {
+  if (ships.length > MAX_INERTIAL_FLEET_SHIPS)
+    throw new Error('A fleet encounter supports at most twenty ships');
   if (ships.length < 2) throw new Error('A native fleet encounter requires two ships');
   if (new Set(ships.map((ship) => ship.setup.id)).size !== ships.length)
     throw new Error('Native fleet encounter ship IDs must be unique');

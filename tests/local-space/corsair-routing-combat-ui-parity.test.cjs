@@ -74,5 +74,5 @@ assert.equal(
   evaluateSteeringSafety({ strategy: { focus: 'forward' } }, { ...hazards, detour: true }).canAim,
   false
 );
-assert(steering.includes('waypoint ?? cover ?? direction'), 'validated route precedes cover');
+assert(steering.includes('applyMineAvoidance(cover ?? direction'), 'cover sets a tactical goal');
 console.log('PASS shared A* corsair routing and campaign/standalone combat overlay parity');

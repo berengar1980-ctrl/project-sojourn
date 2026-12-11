@@ -59,12 +59,13 @@ const scenarios = [
     second: setup('beta', front),
   },
 ];
-// Strict snapshot baseline from c7eacd0 (CI 46866610800), after approved balance changes.
-// Historical 9ba7f68 hashes are retained in the architecture evidence log.
+// Inertial navigation baseline: CI 48750346892 confirmed deterministic repeat
+// and all twelve seeded motion regressions. Previous c7eacd0 values are
+// retained in git history and the persistence review.
 const referenceTraces = {
-  'front vs broadside': 'de7aa734c570dbc42b4128be72bf24bbde6b806b95e0c5d2e67ed8d8763bfa6b',
-  'fast vs slow': 'd6dde1c3b681df51cf18d0ef319c571f5aeddee54b65847daeb419b172538eb0',
-  'both front': 'b56007db645d6ab615e999422898965dc1f5552487cc77ab099a7b6751371c0e',
+  'front vs broadside': '8f6b817687f732cdfc0427972dc2bbf2f46b9057b2d91fae7f067d86d5ced53f',
+  'fast vs slow': '67549fc917be4007df04cdd2c4409f55600695fca7685fcdcb15195bec597e1f',
+  'both front': '66d939c29aa82db471321d42e9f1ef967fa904a3c3b5e5ae83ceac19b542c6ab',
 };
 function replayDigest(label, first, second) {
   assert(label, 'replay scenario identity');
@@ -87,10 +88,14 @@ function replayDigest(label, first, second) {
   return hash.digest('hex');
 }
 
+const replayMismatches = [];
 for (const { label, first, second } of scenarios) {
   const digest = replayDigest(label, first, second);
   assert.equal(digest, replayDigest(label, first, second), label + ': deterministic replay');
-  compareHistoricalReplay('1vs1 replay changed: ' + label, digest, referenceTraces[label]);
+  console.log(
+    'COMBAT REPLAY ' + JSON.stringify({ label, digest, expected: referenceTraces[label] })
+  );
+  if (digest !== referenceTraces[label]) replayMismatches.push({ label, digest });
 }
 
 for (const scenario of scenarios) {
@@ -117,3 +122,6 @@ for (const scenario of scenarios) {
   }
 }
 console.log('PASS unified flight avoids sustained stalls in twelve seeded weapon duels');
+for (const { label, digest } of replayMismatches) {
+  compareHistoricalReplay('1vs1 replay changed: ' + label, digest, referenceTraces[label]);
+}

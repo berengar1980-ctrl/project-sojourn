@@ -1,7 +1,6 @@
 import type { HullCondition } from '../../core/hull-scars';
 import type { SalvageLocalSpaceService, SalvageRuntimeOptions } from './salvage-local-space-types';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
-import { shipFlightBounds } from '../../core/ship-flight-physics';
 export type { SalvageLocalSpaceService } from './salvage-local-space-types';
 import {
   clampPoint,
@@ -13,9 +12,7 @@ import {
   SALVAGE_WORK_PHASE,
   salvageCombatReturnRoute,
   salvageApproachInRange,
-  salvageTrafficSolids,
   salvageWorkInRange,
-  workPoint,
   type SalvageApproachPurpose,
 } from './salvage-work-navigation';
 import {
@@ -42,8 +39,13 @@ import type {
 import type { LocalShipState } from '../../core/local-space-types';
 import type { EconomyResourceId } from '../../core/economy-types';
 import type { WorldPoint } from '../../core/world-types';
-import { advanceAutopilotRoute, resetAutopilotMotion } from '../local-space/local-space-autopilot';
-import { fieldTrafficObstacles } from '../navigation/field-traffic-obstacles';
+import { resetAutopilotMotion } from '../local-space/local-space-autopilot';
+import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
+import {
+  advanceSalvageInertialNavigation,
+  salvageNavigationArrived,
+  salvageApproachPoint,
+} from './salvage-inertial-navigation';
 import { createSalvageEventController, resolveSalvageLocalEvent } from './salvage-event-service';
 import {
   createSalvageFieldService,
@@ -70,6 +72,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   navigationRoute: readonly WorldPoint[] = [];
   routeIndex = 0;
   private trafficReviewElapsed = 0;
+  private readonly inertialNavigation = new InertialNavigationRuntime();
   elapsed = 0;
   resumeWorkElapsed: number | null = null;
   approachPurpose: SalvageApproachPurpose | null = null;
@@ -319,12 +322,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
 
   private beginApproach(wreck: SalvageWreck, purpose: SalvageApproachPurpose): void {
     this.approachPurpose = purpose;
-    const target = clampPoint(
-      workPoint(this.ship, wreck),
-      this.options.field.width,
-      this.options.field.height
-    );
-    this.beginRoute(target, 'approaching', wreck.id);
+    this.beginRoute(salvageApproachPoint(this.options, this.ship, wreck), 'approaching', wreck.id);
   }
 
   private beginWorkAt(
@@ -342,6 +340,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   private beginRoute(target: WorldPoint, phase: SalvageLocalPhase, workWreckId?: string): void {
+    this.inertialNavigation.reset();
     this.phase = phase;
     this.elapsed = 0;
     this.navigationTarget = target;
@@ -371,6 +370,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.options.shipLengthMeters ?? 70,
       this.navigationTarget ?? undefined
     );
+    if (result.target) this.inertialNavigation.reset();
     this.navigationTarget = result.target ?? this.navigationTarget;
     this.navigationRoute = result.route;
     this.routeIndex = result.index;
@@ -378,26 +378,27 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
 
   private updateRoute(deltaSeconds: number): void {
     this.reviewTraffic(deltaSeconds);
-    const result = advanceAutopilotRoute(
-      this.ship,
-      this.navigationRoute,
-      this.routeIndex,
-      this.options.approachSpeed,
-      deltaSeconds,
-      true,
-      true,
-      this.options.turnRateMultiplier ?? 1,
-      {
-        obstacles: fieldTrafficObstacles(this.options.field, 'player'),
-        ...(this.navigationTarget ? { destination: this.navigationTarget } : {}),
-        solids: () => salvageTrafficSolids(this.options.field),
-        clearance: Math.max(32, (this.options.shipLengthMeters ?? 70) * 0.46),
-      },
-      this.options.flightPerformance,
-      shipFlightBounds(this.options.field.width, this.options.field.height)
-    );
-    this.routeIndex = result.nextIndex;
-    if (!result.completed) return;
+    const targetPoint = this.navigationRoute.at(-1) ?? this.navigationTarget;
+    if (!targetPoint) return;
+    const wreck = findSalvageWreck(this.options.field, this.workTargetId);
+    if (
+      !salvageNavigationArrived(
+        this.ship,
+        targetPoint,
+        this.phase === 'approaching' ? wreck : null,
+        this.approachPurpose === 'diagnose'
+      )
+    ) {
+      advanceSalvageInertialNavigation(
+        this.inertialNavigation,
+        this.options,
+        this.ship,
+        targetPoint,
+        deltaSeconds
+      );
+      return;
+    }
+    this.inertialNavigation.reset();
 
     this.navigationRoute = [];
     this.navigationTarget = null;
@@ -405,12 +406,11 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.finishIdle();
       return;
     }
-    const target = findSalvageWreck(this.options.field, this.workTargetId);
     if (
-      target &&
-      !salvageApproachInRange(this.ship.position, target, this.approachPurpose === 'diagnose')
+      wreck &&
+      !salvageApproachInRange(this.ship.position, wreck, this.approachPurpose === 'diagnose')
     ) {
-      this.beginApproach(target, this.approachPurpose ?? 'inspect');
+      this.beginApproach(wreck, this.approachPurpose ?? 'inspect');
       return;
     }
     if (this.approachPurpose) {
@@ -490,6 +490,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   private finishIdle(): void {
+    this.inertialNavigation.reset();
     this.materialWork.clear();
     resetSalvageWorkState(this, this.ship);
   }

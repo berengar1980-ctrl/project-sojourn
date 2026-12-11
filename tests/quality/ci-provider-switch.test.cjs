@@ -22,7 +22,7 @@ assert(audit.includes("options: ['90', '180', '360', '365']"));
 assert(audit.includes('mode: [strategic, physical, integrated]'));
 assert(audit.includes('fail-fast: false'));
 assert(audit.includes('SOJOURN_AUDIT_MODE: ${{ matrix.mode }}'));
-assert(audit.includes('SOJOURN_AUDIT_DAYS: ${{ inputs.days }}'));
+assert(audit.includes('SOJOURN_AUDIT_DAYS: ${{ matrix.days }}'));
 assert(github.includes('npm run persistence:check'));
 assert(github.includes('npm test'));
 assert(github.includes('npm run build'));

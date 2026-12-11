@@ -1,0 +1,104 @@
+name: Inertial navigation audit
+
+on:
+  pull_request:
+    paths:
+      - 'src/systems/navigation/inertial-*.ts'
+      - 'src/systems/navigation/abstract-field-navigation.ts'
+      - 'src/systems/navigation/field-simulation-lod.ts'
+      - 'tests/navigation/field-simulation-lod.test.cjs'
+      - 'tests/salvage/salvage-background-drift.test.cjs'
+      - 'src/app/game-controller-field-simulation-lod.ts'
+      - 'src/systems/combat/**'
+      - 'src/systems/operations/asteroid-field-world.ts'
+      - 'src/app/game-controller-salvage-drone-world.ts'
+      - 'src/systems/local-space/**'
+      - 'src/systems/salvage/**'
+      - 'src/systems/navigation/field-ship-routing.ts'
+      - 'tests/combat/**'
+      - 'scripts/audit-inertial-navigation.cjs'
+      - 'scripts/audit-field-simulation-lod.cjs'
+      - 'tests/operations/multifield-world-reload.test.cjs'
+      - 'tests/salvage/npc-*.test.cjs'
+      - '.github/workflows/inertial-navigation-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Show exact formatting differences
+        run: |
+          for file in tests/combat/combat-ai-ram-boost-activation.test.cjs src/systems/combat/combat-ram-opportunity.ts src/systems/combat/combat-geometry-types.ts src/systems/combat/strategic-combat-types.ts src/core/inertial-navigation-types.ts src/systems/combat/combat-ram-targeting.ts src/systems/local-space/local-space-service.ts src/systems/npcs/npc-sector-combat-movement.ts src/systems/combat/career-strategic-combat-checkpoint.ts src/systems/combat/strategic-combat-mines.ts tests/combat/spatial-combat.test.cjs tests/combat/combat-asteroid-ai-impact-regression.test.cjs tests/combat/combat-dense-asteroid-interception.test.cjs tests/combat/combat-unified-flight-replay.test.cjs tests/architecture/shared-flight-integrator-boundary.test.cjs tests/combat/combat-tactical-cover-parity.test.cjs scripts/audit-field-simulation-lod.cjs tests/operations/multifield-world-reload.test.cjs tests/salvage/npc-salvage-traffic.test.cjs tests/salvage/npc-depot-traffic.test.cjs tests/economy/integrated-field-audit.cjs src/systems/navigation/abstract-field-navigation.ts src/systems/navigation/field-simulation-lod.ts src/systems/npcs/npc-worker-primitives.ts src/systems/operations/asteroid-field-world.ts src/app/game-controller-salvage-drone-world.ts tests/navigation/field-simulation-lod.test.cjs src/systems/navigation/inertial-*.ts src/systems/navigation/field-ship-routing.ts src/systems/combat/strategic-combat-movement.ts src/systems/combat/combat-route-steering.ts src/systems/combat/parallel-native-duels.ts scripts/audit-inertial-navigation.cjs; do
+            npx prettier "$file" > /tmp/sojourn-format
+            diff -u "$file" /tmp/sojourn-format || true
+          done
+      - name: Fetch persistence comparison base
+        run: git fetch origin main:refs/remotes/origin/main
+      - name: Independent quality diagnostics
+        run: |
+          status=0
+          for check in typecheck lint deps:check persistence:check; do
+            npm run "$check" || status=1
+          done
+          exit "$status"
+      - name: Run targeted regression
+        if: always()
+        run: node tests/navigation/inertial-maneuver-planner.test.cjs
+      - name: Field simulation LOD regression
+        if: always()
+        run: |
+          node tests/navigation/field-simulation-lod.test.cjs
+          node tests/salvage/salvage-background-drift.test.cjs
+      - name: Field LOD persistence and economy continuity
+        if: always()
+        run: |
+          status=0
+          for test in tests/operations/multifield-world-reload.test.cjs tests/persistence/career-local-miner-checkpoint.test.cjs tests/salvage/npc-salvage-traffic.test.cjs tests/salvage/npc-depot-traffic.test.cjs; do
+            node "$test" || status=1
+          done
+          exit "$status"
+      - name: Full field and combat save regression diagnostics
+        if: always()
+        run: |
+          status=0
+          for test in tests/persistence/career-combat-runtime.test.cjs tests/navigation/field-traffic-motion.test.cjs tests/navigation/field-traffic-stress.test.cjs tests/operations/field-tick-scheduling.test.cjs tests/operations/asteroid-field-world.test.cjs tests/operations/drone-patrol-routing-regression.test.cjs tests/operations/world-law-integration.test.cjs tests/salvage/salvage-local-space-loop.test.cjs tests/quality/architecture.test.cjs tests/quality/ci-provider-switch.test.cjs; do
+            echo "TEST $test"
+            node "$test" || status=1
+          done
+          exit "$status"
+      - name: Compare physical and abstract movement performance
+        if: always()
+        run: node scripts/audit-field-simulation-lod.cjs
+      - name: Run navigation diagnostic matrix
+        if: always()
+        run: node scripts/audit-inertial-navigation.cjs
+      - name: Additional combat regression diagnostics
+        if: always()
+        run: |
+          status=0
+          for test in tests/architecture/shared-flight-integrator-boundary.test.cjs tests/combat/combat-tactical-cover-parity.test.cjs tests/combat/combat-inertia.test.cjs tests/combat/combat-manual-flee-command.test.cjs tests/combat/combat-ram-approach-replay.test.cjs tests/combat/combat-ai-ram-boost-activation.test.cjs tests/ships/ship-mining-integration.test.cjs tests/combat/shared-flight-commands.test.cjs tests/combat/shared-flight-integrator-parity.test.cjs tests/combat/campaign-npc-flight-parity.test.cjs tests/combat/combat-broadside-obstacle-priority.test.cjs tests/combat/combat-flight-intent.test.cjs tests/combat/spatial-combat.test.cjs tests/combat/star-map-engagement.test.cjs tests/combat/combat-combined-battle-replay.test.cjs; do
+            echo "TEST $test"
+            node "$test" || status=1
+          done
+          exit "$status"
+      - name: Combat and fleet regression
+        if: always()
+        run: |
+          status=0
+          for test in tests/combat/fleet-1v1-isolation.test.cjs tests/combat/dynamic-fleet-combat.test.cjs tests/combat/combat-asteroid-ai-impact-regression.test.cjs tests/combat/combat-unified-flight-replay.test.cjs tests/combat/combat-dense-asteroid-interception.test.cjs tests/combat/combat-standard-boost-ram.test.cjs tests/combat/combat-forward-gun-tracking.test.cjs; do
+            node "$test" || status=1
+          done
+          exit "$status"

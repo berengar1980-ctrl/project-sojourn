@@ -1,3 +1,6 @@
+import type { InertialNavigationCheckpoint } from '../navigation/inertial-navigation-runtime';
+import type { CombatPoint, CombatShieldGeometry } from './combat-geometry-types';
+export type { CombatPoint, CombatShieldGeometry } from './combat-geometry-types';
 import type { HullScar } from '../../core/hull-scars';
 import type { ShipArmorProtection, ShipWeaponFamily } from '../../core/ship-types';
 import type { AsteroidPhysics } from '../../core/local-space-types';
@@ -57,10 +60,6 @@ export interface CombatStrategyPlan {
 export type CombatImpactLayer = 'shield' | 'hull' | 'miss' | 'obstacle';
 export type CombatProjectileKind = 'plasma' | 'missile' | 'autocannon';
 export type CombatBeamKind = 'laser' | 'rail' | 'tractor';
-export interface CombatPoint {
-  readonly x: number;
-  readonly y: number;
-}
 export interface CombatWeaponMount {
   readonly slotIndex: number;
   readonly x: number;
@@ -82,17 +81,6 @@ export interface CombatGrapple {
   readonly ropeLength: number;
   readonly tension: number;
   readonly tractorAssisted: boolean;
-}
-export interface CombatShieldGeometry {
-  readonly hull?: {
-    readonly centerOffset: CombatPoint;
-    readonly radiusX: number;
-    readonly radiusY: number;
-  };
-  readonly centerOffset: CombatPoint;
-  readonly radiusX: number;
-  readonly radiusY: number;
-  readonly modifier: number;
 }
 export interface StrategicCombatantSetup {
   readonly id: string;
@@ -338,6 +326,8 @@ export interface StrategicCombatArenaOptions {
   readonly backdropSeed?: number;
 }
 export interface MutableCombatant extends ManeuveringShipState, CombatRamState {
+  navigationCheckpoint?: InertialNavigationCheckpoint;
+  navigationOrder?: string;
   hullScars?: HullScar[];
   hullScarSerial?: number;
   readonly setup: StrategicCombatantSetup;

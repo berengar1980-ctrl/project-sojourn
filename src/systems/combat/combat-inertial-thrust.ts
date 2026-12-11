@@ -23,7 +23,7 @@ export function combatTractorAnchor(ship: MutableCombatant): ShipManeuverAnchor 
   return tractorAnchors.get(ship);
 }
 
-function combatManeuver(
+export function combatManeuver(
   ship: MutableCombatant,
   arena: StrategicCombatArenaOptions,
   tractorLocked = false

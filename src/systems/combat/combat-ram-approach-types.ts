@@ -7,6 +7,8 @@ export interface RamApproachState {
   flankDirection?: { x: number; y: number };
   intercept?: boolean;
   impactElapsedSeconds?: number;
+  /** Consecutive seconds without adequate closing speed during a charge. */
+  stalledSeconds?: number;
   retryCooldownSeconds?: number;
 }
 

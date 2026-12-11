@@ -5,7 +5,9 @@ const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const load = (file) => loadStandaloneTypeScriptModule(root, file);
+const policyPath = 'src/systems/navigation/field-simulation-lod.ts';
+const policy = loadStandaloneTypeScriptModule(root, policyPath);
+const load = (file) => loadStandaloneTypeScriptModule(root, file, { [policyPath]: policy });
 const { narrowsSector } = load('src/data/maps/narrows-sector.ts');
 const { getAllShipDefinitions } = load('src/systems/ships/index.ts');
 const { AsteroidClaimRegistry } = load('src/systems/operations/asteroid-claim-registry.ts');
@@ -69,12 +71,17 @@ function ore(field) {
     .reduce((sum, deposit) => sum + deposit.oreRemaining, 0);
 }
 
-function advance(world, activeLocationId, frames) {
+function advance(world, activeLocationId, frames, warmLocationId = null) {
   for (let index = 0; index < frames; index++) {
-    world.tick(0.25, activeLocationId, (field, seconds) => {
-      field.miners.tick(seconds);
-      field.drone.tick(seconds, field.instance.asteroids, []);
-    });
+    world.tick(
+      0.05,
+      activeLocationId,
+      (field, seconds) => {
+        field.miners.tick(seconds);
+        field.drone.tick(seconds, field.instance.asteroids, []);
+      },
+      warmLocationId
+    );
   }
 }
 
@@ -105,7 +112,7 @@ const claims = new AsteroidClaimRegistry();
 const world = new AsteroidFieldWorld(locations, claims, factory(liveMiners));
 prepareMining(world);
 const initialOre = locations.map((location) => ore(world.field(location.id)));
-advance(world, null, 100);
+advance(world, null, 500);
 for (const [index, location] of locations.entries()) {
   assert(
     ore(world.field(location.id)) < initialOre[index],
@@ -144,10 +151,12 @@ for (const location of locations) {
 
 const first = world.field(locations[0].id);
 const second = world.field(locations[1].id);
-advance(world, locations[0].id, 20);
-advance(restored.fields, locations[0].id, 20);
-advance(world, locations[1].id, 20);
-advance(restored.fields, locations[1].id, 20);
+advance(world, null, 100, locations[0].id);
+advance(restored.fields, null, 100, locations[0].id);
+advance(world, locations[0].id, 100);
+advance(restored.fields, locations[0].id, 100);
+advance(world, locations[1].id, 100);
+advance(restored.fields, locations[1].id, 100);
 assert.strictEqual(world.field(locations[0].id), first, 'Revisiting field A must not recreate it');
 assert.strictEqual(world.field(locations[1].id), second, 'Visiting field B must not recreate it');
 assert.deepEqual(

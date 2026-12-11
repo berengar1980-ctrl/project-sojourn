@@ -1,3 +1,4 @@
+import { MAX_INERTIAL_FLEET_SHIPS } from '../navigation/inertial-planning-budget';
 import { boundedSimulationStep, COMBAT_STEP_SECONDS } from '../../core/simulation-step';
 import { clearCombatSpawn } from './combat-field-spawns';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
@@ -410,6 +411,12 @@ export function createParallelNativeDuels(
     targetId: string | undefined,
     prepareJoining: boolean
   ): boolean => {
+    if (
+      actors.filter((actor) => actor.hullHp > 0 && !escapedRecords.has(actor.setup.id)).length >=
+      MAX_INERTIAL_FLEET_SHIPS
+    ) {
+      return false;
+    }
     const joining = prepareJoining
       ? playerTargeting.prepareJoiningShip(ship, conflictKey, targetId)
       : { targetId, link: null };

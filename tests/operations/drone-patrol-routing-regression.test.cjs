@@ -77,6 +77,7 @@ const markets = createEconomyMarketService(sectorPorts, economyResources);
 const simulation = createEconomySimulationService(markets, player, economyResources, 29, ships);
 const registry = new WreckClaimRegistry();
 const context = {
+  navigation: { getSnapshot: () => ({ destinationId: null, currentLocationId: null }) },
   economy: {
     simulation,
     npcs: createNpcEconomyService(markets, simulation, economyResources, ships),

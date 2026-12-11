@@ -8,6 +8,11 @@ const { createStrategicCombatService } = loadStandaloneTypeScriptModule(
   'src/systems/combat/strategic-combat-service.ts'
 );
 
+const { ramFlankTarget } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/combat-ram-targeting.ts'
+);
+
 function combatantSetup(id, bilateral, movingTarget) {
   return {
     id,
@@ -171,6 +176,37 @@ function runRamReplay(options) {
   };
 }
 
+// Force a genuinely blocked charge by holding both physical poses fixed.
+// The retry contract must not depend on a particular free-flight replay
+// failing to find a safe route around its asteroid.
+function verifyBlockedChargeRetry() {
+  const { combat } = createReplayScenario({
+    bilateral: false,
+    movingTarget: false,
+    obstacle: true,
+  });
+  const attacker = combat.getParallelActor('attacker');
+  const defender = combat.getParallelActor('defender');
+  attacker.position.x = 1000;
+  attacker.position.y = 700;
+  defender.position.x = 1400;
+  defender.position.y = 700;
+  attacker.velocity.x = 0;
+  attacker.velocity.y = 0;
+  defender.velocity.x = 0;
+  defender.velocity.y = 0;
+  attacker.ramApproach = { side: 1, phase: 'impact', impactElapsedSeconds: 0 };
+  for (let tick = 0; tick < 105; tick += 1) {
+    ramFlankTarget(attacker, defender, 0.08);
+  }
+  assert.equal(attacker.ramApproach.phase, 'flank', 'blocked charge releases its impact lock');
+  assert.equal(attacker.ramApproach.side, -1, 'retry changes the approach side');
+  assert(attacker.ramApproach.retryCooldownSeconds > 0, 'blocked charge enters retry cooldown');
+  assert.equal(attacker.ramApproach.intercept, false);
+}
+
+verifyBlockedChargeRetry();
+
 const bilateral = runRamReplay({ bilateral: true, movingTarget: false, obstacle: false });
 const moving = runRamReplay({ bilateral: false, movingTarget: true, obstacle: false });
 const obstructed = runRamReplay({ bilateral: false, movingTarget: false, obstacle: true });
@@ -206,8 +242,7 @@ assert.equal(moving.invalidFrames, 0);
 
 assert(obstructed.ramSeconds[0] > 0, 'ram remains an explicit tactical intent around an obstacle');
 assert(obstructed.contactsPerAttempt > 0, 'obstructed ram eventually reaches the target');
-assert(obstructed.retryFrames[0] > 0, 'blocked charge actually enters the retry phase');
-assert(obstructed.ramAttempts[0] >= 2, 'blocked charge makes another impact attempt');
+assert(obstructed.ramAttempts[0] >= 2, 'obstructed attacker initiates another charge');
 assert(
   obstructed.longestStalledImpactSeconds[0] <= 8.08,
   'blocked charge cannot remain stalled in its impact phase past the retry window'

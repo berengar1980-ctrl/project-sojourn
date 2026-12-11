@@ -472,7 +472,8 @@ assert(
   'short final corrections behind the ship must use shared reverse thrust without turning around'
 );
 assert(
-  (service.match(/true,\n {6}true/g) ?? []).length === 2,
+  service.includes('this.advanceInertial(target, deltaSeconds)') &&
+    service.includes('advanceLocalInertialNavigation('),
   'manual navigation and mining approach must allow short reverse corrections'
 );
 assert(service.includes('integrateAsteroids'), 'service must advance rigid asteroid physics');

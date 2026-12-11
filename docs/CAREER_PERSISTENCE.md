@@ -2655,3 +2655,169 @@ order reset; it is not a new checkpoint authority or required save field.
 The shared swept-contact forecast advances a detached physical pose and
 retains no state. Existing flight commands, route decisions, ship stats,
 checkpoint owners and save versions remain unchanged.
+
+### Inertial maneuver search foundation
+
+The candidate planner evaluates detached physical poses and returns commands
+and predicted positions. It is not connected to live navigation yet and owns
+no saved state. Existing checkpoints, physical integrator and routes remain
+unchanged.
+
+Timed maneuver sequences and combined translation/rotation are simulated
+without a reference path. Command elapsed time is supplied by the caller;
+the planner still owns no runtime or persisted state. Live integration
+and full CI acceptance remain pending.
+
+Manual point orders in the local asteroid field now execute timed inertial
+commands, and their displayed route is the remaining short-term forecast.
+The command clock is transient and resets on order replacement, contact or
+combat handoff. No new save schema or checkpoint owner; work approaches,
+salvage point orders, NPCs and combat retain their previous controllers.
+Full regression, arrival and visual acceptance remain pending.
+
+Navigation diagnostics record transient command categories and planning counts.
+Forecast samples are retained only for the selected command. Immediate contact
+checks remain per tick; longer checks are amortized. No checkpoint additions.
+The expanded audit includes stock hull movement profiles and dense fields.
+
+Stalled manual navigation may choose a temporary recovery goal from the
+existing visibility search, without tracking its path. Occupied orders
+retain the original destination and use a temporary waiting region.
+Recovery timers and goals are transient; no checkpoint changes. Concurrent
+command-clock diagnostics test CPU scaling without tactical combat.
+
+Fleet navigation capacity target is twenty concurrent ships. The transient
+shared planning allowance limits routine searches per simulation tick;
+collision emergencies bypass it. The audit rotates actor order to avoid
+starvation. Adaptive search reduces heading samples in clear space, while
+occupied destinations can hold without repeating full searches. Fleet
+combat integration and enforcement of a mode-level ship cap remain pending.
+
+Player mining approach and salvage navigation now use the shared inertial
+command runtime. Existing work destinations, scan/extraction state machines,
+traffic reviews and collision resolution remain in their current owners.
+No persisted fields are introduced. NPC and combat integration remain pending.
+
+Shared NPC field movement now calls InertialNavigationRuntime through
+moveFieldShip. Command clocks are transient per physical actor; the
+existing saved route target remains the order contract. Traffic escape
+and arrival-region ownership stay with the existing traffic layer.
+Combat integration and full checkpoint replay validation remain pending.
+
+Native duel movement now delegates powered flight to the common inertial
+command runtime. Fleet frames share a routine planning allowance; deliberate
+ramming excludes the intended opponent from avoidance, while other obstacles
+remain in the forecast. Weapon posture is a preferred heading and equipment
+context is supplied to the common integrator. Forecasts suppress tractor
+visual observers. Dynamic fleet creation rejects more than twenty ships.
+Combat behavior, replay determinism, and performance require validation.
+
+Combat tactical steering no longer follows the geometric asteroid route or
+applies the separate predicted hull evasion controller. Tactical cover,
+mines and boundary intentions remain inputs. The shared planner owns swept
+avoidance, supports continuous combat movement, preserves drone translation
+and suppresses tractor observers in all forecasts. Fleet reinforcement joins
+are capped at twenty active vessels. Regression workflow covers native combat
+and fleet contracts separately from the free-flight matrix.
+
+Offscreen mining and salvage field batches each share a transient six-search
+routine allowance per controller update. Immediate predicted contacts bypass
+that allowance. Background searches use a compact candidate set with full
+fallback on unsafe or stalled forecasts, and a longer routine refresh interval
+away from arrival. Physics steps, economic work clocks and mounted-scene
+commands are unchanged. Campaign performance and replay require verification.
+
+## Campaign field simulation LOD
+
+The existing field schedulers select visible, warm (committed player destination
+or current star-map location), or abstract. Only free NPC movement changes in
+abstract fields: the shared route lifecycle advances distance and writes the
+same pose and velocity, using the existing traffic clearance check. Full
+movement resumes from that pose without spawning a replacement actor. The
+worker, resource, depot, detection, combat and checkpoint authorities remain
+unchanged. Existing contact and work ticks are retained in this first package;
+full background combat also stays native. LOD is derived, not serialized.
+
+Abstract mining fields now consume each existing 250 ms background slot in one
+worker pass, and abstract salvage workers consume the existing 200 ms traffic
+slice in one pass instead of four. Warm and mounted worker limits remain
+unchanged. Salvage debris still advances in 50 ms physics steps. Work cycles,
+stock ownership and combat authority are unchanged; coarse timing and handoff
+parity are subject to campaign regression. The existing background planning
+budget is no longer consulted by free field traffic in this LOD branch.
+
+Remote permanent salvage fields now integrate slow debris once per existing
+200 ms slice using the same body solver and cached owner mapping. Fast bodies
+fall back to the existing 50 ms integration cadence. The full elapsed slice
+is published immediately, with no deferred drift debt at scene entry. Warm,
+visible and combat-owned bodies retain their existing integration policy.
+
+LOD verification now exercises real remote miners, warm and visible handoffs,
+worker restore during salvage, depot transfer idempotency, and the existing
+integrated physical stock audit. The controller relevance helper is derived
+application state and does not belong in the systems-only owner registry.
+
+Player local navigation now prefers bow-first travel on longer orders. The
+preference is a derived planning input, not a saved flag or a combat policy.
+
+Combat command clocks now invalidate their transient maneuver when the tactical
+order changes or power is lost; no checkpoint schema change is needed. Invalid
+out-of-bounds field orders use the shared brake command rather than attempting
+to reach an impossible coordinate. Regression diagnostics retain strict replay
+references while the functional combat behavior is being verified.
+
+CI 48648792953 confirmed the three inertial 1v1 replay digests twice per
+scenario and all twelve seeded motion checks, so the exact native reference
+was advanced deliberately. Previous c7eacd0 digests: front/broadside
+`de7aa734c570dbc42b4128be72bf24bbde6b806b95e0c5d2e67ed8d8763bfa6b`, fast/slow
+`d6dde1c3b681df51cf18d0ef319c571f5aeddee54b65847daeb419b172538eb0`, both front
+`b56007db645d6ab615e999422898965dc1f5552487cc77ab099a7b6751371c0e`.
+This does not certify ram, minefield or other failed combat regressions.
+
+The 90/180/360-day integrated audit (run 48641999243, commit 7c2909d)
+passed resource conservation, mining and salvage production, depot transfers
+and wreck lifecycle. It does not certify subsequent combat or save changes.
+A blocked traffic escape now uses the shared brake rather than falling back
+to the original blocked destination. Scheduler tests cover both LOD cadences.
+
+Player mining and salvage navigation adapters delegate to the same inertial
+runtime without independent state. Salvage may enter work when within the
+existing work radius at low speed rather than chase an exact drifting point.
+
+Combat checkpoints now retain the active maneuver, elapsed command time,
+contact-review cadence and recovery goal through the existing combatant
+owner. Diagnostic counters and nonfinite forecast scores are excluded.
+Old saves without the optional command state remain loadable. Invalid
+command state is rejected before combat restoration. The deterministic
+resume regression remains mandatory.
+
+Mine corridor checks now evaluate the target relative to the stationary
+mine deployment point, not the moving minelayer. Existing stock, cooldown,
+and mine ownership remain authoritative. No save schema change is needed.
+The focused audit additionally executes field traffic, scheduling and combat
+checkpoint regressions independently of the formatting gate.
+
+Field adapters reuse derived options rather than storing redundant values.
+Abstract navigation respects the requested approach speed as well as the
+fitted hull speed limit. No additional persistent state is introduced.
+
+A moving salvage destination invalidates its old maneuver clock. Stationary
+field traffic checks the first acceleration step against crossing bodies
+before commanding thrust. The existing physical brake and traffic state
+remain the only owners; no extra simulation body or checkpoint is created.
+
+### Shared combat geometry and ram staging
+
+The shared geometry types are compile-time contracts with no saved state.
+Mining availability is derived from the fitted equipment at scene creation.
+Ram restaging uses the existing approach state and hull geometry; no new
+checkpoint fields, migrations or state owners are introduced.
+
+### Committed ram impact
+
+A final ram charge retains its tactical intent until physical contact or a
+real abort condition. The optional stalledSeconds counter belongs to the
+existing serialized ram approach, defaults to zero for older saves, and
+measures consecutive lack of closing progress. The planner uses a derived
+through-target objective during impact only; unrelated obstacle avoidance,
+normal arrivals and collision damage remain with their existing owners.

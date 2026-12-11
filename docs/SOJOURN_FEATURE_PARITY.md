@@ -3077,3 +3077,99 @@ audio share derived cruise telemetry and extinguish on braking. The new
 swept-contact forecast is a reusable helper, not yet integrated into route
 or combat decisions. Existing flight physics and navigation remain unchanged.
 Full test and build acceptance remains pending.
+
+## Review-Log (2026-12-10): Inertial maneuver search foundation
+
+No historical feature IDs change. The new bounded command search simulates
+drive, translation, coasting and braking with the shared flight integrator
+and swept collision checks. Existing route and combat controllers are not
+yet connected. Dedicated regression and full CI acceptance pending.
+
+Timed maneuver sequences and combined translation/rotation are simulated
+without a reference path. Command elapsed time is supplied by the caller;
+the planner still owns no runtime or persisted state. Live integration
+and full CI acceptance remain pending.
+
+Manual point orders in the local asteroid field now execute timed inertial
+commands, and their displayed route is the remaining short-term forecast.
+The command clock is transient and resets on order replacement, contact or
+combat handoff. No new save schema or checkpoint owner; work approaches,
+salvage point orders, NPCs and combat retain their previous controllers.
+Full regression, arrival and visual acceptance remain pending.
+
+Navigation diagnostics record transient command categories and planning counts.
+Forecast samples are retained only for the selected command. Immediate contact
+checks remain per tick; longer checks are amortized. No checkpoint additions.
+The expanded audit includes stock hull movement profiles and dense fields.
+
+Stalled manual navigation may choose a temporary recovery goal from the
+existing visibility search, without tracking its path. Occupied orders
+retain the original destination and use a temporary waiting region.
+Recovery timers and goals are transient; no checkpoint changes. Concurrent
+command-clock diagnostics test CPU scaling without tactical combat.
+
+Fleet navigation capacity target is twenty concurrent ships. The transient
+shared planning allowance limits routine searches per simulation tick;
+collision emergencies bypass it. The audit rotates actor order to avoid
+starvation. Adaptive search reduces heading samples in clear space, while
+occupied destinations can hold without repeating full searches. Fleet
+combat integration and enforcement of a mode-level ship cap remain pending.
+
+Player mining approach and salvage navigation now use the shared inertial
+command runtime. Existing work destinations, scan/extraction state machines,
+traffic reviews and collision resolution remain in their current owners.
+No persisted fields are introduced. NPC and combat integration remain pending.
+
+Shared NPC field movement now calls InertialNavigationRuntime through
+moveFieldShip. Command clocks are transient per physical actor; the
+existing saved route target remains the order contract. Traffic escape
+and arrival-region ownership stay with the existing traffic layer.
+Combat integration and full checkpoint replay validation remain pending.
+
+Native duel movement now delegates powered flight to the common inertial
+command runtime. Fleet frames share a routine planning allowance; deliberate
+ramming excludes the intended opponent from avoidance, while other obstacles
+remain in the forecast. Weapon posture is a preferred heading and equipment
+context is supplied to the common integrator. Forecasts suppress tractor
+visual observers. Dynamic fleet creation rejects more than twenty ships.
+Combat behavior, replay determinism, and performance require validation.
+
+Combat tactical steering no longer follows the geometric asteroid route or
+applies the separate predicted hull evasion controller. Tactical cover,
+mines and boundary intentions remain inputs. The shared planner owns swept
+avoidance, supports continuous combat movement, preserves drone translation
+and suppresses tractor observers in all forecasts. Fleet reinforcement joins
+are capped at twenty active vessels. Regression workflow covers native combat
+and fleet contracts separately from the free-flight matrix.
+
+Offscreen mining and salvage field batches each share a transient six-search
+routine allowance per controller update. Immediate predicted contacts bypass
+that allowance. Background searches use a compact candidate set with full
+fallback on unsafe or stalled forecasts, and a longer routine refresh interval
+away from arrival. Physics steps, economic work clocks and mounted-scene
+commands are unchanged. Campaign performance and replay require verification.
+
+## Campaign field simulation LOD
+
+The existing field schedulers select visible, warm (committed player destination
+or current star-map location), or abstract. Only free NPC movement changes in
+abstract fields: the shared route lifecycle advances distance and writes the
+same pose and velocity, using the existing traffic clearance check. Full
+movement resumes from that pose without spawning a replacement actor. The
+worker, resource, depot, detection, combat and checkpoint authorities remain
+unchanged. Existing contact and work ticks are retained in this first package;
+full background combat also stays native. LOD is derived, not serialized.
+
+Abstract mining fields now consume each existing 250 ms background slot in one
+worker pass, and abstract salvage workers consume the existing 200 ms traffic
+slice in one pass instead of four. Warm and mounted worker limits remain
+unchanged. Salvage debris still advances in 50 ms physics steps. Work cycles,
+stock ownership and combat authority are unchanged; coarse timing and handoff
+parity are subject to campaign regression. The existing background planning
+budget is no longer consulted by free field traffic in this LOD branch.
+
+Remote permanent salvage fields now integrate slow debris once per existing
+200 ms slice using the same body solver and cached owner mapping. Fast bodies
+fall back to the existing 50 ms integration cadence. The full elapsed slice
+is published immediately, with no deferred drift debt at scene entry. Warm,
+visible and combat-owned bodies retain their existing integration policy.

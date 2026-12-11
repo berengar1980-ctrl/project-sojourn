@@ -4,7 +4,9 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
-const load = (file) => loadStandaloneTypeScriptModule(root, file);
+const policyPath = 'src/systems/navigation/field-simulation-lod.ts';
+const policy = loadStandaloneTypeScriptModule(root, policyPath);
+const load = (file) => loadStandaloneTypeScriptModule(root, file, { [policyPath]: policy });
 const { AsteroidFieldWorld } = load('src/systems/operations/asteroid-field-world.ts');
 const { AsteroidClaimRegistry } = load('src/systems/operations/asteroid-claim-registry.ts');
 const { createNpcLocalMiningService } = load('src/systems/npcs/npc-local-mining-service.ts');
@@ -68,7 +70,7 @@ for (let frame = 0; frame < 720; frame++) {
     entry.miners.tick(dt);
   });
 }
-assert.equal(backgroundSteps, 720 * 4, 'Distant fields use four bounded steps per quarter second');
+assert.equal(backgroundSteps, 720, 'Distant fields use one bounded step per quarter second');
 assert(extracted > 0, 'Miner must mine ore even when no player scene is mounted');
 const afterOre = field.instance.asteroids
   .flatMap((a) => a.deposits)

@@ -1,3 +1,4 @@
+import { fieldSimulationLod, withFieldSimulationLod } from '../navigation/field-simulation-lod';
 import { measurePerformance } from '../../core/performance-diagnostics';
 import { isCombatWreckVariant } from '../../core/combat-wreck-variant';
 import type { LocalAsteroid, LocalSpaceInstance, MiningChunk } from '../../core/local-space-types';
@@ -440,7 +441,8 @@ export class AsteroidFieldWorld {
   tick(
     deltaSeconds: number,
     activeLocationId: string | null,
-    onStep: (field: AsteroidFieldRuntime, seconds: number) => void
+    onStep: (field: AsteroidFieldRuntime, seconds: number) => void,
+    warmLocationId: string | null = null
   ): void {
     const dt = Math.min(0.25, Math.max(0, deltaSeconds));
     if (dt <= 0) return;
@@ -451,14 +453,19 @@ export class AsteroidFieldWorld {
     const end = start + dt;
     this.backgroundAccumulator = end >= 0.25 ? end - 0.25 : end;
     // Stable field order gives each field a fixed phase in the existing 250 ms cycle.
-    // Keep all four integration steps together; only their scheduling phase changes.
+    // Abstract fields advance the same quarter second in one worker pass.
+    // Warm fields retain the four established physical substeps.
     const advanceWindow = (from: number, to: number) => {
       let index = 0;
       for (const field of this.fields.values()) {
         const phase = (0.25 * ++index) / this.fields.size;
         if (field === active || phase <= from || phase > to) continue;
         measurePerformance('sim.field.background-field', () => {
-          for (let i = 0; i < 4; i++) onStep(field, 0.0625);
+          const lod = fieldSimulationLod(field.locationId, activeLocationId, warmLocationId);
+          withFieldSimulationLod(lod, () => {
+            const steps = lod === 'abstract' ? 1 : 4;
+            for (let i = 0; i < steps; i++) onStep(field, 0.25 / steps);
+          });
         });
       }
     };

@@ -105,10 +105,19 @@ assert.deepEqual(
   JSON.parse(JSON.stringify(restored.exportCareerState())),
   JSON.parse(JSON.stringify(saved))
 );
+assert(saved.runtime.attacker.navigationCheckpoint, 'active command clock is persisted');
+const invalidNavigation = JSON.parse(JSON.stringify(saved));
+invalidNavigation.runtime.attacker.navigationCheckpoint.elapsed = -1;
+assert.throws(
+  () => createStrategicCombatService(attacker, defender, 431, arena, invalidNavigation),
+  /combat runtime checkpoint/
+);
 const legacy = JSON.parse(JSON.stringify(saved));
 for (const side of ['attacker', 'defender']) {
   const actor = legacy.runtime[side];
   delete actor.velocity;
+  delete actor.navigationCheckpoint;
+  delete actor.navigationOrder;
   actor.speed = 27;
 }
 const migratedLegacy = createStrategicCombatService(attacker, defender, 431, arena, legacy);

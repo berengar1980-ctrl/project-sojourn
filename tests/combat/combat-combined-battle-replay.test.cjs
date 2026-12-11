@@ -136,32 +136,40 @@ function simulate(seed, createCombat = createStrategicCombatService) {
   }
   return { trace, digest: digest.digest('hex') };
 }
-// Strict legacy-flight snapshot baseline from c7eacd0 (CI 46866610800).
+// Strict legacy-projectile snapshot baseline after inertial navigation (CI 48750346892).
 // Historical f8f6569 hashes are retained in the architecture evidence log.
 const legacyReference = new Map([
-  [7, '69e413c638eaf40f7e50d766ec8f530acda867abbfe362890b549db9f601e6f0'],
-  [19, '829e28ba41d4c4e7667652334ba9f940435731871c6a12b1d72db5c1427cbc17'],
-  [1337, '0a5dee09cfe3930c48c1d399c079780c8bd8eae34c5d2b725f7f38f21bdac922'],
+  [7, '71943cc99d99815dc10a313feedc6a13a1fba316cf547be88e5f66431e512fda'],
+  [19, '2a56c081f107c53b14a0b5101d7af65d8e5b5a4845a15bea8c0458ab93a06fe7'],
+  [1337, '36f8a27a4f9b51fffe44d15cf3bad8c1a15c1685391a5a32b04d897882dc2fe6'],
 ]);
+const mismatches = [];
 for (const seed of [7, 19, 1337]) {
   const first = simulate(seed);
   const repeat = simulate(seed);
   assert.deepEqual(first, repeat, 'combined weapons/mines/obstacles reproduce for seed ' + seed);
   const legacy = simulate(seed, createLegacyFlightCombat);
-  compareHistoricalReplay(
+  assert.deepEqual(legacy, simulate(seed, createLegacyFlightCombat));
+  console.log(
+    'COMBINED REPLAY ' + JSON.stringify({ seed, legacy: legacy.digest, native: first.digest })
+  );
+  mismatches.push([
     'historical constant-speed 1vs1 replay for seed ' + seed,
     legacy.digest,
-    legacyReference.get(seed)
-  );
-  // The new flight law has its own exact reference verified by CI 47290088808.
+    legacyReference.get(seed),
+  ]);
+  // The new flight law has its own exact reference verified by CI 48750346892.
   if (seed === 7) {
-    compareHistoricalReplay(
+    mismatches.push([
       'accelerating missile 1vs1 replay for seed 7',
       first.digest,
-      'd6c656a0c82f6a61de2cd1124524dbf3dcb13794c208481cb20fb1e42e2518e7'
-    );
+      'cdb1440216061a674b1831c5522803baf29c900a0a2732558df7642509ab9df3',
+    ]);
     assert.notEqual(first.digest, legacy.digest, 'the new flight law is exercised');
   }
   assert(first.trace.length > 20, 'battle simulation advances beyond opening exchanges');
+}
+for (const [label, actual, expected] of mismatches) {
+  compareHistoricalReplay(label, actual, expected);
 }
 console.log('PASS multi-seed combined weapons, minefield and asteroid simulation');

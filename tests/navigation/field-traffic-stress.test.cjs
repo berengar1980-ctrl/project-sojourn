@@ -39,13 +39,13 @@ function crossing(legs, reverse = false) {
           position: { ...other.position },
           radius: 25,
           velocity: {
-            x: Math.cos(other.headingRadians) * other.speed,
-            y: Math.sin(other.headingRadians) * other.speed,
+            x: other.velocity?.x ?? 0,
+            y: other.velocity?.y ?? 0,
           },
           intent: priority.trafficIntent(other, other.npcId),
         }));
       const before = { ...ship.position };
-      ship.arrived = moveFieldShip(ship, ship.target, 100, 0.1, obstacles, 25, 'patrol');
+      ship.arrived = moveFieldShip(ship, ship.target, 100, 0.1, obstacles, 25);
       assert(Math.hypot(ship.position.x - before.x, ship.position.y - before.y) <= 10.001);
       assert(Number.isFinite(ship.position.x) && Number.isFinite(ship.position.y));
       assert(ship.position.x >= 0 && ship.position.x <= bounds.width);

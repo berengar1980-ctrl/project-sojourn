@@ -1,3 +1,9 @@
+import {
+  currentFieldSimulationLod,
+  fieldSimulationLod,
+  withFieldSimulationLod,
+} from '../systems/navigation/field-simulation-lod';
+import { warmFieldLocation } from './game-controller-field-simulation-lod';
 import { isLogisticsDepotId } from '../core/logistics-depot';
 import type { SalvageField } from '../core/salvage-types';
 import { measurePerformance } from '../core/performance-diagnostics';
@@ -18,6 +24,7 @@ import {
 } from '../systems/combat/field-combat-arena';
 import type { AsteroidFieldWorld } from '../systems/operations/asteroid-field-world';
 import {
+  advanceBackgroundSalvageDrift,
   advanceSalvageContainerDrift,
   invalidateSalvagePhysics,
   salvageFieldPhysicsBodies,
@@ -137,6 +144,7 @@ export function advanceCareerSalvageDrones(
       ? context.state.salvageScene?.getField().sourceLocationId
       : null;
   const fields = worlds(context);
+  const warmLocation = warmFieldLocation(context);
   const advanceWindow = (from: number, to: number) => {
     let index = 0;
     for (const [locationId, world] of fields) {
@@ -145,8 +153,11 @@ export function advanceCareerSalvageDrones(
       // One-off event maps retain their existing on-entry lifecycle.
       const location = narrowsSector.locations.find((entry) => entry.id === locationId);
       if (!location || (!location.activities.salvage && !isLogisticsDepotId(location.id))) continue;
+      const lod = fieldSimulationLod(locationId, activeLocation ?? null, warmLocation);
       measurePerformance('sim.salvage-world.field', () =>
-        advanceSalvageField(context, world, wreckWorld, locationId, 1)
+        withFieldSimulationLod(lod, () =>
+          advanceSalvageField(context, world, wreckWorld, locationId, 1)
+        )
       );
     }
   };
@@ -228,6 +239,30 @@ export function careerSalvagePirates(
   return created;
 }
 
+function advanceSalvageWorkerSlice(
+  context: ControllerRuntimeContext,
+  world: SalvagePatrolWorld,
+  locationId: string
+): void {
+  const abstract = currentFieldSimulationLod() === 'abstract';
+  const steps = abstract ? 1 : 4;
+  const seconds = 0.2 / steps;
+  for (let step = 0; step < steps; step++) {
+    measurePerformance('sim.salvage-world.workers', () =>
+      world.salvagers.tick(seconds, undefined, true)
+    );
+    const combatOwnsPhysics =
+      context.engagements.hasFieldCombat?.(locationId, world.field.seed) ??
+      Boolean(context.engagements.fieldCombat?.(locationId, world.field.seed));
+    if (!combatOwnsPhysics) {
+      measurePerformance('sim.salvage-world.drift', () => {
+        if (abstract) advanceBackgroundSalvageDrift(world.field, seconds);
+        else advanceSalvageContainerDrift(world.field, seconds);
+      });
+    }
+  }
+}
+
 function advanceSalvageField(
   context: ControllerRuntimeContext,
   world: SalvagePatrolWorld,
@@ -279,19 +314,7 @@ function advanceSalvageField(
       })
     );
     scanPendingWreckThefts(context, world.field, world.drone, 0.2);
-    // The local worker caps each integration step at 80 ms.
-    for (let step = 0; step < 4; step++) {
-      measurePerformance('sim.salvage-world.workers', () =>
-        world.salvagers.tick(0.05, undefined, true)
-      );
-      const combatOwnsPhysics =
-        context.engagements.hasFieldCombat?.(locationId, world.field.seed) ??
-        Boolean(context.engagements.fieldCombat?.(locationId, world.field.seed));
-      if (!combatOwnsPhysics)
-        measurePerformance('sim.salvage-world.drift', () =>
-          advanceSalvageContainerDrift(world.field, 0.05)
-        );
-    }
+    advanceSalvageWorkerSlice(context, world, locationId);
   }
   const currentCombat = context.engagements.fieldCombat?.(
     locationId,

@@ -481,6 +481,18 @@ export function flightStepContactsObstacle(
   const outward =
     (relativeStart.x - rock.position.x) * (relativeEnd.x - relativeStart.x) +
     (relativeStart.y - rock.position.y) * (relativeEnd.y - relativeStart.y);
-  if (initial < radiusSquared && outward >= 0) return false;
+  if (initial < radiusSquared) {
+    if (outward >= 0) return false;
+    // A drifting body may close faster than a stopped hull can accelerate.
+    // Permit an outward commanded step only while outside the actual solid.
+    const commandedOutward =
+      (relativeStart.x - rock.position.x) * (end.x - start.x) +
+      (relativeStart.y - rock.position.y) * (end.y - start.y);
+    if (
+      commandedOutward > 0 &&
+      pointToSegmentDistanceSquared(rock.position, relativeStart, relativeEnd) >= rock.radius ** 2
+    )
+      return false;
+  }
   return pointToSegmentDistanceSquared(rock.position, relativeStart, relativeEnd) < radiusSquared;
 }

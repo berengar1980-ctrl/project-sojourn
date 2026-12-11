@@ -6,6 +6,11 @@ const ORBIT_MIN_SPEED = 30;
 const RAM_IMPACT_RETRY_SECONDS = 8;
 const RAM_RETRY_COOLDOWN_SECONDS = 3;
 const RAM_RETRY_DISTANCE = 160;
+const RAM_RESTAGE_DISTANCE = 360;
+const RAM_SINGLE_ATTACK_RESTAGE_DISTANCE = 240;
+const RAM_MOVING_TARGET_RESTAGE_DISTANCE = 300;
+const RAM_CLOSE_RETRY_SECONDS = 2;
+const RAM_MOVING_TARGET_CLOSE_RETRY_SECONDS = 1.5;
 
 /**
  * Estimate a near-future interception window from target velocity and the
@@ -60,6 +65,12 @@ function shouldIntercept(enemy: MutableCombatant): boolean {
   );
 }
 
+function singleAttackRestageDistance(enemy: MutableCombatant): number {
+  return Math.hypot(enemy.velocity.x, enemy.velocity.y) >= ORBIT_MIN_SPEED
+    ? RAM_MOVING_TARGET_RESTAGE_DISTANCE
+    : RAM_SINGLE_ATTACK_RESTAGE_DISTANCE;
+}
+
 function advanceRamApproach(
   ship: MutableCombatant,
   enemy: MutableCombatant,
@@ -81,10 +92,22 @@ function advanceRamApproach(
     const closingSpeed =
       (ship.velocity.x - enemy.velocity.x) * towardX +
       (ship.velocity.y - enemy.velocity.y) * towardY;
-    advanceRamImpact(approach, range, closingSpeed, sideX, sideY, deltaSeconds);
+    advanceRamImpact(
+      approach,
+      range,
+      closingSpeed,
+      sideX,
+      sideY,
+      deltaSeconds,
+      !enemy.ramApproach && shouldIntercept(enemy)
+    );
   }
   advanceRetryCooldown(approach, deltaSeconds);
-  if (approach.retryCooldownSeconds === undefined && shouldIntercept(enemy)) {
+  if (
+    approach.retryCooldownSeconds === undefined &&
+    range >= RAM_RETRY_DISTANCE + 40 &&
+    shouldIntercept(enemy)
+  ) {
     // Latch interception mode so the maneuver cannot flip between
     // broadside staging and interception during each direction change.
     approach.intercept = true;
@@ -97,14 +120,15 @@ function advanceRamImpact(
   closingSpeed: number,
   sideX: number,
   sideY: number,
-  deltaSeconds: number
+  deltaSeconds: number,
+  movingTarget: boolean
 ): void {
   approach.impactElapsedSeconds = (approach.impactElapsedSeconds ?? 0) + deltaSeconds;
+  // Measure consecutive lack of closing progress, not the age of the charge.
   const stalledNearContact = range <= RAM_RETRY_DISTANCE && closingSpeed < 25;
-  if (
-    approach.impactElapsedSeconds < RAM_IMPACT_RETRY_SECONDS ||
-    (range <= RAM_RETRY_DISTANCE && !stalledNearContact)
-  ) {
+  approach.stalledSeconds = closingSpeed >= 25 ? 0 : (approach.stalledSeconds ?? 0) + deltaSeconds;
+  const closeRetry = movingTarget ? RAM_MOVING_TARGET_CLOSE_RETRY_SECONDS : RAM_CLOSE_RETRY_SECONDS;
+  if (approach.stalledSeconds < (stalledNearContact ? closeRetry : RAM_IMPACT_RETRY_SECONDS)) {
     return;
   }
   // A blocked or missed charge must release its direct-intercept lock and
@@ -114,6 +138,7 @@ function advanceRamImpact(
   approach.flankDirection = { x: sideX, y: sideY };
   approach.intercept = false;
   approach.impactElapsedSeconds = 0;
+  approach.stalledSeconds = 0;
   approach.retryCooldownSeconds = RAM_RETRY_COOLDOWN_SECONDS;
 }
 
@@ -124,6 +149,40 @@ function advanceRetryCooldown(
   if (approach.retryCooldownSeconds === undefined) return;
   approach.retryCooldownSeconds = Math.max(0, approach.retryCooldownSeconds - deltaSeconds);
   if (approach.retryCooldownSeconds === 0) delete approach.retryCooldownSeconds;
+}
+
+function shouldRestageRam(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  range: number,
+  bilateral: boolean
+): boolean {
+  const approach = ship.ramApproach!;
+  if (approach.phase !== 'flank' || range >= RAM_RETRY_DISTANCE + 40) return false;
+  if (bilateral || approach.retryCooldownSeconds !== undefined) return true;
+  // Against a reinforced bow, do not retreat just because the other ship
+  // is moving: it may be preparing its own charge. Use the actual flank
+  // alignment until either ship explicitly enters a restaging cycle.
+  if ((enemy.setup.armor?.front ?? 0) >= 0.075) return false;
+  // Against an evasive target, preserve room to turn and accelerate.
+  return Math.hypot(ship.velocity.x - enemy.velocity.x, ship.velocity.y - enemy.velocity.y) >= 10;
+}
+
+function ramRestageTarget(
+  ship: MutableCombatant,
+  relativeX: number,
+  relativeY: number,
+  range: number,
+  distance: number
+): CombatPoint {
+  const direction =
+    range > 1
+      ? { x: relativeX / range, y: relativeY / range }
+      : { x: -Math.cos(ship.headingRadians), y: -Math.sin(ship.headingRadians) };
+  return {
+    x: ship.position.x + direction.x * distance,
+    y: ship.position.y + direction.y * distance,
+  };
 }
 
 /**
@@ -145,15 +204,21 @@ export function ramFlankTarget(
   advanceRamApproach(ship, enemy, range, sideX, sideY, deltaSeconds);
   const approach = ship.ramApproach!;
 
+  const bilateral = enemy.ramApproach !== undefined;
+  const restageDistance = bilateral ? RAM_RESTAGE_DISTANCE : singleAttackRestageDistance(enemy);
   const predicted = ramPredictedPosition(enemy, ramInterceptSeconds(ship, enemy));
   if (approach.intercept) {
     if (range < 470 && approach.phase !== 'impact') {
       approach.phase = 'impact';
       approach.impactElapsedSeconds = 0;
+      approach.stalledSeconds = 0;
     }
     return predicted;
   }
 
+  if (shouldRestageRam(ship, enemy, range, bilateral)) {
+    return ramRestageTarget(ship, relativeX, relativeY, range, restageDistance);
+  }
   const side = approach.side;
   const lateral = approach.flankDirection ?? { x: sideX, y: sideY };
   const forwardX = lateral.y;
@@ -169,6 +234,7 @@ export function ramFlankTarget(
   ) {
     approach.phase = 'impact';
     approach.impactElapsedSeconds = 0;
+    approach.stalledSeconds = 0;
   }
   if (approach.phase === 'impact') return predicted;
   return {
