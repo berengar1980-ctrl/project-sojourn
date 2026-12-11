@@ -79,6 +79,7 @@ export function advanceFlightManeuver(
     ship.longitudinalThrust = 0;
     ship.lateralThrust = 0;
     delete ship.cruiseThrust;
+    delete ship.lateralCruiseThrust;
     delete ship.rcsOnly;
     advanceShipDrift(ship, seconds, bounds);
     return;
@@ -88,6 +89,16 @@ export function advanceFlightManeuver(
     return;
   }
   advancePoweredManeuver(ship, maneuver, performance, seconds, bounds);
+  if (maneuver.kind !== 'drive' && seconds > 0) {
+    const side =
+      -Math.sin(ship.headingRadians) * maneuver.direction.x +
+      Math.cos(ship.headingRadians) * maneuver.direction.y;
+    if (
+      Math.abs(side) >= 0.35 && maneuver.speed >= 2 &&
+      (!performance.authority || (performance.authority.engineAvailable && performance.authority.powerAvailable)) &&
+      (Math.abs(ship.lateralThrust) <= 0.02 || Math.sign(ship.lateralThrust) === Math.sign(side))
+    ) ship.lateralCruiseThrust = Math.sign(side) * 0.18;
+  }
 }
 
 function advancePoweredManeuver(
