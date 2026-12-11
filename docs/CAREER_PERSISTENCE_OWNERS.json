@@ -357,6 +357,10 @@
       "mode": "derived",
       "reason": "Derives flight performance from existing NPC and drone definitions; owns no mutable runtime or checkpoint state."
     },
+    "src/systems/npcs/npc-local-raid-target.ts": {
+      "mode": "derived",
+      "reason": "Read-only local raid target selection over existing physical traffic and NPC threat state."
+    },
     "src/systems/npcs/npc-local-pirate-geometry.ts": {
       "mode": "derived",
       "reason": "Computes local collision and spawn separation using existing traffic poses; owns no independent saved state."
