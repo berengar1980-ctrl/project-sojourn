@@ -181,8 +181,7 @@ export function performCombatThrust(
     x: Math.max(bounds.left, Math.min(bounds.right, combatant.position.x + direction.x * 700)),
     y: Math.max(bounds.top, Math.min(bounds.bottom, combatant.position.y + direction.y * 700)),
   };
-  const order =
-    combatant.tactic + ':' + deliberateRam + ':' + (combatant.ramApproach?.phase ?? '');
+  const order = [combatant.tactic, deliberateRam, combatant.ramApproach?.phase ?? ''].join(':');
   const previousOrder = combatant.navigationOrder;
   const changed = previousOrder !== undefined && previousOrder !== order;
   combatant.navigationOrder = order;
