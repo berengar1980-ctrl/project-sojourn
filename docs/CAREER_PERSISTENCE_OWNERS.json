@@ -325,6 +325,10 @@
       "mode": "transient",
       "reason": "Per simulation tick routine planning allowance; no persisted state or checkpoint authority."
     },
+    "src/systems/npcs/npc-raid-risk.ts": {
+      "mode": "derived",
+      "reason": "Read-only raid opportunity based on existing NPC cargo, combat condition and available security; no saved state."
+    },
     "src/systems/npcs/npc-local-depot-worker.ts": {
       "mode": "derived",
       "reason": "Depot visit policy uses the existing local worker checkpoint, NPC autonomy and depot transaction authority; no separate state."

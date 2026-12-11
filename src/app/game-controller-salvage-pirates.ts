@@ -6,7 +6,7 @@ import { getShipDefinition } from '../systems/ships';
 import { fieldTrafficProvider } from '../systems/navigation/field-traffic-obstacles';
 import { syncSalvagePhysicsContacts } from '../systems/salvage/salvage-container-motion';
 import { securityPirateApproach } from '../systems/operations/asteroid-security-drone';
-import { fieldInterceptRange, localArmedTraffic } from '../systems/npcs/npc-combat-ai';
+import { fieldInterceptRange, localArmedTraffic, pirateIsAggressor } from '../systems/npcs/npc-combat-ai';
 import type { SectorNpcState } from '../core/npc-types';
 import type { SalvageField } from '../core/salvage-types';
 import type { WorldPoint } from '../core/world-types';
@@ -93,6 +93,7 @@ function closestVisiblePirate(
         const npc = options.sectorNpcs.find((entry) => entry.id === pirate.npcId);
         return Boolean(
           npc &&
+          pirateIsAggressor(npc) &&
           !npc.combatMovement &&
           (npc.combatRecoverySeconds ?? 0) <= 0 &&
           salvageDroneCanSee(options.drone, options.field, pirate.position)

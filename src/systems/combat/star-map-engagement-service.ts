@@ -1,3 +1,4 @@
+import { raidOpportunity } from '../npcs/npc-raid-risk';
 import { startFreightAmbush } from './freight-ambush';
 import {
   npcChaseReady,
@@ -164,7 +165,10 @@ function npcAttackTarget(
         )
           return false;
         if (!npcMayTargetNpc(attacker, candidate)) return false;
-        if (!attacker.pirate || rivalPirateGroups(attacker, candidate)) return true;
+        if (!attacker.pirate) return true;
+        if (raidOpportunity(attacker, candidate, runtime.options.sectorNpcs.npcs) <= 0)
+          return false;
+        if (rivalPirateGroups(attacker, candidate)) return true;
         // Career geography and cargo rights remain additional world restrictions.
         return canRaidCivilianCargo(
           world,

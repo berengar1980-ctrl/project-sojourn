@@ -1,3 +1,4 @@
+import { raidOpportunity } from './npc-raid-risk';
 import { pirateGroupMark } from '../../core/pirate-ports';
 import {
   separateCoincidentSpawn,
@@ -24,6 +25,7 @@ import {
   fieldInterceptRange,
   npcMayTargetNpc,
   protectedFromPirate,
+  pirateIsAggressor,
   rivalPirateGroups,
 } from './npc-combat-ai';
 import { edgePoint, hashId } from './npc-mining-targets';
@@ -312,7 +314,10 @@ export class LocalPirateTraffic {
     let nearest: { id: string; position: WorldPoint } | undefined;
     let bestDistance = Infinity;
     const consider = (id: string, position: WorldPoint): void => {
-      const distance = Math.hypot(position.x - pirate.position.x, position.y - pirate.position.y);
+      const victim = byId.get(id);
+      const opportunity = victim ? raidOpportunity(npc, victim, npcs) : 1;
+      if (opportunity <= 0) return;
+      const distance = Math.hypot(position.x - pirate.position.x, position.y - pirate.position.y) / opportunity;
       if (!nearest || distance < bestDistance) {
         nearest = { id, position };
         bestDistance = distance;
@@ -382,6 +387,7 @@ export class LocalPirateTraffic {
       npcs.filter(
         (npc) =>
           npc.pirate &&
+          (!drone || pirateIsAggressor(npc)) &&
           npc.hullHp > 0 &&
           (npc.combatRecoverySeconds ?? 0) <= 0 &&
           (!npc.combatMovement || (drone && npc.combatMovement.mode === 'engaged'))
