@@ -327,7 +327,10 @@ function appendDefensiveOptions(
       options.push({ label: 'extend', baseline: 0.9, intent: extendIntent(away, side) });
     }
   }
-  const cover = asteroidCoverHeading(ship, enemy, arena, true);
+  const vulnerable = ship.hullHp < ship.hullMaxHp * 0.65;
+  const depletedShield = ship.shieldMaxHp > 0 && ship.shieldHp <= ship.shieldMaxHp * 0.4;
+  const seekCover = vulnerable || depletedShield || ship.strategy.focus === 'turret';
+  const cover = seekCover ? asteroidCoverHeading(ship, enemy, arena, true) : null;
   if (cover) {
     options.push({
       label: 'cover',
@@ -359,6 +362,19 @@ function selectRegularManeuver(
   if (passReady && ship.strategy?.focus === 'forward' && !cooling && !defensive) {
     delete ship.regularManeuver;
     return beginAttackPass(ship, enemy, arena, geometry.range, geometry.side);
+  }
+  // In clutter a healthy fixed-gun ship must finish acquiring its firing lane
+  // before choosing another lateral tactic. The shared planner still owns the
+  // detour, while low health and genuine cooldown danger retain evasive choices.
+  if (
+    arena.obstacles?.length &&
+    ship.strategy?.focus === 'forward' &&
+    !cooling &&
+    !defensive &&
+    ship.hullHp >= ship.hullMaxHp * 0.65
+  ) {
+    ship.regularManeuver = { label: 'approach', remaining: 0 };
+    return options[0]!.intent;
   }
   const remaining = Math.max(0, (previous?.remaining ?? 0) - dt);
   const retained =
