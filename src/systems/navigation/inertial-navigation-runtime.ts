@@ -132,16 +132,25 @@ export class InertialNavigationRuntime {
       seconds,
       input.bounds
     );
-    const last =
-      plan.maneuver.kind === 'sequence'
-        ? this.elapsed + seconds > plan.maneuver.switchSeconds
-          ? plan.maneuver.second
-          : plan.maneuver.first
-        : plan.maneuver;
-    if (last.kind === 'coast') this.presentTravelCoast(input);
+    this.presentExecutedManeuver(input, plan, seconds);
     this.elapsed += seconds;
     const index = Math.min(plan.trajectory.length, Math.ceil(this.elapsed / 0.05));
     return [{ ...ship.position }, ...plan.trajectory.slice(index + 1)];
+  }
+
+  private presentExecutedManeuver(
+    input: ManeuverPlanningInput,
+    plan: ManeuverPlan,
+    seconds: number
+  ): void {
+    const maneuver = plan.maneuver;
+    const last =
+      maneuver.kind === 'sequence'
+        ? this.elapsed + seconds > maneuver.switchSeconds
+          ? maneuver.second
+          : maneuver.first
+        : maneuver;
+    if (last.kind === 'coast') this.presentTravelCoast(input);
   }
 
   /** Keep travel effects visible during an aligned coast without applying force. */
