@@ -1,5 +1,18 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-11): Dynamische Detailkarten-Beleuchtung (PR #474)
+
+**keine Statusänderung** der 241 Voidbound-Feature-IDs. Die optionale
+Beleuchtung nutzt gemeinsame Detailkarten- und Kampf-Renderpfade für
+Scheinwerfer, RCS- und Triebwerksreflexe. Scheinwerfer-Hardpoints sind
+statische Asset-Daten. Weiche Lichtkanten und lokale Asteroidenreflexe
+sind reine Darstellung. Die klassische Darstellung bleibt der Standard;
+bei deaktiviertem Feature entfallen die zusätzlichen Lichtberechnungen.
+Navigation, Flugphysik, Sensoren, Waffen, Ressourcen, Wirtschaft und
+Career-Save-Schema bleiben unverändert. Regressionen prüfen Hardpoints,
+Lichtabfall, Nachleuchten, klassische Darstellung und Szenenparität.
+Die visuelle Abnahme im Spiel bleibt offen.
+
 ## Review-Log (2026-12-11): Schiffsgeometrie (PR #470)
 
 **keine Statusänderung** der 241 Voidbound-Feature-IDs. Spieler, NPCs,

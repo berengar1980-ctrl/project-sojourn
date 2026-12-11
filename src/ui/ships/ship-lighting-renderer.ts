@@ -61,9 +61,10 @@ export class ShipLightingRenderer {
     context.globalAlpha = 0.97;
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    const bodyFilter = detailLightingActive(context) ? context.filter : 'none';
+    const bodyFilter = context.filter;
     this.drawHullDepth(context, options, raster);
-    context.filter = bodyFilter || 'none';
+    context.filter = 'none';
+    if (detailLightingActive(context)) context.filter = bodyFilter || 'none';
     context.drawImage(raster, options.offsetX, options.offsetY, options.width, options.height);
     if (options.reflections?.length) {
       this.reflections ??= new HullReflectionRenderer();
