@@ -30,32 +30,43 @@ function activeShield(ship: ContactShip): boolean {
   return ship.shieldActive ?? (ship.shieldHp ?? 0) > 0;
 }
 
-function contactEnvelope(ship: ContactShip, tacticalHull: boolean): OrientedContactEnvelope {
-  const shieldActive = !tacticalHull && activeShield(ship);
-  const definition =
-    !tacticalHull && ship.setup?.shipId ? getShipDefinition(ship.setup.shipId) : undefined;
-  const nominal = /([0-9]+(?:\.[0-9]+)?)m\b/i.exec(ship.setup?.shipId ?? '');
+function contactLength(ship: ContactShip, definition: ReturnType<typeof getShipDefinition>): number {
   const configuredLength = ship.setup?.nominalLengthMeters ?? definition?.nominalLengthMeters;
-  const length =
-    configuredLength !== undefined && Number.isFinite(configuredLength) && configuredLength > 0
-      ? configuredLength
-      : nominal
-        ? Number(nominal[1])
-        : 60;
+  if (configuredLength !== undefined && Number.isFinite(configuredLength) && configuredLength > 0) {
+    return configuredLength;
+  }
+  const nominal = /([0-9]+(?:\.[0-9]+)?)m\b/i.exec(ship.setup?.shipId ?? '');
+  return nominal ? Number(nominal[1]) : 60;
+}
+
+function contactGeometry(
+  ship: ContactShip,
+  length: number,
+  registered: ReturnType<typeof getShipDefinition>,
+  tacticalHull: boolean
+): ShieldWorldGeometry {
+  const registeredGeometry = registered ? shipShieldGeometry(registered) : undefined;
   const shield: ShieldWorldGeometry = ship.hullShieldGeometry ??
     ship.setup?.shieldGeometry ??
-    (definition ? shipShieldGeometry(definition) : undefined) ?? {
+    (tacticalHull ? undefined : registeredGeometry) ?? {
       centerOffset: { x: 0, y: 0 },
       radiusX: length * 0.5,
       radiusY: length * 0.34,
     };
-  const registered = ship.setup?.shipId ? getShipDefinition(ship.setup.shipId) : undefined;
-  const hull = shield.hull ?? (registered ? shipShieldGeometry(registered).hull : undefined);
+  const hull = shield.hull ?? registeredGeometry?.hull;
+  return hull ? { ...shield, hull } : shield;
+}
+
+function contactEnvelope(ship: ContactShip, tacticalHull: boolean): OrientedContactEnvelope {
+  const shieldActive = !tacticalHull && activeShield(ship);
+  const registered = ship.setup?.shipId ? getShipDefinition(ship.setup.shipId) : null;
+  const length = contactLength(ship, tacticalHull ? null : registered);
+  const geometry = contactGeometry(ship, length, registered, tacticalHull);
   return shipContactEnvelope(
     ship.position,
     ship.headingRadians ?? 0,
     length,
-    hull ? { ...shield, hull } : shield,
+    geometry,
     shieldActive
   );
 }
