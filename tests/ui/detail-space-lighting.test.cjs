@@ -63,3 +63,12 @@ assert.equal(calibrated[0].range, 300);
 assert(api.detailLightContribution(calibrated[0], { x: 30, y: 50 }) > 0.5);
 assert.equal(api.detailLightContribution(calibrated[0], { x: 30, y: 300 }), 0);
 assert.deepEqual(api.shipDetailLights(hull, 'miner', { headlights: [] }), []);
+
+const { beamLightFalloff } = loadStandaloneTypeScriptModule(root, 'src/ui/space/soft-light-beam.ts');
+const profile = { halfAngle: 0.5, softness: 0.85 };
+assert(beamLightFalloff(0.2, 0, profile) > beamLightFalloff(0.6, 0, profile));
+assert(beamLightFalloff(0.3, 0.1, profile) > beamLightFalloff(0.3, 0.4, profile));
+assert(beamLightFalloff(0.3, 0.49, profile) < 0.01);
+assert(beamLightFalloff(0.99, 0, profile) < 0.01);
+assert.equal(beamLightFalloff(1, 0, profile), 0);
+assert.equal(beamLightFalloff(0.3, 0.5, profile), 0);
