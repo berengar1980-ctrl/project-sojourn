@@ -62,7 +62,11 @@ for (let tick = 0; tick < 30; tick += 1) {
   closingShip.position.x += 8;
   chooseCombatFlightIntent(closingShip, closingTarget, 500, arena, 0.08, true);
 }
-assert.equal(closingShip.ramApproach.phase, 'impact', 'closing charge cannot expire before contact');
+assert.equal(
+  closingShip.ramApproach.phase,
+  'impact',
+  'closing charge cannot expire before contact'
+);
 assert.equal(closingShip.ramApproach.stalledSeconds, 0);
 
 const orbiter = actor(700);

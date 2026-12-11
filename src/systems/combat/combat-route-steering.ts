@@ -124,6 +124,16 @@ function applyMineAvoidance(direction: CombatPoint, avoidance: CombatPoint | nul
   return normalize(direction.x + avoidance.x * 2, direction.y + avoidance.y * 2);
 }
 
+function ramDestinationAllowed(
+  combatant: MutableCombatant,
+  deliberateRam: boolean,
+  boundary: boolean
+): boolean {
+  // A restaging order near the edge must respect inward steering; a committed
+  // impact retains its intended target and swept obstacle checks.
+  return deliberateRam && (!boundary || combatant.ramApproach?.phase === 'impact');
+}
+
 export function steerCombatRoute(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -185,6 +195,9 @@ export function steerCombatRoute(
     detour: false,
   });
   const destination =
-    deliberateRam || (!mineAvoidance && !cover && !boundary) ? posture.destination : undefined;
+    ramDestinationAllowed(combatant, deliberateRam, Boolean(boundary)) ||
+    (!mineAvoidance && !cover && !boundary)
+      ? posture.destination
+      : undefined;
   return { direction, targetSpeedFactor, ...safety, ...(destination ? { destination } : {}) };
 }

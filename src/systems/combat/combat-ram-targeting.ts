@@ -128,9 +128,7 @@ function advanceRamImpact(
   const stalledNearContact = range <= RAM_RETRY_DISTANCE && closingSpeed < 25;
   approach.stalledSeconds = closingSpeed >= 25 ? 0 : (approach.stalledSeconds ?? 0) + deltaSeconds;
   const closeRetry = movingTarget ? RAM_MOVING_TARGET_CLOSE_RETRY_SECONDS : RAM_CLOSE_RETRY_SECONDS;
-  if (
-    approach.stalledSeconds < (stalledNearContact ? closeRetry : RAM_IMPACT_RETRY_SECONDS)
-  ) {
+  if (approach.stalledSeconds < (stalledNearContact ? closeRetry : RAM_IMPACT_RETRY_SECONDS)) {
     return;
   }
   // A blocked or missed charge must release its direct-intercept lock and

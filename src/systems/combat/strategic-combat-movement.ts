@@ -179,6 +179,20 @@ function combatNavigationGoal(
   return { target, obstacles, bounds };
 }
 
+function combatNavigationPolicy(
+  combatant: MutableCombatant,
+  enemy: MutableCombatant,
+  deliberateRam: boolean
+) {
+  const committedImpact = deliberateRam && combatant.ramApproach?.phase === 'impact';
+  return {
+    ...(committedImpact ? { committedImpact: true } : {}),
+    ...(combatant.tactic === 'flee' || (deliberateRam && (enemy.ramApproach || committedImpact))
+      ? { preferForwardTravel: true }
+      : {}),
+  };
+}
+
 export function performCombatThrust(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -202,7 +216,7 @@ export function performCombatThrust(
     intendedDestination
   );
   const shield = combatant.setup.shieldGeometry;
-  const committedImpact = deliberateRam && combatant.ramApproach?.phase === 'impact';
+  const navigationPolicy = combatNavigationPolicy(combatant, enemy, deliberateRam);
   const tractorLocked = updateTractorLock(combatant, enemy, arena);
   const order = [combatant.tactic, deliberateRam, combatant.ramApproach?.phase ?? ''].join(':');
   const previousOrder = combatant.navigationOrder;
@@ -221,11 +235,7 @@ export function performCombatThrust(
       adaptiveSearch: true,
       speedFactor: targetSpeedFactor,
       continuousFlight: targetSpeedFactor > 0 && combatant.tactic !== 'flee',
-      ...(committedImpact ? { committedImpact: true } : {}),
-      ...(combatant.tactic === 'flee' ||
-      (deliberateRam && (enemy.ramApproach || committedImpact))
-        ? { preferForwardTravel: true }
-        : {}),
+      ...navigationPolicy,
       ...(strafeDirection
         ? { preferredHeading: Math.atan2(headingDirection.y, headingDirection.x) }
         : {}),

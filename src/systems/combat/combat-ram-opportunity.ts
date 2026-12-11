@@ -1,6 +1,10 @@
 import type { MutableCombatant } from './strategic-combat-types';
 import { estimateRamExchange } from './combat-ram-risk';
 
+function committedCharge(attacker: MutableCombatant, defender: MutableCombatant): boolean {
+  return attacker.ramApproach?.phase === 'impact' && defender.hullHp > 0;
+}
+
 /** Deliberate ram doctrine: reinforced bows justify higher but still bounded risk. */
 export function usefulRamAttempt(attacker: MutableCombatant, defender: MutableCombatant): boolean {
   // Campaign players use the same autonomous steering but intentionally omit
@@ -13,7 +17,7 @@ export function usefulRamAttempt(attacker: MutableCombatant, defender: MutableCo
   if (attacker.hullHp < attacker.hullMaxHp * (0.65 - 0.1 * confidence)) return false;
   // A committed charge is not a new risk decision on every physics tick.
   // Damage, explicit retreat and unavailable propulsion still override it.
-  if (attacker.ramApproach?.phase === 'impact' && defender.hullHp > 0) return true;
+  if (committedCharge(attacker, defender)) return true;
   if (attacker.shieldMaxHp <= 0) return false;
   // Armored bows can deliberately ram while shields are empty; compare the
   // expected collision cost instead of demanding a fixed shield reserve.
