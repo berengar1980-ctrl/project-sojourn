@@ -221,5 +221,49 @@
       "width": 8,
       "layer": "below"
     }
+  ],
+  "headlights": [
+    {
+      "id": "headlight-port",
+      "x": 298,
+      "y": 91,
+      "width": 3,
+      "layer": "above",
+      "angleDegrees": -15,
+      "arcDegrees": 60,
+      "range": 3.5,
+      "intensity": 0.9,
+      "color": "#c3e1ff",
+      "softness": 0.85,
+      "spill": 0.72
+    },
+    {
+      "id": "headlight-center",
+      "x": 291,
+      "y": 113,
+      "width": 3,
+      "layer": "above",
+      "angleDegrees": 0,
+      "arcDegrees": 60,
+      "range": 3.5,
+      "intensity": 0.9,
+      "color": "#c3e1ff",
+      "softness": 0.85,
+      "spill": 0.72
+    },
+    {
+      "id": "headlight-starboard",
+      "x": 298,
+      "y": 135,
+      "width": 3,
+      "layer": "above",
+      "angleDegrees": 15,
+      "arcDegrees": 60,
+      "range": 3.5,
+      "intensity": 0.9,
+      "color": "#c3e1ff",
+      "softness": 0.85,
+      "spill": 0.72
+    }
   ]
 }
