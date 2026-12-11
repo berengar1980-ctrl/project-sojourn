@@ -3200,3 +3200,14 @@ Pirate hunt destinations now account for remaining live trade legs and viable ca
 prey using shared combat threat estimates. Sector attacks rank opportunity against
 intercept distance. Existing travel, regional restrictions, fuel and fleet combat
 remain authoritative; no new waypoint or encounter subsystem is introduced.
+
+## Review-Log (2026-12-11): Cinematic camera 2.0 (PR #473)
+
+Keine Statusänderung der historischen Feature-IDs. The existing native combat
+cinematic director now supports fleet framing, predictive and size-aware ship
+tracking, detail and environment shots, missile-target framing, critical hull
+events, distant cuts, optional impact shake and four camera profiles. The
+optional replay uses a bounded reusable frame pool. All changes remain in the
+shared combat presentation; combat rules, navigation, economy and persistence
+are unchanged. Camera regression tests passed in CI 48856883788. Visual
+acceptance and the quality gate on the synchronized branch remain pending.
