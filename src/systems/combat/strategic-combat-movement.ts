@@ -181,7 +181,8 @@ export function performCombatThrust(
     x: Math.max(bounds.left, Math.min(bounds.right, combatant.position.x + direction.x * 700)),
     y: Math.max(bounds.top, Math.min(bounds.bottom, combatant.position.y + direction.y * 700)),
   };
-  const order = combatant.tactic + ':' + deliberateRam;
+  const order =
+    combatant.tactic + ':' + deliberateRam + ':' + (combatant.ramApproach?.phase ?? '');
   const previousOrder = combatant.navigationOrder;
   const changed = previousOrder !== undefined && previousOrder !== order;
   combatant.navigationOrder = order;
@@ -198,7 +199,7 @@ export function performCombatThrust(
       adaptiveSearch: true,
       speedFactor: targetSpeedFactor,
       continuousFlight: targetSpeedFactor > 0 && combatant.tactic !== 'flee',
-      ...(combatant.tactic === 'flee' ? { preferForwardTravel: true } : {}),
+      ...(combatant.tactic === 'flee' || deliberateRam ? { preferForwardTravel: true } : {}),
       ...(strafeDirection
         ? { preferredHeading: Math.atan2(headingDirection.y, headingDirection.x) }
         : {}),
