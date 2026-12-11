@@ -53,10 +53,46 @@ function relativePathDistance(
 }
 
 function shipRadius(ship: MutableCombatant): number {
-  return Math.max(
-    ship.setup.shieldGeometry?.radiusX ?? 30,
-    ship.setup.shieldGeometry?.radiusY ?? 20
-  );
+  return Math.max(ship.setup.shieldGeometry?.radiusX ?? 30, ship.setup.shieldGeometry?.radiusY ?? 20);
+}
+
+/** Only bend the forecast for a target actually moving along its rotating bow. */
+function predictedThrowTarget(target: MutableCombatant, seconds: number): ThrowPoint {
+  const { x, y } = target.velocity;
+  const speed = Math.hypot(x, y);
+  const turn = Math.max(-0.8, Math.min(0.8, target.turnRateRadiansPerSecond ?? 0));
+  const alignment = Math.cos(Math.atan2(y, x) - (target.headingRadians ?? 0));
+  if (speed < 30 || Math.abs(turn) < 0.15 || alignment < 0.85) {
+    return { x: target.position.x + x * seconds, y: target.position.y + y * seconds };
+  }
+  const time = Math.min(seconds, 1.5);
+  const angle = turn * time;
+  const vx = x * Math.cos(angle) - y * Math.sin(angle);
+  const vy = x * Math.sin(angle) + y * Math.cos(angle);
+  return {
+    x:
+      target.position.x +
+      (x * Math.sin(angle) + y * (Math.cos(angle) - 1)) / turn +
+      vx * (seconds - time),
+    y:
+      target.position.y +
+      (x * (1 - Math.cos(angle)) + y * Math.sin(angle)) / turn +
+      vy * (seconds - time),
+  };
+}
+
+function throwIntercept(position: ThrowPoint, target: MutableCombatant): ThrowPoint | null {
+  const linear = ballisticInterceptPoint(position, target.position, target.velocity, THROW_SPEED);
+  let seconds = distance(position, linear) / THROW_SPEED;
+  for (let iteration = 0; iteration < 8; iteration += 1) {
+    const point = predictedThrowTarget(target, seconds);
+    const next = distance(position, point) / THROW_SPEED;
+    if (Math.abs(next - seconds) < 0.003) return point;
+    seconds = next;
+    if (seconds > 8) return null;
+  }
+  const point = predictedThrowTarget(target, seconds);
+  return Math.abs(distance(position, point) / THROW_SPEED - seconds) < 0.02 ? point : null;
 }
 
 function safeThrowAim(
@@ -67,14 +103,10 @@ function safeThrowAim(
   radius: number,
   excludedId: string
 ): ThrowPoint | null {
-  const point = ballisticInterceptPoint(position, target.position, target.velocity, THROW_SPEED);
+  const point = throwIntercept(position, target);
+  if (!point) return null;
   const seconds = distance(position, point) / THROW_SPEED;
   if (seconds <= 0 || seconds > 8) return null;
-  const futureTarget = {
-    x: target.position.x + target.velocity.x * seconds,
-    y: target.position.y + target.velocity.y * seconds,
-  };
-  if (distance(point, futureTarget) > 1) return null;
   if (
     relativePathDistance(position, point, ship.position, ship.velocity, seconds) <
     shipRadius(ship) + radius + THROW_CLEARANCE

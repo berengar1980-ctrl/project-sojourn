@@ -180,3 +180,28 @@ stuck.flightPass = {
 };
 assert.equal(order(stuck, stuckEnemy).kind, 'extend', 'close stalled flyby yields to separation');
 assert.equal(stuck.flightPass, undefined);
+
+// A loaded enemy should not be given a fresh close pass while all own guns cool.
+const cooling = ship(1000);
+const armedTarget = ship(1800);
+const gun = {
+  weapon: {
+    mount: 'forward',
+    rangeMeters: 1200,
+    arcDegrees: 120,
+    cooldownSeconds: 8,
+    shieldDamage: 50,
+    hullDamage: 50,
+  },
+};
+for (const pilot of [cooling, armedTarget]) {
+  pilot.setup.weapons = [gun];
+  pilot.hullHp = 100;
+  pilot.shieldHp = 100;
+  pilot.cooldowns = [0];
+  pilot.setup.cycleTimeMultiplier = 1;
+}
+cooling.cooldowns[0] = 6;
+armedTarget.headingRadians = Math.PI;
+assert.equal(order(cooling, armedTarget).kind, 'extend', 'cooling ship avoids a loaded hostile gun');
+console.log('PASS tactical utility and cooldown-based spacing');

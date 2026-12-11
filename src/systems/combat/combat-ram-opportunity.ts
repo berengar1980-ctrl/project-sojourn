@@ -21,10 +21,7 @@ function armedRamWorthwhile(
     return false;
   // Compare a projected impact with the strongest available directional salvo
   // plus turret support over the time required to close and line up.
-  const horizon = Math.min(
-    8,
-    Math.max(3, range / Math.max(65, attacker.setup.combatSpeed ?? 120))
-  );
+  const horizon = Math.min(8, Math.max(3, range / Math.max(65, attacker.setup.combatSpeed ?? 120)));
   const weaponDamage =
     Math.max(
       projectedPostureDamage(attacker, defender, { focus: 'forward' }, horizon),

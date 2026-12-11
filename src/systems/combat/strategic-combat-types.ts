@@ -367,6 +367,10 @@ export interface MutableCombatant extends ManeuveringShipState, CombatRamState {
   strategy: CombatStrategyPlan | null;
   nextStrategyReviewAt: number;
   nextWeaponReviewAt?: number;
+  regularManeuver?: {
+    label: 'approach' | 'orbit' | 'pass' | 'extend';
+    remaining: number;
+  };
   lastPlanPhaseChangeAt?: number;
   combatTacticLocked?: boolean;
   nextCommitmentReviewAt?: number;
