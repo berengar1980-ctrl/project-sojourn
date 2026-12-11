@@ -13,7 +13,15 @@ import { distance, MINE_DROP_COOLDOWN, normalize } from './strategic-combat-geom
 
 import { runtimeEnemy, runtimeCombatant, recordRuntimeImpact } from './strategic-combat-runtime';
 
-import { applyDamage, combatShieldCenter, projectileHullEntry, segmentShieldHit } from './strategic-combat-damage';
+import {
+  applyDamage,
+  combatShieldCenter,
+  combatShieldGeometry,
+  combatShieldHeading,
+  segmentShieldHit,
+} from './strategic-combat-damage';
+import { orientedHullRadius, shipContactEnvelope } from '../../core/ship-contact-geometry';
+import { resolveCombatContactProfile } from './combat-ship-contact-geometry';
 
 function chooseRuntimeMine(
   source: MutableCombatant,
@@ -125,6 +133,55 @@ export function maybeDropRuntimeMine(
   });
 }
 
+/** Reuse the physical shield/hull envelope rather than detonating at sensor range. */
+function mineContactEnvelope(target: MutableCombatant) {
+  if (target.shieldHp > 0) {
+    const geometry = combatShieldGeometry(target);
+    return {
+      center: combatShieldCenter(target),
+      headingRadians: combatShieldHeading(target),
+      radiusX: Math.max(1, geometry.radiusX),
+      radiusY: Math.max(1, geometry.radiusY),
+    };
+  }
+  const { length, geometry } = resolveCombatContactProfile(target);
+  return shipContactEnvelope(target.position, target.headingRadians, length, geometry, false);
+}
+
+function advanceMineApproach(mine: MutableMine, target: MutableCombatant, dt: number): boolean {
+  const range = distance(mine.position, target.position);
+  if (mine.homingSpeed === undefined) {
+    if (range > mine.definition.triggerRadiusMeters) return false;
+    mine.homingSpeed = 0;
+  }
+  const envelope = mineContactEnvelope(target);
+  const aim = envelope.center;
+  const direction = normalize(aim.x - mine.position.x, aim.y - mine.position.y);
+  const remaining = distance(mine.position, aim);
+  const surface = orientedHullRadius(
+    direction.x,
+    direction.y,
+    envelope.headingRadians,
+    envelope.radiusX,
+    envelope.radiusY
+  );
+  const gap = Math.max(0, remaining - surface);
+  const step = Math.min(dt, mine.pursuitRemaining);
+  const maxSpeed = mine.definition.pursuitSpeedMetersPerSecond;
+  const speed = Math.min(maxSpeed, mine.homingSpeed + (maxSpeed / 0.7) * step);
+  const travel = Math.min(gap, (mine.homingSpeed + speed) * 0.5 * step);
+  if (remaining > 0.001) mine.homingHeading = Math.atan2(direction.y, direction.x);
+  mine.position = {
+    x: mine.position.x + direction.x * travel,
+    y: mine.position.y + direction.y * travel,
+  };
+  mine.pursuitRemaining = Math.max(0, mine.pursuitRemaining - step);
+  // A mine out of propellant remains a stationary contact mine, not a phantom blast.
+  mine.homingSpeed = mine.pursuitRemaining > 0 ? speed : 0;
+  if (mine.pursuitRemaining <= 0 && gap > travel + 0.001) delete mine.homingHeading;
+  return gap <= travel + 0.001;
+}
+
 function advanceRuntimeMine(
   runtime: StrategicCombatRuntime,
   mine: MutableMine,
@@ -139,42 +196,15 @@ function advanceRuntimeMine(
     return;
   }
   if (mine.armedSeconds > 0) return;
-  const range = distance(mine.position, target.position);
-  if (mine.homingSpeed === undefined) {
-    if (range > mine.definition.triggerRadiusMeters) return;
-    if (mine.pursuitRemaining <= 0) return;
-    mine.homingSpeed = 0;
-  }
-  const aim = target.shieldHp > 0 ? combatShieldCenter(target) : target.position;
-  const direction = normalize(aim.x - mine.position.x, aim.y - mine.position.y);
-  mine.homingHeading = Math.atan2(direction.y, direction.x);
-  const step = Math.min(dt, mine.pursuitRemaining);
-  const maxSpeed = mine.definition.pursuitSpeedMetersPerSecond;
-  const speed = Math.min(maxSpeed, mine.homingSpeed + (maxSpeed / 0.7) * step);
-  const travel = Math.min(distance(mine.position, aim), (mine.homingSpeed + speed) * 0.5 * step);
-  const from = { ...mine.position };
-  const next = { x: from.x + direction.x * travel, y: from.y + direction.y * travel };
-  const shieldHit = segmentShieldHit(from, next, target);
-  // A mine already inside a shield (e.g. a ship swept over it) also contacts.
-  const insideShield =
-    target.shieldHp > 0 && !segmentShieldHit(from, aim, target);
-  const hullEntry = target.shieldHp <= 0 ? projectileHullEntry(from, next, target) : null;
-  const contact = shieldHit?.point ??
-    (insideShield ? from : hullEntry === null ? null : {
-      x: from.x + (next.x - from.x) * hullEntry,
-      y: from.y + (next.y - from.y) * hullEntry,
-    });
-  if (!contact) {
-    mine.position = next;
-    mine.homingSpeed = speed;
-    mine.pursuitRemaining = Math.max(0, mine.pursuitRemaining - step);
-    if (mine.pursuitRemaining <= 0) {
-      // A missed pass ends the chase; the spent mine does not magically explode.
-      runtime.mines.splice(index, 1);
-    }
-    return;
-  }
-  mine.position = { ...contact };
+  if (!advanceMineApproach(mine, target, dt)) return;
+  const contact = mine.position;
+  const heading = mine.homingHeading ?? 0;
+  // Cast from just outside the contact point to retain the shield's visual anchor.
+  const shieldHit = segmentShieldHit(
+    { x: contact.x - Math.cos(heading) * 0.1, y: contact.y - Math.sin(heading) * 0.1 },
+    combatShieldCenter(target),
+    target
+  );
 
   runtime.impactSerial += 1;
   const source = runtimeCombatant(runtime, mine.owner);
@@ -201,7 +231,7 @@ function advanceRuntimeMine(
     mineBlast: {
       kind: mine.definition.kind,
       radiusMeters: mine.definition.blastRadiusMeters,
-      heading: mine.homingHeading ?? 0,
+      heading,
     },
   });
   runtime.lastEvent =

@@ -2,6 +2,7 @@ import { addHullScar } from './combat-hull-scars';
 import { nativeMineDamage } from './combat-native-damage';
 import { applyDamage, directionalHullDamage } from './strategic-combat-damage';
 import { distance, normalize } from './strategic-combat-geometry';
+import { recordRuntimeImpact } from './strategic-combat-runtime';
 import type {
   MutableCombatant,
   CombatVisualAsteroid,
@@ -169,7 +170,7 @@ function hitThrownAsteroid(runtime: StrategicCombatRuntime, rock: MutableThrownA
       'missile',
       runtime.impactSerial
     );
-    runtime.lastImpact = {
+    recordRuntimeImpact(runtime, {
       serial: runtime.impactSerial,
       target: rock.owner === 'attacker' ? 'defender' : 'attacker',
       layer: result.layer,
@@ -181,7 +182,7 @@ function hitThrownAsteroid(runtime: StrategicCombatRuntime, rock: MutableThrownA
         radiusMeters: rock.mineDefinition.blastRadiusMeters,
         heading: Math.atan2(enemy.position.y - rock.position.y, enemy.position.x - rock.position.x),
       },
-    };
+    });
     runtime.lastEvent = 'TRAKTORMINE DETONIERT · ' + Math.round(result.damage) + ' HP';
     runtime.combatLog.push({
       timeSeconds: Number(runtime.elapsedSeconds.toFixed(2)),

@@ -11,7 +11,15 @@ function random(seed: number): number {
 function rgba(rgb: string, a: number): string {
   return `rgba(${rgb},${clamp(a)})`;
 }
-function glow(c: CanvasRenderingContext2D, x: number, y: number, r: number, rgb: string, a: number, hot = false): void {
+function glow(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  rgb: string,
+  a: number,
+  hot = false
+): void {
   if (r < 0.1 || a <= 0) return;
   const g = c.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, rgba(hot ? '255,255,243' : rgb, a));
@@ -21,7 +29,13 @@ function glow(c: CanvasRenderingContext2D, x: number, y: number, r: number, rgb:
   c.fillStyle = g;
   c.fillRect(x - r, y - r, r * 2, r * 2);
 }
-function ring(c: CanvasRenderingContext2D, r: number, rgb: string, a: number, width: number): void {
+function ring(
+  c: CanvasRenderingContext2D,
+  r: number,
+  rgb: string,
+  a: number,
+  width: number
+): void {
   if (r <= 0) return;
   c.beginPath();
   c.arc(0, 0, r, 0, TAU);
@@ -29,7 +43,15 @@ function ring(c: CanvasRenderingContext2D, r: number, rgb: string, a: number, wi
   c.lineWidth = width;
   c.stroke();
 }
-function line(c: CanvasRenderingContext2D, x: number, y: number, ex: number, ey: number, color: string, width: number): void {
+function line(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  ex: number,
+  ey: number,
+  color: string,
+  width: number
+): void {
   c.beginPath();
   c.moveTo(x, y);
   c.lineTo(ex, ey);
@@ -37,7 +59,17 @@ function line(c: CanvasRenderingContext2D, x: number, y: number, ex: number, ey:
   c.lineWidth = width;
   c.stroke();
 }
-function fragments(c: CanvasRenderingContext2D, t: number, r: number, rgb: string, count: number, seed: number, spread = TAU, direction = 0, travel = 1): void {
+function fragments(
+  c: CanvasRenderingContext2D,
+  t: number,
+  r: number,
+  rgb: string,
+  count: number,
+  seed: number,
+  spread = TAU,
+  direction = 0,
+  travel = 1
+): void {
   for (let i = 0; i < count; i++) {
     const k = seed + i * 19;
     const delay = random(k + 2) * 0.08;
@@ -69,14 +101,18 @@ function chain(c: CanvasRenderingContext2D, t: number, r: number, seed: number):
     const k = seed + i * 24 + Math.floor(t * 28) * 17;
     c.beginPath();
     c.moveTo(0, 0);
-    let bx = 0, by = 0;
+    let bx = 0;
+    let by = 0;
     for (let j = 1; j <= 7; j++) {
       const q = j / 7;
       const offset = (random(k + j) - 0.5) * length * 0.23 * Math.sin(q * Math.PI);
       const x = Math.cos(a) * length * q - Math.sin(a) * offset;
       const y = Math.sin(a) * length * q + Math.cos(a) * offset;
       c.lineTo(x, y);
-      if (j === 4) { bx = x; by = y; }
+      if (j === 4) {
+        bx = x;
+        by = y;
+      }
     }
     c.strokeStyle = rgba(rgb, f * 0.25);
     c.lineWidth = Math.max(0.6, r * 0.055);
@@ -85,18 +121,41 @@ function chain(c: CanvasRenderingContext2D, t: number, r: number, seed: number):
     c.lineWidth = Math.max(0.35, r * 0.012);
     c.stroke();
     const branch = a + (random(k + 41) - 0.5) * 1.8;
-    line(c, bx, by, bx + Math.cos(branch) * length * 0.25, by + Math.sin(branch) * length * 0.25, rgba(rgb, f * 0.6), Math.max(0.3, r * 0.01));
+    line(
+      c,
+      bx,
+      by,
+      bx + Math.cos(branch) * length * 0.25,
+      by + Math.sin(branch) * length * 0.25,
+      rgba(rgb, f * 0.6),
+      Math.max(0.3, r * 0.01)
+    );
   }
   ring(c, r * ease(t), rgb, f * 0.3, Math.max(0.4, r * 0.012));
   fragments(c, t, r, rgb, 23, seed + 33);
 }
-function cloud(c: CanvasRenderingContext2D, x: number, y: number, t: number, r: number, seed: number, alpha = 1): void {
+function cloud(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  t: number,
+  r: number,
+  seed: number,
+  alpha = 1
+): void {
   const q = ease(t);
   const fade = Math.pow(1 - t, 1.3) * alpha;
   for (let i = 0; i < 14; i++) {
     const a = random(seed + i * 4) * TAU;
     const d = r * q * (0.12 + random(seed + i * 4 + 1) * 0.46);
-    glow(c, x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.09 + 0.22 * q) * (0.5 + random(seed + i * 4 + 2)), '255,83,27', fade * 0.48);
+    glow(
+      c,
+      x + Math.cos(a) * d,
+      y + Math.sin(a) * d,
+      r * (0.09 + 0.22 * q) * (0.5 + random(seed + i * 4 + 2)),
+      '255,83,27',
+      fade * 0.48
+    );
   }
   glow(c, x, y, r * (0.13 + 0.45 * q), '255,147,44', fade * 0.8, true);
 }
@@ -123,7 +182,15 @@ function shaped(c: CanvasRenderingContext2D, t: number, r: number, seed: number)
   fragments(c, t, r, rgb, 56, seed + 44, 0.34, 0, 1.5);
   fragments(c, t, r, rgb, 35, seed + 123);
 }
-export function drawMineDetonation(c: CanvasRenderingContext2D, point: CombatPoint, blast: Blast, age: number, scale: number, heading: number, seed: number): void {
+export function drawMineDetonation(
+  c: CanvasRenderingContext2D,
+  point: CombatPoint,
+  blast: Blast,
+  age: number,
+  scale: number,
+  heading: number,
+  seed: number
+): void {
   const duration = blast.kind === 'ion' ? 0.92 : blast.kind === 'hunter' ? 1.04 : 1.08;
   const t = age / duration;
   const r = blast.radiusMeters * scale;

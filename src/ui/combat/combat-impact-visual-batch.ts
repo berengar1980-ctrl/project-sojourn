@@ -28,8 +28,15 @@ export function drawCombatImpactBatch(
         y: impact.position.y + Math.sin(impact.mineBlast.heading),
       });
       const scale = Math.hypot(axis.x - point.x, axis.y - point.y);
-      drawMineDetonation(context, point, impact.mineBlast, age, scale,
-        Math.atan2(axis.y - point.y, axis.x - point.x), impact.serial);
+      drawMineDetonation(
+        context,
+        point,
+        impact.mineBlast,
+        age,
+        scale,
+        Math.atan2(axis.y - point.y, axis.x - point.x),
+        impact.serial
+      );
       continue;
     }
     const point = screen(impactContact(impact, targetPose?.(impact.target)));
