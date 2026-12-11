@@ -195,6 +195,20 @@ function candidates(
       : Math.sqrt(2 * performance.accelerationMetersPerSecond2 * distance)
   );
   const commands: FlightManeuver[] = [{ kind: 'brake' }, { kind: 'coast' }];
+  for (const body of input.obstacles) {
+    const gap = range(ship.position, body.position);
+    if (gap <= 0 || gap >= body.radius + input.clearance) continue;
+    const outward = Math.atan2(
+      ship.position.y - body.position.y,
+      ship.position.x - body.position.x
+    );
+    commands.push({ kind: 'drive', heading: outward, speed });
+    commands.push({
+      kind: 'translate',
+      direction: { x: Math.cos(outward), y: Math.sin(outward) },
+      speed: Math.min(speed, performance.combatSpeed * 0.4),
+    });
+  }
   if (distance < 30) {
     const direction = { x: Math.cos(bearing), y: Math.sin(bearing) };
     for (const fraction of [0.1, 0.25, 0.5]) {

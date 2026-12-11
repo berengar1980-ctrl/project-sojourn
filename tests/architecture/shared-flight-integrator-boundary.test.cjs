@@ -59,7 +59,6 @@ assert.deepEqual(
 );
 
 const sharedProductionPaths = [
-  'src/systems/npcs/npc-sector-combat-movement.ts',
   'src/systems/local-space/local-space-station-keeping.ts',
 ];
 for (const relative of sharedProductionPaths) {
@@ -113,6 +112,7 @@ for (const [file, delegate] of [
   ['src/systems/combat/combat-inertial-thrust.ts', 'applySteeredShipThrust'],
   ['src/systems/local-space/local-space-autopilot.ts', 'applySteeredShipThrust'],
   ['src/systems/navigation/field-ship-routing.ts', 'InertialNavigationRuntime'],
+  ['src/systems/npcs/npc-sector-combat-movement.ts', 'InertialNavigationRuntime'],
   ['src/systems/combat/strategic-combat-movement.ts', 'InertialNavigationRuntime'],
   ['src/systems/navigation/inertial-navigation-runtime.ts', 'advanceManeuverSequence'],
   ['src/systems/navigation/inertial-maneuver-planner.ts', 'applySteeredShipThrust'],
