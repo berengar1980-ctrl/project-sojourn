@@ -3319,3 +3319,11 @@ durch einen Canvas-Filter laufen zu lassen. Geometrie, Rotation, LOD,
 Lichtreichweite und Helligkeitsregeln bleiben erhalten. Ein Regressionstest
 prüft die Farbwerte und die Wiederherstellung des Canvas-Filters.
 Keine Änderungen an Spiellogik, Weltzustand oder Save-Format.
+
+### Ressourcenfreigabe der Sternkarte
+
+Beim Verlassen der Karte werden auch die normalen Hintergrund- und
+Körperraster, Schiffsraster und Bildlade-Callbacks freigegeben. Die
+3D-Karte gibt zusätzlich Atlas- und Staging-Puffer explizit frei.
+Keine Statusänderung der Feature-IDs und keine Änderung an Darstellung,
+Kamera, Flugphysik oder Simulation im laufenden Spiel.

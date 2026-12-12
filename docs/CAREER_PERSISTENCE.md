@@ -2987,3 +2987,12 @@ keeps campaign NPC templates, assigned crew and all existing combat rules.
 No persistent career state or save schema changes. The required quality gate
 still runs all normal project tests, integrated economy smoke and the build;
 redundant workflow diagnostics remain manually dispatchable.
+
+## Render-Lebenszyklus und Lichtmodus (PR #489)
+
+Der gemeinsame Wrackprojektor verrechnet die bestehende Helligkeit mit
+Flächenfarben. Die Sternkarte gibt ihre eigenen Canvas-Raster, Texturen
+und Bildlade-Callbacks beim Verlassen frei. Diese reinen Darstellungsdaten
+sind nicht Teil der Karriere-Snapshots. Keine neue Save-Version, Migration,
+Zustandsautorität oder Änderung an persistenten Schiffen, Fracht, NPCs,
+Missionen und Feldzuständen. Die bisherigen Save/Reload-Tests bleiben aktiv.
