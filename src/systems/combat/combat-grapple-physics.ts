@@ -37,10 +37,8 @@ function grappleTractorAssisted(source: MutableCombatant, target: MutableCombata
 }
 
 export function grappleReelRate(source: MutableCombatant, target: MutableCombatant): number {
-  return (
-    WINCH_REEL_METERS_PER_SECOND +
-    (grappleTractorAssisted(source, target) ? TRACTOR_REEL_BONUS : 0)
-  );
+  const bonus = grappleTractorAssisted(source, target) ? TRACTOR_REEL_BONUS : 0;
+  return WINCH_REEL_METERS_PER_SECOND + bonus;
 }
 
 /**

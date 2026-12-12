@@ -2945,3 +2945,8 @@ gear and skills; independent NPC injury/training state is not introduced yet.
 The optional nextBoardingReviewAt clock belongs to the existing serialized
 combat actor and is validated and cleared on retarget. Old saves omit it.
 Boarding units and repair budget are derived setup inputs, rebuilt on load.
+
+The first navigation audit 48953150391 retained all three unified flight replay
+hashes and passed the twelve seeded movement scenarios. Combined weapon/mine
+replays changed with the intended removal of automatic grapples for equal crews;
+strict replacement hashes are taken from the repeated seeded CI simulations.

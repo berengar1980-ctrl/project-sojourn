@@ -68,9 +68,9 @@ export function combatBoardingCrew(
   if (isUncrewedDrone(setup.id, setup.shipId)) return [];
   if (setup.boardingCrew) return setup.boardingCrew;
   const ship = getShipDefinition(setup.shipId);
-  return ship
-    ? boardingCrewUnits(npcShipCrew(ship, setup.id, setup.name, 35 + (setup.aiAggression ?? 50) * 0.5))
-    : [];
+  if (!ship) return [];
+  const skill = 35 + (setup.aiAggression ?? 50) * 0.5;
+  return boardingCrewUnits(npcShipCrew(ship, setup.id, setup.name, skill));
 }
 
 /** Same strength model for the tactical decision and the abstract NPC outcome. */

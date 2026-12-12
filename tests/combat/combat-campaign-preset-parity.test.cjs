@@ -17,7 +17,7 @@ function combatValues(setup) {
   assert(id && name);
   return {
     ...values,
-    boardingCrew: boardingCrew?.map(({ id: _id, name: _name, ...unit }) => unit),
+    boardingCrew: boardingCrew?.map((unit) => ({ ...unit, id: '', name: '' })),
   };
 }
 

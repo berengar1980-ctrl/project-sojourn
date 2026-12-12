@@ -72,5 +72,5 @@ const poor = createCombatant(
   arena
 );
 assert.equal(evaluateBoardingOpportunity(wealthy, healthyTarget, arena), null);
-assert(evaluateBoardingOpportunity(poor, healthyTarget, arena), 'repair pressure can advance timing');
+assert(evaluateBoardingOpportunity(poor, healthyTarget, arena), 'repair pressure advances timing');
 console.log('PASS cloned NPC crew and tactical boarding opportunity gates');

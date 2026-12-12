@@ -161,7 +161,7 @@ function advanceCombatAttacks(
   sides: readonly StrategicCombatSide[],
   drivenSide?: StrategicCombatSide,
   coupled?: boolean,
-  additionalHostiles?: FleetCombatContacts['additionalBoardingHostiles']
+  contacts?: FleetCombatContacts
 ): void {
   updateCombatAsteroidThrows(runtime, dt, sides, drivenSide);
   for (const side of sides) {
@@ -193,7 +193,7 @@ function advanceCombatAttacks(
       runtime,
       (side) => tryFireGrapple(runtime, side),
       sides,
-      additionalHostiles
+      contacts?.additionalBoardingHostiles
     );
 }
 
@@ -306,14 +306,7 @@ export function tickStrategicCombat(
     if (advanceRuntimeGrapple(runtime, dt, drivenSide, contacts)) return;
     advanceCombatContacts(runtime, bystanders, sides, claimImpact, drivenSide, contacts);
   }
-  advanceCombatAttacks(
-    runtime,
-    dt,
-    sides,
-    drivenSide,
-    coupled,
-    contacts?.additionalBoardingHostiles
-  );
+  advanceCombatAttacks(runtime, dt, sides, drivenSide, coupled, contacts);
   reviewShieldBreakthroughs(runtime, previousShields);
   recordCombatMotion(runtime);
   updateCombatOutcome(runtime, drivenSide);
