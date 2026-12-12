@@ -1,14 +1,10 @@
 name: Career register exact diagnostics
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   diagnostics:
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'feature/career-register-ui' || github.head_ref == 'feature/impact-local-hull-damage' || github.head_ref == 'feature/depot-economy-horizon-audit'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

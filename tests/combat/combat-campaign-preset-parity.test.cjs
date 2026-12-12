@@ -6,10 +6,8 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const presets = load('src/ui/start/campaign-combat-preset.ts');
-const { duelCombatant } = load('src/ui/start/duel-combatant-setup.ts');
 const { scenarioArrivals } = load('src/ui/start/fleet-scenario-npcs.ts');
 const { npcCombatant } = load('src/systems/combat/npc-combatant-setup.ts');
-const { getShipDefinition } = load('src/systems/ships/ship-registry.ts');
 const { createFleetScenarioRoster } = load('src/ui/start/fleet-scenario-roster.ts');
 
 function combatValues(setup) {
@@ -26,8 +24,6 @@ for (const template of presets.campaignCombatPresets()) {
   const expected = npcCombatant(npc);
   assert(expected, template.id);
   const draft = presets.campaignPresetDraft(template.id);
-  const duel = duelCombatant(0, draft, getShipDefinition(npc.shipId));
-  assert.deepEqual(combatValues(duel), combatValues(expected), template.id + ' PvP');
   const group =
     template.id === presets.SECURITY_DRONE_PRESET_ID
       ? 'drone'
@@ -63,7 +59,7 @@ for (const ship of roster.filter((entry) => entry.group === 'drone')) {
 for (const ship of roster.filter((entry) => entry.group === 'pirates-yellow')) {
   assert.notEqual(presets.campaignCombatPreset(ship.draft.campaignNpcId).pirateClass, 'marauder');
 }
-console.log('PASS campaign combat presets are identical in PvP and FleetCombat');
+console.log('PASS campaign combat presets are identical in FleetCombat');
 
 const { createCombatant } = load('src/systems/combat/strategic-combat-geometry.ts');
 const damagedNpc = presets.campaignCombatPreset(presets.campaignCombatPresets()[0].id);

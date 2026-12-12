@@ -2960,3 +2960,12 @@ and ship on staging. No separate crew progression state or new save version.
 The optional boardingApproach target and start time belong to the existing
 combat actor checkpoint. They are validated, cancelled on target changes or
 hook launch and use the same inertial navigation as normal combat.
+
+### Manual duel configuration and CI consolidation
+
+Remove the campaign-profile selector and its setup shortcut only from 1vs1.
+Manual duels retain the shared captain-derived boarding crew. FleetCombat
+keeps campaign NPC templates, assigned crew and all existing combat rules.
+No persistent career state or save schema changes. The required quality gate
+still runs all normal project tests, integrated economy smoke and the build;
+redundant workflow diagnostics remain manually dispatchable.

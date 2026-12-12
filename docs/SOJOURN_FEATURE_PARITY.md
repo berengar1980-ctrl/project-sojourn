@@ -3277,3 +3277,10 @@ The shared NPC roster is assigned before combat and rebuilt at hull changes.
 A suitable boarding opportunity can now request a bounded standoff approach
 using the normal inertial planner; no new flight integrator or duplicate
 combat mode is introduced. Feature IDs and capture semantics remain unchanged.
+
+### Manual duel configuration and CI consolidation
+
+The 1vs1 lobby accepts manual loadouts only. FleetCombat retains campaign
+presets and the shared NPC crew setup. Existing combat, boarding, mine and
+persistence feature IDs retain their status. The CI consolidation removes
+redundant automatic checks, not project test coverage or build requirements.

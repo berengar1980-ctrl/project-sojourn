@@ -20,11 +20,15 @@ export interface FleetScenarioCounts {
   readonly afterSeconds: number;
 }
 
+interface FleetScenarioDraft extends DuelDraft {
+  campaignNpcId?: string;
+}
+
 export interface FleetScenarioShip {
   readonly id: string;
   readonly group: FleetScenarioRole;
   readonly name: string;
-  readonly draft: DuelDraft;
+  readonly draft: FleetScenarioDraft;
   readonly arrivalSeconds: number;
 }
 
@@ -54,7 +58,7 @@ function pick<T>(items: readonly T[]): T {
 function randomDraft(
   group: FleetScenarioRole,
   workRole?: 'mining' | 'salvage' | 'freighter' | 'patrol'
-): { name: string; draft: DuelDraft } {
+): { name: string; draft: FleetScenarioDraft } {
   if (group !== 'player') return campaignDraft(group, workRole);
   const ship = pick(getPlayerShipDefinitions());
   const weapons = (SHIP_COMPONENT_CATALOG.weapon ?? []).filter((item) => item.tier === 1);
@@ -84,7 +88,7 @@ function randomDraft(
 function campaignDraft(
   group: FleetScenarioGroup,
   workRole?: 'mining' | 'salvage' | 'freighter' | 'patrol'
-): { name: string; draft: DuelDraft } {
+): { name: string; draft: FleetScenarioDraft } {
   const roster = campaignCombatPresets();
   const candidates = roster.filter((npc) => {
     if (group === 'drone') return npc.id === SECURITY_DRONE_PRESET_ID;
