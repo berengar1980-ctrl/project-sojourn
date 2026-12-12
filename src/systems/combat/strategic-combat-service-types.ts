@@ -24,6 +24,7 @@ export interface FleetCombatContacts {
   readonly planningBudget?: InertialPlanningBudget;
   readonly elapsedSeconds: number;
   isBoarding?(shipId: string): boolean;
+  additionalBoardingHostiles?(shipId: string, targetId: string): number;
   claimActorTick?(shipId: string): boolean;
   claimRamImpact(firstId: string, secondId: string): boolean;
   claimHullContact(firstId: string, secondId: string): boolean;

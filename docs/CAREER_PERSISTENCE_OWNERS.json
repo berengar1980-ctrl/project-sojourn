@@ -25,6 +25,10 @@
       "checkpoint": "src/systems/combat/career-strategic-combat-checkpoint.ts",
       "test": "tests/persistence/career-combat-runtime.test.cjs"
     },
+    "src/systems/combat/combat-boarding-crew.ts": {
+      "mode": "derived",
+      "reason": "Deterministic crew members and boarding strength from existing captain and ship data; no independent NPC crew state yet."
+    },
     "src/systems/combat/combat-bystander-contacts.ts": {
       "mode": "derived",
       "reason": "Pure physical hull contact solver for transient civilian ships passed into native PvP; stores no checkpoint state."

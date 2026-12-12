@@ -137,7 +137,11 @@ assert(victorious, 'successful grapple must lead to boarding');
 
 const npcFight = combat.createStrategicCombatService(ship('player'), ship('npc', true), 5, arena);
 npcFight.tick(0.08);
-assert.equal(npcFight.getSnapshot().grappleUsed.defender, true, 'NPC must also launch a grapple');
+assert.equal(
+  npcFight.getSnapshot().grappleUsed.defender,
+  false,
+  'NPC must not launch without a crew advantage'
+);
 
 const roster = loadStandaloneTypeScriptModule(
   root,
@@ -155,7 +159,9 @@ assert(read('src/ui/combat/combat-grapple-renderer.ts').includes('bounce'));
 assert(read('src/app/game-controller.ts').includes('resolveControllerCombat(context,'));
 assert(read('src/app/game-controller-combat-resolution.ts').includes('startCombatBoarding('));
 assert(read('src/app/game-controller-combat-boarding.ts').includes('grantBoardingEquipment('));
-assert(read('src/app/game-controller-combat-boarding.ts').includes("id: 'off_autopistol'"));
+assert(
+  read('src/app/game-controller-combat-boarding.ts').includes('combatBoardingCrew(snapshot.defender)')
+);
 assert(
   !read('src/systems/combat/star-map-engagement-service.ts').includes('grantBoardingEquipment(')
 );

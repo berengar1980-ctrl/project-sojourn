@@ -76,6 +76,7 @@ function validNavigationCheckpoint(value: unknown): boolean {
 
 function validTacticalClock(value: Record<string, unknown>): boolean {
   if (value.nextWeaponReviewAt !== undefined && !finite(value.nextWeaponReviewAt)) return false;
+  if (value.nextBoardingReviewAt !== undefined && !finite(value.nextBoardingReviewAt)) return false;
   if (value.ramCooldownSeconds !== undefined && !finite(value.ramCooldownSeconds)) return false;
   const maneuver = value.regularManeuver;
   if (maneuver === undefined) return true;

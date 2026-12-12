@@ -2936,3 +2936,12 @@ Aligned opposite broadside passages retain their established commitment when
 the firing lanes are ready and no defensive override is active. Throw
 prediction rejects missing motion telemetry instead of assuming safe release.
 Neither correction introduces persistent state or changes the save schema.
+
+### NPC crew and tactical boarding
+
+NPC crew are deterministic projections of the saved captain identity, existing
+proficiency and current ship stations. Members start with identical personal
+gear and skills; independent NPC injury/training state is not introduced yet.
+The optional nextBoardingReviewAt clock belongs to the existing serialized
+combat actor and is validated and cleared on retarget. Old saves omit it.
+Boarding units and repair budget are derived setup inputs, rebuilt on load.

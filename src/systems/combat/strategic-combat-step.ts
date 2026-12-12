@@ -160,7 +160,8 @@ function advanceCombatAttacks(
   dt: number,
   sides: readonly StrategicCombatSide[],
   drivenSide?: StrategicCombatSide,
-  coupled?: boolean
+  coupled?: boolean,
+  additionalHostiles?: FleetCombatContacts['additionalBoardingHostiles']
 ): void {
   updateCombatAsteroidThrows(runtime, dt, sides, drivenSide);
   for (const side of sides) {
@@ -187,7 +188,8 @@ function advanceCombatAttacks(
   advanceRuntimeProjectiles(runtime, dt);
   advanceRuntimeMines(runtime, dt);
   reviewSubsystemBreakthroughs(runtime, previousSubsystems);
-  if (!coupled) maybeAttemptBoarding(runtime, (side) => tryFireGrapple(runtime, side), sides);
+  if (!coupled)
+    maybeAttemptBoarding(runtime, (side) => tryFireGrapple(runtime, side), sides, additionalHostiles);
 }
 
 function updateCombatOutcome(
@@ -242,7 +244,8 @@ function advanceCombatMovement(
       runtime.arena,
       runtime.mines,
       claimImpact,
-      budget
+      budget,
+      runtime.grapple !== null
     );
   }
 }
@@ -298,7 +301,7 @@ export function tickStrategicCombat(
     if (advanceRuntimeGrapple(runtime, dt, drivenSide, contacts)) return;
     advanceCombatContacts(runtime, bystanders, sides, claimImpact, drivenSide, contacts);
   }
-  advanceCombatAttacks(runtime, dt, sides, drivenSide, coupled);
+  advanceCombatAttacks(runtime, dt, sides, drivenSide, coupled, contacts?.additionalBoardingHostiles);
   reviewShieldBreakthroughs(runtime, previousShields);
   recordCombatMotion(runtime);
   updateCombatOutcome(runtime, drivenSide);

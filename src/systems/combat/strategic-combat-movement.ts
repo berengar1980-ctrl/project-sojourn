@@ -327,7 +327,8 @@ export function moveCombatant(
   arena: StrategicCombatArenaOptions,
   activeMines: readonly MutableMine[],
   claimImpact?: AsteroidImpactClaim,
-  budget?: InertialPlanningBudget
+  budget?: InertialPlanningBudget,
+  grappleActive = false
 ): void {
   clearCombatTractorAnchor(combatant);
   if (combatant.hullHp <= 0) {
@@ -345,7 +346,7 @@ export function moveCombatant(
     return;
   }
   advanceRamTacticalCooldown(combatant, deltaSeconds);
-  const deliberateRam = usefulRamAttempt(combatant, enemy);
+  const deliberateRam = !grappleActive && usefulRamAttempt(combatant, enemy);
   if (!deliberateRam) delete combatant.ramApproach;
   const intent = chooseCombatFlightIntent(
     combatant,
