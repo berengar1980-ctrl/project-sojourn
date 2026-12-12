@@ -48,31 +48,50 @@ async function verifySalvageArrival(browser) {
       const { createGameController } = await import('/src/app/game-controller.ts');
       const { narrowsSector } = await import('/src/data/maps/narrows-sector.ts');
       const { createNavigationService } = await import('/src/systems/navigation/index.ts');
-      const { getShipDefinition, DEFAULT_PLAYER_SHIP_ID } =
-        await import('/src/systems/ships/ship-registry.ts');
+      const { getShipDefinition, DEFAULT_PLAYER_SHIP_ID } = await import(
+        '/src/systems/ships/ship-registry.ts'
+      );
+      const { prepareControllerCareer } = await import('/src/app/game-controller-career-resume.ts');
       const { createPlayerProfile } = await import('/src/core/player-profile.ts');
       const root = globalThis.document.querySelector('#app');
       root.replaceChildren();
       const ship = getShipDefinition(DEFAULT_PLAYER_SHIP_ID);
-      const navigation = createNavigationService(
+      const initialNavigation = createNavigationService(
         narrowsSector,
         narrowsSector.startLocationId,
         ship.navigation.cruiseSpeed
       );
+      const profile = createPlayerProfile({
+        portraitId: 1,
+        captainName: 'Testpilot',
+        shipName: 'Bergungstest',
+      });
+      const initial = createGameController({
+        root,
+        ship,
+        navigation: initialNavigation,
+        playerProfile: profile,
+        onReturnToMainMenu() {},
+      });
+      const snapshot = initial.careerSnapshot();
+      initial.destroy();
+      const prepared = prepareControllerCareer(snapshot);
+      const { session } = prepared;
+      const events = session.operations.salvageEvents;
+      const event = events.playerVisible.find((entry) => entry.type === 'special-wreck');
+      if (!event || !events.acceptForPlayer(event.id)) {
+        throw new Error('Unable to accept special salvage mission in the test fixture');
+      }
+      const navigation = session.navigationWorld.navigation;
       const game = createGameController({
         root,
         ship,
         navigation,
-        playerProfile: createPlayerProfile({
-          portraitId: 1,
-          captainName: 'Testpilot',
-          shipName: 'Bergungstest',
-        }),
+        playerProfile: profile,
+        restoredSession: session,
+        onCareerContextReady: prepared.bindController,
         onReturnToMainMenu() {},
       });
-      const events = game.careerSnapshot().sections.operations.salvageEvents.events;
-      const event = events.find((entry) => entry.type === 'special-wreck' && !entry.resolved);
-      if (!event) throw new Error('No special salvage mission generated at campaign startup');
       // Bypass long interstellar transit, not the actual campaign arrival/mount/tick path.
       const location = {
         id: event.id,
@@ -94,7 +113,7 @@ async function verifySalvageArrival(browser) {
       let frames = 0;
       function frame() {
         game.tick(1 / 60);
-        frames += 1;
+        if (globalThis.document.querySelector('.salvage-space-canvas')) frames += 1;
         if (frames < 180) globalThis.requestAnimationFrame(frame);
         else globalThis.document.body.dataset.salvageTestFrames = String(frames);
       }
@@ -111,7 +130,13 @@ async function verifySalvageArrival(browser) {
     );
     assert(await canvas.evaluate((element) => element.width > 0 && element.height > 0));
     assert.deepEqual(errors, [], 'No browser crash or exception after salvage mission arrival');
-    console.log('PASS browser: campaign salvager enters a special wreck mission and runs 180 frames');
+    console.log(
+      'PASS browser: campaign salvager enters a special wreck mission and runs 180 frames'
+    );
+  } catch (error) {
+    console.error('Salvage browser errors:', errors);
+    await page.screenshot({ path: 'career-browser-failure.png', fullPage: true }).catch(() => {});
+    throw error;
   } finally {
     await page.close();
   }

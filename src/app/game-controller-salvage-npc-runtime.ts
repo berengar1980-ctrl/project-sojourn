@@ -174,7 +174,8 @@ export function createNpcSalvageRuntime(
     },
     getPlayerShipState: () => binding.player?.service.getShipState(),
     getPlayerManagedWreckId: () => binding.player?.managedWreckId,
-    getPlayerShieldActive: () => (binding.player?.service.getShipSystems().shield?.currentHp ?? 1) > 0,
+    getPlayerShieldActive: () =>
+      (binding.player?.service.getShipSystems().shield?.currentHp ?? 1) > 0,
     onPlayerShieldContact: (normal, overlap) =>
       binding.player?.service.recordShipShieldContact(normal, overlap),
   });

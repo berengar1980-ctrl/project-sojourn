@@ -72,7 +72,9 @@ assert(salvageRenderer.includes('image.onload = this.lifecycle.requestRedraw'));
 assert(file('src/ui/salvage/salvage-space-panel.ts').includes('renderer.destroy()'));
 assert(file('src/ui/local-space/local-space-panel.ts').includes('renderer.destroy()'));
 assert(file('src/ui/salvage/salvage-scene-layers.ts').includes('fieldShipInView(this.camera'));
-assert(file('src/ui/local-space/local-space-scene-layers.ts').includes('fieldShipInView(this.camera'));
+assert(
+  file('src/ui/local-space/local-space-scene-layers.ts').includes('fieldShipInView(this.camera')
+);
 assert(file('src/ui/ships/ship-lighting-renderer.ts').includes('MAX_LIGHTING_RASTER_EDGE = 1024'));
 assert(!file('src/app/game-controller-salvage-npc-runtime.ts').includes('service.getSnapshot()'));
 const { FieldSceneRenderLifecycle } = loadStandaloneTypeScriptModule(
