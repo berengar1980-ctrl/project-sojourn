@@ -15,7 +15,9 @@ const duel = read('src/ui/start/duel-lobby.ts');
 const html = read('index.html');
 
 assert(
-  bootstrap.includes('showMainMenu(root, createCampaignSelection(campaignPackages), createMenuMusic());'),
+  bootstrap.includes(
+    'showMainMenu(root, createCampaignSelection(campaignPackages), createMenuMusic());'
+  ),
   'game boots with a campaign selection'
 );
 assert(bootstrap.includes('music.setActive(false);'), 'campaign disables menu music');
