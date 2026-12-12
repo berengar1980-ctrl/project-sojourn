@@ -1,5 +1,16 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Menü-Soundtrack (PR #490)
+
+**Keine Änderung am Career-Save:** Der gemeinsame Menü-Musikplayer, seine
+Wiedergabeposition und die Lautstärke während der Überblendung sind flüchtige
+Audiozustände. Beim Start einer Kampagne oder eines Testgefechts wird die
+Menü-Musik ausgeblendet; bei der Rückkehr wird sie wieder aktiviert.
+Die optionale lokale OGG-Datei ist kein Bestandteil des Career-Snapshots.
+Bestehende Checkpoint-Adapter, Save-Version, Audioeinstellungen und
+Gameplay-Zustandsautoritäten bleiben unverändert. Keine Migration und
+kein neuer Domain-Owner erforderlich.
+
 ## Bergungsfeld-Einstieg und Render-Lebenszyklus (PR #488)
 
 Die neuen direkten Lesezugriffe auf Schiffspose, Schild und Hülle verwenden

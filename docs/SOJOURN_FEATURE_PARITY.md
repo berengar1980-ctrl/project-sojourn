@@ -1,5 +1,15 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-12): Menü-Soundtrack (PR #490)
+
+**keine Statusänderung** der 241 Voidbound-Feature-IDs. Ein optionaler
+lokaler Musikloop läuft über die Startmenüs hinweg und wird bei Kampagnen-
+und PvP-Kampfstart ausgeblendet. Die vorhandene Audio-Loop- und Fade-Logik
+wird gemeinsam genutzt. `audio.background_music` bleibt teilweise umgesetzt,
+da der Titel optional ist und die Menü-Musik nicht im Spiel weiterläuft.
+Umgebungs- und Triebwerksgeräusche sowie Career-Saves bleiben unverändert.
+Die tatsächliche Audioabnahme mit lokal installierter OGG-Datei steht aus.
+
 ## Review-Log (2026-12-11): Spielersalvager II und III (PR #477)
 
 **keine Statusänderung** der 241 Voidbound-Feature-IDs. Zwei Originalsprites
@@ -779,10 +789,10 @@ Automatisiert wird das durch `scripts/check-feature-parity.cjs` und `tests/quali
 
 ### audio
 
-| Status       | Feature-ID               | Voidbound-Feature                                     | Sojourn-Bewertung                                                                          | Entscheidung |
-| ------------ | ------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------ |
-| 🟨 Teilweise | `audio.background_music` | Looping background music asset remains wired in index | Sojourn hat aktuell looping Deep-Space-Ambience statt Voidbounds Background-Music-Feature. | offen        |
-| ⬜ Offen     | `audio.combat_sfx`       | Laser/macro/shield/hull combat sounds remain mapped   | Kein vollständiges äquivalentes Verhalten in Sojourn main gefunden.                        | offen        |
+| Status       | Feature-ID               | Voidbound-Feature                                     | Sojourn-Bewertung                                                           | Entscheidung |
+| ------------ | ------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------- | ------------ |
+| 🟨 Teilweise | `audio.background_music` | Looping background music asset remains wired in index | Deep-Space-Ambience und optionaler Menü-Musikloop; keine Musik im Gameplay. | offen        |
+| ⬜ Offen     | `audio.combat_sfx`       | Laser/macro/shield/hull combat sounds remain mapped   | Kein vollständiges äquivalentes Verhalten in Sojourn main gefunden.         | offen        |
 
 ### banner
 

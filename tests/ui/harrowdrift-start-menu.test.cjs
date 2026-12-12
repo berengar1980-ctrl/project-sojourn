@@ -15,9 +15,14 @@ const duel = read('src/ui/start/duel-lobby.ts');
 const html = read('index.html');
 
 assert(
-  bootstrap.includes('showMainMenu(root, createCampaignSelection(campaignPackages));'),
+  bootstrap.includes(
+    'showMainMenu(root, createCampaignSelection(campaignPackages), createMenuMusic());'
+  ),
   'game boots with a campaign selection'
 );
+assert(bootstrap.includes('music.setActive(false);'), 'campaign disables menu music');
+assert(bootstrap.includes('music.setActive(true);'), 'main menu enables menu music');
+assert(bootstrap.includes('(active) => music.setActive(!active)'), 'combat controls menu music');
 assert(bootstrap.includes("action === 'campaign'"), 'campaign opens the existing game');
 assert(bootstrap.includes('createCombatTestTabs'), 'PvP enters the test mode tabs');
 assert(read('src/ui/start/combat-test-tabs.ts').includes('createDuelLobby('));

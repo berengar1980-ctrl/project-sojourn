@@ -230,6 +230,31 @@ function createThrustLoop(
   };
 }
 
+/** One persistent menu loop; uses the same optional Ogg loader and fades as drive audio. */
+export function createMenuMusic() {
+  const music = createThrustLoop(
+    '/audio/true-evil-seamless-loop.ogg',
+    0.35,
+    (active, volume) => (active > 0 ? volume : 0),
+    0.15,
+    0.32
+  );
+  const unlock = (): void => music.unlock();
+  window.addEventListener('pointerdown', unlock, { passive: true });
+  window.addEventListener('keydown', unlock);
+  music.unlock();
+  return {
+    setActive(active: boolean): void {
+      music.setThrust(active ? 1 : 0);
+    },
+    destroy(): void {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+      music.destroy();
+    },
+  };
+}
+
 function releaseAudio(elements: readonly HTMLAudioElement[], objectUrl: string | null): void {
   for (const audio of elements) {
     audio.pause();
