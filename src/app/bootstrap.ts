@@ -11,7 +11,7 @@ import { createCampaignLoadingScreen } from '../ui/start/campaign-loading';
 import { withPlayerShipName, type PlayerProfile } from '../core/player-profile';
 import { launchFleetField } from './fleet-field-session';
 import { createCombatTestTabs } from '../ui/start/combat-test-tabs';
-import { createGameAudioService } from '../systems/audio/game-audio-service';
+import { createGameAudioService, createMenuMusic } from '../systems/audio/game-audio-service';
 import { AUDIO_VOLUME_CONTROLS, bindAudioVolumeControl } from '../ui/settings/settings-menu';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { createNavigationService } from '../systems/navigation';
@@ -31,13 +31,14 @@ import type { GameController } from './game-controller-types';
 
 export function bootstrap(root: HTMLElement | null): void {
   if (!root) throw new Error('HARROWDRIFT app root is missing.');
-  showMainMenu(root, createCampaignSelection(campaignPackages));
+  showMainMenu(root, createCampaignSelection(campaignPackages), createMenuMusic());
 }
 
 function launchCampaign(
   root: HTMLElement,
   profile: PlayerProfile,
   selection: CampaignSelection,
+  music: ReturnType<typeof createMenuMusic>,
   restored?: PreparedControllerCareer
 ): void {
   const ship = getShipDefinition(
@@ -45,6 +46,7 @@ function launchCampaign(
   );
   if (!ship) throw new Error('SOJOURN starting ship is missing.');
 
+  music.setActive(false);
   const loading = createCampaignLoadingScreen();
   let running = true;
   let game: GameController | null = null;
@@ -98,14 +100,14 @@ function launchCampaign(
           running = false;
           loading.destroy();
           game?.destroy();
-          launchCampaign(root, staged.session.profile, selection, staged);
+          launchCampaign(root, staged.session.profile, selection, music, staged);
         },
         onReturnToMainMenu: () => {
           if (!running) return;
           running = false;
           loading.destroy();
           game?.destroy();
-          showMainMenu(root, selection);
+          showMainMenu(root, selection, music);
         },
       });
       loading.update(1);
@@ -115,7 +117,7 @@ function launchCampaign(
     } catch (error) {
       running = false;
       loading.destroy();
-      showMainMenu(root, selection);
+      showMainMenu(root, selection, music);
       throw error;
     }
   };
@@ -132,7 +134,12 @@ function canContinueCareer(): boolean {
   }
 }
 
-function showMainMenu(root: HTMLElement, selection: CampaignSelection): void {
+function showMainMenu(
+  root: HTMLElement,
+  selection: CampaignSelection,
+  music: ReturnType<typeof createMenuMusic>
+): void {
+  music.setActive(true);
   document.querySelector('.settings-menu')?.remove();
   document.body.classList.remove('app-has-system-bar');
   let current: { destroy(): void } | null = null;
@@ -143,9 +150,9 @@ function showMainMenu(root: HTMLElement, selection: CampaignSelection): void {
         root,
         (profile) => {
           current?.destroy();
-          launchCampaign(root, profile, selection);
+          launchCampaign(root, profile, selection, music);
         },
-        () => showMainMenu(root, selection),
+        () => showMainMenu(root, selection, music),
         resolveShipGameplayStats(getShipDefinition(DEFAULT_PLAYER_SHIP_ID)!).stations
       );
     } else if (action === 'continue' || action === 'load') {
@@ -153,9 +160,9 @@ function showMainMenu(root: HTMLElement, selection: CampaignSelection): void {
         const saved = createCareerSaveStore(window.localStorage).read();
         if (!saved.ok) throw new Error('Kein gültiger Karriere-Spielstand vorhanden.');
         const staged = prepareControllerCareer(saved.snapshot);
-        launchCampaign(root, staged.session.profile, selection, staged);
+        launchCampaign(root, staged.session.profile, selection, music, staged);
       } catch (error) {
-        showMainMenu(root, selection);
+        showMainMenu(root, selection, music);
         window.alert(
           error instanceof Error
             ? error.message
@@ -166,7 +173,7 @@ function showMainMenu(root: HTMLElement, selection: CampaignSelection): void {
       current = createCampaignSelectionMenu(
         root,
         selection,
-        () => showMainMenu(root, selection),
+        () => showMainMenu(root, selection, music),
         () => navigate('campaign')
       );
     } else if (action === 'pvp') {
@@ -174,17 +181,18 @@ function showMainMenu(root: HTMLElement, selection: CampaignSelection): void {
         root,
         () => {
           current?.destroy();
-          showMainMenu(root, selection);
+          showMainMenu(root, selection, music);
         },
-        launchFleetField
+        launchFleetField,
+        (active) => music.setActive(!active)
       );
     } else if (action === 'options') {
-      showStartOptions(root, () => showMainMenu(root, selection));
+      showStartOptions(root, () => showMainMenu(root, selection, music));
     } else {
       root.replaceChildren();
       const button = document.createElement('button');
       button.textContent = 'Zurück zum Hauptmenü';
-      button.addEventListener('click', () => showMainMenu(root, selection));
+      button.addEventListener('click', () => showMainMenu(root, selection, music));
       root.append(button);
     }
   };
