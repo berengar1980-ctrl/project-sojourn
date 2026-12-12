@@ -13,14 +13,15 @@ function importOgg(source, destination) {
   fs.copyFileSync(source, destination);
 }
 
-const [ambience, rcs] = process.argv.slice(2);
-if (!ambience && !rcs) {
-  console.error('Usage: npm run audio:import-originals -- <ambience.ogg|-> <rcs.ogg|->');
+const [ambience, rcs, menu] = process.argv.slice(2);
+if (!ambience && !rcs && !menu) {
+  console.error('Usage: npm run audio:import-originals -- <ambience.ogg|-> <rcs.ogg|-> [menu.ogg|-]');
   process.exitCode = 1;
 } else {
   const output = path.resolve(__dirname, '../public/audio');
   fs.mkdirSync(output, { recursive: true });
   if (ambience && ambience !== '-') importOgg(ambience, path.join(output, 'deep-space.ogg'));
   if (rcs && rcs !== '-') importOgg(rcs, path.join(output, 'spacecraft-rcs-thruster-burst.ogg'));
+  if (menu && menu !== '-') importOgg(menu, path.join(output, 'true-evil-seamless-loop.ogg'));
   console.log('Optional audio installed in public/audio/. Verify redistribution rights.');
 }
