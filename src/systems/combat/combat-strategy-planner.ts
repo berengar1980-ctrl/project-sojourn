@@ -6,6 +6,8 @@ import type {
 
 import {
   scoreWeaponPosture,
+  projectedPostureDamage,
+  projectedBatterySequence,
   weaponGroup,
   type WeaponPostureGroup,
 } from './combat-weapon-posture-score';
@@ -277,6 +279,7 @@ function applySelectedPlan(
   if (changed || phaseChanged || stalled) {
     clearCombatRoute(ship);
     delete ship.flightPass;
+    delete ship.regularManeuver;
     delete ship.lastPlanPhaseChangeAt;
   }
   const { phase: _phase, ...fresh } = selected;
@@ -288,7 +291,54 @@ function applySelectedPlan(
   };
 }
 
-/** Only strategic reviews can replace a plan; movement ticks never replan. */
+/** Short tactical review, independent of the eight-second strategic clock. */
+function reviewLoadedBattery(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  elapsed: number
+): void {
+  const current = ship.strategy;
+  if (!current || !directional(current) || ship.ramApproach || ship.tactic === 'flee') return;
+  if (elapsed < (ship.nextWeaponReviewAt ?? 0) || elapsed - (current.postureSince ?? 0) < 2) return;
+  ship.nextWeaponReviewAt = elapsed + 2;
+  const currentGroup: WeaponPostureGroup = {
+    focus: current.focus === 'forward' ? 'forward' : 'broadside',
+    ...(current.broadsideFacing ? { facing: current.broadsideFacing } : {}),
+  };
+  const horizon = 4;
+  const currentDamage = projectedPostureDamage(ship, enemy, currentGroup, horizon);
+  const options = candidatePlans(ship, enemy, elapsed).filter(directional);
+  const groups = options.map((plan): WeaponPostureGroup => ({
+    focus: plan.focus === 'forward' ? 'forward' : 'broadside',
+    ...(plan.broadsideFacing ? { facing: plan.broadsideFacing } : {}),
+  }));
+  if (groups.length < 2) return;
+  const ranked = options
+    .map((plan, index) => {
+      const group = groups[index]!;
+      return {
+        plan,
+        damage: projectedPostureDamage(ship, enemy, group, horizon),
+        sequence: projectedBatterySequence(ship, enemy, group, groups),
+      };
+    })
+    .sort((a, b) => b.damage + b.sequence * 0.25 - (a.damage + a.sequence * 0.25));
+  const best = ranked[0];
+  const currentSequence = projectedBatterySequence(ship, enemy, currentGroup, groups);
+  if (!best || best.damage <= 0) return;
+  if (best.damage + best.sequence * 0.25 <= (currentDamage + currentSequence * 0.25) * 1.25) return;
+  if (best.plan.kind === current.kind && best.plan.broadsideFacing === current.broadsideFacing)
+    return;
+  applySelectedPlan(
+    ship,
+    enemy,
+    [{ ...best.plan, reason: 'Schussbereite Batterie nach Drehzeit und Ladezeit wählen' }],
+    elapsed,
+    true
+  );
+}
+
+/** Strategic reviews and bounded battery reviews own weapon posture. */
 export function reviewCombatStrategy(
   ship: MutableCombatant,
   enemy: MutableCombatant,
@@ -296,7 +346,11 @@ export function reviewCombatStrategy(
   elapsed: number
 ): void {
   const phaseChanged = damageLayerChanged(ship, enemy);
-  if (ship.hullHp <= 0 || (!phaseChanged && elapsed + 0.00001 < ship.nextStrategyReviewAt)) return;
+  if (ship.hullHp <= 0) return;
+  if (!phaseChanged && elapsed + 0.00001 < ship.nextStrategyReviewAt) {
+    reviewLoadedBattery(ship, enemy, elapsed);
+    return;
+  }
   if (phaseChanged) {
     ship.nextStrategyReviewAt = elapsed;
     ship.lastProgressAt = elapsed;

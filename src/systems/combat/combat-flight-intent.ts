@@ -9,16 +9,15 @@ import { weaponInArc } from './combat-weapon-geometry';
 import { hasClearCombatShot } from './combat-line-of-sight';
 import { mineBaitManeuver, pursuitManeuver } from './combat-tactical-maneuvers';
 import { ramFlankTarget } from './combat-ram-targeting';
-
-type TacticalKind = 'escape' | 'ram' | 'pursuit' | 'minefield';
-type FlightKind = TacticalKind | 'intercept' | 'pass' | 'extend';
-
-export interface CombatFlightIntent {
-  readonly direction: CombatPoint;
-  readonly speedFactor: number;
-  readonly kind: FlightKind;
-  readonly destination?: CombatPoint;
-}
+import {
+  maneuverUtility,
+  hostileArcDamage,
+  preferredFlank,
+  type CombatFlightIntent,
+  type RegularOption,
+} from './combat-maneuver-utility';
+export type { CombatFlightIntent } from './combat-maneuver-utility';
+import { asteroidCoverHeading } from './combat-asteroid-cover';
 
 /** Do not turn back into the arena when the ship has reached its exit marker. */
 function escapeGateDirection(
@@ -219,12 +218,190 @@ function stalledCloseEncounter(
   return range < 155 && separating < 12 && enemy.tactic !== 'flee';
 }
 
+function coolingUnderFire(ship: MutableCombatant, enemy: MutableCombatant, range: number): boolean {
+  if (!ship.strategy || ship.strategy.kind === 'tractor_lock' || ship.tactic === 'minefield')
+    return false;
+  const own = ship.setup.weapons ?? [];
+  const usable = own.filter((part) => part.weapon && part.weapon.rangeMeters >= range);
+  if (!usable.length) return false;
+  if (
+    own.some(
+      (part, index) =>
+        part.weapon && range <= part.weapon.rangeMeters && (ship.cooldowns?.[index] ?? 0) < 2.5
+    )
+  )
+    return false;
+  return (enemy.setup.weapons ?? []).some(
+    (part, index) =>
+      part.weapon &&
+      range <= part.weapon.rangeMeters &&
+      (enemy.cooldowns?.[index] ?? 0) < 0.75 &&
+      weaponInArc(enemy, ship.position, index, part.weapon)
+  );
+}
+
 function extendIntent(away: CombatPoint, side: CombatPoint): CombatFlightIntent {
   return {
     kind: 'extend',
     direction: normalize(away.x + side.x * 0.4, away.y + side.y * 0.4),
     speedFactor: 0.88,
   };
+}
+
+interface RegularGeometry {
+  readonly range: number;
+  readonly desiredRange: number;
+  readonly toward: CombatPoint;
+  readonly away: CombatPoint;
+  readonly side: CombatPoint;
+  readonly firingLane: boolean;
+}
+
+function attackOptions(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  geometry: RegularGeometry
+): RegularOption[] {
+  const { range, desiredRange, toward, away, side, firingLane } = geometry;
+  const destination = {
+    x: enemy.position.x + enemy.velocity.x * 0.6,
+    y: enemy.position.y + enemy.velocity.y * 0.6,
+  };
+  const options: RegularOption[] = [
+    {
+      label: 'approach',
+      baseline: 1,
+      intent: {
+        kind: 'intercept',
+        direction: normalize(destination.x - ship.position.x, destination.y - ship.position.y),
+        destination,
+        speedFactor: 0.95,
+      },
+    },
+  ];
+  if (readyForAttackPass(ship, enemy, range, desiredRange, toward, firingLane, arena)) {
+    const copy = { ...ship };
+    const intent = beginAttackPass(copy, enemy, arena, range, side);
+    options.push({ label: 'pass', intent, baseline: 1.3 });
+  }
+  if (range < desiredRange * 1.2 && firingLane && ship.strategy?.focus !== 'forward') {
+    const radial = Math.max(-0.55, Math.min(0.55, (range - desiredRange) / desiredRange));
+    options.push({
+      label: 'orbit',
+      baseline: 1.2,
+      intent: {
+        kind: 'intercept',
+        direction: normalize(side.x + toward.x * radial, side.y + toward.y * radial),
+        speedFactor: 0.75,
+      },
+    });
+  }
+  if (range < desiredRange * 1.15 && coolingUnderFire(ship, enemy, range)) {
+    options.push({ label: 'extend', baseline: 1.4, intent: extendIntent(away, side) });
+  }
+  return appendDefensiveOptions(ship, enemy, arena, geometry, options);
+}
+
+function appendDefensiveOptions(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  geometry: RegularGeometry,
+  options: RegularOption[]
+): RegularOption[] {
+  if (!ship.setup.weapons?.some((part) => part.weapon) || !ship.strategy || !enemy.setup)
+    return options;
+  const { range, desiredRange, side, toward, away, firingLane } = geometry;
+  if (firingLane && range < desiredRange * 1.3 && hostileArcDamage(enemy, ship, arena, 2) > 0) {
+    options.push({
+      label: 'flank',
+      baseline: 1.08,
+      intent: {
+        kind: 'intercept',
+        direction: preferredFlank(ship, enemy, side, toward, desiredRange, arena),
+        speedFactor: 0.85,
+      },
+    });
+    if (!options.some((option) => option.label === 'extend')) {
+      options.push({ label: 'extend', baseline: 0.9, intent: extendIntent(away, side) });
+    }
+  }
+  const vulnerable = ship.hullHp < ship.hullMaxHp * 0.65;
+  const depletedShield = ship.shieldMaxHp > 0 && ship.shieldHp <= ship.shieldMaxHp * 0.4;
+  const seekCover = vulnerable || depletedShield || ship.strategy.focus === 'turret';
+  const cover = seekCover ? asteroidCoverHeading(ship, enemy, arena, true) : null;
+  if (cover) {
+    options.push({
+      label: 'cover',
+      baseline: 1.1,
+      intent: { kind: 'cover', direction: cover, speedFactor: 0.85 },
+    });
+  }
+  return options;
+}
+
+function preferredAttackIntent(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  geometry: RegularGeometry,
+  options: readonly RegularOption[]
+): CombatFlightIntent | null {
+  const passReady = options.some((option) => option.label === 'pass');
+  const cooling = coolingUnderFire(ship, enemy, geometry.range);
+  const defensive =
+    ship.shieldHp <= (ship.shieldMaxHp ?? 0) * 0.4 &&
+    hostileArcDamage(enemy, ship, arena, 2) > Math.max(1, ship.hullHp + ship.shieldHp) * 0.18;
+  const forward = ship.strategy?.focus === 'forward';
+  const opposedBroadsides =
+    ship.strategy?.focus === 'broadside' &&
+    enemy.strategy?.focus === 'broadside' &&
+    ship.strategy.broadsideFacing !== enemy.strategy.broadsideFacing;
+  const canCommit = !cooling && !defensive;
+  // Preserve aligned bow attacks and opposed parallel broadside passages.
+  if (passReady && canCommit && (forward || opposedBroadsides)) {
+    delete ship.regularManeuver;
+    return beginAttackPass(ship, enemy, arena, geometry.range, geometry.side);
+  }
+  // Healthy bow ships acquire a firing lane before choosing another lateral tactic.
+  if (arena.obstacles?.length && forward && canCommit && ship.hullHp >= ship.hullMaxHp * 0.65) {
+    ship.regularManeuver = { label: 'approach', remaining: 0 };
+    return options[0]!.intent;
+  }
+  return null;
+}
+
+function selectRegularManeuver(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  geometry: RegularGeometry,
+  dt: number
+): CombatFlightIntent {
+  const options = attackOptions(ship, enemy, arena, geometry);
+  // Preserve the established behavior for unarmed actors and test fixtures.
+  const armed =
+    ship.setup.weapons?.some((part) => part.weapon) && Boolean(enemy.setup) && !!ship.cooldowns;
+  const previous = ship.regularManeuver;
+  const preferred = preferredAttackIntent(ship, enemy, arena, geometry, options);
+  if (preferred) return preferred;
+  const remaining = Math.max(0, (previous?.remaining ?? 0) - dt);
+  const retained =
+    armed && remaining > 0 ? options.find((option) => option.label === previous?.label) : null;
+  const selected =
+    retained ??
+    options.reduce((best, option) => {
+      const score = (candidate: RegularOption) =>
+        armed
+          ? maneuverUtility(ship, enemy, candidate, options, geometry.desiredRange, arena)
+          : candidate.baseline;
+      return score(option) > score(best) ? option : best;
+    });
+  ship.regularManeuver = { label: selected.label, remaining: retained ? remaining : 1 };
+  return selected.label === 'pass'
+    ? beginAttackPass(ship, enemy, arena, geometry.range, geometry.side)
+    : selected.intent;
 }
 
 export function chooseCombatFlightIntent(
@@ -306,28 +483,11 @@ export function chooseCombatFlightIntent(
     return extendIntent(away, side);
   }
 
-  if (readyForAttackPass(ship, enemy, range, desiredRange, toward, firingLane, arena)) {
-    return beginAttackPass(ship, enemy, arena, range, side);
-  }
-
-  if (range < desiredRange * 1.2 && firingLane && ship.strategy?.focus !== 'forward') {
-    // Orbit only with a viable firing lane and a non-frontal weapon posture.
-    // Fixed bow guns must first build a real closing pass, not circle at range.
-    const rangeError = (range - desiredRange) / desiredRange;
-    const radial = Math.max(-0.55, Math.min(0.55, rangeError));
-    return {
-      kind: 'intercept',
-      direction: normalize(side.x + toward.x * radial, side.y + toward.y * radial),
-      speedFactor: 0.75,
-    };
-  }
-  return {
-    kind: 'intercept',
-    direction: normalize(dx + enemy.velocity.x * 0.6, dy + enemy.velocity.y * 0.6),
-    destination: {
-      x: enemy.position.x + enemy.velocity.x * 0.6,
-      y: enemy.position.y + enemy.velocity.y * 0.6,
-    },
-    speedFactor: 0.95,
-  };
+  return selectRegularManeuver(
+    ship,
+    enemy,
+    arena,
+    { range, desiredRange, toward, away, side, firingLane },
+    deltaSeconds
+  );
 }

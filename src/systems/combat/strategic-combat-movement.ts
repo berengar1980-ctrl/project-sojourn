@@ -309,6 +309,16 @@ function movePowerlessCombatant(
   resolveArenaObstacles(combatant, arena, claimImpact);
 }
 
+function advanceRamTacticalCooldown(ship: MutableCombatant, dt: number): void {
+  if (ship.ramCooldownSeconds !== undefined) {
+    ship.ramCooldownSeconds = Math.max(0, ship.ramCooldownSeconds - dt);
+    if (ship.ramCooldownSeconds === 0) delete ship.ramCooldownSeconds;
+  }
+  if ((ship.ramApproach?.failedAttempts ?? 0) < 2) return;
+  ship.ramCooldownSeconds = ship.setup.weapons.some((part) => part.weapon) ? 35 : 12;
+  delete ship.ramApproach;
+}
+
 export function moveCombatant(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -334,6 +344,7 @@ export function moveCombatant(
     movePowerlessCombatant(combatant, enemy, arena, deltaSeconds, claimImpact);
     return;
   }
+  advanceRamTacticalCooldown(combatant, deltaSeconds);
   const deliberateRam = usefulRamAttempt(combatant, enemy);
   if (!deliberateRam) delete combatant.ramApproach;
   const intent = chooseCombatFlightIntent(

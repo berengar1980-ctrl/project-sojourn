@@ -3,7 +3,16 @@ import type { CombatPoint, CombatShieldGeometry } from './combat-geometry-types'
 export type { CombatPoint, CombatShieldGeometry } from './combat-geometry-types';
 import type { HullScar } from '../../core/hull-scars';
 import type { ShipArmorProtection, ShipWeaponFamily } from '../../core/ship-types';
-import type { AsteroidPhysics } from '../../core/local-space-types';
+import type {
+  CombatVisualAsteroid,
+  StrategicCombatObstacle,
+  SharedFieldCombatWorld,
+} from './combat-field-body-types';
+export type {
+  CombatVisualAsteroid,
+  StrategicCombatObstacle,
+  SharedFieldCombatWorld,
+} from './combat-field-body-types';
 import type {
   SalvageDebrisVariant,
   SalvageSectionVariant,
@@ -281,40 +290,6 @@ export interface StrategicCombatSnapshot {
     readonly backdropSeed?: number;
   };
 }
-export interface CombatVisualAsteroid {
-  readonly destroyedShipId?: string;
-  readonly contactGeometry?: 'circle';
-  readonly debrisVariant?: SalvageDebrisVariant;
-  readonly sectionVariant?: SalvageSectionVariant;
-  readonly combatWreckVariant?: CombatWreckVariant;
-  readonly containerVariant?: SalvageContainerVariant;
-  rotation3d?: { x: number; y: number; z: number };
-  readonly spin3d?: Readonly<{ x: number; y: number; z: number }>;
-  readonly effectSeed?: number;
-  readonly id: string;
-  readonly position: { x: number; y: number };
-  readonly velocity: CombatPoint;
-  readonly angularVelocity: number;
-  readonly physics?: AsteroidPhysics;
-  readonly radius: number;
-  /** Solid contact radius, separate from the nominal visual envelope. */
-  readonly collisionRadius?: number;
-  rotation: number;
-  readonly kind: 'resource' | 'debris';
-  /** Physical route classification carried across combat/local-space transitions. */
-  readonly routeBlocking?: boolean;
-}
-export interface StrategicCombatObstacle {
-  readonly id: string;
-  readonly position: CombatPoint;
-  readonly radius: number;
-  readonly velocity?: CombatPoint;
-}
-export interface SharedFieldCombatWorld {
-  readonly asteroids: CombatVisualAsteroid[];
-  readonly removedIds: Set<string>;
-  advanced: boolean;
-}
 export interface StrategicCombatArenaOptions {
   readonly fieldWorld?: SharedFieldCombatWorld;
   readonly useFieldBounds?: boolean;
@@ -374,6 +349,11 @@ export interface MutableCombatant extends ManeuveringShipState, CombatRamState {
   tactic: CombatTactic;
   strategy: CombatStrategyPlan | null;
   nextStrategyReviewAt: number;
+  nextWeaponReviewAt?: number;
+  regularManeuver?: {
+    label: 'approach' | 'orbit' | 'pass' | 'extend' | 'flank' | 'cover';
+    remaining: number;
+  };
   lastPlanPhaseChangeAt?: number;
   combatTacticLocked?: boolean;
   nextCommitmentReviewAt?: number;
@@ -456,6 +436,8 @@ export interface MutableThrownAsteroid {
   readonly rotation3d?: Readonly<{ x: number; y: number; z: number }>;
   readonly effectSeed?: number;
   owner: StrategicCombatSide;
+  heldRock?: CombatVisualAsteroid;
+  heldMine?: MutableMine;
   asteroidId: string;
   mineDefinition?: ShipMineDefinition;
   position: { x: number; y: number };

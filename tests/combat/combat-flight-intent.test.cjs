@@ -180,3 +180,74 @@ stuck.flightPass = {
 };
 assert.equal(order(stuck, stuckEnemy).kind, 'extend', 'close stalled flyby yields to separation');
 assert.equal(stuck.flightPass, undefined);
+
+// A loaded enemy should not be given a fresh close pass while all own guns cool.
+const cooling = ship(1000);
+const armedTarget = ship(1800);
+const gun = {
+  weapon: {
+    mount: 'forward',
+    rangeMeters: 1200,
+    arcDegrees: 120,
+    cooldownSeconds: 8,
+    shieldDamage: 50,
+    hullDamage: 50,
+  },
+};
+for (const pilot of [cooling, armedTarget]) {
+  pilot.setup.weapons = [gun];
+  pilot.hullHp = 100;
+  pilot.shieldHp = 100;
+  pilot.cooldowns = [0];
+  pilot.setup.cycleTimeMultiplier = 1;
+}
+cooling.cooldowns[0] = 6;
+armedTarget.headingRadians = Math.PI;
+assert.equal(
+  order(cooling, armedTarget).kind,
+  'extend',
+  'cooling ship avoids a loaded hostile gun'
+);
+console.log('PASS tactical utility and cooldown-based spacing');
+
+const { hostileArcDamage, maneuverUtility } = loadStandaloneTypeScriptModule(
+  path.resolve(__dirname, '../..'),
+  'src/systems/combat/combat-maneuver-utility.ts'
+);
+const exposed = ship(1200);
+exposed.hullHp = 100;
+exposed.shieldHp = 0;
+const frontGun = ship(1000);
+frontGun.setup.weapons = [gun];
+frontGun.cooldowns = [0];
+frontGun.setup.cycleTimeMultiplier = 1;
+assert(hostileArcDamage(frontGun, exposed, arena, 2) > 0);
+frontGun.headingRadians = Math.PI;
+assert.equal(hostileArcDamage(frontGun, exposed, arena, 2), 0, 'rear blind spot has no bow fire');
+frontGun.headingRadians = 0;
+exposed.setup.armor = { front: 0, rear: 0.6, port: 0, starboard: 0 };
+const armoredThreat = hostileArcDamage(frontGun, exposed, arena, 2);
+exposed.setup.armor.rear = 0;
+assert(hostileArcDamage(frontGun, exposed, arena, 2) > armoredThreat);
+assert.equal(
+  hostileArcDamage(
+    frontGun,
+    exposed,
+    {
+      ...arena,
+      obstacles: [{ id: 'cover', position: { x: 1100, y: 1000 }, radius: 40 }],
+    },
+    2
+  ),
+  0,
+  'asteroid cover blocks forecast incoming fire'
+);
+const before = structuredClone(exposed);
+const candidate = {
+  label: 'extend',
+  baseline: 1,
+  intent: { kind: 'extend', direction: { x: 1, y: 0 }, speedFactor: 0.85 },
+};
+assert(Number.isFinite(maneuverUtility(exposed, frontGun, candidate, [candidate], 600, arena)));
+assert.deepEqual(exposed, before, 'tactical forecast cannot mutate a live flight actor');
+console.log('PASS actual hostile arcs, armor facing, cover and detached maneuver forecast');

@@ -159,7 +159,14 @@ export function steerCombatRoute(
   let { direction, targetSpeedFactor } = posture;
   const mineAvoidance = avoidDetectedMine(combatant, side, activeMines, direction);
   const fleeing = posture.intentKind === 'escape';
-  const cover = deliberateRam || fleeing ? null : asteroidCoverHeading(combatant, enemy, arena);
+  const cover =
+    deliberateRam || fleeing
+      ? null
+      : posture.intentKind === 'cover'
+        ? direction
+        : combatant.regularManeuver
+          ? null
+          : asteroidCoverHeading(combatant, enemy, arena);
   // Only tactical goals here. The common maneuver planner owns obstacle avoidance.
   direction = applyMineAvoidance(cover ?? direction, mineAvoidance);
   if (deliberateRam) {

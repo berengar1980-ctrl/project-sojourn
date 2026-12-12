@@ -83,3 +83,56 @@ runtime.thrownAsteroids.push(wreck);
 advanceThrownAsteroids(runtime, 0.08);
 assert(Math.abs(defender.hullHp - (300 - 95 / 3)) < 1e-8, 'wreck throw uses one-third hull damage');
 console.log('PASS shield-gated tractor asteroid projectile and dual-layer impact');
+
+// A moving opponent during charge must be aimed at using the final rock position.
+const movingOwner = ship(200, 0);
+const movingTarget = ship(650, 120);
+const movingRuntime = {
+  arena: { asteroids: [{ ...asteroid, position: { x: 300, y: 250 } }], obstacles: [] },
+  attacker: movingOwner,
+  defender: movingTarget,
+  thrownAsteroids: [],
+  elapsedSeconds: 0,
+  combatLog: [],
+  impactSerial: 0,
+};
+movingTarget.velocity.y = 120;
+maybeLaunchTractorAsteroid(movingRuntime, 'attacker', movingOwner, movingTarget);
+assert.equal(movingRuntime.thrownAsteroids.length, 1);
+for (let tick = 0; tick < 60; tick += 1) {
+  movingTarget.position.y += movingTarget.velocity.y * 0.08;
+  movingOwner.position.x += 2;
+  advanceThrownAsteroids(movingRuntime, 0.08);
+}
+assert(movingTarget.shieldHp < 120, 'release-time intercept hits the moving target');
+assert.equal(movingOwner.hullHp, 300, 'throw never damages its own source');
+console.log('PASS release-time lead and live tractor anchor');
+
+const blockedOwner = ship(200, 0);
+const blockedTarget = ship(650, 120);
+const blockedRuntime = {
+  arena: { asteroids: [{ ...asteroid, position: { x: 100, y: 250 } }], obstacles: [] },
+  attacker: blockedOwner,
+  defender: blockedTarget,
+  thrownAsteroids: [],
+  mines: [],
+  elapsedSeconds: 0,
+  combatLog: [],
+  impactSerial: 0,
+};
+maybeLaunchTractorAsteroid(blockedRuntime, 'attacker', blockedOwner, blockedTarget);
+assert.equal(blockedRuntime.thrownAsteroids.length, 0, 'reject a throw through the owner');
+assert.equal(blockedRuntime.arena.asteroids.length, 1, 'unsafe payload stays in the field');
+blockedRuntime.arena.asteroids[0].position.x = 300;
+maybeLaunchTractorAsteroid(blockedRuntime, 'attacker', blockedOwner, blockedTarget);
+assert.equal(blockedRuntime.thrownAsteroids.length, 1);
+blockedRuntime.arena.obstacles.push({
+  id: 'blocker',
+  position: { x: 475, y: 250 },
+  radius: 30,
+});
+for (let tick = 0; tick < 50; tick += 1) advanceThrownAsteroids(blockedRuntime, 0.08);
+assert.equal(blockedRuntime.thrownAsteroids.length, 0, 'blocked throw eventually releases payload');
+assert.equal(blockedRuntime.arena.asteroids.length, 1, 'aborted capture returns the original rock');
+assert.equal(blockedTarget.shieldHp, 120, 'blocked throw deals no damage');
+console.log('PASS own-ship clearance and blocked-release recovery');

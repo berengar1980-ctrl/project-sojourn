@@ -9,14 +9,14 @@ import { normalize } from './strategic-combat-geometry';
 export function asteroidCoverHeading(
   ship: MutableCombatant,
   enemy: MutableCombatant,
-  arena: StrategicCombatArenaOptions
+  arena: StrategicCombatArenaOptions,
+  tacticalReview = false
 ): CombatPoint | null {
   // Cover belongs to an actual ranged skirmish, never to a frontal
   // or broadside attack that needs to close through the asteroid field.
   if (
     !ship.setup.aiControlled ||
-    ship.tactic !== 'kite' ||
-    ship.strategy?.focus !== 'turret' ||
+    (!tacticalReview && (ship.tactic !== 'kite' || ship.strategy?.focus !== 'turret')) ||
     ship.shieldHp > ship.shieldMaxHp * 0.4
   )
     return null;

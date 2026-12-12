@@ -250,3 +250,58 @@ assert(
     0,
   'opposite weapon configuration actually fires its bow hull battery'
 );
+
+const { projectedPostureDamage } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/combat-weapon-posture-score.ts'
+);
+const { usefulRamAttempt } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/combat/combat-ram-opportunity.ts'
+);
+const readyFront = {
+  ...strongFront,
+  weapon: { ...strongFront.weapon, rangeMeters: 1000, cooldownSeconds: 10 },
+};
+const readySide = {
+  ...heavySide,
+  weapon: { ...heavySide.weapon, rangeMeters: 1000, cooldownSeconds: 2 },
+};
+const battery = makeShip('battery', [readyFront, readySide], ['forward', 'port']);
+const batteryTarget = makeShip('battery-target', [turret], ['forward'], 1100);
+batteryTarget.shieldHp = 0;
+battery.cooldowns[0] = 9;
+battery.cooldowns[1] = 0;
+assert.equal(
+  projectedPostureDamage(battery, batteryTarget, { focus: 'forward' }, 4),
+  0,
+  'cooling bow cannot contribute within the tactical horizon'
+);
+assert(
+  projectedPostureDamage(battery, batteryTarget, { focus: 'broadside', facing: 'port' }, 4) > 0,
+  'loaded broadside has time to turn and fire'
+);
+battery.strategy = {
+  kind: 'frontal',
+  focus: 'forward',
+  desiredRange: 800,
+  score: 100,
+  targetShielded: false,
+  postureSince: 0,
+  reason: 'test',
+};
+battery.nextStrategyReviewAt = 8;
+reviewCombatStrategy(battery, batteryTarget, 'attacker', 2);
+assert.equal(
+  battery.strategy.kind,
+  'broadside',
+  'loaded alternate battery wins the tactical review'
+);
+assert.equal(battery.nextStrategyReviewAt, 8, 'strategic review clock is unchanged');
+battery.setup.armor = { front: 0.15 };
+battery.hullHp = battery.hullMaxHp;
+batteryTarget.hullHp = 120;
+assert.equal(usefulRamAttempt(battery, batteryTarget), false, 'useful guns beat a risky ram');
+battery.ramCooldownSeconds = 20;
+assert.equal(usefulRamAttempt(battery, batteryTarget), false, 'ram cooldown blocks re-entry');
+console.log('PASS projected battery readiness and tactical ram suppression');
