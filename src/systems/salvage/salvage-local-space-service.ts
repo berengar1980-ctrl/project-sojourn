@@ -98,6 +98,15 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     this.ship = createInitialSalvageShip(options.field);
   }
 
+  /** Hot-path reads must not rebuild recovery chances for every wreck. */
+  getShipState(): LocalShipState {
+    return this.ship;
+  }
+
+  getShipSystems(): Pick<SalvageLocalSpaceSnapshot, 'shield' | 'hull'> {
+    return this.collisionShields?.snapshot() ?? {};
+  }
+
   getSnapshot(): SalvageLocalSpaceSnapshot {
     return createSalvageLocalSpaceSnapshot({
       field: this.options.field,

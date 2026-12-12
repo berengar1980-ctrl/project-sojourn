@@ -36,6 +36,87 @@ async function awaitServer() {
   throw new Error('Vite did not start: ' + output);
 }
 
+async function verifySalvageArrival(browser) {
+  const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('crash', () => errors.push('Chromium renderer crashed'));
+  try {
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    await page.locator('.harrow-start').waitFor();
+    const eventId = await page.evaluate(async () => {
+      const { createGameController } = await import('/src/app/game-controller.ts');
+      const { narrowsSector } = await import('/src/data/maps/narrows-sector.ts');
+      const { createNavigationService } = await import('/src/systems/navigation/index.ts');
+      const { getShipDefinition, DEFAULT_PLAYER_SHIP_ID } =
+        await import('/src/systems/ships/ship-registry.ts');
+      const { createPlayerProfile } = await import('/src/core/player-profile.ts');
+      const root = globalThis.document.querySelector('#app');
+      root.replaceChildren();
+      const ship = getShipDefinition(DEFAULT_PLAYER_SHIP_ID);
+      const navigation = createNavigationService(
+        narrowsSector,
+        narrowsSector.startLocationId,
+        ship.navigation.cruiseSpeed
+      );
+      const game = createGameController({
+        root,
+        ship,
+        navigation,
+        playerProfile: createPlayerProfile({
+          portraitId: 1,
+          captainName: 'Testpilot',
+          shipName: 'Bergungstest',
+        }),
+        onReturnToMainMenu() {},
+      });
+      const events = game.careerSnapshot().sections.operations.salvageEvents.events;
+      const event = events.find((entry) => entry.type === 'special-wreck' && !entry.resolved);
+      if (!event) throw new Error('No special salvage mission generated at campaign startup');
+      // Bypass long interstellar transit, not the actual campaign arrival/mount/tick path.
+      const location = {
+        id: event.id,
+        name: event.title,
+        kind: 'wreck',
+        position: event.position,
+        radius: 9,
+        description: event.description,
+        activities: { salvage: true },
+        dangerLevel: 1,
+      };
+      if (
+        !navigation.setWorld(
+          { ...narrowsSector, locations: [...narrowsSector.locations, location] },
+          event.id
+        )
+      )
+        throw new Error('Unable to stage arrival at the salvage mission');
+      let frames = 0;
+      function frame() {
+        game.tick(1 / 60);
+        frames += 1;
+        if (frames < 180) globalThis.requestAnimationFrame(frame);
+        else globalThis.document.body.dataset.salvageTestFrames = String(frames);
+      }
+      globalThis.requestAnimationFrame(frame);
+      return event.id;
+    });
+    assert(eventId.startsWith('salvage-special-'));
+    const canvas = page.locator('.salvage-space-canvas');
+    await canvas.waitFor({ timeout: 60000 });
+    await page.waitForFunction(
+      () => globalThis.document.body.dataset.salvageTestFrames === '180',
+      undefined,
+      { timeout: 60000 }
+    );
+    assert(await canvas.evaluate((element) => element.width > 0 && element.height > 0));
+    assert.deepEqual(errors, [], 'No browser crash or exception after salvage mission arrival');
+    console.log('PASS browser: campaign salvager enters a special wreck mission and runs 180 frames');
+  } finally {
+    await page.close();
+  }
+}
+
 (async () => {
   let browser;
   try {
@@ -72,6 +153,8 @@ async function awaitServer() {
       'PASS browser: character editor, real campaign bootstrap, map canvas and running game loop'
     );
     await page.screenshot({ path: '/tmp/sojourn-campaign-startup.png', fullPage: true });
+    await page.close();
+    await verifySalvageArrival(browser);
   } finally {
     await browser?.close();
     server.kill('SIGTERM');

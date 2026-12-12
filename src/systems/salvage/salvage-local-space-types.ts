@@ -16,6 +16,8 @@ import type { SalvageComponentCollector, SalvageResourceCollector } from './salv
 
 export interface SalvageLocalSpaceService {
   getSnapshot(): SalvageLocalSpaceSnapshot;
+  getShipState(): SalvageLocalSpaceSnapshot['ship'];
+  getShipSystems(): Pick<SalvageLocalSpaceSnapshot, 'shield' | 'hull'>;
   selectWreck(wreckId: string | null): SalvageLocalSpaceSnapshot;
   startLongRangeScan(): SalvageLocalSpaceSnapshot;
   recordShipShieldContact(normal: WorldPoint, overlap: number): void;

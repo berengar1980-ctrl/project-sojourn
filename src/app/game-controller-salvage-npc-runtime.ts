@@ -161,7 +161,7 @@ export function createNpcSalvageRuntime(
       if (!intruder) return;
       const ownerPosition =
         claim.ownerId === 'player'
-          ? binding.player?.service.getSnapshot().ship.position
+          ? binding.player?.service.getShipState().position
           : runtime.ships.find((ship) => ship.npcId === claim.ownerId)?.position;
       binding.onClaimRecovery?.(field, wreck.id, npc.id, value, intruder.position, ownerPosition);
     },
@@ -172,9 +172,9 @@ export function createNpcSalvageRuntime(
     get playerShip() {
       return binding.player?.ship;
     },
-    getPlayerShipState: () => binding.player?.service.getSnapshot().ship,
+    getPlayerShipState: () => binding.player?.service.getShipState(),
     getPlayerManagedWreckId: () => binding.player?.managedWreckId,
-    getPlayerShieldActive: () => (binding.player?.service.getSnapshot().shield?.currentHp ?? 1) > 0,
+    getPlayerShieldActive: () => (binding.player?.service.getShipSystems().shield?.currentHp ?? 1) > 0,
     onPlayerShieldContact: (normal, overlap) =>
       binding.player?.service.recordShipShieldContact(normal, overlap),
   });
@@ -203,8 +203,8 @@ function bindSalvageRuntimeTraffic(
       activePlayer
         ? {
             ship: activePlayer.ship,
-            pose: activePlayer.service.getSnapshot().ship,
-            shieldActive: (activePlayer.service.getSnapshot().shield?.currentHp ?? 1) > 0,
+            pose: activePlayer.service.getShipState(),
+            shieldActive: (activePlayer.service.getShipSystems().shield?.currentHp ?? 1) > 0,
             fixed: activePlayer.fixed(),
           }
         : undefined,

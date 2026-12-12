@@ -220,7 +220,7 @@ function tickSalvageTraffic(
   duels: readonly StrategicCombatSnapshot[]
 ): void {
   const { options, service, npcSalvage } = context;
-  const playerBody = service.getSnapshot().ship;
+  const playerBody = service.getShipState();
   // During player combat the PvP solver is the only source of the drone pose.
   if (combat?.defender.id === 'security-drone:' + context.field.sourceLocationId) {
     context.drone.syncCombatPose(
@@ -238,7 +238,7 @@ function tickSalvageTraffic(
     pirates: context.pirates,
     sectorNpcs: options.sectorNpcs,
     salvagers: npcSalvage.ships,
-    playerPosition: combat?.attacker.position ?? service.getSnapshot().ship.position,
+    playerPosition: combat?.attacker.position ?? service.getShipState().position,
     playerRadius: Math.max(18, options.ship.nominalLengthMeters * 0.35),
     ...(!combat && { playerThreat: salvagePlayerThreat(options) }),
     ...(!combat && {
@@ -304,7 +304,7 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
       }
     }
     if (context.state.distressTow) {
-      const player = service.getSnapshot().ship;
+      const player = service.getShipState();
       context.state.distressTow = advanceDistressTow(
         context.state.distressTow,
         player.position,
@@ -333,7 +333,7 @@ function tickSalvageScene(context: SalvageSceneRuntime, deltaSeconds: number): v
   if (combat) {
     updateCombatShipAudio(options.audio, hardpoints, combat, audioTime);
   } else {
-    options.audio.updatePlayerRcs(hardpoints, service.getSnapshot().ship, audioTime);
+    options.audio.updatePlayerRcs(hardpoints, service.getShipState(), audioTime);
   }
   if (fieldCombat) {
     options.onCombatBystanders?.(
@@ -435,7 +435,7 @@ function sceneController(context: SalvageSceneRuntime): SalvageSceneController {
   const { field, options, service } = context;
   return {
     body(id) {
-      if (id === 'player') return service.getSnapshot().ship;
+      if (id === 'player') return service.getShipState();
       if (id === 'security-drone:' + field.sourceLocationId) return context.drone;
       return context.pirates.body(id) ?? context.npcSalvage.ships.find((ship) => ship.npcId === id);
     },
@@ -446,7 +446,7 @@ function sceneController(context: SalvageSceneRuntime): SalvageSceneController {
       return field;
     },
     getCombatCondition() {
-      const { shield, hull } = service.getSnapshot();
+      const { shield, hull } = service.getShipSystems();
       return shield && hull
         ? {
             shieldHp: shield.currentHp,
@@ -457,7 +457,7 @@ function sceneController(context: SalvageSceneRuntime): SalvageSceneController {
     },
     canAttachDistressTow() {
       const wreck = context.field.wrecks[0];
-      return !!wreck && distressTowWithinRange(service.getSnapshot().ship.position, wreck.position);
+      return !!wreck && distressTowWithinRange(service.getShipState().position, wreck.position);
     },
     updateSectorEvent(event) {
       context.state.activeSectorEvent = event;

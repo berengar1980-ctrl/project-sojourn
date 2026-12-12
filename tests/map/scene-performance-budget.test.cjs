@@ -64,6 +64,47 @@ const salvage = file('src/app/game-controller-salvage.ts');
 assert(salvage.includes('SALVAGE_PRESENTATION_INTERVAL_MS'));
 assert(salvage.includes('npcSalvage.tick(deltaSeconds)'));
 assert(salvage.includes('lastSalvagePresentation.set(context, now)'));
+const salvageRenderer = file('src/ui/salvage/salvage-space-renderer.ts');
+assert(salvageRenderer.includes('resizeMapCanvasBackingStore(this.canvas, this.context'));
+assert(salvageRenderer.includes('this.lifecycle.destroy()'));
+assert(salvageRenderer.includes('this.sharedCombatRenderer?.destroy()'));
+assert(salvageRenderer.includes('image.onload = this.lifecycle.requestRedraw'));
+assert(file('src/ui/salvage/salvage-space-panel.ts').includes('renderer.destroy()'));
+assert(file('src/ui/local-space/local-space-panel.ts').includes('renderer.destroy()'));
+assert(file('src/ui/salvage/salvage-scene-layers.ts').includes('fieldShipInView(this.camera'));
+assert(file('src/ui/local-space/local-space-scene-layers.ts').includes('fieldShipInView(this.camera'));
+assert(file('src/ui/ships/ship-lighting-renderer.ts').includes('MAX_LIGHTING_RASTER_EDGE = 1024'));
+assert(!file('src/app/game-controller-salvage-npc-runtime.ts').includes('service.getSnapshot()'));
+const { FieldSceneRenderLifecycle } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/map/field-scene-render-lifecycle.ts'
+);
+let redraws = 0;
+let callback;
+globalThis.requestAnimationFrame = (next) => {
+  callback = next;
+  return 7;
+};
+globalThis.cancelAnimationFrame = () => {
+  callback = undefined;
+};
+try {
+  const lifecycle = new FieldSceneRenderLifecycle(() => redraws++);
+  lifecycle.requestRedraw();
+  const first = callback;
+  lifecycle.requestRedraw();
+  assert.equal(callback, first, 'multiple decoded sprites share one animation frame');
+  callback();
+  assert.equal(redraws, 1);
+  lifecycle.requestRedraw();
+  lifecycle.destroy();
+  assert.equal(callback, undefined, 'unmount cancels queued rendering');
+  lifecycle.requestRedraw();
+  assert.equal(callback, undefined, 'destroyed scene cannot schedule new rendering');
+} finally {
+  delete globalThis.requestAnimationFrame;
+  delete globalThis.cancelAnimationFrame;
+}
 const planner = file('src/systems/navigation/fuel-route-planner.ts');
 assert(planner.includes('const legCache = new Map<string, RoutePlan>()'));
 const fuelGuard = 'if (minimumFuel * FUEL_RESERVE > current.fuel + 1e-6) return null;';
