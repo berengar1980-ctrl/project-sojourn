@@ -144,10 +144,13 @@ async function verifySalvageArrival(browser) {
 }
 
 async function setTestLighting(page, enabled, headlights = true) {
-  await page.evaluate(async ({ enabled, headlights }) => {
-    const lighting = await import('/src/ui/space/detail-space-lighting.ts');
-    lighting.setDetailLightingPreferences(0.18, headlights, enabled);
-  }, { enabled, headlights });
+  await page.evaluate(
+    async (preferences) => {
+      const lighting = await import('/src/ui/space/detail-space-lighting.ts');
+      lighting.setDetailLightingPreferences(0.18, preferences.headlights, preferences.enabled);
+    },
+    { enabled, headlights }
+  );
 }
 
 async function stageKestrelArrival() {
