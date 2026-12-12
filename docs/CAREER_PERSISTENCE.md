@@ -1,5 +1,23 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Bergungsfeld-Einstieg und Render-Lebenszyklus (PR #488)
+
+Die neuen direkten Lesezugriffe auf Schiffspose, Schild und Hülle verwenden
+denselben vorhandenen lokalen Bergungsdienst wie der vollständige Snapshot.
+Sie vermeiden die wiederholte Berechnung der Komponenten-Bergungschancen
+bei reinen Positions-, Kontakt- und Audioabfragen. Der vollständige
+Snapshot und die bestehenden Checkpoint-Adapter bleiben erhalten.
+Ressourcenbestände, Fracht, Missionsstatus, NPC-Identitäten sowie
+Schiffs- und Feldzustände behalten ihre bisherigen Zustandsautoritäten.
+
+Canvas-Puffer, Bildlade-Callbacks, Sichtbarkeitsfilter und Lichttexturen
+sind flüchtige Darstellungsdaten. Sie werden bei Szenenwechsel freigegeben
+beziehungsweise aus den vorhandenen Zuständen neu aufgebaut. Keine neue
+Save-Version, Migration, persistente Eigenschaft oder Domainautorität.
+Der Chromium-Regressionstest prüft die Annahme einer Bergungsmission,
+den tatsächlichen Szeneneinstieg und 180 Simulationsframes; die
+bestehenden Career-Speicher- und Wiederanlauftests bleiben aktiv.
+
 ## Spielersalvager II und III (PR #477)
 
 Die vorhandene ID `salvage-100m-player-02` bleibt unverändert. Die neue
