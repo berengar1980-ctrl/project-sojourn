@@ -15,7 +15,9 @@ function importOgg(source, destination) {
 
 const [ambience, rcs, menu] = process.argv.slice(2);
 if (!ambience && !rcs && !menu) {
-  console.error('Usage: npm run audio:import-originals -- <ambience.ogg|-> <rcs.ogg|-> [menu.ogg|-]');
+  console.error(
+    'Usage: npm run audio:import-originals -- <ambience.ogg|-> <rcs.ogg|-> [menu.ogg|-]'
+  );
   process.exitCode = 1;
 } else {
   const output = path.resolve(__dirname, '../public/audio');
