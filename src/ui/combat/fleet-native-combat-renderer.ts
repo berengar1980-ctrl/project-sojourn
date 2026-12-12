@@ -20,8 +20,7 @@ import {
 } from './combat-native-weapon-painters';
 import {
   DRONE_ROTATION_PERIOD_SECONDS,
-  drawDroneShield,
-  drawDroneShieldHits,
+  drawCombatDroneShield,
 } from '../local-space/local-security-drone-visual';
 import { CombatAsteroidBackdrop } from './combat-asteroid-backdrop';
 import type {
@@ -473,23 +472,7 @@ export class FleetNativeCombatRenderer {
       definition?.nominalLengthMeters ?? 60,
       scale
     );
-    if (isDrone) {
-      drawDroneShield(
-        this.context,
-        geometry.center.x,
-        geometry.center.y,
-        geometry.width * 0.62,
-        combatant.shieldHp / Math.max(1, combatant.shieldMaxHp),
-        combatant.shieldImpacts.length > 0 ? 0.85 : 0
-      );
-      drawDroneShieldHits(
-        this.context,
-        geometry.center.x,
-        geometry.center.y,
-        geometry.width * 0.62,
-        combatant.shieldImpacts
-      );
-    }
+    if (isDrone) drawCombatDroneShield(this.context, geometry, combatant);
     if (combatant.pirateMark) drawPirateInsignia(this.context, combatant.pirateMark, geometry);
     if (hardpoints) {
       drawEmbeddedCombatThrusters(
