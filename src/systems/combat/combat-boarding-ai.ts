@@ -59,18 +59,11 @@ export interface BoardingOpportunity {
   readonly spaceChance: number;
 }
 
-export function evaluateBoardingOpportunity(
+function projectedCouplingDamage(
   ship: MutableCombatant,
   enemy: MutableCombatant,
-  arena: StrategicCombatArenaOptions,
-  additionalHostiles = 0
-): BoardingOpportunity | null {
-  if (!eligible(ship, enemy) || additionalHostiles > 0) return null;
-  const crewChance = boardingVictoryChance(ship.setup, enemy.setup);
-  if (crewChance < 0.57 || usefulRamAttempt(ship, enemy)) return null;
-  if (!hasClearTractorPath(ship.position, enemy.position, arena)) return null;
-  const spaceChance = estimatedVictoryChance(ship, enemy);
-  const hookChance = grappleChance(enemy.hullHp, enemy.hullMaxHp);
+  arena: StrategicCombatArenaOptions
+): number {
   const contact = shipContact(ship, enemy);
   const relativeSpeed = Math.hypot(
     ship.velocity.x - enemy.velocity.x,
@@ -83,45 +76,75 @@ export function evaluateBoardingOpportunity(
     2,
     12
   );
-  const hostile = Math.max(
+  return Math.max(
     hostileArcDamage(enemy, ship, arena, couplingSeconds) - ship.shieldHp,
     hullDamage(enemy, ship, arena, couplingSeconds) * 0.65,
     0
   );
-  if (hostile >= ship.hullHp * 0.55) return null;
-  const ownRatio = ship.hullHp / Math.max(1, ship.hullMaxHp);
-  const targetRatio = enemy.hullHp / Math.max(1, enemy.hullMaxHp);
-  const nextSalvo = hullDamage(ship, enemy, arena, 3);
-  const incoming = Math.max(0, hostileArcDamage(enemy, ship, arena, 3) - ship.shieldHp);
-  // A loaded finishing volley is preferable to a risky once-only hook.
-  if (nextSalvo >= enemy.hullHp * 0.85 && incoming < ship.hullHp * 0.25) return null;
+}
+
+function repairExposure(ship: MutableCombatant, hostile: number) {
   const budget = ship.setup.boardingRepairBudget;
   const currentRepair = repairCost(missingRepairPoints(ship.hullHp, ship.hullMaxHp), true);
-  const projectedRepair = repairCost(
-    missingRepairPoints(ship.hullHp - hostile, ship.hullMaxHp),
-    true
-  );
-  const financialPressure =
-    budget === undefined ? 0 : clamp((projectedRepair - budget) / Math.max(1, projectedRepair), 0, 1);
-  const affordableCoupling = budget === undefined || budget >= projectedRepair;
-  const survival = clamp(1 - hostile / Math.max(1, ship.hullHp), 0, 1);
-  const boardValue = hookChance * crewChance * survival;
-  const urgency = (1 - ownRatio) * 0.18 + financialPressure * 0.13;
-  // Wait for a better hull window if the next salvo improves it without excessive exposure.
+  const projectedRepair = repairCost(missingRepairPoints(ship.hullHp - hostile, ship.hullMaxHp), true);
+  return {
+    budget,
+    currentRepair,
+    affordable: budget === undefined || budget >= projectedRepair,
+    pressure:
+      budget === undefined
+        ? 0
+        : clamp((projectedRepair - budget) / Math.max(1, projectedRepair), 0, 1),
+  };
+}
+
+function shouldWaitForWeapons(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  hookChance: number,
+  repair: ReturnType<typeof repairExposure>
+): boolean {
+  const nextSalvo = hullDamage(ship, enemy, arena, 3);
+  const incoming = Math.max(0, hostileArcDamage(enemy, ship, arena, 3) - ship.shieldHp);
+  if (nextSalvo >= enemy.hullHp * 0.85 && incoming < ship.hullHp * 0.25) return true;
   const nextHook = grappleChance(Math.max(1, enemy.hullHp - nextSalvo), enemy.hullMaxHp);
-  if (
+  return (
     nextHook - hookChance >= 0.045 &&
     incoming < ship.hullHp * 0.12 &&
-    (budget === undefined || budget >= currentRepair + repairCost(incoming, true))
-  )
-    return null;
-  if (spaceChance >= 0.72 && incoming < ship.hullHp * 0.2 && financialPressure < 0.5)
-    return null;
-  if (!affordableCoupling && escapeViability(ship, enemy, arena) > 0.65 && spaceChance < 0.45)
+    (repair.budget === undefined ||
+      repair.budget >= repair.currentRepair + repairCost(incoming, true))
+  );
+}
+
+export function evaluateBoardingOpportunity(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  additionalHostiles = 0
+): BoardingOpportunity | null {
+  if (!eligible(ship, enemy) || additionalHostiles > 0) return null;
+  const risk = clamp(ship.setup.boardingRiskTolerance ?? 0.5, 0, 1);
+  const crewChance = boardingVictoryChance(ship.setup, enemy.setup);
+  if (crewChance < 0.6 - risk * 0.06 || usefulRamAttempt(ship, enemy)) return null;
+  if (!hasClearTractorPath(ship.position, enemy.position, arena)) return null;
+  const spaceChance = estimatedVictoryChance(ship, enemy);
+  const hookChance = grappleChance(enemy.hullHp, enemy.hullMaxHp);
+  const hostile = projectedCouplingDamage(ship, enemy, arena);
+  if (hostile >= ship.hullHp * 0.55) return null;
+  const repair = repairExposure(ship, hostile);
+  if (shouldWaitForWeapons(ship, enemy, arena, hookChance, repair)) return null;
+  const ownRatio = ship.hullHp / Math.max(1, ship.hullMaxHp);
+  const targetRatio = enemy.hullHp / Math.max(1, enemy.hullMaxHp);
+  const survival = clamp(1 - hostile / Math.max(1, ship.hullHp), 0, 1);
+  const urgency = (1 - ownRatio) * 0.18 + repair.pressure * 0.13;
+  const incoming = Math.max(0, hostileArcDamage(enemy, ship, arena, 3) - ship.shieldHp);
+  if (spaceChance >= 0.72 && incoming < ship.hullHp * 0.2 && repair.pressure < 0.5) return null;
+  if (!repair.affordable && escapeViability(ship, enemy, arena) > 0.65 && spaceChance < 0.45)
     return null;
   if (targetRatio > 0.65 && urgency < 0.14) return null;
-  const score = boardValue + urgency - spaceChance * 0.48 - 0.03;
-  if (score < 0.05) return null;
+  const score = hookChance * crewChance * survival + urgency - spaceChance * 0.48 - 0.03;
+  if (score < 0.075 - risk * 0.05) return null;
   return { score, hookChance, crewChance, spaceChance };
 }
 

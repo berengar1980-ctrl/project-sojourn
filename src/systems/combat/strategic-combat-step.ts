@@ -189,7 +189,12 @@ function advanceCombatAttacks(
   advanceRuntimeMines(runtime, dt);
   reviewSubsystemBreakthroughs(runtime, previousSubsystems);
   if (!coupled)
-    maybeAttemptBoarding(runtime, (side) => tryFireGrapple(runtime, side), sides, additionalHostiles);
+    maybeAttemptBoarding(
+      runtime,
+      (side) => tryFireGrapple(runtime, side),
+      sides,
+      additionalHostiles
+    );
 }
 
 function updateCombatOutcome(
@@ -301,7 +306,14 @@ export function tickStrategicCombat(
     if (advanceRuntimeGrapple(runtime, dt, drivenSide, contacts)) return;
     advanceCombatContacts(runtime, bystanders, sides, claimImpact, drivenSide, contacts);
   }
-  advanceCombatAttacks(runtime, dt, sides, drivenSide, coupled, contacts?.additionalBoardingHostiles);
+  advanceCombatAttacks(
+    runtime,
+    dt,
+    sides,
+    drivenSide,
+    coupled,
+    contacts?.additionalBoardingHostiles
+  );
   reviewShieldBreakthroughs(runtime, previousShields);
   recordCombatMotion(runtime);
   updateCombatOutcome(runtime, drivenSide);

@@ -69,9 +69,7 @@ export function combatBoardingCrew(
   if (setup.boardingCrew) return setup.boardingCrew;
   const ship = getShipDefinition(setup.shipId);
   return ship
-    ? boardingCrewUnits(
-        npcShipCrew(ship, setup.id, setup.name, 35 + (setup.aiAggression ?? 50) * 0.5)
-      )
+    ? boardingCrewUnits(npcShipCrew(ship, setup.id, setup.name, 35 + (setup.aiAggression ?? 50) * 0.5))
     : [];
 }
 
@@ -85,7 +83,10 @@ export function boardingStrength(setup: StrategicCombatantSetup): number {
   }, 0);
 }
 
-export function boardingVictoryChance(ours: StrategicCombatantSetup, theirs: StrategicCombatantSetup) {
+export function boardingVictoryChance(
+  ours: StrategicCombatantSetup,
+  theirs: StrategicCombatantSetup
+) {
   const own = boardingStrength(ours);
   const enemy = boardingStrength(theirs);
   return own > 0 ? own / Math.max(own + enemy, 1e-9) : 0;

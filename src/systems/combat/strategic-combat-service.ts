@@ -231,8 +231,18 @@ export function createStrategicCombatService(
   let bystanders: readonly StrategicCombatBystander[] = [];
   let fleetDrivenSide: StrategicCombatSide | undefined =
     externalDefender || externalAttacker ? 'attacker' : undefined;
-  const advance: StrategicCombatService['advance'] = (dt, contacts) =>
+  const advance: StrategicCombatService['advance'] = (dt, contacts) => {
     tickStrategicCombat(runtime, dt, bystanders, sharedArenaPhysics, fleetDrivenSide, contacts);
+    // FleetCombat owns its timed boarding resolution; standalone AI duels use
+    // the same crew outcome immediately instead of declaring the hook owner victor.
+    if (
+      !sharedArenaPhysics &&
+      runtime.boardingInitiator &&
+      runtime.attacker.setup.aiControlled &&
+      runtime.defender.setup.aiControlled
+    )
+      settleNpcBoarding(runtime, false);
+  };
   const getStatus = () => ({
     winner: runtime.winner,
     outcomeReason: runtime.outcomeReason ?? null,

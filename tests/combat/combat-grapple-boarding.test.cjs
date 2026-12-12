@@ -160,7 +160,9 @@ assert(read('src/app/game-controller.ts').includes('resolveControllerCombat(cont
 assert(read('src/app/game-controller-combat-resolution.ts').includes('startCombatBoarding('));
 assert(read('src/app/game-controller-combat-boarding.ts').includes('grantBoardingEquipment('));
 assert(
-  read('src/app/game-controller-combat-boarding.ts').includes('combatBoardingCrew(snapshot.defender)')
+  read('src/app/game-controller-combat-boarding.ts').includes(
+    'combatBoardingCrew(snapshot.defender)'
+  )
 );
 assert(
   !read('src/systems/combat/star-map-engagement-service.ts').includes('grantBoardingEquipment(')

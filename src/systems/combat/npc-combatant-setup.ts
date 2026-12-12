@@ -61,6 +61,7 @@ export function npcCombatant(npc: SectorNpcState): StrategicCombatantSetup | nul
     id: npc.id,
     name: npc.name,
     boardingCrew: boardingCrewUnits(npcShipCrew(ship, npc.id, npc.name, skill)),
+    boardingRiskTolerance: npc.personality?.riskTolerance ?? 0.5,
     boardingRepairBudget: Math.max(
       0,
       npc.credits - quoteRefuel(npc.fuel, npc.fuelCapacity, Number.MAX_SAFE_INTEGER).cost

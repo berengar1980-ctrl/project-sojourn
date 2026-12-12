@@ -59,4 +59,18 @@ assert.equal(evaluateBoardingOpportunity(ours, enemy, arena), null, 'no boarding
 ours.tactic = 'fight';
 enemy.shieldHp = 1;
 assert.equal(evaluateBoardingOpportunity(ours, enemy, arena), null, 'shield prevents hook');
+
+const healthyTarget = createCombatant(setup('healthy', 25, 90), 'defender', arena);
+const wealthy = createCombatant(
+  { ...setup('wealthy', 90, 60), boardingRepairBudget: 100000 },
+  'attacker',
+  arena
+);
+const poor = createCombatant(
+  { ...setup('poor', 90, 60), boardingRepairBudget: 0 },
+  'attacker',
+  arena
+);
+assert.equal(evaluateBoardingOpportunity(wealthy, healthyTarget, arena), null);
+assert(evaluateBoardingOpportunity(poor, healthyTarget, arena), 'repair pressure can advance timing');
 console.log('PASS cloned NPC crew and tactical boarding opportunity gates');

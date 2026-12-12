@@ -95,6 +95,7 @@ export interface CombatGrapple {
 export interface StrategicCombatantSetup {
   readonly boardingCrew?: readonly BoardingUnitTemplate[];
   readonly boardingRepairBudget?: number;
+  readonly boardingRiskTolerance?: number;
   readonly id: string;
   readonly name: string;
   readonly shipId: string;
