@@ -1,3 +1,4 @@
+import { assignNpcCrew, ensureNpcCrew } from '../../data/crew/npc-crew';
 import type { ShipComponentDefinition } from '../../data/ships/ship-component-catalog';
 import type { NpcInstalledComponents, SectorNpcState } from '../../core/npc-types';
 import type { ShipComponentType } from '../../core/ship-types';
@@ -70,13 +71,11 @@ function pirateFactoryLoadout(npc: SectorNpcState): NpcInstalledComponents {
   return equipment;
 }
 
-/** Existing NPC proficiency, shared by tactical and local-flight profile resolution. */
-export function npcCombatSkill(npc: Pick<SectorNpcState, 'aggression'>): number {
-  return Number.isFinite(npc.aggression) ? Math.min(90, 35 + npc.aggression * 0.5) : 0;
-}
+export { npcCombatSkill } from '../../core/npc-types';
 
 export function ensureNpcInstalledComponents(npc: SectorNpcState): NpcInstalledComponents {
   const ship = getShipDefinition(npc.shipId);
+  if (ship) ensureNpcCrew(npc, ship);
   if (npc.installedComponents) {
     // Legacy NPC saves created before directional mounts equipped weapon1 into
     // the incompatible bow slot. Heal pirates with NO usable guns, while
@@ -277,6 +276,7 @@ export function tryNpcHullUpgrade(npc: SectorNpcState): boolean {
   const priorFuel = npc.fuelCapacity > 0 ? npc.fuel / npc.fuelCapacity : 1;
   npc.credits -= price;
   npc.shipId = ship.id;
+  assignNpcCrew(npc, ship);
   npc.cargoCapacity = ship.cargoCapacityTons;
   npc.normalCargoCapacity =
     npc.job === 'miner' || npc.job === 'salvager'

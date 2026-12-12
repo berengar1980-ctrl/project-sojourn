@@ -3,55 +3,24 @@ import type { CrewDefinition, CrewMember } from '../../core/crew-types';
 import type { ShipDefinition } from '../../core/ship-types';
 import { isUncrewedDrone } from '../../core/security-drone';
 import { crewMemberToBoardingUnit } from '../boarding/crew-boarding-adapter';
-import { createCrewMember, crewCapacity, defaultCrewEquipment } from '../crew/crew-performance';
+import { createCrewMember } from '../crew/crew-performance';
+import { npcCombatSkill } from '../../core/npc-types';
+import { crewDefinitionsFromCaptain, npcCaptainDefinition } from '../../data/crew/npc-crew';
 import { getShipDefinition } from '../ships/ship-registry';
 import type { StrategicCombatantSetup } from './strategic-combat-types';
 
-/** Captain occupies one station; the rest start with identical skills and equipment. */
+/** Manual duels and NPC rosters share the same captain-copy implementation. */
 export function shipCrewFromCaptain(ship: ShipDefinition, captain: CrewDefinition): CrewMember[] {
-  if (isUncrewedDrone(captain.id, ship.id)) return [];
   const profile = createCrewMember(captain);
-  return Array.from({ length: crewCapacity(ship) }, (_, index) =>
-    createCrewMember({
-      ...captain,
-      id: index === 0 ? captain.id : captain.id + ':crew-' + index,
-      name: index === 0 ? captain.name : 'Crew ' + index,
-      title: index === 0 ? captain.title : 'Crew',
-      combatSkills: { ...profile.combatSkills },
-      personalEquipment: { ...profile.personalEquipment },
-    })
-  );
+  return crewDefinitionsFromCaptain(ship, {
+    ...captain,
+    combatSkills: profile.combatSkills,
+    personalEquipment: profile.personalEquipment,
+  }).map(createCrewMember);
 }
 
-/** NPC proficiency is currently the existing captain skill, not a second balance table. */
 export function npcShipCrew(ship: ShipDefinition, id: string, name: string, skill: number) {
-  return shipCrewFromCaptain(ship, {
-    id,
-    name,
-    title: 'Kapitän',
-    share: 0,
-    socialTraits: {
-      loyalty: 0,
-      order: 0,
-      duty: 0,
-      risk: 0,
-      empathy: 0,
-      faith: 0,
-      cunning: 0,
-      trust: 0,
-    },
-    skills: {
-      piloting: skill,
-      sensors: skill,
-      weapons: skill,
-      engineering: skill,
-      mining: skill,
-      salvage: skill,
-      logistics: skill,
-    },
-    combatSkills: { ranged: skill, melee: skill },
-    personalEquipment: defaultCrewEquipment,
-  });
+  return shipCrewFromCaptain(ship, npcCaptainDefinition(id, name, skill));
 }
 
 export function boardingCrewUnits(crew: readonly CrewMember[]): BoardingUnitTemplate[] {
@@ -69,7 +38,7 @@ export function combatBoardingCrew(
   if (setup.boardingCrew) return setup.boardingCrew;
   const ship = getShipDefinition(setup.shipId);
   if (!ship) return [];
-  const skill = 35 + (setup.aiAggression ?? 50) * 0.5;
+  const skill = npcCombatSkill({ aggression: setup.aiAggression ?? 50 });
   return boardingCrewUnits(npcShipCrew(ship, setup.id, setup.name, skill));
 }
 

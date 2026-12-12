@@ -5,7 +5,9 @@ import type {
   CrewSocialTraits,
 } from '../../core/crew-types';
 import type { ShipDefinition, ShipStationSkill } from '../../core/ship-types';
-import { resolveShipGameplayStats } from '../ships/ship-stats';
+import { defaultCrewEquipment } from '../../core/crew-types';
+import { shipCrewCapacity } from '../../data/ships/ship-role-profiles';
+export { defaultCrewEquipment } from '../../core/crew-types';
 
 const SKILLS: readonly ShipStationSkill[] = [
   'piloting',
@@ -26,14 +28,6 @@ const TRAIT_AXES: Readonly<Record<ShipStationSkill, readonly (keyof CrewSocialTr
   salvage: ['duty', 'risk'],
   mining: ['duty', 'order'],
 };
-
-export const defaultCrewEquipment = {
-  ranged: 'off_autopistol',
-  melee: 'combat_knife',
-  armor: 'flak_vest',
-  gear1: null,
-  gear2: null,
-} as const;
 
 function clamp(value: number, minimum: number, maximum: number): number {
   return Math.max(minimum, Math.min(maximum, value));
@@ -126,7 +120,7 @@ export function crewStationModifiers(
 }
 
 export function crewCapacity(ship: ShipDefinition): number {
-  return Math.max(1, resolveShipGameplayStats(ship).stations.length);
+  return shipCrewCapacity(ship);
 }
 
 export function crewManningStatus(ship: ShipDefinition, hiredCrewCount: number): CrewManningStatus {
