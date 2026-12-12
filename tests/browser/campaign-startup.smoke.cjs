@@ -143,16 +143,24 @@ async function verifySalvageArrival(browser) {
   }
 }
 
+async function setTestLighting(page, enabled) {
+  await page.evaluate(async (active) => {
+    const lighting = await import('/src/ui/space/detail-space-lighting.ts');
+    lighting.setDetailLightingPreferences(0.18, true, active);
+  }, enabled);
+}
+
 async function verifyKestrelArrival(page, errors) {
   page.on('crash', () => errors.push('Chromium renderer crashed'));
   try {
     await page.setViewportSize({ width: 700, height: 824 });
     await page.locator('.ship-test-switcher__select').selectOption('salvage-100m-player-03');
     await page.locator('.star-map-shell.is-nav-mode').waitFor();
-    console.log('KESTREL: fresh career, developer switch to Salvager III');
+    await setTestLighting(page, false);
+    console.log('KESTREL: fresh career, developer switch to Salvager III, lighting off');
     await page.getByRole('button', { name: 'Ereignisse', exact: true }).click();
     await page.locator('.star-map-event-row').filter({ hasText: 'Kestrel Breaker' }).click();
-    const travel = page.locator('.travel-button');
+    const travel = page.getByRole('button', { name: 'FLUG STARTEN', exact: true });
     await travel.waitFor();
     assert(await travel.isEnabled(), 'Kestrel Breaker must be reachable');
     await travel.click();
@@ -166,7 +174,13 @@ async function verifyKestrelArrival(page, errors) {
     await page.waitForTimeout(10000);
     assert(await canvas.evaluate((element) => element.width > 0 && element.height > 0));
     assert.deepEqual(errors, [], 'No browser crash or exception in regular salvage field');
-    console.log('PASS browser: Salvager III travels to Kestrel Breaker and survives 10 seconds');
+    console.log('KESTREL: lighting off, survived 10 seconds');
+    await setTestLighting(page, true);
+    console.log('KESTREL: lighting enabled');
+    await page.waitForTimeout(10000);
+    assert(await canvas.evaluate((element) => element.width > 0 && element.height > 0));
+    assert.deepEqual(errors, [], 'No browser crash or exception with detail lighting enabled');
+    console.log('PASS browser: Kestrel Breaker, Salvager III, lighting off and on');
   } catch (error) {
     console.error('Kestrel browser errors:', errors);
     await page.screenshot({ path: 'career-browser-failure.png', fullPage: true }).catch(() => {});
