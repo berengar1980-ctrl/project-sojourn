@@ -54,6 +54,19 @@ export class ProceduralSpaceBodyRenderer {
 
   constructor(private readonly context: CanvasRenderingContext2D) {}
 
+  destroy(): void {
+    for (const canvas of [
+      ...this.asteroidSpriteCache.values(),
+      ...this.planetTextureCache.values(),
+    ]) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+    this.asteroidSpriteCache.clear();
+    this.planetTextureCache.clear();
+    this.asteroidSurfaceCache.clear();
+  }
+
   drawAsteroid(options: DrawAsteroidOptions): void {
     const detail = this.asteroidDetail(options.radius);
     const sprite = this.asteroidSprite(options.id, options.kind, detail);

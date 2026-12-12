@@ -81,15 +81,8 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   private componentRecoverySerial = 0;
   private lastEventResolution: SalvageLocalSpaceSnapshot['lastEventResolution'] = null;
   private eventResolutionSerial = 0;
-
   constructor(private readonly options: SalvageRuntimeOptions) {
-    this.salvage = createSalvageFieldService({
-      field: options.field,
-      setup: options.setup,
-      crewSkill: options.crewSkill,
-      collect: options.collect,
-      ...(options.collectComponent ? { collectComponent: options.collectComponent } : {}),
-    });
+    this.salvage = createSalvageFieldService(options);
     this.materialWork = new SalvageMaterialWork(this.salvage, options.setup, options.crewSkill);
     this.events = createSalvageEventController(options.field.seed);
     this.collisionShields = options.hardpoints
@@ -97,7 +90,13 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       : null;
     this.ship = createInitialSalvageShip(options.field);
   }
-
+  // Hot-path reads avoid rebuilding recovery chances for every wreck.
+  getShipState(): LocalShipState {
+    return this.ship;
+  }
+  getShipSystems(): Pick<SalvageLocalSpaceSnapshot, 'shield' | 'hull'> {
+    return this.collisionShields?.snapshot() ?? {};
+  }
   getSnapshot(): SalvageLocalSpaceSnapshot {
     return createSalvageLocalSpaceSnapshot({
       field: this.options.field,

@@ -1,3 +1,5 @@
+import { resizeMapCanvasBackingStore } from '../map/map-canvas-backing-store';
+import { FieldSceneRenderLifecycle } from '../map/field-scene-render-lifecycle';
 import { endDetailLighting } from '../space/detail-space-lighting';
 import { beginNativeCombatLighting, drawNativeCombatArena } from './fleet-native-arena-renderer';
 import { isSecurityDrone } from '../../core/security-drone';
@@ -18,8 +20,7 @@ import {
 } from './combat-native-weapon-painters';
 import {
   DRONE_ROTATION_PERIOD_SECONDS,
-  drawDroneShield,
-  drawDroneShieldHits,
+  drawCombatDroneShield,
 } from '../local-space/local-security-drone-visual';
 import { CombatAsteroidBackdrop } from './combat-asteroid-backdrop';
 import type {
@@ -67,7 +68,8 @@ export class FleetNativeCombatRenderer {
   private readonly context: CanvasRenderingContext2D;
   private readonly spaceBodies: ProceduralSpaceBodyRenderer;
   private readonly asteroidBackdrop: CombatAsteroidBackdrop;
-  private readonly sprites = new FleetNativeShipSprites(() => this.draw());
+  private readonly lifecycle = new FieldSceneRenderLifecycle(() => this.draw());
+  private readonly sprites = new FleetNativeShipSprites(this.lifecycle.requestRedraw);
   private readonly damageParticles = new Map<string, CombatHullParticles>();
   private readonly paintedShips = new Set<string>();
   private readonly fleetWreckEffects = new CombatFleetWreckEffects();
@@ -129,6 +131,19 @@ export class FleetNativeCombatRenderer {
   suspend(): void {
     this.active = false;
     this.cinematic.reset();
+  }
+  destroy(): void {
+    this.suspend();
+    this.lifecycle.destroy();
+    this.sprites.destroy();
+    this.lighting.destroy();
+    this.spaceBodies.destroy();
+    this.asteroidBackdrop.destroy();
+    this.damageParticles.clear();
+    this.fleetWreckEffects.reset();
+    this.visibleImpacts.clear();
+    this.seenImpacts.clear();
+    this.autocannonBursts.clear();
   }
   updateEncounter(
     model: StrategicCombatSnapshot,
@@ -192,9 +207,8 @@ export class FleetNativeCombatRenderer {
   resize(): void {
     const rect = this.canvas.getBoundingClientRect();
     const ratio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-    this.canvas.width = Math.round(rect.width * ratio);
-    this.canvas.height = Math.round(rect.height * ratio);
-    this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (this.lifecycle.destroyed || rect.width <= 0 || rect.height <= 0) return;
+    resizeMapCanvasBackingStore(this.canvas, this.context, rect.width, rect.height, ratio);
     this.draw();
   }
   pan(dx: number, dy: number): void {
@@ -458,23 +472,7 @@ export class FleetNativeCombatRenderer {
       definition?.nominalLengthMeters ?? 60,
       scale
     );
-    if (isDrone) {
-      drawDroneShield(
-        this.context,
-        geometry.center.x,
-        geometry.center.y,
-        geometry.width * 0.62,
-        combatant.shieldHp / Math.max(1, combatant.shieldMaxHp),
-        combatant.shieldImpacts.length > 0 ? 0.85 : 0
-      );
-      drawDroneShieldHits(
-        this.context,
-        geometry.center.x,
-        geometry.center.y,
-        geometry.width * 0.62,
-        combatant.shieldImpacts
-      );
-    }
+    if (isDrone) drawCombatDroneShield(this.context, geometry, combatant);
     if (combatant.pirateMark) drawPirateInsignia(this.context, combatant.pirateMark, geometry);
     if (hardpoints) {
       drawEmbeddedCombatThrusters(

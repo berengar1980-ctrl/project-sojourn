@@ -6,6 +6,7 @@ import type { ShieldImpactEffect } from '../../core/shield-types';
 import { shieldFlashProfile } from '../ships/shield-impact-renderer';
 import { drawFieldNpcSelection } from '../ships/field-ship-annotations';
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
+import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 
 const DRONE_SPRITE_URL = '/drones/security-drone-gc87r8.webp';
 export const DRONE_DIAMETER_PX = 12;
@@ -74,6 +75,24 @@ export function drawDroneShieldHits(
     ctx.stroke();
     ctx.restore();
   }
+}
+
+export function drawCombatDroneShield(
+  ctx: CanvasRenderingContext2D,
+  geometry: ShipScreenGeometry,
+  combatant: StrategicCombatSnapshot['attacker']
+): void {
+  const { x, y } = geometry.center;
+  const radius = geometry.width * 0.62;
+  drawDroneShield(
+    ctx,
+    x,
+    y,
+    radius,
+    combatant.shieldHp / Math.max(1, combatant.shieldMaxHp),
+    combatant.shieldImpacts.length > 0 ? 0.85 : 0
+  );
+  drawDroneShieldHits(ctx, x, y, radius, combatant.shieldImpacts);
 }
 
 function securityDroneSprite(): HTMLImageElement {

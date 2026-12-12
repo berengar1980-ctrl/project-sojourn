@@ -3284,3 +3284,16 @@ The 1vs1 lobby accepts manual loadouts only. FleetCombat retains campaign
 presets and the shared NPC crew setup. Existing combat, boarding, mine and
 persistence feature IDs retain their status. The CI consolidation removes
 redundant automatic checks, not project test coverage or build requirements.
+
+## Review-Log (2026-12-12): Bergungsfeld-Einstieg und Render-Lebenszyklus (PR #488)
+
+**Keine Statusänderung** der 241 historischen Feature-IDs. Bergung, Mining
+und native Kampfansichten nutzen dieselben autoritativen Laufzeitdaten
+wie zuvor. Die Änderungen reduzieren redundante Snapshot-Berechnungen
+und unsichtbare Renderarbeit, begrenzen Beleuchtungsraster und geben
+Szenenressourcen beim Verlassen frei. Scanbeschriftungen und Drohnenschilde
+bleiben funktional unverändert. Flugphysik, KI, Fracht, Missionsregeln
+und Career-Speicherformat erhalten keine neuen Regeln oder Zustandsowner.
+Der Chromium-Test bestand den Einstieg in eine spezielle Bergungsmission
+und 180 Frames ohne Seitenfehler. Ein Nachweis für die ursprüngliche
+Absturzursache auf dem betroffenen Rechner steht weiterhin aus.

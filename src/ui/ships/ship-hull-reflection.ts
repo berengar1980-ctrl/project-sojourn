@@ -101,6 +101,11 @@ export class HullReflectionRenderer {
     context.restore();
   }
 
+  destroy(): void {
+    this.canvas.width = 0;
+    this.canvas.height = 0;
+  }
+
   private paintLight(
     context: CanvasRenderingContext2D,
     light: HullReflection,

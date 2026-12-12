@@ -469,6 +469,7 @@ export function createSalvageSpacePanel(options: SalvageSpacePanelOptions): Salv
     destroy() {
       unbindInput();
       resizeObserver.disconnect();
+      renderer.destroy();
       systemLog.destroy();
       shell.remove();
     },

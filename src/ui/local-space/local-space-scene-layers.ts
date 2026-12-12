@@ -2,6 +2,7 @@ import { drawCombatPlayerMarker } from '../combat/combat-ship-detail-renderer';
 import { DEFAULT_COMBAT_DISPLAY, type FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
 import { drawFieldNpcShipBase } from '../ships/field-npc-ship-renderer';
+import { fieldShipInView } from '../ships/field-ship-sprite';
 import { drawFieldNpcName, drawFieldNpcSelection } from '../ships/field-ship-annotations';
 import { drawEmbeddedCombatShipTelemetry } from '../combat/embedded-combat-ship-telemetry';
 import {
@@ -90,7 +91,7 @@ export abstract class LocalSpaceSceneLayers {
   ): NpcHitArea[] {
     const hits: NpcHitArea[] = [];
     for (const npc of this.model.npcShips) {
-      if (excludedIds.has(npc.id)) continue;
+      if (excludedIds.has(npc.id) || !fieldShipInView(this.camera, npc, width, height)) continue;
       if (npc.id.startsWith('security-drone:')) {
         hits.push(
           drawFieldEscort(

@@ -29,7 +29,12 @@ import { ShieldImpactRenderer } from '../ships/shield-impact-renderer';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
 import { ShipHardpointDebugRenderer } from '../ships/ship-hardpoint-debug-renderer';
 import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
-import { drawFieldShipSprite, projectFieldShipGeometry } from '../ships/field-ship-sprite';
+import {
+  drawFieldShipSprite,
+  fieldShipInView,
+  projectFieldShipGeometry,
+} from '../ships/field-ship-sprite';
+import { FieldSceneRenderLifecycle } from '../map/field-scene-render-lifecycle';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
@@ -41,11 +46,17 @@ import {
 } from './local-space-scene-layers';
 import { AsteroidBackdropRenderer } from '../space/asteroid-backdrop-renderer';
 import { MiningEffectsRenderer } from './mining-effects-renderer';
-import { drawLocalShortRangeScan, drawLocalLongRangeScan } from './local-space-scan-renderer';
+import {
+  drawLocalShortRangeScan,
+  drawLocalLongRangeScan,
+  drawLocalScanMarker,
+  drawLocalScanCallout,
+} from './local-space-scan-renderer';
 export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
   protected readonly context: CanvasRenderingContext2D;
   private sharedCombatRenderer: FleetNativeCombatRenderer | null = null;
   private sharedCombatActive = false;
+  private readonly lifecycle = new FieldSceneRenderLifecycle(() => this.draw());
   protected readonly camera: PvPMapCamera;
   protected readonly miningEffects: MiningEffectsRenderer;
   protected readonly engineEffects = new ShipEngineEffectsRenderer();
@@ -93,9 +104,9 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     this.resize();
   }
   update(model: LocalSpaceViewModel, combatDisplay = this.combatDisplay): void {
+    if (this.lifecycle.destroyed) return;
     this.combatDisplay = combatDisplay;
     this.model = model;
-    for (const npc of model.npcShips) this.ensureNpcImage(npc.spriteUrl);
     if (model.combat) {
       const resumedCombat = this.sharedCombatRenderer !== null && !this.sharedCombatActive;
       this.sharedCombatActive = true;
@@ -138,6 +149,8 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     }
     if (this.sharedCombatRenderer && this.sharedCombatActive) {
       this.sharedCombatRenderer.suspend();
+      this.sharedCombatActive = false;
+      this.resize();
     }
     this.sharedCombatActive = false;
     // Retain the same native sprite/asteroid/camera renderer for later contacts.
@@ -146,9 +159,12 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     this.draw();
   }
   resize(): void {
+    if (this.lifecycle.destroyed) return;
     const rect = this.canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     const ratio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-    resizeMapCanvasBackingStore(this.canvas, this.context, rect.width, rect.height, ratio);
+    if (!this.sharedCombatActive)
+      resizeMapCanvasBackingStore(this.canvas, this.context, rect.width, rect.height, ratio);
 
     this.camera.setViewDimensions(rect.width, rect.height);
     if (!this.hasFitted) {
@@ -157,9 +173,23 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     }
 
     this.ensureShipImage(this.model.ship.spriteUrl);
-    for (const npc of this.model.npcShips) this.ensureNpcImage(npc.spriteUrl);
     if (this.sharedCombatActive && this.sharedCombatRenderer) this.sharedCombatRenderer.resize();
     else this.draw();
+  }
+  destroy(): void {
+    this.lifecycle.destroy();
+    this.shipImage.onload = null;
+    for (const image of this.npcImages.values()) image.onload = null;
+    this.npcImages.clear();
+    this.sharedCombatRenderer?.destroy();
+    this.sharedCombatRenderer = null;
+    this.shipLighting.destroy();
+    this.backgroundRenderer.destroy();
+    this.asteroidBackdrop.destroy();
+    this.spaceBodies.destroy();
+    this.hullParticles.clear();
+    this.canvas.width = 0;
+    this.canvas.height = 0;
   }
   pan(dx: number, dy: number): void {
     if (this.sharedCombatActive && this.sharedCombatRenderer) {
@@ -213,7 +243,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
   protected ensureShipImage(url: string): void {
     if (this.loadedShipUrl === url) return;
     this.loadedShipUrl = url;
-    this.shipImage.onload = () => this.draw();
+    this.shipImage.onload = this.lifecycle.requestRedraw;
     this.shipImage.src = url;
   }
   protected drawField(width: number, height: number, timeSeconds: number): void {
@@ -263,22 +293,26 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     );
   }
   protected draw(): void {
-    if (this.sharedCombatActive) return;
+    if (this.lifecycle.destroyed || this.sharedCombatActive) return;
     measurePerformance('canvas.local.draw', () => this.drawFrame());
   }
 
   private drawFrame(): void {
     const rect = this.canvas.getBoundingClientRect();
     const { width, height } = rect;
+    if (width <= 0 || height <= 0) return;
     const timeSeconds = performance.now() / 1000;
     const geometry = this.shipGeometry(width, height);
     beginDetailLighting(this.context, () => [
       ...shipDetailLights(geometry, this.model.ship.spriteUrl, this.model.ship.hardpoints),
-      ...this.model.npcShips.slice(0, 8).flatMap((npc) => {
-        const image = this.ensureNpcImage(npc.spriteUrl);
-        const npcGeometry = projectFieldShipGeometry(this.camera, npc, image, width, height);
-        return shipDetailLights(npcGeometry, npc.spriteUrl, npc.hardpoints);
-      }),
+      ...this.model.npcShips
+        .filter((npc) => fieldShipInView(this.camera, npc, width, height))
+        .slice(0, 8)
+        .flatMap((npc) => {
+          const image = this.ensureNpcImage(npc.spriteUrl);
+          const npcGeometry = projectFieldShipGeometry(this.camera, npc, image, width, height);
+          return shipDetailLights(npcGeometry, npc.spriteUrl, npc.hardpoints);
+        }),
     ]);
 
     this.drawField(width, height, timeSeconds);
@@ -320,7 +354,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     const existing = this.npcImages.get(url);
     if (existing) return existing;
     const image = new Image();
-    image.onload = () => this.draw();
+    image.onload = this.lifecycle.requestRedraw;
     image.src = url;
     this.npcImages.set(url, image);
     return image;
@@ -386,24 +420,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     return { id: asteroid.id, point, radius: radius + 10 };
   }
   protected drawScanMarker(asteroid: LocalAsteroidView, point: ScreenPoint, radius: number): void {
-    if (asteroid.scanLevel === 'unscanned') return;
-
-    this.context.save();
-    this.context.setLineDash(asteroid.scanLevel === 'surveyed' ? [3, 4] : []);
-    this.context.lineWidth = asteroid.scanLevel === 'analyzed' ? 1.8 : 1.2;
-
-    if (asteroid.surveyResult === 'empty') {
-      this.context.strokeStyle = 'rgba(126, 137, 145, .72)';
-    } else if (asteroid.scanLevel === 'analyzed') {
-      this.context.strokeStyle = 'rgba(103, 209, 232, .9)';
-    } else {
-      this.context.strokeStyle = 'rgba(126, 220, 151, .82)';
-    }
-
-    this.context.beginPath();
-    this.context.arc(point.x, point.y, radius + 4, 0, Math.PI * 2);
-    this.context.stroke();
-    this.context.restore();
+    drawLocalScanMarker(this.context, asteroid, point, radius);
   }
   protected scanCalloutLines(asteroid: LocalAsteroidView): readonly string[] {
     if (asteroid.surveyResult === 'empty') return ['LEER'];
@@ -424,32 +441,7 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
   }
   protected drawScanCallout(asteroid: LocalAsteroidView, point: ScreenPoint, radius: number): void {
     if (!this.scanLabelsVisible) return;
-    const lines = this.scanCalloutLines(asteroid);
-    if (lines.length === 0) return;
-
-    const startX = point.x + radius * 0.72;
-    const startY = point.y - radius * 0.72;
-    const bendX = startX + 10;
-    const bendY = startY - 10;
-    const endX = bendX + 8;
-
-    this.context.save();
-    this.context.strokeStyle =
-      asteroid.scanLevel === 'analyzed' ? 'rgba(121, 220, 237, .82)' : 'rgba(139, 192, 153, .72)';
-    this.context.fillStyle =
-      asteroid.scanLevel === 'analyzed' ? 'rgba(179, 235, 244, .92)' : 'rgba(168, 205, 178, .84)';
-    this.context.lineWidth = 1;
-    this.context.beginPath();
-    this.context.moveTo(startX, startY);
-    this.context.lineTo(bendX, bendY);
-    this.context.lineTo(endX, bendY);
-    this.context.stroke();
-    this.context.font = '9px ui-monospace, SFMono-Regular, Consolas, monospace';
-    this.context.textBaseline = 'middle';
-    lines.forEach((line, index) => {
-      this.context.fillText(line, endX + 4, bendY + index * 12);
-    });
-    this.context.restore();
+    drawLocalScanCallout(this.context, asteroid, point, radius, this.scanCalloutLines(asteroid));
   }
   protected shipGeometry(width: number, height: number): ShipScreenGeometry {
     return projectFieldShipGeometry(this.camera, this.model.ship, this.shipImage, width, height);

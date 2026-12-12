@@ -9,6 +9,7 @@ import { isLogisticsDepotId } from '../../core/logistics-depot';
 import { drawFieldHullDamage, type CombatHullParticles } from '../combat/combat-damage-visual';
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
 import { centerLocalFieldCamera } from '../map/local-field-camera-centering';
+import { resizeMapCanvasBackingStore } from '../map/map-canvas-backing-store';
 import { FleetNativeCombatRenderer } from '../combat/fleet-native-combat-renderer';
 import { pickCombatMapNpcTarget } from '../combat/combat-map-target-picking';
 import { pickNearestHitArea } from './salvage-hit-test';
@@ -35,7 +36,12 @@ import { PvPMapCamera } from '../combat/pvp-map-camera';
 import { ShieldImpactRenderer } from '../ships/shield-impact-renderer';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
 import { type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
-import { drawFieldShipSprite, projectFieldShipGeometry } from '../ships/field-ship-sprite';
+import {
+  drawFieldShipSprite,
+  fieldShipInView,
+  projectFieldShipGeometry,
+} from '../ships/field-ship-sprite';
+import { FieldSceneRenderLifecycle } from '../map/field-scene-render-lifecycle';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
@@ -47,6 +53,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
   private readonly nativeRocks: ProceduralSpaceBodyRenderer;
   private sharedCombatRenderer: FleetNativeCombatRenderer | null = null;
   private sharedCombatActive = false;
+  private readonly lifecycle = new FieldSceneRenderLifecycle(() => this.draw());
   protected readonly camera: PvPMapCamera;
   protected readonly background: SpaceBackgroundRenderer;
   protected readonly engineEffects = new ShipEngineEffectsRenderer();
@@ -85,9 +92,9 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     this.resize();
   }
   update(model: SalvageSpaceViewModel, combatDisplay = this.combatDisplay): void {
+    if (this.lifecycle.destroyed) return;
     this.combatDisplay = combatDisplay;
     this.model = model;
-    for (const npc of model.npcShips) this.ensureNpcImage(npc.spriteUrl);
     if (model.combat) {
       const resumedCombat = this.sharedCombatRenderer !== null && !this.sharedCombatActive;
       this.sharedCombatActive = true;
@@ -117,12 +124,13 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     }
     if (this.sharedCombatRenderer && this.sharedCombatActive) {
       this.sharedCombatRenderer.suspend();
+      this.sharedCombatActive = false;
+      this.resize();
     }
     this.sharedCombatActive = false;
     // Retain the same native sprite/asteroid/camera renderer for later contacts.
     // Do not destroy and reload it after every duel or reinforcement.
     this.ensureShipImage(model.ship.spriteUrl);
-    for (const npc of model.npcShips) this.ensureNpcImage(npc.spriteUrl);
     const now = performance.now();
     if (now - this.lastFrameAt >= 33) {
       this.lastFrameAt = now;
@@ -130,20 +138,34 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     }
   }
   resize(): void {
+    if (this.lifecycle.destroyed) return;
     const rect = this.canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     const ratio = Math.max(1, Math.min(1.5, window.devicePixelRatio || 1));
-    this.canvas.width = Math.round(rect.width * ratio);
-    this.canvas.height = Math.round(rect.height * ratio);
-    this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (!this.sharedCombatActive)
+      resizeMapCanvasBackingStore(this.canvas, this.context, rect.width, rect.height, ratio);
     this.camera.setViewDimensions(rect.width, rect.height);
     if (!this.hasFitted) {
       centerLocalFieldCamera(this.camera, this.model.ship.position, rect.width, rect.height);
       this.hasFitted = true;
     }
     this.ensureShipImage(this.model.ship.spriteUrl);
-    for (const npc of this.model.npcShips) this.ensureNpcImage(npc.spriteUrl);
     if (this.sharedCombatActive && this.sharedCombatRenderer) this.sharedCombatRenderer.resize();
     else this.draw();
+  }
+  destroy(): void {
+    this.lifecycle.destroy();
+    this.shipImage.onload = null;
+    for (const image of this.npcImages.values()) image.onload = null;
+    this.npcImages.clear();
+    this.sharedCombatRenderer?.destroy();
+    this.sharedCombatRenderer = null;
+    this.shipLighting.destroy();
+    this.background.destroy();
+    this.nativeRocks.destroy();
+    this.hullParticles.clear();
+    this.canvas.width = 0;
+    this.canvas.height = 0;
   }
   pan(dx: number, dy: number): void {
     if (this.sharedCombatActive && this.sharedCombatRenderer) {
@@ -181,7 +203,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
   protected ensureShipImage(url: string): void {
     if (url === this.loadedShipUrl) return;
     this.loadedShipUrl = url;
-    this.shipImage.onload = () => this.draw();
+    this.shipImage.onload = this.lifecycle.requestRedraw;
     this.shipImage.src = url;
   }
   protected drawField(width: number, height: number, timeSeconds: number): void {
@@ -213,22 +235,26 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     this.hitAreas = hitAreas;
   }
   protected draw(): void {
-    if (this.sharedCombatActive) return;
+    if (this.lifecycle.destroyed || this.sharedCombatActive) return;
     this.drawLocalScene();
   }
   private drawLocalScene(): void {
     const rect = this.canvas.getBoundingClientRect();
     const width = rect.width;
     const height = rect.height;
+    if (width <= 0 || height <= 0) return;
     const timeSeconds = performance.now() / 1000;
     const geometry = this.shipGeometry(width, height);
     beginDetailLighting(this.context, () => [
       ...shipDetailLights(geometry, this.model.ship.spriteUrl, this.model.ship.hardpoints),
-      ...this.model.npcShips.slice(0, 8).flatMap((npc) => {
-        const image = this.ensureNpcImage(npc.spriteUrl);
-        const npcGeometry = projectFieldShipGeometry(this.camera, npc, image, width, height);
-        return shipDetailLights(npcGeometry, npc.spriteUrl, npc.hardpoints);
-      }),
+      ...this.model.npcShips
+        .filter((npc) => fieldShipInView(this.camera, npc, width, height))
+        .slice(0, 8)
+        .flatMap((npc) => {
+          const image = this.ensureNpcImage(npc.spriteUrl);
+          const npcGeometry = projectFieldShipGeometry(this.camera, npc, image, width, height);
+          return shipDetailLights(npcGeometry, npc.spriteUrl, npc.hardpoints);
+        }),
     ]);
     this.drawField(width, height, timeSeconds);
     this.npcHitAreas = this.drawNpcShips(width, height, timeSeconds);
@@ -272,7 +298,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     const existing = this.npcImages.get(url);
     if (existing) return existing;
     const image = new Image();
-    image.onload = () => this.draw();
+    image.onload = this.lifecycle.requestRedraw;
     image.src = url;
     this.npcImages.set(url, image);
     return image;

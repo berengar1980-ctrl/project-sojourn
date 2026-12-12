@@ -25,6 +25,11 @@ export class FleetNativeShipSprites {
     return image;
   }
 
+  destroy(): void {
+    for (const image of this.images.values()) image.onload = null;
+    this.images.clear();
+  }
+
   geometry(
     combatant: StrategicCombatSnapshot['attacker'],
     width: number,

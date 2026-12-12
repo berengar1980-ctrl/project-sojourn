@@ -4,6 +4,13 @@ on:
   pull_request:
     paths:
       - 'scripts/browser-career-restart.cjs'
+      - 'tests/browser/campaign-startup.smoke.cjs'
+      - 'src/ui/salvage/**'
+      - 'src/ui/local-space/**'
+      - 'src/ui/ships/**'
+      - 'src/ui/map/field-scene-render-lifecycle.ts'
+      - 'src/app/game-controller-salvage*.ts'
+      - 'src/systems/salvage/**'
       - '.github/workflows/career-browser-restart.yml'
       - 'src/app/bootstrap.ts'
       - 'src/app/game-controller-career-*.ts'
@@ -23,6 +30,13 @@ on:
       - main
     paths:
       - 'scripts/browser-career-restart.cjs'
+      - 'tests/browser/campaign-startup.smoke.cjs'
+      - 'src/ui/salvage/**'
+      - 'src/ui/local-space/**'
+      - 'src/ui/ships/**'
+      - 'src/ui/map/field-scene-render-lifecycle.ts'
+      - 'src/app/game-controller-salvage*.ts'
+      - 'src/systems/salvage/**'
       - '.github/workflows/career-browser-restart.yml'
       - 'src/app/bootstrap.ts'
       - 'src/app/game-controller-career-*.ts'
@@ -72,6 +86,8 @@ jobs:
           exit 1
       - name: Verify real Save / browser reload / Continue
         run: node scripts/browser-career-restart.cjs
+      - name: Verify campaign salvage map arrival
+        run: node tests/browser/campaign-startup.smoke.cjs
       - name: Upload browser failure screenshot
         if: failure()
         uses: actions/upload-artifact@v4

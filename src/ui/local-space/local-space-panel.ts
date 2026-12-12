@@ -190,12 +190,9 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
     canvas,
     resourceSelector,
     mineButton,
-    claimButton,
     shortScanButton,
     attackButton,
     longScanButton,
-    cancelButton,
-    backButton,
     scanLabelsButton,
     eventContainer,
     combatTactics,
@@ -252,7 +249,7 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
   );
 
   bindRoutePlanning(mineButton, options.log, systemLog, options.onStartMining, updateOverlay);
-  claimButton.addEventListener('click', options.onToggleAsteroidClaim);
+  controls.claimButton.addEventListener('click', options.onToggleAsteroidClaim);
   bindShortScanPlanning(shortScanButton, options, systemLog, updateOverlay);
   bindPatrolOrders(controls, options);
   bindLongScanButton(longScanButton, () => model, options, systemLog, updateOverlay);
@@ -263,8 +260,8 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
     options.onAttackNpc
   );
   bindCombatTactics(combatTactics, options);
-  cancelButton.addEventListener('click', options.onCancelMining);
-  backButton.addEventListener('click', options.onReturnToStarMap);
+  controls.cancelButton.addEventListener('click', options.onCancelMining);
+  controls.backButton.addEventListener('click', options.onReturnToStarMap);
   updateOverlay();
 
   let lastOverlayUpdate = -Infinity;
@@ -282,6 +279,7 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
     destroy(): void {
       unbindInput();
       observer.disconnect();
+      renderer.destroy();
       systemLog.destroy();
       shell.remove();
     },

@@ -442,7 +442,7 @@ export function createFleetNativeCombatPanel(
   return {
     update: render,
     destroy() {
-      renderer.suspend();
+      renderer.destroy();
       if (defeatReturnTimer !== null) clearTimeout(defeatReturnTimer);
       resizeObserver.disconnect();
       unbindCamera?.();
