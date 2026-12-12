@@ -5,7 +5,8 @@ import { createFleetTestLobby, type LaunchFleetField } from './fleet-test-lobby'
 export function createCombatTestTabs(
   root: HTMLElement,
   onBack: () => void,
-  launch: LaunchFleetField
+  launch: LaunchFleetField,
+  onCombatActiveChange: (active: boolean) => void = () => {}
 ): { destroy(): void } {
   const container = document.createElement('div');
   container.className = 'harrow-combat-tests';
@@ -25,6 +26,7 @@ export function createCombatTestTabs(
   const setCombatActive = (active: boolean): void => {
     container.classList.toggle('is-combat-active', active);
     tabs.hidden = active;
+    onCombatActiveChange(active);
   };
   const show = (mode: 'duel' | 'fleet'): void => {
     setCombatActive(false);
