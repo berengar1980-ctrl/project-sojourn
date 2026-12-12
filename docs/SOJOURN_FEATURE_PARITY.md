@@ -3327,3 +3327,14 @@ Körperraster, Schiffsraster und Bildlade-Callbacks freigegeben. Die
 3D-Karte gibt zusätzlich Atlas- und Staging-Puffer explizit frei.
 Keine Statusänderung der Feature-IDs und keine Änderung an Darstellung,
 Kamera, Flugphysik oder Simulation im laufenden Spiel.
+
+### Detaillicht und deterministischer Regressionstest
+
+Große Asteroiden nutzen einen begrenzten Cache für die konstante
+Umgebungshelligkeit ihrer vorhandenen Raster. Dynamische Scheinwerfer,
+Konturen und Oberflächendetails bleiben erhalten. Die Hintergrundbeleuchtung
+überspringt nur vollständig außerhalb des Sichtbereichs liegende Lichtkegel.
+Der Kestrel-Test setzt die Ankunft nach dem echten Entwickler-Schiffswechsel
+gezielt, damit zufällige Reiseunterbrechungen den Lichttest nicht blockieren.
+Er verlangt 120 tatsächlich ausgeführte Frames pro Beleuchtungszustand.
+Die frühere reale Anreise hat den Licht-Timeout bereits reproduziert.

@@ -207,6 +207,15 @@ export function drawDetailDarkness(
   context.fillRect(0, 0, width, height);
   // Low-opacity scattering in dust, with longitudinal and lateral falloff.
   for (const light of lights) {
+    const reach = Math.hypot(light.range, Math.tan(light.halfAngle) * light.range);
+    if (
+      light.origin.x + reach < 0 ||
+      light.origin.x - reach > width ||
+      light.origin.y + reach < 0 ||
+      light.origin.y - reach > height
+    ) {
+      continue;
+    }
     paintSoftBeam(
       context,
       light,

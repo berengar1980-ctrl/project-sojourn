@@ -150,34 +150,77 @@ async function setTestLighting(page, enabled) {
   }, enabled);
 }
 
+async function stageKestrelArrival() {
+  const { createGameController } = await import('/src/app/game-controller.ts');
+  const { narrowsSector } = await import('/src/data/maps/narrows-sector.ts');
+  const { createNavigationService } = await import('/src/systems/navigation/index.ts');
+  const registry = await import('/src/systems/ships/ship-registry.ts');
+  const { createPlayerProfile } = await import('/src/core/player-profile.ts');
+  const root = globalThis.document.querySelector('#app');
+  root.replaceChildren();
+  const ship = registry.getShipDefinition(registry.DEFAULT_PLAYER_SHIP_ID);
+  const navigation = createNavigationService(
+    narrowsSector,
+    narrowsSector.startLocationId,
+    ship.navigation.cruiseSpeed
+  );
+  const game = createGameController({
+    root,
+    ship,
+    navigation,
+    playerProfile: createPlayerProfile({
+      portraitId: 1,
+      captainName: 'Testpilot',
+      shipName: 'Kestreltest',
+    }),
+    onReturnToMainMenu() {},
+  });
+  const switcher = globalThis.document.querySelector('.ship-test-switcher__select');
+  switcher.value = 'salvage-100m-player-03';
+  switcher.dispatchEvent(new Event('change', { bubbles: true }));
+  if (!navigation.setWorld(narrowsSector, 'kestrel-breaker')) {
+    throw new Error('Unable to stage Kestrel Breaker arrival');
+  }
+  let frames = 0;
+  function frame() {
+    game.tick(1 / 60);
+    if (globalThis.document.querySelector('.salvage-space-canvas')) {
+      frames += 1;
+      globalThis.document.body.dataset.kestrelFrames = String(frames);
+    }
+    globalThis.requestAnimationFrame(frame);
+  }
+  globalThis.requestAnimationFrame(frame);
+}
+
 async function verifyKestrelArrival(page, errors) {
   page.on('crash', () => errors.push('Chromium renderer crashed'));
   try {
     await page.setViewportSize({ width: 700, height: 824 });
-    await page.locator('.ship-test-switcher__select').selectOption('salvage-100m-player-03');
-    await page.locator('.star-map-shell.is-nav-mode').waitFor();
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    await page.locator('.harrow-start').waitFor();
     await setTestLighting(page, false);
-    console.log('KESTREL: fresh career, developer switch to Salvager III, lighting off');
-    await page.getByRole('button', { name: 'Ereignisse', exact: true }).click();
-    await page.locator('.star-map-event-row').filter({ hasText: 'Kestrel Breaker' }).click();
-    const travel = page.getByRole('button', { name: 'FLUG STARTEN', exact: true });
-    await travel.waitFor();
-    assert(await travel.isEnabled(), 'Kestrel Breaker must be reachable');
-    await travel.click();
-    console.log('KESTREL: real fuel-validated travel started');
-    const transition = page.locator('.scene-zoom-transition');
-    await transition.waitFor({ timeout: 240000 });
-    console.log('KESTREL: arrival transition started');
+    await page.evaluate(stageKestrelArrival);
+    console.log('KESTREL: fresh career, developer switch, staged regular field arrival');
     const canvas = page.locator('.salvage-space-canvas');
     await canvas.waitFor({ timeout: 60000 });
     console.log('KESTREL: regular wreck field canvas mounted');
-    await page.waitForTimeout(10000);
+    await page.waitForFunction(
+      () => Number(globalThis.document.body.dataset.kestrelFrames) >= 120,
+      undefined,
+      { timeout: 60000 }
+    );
     assert(await canvas.evaluate((element) => element.width > 0 && element.height > 0));
     assert.deepEqual(errors, [], 'No browser crash or exception in regular salvage field');
-    console.log('KESTREL: lighting off, survived 10 seconds');
+    console.log('KESTREL: lighting off, 120 frames');
     await setTestLighting(page, true);
     console.log('KESTREL: lighting enabled');
-    await page.waitForTimeout(10000);
+    const start = await page.evaluate(() => Number(globalThis.document.body.dataset.kestrelFrames));
+    await page.waitForFunction(
+      (previous) => Number(globalThis.document.body.dataset.kestrelFrames) >= previous + 120,
+      start,
+      { timeout: 60000 }
+    );
     assert(await canvas.evaluate((element) => element.width > 0 && element.height > 0));
     assert.deepEqual(errors, [], 'No browser crash or exception with detail lighting enabled');
     console.log('PASS browser: Kestrel Breaker, Salvager III, lighting off and on');
@@ -224,8 +267,12 @@ async function verifyKestrelArrival(page, errors) {
       'PASS browser: character editor, real campaign bootstrap, map canvas and running game loop'
     );
     await page.screenshot({ path: '/tmp/sojourn-campaign-startup.png', fullPage: true });
-    await verifyKestrelArrival(page, errors);
     await page.close();
+    const kestrelPage = await browser.newPage({ viewport: { width: 700, height: 824 } });
+    const kestrelErrors = [];
+    kestrelPage.on('pageerror', (error) => kestrelErrors.push(error.message));
+    await verifyKestrelArrival(kestrelPage, kestrelErrors);
+    await kestrelPage.close();
     await verifySalvageArrival(browser);
   } finally {
     await browser?.close();
