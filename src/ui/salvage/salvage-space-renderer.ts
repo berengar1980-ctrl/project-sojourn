@@ -158,9 +158,11 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     this.shipImage.onload = null;
     for (const image of this.npcImages.values()) image.onload = null;
     this.npcImages.clear();
-    this.sharedCombatRenderer?.suspend();
+    this.sharedCombatRenderer?.destroy();
     this.sharedCombatRenderer = null;
     this.shipLighting.destroy();
+    this.background.destroy();
+    this.nativeRocks.destroy();
     this.hullParticles.clear();
     this.canvas.width = 0;
     this.canvas.height = 0;

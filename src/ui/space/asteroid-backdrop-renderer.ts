@@ -129,6 +129,11 @@ export class AsteroidBackdropRenderer {
     this.texture = texture;
   }
 
+  destroy(): void {
+    this.texture.width = 0;
+    this.texture.height = 0;
+  }
+
   draw(view: BackdropView): void {
     const zoom = view.cameraZoom;
     const zoomY = view.cameraZoomY ?? zoom;

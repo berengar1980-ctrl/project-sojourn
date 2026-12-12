@@ -53,6 +53,10 @@ export class CombatAsteroidBackdrop {
     );
   }
 
+  destroy(): void {
+    this.backdrop?.destroy();
+  }
+
   draw(width: number, height: number, camera: CombatCamera): void {
     if (!this.backdrop) return;
     // CombatCamera.project uses independent viewport X/Y scales. Match them

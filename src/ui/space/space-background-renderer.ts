@@ -77,6 +77,13 @@ export class SpaceBackgroundRenderer {
     this.nebulae = this.createNebulae(random);
   }
 
+  destroy(): void {
+    for (const cloud of this.nebulae) {
+      cloud.sprite.width = 0;
+      cloud.sprite.height = 0;
+    }
+  }
+
   draw(view: SpaceBackgroundView): void {
     this.drawBase(view.width, view.height);
     this.drawMilkyWay(view);

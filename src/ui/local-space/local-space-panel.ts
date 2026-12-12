@@ -282,6 +282,7 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
     destroy(): void {
       unbindInput();
       observer.disconnect();
+      renderer.destroy();
       systemLog.destroy();
       shell.remove();
     },
