@@ -143,6 +143,37 @@ async function verifySalvageArrival(browser) {
   }
 }
 
+async function verifyKestrelArrival(page, errors) {
+  page.on('crash', () => errors.push('Chromium renderer crashed'));
+  try {
+    await page.setViewportSize({ width: 700, height: 824 });
+    await page.locator('.ship-test-switcher__select').selectOption('salvage-100m-player-03');
+    await page.locator('.star-map-shell.is-nav-mode').waitFor();
+    console.log('KESTREL: fresh career, developer switch to Salvager III');
+    await page.getByRole('button', { name: 'Ereignisse', exact: true }).click();
+    await page.locator('.star-map-event-row').filter({ hasText: 'Kestrel Breaker' }).click();
+    const travel = page.locator('.travel-button');
+    await travel.waitFor();
+    assert(await travel.isEnabled(), 'Kestrel Breaker must be reachable');
+    await travel.click();
+    console.log('KESTREL: real fuel-validated travel started');
+    const transition = page.locator('.scene-zoom-transition');
+    await transition.waitFor({ timeout: 240000 });
+    console.log('KESTREL: arrival transition started');
+    const canvas = page.locator('.salvage-space-canvas');
+    await canvas.waitFor({ timeout: 60000 });
+    console.log('KESTREL: regular wreck field canvas mounted');
+    await page.waitForTimeout(10000);
+    assert(await canvas.evaluate((element) => element.width > 0 && element.height > 0));
+    assert.deepEqual(errors, [], 'No browser crash or exception in regular salvage field');
+    console.log('PASS browser: Salvager III travels to Kestrel Breaker and survives 10 seconds');
+  } catch (error) {
+    console.error('Kestrel browser errors:', errors);
+    await page.screenshot({ path: 'career-browser-failure.png', fullPage: true }).catch(() => {});
+    throw error;
+  }
+}
+
 (async () => {
   let browser;
   try {
@@ -179,6 +210,7 @@ async function verifySalvageArrival(browser) {
       'PASS browser: character editor, real campaign bootstrap, map canvas and running game loop'
     );
     await page.screenshot({ path: '/tmp/sojourn-campaign-startup.png', fullPage: true });
+    await verifyKestrelArrival(page, errors);
     await page.close();
     await verifySalvageArrival(browser);
   } finally {

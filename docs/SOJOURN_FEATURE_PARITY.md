@@ -3297,3 +3297,13 @@ und Career-Speicherformat erhalten keine neuen Regeln oder Zustandsowner.
 Der Chromium-Test bestand den Einstieg in eine spezielle Bergungsmission
 und 180 Frames ohne Seitenfehler. Ein Nachweis für die ursprüngliche
 Absturzursache auf dem betroffenen Rechner steht weiterhin aus.
+
+## Review-Log (2026-12-12): Salvager III / Kestrel Breaker crash diagnosis
+
+**Keine Statusänderung** der Feature-IDs. Ein zusätzlicher Chromium-Test
+prüft den gemeldeten Ablauf über eine frische Karriere, den vorhandenen
+Entwickler-Schiffswechsel auf Salvager III, die Auswahl des permanenten
+Wrackfeldes Kestrel Breaker und den regulären Flug inklusive Kartenwechsel.
+Die schmale Bildschirmfläche orientiert sich am Fehlerbild mit geöffneten
+Entwicklerwerkzeugen. Der Test protokolliert die Phasen des Einstiegs.
+Keine Änderungen an Grafik, Spiellogik, Speicherformat oder Simulation.
