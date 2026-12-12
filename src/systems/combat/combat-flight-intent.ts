@@ -341,7 +341,7 @@ function appendDefensiveOptions(
   return options;
 }
 
-function preferredFrontalIntent(
+function preferredAttackIntent(
   ship: MutableCombatant,
   enemy: MutableCombatant,
   arena: StrategicCombatArenaOptions,
@@ -350,24 +350,22 @@ function preferredFrontalIntent(
 ): CombatFlightIntent | null {
   const passReady = options.some((option) => option.label === 'pass');
   const cooling = coolingUnderFire(ship, enemy, geometry.range);
-  // An aligned front battery can start the established attack pass immediately.
   const defensive =
     ship.shieldHp <= (ship.shieldMaxHp ?? 0) * 0.4 &&
     hostileArcDamage(enemy, ship, arena, 2) > Math.max(1, ship.hullHp + ship.shieldHp) * 0.18;
-  if (passReady && ship.strategy?.focus === 'forward' && !cooling && !defensive) {
+  const forward = ship.strategy?.focus === 'forward';
+  const opposedBroadsides =
+    ship.strategy?.focus === 'broadside' &&
+    enemy.strategy?.focus === 'broadside' &&
+    ship.strategy.broadsideFacing !== enemy.strategy.broadsideFacing;
+  const canCommit = !cooling && !defensive;
+  // Preserve aligned bow attacks and opposed parallel broadside passages.
+  if (passReady && canCommit && (forward || opposedBroadsides)) {
     delete ship.regularManeuver;
     return beginAttackPass(ship, enemy, arena, geometry.range, geometry.side);
   }
-  // In clutter a healthy fixed-gun ship must finish acquiring its firing lane
-  // before choosing another lateral tactic. The shared planner still owns the
-  // detour, while low health and genuine cooldown danger retain evasive choices.
-  if (
-    arena.obstacles?.length &&
-    ship.strategy?.focus === 'forward' &&
-    !cooling &&
-    !defensive &&
-    ship.hullHp >= ship.hullMaxHp * 0.65
-  ) {
+  // Healthy bow ships acquire a firing lane before choosing another lateral tactic.
+  if (arena.obstacles?.length && forward && canCommit && ship.hullHp >= ship.hullMaxHp * 0.65) {
     ship.regularManeuver = { label: 'approach', remaining: 0 };
     return options[0]!.intent;
   }
@@ -386,8 +384,8 @@ function selectRegularManeuver(
   const armed =
     ship.setup.weapons?.some((part) => part.weapon) && Boolean(enemy.setup) && !!ship.cooldowns;
   const previous = ship.regularManeuver;
-  const frontal = preferredFrontalIntent(ship, enemy, arena, geometry, options);
-  if (frontal) return frontal;
+  const preferred = preferredAttackIntent(ship, enemy, arena, geometry, options);
+  if (preferred) return preferred;
   const remaining = Math.max(0, (previous?.remaining ?? 0) - dt);
   const retained =
     armed && remaining > 0 ? options.find((option) => option.label === previous?.label) : null;

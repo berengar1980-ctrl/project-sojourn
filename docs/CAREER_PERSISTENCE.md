@@ -2931,3 +2931,8 @@ reproduced exactly, as did the three weapon-duel digests; all twelve
 weapon-duel motion regressions passed. Only the exact references are
 updated. Incomplete geometry-only test actors use the original intent
 fallback rather than forecasting weapons that are not installed.
+
+Aligned opposite broadside passages retain their established commitment when
+the firing lanes are ready and no defensive override is active. Throw
+prediction rejects missing motion telemetry instead of assuming safe release.
+Neither correction introduces persistent state or changes the save schema.

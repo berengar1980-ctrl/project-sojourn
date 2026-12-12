@@ -101,6 +101,8 @@ export function safeThrowAim(
   radius: number,
   excludedId: string
 ): ThrowPoint | null {
+  // Without motion telemetry there is no reliable own-ship clearance prediction.
+  if (!ship.velocity || !target.velocity) return null;
   const point = throwIntercept(position, target);
   if (!point) return null;
   const seconds = distance(position, point) / THROW_SPEED;

@@ -3249,3 +3249,18 @@ unverändert. Der Navigation Audit bestand mit 63 Szenarien ohne unerwartete
 Kollisionen oder ungelöste reguläre Ziele; 462 Projekttests bestanden vor der
 Synchronisierung mit main. Die erneute vollständige CI und visuelle
 Spielabnahme bleiben ausstehend.
+
+## Review-Log (2026-12-12): Taktische Kampf-KI (PR #483)
+
+**Keine Statusänderung** der 241 historischen Feature-IDs. Die gemeinsame
+Kampf-KI bewertet Waffenbereitschaft, Zielschilde, Panzerungsseiten,
+Schusswinkel, Deckung und kurze Manöverfolgen. Rammen wird gegen die
+verfügbare Waffenwirkung abgewogen; Traktorwürfe erhalten aktualisierten
+Zielvorhalt und Eigenschiff-Freigabeprüfungen. Bestehende Navigation,
+Flugphysik und Schiffswerte bleiben unverändert. Die Kampfsnapshots reichen
+die vorhandenen Dauerschubsignale weiter. Optionale taktische Zustände
+verbleiben im bestehenden Kampf-Checkpoint. Der Navigationsaudit
+48940833261 bestand; Quality Gate 48940833216 meldete 461 bestandene
+und drei fehlgeschlagene Tests. Die Breitseitenpassage, sichere
+Traktor-Testdaten und diese Dokumentation wurden korrigiert; erneute
+Gesamtprüfung und praktische Spielabnahme stehen aus.
