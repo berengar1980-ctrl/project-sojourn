@@ -45,7 +45,7 @@ assert(
   'fractures must be pre-rendered into cached sprites'
 );
 assert(
-  shared.includes('context.drawImage(\n      sprite'),
+  shared.includes('context.drawImage(\n      ambientSprite ?? sprite'),
   'per-frame asteroid drawing must reuse cached surface sprites'
 );
 assert(local.includes('ProceduralSpaceBodyRenderer'), 'local space must use shared body renderer');

@@ -53,6 +53,11 @@ export class PlayerShipRenderer {
 
   constructor(private readonly requestRedraw: () => void) {}
 
+  destroy(): void {
+    this.image.onload = null;
+    this.lighting.destroy();
+  }
+
   toggleHardpointDebug(): void {
     this.debugHardpoints = !this.debugHardpoints;
     this.requestRedraw();

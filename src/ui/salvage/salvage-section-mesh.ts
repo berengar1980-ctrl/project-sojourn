@@ -1,3 +1,4 @@
+import { canvasBrightness, shadedRgba } from '../space/canvas-brightness';
 import type { SalvageSection, SalvageSectionVariant } from '../../core/salvage-types';
 import { drawCachedSalvageMesh } from './salvage-mesh-lod-cache';
 import {
@@ -452,12 +453,15 @@ export function drawSalvageSection3d(
     drawProjectedSalvageMesh(context, mesh, radius, section.rotation3d);
   }
   if (radius < 16) return;
+  context.save();
+  const light = canvasBrightness(context.filter) ?? 1;
+  if (canvasBrightness(context.filter) !== null) context.filter = 'none';
   const phase = (timeSeconds * 0.71 + section.effectSeed * 0.000023) % 4.9;
   const x = -radius * 0.19;
   const y = radius * 0.08;
   if (phase < 0.32) {
     context.save();
-    context.strokeStyle = 'rgba(156,228,255,0.90)';
+    context.strokeStyle = shadedRgba(156, 228, 255, 0.9, light);
     context.lineWidth = 1;
     for (let i = 0; i < 6; i += 1) {
       const angle = phase * 21 + i * 2.4;
@@ -475,7 +479,7 @@ export function drawSalvageSection3d(
   for (let i = 0; i < 6; i += 1) {
     const p = (timeSeconds * 0.27 + i / 6 + section.effectSeed * 0.0001) % 1;
     const spread = radius * 0.72 * p;
-    context.fillStyle = `rgba(173,201,209,${0.11 * (1 - p)})`;
+    context.fillStyle = shadedRgba(173, 201, 209, 0.11 * (1 - p), light);
     context.beginPath();
     context.arc(
       spread,
@@ -486,5 +490,6 @@ export function drawSalvageSection3d(
     );
     context.fill();
   }
+  context.restore();
   context.restore();
 }

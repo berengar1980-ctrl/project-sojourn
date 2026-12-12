@@ -46,6 +46,10 @@ export class RasterCache<T extends { readonly canvas: HTMLCanvasElement }> {
   }
 
   clear(): void {
+    for (const { value } of this.entries.values()) {
+      value.canvas.width = 0;
+      value.canvas.height = 0;
+    }
     this.entries.clear();
     this.used = 0;
   }

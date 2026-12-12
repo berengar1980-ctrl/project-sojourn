@@ -1,3 +1,4 @@
+import { canvasBrightness, shadedRgba } from '../space/canvas-brightness';
 import type { SalvageDebris, SalvageDebrisVariant } from '../../core/salvage-types';
 import { drawCachedSalvageMesh } from './salvage-mesh-lod-cache';
 import {
@@ -340,6 +341,8 @@ function effects(
   timeSeconds: number
 ): void {
   const seed = part.effectSeed;
+  const brightness = canvasBrightness(context.filter);
+  const light = brightness ?? 1;
   // Deterministic short-circuit bursts; no particle allocations or persistent emitters.
   const phase = (timeSeconds * 0.68 + seed * 0.000041) % 3.7;
   const sparkPulse = phase > 2.92 && phase < 3.22;
@@ -348,8 +351,9 @@ function effects(
   const y = -Math.sin(angle) * radius * 0.19;
   if (sparkPulse) {
     context.save();
+    if (brightness !== null) context.filter = 'none';
     context.translate(x, y);
-    context.strokeStyle = 'rgba(121, 211, 255, 0.96)';
+    context.strokeStyle = shadedRgba(121, 211, 255, 0.96, light);
     context.lineWidth = 1.1;
     for (let i = 0; i < 5; i += 1) {
       const a = (i * 2.399 + seed * 0.019 + timeSeconds * 0.31) % (Math.PI * 2);
@@ -359,7 +363,7 @@ function effects(
       context.lineTo(Math.cos(a) * len, Math.sin(a) * len);
       context.stroke();
     }
-    context.fillStyle = '#f7f1da';
+    context.fillStyle = shadedRgba(247, 241, 218, 1, light);
     context.fillRect(-1.1, -1.1, 2.2, 2.2);
     context.restore();
   }
@@ -369,13 +373,14 @@ function effects(
   if (part.variant === 'deck' || part.variant === 'truss' || part.variant === 'bulkhead') return;
   const breathe = 0.57 + 0.19 * Math.sin(timeSeconds * 0.92 + seed * 0.01);
   context.save();
+  if (brightness !== null) context.filter = 'none';
   context.translate(-x, -y);
   context.rotate(angle + 0.43);
   for (let i = 0; i < 6; i += 1) {
     const shift = (timeSeconds * 0.36 + i / 6 + seed * 0.00003) % 1;
     const spread = radius * (0.16 + shift * 0.7);
     const puffRadius = Math.max(1, radius * (0.035 + 0.12 * shift));
-    context.fillStyle = `rgba(174, 198, 208, ${(1 - shift) * breathe * 0.13})`;
+    context.fillStyle = shadedRgba(174, 198, 208, (1 - shift) * breathe * 0.13, light);
     context.beginPath();
     context.arc(spread, Math.sin(i * 2.1 + seed) * puffRadius * 0.55, puffRadius, 0, Math.PI * 2);
     context.fill();

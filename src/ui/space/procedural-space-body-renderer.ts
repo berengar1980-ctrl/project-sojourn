@@ -1,5 +1,7 @@
 import {
   applyDetailAmbient,
+  detailLightingActive,
+  detailLightingPreferences,
   applyDetailBodyLighting,
   drawDetailSurfaceLight,
 } from './detail-space-lighting';
@@ -16,6 +18,7 @@ import {
 } from './procedural-surface-textures';
 
 import { projectSpaceOffset, type SpaceViewOrientation } from './space-view-projection';
+import { RasterCache } from './raster-cache';
 
 export interface SpaceLight {
   readonly x: number;
@@ -51,6 +54,10 @@ export class ProceduralSpaceBodyRenderer {
   private readonly asteroidSurfaceCache = new Map<string, AsteroidSurface>();
   private readonly asteroidSpriteCache = new Map<string, HTMLCanvasElement>();
   private readonly planetTextureCache = new Map<string, HTMLCanvasElement>();
+  private readonly ambientRasters = new RasterCache<{ canvas: HTMLCanvasElement }>(
+    16 * 1024 * 1024,
+    512
+  );
 
   constructor(private readonly context: CanvasRenderingContext2D) {}
 
@@ -65,6 +72,7 @@ export class ProceduralSpaceBodyRenderer {
     this.asteroidSpriteCache.clear();
     this.planetTextureCache.clear();
     this.asteroidSurfaceCache.clear();
+    this.ambientRasters.clear();
   }
 
   drawAsteroid(options: DrawAsteroidOptions): void {
@@ -72,13 +80,17 @@ export class ProceduralSpaceBodyRenderer {
     const sprite = this.asteroidSprite(options.id, options.kind, detail);
     const context = this.context;
 
+    const ambientSprite =
+      options.radius >= 5 && detailLightingActive(context)
+        ? this.ambientSprite(sprite, options.id + ':' + options.kind + ':' + detail)
+        : null;
     context.save();
     if (options.radius < 5) applyDetailBodyLighting(context, options, options.radius);
-    else applyDetailAmbient(context);
+    else if (!ambientSprite) applyDetailAmbient(context);
     context.translate(options.x, options.y);
     context.rotate(options.rotation);
     context.drawImage(
-      sprite,
+      ambientSprite ?? sprite,
       -options.radius,
       -options.radius,
       options.radius * 2,
@@ -163,6 +175,25 @@ export class ProceduralSpaceBodyRenderer {
     }
   }
 
+  /** Large bodies use constant ambient light; bake it once per sprite and setting. */
+  private ambientSprite(source: HTMLCanvasElement, id: string): HTMLCanvasElement | null {
+    const ambient = detailLightingPreferences().ambient;
+    if (ambient >= 0.995) return source;
+    const brightness = ambient.toFixed(3);
+    const key = id + ':' + brightness;
+    const cached = this.ambientRasters.get(key);
+    if (cached) return cached.canvas;
+    const canvas = document.createElement('canvas');
+    canvas.width = source.width;
+    canvas.height = source.height;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.filter = `brightness(${brightness})`;
+    context.drawImage(source, 0, 0);
+    this.ambientRasters.set(key, { canvas });
+    return canvas;
+  }
+
   private asteroidSurface(id: string, kind: 'resource' | 'debris'): AsteroidSurface {
     const key = id + ':' + kind;
     const cached = this.asteroidSurfaceCache.get(key);
@@ -225,6 +256,8 @@ export class ProceduralSpaceBodyRenderer {
     }
 
     context.restore();
+    texture.width = 0;
+    texture.height = 0;
     this.asteroidSpriteCache.set(key, canvas);
     return canvas;
   }

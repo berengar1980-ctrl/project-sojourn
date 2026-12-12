@@ -179,6 +179,11 @@ export class StarMapRenderer {
     releaseStellarDangerFog(this.camera);
     this.stellar?.destroy();
     this.stellar = null;
+    this.backgroundRenderer.destroy();
+    this.spaceBodies.destroy();
+    this.shipRenderer.destroy();
+    this.npcShips.destroy();
+    this.canvas.width = this.canvas.height = 0;
   }
   setLabelsVisible(visible: boolean): void {
     if (this.labelsVisible === visible) return;

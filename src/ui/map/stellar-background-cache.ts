@@ -44,6 +44,7 @@ export class StellarBackgroundCache {
       time,
     ].join(':');
     if (!this.renderer || this.seed !== seed) {
+      this.renderer?.destroy();
       this.renderer = new SpaceBackgroundRenderer(context, seed);
       this.seed = seed;
       this.starfield = new StellarStarfield(seed);
@@ -62,6 +63,7 @@ export class StellarBackgroundCache {
   }
 
   destroy(): void {
+    this.renderer?.destroy();
     this.renderer = null;
     this.starfield = null;
     this.canvas.width = 1;

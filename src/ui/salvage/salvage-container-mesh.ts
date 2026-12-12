@@ -1,4 +1,5 @@
 import type { SalvageContainerVariant } from '../../core/salvage-types';
+import { canvasBrightness } from '../space/canvas-brightness';
 
 /** Lightweight orthographic 3D projected into the existing 2D salvage canvas.
  * Geometry is shared by every instance; no WebGL context, textures or per-frame mesh allocations.
@@ -241,6 +242,13 @@ export function drawSalvageContainer3d(
   drawProjectedSalvageMesh(context, meshes[variant], radius, rotation);
 }
 
+function meshFaceColor(color: Color, intensity: number, brightness: number): string {
+  const channels = color.map((channel) =>
+    Math.min(255, Math.round(Math.min(255, channel * intensity) * brightness))
+  );
+  return `rgb(${channels.join(',')})`;
+}
+
 /** One painter for all 11 cached meshes. No extra canvas or WebGL layer. */
 export function drawProjectedSalvageMesh(
   context: CanvasRenderingContext2D,
@@ -255,6 +263,11 @@ export function drawProjectedSalvageMesh(
   const cz = Math.cos(rotation.z),
     sz = Math.sin(rotation.z);
   const scale = radius / 1.9;
+  // A Canvas brightness filter on each polygon creates a separate filtered
+  // draw operation. Fold that exact color multiplier into the mesh shading.
+  const filter = context.filter;
+  const multiplier = canvasBrightness(filter);
+  const brightness = multiplier ?? 1;
   const faces: { readonly z: number; readonly points: readonly Vec3[]; readonly color: string }[] =
     [];
   for (const face of mesh) {
@@ -264,20 +277,25 @@ export function drawProjectedSalvageMesh(
     const intensity = 0.31 + 0.79 * light;
     const points = face.points.map((point) => rotate(point, cx, sx, cy, sy, cz, sz));
     const z = points.reduce((sum, point) => sum + point[2], 0) / points.length;
-    const color = `rgb(${face.color.map((channel) => Math.min(255, Math.round(channel * intensity))).join(',')})`;
+    const color = meshFaceColor(face.color, intensity, brightness);
     faces.push({ z, points, color });
   }
   faces.sort((a, b) => a.z - b.z);
-  for (const face of faces) {
-    context.fillStyle = face.color;
-    context.beginPath();
-    face.points.forEach((point, index) => {
-      const x = point[0] * scale;
-      const y = -point[1] * scale;
-      if (index === 0) context.moveTo(x, y);
-      else context.lineTo(x, y);
-    });
-    context.closePath();
-    context.fill();
+  if (multiplier !== null) context.filter = 'none';
+  try {
+    for (const face of faces) {
+      context.fillStyle = face.color;
+      context.beginPath();
+      face.points.forEach((point, index) => {
+        const x = point[0] * scale;
+        const y = -point[1] * scale;
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      context.closePath();
+      context.fill();
+    }
+  } finally {
+    if (multiplier !== null) context.filter = filter;
   }
 }
