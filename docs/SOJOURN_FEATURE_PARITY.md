@@ -3307,3 +3307,15 @@ Wrackfeldes Kestrel Breaker und den regulären Flug inklusive Kartenwechsel.
 Die schmale Bildschirmfläche orientiert sich am Fehlerbild mit geöffneten
 Entwicklerwerkzeugen. Der Test protokolliert die Phasen des Einstiegs.
 Keine Änderungen an Grafik, Spiellogik, Speicherformat oder Simulation.
+
+### Reproduzierter Fehler und gezielte Korrektur
+
+Der Browsertest erreichte Kestrel Breaker mit Salvager III und lief ohne
+Lichtmodus zehn Sekunden stabil. Nach Aktivierung des Lichtmodus
+überschritt der Zugriff auf das Canvas das Zeitlimit von 30 Sekunden.
+Der gemeinsame Polygonprojektor verrechnet reine Helligkeitsfilter nun
+direkt mit den vorhandenen Flächenfarben, statt jede Polygonfüllung
+durch einen Canvas-Filter laufen zu lassen. Geometrie, Rotation, LOD,
+Lichtreichweite und Helligkeitsregeln bleiben erhalten. Ein Regressionstest
+prüft die Farbwerte und die Wiederherstellung des Canvas-Filters.
+Keine Änderungen an Spiellogik, Weltzustand oder Save-Format.

@@ -6,6 +6,10 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const lod = loadStandaloneTypeScriptModule(root, 'src/ui/salvage/salvage-mesh-lod-cache.ts');
+const { drawProjectedSalvageMesh } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/salvage/salvage-container-mesh.ts'
+);
 const originalDocument = global.document;
 
 let created = 0;
@@ -85,3 +89,31 @@ try {
 }
 
 console.log('PASS salvage mesh LOD reuses actual type-specific 3D geometry at multiple angles');
+
+const painted = [];
+const context = {
+  ...fakeContext(),
+  filter: 'none',
+  fill() {
+    painted.push({ filter: this.filter, color: this.fillStyle });
+  },
+};
+const orientation = { x: 0, y: 0, z: 0 };
+drawProjectedSalvageMesh(context, mesh, 100, orientation);
+const classic = painted[0].color.match(/\d+/g).map(Number);
+context.filter = 'brightness(0.18)';
+drawProjectedSalvageMesh(context, mesh, 100, orientation);
+assert.equal(painted[1].filter, 'none', 'each mesh face must bypass Canvas filters');
+assert.equal(context.filter, 'brightness(0.18)', 'restore filter for later effects');
+const lit = painted[1].color.match(/\d+/g).map(Number);
+for (let index = 0; index < classic.length; index++) {
+  assert(Math.abs(lit[index] - Math.round(classic[index] * 0.18)) <= 1);
+}
+context.filter = 'brightness(18%)';
+drawProjectedSalvageMesh(context, mesh, 100, orientation);
+assert.deepEqual(painted[2], painted[1]);
+assert.equal(context.filter, 'brightness(18%)');
+context.filter = 'blur(2px)';
+drawProjectedSalvageMesh(context, mesh, 100, orientation);
+assert.deepEqual(painted[3], { filter: 'blur(2px)', color: painted[0].color });
+console.log('PASS projected wreck faces bake brightness without per-polygon Canvas filters');
