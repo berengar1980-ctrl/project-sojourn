@@ -60,6 +60,14 @@ export class NpcShipMapRenderer {
     private readonly requestRedraw: () => void
   ) {}
 
+  destroy(): void {
+    for (const image of this.images.values()) image.onload = null;
+    this.images.clear();
+    this.priorHeading.clear();
+    this.orbitalTransitions.reset();
+    this.lighting.destroy();
+  }
+
   resetOrbitVisuals(): void {
     this.orbitalTransitions.reset();
   }

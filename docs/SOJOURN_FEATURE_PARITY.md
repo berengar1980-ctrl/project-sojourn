@@ -3297,3 +3297,55 @@ und Career-Speicherformat erhalten keine neuen Regeln oder Zustandsowner.
 Der Chromium-Test bestand den Einstieg in eine spezielle Bergungsmission
 und 180 Frames ohne Seitenfehler. Ein Nachweis für die ursprüngliche
 Absturzursache auf dem betroffenen Rechner steht weiterhin aus.
+
+## Review-Log (2026-12-12): Salvager III / Kestrel Breaker crash diagnosis
+
+**Keine Statusänderung** der Feature-IDs. Ein zusätzlicher Chromium-Test
+prüft den gemeldeten Ablauf über eine frische Karriere, den vorhandenen
+Entwickler-Schiffswechsel auf Salvager III, die Auswahl des permanenten
+Wrackfeldes Kestrel Breaker und den regulären Flug inklusive Kartenwechsel.
+Die schmale Bildschirmfläche orientiert sich am Fehlerbild mit geöffneten
+Entwicklerwerkzeugen. Der Test protokolliert die Phasen des Einstiegs.
+Keine Änderungen an Grafik, Spiellogik, Speicherformat oder Simulation.
+
+### Reproduzierter Fehler und gezielte Korrektur
+
+Der Browsertest erreichte Kestrel Breaker mit Salvager III und lief ohne
+Lichtmodus zehn Sekunden stabil. Nach Aktivierung des Lichtmodus
+überschritt der Zugriff auf das Canvas das Zeitlimit von 30 Sekunden.
+Der gemeinsame Polygonprojektor verrechnet reine Helligkeitsfilter nun
+direkt mit den vorhandenen Flächenfarben, statt jede Polygonfüllung
+durch einen Canvas-Filter laufen zu lassen. Geometrie, Rotation, LOD,
+Lichtreichweite und Helligkeitsregeln bleiben erhalten. Ein Regressionstest
+prüft die Farbwerte und die Wiederherstellung des Canvas-Filters.
+Keine Änderungen an Spiellogik, Weltzustand oder Save-Format.
+
+### Ressourcenfreigabe der Sternkarte
+
+Beim Verlassen der Karte werden auch die normalen Hintergrund- und
+Körperraster, Schiffsraster und Bildlade-Callbacks freigegeben. Die
+3D-Karte gibt zusätzlich Atlas- und Staging-Puffer explizit frei.
+Keine Statusänderung der Feature-IDs und keine Änderung an Darstellung,
+Kamera, Flugphysik oder Simulation im laufenden Spiel.
+
+### Detaillicht und deterministischer Regressionstest
+
+Große Asteroiden nutzen einen begrenzten Cache für die konstante
+Umgebungshelligkeit ihrer vorhandenen Raster. Dynamische Scheinwerfer,
+Konturen und Oberflächendetails bleiben erhalten. Die Hintergrundbeleuchtung
+überspringt nur vollständig außerhalb des Sichtbereichs liegende Lichtkegel.
+Der Kestrel-Test setzt die Ankunft nach dem echten Entwickler-Schiffswechsel
+gezielt, damit zufällige Reiseunterbrechungen den Lichttest nicht blockieren.
+Er verlangt 120 tatsächlich ausgeführte Frames pro Beleuchtungszustand.
+Die frühere reale Anreise hat den Licht-Timeout bereits reproduziert.
+
+### Weitere Filterkosten und Kartenwechsel
+
+Der zweite reproduzierte Licht-Timeout zeigt, dass die Polygonkorrektur
+allein nicht genügt. Entfernt werden nun auch reine Helligkeitsfilter
+von gecachten Wrackrastern und animierten Wrackeffekten sowie von den
+lokalen Schiffsraster-Kopien. Helligkeit und Transparenz bleiben erhalten;
+zusätzliche Wrackraster sind auf 8 MiB begrenzt. Die Szenenwechsel-Sperre
+verhindert nur doppelte Aufrufe während des ausstehenden Wechsels.
+Der Browsertest trennt Umgebung und Scheinwerfer in zwei Prüfphasen.
+Keine Statusänderung der Feature-IDs oder Änderung der Spielregeln.

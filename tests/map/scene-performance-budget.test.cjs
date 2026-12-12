@@ -115,3 +115,35 @@ assert(planner.includes('nextState(request, current, id, routeLeg, minimumDistan
 assert(planner.includes(fuelGuard));
 assert(planner.indexOf(fuelGuard) < planner.indexOf(costlyRoute));
 console.log('PASS map reporting cache, scene frame budgets, routed travel, operations visibility');
+
+const { runSceneZoomTransition } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/scene-transition.ts'
+);
+const oldDocument = global.document;
+const oldWindow = global.window;
+const oldRaf = global.requestAnimationFrame;
+const scheduled = [];
+let swaps = 0;
+const rootElement = { append() {} };
+global.document = {
+  createElement: () => ({ classList: { add() {} }, remove() {} }),
+};
+global.window = { setTimeout: (callback) => scheduled.push(callback) };
+global.requestAnimationFrame = (callback) => callback();
+try {
+  runSceneZoomTransition(rootElement, () => swaps++);
+  runSceneZoomTransition(rootElement, () => swaps++);
+  assert.equal(scheduled.length, 2, 'duplicate pending transitions must be ignored');
+  scheduled.shift()();
+  scheduled.shift()();
+  assert.equal(swaps, 1);
+  runSceneZoomTransition(rootElement, () => swaps++);
+  scheduled.shift()();
+  scheduled.shift()();
+  assert.equal(swaps, 2, 'subsequent transitions remain possible');
+} finally {
+  global.document = oldDocument;
+  global.window = oldWindow;
+  global.requestAnimationFrame = oldRaf;
+}

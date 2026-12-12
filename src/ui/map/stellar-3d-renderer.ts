@@ -466,5 +466,9 @@ export class Stellar3dRenderer {
     this.gl.deleteBuffer(this.vertices);
     this.gl.deleteProgram(this.program);
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
+    this.canvas.width = 0;
+    this.canvas.height = 0;
+    this.staging.width = 0;
+    this.staging.height = 0;
   }
 }

@@ -97,6 +97,8 @@ export class StellarStationCache {
 
   destroy(): void {
     this.cache.clear();
+    this.scratch.width = 0;
+    this.scratch.height = 0;
     this.renderer = null;
   }
 }
