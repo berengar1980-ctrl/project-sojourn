@@ -9,7 +9,7 @@ import {
   createCrewBoardingEncounter,
   crewBoardingUnits,
 } from '../systems/boarding/crew-boarding-adapter';
-import { boardingRangedWeapons, boardingMeleeWeapons } from '../data/boarding/boarding-weapons';
+import { combatBoardingCrew } from '../systems/combat/combat-boarding-crew';
 import { boardingAfterAction } from '../systems/boarding/boarding-afteraction';
 import { createBoardingTacticalPanel } from '../ui/boarding/boarding-tactical-panel';
 import { runSceneZoomTransition } from '../ui/scene-transition';
@@ -36,25 +36,6 @@ function prepareShipBoardingScene(context: ControllerRuntimeContext): void {
   context.audio.clearPlayerRcs();
 }
 
-function createShipBoarders(snapshot: StrategicCombatSnapshot) {
-  const enemyCount = 2 + (Math.floor(snapshot.elapsedSeconds * 10) % 2);
-  return Array.from({ length: enemyCount }, (_, index) => ({
-    id: 'ship-boarder-' + index,
-    name: 'Entertrupp ' + (index + 1),
-    team: 'enemy' as const,
-    hp: 10,
-    maxHp: 10,
-    armor: 2,
-    rangedSkill: 48 + index * 5,
-    meleeSkill: 46 + index * 5,
-    weapon:
-      index % 2
-        ? { ...boardingRangedWeapons.rifle, id: 'boltgun', name: 'Bolter' }
-        : { ...boardingRangedWeapons.sidearm, id: 'off_autopistol', name: 'Kompakte Autopistole' },
-    meleeWeapon: boardingMeleeWeapons.baton,
-  }));
-}
-
 export function startCombatBoarding(
   context: ControllerRuntimeContext,
   snapshot: StrategicCombatSnapshot,
@@ -73,7 +54,10 @@ export function startCombatBoarding(
     return;
   }
 
-  const enemyUnits = createShipBoarders(snapshot);
+  const enemyUnits = combatBoardingCrew(snapshot.defender).map((unit) => ({
+    ...unit,
+    team: 'enemy' as const,
+  }));
   const encounter = createCrewBoardingEncounter({
     roster: context.crew,
     seed: Math.floor(snapshot.elapsedSeconds * 1000) ^ enemyName.length,
@@ -103,8 +87,8 @@ export function startCombatBoarding(
           return;
         }
       }
-      if (result.outcome === 'player_win') {
-        const captured = enemyUnits[0]!.weapon;
+      if (result.outcome === 'player_win' && enemyUnits[0]?.weapon) {
+        const captured = enemyUnits[0].weapon;
         context.crew.grantBoardingEquipment(captured.id);
         context.systemLog.write('BOARDING > AUSRÜSTUNG ERBEUTET: ' + captured.name.toUpperCase());
       } else if (result.outcome === 'enemy_win') {

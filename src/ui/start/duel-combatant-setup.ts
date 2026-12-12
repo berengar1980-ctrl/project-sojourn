@@ -5,6 +5,7 @@ import {
 } from '../../systems/combat/combat-loadout-mounts';
 import { resolveShipCombatProfile, type ShipDefinition } from '../../systems/ships';
 import { createCombatShieldGeometry, type StrategicCombatantSetup } from '../../systems/combat';
+import { boardingCrewUnits, shipCrewFromCaptain } from '../../systems/combat/combat-boarding-crew';
 import { crewDefinitionById } from '../../data/crew/crew-definitions';
 
 import { campaignCombatPreset, campaignPresetIsDrone } from './campaign-combat-preset';
@@ -125,6 +126,7 @@ export function duelCombatant(
   });
   return {
     id: 'duelist-' + index,
+    ...(crew ? { boardingCrew: boardingCrewUnits(shipCrewFromCaptain(ship, crew)) } : {}),
     name: 'Spieler ' + (index + 1) + ' · ' + ship.name,
     shipId: ship.id,
     nominalLengthMeters: ship.nominalLengthMeters,

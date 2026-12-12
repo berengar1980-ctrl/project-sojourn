@@ -13,9 +13,12 @@ const { getShipDefinition } = load('src/systems/ships/ship-registry.ts');
 const { createFleetScenarioRoster } = load('src/ui/start/fleet-scenario-roster.ts');
 
 function combatValues(setup) {
-  const { id, name, ...values } = setup;
+  const { id, name, boardingCrew, ...values } = setup;
   assert(id && name);
-  return values;
+  return {
+    ...values,
+    boardingCrew: boardingCrew?.map(({ id: _id, name: _name, ...unit }) => unit),
+  };
 }
 
 for (const template of presets.campaignCombatPresets()) {

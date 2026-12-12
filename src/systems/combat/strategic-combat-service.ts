@@ -1,5 +1,4 @@
-import { crewCapacity } from '../crew/crew-performance';
-import { getShipDefinition } from '../ships';
+import { boardingVictoryChance } from './combat-boarding-crew';
 import { retargetNativeFleetSurvivor, redirectNativeFleetTarget } from './native-fleet-retarget';
 import { runtimeSnapshot } from './strategic-combat-runtime-snapshot';
 import { resetCombatManeuverPlan } from './combat-maneuver-state';
@@ -128,18 +127,11 @@ function initializeStrategicCombatLog(
   }
 }
 
-function boardingStrength(ship: MutableCombatant): number {
-  const definition = getShipDefinition(ship.setup.shipId);
-  const crew = definition ? crewCapacity(definition) : 1;
-  return crew * (1 + (ship.setup.aiAggression ?? 50) / 100);
-}
-
 function settleNpcBoarding(runtime: StrategicCombatRuntime, bothDestroyed: boolean): void {
   const initiator = runtime.boardingInitiator;
   if (!initiator) return;
-  const attacker = boardingStrength(runtime.attacker);
-  const defender = boardingStrength(runtime.defender);
-  const winner = runtime.random() < attacker / (attacker + defender) ? 'attacker' : 'defender';
+  const chance = boardingVictoryChance(runtime.attacker.setup, runtime.defender.setup);
+  const winner = runtime.random() < chance ? 'attacker' : 'defender';
   runtimeEnemy(runtime, winner).hullHp = 0;
   if (bothDestroyed) runtimeCombatant(runtime, winner).hullHp = 0;
   runtime.winner = winner;
