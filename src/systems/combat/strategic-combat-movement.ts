@@ -320,6 +320,15 @@ function advanceRamTacticalCooldown(ship: MutableCombatant, dt: number): void {
   delete ship.ramApproach;
 }
 
+function recordMovementIntent(
+  combatant: MutableCombatant,
+  kind: ReturnType<typeof chooseCombatFlightIntent>['kind']
+): void {
+  if (kind === 'boarding') combatant.combatIntent = 'ENTERANFLUG';
+  if (kind === 'pass') combatant.combatIntent = 'ANGRIFFSPASSAGE';
+  if (kind === 'extend') combatant.combatIntent = 'ABSTAND GEWINNEN';
+}
+
 export function moveCombatant(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -353,9 +362,7 @@ export function moveCombatant(
   const intent =
     approach ??
     chooseCombatFlightIntent(combatant, enemy, desired, arena, deltaSeconds, deliberateRam);
-  if (approach) combatant.combatIntent = 'ENTERANFLUG';
-  if (intent.kind === 'pass') combatant.combatIntent = 'ANGRIFFSPASSAGE';
-  if (intent.kind === 'extend') combatant.combatIntent = 'ABSTAND GEWINNEN';
+  recordMovementIntent(combatant, intent.kind);
 
   const steering = steerCombatRoute(
     combatant,
