@@ -341,18 +341,13 @@ function appendDefensiveOptions(
   return options;
 }
 
-function selectRegularManeuver(
+function preferredFrontalIntent(
   ship: MutableCombatant,
   enemy: MutableCombatant,
   arena: StrategicCombatArenaOptions,
   geometry: RegularGeometry,
-  dt: number
-): CombatFlightIntent {
-  const options = attackOptions(ship, enemy, arena, geometry);
-  // Preserve the established behavior for unarmed actors and test fixtures.
-  const armed =
-    ship.setup.weapons?.some((part) => part.weapon) && Boolean(enemy.setup) && !!ship.cooldowns;
-  const previous = ship.regularManeuver;
+  options: readonly RegularOption[]
+): CombatFlightIntent | null {
   const passReady = options.some((option) => option.label === 'pass');
   const cooling = coolingUnderFire(ship, enemy, geometry.range);
   // An aligned front battery can start the established attack pass immediately.
@@ -376,6 +371,23 @@ function selectRegularManeuver(
     ship.regularManeuver = { label: 'approach', remaining: 0 };
     return options[0]!.intent;
   }
+  return null;
+}
+
+function selectRegularManeuver(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  geometry: RegularGeometry,
+  dt: number
+): CombatFlightIntent {
+  const options = attackOptions(ship, enemy, arena, geometry);
+  // Preserve the established behavior for unarmed actors and test fixtures.
+  const armed =
+    ship.setup.weapons?.some((part) => part.weapon) && Boolean(enemy.setup) && !!ship.cooldowns;
+  const previous = ship.regularManeuver;
+  const frontal = preferredFrontalIntent(ship, enemy, arena, geometry, options);
+  if (frontal) return frontal;
   const remaining = Math.max(0, (previous?.remaining ?? 0) - dt);
   const retained =
     armed && remaining > 0 ? options.find((option) => option.label === previous?.label) : null;
