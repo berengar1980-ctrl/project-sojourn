@@ -129,8 +129,8 @@ const rootElement = { append() {} };
 global.document = {
   createElement: () => ({ classList: { add() {} }, remove() {} }),
 };
-global.window = { setTimeout: (callback) => scheduled.push(callback) };
-global.requestAnimationFrame = (callback) => callback();
+global.window = { setTimeout: (task) => scheduled.push(task) };
+global.requestAnimationFrame = (task) => task();
 try {
   runSceneZoomTransition(rootElement, () => swaps++);
   runSceneZoomTransition(rootElement, () => swaps++);
