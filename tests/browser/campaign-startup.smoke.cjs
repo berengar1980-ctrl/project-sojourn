@@ -48,10 +48,10 @@ async function verifySalvageArrival(browser) {
       const { createGameController } = await import('/src/app/game-controller.ts');
       const { narrowsSector } = await import('/src/data/maps/narrows-sector.ts');
       const { createNavigationService } = await import('/src/systems/navigation/index.ts');
-      const { getShipDefinition, DEFAULT_PLAYER_SHIP_ID } = await import(
-        '/src/systems/ships/ship-registry.ts'
-      );
-      const { prepareControllerCareer } = await import('/src/app/game-controller-career-resume.ts');
+      const registry = await import('/src/systems/ships/ship-registry.ts');
+      const { getShipDefinition, DEFAULT_PLAYER_SHIP_ID } = registry;
+      const resume = await import('/src/app/game-controller-career-resume.ts');
+      const { prepareControllerCareer } = resume;
       const { createPlayerProfile } = await import('/src/core/player-profile.ts');
       const root = globalThis.document.querySelector('#app');
       root.replaceChildren();
@@ -108,8 +108,9 @@ async function verifySalvageArrival(browser) {
           { ...narrowsSector, locations: [...narrowsSector.locations, location] },
           event.id
         )
-      )
+      ) {
         throw new Error('Unable to stage arrival at the salvage mission');
+      }
       let frames = 0;
       function frame() {
         game.tick(1 / 60);
@@ -130,9 +131,7 @@ async function verifySalvageArrival(browser) {
     );
     assert(await canvas.evaluate((element) => element.width > 0 && element.height > 0));
     assert.deepEqual(errors, [], 'No browser crash or exception after salvage mission arrival');
-    console.log(
-      'PASS browser: campaign salvager enters a special wreck mission and runs 180 frames'
-    );
+    console.log('PASS browser: special wreck mission, campaign salvager, 180 frames');
   } catch (error) {
     console.error('Salvage browser errors:', errors);
     await page.screenshot({ path: 'career-browser-failure.png', fullPage: true }).catch(() => {});
