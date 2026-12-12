@@ -2,6 +2,7 @@ import type { EconomyResourceId } from '../../core/economy-types';
 import { npcJobShipRole, type NpcJob, type SectorNpcState } from '../../core/npc-types';
 import { selectCatalogShips, standardShipCatalog } from '../ships/ship-catalog';
 import { pirateClassShips } from '../ships/pirate-class-ships';
+import { assignNpcCrew } from '../crew/npc-crew';
 import { getShipRoleProfile } from '../ships/ship-role-profiles';
 
 const CAPTAINS = [
@@ -162,7 +163,7 @@ function createPirateNpc(name: (typeof PIRATE_NAMES)[number], index: number): Se
   const pirateClass = (['raider', 'reaver', 'marauder'] as const)[index % 3]!;
   const profile = getShipRoleProfile(ship.role);
   const stats = ship.gameplayOverrides;
-  return {
+  const npc: SectorNpcState = {
     id: `pirate-${String(index + 1).padStart(2, '0')}`,
     name,
     role: 'patrol',
@@ -192,6 +193,7 @@ function createPirateNpc(name: (typeof PIRATE_NAMES)[number], index: number): Se
     activity: 'Auf Beutezug',
     successfulRuns: 0,
   };
+  return assignNpcCrew(npc, ship);
 }
 
 export function createSectorNpcEconomyStates(): SectorNpcState[] {
@@ -226,7 +228,7 @@ export function createSectorNpcEconomyStates(): SectorNpcState[] {
     const smuggler = job === 'freighter' && (index === 6 || index === 13 || index === 21);
     if (smuggler) locationId = index === 13 ? 'gallows-anchor' : 'blackjaw-outpost';
 
-    return {
+    const npc: SectorNpcState = {
       id: `npc-${String(index + 1).padStart(2, '0')}`,
       name: CAPTAINS[index]!,
       role: job,
@@ -273,6 +275,7 @@ export function createSectorNpcEconomyStates(): SectorNpcState[] {
           }
         : {}),
     };
+    return assignNpcCrew(npc, ship);
   });
 
   const pirates = PIRATE_NAMES.map(createPirateNpc);

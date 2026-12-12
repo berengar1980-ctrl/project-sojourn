@@ -1,3 +1,4 @@
+import { combatBoardingCrew } from './combat-boarding-crew';
 import { contactToWorld } from '../../core/combat-contact-anchor';
 import {
   hasClearTractorPath,
@@ -113,10 +114,16 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
   return {
     attacker: {
       ...snapshot(runtime.attacker),
+      ...(runtime.boardingInitiator
+        ? { boardingCrew: combatBoardingCrew(runtime.attacker.setup) }
+        : {}),
       tractorLocked: isTractorLocked(runtime.attacker, runtime.defender, runtime.arena),
     },
     defender: {
       ...snapshot(runtime.defender),
+      ...(runtime.boardingInitiator
+        ? { boardingCrew: combatBoardingCrew(runtime.defender.setup) }
+        : {}),
       tractorLocked: isTractorLocked(runtime.defender, runtime.attacker, runtime.arena),
     },
     elapsedSeconds: runtime.elapsedSeconds,

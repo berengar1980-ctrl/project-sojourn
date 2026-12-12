@@ -2936,3 +2936,36 @@ Aligned opposite broadside passages retain their established commitment when
 the firing lanes are ready and no defensive override is active. Throw
 prediction rejects missing motion telemetry instead of assuming safe release.
 Neither correction introduces persistent state or changes the save schema.
+
+### NPC crew and tactical boarding
+
+NPC crew are deterministic projections of the saved captain identity, existing
+proficiency and current ship stations. Members start with identical personal
+gear and skills; independent NPC injury/training state is not introduced yet.
+The optional nextBoardingReviewAt clock belongs to the existing serialized
+combat actor and is validated and cleared on retarget. Old saves omit it.
+Boarding units and repair budget are derived setup inputs, rebuilt on load.
+
+The first navigation audit 48953150391 retained all three unified flight replay
+hashes and passed the twelve seeded movement scenarios. Combined weapon/mine
+replays changed with the intended removal of automatic grapples for equal crews;
+strict replacement hashes are taken from the repeated seeded CI simulations.
+
+### Assigned NPC rosters and boarding preparation
+
+NPC crew definitions now live on the existing sector NPC, populated at initial
+ship assignment, replacement and hull upgrade. Legacy rosters are derived
+during sector initialization; saved initial rosters are rebuilt from captain
+and ship on staging. No separate crew progression state or new save version.
+The optional boardingApproach target and start time belong to the existing
+combat actor checkpoint. They are validated, cancelled on target changes or
+hook launch and use the same inertial navigation as normal combat.
+
+### Manual duel configuration and CI consolidation
+
+Remove the campaign-profile selector and its setup shortcut only from 1vs1.
+Manual duels retain the shared captain-derived boarding crew. FleetCombat
+keeps campaign NPC templates, assigned crew and all existing combat rules.
+No persistent career state or save schema changes. The required quality gate
+still runs all normal project tests, integrated economy smoke and the build;
+redundant workflow diagnostics remain manually dispatchable.

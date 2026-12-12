@@ -73,3 +73,8 @@ const ROLE_PROFILES: Readonly<Record<ShipRole, ShipGameplayProfile>> = {
 export function getShipRoleProfile(role: ShipRole): ShipGameplayProfile {
   return ROLE_PROFILES[role];
 }
+
+/** Manning uses the same fixed role stations as resolved ship gameplay stats. */
+export function shipCrewCapacity(ship: ShipDefinition): number {
+  return Math.max(1, getShipRoleProfile(ship.role).stations.length);
+}

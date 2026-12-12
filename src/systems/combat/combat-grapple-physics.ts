@@ -25,6 +25,22 @@ export function canDockGrappledShips(
 const WINCH_REEL_METERS_PER_SECOND = 84;
 const TRACTOR_REEL_BONUS = 76;
 
+function grappleTractorAssisted(source: MutableCombatant, target: MutableCombatant): boolean {
+  return (
+    source.hullHp > 0 &&
+    source.subsystems.tractor > 0 &&
+    target.shieldHp <= 0 &&
+    (source.setup.tractorRangeMeters ?? 0) > 0 &&
+    Math.hypot(source.position.x - target.position.x, source.position.y - target.position.y) <=
+      (source.setup.tractorRangeMeters ?? 0)
+  );
+}
+
+export function grappleReelRate(source: MutableCombatant, target: MutableCombatant): number {
+  const bonus = grappleTractorAssisted(source, target) ? TRACTOR_REEL_BONUS : 0;
+  return WINCH_REEL_METERS_PER_SECOND + bonus;
+}
+
 /**
  * A taut rope only pulls; it does not rotate the velocity vectors to match a ship's bow.
  * Opposite impulses on both ships preserve shared momentum and permit trailing/swinging.
@@ -40,13 +56,8 @@ export function advanceCombatGrappleTether(
   const tether = tetherAxis(source.position, target.position);
   const separation = tether.distance;
   const { x: normalX, y: normalY } = tether.normal;
-  const tractorAssisted =
-    source.hullHp > 0 &&
-    source.subsystems.tractor > 0 &&
-    target.shieldHp <= 0 &&
-    (source.setup.tractorRangeMeters ?? 0) > 0 &&
-    separation <= (source.setup.tractorRangeMeters ?? 0);
-  const reelRate = WINCH_REEL_METERS_PER_SECOND + (tractorAssisted ? TRACTOR_REEL_BONUS : 0);
+  const tractorAssisted = grappleTractorAssisted(source, target);
+  const reelRate = grappleReelRate(source, target);
   const contact = shipContact(source, target);
   const ropeLength = Math.max(
     contact.required + DOCKING_CLEARANCE,

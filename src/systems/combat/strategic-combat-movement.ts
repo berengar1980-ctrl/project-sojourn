@@ -5,6 +5,7 @@ import { updateTractorLock } from './combat-tractor-pulse';
 import { usefulRamAttempt } from './combat-ram-opportunity';
 import { advancePowerlessDrift, combatFlightAuthority } from './combat-power-service';
 import { chooseCombatFlightIntent } from './combat-flight-intent';
+import { boardingApproachIntent } from './combat-boarding-approach';
 import { steerCombatRoute } from './combat-route-steering';
 export { mineDetection, avoidDetectedMine } from './combat-route-steering';
 import { updateStandardCombatBoost } from './combat-standard-boost';
@@ -319,6 +320,15 @@ function advanceRamTacticalCooldown(ship: MutableCombatant, dt: number): void {
   delete ship.ramApproach;
 }
 
+function recordMovementIntent(
+  combatant: MutableCombatant,
+  kind: ReturnType<typeof chooseCombatFlightIntent>['kind']
+): void {
+  if (kind === 'boarding') combatant.combatIntent = 'ENTERANFLUG';
+  if (kind === 'pass') combatant.combatIntent = 'ANGRIFFSPASSAGE';
+  if (kind === 'extend') combatant.combatIntent = 'ABSTAND GEWINNEN';
+}
+
 export function moveCombatant(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -327,7 +337,8 @@ export function moveCombatant(
   arena: StrategicCombatArenaOptions,
   activeMines: readonly MutableMine[],
   claimImpact?: AsteroidImpactClaim,
-  budget?: InertialPlanningBudget
+  budget?: InertialPlanningBudget,
+  grappleActive = false
 ): void {
   clearCombatTractorAnchor(combatant);
   if (combatant.hullHp <= 0) {
@@ -345,18 +356,13 @@ export function moveCombatant(
     return;
   }
   advanceRamTacticalCooldown(combatant, deltaSeconds);
-  const deliberateRam = usefulRamAttempt(combatant, enemy);
+  const approach = grappleActive ? null : boardingApproachIntent(combatant, enemy);
+  const deliberateRam = !grappleActive && !approach && usefulRamAttempt(combatant, enemy);
   if (!deliberateRam) delete combatant.ramApproach;
-  const intent = chooseCombatFlightIntent(
-    combatant,
-    enemy,
-    desired,
-    arena,
-    deltaSeconds,
-    deliberateRam
-  );
-  if (intent.kind === 'pass') combatant.combatIntent = 'ANGRIFFSPASSAGE';
-  if (intent.kind === 'extend') combatant.combatIntent = 'ABSTAND GEWINNEN';
+  const intent =
+    approach ??
+    chooseCombatFlightIntent(combatant, enemy, desired, arena, deltaSeconds, deliberateRam);
+  recordMovementIntent(combatant, intent.kind);
 
   const steering = steerCombatRoute(
     combatant,

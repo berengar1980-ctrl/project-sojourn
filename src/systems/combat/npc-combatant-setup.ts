@@ -1,3 +1,6 @@
+import { boardingCrewUnits } from './combat-boarding-crew';
+import { createCrewMember } from '../crew/crew-performance';
+import { quoteRefuel } from '../ships/ship-operating-costs';
 import { DRONE_SHIELD_RADIUS_METERS, isSecurityDrone } from '../../core/security-drone';
 import {
   combatEquippedMines,
@@ -58,6 +61,12 @@ export function npcCombatant(npc: SectorNpcState): StrategicCombatantSetup | nul
   return {
     id: npc.id,
     name: npc.name,
+    boardingCrew: boardingCrewUnits((npc.npcCrew ?? []).map(createCrewMember)),
+    boardingRiskTolerance: npc.personality?.riskTolerance ?? 0.5,
+    boardingRepairBudget: Math.max(
+      0,
+      npc.credits - quoteRefuel(npc.fuel, npc.fuelCapacity, Number.MAX_SAFE_INTEGER).cost
+    ),
     shipId: ship.id,
     nominalLengthMeters: ship.nominalLengthMeters,
     shieldHp: profile.shieldMaxHp,

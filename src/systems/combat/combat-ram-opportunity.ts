@@ -1,6 +1,6 @@
 import type { MutableCombatant } from './strategic-combat-types';
 import { estimateRamExchange } from './combat-ram-risk';
-import { projectedPostureDamage } from './combat-weapon-posture-score';
+import { projectedBestBatteryDamage } from './combat-weapon-posture-score';
 
 function committedCharge(attacker: MutableCombatant, defender: MutableCombatant): boolean {
   return attacker.ramApproach?.phase === 'impact' && defender.hullHp > 0;
@@ -22,17 +22,7 @@ function armedRamWorthwhile(
   // Compare a projected impact with the strongest available directional salvo
   // plus turret support over the time required to close and line up.
   const horizon = Math.min(8, Math.max(3, range / Math.max(65, attacker.setup.combatSpeed ?? 120)));
-  const weaponDamage =
-    Math.max(
-      projectedPostureDamage(attacker, defender, { focus: 'forward' }, horizon),
-      projectedPostureDamage(attacker, defender, { focus: 'broadside', facing: 'port' }, horizon),
-      projectedPostureDamage(
-        attacker,
-        defender,
-        { focus: 'broadside', facing: 'starboard' },
-        horizon
-      )
-    ) + projectedPostureDamage(attacker, defender, { focus: 'turret' }, horizon);
+  const weaponDamage = projectedBestBatteryDamage(attacker, defender, horizon);
   const finish = enemyCost >= defender.hullHp && defender.shieldHp <= 0;
   const shieldValue = Math.min(defender.shieldHp, enemyCost * 0.2);
   const impactValue = enemyCost + shieldValue - ownCost * (2 - aggression);

@@ -134,6 +134,19 @@ function ramDestinationAllowed(
   return deliberateRam && (!boundary || combatant.ramApproach?.phase === 'impact');
 }
 
+function tacticalCover(
+  combatant: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  kind: CombatFlightIntent['kind'],
+  direction: CombatPoint,
+  deliberateRam: boolean
+): CombatPoint | null {
+  if (deliberateRam || kind === 'escape' || kind === 'boarding') return null;
+  if (kind === 'cover') return direction;
+  return combatant.regularManeuver ? null : asteroidCoverHeading(combatant, enemy, arena);
+}
+
 export function steerCombatRoute(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -158,15 +171,14 @@ export function steerCombatRoute(
 } {
   let { direction, targetSpeedFactor } = posture;
   const mineAvoidance = avoidDetectedMine(combatant, side, activeMines, direction);
-  const fleeing = posture.intentKind === 'escape';
-  const cover =
-    deliberateRam || fleeing
-      ? null
-      : posture.intentKind === 'cover'
-        ? direction
-        : combatant.regularManeuver
-          ? null
-          : asteroidCoverHeading(combatant, enemy, arena);
+  const cover = tacticalCover(
+    combatant,
+    enemy,
+    arena,
+    posture.intentKind,
+    direction,
+    deliberateRam
+  );
   // Only tactical goals here. The common maneuver planner owns obstacle avoidance.
   direction = applyMineAvoidance(cover ?? direction, mineAvoidance);
   if (deliberateRam) {

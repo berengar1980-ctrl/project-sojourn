@@ -113,6 +113,15 @@ function fleetContacts(frame: NativeFleetFrame, escaped: ReadonlySet<string>): F
     planningBudget,
     elapsedSeconds: frame.elapsed,
     isBoarding: (id) => frame.boarding.includes(id),
+    additionalBoardingHostiles(shipId, targetId) {
+      let count = 0;
+      for (const actor of frame.actors) {
+        const id = actor.setup.id;
+        if (id === shipId || id === targetId || actor.hullHp <= 0 || escaped.has(id)) continue;
+        if (activePairs.has(pairKey(shipId, id))) count += 1;
+      }
+      return count;
+    },
     claimActorTick(id) {
       if (world) return claimFieldActorTick(world, id);
       if (actorTicks.has(id)) return false;

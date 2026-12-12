@@ -1,3 +1,4 @@
+import { ensureNpcCrew } from '../../data/crew/npc-crew';
 import { boundedSimulationStep, SECTOR_STEP_SECONDS } from '../../core/simulation-step';
 import { fuelForDistance } from '../../core/fuel-pricing';
 import { pirateHomePort } from '../../core/pirate-ports';
@@ -61,6 +62,10 @@ class SectorService implements NpcSectorService {
     readonly npcs: readonly SectorNpcState[],
     private readonly options: NpcSectorServiceOptions = {}
   ) {
+    for (const npc of npcs) {
+      const ship = getShipDefinition(npc.shipId);
+      if (ship) ensureNpcCrew(npc, ship);
+    }
     prepareNpcOrbitBerths(world, npcs);
   }
   private currentDay = 0;
