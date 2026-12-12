@@ -791,7 +791,7 @@ Automatisiert wird das durch `scripts/check-feature-parity.cjs` und `tests/quali
 
 | Status       | Feature-ID               | Voidbound-Feature                                     | Sojourn-Bewertung                                                                          | Entscheidung |
 | ------------ | ------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------ |
-| 🟨 Teilweise | `audio.background_music` | Looping background music asset remains wired in index | Sojourn hat Deep-Space-Ambience und optionale Menü-Musik im Loop; keine Hintergrundmusik im Gameplay. | offen        |
+| 🟨 Teilweise | `audio.background_music` | Looping background music asset remains wired in index | Deep-Space-Ambience und optionaler Menü-Musikloop; keine Musik im Gameplay.                | offen        |
 | ⬜ Offen     | `audio.combat_sfx`       | Laser/macro/shield/hull combat sounds remain mapped   | Kein vollständiges äquivalentes Verhalten in Sojourn main gefunden.                        | offen        |
 
 ### banner
