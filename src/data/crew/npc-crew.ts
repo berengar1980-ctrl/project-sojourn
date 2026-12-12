@@ -62,9 +62,21 @@ export function assignNpcCrew(npc: SectorNpcState, ship: ShipDefinition): Sector
 }
 
 /** Legacy saves and scenario copies may not yet have a roster for their new identity. */
-export function ensureNpcCrew(npc: SectorNpcState, ship: ShipDefinition): readonly CrewDefinition[] {
+export function ensureNpcCrew(
+  npc: SectorNpcState,
+  ship: ShipDefinition
+): readonly CrewDefinition[] {
   const capacity = isUncrewedDrone(npc.id, ship.id) ? 0 : shipCrewCapacity(ship);
   const crew = npc.npcCrew;
-  if (crew?.length === capacity && (capacity === 0 || crew[0]?.id === npc.id)) return crew;
+  if (crew?.length === capacity) {
+    if (capacity === 0) return crew;
+    const captain = crew[0];
+    if (
+      captain?.id === npc.id &&
+      captain.name === npc.name &&
+      captain.skills.piloting === npcCombatSkill(npc)
+    )
+      return crew;
+  }
   return assignNpcCrew(npc, ship).npcCrew!;
 }

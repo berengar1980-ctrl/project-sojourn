@@ -10,7 +10,7 @@ import { runtimeEnemy, runtimeCombatant } from './strategic-combat-runtime';
 import { boardingVictoryChance } from './combat-boarding-crew';
 import { estimatedVictoryChance, escapeViability } from './combat-commitment';
 import { hostileArcDamage } from './combat-maneuver-utility';
-import { projectedPostureDamage } from './combat-weapon-posture-score';
+import { projectedBestBatteryDamage } from './combat-weapon-posture-score';
 import { directionalHullDamage } from './strategic-combat-damage';
 import { grappleChance } from './combat-grapple-service';
 import { grappleReelRate } from './combat-grapple-physics';
@@ -33,18 +33,7 @@ function hullDamage(
   arena: StrategicCombatArenaOptions,
   seconds: number
 ): number {
-  const damage =
-    Math.max(
-      projectedPostureDamage(ship, enemy, { focus: 'forward' }, seconds, arena),
-      projectedPostureDamage(ship, enemy, { focus: 'broadside', facing: 'port' }, seconds, arena),
-      projectedPostureDamage(
-        ship,
-        enemy,
-        { focus: 'broadside', facing: 'starboard' },
-        seconds,
-        arena
-      )
-    ) + projectedPostureDamage(ship, enemy, { focus: 'turret' }, seconds, arena);
+  const damage = projectedBestBatteryDamage(ship, enemy, seconds, arena);
   return enemy.shieldHp > 0
     ? Math.max(0, damage - enemy.shieldHp)
     : directionalHullDamage(enemy, damage, ship.position);

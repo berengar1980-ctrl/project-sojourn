@@ -10,7 +10,10 @@ const { npcShipCrew, boardingCrewUnits, boardingVictoryChance } = load(
 const { getShipDefinition } = load('src/systems/ships/ship-registry.ts');
 const { crewCapacity } = load('src/systems/crew/crew-performance.ts');
 const { createCombatant } = load('src/systems/combat/strategic-combat-geometry.ts');
-const { evaluateBoardingOpportunity } = load('src/systems/combat/combat-boarding-ai.ts');
+const { evaluateBoardingOpportunity, maybeAttemptBoarding } = load(
+  'src/systems/combat/combat-boarding-ai.ts'
+);
+const { boardingApproachIntent } = load('src/systems/combat/combat-boarding-approach.ts');
 
 const ship = getShipDefinition('patrol-60m-variant-01');
 const crew = npcShipCrew(ship, 'captain', 'Captain', 80);
@@ -73,4 +76,45 @@ const poor = createCombatant(
 );
 assert.equal(evaluateBoardingOpportunity(wealthy, healthyTarget, arena), null);
 assert(evaluateBoardingOpportunity(poor, healthyTarget, arena), 'repair pressure advances timing');
+// A favorable distant target creates an approach plan, not an out-of-range launch.
+const approaching = createCombatant(setup('approaching', 90, 40), 'attacker', arena);
+const distant = createCombatant(setup('distant', 25, 30), 'defender', arena);
+distant.position.x = approaching.position.x + 800;
+const runtime = {
+  attacker: approaching,
+  defender: distant,
+  arena,
+  elapsedSeconds: 0,
+  grapple: null,
+  winner: null,
+  grappleUsed: { attacker: false, defender: false },
+  combatLog: [],
+};
+let launches = 0;
+const launch = () => {
+  launches += 1;
+  return true;
+};
+assert.equal(evaluateBoardingOpportunity(approaching, distant, arena)?.action, 'approach');
+maybeAttemptBoarding(runtime, launch, ['attacker']);
+assert.equal(launches, 0);
+assert.equal(approaching.boardingApproach.targetId, distant.setup.id);
+const approach = boardingApproachIntent(approaching, distant);
+assert.equal(approach.kind, 'boarding');
+assert(approach.destination.x > approaching.position.x);
+assert(approach.destination.x < distant.position.x);
+runtime.elapsedSeconds = 2;
+distant.position.x = approaching.position.x + 300;
+maybeAttemptBoarding(runtime, launch, ['attacker']);
+assert.equal(launches, 1, 'launch after closing to the preferred hook window');
+assert.equal(approaching.boardingApproach, undefined);
+
+runtime.elapsedSeconds = 4;
+distant.position.x = approaching.position.x + 800;
+maybeAttemptBoarding(runtime, launch, ['attacker']);
+assert(approaching.boardingApproach);
+runtime.elapsedSeconds = 4.1;
+maybeAttemptBoarding(runtime, launch, ['attacker'], () => 1);
+assert.equal(approaching.boardingApproach, undefined, 'new hostile cancels the approach');
+assert.equal(launches, 1);
 console.log('PASS cloned NPC crew and tactical boarding opportunity gates');
