@@ -27,6 +27,7 @@ import {
   resolveArenaObstacles,
 } from './strategic-combat-movement';
 import { maybeAttemptBoarding } from './combat-boarding-ai';
+import { setBoardingApproach } from './combat-boarding-approach';
 import {
   recordCombatLog,
   reviewAndExecute,
@@ -160,7 +161,8 @@ function advanceCombatAttacks(
   dt: number,
   sides: readonly StrategicCombatSide[],
   drivenSide?: StrategicCombatSide,
-  coupled?: boolean
+  coupled?: boolean,
+  contacts?: FleetCombatContacts
 ): void {
   updateCombatAsteroidThrows(runtime, dt, sides, drivenSide);
   for (const side of sides) {
@@ -187,7 +189,13 @@ function advanceCombatAttacks(
   advanceRuntimeProjectiles(runtime, dt);
   advanceRuntimeMines(runtime, dt);
   reviewSubsystemBreakthroughs(runtime, previousSubsystems);
-  if (!coupled) maybeAttemptBoarding(runtime, (side) => tryFireGrapple(runtime, side), sides);
+  if (!coupled)
+    maybeAttemptBoarding(
+      runtime,
+      (side) => tryFireGrapple(runtime, side),
+      sides,
+      contacts?.additionalBoardingHostiles
+    );
 }
 
 function updateCombatOutcome(
@@ -242,7 +250,8 @@ function advanceCombatMovement(
       runtime.arena,
       runtime.mines,
       claimImpact,
-      budget
+      budget,
+      runtime.grapple !== null
     );
   }
 }
@@ -298,7 +307,7 @@ export function tickStrategicCombat(
     if (advanceRuntimeGrapple(runtime, dt, drivenSide, contacts)) return;
     advanceCombatContacts(runtime, bystanders, sides, claimImpact, drivenSide, contacts);
   }
-  advanceCombatAttacks(runtime, dt, sides, drivenSide, coupled);
+  advanceCombatAttacks(runtime, dt, sides, drivenSide, coupled, contacts);
   reviewShieldBreakthroughs(runtime, previousShields);
   recordCombatMotion(runtime);
   updateCombatOutcome(runtime, drivenSide);
@@ -326,6 +335,8 @@ export function tryFireGrapple(
   );
   if (!launched) return false;
   runtime.grappleUsed[side] = true;
+  setBoardingApproach(attacker, null, runtime.elapsedSeconds);
+  setBoardingApproach(victim, null, runtime.elapsedSeconds);
   runtime.grapple = launched;
   runtime.combatLog.push({
     timeSeconds: Number(runtime.elapsedSeconds.toFixed(2)),

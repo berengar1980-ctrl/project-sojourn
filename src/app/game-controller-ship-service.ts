@@ -9,6 +9,7 @@ import type { ControllerRuntimeState } from './game-controller-runtime-types';
 import type { CrewRosterService } from '../systems/crew';
 import type { ShipLoadoutService } from '../systems/ships';
 import type { ShipOperatingService } from '../systems/ships/ship-operating-costs';
+import { crewBoardingUnits } from '../systems/boarding/crew-boarding-adapter';
 import { createPlayerCombatant } from './game-controller-combat';
 import { canFuelAt } from '../systems/navigation/fuel-route-planner';
 import { forecastPlayerFuelRoute } from './game-controller-fuel-forecast';
@@ -122,6 +123,7 @@ export function servicedPlayerCombatant(
   });
   return {
     ...setup,
+    boardingCrew: crewBoardingUnits(crew),
     shieldHp: Math.max(0, fieldCondition?.shieldHp ?? setup.shieldHp),
     shieldMaxHp: setup.shieldHp,
     hullHp: Math.max(1, fieldCondition?.hullHp ?? operations.snapshot(ship, setup.hullHp).hullHp),

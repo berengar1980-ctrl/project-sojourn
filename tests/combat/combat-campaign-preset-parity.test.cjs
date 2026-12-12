@@ -13,9 +13,12 @@ const { getShipDefinition } = load('src/systems/ships/ship-registry.ts');
 const { createFleetScenarioRoster } = load('src/ui/start/fleet-scenario-roster.ts');
 
 function combatValues(setup) {
-  const { id, name, ...values } = setup;
+  const { id, name, boardingCrew, ...values } = setup;
   assert(id && name);
-  return values;
+  return {
+    ...values,
+    boardingCrew: boardingCrew?.map((unit) => ({ ...unit, id: '', name: '' })),
+  };
 }
 
 for (const template of presets.campaignCombatPresets()) {
@@ -37,6 +40,10 @@ for (const template of presets.campaignCombatPresets()) {
     [{ id: 'test-' + template.id, name: template.name, group, draft, arrivalSeconds: 0 }],
     'greyrock-belt'
   );
+  const assignedCrew = arrival.npc.npcCrew;
+  assert(Array.isArray(assignedCrew), 'FleetCombat roster assigned before combat');
+  if (group === 'drone') assert.equal(assignedCrew.length, 0);
+  else assert.equal(assignedCrew[0].id, arrival.npc.id);
   const fleet = npcCombatant(arrival.npc);
   assert.deepEqual(combatValues(fleet), combatValues(expected), template.id + ' FleetCombat');
 }

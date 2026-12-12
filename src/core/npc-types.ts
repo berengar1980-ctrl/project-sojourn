@@ -1,3 +1,4 @@
+import type { CrewDefinition } from './crew-types';
 import type { NpcEconomyState } from './economy-types';
 import type { ShipComponentType, ShipRole } from './ship-types';
 import type { WorldPoint } from './world-types';
@@ -57,6 +58,8 @@ export interface SectorNpcState extends NpcEconomyState {
   readonly name: string;
   readonly job: NpcJob;
   shipId: string;
+  /** Assigned crew definitions, including the captain; initially identical skills and gear. */
+  npcCrew?: readonly CrewDefinition[];
   fuel: number;
   fuelCapacity: number;
   fuelUse: number;
@@ -119,4 +122,9 @@ export function npcJobShipRole(job: NpcJob): ShipRole {
   if (job === 'miner') return 'mining';
   if (job === 'salvager') return 'salvage';
   return 'patrol';
+}
+
+/** Shared NPC proficiency for spaceflight, crew assignment and boarding. */
+export function npcCombatSkill(npc: Pick<SectorNpcState, 'aggression'>): number {
+  return Number.isFinite(npc.aggression) ? Math.min(90, 35 + npc.aggression * 0.5) : 0;
 }

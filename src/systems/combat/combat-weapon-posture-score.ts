@@ -219,6 +219,28 @@ export function projectedPostureDamage(
   }, 0);
 }
 
+/** Best directional salvo plus independent turret support, shared by ram and boarding. */
+export function projectedBestBatteryDamage(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  horizon: number,
+  arena?: StrategicCombatArenaOptions
+): number {
+  return (
+    Math.max(
+      projectedPostureDamage(ship, enemy, { focus: 'forward' }, horizon, arena),
+      projectedPostureDamage(ship, enemy, { focus: 'broadside', facing: 'port' }, horizon, arena),
+      projectedPostureDamage(
+        ship,
+        enemy,
+        { focus: 'broadside', facing: 'starboard' },
+        horizon,
+        arena
+      )
+    ) + projectedPostureDamage(ship, enemy, { focus: 'turret' }, horizon, arena)
+  );
+}
+
 interface BatteryProjection {
   readonly damage: number;
   readonly ship: MutableCombatant;

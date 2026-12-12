@@ -1,3 +1,4 @@
+import { assignNpcCrew } from '../../data/crew/npc-crew';
 import type { NpcJob, SectorNpcState } from '../../core/npc-types';
 import { createSectorNpcEconomyStates } from '../../data/economy/sector-npc-economy';
 import { getShipDefinition } from '../../systems/ships';
@@ -52,6 +53,10 @@ export function scenarioArrivals(roster: readonly FleetScenarioShip[], location:
     delete npc.orbit;
     if (!npc.pirate) delete npc.pirateMark;
     if (ship.group === 'drone') equipSecurityDroneMk3(npc);
+    else {
+      const definition = getShipDefinition(npc.shipId);
+      if (definition) assignNpcCrew(npc, definition);
+    }
     npc.installedComponents = { ...npc.installedComponents, mine: [...ship.draft.mines] };
     arrivals.push({ at: ship.arrivalSeconds, npc });
   }

@@ -1,3 +1,5 @@
+import { assignNpcCrew } from '../../data/crew/npc-crew';
+import { getShipDefinition } from '../ships/ship-registry';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { WorldMap } from '../../core/world-types';
 import { ensurePhysicalShipVelocity } from '../../core/physical-ship-state';
@@ -218,6 +220,12 @@ export function stageCareerNpcs(world: WorldMap, candidate: unknown): SectorNpcS
   }
   return snapshot.npcs.map((npc) => {
     if (npc.combatMovement) ensurePhysicalShipVelocity(npc.combatMovement);
+    // Initial NPC crew are derived from the captain and hull, not independent saved skills.
+    if (npc.npcCrew !== undefined) {
+      const ship = getShipDefinition(npc.shipId);
+      if (ship) assignNpcCrew(npc, ship);
+      else delete npc.npcCrew;
+    }
     return npc;
   }) as SectorNpcState[];
 }

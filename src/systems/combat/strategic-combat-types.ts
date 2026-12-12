@@ -1,6 +1,7 @@
 import type { InertialNavigationCheckpoint } from '../navigation/inertial-navigation-runtime';
 import type { CombatPoint, CombatShieldGeometry } from './combat-geometry-types';
 export type { CombatPoint, CombatShieldGeometry } from './combat-geometry-types';
+import type { BoardingUnitTemplate } from '../../core/boarding-types';
 import type { HullScar } from '../../core/hull-scars';
 import type { ShipArmorProtection, ShipWeaponFamily } from '../../core/ship-types';
 import type {
@@ -92,6 +93,9 @@ export interface CombatGrapple {
   readonly tractorAssisted: boolean;
 }
 export interface StrategicCombatantSetup {
+  readonly boardingCrew?: readonly BoardingUnitTemplate[];
+  readonly boardingRepairBudget?: number;
+  readonly boardingRiskTolerance?: number;
   readonly id: string;
   readonly name: string;
   readonly shipId: string;
@@ -146,6 +150,7 @@ export interface WeaponTelemetrySnapshot extends Readonly<WeaponTelemetry> {
   readonly displayOrder: number;
 }
 export interface StrategicCombatantSnapshot {
+  readonly boardingCrew?: readonly BoardingUnitTemplate[];
   readonly hullScars?: readonly HullScar[];
   readonly id: string;
   readonly name: string;
@@ -350,6 +355,8 @@ export interface MutableCombatant extends ManeuveringShipState, CombatRamState {
   strategy: CombatStrategyPlan | null;
   nextStrategyReviewAt: number;
   nextWeaponReviewAt?: number;
+  nextBoardingReviewAt?: number;
+  boardingApproach?: { targetId: string; startedAt: number };
   regularManeuver?: {
     label: 'approach' | 'orbit' | 'pass' | 'extend' | 'flank' | 'cover';
     remaining: number;

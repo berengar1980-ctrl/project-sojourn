@@ -1,3 +1,4 @@
+import { assignNpcCrew } from '../../data/crew/npc-crew';
 import type { ShipDefinition } from '../../core/ship-types';
 import { getCompatibleShipComponents } from './ship-component-service';
 import { fitsWeaponHardpoint } from './ship-loadout-service';
@@ -47,6 +48,7 @@ export function equipSecurityDroneMk3(npc: SectorNpcState): void {
   if (!ship) return;
   npc.shipId = SECURITY_DRONE_SHIP_ID;
   npc.aggression = 100;
+  assignNpcCrew(npc, ship);
   npc.cargoCapacity = 0;
   npc.normalCargoCapacity = 0;
   const current = defaultInstalledShipComponents(ship);

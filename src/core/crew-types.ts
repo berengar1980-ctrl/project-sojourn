@@ -69,3 +69,11 @@ export interface CrewManningStatus {
   readonly factor: number;
   readonly ok: boolean;
 }
+
+export const defaultCrewEquipment = {
+  ranged: 'off_autopistol',
+  melee: 'combat_knife',
+  armor: 'flak_vest',
+  gear1: null,
+  gear2: null,
+} as const;
