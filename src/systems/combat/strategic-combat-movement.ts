@@ -5,6 +5,7 @@ import { updateTractorLock } from './combat-tractor-pulse';
 import { usefulRamAttempt } from './combat-ram-opportunity';
 import { advancePowerlessDrift, combatFlightAuthority } from './combat-power-service';
 import { chooseCombatFlightIntent } from './combat-flight-intent';
+import { boardingApproachIntent } from './combat-boarding-approach';
 import { steerCombatRoute } from './combat-route-steering';
 export { mineDetection, avoidDetectedMine } from './combat-route-steering';
 import { updateStandardCombatBoost } from './combat-standard-boost';
@@ -346,16 +347,13 @@ export function moveCombatant(
     return;
   }
   advanceRamTacticalCooldown(combatant, deltaSeconds);
-  const deliberateRam = !grappleActive && usefulRamAttempt(combatant, enemy);
+  const approach = grappleActive ? null : boardingApproachIntent(combatant, enemy);
+  const deliberateRam = !grappleActive && !approach && usefulRamAttempt(combatant, enemy);
   if (!deliberateRam) delete combatant.ramApproach;
-  const intent = chooseCombatFlightIntent(
-    combatant,
-    enemy,
-    desired,
-    arena,
-    deltaSeconds,
-    deliberateRam
-  );
+  const intent =
+    approach ??
+    chooseCombatFlightIntent(combatant, enemy, desired, arena, deltaSeconds, deliberateRam);
+  if (approach) combatant.combatIntent = 'ENTERANFLUG';
   if (intent.kind === 'pass') combatant.combatIntent = 'ANGRIFFSPASSAGE';
   if (intent.kind === 'extend') combatant.combatIntent = 'ABSTAND GEWINNEN';
 

@@ -3272,3 +3272,8 @@ from the captain and ship capacity; hook decisions reuse combat forecasts,
 crew advantage and repair budget. Actual NPC crew progression and capture of
 intact ships remain out of scope. Regression and integrated economy validation
 are required before merge.
+
+The shared NPC roster is assigned before combat and rebuilt at hull changes.
+A suitable boarding opportunity can now request a bounded standoff approach
+using the normal inertial planner; no new flight integrator or duplicate
+combat mode is introduced. Feature IDs and capture semantics remain unchanged.

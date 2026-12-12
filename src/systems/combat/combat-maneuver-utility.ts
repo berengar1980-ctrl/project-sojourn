@@ -14,7 +14,15 @@ export type RegularManeuverLabel = 'approach' | 'orbit' | 'pass' | 'extend' | 'f
 
 export interface CombatFlightIntent {
   readonly kind:
-    'escape' | 'ram' | 'pursuit' | 'minefield' | 'intercept' | 'pass' | 'extend' | 'cover';
+    | 'escape'
+    | 'ram'
+    | 'pursuit'
+    | 'minefield'
+    | 'intercept'
+    | 'pass'
+    | 'extend'
+    | 'cover'
+    | 'boarding';
   readonly direction: CombatPoint;
   readonly speedFactor: number;
   readonly destination?: CombatPoint;

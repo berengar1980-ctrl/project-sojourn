@@ -18,6 +18,14 @@ import { shipContact } from './combat-ship-contact-geometry';
 import { hasClearTractorPath } from './combat-tractor-pulse';
 import { missingRepairPoints, repairCost } from '../ships/ship-operating-costs';
 import { usefulRamAttempt } from './combat-ram-opportunity';
+import {
+  BOARDING_APPROACH_TIMEOUT,
+  BOARDING_FIRE_RANGE,
+  BOARDING_PREP_RANGE,
+  boardingApproachSeconds,
+  preferredBoardingRange,
+  setBoardingApproach,
+} from './combat-boarding-approach';
 
 function hullDamage(
   ship: MutableCombatant,
@@ -54,11 +62,12 @@ function eligible(ship: MutableCombatant, enemy: MutableCombatant): boolean {
     !ship.ramApproach &&
     !isUncrewedDrone(ship.setup.id, ship.setup.shipId) &&
     !isUncrewedDrone(enemy.setup.id, enemy.setup.shipId) &&
-    distance(ship.position, enemy.position) <= 650
+    distance(ship.position, enemy.position) <= BOARDING_PREP_RANGE
   );
 }
 
 export interface BoardingOpportunity {
+  readonly action: 'approach' | 'fire';
   readonly score: number;
   readonly hookChance: number;
   readonly crewChance: number;
@@ -119,6 +128,30 @@ function shouldWaitForWeapons(
   return nextHook - hookChance >= 0.045 && incoming < ship.hullHp * 0.12 && canWait;
 }
 
+/** Approach only when closing safely is better than spending the sole hook from afar. */
+function boardingAction(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  repair: ReturnType<typeof repairExposure>
+): BoardingOpportunity['action'] | null {
+  const range = distance(ship.position, enemy.position);
+  if (range > preferredBoardingRange(ship, enemy) + 80) {
+    const seconds = boardingApproachSeconds(ship, enemy);
+    if (seconds <= BOARDING_APPROACH_TIMEOUT) {
+      const damage = Math.max(
+        hostileArcDamage(enemy, ship, arena, seconds) - ship.shieldHp,
+        hullDamage(enemy, ship, arena, seconds) * 0.65,
+        0
+      );
+      const cost = repair.currentRepair + repairCost(damage, true);
+      const affordable = repair.budget === undefined || repair.budget >= cost || damage <= 0;
+      if (damage < ship.hullHp * 0.12 && affordable) return 'approach';
+    }
+  }
+  return range <= BOARDING_FIRE_RANGE ? 'fire' : null;
+}
+
 export function evaluateBoardingOpportunity(
   ship: MutableCombatant,
   enemy: MutableCombatant,
@@ -148,7 +181,37 @@ export function evaluateBoardingOpportunity(
   if (targetRatio > 0.65 && urgency < 0.14) return null;
   const score = hookChance * crewChance * survival + urgency - spaceChance * 0.48 - 0.03;
   if (score < 0.075 - risk * 0.05) return null;
-  return { score, hookChance, crewChance, spaceChance };
+  const action = boardingAction(ship, enemy, arena, repair);
+  return action ? { action, score, hookChance, crewChance, spaceChance } : null;
+}
+
+function reviewBoardingSide(
+  runtime: StrategicCombatRuntime,
+  side: StrategicCombatSide,
+  additionalHostiles: number
+): BoardingOpportunity | null {
+  const ship = runtimeCombatant(runtime, side);
+  const enemy = runtimeEnemy(runtime, side);
+  const elapsed = runtime.elapsedSeconds;
+  if (runtime.grappleUsed[side] || !eligible(ship, enemy) || additionalHostiles > 0) {
+    setBoardingApproach(ship, null, elapsed);
+    return null;
+  }
+  if (elapsed < (ship.nextBoardingReviewAt ?? 0)) return null;
+  ship.nextBoardingReviewAt = elapsed + 2;
+  const opportunity = evaluateBoardingOpportunity(ship, enemy, runtime.arena, additionalHostiles);
+  if (opportunity?.action === 'approach') {
+    const started = ship.boardingApproach?.startedAt ?? elapsed;
+    if (elapsed - started >= BOARDING_APPROACH_TIMEOUT) {
+      setBoardingApproach(ship, null, elapsed);
+      ship.nextBoardingReviewAt = elapsed + 6;
+    } else {
+      setBoardingApproach(ship, enemy.setup.id, elapsed);
+    }
+    return null;
+  }
+  setBoardingApproach(ship, null, elapsed);
+  return opportunity;
 }
 
 export function maybeAttemptBoarding(
@@ -162,13 +225,9 @@ export function maybeAttemptBoarding(
   for (const side of sides) {
     const ship = runtimeCombatant(runtime, side);
     const enemy = runtimeEnemy(runtime, side);
-    if (runtime.grappleUsed[side] || !eligible(ship, enemy)) continue;
-    if (runtime.elapsedSeconds < (ship.nextBoardingReviewAt ?? 0)) continue;
-    ship.nextBoardingReviewAt = runtime.elapsedSeconds + 2;
-    const opportunity = evaluateBoardingOpportunity(
-      ship,
-      enemy,
-      runtime.arena,
+    const opportunity = reviewBoardingSide(
+      runtime,
+      side,
       additionalHostiles?.(ship.setup.id, enemy.setup.id) ?? 0
     );
     if (opportunity) candidates.push({ side, opportunity });

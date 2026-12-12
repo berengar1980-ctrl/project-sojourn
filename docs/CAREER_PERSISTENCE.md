@@ -2950,3 +2950,13 @@ The first navigation audit 48953150391 retained all three unified flight replay
 hashes and passed the twelve seeded movement scenarios. Combined weapon/mine
 replays changed with the intended removal of automatic grapples for equal crews;
 strict replacement hashes are taken from the repeated seeded CI simulations.
+
+### Assigned NPC rosters and boarding preparation
+
+NPC crew definitions now live on the existing sector NPC, populated at initial
+ship assignment, replacement and hull upgrade. Legacy rosters are derived
+during sector initialization; saved initial rosters are rebuilt from captain
+and ship on staging. No separate crew progression state or new save version.
+The optional boardingApproach target and start time belong to the existing
+combat actor checkpoint. They are validated, cancelled on target changes or
+hook launch and use the same inertial navigation as normal combat.

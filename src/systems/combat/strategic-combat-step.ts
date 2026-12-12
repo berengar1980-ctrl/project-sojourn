@@ -27,6 +27,7 @@ import {
   resolveArenaObstacles,
 } from './strategic-combat-movement';
 import { maybeAttemptBoarding } from './combat-boarding-ai';
+import { setBoardingApproach } from './combat-boarding-approach';
 import {
   recordCombatLog,
   reviewAndExecute,
@@ -334,6 +335,8 @@ export function tryFireGrapple(
   );
   if (!launched) return false;
   runtime.grappleUsed[side] = true;
+  setBoardingApproach(attacker, null, runtime.elapsedSeconds);
+  setBoardingApproach(victim, null, runtime.elapsedSeconds);
   runtime.grapple = launched;
   runtime.combatLog.push({
     timeSeconds: Number(runtime.elapsedSeconds.toFixed(2)),
