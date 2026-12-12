@@ -193,7 +193,9 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
     shortScanButton,
     attackButton,
     longScanButton,
+    scanLabelsButton,
     eventContainer,
+    combatTactics,
   } = controls;
 
   let model = options.model;
@@ -251,13 +253,13 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
   bindShortScanPlanning(shortScanButton, options, systemLog, updateOverlay);
   bindPatrolOrders(controls, options);
   bindLongScanButton(longScanButton, () => model, options, systemLog, updateOverlay);
-  bindScanDataToggle(controls.scanLabelsButton, (visible) => renderer.setScanLabelsVisible(visible));
+  bindScanDataToggle(scanLabelsButton, (visible) => renderer.setScanLabelsVisible(visible));
   bindAttackSelectedShip(
     attackButton,
     () => model.npcShips.find((npc) => npc.isSelected)?.id ?? null,
     options.onAttackNpc
   );
-  bindCombatTactics(controls.combatTactics, options);
+  bindCombatTactics(combatTactics, options);
   controls.cancelButton.addEventListener('click', options.onCancelMining);
   controls.backButton.addEventListener('click', options.onReturnToStarMap);
   updateOverlay();
