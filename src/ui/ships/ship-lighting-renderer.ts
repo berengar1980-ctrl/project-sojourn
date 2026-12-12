@@ -5,6 +5,7 @@ import {
 } from './ship-lighting-cache';
 import { HullReflectionRenderer, type HullReflection } from './ship-hull-reflection';
 import { detailLightingActive } from '../space/detail-space-lighting';
+import { canvasBrightness, shadeOwnedRaster } from '../space/canvas-brightness';
 
 export interface ShipLightVector {
   readonly x: number;
@@ -79,7 +80,14 @@ export class ShipLightingRenderer {
     const bodyFilter = context.filter;
     this.drawHullDepth(context, options, raster);
     context.filter = 'none';
-    if (detailLightingActive(context)) context.filter = bodyFilter || 'none';
+    if (detailLightingActive(context)) {
+      const brightness = canvasBrightness(bodyFilter);
+      if (brightness !== null && raster === this.canvas) {
+        shadeOwnedRaster(this.context, pixelWidth, pixelHeight, brightness);
+      } else {
+        context.filter = bodyFilter || 'none';
+      }
+    }
     context.drawImage(raster, options.offsetX, options.offsetY, options.width, options.height);
     if (options.reflections?.length) {
       this.reflections ??= new HullReflectionRenderer();

@@ -2996,3 +2996,8 @@ und Bildlade-Callbacks beim Verlassen frei. Diese reinen Darstellungsdaten
 sind nicht Teil der Karriere-Snapshots. Keine neue Save-Version, Migration,
 Zustandsautorität oder Änderung an persistenten Schiffen, Fracht, NPCs,
 Missionen und Feldzuständen. Die bisherigen Save/Reload-Tests bleiben aktiv.
+
+Die weiteren Licht-Raster sind flüchtige Grafikdaten. Die Sperre für
+mehrfach angeforderte Übergänge hält lediglich eine ausstehende
+UI-Aktion fest; sie wird nach dem Wechsel auch bei Fehlern aufgehoben.
+Keine zusätzliche persistente Eigenschaft oder Änderung der Save-Adapter.

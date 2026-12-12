@@ -1,4 +1,5 @@
 import type { SalvageContainerVariant } from '../../core/salvage-types';
+import { canvasBrightness } from '../space/canvas-brightness';
 
 /** Lightweight orthographic 3D projected into the existing 2D salvage canvas.
  * Geometry is shared by every instance; no WebGL context, textures or per-frame mesh allocations.
@@ -265,8 +266,8 @@ export function drawProjectedSalvageMesh(
   // A Canvas brightness filter on each polygon creates a separate filtered
   // draw operation. Fold that exact color multiplier into the mesh shading.
   const filter = context.filter;
-  const match = /^brightness\(([\d.]+)(%?)\)$/.exec(filter);
-  const brightness = match ? Number(match[1]) / (match[2] ? 100 : 1) : 1;
+  const multiplier = canvasBrightness(filter);
+  const brightness = multiplier ?? 1;
   const faces: { readonly z: number; readonly points: readonly Vec3[]; readonly color: string }[] =
     [];
   for (const face of mesh) {
@@ -280,7 +281,7 @@ export function drawProjectedSalvageMesh(
     faces.push({ z, points, color });
   }
   faces.sort((a, b) => a.z - b.z);
-  if (match) context.filter = 'none';
+  if (multiplier !== null) context.filter = 'none';
   try {
     for (const face of faces) {
       context.fillStyle = face.color;
@@ -295,6 +296,6 @@ export function drawProjectedSalvageMesh(
       context.fill();
     }
   } finally {
-    if (match) context.filter = filter;
+    if (multiplier !== null) context.filter = filter;
   }
 }

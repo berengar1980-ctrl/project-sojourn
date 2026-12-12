@@ -143,11 +143,11 @@ async function verifySalvageArrival(browser) {
   }
 }
 
-async function setTestLighting(page, enabled) {
-  await page.evaluate(async (active) => {
+async function setTestLighting(page, enabled, headlights = true) {
+  await page.evaluate(async ({ enabled, headlights }) => {
     const lighting = await import('/src/ui/space/detail-space-lighting.ts');
-    lighting.setDetailLightingPreferences(0.18, true, active);
-  }, enabled);
+    lighting.setDetailLightingPreferences(0.18, headlights, enabled);
+  }, { enabled, headlights });
 }
 
 async function stageKestrelArrival() {
@@ -193,6 +193,19 @@ async function stageKestrelArrival() {
   globalThis.requestAnimationFrame(frame);
 }
 
+async function verifyLightingFrames(page, headlights) {
+  await setTestLighting(page, true, headlights);
+  const start = await page.evaluate(() => Number(globalThis.document.body.dataset.kestrelFrames));
+  const mode = headlights ? 'headlights' : 'ambient only';
+  console.log('KESTREL: ' + mode + ' enabled');
+  await page.waitForFunction(
+    (previous) => Number(globalThis.document.body.dataset.kestrelFrames) >= previous + 120,
+    start,
+    { timeout: 60000 }
+  );
+  console.log('KESTREL: ' + mode + ', 120 frames');
+}
+
 async function verifyKestrelArrival(page, errors) {
   page.on('crash', () => errors.push('Chromium renderer crashed'));
   try {
@@ -213,14 +226,8 @@ async function verifyKestrelArrival(page, errors) {
     assert(await canvas.evaluate((element) => element.width > 0 && element.height > 0));
     assert.deepEqual(errors, [], 'No browser crash or exception in regular salvage field');
     console.log('KESTREL: lighting off, 120 frames');
-    await setTestLighting(page, true);
-    console.log('KESTREL: lighting enabled');
-    const start = await page.evaluate(() => Number(globalThis.document.body.dataset.kestrelFrames));
-    await page.waitForFunction(
-      (previous) => Number(globalThis.document.body.dataset.kestrelFrames) >= previous + 120,
-      start,
-      { timeout: 60000 }
-    );
+    await verifyLightingFrames(page, false);
+    await verifyLightingFrames(page, true);
     assert(await canvas.evaluate((element) => element.width > 0 && element.height > 0));
     assert.deepEqual(errors, [], 'No browser crash or exception with detail lighting enabled');
     console.log('PASS browser: Kestrel Breaker, Salvager III, lighting off and on');

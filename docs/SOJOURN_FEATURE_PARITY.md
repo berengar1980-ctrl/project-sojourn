@@ -3338,3 +3338,14 @@ Der Kestrel-Test setzt die Ankunft nach dem echten Entwickler-Schiffswechsel
 gezielt, damit zufällige Reiseunterbrechungen den Lichttest nicht blockieren.
 Er verlangt 120 tatsächlich ausgeführte Frames pro Beleuchtungszustand.
 Die frühere reale Anreise hat den Licht-Timeout bereits reproduziert.
+
+### Weitere Filterkosten und Kartenwechsel
+
+Der zweite reproduzierte Licht-Timeout zeigt, dass die Polygonkorrektur
+allein nicht genügt. Entfernt werden nun auch reine Helligkeitsfilter
+von gecachten Wrackrastern und animierten Wrackeffekten sowie von den
+lokalen Schiffsraster-Kopien. Helligkeit und Transparenz bleiben erhalten;
+zusätzliche Wrackraster sind auf 8 MiB begrenzt. Die Szenenwechsel-Sperre
+verhindert nur doppelte Aufrufe während des ausstehenden Wechsels.
+Der Browsertest trennt Umgebung und Scheinwerfer in zwei Prüfphasen.
+Keine Statusänderung der Feature-IDs oder Änderung der Spielregeln.
