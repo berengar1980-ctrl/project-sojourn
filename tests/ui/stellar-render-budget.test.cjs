@@ -161,3 +161,10 @@ renderer.prepare(nextRotation);
 assert.equal(baked, 1);
 assert.ok(renderer.statistics.rendered > 0, 'completed bake must yield to display work');
 console.log('PASS stellar batching, cache reuse, culling, adaptive resolution and deferred work');
+
+const releasedCache = new RasterCache(1024, 4);
+const releasedCanvas = { width: 8, height: 8 };
+assert(releasedCache.set('owned', { canvas: releasedCanvas }));
+releasedCache.clear();
+assert.equal(releasedCache.bytes, 0);
+assert.deepEqual(releasedCanvas, { width: 0, height: 0 });

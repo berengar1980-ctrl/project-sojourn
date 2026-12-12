@@ -108,3 +108,34 @@ assert.equal(clips.length, 3, 'tiny debris LOD must stay unlit');
 assert.equal(gradientCount, 6);
 assert.equal(depth, 0);
 console.log('PASS shared asteroid renderer reuses exact contours and preserves lighting passes');
+
+// A constant ambient raster is shaded only on cache miss, not each frame.
+const previousDocument = global.document;
+let ambientDraws = 0;
+const source = { width: 64, height: 64 };
+global.document = {
+  createElement(tag) {
+    assert.equal(tag, 'canvas');
+    const offscreen = {
+      filter: 'none',
+      drawImage(image) {
+        assert.equal(image, source);
+        assert.equal(this.filter, 'brightness(0.180)');
+        ambientDraws++;
+      },
+    };
+    return { width: 0, height: 0, getContext: () => offscreen };
+  },
+};
+try {
+  const first = renderer.ambientSprite(source, 'asteroid');
+  assert.equal(renderer.ambientSprite(source, 'asteroid'), first);
+  assert.equal(ambientDraws, 1);
+  renderer.destroy();
+  assert.equal(first.width, 0);
+  assert.equal(first.height, 0);
+  assert.equal(source.width, 64, 'the ambient cache does not own its input');
+} finally {
+  global.document = previousDocument;
+}
+console.log('PASS asteroid ambient shading is cached and released at teardown');
