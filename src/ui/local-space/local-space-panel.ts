@@ -190,15 +190,10 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
     canvas,
     resourceSelector,
     mineButton,
-    claimButton,
     shortScanButton,
     attackButton,
     longScanButton,
-    cancelButton,
-    backButton,
-    scanLabelsButton,
     eventContainer,
-    combatTactics,
   } = controls;
 
   let model = options.model;
@@ -252,19 +247,19 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
   );
 
   bindRoutePlanning(mineButton, options.log, systemLog, options.onStartMining, updateOverlay);
-  claimButton.addEventListener('click', options.onToggleAsteroidClaim);
+  controls.claimButton.addEventListener('click', options.onToggleAsteroidClaim);
   bindShortScanPlanning(shortScanButton, options, systemLog, updateOverlay);
   bindPatrolOrders(controls, options);
   bindLongScanButton(longScanButton, () => model, options, systemLog, updateOverlay);
-  bindScanDataToggle(scanLabelsButton, (visible) => renderer.setScanLabelsVisible(visible));
+  bindScanDataToggle(controls.scanLabelsButton, (visible) => renderer.setScanLabelsVisible(visible));
   bindAttackSelectedShip(
     attackButton,
     () => model.npcShips.find((npc) => npc.isSelected)?.id ?? null,
     options.onAttackNpc
   );
-  bindCombatTactics(combatTactics, options);
-  cancelButton.addEventListener('click', options.onCancelMining);
-  backButton.addEventListener('click', options.onReturnToStarMap);
+  bindCombatTactics(controls.combatTactics, options);
+  controls.cancelButton.addEventListener('click', options.onCancelMining);
+  controls.backButton.addEventListener('click', options.onReturnToStarMap);
   updateOverlay();
 
   let lastOverlayUpdate = -Infinity;
