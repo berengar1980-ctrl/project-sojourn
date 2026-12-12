@@ -61,6 +61,19 @@ export function projectFieldShipGeometry(
   );
 }
 
+/** Conservative viewport test for hulls, shields, lights and short work effects. */
+export function fieldShipInView(
+  camera: Pick<MapCamera, 'worldToScreen' | 'scale'>,
+  ship: FieldShipGeometrySource,
+  width: number,
+  height: number
+): boolean {
+  const geometry = projectFieldShipGeometry(camera, ship, null, width, height);
+  const padding = Math.max(256, Math.hypot(geometry.width, geometry.height) * 2);
+  const { x, y } = geometry.center;
+  return x >= -padding && y >= -padding && x <= width + padding && y <= height + padding;
+}
+
 export function drawFieldShipSprite(
   ctx: CanvasRenderingContext2D,
   lighting: ShipLightingRenderer,

@@ -39,6 +39,20 @@ function toShipLocal(light: ShipLightVector, angle: number): ShipLightVector {
   };
 }
 
+/** Bound temporary raster dimensions without changing the displayed hull geometry. */
+const MAX_LIGHTING_RASTER_EDGE = 1024;
+
+export function shipLightingRasterSize(width: number, height: number, renderScale: number) {
+  const w = width * renderScale;
+  const h = height * renderScale;
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return null;
+  const scale = Math.min(1, MAX_LIGHTING_RASTER_EDGE / Math.max(w, h));
+  return {
+    pixelWidth: Math.max(1, Math.ceil(w * scale)),
+    pixelHeight: Math.max(1, Math.ceil(h * scale)),
+  };
+}
+
 export class ShipLightingRenderer {
   private readonly canvas = document.createElement('canvas');
   private readonly context: CanvasRenderingContext2D;
@@ -53,8 +67,9 @@ export class ShipLightingRenderer {
   draw(context: CanvasRenderingContext2D, options: LitShipDrawOptions): void {
     const transform = context.getTransform();
     const renderScale = Math.max(1, Math.hypot(transform.a, transform.b));
-    const pixelWidth = Math.max(1, Math.ceil(options.width * renderScale));
-    const pixelHeight = Math.max(1, Math.ceil(options.height * renderScale));
+    const size = shipLightingRasterSize(options.width, options.height, renderScale);
+    if (!size) return;
+    const { pixelWidth, pixelHeight } = size;
     const raster = this.litRaster(options, pixelWidth, pixelHeight);
 
     context.save();
@@ -81,6 +96,13 @@ export class ShipLightingRenderer {
       );
     }
     context.restore();
+  }
+
+  destroy(): void {
+    this.reflections?.destroy();
+    this.reflections = null;
+    this.canvas.width = 0;
+    this.canvas.height = 0;
   }
 
   private litRaster(
