@@ -78,6 +78,21 @@ const frozen = snapshot(ship);
 frozen.weaponTelemetry[0].hullDamageDealt = -999;
 assert.equal(ship.weaponTelemetry[0].hullDamageDealt, recorded, 'HUD snapshots are detached');
 
+// Cruise presentation is copied to the combat HUD without inventing acceleration.
+ship.cruiseThrust = true;
+ship.lateralCruiseThrust = -0.18;
+ship.longitudinalThrust = 0;
+ship.lateralThrust = 0;
+const cruise = snapshot(ship);
+assert.equal(cruise.cruiseThrust, true);
+assert.equal(cruise.lateralCruiseThrust, -0.18);
+assert.equal(cruise.longitudinalThrust, 0);
+assert.equal(cruise.lateralThrust, 0);
+delete ship.cruiseThrust;
+delete ship.lateralCruiseThrust;
+assert.equal(snapshot(ship).cruiseThrust, undefined);
+assert.equal(snapshot(ship).lateralCruiseThrust, undefined);
+
 ship.cooldowns[0] = 999;
 ship.cooldowns[1] = 0;
 runtime.elapsedSeconds = 3;

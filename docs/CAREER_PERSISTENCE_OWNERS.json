@@ -29,6 +29,10 @@
       "mode": "derived",
       "reason": "Pure physical hull contact solver for transient civilian ships passed into native PvP; stores no checkpoint state."
     },
+    "src/systems/combat/combat-field-body-types.ts": {
+      "mode": "derived",
+      "reason": "Type-only field body and shared world contracts extracted from existing combat types; no independent state or checkpoint authority."
+    },
     "src/systems/combat/combat-field-spawns.ts": {
       "mode": "derived",
       "reason": "Pure deterministic selection of safe initial PvP positions among existing bodies; no persistent gameplay state."
@@ -45,9 +49,17 @@
       "mode": "derived",
       "reason": "Resets existing combat actor strategy, approach and route fields; owns no state or new checkpoint."
     },
+    "src/systems/combat/combat-maneuver-utility.ts": {
+      "mode": "derived",
+      "reason": "Computes bounded tactical forecasts from detached actor projections and existing weapon data; does not retain or mutate authoritative combat state."
+    },
     "src/systems/combat/combat-projectile-flight.ts": {
       "mode": "derived",
       "reason": "Stateless flight integration updates the supplied authoritative MutableProjectile, including its optional missile age; the existing native combat checkpoint owns and copies projectile state."
+    },
+    "src/systems/combat/combat-tractor-throw-aim.ts": {
+      "mode": "derived",
+      "reason": "Stateless intercept prediction, throw clearance and payload ranking; the existing combat runtime remains the owner of held and launched objects."
     },
     "src/systems/combat/dynamic-fleet-combat.ts": {
       "mode": "transient",
@@ -325,10 +337,6 @@
       "mode": "transient",
       "reason": "Per simulation tick routine planning allowance; no persisted state or checkpoint authority."
     },
-    "src/systems/npcs/npc-raid-risk.ts": {
-      "mode": "derived",
-      "reason": "Read-only raid opportunity based on existing NPC cargo, combat condition and available security; no saved state."
-    },
     "src/systems/npcs/npc-local-depot-worker.ts": {
       "mode": "derived",
       "reason": "Depot visit policy uses the existing local worker checkpoint, NPC autonomy and depot transaction authority; no separate state."
@@ -357,13 +365,13 @@
       "mode": "derived",
       "reason": "Derives flight performance from existing NPC and drone definitions; owns no mutable runtime or checkpoint state."
     },
-    "src/systems/npcs/npc-local-raid-target.ts": {
-      "mode": "derived",
-      "reason": "Read-only local raid target selection over existing physical traffic and NPC threat state."
-    },
     "src/systems/npcs/npc-local-pirate-geometry.ts": {
       "mode": "derived",
       "reason": "Computes local collision and spawn separation using existing traffic poses; owns no independent saved state."
+    },
+    "src/systems/npcs/npc-local-raid-target.ts": {
+      "mode": "derived",
+      "reason": "Read-only local raid target selection over existing physical traffic and NPC threat state."
     },
     "src/systems/npcs/npc-local-salvage-contacts.ts": {
       "mode": "derived",
@@ -372,6 +380,10 @@
     "src/systems/npcs/npc-local-salvage-types.ts": {
       "mode": "derived",
       "reason": "Type-only contracts for existing physical salvage worker state and options; the wreck claim registry retains checkpoint ownership."
+    },
+    "src/systems/npcs/npc-raid-risk.ts": {
+      "mode": "derived",
+      "reason": "Read-only raid opportunity based on existing NPC cargo, combat condition and available security; no saved state."
     },
     "src/systems/npcs/npc-sector-combat-recovery.ts": {
       "mode": "derived",

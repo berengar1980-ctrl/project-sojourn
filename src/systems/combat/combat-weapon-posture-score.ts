@@ -1,5 +1,6 @@
 import { isSecurityDrone } from '../../core/security-drone';
-import type { MutableCombatant } from './strategic-combat-types';
+import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
+import { hasClearCombatShot } from './combat-line-of-sight';
 import type { ShipWeaponProfile } from '../../core/ship-types';
 import { clamp, wrapAngle } from './strategic-combat-geometry';
 import { weaponInArc } from './combat-weapon-geometry';
@@ -180,4 +181,98 @@ export function scoreWeaponPosture(
     effectiveRange: envelope.range,
     turnSeconds: group.focus === 'turret' ? 0 : turning / turnRate,
   };
+}
+
+/** Project actual usable salvos after both turning and reloading, in seconds. */
+export function projectedPostureDamage(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  group: WeaponPostureGroup,
+  horizon: number,
+  arena?: StrategicCombatArenaOptions
+): number {
+  if (ship.powerFault === 'weapons' || ship.powerFault === 'total') return 0;
+  const heading = aimedHeading(ship, enemy, group);
+  const turn = Math.abs(wrapAngle(heading - ship.headingRadians));
+  const turnSeconds = turn / Math.max(0.25, ship.setup.turnRateRadiansPerSecond ?? 0.72);
+  const projected = { ...ship, headingRadians: heading };
+  const range = Math.hypot(ship.position.x - enemy.position.x, ship.position.y - enemy.position.y);
+  return ship.setup.weapons.reduce((total, component, index) => {
+    const profile = component.weapon;
+    const installed = weaponGroup(ship, index);
+    if (!profile || !installed || !matches(installed, group)) return total;
+    if (range > profile.rangeMeters || !weaponInArc(projected, enemy.position, index, profile))
+      return total;
+    if (arena && !hasClearCombatShot(projected, enemy, index, arena)) return total;
+    const ready = Math.max(turnSeconds, ship.cooldowns[index] ?? 0);
+    if (ready > horizon) return total;
+    const cycle = effectiveWeaponCycleSeconds(profile, ship.setup.cycleTimeMultiplier ?? 1);
+    const damage =
+      enemy.shieldHp > 0
+        ? (profile.combatShieldDamage ?? profile.shieldDamage)
+        : (profile.combatHullDamage ?? profile.hullDamage);
+    const hit = clamp((ship.setup.hitChance ?? 0.75) - (enemy.setup.dodgeChance ?? 0), 0.2, 0.98);
+    const multiplier = Math.max(0, ship.setup.damageMultiplier ?? 1);
+    return (
+      total + Math.max(0, damage) * hit * multiplier * (1 + Math.floor((horizon - ready) / cycle))
+    );
+  }, 0);
+}
+
+interface BatteryProjection {
+  readonly damage: number;
+  readonly ship: MutableCombatant;
+}
+
+/** Advance a temporary battery clock, including only guns that actually had a firing window. */
+function projectBatteryStep(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  group: WeaponPostureGroup,
+  seconds: number
+): BatteryProjection {
+  const heading = aimedHeading(ship, enemy, group);
+  const turning = Math.abs(wrapAngle(heading - ship.headingRadians));
+  const turnRate = Math.max(0.25, ship.setup.turnRateRadiansPerSecond ?? 0.72);
+  const turnSeconds = turning / turnRate;
+  const damage = projectedPostureDamage(ship, enemy, group, seconds);
+  const range = Math.hypot(ship.position.x - enemy.position.x, ship.position.y - enemy.position.y);
+  const cooldowns = ship.cooldowns.map((remaining, index) => {
+    const installed = weaponGroup(ship, index);
+    const profile = ship.setup.weapons[index]?.weapon;
+    const unused = Math.max(0, remaining - seconds);
+    if (!profile || !installed || !matches(installed, group) || damage <= 0) return unused;
+    if (profile.rangeMeters < range) return unused;
+    if (!weaponInArc({ ...ship, headingRadians: heading }, enemy.position, index, profile))
+      return unused;
+    const ready = Math.max(turnSeconds, remaining);
+    if (ready > seconds) return unused;
+    const cycle = effectiveWeaponCycleSeconds(profile, ship.setup.cycleTimeMultiplier ?? 1);
+    const last = ready + Math.floor((seconds - ready) / cycle) * cycle;
+    return Math.max(0, last + cycle - seconds);
+  });
+  const headingRadians =
+    ship.headingRadians +
+    Math.sign(wrapAngle(heading - ship.headingRadians)) * Math.min(turning, turnRate * seconds);
+  return { damage, ship: { ...ship, headingRadians, cooldowns } };
+}
+
+/** Bounded three-stage lookahead: turn, fire, then re-evaluate the best next battery. */
+export function projectedBatterySequence(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  first: WeaponPostureGroup,
+  options: readonly WeaponPostureGroup[]
+): number {
+  const initial = projectBatteryStep(ship, enemy, first, 3);
+  let best = 0;
+  for (const second of options) {
+    const next = projectBatteryStep(initial.ship, enemy, second, 3);
+    const third = Math.max(
+      0,
+      ...options.map((group) => projectedPostureDamage(next.ship, enemy, group, 3))
+    );
+    best = Math.max(best, next.damage * 0.65 + third * 0.4);
+  }
+  return initial.damage + best;
 }

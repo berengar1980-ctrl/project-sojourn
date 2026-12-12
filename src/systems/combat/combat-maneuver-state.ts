@@ -15,6 +15,8 @@ export function resetCombatManeuverPlan(ship: MutableCombatant, elapsed: number)
   ship.strategy = null;
   ship.nextStrategyReviewAt = elapsed;
   delete ship.flightPass;
+  delete ship.regularManeuver;
+  delete ship.nextWeaponReviewAt;
   delete ship.tractorLockSourceId;
   delete ship.ramApproach;
   clearCombatRoute(ship);

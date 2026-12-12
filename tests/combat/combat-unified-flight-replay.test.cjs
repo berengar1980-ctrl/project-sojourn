@@ -59,13 +59,13 @@ const scenarios = [
     second: setup('beta', front),
   },
 ];
-// Inertial navigation baseline: CI 48750346892 confirmed deterministic repeat
+// Tactical planning baseline: CI 48877905724 confirmed deterministic repeat
 // and all twelve seeded motion regressions. Previous c7eacd0 values are
 // retained in git history and the persistence review.
 const referenceTraces = {
-  'front vs broadside': '8f6b817687f732cdfc0427972dc2bbf2f46b9057b2d91fae7f067d86d5ced53f',
-  'fast vs slow': '67549fc917be4007df04cdd2c4409f55600695fca7685fcdcb15195bec597e1f',
-  'both front': '66d939c29aa82db471321d42e9f1ef967fa904a3c3b5e5ae83ceac19b542c6ab',
+  'front vs broadside': 'c680a4b03799506c0598423a6848758b311953ca1961dfc85ee692dcff1a94f9',
+  'fast vs slow': '9927c71a5f7a2efb510b9abf748f5a3dd317d83e82da946288200383b395015b',
+  'both front': '19e59a3ca3b4e656cfd71f607ab421a6dd0ca70e0fb15a0c9432210375cc81e1',
 };
 function replayDigest(label, first, second) {
   assert(label, 'replay scenario identity');
@@ -77,6 +77,7 @@ function replayDigest(label, first, second) {
       // Keep the historical physics digest independent of ship-local VFX metadata.
       hash.update(
         JSON.stringify(state, (key, value) => {
+          if (key === 'cruiseThrust' || key === 'lateralCruiseThrust') return undefined;
           if (key === 'targetLocal' || key === 'hullScars') return undefined;
           if (key === 'shieldImpacts') return value.filter((impact) => impact.source !== 'ship');
           return value;
