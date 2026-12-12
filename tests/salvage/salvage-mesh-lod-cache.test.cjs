@@ -18,6 +18,8 @@ const rotations = [];
 function fakeContext() {
   return {
     translate() {},
+    setTransform() {},
+    fillRect() {},
     beginPath() {},
     moveTo() {},
     lineTo() {},
@@ -84,6 +86,25 @@ try {
     'canvas rotates in the correct opposite screen-space direction'
   );
   assert.equal(draws.length, 5, 'every object must draw after the cache lookup');
+  const filtered = fakeContext();
+  filtered.filter = 'brightness(0.18)';
+  const paintedSprites = [];
+  filtered.save = function () {
+    this.savedFilter = this.filter;
+  };
+  filtered.restore = function () {
+    this.filter = this.savedFilter;
+  };
+  filtered.drawImage = function (canvas) {
+    assert.equal(this.filter, 'none');
+    paintedSprites.push(canvas);
+  };
+  const rotation = { x: 0.2, y: 0.1, z: 0.3 };
+  lod.drawCachedSalvageMesh(filtered, 'corridor', mesh, 12, rotation, 192);
+  lod.drawCachedSalvageMesh(filtered, 'corridor', mesh, 12, rotation, 192);
+  assert.equal(created, 5, 'identical lighting must reuse the shaded raster');
+  assert.equal(paintedSprites[0], paintedSprites[1]);
+  assert.equal(filtered.filter, 'brightness(0.18)');
 } finally {
   global.document = originalDocument;
 }
