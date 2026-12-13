@@ -320,9 +320,13 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
         <div class="boarding-unit-detail">${selected ? boardingPortraitMarkup(selected) : ''}<span>${escapeBoardingText(details)}</span></div>
       </div>
       <div data-boarding-scene class="boarding-scene-slot">
-        ${this.scene ? '' : this.sceneError
-          ? `<div class="boarding-scene-message" role="alert"><strong>3D-ENTERKAMPF NICHT VERFÜGBAR</strong><span>${escapeBoardingText(this.sceneError)}</span><span>Entwicklungsserver stoppen, npm install ausführen und neu starten. WebGL muss aktiviert sein.</span></div>`
-          : '<div class="boarding-scene-message" role="status">3D-ENTERKAMPF WIRD GELADEN …</div>'}
+        ${
+          this.scene
+            ? ''
+            : this.sceneError
+              ? `<div class="boarding-scene-message" role="alert"><strong>3D-ENTERKAMPF NICHT VERFÜGBAR</strong><span>${escapeBoardingText(this.sceneError)}</span><span>Entwicklungsserver stoppen, npm install ausführen und neu starten. WebGL muss aktiviert sein.</span></div>`
+              : '<div class="boarding-scene-message" role="status">3D-ENTERKAMPF WIRD GELADEN …</div>'
+        }
       </div>
       <aside class="boarding-log">${boardingRosterMarkup(snapshot)}<h3>GEFECHTSPROTOKOLL</h3>${log}</aside>
     `;
@@ -367,7 +371,9 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
             this.checkpointMessage = 'TAKTISCHER CHECKPOINT GELADEN';
             this.scene?.reset();
             this.scene?.update(this.tactical.getSnapshot(), {});
-            this.tactical.setPresentationSink(this.scene ? (event) => this.scene?.enqueue(event) : null);
+            this.tactical.setPresentationSink(
+              this.scene ? (event) => this.scene?.enqueue(event) : null
+            );
             this.runEnemyTurn();
           } else {
             this.checkpointMessage = 'KEIN PASSENDER ENTERKAMPFSTAND VORHANDEN';
