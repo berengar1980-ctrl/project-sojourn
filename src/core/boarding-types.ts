@@ -52,6 +52,7 @@ export interface BoardingMeleeProfile {
 export interface BoardingUnit {
   readonly id: string;
   readonly name: string;
+  readonly portraitAssetUrl?: string | null;
   readonly team: BoardingTeam;
   q: number;
   r: number;
@@ -76,6 +77,7 @@ export interface BoardingUnit {
 export interface BoardingUnitTemplate {
   readonly id: string;
   readonly name: string;
+  readonly portraitAssetUrl?: string | null;
   readonly team: BoardingTeam;
   readonly hp?: number;
   readonly maxHp?: number;

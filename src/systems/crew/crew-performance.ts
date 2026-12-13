@@ -70,6 +70,20 @@ export function crewStationTraitModifier(
   return clamp(value * 0.75, -3, 3);
 }
 
+const CREW_PORTRAIT_IDS = new Set([
+  'caelan_vorr',
+  'dagan_rhel',
+  'lucan_threx',
+  'maevis_holt',
+  'mordec_rhal',
+  'rorik_draik',
+  'tiber_krane',
+]);
+
+export function crewPortraitUrl(id: string): string | null {
+  return CREW_PORTRAIT_IDS.has(id) ? '/crew/' + id + '.webp' : null;
+}
+
 export function createCrewMember(definition: CrewDefinition): CrewMember {
   const ranged = definition.combatSkills?.ranged ?? seededCombatSkill(definition.id, 17);
   const melee = definition.combatSkills?.melee ?? seededCombatSkill(definition.id, 31);
@@ -80,7 +94,7 @@ export function createCrewMember(definition: CrewDefinition): CrewMember {
     title: definition.title,
     share: definition.share,
     elite: definition.elite ?? false,
-    portraitAssetUrl: null,
+    portraitAssetUrl: crewPortraitUrl(definition.id),
     socialTraits: { ...definition.socialTraits },
     skills: Object.fromEntries(
       SKILLS.map((skill) => [skill, definition.skills[skill] ?? 0])

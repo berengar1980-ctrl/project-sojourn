@@ -66,6 +66,7 @@ export function crewMemberToBoardingUnit(member: CrewMember): BoardingUnitTempla
   return {
     id: member.id,
     name: member.name,
+    portraitAssetUrl: member.portraitAssetUrl,
     team: 'player',
     hp: boardingHp(member),
     maxHp: 10,

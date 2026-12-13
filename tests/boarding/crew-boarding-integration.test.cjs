@@ -27,6 +27,7 @@ assert(miner);
   const unit = boarding.crewMemberToBoardingUnit(tiber);
   assert(unit);
   assert.equal(unit.id, 'tiber_krane');
+  assert.equal(unit.portraitAssetUrl, '/crew/tiber_krane.webp');
   assert.equal(unit.rangedSkill, 100, 'elite ranged skill must include equipped preysense bonus');
   assert.equal(unit.meleeSkill, 96);
   assert.equal(unit.weapon.id, 'melta_gun');
@@ -46,6 +47,10 @@ assert(miner);
     seed: 17,
     enemyUnits: [],
   });
+  assert.equal(
+    woundedEncounter.tactical.getSnapshot().units[0].portraitAssetUrl,
+    '/crew/tiber_krane.webp'
+  );
   woundedEncounter.settle();
   assert.equal(
     roster.member('tiber_krane').injuryState,

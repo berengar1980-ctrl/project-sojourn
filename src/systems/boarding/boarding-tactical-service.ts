@@ -75,12 +75,16 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     this.random = createRandom(options.seed);
     const selectedMap = options.mapId ? boardingMapById(options.mapId) : null;
     this.map = options.restore?.map ?? selectedMap ?? defaultMap(options.seed);
+    const templates = [...options.playerUnits, ...options.enemyUnits];
     this.units = options.restore
       ? options.restore.units.map((unit) => ({
           ...unit,
+          portraitAssetUrl:
+            templates.find((template) => template.id === unit.id && template.team === unit.team)
+              ?.portraitAssetUrl ?? null,
           overwatchTarget: unit.overwatchTarget ? { ...unit.overwatchTarget } : null,
         }))
-      : [...options.playerUnits, ...options.enemyUnits].map(createUnit);
+      : templates.map(createUnit);
     this.doorStates = options.restore
       ? { ...options.restore.doorStates }
       : Object.fromEntries(this.map.doors.map((door) => [door.id, false]));

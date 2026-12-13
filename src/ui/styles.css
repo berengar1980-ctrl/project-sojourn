@@ -3331,8 +3331,101 @@ body {
 }
 
 .boarding-unit-detail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: #9aacb2;
   font-size: 10px;
+}
+
+.boarding-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  aspect-ratio: 1;
+  border: 2px solid #65b9ce;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #14232b;
+  color: #d7edf1;
+  font: bold 12px ui-monospace, monospace;
+}
+
+.boarding-portrait.enemy {
+  border-color: #db7765;
+  background: #38211f;
+}
+
+.boarding-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.boarding-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(transparent var(--boarding-health), rgba(0, 0, 0, 0.65) 0);
+  pointer-events: none;
+}
+
+.boarding-portrait.is-wounded {
+  box-shadow: 0 0 0 1px #e1aa60;
+}
+
+.boarding-portrait.is-down {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.boarding-roster {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.boarding-roster h3,
+.boarding-log h3 {
+  margin: 4px 0;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #b4d6df;
+}
+
+.boarding-roster-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  text-align: left;
+  border: 1px solid rgba(98, 151, 168, 0.25);
+  background: rgba(22, 44, 53, 0.45);
+  color: #b9c9cf;
+}
+
+button.boarding-roster-card {
+  cursor: pointer;
+}
+
+.boarding-roster-card.is-selected {
+  border-color: #8bd6e4;
+}
+
+.boarding-roster-card > span:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.boarding-roster-card small {
+  color: #9aacb2;
 }
 
 .boarding-grid {
@@ -3352,6 +3445,15 @@ body {
   background: rgba(16, 26, 31, 0.72);
   color: #b9c9cf;
   font-size: 8px;
+}
+
+.boarding-cell .boarding-portrait {
+  width: min(36px, 85%);
+}
+
+.boarding-cell.has-player,
+.boarding-cell.has-enemy {
+  padding: 3px 1px;
 }
 
 .boarding-cell small {

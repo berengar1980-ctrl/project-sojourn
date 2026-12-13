@@ -111,6 +111,47 @@ function escapeBoardingText(value: string): string {
   });
 }
 
+/** The initials remain visible if the asset is absent or fails to load. */
+function boardingPortraitMarkup(unit: BoardingUnit): string {
+  const initials = unit.name
+    .trim()
+    .split(/\s+/u)
+    .slice(0, 2)
+    .map((part) => part[0] ?? '')
+    .join('')
+    .toUpperCase();
+  const url = unit.portraitAssetUrl;
+  const image =
+    url && /^\/(?:portraits|crew)\/[a-z0-9_-]+\.webp$/iu.test(url)
+      ? `<img src="${escapeBoardingText(url)}" alt="" draggable="false">`
+      : '';
+  const condition = unit.hp <= 0 ? 'is-down' : unit.hp < unit.maxHp ? 'is-wounded' : '';
+  const health = Math.round(Math.max(0, Math.min(1, unit.hp / unit.maxHp)) * 100);
+  return `<span class="boarding-portrait ${unit.team} ${condition}" style="--boarding-health:${health}%"><span aria-hidden="true">${escapeBoardingText(initials || '?')}</span>${image}</span>`;
+}
+
+function boardingRosterMarkup(snapshot: BoardingEncounterSnapshot): string {
+  return (['player', 'enemy'] as const)
+    .map((team) => {
+      const cards = snapshot.units
+        .filter((unit) => unit.team === team)
+        .map((unit) => {
+          const selected = unit.id === snapshot.selectedUnitId ? ' is-selected' : '';
+          const condition =
+            unit.hp <= 0 ? 'KAMPFUNFÄHIG' : unit.hp < unit.maxHp ? 'VERWUNDET' : 'EINSATZBEREIT';
+          const body = `${boardingPortraitMarkup(unit)}<span><strong>${escapeBoardingText(unit.name)}</strong><small>LP ${unit.hp}/${unit.maxHp} · AP ${unit.ap}</small><small>${condition}</small></span>`;
+          const classes = 'boarding-roster-card' + selected;
+          if (team === 'player' && unit.hp > 0 && snapshot.outcome === 'active') {
+            return `<button type="button" class="${classes}" data-boarding-unit="${escapeBoardingText(unit.id)}">${body}</button>`;
+          }
+          return `<div class="${classes}">${body}</div>`;
+        })
+        .join('');
+      return `<section class="boarding-roster"><h3>${team === 'player' ? 'ENTERTRUPP' : 'GEGNER'}</h3>${cards}</section>`;
+    })
+    .join('');
+}
+
 function boardingActionStatus(
   snapshot: BoardingEncounterSnapshot,
   selected: BoardingUnit | null,
@@ -282,7 +323,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
       ? (unit.overwatch ? ' · WACHE' : '') + (unit.suppressed ? ' · NIEDER' : '')
       : '';
     const body = unit
-      ? `<strong>${unit.name}</strong><small>HP ${unit.hp}/${unit.maxHp} · AP ${unit.ap}${flags}</small>`
+      ? `${boardingPortraitMarkup(unit)}<strong>${escapeBoardingText(unit.name)}</strong><small>HP ${unit.hp}/${unit.maxHp} · AP ${unit.ap}${flags}</small>`
       : door
         ? '<span>SCHOTT</span>'
         : '';
@@ -360,15 +401,27 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
           ${button('overwatch', 'FEUERBEREITSCHAFT · 2 AP', cannotOverwatch)}
           <button type="button" data-boarding-hold ${cannotHold ? 'disabled' : ''}>DECKUNG HALTEN</button>
         </div>
-        <div class="boarding-unit-detail">${details}</div>
+        <div class="boarding-unit-detail">${selected ? boardingPortraitMarkup(selected) : ''}<span>${escapeBoardingText(details)}</span></div>
       </div>
       <div class="boarding-grid" style="--boarding-columns:${snapshot.map.columns}">${this.gridMarkup(snapshot, reachable)}</div>
-      <aside class="boarding-log">${log}</aside>
+      <aside class="boarding-log">${boardingRosterMarkup(snapshot)}<h3>GEFECHTSPROTOKOLL</h3>${log}</aside>
     `;
     this.bindControls();
   }
 
   private bindControls(): void {
+    for (const image of this.shell.querySelectorAll<HTMLImageElement>('.boarding-portrait img')) {
+      const showFallback = (): void => image.remove();
+      image.addEventListener('error', showFallback, { once: true });
+      if (image.complete && image.naturalWidth === 0) showFallback();
+    }
+    for (const button of this.shell.querySelectorAll<HTMLButtonElement>('[data-boarding-unit]')) {
+      button.addEventListener('click', () => {
+        this.tactical.selectUnit(button.dataset.boardingUnit ?? null);
+        this.action = 'move';
+        this.render();
+      });
+    }
     this.shell
       .querySelector<HTMLButtonElement>('[data-boarding-save]')
       ?.addEventListener('click', () => {
