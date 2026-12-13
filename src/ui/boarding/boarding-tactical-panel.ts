@@ -1,4 +1,4 @@
-import type { BoardingScene } from './boarding-scene.js';
+import type { BoardingScene } from './boarding-scene-types';
 import type {
   BoardingEncounterSnapshot,
   BoardingHex,
