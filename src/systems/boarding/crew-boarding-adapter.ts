@@ -121,6 +121,7 @@ export function createCrewBoardingEncounter(options: {
   let base = build(options.restoreSnapshot);
 
   const tactical: CrewBoardingEncounter['tactical'] = {
+    setPresentationSink: (sink) => base.setPresentationSink(sink),
     getSnapshot: () => base.getSnapshot(),
     selectUnit: (unitId) => base.selectUnit(unitId),
     reachable: (unitId, maximumAp) => base.reachable(unitId, maximumAp),
