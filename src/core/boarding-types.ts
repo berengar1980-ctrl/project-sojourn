@@ -140,3 +140,30 @@ export type BoardingPresentationEvent =
       readonly results: readonly BoardingAttackResult[];
     }
   | { readonly kind: 'door'; readonly doorId: string };
+
+export interface BoardingTacticalService {
+  setPresentationSink(sink: ((event: BoardingPresentationEvent) => void) | null): void;
+  getSnapshot(): BoardingEncounterSnapshot;
+  selectUnit(unitId: string | null): BoardingEncounterSnapshot;
+  reachable(unitId: string, maximumAp?: number): Readonly<Record<string, number>>;
+  move(unitId: string, target: BoardingHex): boolean;
+  openDoor(unitId: string, doorId: string): boolean;
+  shoot(attackerId: string, targetId: string): BoardingAttackResult | null;
+  melee(attackerId: string, targetId: string): BoardingAttackResult | null;
+  fireCone(attackerId: string, aim: BoardingHex): readonly BoardingAttackResult[] | null;
+  suppress(attackerId: string, targetId: string): BoardingAttackResult | null;
+  suppressArea(unitId: string, center: BoardingHex): boolean;
+  overwatch(unitId: string, target: BoardingHex): boolean;
+  holdCover(unitId: string): boolean;
+  endTurn(): BoardingEncounterSnapshot;
+  retreat(): BoardingEncounterSnapshot;
+}
+
+export interface CreateBoardingEncounterOptions {
+  readonly seed: number;
+  readonly mapId?: string;
+  readonly playerUnits: readonly BoardingUnitTemplate[];
+  readonly enemyUnits: readonly BoardingUnitTemplate[];
+  readonly allowRetreat?: boolean;
+  readonly restore?: BoardingEncounterSnapshot;
+}
