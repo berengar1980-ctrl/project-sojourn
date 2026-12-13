@@ -36,7 +36,7 @@ export function clamp(value: number, min: number, max: number): number {
 }
 
 export function defaultMap(seed: number): BoardingMapDefinition {
-  return boardingMaps[Math.abs(seed) % boardingMaps.length] ?? boardingMaps[0]!;
+  return boardingMaps[Math.abs(Math.floor(seed)) % boardingMaps.length] ?? boardingMaps[0]!;
 }
 
 export function createUnit(template: BoardingUnitTemplate): BoardingUnit {

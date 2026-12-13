@@ -68,6 +68,42 @@ export const boardingMaps = [
     ],
   },
   {
+    id: 'security-corridor',
+    name: 'Sicherheitskorridor',
+    columns: 9,
+    rows: 7,
+    walls: ['2,0', '3,0', '4,0', '5,0', '6,0', '2,6', '3,6', '4,6', '5,6', '6,6', '4,1', '4,5'],
+    doors: [
+      { id: 'door-4-2', q: 4, r: 2 },
+      { id: 'door-4-4', q: 4, r: 4 },
+    ],
+    cover: [
+      { q: 3, r: 1, side: 0 },
+      { q: 5, r: 1, side: 3 },
+      { q: 3, r: 5, side: 0 },
+      { q: 5, r: 5, side: 3 },
+      { q: 2, r: 3, side: 0 },
+      { q: 6, r: 3, side: 3 },
+    ],
+  },
+  {
+    id: 'cross-wall',
+    name: 'Querwand',
+    columns: 9,
+    rows: 7,
+    walls: ['2,2', '3,2', '5,2', '6,2', '2,4', '3,4', '5,4', '6,4'],
+    doors: [
+      { id: 'door-4-2', q: 4, r: 2 },
+      { id: 'door-4-4', q: 4, r: 4 },
+    ],
+    cover: [
+      { q: 3, r: 3, side: 0 },
+      { q: 5, r: 3, side: 3 },
+      { q: 4, r: 1, side: 5 },
+      { q: 4, r: 5, side: 2 },
+    ],
+  },
+  {
     id: 'central-breach',
     name: 'Zentraler Durchbruch',
     columns: 9,
