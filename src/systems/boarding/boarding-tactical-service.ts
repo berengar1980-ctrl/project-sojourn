@@ -241,7 +241,13 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
       true
     );
     if (results === null) return null;
-    this.present({ kind: 'attack', unitId: unit.id, aim: { q: aim.q, r: aim.r }, melee: false, results });
+    this.present({
+      kind: 'attack',
+      unitId: unit.id,
+      aim: { q: aim.q, r: aim.r },
+      melee: false,
+      results,
+    });
     this.writeLog(unit.name + ' bestreicht den Korridor: ' + results.length + ' Ziel(e).');
     this.updateOutcome();
     return results;
@@ -383,7 +389,13 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
         false
       );
       if (hits) {
-        this.present({ kind: 'attack', unitId: attacker.id, aim: { q: target.q, r: target.r }, melee: false, results: hits });
+        this.present({
+          kind: 'attack',
+          unitId: attacker.id,
+          aim: { q: target.q, r: target.r },
+          melee: false,
+          results: hits,
+        });
         this.writeLog(attacker.name + ' reagiert mit Flammenkegel: ' + hits.length + ' Ziel(e).');
         this.updateOutcome();
         return;
@@ -399,7 +411,17 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
       unitId: attacker.id,
       aim: { q: target.q, r: target.r },
       melee,
-      results: [{ attackerId: attacker.id, targetId: target.id, hit, chancePercent: chance, damage, targetHp: target.hp, targetDefeated: target.hp <= 0 }],
+      results: [
+        {
+          attackerId: attacker.id,
+          targetId: target.id,
+          hit,
+          chancePercent: chance,
+          damage,
+          targetHp: target.hp,
+          targetDefeated: target.hp <= 0,
+        },
+      ],
     });
     const outcomeText = hit ? damage + ' Schaden.' : 'verfehlt.';
     this.writeLog(attacker.name + ' reagiert auf ' + target.name + ': ' + outcomeText);
