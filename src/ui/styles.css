@@ -3243,6 +3243,7 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
   grid-template-rows: auto auto auto minmax(0, 1fr);
+  overflow: auto;
   gap: 10px;
   height: 100%;
   padding: 14px;
@@ -3428,73 +3429,6 @@ button.boarding-roster-card {
 
 .boarding-roster-card small {
   color: #9aacb2;
-}
-
-.boarding-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--boarding-columns), minmax(38px, 1fr));
-  align-content: start;
-  gap: 3px;
-  overflow: auto;
-}
-
-.boarding-cell {
-  min-height: 52px;
-  display: grid;
-  place-items: center;
-  gap: 2px;
-  border: 1px solid rgba(102, 135, 145, 0.22);
-  background: rgba(16, 26, 31, 0.72);
-  color: #b9c9cf;
-  font-size: 8px;
-}
-
-.boarding-cell .boarding-portrait {
-  width: min(36px, 85%);
-}
-
-.boarding-cell.has-player,
-.boarding-cell.has-enemy {
-  padding: 3px 1px;
-}
-
-.boarding-cell small {
-  font-size: 7px;
-  color: #80969e;
-}
-
-.boarding-cell.is-wall {
-  background: #20272b;
-  opacity: 0.55;
-}
-
-.boarding-cell.is-reachable {
-  border-color: rgba(91, 188, 202, 0.52);
-}
-
-.boarding-cell.has-player {
-  background: rgba(35, 87, 99, 0.68);
-}
-
-.boarding-cell.has-enemy {
-  background: rgba(112, 49, 39, 0.64);
-}
-
-.boarding-cell.is-selected {
-  outline: 2px solid #b9eaf1;
-}
-
-.boarding-cell.is-cover {
-  box-shadow: inset 0 -4px 0 rgba(147, 194, 113, 0.35);
-}
-
-.boarding-cell.is-suppressed-zone {
-  border-color: rgba(221, 151, 86, 0.65);
-}
-
-.boarding-cell.is-door,
-.boarding-cell.is-door-open {
-  border-style: dashed;
 }
 
 .boarding-log {
@@ -4384,4 +4318,22 @@ body.app-has-system-bar
   color: #f0f3f5;
   font-size: 10px;
   white-space: nowrap;
+}
+
+.boarding-scene-slot {
+  min-width: 0;
+  min-height: 0;
+}
+
+.boarding-scene-message {
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  min-height: 360px;
+  padding: 20px;
+  color: #b7c5cc;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: #12191e;
+  border: 1px solid #43545d;
 }
