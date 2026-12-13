@@ -230,8 +230,8 @@ function createThrustLoop(
   };
 }
 
-/** One persistent menu loop; uses the same optional Ogg loader and fades as drive audio. */
-export function createMenuMusic() {
+/** One shared soundtrack across the start menu and tactical boarding scenes. */
+function createSharedSoundtrack() {
   const music = createThrustLoop(
     '/audio/true-evil-seamless-loop.ogg',
     0.35,
@@ -251,6 +251,35 @@ export function createMenuMusic() {
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
       music.destroy();
+    },
+  };
+}
+
+let sharedSoundtrack: ReturnType<typeof createSharedSoundtrack> | null = null;
+const soundtrackOwners = new Map<symbol, boolean>();
+
+/** Independent scene leases prevent one scene from stopping another's music. */
+export function createMenuMusic() {
+  const owner = Symbol('soundtrack');
+  sharedSoundtrack ??= createSharedSoundtrack();
+  soundtrackOwners.set(owner, false);
+  const refresh = (): void => {
+    sharedSoundtrack?.setActive([...soundtrackOwners.values()].some(Boolean));
+  };
+  return {
+    setActive(active: boolean): void {
+      if (!soundtrackOwners.has(owner)) return;
+      soundtrackOwners.set(owner, active);
+      refresh();
+    },
+    destroy(): void {
+      if (!soundtrackOwners.delete(owner)) return;
+      if (soundtrackOwners.size === 0) {
+        sharedSoundtrack?.destroy();
+        sharedSoundtrack = null;
+      } else {
+        refresh();
+      }
     },
   };
 }
