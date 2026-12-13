@@ -8,6 +8,9 @@ flüchtige Präsentationsereignisse. Bestehende Karten, KI, Sichtlinien,
 Reaktionsfeuer und Kampfregeln bleiben autoritativ. Die V49-GLB muss
 als public/boarding/infantry-v49.glb bereitgestellt oder im lokalen
 Dateidialog ausgewählt werden. Browser-Abnahme steht aus.
+Der vorhandene Menü-Soundtrack wird auch während des Enterkampfes abgespielt;
+beim Verlassen wird die Boarding-Nutzung freigegeben. Menü und Enterkampf
+teilen sich eine Audioinstanz, keine Änderung an Career-Saves.
 
 ## Review-Log (2026-12-12): Menü-Soundtrack (PR #490)
 
