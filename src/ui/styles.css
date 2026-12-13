@@ -3372,7 +3372,10 @@ body {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(transparent var(--boarding-health), rgba(0, 0, 0, 0.65) 0);
+  background: conic-gradient(
+    transparent var(--boarding-health),
+    rgba(0, 0, 0, 0.65) 0
+  );
   pointer-events: none;
 }
 
