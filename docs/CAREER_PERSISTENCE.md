@@ -3111,3 +3111,12 @@ and market settlement. The patrol checkpoint stores the defeated pirate
 ID and uninterrupted orbit time on a military assignment. These optional
 fields leave previous saves valid. Tests in tests/operations/expeditions.test.cjs
 exercise reload and settlement across all four careers.
+
+## Direkter Enterkampf im 1-vs-1-Testmodus
+
+Die beiden ausgewählten Duell-Setups liefern ihre vorhandenen Crew-Templates
+an die gemeinsame taktische Engine. Die Seiten erhalten getrennte IDs.
+Der Testkampf hat keine Career-Settlement- oder Speicheroperationen; die
+Checkpoint-Schaltflächen sind ausschließlich in diesem Modus ausgeblendet.
+Beim Beenden wird die unveränderte Duell-Konfiguration wieder angezeigt.
+Keine neue Save-Version, Migration oder persistente Zustandsautorität.
