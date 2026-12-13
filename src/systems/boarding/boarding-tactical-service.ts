@@ -299,7 +299,13 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
         target.suppressed = true;
       }
     }
-    this.present({ kind: 'attack', unitId: unit.id, aim: { ...center }, melee: false, results: [] });
+    this.present({
+      kind: 'attack',
+      unitId: unit.id,
+      aim: { ...center },
+      melee: false,
+      results: [],
+    });
     this.writeLog(unit.name + ' legt ein Unterdrückungsfeld.');
     return true;
   }
