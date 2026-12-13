@@ -23,6 +23,7 @@ interface BoardingTacticalPanelOptions {
   readonly onFinish: (snapshot: BoardingEncounterSnapshot) => void;
   readonly missionTitle?: string;
   readonly missionBriefing?: string;
+  readonly checkpointEnabled?: boolean;
 }
 
 function nearestPlayer(enemy: BoardingUnit, players: readonly BoardingUnit[]): BoardingUnit | null {
@@ -333,8 +334,8 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
         <div class="boarding-actions">
           <button type="button" data-boarding-end ${finished || snapshot.activeTeam !== 'player' ? 'disabled' : ''}>ZUG BEENDEN</button>
           <button type="button" data-boarding-retreat ${finished || snapshot.activeTeam !== 'player' || !snapshot.allowRetreat ? 'disabled' : ''}>RÜCKZUG</button>
-          <button type="button" data-boarding-save ${finished ? 'disabled' : ''}>KAMPF SPEICHERN</button>
-          <button type="button" data-boarding-load ${finished ? 'disabled' : ''}>KAMPF LADEN</button>
+          ${this.options.checkpointEnabled === false ? '' : `<button type="button" data-boarding-save ${finished ? 'disabled' : ''}>KAMPF SPEICHERN</button>
+          <button type="button" data-boarding-load ${finished ? 'disabled' : ''}>KAMPF LADEN</button>`}
           ${finished ? '<button type="button" data-boarding-finish>WEITER</button>' : ''}
         </div>
       </header>
@@ -439,7 +440,9 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
       .querySelector<HTMLButtonElement>('[data-boarding-finish]')
       ?.addEventListener('click', () => {
         try {
-          createBoardingCheckpointStore(window.localStorage).clear();
+          if (this.options.checkpointEnabled !== false) {
+            createBoardingCheckpointStore(window.localStorage).clear();
+          }
         } catch {
           // A disabled browser store must not block finishing the encounter.
         }
