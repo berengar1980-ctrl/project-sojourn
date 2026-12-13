@@ -8,11 +8,7 @@ import type { CrewBoardingEncounter } from '../../systems/boarding/crew-boarding
 import { boardingHexDistance } from '../../systems/boarding/boarding-geometry';
 import { createMenuMusic } from '../../systems/audio/game-audio-service';
 import { createBoardingCheckpointStore } from '../../systems/boarding/boarding-checkpoint-service';
-import {
-  boardingPortraitMarkup,
-  boardingRosterMarkup,
-  escapeBoardingText,
-} from './boarding-roster-markup';
+import { boardingRosterMarkup, escapeBoardingText } from './boarding-roster-markup';
 
 export interface BoardingTacticalPanel {
   update(): void;
@@ -53,7 +49,7 @@ function boardingUnitDetails(selected: BoardingUnit | null): string {
 
 function boardingStatusText(snapshot: BoardingEncounterSnapshot): string {
   if (snapshot.outcome !== 'active') return 'ERGEBNIS: ' + snapshot.outcome.toUpperCase();
-  return 'Einheit wählen · Aktion wählen · Ziel auf dem Hexfeld anklicken';
+  return '';
 }
 
 type BoardingAction = 'move' | 'shoot' | 'suppress' | 'overwatch';
@@ -312,7 +308,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
           ${button('overwatch', 'FEUERBEREITSCHAFT · 2 AP', cannotOverwatch)}
           <button type="button" data-boarding-hold ${unavailable || cannotHold ? 'disabled' : ''}>DECKUNG HALTEN</button>
         </div>
-        <div class="boarding-unit-detail">${selected ? boardingPortraitMarkup(selected) : ''}<span>${escapeBoardingText(details)}</span></div>
+        <div class="boarding-unit-detail">${escapeBoardingText(details)}</div>
       </div>
     `;
   }
@@ -349,11 +345,12 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
       : '';
     this.shell.innerHTML = `
       ${this.headerMarkup(snapshot, busy, unavailable)}
-      ${briefing ? `<div class="boarding-status" role="note">${briefing}</div>` : ''}
-      <div class="boarding-status">${statusLabel}</div>
-      ${this.tacticsMarkup(snapshot, selected, unavailable)}
+      <div class="boarding-controls">
+        ${this.tacticsMarkup(snapshot, selected, unavailable)}
+        ${statusLabel ? `<div class="boarding-status" role="status">${escapeBoardingText(statusLabel)}</div>` : ''}
+      </div>
       ${this.sceneMarkup()}
-      <aside class="boarding-log">${boardingRosterMarkup(snapshot)}<h3>GEFECHTSPROTOKOLL</h3>${log}</aside>
+      <aside class="boarding-log">${boardingRosterMarkup(snapshot)}${briefing ? `<details class="boarding-briefing"><summary>EINSATZBRIEFING</summary><p>${briefing}</p></details>` : ''}<h3>GEFECHTSPROTOKOLL</h3>${log}</aside>
     `;
     if (this.scene) {
       this.shell.querySelector('[data-boarding-scene]')?.append(this.scene.host);
