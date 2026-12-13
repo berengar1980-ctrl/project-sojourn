@@ -1,5 +1,14 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-13): 3D-Enterkampf
+
+**Keine Statusänderung** der bestehenden Feature-IDs. Die gemeinsame
+Enterkampf-Ansicht erhält einen orthografischen WebGL-Renderer und
+flüchtige Präsentationsereignisse. Bestehende Karten, KI, Sichtlinien,
+Reaktionsfeuer und Kampfregeln bleiben autoritativ. Die V49-GLB muss
+als public/boarding/infantry-v49.glb bereitgestellt oder im lokalen
+Dateidialog ausgewählt werden. Browser-Abnahme steht aus.
+
 ## Review-Log (2026-12-12): Menü-Soundtrack (PR #490)
 
 **keine Statusänderung** der 241 Voidbound-Feature-IDs. Ein optionaler
