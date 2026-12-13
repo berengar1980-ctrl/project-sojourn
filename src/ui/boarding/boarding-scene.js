@@ -2,6 +2,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import {
+  boardingClips as clipNames,
+  playBoardingClip,
+  returnToBoardingIdle,
+  setBoardingWeapon as weapon,
+} from './boarding-animation.js';
 
 const spacing = 2;
 const radius = spacing / Math.sqrt(3);
@@ -20,20 +26,6 @@ const key = ({ q, r }) => q + ',' + r;
 const distance = (a, b) =>
   Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs(a.q + a.r - b.q - b.r));
 const baseUrl = import.meta.env.BASE_URL + 'boarding/sojourn_boarding_infantry_v49_poses.glb';
-const clipNames = {
-  rifle: {
-    idle: 'Idle_Breathing',
-    walk: 'Walk_Combat_InPlace',
-    attack: 'Idle_Aim_SingleShot_Idle',
-    hit: 'Hit_React_Rifle',
-  },
-  melee: {
-    idle: 'Idle_Machete',
-    walk: 'Walk_Machete_InPlace',
-    attack: 'Slash_Machete',
-    hit: 'Hit_React_Machete',
-  },
-};
 
 export function createBoardingScene(onHex, onIdle) {
   const host = document.createElement('div');
@@ -199,37 +191,8 @@ export function createBoardingScene(onHex, onIdle) {
     return actor;
   }
 
-  function weapon(actor, mode) {
-    actor.mode = mode;
-    if (!actor.model) return;
-    for (const [name, visible] of [
-      ['Weapon_Rifle', mode === 'rifle'],
-      ['Weapon_Machete', mode === 'melee'],
-    ]) {
-      const object = actor.model.getObjectByName(name);
-      if (object) {
-        object.visible = visible;
-        object.scale.setScalar(1);
-      }
-    }
-  }
-
   function play(actor, name, loop = true) {
-    if (!actor.mixer || !asset) return;
-    const clip = asset.animations.find((entry) => entry.name === name);
-    if (!clip) return;
-    const action = actor.mixer.clipAction(clip);
-    if (actor.action === action && loop && action.isRunning()) return;
-    const previous = actor.action;
-    action.reset();
-    action.setEffectiveTimeScale(1);
-    action.setEffectiveWeight(1);
-    action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
-    action.clampWhenFinished = !loop;
-    action.play();
-    if (previous && previous !== action) action.crossFadeFrom(previous, 0.12, false);
-    actor.action = action;
-    weapon(actor, actor.mode);
+    playBoardingClip(actor, asset?.animations ?? [], name, loop);
   }
 
   function idle(actor) {
@@ -436,7 +399,7 @@ export function createBoardingScene(onHex, onIdle) {
       event,
       elapsed: 0,
       impact: event.melee ? 0.49 : 1.2,
-      duration: event.melee ? 0.94 : 2.23,
+      duration: actor.action?.getClip().duration ?? (event.melee ? 0.94 : 2.23),
       applied: false,
     };
   }
@@ -512,7 +475,13 @@ export function createBoardingScene(onHex, onIdle) {
         if (!active.applied && active.elapsed >= active.impact) applyImpact(active);
         if (tracer && active.elapsed > active.impact + 0.12) clearTracer();
         if (active.elapsed >= active.duration) {
-          for (const unit of actors.values()) idle(unit);
+          returnToBoardingIdle(actor, asset?.animations ?? []);
+          for (const result of active.event.results) {
+            const target = actors.get(result.targetId);
+            if (target && result.hit && target !== actor) {
+              returnToBoardingIdle(target, asset?.animations ?? []);
+            }
+          }
           active = null;
         }
       }
