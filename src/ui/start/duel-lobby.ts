@@ -263,6 +263,23 @@ function createDuelLobbyShell(onBack: () => void) {
   return { shell, cards, fight, boarding, mapSelect };
 }
 
+function openDuelBoarding(
+  root: HTMLElement,
+  setups: ReturnType<typeof duelSetups>,
+  onFinish: () => void
+): ReturnType<typeof createBoardingTacticalPanel> {
+  const seed = Math.floor(Math.random() * 0x7fffffff);
+  const encounter = createDuelBoardingEncounter(setups[0]!, setups[1]!, seed);
+  return createBoardingTacticalPanel({
+    root,
+    encounter,
+    checkpointEnabled: false,
+    missionTitle: setups[0]!.name + ' gegen ' + setups[1]!.name,
+    missionBriefing: 'Spieler 1 führt den Entertrupp. Spieler 2 wird von der KI gesteuert.',
+    onFinish,
+  });
+}
+
 export function createDuelLobby(
   root: HTMLElement,
   onBack: () => void,
@@ -296,21 +313,12 @@ export function createDuelLobby(
     boardingPanel?.destroy();
     audio.clearPlayerRcs();
     const setups = duelSetups(drafts, ships);
-    const seed = Math.floor(Math.random() * 0x7fffffff);
-    const encounter = createDuelBoardingEncounter(setups[0]!, setups[1]!, seed);
     onCombatActiveChange(true);
-    boardingPanel = createBoardingTacticalPanel({
-      root,
-      encounter,
-      checkpointEnabled: false,
-      missionTitle: setups[0]!.name + ' gegen ' + setups[1]!.name,
-      missionBriefing: 'Spieler 1 führt den Entertrupp. Spieler 2 wird von der KI gesteuert.',
-      onFinish: () => {
-        boardingPanel?.destroy();
-        boardingPanel = null;
-        root.replaceChildren(shell);
-        onCombatActiveChange(false);
-      },
+    boardingPanel = openDuelBoarding(root, setups, () => {
+      boardingPanel?.destroy();
+      boardingPanel = null;
+      root.replaceChildren(shell);
+      onCombatActiveChange(false);
     });
   });
   fight.addEventListener('click', () => {
