@@ -1,6 +1,5 @@
 import type {
   BoardingEncounterSnapshot,
-  BoardingHex,
   BoardingPresentationEvent,
 } from '../../core/boarding-types';
 
