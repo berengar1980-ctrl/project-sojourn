@@ -3388,3 +3388,10 @@ Feldvermessung, Tiefenproben und die Bewirtschaftung mehrerer Konzessionen
 nutzen die vorhandenen Scans und Abbauvorgänge. Frachter können Hausmandate
 übernehmen, Auskünfte kaufen und Engpässe auf eigene Rechnung beliefern.
 Für bestehende Feature-IDs ergibt sich keine Statusänderung.
+
+### 13.12.2026 · Siebter Testrang
+
+Rang 7 ergänzt Erzproben aus zwei Feldern, die Spur einer verschollenen
+Expedition, zwei aufeinanderfolgende Versorgungslieferungen und die
+Sicherung eines Handelshafens nach einem Piratensieg. Die Kriterien für
+den Aufstieg bleiben offen. Bestehende Feature-IDs behalten ihren Status.

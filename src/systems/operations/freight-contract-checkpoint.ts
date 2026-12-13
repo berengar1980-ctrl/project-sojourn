@@ -1,3 +1,4 @@
+import { validExpedition } from './expedition-orders';
 import { validFieldWork, type SupplyOrder } from './field-assignments';
 import type { PlayerEconomyState } from '../../core/economy-types';
 import type { EconomyMarketService } from '../economy/market-service';
@@ -140,6 +141,7 @@ function validSupply(s: SupplyOrder): boolean {
     id(s.resourceId) &&
     (s.role === 'mining' || s.role === 'salvage' || s.role === 'freighter') &&
     validFieldWork(s) &&
+    validExpedition(s) &&
     positive(s.tons) &&
     positive(s.reward) &&
     positive(s.deadline) &&
@@ -154,8 +156,10 @@ export function validateFreightReferences(
   locations: ReadonlySet<string>
 ): void {
   const s = saved.supply;
+  validateExpeditionSites(s, markets, locations);
   if (
     s &&
+    !s.trail &&
     (!locations.has(s.targetId) ||
       (s.work
         ? !locations.has(s.work.fieldId) || !markets.getMarket(s.targetId)
@@ -173,4 +177,27 @@ export function validateFreightReferences(
       throw new Error('Unknown freight contract location or commodity');
     }
   }
+}
+
+function validateExpeditionSites(
+  s: SupplyOrder | undefined,
+  markets: EconomyMarketService,
+  locations: ReadonlySet<string>
+) {
+  const next = s?.chain?.next;
+  if (
+    next &&
+    (!locations.has(next.targetId) ||
+      !markets.getEntry(next.targetId, next.resourceId) ||
+      !markets.getMarket(next.targetId)?.needs.has(next.resourceId))
+  )
+    throw new Error('Unknown second expedition market');
+  if (
+    s?.trail &&
+    (!locations.has(s.trail.first) ||
+      !locations.has(s.trail.second) ||
+      !locations.has(s.targetId) ||
+      !markets.getMarket(s.targetId))
+  )
+    throw new Error('Unknown expedition site');
 }

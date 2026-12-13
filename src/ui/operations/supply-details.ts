@@ -1,3 +1,4 @@
+import { currentSite } from '../../systems/operations/expedition-orders';
 import type { ShipRole } from '../../core/ship-types';
 import type { FreightContractService } from '../../systems/operations/freight-contract-service';
 type OperationsAction = 'navigate' | 'supply-accept' | 'supply-deliver' | 'supply-cancel';
@@ -19,6 +20,54 @@ type Button = (
 ) => string;
 type Name = (id: string) => string;
 function description(s: SupplyOrder, name: Name) {
+  if (s.trail) {
+    const site = name(currentSite(s)!);
+    if (s.role === 'mining')
+      return (
+        'Expeditionsbergbau · ' +
+        name(s.trail.first) +
+        ' → ' +
+        name(s.trail.second) +
+        ' · Je zwei verschiedene Erzsorten scannen und fördern. Keine fremden Konzessionen. Bericht an ' +
+        name(s.targetId)
+      );
+    const task =
+      s.collected === 0
+        ? 'Aus einem Container Material bergen, um das Manifest zu finden'
+        : 'Aus zwei verschiedenen Wracksektionen Material oder aus einer Sektion ein Modul bergen';
+    return (
+      'Verschollene Expedition · ' +
+      site +
+      ' · ' +
+      task +
+      '. Fremde Ansprüche meiden. Bericht an ' +
+      name(s.targetId)
+    );
+  }
+  if (s.chain) {
+    const next = s.chain.next;
+    return (
+      'Expeditionslogistik · ' +
+      s.chain.leg +
+      '/2 · ' +
+      s.tons +
+      ' t ' +
+      name(s.resourceId) +
+      ' → ' +
+      name(s.targetId) +
+      (next
+        ? ' · danach ' +
+          next.tons +
+          ' t ' +
+          name(next.resourceId) +
+          ' → ' +
+          name(next.targetId) +
+          ' für weitere ' +
+          next.reward +
+          ' CR'
+        : ' · Abschlussbonus enthalten')
+    );
+  }
   const w = s.work;
   if (!w) return s.tons + ' t ' + name(s.resourceId) + ' → ' + name(s.targetId);
   const mission = {
@@ -38,7 +87,23 @@ function description(s: SupplyOrder, name: Name) {
   );
 }
 
-function progress(s: SupplyOrder & { aboard: number }) {
+function progress(s: SupplyOrder & { aboard: number }, name: Name) {
+  if (s.trail) {
+    if (s.collected === s.tons) return 'Bericht vollständig';
+    const site = currentSite(s)!;
+    const samples = s.trail.samples
+      .filter((key) => key.startsWith(site + '|'))
+      .map((key) => name(key.slice(site.length + 1)));
+    return (
+      'Ziel · ' +
+      name(site) +
+      ' · ' +
+      s.collected +
+      ' / ' +
+      s.tons +
+      (samples.length ? ' · ' + samples.join(', ') : '')
+    );
+  }
   if (s.work)
     return (
       'Fortschritt ' +
@@ -53,6 +118,12 @@ function progress(s: SupplyOrder & { aboard: number }) {
       : (s.role === 'mining' ? 'Gefördert ' : 'Geborgen ') + s.collected + ' / ' + s.tons + ' t · ';
   return origin + 'An Bord ' + s.aboard + ' t';
 }
+function readyForDelivery(s: SupplyOrder & { aboard: number }) {
+  return (
+    (s.role === 'freighter' || s.collected >= s.tons) &&
+    (!!s.work || !!s.trail || s.aboard >= s.tons)
+  );
+}
 export function supplyDetails(
   m: OperationsModel,
   escape: Name,
@@ -62,16 +133,14 @@ export function supplyDetails(
   const name = (id: string) => escape(m.names[id] ?? id);
   const s = m.supply?.active;
   if (s) {
-    const ready =
-      (s.role === 'freighter' || s.collected >= s.tons) &&
-      (s.work !== undefined || s.aboard >= s.tons);
-    const field =
-      s.work && !ready ? button('navigate', 'Abbaugebiet auswählen', s.work.fieldId) : '';
+    const ready = readyForDelivery(s);
+    const site = currentSite(s);
+    const field = site && !ready ? button('navigate', 'Einsatzgebiet auswählen', site) : '';
     return (
       '<h4>' +
       description(s, name) +
       '</h4><p>' +
-      progress(s) +
+      progress(s, name) +
       ' · bis Tag ' +
       s.deadline +
       ' · ' +
@@ -81,7 +150,7 @@ export function supplyDetails(
       button('navigate', 'Zielhafen auswählen', s.targetId) +
       button(
         'supply-deliver',
-        s.work ? 'Bericht abgeben' : 'Abgeben',
+        s.work || s.trail ? 'Bericht abgeben' : 'Abgeben',
         s.id,
         !ready || m.shipRole !== s.role || !m.port || m.locationId !== s.targetId
       ) +

@@ -17,8 +17,12 @@ const model = {
 };
 for (const shipRole of roles) {
   const current = careerPath(shipRole);
-  assert.equal(current.stages.length, 6);
-  assert.equal(new Set(current.stages.map((s) => s.id)).size, 6);
+  assert.equal(current.stages.length, 7);
+  assert.equal(new Set(current.stages.map((s) => s.id)).size, 7);
+  const last = current.stages[6];
+  assert.equal(last.readiness, 'available');
+  assert.equal(careerTabUnlocked({ shipRole, careerLevel: 6 }, last.id), false);
+  assert.equal(careerTabUnlocked({ shipRole, careerLevel: 7 }, last.id), true);
   assert.equal(current.stages[0].readiness, 'available');
   const html = careerMarkup({ ...model, shipRole });
   assert.ok(html.includes(current.title));
@@ -28,8 +32,8 @@ for (const shipRole of roles) {
   assert.ok(html.includes('noch nicht aktiv'));
   assert.ok(html.includes('career-stage--locked'));
   assert.ok(html.includes('career-lock'));
-  assert.ok(html.includes('Rang 01 / 06'));
-  assert.match(careerMarkup({ ...model, shipRole, careerLevel: 7 }), /Rang 06 \/ 06/);
+  assert.ok(html.includes('Rang 01 / 07'));
+  assert.match(careerMarkup({ ...model, shipRole, careerLevel: 7 }), /Rang 07 \/ 07/);
 }
 const patrol = careerMarkup({ ...model, shipRole: 'patrol' });
 assert.ok(patrol.includes('4 / 10 bis zum nächsten Dienstgrad'));
