@@ -186,7 +186,11 @@ export function boardingMovementPath(
   return path;
 }
 
-export function boardingAttackDamage(attacker: BoardingUnit, target: BoardingUnit, melee: boolean): number {
+export function boardingAttackDamage(
+  attacker: BoardingUnit,
+  target: BoardingUnit,
+  melee: boolean
+): number {
   const profile = melee ? attacker.meleeWeapon : attacker.weapon;
   const piercing = melee ? undefined : attacker.weapon.piercing;
   let bonus = 0;
