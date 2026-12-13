@@ -123,3 +123,15 @@ export interface BoardingAttackResult {
   readonly targetHp: number;
   readonly targetDefeated: boolean;
 }
+
+/** Visual-only events; never persisted and never used to resolve tactical rules. */
+export type BoardingPresentationEvent =
+  | { readonly kind: 'move'; readonly unitId: string; readonly from: BoardingHex; readonly to: BoardingHex }
+  | {
+      readonly kind: 'attack';
+      readonly unitId: string;
+      readonly aim: BoardingHex;
+      readonly melee: boolean;
+      readonly results: readonly BoardingAttackResult[];
+    }
+  | { readonly kind: 'door'; readonly doorId: string };
