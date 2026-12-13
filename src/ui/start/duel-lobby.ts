@@ -25,6 +25,8 @@ import { SHIP_MINE_CATALOG } from '../../data/combat/ship-mines';
 import { MINES_PER_SLOT } from '../../systems/combat/combat-loadout-mounts';
 import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
 import { createFleetNativeCombatPanel } from '../combat/fleet-native-combat-panel';
+import { createBoardingTacticalPanel } from '../boarding/boarding-tactical-panel';
+import { createDuelBoardingEncounter } from './duel-boarding';
 import {
   createDuelArena,
   DUEL_MAPS,
@@ -254,9 +256,11 @@ function createDuelLobbyShell(onBack: () => void) {
   back.addEventListener('click', onBack);
   const fight = document.createElement('button');
   fight.textContent = 'Duell starten';
-  actions.append(back, fight);
+  const boarding = document.createElement('button');
+  boarding.textContent = 'Enterkampf starten';
+  actions.append(back, fight, boarding);
   shell.append(title, description, mapLabel, actions, cards);
-  return { shell, cards, fight, mapSelect };
+  return { shell, cards, fight, boarding, mapSelect };
 }
 
 export function createDuelLobby(
@@ -266,7 +270,7 @@ export function createDuelLobby(
 ): { destroy(): void } {
   const ships = getPlayerShipDefinitions();
   const drafts = createDefaultDuelDrafts([crewDefinitions[0]!.id, crewDefinitions[1]!.id]);
-  const { shell, cards, fight, mapSelect } = createDuelLobbyShell(onBack);
+  const { shell, cards, fight, boarding, mapSelect } = createDuelLobbyShell(onBack);
   root.replaceChildren(shell);
   let simulationPaused = false;
   const onPauseChange = (event: Event): void => {
@@ -277,12 +281,38 @@ export function createDuelLobby(
   const settingsMenu = createSettingsMenu(audio, onBack);
 
   let activePanel: ReturnType<typeof createFleetNativeCombatPanel> | null = null;
+  let boardingPanel: ReturnType<typeof createBoardingTacticalPanel> | null = null;
   let canceled = false;
   let frame = 0;
   let duelGeneration = 0;
   const render = (): void => {
     cards.replaceChildren(...drafts.map((draft, index) => playerCard(index, draft, ships, render)));
   };
+  boarding.addEventListener('click', () => {
+    duelGeneration += 1;
+    cancelAnimationFrame(frame);
+    activePanel?.destroy();
+    activePanel = null;
+    boardingPanel?.destroy();
+    audio.clearPlayerRcs();
+    const setups = duelSetups(drafts, ships);
+    const seed = Math.floor(Math.random() * 0x7fffffff);
+    const encounter = createDuelBoardingEncounter(setups[0]!, setups[1]!, seed);
+    onCombatActiveChange(true);
+    boardingPanel = createBoardingTacticalPanel({
+      root,
+      encounter,
+      checkpointEnabled: false,
+      missionTitle: setups[0]!.name + ' gegen ' + setups[1]!.name,
+      missionBriefing: 'Spieler 1 führt den Entertrupp. Spieler 2 wird von der KI gesteuert.',
+      onFinish: () => {
+        boardingPanel?.destroy();
+        boardingPanel = null;
+        root.replaceChildren(shell);
+        onCombatActiveChange(false);
+      },
+    });
+  });
   fight.addEventListener('click', () => {
     // Invalidate any existing animation callback before creating another duel.
     duelGeneration += 1;
@@ -341,6 +371,7 @@ export function createDuelLobby(
       duelGeneration += 1;
       cancelAnimationFrame(frame);
       activePanel?.destroy();
+      boardingPanel?.destroy();
       onCombatActiveChange(false);
       settingsMenu.destroy();
       audio.destroy();
