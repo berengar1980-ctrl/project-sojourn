@@ -22,7 +22,7 @@ assert(pkg.scripts.predev.includes('ensure-boarding-dependency.cjs'));
 assert(pkg.scripts.prestart.includes('ensure-boarding-dependency.cjs'));
 
 const modelPath = 'boarding/sojourn_boarding_infantry_v49_poses.glb';
-assert(scene.includes("import.meta.env.BASE_URL + '" + modelPath + "'"));
+assert(scene.includes(`import.meta.env.BASE_URL + '${modelPath}'`));
 assert(!scene.includes('createObjectURL'), 'boarding must not require local file selection');
 const model = fs.readFileSync(path.join(root, 'public', modelPath));
 assert.equal(model.toString('ascii', 0, 4), 'glTF');
