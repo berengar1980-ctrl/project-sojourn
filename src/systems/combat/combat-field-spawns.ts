@@ -117,3 +117,15 @@ export function withClearCombatSpawns(
   );
   return { ...arena, attackerPosition: attacker, defenderPosition: defender };
 }
+
+export function fieldStart(
+  arena: StrategicCombatArenaOptions,
+  team: string,
+  index: number,
+  count: number
+): CombatPoint {
+  return clearCombatSpawn(arena, {
+    x: arena.width * (team === 'a' ? 0.27 : 0.73),
+    y: arena.height * ((index + 1) / (count + 1)),
+  });
+}

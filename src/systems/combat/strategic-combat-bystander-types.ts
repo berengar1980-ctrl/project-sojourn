@@ -1,3 +1,4 @@
+import type { StrategicCombatObstacle } from './strategic-combat-types';
 import type { WorldPoint } from '../../core/world-types';
 
 /** A live field pose remains owned by its field service. */
@@ -16,6 +17,7 @@ export interface FieldBystanderContact {
 
 /** Local civilian collider seen by native PvP, never an extra combat target. */
 export interface StrategicCombatBystander {
+  readonly onWeaponHit?: NonNullable<StrategicCombatObstacle['onWeaponHit']>;
   readonly id: string;
   readonly shipId: string;
   readonly shieldActive?: boolean;

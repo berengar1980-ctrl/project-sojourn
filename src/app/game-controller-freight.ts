@@ -1,5 +1,5 @@
 import type { SectorNpcState } from '../core/npc-types';
-import { freightOfferVisible } from '../core/career-access';
+import { careerTabUnlocked, freightOfferVisible } from '../core/career-access';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { resolveShipRuntimeSetup } from '../systems/ships';
 import {
@@ -64,16 +64,46 @@ function freightIdle(context: ControllerRuntimeContext): string | null {
     : null;
 }
 
+function offerAccess(context: ControllerRuntimeContext) {
+  return {
+    shipRole: context.state.activeShip.role,
+    careerLevel: context.state.missionTestLevel ?? 1,
+  };
+}
 export function actFreight(context: ControllerRuntimeContext, action: string, id: string): boolean {
   const service = freightFor(context.economy.trade);
   const location = freightIdle(context);
   if (!service || !location) return false;
-  if (action === 'freight-deliver')
-    return context.state.mode === 'port' && service.deliver(location);
+  if (action === 'freight-deliver' || action === 'freight-return') {
+    if (context.state.mode !== 'port') return false;
+    return action === 'freight-return'
+      ? service.returnFreight(location)
+      : service.deliver(location, context.economy.situations.currentDay);
+  }
+  const access = offerAccess(context);
+  if (action === 'freight-intel')
+    return (
+      context.state.mode === 'port' && careerTabUnlocked(access, 'intel') && service.buyIntel()
+    );
+  return handleOffer(context, service, location, action, id);
+}
+function handleOffer(
+  context: ControllerRuntimeContext,
+  service: FreightContractService,
+  location: string,
+  action: string,
+  id: string
+) {
+  const access = offerAccess(context);
+  const mandate = action === 'freight-house';
+  if (mandate && !careerTabUnlocked(access, 'house')) return false;
   const offer = service.offer(id);
   if (
     !offer ||
-    !freightOfferVisible({ shipRole: context.state.activeShip.role }, offer.kind !== 'contract')
+    !freightOfferVisible(
+      offerAccess(context),
+      offer.kind !== 'contract' || offer.deadline !== undefined
+    )
   )
     return false;
   if (action === 'freight-route') {
@@ -81,7 +111,12 @@ export function actFreight(context: ControllerRuntimeContext, action: string, id
     context.navigation.selectDestination(offer.sourceId);
     return true;
   }
-  if (action !== 'freight-accept' || offer.sourceId !== location) return false;
+  if (
+    (!mandate && action !== 'freight-accept') ||
+    offer.sourceId !== location ||
+    (mandate && offer.kind !== 'contract')
+  )
+    return false;
   if (offer.kind === 'trap') return triggerFreightAmbush(context, id, location);
   if (offer.kind === 'contract' && context.state.mode !== 'port') return false;
   if (offer.kind === 'distress' && !['port', 'star-map'].includes(context.state.mode)) return false;
@@ -90,7 +125,7 @@ export function actFreight(context: ControllerRuntimeContext, action: string, id
     ...context.crew.runtimeOptions(ship),
     installed: context.loadouts.get(ship),
   });
-  const accepted = service.accept(id, location, runtime.cargoCapacityTons);
+  const accepted = service.accept(id, location, runtime.cargoCapacityTons, mandate);
   if (accepted) context.navigation.selectDestination(offer.targetId);
   return accepted;
 }
@@ -120,9 +155,6 @@ export function observeFreight(context: ControllerRuntimeContext): void {
       : context.state.previousLocationId !== location
         ? service.trapAt(location)
         : null;
-  if (
-    offer?.kind === 'trap' &&
-    freightOfferVisible({ shipRole: context.state.activeShip.role }, true)
-  )
+  if (offer?.kind === 'trap' && freightOfferVisible(offerAccess(context), true))
     triggerFreightAmbush(context, offer.id, location);
 }

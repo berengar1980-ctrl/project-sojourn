@@ -55,6 +55,7 @@ export interface NpcShipMapView {
   readonly hardpoints: ShipHardpoints;
   readonly isSelected?: boolean;
   readonly isPursuitTarget?: boolean;
+  readonly isBountyTarget?: boolean;
   readonly isInspectionTarget?: boolean;
 }
 

@@ -1,3 +1,4 @@
+import { createRelicField } from './relic-hunt';
 import { getShipsByRole } from '../ships';
 import type {
   SalvageComponentCandidate,
@@ -72,6 +73,7 @@ export function sectorSalvageEventComponent(
 }
 
 export function generateSectorSalvageEventField(event: SectorSalvageEvent): SalvageField {
+  if (event.type === 'relics') return createRelicField(event);
   const random = randomFrom(event.fieldSeed);
   const width = 3200;
   const height = 1900;

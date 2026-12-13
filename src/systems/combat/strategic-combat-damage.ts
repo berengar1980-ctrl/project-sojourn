@@ -1,3 +1,6 @@
+import { nativeWeaponDamage } from './combat-native-damage';
+import type { ShipComponentDefinition } from '../../data/ships/ship-component-catalog';
+import type { StrategicCombatRuntime, MutableProjectile } from './strategic-combat-types';
 import { addHullScar } from './combat-hull-scars';
 import { absorbDamage } from '../../core/layered-damage';
 import { isSecurityDrone } from '../../core/security-drone';
@@ -267,4 +270,57 @@ export function weaponVisualContact(
   if (shieldHit) return shieldHit.point;
   const entry = projectileHullEntry(from, end, target) ?? 1;
   return { x: from.x + (end.x - from.x) * entry, y: from.y + (end.y - from.y) * entry };
+}
+
+export function neutralBeamHit(
+  obstacle: StrategicCombatObstacle,
+  weapon: ShipComponentDefinition,
+  source: MutableCombatant,
+  critical: boolean,
+  muzzle: CombatPoint,
+  runtime: StrategicCombatRuntime
+) {
+  obstacle.onWeaponHit?.((target) => {
+    const damage = nativeWeaponDamage(weapon);
+    applyDamage(
+      target,
+      damage.shieldDamage,
+      damage.hullDamage,
+      source,
+      critical,
+      muzzle,
+      'laser',
+      ++runtime.impactSerial
+    );
+  });
+}
+
+export function neutralProjectileHit(
+  obstacle: StrategicCombatObstacle,
+  projectile: MutableProjectile,
+  source: MutableCombatant,
+  runtime: StrategicCombatRuntime
+) {
+  if (!obstacle.onWeaponHit) return;
+  // A miss against the intended opponent stores zero damage. A different
+  // ship physically intercepting that flight still receives the fitted round.
+  const weapon =
+    projectile.weaponIndex === undefined ? undefined : source.setup.weapons[projectile.weaponIndex];
+  const damage =
+    projectile.missed && weapon?.weapon?.family === projectile.family
+      ? nativeWeaponDamage(weapon)
+      : projectile;
+  if (damage.shieldDamage <= 0 && damage.hullDamage <= 0) return;
+  obstacle.onWeaponHit((neutral) =>
+    applyDamage(
+      neutral,
+      damage.shieldDamage,
+      damage.hullDamage,
+      source,
+      projectile.critical,
+      projectile.position,
+      projectile.kind === 'missile' ? 'missile' : 'laser',
+      ++runtime.impactSerial
+    )
+  );
 }

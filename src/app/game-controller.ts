@@ -426,7 +426,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     inStarMap: () => state.mode === 'star-map',
     ...fieldEngagementHooks(() => combatContext),
     isPlayerInCampaignSystem: () => foreignWorld(),
-    ...operationsCombatHooks(economy, (npc) =>
+    ...operationsCombatHooks(economy, state, (npc) =>
       Boolean(combatContext && patrolCombatTarget(combatContext, npc.id))
     ),
     ...controllerCombatWreckHooks(() => combatContext),

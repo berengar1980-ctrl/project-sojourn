@@ -25,7 +25,7 @@ function active(c: ControllerRuntimeContext): boolean {
   );
 }
 
-export function assignPatrolInspection(c: ControllerRuntimeContext): boolean {
+export function assignPatrolInspection(c: ControllerRuntimeContext, customs = false): boolean {
   if (!active(c) || c.state.mode !== 'port' || c.economy.patrol.inspectionTarget()) return false;
   const origin = c.navigation.getSnapshot().currentPosition;
   const candidate = c.economy.sectorNpcs.npcs
@@ -34,8 +34,19 @@ export function assignPatrolInspection(c: ControllerRuntimeContext): boolean {
       const point = c.economy.sectorNpcs.livePosition(npc);
       return { npc, distance: Math.hypot(point.x - origin.x, point.y - origin.y) };
     })
-    .sort((a, b) => a.distance - b.distance)[0];
+    .filter(({ npc }) => !customs || (npc.smugglingSuspicion ?? 0) > 0)
+    .sort(
+      (a, b) =>
+        (customs ? (b.npc.smugglingSuspicion ?? 0) - (a.npc.smugglingSuspicion ?? 0) : 0) ||
+        a.distance - b.distance
+    )[0];
   if (!candidate || !c.economy.patrol.acceptInspection(candidate.npc.id)) return false;
+  if (customs)
+    c.systemLog.write(
+      'ZOLL > VERDACHTSWERT ' +
+        Math.ceil(candidate.npc.smugglingSuspicion ?? 0) +
+        '/100 · Fracht prüfen'
+    );
   c.systemLog.write('SICHERHEITSZENTRALE > KONTROLLAUFTRAG · ' + candidate.npc.name);
   return true;
 }

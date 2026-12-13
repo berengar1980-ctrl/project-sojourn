@@ -90,7 +90,9 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       : null;
     this.ship = createInitialSalvageShip(options.field);
   }
-  // Hot-path reads avoid rebuilding recovery chances for every wreck.
+  receiveCrossfire({ shieldHp, hullHp, hullScars }: HullCondition): void {
+    this.collisionShields?.syncCombatCondition(shieldHp, hullHp, hullScars);
+  }
   getShipState(): LocalShipState {
     return this.ship;
   }
@@ -127,7 +129,6 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       cargoCapacityTons: this.options.setup.cargoCapacityTons,
     });
   }
-
   selectWreck(wreckId: string | null): SalvageLocalSpaceSnapshot {
     if (wreckId !== null && !findSalvageWreck(this.options.field, wreckId))
       return this.getSnapshot();
@@ -136,7 +137,6 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     this.selectedWreckId = wreckId;
     return this.getSnapshot();
   }
-
   recordShipShieldContact(normal: WorldPoint, overlap: number): void {
     this.shipContactCooldown = resolveSalvageShieldContact(
       this.collisionShields,
@@ -147,12 +147,10 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.options.shipLengthMeters ?? 80
     );
   }
-
   startLongRangeScan(): SalvageLocalSpaceSnapshot {
     if (this.options.scanAvailable !== false) this.longRangeScanElapsed ??= 0;
     return this.getSnapshot();
   }
-
   startNavigation(target: WorldPoint): SalvageLocalSpaceSnapshot {
     const clamped = clampPoint(target, this.options.field.width, this.options.field.height);
     this.workTargetId = null;
@@ -162,14 +160,12 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     this.beginRoute(clamped, 'navigating');
     return this.getSnapshot();
   }
-
   startInspect(wreckId: string): SalvageLocalSpaceSnapshot {
     const wreck = findSalvageWreck(this.options.field, wreckId);
     if (!wreck) return this.getSnapshot();
     this.beginWorkAt(wreck, 'inspect', null, salvageWorkInRange(this.ship.position, wreck));
     return this.getSnapshot();
   }
-
   startDistressDiagnosis(wreckId: string): SalvageLocalSpaceSnapshot {
     const wreck = findSalvageWreck(this.options.field, wreckId);
     if (
@@ -255,8 +251,9 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       maneuvering,
       condition,
       options,
-      (shieldHp, hullHp) =>
-        this.collisionShields?.syncCombatCondition(shieldHp, hullHp, condition?.hullScars)
+      () => {
+        if (condition) this.receiveCrossfire(condition);
+      }
     );
     this.combatOwnsShip = result.combatOwnsShip;
     if (result.resetWork) this.finishIdle();

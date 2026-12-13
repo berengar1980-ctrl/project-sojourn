@@ -1,3 +1,4 @@
+import type { ShipDefinition } from '../../core/ship-types';
 import {
   campaignCombatPresets,
   campaignPresetDraft,
@@ -50,9 +51,9 @@ export const DEFAULT_FLEET_SCENARIO: readonly FleetScenarioCounts[] = [
   { group: 'drone', initial: 0, joining: 2, afterSeconds: 35 },
 ];
 
-function pick<T>(items: readonly T[]): T {
+function pick<T>(items: readonly T[], random: () => number = Math.random): T {
   if (items.length === 0) throw new Error('FleetCombat test catalog is empty');
-  return items[Math.floor(Math.random() * items.length)]!;
+  return items[Math.floor(random() * items.length)]!;
 }
 
 function randomDraft(
@@ -61,27 +62,28 @@ function randomDraft(
 ): { name: string; draft: FleetScenarioDraft } {
   if (group !== 'player') return campaignDraft(group, workRole);
   const ship = pick(getPlayerShipDefinitions());
+  return { name: ship.name, draft: randomFleetDraft(ship, Math.random) };
+}
+
+export function randomFleetDraft(ship: ShipDefinition, random: () => number): DuelDraft {
   const weapons = (SHIP_COMPONENT_CATALOG.weapon ?? []).filter((item) => item.tier === 1);
   const weaponIds = (ship.sprite.hardpoints.weaponMounts ?? []).map((mount) => {
     const compatible = weapons.filter(
       (item) => item.weapon && fitsWeaponHardpoint(ship, mount.slotIndex, item.weapon)
     );
-    return compatible.length ? pick(compatible).id : '';
+    return compatible.length ? pick(compatible, random).id : '';
   });
   return {
-    name: ship.name,
-    draft: {
-      shipId: ship.id,
-      weapons: weaponIds,
-      mines: defaultPvpMines(),
-      crewId: pick(crewDefinitions).id,
-      reactorId: 'reactor4',
-      engineId: 'engine1',
-      shieldId: 'shield1',
-      hullId: 'hull1',
-      sensorId: 'sensor1',
-      tractorId: 'tractor1',
-    },
+    shipId: ship.id,
+    weapons: weaponIds,
+    mines: defaultPvpMines(),
+    crewId: pick(crewDefinitions, random).id,
+    reactorId: 'reactor4',
+    engineId: 'engine1',
+    shieldId: 'shield1',
+    hullId: 'hull1',
+    sensorId: 'sensor1',
+    tractorId: 'tractor1',
   };
 }
 

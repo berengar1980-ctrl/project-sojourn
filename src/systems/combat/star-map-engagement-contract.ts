@@ -19,6 +19,8 @@ import type {
 
 export interface StarMapEngagementService {
   playerRaidTarget?(): RaidTarget;
+  patrolDistress(): { attackerId: string; targetId: string }[];
+  interceptRaid(id: string, targetId: string): boolean;
   attackNpc(npcId: string): boolean;
   engageNpcNow(npcId: string): boolean;
   engagePirateAmbush?(npcIds: readonly string[], locationId: string): boolean;
@@ -69,6 +71,7 @@ export interface StarMapEngagementOptions {
   /** Restricts attacks on the player only; NPC battles remain independent. */
   readonly mayInterceptPlayer?: (npc: SectorNpcState) => boolean;
   readonly protectsNpc?: (attacker: SectorNpcState, defender: SectorNpcState) => boolean;
+  readonly patrolOnDuty?: () => boolean;
   readonly onPlayerAttack?: (npc: SectorNpcState) => void;
   readonly onPlayerVictory?: (id: string) => void;
   /** Optional diagnostics; not involved in combat decisions. */

@@ -16,6 +16,7 @@ import type { SalvageComponentCollector, SalvageResourceCollector } from './salv
 
 export interface SalvageLocalSpaceService {
   getSnapshot(): SalvageLocalSpaceSnapshot;
+  receiveCrossfire(condition: HullCondition): void;
   getShipState(): SalvageLocalSpaceSnapshot['ship'];
   getShipSystems(): Pick<SalvageLocalSpaceSnapshot, 'shield' | 'hull'>;
   selectWreck(wreckId: string | null): SalvageLocalSpaceSnapshot;

@@ -115,11 +115,15 @@ export interface SalvageSceneOptions {
   readonly onLeaveField?: (field: SalvageField) => void;
   readonly sectorEvent?: SectorSalvageEvent | null;
   readonly onDiagnoseDistress?: (eventId: string) => void;
+  readonly onPodExit?: (id: string, rescued: boolean) => void;
   readonly onBoardWreck?: (wreckId: string) => void;
   readonly onRepairDistress?: (eventId: string) => void;
   readonly onTowDistress?: (eventId: string) => void;
   readonly onEvacuateDistress?: (eventId: string) => void;
-  readonly onSectorEventResolved?: (eventId: string) => void;
+  readonly onSectorEventResolved?: (
+    eventId: string,
+    outcome: 'recovered' | 'destroyed' | 'cleared'
+  ) => void;
   readonly isCombatActive?: () => boolean;
   readonly onCombatTactic?: (tactic: 'fight' | 'kite' | 'flee' | 'minefield') => void;
   readonly onCombatGrapple?: () => void;

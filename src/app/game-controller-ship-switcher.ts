@@ -9,10 +9,14 @@ export function createControllerShipSwitcher(
   root: HTMLElement,
   activeShip: ShipDefinition,
   navigation: NavigationService,
-  onSwitch: (ship: ShipDefinition) => void
+  onSwitch: (ship: ShipDefinition) => void,
+  testLevel = 1,
+  onLevel?: (level: number) => void
 ): ShipTestSwitcher {
   return createShipTestSwitcher({
     root,
+    testLevel,
+    ...(onLevel && { onLevel }),
     ships: getPlayerShipDefinitions(),
     activeShipId: activeShip.id,
     disabled: navigation.getSnapshot().isTravelling,

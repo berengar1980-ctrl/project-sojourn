@@ -28,8 +28,14 @@ assert(
 );
 assert(
   controller.includes('sectorSensorContactInfo') &&
-    controller.includes('if (!contact.visible && npc.id !== inspectionTarget) return []'),
-  'ordinary NPC visibility is sensor gated; only the assigned control contact is tracked'
+    controller.includes(
+      'const assigned = npc.id === inspectionTarget || npc.id === bountyTarget;'
+    ) &&
+    controller.includes(
+      "const bountyTarget = ship.role === 'patrol' ? economy.patrol.bountyTarget() : null;"
+    ) &&
+    controller.includes('if (!contact.visible && !assigned) return []'),
+  'ordinary NPC visibility is sensor gated; only assigned inspection and bounty contacts are tracked'
 );
 assert(
   renderer.includes('NpcShipMapRenderer') &&

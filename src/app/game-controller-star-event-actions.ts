@@ -23,11 +23,21 @@ export function controllerStarEventActions(context: ControllerRuntimeContext) {
         ? null
         : (economy.salvageEvents.playerVisible.find(
             (event) =>
-              event.id === id && salvageOfferVisible({ shipRole: state.activeShip.role }, event)
+              event.id === id &&
+              salvageOfferVisible(
+                { shipRole: state.activeShip.role, careerLevel: state.missionTestLevel ?? 1 },
+                event
+              )
           ) ?? null),
     onAcceptEvent: (id: string) => {
       const event = economy.salvageEvents.event(id);
-      if (event && salvageOfferVisible({ shipRole: state.activeShip.role }, event))
+      if (
+        event &&
+        salvageOfferVisible(
+          { shipRole: state.activeShip.role, careerLevel: state.missionTestLevel ?? 1 },
+          event
+        )
+      )
         economy.salvageEvents.acceptForPlayer(id);
     },
   };

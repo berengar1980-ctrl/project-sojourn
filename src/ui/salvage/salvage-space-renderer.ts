@@ -1,3 +1,4 @@
+import { drawMissionBeacons } from './salvage-sector-event';
 import {
   applyDetailBodyLighting,
   beginDetailLighting,
@@ -229,9 +230,13 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     const hitAreas: WreckHitArea[] = [];
     for (const wreck of this.model.wrecks) {
       if (this.model.distressTow && wreck.id.startsWith('event-wreck-')) continue;
+      if (wreck.id.startsWith('pod-') && this.model.rescue) {
+        continue;
+      }
       const hit = this.drawWreck(wreck, width, height);
       if (hit) hitAreas.push(hit);
     }
+    drawMissionBeacons(this.context, this.camera, this.model, width, height);
     this.hitAreas = hitAreas;
   }
   protected draw(): void {

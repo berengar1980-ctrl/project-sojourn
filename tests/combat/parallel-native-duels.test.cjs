@@ -111,6 +111,9 @@ for (const [countA, countB] of [
   [1, 5],
   [5, 1],
   [5, 5],
+  [6, 6],
+  [6, 1],
+  [1, 6],
 ]) {
   const ships = [
     ...Array.from({ length: countA }, (_, i) => entry('a-' + (i + 1), 'a')),
@@ -163,15 +166,15 @@ for (const [countA, countB] of [
     'all native ships must advance in the same frame'
   );
 }
-assert.throws(() => createParallelNativeDuels([], arena), /1 to 5 ships/);
+assert.throws(() => createParallelNativeDuels([], arena), /1 to 6 ships/);
 assert.throws(
   () =>
     createParallelNativeDuels(
-      Array.from({ length: 6 }, (_, i) => entry('a-' + i, 'a')).concat(entry('b', 'b')),
+      Array.from({ length: 7 }, (_, i) => entry('a-' + i, 'a')).concat(entry('b', 'b')),
       arena
     ),
-  /1 to 5 ships/
+  /1 to 6 ships/
 );
 console.log(
-  'PASS: native 1-5 rosters, shared live targets, single-tick asteroids and bystander contacts'
+  'PASS: native 1-6 rosters, shared live targets, single-tick asteroids and bystander contacts'
 );

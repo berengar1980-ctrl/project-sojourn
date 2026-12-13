@@ -2508,3 +2508,14 @@ Historical replay hashes and all test criteria are unchanged. Tactical
 integration and safe alternate-path search are explicitly open again.
 The multifield reload and all remaining tests must be confirmed by CI;
 no local build environment, no acceptance or merge.
+
+### 13.12.2026 · Rettungskapsel im Flottengefecht
+
+Der Rang-5-Einsatz nutzt createParallelNativeDuels mit sechs Paaren.
+Die Flotte bewegt die Feldkörper einmal. syncSalvageCombatField überträgt
+deren Zustand und der Bergungsdienst behält den Spielerflug. Der neutrale
+Kontakt nimmt über firstObstacleHit und applyDamage Schaden. Die Traktorprüfung
+nutzt hasClearTractorPath. Das Einsammeln entfernt die Kapsel aus der gemeinsamen
+Körperliste. Keine Änderung der F01–F08-Abnahme. Der Test
+tests/combat/pod-recovery-fleet.test.cjs prüft u. a. vier Kartenvarianten,
+neutralen Beschuss und die Rückkehr zum Ausgang. Die grafische Abnahme steht aus.

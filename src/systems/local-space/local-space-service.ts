@@ -332,7 +332,10 @@ class LocalSpaceRuntime implements LocalSpaceService {
         this.miningHoldOffset,
         this.shield.radiusX
       );
-      if (complete) this.finishMining();
+      if (complete) {
+        this.options.onShortScan?.(asteroid);
+        this.finishMining();
+      }
     } else if (asteroid && this.miningPhase === 'extracting') {
       this.updateMining(clamped, asteroid);
     }

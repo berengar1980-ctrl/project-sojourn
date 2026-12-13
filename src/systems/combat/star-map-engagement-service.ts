@@ -1,6 +1,9 @@
 import { combatProfileThreat, raidOpportunity, raidTargetScore } from '../npcs/npc-raid-risk';
 import { startFreightAmbush } from './freight-ambush';
 import {
+  approachRaid,
+  interceptRaid,
+  patrolDistress,
   npcChaseReady,
   recoverOrphanedNpcChases,
   updateNpcChases,
@@ -99,6 +102,20 @@ function startNpcAttack(
     targetId: defender.id,
     initialDistance: distance(attackerPosition, defenderPosition),
   });
+  if (
+    attacker.pirate &&
+    runtime.options.patrolOnDuty?.() &&
+    patrolDistress(runtime).some((r) => r.attackerId === attacker.id)
+  ) {
+    runtime.options.log(
+      'NOTRUF > ' +
+        defender.name +
+        ' wird von ' +
+        attacker.name +
+        ' verfolgt · Aufträge → Patrouille → Eingreifen'
+    );
+    return;
+  }
   runtime.options.log(
     'NPC COMBAT > ' + attacker.name.toUpperCase() + ' VERFOLGT ' + defender.name.toUpperCase()
   );
@@ -343,6 +360,8 @@ function tickEngagements(runtime: EngagementRuntime, deltaSeconds: number): void
   }
   updatePiratePlayerChase(runtime, deltaSeconds, beginPlayerCombat);
   updatePlayerChase(runtime, beginPlayerCombat);
+  const intercepted = approachRaid(runtime);
+  if (intercepted) engageNpc(runtime, intercepted.id);
   updateNpcChases(runtime, beginBackgroundCombat, deltaSeconds);
   resolveBackgroundCombats(runtime, deltaSeconds);
   if (runtime.playerFleet) {
@@ -406,6 +425,8 @@ export function createStarMapEngagementService(
       beginBackgroundCombat(runtime, attacker, defender, arena);
       return true;
     },
+    patrolDistress: () => patrolDistress(runtime),
+    interceptRaid: (id, targetId) => interceptRaid(runtime, id, targetId),
     attackNpc: (npcId) => attackNpc(runtime, npcId),
     syncPlayerPursuitTarget: () => syncPlayerPursuitTarget(runtime),
     tick: (deltaSeconds) => tickEngagements(runtime, deltaSeconds),

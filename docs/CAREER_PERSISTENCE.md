@@ -3012,3 +3012,73 @@ Die weiteren Licht-Raster sind flüchtige Grafikdaten. Die Sperre für
 mehrfach angeforderte Übergänge hält lediglich eine ausstehende
 UI-Aktion fest; sie wird nach dem Wechsel auch bei Fehlern aufgehoben.
 Keine zusätzliche persistente Eigenschaft oder Änderung der Save-Adapter.
+
+### Beschaffungsaufträge und Auftragsrang im Schiffswechsel
+
+FreightContractService verwaltet im bestehenden FreightCheckpoint v1 optional
+`supply` für einen Rohstoff- oder Bergungsauftrag. Alte Stände ohne diesen
+Eintrag bleiben gültig. Nur eingegangene Feldmengen zählen, die Fracht bleibt
+beim Spieler. Der Auftrag speichert Ziel, Rolle, Menge, Fortschritt, feste
+Vergütung und Frist. Die bestehende Sperrliste verhindert erneute Annahme
+innerhalb derselben Angebotsperiode. Kopfgelder nutzen PatrolAssignment.
+Der Testrang ist flüchtig und hat keinen Einfluss auf gespeicherte Dienstgrade.
+
+Eilfracht verwendet die optionale absolute Frist `deadline` im vorhandenen
+Frachtangebot. Verspätete Übergabe (`late`) zahlt einmalig die halbe Prämie.
+Rückgabe (`returned`) bucht die Ware am Ursprung ohne Prämie zurück.
+
+Ein NPC-Berger behält die Kennung des virtuellen Ausgangsortes bis zur
+Rückkehr. So kann der Spielstand auch nach Erledigung des Signals während
+des Rückflugs mit den bestehenden Ortsprüfungen geladen werden.
+
+Die Wirtschaftsprüfung akzeptiert denselben bestätigten Ereignisort wie
+die NPC-Routenprüfung. Ausrüstung und Betriebsdaten lediglich getesteter
+Fremdrümpfe werden beim Speichern der eigenen Schiffe ausgelassen.
+
+Dies gilt auch für Stationszuweisungen. Ein aktiver, nicht erworbener
+Testrumpf darf keinen nicht ladbaren Spielstand über den regulären schreiben.
+
+## Pod recovery at salvage rank 5
+
+The existing sector salvage event checkpoint accepts the pod-recovery type.
+A pending offer retains its location and field seed. After a successful exit,
+the existing transfer stage retains the destination and pending credits until
+delivery. The event is resolved and its credit balance cleared exactly once.
+The two generated fleets, the active tractor timer and the oxygen clock live
+only in the local scene. Career saves require a stationary orbit or port.
+Temporary combatants never enter the sector population or ship ownership.
+Coverage lives in tests/combat/pod-recovery-fleet.test.cjs.
+
+### Relic hunt (salvage rank 6)
+
+The sector event checkpoint accepts `relics`. Its field seed determines the
+three recorder containers, the archive section and the modified component.
+The wreck registry restores inspected contacts and component status by wreck
+ID. The clue count is derived from distinct inspected recorders. No separate
+quest counter or reward inventory is serialized. The recovered module uses
+the existing loose component inventory and its cargo reservation. Saves
+remain restricted to stationary orbit or port. Regression coverage lives in
+`tests/salvage/relic-hunt.test.cjs`.
+
+### Patrol dispatch and civilian escorts
+
+The four test careers now end at level six. Test levels remain session-only.
+The patrol checkpoint accepts an escort assignment targeting an existing
+civilian freighter. It stores elapsed protection time in clearSeconds using
+the same deadline, status and settlement fields as a bounty. Existing route
+and bounty saves remain valid. Customs uses the existing inspection state.
+Pirate pursuit and distress interception reference live sector chases only.
+No sector ship is cloned or transferred. Regression tests cover resuming
+an escort, losing the target and settling once in tests/operations/patrol-dispatch.test.cjs.
+
+### Field work, house mandates and market intelligence
+
+The freight checkpoint stores the optional mandate flag on active contracts
+and a paid intelligence flag for the current three-day board. The report
+is calculated from current market data. Freight shortage orders use the
+existing supply slot and settle against real cargo. Mining field orders
+store the assigned field and per-asteroid contributions in that same slot.
+Their reports award credits without removing ore. Field references are
+validated separately from physical goods. Existing saves without these
+optional fields keep their former behavior. Regression coverage is in
+tests/operations/freight-contracts.test.cjs.

@@ -22,6 +22,7 @@ export interface BackgroundCombat {
 
 export interface EngagementRuntime {
   readonly options: StarMapEngagementOptions;
+  intervention?: ChaseRecord | null;
   playerChase: ChaseRecord | null;
   playerCombat: StrategicCombatService | null;
   playerFleet: CareerFleetEncounter | null;

@@ -141,12 +141,14 @@ function freightReports(
   const freight = freightFor(economy.trade)?.snapshot();
   if (!freight) return [];
   const offers: StarMapWorldEvent[] = freight.offers
-    .filter((offer) => freightOfferVisible(access, offer.signal))
+    .filter((offer) => freightOfferVisible(access, offer.signal || offer.deadline !== undefined))
     .map((offer) => ({
       id: offer.id,
       kind: offer.signal ? 'distress' : 'trade',
       freight: offer.signal ? 'distress' : 'contract',
-      title: freightReportTitle(world, offer.signal, offer.sourceId),
+      title: offer.deadline
+        ? 'Eilfracht · ' + locationName(world, offer.sourceId)
+        : freightReportTitle(world, offer.signal, offer.sourceId),
       detail: offer.signal
         ? 'Unbekannter Kontakt · unter AUFTRÄGE untersuchen'
         : 'Fracht zur Übernahme bereit · unter AUFTRÄGE annehmen',

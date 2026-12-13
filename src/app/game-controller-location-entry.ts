@@ -29,13 +29,18 @@ export function handleControllerLocationEntry(
     return;
   }
   const event = economy.salvageEvents.event(currentLocationId);
+  const visible =
+    event !== null &&
+    salvageOfferVisible(
+      { shipRole: state.activeShip.role, careerLevel: state.missionTestLevel ?? 1 },
+      event
+    );
   const enteredSalvage =
     state.mode === 'star-map' &&
     state.previousLocationId !== currentLocationId &&
-    (enteredSalvageLocation(state.mode, state.previousLocationId, currentLocationId) ||
-      (event !== null && salvageOfferVisible({ shipRole: state.activeShip.role }, event)));
+    (enteredSalvageLocation(state.mode, state.previousLocationId, currentLocationId) || visible);
   if (enteredSalvage) {
-    if (event && salvageOfferVisible({ shipRole: state.activeShip.role }, event)) {
+    if (visible) {
       economy.salvageEvents.acceptForPlayer(currentLocationId!);
     }
     runSceneZoomTransition(context.root, mountSalvage);

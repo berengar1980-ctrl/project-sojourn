@@ -1,3 +1,5 @@
+import { supplyDetails } from './supply-details';
+import { ESCORT_RANGE, ESCORT_SECONDS } from '../../core/career-access';
 import { freightMarkup } from './freight-contract-markup';
 import { careerMarkup, careerTabMarkup, careerTabUnlocked } from './career-register';
 import { mountOperationsLaunchers } from './operations-launchers';
@@ -10,6 +12,7 @@ import type { AsteroidClaimRegistry } from '../../systems/operations/asteroid-cl
 import './operations.css';
 
 export interface OperationsModel {
+  supply?: ReturnType<FreightContractService['supplyBoard']> | undefined;
   credits: number;
   freight?: ReturnType<FreightContractService['snapshot']>;
   shipRole: ShipRole;
@@ -25,11 +28,25 @@ export interface OperationsModel {
   pirates: { id: string; name: string }[];
   blockades: ReturnType<BlockadeService['snapshot']>;
   patrol: ReturnType<PatrolCareerService['snapshot']>;
+  escorts?: ReturnType<PatrolCareerService['offers']>;
+  raids?: { attackerId: string; targetId: string }[];
+  huntTargets?: string[];
   offers: ReturnType<PatrolCareerService['offers']>;
   claims: ReturnType<AsteroidClaimRegistry['snapshot']>['claims'];
   names: Record<string, string>;
 }
 export type OperationsAction =
+  | 'supply-accept'
+  | 'supply-deliver'
+  | 'supply-cancel'
+  | 'escort-accept'
+  | 'escort-follow'
+  | 'escort-cancel'
+  | 'pirate-hunt'
+  | 'intervention'
+  | 'customs'
+  | 'bounty-cancel'
+  | 'bounty-pursue'
   | 'order'
   | 'cancel'
   | 'enlist'
@@ -41,8 +58,11 @@ export type OperationsAction =
   | 'inspection-cancel'
   | 'navigate'
   | 'claim-route'
+  | 'freight-house'
+  | 'freight-intel'
   | 'freight-route'
   | 'freight-accept'
+  | 'freight-return'
   | 'freight-deliver';
 interface Options {
   root: HTMLElement;
@@ -86,6 +106,98 @@ function blockadeMarkup(m: OperationsModel): string {
     <p data-blockade-reason class="operations-hint"></p><ul>${rows || '<li>Keine Blockadeaufträge.</li>'}</ul>
     <p>Handelshäuser · Alarm Veylan ${m.blockades.houseAlarm.veylan ?? 0}/100 · Mercator ${m.blockades.houseAlarm.mercator ?? 0}/100</p>`;
 }
+function supplyMarkup(m: OperationsModel) {
+  return supplyDetails(m, escape, button, money);
+}
+function bountyMarkup(m: OperationsModel): string {
+  const job = m.patrol.assignments.find((a) => a.kind === 'bounty' && a.status === 'active');
+  if (job)
+    return (
+      button('bounty-pursue', 'Verfolgung aufnehmen', job.targetId, !m.starMap || !m.patrolShip) +
+      button('bounty-cancel', 'Kopfgeldauftrag abbrechen', job.id, !m.patrolShip)
+    );
+  if (
+    !careerTabUnlocked(m, 'bounty') ||
+    m.patrol.assignments.some((a) => a.status === 'completed' || a.status === 'active')
+  )
+    return '';
+  return `<h4>Kopfgeldaufträge</h4><p>Mit Mandat im Hafen annehmen. Ziel auf der Sternkarte verfolgen, besiegen und im zivilen Hafen abrechnen. Frist 14 Tage.</p><ul>${m.offers.map((o) => `<li>${escape(o.name)} · ${money(o.reward)} ${button('accept', 'Kopfgeld annehmen', o.targetId, !m.port || !m.patrol.mandate)}</li>`).join('') || '<li>Keine Ziele verfügbar.</li>'}</ul>`;
+}
+function escortMarkup(m: OperationsModel) {
+  const job = m.patrol.assignments.find((a) => a.kind === 'escort' && a.status === 'active');
+  const info =
+    '<h4>Geleitschutz</h4><p>Frachter auf der Sternkarte insgesamt ' +
+    ESCORT_SECONDS +
+    ' s im Umkreis von ' +
+    ESCORT_RANGE +
+    ' m begleiten. Im Hafen und bei Angriffen pausiert die Zeit. Danach im zivilen Hafen abrechnen.</p>';
+  if (job)
+    return (
+      info +
+      '<p>' +
+      escape(m.names[job.targetId] ?? job.targetId) +
+      ' · ' +
+      Math.floor(job.clearSeconds) +
+      ' / ' +
+      ESCORT_SECONDS +
+      ' s</p>' +
+      button('escort-follow', 'Frachter begleiten', job.targetId, !m.starMap) +
+      button('escort-cancel', 'Geleit abbrechen', job.id)
+    );
+  if (
+    !careerTabUnlocked(m, 'escort') ||
+    m.patrol.assignments.some((a) => a.status === 'completed' || a.status === 'active')
+  )
+    return '';
+  return (
+    info +
+    '<ul>' +
+    ((m.escorts ?? [])
+      .map(
+        (o) =>
+          '<li>' +
+          escape(o.name) +
+          ' · ' +
+          money(o.reward) +
+          button('escort-accept', 'Im Hafen annehmen', o.targetId, !m.port || !m.patrol.mandate) +
+          '</li>'
+      )
+      .join('') || '<li>Kein Frachter unterwegs.</li>') +
+    '</ul>'
+  );
+}
+function dispatchMarkup(m: OperationsModel) {
+  const disabled = !m.starMap || !m.patrol.mandate;
+  const name = (id: string) => escape(m.names[id] ?? id);
+  let html = '';
+  if (careerTabUnlocked(m, 'customs') && !m.patrol.inspectionTargetId)
+    html +=
+      '<h4>Zollpatrouille</h4><p>Die Zentrale priorisiert auffällige Schiffe. Ein Verdacht ist kein Schmuggelnachweis.</p>' +
+      button('customs', 'Verdachtskontrolle anfordern', '', !m.port || !m.patrol.mandate);
+  if (careerTabUnlocked(m, 'intervention'))
+    html +=
+      '<h4>Notrufe</h4><p>Auf der Sternkarte eingreifen, bevor der Pirat sein Ziel erreicht.</p><ul>' +
+      ((m.raids ?? [])
+        .map(
+          (r) =>
+            '<li>' +
+            name(r.targetId) +
+            ' wird verfolgt von ' +
+            name(r.attackerId) +
+            button('intervention', 'Eingreifen', r.attackerId + '|' + r.targetId, disabled) +
+            '</li>'
+        )
+        .join('') || '<li>Keine laufenden Notrufe.</li>') +
+      '</ul>';
+  if (careerTabUnlocked(m, 'pirate-hunt'))
+    html +=
+      '<h4>Freie Piratenjagd</h4><p>Auf der Sternkarte direkt verfolgen. Für die freie Jagd gibt es kein zusätzliches Kopfgeld.</p><ul>' +
+      ((m.huntTargets ?? [])
+        .map((id) => '<li>' + name(id) + button('pirate-hunt', 'Abfangen', id, disabled) + '</li>')
+        .join('') || '<li>Keine freien Ziele.</li>') +
+      '</ul>';
+  return html;
+}
 function patrolMarkup(m: OperationsModel): string {
   const p = m.patrol;
   return `<h3>Patrouillendienst</h3><p>Für ein Sicherheitsmandat brauchst du ein Patrouillenschiff in einem zivilen Hafen.</p><p>${p.mandate ? 'Im Dienst' : 'Kein Mandat'} · ${p.rank} · Ruf ${p.reputation} · ${p.completed} Einsätze abgeschlossen</p>
@@ -97,9 +209,12 @@ function patrolMarkup(m: OperationsModel): string {
       .slice(-6)
       .map(
         (a) =>
-          `<p>${a.kind === 'route' ? 'Handelsweg sichern' : 'Piraten verfolgen'}: ${escape(m.names[a.targetId] ?? a.targetId)} · ${escape(a.status)} · ${money(a.reward)} · Frist Tag ${a.deadline}</p>${a.status === 'active' && a.kind === 'route' ? button('navigate', 'Ziel auswählen', a.targetId) : ''}`
+          `<p>${a.kind === 'route' ? 'Handelsweg sichern' : a.kind === 'escort' ? 'Geleit' : 'Piraten verfolgen'}: ${escape(m.names[a.targetId] ?? a.targetId)} · ${escape(a.status)} · ${money(a.reward)} · Frist Tag ${a.deadline}</p>${a.status === 'active' && a.kind === 'route' ? button('navigate', 'Ziel auswählen', a.targetId) : ''}`
       )
       .join('')}
+    ${escortMarkup(m)}
+    ${dispatchMarkup(m)}
+    ${bountyMarkup(m)}
     ${button('reward', 'Abgeschlossenen Einsatz abrechnen', '', !m.port || !p.assignments.some((a) => a.status === 'completed'))}
     `;
 }
@@ -111,6 +226,7 @@ function activeOrdersMarkup(m: OperationsModel): string {
       (order) =>
         `<li>Blockade · ${escape(m.names[order.locationId] ?? order.locationId)} · ${escape(phaseNames[order.phase])}${button('cancel', 'Abbrechen · keine Erstattung', order.id)}</li>`
     );
+  if (m.supply?.active) blockades.push('<li>' + supplyMarkup(m) + '</li>');
   const patrols = m.patrol.assignments
     .filter((assignment) => ['active', 'completed'].includes(assignment.status))
     .map(
@@ -128,7 +244,7 @@ function activeOrdersMarkup(m: OperationsModel): string {
   if (freight) {
     const destination = escape(m.names[freight.targetId] ?? freight.targetId);
     cargo.push(
-      `<li>Frachtauftrag · ${freight.tons} t · Ziel: ${destination}${button('navigate', 'Kurs zum Ziel setzen', freight.targetId)}${button('freight-deliver', 'Fracht abliefern', '', !m.port || m.locationId !== freight.targetId || m.shipRole !== 'freighter')}</li>`
+      `<li>Frachtauftrag · ${freight.tons} t · Ziel: ${destination}${freight.deadline ? ' · Eilfracht bis Tag ' + freight.deadline : ''}${button('navigate', 'Kurs zum Ziel setzen', freight.targetId)}${button('freight-deliver', 'Fracht abliefern', '', !m.port || m.locationId !== freight.targetId || m.shipRole !== 'freighter')}</li>`
     );
   }
   return `<h3>Laufende Verpflichtungen</h3><p>Auch nach einem Schiffswechsel sichtbar.</p>
@@ -200,10 +316,13 @@ function operationsTabs(m: OperationsModel): [string, string][] {
   if (m.shipRole === 'freighter') {
     tabs.push(
       ['freight', 'Frachtaufträge (' + (m.freight?.offers.length ?? 0) + ')'],
+      ['supply', 'Engpasslieferungen'],
       ['blockades', 'Blockaden']
     );
   }
   if (m.shipRole === 'patrol') tabs.push(['patrol', 'Patrouille']);
+  if (m.shipRole === 'mining' || m.shipRole === 'salvage')
+    tabs.push(['supply', m.shipRole === 'mining' ? 'Rohstoffaufträge' : 'Materialbergung']);
   if (m.shipRole === 'mining' || m.shipRole === 'salvage')
     tabs.push(['claims', m.shipRole === 'salvage' ? 'Wrackregister' : 'Konzessionsregister']);
   return tabs;
@@ -211,7 +330,7 @@ function operationsTabs(m: OperationsModel): [string, string][] {
 
 function defaultOperationsTab(m: OperationsModel): string {
   const preferred =
-    m.shipRole === 'freighter' ? 'freight' : m.shipRole === 'patrol' ? 'patrol' : 'claims';
+    m.shipRole === 'freighter' ? 'freight' : m.shipRole === 'patrol' ? 'patrol' : 'supply';
   return careerTabUnlocked(m, preferred) ? preferred : 'career';
 }
 
@@ -225,6 +344,8 @@ function operationsContent(m: OperationsModel, tab: string): string {
       return freightMarkup(m, escape, button);
     case 'blockades':
       return blockadeMarkup(m);
+    case 'supply':
+      return supplyMarkup(m);
     case 'claims':
       return concessionMarkup(m);
     default:
@@ -248,6 +369,20 @@ function createOperationsSurface(root: HTMLElement) {
   return { launch, career, dialog };
 }
 
+function closeOnSuccess(action: OperationsAction, message: string) {
+  return (
+    [
+      'escort-follow',
+      'pirate-hunt',
+      'intervention',
+      'inspection-intercept',
+      'bounty-pursue',
+      'navigate',
+      'freight-route',
+      'claim-route',
+    ].includes(action) && message === 'Auftrag ausgeführt.'
+  );
+}
 export function createOperationsPanel(options: Options): { destroy(): void } {
   const { launch, career, dialog } = createOperationsSurface(options.root);
   let tab = 'active';
@@ -332,9 +467,9 @@ export function createOperationsPanel(options: Options): { destroy(): void } {
         value('[data-blockade-duration]'),
         ...pirates(),
       ];
-    if (action === 'accept') values = value('[data-patrol-offer]').split('|');
+
     message = options.act(action, values);
-    if (action === 'inspection-intercept' && message === 'Auftrag ausgeführt.') {
+    if (closeOnSuccess(action, message)) {
       dialog.close();
       return;
     }

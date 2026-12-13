@@ -18,7 +18,7 @@ export interface BlockadeOrder {
 }
 export interface PatrolAssignment {
   id: string;
-  kind: 'route' | 'bounty';
+  kind: 'route' | 'bounty' | 'escort';
   targetId: string;
   reward: number;
   acceptedDay: number;
@@ -145,7 +145,7 @@ function validPatrolAssignment(
   if (
     typeof value.id !== 'string' ||
     !value.id ||
-    !['route', 'bounty'].includes(value.kind as string) ||
+    !['route', 'bounty', 'escort'].includes(value.kind as string) ||
     !['active', 'completed', 'failed', 'paid'].includes(value.status as string) ||
     !count(value.reward) ||
     !count(value.acceptedDay) ||
@@ -157,6 +157,8 @@ function validPatrolAssignment(
   ) {
     return false;
   }
+  if (value.kind === 'escort')
+    return npcs.some((n) => n.id === value.targetId && n.job === 'freighter' && !n.pirate);
   return value.kind === 'route'
     ? world.locations.some((loc) => loc.id === value.targetId)
     : npcs.some((npc) => npc.id === value.targetId && npc.pirate);

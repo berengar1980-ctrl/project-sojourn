@@ -59,3 +59,94 @@ export function emptyResult(text: string, success = false): DistressActionResult
     workHours: 0,
   };
 }
+
+export function salvageEventLocation(event: SectorSalvageEvent): WorldLocation {
+  return {
+    id: event.id,
+    name: event.title,
+    kind: 'wreck',
+    position: event.position,
+    radius: event.type === 'distress-rescue' ? 12 : 9,
+    description: event.description,
+    activities: { salvage: true, missions: event.type === 'distress-rescue' },
+    dangerLevel:
+      event.type === 'pod-recovery'
+        ? 3
+        : event.type === 'distress-rescue' && event.distressTrap
+          ? 2
+          : 1,
+  };
+}
+
+export function randomWreckKind(random: () => number): SectorSalvageEvent['wreckKind'] {
+  const kinds = ['freighter', 'salvager', 'miner', 'patrol'] as const;
+  return kinds[Math.floor(random() * kinds.length)] ?? 'freighter';
+}
+export function salvageSignal(
+  world: WorldMap,
+  origin: WorldPoint,
+  random: () => number,
+  day: number,
+  serial: number,
+  eligible: boolean,
+  type: 'pod-recovery' | 'relics' | 'special-wreck'
+): SectorSalvageEvent {
+  const kind = randomWreckKind(random);
+  const pod = type === 'pod-recovery';
+  const relic = type === 'relics';
+  return {
+    id: `salvage-${relic ? 'special-relic' : pod ? 'special-pod' : 'special'}-${day}-${serial}`,
+    type,
+    title: relic
+      ? 'RELIKTJAGD · STUMMES ARCHIV'
+      : pod
+        ? 'RETTUNGSKAPSEL IM GEFECHT'
+        : 'SELTENES BERGUNGSSIGNAL',
+    description: relic
+      ? 'Flugschreiber im Wrackfeld auslesen und ein modifiziertes Schiffsmodul bergen. Der Fund gehört dir.'
+      : pod
+        ? 'Veylan und Mercator im Gefecht. Kapsel mit Traktor bergen, Feld verlassen und Überlebende abliefern. Prämie 4.500 Cr.'
+        : 'Auspexanalyse meldet ein ungewöhnlich gut erhaltenes Wrack. Modifizierte Schiffssysteme möglich.',
+    position: eventPosition(world, origin, random),
+    wreckKind: kind,
+    fieldSeed: Math.floor(random() * 0x7fffffff),
+    createdDay: day,
+    playerDeadlineDay: eligible ? day + 3 : day,
+    playerAccepted: false,
+    expiresDay: day + 8,
+    resolved: false,
+    claimedByNpcId: null,
+    specialComponent: type === 'special-wreck',
+    distressDamage: null,
+    distressStage: null,
+    distressTrap: false,
+    salvageRights: false,
+    distressDamageName: null,
+    distressSeverity: null,
+    distressRequiredEngineering: null,
+    distressRepairHours: 0,
+    distressCanRepair: false,
+    distressTechSkill: null,
+    distressRewardMin: pod ? 4500 : 0,
+    distressRewardMax: pod ? 4500 : 0,
+    distressDangerLevel: 0,
+    distressTowDestinationId: null,
+    distressPendingRewardCredits: 0,
+  };
+}
+
+export function preparePodTransfer(world: WorldMap, event: SectorSalvageEvent | null): boolean {
+  if (
+    !event ||
+    event.type !== 'pod-recovery' ||
+    !event.playerAccepted ||
+    event.distressStage === 'towing'
+  )
+    return false;
+  const destination = nearestTowFacility(world, event);
+  if (!destination) return false;
+  event.distressTowDestinationId = destination.id;
+  event.distressStage = 'towing';
+  event.distressPendingRewardCredits = event.distressRewardMin;
+  return true;
+}

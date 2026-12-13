@@ -1,3 +1,4 @@
+import { salvageEventTarget } from '../../core/salvage-types';
 import type {
   EconomyResourceDefinition,
   NpcEconomyState,
@@ -34,7 +35,10 @@ function validateNpcCargo(
   resources: ReadonlySet<string>,
   locations: ReadonlySet<string>
 ): void {
-  if (!locations.has(npc.locationId) || !validQuantity(npc.credits)) {
+  if (
+    (!locations.has(npc.locationId) && !salvageEventTarget(npc, npc.locationId)) ||
+    !validQuantity(npc.credits)
+  ) {
     throw new Error('Invalid saved NPC economy identity');
   }
   if (!validQuantity(npc.cargoCapacity)) throw new Error('Invalid saved NPC capacity');
@@ -56,7 +60,10 @@ function validatePendingTrade(
 ): void {
   const autonomy = npc.autonomy;
   if (!autonomy) return;
-  if (!locations.has(autonomy.lastLocationId)) {
+  if (
+    !locations.has(autonomy.lastLocationId) &&
+    !salvageEventTarget(npc, autonomy.lastLocationId)
+  ) {
     throw new Error('Unknown NPC autonomy location');
   }
   if (autonomy.pendingDestinationId && !locations.has(autonomy.pendingDestinationId)) {

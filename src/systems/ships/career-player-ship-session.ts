@@ -40,17 +40,25 @@ export function captureCareerPlayerShipSession(
   research: ShipyardResearchService,
   operating: ShipOperatingService
 ): CareerPlayerShipCheckpoint {
+  if (!ownership.owns(activeShipId))
+    throw new Error('Zum Speichern bitte vom Testschiff auf ein eigenes Schiff wechseln.');
+  const snapshot = createShipProgressionSnapshot(
+    activeShipId,
+    ownership,
+    loadouts,
+    inventory,
+    research
+  );
+  // The test switcher can preview hulls that do not belong to this career.
+  const owned = new Set(snapshot.ownedShipIds);
+  const fitted = Object.fromEntries(
+    Object.entries(snapshot.loadouts).filter(([id]) => owned.has(id))
+  );
   return {
     version: 1,
     player: captureCareerPlayer(player),
-    progression: createShipProgressionSnapshot(
-      activeShipId,
-      ownership,
-      loadouts,
-      inventory,
-      research
-    ),
-    operating: operating.snapshotAll().hulls,
+    progression: { ...snapshot, loadouts: fitted },
+    operating: operating.snapshotAll().hulls.filter((record) => owned.has(record.shipId)),
   };
 }
 

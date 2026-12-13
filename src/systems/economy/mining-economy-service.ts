@@ -37,6 +37,7 @@ export function createMiningEconomyService(
     collect(resourceId, requestedQuantity, cargoCapacityTons, originId, sourceId) {
       const requested = finiteInteger(requestedQuantity);
       return transferPlayerResource(cargo, allocator, {
+        role: 'mining',
         resourceId,
         requestedQuantity: Math.min(
           requested,

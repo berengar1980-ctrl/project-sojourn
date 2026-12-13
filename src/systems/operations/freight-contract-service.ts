@@ -1,9 +1,17 @@
+import { fieldOffers, recordFieldWork, type FieldEvidence } from './field-assignments';
+import { careerTabUnlocked } from '../../core/career-access';
+import { observeFieldCollections } from '../economy/player-resource-transfer';
+import type { SupplyOrder } from './freight-contract-checkpoint';
 import { playerCargoFree } from '../../core/player-cargo';
 import type { PlayerEconomyState } from '../../core/economy-types';
 import { applyMarketPurchase, applyMarketSale } from '../../core/economy-quantity';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { EconomyMarketService } from '../economy/market-service';
-import { observePlayerSales, type PlayerTradeService } from '../economy/player-trade-service';
+import {
+  playerSaleUnitPrice,
+  observePlayerSales,
+  type PlayerTradeService,
+} from '../economy/player-trade-service';
 import type { FactionReputationService } from '../reputation/faction-reputation-service';
 import {
   stageFreightCheckpoint,
@@ -12,7 +20,7 @@ import {
   type FreightOffer,
   type FreightOutcome,
 } from './freight-contract-checkpoint';
-import { generateFreightOffers } from './freight-contract-offers';
+import { generateFreightOffers, supplyOffers } from './freight-contract-offers';
 
 interface FreightOptions {
   readonly markets: EconomyMarketService;
@@ -32,6 +40,7 @@ export interface FreightOfferView {
   readonly tons: number | null;
   readonly reward: number | null;
   readonly faction: FreightFaction | null;
+  readonly deadline?: number;
   readonly signal: boolean;
 }
 
@@ -39,6 +48,7 @@ function publicOffer(offer: FreightOffer): FreightOfferView {
   const signal = offer.kind !== 'contract';
   return {
     id: offer.id,
+    ...(offer.deadline && { deadline: offer.deadline }),
     sourceId: offer.sourceId,
     targetId: signal ? null : offer.targetId,
     resourceId: signal ? null : offer.resourceId,
@@ -111,6 +121,14 @@ export class FreightContractService {
           lastOutcome: null,
         };
     services.set(options.trade.player, this);
+    observeFieldCollections(options.trade.player, (role, id, amount) => {
+      const s = this.state.supply;
+      if (s && !s.work && s.role === role && s.resourceId === id)
+        this.state = {
+          ...this.state,
+          supply: { ...s, collected: Math.min(s.tons, s.collected + amount) },
+        };
+    });
     observePlayerSales(options.trade.player, (resourceId) => {
       const active = this.state.active;
       if (active?.resourceId === resourceId && this.missingCargo(active)) this.finish('stolen');
@@ -119,24 +137,138 @@ export class FreightContractService {
 
   refresh(day: number): void {
     this.reconcile();
+    if (this.state.supply && day > this.state.supply.deadline) this.endSupply('Frist abgelaufen');
     const boardDay = Math.floor(day / 3) * 3;
     if (boardDay <= this.state.day) return;
     this.state = {
       ...this.state,
       day: boardDay,
+      intel: false,
       offers: generateFreightOffers(this.options, boardDay),
       closed: [],
       trackedId: null,
     };
   }
 
+  recordField(evidence: FieldEvidence) {
+    const s = this.state.supply;
+    if (!s?.work) return;
+    const supply = recordFieldWork(s, evidence);
+    if (supply === s) return;
+    this.state = { ...this.state, supply };
+    this.options.notice(
+      'FELDAUFTRAG > ' +
+        supply.collected +
+        ' / ' +
+        supply.tons +
+        (supply.collected === supply.tons ? ' · Bericht am Zielhafen abgeben' : '')
+    );
+  }
+  supplyBoard(role: string, careerLevel = 1) {
+    const s = this.state.supply;
+    const offers =
+      !s &&
+      !this.state.active &&
+      (role === 'mining' || role === 'salvage' || (role === 'freighter' && careerLevel >= 6))
+        ? supplyOffers(this.options, this.state.day, role).filter((o) => this.isOpen(o.id))
+        : [];
+    const port = [...this.options.civilianPorts][0];
+    if (port && role === 'mining' && !s && !this.state.active && this.state.day >= 0)
+      offers.unshift(
+        ...fieldOffers(this.state.day, port).filter(
+          (o) =>
+            this.isOpen(o.id) && careerTabUnlocked({ shipRole: role, careerLevel }, o.work!.kind)
+        )
+      );
+    return {
+      offers,
+      active: s ? { ...s, aboard: this.options.trade.player.cargo[s.resourceId]?.qty ?? 0 } : null,
+    };
+  }
+  acceptSupply(role: string, id: string, reward: number, careerLevel = 1): boolean {
+    const supply = this.supplyBoard(role, careerLevel).offers.find(
+      (o) => o.id === id && o.reward === reward
+    );
+    if (!supply) return false;
+    this.state = { ...this.state, supply };
+    return true;
+  }
+  private endSupply(reason: string): boolean {
+    const s = this.state.supply;
+    if (!s) return false;
+    const next = { ...this.state, closed: [...this.state.closed, s.id] };
+    delete next.supply;
+    this.state = next;
+    this.options.notice('BESCHAFFUNG > ' + reason);
+    return true;
+  }
+  cancelSupply(id: string): boolean {
+    return this.state.supply?.id === id && this.endSupply('Abgebrochen');
+  }
+  deliverSupply(role: string, id: string, locationId: string): boolean {
+    const s = this.state.supply;
+    if (
+      !s ||
+      s.id !== id ||
+      role !== s.role ||
+      locationId !== s.targetId ||
+      (role !== 'freighter' && s.collected < s.tons)
+    )
+      return false;
+    if (s.work ? !this.options.trade.grantCredits(s.reward) : !this.settleDelivery(s)) return false;
+    return this.endSupply('Abgeliefert · ' + s.reward + ' CR');
+  }
   exportState(): FreightCheckpoint {
     this.reconcile();
     return structuredClone(this.state);
   }
 
-  snapshot() {
+  buyIntel() {
+    if (this.state.intel || this.state.day < 0 || !this.options.trade.takeCredits(200))
+      return false;
+    this.state = { ...this.state, intel: true };
+    return true;
+  }
+  private report() {
+    if (!this.state.intel) return null;
+    const markets = this.options.markets
+      .snapshot()
+      .filter((m) => this.options.civilianPorts.has(m.locationId));
+    const offers = supplyOffers(this.options, this.state.day, 'freighter').filter((o) =>
+      this.isOpen(o.id)
+    );
+    const active = this.state.supply;
+    const targets = active?.role === 'freighter' ? [active] : offers;
+    const routes = targets.flatMap((o) =>
+      markets
+        .filter(
+          (m) => m.locationId !== o.targetId && (m.entries[o.resourceId]?.stock ?? 0) >= o.tons
+        )
+        .map((m) => ({
+          from: m.locationId,
+          to: o.targetId,
+          resourceId: o.resourceId,
+          tons: o.tons,
+          tradeMargin:
+            (playerSaleUnitPrice(
+              this.options.markets.getEntry(o.targetId, o.resourceId)?.price ?? 0
+            ) -
+              m.entries[o.resourceId]!.price) *
+            o.tons,
+          margin: o.reward - m.entries[o.resourceId]!.price * o.tons,
+        }))
+    );
+    const signal = this.state.offers.find((o) => o.kind !== 'contract' && this.isOpen(o.id));
     return {
+      until: this.state.day + 2,
+      trade: [...routes].sort((a, b) => b.tradeMargin - a.tradeMargin)[0] ?? null,
+      route: routes.sort((a, b) => b.margin - a.margin)[0] ?? null,
+      signal: signal?.kind ?? null,
+    };
+  }
+  snapshot(withIntel = false) {
+    return {
+      intel: withIntel ? this.report() : null,
       active: this.state.active ? { ...this.state.active } : null,
       offers: this.state.offers.filter((offer) => this.isOpen(offer.id)).map(publicOffer),
       trackedId: this.state.trackedId,
@@ -203,11 +335,17 @@ export class FreightContractService {
     const active = this.state.active;
     if (!active) return;
     if (outcome === 'delivered' || outcome === 'stolen') {
-      adjustReputation(this.options.reputation, active.faction, outcome === 'delivered' ? 5 : -10);
+      adjustReputation(
+        this.options.reputation,
+        active.faction,
+        (outcome === 'delivered' ? 5 : -10) * (active.mandate ? 2 : 1)
+      );
     }
     this.state = { ...this.state, active: null };
     this.close(active.id, outcome);
     const messages = {
+      late: 'VERSPÄTET · HALBE PRÄMIE',
+      returned: 'ZURÜCKGEGEBEN',
       delivered: 'ABGELIEFERT',
       stolen: 'DIEBSTAHL',
       lost: 'VERLOREN',
@@ -216,22 +354,34 @@ export class FreightContractService {
     this.options.notice('FRACHT > ' + messages[outcome]);
   }
 
-  accept(id: string, locationId: string, capacity: number): boolean {
+  accept(id: string, locationId: string, capacity: number, mandate = false): boolean {
     this.reconcile();
     const offer = this.offer(id);
     if (
       !offer ||
       offer.kind === 'trap' ||
       this.state.active ||
+      this.state.supply ||
       offer.sourceId !== locationId ||
       playerCargoFree(this.options.trade.player, capacity) < offer.tons
     )
       return false;
-    if (!this.transferFromSource(offer, capacity)) return false;
-    this.state = { ...this.state, active: { ...offer }, trackedId: null, lastOutcome: null };
+    const active = mandate ? this.houseOffer(offer) : offer;
+    if (!active || !this.transferFromSource(active, capacity)) return false;
+    this.state = { ...this.state, active: { ...active }, trackedId: null, lastOutcome: null };
     return true;
   }
 
+  private houseOffer(offer: FreightOffer): FreightOffer | null {
+    if (offer.kind !== 'contract' || offer.deadline || offer.faction === 'independent') return null;
+    const score = this.options.reputation.score(offer.faction) ?? 0;
+    if (score < 0) return null;
+    return {
+      ...offer,
+      mandate: true,
+      reward: Math.ceil(offer.reward * (1.2 + Math.min(score, 100) / 500)),
+    };
+  }
   private transferFromSource(offer: FreightOffer, capacity: number): boolean {
     const { markets, trade, npcs } = this.options;
     const locationId = offer.sourceId;
@@ -252,18 +402,34 @@ export class FreightContractService {
     return true;
   }
 
-  deliver(locationId: string): boolean {
+  returnFreight(locationId: string): boolean {
+    this.reconcile();
+    const active = this.state.active;
+    if (!active || active.kind !== 'contract' || active.sourceId !== locationId) return false;
+    if (!this.settleDelivery({ ...active, targetId: locationId, reward: 0 })) return false;
+    if (active.mandate) adjustReputation(this.options.reputation, active.faction, -5);
+    this.finish('returned');
+    return true;
+  }
+  deliver(locationId: string, day = this.state.day): boolean {
     this.reconcile();
     const offer = this.state.active;
     if (!offer || offer.targetId !== locationId) return false;
+    const late = offer.deadline !== undefined && day > offer.deadline;
+    if (!this.settleDelivery(late ? { ...offer, reward: Math.floor(offer.reward / 2) } : offer))
+      return false;
+    this.finish(late ? 'late' : 'delivered');
+    return true;
+  }
+  private settleDelivery(offer: FreightOffer | SupplyOrder): boolean {
+    const locationId = offer.targetId;
     const { trade, markets } = this.options;
     const entry = markets.getEntry(locationId, offer.resourceId);
     if (!entry || trade.player.credits > Number.MAX_SAFE_INTEGER - offer.reward) return false;
     if (!trade.removeCargo(offer.resourceId, offer.tons)) return false;
     applyMarketSale(entry, offer.tons);
     markets.recalculate(locationId, offer.resourceId);
-    trade.grantCredits(offer.reward);
-    this.finish('delivered');
+    if (offer.reward) trade.grantCredits(offer.reward);
     return true;
   }
 

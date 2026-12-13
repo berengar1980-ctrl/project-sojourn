@@ -161,6 +161,13 @@ export class SalvageWorkSelector {
   }
 
   private updateStartButton(model: SalvageSpaceViewModel, busy: boolean): void {
+    const tons = this.choices.has('component') ? model.selectedWreck?.component?.cargoTons : 0;
+    if (tons && tons > model.cargoCapacityTons - model.cargoUsedTons) {
+      this.startButton.textContent = 'ZU WENIG FRACHTRAUM · ' + tons + ' t BENÖTIGT';
+      this.startButton.title = 'Vor der Bergung Platz für die Komponente schaffen';
+      this.startButton.disabled = true;
+      return;
+    }
     if (!model.salvageAvailable) {
       this.startButton.textContent = 'BERGUNGSMODUL FEHLT';
       this.startButton.title = 'Dieses Schiff hat kein einsatzfähiges Bergungssystem.';

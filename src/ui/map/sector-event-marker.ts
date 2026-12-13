@@ -10,7 +10,7 @@ export function drawSectorEventMarker(
 ): void {
   const freight = events.filter((event) => event.locationId === id && event.freight);
   if (freight.length) drawFreightMarker(context, point, radius, freight);
-  const distress = id.startsWith('salvage-distress-');
+  const distress = id.startsWith('salvage-distress-') || id.startsWith('salvage-special-pod-');
   if (!distress && !id.startsWith('salvage-special-')) return;
   context.save();
   context.strokeStyle = distress ? '#ff9d60' : '#6de2e8';

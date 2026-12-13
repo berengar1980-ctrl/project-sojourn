@@ -235,3 +235,27 @@ assert(
 console.log(
   'PASS sector salvage events, event-only components, research, travel, NPCs and boarding'
 );
+
+{
+  const { completeSalvageSectorEvent } =
+    require('../ts-module-loader.cjs').loadStandaloneTypeScriptModule(
+      require('node:path').resolve(__dirname, '../..'),
+      'src/app/game-controller-salvage-event-progress.ts'
+    );
+  for (const componentStatus of ['available', 'recovered', 'destroyed']) {
+    const calls = [];
+    const scene = {
+      field: { wrecks: [{ componentStatus, resources: [{ remainingAmount: 12 }] }] },
+    };
+    const resolved = completeSalvageSectorEvent(capturedSpecial, false, scene, (_, result) =>
+      calls.push(result)
+    );
+    assert.equal(resolved, componentStatus !== 'available');
+    completeSalvageSectorEvent(capturedSpecial, resolved, scene, (_, result) => calls.push(result));
+    assert.deepEqual(calls, resolved ? [componentStatus] : []);
+    assert.equal(
+      completeSalvageSectorEvent({ type: 'distress-rescue', salvageRights: true }, false, scene),
+      false
+    );
+  }
+}

@@ -1,3 +1,4 @@
+import { offerSalvageMissions } from './game-controller-events';
 import { mountControllerOperations } from './game-controller-operations';
 import { equipDeveloperTestShip } from '../systems/ships/ship-developer-test-loadout';
 import { withPlayerShipName } from '../core/player-profile';
@@ -20,8 +21,15 @@ export function mountControllerShipSwitcher(
       equipDeveloperTestShip(nextShip, context.loadouts);
       state.activeShip = withPlayerShipName(nextShip, state.playerProfile, state.starterShipId);
       context.economy.salvageEvents.setPlayerSalvageEligible(nextShip.role === 'salvage');
+      offerSalvageMissions(context);
       context.systemLog.write('TEST > SCHIFF ' + nextShip.name.toUpperCase());
       onSceneRefresh(state.mode);
+    },
+    state.missionTestLevel,
+    (level) => {
+      state.missionTestLevel = level;
+      offerSalvageMissions(context);
+      context.systemLog.write('TEST > AUFTRAGSRANG ' + level);
     }
   );
   const operations = mountControllerOperations(context, () => onSceneRefresh(state.mode));

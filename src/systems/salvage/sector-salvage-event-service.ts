@@ -1,7 +1,6 @@
 import type {
   DistressActionResult,
   DistressDamageType,
-  SalvageWreckKind,
   SectorSalvageEvent,
 } from '../../core/salvage-types';
 import type { SectorNpcState } from '../../core/npc-types';
@@ -11,6 +10,9 @@ import {
 } from './career-salvage-events-checkpoint';
 import type { WorldMap, WorldPoint } from '../../core/world-types';
 import {
+  preparePodTransfer,
+  salvageSignal,
+  randomWreckKind,
   randomFrom,
   eventPosition,
   cloneEvent,
@@ -25,9 +27,9 @@ import {
   type DistressProfile,
 } from './distress-profiles';
 
+// Standard signals share three slots. Career missions each have a separate slot.
 export const MAX_ACTIVE_SALVAGE_EVENTS = 3;
 export const MAX_ACTIVE_DISTRESS_EVENTS = 1;
-const WRECK_KINDS: readonly SalvageWreckKind[] = ['freighter', 'salvager', 'miner', 'patrol'];
 
 export interface SectorSalvageEventService {
   exportState(): CareerSalvageEventsCheckpoint;
@@ -35,6 +37,8 @@ export interface SectorSalvageEventService {
   readonly playerVisible: readonly SectorSalvageEvent[];
   readonly currentDay: number;
   setPlayerSalvageEligible(eligible: boolean): void;
+  offerCareerSignal(origin: WorldPoint, type: 'pod-recovery' | 'relics'): void;
+  extractPod(id: string): boolean;
   acceptForPlayer(id: string): boolean;
   event(id: string | null): SectorSalvageEvent | null;
   advanceDay(day: number, playerPosition: WorldPoint, playerHasSalvager: boolean): void;
@@ -104,10 +108,11 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
     return this.live().map(cloneEvent);
   }
   get playerVisible(): readonly SectorSalvageEvent[] {
-    return this.active.filter(
-      (event) =>
-        event.distressStage === 'towing' ||
-        (this.playerSalvageEligible && this.currentDay < event.playerDeadlineDay)
+    return this.active.filter((event) =>
+      event.type === 'pod-recovery' && event.distressStage === 'towing'
+        ? false
+        : event.distressStage === 'towing' ||
+          (this.playerSalvageEligible && this.currentDay < event.playerDeadlineDay)
     );
   }
   setPlayerSalvageEligible(eligible: boolean): void {
@@ -128,6 +133,7 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
   acceptForPlayer(id: string): boolean {
     if (!this.playerSalvageEligible) return false;
     const event = this.event(id);
+    if (event?.type === 'pod-recovery' && event.distressStage === 'towing') return false;
     if (!event || event.claimedByNpcId || this.currentDay >= event.playerDeadlineDay) {
       return false;
     }
@@ -244,7 +250,7 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
     if (!locationId) return null;
     const event = this.live().find(
       (candidate) =>
-        candidate.type === 'distress-rescue' &&
+        (candidate.type === 'distress-rescue' || candidate.type === 'pod-recovery') &&
         (!eventId || candidate.id === eventId) &&
         candidate.distressStage === 'towing' &&
         candidate.distressTowDestinationId === locationId
@@ -257,7 +263,9 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
     event.resolved = true;
     return {
       ...emptyResult(
-        `Abschleppung abgeschlossen: Havarist bei ${destination?.name ?? locationId} übergeben.`,
+        event.type === 'pod-recovery'
+          ? `Überlebende bei ${destination?.name ?? locationId} übergeben.`
+          : `Abschleppung abgeschlossen: Havarist bei ${destination?.name ?? locationId} übergeben.`,
         true
       ),
       rewardCredits: reward,
@@ -274,7 +282,13 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
         workHours: 1,
       };
     }
-    return this.completeDistress(event, `Evakuierung erfolgreich: ${profile.name}.`, 1.25, 3, true);
+    return this.completeDistress(
+      event,
+      `Evakuierung erfolgreich: ${profile.name}.`,
+      profile.critical ? 1.25 : 0.5,
+      3,
+      profile.critical
+    );
   }
   resolveBoarding(id: string, victory: boolean): DistressActionResult | null {
     const event = this.distress(id);
@@ -301,6 +315,8 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
     const event = this.event(id);
     if (
       !event ||
+      event.type === 'pod-recovery' ||
+      event.type === 'relics' ||
       event.playerAccepted ||
       event.distressStage === 'towing' ||
       (this.playerSalvageEligible && this.currentDay < event.playerDeadlineDay) ||
@@ -393,46 +409,45 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
     }
   }
 
-  private spawnSpecial(day: number, origin: WorldPoint): void {
-    if (this.live().length >= MAX_ACTIVE_SALVAGE_EVENTS) return;
+  offerCareerSignal(origin: WorldPoint, type: 'pod-recovery' | 'relics'): void {
+    if (!this.playerSalvageEligible) return;
+    const active = this.live().find((e) => e.type === type);
+    if (active && active.playerDeadlineDay <= this.currentDay && active.distressStage !== 'towing')
+      active.resolved = true;
+    else if (active) return;
+    this.spawnSpecial(this.currentDay, origin, type);
+  }
+  extractPod(id: string): boolean {
+    return preparePodTransfer(this.world, this.event(id));
+  }
+  private spawnSpecial(
+    day: number,
+    origin: WorldPoint,
+    type: 'pod-recovery' | 'relics' | 'special-wreck' = 'special-wreck'
+  ): void {
+    if (type === 'special-wreck' && this.standardSlotsFull()) return;
     this.serial += 1;
-    const kind = WRECK_KINDS[Math.floor(this.random() * WRECK_KINDS.length)] ?? 'freighter';
-    this.events.push({
-      id: `salvage-special-${day}-${this.serial}`,
-      type: 'special-wreck',
-      title: 'SELTENES BERGUNGSSIGNAL',
-      description:
-        'Auspexanalyse meldet ein ungewöhnlich gut erhaltenes Wrack. Modifizierte Schiffssysteme möglich.',
-      position: eventPosition(this.world, origin, this.random),
-      wreckKind: kind,
-      fieldSeed: Math.floor(this.random() * 0x7fffffff),
-      createdDay: day,
-      playerDeadlineDay: this.playerSalvageEligible ? day + 3 : day,
-      playerAccepted: false,
-      expiresDay: day + 8,
-      resolved: false,
-      claimedByNpcId: null,
-      specialComponent: true,
-      distressDamage: null,
-      distressStage: null,
-      distressTrap: false,
-      salvageRights: false,
-      distressDamageName: null,
-      distressSeverity: null,
-      distressRequiredEngineering: null,
-      distressRepairHours: 0,
-      distressCanRepair: false,
-      distressTechSkill: null,
-      distressRewardMin: 0,
-      distressRewardMax: 0,
-      distressDangerLevel: 0,
-      distressTowDestinationId: null,
-      distressPendingRewardCredits: 0,
-    });
+    this.events.push(
+      salvageSignal(
+        this.world,
+        origin,
+        this.random,
+        day,
+        this.serial,
+        this.playerSalvageEligible,
+        type
+      )
+    );
   }
 
+  private standardSlotsFull(): boolean {
+    return (
+      this.live().filter((e) => e.type !== 'pod-recovery' && e.type !== 'relics').length >=
+      MAX_ACTIVE_SALVAGE_EVENTS
+    );
+  }
   private spawnDistress(day: number, origin: WorldPoint): void {
-    if (this.live().length >= MAX_ACTIVE_SALVAGE_EVENTS) return;
+    if (this.standardSlotsFull()) return;
     if (this.live().some((event) => event.type === 'distress-rescue')) return;
     this.serial += 1;
     const profile = pickDistressProfile(this.random, this.lastDistressDamage);
@@ -446,7 +461,7 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
       description:
         'Ein beschädigtes Schiff sendet einen Hilferuf. Ursache und Reparierbarkeit sind unbekannt.',
       position,
-      wreckKind: WRECK_KINDS[Math.floor(this.random() * WRECK_KINDS.length)] ?? 'freighter',
+      wreckKind: randomWreckKind(this.random),
       fieldSeed: Math.floor(this.random() * 0x7fffffff),
       createdDay: day,
       playerDeadlineDay: this.playerSalvageEligible ? day + 3 : day,

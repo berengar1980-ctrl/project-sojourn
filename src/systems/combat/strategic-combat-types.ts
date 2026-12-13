@@ -4,16 +4,8 @@ export type { CombatPoint, CombatShieldGeometry } from './combat-geometry-types'
 import type { BoardingUnitTemplate } from '../../core/boarding-types';
 import type { HullScar } from '../../core/hull-scars';
 import type { ShipArmorProtection, ShipWeaponFamily } from '../../core/ship-types';
-import type {
-  CombatVisualAsteroid,
-  StrategicCombatObstacle,
-  SharedFieldCombatWorld,
-} from './combat-field-body-types';
-export type {
-  CombatVisualAsteroid,
-  StrategicCombatObstacle,
-  SharedFieldCombatWorld,
-} from './combat-field-body-types';
+import type { CombatVisualAsteroid, SharedFieldCombatWorld } from './combat-field-body-types';
+export type { CombatVisualAsteroid, SharedFieldCombatWorld } from './combat-field-body-types';
 import type {
   SalvageDebrisVariant,
   SalvageSectionVariant,
@@ -31,6 +23,13 @@ export type {
   CareerStrategicCombatCheckpoint,
   CombatSubsystemHealth,
 } from './strategic-combat-checkpoint-types';
+export interface StrategicCombatObstacle {
+  readonly onWeaponHit?: (hit: (target: MutableCombatant) => void) => void;
+  readonly id: string;
+  readonly position: CombatPoint;
+  readonly radius: number;
+  readonly velocity?: CombatPoint;
+}
 export type StrategicCombatSide = 'attacker' | 'defender';
 export type CombatOutcomeReason = 'destruction' | 'escape' | 'boarding' | 'surrender';
 export type CombatTactic = 'fight' | 'kite' | 'flee' | 'minefield';

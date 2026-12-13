@@ -1,3 +1,4 @@
+import { createPodField } from './pod-recovery-fleet';
 import { isLogisticsDepotId } from '../core/logistics-depot';
 import { permanentSalvageField } from './game-controller-salvage-stocks';
 import type { SalvageField, SectorSalvageEvent } from '../core/salvage-types';
@@ -13,7 +14,10 @@ function getOrCreateEventField(
 ): SalvageField {
   const existing = context.state.salvageEventFields.get(sectorEvent.id);
   if (existing) return existing;
-  const field = generateSectorSalvageEventField(sectorEvent);
+  const field =
+    sectorEvent.type === 'pod-recovery'
+      ? createPodField(sectorEvent.fieldSeed, sectorEvent.id).field
+      : generateSectorSalvageEventField(sectorEvent);
   context.state.salvageEventFields.set(sectorEvent.id, field);
   return field;
 }

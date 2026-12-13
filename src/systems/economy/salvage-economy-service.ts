@@ -83,6 +83,7 @@ export function createSalvageEconomyService(
     },
     recover(resourceId, requestedQuantity, cargoCapacityTons, originId, sourceId) {
       return transferPlayerResource(cargo, allocator, {
+        role: 'salvage',
         resourceId,
         requestedQuantity,
         cargoCapacityTons,
