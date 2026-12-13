@@ -1,3 +1,4 @@
+/* global document, window, URL, requestAnimationFrame, cancelAnimationFrame */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
@@ -78,7 +79,7 @@ export function createBoardingScene(onHex, onIdle) {
   let destroyed = false;
   let azimuth = -0.45;
   let zoom = 1;
-  let extent = 12;
+  let corners = [];
   let width = 1;
   let height = 1;
   let drag = null;
@@ -174,11 +175,14 @@ export function createBoardingScene(onHex, onIdle) {
     if (!clip) return;
     const action = actor.mixer.clipAction(clip);
     if (actor.action === action && loop && action.isRunning()) return;
-    actor.action?.stop();
+    const previous = actor.action;
     action.reset();
+    action.setEffectiveTimeScale(1);
+    action.setEffectiveWeight(1);
     action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
     action.clampWhenFinished = !loop;
     action.play();
+    if (previous && previous !== action) action.crossFadeFrom(previous, 0.12, false);
     actor.action = action;
     weapon(actor, actor.mode);
   }
@@ -203,7 +207,11 @@ export function createBoardingScene(onHex, onIdle) {
     pickables.length = 0;
     mapId = next.map.id;
     center.copy(point({ q: (next.map.columns - 1) / 2, r: (next.map.rows - 1) / 2 }));
-    extent = Math.max(next.map.columns + next.map.rows * 0.5, next.map.rows) * spacing * 0.62;
+    corners = [0, next.map.columns - 1].flatMap((q) =>
+      [0, next.map.rows - 1].flatMap((r) =>
+        [0, 1.9].map((y) => point({ q, r }).setY(y))
+      )
+    );
     for (let r = 0; r < next.map.rows; r += 1) {
       for (let q = 0; q < next.map.columns; q += 1) {
         const hex = { q, r };
@@ -273,6 +281,13 @@ export function createBoardingScene(onHex, onIdle) {
     for (const clip of asset.animations) {
       clip.tracks = clip.tracks.filter((track) => !/Weapon_(Rifle|Machete)\.scale$/.test(track.name));
     }
+    const meleeSequence = asset.animations.find((clip) => clip.name === 'Idle_Walk_Idle_Machete');
+    if (meleeSequence) {
+      asset.animations.push(
+        THREE.AnimationUtils.subclip(meleeSequence, 'Machete_Start', 24, 49, 30),
+        THREE.AnimationUtils.subclip(meleeSequence, 'Machete_Stop', 96, 121, 30)
+      );
+    }
     status.textContent = 'V49 geladen · Mausrad: Zoom · Ziehen: Drehen';
     sync();
   }
@@ -300,10 +315,11 @@ export function createBoardingScene(onHex, onIdle) {
   });
   void loadAsset(baseUrl);
 
-  function makeTracer(actor, aim) {
+  function makeTracer(actor, aim, miss) {
     if (tracer) { scene.remove(tracer); tracer.geometry.dispose(); tracer.material.dispose(); }
     const start = actor.group.position.clone().setY(1.22);
     const target = point(aim).setY(1.05);
+    if (miss) target.add(new THREE.Vector3(0.65, 0.35, 0.55));
     const delta = target.clone().sub(start).normalize();
     start.addScaledVector(delta, 0.55);
     tracer = new THREE.Line(new THREE.BufferGeometry().setFromPoints([start, target]), new THREE.LineBasicMaterial({ color: 0xffdd85, transparent: true, opacity: 0.9 }));
@@ -330,18 +346,19 @@ export function createBoardingScene(onHex, onIdle) {
       const path = [event.to];
       while (queue[0]?.kind === 'move' && queue[0].unitId === actor.id) path.push(queue.shift().to);
       face(actor, path[0]);
-      play(actor, clipNames[actor.mode].walk);
-      return { kind: 'move', actor, path, from: point(event.from), index: 0, elapsed: 0, duration: 0.8 };
+      play(actor, actor.mode === 'rifle' ? 'Idle_To_Walk' : 'Machete_Start', false);
+      if (actor.action) actor.action.setEffectiveTimeScale(2);
+      return { kind: 'move', actor, path, from: point(event.from), index: 0, elapsed: 0, duration: 0.8, phase: 'start' };
     }
     weapon(actor, event.melee ? 'melee' : 'rifle');
     face(actor, event.aim);
     play(actor, clipNames[actor.mode].attack, false);
-    return { kind: 'attack', actor, event, elapsed: 0, impact: event.melee ? 0.53 : 1.05, duration: event.melee ? 0.94 : 2.23, applied: false };
+    return { kind: 'attack', actor, event, elapsed: 0, impact: event.melee ? 0.49 : 1.20, duration: event.melee ? 0.94 : 2.23, applied: false };
   }
 
   function applyImpact(action) {
     action.applied = true;
-    if (!action.event.melee) makeTracer(action.actor, action.event.aim);
+    if (!action.event.melee) makeTracer(action.actor, action.event.aim, action.event.results.length > 0 && action.event.results.every((result) => !result.hit));
     for (const result of action.event.results) {
       const target = actors.get(result.targetId);
       if (!target || !result.hit) continue;
@@ -365,13 +382,30 @@ export function createBoardingScene(onHex, onIdle) {
       active.elapsed += dt;
       const actor = active.actor;
       if (active.kind === 'move') {
+        if (active.phase === 'start') {
+          if (active.elapsed >= 0.4) {
+            active.phase = 'walk';
+            active.elapsed = 0;
+            play(actor, clipNames[actor.mode].walk);
+          }
+          return;
+        }
+        if (active.phase === 'stop') {
+          if (active.elapsed >= 0.4) { idle(actor); active = null; }
+          return;
+        }
         const to = active.path[active.index];
         const destination = point(to);
         actor.group.position.lerpVectors(active.from, destination, Math.min(1, active.elapsed / active.duration));
         if (active.elapsed >= active.duration) {
           actor.hex = { ...to };
           active.index += 1;
-          if (active.index >= active.path.length) { idle(actor); active = null; }
+          if (active.index >= active.path.length) {
+            active.phase = 'stop';
+            active.elapsed = 0;
+            play(actor, actor.mode === 'rifle' ? 'Walk_To_Idle' : 'Machete_Stop', false);
+            if (actor.action) actor.action.setEffectiveTimeScale(2);
+          }
           else { active.from = destination; active.elapsed = 0; face(actor, active.path[active.index]); }
         }
       } else {
@@ -402,13 +436,17 @@ export function createBoardingScene(onHex, onIdle) {
     const h = viewport.clientHeight;
     if (w !== width || h !== height) { width = w; height = h; renderer.setSize(w, h, false); }
     const aspect = width / height;
-    const span = extent / zoom * Math.max(1, 1 / aspect);
+    camera.position.copy(center).add(new THREE.Vector3(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.cos(azimuth) * Math.cos(elevation)).multiplyScalar(55));
+    camera.lookAt(center);
+    camera.updateMatrixWorld();
+    const projected = corners.map((corner) => corner.clone().applyMatrix4(camera.matrixWorldInverse));
+    const horizontal = Math.max(4, ...projected.map((corner) => Math.abs(corner.x))) + radius;
+    const vertical = Math.max(4, ...projected.map((corner) => Math.abs(corner.y))) + radius;
+    const span = Math.max(horizontal / aspect, vertical) * 1.08 / zoom;
     camera.left = -span * aspect;
     camera.right = span * aspect;
     camera.top = span;
     camera.bottom = -span;
-    camera.position.copy(center).add(new THREE.Vector3(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.cos(azimuth) * Math.cos(elevation)).multiplyScalar(55));
-    camera.lookAt(center);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     for (const actor of actors.values()) {
@@ -443,8 +481,17 @@ export function createBoardingScene(onHex, onIdle) {
     const bounds = canvas.getBoundingClientRect();
     pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObjects(pickables.filter((object) => object.visible), false)[0];
-    if (hit) onHex(hit.object.userData.hex);
+    const selectable = [...actors.values()].filter((actor) => !actor.dead);
+    const targets = [...pickables.filter((object) => object.visible), ...selectable.map((actor) => actor.group)];
+    const hit = raycaster.intersectObjects(targets, true)[0];
+    if (!hit) return;
+    let object = hit.object;
+    while (object) {
+      const actor = selectable.find((candidate) => candidate.group === object);
+      if (actor) { onHex(actor.hex); return; }
+      if (object.userData.hex) { onHex(object.userData.hex); return; }
+      object = object.parent;
+    }
   });
   canvas.addEventListener('pointercancel', () => { drag = null; });
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
