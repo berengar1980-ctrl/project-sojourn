@@ -17,10 +17,14 @@ function hasBoardingRenderer() {
 
 if (!hasBoardingRenderer()) {
   console.log('Installing missing Three.js dependency for the 3D boarding scene.');
-  const result = spawnSync(process.execPath, [process.env.npm_execpath, 'install', '--no-audit', '--no-fund'], {
-    cwd: root,
-    stdio: 'inherit',
-  });
+  const result = spawnSync(
+    process.execPath,
+    [process.env.npm_execpath, 'install', '--no-audit', '--no-fund'],
+    {
+      cwd: root,
+      stdio: 'inherit',
+    }
+  );
   if (result.status !== 0 || !hasBoardingRenderer()) {
     console.error('Three.js could not be installed. Run npm install in the project directory.');
     process.exitCode = 1;
