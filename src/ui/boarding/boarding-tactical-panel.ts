@@ -5,7 +5,7 @@ import type {
   BoardingUnit,
 } from '../../core/boarding-types';
 import type { CrewBoardingEncounter } from '../../systems/boarding/crew-boarding-adapter';
-import { boardingHexDistance, boardingHexKey } from '../../systems/boarding/boarding-geometry';
+import { boardingHexDistance } from '../../systems/boarding/boarding-geometry';
 import { createMenuMusic } from '../../systems/audio/game-audio-service';
 import { createBoardingCheckpointStore } from '../../systems/boarding/boarding-checkpoint-service';
 import {
@@ -34,27 +34,6 @@ function nearestPlayer(enemy: BoardingUnit, players: readonly BoardingUnit[]): B
       (first, second) => boardingHexDistance(enemy, first) - boardingHexDistance(enemy, second)
     )[0] ?? null
   );
-}
-
-function cellClasses(
-  wall: boolean,
-  door: boolean,
-  openDoor: boolean,
-  reachable: boolean,
-  unit: BoardingUnit | undefined,
-  selectedUnitId: string | null
-): string {
-  return [
-    'boarding-cell',
-    wall ? 'is-wall' : '',
-    door ? (openDoor ? 'is-door-open' : 'is-door') : '',
-    reachable ? 'is-reachable' : '',
-    unit?.team === 'player' ? 'has-player' : '',
-    unit?.team === 'enemy' ? 'has-enemy' : '',
-    unit?.id === selectedUnitId ? 'is-selected' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
 }
 
 function boardingUnitDetails(selected: BoardingUnit | null): string {
@@ -126,7 +105,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
   private checkpointMessage = '';
   private scene: BoardingScene | null = null;
   private destroyed = false;
-  private sceneFailed = false;
+  private sceneError: string | null = null;
   private readonly music: ReturnType<typeof createMenuMusic>;
 
   constructor(private readonly options: BoardingTacticalPanelOptions) {
@@ -151,8 +130,8 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
         }
       );
       this.tactical.setPresentationSink((event) => this.scene?.enqueue(event));
-    } catch {
-      this.sceneFailed = true;
+    } catch (error) {
+      this.sceneError = error instanceof Error ? error.message : String(error);
     }
     if (!this.destroyed) this.render();
   }
@@ -248,7 +227,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
   }
 
   private actOnHex(hex: BoardingHex): void {
-    if (this.scene?.busy) return;
+    if (!this.scene || this.scene.busy) return;
     const snapshot = this.tactical.getSnapshot();
     if (snapshot.activeTeam !== 'player' || snapshot.outcome !== 'active') return;
     const selected = snapshot.units.find((unit) => unit.id === snapshot.selectedUnitId);
@@ -283,71 +262,20 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     }
   }
 
-  private cellMarkup(
-    snapshot: BoardingEncounterSnapshot,
-    reachable: Readonly<Record<string, number>>,
-    q: number,
-    r: number
-  ): string {
-    const key = boardingHexKey(q, r);
-    const unit = snapshot.units.find((entry) => entry.q === q && entry.r === r && entry.hp > 0);
-    const wall = snapshot.map.walls.includes(key);
-    const door = snapshot.map.doors.find((entry) => entry.q === q && entry.r === r);
-    const openDoor = door ? snapshot.doorStates[door.id] : false;
-    const classes = cellClasses(
-      wall,
-      Boolean(door),
-      openDoor === true,
-      reachable[key] !== undefined && reachable[key]! > 0,
-      unit,
-      snapshot.selectedUnitId
-    );
-    const flags = unit
-      ? (unit.overwatch ? ' · WACHE' : '') + (unit.suppressed ? ' · NIEDER' : '')
-      : '';
-    const body = unit
-      ? `${boardingPortraitMarkup(unit)}<strong>${escapeBoardingText(unit.name)}</strong><small>HP ${unit.hp}/${unit.maxHp} · AP ${unit.ap}${flags}</small>`
-      : door
-        ? '<span>SCHOTT</span>'
-        : '';
-    const suppression = snapshot.suppressionZones.some(
-      (zone) => boardingHexDistance(zone.center, { q, r }) <= 1
-    );
-    const cover = snapshot.map.cover.some((entry) => entry.q === q && entry.r === r);
-    const highlighting = (suppression ? ' is-suppressed-zone' : '') + (cover ? ' is-cover' : '');
-    const disabled = wall ? 'disabled' : '';
-    return `<button type="button" class="${classes}${highlighting}" data-q="${q}" data-r="${r}" ${disabled}>${body}</button>`;
-  }
-
-  private gridMarkup(
-    snapshot: BoardingEncounterSnapshot,
-    reachable: Readonly<Record<string, number>>
-  ): string {
-    const cells: string[] = [];
-    for (let r = 0; r < snapshot.map.rows; r += 1) {
-      for (let q = 0; q < snapshot.map.columns; q += 1) {
-        cells.push(this.cellMarkup(snapshot, reachable, q, r));
-      }
-    }
-    return cells.join('');
-  }
-
   private render(): void {
     const snapshot = this.tactical.getSnapshot();
     const selected = snapshot.units.find((unit) => unit.id === snapshot.selectedUnitId) ?? null;
     const reachable = selected ? this.tactical.reachable(selected.id) : {};
     const busy = this.scene?.busy === true;
+    const unavailable = !this.scene || busy;
     const finished = snapshot.outcome !== 'active';
     const controls = boardingActionControls(snapshot, selected);
     const button = (action: BoardingAction, name: string, disabled = false): string =>
-      boardingActionButton(action, this.action, name, busy || !controls.canAct || disabled);
+      boardingActionButton(action, this.action, name, unavailable || !controls.canAct || disabled);
     const { cannotShoot, cannotSuppress, cannotOverwatch, cannotHold } = controls;
-    const statusLabel = busy ? 'KAMPFABLAUF WIRD ABGESPIELT' : boardingActionStatus(
-      snapshot,
-      selected,
-      this.action,
-      this.checkpointMessage
-    );
+    const statusLabel = busy
+      ? 'KAMPFABLAUF WIRD ABGESPIELT'
+      : boardingActionStatus(snapshot, selected, this.action, this.checkpointMessage);
     const details = boardingUnitDetails(selected);
     const log = snapshot.log
       .slice(0, 8)
@@ -363,13 +291,13 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     const checkpointButtons =
       this.options.checkpointEnabled === false
         ? ''
-        : `<button type="button" data-boarding-save ${finished || busy ? 'disabled' : ''}>KAMPF SPEICHERN</button>
-          <button type="button" data-boarding-load ${finished || busy ? 'disabled' : ''}>KAMPF LADEN</button>`;
+        : `<button type="button" data-boarding-save ${finished || unavailable ? 'disabled' : ''}>KAMPF SPEICHERN</button>
+          <button type="button" data-boarding-load ${finished || unavailable ? 'disabled' : ''}>KAMPF LADEN</button>`;
     this.shell.innerHTML = `
       <header class="boarding-header">
         <div><span>ENTERKAMPF</span><strong>${missionTitle}</strong><small>${escapeBoardingText(snapshot.map.name)} · RUNDE ${snapshot.round} · ${snapshot.activeTeam === 'player' ? 'EIGENER ZUG' : 'FEINDLICHER ZUG'}</small></div>
         <div class="boarding-actions">
-          <button type="button" data-boarding-end ${busy || finished || snapshot.activeTeam !== 'player' ? 'disabled' : ''}>ZUG BEENDEN</button>
+          <button type="button" data-boarding-end ${unavailable || finished || snapshot.activeTeam !== 'player' ? 'disabled' : ''}>ZUG BEENDEN</button>
           <button type="button" data-boarding-retreat ${busy || finished || snapshot.activeTeam !== 'player' || !snapshot.allowRetreat ? 'disabled' : ''}>RÜCKZUG</button>
           ${checkpointButtons}
           ${finished && !busy ? '<button type="button" data-boarding-finish>WEITER</button>' : ''}
@@ -387,11 +315,15 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
           )}
           ${button('suppress', 'UNTERDRÜCKEN · 1 AP', cannotSuppress)}
           ${button('overwatch', 'FEUERBEREITSCHAFT · 2 AP', cannotOverwatch)}
-          <button type="button" data-boarding-hold ${busy || cannotHold ? 'disabled' : ''}>DECKUNG HALTEN</button>
+          <button type="button" data-boarding-hold ${unavailable || cannotHold ? 'disabled' : ''}>DECKUNG HALTEN</button>
         </div>
         <div class="boarding-unit-detail">${selected ? boardingPortraitMarkup(selected) : ''}<span>${escapeBoardingText(details)}</span></div>
       </div>
-      ${this.scene ? '<div data-boarding-scene></div>' : `<div class="boarding-grid" style="--boarding-columns:${snapshot.map.columns}">${this.gridMarkup(snapshot, reachable)}</div>${this.sceneFailed ? '<div class="boarding-status">3D nicht verfügbar · 2D-Ersatzansicht</div>' : ''}`}
+      <div data-boarding-scene class="boarding-scene-slot">
+        ${this.scene ? '' : this.sceneError
+          ? `<div class="boarding-scene-message" role="alert"><strong>3D-ENTERKAMPF NICHT VERFÜGBAR</strong><span>${escapeBoardingText(this.sceneError)}</span><span>Entwicklungsserver stoppen, npm install ausführen und neu starten. WebGL muss aktiviert sein.</span></div>`
+          : '<div class="boarding-scene-message" role="status">3D-ENTERKAMPF WIRD GELADEN …</div>'}
+      </div>
       <aside class="boarding-log">${boardingRosterMarkup(snapshot)}<h3>GEFECHTSPROTOKOLL</h3>${log}</aside>
     `;
     if (this.scene) {
@@ -409,7 +341,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     }
     for (const button of this.shell.querySelectorAll<HTMLButtonElement>('[data-boarding-unit]')) {
       button.addEventListener('click', () => {
-        if (this.scene?.busy) return;
+        if (!this.scene || this.scene.busy) return;
         this.tactical.selectUnit(button.dataset.boardingUnit ?? null);
         this.action = 'move';
         this.render();
@@ -462,11 +394,6 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
         this.action = 'move';
         this.render();
       });
-    for (const button of this.shell.querySelectorAll<HTMLButtonElement>('.boarding-cell[data-q]')) {
-      button.addEventListener('click', () =>
-        this.actOnHex({ q: Number(button.dataset.q), r: Number(button.dataset.r) })
-      );
-    }
     this.shell
       .querySelector<HTMLButtonElement>('[data-boarding-end]')
       ?.addEventListener('click', () => {
