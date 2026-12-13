@@ -149,7 +149,9 @@ export function createBoardingScene(onHex, onIdle) {
     const body = new THREE.Group();
     group.add(body);
     const label = document.createElement('span');
-    label.className = 'boarding-scene-unit-label';
+    label.className = 'boarding-scene-health';
+    const health = document.createElement('span');
+    label.append(health);
     labels.append(label);
     const actor = {
       id: unit.id,
@@ -157,6 +159,7 @@ export function createBoardingScene(onHex, onIdle) {
       body,
       marker,
       label,
+      health,
       hp: unit.hp,
       maxHp: unit.maxHp,
       ap: unit.ap,
@@ -310,7 +313,7 @@ export function createBoardingScene(onHex, onIdle) {
         THREE.AnimationUtils.subclip(meleeSequence, 'Machete_Stop', 96, 121, 30)
       );
     }
-    status.textContent = 'V49 geladen · Mausrad: Zoom · Ziehen: Drehen';
+    status.textContent = 'Mausrad: Zoom · Ziehen: Drehen';
     sync();
   }
 
@@ -504,7 +507,7 @@ export function createBoardingScene(onHex, onIdle) {
     const dt = Math.min(0.05, previousTime ? (now - previousTime) / 1000 : 0);
     previousTime = now;
     advance(dt);
-    if (!host.isConnected || viewport.clientWidth < 2) return;
+    if (!host.isConnected || viewport.clientWidth < 2 || viewport.clientHeight < 2) return;
     const w = viewport.clientWidth;
     const h = viewport.clientHeight;
     if (w !== width || h !== height) {
@@ -544,9 +547,8 @@ export function createBoardingScene(onHex, onIdle) {
         .project(camera);
       actor.label.style.left = ((p.x + 1) * width) / 2 + 'px';
       actor.label.style.top = ((1 - p.y) * height) / 2 + 'px';
-      actor.label.hidden = actor.dead;
-      actor.label.textContent =
-        actor.name + ' · HP ' + actor.hp + '/' + actor.maxHp + ' · AP ' + actor.ap;
+      actor.label.hidden = actor.dead || Math.abs(p.x) > 1 || Math.abs(p.y) > 1;
+      actor.health.style.transform = `scaleX(${THREE.MathUtils.clamp(actor.hp / actor.maxHp, 0, 1)})`;
     }
     renderer.render(scene, camera);
   }
