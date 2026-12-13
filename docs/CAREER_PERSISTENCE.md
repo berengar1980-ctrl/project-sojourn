@@ -1,5 +1,13 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## 3D-Enterkampf – flüchtige Präsentation
+
+Die 3D-Szene und ihre Animationswarteschlange sind reine Darstellung.
+Bewegungs- und Angriffsereignisse werden nicht gespeichert; RNG, AP, HP,
+Karten-IDs und Checkpoint-Schema bleiben unverändert. Beim Laden wird die
+Szene aus dem autoritativen Snapshot neu aufgebaut. Lokale GLB-Dateien
+werden nicht in Career-Saves geschrieben. Keine Save-Migration erforderlich.
+
 ## Enterkampf-Karten und Porträts (PR #492)
 
 Neue Begegnungen verwenden die fünf regulären Voidbound-Karten in der

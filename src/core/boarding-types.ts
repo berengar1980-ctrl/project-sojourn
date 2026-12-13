@@ -123,3 +123,47 @@ export interface BoardingAttackResult {
   readonly targetHp: number;
   readonly targetDefeated: boolean;
 }
+
+/** Visual-only events; never persisted and never used to resolve tactical rules. */
+export type BoardingPresentationEvent =
+  | {
+      readonly kind: 'move';
+      readonly unitId: string;
+      readonly from: BoardingHex;
+      readonly to: BoardingHex;
+    }
+  | {
+      readonly kind: 'attack';
+      readonly unitId: string;
+      readonly aim: BoardingHex;
+      readonly melee: boolean;
+      readonly results: readonly BoardingAttackResult[];
+    }
+  | { readonly kind: 'door'; readonly doorId: string };
+
+export interface BoardingTacticalService {
+  setPresentationSink(sink: ((event: BoardingPresentationEvent) => void) | null): void;
+  getSnapshot(): BoardingEncounterSnapshot;
+  selectUnit(unitId: string | null): BoardingEncounterSnapshot;
+  reachable(unitId: string, maximumAp?: number): Readonly<Record<string, number>>;
+  move(unitId: string, target: BoardingHex): boolean;
+  openDoor(unitId: string, doorId: string): boolean;
+  shoot(attackerId: string, targetId: string): BoardingAttackResult | null;
+  melee(attackerId: string, targetId: string): BoardingAttackResult | null;
+  fireCone(attackerId: string, aim: BoardingHex): readonly BoardingAttackResult[] | null;
+  suppress(attackerId: string, targetId: string): BoardingAttackResult | null;
+  suppressArea(unitId: string, center: BoardingHex): boolean;
+  overwatch(unitId: string, target: BoardingHex): boolean;
+  holdCover(unitId: string): boolean;
+  endTurn(): BoardingEncounterSnapshot;
+  retreat(): BoardingEncounterSnapshot;
+}
+
+export interface CreateBoardingEncounterOptions {
+  readonly seed: number;
+  readonly mapId?: string;
+  readonly playerUnits: readonly BoardingUnitTemplate[];
+  readonly enemyUnits: readonly BoardingUnitTemplate[];
+  readonly allowRetreat?: boolean;
+  readonly restore?: BoardingEncounterSnapshot;
+}

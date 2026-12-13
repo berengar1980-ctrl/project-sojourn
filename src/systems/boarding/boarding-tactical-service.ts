@@ -1,12 +1,14 @@
 import type {
   BoardingAttackResult,
+  BoardingPresentationEvent,
   BoardingEncounterSnapshot,
   BoardingHex,
   BoardingMapDefinition,
   BoardingOutcome,
   BoardingTeam,
   BoardingUnit,
-  BoardingUnitTemplate,
+  BoardingTacticalService,
+  CreateBoardingEncounterOptions,
   BoardingSuppressionZone,
 } from '../../core/boarding-types';
 import { boardingMapById } from '../../data/boarding/boarding-maps';
@@ -15,7 +17,6 @@ import {
   boardingHexBlocked,
   boardingHexDistance,
   boardingHexKey,
-  boardingHexNeighbours,
 } from './boarding-geometry';
 import { reactToDisengagement, reactToMovement } from './boarding-reactions';
 import { resolveBoardingCone } from './boarding-area-effects';
@@ -25,38 +26,15 @@ import {
   clamp,
   createRandom,
   createUnit,
-  damageAfterArmor,
+  boardingAttackDamage,
+  boardingMovementPath,
   defaultMap,
   meleeChance,
   placeTeam,
   reachableHexes,
 } from './boarding-tactical-rules';
 
-export interface BoardingTacticalService {
-  getSnapshot(): BoardingEncounterSnapshot;
-  selectUnit(unitId: string | null): BoardingEncounterSnapshot;
-  reachable(unitId: string, maximumAp?: number): Readonly<Record<string, number>>;
-  move(unitId: string, target: BoardingHex): boolean;
-  openDoor(unitId: string, doorId: string): boolean;
-  shoot(attackerId: string, targetId: string): BoardingAttackResult | null;
-  melee(attackerId: string, targetId: string): BoardingAttackResult | null;
-  fireCone(attackerId: string, aim: BoardingHex): readonly BoardingAttackResult[] | null;
-  suppress(attackerId: string, targetId: string): BoardingAttackResult | null;
-  suppressArea(unitId: string, center: BoardingHex): boolean;
-  overwatch(unitId: string, target: BoardingHex): boolean;
-  holdCover(unitId: string): boolean;
-  endTurn(): BoardingEncounterSnapshot;
-  retreat(): BoardingEncounterSnapshot;
-}
-
-interface CreateBoardingEncounterOptions {
-  readonly seed: number;
-  readonly mapId?: string;
-  readonly playerUnits: readonly BoardingUnitTemplate[];
-  readonly enemyUnits: readonly BoardingUnitTemplate[];
-  readonly allowRetreat?: boolean;
-  readonly restore?: BoardingEncounterSnapshot;
-}
+export type { BoardingTacticalService } from '../../core/boarding-types';
 
 class BoardingTacticalRuntime implements BoardingTacticalService {
   private readonly random: () => number;
@@ -64,6 +42,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
   private readonly units: BoardingUnit[];
   private readonly doorStates: Record<string, boolean>;
   private suppressionZones: BoardingSuppressionZone[] = [];
+  private presentationSink: ((event: BoardingPresentationEvent) => void) | null = null;
   private randomCalls = 0;
   private round = 1;
   private activeTeam: BoardingTeam = 'player';
@@ -107,6 +86,23 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
       this.writeLog('Entertrupps haben Position bezogen.');
       this.updateOutcome();
     }
+  }
+
+  setPresentationSink(sink: ((event: BoardingPresentationEvent) => void) | null): void {
+    this.presentationSink = sink;
+  }
+
+  private present(event: BoardingPresentationEvent): void {
+    this.presentationSink?.(event);
+  }
+
+  private presentAttack(
+    unitId: string,
+    aim: BoardingHex,
+    melee: boolean,
+    results: readonly BoardingAttackResult[]
+  ): void {
+    this.present({ kind: 'attack', unitId, aim: { q: aim.q, r: aim.r }, melee, results });
   }
 
   getSnapshot(): BoardingEncounterSnapshot {
@@ -160,16 +156,8 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     const costs = this.reachable(unitId);
     const cost = costs[boardingHexKey(target.q, target.r)];
     if (cost === undefined || cost <= 0 || cost > unit.ap) return false;
-    const path: BoardingHex[] = [];
-    let current: BoardingHex = target;
-    for (let currentCost = cost; currentCost > 0; currentCost -= 1) {
-      path.unshift(current);
-      const previous = boardingHexNeighbours(this.map, current).find(
-        (hex) => costs[boardingHexKey(hex.q, hex.r)] === currentCost - 1
-      );
-      if (!previous) return false;
-      current = previous;
-    }
+    const path = boardingMovementPath(this.map, costs, target, cost);
+    if (!path) return false;
     unit.holdingCover = false;
     let travelled = 0;
     for (const next of path) {
@@ -180,6 +168,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
       unit.r = next.r;
       unit.ap -= 1;
       travelled += 1;
+      this.present({ kind: 'move', unitId: unit.id, from, to: { ...next } });
       this.triggerReactions(unit);
       if (unit.hp <= 0 || this.outcome !== 'active') break;
     }
@@ -193,6 +182,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     if (!unit || !door || unit.ap < 1 || this.doorStates[doorId]) return false;
     if (boardingHexDistance(unit, door) !== 1) return false;
     this.doorStates[doorId] = true;
+    this.present({ kind: 'door', doorId });
     unit.ap -= 1;
     this.writeLog(unit.name + ' öffnet ein Schott.');
     return true;
@@ -228,6 +218,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
       true
     );
     if (results === null) return null;
+    this.presentAttack(unit.id, aim, false, results);
     this.writeLog(unit.name + ' bestreicht den Korridor: ' + results.length + ' Ziel(e).');
     this.updateOutcome();
     return results;
@@ -279,6 +270,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
         target.suppressed = true;
       }
     }
+    this.presentAttack(unit.id, center, false, []);
     this.writeLog(unit.name + ' legt ein Unterdrückungsfeld.');
     return true;
   }
@@ -343,14 +335,6 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     return this.random();
   }
 
-  private attackDamage(attacker: BoardingUnit, target: BoardingUnit, melee: boolean): number {
-    const profile = melee ? attacker.meleeWeapon : attacker.weapon;
-    const piercing = melee ? undefined : attacker.weapon.piercing;
-    let bonus = 0;
-    if (piercing && target.armor <= piercing.maxArmor) bonus = piercing.bonusDamage;
-    return damageAfterArmor(profile.damage, profile.armorPenetration, target.armor) + bonus;
-  }
-
   private reactiveAttack(
     attacker: BoardingUnit,
     target: BoardingUnit,
@@ -368,16 +352,28 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
         false
       );
       if (hits) {
+        this.presentAttack(attacker.id, target, false, hits);
         this.writeLog(attacker.name + ' reagiert mit Flammenkegel: ' + hits.length + ' Ziel(e).');
         this.updateOutcome();
         return;
       }
     }
     const hit = this.roll() * 100 < chance;
-    const damage = hit ? this.attackDamage(attacker, target, melee) : 0;
+    const damage = hit ? boardingAttackDamage(attacker, target, melee) : 0;
     target.hp = Math.max(0, target.hp - damage);
     if (melee) attacker.meleeActions += 1;
     else attacker.rangedActions += 1;
+    this.presentAttack(attacker.id, target, melee, [
+      {
+        attackerId: attacker.id,
+        targetId: target.id,
+        hit,
+        chancePercent: chance,
+        damage,
+        targetHp: target.hp,
+        targetDefeated: target.hp <= 0,
+      },
+    ]);
     const outcomeText = hit ? damage + ' Schaden.' : 'verfehlt.';
     this.writeLog(attacker.name + ' reagiert auf ' + target.name + ': ' + outcomeText);
     this.updateOutcome();
@@ -445,7 +441,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     const hit = this.roll() * 100 < chancePercent;
     if (melee) attacker.meleeActions += 1;
     else attacker.rangedActions += 1;
-    const damage = hit ? this.attackDamage(attacker, target, melee) : 0;
+    const damage = hit ? boardingAttackDamage(attacker, target, melee) : 0;
     target.hp = Math.max(0, target.hp - damage);
     const action = suppress ? 'unterdrückt' : melee ? 'greift an' : 'schießt auf';
     this.writeLog(
@@ -458,7 +454,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
         (hit ? damage + ' Schaden.' : 'verfehlt.')
     );
     this.updateOutcome();
-    return {
+    const result = {
       attackerId: attacker.id,
       targetId: target.id,
       hit,
@@ -467,6 +463,8 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
       targetHp: target.hp,
       targetDefeated: target.hp <= 0,
     };
+    this.presentAttack(attacker.id, target, melee, [result]);
+    return result;
   }
 
   private aliveUnits(team: BoardingTeam): BoardingUnit[] {
