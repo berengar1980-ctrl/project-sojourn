@@ -1,5 +1,5 @@
 import type { CrewDefinition, CrewMember, CrewSocialTraits } from '../../core/crew-types';
-import type { PlayerProfile } from '../../core/player-profile';
+import { playerPortraitUrl, type PlayerProfile } from '../../core/player-profile';
 import type { ShipDefinition, ShipStationSkill } from '../../core/ship-types';
 import type { ShipRuntimeOptions } from '../ships/ship-runtime';
 import { resolveShipGameplayStats } from '../ships/ship-stats';
@@ -11,6 +11,7 @@ import {
   createCrewMember,
   crewCapacity,
   crewManningStatus,
+  crewPortraitUrl,
   crewStationModifiers,
   effectiveCrewSkills,
   stationTrainingDaysNeeded,
@@ -316,7 +317,7 @@ function createCaptainCrewMember(profile: PlayerProfile): CrewMember {
       skills: profile.stationSkills,
       combatSkills: profile.combatSkills,
     }),
-    portraitAssetUrl: null,
+    portraitAssetUrl: playerPortraitUrl(profile.portraitId),
   };
 }
 
@@ -326,7 +327,13 @@ export function createCrewRosterService(
 ): CrewRosterService {
   const restored = checkpoint ? stageCareerCrewCheckpoint(checkpoint) : null;
   const members: CrewMember[] = restored
-    ? restored.members.map(cloneMember)
+    ? restored.members.map((member) => ({
+        ...cloneMember(member),
+        portraitAssetUrl:
+          member.id === 'player' && profile
+            ? playerPortraitUrl(profile.portraitId)
+            : (member.portraitAssetUrl ?? crewPortraitUrl(member.id)),
+      }))
     : profile
       ? [createCaptainCrewMember(profile)]
       : [];

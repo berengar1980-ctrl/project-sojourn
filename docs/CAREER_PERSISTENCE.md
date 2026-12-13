@@ -1,5 +1,21 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Enterkampf-Karten und Porträts (PR #492)
+
+Neue Begegnungen verwenden die fünf regulären Voidbound-Karten in der
+ursprünglichen Seed-Reihenfolge. Aktive gespeicherte Begegnungen behalten
+ihre gespeicherte Karte und Einheitenpositionen; die expliziten Wrackkarten
+bleiben weiterhin auswählbar. Bestehende Karten-IDs bleiben gültig.
+
+Die optionale `portraitAssetUrl` wird aus den vorhandenen Crew- und
+Spielerprofilen beziehungsweise statischen Asset-IDs abgeleitet. Beim Restore
+aktiver Begegnungen wird sie aus den passenden Einheitentemplates neu
+zugeordnet. Ältere Einheiten ohne Porträt bleiben gültig; fehlende Bilder
+werden durch Initialen ersetzt. Die Porträtanzeige ist keine zusätzliche
+Gameplay-Autorität. Bestehende Checkpoint-Owner und Save-Version bleiben
+unverändert; keine Migration erforderlich. Die erweiterten Boarding-Tests
+prüfen Kartenwahl, Layout, Startpositionen und Weitergabe der Crew-Porträts.
+
 ## Menü-Soundtrack (PR #490)
 
 **Keine Änderung am Career-Save:** Der gemeinsame Menü-Musikplayer, seine

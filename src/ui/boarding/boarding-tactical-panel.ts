@@ -6,6 +6,11 @@ import type {
 import type { CrewBoardingEncounter } from '../../systems/boarding/crew-boarding-adapter';
 import { boardingHexDistance, boardingHexKey } from '../../systems/boarding/boarding-geometry';
 import { createBoardingCheckpointStore } from '../../systems/boarding/boarding-checkpoint-service';
+import {
+  boardingPortraitMarkup,
+  boardingRosterMarkup,
+  escapeBoardingText,
+} from './boarding-roster-markup';
 
 export interface BoardingTacticalPanel {
   update(): void;
@@ -96,19 +101,6 @@ function boardingActionButton(
   const pressed = selectedAction === action ? 'aria-pressed="true"' : '';
   const unavailable = disabled ? 'disabled' : '';
   return `<button type="button" data-boarding-action="${action}" ${pressed} ${unavailable}>${name}</button>`;
-}
-
-function escapeBoardingText(value: string): string {
-  return value.replace(/[&<>"']/g, (symbol) => {
-    const substitutions: Record<string, string> = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;',
-    };
-    return substitutions[symbol] ?? symbol;
-  });
 }
 
 function boardingActionStatus(
@@ -282,7 +274,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
       ? (unit.overwatch ? ' · WACHE' : '') + (unit.suppressed ? ' · NIEDER' : '')
       : '';
     const body = unit
-      ? `<strong>${unit.name}</strong><small>HP ${unit.hp}/${unit.maxHp} · AP ${unit.ap}${flags}</small>`
+      ? `${boardingPortraitMarkup(unit)}<strong>${escapeBoardingText(unit.name)}</strong><small>HP ${unit.hp}/${unit.maxHp} · AP ${unit.ap}${flags}</small>`
       : door
         ? '<span>SCHOTT</span>'
         : '';
@@ -360,15 +352,27 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
           ${button('overwatch', 'FEUERBEREITSCHAFT · 2 AP', cannotOverwatch)}
           <button type="button" data-boarding-hold ${cannotHold ? 'disabled' : ''}>DECKUNG HALTEN</button>
         </div>
-        <div class="boarding-unit-detail">${details}</div>
+        <div class="boarding-unit-detail">${selected ? boardingPortraitMarkup(selected) : ''}<span>${escapeBoardingText(details)}</span></div>
       </div>
       <div class="boarding-grid" style="--boarding-columns:${snapshot.map.columns}">${this.gridMarkup(snapshot, reachable)}</div>
-      <aside class="boarding-log">${log}</aside>
+      <aside class="boarding-log">${boardingRosterMarkup(snapshot)}<h3>GEFECHTSPROTOKOLL</h3>${log}</aside>
     `;
     this.bindControls();
   }
 
   private bindControls(): void {
+    for (const image of this.shell.querySelectorAll<HTMLImageElement>('.boarding-portrait img')) {
+      const showFallback = (): void => image.remove();
+      image.addEventListener('error', showFallback, { once: true });
+      if (image.complete && image.naturalWidth === 0) showFallback();
+    }
+    for (const button of this.shell.querySelectorAll<HTMLButtonElement>('[data-boarding-unit]')) {
+      button.addEventListener('click', () => {
+        this.tactical.selectUnit(button.dataset.boardingUnit ?? null);
+        this.action = 'move';
+        this.render();
+      });
+    }
     this.shell
       .querySelector<HTMLButtonElement>('[data-boarding-save]')
       ?.addEventListener('click', () => {

@@ -131,4 +131,83 @@ function enemy(id) {
   assert.equal(result.outcome, 'retreat');
 }
 
+{
+  // VOIDBOUND regular boarding map order; wreck-specific maps remain opt-in.
+  const expected = [
+    'long-corridor',
+    'bulkhead-door',
+    'security-corridor',
+    'cross-wall',
+    'central-breach',
+  ];
+  for (let seed = -10; seed <= 10; seed += 1) {
+    const service = boarding.createBoardingTacticalService({
+      seed,
+      playerUnits: Array.from({ length: 4 }, (_, i) => player('player-' + i)),
+      enemyUnits: Array.from({ length: 4 }, (_, i) => enemy('enemy-' + i)),
+    });
+    const { map, units, doorStates } = service.getSnapshot();
+    assert.equal(map.id, expected[Math.abs(seed) % expected.length]);
+    assert.equal(map.columns, 9);
+    assert.equal(map.rows, 7);
+    const positions = units.map((unit) => unit.q + ',' + unit.r);
+    assert.equal(new Set(positions).size, units.length);
+    for (const unit of units) {
+      assert(unit.q >= 0 && unit.q < map.columns && unit.r >= 0 && unit.r < map.rows);
+      assert(!map.walls.includes(unit.q + ',' + unit.r));
+      assert(!map.doors.some((door) => door.q === unit.q && door.r === unit.r));
+    }
+    for (const door of map.doors) assert.equal(doorStates[door.id], false);
+  }
+  const securityService = boarding.createBoardingTacticalService({
+    seed: 0,
+    mapId: 'security-corridor',
+    playerUnits: [player('alpha')],
+    enemyUnits: [enemy('hostile')],
+  });
+  const security = securityService.getSnapshot().map;
+  assert.deepEqual(security.walls, [
+    '2,0',
+    '3,0',
+    '4,0',
+    '5,0',
+    '6,0',
+    '2,6',
+    '3,6',
+    '4,6',
+    '5,6',
+    '6,6',
+    '4,1',
+    '4,5',
+  ]);
+  assert.deepEqual(security.cover, [
+    { q: 3, r: 1, side: 0 },
+    { q: 5, r: 1, side: 3 },
+    { q: 3, r: 5, side: 0 },
+    { q: 5, r: 5, side: 3 },
+    { q: 2, r: 3, side: 0 },
+    { q: 6, r: 3, side: 3 },
+  ]);
+  const crossService = boarding.createBoardingTacticalService({
+    seed: 0,
+    mapId: 'cross-wall',
+    playerUnits: [player('alpha')],
+    enemyUnits: [enemy('hostile')],
+  });
+  const cross = crossService.getSnapshot().map;
+  assert.deepEqual(cross.walls, ['2,2', '3,2', '5,2', '6,2', '2,4', '3,4', '5,4', '6,4']);
+  assert.deepEqual(cross.cover, [
+    { q: 3, r: 3, side: 0 },
+    { q: 5, r: 3, side: 3 },
+    { q: 4, r: 1, side: 5 },
+    { q: 4, r: 5, side: 2 },
+  ]);
+  for (const map of [security, cross]) {
+    assert.deepEqual(map.doors, [
+      { id: 'door-4-2', q: 4, r: 2 },
+      { id: 'door-4-4', q: 4, r: 4 },
+    ]);
+  }
+}
+
 console.log('PASS tactical boarding maps, AP movement, doors, attacks, victory and retreat');

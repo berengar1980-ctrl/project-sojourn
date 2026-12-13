@@ -3395,3 +3395,13 @@ Rang 7 ergänzt Erzproben aus zwei Feldern, die Spur einer verschollenen
 Expedition, zwei aufeinanderfolgende Versorgungslieferungen und die
 Sicherung eines Handelshafens nach einem Piratensieg. Die Kriterien für
 den Aufstieg bleiben offen. Bestehende Feature-IDs behalten ihren Status.
+
+## Review-Log (2026-12-13): Enterkampf-Karten und Crew-Porträts (PR #492)
+
+Keine Statusänderung der bestehenden Feature-IDs. Die fünf regulären
+Voidbound-Enterkampf-Karten sind in ihrer ursprünglichen Seed-Reihenfolge
+verfügbar; die vorhandenen Wrackkarten bleiben explizit auswählbar.
+Crew-Porträts und Initialen-Fallback ergänzen die taktische Darstellung.
+Die gemeinsame Enterkampf-Engine, Aktionsregeln und Checkpoint-Owner bleiben
+unverändert. Die Porträt- und Truppdarstellung liegt in einem eigenen UI-Modul.
+Regressionstests prüfen Kartenlayouts, Startpositionen und Crew-Porträts.
