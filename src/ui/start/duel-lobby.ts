@@ -302,32 +302,32 @@ export function createDuelLobby(
   let canceled = false;
   let frame = 0;
   let duelGeneration = 0;
-  const render = (): void => {
-    cards.replaceChildren(...drafts.map((draft, index) => playerCard(index, draft, ships, render)));
-  };
-  boarding.addEventListener('click', () => {
+  const stopSpaceDuel = (): void => {
     duelGeneration += 1;
     cancelAnimationFrame(frame);
     activePanel?.destroy();
     activePanel = null;
-    boardingPanel?.destroy();
     audio.clearPlayerRcs();
-    const setups = duelSetups(drafts, ships);
+  };
+  const returnToLobby = (): void => {
+    stopSpaceDuel();
+    boardingPanel?.destroy();
+    boardingPanel = null;
+    root.replaceChildren(shell);
+    onCombatActiveChange(false);
+  };
+  const render = (): void => {
+    cards.replaceChildren(...drafts.map((draft, index) => playerCard(index, draft, ships, render)));
+  };
+  boarding.addEventListener('click', () => {
+    stopSpaceDuel();
+    boardingPanel?.destroy();
     onCombatActiveChange(true);
-    boardingPanel = openDuelBoarding(root, setups, () => {
-      boardingPanel?.destroy();
-      boardingPanel = null;
-      root.replaceChildren(shell);
-      onCombatActiveChange(false);
-    });
+    boardingPanel = openDuelBoarding(root, duelSetups(drafts, ships), returnToLobby);
   });
   fight.addEventListener('click', () => {
-    // Invalidate any existing animation callback before creating another duel.
-    duelGeneration += 1;
-    cancelAnimationFrame(frame);
-    activePanel?.destroy();
+    stopSpaceDuel();
     const generation = duelGeneration;
-    audio.clearPlayerRcs();
     const setups = duelSetups(drafts, ships);
     const hardpoints = getShipDefinition(setups[0]!.shipId)?.sprite.hardpoints;
     // Preserve the same prepared combatants on every PvP map: in particular,
@@ -343,15 +343,7 @@ export function createDuelLobby(
     activePanel = createFleetNativeCombatPanel({
       root,
       combat,
-      onReturn: () => {
-        duelGeneration += 1;
-        cancelAnimationFrame(frame);
-        activePanel?.destroy();
-        activePanel = null;
-        audio.clearPlayerRcs();
-        root.replaceChildren(shell);
-        onCombatActiveChange(false);
-      },
+      onReturn: returnToLobby,
     });
     let previous = performance.now();
     const tick = (now: number): void => {
@@ -376,9 +368,7 @@ export function createDuelLobby(
     destroy() {
       canceled = true;
       window.removeEventListener('sojourn:simulation-pause-change', onPauseChange);
-      duelGeneration += 1;
-      cancelAnimationFrame(frame);
-      activePanel?.destroy();
+      stopSpaceDuel();
       boardingPanel?.destroy();
       onCombatActiveChange(false);
       settingsMenu.destroy();
