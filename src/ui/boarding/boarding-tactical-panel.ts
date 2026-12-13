@@ -120,7 +120,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
       const { createBoardingScene } = await import('./boarding-scene.js');
       if (this.destroyed) return;
       this.scene = createBoardingScene(
-        (hex) => this.actOnHex(hex),
+        (hex: BoardingHex) => this.actOnHex(hex),
         () => {
           if (!this.destroyed) this.render();
         }
