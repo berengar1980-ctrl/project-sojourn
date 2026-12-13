@@ -87,6 +87,14 @@ const paths: Record<ShipRole, CareerPath> = {
         'available',
         'supply'
       ),
+      stage(
+        'expedition',
+        'Expeditionslogistiker',
+        'Zwei Außenposten in Folge mit verschiedenen Waren versorgen',
+        'Noch offen',
+        'available',
+        'supply'
+      ),
     ],
   },
   mining: {
@@ -139,6 +147,14 @@ const paths: Record<ShipRole, CareerPath> = {
         'available',
         'supply'
       ),
+      stage(
+        'mining-expedition',
+        'Expeditionsbergbauer',
+        'In zwei gefährlichen Feldern je zwei Erzsorten beproben',
+        'Noch offen',
+        'available',
+        'supply'
+      ),
     ],
   },
   salvage: {
@@ -186,6 +202,14 @@ const paths: Record<ShipRole, CareerPath> = {
         'Flugschreiber auslesen, das verborgene Archiv orten und ein modifiziertes Modul bergen',
         'Noch offen',
         'available'
+      ),
+      stage(
+        'salvage-expedition',
+        'Expeditionsberger',
+        'Die Spur einer verschollenen Expedition über zwei Wrackfelder verfolgen',
+        'Noch offen',
+        'available',
+        'supply'
       ),
     ],
   },
@@ -236,6 +260,14 @@ const paths: Record<ShipRole, CareerPath> = {
         'escort',
         'Geleitführer',
         'Einen reisenden Frachter begleiten und bei Überfällen eingreifen',
+        'Noch offen',
+        'available',
+        'patrol'
+      ),
+      stage(
+        'military',
+        'Sektorverteidiger',
+        'Einen Piraten besiegen und den Orbit eines Handelshafens sichern',
         'Noch offen',
         'available',
         'patrol'
