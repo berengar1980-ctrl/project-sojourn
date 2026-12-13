@@ -3350,7 +3350,9 @@ body {
   overflow: hidden;
   background: #14232b;
   color: #d7edf1;
-  font: bold 12px ui-monospace, monospace;
+  font-weight: bold;
+  font-size: 12px;
+  font-family: ui-monospace, monospace;
 }
 
 .boarding-portrait.enemy {
@@ -3372,10 +3374,7 @@ body {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(
-    transparent var(--boarding-health),
-    rgba(0, 0, 0, 0.65) 0
-  );
+  background: conic-gradient(transparent var(--boarding-health), rgba(0, 0, 0, 0.65) 0);
   pointer-events: none;
 }
 
