@@ -159,12 +159,13 @@ function enemy(id) {
     }
     for (const door of map.doors) assert.equal(doorStates[door.id], false);
   }
-  const security = boarding.createBoardingTacticalService({
+  const securityService = boarding.createBoardingTacticalService({
     seed: 0,
     mapId: 'security-corridor',
     playerUnits: [player('alpha')],
     enemyUnits: [enemy('hostile')],
-  }).getSnapshot().map;
+  });
+  const security = securityService.getSnapshot().map;
   assert.deepEqual(security.walls, [
     '2,0',
     '3,0',
@@ -187,12 +188,13 @@ function enemy(id) {
     { q: 2, r: 3, side: 0 },
     { q: 6, r: 3, side: 3 },
   ]);
-  const cross = boarding.createBoardingTacticalService({
+  const crossService = boarding.createBoardingTacticalService({
     seed: 0,
     mapId: 'cross-wall',
     playerUnits: [player('alpha')],
     enemyUnits: [enemy('hostile')],
-  }).getSnapshot().map;
+  });
+  const cross = crossService.getSnapshot().map;
   assert.deepEqual(cross.walls, ['2,2', '3,2', '5,2', '6,2', '2,4', '3,4', '5,4', '6,4']);
   assert.deepEqual(cross.cover, [
     { q: 3, r: 3, side: 0 },
