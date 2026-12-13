@@ -161,6 +161,7 @@ export function createSalvageEventController(
     },
 
     inspect(wreck) {
+      if (wreck.relicRole) return null;
       if (attempted.has(wreck.id)) return pending?.state ?? null;
       attempted.add(wreck.id);
       const type = eventType(random());

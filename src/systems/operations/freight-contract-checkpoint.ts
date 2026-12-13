@@ -1,8 +1,9 @@
+import { validFieldWork, type SupplyOrder } from './field-assignments';
 import type { PlayerEconomyState } from '../../core/economy-types';
 import type { EconomyMarketService } from '../economy/market-service';
 
 export type FreightFaction = 'veylan' | 'mercator' | 'independent';
-export type FreightOutcome = 'delivered' | 'stolen' | 'lost' | 'ambush';
+export type FreightOutcome = 'delivered' | 'stolen' | 'lost' | 'ambush' | 'late' | 'returned';
 
 export interface FreightOffer {
   readonly id: string;
@@ -12,12 +13,18 @@ export interface FreightOffer {
   readonly tons: number;
   readonly reward: number;
   readonly faction: FreightFaction;
+  readonly deadline?: number;
+  readonly mandate?: boolean;
   readonly kind: 'contract' | 'distress' | 'trap';
   readonly npcId?: string;
   readonly pirateIds?: readonly string[];
 }
 
+export type { SupplyOrder } from './field-assignments';
 export interface FreightCheckpoint {
+  readonly supply?: SupplyOrder;
+  readonly intel?: boolean;
+
   readonly version: 1;
   readonly day: number;
   readonly offers: readonly FreightOffer[];
@@ -39,6 +46,15 @@ function positive(value: unknown): value is number {
 function ids(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(id) && new Set(value).size === value.length;
 }
+function validMandate(v: Record<string, unknown>) {
+  return (
+    v.mandate === undefined ||
+    (v.mandate === true &&
+      v.kind === 'contract' &&
+      v.faction !== 'independent' &&
+      v.deadline === undefined)
+  );
+}
 function validOffer(value: unknown): value is FreightOffer {
   if (
     !record(value) ||
@@ -52,6 +68,9 @@ function validOffer(value: unknown): value is FreightOffer {
     !['veylan', 'mercator', 'independent'].includes(String(value.faction))
   )
     return false;
+  if (!validMandate(value)) return false;
+  if (value.deadline !== undefined && (!positive(value.deadline) || value.kind !== 'contract'))
+    return false;
   if (value.kind === 'contract') return value.npcId === undefined && value.pirateIds === undefined;
   if (value.kind === 'distress') return id(value.npcId) && value.pirateIds === undefined;
   return value.kind === 'trap' && ids(value.pirateIds) && value.pirateIds.length >= 3;
@@ -60,6 +79,7 @@ function validOffer(value: unknown): value is FreightOffer {
 function validBoard(value: Record<string, unknown>): boolean {
   return (
     value.version === 1 &&
+    (value.intel === undefined || typeof value.intel === 'boolean') &&
     typeof value.day === 'number' &&
     Number.isSafeInteger(value.day) &&
     value.day >= -1 &&
@@ -70,7 +90,7 @@ function validBoard(value: Record<string, unknown>): boolean {
     ids(value.closed) &&
     value.closed.length <= 100 &&
     (value.trackedId === null || id(value.trackedId)) &&
-    [null, 'delivered', 'stolen', 'lost', 'ambush'].includes(
+    [null, 'delivered', 'stolen', 'lost', 'ambush', 'late', 'returned'].includes(
       value.lastOutcome as FreightOutcome | null
     )
   );
@@ -95,6 +115,11 @@ export function stageFreightCheckpoint(
     throw new Error('Invalid freight contract checkpoint');
   }
   const saved = value as unknown as FreightCheckpoint;
+  if (
+    saved.supply !== undefined &&
+    (!validSupply(saved.supply) || saved.active || saved.closed.includes(saved.supply.id))
+  )
+    throw new Error('Invalid supply order');
   if (!validActive(saved, player)) {
     throw new Error('Invalid active freight contract or missing cargo');
   }
@@ -107,11 +132,37 @@ export function stageFreightCheckpoint(
   return structuredClone(saved);
 }
 
+function validSupply(s: SupplyOrder): boolean {
+  return (
+    record(s) &&
+    id(s.id) &&
+    id(s.targetId) &&
+    id(s.resourceId) &&
+    (s.role === 'mining' || s.role === 'salvage' || s.role === 'freighter') &&
+    validFieldWork(s) &&
+    positive(s.tons) &&
+    positive(s.reward) &&
+    positive(s.deadline) &&
+    Number.isSafeInteger(s.collected) &&
+    s.collected >= 0 &&
+    s.collected <= s.tons
+  );
+}
 export function validateFreightReferences(
   saved: FreightCheckpoint,
   markets: EconomyMarketService,
   locations: ReadonlySet<string>
 ): void {
+  const s = saved.supply;
+  if (
+    s &&
+    (!locations.has(s.targetId) ||
+      (s.work
+        ? !locations.has(s.work.fieldId) || !markets.getMarket(s.targetId)
+        : !markets.getEntry(s.targetId, s.resourceId) ||
+          !markets.getMarket(s.targetId)?.needs.has(s.resourceId)))
+  )
+    throw new Error('Unknown supply market');
   for (const offer of [...saved.offers, ...(saved.active ? [saved.active] : [])]) {
     if (
       !locations.has(offer.sourceId) ||

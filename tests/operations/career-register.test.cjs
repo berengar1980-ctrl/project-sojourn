@@ -17,8 +17,8 @@ const model = {
 };
 for (const shipRole of roles) {
   const current = careerPath(shipRole);
-  assert.equal(current.stages.length, 7);
-  assert.equal(new Set(current.stages.map((s) => s.id)).size, 7);
+  assert.equal(current.stages.length, 6);
+  assert.equal(new Set(current.stages.map((s) => s.id)).size, 6);
   assert.equal(current.stages[0].readiness, 'available');
   const html = careerMarkup({ ...model, shipRole });
   assert.ok(html.includes(current.title));
@@ -28,8 +28,8 @@ for (const shipRole of roles) {
   assert.ok(html.includes('noch nicht aktiv'));
   assert.ok(html.includes('career-stage--locked'));
   assert.ok(html.includes('career-lock'));
-  assert.ok(html.includes('Rang 01 / 07'));
-  assert.ok(html.includes('In Vorbereitung'));
+  assert.ok(html.includes('Rang 01 / 06'));
+  assert.match(careerMarkup({ ...model, shipRole, careerLevel: 7 }), /Rang 06 \/ 06/);
 }
 const patrol = careerMarkup({ ...model, shipRole: 'patrol' });
 assert.ok(patrol.includes('4 / 10 bis zum nächsten Dienstgrad'));
@@ -57,6 +57,11 @@ for (const [shipRole, tab, required] of [
   ['mining', 'claims', 3],
   ['salvage', 'claims', 2],
   ['patrol', 'patrol', 1],
+  ['patrol', 'pirate-hunt', 2],
+  ['patrol', 'intervention', 3],
+  ['patrol', 'customs', 4],
+  ['patrol', 'bounty', 5],
+  ['patrol', 'escort', 6],
 ]) {
   assert.equal(requiredCareerLevel(shipRole, tab), required);
   assert.equal(careerTabUnlocked({ shipRole, careerLevel: required }, tab), true);
@@ -88,3 +93,9 @@ const unlockedClaim = careerTabMarkup(
 assert.ok(unlockedClaim.includes('aria-pressed="true"'));
 assert.ok(!unlockedClaim.includes('disabled'));
 assert.ok(!unlockedClaim.includes('career-lock'));
+
+const [distress, podRecovery] = careerPath('salvage').stages.slice(3, 5);
+assert.match(distress.activity, /reparieren.*abschleppen.*evakuieren/);
+assert.equal(distress.readiness, 'available');
+assert.equal(podRecovery.id, 'pod-recovery');
+assert.equal(podRecovery.readiness, 'available');

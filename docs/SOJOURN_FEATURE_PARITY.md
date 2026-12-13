@@ -3359,3 +3359,32 @@ zusätzliche Wrackraster sind auf 8 MiB begrenzt. Die Szenenwechsel-Sperre
 verhindert nur doppelte Aufrufe während des ausstehenden Wechsels.
 Der Browsertest trennt Umgebung und Scheinwerfer in zwei Prüfphasen.
 Keine Statusänderung der Feature-IDs oder Änderung der Spielregeln.
+
+### 13.12.2026 · Bergungskarriere
+
+Rang 4 bündelt Reparatur, Abschleppen und Evakuierung. Auf Rang 5 gibt es
+die Rettungskapsel im 6-gegen-6-Gefecht. Die temporären Schiffe verwenden
+reguläre Modelle und Ausrüstung, die Sektorbesetzung bleibt erhalten.
+Für die bestehenden Feature-IDs ergibt sich keine Statusänderung.
+
+### 13.12.2026 · Reliktjäger
+
+Auf Testrang 6 führt das Signal „Stummes Archiv“ in ein Wrackfeld.
+Drei Flugschreiber liefern nacheinander einen Hinweis auf die Sektion,
+ihre Position und die Sicherung für eine gefahrlose Extraktion.
+Wer früher birgt, riskiert den Verlust des modifizierten Moduls.
+Die Aufstiegsbedingung bleibt offen. Der Status bestehender Feature-IDs bleibt gleich.
+
+### 13.12.2026 · Patrouillendienst und sechs Testränge
+
+Alle vier Laufbahnen enden vorläufig bei Rang 6. Die Patrouille trennt freie
+Piratenjagd, Notrufe während laufender Verfolgungen, Verdachtskontrollen,
+Kopfgelder und den Geleitschutz eines einzelnen Frachters. Die Kriterien für
+den Aufstieg bleiben offen. Bestehende Feature-IDs behalten ihren Status.
+
+### 13.12.2026 · Bergbau- und Handelsaufträge
+
+Feldvermessung, Tiefenproben und die Bewirtschaftung mehrerer Konzessionen
+nutzen die vorhandenen Scans und Abbauvorgänge. Frachter können Hausmandate
+übernehmen, Auskünfte kaufen und Engpässe auf eigene Rechnung beliefern.
+Für bestehende Feature-IDs ergibt sich keine Statusänderung.

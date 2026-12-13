@@ -68,6 +68,7 @@ export interface SalvageComponentCandidate {
 }
 
 export interface SalvageWreck {
+  readonly relicRole?: 'recorder' | 'vault';
   readonly id: string;
   readonly name: string;
   readonly kind: SalvageWreckKind;
@@ -200,7 +201,8 @@ export interface SalvageLocalSpaceSnapshot {
   readonly cargoCapacityTons: number;
 }
 
-export type SectorSalvageEventType = 'special-wreck' | 'distress-rescue';
+export type SectorSalvageEventType =
+  'special-wreck' | 'distress-rescue' | 'pod-recovery' | 'relics';
 export type DistressDamageType =
   | 'nav_bus'
   | 'drive_control'
@@ -252,4 +254,15 @@ export interface DistressActionResult {
   readonly rewardCredits: number;
   readonly towDestinationId: string | null;
   readonly workHours: number;
+}
+
+export function salvageEventTarget(npc: object, id: unknown): boolean {
+  return (
+    'job' in npc &&
+    npc.job === 'salvager' &&
+    'salvageEventId' in npc &&
+    typeof id === 'string' &&
+    id === npc.salvageEventId &&
+    /^salvage-(?:special|distress)-[0-9]+-[0-9]+$/.test(id)
+  );
 }

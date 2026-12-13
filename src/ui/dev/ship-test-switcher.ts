@@ -1,3 +1,4 @@
+import { MAX_CAREER_LEVEL } from '../../core/career-access';
 import type { ShipDefinition } from '../../core/ship-types';
 
 export interface ShipTestSwitcher {
@@ -10,6 +11,8 @@ interface ShipTestSwitcherOptions {
   readonly ships: readonly ShipDefinition[];
   readonly activeShipId: string;
   readonly disabled?: boolean;
+  readonly testLevel?: number;
+  readonly onLevel?: (level: number) => void;
   readonly onSelect: (shipId: string) => void;
 }
 
@@ -25,6 +28,20 @@ export function createShipTestSwitcher(options: ShipTestSwitcherOptions): ShipTe
   const select = wrapper.querySelector<HTMLSelectElement>('.ship-test-switcher__select');
   if (!select) throw new Error('Ship test switcher is incomplete.');
 
+  if (options.onLevel) {
+    const level = document.createElement('select');
+    level.className = 'ship-test-switcher__select';
+    level.setAttribute('aria-label', 'Auftragsrang testen');
+    for (let i = 1; i <= MAX_CAREER_LEVEL; i++) {
+      const option = document.createElement('option');
+      option.value = String(i);
+      option.textContent = i === 1 ? 'Aufträge · normal' : 'Aufträge · Testrang ' + i;
+      level.append(option);
+    }
+    level.value = String(Math.min(options.testLevel ?? 1, MAX_CAREER_LEVEL));
+    level.onchange = () => options.onLevel?.(Number(level.value));
+    wrapper.append(level);
+  }
   for (const ship of options.ships) {
     const option = document.createElement('option');
     option.value = ship.id;

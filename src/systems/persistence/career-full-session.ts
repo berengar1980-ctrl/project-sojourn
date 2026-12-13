@@ -148,6 +148,10 @@ export function captureCareerFullSession(
     ships.research,
     ships.operating
   );
+  const crew = session.crew.exportState();
+  const assignments = Object.fromEntries(
+    Object.entries(crew.assignments).filter(([shipId]) => ships.ownership.owns(shipId))
+  );
   return validateCareerSnapshot({
     version: 1,
     sections: {
@@ -162,7 +166,7 @@ export function captureCareerFullSession(
         society: captureCareerPlayerSociety(session.society),
       },
       ships: playerShips,
-      crew: session.crew.exportState(),
+      crew: { ...crew, assignments },
       economy: captureCareerEconomySession(commerce.economy),
       npcs: captureCareerNpcs(baseWorld, commerce.npcs),
       operations: captureCareerOperationsSession(session.operations),

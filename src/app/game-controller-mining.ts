@@ -1,3 +1,4 @@
+import type { FieldEvidence } from '../systems/operations/field-assignments';
 import { resolveWorkTractor } from '../systems/local-space/work-target-stabilization';
 import type { HullScar } from '../core/hull-scars';
 import type { LocalSpaceInstance } from '../core/local-space-types';
@@ -19,6 +20,13 @@ import {
   type ShipRuntimeOptions,
 } from '../systems/ships';
 
+type FieldInteractionOptions = Pick<
+  LocalSpaceServiceOptions,
+  'additionalObstacles' | 'onAdditionalObstacleContact' | 'getTrafficObstacles'
+> & {
+  readonly recordField?: (e: FieldEvidence) => void;
+  readonly hullScars?: readonly HullScar[];
+};
 export function createMiningLocalSpace(
   ship: ShipDefinition,
   seed: number,
@@ -30,10 +38,7 @@ export function createMiningLocalSpace(
   claims?: AsteroidClaimRegistry,
   isTheftDetected?: (ownerId: string, asteroidId: string) => boolean,
   persistentField?: LocalSpaceInstance,
-  wreckPhysics?: Pick<
-    LocalSpaceServiceOptions,
-    'additionalObstacles' | 'onAdditionalObstacleContact' | 'getTrafficObstacles'
-  > & { readonly hullScars?: readonly HullScar[] }
+  wreckPhysics?: FieldInteractionOptions
 ): LocalSpaceService {
   const runtime = resolveShipRuntimeSetup(ship, runtimeOptions);
   const flightPerformance = resolveShipCombatMovementStats(
@@ -67,6 +72,7 @@ export function createMiningLocalSpace(
       yieldMultiplier: runtime.mining.yieldMultiplier * runtime.crewEffects.mining.yieldMultiplier,
     },
     systems: miningShipSystems(runtime, currentHullHp, wreckPhysics?.hullScars),
+    onShortScan: (rock) => wreckPhysics?.recordField?.({ fieldId: location.id, rock, owner: null }),
     fundMiningBonus: (asteroidId, id, amount) =>
       mining.fundDiscoveredOre?.(id, JSON.stringify([location.id, asteroidId]), amount) ?? 0,
     onMiningChunkCollected: (resourceId, amount, asteroidId) => {
@@ -80,6 +86,13 @@ export function createMiningLocalSpace(
       if (accepted > 0 && asteroidId && claims) {
         const rock = instance.asteroids.find((candidate) => candidate.id === asteroidId);
         const owner = rock ? claims.claim(location.id, rock) : null;
+        if (rock)
+          wreckPhysics?.recordField?.({
+            fieldId: location.id,
+            rock,
+            owner: owner?.ownerId ?? null,
+            extraction: { resourceId, amount: accepted },
+          });
         if (owner && owner.ownerId !== 'player') {
           const unitValue = miningResourceById(resourceId)?.baseValue ?? 1;
           claims.recordUnauthorizedExtraction(

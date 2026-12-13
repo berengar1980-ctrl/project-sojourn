@@ -36,6 +36,7 @@ export interface ControllerPanels {
 }
 
 export interface ControllerRuntimeState {
+  missionTestLevel?: number;
   activeShip: ShipDefinition;
   selectedClaimTarget?: { readonly locationId: string; readonly asteroidId: string } | null;
   readonly starterShipId: string;

@@ -1,3 +1,4 @@
+import { salvageEventTarget } from '../../core/salvage-types';
 import { assignNpcCrew } from '../../data/crew/npc-crew';
 import { getShipDefinition } from '../ships/ship-registry';
 import type { SectorNpcState } from '../../core/npc-types';
@@ -25,15 +26,6 @@ function position(value: unknown): boolean {
 
 function location(world: WorldMap, id: unknown): boolean {
   return typeof id === 'string' && world.locations.some((item) => item.id === id);
-}
-
-function salvageEventTarget(npc: Record<string, unknown>, id: unknown): boolean {
-  return (
-    npc.job === 'salvager' &&
-    typeof id === 'string' &&
-    id === npc.salvageEventId &&
-    /^salvage-(?:special|distress)-[0-9]+-[0-9]+$/.test(id)
-  );
 }
 
 function npcLocation(world: WorldMap, npc: Record<string, unknown>, id: unknown): boolean {

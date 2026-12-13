@@ -14,6 +14,8 @@ import type {
 import {
   combatShieldCenter,
   segmentShieldHit,
+  neutralProjectileHit,
+  neutralBeamHit,
   firstObstacleHit,
   applyDamage,
   projectileSpeed,
@@ -64,16 +66,12 @@ function fireRuntimeInstantWeapon(
   const targetPoint = hit ? aimCenter : missedShotEnd(muzzle, aimCenter);
   const shieldHit = hit ? segmentShieldHit(muzzle, targetPoint, target) : null;
   const beamEnd = shieldHit?.point ?? targetPoint;
-  // Missed shots also terminate at solid cover.
-  const obstacle = firstObstacleHit(
-    muzzle,
-    beamEnd,
-    runtime.arena.obstacles ?? [],
-    runtime.arena.asteroids
-  );
+  const { obstacles = [], asteroids } = runtime.arena;
+  const obstacle = firstObstacleHit(muzzle, beamEnd, obstacles, asteroids);
   const targetSide: StrategicCombatSide = side === 'attacker' ? 'defender' : 'attacker';
 
   if (obstacle) {
+    neutralBeamHit(obstacle.obstacle, weapon, source, critical, muzzle, runtime);
     addRuntimeBeam(runtime, side, kind, weapon.weapon.family, muzzle, obstacle.point, weaponIndex);
     noteRuntimeImpact(
       runtime,
@@ -442,6 +440,7 @@ function advanceRuntimeProjectile(
   );
 
   if (obstacle && (targetEntry === null || obstacle.t < targetEntry)) {
+    neutralProjectileHit(obstacle.obstacle, projectile, source, runtime);
     noteRuntimeImpact(
       runtime,
       projectile.owner === 'attacker' ? 'defender' : 'attacker',

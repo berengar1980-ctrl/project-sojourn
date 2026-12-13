@@ -132,6 +132,21 @@ function showSalvageNpc(model: SalvageSpaceViewModel, ui: SalvageControls, npc: 
 
 function showSalvageContactHint(model: SalvageSpaceViewModel, ui: SalvageControls): void {
   const kind = ui.card.querySelector<HTMLElement>('.local-selection-kind');
+  if (model.rescue) {
+    if (kind) kind.textContent = 'NOTRUF // RETTUNGSKAPSEL';
+    ui.name.textContent = model.rescue.status;
+    ui.meta.textContent = model.rescue.recovered
+      ? 'ÜBERGABE AM HAFEN'
+      : 'SOS ANFLIEGEN · TRAKTOR GREIFT AUTOMATISCH';
+    ui.integrity.style.width = Math.round(model.rescue.progress * 100) + '%';
+    return;
+  }
+  if (model.sectorEvent?.type === 'relics') {
+    if (kind) kind.textContent = 'RELIKTJAGD';
+    ui.name.textContent = 'FLUGSCHREIBER SUCHEN';
+    ui.meta.textContent = 'Kontakt wählen und Nahbereichsscan starten';
+    return;
+  }
   if (kind) kind.textContent = model.sectorEvent ? 'NOTRUF // HAVARIST' : 'BERGUNG // ZIELAUSWAHL';
   ui.name.textContent = model.sectorEvent ? 'HAVARIST AUSWÄHLEN' : 'WRACK AUSWÄHLEN';
   ui.meta.textContent = '1 · FERNBEREICHSSCAN  2 · KONTAKT WÄHLEN  3 · NAHBEREICHSSCAN';
@@ -229,6 +244,7 @@ function renderSelection(model: SalvageSpaceViewModel, ui: SalvageControls): voi
     showLogisticsDepot(model, ui, wreck);
   } else if (wreck) {
     showSalvageWreck(model, ui, wreck);
+    if (model.sectorEvent?.type === 'relics') ui.claimButton.hidden = true;
   } else {
     showSalvageContactHint(model, ui);
   }
@@ -456,7 +472,8 @@ export function createSalvageSpacePanel(options: SalvageSpacePanelOptions): Salv
       npcSelected
     );
     workSelector.update(model, !npcSelected && !isLogisticsDepotId(model.selectedWreck?.id));
-    if (npcSelected) ui.sectorEventContainer.hidden = true;
+    if (npcSelected && !model.rescue) ui.sectorEventContainer.hidden = true;
+    if (model.rescue) ui.attackButton.hidden = true;
     trackRecovery(model);
     if (model.depotTransferMessage) systemLog.update();
   };

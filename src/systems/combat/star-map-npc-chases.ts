@@ -79,6 +79,83 @@ function releaseAbandonedChase(
   }
 }
 
+function civilianRaid(runtime: EngagementRuntime, chase: ChaseRecord) {
+  const attacker = engagementNpc(runtime, chase.attackerId);
+  const victim = engagementNpc(runtime, chase.targetId);
+  if (
+    !ownsNpcReaction(attacker, chase.targetId) ||
+    !attacker.pirate ||
+    attacker.combatMovement?.mode !== 'pursue' ||
+    !ownsNpcReaction(victim, chase.attackerId) ||
+    victim.pirate ||
+    !['freighter', 'miner', 'salvager'].includes(victim.job)
+  )
+    return null;
+  return { attacker, victim };
+}
+
+export function patrolDistress(runtime: EngagementRuntime) {
+  return [...runtime.npcChases.values()]
+    .filter((chase) => civilianRaid(runtime, chase))
+    .map(({ attackerId, targetId }) => ({ attackerId, targetId }));
+}
+
+export function interceptRaid(runtime: EngagementRuntime, id: string, targetId: string) {
+  const chase = runtime.npcChases.get(id);
+  if (
+    !chase ||
+    chase.targetId !== targetId ||
+    runtime.playerCombat ||
+    runtime.playerChase ||
+    runtime.options.getPlayerShip().role !== 'patrol'
+  )
+    return false;
+  const raid = civilianRaid(runtime, chase);
+  if (!raid) return false;
+  runtime.options.navigation.startPursuit(
+    id,
+    runtime.options.sectorNpcs.livePosition(raid.attacker)
+  );
+  runtime.intervention = chase;
+  runtime.options.log('NOTRUF > ' + raid.victim.name + ' · Abfangkurs auf ' + raid.attacker.name);
+  return true;
+}
+
+export function approachRaid(runtime: EngagementRuntime): SectorNpcState | null {
+  const chase = runtime.intervention;
+  if (!chase) return null;
+  const { navigation, sectorNpcs, log } = runtime.options;
+  const nav = navigation.getSnapshot();
+  if (nav.pursuitTargetId !== chase.attackerId || runtime.playerCombat || runtime.playerChase) {
+    runtime.intervention = null;
+    return null;
+  }
+  const raid = civilianRaid(runtime, chase);
+  const ship = raid && getShipDefinition(raid.attacker.shipId);
+  const player = runtime.options.getPlayerShip();
+  if (
+    !raid ||
+    !ship ||
+    runtime.npcChases.get(chase.attackerId) !== chase ||
+    player.role !== 'patrol' ||
+    runtime.options.patrolOnDuty?.() === false
+  ) {
+    navigation.stopPursuit();
+    runtime.intervention = null;
+    log('NOTRUF > Abfangfenster geschlossen');
+    return null;
+  }
+  if (
+    distance(nav.currentPosition, sectorNpcs.livePosition(raid.attacker)) >
+    engagementRange(player, ship)
+  )
+    return null;
+  runtime.intervention = null;
+  releaseAbandonedChase(runtime, raid.attacker, raid.victim, chase, 'Patrouille greift ein');
+  log('NOTRUF > ' + raid.victim.name + ' entkommen · Pirat abgefangen');
+  return raid.attacker;
+}
+
 /** Saved NPC poses may outlive the transient chase owner after a scene restart. */
 export function recoverOrphanedNpcChases(runtime: EngagementRuntime): void {
   for (const npc of runtime.options.sectorNpcs.npcs) {

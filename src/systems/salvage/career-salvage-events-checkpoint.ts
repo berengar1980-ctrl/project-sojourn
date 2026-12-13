@@ -24,7 +24,7 @@ function validEventIdentity(value: Record<string, unknown>): boolean {
   return (
     typeof value.id === 'string' &&
     value.id.length > 0 &&
-    ['special-wreck', 'distress-rescue'].includes(value.type as string) &&
+    ['special-wreck', 'distress-rescue', 'pod-recovery', 'relics'].includes(value.type as string) &&
     record(value.position) &&
     typeof value.position.x === 'number' &&
     Number.isFinite(value.position.x) &&

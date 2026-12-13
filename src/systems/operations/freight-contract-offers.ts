@@ -1,7 +1,7 @@
 import { economyResourceById } from '../../data/economy/economy-resources';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { EconomyMarketService } from '../economy/market-service';
-import type { FreightFaction, FreightOffer } from './freight-contract-checkpoint';
+import type { FreightFaction, FreightOffer, SupplyOrder } from './freight-contract-checkpoint';
 
 interface OfferSources {
   readonly markets: EconomyMarketService;
@@ -15,13 +15,76 @@ const legal = (id: string) => economyResourceById(id)?.legality === 'legal';
 
 function destination(sources: OfferSources, sourceId: string, resourceId: string) {
   const markets = sources.markets.snapshot();
-  return markets.find(
-    (market) =>
-      market.locationId !== sourceId &&
-      sources.civilianPorts.has(market.locationId) &&
-      market.needs.has(resourceId) &&
-      market.entries[resourceId]
-  );
+  return markets
+    .filter(
+      (market) =>
+        market.locationId !== sourceId &&
+        sources.civilianPorts.has(market.locationId) &&
+        market.needs.has(resourceId) &&
+        market.entries[resourceId]
+    )
+    .sort((a, b) => b.entries[resourceId]!.price - a.entries[resourceId]!.price)[0];
+}
+
+const wreckGoods = new Set([
+  'steel',
+  'composite-plate',
+  'machine-parts',
+  'electronics',
+  'ship-parts',
+  'industrial-ceramics',
+  'reactor-parts',
+  'processor-modules',
+]);
+export function supplyOffers(
+  sources: OfferSources,
+  day: number,
+  role: SupplyOrder['role']
+): SupplyOrder[] {
+  const result: SupplyOrder[] = [];
+  const markets = sources.markets.snapshot();
+  for (const market of markets) {
+    if (!sources.civilianPorts.has(market.locationId)) continue;
+    const goods = [...market.needs].filter(
+      (id) =>
+        market.entries[id] &&
+        (role === 'freighter'
+          ? legal(id) &&
+            markets.some(
+              (other) =>
+                other.locationId !== market.locationId &&
+                sources.civilianPorts.has(other.locationId) &&
+                (other.entries[id]?.stock ?? 0) >= 8
+            )
+          : role === 'mining'
+            ? economyResourceById(id)?.categoryId === 'raw'
+            : wreckGoods.has(id))
+    );
+    if (!goods.length) continue;
+    const offset = Math.floor(day / 3) + result.length;
+    const unused = goods.filter((id) => !result.some((o) => o.resourceId === id));
+    const pool = unused.length ? unused : goods;
+    const resourceId = pool[offset % pool.length]!;
+    const base = economyResourceById(resourceId)!.basePrice;
+    const scale = [0.6, 1, 1.6][offset % 3]!;
+    const tons =
+      role === 'freighter'
+        ? 8
+        : role === 'mining'
+          ? Math.max(4, Math.min(90, Math.ceil((scale * 4800) / base)))
+          : Math.max(4, Math.min(40, Math.ceil((scale * 3800) / base)));
+    result.push({
+      id: ['supply', day, role, market.locationId, resourceId].join('-'),
+      targetId: market.locationId,
+      role,
+      resourceId,
+      tons,
+      collected: 0,
+      reward: Math.ceil(market.entries[resourceId]!.price * tons * 1.35),
+      deadline: day + 12,
+    });
+  }
+  return result;
 }
 
 function regularOffers(sources: OfferSources, day: number): FreightOffer[] {
@@ -37,7 +100,7 @@ function regularOffers(sources: OfferSources, day: number): FreightOffer[] {
     if (!goods.length) continue;
     const entry = goods[(day + result.length) % goods.length]!;
     const target = destination(sources, market.locationId, entry.resourceId)!;
-    const tons = Math.min(24, Math.floor(entry.stock));
+    const tons = Math.min(450, Math.max(8, Math.floor(entry.stock * 0.4)));
     result.push({
       id: 'freight-' + day + '-' + market.locationId,
       sourceId: market.locationId,
@@ -56,6 +119,8 @@ function distressOffer(sources: OfferSources, day: number): FreightOffer | null 
   const candidates = sources.npcs.filter(
     (npc) =>
       npc.job === 'freighter' &&
+      npc.hullHp < npc.hullMaxHp * 0.75 &&
+      npc.retiredUntilDay === undefined &&
       !npc.pirate &&
       !npc.travel &&
       !npc.combatMovement &&
@@ -117,6 +182,17 @@ function trapOffer(sources: OfferSources, day: number): FreightOffer | null {
 /** One rotating board plus one signal; traps require real, available pirates at the same site. */
 export function generateFreightOffers(sources: OfferSources, day: number): FreightOffer[] {
   const result = regularOffers(sources, day);
+  for (const [index, offer] of result.slice().entries()) {
+    if (index % 3 !== Math.floor(day / 3) % 3) continue;
+    const tons = Math.min(offer.tons, 80);
+    result.push({
+      ...offer,
+      id: offer.id + '-express',
+      tons,
+      deadline: day + 5,
+      reward: Math.ceil((offer.reward * 1.8 * tons) / offer.tons),
+    });
+  }
   const trap = day % 4 === 3 ? trapOffer(sources, day) : null;
   const signal = trap ?? distressOffer(sources, day);
   if (signal) result.push(signal);

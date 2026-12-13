@@ -1,6 +1,10 @@
 {
   "version": 1,
   "modules": {
+    "src/systems/salvage/relic-hunt.ts": {
+      "mode": "derived",
+      "reason": "The event seed determines archive, recorders and reward. Existing wreck inspection flags and component status retain progress."
+    },
     "src/systems/campaigns/career-campaign-world-checkpoint.ts": {
       "mode": "persisted",
       "reason": "Validates versioned dynamic campaign world overlay, active foreign system and saved home return position.",
@@ -411,13 +415,17 @@
       "mode": "derived",
       "reason": "Validates or generates contract data owned by the persisted freight service; no independent mutable state."
     },
+    "src/systems/operations/field-assignments.ts": {
+      "mode": "derived",
+      "reason": "Computes field evidence for orders held in the existing freight checkpoint."
+    },
     "src/systems/operations/freight-contract-offers.ts": {
       "mode": "derived",
       "reason": "Validates or generates contract data owned by the persisted freight service; no independent mutable state."
     },
     "src/systems/operations/freight-contract-service.ts": {
       "mode": "persisted",
-      "reason": "Freight contract identity, cargo tags, daily offers and closed outcome prevent reward and reputation replay.",
+      "reason": "Supply order collection progress, freight contract identity, cargo tags, daily offers and closed outcome prevent reward and reputation replay.",
       "checkpoint": "src/systems/operations/freight-contract-checkpoint.ts",
       "test": "tests/operations/freight-contracts.test.cjs"
     },

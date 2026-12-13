@@ -213,7 +213,7 @@ class NpcSalvageEventRuntime implements NpcSalvageEventService {
     if (npc.travel || !npc.salvageEventId) return;
     const event = this.options.events.event(npc.salvageEventId);
     if (!event) {
-      delete npc.salvageEventId;
+      if (npc.locationId !== npc.salvageEventId) delete npc.salvageEventId;
       return;
     }
     if (npc.locationId !== event.id) return;
@@ -235,7 +235,8 @@ class NpcSalvageEventRuntime implements NpcSalvageEventService {
       if (!started) this.options.events.resolve(event.id);
       else return;
     }
-    delete npc.salvageEventId;
+    // The virtual origin remains the current location until the ship docks.
+    // progressClaimedEvent releases its ID after return, once the event is gone.
     if (!recovered) {
       npc.activityId = 'salvage-event-complete';
       npc.activity = 'Bergungsereignis abgeschlossen';
@@ -292,6 +293,8 @@ class NpcSalvageEventRuntime implements NpcSalvageEventService {
     const target = this.options.events.active
       .filter(
         (event) =>
+          event.type !== 'pod-recovery' &&
+          event.type !== 'relics' &&
           !event.claimedByNpcId &&
           !event.playerAccepted &&
           !this.options.events.playerVisible.some((visible) => visible.id === event.id)

@@ -47,6 +47,7 @@ export interface SalvageComponentView {
 }
 
 export interface SalvageWreckView {
+  readonly relicRole?: 'recorder' | 'vault';
   readonly id: string;
   readonly name: string;
   readonly kind: SalvageWreckKind;
@@ -167,6 +168,14 @@ export interface SalvageSpaceViewModel {
   readonly lastEventResolution: SalvageLocalSpaceSnapshot['lastEventResolution'];
   readonly eventResolutionSerial: number;
   readonly combat: StrategicCombatSnapshot | null;
+  readonly rescue?: {
+    readonly oxygen: number;
+    readonly progress: number;
+    readonly status: string;
+    readonly range: number;
+    readonly distance: number;
+    readonly recovered: boolean;
+  };
   readonly sectorEvent: SectorSalvageEvent | null;
   readonly distressTow: DistressTowState | null;
   readonly distressRamming: DistressRammingState | null;
@@ -203,6 +212,7 @@ function salvageWreckKindLabel(
   wreck: SalvageLocalSpaceSnapshot['field']['wrecks'][number]
 ): string {
   if (isLogisticsDepotId(wreck.id)) return 'LOGISTIKDEPOT';
+  if (wreck.inspected && wreck.relicRole === 'recorder') return 'FLUGSCHREIBER GELESEN';
   return wreck.combatWreckVariant
     ? 'KAMPFWRACK'
     : wreck.sectionVariant
@@ -226,18 +236,37 @@ function wreckBoardingAttempts(
 
 function wreckDepleted(wreck: SalvageLocalSpaceSnapshot['field']['wrecks'][number]): boolean {
   return (
-    !isLogisticsDepotId(wreck.id) && wreck.resources.every((entry) => entry.remainingAmount <= 0)
+    !wreck.relicRole &&
+    !isLogisticsDepotId(wreck.id) &&
+    wreck.resources.every((entry) => entry.remainingAmount <= 0)
   );
 }
 
+function missionRole(wreck: SalvageLocalSpaceSnapshot['field']['wrecks'][number]) {
+  return wreck.relicRole ? { relicRole: wreck.relicRole } : {};
+}
+
+function componentReadable(
+  snapshot: SalvageLocalSpaceSnapshot,
+  wreck: SalvageLocalSpaceSnapshot['field']['wrecks'][number]
+): boolean {
+  return (
+    wreck.inspected &&
+    (wreck.relicRole !== 'vault' ||
+      wreck.componentStatus !== 'available' ||
+      snapshot.componentRecoveryChances[wreck.id] !== undefined)
+  );
+}
 function wreckViews(snapshot: SalvageLocalSpaceSnapshot): readonly SalvageWreckView[] {
   return snapshot.field.wrecks.map((wreck): SalvageWreckView => {
+    const readable = componentReadable(snapshot, wreck);
     const componentDefinition =
       wreck.component === null
         ? null
         : getShipComponent(wreck.component.type, wreck.component.componentId);
     return {
       id: wreck.id,
+      ...missionRole(wreck),
       name: wreck.name,
       kind: wreck.kind,
       kindLabel: salvageWreckKindLabel(wreck),
@@ -260,9 +289,9 @@ function wreckViews(snapshot: SalvageLocalSpaceSnapshot): readonly SalvageWreckV
       boardable: wreckCanBoard(wreck),
       scanLevel: wreck.inspected ? 'analyzed' : (wreck.scanLevel ?? 'unscanned'),
       depleted: wreckDepleted(wreck),
-      componentSignal: wreck.inspected && wreck.component !== null,
+      componentSignal: readable && wreck.component !== null,
       component:
-        wreck.inspected && wreck.component
+        readable && wreck.component
           ? {
               componentId: wreck.component.componentId,
               name: componentDefinition?.name ?? wreck.component.componentId,

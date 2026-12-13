@@ -18,7 +18,16 @@ export interface PhysicalStockAccess {
   returnAllocatedResource?(resourceId: EconomyResourceId, amount: number): void;
 }
 
+type CollectionListener = (role: 'mining' | 'salvage', id: string, amount: number) => void;
+const listeners = new WeakMap<PlayerEconomyState, CollectionListener>();
+export function observeFieldCollections(
+  player: PlayerEconomyState,
+  listener: CollectionListener
+): void {
+  listeners.set(player, listener);
+}
 interface ResourceTransfer {
+  readonly role?: 'mining' | 'salvage';
   readonly resourceId: EconomyResourceId;
   readonly requestedQuantity: number;
   readonly cargoCapacityTons: number;
@@ -53,6 +62,8 @@ export function transferPlayerResource(
       );
       allocator.withdrawPhysicalStock(resourceId, sourceId, received);
       transfer.onReceived?.(received);
+      if (transfer.role && received > 0)
+        listeners.get(cargo.player)?.(transfer.role, resourceId, received);
       return received;
     }
     if (transfer.requireKnownStock && allocator.getPhysicalStock) return 0;
@@ -63,5 +74,7 @@ export function transferPlayerResource(
   const received = cargo.receiveCargo(resourceId, allocated, cargoCapacityTons, originId);
   if (received < allocated) allocator.returnAllocatedResource?.(resourceId, allocated - received);
   transfer.onReceived?.(received);
+  if (transfer.role && received > 0)
+    listeners.get(cargo.player)?.(transfer.role, resourceId, received);
   return received;
 }

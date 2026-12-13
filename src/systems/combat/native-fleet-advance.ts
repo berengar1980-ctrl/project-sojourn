@@ -89,6 +89,7 @@ export function neutralFleetBlocker(
   return {
     id: 'ship:' + ship.id,
     ...footprint,
+    ...(ship.onWeaponHit ? { onWeaponHit: ship.onWeaponHit } : {}),
     ...(ship.fieldContact ? { velocity: ship.fieldContact.pose.velocity } : {}),
   };
 }
@@ -158,7 +159,7 @@ function fleetContacts(frame: NativeFleetFrame, escaped: ReadonlySet<string>): F
   };
 }
 
-function removeCapturedObstacles(
+export function removeCapturedObstacles(
   blockerLists: readonly StrategicCombatObstacle[][],
   initialRockIds: ReadonlySet<string>,
   remaining: readonly CombatVisualAsteroid[],

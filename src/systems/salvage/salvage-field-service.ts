@@ -1,3 +1,5 @@
+import { decodedRecorders } from './relic-hunt';
+import { salvageRelicChance } from '../crew/crew-skill-effects';
 import { salvageStockId } from './salvage-stock-id';
 import type {
   SalvageComponentRecoveryResult,
@@ -125,13 +127,22 @@ export function salvageComponentRecoveryChance(
 }
 
 function availableComponentChance(
+  field: SalvageField,
   wreck: SalvageWreck | null,
   setup: ShipSalvageSetup,
   crewSkill: number
 ): number | null {
   if (!wreck?.component || wreck.componentStatus !== 'available') return null;
   if (wreckRequiresBoarding(wreck)) return null;
-  return salvageComponentRecoveryChance(setup, crewSkill, wreck.component.recoveryDifficulty);
+  const base = salvageComponentRecoveryChance(setup, crewSkill, wreck.component.recoveryDifficulty);
+  if (wreck.relicRole !== 'vault') return base;
+  const decoded = decodedRecorders(field.wrecks);
+  if (!decoded) return null;
+  if (decoded === 3) return 100;
+  return Math.min(
+    95,
+    base + Math.round(salvageRelicChance(crewSkill) * 100) + (decoded === 2 ? 15 : 0)
+  );
 }
 
 export function createSalvageFieldService(options: {
@@ -158,7 +169,7 @@ export function createSalvageFieldService(options: {
     },
 
     componentChance(wreckId) {
-      return availableComponentChance(findWreck(wreckId), setup, crewSkill);
+      return availableComponentChance(field, findWreck(wreckId), setup, crewSkill);
     },
 
     recoverComponent(wreckId) {
@@ -167,13 +178,8 @@ export function createSalvageFieldService(options: {
       if (!wreck?.inspected || !wreck.component || wreck.componentStatus !== 'available') {
         return null;
       }
-      if (wreckRequiresBoarding(wreck)) return null;
-
-      const chancePercent = salvageComponentRecoveryChance(
-        setup,
-        crewSkill,
-        wreck.component.recoveryDifficulty
-      );
+      const chancePercent = availableComponentChance(field, wreck, setup, crewSkill);
+      if (chancePercent === null) return null;
       if (deterministicComponentRoll(field, wreck) * 100 >= chancePercent) {
         wreck.componentStatus = 'destroyed';
         return {

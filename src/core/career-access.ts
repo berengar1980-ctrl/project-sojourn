@@ -5,16 +5,29 @@ export interface CareerAccessModel {
   readonly careerLevel?: number;
 }
 
+export const MAX_CAREER_LEVEL = 6;
+export const ESCORT_SECONDS = 30;
+export const ESCORT_RANGE = 350;
+
 const requiredRanks: Readonly<Record<ShipRole, Readonly<Record<string, number>>>> = {
-  freighter: { freight: 2, 'freight-distress': 3, blockades: 6 },
-  mining: { claims: 3 },
-  salvage: { claims: 2, 'salvage-orders': 2, 'salvage-distress': 4 },
-  patrol: { patrol: 1, bounty: 2 },
+  freighter: { freight: 2, 'freight-distress': 3, house: 4, intel: 5, supply: 6, blockades: 6 },
+  mining: { supply: 2, claims: 3, prospecting: 4, 'deep-mining': 5, 'claim-strategy': 6 },
+  salvage: {
+    supply: 2,
+    claims: 2,
+    'salvage-orders': 2,
+    'salvage-distress': 4,
+    'pod-recovery': 5,
+    relics: 6,
+  },
+  patrol: { patrol: 1, 'pirate-hunt': 2, intervention: 3, customs: 4, bounty: 5, escort: 6 },
 };
 
 export function currentCareerLevel(m: CareerAccessModel): number {
   const level = m.careerLevel ?? 1;
-  return Number.isInteger(level) && level >= 1 && level <= 7 ? level : 1;
+  // The retired expedition test rank maps to the highest remaining stage.
+  if (level === 7) return MAX_CAREER_LEVEL;
+  return Number.isInteger(level) && level >= 1 && level <= MAX_CAREER_LEVEL ? level : 1;
 }
 
 export function requiredCareerLevel(role: ShipRole, tab: string): number | null {
@@ -34,10 +47,20 @@ export function freightOfferVisible(m: CareerAccessModel, signal: boolean): bool
 
 export function salvageOfferVisible(
   m: CareerAccessModel,
-  event: { readonly type: 'special-wreck' | 'distress-rescue'; readonly playerAccepted: boolean }
+  event: {
+    readonly type: 'special-wreck' | 'distress-rescue' | 'pod-recovery' | 'relics';
+    readonly playerAccepted: boolean;
+  }
 ): boolean {
   return (
     event.playerAccepted ||
-    careerTabUnlocked(m, event.type === 'distress-rescue' ? 'salvage-distress' : 'salvage-orders')
+    careerTabUnlocked(
+      m,
+      event.type === 'pod-recovery' || event.type === 'relics'
+        ? event.type
+        : event.type === 'distress-rescue'
+          ? 'salvage-distress'
+          : 'salvage-orders'
+    )
   );
 }

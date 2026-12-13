@@ -147,10 +147,12 @@ export class NpcShipMapRenderer {
         radius: navMode ? 19 : Math.max(20, Math.max(widthPx, geometry.height) * 0.85 + 8),
       });
 
-      if (visible && (labelsVisible || npc.isInspectionTarget)) {
+      if (visible && (labelsVisible || npc.isInspectionTarget || npc.isBountyTarget)) {
         pendingLabels.push({
           id: npc.id,
-          name: npc.isInspectionTarget ? 'KONTROLLE · ' + npc.name : npc.name,
+          name:
+            (npc.isInspectionTarget ? 'KONTROLLE · ' : npc.isBountyTarget ? 'KOPFGELD · ' : '') +
+            npc.name,
           x: point.x,
           y: point.y,
           shipWidth: navMode ? 14 : widthPx,

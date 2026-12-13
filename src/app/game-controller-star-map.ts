@@ -1,3 +1,4 @@
+import { salvageEventLocation } from '../systems/salvage/sector-salvage-event-utils';
 import { isLogisticsDepotId } from '../core/logistics-depot';
 import { measurePerformance } from '../core/performance-diagnostics';
 import { salvageOfferVisible } from '../core/career-access';
@@ -200,6 +201,7 @@ export function createControllerStarModel(
 ) {
   const navigationSnapshot = navigation.getSnapshot();
   const inspectionTarget = ship.role === 'patrol' ? economy.patrol.inspectionTarget() : null;
+  const bountyTarget = ship.role === 'patrol' ? economy.patrol.bountyTarget() : null;
   const npcShips = foreignSystem
     ? []
     : economy.sectorNpcs.npcs.flatMap((npc) => {
@@ -215,15 +217,16 @@ export function createControllerStarModel(
           civilianTransponder: npc.pirate !== true,
           pirate: npc.pirate === true,
         });
-        if (!contact.visible && npc.id !== inspectionTarget) return [];
+        const assigned = npc.id === inspectionTarget || npc.id === bountyTarget;
+        if (!contact.visible && !assigned) return [];
         return [
           {
             id: npc.id,
+            isBountyTarget: npc.id === bountyTarget,
             isInspectionTarget: npc.id === inspectionTarget,
             locationId: npc.locationId,
-            name:
-              contact.identified || npc.id === inspectionTarget ? npc.name : 'Unbekannter Kontakt',
-            job: contact.identified || npc.id === inspectionTarget ? npc.job : 'patrol',
+            name: contact.identified || assigned ? npc.name : 'Unbekannter Kontakt',
+            job: contact.identified || assigned ? npc.job : 'patrol',
             ...(contact.identified && npc.factionId ? { factionId: npc.factionId } : {}),
             ...(contact.identified && npc.pirateMark ? { pirateMark: npc.pirateMark } : {}),
             position,
@@ -240,19 +243,10 @@ export function createControllerStarModel(
       });
 
   const access = { shipRole: ship.role, careerLevel };
-  const eventLocations = (foreignSystem ? [] : economy.salvageEvents.playerVisible)
-    .filter((event) => salvageOfferVisible(access, event))
-    .map((event) => ({
-      id: event.id,
-      name: event.title,
-      kind: 'wreck' as const,
-      position: event.position,
-      radius: event.type === 'distress-rescue' ? 12 : 9,
-      description: event.description,
-      activities: { salvage: true, missions: event.type === 'distress-rescue' },
-      dangerLevel:
-        event.type === 'distress-rescue' && event.distressTrap ? (2 as const) : (1 as const),
-    }));
+  const signals = (foreignSystem ? [] : economy.salvageEvents.playerVisible).filter((event) =>
+    salvageOfferVisible(access, event)
+  );
+  const eventLocations = signals.map(salvageEventLocation);
   const cargoScanner = foreignSystem
     ? null
     : cachedCargoMarketReport(
@@ -277,6 +271,18 @@ export function createControllerStarModel(
       eventLocations
     ),
     ...(cargoScanner ? { cargoScanner } : {}),
-    worldEvents,
+    worldEvents: [
+      ...signals
+        .filter((event) => event.type === 'pod-recovery' || event.type === 'relics')
+        .map((event) => ({
+          id: event.id,
+          kind: 'salvage' as const,
+          title: event.title,
+          detail: event.description,
+          locationId: event.id,
+          dangerLevel: event.type === 'relics' ? (1 as const) : (3 as const),
+        })),
+      ...worldEvents,
+    ],
   };
 }

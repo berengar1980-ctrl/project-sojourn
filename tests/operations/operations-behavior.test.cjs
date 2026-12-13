@@ -205,9 +205,16 @@ function patrolTest() {
   assert.equal(patrol.claimReward(ports[1].id), 0);
   const pirate = ships.find((n) => n.pirate);
   assert(patrol.accept('bounty', pirate.id, ports[0].id));
+  assert.equal(patrol.bountyTarget(), pirate.id);
+  const resumed = new PatrolCareerService(world, ships, trade.player, patrol.exportState());
+  assert.equal(resumed.bountyTarget(), pirate.id);
+  assert(resumed.abandonBounty(resumed.snapshot().assignments.at(-1).id));
+  assert.equal(resumed.bountyTarget(), null);
+  assert.equal(resumed.claimReward(ports[0].id), 0);
   patrol.recordVictory('wrong-target');
   assert.equal(patrol.claimReward(ports[0].id), 0);
   patrol.recordVictory(pirate.id);
+  assert.equal(patrol.bountyTarget(), null);
   assert(patrol.claimReward(ports[0].id) > 0);
   const snap = patrol.snapshot();
   snap.assignments[0].visited.push('fake');

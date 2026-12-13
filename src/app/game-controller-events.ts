@@ -1,3 +1,5 @@
+import { salvageEventLocation } from '../systems/salvage/sector-salvage-event-utils';
+import { careerTabUnlocked } from '../core/career-access';
 import { freightManagedNpc } from '../systems/operations/freight-contract-service';
 import type { DistressActionResult, SalvageField } from '../core/salvage-types';
 import { HIDDEN_HOLD_INTEL_DAY } from '../systems/economy/smuggling-service';
@@ -120,16 +122,7 @@ export function sectorEventLocation(
 ): WorldLocation | null {
   const event = context.economy.salvageEvents.event(id);
   if (!event) return null;
-  return {
-    id: event.id,
-    name: event.title,
-    kind: 'wreck',
-    position: event.position,
-    radius: event.type === 'distress-rescue' ? 12 : 9,
-    description: event.description,
-    activities: { salvage: true, missions: event.type === 'distress-rescue' },
-    dangerLevel: event.type === 'distress-rescue' && event.distressTrap ? 2 : 1,
-  };
+  return salvageEventLocation(event);
 }
 
 const WORLD_DAY_SECONDS = 180;
@@ -159,6 +152,16 @@ export function tickEconomy(context: ControllerRuntimeContext, dt: number): void
   const days = Math.floor(elapsed / WORLD_DAY_SECONDS);
   controllerDayElapsed.set(context, elapsed - days * WORLD_DAY_SECONDS);
   for (let i = 0; i < days; i += 1) advanceEconomyDay(context);
+}
+
+export function offerSalvageMissions(context: ControllerRuntimeContext): void {
+  const { state, economy, navigation } = context;
+  if (state.mode === 'salvage-space') return;
+  const access = { shipRole: state.activeShip.role, careerLevel: state.missionTestLevel ?? 1 };
+  for (const type of ['pod-recovery', 'relics'] as const) {
+    if (careerTabUnlocked(access, type))
+      economy.salvageEvents.offerCareerSignal(navigation.getSnapshot().currentPosition, type);
+  }
 }
 
 export function advanceEconomyDay(context: ControllerRuntimeContext): void {
@@ -217,6 +220,7 @@ export function advanceEconomyDay(context: ControllerRuntimeContext): void {
     context.navigation.getSnapshot().currentPosition,
     context.state.activeShip.role === 'salvage'
   );
+  offerSalvageMissions(context);
   for (const event of economy.salvageEvents.playerVisible) {
     if (!before.has(event.id))
       context.systemLog.write(
@@ -377,7 +381,11 @@ export function controllerSalvageExitAction(
     if (event?.distressStage === 'towing' && event.distressTowDestinationId) {
       context.navigation.selectDestination(event.distressTowDestinationId);
       context.navigation.startTravel();
-      context.systemLog.write('SCHLEPPEN > KARTENAUSGANG ERREICHT · TRANSFER ZUR WERFT');
+      context.systemLog.write(
+        event.type === 'pod-recovery'
+          ? 'RETTUNG > KURS ZUM ÜBERGABEHAFEN'
+          : 'SCHLEPPEN > KARTENAUSGANG ERREICHT · TRANSFER ZUR WERFT'
+      );
     }
     runSceneZoomTransition(context.root, mountStarMap);
   };
@@ -389,6 +397,13 @@ export function controllerSalvageEventCallbacks(
 ) {
   const { state, economy } = context;
   return {
+    onPodExit: (id: string, rescued: boolean) => {
+      if (!rescued || !economy.salvageEvents.extractPod(id)) {
+        economy.salvageEvents.resolve(id);
+        context.systemLog.write('RETTUNG > EINSATZ GESCHEITERT');
+      }
+      state.salvageEventFields.delete(id);
+    },
     onBoardWreck: (wreckId: string) => {
       if (actions.mountSalvage) {
         mountControllerWreckBoarding(context, wreckId, actions.mountSalvage);
@@ -462,10 +477,17 @@ export function controllerSalvageEventCallbacks(
         runSceneZoomTransition(context.root, actions.mountStarMap);
       }
     },
-    onSectorEventResolved: (eventId: string) => {
+    onSectorEventResolved: (eventId: string, outcome: 'recovered' | 'destroyed' | 'cleared') => {
       economy.salvageEvents.resolve(eventId);
       state.salvageEventFields.delete(eventId);
-      context.systemLog.write('BERGUNG > SECTOR-EVENT ABGESCHLOSSEN');
+      context.systemLog.write(
+        'BERGUNG > ' +
+          {
+            recovered: 'Zielkomponente geborgen',
+            destroyed: 'Zielkomponente zerstört · Bergung gescheitert',
+            cleared: 'Wrack ausgeschlachtet',
+          }[outcome]
+      );
     },
   };
 }

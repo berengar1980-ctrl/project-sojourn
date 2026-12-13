@@ -30,6 +30,9 @@ const inventory = createShipComponentInventoryService(trade.player);
 const research = createShipyardResearchService();
 const operating = createShipOperatingService(trade);
 operating.recordHull(ship, 70, 100);
+const preview = getAllShipDefinitions()[1];
+loads.get(preview);
+operating.recordHull(preview, 75, 100);
 const saved = captureCareerPlayerShipSession(
   trade.player,
   ship.id,
@@ -39,6 +42,8 @@ const saved = captureCareerPlayerShipSession(
   research,
   operating
 );
+assert(!saved.progression.loadouts[preview.id]);
+assert(!saved.operating.some((record) => record.shipId === preview.id));
 const staged = stageCareerPlayerShipSession(saved, ship.id, markets, economyResources);
 assert.equal(staged.activeShipId, ship.id);
 assert.equal(staged.trade.player.credits, trade.player.credits);

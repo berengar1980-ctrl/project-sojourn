@@ -1,3 +1,4 @@
+import { ESCORT_RANGE, ESCORT_SECONDS } from '../../core/career-access';
 import type { PlayerEconomyState } from '../../core/economy-types';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { WorldMap } from '../../core/world-types';
@@ -90,6 +91,11 @@ export class PatrolCareerService {
     this.inspectionTargetId = null;
     for (const a of this.assignments.filter((job) => job.status === 'active')) a.status = 'failed';
   }
+  bountyTarget(): string | null {
+    return (
+      this.assignments.find((a) => a.kind === 'bounty' && a.status === 'active')?.targetId ?? null
+    );
+  }
   inspectionTarget(): string | null {
     return this.inspectionTargetId;
   }
@@ -135,6 +141,17 @@ export class PatrolCareerService {
       (l) => l.activities.trade && l.stationType !== 'pirate'
     );
     return [
+      ...this.npcs
+        .filter(
+          (n) =>
+            n.job === 'freighter' &&
+            !n.pirate &&
+            n.travel &&
+            !n.combatMovement &&
+            n.hullHp > 0 &&
+            n.retiredUntilDay === undefined
+        )
+        .map((n) => ({ kind: 'escort' as const, targetId: n.id, name: n.name, reward: 2800 })),
       ...ports.map((l) => ({ kind: 'route' as const, targetId: l.id, name: l.name, reward: 800 })),
       ...this.npcs
         .filter(
@@ -152,7 +169,7 @@ export class PatrolCareerService {
         })),
     ];
   }
-  accept(kind: 'route' | 'bounty', targetId: string, originId: string): boolean {
+  accept(kind: PatrolAssignment['kind'], targetId: string, originId: string): boolean {
     const port = this.world.locations.find((l) => l.id === originId && l.activities.dock);
     const offer = this.offers().find((o) => o.kind === kind && o.targetId === targetId);
     if (!this.mandate || !port || port.stationType === 'pirate' || !offer || targetId === originId)
@@ -170,6 +187,46 @@ export class PatrolCareerService {
       visited: [originId],
       clearSeconds: 0,
     });
+    return true;
+  }
+  activeEscort() {
+    return (
+      this.assignments.find((a) => a.kind === 'escort' && a.status === 'active')?.targetId ?? null
+    );
+  }
+  observeEscort(seconds: number, range: number) {
+    const job = this.assignments.find((a) => a.kind === 'escort' && a.status === 'active');
+    if (!job) return null;
+    const npc = this.npcs.find((n) => n.id === job.targetId);
+    if (!npc || npc.hullHp <= 0 || npc.retiredUntilDay !== undefined) {
+      job.status = 'failed';
+      return job.status;
+    }
+    if (
+      !npc.travel ||
+      npc.combatMovement ||
+      !Number.isFinite(range) ||
+      range < 0 ||
+      range > ESCORT_RANGE ||
+      !Number.isFinite(seconds) ||
+      seconds <= 0
+    )
+      return null;
+    job.clearSeconds = Math.min(ESCORT_SECONDS, job.clearSeconds + Math.min(seconds, 0.25));
+    if (job.clearSeconds < ESCORT_SECONDS - 1e-8) return null;
+    job.clearSeconds = ESCORT_SECONDS;
+    job.status = 'completed';
+    return job.status;
+  }
+  abandonBounty(id: string) {
+    return this.abandon(id, 'bounty');
+  }
+  abandon(id: string, kind: 'escort' | 'bounty'): boolean {
+    const job = this.assignments.find(
+      (a) => a.id === id && a.kind === kind && a.status === 'active'
+    );
+    if (!job) return false;
+    job.status = 'failed';
     return true;
   }
   observeArrival(locationId: string | null, seconds: number): void {

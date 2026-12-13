@@ -9,7 +9,7 @@ import {
 export { careerTabUnlocked, requiredCareerLevel } from '../../core/career-access';
 
 type Readiness = 'available' | 'partial' | 'planned';
-type OrderTab = 'freight' | 'blockades' | 'claims' | 'patrol';
+type OrderTab = 'supply' | 'freight' | 'blockades' | 'claims' | 'patrol';
 
 interface CareerStage {
   readonly id: string;
@@ -67,30 +67,25 @@ const paths: Record<ShipRole, CareerPath> = {
         'house',
         'Vertragspartner',
         'Handelsmandate, Handelshausruf und exklusive Verträge',
-        'Verlässlichkeit und Handelshausruf',
-        'partial'
+        'Noch offen',
+        'available',
+        'freight'
       ),
       stage(
         'intel',
         'Handelsagent',
         'Marktinformationen und bezahlte Informanten',
-        'Erfolgreiche Handelshausverträge',
-        'partial'
+        'Noch offen',
+        'available',
+        'freight'
       ),
       stage(
         'strategy',
         'Handelsstratege',
-        'Marktanalyse und optionale Blockadeoperationen',
-        'Fortgeschrittene Handelskarriere',
-        'partial',
-        'blockades'
-      ),
-      stage(
-        'expedition',
-        'Expeditionslogistiker',
-        'Strategische Versorgung und Expeditionen',
-        'Besonderer Karriereauftrag',
-        'planned'
+        'Engpässe auf eigene Rechnung beliefern und optional Blockaden beauftragen',
+        'Noch offen',
+        'available',
+        'supply'
       ),
     ],
   },
@@ -109,7 +104,8 @@ const paths: Record<ShipRole, CareerPath> = {
         'Rohstofflieferant',
         'Gezielte Beschaffungsaufträge und seltene Erze',
         '5 erfolgreiche Abbaufahrten',
-        'partial'
+        'available',
+        'supply'
       ),
       stage(
         'claims',
@@ -123,31 +119,25 @@ const paths: Record<ShipRole, CareerPath> = {
         'prospecting',
         'Feldprospektor',
         'Neue Vorkommen und gefährliche Abbaugebiete',
-        'Erfolgreiche Konzessionen',
-        'partial',
-        'claims'
+        'Noch offen',
+        'available',
+        'supply'
       ),
       stage(
         'deep-mining',
         'Tiefenbergbauer',
-        'Verborgene Erzsignaturen und tiefe Einschlüsse',
-        'Fortgeschrittene Prospektion',
-        'planned'
+        'Erzproben unterhalb der halben Lagerkapazität gewinnen',
+        'Noch offen',
+        'available',
+        'supply'
       ),
       stage(
         'claim-strategy',
         'Konzessionsstratege',
-        'Konkurrenz, Beobachtung und Schutz eigener Vorkommen',
-        'Erfahrung in umstrittenen Feldern',
-        'partial',
-        'claims'
-      ),
-      stage(
-        'mining-expedition',
-        'Expeditionsbergbauer',
-        'Rohstoffexpeditionen in unerforschte Gebiete',
-        'Besonderer Karriereauftrag',
-        'planned'
+        'Mehrere eigene Konzessionen im selben Feld bewirtschaften',
+        'Noch offen',
+        'available',
+        'supply'
       ),
     ],
   },
@@ -178,31 +168,24 @@ const paths: Record<ShipRole, CareerPath> = {
       ),
       stage(
         'repair',
-        'Havarietechniker',
-        'Notrufe, Diagnose und Reparatur fremder Schiffe',
-        '5 Komponentenbergungen',
+        'Havarie- und Rettungsdienst',
+        'Notrufe untersuchen, Schiffe reparieren oder abschleppen und Besatzungen evakuieren',
+        'Noch offen',
         'available'
       ),
       stage(
-        'rescue',
-        'Rettungskapitän',
-        'Abschleppen, Evakuieren und riskante Rettungseinsätze',
-        '5 technische Rettungsaufträge',
+        'pod-recovery',
+        'Rettungskapseln bergen',
+        'Eine Kapsel im laufenden Gefecht zweier Flotten bergen und die Überlebenden in Sicherheit bringen',
+        'Noch offen',
         'available'
       ),
       stage(
         'relics',
         'Reliktjäger',
-        'Verborgene Wracks, Relikte und besondere Funde',
-        'Fortgeschrittene Bergungskarriere',
-        'partial'
-      ),
-      stage(
-        'salvage-expedition',
-        'Expeditionsberger',
-        'Verschollene Expeditionen und unbekannte Technologie',
-        'Besonderer Karriereauftrag',
-        'planned'
+        'Flugschreiber auslesen, das verborgene Archiv orten und ein modifiziertes Modul bergen',
+        'Noch offen',
+        'available'
       ),
     ],
   },
@@ -220,46 +203,42 @@ const paths: Record<ShipRole, CareerPath> = {
       stage(
         'pirate-hunt',
         'Abfangpilot',
-        'Piraten verfolgen und abfangen',
-        '5 abgeschlossene Frachtkontrollen',
+        'Auf der Sternkarte freie Piratenziele verfolgen und abfangen',
+        'Noch offen',
         'available',
         'patrol'
       ),
       stage(
         'intervention',
         'Interventionspilot',
-        'Notrufe und Intervention bei tatsächlichen Überfällen',
-        '5 Abfangeinsätze',
-        'partial'
+        'Piraten vor dem Angriff auf ein Zivilschiff abfangen',
+        'Noch offen',
+        'available',
+        'patrol'
       ),
       stage(
         'customs',
         'Zollpatrouille',
         'Verdachtsbasierte Kontrollen und Schmuggelbekämpfung',
-        'Erfolgreiche Interventionen',
-        'partial'
+        'Noch offen',
+        'available',
+        'patrol'
       ),
       stage(
         'bounty',
         'Kopfgeldjäger',
         'Gezielte Kopfgeldaufträge auf reale Piratenschiffe',
-        'Fortgeschrittener Sicherheitsruf',
+        'Noch offen',
         'available',
         'patrol'
       ),
       stage(
         'escort',
         'Geleitführer',
-        'Zivile Schiffe eskortieren und Konvois schützen',
-        'Besondere Sicherheitsaufträge',
-        'planned'
-      ),
-      stage(
-        'military',
-        'Sektorverteidiger',
-        'Stützpunkte und militärische Spezialoperationen',
-        'Besonderer Karriereauftrag',
-        'planned'
+        'Einen reisenden Frachter begleiten und bei Überfällen eingreifen',
+        'Noch offen',
+        'available',
+        'patrol'
       ),
     ],
   },
@@ -362,9 +341,9 @@ export function careerMarkup(m: CareerRegisterModel): string {
   const path = careerPath(m.shipRole);
   const level = currentCareerLevel(m);
   const next = path.stages[level];
-  return `<section class="career-register"><header class="career-heading"><div><small>SOJOURN // BERUFSREGISTER</small><h3>${path.title}</h3><span>${path.stages[level - 1]!.title} · Rang ${String(level).padStart(2, '0')} / 07</span></div></header>
+  return `<section class="career-register"><header class="career-heading"><div><small>SOJOURN // BERUFSREGISTER</small><h3>${path.title}</h3><span>${path.stages[level - 1]!.title} · Rang ${String(level).padStart(2, '0')} / ${String(path.stages.length).padStart(2, '0')}</span></div></header>
     <div class="career-statistics">${careerStatistics(m)}</div>
-    <aside class="career-next"><small>NÄCHSTER MEILENSTEIN</small><strong>${next?.title ?? 'Höchste Stufe erreicht'}</strong><p>${next?.condition ?? 'Alle Karrierestufen erreicht.'}</p><small>Die gemeinsame Fortschrittsmessung ist noch nicht aktiv. Gesperrte Funktionen bleiben als Vorschau sichtbar.</small></aside>
+    <aside class="career-next"><small>NÄCHSTER MEILENSTEIN</small><strong>${next?.title ?? 'Höchste Stufe erreicht'}</strong><p>${next?.condition ?? 'Alle Karrierestufen erreicht.'}</p><small>Der automatische Aufstieg ist noch nicht aktiv. Die Bedingungen sind vorläufig. Der Testrang gilt nur für diese Sitzung. Gesperrte Funktionen bleiben als Vorschau sichtbar.</small></aside>
     <p class="career-legend">LAUFBAHN // Vorhanden · Teilweise · In Vorbereitung</p>
     <div class="career-stages">${path.stages.map((s, i) => stageMarkup(s, i, level)).join('')}</div>
     ${confidentialMarkup(m)}

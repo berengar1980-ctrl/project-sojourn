@@ -1,6 +1,6 @@
 import { MAX_INERTIAL_FLEET_SHIPS } from '../navigation/inertial-planning-budget';
 import { boundedSimulationStep, COMBAT_STEP_SECONDS } from '../../core/simulation-step';
-import { clearCombatSpawn } from './combat-field-spawns';
+import { fieldStart } from './combat-field-spawns';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
 import {
   defaultFleetHostility,
@@ -12,7 +12,11 @@ import { createNativeFleetPlayerTargeting } from './native-fleet-player-targetin
 import { joinNativeFleetShip } from './native-fleet-join';
 import { buildCombatArena } from './strategic-combat-arena';
 import { NativeFleetBoarding } from './native-fleet-boarding';
-import { advanceNativeFleetFrame, escapedNativeFleetShips } from './native-fleet-advance';
+import {
+  removeCapturedObstacles,
+  advanceNativeFleetFrame,
+  escapedNativeFleetShips,
+} from './native-fleet-advance';
 import { fieldContactRevision } from './field-contact-authority';
 import {
   reassignNativeFleetTargets,
@@ -50,6 +54,7 @@ export interface ParallelNativeDuels {
   readonly supporters: readonly StrategicCombatService[];
   getActor(id: string): MutableCombatant | null;
   fieldActors(): readonly MutableCombatant[];
+  removeFieldBody(id: string): void;
   /** World traffic is a physical bystander, not an automatically hostile combatant. */
   setBystanders(ships: readonly StrategicCombatBystander[]): void;
   /** Bring an existing campaign or test ship into the live battle exactly once. */
@@ -70,18 +75,6 @@ export interface ParallelNativeDuels {
   boardingService(shipId?: string): StrategicCombatService | undefined;
   hasEscaped(shipId: string): boolean;
   getSnapshot(): ParallelNativeDuelSnapshot;
-}
-
-function fieldStart(
-  arena: StrategicCombatArenaOptions,
-  team: string,
-  index: number,
-  count: number
-): CombatPoint {
-  return clearCombatSpawn(arena, {
-    x: arena.width * (team === 'a' ? 0.27 : 0.73),
-    y: arena.height * ((index + 1) / (count + 1)),
-  });
 }
 
 function nativeActor(
@@ -240,8 +233,8 @@ export function createParallelNativeDuels(
 ): ParallelNativeDuels {
   const first = ships.filter((ship) => ship.team === 'a');
   const second = ships.filter((ship) => ship.team === 'b');
-  if (!first.length || !second.length || first.length > 5 || second.length > 5) {
-    throw new Error('Parallel native duels require 1 to 5 ships per faction');
+  if (!first.length || !second.length || first.length > 6 || second.length > 6) {
+    throw new Error('Parallel native duels require 1 to 6 ships per faction');
   }
   if (new Set(ships.map((ship) => ship.id)).size !== ships.length) {
     throw new Error('Native duel ship IDs must be unique');
@@ -468,6 +461,18 @@ export function createParallelNativeDuels(
     getCombatOwner: playerTargeting.getCombatOwner,
     getActor: (id) => actorById.get(id) ?? null,
     fieldActors: () => actors,
+    removeFieldBody(id) {
+      const index = asteroidWorld.findIndex((body) => body.id === id);
+      if (index < 0) return;
+      asteroidWorld.splice(index, 1);
+      removeCapturedObstacles(
+        [baseObstacles, ...allObstacles],
+        new Set([id]),
+        asteroidWorld,
+        fleetArena.fieldWorld?.removedIds
+      );
+      cachedSnapshot = null;
+    },
     setBystanders(contacts) {
       bystanders = contacts.filter((ship) => !actorById.has(ship.id));
     },
