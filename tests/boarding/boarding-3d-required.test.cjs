@@ -43,10 +43,16 @@ for (const name of [
   'Walk_To_Idle',
   'Idle_Walk_Idle_Machete',
 ]) {
-  assert(manifest.animations.some((clip) => clip.name === name), 'missing clip ' + name);
+  assert(
+    manifest.animations.some((clip) => clip.name === name),
+    'missing clip ' + name
+  );
 }
 for (const name of ['Weapon_Rifle', 'Weapon_Machete']) {
-  assert(manifest.nodes.some((node) => node.name === name), 'missing weapon ' + name);
+  assert(
+    manifest.nodes.some((node) => node.name === name),
+    'missing weapon ' + name
+  );
 }
 
 console.log('PASS 3D boarding is required and renderer dependency is declared');
