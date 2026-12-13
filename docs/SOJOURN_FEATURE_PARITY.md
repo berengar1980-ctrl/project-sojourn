@@ -3405,3 +3405,10 @@ Crew-Porträts und Initialen-Fallback ergänzen die taktische Darstellung.
 Die gemeinsame Enterkampf-Engine, Aktionsregeln und Checkpoint-Owner bleiben
 unverändert. Die Porträt- und Truppdarstellung liegt in einem eigenen UI-Modul.
 Regressionstests prüfen Kartenlayouts, Startpositionen und Crew-Porträts.
+
+## Review-Log (2026-12-13): Direkter Enterkampf im 1-vs-1-Testmodus
+
+Keine Statusänderung der bestehenden Feature-IDs. Ein zusätzlicher Lobby-Button
+startet die gemeinsame taktische Enterkampf-Engine mit den Crew-Templates der
+beiden ausgewählten Schiffe. Spieler 1 ist steuerbar, Spieler 2 nutzt die
+vorhandene Gegner-KI. Rückkehr zur Lobby ohne Career-Nebenwirkungen.
