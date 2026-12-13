@@ -166,3 +166,30 @@ export function damageAfterArmor(
 ): number {
   return Math.max(1, damage - Math.max(0, targetArmor - armorPenetration));
 }
+
+export function boardingMovementPath(
+  map: BoardingMapDefinition,
+  costs: Readonly<Record<string, number>>,
+  target: BoardingHex,
+  cost: number
+): BoardingHex[] | null {
+  const path: BoardingHex[] = [];
+  let current: BoardingHex = target;
+  for (let currentCost = cost; currentCost > 0; currentCost -= 1) {
+    path.unshift(current);
+    const previous = boardingHexNeighbours(map, current).find(
+      (hex) => costs[boardingHexKey(hex.q, hex.r)] === currentCost - 1
+    );
+    if (!previous) return null;
+    current = previous;
+  }
+  return path;
+}
+
+export function boardingAttackDamage(attacker: BoardingUnit, target: BoardingUnit, melee: boolean): number {
+  const profile = melee ? attacker.meleeWeapon : attacker.weapon;
+  const piercing = melee ? undefined : attacker.weapon.piercing;
+  let bonus = 0;
+  if (piercing && target.armor <= piercing.maxArmor) bonus = piercing.bonusDamage;
+  return damageAfterArmor(profile.damage, profile.armorPenetration, target.armor) + bonus;
+}
