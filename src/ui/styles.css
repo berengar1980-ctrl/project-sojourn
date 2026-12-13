@@ -3241,23 +3241,31 @@ body {
 .boarding-shell {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
-  overflow: auto;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) clamp(200px, 16vw, 260px);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'header header'
+    'controls controls'
+    'scene roster';
+  box-sizing: border-box;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  gap: 6px;
   height: 100%;
-  padding: 14px;
+  padding: 8px;
   background: #05090c;
   color: #dbe4e8;
 }
 
 .boarding-header {
-  grid-column: 1 / -1;
+  grid-area: header;
+  min-width: 0;
   display: flex;
   justify-content: space-between;
   gap: 16px;
   align-items: center;
-  padding: 10px 12px;
+  padding: 6px 10px;
   border: 1px solid rgba(100, 148, 164, 0.25);
   background: rgba(8, 17, 22, 0.92);
 }
@@ -3285,23 +3293,29 @@ body {
 }
 
 .boarding-actions button {
-  min-height: 34px;
+  min-height: 30px;
+  padding: 5px 9px;
+  border: 1px solid rgba(98, 151, 168, 0.38);
+  background: rgba(22, 44, 53, 0.8);
+  color: #b4d6df;
+  cursor: pointer;
+  font-size: 11px;
 }
 
 .boarding-status {
-  grid-column: 1 / -1;
+  padding: 2px 6px;
   color: #8ea6ad;
   font-size: 10px;
   letter-spacing: 0.05em;
 }
 
 .boarding-tactics {
-  grid-column: 1 / -1;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 18px;
-  padding: 10px;
+  gap: 5px 12px;
+  padding: 5px 8px;
   border: 1px solid rgba(100, 148, 164, 0.2);
   background: rgba(7, 13, 17, 0.82);
 }
@@ -3432,8 +3446,11 @@ button.boarding-roster-card {
 }
 
 .boarding-log {
+  grid-area: roster;
+  min-height: 0;
+  min-width: 0;
   overflow: auto;
-  padding: 10px;
+  padding: 7px;
   border: 1px solid rgba(100, 148, 164, 0.2);
   background: rgba(7, 13, 17, 0.78);
   font:
@@ -3444,12 +3461,14 @@ button.boarding-roster-card {
 
 @media (max-width: 900px) {
   .boarding-shell {
-    grid-template-columns: 1fr;
-    height: auto;
-  }
-
-  .boarding-log {
-    max-height: 180px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(240px, 1fr) minmax(80px, 20vh);
+    grid-template-areas:
+      'header'
+      'controls'
+      'scene'
+      'roster';
+    overflow: auto;
   }
 }
 
@@ -4263,9 +4282,13 @@ body.app-has-system-bar
 
 /* Persistent tactical WebGL viewport; the roster and action bar stay ordinary HTML. */
 .boarding-scene {
+  position: relative;
   display: grid;
-  gap: 8px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 3px;
   min-width: 0;
+  min-height: 0;
+  height: 100%;
 }
 
 .boarding-scene-toolbar {
@@ -4278,13 +4301,10 @@ body.app-has-system-bar
   color: #b7c5cc;
 }
 
-.boarding-scene-toolbar input {
-  max-width: 220px;
-}
-
 .boarding-scene-viewport {
   position: relative;
-  height: clamp(360px, 58vh, 760px);
+  min-height: 0;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid #43545d;
   background: #12191e;
@@ -4309,18 +4329,28 @@ body.app-has-system-bar
   pointer-events: none;
 }
 
-.boarding-scene-unit-label {
+.boarding-scene-health {
   position: absolute;
   transform: translate(-50%, -100%);
-  padding: 2px 4px;
-  border-radius: 2px;
-  background: rgb(12 19 24 / 85%);
-  color: #f0f3f5;
-  font-size: 10px;
-  white-space: nowrap;
+  width: 28px;
+  height: 4px;
+  overflow: hidden;
+  border: 1px solid #10171c;
+  background: #422729;
+  border-radius: 1px;
+}
+
+.boarding-scene-health > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: #65cfad;
 }
 
 .boarding-scene-slot {
+  grid-area: scene;
+  overflow: hidden;
   min-width: 0;
   min-height: 0;
 }
@@ -4329,11 +4359,34 @@ body.app-has-system-bar
   display: grid;
   place-content: center;
   gap: 12px;
-  min-height: 360px;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
   padding: 20px;
   color: #b7c5cc;
   text-align: center;
   overflow-wrap: anywhere;
   background: #12191e;
   border: 1px solid #43545d;
+}
+
+.boarding-controls {
+  grid-area: controls;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.boarding-actions button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.boarding-briefing {
+  margin-bottom: 10px;
+  color: #b4d6df;
+}
+
+.boarding-briefing summary {
+  cursor: pointer;
 }
