@@ -6,14 +6,33 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 const spacing = 2;
 const radius = spacing / Math.sqrt(3);
 const elevation = 1.1;
-const directions = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
-const point = ({ q, r }) => new THREE.Vector3(spacing * (q + r / 2), 0, spacing * r * Math.sqrt(3) / 2);
+const directions = [
+  [1, 0],
+  [1, -1],
+  [0, -1],
+  [-1, 0],
+  [-1, 1],
+  [0, 1],
+];
+const point = ({ q, r }) =>
+  new THREE.Vector3(spacing * (q + r / 2), 0, (spacing * r * Math.sqrt(3)) / 2);
 const key = ({ q, r }) => q + ',' + r;
-const distance = (a, b) => Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs(a.q + a.r - b.q - b.r));
+const distance = (a, b) =>
+  Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs(a.q + a.r - b.q - b.r));
 const baseUrl = import.meta.env.BASE_URL + 'boarding/sojourn_boarding_infantry_v49_poses.glb';
 const clipNames = {
-  rifle: { idle: 'Idle_Breathing', walk: 'Walk_Combat_InPlace', attack: 'Idle_Aim_SingleShot_Idle', hit: 'Hit_React_Rifle' },
-  melee: { idle: 'Idle_Machete', walk: 'Walk_Machete_InPlace', attack: 'Slash_Machete', hit: 'Hit_React_Machete' },
+  rifle: {
+    idle: 'Idle_Breathing',
+    walk: 'Walk_Combat_InPlace',
+    attack: 'Idle_Aim_SingleShot_Idle',
+    hit: 'Hit_React_Rifle',
+  },
+  melee: {
+    idle: 'Idle_Machete',
+    walk: 'Walk_Machete_InPlace',
+    attack: 'Slash_Machete',
+    hit: 'Hit_React_Machete',
+  },
 };
 
 export function createBoardingScene(onHex, onIdle) {
@@ -50,9 +69,12 @@ export function createBoardingScene(onHex, onIdle) {
   const doors = new Map();
   const pickables = [];
   const resources = new Set();
-  const track = (resource) => { resources.add(resource); return resource; };
+  const track = (resource) => {
+    resources.add(resource);
+    return resource;
+  };
   const floorGeometry = track(new THREE.CylinderGeometry(radius * 0.985, radius * 0.985, 0.12, 6));
-  const wallGeometry = track(new THREE.CylinderGeometry(radius * 0.90, radius * 0.96, 0.8, 6));
+  const wallGeometry = track(new THREE.CylinderGeometry(radius * 0.9, radius * 0.96, 0.8, 6));
   const coverGeometry = track(new THREE.BoxGeometry(1.05, 0.65, 0.22));
   const doorGeometry = track(new THREE.BoxGeometry(1.6, 1.2, 0.25));
   const markerGeometry = track(new THREE.RingGeometry(0.47, 0.58, 24));
@@ -60,7 +82,14 @@ export function createBoardingScene(onHex, onIdle) {
   const wallMaterial = track(new THREE.MeshStandardMaterial({ color: 0x59636a, roughness: 0.9 }));
   const coverMaterial = track(new THREE.MeshStandardMaterial({ color: 0x8c7958, roughness: 0.8 }));
   const doorMaterial = track(new THREE.MeshStandardMaterial({ color: 0x8d694a, roughness: 0.7 }));
-  const shadowMaterial = track(new THREE.MeshBasicMaterial({ color: 0x080a0c, transparent: true, opacity: 0.45, depthWrite: false }));
+  const shadowMaterial = track(
+    new THREE.MeshBasicMaterial({
+      color: 0x080a0c,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false,
+    })
+  );
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let snapshot = null;
@@ -107,7 +136,9 @@ export function createBoardingScene(onHex, onIdle) {
   function removeActor(actor) {
     actor.mixer?.stopAllAction();
     actor.mixer?.uncacheRoot(actor.model);
-    actor.model?.traverse((object) => { if (object.isSkinnedMesh) object.skeleton.dispose(); });
+    actor.model?.traverse((object) => {
+      if (object.isSkinnedMesh) object.skeleton.dispose();
+    });
     actor.group.removeFromParent();
     actor.label.remove();
     for (const resource of actor.owned) resource.dispose();
@@ -129,9 +160,22 @@ export function createBoardingScene(onHex, onIdle) {
     label.className = 'boarding-scene-unit-label';
     labels.append(label);
     const actor = {
-      id: unit.id, group, body, marker, label, hp: unit.hp, maxHp: unit.maxHp, ap: unit.ap,
-      name: unit.name, hex: { q: unit.q, r: unit.r }, mode: unit.weapon.range > 0 ? 'rifle' : 'melee',
-      mixer: null, model: null, action: null, owned: [markerMaterial], dead: unit.hp <= 0,
+      id: unit.id,
+      group,
+      body,
+      marker,
+      label,
+      hp: unit.hp,
+      maxHp: unit.maxHp,
+      ap: unit.ap,
+      name: unit.name,
+      hex: { q: unit.q, r: unit.r },
+      mode: unit.weapon.range > 0 ? 'rifle' : 'melee',
+      mixer: null,
+      model: null,
+      action: null,
+      owned: [markerMaterial],
+      dead: unit.hp <= 0,
     };
     actor.group.rotation.y = unit.team === 'player' ? Math.PI / 2 : -Math.PI / 2;
     if (asset) {
@@ -147,8 +191,10 @@ export function createBoardingScene(onHex, onIdle) {
     actors.set(unit.id, actor);
     if (actor.dead) {
       play(actor, 'Death_Fall_Back', false);
-      if (actor.action) { actor.action.time = actor.action.getClip().duration; actor.mixer.update(0); }
-      else actor.body.rotation.x = -Math.PI / 2;
+      if (actor.action) {
+        actor.action.time = actor.action.getClip().duration;
+        actor.mixer.update(0);
+      } else actor.body.rotation.x = -Math.PI / 2;
     } else idle(actor);
     return actor;
   }
@@ -156,9 +202,15 @@ export function createBoardingScene(onHex, onIdle) {
   function weapon(actor, mode) {
     actor.mode = mode;
     if (!actor.model) return;
-    for (const [name, visible] of [['Weapon_Rifle', mode === 'rifle'], ['Weapon_Machete', mode === 'melee']]) {
+    for (const [name, visible] of [
+      ['Weapon_Rifle', mode === 'rifle'],
+      ['Weapon_Machete', mode === 'melee'],
+    ]) {
       const object = actor.model.getObjectByName(name);
-      if (object) { object.visible = visible; object.scale.setScalar(1); }
+      if (object) {
+        object.visible = visible;
+        object.scale.setScalar(1);
+      }
     }
   }
 
@@ -193,7 +245,9 @@ export function createBoardingScene(onHex, onIdle) {
   }
 
   function rebuildMap(next) {
-    for (const object of cells.values()) { object.material.dispose(); }
+    for (const object of cells.values()) {
+      object.material.dispose();
+    }
     mapGroup.clear();
     cells.clear();
     doors.clear();
@@ -201,15 +255,18 @@ export function createBoardingScene(onHex, onIdle) {
     mapId = next.map.id;
     center.copy(point({ q: (next.map.columns - 1) / 2, r: (next.map.rows - 1) / 2 }));
     corners = [0, next.map.columns - 1].flatMap((q) =>
-      [0, next.map.rows - 1].flatMap((r) =>
-        [0, 1.9].map((y) => point({ q, r }).setY(y))
-      )
+      [0, next.map.rows - 1].flatMap((r) => [0, 1.9].map((y) => point({ q, r }).setY(y)))
     );
     for (let r = 0; r < next.map.rows; r += 1) {
       for (let q = 0; q < next.map.columns; q += 1) {
         const hex = { q, r };
         const position = point(hex);
-        const floor = mesh(floorGeometry, new THREE.MeshStandardMaterial({ color: 0x36434b, roughness: 0.85 }), mapGroup, position.clone().setY(-0.06));
+        const floor = mesh(
+          floorGeometry,
+          new THREE.MeshStandardMaterial({ color: 0x36434b, roughness: 0.85 }),
+          mapGroup,
+          position.clone().setY(-0.06)
+        );
         floor.userData.hex = hex;
         cells.set(key(hex), floor);
         pickables.push(floor);
@@ -241,7 +298,10 @@ export function createBoardingScene(onHex, onIdle) {
     if (mapId !== snapshot.map.id) rebuildMap(snapshot);
     const ids = new Set(snapshot.units.map((unit) => unit.id));
     for (const [id, actor] of actors) {
-      if (!ids.has(id)) { removeActor(actor); actors.delete(id); }
+      if (!ids.has(id)) {
+        removeActor(actor);
+        actors.delete(id);
+      }
     }
     for (const unit of snapshot.units) {
       const actor = actors.get(unit.id) || createActor(unit);
@@ -261,8 +321,12 @@ export function createBoardingScene(onHex, onIdle) {
     for (const [id, floor] of cells) {
       const hex = floor.userData.hex;
       const suppressed = snapshot.suppressionZones.some((zone) => distance(zone.center, hex) <= 1);
-      const selected = snapshot.units.some((unit) => unit.id === snapshot.selectedUnitId && key(unit) === id && unit.hp > 0);
-      floor.material.color.setHex(selected ? 0x447f94 : suppressed ? 0x795b35 : reachable[id] > 0 ? 0x3c6662 : 0x36434b);
+      const selected = snapshot.units.some(
+        (unit) => unit.id === snapshot.selectedUnitId && key(unit) === id && unit.hp > 0
+      );
+      floor.material.color.setHex(
+        selected ? 0x447f94 : suppressed ? 0x795b35 : reachable[id] > 0 ? 0x3c6662 : 0x36434b
+      );
     }
   }
 
@@ -272,7 +336,9 @@ export function createBoardingScene(onHex, onIdle) {
     disposeAsset(asset);
     asset = gltf;
     for (const clip of asset.animations) {
-      clip.tracks = clip.tracks.filter((track) => !/Weapon_(Rifle|Machete)\.scale$/.test(track.name));
+      clip.tracks = clip.tracks.filter(
+        (track) => !/Weapon_(Rifle|Machete)\.scale$/.test(track.name)
+      );
     }
     const meleeSequence = asset.animations.find((clip) => clip.name === 'Idle_Walk_Idle_Machete');
     if (meleeSequence) {
@@ -289,13 +355,18 @@ export function createBoardingScene(onHex, onIdle) {
     const id = ++loadId;
     try {
       const gltf = await new GLTFLoader().loadAsync(url);
-      if (destroyed || id !== loadId) { disposeAsset(gltf); return; }
+      if (destroyed || id !== loadId) {
+        disposeAsset(gltf);
+        return;
+      }
       if (!gltf.animations.some((clip) => clip.name === 'Walk_Combat_InPlace')) {
         disposeAsset(gltf);
         throw new Error('V49-Animationsclips fehlen');
       }
-      if (active || queue.length) { disposeAsset(pendingAsset); pendingAsset = gltf; }
-      else installAsset(gltf);
+      if (active || queue.length) {
+        disposeAsset(pendingAsset);
+        pendingAsset = gltf;
+      } else installAsset(gltf);
     } catch (error) {
       if (!destroyed && id === loadId) {
         const detail = error instanceof Error ? error.message : String(error);
@@ -306,13 +377,20 @@ export function createBoardingScene(onHex, onIdle) {
   void loadAsset(baseUrl);
 
   function makeTracer(actor, aim, miss) {
-    if (tracer) { scene.remove(tracer); tracer.geometry.dispose(); tracer.material.dispose(); }
+    if (tracer) {
+      scene.remove(tracer);
+      tracer.geometry.dispose();
+      tracer.material.dispose();
+    }
     const start = actor.group.position.clone().setY(1.22);
     const target = point(aim).setY(1.05);
     if (miss) target.add(new THREE.Vector3(0.65, 0.35, 0.55));
     const delta = target.clone().sub(start).normalize();
     start.addScaledVector(delta, 0.55);
-    tracer = new THREE.Line(new THREE.BufferGeometry().setFromPoints([start, target]), new THREE.LineBasicMaterial({ color: 0xffdd85, transparent: true, opacity: 0.9 }));
+    tracer = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([start, target]),
+      new THREE.LineBasicMaterial({ color: 0xffdd85, transparent: true, opacity: 0.9 })
+    );
     scene.add(tracer);
   }
 
@@ -338,17 +416,39 @@ export function createBoardingScene(onHex, onIdle) {
       face(actor, path[0]);
       play(actor, actor.mode === 'rifle' ? 'Idle_To_Walk' : 'Machete_Start', false);
       if (actor.action) actor.action.setEffectiveTimeScale(2);
-      return { kind: 'move', actor, path, from: point(event.from), index: 0, elapsed: 0, duration: 0.8, phase: 'start' };
+      return {
+        kind: 'move',
+        actor,
+        path,
+        from: point(event.from),
+        index: 0,
+        elapsed: 0,
+        duration: 0.8,
+        phase: 'start',
+      };
     }
     weapon(actor, event.melee ? 'melee' : 'rifle');
     face(actor, event.aim);
     play(actor, clipNames[actor.mode].attack, false);
-    return { kind: 'attack', actor, event, elapsed: 0, impact: event.melee ? 0.49 : 1.20, duration: event.melee ? 0.94 : 2.23, applied: false };
+    return {
+      kind: 'attack',
+      actor,
+      event,
+      elapsed: 0,
+      impact: event.melee ? 0.49 : 1.2,
+      duration: event.melee ? 0.94 : 2.23,
+      applied: false,
+    };
   }
 
   function applyImpact(action) {
     action.applied = true;
-    if (!action.event.melee) makeTracer(action.actor, action.event.aim, action.event.results.length > 0 && action.event.results.every((result) => !result.hit));
+    if (!action.event.melee)
+      makeTracer(
+        action.actor,
+        action.event.aim,
+        action.event.results.length > 0 && action.event.results.every((result) => !result.hit)
+      );
     for (const result of action.event.results) {
       const target = actors.get(result.targetId);
       if (!target || !result.hit) continue;
@@ -381,12 +481,19 @@ export function createBoardingScene(onHex, onIdle) {
           return;
         }
         if (active.phase === 'stop') {
-          if (active.elapsed >= 0.4) { idle(actor); active = null; }
+          if (active.elapsed >= 0.4) {
+            idle(actor);
+            active = null;
+          }
           return;
         }
         const to = active.path[active.index];
         const destination = point(to);
-        actor.group.position.lerpVectors(active.from, destination, Math.min(1, active.elapsed / active.duration));
+        actor.group.position.lerpVectors(
+          active.from,
+          destination,
+          Math.min(1, active.elapsed / active.duration)
+        );
         if (active.elapsed >= active.duration) {
           actor.hex = { ...to };
           active.index += 1;
@@ -395,8 +502,11 @@ export function createBoardingScene(onHex, onIdle) {
             active.elapsed = 0;
             play(actor, actor.mode === 'rifle' ? 'Walk_To_Idle' : 'Machete_Stop', false);
             if (actor.action) actor.action.setEffectiveTimeScale(2);
+          } else {
+            active.from = destination;
+            active.elapsed = 0;
+            face(actor, active.path[active.index]);
           }
-          else { active.from = destination; active.elapsed = 0; face(actor, active.path[active.index]); }
         }
       } else {
         if (!active.applied && active.elapsed >= active.impact) applyImpact(active);
@@ -409,7 +519,11 @@ export function createBoardingScene(onHex, onIdle) {
     }
     if (!active && !queue.length && wasBusy) {
       wasBusy = false;
-      if (pendingAsset) { const next = pendingAsset; pendingAsset = null; installAsset(next); }
+      if (pendingAsset) {
+        const next = pendingAsset;
+        pendingAsset = null;
+        installAsset(next);
+      }
       sync();
       onIdle();
     }
@@ -424,15 +538,29 @@ export function createBoardingScene(onHex, onIdle) {
     if (!host.isConnected || viewport.clientWidth < 2) return;
     const w = viewport.clientWidth;
     const h = viewport.clientHeight;
-    if (w !== width || h !== height) { width = w; height = h; renderer.setSize(w, h, false); }
+    if (w !== width || h !== height) {
+      width = w;
+      height = h;
+      renderer.setSize(w, h, false);
+    }
     const aspect = width / height;
-    camera.position.copy(center).add(new THREE.Vector3(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.cos(azimuth) * Math.cos(elevation)).multiplyScalar(55));
+    camera.position
+      .copy(center)
+      .add(
+        new THREE.Vector3(
+          Math.sin(azimuth) * Math.cos(elevation),
+          Math.sin(elevation),
+          Math.cos(azimuth) * Math.cos(elevation)
+        ).multiplyScalar(55)
+      );
     camera.lookAt(center);
     camera.updateMatrixWorld();
-    const projected = corners.map((corner) => corner.clone().applyMatrix4(camera.matrixWorldInverse));
+    const projected = corners.map((corner) =>
+      corner.clone().applyMatrix4(camera.matrixWorldInverse)
+    );
     const horizontal = Math.max(4, ...projected.map((corner) => Math.abs(corner.x))) + radius;
     const vertical = Math.max(4, ...projected.map((corner) => Math.abs(corner.y))) + radius;
-    const span = Math.max(horizontal / aspect, vertical) * 1.08 / zoom;
+    const span = (Math.max(horizontal / aspect, vertical) * 1.08) / zoom;
     camera.left = -span * aspect;
     camera.right = span * aspect;
     camera.top = span;
@@ -441,11 +569,15 @@ export function createBoardingScene(onHex, onIdle) {
     camera.updateMatrixWorld();
     for (const actor of actors.values()) {
       actor.mixer?.update(dt);
-      const p = actor.group.position.clone().setY(actor.dead ? 0.25 : 1.95).project(camera);
-      actor.label.style.left = ((p.x + 1) * width / 2) + 'px';
-      actor.label.style.top = ((1 - p.y) * height / 2) + 'px';
+      const p = actor.group.position
+        .clone()
+        .setY(actor.dead ? 0.25 : 1.95)
+        .project(camera);
+      actor.label.style.left = ((p.x + 1) * width) / 2 + 'px';
+      actor.label.style.top = ((1 - p.y) * height) / 2 + 'px';
       actor.label.hidden = actor.dead;
-      actor.label.textContent = actor.name + ' · HP ' + actor.hp + '/' + actor.maxHp + ' · AP ' + actor.ap;
+      actor.label.textContent =
+        actor.name + ' · HP ' + actor.hp + '/' + actor.maxHp + ' · AP ' + actor.ap;
     }
     renderer.render(scene, camera);
   }
@@ -454,7 +586,13 @@ export function createBoardingScene(onHex, onIdle) {
   const canvas = renderer.domElement;
   canvas.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 && event.button !== 2) return;
-    drag = { id: event.pointerId, x: event.clientX, start: event.clientX, y: event.clientY, rotate: event.button === 2 };
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      start: event.clientX,
+      y: event.clientY,
+      rotate: event.button === 2,
+    };
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointermove', (event) => {
@@ -469,31 +607,54 @@ export function createBoardingScene(onHex, onIdle) {
     drag = null;
     if (!click || active || queue.length) return;
     const bounds = canvas.getBoundingClientRect();
-    pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
+    pointer.set(
+      ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
+      1 - ((event.clientY - bounds.top) / bounds.height) * 2
+    );
     raycaster.setFromCamera(pointer, camera);
     const selectable = [...actors.values()].filter((actor) => !actor.dead);
-    const targets = [...pickables.filter((object) => object.visible), ...selectable.map((actor) => actor.group)];
+    const targets = [
+      ...pickables.filter((object) => object.visible),
+      ...selectable.map((actor) => actor.group),
+    ];
     const hit = raycaster.intersectObjects(targets, true)[0];
     if (!hit) return;
     let object = hit.object;
     while (object) {
       const actor = selectable.find((candidate) => candidate.group === object);
-      if (actor) { onHex(actor.hex); return; }
-      if (object.userData.hex) { onHex(object.userData.hex); return; }
+      if (actor) {
+        onHex(actor.hex);
+        return;
+      }
+      if (object.userData.hex) {
+        onHex(object.userData.hex);
+        return;
+      }
       object = object.parent;
     }
   });
-  canvas.addEventListener('pointercancel', () => { drag = null; });
+  canvas.addEventListener('pointercancel', () => {
+    drag = null;
+  });
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
-  canvas.addEventListener('wheel', (event) => {
-    event.preventDefault();
-    zoom = THREE.MathUtils.clamp(zoom * Math.exp(-event.deltaY * 0.001), 0.65, 3.5);
-  }, { passive: false });
+  canvas.addEventListener(
+    'wheel',
+    (event) => {
+      event.preventDefault();
+      zoom = THREE.MathUtils.clamp(zoom * Math.exp(-event.deltaY * 0.001), 0.65, 3.5);
+    },
+    { passive: false }
+  );
 
   return {
     host,
-    get busy() { return Boolean(active || queue.length || wasBusy); },
-    enqueue(event) { queue.push(event); wasBusy = true; },
+    get busy() {
+      return Boolean(active || queue.length || wasBusy);
+    },
+    enqueue(event) {
+      queue.push(event);
+      wasBusy = true;
+    },
     update(next, costs) {
       snapshot = next;
       reachable = costs;
