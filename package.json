@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prestart": "node scripts/ensure-boarding-dependency.cjs",
+    "predev": "node scripts/ensure-boarding-dependency.cjs",
     "start": "vite --open",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
