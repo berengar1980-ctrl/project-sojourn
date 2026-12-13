@@ -262,38 +262,21 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     }
   }
 
-  private render(): void {
-    const snapshot = this.tactical.getSnapshot();
-    const selected = snapshot.units.find((unit) => unit.id === snapshot.selectedUnitId) ?? null;
-    const reachable = selected ? this.tactical.reachable(selected.id) : {};
-    const busy = this.scene?.busy === true;
-    const unavailable = !this.scene || busy;
+  private headerMarkup(
+    snapshot: BoardingEncounterSnapshot,
+    busy: boolean,
+    unavailable: boolean
+  ): string {
     const finished = snapshot.outcome !== 'active';
-    const controls = boardingActionControls(snapshot, selected);
-    const button = (action: BoardingAction, name: string, disabled = false): string =>
-      boardingActionButton(action, this.action, name, unavailable || !controls.canAct || disabled);
-    const { cannotShoot, cannotSuppress, cannotOverwatch, cannotHold } = controls;
-    const statusLabel = busy
-      ? 'KAMPFABLAUF WIRD ABGESPIELT'
-      : boardingActionStatus(snapshot, selected, this.action, this.checkpointMessage);
-    const details = boardingUnitDetails(selected);
-    const log = snapshot.log
-      .slice(0, 8)
-      .map((entry) => `<div>R${entry.round} · ${entry.text}</div>`)
-      .join('');
-
     const missionTitle = this.options.missionTitle
       ? escapeBoardingText(this.options.missionTitle)
       : escapeBoardingText(snapshot.map.name);
-    const briefing = this.options.missionBriefing
-      ? escapeBoardingText(this.options.missionBriefing)
-      : '';
     const checkpointButtons =
       this.options.checkpointEnabled === false
         ? ''
         : `<button type="button" data-boarding-save ${finished || unavailable ? 'disabled' : ''}>KAMPF SPEICHERN</button>
           <button type="button" data-boarding-load ${finished || unavailable ? 'disabled' : ''}>KAMPF LADEN</button>`;
-    this.shell.innerHTML = `
+    return `
       <header class="boarding-header">
         <div><span>ENTERKAMPF</span><strong>${missionTitle}</strong><small>${escapeBoardingText(snapshot.map.name)} · RUNDE ${snapshot.round} · ${snapshot.activeTeam === 'player' ? 'EIGENER ZUG' : 'FEINDLICHER ZUG'}</small></div>
         <div class="boarding-actions">
@@ -303,8 +286,20 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
           ${finished && !busy ? '<button type="button" data-boarding-finish>WEITER</button>' : ''}
         </div>
       </header>
-      ${briefing ? `<div class="boarding-status" role="note">${briefing}</div>` : ''}
-      <div class="boarding-status">${statusLabel}</div>
+    `;
+  }
+
+  private tacticsMarkup(
+    snapshot: BoardingEncounterSnapshot,
+    selected: BoardingUnit | null,
+    unavailable: boolean
+  ): string {
+    const controls = boardingActionControls(snapshot, selected);
+    const button = (action: BoardingAction, name: string, disabled = false): string =>
+      boardingActionButton(action, this.action, name, unavailable || !controls.canAct || disabled);
+    const { cannotShoot, cannotSuppress, cannotOverwatch, cannotHold } = controls;
+    const details = boardingUnitDetails(selected);
+    return `
       <div class="boarding-tactics">
         <div class="boarding-tactics-actions">
           ${button('move', 'BEWEGEN')}
@@ -319,6 +314,11 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
         </div>
         <div class="boarding-unit-detail">${selected ? boardingPortraitMarkup(selected) : ''}<span>${escapeBoardingText(details)}</span></div>
       </div>
+    `;
+  }
+
+  private sceneMarkup(): string {
+    return `
       <div data-boarding-scene class="boarding-scene-slot">
         ${
           this.scene
@@ -328,6 +328,31 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
               : '<div class="boarding-scene-message" role="status">3D-ENTERKAMPF WIRD GELADEN …</div>'
         }
       </div>
+    `;
+  }
+
+  private render(): void {
+    const snapshot = this.tactical.getSnapshot();
+    const selected = snapshot.units.find((unit) => unit.id === snapshot.selectedUnitId) ?? null;
+    const reachable = selected ? this.tactical.reachable(selected.id) : {};
+    const busy = this.scene?.busy === true;
+    const unavailable = !this.scene || busy;
+    const statusLabel = busy
+      ? 'KAMPFABLAUF WIRD ABGESPIELT'
+      : boardingActionStatus(snapshot, selected, this.action, this.checkpointMessage);
+    const log = snapshot.log
+      .slice(0, 8)
+      .map((entry) => `<div>R${entry.round} · ${entry.text}</div>`)
+      .join('');
+    const briefing = this.options.missionBriefing
+      ? escapeBoardingText(this.options.missionBriefing)
+      : '';
+    this.shell.innerHTML = `
+      ${this.headerMarkup(snapshot, busy, unavailable)}
+      ${briefing ? `<div class="boarding-status" role="note">${briefing}</div>` : ''}
+      <div class="boarding-status">${statusLabel}</div>
+      ${this.tacticsMarkup(snapshot, selected, unavailable)}
+      ${this.sceneMarkup()}
       <aside class="boarding-log">${boardingRosterMarkup(snapshot)}<h3>GEFECHTSPROTOKOLL</h3>${log}</aside>
     `;
     if (this.scene) {
