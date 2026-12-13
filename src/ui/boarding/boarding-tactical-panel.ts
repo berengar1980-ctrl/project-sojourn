@@ -6,6 +6,7 @@ import type {
 } from '../../core/boarding-types';
 import type { CrewBoardingEncounter } from '../../systems/boarding/crew-boarding-adapter';
 import { boardingHexDistance, boardingHexKey } from '../../systems/boarding/boarding-geometry';
+import { createMenuMusic } from '../../systems/audio/game-audio-service';
 import { createBoardingCheckpointStore } from '../../systems/boarding/boarding-checkpoint-service';
 import {
   boardingPortraitMarkup,
@@ -126,6 +127,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
   private scene: BoardingScene | null = null;
   private destroyed = false;
   private sceneFailed = false;
+  private readonly music: ReturnType<typeof createMenuMusic>;
 
   constructor(private readonly options: BoardingTacticalPanelOptions) {
     this.shell = document.createElement('section');
@@ -133,6 +135,8 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     this.options.root.replaceChildren(this.shell);
     this.tactical = this.options.encounter.tactical;
     this.render();
+    this.music = createMenuMusic();
+    this.music.setActive(true);
     void this.initializeScene();
   }
 
@@ -159,6 +163,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
 
   destroy(): void {
     this.destroyed = true;
+    this.music.destroy();
     this.tactical.setPresentationSink(null);
     this.scene?.destroy();
     this.shell.remove();
@@ -485,6 +490,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
         } catch {
           // A disabled browser store must not block finishing the encounter.
         }
+        this.music.destroy();
         this.options.onFinish(this.options.encounter.settle());
       });
   }
