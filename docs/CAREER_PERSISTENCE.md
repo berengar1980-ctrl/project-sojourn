@@ -3082,3 +3082,16 @@ Their reports award credits without removing ore. Field references are
 validated separately from physical goods. Existing saves without these
 optional fields keep their former behavior. Regression coverage is in
 tests/operations/freight-contracts.test.cjs.
+
+### Seventh test rank and multi-stage assignments
+
+The session test selector supports rank seven for all four ship roles.
+Rank progression is still undecided. Mining and salvage expeditions store
+both sites and unique evidence keys on the supply order. The logistics
+chain stores the next market, commodity, quantity and reward until the
+first handover. The second handover uses the original deadline and order
+ID. Only the current leg may pay out. All deliveries use existing cargo
+and market settlement. The patrol checkpoint stores the defeated pirate
+ID and uninterrupted orbit time on a military assignment. These optional
+fields leave previous saves valid. Tests in tests/operations/expeditions.test.cjs
+exercise reload and settlement across all four careers.

@@ -1,3 +1,4 @@
+import { freightServiceFor } from '../systems/operations/freight-contract-service';
 import type { SalvageField } from '../core/salvage-types';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
 import type { NpcLocalSalvageService } from '../systems/npcs/npc-local-salvage-service';
@@ -19,9 +20,18 @@ export function recoveryCollectors(
   field: SalvageField,
   getContext: () => RecoveryContext
 ): Pick<SalvageRuntimeOptions, 'collect' | 'collectComponent'> {
-  const recordPlayerRecovery = (wreckId: string, value: number): void => {
+  const recordPlayerRecovery = (wreckId: string, value: number, component = false): void => {
     const claim = options.wreckClaims.claim(field.id, wreckId, options.getCurrentDay());
-    if (!claim || claim.ownerId === 'player') return;
+    if (!claim || claim.ownerId === 'player') {
+      const wreck = field.wrecks.find((w) => w.id === wreckId);
+      if (wreck && options.ship.role === 'salvage')
+        freightServiceFor(options.player)?.recordField({
+          fieldId: field.sourceLocationId,
+          wreck,
+          component,
+        });
+      return;
+    }
     const { service, npcSalvage, drone } = getContext();
     options.onWreckRecovery?.(
       field,
@@ -54,7 +64,7 @@ export function recoveryCollectors(
         cargoCapacityTons
       );
       if (!stored) return false;
-      recordPlayerRecovery(sourceWreckId, salvagedComponentAppraisal(type, componentId).sell);
+      recordPlayerRecovery(sourceWreckId, salvagedComponentAppraisal(type, componentId).sell, true);
       return true;
     },
   };

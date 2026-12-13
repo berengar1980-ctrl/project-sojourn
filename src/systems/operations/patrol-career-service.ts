@@ -152,6 +152,9 @@ export class PatrolCareerService {
             n.retiredUntilDay === undefined
         )
         .map((n) => ({ kind: 'escort' as const, targetId: n.id, name: n.name, reward: 2800 })),
+      ...ports
+        .filter((l) => l.activities.dock)
+        .map((l) => ({ kind: 'military' as const, targetId: l.id, name: l.name, reward: 6200 })),
       ...ports.map((l) => ({ kind: 'route' as const, targetId: l.id, name: l.name, reward: 800 })),
       ...this.npcs
         .filter(
@@ -221,7 +224,7 @@ export class PatrolCareerService {
   abandonBounty(id: string) {
     return this.abandon(id, 'bounty');
   }
-  abandon(id: string, kind: 'escort' | 'bounty'): boolean {
+  abandon(id: string, kind: 'escort' | 'bounty' | 'military'): boolean {
     const job = this.assignments.find(
       (a) => a.id === id && a.kind === kind && a.status === 'active'
     );
@@ -232,7 +235,9 @@ export class PatrolCareerService {
   observeArrival(locationId: string | null, seconds: number): void {
     if (!Number.isFinite(seconds) || seconds <= 0) return;
     for (const a of this.assignments.filter(
-      (job) => job.status === 'active' && job.kind === 'route'
+      (job) =>
+        job.status === 'active' &&
+        (job.kind === 'route' || (job.kind === 'military' && job.defeatedPirateId !== undefined))
     )) {
       if (locationId !== a.targetId) {
         a.clearSeconds = 0;
@@ -262,8 +267,10 @@ export class PatrolCareerService {
     this.reputation = Math.max(-100, this.reputation - 30);
     this.resign();
   }
-  recordVictory(npcId: string): void {
+  recordVictory(npcId: string, patrolShip = true): void {
     if (!this.mandate || !this.npcs.some((n) => n.id === npcId && n.pirate)) return;
+    const defense = this.assignments.find((a) => a.kind === 'military' && a.status === 'active');
+    if (defense && patrolShip) defense.defeatedPirateId ??= npcId;
     for (const a of this.assignments.filter(
       (job) => job.status === 'active' && job.kind === 'bounty' && job.targetId === npcId
     ))

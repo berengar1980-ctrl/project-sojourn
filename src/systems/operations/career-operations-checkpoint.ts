@@ -18,7 +18,8 @@ export interface BlockadeOrder {
 }
 export interface PatrolAssignment {
   id: string;
-  kind: 'route' | 'bounty' | 'escort';
+  kind: 'route' | 'bounty' | 'escort' | 'military';
+  defeatedPirateId?: string;
   targetId: string;
   reward: number;
   acceptedDay: number;
@@ -136,6 +137,21 @@ export function stageCareerBlockades(
   return saved as unknown as CareerBlockadeCheckpoint;
 }
 
+function validDefense(
+  v: Record<string, unknown>,
+  world: WorldMap,
+  npcs: readonly SectorNpcState[]
+) {
+  if (
+    !world.locations.some(
+      (l) => l.id === v.targetId && l.activities.trade && l.stationType !== 'pirate'
+    )
+  )
+    return false;
+  if (v.defeatedPirateId === undefined)
+    return v.clearSeconds === 0 && v.status !== 'completed' && v.status !== 'paid';
+  return npcs.some((n) => n.id === v.defeatedPirateId && n.pirate);
+}
 function validPatrolAssignment(
   value: unknown,
   world: WorldMap,
@@ -145,7 +161,7 @@ function validPatrolAssignment(
   if (
     typeof value.id !== 'string' ||
     !value.id ||
-    !['route', 'bounty', 'escort'].includes(value.kind as string) ||
+    !['route', 'bounty', 'escort', 'military'].includes(value.kind as string) ||
     !['active', 'completed', 'failed', 'paid'].includes(value.status as string) ||
     !count(value.reward) ||
     !count(value.acceptedDay) ||
@@ -157,6 +173,7 @@ function validPatrolAssignment(
   ) {
     return false;
   }
+  if (value.kind === 'military') return validDefense(value, world, npcs);
   if (value.kind === 'escort')
     return npcs.some((n) => n.id === value.targetId && n.job === 'freighter' && !n.pirate);
   return value.kind === 'route'

@@ -1,3 +1,4 @@
+import { defenseMarkup } from './defense-markup';
 import { supplyDetails } from './supply-details';
 import { ESCORT_RANGE, ESCORT_SECONDS } from '../../core/career-access';
 import { freightMarkup } from './freight-contract-markup';
@@ -28,6 +29,7 @@ export interface OperationsModel {
   pirates: { id: string; name: string }[];
   blockades: ReturnType<BlockadeService['snapshot']>;
   patrol: ReturnType<PatrolCareerService['snapshot']>;
+  defense?: ReturnType<PatrolCareerService['offers']>[number] | undefined;
   escorts?: ReturnType<PatrolCareerService['offers']>;
   raids?: { attackerId: string; targetId: string }[];
   huntTargets?: string[];
@@ -39,6 +41,8 @@ export type OperationsAction =
   | 'supply-accept'
   | 'supply-deliver'
   | 'supply-cancel'
+  | 'defense-accept'
+  | 'defense-cancel'
   | 'escort-accept'
   | 'escort-follow'
   | 'escort-cancel'
@@ -209,9 +213,10 @@ function patrolMarkup(m: OperationsModel): string {
       .slice(-6)
       .map(
         (a) =>
-          `<p>${a.kind === 'route' ? 'Handelsweg sichern' : a.kind === 'escort' ? 'Geleit' : 'Piraten verfolgen'}: ${escape(m.names[a.targetId] ?? a.targetId)} · ${escape(a.status)} · ${money(a.reward)} · Frist Tag ${a.deadline}</p>${a.status === 'active' && a.kind === 'route' ? button('navigate', 'Ziel auswählen', a.targetId) : ''}`
+          `<p>${a.kind === 'military' ? 'Sektorverteidigung' : a.kind === 'route' ? 'Handelsweg sichern' : a.kind === 'escort' ? 'Geleit' : 'Piraten verfolgen'}: ${escape(m.names[a.targetId] ?? a.targetId)} · ${escape(a.status)} · ${money(a.reward)} · Frist Tag ${a.deadline}</p>${a.status === 'active' && a.kind === 'route' ? button('navigate', 'Ziel auswählen', a.targetId) : ''}`
       )
       .join('')}
+    ${defenseMarkup(m, escape, button, money)}
     ${escortMarkup(m)}
     ${dispatchMarkup(m)}
     ${bountyMarkup(m)}

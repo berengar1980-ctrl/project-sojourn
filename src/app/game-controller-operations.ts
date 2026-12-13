@@ -44,6 +44,12 @@ function patrolTargets(
     raids: careerTabUnlocked(access, 'intervention')
       ? c.engagements.patrolDistress().filter((r) => allowed(r.attackerId))
       : [],
+    defense: careerTabUnlocked(access, 'military')
+      ? offers.find(
+          (o) =>
+            o.kind === 'military' && o.targetId !== c.navigation.getSnapshot().currentLocationId
+        )
+      : undefined,
     escorts: careerTabUnlocked(access, 'escort') ? offers.filter((o) => o.kind === 'escort') : [],
     huntTargets: offers
       .filter((o) => o.kind === 'bounty' && free.has(o.targetId))
@@ -185,13 +191,22 @@ function patrolAction(
   values: string[]
 ): boolean {
   if (!m.patrolShip || c.world.inForeignSystem()) return false;
-  if (action.startsWith('escort-')) return escortAction(c, m, action, values[0] ?? '');
+  const id = values[0] ?? '';
+  if (action === 'defense-cancel') return c.economy.patrol.abandon(id, 'military');
+  if (action === 'defense-accept')
+    return Boolean(
+      m.port &&
+      m.locationId &&
+      m.defense &&
+      m.defense.targetId === id &&
+      c.economy.patrol.accept('military', m.defense.targetId, m.locationId)
+    );
+  if (action.startsWith('escort-')) return escortAction(c, m, action, id);
   if (action === 'customs')
     return m.port && careerTabUnlocked(m, 'customs') && assignPatrolInspection(c, true);
   if (action === 'pirate-hunt' || action === 'intervention')
-    return dispatchPatrol(c, m, action, values[0] ?? '');
-  if (action === 'accept' || action.startsWith('bounty-'))
-    return bountyAction(c, m, action, values[0] ?? '');
+    return dispatchPatrol(c, m, action, id);
+  if (action === 'accept' || action.startsWith('bounty-')) return bountyAction(c, m, action, id);
   return inspectionAction(c, m, action);
 }
 function bountyAction(c: ControllerRuntimeContext, m: OperationsModel, action: string, id: string) {
@@ -272,6 +287,8 @@ function act(c: ControllerRuntimeContext, action: OperationsAction, values: stri
       'pirate-hunt',
       'intervention',
       'customs',
+      'defense-accept',
+      'defense-cancel',
       'escort-accept',
       'escort-cancel',
       'escort-follow',
@@ -342,7 +359,8 @@ export function operationsCombatHooks(
     onPlayerAttack: (npc: SectorNpcState) => {
       if (!authorizedAttack(npc)) economy.patrol.recordAttack(npc);
     },
-    onPlayerVictory: (id: string) => economy.patrol.recordVictory(id),
+    onPlayerVictory: (id: string) =>
+      economy.patrol.recordVictory(id, state.activeShip.role === 'patrol'),
   };
 }
 export function observeControllerOperations(c: ControllerRuntimeContext, seconds: number): void {
@@ -351,7 +369,10 @@ export function observeControllerOperations(c: ControllerRuntimeContext, seconds
   const location = !nav.isTravelling && !nav.isPursuing ? nav.currentLocationId : null;
   const { patrol, sectorNpcs } = c.economy;
   const onDuty = c.state.activeShip.role === 'patrol';
-  if (onDuty) patrol.observeArrival(location, seconds);
+  patrol.observeArrival(
+    onDuty && c.state.mode === 'star-map' && !c.world.inForeignSystem() ? location : null,
+    seconds
+  );
   const id = patrol.activeEscort();
   if (!id) return;
   const target = sectorNpcs.npcs.find((n) => n.id === id);

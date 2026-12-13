@@ -1,3 +1,4 @@
+import { expeditionOffer, recordExpedition, type SalvageEvidence } from './expedition-orders';
 import { fieldOffers, recordFieldWork, type FieldEvidence } from './field-assignments';
 import { careerTabUnlocked } from '../../core/career-access';
 import { observeFieldCollections } from '../economy/player-resource-transfer';
@@ -123,7 +124,7 @@ export class FreightContractService {
     services.set(options.trade.player, this);
     observeFieldCollections(options.trade.player, (role, id, amount) => {
       const s = this.state.supply;
-      if (s && !s.work && s.role === role && s.resourceId === id)
+      if (s && !s.work && !s.trail && s.role === role && s.resourceId === id)
         this.state = {
           ...this.state,
           supply: { ...s, collected: Math.min(s.tons, s.collected + amount) },
@@ -150,10 +151,14 @@ export class FreightContractService {
     };
   }
 
-  recordField(evidence: FieldEvidence) {
+  recordField(evidence: FieldEvidence | SalvageEvidence) {
     const s = this.state.supply;
-    if (!s?.work) return;
-    const supply = recordFieldWork(s, evidence);
+    if (!s) return;
+    const supply = s.trail
+      ? recordExpedition(s, evidence)
+      : 'rock' in evidence
+        ? recordFieldWork(s, evidence)
+        : s;
     if (supply === s) return;
     this.state = { ...this.state, supply };
     this.options.notice(
@@ -166,20 +171,24 @@ export class FreightContractService {
   }
   supplyBoard(role: string, careerLevel = 1) {
     const s = this.state.supply;
+    const available = !s && !this.state.active && this.state.day >= 0;
     const offers =
-      !s &&
-      !this.state.active &&
+      available &&
       (role === 'mining' || role === 'salvage' || (role === 'freighter' && careerLevel >= 6))
         ? supplyOffers(this.options, this.state.day, role).filter((o) => this.isOpen(o.id))
         : [];
     const port = [...this.options.civilianPorts][0];
-    if (port && role === 'mining' && !s && !this.state.active && this.state.day >= 0)
+    if (port && role === 'mining' && available)
       offers.unshift(
         ...fieldOffers(this.state.day, port).filter(
           (o) =>
             this.isOpen(o.id) && careerTabUnlocked({ shipRole: role, careerLevel }, o.work!.kind)
         )
       );
+    if (port && available) {
+      const expedition = expeditionOffer(role, careerLevel, this.state.day, port, offers);
+      if (expedition && this.isOpen(expedition.id)) offers.unshift(expedition);
+    }
     return {
       offers,
       active: s ? { ...s, aboard: this.options.trade.player.cargo[s.resourceId]?.qty ?? 0 } : null,
@@ -215,7 +224,15 @@ export class FreightContractService {
       (role !== 'freighter' && s.collected < s.tons)
     )
       return false;
-    if (s.work ? !this.options.trade.grantCredits(s.reward) : !this.settleDelivery(s)) return false;
+    if (s.work || s.trail ? !this.options.trade.grantCredits(s.reward) : !this.settleDelivery(s))
+      return false;
+    if (s.chain?.leg === 1) {
+      this.state = { ...this.state, supply: { ...s, ...s.chain.next, chain: { leg: 2 } } };
+      this.options.notice(
+        'EXPEDITION > Erste Lieferung · ' + s.reward + ' CR · Zweites Ziel im Auftrag'
+      );
+      return true;
+    }
     return this.endSupply('Abgeliefert · ' + s.reward + ' CR');
   }
   exportState(): FreightCheckpoint {

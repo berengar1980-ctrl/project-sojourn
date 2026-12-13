@@ -4,6 +4,17 @@ export interface SupplyOrder {
   readonly id: string;
   readonly role: 'mining' | 'salvage' | 'freighter';
   readonly work?: FieldWork;
+  readonly trail?: {
+    readonly first: string;
+    readonly second: string;
+    readonly samples: readonly string[];
+  };
+  readonly chain?:
+    | {
+        readonly leg: 1;
+        readonly next: Pick<SupplyOrder, 'targetId' | 'resourceId' | 'reward' | 'tons'>;
+      }
+    | { readonly leg: 2; readonly next?: never };
   readonly targetId: string;
   readonly resourceId: string;
   readonly tons: number;
