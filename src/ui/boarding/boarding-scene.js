@@ -1,4 +1,4 @@
-/* global document, window, URL, requestAnimationFrame, cancelAnimationFrame */
+/* global document, window, requestAnimationFrame, cancelAnimationFrame */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
@@ -10,7 +10,7 @@ const directions = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
 const point = ({ q, r }) => new THREE.Vector3(spacing * (q + r / 2), 0, spacing * r * Math.sqrt(3) / 2);
 const key = ({ q, r }) => q + ',' + r;
 const distance = (a, b) => Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs(a.q + a.r - b.q - b.r));
-const baseUrl = import.meta.env.BASE_URL + 'boarding/infantry-v49.glb';
+const baseUrl = import.meta.env.BASE_URL + 'boarding/sojourn_boarding_infantry_v49_poses.glb';
 const clipNames = {
   rifle: { idle: 'Idle_Breathing', walk: 'Walk_Combat_InPlace', attack: 'Idle_Aim_SingleShot_Idle', hit: 'Hit_React_Rifle' },
   melee: { idle: 'Idle_Machete', walk: 'Walk_Machete_InPlace', attack: 'Slash_Machete', hit: 'Hit_React_Machete' },
@@ -23,14 +23,7 @@ export function createBoardingScene(onHex, onIdle) {
   toolbar.className = 'boarding-scene-toolbar';
   const status = document.createElement('span');
   status.textContent = 'Infanteriemodell wird geladen …';
-  const input = document.createElement('input');
-  input.type = 'file';
-  input.accept = '.glb,model/gltf-binary';
-  input.setAttribute('aria-label', 'Infanterie-GLB lokal laden');
-  const label = document.createElement('label');
-  label.textContent = 'GLB laden ';
-  label.append(input);
-  toolbar.append(status, label);
+  toolbar.append(status);
   const viewport = document.createElement('div');
   viewport.className = 'boarding-scene-viewport';
   host.append(toolbar, viewport);
@@ -303,16 +296,13 @@ export function createBoardingScene(onHex, onIdle) {
       }
       if (active || queue.length) { disposeAsset(pendingAsset); pendingAsset = gltf; }
       else installAsset(gltf);
-    } catch {
-      if (!destroyed && id === loadId) status.textContent = 'V49 nicht verfügbar · lokale GLB auswählen';
+    } catch (error) {
+      if (!destroyed && id === loadId) {
+        const detail = error instanceof Error ? error.message : String(error);
+        status.textContent = 'Infanteriemodell konnte nicht geladen werden: ' + detail;
+      }
     }
   }
-  input.addEventListener('change', () => {
-    const file = input.files?.[0];
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    void loadAsset(url).finally(() => URL.revokeObjectURL(url));
-  });
   void loadAsset(baseUrl);
 
   function makeTracer(actor, aim, miss) {
