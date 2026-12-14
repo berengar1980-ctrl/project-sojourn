@@ -8,6 +8,7 @@ import type {
 import { boardingMaps } from '../../data/boarding/boarding-maps';
 import { boardingMeleeWeapons, boardingRangedWeapons } from '../../data/boarding/boarding-weapons';
 import {
+  boardingCanTraverse,
   boardingHexBlocked,
   boardingHexDistance,
   boardingHexKey,
@@ -69,6 +70,22 @@ export function createUnit(template: BoardingUnitTemplate): BoardingUnit {
 }
 
 function spawnCandidates(map: BoardingMapDefinition, team: BoardingTeam): readonly BoardingHex[] {
+  const bounds = map.deckBounds;
+  if (bounds) {
+    const candidates: BoardingHex[] = [];
+    for (let q = 0; q < map.columns; q += 1) {
+      for (let r = 0; r < map.rows; r += 1) {
+        const x = 2 * q + r;
+        const distance = team === 'player' ? x - bounds.minX : bounds.maxX - x;
+        if (distance > 0 && distance < 6) candidates.push({ q, r });
+      }
+    }
+    const entry = team === 'player' ? map.extraction : map.enemyEntry;
+    if (entry) {
+      candidates.sort((a, b) => boardingHexDistance(a, entry) - boardingHexDistance(b, entry));
+    }
+    return candidates;
+  }
   const left: BoardingHex[] = [];
   for (let q = 0; q < Math.min(3, map.columns); q += 1) {
     for (let r = 0; r < map.rows; r += 1) left.push({ q, r });
@@ -111,7 +128,7 @@ export function reachableHexes(
     if (currentCost >= maximumAp) continue;
     for (const next of boardingHexNeighbours(map, current)) {
       const key = boardingHexKey(next.q, next.r);
-      if (boardingHexBlocked(map, doorStates, next.q, next.r)) continue;
+      if (!boardingCanTraverse(map, doorStates, current, next)) continue;
       if (boardingUnitAt(units, next.q, next.r, unit.id)) continue;
       const cost = currentCost + 1;
       if (cost >= (costs[key] ?? Infinity)) continue;
@@ -129,9 +146,8 @@ export function attackChance(
   target: BoardingUnit
 ): number {
   const range = boardingHexDistance(attacker, target);
-  const coverPenalty =
-    (boardingTargetHasCover(map, attacker, target) ? COVER_PENALTY : 0) +
-    (target.holdingCover ? 15 : 0);
+  const covered = boardingTargetHasCover(map, attacker, target);
+  const coverPenalty = covered ? COVER_PENALTY + (target.holdingCover ? 15 : 0) : 0;
   const suppressionPenalty = attacker.suppressed ? SUPPRESSION_PENALTY : 0;
   return clamp(
     45 +
@@ -171,14 +187,17 @@ export function boardingMovementPath(
   map: BoardingMapDefinition,
   costs: Readonly<Record<string, number>>,
   target: BoardingHex,
-  cost: number
+  cost: number,
+  doorStates: Readonly<Record<string, boolean>> = {}
 ): BoardingHex[] | null {
   const path: BoardingHex[] = [];
   let current: BoardingHex = target;
   for (let currentCost = cost; currentCost > 0; currentCost -= 1) {
     path.unshift(current);
     const previous = boardingHexNeighbours(map, current).find(
-      (hex) => costs[boardingHexKey(hex.q, hex.r)] === currentCost - 1
+      (hex) =>
+        costs[boardingHexKey(hex.q, hex.r)] === currentCost - 1 &&
+        boardingCanTraverse(map, doorStates, hex, current)
     );
     if (!previous) return null;
     current = previous;

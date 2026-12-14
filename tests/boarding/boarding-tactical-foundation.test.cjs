@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const { loadLegacyBoardingModule } = require('./boarding-test-fixtures.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const boarding = loadStandaloneTypeScriptModule(
@@ -10,6 +11,7 @@ const boarding = loadStandaloneTypeScriptModule(
   'src/systems/boarding/boarding-tactical-service.ts'
 );
 const weapons = loadStandaloneTypeScriptModule(root, 'src/data/boarding/boarding-weapons.ts');
+const legacy = loadLegacyBoardingModule(root, 'src/systems/boarding/boarding-tactical-service.ts');
 
 function player(id, weapon = weapons.boardingRangedWeapons.rifle) {
   return {
@@ -48,7 +50,7 @@ function enemy(id) {
   assert.equal(start.outcome, 'active');
   assert.equal(start.activeTeam, 'player');
   assert.equal(start.units.length, 2);
-  assert.equal(start.doorStates['door-4-3'], false);
+  assert(Object.values(start.doorStates).every((state) => state === false));
 
   const alpha = start.units.find((unit) => unit.id === 'alpha');
   assert(alpha);
@@ -63,7 +65,7 @@ function enemy(id) {
 }
 
 {
-  const service = boarding.createBoardingTacticalService({
+  const service = legacy.createBoardingTacticalService({
     seed: 21,
     mapId: 'bulkhead-door',
     playerUnits: [player('alpha')],
@@ -84,7 +86,7 @@ function enemy(id) {
 }
 
 {
-  const service = boarding.createBoardingTacticalService({
+  const service = legacy.createBoardingTacticalService({
     seed: 1,
     mapId: 'long-corridor',
     playerUnits: [player('alpha', weapons.boardingRangedWeapons.breacher)],
@@ -148,65 +150,28 @@ function enemy(id) {
     });
     const { map, units, doorStates } = service.getSnapshot();
     assert.equal(map.id, expected[Math.abs(seed) % expected.length]);
-    assert.equal(map.columns, 9);
-    assert.equal(map.rows, 7);
+    assert(map.deckBounds && map.deckWalls.length > 4);
     const positions = units.map((unit) => unit.q + ',' + unit.r);
     assert.equal(new Set(positions).size, units.length);
     for (const unit of units) {
       assert(unit.q >= 0 && unit.q < map.columns && unit.r >= 0 && unit.r < map.rows);
       assert(!map.walls.includes(unit.q + ',' + unit.r));
-      assert(!map.doors.some((door) => door.q === unit.q && door.r === unit.r));
+      assert(!map.pillars.includes(unit.q + ',' + unit.r));
     }
     for (const door of map.doors) assert.equal(doorStates[door.id], false);
   }
-  const securityService = boarding.createBoardingTacticalService({
-    seed: 0,
-    mapId: 'security-corridor',
-    playerUnits: [player('alpha')],
-    enemyUnits: [enemy('hostile')],
-  });
-  const security = securityService.getSnapshot().map;
-  assert.deepEqual(security.walls, [
-    '2,0',
-    '3,0',
-    '4,0',
-    '5,0',
-    '6,0',
-    '2,6',
-    '3,6',
-    '4,6',
-    '5,6',
-    '6,6',
-    '4,1',
-    '4,5',
-  ]);
-  assert.deepEqual(security.cover, [
-    { q: 3, r: 1, side: 0 },
-    { q: 5, r: 1, side: 3 },
-    { q: 3, r: 5, side: 0 },
-    { q: 5, r: 5, side: 3 },
-    { q: 2, r: 3, side: 0 },
-    { q: 6, r: 3, side: 3 },
-  ]);
-  const crossService = boarding.createBoardingTacticalService({
-    seed: 0,
-    mapId: 'cross-wall',
-    playerUnits: [player('alpha')],
-    enemyUnits: [enemy('hostile')],
-  });
-  const cross = crossService.getSnapshot().map;
-  assert.deepEqual(cross.walls, ['2,2', '3,2', '5,2', '6,2', '2,4', '3,4', '5,4', '6,4']);
-  assert.deepEqual(cross.cover, [
-    { q: 3, r: 3, side: 0 },
-    { q: 5, r: 3, side: 3 },
-    { q: 4, r: 1, side: 5 },
-    { q: 4, r: 5, side: 2 },
-  ]);
-  for (const map of [security, cross]) {
-    assert.deepEqual(map.doors, [
-      { id: 'door-4-2', q: 4, r: 2 },
-      { id: 'door-4-4', q: 4, r: 4 },
-    ]);
+  for (const id of ['security-corridor', 'cross-wall']) {
+    const service = boarding.createBoardingTacticalService({
+      seed: 0,
+      mapId: id,
+      playerUnits: [player('alpha')],
+      enemyUnits: [enemy('hostile')],
+    });
+    const map = service.getSnapshot().map;
+    assert(map.doors.length >= 2);
+    assert(map.walls.length > 10);
+    assert.equal(map.cover.length, 0);
+    assert(map.deckWalls.every((wall) => wall.x1 === wall.x2 || wall.z1 === wall.z2));
   }
 }
 

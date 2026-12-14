@@ -6,10 +6,12 @@ import type { CrewBoardingEncounter } from '../../systems/boarding/crew-boarding
 export function createDuelBoardingEncounter(
   player: StrategicCombatantSetup,
   enemy: StrategicCombatantSetup,
-  seed: number
+  seed: number,
+  settings: { readonly mapId?: string; readonly playerAttacks?: boolean } = {}
 ): CrewBoardingEncounter {
   const tactical = createBoardingTacticalService({
     seed,
+    ...(settings.mapId ? { mapId: settings.mapId } : {}),
     playerUnits: combatBoardingCrew(player).map((unit) => ({
       ...unit,
       id: player.id + ':' + unit.id,
@@ -20,7 +22,7 @@ export function createDuelBoardingEncounter(
       id: enemy.id + ':' + unit.id,
       team: 'enemy',
     })),
-    allowRetreat: true,
+    allowRetreat: settings.playerAttacks !== false,
   });
   return {
     tactical: Object.assign(tactical, { restoreCheckpoint: () => false }),

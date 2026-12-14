@@ -3,12 +3,10 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const { loadLegacyBoardingModule } = require('./boarding-test-fixtures.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const boarding = loadStandaloneTypeScriptModule(
-  root,
-  'src/systems/boarding/crew-boarding-adapter.ts'
-);
+const boarding = loadLegacyBoardingModule(root, 'src/systems/boarding/crew-boarding-adapter.ts');
 const rosterModule = loadStandaloneTypeScriptModule(
   root,
   'src/systems/crew/crew-roster-service.ts'
@@ -117,6 +115,13 @@ assert(miner);
 
   const shot = encounter.tactical.shoot('tiber_krane', 'hostile');
   assert(shot, 'real crew must be able to perform tactical attacks');
+  assert.equal(encounter.tactical.retreat().outcome, 'active');
+  encounter.tactical.endTurn();
+  encounter.tactical.endTurn();
+  assert.equal(encounter.tactical.move('tiber_krane', { q: 3, r: 1 }), true);
+  encounter.tactical.endTurn();
+  encounter.tactical.endTurn();
+  assert.equal(encounter.tactical.move('tiber_krane', { q: 0, r: 1 }), true);
   assert.equal(encounter.tactical.retreat().outcome, 'retreat');
   encounter.settle();
 

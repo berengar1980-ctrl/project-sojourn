@@ -3128,3 +3128,53 @@ Der Testkampf hat keine Career-Settlement- oder Speicheroperationen; die
 Checkpoint-Schaltflächen sind ausschließlich in diesem Modus ausgeblendet.
 Beim Beenden wird die unveränderte Duell-Konfiguration wieder angezeigt.
 Keine neue Save-Version, Migration oder persistente Zustandsautorität.
+
+## Modulare 3D-Enterkampfwände und Bodenbeläge (PR #497)
+
+Die Wand- und Bodengeometrien, Texturen, Rohrvarianten, Kamera und Animationen
+sind flüchtige Grafikdaten. Optionale statische `wallVisuals`-Angaben sind reine
+Darstellungsoptionen der Map-Definition; ältere Snapshots ohne diese Angaben
+verwenden weiterhin die Standardgeometrien. Die logischen Wandfelder,
+Türzustände, Kollisionsregeln, Kampfauswertung und Career-Checkpoints bleiben
+unverändert. Keine neue Save-Version oder Migration erforderlich.
+
+### Überarbeitete Enterkampf-Deckpläne
+
+Die 13 Karten behalten ihre IDs. Neue Begegnungen verwenden die neuen Maße und
+Deckpläne. Bereits gespeicherte Begegnungen laden weiterhin ihre vollständige
+Map aus dem vorhandenen Snapshot, einschließlich alter Wand-, Tür- und
+Einheitenkoordinaten. Optionale Boden- und Wanddarstellungen besitzen einen
+Fallback; keine Save-Migration oder Änderung der Zustandsautorität.
+
+### Einzelrückzug und Pfeilerdeckung
+
+Reguläre Enterkämpfe erhalten ein Extraktionsschott. Der optionale Zustand
+`withdrawn` bleibt pro Einheit im taktischen Snapshot erhalten; Lebenspunkte
+und Crew-Identität bleiben unverändert. Evakuierte Einheiten sind nicht mehr
+Teil der taktischen Aktionen oder Feldbelegung. Alte Snapshots ohne diese
+Eigenschaft bleiben gültig. Neue Pfeiler und Extraktionsanker sind statische
+Map-Daten. Wrackkarten behalten vorerst ihren bisherigen Rückzug.
+
+### Rechtwinklige Deckgeometrie
+
+Neue Begegnungen verwenden gemeinsame rechtwinklige Wandsegmente und eine
+rechteckige Deckfläche. Die Geometrie ist statischer Teil der Map im bereits
+vorhandenen taktischen Snapshot. Ältere Karten ohne Segmente nutzen weiterhin
+ihre Hexfeld-Wände. Keine Änderung der Crew-, Sektor- oder Karriere-Autorität.
+
+### Angreifergebundene Extraktion
+
+Alle neuen Decks besitzen einen Extraktionsanker auf beiden möglichen
+Angreiferseiten. Pro Begegnung wird nur das Schott des tatsächlichen Angreifers
+angezeigt. Das bestehende `allowRetreat` unterscheidet Spielerangriff und
+Verteidigung; `withdrawn` bleibt pro Figur gespeichert, auch für Gegner.
+Der Ausgang `retreat` löst weiterhin den Enterkampf und setzt den Raumkampf fort.
+Keine neue Save-Version. Die 1-vs-1-Auswahl ist flüchtige Lobby-Konfiguration.
+
+### Ausgelagerte Enterkampfmodule
+
+Die Angriffsauflösung und der Aufbau des Begegnungszustands sind abgeleitete
+Hilfsfunktionen ohne eigene Speicherautorität. Beide sind im Owner-Register
+als `derived` klassifiziert. Der bestehende taktische Snapshot bleibt für
+Einheitenzustand, Zufallsfolge, Türen und Kampfausgang maßgeblich; keine neue
+Save-Version oder Migration erforderlich.

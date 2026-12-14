@@ -2,6 +2,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { createBoardingWallKit, WALL_HEIGHT } from './boarding-wall-kit.js';
+import { wallVisualLayout } from './boarding-wall-layout.js';
+import {
+  boardingHexBlocked,
+  boardingInExtractionZone,
+} from '../../systems/boarding/boarding-geometry';
+import { boardingDeckPoint, insideBoardingDeck } from '../../core/boarding-deck-geometry';
 import {
   boardingClips as clipNames,
   playBoardingClip,
@@ -20,8 +27,10 @@ const directions = [
   [-1, 1],
   [0, 1],
 ];
-const point = ({ q, r }) =>
-  new THREE.Vector3(spacing * (q + r / 2), 0, (spacing * r * Math.sqrt(3)) / 2);
+const point = (hex) => {
+  const { x, z } = boardingDeckPoint(hex);
+  return new THREE.Vector3(x, 0, z);
+};
 const key = ({ q, r }) => q + ',' + r;
 const distance = (a, b) =>
   Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs(a.q + a.r - b.q - b.r));
@@ -40,6 +49,7 @@ export function createBoardingScene(onHex, onIdle) {
   host.append(toolbar, viewport);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.localClippingEnabled = true;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setClearColor(0x12191e);
   viewport.append(renderer.domElement);
@@ -59,6 +69,7 @@ export function createBoardingScene(onHex, onIdle) {
   const actors = new Map();
   const cells = new Map();
   const doors = new Map();
+  let extractionDoor = null;
   const pickables = [];
   const resources = new Set();
   const track = (resource) => {
@@ -66,14 +77,14 @@ export function createBoardingScene(onHex, onIdle) {
     return resource;
   };
   const floorGeometry = track(new THREE.CylinderGeometry(radius * 0.985, radius * 0.985, 0.12, 6));
-  const wallGeometry = track(new THREE.CylinderGeometry(radius * 0.9, radius * 0.96, 0.8, 6));
+  const floorSideMaterial = track(
+    new THREE.MeshStandardMaterial({ color: 0x36434b, roughness: 0.85 })
+  );
+  const wallKit = createBoardingWallKit(track);
   const coverGeometry = track(new THREE.BoxGeometry(1.05, 0.65, 0.22));
-  const doorGeometry = track(new THREE.BoxGeometry(1.6, 1.2, 0.25));
   const markerGeometry = track(new THREE.RingGeometry(0.47, 0.58, 24));
   const shadowGeometry = track(new THREE.CircleGeometry(0.42, 24));
-  const wallMaterial = track(new THREE.MeshStandardMaterial({ color: 0x59636a, roughness: 0.9 }));
   const coverMaterial = track(new THREE.MeshStandardMaterial({ color: 0x8c7958, roughness: 0.8 }));
-  const doorMaterial = track(new THREE.MeshStandardMaterial({ color: 0x8d694a, roughness: 0.7 }));
   const shadowMaterial = track(
     new THREE.MeshBasicMaterial({
       color: 0x080a0c,
@@ -103,6 +114,60 @@ export function createBoardingScene(onHex, onIdle) {
   const queue = [];
   let wasBusy = false;
   let tracer = null;
+
+  // CylinderGeometry groups: side, top cap, bottom cap. Share the four maps
+  // and the untextured sides across all cells; only the cap tint is per cell.
+  const floorTextures = new Map();
+  const floorTextureLoader = new THREE.TextureLoader();
+  for (const variant of ['steel', 'grate', 'maintenance', 'hazard']) {
+    const texture = track(
+      floorTextureLoader.load(
+        import.meta.env.BASE_URL + 'boarding/floor/' + variant + '.webp',
+        (loaded) => {
+          if (destroyed) {
+            loaded.dispose();
+            return;
+          }
+          floorTextures.set(variant, loaded);
+          for (const floor of cells.values()) {
+            if (floor.userData.variant !== variant) continue;
+            floor.material[1].map = loaded;
+            floor.material[1].needsUpdate = true;
+            setFloorTint(floor, floor.userData.tint);
+          }
+        },
+        undefined,
+        () => {
+          // Keep the solid-color cap if an optional texture fails to load.
+        }
+      )
+    );
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  }
+
+  function floorVariant(map, hex) {
+    if (map.walls.includes(key(hex))) return 'steel';
+    if (map.doors.some((door) => key(door) === key(hex))) return 'hazard';
+    if (map.cover.some((cover) => key(cover) === key(hex))) return 'hazard';
+    const variation = (hex.q * 17 + hex.r * 31 + hex.q * hex.r * 7) % 20;
+    if (variation < 2) return 'grate';
+    if (variation < 4) return 'maintenance';
+    return map.floorStyle ?? 'steel';
+  }
+
+  function setFloorTint(floor, tint) {
+    floor.userData.tint = tint;
+    const cap = floor.material[1];
+    if (!cap.map) {
+      cap.color.setHex(tint);
+      cap.emissive.setHex(0x000000);
+      return;
+    }
+    cap.color.setHex(0xb9c3c9);
+    cap.emissive.setHex(tint === 0x36434b ? 0x000000 : tint);
+    cap.emissiveIntensity = 0.75;
+  }
 
   function mesh(geometry, material, parent, position) {
     const object = new THREE.Mesh(geometry, material);
@@ -210,44 +275,169 @@ export function createBoardingScene(onHex, onIdle) {
     if (delta.lengthSq() > 0.001) actor.group.rotation.y = Math.atan2(delta.x, delta.z);
   }
 
+  function deckSegment(wall, start = 0, end = 1) {
+    const dx = wall.x2 - wall.x1;
+    const dz = wall.z2 - wall.z1;
+    const length = Math.hypot(dx, dz) * (end - start);
+    if (length < 0.001) return;
+    const count = Math.max(1, Math.ceil(length / 2));
+    for (let i = 0; i < count; i += 1) {
+      const t = start + ((i + 0.5) * (end - start)) / count;
+      const terminal = wall.pipes && count > 1 && (i === 0 || i === count - 1);
+      const object = wallKit.make({
+        kind: terminal ? 'terminal' : 'straight',
+        pipes: wall.pipes && count > 1,
+        inlet: i === 0 ? 'right' : 'left',
+        turn: 0,
+      });
+      object.scale.x = length / count / 2;
+      object.rotation.y = Math.atan2(-dz, dx);
+      object.position.set(wall.x1 + dx * t, 0, wall.z1 + dz * t);
+      mapGroup.add(object);
+    }
+  }
+
+  function buildDeckWalls(next) {
+    const bounds = next.map.deckBounds;
+    const anchor = next.allowRetreat ? next.map.extraction : next.map.enemyEntry;
+    const gate = anchor && bounds && next.map.extraction ? boardingDeckPoint(anchor) : null;
+    const gateX = next.allowRetreat ? bounds.minX : bounds.maxX;
+    for (const wall of next.map.deckWalls) {
+      if (wall.doorId) {
+        const door = next.map.doors.find((entry) => entry.id === wall.doorId);
+        if (!door) continue;
+        const dx = wall.x2 - wall.x1;
+        const dz = wall.z2 - wall.z1;
+        const object = wallKit.make({
+          kind: 'door',
+          pipes: false,
+          turn: 0,
+          width: Math.hypot(dx, dz),
+        });
+        object.rotation.y = Math.atan2(-dz, dx);
+        object.position.set((wall.x1 + wall.x2) / 2, 0, (wall.z1 + wall.z2) / 2);
+        object.userData.hex = { q: door.q, r: door.r };
+        object.userData.doorId = door.id;
+        mapGroup.add(object);
+        doors.set(door.id, object);
+        wallKit.setDoor(object, Boolean(next.doorStates[door.id]), true);
+        pickables.push(object);
+      } else if (gate && wall.x1 === gateX && wall.x2 === gateX) {
+        const length = wall.z2 - wall.z1;
+        const start = (gate.z - 0.8 - wall.z1) / length;
+        const end = (gate.z + 0.8 - wall.z1) / length;
+        deckSegment(wall, 0, Math.max(0, start));
+        deckSegment(wall, Math.min(1, end), 1);
+        extractionDoor = wallKit.make({ kind: 'airlock', rotationDegrees: 90 });
+        extractionDoor.position.set(gateX, 0, gate.z);
+        mapGroup.add(extractionDoor);
+      } else {
+        deckSegment(wall);
+      }
+    }
+  }
+
   function rebuildMap(next) {
     for (const object of cells.values()) {
-      object.material.dispose();
+      object.material[1].dispose();
     }
     mapGroup.clear();
     cells.clear();
     doors.clear();
+    extractionDoor = null;
     pickables.length = 0;
     mapId = next.map.id;
+    const solid = new Set([...next.map.walls, ...next.map.doors.map(key)]);
+    const bounds = next.map.deckBounds;
+    let side = floorSideMaterial;
+    let clip = [];
+    if (bounds) {
+      clip = [
+        new THREE.Plane(new THREE.Vector3(1, 0, 0), -bounds.minX),
+        new THREE.Plane(new THREE.Vector3(-1, 0, 0), bounds.maxX),
+        new THREE.Plane(new THREE.Vector3(0, 0, 1), -bounds.minZ),
+        new THREE.Plane(new THREE.Vector3(0, 0, -1), bounds.maxZ),
+      ];
+      side = track(floorSideMaterial.clone());
+      side.clippingPlanes = clip;
+      const geometry = track(
+        new THREE.BoxGeometry(bounds.maxX - bounds.minX, 0.12, bounds.maxZ - bounds.minZ)
+      );
+      const base = mesh(geometry, floorSideMaterial, mapGroup, new THREE.Vector3());
+      const centerX = (bounds.minX + bounds.maxX) / 2;
+      const centerZ = (bounds.minZ + bounds.maxZ) / 2;
+      base.position.set(centerX, -0.13, centerZ);
+    }
     center.copy(point({ q: (next.map.columns - 1) / 2, r: (next.map.rows - 1) / 2 }));
     corners = [0, next.map.columns - 1].flatMap((q) =>
-      [0, next.map.rows - 1].flatMap((r) => [0, 1.9].map((y) => point({ q, r }).setY(y)))
+      [0, next.map.rows - 1].flatMap((r) => [0, WALL_HEIGHT].map((y) => point({ q, r }).setY(y)))
     );
+    if (bounds) {
+      center.set((bounds.minX + bounds.maxX) / 2, 0, (bounds.minZ + bounds.maxZ) / 2);
+      corners = [];
+      for (const x of [bounds.minX, bounds.maxX]) {
+        for (const z of [bounds.minZ, bounds.maxZ]) {
+          for (const y of [0, WALL_HEIGHT]) corners.push(new THREE.Vector3(x, y, z));
+        }
+      }
+    }
     for (let r = 0; r < next.map.rows; r += 1) {
       for (let q = 0; q < next.map.columns; q += 1) {
         const hex = { q, r };
         const position = point(hex);
-        const floor = mesh(
-          floorGeometry,
-          new THREE.MeshStandardMaterial({ color: 0x36434b, roughness: 0.85 }),
-          mapGroup,
-          position.clone().setY(-0.06)
-        );
+        if (bounds && !insideBoardingDeck(bounds, boardingDeckPoint(hex), -radius)) continue;
+        const variant = floorVariant(next.map, hex);
+        const cap = new THREE.MeshStandardMaterial({
+          color: 0x36434b,
+          roughness: 0.85,
+          map: floorTextures.get(variant) || null,
+          clippingPlanes: clip,
+        });
+        const floorPosition = position.clone().setY(-0.06);
+        const floor = mesh(floorGeometry, [side, cap, side], mapGroup, floorPosition);
         floor.userData.hex = hex;
+        floor.userData.variant = variant;
+        setFloorTint(floor, 0x36434b);
         cells.set(key(hex), floor);
         pickables.push(floor);
-        if (next.map.walls.includes(key(hex))) {
-          const wall = mesh(wallGeometry, wallMaterial, mapGroup, position.clone().setY(0.4));
+        if (!bounds && next.map.walls.includes(key(hex))) {
+          const layout = wallVisualLayout(next.map, hex, solid, directions);
+          const wall = wallKit.make(layout);
+          wall.position.copy(position);
+          mapGroup.add(wall);
           wall.userData.hex = hex;
           pickables.push(wall);
         }
       }
     }
-    for (const door of next.map.doors) {
-      const object = mesh(doorGeometry, doorMaterial, mapGroup, point(door).setY(0.6));
+    if (bounds) buildDeckWalls(next);
+    for (const door of bounds ? [] : next.map.doors) {
+      const layout = wallVisualLayout(next.map, door, solid, directions, true);
+      const object = wallKit.make(layout);
+      object.position.copy(point(door));
       object.userData.hex = { q: door.q, r: door.r };
+      mapGroup.add(object);
       doors.set(door.id, object);
+      wallKit.setDoor(object, Boolean(next.doorStates[door.id]), true);
       pickables.push(object);
+    }
+    for (const id of next.map.pillars ?? []) {
+      const [q, r] = id.split(',').map(Number);
+      const object = wallKit.make({ kind: 'pillar', turn: 0, pipes: false });
+      object.position.copy(point({ q, r }));
+      object.userData.hex = { q, r };
+      mapGroup.add(object);
+      pickables.push(object);
+    }
+    if (!bounds && next.map.extraction) {
+      const anchor = { ...next.map.extraction };
+      if (!next.allowRetreat) anchor.q = next.map.columns - 1 - anchor.q;
+      extractionDoor = wallKit.make({ kind: 'airlock', rotationDegrees: 90 });
+      extractionDoor.position.copy(point(anchor));
+      extractionDoor.position.x += next.allowRetreat ? -1.35 : 1.35;
+      mapGroup.add(extractionDoor);
+      corners.push(extractionDoor.position.clone().setY(WALL_HEIGHT));
+      wallKit.setDoor(extractionDoor, false, true);
     }
     for (const cover of next.map.cover) {
       const direction = directions[cover.side];
@@ -262,7 +452,7 @@ export function createBoardingScene(onHex, onIdle) {
   function sync() {
     if (!snapshot) return;
     if (mapId !== snapshot.map.id) rebuildMap(snapshot);
-    const ids = new Set(snapshot.units.map((unit) => unit.id));
+    const ids = new Set(snapshot.units.filter((unit) => !unit.withdrawn).map((unit) => unit.id));
     for (const [id, actor] of actors) {
       if (!ids.has(id)) {
         removeActor(actor);
@@ -270,6 +460,7 @@ export function createBoardingScene(onHex, onIdle) {
       }
     }
     for (const unit of snapshot.units) {
+      if (unit.withdrawn) continue;
       const actor = actors.get(unit.id) || createActor(unit);
       actor.group.position.copy(point(unit));
       actor.hex = { q: unit.q, r: unit.r };
@@ -283,16 +474,33 @@ export function createBoardingScene(onHex, onIdle) {
       actor.marker.visible = !actor.dead;
       actor.marker.scale.setScalar(snapshot.selectedUnitId === unit.id ? 1.25 : 1);
     }
-    for (const [id, object] of doors) object.visible = !snapshot.doorStates[id];
+    for (const [id, object] of doors) {
+      wallKit.setDoor(object, Boolean(snapshot.doorStates[id]));
+    }
+    if (extractionDoor) {
+      wallKit.setDoor(
+        extractionDoor,
+        snapshot.units.some((unit) => unit.withdrawn)
+      );
+    }
     for (const [id, floor] of cells) {
       const hex = floor.userData.hex;
       const suppressed = snapshot.suppressionZones.some((zone) => distance(zone.center, hex) <= 1);
       const selected = snapshot.units.some(
         (unit) => unit.id === snapshot.selectedUnitId && key(unit) === id && unit.hp > 0
       );
-      floor.material.color.setHex(
-        selected ? 0x447f94 : suppressed ? 0x795b35 : reachable[id] > 0 ? 0x3c6662 : 0x36434b
+      const extraction = boardingInExtractionZone(
+        snapshot.map,
+        hex,
+        snapshot.allowRetreat ? 'player' : 'enemy'
       );
+      const zoneTint = snapshot.allowRetreat ? 0x426b4c : 0x76513e;
+      let tint = extraction ? zoneTint : 0x36434b;
+      if (boardingHexBlocked(snapshot.map, snapshot.doorStates, hex.q, hex.r)) tint = 0x24292c;
+      if (reachable[id] > 0) tint = 0x3c6662;
+      if (suppressed) tint = 0x795b35;
+      if (selected) tint = 0x447f94;
+      setFloorTint(floor, tint);
     }
   }
 
@@ -371,8 +579,9 @@ export function createBoardingScene(onHex, onIdle) {
   function begin(event) {
     if (event.kind === 'door') {
       const door = doors.get(event.doorId);
-      if (door) door.visible = false;
-      return null;
+      if (!door) return null;
+      wallKit.setDoor(door, true);
+      return { kind: 'door', elapsed: 0, duration: 0.65 };
     }
     const actor = actors.get(event.unitId);
     if (!actor || actor.dead) return null;
@@ -437,7 +646,9 @@ export function createBoardingScene(onHex, onIdle) {
     if (active) {
       active.elapsed += dt;
       const actor = active.actor;
-      if (active.kind === 'move') {
+      if (active.kind === 'door') {
+        if (active.elapsed >= active.duration) active = null;
+      } else if (active.kind === 'move') {
         if (active.phase === 'start') {
           if (active.elapsed >= 0.4) {
             active.phase = 'walk';
@@ -506,6 +717,8 @@ export function createBoardingScene(onHex, onIdle) {
     frame = requestAnimationFrame(draw);
     const dt = Math.min(0.05, previousTime ? (now - previousTime) / 1000 : 0);
     previousTime = now;
+    for (const object of doors.values()) wallKit.advanceDoor(object, dt);
+    if (extractionDoor) wallKit.advanceDoor(extractionDoor, dt);
     advance(dt);
     if (!host.isConnected || viewport.clientWidth < 2 || viewport.clientHeight < 2) return;
     const w = viewport.clientWidth;
@@ -598,7 +811,7 @@ export function createBoardingScene(onHex, onIdle) {
         return;
       }
       if (object.userData.hex) {
-        onHex(object.userData.hex);
+        onHex(object.userData.hex, object.userData.doorId);
         return;
       }
       object = object.parent;
@@ -644,7 +857,8 @@ export function createBoardingScene(onHex, onIdle) {
       cancelAnimationFrame(frame);
       clearTracer();
       for (const actor of actors.values()) removeActor(actor);
-      for (const floor of cells.values()) floor.material.dispose();
+      for (const floor of cells.values()) floor.material[1].dispose();
+      wallKit.destroy();
       for (const resource of resources) resource.dispose();
       disposeAsset(asset);
       disposeAsset(pendingAsset);

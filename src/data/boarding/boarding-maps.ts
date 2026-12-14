@@ -1,234 +1,66 @@
-import type { BoardingMapDefinition } from '../../core/boarding-types';
+import type { BoardingDeckWall, BoardingMapDefinition } from '../../core/boarding-types';
+import {
+  BOARDING_MODEL_CLEARANCE,
+  BOARDING_WALL_HALF_WIDTH,
+  boardingDeckPoint,
+  boardingDeckWallHit,
+  insideBoardingDeck,
+} from '../../core/boarding-deck-geometry';
 
-export const boardingMaps = [
-  {
-    id: 'long-corridor',
-    name: 'Langer Gang',
-    columns: 9,
-    rows: 7,
-    walls: [
-      '0,0',
-      '1,0',
-      '2,0',
-      '3,0',
-      '4,0',
-      '5,0',
-      '6,0',
-      '7,0',
-      '8,0',
-      '0,2',
-      '1,2',
-      '2,2',
-      '3,2',
-      '4,2',
-      '5,2',
-      '6,2',
-      '7,2',
-      '8,2',
-      '0,4',
-      '1,4',
-      '2,4',
-      '3,4',
-      '4,4',
-      '5,4',
-      '6,4',
-      '7,4',
-      '8,4',
-      '0,6',
-      '1,6',
-      '2,6',
-      '3,6',
-      '4,6',
-      '5,6',
-      '6,6',
-      '7,6',
-      '8,6',
-    ],
-    doors: [],
-    cover: [
-      { q: 3, r: 1, side: 3 },
-      { q: 5, r: 1, side: 0 },
-      { q: 4, r: 3, side: 3 },
-      { q: 3, r: 5, side: 3 },
-      { q: 5, r: 5, side: 0 },
-    ],
-  },
-  {
-    id: 'bulkhead-door',
-    name: 'Schott mit Tür',
-    columns: 9,
-    rows: 7,
-    walls: ['4,0', '4,1', '4,2', '4,4', '4,5', '4,6'],
-    doors: [{ id: 'door-4-3', q: 4, r: 3 }],
-    cover: [
-      { q: 3, r: 3, side: 0 },
-      { q: 5, r: 3, side: 3 },
-      { q: 2, r: 1, side: 0 },
-      { q: 6, r: 5, side: 3 },
-    ],
-  },
-  {
-    id: 'security-corridor',
-    name: 'Sicherheitskorridor',
-    columns: 9,
-    rows: 7,
-    walls: ['2,0', '3,0', '4,0', '5,0', '6,0', '2,6', '3,6', '4,6', '5,6', '6,6', '4,1', '4,5'],
-    doors: [
-      { id: 'door-4-2', q: 4, r: 2 },
-      { id: 'door-4-4', q: 4, r: 4 },
-    ],
-    cover: [
-      { q: 3, r: 1, side: 0 },
-      { q: 5, r: 1, side: 3 },
-      { q: 3, r: 5, side: 0 },
-      { q: 5, r: 5, side: 3 },
-      { q: 2, r: 3, side: 0 },
-      { q: 6, r: 3, side: 3 },
-    ],
-  },
-  {
-    id: 'cross-wall',
-    name: 'Querwand',
-    columns: 9,
-    rows: 7,
-    walls: ['2,2', '3,2', '5,2', '6,2', '2,4', '3,4', '5,4', '6,4'],
-    doors: [
-      { id: 'door-4-2', q: 4, r: 2 },
-      { id: 'door-4-4', q: 4, r: 4 },
-    ],
-    cover: [
-      { q: 3, r: 3, side: 0 },
-      { q: 5, r: 3, side: 3 },
-      { q: 4, r: 1, side: 5 },
-      { q: 4, r: 5, side: 2 },
-    ],
-  },
-  {
-    id: 'central-breach',
-    name: 'Zentraler Durchbruch',
-    columns: 9,
-    rows: 7,
-    walls: ['3,1', '3,2', '3,4', '3,5', '5,1', '5,2', '5,4', '5,5'],
-    doors: [
-      { id: 'door-3-3', q: 3, r: 3 },
-      { id: 'door-5-3', q: 5, r: 3 },
-    ],
-    cover: [
-      { q: 4, r: 3, side: 3 },
-      { q: 4, r: 3, side: 0 },
-      { q: 2, r: 3, side: 0 },
-      { q: 6, r: 3, side: 3 },
-      { q: 4, r: 1, side: 5 },
-      { q: 4, r: 5, side: 2 },
-    ],
-  },
-] as const satisfies readonly BoardingMapDefinition[];
+import { boardingDeckSpecs, type DeckSpec } from './boarding-deck-specs';
 
-/**
- * Author each salvage interior as a compact, visibly distinct 9×7 deck plan.
- * # = wall, D = closed bulkhead, . = traversable floor.
- */
-function wreckDeck(
-  id: string,
-  name: string,
-  layout: readonly string[],
-  cover: BoardingMapDefinition['cover']
-): BoardingMapDefinition {
-  if (layout.length !== 7 || layout.some((row) => row.length !== 9)) {
-    throw new Error('Ungültiger Wrack-Deckplan: ' + id);
-  }
+function compileDeck(spec: DeckSpec): BoardingMapDefinition {
+  const [minX, minZ, maxX, maxZ] = spec.bounds;
+  const deckBounds = { minX, minZ, maxX, maxZ };
+  const columns = Math.ceil(maxX / 2) + 1;
+  const rows = Math.floor(maxZ / Math.sqrt(3)) + 1;
+  const deckWalls: BoardingDeckWall[] = spec.walls.map(([x1, z1, x2, z2, pipes, doorId]) => ({
+    x1,
+    z1,
+    x2,
+    z2,
+    pipes,
+    ...(doorId ? { doorId } : {}),
+  }));
+  const doors = deckWalls.flatMap((wall) => {
+    if (!wall.doorId) return [];
+    const [, q, r] = wall.doorId.split('-');
+    return [{ id: wall.doorId, q: Number(q), r: Number(r) }];
+  });
   const walls: string[] = [];
-  const doors: { id: string; q: number; r: number }[] = [];
-  for (const [r, line] of layout.entries()) {
-    for (const [q, symbol] of [...line].entries()) {
-      if (symbol === '#') walls.push(q + ',' + r);
-      if (symbol === 'D') doors.push({ id: 'door-' + q + '-' + r, q, r });
+  const solid = deckWalls.filter((wall) => !wall.doorId);
+  const margin = BOARDING_MODEL_CLEARANCE + BOARDING_WALL_HALF_WIDTH;
+  for (let r = 0; r < rows; r += 1) {
+    for (let q = 0; q < columns; q += 1) {
+      const point = boardingDeckPoint({ q, r });
+      const inside = insideBoardingDeck(deckBounds, point, margin);
+      const blocked = solid.some((wall) =>
+        boardingDeckWallHit(point, point, wall, BOARDING_MODEL_CLEARANCE)
+      );
+      if (!inside || blocked) walls.push(q + ',' + r);
     }
   }
-  return { id, name, columns: 9, rows: 7, walls, doors, cover };
+  return {
+    id: spec.id,
+    name: spec.name,
+    columns,
+    rows,
+    walls,
+    doors,
+    cover: [],
+    pillars: spec.pillars,
+    floorStyle: spec.floorStyle,
+    deckBounds,
+    deckWalls,
+    extraction: spec.entry,
+    enemyEntry: spec.enemyEntry,
+  };
 }
 
-const wreckLayouts = [
-  {
-    id: 'wreck-corridors',
-    name: 'Korridorlabyrinth',
-    rows: '#########|..#..#...|..#..#...|..D..D...|..#..#...|.........|#########',
-    cover: [
-      { q: 3, r: 3, side: 3 },
-      { q: 6, r: 3, side: 3 },
-    ],
-  },
-  {
-    id: 'wreck-double-deck',
-    name: 'Doppeldeck-Verbindung',
-    rows: '#########|.........|##.###.##|.........|##.###.##|.........|#########',
-    cover: [
-      { q: 3, r: 1, side: 3 },
-      { q: 5, r: 5, side: 0 },
-    ],
-  },
-  {
-    id: 'wreck-engine',
-    name: 'Maschinenraum',
-    rows: '#########|...##....|...##....|.........|...##....|...##....|#########',
-    cover: [
-      { q: 2, r: 3, side: 0 },
-      { q: 6, r: 3, side: 3 },
-    ],
-  },
-  {
-    id: 'wreck-cargo',
-    name: 'Verstellter Frachtraum',
-    rows: '#########|..##.....|......##.|.........|..##.....|.....##..|#########',
-    cover: [
-      { q: 4, r: 3, side: 3 },
-      { q: 5, r: 3, side: 0 },
-    ],
-  },
-  {
-    id: 'wreck-quarters',
-    name: 'Mannschaftsquartiere',
-    rows: '#########|...#.#...|...D.D...|...#.#...|...D.D...|...#.#...|#########',
-    cover: [
-      { q: 4, r: 3, side: 3 },
-      { q: 6, r: 4, side: 0 },
-    ],
-  },
-  {
-    id: 'wreck-bridge',
-    name: 'Brückendeck',
-    rows: '#########|....##...|...#.....|...D.....|...#.....|....##...|#########',
-    cover: [
-      { q: 5, r: 3, side: 3 },
-      { q: 6, r: 2, side: 0 },
-    ],
-  },
-  {
-    id: 'wreck-reactor',
-    name: 'Reaktorring',
-    rows: '#########|...###...|...#.#...|...D.D...|...#.#...|...###...|#########',
-    cover: [
-      { q: 2, r: 3, side: 0 },
-      { q: 6, r: 3, side: 3 },
-    ],
-  },
-  {
-    id: 'wreck-medbay',
-    name: 'Isolationsstation',
-    rows: '#########|..#...#..|..D...D..|..#...#..|..D...D..|..#...#..|#########',
-    cover: [
-      { q: 3, r: 3, side: 3 },
-      { q: 5, r: 3, side: 0 },
-    ],
-  },
-] as const;
-
-const wreckDecks: readonly BoardingMapDefinition[] = wreckLayouts.map((layout) =>
-  wreckDeck(layout.id, layout.name, layout.rows.split('|'), layout.cover)
-);
+const all = boardingDeckSpecs.map(compileDeck);
+export const boardingMaps: readonly BoardingMapDefinition[] = all.slice(0, 5);
+export const boardingWreckDecks: readonly BoardingMapDefinition[] = all.slice(5);
 
 export function boardingMapById(id: string): BoardingMapDefinition | null {
-  return [...boardingMaps, ...wreckDecks].find((map) => map.id === id) ?? null;
+  return all.find((map) => map.id === id) ?? null;
 }
-
-export const boardingWreckDecks: readonly BoardingMapDefinition[] = wreckDecks;

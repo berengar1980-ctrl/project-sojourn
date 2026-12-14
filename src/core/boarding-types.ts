@@ -14,6 +14,32 @@ export interface BoardingCoverEdge extends BoardingHex {
   readonly side: number;
 }
 
+/** Optional presentation-only module choices; tactical occupancy is unchanged. */
+export interface BoardingWallVisual {
+  readonly kind?: 'straight' | 'terminal' | 'corner_60' | 'corner_90' | 'corner_120' | 'door';
+  readonly pipes?: boolean;
+  readonly inlet?: 'left' | 'right';
+  readonly turn?: number;
+  readonly rotationDegrees?: number;
+}
+
+/** Orthogonal wall segment in the same world coordinates as the 3D scene. */
+export interface BoardingDeckWall {
+  readonly x1: number;
+  readonly z1: number;
+  readonly x2: number;
+  readonly z2: number;
+  readonly pipes: boolean;
+  readonly doorId?: string;
+}
+
+export interface BoardingDeckBounds {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minZ: number;
+  readonly maxZ: number;
+}
+
 export interface BoardingMapDefinition {
   readonly id: string;
   readonly name: string;
@@ -22,6 +48,13 @@ export interface BoardingMapDefinition {
   readonly walls: readonly string[];
   readonly doors: readonly BoardingDoor[];
   readonly cover: readonly BoardingCoverEdge[];
+  readonly wallVisuals?: Readonly<Record<string, BoardingWallVisual>>;
+  readonly floorStyle?: 'steel' | 'grate' | 'maintenance';
+  readonly pillars?: readonly string[];
+  readonly extraction?: BoardingHex;
+  readonly enemyEntry?: BoardingHex;
+  readonly deckBounds?: BoardingDeckBounds;
+  readonly deckWalls?: readonly BoardingDeckWall[];
 }
 
 export interface BoardingWeaponProfile {
@@ -57,6 +90,7 @@ export interface BoardingUnit {
   q: number;
   r: number;
   hp: number;
+  withdrawn?: boolean;
   readonly maxHp: number;
   readonly armor: number;
   readonly rangedSkill: number;
@@ -156,7 +190,7 @@ export interface BoardingTacticalService {
   overwatch(unitId: string, target: BoardingHex): boolean;
   holdCover(unitId: string): boolean;
   endTurn(): BoardingEncounterSnapshot;
-  retreat(): BoardingEncounterSnapshot;
+  retreat(unitId?: string): BoardingEncounterSnapshot;
 }
 
 export interface CreateBoardingEncounterOptions {

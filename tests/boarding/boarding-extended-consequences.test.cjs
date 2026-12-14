@@ -4,12 +4,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const { loadLegacyBoardingModule } = require('./boarding-test-fixtures.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const maps = load('src/data/boarding/boarding-maps.ts');
 const geom = load('src/systems/boarding/boarding-geometry.ts');
-const combat = load('src/systems/boarding/boarding-tactical-service.ts');
+const combat = loadLegacyBoardingModule(root, 'src/systems/boarding/boarding-tactical-service.ts');
 const profiles = load('src/systems/boarding/boarding-personal-profiles.ts');
 const wreckRules = load('src/systems/salvage/salvage-boarding-rules.ts');
 const aftermath = load('src/systems/boarding/boarding-afteraction.ts');
@@ -34,7 +35,7 @@ function canCross(map, from, to) {
     if (here.q === to.q && here.r === to.r) return true;
     for (const hex of geom.boardingHexNeighbours(map, here)) {
       const key = geom.boardingHexKey(hex.q, hex.r);
-      if (!visited.has(key) && !geom.boardingHexBlocked(map, doorStates, hex.q, hex.r)) {
+      if (!visited.has(key) && geom.boardingCanTraverse(map, doorStates, here, hex)) {
         visited.add(key);
         queue.push(hex);
       }
@@ -51,10 +52,16 @@ function canCross(map, from, to) {
     assert.match(wreckRules.boardingBriefingForWreck(wreck), /Verteidiger: 3/);
     const map = maps.boardingMapById(id);
     assert(map, 'known map: ' + id);
-    assert.equal(map.rows, 7);
-    assert.equal(map.columns, 9);
+    assert(map.rows >= 7 && map.columns >= 9);
     assert(map.walls.length > 0, 'every interior has physical obstacles');
-    assert(canCross(map, { q: 0, r: 1 }, { q: 8, r: 1 }), 'connected deck: ' + id);
+    const entry = [];
+    for (let q = 0; q < map.columns; q += 1) {
+      for (let r = 0; r < map.rows; r += 1) {
+        if (!geom.boardingHexBlocked(map, {}, q, r)) entry.push({ q, r });
+      }
+    }
+    entry.sort((a, b) => 2 * a.q + a.r - (2 * b.q + b.r));
+    assert(canCross(map, entry[0], map.enemyEntry), 'connected deck: ' + id);
     assert(map.doors.every((door) => !map.walls.includes(geom.boardingHexKey(door.q, door.r))));
     assert(map.cover.every((edge) => !map.walls.includes(geom.boardingHexKey(edge.q, edge.r))));
     assert.equal(new Set(map.doors.map((door) => door.id)).size, map.doors.length);

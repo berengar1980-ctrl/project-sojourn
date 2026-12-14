@@ -4,9 +4,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const { loadLegacyBoardingModule } = require('./boarding-test-fixtures.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const { createBoardingTacticalService } = loadStandaloneTypeScriptModule(
+const { createBoardingTacticalService } = loadLegacyBoardingModule(
   root,
   'src/systems/boarding/boarding-tactical-service.ts'
 );
@@ -98,6 +99,11 @@ function unit(service, id) {
   const sentry = changed.units.find((entry) => entry.id === 'sentry');
   sentry.q = 3;
   sentry.r = 1;
+  changed.map = {
+    ...changed.map,
+    walls: changed.map.walls.filter((key) => key !== '3,0'),
+    pillars: ['3,0'],
+  };
   const tactical = encounter({ restore: changed });
   assert.equal(tactical.holdCover('sentry'), true);
   assert.equal(unit(tactical, 'sentry').holdingCover, true);

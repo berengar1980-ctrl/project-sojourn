@@ -27,6 +27,7 @@ import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog'
 import { createFleetNativeCombatPanel } from '../combat/fleet-native-combat-panel';
 import { createBoardingTacticalPanel } from '../boarding/boarding-tactical-panel';
 import { createDuelBoardingEncounter } from './duel-boarding';
+import { boardingMaps, boardingWreckDecks } from '../../data/boarding/boarding-maps';
 import {
   createDuelArena,
   DUEL_MAPS,
@@ -240,6 +241,16 @@ function duelSetups(
 
 function createDuelLobbyShell(onBack: () => void) {
   const { mapLabel, mapSelect } = createDuelMapSelector();
+  const boardingMapSelect = document.createElement('select');
+  boardingMapSelect.append(new Option('Zufall (alle 13 Karten)', ''));
+  for (const map of [...boardingMaps, ...boardingWreckDecks]) {
+    boardingMapSelect.append(new Option(map.name, map.id));
+  }
+  const boardingRoleSelect = document.createElement('select');
+  boardingRoleSelect.append(
+    new Option('Angreifer', 'attacker'),
+    new Option('Verteidiger', 'defender')
+  );
   const shell = document.createElement('section');
   shell.className = 'harrow-duel';
   const title = document.createElement('h1');
@@ -259,25 +270,48 @@ function createDuelLobbyShell(onBack: () => void) {
   const boarding = document.createElement('button');
   boarding.textContent = 'Enterkampf starten';
   actions.append(back, fight, boarding);
-  shell.append(title, description, mapLabel, actions, cards);
-  return { shell, cards, fight, boarding, mapSelect };
+  shell.append(
+    title,
+    description,
+    mapLabel,
+    createLabel('Enterkampf-Karte', boardingMapSelect),
+    createLabel('Enterkampf-Rolle (Spieler 1)', boardingRoleSelect),
+    actions,
+    cards
+  );
+  return { shell, cards, fight, boarding, mapSelect, boardingMapSelect, boardingRoleSelect };
 }
 
 function openDuelBoarding(
   root: HTMLElement,
   setups: ReturnType<typeof duelSetups>,
-  onFinish: () => void
+  onFinish: () => void,
+  mapId: string,
+  playerAttacks: boolean
 ): ReturnType<typeof createBoardingTacticalPanel> {
   const seed = Math.floor(Math.random() * 0x7fffffff);
-  const encounter = createDuelBoardingEncounter(setups[0]!, setups[1]!, seed);
+  const maps = [...boardingMaps, ...boardingWreckDecks];
+  const encounter = createDuelBoardingEncounter(setups[0]!, setups[1]!, seed, {
+    mapId: mapId || maps[seed % maps.length]!.id,
+    playerAttacks,
+  });
   return createBoardingTacticalPanel({
     root,
     encounter,
     checkpointEnabled: false,
     missionTitle: setups[0]!.name + ' gegen ' + setups[1]!.name,
-    missionBriefing: 'Spieler 1 führt den Entertrupp. Spieler 2 wird von der KI gesteuert.',
+    missionBriefing: playerAttacks
+      ? 'Spieler 1 entert. Rückzug über das eigene Doppelschott.'
+      : 'Spieler 1 verteidigt. Nur der gegnerische Entertrupp kann evakuieren.',
     onFinish,
   });
+}
+
+function createLobbySpaceCombat(setups: ReturnType<typeof duelSetups>, mapKind: DuelMapKind) {
+  // Preserve the same prepared combatants and shield defaults on every PvP map.
+  const seed = Math.floor(Math.random() * 0x7fffffff);
+  const arena = createDuelArena(mapKind, seed);
+  return createStrategicCombatService(setups[0]!, setups[1]!, seed, arena);
 }
 
 export function createDuelLobby(
@@ -287,7 +321,8 @@ export function createDuelLobby(
 ): { destroy(): void } {
   const ships = getPlayerShipDefinitions();
   const drafts = createDefaultDuelDrafts([crewDefinitions[0]!.id, crewDefinitions[1]!.id]);
-  const { shell, cards, fight, boarding, mapSelect } = createDuelLobbyShell(onBack);
+  const { shell, cards, fight, boarding, mapSelect, boardingMapSelect, boardingRoleSelect } =
+    createDuelLobbyShell(onBack);
   root.replaceChildren(shell);
   let simulationPaused = false;
   const onPauseChange = (event: Event): void => {
@@ -323,22 +358,20 @@ export function createDuelLobby(
     stopSpaceDuel();
     boardingPanel?.destroy();
     onCombatActiveChange(true);
-    boardingPanel = openDuelBoarding(root, duelSetups(drafts, ships), returnToLobby);
+    boardingPanel = openDuelBoarding(
+      root,
+      duelSetups(drafts, ships),
+      returnToLobby,
+      boardingMapSelect.value,
+      boardingRoleSelect.value === 'attacker'
+    );
   });
   fight.addEventListener('click', () => {
     stopSpaceDuel();
     const generation = duelGeneration;
     const setups = duelSetups(drafts, ships);
     const hardpoints = getShipDefinition(setups[0]!.shipId)?.sprite.hardpoints;
-    // Preserve the same prepared combatants on every PvP map: in particular,
-    // never silently replace the working asteroid map's shield defaults.
-    const duelSeed = Math.floor(Math.random() * 0x7fffffff);
-    const combat = createStrategicCombatService(
-      setups[0]!,
-      setups[1]!,
-      duelSeed,
-      createDuelArena(mapSelect.value as DuelMapKind, duelSeed)
-    );
+    const combat = createLobbySpaceCombat(setups, mapSelect.value as DuelMapKind);
     onCombatActiveChange(true);
     activePanel = createFleetNativeCombatPanel({
       root,

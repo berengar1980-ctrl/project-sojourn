@@ -3424,3 +3424,31 @@ Keine Statusänderung der bestehenden Feature-IDs. Ein zusätzlicher Lobby-Butto
 startet die gemeinsame taktische Enterkampf-Engine mit den Crew-Templates der
 beiden ausgewählten Schiffe. Spieler 1 ist steuerbar, Spieler 2 nutzt die
 vorhandene Gegner-KI. Rückkehr zur Lobby ohne Career-Nebenwirkungen.
+
+## Review-Log (2026-12-14): Modulare Enterkampf-Decks (PR #497)
+
+Keine Statusänderung der bestehenden Feature-IDs. Die fünf regulären und acht
+Wrackkarten behalten IDs, Seed-Reihenfolge und gemeinsame taktische Engine.
+Die neuen Deckpläne verwenden modulare Wände, Rohrabschlüsse, Schotts und
+richtungsabhängige Deckung. Die Kartenansichten und Regressionstests prüfen
+Geometrie, begehbare Verbindungen und Startfelder. Keine neuen Kampfregeln.
+
+### 14.12.2026 · Enter-Schott und Pfeilerdeckung
+
+Reguläre Enterkämpfe erlauben die individuelle Evakuierung im Zweifeldradius.
+Die neuen Karten verwenden physische Pfeiler statt abstrakter Deckungskanten.
+Bewegung bleibt auf dem Hexraster, direkte Pfeiler-Sichtlinien sind blockiert.
+Keine Statusänderung der bestehenden Feature-IDs.
+
+### 14.12.2026 · Rechtwinklige Deckgeometrie
+
+Keine Statusänderung der bestehenden Feature-IDs. Darstellung und taktische
+Bewegung verwenden dieselben orthogonalen Wandsegmente; Hexschritte und
+Sichtlinien berücksichtigen die tatsächlichen Wand- und Türflächen.
+
+### 14.12.2026 · Einflügelige Türen und Angreiferrolle
+
+Alle 13 Decks verwenden ein einziges Doppelschott am Angriffseinstieg,
+einflügelige Innentüren und individuelle Evakuierung nur für Angreifer.
+Die lokale Duell-Lobby erlaubt Kartenauswahl und Rollenwechsel. Keine
+Statusänderung der Feature-IDs oder zweite taktische Engine.

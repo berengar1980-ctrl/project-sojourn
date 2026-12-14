@@ -5,10 +5,22 @@ import type {
   BoardingUnit,
 } from '../../core/boarding-types';
 import type { CrewBoardingEncounter } from '../../systems/boarding/crew-boarding-adapter';
-import { boardingHexDistance } from '../../systems/boarding/boarding-geometry';
+import {
+  boardingCanOpenDoor,
+  boardingHexDistance,
+  boardingInExtractionZone,
+  boardingNavigationDistances,
+} from '../../systems/boarding/boarding-geometry';
 import { createMenuMusic } from '../../systems/audio/game-audio-service';
 import { createBoardingCheckpointStore } from '../../systems/boarding/boarding-checkpoint-service';
 import { boardingRosterMarkup, escapeBoardingText } from './boarding-roster-markup';
+import {
+  type BoardingAction,
+  boardingActionButton,
+  boardingActionControls,
+  boardingActionStatus,
+  boardingUnitDetails,
+} from './boarding-action-controls';
 
 export interface BoardingTacticalPanel {
   update(): void;
@@ -32,72 +44,10 @@ function nearestPlayer(enemy: BoardingUnit, players: readonly BoardingUnit[]): B
   );
 }
 
-function boardingUnitDetails(selected: BoardingUnit | null): string {
-  if (!selected) return 'Trupp wählen';
-  const weapon = selected.weapon;
-  const attributes = [
-    selected.name,
-    weapon.name,
-    'Reichweite ' + weapon.range,
-    'Streuung ' + weapon.spread,
-    'RD ' + weapon.armorPenetration,
-  ];
-  if (weapon.piercing) attributes.push('Piercing +' + weapon.piercing.bonusDamage);
-  if (weapon.spreadMode === 'cone') attributes.push('FLAMMENKEGEL · FREUNDESFEUER');
-  return attributes.join(' · ');
-}
-
-function boardingStatusText(snapshot: BoardingEncounterSnapshot): string {
-  if (snapshot.outcome !== 'active') return 'ERGEBNIS: ' + snapshot.outcome.toUpperCase();
-  return '';
-}
-
-type BoardingAction = 'move' | 'shoot' | 'suppress' | 'overwatch';
-
-function boardingActionControls(
-  snapshot: BoardingEncounterSnapshot,
-  selected: BoardingUnit | null
-) {
-  const finished = snapshot.outcome !== 'active';
-  const canAct = !finished && snapshot.activeTeam === 'player' && !!selected;
-  const cannotShoot = !selected || selected.ap < 1 || selected.combatUsed;
-  return {
-    canAct,
-    cannotShoot,
-    cannotSuppress: cannotShoot || !selected?.weapon.canSuppress,
-    cannotOverwatch: !selected || selected.ap < 2 || selected.combatUsed,
-    cannotHold: !canAct || cannotShoot,
-  };
-}
-
-function boardingActionButton(
-  action: BoardingAction,
-  selectedAction: BoardingAction,
-  name: string,
-  disabled: boolean
-): string {
-  const pressed = selectedAction === action ? 'aria-pressed="true"' : '';
-  const unavailable = disabled ? 'disabled' : '';
-  return `<button type="button" data-boarding-action="${action}" ${pressed} ${unavailable}>${name}</button>`;
-}
-
-function boardingActionStatus(
-  snapshot: BoardingEncounterSnapshot,
-  selected: BoardingUnit | null,
-  action: BoardingAction,
-  checkpointMessage: string
-): string {
-  if (checkpointMessage) return checkpointMessage;
-  if (action === 'shoot' && selected?.weapon.spreadMode === 'cone') {
-    return 'FLAMMENKEGEL · Zielhex wählen · auch eigene Einheiten können getroffen werden';
-  }
-  return boardingStatusText(snapshot);
-}
-
 class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
   private readonly shell: HTMLElement;
   private readonly tactical: CrewBoardingEncounter['tactical'];
-  private action: 'move' | 'shoot' | 'suppress' | 'overwatch' = 'move';
+  private action: BoardingAction = 'move';
   private checkpointMessage = '';
   private scene: BoardingScene | null = null;
   private destroyed = false;
@@ -120,7 +70,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
       const { createBoardingScene } = await import('./boarding-scene.js');
       if (this.destroyed) return;
       this.scene = createBoardingScene(
-        (hex: BoardingHex) => this.actOnHex(hex),
+        (hex: BoardingHex, doorId?: string) => this.actOnHex(hex, doorId),
         () => {
           if (!this.destroyed) this.render();
         }
@@ -148,7 +98,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     let snapshot = this.tactical.getSnapshot();
     if (snapshot.outcome !== 'active' || snapshot.activeTeam !== 'enemy') return;
     const enemyIds = snapshot.units
-      .filter((unit) => unit.team === 'enemy' && unit.hp > 0)
+      .filter((unit) => unit.team === 'enemy' && unit.hp > 0 && !unit.withdrawn)
       .map((unit) => unit.id);
 
     for (const enemyId of enemyIds) {
@@ -160,22 +110,27 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
   }
 
   private runEnemyUnit(enemyId: string, snapshot: BoardingEncounterSnapshot): void {
-    const enemy = snapshot.units.find((unit) => unit.id === enemyId && unit.hp > 0);
-    const players = snapshot.units.filter((unit) => unit.team === 'player' && unit.hp > 0);
+    const enemy = snapshot.units.find((unit) => {
+      return unit.id === enemyId && unit.hp > 0 && !unit.withdrawn;
+    });
+    const players = snapshot.units.filter(
+      (unit) => unit.team === 'player' && unit.hp > 0 && !unit.withdrawn
+    );
     if (!enemy) return;
+    if (this.enemyWantsRetreat(snapshot)) {
+      this.evacuateEnemy(enemy, snapshot);
+      return;
+    }
     const target = nearestPlayer(enemy, players);
     if (!target) return;
 
     const range = boardingHexDistance(enemy, target);
-    if (range === 1) {
-      this.tactical.melee(enemy.id, target.id);
-      return;
-    }
+    if (range === 1 && this.tactical.melee(enemy.id, target.id)) return;
     if (range <= enemy.weapon.range && this.enemyFire(enemy, target)) return;
 
-    const adjacentDoor = snapshot.map.doors.find(
-      (door) => !snapshot.doorStates[door.id] && boardingHexDistance(enemy, door) === 1
-    );
+    const adjacentDoor = snapshot.map.doors.find((door) => {
+      return boardingCanOpenDoor(snapshot.map, snapshot.doorStates, enemy, door);
+    });
     if (adjacentDoor) this.tactical.openDoor(enemy.id, adjacentDoor.id);
     this.moveEnemyToward(enemy, target);
     this.attackAfterEnemyMove(enemy.id, target.id);
@@ -186,6 +141,35 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     }
   }
 
+  private enemyWantsRetreat(snapshot: BoardingEncounterSnapshot): boolean {
+    if (snapshot.allowRetreat || !snapshot.map.extraction || !snapshot.map.enemyEntry) return false;
+    const crew = snapshot.units.filter((unit) => unit.team === 'enemy');
+    const active = crew.filter((unit) => unit.hp > 0 && !unit.withdrawn);
+    const hp = active.reduce((sum, unit) => sum + unit.hp, 0);
+    const maximum = crew.reduce((sum, unit) => sum + unit.maxHp, 0);
+    const opponents = snapshot.units.filter((unit) => unit.team === 'player' && unit.hp > 0);
+    return (
+      crew.some((unit) => unit.withdrawn) ||
+      hp <= maximum * 0.45 ||
+      (active.length === 1 && opponents.length >= 3)
+    );
+  }
+
+  private evacuateEnemy(enemy: BoardingUnit, snapshot: BoardingEncounterSnapshot): void {
+    const entry = snapshot.map.enemyEntry;
+    if (!entry) return;
+    if (boardingInExtractionZone(snapshot.map, enemy, 'enemy')) {
+      this.tactical.retreat(enemy.id);
+      return;
+    }
+    const door = snapshot.map.doors.find((candidate) => {
+      return boardingCanOpenDoor(snapshot.map, snapshot.doorStates, enemy, candidate);
+    });
+    if (door) this.tactical.openDoor(enemy.id, door.id);
+    this.moveEnemyToward(enemy, entry);
+    this.tactical.retreat(enemy.id);
+  }
+
   private enemyFire(enemy: BoardingUnit, target: BoardingUnit): boolean {
     if (enemy.weapon.canSuppress && target.holdingCover) {
       if (this.tactical.suppress(enemy.id, target.id)) return true;
@@ -193,8 +177,10 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     return this.tactical.shoot(enemy.id, target.id) !== null;
   }
 
-  private moveEnemyToward(enemy: BoardingUnit, target: BoardingUnit): void {
+  private moveEnemyToward(enemy: BoardingUnit, target: BoardingHex): void {
     const reachable = this.tactical.reachable(enemy.id);
+    const map = this.tactical.getSnapshot().map;
+    const distances = map.deckWalls ? boardingNavigationDistances(map, target) : null;
     const step = Object.entries(reachable)
       .filter(([, cost]) => cost > 0)
       .map(([key, cost]) => {
@@ -205,7 +191,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
           q,
           r,
           cost,
-          distance: boardingHexDistance({ q, r }, target),
+          distance: distances?.[key] ?? boardingHexDistance({ q, r }, target),
         };
       })
       .sort((a, b) => a.distance - b.distance || b.cost - a.cost)[0];
@@ -215,39 +201,56 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
   private attackAfterEnemyMove(enemyId: string, targetId: string): void {
     const snapshot = this.tactical.getSnapshot();
     const enemy = snapshot.units.find((unit) => unit.id === enemyId && unit.hp > 0);
-    const target = snapshot.units.find((unit) => unit.id === targetId && unit.hp > 0);
+    const target = snapshot.units.find((unit) => {
+      return unit.id === targetId && unit.hp > 0 && !unit.withdrawn;
+    });
     if (!enemy || !target) return;
     const range = boardingHexDistance(enemy, target);
     if (range === 1) this.tactical.melee(enemy.id, target.id);
     else if (range <= enemy.weapon.range) this.enemyFire(enemy, target);
   }
 
-  private actOnHex(hex: BoardingHex): void {
+  private actOnHex(hex: BoardingHex, doorId?: string): void {
     if (!this.scene || this.scene.busy) return;
     const snapshot = this.tactical.getSnapshot();
     if (snapshot.activeTeam !== 'player' || snapshot.outcome !== 'active') return;
     const selected = snapshot.units.find((unit) => unit.id === snapshot.selectedUnitId);
+    if (doorId && selected && !snapshot.doorStates[doorId]) {
+      this.tactical.openDoor(selected.id, doorId);
+      this.render();
+      return;
+    }
     const target = snapshot.units.find(
-      (unit) => unit.q === hex.q && unit.r === hex.r && unit.hp > 0
+      (unit) => unit.q === hex.q && unit.r === hex.r && unit.hp > 0 && !unit.withdrawn
     );
     if (target?.team === 'player') {
       this.tactical.selectUnit(target.id);
       this.action = 'move';
     } else if (selected) {
-      const door = snapshot.map.doors.find(
-        (entry) => entry.q === hex.q && entry.r === hex.r && !snapshot.doorStates[entry.id]
-      );
+      const door = snapshot.map.deckWalls
+        ? null
+        : snapshot.map.doors.find(
+            (entry) => entry.q === hex.q && entry.r === hex.r && !snapshot.doorStates[entry.id]
+          );
       if (door) this.tactical.openDoor(selected.id, door.id);
-      else if (this.action === 'overwatch') {
-        if (this.tactical.overwatch(selected.id, hex)) this.action = 'move';
-      } else if (this.action === 'suppress') {
-        if (this.tactical.suppressArea(selected.id, hex)) this.action = 'move';
-      } else if (this.action === 'shoot' && selected.weapon.spreadMode === 'cone') {
-        if (this.tactical.fireCone(selected.id, hex) !== null) this.action = 'move';
-      } else if (target?.team === 'enemy') this.attackSelected(selected, target);
-      else if (this.action === 'move') this.tactical.move(selected.id, hex);
+      else this.actWithSelected(selected, hex, target);
     }
     this.render();
+  }
+
+  private actWithSelected(
+    selected: BoardingUnit,
+    hex: BoardingHex,
+    target: BoardingUnit | undefined
+  ): void {
+    if (this.action === 'overwatch') {
+      if (this.tactical.overwatch(selected.id, hex)) this.action = 'move';
+    } else if (this.action === 'suppress') {
+      if (this.tactical.suppressArea(selected.id, hex)) this.action = 'move';
+    } else if (this.action === 'shoot' && selected.weapon.spreadMode === 'cone') {
+      if (this.tactical.fireCone(selected.id, hex) !== null) this.action = 'move';
+    } else if (target?.team === 'enemy') this.attackSelected(selected, target);
+    else if (this.action === 'move') this.tactical.move(selected.id, hex);
   }
 
   private attackSelected(selected: BoardingUnit, target: BoardingUnit): void {
@@ -264,6 +267,11 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     unavailable: boolean
   ): string {
     const finished = snapshot.outcome !== 'active';
+    const selected = snapshot.units.find((unit) => unit.id === snapshot.selectedUnitId);
+    const canRetreat =
+      snapshot.allowRetreat &&
+      (!snapshot.map.extraction ||
+        Boolean(selected && boardingInExtractionZone(snapshot.map, selected)));
     const missionTitle = this.options.missionTitle
       ? escapeBoardingText(this.options.missionTitle)
       : escapeBoardingText(snapshot.map.name);
@@ -277,7 +285,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
         <div><span>ENTERKAMPF</span><strong>${missionTitle}</strong><small>${escapeBoardingText(snapshot.map.name)} · RUNDE ${snapshot.round} · ${snapshot.activeTeam === 'player' ? 'EIGENER ZUG' : 'FEINDLICHER ZUG'}</small></div>
         <div class="boarding-actions">
           <button type="button" data-boarding-end ${unavailable || finished || snapshot.activeTeam !== 'player' ? 'disabled' : ''}>ZUG BEENDEN</button>
-          <button type="button" data-boarding-retreat ${busy || finished || snapshot.activeTeam !== 'player' || !snapshot.allowRetreat ? 'disabled' : ''}>RÜCKZUG</button>
+          <button type="button" data-boarding-retreat ${busy || finished || snapshot.activeTeam !== 'player' || !canRetreat ? 'disabled' : ''}>RÜCKZUG</button>
           ${checkpointButtons}
           ${finished && !busy ? '<button type="button" data-boarding-finish>WEITER</button>' : ''}
         </div>
