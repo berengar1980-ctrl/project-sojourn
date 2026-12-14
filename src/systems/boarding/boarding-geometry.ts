@@ -40,7 +40,7 @@ export function boardingDoorAt(
   return map.doors.find((door) => door.q === q && door.r === r) ?? null;
 }
 
-export function boardingHexBlocked(
+function wallOrDoorBlocked(
   map: BoardingMapDefinition,
   doorStates: Readonly<Record<string, boolean>>,
   q: number,
@@ -51,6 +51,18 @@ export function boardingHexBlocked(
   return door ? !doorStates[door.id] : false;
 }
 
+export function boardingHexBlocked(
+  map: BoardingMapDefinition,
+  doorStates: Readonly<Record<string, boolean>>,
+  q: number,
+  r: number
+): boolean {
+  return (
+    wallOrDoorBlocked(map, doorStates, q, r) ||
+    Boolean(map.pillars?.includes(boardingHexKey(q, r)))
+  );
+}
+
 export function boardingUnitAt(
   units: readonly BoardingUnit[],
   q: number,
@@ -59,7 +71,11 @@ export function boardingUnitAt(
 ): BoardingUnit | null {
   return (
     units.find(
-      (unit) => unit.id !== ignoredUnitId && unit.hp > 0 && unit.q === q && unit.r === r
+      (unit) => unit.id !== ignoredUnitId &&
+        unit.hp > 0 &&
+        !unit.withdrawn &&
+        unit.q === q &&
+        unit.r === r
     ) ?? null
   );
 }
@@ -107,7 +123,42 @@ export function boardingHasLineOfSight(
   first: BoardingHex,
   second: BoardingHex
 ): boolean {
-  return !lineHexes(first, second).some((hex) => boardingHexBlocked(map, doorStates, hex.q, hex.r));
+  const blocked = lineHexes(first, second).some((hex) =>
+    wallOrDoorBlocked(map, doorStates, hex.q, hex.r)
+  );
+  return !blocked && !pillarHexes(map).some((pillar) => pillarBlocks(first, second, pillar));
+}
+
+function pillarHexes(map: BoardingMapDefinition): BoardingHex[] {
+  return (map.pillars ?? []).map((key) => {
+    const [q = 0, r = 0] = key.split(',').map(Number);
+    return { q, r };
+  });
+}
+
+// The visual pillar radius is 0.72 world units; adjacent hex centers are 2 units apart.
+function pillarBlocks(first: BoardingHex, second: BoardingHex, pillar: BoardingHex): boolean {
+  const a = boardingHexPlane(first);
+  const b = boardingHexPlane(second);
+  const p = boardingHexPlane(pillar);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lengthSquared = dx * dx + dy * dy;
+  if (!lengthSquared) return false;
+  const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared;
+  if (t <= 0 || t >= 1) return false;
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy) <= 0.36;
+}
+
+export function boardingCanHoldCover(map: BoardingMapDefinition, hex: BoardingHex): boolean {
+  if (map.pillars) {
+    return pillarHexes(map).some((pillar) => boardingHexDistance(pillar, hex) === 1);
+  }
+  return map.cover.some((cover) => cover.q === hex.q && cover.r === hex.r);
+}
+
+export function boardingInExtractionZone(map: BoardingMapDefinition, hex: BoardingHex): boolean {
+  return Boolean(map.extraction && boardingHexDistance(map.extraction, hex) <= 2);
 }
 
 export function boardingTargetHasCover(
@@ -115,6 +166,14 @@ export function boardingTargetHasCover(
   attacker: BoardingHex,
   target: BoardingHex
 ): boolean {
+  if (map.pillars) {
+    return pillarHexes(map).some(
+      (pillar) =>
+        boardingHexDistance(pillar, target) === 1 &&
+        boardingInOverwatchArc(target, pillar, attacker) &&
+        !pillarBlocks(attacker, target, pillar)
+    );
+  }
   if (map.cover.length === 0) return false;
   const directionQ = Math.sign(attacker.q - target.q);
   const directionR = Math.sign(attacker.r - target.r);
@@ -160,6 +219,7 @@ export function boardingAllyInFiringLine(
       (unit) =>
         unit.id !== source.id &&
         unit.hp > 0 &&
+        !unit.withdrawn &&
         unit.team === source.team &&
         unit.q === hex.q &&
         unit.r === hex.r

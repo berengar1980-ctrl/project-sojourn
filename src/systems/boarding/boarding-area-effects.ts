@@ -46,7 +46,7 @@ export function boardingConeTargets(
   const ay = direction.y - origin.y;
   const alength = Math.hypot(ax, ay);
   return units.filter((target) => {
-    if (target.hp <= 0 || target.id === shooter.id) return false;
+    if (target.hp <= 0 || target.withdrawn || target.id === shooter.id) return false;
     if (boardingHexDistance(shooter, target) > shooter.weapon.range) return false;
     const point = boardingHexPlane(target);
     const bx = point.x - origin.x;

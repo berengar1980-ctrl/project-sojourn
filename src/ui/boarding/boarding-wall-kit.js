@@ -206,6 +206,48 @@ export function createBoardingWallKit(track) {
     return root;
   }
 
+  function pillar() {
+    const root = new THREE.Group();
+    const core = new THREE.Mesh(cylinder, steel);
+    core.position.y = height / 2;
+    core.scale.set(0.6, height, 0.6);
+    root.add(core);
+    for (const y of [0.09, height - 0.09]) {
+      const collar = new THREE.Mesh(cylinder, frame);
+      collar.position.y = y;
+      collar.scale.set(0.72, 0.18, 0.72);
+      root.add(collar);
+    }
+    for (let i = 0; i < 4; i += 1) {
+      const rib = new THREE.Group();
+      rib.rotation.y = (i * Math.PI) / 2;
+      box(rib, frame, 0.57, height / 2, 0, 0.16, height - 0.3, 0.18);
+      root.add(rib);
+    }
+    return root;
+  }
+
+  function airlock() {
+    const root = new THREE.Group();
+    const width = 0.8;
+    panel(root, -1.65, -width);
+    panel(root, width, 1.65);
+    box(root, frame, 0, 2.525, 0, width * 2, 0.65, 0.55);
+    box(root, edge, 0, 0.015, 0, width * 2, 0.03, 0.55);
+    box(root, green, 0, 2.5, 0.3, 0.45, 0.09, 0.03);
+    for (const side of [-1, 1]) {
+      const leaf = new THREE.Group();
+      leaf.name = side < 0 ? 'Door_Left' : 'Door_Right';
+      leaf.userData.travel = side * width;
+      const x = (side * width) / 2;
+      box(leaf, steel, x, 1.115, 0, width, 2.17, 0.19);
+      box(leaf, dark, x, 1.115, 0.105, width * 0.75, 1.82, 0.04);
+      box(leaf, yellow, x, 0.32, 0.135, width * 0.7, 0.11, 0.025);
+      root.add(leaf);
+    }
+    return root;
+  }
+
   // Bake each static module into one mesh per material, retaining independent leaves.
   function batch(root) {
     const leaves = root.children.filter((child) => child.name.startsWith('Door_'));
@@ -243,6 +285,8 @@ export function createBoardingWallKit(track) {
     if (!templates.has(id)) {
       let object;
       if (kind === 'door') object = door(piped);
+      else if (kind === 'airlock') object = airlock();
+      else if (kind === 'pillar') object = pillar();
       else if (kind === 'straight') object = straight(piped);
       else if (kind === 'terminal') object = terminal(inlet, piped);
       else if (kind === 'corner_120') object = corner([3, 5], piped);
@@ -263,7 +307,7 @@ export function createBoardingWallKit(track) {
           ? layout.turn * step
           : (layout.rotationDegrees * Math.PI) / 180;
       root.add(model);
-      if (layout.kind === 'door') {
+      if (layout.kind === 'door' || layout.kind === 'airlock') {
         root.userData.door = {
           leaves: model.children.filter((child) => child.name.startsWith('Door_')),
           progress: 0,

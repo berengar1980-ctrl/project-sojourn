@@ -168,7 +168,7 @@ function enemy(id) {
     const map = service.getSnapshot().map;
     assert.equal(map.doors.length, 2);
     assert(map.walls.length > 10);
-    assert(map.cover.length >= 2);
+    assert.equal(map.cover.length, 0);
     assert(map.wallVisuals);
   }
 }

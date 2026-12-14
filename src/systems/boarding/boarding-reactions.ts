@@ -31,6 +31,7 @@ export function reactToDisengagement(
     if (
       enemy.team === mover.team ||
       enemy.hp <= 0 ||
+      enemy.withdrawn ||
       enemy.reactionUsed ||
       boardingHexDistance(enemy, previous) !== 1 ||
       boardingHexDistance(enemy, next) <= 1
@@ -55,7 +56,7 @@ export function reactToMovement(
   let remaining = [...zones];
   for (const zone of zones) {
     if (zone.team === mover.team || boardingHexDistance(zone.center, mover) > 1) continue;
-    const owner = units.find((unit) => unit.id === zone.ownerId && unit.hp > 0);
+    const owner = units.find((unit) => unit.id === zone.ownerId && unit.hp > 0 && !unit.withdrawn);
     if (!owner || !boardingHasLineOfSight(map, doors, owner, mover)) continue;
     remaining = remaining.filter((entry) => entry !== zone);
     mover.suppressed = true;
@@ -66,6 +67,7 @@ export function reactToMovement(
     if (
       shooter.team === mover.team ||
       shooter.hp <= 0 ||
+      shooter.withdrawn ||
       !shooter.overwatch ||
       !shooter.overwatchTarget ||
       !boardingInOverwatchArc(shooter, shooter.overwatchTarget, mover) ||

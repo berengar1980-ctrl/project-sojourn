@@ -5,7 +5,11 @@ import type {
   BoardingUnit,
 } from '../../core/boarding-types';
 import type { CrewBoardingEncounter } from '../../systems/boarding/crew-boarding-adapter';
-import { boardingHexDistance } from '../../systems/boarding/boarding-geometry';
+import {
+  boardingCanHoldCover,
+  boardingHexDistance,
+  boardingInExtractionZone,
+} from '../../systems/boarding/boarding-geometry';
 import { createMenuMusic } from '../../systems/audio/game-audio-service';
 import { createBoardingCheckpointStore } from '../../systems/boarding/boarding-checkpoint-service';
 import { boardingRosterMarkup, escapeBoardingText } from './boarding-roster-markup';
@@ -66,7 +70,7 @@ function boardingActionControls(
     cannotShoot,
     cannotSuppress: cannotShoot || !selected?.weapon.canSuppress,
     cannotOverwatch: !selected || selected.ap < 2 || selected.combatUsed,
-    cannotHold: !canAct || cannotShoot,
+    cannotHold: !canAct || cannotShoot || !selected || !boardingCanHoldCover(snapshot.map, selected),
   };
 }
 
@@ -161,7 +165,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
 
   private runEnemyUnit(enemyId: string, snapshot: BoardingEncounterSnapshot): void {
     const enemy = snapshot.units.find((unit) => unit.id === enemyId && unit.hp > 0);
-    const players = snapshot.units.filter((unit) => unit.team === 'player' && unit.hp > 0);
+    const players = snapshot.units.filter((unit) => unit.team === 'player' && unit.hp > 0 && !unit.withdrawn);
     if (!enemy) return;
     const target = nearestPlayer(enemy, players);
     if (!target) return;
@@ -215,7 +219,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
   private attackAfterEnemyMove(enemyId: string, targetId: string): void {
     const snapshot = this.tactical.getSnapshot();
     const enemy = snapshot.units.find((unit) => unit.id === enemyId && unit.hp > 0);
-    const target = snapshot.units.find((unit) => unit.id === targetId && unit.hp > 0);
+    const target = snapshot.units.find((unit) => unit.id === targetId && unit.hp > 0 && !unit.withdrawn);
     if (!enemy || !target) return;
     const range = boardingHexDistance(enemy, target);
     if (range === 1) this.tactical.melee(enemy.id, target.id);
@@ -228,7 +232,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     if (snapshot.activeTeam !== 'player' || snapshot.outcome !== 'active') return;
     const selected = snapshot.units.find((unit) => unit.id === snapshot.selectedUnitId);
     const target = snapshot.units.find(
-      (unit) => unit.q === hex.q && unit.r === hex.r && unit.hp > 0
+      (unit) => unit.q === hex.q && unit.r === hex.r && unit.hp > 0 && !unit.withdrawn
     );
     if (target?.team === 'player') {
       this.tactical.selectUnit(target.id);
@@ -264,6 +268,11 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     unavailable: boolean
   ): string {
     const finished = snapshot.outcome !== 'active';
+    const selected = snapshot.units.find((unit) => unit.id === snapshot.selectedUnitId);
+    const canRetreat =
+      snapshot.allowRetreat &&
+      (!snapshot.map.extraction ||
+        Boolean(selected && boardingInExtractionZone(snapshot.map, selected)));
     const missionTitle = this.options.missionTitle
       ? escapeBoardingText(this.options.missionTitle)
       : escapeBoardingText(snapshot.map.name);
@@ -277,7 +286,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
         <div><span>ENTERKAMPF</span><strong>${missionTitle}</strong><small>${escapeBoardingText(snapshot.map.name)} · RUNDE ${snapshot.round} · ${snapshot.activeTeam === 'player' ? 'EIGENER ZUG' : 'FEINDLICHER ZUG'}</small></div>
         <div class="boarding-actions">
           <button type="button" data-boarding-end ${unavailable || finished || snapshot.activeTeam !== 'player' ? 'disabled' : ''}>ZUG BEENDEN</button>
-          <button type="button" data-boarding-retreat ${busy || finished || snapshot.activeTeam !== 'player' || !snapshot.allowRetreat ? 'disabled' : ''}>RÜCKZUG</button>
+          <button type="button" data-boarding-retreat ${busy || finished || snapshot.activeTeam !== 'player' || !canRetreat ? 'disabled' : ''}>RÜCKZUG</button>
           ${checkpointButtons}
           ${finished && !busy ? '<button type="button" data-boarding-finish>WEITER</button>' : ''}
         </div>

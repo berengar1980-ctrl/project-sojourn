@@ -33,6 +33,8 @@ export interface BoardingMapDefinition {
   readonly cover: readonly BoardingCoverEdge[];
   readonly wallVisuals?: Readonly<Record<string, BoardingWallVisual>>;
   readonly floorStyle?: 'steel' | 'grate' | 'maintenance';
+  readonly pillars?: readonly string[];
+  readonly extraction?: BoardingHex;
 }
 
 export interface BoardingWeaponProfile {
@@ -68,6 +70,7 @@ export interface BoardingUnit {
   q: number;
   r: number;
   hp: number;
+  withdrawn?: boolean;
   readonly maxHp: number;
   readonly armor: number;
   readonly rangedSkill: number;

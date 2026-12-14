@@ -3145,3 +3145,12 @@ Deckpläne. Bereits gespeicherte Begegnungen laden weiterhin ihre vollständige
 Map aus dem vorhandenen Snapshot, einschließlich alter Wand-, Tür- und
 Einheitenkoordinaten. Optionale Boden- und Wanddarstellungen besitzen einen
 Fallback; keine Save-Migration oder Änderung der Zustandsautorität.
+
+### Einzelrückzug und Pfeilerdeckung
+
+Reguläre Enterkämpfe erhalten ein Extraktionsschott. Der optionale Zustand
+`withdrawn` bleibt pro Einheit im taktischen Snapshot erhalten; Lebenspunkte
+und Crew-Identität bleiben unverändert. Evakuierte Einheiten sind nicht mehr
+Teil der taktischen Aktionen oder Feldbelegung. Alte Snapshots ohne diese
+Eigenschaft bleiben gültig. Neue Pfeiler und Extraktionsanker sind statische
+Map-Daten. Wrackkarten behalten vorerst ihren bisherigen Rückzug.

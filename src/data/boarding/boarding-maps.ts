@@ -13,7 +13,7 @@ const directions = [
 
 /**
  * # = plain wall, P = piped wall, D/d = plain/piped door,
- * L = right-angle wall return, 0–5 = directional cover, . = floor.
+ * L = right-angle wall return, O = full-height pillar, . = floor.
  */
 function deck(
   id: string,
@@ -27,7 +27,7 @@ function deck(
   }
   const walls: string[] = [];
   const doors: BoardingMapDefinition['doors'][number][] = [];
-  const cover: BoardingMapDefinition['cover'][number][] = [];
+  const pillars: string[] = [];
   const wallVisuals: Record<string, NonNullable<BoardingMapDefinition['wallVisuals']>[string]> = {};
   const links = (q: number, r: number, pattern: RegExp) =>
     directions.flatMap(([dq, dr], i) => (pattern.test(plan[r + dr]?.[q + dq] ?? '') ? [i] : []));
@@ -36,7 +36,7 @@ function deck(
       const key = q + ',' + r;
       if (/[#PL]/.test(symbol)) walls.push(key);
       if (/[Dd]/.test(symbol)) doors.push({ id: 'door-' + q + '-' + r, q, r });
-      if (/[0-5]/.test(symbol)) cover.push({ q, r, side: Number(symbol) });
+      if (symbol === 'O') pillars.push(key);
       if (!/[#PLDd]/.test(symbol)) continue;
       wallVisuals[key] = { pipes: /[Pd]/.test(symbol) };
       if (symbol === 'L') {
@@ -58,51 +58,63 @@ function deck(
       }
     }
   }
-  return { id, name, columns, rows: plan.length, walls, doors, cover, wallVisuals, floorStyle };
+  return {
+    id,
+    name,
+    columns,
+    rows: plan.length,
+    walls,
+    doors,
+    cover: [],
+    pillars,
+    wallVisuals,
+    floorStyle,
+    ...(!id.startsWith('wreck-') ? { extraction: { q: 0, r: 3 } } : {}),
+  };
 }
 
 export const boardingMaps: readonly BoardingMapDefinition[] = [
   deck('long-corridor', 'Langer Gang', 'steel', [
     '#########',
-    '...3.0...',
+    '.........',
     '.#PPPPP#.',
-    '..0...3..',
+    '.........',
     '..##D##..',
-    '....2....',
+    '.........',
     '#########',
   ]),
   deck('bulkhead-door', 'Schott mit Tür', 'steel', [
     '#########',
-    '..0.#....',
     '....#....',
-    '...0D3...',
+    '....#.O..',
+    '....D....',
+    '..O.#....',
     '....#....',
-    '....#.3..',
     '#########',
   ]),
   deck('security-corridor', 'Sicherheitskorridor', 'steel', [
     '###########',
-    '..0.....3..',
+    '...........',
     '...##D##...',
-    '..0.....3..',
+    '..O.....O..',
     '....#D#....',
-    '...0...3...',
+    '...........',
     '###########',
   ]),
   deck('cross-wall', 'Querwand', 'steel', [
     '###########',
-    '.....5.....',
+    '...........',
     '..L##D###..',
-    '..0.....3..',
+    '...........',
     '..###D##L..',
-    '.....2.....',
+    '...........',
     '###########',
   ]),
   deck('central-breach', 'Zentraler Durchbruch', 'maintenance', [
     '###########',
     '...#...#...',
     '...P...P...',
-    '..0d.2.d3..',
+    '...d.O.d...',
     '...P...P...',
     '...#...#...',
     '###########',
@@ -114,52 +126,52 @@ const wreckDecks: readonly BoardingMapDefinition[] = [
     '###########',
     '...#...#...',
     '...D...D...',
-    '..0#...#3..',
+    '...#.O.#...',
     '...#...#...',
     '...D...D...',
-    '...#...#...',
-    '....0.3....',
+    '...#...#O..',
+    '...........',
     '###########',
   ]),
   deck('wreck-double-deck', 'Doppeldeck-Verbindung', 'grate', [
     '#############',
-    '....0...3....',
+    '.............',
     '..##D###D##..',
     '.............',
-    '..3..0.3..0..',
+    '..O..........',
     '..##D###D##..',
-    '....0...3....',
+    '..........O..',
     '.............',
     '#############',
   ]),
   deck('wreck-engine', 'Maschinenraum', 'grate', [
     '#############',
     '.............',
-    '..0.PPPPP.3..',
+    '..O.PPPPP.O..',
     '.............',
     '...#D###D#...',
     '.............',
-    '..3.PPPPP.0..',
+    '..O.PPPPP.O..',
     '.............',
     '#############',
   ]),
   deck('wreck-cargo', 'Verstellter Frachtraum', 'steel', [
     '#############',
     '.............',
-    '..0..3....0..',
+    '.....O....O..',
     '...##..##....',
     '.............',
     '....##..##...',
-    '..3....0..3..',
+    '..O....O.....',
     '.............',
     '#############',
   ]),
   deck('wreck-quarters', 'Mannschaftsquartiere', 'steel', [
     '#############',
     '...#...#.....',
-    '...D...D.....',
-    '...#...#.....',
-    '..0.......3..',
+    '...D.O.D.....',
+    '...#...#.O...',
+    '.............',
     '.....#...#...',
     '.....D...D...',
     '.....#...#...',
@@ -168,10 +180,10 @@ const wreckDecks: readonly BoardingMapDefinition[] = [
   deck('wreck-bridge', 'Brückendeck', 'maintenance', [
     '###########',
     '...........',
-    '...0...3...',
+    '...O.......',
     '...##D##...',
     '...........',
-    '..0..2..3..',
+    '........O..',
     '....#.#....',
     '...........',
     '###########',
@@ -179,9 +191,9 @@ const wreckDecks: readonly BoardingMapDefinition[] = [
   deck('wreck-reactor', 'Reaktorring', 'grate', [
     '#############',
     '.............',
-    '....#PPP#....',
+    '....#PPP#.O..',
     '...#.....#...',
-    '..0D..2..D3..',
+    '...D..O..D...',
     '...#.....#...',
     '....#PPP#....',
     '.............',
@@ -190,11 +202,11 @@ const wreckDecks: readonly BoardingMapDefinition[] = [
   deck('wreck-medbay', 'Isolationsstation', 'maintenance', [
     '###########',
     '...#...#...',
-    '...D...D...',
+    '...D.O.D...',
     '...#...#...',
-    '..0.....3..',
+    '...........',
     '...#...#...',
-    '...D...D...',
+    '...D.O.D...',
     '...#...#...',
     '###########',
   ]),

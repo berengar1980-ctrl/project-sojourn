@@ -13,6 +13,8 @@ import type {
 } from '../../core/boarding-types';
 import { boardingMapById } from '../../data/boarding/boarding-maps';
 import {
+  boardingCanHoldCover,
+  boardingInExtractionZone,
   boardingHasLineOfSight,
   boardingHexBlocked,
   boardingHexDistance,
@@ -132,7 +134,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     if (unitId === null) {
       this.selectedUnitId = null;
     } else {
-      const member = this.units.find((unit) => unit.id === unitId && unit.hp > 0);
+      const member = this.units.find((unit) => unit.id === unitId && unit.hp > 0 && !unit.withdrawn);
       if (member?.team === this.activeTeam) this.selectedUnitId = unitId;
     }
     return this.getSnapshot();
@@ -264,6 +266,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
       if (
         target.team !== unit.team &&
         target.hp > 0 &&
+        !target.withdrawn &&
         boardingHexDistance(target, center) <= 1 &&
         boardingHasLineOfSight(this.map, this.doorStates, unit, target)
       ) {
@@ -292,7 +295,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
   holdCover(unitId: string): boolean {
     const unit = this.unitForAction(unitId);
     if (!unit || unit.ap < 1 || unit.combatUsed) return false;
-    if (!this.map.cover.some((cover) => cover.q === unit.q && cover.r === unit.r)) return false;
+    if (!boardingCanHoldCover(this.map, unit)) return false;
     unit.ap -= 1;
     unit.combatUsed = true;
     unit.holdingCover = true;
@@ -324,8 +327,21 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
       this.activeTeam === 'player' &&
       (this.options.allowRetreat ?? this.options.restore?.allowRetreat) !== false
     ) {
-      this.outcome = 'retreat';
-      this.writeLog('Entertrupp zieht sich zurück.');
+      if (!this.map.extraction) {
+        this.outcome = 'retreat';
+        this.writeLog('Entertrupp zieht sich zurück.');
+        return this.getSnapshot();
+      }
+      const unit = this.selectedUnitId ? this.unitForAction(this.selectedUnitId) : null;
+      if (!unit || !boardingInExtractionZone(this.map, unit)) return this.getSnapshot();
+      unit.withdrawn = true;
+      unit.ap = 0;
+      unit.overwatch = false;
+      unit.overwatchTarget = null;
+      this.suppressionZones = this.suppressionZones.filter((zone) => zone.ownerId !== unit.id);
+      this.writeLog(unit.name + ' wurde evakuiert.');
+      this.selectedUnitId = this.aliveUnits('player')[0]?.id ?? null;
+      this.updateOutcome();
     }
     return this.getSnapshot();
   }
@@ -407,7 +423,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
   }
 
   private unitForAction(unitId: string): BoardingUnit | null {
-    const unit = this.units.find((entry) => entry.id === unitId && entry.hp > 0) ?? null;
+    const unit = this.units.find((entry) => entry.id === unitId && entry.hp > 0 && !entry.withdrawn) ?? null;
     return unit?.team === this.activeTeam && this.outcome === 'active' ? unit : null;
   }
 
@@ -416,7 +432,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     targetId: string
   ): { readonly attacker: BoardingUnit; readonly target: BoardingUnit } | null {
     const attacker = this.unitForAction(attackerId);
-    const target = this.units.find((unit) => unit.id === targetId && unit.hp > 0) ?? null;
+    const target = this.units.find((unit) => unit.id === targetId && unit.hp > 0 && !unit.withdrawn) ?? null;
     if (
       !attacker ||
       !target ||
@@ -468,12 +484,15 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
   }
 
   private aliveUnits(team: BoardingTeam): BoardingUnit[] {
-    return this.units.filter((unit) => unit.team === team && unit.hp > 0);
+    return this.units.filter((unit) => unit.team === team && unit.hp > 0 && !unit.withdrawn);
   }
 
   private updateOutcome(): void {
-    if (this.aliveUnits('player').length === 0) this.outcome = 'enemy_win';
-    else if (this.aliveUnits('enemy').length === 0) this.outcome = 'player_win';
+    if (this.aliveUnits('player').length === 0) {
+      this.outcome = this.units.some((unit) => unit.team === 'player' && unit.withdrawn)
+        ? 'retreat'
+        : 'enemy_win';
+    } else if (this.aliveUnits('enemy').length === 0) this.outcome = 'player_win';
   }
 
   private writeLog(text: string): void {

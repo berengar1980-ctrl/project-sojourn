@@ -129,9 +129,8 @@ export function attackChance(
   target: BoardingUnit
 ): number {
   const range = boardingHexDistance(attacker, target);
-  const coverPenalty =
-    (boardingTargetHasCover(map, attacker, target) ? COVER_PENALTY : 0) +
-    (target.holdingCover ? 15 : 0);
+  const covered = boardingTargetHasCover(map, attacker, target);
+  const coverPenalty = covered ? COVER_PENALTY + (target.holdingCover ? 15 : 0) : 0;
   const suppressionPenalty = attacker.suppressed ? SUPPRESSION_PENALTY : 0;
   return clamp(
     45 +

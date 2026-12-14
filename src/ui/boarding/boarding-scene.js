@@ -61,6 +61,7 @@ export function createBoardingScene(onHex, onIdle) {
   const actors = new Map();
   const cells = new Map();
   const doors = new Map();
+  let extractionDoor = null;
   const pickables = [];
   const resources = new Set();
   const track = (resource) => {
@@ -273,6 +274,7 @@ export function createBoardingScene(onHex, onIdle) {
     mapGroup.clear();
     cells.clear();
     doors.clear();
+    extractionDoor = null;
     pickables.length = 0;
     mapId = next.map.id;
     const solid = new Set([...next.map.walls, ...next.map.doors.map(key)]);
@@ -321,6 +323,24 @@ export function createBoardingScene(onHex, onIdle) {
       wallKit.setDoor(object, Boolean(next.doorStates[door.id]), true);
       pickables.push(object);
     }
+    for (const id of next.map.pillars ?? []) {
+      const [q, r] = id.split(',').map(Number);
+      const object = wallKit.make({ kind: 'pillar', turn: 0, pipes: false });
+      object.position.copy(point({ q, r }));
+      object.userData.hex = { q, r };
+      mapGroup.add(object);
+      pickables.push(object);
+    }
+    if (next.map.extraction) {
+      const anchor = { ...next.map.extraction };
+      if (!next.allowRetreat) anchor.q = next.map.columns - 1 - anchor.q;
+      extractionDoor = wallKit.make({ kind: 'airlock', rotationDegrees: 90 });
+      extractionDoor.position.copy(point(anchor));
+      extractionDoor.position.x += next.allowRetreat ? -1.35 : 1.35;
+      mapGroup.add(extractionDoor);
+      corners.push(extractionDoor.position.clone().setY(WALL_HEIGHT));
+      wallKit.setDoor(extractionDoor, false, true);
+    }
     for (const cover of next.map.cover) {
       const direction = directions[cover.side];
       if (!direction) continue;
@@ -334,7 +354,9 @@ export function createBoardingScene(onHex, onIdle) {
   function sync() {
     if (!snapshot) return;
     if (mapId !== snapshot.map.id) rebuildMap(snapshot);
-    const ids = new Set(snapshot.units.map((unit) => unit.id));
+    const ids = new Set(
+      snapshot.units.filter((unit) => !unit.withdrawn).map((unit) => unit.id)
+    );
     for (const [id, actor] of actors) {
       if (!ids.has(id)) {
         removeActor(actor);
@@ -342,6 +364,7 @@ export function createBoardingScene(onHex, onIdle) {
       }
     }
     for (const unit of snapshot.units) {
+      if (unit.withdrawn) continue;
       const actor = actors.get(unit.id) || createActor(unit);
       actor.group.position.copy(point(unit));
       actor.hex = { q: unit.q, r: unit.r };
@@ -358,16 +381,26 @@ export function createBoardingScene(onHex, onIdle) {
     for (const [id, object] of doors) {
       wallKit.setDoor(object, Boolean(snapshot.doorStates[id]));
     }
+    if (extractionDoor) {
+      wallKit.setDoor(extractionDoor, snapshot.units.some((unit) => unit.withdrawn));
+    }
     for (const [id, floor] of cells) {
       const hex = floor.userData.hex;
       const suppressed = snapshot.suppressionZones.some((zone) => distance(zone.center, hex) <= 1);
       const selected = snapshot.units.some(
         (unit) => unit.id === snapshot.selectedUnitId && key(unit) === id && unit.hp > 0
       );
-      setFloorTint(
-        floor,
-        selected ? 0x447f94 : suppressed ? 0x795b35 : reachable[id] > 0 ? 0x3c6662 : 0x36434b
-      );
+      const extraction =
+        snapshot.allowRetreat &&
+        snapshot.map.extraction &&
+        distance(snapshot.map.extraction, hex) <= 2 &&
+        !snapshot.map.walls.includes(id) &&
+        !snapshot.map.pillars?.includes(id);
+      let tint = extraction ? 0x426b4c : 0x36434b;
+      if (reachable[id] > 0) tint = 0x3c6662;
+      if (suppressed) tint = 0x795b35;
+      if (selected) tint = 0x447f94;
+      setFloorTint(floor, tint);
     }
   }
 
@@ -585,6 +618,7 @@ export function createBoardingScene(onHex, onIdle) {
     const dt = Math.min(0.05, previousTime ? (now - previousTime) / 1000 : 0);
     previousTime = now;
     for (const object of doors.values()) wallKit.advanceDoor(object, dt);
+    if (extractionDoor) wallKit.advanceDoor(extractionDoor, dt);
     advance(dt);
     if (!host.isConnected || viewport.clientWidth < 2 || viewport.clientHeight < 2) return;
     const w = viewport.clientWidth;

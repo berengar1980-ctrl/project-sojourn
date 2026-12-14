@@ -3432,3 +3432,10 @@ Wrackkarten behalten IDs, Seed-Reihenfolge und gemeinsame taktische Engine.
 Die neuen Deckpläne verwenden modulare Wände, Rohrabschlüsse, Schotts und
 richtungsabhängige Deckung. Die Kartenansichten und Regressionstests prüfen
 Geometrie, begehbare Verbindungen und Startfelder. Keine neuen Kampfregeln.
+
+### 14.12.2026 · Enter-Schott und Pfeilerdeckung
+
+Reguläre Enterkämpfe erlauben die individuelle Evakuierung im Zweifeldradius.
+Die neuen Karten verwenden physische Pfeiler statt abstrakter Deckungskanten.
+Bewegung bleibt auf dem Hexraster, direkte Pfeiler-Sichtlinien sind blockiert.
+Keine Statusänderung der bestehenden Feature-IDs.
