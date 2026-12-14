@@ -26,10 +26,44 @@ async function run() {
   assert(Math.abs(bounds.min.x + 1) < 0.001);
   assert(Math.abs(bounds.max.x - 1) < 0.001);
   assert(Math.abs(bounds.max.y - WALL_HEIGHT) < 0.001);
-  for (const kind of ['corner_60', 'corner_120']) {
+  for (const kind of ['corner_60', 'corner_90', 'corner_120']) {
     const corner = kit.make({ kind, turn: 0 });
     assert(Math.abs(new THREE.Box3().setFromObject(corner).max.y - WALL_HEIGHT) < 0.001);
   }
+
+  function pipeMeshes(object) {
+    const result = [];
+    object.traverse((child) => {
+      if (child.isMesh && child.material.name.startsWith('Pipe_')) result.push(child);
+    });
+    return result;
+  }
+
+  const kinds = ['straight', 'corner_60', 'corner_90', 'corner_120', 'door'];
+  for (const kind of kinds) {
+    const piped = kit.make({ kind, turn: 0 });
+    const clean = kit.make({ kind, turn: 0, pipes: false });
+    assert.equal(pipeMeshes(piped).length, 2);
+    assert.equal(pipeMeshes(clean).length, 0);
+    const cleanBounds = new THREE.Box3().setFromObject(clean);
+    assert(Math.abs(cleanBounds.max.y - WALL_HEIGHT) < 0.001);
+  }
+  for (const inlet of ['left', 'right']) {
+    const terminal = kit.make({ kind: 'terminal', inlet, turn: 0 });
+    const pipes = pipeMeshes(terminal);
+    assert.equal(pipes.length, 2);
+    for (const pipe of pipes) {
+      const pipeBounds = new THREE.Box3().setFromObject(pipe);
+      assert(Math.abs(pipeBounds.min.y) < 0.01);
+      if (inlet === 'right') assert(Math.abs(pipeBounds.max.x - 1) < 0.01);
+      else assert(Math.abs(pipeBounds.min.x + 1) < 0.01);
+    }
+  }
+
+  const cleanDoor = kit.make({ kind: 'door', turn: 0, pipes: false });
+  kit.setDoor(cleanDoor, true, true);
+  assert.equal(cleanDoor.userData.door.progress, 1);
+  assert(cleanDoor.userData.door.leaves.every((leaf) => leaf.position.x !== 0));
 
   const door = kit.make({ kind: 'door', turn: 0 });
   const state = door.userData.door;

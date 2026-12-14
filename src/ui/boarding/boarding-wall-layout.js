@@ -24,3 +24,14 @@ export function wallLayout(hex, solid, directions, door = false) {
   }
   return { kind: 'junction', turn: 0, links };
 }
+
+// Explicit art direction is independent of the authoritative wall/door collision map.
+export function wallVisualLayout(map, hex, solid, directions, door = false) {
+  const layout = wallLayout(hex, solid, directions, door);
+  const override = map.wallVisuals?.[hex.q + ',' + hex.r];
+  if (!override) return layout;
+  const merged = { ...layout, ...override };
+  if (door) merged.kind = 'door';
+  else if (merged.kind === 'door') merged.kind = layout.kind;
+  return merged;
+}

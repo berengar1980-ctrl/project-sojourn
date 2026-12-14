@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { createBoardingWallKit, WALL_HEIGHT } from './boarding-wall-kit.js';
-import { wallLayout } from './boarding-wall-layout.js';
+import { wallVisualLayout } from './boarding-wall-layout.js';
 import {
   boardingClips as clipNames,
   playBoardingClip,
@@ -300,7 +300,7 @@ export function createBoardingScene(onHex, onIdle) {
         cells.set(key(hex), floor);
         pickables.push(floor);
         if (next.map.walls.includes(key(hex))) {
-          const layout = wallLayout(hex, solid, directions);
+          const layout = wallVisualLayout(next.map, hex, solid, directions);
           const wall = wallKit.make(layout);
           wall.position.copy(position);
           mapGroup.add(wall);
@@ -310,7 +310,7 @@ export function createBoardingScene(onHex, onIdle) {
       }
     }
     for (const door of next.map.doors) {
-      const layout = wallLayout(door, solid, directions, true);
+      const layout = wallVisualLayout(next.map, door, solid, directions, true);
       const object = wallKit.make(layout);
       object.position.copy(point(door));
       object.userData.hex = { q: door.q, r: door.r };

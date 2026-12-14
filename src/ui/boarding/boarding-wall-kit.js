@@ -50,6 +50,8 @@ export function createBoardingWallKit(track) {
   const dark = surface('#30353a', 33);
   const red = surface('#963f32', 44);
   const yellow = surface('#b08a35', 55);
+  red.name = 'Pipe_Red';
+  yellow.name = 'Pipe_Yellow';
   const edge = surface('#a09a8e', 66);
   const green = surface('#467f67', 77);
   const cube = track(new THREE.BoxGeometry(1, 1, 1));
@@ -91,9 +93,10 @@ export function createBoardingWallKit(track) {
       }
     }
   }
-  function straight() {
+  function straight(piped) {
     const root = new THREE.Group();
     panel(root, -half, half);
+    if (!piped) return root;
     const pipes = [
       { mat: red, y: 1.33 },
       { mat: yellow, y: 1.1 },
@@ -107,11 +110,7 @@ export function createBoardingWallKit(track) {
     }
     return root;
   }
-  function arm(root, dir) {
-    const group = new THREE.Group();
-    group.rotation.y = dir * step;
-    root.add(group);
-    panel(group, 0, half);
+  function pipeDown(group, length = half) {
     const pipes = [
       { mat: red, y: 1.33, x: 0.3 },
       { mat: yellow, y: 1.1, x: 0.54 },
@@ -119,24 +118,47 @@ export function createBoardingWallKit(track) {
     for (const z of [-0.239, 0.239]) {
       for (const { mat, y, x } of pipes) {
         pipe(group, mat, [
-          [half, y, z],
+          [length, y, z],
           [x + 0.15, y, z],
           [x + 0.04, y - 0.04, z],
           [x, y - 0.15, z],
-          [x, 0.09, z],
+          [x, 0, z],
         ]);
-        collar(group, 0.83, y, z);
+        collar(group, length - 0.17, y, z);
         collar(group, x, 0.2, z, false);
+        collar(group, x, 0.035, z, false);
       }
     }
   }
-  function corner(links) {
+  function terminal(inlet, piped) {
+    const root = straight(false);
+    if (!piped) return root;
+    const group = new THREE.Group();
+    if (inlet === 'left') group.rotation.y = Math.PI;
+    root.add(group);
+    pipeDown(group);
+    return root;
+  }
+
+  function arm(root, dir, piped, length = half) {
+    const group = new THREE.Group();
+    group.rotation.y = dir * step;
+    root.add(group);
+    panel(group, 0, length);
+    if (piped) pipeDown(group, length);
+  }
+
+  function corner(links, piped) {
     const root = new THREE.Group();
-    for (const dir of links) arm(root, dir);
+    for (const dir of links) {
+      // A perpendicular arm ends inside the hex boundary rather than at a neighbor center.
+      const length = Number.isInteger(dir) ? half : 0.9;
+      arm(root, dir, piped, length);
+    }
     box(root, frame, 0, height / 2, 0, 0.31, height, 0.31);
     return root;
   }
-  function door() {
+  function door(piped) {
     const root = new THREE.Group();
     const halfOpening = opening / 2;
     panel(root, -half, -halfOpening);
@@ -144,24 +166,26 @@ export function createBoardingWallKit(track) {
     const headerHeight = height - doorHeight;
     box(root, frame, 0, doorHeight + headerHeight / 2, 0, opening, headerHeight, 0.42);
     box(root, edge, 0, 0.015, 0, opening, 0.03, 0.42);
-    const pipes = [
-      { mat: red, y: 1.33, top: 2.67, x: 0.89 },
-      { mat: yellow, y: 1.1, top: 2.43, x: 0.72 },
-    ];
-    for (const z of [-0.239, 0.239]) {
-      for (const { mat, y, top, x } of pipes) {
-        pipe(root, mat, [
-          [-1, y, z],
-          [-x, y, z],
-          [-x, y + 0.12, z],
-          [-x, top - 0.12, z],
-          [-x + 0.12, top, z],
-          [x - 0.12, top, z],
-          [x, top - 0.12, z],
-          [x, y + 0.12, z],
-          [x, y, z],
-          [1, y, z],
-        ]);
+    if (piped) {
+      const pipes = [
+        { mat: red, y: 1.33, top: 2.67, x: 0.89 },
+        { mat: yellow, y: 1.1, top: 2.43, x: 0.72 },
+      ];
+      for (const z of [-0.239, 0.239]) {
+        for (const { mat, y, top, x } of pipes) {
+          pipe(root, mat, [
+            [-1, y, z],
+            [-x, y, z],
+            [-x, y + 0.12, z],
+            [-x, top - 0.12, z],
+            [-x + 0.12, top, z],
+            [x - 0.12, top, z],
+            [x, top - 0.12, z],
+            [x, y + 0.12, z],
+            [x, y, z],
+            [1, y, z],
+          ]);
+        }
       }
     }
     // Two telescoping sections per side retract fully into the 0.38-unit jamb.
@@ -211,14 +235,20 @@ export function createBoardingWallKit(track) {
   }
 
   function template(layout) {
-    const id = layout.kind === 'junction' ? layout.links.join(',') : layout.kind;
+    const piped = layout.pipes !== false;
+    const kind = layout.kind;
+    const links = kind === 'junction' ? layout.links.join(',') : '';
+    const inlet = layout.inlet ?? 'right';
+    const id = [kind, links, piped, kind === 'terminal' ? inlet : ''].join(':');
     if (!templates.has(id)) {
       let object;
-      if (layout.kind === 'door') object = door();
-      else if (layout.kind === 'straight') object = straight();
-      else if (layout.kind === 'corner_120') object = corner([3, 5]);
-      else if (layout.kind === 'corner_60') object = corner([3, 4]);
-      else object = corner(layout.links);
+      if (kind === 'door') object = door(piped);
+      else if (kind === 'straight') object = straight(piped);
+      else if (kind === 'terminal') object = terminal(inlet, piped);
+      else if (kind === 'corner_120') object = corner([3, 5], piped);
+      else if (kind === 'corner_60') object = corner([3, 4], piped);
+      else if (kind === 'corner_90') object = corner([0, 1.5], piped);
+      else object = corner(layout.links, piped);
       templates.set(id, batch(object));
     }
     return templates.get(id);
@@ -228,7 +258,10 @@ export function createBoardingWallKit(track) {
     make(layout) {
       const root = new THREE.Group();
       const model = template(layout).clone(true);
-      model.rotation.y = layout.turn * step;
+      model.rotation.y =
+        layout.rotationDegrees === undefined
+          ? layout.turn * step
+          : (layout.rotationDegrees * Math.PI) / 180;
       root.add(model);
       if (layout.kind === 'door') {
         root.userData.door = {

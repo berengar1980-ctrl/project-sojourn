@@ -14,6 +14,15 @@ export interface BoardingCoverEdge extends BoardingHex {
   readonly side: number;
 }
 
+/** Optional presentation-only module choices; tactical occupancy is unchanged. */
+export interface BoardingWallVisual {
+  readonly kind?: 'straight' | 'terminal' | 'corner_60' | 'corner_90' | 'corner_120' | 'door';
+  readonly pipes?: boolean;
+  readonly inlet?: 'left' | 'right';
+  readonly turn?: number;
+  readonly rotationDegrees?: number;
+}
+
 export interface BoardingMapDefinition {
   readonly id: string;
   readonly name: string;
@@ -22,6 +31,7 @@ export interface BoardingMapDefinition {
   readonly walls: readonly string[];
   readonly doors: readonly BoardingDoor[];
   readonly cover: readonly BoardingCoverEdge[];
+  readonly wallVisuals?: Readonly<Record<string, BoardingWallVisual>>;
 }
 
 export interface BoardingWeaponProfile {

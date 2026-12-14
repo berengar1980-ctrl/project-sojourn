@@ -3128,3 +3128,12 @@ Der Testkampf hat keine Career-Settlement- oder Speicheroperationen; die
 Checkpoint-Schaltflächen sind ausschließlich in diesem Modus ausgeblendet.
 Beim Beenden wird die unveränderte Duell-Konfiguration wieder angezeigt.
 Keine neue Save-Version, Migration oder persistente Zustandsautorität.
+
+## Modulare 3D-Enterkampfwände und Bodenbeläge (PR #497)
+
+Die Wand- und Bodengeometrien, Texturen, Rohrvarianten, Kamera und Animationen
+sind flüchtige Grafikdaten. Optionale statische `wallVisuals`-Angaben sind reine
+Darstellungsoptionen der Map-Definition; ältere Snapshots ohne diese Angaben
+verwenden weiterhin die Standardgeometrien. Die logischen Wandfelder,
+Türzustände, Kollisionsregeln, Kampfauswertung und Career-Checkpoints bleiben
+unverändert. Keine neue Save-Version oder Migration erforderlich.
