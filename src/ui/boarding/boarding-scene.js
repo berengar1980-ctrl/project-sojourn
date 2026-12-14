@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { createBoardingWallKit, wallLayout } from './boarding-wall-kit.js';
 import {
   boardingClips as clipNames,
   playBoardingClip,
@@ -66,14 +67,11 @@ export function createBoardingScene(onHex, onIdle) {
     return resource;
   };
   const floorGeometry = track(new THREE.CylinderGeometry(radius * 0.985, radius * 0.985, 0.12, 6));
-  const wallGeometry = track(new THREE.CylinderGeometry(radius * 0.9, radius * 0.96, 0.8, 6));
+  const wallKit = createBoardingWallKit(track);
   const coverGeometry = track(new THREE.BoxGeometry(1.05, 0.65, 0.22));
-  const doorGeometry = track(new THREE.BoxGeometry(1.6, 1.2, 0.25));
   const markerGeometry = track(new THREE.RingGeometry(0.47, 0.58, 24));
   const shadowGeometry = track(new THREE.CircleGeometry(0.42, 24));
-  const wallMaterial = track(new THREE.MeshStandardMaterial({ color: 0x59636a, roughness: 0.9 }));
   const coverMaterial = track(new THREE.MeshStandardMaterial({ color: 0x8c7958, roughness: 0.8 }));
-  const doorMaterial = track(new THREE.MeshStandardMaterial({ color: 0x8d694a, roughness: 0.7 }));
   const shadowMaterial = track(
     new THREE.MeshBasicMaterial({
       color: 0x080a0c,
@@ -103,6 +101,12 @@ export function createBoardingScene(onHex, onIdle) {
   const queue = [];
   let wasBusy = false;
   let tracer = null;
+  let wallAssetsReady = false;
+  wallKit.load().then(() => {
+    if (destroyed) return;
+    wallAssetsReady = true;
+    if (!active && !queue.length && !wasBusy) sync();
+  });
 
   function mesh(geometry, material, parent, position) {
     const object = new THREE.Mesh(geometry, material);
@@ -219,9 +223,11 @@ export function createBoardingScene(onHex, onIdle) {
     doors.clear();
     pickables.length = 0;
     mapId = next.map.id;
+    wallAssetsReady = false;
+    const solid = new Set([...next.map.walls, ...next.map.doors.map(key)]);
     center.copy(point({ q: (next.map.columns - 1) / 2, r: (next.map.rows - 1) / 2 }));
     corners = [0, next.map.columns - 1].flatMap((q) =>
-      [0, next.map.rows - 1].flatMap((r) => [0, 1.9].map((y) => point({ q, r }).setY(y)))
+      [0, next.map.rows - 1].flatMap((r) => [0, 2.65].map((y) => point({ q, r }).setY(y)))
     );
     for (let r = 0; r < next.map.rows; r += 1) {
       for (let q = 0; q < next.map.columns; q += 1) {
@@ -237,16 +243,23 @@ export function createBoardingScene(onHex, onIdle) {
         cells.set(key(hex), floor);
         pickables.push(floor);
         if (next.map.walls.includes(key(hex))) {
-          const wall = mesh(wallGeometry, wallMaterial, mapGroup, position.clone().setY(0.4));
+          const layout = wallLayout(hex, solid, directions);
+          const wall = wallKit.make(layout);
+          wall.position.copy(position);
+          mapGroup.add(wall);
           wall.userData.hex = hex;
           pickables.push(wall);
         }
       }
     }
     for (const door of next.map.doors) {
-      const object = mesh(doorGeometry, doorMaterial, mapGroup, point(door).setY(0.6));
+      const layout = wallLayout(door, solid, directions, true);
+      const object = wallKit.make(layout);
+      object.position.copy(point(door));
       object.userData.hex = { q: door.q, r: door.r };
+      mapGroup.add(object);
       doors.set(door.id, object);
+      wallKit.setDoor(object, Boolean(next.doorStates[door.id]), true);
       pickables.push(object);
     }
     for (const cover of next.map.cover) {
@@ -261,7 +274,7 @@ export function createBoardingScene(onHex, onIdle) {
 
   function sync() {
     if (!snapshot) return;
-    if (mapId !== snapshot.map.id) rebuildMap(snapshot);
+    if (mapId !== snapshot.map.id || wallAssetsReady) rebuildMap(snapshot);
     const ids = new Set(snapshot.units.map((unit) => unit.id));
     for (const [id, actor] of actors) {
       if (!ids.has(id)) {
@@ -283,7 +296,9 @@ export function createBoardingScene(onHex, onIdle) {
       actor.marker.visible = !actor.dead;
       actor.marker.scale.setScalar(snapshot.selectedUnitId === unit.id ? 1.25 : 1);
     }
-    for (const [id, object] of doors) object.visible = !snapshot.doorStates[id];
+    for (const [id, object] of doors) {
+      wallKit.setDoor(object, Boolean(snapshot.doorStates[id]));
+    }
     for (const [id, floor] of cells) {
       const hex = floor.userData.hex;
       const suppressed = snapshot.suppressionZones.some((zone) => distance(zone.center, hex) <= 1);
@@ -371,8 +386,9 @@ export function createBoardingScene(onHex, onIdle) {
   function begin(event) {
     if (event.kind === 'door') {
       const door = doors.get(event.doorId);
-      if (door) door.visible = false;
-      return null;
+      if (!door) return null;
+      wallKit.setDoor(door, true);
+      return { kind: 'door', elapsed: 0, duration: 0.65 };
     }
     const actor = actors.get(event.unitId);
     if (!actor || actor.dead) return null;
@@ -437,7 +453,9 @@ export function createBoardingScene(onHex, onIdle) {
     if (active) {
       active.elapsed += dt;
       const actor = active.actor;
-      if (active.kind === 'move') {
+      if (active.kind === 'door') {
+        if (active.elapsed >= active.duration) active = null;
+      } else if (active.kind === 'move') {
         if (active.phase === 'start') {
           if (active.elapsed >= 0.4) {
             active.phase = 'walk';
@@ -507,6 +525,7 @@ export function createBoardingScene(onHex, onIdle) {
     const dt = Math.min(0.05, previousTime ? (now - previousTime) / 1000 : 0);
     previousTime = now;
     advance(dt);
+    for (const object of doors.values()) wallKit.advanceDoor(object, dt);
     if (!host.isConnected || viewport.clientWidth < 2 || viewport.clientHeight < 2) return;
     const w = viewport.clientWidth;
     const h = viewport.clientHeight;
@@ -645,6 +664,7 @@ export function createBoardingScene(onHex, onIdle) {
       clearTracer();
       for (const actor of actors.values()) removeActor(actor);
       for (const floor of cells.values()) floor.material.dispose();
+      wallKit.destroy();
       for (const resource of resources) resource.dispose();
       disposeAsset(asset);
       disposeAsset(pendingAsset);
