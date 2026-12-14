@@ -11,7 +11,6 @@ import type {
   CreateBoardingEncounterOptions,
   BoardingSuppressionZone,
 } from '../../core/boarding-types';
-import { boardingMapById } from '../../data/boarding/boarding-maps';
 import {
   boardingCanHoldCover,
   boardingCanOpenDoor,
@@ -25,14 +24,16 @@ import { reactToDisengagement, reactToMovement } from './boarding-reactions';
 import { resolveBoardingCone } from './boarding-area-effects';
 import { resolveBoardingAttack } from './boarding-attack-resolution';
 import {
+  boardingEncounterOutcome,
+  createBoardingEncounterState,
+} from './boarding-encounter-state';
+import {
   MAX_AP,
   attackChance,
   clamp,
   createRandom,
-  createUnit,
   boardingAttackDamage,
   boardingMovementPath,
-  defaultMap,
   meleeChance,
   placeTeam,
   reachableHexes,
@@ -56,21 +57,10 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
 
   constructor(private readonly options: CreateBoardingEncounterOptions) {
     this.random = createRandom(options.seed);
-    const selectedMap = options.mapId ? boardingMapById(options.mapId) : null;
-    this.map = options.restore?.map ?? selectedMap ?? defaultMap(options.seed);
-    const templates = [...options.playerUnits, ...options.enemyUnits];
-    this.units = options.restore
-      ? options.restore.units.map((unit) => ({
-          ...unit,
-          portraitAssetUrl:
-            templates.find((template) => template.id === unit.id && template.team === unit.team)
-              ?.portraitAssetUrl ?? null,
-          overwatchTarget: unit.overwatchTarget ? { ...unit.overwatchTarget } : null,
-        }))
-      : templates.map(createUnit);
-    this.doorStates = options.restore
-      ? { ...options.restore.doorStates }
-      : Object.fromEntries(this.map.doors.map((door) => [door.id, false]));
+    const state = createBoardingEncounterState(options);
+    this.map = state.map;
+    this.units = state.units;
+    this.doorStates = state.doorStates;
     if (options.restore) {
       this.round = options.restore.round;
       this.activeTeam = options.restore.activeTeam;
@@ -483,15 +473,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
   }
 
   private updateOutcome(): void {
-    if (this.aliveUnits('player').length === 0) {
-      this.outcome = this.units.some((unit) => unit.team === 'player' && unit.withdrawn)
-        ? 'retreat'
-        : 'enemy_win';
-    } else if (this.aliveUnits('enemy').length === 0) {
-      this.outcome = this.units.some((unit) => unit.team === 'enemy' && unit.withdrawn)
-        ? 'retreat'
-        : 'player_win';
-    }
+    this.outcome = boardingEncounterOutcome(this.units, this.outcome);
   }
 
   private writeLog(text: string): void {
