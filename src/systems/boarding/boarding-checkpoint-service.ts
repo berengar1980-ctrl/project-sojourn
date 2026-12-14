@@ -59,7 +59,7 @@ function compatibleCheckpointUnit(
   if (!validNumber(saved.hp, 0, saved.maxHp) || !validNumber(saved.ap, 0, 3)) return false;
   if (!Number.isInteger(saved.q) || !Number.isInteger(saved.r)) return false;
   if (saved.withdrawn !== undefined && typeof saved.withdrawn !== 'boolean') return false;
-  if (saved.withdrawn && (saved.team !== 'player' || saved.hp <= 0)) return false;
+  if (saved.withdrawn && saved.hp <= 0) return false;
   return true;
 }
 
@@ -71,7 +71,10 @@ function checkpointUnits(current: BoardingEncounterSnapshot, candidate: Boarding
     if (entry.q < 0 || entry.r < 0) continue;
     if (entry.q >= current.map.columns || entry.r >= current.map.rows) return false;
     const cell = entry.q + ',' + entry.r;
-    if (entry.withdrawn && !current.map.extraction) return false;
+    if (entry.withdrawn) {
+      const attacker = current.allowRetreat ? 'player' : 'enemy';
+      if (entry.team !== attacker || !current.map.extraction) return false;
+    }
     if (entry.hp > 0 && !entry.withdrawn && usedPositions.has(cell)) return false;
     if (entry.hp > 0 && !entry.withdrawn) usedPositions.add(cell);
   }

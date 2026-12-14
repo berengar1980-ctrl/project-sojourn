@@ -3445,3 +3445,10 @@ Keine Statusänderung der bestehenden Feature-IDs.
 Keine Statusänderung der bestehenden Feature-IDs. Darstellung und taktische
 Bewegung verwenden dieselben orthogonalen Wandsegmente; Hexschritte und
 Sichtlinien berücksichtigen die tatsächlichen Wand- und Türflächen.
+
+### 14.12.2026 · Einflügelige Türen und Angreiferrolle
+
+Alle 13 Decks verwenden ein einziges Doppelschott am Angriffseinstieg,
+einflügelige Innentüren und individuelle Evakuierung nur für Angreifer.
+Die lokale Duell-Lobby erlaubt Kartenauswahl und Rollenwechsel. Keine
+Statusänderung der Feature-IDs oder zweite taktische Engine.

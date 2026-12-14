@@ -135,7 +135,7 @@ export function createCrewBoardingEncounter(options: {
     overwatch: (unitId, target) => base.overwatch(unitId, target),
     holdCover: (unitId) => base.holdCover(unitId),
     endTurn: () => base.endTurn(),
-    retreat: () => base.retreat(),
+    retreat: (unitId) => base.retreat(unitId),
     restoreCheckpoint(snapshot) {
       if (settled || !compatibleBoardingCheckpoint(base.getSnapshot(), snapshot)) return false;
       base = build(snapshot);

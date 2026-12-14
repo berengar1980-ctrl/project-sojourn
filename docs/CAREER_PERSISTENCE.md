@@ -3161,3 +3161,12 @@ Neue Begegnungen verwenden gemeinsame rechtwinklige Wandsegmente und eine
 rechteckige Deckfläche. Die Geometrie ist statischer Teil der Map im bereits
 vorhandenen taktischen Snapshot. Ältere Karten ohne Segmente nutzen weiterhin
 ihre Hexfeld-Wände. Keine Änderung der Crew-, Sektor- oder Karriere-Autorität.
+
+### Angreifergebundene Extraktion
+
+Alle neuen Decks besitzen einen Extraktionsanker auf beiden möglichen
+Angreiferseiten. Pro Begegnung wird nur das Schott des tatsächlichen Angreifers
+angezeigt. Das bestehende `allowRetreat` unterscheidet Spielerangriff und
+Verteidigung; `withdrawn` bleibt pro Figur gespeichert, auch für Gegner.
+Der Ausgang `retreat` löst weiterhin den Enterkampf und setzt den Raumkampf fort.
+Keine neue Save-Version. Die 1-vs-1-Auswahl ist flüchtige Lobby-Konfiguration.

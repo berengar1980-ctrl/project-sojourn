@@ -286,7 +286,7 @@ export function createBoardingScene(onHex, onIdle) {
       const terminal = wall.pipes && count > 1 && (i === 0 || i === count - 1);
       const object = wallKit.make({
         kind: terminal ? 'terminal' : 'straight',
-        pipes: wall.pipes,
+        pipes: wall.pipes && count > 1,
         inlet: i === 0 ? 'right' : 'left',
         turn: 0,
       });
@@ -306,10 +306,14 @@ export function createBoardingScene(onHex, onIdle) {
       if (wall.doorId) {
         const door = next.map.doors.find((entry) => entry.id === wall.doorId);
         if (!door) continue;
-        const object = wallKit.make({ kind: 'door', pipes: wall.pipes, turn: 0 });
         const dx = wall.x2 - wall.x1;
         const dz = wall.z2 - wall.z1;
-        object.scale.x = Math.hypot(dx, dz) / 1.24;
+        const object = wallKit.make({
+          kind: 'door',
+          pipes: false,
+          turn: 0,
+          width: Math.hypot(dx, dz),
+        });
         object.rotation.y = Math.atan2(-dz, dx);
         object.position.set((wall.x1 + wall.x2) / 2, 0, (wall.z1 + wall.z2) / 2);
         object.userData.hex = { q: door.q, r: door.r };
@@ -483,8 +487,12 @@ export function createBoardingScene(onHex, onIdle) {
       const selected = snapshot.units.some(
         (unit) => unit.id === snapshot.selectedUnitId && key(unit) === id && unit.hp > 0
       );
-      const extraction = snapshot.allowRetreat && boardingInExtractionZone(snapshot.map, hex);
-      let tint = extraction ? 0x426b4c : 0x36434b;
+      const extraction = boardingInExtractionZone(
+        snapshot.map,
+        hex,
+        snapshot.allowRetreat ? 'player' : 'enemy'
+      );
+      let tint = extraction ? (snapshot.allowRetreat ? 0x426b4c : 0x76513e) : 0x36434b;
       if (boardingHexBlocked(snapshot.map, snapshot.doorStates, hex.q, hex.r)) tint = 0x24292c;
       if (reachable[id] > 0) tint = 0x3c6662;
       if (suppressed) tint = 0x795b35;

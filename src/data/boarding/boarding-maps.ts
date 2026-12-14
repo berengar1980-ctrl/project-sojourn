@@ -486,7 +486,7 @@ function compileDeck(spec: DeckSpec): BoardingMapDefinition {
     floorStyle: spec.floorStyle,
     deckBounds,
     deckWalls,
-    ...(!spec.id.startsWith('wreck-') ? { extraction: spec.entry } : {}),
+    extraction: spec.entry,
     enemyEntry: spec.enemyEntry,
   };
 }

@@ -1,4 +1,9 @@
-import type { BoardingHex, BoardingMapDefinition, BoardingUnit } from '../../core/boarding-types';
+import type {
+  BoardingHex,
+  BoardingMapDefinition,
+  BoardingTeam,
+  BoardingUnit,
+} from '../../core/boarding-types';
 import {
   BOARDING_MODEL_CLEARANCE,
   boardingDeckPoint,
@@ -242,8 +247,12 @@ export function boardingCanHoldCover(map: BoardingMapDefinition, hex: BoardingHe
   return map.cover.some((cover) => cover.q === hex.q && cover.r === hex.r);
 }
 
-export function boardingInExtractionZone(map: BoardingMapDefinition, hex: BoardingHex): boolean {
-  const start = map.extraction;
+export function boardingInExtractionZone(
+  map: BoardingMapDefinition,
+  hex: BoardingHex,
+  team: BoardingTeam = 'player'
+): boolean {
+  const start = team === 'player' ? map.extraction : map.enemyEntry;
   if (!start || boardingHexDistance(start, hex) > 2) return false;
   const walkable = (cell: BoardingHex) => !boardingHexBlocked(map, {}, cell.q, cell.r);
   if (!walkable(hex) || !walkable(start)) return false;

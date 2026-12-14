@@ -325,28 +325,34 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     return this.getSnapshot();
   }
 
-  retreat(): BoardingEncounterSnapshot {
-    if (
-      this.outcome === 'active' &&
-      this.activeTeam === 'player' &&
-      (this.options.allowRetreat ?? this.options.restore?.allowRetreat) !== false
-    ) {
-      if (!this.map.extraction) {
+  retreat(unitId?: string): BoardingEncounterSnapshot {
+    const attacker = (this.options.allowRetreat ?? this.options.restore?.allowRetreat) !== false
+      ? 'player'
+      : 'enemy';
+    if (this.outcome !== 'active' || this.activeTeam !== attacker) return this.getSnapshot();
+    // Enemy evacuation is an explicit AI action, never a player button action.
+    if (attacker === 'enemy' && !unitId) return this.getSnapshot();
+    if (!this.map.extraction) {
+      if (attacker === 'player') {
         this.outcome = 'retreat';
         this.writeLog('Entertrupp zieht sich zurück.');
-        return this.getSnapshot();
       }
-      const unit = this.selectedUnitId ? this.unitForAction(this.selectedUnitId) : null;
-      if (!unit || !boardingInExtractionZone(this.map, unit)) return this.getSnapshot();
-      unit.withdrawn = true;
-      unit.ap = 0;
-      unit.overwatch = false;
-      unit.overwatchTarget = null;
-      this.suppressionZones = this.suppressionZones.filter((zone) => zone.ownerId !== unit.id);
-      this.writeLog(unit.name + ' wurde evakuiert.');
-      this.selectedUnitId = this.aliveUnits('player')[0]?.id ?? null;
-      this.updateOutcome();
+      return this.getSnapshot();
     }
+    const id = unitId ?? this.selectedUnitId;
+    const unit = id ? this.unitForAction(id) : null;
+    if (!unit || !boardingInExtractionZone(this.map, unit, attacker)) {
+      return this.getSnapshot();
+    }
+    unit.withdrawn = true;
+    unit.ap = 0;
+    unit.overwatch = false;
+    unit.overwatchTarget = null;
+    unit.holdingCover = false;
+    this.suppressionZones = this.suppressionZones.filter((zone) => zone.ownerId !== unit.id);
+    this.writeLog(unit.name + ' wurde evakuiert.');
+    this.selectedUnitId = this.aliveUnits(attacker)[0]?.id ?? null;
+    this.updateOutcome();
     return this.getSnapshot();
   }
 
@@ -499,7 +505,11 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
       this.outcome = this.units.some((unit) => unit.team === 'player' && unit.withdrawn)
         ? 'retreat'
         : 'enemy_win';
-    } else if (this.aliveUnits('enemy').length === 0) this.outcome = 'player_win';
+    } else if (this.aliveUnits('enemy').length === 0) {
+      this.outcome = this.units.some((unit) => unit.team === 'enemy' && unit.withdrawn)
+        ? 'retreat'
+        : 'player_win';
+    }
   }
 
   private writeLog(text: string): void {

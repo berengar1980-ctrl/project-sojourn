@@ -190,7 +190,7 @@ export interface BoardingTacticalService {
   overwatch(unitId: string, target: BoardingHex): boolean;
   holdCover(unitId: string): boolean;
   endTurn(): BoardingEncounterSnapshot;
-  retreat(): BoardingEncounterSnapshot;
+  retreat(unitId?: string): BoardingEncounterSnapshot;
 }
 
 export interface CreateBoardingEncounterOptions {

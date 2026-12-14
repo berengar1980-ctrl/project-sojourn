@@ -155,7 +155,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     let snapshot = this.tactical.getSnapshot();
     if (snapshot.outcome !== 'active' || snapshot.activeTeam !== 'enemy') return;
     const enemyIds = snapshot.units
-      .filter((unit) => unit.team === 'enemy' && unit.hp > 0)
+      .filter((unit) => unit.team === 'enemy' && unit.hp > 0 && !unit.withdrawn)
       .map((unit) => unit.id);
 
     for (const enemyId of enemyIds) {
@@ -167,11 +167,17 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
   }
 
   private runEnemyUnit(enemyId: string, snapshot: BoardingEncounterSnapshot): void {
-    const enemy = snapshot.units.find((unit) => unit.id === enemyId && unit.hp > 0);
+    const enemy = snapshot.units.find(
+      (unit) => unit.id === enemyId && unit.hp > 0 && !unit.withdrawn
+    );
     const players = snapshot.units.filter(
       (unit) => unit.team === 'player' && unit.hp > 0 && !unit.withdrawn
     );
     if (!enemy) return;
+    if (this.enemyWantsRetreat(snapshot)) {
+      this.evacuateEnemy(enemy, snapshot);
+      return;
+    }
     const target = nearestPlayer(enemy, players);
     if (!target) return;
 
@@ -192,6 +198,35 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     }
   }
 
+  private enemyWantsRetreat(snapshot: BoardingEncounterSnapshot): boolean {
+    if (snapshot.allowRetreat || !snapshot.map.extraction || !snapshot.map.enemyEntry) return false;
+    const crew = snapshot.units.filter((unit) => unit.team === 'enemy');
+    const active = crew.filter((unit) => unit.hp > 0 && !unit.withdrawn);
+    const hp = active.reduce((sum, unit) => sum + unit.hp, 0);
+    const maximum = crew.reduce((sum, unit) => sum + unit.maxHp, 0);
+    const opponents = snapshot.units.filter((unit) => unit.team === 'player' && unit.hp > 0);
+    return (
+      crew.some((unit) => unit.withdrawn) ||
+      hp <= maximum * 0.45 ||
+      (active.length === 1 && opponents.length >= 3)
+    );
+  }
+
+  private evacuateEnemy(enemy: BoardingUnit, snapshot: BoardingEncounterSnapshot): void {
+    const entry = snapshot.map.enemyEntry;
+    if (!entry) return;
+    if (boardingInExtractionZone(snapshot.map, enemy, 'enemy')) {
+      this.tactical.retreat(enemy.id);
+      return;
+    }
+    const door = snapshot.map.doors.find((candidate) =>
+      boardingCanOpenDoor(snapshot.map, snapshot.doorStates, enemy, candidate)
+    );
+    if (door) this.tactical.openDoor(enemy.id, door.id);
+    this.moveEnemyToward(enemy, entry);
+    this.tactical.retreat(enemy.id);
+  }
+
   private enemyFire(enemy: BoardingUnit, target: BoardingUnit): boolean {
     if (enemy.weapon.canSuppress && target.holdingCover) {
       if (this.tactical.suppress(enemy.id, target.id)) return true;
@@ -199,7 +234,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     return this.tactical.shoot(enemy.id, target.id) !== null;
   }
 
-  private moveEnemyToward(enemy: BoardingUnit, target: BoardingUnit): void {
+  private moveEnemyToward(enemy: BoardingUnit, target: BoardingHex): void {
     const reachable = this.tactical.reachable(enemy.id);
     const map = this.tactical.getSnapshot().map;
     const distances = map.deckWalls ? boardingNavigationDistances(map, target) : null;

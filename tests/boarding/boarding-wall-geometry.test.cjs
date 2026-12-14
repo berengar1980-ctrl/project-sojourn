@@ -43,7 +43,7 @@ async function run() {
   for (const kind of kinds) {
     const piped = kit.make({ kind, turn: 0 });
     const clean = kit.make({ kind, turn: 0, pipes: false });
-    assert.equal(pipeMeshes(piped).length, 2);
+    assert.equal(pipeMeshes(piped).length, kind === 'door' ? 0 : 2);
     assert.equal(pipeMeshes(clean).length, 0);
     const cleanBounds = new THREE.Box3().setFromObject(clean);
     assert(Math.abs(cleanBounds.max.y - WALL_HEIGHT) < 0.001);
@@ -60,28 +60,25 @@ async function run() {
     }
   }
 
-  const cleanDoor = kit.make({ kind: 'door', turn: 0, pipes: false });
-  kit.setDoor(cleanDoor, true, true);
-  assert.equal(cleanDoor.userData.door.progress, 1);
-  assert(cleanDoor.userData.door.leaves.every((leaf) => leaf.position.x !== 0));
-
-  const door = kit.make({ kind: 'door', turn: 0 });
-  const state = door.userData.door;
-  assert.equal(state.leaves.length, 4);
-  kit.setDoor(door, true);
-  kit.advanceDoor(door, 0.325);
-  assert(Math.abs(state.progress - 0.5) < 0.001);
-  kit.advanceDoor(door, 0.325);
-  assert.equal(state.progress, 1);
-  for (const leaf of state.leaves) {
-    const box = new THREE.Box3().setFromObject(leaf);
-    assert(box.min.x >= 0.62 - 0.001 || box.max.x <= -0.62 + 0.001);
-    assert(box.min.x >= -1.001 && box.max.x <= 1.001);
+  for (const width of [1.24, 3.2]) {
+    const door = kit.make({ kind: 'door', turn: 0, width });
+    const state = door.userData.door;
+    assert.equal(state.leaves.length, 1);
+    const leaf = state.leaves[0];
+    const closed = new THREE.Box3().setFromObject(leaf);
+    assert(Math.abs(closed.max.x - closed.min.x - width) < 0.001);
+    kit.setDoor(door, true);
+    kit.advanceDoor(door, 0.325);
+    assert(Math.abs(state.progress - 0.5) < 0.001);
+    kit.advanceDoor(door, 0.325);
+    assert.equal(state.progress, 1);
+    assert(!leaf.visible);
+    kit.setDoor(door, false);
+    kit.advanceDoor(door, 0.65);
+    assert.equal(state.progress, 0);
+    assert(leaf.visible);
+    assert.equal(leaf.scale.y, 1);
   }
-  kit.setDoor(door, false);
-  kit.advanceDoor(door, 0.65);
-  assert.equal(state.progress, 0);
-  assert(state.leaves.every((leaf) => leaf.position.x === 0));
 
   const airlock = kit.make({ kind: 'airlock', turn: 0 });
   assert.equal(airlock.userData.door.leaves.length, 2);
@@ -108,7 +105,7 @@ async function run() {
   kit.destroy();
   for (const resource of resources) resource.dispose();
   delete globalThis.document;
-  console.log('PASS wall dimensions, telescopic doors and infantry clearance');
+  console.log('PASS wall dimensions, single shutters, double airlock and infantry clearance');
 }
 
 run().catch((error) => {

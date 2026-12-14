@@ -6,7 +6,6 @@ const step = Math.PI / 3;
 export const WALL_HEIGHT = 2.85;
 const height = WALL_HEIGHT;
 const opening = 1.24;
-const leafWidth = opening / 4;
 const doorHeight = 2.2;
 const half = 1;
 const duration = 0.65;
@@ -158,51 +157,29 @@ export function createBoardingWallKit(track) {
     box(root, frame, 0, height / 2, 0, 0.31, height, 0.31);
     return root;
   }
-  function door(piped) {
+  // A single armored shutter rolls into its header; no stretched jambs or pipes.
+  function door(width = opening) {
     const root = new THREE.Group();
-    const halfOpening = opening / 2;
-    panel(root, -half, -halfOpening);
-    panel(root, halfOpening, half);
-    const headerHeight = height - doorHeight;
-    box(root, frame, 0, doorHeight + headerHeight / 2, 0, opening, headerHeight, 0.42);
-    box(root, edge, 0, 0.015, 0, opening, 0.03, 0.42);
-    if (piped) {
-      const pipes = [
-        { mat: red, y: 1.33, top: 2.67, x: 0.89 },
-        { mat: yellow, y: 1.1, top: 2.43, x: 0.72 },
-      ];
-      for (const z of [-0.239, 0.239]) {
-        for (const { mat, y, top, x } of pipes) {
-          pipe(root, mat, [
-            [-1, y, z],
-            [-x, y, z],
-            [-x, y + 0.12, z],
-            [-x, top - 0.12, z],
-            [-x + 0.12, top, z],
-            [x - 0.12, top, z],
-            [x, top - 0.12, z],
-            [x, y + 0.12, z],
-            [x, y, z],
-            [1, y, z],
-          ]);
-        }
+    const halfOpening = width / 2;
+    const jamb = width === opening ? half : halfOpening + 0.13;
+    panel(root, -jamb, -halfOpening);
+    panel(root, halfOpening, jamb);
+    box(root, frame, 0, (height + doorHeight) / 2, 0, width, height - doorHeight, 0.42);
+    box(root, edge, 0, 0.015, 0, width, 0.03, 0.42);
+    const leaf = new THREE.Group();
+    leaf.name = 'Door_Shutter';
+    leaf.userData.shutter = true;
+    root.add(leaf);
+    box(leaf, steel, 0, 1.115, 0, width, 2.17, 0.19);
+    for (const z of [-0.105, 0.105]) {
+      box(leaf, dark, 0, 1.115, z, width - 0.16, 1.83, 0.035);
+      for (const y of [0.35, 0.85, 1.35, 1.85]) {
+        box(leaf, frame, 0, y, z, width - 0.14, 0.055, 0.045);
       }
     }
-    // Two telescoping sections per side retract fully into the 0.38-unit jamb.
-    for (const side of [-1, 1]) {
-      for (const section of [0, 1]) {
-        const leaf = new THREE.Group();
-        leaf.name = 'Door_' + (side < 0 ? 'Left' : 'Right') + '_' + section;
-        leaf.userData.travel = side * leafWidth * (2 - section);
-        root.add(leaf);
-        const x = side * leafWidth * (section + 0.5);
-        const z = section === 0 ? -0.055 : 0.055;
-        box(leaf, steel, x, 1.115, z, leafWidth, 2.17, 0.105);
-        box(leaf, frame, x, 1.115, z - 0.055, leafWidth * 0.74, 1.88, 0.025);
-        box(leaf, dark, x, 1.115, z + 0.055, leafWidth * 0.74, 1.88, 0.025);
-      }
+    for (const z of [-0.23, 0.23]) {
+      box(root, green, 0, 2.49, z, 0.16, 0.065, 0.025);
     }
-    box(root, green, 0, 2.29, 0.23, 0.16, 0.055, 0.025);
     return root;
   }
 
@@ -234,7 +211,12 @@ export function createBoardingWallKit(track) {
     panel(root, width, 1.65);
     box(root, frame, 0, 2.525, 0, width * 2, 0.65, 0.55);
     box(root, edge, 0, 0.015, 0, width * 2, 0.03, 0.55);
-    box(root, green, 0, 2.5, 0.3, 0.45, 0.09, 0.03);
+    for (const z of [-0.3, 0.3]) {
+      box(root, green, 0, 2.5, z, 0.65, 0.12, 0.03);
+      for (const side of [-1, 1]) {
+        box(root, yellow, side * 0.91, 1.35, z, 0.12, 2.35, 0.04);
+      }
+    }
     for (const side of [-1, 1]) {
       const leaf = new THREE.Group();
       leaf.name = side < 0 ? 'Door_Left' : 'Door_Right';
@@ -281,10 +263,11 @@ export function createBoardingWallKit(track) {
     const kind = layout.kind;
     const links = kind === 'junction' ? layout.links.join(',') : '';
     const inlet = layout.inlet ?? 'right';
-    const id = [kind, links, piped, kind === 'terminal' ? inlet : ''].join(':');
+    const width = layout.width ?? opening;
+    const id = [kind, links, piped, kind === 'terminal' ? inlet : '', width].join(':');
     if (!templates.has(id)) {
       let object;
-      if (kind === 'door') object = door(piped);
+      if (kind === 'door') object = door(width);
       else if (kind === 'airlock') object = airlock();
       else if (kind === 'pillar') object = pillar();
       else if (kind === 'straight') object = straight(piped);
@@ -296,6 +279,17 @@ export function createBoardingWallKit(track) {
       templates.set(id, batch(object));
     }
     return templates.get(id);
+  }
+
+  function positionLeaf(leaf, progress) {
+    if (leaf.userData.shutter) {
+      // The visible part of the shutter retracts into the overhead housing.
+      leaf.scale.y = Math.max(0.001, 1 - progress);
+      leaf.position.y = 2.2 * progress;
+      leaf.visible = progress < 1;
+    } else {
+      leaf.position.x = leaf.userData.travel * progress;
+    }
   }
 
   return {
@@ -322,7 +316,7 @@ export function createBoardingWallKit(track) {
       if (immediate) {
         state.progress = state.target;
         for (const leaf of state.leaves) {
-          leaf.position.x = leaf.userData.travel * state.progress;
+          positionLeaf(leaf, state.progress);
         }
       }
     },
@@ -335,7 +329,7 @@ export function createBoardingWallKit(track) {
         1
       );
       const smooth = state.progress * state.progress * (3 - 2 * state.progress);
-      for (const leaf of state.leaves) leaf.position.x = leaf.userData.travel * smooth;
+      for (const leaf of state.leaves) positionLeaf(leaf, smooth);
     },
     destroy() {
       templates.clear();
