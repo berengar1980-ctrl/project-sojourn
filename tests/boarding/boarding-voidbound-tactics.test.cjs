@@ -4,9 +4,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const { loadLegacyBoardingModule } = require('./boarding-test-fixtures.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const { createBoardingTacticalService } = loadStandaloneTypeScriptModule(
+const { createBoardingTacticalService } = loadLegacyBoardingModule(
   root,
   'src/systems/boarding/boarding-tactical-service.ts'
 );

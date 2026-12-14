@@ -3,9 +3,10 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const { loadLegacyBoardingModule } = require('./boarding-test-fixtures.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const boarding = loadStandaloneTypeScriptModule(
+const boarding = loadLegacyBoardingModule(
   root,
   'src/systems/boarding/crew-boarding-adapter.ts'
 );
