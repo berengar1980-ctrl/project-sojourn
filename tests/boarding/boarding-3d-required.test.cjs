@@ -71,7 +71,9 @@ for (const variant of ['steel', 'grate', 'maintenance', 'hazard']) {
   assert.equal(texture.toString('ascii', 8, 12), 'WEBP');
   assert.equal(texture.readUInt32LE(4) + 8, texture.length);
 }
-assert(scene.includes('[floorSideMaterial, cap, floorSideMaterial]'));
+assert(scene.includes('[side, cap, side]'));
+assert(scene.includes('side.clippingPlanes = clip'));
+assert(scene.includes('clippingPlanes: clip'));
 assert(scene.includes('setFloorTint('));
 
 console.log('PASS 3D boarding is required and renderer dependency is declared');

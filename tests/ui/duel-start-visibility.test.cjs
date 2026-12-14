@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '../..');
 const lobby = fs.readFileSync(path.join(root, 'src/ui/start/duel-lobby.ts'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'src/ui/start/start-menu.css'), 'utf8');
 assert(
-  lobby.includes('mapLabel, actions, cards'),
+  /shell\.append\([\s\S]*?mapLabel,[\s\S]*?actions,\s*cards\s*\)/.test(lobby),
   'combat controls appear before growing loadout cards'
 );
 assert(css.includes('height: 100vh;'), 'duel lobby has a definite scrollable height');
