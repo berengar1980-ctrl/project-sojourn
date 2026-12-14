@@ -82,7 +82,8 @@ export function createBoardingWallKit(track) {
     for (const y of [0.105, height - 0.105]) box(parent, frame, x, y, 0, w, 0.21, 0.46);
     for (const z of [-0.173, 0.173]) {
       for (const y of [0.55, 2.12]) box(parent, dark, x, y, z, w * 0.81, 0.61, 0.045);
-      for (const x0 of [start + w * 0.13, end - w * 0.13]) {
+      const inset = Math.max(0.055, w * 0.13);
+      for (const x0 of [start + inset, end - inset]) {
         box(parent, frame, x0, height / 2, z, 0.085, height - 0.42, 0.075);
         for (const y of [0.3, 0.95, 1.55, 2.35]) {
           box(parent, edge, x0, y, z * 1.23, 0.045, 0.045, 0.025);
@@ -94,7 +95,10 @@ export function createBoardingWallKit(track) {
     const root = new THREE.Group();
     panel(root, -half, half);
     for (const z of [-0.239, 0.239]) {
-      for (const [mat, y] of [[red, 1.33], [yellow, 1.1]]) {
+      for (const [mat, y] of [
+        [red, 1.33],
+        [yellow, 1.1],
+      ]) {
         pipe(root, mat, [[-half, y, z], [half, y, z]]);
         for (const x of [-0.68, 0.68]) collar(root, x, y, z);
       }
@@ -107,7 +111,10 @@ export function createBoardingWallKit(track) {
     root.add(group);
     panel(group, 0, half);
     for (const z of [-0.239, 0.239]) {
-      for (const [mat, y, x] of [[red, 1.33, 0.3], [yellow, 1.1, 0.54]]) {
+      for (const [mat, y, x] of [
+        [red, 1.33, 0.3],
+        [yellow, 1.1, 0.54],
+      ]) {
         pipe(group, mat, [
           [half, y, z],
           [x + 0.15, y, z],
@@ -131,16 +138,8 @@ export function createBoardingWallKit(track) {
     const halfOpening = opening / 2;
     panel(root, -half, -halfOpening);
     panel(root, halfOpening, half);
-    box(
-      root,
-      frame,
-      0,
-      (doorHeight + height) / 2,
-      0,
-      opening,
-      height - doorHeight,
-      0.42
-    );
+    const headerHeight = height - doorHeight;
+    box(root, frame, 0, doorHeight + headerHeight / 2, 0, opening, headerHeight, 0.42);
     box(root, edge, 0, 0.015, 0, opening, 0.03, 0.42);
     for (const z of [-0.239, 0.239]) {
       for (const [mat, y, top, x] of [
