@@ -3170,3 +3170,11 @@ angezeigt. Das bestehende `allowRetreat` unterscheidet Spielerangriff und
 Verteidigung; `withdrawn` bleibt pro Figur gespeichert, auch für Gegner.
 Der Ausgang `retreat` löst weiterhin den Enterkampf und setzt den Raumkampf fort.
 Keine neue Save-Version. Die 1-vs-1-Auswahl ist flüchtige Lobby-Konfiguration.
+
+### Ausgelagerte Enterkampfmodule
+
+Die Angriffsauflösung und der Aufbau des Begegnungszustands sind abgeleitete
+Hilfsfunktionen ohne eigene Speicherautorität. Beide sind im Owner-Register
+als `derived` klassifiziert. Der bestehende taktische Snapshot bleibt für
+Einheitenzustand, Zufallsfolge, Türen und Kampfausgang maßgeblich; keine neue
+Save-Version oder Migration erforderlich.

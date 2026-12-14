@@ -572,6 +572,14 @@
     "src/systems/ships/ship-developer-test-loadout.ts": {
       "mode": "derived",
       "reason": "Stateless developer-only preset that updates the existing authoritative ShipLoadoutService; loadouts are already persisted by the Career ships checkpoint."
+    },
+    "src/systems/boarding/boarding-attack-resolution.ts": {
+      "mode": "derived",
+      "reason": "Resolves attacks against the existing authoritative boarding units and random stream supplied by the tactical runtime; owns no independent checkpoint state."
+    },
+    "src/systems/boarding/boarding-encounter-state.ts": {
+      "mode": "derived",
+      "reason": "Builds encounter state from existing templates and boarding snapshots and calculates outcomes from live units; owns no independent checkpoint state."
     }
   }
 }
