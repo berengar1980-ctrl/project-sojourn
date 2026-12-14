@@ -1,219 +1,504 @@
-import type { BoardingMapDefinition } from '../../core/boarding-types';
+import type {
+  BoardingDeckWall,
+  BoardingHex,
+  BoardingMapDefinition,
+} from '../../core/boarding-types';
+import {
+  BOARDING_MODEL_CLEARANCE,
+  BOARDING_WALL_HALF_WIDTH,
+  boardingDeckPoint,
+  boardingDeckWallHit,
+  insideBoardingDeck,
+} from '../../core/boarding-deck-geometry';
 
-type FloorStyle = NonNullable<BoardingMapDefinition['floorStyle']>;
+type Wall = readonly [number, number, number, number, boolean, string?];
 
-const directions = [
-  [1, 0],
-  [1, -1],
-  [0, -1],
-  [-1, 0],
-  [-1, 1],
-  [0, 1],
-] as const;
+interface DeckSpec {
+  readonly id: string;
+  readonly name: string;
+  readonly floorStyle: NonNullable<BoardingMapDefinition['floorStyle']>;
+  readonly bounds: readonly [number, number, number, number];
+  readonly walls: readonly Wall[];
+  readonly pillars: readonly string[];
+  readonly entry: BoardingHex;
+  readonly enemyEntry: BoardingHex;
+}
 
-/**
- * # = plain wall, P = piped wall, D/d = plain/piped door,
- * L = right-angle wall return, O = full-height pillar, . = floor.
- */
-function deck(
-  id: string,
-  name: string,
-  floorStyle: FloorStyle,
-  plan: readonly string[]
-): BoardingMapDefinition {
-  const columns = plan[0]?.length ?? 0;
-  if (!columns || plan.some((line) => line.length !== columns)) {
-    throw new Error('Ungültiger Deckplan: ' + id);
-  }
+// Exact world-space orthogonal geometry. Every door tuple describes its actual clear opening.
+const specs: readonly DeckSpec[] = [
+  {
+    id: 'long-corridor',
+    name: 'Langer Gang',
+    floorStyle: 'steel',
+    bounds: [7, 0, 27, 12],
+    walls: [
+      [7, 0, 27, 0, true],
+      [7, 12, 27, 12, false],
+      [7, 0, 7, 12, false],
+      [27, 0, 27, 12, false],
+      [7, 4, 9.4, 4, true],
+      [12.6, 4, 21.4, 4, true],
+      [24.6, 4, 27, 4, true],
+      [7, 8, 12.4, 8, false],
+      [15.6, 8, 20.4, 8, false],
+      [23.6, 8, 27, 8, false],
+      [17, 0, 17, 0.4, false],
+      [17, 3.6, 17, 4, false],
+      [17, 8, 17, 8.4, false],
+      [17, 11.6, 17, 12, false],
+      [9.4, 4, 12.6, 4, true, 'door-4-2'],
+      [21.4, 4, 24.6, 4, true, 'door-10-2'],
+      [12.4, 8, 15.6, 8, false, 'door-5-4'],
+      [20.4, 8, 23.6, 8, false, 'door-9-4'],
+      [17, 0.4, 17, 3.6, false, 'door-8-1'],
+      [17, 8.4, 17, 11.6, false, 'door-5-6'],
+    ],
+    pillars: [],
+    entry: { q: 2, r: 4 },
+    enemyEntry: { q: 11, r: 4 },
+  },
+  {
+    id: 'bulkhead-door',
+    name: 'Schott mit Tür',
+    floorStyle: 'steel',
+    bounds: [7, 0, 25, 12],
+    walls: [
+      [7, 0, 25, 0, true],
+      [7, 12, 25, 12, false],
+      [7, 0, 7, 12, false],
+      [25, 0, 25, 12, false],
+      [16, 0, 16, 4.4, true],
+      [16, 7.6, 16, 12, true],
+      [16, 4, 19.4, 4, false],
+      [22.6, 4, 25, 4, false],
+      [7, 8, 9.4, 8, false],
+      [12.6, 8, 16, 8, false],
+      [16, 4.4, 16, 7.6, true, 'door-6-4'],
+      [19.4, 4, 22.6, 4, false, 'door-9-2'],
+      [9.4, 8, 12.6, 8, false, 'door-3-5'],
+    ],
+    pillars: ['5,2', '8,4'],
+    entry: { q: 2, r: 4 },
+    enemyEntry: { q: 10, r: 4 },
+  },
+  {
+    id: 'security-corridor',
+    name: 'Sicherheitskorridor',
+    floorStyle: 'steel',
+    bounds: [9, 0, 31, 14],
+    walls: [
+      [9, 0, 31, 0, true],
+      [9, 14, 31, 14, false],
+      [9, 0, 9, 14, false],
+      [31, 0, 31, 14, false],
+      [9, 4, 11.4, 4, false],
+      [14.6, 4, 25.4, 4, false],
+      [28.6, 4, 31, 4, false],
+      [9, 10, 11.4, 10, false],
+      [14.6, 10, 25.4, 10, false],
+      [28.6, 10, 31, 10, false],
+      [18, 4, 18, 5.4, true],
+      [18, 8.6, 18, 10, true],
+      [22, 4, 22, 5.4, true],
+      [22, 8.6, 22, 10, true],
+      [20, 0, 20, 0.4, false],
+      [20, 3.6, 20, 4, false],
+      [20, 10, 20, 10.4, false],
+      [20, 13.6, 20, 14, false],
+      [11.4, 4, 14.6, 4, false, 'door-5-2'],
+      [25.4, 4, 28.6, 4, false, 'door-12-2'],
+      [11.4, 10, 14.6, 10, false, 'door-3-6'],
+      [25.4, 10, 28.6, 10, false, 'door-10-6'],
+      [18, 5.4, 18, 8.6, true, 'door-7-4'],
+      [22, 5.4, 22, 8.6, true, 'door-9-4'],
+      [20, 0.4, 20, 3.6, false, 'door-9-1'],
+      [20, 10.4, 20, 13.6, false, 'door-6-7'],
+    ],
+    pillars: ['5,4', '11,4'],
+    entry: { q: 3, r: 4 },
+    enemyEntry: { q: 13, r: 4 },
+  },
+  {
+    id: 'cross-wall',
+    name: 'Querwand',
+    floorStyle: 'steel',
+    bounds: [9, 0, 31, 14],
+    walls: [
+      [9, 0, 31, 0, true],
+      [9, 14, 31, 14, false],
+      [9, 0, 9, 14, false],
+      [31, 0, 31, 14, false],
+      [13, 5, 18.4, 5, true],
+      [21.6, 5, 27, 5, true],
+      [13, 9, 18.4, 9, false],
+      [21.6, 9, 27, 9, false],
+      [13, 5, 13, 5.4, false],
+      [13, 8.6, 13, 9, false],
+      [27, 5, 27, 5.4, false],
+      [27, 8.6, 27, 9, false],
+      [18.4, 5, 21.6, 5, true, 'door-8-3'],
+      [18.4, 9, 21.6, 9, false, 'door-7-5'],
+      [13, 5.4, 13, 8.6, false, 'door-4-4'],
+      [27, 5.4, 27, 8.6, false, 'door-11-4'],
+    ],
+    pillars: [],
+    entry: { q: 3, r: 4 },
+    enemyEntry: { q: 13, r: 4 },
+  },
+  {
+    id: 'central-breach',
+    name: 'Zentraler Durchbruch',
+    floorStyle: 'maintenance',
+    bounds: [9, 0, 31, 14],
+    walls: [
+      [9, 0, 31, 0, true],
+      [9, 14, 31, 14, false],
+      [9, 0, 9, 14, false],
+      [31, 0, 31, 14, false],
+      [16, 0, 16, 0.9, true],
+      [16, 4.1, 16, 5, true],
+      [16, 9, 16, 9.9, true],
+      [16, 13.1, 16, 14, true],
+      [24, 0, 24, 0.9, false],
+      [24, 4.1, 24, 5, false],
+      [24, 9, 24, 9.9, false],
+      [24, 13.1, 24, 14, false],
+      [16, 5, 18.4, 5, false],
+      [21.6, 5, 24, 5, false],
+      [16, 9, 18.4, 9, false],
+      [21.6, 9, 24, 9, false],
+      [16, 0.9, 16, 4.1, true, 'door-7-2'],
+      [16, 9.9, 16, 13.1, true, 'door-5-6'],
+      [24, 0.9, 24, 4.1, false, 'door-11-2'],
+      [24, 9.9, 24, 13.1, false, 'door-9-6'],
+      [18.4, 5, 21.6, 5, false, 'door-8-3'],
+      [18.4, 9, 21.6, 9, false, 'door-7-5'],
+    ],
+    pillars: ['5,4', '11,4'],
+    entry: { q: 3, r: 4 },
+    enemyEntry: { q: 13, r: 4 },
+  },
+  {
+    id: 'wreck-corridors',
+    name: 'Korridorlabyrinth',
+    floorStyle: 'steel',
+    bounds: [10, 0, 34, 16],
+    walls: [
+      [10, 0, 34, 0, true],
+      [10, 16, 34, 16, false],
+      [10, 0, 10, 16, false],
+      [34, 0, 34, 16, false],
+      [16, 0, 16, 1.4, true],
+      [16, 4.6, 16, 6, true],
+      [16, 6, 20.4, 6, false],
+      [23.6, 6, 28, 6, false],
+      [28, 6, 28, 10.4, false],
+      [28, 13.6, 28, 16, false],
+      [10, 10, 12.4, 10, false],
+      [15.6, 10, 22, 10, false],
+      [22, 10, 22, 11.4, false],
+      [22, 14.6, 22, 16, false],
+      [28, 0, 28, 3, false],
+      [28, 3, 29.4, 3, false],
+      [32.6, 3, 34, 3, false],
+      [16, 1.4, 16, 4.6, true, 'door-7-2'],
+      [20.4, 6, 23.6, 6, false, 'door-9-4'],
+      [28, 10.4, 28, 13.6, false, 'door-10-7'],
+      [12.4, 10, 15.6, 10, false, 'door-4-6'],
+      [22, 11.4, 22, 14.6, false, 'door-7-8'],
+      [29.4, 3, 32.6, 3, false, 'door-14-2'],
+    ],
+    pillars: ['5,4', '10,5', '8,2'],
+    entry: { q: 3, r: 5 },
+    enemyEntry: { q: 14, r: 5 },
+  },
+  {
+    id: 'wreck-double-deck',
+    name: 'Doppeldeck-Verbindung',
+    floorStyle: 'grate',
+    bounds: [10, 0, 36, 16],
+    walls: [
+      [10, 0, 36, 0, true],
+      [10, 16, 36, 16, false],
+      [10, 0, 10, 16, false],
+      [36, 0, 36, 16, false],
+      [10, 5, 13.4, 5, true],
+      [16.6, 5, 29.4, 5, true],
+      [32.6, 5, 36, 5, true],
+      [10, 11, 13.4, 11, false],
+      [16.6, 11, 29.4, 11, false],
+      [32.6, 11, 36, 11, false],
+      [19, 5, 19, 6.4, false],
+      [19, 9.6, 19, 11, false],
+      [27, 5, 27, 6.4, false],
+      [27, 9.6, 27, 11, false],
+      [23, 0, 23, 0.9, false],
+      [23, 4.1, 23, 5, false],
+      [23, 11, 23, 11.9, false],
+      [23, 15.1, 23, 16, false],
+      [13.4, 5, 16.6, 5, true, 'door-6-3'],
+      [29.4, 5, 32.6, 5, true, 'door-14-3'],
+      [13.4, 11, 16.6, 11, false, 'door-4-7'],
+      [29.4, 11, 32.6, 11, false, 'door-12-7'],
+      [19, 6.4, 19, 9.6, false, 'door-7-5'],
+      [27, 6.4, 27, 9.6, false, 'door-11-5'],
+      [23, 0.9, 23, 4.1, false, 'door-11-1'],
+      [23, 11.9, 23, 15.1, false, 'door-7-8'],
+    ],
+    pillars: ['5,5', '13,5'],
+    entry: { q: 3, r: 5 },
+    enemyEntry: { q: 15, r: 5 },
+  },
+  {
+    id: 'wreck-engine',
+    name: 'Maschinenraum',
+    floorStyle: 'grate',
+    bounds: [10, 0, 36, 16],
+    walls: [
+      [10, 0, 36, 0, true],
+      [10, 16, 36, 16, false],
+      [10, 0, 10, 16, false],
+      [36, 0, 36, 16, false],
+      [10, 4, 12.4, 4, true],
+      [15.6, 4, 30.4, 4, true],
+      [33.6, 4, 36, 4, true],
+      [10, 12, 12.4, 12, true],
+      [15.6, 12, 30.4, 12, true],
+      [33.6, 12, 36, 12, true],
+      [18, 4, 18, 8, false],
+      [18, 8, 21.4, 8, true],
+      [24.6, 8, 28, 8, true],
+      [28, 8, 28, 12, false],
+      [12.4, 4, 15.6, 4, true, 'door-6-2'],
+      [30.4, 4, 33.6, 4, true, 'door-15-2'],
+      [12.4, 12, 15.6, 12, true, 'door-3-7'],
+      [30.4, 12, 33.6, 12, true, 'door-12-7'],
+      [21.4, 8, 24.6, 8, true, 'door-9-5'],
+    ],
+    pillars: ['5,4', '13,5'],
+    entry: { q: 3, r: 5 },
+    enemyEntry: { q: 15, r: 5 },
+  },
+  {
+    id: 'wreck-cargo',
+    name: 'Verstellter Frachtraum',
+    floorStyle: 'steel',
+    bounds: [10, 0, 36, 16],
+    walls: [
+      [10, 0, 36, 0, true],
+      [10, 16, 36, 16, false],
+      [10, 0, 10, 16, false],
+      [36, 0, 36, 16, false],
+      [16, 0, 16, 0.9, false],
+      [16, 4.1, 16, 5, false],
+      [10, 5, 11.4, 5, false],
+      [14.6, 5, 16, 5, false],
+      [30, 11, 30, 11.9, false],
+      [30, 15.1, 30, 16, false],
+      [30, 11, 31.4, 11, false],
+      [34.6, 11, 36, 11, false],
+      [16, 0.9, 16, 4.1, false, 'door-7-2'],
+      [11.4, 5, 14.6, 5, false, 'door-5-3'],
+      [30, 11.9, 30, 15.1, false, 'door-11-8'],
+      [31.4, 11, 34.6, 11, false, 'door-13-7'],
+    ],
+    pillars: ['8,2', '11,2', '9,4', '5,7', '10,7'],
+    entry: { q: 3, r: 5 },
+    enemyEntry: { q: 15, r: 5 },
+  },
+  {
+    id: 'wreck-quarters',
+    name: 'Mannschaftsquartiere',
+    floorStyle: 'steel',
+    bounds: [10, 0, 36, 16],
+    walls: [
+      [10, 0, 36, 0, true],
+      [10, 16, 36, 16, false],
+      [10, 0, 10, 16, false],
+      [36, 0, 36, 16, false],
+      [10, 6, 11.4, 6, false],
+      [14.6, 6, 17.4, 6, false],
+      [20.6, 6, 25.4, 6, false],
+      [28.6, 6, 31.4, 6, false],
+      [34.6, 6, 36, 6, false],
+      [10, 10, 11.4, 10, false],
+      [14.6, 10, 17.4, 10, false],
+      [20.6, 10, 25.4, 10, false],
+      [28.6, 10, 31.4, 10, false],
+      [34.6, 10, 36, 10, false],
+      [16, 0, 16, 6, false],
+      [23, 0, 23, 6, false],
+      [30, 0, 30, 6, false],
+      [16, 10, 16, 16, false],
+      [23, 10, 23, 16, false],
+      [30, 10, 30, 16, false],
+      [11.4, 6, 14.6, 6, false, 'door-5-3'],
+      [17.4, 6, 20.6, 6, false, 'door-8-3'],
+      [25.4, 6, 28.6, 6, false, 'door-12-3'],
+      [31.4, 6, 34.6, 6, false, 'door-15-3'],
+      [11.4, 10, 14.6, 10, false, 'door-3-6'],
+      [17.4, 10, 20.6, 10, false, 'door-6-6'],
+      [25.4, 10, 28.6, 10, false, 'door-10-6'],
+      [31.4, 10, 34.6, 10, false, 'door-13-6'],
+    ],
+    pillars: [],
+    entry: { q: 3, r: 5 },
+    enemyEntry: { q: 15, r: 5 },
+  },
+  {
+    id: 'wreck-bridge',
+    name: 'Brückendeck',
+    floorStyle: 'maintenance',
+    bounds: [10, 0, 34, 16],
+    walls: [
+      [10, 0, 34, 0, true],
+      [10, 16, 34, 16, false],
+      [10, 0, 10, 16, false],
+      [34, 0, 34, 16, false],
+      [18, 0, 18, 1.4, true],
+      [18, 4.6, 18, 11.4, true],
+      [18, 14.6, 18, 16, true],
+      [10, 5, 12.4, 5, false],
+      [15.6, 5, 18, 5, false],
+      [10, 11, 12.4, 11, false],
+      [15.6, 11, 18, 11, false],
+      [26, 5, 28.4, 5, false],
+      [31.6, 5, 34, 5, false],
+      [26, 11, 28.4, 11, false],
+      [31.6, 11, 34, 11, false],
+      [26, 0, 26, 5, false],
+      [26, 11, 26, 16, false],
+      [18, 1.4, 18, 4.6, true, 'door-8-2'],
+      [18, 11.4, 18, 14.6, true, 'door-5-8'],
+      [12.4, 5, 15.6, 5, false, 'door-5-3'],
+      [12.4, 11, 15.6, 11, false, 'door-4-6'],
+      [28.4, 5, 31.6, 5, false, 'door-13-3'],
+      [28.4, 11, 31.6, 11, false, 'door-12-6'],
+    ],
+    pillars: ['10,2', '12,5', '7,7', '5,5'],
+    entry: { q: 3, r: 5 },
+    enemyEntry: { q: 14, r: 5 },
+  },
+  {
+    id: 'wreck-reactor',
+    name: 'Reaktorring',
+    floorStyle: 'grate',
+    bounds: [10, 0, 36, 16],
+    walls: [
+      [10, 0, 36, 0, true],
+      [10, 16, 36, 16, false],
+      [10, 0, 10, 16, false],
+      [36, 0, 36, 16, false],
+      [18, 5, 21.4, 5, true],
+      [24.6, 5, 28, 5, true],
+      [18, 11, 21.4, 11, true],
+      [24.6, 11, 28, 11, true],
+      [18, 5, 18, 6.4, false],
+      [18, 9.6, 18, 11, false],
+      [28, 5, 28, 6.4, false],
+      [28, 9.6, 28, 11, false],
+      [10, 3, 11.4, 3, false],
+      [14.6, 3, 16, 3, false],
+      [30, 13, 31.4, 13, false],
+      [34.6, 13, 36, 13, false],
+      [21.4, 5, 24.6, 5, true, 'door-10-3'],
+      [21.4, 11, 24.6, 11, true, 'door-8-7'],
+      [18, 6.4, 18, 9.6, false, 'door-7-4'],
+      [28, 6.4, 28, 9.6, false, 'door-12-4'],
+      [11.4, 3, 14.6, 3, false, 'door-5-2'],
+      [31.4, 13, 34.6, 13, false, 'door-13-7'],
+    ],
+    pillars: ['5,4', '14,4', '9,5'],
+    entry: { q: 3, r: 5 },
+    enemyEntry: { q: 15, r: 5 },
+  },
+  {
+    id: 'wreck-medbay',
+    name: 'Isolationsstation',
+    floorStyle: 'maintenance',
+    bounds: [10, 0, 34, 16],
+    walls: [
+      [10, 0, 34, 0, true],
+      [10, 16, 34, 16, false],
+      [10, 0, 10, 16, false],
+      [34, 0, 34, 16, false],
+      [10, 6, 12.4, 6, false],
+      [15.6, 6, 20.4, 6, false],
+      [23.6, 6, 28.4, 6, false],
+      [31.6, 6, 34, 6, false],
+      [10, 10, 12.4, 10, false],
+      [15.6, 10, 20.4, 10, false],
+      [23.6, 10, 28.4, 10, false],
+      [31.6, 10, 34, 10, false],
+      [18, 0, 18, 6, false],
+      [26, 0, 26, 6, false],
+      [18, 10, 18, 16, false],
+      [26, 10, 26, 16, false],
+      [12.4, 6, 15.6, 6, false, 'door-5-4'],
+      [20.4, 6, 23.6, 6, false, 'door-9-4'],
+      [28.4, 6, 31.6, 6, false, 'door-13-4'],
+      [12.4, 10, 15.6, 10, false, 'door-4-6'],
+      [20.4, 10, 23.6, 10, false, 'door-8-6'],
+      [28.4, 10, 31.6, 10, false, 'door-12-6'],
+    ],
+    pillars: [],
+    entry: { q: 3, r: 5 },
+    enemyEntry: { q: 14, r: 5 },
+  },
+];
+
+function compileDeck(spec: DeckSpec): BoardingMapDefinition {
+  const [minX, minZ, maxX, maxZ] = spec.bounds;
+  const deckBounds = { minX, minZ, maxX, maxZ };
+  const columns = Math.ceil(maxX / 2) + 1;
+  const rows = Math.floor(maxZ / Math.sqrt(3)) + 1;
+  const deckWalls: BoardingDeckWall[] = spec.walls.map(([x1, z1, x2, z2, pipes, doorId]) => ({
+    x1,
+    z1,
+    x2,
+    z2,
+    pipes,
+    ...(doorId ? { doorId } : {}),
+  }));
+  const doors = deckWalls.flatMap((wall) => {
+    if (!wall.doorId) return [];
+    const [, q, r] = wall.doorId.split('-');
+    return [{ id: wall.doorId, q: Number(q), r: Number(r) }];
+  });
   const walls: string[] = [];
-  const doors: BoardingMapDefinition['doors'][number][] = [];
-  const pillars: string[] = [];
-  const wallVisuals: Record<string, NonNullable<BoardingMapDefinition['wallVisuals']>[string]> = {};
-  const links = (q: number, r: number, pattern: RegExp) =>
-    directions.flatMap(([dq, dr], i) => (pattern.test(plan[r + dr]?.[q + dq] ?? '') ? [i] : []));
-  for (const [r, line] of plan.entries()) {
-    for (const [q, symbol] of [...line].entries()) {
-      const key = q + ',' + r;
-      if (/[#PL]/.test(symbol)) walls.push(key);
-      if (/[Dd]/.test(symbol)) doors.push({ id: 'door-' + q + '-' + r, q, r });
-      if (symbol === 'O') pillars.push(key);
-      if (!/[#PLDd]/.test(symbol)) continue;
-      wallVisuals[key] = { pipes: /[Pd]/.test(symbol) };
-      if (symbol === 'L') {
-        const [inlet] = links(q, r, /[#PLDd]/);
-        if (inlet === undefined) throw new Error('Missing corner connection: ' + key);
-        wallVisuals[key] = { kind: 'corner_90', pipes: false, rotationDegrees: inlet * 60 };
-      }
-      if (symbol === 'P') {
-        const pipeLinks = links(q, r, /[Pd]/);
-        const inlet = pipeLinks[0];
-        if (pipeLinks.length === 1 && inlet !== undefined) {
-          wallVisuals[key] = {
-            kind: 'terminal',
-            pipes: true,
-            turn: inlet % 3,
-            inlet: inlet < 3 ? 'right' : 'left',
-          };
-        }
-      }
+  const solid = deckWalls.filter((wall) => !wall.doorId);
+  const margin = BOARDING_MODEL_CLEARANCE + BOARDING_WALL_HALF_WIDTH;
+  for (let r = 0; r < rows; r += 1) {
+    for (let q = 0; q < columns; q += 1) {
+      const point = boardingDeckPoint({ q, r });
+      const inside = insideBoardingDeck(deckBounds, point, margin);
+      const blocked = solid.some((wall) =>
+        boardingDeckWallHit(point, point, wall, BOARDING_MODEL_CLEARANCE)
+      );
+      if (!inside || blocked) walls.push(q + ',' + r);
     }
   }
   return {
-    id,
-    name,
+    id: spec.id,
+    name: spec.name,
     columns,
-    rows: plan.length,
+    rows,
     walls,
     doors,
     cover: [],
-    pillars,
-    wallVisuals,
-    floorStyle,
-    ...(!id.startsWith('wreck-') ? { extraction: { q: 0, r: 3 } } : {}),
+    pillars: spec.pillars,
+    floorStyle: spec.floorStyle,
+    deckBounds,
+    deckWalls,
+    ...(!spec.id.startsWith('wreck-') ? { extraction: spec.entry } : {}),
+    enemyEntry: spec.enemyEntry,
   };
 }
 
-export const boardingMaps: readonly BoardingMapDefinition[] = [
-  deck('long-corridor', 'Langer Gang', 'steel', [
-    '#########',
-    '.........',
-    '.#PPPPP#.',
-    '.........',
-    '..##D##..',
-    '.........',
-    '#########',
-  ]),
-  deck('bulkhead-door', 'Schott mit Tür', 'steel', [
-    '#########',
-    '....#....',
-    '....#.O..',
-    '....D....',
-    '..O.#....',
-    '....#....',
-    '#########',
-  ]),
-  deck('security-corridor', 'Sicherheitskorridor', 'steel', [
-    '###########',
-    '...........',
-    '...##D##...',
-    '..O.....O..',
-    '....#D#....',
-    '...........',
-    '###########',
-  ]),
-  deck('cross-wall', 'Querwand', 'steel', [
-    '###########',
-    '...........',
-    '..L##D###..',
-    '...........',
-    '..###D##L..',
-    '...........',
-    '###########',
-  ]),
-  deck('central-breach', 'Zentraler Durchbruch', 'maintenance', [
-    '###########',
-    '...#...#...',
-    '...P...P...',
-    '...d.O.d...',
-    '...P...P...',
-    '...#...#...',
-    '###########',
-  ]),
-];
-
-const wreckDecks: readonly BoardingMapDefinition[] = [
-  deck('wreck-corridors', 'Korridorlabyrinth', 'steel', [
-    '###########',
-    '...#...#...',
-    '...D...D...',
-    '...#.O.#...',
-    '...#...#...',
-    '...D...D...',
-    '...#...#O..',
-    '...........',
-    '###########',
-  ]),
-  deck('wreck-double-deck', 'Doppeldeck-Verbindung', 'grate', [
-    '#############',
-    '.............',
-    '..##D###D##..',
-    '.............',
-    '..O..........',
-    '..##D###D##..',
-    '..........O..',
-    '.............',
-    '#############',
-  ]),
-  deck('wreck-engine', 'Maschinenraum', 'grate', [
-    '#############',
-    '.............',
-    '..O.PPPPP.O..',
-    '.............',
-    '...#D###D#...',
-    '.............',
-    '..O.PPPPP.O..',
-    '.............',
-    '#############',
-  ]),
-  deck('wreck-cargo', 'Verstellter Frachtraum', 'steel', [
-    '#############',
-    '.............',
-    '.....O....O..',
-    '...##..##....',
-    '.............',
-    '....##..##...',
-    '..O....O.....',
-    '.............',
-    '#############',
-  ]),
-  deck('wreck-quarters', 'Mannschaftsquartiere', 'steel', [
-    '#############',
-    '...#...#.....',
-    '...D.O.D.....',
-    '...#...#.O...',
-    '.............',
-    '.....#...#...',
-    '.....D...D...',
-    '.....#...#...',
-    '#############',
-  ]),
-  deck('wreck-bridge', 'Brückendeck', 'maintenance', [
-    '###########',
-    '...........',
-    '...O.......',
-    '...##D##...',
-    '...........',
-    '........O..',
-    '....#.#....',
-    '...........',
-    '###########',
-  ]),
-  deck('wreck-reactor', 'Reaktorring', 'grate', [
-    '#############',
-    '.............',
-    '....#PPP#.O..',
-    '...#.....#...',
-    '...D..O..D...',
-    '...#.....#...',
-    '....#PPP#....',
-    '.............',
-    '#############',
-  ]),
-  deck('wreck-medbay', 'Isolationsstation', 'maintenance', [
-    '###########',
-    '...#...#...',
-    '...D.O.D...',
-    '...#...#...',
-    '...........',
-    '...#...#...',
-    '...D.O.D...',
-    '...#...#...',
-    '###########',
-  ]),
-];
+const all = specs.map(compileDeck);
+export const boardingMaps: readonly BoardingMapDefinition[] = all.slice(0, 5);
+export const boardingWreckDecks: readonly BoardingMapDefinition[] = all.slice(5);
 
 export function boardingMapById(id: string): BoardingMapDefinition | null {
-  return [...boardingMaps, ...wreckDecks].find((map) => map.id === id) ?? null;
+  return all.find((map) => map.id === id) ?? null;
 }
-
-export const boardingWreckDecks: readonly BoardingMapDefinition[] = wreckDecks;
