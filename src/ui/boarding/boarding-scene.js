@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { createBoardingWallKit, wallLayout } from './boarding-wall-kit.js';
+import { createBoardingWallKit } from './boarding-wall-kit.js';
+import { wallLayout } from './boarding-wall-layout.js';
 import {
   boardingClips as clipNames,
   playBoardingClip,

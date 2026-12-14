@@ -1,6 +1,7 @@
 /* global document */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const step = Math.PI / 3;
 const height = 2.65;
@@ -12,33 +13,6 @@ const assetUrls = import.meta.glob('../../assets/boarding/walls/*.glb', {
   query: '?url',
   import: 'default',
 });
-
-// Direction indices rotate clockwise in XZ, matching boarding-scene's axial grid.
-export function wallLayout(hex, solid, directions, door = false) {
-  const links = directions.flatMap(([dq, dr], i) =>
-    solid.has((hex.q + dq) + ',' + (hex.r + dr)) ? [i] : []
-  );
-  for (let i = 0; i < 3; i += 1) {
-    if (links.includes(i) && links.includes(i + 3)) {
-      if (door || links.length === 2) return { kind: door ? 'door' : 'straight', turn: i };
-    }
-  }
-  if (door) return { kind: 'door', turn: (links[0] ?? 0) % 3 };
-  if (links.length < 2) return { kind: 'straight', turn: (links[0] ?? 0) % 3 };
-  if (links.length === 2) {
-    for (const [kind, offset] of [
-      ['corner_120', 2],
-      ['corner_60', 1],
-    ]) {
-      for (let i = 0; i < 6; i += 1) {
-        if (links.includes((3 + i) % 6) && links.includes((3 + offset + i) % 6)) {
-          return { kind, turn: i };
-        }
-      }
-    }
-  }
-  return { kind: 'junction', turn: 0, links };
-}
 
 function wornTexture(track, color, seed) {
   const canvas = document.createElement('canvas');
@@ -94,7 +68,9 @@ export function createBoardingWallKit(track) {
   }
   function pipe(parent, mat, points, radius = 0.075) {
     const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
-    const geometry = track(new THREE.TubeGeometry(curve, Math.max(12, points.length * 5), radius, 10, false));
+    const geometry = track(
+      new THREE.TubeGeometry(curve, Math.max(12, points.length * 5), radius, 10, false)
+    );
     parent.add(new THREE.Mesh(geometry, mat));
   }
   function collar(parent, x, y, z, alongX = true) {
@@ -113,7 +89,9 @@ export function createBoardingWallKit(track) {
       for (const y of [0.55, 1.95]) box(parent, dark, x, y, z, w * 0.81, 0.61, 0.045);
       for (const x0 of [start + w * 0.13, end - w * 0.13]) {
         box(parent, frame, x0, height / 2, z, 0.085, 2.23, 0.075);
-        for (const y of [0.3, 0.95, 1.55, 2.35]) box(parent, edge, x0, y, z * 1.23, 0.045, 0.045, 0.025);
+        for (const y of [0.3, 0.95, 1.55, 2.35]) {
+          box(parent, edge, x0, y, z * 1.23, 0.045, 0.045, 0.025);
+        }
       }
     }
   }
@@ -135,7 +113,13 @@ export function createBoardingWallKit(track) {
     panel(group, 0, half);
     for (const z of [-0.239, 0.239]) {
       for (const [mat, y, x] of [[red, 1.33, 0.3], [yellow, 1.1, 0.54]]) {
-        pipe(group, mat, [[half, y, z], [x + 0.15, y, z], [x + 0.04, y - 0.04, z], [x, y - 0.15, z], [x, 0.09, z]]);
+        pipe(group, mat, [
+          [half, y, z],
+          [x + 0.15, y, z],
+          [x + 0.04, y - 0.04, z],
+          [x, y - 0.15, z],
+          [x, 0.09, z],
+        ]);
         collar(group, 0.83, y, z);
         collar(group, x, 0.2, z, false);
       }
@@ -154,8 +138,22 @@ export function createBoardingWallKit(track) {
     box(root, frame, 0, 2.36, 0, 1.03, 0.58, 0.42);
     box(root, edge, 0, 0.025, 0, 1.01, 0.05, 0.42);
     for (const z of [-0.239, 0.239]) {
-      for (const [mat, y, top, x] of [[red, 1.33, 2.49, 0.83], [yellow, 1.1, 2.27, 0.63]]) {
-        pipe(root, mat, [[-1, y, z], [-x, y, z], [-x, y + 0.12, z], [-x, top - 0.12, z], [-x + 0.12, top, z], [x - 0.12, top, z], [x, top - 0.12, z], [x, y + 0.12, z], [x, y, z], [1, y, z]]);
+      for (const [mat, y, top, x] of [
+        [red, 1.33, 2.49, 0.83],
+        [yellow, 1.1, 2.27, 0.63],
+      ]) {
+        pipe(root, mat, [
+          [-1, y, z],
+          [-x, y, z],
+          [-x, y + 0.12, z],
+          [-x, top - 0.12, z],
+          [-x + 0.12, top, z],
+          [x - 0.12, top, z],
+          [x, top - 0.12, z],
+          [x, y + 0.12, z],
+          [x, y, z],
+          [1, y, z],
+        ]);
       }
     }
     for (const side of [-1, 1]) {
@@ -172,15 +170,45 @@ export function createBoardingWallKit(track) {
     return root;
   }
 
+  // Bake each static module into one mesh per material, retaining independent leaves.
+  function batch(root) {
+    const leaves = root.children.filter((child) => child.name.startsWith('Door_'));
+    for (const leaf of leaves) {
+      root.remove(leaf);
+      batch(leaf);
+    }
+    root.updateMatrixWorld(true);
+    const inverse = root.matrixWorld.clone().invert();
+    const groups = new Map();
+    root.traverse((object) => {
+      if (!object.isMesh) return;
+      const geometry = object.geometry.clone();
+      geometry.applyMatrix4(inverse.clone().multiply(object.matrixWorld));
+      const group = groups.get(object.material) ?? [];
+      group.push(geometry);
+      groups.set(object.material, group);
+    });
+    root.clear();
+    for (const [material, geometries] of groups) {
+      const geometry = track(mergeGeometries(geometries));
+      root.add(new THREE.Mesh(geometry, material));
+      for (const part of geometries) part.dispose();
+    }
+    for (const leaf of leaves) root.add(leaf);
+    return root;
+  }
+
   function template(layout) {
     const id = layout.kind === 'junction' ? layout.links.join(',') : layout.kind;
     if (assets.has(layout.kind)) return assets.get(layout.kind);
     if (!templates.has(id)) {
-      const object =
-        layout.kind === 'door' ? door() :
-        layout.kind === 'straight' ? straight() :
-        corner(layout.kind === 'corner_120' ? [3, 5] : layout.kind === 'corner_60' ? [3, 4] : layout.links);
-      templates.set(id, object);
+      let object;
+      if (layout.kind === 'door') object = door();
+      else if (layout.kind === 'straight') object = straight();
+      else if (layout.kind === 'corner_120') object = corner([3, 5]);
+      else if (layout.kind === 'corner_60') object = corner([3, 4]);
+      else object = corner(layout.links);
+      templates.set(id, batch(object));
     }
     return templates.get(id);
   }
@@ -196,16 +224,26 @@ export function createBoardingWallKit(track) {
           gltf.scene.traverse((object) => {
             if (!object.isMesh) return;
             resources.add(object.geometry);
-            for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+            for (const material of Array.isArray(object.material)
+              ? object.material
+              : [object.material]) {
               resources.add(material);
-              for (const value of Object.values(material)) if (value?.isTexture) resources.add(value);
+              for (const value of Object.values(material)) {
+                if (value?.isTexture) resources.add(value);
+              }
             }
           });
           for (const resource of resources) {
             if (destroyed) resource.dispose();
             else track(resource);
           }
-          if (!destroyed) assets.set(kind, gltf.scene);
+          if (
+            !destroyed &&
+            (kind !== 'door' ||
+              (gltf.scene.getObjectByName('Door_Left') && gltf.scene.getObjectByName('Door_Right')))
+          ) {
+            assets.set(kind, gltf.scene);
+          }
         } catch {
           // A missing or malformed optional GLB retains the procedural 3D module.
         }
@@ -238,7 +276,11 @@ export function createBoardingWallKit(track) {
     advanceDoor(root, dt) {
       const state = root.userData.door;
       if (state.progress === state.target) return;
-      state.progress = THREE.MathUtils.clamp(state.progress + Math.sign(state.target - state.progress) * dt / duration, 0, 1);
+      state.progress = THREE.MathUtils.clamp(
+        state.progress + (Math.sign(state.target - state.progress) * dt) / duration,
+        0,
+        1
+      );
       const smooth = state.progress * state.progress * (3 - 2 * state.progress);
       if (state.left) state.left.position.x = -doorTravel * smooth;
       if (state.right) state.right.position.x = doorTravel * smooth;

@@ -1,0 +1,1 @@
+Place the four optional original Sojourn wall GLBs here: `wall_straight.glb`, `wall_corner_120.glb`, `wall_corner_60.glb`, and `wall_door.glb`. Vite discovers them at build time. Without these files, the shared wall kit renders its built-in 3D modules. All modules use a 2.0-unit hex spacing, 2.65-unit height, and named door leaves.
