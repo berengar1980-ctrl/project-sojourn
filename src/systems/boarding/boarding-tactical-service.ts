@@ -23,6 +23,7 @@ import {
 } from './boarding-geometry';
 import { reactToDisengagement, reactToMovement } from './boarding-reactions';
 import { resolveBoardingCone } from './boarding-area-effects';
+import { resolveBoardingAttack } from './boarding-attack-resolution';
 import {
   MAX_AP,
   attackChance,
@@ -463,33 +464,16 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     melee: boolean,
     suppress = false
   ): BoardingAttackResult {
-    attacker.ap -= 1;
-    attacker.combatUsed = true;
-    const hit = this.roll() * 100 < chancePercent;
-    if (melee) attacker.meleeActions += 1;
-    else attacker.rangedActions += 1;
-    const damage = hit ? boardingAttackDamage(attacker, target, melee) : 0;
-    target.hp = Math.max(0, target.hp - damage);
-    const action = suppress ? 'unterdrückt' : melee ? 'greift an' : 'schießt auf';
-    this.writeLog(
-      attacker.name +
-        ' ' +
-        action +
-        ' ' +
-        target.name +
-        ': ' +
-        (hit ? damage + ' Schaden.' : 'verfehlt.')
-    );
-    this.updateOutcome();
-    const result = {
-      attackerId: attacker.id,
-      targetId: target.id,
-      hit,
+    const { result, log } = resolveBoardingAttack(
+      attacker,
+      target,
       chancePercent,
-      damage,
-      targetHp: target.hp,
-      targetDefeated: target.hp <= 0,
-    };
+      melee,
+      suppress,
+      () => this.roll()
+    );
+    this.writeLog(log);
+    this.updateOutcome();
     this.presentAttack(attacker.id, target, melee, [result]);
     return result;
   }
