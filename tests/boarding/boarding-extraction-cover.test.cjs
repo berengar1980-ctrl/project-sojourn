@@ -6,10 +6,8 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const { loadLegacyBoardingModule } = require('./boarding-test-fixtures.cjs');
 const root = path.resolve(__dirname, '../..');
 const geom = loadStandaloneTypeScriptModule(root, 'src/systems/boarding/boarding-geometry.ts');
-const { createBoardingTacticalService } = loadLegacyBoardingModule(
-  root,
-  'src/systems/boarding/boarding-tactical-service.ts'
-);
+const servicePath = 'src/systems/boarding/boarding-tactical-service.ts';
+const { createBoardingTacticalService } = loadLegacyBoardingModule(root, servicePath);
 const { compatibleBoardingCheckpoint } = loadStandaloneTypeScriptModule(
   root,
   'src/systems/boarding/boarding-checkpoint-service.ts'

@@ -372,11 +372,12 @@ export function createBoardingScene(onHex, onIdle) {
     );
     if (bounds) {
       center.set((bounds.minX + bounds.maxX) / 2, 0, (bounds.minZ + bounds.maxZ) / 2);
-      corners = [bounds.minX, bounds.maxX].flatMap((x) =>
-        [bounds.minZ, bounds.maxZ].flatMap((z) =>
-          [0, WALL_HEIGHT].map((y) => new THREE.Vector3(x, y, z))
-        )
-      );
+      corners = [];
+      for (const x of [bounds.minX, bounds.maxX]) {
+        for (const z of [bounds.minZ, bounds.maxZ]) {
+          for (const y of [0, WALL_HEIGHT]) corners.push(new THREE.Vector3(x, y, z));
+        }
+      }
     }
     for (let r = 0; r < next.map.rows; r += 1) {
       for (let q = 0; q < next.map.columns; q += 1) {
@@ -390,12 +391,8 @@ export function createBoardingScene(onHex, onIdle) {
           map: floorTextures.get(variant) || null,
           clippingPlanes: clip,
         });
-        const floor = mesh(
-          floorGeometry,
-          [side, cap, side],
-          mapGroup,
-          position.clone().setY(-0.06)
-        );
+        const floorPosition = position.clone().setY(-0.06);
+        const floor = mesh(floorGeometry, [side, cap, side], mapGroup, floorPosition);
         floor.userData.hex = hex;
         floor.userData.variant = variant;
         setFloorTint(floor, 0x36434b);

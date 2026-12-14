@@ -36,3 +36,13 @@ assert(own.length > 0);
 assert.equal(encounter.tactical.retreat().units[0].withdrawn, true);
 assert.equal(encounter.settle().outcome, own.length === 1 ? 'retreat' : 'active');
 console.log('PASS direct duel boarding uses selected crews and isolated tactical state');
+
+const defending = createDuelBoardingEncounter(setups[0], setups[1], 17, {
+  mapId: 'wreck-reactor',
+  playerAttacks: false,
+});
+const defense = defending.tactical.getSnapshot();
+assert.equal(defense.map.id, 'wreck-reactor');
+assert.equal(defense.allowRetreat, false);
+assert.equal(defending.tactical.retreat().outcome, 'active');
+assert(defense.map.extraction && defense.map.enemyEntry);

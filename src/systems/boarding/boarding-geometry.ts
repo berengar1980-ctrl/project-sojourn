@@ -85,10 +85,10 @@ function deckWallBlocks(
   clearance: number
 ): boolean {
   return Boolean(
-    map.deckWalls?.some(
-      (wall) =>
-        (!wall.doorId || !doors[wall.doorId]) && boardingDeckWallHit(from, to, wall, clearance)
-    )
+    map.deckWalls?.some((wall) => {
+      const closed = !wall.doorId || !doors[wall.doorId];
+      return closed && boardingDeckWallHit(from, to, wall, clearance);
+    })
   );
 }
 

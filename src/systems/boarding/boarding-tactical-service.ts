@@ -326,9 +326,8 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
   }
 
   retreat(unitId?: string): BoardingEncounterSnapshot {
-    const attacker = (this.options.allowRetreat ?? this.options.restore?.allowRetreat) !== false
-      ? 'player'
-      : 'enemy';
+    const playerAttacks = (this.options.allowRetreat ?? this.options.restore?.allowRetreat) !== false;
+    const attacker = playerAttacks ? 'player' : 'enemy';
     if (this.outcome !== 'active' || this.activeTeam !== attacker) return this.getSnapshot();
     // Enemy evacuation is an explicit AI action, never a player button action.
     if (attacker === 'enemy' && !unitId) return this.getSnapshot();
@@ -341,9 +340,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     }
     const id = unitId ?? this.selectedUnitId;
     const unit = id ? this.unitForAction(id) : null;
-    if (!unit || !boardingInExtractionZone(this.map, unit, attacker)) {
-      return this.getSnapshot();
-    }
+    if (!unit || !boardingInExtractionZone(this.map, unit, attacker)) return this.getSnapshot();
     unit.withdrawn = true;
     unit.ap = 0;
     unit.overwatch = false;

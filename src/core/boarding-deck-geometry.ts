@@ -13,7 +13,11 @@ export function boardingDeckPoint(hex: BoardingHex): DeckPoint {
   return { x: 2 * hex.q + hex.r, z: Math.sqrt(3) * hex.r };
 }
 
-export function insideBoardingDeck(bounds: BoardingDeckBounds, point: DeckPoint, margin = 0): boolean {
+export function insideBoardingDeck(
+  bounds: BoardingDeckBounds,
+  point: DeckPoint,
+  margin = 0
+): boolean {
   return (
     point.x > bounds.minX + margin &&
     point.x < bounds.maxX - margin &&

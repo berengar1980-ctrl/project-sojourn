@@ -1,4 +1,8 @@
-import type { BoardingDeckWall, BoardingHex, BoardingMapDefinition } from '../../core/boarding-types';
+import type {
+  BoardingDeckWall,
+  BoardingHex,
+  BoardingMapDefinition,
+} from '../../core/boarding-types';
 import {
   BOARDING_MODEL_CLEARANCE,
   BOARDING_WALL_HALF_WIDTH,

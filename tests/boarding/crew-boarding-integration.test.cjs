@@ -6,10 +6,7 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const { loadLegacyBoardingModule } = require('./boarding-test-fixtures.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const boarding = loadLegacyBoardingModule(
-  root,
-  'src/systems/boarding/crew-boarding-adapter.ts'
-);
+const boarding = loadLegacyBoardingModule(root, 'src/systems/boarding/crew-boarding-adapter.ts');
 const rosterModule = loadStandaloneTypeScriptModule(
   root,
   'src/systems/crew/crew-roster-service.ts'

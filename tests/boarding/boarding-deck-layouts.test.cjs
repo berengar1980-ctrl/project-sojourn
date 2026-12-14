@@ -91,6 +91,11 @@ assert.equal(all.length, 13);
 assert.equal(new Set(all.map((map) => map.id)).size, 13);
 for (const map of all) {
   assert(map.deckBounds && map.deckWalls.length > 4);
+  assert(map.extraction && map.enemyEntry);
+  for (const x of [map.deckBounds.minX, map.deckBounds.maxX]) {
+    const boundary = map.deckWalls.filter((wall) => wall.x1 === x && wall.x2 === x);
+    assert.equal(boundary.length, 1, 'one gate-bearing boundary per side: ' + map.id);
+  }
   assert(map.deckWalls.every((wall) => wall.x1 === wall.x2 || wall.z1 === wall.z2));
   assert.equal(map.cover.length, 0);
   const doors = Object.fromEntries(map.doors.map((door) => [door.id, true]));
@@ -103,7 +108,8 @@ for (const map of all) {
     const [q, r] = key.split(',').map(Number);
     assert(geom.boardingHexBlocked(map, doors, q, r));
     const neighbors = geom.boardingHexNeighbours(map, { q, r });
-    assert(neighbors.filter((hex) => !geom.boardingHexBlocked(map, doors, hex.q, hex.r)).length >= 5);
+    const free = neighbors.filter((hex) => !geom.boardingHexBlocked(map, doors, hex.q, hex.r));
+    assert(free.length >= 5);
   }
 }
 

@@ -167,9 +167,9 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
   }
 
   private runEnemyUnit(enemyId: string, snapshot: BoardingEncounterSnapshot): void {
-    const enemy = snapshot.units.find(
-      (unit) => unit.id === enemyId && unit.hp > 0 && !unit.withdrawn
-    );
+    const enemy = snapshot.units.find((unit) => {
+      return unit.id === enemyId && unit.hp > 0 && !unit.withdrawn;
+    });
     const players = snapshot.units.filter(
       (unit) => unit.team === 'player' && unit.hp > 0 && !unit.withdrawn
     );
@@ -258,9 +258,9 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
   private attackAfterEnemyMove(enemyId: string, targetId: string): void {
     const snapshot = this.tactical.getSnapshot();
     const enemy = snapshot.units.find((unit) => unit.id === enemyId && unit.hp > 0);
-    const target = snapshot.units.find(
-      (unit) => unit.id === targetId && unit.hp > 0 && !unit.withdrawn
-    );
+    const target = snapshot.units.find((unit) => {
+      return unit.id === targetId && unit.hp > 0 && !unit.withdrawn;
+    });
     if (!enemy || !target) return;
     const range = boardingHexDistance(enemy, target);
     if (range === 1) this.tactical.melee(enemy.id, target.id);
