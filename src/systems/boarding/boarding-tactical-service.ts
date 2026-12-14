@@ -14,6 +14,7 @@ import type {
 import { boardingMapById } from '../../data/boarding/boarding-maps';
 import {
   boardingCanHoldCover,
+  boardingCanOpenDoor,
   boardingInExtractionZone,
   boardingHasLineOfSight,
   boardingHexBlocked,
@@ -184,11 +185,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     const unit = this.unitForAction(unitId);
     const door = this.map.doors.find((entry) => entry.id === doorId);
     if (!unit || !door || unit.ap < 1 || this.doorStates[doorId]) return false;
-    if (boardingHexDistance(unit, door) !== 1) return false;
-    if (this.map.deckWalls) {
-      const open = { ...this.doorStates, [doorId]: true };
-      if (!boardingHasLineOfSight(this.map, open, unit, door)) return false;
-    }
+    if (!boardingCanOpenDoor(this.map, this.doorStates, unit, door)) return false;
     this.doorStates[doorId] = true;
     this.present({ kind: 'door', doorId });
     unit.ap -= 1;

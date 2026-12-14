@@ -7,8 +7,10 @@ import type {
 import type { CrewBoardingEncounter } from '../../systems/boarding/crew-boarding-adapter';
 import {
   boardingCanHoldCover,
+  boardingCanOpenDoor,
   boardingHexDistance,
   boardingInExtractionZone,
+  boardingNavigationDistances,
 } from '../../systems/boarding/boarding-geometry';
 import { createMenuMusic } from '../../systems/audio/game-audio-service';
 import { createBoardingCheckpointStore } from '../../systems/boarding/boarding-checkpoint-service';
@@ -125,7 +127,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
       const { createBoardingScene } = await import('./boarding-scene.js');
       if (this.destroyed) return;
       this.scene = createBoardingScene(
-        (hex: BoardingHex) => this.actOnHex(hex),
+        (hex: BoardingHex, doorId?: string) => this.actOnHex(hex, doorId),
         () => {
           if (!this.destroyed) this.render();
         }
@@ -174,14 +176,11 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     if (!target) return;
 
     const range = boardingHexDistance(enemy, target);
-    if (range === 1) {
-      this.tactical.melee(enemy.id, target.id);
-      return;
-    }
+    if (range === 1 && this.tactical.melee(enemy.id, target.id)) return;
     if (range <= enemy.weapon.range && this.enemyFire(enemy, target)) return;
 
     const adjacentDoor = snapshot.map.doors.find(
-      (door) => !snapshot.doorStates[door.id] && boardingHexDistance(enemy, door) === 1
+      (door) => boardingCanOpenDoor(snapshot.map, snapshot.doorStates, enemy, door)
     );
     if (adjacentDoor) this.tactical.openDoor(enemy.id, adjacentDoor.id);
     this.moveEnemyToward(enemy, target);
@@ -202,6 +201,8 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
 
   private moveEnemyToward(enemy: BoardingUnit, target: BoardingUnit): void {
     const reachable = this.tactical.reachable(enemy.id);
+    const map = this.tactical.getSnapshot().map;
+    const distances = map.deckWalls ? boardingNavigationDistances(map, target) : null;
     const step = Object.entries(reachable)
       .filter(([, cost]) => cost > 0)
       .map(([key, cost]) => {
@@ -212,7 +213,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
           q,
           r,
           cost,
-          distance: boardingHexDistance({ q, r }, target),
+          distance: distances?.[key] ?? boardingHexDistance({ q, r }, target),
         };
       })
       .sort((a, b) => a.distance - b.distance || b.cost - a.cost)[0];
@@ -231,11 +232,16 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     else if (range <= enemy.weapon.range) this.enemyFire(enemy, target);
   }
 
-  private actOnHex(hex: BoardingHex): void {
+  private actOnHex(hex: BoardingHex, doorId?: string): void {
     if (!this.scene || this.scene.busy) return;
     const snapshot = this.tactical.getSnapshot();
     if (snapshot.activeTeam !== 'player' || snapshot.outcome !== 'active') return;
     const selected = snapshot.units.find((unit) => unit.id === snapshot.selectedUnitId);
+    if (doorId && selected && !snapshot.doorStates[doorId]) {
+      this.tactical.openDoor(selected.id, doorId);
+      this.render();
+      return;
+    }
     const target = snapshot.units.find(
       (unit) => unit.q === hex.q && unit.r === hex.r && unit.hp > 0 && !unit.withdrawn
     );
@@ -243,9 +249,11 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
       this.tactical.selectUnit(target.id);
       this.action = 'move';
     } else if (selected) {
-      const door = snapshot.map.doors.find(
-        (entry) => entry.q === hex.q && entry.r === hex.r && !snapshot.doorStates[entry.id]
-      );
+      const door = snapshot.map.deckWalls
+        ? null
+        : snapshot.map.doors.find(
+            (entry) => entry.q === hex.q && entry.r === hex.r && !snapshot.doorStates[entry.id]
+          );
       if (door) this.tactical.openDoor(selected.id, door.id);
       else if (this.action === 'overwatch') {
         if (this.tactical.overwatch(selected.id, hex)) this.action = 'move';

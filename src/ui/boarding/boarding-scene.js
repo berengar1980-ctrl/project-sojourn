@@ -27,8 +27,10 @@ const directions = [
   [-1, 1],
   [0, 1],
 ];
-const point = ({ q, r }) =>
-  new THREE.Vector3(spacing * (q + r / 2), 0, (spacing * r * Math.sqrt(3)) / 2);
+const point = (hex) => {
+  const { x, z } = boardingDeckPoint(hex);
+  return new THREE.Vector3(x, 0, z);
+};
 const key = ({ q, r }) => q + ',' + r;
 const distance = (a, b) =>
   Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs(a.q + a.r - b.q - b.r));
@@ -311,6 +313,7 @@ export function createBoardingScene(onHex, onIdle) {
         object.rotation.y = Math.atan2(-dz, dx);
         object.position.set((wall.x1 + wall.x2) / 2, 0, (wall.z1 + wall.z2) / 2);
         object.userData.hex = { q: door.q, r: door.r };
+        object.userData.doorId = door.id;
         mapGroup.add(object);
         doors.set(door.id, object);
         wallKit.setDoor(object, Boolean(next.doorStates[door.id]), true);
@@ -357,11 +360,7 @@ export function createBoardingScene(onHex, onIdle) {
         new THREE.BoxGeometry(bounds.maxX - bounds.minX, 0.12, bounds.maxZ - bounds.minZ)
       );
       const base = mesh(geometry, floorSideMaterial, mapGroup, new THREE.Vector3());
-      base.position.set(
-        (bounds.minX + bounds.maxX) / 2,
-        -0.13,
-        (bounds.minZ + bounds.maxZ) / 2
-      );
+      base.position.set((bounds.minX + bounds.maxX) / 2, -0.13, (bounds.minZ + bounds.maxZ) / 2);
     }
     center.copy(point({ q: (next.map.columns - 1) / 2, r: (next.map.rows - 1) / 2 }));
     corners = [0, next.map.columns - 1].flatMap((q) =>
@@ -801,7 +800,7 @@ export function createBoardingScene(onHex, onIdle) {
         return;
       }
       if (object.userData.hex) {
-        onHex(object.userData.hex);
+        onHex(object.userData.hex, object.userData.doorId);
         return;
       }
       object = object.parent;

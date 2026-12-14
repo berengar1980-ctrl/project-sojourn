@@ -52,6 +52,7 @@ function wallOrDoorBlocked(
   r: number
 ): boolean {
   if (map.walls.includes(boardingHexKey(q, r))) return true;
+  if (map.deckWalls) return false;
   const door = boardingDoorAt(map, q, r);
   return door ? !doorStates[door.id] : false;
 }
@@ -81,8 +82,7 @@ function deckWallBlocks(
   return Boolean(
     map.deckWalls?.some(
       (wall) =>
-        (!wall.doorId || !doors[wall.doorId]) &&
-        boardingDeckWallHit(from, to, wall, clearance)
+        (!wall.doorId || !doors[wall.doorId]) && boardingDeckWallHit(from, to, wall, clearance)
     )
   );
 }
@@ -104,6 +104,47 @@ export function boardingCanTraverse(
     boardingDeckPoint(to),
     BOARDING_MODEL_CLEARANCE
   );
+}
+
+/** Orthogonal door controls may be between hex centers, but must be physically reachable. */
+export function boardingCanOpenDoor(
+  map: BoardingMapDefinition,
+  doors: Readonly<Record<string, boolean>>,
+  unit: BoardingHex,
+  door: BoardingMapDefinition['doors'][number]
+): boolean {
+  if (doors[door.id]) return false;
+  const wall = map.deckWalls?.find((entry) => entry.doorId === door.id);
+  if (!wall) return boardingHexDistance(unit, door) === 1;
+  const point = boardingDeckPoint(unit);
+  const x = Math.max(wall.x1, Math.min(point.x, wall.x2));
+  const z = Math.max(wall.z1, Math.min(point.z, wall.z2));
+  if (Math.hypot(point.x - x, point.z - z) > 2.8) return false;
+  const center = { x: (wall.x1 + wall.x2) / 2, z: (wall.z1 + wall.z2) / 2 };
+  return !deckWallBlocks(map, { ...doors, [door.id]: true }, point, center, 0);
+}
+
+/** Path distances for AI navigation, not a second movement implementation. */
+export function boardingNavigationDistances(
+  map: BoardingMapDefinition,
+  target: BoardingHex
+): Readonly<Record<string, number>> {
+  const doors = Object.fromEntries(map.doors.map((door) => [door.id, true]));
+  const distances: Record<string, number> = { [boardingHexKey(target.q, target.r)]: 0 };
+  const queue = [target];
+  while (queue.length) {
+    const current = queue.shift()!;
+    const cost = distances[boardingHexKey(current.q, current.r)]! + 1;
+    for (const next of boardingHexNeighbours(map, current)) {
+      const key = boardingHexKey(next.q, next.r);
+      if (distances[key] !== undefined || !boardingCanTraverse(map, doors, current, next)) {
+        continue;
+      }
+      distances[key] = cost;
+      queue.push(next);
+    }
+  }
+  return distances;
 }
 
 export function boardingUnitAt(
