@@ -5,15 +5,8 @@ export interface PortraitPicker {
 }
 
 function portraitElement(portraitId: PortraitId): HTMLElement {
-  const url = playerPortraitUrl(portraitId);
-  if (!url) {
-    const placeholder = document.createElement('span');
-    placeholder.className = 'character-editor__placeholder';
-    placeholder.textContent = String(portraitId).padStart(2, '0');
-    return placeholder;
-  }
   const image = document.createElement('img');
-  image.src = url;
+  image.src = playerPortraitUrl(portraitId);
   image.alt = 'Porträt ' + portraitId;
   image.draggable = false;
   image.addEventListener(
@@ -37,9 +30,7 @@ function portraitButton(portraitId: PortraitId, onSelect: () => void): HTMLButto
   button.setAttribute('aria-pressed', 'false');
   button.append(portraitElement(portraitId));
   const caption = document.createElement('span');
-  caption.textContent = playerPortraitUrl(portraitId)
-    ? 'PORTRÄT ' + String(portraitId).padStart(2, '0')
-    : 'PLATZHALTER ' + String(portraitId).padStart(2, '0');
+  caption.textContent = 'PORTRÄT ' + String(portraitId).padStart(2, '0');
   button.append(caption);
   button.addEventListener('click', onSelect);
   return button;

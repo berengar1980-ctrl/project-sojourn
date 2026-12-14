@@ -3452,3 +3452,9 @@ Alle 13 Decks verwenden ein einziges Doppelschott am Angriffseinstieg,
 einflügelige Innentüren und individuelle Evakuierung nur für Angreifer.
 Die lokale Duell-Lobby erlaubt Kartenauswahl und Rollenwechsel. Keine
 Statusänderung der Feature-IDs oder zweite taktische Engine.
+
+### 14.12.2026 · Spielerporträts
+
+Alle fünf vorhandenen Porträtplätze werden unterstützt. Die Auswahl
+behält ihre bisherigen IDs und den Fehler-Fallback bei fehlenden Bildern.
+Keine Statusänderung der Feature-IDs.
