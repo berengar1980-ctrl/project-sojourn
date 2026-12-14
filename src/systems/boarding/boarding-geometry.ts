@@ -57,10 +57,8 @@ export function boardingHexBlocked(
   q: number,
   r: number
 ): boolean {
-  return (
-    wallOrDoorBlocked(map, doorStates, q, r) ||
-    Boolean(map.pillars?.includes(boardingHexKey(q, r)))
-  );
+  const pillar = map.pillars?.includes(boardingHexKey(q, r));
+  return wallOrDoorBlocked(map, doorStates, q, r) || Boolean(pillar);
 }
 
 export function boardingUnitAt(
@@ -71,7 +69,8 @@ export function boardingUnitAt(
 ): BoardingUnit | null {
   return (
     units.find(
-      (unit) => unit.id !== ignoredUnitId &&
+      (unit) =>
+        unit.id !== ignoredUnitId &&
         unit.hp > 0 &&
         !unit.withdrawn &&
         unit.q === q &&
@@ -158,7 +157,14 @@ export function boardingCanHoldCover(map: BoardingMapDefinition, hex: BoardingHe
 }
 
 export function boardingInExtractionZone(map: BoardingMapDefinition, hex: BoardingHex): boolean {
-  return Boolean(map.extraction && boardingHexDistance(map.extraction, hex) <= 2);
+  const start = map.extraction;
+  if (!start || boardingHexDistance(start, hex) > 2) return false;
+  const walkable = (cell: BoardingHex) => !boardingHexBlocked(map, {}, cell.q, cell.r);
+  if (!walkable(hex) || !walkable(start)) return false;
+  if (boardingHexDistance(start, hex) <= 1) return true;
+  return boardingHexNeighbours(map, start).some(
+    (cell) => walkable(cell) && boardingHexDistance(cell, hex) === 1
+  );
 }
 
 export function boardingTargetHasCover(

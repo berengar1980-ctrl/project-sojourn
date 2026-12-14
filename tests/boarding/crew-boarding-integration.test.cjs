@@ -117,6 +117,13 @@ assert(miner);
 
   const shot = encounter.tactical.shoot('tiber_krane', 'hostile');
   assert(shot, 'real crew must be able to perform tactical attacks');
+  assert.equal(encounter.tactical.retreat().outcome, 'active');
+  encounter.tactical.endTurn();
+  encounter.tactical.endTurn();
+  assert.equal(encounter.tactical.move('tiber_krane', { q: 3, r: 1 }), true);
+  encounter.tactical.endTurn();
+  encounter.tactical.endTurn();
+  assert.equal(encounter.tactical.move('tiber_krane', { q: 0, r: 1 }), true);
   assert.equal(encounter.tactical.retreat().outcome, 'retreat');
   encounter.settle();
 

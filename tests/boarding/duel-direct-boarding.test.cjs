@@ -31,6 +31,9 @@ for (const [index, team] of ['player', 'enemy'].entries()) {
   }
 }
 assert.equal(encounter.tactical.restoreCheckpoint(snapshot), false);
-encounter.tactical.retreat();
+for (const unit of snapshot.units.filter((entry) => entry.team === 'player')) {
+  encounter.tactical.selectUnit(unit.id);
+  encounter.tactical.retreat();
+}
 assert.equal(encounter.settle().outcome, 'retreat');
 console.log('PASS direct duel boarding uses selected crews and isolated tactical state');

@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { createBoardingWallKit, WALL_HEIGHT } from './boarding-wall-kit.js';
 import { wallVisualLayout } from './boarding-wall-layout.js';
+import { boardingInExtractionZone } from '../../systems/boarding/boarding-geometry';
 import {
   boardingClips as clipNames,
   playBoardingClip,
@@ -390,12 +391,7 @@ export function createBoardingScene(onHex, onIdle) {
       const selected = snapshot.units.some(
         (unit) => unit.id === snapshot.selectedUnitId && key(unit) === id && unit.hp > 0
       );
-      const extraction =
-        snapshot.allowRetreat &&
-        snapshot.map.extraction &&
-        distance(snapshot.map.extraction, hex) <= 2 &&
-        !snapshot.map.walls.includes(id) &&
-        !snapshot.map.pillars?.includes(id);
+      const extraction = snapshot.allowRetreat && boardingInExtractionZone(snapshot.map, hex);
       let tint = extraction ? 0x426b4c : 0x36434b;
       if (reachable[id] > 0) tint = 0x3c6662;
       if (suppressed) tint = 0x795b35;

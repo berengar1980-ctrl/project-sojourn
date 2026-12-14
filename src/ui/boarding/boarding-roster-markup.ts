@@ -39,14 +39,13 @@ export function boardingRosterMarkup(snapshot: BoardingEncounterSnapshot): strin
         .filter((unit) => unit.team === team)
         .map((unit) => {
           const selected = unit.id === snapshot.selectedUnitId ? ' is-selected' : '';
-          const condition =
-            unit.withdrawn
-              ? 'EVAKUIERT'
-              : unit.hp <= 0
-                ? 'KAMPFUNFÄHIG'
-                : unit.hp < unit.maxHp
-                  ? 'VERWUNDET'
-                  : 'EINSATZBEREIT';
+          const condition = unit.withdrawn
+            ? 'EVAKUIERT'
+            : unit.hp <= 0
+              ? 'KAMPFUNFÄHIG'
+              : unit.hp < unit.maxHp
+                ? 'VERWUNDET'
+                : 'EINSATZBEREIT';
           const body = `${boardingPortraitMarkup(unit)}<span><strong>${escapeBoardingText(unit.name)}</strong><small>LP ${unit.hp}/${unit.maxHp} · AP ${unit.ap}</small><small>${condition}</small></span>`;
           const classes = 'boarding-roster-card' + selected;
           if (team === 'player' && unit.hp > 0 && !unit.withdrawn && snapshot.outcome === 'active') {

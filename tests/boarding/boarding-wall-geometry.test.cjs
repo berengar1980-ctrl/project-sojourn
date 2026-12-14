@@ -83,6 +83,19 @@ async function run() {
   assert.equal(state.progress, 0);
   assert(state.leaves.every((leaf) => leaf.position.x === 0));
 
+  const airlock = kit.make({ kind: 'airlock', turn: 0 });
+  assert.equal(airlock.userData.door.leaves.length, 2);
+  kit.setDoor(airlock, true);
+  kit.advanceDoor(airlock, 0.65);
+  for (const leaf of airlock.userData.door.leaves) {
+    const leafBounds = new THREE.Box3().setFromObject(leaf);
+    assert(leafBounds.min.x >= 0.799 || leafBounds.max.x <= -0.799);
+  }
+  const pillar = kit.make({ kind: 'pillar', turn: 0 });
+  const pillarBounds = new THREE.Box3().setFromObject(pillar);
+  assert(pillarBounds.max.x <= 0.721 && pillarBounds.min.x >= -0.721);
+  assert(Math.abs(pillarBounds.max.y - WALL_HEIGHT) < 0.001);
+
   const modelPath = '../../public/boarding/sojourn_boarding_infantry_v49_poses.glb';
   const model = fs.readFileSync(path.resolve(__dirname, modelPath));
   const manifest = JSON.parse(model.toString('utf8', 20, 20 + model.readUInt32LE(12)));

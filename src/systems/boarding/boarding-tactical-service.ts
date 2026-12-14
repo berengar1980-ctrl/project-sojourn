@@ -134,7 +134,9 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     if (unitId === null) {
       this.selectedUnitId = null;
     } else {
-      const member = this.units.find((unit) => unit.id === unitId && unit.hp > 0 && !unit.withdrawn);
+      const member = this.units.find(
+        (unit) => unit.id === unitId && unit.hp > 0 && !unit.withdrawn
+      );
       if (member?.team === this.activeTeam) this.selectedUnitId = unitId;
     }
     return this.getSnapshot();
@@ -423,7 +425,8 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
   }
 
   private unitForAction(unitId: string): BoardingUnit | null {
-    const unit = this.units.find((entry) => entry.id === unitId && entry.hp > 0 && !entry.withdrawn) ?? null;
+    const unit =
+      this.units.find((entry) => entry.id === unitId && entry.hp > 0 && !entry.withdrawn) ?? null;
     return unit?.team === this.activeTeam && this.outcome === 'active' ? unit : null;
   }
 
@@ -432,7 +435,8 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     targetId: string
   ): { readonly attacker: BoardingUnit; readonly target: BoardingUnit } | null {
     const attacker = this.unitForAction(attackerId);
-    const target = this.units.find((unit) => unit.id === targetId && unit.hp > 0 && !unit.withdrawn) ?? null;
+    const target =
+      this.units.find((unit) => unit.id === targetId && unit.hp > 0 && !unit.withdrawn) ?? null;
     if (
       !attacker ||
       !target ||
