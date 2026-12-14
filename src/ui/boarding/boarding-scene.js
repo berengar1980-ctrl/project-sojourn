@@ -66,6 +66,7 @@ export function createBoardingScene(onHex, onIdle) {
     return resource;
   };
   const floorGeometry = track(new THREE.CylinderGeometry(radius * 0.985, radius * 0.985, 0.12, 6));
+  const floorSideMaterial = track(new THREE.MeshStandardMaterial({ color: 0x36434b, roughness: 0.85 }));
   const wallGeometry = track(new THREE.CylinderGeometry(radius * 0.9, radius * 0.96, 0.8, 6));
   const coverGeometry = track(new THREE.BoxGeometry(1.05, 0.65, 0.22));
   const doorGeometry = track(new THREE.BoxGeometry(1.6, 1.2, 0.25));
@@ -103,6 +104,58 @@ export function createBoardingScene(onHex, onIdle) {
   const queue = [];
   let wasBusy = false;
   let tracer = null;
+
+  // CylinderGeometry groups: side, top cap, bottom cap. Share the four maps
+  // and the untextured sides across all cells; only the cap tint is per cell.
+  const floorTextures = new Map();
+  const floorTextureLoader = new THREE.TextureLoader();
+  for (const variant of ['steel', 'grate', 'maintenance', 'hazard']) {
+    const texture = track(
+      floorTextureLoader.load(
+        import.meta.env.BASE_URL + 'boarding/floor/' + variant + '.webp',
+        (loaded) => {
+          if (destroyed) {
+            loaded.dispose();
+            return;
+          }
+          floorTextures.set(variant, loaded);
+          for (const floor of cells.values()) {
+            if (floor.userData.variant !== variant) continue;
+            floor.material[1].map = loaded;
+            floor.material[1].needsUpdate = true;
+            setFloorTint(floor, floor.userData.tint);
+          }
+        },
+        undefined,
+        () => {
+          // Keep the solid-color cap if an optional texture fails to load.
+        }
+      )
+    );
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  }
+
+  function floorVariant(map, hex) {
+    if (map.walls.includes(key(hex))) return 'steel';
+    if (map.doors.some((door) => key(door) === key(hex))) return 'hazard';
+    if (map.cover.some((cover) => key(cover) === key(hex))) return 'hazard';
+    const variation = (hex.q * 17 + hex.r * 31 + hex.q * hex.r * 7) % 20;
+    return variation < 3 ? 'grate' : variation < 5 ? 'maintenance' : 'steel';
+  }
+
+  function setFloorTint(floor, tint) {
+    floor.userData.tint = tint;
+    const cap = floor.material[1];
+    if (!cap.map) {
+      cap.color.setHex(tint);
+      cap.emissive.setHex(0x000000);
+      return;
+    }
+    cap.color.setHex(0xb9c3c9);
+    cap.emissive.setHex(tint === 0x36434b ? 0x000000 : tint);
+    cap.emissiveIntensity = 0.75;
+  }
 
   function mesh(geometry, material, parent, position) {
     const object = new THREE.Mesh(geometry, material);
@@ -212,7 +265,7 @@ export function createBoardingScene(onHex, onIdle) {
 
   function rebuildMap(next) {
     for (const object of cells.values()) {
-      object.material.dispose();
+      object.material[1].dispose();
     }
     mapGroup.clear();
     cells.clear();
@@ -227,13 +280,21 @@ export function createBoardingScene(onHex, onIdle) {
       for (let q = 0; q < next.map.columns; q += 1) {
         const hex = { q, r };
         const position = point(hex);
+        const variant = floorVariant(next.map, hex);
+        const cap = new THREE.MeshStandardMaterial({
+          color: 0x36434b,
+          roughness: 0.85,
+          map: floorTextures.get(variant) || null,
+        });
         const floor = mesh(
           floorGeometry,
-          new THREE.MeshStandardMaterial({ color: 0x36434b, roughness: 0.85 }),
+          [floorSideMaterial, cap, floorSideMaterial],
           mapGroup,
           position.clone().setY(-0.06)
         );
         floor.userData.hex = hex;
+        floor.userData.variant = variant;
+        setFloorTint(floor, 0x36434b);
         cells.set(key(hex), floor);
         pickables.push(floor);
         if (next.map.walls.includes(key(hex))) {
@@ -290,7 +351,8 @@ export function createBoardingScene(onHex, onIdle) {
       const selected = snapshot.units.some(
         (unit) => unit.id === snapshot.selectedUnitId && key(unit) === id && unit.hp > 0
       );
-      floor.material.color.setHex(
+      setFloorTint(
+        floor,
         selected ? 0x447f94 : suppressed ? 0x795b35 : reachable[id] > 0 ? 0x3c6662 : 0x36434b
       );
     }
@@ -644,7 +706,7 @@ export function createBoardingScene(onHex, onIdle) {
       cancelAnimationFrame(frame);
       clearTracer();
       for (const actor of actors.values()) removeActor(actor);
-      for (const floor of cells.values()) floor.material.dispose();
+      for (const floor of cells.values()) floor.material[1].dispose();
       for (const resource of resources) resource.dispose();
       disposeAsset(asset);
       disposeAsset(pendingAsset);

@@ -62,4 +62,14 @@ for (const name of ['Weapon_Rifle', 'Weapon_Machete']) {
   );
 }
 
+// Every cap texture is shipped locally; WebP container length must be intact.
+for (const variant of ['steel', 'grate', 'maintenance', 'hazard']) {
+  const texture = fs.readFileSync(path.join(root, 'public', 'boarding', 'floor', variant + '.webp'));
+  assert.equal(texture.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(texture.toString('ascii', 8, 12), 'WEBP');
+  assert.equal(texture.readUInt32LE(4) + 8, texture.length);
+}
+assert(scene.includes('[floorSideMaterial, cap, floorSideMaterial]'));
+assert(scene.includes('setFloorTint('));
+
 console.log('PASS 3D boarding is required and renderer dependency is declared');
