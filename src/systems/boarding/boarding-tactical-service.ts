@@ -23,10 +23,7 @@ import {
 import { reactToDisengagement, reactToMovement } from './boarding-reactions';
 import { resolveBoardingCone } from './boarding-area-effects';
 import { resolveBoardingAttack } from './boarding-attack-resolution';
-import {
-  boardingEncounterOutcome,
-  createBoardingEncounterState,
-} from './boarding-encounter-state';
+import * as encounterState from './boarding-encounter-state';
 import {
   MAX_AP,
   attackChance,
@@ -57,7 +54,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
 
   constructor(private readonly options: CreateBoardingEncounterOptions) {
     this.random = createRandom(options.seed);
-    const state = createBoardingEncounterState(options);
+    const state = encounterState.createBoardingEncounterState(options);
     this.map = state.map;
     this.units = state.units;
     this.doorStates = state.doorStates;
@@ -473,7 +470,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
   }
 
   private updateOutcome(): void {
-    this.outcome = boardingEncounterOutcome(this.units, this.outcome);
+    this.outcome = encounterState.boardingEncounterOutcome(this.units, this.outcome);
   }
 
   private writeLog(text: string): void {
