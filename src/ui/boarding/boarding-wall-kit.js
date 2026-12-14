@@ -37,14 +37,14 @@ function wornTexture(track, color, seed) {
 
 export function createBoardingWallKit(track) {
   const templates = new Map();
-  const surface = (color, seed) =>
-    track(
-      new THREE.MeshStandardMaterial({
-        map: wornTexture(track, color, seed),
-        metalness: 0.38,
-        roughness: 0.82,
-      })
-    );
+  function surface(color, seed) {
+    const material = new THREE.MeshStandardMaterial({
+      map: wornTexture(track, color, seed),
+      metalness: 0.38,
+      roughness: 0.82,
+    });
+    return track(material);
+  }
   const steel = surface('#616369', 11);
   const frame = surface('#82837f', 22);
   const dark = surface('#30353a', 33);
@@ -62,10 +62,10 @@ export function createBoardingWallKit(track) {
     return mesh;
   }
   function pipe(parent, mat, points, radius = 0.075) {
-    const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
-    const geometry = track(
-      new THREE.TubeGeometry(curve, Math.max(12, points.length * 5), radius, 10, false)
-    );
+    const vertices = points.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+    const curve = new THREE.CatmullRomCurve3(vertices);
+    const segments = Math.max(12, points.length * 5);
+    const geometry = track(new THREE.TubeGeometry(curve, segments, radius, 10, false));
     parent.add(new THREE.Mesh(geometry, mat));
   }
   function collar(parent, x, y, z, alongX = true) {
@@ -94,12 +94,14 @@ export function createBoardingWallKit(track) {
   function straight() {
     const root = new THREE.Group();
     panel(root, -half, half);
+    const pipes = [
+      { mat: red, y: 1.33 },
+      { mat: yellow, y: 1.1 },
+    ];
     for (const z of [-0.239, 0.239]) {
-      for (const [mat, y] of [
-        [red, 1.33],
-        [yellow, 1.1],
-      ]) {
-        pipe(root, mat, [[-half, y, z], [half, y, z]]);
+      for (const { mat, y } of pipes) {
+        const points = [-half, half].map((x) => [x, y, z]);
+        pipe(root, mat, points);
         for (const x of [-0.68, 0.68]) collar(root, x, y, z);
       }
     }
@@ -110,11 +112,12 @@ export function createBoardingWallKit(track) {
     group.rotation.y = dir * step;
     root.add(group);
     panel(group, 0, half);
+    const pipes = [
+      { mat: red, y: 1.33, x: 0.3 },
+      { mat: yellow, y: 1.1, x: 0.54 },
+    ];
     for (const z of [-0.239, 0.239]) {
-      for (const [mat, y, x] of [
-        [red, 1.33, 0.3],
-        [yellow, 1.1, 0.54],
-      ]) {
+      for (const { mat, y, x } of pipes) {
         pipe(group, mat, [
           [half, y, z],
           [x + 0.15, y, z],
@@ -141,11 +144,12 @@ export function createBoardingWallKit(track) {
     const headerHeight = height - doorHeight;
     box(root, frame, 0, doorHeight + headerHeight / 2, 0, opening, headerHeight, 0.42);
     box(root, edge, 0, 0.015, 0, opening, 0.03, 0.42);
+    const pipes = [
+      { mat: red, y: 1.33, top: 2.67, x: 0.89 },
+      { mat: yellow, y: 1.1, top: 2.43, x: 0.72 },
+    ];
     for (const z of [-0.239, 0.239]) {
-      for (const [mat, y, top, x] of [
-        [red, 1.33, 2.67, 0.89],
-        [yellow, 1.1, 2.43, 0.72],
-      ]) {
+      for (const { mat, y, top, x } of pipes) {
         pipe(root, mat, [
           [-1, y, z],
           [-x, y, z],
@@ -240,7 +244,9 @@ export function createBoardingWallKit(track) {
       state.target = open ? 1 : 0;
       if (immediate) {
         state.progress = state.target;
-        for (const leaf of state.leaves) leaf.position.x = leaf.userData.travel * state.progress;
+        for (const leaf of state.leaves) {
+          leaf.position.x = leaf.userData.travel * state.progress;
+        }
       }
     },
     advanceDoor(root, dt) {
