@@ -478,7 +478,10 @@ export function createBoardingScene(onHex, onIdle) {
       wallKit.setDoor(object, Boolean(snapshot.doorStates[id]));
     }
     if (extractionDoor) {
-      wallKit.setDoor(extractionDoor, snapshot.units.some((unit) => unit.withdrawn));
+      wallKit.setDoor(
+        extractionDoor,
+        snapshot.units.some((unit) => unit.withdrawn)
+      );
     }
     for (const [id, floor] of cells) {
       const hex = floor.userData.hex;

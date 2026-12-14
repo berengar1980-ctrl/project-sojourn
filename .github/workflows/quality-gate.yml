@@ -33,13 +33,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Check Prettier
-        id: prettier
         run: npm run format:check
-      - name: Show exact formatting diff on failure
-        if: ${{ failure() && steps.prettier.outcome == 'failure' }}
-        run: |
-          npm exec -- prettier --write src/core/boarding-deck-geometry.ts src/data/boarding/boarding-maps.ts src/systems/boarding/boarding-geometry.ts src/systems/boarding/boarding-tactical-service.ts src/ui/boarding/boarding-scene.js src/ui/boarding/boarding-tactical-panel.ts tests/boarding/boarding-attacker-retreat.test.cjs tests/boarding/boarding-deck-layouts.test.cjs tests/boarding/boarding-extraction-cover.test.cjs
-          git diff --no-color
       - name: Check ESLint
         run: npm run lint
       - name: Check TypeScript

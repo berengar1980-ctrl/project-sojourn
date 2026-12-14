@@ -59,5 +59,10 @@ assert(compatibleBoardingCheckpoint(initial, partial));
 const loaded = createBoardingTacticalService({ ...options, restore: partial });
 assert(loaded.move('two', { q: 2, r: 3 }));
 assert.equal(loaded.retreat().outcome, 'retreat');
-assert(loaded.getSnapshot().units.slice(0, 2).every((unit) => unit.withdrawn));
+assert(
+  loaded
+    .getSnapshot()
+    .units.slice(0, 2)
+    .every((unit) => unit.withdrawn)
+);
 console.log('PASS individual extraction, preserved health and directional pillar cover');

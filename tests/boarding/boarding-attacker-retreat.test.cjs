@@ -6,7 +6,9 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { createBoardingTacticalService } = load('src/systems/boarding/boarding-tactical-service.ts');
-const { compatibleBoardingCheckpoint } = load('src/systems/boarding/boarding-checkpoint-service.ts');
+const { compatibleBoardingCheckpoint } = load(
+  'src/systems/boarding/boarding-checkpoint-service.ts'
+);
 const geometryPath = 'src/systems/boarding/boarding-geometry.ts';
 const { boardingInExtractionZone, boardingHexBlocked } = load(geometryPath);
 const { boardingMaps, boardingWreckDecks } = load('src/data/boarding/boarding-maps.ts');
