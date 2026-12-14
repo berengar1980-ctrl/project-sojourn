@@ -290,16 +290,24 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
             (entry) => entry.q === hex.q && entry.r === hex.r && !snapshot.doorStates[entry.id]
           );
       if (door) this.tactical.openDoor(selected.id, door.id);
-      else if (this.action === 'overwatch') {
-        if (this.tactical.overwatch(selected.id, hex)) this.action = 'move';
-      } else if (this.action === 'suppress') {
-        if (this.tactical.suppressArea(selected.id, hex)) this.action = 'move';
-      } else if (this.action === 'shoot' && selected.weapon.spreadMode === 'cone') {
-        if (this.tactical.fireCone(selected.id, hex) !== null) this.action = 'move';
-      } else if (target?.team === 'enemy') this.attackSelected(selected, target);
-      else if (this.action === 'move') this.tactical.move(selected.id, hex);
+      else this.actWithSelected(selected, hex, target);
     }
     this.render();
+  }
+
+  private actWithSelected(
+    selected: BoardingUnit,
+    hex: BoardingHex,
+    target: BoardingUnit | undefined
+  ): void {
+    if (this.action === 'overwatch') {
+      if (this.tactical.overwatch(selected.id, hex)) this.action = 'move';
+    } else if (this.action === 'suppress') {
+      if (this.tactical.suppressArea(selected.id, hex)) this.action = 'move';
+    } else if (this.action === 'shoot' && selected.weapon.spreadMode === 'cone') {
+      if (this.tactical.fireCone(selected.id, hex) !== null) this.action = 'move';
+    } else if (target?.team === 'enemy') this.attackSelected(selected, target);
+    else if (this.action === 'move') this.tactical.move(selected.id, hex);
   }
 
   private attackSelected(selected: BoardingUnit, target: BoardingUnit): void {

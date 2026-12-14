@@ -18,6 +18,17 @@ const units = (team) => [
   { id: team + '2', name: team + '2', team, hp: 10 },
 ];
 
+function extractionCells(map, attacker) {
+  const zone = [];
+  for (let q = 0; q < map.columns; q += 1) {
+    for (let r = 0; r < map.rows; r += 1) {
+      const cell = { q, r };
+      if (boardingInExtractionZone(map, cell, attacker)) zone.push(cell);
+    }
+  }
+  return zone;
+}
+
 for (const map of [...boardingMaps, ...boardingWreckDecks]) {
   for (const attacker of ['player', 'enemy']) {
     const options = {
@@ -32,13 +43,7 @@ for (const map of [...boardingMaps, ...boardingWreckDecks]) {
     const snapshot = structuredClone(initial);
     const attackers = snapshot.units.filter((unit) => unit.team === attacker);
     const defenders = snapshot.units.filter((unit) => unit.team !== attacker);
-    const zone = [];
-    for (let q = 0; q < map.columns; q += 1) {
-      for (let r = 0; r < map.rows; r += 1) {
-        const cell = { q, r };
-        if (boardingInExtractionZone(map, cell, attacker)) zone.push(cell);
-      }
-    }
+    const zone = extractionCells(map, attacker);
     assert(zone.length >= 2, 'two extraction positions: ' + map.id);
     for (const [i, unit] of attackers.entries()) Object.assign(unit, zone[i]);
     assert(attackers.every((unit) => !boardingHexBlocked(map, {}, unit.q, unit.r)));

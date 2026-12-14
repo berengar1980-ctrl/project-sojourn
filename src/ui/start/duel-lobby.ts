@@ -307,6 +307,13 @@ function openDuelBoarding(
   });
 }
 
+function createLobbySpaceCombat(setups: ReturnType<typeof duelSetups>, mapKind: DuelMapKind) {
+  // Preserve the same prepared combatants and shield defaults on every PvP map.
+  const seed = Math.floor(Math.random() * 0x7fffffff);
+  const arena = createDuelArena(mapKind, seed);
+  return createStrategicCombatService(setups[0]!, setups[1]!, seed, arena);
+}
+
 export function createDuelLobby(
   root: HTMLElement,
   onBack: () => void,
@@ -364,15 +371,7 @@ export function createDuelLobby(
     const generation = duelGeneration;
     const setups = duelSetups(drafts, ships);
     const hardpoints = getShipDefinition(setups[0]!.shipId)?.sprite.hardpoints;
-    // Preserve the same prepared combatants on every PvP map: in particular,
-    // never silently replace the working asteroid map's shield defaults.
-    const duelSeed = Math.floor(Math.random() * 0x7fffffff);
-    const combat = createStrategicCombatService(
-      setups[0]!,
-      setups[1]!,
-      duelSeed,
-      createDuelArena(mapSelect.value as DuelMapKind, duelSeed)
-    );
+    const combat = createLobbySpaceCombat(setups, mapSelect.value as DuelMapKind);
     onCombatActiveChange(true);
     activePanel = createFleetNativeCombatPanel({
       root,

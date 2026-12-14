@@ -46,6 +46,26 @@ export function reactToDisengagement(
   }
 }
 
+function canOverwatch(
+  map: BoardingMapDefinition,
+  doors: Readonly<Record<string, boolean>>,
+  units: readonly BoardingUnit[],
+  shooter: BoardingUnit,
+  mover: BoardingUnit
+): boolean {
+  return (
+    shooter.team !== mover.team &&
+    shooter.hp > 0 &&
+    !shooter.withdrawn &&
+    shooter.overwatch &&
+    shooter.overwatchTarget !== null &&
+    boardingInOverwatchArc(shooter, shooter.overwatchTarget, mover) &&
+    boardingHexDistance(shooter, mover) <= shooter.weapon.range &&
+    boardingHasLineOfSight(map, doors, shooter, mover) &&
+    !boardingAllyInFiringLine(units, shooter, mover)
+  );
+}
+
 export function reactToMovement(
   map: BoardingMapDefinition,
   doors: Readonly<Record<string, boolean>>,
@@ -66,19 +86,7 @@ export function reactToMovement(
     if (mover.hp <= 0 || !isActive()) return remaining;
   }
   for (const shooter of units) {
-    if (
-      shooter.team === mover.team ||
-      shooter.hp <= 0 ||
-      shooter.withdrawn ||
-      !shooter.overwatch ||
-      !shooter.overwatchTarget ||
-      !boardingInOverwatchArc(shooter, shooter.overwatchTarget, mover) ||
-      boardingHexDistance(shooter, mover) > shooter.weapon.range ||
-      !boardingHasLineOfSight(map, doors, shooter, mover) ||
-      boardingAllyInFiringLine(units, shooter, mover)
-    ) {
-      continue;
-    }
+    if (!canOverwatch(map, doors, units, shooter, mover)) continue;
     // Suppression disrupts fire-watch; that shot is lost rather than saved indefinitely.
     shooter.overwatch = false;
     shooter.overwatchTarget = null;
