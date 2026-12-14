@@ -326,7 +326,8 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
   }
 
   retreat(unitId?: string): BoardingEncounterSnapshot {
-    const playerAttacks = (this.options.allowRetreat ?? this.options.restore?.allowRetreat) !== false;
+    const allowRetreat = this.options.allowRetreat ?? this.options.restore?.allowRetreat;
+    const playerAttacks = allowRetreat !== false;
     const attacker = playerAttacks ? 'player' : 'enemy';
     if (this.outcome !== 'active' || this.activeTeam !== attacker) return this.getSnapshot();
     // Enemy evacuation is an explicit AI action, never a player button action.

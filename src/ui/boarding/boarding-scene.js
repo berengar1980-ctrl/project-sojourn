@@ -364,7 +364,9 @@ export function createBoardingScene(onHex, onIdle) {
         new THREE.BoxGeometry(bounds.maxX - bounds.minX, 0.12, bounds.maxZ - bounds.minZ)
       );
       const base = mesh(geometry, floorSideMaterial, mapGroup, new THREE.Vector3());
-      base.position.set((bounds.minX + bounds.maxX) / 2, -0.13, (bounds.minZ + bounds.maxZ) / 2);
+      const centerX = (bounds.minX + bounds.maxX) / 2;
+      const centerZ = (bounds.minZ + bounds.maxZ) / 2;
+      base.position.set(centerX, -0.13, centerZ);
     }
     center.copy(point({ q: (next.map.columns - 1) / 2, r: (next.map.rows - 1) / 2 }));
     corners = [0, next.map.columns - 1].flatMap((q) =>
@@ -489,7 +491,8 @@ export function createBoardingScene(onHex, onIdle) {
         hex,
         snapshot.allowRetreat ? 'player' : 'enemy'
       );
-      let tint = extraction ? (snapshot.allowRetreat ? 0x426b4c : 0x76513e) : 0x36434b;
+      const zoneTint = snapshot.allowRetreat ? 0x426b4c : 0x76513e;
+      let tint = extraction ? zoneTint : 0x36434b;
       if (boardingHexBlocked(snapshot.map, snapshot.doorStates, hex.q, hex.r)) tint = 0x24292c;
       if (reachable[id] > 0) tint = 0x3c6662;
       if (suppressed) tint = 0x795b35;

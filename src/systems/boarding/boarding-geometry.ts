@@ -158,16 +158,11 @@ export function boardingUnitAt(
   r: number,
   ignoredUnitId?: string
 ): BoardingUnit | null {
-  return (
-    units.find(
-      (unit) =>
-        unit.id !== ignoredUnitId &&
-        unit.hp > 0 &&
-        !unit.withdrawn &&
-        unit.q === q &&
-        unit.r === r
-    ) ?? null
-  );
+  const unit = units.find((entry) => {
+    if (entry.id === ignoredUnitId || entry.hp <= 0 || entry.withdrawn) return false;
+    return entry.q === q && entry.r === r;
+  });
+  return unit ?? null;
 }
 
 interface CubePoint {
@@ -258,9 +253,10 @@ export function boardingInExtractionZone(
   if (!walkable(hex) || !walkable(start)) return false;
   if (boardingHexDistance(start, hex) === 0) return true;
   if (boardingCanTraverse(map, {}, start, hex)) return true;
-  return boardingHexNeighbours(map, start).some(
-    (cell) => boardingCanTraverse(map, {}, start, cell) && boardingCanTraverse(map, {}, cell, hex)
-  );
+  return boardingHexNeighbours(map, start).some((cell) => {
+    const first = boardingCanTraverse(map, {}, start, cell);
+    return first && boardingCanTraverse(map, {}, cell, hex);
+  });
 }
 
 export function boardingTargetHasCover(

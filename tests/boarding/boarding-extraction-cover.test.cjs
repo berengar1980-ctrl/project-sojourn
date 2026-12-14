@@ -8,10 +8,8 @@ const root = path.resolve(__dirname, '../..');
 const geom = loadStandaloneTypeScriptModule(root, 'src/systems/boarding/boarding-geometry.ts');
 const servicePath = 'src/systems/boarding/boarding-tactical-service.ts';
 const { createBoardingTacticalService } = loadLegacyBoardingModule(root, servicePath);
-const { compatibleBoardingCheckpoint } = loadStandaloneTypeScriptModule(
-  root,
-  'src/systems/boarding/boarding-checkpoint-service.ts'
-);
+const checkpointPath = 'src/systems/boarding/boarding-checkpoint-service.ts';
+const { compatibleBoardingCheckpoint } = loadStandaloneTypeScriptModule(root, checkpointPath);
 
 const target = { q: 2, r: 2 };
 const pillarMap = {

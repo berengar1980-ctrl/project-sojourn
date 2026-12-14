@@ -50,13 +50,12 @@ function checkDoor(map, door, open, closedCells) {
   }
   assert(sides.has(-1) && sides.has(1), 'door opens from both sides: ' + map.id + door.id);
   const closed = { ...open, [door.id]: false };
-  const crossings = openCells(map, open).some((cell) =>
-    geom.boardingHexNeighbours(map, cell).some(
-      (next) =>
-        geom.boardingCanTraverse(map, open, cell, next) &&
-        !geom.boardingCanTraverse(map, closed, cell, next)
-    )
-  );
+  const crossings = openCells(map, open).some((cell) => {
+    return geom.boardingHexNeighbours(map, cell).some((next) => {
+      const canPass = geom.boardingCanTraverse(map, open, cell, next);
+      return canPass && !geom.boardingCanTraverse(map, closed, cell, next);
+    });
+  });
   assert(crossings, 'closed door blocks a real step: ' + map.id + door.id);
 }
 

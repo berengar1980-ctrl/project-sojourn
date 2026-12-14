@@ -72,8 +72,7 @@ function boardingActionControls(
     cannotShoot,
     cannotSuppress: cannotShoot || !selected?.weapon.canSuppress,
     cannotOverwatch: !selected || selected.ap < 2 || selected.combatUsed,
-    cannotHold:
-      !canAct || cannotShoot || !selected || !boardingCanHoldCover(snapshot.map, selected),
+    cannotHold: !canAct || cannotShoot || !selected || !boardingCanHoldCover(snapshot.map, selected),
   };
 }
 
@@ -185,9 +184,9 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     if (range === 1 && this.tactical.melee(enemy.id, target.id)) return;
     if (range <= enemy.weapon.range && this.enemyFire(enemy, target)) return;
 
-    const adjacentDoor = snapshot.map.doors.find(
-      (door) => boardingCanOpenDoor(snapshot.map, snapshot.doorStates, enemy, door)
-    );
+    const adjacentDoor = snapshot.map.doors.find((door) => {
+      return boardingCanOpenDoor(snapshot.map, snapshot.doorStates, enemy, door);
+    });
     if (adjacentDoor) this.tactical.openDoor(enemy.id, adjacentDoor.id);
     this.moveEnemyToward(enemy, target);
     this.attackAfterEnemyMove(enemy.id, target.id);
@@ -219,9 +218,9 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
       this.tactical.retreat(enemy.id);
       return;
     }
-    const door = snapshot.map.doors.find((candidate) =>
-      boardingCanOpenDoor(snapshot.map, snapshot.doorStates, enemy, candidate)
-    );
+    const door = snapshot.map.doors.find((candidate) => {
+      return boardingCanOpenDoor(snapshot.map, snapshot.doorStates, enemy, candidate);
+    });
     if (door) this.tactical.openDoor(enemy.id, door.id);
     this.moveEnemyToward(enemy, entry);
     this.tactical.retreat(enemy.id);
