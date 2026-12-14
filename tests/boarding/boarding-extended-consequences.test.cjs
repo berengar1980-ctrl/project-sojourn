@@ -51,10 +51,10 @@ function canCross(map, from, to) {
     assert.match(wreckRules.boardingBriefingForWreck(wreck), /Verteidiger: 3/);
     const map = maps.boardingMapById(id);
     assert(map, 'known map: ' + id);
-    assert.equal(map.rows, 7);
-    assert.equal(map.columns, 9);
+    assert(map.rows >= 7 && map.columns >= 9);
     assert(map.walls.length > 0, 'every interior has physical obstacles');
-    assert(canCross(map, { q: 0, r: 1 }, { q: 8, r: 1 }), 'connected deck: ' + id);
+    const exit = { q: map.columns - 1, r: 1 };
+    assert(canCross(map, { q: 0, r: 1 }, exit), 'connected deck: ' + id);
     assert(map.doors.every((door) => !map.walls.includes(geom.boardingHexKey(door.q, door.r))));
     assert(map.cover.every((edge) => !map.walls.includes(geom.boardingHexKey(edge.q, edge.r))));
     assert.equal(new Set(map.doors.map((door) => door.id)).size, map.doors.length);

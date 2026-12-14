@@ -3137,3 +3137,11 @@ Darstellungsoptionen der Map-Definition; ältere Snapshots ohne diese Angaben
 verwenden weiterhin die Standardgeometrien. Die logischen Wandfelder,
 Türzustände, Kollisionsregeln, Kampfauswertung und Career-Checkpoints bleiben
 unverändert. Keine neue Save-Version oder Migration erforderlich.
+
+### Überarbeitete Enterkampf-Deckpläne
+
+Die 13 Karten behalten ihre IDs. Neue Begegnungen verwenden die neuen Maße und
+Deckpläne. Bereits gespeicherte Begegnungen laden weiterhin ihre vollständige
+Map aus dem vorhandenen Snapshot, einschließlich alter Wand-, Tür- und
+Einheitenkoordinaten. Optionale Boden- und Wanddarstellungen besitzen einen
+Fallback; keine Save-Migration oder Änderung der Zustandsautorität.

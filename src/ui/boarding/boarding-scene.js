@@ -142,7 +142,9 @@ export function createBoardingScene(onHex, onIdle) {
     if (map.doors.some((door) => key(door) === key(hex))) return 'hazard';
     if (map.cover.some((cover) => key(cover) === key(hex))) return 'hazard';
     const variation = (hex.q * 17 + hex.r * 31 + hex.q * hex.r * 7) % 20;
-    return variation < 3 ? 'grate' : variation < 5 ? 'maintenance' : 'steel';
+    if (variation < 2) return 'grate';
+    if (variation < 4) return 'maintenance';
+    return map.floorStyle ?? 'steel';
   }
 
   function setFloorTint(floor, tint) {

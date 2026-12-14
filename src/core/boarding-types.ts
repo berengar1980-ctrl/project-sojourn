@@ -32,6 +32,7 @@ export interface BoardingMapDefinition {
   readonly doors: readonly BoardingDoor[];
   readonly cover: readonly BoardingCoverEdge[];
   readonly wallVisuals?: Readonly<Record<string, BoardingWallVisual>>;
+  readonly floorStyle?: 'steel' | 'grate' | 'maintenance';
 }
 
 export interface BoardingWeaponProfile {

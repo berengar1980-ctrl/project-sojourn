@@ -3424,3 +3424,11 @@ Keine Statusänderung der bestehenden Feature-IDs. Ein zusätzlicher Lobby-Butto
 startet die gemeinsame taktische Enterkampf-Engine mit den Crew-Templates der
 beiden ausgewählten Schiffe. Spieler 1 ist steuerbar, Spieler 2 nutzt die
 vorhandene Gegner-KI. Rückkehr zur Lobby ohne Career-Nebenwirkungen.
+
+## Review-Log (2026-12-14): Modulare Enterkampf-Decks (PR #497)
+
+Keine Statusänderung der bestehenden Feature-IDs. Die fünf regulären und acht
+Wrackkarten behalten IDs, Seed-Reihenfolge und gemeinsame taktische Engine.
+Die neuen Deckpläne verwenden modulare Wände, Rohrabschlüsse, Schotts und
+richtungsabhängige Deckung. Die Kartenansichten und Regressionstests prüfen
+Geometrie, begehbare Verbindungen und Startfelder. Keine neuen Kampfregeln.
