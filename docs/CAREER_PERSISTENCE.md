@@ -3154,3 +3154,10 @@ und Crew-Identität bleiben unverändert. Evakuierte Einheiten sind nicht mehr
 Teil der taktischen Aktionen oder Feldbelegung. Alte Snapshots ohne diese
 Eigenschaft bleiben gültig. Neue Pfeiler und Extraktionsanker sind statische
 Map-Daten. Wrackkarten behalten vorerst ihren bisherigen Rückzug.
+
+### Rechtwinklige Deckgeometrie
+
+Neue Begegnungen verwenden gemeinsame rechtwinklige Wandsegmente und eine
+rechteckige Deckfläche. Die Geometrie ist statischer Teil der Map im bereits
+vorhandenen taktischen Snapshot. Ältere Karten ohne Segmente nutzen weiterhin
+ihre Hexfeld-Wände. Keine Änderung der Crew-, Sektor- oder Karriere-Autorität.

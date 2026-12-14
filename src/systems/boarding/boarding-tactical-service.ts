@@ -160,7 +160,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     const costs = this.reachable(unitId);
     const cost = costs[boardingHexKey(target.q, target.r)];
     if (cost === undefined || cost <= 0 || cost > unit.ap) return false;
-    const path = boardingMovementPath(this.map, costs, target, cost);
+    const path = boardingMovementPath(this.map, costs, target, cost, this.doorStates);
     if (!path) return false;
     unit.holdingCover = false;
     let travelled = 0;
@@ -185,6 +185,10 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     const door = this.map.doors.find((entry) => entry.id === doorId);
     if (!unit || !door || unit.ap < 1 || this.doorStates[doorId]) return false;
     if (boardingHexDistance(unit, door) !== 1) return false;
+    if (this.map.deckWalls) {
+      const open = { ...this.doorStates, [doorId]: true };
+      if (!boardingHasLineOfSight(this.map, open, unit, door)) return false;
+    }
     this.doorStates[doorId] = true;
     this.present({ kind: 'door', doorId });
     unit.ap -= 1;
@@ -231,6 +235,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
   melee(attackerId: string, targetId: string): BoardingAttackResult | null {
     const pair = this.attackPair(attackerId, targetId);
     if (!pair || boardingHexDistance(pair.attacker, pair.target) !== 1) return null;
+    if (!boardingHasLineOfSight(this.map, this.doorStates, pair.attacker, pair.target)) return null;
     return this.resolveAttack(pair.attacker, pair.target, meleeChance(pair.attacker), true);
   }
 
@@ -408,7 +413,8 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
       previous,
       next,
       (attacker, target, chance, melee) => this.reactiveAttack(attacker, target, chance, melee),
-      () => this.outcome === 'active'
+      () => this.outcome === 'active',
+      (enemy, position) => boardingHasLineOfSight(this.map, this.doorStates, enemy, position)
     );
   }
 

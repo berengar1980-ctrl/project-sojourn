@@ -23,6 +23,23 @@ export interface BoardingWallVisual {
   readonly rotationDegrees?: number;
 }
 
+/** Orthogonal wall segment in the same world coordinates as the 3D scene. */
+export interface BoardingDeckWall {
+  readonly x1: number;
+  readonly z1: number;
+  readonly x2: number;
+  readonly z2: number;
+  readonly pipes: boolean;
+  readonly doorId?: string;
+}
+
+export interface BoardingDeckBounds {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minZ: number;
+  readonly maxZ: number;
+}
+
 export interface BoardingMapDefinition {
   readonly id: string;
   readonly name: string;
@@ -35,6 +52,9 @@ export interface BoardingMapDefinition {
   readonly floorStyle?: 'steel' | 'grate' | 'maintenance';
   readonly pillars?: readonly string[];
   readonly extraction?: BoardingHex;
+  readonly enemyEntry?: BoardingHex;
+  readonly deckBounds?: BoardingDeckBounds;
+  readonly deckWalls?: readonly BoardingDeckWall[];
 }
 
 export interface BoardingWeaponProfile {

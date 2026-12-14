@@ -1,4 +1,9 @@
 import type { BoardingHex, BoardingMapDefinition, BoardingUnit } from '../../core/boarding-types';
+import {
+  BOARDING_MODEL_CLEARANCE,
+  boardingDeckPoint,
+  boardingDeckWallHit,
+} from '../../core/boarding-deck-geometry';
 
 const DIRECTIONS = [
   [1, 0],
@@ -57,8 +62,48 @@ export function boardingHexBlocked(
   q: number,
   r: number
 ): boolean {
+  if (q < 0 || r < 0 || q >= map.columns || r >= map.rows) return true;
+  if (map.deckWalls) {
+    const point = boardingDeckPoint({ q, r });
+    if (deckWallBlocks(map, doorStates, point, point, BOARDING_MODEL_CLEARANCE)) return true;
+  }
   const pillar = map.pillars?.includes(boardingHexKey(q, r));
   return wallOrDoorBlocked(map, doorStates, q, r) || Boolean(pillar);
+}
+
+function deckWallBlocks(
+  map: BoardingMapDefinition,
+  doors: Readonly<Record<string, boolean>>,
+  from: ReturnType<typeof boardingDeckPoint>,
+  to: ReturnType<typeof boardingDeckPoint>,
+  clearance: number
+): boolean {
+  return Boolean(
+    map.deckWalls?.some(
+      (wall) =>
+        (!wall.doorId || !doors[wall.doorId]) &&
+        boardingDeckWallHit(from, to, wall, clearance)
+    )
+  );
+}
+
+/** Every move is a single axial neighbor step with a swept model clearance test. */
+export function boardingCanTraverse(
+  map: BoardingMapDefinition,
+  doors: Readonly<Record<string, boolean>>,
+  from: BoardingHex,
+  to: BoardingHex
+): boolean {
+  if (boardingHexDistance(from, to) !== 1) return false;
+  if (boardingHexBlocked(map, doors, from.q, from.r)) return false;
+  if (boardingHexBlocked(map, doors, to.q, to.r)) return false;
+  return !deckWallBlocks(
+    map,
+    doors,
+    boardingDeckPoint(from),
+    boardingDeckPoint(to),
+    BOARDING_MODEL_CLEARANCE
+  );
 }
 
 export function boardingUnitAt(
@@ -122,9 +167,9 @@ export function boardingHasLineOfSight(
   first: BoardingHex,
   second: BoardingHex
 ): boolean {
-  const blocked = lineHexes(first, second).some((hex) =>
-    wallOrDoorBlocked(map, doorStates, hex.q, hex.r)
-  );
+  const blocked = map.deckWalls
+    ? deckWallBlocks(map, doorStates, boardingDeckPoint(first), boardingDeckPoint(second), 0)
+    : lineHexes(first, second).some((hex) => wallOrDoorBlocked(map, doorStates, hex.q, hex.r));
   return !blocked && !pillarHexes(map).some((pillar) => pillarBlocks(first, second, pillar));
 }
 
@@ -161,9 +206,10 @@ export function boardingInExtractionZone(map: BoardingMapDefinition, hex: Boardi
   if (!start || boardingHexDistance(start, hex) > 2) return false;
   const walkable = (cell: BoardingHex) => !boardingHexBlocked(map, {}, cell.q, cell.r);
   if (!walkable(hex) || !walkable(start)) return false;
-  if (boardingHexDistance(start, hex) <= 1) return true;
+  if (boardingHexDistance(start, hex) === 0) return true;
+  if (boardingCanTraverse(map, {}, start, hex)) return true;
   return boardingHexNeighbours(map, start).some(
-    (cell) => walkable(cell) && boardingHexDistance(cell, hex) === 1
+    (cell) => boardingCanTraverse(map, {}, start, cell) && boardingCanTraverse(map, {}, cell, hex)
   );
 }
 

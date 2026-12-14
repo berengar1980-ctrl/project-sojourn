@@ -25,7 +25,8 @@ export function reactToDisengagement(
   previous: BoardingHex,
   next: BoardingHex,
   react: Reaction,
-  isActive: () => boolean
+  isActive: () => boolean,
+  visible: (enemy: BoardingUnit, position: BoardingHex) => boolean = () => true
 ): void {
   for (const enemy of units) {
     if (
@@ -34,7 +35,8 @@ export function reactToDisengagement(
       enemy.withdrawn ||
       enemy.reactionUsed ||
       boardingHexDistance(enemy, previous) !== 1 ||
-      boardingHexDistance(enemy, next) <= 1
+      boardingHexDistance(enemy, next) <= 1 ||
+      !visible(enemy, previous)
     ) {
       continue;
     }
@@ -56,9 +58,7 @@ export function reactToMovement(
   let remaining = [...zones];
   for (const zone of zones) {
     if (zone.team === mover.team || boardingHexDistance(zone.center, mover) > 1) continue;
-    const owner = units.find(
-      (unit) => unit.id === zone.ownerId && unit.hp > 0 && !unit.withdrawn
-    );
+    const owner = units.find((unit) => unit.id === zone.ownerId && unit.hp > 0 && !unit.withdrawn);
     if (!owner || !boardingHasLineOfSight(map, doors, owner, mover)) continue;
     remaining = remaining.filter((entry) => entry !== zone);
     mover.suppressed = true;

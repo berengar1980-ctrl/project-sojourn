@@ -48,7 +48,12 @@ export function boardingRosterMarkup(snapshot: BoardingEncounterSnapshot): strin
                 : 'EINSATZBEREIT';
           const body = `${boardingPortraitMarkup(unit)}<span><strong>${escapeBoardingText(unit.name)}</strong><small>LP ${unit.hp}/${unit.maxHp} · AP ${unit.ap}</small><small>${condition}</small></span>`;
           const classes = 'boarding-roster-card' + selected;
-          if (team === 'player' && unit.hp > 0 && !unit.withdrawn && snapshot.outcome === 'active') {
+          if (
+            team === 'player' &&
+            unit.hp > 0 &&
+            !unit.withdrawn &&
+            snapshot.outcome === 'active'
+          ) {
             return `<button type="button" class="${classes}" data-boarding-unit="${escapeBoardingText(unit.id)}">${body}</button>`;
           }
           return `<div class="${classes}">${body}</div>`;

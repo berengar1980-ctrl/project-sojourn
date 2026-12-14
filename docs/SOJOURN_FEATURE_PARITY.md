@@ -3439,3 +3439,9 @@ Reguläre Enterkämpfe erlauben die individuelle Evakuierung im Zweifeldradius.
 Die neuen Karten verwenden physische Pfeiler statt abstrakter Deckungskanten.
 Bewegung bleibt auf dem Hexraster, direkte Pfeiler-Sichtlinien sind blockiert.
 Keine Statusänderung der bestehenden Feature-IDs.
+
+### 14.12.2026 · Rechtwinklige Deckgeometrie
+
+Keine Statusänderung der bestehenden Feature-IDs. Darstellung und taktische
+Bewegung verwenden dieselben orthogonalen Wandsegmente; Hexschritte und
+Sichtlinien berücksichtigen die tatsächlichen Wand- und Türflächen.

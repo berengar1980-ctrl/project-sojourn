@@ -70,7 +70,8 @@ function boardingActionControls(
     cannotShoot,
     cannotSuppress: cannotShoot || !selected?.weapon.canSuppress,
     cannotOverwatch: !selected || selected.ap < 2 || selected.combatUsed,
-    cannotHold: !canAct || cannotShoot || !selected || !boardingCanHoldCover(snapshot.map, selected),
+    cannotHold:
+      !canAct || cannotShoot || !selected || !boardingCanHoldCover(snapshot.map, selected),
   };
 }
 
