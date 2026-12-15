@@ -2519,3 +2519,13 @@ nutzt hasClearTractorPath. Das Einsammeln entfernt die Kapsel aus der gemeinsame
 Körperliste. Keine Änderung der F01–F08-Abnahme. Der Test
 tests/combat/pod-recovery-fleet.test.cjs prüft u. a. vier Kartenvarianten,
 neutralen Beschuss und die Rückkehr zum Ausgang. Die grafische Abnahme steht aus.
+
+### Optional player flight control (2026-12-15)
+
+Autopilot on retains the existing navigation and tactical flight paths. Autopilot
+ off selects a shared manual command adapter for the live player actor in local
+mining, salvage and combat, including 1vs1. It delegates translation, turning,
+braking and drift to the canonical ship integrator; contact and weapon ownership
+are unchanged. Civilian work/navigation orders are cancelled on manual takeover.
+No star-map routing changes. Integrated source change; local build and in-game
+acceptance pending, no claim of F01–F09 reacceptance.

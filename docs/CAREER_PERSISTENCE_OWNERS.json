@@ -1,6 +1,10 @@
 {
   "version": 1,
   "modules": {
+    "src/systems/navigation/manual-flight-control.ts": {
+      "mode": "transient",
+      "reason": "Live keyboard commands leased to the selected physical actor; pose and equipment retain existing checkpoint owners. Input leases are never serialized."
+    },
     "src/systems/salvage/relic-hunt.ts": {
       "mode": "derived",
       "reason": "The event seed determines archive, recorders and reward. Existing wreck inspection flags and component status retain progress."

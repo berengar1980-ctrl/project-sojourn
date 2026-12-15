@@ -1,3 +1,4 @@
+import { advanceManualFlight, type ManualFlightInput } from '../navigation/manual-flight-control';
 import type { SalvageWreck } from '../../core/salvage-types';
 import type { LocalShipState } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
@@ -59,4 +60,23 @@ export function salvageApproachPoint(
   wreck: SalvageWreck
 ): WorldPoint {
   return clampPoint(workPoint(ship, wreck), options.field.width, options.field.height);
+}
+
+export function advanceSalvageManualFlight(
+  options: SalvageRuntimeOptions,
+  ship: LocalShipState,
+  input: ManualFlightInput,
+  dt: number
+): void {
+  advanceManualFlight(
+    ship,
+    input,
+    options.flightPerformance ?? {
+      combatSpeed: options.approachSpeed,
+      accelerationMetersPerSecond2: 30,
+      turnRateRadiansPerSecond: 1.15 * (options.turnRateMultiplier ?? 1),
+    },
+    shipFlightBounds(options.field.width, options.field.height),
+    dt
+  );
 }

@@ -1,3 +1,4 @@
+import { advanceManualFlight, type ManualFlightInput } from '../navigation/manual-flight-control';
 import type { WorldPoint } from '../../core/world-types';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import type { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
@@ -35,5 +36,23 @@ export function advanceLocalInertialNavigation(
       bounds: shipFlightBounds(options.instance.width, options.instance.height),
     },
     deltaSeconds
+  );
+}
+
+export function advanceLocalManualFlight(
+  options: LocalSpaceServiceOptions,
+  input: ManualFlightInput,
+  dt: number
+): void {
+  advanceManualFlight(
+    options.instance.ship,
+    input,
+    options.flightPerformance ?? {
+      combatSpeed: options.approachSpeed,
+      accelerationMetersPerSecond2: 30,
+      turnRateRadiansPerSecond: 1.15 * (options.turnRateMultiplier ?? 1),
+    },
+    shipFlightBounds(options.instance.width, options.instance.height),
+    dt
   );
 }

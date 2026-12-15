@@ -79,7 +79,7 @@ export function shipTractorAccelerationFactor(
   return anchor ? 1.2 : 1;
 }
 
-function standardShipManeuver(
+export function standardShipManeuver(
   position: WorldPoint,
   direction: WorldPoint,
   referenceSpeed: number,

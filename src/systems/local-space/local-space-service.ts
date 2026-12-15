@@ -1,3 +1,4 @@
+import { manualFlightInput } from '../navigation/manual-flight-control';
 import type { HullCondition } from '../../core/hull-scars';
 import { boundedSimulationStep, LOCAL_PHYSICS_STEP_SECONDS } from '../../core/simulation-step';
 import type {
@@ -13,7 +14,7 @@ import type { WorldPoint } from '../../core/world-types';
 import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/physical-ship-state';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
-import { advanceLocalInertialNavigation } from './local-space-inertial-navigation';
+import { advanceLocalInertialNavigation, advanceLocalManualFlight } from './local-space-inertial-navigation';
 import {
   createShieldWorldGeometry,
   type ShieldWorldGeometry,
@@ -113,11 +114,9 @@ class LocalSpaceRuntime implements LocalSpaceService {
       options.instance.ship
     );
   }
-
   getShipWorldVelocity(): WorldPoint {
     return localShipVelocity(this.instance.ship);
   }
-
   getSnapshot(): LocalSpaceSnapshot {
     return {
       instance: this.instance,
@@ -147,7 +146,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.selectedAsteroidId = id;
     return this.getSnapshot();
   }
-
   setMiningResourceSelection(resourceIds: MiningResourceSelection): LocalSpaceSnapshot {
     if (this.miningEvents.pending) return this.getSnapshot();
     const asteroid = selectedAsteroid(
@@ -158,15 +156,12 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.miningResources.setSelection(asteroid, resourceIds);
     return this.getSnapshot();
   }
-
   getMiningRouteOptions(): RoutePlanningOptions | null {
     return selectedWreckAwareRouteOptions(this.options, this.selectedAsteroidId, this.shield);
   }
-
   getShortRangeScanRouteOptions(): RoutePlanningOptions | null {
     return this.getMiningRouteOptions();
   }
-
   getPointRouteOptions(target: WorldPoint): PointRoutePlanningOptions {
     return pointWreckAwareRouteOptions(this.options, target, this.shield);
   }
@@ -208,7 +203,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.prepareApproach(route);
     return this.getSnapshot();
   }
-
   startShortRangeScan(route: readonly WorldPoint[]): LocalSpaceSnapshot {
     if (!this.shipSystems.scanAvailable || this.miningEvents.pending) return this.getSnapshot();
     const asteroid = selectedAsteroid(this.instance, this.selectedAsteroidId);
@@ -304,6 +298,9 @@ class LocalSpaceRuntime implements LocalSpaceService {
         this.instance.height
       );
     }
+    const manual = manualFlightInput(this.instance.ship);
+    if (manual && this.miningPhase !== 'idle') this.finishMining();
+    if (manual && this.navigationTarget) this.finishManualNavigation();
     const asteroid = selectedAsteroid(
       this.instance,
       this.approachPurpose === 'scan' ? this.scanTargetId : this.miningTargetId
@@ -314,7 +311,11 @@ class LocalSpaceRuntime implements LocalSpaceService {
       clamped,
       this.miningPhase !== 'idle' && !combatOwnsBodies
     );
-    if (!asteroid && this.miningPhase !== 'idle') {
+    if (manual) {
+      advanceLocalManualFlight(this.options, manual, clamped);
+      this.stationKeepingPosition = { ...this.instance.ship.position };
+      resetIdleStationKeeping(this.idleStationKeeping, this.instance.ship);
+    } else if (!asteroid && this.miningPhase !== 'idle') {
       this.finishMining();
     } else if (this.miningPhase === 'idle' && this.navigationTarget) {
       this.updateManualNavigation(clamped);

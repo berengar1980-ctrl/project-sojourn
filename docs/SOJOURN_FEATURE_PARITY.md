@@ -3458,3 +3458,9 @@ Statusänderung der Feature-IDs oder zweite taktische Engine.
 Alle fünf vorhandenen Porträtplätze werden unterstützt. Die Auswahl
 behält ihre bisherigen IDs und den Fehler-Fallback bei fehlenden Bildern.
 Keine Statusänderung der Feature-IDs.
+
+## Review-Log (2026-12-15): Optional local Autopilot
+
+New opt-in player flight commands in local fields and native combat; existing
+automatic weapons, NPC navigation and star-map travel remain the default.
+Manual input never automatically starts cinematic mode. Validation pending.

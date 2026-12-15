@@ -3184,3 +3184,10 @@ Save-Version oder Migration erforderlich.
 Alle fünf bestehenden Porträt-IDs werden auf ihre jeweiligen WebP-Dateien
 abgebildet. Gespeicherte IDs, Profilstruktur und Crew-Identitäten bleiben
 unverändert; keine Save-Migration erforderlich.
+
+### Local Autopilot toggle (2026-12-15)
+
+Manual input is transient and leased only to the live selected physical actor.
+It is not a new physical-pose, equipment or save owner. The existing position,
+velocity and heading remain authoritative. Restored/new sessions default to
+Autopilot on; pressed keys, camera state and input leases are not serialized.

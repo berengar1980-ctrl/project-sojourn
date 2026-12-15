@@ -1,3 +1,4 @@
+import { manualFlightViewActive } from '../../flight/autopilot-control';
 import type { StrategicCombatSnapshot } from '../../../systems/combat/strategic-combat-types';
 import { getShipDefinition } from '../../../systems/ships';
 import type { CombatCamera } from '../combat-camera';
@@ -65,7 +66,10 @@ export class CinematicSession {
 
   private toggle(): void {
     if (this.active) this.director.stop(this.camera);
-    else this.director.start(this.camera, performance.now() / 1000);
+    else {
+      if (manualFlightViewActive(this.canvas.ownerDocument)) return;
+      this.director.start(this.camera, performance.now() / 1000);
+    }
     this.replay.reset();
     this.overlay?.setActive(this.active);
     this.syncTargets();
