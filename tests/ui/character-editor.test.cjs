@@ -44,14 +44,14 @@ assert.notStrictEqual(detached.stationSkills, profile.stationSkills);
 detached.stationSkills.piloting = 11;
 assert.equal(profile.stationSkills.piloting, 35);
 assert.deepEqual(PORTRAIT_IDS, [1, 2, 3, 4, 5]);
-for (const id of [1, 4, 5]) {
-  assert.equal(playerPortraitUrl(id), '/portraits/portrait-' + id + '.webp');
-  // A portrait is optional; the picker replaces a missing image with a placeholder.
-  const image = path.join(root, 'public/portraits/portrait-' + id + '.webp');
-  if (fs.existsSync(image)) assert(fs.statSync(image).size > 0);
+for (const id of PORTRAIT_IDS) {
+  const url = '/portraits/portrait-' + id + '.webp';
+  assert.equal(playerPortraitUrl(id), url);
+  const image = fs.readFileSync(path.join(root, 'public', url.slice(1)));
+  assert.equal(image.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+  assert.equal(image.readUInt32LE(4) + 8, image.length);
 }
-assert.equal(playerPortraitUrl(2), null);
-assert.equal(playerPortraitUrl(3), null);
 for (const invalid of [
   { ...profile, captainName: ' ' },
   { ...profile, shipName: '\n' },

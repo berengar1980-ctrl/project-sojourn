@@ -3178,3 +3178,9 @@ Hilfsfunktionen ohne eigene Speicherautorität. Beide sind im Owner-Register
 als `derived` klassifiziert. Der bestehende taktische Snapshot bleibt für
 Einheitenzustand, Zufallsfolge, Türen und Kampfausgang maßgeblich; keine neue
 Save-Version oder Migration erforderlich.
+
+### Spielerporträts
+
+Alle fünf bestehenden Porträt-IDs werden auf ihre jeweiligen WebP-Dateien
+abgebildet. Gespeicherte IDs, Profilstruktur und Crew-Identitäten bleiben
+unverändert; keine Save-Migration erforderlich.

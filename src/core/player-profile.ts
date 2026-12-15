@@ -100,10 +100,8 @@ export function snapshotPlayerProfile(profile: PlayerProfile): PlayerProfile {
   };
 }
 
-export function playerPortraitUrl(portraitId: PortraitId): string | null {
-  return portraitId === 2 || portraitId === 3
-    ? null
-    : '/portraits/portrait-' + portraitId + '.webp';
+export function playerPortraitUrl(portraitId: PortraitId): string {
+  return '/portraits/portrait-' + portraitId + '.webp';
 }
 
 export function withPlayerShipName(
