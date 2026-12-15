@@ -53,7 +53,6 @@ import { applyFieldShipContacts } from './local-space-wreck-contacts';
 import { LocalSpaceScanClock } from './local-space-scan-clock';
 import type { LocalSpaceServiceOptions } from './local-space-options';
 import { createLocalSpaceShipSystems } from './local-space-ship-systems';
-
 class LocalSpaceRuntime implements LocalSpaceService {
   private readonly instance: LocalSpaceInstance;
   private readonly turnRateMultiplier: number;
@@ -79,7 +78,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
   private miningHoldOffset: WorldPoint | null = null;
   private stationKeepingPosition: WorldPoint;
   private readonly idleStationKeeping: IdleStationKeepingState;
-
   constructor(private readonly options: LocalSpaceServiceOptions) {
     this.instance = options.instance;
     ensureLocalShipPhysicalState(this.instance.ship);
@@ -298,9 +296,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
         this.instance.height
       );
     }
-    const manual = manualFlightInput(this.instance.ship);
-    if (manual && this.miningPhase !== 'idle') this.finishMining();
-    if (manual && this.navigationTarget) this.finishManualNavigation();
+    const manual = this.prepareManualFlight();
     const asteroid = selectedAsteroid(
       this.instance,
       this.approachPurpose === 'scan' ? this.scanTargetId : this.miningTargetId
@@ -357,6 +353,12 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.miningResources.advanceChunks(this.instance.ship, clamped);
     return this.getSnapshot();
   }
+  private prepareManualFlight() {
+    const manual = manualFlightInput(this.instance.ship);
+    if (manual && this.miningPhase !== 'idle') this.finishMining();
+    if (manual && this.navigationTarget) this.finishManualNavigation();
+    return manual;
+  }
   private prepareApproach(route: readonly WorldPoint[]): void {
     this.finishManualNavigation();
     this.miningAccumulator = 0;
@@ -401,7 +403,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     }
     this.navigationRoute = this.advanceInertial(target, deltaSeconds);
   }
-
   private advanceInertial(target: WorldPoint, deltaSeconds: number): readonly WorldPoint[] {
     const runtime = this.inertialNavigation;
     return advanceLocalInertialNavigation(runtime, this.options, this.shield, target, deltaSeconds);
@@ -493,7 +494,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     if (result.exhausted) this.finishMining();
   }
 }
-
 export function createLocalSpaceService(options: LocalSpaceServiceOptions): LocalSpaceService {
   return new LocalSpaceRuntime(options);
 }
