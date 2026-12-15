@@ -36,6 +36,9 @@ jobs:
       - name: Manual command regression
         if: always()
         run: node tests/navigation/manual-flight-control.test.cjs
+      - name: Headless fleet campaign regression
+        if: always()
+        run: node tests/combat/fleet-campaign-scenario.test.cjs
       - name: Existing combat replay tests
         if: always()
         run: |

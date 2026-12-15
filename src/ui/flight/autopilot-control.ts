@@ -178,7 +178,8 @@ export function syncAutopilotControl(root: HTMLElement, ship: PhysicalShipState 
     controls.delete(root);
     control = undefined;
   }
-  if (!ship) return;
+  // Headless campaign simulations intentionally have no browser document.
+  if (!ship || !root.ownerDocument) return;
   if (control) control.update(ship);
   else controls.set(root, new AutopilotControl(root, ship));
 }
