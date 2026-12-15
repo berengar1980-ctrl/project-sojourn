@@ -1,3 +1,4 @@
+import { manualFlightInput } from '../navigation/manual-flight-control';
 import type { HullCondition } from '../../core/hull-scars';
 import type { SalvageLocalSpaceService, SalvageRuntimeOptions } from './salvage-local-space-types';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
@@ -43,6 +44,7 @@ import { resetAutopilotMotion } from '../local-space/local-space-autopilot';
 import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
 import {
   advanceSalvageInertialNavigation,
+  advanceSalvageManualFlight,
   salvageNavigationArrived,
   salvageApproachPoint,
 } from './salvage-inertial-navigation';
@@ -180,7 +182,6 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     this.beginWorkAt(wreck, 'diagnose', null, distressDiagnosisInRange(this.ship.position, wreck));
     return this.getSnapshot();
   }
-
   startStrip(
     wreckId: string,
     resourceIds: EconomyResourceId | readonly EconomyResourceId[]
@@ -194,7 +195,6 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     this.beginWorkAt(wreck, 'strip', first, salvageWorkInRange(this.ship.position, wreck));
     return this.getSnapshot();
   }
-
   startComponentRecovery(wreckId: string): SalvageLocalSpaceSnapshot {
     const wreck = findSalvageWreck(this.options.field, wreckId);
     if (
@@ -282,6 +282,8 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
         this.options.sensorModifier ?? 1,
         this.options.sensorCrewSkill ?? this.options.crewSkill
       );
+      const manual = this.combatOwnsShip ? undefined : manualFlightInput(this.ship);
+      if (manual && this.phase !== 'idle') this.finishIdle();
       const stabilizing = advanceSalvageLocalMotion(
         this.options.field,
         this.ship,
@@ -292,9 +294,11 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
         combatOwnsBodies === true,
         this.combatOwnsShip ? undefined : this.options.workTractor,
         this.options.shipLengthMeters,
-        !this.combatOwnsShip
+        !this.combatOwnsShip && !manual
       );
-      if (this.phase === 'navigating' || this.phase === 'approaching') {
+      if (manual) {
+        advanceSalvageManualFlight(this.options, this.ship, manual, delta);
+      } else if (this.phase === 'navigating' || this.phase === 'approaching') {
         this.updateRoute(delta);
       } else if (this.phase === 'inspecting' && !stabilizing) {
         this.updateInspection(delta);

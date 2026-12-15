@@ -63,6 +63,11 @@ export function playerCombatView(
   };
   return {
     ...service,
+    getPlayerFlightActor() {
+      const current = owner();
+      const actor = current?.service.getParallelActor?.(current.side);
+      return actor?.setup.id === playerId ? actor : undefined;
+    },
     getSnapshot() {
       const boarding = fleet.boardingService(playerId);
       if (boarding) return orientPlayerSnapshot(boarding.getSnapshot(), playerId, true);

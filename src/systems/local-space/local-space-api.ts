@@ -1,5 +1,6 @@
 import type { HullCondition } from '../../core/hull-scars';
 import type {
+  LocalShipState,
   LocalSpaceSnapshot,
   MiningEventResolution,
   MiningResourceSelection,
@@ -16,6 +17,7 @@ export interface LocalSpaceService {
   applyExternalCollision(collision: ShieldCollisionImpact): void;
   getSnapshot(): LocalSpaceSnapshot;
   getShipWorldVelocity(): WorldPoint;
+  getShipState?(): LocalShipState;
   selectAsteroid(id: string | null): LocalSpaceSnapshot;
   setMiningResourceSelection(resourceIds: MiningResourceSelection): LocalSpaceSnapshot;
   getMiningRouteOptions(): RoutePlanningOptions | null;

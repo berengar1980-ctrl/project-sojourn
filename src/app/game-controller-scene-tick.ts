@@ -1,3 +1,4 @@
+import { combatFlightActor, syncAutopilotControl } from '../ui/flight/autopilot-control';
 import { resolveShipRuntimeSetup } from '../systems/ships';
 import { updateCombatShipAudio } from '../systems/audio/game-audio-service';
 import { syncFieldTrafficImpulses } from '../systems/combat/field-combat-arena';
@@ -41,8 +42,26 @@ function updateCombatEngineAudio(context: ControllerRuntimeContext): void {
   );
 }
 
+export function syncFieldAutopilot(context: ControllerRuntimeContext): void {
+  const { state } = context;
+  const field = state.mode === 'local-space' || state.mode === 'salvage-space';
+  if (!field) return syncAutopilotControl(context.root, undefined);
+  if (state.embeddedCombat) {
+    const combat = context.engagements.activePlayerCombat();
+    const ship =
+      combat && combat.getStatus().winner === null ? combatFlightActor(combat) : undefined;
+    return syncAutopilotControl(context.root, ship);
+  }
+  const ship =
+    state.mode === 'local-space'
+      ? state.localSpace?.getShipState?.()
+      : state.salvageScene?.getPlayerShip?.();
+  syncAutopilotControl(context.root, ship);
+}
+
 /** Presentation tick: the campaign engine never owns or mutates these scene services. */
 export function tickControllerScene(context: ControllerRuntimeContext, deltaSeconds: number): void {
+  syncFieldAutopilot(context);
   const { state } = context;
   measurePerformance('sim.salvage-world', () =>
     advanceCareerSalvageDrones(context, deltaSeconds, fieldWorldFor(context))
@@ -119,6 +138,7 @@ export function tickControllerScene(context: ControllerRuntimeContext, deltaSeco
 
 /** Refresh only the visible scene while the simulation clock is stopped. */
 export function refreshPausedControllerScene(context: ControllerRuntimeContext): void {
+  syncFieldAutopilot(context);
   const { state } = context;
   context.audio.clearPlayerRcs();
   if (state.mode === 'combat') {

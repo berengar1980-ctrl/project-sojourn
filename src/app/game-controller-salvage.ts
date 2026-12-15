@@ -407,6 +407,7 @@ export function createSalvageScene(options: SalvageSceneOptions): SalvageSceneCo
 function sceneController(context: SalvageSceneRuntime): SalvageSceneController {
   const { field, options, service } = context;
   return {
+    getPlayerShip: () => service.getShipState(),
     body(id) {
       if (id === 'player') return service.getShipState();
       if (id === 'security-drone:' + field.sourceLocationId) return context.drone;

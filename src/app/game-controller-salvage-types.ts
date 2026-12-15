@@ -1,3 +1,4 @@
+import type { PhysicalShipState } from '../core/physical-ship-state';
 import type { DepotDeliveryQuote } from '../core/logistics-depot';
 import type { HullCondition, HullScar } from '../core/hull-scars';
 import type { ParallelNativeDuelSnapshot } from '../systems/combat/parallel-native-duels';
@@ -30,6 +31,7 @@ import type { NpcLocalSalvageService } from '../systems/npcs/npc-local-salvage-s
 import type { SalvageSpacePanel } from '../ui/salvage/salvage-space-panel';
 
 export interface SalvageSceneController {
+  getPlayerShip?(): PhysicalShipState;
   body(id: string): { position: WorldPoint; headingRadians: number; speed: number } | undefined;
   attackNpc(id: string, playerInitiated?: boolean): void;
   getField(): SalvageField;

@@ -16,7 +16,7 @@ function installControls(doc: Document): void {
   installedDocuments.add(doc);
   const style = doc.createElement('style');
   style.textContent = `
-    .${ACTIVE} > :not(canvas):not(.${TOGGLE}):not(.sojourn-cinematic-controls) { display: none !important; }
+    .${ACTIVE} > :not(canvas):not(.${TOGGLE}):not(.sojourn-cinematic-controls):not(.sojourn-autopilot-toggle) { display: none !important; }
     .${ACTIVE} > .sojourn-cinematic-controls { display: flex !important; }
     .${TOGGLE} {
       position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 40;

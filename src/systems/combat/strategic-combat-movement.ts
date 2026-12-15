@@ -1,3 +1,9 @@
+import { activateCombatBoost, stopCombatBoost, updateCombatBoost } from './combat-boost-control';
+import {
+  advanceManualFlight,
+  manualFlightInput,
+  type ManualFlightInput,
+} from '../navigation/manual-flight-control';
 import { isUncrewedDrone } from '../../core/security-drone';
 import { resolveCombatAsteroidContacts } from './combat-asteroid-contacts';
 import type { AsteroidImpactClaim } from './field-contact-authority';
@@ -12,7 +18,11 @@ import { updateStandardCombatBoost } from './combat-standard-boost';
 import { combatManeuver, clearCombatTractorAnchor } from './combat-inertial-thrust';
 import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
 import type { InertialPlanningBudget } from '../navigation/inertial-planning-budget';
-import { flightAngleDelta, shipFlightBounds } from '../../core/ship-flight-physics';
+import {
+  advanceShipBoostRamp,
+  flightAngleDelta,
+  shipFlightBounds,
+} from '../../core/ship-flight-physics';
 import { preferredRange } from './combat-tactic-choice';
 export { updateAiTactic } from './combat-tactic-choice';
 
@@ -329,6 +339,34 @@ function recordMovementIntent(
   if (kind === 'extend') combatant.combatIntent = 'ABSTAND GEWINNEN';
 }
 
+function advanceManualCombatFlight(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  input: ManualFlightInput,
+  arena: StrategicCombatArenaOptions,
+  dt: number,
+  claimImpact?: AsteroidImpactClaim
+): void {
+  commandClocks.delete(ship);
+  delete ship.navigationCheckpoint;
+  delete ship.navigationOrder;
+  delete ship.ramApproach;
+  delete ship.flightPass;
+  const tractorLocked = updateTractorLock(ship, enemy, arena);
+  if (input.boost && input.forward > 0 && !input.brake) activateCombatBoost(ship);
+  else stopCombatBoost(ship);
+  updateCombatBoost(ship, dt);
+  advanceShipBoostRamp(ship, dt);
+  advanceManualFlight(
+    ship,
+    input,
+    combatFlightPerformance(ship, arena, tractorLocked),
+    shipFlightBounds(arena.width, arena.height, arena.useFieldBounds ? 0 : EDGE_PADDING),
+    dt
+  );
+  resolveArenaObstacles(ship, arena, claimImpact);
+}
+
 export function moveCombatant(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -356,6 +394,11 @@ export function moveCombatant(
     return;
   }
   advanceRamTacticalCooldown(combatant, deltaSeconds);
+  const manual = manualFlightInput(combatant);
+  if (manual) {
+    advanceManualCombatFlight(combatant, enemy, manual, arena, deltaSeconds, claimImpact);
+    return;
+  }
   const approach = grappleActive ? null : boardingApproachIntent(combatant, enemy);
   const deliberateRam = !grappleActive && !approach && usefulRamAttempt(combatant, enemy);
   if (!deliberateRam) delete combatant.ramApproach;

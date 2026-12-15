@@ -53,7 +53,7 @@ import type { WorldMap, WorldPoint } from '../core/world-types';
 import { inspectDockArrival, inspectPatrolTravel } from './game-controller-customs';
 import { createControllerCampaignServicesWithActions } from './game-controller-campaign-setup';
 import { createCampaignNavigationTracker } from './game-controller-campaign-events';
-import { tickControllerScene } from './game-controller-scene-tick';
+import { syncFieldAutopilot, tickControllerScene } from './game-controller-scene-tick';
 import { mountControllerShipSwitcher } from './game-controller-switcher-bridge';
 import { createControllerStarPanel } from './game-controller-star-map';
 import { controllerStarEventActions } from './game-controller-star-event-actions';
@@ -359,6 +359,7 @@ function tickController(context: ControllerRuntimeContext, deltaSeconds: number)
     reportLegalDeparture(context, navigationBefore.currentLocationId, afterFuel.destinationId);
   context.campaignNavigation.observe(navigationSnapshot);
   inspectPatrolTravel(context, deltaSeconds);
+  syncFieldAutopilot(context);
   measurePerformance('sim.engagements', () => context.engagements.tick(deltaSeconds));
   measurePerformance('sim.field-world', () => advanceControllerFieldWorld(context, deltaSeconds));
   resolveControllerCombat(context, {
