@@ -1,4 +1,4 @@
-import { syncAutopilotControl } from '../ui/flight/autopilot-control';
+import { combatFlightActor, syncAutopilotControl } from '../ui/flight/autopilot-control';
 import { resolveShipRuntimeSetup } from '../systems/ships';
 import { updateCombatShipAudio } from '../systems/audio/game-audio-service';
 import { syncFieldTrafficImpulses } from '../systems/combat/field-combat-arena';
@@ -42,17 +42,18 @@ function updateCombatEngineAudio(context: ControllerRuntimeContext): void {
   );
 }
 
-function syncFieldAutopilot(context: ControllerRuntimeContext): void {
+export function syncFieldAutopilot(context: ControllerRuntimeContext): void {
   const { state } = context;
   const field = state.mode === 'local-space' || state.mode === 'salvage-space';
-  const combat = field && state.embeddedCombat ? context.engagements.activePlayerCombat() : null;
-  const ship = combat
-    ? combat.getParallelActor?.('attacker')
-    : state.mode === 'local-space'
-      ? state.localSpace?.getSnapshot().instance.ship
-      : state.mode === 'salvage-space'
-        ? state.salvageScene?.getPlayerShip?.()
-        : undefined;
+  if (!field) return syncAutopilotControl(context.root, undefined);
+  if (state.embeddedCombat) {
+    const combat = context.engagements.activePlayerCombat();
+    const ship = combat && combat.getStatus().winner === null ? combatFlightActor(combat) : undefined;
+    return syncAutopilotControl(context.root, ship);
+  }
+  const ship = state.mode === 'local-space'
+    ? state.localSpace?.getShipState?.()
+    : state.salvageScene?.getPlayerShip?.();
   syncAutopilotControl(context.root, ship);
 }
 

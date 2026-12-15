@@ -117,6 +117,9 @@ class LocalSpaceRuntime implements LocalSpaceService {
   getShipWorldVelocity(): WorldPoint {
     return localShipVelocity(this.instance.ship);
   }
+  getShipState(): LocalSpaceInstance['ship'] {
+    return this.instance.ship;
+  }
   getSnapshot(): LocalSpaceSnapshot {
     return {
       instance: this.instance,
@@ -215,7 +218,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.prepareApproach(route);
     return this.getSnapshot();
   }
-
   resolveMiningEvent(choiceId: string): MiningEventResolution | null {
     const asteroid = selectedAsteroid(this.instance, this.miningTargetId);
     if (!asteroid) return null;
@@ -233,12 +235,10 @@ class LocalSpaceRuntime implements LocalSpaceService {
     }
     return result;
   }
-
   cancelMining(): LocalSpaceSnapshot {
     this.finishMining();
     return this.getSnapshot();
   }
-
   syncCombatPose(
     position: WorldPoint,
     headingRadians: number,

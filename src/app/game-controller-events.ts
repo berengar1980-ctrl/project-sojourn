@@ -1,3 +1,4 @@
+import { syncAutopilotControl } from '../ui/flight/autopilot-control';
 import { salvageEventLocation } from '../systems/salvage/sector-salvage-event-utils';
 import { careerTabUnlocked } from '../core/career-access';
 import { freightManagedNpc } from '../systems/operations/freight-contract-service';
@@ -106,6 +107,7 @@ export function destroyGameController(
 ): void {
   const { state } = context;
   settingsMenu.destroy();
+  syncAutopilotControl(context.root, undefined);
   destroyScenePanels(state.panels);
   destroyControllerSalvage(context);
   destroyControllerCombat(context);

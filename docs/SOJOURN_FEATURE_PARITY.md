@@ -3464,3 +3464,6 @@ Keine Statusänderung der Feature-IDs.
 New opt-in player flight commands in local fields and native combat; existing
 automatic weapons, NPC navigation and star-map travel remain the default.
 Manual input never automatically starts cinematic mode. Validation pending.
+
+Audit follow-up: Space remains the existing pause key; B provides manual braking.
+The current player fleet owner is resolved explicitly after target/side changes.

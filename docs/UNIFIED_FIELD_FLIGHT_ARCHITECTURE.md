@@ -2523,9 +2523,14 @@ neutralen Beschuss und die Rückkehr zum Ausgang. Die grafische Abnahme steht au
 ### Optional player flight control (2026-12-15)
 
 Autopilot on retains the existing navigation and tactical flight paths. Autopilot
- off selects a shared manual command adapter for the live player actor in local
+off selects a shared manual command adapter for the live player actor in local
 mining, salvage and combat, including 1vs1. It delegates translation, turning,
 braking and drift to the canonical ship integrator; contact and weapon ownership
 are unchanged. Civilian work/navigation orders are cancelled on manual takeover.
 No star-map routing changes. Integrated source change; local build and in-game
 acceptance pending, no claim of F01–F09 reacceptance.
+
+Audit follow-up: preserve the existing Space pause shortcut (B brakes), avoid a
+second local snapshot per frame, release the field input lease on controller
+disposal and resolve the current player-owned fleet actor rather than the
+original duel side. Direct base/head replay validation is required before merge.

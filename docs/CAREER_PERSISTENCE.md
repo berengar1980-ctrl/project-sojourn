@@ -3191,3 +3191,6 @@ Manual input is transient and leased only to the live selected physical actor.
 It is not a new physical-pose, equipment or save owner. The existing position,
 velocity and heading remain authoritative. Restored/new sessions default to
 Autopilot on; pressed keys, camera state and input leases are not serialized.
+
+Audit follow-up: input leases are released on controller destruction, and fleet
+ownership changes resolve the current live player actor. No save schema change.

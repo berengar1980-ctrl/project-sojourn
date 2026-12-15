@@ -1,4 +1,5 @@
 import type { PhysicalShipState } from '../../core/physical-ship-state';
+import type { StrategicCombatService } from '../../systems/combat/strategic-combat-service-types';
 import { setManualFlightInput } from '../../systems/navigation/manual-flight-control';
 
 const FLIGHT_KEYS = new Set([
@@ -8,7 +9,7 @@ const FLIGHT_KEYS = new Set([
   'KeyD',
   'KeyQ',
   'KeyE',
-  'Space',
+  'KeyB',
   'ShiftLeft',
   'ShiftRight',
 ]);
@@ -17,8 +18,20 @@ function editable(target: EventTarget | null): boolean {
   return target instanceof Element && Boolean(target.closest('input, textarea, select, [contenteditable]'));
 }
 
-function activeCinematic(doc: Document): HTMLButtonElement | null {
-  return doc.querySelector<HTMLButtonElement>('.sojourn-cinematic-toggle[aria-pressed="true"]');
+function activeCinematic(doc: Document): HTMLButtonElement | undefined {
+  return [...doc.querySelectorAll<HTMLButtonElement>('.sojourn-cinematic-toggle[aria-pressed="true"]')]
+    .find((button) => button.getClientRects().length > 0);
+}
+
+function modalOpen(doc: Document): boolean {
+  return [...doc.querySelectorAll<HTMLElement>('dialog[open], [aria-modal="true"]:not([hidden])')]
+    .some((dialog) => dialog.getClientRects().length > 0);
+}
+
+export function combatFlightActor(combat: StrategicCombatService): PhysicalShipState | undefined {
+  return combat.getPlayerFlightActor
+    ? combat.getPlayerFlightActor()
+    : combat.getParallelActor?.('attacker');
 }
 
 export function manualFlightViewActive(doc: Document): boolean {
@@ -62,12 +75,13 @@ class AutopilotControl {
     this.button.setAttribute('aria-pressed', String(!this.manual));
     this.button.textContent = this.manual ? 'AUTOPILOT: AUS · P' : 'AUTOPILOT: AN · P';
     this.button.title = this.manual
-      ? 'W/S Schub · A/D Drehung · Q/E RCS · Leertaste Bremsen · Shift Kampfboost'
+      ? 'W/S Schub · A/D Drehung · Q/E RCS · B Bremsen · Shift Kampfboost'
       : 'Autopilot ausschalten (P)';
     this.button.style.borderColor = this.manual ? '#d29e58' : '#607c89';
   }
 
   private toggle(): void {
+    if (modalOpen(this.button.ownerDocument)) return;
     activeCinematic(this.button.ownerDocument)?.click();
     this.manual = !this.manual;
     this.clearKeys();
@@ -83,7 +97,7 @@ class AutopilotControl {
             forward: held('KeyW') - held('KeyS'),
             turn: held('KeyD') - held('KeyA'),
             lateral: held('KeyE') - held('KeyQ'),
-            brake: this.keys.has('Space'),
+            brake: this.keys.has('KeyB'),
             boost: this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'),
           }
         : null
@@ -98,6 +112,10 @@ class AutopilotControl {
   private keyDown(event: KeyboardEvent): void {
     if (!this.button.isConnected || this.button.getClientRects().length === 0) return;
     if (editable(event.target) || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (modalOpen(this.button.ownerDocument)) {
+      this.clearKeys();
+      return;
+    }
     if (event.code === 'KeyP') {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -105,7 +123,6 @@ class AutopilotControl {
       return;
     }
     if (!this.manual || !FLIGHT_KEYS.has(event.code)) return;
-    if (this.button.ownerDocument.querySelector('[aria-modal="true"]:not([hidden])')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     this.keys.add(event.code);

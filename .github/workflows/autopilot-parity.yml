@@ -1,0 +1,56 @@
+name: Autopilot main parity
+
+on:
+  pull_request:
+    paths:
+      - 'src/systems/navigation/manual-flight-control.ts'
+      - 'src/ui/flight/**'
+      - 'src/systems/combat/**'
+      - 'src/systems/local-space/**'
+      - 'src/systems/salvage/**'
+      - 'tests/navigation/autopilot-main-parity.test.cjs'
+      - '.github/workflows/autopilot-parity.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Compare exact snapshots with PR base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/autopilot-main" "$BASE_SHA"
+          SOJOURN_AUTOPILOT_BASE="$RUNNER_TEMP/autopilot-main" node tests/navigation/autopilot-main-parity.test.cjs
+      - name: Manual command regression
+        if: always()
+        run: node tests/navigation/manual-flight-control.test.cjs
+      - name: Existing combat replay tests
+        if: always()
+        run: |
+          node tests/combat/combat-unified-flight-replay.test.cjs
+          node tests/combat/combat-combined-battle-replay.test.cjs
+      - name: Exact formatting diagnostics
+        if: always()
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only --diff-filter=AM -z "$BASE_SHA" HEAD | while IFS= read -r -d '' file; do
+            case "$file" in
+              *.ts|*.cjs|*.md|*.json|*.yml)
+                npx prettier "$file" > "$RUNNER_TEMP/autopilot-format"
+                diff -u "$file" "$RUNNER_TEMP/autopilot-format" || true
+                ;;
+            esac
+          done

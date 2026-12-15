@@ -1,4 +1,4 @@
-import { syncAutopilotControl } from '../flight/autopilot-control';
+import { combatFlightActor, syncAutopilotControl } from '../flight/autopilot-control';
 import { isUncrewedDrone } from '../../core/security-drone';
 import type { CombatCamera, CombatCameraPose } from './combat-camera';
 import type {
@@ -388,7 +388,7 @@ export function createFleetNativeCombatPanel(
   const render = (): void => {
     const model = options.combat.getSnapshot();
     if (!options.canvas && !options.spectator)
-      syncAutopilotControl(shell, model.winner ? undefined : options.combat.getParallelActor?.('attacker'));
+      syncAutopilotControl(shell, model.winner ? undefined : combatFlightActor(options.combat));
     const display = displayMenu.get();
     const fleet = options.fleet?.();
     const engagements = fleet?.engagements ?? [];
