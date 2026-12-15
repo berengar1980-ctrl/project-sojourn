@@ -35,7 +35,10 @@ advanceManualFlight(ship, { ...neutral, forward: 1 }, performance, bounds, 0.1);
 assert.ok(ship.velocity.x > 0, 'forward thrust accelerates the ship');
 const speedBefore = Math.hypot(ship.velocity.x, ship.velocity.y);
 advanceManualFlight(ship, { ...neutral, brake: true }, performance, bounds, 0.1);
-assert.ok(Math.hypot(ship.velocity.x, ship.velocity.y) < speedBefore, 'brake applies counterthrust');
+assert.ok(
+  Math.hypot(ship.velocity.x, ship.velocity.y) < speedBefore,
+  'brake applies counterthrust'
+);
 const velocityBefore = { ...ship.velocity };
 advanceManualFlight(
   ship,

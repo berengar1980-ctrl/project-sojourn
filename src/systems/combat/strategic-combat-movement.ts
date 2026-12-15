@@ -1,5 +1,9 @@
 import { activateCombatBoost, stopCombatBoost, updateCombatBoost } from './combat-boost-control';
-import { advanceManualFlight, manualFlightInput, type ManualFlightInput } from '../navigation/manual-flight-control';
+import {
+  advanceManualFlight,
+  manualFlightInput,
+  type ManualFlightInput,
+} from '../navigation/manual-flight-control';
 import { isUncrewedDrone } from '../../core/security-drone';
 import { resolveCombatAsteroidContacts } from './combat-asteroid-contacts';
 import type { AsteroidImpactClaim } from './field-contact-authority';
@@ -14,7 +18,11 @@ import { updateStandardCombatBoost } from './combat-standard-boost';
 import { combatManeuver, clearCombatTractorAnchor } from './combat-inertial-thrust';
 import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
 import type { InertialPlanningBudget } from '../navigation/inertial-planning-budget';
-import { advanceShipBoostRamp, flightAngleDelta, shipFlightBounds } from '../../core/ship-flight-physics';
+import {
+  advanceShipBoostRamp,
+  flightAngleDelta,
+  shipFlightBounds,
+} from '../../core/ship-flight-physics';
 import { preferredRange } from './combat-tactic-choice';
 export { updateAiTactic } from './combat-tactic-choice';
 

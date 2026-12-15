@@ -106,9 +106,7 @@ function salvageReplay(load) {
 }
 
 function combatFixture(load, seed) {
-  const { createStrategicCombatService } = load(
-    'src/systems/combat/strategic-combat-service.ts'
-  );
+  const { createStrategicCombatService } = load('src/systems/combat/strategic-combat-service.ts');
   const { SHIP_COMPONENT_CATALOG } = load('src/data/ships/ship-component-catalog.ts');
   const setup = (id, weaponId, facing) => ({
     id,

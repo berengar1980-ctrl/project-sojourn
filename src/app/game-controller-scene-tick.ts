@@ -48,12 +48,14 @@ export function syncFieldAutopilot(context: ControllerRuntimeContext): void {
   if (!field) return syncAutopilotControl(context.root, undefined);
   if (state.embeddedCombat) {
     const combat = context.engagements.activePlayerCombat();
-    const ship = combat && combat.getStatus().winner === null ? combatFlightActor(combat) : undefined;
+    const ship =
+      combat && combat.getStatus().winner === null ? combatFlightActor(combat) : undefined;
     return syncAutopilotControl(context.root, ship);
   }
-  const ship = state.mode === 'local-space'
-    ? state.localSpace?.getShipState?.()
-    : state.salvageScene?.getPlayerShip?.();
+  const ship =
+    state.mode === 'local-space'
+      ? state.localSpace?.getShipState?.()
+      : state.salvageScene?.getPlayerShip?.();
   syncAutopilotControl(context.root, ship);
 }
 

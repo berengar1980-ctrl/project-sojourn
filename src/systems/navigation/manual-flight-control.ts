@@ -22,7 +22,10 @@ export interface ManualFlightInput {
 // Background actors, simulations and other encounters never inherit input.
 const inputs = new WeakMap<PhysicalShipState, ManualFlightInput>();
 
-export function setManualFlightInput(ship: PhysicalShipState, input: ManualFlightInput | null): void {
+export function setManualFlightInput(
+  ship: PhysicalShipState,
+  input: ManualFlightInput | null
+): void {
   if (input) inputs.set(ship, { ...input });
   else inputs.delete(ship);
 }
@@ -72,7 +75,12 @@ export function advanceManualFlight(
     x: (cos * forward - sin * lateral) / strength,
     y: (sin * forward + cos * lateral) / strength,
   };
-  const maneuver = standardShipManeuver(ship.position, direction, combatSpeed, performance.maneuver);
+  const maneuver = standardShipManeuver(
+    ship.position,
+    direction,
+    combatSpeed,
+    performance.maneuver
+  );
   const desired = {
     x: ship.velocity.x + direction.x * combatSpeed,
     y: ship.velocity.y + direction.y * combatSpeed,

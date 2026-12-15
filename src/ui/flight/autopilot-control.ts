@@ -15,17 +15,22 @@ const FLIGHT_KEYS = new Set([
 ]);
 
 function editable(target: EventTarget | null): boolean {
-  return target instanceof Element && Boolean(target.closest('input, textarea, select, [contenteditable]'));
+  return (
+    target instanceof Element &&
+    Boolean(target.closest('input, textarea, select, [contenteditable]'))
+  );
 }
 
 function activeCinematic(doc: Document): HTMLButtonElement | undefined {
-  return [...doc.querySelectorAll<HTMLButtonElement>('.sojourn-cinematic-toggle[aria-pressed="true"]')]
-    .find((button) => button.getClientRects().length > 0);
+  return [
+    ...doc.querySelectorAll<HTMLButtonElement>('.sojourn-cinematic-toggle[aria-pressed="true"]'),
+  ].find((button) => button.getClientRects().length > 0);
 }
 
 function modalOpen(doc: Document): boolean {
-  return [...doc.querySelectorAll<HTMLElement>('dialog[open], [aria-modal="true"]:not([hidden])')]
-    .some((dialog) => dialog.getClientRects().length > 0);
+  return [
+    ...doc.querySelectorAll<HTMLElement>('dialog[open], [aria-modal="true"]:not([hidden])'),
+  ].some((dialog) => dialog.getClientRects().length > 0);
 }
 
 export function combatFlightActor(combat: StrategicCombatService): PhysicalShipState | undefined {
@@ -35,8 +40,9 @@ export function combatFlightActor(combat: StrategicCombatService): PhysicalShipS
 }
 
 export function manualFlightViewActive(doc: Document): boolean {
-  return [...doc.querySelectorAll<HTMLButtonElement>('.sojourn-autopilot-toggle[data-manual="true"]')]
-    .some((button) => button.getClientRects().length > 0);
+  return [
+    ...doc.querySelectorAll<HTMLButtonElement>('.sojourn-autopilot-toggle[data-manual="true"]'),
+  ].some((button) => button.getClientRects().length > 0);
 }
 
 /** The live input lease follows only the explicitly selected player actor. */
@@ -140,12 +146,20 @@ class AutopilotControl {
     const options = { capture: true, signal: this.listeners.signal };
     doc.addEventListener('keydown', (event) => this.keyDown(event), options);
     doc.addEventListener('keyup', (event) => this.keyUp(event), options);
-    doc.addEventListener('focusin', (event) => {
-      if (editable(event.target)) this.clearKeys();
-    }, options);
+    doc.addEventListener(
+      'focusin',
+      (event) => {
+        if (editable(event.target)) this.clearKeys();
+      },
+      options
+    );
     doc.addEventListener('visibilitychange', () => this.clearKeys(), options);
     doc.defaultView?.addEventListener('blur', () => this.clearKeys(), options);
-    doc.defaultView?.addEventListener('sojourn:simulation-pause-change', () => this.clearKeys(), options);
+    doc.defaultView?.addEventListener(
+      'sojourn:simulation-pause-change',
+      () => this.clearKeys(),
+      options
+    );
   }
 
   dispose(): void {

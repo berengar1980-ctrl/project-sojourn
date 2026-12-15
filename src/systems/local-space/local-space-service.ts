@@ -14,7 +14,10 @@ import type { WorldPoint } from '../../core/world-types';
 import { syncShipManeuvering, type ManeuveringShipControls } from '../../core/physical-ship-state';
 import { shipFlightBounds } from '../../core/ship-flight-physics';
 import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
-import { advanceLocalInertialNavigation, advanceLocalManualFlight } from './local-space-inertial-navigation';
+import {
+  advanceLocalInertialNavigation,
+  advanceLocalManualFlight,
+} from './local-space-inertial-navigation';
 import {
   createShieldWorldGeometry,
   type ShieldWorldGeometry,
@@ -273,7 +276,6 @@ class LocalSpaceRuntime implements LocalSpaceService {
     }
     return this.getSnapshot();
   }
-
   tickCombatEnvironment(deltaSeconds: number): LocalSpaceSnapshot {
     const clamped = boundedSimulationStep(deltaSeconds, LOCAL_PHYSICS_STEP_SECONDS);
     this.shipSystems.advance(clamped, true);
@@ -281,11 +283,9 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.miningResources.advanceChunks(this.instance.ship, clamped);
     return this.getSnapshot();
   }
-
   applyExternalCollision(collision: ShieldCollisionImpact): void {
     this.shipSystems.applyCollision(collision, this.instance.ship);
   }
-
   tick(deltaSeconds: number, combatOwnsBodies?: boolean): LocalSpaceSnapshot {
     const clamped = boundedSimulationStep(deltaSeconds, LOCAL_PHYSICS_STEP_SECONDS);
     this.shipSystems.advance(clamped);
