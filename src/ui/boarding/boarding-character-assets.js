@@ -141,7 +141,7 @@ export async function loadSeparatedBoardingAssets(base) {
   const loader = new GLTFLoader();
   const cache = new Map();
   const get = (path) => {
-    if (typeof path !== 'string' || !/^[a-zA-Z0-9_./-]+\\.glb$/.test(path)) {
+    if (typeof path !== 'string' || !/^[a-zA-Z0-9_./-]+\.glb$/.test(path)) {
       throw new Error('Ungültiger GLB-Pfad im Assetkatalog');
     }
     if (path.startsWith('/') || path.split('/').includes('..')) {
