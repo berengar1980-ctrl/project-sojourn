@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { loadSeparatedBoardingAssets } from './boarding-character-assets.js';
 import { createBoardingWallKit, WALL_HEIGHT } from './boarding-wall-kit.js';
 import { wallVisualLayout } from './boarding-wall-layout.js';
 import {
@@ -179,14 +180,19 @@ export function createBoardingScene(onHex, onIdle) {
   function disposeAsset(gltf) {
     if (!gltf) return;
     const seen = new Set();
-    gltf.scene.traverse((object) => {
-      if (!object.isMesh) return;
-      seen.add(object.geometry);
-      for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
-        seen.add(material);
-        for (const value of Object.values(material)) if (value?.isTexture) seen.add(value);
-      }
-    });
+    const scenes = gltf.variants
+      ? [...gltf.variants.values()].map((variant) => variant.scene)
+      : [gltf.scene];
+    for (const root of scenes) {
+      root.traverse((object) => {
+        if (!object.isMesh) return;
+        seen.add(object.geometry);
+        for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+          seen.add(material);
+          for (const value of Object.values(material)) if (value?.isTexture) seen.add(value);
+        }
+      });
+    }
     for (const resource of seen) resource.dispose();
   }
 
@@ -234,12 +240,18 @@ export function createBoardingScene(onHex, onIdle) {
       mixer: null,
       model: null,
       action: null,
+      clips: [],
+      separated: false,
       owned: [markerMaterial],
       dead: unit.hp <= 0,
     };
     actor.group.rotation.y = unit.team === 'player' ? Math.PI / 2 : -Math.PI / 2;
     if (asset) {
-      actor.model = clone(asset.scene);
+      const variantId = asset.byUnit?.[unit.id] ?? asset.byTeam?.[unit.team] ?? asset.defaultId;
+      const variant = asset.variants?.get(variantId) ?? asset;
+      actor.model = clone(variant.scene);
+      actor.clips = variant.animations;
+      actor.separated = Boolean(variant.separated);
       actor.body.add(actor.model);
       actor.mixer = new THREE.AnimationMixer(actor.model);
     } else {
@@ -260,7 +272,7 @@ export function createBoardingScene(onHex, onIdle) {
   }
 
   function play(actor, name, loop = true) {
-    playBoardingClip(actor, asset?.animations ?? [], name, loop);
+    playBoardingClip(actor, actor.clips, name, loop);
   }
 
   function idle(actor) {
@@ -528,7 +540,15 @@ export function createBoardingScene(onHex, onIdle) {
   async function loadAsset(url) {
     const id = ++loadId;
     try {
-      const gltf = await new GLTFLoader().loadAsync(url);
+      // Opt-in via public asset catalog. Keep the existing V49 fallback when
+      // the new assets are absent or a catalog entry is invalid.
+      let gltf = null;
+      try {
+        gltf = await loadSeparatedBoardingAssets(import.meta.env.BASE_URL);
+      } catch (error) {
+        console.warn('Enterkampf-Assetkatalog nicht verwendbar:', error);
+      }
+      gltf ??= await new GLTFLoader().loadAsync(url);
       if (destroyed || id !== loadId) {
         disposeAsset(gltf);
         return;
@@ -605,13 +625,14 @@ export function createBoardingScene(onHex, onIdle) {
     weapon(actor, event.melee ? 'melee' : 'rifle');
     face(actor, event.aim);
     play(actor, clipNames[actor.mode].attack, false);
+    const duration = actor.action?.getClip().duration ?? (event.melee ? 0.94 : 2.23);
     return {
       kind: 'attack',
       actor,
       event,
       elapsed: 0,
-      impact: event.melee ? 0.49 : 1.2,
-      duration: actor.action?.getClip().duration ?? (event.melee ? 0.94 : 2.23),
+      impact: actor.separated ? duration * 0.55 : event.melee ? 0.49 : 1.2,
+      duration,
       applied: false,
     };
   }
@@ -689,11 +710,11 @@ export function createBoardingScene(onHex, onIdle) {
         if (!active.applied && active.elapsed >= active.impact) applyImpact(active);
         if (tracer && active.elapsed > active.impact + 0.12) clearTracer();
         if (active.elapsed >= active.duration) {
-          returnToBoardingIdle(actor, asset?.animations ?? []);
+          returnToBoardingIdle(actor, actor.clips);
           for (const result of active.event.results) {
             const target = actors.get(result.targetId);
             if (target && result.hit && target !== actor) {
-              returnToBoardingIdle(target, asset?.animations ?? []);
+              returnToBoardingIdle(target, target.clips);
             }
           }
           active = null;
