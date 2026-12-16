@@ -33,7 +33,6 @@ import { distance, clamp, weaponKind, normalize } from './strategic-combat-geome
 import {
   advanceWeaponCooldowns,
   weaponCycleSeconds,
-  FIRE_CONTROL_LOOKAHEAD_SECONDS,
   selectFireControlVolley,
   commitFireControlVolley,
 } from './combat-weapon-fire-control';
@@ -42,11 +41,8 @@ import { ballisticInterceptPoint } from './combat-weapon-aim';
 import { missedShotEnd } from './combat-miss-depth';
 import { advanceProjectileDistance, projectileLaunchFlight } from './combat-projectile-flight';
 import { hasClearCombatShot } from './combat-line-of-sight';
-import {
-  effectiveTargetSubsystem,
-  engineShotAvailable,
-  canEngagePreferredSubsystem,
-} from './combat-subsystem-targeting';
+import { weaponCandidateBlockReason } from './combat-weapon-eligibility';
+import { effectiveTargetSubsystem, engineShotAvailable } from './combat-subsystem-targeting';
 
 function fireRuntimeInstantWeapon(
   runtime: StrategicCombatRuntime,
@@ -271,15 +267,9 @@ export function advanceRuntimeWeapons(
 
   const candidates = source.setup.weapons
     .map((component, index) => ({ component, index }))
-    .filter(({ component, index }) =>
-      Boolean(
-        component?.weapon &&
-        (source.cooldowns[index] ?? 0) <= FIRE_CONTROL_LOOKAHEAD_SECONDS &&
-        distance(source.position, target.position) <= component.weapon.rangeMeters &&
-        canEngagePreferredSubsystem(source, target) &&
-        weaponInArc(source, target.position, index, component.weapon) &&
-        hasClearCombatShot(source, target, index, runtime.arena)
-      )
+    .filter(
+      ({ component, index }) =>
+        weaponCandidateBlockReason(source, target, component, index, runtime.arena) === null
     );
   const volley = selectFireControlVolley(source, target, candidates, runtime.elapsedSeconds);
   if (!volley.length) return;

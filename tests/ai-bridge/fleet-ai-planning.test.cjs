@@ -1,0 +1,121 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
+const root = path.resolve(__dirname, '../..');
+const load = (file) => loadStandaloneTypeScriptModule(root, file);
+const { createFleetAiPlanning, readFleetPlanning } = load('src/ui/start/fleet-ai-planning.ts');
+const { previewFleetFlight } = load('src/ui/start/fleet-ai-flight-preview.ts');
+const { newFleetBudgetDraft, fleetTeamCost } = load('src/ui/start/fleet-budget-roster.ts');
+const { parseFleetBridgeTeam } = load('src/ui/start/fleet-bridge-config.ts');
+const { duelCombatant } = load('src/ui/start/duel-combatant-setup.ts');
+const { getPlayerShipDefinition } = load('src/systems/ships/index.ts');
+
+const context = { budget: 20000000, map: 'asteroid_field' };
+const draft = newFleetBudgetDraft();
+const normalized = parseFleetBridgeTeam([draft], context.budget)[0];
+const request = {
+  action: 'submit-ai-fleet',
+  planId: '01234567-0123-4567-89ab-0123456789ab',
+  ...context,
+  fleet: [draft],
+};
+
+function catalogAndPreview() {
+  const match = readFleetPlanning({ action: 'context' }, context);
+  assert.equal(match.opponent, 'hidden');
+  assert.equal(match.team, 'b');
+  assert.equal(match.map.id, context.map);
+  const hulls = readFleetPlanning({ action: 'hulls' }, context);
+  assert(hulls.total >= hulls.items.length && hulls.items.length <= 12);
+  const hull = readFleetPlanning({ action: 'hull', shipId: draft.shipId }, context);
+  assert(hull.mounts.length > 0);
+  const railguns = readFleetPlanning(
+    { action: 'equipment', category: 'weapon', family: 'railgun', tier: 1 },
+    context
+  );
+  assert.equal(railguns.items[0].nativeDamage.hullDamage, 54);
+  assert.equal(railguns.items[0].weapon.rangeMeters, 1600);
+  assert(readFleetPlanning({ action: 'crew' }, context).items.length > 0);
+  const expected = duelCombatant(0, normalized, getPlayerShipDefinition(draft.shipId));
+  const preview = readFleetPlanning({ action: 'preview', draft }, context);
+  assert.deepEqual(preview.draft, normalized);
+  assert.equal(preview.cost, fleetTeamCost([normalized]));
+  assert.equal(preview.combatSpeed, expected.combatSpeed);
+  assert.equal(preview.shieldHp, expected.shieldHp);
+  assert.deepEqual(preview.power, expected.power);
+  assert(preview.flightBench.stoppingDistanceMeters > 0);
+  assert(preview.flightBench.coastDuring180Meters > 0);
+  assert.throws(() =>
+    readFleetPlanning({ action: 'preview', draft: { ...draft, crewId: 'fake' } }, context)
+  );
+  assert.throws(() =>
+    readFleetPlanning({ action: 'preview', draft: { ...draft, weapons: ['fake'] } }, context)
+  );
+}
+
+function stagedSubmission() {
+  const teamA = [structuredClone(draft)];
+  let teamB = [structuredClone(draft)];
+  let budget = context.budget;
+  let active = false;
+  let experimental = false;
+  const planning = createFleetAiPlanning({
+    context: () => ({ ...context, budget }),
+    active: () => active,
+    experimental: () => experimental,
+    drafts: () => teamB,
+    replace: (next) => {
+      teamB = next;
+    },
+  });
+  const originalA = structuredClone(teamA);
+  const originalB = structuredClone(teamB);
+  assert.throws(() => planning.submit({ ...request, budget: 1 }), /changed/);
+  assert.throws(() => planning.submit({ ...request, fleet: [{ ...draft, reactorId: 'fake' }] }));
+  assert.deepEqual(teamB, originalB);
+  budget = 1;
+  assert.throws(() => planning.submit({ ...request, budget }), /Budget/);
+  assert.deepEqual(teamB, originalB);
+  budget = context.budget;
+  active = true;
+  assert.throws(() => planning.submit(request), /lobby/);
+  active = false;
+  experimental = true;
+  assert.throws(() => planning.read({ action: 'context' }), /experiment/);
+  experimental = false;
+  const applied = planning.submit(request);
+  assert.deepEqual(teamA, originalA);
+  assert.deepEqual(teamB, [normalized]);
+  assert.equal(applied.cost, fleetTeamCost(teamB));
+  assert.equal(planning.tagForLaunch().planId, request.planId);
+  assert.notEqual(planning.tagForLaunch().battleId, planning.tagForLaunch().battleId);
+  teamB[0].crewId = 'changed';
+  assert.equal(planning.tagForLaunch(), undefined);
+  assert.deepEqual(teamA, originalA, 'Team A remains independently editable');
+}
+
+function flightPreview() {
+  const slow = previewFleetFlight({
+    combatSpeed: 100,
+    accelerationMetersPerSecond2: 20,
+    turnRateRadiansPerSecond: 0.4,
+  });
+  const fast = previewFleetFlight({
+    combatSpeed: 200,
+    accelerationMetersPerSecond2: 20,
+    turnRateRadiansPerSecond: 0.4,
+  });
+  assert(fast.stoppingDistanceMeters > slow.stoppingDistanceMeters);
+  assert(fast.coastDuring180Meters > slow.coastDuring180Meters);
+  assert.equal(slow.turn180Seconds, fast.turn180Seconds);
+  assert.equal(slow.boostDurationSeconds, 3.5);
+}
+
+catalogAndPreview();
+stagedSubmission();
+flightPreview();
+console.log(
+  'PASS hidden AI planning catalog, native loadout/flight preview, atomic Team B submission and plan attribution'
+);

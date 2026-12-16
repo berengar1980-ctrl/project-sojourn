@@ -52,3 +52,12 @@ jobs:
         run: node tests/economy/npc-economy-longrun.test.cjs
       - name: Build production bundle
         run: npm run build
+  ollama-sqlite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test persistent Ollama experience database
+        run: npm run test:ai-db

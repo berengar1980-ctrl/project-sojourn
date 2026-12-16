@@ -3194,3 +3194,45 @@ Autopilot on; pressed keys, camera state and input leases are not serialized.
 
 Audit follow-up: input leases are released on controller destruction, and fleet
 ownership changes resolve the current live player actor. No save schema change.
+
+### Budget Fleet Combat
+
+The PvP editor holds only transient, detached ship drafts. Starting an encounter checks
+both budgets and creates unique native fleet instances; no campaign wallet,
+ship ownership, crew ownership or inventory is mutated. Team membership uses
+the existing native fleet team keys, independent of who authored the roster.
+Future campaign ownership, orders and multiplayer roster transport are separate
+integrations, not a new independent career save schema.
+
+### Local AI Bridge (PvP development only)
+
+The new Fleet PvP · AI Bridge tab is independent of the original 1vs1 and
+FleetCombat · Test lobbies, including their original configurations and navigation.
+The Vite-only loopback bridge owns transient connection credentials and one
+pending request. No persistent data or arbitrary file access is exposed.
+Fleet configuration and optional weapon multipliers affect copied PvP setups
+only, using the existing canonical budget validation; no catalog or Career Save
+mutation. The current/last diagnostic battle, sampled weapon decisions and
+browser errors are bounded transient UI state. Full native diagnostic exports
+observe existing combat checkpoints without altering RNG or simulation state.
+
+The WebMCP transport registers only page-local tools during the active bridge
+lease, invokes the same existing read/command dispatcher, and retains one detached
+read capture per dataset until the next capture or revocation. No new gameplay
+state owner or Career Save fields are created.
+
+## Fleet PvP: Ollama-Beobachter (PR #503)
+
+Der externe, optionale Test-Beobachter arbeitet mit kurzlebigen, abgeleiteten
+Snapshots und strukturierter Modellausgabe. Keine neue Gameplay-Autorität:
+er sendet keine Befehle und speichert weder Token noch Career-Zustand.
+Die extrahierte native Waffenfreigabe ist zustandslos. Keine Save-Migration.
+
+## Externe KI-Erfahrungsdatenbank (Fleet PvP AI Bridge)
+
+Die SQLite-Datei des Ollama-Agenten ist eine optionale, externe
+Test-Erfahrungsdatenbank; kein Career-Save und keine zweite Eigentums-,
+Fracht- oder Kreditautorität. Flottenentwürfe nutzen ausschliesslich
+die vorhandene lokale PvP-Budgetlobby. Plan- und Gefechts-IDs sind
+flüchtige Test-Metadaten. Die Bewegungsmessung arbeitet auf kopierten
+Posen ohne Änderung der Laufzeitphysik. Keine Save-Migration.

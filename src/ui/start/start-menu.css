@@ -458,6 +458,7 @@ body.app-has-system-bar .harrow-combat-tests {
 /* The FleetCombat test lab is separate from the unchanged 1vs1 canvas. */
 .harrow-combat-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   padding: 10px 18px;
   background: #0a131b;
@@ -511,4 +512,87 @@ body.app-has-system-bar .harrow-combat-tests {
   .harrow-fleet__roster {
     grid-template-columns: 1fr;
   }
+}
+
+.harrow-fleet-budget__teams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.harrow-fleet-budget__team {
+  min-width: 0;
+  border-top: 2px solid #6caccb;
+}
+.harrow-fleet-budget__team + .harrow-fleet-budget__team {
+  border-color: #b87062;
+}
+.harrow-fleet-budget__list {
+  display: grid;
+  gap: 5px;
+}
+.harrow-fleet-budget__list button {
+  text-align: left;
+  white-space: normal;
+}
+.harrow-fleet-budget__list button[aria-pressed='true'] {
+  border-color: #d3bd80;
+  color: #efd66b;
+}
+.harrow-fleet-budget__team .is-over-budget {
+  color: #ff9a84;
+}
+@media (max-width: 900px) {
+  .harrow-fleet-budget__teams {
+    grid-template-columns: 1fr;
+  }
+}
+.harrow-fleet-budget__team .harrow-duel__actions {
+  position: static;
+  margin: 8px 0;
+}
+.harrow-fleet-budget__list button {
+  margin: 0;
+}
+.harrow-fleet-budget input[type='number'] {
+  background: #121c24;
+  border: 1px solid #4a5662;
+  min-height: 36px;
+  padding: 6px 8px;
+  color: #e5e7e4;
+  font: inherit;
+}
+
+.sojourn-ai-bridge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  margin: 8px 0;
+  border: 1px solid #536a73;
+  background: #10191f;
+  color: #d3e2e8;
+  font: 12px monospace;
+}
+.sojourn-ai-bridge input[type='text'] {
+  max-width: 260px;
+  background: #080f15;
+  color: #d3e2e8;
+  border: 1px solid #536a73;
+}
+.sojourn-ai-bridge button {
+  margin: 0;
+  padding: 7px;
+  min-height: 28px;
+  background: #17272f;
+  color: #d3e2e8;
+  border: 1px solid #536a73;
+  cursor: pointer;
+}
+.sojourn-ai-bridge--combat {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 20;
+  max-width: min(540px, 85vw);
 }

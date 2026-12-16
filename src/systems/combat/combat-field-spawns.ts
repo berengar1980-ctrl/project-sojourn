@@ -1,3 +1,4 @@
+import type { NativeDuelShip } from './native-fleet-ship-types';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
 import type {
   CombatPoint,
@@ -127,5 +128,38 @@ export function fieldStart(
   return clearCombatSpawn(arena, {
     x: arena.width * (team === 'a' ? 0.27 : 0.73),
     y: arena.height * ((index + 1) / (count + 1)),
+  });
+}
+
+/** Prepare distinct team positions with the same clear-field search used by 1vs1. */
+export function teamFleetStartPositions(
+  arena: StrategicCombatArenaOptions,
+  ships: readonly NativeDuelShip[]
+): NativeDuelShip[] {
+  const occupied: { point: CombatPoint; radius: number }[] = [];
+  return ships.map((ship) => {
+    const team = ships.filter((entry) => entry.team === ship.team);
+    const index = team.indexOf(ship);
+    const radius = Math.max(
+      ship.setup.shieldGeometry?.radiusX ?? 35,
+      ship.setup.shieldGeometry?.radiusY ?? 24
+    );
+    const point = findClearCombatSpawn(
+      arena,
+      {
+        x: arena.width * (ship.team === 'a' ? 0.27 : 0.73),
+        y: arena.height * ((index + 1) / (team.length + 1)),
+      },
+      null,
+      (position) =>
+        occupied.every(
+          (entry) =>
+            Math.hypot(position.x - entry.point.x, position.y - entry.point.y) >=
+            entry.radius + radius + 30
+        )
+    );
+    if (!point) throw new Error('Kein freier Startplatz für die Flotte');
+    occupied.push({ point, radius });
+    return { ...ship, position: point };
   });
 }

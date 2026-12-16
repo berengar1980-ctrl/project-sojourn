@@ -3467,3 +3467,23 @@ Manual input never automatically starts cinematic mode. Validation pending.
 
 Audit follow-up: Space remains the existing pause key; B provides manual braking.
 The current player fleet owner is resolved explicitly after target/side changes.
+
+## Review-Log (2026-12-16): Fleet PvP AI Bridge und Ollama-Beobachter (PR #503)
+
+Keine Statusänderung der bestehenden Feature-IDs. Die unveränderten
+1vs1- und FleetCombat-Testlobbys bleiben separat erreichbar. Die optionale
+AI-Bridge beobachtet dieselbe native Kampf-Simulation und erlaubt nur
+ausdrücklich freigegebene isolierte Testkonfigurationen. Der externe
+Ollama-Beobachter liest ausschliesslich über bestehende Bridge-Leserouten;
+er greift nicht in Navigation, Feuersteuerung, Kampftaktik oder Career ein.
+Die extrahierte gemeinsame Waffenfreigabe behält Prüfreihenfolge und
+Prädikate unverändert. Kein zweiter Kampf- oder Speicherdienst.
+
+## Review-Log (2026-12-16): Ollama-Flottenplaner und Erfahrungsspeicher
+
+Keine Statusänderung der bestehenden Feature-IDs. Ausschliesslich die optionale
+AI-Bridge-Testlobby kann nach ausdrücklicher Schreibfreigabe einen
+budgetvalidierten Team-B-Entwurf übernehmen. Team A, Kartenwahl und Kampfstart
+bleiben beim Benutzer. Vorschauen verwenden native Preis-, Ausrüstungs-,
+Besatzungs- und Flugfunktionen. Der externe SQLite-Speicher protokolliert
+nachweislich beendete gekennzeichnete Testgefechte, ohne Career-Saves zu ändern.

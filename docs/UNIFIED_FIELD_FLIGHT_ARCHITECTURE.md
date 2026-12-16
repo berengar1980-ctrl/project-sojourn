@@ -2534,3 +2534,23 @@ Audit follow-up: preserve the existing Space pause shortcut (B brakes), avoid a
 second local snapshot per frame, release the field input lease on controller
 disposal and resolve the current player-owned fleet actor rather than the
 original duel side. Direct base/head replay validation is required before merge.
+
+### Budget-based PvP fleet entry
+
+The new A/B budget lobby uses the existing native fleet coordinator
+(`createParallelNativeDuels`), its team hostility policy and the shared native
+combat panel. It supplies detached, uniquely identified ship setups from the
+existing duel loadout adapter and canonical purchase prices, with one to six
+ships per team. It does not change tactical AI, physics or save boundaries.
+The original 1vs1 entry and campaign scenario laboratory remain available.
+
+### AI Bridge: observational fire diagnostics
+
+The read-only firing preview shares the actual native candidate gate and
+`selectFireControlVolley` with `advanceRuntimeWeapons`, and does not advance
+cooldowns, consume randomness or call weapons. Sampling is opt-in. The existing
+1vs1 and FleetCombat engines remain authoritative. Optional experimental weapon
+multipliers apply only to detached FleetCombat setup definitions before a test
+starts. No movement, tactical policy, collision or projectile integration is
+replaced. The seeded diagnostics test compares identical simulations with and
+without observations, in addition to the existing weapon and architecture gates.
