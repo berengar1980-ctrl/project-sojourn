@@ -92,11 +92,31 @@ for (const ship of player) {
 }
 for (const file of [
   'src/app/game-controller-ship-switcher.ts',
-  'src/app/game-controller-port.ts',
+  'src/app/game-controller-port-hulls.ts',
   'src/ui/start/duel-lobby.ts',
   'src/ui/start/fleet-scenario-roster.ts',
 ]) {
   const source = fs.readFileSync(path.join(root, file), 'utf8');
   assert(source.includes('getPlayerShipDefinitions()'), file + ': player selection only');
 }
+const { portHullOffers } = loadStandaloneTypeScriptModule(
+  root,
+  'src/app/game-controller-port-hulls.ts'
+);
+const { createShipOwnershipService } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/ships/ship-ownership-service.ts'
+);
+const owner = createShipOwnershipService(registry.DEFAULT_PLAYER_SHIP_ID, {
+  takeCredits: () => false,
+});
+const offers = portHullOffers(owner.resolve(registry.DEFAULT_PLAYER_SHIP_ID), owner);
+assert.deepEqual(
+  offers.ships.map((offer) => offer.id),
+  [...playerIds]
+);
+assert(offers.upgrade.designs.every((design) => playerIds.has(design.id)));
+assert.equal(offers.ships.filter((offer) => offer.owned).length, 1);
+const dockController = fs.readFileSync(path.join(root, 'src/app/game-controller-port.ts'), 'utf8');
+assert(dockController.includes('portHullOffers(ship, context.shipOwnership)'));
 console.log('PASS player/NPC availability, stable IDs, class geometry and player selection');
