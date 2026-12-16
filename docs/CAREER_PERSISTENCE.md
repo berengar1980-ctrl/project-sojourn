@@ -3220,3 +3220,10 @@ The WebMCP transport registers only page-local tools during the active bridge
 lease, invokes the same existing read/command dispatcher, and retains one detached
 read capture per dataset until the next capture or revocation. No new gameplay
 state owner or Career Save fields are created.
+
+## Fleet PvP: Ollama-Beobachter (PR #503)
+
+Der externe, optionale Test-Beobachter arbeitet mit kurzlebigen, abgeleiteten
+Snapshots und strukturierter Modellausgabe. Keine neue Gameplay-Autorität:
+er sendet keine Befehle und speichert weder Token noch Career-Zustand.
+Die extrahierte native Waffenfreigabe ist zustandslos. Keine Save-Migration.

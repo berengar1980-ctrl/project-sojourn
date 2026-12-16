@@ -155,7 +155,29 @@ async function legacyRegistry() {
   assert.equal(tools.size, 0);
 }
 
+async function noBrowserGlobals() {
+  // Node 20 has no navigator. The optional browser context must be a no-op.
+  const descriptors = new Map(
+    ['document', 'navigator', 'window'].map((name) => [
+      name,
+      Object.getOwnPropertyDescriptor(globalThis, name),
+    ])
+  );
+  for (const name of descriptors.keys()) Reflect.deleteProperty(globalThis, name);
+  try {
+    const { createWebMcpBridge } = load('src/ui/ai-bridge/webmcp-bridge.ts');
+    const bridge = createWebMcpBridge(() => ({}));
+    assert.equal(await bridge.start(), 0);
+    bridge.stop();
+  } finally {
+    for (const [name, descriptor] of descriptors) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+    }
+  }
+}
+
 async function run() {
+  await noBrowserGlobals();
   await pagedRead();
   await clientIntegration();
   await legacyRegistry();

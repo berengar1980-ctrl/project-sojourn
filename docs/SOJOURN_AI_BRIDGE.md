@@ -159,3 +159,42 @@ Other commands use a simple JSON body:
 Settings may be changed only in the lobby. The separate permission checkbox
 blocks all commands when unchecked. To reproduce an experiment, use the same
 config, map and seed; inspect the actual battle seed in /state.
+
+## Local Ollama agent (read-only observer)
+
+The controller runs on the **gaming PC**, keeping the existing Sojourn
+bridge bound to loopback. Only selected, compact game observations travel
+to the Ollama PC on a trusted private network. Ollama never receives the
+bridge token. No MCP, OpenAI API key, port forwarding or new dependencies.
+
+1. Start Ollama on the second PC and install `qwen3:4b` and/or `qwen3:8b`.
+2. Run Sojourn using the dev server; visit PvP → Fleet PvP · AI Bridge.
+   Enable the bridge and leave **Einstellungen / Testbefehle erlauben** off.
+   Start the chosen test fight in the game as usual.
+3. On the gaming PC, open PowerShell in the Sojourn project folder and run:
+
+   ```powershell
+   npm run ai:observe -- --ollama http://192.168.178.51:11434 --model qwen3:4b
+   ```
+
+   Replace the IP with the actual address of the Ollama PC. Use the actual Vite
+   port via `--bridge http://localhost:5173/__sojourn/ai` if it differs.
+   Paste the displayed local bridge access token at the terminal prompt
+   (visible only in that local terminal; do not share it). Alternatively set
+   the local process environment variable `SOJOURN_AI_TOKEN`.
+
+4. The terminal prints the model-selected queries, compact live observations,
+   answer duration and German report. The next cycle starts after 10 seconds
+   by default; change with `--interval 20`, or add `--once` for one cycle.
+   Stop with Ctrl+C. Disabling the bridge or exiting the AI test tab invalidates
+   access, and connection or validation errors stop the controller.
+
+The model is never given a write tool. Its bounded JSON dialogue requests
+`get_battle`, `get_ships`, `get_weapons` or `get_events` in batches; the
+controller reads one fresh native snapshot per batch and projects only the
+requested sections. Weapon and event lists are bounded and show omissions.
+Reports are hypotheses, not automated changes. This is a privileged test
+observer for balancing, not the information model for a competitive player.
+The script does not use or alter existing tactics, navigation or saves.
+An in-game monitor, active tactical commands, dual-model scheduling, and
+persistent shared memory are deliberately not enabled yet.

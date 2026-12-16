@@ -9,9 +9,12 @@ interface ModelContext {
 function supportedContext(): ModelContext | undefined {
   // ChatGPT's Site Tools use document.modelContext. Older drafts used navigator;
   // the newest specification also describes window.toolManager.
-  const current = (document as Document & { modelContext?: ModelContext }).modelContext;
-  const legacy = (navigator as Navigator & { modelContext?: ModelContext }).modelContext;
-  const proposed = (window as Window & { toolManager?: ModelContext }).toolManager;
+  const current = (globalThis.document as (Document & { modelContext?: ModelContext }) | undefined)
+    ?.modelContext;
+  const legacy = (globalThis.navigator as (Navigator & { modelContext?: ModelContext }) | undefined)
+    ?.modelContext;
+  const proposed = (globalThis.window as (Window & { toolManager?: ModelContext }) | undefined)
+    ?.toolManager;
   return [current, legacy, proposed].find((ctx) => typeof ctx?.registerTool === 'function');
 }
 

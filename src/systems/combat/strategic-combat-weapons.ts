@@ -10,7 +10,6 @@ import type {
   MutableProjectile,
   CombatPoint,
   ShieldSegmentHit,
-  StrategicCombatArenaOptions,
 } from './strategic-combat-types';
 import {
   combatShieldCenter,
@@ -34,7 +33,6 @@ import { distance, clamp, weaponKind, normalize } from './strategic-combat-geome
 import {
   advanceWeaponCooldowns,
   weaponCycleSeconds,
-  FIRE_CONTROL_LOOKAHEAD_SECONDS,
   selectFireControlVolley,
   commitFireControlVolley,
 } from './combat-weapon-fire-control';
@@ -43,11 +41,8 @@ import { ballisticInterceptPoint } from './combat-weapon-aim';
 import { missedShotEnd } from './combat-miss-depth';
 import { advanceProjectileDistance, projectileLaunchFlight } from './combat-projectile-flight';
 import { hasClearCombatShot } from './combat-line-of-sight';
-import {
-  effectiveTargetSubsystem,
-  engineShotAvailable,
-  canEngagePreferredSubsystem,
-} from './combat-subsystem-targeting';
+import { weaponCandidateBlockReason } from './combat-weapon-eligibility';
+import { effectiveTargetSubsystem, engineShotAvailable } from './combat-subsystem-targeting';
 
 function fireRuntimeInstantWeapon(
   runtime: StrategicCombatRuntime,
@@ -255,31 +250,6 @@ export function launchRuntimeWarningShot(
   commitFireControlVolley(source, runtime.elapsedSeconds, volley);
   runtime.lastEvent = 'WARNSCHUSS';
   return true;
-}
-
-/** Shared, observational eligibility check; preserves the actual firing gate order. */
-export function weaponCandidateBlockReason(
-  source: MutableCombatant,
-  target: MutableCombatant,
-  component: ShipComponentDefinition,
-  index: number,
-  arena: StrategicCombatArenaOptions
-):
-  | 'no-weapon'
-  | 'cooldown'
-  | 'out-of-range'
-  | 'subsystem'
-  | 'outside-arc'
-  | 'blocked-line-of-sight'
-  | null {
-  if (!component?.weapon) return 'no-weapon';
-  if (!((source.cooldowns[index] ?? 0) <= FIRE_CONTROL_LOOKAHEAD_SECONDS)) return 'cooldown';
-  if (!(distance(source.position, target.position) <= component.weapon.rangeMeters))
-    return 'out-of-range';
-  if (!canEngagePreferredSubsystem(source, target)) return 'subsystem';
-  if (!weaponInArc(source, target.position, index, component.weapon)) return 'outside-arc';
-  if (!hasClearCombatShot(source, target, index, arena)) return 'blocked-line-of-sight';
-  return null;
 }
 
 export function advanceRuntimeWeapons(

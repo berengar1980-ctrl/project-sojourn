@@ -1,5 +1,5 @@
 import { selectFireControlVolley, weaponCycleSeconds } from './combat-weapon-fire-control';
-import { weaponCandidateBlockReason } from './strategic-combat-weapons';
+import { weaponCandidateBlockReason } from './combat-weapon-eligibility';
 import { nativeWeaponDamage } from './combat-native-damage';
 import { distance } from './strategic-combat-geometry';
 import { analyzeCombatLog } from './combat-log-analysis';
