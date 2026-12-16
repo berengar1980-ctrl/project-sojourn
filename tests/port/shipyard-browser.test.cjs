@@ -12,6 +12,8 @@ const browser = read('src/ui/port/port-shipyard-browser.ts');
 const view = read('src/features/port/port-view-model.ts');
 const shipyardView = read('src/features/port/port-ship-view-model.ts');
 const controller = read('src/app/game-controller-port.ts');
+const hullOffers = read('src/app/game-controller-port-hulls.ts');
+assert(controller.includes('portHullOffers(ship, context.shipOwnership)'));
 
 assert(markup.includes('data-yard-view="ships"'));
 assert(markup.includes('data-yard-view="components"'));
@@ -38,7 +40,7 @@ for (const key of [
     shipyardView.includes(key + ': number') ||
       (key === 'spriteUrl' && shipyardView.includes('spriteUrl: string'))
   );
-  assert(controller.includes(key + ':'), 'ship data must originate from ship definitions');
+  assert(hullOffers.includes(key + ':'), 'ship data must originate from ship definitions');
 }
 assert(view.includes('readonly shipyard: PortShipyardView;'));
 assert(panel.includes('bindShipyardBrowser(shell)'));

@@ -3500,5 +3500,8 @@ lesbar. Der neue Preis- und HP-Verlauf ist **vorläufig**. Der ausführbare
 Diagnoselauf `node scripts/simulate-ship-upgrades.cjs 1 empty all` ergab
 für Seed 900 bei allen Rollen einen Sieg des einzelnen Mk-IV-Schiffs
 gegen zwei Mk-I-Schiffe; das gewünschte knappe Gegenresultat ist noch
-nicht erreicht. Weitere Karten, Seeds, realistische Lastvarianten und die
-90-/360-Tage-Wirtschaftssimulation sind für die Balance-Freigabe offen.
+nicht erreicht. Der Patrol-Lauf mit fünf Karten und zwei Seeds bestätigte
+9/10 Siege des einzelnen Mk-IV- und 6/10 Siege des einzelnen Mk-VII-Schiffs.
+Mk VI und Mk IX gewannen jeweils 10/10. Die strategische Wirtschaftssimulation
+für 90/180/360 Tage bestand ohne unerklärte Ressourcenabweichungen;
+integrierte physische Langläufe und weitere Lastvarianten bleiben offen.

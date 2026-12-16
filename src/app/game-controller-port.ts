@@ -1,5 +1,5 @@
-import { shipUpgradeStage, shipModuleTierLimit } from '../data/ships/ship-upgrade-rules';
-import { shipUpgradePrice } from '../systems/ships/ship-ownership-service';
+import { shipModuleTierLimit } from '../data/ships/ship-upgrade-rules';
+import { portHullOffers } from './game-controller-port-hulls';
 import type { ShipDefinition } from '../core/ship-types';
 import type { SystemLogService } from '../core/system-log-types';
 import { economyResourceById } from '../data/economy/economy-resources';
@@ -26,10 +26,8 @@ import {
   getShipComponent,
   engineSpeedMultiplier,
   getPlayerShipDefinition,
-  getPlayerShipDefinitions,
   getCompatibleShipComponents,
   shipCanFitWeapon,
-  shipPurchasePrice,
   shipActivationBlock,
   type ShipOwnershipService,
   type ShipComponentInventoryService,
@@ -143,37 +141,7 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
             type !== 'weapon' || (component.weapon && shipCanFitWeapon(ship, component.weapon))
         )
       ),
-      upgrade: context.shipOwnership.owns(ship.id)
-        ? {
-            stage: shipUpgradeStage(ship),
-            cost: shipUpgradePrice(ship),
-            designId: ship.designId ?? ship.id,
-            designs: getPlayerShipDefinitions(ship.role)
-              .filter((design) => design.nominalLengthMeters === ship.nominalLengthMeters)
-              .map((design) => ({ id: design.id, name: design.name })),
-          }
-        : undefined,
-      ships: getPlayerShipDefinitions()
-        .map((base) => context.shipOwnership.resolve(base.id) ?? base)
-        .map((offer) => ({
-          id: offer.id,
-          name: offer.name,
-          role: offer.role,
-          price: shipPurchasePrice(offer),
-          owned: context.shipOwnership.owns(offer.id),
-          active: ship.id === offer.id,
-          spriteUrl: offer.sprite.assetUrl,
-          lengthMeters: offer.nominalLengthMeters,
-          cargoCapacityTons: resolveShipGameplayStats(offer).cargoCapacityTons,
-          speed: resolveShipGameplayStats(offer).cruiseSpeed,
-          hullMaxHp: resolveShipGameplayStats(offer).hullPoints,
-          shieldMaxHp: Math.round(
-            offer.sprite.hardpoints.shield.maxHp * resolveShipGameplayStats(offer).shieldModifier
-          ),
-          weaponSlots: resolveShipGameplayStats(offer).weaponSlots,
-          crewBerths: resolveShipGameplayStats(offer).crewBerths,
-          maxComponentTier: resolveShipGameplayStats(offer).maxComponentTier,
-        })),
+      ...portHullOffers(ship, context.shipOwnership),
     },
     portOperatingView(ship, runtime, port, context.shipOperations),
     context.charters

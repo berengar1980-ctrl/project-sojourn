@@ -50,3 +50,14 @@ export function bindShipyardBrowser(shell: HTMLElement): void {
   shipSelect.addEventListener('change', updateShip);
   updateRole();
 }
+
+export function bindShipRefitControls(
+  shell: HTMLElement,
+  options: { onUpgradeShip?: () => void; onChangeShipDesign?: (id: string) => void }
+): void {
+  shell
+    .querySelector('[data-upgrade-ship]')
+    ?.addEventListener('click', () => options.onUpgradeShip?.());
+  const design = shell.querySelector<HTMLSelectElement>('[data-ship-design]');
+  design?.addEventListener('change', () => options.onChangeShipDesign?.(design.value));
+}
