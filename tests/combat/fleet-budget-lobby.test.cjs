@@ -35,6 +35,20 @@ assert(fleetBudgetError([[draft], Array(7).fill(draft)], 7 * cost));
 assert.throws(() => prepareBudgetFleet([[draft], [draft]], cost - 1));
 assert(fleetBudgetError([[draft], [{ ...draft, engineId: 'not-a-component' }]], cost));
 
+function assertDistinctSpawns(roster) {
+  for (const map of DUEL_MAPS) {
+    const field = createDuelArena(map.id, 901);
+    const placed = teamFleetStartPositions(field, roster);
+    for (const [index, ship] of placed.entries()) {
+      for (const other of placed.slice(index + 1)) {
+        assert(
+          Math.hypot(ship.position.x - other.position.x, ship.position.y - other.position.y) >= 70
+        );
+      }
+    }
+  }
+}
+
 for (const [a, b] of [
   [1, 1],
   [1, 6],
@@ -50,19 +64,7 @@ for (const [a, b] of [
   const membership = new Map(roster.map((ship) => [ship.id, ship.team]));
   const arena = createDuelArena('empty', 901);
   const fleet = createParallelNativeDuels(teamFleetStartPositions(arena, roster), arena, 901);
-  if (a === 6 && b === 6) {
-    for (const map of DUEL_MAPS) {
-      const field = createDuelArena(map.id, 901);
-      const placed = teamFleetStartPositions(field, roster);
-      for (const [index, ship] of placed.entries()) {
-        for (const other of placed.slice(index + 1)) {
-          assert(
-            Math.hypot(ship.position.x - other.position.x, ship.position.y - other.position.y) >= 70
-          );
-        }
-      }
-    }
-  }
+  if (a === 6 && b === 6) assertDistinctSpawns(roster);
   assert.equal(fleet.fieldActors().length, a + b);
   for (const ship of roster) {
     const targets = fleet.hostileTargets(ship.id);
