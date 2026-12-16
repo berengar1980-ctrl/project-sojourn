@@ -13,9 +13,11 @@ interface MineSeed {
   readonly cost: number;
 }
 
-const ROMAN_TIERS = ['I', 'II', 'III', 'IV', 'V', 'VI'] as const;
-const RANGE_SCALE = [1, 1.05, 1.1, 1.15, 1.2, 1.25] as const;
-const COST_SCALE = [1, 1.7, 2.8, 4.3, 6.4, 9.2] as const;
+import { COMPONENT_TIER_LABELS } from '../ships/ship-upgrade-rules';
+
+const ROMAN_TIERS = COMPONENT_TIER_LABELS;
+const RANGE_SCALE = [1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4] as const;
+const COST_SCALE = [1, 1.7, 2.8, 4.3, 6.4, 9.2, 13.5, 20, 30] as const;
 
 const MINE_SEEDS: readonly MineSeed[] = [
   {
@@ -60,6 +62,13 @@ function scaled(value: number, multiplier: number): number {
   return Math.max(1, Math.round(value * multiplier));
 }
 
+function damageAt(values: readonly number[], index: number): number {
+  return (
+    values[index] ??
+    Number((Math.round((values[0]! / 0.18) * [3.6, 4.3, 5.1][index - 6]!) * 0.18).toFixed(2))
+  );
+}
+
 function definitions(seed: MineSeed): readonly ShipMineDefinition[] {
   return ROMAN_TIERS.map((roman, index) => {
     const tier = index + 1;
@@ -72,8 +81,8 @@ function definitions(seed: MineSeed): readonly ShipMineDefinition[] {
       name: `${seed.name} Mk ${roman}`,
       tier,
       cost: Math.round(seed.cost * costScale),
-      shieldDamage: seed.shieldDamage[index]!,
-      hullDamage: seed.hullDamage[index]!,
+      shieldDamage: damageAt(seed.shieldDamage, index),
+      hullDamage: damageAt(seed.hullDamage, index),
       stealth: seed.stealth + index * 2,
       triggerRadiusMeters: scaled(seed.triggerRadiusMeters, rangeScale),
       blastRadiusMeters: scaled(seed.blastRadiusMeters, rangeScale),

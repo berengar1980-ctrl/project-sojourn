@@ -180,7 +180,8 @@ function mountControllerPort(context: ControllerRuntimeContext, announce = true)
     context.systemLog,
     state.shipOwnership,
     (nextShip) => {
-      context.crew.transferAssignments(state.activeShip, nextShip);
+      if (state.activeShip.id !== nextShip.id)
+        context.crew.transferAssignments(state.activeShip, nextShip);
       state.activeShip = withPlayerShipName(nextShip, state.playerProfile, state.starterShipId);
       economy.legal.registerShip(state.activeShip.id, 'player');
       context.economy.salvageEvents.setPlayerSalvageEligible(nextShip.role === 'salvage');
@@ -412,8 +413,7 @@ export function createGameController(options: GameControllerOptions): GameContro
   if (!saved) economy.smuggling.activateShip(options.ship.id);
   const state = createInitialControllerState(options, economy);
   const crew = saved?.crew ?? createCrewRosterService(state.playerProfile);
-  const loadouts =
-    saved?.commerce.ships.loadouts ?? createShipLoadoutService(options.fieldExercise ? 3 : 1);
+  const loadouts = saved?.commerce.ships.loadouts ?? createShipLoadoutService();
   const shipOperations =
     saved?.commerce.ships.operating ?? createShipOperatingService(economy.trade);
   const fuelJourney = createFuelJourneyService();

@@ -15,7 +15,7 @@ const { getShipComponent, calculateShipEnergy } = load(
 const { isShipCombatWeaponSlotActive } = load('src/systems/ships/ship-combat-role-policy.ts');
 
 const service = createShipLoadoutService();
-const nonReactor = ['engine', 'shield', 'hull', 'armor', 'sensor', 'cargo'];
+const nonReactor = ['engine', 'shield', 'sensor', 'cargo'];
 const expectedOptional = {
   mining: ['mining', 'tractor'],
   salvage: ['salvage', 'tractor'],
@@ -29,7 +29,8 @@ for (const ship of getAllShipDefinitions()) {
     const expectedTier = type === 'shield' || type === 'hull' ? 3 : 2;
     assert.equal(part?.tier, expectedTier, ship.id + ': Mk ' + expectedTier + ' ' + type);
   }
-  assert.equal(installed.hull[0], 'hull3', ship.id + ': Mk III hull');
+  assert.equal(installed.hull, undefined, ship.id + ': hull requires refit');
+  assert.equal(installed.armor, undefined, ship.id + ': armor requires stage III');
   assert.equal(installed.shield[0], 'shield3', ship.id + ': Mk III shield');
   const reactor = getShipComponent('reactor', installed.reactor[0]);
   assert.equal(reactor?.tier, 3, ship.id + ': test generator must have independent tier');
@@ -53,5 +54,5 @@ const normal = createShipLoadoutService();
 const starter = getAllShipDefinitions()[0];
 assert.equal(getShipComponent('engine', normal.get(starter).engine[0]).tier, 1);
 console.log(
-  'PASS developer switcher equips 28 hulls with Mk III hull/shields/reactor and bow railgun'
+  'PASS developer switcher equips 28 hulls with stage-compatible Mk III shields/reactor and bow railgun'
 );

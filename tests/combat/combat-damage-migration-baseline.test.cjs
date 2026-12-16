@@ -28,7 +28,7 @@ const arena = {
   defenderPosition: { x: 1000, y: 500 },
 };
 // Explicit expected real-time damage per Mk, including the approved heavy-support rebalance.
-const tierScale = [1, 1.3, 1.65, 2.05, 2.5, 3];
+const tierScale = [1, 1.3, 1.65, 2.05, 2.5, 3, 3.6, 4.3, 5.1];
 const weaponExpected = {
   pulse_laser: {
     shield: [15, 19.5, 24.75, 30.75, 37.5, 45],
@@ -53,6 +53,14 @@ const weaponExpected = {
   railgun: { shield: [0.9, 1.26, 1.44, 1.8, 2.34, 2.7], hull: [54, 70.2, 89.1, 110.7, 135, 162] },
   he_missile: { shield: [2, 2.6, 3.3, 4.1, 5, 6], hull: [35, 45.5, 57.75, 71.75, 87.5, 105] },
 };
+// Preserve the previously approved I–VI reference; exercise all three new tiers
+// against the explicit continuation from VI.
+for (const reference of Object.values(weaponExpected)) {
+  for (const layer of ['shield', 'hull']) {
+    const values = reference[layer];
+    values.push(...[3.6, 4.3, 5.1].map((scale) => Number(((values[5] * scale) / 3).toFixed(2))));
+  }
+}
 const baseline = 0.18;
 const mineBase = {
   ion: [65, 5],
@@ -197,12 +205,12 @@ const nativeSource = fs.readFileSync(
   'utf8'
 );
 assert(
-  catalogSource.includes('combatShieldDamage: seed.nativeShieldDamage[index]!'),
+  catalogSource.includes('combatShieldDamage: extendedDamage(seed.nativeShieldDamage, index)'),
   'weapon native values belong in canonical component definitions'
 );
 assert(
-  mineSource.includes('hullDamage: seed.hullDamage[index]!') &&
-    mineSource.includes('shieldDamage: seed.shieldDamage[index]!') &&
+  mineSource.includes('hullDamage: damageAt(seed.hullDamage, index)') &&
+    mineSource.includes('shieldDamage: damageAt(seed.shieldDamage, index)') &&
     !mineSource.includes('combatHullDamage:') &&
     !mineSource.includes('combatShieldDamage:'),
   'mines use one canonical damage definition'

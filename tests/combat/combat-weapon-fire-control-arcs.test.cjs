@@ -80,7 +80,7 @@ for (const heading of [0, Math.PI / 2, Math.PI]) {
 }
 
 const allWeapons = SHIP_COMPONENT_CATALOG.weapon ?? [];
-assert.equal(allWeapons.length, 60);
+assert.equal(allWeapons.length, 90);
 for (const weapon of allWeapons) {
   assert(weapon.weapon.mount, weapon.name + ' must have an explicit mount role');
   assert(weapon.weapon.arcDegrees > 0, weapon.name + ' needs a firing arc');

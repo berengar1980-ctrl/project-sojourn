@@ -34,7 +34,7 @@ const expectedFamilies = [
   'he_missile',
 ];
 
-assert.equal(weapons.length, expectedFamilies.length * 6, 'every weapon family needs Mk I-VI');
+assert.equal(weapons.length, expectedFamilies.length * 9, 'every weapon family needs Mk I-IX');
 
 for (const family of expectedFamilies) {
   const variants = weapons
@@ -43,8 +43,8 @@ for (const family of expectedFamilies) {
 
   assert.deepEqual(
     variants.map((component) => component.tier),
-    [1, 2, 3, 4, 5, 6],
-    family + ' must contain Mk I through Mk VI'
+    [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    family + ' must contain Mk I through Mk IX'
   );
 
   for (let index = 1; index < variants.length; index += 1) {
@@ -146,7 +146,7 @@ for (const [family, expected] of Object.entries(mk1Balance)) {
   assert.equal(exposedRailgun.hullDamage, 100);
 }
 
-assert.equal(mineCatalog.SHIP_MINE_CATALOG.length, 18, 'three mine kinds need Mk I-VI');
+assert.equal(mineCatalog.SHIP_MINE_CATALOG.length, 27, 'three mine kinds need Mk I-IX');
 
 const { nativeMineDamage } = loadStandaloneTypeScriptModule(
   root,
@@ -178,6 +178,17 @@ const expectedMineDamage = {
     [21.6, 21.6],
   ],
 };
+for (const [kind, base] of Object.entries({
+  ion: [65, 5],
+  shaped_charge: [10, 75],
+  hunter: [40, 40],
+})) {
+  expectedMineDamage[kind].push(
+    ...[3.6, 4.3, 5.1].map((scale) =>
+      base.map((value) => Number((Math.round(value * scale) * 0.18).toFixed(2)))
+    )
+  );
+}
 for (const mine of mineCatalog.SHIP_MINE_CATALOG) {
   const [shieldDamage, hullDamage] = expectedMineDamage[mine.kind][mine.tier - 1];
   assert.deepEqual(nativeMineDamage(mine), { shieldDamage, hullDamage });
@@ -205,8 +216,8 @@ for (const kind of ['ion', 'shaped_charge', 'hunter']) {
 
   assert.deepEqual(
     mines.map((mine) => mine.tier),
-    [1, 2, 3, 4, 5, 6],
-    kind + ' mines must contain Mk I through Mk VI'
+    [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    kind + ' mines must contain Mk I through Mk IX'
   );
 
   for (let index = 1; index < mines.length; index += 1) {
@@ -269,4 +280,4 @@ for (const kind of ['ion', 'shaped_charge', 'hunter']) {
   assert.equal(shapedHit.hullDamage, 13.5);
 }
 
-console.log('PASS Mk I-VI ship weapons, layered damage, mines and crew sensor detection');
+console.log('PASS Mk I-IX ship weapons, layered damage, mines and crew sensor detection');

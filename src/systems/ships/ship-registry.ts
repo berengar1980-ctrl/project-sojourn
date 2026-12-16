@@ -4,6 +4,7 @@ import type {
   ShipHardpoint,
   ShipHardpoints,
   ShipRole,
+  ShipUpgradeStage,
 } from '../../core/ship-types';
 import {
   type CatalogShip,
@@ -15,6 +16,7 @@ import { careerMk4Ships } from '../../data/ships/career-mk4-ships';
 import { pirateClassShips } from '../../data/ships/pirate-class-ships';
 import { SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';
 import { resolveShipGameplayStats } from './ship-stats';
+import { shipWithUpgradeStage } from '../../data/ships/ship-upgrade-rules';
 
 function ensureUtilityHardpoints(definition: ShipDefinition): ShipDefinition {
   const points: ShipHardpoints = definition.sprite.hardpoints;
@@ -138,8 +140,31 @@ export function starterShipIdForOwnedShips(ownedShipIds: readonly string[]): str
     : DEFAULT_PLAYER_SHIP_ID;
 }
 
+const expandedDefinitions = new Map<string, ShipDefinition>();
+
 export function getShipDefinition(id: string): ShipDefinition | null {
-  return definitions.find((definition) => definition.id === id) ?? null;
+  const cached = expandedDefinitions.get(id);
+  if (cached) return cached;
+  const exact = definitions.find((definition) => definition.id === id);
+  if (exact) return exact;
+  const match = /^(.*)-upgrade-([23])$/.exec(id);
+  if (!match) return null;
+  const base = definitions.find(
+    (definition) => definition.id === match[1] && definition.availability !== 'special'
+  );
+  if (!base) return null;
+  const expanded = { ...shipWithUpgradeStage(base, Number(match[2]) as ShipUpgradeStage), id };
+  expandedDefinitions.set(id, expanded);
+  return expanded;
+}
+
+/** Upgraded NPC model IDs are resolvable in all world modes and saved checkpoints. */
+export function npcUpgradeShipDefinition(
+  ship: ShipDefinition,
+  stage: ShipUpgradeStage
+): ShipDefinition | null {
+  const baseId = ship.id.replace(/-upgrade-[23]$/, '').replace(/-mk4$/, '-variant-01');
+  return getShipDefinition(stage === 1 ? baseId : baseId + '-upgrade-' + stage);
 }
 
 export function getShipGameplayStats(id: string): ResolvedShipGameplayStats | null {

@@ -1,3 +1,4 @@
+import { shipMineSlots } from '../../data/ships/ship-upgrade-rules';
 import type { ShipDefinition } from '../../core/ship-types';
 import {
   campaignCombatPresets,
@@ -7,7 +8,11 @@ import {
 import { npcJobShipRole } from '../../core/npc-types';
 import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
 import { crewDefinitions } from '../../data/crew/crew-definitions';
-import { fitsWeaponHardpoint, getPlayerShipDefinitions } from '../../systems/ships';
+import {
+  fitsWeaponHardpoint,
+  getPlayerShipDefinitions,
+  getShipDefinition,
+} from '../../systems/ships';
 import { defaultPvpMines, type DuelDraft } from './duel-combatant-setup';
 
 export type FleetScenarioGroup = 'npc' | 'pirates-yellow' | 'pirates-red' | 'drone';
@@ -76,7 +81,8 @@ export function randomFleetDraft(ship: ShipDefinition, random: () => number): Du
   return {
     shipId: ship.id,
     weapons: weaponIds,
-    mines: defaultPvpMines(),
+    mines: defaultPvpMines().slice(0, 2),
+    upgradeStage: 2,
     crewId: pick(crewDefinitions, random).id,
     reactorId: 'reactor4',
     engineId: 'engine1',
@@ -106,7 +112,10 @@ function campaignDraft(
   const npc = pick(candidates);
   return {
     name: npc.name,
-    draft: { ...campaignPresetDraft(npc.id), mines: defaultPvpMines() },
+    draft: {
+      ...campaignPresetDraft(npc.id),
+      mines: defaultPvpMines().slice(0, shipMineSlots(getShipDefinition(npc.shipId)!)),
+    },
   };
 }
 

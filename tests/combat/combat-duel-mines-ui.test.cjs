@@ -9,9 +9,9 @@ const lobby = read('src/ui/start/duel-lobby.ts');
 const setup = read('src/ui/start/duel-combatant-setup.ts');
 const panel = read('src/ui/combat/fleet-native-combat-panel.ts');
 const mines = read('src/systems/combat/strategic-combat-mines.ts');
-assert(lobby.includes('mineSelectors(draft, rerender)'), 'mine selector exists for players');
+assert(lobby.includes('mineSelectors(draft, ship, rerender)'), 'mine selector exists for players');
 assert(
-  setup.includes('mines: combatEquippedMines(installed.mine)'),
+  setup.includes('mines: combatEquippedMines(installed.mine ?? [])'),
   'mine loadout reaches combat setup'
 );
 assert(lobby.includes('MINES_PER_SLOT'), 'slot label shows shared ammunition capacity');

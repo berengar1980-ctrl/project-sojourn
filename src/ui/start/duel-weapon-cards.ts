@@ -1,3 +1,4 @@
+import { shipModuleTierLimit } from '../../data/ships/ship-upgrade-rules';
 import type { ShipDefinition } from '../../systems/ships';
 import { fitsWeaponHardpoint, shipActiveCombatWeaponMounts } from '../../systems/ships';
 import type { ShipWeaponHardpoint } from '../../core/ship-types';
@@ -75,7 +76,11 @@ function weaponSlotCard(
   select.dataset.slotIndex = String(mount.slotIndex);
   select.append(new Option('Nicht ausgerüstet', ''));
   for (const component of SHIP_COMPONENT_CATALOG.weapon ?? []) {
-    if (!component.weapon || !fitsWeaponHardpoint(ship, mount.slotIndex, component.weapon)) {
+    if (
+      component.tier > shipModuleTierLimit(ship, 'weapon') ||
+      !component.weapon ||
+      !fitsWeaponHardpoint(ship, mount.slotIndex, component.weapon)
+    ) {
       continue;
     }
     select.append(new Option(component.name, component.id));

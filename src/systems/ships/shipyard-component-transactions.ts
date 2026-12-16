@@ -8,7 +8,7 @@ import {
 import type { ShipComponentInventoryService } from './ship-component-inventory-service';
 import type { ShipLoadoutService } from './ship-loadout-service';
 import { shipCanFitWeapon } from './ship-loadout-service';
-import { resolveShipGameplayStats } from './ship-stats';
+import { shipModuleTierLimit } from '../../data/ships/ship-upgrade-rules';
 import type { ShipyardResearchService } from './shipyard-research-service';
 
 export interface ShipyardTransactionContext {
@@ -34,7 +34,7 @@ export function purchaseShipyardComponent(
 ): boolean {
   const { ship, inventory, research, trade, cargoCapacityTons, locationId } = context;
   const component = getShipComponent(type, componentId);
-  const maxTier = type === 'armor' ? 6 : resolveShipGameplayStats(ship).maxComponentTier;
+  const maxTier = shipModuleTierLimit(ship, type);
   if (!component || component.tier > maxTier || component.cost < 0) return false;
   const standard = getCompatibleShipComponents(type, maxTier).some(
     (entry) => entry.id === componentId

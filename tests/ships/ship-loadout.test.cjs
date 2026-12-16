@@ -16,12 +16,13 @@ const service = loadouts.createShipLoadoutService();
 
 for (const ship of ships.getAllShipDefinitions()) {
   const installed = service.get(ship);
-  for (const type of ['reactor', 'engine', 'shield', 'hull', 'sensor', 'cargo']) {
+  for (const type of ['reactor', 'engine', 'shield', 'sensor', 'cargo']) {
     const id = installed[type]?.[0];
     assert(id, ship.id + ' must start with ' + type + ' Mk I installed');
     assert.equal(components.getShipComponent(type, id).tier, 1);
   }
 
+  assert.equal(service.canSetSlot(ship, 'hull', 0, 'hull1'), false);
   const stats = ships.getShipGameplayStats(ship.id);
   assert(stats);
   const weaponSlots = stats.weaponSlots;

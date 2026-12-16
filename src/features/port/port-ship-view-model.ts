@@ -1,3 +1,4 @@
+import { shipMineSlots, shipModuleTierLimit } from '../../data/ships/ship-upgrade-rules';
 import type {
   LooseShipComponent,
   ShipComponentType,
@@ -61,7 +62,15 @@ export interface PortShipyardVariantView {
   readonly modifierLabel: string;
 }
 
+interface PortShipUpgradeView {
+  readonly stage: number;
+  readonly cost: number | null;
+  readonly designId: string;
+  readonly designs: readonly { id: string; name: string }[];
+}
+
 export interface PortShipyardStateInput {
+  readonly upgrade?: PortShipUpgradeView | undefined;
   readonly loose: readonly LooseShipComponent[];
   readonly variants: readonly ShipComponentDefinition[];
   readonly catalog?: readonly ShipComponentDefinition[];
@@ -85,6 +94,7 @@ export interface PortShipyardStateInput {
 }
 
 export interface PortShipyardView {
+  readonly upgrade?: PortShipUpgradeView | undefined;
   readonly loose: readonly PortShipyardLooseComponentView[];
   readonly variants: readonly PortShipyardVariantView[];
   readonly catalog: readonly PortShipyardVariantView[];
@@ -136,7 +146,7 @@ function componentTypesForShip(ship: ShipDefinition): ShipComponentType[] {
   ];
   if (ship.role === 'mining') types.push('mining');
   if (ship.role === 'salvage') types.push('salvage');
-  return types;
+  return types.filter((type) => shipModuleTierLimit(ship, type) > 0 && type !== 'mine');
 }
 
 function installedComponentId(
@@ -185,6 +195,16 @@ export function componentSlots(
   const slots = componentTypesForShip(ship).map((type) =>
     componentSlotView(type, 0, installedComponentId(state, type, 0), COMPONENT_LABELS[type], false)
   );
+  for (let index = 0; index < shipMineSlots(ship); index++)
+    slots.push(
+      componentSlotView(
+        'mine',
+        index,
+        installedComponentId(state, 'mine', index),
+        'Minenplatz ' + (index + 1),
+        false
+      )
+    );
   for (let index = 0; index < state.weaponSlots; index += 1) {
     slots.push(
       componentSlotView(
@@ -239,6 +259,7 @@ export function shipyardView(state: PortShipyardStateInput): PortShipyardView {
       };
     }),
     ships: state.ships ?? [],
+    ...(state.upgrade && { upgrade: state.upgrade }),
     catalog: (state.catalog ?? []).map((component) => ({
       id: component.id,
       type: component.type,

@@ -1,7 +1,11 @@
-import { assignNpcCrew, ensureNpcCrew } from '../../data/crew/npc-crew';
+import { ensureNpcCrew } from '../../data/crew/npc-crew';
 import type { ShipComponentDefinition } from '../../data/ships/ship-component-catalog';
 import type { NpcInstalledComponents, SectorNpcState } from '../../core/npc-types';
 import type { ShipComponentType } from '../../core/ship-types';
+import { shipModuleTierLimit, shipUpgradeStage } from '../../data/ships/ship-upgrade-rules';
+import { shipComponentSlotLimit } from '../ships/ship-loadout-service';
+import { shipUpgradePrice } from '../ships/ship-ownership-service';
+import { npcUpgradeShipDefinition } from '../ships/ship-registry';
 import { missingRepairPoints, quoteRefuel, repairCost } from '../ships/ship-operating-costs';
 import {
   npcCanInvestAfterMaintenance,
@@ -14,9 +18,8 @@ import {
   getShipComponent,
   getShipDefinition,
   fitsWeaponHardpoint,
-  resolveShipGameplayStats,
   isShipCombatWeaponSlotActive,
-  shipPurchasePrice,
+  resolveShipRuntimeSetup,
 } from '../ships';
 
 const UPGRADE_TYPES: readonly ShipComponentType[] = [
@@ -107,13 +110,14 @@ function nextUpgradeForType(
 ): { readonly index: number; readonly nextId: string; readonly cost: number } | null {
   const ship = getShipDefinition(npc.shipId);
   if (!ship) return null;
-  const stats = resolveShipGameplayStats(ship);
+  const slots = shipComponentSlotLimit(ship, type);
+  if (slots === 0) return null;
   const installed = ensureNpcInstalledComponents(npc);
-  const ids = installed[type] ?? [];
+  const ids = Array.from({ length: slots }, (_, index) => installed[type]?.[index] ?? '');
   const fitsSlot = (component: ShipComponentDefinition, index: number): boolean =>
     type !== 'weapon' ||
     Boolean(component.weapon && fitsWeaponHardpoint(ship, index, component.weapon));
-  const maxTier = type === 'armor' ? 6 : stats.maxComponentTier;
+  const maxTier = shipModuleTierLimit(ship, type);
   const compatible = [
     ...getCompatibleShipComponents(type, maxTier),
     ...extraComponents.filter(
@@ -211,7 +215,7 @@ export function tryNpcComponentUpgrade(
   const fuelReserve = quoteRefuel(npc.fuel, npc.fuelCapacity, Number.MAX_SAFE_INTEGER).cost;
   const candidates = UPGRADE_TYPES.map((type) => {
     const ship = getShipDefinition(npc.shipId);
-    const maxTier = ship ? resolveShipGameplayStats(ship).maxComponentTier : 1;
+    const maxTier = ship ? shipModuleTierLimit(ship, type) : 0;
     const upgrade = nextUpgradeForType(npc, type, variantsForType?.(type, maxTier) ?? []);
     return upgrade ? { type, ...upgrade, priority: rolePriority(npc, type) } : null;
   })
@@ -239,6 +243,7 @@ export function tryNpcComponentUpgrade(
   if (!selected) return false;
   const installed = ensureNpcInstalledComponents(npc);
   const ids = [...(installed[selected.type] ?? [])];
+  while (ids.length <= selected.index) ids.push('');
   ids[selected.index] = selected.nextId;
   installed[selected.type] = ids;
   npc.credits -= selected.cost;
@@ -249,48 +254,57 @@ export function tryNpcComponentUpgrade(
   return true;
 }
 
-/**
- * Hull progression is an actual purchase at a shipyard, not a free stat multiplier.
- * Keep identity, cargo and location; re-equip the new hull's compatible factory loadout.
- */
-export function tryNpcHullUpgrade(npc: SectorNpcState): boolean {
-  if (npc.pirate || npc.job === 'patrol' || npc.retiredUntilDay !== undefined) return false;
-  if (npc.hullUpgradeCount || npc.successfulRuns < 12) return false;
-  const targetId =
-    npc.job === 'freighter'
-      ? 'freighter-120m-mk4'
-      : npc.job === 'miner'
-        ? 'miner-80m-mk4'
-        : 'salvage-100m-mk4';
-  const ship = getShipDefinition(targetId);
-  if (!ship || npc.shipId === ship.id) return false;
-  const price = shipPurchasePrice(ship);
+function npcRefitAffordable(npc: SectorNpcState, price: number): boolean {
   const reserve = Math.max(350000, npcWorkingCapital(npc));
   const maintenance = repairCost(missingRepairPoints(npc.hullHp, npc.hullMaxHp), true);
   const fuelReserve = quoteRefuel(npc.fuel, npc.fuelCapacity, Number.MAX_SAFE_INTEGER).cost;
-  if (price <= 0 || npc.credits < price + reserve + maintenance + fuelReserve) return false;
+  return price > 0 && npc.credits >= price + reserve + maintenance + fuelReserve;
+}
+
+function npcRefitPlan(npc: SectorNpcState) {
+  if (npc.pirate || npc.job === 'pirate' || npc.retiredUntilDay !== undefined) return null;
+  const current = getShipDefinition(npc.shipId);
+  if (
+    !current ||
+    (current.gameplayOverrides?.maxComponentTier !== undefined && !current.id.endsWith('-mk4'))
+  )
+    return null;
+  const stage = current.id.endsWith('-mk4') ? 2 : shipUpgradeStage(current);
+  if (stage === 3 || npc.successfulRuns - (npc.lastHullUpgradeRun ?? 0) < 12) return null;
+  const ship = npcUpgradeShipDefinition(current, stage === 1 ? 2 : 3);
+  const base = npcUpgradeShipDefinition(current, stage);
+  if (!ship || !base) return null;
+  const price = shipUpgradePrice(base);
+  if (price === null || !npcRefitAffordable(npc, price)) return null;
+  return { ship, price, stage };
+}
+
+/** Paid refit of the same hull design, preserving equipment, crew and cargo. */
+export function tryNpcHullUpgrade(npc: SectorNpcState): boolean {
+  const plan = npcRefitPlan(npc);
+  if (!plan) return false;
+  const { ship, price, stage } = plan;
+  const installed = ensureNpcInstalledComponents(npc);
+  const runtime = resolveShipRuntimeSetup(ship, { installed });
   const capacityUsed = Object.values(npc.cargo).reduce((sum, units) => sum + Math.max(0, units), 0);
-  if (capacityUsed > ship.cargoCapacityTons) return false;
-  const stats = resolveShipGameplayStats(ship);
+  if (capacityUsed > runtime.cargoCapacityTons) return false;
   const priorHull = npc.hullMaxHp > 0 ? npc.hullHp / npc.hullMaxHp : 1;
   const priorFuel = npc.fuelCapacity > 0 ? npc.fuel / npc.fuelCapacity : 1;
   npc.credits -= price;
   npc.shipId = ship.id;
-  assignNpcCrew(npc, ship);
-  npc.cargoCapacity = ship.cargoCapacityTons;
+  npc.cargoCapacity = runtime.cargoCapacityTons;
   npc.normalCargoCapacity =
     npc.job === 'miner' || npc.job === 'salvager'
-      ? Math.max(20, Math.round(ship.cargoCapacityTons * 0.35))
-      : ship.cargoCapacityTons;
-  npc.hullMaxHp = stats.hullPoints;
-  npc.hullHp = Math.max(1, Math.round(stats.hullPoints * priorHull));
-  npc.fuelCapacity = stats.fuelCapacity;
-  npc.fuel = Math.max(0, stats.fuelCapacity * priorFuel);
-  npc.fuelUse = stats.fuelUse;
-  npc.installedComponents = mutableInstalled(defaultInstalledShipComponents(ship));
+      ? Math.max(20, Math.round(runtime.cargoCapacityTons * 0.35))
+      : runtime.cargoCapacityTons;
+  npc.hullMaxHp = runtime.hullMaxHp;
+  npc.hullHp = Math.max(1, Math.round(runtime.hullMaxHp * priorHull));
+  npc.fuelCapacity = runtime.stats.fuelCapacity;
+  npc.fuel = Math.max(0, runtime.stats.fuelCapacity * priorFuel);
+  npc.fuelUse = runtime.stats.fuelUse;
   npc.hullUpgradeCount = (npc.hullUpgradeCount ?? 0) + 1;
   npc.lastHullUpgradeRun = npc.successfulRuns;
   npc.activityId = 'shipyard-upgrade';
-  npc.activity = 'Neue Rumpfklasse · ' + ship.name;
+  npc.activity = 'Rumpfausbau · Stufe ' + (stage + 1);
   return true;
 }

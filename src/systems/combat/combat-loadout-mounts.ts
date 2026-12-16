@@ -1,13 +1,16 @@
 import { shipAssetLocalPoint } from '../../core/ship-asset-scale';
 import type { ShipMineDefinition } from '../../core/combat-types';
 import type { ShipDefinition } from '../../core/ship-types';
+import { shipModuleTierLimit } from '../../data/ships/ship-upgrade-rules';
 import { fitsWeaponHardpoint, getShipComponent } from '../ships';
 
 /** Shared weapon slot resolution for the duel, campaign player and NPC ships. */
 export function combatEquippedWeapons(ship: ShipDefinition, weaponIds: readonly string[]) {
   return weaponIds.flatMap((id, slotIndex) => {
     const component = getShipComponent('weapon', id);
-    return component?.weapon && fitsWeaponHardpoint(ship, slotIndex, component.weapon)
+    return component?.weapon &&
+      component.tier <= shipModuleTierLimit(ship, 'weapon') &&
+      fitsWeaponHardpoint(ship, slotIndex, component.weapon)
       ? [{ component, slotIndex }]
       : [];
   });

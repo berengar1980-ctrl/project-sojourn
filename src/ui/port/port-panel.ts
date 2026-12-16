@@ -44,6 +44,8 @@ interface PortPanelOptions {
   readonly onSellLooseComponent: (uid: string) => void;
   readonly onBuyShipyardVariant: (type: ShipComponentType, componentId: string) => void;
   readonly onBuyShip: (id: string) => void;
+  readonly onUpgradeShip?: () => void;
+  readonly onChangeShipDesign?: (id: string) => void;
   readonly onForgeTransponder?: () => void;
 }
 
@@ -460,6 +462,11 @@ export function createPortPanel(options: PortPanelOptions): PortPanel {
       );
     });
   }
+  shell
+    .querySelector('[data-upgrade-ship]')
+    ?.addEventListener('click', () => options.onUpgradeShip?.());
+  const design = shell.querySelector<HTMLSelectElement>('[data-ship-design]');
+  design?.addEventListener('change', () => options.onChangeShipDesign?.(design.value));
   for (const button of shell.querySelectorAll<HTMLButtonElement>('[data-buy-ship-id]')) {
     button.addEventListener('click', () => options.onBuyShip(button.dataset.buyShipId ?? ''));
   }

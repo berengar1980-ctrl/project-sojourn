@@ -93,7 +93,12 @@ const upgraded = runtime.resolveShipRuntimeSetup(miner, {
   },
 });
 
-assert.equal(upgraded.hullMaxHp, 88);
+assert.equal(upgraded.hullMaxHp, 72, 'stage I cannot use hull2');
+const refitted = runtime.resolveShipRuntimeSetup(
+  { ...miner, upgradeStage: 2 },
+  { installed: { ...upgraded.installed, hull: ['hull2'] } }
+);
+assert.equal(refitted.hullMaxHp, Math.round(72 * 1.4) + 16);
 assert.equal(upgraded.shieldMaxHp, 108, 'upgraded shield also inherits crew Engineering');
 assert.equal(upgraded.sensorModifier, 1.15);
 assert.equal(upgraded.cargoCapacityTons, 405);

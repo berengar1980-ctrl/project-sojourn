@@ -17,6 +17,7 @@ export function mountControllerShipSwitcher(
     state.activeShip,
     context.navigation,
     (nextShip) => {
+      nextShip = state.shipOwnership.resolve(nextShip.id) ?? nextShip;
       if (!canSwitchSmugglingShip(context, nextShip)) return;
       equipDeveloperTestShip(nextShip, context.loadouts);
       state.activeShip = withPlayerShipName(nextShip, state.playerProfile, state.starterShipId);

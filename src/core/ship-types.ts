@@ -1,3 +1,5 @@
+export type ShipUpgradeStage = 1 | 2 | 3;
+
 export type ShipRole = 'mining' | 'freighter' | 'salvage' | 'patrol';
 
 export type ShipComponentType =
@@ -195,6 +197,8 @@ export interface ShipNavigationStats {
 }
 
 export interface ShipDefinition {
+  readonly upgradeStage?: ShipUpgradeStage;
+  readonly designId?: string;
   readonly id: string;
   readonly name: string;
   readonly role: ShipRole;

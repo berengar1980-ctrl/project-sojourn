@@ -7,6 +7,7 @@ import {
   resolveShipArmorProtection,
 } from './ship-component-service';
 import { shipCombatTractorRange, shipHasIndustrialTractor } from './ship-combat-role-policy';
+import { compatibleInstalledComponents } from './ship-runtime';
 import { resolveShipCombatMovementStats, resolveShipDurability } from './ship-stats';
 
 export type ShipCombatCrewSkills = Readonly<Partial<Record<ShipStationSkill, number>>>;
@@ -18,6 +19,7 @@ export function resolveShipCombatProfile(
   skills: ShipCombatCrewSkills,
   scanAvailable = true
 ) {
+  installed = compatibleInstalledComponents(ship, installed);
   const effects = crewSkillEffects({
     piloting: skills.piloting ?? 0,
     sensors: skills.sensors ?? 0,

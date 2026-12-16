@@ -52,7 +52,7 @@ export function shipPane(model: PortViewModel): string {
               (slot) => `
                 <article class="port-component-slot ${slot.weaponSlot ? 'port-component-slot--weapon' : ''}">
                   <div><span>${slot.typeLabel.toUpperCase()}</span><strong>${slot.name}</strong>${slot.mountInfo ? `<small>${slot.mountInfo}</small>` : ''}</div>
-                  <b>${slot.tier ? 'MK ' + ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][slot.tier] : 'LEER'}</b>
+                  <b>${slot.tier ? 'MK ' + ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][slot.tier] : 'LEER'}</b>
                   <small>${slot.power > 0 ? slot.power + ' ENERGIE' : 'PASSIV'}</small>
                   <select data-component-slot-select="${slot.key}">
                     <option value="">${slot.componentId ? 'AUSBAUEN' : 'LEER'}</option>
@@ -167,7 +167,7 @@ function shipyardShipOffers(model: PortViewModel): string {
         <article class="port-yard-ship" data-yard-ship="${offer.id}" data-yard-role="${offer.role}" hidden>
           <div class="port-yard-preview">
             <img src="${offer.spriteUrl}" alt="${offer.name}" loading="lazy">
-            <div class="port-yard-preview-label"><span>${SHIP_ROLE_NAMES[offer.role] ?? offer.role.toUpperCase()}</span><strong>${offer.name}</strong><small>${offer.lengthMeters} METER · MK I–${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][offer.maxComponentTier] ?? offer.maxComponentTier}</small></div>
+            <div class="port-yard-preview-label"><span>${SHIP_ROLE_NAMES[offer.role] ?? offer.role.toUpperCase()}</span><strong>${offer.name}</strong><small>${offer.lengthMeters} METER · MK I–${['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][offer.maxComponentTier] ?? offer.maxComponentTier}</small></div>
           </div>
           <div class="port-yard-specifications">
             <div><span>HÜLLE</span><strong>${offer.hullMaxHp}</strong></div>
@@ -185,6 +185,17 @@ function shipyardShipOffers(model: PortViewModel): string {
       `
     )
     .join('');
+}
+
+function shipUpgradeControls(model: PortViewModel): string {
+  const upgrade = model.shipyard.upgrade;
+  if (!upgrade) return '';
+  const cost = upgrade.cost;
+  return `<div class="port-shipyard-row">
+    <strong>AKTIVES SCHIFF · AUSBAUSTUFE ${upgrade.stage} · MK I–${upgrade.stage * 3}</strong>
+    <button type="button" data-upgrade-ship ${cost === null || model.player.credits < cost ? 'disabled' : ''}>${cost === null ? 'MAXIMAL AUSGEBAUT' : 'AUFRÜSTEN · ' + cost.toLocaleString('de-DE') + ' CR'}</button>
+    <label>Schiffsdesign <select data-ship-design>${upgrade.designs.map((design) => `<option value="${design.id}" ${design.id === upgrade.designId ? 'selected' : ''}>${design.name}</option>`).join('')}</select></label>
+  </div>`;
 }
 
 export function shipyardPane(model: PortViewModel): string {
@@ -218,6 +229,7 @@ export function shipyardPane(model: PortViewModel): string {
           .join('');
   return `
     <section class="port-pane" data-port-pane="shipyard" hidden>
+      ${shipUpgradeControls(model)}
       <div class="port-wide-panel">
         <div class="port-panel-heading"><span>WERFT</span><small>SCHIFFSKAUF / KOMPONENTEN</small></div>
         <nav class="port-yard-tabs" aria-label="Werftbereiche">

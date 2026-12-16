@@ -1,4 +1,5 @@
 import type { ShipMineDefinition } from '../../core/combat-types';
+import { COMPONENT_TIER_LABELS } from './ship-upgrade-rules';
 import { SHIP_MINE_CATALOG } from '../combat/ship-mines';
 
 import type {
@@ -65,12 +66,14 @@ interface WeaponFamilySeed {
   readonly legacyIds?: boolean;
 }
 
-const ROMAN_TIERS = ['I', 'II', 'III', 'IV', 'V', 'VI'] as const;
-const WEAPON_DAMAGE_SCALE = [1, 1.3, 1.65, 2.05, 2.5, 3] as const;
-const WEAPON_RANGE_SCALE = [1, 1.06, 1.12, 1.18, 1.24, 1.3] as const;
-const WEAPON_COOLDOWN_SCALE = [1, 0.97, 0.94, 0.91, 0.88, 0.85] as const;
-const WEAPON_POWER = [6, 10, 16, 22, 26, 38] as const;
-const WEAPON_COST = [0, 850000, 1800000, 2600000, 4700000, 8200000] as const;
+const ROMAN_TIERS = COMPONENT_TIER_LABELS;
+const WEAPON_DAMAGE_SCALE = [1, 1.3, 1.65, 2.05, 2.5, 3, 3.6, 4.3, 5.1] as const;
+const WEAPON_RANGE_SCALE = [1, 1.06, 1.12, 1.18, 1.24, 1.3, 1.36, 1.42, 1.48] as const;
+const WEAPON_COOLDOWN_SCALE = [1, 0.97, 0.94, 0.91, 0.88, 0.85, 0.82, 0.79, 0.76] as const;
+const WEAPON_POWER = [6, 10, 16, 22, 26, 38, 46, 55, 66] as const;
+const WEAPON_COST = [
+  0, 850000, 1800000, 2600000, 4700000, 8200000, 12000000, 18000000, 27000000,
+] as const;
 
 const WEAPON_FAMILIES: readonly WeaponFamilySeed[] = [
   {
@@ -118,7 +121,7 @@ const WEAPON_FAMILIES: readonly WeaponFamilySeed[] = [
     shieldDamage: 45,
     hullDamage: 3,
     nativeShieldDamage: [15, 19.5, 24.75, 30.75, 37.5, 45],
-    nativeHullDamage: [1, 1.3, 1.65, 2.05, 2.5, 3],
+    nativeHullDamage: [1, 1.3, 1.65, 2.05, 2.5, 3, 3.6, 4.3, 5.1],
     rangeMeters: 700,
     cooldownSeconds: 1,
     heat: 9,
@@ -172,7 +175,7 @@ const WEAPON_FAMILIES: readonly WeaponFamilySeed[] = [
     shieldDamage: 113,
     hullDamage: 6,
     nativeShieldDamage: [30, 39, 49.5, 61.5, 75, 90],
-    nativeHullDamage: [1, 1.3, 1.65, 2.05, 2.5, 3],
+    nativeHullDamage: [1, 1.3, 1.65, 2.05, 2.5, 3, 3.6, 4.3, 5.1],
     rangeMeters: 700,
     cooldownSeconds: 5,
     heat: 8,
@@ -190,7 +193,7 @@ const WEAPON_FAMILIES: readonly WeaponFamilySeed[] = [
     shieldDamage: 50,
     hullDamage: 3,
     nativeShieldDamage: [16, 20.8, 26.4, 32.8, 40, 48],
-    nativeHullDamage: [1, 1.3, 1.65, 2.05, 2.5, 3],
+    nativeHullDamage: [1, 1.3, 1.65, 2.05, 2.5, 3, 3.6, 4.3, 5.1],
     rangeMeters: 650,
     cooldownSeconds: 1.5,
     heat: 14,
@@ -277,6 +280,13 @@ function scaled(value: number, multiplier: number): number {
   return Math.max(1, Math.round(value * multiplier));
 }
 
+function extendedDamage(values: readonly number[], index: number): number {
+  return (
+    values[index] ??
+    Number((((values[5] ?? 0) * WEAPON_DAMAGE_SCALE[index]!) / WEAPON_DAMAGE_SCALE[5]).toFixed(2))
+  );
+}
+
 function weaponDefinitions(seed: WeaponFamilySeed): readonly ShipComponentDefinition[] {
   return ROMAN_TIERS.map((roman, index) => {
     const tier = index + 1;
@@ -300,8 +310,8 @@ function weaponDefinitions(seed: WeaponFamilySeed): readonly ShipComponentDefini
         role: seed.role,
         shieldDamage: scaled(seed.shieldDamage, damageScale),
         hullDamage: scaled(seed.hullDamage, damageScale),
-        combatShieldDamage: seed.nativeShieldDamage[index]!,
-        combatHullDamage: seed.nativeHullDamage[index]!,
+        combatShieldDamage: extendedDamage(seed.nativeShieldDamage, index),
+        combatHullDamage: extendedDamage(seed.nativeHullDamage, index),
         rangeMeters: scaled(seed.rangeMeters, rangeScale),
         cooldownSeconds: Number((seed.cooldownSeconds * cooldownScale).toFixed(2)),
         heat: scaled(seed.heat, damageScale),
@@ -314,7 +324,7 @@ function weaponDefinitions(seed: WeaponFamilySeed): readonly ShipComponentDefini
 }
 
 /** Four placement options per tier, each with the same total armor allocation. */
-const ARMOR_STRENGTH_PCT = [15, 22, 29, 36, 43, 50] as const;
+const ARMOR_STRENGTH_PCT = [15, 22, 29, 36, 43, 50, 57, 64, 71] as const;
 const ARMOR_FACINGS = [
   { id: 'rear', label: 'Heck' },
   { id: 'front', label: 'Bug' },
@@ -358,6 +368,9 @@ export const SHIP_COMPONENT_CATALOG: Readonly<
       ['reactor4', 'Plasma Reactor Mk IV', 4, 0, 3000000, 128],
       ['reactor5', 'Plasma Reactor Mk V', 5, 0, 5000000, 160],
       ['reactor6', 'Plasma Reactor Mk VI', 6, 0, 8000000, 198],
+      ['reactor7', 'Plasma Reactor Mk VII', 7, 0, 12000000, 250],
+      ['reactor8', 'Plasma Reactor Mk VIII', 8, 0, 18000000, 307],
+      ['reactor9', 'Plasma Reactor Mk IX', 9, 0, 27000000, 375],
     ],
     'output'
   ),
@@ -370,6 +383,9 @@ export const SHIP_COMPONENT_CATALOG: Readonly<
       ['engine4', 'Plasma Drive Mk IV', 4, 22, 2300000, 0.4],
       ['engine5', 'Plasma Drive Mk V', 5, 28, 4000000, 0.58],
       ['engine6', 'Plasma Drive Mk VI', 6, 35, 6500000, 0.78],
+      ['engine7', 'Plasma Drive Mk VII', 7, 42, 9500000, 1.02],
+      ['engine8', 'Plasma Drive Mk VIII', 8, 51, 14500000, 1.3],
+      ['engine9', 'Plasma Drive Mk IX', 9, 61, 21500000, 1.62],
     ],
     'speed'
   ),
@@ -382,6 +398,9 @@ export const SHIP_COMPONENT_CATALOG: Readonly<
       ['shield4', 'Deflector Grid Mk IV', 4, 21, 2500000, 56],
       ['shield5', 'Deflector Grid Mk V', 5, 26, 4400000, 80],
       ['shield6', 'Deflector Grid Mk VI', 6, 32, 7200000, 108],
+      ['shield7', 'Deflector Grid Mk VII', 7, 39, 10500000, 142],
+      ['shield8', 'Deflector Grid Mk VIII', 8, 47, 15700000, 182],
+      ['shield9', 'Deflector Grid Mk IX', 9, 56, 23500000, 230],
     ],
     'bonus'
   ),
@@ -395,6 +414,9 @@ export const SHIP_COMPONENT_CATALOG: Readonly<
       ['hull4', 'Reinforced Hull Mk IV', 4, 0, 2000000, 50],
       ['hull5', 'Reinforced Hull Mk V', 5, 0, 3500000, 72],
       ['hull6', 'Reinforced Hull Mk VI', 6, 0, 5800000, 98],
+      ['hull7', 'Reinforced Hull Mk VII', 7, 0, 8500000, 130],
+      ['hull8', 'Reinforced Hull Mk VIII', 8, 0, 12800000, 168],
+      ['hull9', 'Reinforced Hull Mk IX', 9, 0, 19200000, 212],
     ],
     'bonus'
   ),
@@ -407,6 +429,9 @@ export const SHIP_COMPONENT_CATALOG: Readonly<
       ['sensor4', 'Sensor Array Mk IV', 4, 10, 1800000, 0.45],
       ['sensor5', 'Sensor Array Mk V', 5, 13, 3200000, 0.62],
       ['sensor6', 'Sensor Array Mk VI', 6, 16, 5400000, 0.82],
+      ['sensor7', 'Sensor Array Mk VII', 7, 19, 7900000, 1.05],
+      ['sensor8', 'Sensor Array Mk VIII', 8, 23, 11800000, 1.3],
+      ['sensor9', 'Sensor Array Mk IX', 9, 28, 17700000, 1.58],
     ],
     'range'
   ),
@@ -429,6 +454,9 @@ export const SHIP_COMPONENT_CATALOG: Readonly<
       ['cargo4', 'Cargo Module Mk IV', 4, 0, 1900000, 90],
       ['cargo5', 'Cargo Module Mk V', 5, 0, 3300000, 120],
       ['cargo6', 'Cargo Module Mk VI', 6, 0, 5200000, 155],
+      ['cargo7', 'Cargo Module Mk VII', 7, 0, 7600000, 198],
+      ['cargo8', 'Cargo Module Mk VIII', 8, 0, 11400000, 249],
+      ['cargo9', 'Cargo Module Mk IX', 9, 0, 17100000, 310],
     ],
     'bonus'
   ),
@@ -441,6 +469,9 @@ export const SHIP_COMPONENT_CATALOG: Readonly<
       ['mining4', 'Mining Laser Mk IV', 4, 22, 2400000, 0.48],
       ['mining5', 'Mining Laser Mk V', 5, 28, 4200000, 0.68],
       ['mining6', 'Mining Laser Mk VI', 6, 35, 6800000, 0.92],
+      ['mining7', 'Mining Laser Mk VII', 7, 42, 10000000, 1.2],
+      ['mining8', 'Mining Laser Mk VIII', 8, 51, 15000000, 1.55],
+      ['mining9', 'Mining Laser Mk IX', 9, 61, 22500000, 1.95],
     ],
     'yield'
   ),
@@ -453,6 +484,9 @@ export const SHIP_COMPONENT_CATALOG: Readonly<
       ['tractor4', 'Tractor Beam Mk IV', 4, 13, 2300000, 610],
       ['tractor5', 'Tractor Beam Mk V', 5, 17, 4000000, 720],
       ['tractor6', 'Tractor Beam Mk VI', 6, 22, 6800000, 840],
+      ['tractor7', 'Tractor Beam Mk VII', 7, 27, 10000000, 980],
+      ['tractor8', 'Tractor Beam Mk VIII', 8, 33, 15000000, 1140],
+      ['tractor9', 'Tractor Beam Mk IX', 9, 40, 22500000, 1320],
     ],
     'range'
   ),
@@ -465,6 +499,9 @@ export const SHIP_COMPONENT_CATALOG: Readonly<
       ['salvage4', 'Salvage Module Mk IV', 4, 20, 2400000, 0.48, 15],
       ['salvage5', 'Salvage Module Mk V', 5, 26, 4200000, 0.68, 22],
       ['salvage6', 'Salvage Module Mk VI', 6, 33, 6800000, 0.92, 30],
+      ['salvage7', 'Salvage Module Mk VII', 7, 40, 10000000, 1.2, 38],
+      ['salvage8', 'Salvage Module Mk VIII', 8, 48, 15000000, 1.55, 46],
+      ['salvage9', 'Salvage Module Mk IX', 9, 58, 22500000, 1.95, 54],
     ],
     'yield'
   ),

@@ -1,15 +1,21 @@
+import type { ShipComponentType } from '../../core/ship-types';
 import { crewDefinitions, crewDefinitionById } from '../../data/crew/crew-definitions';
 import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
 import {
   fitsWeaponHardpoint,
   getPlayerShipDefinition,
-  getShipComponent,
   getPlayerShipDefinitions,
   shipActiveCombatWeaponMounts,
 } from '../../systems/ships';
 import { fleetShipPurchaseCost } from '../../systems/ships/fleet-purchase-budget';
 import type { NativeDuelShip } from '../../systems/combat/native-fleet-ship-types';
-import { duelCombatant, duelInstalledComponents, type DuelDraft } from './duel-combatant-setup';
+import { validShipSlotChange } from '../../systems/ships/ship-loadout-service';
+import {
+  duelCombatant,
+  duelInstalledComponents,
+  duelShip,
+  type DuelDraft,
+} from './duel-combatant-setup';
 
 export const MAX_BUDGET_FLEET_SIZE = 6;
 export type FleetBudgetTeams = readonly [readonly DuelDraft[], readonly DuelDraft[]];
@@ -30,26 +36,25 @@ export function newFleetBudgetDraft(): DuelDraft {
     weapons,
     mines: [],
     crewId: crewDefinitions[0]!.id,
-    reactorId: 'reactor4',
+    reactorId: 'reactor3',
+    upgradeStage: 1,
   };
 }
 
 export function fleetDraftCost(draft: DuelDraft): number {
   const ship = getPlayerShipDefinition(draft.shipId);
   if (!ship) throw new Error('Unbekanntes Spielerschiff: ' + draft.shipId);
-  return fleetShipPurchaseCost(ship, duelInstalledComponents(draft));
+  return fleetShipPurchaseCost(duelShip(draft, ship), duelInstalledComponents(draft));
 }
 
 function validateFleetDraft(draft: DuelDraft): void {
   const ship = getPlayerShipDefinition(draft.shipId);
   if (!ship) throw new Error('Unbekanntes Spielerschiff: ' + draft.shipId);
   if (!crewDefinitionById(draft.crewId)) throw new Error('Unbekannte Crew.');
-  if (draft.mines.filter(Boolean).length > 3) throw new Error('Maximal drei Minenmodule.');
-  for (const [slot, id] of draft.weapons.entries()) {
-    if (!id) continue;
-    const weapon = getShipComponent('weapon', id)?.weapon;
-    if (!weapon || !fitsWeaponHardpoint(ship, slot, weapon)) {
-      throw new Error('Waffe passt nicht auf den gewählten Waffenplatz: ' + id);
+  for (const [type, ids] of Object.entries(duelInstalledComponents(draft))) {
+    for (const [slot, id] of ids.entries()) {
+      if (id && !validShipSlotChange(duelShip(draft, ship), type as ShipComponentType, slot, id))
+        throw new Error('Unzulässiges Modul für diese Ausbaustufe oder Halterung: ' + id);
     }
   }
 }

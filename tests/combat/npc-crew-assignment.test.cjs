@@ -36,7 +36,7 @@ const oldShipId = npc.shipId;
 const oldCrew = npc.npcCrew;
 assert(tryNpcHullUpgrade(npc));
 assert.notEqual(npc.shipId, oldShipId);
-assert.notStrictEqual(npc.npcCrew, oldCrew);
+assert.strictEqual(npc.npcCrew, oldCrew, 'existing crew stays on the upgraded hull');
 assert.equal(npc.npcCrew.length, crewCapacity(getShipDefinition(npc.shipId)));
 delete npc.npcCrew;
 ensureNpcInstalledComponents(npc);

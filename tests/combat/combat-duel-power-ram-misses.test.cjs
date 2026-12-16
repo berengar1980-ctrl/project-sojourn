@@ -39,6 +39,7 @@ const { missedShotEnd, missedShotAbove } = loadStandaloneTypeScriptModule(
 
 const draft = {
   shipId: '',
+  upgradeStage: 3,
   weapons: [],
   mines: [],
   crewId: '',

@@ -1,8 +1,15 @@
+import {
+  shipMineSlots,
+  shipModuleTierLimit,
+  isShipUpgradeStage,
+} from '../../data/ships/ship-upgrade-rules';
+import { getShipComponent } from '../../systems/ships/ship-component-service';
 import { recordPerformance } from '../../core/performance-diagnostics';
 import {
   createDefaultDuelDrafts,
   duelCombatant,
   duelInstalledComponents,
+  duelShip,
   type DuelDraft,
 } from './duel-combatant-setup';
 import { calculateShipModeEnergy } from '../../systems/ships/ship-component-service';
@@ -57,19 +64,27 @@ function shipSelector(
   select.addEventListener('change', () => {
     draft.shipId = select.value;
     draft.weapons = [];
+    draft.miningId = '';
+    draft.salvageId = '';
     rerender();
   });
   return createLabel('Schiff', select);
 }
 
-function mineSelectors(draft: DuelDraft, rerender: () => void): HTMLLabelElement[] {
-  return [0, 1, 2].map((index) => {
+function mineSelectors(
+  draft: DuelDraft,
+  ship: ShipDefinition,
+  rerender: () => void
+): HTMLLabelElement[] {
+  return Array.from({ length: shipMineSlots(ship) }, (_, index) => {
     const select = document.createElement('select');
     const empty = document.createElement('option');
     empty.value = '';
     empty.textContent = 'Keine Mine';
     select.append(empty);
-    for (const mine of SHIP_MINE_CATALOG) {
+    for (const mine of SHIP_MINE_CATALOG.filter(
+      (item) => item.tier <= shipModuleTierLimit(ship, 'mine')
+    )) {
       const option = document.createElement('option');
       option.value = mine.id;
       option.textContent = mine.name;
@@ -99,6 +114,7 @@ const COMPONENT_SELECTORS = [
 
 function equipmentSelector(
   draft: DuelDraft,
+  ship: ShipDefinition,
   type: ShipComponentType,
   key: keyof DuelDraft,
   label: string,
@@ -108,6 +124,7 @@ function equipmentSelector(
   const optional = !['reactor', 'engine'].includes(type);
   if (optional) select.append(new Option('Nicht installiert', ''));
   for (const component of SHIP_COMPONENT_CATALOG[type] ?? []) {
+    if (component.tier > shipModuleTierLimit(ship, type)) continue;
     const amount = type === 'reactor' ? (component.output ?? 0) : component.power;
     const labelText = type === 'reactor' ? 'Erzeugung' : 'Verbrauch';
     const optionText = component.name + ' · ' + labelText + ' ' + amount + ' MW';
@@ -118,7 +135,6 @@ function equipmentSelector(
     reactor: 'reactor1',
     engine: 'engine1',
     shield: 'shield1',
-    hull: 'hull1',
     sensor: 'sensor1',
     tractor: 'tractor1',
   };
@@ -129,6 +145,45 @@ function equipmentSelector(
     rerender();
   });
   return createLabel(label, select);
+}
+
+function upgradeSelector(
+  draft: DuelDraft,
+  ship: ShipDefinition,
+  rerender: () => void
+): HTMLElement {
+  const select = document.createElement('select');
+  for (const stage of [1, 2, 3])
+    select.append(new Option('Stufe ' + stage + ' · MK I–' + stage * 3, String(stage)));
+  select.value = String(draft.upgradeStage ?? 1);
+  select.addEventListener('change', () => {
+    const stage = Number(select.value);
+    if (!isShipUpgradeStage(stage)) return;
+    draft.upgradeStage = stage;
+    const updated = duelShip(draft, ship);
+    for (const [type, key] of COMPONENT_SELECTORS) {
+      const current = draft[key];
+      if (
+        typeof current === 'string' &&
+        (getShipComponent(type, current)?.tier ?? 0) > shipModuleTierLimit(updated, type)
+      )
+        Object.assign(draft, {
+          [key]: type === 'reactor' ? 'reactor1' : type === 'engine' ? 'engine1' : '',
+        });
+    }
+    draft.weapons = draft.weapons.map((id) =>
+      (getShipComponent('weapon', id)?.tier ?? 0) <= shipModuleTierLimit(updated, 'weapon')
+        ? id
+        : ''
+    );
+    draft.mines = draft.mines
+      .slice(0, shipMineSlots(updated))
+      .map((id) =>
+        (getShipComponent('mine', id)?.tier ?? 0) <= shipModuleTierLimit(updated, 'mine') ? id : ''
+      );
+    rerender();
+  });
+  return createLabel('Schiffsausbaustufe', select);
 }
 
 function powerBudget(draft: DuelDraft): HTMLElement {
@@ -185,13 +240,18 @@ export function playerCard(
   card.className = 'harrow-duel__card';
   const heading = document.createElement('h2');
   heading.textContent = 'Spieler ' + (index + 1);
-  const ship = ships.find((entry) => entry.id === draft.shipId) ?? ships[0]!;
-  card.append(heading, shipSelector(draft, ships, rerender));
+  const ship = duelShip(draft, ships.find((entry) => entry.id === draft.shipId) ?? ships[0]!);
+  card.append(
+    heading,
+    shipSelector(draft, ships, rerender),
+    upgradeSelector(draft, ship, rerender)
+  );
   card.append(...buildDuelWeaponSections(draft, ship, rerender));
   for (const [type, key, label] of COMPONENT_SELECTORS) {
-    card.append(equipmentSelector(draft, type, key, label, rerender));
+    if (shipModuleTierLimit(ship, type))
+      card.append(equipmentSelector(draft, ship, type, key, label, rerender));
   }
-  card.append(...mineSelectors(draft, rerender));
+  card.append(...mineSelectors(draft, ship, rerender));
   card.append(powerBudget(draft));
   card.append(crewSelector(draft));
   return card;

@@ -225,7 +225,8 @@ export function createShipOperatingService(
 export function stageCareerShipOperating(
   records: readonly ShipOperatingRecord[],
   wallet: Pick<PlayerTradeService, 'player' | 'takeCredits'>,
-  ownedShipIds: readonly string[]
+  ownedShipIds: readonly string[],
+  resolveShip = getShipDefinition
 ): ShipOperatingService {
   if (!Array.isArray(records)) throw new Error('Invalid ship operating checkpoint');
   const owned = new Set(ownedShipIds);
@@ -234,7 +235,7 @@ export function stageCareerShipOperating(
     if (!record || typeof record.shipId !== 'string' || seen.has(record.shipId)) {
       throw new Error('Invalid ship operating record');
     }
-    const ship = getShipDefinition(record.shipId);
+    const ship = resolveShip(record.shipId);
     if (!ship || !owned.has(record.shipId)) throw new Error('Unknown or unowned ship');
     const capacity = resolveShipGameplayStats(ship).fuelCapacity;
     if (
