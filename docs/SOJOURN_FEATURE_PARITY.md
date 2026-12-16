@@ -3478,3 +3478,12 @@ Ollama-Beobachter liest ausschliesslich über bestehende Bridge-Leserouten;
 er greift nicht in Navigation, Feuersteuerung, Kampftaktik oder Career ein.
 Die extrahierte gemeinsame Waffenfreigabe behält Prüfreihenfolge und
 Prädikate unverändert. Kein zweiter Kampf- oder Speicherdienst.
+
+## Review-Log (2026-12-16): Ollama-Flottenplaner und Erfahrungsspeicher
+
+Keine Statusänderung der bestehenden Feature-IDs. Ausschliesslich die optionale
+AI-Bridge-Testlobby kann nach ausdrücklicher Schreibfreigabe einen
+budgetvalidierten Team-B-Entwurf übernehmen. Team A, Kartenwahl und Kampfstart
+bleiben beim Benutzer. Vorschauen verwenden native Preis-, Ausrüstungs-,
+Besatzungs- und Flugfunktionen. Der externe SQLite-Speicher protokolliert
+nachweislich beendete gekennzeichnete Testgefechte, ohne Career-Saves zu ändern.

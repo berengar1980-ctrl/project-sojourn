@@ -58,17 +58,26 @@ export function fleetTeamCost(drafts: readonly DuelDraft[]): number {
   return drafts.reduce((sum, draft) => sum + fleetDraftCost(draft), 0);
 }
 
-export function fleetBudgetError(teams: FleetBudgetTeams, budget: number): string | null {
+/** Independent team validation shared by the manual lobby and AI planning. */
+export function fleetTeamError(drafts: readonly DuelDraft[], budget: number): string | null {
   if (!Number.isSafeInteger(budget) || budget <= 0) return 'Bitte ein gültiges Budget eingeben.';
+  if (!drafts.length || drafts.length > MAX_BUDGET_FLEET_SIZE)
+    return 'Jedes Team braucht 1–6 Schiffe.';
+  try {
+    drafts.forEach(validateFleetDraft);
+    if (fleetTeamCost(drafts) > budget) return 'Budget überschritten.';
+  } catch (error) {
+    return error instanceof Error ? error.message : 'Ungültige Ausrüstung.';
+  }
+  return null;
+}
+
+export function fleetBudgetError(teams: FleetBudgetTeams, budget: number): string | null {
   for (const [index, team] of teams.entries()) {
-    if (!team.length || team.length > MAX_BUDGET_FLEET_SIZE)
-      return 'Jedes Team braucht 1–6 Schiffe.';
-    try {
-      team.forEach(validateFleetDraft);
-      if (fleetTeamCost(team) > budget) return 'Team ' + (index + 1) + ' überschreitet das Budget.';
-    } catch (error) {
-      return error instanceof Error ? error.message : 'Ungültige Ausrüstung.';
-    }
+    const error = fleetTeamError(team, budget);
+    if (error === 'Budget überschritten.')
+      return 'Team ' + (index + 1) + ' überschreitet das Budget.';
+    if (error) return error;
   }
   return null;
 }

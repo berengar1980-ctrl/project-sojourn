@@ -1,5 +1,5 @@
 export type BridgeReadKind = 'state' | 'catalog' | 'diagnostics';
-export type BridgeKind = BridgeReadKind | 'command';
+export type BridgeKind = BridgeReadKind | 'planning' | 'command';
 export type BridgeInvoke = (kind: BridgeKind, payload?: unknown) => unknown;
 
 const PAGE_LENGTH = 12000;

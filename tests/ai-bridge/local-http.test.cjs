@@ -9,6 +9,28 @@ const { sojournAiBridgePlugin } = loadStandaloneTypeScriptModule(
   'tools/sojourn-ai-bridge/server.ts'
 );
 
+async function checkPlanning(browser, external, browserToken, accessToken) {
+  const request = {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'hulls', offset: 0 }),
+  };
+  assert.equal((await external('/planning', '', request)).status, 401);
+  const pending = external('/planning', accessToken, request);
+  let job = null;
+  for (let i = 0; i < 10 && !job; i++) {
+    job = await (await browser('/poll', browserToken)).json();
+    if (!job) await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.equal(job.kind, 'planning');
+  assert.deepEqual(job.payload, { action: 'hulls', offset: 0 });
+  assert.equal(
+    (await browser('/reply', browserToken, { id: job.id, ok: true, data: { items: [] } })).status,
+    200
+  );
+  assert.deepEqual(await (await pending).json(), { items: [] });
+}
+
 async function run() {
   let middleware;
   const server = http.createServer((request, response) =>
@@ -79,6 +101,7 @@ async function run() {
       200
     );
     assert.deepEqual(await (await pending).json(), { hello: 'Sojourn' });
+    await checkPlanning(browser, external, browserToken, accessToken);
     assert.equal((await browser('/deactivate', browserToken)).status, 200);
     assert.equal((await external('/state', accessToken)).status, 401);
   } finally {

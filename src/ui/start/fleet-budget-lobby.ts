@@ -11,6 +11,7 @@ import type { DuelMapKind } from '../../systems/combat/duel-arena-presets';
 import type { DuelDraft } from './duel-combatant-setup';
 import { createAiBridgeClient, type BridgeRequest } from '../ai-bridge/bridge-client';
 import { aiBridgeCatalog } from '../ai-bridge/catalog';
+import { createFleetAiPlanning, isAiFleetSubmission } from './fleet-ai-planning';
 import {
   applyFleetWeaponTuning,
   dispatchFleetBridgeCommand,
@@ -70,6 +71,34 @@ function validateFleetLobby(
       ' · Experiment: ' + tuning.length + ' Waffenprofile · Seed ' + (seed ?? 'zufällig');
 }
 
+function bindFleetLaunch(
+  ui: ReturnType<typeof createFleetLobbyShell>,
+  launch: () => void,
+  restore: () => void
+): void {
+  ui.start.addEventListener('click', () => {
+    try {
+      launch();
+    } catch (error) {
+      ui.status.textContent =
+        error instanceof Error ? error.message : 'Flottenkampf konnte nicht gestartet werden.';
+      restore();
+    }
+  });
+}
+
+function mountTeamEditors(
+  ui: ReturnType<typeof createFleetLobbyShell>,
+  teams: [DuelDraft[], DuelDraft[]],
+  validate: () => void
+) {
+  const editors = teams.map((drafts, index) =>
+    createFleetTeamEditor(index, drafts, () => ui.budget.valueAsNumber, validate)
+  );
+  ui.cards.append(...editors.map((editor) => editor.element));
+  return editors;
+}
+
 export function createBudgetFleetLobby(
   root: HTMLElement,
   onBack: () => void,
@@ -79,24 +108,19 @@ export function createBudgetFleetLobby(
   const ui = createFleetLobbyShell(onBack, Math.max(20000000, fleetTeamCost(teams[0])));
   let tuning: readonly WeaponTuning[] = [];
   let seed: number | null = null;
-  const readBudget = () => ui.budget.valueAsNumber;
   const getSetup = () => ({
-    budget: readBudget(),
+    budget: ui.budget.valueAsNumber,
     map: ui.mapSelect.value,
     teams,
     seed,
     weaponTuning: tuning,
   });
   const validate = () => validateFleetLobby(ui, teams, seed, tuning);
-  const editors = teams.map((drafts, index) =>
-    createFleetTeamEditor(index, drafts, readBudget, validate)
-  );
-  ui.cards.append(...editors.map((editor) => editor.element));
-  const redrawBudget = (): void => {
+  const editors = mountTeamEditors(ui, teams, validate);
+  ui.budget.addEventListener('input', () => {
     editors.forEach((editor) => editor.updateBudget());
     validate();
-  };
-  ui.budget.addEventListener('input', redrawBudget);
+  });
   ui.experiment.addEventListener('click', () => {
     tuning = [];
     seed = null;
@@ -118,13 +142,28 @@ export function createBudgetFleetLobby(
     ui.cards.before(bridge.element);
     onCombatActiveChange(false);
   }
+  const planning = createFleetAiPlanning({
+    context: () => ({ budget: ui.budget.valueAsNumber, map: ui.mapSelect.value }),
+    active: battle.active,
+    experimental: () => tuning.length > 0,
+    drafts: () => teams[1],
+    replace(drafts) {
+      teams[1].splice(0, teams[1].length, ...drafts);
+      editors[1]!.render();
+      validate();
+    },
+  });
   function launch(): void {
-    const roster = applyFleetWeaponTuning(prepareBudgetFleet(teams, readBudget()), tuning);
-    battle.launch(roster, ui.mapSelect.value as DuelMapKind, seed);
+    const roster = applyFleetWeaponTuning(
+      prepareBudgetFleet(teams, ui.budget.valueAsNumber),
+      tuning
+    );
+    battle.launch(roster, ui.mapSelect.value as DuelMapKind, seed, planning.tagForLaunch());
   }
   function applySetup(payload: unknown): void {
     if (battle.active()) throw new Error('Return to lobby before changing configuration');
     const staged = parseFleetBridgeSetup(payload);
+    planning.clear();
     teams.forEach((current, index) => current.splice(0, current.length, ...staged.teams[index]!));
     ui.budget.value = String(staged.budget);
     ui.mapSelect.value = staged.map;
@@ -135,7 +174,9 @@ export function createBudgetFleetLobby(
   }
   function handle(job: BridgeRequest): unknown {
     if (job.kind === 'catalog') return aiBridgeCatalog();
+    if (job.kind === 'planning') return planning.read(job.payload);
     if (job.kind === 'command') {
+      if (isAiFleetSubmission(job.payload)) return planning.submit(job.payload);
       dispatchFleetBridgeCommand(job.payload, {
         configure: applySetup,
         start: launch,
@@ -149,15 +190,7 @@ export function createBudgetFleetLobby(
   const bridge = createAiBridgeClient(handle);
   restoreLobby();
   editors.forEach((editor) => editor.render());
-  ui.start.addEventListener('click', () => {
-    try {
-      launch();
-    } catch (error) {
-      ui.status.textContent =
-        error instanceof Error ? error.message : 'Flottenkampf konnte nicht gestartet werden.';
-      restoreLobby();
-    }
-  });
+  bindFleetLaunch(ui, launch, restoreLobby);
   return {
     destroy() {
       bridge.destroy();

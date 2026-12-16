@@ -10,6 +10,7 @@ import {
 import { getShipDefinition } from '../../systems/ships';
 import { createCombatDiagnosticSession } from '../ai-bridge/combat-diagnostic-session';
 import { createSettingsMenu } from '../settings/settings-menu';
+import type { FleetPlanTag } from './fleet-ai-planning';
 
 /** Same native fleet simulation and renderer as campaign battles; no alternate tactical AI. */
 export function launchBudgetFleet(
@@ -18,7 +19,7 @@ export function launchBudgetFleet(
   map: DuelMapKind,
   onReturn: () => void,
   onBack: () => void,
-  options: { seed: number | null; diagnosticsEnabled: () => boolean }
+  options: { seed: number | null; diagnosticsEnabled: () => boolean; aiPlan?: FleetPlanTag }
 ) {
   const seed = options.seed ?? Math.floor(Math.random() * 0x7fffffff);
   const arena = createDuelArena(map, seed);
@@ -75,9 +76,20 @@ export function launchBudgetFleet(
       return {
         seed,
         map,
+        ...(options.aiPlan ? { aiPlan: options.aiPlan } : {}),
         paused,
         roster,
         fleet: fleet.getSnapshot(),
+        ...(options.aiPlan && fleet.isFinished()
+          ? {
+              finalActors: fleet.fieldActors().map((actor) => ({
+                id: actor.setup.id,
+                hullHp: actor.hullHp,
+                shieldHp: actor.shieldHp,
+                weapons: actor.weaponTelemetry.map((item) => ({ ...item })),
+              })),
+            }
+          : {}),
         diagnostics: diagnostic.read(full),
       };
     },

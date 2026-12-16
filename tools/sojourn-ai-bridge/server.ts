@@ -8,7 +8,7 @@ const REQUEST_MS = 8_000;
 const MAX_BODY_BYTES = 64_000;
 const MAX_REPLY_BYTES = 32_000_000;
 
-type RequestKind = 'state' | 'catalog' | 'diagnostics' | 'command';
+type RequestKind = 'state' | 'catalog' | 'diagnostics' | 'planning' | 'command';
 interface Pending {
   id: string;
   kind: RequestKind;
@@ -187,7 +187,7 @@ export function sojournAiBridgePlugin(): Plugin {
     const current = session;
     if (request.method === 'GET' && ['/state', '/catalog', '/diagnostics'].includes(path)) {
       queue(current, path.slice(1) as RequestKind, undefined, response);
-    } else if (request.method === 'POST' && path === '/command') {
+    } else if (request.method === 'POST' && ['/command', '/planning'].includes(path)) {
       if (!request.headers['content-type']?.startsWith('application/json')) {
         respond(response, 415, { error: 'Use application/json' });
         return;
@@ -197,7 +197,7 @@ export function sojournAiBridgePlugin(): Plugin {
         respond(response, 410, { error: 'Bridge disconnected' });
         return;
       }
-      queue(current, 'command', payload, response);
+      queue(current, path === '/planning' ? 'planning' : 'command', payload, response);
     } else respond(response, 404, { error: 'Unknown bridge route' });
   }
   return {

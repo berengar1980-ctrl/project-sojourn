@@ -1,6 +1,7 @@
 import type { NativeDuelShip } from '../../systems/combat/native-fleet-ship-types';
 import type { DuelMapKind } from '../../systems/combat/duel-arena-presets';
 import { launchBudgetFleet } from './fleet-budget-session';
+import type { FleetPlanTag } from './fleet-ai-planning';
 
 export function createFleetBattleController(
   root: HTMLElement,
@@ -24,11 +25,17 @@ export function createFleetBattleController(
   }
   return {
     active: () => Boolean(session),
-    launch(roster: readonly NativeDuelShip[], map: DuelMapKind, seed: number | null) {
+    launch(
+      roster: readonly NativeDuelShip[],
+      map: DuelMapKind,
+      seed: number | null,
+      aiPlan?: FleetPlanTag
+    ) {
       if (session) throw new Error('Combat already active');
       lastBattle = null;
       session = launchBudgetFleet(root, roster, map, returnToLobby, onBack, {
         seed,
+        ...(aiPlan ? { aiPlan } : {}),
         diagnosticsEnabled: enabled,
       });
       onMounted();

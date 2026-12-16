@@ -15,6 +15,8 @@
     "test:quick": "node tests/run-tests.cjs",
     "test:full": "node tests/run-tests.cjs full",
     "test:economy-horizons": "node scripts/audit-economy-horizons.cjs",
+    "test:ai-db": "node tests/ai-bridge/ollama-memory.sqlite.cjs",
+    "ai:plan": "node scripts/sojourn-ollama-plan.cjs",
     "ai:observe": "node scripts/sojourn-ollama-observe.cjs",
     "combat:simulate": "node scripts/simulate-combat.cjs",
     "lint": "eslint . --max-warnings=0",

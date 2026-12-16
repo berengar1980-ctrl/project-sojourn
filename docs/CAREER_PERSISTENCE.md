@@ -3227,3 +3227,12 @@ Der externe, optionale Test-Beobachter arbeitet mit kurzlebigen, abgeleiteten
 Snapshots und strukturierter Modellausgabe. Keine neue Gameplay-Autorität:
 er sendet keine Befehle und speichert weder Token noch Career-Zustand.
 Die extrahierte native Waffenfreigabe ist zustandslos. Keine Save-Migration.
+
+## Externe KI-Erfahrungsdatenbank (Fleet PvP AI Bridge)
+
+Die SQLite-Datei des Ollama-Agenten ist eine optionale, externe
+Test-Erfahrungsdatenbank; kein Career-Save und keine zweite Eigentums-,
+Fracht- oder Kreditautorität. Flottenentwürfe nutzen ausschliesslich
+die vorhandene lokale PvP-Budgetlobby. Plan- und Gefechts-IDs sind
+flüchtige Test-Metadaten. Die Bewegungsmessung arbeitet auf kopierten
+Posen ohne Änderung der Laufzeitphysik. Keine Save-Migration.

@@ -4,7 +4,7 @@ import {
   getShipComponent,
   shipActiveCombatWeaponMounts,
 } from '../../systems/ships';
-import { fleetBudgetError, type FleetBudgetTeams } from './fleet-budget-roster';
+import { fleetBudgetError, fleetTeamError, type FleetBudgetTeams } from './fleet-budget-roster';
 import type { DuelDraft } from './duel-combatant-setup';
 import type { NativeDuelShip } from '../../systems/combat/native-fleet-ship-types';
 import { nativeWeaponDamage } from '../../systems/combat/combat-native-damage';
@@ -71,10 +71,15 @@ function draft(value: unknown): DuelDraft {
     throw new Error('Reactor and engine required');
   return result;
 }
-function team(value: unknown): DuelDraft[] {
+export function parseFleetBridgeTeam(value: unknown, budget?: number): DuelDraft[] {
   if (!Array.isArray(value) || value.length < 1 || value.length > 6)
     throw new Error('1–6 ships per team required');
-  return value.map(draft);
+  const drafts = value.map(draft);
+  if (budget !== undefined) {
+    const error = fleetTeamError(drafts, budget);
+    if (error) throw new Error(error);
+  }
+  return drafts;
 }
 function multiplier(value: unknown): number {
   if (value === undefined) return 1;
@@ -110,7 +115,7 @@ export function parseFleetBridgeSetup(value: unknown): FleetBridgeSetup {
     throw new Error('Invalid budget');
   if (!DUEL_MAPS.some((map) => map.id === data.map)) throw new Error('Invalid map');
   if (!Array.isArray(data.teams) || data.teams.length !== 2) throw new Error('Two teams required');
-  const teams = [team(data.teams[0]), team(data.teams[1])] as const;
+  const teams = [parseFleetBridgeTeam(data.teams[0]), parseFleetBridgeTeam(data.teams[1])] as const;
   const error = fleetBudgetError(teams, data.budget);
   if (error) throw new Error(error);
   const seed = data.seed ?? null;

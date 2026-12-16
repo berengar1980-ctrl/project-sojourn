@@ -10,3 +10,6 @@ Thumbs.db
 
 # Locally licensed menu music; do not redistribute the standalone audio.
 /public/audio/true-evil-seamless-loop.ogg
+
+# Local AI planning experience database (never commit game history).
+.sojourn-ai/

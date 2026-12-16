@@ -198,3 +198,75 @@ observer for balancing, not the information model for a competitive player.
 The script does not use or alter existing tactics, navigation or saves.
 An in-game monitor, active tactical commands, dual-model scheduling, and
 persistent shared memory are deliberately not enabled yet.
+
+## Autonomous fleet planning and experience (Ollama)
+
+The first active AI task is the pre-battle purchase for **Team B only**.
+Team A is hidden from the model. The same Fleet PvP AI Bridge tab, budget,
+prices, hardpoint fitting, crew, energy and native combat profile are used.
+The player remains in control of the map, budget, Team A and battle start.
+
+Requirements: Node.js **22.13+ (24 recommended)** on the gaming PC for the
+built-in SQLite module. The game and read-only observer retain their existing
+Node requirements. Ollama runs on the other PC, with the local Qwen3 models.
+
+1. Choose budget and map in Fleet PvP · AI Bridge. Reset weapon tuning
+   experiments (planning is intentionally restricted to canonical values).
+2. Activate the bridge and explicitly check **Einstellungen / Testbefehle erlauben**.
+3. On the gaming PC in the project folder run:
+
+   ```powershell
+   npm run ai:plan -- --ollama http://192.168.178.51:11434 --model qwen3:8b
+   ```
+
+   Use the current real LAN IP and paste the local bridge access token.
+   No API key, Python, database service or additional npm dependency is required.
+
+4. The model queries hulls, crew, equipment and mount compatibility; it requests
+   native loadout previews and selects validated previews with quantities to
+   build a legal fleet. It has at most 24 model steps, eight candidate previews
+   and six ships. The terminal prints decisions, preview costs, errors and the
+   final fleet. Invalid budgets or incompatible components are rejected; there
+   is no automatic fallback fleet. Overload is shown as a warning/risk using
+   existing game semantics, not silently forbidden by a second rule.
+5. The accepted fleet replaces only Team B; start the battle yourself.
+   The controller waits for an actual tagged completed battle, then saves the result.
+   Ctrl+C stops it; use `--plan-only` for planning without waiting or `--collect`
+   to capture a still-accessible tagged fight afterward.
+
+### Data and learning
+
+Default database: `.sojourn-ai/experience.sqlite` (ignored by Git). Choose a
+different local file using `--database <path>`. The controller saves its plan,
+model, public match conditions, normalized loadout, cost, rationale, acceptance,
+unique battle ID, seed, elapsed time, final actual actors and weapon telemetry,
+per-duel outcomes and observed opposing roster **after completion**. The result
+label is a conservative summary of native evidence (win/loss/inconclusive);
+it does not replace the game engine's combat outcomes. Multiple polls of the
+same battle cannot create multiple experiences. Incomplete fights do not
+count as lessons. Editing the submitted Team B, budget or map before launch
+invalidates its plan tag; unrelated fights do not teach that plan.
+
+At the next planning session the model receives up to three prior completed
+experiences matching map, similar budget (75–133%) and catalog fingerprint.
+These include the past opponent roster and own weapons’ shots and damage totals.
+This is retrieval-based learning, not weight training. The rationale is the
+model's hypothesis; the recorded combat evidence is the source of truth.
+The two models use the same local DB when pointed at the same path. This
+version does not yet conduct automated multi-battle optimization or live
+tactical intervention. Keep the planner running until the result has been
+recorded; a closed game session cannot be reconstructed from a pending plan.
+
+The planner's authenticated `POST /planning` is read-only. Queries include
+`context`, `hulls`, `hull`, `crew`, `crew_detail`, `equipment`, and `preview`.
+The actual `POST /command` action `submit-ai-fleet` is scoped to Team B and
+requires the existing write permission; budget and map must still match.
+Weapon data includes native damage, effective single-weapon cadence and
+projectile/beam behavior. Movement preview runs the existing shared physics
+primitives on detached ideal open-space poses, recording acceleration, braking,
+stopping distance, 180-degree turning and coast distance. It is not a prediction
+of an obstacle-filled live fight. Exact seeded map geometry and opposing roster
+are not supplied before battle.
+
+The original 1vs1 and FleetCombat test tabs and campaign saves do not use
+this experience database. The database is exclusively external agent memory.
