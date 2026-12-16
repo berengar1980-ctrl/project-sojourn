@@ -3215,3 +3215,8 @@ only, using the existing canonical budget validation; no catalog or Career Save
 mutation. The current/last diagnostic battle, sampled weapon decisions and
 browser errors are bounded transient UI state. Full native diagnostic exports
 observe existing combat checkpoints without altering RNG or simulation state.
+
+The WebMCP transport registers only page-local tools during the active bridge
+lease, invokes the same existing read/command dispatcher, and retains one detached
+read capture per dataset until the next capture or revocation. No new gameplay
+state owner or Career Save fields are created.

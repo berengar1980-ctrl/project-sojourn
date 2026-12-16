@@ -1,33 +1,61 @@
 # Sojourn AI Bridge (local PvP tests)
 
-This is a development interface for a Windows desktop ChatGPT local session,
-another local tool, or a future AI adapter. It requires the already running
-game; no OpenAI API key or external server is required by Sojourn. Whether the
-normal ChatGPT desktop app can make HTTP calls to this computer depends on its
-local execution capability and permissions. The game cannot grant that
-permission to ChatGPT.
+This is a development interface for the ChatGPT desktop app's built-in browser
+(WebMCP Site Tools), another local tool, or a future AI adapter. It requires the
+already running game; no OpenAI API key or external server is required by Sojourn.
+Availability of browser-provided Site Tools is controlled by ChatGPT.
 
-## Start
+## Start with ChatGPT desktop (WebMCP)
 
 1. Start Sojourn with `start-sojourn.cmd` or `npm run dev`.
-2. Open the game at its local Vite URL (normally `http://localhost:5173`).
-3. Open PvP → Fleet PvP · AI Bridge. Click **AI Bridge aktivieren**. A short-lived token is
-   displayed. Enable **Einstellungen / Testbefehle erlauben** only to allow
-   changes. The original 1vs1 and FleetCombat · Test tabs remain unchanged;
-   the new mode can also run a one-ship-per-team test.
-4. Keep the game tab open. In a ChatGPT desktop chat that has local execution,
-   first ask it to GET `http://localhost:5173/__sojourn/ai/health`.
-5. Use the displayed token locally as a Bearer authorization header for the
-   other routes. Never publish the token or store it in the repository. Disconnect
-   using the game's button. Leaving the test screen, closing the tab, or stopping
-   the Vite server expires access (a stale browser lease expires within 15 seconds).
+2. Open the **game itself** at `http://localhost:5173/` in ChatGPT's built-in
+   browser (Windows: Ctrl+Shift+B). The health endpoint is only a connectivity
+   test; it does not contain Site Tools. Disable the bridge in any other
+   game tab first (only one tab can own the bridge).
+3. Open PvP → Fleet PvP · AI Bridge. Click **AI Bridge aktivieren** in that same
+   browser tab. Look for **WebMCP · 5 Site Tools bereit**.
+4. In the browser's Site Tools menu (pointer icon), check the registered tools,
+   then ask ChatGPT to read Sojourn's state. Grant website access if prompted.
+5. Enable **Einstellungen / Testbefehle erlauben** only to permit changing the
+   test setup or controlling the test battle. ChatGPT must still comply with
+   browser permissions. No token needs to be pasted into ChatGPT.
+6. Disable the bridge or exit the AI test tab to revoke registered tools and
+   discard captured datasets. The original 1vs1 and FleetCombat · Test tabs
+   remain unchanged.
+
+The browser API is feature-detected. Tools are registered only while the bridge
+is active. The five tools are `sojourn_read_state`, `sojourn_read_catalog`,
+`sojourn_read_diagnostics`, `sojourn_configure_fleet`, and
+`sojourn_control_battle`. They call the same dispatcher and permission check as
+the HTTP bridge. Reads return detached JSON; each new read creates a capture.
+Use its `captureId` and `path` (array of property names/indices) to read a
+specific section consistently. For large sections use `nextOffset` as the
+next `offset` to retrieve all JSON chunks. A new capture of the same kind
+invalidates its predecessor. The page-local cached data is discarded on
+revocation; data already returned to a conversation is not removed from it.
+For a live state, omit `captureId`.
+
+The browser must support the current WebMCP API, and site tools must be enabled
+for the account/model. If the registration status says unavailable, use the
+HTTP bridge with a separate local client as below. The built-in browser must
+be tested on the actual user device before claiming end-to-end availability.
+
+See [ChatGPT Site Tools](https://learn.chatgpt.com/docs/webmcp).
+
+## Local HTTP client (alternative)
+
+Open the AI test tab, enable the bridge and use the displayed token locally
+as a Bearer authorization header. Never publish the token or store it in the
+repository. Keep the game tab open; leaving the test screen, closing the tab,
+or stopping Vite revokes access (a stale browser lease expires within 15 seconds).
 
 Use the actual port printed by Vite. No Fritzbox port forwarding, external
 tunnel, cloud access, arbitrary JavaScript evaluation or file-writing capability
 is part of this interface. The server requires loopback remote address and
 loopback Host, rejects external browser origins, requires explicit same-origin
 game-tab activation, and distinguishes browser and controller credentials.
-It is not enabled in the production static build.
+The local HTTP bridge is not enabled in the production static build; WebMCP
+registration is tied to successful local HTTP bridge activation.
 
 For example, PowerShell on the same PC (enter the token locally):
 
