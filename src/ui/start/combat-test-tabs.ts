@@ -1,3 +1,4 @@
+import { createBudgetFleetLobby } from './fleet-budget-lobby';
 import { createDuelLobby } from './duel-lobby';
 import { createFleetTestLobby, type LaunchFleetField } from './fleet-test-lobby';
 
@@ -16,7 +17,7 @@ export function createCombatTestTabs(
   const duelTab = document.createElement('button');
   duelTab.textContent = '1vs1 · PvP';
   const fleetTab = document.createElement('button');
-  fleetTab.textContent = 'FleetCombat · Test';
+  fleetTab.textContent = 'Fleet Combat';
   const content = document.createElement('div');
   content.className = 'harrow-combat-tabs__content';
   tabs.append(duelTab, fleetTab);
@@ -28,15 +29,17 @@ export function createCombatTestTabs(
     tabs.hidden = active;
     onCombatActiveChange(active);
   };
-  const show = (mode: 'duel' | 'fleet'): void => {
+  const show = (mode: 'duel' | 'fleet' | 'lab'): void => {
     setCombatActive(false);
     current?.destroy();
     duelTab.setAttribute('aria-current', mode === 'duel' ? 'page' : 'false');
-    fleetTab.setAttribute('aria-current', mode === 'fleet' ? 'page' : 'false');
+    fleetTab.setAttribute('aria-current', mode !== 'duel' ? 'page' : 'false');
     current =
       mode === 'duel'
         ? createDuelLobby(content, onBack, setCombatActive)
-        : createFleetTestLobby(content, onBack, setCombatActive, launch);
+        : mode === 'fleet'
+          ? createBudgetFleetLobby(content, onBack, setCombatActive, () => show('lab'))
+          : createFleetTestLobby(content, () => show('fleet'), setCombatActive, launch);
   };
   duelTab.addEventListener('click', () => show('duel'));
   fleetTab.addEventListener('click', () => show('fleet'));

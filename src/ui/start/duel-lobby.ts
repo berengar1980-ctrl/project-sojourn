@@ -175,7 +175,7 @@ function crewSelector(draft: DuelDraft): HTMLLabelElement {
   return createLabel('Crew / Kommandant', select);
 }
 
-function playerCard(
+export function playerCard(
   index: number,
   draft: DuelDraft,
   ships: readonly ShipDefinition[],
@@ -197,7 +197,10 @@ function playerCard(
   return card;
 }
 
-function createDuelMapSelector(): { mapLabel: HTMLLabelElement; mapSelect: HTMLSelectElement } {
+export function createDuelMapSelector(): {
+  mapLabel: HTMLLabelElement;
+  mapSelect: HTMLSelectElement;
+} {
   const mapLabel = document.createElement('label');
   mapLabel.textContent = 'Kampfkarte';
   const mapSelect = document.createElement('select');

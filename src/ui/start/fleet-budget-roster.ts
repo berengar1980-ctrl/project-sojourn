@@ -1,0 +1,93 @@
+import { crewDefinitions, crewDefinitionById } from '../../data/crew/crew-definitions';
+import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
+import {
+  fitsWeaponHardpoint,
+  getPlayerShipDefinition,
+  getShipComponent,
+  getPlayerShipDefinitions,
+  shipActiveCombatWeaponMounts,
+} from '../../systems/ships';
+import { fleetShipPurchaseCost } from '../../systems/ships/fleet-purchase-budget';
+import type { NativeDuelShip } from '../../systems/combat/native-fleet-ship-types';
+import { duelCombatant, duelInstalledComponents, type DuelDraft } from './duel-combatant-setup';
+
+export const MAX_BUDGET_FLEET_SIZE = 6;
+export type FleetBudgetTeams = readonly [readonly DuelDraft[], readonly DuelDraft[]];
+
+/** The roster is independent of its future manual, AI, or remote-player author. */
+export function newFleetBudgetDraft(): DuelDraft {
+  const ship = getPlayerShipDefinitions()[0]!;
+  const weapons: string[] = [];
+  for (const mount of shipActiveCombatWeaponMounts(ship)) {
+    weapons[mount.slotIndex] =
+      (SHIP_COMPONENT_CATALOG.weapon ?? []).find(
+        (item) =>
+          item.tier === 1 && item.weapon && fitsWeaponHardpoint(ship, mount.slotIndex, item.weapon)
+      )?.id ?? '';
+  }
+  return {
+    shipId: ship.id,
+    weapons,
+    mines: [],
+    crewId: crewDefinitions[0]!.id,
+    reactorId: 'reactor4',
+  };
+}
+
+export function fleetDraftCost(draft: DuelDraft): number {
+  const ship = getPlayerShipDefinition(draft.shipId);
+  if (!ship) throw new Error('Unbekanntes Spielerschiff: ' + draft.shipId);
+  return fleetShipPurchaseCost(ship, duelInstalledComponents(draft));
+}
+
+function validateFleetDraft(draft: DuelDraft): void {
+  const ship = getPlayerShipDefinition(draft.shipId);
+  if (!ship) throw new Error('Unbekanntes Spielerschiff: ' + draft.shipId);
+  if (!crewDefinitionById(draft.crewId)) throw new Error('Unbekannte Crew.');
+  if (draft.mines.filter(Boolean).length > 3) throw new Error('Maximal drei Minenmodule.');
+  for (const [slot, id] of draft.weapons.entries()) {
+    if (!id) continue;
+    const weapon = getShipComponent('weapon', id)?.weapon;
+    if (!weapon || !fitsWeaponHardpoint(ship, slot, weapon)) {
+      throw new Error('Waffe passt nicht auf den gewählten Waffenplatz: ' + id);
+    }
+  }
+}
+
+export function fleetTeamCost(drafts: readonly DuelDraft[]): number {
+  return drafts.reduce((sum, draft) => sum + fleetDraftCost(draft), 0);
+}
+
+export function fleetBudgetError(teams: FleetBudgetTeams, budget: number): string | null {
+  if (!Number.isSafeInteger(budget) || budget <= 0) return 'Bitte ein gültiges Budget eingeben.';
+  for (const [index, team] of teams.entries()) {
+    if (!team.length || team.length > MAX_BUDGET_FLEET_SIZE)
+      return 'Jedes Team braucht 1–6 Schiffe.';
+    try {
+      team.forEach(validateFleetDraft);
+      if (fleetTeamCost(team) > budget) return 'Team ' + (index + 1) + ' überschreitet das Budget.';
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Ungültige Ausrüstung.';
+    }
+  }
+  return null;
+}
+
+/** Unique instances, not hull model IDs. The native fleet owns the live team relationship. */
+export function prepareBudgetFleet(teams: FleetBudgetTeams, budget: number): NativeDuelShip[] {
+  const error = fleetBudgetError(teams, budget);
+  if (error) throw new Error(error);
+  return teams.flatMap((drafts, teamIndex) => {
+    const team = teamIndex === 0 ? 'a' : 'b';
+    return drafts.map((draft, index) => {
+      const ship = getPlayerShipDefinition(draft.shipId)!;
+      const id = 'team-' + team + '-' + (index + 1);
+      const setup = {
+        ...duelCombatant(index, draft, ship),
+        id,
+        name: 'Team ' + (teamIndex + 1) + ' · ' + (index + 1) + ' · ' + ship.name,
+      };
+      return { id, team, setup };
+    });
+  });
+}

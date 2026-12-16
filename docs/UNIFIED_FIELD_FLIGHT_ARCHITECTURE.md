@@ -2534,3 +2534,12 @@ Audit follow-up: preserve the existing Space pause shortcut (B brakes), avoid a
 second local snapshot per frame, release the field input lease on controller
 disposal and resolve the current player-owned fleet actor rather than the
 original duel side. Direct base/head replay validation is required before merge.
+
+### Budget-based PvP fleet entry
+
+The new A/B budget lobby uses the existing native fleet coordinator
+(`createParallelNativeDuels`), its team hostility policy and the shared native
+combat panel. It supplies detached, uniquely identified ship setups from the
+existing duel loadout adapter and canonical purchase prices, with one to six
+ships per team. It does not change tactical AI, physics or save boundaries.
+The original 1vs1 entry and campaign scenario laboratory remain available.

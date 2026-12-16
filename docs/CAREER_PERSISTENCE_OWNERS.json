@@ -584,6 +584,10 @@
     "src/systems/boarding/boarding-encounter-state.ts": {
       "mode": "derived",
       "reason": "Builds encounter state from existing templates and boarding snapshots and calculates outcomes from live units; owns no independent checkpoint state."
+    },
+    "src/systems/ships/fleet-purchase-budget.ts": {
+      "mode": "derived",
+      "reason": "Pure canonical hull and component price estimate; no mutations, ownership records or wallet transactions."
     }
   }
 }

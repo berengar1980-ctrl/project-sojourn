@@ -3194,3 +3194,12 @@ Autopilot on; pressed keys, camera state and input leases are not serialized.
 
 Audit follow-up: input leases are released on controller destruction, and fleet
 ownership changes resolve the current live player actor. No save schema change.
+
+### Budget Fleet Combat
+
+The PvP editor holds only transient, detached ship drafts. Starting an encounter checks
+both budgets and creates unique native fleet instances; no campaign wallet,
+ship ownership, crew ownership or inventory is mutated. Team membership uses
+the existing native fleet team keys, independent of who authored the roster.
+Future campaign ownership, orders and multiplayer roster transport are separate
+integrations, not a new independent career save schema.
