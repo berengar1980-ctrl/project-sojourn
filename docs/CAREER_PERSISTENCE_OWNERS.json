@@ -588,6 +588,10 @@
     "src/systems/ships/fleet-purchase-budget.ts": {
       "mode": "derived",
       "reason": "Pure canonical hull and component price estimate; no mutations, ownership records or wallet transactions."
+    },
+    "src/systems/combat/combat-ai-diagnostics.ts": {
+      "mode": "derived",
+      "reason": "Read-only native fire eligibility/scheduler preview and detached diagnostics from current combat owners. No independent checkpoint or gameplay mutation."
     }
   }
 }

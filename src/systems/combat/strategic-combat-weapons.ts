@@ -10,6 +10,7 @@ import type {
   MutableProjectile,
   CombatPoint,
   ShieldSegmentHit,
+  StrategicCombatArenaOptions,
 } from './strategic-combat-types';
 import {
   combatShieldCenter,
@@ -256,6 +257,31 @@ export function launchRuntimeWarningShot(
   return true;
 }
 
+/** Shared, observational eligibility check; preserves the actual firing gate order. */
+export function weaponCandidateBlockReason(
+  source: MutableCombatant,
+  target: MutableCombatant,
+  component: ShipComponentDefinition,
+  index: number,
+  arena: StrategicCombatArenaOptions
+):
+  | 'no-weapon'
+  | 'cooldown'
+  | 'out-of-range'
+  | 'subsystem'
+  | 'outside-arc'
+  | 'blocked-line-of-sight'
+  | null {
+  if (!component?.weapon) return 'no-weapon';
+  if (!((source.cooldowns[index] ?? 0) <= FIRE_CONTROL_LOOKAHEAD_SECONDS)) return 'cooldown';
+  if (!(distance(source.position, target.position) <= component.weapon.rangeMeters))
+    return 'out-of-range';
+  if (!canEngagePreferredSubsystem(source, target)) return 'subsystem';
+  if (!weaponInArc(source, target.position, index, component.weapon)) return 'outside-arc';
+  if (!hasClearCombatShot(source, target, index, arena)) return 'blocked-line-of-sight';
+  return null;
+}
+
 export function advanceRuntimeWeapons(
   runtime: StrategicCombatRuntime,
   side: StrategicCombatSide,
@@ -271,15 +297,9 @@ export function advanceRuntimeWeapons(
 
   const candidates = source.setup.weapons
     .map((component, index) => ({ component, index }))
-    .filter(({ component, index }) =>
-      Boolean(
-        component?.weapon &&
-        (source.cooldowns[index] ?? 0) <= FIRE_CONTROL_LOOKAHEAD_SECONDS &&
-        distance(source.position, target.position) <= component.weapon.rangeMeters &&
-        canEngagePreferredSubsystem(source, target) &&
-        weaponInArc(source, target.position, index, component.weapon) &&
-        hasClearCombatShot(source, target, index, runtime.arena)
-      )
+    .filter(
+      ({ component, index }) =>
+        weaponCandidateBlockReason(source, target, component, index, runtime.arena) === null
     );
   const volley = selectFireControlVolley(source, target, candidates, runtime.elapsedSeconds);
   if (!volley.length) return;

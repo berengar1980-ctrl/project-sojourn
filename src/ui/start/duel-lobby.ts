@@ -1,3 +1,4 @@
+import { createDuelDiagnosticBridge } from '../ai-bridge/duel-diagnostic-bridge';
 import { recordPerformance } from '../../core/performance-diagnostics';
 import {
   createDefaultDuelDrafts,
@@ -336,6 +337,7 @@ export function createDuelLobby(
   const settingsMenu = createSettingsMenu(audio, onBack);
 
   let activePanel: ReturnType<typeof createFleetNativeCombatPanel> | null = null;
+  let diagnosticBridge: ReturnType<typeof createDuelDiagnosticBridge> | null = null;
   let boardingPanel: ReturnType<typeof createBoardingTacticalPanel> | null = null;
   let canceled = false;
   let frame = 0;
@@ -343,6 +345,8 @@ export function createDuelLobby(
   const stopSpaceDuel = (): void => {
     duelGeneration += 1;
     cancelAnimationFrame(frame);
+    diagnosticBridge?.destroy();
+    diagnosticBridge = null;
     activePanel?.destroy();
     activePanel = null;
     audio.clearPlayerRcs();
@@ -381,6 +385,7 @@ export function createDuelLobby(
       combat,
       onReturn: returnToLobby,
     });
+    diagnosticBridge = createDuelDiagnosticBridge(root, combat);
     let previous = performance.now();
     const tick = (now: number): void => {
       if (canceled || !activePanel || generation !== duelGeneration) return;
@@ -392,6 +397,7 @@ export function createDuelLobby(
       updateCombatShipAudio(audio, hardpoints, simulationPaused ? null : snapshot, now / 1000);
       const renderStart = performance.now();
       activePanel.update();
+      diagnosticBridge?.sample();
       recordPerformance('pvp.duel.simulation', renderStart - simulationStart);
       recordPerformance('pvp.duel.render', performance.now() - renderStart);
       logSlowDuelFrame(simulationStart, renderStart, 'custom', snapshot.elapsedSeconds);

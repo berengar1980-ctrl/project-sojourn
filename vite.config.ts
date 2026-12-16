@@ -2,11 +2,13 @@ import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+import { sojournAiBridgePlugin } from './tools/sojourn-ai-bridge/server';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
   plugins: [
+    sojournAiBridgePlugin(),
     {
       name: 'sojourn-hardpoint-editor-save',
       configureServer(server) {

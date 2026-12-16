@@ -3203,3 +3203,13 @@ ship ownership, crew ownership or inventory is mutated. Team membership uses
 the existing native fleet team keys, independent of who authored the roster.
 Future campaign ownership, orders and multiplayer roster transport are separate
 integrations, not a new independent career save schema.
+
+### Local AI Bridge (PvP development only)
+
+The Vite-only loopback bridge owns transient connection credentials and one
+pending request. No persistent data or arbitrary file access is exposed.
+Fleet configuration and optional weapon multipliers affect copied PvP setups
+only, using the existing canonical budget validation; no catalog or Career Save
+mutation. The current/last diagnostic battle, sampled weapon decisions and
+browser errors are bounded transient UI state. Full native diagnostic exports
+observe existing combat checkpoints without altering RNG or simulation state.

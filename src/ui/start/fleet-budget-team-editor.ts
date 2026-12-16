@@ -73,6 +73,7 @@ export function createFleetTeamEditor(
     summary.classList.toggle('is-over-budget', !Number.isFinite(remaining) || remaining < 0);
   };
   function render(): void {
+    selected = Math.min(selected, drafts.length - 1);
     const card = playerCard(selected, drafts[selected]!, getPlayerShipDefinitions(), render);
     card.querySelector('h2')!.textContent =
       'Schiff ' + (selected + 1) + ' · ' + fleetCredits(fleetDraftCost(drafts[selected]!));

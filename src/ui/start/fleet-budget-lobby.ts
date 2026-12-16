@@ -6,17 +6,19 @@ import {
   prepareBudgetFleet,
 } from './fleet-budget-roster';
 import { createFleetTeamEditor } from './fleet-budget-team-editor';
-import { launchBudgetFleet } from './fleet-budget-session';
+import { createFleetBattleController } from './fleet-bridge-battle';
 import type { DuelMapKind } from '../../systems/combat/duel-arena-presets';
 import type { DuelDraft } from './duel-combatant-setup';
+import { createAiBridgeClient, type BridgeRequest } from '../ai-bridge/bridge-client';
+import { aiBridgeCatalog } from '../ai-bridge/catalog';
+import {
+  applyFleetWeaponTuning,
+  dispatchFleetBridgeCommand,
+  parseFleetBridgeSetup,
+  type WeaponTuning,
+} from './fleet-bridge-config';
 
-export function createBudgetFleetLobby(
-  root: HTMLElement,
-  onBack: () => void,
-  onCombatActiveChange: (active: boolean) => void,
-  onLab: () => void
-): { destroy(): void } {
-  const teams: [DuelDraft[], DuelDraft[]] = [[newFleetBudgetDraft()], [newFleetBudgetDraft()]];
+function createFleetLobbyShell(onBack: () => void, onLab: () => void, initialBudget: number) {
   const shell = document.createElement('section');
   shell.className = 'harrow-duel harrow-fleet harrow-fleet-budget';
   const title = document.createElement('h1');
@@ -28,7 +30,7 @@ export function createBudgetFleetLobby(
   budget.type = 'number';
   budget.min = '1';
   budget.step = '1';
-  budget.value = String(Math.max(20000000, fleetTeamCost(teams[0])));
+  budget.value = String(initialBudget);
   budgetLabel.append(budget);
   const options = document.createElement('div');
   options.className = 'harrow-fleet__options';
@@ -46,56 +48,125 @@ export function createBudgetFleetLobby(
   actions.append(back, lab, start);
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
-  const readBudget = () => budget.valueAsNumber;
-  const validate = (): void => {
-    const error = fleetBudgetError(teams, readBudget());
-    start.disabled = error !== null;
-    status.textContent = error ?? 'Beide Flotten kampfbereit.';
-  };
+  const experiment = document.createElement('button');
+  experiment.textContent = 'Test-Balancing zurücksetzen';
+  experiment.hidden = true;
+  actions.append(experiment);
+  const cards = document.createElement('div');
+  cards.className = 'harrow-fleet-budget__teams';
+  shell.append(title, options, actions, status, cards);
+  return { shell, mapSelect, budget, start, status, cards, experiment };
+}
+
+function validateFleetLobby(
+  ui: ReturnType<typeof createFleetLobbyShell>,
+  teams: [DuelDraft[], DuelDraft[]],
+  seed: number | null,
+  tuning: readonly WeaponTuning[]
+): void {
+  const error = fleetBudgetError(teams, ui.budget.valueAsNumber);
+  ui.start.disabled = error !== null;
+  ui.status.textContent = error ?? 'Beide Flotten kampfbereit.';
+  ui.experiment.hidden = tuning.length === 0 && seed === null;
+  if (tuning.length || seed !== null)
+    ui.status.textContent +=
+      ' · Experiment: ' + tuning.length + ' Waffenprofile · Seed ' + (seed ?? 'zufällig');
+}
+
+export function createBudgetFleetLobby(
+  root: HTMLElement,
+  onBack: () => void,
+  onCombatActiveChange: (active: boolean) => void,
+  onLab: () => void
+): { destroy(): void } {
+  const teams: [DuelDraft[], DuelDraft[]] = [[newFleetBudgetDraft()], [newFleetBudgetDraft()]];
+  const ui = createFleetLobbyShell(onBack, onLab, Math.max(20000000, fleetTeamCost(teams[0])));
+  let tuning: readonly WeaponTuning[] = [];
+  let seed: number | null = null;
+  const readBudget = () => ui.budget.valueAsNumber;
+  const getSetup = () => ({
+    budget: readBudget(),
+    map: ui.mapSelect.value,
+    teams,
+    seed,
+    weaponTuning: tuning,
+  });
+  const validate = () => validateFleetLobby(ui, teams, seed, tuning);
   const editors = teams.map((drafts, index) =>
     createFleetTeamEditor(index, drafts, readBudget, validate)
   );
-  const cards = document.createElement('div');
-  cards.className = 'harrow-fleet-budget__teams';
-  cards.append(...editors.map((editor) => editor.element));
-  shell.append(title, options, actions, status, cards);
-  root.replaceChildren(shell);
-  editors.forEach((editor) => editor.render());
-  budget.addEventListener('input', () => {
+  ui.cards.append(...editors.map((editor) => editor.element));
+  const redrawBudget = (): void => {
     editors.forEach((editor) => editor.updateBudget());
     validate();
-  });
-  let session: ReturnType<typeof launchBudgetFleet> | null = null;
-  start.addEventListener('click', () => {
-    if (session) return;
+  };
+  ui.budget.addEventListener('input', redrawBudget);
+  ui.experiment.addEventListener('click', () => {
+    tuning = [];
+    seed = null;
     validate();
-    if (start.disabled) return;
-    try {
-      const roster = prepareBudgetFleet(teams, readBudget());
-      session = launchBudgetFleet(
-        root,
-        roster,
-        mapSelect.value as DuelMapKind,
-        () => {
-          session?.destroy();
-          session = null;
-          root.replaceChildren(shell);
-          onCombatActiveChange(false);
-        },
-        onBack
-      );
+  });
+  const battle = createFleetBattleController(
+    root,
+    onBack,
+    () => bridge.isEnabled(),
+    () => {
+      bridge.mount(root.querySelector<HTMLElement>('.strategic-combat-shell') ?? root, true);
       onCombatActiveChange(true);
+    },
+    restoreLobby
+  );
+  function restoreLobby(): void {
+    root.replaceChildren(ui.shell);
+    bridge.mount(ui.shell);
+    ui.cards.before(bridge.element);
+    onCombatActiveChange(false);
+  }
+  function launch(): void {
+    const roster = applyFleetWeaponTuning(prepareBudgetFleet(teams, readBudget()), tuning);
+    battle.launch(roster, ui.mapSelect.value as DuelMapKind, seed);
+  }
+  function applySetup(payload: unknown): void {
+    if (battle.active()) throw new Error('Return to lobby before changing configuration');
+    const staged = parseFleetBridgeSetup(payload);
+    teams.forEach((current, index) => current.splice(0, current.length, ...staged.teams[index]!));
+    ui.budget.value = String(staged.budget);
+    ui.mapSelect.value = staged.map;
+    seed = staged.seed;
+    tuning = staged.weaponTuning;
+    editors.forEach((editor) => editor.render());
+    validate();
+  }
+  function handle(job: BridgeRequest): unknown {
+    if (job.kind === 'catalog') return aiBridgeCatalog();
+    if (job.kind === 'command') {
+      dispatchFleetBridgeCommand(job.payload, {
+        configure: applySetup,
+        start: launch,
+        pause: battle.pause,
+        resume: battle.resume,
+        returnToLobby: battle.returnToLobby,
+      });
+    }
+    return { ...battle.read(job.kind === 'diagnostics'), setup: getSetup() };
+  }
+  const bridge = createAiBridgeClient(handle);
+  restoreLobby();
+  editors.forEach((editor) => editor.render());
+  ui.start.addEventListener('click', () => {
+    try {
+      launch();
     } catch (error) {
-      status.textContent =
+      ui.status.textContent =
         error instanceof Error ? error.message : 'Flottenkampf konnte nicht gestartet werden.';
-      root.replaceChildren(shell);
-      onCombatActiveChange(false);
+      restoreLobby();
     }
   });
   return {
     destroy() {
-      session?.destroy();
-      shell.remove();
+      bridge.destroy();
+      battle.destroy();
+      ui.shell.remove();
     },
   };
 }
