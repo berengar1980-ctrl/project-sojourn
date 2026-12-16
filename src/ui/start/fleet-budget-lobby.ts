@@ -18,11 +18,11 @@ import {
   type WeaponTuning,
 } from './fleet-bridge-config';
 
-function createFleetLobbyShell(onBack: () => void, onLab: () => void, initialBudget: number) {
+function createFleetLobbyShell(onBack: () => void, initialBudget: number) {
   const shell = document.createElement('section');
   shell.className = 'harrow-duel harrow-fleet harrow-fleet-budget';
   const title = document.createElement('h1');
-  title.textContent = 'FLEET COMBAT';
+  title.textContent = 'FLEET PVP · AI BRIDGE';
   const { mapLabel, mapSelect } = createDuelMapSelector();
   const budgetLabel = document.createElement('label');
   budgetLabel.textContent = 'Budget je Team (CR)';
@@ -40,12 +40,9 @@ function createFleetLobbyShell(onBack: () => void, onLab: () => void, initialBud
   const back = document.createElement('button');
   back.textContent = 'Zurück zum Hauptmenü';
   back.addEventListener('click', onBack);
-  const lab = document.createElement('button');
-  lab.textContent = 'Kampagnen-Testlabor';
-  lab.addEventListener('click', onLab);
   const start = document.createElement('button');
   start.textContent = 'Flottenkampf starten';
-  actions.append(back, lab, start);
+  actions.append(back, start);
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
   const experiment = document.createElement('button');
@@ -76,11 +73,10 @@ function validateFleetLobby(
 export function createBudgetFleetLobby(
   root: HTMLElement,
   onBack: () => void,
-  onCombatActiveChange: (active: boolean) => void,
-  onLab: () => void
+  onCombatActiveChange: (active: boolean) => void
 ): { destroy(): void } {
   const teams: [DuelDraft[], DuelDraft[]] = [[newFleetBudgetDraft()], [newFleetBudgetDraft()]];
-  const ui = createFleetLobbyShell(onBack, onLab, Math.max(20000000, fleetTeamCost(teams[0])));
+  const ui = createFleetLobbyShell(onBack, Math.max(20000000, fleetTeamCost(teams[0])));
   let tuning: readonly WeaponTuning[] = [];
   let seed: number | null = null;
   const readBudget = () => ui.budget.valueAsNumber;

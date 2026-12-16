@@ -3206,6 +3206,8 @@ integrations, not a new independent career save schema.
 
 ### Local AI Bridge (PvP development only)
 
+The new Fleet PvP · AI Bridge tab is independent of the original 1vs1 and
+FleetCombat · Test lobbies, including their original configurations and navigation.
 The Vite-only loopback bridge owns transient connection credentials and one
 pending request. No persistent data or arbitrary file access is exposed.
 Fleet configuration and optional weapon multipliers affect copied PvP setups

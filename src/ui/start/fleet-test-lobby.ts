@@ -149,7 +149,7 @@ export function createFleetTestLobby(
   start.textContent = 'Simulation starten';
   const back = document.createElement('button');
   back.type = 'button';
-  back.textContent = 'Zur Flottenauswahl';
+  back.textContent = 'Zurück zum Hauptmenü';
   back.addEventListener('click', onBack);
   actions.append(back, shuffle, start);
   shell.append(heading, description, options, groups, capabilities, actions, roster);
