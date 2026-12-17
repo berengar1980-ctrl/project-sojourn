@@ -124,6 +124,7 @@ function createFleetLobbyHandler(options: {
     if (job.kind === 'planning') return planning.read(job.payload);
     if (job.kind === 'command') {
       const action = (job.payload as { action?: unknown } | null)?.action;
+      if (action === 'begin-ai-planning' && !canBegin()) throw new Error('Externe KI deaktiviert');
       if (
         action === 'begin-ai-planning' ||
         action === 'fail-ai-planning' ||
@@ -131,7 +132,6 @@ function createFleetLobbyHandler(options: {
       ) {
         try {
           if (action === 'begin-ai-planning') {
-            if (!canBegin()) throw new Error('Externe KI deaktiviert');
             const state = planning.begin(job.payload);
             ui.aiOpponent.checked = true;
             return state;
@@ -218,7 +218,6 @@ export function createBudgetFleetLobby(
 ): { destroy(): void } {
   const teams: [DuelDraft[], DuelDraft[]] = [[newFleetBudgetDraft()], [newFleetBudgetDraft()]];
   const ui = createFleetLobbyShell(onBack, Math.max(20000000, fleetTeamCost(teams[0])));
-  let plannerPanel: ReturnType<typeof createFleetPlannerPanel> | undefined;
   const config = { seed: null as number | null, tuning: [] as readonly WeaponTuning[] };
   const getSetup = () => ({
     budget: ui.budget.valueAsNumber,
@@ -227,15 +226,14 @@ export function createBudgetFleetLobby(
     seed: config.seed,
     weaponTuning: config.tuning,
   });
-  const validate = () => {
+  const validate = (): void => {
     validateFleetLobby(ui, teams, config.seed, config.tuning);
     updateAiLobby(ui, planning, plannerPanel, battle.active());
   };
   const editors = mountTeamEditors(ui, teams, validate);
   bindFleetOptions(ui, editors, validate, () => planning.clear());
   ui.experiment.addEventListener('click', () => {
-    config.tuning = [];
-    config.seed = null;
+    Object.assign(config, { tuning: [], seed: null });
     validate();
   });
   const battle = createFleetBattleController(
@@ -245,7 +243,7 @@ export function createBudgetFleetLobby(
     () => {
       const parent = root.querySelector<HTMLElement>('.strategic-combat-shell') ?? root;
       bridge.mount(parent, true);
-      if (plannerPanel) plannerPanel.mount(parent, true);
+      plannerPanel.mount(parent, true);
       onCombatActiveChange(true);
     },
     restoreLobby
@@ -253,8 +251,8 @@ export function createBudgetFleetLobby(
   function restoreLobby(): void {
     root.replaceChildren(ui.shell);
     bridge.mount(ui.advanced);
-    plannerPanel?.mount(ui.shell);
-    if (plannerPanel) ui.cards.before(plannerPanel.element);
+    plannerPanel.mount(ui.shell);
+    ui.cards.before(plannerPanel.element);
     onCombatActiveChange(false);
     validate();
   }
@@ -279,7 +277,7 @@ export function createBudgetFleetLobby(
     );
     battle.launch(roster, ui.mapSelect.value as DuelMapKind, config.seed, tag);
     planning.clear();
-    plannerPanel?.sync(ui.aiOpponent.checked, true, 'WAITING');
+    plannerPanel.sync(ui.aiOpponent.checked, true, 'WAITING');
   }
   const applySetup = (payload: unknown) =>
     applyFleetLobbySetup(payload, ui, teams, config, editors, planning, battle, validate);
@@ -295,7 +293,7 @@ export function createBudgetFleetLobby(
       canBegin: () => !bridge.isIntegrated() || ui.aiOpponent.checked,
     })
   );
-  plannerPanel = createFleetPlannerPanel(bridge, () => {
+  const plannerPanel = createFleetPlannerPanel(bridge, () => {
     planning.clear();
     validate();
   });
@@ -304,7 +302,7 @@ export function createBudgetFleetLobby(
   bindFleetLaunch(ui, launch, restoreLobby);
   return {
     destroy() {
-      plannerPanel?.destroy();
+      plannerPanel.destroy();
       bridge.destroy();
       battle.destroy();
       ui.shell.remove();
