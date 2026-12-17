@@ -1,4 +1,5 @@
 import type { ShipComponentType, ShipDefinition, ShipWeaponProfile } from '../../core/ship-types';
+import { shipMineSlots, shipModuleTierLimit } from '../../data/ships/ship-upgrade-rules';
 import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
 import type { InstalledShipComponents } from './ship-component-service';
 import { getShipComponent } from './ship-component-service';
@@ -61,30 +62,30 @@ export function shipCanFitWeapon(ship: ShipDefinition, weapon: ShipWeaponProfile
   );
 }
 
-function slotLimit(ship: ShipDefinition, type: ShipComponentType, mineSlots: number): number {
+export function shipComponentSlotLimit(ship: ShipDefinition, type: ShipComponentType): number {
+  if (shipModuleTierLimit(ship, type) === 0) return 0;
   if (type === 'weapon')
     return (
       ship.sprite.hardpoints.weaponMounts?.length ?? resolveShipGameplayStats(ship).weaponSlots
     );
-  if (type === 'mine') return mineSlots;
+  if (type === 'mine') return shipMineSlots(ship);
   if (type === 'tractor') return 1;
   if (type === 'mining') return ship.role === 'mining' ? 1 : 0;
   if (type === 'salvage') return ship.role === 'salvage' ? 1 : 0;
   return 1;
 }
 
-function validSlotChange(
+export function validShipSlotChange(
   ship: ShipDefinition,
   type: ShipComponentType,
   index: number,
-  componentId: string | null,
-  mineSlots: number
+  componentId: string | null
 ): boolean {
-  const limit = slotLimit(ship, type, mineSlots);
+  const limit = shipComponentSlotLimit(ship, type);
   if (!Number.isInteger(index) || index < 0 || index >= limit) return false;
   if (!componentId) return true;
   const component = getShipComponent(type, componentId);
-  const maxTier = type === 'armor' ? 6 : resolveShipGameplayStats(ship).maxComponentTier;
+  const maxTier = shipModuleTierLimit(ship, type);
   if (!component || component.tier > maxTier) return false;
   if (
     type === 'weapon' &&
@@ -95,7 +96,7 @@ function validSlotChange(
   return true;
 }
 
-export function createShipLoadoutService(mineSlots = 1): ShipLoadoutService {
+export function createShipLoadoutService(): ShipLoadoutService {
   const byShipId = new Map<string, InstalledShipComponents>();
 
   function get(ship: ShipDefinition): InstalledShipComponents {
@@ -117,11 +118,11 @@ export function createShipLoadoutService(mineSlots = 1): ShipLoadoutService {
       return cloneInstalled(byShipId.get(ship.id) ?? defaultInstalledShipComponents(ship));
     },
     canSetSlot(ship, type, index, componentId) {
-      return validSlotChange(ship, type, index, componentId, mineSlots);
+      return validShipSlotChange(ship, type, index, componentId);
     },
     setSlot(ship, type, index, componentId) {
-      if (!validSlotChange(ship, type, index, componentId, mineSlots)) return false;
-      const limit = slotLimit(ship, type, mineSlots);
+      if (!validShipSlotChange(ship, type, index, componentId)) return false;
+      const limit = shipComponentSlotLimit(ship, type);
       const current = cloneInstalled(get(ship));
       const slots = [...(current[type] ?? [])];
       while (slots.length < limit) slots.push('');
@@ -155,6 +156,11 @@ export function stageCareerShipLoadouts(
         throw new Error('Invalid component slots');
       }
       for (const [index, id] of ids.entries()) {
+        if (
+          index >= shipComponentSlotLimit(ship, type as ShipComponentType) &&
+          (id === '' || (type === 'hull' && id === 'hull1'))
+        )
+          continue;
         if (
           typeof id !== 'string' ||
           !service.setSlot(ship, type as ShipComponentType, index, id || null)

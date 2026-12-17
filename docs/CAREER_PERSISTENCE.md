@@ -3236,3 +3236,25 @@ Fracht- oder Kreditautorität. Flottenentwürfe nutzen ausschliesslich
 die vorhandene lokale PvP-Budgetlobby. Plan- und Gefechts-IDs sind
 flüchtige Test-Metadaten. Die Bewegungsmessung arbeitet auf kopierten
 Posen ohne Änderung der Laufzeitphysik. Keine Save-Migration.
+
+## Schiffsausbau I–III
+
+`ShipOwnershipService` bleibt die Autorität für bezahlte Rumpfausbauten und
+gewählte Designs. Das Progression-Checkpoint trägt optional `upgrades` (pro
+besessener stabiler Schiff-ID: `stage`, optional `designId`). Ein Ausbau belastet
+die vorhandene Kreditautorität und verändert weder die Schiff-ID noch die
+installierten Komponenten oder Crew-Zuordnungen. Designwechsel sind auf die
+gleiche Rolle und Länge beschränkt und werden bei inkompatiblen Einbauplätzen
+abgewiesen. Beim Restore werden Ausbaustufe, Design und Ausrüstung gemeinsam
+validiert; Betriebsstoffkapazität wird anhand des ausgebauten Rumpfs geprüft.
+Ältere Checkpoints ohne `upgrades` übernehmen die kleinste Stufe, die zu ihren
+bereits eingebauten Modulen passt (neutrales Standard-Hülle-I-Modul ausgenommen).
+Die bisherigen NPC-IDs mit `-mk4` bleiben lesbar; neue NPC-Ausbaustufen werden
+über eindeutig auflösbare `-upgrade-2` / `-upgrade-3` Modell-IDs im bestehenden
+NPC-Checkpoint repräsentiert. Das individuelle NPC-Identitätsfeld bleibt gleich.
+Die bestehenden spezialisierten Piraten- und Drohnenprofile werden nicht
+automatisch in kaufbare Spieler-Ausbaustufen konvertiert.
+
+Die zusätzliche Regelmatrix und der erweiterte Modulkatalog fließen in den
+Ollama-Katalog-Hash ein. Alte Lerndaten bleiben gespeichert, werden aber für
+den neuen Katalog nicht als aktuelle Kampferfahrung verwendet.

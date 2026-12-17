@@ -12,7 +12,7 @@ const components = loadStandaloneTypeScriptModule(
 );
 const catalog = loadStandaloneTypeScriptModule(root, 'src/data/ships/ship-component-catalog.ts');
 const mines = catalog.SHIP_COMPONENT_CATALOG.mine;
-assert.equal(mines.length, 18, 'three mine families must have all six Mk tiers');
+assert.equal(mines.length, 27, 'three mine families must have all nine Mk tiers');
 for (const mine of mines) {
   assert.equal(mine.type, 'mine');
   assert.equal(mine.mine.tier, mine.tier);
@@ -42,7 +42,7 @@ assert.deepEqual(improvedAmmo, [
   { shieldDamage: 13.46, hullDamage: 1.04 },
 ]);
 
-const { createDefaultDuelDrafts } = loadStandaloneTypeScriptModule(
+const { createDefaultDuelDrafts, duelShip } = loadStandaloneTypeScriptModule(
   root,
   'src/ui/start/duel-combatant-setup.ts'
 );
@@ -58,9 +58,10 @@ for (const draft of createDefaultDuelDrafts(['crew-a', 'crew-b'])) {
   assert.deepEqual(draft.mines, ['mine-ion-1', 'mine-shaped-charge-1', 'mine-hunter-1']);
   assert.equal(combatEquippedMines(draft.mines).length, 6);
   const hull = getShipDefinition(draft.shipId);
-  const exercise = createShipLoadoutService(3);
-  draft.mines.forEach((id, index) => assert(exercise.setSlot(hull, 'mine', index, id)));
-  assert.deepEqual(exercise.get(hull).mine, draft.mines);
+  const exercise = createShipLoadoutService();
+  const expanded = duelShip(draft, hull);
+  draft.mines.forEach((id, index) => assert(exercise.setSlot(expanded, 'mine', index, id)));
+  assert.deepEqual(exercise.get(expanded).mine, draft.mines);
   assert(!createShipLoadoutService().canSetSlot(hull, 'mine', 1, draft.mines[1]));
 }
 

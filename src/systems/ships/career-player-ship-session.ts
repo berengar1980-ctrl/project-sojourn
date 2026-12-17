@@ -96,7 +96,8 @@ export function stageCareerPlayerShipSession(
   const operating = stageCareerShipOperating(
     checkpoint.operating,
     trade,
-    progression.ownership.snapshot().ownedShipIds
+    progression.ownership.snapshot().ownedShipIds,
+    progression.ownership.resolve
   );
   return { trade, ...progression, operating };
 }

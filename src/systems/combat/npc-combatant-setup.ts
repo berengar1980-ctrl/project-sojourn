@@ -10,6 +10,7 @@ import {
 import type { SectorNpcState } from '../../core/npc-types';
 
 import { getShipDefinition, resolveShipCombatProfile } from '../ships';
+import { compatibleInstalledComponents } from '../ships/ship-runtime';
 
 import { npcDefenseReaction } from '../npcs/npc-combat-ai';
 import { civilianCombatOpening, civilianCombatRole } from './combat-civilian-policy';
@@ -46,7 +47,7 @@ function radialDroneArmor(armor: NonNullable<StrategicCombatantSetup['armor']>) 
 export function npcCombatant(npc: SectorNpcState): StrategicCombatantSetup | null {
   const ship = getShipDefinition(npc.shipId);
   if (!ship) return null;
-  const installed = ensureNpcInstalledComponents(npc);
+  const installed = compatibleInstalledComponents(ship, ensureNpcInstalledComponents(npc));
   const skill = npcCombatSkill(npc);
   const profile = resolveShipCombatProfile(ship, installed, {
     piloting: skill,

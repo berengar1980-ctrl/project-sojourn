@@ -29,7 +29,7 @@ export function createPlayerCombatant(
   return {
     id: 'player',
     name: ship.name,
-    shipId: ship.id,
+    shipId: ship.designId ?? ship.id,
     nominalLengthMeters: ship.nominalLengthMeters,
     shieldHp: profile.shieldMaxHp,
     shieldGeometry: createCombatShieldGeometry(ship.sprite.hardpoints, ship.nominalLengthMeters),

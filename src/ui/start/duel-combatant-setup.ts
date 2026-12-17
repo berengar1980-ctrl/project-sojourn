@@ -3,6 +3,9 @@ import {
   combatEquippedWeapons,
   combatWeaponMounts,
 } from '../../systems/combat/combat-loadout-mounts';
+import { shipWithUpgradeStage } from '../../data/ships/ship-upgrade-rules';
+import { compatibleInstalledComponents } from '../../systems/ships/ship-runtime';
+import type { ShipUpgradeStage } from '../../core/ship-types';
 import { resolveShipCombatProfile, type ShipDefinition } from '../../systems/ships';
 import { createCombatShieldGeometry, type StrategicCombatantSetup } from '../../systems/combat';
 import { boardingCrewUnits, shipCrewFromCaptain } from '../../systems/combat/combat-boarding-crew';
@@ -10,6 +13,7 @@ import { crewDefinitionById } from '../../data/crew/crew-definitions';
 
 export interface DuelDraft {
   shipId: string;
+  upgradeStage?: ShipUpgradeStage;
   weapons: string[];
   mines: string[];
   crewId: string;
@@ -46,6 +50,7 @@ export function createDefaultDuelDrafts(
       ],
       mines: defaultPvpMines(),
       crewId: crewIds[0],
+      upgradeStage: 3,
       reactorId: 'reactor6',
       engineId: 'engine1',
       shieldId: 'shield1',
@@ -66,6 +71,7 @@ export function createDefaultDuelDrafts(
       ],
       mines: defaultPvpMines(),
       crewId: crewIds[1],
+      upgradeStage: 3,
       reactorId: 'reactor6',
       engineId: 'engine1',
       shieldId: 'shield1',
@@ -77,6 +83,10 @@ export function createDefaultDuelDrafts(
   ];
 }
 
+export function duelShip(draft: DuelDraft, ship: ShipDefinition): ShipDefinition {
+  return draft.upgradeStage === undefined ? ship : shipWithUpgradeStage(ship, draft.upgradeStage);
+}
+
 /** A single canonical installed loadout powers both the UI readout and combat. */
 export function duelInstalledComponents(draft: DuelDraft) {
   const one = (id: string | undefined): string[] => (id ? [id] : []);
@@ -84,15 +94,15 @@ export function duelInstalledComponents(draft: DuelDraft) {
     reactor: one(draft.reactorId ?? 'reactor1'),
     engine: one(draft.engineId ?? 'engine1'),
     shield: one(draft.shieldId ?? 'shield1'),
-    hull: one(draft.hullId ?? 'hull1'),
+    hull: one(draft.hullId),
     armor: one(draft.armorId),
     sensor: one(draft.sensorId ?? 'sensor1'),
     tractor: one(draft.tractorId ?? 'tractor1'),
     mining: one(draft.miningId),
     salvage: one(draft.salvageId),
     cargo: one(draft.cargoId),
-    weapon: draft.weapons.filter((id) => !!id),
-    mine: draft.mines.filter((id) => !!id),
+    weapon: [...draft.weapons],
+    mine: [...draft.mines],
   };
 }
 
@@ -101,11 +111,12 @@ export function duelCombatant(
   draft: DuelDraft,
   ship: ShipDefinition
 ): StrategicCombatantSetup {
+  ship = duelShip(draft, ship);
   const points = ship.sprite.hardpoints;
-  const equipped = combatEquippedWeapons(ship, draft.weapons);
+  const installed = compatibleInstalledComponents(ship, duelInstalledComponents(draft));
+  const equipped = combatEquippedWeapons(ship, installed.weapon ?? []);
   const mounts = combatWeaponMounts(ship, equipped);
   const crew = crewDefinitionById(draft.crewId);
-  const installed = duelInstalledComponents(draft);
   const profile = resolveShipCombatProfile(ship, installed, {
     piloting: crew?.skills.piloting ?? 50,
     sensors: crew?.skills.sensors ?? 50,
@@ -123,7 +134,7 @@ export function duelCombatant(
     hullHp: profile.hullMaxHp,
     ...(profile.armor ? { armor: profile.armor } : {}),
     weapons: equipped.map((entry) => entry.component),
-    mines: combatEquippedMines(installed.mine),
+    mines: combatEquippedMines(installed.mine ?? []),
     weaponMounts: mounts,
     hitChance: profile.hitChance,
     dodgeChance: profile.dodgeChance,

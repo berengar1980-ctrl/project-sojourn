@@ -22,6 +22,7 @@ const draftSchema = {
   type: 'object',
   properties: {
     shipId: id,
+    upgradeStage: { type: 'integer', enum: [1, 2, 3] },
     crewId: id,
     weapons: { type: 'array', items: id, maxItems: 6 },
     mines: { type: 'array', items: id, maxItems: 3 },
@@ -40,7 +41,7 @@ const FORMAT = {
     category: id,
     family: id,
     offset: { type: 'integer', minimum: 0 },
-    tier: { type: 'integer', minimum: 1, maximum: 6 },
+    tier: { type: 'integer', minimum: 1, maximum: 9 },
     draft: draftSchema,
     selections: {
       type: 'array',
@@ -64,8 +65,8 @@ const SYSTEM = [
   'You are the independent Team B commander in the game Project Sojourn. Build a fleet to win under the stated budget.',
   'You CANNOT see Team A before the match. Do not invent hulls, crew, components or mechanics.',
   'QUERY with tool hulls/crew (offset), hull (shipId), crew_detail (crewId), equipment (category, optional tier/family/offset).',
-  'PREVIEW with draft: shipId, crewId, weapons array in slot index order (empty string means unused), mines array, optional scalar component IDs.',
-  'Default IDs when omitted: reactor1, engine1, shield1, hull1, sensor1, tractor1. Other modules are optional. Set suitable reactor; avoid combat power deficit.',
+  'PREVIEW with draft: shipId, upgradeStage (1–3), crewId, weapons array in slot index order (empty string means unused), mines array, optional scalar component IDs.',
+  'Default IDs when omitted: reactor1, engine1, shield1, sensor1, tractor1. Other modules are optional. Set suitable reactor; avoid combat power deficit.',
   'PREVIEW returns a real cost and physical/weapon/crew/energy profile plus previewId. Compare candidates before selecting.',
   'SUBMIT only selection of previewId and count, at most six total ships, within total budget; rationale briefly in German.',
   'Spend the budget effectively. Unused money is allowed; do not buy pointless equipment. Value shield/hull damage mix, mobility, weapon arcs, energy, map.',
@@ -134,7 +135,13 @@ function candidateSummary(candidate) {
     combatPower: power?.combat,
     combatSpeed,
     flightBench,
-    weapons: weapons?.map((weapon) => weapon.id),
+    weapons: weapons?.map((weapon) => ({
+      id: weapon.id,
+      nativeDamage: weapon.nativeDamage,
+      rangeMeters: weapon.rangeMeters,
+      effectiveSingleWeaponCycleSeconds: weapon.effectiveSingleWeaponCycleSeconds,
+      arcDegrees: weapon.arcDegrees,
+    })),
     mineCount,
   };
 }
@@ -167,9 +174,19 @@ function prompt(context, memories, candidates, history) {
   ];
 }
 
-async function submit(transport, memory, config, context, key, selection, rationale, signal) {
+async function submit(
+  transport,
+  memory,
+  config,
+  context,
+  key,
+  selection,
+  rationale,
+  signal,
+  planId
+) {
   const plan = {
-    id: randomUUID(),
+    id: planId,
     model: config.model,
     map: context.map.id,
     budget: context.budget,
@@ -191,6 +208,7 @@ async function submit(transport, memory, config, context, key, selection, ration
     signal
   );
   if (
+    applied.status !== 'READY' ||
     applied.planId !== plan.id ||
     applied.cost !== plan.cost ||
     JSON.stringify(applied.fleet) !== JSON.stringify(plan.fleet)
@@ -207,6 +225,29 @@ function createFleetPlanner(
 ) {
   async function run(signal, log = () => {}) {
     await transport.connect(signal);
+    const planId = randomUUID();
+    try {
+      const session = await transport.post(
+        'command',
+        { action: 'begin-ai-planning', planId },
+        signal
+      );
+      if (session.status !== 'PLANNING' || session.planId !== planId)
+        throw new Error('AI planning session was not confirmed');
+      return await planFleet(signal, log, planId);
+    } catch (error) {
+      await transport
+        .post(
+          'command',
+          { action: 'fail-ai-planning', planId, error: error.message },
+          AbortSignal.timeout(12000)
+        )
+        .catch(() => {});
+      throw error;
+    }
+  }
+
+  async function planFleet(signal, log, planId) {
     const context = await transport.post('planning', { action: 'context' }, signal);
     const key = catalogKey(context, await transport.read('catalog', signal));
     const memories = memory.recall(context, key);
@@ -237,7 +278,8 @@ function createFleetPlanner(
           key,
           result.selection,
           decision.rationale,
-          signal
+          signal,
+          planId
         );
       }
       history.push(result);

@@ -8,7 +8,6 @@ import type { ShipComponentType } from '../../data/ships/ship-component-catalog'
 import {
   calculateShipEnergy,
   componentCargoBonus,
-  getShipComponent,
   sensorRangeMultiplier,
   type InstalledShipComponents,
   type ShipEnergySnapshot,
@@ -19,6 +18,7 @@ import {
   type ShipMiningSetup,
 } from './ship-mining-capability';
 import { resolveShipSalvageSetup, type ShipSalvageSetup } from './ship-salvage-capability';
+import { validShipSlotChange } from './ship-loadout-service';
 import { resolveShipDurability, resolveShipGameplayStats } from './ship-stats';
 import {
   calculateStationSkill,
@@ -68,9 +68,9 @@ export interface ShipRuntimeSetup {
   readonly sensorCrewSkill: number;
 }
 
-function compatibleInstalledComponents(
-  installed: InstalledShipComponents,
-  maxTier: number
+export function compatibleInstalledComponents(
+  ship: ShipDefinition,
+  installed: InstalledShipComponents
 ): InstalledShipComponents {
   const compatible: Partial<Record<ShipComponentType, readonly string[]>> = {};
 
@@ -78,12 +78,12 @@ function compatibleInstalledComponents(
     const source = installed[type] ?? [];
     // Weapon indices correspond to physical hardpoint slotIndex values.
     // Filtering empty slots shifts a valid weapon into an incompatible mount.
-    const valid = (id: string): boolean => {
-      const component = getShipComponent(type, id);
-      return component !== null && component.tier <= (type === 'armor' ? 6 : maxTier);
-    };
+    const valid = (id: string, index: number): boolean =>
+      Boolean(id) && validShipSlotChange(ship, type, index, id);
     const ids =
-      type === 'weapon' ? source.map((id) => (valid(id) ? id : '')) : source.filter(valid);
+      type === 'weapon' || type === 'mine'
+        ? source.map((id, index) => (valid(id, index) ? id : ''))
+        : source.filter(valid);
     if (ids.some((id) => id !== '')) compatible[type] = ids;
   }
 
@@ -96,8 +96,8 @@ export function resolveShipRuntimeSetup(
 ): ShipRuntimeSetup {
   const stats = resolveShipGameplayStats(ship);
   const installed = compatibleInstalledComponents(
-    options.installed ?? defaultInstalledShipComponents(ship),
-    stats.maxComponentTier
+    ship,
+    options.installed ?? defaultInstalledShipComponents(ship)
   );
   const energy = calculateShipEnergy(installed);
   const stationSkills = Object.fromEntries(

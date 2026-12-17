@@ -4,6 +4,11 @@ import type {
   ShipDefinition,
   ShipGameplayProfile,
 } from '../../core/ship-types';
+import {
+  SHIP_UPGRADE_RULES,
+  shipUpgradeStage,
+  shipModuleTierLimit,
+} from '../../data/ships/ship-upgrade-rules';
 import { getShipRoleProfile } from '../../data/ships/ship-role-profiles';
 import {
   pilotingTravelSpeedMultiplier,
@@ -20,10 +25,15 @@ import { shipActiveCombatWeaponMounts } from './ship-combat-role-policy';
 export function resolveShipGameplayStats(ship: ShipDefinition): ResolvedShipGameplayStats {
   const role = getShipRoleProfile(ship.role);
   const overrides = ship.gameplayOverrides;
+  const rules = SHIP_UPGRADE_RULES[shipUpgradeStage(ship)];
+  const base = { ...role, ...overrides };
 
   return {
-    ...role,
-    ...overrides,
+    ...base,
+    hullPoints: Math.round(base.hullPoints * rules.hull),
+    shieldModifier: base.shieldModifier * rules.shield,
+    fuelCapacity: Math.round(base.fuelCapacity * rules.fuel),
+    maxComponentTier: shipModuleTierLimit(ship),
     weaponSlots: ship.sprite.hardpoints.weaponMounts
       ? shipActiveCombatWeaponMounts(ship).length
       : role.weaponSlots,
@@ -32,7 +42,7 @@ export function resolveShipGameplayStats(ship: ShipDefinition): ResolvedShipGame
       overrides && 'specialCargo' in overrides
         ? (overrides.specialCargo ?? null)
         : role.specialCargo,
-    cargoCapacityTons: ship.cargoCapacityTons,
+    cargoCapacityTons: Math.round(ship.cargoCapacityTons * rules.cargo),
     cruiseSpeed: ship.navigation.cruiseSpeed,
   };
 }

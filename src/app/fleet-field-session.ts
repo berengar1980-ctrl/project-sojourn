@@ -13,7 +13,7 @@ import { generateMiningSpace } from '../systems/local-space/local-space-generato
 import { generateSalvageField } from '../systems/salvage/salvage-field-generator';
 import type { FleetTestConfiguration, LaunchFleetField } from '../ui/start/fleet-test-lobby';
 import { scenarioArrivals } from '../ui/start/fleet-scenario-npcs';
-import { duelInstalledComponents } from '../ui/start/duel-combatant-setup';
+import { duelInstalledComponents, duelShip } from '../ui/start/duel-combatant-setup';
 import { createGameController } from './game-controller';
 import { startPlayerMiningCombat } from './game-controller-mining-combat-action';
 import { careerSalvageDrone, careerSalvagePirates } from './game-controller-salvage-drone-world';
@@ -52,7 +52,7 @@ export function prepareFleetField(config: FleetTestConfiguration, seed: number) 
   let incident = config.incident;
   let context: ControllerRuntimeContext;
   const player = config.ships.find((ship) => ship.group === 'player')!;
-  const ship = getShipDefinition(player.draft.shipId)!;
+  const ship = duelShip(player.draft, getShipDefinition(player.draft.shipId)!);
   const droneId = 'security-drone:' + location.id;
   const siteDrone = () =>
     salvage

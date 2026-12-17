@@ -41,9 +41,11 @@ function launchCampaign(
   music: ReturnType<typeof createMenuMusic>,
   restored?: PreparedControllerCareer
 ): void {
-  const ship = getShipDefinition(
-    restored?.session.commerce.ships.activeShipId ?? DEFAULT_PLAYER_SHIP_ID
-  );
+  const ship = restored
+    ? restored.session.commerce.ships.ownership.resolve(
+        restored.session.commerce.ships.activeShipId
+      )
+    : getShipDefinition(DEFAULT_PLAYER_SHIP_ID);
   if (!ship) throw new Error('SOJOURN starting ship is missing.');
 
   music.setActive(false);

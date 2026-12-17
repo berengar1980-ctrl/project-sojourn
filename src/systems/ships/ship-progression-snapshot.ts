@@ -7,12 +7,15 @@ import { stageCareerShipOwnership } from './ship-ownership-service';
 import type { ShipOwnershipService } from './ship-ownership-service';
 import { stageCareerShipyardResearch } from './shipyard-research-service';
 import type { ShipyardResearchService } from './shipyard-research-service';
-import { getShipDefinition } from './ship-registry';
+import { getShipComponent } from './ship-component-service';
+import type { ShipComponentType, ShipUpgradeStage } from '../../core/ship-types';
+import type { OwnedShipUpgrade } from './ship-ownership-service';
 
 // Pure in-memory boundary for a future save format. No storage, loading, or migrations.
 export interface ShipProgressionSnapshot {
   readonly activeShipId: string;
   readonly ownedShipIds: readonly string[];
+  readonly upgrades?: Readonly<Record<string, OwnedShipUpgrade>>;
   readonly loadouts: ReturnType<ShipLoadoutService['snapshot']>;
   readonly inventory: ReturnType<ShipComponentInventoryService['snapshot']>;
   readonly discoveredBonuses: ReturnType<ShipyardResearchService['snapshot']>;
@@ -27,7 +30,8 @@ export function createShipProgressionSnapshot(
 ): ShipProgressionSnapshot {
   return {
     activeShipId,
-    ownedShipIds: ownership.snapshot().ownedShipIds,
+    ...ownership.snapshot(),
+    upgrades: ownership.snapshot().upgrades ?? {},
     loadouts: loadouts.snapshot(),
     inventory: inventory.snapshot(),
     discoveredBonuses: research.snapshot(),
@@ -42,6 +46,26 @@ export interface StagedCareerShipProgression {
   readonly research: ShipyardResearchService;
 }
 
+function legacyUpgrades(
+  loadouts: ShipProgressionSnapshot['loadouts']
+): Record<string, OwnedShipUpgrade> {
+  const upgrades: Record<string, OwnedShipUpgrade> = {};
+  for (const [id, installed] of Object.entries(loadouts)) {
+    let stage: ShipUpgradeStage = 1;
+    for (const [type, ids] of Object.entries(installed)) {
+      for (const [index, componentId] of ids.entries()) {
+        if (!componentId || (type === 'hull' && componentId === 'hull1')) continue;
+        const tier = getShipComponent(type as ShipComponentType, componentId)?.tier ?? 1;
+        const minimum =
+          type === 'armor' ? 3 : type === 'hull' ? 2 : type === 'mine' ? index + 1 : 1;
+        stage = Math.max(stage, Math.ceil(tier / 3), Math.min(3, minimum)) as ShipUpgradeStage;
+      }
+    }
+    if (stage > 1) upgrades[id] = { stage };
+  }
+  return upgrades;
+}
+
 /** Stage all progression authorities together; the caller must not install a partial result. */
 export function stageCareerShipProgression(
   snapshot: ShipProgressionSnapshot,
@@ -53,7 +77,10 @@ export function stageCareerShipProgression(
     throw new Error('Invalid active ship checkpoint');
   }
   const ownership = stageCareerShipOwnership(
-    { ownedShipIds: snapshot.ownedShipIds },
+    {
+      ownedShipIds: snapshot.ownedShipIds,
+      upgrades: snapshot.upgrades ?? legacyUpgrades(snapshot.loadouts),
+    },
     starterShipId,
     wallet
   );
@@ -63,7 +90,7 @@ export function stageCareerShipProgression(
   const loadouts = stageCareerShipLoadouts(
     snapshot.loadouts,
     snapshot.ownedShipIds,
-    getShipDefinition
+    ownership.resolve
   );
   const inventory = stageCareerShipComponentInventory(snapshot.inventory, player);
   const research = stageCareerShipyardResearch(snapshot.discoveredBonuses);

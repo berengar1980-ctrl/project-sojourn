@@ -103,7 +103,9 @@ function careerDependencies(
         runtime?: { arena?: { width?: number; height?: number } };
       } | null;
       if (!saved) throw new Error('Missing Career combat checkpoint');
-      const active = getShipDefinition(prepared.commerce.ships.activeShipId);
+      const active = prepared.commerce.ships.ownership.resolve(
+        prepared.commerce.ships.activeShipId
+      );
       const enemy = prepared.operations.sector.npcs.find((npc) => npc.id === saved.defenderId);
       if (!active || !enemy) throw new Error('Saved Career combatant unavailable');
       const defender = npcCombatant(enemy);

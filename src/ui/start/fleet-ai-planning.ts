@@ -1,3 +1,4 @@
+import { SHIP_UPGRADE_RULES, MAX_COMPONENT_TIER } from '../../data/ships/ship-upgrade-rules';
 import type { ShipComponentType, ShipWeaponProfile } from '../../core/ship-types';
 import type { CrewDefinition } from '../../core/crew-types';
 import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
@@ -70,6 +71,10 @@ function hullSummary(ship: ShipDefinition) {
     role: ship.role,
     lengthMeters: ship.nominalLengthMeters,
     price: shipPurchasePrice(ship),
+    upgradePrices: {
+      2: shipPurchasePrice(ship) * SHIP_UPGRADE_RULES[2].cost,
+      3: shipPurchasePrice(ship) * SHIP_UPGRADE_RULES[3].cost,
+    },
     baseHullHp: stats.hullPoints,
     baseShieldHp: ship.sprite.hardpoints.shield.maxHp,
     shieldModifier: stats.shieldModifier,
@@ -131,7 +136,7 @@ function equipment(data: Record<string, unknown>) {
   const tier = data.tier;
   if (
     tier !== undefined &&
-    (typeof tier !== 'number' || !Number.isInteger(tier) || tier < 1 || tier > 6)
+    (typeof tier !== 'number' || !Number.isInteger(tier) || tier < 1 || tier > MAX_COMPONENT_TIER)
   )
     throw new Error('Invalid equipment tier');
   const parts = SHIP_COMPONENT_CATALOG[category as ShipComponentType] ?? [];
@@ -224,14 +229,14 @@ export function readFleetPlanning(payload: unknown, context: FleetPlanContext): 
   switch (data.action) {
     case 'context':
       return {
-        version: 1,
+        version: 2,
         budget: context.budget,
         map: DUEL_MAPS.find((map) => map.id === context.map),
         mapSizeMeters: [COMBAT_MAP_WIDTH, COMBAT_MAP_HEIGHT],
         team: 'b',
         maximumShips: MAX_BUDGET_FLEET_SIZE,
         opponent: 'hidden',
-        mineSlots: 3,
+        upgradeStages: SHIP_UPGRADE_RULES,
         minesPerSlot: MINES_PER_SLOT,
         shipFireControlCadenceSeconds: FIRE_CONTROL_CADENCE_SECONDS,
         rules: [
@@ -243,7 +248,7 @@ export function readFleetPlanning(payload: unknown, context: FleetPlanContext): 
           'Mine detection depends on sensors and stealth; industrial mining/salvage tractors can manipulate objects.',
           'Map kind is known; exact randomized layout and opponent fleet are not revealed before combat.',
           'All candidate ships are resolved with the existing PvP combat and price formulas.',
-          'MK rating is informational here: the current test lobby permits the component catalog tiers.',
+          'Select upgradeStage 1–3; MK max is stage × 3, hull module unlocked at 2, armor at 3; mine slots equal stage. Upgrade prices are included in previews.',
         ],
         equipmentCategories: Object.keys(SHIP_COMPONENT_CATALOG),
       };
@@ -283,52 +288,121 @@ export function fleetPlanFingerprint(drafts: readonly DuelDraft[], context: Flee
   return JSON.stringify({ drafts, budget: context.budget, map: context.map });
 }
 
-/** One transient plan tag, valid only for the precise submitted team and match settings. */
+function validatePlanningContext(options: {
+  context(): FleetPlanContext;
+  active(): boolean;
+  experimental(): boolean;
+}) {
+  if (options.active()) throw new Error('Return to the lobby before planning');
+  if (options.experimental())
+    throw new Error('Reset weapon balance experiments before AI planning');
+  const context = options.context();
+  if (
+    !Number.isSafeInteger(context.budget) ||
+    context.budget <= 0 ||
+    !DUEL_MAPS.some((map) => map.id === context.map)
+  )
+    throw new Error('Invalid match budget or map');
+  return context;
+}
+
+export type FleetAiStatus = 'WAITING' | 'PLANNING' | 'VALIDATING' | 'READY' | 'ERROR';
+
+/** A transient planning session bound to the exact lobby configuration. */
 export function createFleetAiPlanning(options: {
   context(): FleetPlanContext;
   active(): boolean;
   experimental(): boolean;
   drafts(): readonly DuelDraft[];
+  configuration?(): unknown;
   replace(drafts: DuelDraft[]): void;
 }) {
-  let selected: { planId: string; fingerprint: string } | null = null;
-  function ready() {
-    if (options.active()) throw new Error('Return to the lobby before planning');
-    if (options.experimental())
-      throw new Error('Reset weapon balance experiments before AI planning');
-    const context = options.context();
+  let phase: FleetAiStatus = 'WAITING';
+  let planId: string | null = null;
+  let fingerprint: string | null = null;
+  let error: string | null = null;
+  const currentFingerprint = () =>
+    JSON.stringify([
+      fleetPlanFingerprint(options.drafts(), options.context()),
+      options.configuration?.(),
+    ]);
+  function clear() {
+    phase = 'WAITING';
+    planId = null;
+    fingerprint = null;
+    error = null;
+  }
+  function status() {
     if (
-      !Number.isSafeInteger(context.budget) ||
-      context.budget <= 0 ||
-      !DUEL_MAPS.some((map) => map.id === context.map)
+      phase !== 'VALIDATING' &&
+      fingerprint !== null &&
+      (options.experimental() || fingerprint !== currentFingerprint())
     )
-      throw new Error('Invalid match budget or map');
-    return context;
+      clear();
+    return { status: phase, planId, error };
+  }
+  function fail(message: string) {
+    phase = 'ERROR';
+    error = message;
   }
   return {
+    status,
+    begin(payload: unknown) {
+      const data = record(payload);
+      validatePlanningContext(options);
+      if (typeof data.planId !== 'string' || !/^[a-f0-9-]{36}$/i.test(data.planId))
+        throw new Error('Invalid plan ID');
+      if (status().status === 'PLANNING') throw new Error('AI planning already in progress');
+      planId = data.planId;
+      fingerprint = currentFingerprint();
+      phase = 'PLANNING';
+      error = null;
+      return status();
+    },
+    fail(payload: unknown) {
+      const data = record(payload);
+      const current = status();
+      if (current.planId === data.planId && current.planId !== null) {
+        fail(typeof data.error === 'string' ? data.error.slice(0, 250) : 'AI planning failed');
+      }
+      return status();
+    },
     read(payload: unknown) {
-      return readFleetPlanning(payload, ready());
+      return readFleetPlanning(payload, validatePlanningContext(options));
     },
     submit(payload: unknown) {
-      const context = ready();
-      const staged = stageAiFleet(payload, context);
-      options.replace(staged.drafts);
-      selected = {
-        planId: staged.planId,
-        fingerprint: fleetPlanFingerprint(options.drafts(), context),
-      };
-      return { planId: staged.planId, cost: staged.cost, fleet: structuredClone(options.drafts()) };
+      const data = record(payload);
+      const current = status();
+      if (current.status !== 'PLANNING' || current.planId !== data.planId)
+        throw new Error('No matching AI planning session; plan again');
+      phase = 'VALIDATING';
+      try {
+        const context = validatePlanningContext(options);
+        const staged = stageAiFleet(payload, context);
+        options.replace(staged.drafts);
+        fingerprint = currentFingerprint();
+        phase = 'READY';
+        return {
+          status: 'READY',
+          planId: staged.planId,
+          cost: staged.cost,
+          fleet: structuredClone(options.drafts()),
+        };
+      } catch (cause) {
+        fail(cause instanceof Error ? cause.message : String(cause));
+        throw cause;
+      }
     },
     tagForLaunch(): FleetPlanTag | undefined {
-      if (!selected || options.experimental()) return undefined;
-      const context = options.context();
-      if (selected.fingerprint !== fleetPlanFingerprint(options.drafts(), context))
-        return undefined;
-      return { planId: selected.planId, battleId: crypto.randomUUID(), budget: context.budget };
+      const current = status();
+      if (current.status !== 'READY' || !current.planId) return undefined;
+      return {
+        planId: current.planId,
+        battleId: crypto.randomUUID(),
+        budget: options.context().budget,
+      };
     },
-    clear() {
-      selected = null;
-    },
+    clear,
   };
 }
 

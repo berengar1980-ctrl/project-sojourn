@@ -1,3 +1,5 @@
+import { shipModuleTierLimit } from '../data/ships/ship-upgrade-rules';
+import { portHullOffers } from './game-controller-port-hulls';
 import type { ShipDefinition } from '../core/ship-types';
 import type { SystemLogService } from '../core/system-log-types';
 import { economyResourceById } from '../data/economy/economy-resources';
@@ -24,10 +26,8 @@ import {
   getShipComponent,
   engineSpeedMultiplier,
   getPlayerShipDefinition,
-  getPlayerShipDefinitions,
   getCompatibleShipComponents,
   shipCanFitWeapon,
-  shipPurchasePrice,
   shipActivationBlock,
   type ShipOwnershipService,
   type ShipComponentInventoryService,
@@ -87,6 +87,7 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
     'sensor',
     'weapon',
     'mine',
+    'tractor',
     'cargo',
     'mining',
     'salvage',
@@ -125,7 +126,7 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
       loose: context.componentInventory.list(),
       variants: shipyardTypes.flatMap((type) =>
         context.shipyardResearch
-          .variants(type, type === 'armor' ? 6 : gameplay.maxComponentTier)
+          .variants(type, shipModuleTierLimit(ship, type))
           .filter(
             (component) =>
               type !== 'weapon' || (component.weapon && shipCanFitWeapon(ship, component.weapon))
@@ -133,35 +134,14 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
       ),
       catalog: shipyardTypes.flatMap((type) =>
         [
-          ...getCompatibleShipComponents(type, type === 'armor' ? 6 : gameplay.maxComponentTier),
-          ...context.shipyardResearch.variants(
-            type,
-            type === 'armor' ? 6 : gameplay.maxComponentTier
-          ),
+          ...getCompatibleShipComponents(type, shipModuleTierLimit(ship, type)),
+          ...context.shipyardResearch.variants(type, shipModuleTierLimit(ship, type)),
         ].filter(
           (component) =>
             type !== 'weapon' || (component.weapon && shipCanFitWeapon(ship, component.weapon))
         )
       ),
-      ships: getPlayerShipDefinitions().map((offer) => ({
-        id: offer.id,
-        name: offer.name,
-        role: offer.role,
-        price: shipPurchasePrice(offer),
-        owned: context.shipOwnership.owns(offer.id),
-        active: ship.id === offer.id,
-        spriteUrl: offer.sprite.assetUrl,
-        lengthMeters: offer.nominalLengthMeters,
-        cargoCapacityTons: offer.cargoCapacityTons,
-        speed: resolveShipGameplayStats(offer).cruiseSpeed,
-        hullMaxHp: resolveShipGameplayStats(offer).hullPoints,
-        shieldMaxHp: Math.round(
-          offer.sprite.hardpoints.shield.maxHp * resolveShipGameplayStats(offer).shieldModifier
-        ),
-        weaponSlots: resolveShipGameplayStats(offer).weaponSlots,
-        crewBerths: resolveShipGameplayStats(offer).crewBerths,
-        maxComponentTier: resolveShipGameplayStats(offer).maxComponentTier,
-      })),
+      ...portHullOffers(ship, context.shipOwnership),
     },
     portOperatingView(ship, runtime, port, context.shipOperations),
     context.charters
@@ -277,7 +257,7 @@ function activateShipAtShipyard(context: ActivePortContext, ship: ShipDefinition
 }
 
 function buyShipAtShipyard(context: ActivePortContext, id: string): void {
-  const next = getPlayerShipDefinition(id);
+  const next = context.shipOwnership.resolve(id) ?? getPlayerShipDefinition(id);
   if (!next || !context.port.shipyard) return;
   if (!context.shipOwnership.owns(id)) {
     const price = context.shipOwnership.purchase(id);
@@ -306,7 +286,12 @@ function createShipyardCallbacks(
   context: ActivePortContext
 ): Pick<
   PortPanelOptions,
-  'onSetComponentSlot' | 'onSellLooseComponent' | 'onBuyShipyardVariant' | 'onBuyShip'
+  | 'onSetComponentSlot'
+  | 'onSellLooseComponent'
+  | 'onBuyShipyardVariant'
+  | 'onBuyShip'
+  | 'onUpgradeShip'
+  | 'onChangeShipDesign'
 > {
   const { log, onRefresh } = context;
   return {
@@ -328,6 +313,26 @@ function createShipyardCallbacks(
       onRefresh();
     },
     onBuyShip: (id) => buyShipAtShipyard(context, id),
+    onUpgradeShip: () => {
+      if (!context.port.shipyard) return;
+      const price = context.shipOwnership.upgrade(context.ship.id);
+      if (price === null) {
+        log.write('WERFT > AUSBAU NICHT MÖGLICH');
+        return;
+      }
+      log.write('WERFT > SCHIFF AUSGEBAUT · -' + price + ' CR');
+      context.onChangeShip(context.shipOwnership.resolve(context.ship.id)!);
+    },
+    onChangeShipDesign: (id) => {
+      if (
+        !context.port.shipyard ||
+        !context.shipOwnership.changeDesign(context.ship.id, id, context.loadouts)
+      ) {
+        log.write('WERFT > DESIGN NICHT KOMPATIBEL · BEWAFFNUNG PRÜFEN');
+        return;
+      }
+      context.onChangeShip(context.shipOwnership.resolve(context.ship.id)!);
+    },
     onBuyShipyardVariant: (type, componentId) => {
       if (!purchaseShipyardComponent(shipyardTransactions(context), type, componentId)) {
         log.write('WERFT > KAUF ABGEBROCHEN · CREDITS, FRACHTRAUM ODER FREIGABE PRÜFEN');

@@ -1,4 +1,11 @@
-import type { ShipDefinition } from '../../core/ship-types';
+import {
+  isShipUpgradeStage,
+  shipUpgradeStage,
+  shipWithUpgradeStage,
+  SHIP_UPGRADE_RULES,
+} from '../../data/ships/ship-upgrade-rules';
+import { validShipSlotChange } from './ship-loadout-service';
+import type { ShipDefinition, ShipUpgradeStage, ShipComponentType } from '../../core/ship-types';
 import type { CrewRosterService } from '../crew/crew-roster-service';
 import { crewCapacity } from '../crew/crew-performance';
 import type { PlayerTradeService } from '../economy/player-trade-service';
@@ -10,10 +17,19 @@ import { resolveShipRuntimeSetup } from './ship-runtime';
 
 export interface ShipOwnershipSnapshot {
   readonly ownedShipIds: readonly string[];
+  readonly upgrades?: Readonly<Record<string, OwnedShipUpgrade>>;
+}
+
+export interface OwnedShipUpgrade {
+  readonly stage: ShipUpgradeStage;
+  readonly designId?: string;
 }
 
 export interface ShipOwnershipService {
   owns(shipId: string): boolean;
+  resolve(shipId: string): ShipDefinition | null;
+  upgrade(shipId: string): number | null;
+  changeDesign(shipId: string, designId: string, loadouts: ShipLoadoutService): boolean;
   purchase(shipId: string): number | null;
   snapshot(): ShipOwnershipSnapshot;
 }
@@ -24,14 +40,70 @@ export function shipPurchasePrice(ship: ShipDefinition): number {
   return Number.isSafeInteger(price) && price > 0 ? price : 0;
 }
 
+export function shipUpgradePrice(ship: ShipDefinition): number | null {
+  const stage = shipUpgradeStage(ship);
+  return stage === 3
+    ? null
+    : shipPurchasePrice(ship) * SHIP_UPGRADE_RULES[stage === 1 ? 2 : 3].cost;
+}
+
+function applyOwnedUpgrade(ship: ShipDefinition, upgrade?: OwnedShipUpgrade): ShipDefinition {
+  if (!upgrade) return ship;
+  const design = upgrade.designId ? getPlayerShipDefinition(upgrade.designId) : null;
+  return {
+    ...shipWithUpgradeStage(ship, upgrade.stage),
+    ...(design && { designId: design.id, sprite: design.sprite }),
+  };
+}
+
+function designFits(ship: ShipDefinition, loadouts: ShipLoadoutService): boolean {
+  return Object.entries(loadouts.preview(ship)).every(([type, ids]) =>
+    ids.every((id, index) => !id || validShipSlotChange(ship, type as ShipComponentType, index, id))
+  );
+}
+
 /** One in-memory authority for purchased hulls. The developer ship switcher is separate. */
 export function createShipOwnershipService(
   starterShipId: string,
   wallet: Pick<PlayerTradeService, 'takeCredits'>,
-  restoredOwnedShipIds?: readonly string[]
+  restoredOwnedShipIds?: readonly string[],
+  restoredUpgrades: Readonly<Record<string, OwnedShipUpgrade>> = {}
 ): ShipOwnershipService {
   const owned = new Set<string>(restoredOwnedShipIds ?? [starterShipId]);
+  const upgrades = new Map(
+    Object.entries(restoredUpgrades).map(([id, upgrade]) => [id, { ...upgrade }])
+  );
+  function resolve(id: string): ShipDefinition | null {
+    const ship = getShipDefinition(id);
+    return ship && owned.has(id) ? applyOwnedUpgrade(ship, upgrades.get(id)) : null;
+  }
   return {
+    resolve,
+    upgrade(shipId) {
+      const ship = resolve(shipId);
+      if (!ship || ship.gameplayOverrides?.maxComponentTier !== undefined) return null;
+      const price = shipUpgradePrice(ship);
+      if (price === null || !wallet.takeCredits(price)) return null;
+      const stage = shipUpgradeStage(ship);
+      upgrades.set(shipId, { ...upgrades.get(shipId), stage: stage === 1 ? 2 : 3 });
+      return price;
+    },
+    changeDesign(shipId, designId, loadouts) {
+      const ship = resolve(shipId);
+      const design = getPlayerShipDefinition(designId);
+      if (
+        !ship ||
+        !design ||
+        ship.role !== design.role ||
+        ship.nominalLengthMeters !== design.nominalLengthMeters
+      )
+        return false;
+      const upgrade = { stage: shipUpgradeStage(ship), designId };
+      const next = applyOwnedUpgrade(getShipDefinition(shipId)!, upgrade);
+      if (!designFits(next, loadouts)) return false;
+      upgrades.set(shipId, upgrade);
+      return true;
+    },
     owns(shipId) {
       return owned.has(shipId);
     },
@@ -44,7 +116,16 @@ export function createShipOwnershipService(
       return price;
     },
     snapshot() {
-      return { ownedShipIds: [...owned].sort() };
+      return {
+        ownedShipIds: [...owned].sort(),
+        ...(upgrades.size
+          ? {
+              upgrades: Object.fromEntries(
+                [...upgrades].map(([id, upgrade]) => [id, { ...upgrade }])
+              ),
+            }
+          : {}),
+      };
     },
   };
 }
@@ -100,5 +181,21 @@ export function stageCareerShipOwnership(
   ) {
     throw new Error('Invalid career owned hulls');
   }
-  return createShipOwnershipService(starterShipId, wallet, [...ids]);
+  const upgrades = checkpoint.upgrades ?? {};
+  for (const [id, upgrade] of Object.entries(upgrades)) {
+    const base = getShipDefinition(id);
+    const design = upgrade?.designId ? getPlayerShipDefinition(upgrade.designId) : null;
+    if (
+      !ids.includes(id) ||
+      !base ||
+      !upgrade ||
+      !isShipUpgradeStage(upgrade.stage) ||
+      (upgrade.designId !== undefined &&
+        (!design ||
+          design.role !== base.role ||
+          design.nominalLengthMeters !== base.nominalLengthMeters))
+    )
+      throw new Error('Invalid owned ship upgrade');
+  }
+  return createShipOwnershipService(starterShipId, wallet, [...ids], upgrades);
 }

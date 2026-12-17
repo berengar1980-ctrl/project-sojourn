@@ -59,13 +59,14 @@ for (let pass = 0; pass < 50; pass += 1) {
 }
 assert.equal(generated.length, 8);
 const mineIds = ['mine-ion-1', 'mine-shaped-charge-1', 'mine-hunter-1'];
-for (const ship of generated) assert.deepEqual(ship.draft.mines, mineIds);
+for (const ship of generated)
+  assert.deepEqual(ship.draft.mines, mineIds.slice(0, ship.draft.upgradeStage ?? 1));
 const { scenarioArrivals } = loadStandaloneTypeScriptModule(
   root,
   'src/ui/start/fleet-scenario-npcs.ts'
 );
 for (const arrival of scenarioArrivals(generated, 'greyrock-belt')) {
-  assert.deepEqual(arrival.npc.installedComponents.mine, mineIds);
+  assert.deepEqual(arrival.npc.installedComponents.mine, mineIds.slice(0, 1));
 }
 assert.equal(generated.filter((ship) => ship.id === 'player').length, 1);
 assert.equal(generated.find((ship) => ship.id === 'npc-2').arrivalSeconds, 5);
@@ -230,7 +231,10 @@ for (const map of ['asteroid_field', 'scrap_field']) {
   });
   const mining = map === 'asteroid_field';
   assert.equal(ctx.state.mode, mining ? 'local-space' : 'salvage-space');
-  assert.deepEqual(ctx.loadouts.get(session.ship).mine, mineIds);
+  assert.deepEqual(
+    ctx.loadouts.get(session.ship).mine,
+    mineIds.slice(0, session.ship.upgradeStage ?? 1)
+  );
   const playerBody = mining
     ? ctx.state.localSpace.getSnapshot().instance.ship
     : ctx.state.salvageScene.body('player');
@@ -257,7 +261,7 @@ for (const map of ['asteroid_field', 'scrap_field']) {
   advance(5);
   assert.equal(ctx.economy.sectorNpcs.npcs.length, 8);
   for (const npc of ctx.economy.sectorNpcs.npcs) {
-    assert.deepEqual(npc.installedComponents.mine, mineIds);
+    assert.deepEqual(npc.installedComponents.mine, mineIds.slice(0, 1));
   }
   const body = (id) =>
     mining

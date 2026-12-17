@@ -13,6 +13,8 @@ const { tryNpcHullUpgrade } = load('src/systems/npcs/npc-upgrade-service.ts');
 const { createEconomyMarketService } = load('src/systems/economy/market-service.ts');
 const { economyResources } = load('src/data/economy/economy-resources.ts');
 const { sectorPorts } = load('src/data/ports/sector-ports.ts');
+const { ensureNpcInstalledComponents } = load('src/systems/npcs/npc-upgrade-service.ts');
+const { resolveShipRuntimeSetup } = load('src/systems/ships/ship-runtime.ts');
 const { getShipDefinition } = load('src/systems/ships/ship-registry.ts');
 
 const ships = createSectorNpcEconomyStates();
@@ -24,15 +26,29 @@ assert(original);
 freighter.successfulRuns = 12;
 freighter.credits = 10000000;
 const startingCredits = freighter.credits;
+const fitted = structuredClone(ensureNpcInstalledComponents(freighter));
+const crew = structuredClone(freighter.npcCrew);
 assert.equal(tryNpcHullUpgrade(freighter), true);
 const upgraded = getShipDefinition(freighter.shipId);
 assert(upgraded);
-assert(upgraded.nominalLengthMeters > original.nominalLengthMeters);
-assert(upgraded.cargoCapacityTons > original.cargoCapacityTons);
+assert.equal(upgraded.nominalLengthMeters, original.nominalLengthMeters);
+assert.equal(upgraded.sprite.assetUrl, original.sprite.assetUrl);
+assert.equal(upgraded.upgradeStage, 2);
+assert.deepEqual(freighter.installedComponents, fitted);
+assert.deepEqual(freighter.npcCrew, crew);
 assert(freighter.credits < startingCredits);
-assert.equal(freighter.cargoCapacity, upgraded.cargoCapacityTons);
+assert.equal(
+  freighter.cargoCapacity,
+  resolveShipRuntimeSetup(upgraded, { installed: fitted }).cargoCapacityTons
+);
 assert.equal(tryNpcHullUpgrade(freighter), false);
 assert.equal(freighter.hullUpgradeCount, 1);
+freighter.successfulRuns = 24;
+freighter.credits = 100000000;
+assert.equal(tryNpcHullUpgrade(freighter), true);
+assert.equal(getShipDefinition(freighter.shipId).upgradeStage, 3);
+assert.deepEqual(freighter.installedComponents, fitted);
+assert.equal(tryNpcHullUpgrade(freighter), false);
 
 const miner = ships.find((npc) => npc.job === 'miner');
 assert(miner);
@@ -71,4 +87,4 @@ assert.equal(population.outstanding, 0);
 assert.equal(pirate.replacementGeneration, 1);
 assert(pirate.hullHp > 0);
 assert.equal(population.fundCredits, fundBeforePirate);
-console.log('PASS funded NPC Mk IV upgrades and delayed civilian and pirate replacement');
+console.log('PASS funded NPC refits and delayed civilian and pirate replacement');

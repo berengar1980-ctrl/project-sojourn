@@ -4,7 +4,7 @@ import type { ShipComponentType } from '../../core/ship-types';
 import type { PortViewModel } from '../../features/port/port-view-model';
 import { PortLocationRenderer } from './port-location-renderer';
 import './port-shipyard.css';
-import { bindShipyardBrowser } from './port-shipyard-browser';
+import { bindShipyardBrowser, bindShipRefitControls } from './port-shipyard-browser';
 import { crewPane, equipmentPane, shipPane, shipyardPane } from './port-secondary-panes';
 import { smugglingPane } from './port-smuggling-pane';
 import type { SmugglingPortView } from './port-smuggling-types';
@@ -44,6 +44,8 @@ interface PortPanelOptions {
   readonly onSellLooseComponent: (uid: string) => void;
   readonly onBuyShipyardVariant: (type: ShipComponentType, componentId: string) => void;
   readonly onBuyShip: (id: string) => void;
+  readonly onUpgradeShip?: () => void;
+  readonly onChangeShipDesign?: (id: string) => void;
   readonly onForgeTransponder?: () => void;
 }
 
@@ -460,6 +462,7 @@ export function createPortPanel(options: PortPanelOptions): PortPanel {
       );
     });
   }
+  bindShipRefitControls(shell, options);
   for (const button of shell.querySelectorAll<HTMLButtonElement>('[data-buy-ship-id]')) {
     button.addEventListener('click', () => options.onBuyShip(button.dataset.buyShipId ?? ''));
   }

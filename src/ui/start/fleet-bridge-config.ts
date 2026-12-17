@@ -1,3 +1,4 @@
+import { isShipUpgradeStage } from '../../data/ships/ship-upgrade-rules';
 import { DUEL_MAPS, type DuelMapKind } from '../../systems/combat/duel-arena-presets';
 import {
   getPlayerShipDefinition,
@@ -58,7 +59,10 @@ function draft(value: unknown): DuelDraft {
   const mounts = shipActiveCombatWeaponMounts(ship);
   const slots = Math.max(0, ...mounts.map((mount) => mount.slotIndex + 1));
   const supplied = identifiers(data.weapons, slots);
+  const upgradeStage = data.upgradeStage ?? 1;
+  if (!isShipUpgradeStage(upgradeStage)) throw new Error('Invalid ship upgrade stage');
   const result: DuelDraft = {
+    upgradeStage,
     shipId,
     crewId: identifier(data.crewId),
     weapons: Array.from({ length: slots }, (_, index) => supplied[index] ?? ''),
