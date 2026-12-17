@@ -135,7 +135,13 @@ function candidateSummary(candidate) {
     combatPower: power?.combat,
     combatSpeed,
     flightBench,
-    weapons: weapons?.map((weapon) => weapon.id),
+    weapons: weapons?.map((weapon) => ({
+      id: weapon.id,
+      nativeDamage: weapon.nativeDamage,
+      rangeMeters: weapon.rangeMeters,
+      effectiveSingleWeaponCycleSeconds: weapon.effectiveSingleWeaponCycleSeconds,
+      arcDegrees: weapon.arcDegrees,
+    })),
     mineCount,
   };
 }
@@ -168,9 +174,19 @@ function prompt(context, memories, candidates, history) {
   ];
 }
 
-async function submit(transport, memory, config, context, key, selection, rationale, signal) {
+async function submit(
+  transport,
+  memory,
+  config,
+  context,
+  key,
+  selection,
+  rationale,
+  signal,
+  planId
+) {
   const plan = {
-    id: randomUUID(),
+    id: planId,
     model: config.model,
     map: context.map.id,
     budget: context.budget,
@@ -192,6 +208,7 @@ async function submit(transport, memory, config, context, key, selection, ration
     signal
   );
   if (
+    applied.status !== 'READY' ||
     applied.planId !== plan.id ||
     applied.cost !== plan.cost ||
     JSON.stringify(applied.fleet) !== JSON.stringify(plan.fleet)
@@ -208,6 +225,29 @@ function createFleetPlanner(
 ) {
   async function run(signal, log = () => {}) {
     await transport.connect(signal);
+    const planId = randomUUID();
+    try {
+      const session = await transport.post(
+        'command',
+        { action: 'begin-ai-planning', planId },
+        signal
+      );
+      if (session.status !== 'PLANNING' || session.planId !== planId)
+        throw new Error('AI planning session was not confirmed');
+      return await planFleet(signal, log, planId);
+    } catch (error) {
+      await transport
+        .post(
+          'command',
+          { action: 'fail-ai-planning', planId, error: error.message },
+          AbortSignal.timeout(12000)
+        )
+        .catch(() => {});
+      throw error;
+    }
+  }
+
+  async function planFleet(signal, log, planId) {
     const context = await transport.post('planning', { action: 'context' }, signal);
     const key = catalogKey(context, await transport.read('catalog', signal));
     const memories = memory.recall(context, key);
@@ -238,7 +278,8 @@ function createFleetPlanner(
           key,
           result.selection,
           decision.rationale,
-          signal
+          signal,
+          planId
         );
       }
       history.push(result);
