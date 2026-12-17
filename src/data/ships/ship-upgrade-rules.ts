@@ -17,8 +17,8 @@ export const COMPONENT_TIER_LABELS = [
 // Provisional values; validate with seeded 2-vs-1 combat and economy simulations.
 export const SHIP_UPGRADE_RULES = {
   1: { maxTier: 3, mineSlots: 1, hull: 1, shield: 1, cargo: 1, fuel: 1, cost: 0 },
-  2: { maxTier: 6, mineSlots: 2, hull: 1.4, shield: 1.25, cargo: 1.5, fuel: 1.3, cost: 4 },
-  3: { maxTier: 9, mineSlots: 3, hull: 1.96, shield: 1.5625, cargo: 2.25, fuel: 1.69, cost: 12 },
+  2: { maxTier: 6, mineSlots: 2, hull: 1.2, shield: 1.2, cargo: 1.5, fuel: 1.3, cost: 4 },
+  3: { maxTier: 9, mineSlots: 3, hull: 1.4, shield: 1.4, cargo: 2.25, fuel: 1.69, cost: 12 },
 } as const;
 
 export function isShipUpgradeStage(value: unknown): value is ShipUpgradeStage {
