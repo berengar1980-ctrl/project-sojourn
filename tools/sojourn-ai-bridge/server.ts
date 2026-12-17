@@ -1,6 +1,7 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
+import { createOllamaProcess, discoverOllama } from './ollama-process';
 
 const PREFIX = '/__sojourn/ai';
 const LEASE_MS = 15_000;
@@ -22,6 +23,8 @@ interface Session {
   accessToken: string;
   heartbeat: number;
   pending?: Pending;
+  integrated: boolean;
+  planner: ReturnType<typeof createOllamaProcess>;
 }
 function token(): string {
   return randomBytes(24).toString('hex');
@@ -107,7 +110,10 @@ function queue(
 export function sojournAiBridgePlugin(): Plugin {
   let session: Session | undefined;
   function retire(): void {
-    if (session) finish(session, 410, { error: 'Bridge disconnected' });
+    if (session) {
+      session.planner.cancel();
+      finish(session, 410, { error: 'Bridge disconnected' });
+    }
     session = undefined;
   }
   async function browserRequest(
@@ -119,15 +125,31 @@ export function sojournAiBridgePlugin(): Plugin {
       respond(response, 403, { error: 'Only the same-origin game tab can manage the bridge' });
       return;
     }
+    if (path === '/ollama-models') {
+      try {
+        respond(response, 200, await discoverOllama(await json(request, MAX_BODY_BYTES)));
+      } catch (error) {
+        respond(response, 400, { error: error instanceof Error ? error.message : String(error) });
+      }
+      return;
+    }
     if (path === '/activate') {
+      const config = await json(request, MAX_BODY_BYTES);
       if (session) {
         respond(response, 409, { error: 'A game tab already owns the bridge' });
         return;
       }
-      session = { browserToken: token(), accessToken: token(), heartbeat: Date.now() };
+      const integrated = object(config) && config.integrated === true;
+      session = {
+        browserToken: token(),
+        accessToken: token(),
+        heartbeat: Date.now(),
+        integrated,
+        planner: createOllamaProcess(),
+      };
       respond(response, 200, {
         browserToken: session.browserToken,
-        accessToken: session.accessToken,
+        accessToken: integrated ? '' : session.accessToken,
       });
       return;
     }
@@ -140,6 +162,8 @@ export function sojournAiBridgePlugin(): Plugin {
     if (path === '/deactivate') {
       retire();
       respond(response, 200, { ok: true });
+    } else if (path.startsWith('/planner-')) {
+      await plannerRequest(path, request, response, current);
     } else if (path === '/poll') {
       const job = current.pending;
       if (job && !job.delivered) {
@@ -161,6 +185,41 @@ export function sojournAiBridgePlugin(): Plugin {
       respond(response, 200, { ok: true });
     } else respond(response, 404, { error: 'Unknown browser route' });
   }
+  async function plannerRequest(
+    path: string,
+    request: IncomingMessage,
+    response: ServerResponse,
+    current: Session
+  ): Promise<void> {
+    if (!current.integrated) {
+      respond(response, 403, { error: 'Use integrated planner activation' });
+      return;
+    }
+    try {
+      if (path === '/planner-start') {
+        const payload = await json(request, MAX_BODY_BYTES);
+        if (session !== current) throw new Error('Bridge disconnected');
+        if (current.planner.status().busy) throw new Error('Planner already running');
+        current.accessToken = token();
+        respond(
+          response,
+          200,
+          current.planner.start(
+            payload,
+            'http://' + request.headers.host + PREFIX,
+            current.accessToken
+          )
+        );
+      } else if (path === '/planner-cancel') {
+        current.accessToken = token();
+        respond(response, 200, current.planner.cancel());
+      } else if (path === '/planner-status') {
+        respond(response, 200, current.planner.status());
+      } else respond(response, 404, { error: 'Unknown planner route' });
+    } catch (error) {
+      respond(response, 400, { error: error instanceof Error ? error.message : String(error) });
+    }
+  }
   async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
     if (!local(request)) {
       respond(response, 403, { error: 'Loopback only' });
@@ -176,7 +235,10 @@ export function sojournAiBridgePlugin(): Plugin {
       });
       return;
     }
-    if (['/activate', '/deactivate', '/poll', '/reply'].includes(path)) {
+    if (
+      ['/activate', '/deactivate', '/poll', '/reply', '/ollama-models'].includes(path) ||
+      path.startsWith('/planner-')
+    ) {
       await browserRequest(path, request, response);
       return;
     }
@@ -185,6 +247,10 @@ export function sojournAiBridgePlugin(): Plugin {
       return;
     }
     const current = session;
+    if (current.integrated && current.planner.status().phase !== 'running') {
+      respond(response, 401, { error: 'Integrated planner is not running' });
+      return;
+    }
     if (request.method === 'GET' && ['/state', '/catalog', '/diagnostics'].includes(path)) {
       queue(current, path.slice(1) as RequestKind, undefined, response);
     } else if (request.method === 'POST' && ['/command', '/planning'].includes(path)) {
@@ -195,6 +261,21 @@ export function sojournAiBridgePlugin(): Plugin {
       const payload = await json(request, MAX_BODY_BYTES);
       if (current !== session) {
         respond(response, 410, { error: 'Bridge disconnected' });
+        return;
+      }
+      if (
+        current.integrated &&
+        (!matches(request, current.accessToken) ||
+          current.planner.status().phase !== 'running' ||
+          (path === '/command' &&
+            (!object(payload) ||
+              !['begin-ai-planning', 'fail-ai-planning', 'submit-ai-fleet'].includes(
+                String(payload.action)
+              ))))
+      ) {
+        respond(response, 403, {
+          error: 'Integrated planner only permits fleet planning commands',
+        });
         return;
       }
       queue(current, path === '/planning' ? 'planning' : 'command', payload, response);
@@ -209,7 +290,14 @@ export function sojournAiBridgePlugin(): Plugin {
           respond(response, 400, { error: 'Invalid bridge request' })
         );
       });
-      server.httpServer?.once('close', retire);
+      const expiry = setInterval(() => {
+        if (session && Date.now() - session.heartbeat > LEASE_MS) retire();
+      }, 5000);
+      expiry.unref();
+      server.httpServer?.once('close', () => {
+        clearInterval(expiry);
+        retire();
+      });
     },
   };
 }

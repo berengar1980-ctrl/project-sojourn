@@ -40,6 +40,14 @@ async function requestJson(fetchImpl, url, init, signal, timeoutMs) {
   return result.json();
 }
 
+async function listLocalModels(ollama, signal, fetchImpl = fetch) {
+  const tags = await requestJson(fetchImpl, localUrl(ollama) + '/api/tags', {}, signal, 10000);
+  if (!Array.isArray(tags.models)) throw new Error('Invalid Ollama model list');
+  return tags.models
+    .filter((entry) => !entry.remote_host && ['qwen3:4b', 'qwen3:8b'].includes(entry.name))
+    .map((entry) => entry.name);
+}
+
 function createAgentTransport({
   ollama,
   bridge,
@@ -61,9 +69,8 @@ function createAgentTransport({
     const health = await requestJson(fetchImpl, bridge + '/health', {}, signal, 10000);
     if (!health.connected || health.protocol !== 1)
       throw new Error('Activate the Sojourn AI Bridge first');
-    const tags = await requestJson(fetchImpl, ollama + '/api/tags', {}, signal, 10000);
-    if (!tags.models?.some((entry) => entry.name === model && !entry.remote_host))
-      throw new Error('Selected local Ollama model is not installed');
+    const models = await listLocalModels(ollama, signal, fetchImpl);
+    if (!models.includes(model)) throw new Error('Selected local Ollama model is not installed');
   }
 
   async function post(path, payload, signal) {
@@ -98,4 +105,4 @@ function createAgentTransport({
   return { connect, read, post, ask };
 }
 
-module.exports = { createAgentTransport, localUrl };
+module.exports = { createAgentTransport, localUrl, listLocalModels };

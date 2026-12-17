@@ -12,6 +12,7 @@ import type { DuelDraft } from './duel-combatant-setup';
 import { createAiBridgeClient, type BridgeRequest } from '../ai-bridge/bridge-client';
 import { aiBridgeCatalog } from '../ai-bridge/catalog';
 import { createFleetAiPlanning, isAiFleetSubmission } from './fleet-ai-planning';
+import { createFleetPlannerPanel } from './fleet-planner-panel';
 import {
   applyFleetWeaponTuning,
   dispatchFleetBridgeCommand,
@@ -56,8 +57,12 @@ function createFleetLobbyShell(onBack: () => void, initialBudget: number) {
   actions.append(experiment);
   const cards = document.createElement('div');
   cards.className = 'harrow-fleet-budget__teams';
-  shell.append(title, options, actions, status, cards);
-  return { shell, mapSelect, budget, start, status, cards, experiment, aiOpponent };
+  const advanced = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'AI Bridge · manuelle Entwicklerwerkzeuge';
+  advanced.append(summary);
+  shell.append(title, options, actions, status, advanced, cards);
+  return { shell, mapSelect, budget, start, status, cards, experiment, aiOpponent, advanced };
 }
 
 function validateFleetLobby(
@@ -111,8 +116,9 @@ function createFleetLobbyHandler(options: {
   applySetup(payload: unknown): void;
   launch(): void;
   getSetup(): unknown;
+  canBegin(): boolean;
 }) {
-  const { ui, planning, battle, validate, applySetup, launch, getSetup } = options;
+  const { ui, planning, battle, validate, applySetup, launch, getSetup, canBegin } = options;
   function handle(job: BridgeRequest): unknown {
     if (job.kind === 'catalog') return aiBridgeCatalog();
     if (job.kind === 'planning') return planning.read(job.payload);
@@ -125,6 +131,7 @@ function createFleetLobbyHandler(options: {
       ) {
         try {
           if (action === 'begin-ai-planning') {
+            if (!canBegin()) throw new Error('Externe KI deaktiviert');
             const state = planning.begin(job.payload);
             ui.aiOpponent.checked = true;
             return state;
@@ -169,6 +176,41 @@ function bindFleetOptions(
   });
 }
 
+function updateAiLobby(
+  ui: ReturnType<typeof createFleetLobbyShell>,
+  planning: ReturnType<typeof createFleetAiPlanning>,
+  panel: ReturnType<typeof createFleetPlannerPanel> | undefined,
+  active: boolean
+) {
+  const state = planning.status();
+  panel?.sync(ui.aiOpponent.checked, active, state.status);
+  if (!ui.aiOpponent.checked) return;
+  ui.start.disabled ||= state.status !== 'READY';
+  ui.status.textContent += ' · KI: ' + state.status + (state.error ? ' – ' + state.error : '');
+}
+
+function applyFleetLobbySetup(
+  payload: unknown,
+  ui: ReturnType<typeof createFleetLobbyShell>,
+  teams: [DuelDraft[], DuelDraft[]],
+  config: { seed: number | null; tuning: readonly WeaponTuning[] },
+  editors: ReturnType<typeof mountTeamEditors>,
+  planning: ReturnType<typeof createFleetAiPlanning>,
+  battle: ReturnType<typeof createFleetBattleController>,
+  validate: () => void
+) {
+  if (battle.active()) throw new Error('Return to lobby before changing configuration');
+  const staged = parseFleetBridgeSetup(payload);
+  planning.clear();
+  teams.forEach((current, index) => current.splice(0, current.length, ...staged.teams[index]!));
+  ui.budget.value = String(staged.budget);
+  ui.mapSelect.value = staged.map;
+  config.seed = staged.seed;
+  config.tuning = staged.weaponTuning;
+  editors.forEach((editor) => editor.render());
+  validate();
+}
+
 export function createBudgetFleetLobby(
   root: HTMLElement,
   onBack: () => void,
@@ -176,27 +218,24 @@ export function createBudgetFleetLobby(
 ): { destroy(): void } {
   const teams: [DuelDraft[], DuelDraft[]] = [[newFleetBudgetDraft()], [newFleetBudgetDraft()]];
   const ui = createFleetLobbyShell(onBack, Math.max(20000000, fleetTeamCost(teams[0])));
-  let tuning: readonly WeaponTuning[] = [];
-  let seed: number | null = null;
+  let plannerPanel: ReturnType<typeof createFleetPlannerPanel> | undefined;
+  const config = { seed: null as number | null, tuning: [] as readonly WeaponTuning[] };
   const getSetup = () => ({
     budget: ui.budget.valueAsNumber,
     map: ui.mapSelect.value,
     teams,
-    seed,
-    weaponTuning: tuning,
+    seed: config.seed,
+    weaponTuning: config.tuning,
   });
   const validate = () => {
-    validateFleetLobby(ui, teams, seed, tuning);
-    if (!ui.aiOpponent.checked) return;
-    const state = planning.status();
-    ui.start.disabled ||= state.status !== 'READY';
-    ui.status.textContent += ' · KI: ' + state.status + (state.error ? ' – ' + state.error : '');
+    validateFleetLobby(ui, teams, config.seed, config.tuning);
+    updateAiLobby(ui, planning, plannerPanel, battle.active());
   };
   const editors = mountTeamEditors(ui, teams, validate);
   bindFleetOptions(ui, editors, validate, () => planning.clear());
   ui.experiment.addEventListener('click', () => {
-    tuning = [];
-    seed = null;
+    config.tuning = [];
+    config.seed = null;
     validate();
   });
   const battle = createFleetBattleController(
@@ -204,24 +243,27 @@ export function createBudgetFleetLobby(
     onBack,
     () => bridge.isEnabled(),
     () => {
-      bridge.mount(root.querySelector<HTMLElement>('.strategic-combat-shell') ?? root, true);
+      const parent = root.querySelector<HTMLElement>('.strategic-combat-shell') ?? root;
+      bridge.mount(parent, true);
+      if (plannerPanel) plannerPanel.mount(parent, true);
       onCombatActiveChange(true);
     },
     restoreLobby
   );
   function restoreLobby(): void {
     root.replaceChildren(ui.shell);
-    bridge.mount(ui.shell);
-    ui.cards.before(bridge.element);
+    bridge.mount(ui.advanced);
+    plannerPanel?.mount(ui.shell);
+    if (plannerPanel) ui.cards.before(plannerPanel.element);
     onCombatActiveChange(false);
     validate();
   }
   const planning = createFleetAiPlanning({
     context: () => ({ budget: ui.budget.valueAsNumber, map: ui.mapSelect.value }),
     active: battle.active,
-    experimental: () => tuning.length > 0,
+    experimental: () => config.tuning.length > 0,
     drafts: () => teams[1],
-    configuration: () => ({ teamA: teams[0], seed }),
+    configuration: () => ({ seed: config.seed }),
     replace(drafts) {
       teams[1].splice(0, teams[1].length, ...drafts);
       editors[1]!.render();
@@ -233,31 +275,36 @@ export function createBudgetFleetLobby(
     if (ui.aiOpponent.checked && !tag) throw new Error('Die externe KI ist noch nicht READY.');
     const roster = applyFleetWeaponTuning(
       prepareBudgetFleet(teams, ui.budget.valueAsNumber),
-      tuning
+      config.tuning
     );
-    battle.launch(roster, ui.mapSelect.value as DuelMapKind, seed, tag);
+    battle.launch(roster, ui.mapSelect.value as DuelMapKind, config.seed, tag);
     planning.clear();
+    plannerPanel?.sync(ui.aiOpponent.checked, true, 'WAITING');
   }
-  function applySetup(payload: unknown): void {
-    if (battle.active()) throw new Error('Return to lobby before changing configuration');
-    const staged = parseFleetBridgeSetup(payload);
-    planning.clear();
-    teams.forEach((current, index) => current.splice(0, current.length, ...staged.teams[index]!));
-    ui.budget.value = String(staged.budget);
-    ui.mapSelect.value = staged.map;
-    seed = staged.seed;
-    tuning = staged.weaponTuning;
-    editors.forEach((editor) => editor.render());
-    validate();
-  }
-  const bridge = createAiBridgeClient(
-    createFleetLobbyHandler({ ui, planning, battle, validate, applySetup, launch, getSetup })
+  const applySetup = (payload: unknown) =>
+    applyFleetLobbySetup(payload, ui, teams, config, editors, planning, battle, validate);
+  const bridge: ReturnType<typeof createAiBridgeClient> = createAiBridgeClient(
+    createFleetLobbyHandler({
+      ui,
+      planning,
+      battle,
+      validate,
+      applySetup,
+      launch,
+      getSetup,
+      canBegin: () => !bridge.isIntegrated() || ui.aiOpponent.checked,
+    })
   );
+  plannerPanel = createFleetPlannerPanel(bridge, () => {
+    planning.clear();
+    validate();
+  });
   restoreLobby();
   editors.forEach((editor) => editor.render());
   bindFleetLaunch(ui, launch, restoreLobby);
   return {
     destroy() {
+      plannerPanel?.destroy();
       bridge.destroy();
       battle.destroy();
       ui.shell.remove();

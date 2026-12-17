@@ -1,3 +1,4 @@
+import { bindSettingsTabs, createOllamaSettings } from './ollama-settings';
 import { bindDetailLightingSettings, detailLightingSection } from './detail-lighting-settings';
 import type { GameAudioService } from '../../systems/audio/game-audio-service';
 import { playerPortraitUrl, type PlayerProfile } from '../../core/player-profile';
@@ -76,6 +77,7 @@ function createSettingsShell(): HTMLDivElement {
       <nav class="settings-menu__tabs" aria-label="Einstellungsbereiche">
         <button class="is-active" type="button" data-settings-tab="audio">AUDIO</button>
         <button type="button" data-settings-tab="game" disabled>SPIEL</button>
+        <button type="button" data-settings-tab="ai">KI</button>
       </nav>
 
       <div class="settings-menu__confirm" role="alertdialog" aria-modal="true" aria-labelledby="settings-confirm-title" aria-describedby="settings-confirm-message" hidden>
@@ -132,6 +134,12 @@ function createSettingsShell(): HTMLDivElement {
     </section>
   `;
 
+  const lighting = shell
+    .querySelector('[data-detail-light-enabled]')
+    ?.closest<HTMLElement>('section');
+  if (lighting) lighting.dataset.settingsView = 'audio';
+  shell.querySelector('.settings-menu__future')?.before(createOllamaSettings());
+  bindSettingsTabs(shell);
   appendConfirmationStyles(shell);
   document.body.append(shell);
   document.body.classList.add('app-has-system-bar');
@@ -162,9 +170,9 @@ function createSettingsKeyHandler(
     if (event.key !== 'Tab' || panel.hidden) return;
     const focusable = [
       ...panel.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])'
+        'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])'
       ),
-    ];
+    ].filter((element) => !element.closest('[hidden]'));
     if (focusable.length === 0) return;
     const first = focusable[0]!;
     const last = focusable[focusable.length - 1]!;

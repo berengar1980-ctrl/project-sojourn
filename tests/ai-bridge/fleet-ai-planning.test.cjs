@@ -97,6 +97,9 @@ function stagedSubmission() {
   assert.deepEqual(teamB, originalB);
   budget = context.budget;
   planning.begin(request);
+  teamA.push(structuredClone(draft));
+  assert.equal(planning.status().status, 'PLANNING', 'Team A can be edited during planning');
+  teamA.pop();
   const applied = planning.submit(request);
   assert.equal(applied.status, 'READY');
   assert.equal(planning.status().status, 'READY');
