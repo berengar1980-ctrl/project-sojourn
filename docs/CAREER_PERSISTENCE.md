@@ -3258,3 +3258,14 @@ automatisch in kaufbare Spieler-Ausbaustufen konvertiert.
 Die zusätzliche Regelmatrix und der erweiterte Modulkatalog fließen in den
 Ollama-Katalog-Hash ein. Alte Lerndaten bleiben gespeichert, werden aber für
 den neuen Katalog nicht als aktuelle Kampferfahrung verwendet.
+
+## Integrierter Ollama-Planer (Fleet PvP)
+
+Die Verbindungspräferenzen (lokale Adresse, Port und Modell) sind reine
+Anwendungseinstellungen im Browser, getrennt vom versionierten Career Save.
+Die Bridge-Sitzung, Prozess-ID, Zugriffstoken, Planungsphase, Zeitmessung und
+Konsolenausgabe sind flüchtig und werden beim Verlassen der Sitzung verworfen.
+Der Planer verwendet die bestehende PvP-Budgetvalidierung und die bestehende
+externe SQLite-Erfahrungsdatenbank; keine zweite Gameplay-Autorität.
+Die Ausrüstung von Team A bleibt unabhängig vom noch nicht gestarteten
+KI-Entwurf editierbar. Kein Career-Checkpoint und keine Save-Migration.
