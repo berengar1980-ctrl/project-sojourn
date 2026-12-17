@@ -35,7 +35,11 @@ function createFleetLobbyShell(onBack: () => void, initialBudget: number) {
   budgetLabel.append(budget);
   const options = document.createElement('div');
   options.className = 'harrow-fleet__options';
-  options.append(budgetLabel, mapLabel);
+  const aiLabel = document.createElement('label');
+  const aiOpponent = document.createElement('input');
+  aiOpponent.type = 'checkbox';
+  aiLabel.append(aiOpponent, ' Externe KI als Gegner (Team B)');
+  options.append(budgetLabel, mapLabel, aiLabel);
   const actions = document.createElement('div');
   actions.className = 'harrow-duel__actions';
   const back = document.createElement('button');
@@ -53,7 +57,7 @@ function createFleetLobbyShell(onBack: () => void, initialBudget: number) {
   const cards = document.createElement('div');
   cards.className = 'harrow-fleet-budget__teams';
   shell.append(title, options, actions, status, cards);
-  return { shell, mapSelect, budget, start, status, cards, experiment };
+  return { shell, mapSelect, budget, start, status, cards, experiment, aiOpponent };
 }
 
 function validateFleetLobby(
@@ -115,10 +119,21 @@ export function createBudgetFleetLobby(
     seed,
     weaponTuning: tuning,
   });
-  const validate = () => validateFleetLobby(ui, teams, seed, tuning);
+  const validate = () => {
+    validateFleetLobby(ui, teams, seed, tuning);
+    if (!ui.aiOpponent.checked) return;
+    const state = planning.status();
+    ui.start.disabled ||= state.status !== 'READY';
+    ui.status.textContent += ' · KI: ' + state.status + (state.error ? ' – ' + state.error : '');
+  };
   const editors = mountTeamEditors(ui, teams, validate);
   ui.budget.addEventListener('input', () => {
     editors.forEach((editor) => editor.updateBudget());
+    validate();
+  });
+  ui.mapSelect.addEventListener('change', validate);
+  ui.aiOpponent.addEventListener('change', () => {
+    planning.clear();
     validate();
   });
   ui.experiment.addEventListener('click', () => {
@@ -141,12 +156,14 @@ export function createBudgetFleetLobby(
     bridge.mount(ui.shell);
     ui.cards.before(bridge.element);
     onCombatActiveChange(false);
+    validate();
   }
   const planning = createFleetAiPlanning({
     context: () => ({ budget: ui.budget.valueAsNumber, map: ui.mapSelect.value }),
     active: battle.active,
     experimental: () => tuning.length > 0,
     drafts: () => teams[1],
+    configuration: () => ({ teamA: teams[0], seed }),
     replace(drafts) {
       teams[1].splice(0, teams[1].length, ...drafts);
       editors[1]!.render();
@@ -154,11 +171,14 @@ export function createBudgetFleetLobby(
     },
   });
   function launch(): void {
+    const tag = planning.tagForLaunch();
+    if (ui.aiOpponent.checked && !tag) throw new Error('Die externe KI ist noch nicht READY.');
     const roster = applyFleetWeaponTuning(
       prepareBudgetFleet(teams, ui.budget.valueAsNumber),
       tuning
     );
-    battle.launch(roster, ui.mapSelect.value as DuelMapKind, seed, planning.tagForLaunch());
+    battle.launch(roster, ui.mapSelect.value as DuelMapKind, seed, tag);
+    planning.clear();
   }
   function applySetup(payload: unknown): void {
     if (battle.active()) throw new Error('Return to lobby before changing configuration');
@@ -176,7 +196,24 @@ export function createBudgetFleetLobby(
     if (job.kind === 'catalog') return aiBridgeCatalog();
     if (job.kind === 'planning') return planning.read(job.payload);
     if (job.kind === 'command') {
-      if (isAiFleetSubmission(job.payload)) return planning.submit(job.payload);
+      const action = (job.payload as { action?: unknown } | null)?.action;
+      if (
+        action === 'begin-ai-planning' ||
+        action === 'fail-ai-planning' ||
+        isAiFleetSubmission(job.payload)
+      ) {
+        try {
+          if (action === 'begin-ai-planning') {
+            const state = planning.begin(job.payload);
+            ui.aiOpponent.checked = true;
+            return state;
+          }
+          if (action === 'fail-ai-planning') return planning.fail(job.payload);
+          return planning.submit(job.payload);
+        } finally {
+          validate();
+        }
+      }
       dispatchFleetBridgeCommand(job.payload, {
         configure: applySetup,
         start: launch,
@@ -185,7 +222,11 @@ export function createBudgetFleetLobby(
         returnToLobby: battle.returnToLobby,
       });
     }
-    return { ...battle.read(job.kind === 'diagnostics'), setup: getSetup() };
+    return {
+      ...battle.read(job.kind === 'diagnostics'),
+      setup: getSetup(),
+      aiPlanning: planning.status(),
+    };
   }
   const bridge = createAiBridgeClient(handle);
   restoreLobby();
