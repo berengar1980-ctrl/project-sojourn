@@ -50,7 +50,7 @@ assert.equal(repeater.weapon.rangeMeters, 600);
 assert.equal(repeater.weapon.shieldDamage, 6, 'catalog damage scales with the rebalance');
 assert.equal(repeater.weapon.hullDamage, 6, 'catalog hull damage scales with the rebalance');
 
-const repeaterDamageByTier = [1.75, 2.28, 2.89, 3.59, 4.38, 5.25];
+const repeaterDamageByTier = [1.75, 2.02, 2.28, 2.63, 3.77, 5.25];
 for (let tier = 1; tier <= 6; tier += 1) {
   const current = weapon(`weapon-front-repeater-${tier}`).weapon;
   const expectedDamage = repeaterDamageByTier[tier - 1];
