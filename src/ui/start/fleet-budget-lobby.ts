@@ -152,6 +152,23 @@ function createFleetLobbyHandler(options: {
   return handle;
 }
 
+function bindFleetOptions(
+  ui: ReturnType<typeof createFleetLobbyShell>,
+  editors: ReturnType<typeof mountTeamEditors>,
+  validate: () => void,
+  clearPlanning: () => void
+): void {
+  ui.budget.addEventListener('input', () => {
+    editors.forEach((editor) => editor.updateBudget());
+    validate();
+  });
+  ui.mapSelect.addEventListener('change', validate);
+  ui.aiOpponent.addEventListener('change', () => {
+    clearPlanning();
+    validate();
+  });
+}
+
 export function createBudgetFleetLobby(
   root: HTMLElement,
   onBack: () => void,
@@ -176,15 +193,7 @@ export function createBudgetFleetLobby(
     ui.status.textContent += ' · KI: ' + state.status + (state.error ? ' – ' + state.error : '');
   };
   const editors = mountTeamEditors(ui, teams, validate);
-  ui.budget.addEventListener('input', () => {
-    editors.forEach((editor) => editor.updateBudget());
-    validate();
-  });
-  ui.mapSelect.addEventListener('change', validate);
-  ui.aiOpponent.addEventListener('change', () => {
-    planning.clear();
-    validate();
-  });
+  bindFleetOptions(ui, editors, validate, () => planning.clear());
   ui.experiment.addEventListener('click', () => {
     tuning = [];
     seed = null;
