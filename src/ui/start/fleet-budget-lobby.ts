@@ -103,6 +103,55 @@ function mountTeamEditors(
   return editors;
 }
 
+function createFleetLobbyHandler(options: {
+  ui: ReturnType<typeof createFleetLobbyShell>;
+  planning: ReturnType<typeof createFleetAiPlanning>;
+  battle: ReturnType<typeof createFleetBattleController>;
+  validate(): void;
+  applySetup(payload: unknown): void;
+  launch(): void;
+  getSetup(): unknown;
+}) {
+  const { ui, planning, battle, validate, applySetup, launch, getSetup } = options;
+  function handle(job: BridgeRequest): unknown {
+    if (job.kind === 'catalog') return aiBridgeCatalog();
+    if (job.kind === 'planning') return planning.read(job.payload);
+    if (job.kind === 'command') {
+      const action = (job.payload as { action?: unknown } | null)?.action;
+      if (
+        action === 'begin-ai-planning' ||
+        action === 'fail-ai-planning' ||
+        isAiFleetSubmission(job.payload)
+      ) {
+        try {
+          if (action === 'begin-ai-planning') {
+            const state = planning.begin(job.payload);
+            ui.aiOpponent.checked = true;
+            return state;
+          }
+          if (action === 'fail-ai-planning') return planning.fail(job.payload);
+          return planning.submit(job.payload);
+        } finally {
+          validate();
+        }
+      }
+      dispatchFleetBridgeCommand(job.payload, {
+        configure: applySetup,
+        start: launch,
+        pause: battle.pause,
+        resume: battle.resume,
+        returnToLobby: battle.returnToLobby,
+      });
+    }
+    return {
+      ...battle.read(job.kind === 'diagnostics'),
+      setup: getSetup(),
+      aiPlanning: planning.status(),
+    };
+  }
+  return handle;
+}
+
 export function createBudgetFleetLobby(
   root: HTMLElement,
   onBack: () => void,
@@ -192,43 +241,9 @@ export function createBudgetFleetLobby(
     editors.forEach((editor) => editor.render());
     validate();
   }
-  function handle(job: BridgeRequest): unknown {
-    if (job.kind === 'catalog') return aiBridgeCatalog();
-    if (job.kind === 'planning') return planning.read(job.payload);
-    if (job.kind === 'command') {
-      const action = (job.payload as { action?: unknown } | null)?.action;
-      if (
-        action === 'begin-ai-planning' ||
-        action === 'fail-ai-planning' ||
-        isAiFleetSubmission(job.payload)
-      ) {
-        try {
-          if (action === 'begin-ai-planning') {
-            const state = planning.begin(job.payload);
-            ui.aiOpponent.checked = true;
-            return state;
-          }
-          if (action === 'fail-ai-planning') return planning.fail(job.payload);
-          return planning.submit(job.payload);
-        } finally {
-          validate();
-        }
-      }
-      dispatchFleetBridgeCommand(job.payload, {
-        configure: applySetup,
-        start: launch,
-        pause: battle.pause,
-        resume: battle.resume,
-        returnToLobby: battle.returnToLobby,
-      });
-    }
-    return {
-      ...battle.read(job.kind === 'diagnostics'),
-      setup: getSetup(),
-      aiPlanning: planning.status(),
-    };
-  }
-  const bridge = createAiBridgeClient(handle);
+  const bridge = createAiBridgeClient(
+    createFleetLobbyHandler({ ui, planning, battle, validate, applySetup, launch, getSetup })
+  );
   restoreLobby();
   editors.forEach((editor) => editor.render());
   bindFleetLaunch(ui, launch, restoreLobby);
