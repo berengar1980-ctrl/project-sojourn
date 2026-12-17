@@ -288,6 +288,24 @@ export function fleetPlanFingerprint(drafts: readonly DuelDraft[], context: Flee
   return JSON.stringify({ drafts, budget: context.budget, map: context.map });
 }
 
+function validatePlanningContext(options: {
+  context(): FleetPlanContext;
+  active(): boolean;
+  experimental(): boolean;
+}) {
+  if (options.active()) throw new Error('Return to the lobby before planning');
+  if (options.experimental())
+    throw new Error('Reset weapon balance experiments before AI planning');
+  const context = options.context();
+  if (
+    !Number.isSafeInteger(context.budget) ||
+    context.budget <= 0 ||
+    !DUEL_MAPS.some((map) => map.id === context.map)
+  )
+    throw new Error('Invalid match budget or map');
+  return context;
+}
+
 export type FleetAiStatus = 'WAITING' | 'PLANNING' | 'VALIDATING' | 'READY' | 'ERROR';
 
 /** A transient planning session bound to the exact lobby configuration. */
@@ -323,19 +341,6 @@ export function createFleetAiPlanning(options: {
       clear();
     return { status: phase, planId, error };
   }
-  function contextForPlanning() {
-    if (options.active()) throw new Error('Return to the lobby before planning');
-    if (options.experimental())
-      throw new Error('Reset weapon balance experiments before AI planning');
-    const context = options.context();
-    if (
-      !Number.isSafeInteger(context.budget) ||
-      context.budget <= 0 ||
-      !DUEL_MAPS.some((map) => map.id === context.map)
-    )
-      throw new Error('Invalid match budget or map');
-    return context;
-  }
   function fail(message: string) {
     phase = 'ERROR';
     error = message;
@@ -344,7 +349,7 @@ export function createFleetAiPlanning(options: {
     status,
     begin(payload: unknown) {
       const data = record(payload);
-      contextForPlanning();
+      validatePlanningContext(options);
       if (typeof data.planId !== 'string' || !/^[a-f0-9-]{36}$/i.test(data.planId))
         throw new Error('Invalid plan ID');
       if (status().status === 'PLANNING') throw new Error('AI planning already in progress');
@@ -363,7 +368,7 @@ export function createFleetAiPlanning(options: {
       return status();
     },
     read(payload: unknown) {
-      return readFleetPlanning(payload, contextForPlanning());
+      return readFleetPlanning(payload, validatePlanningContext(options));
     },
     submit(payload: unknown) {
       const data = record(payload);
@@ -372,7 +377,7 @@ export function createFleetAiPlanning(options: {
         throw new Error('No matching AI planning session; plan again');
       phase = 'VALIDATING';
       try {
-        const context = contextForPlanning();
+        const context = validatePlanningContext(options);
         const staged = stageAiFleet(payload, context);
         options.replace(staged.drafts);
         fingerprint = currentFingerprint();
