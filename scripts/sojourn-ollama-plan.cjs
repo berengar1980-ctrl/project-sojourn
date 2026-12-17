@@ -50,6 +50,27 @@ function logPlanning(event) {
         event.promptCharacters +
         ' Zeichen Flottendaten'
     );
+  else if (event.fleetProgress)
+    console.log(
+      'Flotte:',
+      event.ships,
+      'Schiffe ·',
+      event.cost,
+      'CR · Restbudget',
+      event.remaining,
+      'CR'
+    );
+  else if (event.refit)
+    console.log(
+      'Umbau Schiff',
+      event.refit.shipIndex + 1,
+      event.refit.type,
+      'Slot',
+      event.refit.slot + 1,
+      '·',
+      event.alternatives,
+      'zulässige Alternativen'
+    );
   else if (event.preparedCandidates) {
     console.log(
       'Sojourn: ' + event.preparedCandidates.length + ' geprüfte Schiffsentwürfe zur Auswahl.'

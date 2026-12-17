@@ -9,8 +9,12 @@ import { nativeWeaponDamage } from '../../systems/combat/combat-native-damage';
 import { effectiveWeaponCycleSeconds } from '../../systems/combat/combat-weapon-fire-control';
 import { calculateShipModeEnergy } from '../../systems/ships/ship-component-service';
 import { validShipSlotChange } from '../../systems/ships/ship-loadout-service';
-import { getPlayerShipDefinitions, shipActiveCombatWeaponMounts } from '../../systems/ships';
-import { duelInstalledComponents, type DuelDraft } from './duel-combatant-setup';
+import {
+  getPlayerShipDefinition,
+  getPlayerShipDefinitions,
+  shipActiveCombatWeaponMounts,
+} from '../../systems/ships';
+import { duelInstalledComponents, duelShip, type DuelDraft } from './duel-combatant-setup';
 import { fleetDraftCost, fleetTeamError } from './fleet-budget-roster';
 
 const PROFILES = ['balanced', 'shield', 'hull', 'range', 'defense'] as const;
@@ -173,4 +177,74 @@ export function fleetAiCandidateDrafts(budget: number) {
     }
   }
   return result;
+}
+
+const REFIT_SYSTEMS = [
+  ['reactor', 'reactorId'],
+  ['engine', 'engineId'],
+  ['shield', 'shieldId'],
+  ['sensor', 'sensorId'],
+  ['hull', 'hullId'],
+  ['armor', 'armorId'],
+  ['tractor', 'tractorId'],
+  ['mining', 'miningId'],
+  ['salvage', 'salvageId'],
+  ['cargo', 'cargoId'],
+] as const;
+
+export function fleetAiRefitTargets(draft: DuelDraft) {
+  const ship = duelShip(draft, getPlayerShipDefinition(draft.shipId)!);
+  const installed = duelInstalledComponents(draft);
+  const targets = [
+    ...shipActiveCombatWeaponMounts(ship).map(({ slotIndex }) => ({
+      type: 'weapon' as const,
+      slot: slotIndex,
+    })),
+    ...Array.from({ length: draft.upgradeStage ?? 1 }, (_, slot) => ({
+      type: 'mine' as const,
+      slot,
+    })),
+    ...REFIT_SYSTEMS.map(([type]) => ({ type, slot: 0 })),
+  ];
+  return targets
+    .filter(({ type, slot }) => allowed(ship, type, slot).length > 0)
+    .map(({ type, slot }) => ({ type, slot, current: installed[type][slot] ?? '' }));
+}
+
+function replaceComponent(draft: DuelDraft, type: ShipComponentType, slot: number, id: string) {
+  if (type === 'weapon' || type === 'mine') {
+    const key = type === 'weapon' ? 'weapons' : 'mines';
+    const ids = [...draft[key]];
+    while (ids.length <= slot) ids.push('');
+    ids[slot] = id;
+    return { ...draft, [key]: ids };
+  }
+  const system = REFIT_SYSTEMS.find(([category]) => category === type);
+  if (!system) throw new Error('Unknown refit category');
+  return { ...draft, [system[1]]: id };
+}
+
+/** Detached alternatives for a single slot; no catalog or lobby changes. */
+export function fleetAiRefitDrafts(
+  draft: DuelDraft,
+  type: unknown,
+  slot: unknown,
+  budget: number
+) {
+  const target = fleetAiRefitTargets(draft).find(
+    (entry) => entry.type === type && entry.slot === slot
+  );
+  if (!target) throw new Error('Unknown refit target');
+  const ship = duelShip(draft, getPlayerShipDefinition(draft.shipId)!);
+  const parts = allowed(ship, target.type, target.slot);
+  const ids = parts.map((part) => part.id);
+  if (target.type !== 'reactor' && target.type !== 'engine') ids.push('');
+  return ids
+    .filter((id) => id !== target.current)
+    .map((id) => ({
+      id,
+      name: parts.find((part) => part.id === id)?.name ?? 'Empty slot',
+      draft: replaceComponent(draft, target.type, target.slot, id),
+    }))
+    .filter(({ draft: next }) => next.weapons.some(Boolean) && !fleetTeamError([next], budget));
 }

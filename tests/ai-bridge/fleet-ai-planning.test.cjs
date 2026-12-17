@@ -69,6 +69,40 @@ function candidateShortlist() {
   assert.equal(readFleetPlanning({ action: 'candidates' }, { ...context, budget: 1 }).length, 0);
 }
 
+function refitOptions() {
+  const candidates = readFleetPlanning({ action: 'candidates' }, context);
+  const base = candidates.find((candidate) => candidate.draft.upgradeStage === 1);
+  assert(base);
+  assert(!base.refitTargets.some((target) => target.type === 'armor'));
+  assert.equal(base.refitTargets.filter((target) => target.type === 'mine').length, 1);
+  const target = base.refitTargets.find((entry) => entry.type === 'weapon');
+  const fleet = [base.draft];
+  const original = structuredClone(fleet);
+  const query = {
+    action: 'refit-options',
+    fleet,
+    shipIndex: 0,
+    category: 'weapon',
+    slot: target.slot,
+  };
+  const options = readFleetPlanning(query, context);
+  assert(options.length > 0);
+  for (const option of options) {
+    assert.notEqual(option.draft.weapons[target.slot], base.draft.weapons[target.slot]);
+    assert(option.power.combat <= option.power.output);
+    assert.deepEqual(parseFleetBridgeTeam([option.draft], context.budget), [option.draft]);
+    assert.equal(fleetTeamCost([option.draft]), option.cost);
+    assert.deepEqual(
+      option.draft.weapons.filter((_id, index) => index !== target.slot),
+      base.draft.weapons.filter((_id, index) => index !== target.slot)
+    );
+  }
+  assert.deepEqual(fleet, original);
+  assert.throws(() => readFleetPlanning({ ...query, category: 'armor', slot: 0 }, context));
+  const exact = { ...context, budget: base.cost };
+  for (const option of readFleetPlanning(query, exact)) assert(option.cost <= exact.budget);
+}
+
 function stagedSubmission() {
   const teamA = [structuredClone(draft)];
   let teamB = [structuredClone(draft)];
@@ -152,6 +186,7 @@ function flightPreview() {
 
 catalogAndPreview();
 candidateShortlist();
+refitOptions();
 stagedSubmission();
 flightPreview();
 console.log(

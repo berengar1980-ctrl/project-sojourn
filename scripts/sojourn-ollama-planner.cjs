@@ -8,65 +8,61 @@ const MODEL_TIMEOUT_MS = 360000;
 
 const SYSTEM = [
   'You command Team B in Project Sojourn. The current opponent is hidden. Select a fleet to win.',
-  'Choose only the supplied numbered ship designs; Sojourn already validated their equipment and power.',
-  'Return JSON with action SUBMIT, selections [{previewId,count}], and a short German rationale.',
-  'Combine up to six ships. Total cost must not exceed the budget; maxCopies is an individual limit, not a combined limit.',
+  'Choose exactly one supplied choice ID per response. Sojourn computes legal additions and slot refits, including the remaining fleet budget.',
+  'Return JSON with choice and a short German rationale. Add ship groups, optionally refit individual slots, and choose READY when satisfied. Do not waste steps on marginal changes.',
+  'All listed additions are affordable. You may stop with unspent credits. A refit changes exactly one slot on one ship; compare the options with the current ship.',
   'Compare shield and hull damage, range, fire arcs, speed, durability, crew and map. Specialization is allowed; do not blindly maximize one stat or spend all money.',
   'Read candidate and weapon rows using their column headers. Each candidate lists [weaponRef, count] pairs; weaponRef identifies a row in weaponRows. Damage is per weapon cycle, not guaranteed combat DPS. Real combat depends on shared fire control, arcs, aiming and obstacles.',
   'Historical battles are evidence, not the current opponent or proof of optimality.',
 ].join('\n');
 
-function selectionFormat(candidates) {
+function selectionFormat(choices) {
   return {
     type: 'object',
     properties: {
-      action: { type: 'string', enum: ['SUBMIT'] },
-      selections: {
-        type: 'array',
-        minItems: 1,
-        maxItems: 6,
-        items: {
-          type: 'object',
-          properties: {
-            previewId: { type: 'integer', enum: [...candidates.keys()] },
-            count: { type: 'integer', minimum: 1, maximum: 6 },
-          },
-          required: ['previewId', 'count'],
-          additionalProperties: false,
-        },
-      },
+      choice: { type: 'string', enum: [...choices.keys()] },
       rationale: { type: 'string', maxLength: 400 },
     },
-    required: ['action', 'selections', 'rationale'],
+    required: ['choice', 'rationale'],
     additionalProperties: false,
   };
 }
 
-function decodePlanAction(content) {
+function decodeChoice(content, choices) {
   const decision = JSON.parse(content);
-  if (decision?.action !== 'SUBMIT' || !Array.isArray(decision.selections))
-    throw new Error('Return SUBMIT with selections of the supplied preview IDs and counts');
+  if (!choices.has(decision?.choice)) throw new Error('Choose a listed option ID');
   return {
-    action: 'SUBMIT',
-    selections: decision.selections,
+    choice: decision.choice,
     rationale: typeof decision.rationale === 'string' ? decision.rationale.slice(0, 400) : '',
   };
 }
 
-function combineSelection(selections, candidates, budget) {
-  if (!selections.length || selections.length > 6) throw new Error('Select one to six ships');
-  const fleet = [];
-  let cost = 0;
-  for (const { previewId, count } of selections) {
-    const candidate = candidates.get(previewId);
-    if (!candidate || !Number.isInteger(count) || count < 1 || count > 6)
-      throw new Error('Select an existing preview ID and a count of 1–6');
-    if (fleet.length + count > 6) throw new Error('Maximum six ships');
-    cost += candidate.cost * count;
-    if (cost > budget) throw new Error('Fleet costs ' + cost + ' CR, exceeding budget ' + budget);
-    for (let i = 0; i < count; i++) fleet.push(structuredClone(candidate.draft));
+function fleetCost(fleet) {
+  return fleet.reduce((sum, ship) => sum + ship.cost, 0);
+}
+
+function fleetMenu(candidates, fleet, budget, refits, attempted) {
+  const choices = new Map();
+  const remaining = budget - fleetCost(fleet);
+  for (const [id, candidate] of candidates) {
+    for (let count = 1; count <= 6 - fleet.length && candidate.cost * count <= remaining; count++) {
+      choices.set('A' + id + 'x' + count, { add: id, count });
+    }
   }
-  return { fleet, cost };
+  if (fleet.length) choices.set('READY', { ready: true });
+  if (refits < 3) {
+    fleet.forEach((ship, shipIndex) => {
+      for (const target of ship.refitTargets ?? []) {
+        const id = 'R' + (shipIndex + 1) + ':' + target.type + ':' + target.slot;
+        if (!attempted.has(id)) choices.set(id, { shipIndex, ...target });
+      }
+    });
+  }
+  return choices;
+}
+
+function applyAddition(fleet, candidate, count) {
+  for (let i = 0; i < count; i++) fleet.push(structuredClone(candidate));
 }
 
 function rounded(value) {
@@ -97,6 +93,9 @@ function candidateSummary(candidate, budget) {
       weapon.arcDegrees,
     ]),
     mines: candidate.mineCount,
+    mineDamage: candidate.mineDamage,
+    sensorRange: rounded(candidate.sensorRangeMeters),
+    tractorRange: rounded(candidate.tractorRangeMeters),
     armor: candidate.armor,
     hitChance: rounded(candidate.hitChance),
     dodge: rounded(candidate.dodgeChance),
@@ -137,6 +136,9 @@ function compactCandidates(candidates, budget) {
       d.speed,
       d.stoppingDistance,
       d.mines,
+      d.mineDamage,
+      d.sensorRange,
+      d.tractorRange,
       d.armor,
       d.hitChance,
       d.dodge,
@@ -160,6 +162,9 @@ function compactCandidates(candidates, budget) {
       'speed',
       'stoppingDistanceMeters',
       'mines',
+      'mineDamage',
+      'sensorRangeMeters',
+      'tractorRangeMeters',
       'armor',
       'hitChance',
       'dodge',
@@ -210,17 +215,31 @@ function compactExperience(memories) {
   return result;
 }
 
-function prompt(context, memories, candidates, feedback, lessons) {
+function indexedFleet(fleet) {
+  return new Map(fleet.map((ship, index) => [index + 1, { ...ship, previewId: index + 1 }]));
+}
+
+function prompt(context, memories, candidates, fleet, choices, lessons, correction, extra) {
   return [
     { role: 'system', content: SYSTEM },
     {
       role: 'user',
       content: JSON.stringify({
-        match: { budget: context.budget, map: context.map, maximumShips: 6, opponent: 'hidden' },
+        match: {
+          budget: context.budget,
+          map: context.map,
+          mapSizeMeters: context.mapSizeMeters,
+          maximumShips: 6,
+          opponent: 'hidden',
+        },
+        remainingBudget: context.budget - fleetCost(fleet),
+        currentFleet: compactCandidates(indexedFleet(fleet), context.budget),
         ...compactCandidates(candidates, context.budget),
+        choices: [...choices].map(([id, value]) => [id, value]),
         experience: compactExperience(memories),
         priorValidationLessons: lessons,
-        correction: feedback,
+        correction,
+        ...extra,
       }),
     },
   ];
@@ -296,6 +315,92 @@ async function askForSelection(transport, messages, format, step, timeoutMs, sig
   }
 }
 
+async function chooseOption(state, candidates, choices, extra = {}) {
+  const { config, context, memory, key, memories, lessons, fleet, transport, signal, log } = state;
+  let correction = '';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    state.step++;
+    const answer = await askForSelection(
+      transport,
+      prompt(context, memories, candidates, fleet, choices, lessons, correction, extra),
+      selectionFormat(choices),
+      state.step,
+      config.timeoutMs ?? MODEL_TIMEOUT_MS,
+      signal,
+      log
+    );
+    try {
+      const decision = decodeChoice(answer.content, choices);
+      log({ step: state.step, seconds: answer.seconds, decision });
+      return { ...choices.get(decision.choice), rationale: decision.rationale };
+    } catch (error) {
+      correction = error.message;
+      memory.recordPlanningError?.(config.model, key, correction);
+      log({ error: correction });
+      if (attempt === 1) throw error;
+    }
+  }
+  throw new Error('No valid option selected');
+}
+
+async function refitShip(state, target) {
+  const { fleet, context, transport, signal, log } = state;
+  const options = await transport.post(
+    'planning',
+    {
+      action: 'refit-options',
+      fleet: fleet.map((ship) => ship.draft),
+      shipIndex: target.shipIndex,
+      category: target.type,
+      slot: target.slot,
+    },
+    signal
+  );
+  const cap = context.budget - fleetCost(fleet) + fleet[target.shipIndex].cost;
+  const candidates = new Map();
+  const choices = new Map([['KEEP', { keep: true }]]);
+  for (const option of options) {
+    if (option.cost > cap || option.power.combat > option.power.output) continue;
+    const id = candidates.size + 1;
+    candidates.set(id, { ...option, previewId: id, profile: option.name });
+    choices.set('C' + id, { replacement: id, component: option.id });
+  }
+  log({ refit: target, alternatives: candidates.size });
+  if (!candidates.size) return;
+  const choice = await chooseOption(state, candidates, choices, { refitTarget: target });
+  if (!choice.keep) fleet[target.shipIndex] = candidates.get(choice.replacement);
+}
+
+async function buildFleet(state, candidates) {
+  const { context, fleet, log } = state;
+  const attempted = new Set();
+  let refits = 0;
+  let rationale = '';
+  for (;;) {
+    const choices = fleetMenu(candidates, fleet, context.budget, refits, attempted);
+    if (!choices.size) throw new Error('No affordable ship');
+    if (choices.size === 1 && choices.has('READY')) break;
+    const choice = await chooseOption(state, candidates, choices);
+    rationale = choice.rationale;
+    if (choice.ready) break;
+    if (choice.add) {
+      applyAddition(fleet, candidates.get(choice.add), choice.count);
+      attempted.clear();
+    } else {
+      refits++;
+      attempted.add('R' + (choice.shipIndex + 1) + ':' + choice.type + ':' + choice.slot);
+      await refitShip(state, choice);
+    }
+    log({
+      fleetProgress: true,
+      ships: fleet.length,
+      cost: fleetCost(fleet),
+      remaining: context.budget - fleetCost(fleet),
+    });
+  }
+  return { fleet: fleet.map((ship) => ship.draft), cost: fleetCost(fleet), rationale };
+}
+
 function createFleetPlanner(
   config,
   memory,
@@ -341,54 +446,33 @@ function createFleetPlanner(
         candidateSummary(item, context.budget)
       ),
     });
-    return chooseFleet({ signal, log, planId, context, key, memories, candidates, lessons });
-  }
-
-  async function chooseFleet({ signal, log, planId, context, key, memories, candidates, lessons }) {
-    const rejected = new Set();
-    let feedback = '';
-    for (let step = 0; step < Math.min(config.maxSteps ?? 3, 3); step++) {
-      const answer = await askForSelection(
-        transport,
-        prompt(context, memories, candidates, feedback, lessons),
-        selectionFormat(candidates),
-        step + 1,
-        config.timeoutMs ?? MODEL_TIMEOUT_MS,
-        signal,
-        log
-      );
-      let decision;
-      let selection;
-      try {
-        decision = decodePlanAction(answer.content);
-        log({ step: step + 1, seconds: answer.seconds, decision });
-        selection = combineSelection(decision.selections, candidates, context.budget);
-      } catch (error) {
-        const signature = JSON.stringify(decision?.selections ?? answer.content);
-        feedback =
-          error.message + '. Select only listed IDs, at most six ships, within total budget.';
-        memory.recordPlanningError?.(config.model, key, feedback);
-        log({ error: feedback });
-        if (rejected.has(signature))
-          throw new Error('Repeated invalid fleet selection; planning stopped', { cause: error });
-        rejected.add(signature);
-        continue;
-      }
-      return submit(
-        transport,
-        memory,
-        config,
-        context,
-        key,
-        selection,
-        decision.rationale,
-        signal,
-        planId
-      );
-    }
-    throw new Error('Three invalid selection attempts; no fleet submitted');
+    const state = {
+      config,
+      context,
+      memory,
+      key,
+      memories,
+      lessons,
+      transport,
+      signal,
+      log,
+      fleet: [],
+      step: 0,
+    };
+    const selection = await buildFleet(state, candidates);
+    return submit(
+      transport,
+      memory,
+      config,
+      context,
+      key,
+      selection,
+      selection.rationale,
+      signal,
+      planId
+    );
   }
   return { run, transport };
 }
 
-module.exports = { createFleetPlanner, combineSelection, decodePlanAction };
+module.exports = { createFleetPlanner, fleetMenu, decodeChoice };

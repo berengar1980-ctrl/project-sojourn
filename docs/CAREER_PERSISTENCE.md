@@ -3280,3 +3280,11 @@ Fehlgeschlagene Modellauswahlen können als technische Hinweise in der
 bereits vorhandenen externen SQLite-Erfahrungsdatenbank gespeichert werden.
 Diese Hinweise sind keine Gefechtsergebnisse und ändern weder den Career
 Save noch die Zustandsautorität. Keine Save-Migration.
+
+### Schrittweise KI-Flottenwahl und Umbau
+
+Flottenauswahl und Umbauvorschauen bleiben rein flüchtige PvP-Planungsdaten.
+Die KI wählt nummerierte, bezahlbare Schiffsgruppen und einzelne kompatible
+Modulwechsel; Restbudget und freie Schiffsplätze kommen aus der vorhandenen
+Budgetlobby. Die endgültige Flotte wird weiterhin atomar validiert und erst
+dann angewendet. Keine zusätzliche Spielzustandsautorität oder Save-Migration.
