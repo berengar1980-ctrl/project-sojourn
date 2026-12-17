@@ -3269,3 +3269,14 @@ Der Planer verwendet die bestehende PvP-Budgetvalidierung und die bestehende
 externe SQLite-Erfahrungsdatenbank; keine zweite Gameplay-Autorität.
 Die Ausrüstung von Team A bleibt unabhängig vom noch nicht gestarteten
 KI-Entwurf editierbar. Kein Career-Checkpoint und keine Save-Migration.
+
+### Vorauswahl gültiger KI-Flottenentwürfe
+
+Die Kandidaten sind aus dem aktuellen Schiffskatalog, den vorhandenen
+Einbau- und Energiebeschränkungen sowie dem PvP-Budget abgeleitete,
+flüchtige Vorschauen. Ollama entscheidet über die Auswahl und Anzahl;
+die bestehende Prüfung beim Anwenden bleibt maßgeblich.
+Fehlgeschlagene Modellauswahlen können als technische Hinweise in der
+bereits vorhandenen externen SQLite-Erfahrungsdatenbank gespeichert werden.
+Diese Hinweise sind keine Gefechtsergebnisse und ändern weder den Career
+Save noch die Zustandsautorität. Keine Save-Migration.

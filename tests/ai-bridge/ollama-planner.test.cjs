@@ -15,11 +15,10 @@ const signal = new AbortController().signal;
 
 async function planningLoop() {
   const actions = [
-    { action: 'QUERY', tool: 'equipment', category: 'weapon' },
-    { action: 'PREVIEW', draft },
     { action: 'SUBMIT', selections: [{ previewId: 1, count: 3 }] },
     { action: 'SUBMIT', selections: [{ previewId: 1, count: 2 }], rationale: 'Zwei Schiffe' },
   ];
+  const errors = [];
   const staged = [];
   const accepted = [];
   let planningId;
@@ -43,12 +42,13 @@ async function planningLoop() {
       }
       assert.equal(route, 'planning');
       if (payload.action === 'context') return context;
-      if (payload.action === 'preview') return preview;
-      return { items: ['stub'], nextOffset: null };
+      assert.equal(payload.action, 'candidates', 'no model-driven catalog requests');
+      return [preview];
     },
     ask: async (messages, format, options) => {
       assert.equal(options.num_ctx, 8192);
-      assert(format.properties.action.enum.includes('PREVIEW'));
+      assert.deepEqual(format.properties.action.enum, ['SUBMIT']);
+      assert.deepEqual(format.properties.selections.items.properties.previewId.enum, [1]);
       assert(JSON.stringify(messages).includes('old observation'));
       if (actions.length === 1) assert(JSON.stringify(messages).includes('exceeding budget'));
       return { content: JSON.stringify(actions.shift()), seconds: 1 };
@@ -56,6 +56,7 @@ async function planningLoop() {
   };
   const memory = {
     recall: () => [{ outcome: 'loss', outcomeEvidence: 'old observation' }],
+    recordPlanningError: (_model, _key, message) => errors.push(message),
     stage: (plan) => staged.push(plan),
     accept: (id) => accepted.push(id),
   };
@@ -65,6 +66,40 @@ async function planningLoop() {
   assert.equal(plan.fleet.length, 2);
   assert.deepEqual(staged, [plan]);
   assert.deepEqual(accepted, [plan.id]);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /exceeding budget/);
+}
+
+async function repeatStops() {
+  let calls = 0;
+  let submissions = 0;
+  let failed = false;
+  const transport = {
+    connect: async () => {},
+    read: async () => ({}),
+    post: async (_route, payload) => {
+      if (payload.action === 'begin-ai-planning')
+        return { status: 'PLANNING', planId: payload.planId };
+      if (payload.action === 'context') return context;
+      if (payload.action === 'candidates') return [preview];
+      if (payload.action === 'fail-ai-planning') {
+        failed = true;
+        return {};
+      }
+      submissions++;
+      throw new Error('Unexpected request');
+    },
+    ask: async () => {
+      calls++;
+      // The exact bad behavior reported by the player.
+      return { content: '{"action":"QUERY","tool":"hull","offset":0}', seconds: 1 };
+    },
+  };
+  const planner = createFleetPlanner({ model: 'qwen3:8b' }, { recall: () => [] }, transport);
+  await assert.rejects(planner.run(signal), /Repeated invalid fleet selection/);
+  assert.equal(calls, 2);
+  assert.equal(submissions, 0);
+  assert.equal(failed, true);
 }
 
 function resultEvidence() {
@@ -108,6 +143,7 @@ async function run() {
   validation();
   resultEvidence();
   await planningLoop();
+  await repeatStops();
   console.log(
     'PASS Ollama autonomous preview selection, over-budget correction, blind opponent and completed result evidence'
   );

@@ -1,0 +1,176 @@
+import {
+  SHIP_COMPONENT_CATALOG,
+  type ShipComponentDefinition,
+} from '../../data/ships/ship-component-catalog';
+import { SHIP_UPGRADE_STAGES, shipWithUpgradeStage } from '../../data/ships/ship-upgrade-rules';
+import { crewDefinitions } from '../../data/crew/crew-definitions';
+import type { ShipComponentType, ShipDefinition } from '../../core/ship-types';
+import { nativeWeaponDamage } from '../../systems/combat/combat-native-damage';
+import { effectiveWeaponCycleSeconds } from '../../systems/combat/combat-weapon-fire-control';
+import { calculateShipModeEnergy } from '../../systems/ships/ship-component-service';
+import { validShipSlotChange } from '../../systems/ships/ship-loadout-service';
+import { getPlayerShipDefinitions, shipActiveCombatWeaponMounts } from '../../systems/ships';
+import { duelInstalledComponents, type DuelDraft } from './duel-combatant-setup';
+import { fleetDraftCost, fleetTeamError } from './fleet-budget-roster';
+
+const PROFILES = ['balanced', 'shield', 'hull', 'range', 'defense'] as const;
+type Profile = (typeof PROFILES)[number];
+const COUNTS = [6, 3, 2, 1] as const;
+
+function weaponValue(part: ShipComponentDefinition, profile: Profile): number {
+  const weapon = part.weapon!;
+  const damage = nativeWeaponDamage(part);
+  const cycle = effectiveWeaponCycleSeconds(weapon, 1);
+  const s = damage.shieldDamage / cycle;
+  const h = damage.hullDamage / cycle;
+  switch (profile) {
+    case 'shield':
+      return 3 * s + h;
+    case 'hull':
+      return s + 3 * h;
+    case 'range':
+      return (s + h) * (weapon.rangeMeters / 750);
+    default:
+      return 2 * Math.min(s, h) + (s + h) * 0.3;
+  }
+}
+
+function captain(profile: Profile): string {
+  const score = (member: (typeof crewDefinitions)[number]) => {
+    const { piloting, sensors, weapons, engineering } = member.skills;
+    return (
+      piloting * (profile === 'range' ? 2 : 1) +
+      sensors +
+      weapons * (profile === 'defense' ? 1 : 2) +
+      engineering * (profile === 'defense' ? 3 : 1)
+    );
+  };
+  return [...crewDefinitions].sort((a, b) => score(b) - score(a))[0]!.id;
+}
+
+function allowed(ship: ShipDefinition, type: ShipComponentType, slot: number) {
+  return (SHIP_COMPONENT_CATALOG[type] ?? []).filter((part) =>
+    validShipSlotChange(ship, type, slot, part.id)
+  );
+}
+
+function poweredDraft(ship: ShipDefinition, draft: DuelDraft, budget: number): DuelDraft | null {
+  const base = { ...draft, reactorId: '' };
+  const power = calculateShipModeEnergy(duelInstalledComponents(base)).combat;
+  const cost = fleetDraftCost(base);
+  const reactor = allowed(ship, 'reactor', 0)
+    .sort((a, b) => a.cost - b.cost)
+    .find((part) => (part.output ?? 0) >= power && cost + part.cost <= budget);
+  return reactor ? { ...draft, reactorId: reactor.id } : null;
+}
+
+function fitWeapons(
+  ship: ShipDefinition,
+  draft: DuelDraft,
+  profile: Profile,
+  budget: number,
+  starter = false
+) {
+  for (const { slotIndex } of shipActiveCombatWeaponMounts(ship)) {
+    const parts = allowed(ship, 'weapon', slotIndex)
+      .filter((part) => !starter || part.tier === 1)
+      .sort((a, b) => weaponValue(b, profile) - weaponValue(a, profile));
+    for (const part of parts) {
+      const weapons = [...draft.weapons];
+      weapons[slotIndex] = part.id;
+      const next = poweredDraft(ship, { ...draft, weapons }, budget);
+      if (next) {
+        draft = next;
+        break;
+      }
+    }
+  }
+  return draft;
+}
+
+function improveSystems(ship: ShipDefinition, draft: DuelDraft, profile: Profile, budget: number) {
+  const systems = [
+    ['shield', 'shieldId'],
+    ['engine', 'engineId'],
+    ['sensor', 'sensorId'],
+    ['hull', 'hullId'],
+    ['armor', 'armorId'],
+  ] as const;
+  const priority = profile === 'range' ? [1, 2, 0, 3, 4] : [0, 3, 4, 1, 2];
+  for (const index of priority) {
+    const [type, key] = systems[index]!;
+    for (const part of allowed(ship, type, 0).sort((a, b) => b.tier - a.tier)) {
+      const next = poweredDraft(ship, { ...draft, [key]: part.id }, budget);
+      if (next) {
+        draft = next;
+        break;
+      }
+    }
+  }
+  return draft;
+}
+
+function buildCandidate(ship: ShipDefinition, profile: Profile, budget: number): DuelDraft | null {
+  const slots = Math.max(
+    0,
+    ...shipActiveCombatWeaponMounts(ship).map((mount) => mount.slotIndex + 1)
+  );
+  const starting = poweredDraft(
+    ship,
+    {
+      shipId: ship.id,
+      upgradeStage: ship.upgradeStage!,
+      crewId: captain(profile),
+      weapons: Array.from({ length: slots }, () => ''),
+      mines: [],
+    },
+    budget
+  );
+  if (!starting) return null;
+  let draft = fitWeapons(ship, starting, profile, budget, true);
+  if (!draft.weapons.some(Boolean)) return null;
+  if (profile === 'defense') draft = improveSystems(ship, draft, profile, budget);
+  draft = fitWeapons(ship, draft, profile, budget);
+  if (profile !== 'defense') draft = improveSystems(ship, draft, profile, budget);
+  if (profile === 'defense') {
+    const mine = allowed(ship, 'mine', 0).sort((a, b) => a.cost - b.cost)[0];
+    if (mine) draft = poweredDraft(ship, { ...draft, mines: [mine.id] }, budget) ?? draft;
+  }
+  return fleetTeamError([draft], budget) ? null : draft;
+}
+
+function estimate(draft: DuelDraft, profile: Profile): number {
+  const parts = SHIP_COMPONENT_CATALOG.weapon ?? [];
+  const firepower = draft.weapons.reduce((sum, id) => {
+    const part = parts.find((item) => item.id === id);
+    return sum + (part ? weaponValue(part, profile) : 0);
+  }, 0);
+  return firepower * (1 + (draft.upgradeStage ?? 1) * 0.1);
+}
+
+/** Shortlist diverse, legal alternatives; the model, not this helper, chooses the fleet. */
+export function fleetAiCandidateDrafts(budget: number) {
+  const hulls = getPlayerShipDefinitions().flatMap((ship) =>
+    SHIP_UPGRADE_STAGES.map((stage) => shipWithUpgradeStage(ship, stage))
+  );
+  const result: { profile: Profile; draft: DuelDraft }[] = [];
+  const seen = new Set<string>();
+  const represented = new Set<string>();
+  for (const count of COUNTS) {
+    const cap = Math.floor(budget / count);
+    for (const profile of PROFILES) {
+      const drafts = hulls
+        .map((ship) => buildCandidate(ship, profile, cap))
+        .filter((draft): draft is DuelDraft => draft !== null)
+        .sort((a, b) => estimate(b, profile) - estimate(a, profile));
+      const unique = drafts.filter((draft) => !seen.has(JSON.stringify(draft)));
+      const pick = unique.find((draft) => !represented.has(draft.shipId)) ?? unique[0];
+      if (pick) {
+        seen.add(JSON.stringify(pick));
+        represented.add(pick.shipId);
+        result.push({ profile, draft: pick });
+      }
+    }
+  }
+  return result;
+}

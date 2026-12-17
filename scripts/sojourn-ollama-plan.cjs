@@ -40,7 +40,13 @@ function logPlanning(event) {
       (event.seconds || 0).toFixed(1) + 's',
       JSON.stringify(event.decision)
     );
-  else if (event.preview)
+  else if (event.preparedCandidates) {
+    console.log(
+      'Sojourn: ' + event.preparedCandidates.length + ' geprüfte Schiffsentwürfe zur Auswahl.'
+    );
+    for (const candidate of event.preparedCandidates)
+      console.log('Entwurf', candidate.previewId, JSON.stringify(candidate));
+  } else if (event.preview)
     console.log(
       'Vorschau',
       event.preview.previewId,

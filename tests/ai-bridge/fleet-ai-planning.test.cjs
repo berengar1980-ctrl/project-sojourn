@@ -55,6 +55,20 @@ function catalogAndPreview() {
   );
 }
 
+function candidateShortlist() {
+  const candidates = readFleetPlanning({ action: 'candidates' }, context);
+  assert(candidates.length > 1 && candidates.length <= 20);
+  assert(new Set(candidates.map((item) => item.profile)).size > 1);
+  for (const candidate of candidates) {
+    assert(candidate.cost <= context.budget);
+    assert(candidate.weapons.length > 0);
+    assert(candidate.power.combat <= candidate.power.output);
+    assert.deepEqual(parseFleetBridgeTeam([candidate.draft], context.budget), [candidate.draft]);
+    assert.equal(fleetTeamCost([candidate.draft]), candidate.cost);
+  }
+  assert.equal(readFleetPlanning({ action: 'candidates' }, { ...context, budget: 1 }).length, 0);
+}
+
 function stagedSubmission() {
   const teamA = [structuredClone(draft)];
   let teamB = [structuredClone(draft)];
@@ -137,6 +151,7 @@ function flightPreview() {
 }
 
 catalogAndPreview();
+candidateShortlist();
 stagedSubmission();
 flightPreview();
 console.log(

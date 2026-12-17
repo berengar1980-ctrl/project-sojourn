@@ -28,6 +28,7 @@ import { duelCombatant, type DuelDraft } from './duel-combatant-setup';
 import { fleetTeamCost, fleetDraftCost, MAX_BUDGET_FLEET_SIZE } from './fleet-budget-roster';
 import { parseFleetBridgeTeam } from './fleet-bridge-config';
 import { previewFleetFlight } from './fleet-ai-flight-preview';
+import { fleetAiCandidateDrafts } from './fleet-ai-candidates';
 
 export interface FleetPlanContext {
   budget: number;
@@ -252,6 +253,11 @@ export function readFleetPlanning(payload: unknown, context: FleetPlanContext): 
         ],
         equipmentCategories: Object.keys(SHIP_COMPONENT_CATALOG),
       };
+    case 'candidates':
+      return fleetAiCandidateDrafts(context.budget).map(({ profile, draft }) => ({
+        profile,
+        ...summarizeLoadout(parseFleetBridgeTeam([draft], context.budget)[0]!),
+      }));
     case 'hulls':
       return page(getPlayerShipDefinitions().map(hullSummary), data.offset, 12);
     case 'hull':
