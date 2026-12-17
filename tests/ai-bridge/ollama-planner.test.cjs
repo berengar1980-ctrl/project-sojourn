@@ -10,7 +10,21 @@ const { completedBattle } = require('../../scripts/sojourn-ai-battle-result.cjs'
 
 const context = { version: 1, budget: 100, map: { id: 'empty' }, opponent: 'hidden' };
 const draft = { shipId: 'hull', crewId: 'crew', weapons: ['rail'], mines: [] };
-const preview = { draft, cost: 45, shieldHp: 120, hullHp: 80, power: { output: 100, combat: 35 } };
+const weapon = {
+  id: 'rail',
+  nativeDamage: { shieldDamage: 10, hullDamage: 25 },
+  effectiveSingleWeaponCycleSeconds: 3,
+  rangeMeters: 900,
+  arcDegrees: 120,
+};
+const preview = {
+  draft,
+  cost: 45,
+  shieldHp: 120,
+  hullHp: 80,
+  power: { output: 100, combat: 35 },
+  weapons: [weapon, weapon],
+};
 const signal = new AbortController().signal;
 
 async function planningLoop() {
@@ -47,6 +61,13 @@ async function planningLoop() {
     },
     ask: async (messages, format, options) => {
       assert.equal(options.num_ctx, 8192);
+      const data = JSON.parse(messages[1].content);
+      assert.equal(data.candidateRows[0][data.candidateColumns.indexOf('previewId')], 1);
+      assert.deepEqual(data.candidateRows[0][data.candidateColumns.indexOf('weaponCounts')], [
+        [1, 2],
+      ]);
+      assert.deepEqual(data.weaponRows, [[1, 'rail', 10, 25, 3, 900, 120]]);
+      assert.equal(data.match.opponent, 'hidden');
       assert.deepEqual(format.properties.action.enum, ['SUBMIT']);
       assert.deepEqual(format.properties.selections.items.properties.previewId.enum, [1]);
       assert(JSON.stringify(messages).includes('old observation'));
@@ -61,7 +82,15 @@ async function planningLoop() {
     accept: (id) => accepted.push(id),
   };
   const planner = createFleetPlanner({ model: 'qwen3:8b' }, memory, transport);
-  const plan = await planner.run(signal);
+  const logs = [];
+  const plan = await planner.run(signal, (event) => logs.push(event));
+  const waits = logs.filter((event) => event.waitingForModel);
+  assert.deepEqual(
+    waits.map((event) => event.step),
+    [1, 2]
+  );
+  assert.equal(waits[0].timeoutSeconds, 360);
+  assert(waits[0].promptCharacters > 0);
   assert.equal(plan.cost, 90);
   assert.equal(plan.fleet.length, 2);
   assert.deepEqual(staged, [plan]);
@@ -100,6 +129,36 @@ async function repeatStops() {
   assert.equal(calls, 2);
   assert.equal(submissions, 0);
   assert.equal(failed, true);
+}
+
+async function timeoutStops() {
+  let calls = 0;
+  let failure;
+  const transport = {
+    connect: async () => {},
+    read: async () => ({}),
+    post: async (_route, payload) => {
+      if (payload.action === 'begin-ai-planning')
+        return { status: 'PLANNING', planId: payload.planId };
+      if (payload.action === 'context') return context;
+      if (payload.action === 'candidates') return [preview];
+      assert.equal(payload.action, 'fail-ai-planning');
+      failure = payload.error;
+      return {};
+    },
+    ask: async () => {
+      calls++;
+      throw new DOMException('Timed out', 'TimeoutError');
+    },
+  };
+  const planner = createFleetPlanner(
+    { model: 'qwen3:8b', timeoutMs: 3000 },
+    { recall: () => [] },
+    transport
+  );
+  await assert.rejects(planner.run(signal), /Ollama antwortete nicht innerhalb von 3 Sekunden/);
+  assert.equal(calls, 1);
+  assert.match(failure, /Ollama antwortete nicht/);
 }
 
 function resultEvidence() {
@@ -144,6 +203,7 @@ async function run() {
   resultEvidence();
   await planningLoop();
   await repeatStops();
+  await timeoutStops();
   console.log(
     'PASS Ollama autonomous preview selection, over-budget correction, blind opponent and completed result evidence'
   );

@@ -4,13 +4,15 @@ const { randomUUID } = require('node:crypto');
 const { catalogKey } = require('./sojourn-ai-memory.cjs');
 const { createAgentTransport } = require('./sojourn-ollama-transport.cjs');
 
+const MODEL_TIMEOUT_MS = 360000;
+
 const SYSTEM = [
   'You command Team B in Project Sojourn. The current opponent is hidden. Select a fleet to win.',
   'Choose only the supplied numbered ship designs; Sojourn already validated their equipment and power.',
   'Return JSON with action SUBMIT, selections [{previewId,count}], and a short German rationale.',
   'Combine up to six ships. Total cost must not exceed the budget; maxCopies is an individual limit, not a combined limit.',
   'Compare shield and hull damage, range, fire arcs, speed, durability, crew and map. Specialization is allowed; do not blindly maximize one stat or spend all money.',
-  'Weapon rows are [id, shield damage per cycle, hull damage per cycle, cycle seconds, range meters, arc degrees]. Real combat depends on shared fire control, arcs, aiming and obstacles.',
+  'Read candidate and weapon rows using their column headers. Each candidate lists [weaponRef, count] pairs; weaponRef identifies a row in weaponRows. Damage is per weapon cycle, not guaranteed combat DPS. Real combat depends on shared fire control, arcs, aiming and obstacles.',
   'Historical battles are evidence, not the current opponent or proof of optimality.',
 ].join('\n');
 
@@ -102,6 +104,82 @@ function candidateSummary(candidate, budget) {
   };
 }
 
+function weaponCounts(weapons, weaponRefs, weaponRows) {
+  const counts = new Map();
+  for (const weapon of weapons ?? []) {
+    const key = JSON.stringify(weapon);
+    if (!weaponRefs.has(key)) {
+      const ref = weaponRows.length + 1;
+      weaponRefs.set(key, ref);
+      weaponRows.push([ref, ...weapon]);
+    }
+    const ref = weaponRefs.get(key);
+    counts.set(ref, (counts.get(ref) ?? 0) + 1);
+  }
+  return [...counts.entries()];
+}
+
+function compactCandidates(candidates, budget) {
+  const weaponRefs = new Map();
+  const weaponRows = [];
+  const candidateRows = [...candidates.values()].map((item) => {
+    const d = candidateSummary(item, budget);
+    return [
+      d.previewId,
+      d.profile,
+      d.hull,
+      d.stage,
+      d.crew,
+      d.cost,
+      d.maxCopies,
+      ...d.hp,
+      ...d.power,
+      d.speed,
+      d.stoppingDistance,
+      d.mines,
+      d.armor,
+      d.hitChance,
+      d.dodge,
+      d.damageMultiplier,
+      weaponCounts(d.weapons, weaponRefs, weaponRows),
+    ];
+  });
+  return {
+    candidateColumns: [
+      'previewId',
+      'profile',
+      'hull',
+      'stage',
+      'crew',
+      'cost',
+      'maxCopies',
+      'shieldHP',
+      'hullHP',
+      'powerDraw',
+      'powerOutput',
+      'speed',
+      'stoppingDistanceMeters',
+      'mines',
+      'armor',
+      'hitChance',
+      'dodge',
+      'damageMultiplier',
+      'weaponCounts',
+    ],
+    candidateRows,
+    weaponColumns: [
+      'ref',
+      'id',
+      'shieldDamage',
+      'hullDamage',
+      'cycleSeconds',
+      'rangeMeters',
+      'arcDegrees',
+    ],
+    weaponRows,
+  };
+}
+
 function compactExperience(memories) {
   const result = [];
   let remaining = 3000;
@@ -139,9 +217,7 @@ function prompt(context, memories, candidates, feedback, lessons) {
       role: 'user',
       content: JSON.stringify({
         match: { budget: context.budget, map: context.map, maximumShips: 6, opponent: 'hidden' },
-        hpOrder: ['shield', 'hull'],
-        powerOrder: ['draw', 'output'],
-        candidates: [...candidates.values()].map((item) => candidateSummary(item, context.budget)),
+        ...compactCandidates(candidates, context.budget),
         experience: compactExperience(memories),
         priorValidationLessons: lessons,
         correction: feedback,
@@ -194,10 +270,36 @@ async function submit(
   return plan;
 }
 
+async function askForSelection(transport, messages, format, step, timeoutMs, signal, log) {
+  log({
+    waitingForModel: true,
+    step,
+    timeoutSeconds: timeoutMs / 1000,
+    promptCharacters: messages[1].content.length,
+  });
+  try {
+    return await transport.ask(
+      messages,
+      format,
+      { num_ctx: 8192, num_predict: 256, temperature: 0.1 },
+      signal
+    );
+  } catch (error) {
+    if (error.name === 'TimeoutError' && !signal.aborted)
+      throw new Error(
+        'Ollama antwortete nicht innerhalb von ' +
+          timeoutMs / 1000 +
+          ' Sekunden. Modell auf dem KI-Rechner prüfen oder qwen3:4b wählen.',
+        { cause: error }
+      );
+    throw error;
+  }
+}
+
 function createFleetPlanner(
   config,
   memory,
-  transport = createAgentTransport({ ...config, timeoutMs: 180000 })
+  transport = createAgentTransport({ ...config, timeoutMs: config.timeoutMs ?? MODEL_TIMEOUT_MS })
 ) {
   async function run(signal, log = () => {}) {
     await transport.connect(signal);
@@ -246,11 +348,14 @@ function createFleetPlanner(
     const rejected = new Set();
     let feedback = '';
     for (let step = 0; step < Math.min(config.maxSteps ?? 3, 3); step++) {
-      const answer = await transport.ask(
+      const answer = await askForSelection(
+        transport,
         prompt(context, memories, candidates, feedback, lessons),
         selectionFormat(candidates),
-        { num_ctx: 8192, num_predict: 256, temperature: 0.1 },
-        signal
+        step + 1,
+        config.timeoutMs ?? MODEL_TIMEOUT_MS,
+        signal,
+        log
       );
       let decision;
       let selection;

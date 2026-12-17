@@ -40,6 +40,16 @@ function logPlanning(event) {
       (event.seconds || 0).toFixed(1) + 's',
       JSON.stringify(event.decision)
     );
+  else if (event.waitingForModel)
+    console.log(
+      'Warte auf Ollama · Schritt ' +
+        event.step +
+        ' · Timeout ' +
+        event.timeoutSeconds +
+        's · ' +
+        event.promptCharacters +
+        ' Zeichen Flottendaten'
+    );
   else if (event.preparedCandidates) {
     console.log(
       'Sojourn: ' + event.preparedCandidates.length + ' geprüfte Schiffsentwürfe zur Auswahl.'
