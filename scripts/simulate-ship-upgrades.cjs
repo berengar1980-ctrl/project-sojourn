@@ -44,7 +44,9 @@ function setup(ship, stage, tier, id, team) {
   };
   const combatant = duelCombatant(0, draft, ship);
   if (combatant.armor || combatant.mines.length !== MINES_PER_SLOT) {
-    throw new Error('Expected stage-I equipment layout: no armor and ammunition for exactly one mine slot');
+    throw new Error(
+      'Expected stage-I equipment layout: no armor and ammunition for exactly one mine slot'
+    );
   }
   return { id, team, setup: { ...combatant, id, name: id } };
 }
