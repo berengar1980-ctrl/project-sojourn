@@ -31,34 +31,34 @@ const arena = {
 const tierScale = [1, 1.3, 1.65, 2.05, 2.5, 3, 3.6, 4.3, 5.1];
 const weaponExpected = {
   pulse_laser: {
-    shield: [15, 19.5, 24.75, 30.75, 37.5, 45],
-    hull: [15, 19.5, 24.75, 30.75, 37.5, 45],
+    shield: [15, 17.25, 19.5, 22.5, 32.25, 45],
+    hull: [15, 17.25, 19.5, 22.5, 32.25, 45],
   },
   front_repeater: {
-    shield: [1.75, 2.28, 2.89, 3.59, 4.38, 5.25],
-    hull: [1.75, 2.28, 2.89, 3.59, 4.38, 5.25],
+    shield: [1.75, 2.02, 2.28, 2.63, 3.77, 5.25],
+    hull: [1.75, 2.02, 2.28, 2.63, 3.77, 5.25],
   },
   flux_projector: {
-    shield: [15, 19.5, 24.75, 30.75, 37.5, 45],
-    hull: [1, 1.3, 1.65, 2.05, 2.5, 3],
+    shield: [15, 17.25, 19.5, 22.5, 32.25, 45],
+    hull: [1, 1.15, 1.3, 1.5, 2.15, 3],
   },
-  plasma_battery: { shield: [12, 15.6, 19.8, 24.6, 30, 36], hull: [12, 15.6, 19.8, 24.6, 30, 36] },
+  plasma_battery: { shield: [12, 13.8, 15.6, 18, 25.8, 36], hull: [12, 13.8, 15.6, 18, 25.8, 36] },
   guided_missile: {
-    shield: [15, 19.5, 24.75, 30.75, 37.5, 45],
-    hull: [24, 31.2, 39.6, 49.2, 60, 72],
+    shield: [15, 17.25, 19.5, 22.5, 32.25, 45],
+    hull: [24, 27.6, 31.2, 36, 51.6, 72],
   },
-  ion_laser: { shield: [30, 39, 49.5, 61.5, 75, 90], hull: [1, 1.3, 1.65, 2.05, 2.5, 3] },
-  ion_cannon: { shield: [16, 20.8, 26.4, 32.8, 40, 48], hull: [1, 1.3, 1.65, 2.05, 2.5, 3] },
-  autocannon: { shield: [2, 2.6, 3.3, 4.1, 5, 6], hull: [8, 10.4, 13.2, 16.4, 20, 24] },
-  railgun: { shield: [0.9, 1.26, 1.44, 1.8, 2.34, 2.7], hull: [54, 70.2, 89.1, 110.7, 135, 162] },
-  he_missile: { shield: [2, 2.6, 3.3, 4.1, 5, 6], hull: [35, 45.5, 57.75, 71.75, 87.5, 105] },
+  ion_laser: { shield: [30, 34.5, 39, 45, 64.5, 90], hull: [1, 1.15, 1.3, 1.5, 2.15, 3] },
+  ion_cannon: { shield: [16, 18.4, 20.8, 24, 34.4, 48], hull: [1, 1.15, 1.3, 1.5, 2.15, 3] },
+  autocannon: { shield: [2, 2.3, 2.6, 3, 4.3, 6], hull: [8, 9.2, 10.4, 12, 17.2, 24] },
+  railgun: { shield: [0.9, 1.11, 1.13, 1.32, 2.01, 2.7], hull: [54, 62.1, 70.2, 81, 116.1, 162] },
+  he_missile: { shield: [2, 2.3, 2.6, 3, 4.3, 6], hull: [35, 40.25, 45.5, 52.5, 75.25, 105] },
 };
-// Preserve the previously approved I–VI reference; exercise all three new tiers
+// Preserve the revised I–VI reference; exercise all three new tiers
 // against the explicit continuation from VI.
 for (const reference of Object.values(weaponExpected)) {
   for (const layer of ['shield', 'hull']) {
     const values = reference[layer];
-    values.push(...[3.6, 4.3, 5.1].map((scale) => Number(((values[5] * scale) / 3).toFixed(2))));
+    values.push(...[3.4, 4.2, 5.1].map((scale) => Number(((values[5] * scale) / 3).toFixed(2))));
   }
 }
 const baseline = 0.18;
