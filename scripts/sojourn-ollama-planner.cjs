@@ -265,7 +265,7 @@ function createFleetPlanner(
         memory.recordPlanningError?.(config.model, key, feedback);
         log({ error: feedback });
         if (rejected.has(signature))
-          throw new Error('Repeated invalid fleet selection; planning stopped');
+          throw new Error('Repeated invalid fleet selection; planning stopped', { cause: error });
         rejected.add(signature);
         continue;
       }
