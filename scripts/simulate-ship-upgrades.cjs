@@ -9,6 +9,7 @@ const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { getPlayerShipDefinitions } = load('src/systems/ships/ship-registry.ts');
 const { SHIP_COMPONENT_CATALOG } = load('src/data/ships/ship-component-catalog.ts');
 const { fitsWeaponHardpoint } = load('src/systems/ships/ship-loadout-service.ts');
+const { MINES_PER_SLOT } = load('src/systems/combat/combat-loadout-mounts.ts');
 const { duelCombatant } = load('src/ui/start/duel-combatant-setup.ts');
 const { createDuelArena, DUEL_MAPS } = load('src/systems/combat/duel-arena-presets.ts');
 const { teamFleetStartPositions } = load('src/systems/combat/combat-field-spawns.ts');
@@ -42,8 +43,8 @@ function setup(ship, stage, tier, id, team) {
     tractorId: 'tractor' + tier,
   };
   const combatant = duelCombatant(0, draft, ship);
-  if (combatant.armor || combatant.mines.length !== 1) {
-    throw new Error('Expected stage-I equipment layout: no armor and exactly one mine');
+  if (combatant.armor || combatant.mines.length !== MINES_PER_SLOT) {
+    throw new Error('Expected stage-I equipment layout: no armor and ammunition for exactly one mine slot');
   }
   return { id, team, setup: { ...combatant, id, name: id } };
 }
@@ -61,7 +62,13 @@ function simulate(ship, stage, highTier, map, seed) {
   for (let step = 0; step < maxSteps && !fleet.isFinished(); step++) fleet.advance(0.08);
   const survivors = roster.map(({ id, team }) => {
     const actor = fleet.getActor(id);
-    return { id, team, hp: Math.round(actor?.hullHp ?? 0), alive: (actor?.hullHp ?? 0) > 0, escaped: fleet.hasEscaped(id) };
+    return {
+      id,
+      team,
+      hp: Math.round(actor?.hullHp ?? 0),
+      alive: (actor?.hullHp ?? 0) > 0,
+      escaped: fleet.hasEscaped(id),
+    };
   });
   const alive = (team) => survivors.filter((s) => s.team === team && s.alive && !s.escaped).length;
   const winner =
