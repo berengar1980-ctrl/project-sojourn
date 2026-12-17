@@ -33,17 +33,19 @@ function setup(ship, stage, tier, id, team) {
     shipId: ship.id,
     upgradeStage: stage,
     weapons,
-    mines: Array.from({ length: stage }, () => 'mine-ion-' + tier),
+    mines: ['mine-ion-' + tier],
     crewId: '',
     reactorId: 'reactor' + tier,
     engineId: 'engine' + tier,
     shieldId: 'shield' + tier,
     sensorId: 'sensor' + tier,
     tractorId: 'tractor' + tier,
-    ...(stage >= 2 && { hullId: 'hull' + tier }),
-    ...(stage === 3 && { armorId: 'armor-all-' + tier }),
   };
-  return { id, team, setup: { ...duelCombatant(0, draft, ship), id, name: id } };
+  const combatant = duelCombatant(0, draft, ship);
+  if (combatant.armor || combatant.mines.length !== 1) {
+    throw new Error('Expected stage-I equipment layout: no armor and exactly one mine');
+  }
+  return { id, team, setup: { ...combatant, id, name: id } };
 }
 
 function simulate(ship, stage, highTier, map, seed) {
@@ -59,9 +61,9 @@ function simulate(ship, stage, highTier, map, seed) {
   for (let step = 0; step < maxSteps && !fleet.isFinished(); step++) fleet.advance(0.08);
   const survivors = roster.map(({ id, team }) => {
     const actor = fleet.getActor(id);
-    return { id, team, hp: Math.round(actor?.hullHp ?? 0), escaped: fleet.hasEscaped(id) };
+    return { id, team, hp: Math.round(actor?.hullHp ?? 0), alive: (actor?.hullHp ?? 0) > 0, escaped: fleet.hasEscaped(id) };
   });
-  const alive = (team) => survivors.filter((s) => s.team === team && s.hp > 0 && !s.escaped).length;
+  const alive = (team) => survivors.filter((s) => s.team === team && s.alive && !s.escaped).length;
   const winner =
     alive('a') && !alive('b') ? 'two' : alive('b') && !alive('a') ? 'one' : 'unresolved';
   return {
