@@ -22,6 +22,7 @@ async function planningLoop() {
   ];
   const staged = [];
   const accepted = [];
+  let planningId;
   const transport = {
     connect: async () => {},
     read: async (route) => {
@@ -30,10 +31,15 @@ async function planningLoop() {
     },
     post: async (route, payload) => {
       if (route === 'command') {
+        if (payload.action === 'begin-ai-planning') {
+          planningId = payload.planId;
+          return { status: 'PLANNING', planId: planningId };
+        }
         assert.equal(payload.action, 'submit-ai-fleet');
+        assert.equal(payload.planId, planningId);
         assert.equal(payload.budget, 100);
         assert.equal(payload.fleet.length, 2);
-        return { planId: payload.planId, cost: 90, fleet: payload.fleet };
+        return { status: 'READY', planId: payload.planId, cost: 90, fleet: payload.fleet };
       }
       assert.equal(route, 'planning');
       if (payload.action === 'context') return context;
