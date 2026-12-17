@@ -288,16 +288,42 @@ export function fleetPlanFingerprint(drafts: readonly DuelDraft[], context: Flee
   return JSON.stringify({ drafts, budget: context.budget, map: context.map });
 }
 
-/** One transient plan tag, valid only for the precise submitted team and match settings. */
+export type FleetAiStatus = 'WAITING' | 'PLANNING' | 'VALIDATING' | 'READY' | 'ERROR';
+
+/** A transient planning session bound to the exact lobby configuration. */
 export function createFleetAiPlanning(options: {
   context(): FleetPlanContext;
   active(): boolean;
   experimental(): boolean;
   drafts(): readonly DuelDraft[];
+  configuration?(): unknown;
   replace(drafts: DuelDraft[]): void;
 }) {
-  let selected: { planId: string; fingerprint: string } | null = null;
-  function ready() {
+  let phase: FleetAiStatus = 'WAITING';
+  let planId: string | null = null;
+  let fingerprint: string | null = null;
+  let error: string | null = null;
+  const currentFingerprint = () =>
+    JSON.stringify([
+      fleetPlanFingerprint(options.drafts(), options.context()),
+      options.configuration?.(),
+    ]);
+  function clear() {
+    phase = 'WAITING';
+    planId = null;
+    fingerprint = null;
+    error = null;
+  }
+  function status() {
+    if (
+      phase !== 'VALIDATING' &&
+      fingerprint !== null &&
+      (options.experimental() || fingerprint !== currentFingerprint())
+    )
+      clear();
+    return { status: phase, planId, error };
+  }
+  function contextForPlanning() {
     if (options.active()) throw new Error('Return to the lobby before planning');
     if (options.experimental())
       throw new Error('Reset weapon balance experiments before AI planning');
@@ -310,30 +336,68 @@ export function createFleetAiPlanning(options: {
       throw new Error('Invalid match budget or map');
     return context;
   }
+  function fail(message: string) {
+    phase = 'ERROR';
+    error = message;
+  }
   return {
+    status,
+    begin(payload: unknown) {
+      const data = record(payload);
+      contextForPlanning();
+      if (typeof data.planId !== 'string' || !/^[a-f0-9-]{36}$/i.test(data.planId))
+        throw new Error('Invalid plan ID');
+      if (status().status === 'PLANNING') throw new Error('AI planning already in progress');
+      planId = data.planId;
+      fingerprint = currentFingerprint();
+      phase = 'PLANNING';
+      error = null;
+      return status();
+    },
+    fail(payload: unknown) {
+      const data = record(payload);
+      const current = status();
+      if (current.planId === data.planId && current.planId !== null) {
+        fail(typeof data.error === 'string' ? data.error.slice(0, 250) : 'AI planning failed');
+      }
+      return status();
+    },
     read(payload: unknown) {
-      return readFleetPlanning(payload, ready());
+      return readFleetPlanning(payload, contextForPlanning());
     },
     submit(payload: unknown) {
-      const context = ready();
-      const staged = stageAiFleet(payload, context);
-      options.replace(staged.drafts);
-      selected = {
-        planId: staged.planId,
-        fingerprint: fleetPlanFingerprint(options.drafts(), context),
-      };
-      return { planId: staged.planId, cost: staged.cost, fleet: structuredClone(options.drafts()) };
+      const data = record(payload);
+      const current = status();
+      if (current.status !== 'PLANNING' || current.planId !== data.planId)
+        throw new Error('No matching AI planning session; plan again');
+      phase = 'VALIDATING';
+      try {
+        const context = contextForPlanning();
+        const staged = stageAiFleet(payload, context);
+        options.replace(staged.drafts);
+        fingerprint = currentFingerprint();
+        phase = 'READY';
+        return {
+          status: 'READY',
+          planId: staged.planId,
+          cost: staged.cost,
+          fleet: structuredClone(options.drafts()),
+        };
+      } catch (cause) {
+        fail(cause instanceof Error ? cause.message : String(cause));
+        throw cause;
+      }
     },
     tagForLaunch(): FleetPlanTag | undefined {
-      if (!selected || options.experimental()) return undefined;
-      const context = options.context();
-      if (selected.fingerprint !== fleetPlanFingerprint(options.drafts(), context))
-        return undefined;
-      return { planId: selected.planId, battleId: crypto.randomUUID(), budget: context.budget };
+      const current = status();
+      if (current.status !== 'READY' || !current.planId) return undefined;
+      return {
+        planId: current.planId,
+        battleId: crypto.randomUUID(),
+        budget: options.context().budget,
+      };
     },
-    clear() {
-      selected = null;
-    },
+    clear,
   };
 }
 
