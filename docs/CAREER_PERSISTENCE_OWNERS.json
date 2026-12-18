@@ -1,6 +1,10 @@
 {
   "version": 1,
   "modules": {
+    "src/systems/combat/combat-station-movement.ts": {
+      "mode": "transient",
+      "reason": "Mission station goal delegates to the existing native movement owner; no independent pose or saved state."
+    },
     "src/systems/navigation/manual-flight-control.ts": {
       "mode": "transient",
       "reason": "Live keyboard commands leased to the selected physical actor; pose and equipment retain existing checkpoint owners. Input leases are never serialized."

@@ -11,6 +11,8 @@ import {
 import type { WorldMap, WorldPoint } from '../../core/world-types';
 import {
   preparePodTransfer,
+  canOfferNpcPodSignal,
+  finishSalvageTransfer,
   salvageSignal,
   randomWreckKind,
   randomFrom,
@@ -39,6 +41,8 @@ export interface SectorSalvageEventService {
   setPlayerSalvageEligible(eligible: boolean): void;
   offerCareerSignal(origin: WorldPoint, type: 'pod-recovery' | 'relics'): void;
   extractPod(id: string): boolean;
+  extractPodForNpc(id: string, npcId: string): boolean;
+  offerNpcPodSignal(origin: WorldPoint): void;
   acceptForPlayer(id: string): boolean;
   event(id: string | null): SectorSalvageEvent | null;
   advanceDay(day: number, playerPosition: WorldPoint, playerHasSalvager: boolean): void;
@@ -46,7 +50,11 @@ export interface SectorSalvageEventService {
   diagnoseDistress(id: string, engineeringSkill?: number): DistressActionResult | null;
   repairDistress(id: string, engineeringSkill: number): DistressActionResult | null;
   towDistress(id: string): DistressActionResult | null;
-  finishTowAtLocation(locationId: string | null, eventId?: string): DistressActionResult | null;
+  finishTowAtLocation(
+    locationId: string | null,
+    eventId?: string,
+    npcId?: string
+  ): DistressActionResult | null;
   evacuateDistress(id: string): DistressActionResult | null;
   resolveBoarding(id: string, victory: boolean): DistressActionResult | null;
   grantSalvageRights(id: string): boolean;
@@ -109,7 +117,7 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
   }
   get playerVisible(): readonly SectorSalvageEvent[] {
     return this.active.filter((event) =>
-      event.type === 'pod-recovery' && event.distressStage === 'towing'
+      event.type === 'pod-recovery' && (event.distressStage === 'towing' || event.claimedByNpcId)
         ? false
         : event.distressStage === 'towing' ||
           (this.playerSalvageEligible && this.currentDay < event.playerDeadlineDay)
@@ -246,30 +254,12 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
       towDestinationId: destination.id,
     };
   }
-  finishTowAtLocation(locationId: string | null, eventId?: string): DistressActionResult | null {
-    if (!locationId) return null;
-    const event = this.live().find(
-      (candidate) =>
-        (candidate.type === 'distress-rescue' || candidate.type === 'pod-recovery') &&
-        (!eventId || candidate.id === eventId) &&
-        candidate.distressStage === 'towing' &&
-        candidate.distressTowDestinationId === locationId
-    );
-    if (!event) return null;
-    const destination = this.world.locations.find((location) => location.id === locationId);
-    const reward = Math.max(0, event.distressPendingRewardCredits);
-    event.distressPendingRewardCredits = 0;
-    event.distressStage = 'resolved';
-    event.resolved = true;
-    return {
-      ...emptyResult(
-        event.type === 'pod-recovery'
-          ? `Überlebende bei ${destination?.name ?? locationId} übergeben.`
-          : `Abschleppung abgeschlossen: Havarist bei ${destination?.name ?? locationId} übergeben.`,
-        true
-      ),
-      rewardCredits: reward,
-    };
+  finishTowAtLocation(
+    locationId: string | null,
+    eventId?: string,
+    npcId?: string
+  ): DistressActionResult | null {
+    return finishSalvageTransfer(this.world, this.live(), locationId, eventId, npcId);
   }
   evacuateDistress(id: string): DistressActionResult | null {
     const event = this.distress(id);
@@ -315,7 +305,6 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
     const event = this.event(id);
     if (
       !event ||
-      event.type === 'pod-recovery' ||
       event.type === 'relics' ||
       event.playerAccepted ||
       event.distressStage === 'towing' ||
@@ -412,10 +401,22 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
   offerCareerSignal(origin: WorldPoint, type: 'pod-recovery' | 'relics'): void {
     if (!this.playerSalvageEligible) return;
     const active = this.live().find((e) => e.type === type);
-    if (active && active.playerDeadlineDay <= this.currentDay && active.distressStage !== 'towing')
+    if (
+      active &&
+      type !== 'pod-recovery' &&
+      active.playerDeadlineDay <= this.currentDay &&
+      active.distressStage !== 'towing'
+    )
       active.resolved = true;
     else if (active) return;
     this.spawnSpecial(this.currentDay, origin, type);
+  }
+  offerNpcPodSignal(origin: WorldPoint): void {
+    if (canOfferNpcPodSignal(this.events, this.currentDay))
+      this.spawnSpecial(this.currentDay, origin, 'pod-recovery');
+  }
+  extractPodForNpc(id: string, npcId: string): boolean {
+    return preparePodTransfer(this.world, this.event(id), npcId);
   }
   extractPod(id: string): boolean {
     return preparePodTransfer(this.world, this.event(id));

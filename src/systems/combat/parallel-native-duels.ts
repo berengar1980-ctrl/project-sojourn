@@ -19,6 +19,8 @@ import {
 } from './native-fleet-advance';
 import { fieldContactRevision } from './field-contact-authority';
 import {
+  configureExternalTarget,
+  encounterPriorityTarget,
   reassignNativeFleetTargets,
   repairNativeFleetSupportChains,
   type NativeFleetDriver,
@@ -37,7 +39,7 @@ import type {
   CombatVisualAsteroid,
 } from './strategic-combat-types';
 import type { StrategicCombatService } from './strategic-combat-service-types';
-import type { NativeDuelShip } from './native-fleet-ship-types';
+import type { NativeDuelShip, FleetEncounterPolicy } from './native-fleet-ship-types';
 export type { NativeDuelShip } from './native-fleet-ship-types';
 export interface ParallelNativeDuelSnapshot {
   readonly duels: readonly StrategicCombatSnapshot[];
@@ -229,7 +231,8 @@ export function createParallelNativeDuels(
   seed = 1,
   hostility: FleetHostility = defaultFleetHostility,
   conflictKeys?: ReadonlyMap<string, string>,
-  restoredDuel?: StrategicCombatService
+  restoredDuel?: StrategicCombatService,
+  encounterPolicy?: FleetEncounterPolicy
 ): ParallelNativeDuels {
   const first = ships.filter((ship) => ship.team === 'a');
   const second = ships.filter((ship) => ship.team === 'b');
@@ -286,6 +289,8 @@ export function createParallelNativeDuels(
     ...pairs.map(() => 'both' as const),
     ...supporters.map(() => 'attacker' as const),
   ];
+  configureExternalTarget(pairs, drivers, encounterPolicy);
+  const priorityTarget = encounterPriorityTarget(encounterPolicy, actorById);
   let elapsed = restoredDuel?.getSnapshot().elapsedSeconds ?? 0;
   let bystanders: readonly StrategicCombatBystander[] = [];
   let cachedSnapshot: ParallelNativeDuelSnapshot | null = null;
@@ -356,7 +361,8 @@ export function createParallelNativeDuels(
   const repairSupportChains = (): void =>
     repairNativeFleetSupportChains(
       { services, drivers, ships: actors, teams, hostility, escaped: escapedRecords },
-      playerTargeting.isRedLink
+      (source, target) =>
+        target === encounterPolicy?.externalTargetId || playerTargeting.isRedLink(source, target)
     );
 
   const advance = (seconds: number, beforePrimaryAttackerReplacement?: () => void): void => {
@@ -381,6 +387,7 @@ export function createParallelNativeDuels(
       bystanders,
       ramContacts,
       boarding,
+      ...(encounterPolicy ? { encounterPolicy } : {}),
     });
     playerTargeting.resolveFreedShips(previousEngagements);
     playerTargeting.restoreTargetsAfterLoss();
@@ -392,6 +399,7 @@ export function createParallelNativeDuels(
       teams,
       hostility,
       escaped: escapedRecords,
+      ...(priorityTarget ? { priorityTarget } : {}),
     });
     repairSupportChains();
     playerTargeting.settleLinks();

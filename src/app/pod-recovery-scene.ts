@@ -1,18 +1,16 @@
+import { copyHullScars } from '../core/hull-scars';
 import { createPodRecoveryBattle } from './pod-recovery-fleet';
 import { createPlayerCombatant } from './game-controller-combat';
-import { liveFieldBystanders } from './game-controller-field-traffic';
-import { createCombatant } from '../systems/combat/strategic-combat-geometry';
 import { syncSalvageCombatField } from '../systems/combat/field-combat-arena';
 import { hasClearTractorPath } from '../systems/combat/combat-tractor-pulse';
 import { getShipDefinition } from '../systems/ships';
 import type { SalvageSceneRuntime } from './game-controller-salvage-types';
 import type { SalvageField } from '../core/salvage-types';
-import type { StrategicCombatBystander } from '../systems/combat/strategic-combat-bystander-types';
 
 const PICKUP_SECONDS = 4;
 export class PodRecoveryScene {
   readonly fleet;
-  readonly neutral;
+  readonly recovery;
   readonly range;
   private oxygen = 120;
   private held = 0;
@@ -20,12 +18,11 @@ export class PodRecoveryScene {
   private status = 'Kapsel anfliegen';
   private ended = false;
   constructor(field: SalvageField, options: SalvageSceneRuntime['options'], range: number) {
-    this.fleet = createPodRecoveryBattle(field);
-    this.neutral = createCombatant(
-      createPlayerCombatant(options.ship, options.runtimeOptions ?? {}),
-      'attacker',
-      this.fleet.duels[0]!.getArena()
+    this.fleet = createPodRecoveryBattle(
+      field,
+      createPlayerCombatant(options.ship, options.runtimeOptions ?? {})
     );
+    this.recovery = this.fleet.getActor('player')!;
     this.range = range;
   }
   get recovered() {
@@ -47,7 +44,13 @@ export class PodRecoveryScene {
     const actors = new Map(duels.flatMap((d) => [d.attacker, d.defender]).map((a) => [a.id, a]));
     const ships = [...actors.values()].flatMap((a) => {
       const ship = getShipDefinition(a.shipId);
-      if (!ship || a.hullHp <= 0 || state.escapedShipIds.includes(a.id)) return [];
+      if (
+        a.id === this.recovery.setup.id ||
+        !ship ||
+        a.hullHp <= 0 ||
+        state.escapedShipIds.includes(a.id)
+      )
+        return [];
       return [
         {
           ...a,
@@ -65,35 +68,34 @@ export class PodRecoveryScene {
     });
     return { duels, ships };
   }
-  private contact(context: SalvageSceneRuntime): StrategicCombatBystander {
-    const { service, field, options } = context;
-    const ship = service.getShipState();
-    const player = liveFieldBystanders(field).find((s) => s.id === 'player');
-    return {
-      ...player,
-      id: 'player',
-      shipId: options.ship.id,
-      position: ship.position,
-      headingRadians: ship.headingRadians,
-      onWeaponHit: (hit) => {
-        const { shield, hull } = service.getShipSystems();
-        if (!shield || !hull || hull.currentHp <= 0) return;
-        const target = this.neutral;
-        target.position = { ...ship.position };
-        target.headingRadians = ship.headingRadians;
-        target.shieldHp = shield.currentHp;
-        target.hullHp = hull.currentHp;
-        target.shieldImpacts.length = 0;
-        hit(target);
-        service.receiveCrossfire(target);
-      },
-    };
+  /** Civilian service owns flight; the fleet owns only the opposing AI. */
+  private syncRecoveryTarget(context: SalvageSceneRuntime): void {
+    const ship = context.service.getShipState();
+    const { shield, hull } = context.service.getShipSystems();
+    const target = this.recovery;
+    target.position = { ...ship.position };
+    target.velocity = { ...ship.velocity };
+    target.headingRadians = ship.headingRadians;
+    if (shield) target.shieldHp = shield.currentHp;
+    if (hull) {
+      target.hullHp = hull.currentHp;
+      target.hullScars = copyHullScars(hull.scars);
+    }
+    target.shieldImpacts.length = 0;
   }
   tick(context: SalvageSceneRuntime, dt: number) {
     if (this.ended) return;
     const { field, service, options } = context;
-    this.fleet.setBystanders([this.contact(context)]);
+    this.syncRecoveryTarget(context);
+    const { shieldHp, hullHp } = this.recovery;
     this.fleet.advance(dt);
+    if (shieldHp !== this.recovery.shieldHp || hullHp !== this.recovery.hullHp) {
+      service.receiveCrossfire(this.recovery);
+    }
+    // Shared native contact corrections are published to the original civilian pose.
+    const pose = service.getShipState();
+    Object.assign(pose.position, this.recovery.position);
+    Object.assign(pose.velocity, this.recovery.velocity);
     const arena = this.fleet.duels[0]!.getArena();
     syncSalvageCombatField(field, { arena });
     if (service.getShipSystems().hull?.currentHp === 0) {

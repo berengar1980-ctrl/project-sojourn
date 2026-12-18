@@ -2554,3 +2554,16 @@ multipliers apply only to detached FleetCombat setup definitions before a test
 starts. No movement, tactical policy, collision or projectile integration is
 replaced. The seeded diagnostics test compares identical simulations with and
 without observations, in addition to the existing weapon and architecture gates.
+
+### Kapselwache im Rang-5-Einsatz
+
+Die bestehende native Flottenkoordination erhält ausschließlich beim
+Rettungseinsatz eine optionale Ziel-/Halteposten-Policy. Der zivile
+Berger bleibt im Bergungsflugdienst integriert; die Flotte sieht einen
+synchronisierten, extern gesteuerten Zielakteur ohne eigenen
+Flug- oder Waffen-Tick. Der Wachposten nutzt die vorhandene Schub- und
+Driftintegration. Treffer und Kontakte verwenden dieselben nativen
+Pfade; Hüllen- und Schildzustand werden an den Bergungsdienst übergeben.
+Die NPC-Sektorsimulation berechnet nur abstrakte Exposition und Salven
+mit derselben generierten Aufstellung und Schadensfunktion, ohne
+lokales Feld oder zusätzlichen Physiksolver. Keine neue F01–F09-Abnahme.

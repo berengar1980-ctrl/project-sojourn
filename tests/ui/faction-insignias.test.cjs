@@ -103,7 +103,7 @@ for (let seed = 0; seed < 100; seed++) {
   const rescue = podRecoveryRoster(seed);
   const [first, second] = ['a', 'b'].map((team) => {
     const ships = rescue.filter((ship) => ship.team === team);
-    assert.equal(ships.length, 6);
+    assert.equal(ships.length, team === 'a' ? 5 : 6);
     const mark = validateInsignia(ships[0].setup.insignia);
     assert(!reserved.has(mark.symbol), 'Permanent faction symbols remain exclusive');
     for (const ship of ships) assert.deepEqual(ship.setup.insignia, mark);

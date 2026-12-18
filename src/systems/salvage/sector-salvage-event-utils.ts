@@ -105,7 +105,7 @@ export function salvageSignal(
     description: relic
       ? 'Flugschreiber im Wrackfeld auslesen und ein modifiziertes Schiffsmodul bergen. Der Fund gehört dir.'
       : pod
-        ? 'Veylan und Mercator im Gefecht. Kapsel mit Traktor bergen, Feld verlassen und Überlebende abliefern. Prämie 4.500 Cr.'
+        ? 'Fünf Angreifer gegen sechs Verteidiger. Eine Kapselwache und freie Verteidiger greifen den Berger an. Kapsel bergen, entkommen und Überlebende abliefern. Prämie 4.500 Cr.'
         : 'Auspexanalyse meldet ein ungewöhnlich gut erhaltenes Wrack. Modifizierte Schiffssysteme möglich.',
     position: eventPosition(world, origin, random),
     wreckKind: kind,
@@ -135,11 +135,15 @@ export function salvageSignal(
   };
 }
 
-export function preparePodTransfer(world: WorldMap, event: SectorSalvageEvent | null): boolean {
+export function preparePodTransfer(
+  world: WorldMap,
+  event: SectorSalvageEvent | null,
+  npcId?: string
+): boolean {
   if (
     !event ||
     event.type !== 'pod-recovery' ||
-    !event.playerAccepted ||
+    (npcId === undefined ? !event.playerAccepted : event.claimedByNpcId !== npcId) ||
     event.distressStage === 'towing'
   )
     return false;
@@ -149,4 +153,48 @@ export function preparePodTransfer(world: WorldMap, event: SectorSalvageEvent | 
   event.distressStage = 'towing';
   event.distressPendingRewardCredits = event.distressRewardMin;
   return true;
+}
+
+export function finishSalvageTransfer(
+  world: WorldMap,
+  events: readonly SectorSalvageEvent[],
+  locationId: string | null,
+  eventId?: string,
+  npcId?: string
+): DistressActionResult | null {
+  if (!locationId) return null;
+  const event = events.find(
+    (candidate) =>
+      (candidate.type === 'distress-rescue' || candidate.type === 'pod-recovery') &&
+      (!eventId || candidate.id === eventId) &&
+      (candidate.type !== 'pod-recovery' || (candidate.claimedByNpcId ?? undefined) === npcId) &&
+      candidate.distressStage === 'towing' &&
+      candidate.distressTowDestinationId === locationId
+  );
+  if (!event) return null;
+  const destination = world.locations.find((location) => location.id === locationId);
+  const reward = Math.max(0, event.distressPendingRewardCredits);
+  event.distressPendingRewardCredits = 0;
+  event.distressStage = 'resolved';
+  event.resolved = true;
+  return {
+    ...emptyResult(
+      event.type === 'pod-recovery'
+        ? `Überlebende bei ${destination?.name ?? locationId} übergeben.`
+        : `Abschleppung abgeschlossen: Havarist bei ${destination?.name ?? locationId} übergeben.`,
+      true
+    ),
+    rewardCredits: reward,
+  };
+}
+
+/** At most one background rescue signal every eight days, no new save state. */
+export function canOfferNpcPodSignal(events: readonly SectorSalvageEvent[], day: number): boolean {
+  return (
+    day > 0 &&
+    day % 8 === 0 &&
+    !events.some(
+      (event) => event.type === 'pod-recovery' && (!event.resolved || event.createdDay === day)
+    )
+  );
 }

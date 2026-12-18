@@ -4,6 +4,7 @@ import {
   type FleetHostility,
 } from './native-fleet-hostility';
 import type { MutableCombatant, StrategicCombatSide } from './strategic-combat-types';
+import type { FleetEncounterPolicy } from './native-fleet-ship-types';
 import type { StrategicCombatService } from './strategic-combat-service-types';
 
 export type NativeFleetDriver = StrategicCombatSide | 'both';
@@ -16,6 +17,7 @@ interface FleetAssignment {
   readonly teams: ReadonlyMap<string, string>;
   readonly hostility?: FleetHostility;
   readonly escaped: ReadonlySet<string>;
+  readonly priorityTarget?: (source: MutableCombatant) => MutableCombatant | undefined;
 }
 
 interface Engagement {
@@ -107,6 +109,9 @@ function chooseTarget(
   context: FleetAssignment,
   engagements: readonly Engagement[]
 ): TargetChoice | null {
+  const priority = context.priorityTarget?.(free);
+  if (priority && live(priority, context) && enemy(free, priority, context))
+    return { opponent: priority };
   const opponents = context.ships
     .filter((ship) => live(ship, context) && enemy(free, ship, context))
     .sort((a, b) => separation(free, a) - separation(free, b));
@@ -236,4 +241,30 @@ export function repairNativeFleetSupportChains(
       targetService.redirectParallelSupport?.(link.owner);
     }
   }
+}
+
+export function configureExternalTarget(
+  pairs: readonly StrategicCombatService[],
+  drivers: NativeFleetDriver[],
+  policy?: FleetEncounterPolicy
+): void {
+  if (!policy) return;
+  const index = pairs.findIndex(
+    (service) => service.getStatus().attackerId === policy.externalTargetId
+  );
+  if (index < 0 || !pairs[index]?.setParallelDriver?.('defender')) {
+    throw new Error('External mission target requires a defender-owned pair');
+  }
+  drivers[index] = 'defender';
+}
+
+export function encounterPriorityTarget(
+  policy: FleetEncounterPolicy | undefined,
+  actors: ReadonlyMap<string, MutableCombatant>
+): ((source: MutableCombatant) => MutableCombatant | undefined) | undefined {
+  if (!policy) return undefined;
+  return (source) => {
+    const id = policy.priorityTargetId(source.setup.id);
+    return id ? actors.get(id) : undefined;
+  };
 }

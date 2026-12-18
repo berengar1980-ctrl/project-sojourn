@@ -263,6 +263,6 @@ export function salvageEventTarget(npc: object, id: unknown): boolean {
     'salvageEventId' in npc &&
     typeof id === 'string' &&
     id === npc.salvageEventId &&
-    /^salvage-(?:special|distress)-[0-9]+-[0-9]+$/.test(id)
+    /^salvage-(?:special(?:-pod)?|distress)-[0-9]+-[0-9]+$/.test(id)
   );
 }
