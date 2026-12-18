@@ -41,13 +41,12 @@ export function drawShipInsignia(
   insignia: ShipInsignia | undefined,
   geometry: ShipScreenGeometry
 ): void {
-  if (!insignia || geometry.width < 10) return;
+  if (!insignia || geometry.width <= 0) return;
   const tile = tintedTile(insignia);
   if (!tile) return;
-  // Match the old pirate mark footprint (1.04 × size plus 1.35px stroke).
+  // Hull-relative decal: the visible motif occupies 20% of the rendered hull length.
   // The actual atlas motif occupies 96px out of each 128px cell.
-  const size = Math.max(5, Math.min(10, geometry.width * 0.42));
-  const cellWidth = (size * 1.04 + 1.35) * (128 / 96);
+  const cellWidth = geometry.width * 0.2 * (128 / 96);
   context.save();
   context.translate(geometry.center.x, geometry.center.y);
   context.rotate(geometry.angle);
