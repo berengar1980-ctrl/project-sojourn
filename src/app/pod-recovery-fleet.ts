@@ -1,4 +1,4 @@
-import { FACTION_INSIGNIAS } from '../core/ship-insignia';
+import { FACTION_INSIGNIAS, INSIGNIA_COUNT, validateTeamInsignias } from '../core/ship-insignia';
 import type { SalvageField } from '../core/salvage-types';
 import { clearCombatSpawn } from '../systems/combat/combat-field-spawns';
 import { salvageFieldCombatArena } from '../systems/combat/field-combat-arena';
@@ -12,10 +12,37 @@ import {
 import { duelCombatant } from '../ui/start/duel-combatant-setup';
 import { randomFleetDraft } from '../ui/start/fleet-scenario-roster';
 
+// Readable warm/cool pairs keep the two fleets distinct even at small zoom levels.
+const FLEET_COLOR_PAIRS = [
+  ['#f6b94e', '#55c9ef'],
+  ['#ee745b', '#68dbb3'],
+  ['#dc91f2', '#d2e86a'],
+  ['#f6a66f', '#92a7ff'],
+  ['#f08db1', '#69d6dd'],
+] as const;
+
+function podRecoveryInsignias(seed: number) {
+  // Independent visual stream: never consume the hull/loadout RNG.
+  const random = createMulberryRandom(seed ^ 0x2d99c36b);
+  const reserved = new Set<number>(Object.values(FACTION_INSIGNIAS).map((mark) => mark.symbol));
+  const symbols = Array.from({ length: INSIGNIA_COUNT }, (_, symbol) => symbol).filter(
+    (symbol) => !reserved.has(symbol)
+  );
+  const first = symbols.splice(Math.floor(random() * symbols.length), 1)[0]!;
+  const second = symbols[Math.floor(random() * symbols.length)]!;
+  const colors = FLEET_COLOR_PAIRS[Math.floor(random() * FLEET_COLOR_PAIRS.length)]!;
+  const swap = random() < 0.5;
+  return validateTeamInsignias([
+    { symbol: first, color: colors[swap ? 1 : 0] },
+    { symbol: second, color: colors[swap ? 0 : 1] },
+  ]);
+}
+
 export function podRecoveryRoster(seed: number): NativeDuelShip[] {
   const random = createMulberryRandom(seed);
   const hulls = getNpcShipDefinitions('patrol');
-  return ['a', 'b'].flatMap((team) => {
+  const insignias = podRecoveryInsignias(seed);
+  return ['a', 'b'].flatMap((team, teamIndex) => {
     const available = [...hulls];
     return Array.from({ length: 6 }, (_, i) => {
       const [hull] = available.splice(Math.floor(random() * available.length), 1);
@@ -30,7 +57,7 @@ export function podRecoveryRoster(seed: number): NativeDuelShip[] {
           ...duelCombatant(i, draft, hull),
           id,
           name,
-          insignia: FACTION_INSIGNIAS[team === 'a' ? 'veylan' : 'mercator'],
+          insignia: insignias[teamIndex]!,
         },
       };
     });

@@ -96,11 +96,27 @@ for (const ship of roster) {
   for (const actor of actors.filter((item) => item.id === ship.id))
     assert.deepEqual(actor.insignia, ship.setup.insignia);
 }
-for (const ship of podRecoveryRoster(42))
-  assert.deepEqual(
-    ship.setup.insignia,
-    FACTION_INSIGNIAS[ship.team === 'a' ? 'veylan' : 'mercator']
-  );
+const reserved = new Set(Object.values(FACTION_INSIGNIAS).map((mark) => mark.symbol));
+const rescueSymbols = new Set();
+const rescueColors = new Set();
+for (let seed = 0; seed < 100; seed++) {
+  const rescue = podRecoveryRoster(seed);
+  const [first, second] = ['a', 'b'].map((team) => {
+    const ships = rescue.filter((ship) => ship.team === team);
+    assert.equal(ships.length, 6);
+    const mark = validateInsignia(ships[0].setup.insignia);
+    assert(!reserved.has(mark.symbol), 'Permanent faction symbols remain exclusive');
+    for (const ship of ships) assert.deepEqual(ship.setup.insignia, mark);
+    rescueSymbols.add(mark.symbol);
+    rescueColors.add(mark.color);
+    return mark;
+  });
+  assert.notEqual(first.symbol, second.symbol);
+  assert.notEqual(first.color, second.color);
+  assert.deepEqual(rescue, podRecoveryRoster(seed));
+}
+assert(rescueSymbols.size > 20, 'Mission seeds produce varied symbols');
+assert(rescueColors.size > 4, 'Mission seeds produce varied colors');
 
 console.log(
   'PASS faction atlas, validated player profile, NPC affiliation, team and rescue fleet insignia'
