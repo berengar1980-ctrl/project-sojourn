@@ -1,7 +1,12 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
-import { localUrl, listLocalModels } from '../../scripts/sojourn-ollama-transport.cjs';
+import {
+  localUrl,
+  listLocalModels,
+  listGroqModels,
+  validateGroqKey,
+} from '../../scripts/sojourn-ollama-transport.cjs';
 
 export function parseOllamaConfig(value: unknown) {
   const data = value as { ollama?: unknown; model?: unknown } | null;
@@ -14,6 +19,24 @@ export function parseOllamaConfig(value: unknown) {
 export async function discoverOllama(value: unknown) {
   const config = parseOllamaConfig(value);
   return { models: await listLocalModels(config.ollama, AbortSignal.timeout(10000)) };
+}
+
+export function parsePlannerConfig(value: unknown, key?: string) {
+  const data = value as { provider?: unknown; model?: unknown } | null;
+  if (data?.provider === 'groq') {
+    if (data.model !== 'openai/gpt-oss-120b' && data.model !== 'openai/gpt-oss-20b')
+      throw new Error('Nicht unterstütztes Groq-Modell.');
+    return { provider: 'groq' as const, model: data.model, key: validateGroqKey(key), ollama: '' };
+  }
+  if (data?.provider !== undefined && data.provider !== 'ollama')
+    throw new Error('Unbekannter KI-Anbieter.');
+  return { provider: 'ollama' as const, ...parseOllamaConfig(value), key: '' };
+}
+
+export async function discoverGroq(value: unknown, key: string) {
+  const config = parsePlannerConfig(value, key);
+  if (config.provider !== 'groq') throw new Error('Groq auswählen.');
+  return listGroqModels(config.key, AbortSignal.timeout(10000));
 }
 
 type ProcessPhase = 'idle' | 'running' | 'finished' | 'error' | 'cancelled';
@@ -36,34 +59,38 @@ export function createOllamaProcess(spawnProcess: typeof spawn = spawn) {
       lines: [...lines],
     };
   }
-  function start(value: unknown, bridge: string, token: string) {
+  function start(value: unknown, bridge: string, token: string, groqKey?: string) {
     if (child) throw new Error('Ein KI-Planer läuft bereits.');
-    const config = parseOllamaConfig(value);
+    const config = parsePlannerConfig(value, groqKey);
     lines = [];
     started = Date.now();
     elapsed = 0;
     phase = 'running';
-    log('Starte Ollama-Planer: ' + config.ollama + ' · ' + config.model);
+    log('Starte ' + config.provider + '-Planer: ' + config.ollama + ' · ' + config.model);
     const processRef = spawnProcess(
       process.execPath,
       [
         resolve('scripts/sojourn-ollama-plan.cjs'),
-        '--ollama',
-        config.ollama,
+        '--provider',
+        config.provider,
+        ...(config.provider === 'ollama' ? ['--ollama', config.ollama] : []),
         '--bridge',
         bridge,
         '--model',
         config.model,
       ],
       {
-        env: { ...process.env, SOJOURN_AI_TOKEN: token },
+        env: { ...process.env, SOJOURN_AI_TOKEN: token, GROQ_API_KEY: config.key },
         windowsHide: true,
         stdio: ['ignore', 'pipe', 'pipe'],
       }
     );
     child = processRef;
     for (const stream of [processRef.stdout, processRef.stderr]) {
-      if (stream) createInterface({ input: stream }).on('line', log);
+      if (stream)
+        createInterface({ input: stream }).on('line', (line) =>
+          log(config.key ? line.split(config.key).join('[API-Key entfernt]') : line)
+        );
     }
     processRef.once('error', (error) => {
       if (phase !== 'cancelled') phase = 'error';

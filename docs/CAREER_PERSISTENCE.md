@@ -3288,3 +3288,12 @@ Die KI wählt nummerierte, bezahlbare Schiffsgruppen und einzelne kompatible
 Modulwechsel; Restbudget und freie Schiffsplätze kommen aus der vorhandenen
 Budgetlobby. Die endgültige Flotte wird weiterhin atomar validiert und erst
 dann angewendet. Keine zusätzliche Spielzustandsautorität oder Save-Migration.
+
+### Optionaler Groq-Anbieter
+
+Anbieter- und Modellwahl sind reine Browser-Anwendungspräferenzen. Der
+Groq-API-Key bleibt im Arbeitsspeicher des lokalen Entwicklungsservers und
+wird ausschließlich für Groq-Anfragen bzw. als Prozessumgebungsvariable an
+den Planer übergeben. Er gehört weder zum Career Save noch zum SQLite-
+Erfahrungsspeicher. Flottenwahl, Validierung und Gefechtserfassung bleiben
+unverändert; keine Save-Migration.

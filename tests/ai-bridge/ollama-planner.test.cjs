@@ -160,9 +160,12 @@ async function timeoutStops() {
     { recall: () => [] },
     transport
   );
-  await assert.rejects(planner.run(signal), /Ollama antwortete nicht innerhalb von 3 Sekunden/);
+  await assert.rejects(
+    planner.run(signal),
+    /KI-Anbieter antwortete nicht innerhalb von 3 Sekunden/
+  );
   assert.equal(calls, 1);
-  assert.match(failure, /Ollama antwortete nicht/);
+  assert.match(failure, /KI-Anbieter antwortete nicht/);
 }
 
 function resultEvidence() {

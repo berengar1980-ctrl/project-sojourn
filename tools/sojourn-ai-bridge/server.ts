@@ -1,7 +1,9 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import { createOllamaProcess, discoverOllama } from './ollama-process';
+import { createOllamaProcess, discoverOllama, discoverGroq } from './ollama-process';
+
+import { validateGroqKey } from '../../scripts/sojourn-ollama-transport.cjs';
 
 const PREFIX = '/__sojourn/ai';
 const LEASE_MS = 15_000;
@@ -109,6 +111,21 @@ function queue(
 /** Dev-server only. Browser activation and independent bearer credentials are mandatory. */
 export function sojournAiBridgePlugin(): Plugin {
   let session: Session | undefined;
+  let groqKey = process.env.GROQ_API_KEY ?? '';
+  async function groqSettings(path: string, request: IncomingMessage, response: ServerResponse) {
+    try {
+      const config = await json(request, MAX_BODY_BYTES);
+      if (!object(config)) throw new Error('Ungültige Groq-Einstellungen.');
+      if (config.clear === true) groqKey = '';
+      if (config.apiKey) groqKey = validateGroqKey(config.apiKey);
+      const result = path === '/groq-models' ? await discoverGroq(config, groqKey) : {};
+      respond(response, 200, { ...result, hasKey: Boolean(groqKey) });
+    } catch (error) {
+      respond(response, 400, {
+        error: error instanceof Error ? error.message : 'Groq nicht verfügbar.',
+      });
+    }
+  }
   function retire(): void {
     if (session) {
       session.planner.cancel();
@@ -123,6 +140,10 @@ export function sojournAiBridgePlugin(): Plugin {
   ): Promise<void> {
     if (request.method !== 'POST' || !sameOrigin(request)) {
       respond(response, 403, { error: 'Only the same-origin game tab can manage the bridge' });
+      return;
+    }
+    if (path === '/groq-settings' || path === '/groq-models') {
+      await groqSettings(path, request, response);
       return;
     }
     if (path === '/ollama-models') {
@@ -207,7 +228,8 @@ export function sojournAiBridgePlugin(): Plugin {
           current.planner.start(
             payload,
             'http://' + request.headers.host + PREFIX,
-            current.accessToken
+            current.accessToken,
+            groqKey
           )
         );
       } else if (path === '/planner-cancel') {
@@ -236,7 +258,15 @@ export function sojournAiBridgePlugin(): Plugin {
       return;
     }
     if (
-      ['/activate', '/deactivate', '/poll', '/reply', '/ollama-models'].includes(path) ||
+      [
+        '/activate',
+        '/deactivate',
+        '/poll',
+        '/reply',
+        '/ollama-models',
+        '/groq-settings',
+        '/groq-models',
+      ].includes(path) ||
       path.startsWith('/planner-')
     ) {
       await browserRequest(path, request, response);

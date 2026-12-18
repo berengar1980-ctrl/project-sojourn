@@ -6,11 +6,12 @@ const { EventEmitter } = require('node:events');
 const { PassThrough } = require('node:stream');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
-const { createOllamaProcess, parseOllamaConfig } = loadStandaloneTypeScriptModule(
-  root,
-  'tools/sojourn-ai-bridge/ollama-process.ts'
-);
-const { listLocalModels } = require('../../scripts/sojourn-ollama-transport.cjs');
+const { createOllamaProcess, parseOllamaConfig, parsePlannerConfig } =
+  loadStandaloneTypeScriptModule(root, 'tools/sojourn-ai-bridge/ollama-process.ts');
+const {
+  listLocalModels,
+  createAgentTransport,
+} = require('../../scripts/sojourn-ollama-transport.cjs');
 const config = { ollama: 'http://192.168.178.51:11434', model: 'qwen3:8b' };
 
 async function checkModels() {
@@ -68,8 +69,66 @@ function checkProcess() {
   assert(!planner.status().lines.join('\n').includes('private-token'));
 }
 
+async function checkGroq() {
+  const key = 'gsk_fake_test_key_123456';
+  const model = 'openai/gpt-oss-120b';
+  const headers = new Headers({
+    'x-ratelimit-remaining-requests': '99',
+    'x-ratelimit-remaining-tokens': '7000',
+  });
+  assert.throws(() => parsePlannerConfig({ provider: 'groq', model }, 'invalid'));
+  assert.equal(parsePlannerConfig({ provider: 'groq', model }, key).model, model);
+  let limited = false;
+  const transport = createAgentTransport({
+    provider: 'groq',
+    groqKey: key,
+    model,
+    bridge: 'http://localhost:5173/__sojourn/ai',
+    token: 'bridge-token',
+    fetchImpl: async (url, init) => {
+      assert.equal(init.redirect, 'error');
+      if (url.endsWith('/health'))
+        return { ok: true, json: async () => ({ connected: true, protocol: 1 }) };
+      assert(url.startsWith('https://api.groq.com/openai/v1/'));
+      assert.equal(init.headers.Authorization, 'Bearer ' + key);
+      if (url.endsWith('/models'))
+        return { ok: true, headers, json: async () => ({ data: [{ id: model }] }) };
+      if (limited) return { ok: false, status: 429, headers: new Headers({ 'retry-after': '90' }) };
+      const body = JSON.parse(init.body);
+      assert.equal(body.model, model);
+      assert.equal(body.response_format.json_schema.strict, true);
+      assert.deepEqual(body.response_format.json_schema.schema.properties.choice.enum, ['READY']);
+      return {
+        ok: true,
+        headers,
+        json: async () => ({
+          choices: [{ finish_reason: 'stop', message: { content: '{"choice":"READY"}' } }],
+          usage: { total_tokens: 123 },
+        }),
+      };
+    },
+  });
+  const signal = AbortSignal.timeout(1000);
+  await transport.connect(signal);
+  const answer = await transport.ask(
+    [],
+    { type: 'object', properties: { choice: { type: 'string', enum: ['READY'] } } },
+    { temperature: 0.1 },
+    signal
+  );
+  assert.equal(answer.usage.total_tokens, 123);
+  assert.equal(answer.limits.requestsRemaining, '99');
+  assert(!JSON.stringify(answer).includes(key));
+  limited = true;
+  await assert.rejects(
+    transport.ask([], { type: 'object' }, { temperature: 0.1 }, signal),
+    /Kontingent erreicht.*90/
+  );
+}
+
 checkProcess();
 checkModels()
+  .then(checkGroq)
   .then(() => console.log('PASS integrated planner process, cancellation and local models'))
   .catch((error) => {
     console.error(error);

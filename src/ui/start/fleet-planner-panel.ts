@@ -1,5 +1,5 @@
 import type { createAiBridgeClient } from '../ai-bridge/bridge-client';
-import { ollamaRequestConfig } from '../settings/ollama-settings';
+import { aiRequestConfig } from '../settings/ollama-settings';
 import type { FleetAiStatus } from './fleet-ai-planning';
 
 interface PlannerStatus {
@@ -117,7 +117,7 @@ export function createFleetPlannerPanel(
     ui.log.textContent = '';
     ui.status.textContent = 'Starte KI-Planer …';
     try {
-      const result = (await bridge.plannerRequest('start', ollamaRequestConfig())) as PlannerStatus;
+      const result = (await bridge.plannerRequest('start', aiRequestConfig())) as PlannerStatus;
       if (current !== epoch) return;
       show(result);
       void poll(current);

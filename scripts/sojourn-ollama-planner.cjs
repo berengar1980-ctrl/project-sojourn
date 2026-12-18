@@ -306,9 +306,9 @@ async function askForSelection(transport, messages, format, step, timeoutMs, sig
   } catch (error) {
     if (error.name === 'TimeoutError' && !signal.aborted)
       throw new Error(
-        'Ollama antwortete nicht innerhalb von ' +
+        'KI-Anbieter antwortete nicht innerhalb von ' +
           timeoutMs / 1000 +
-          ' Sekunden. Modell auf dem KI-Rechner prüfen oder qwen3:4b wählen.',
+          ' Sekunden. Verbindung und gewähltes Modell prüfen.',
         { cause: error }
       );
     throw error;
@@ -331,7 +331,13 @@ async function chooseOption(state, candidates, choices, extra = {}) {
     );
     try {
       const decision = decodeChoice(answer.content, choices);
-      log({ step: state.step, seconds: answer.seconds, decision });
+      log({
+        step: state.step,
+        seconds: answer.seconds,
+        decision,
+        usage: answer.usage,
+        limits: answer.limits,
+      });
       return { ...choices.get(decision.choice), rationale: decision.rationale };
     } catch (error) {
       correction = error.message;
