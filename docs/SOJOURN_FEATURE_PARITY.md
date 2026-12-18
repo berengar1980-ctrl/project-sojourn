@@ -3572,3 +3572,10 @@ Haltbarkeit. Patrol und Bergung verwenden Variante 03. Die Empfehlung
 berücksichtigt den Preis, die gewählte Kartenart und die Grenze von sechs
 Schiffen, bleibt editierbar und lässt Team B unverändert. Die Bewertung ist
 eine Heuristik, keine Gefechtssimulation; keine Änderung am Kampfsystem.
+
+## Review-Log (2026-12-18): Groq-Fehlerdiagnose
+
+**keine Statusänderung** der Feature-IDs. Anbieterfehler werden mit bereinigter
+Meldung angezeigt. JSON-Generierungsfehler erhalten einen begrenzten erneuten
+Versuch; bei wiederholtem Modellfehler bleibt eine bereits gültige Flotte
+zur normalen Budgetvalidierung erhalten. Keine Änderung der Kampfregeln.

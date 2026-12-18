@@ -79,6 +79,7 @@ async function checkGroq() {
   assert.throws(() => parsePlannerConfig({ provider: 'groq', model }, 'invalid'));
   assert.equal(parsePlannerConfig({ provider: 'groq', model }, key).model, model);
   let retryAfter = null;
+  let badRequest = false;
   const transport = createAgentTransport({
     provider: 'groq',
     groqKey: key,
@@ -98,6 +99,14 @@ async function checkGroq() {
         retryAfter = null;
         return { ok: false, status: 429, headers: new Headers({ 'retry-after': value }) };
       }
+      if (badRequest)
+        return {
+          ok: false,
+          status: 400,
+          json: async () => ({
+            error: { code: 'json_validate_failed', message: 'Invalid JSON ' + key },
+          }),
+        };
       const body = JSON.parse(init.body);
       assert.equal(body.model, model);
       assert.equal(body.response_format.json_schema.strict, true);
@@ -135,6 +144,14 @@ async function checkGroq() {
   await assert.rejects(
     transport.ask([], { type: 'object' }, { temperature: 0.1 }, signal),
     /Kontingent erreicht.*90/
+  );
+  badRequest = true;
+  await assert.rejects(
+    transport.ask([], { type: 'object' }, { temperature: 0.1 }, signal),
+    (error) =>
+      error.code === 'GROQ_MODEL_OUTPUT' &&
+      error.message.includes('Invalid JSON [redacted]') &&
+      !error.message.includes(key)
   );
 }
 

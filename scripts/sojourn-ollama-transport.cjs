@@ -66,6 +66,21 @@ function groqLimits(headers) {
   };
 }
 
+async function groqError(response, key) {
+  const data = await response.json().catch(() => null);
+  const code = data?.error?.code;
+  const message = String(data?.error?.message ?? 'Keine Fehlerdetails vom Anbieter')
+    .split(key)
+    .join('[redacted]')
+    .replace(/gsk_[A-Za-z0-9_-]+/g, '[redacted]')
+    .replace(/\s+/g, ' ')
+    .slice(0, 500);
+  const error = new Error('Groq HTTP ' + response.status + ' – ' + message);
+  if (response.status === 400 && code === 'json_validate_failed')
+    error.code = 'GROQ_MODEL_OUTPUT';
+  return error;
+}
+
 async function groqRequest(path, key, signal, fetchImpl, timeoutMs, body) {
   const request = () =>
     fetchImpl(GROQ_URL + path, {
@@ -97,8 +112,7 @@ async function groqRequest(path, key, signal, fetchImpl, timeoutMs, body) {
         (response.headers.get('retry-after') ?? 'unbekannt') +
         ' s. Planung beendet.'
     );
-  if (!response.ok)
-    throw new Error('Groq HTTP ' + response.status + ' – API-Key, Modell oder Kontingent prüfen.');
+  if (!response.ok) throw await groqError(response, key);
   return { data: await response.json(), limits: groqLimits(response.headers) };
 }
 
@@ -137,7 +151,9 @@ async function askGroq({ key, model, messages, format, options, signal, fetchImp
   );
   const result = data.choices?.[0];
   if (result?.finish_reason !== 'stop' || typeof result.message?.content !== 'string')
-    throw new Error('Unvollständige Groq-Modellantwort.');
+    throw Object.assign(new Error('Unvollständige Groq-Modellantwort.'), {
+      code: 'GROQ_MODEL_OUTPUT',
+    });
   return {
     content: result.message.content,
     seconds: (Date.now() - started) / 1000,
