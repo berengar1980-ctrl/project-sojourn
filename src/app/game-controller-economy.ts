@@ -1,3 +1,4 @@
+import { resolveNpcPodRecovery } from './pod-recovery-lod';
 import { freightManagedNpc } from '../systems/operations/freight-contract-service';
 import { fieldSecurityDroneCount, isSecurityDrone } from '../core/security-drone';
 import { isLogisticsDepotId } from '../core/logistics-depot';
@@ -247,6 +248,7 @@ function makeNpcSalvageEvents(
   research: ControllerEconomy['shipyardResearch']
 ) {
   return createNpcSalvageEventService({
+    resolvePodRecovery: resolveNpcPodRecovery,
     world: narrowsSector,
     sector,
     events,

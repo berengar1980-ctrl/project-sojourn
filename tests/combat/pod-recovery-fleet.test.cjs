@@ -7,12 +7,15 @@ const { createPodField, createPodRecoveryBattle, podRecoveryRoster } = load(
   'src/app/pod-recovery-fleet.ts'
 );
 const { getShipDefinition } = load('src/systems/ships/ship-registry.ts');
+const { createPlayerCombatant } = load('src/app/game-controller-combat.ts');
+const playerSetup = createPlayerCombatant(getShipDefinition('salvage-100m-player-01'), {});
 const maps = new Set();
 for (let seed = 1; seed <= 12; seed++) {
   const ships = podRecoveryRoster(seed);
   assert.deepEqual(ships, podRecoveryRoster(seed));
-  assert.equal(new Set(ships.map((s) => s.id)).size, 12);
-  for (const team of ['a', 'b']) assert.equal(ships.filter((s) => s.team === team).length, 6);
+  assert.equal(new Set(ships.map((s) => s.id)).size, 11);
+  for (const team of ['a', 'b'])
+    assert.equal(ships.filter((s) => s.team === team).length, team === 'a' ? 5 : 6);
   for (const { id, setup } of ships) {
     assert.equal(id, setup.id);
     assert.equal(getShipDefinition(setup.shipId).role, 'patrol');
@@ -20,7 +23,7 @@ for (let seed = 1; seed <= 12; seed++) {
     assert.ok(setup.weapons.length, setup.shipId);
   }
   const { map, field } = createPodField(seed, 'rescue');
-  const fleet = createPodRecoveryBattle(field);
+  const fleet = createPodRecoveryBattle(field, playerSetup);
   maps.add(map.id);
   assert.equal(fleet.fieldActors().length, 12);
   const state = fleet.tick(0.05);
@@ -50,11 +53,11 @@ assert.ok(!events.claimForNpc(signal.id, 'outsider'));
 const { field } = createPodField(4, signal.id);
 const options = { ship: getShipDefinition('salvage-100m-player-01'), log: { write: () => {} } };
 const mission = new PodRecoveryScene(field, options, 350);
-assert.equal(mission.presentation().ships.length, 12);
+assert.equal(mission.presentation().ships.length, 11);
 const pod = field.wrecks[0];
 const position = { x: pod.position.x - 70, y: pod.position.y };
 const service = {
-  getShipState: () => ({ position, headingRadians: 0 }),
+  getShipState: () => ({ position, velocity: { x: 0, y: 0 }, headingRadians: 0 }),
   getShipSystems: () => ({ hull: { currentHp: 900 }, shield: { currentHp: 500 } }),
   receiveCrossfire: () => {},
 };
@@ -143,7 +146,7 @@ assert.equal(view.rescue.range, 340);
 const rescueMarks = new Map(
   podRecoveryRoster(realField.seed).map((ship) => [ship.id, ship.setup.insignia])
 );
-assert.equal(view.npcShips.filter((n) => n.id.startsWith('rescue-')).length, 12);
+assert.equal(view.npcShips.filter((n) => n.id.startsWith('rescue-')).length, 11);
 for (const ship of view.npcShips.filter((n) => n.id.startsWith('rescue-'))) {
   assert.deepEqual(ship.insignia, rescueMarks.get(ship.id));
 }
@@ -169,7 +172,7 @@ const danger = new PodRecoveryScene(exposed, options, 0);
 const center = { x: exposed.width / 2, y: exposed.height / 2 };
 let shieldHp = 500;
 const exposedService = {
-  getShipState: () => ({ position: center, headingRadians: 0 }),
+  getShipState: () => ({ position: center, velocity: { x: 0, y: 0 }, headingRadians: 0 }),
   getShipSystems: () => ({ hull: { currentHp: 900 }, shield: { currentHp: shieldHp } }),
   receiveCrossfire: (condition) => {
     shieldHp = condition.shieldHp;
@@ -178,6 +181,50 @@ const exposedService = {
 for (let i = 0; i < 900 && shieldHp === 500; i++) {
   danger.tick({ options, field: exposed, service: exposedService }, 1 / 30);
 }
-assert.ok(shieldHp < 500, 'neutral catches live crossfire');
+assert.ok(shieldHp < 500, 'nearby recovery ship receives live targeted damage');
 assert.ok(!danger.recovered);
-assert.ok(!danger.fleet.fieldActors().some((actor) => actor.setup.id === 'player'));
+assert.equal(
+  danger.fleet.getCombatOwner('player'),
+  null,
+  'Recovery ship keeps its civilian flight owner'
+);
+
+const guardField = createPodField(4, 'guard-test').field;
+const guardBattle = createPodRecoveryBattle(guardField, playerSetup);
+const guardRoster = podRecoveryRoster(guardField.seed);
+const guardId = guardRoster.at(-1).id;
+const player = guardBattle.getActor('player');
+const guard = guardBattle.getActor(guardId);
+const podPosition = guardField.wrecks[0].position;
+player.position = { x: 80, y: 80 };
+const originalPlayerPosition = { ...player.position };
+guardBattle.advance(0.05);
+assert.deepEqual(
+  player.position,
+  originalPlayerPosition,
+  'External recovery ship must never be driven by the fleet'
+);
+assert.equal(guard.combatIntent, 'KAPSELWACHE');
+const firstAttacker = guardRoster.find((ship) => ship.team === 'a');
+const firstDefender = guardRoster.find((ship) => ship.team === 'b');
+guardBattle.getActor(firstAttacker.id).hullHp = 0;
+guardBattle.advance(0.05);
+const freeOwner = guardBattle.getCombatOwner(firstDefender.id);
+assert.equal(
+  freeOwner.service.getStatus().attackerId,
+  'player',
+  'Free defender prioritizes recovery over remaining attackers'
+);
+assert.equal(
+  guardBattle.getActor(guardId),
+  guard,
+  'The same guard actor survives role transitions'
+);
+player.position = { x: podPosition.x - 100, y: podPosition.y };
+guardBattle.advance(0.05);
+assert.notEqual(
+  guard.combatIntent,
+  'KAPSELWACHE',
+  'Approaching salvager activates guard combat movement'
+);
+assert.equal(guardBattle.getCombatOwner('player'), null);

@@ -8,7 +8,9 @@ import { createDuelField, DUEL_MAPS } from '../systems/combat/duel-arena-presets
 import {
   createParallelNativeDuels,
   type NativeDuelShip,
+  type ParallelNativeDuels,
 } from '../systems/combat/parallel-native-duels';
+import type { StrategicCombatantSetup } from '../systems/combat/strategic-combat-types';
 import { duelCombatant } from '../ui/start/duel-combatant-setup';
 import { randomFleetDraft } from '../ui/start/fleet-scenario-roster';
 
@@ -44,7 +46,7 @@ export function podRecoveryRoster(seed: number): NativeDuelShip[] {
   const insignias = podRecoveryInsignias(seed);
   return ['a', 'b'].flatMap((team, teamIndex) => {
     const available = [...hulls];
-    return Array.from({ length: 6 }, (_, i) => {
+    return Array.from({ length: team === 'a' ? 5 : 6 }, (_, i) => {
       const [hull] = available.splice(Math.floor(random() * available.length), 1);
       if (!hull) throw new Error('Insufficient hull variants for rescue battle');
       const draft = randomFleetDraft(hull, random);
@@ -110,10 +112,62 @@ export function createPodField(seed: number, locationId: string) {
   });
   return { map, field: scene };
 }
-export function createPodRecoveryBattle(field: SalvageField) {
-  return createParallelNativeDuels(
-    podRecoveryRoster(field.seed),
-    salvageFieldCombatArena(field),
-    field.seed
+const GUARD_OFFSET = 220;
+const GUARD_RANGE = 600;
+const GUARD_LEASH = 800;
+
+export function createPodRecoveryBattle(
+  field: SalvageField,
+  recovery: StrategicCombatantSetup
+): ParallelNativeDuels {
+  const roster = podRecoveryRoster(field.seed);
+  const guard = roster.at(-1)!;
+  const arena = salvageFieldCombatArena(field);
+  const podId = 'pod-' + field.sourceLocationId;
+  const pod = field.wrecks.find((wreck) => wreck.id === podId)!;
+  const guardStart = clearCombatSpawn(arena, {
+    x: pod.position.x + GUARD_OFFSET,
+    y: pod.position.y,
+  });
+  const offset = { x: guardStart.x - pod.position.x, y: guardStart.y - pod.position.y };
+  const station = () => {
+    const current = fleet.duels[0]!.getArena().asteroids?.find((body) => body.id === podId);
+    return current
+      ? {
+          x: Math.max(50, Math.min(arena.width - 50, current.position.x + offset.x)),
+          y: Math.max(50, Math.min(arena.height - 50, current.position.y + offset.y)),
+        }
+      : undefined;
+  };
+  const defenders = new Set(roster.filter((ship) => ship.team === 'b').map((ship) => ship.id));
+  const fleet: ParallelNativeDuels = createParallelNativeDuels(
+    [
+      ...roster.slice(0, -1),
+      { ...guard, position: guardStart },
+      { id: recovery.id, team: 'a', setup: recovery },
+    ],
+    arena,
+    field.seed,
+    undefined,
+    undefined,
+    undefined,
+    {
+      externalTargetId: recovery.id,
+      priorityTargetId: (id) => (defenders.has(id) ? recovery.id : undefined),
+      stationTarget(id) {
+        if (id !== guard.id) return undefined;
+        const target = fleet.getActor(recovery.id);
+        const watcher = fleet.getActor(guard.id);
+        const post = station();
+        if (!post || !target || !watcher) return undefined;
+        const distance = Math.hypot(
+          target.position.x - (post.x - offset.x),
+          target.position.y - (post.y - offset.y)
+        );
+        const guardDistance = Math.hypot(watcher.position.x - post.x, watcher.position.y - post.y);
+        return distance > GUARD_RANGE || guardDistance > GUARD_LEASH ? post : undefined;
+      },
+    }
   );
+  return fleet;
 }

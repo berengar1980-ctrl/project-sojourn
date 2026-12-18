@@ -26,6 +26,7 @@ import {
   resolveCombatantCollision,
   resolveArenaObstacles,
 } from './strategic-combat-movement';
+import { moveCombatantToStation } from './combat-station-movement';
 import { maybeAttemptBoarding } from './combat-boarding-ai';
 import { setBoardingApproach } from './combat-boarding-approach';
 import {
@@ -193,7 +194,9 @@ function advanceCombatAttacks(
     maybeAttemptBoarding(
       runtime,
       (side) => tryFireGrapple(runtime, side),
-      sides,
+      contacts?.externalTarget
+        ? sides.filter((side) => !contacts.externalTarget?.(runtimeEnemy(runtime, side).setup.id))
+        : sides,
       contacts?.additionalBoardingHostiles
     );
 }
@@ -239,9 +242,16 @@ function advanceCombatMovement(
   sides: readonly StrategicCombatSide[],
   dt: number,
   claimImpact: AsteroidImpactClaim,
-  budget: FleetCombatContacts['planningBudget']
+  budget: FleetCombatContacts['planningBudget'],
+  stationTarget?: FleetCombatContacts['stationTarget']
 ): void {
   for (const side of sides) {
+    const ship = runtimeCombatant(runtime, side);
+    const station = stationTarget?.(ship.setup.id);
+    if (station) {
+      moveCombatantToStation(ship, station, runtime.arena, dt, claimImpact, budget);
+      continue;
+    }
     moveCombatant(
       runtimeCombatant(runtime, side),
       runtimeEnemy(runtime, side),
@@ -254,6 +264,42 @@ function advanceCombatMovement(
       runtime.grapple !== null
     );
   }
+}
+
+function advanceDrivenShieldImpacts(
+  runtime: StrategicCombatRuntime,
+  sides: readonly StrategicCombatSide[],
+  dt: number
+): void {
+  for (const side of sides) {
+    const ship = runtimeCombatant(runtime, side);
+    ship.shieldImpacts = advanceShieldImpacts(ship.shieldImpacts, dt);
+    if (ship.ramShieldImpacts) {
+      ship.ramShieldImpacts = advanceShieldImpacts(ship.ramShieldImpacts, dt);
+    }
+  }
+}
+
+function reviewDrivenTactics(
+  runtime: StrategicCombatRuntime,
+  sides: readonly StrategicCombatSide[],
+  contacts?: FleetCombatContacts
+): void {
+  for (const side of sides) {
+    const ship = runtimeCombatant(runtime, side);
+    if (ship.powerFault !== 'total' && !contacts?.stationTarget?.(ship.setup.id))
+      reviewAndExecute(runtime, ship, runtimeEnemy(runtime, side), side);
+  }
+}
+
+function attackingSides(
+  runtime: StrategicCombatRuntime,
+  sides: readonly StrategicCombatSide[],
+  contacts?: FleetCombatContacts
+): readonly StrategicCombatSide[] {
+  return contacts?.stationTarget
+    ? sides.filter((side) => !contacts.stationTarget?.(runtimeCombatant(runtime, side).setup.id))
+    : sides;
 }
 
 export function tickStrategicCombat(
@@ -289,25 +335,29 @@ export function tickStrategicCombat(
     }
   }
   if (!sharedArenaPhysics) advanceCombatAsteroids(runtime.arena, dt);
-  for (const side of sides) {
-    const ship = runtimeCombatant(runtime, side);
-    ship.shieldImpacts = advanceShieldImpacts(ship.shieldImpacts, dt);
-    if (ship.ramShieldImpacts) {
-      ship.ramShieldImpacts = advanceShieldImpacts(ship.ramShieldImpacts, dt);
-    }
-  }
+  advanceDrivenShieldImpacts(runtime, sides, dt);
   advanceRuntimeBeams(runtime, dt);
-  for (const side of sides) {
-    const ship = runtimeCombatant(runtime, side);
-    if (ship.powerFault !== 'total')
-      reviewAndExecute(runtime, ship, runtimeEnemy(runtime, side), side);
-  }
-  advanceCombatMovement(runtime, sides, dt, claimImpact, contacts?.planningBudget);
+  reviewDrivenTactics(runtime, sides, contacts);
+  advanceCombatMovement(
+    runtime,
+    sides,
+    dt,
+    claimImpact,
+    contacts?.planningBudget,
+    contacts?.stationTarget
+  );
   if (!coupled) {
     if (advanceRuntimeGrapple(runtime, dt, drivenSide, contacts)) return;
     advanceCombatContacts(runtime, bystanders, sides, claimImpact, drivenSide, contacts);
   }
-  advanceCombatAttacks(runtime, dt, sides, drivenSide, coupled, contacts);
+  advanceCombatAttacks(
+    runtime,
+    dt,
+    attackingSides(runtime, sides, contacts),
+    drivenSide,
+    coupled,
+    contacts
+  );
   reviewShieldBreakthroughs(runtime, previousShields);
   recordCombatMotion(runtime);
   updateCombatOutcome(runtime, drivenSide);

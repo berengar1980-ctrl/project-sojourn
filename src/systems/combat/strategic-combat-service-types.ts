@@ -3,6 +3,7 @@ import type { StrategicCombatBystander } from './strategic-combat-bystander-type
 import type { CareerStrategicCombatCheckpoint } from './strategic-combat-checkpoint-types';
 import type {
   CombatLogEntry,
+  CombatPoint,
   CombatTactic,
   CombatVisualAsteroid,
   StrategicCombatArenaOptions,
@@ -23,6 +24,8 @@ export interface StrategicCombatStatus {
 export interface FleetCombatContacts {
   readonly planningBudget?: InertialPlanningBudget;
   readonly elapsedSeconds: number;
+  stationTarget?(shipId: string): CombatPoint | undefined;
+  externalTarget?(shipId: string): boolean;
   isBoarding?(shipId: string): boolean;
   additionalBoardingHostiles?(shipId: string, targetId: string): number;
   claimActorTick?(shipId: string): boolean;

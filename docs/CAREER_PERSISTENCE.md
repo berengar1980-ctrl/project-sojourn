@@ -3332,6 +3332,23 @@ abgeleitet; Schiffsauswahl, Ausrüstung und Kampf bleiben unverändert.
 Beim Wiederaufbau desselben Feldes bleiben die Wappen identisch. Keine
 neue Save-Autorität, Migration oder Feature-ID; gemeinsamer Wappen-Renderer.
 
+### Kapselwache und NPC-Rettungsmission
+
+Das Rang-5-Gefecht erzeugt fünf Angreifer und sechs Verteidiger. Der zivile
+Berger ist ein extern gesteuertes Kampfziel, kein zusätzlicher physischer
+Flottenakteur. Die Kapselwache und Zielzuordnung werden ausschließlich aus
+dem Feldzustand abgeleitet. Die lokale Szene bleibt transient.
+
+NPCs verwenden dieselbe Ereignis-ID, denselben Seed und die bestehenden
+NPC-Auftrags-/Routenfelder. Das zulässige Muster für virtuelle NPC-Zielorte
+erfasst nun auch `salvage-special-pod-<day>-<serial>`. Die LOD-Auflösung
+schreibt den Hüllenschaden in den vorhandenen NPC-Zustand; der Übergabehafen,
+der Anspruch und die ausstehende Belohnung bleiben im bisherigen
+Ereignis-Checkpoint. Kein neues Speicherformat. Die Belohnung kann nur
+durch den berechtigten Auftragnehmer und einmalig am Ziel ausgezahlt werden.
+Tests: `tests/combat/pod-recovery-fleet.test.cjs`,
+`tests/combat/pod-recovery-npc.test.cjs`.
+
 ### Optionale Spielerflotten-Vorauswahl
 
 Die Empfehlung erzeugt ausschließlich flüchtige PvP-Lobbyentwürfe und

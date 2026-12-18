@@ -3552,6 +3552,17 @@ abgeleitet; Schiffsauswahl, Ausrüstung und Kampf bleiben unverändert.
 Beim Wiederaufbau desselben Feldes bleiben die Wappen identisch. Keine
 neue Save-Autorität, Migration oder Feature-ID; gemeinsamer Wappen-Renderer.
 
+### Kapselwache und NPC-Bergung
+
+Rang 5: fünf Angreifer plus ziviler Berger gegen sechs Verteidiger.
+Ein Verteidiger bewacht die driftende Kapsel und greift den nahen Berger
+an. Nach dem Verlust eines Angreifers priorisiert der freie Verteidiger
+den Berger. Die Sonderkoordination ist nur für diese Mission aktiv.
+NPCs können freie Signale beanspruchen und die Mission in einer
+seedbasierten, vereinfachten Gefechtsauflösung erledigen. Die Übergabe
+verwendet den bestehenden Transfer- und Belohnungspfad. Normales
+PvP, FleetCombat und Feature-ID-Status bleiben unverändert.
+
 ## Review-Log (2026-12-18): Spielervorauswahl im Flottenmodus
 
 **keine Statusänderung** der 241 Feature-IDs. Team A erhält eine optionale,

@@ -1,3 +1,4 @@
+import { resolveNpcPodRecovery } from './pod-recovery-lod';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { createMiningEconomyService } from '../systems/economy/mining-economy-service';
 import { createSalvageEconomyService } from '../systems/economy/salvage-economy-service';
@@ -31,6 +32,7 @@ export function controllerEconomyFromCareer(
     }
   );
   const npcSalvageEvents = createNpcSalvageEventService({
+    resolvePodRecovery: resolveNpcPodRecovery,
     world: narrowsSector,
     sector,
     events: salvageEvents,
