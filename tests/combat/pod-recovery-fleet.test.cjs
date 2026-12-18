@@ -140,9 +140,18 @@ const scene = createSalvageScene({
   onReturnToStarMap: () => {},
 });
 assert.equal(view.rescue.range, 340);
+const rescueMarks = new Map(
+  podRecoveryRoster(realField.seed).map((ship) => [ship.id, ship.setup.insignia])
+);
 assert.equal(view.npcShips.filter((n) => n.id.startsWith('rescue-')).length, 12);
+for (const ship of view.npcShips.filter((n) => n.id.startsWith('rescue-'))) {
+  assert.deepEqual(ship.insignia, rescueMarks.get(ship.id));
+}
 for (let i = 0; i < 100; i++) scene.tick(0.05);
 scene.refresh();
+for (const ship of view.npcShips.filter((n) => n.id.startsWith('rescue-'))) {
+  assert.deepEqual(ship.insignia, rescueMarks.get(ship.id));
+}
 assert.ok(view.rescue.recovered, JSON.stringify(view.rescue));
 panel.onReturnToStarMap();
 assert.equal(outcome, null);

@@ -3541,3 +3541,13 @@ stehen noch aus.
 Reine Darstellung: halbe Symbolgröße, entfernungsabhängige Deckkraft und
 normale Texturfilterung im gemeinsamen Renderer. Keine Änderung an
 Spielzustand, Speicherformat oder Feature-IDs.
+
+### Zufällige Flottenwappen der Rettungskapsel-Mission
+
+Die beiden temporären Sechserflotten erhalten je ein zufälliges,
+unterschiedliches Symbol aus dem vorhandenen Atlas (ohne feste
+Fraktionssymbole) und ein kontrastreiches Farbpaar. Die Wappen werden aus
+dem vorhandenen Feld-Seed über einen eigenen visuellen Zufallsstrom
+abgeleitet; Schiffsauswahl, Ausrüstung und Kampf bleiben unverändert.
+Beim Wiederaufbau desselben Feldes bleiben die Wappen identisch. Keine
+neue Save-Autorität, Migration oder Feature-ID; gemeinsamer Wappen-Renderer.
