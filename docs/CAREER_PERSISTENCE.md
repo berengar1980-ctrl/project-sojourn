@@ -3271,3 +3271,8 @@ NPC-Wappen leiten sich aus bestehender Piratengruppe, Patrouillenrolle und
 Handelsmandat ab. Im lokalen PvP und Budget-Flottenkampf sind Wappen
 flüchtige Lobbyparameter (ein Wappen pro Team); sie ändern keine Kampfregeln,
 Budgetwerte oder KI-Planungsdaten.
+
+### Zoomskalierung der Schiffsinsignien
+
+Die Symbolgröße wird ausschließlich aus der dargestellten Rumpfgeometrie
+abgeleitet. Keine Änderung gespeicherter Profile, NPC-Zustände oder Save-Schemata.
