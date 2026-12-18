@@ -3348,3 +3348,10 @@ Ereignis-Checkpoint. Kein neues Speicherformat. Die Belohnung kann nur
 durch den berechtigten Auftragnehmer und einmalig am Ziel ausgezahlt werden.
 Tests: `tests/combat/pod-recovery-fleet.test.cjs`,
 `tests/combat/pod-recovery-npc.test.cjs`.
+
+### Optionale Spielerflotten-Vorauswahl
+
+Die Empfehlung erzeugt ausschließlich flüchtige PvP-Lobbyentwürfe und
+ersetzt Team A erst auf ausdrücklichen Klick. Das vorhandene Budget- und
+Ausrüstungsmodell bleibt maßgeblich; Team B und dessen Planung bleiben
+unverändert. Kein neuer Zustand im Career Save, keine Migration.
