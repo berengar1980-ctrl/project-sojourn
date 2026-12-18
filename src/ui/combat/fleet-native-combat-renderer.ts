@@ -55,7 +55,7 @@ import type {
 import { getShipDefinition } from '../../systems/ships';
 import { drawEmbeddedCombatThrusters } from './embedded-combat-thrusters';
 import { projectHardpoint, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
-import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
+import { drawContactInsignia } from '../ships/pirate-insignia-renderer';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { ShieldImpactRenderer } from '../ships/shield-impact-renderer';
 import { pickNativeCombatShip } from './fleet-native-ship-picker';
@@ -473,7 +473,7 @@ export class FleetNativeCombatRenderer {
       scale
     );
     if (isDrone) drawCombatDroneShield(this.context, geometry, combatant);
-    if (combatant.pirateMark) drawPirateInsignia(this.context, combatant.pirateMark, geometry);
+    drawContactInsignia(this.context, combatant, spriteGeometry);
     if (hardpoints) {
       drawEmbeddedCombatThrusters(
         this.context,

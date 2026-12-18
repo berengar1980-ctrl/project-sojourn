@@ -1,3 +1,4 @@
+import type { ShipInsignia } from '../../core/ship-insignia';
 import type { HullScar } from '../../core/hull-scars';
 import type { ManeuveringShipControls } from '../../core/physical-ship-state';
 import type { ParallelNativeDuelSnapshot } from '../../systems/combat/parallel-native-duels';
@@ -58,6 +59,7 @@ export interface LocalCargoResourceView {
 }
 
 export interface LocalNpcShipView extends Partial<ManeuveringShipControls> {
+  readonly insignia?: ShipInsignia;
   readonly shieldImpacts?: readonly ShieldImpactEffect[];
   readonly pirateMark?: 'broken-spear' | 'black-tide';
   readonly id: string;
@@ -83,6 +85,7 @@ export interface LocalNpcShipView extends Partial<ManeuveringShipControls> {
 }
 
 export interface LocalShipView extends Partial<ManeuveringShipControls> {
+  readonly insignia?: ShipInsignia;
   readonly hullScars?: readonly HullScar[];
   readonly hullHp?: number;
   readonly hullMaxHp?: number;
@@ -247,7 +250,10 @@ export function createLocalSpaceViewModel(
     backgroundSeed: snapshot.instance.seed,
     width: snapshot.instance.width,
     height: snapshot.instance.height,
-    ship: localShipView(snapshot, ship, combat),
+    ship: {
+      ...localShipView(snapshot, ship, combat),
+      ...(ship.insignia ? { insignia: ship.insignia } : {}),
+    },
     npcShips: npcShips.map((npc) => ({
       ...npc,
       ...(combat?.defender.id === npc.id && {

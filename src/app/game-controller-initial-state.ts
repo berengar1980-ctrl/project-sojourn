@@ -9,14 +9,16 @@ export function createInitialControllerState(
   options: GameControllerOptions,
   economy: ControllerEconomy
 ): ControllerRuntimeState {
+  const profile = createPlayerProfile(options.playerProfile);
+  const starterShipId = options.restoredSession
+    ? starterShipIdForOwnedShips(
+        options.restoredSession.commerce.ships.ownership.snapshot().ownedShipIds
+      )
+    : options.ship.id;
   return {
-    activeShip: options.ship,
-    starterShipId: options.restoredSession
-      ? starterShipIdForOwnedShips(
-          options.restoredSession.commerce.ships.ownership.snapshot().ownedShipIds
-        )
-      : options.ship.id,
-    playerProfile: createPlayerProfile(options.playerProfile),
+    activeShip: { ...options.ship, ...(profile.insignia ? { insignia: profile.insignia } : {}) },
+    starterShipId,
+    playerProfile: profile,
     shipOwnership:
       options.restoredSession?.commerce.ships.ownership ??
       createShipOwnershipService(options.ship.id, economy.trade),

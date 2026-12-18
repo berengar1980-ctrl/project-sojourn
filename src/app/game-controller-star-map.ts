@@ -1,3 +1,4 @@
+import { npcInsignia } from '../core/ship-insignia';
 import { salvageEventLocation } from '../systems/salvage/sector-salvage-event-utils';
 import { isLogisticsDepotId } from '../core/logistics-depot';
 import { measurePerformance } from '../core/performance-diagnostics';
@@ -228,6 +229,7 @@ export function createControllerStarModel(
             name: contact.identified || assigned ? npc.name : 'Unbekannter Kontakt',
             job: contact.identified || assigned ? npc.job : 'patrol',
             ...(contact.identified && npc.factionId ? { factionId: npc.factionId } : {}),
+            ...(contact.identified ? { insignia: npcInsignia(npc) } : {}),
             ...(contact.identified && npc.pirateMark ? { pirateMark: npc.pirateMark } : {}),
             position,
             headingRadians: economy.sectorNpcs.liveHeading(npc),

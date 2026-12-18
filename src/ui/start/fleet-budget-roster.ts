@@ -1,3 +1,4 @@
+import { DEFAULT_TEAMS, validateTeamInsignias, type ShipInsignia } from '../../core/ship-insignia';
 import type { ShipComponentType } from '../../core/ship-types';
 import { crewDefinitions, crewDefinitionById } from '../../data/crew/crew-definitions';
 import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
@@ -88,9 +89,14 @@ export function fleetBudgetError(teams: FleetBudgetTeams, budget: number): strin
 }
 
 /** Unique instances, not hull model IDs. The native fleet owns the live team relationship. */
-export function prepareBudgetFleet(teams: FleetBudgetTeams, budget: number): NativeDuelShip[] {
+export function prepareBudgetFleet(
+  teams: FleetBudgetTeams,
+  budget: number,
+  insignias: readonly [ShipInsignia, ShipInsignia] = DEFAULT_TEAMS
+): NativeDuelShip[] {
   const error = fleetBudgetError(teams, budget);
   if (error) throw new Error(error);
+  const marks = validateTeamInsignias(insignias);
   return teams.flatMap((drafts, teamIndex) => {
     const team = teamIndex === 0 ? 'a' : 'b';
     return drafts.map((draft, index) => {
@@ -99,6 +105,7 @@ export function prepareBudgetFleet(teams: FleetBudgetTeams, budget: number): Nat
       const setup = {
         ...duelCombatant(index, draft, ship),
         id,
+        insignia: marks[teamIndex]!,
         name: 'Team ' + (teamIndex + 1) + ' · ' + (index + 1) + ' · ' + ship.name,
       };
       return { id, team, setup };

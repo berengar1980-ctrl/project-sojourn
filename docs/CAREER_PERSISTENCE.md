@@ -3259,6 +3259,19 @@ Die zusätzliche Regelmatrix und der erweiterte Modulkatalog fließen in den
 Ollama-Katalog-Hash ein. Alte Lerndaten bleiben gespeichert, werden aber für
 den neuen Katalog nicht als aktuelle Kampferfahrung verwendet.
 
+## Schiffsinsignien
+
+Die ausgewählte Symbolzelle (0–99) und RGB-Hexfarbe sind ein Teil des
+unveränderlichen Spielerprofils. Der vorhandene Player-Checkpoint erfasst eine
+abgelöste Kopie; der bestehende validierende Profil-Restore übernimmt das
+Symbol. Alte Spielstände ohne Insignie erhalten das Standardwappen ohne
+Schemawechsel. Die Insignie am aktiven Schiffsmodell ist eine aus dem Profil
+erneut abgeleitete Darstellung, kein eigener Ausrüstungs- oder Speicherzustand.
+NPC-Wappen leiten sich aus bestehender Piratengruppe, Patrouillenrolle und
+Handelsmandat ab. Im lokalen PvP und Budget-Flottenkampf sind Wappen
+flüchtige Lobbyparameter (ein Wappen pro Team); sie ändern keine Kampfregeln,
+Budgetwerte oder KI-Planungsdaten.
+
 ## Integrierter Ollama-Planer (Fleet PvP)
 
 Die Verbindungspräferenzen (lokale Adresse, Port und Modell) sind reine

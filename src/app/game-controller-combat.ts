@@ -28,6 +28,7 @@ export function createPlayerCombatant(
 
   return {
     id: 'player',
+    ...(ship.insignia ? { insignia: ship.insignia } : {}),
     name: ship.name,
     shipId: ship.designId ?? ship.id,
     nominalLengthMeters: ship.nominalLengthMeters,

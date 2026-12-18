@@ -1,0 +1,92 @@
+.insignia-picker {
+  min-width: 0;
+  border: 1px solid #354a51;
+  padding: 8px 12px;
+  margin: 8px 0;
+  color: inherit;
+  background: #10191d;
+}
+
+.insignia-picker legend {
+  color: #b6d5dc;
+  font-size: 0.9rem;
+}
+
+.insignia-picker label {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  align-items: center;
+}
+
+.insignia-picker input[type='color'] {
+  width: 52px;
+  height: 32px;
+  border: 1px solid #536a73;
+  padding: 2px;
+  background: #172227;
+  cursor: pointer;
+}
+
+.insignia-picker summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.insignia-picker__symbol {
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  mask-repeat: no-repeat;
+}
+
+.insignia-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 600px;
+}
+
+.insignia-picker__grid button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1px;
+  margin: 0;
+  min-width: 0;
+  min-height: 34px;
+  border: 1px solid #354a51;
+  background: #1a272c;
+  cursor: pointer;
+}
+
+.insignia-picker__grid button[aria-pressed='true'] {
+  border-color: #9de3f7;
+  background: #354c55;
+}
+
+.insignia-picker__grid button:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.insignia-picker__grid .insignia-picker__symbol {
+  width: min(100%, 32px);
+  aspect-ratio: 1;
+  height: auto;
+  flex: none;
+}
+
+.insignia-picker__teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 12px;
+}
+
+.harrow-fleet__options .insignia-picker {
+  flex: 1 1 320px;
+}

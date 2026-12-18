@@ -1,3 +1,5 @@
+import { FACTION_INSIGNIAS } from '../../core/ship-insignia';
+import { drawShipInsignia } from '../ships/pirate-insignia-renderer';
 import { isStationedDrone } from '../../systems/npcs/npc-combat-ai';
 import { DRONE_SCAN_RADIUS } from '../../core/security-drone';
 import type { LocalSpaceViewModel } from '../../features/local-space/local-space-view-model';
@@ -148,6 +150,12 @@ export function drawLocalSecurityDrone(
     ctx.fill();
   }
   ctx.restore();
+  drawShipInsignia(ctx, FACTION_INSIGNIAS.terran_directorate, {
+    center: point,
+    width: diameter,
+    height: diameter,
+    angle: (timeSeconds * Math.PI * 2) / DRONE_ROTATION_PERIOD_SECONDS,
+  });
 }
 
 export function drawFieldEscort(

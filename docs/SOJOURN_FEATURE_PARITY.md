@@ -3506,6 +3506,14 @@ Mk VI und Mk IX gewannen jeweils 10/10. Die strategische Wirtschaftssimulation
 für 90/180/360 Tage bestand ohne unerklärte Ressourcenabweichungen;
 integrierte physische Langläufe und weitere Lastvarianten bleiben offen.
 
+## Review-Log (2026-12-18): Schiffswappen
+
+Keine Statusänderung der Vergleichsmatrix. Sojourn-eigener 10×10-Symbolatlas
+statt der früheren prozeduralen Piratenzeichen. Feste Fraktionswappen,
+persistierte persönliche Kampagnenwahl und getrennte Wappen pro PvP-Team.
+Sternkarte, lokale Felder, Rettungsgefecht und nativer Flottenkampf verwenden
+denselben gecachten Atlas-Renderer; keine Änderungen an Flug- oder Kampflogik.
+
 ## Review-Log (2026-12-18): Integrierter KI-Flottenplaner (PR #505)
 
 **keine Statusänderung** der 241 historischen Feature-IDs. Die optionale
