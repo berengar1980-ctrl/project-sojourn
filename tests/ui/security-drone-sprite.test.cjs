@@ -42,8 +42,12 @@ try {
   const calls = { angles: [], draws: [], insignias: [], translations: [], arcs: [] };
   const ctx = {
     globalAlpha: 1,
-    save() {},
-    restore() {},
+    save() {
+      this.savedAlpha = this.globalAlpha;
+    },
+    restore() {
+      this.globalAlpha = this.savedAlpha;
+    },
     beginPath() {},
     arc(...args) {
       calls.arcs.push(args);
@@ -59,7 +63,7 @@ try {
     },
     drawImage(image, x, y, width, height) {
       const list = image.url ? calls.draws : calls.insignias;
-      list.push({ image, x, y, width, height });
+      list.push({ image, x, y, width, height, alpha: this.globalAlpha });
     },
   };
   let relativeZoom = 1;
@@ -83,7 +87,7 @@ try {
   assert.equal(atlasCrops.length, 1, 'Tinted sprite is cached');
   assert.equal(atlasCrops[0][0].url, '/factions/insignias.png');
   assert.deepEqual(atlasCrops[0].slice(1), [512, 896, 128, 128, 0, 0, 128, 128]);
-  assert(Math.abs(calls.insignias[0].width * (96 / 128) - 12 * 0.2) < 1e-9);
+  assert(Math.abs(calls.insignias[0].width * (96 / 128) - 12 * 0.1) < 1e-9);
   assert.deepEqual(
     calls.draws.map(({ x, y, width, height }) => [x, y, width, height]),
     [
@@ -104,6 +108,9 @@ try {
   relativeZoom = 0.5;
   drawLocalSecurityDrone(ctx, camera, drone, 900, 650, 17);
   assert(Math.abs(calls.insignias[4].width - calls.insignias[0].width * 0.5) < 1e-9);
+  assert(calls.insignias[4].alpha < calls.insignias[0].alpha);
+  assert(calls.insignias[0].alpha < calls.insignias[3].alpha);
+  assert.equal(ctx.globalAlpha, 1);
   assert(Math.abs(calls.angles[0]) < 1e-9);
   assert(Math.abs(calls.angles[2] - Math.PI) < 1e-9);
   assert(Math.abs(calls.angles[4] - Math.PI * 2) < 1e-9);
