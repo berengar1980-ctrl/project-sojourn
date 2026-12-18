@@ -53,6 +53,26 @@ function updatePlannerButtons(
   ui.cancel.disabled = !busy || pending;
 }
 
+function disposePlanner(element: HTMLElement, timer: ReturnType<typeof setTimeout> | undefined) {
+  clearTimeout(timer);
+  element.remove();
+}
+
+function updateCancelLabel(button: HTMLButtonElement, optimizing: boolean) {
+  button.textContent = optimizing ? 'Optimierung beenden' : 'Abbrechen';
+}
+
+function showStarting(ui: ReturnType<typeof createControls>) {
+  ui.details.open = true;
+  ui.log.textContent = '';
+  ui.status.textContent = 'Starte KI-Planer …';
+}
+
+function mountPlanner(element: HTMLElement, parent: HTMLElement, combat: boolean) {
+  element.classList.toggle('sojourn-planner--combat', combat);
+  parent.append(element);
+}
+
 export function createFleetPlannerPanel(
   bridge: ReturnType<typeof createAiBridgeClient>,
   clearPlanning: () => void
@@ -118,9 +138,7 @@ export function createFleetPlannerPanel(
     busy = true;
     clearPlanning();
     buttons();
-    ui.details.open = true;
-    ui.log.textContent = '';
-    ui.status.textContent = 'Starte KI-Planer …';
+    showStarting(ui);
     try {
       const result = (await bridge.plannerRequest('start', aiRequestConfig())) as PlannerStatus;
       if (current !== epoch) return;
@@ -138,24 +156,20 @@ export function createFleetPlannerPanel(
   buttons();
   return {
     element: ui.element,
-    mount(parent: HTMLElement, combat = false) {
-      ui.element.classList.toggle('sojourn-planner--combat', combat);
-      parent.append(ui.element);
-    },
+    mount: (parent: HTMLElement, combat = false) => mountPlanner(ui.element, parent, combat),
     sync(on: boolean, combat: boolean, phase: FleetAiStatus, refining = false) {
       const invalid = state !== 'WAITING' && phase === 'WAITING' && !combat;
       enabled = on;
       active = combat;
       state = phase;
       optimizing = refining;
-      ui.cancel.textContent = optimizing ? 'Optimierung beenden' : 'Abbrechen';
+      updateCancelLabel(ui.cancel, optimizing);
       if (!enabled || invalid) void cancel();
       buttons();
     },
     destroy() {
       epoch++;
-      clearTimeout(timer);
-      ui.element.remove();
+      disposePlanner(ui.element, timer);
     },
   };
 }
