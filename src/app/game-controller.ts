@@ -1,3 +1,4 @@
+import { mountControllerSalvageField } from './game-controller-mount-salvage-field';
 import { mountEmergencySalvage } from './game-controller-emergency-salvage';
 import { validateControllerRestore } from './game-controller-types';
 import { measurePerformance } from '../core/performance-diagnostics';
@@ -6,7 +7,6 @@ import {
   advanceControllerFieldWorld,
   fieldEngagementHooks,
   fieldWorldFor,
-  salvageCombatWreckSyncOptions,
 } from './game-controller-field-world-bridge';
 import {
   inspectLegalDockArrival,
@@ -27,9 +27,8 @@ import { startPlayerMiningCombat } from './game-controller-mining-combat-action'
 import { toggleControllerAsteroidClaim } from './game-controller-claim-actions';
 import { resolveControllerCombat } from './game-controller-combat-resolution';
 import { controllerCombatWreckHooks } from './game-controller-combat-wrecks';
-import { fieldWithCareerCombatWrecks } from './game-controller-combat-salvage-field';
 import { skipControllerTickForCombatResult } from './game-controller-combat-result-guard';
-import type { SalvageField, SectorSalvageEvent } from '../core/salvage-types';
+import type { SalvageField } from '../core/salvage-types';
 import { snapshotPlayerProfile, withPlayerShipName } from '../core/player-profile';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
 import { createGameAudioService } from '../systems/audio/game-audio-service';
@@ -62,29 +61,21 @@ import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import {
   tickEconomy,
   completeDistressTowOnArrival,
-  controllerSalvageEventCallbacks,
-  controllerSalvageExitAction,
   destroyControllerBoarding,
   destroyControllerCombat,
   destroyGameController,
   destroyControllerSalvage,
   destroyScenePanels,
-  sectorEventLocation,
 } from './game-controller-events';
 import { createControllerLocalActions } from './game-controller-local-actions';
 import { handleControllerLocationEntry } from './game-controller-location-entry';
-import { salvageLocationById } from './game-controller-local-model';
 import { requestControllerDepotConcession } from './game-controller-depot-overview';
 import { prepareControllerMining } from './game-controller-mining-runtime';
 import { createActivePortPanel } from './game-controller-port';
-import { createSalvageScene } from './game-controller-salvage';
-import { salvageSecurityActions } from './game-controller-salvage-security-actions';
 import {
   controllerLocalModel,
-  controllerShipRuntimeOptions,
   controllerStarModel,
   createControllerLog,
-  localSeed,
   syncControllerNavigationCrewPerformance,
   updateSectorNavigationThreats,
 } from './game-controller-models';
@@ -95,7 +86,6 @@ import {
   refuelAtPort,
   emergencyRefuelPlayer,
   controllerPlayerCombatant,
-  currentPlayerHullHp,
 } from './game-controller-ship-service';
 export type { GameController } from './game-controller-types';
 function mountControllerSwitcher(context: ControllerRuntimeContext): void {
@@ -277,6 +267,11 @@ function mountControllerSalvage(
   }
   mountControllerSalvageField(
     context,
+    {
+      mountStarMap: () => mountControllerStarMap(context),
+      mountSalvage: (field) => mountControllerSalvage(context, true, field),
+      mountSwitcher: () => mountControllerSwitcher(context),
+    },
     currentLocationId,
     sectorEvent,
     reuseSeed,
@@ -286,92 +281,6 @@ function mountControllerSalvage(
   );
 }
 
-function mountControllerSalvageField(
-  context: ControllerRuntimeContext,
-  currentLocationId: string | null,
-  sectorEvent: SectorSalvageEvent | null,
-  reuseSeed: boolean,
-  preservedField?: SalvageField,
-  finalCombat?: StrategicCombatSnapshot,
-  playerStart?: WorldPoint
-): void {
-  const { state, economy } = context;
-  const combatWrecks = currentLocationId
-    ? fieldWorldFor(context).combatWrecks(currentLocationId)
-    : [];
-  const wreckLocation =
-    state.activeShip.role === 'salvage' && combatWrecks.length > 0
-      ? narrowsSector.locations.find((entry) => entry.id === currentLocationId)
-      : undefined;
-  const location =
-    salvageLocationById(currentLocationId) ??
-    wreckLocation ??
-    sectorEventLocation(context, currentLocationId);
-  if (!location) return mountControllerStarMap(context);
-  state.mode = 'salvage-space';
-  state.embeddedCombat = null;
-  if (!reuseSeed || state.salvageSpaceSeed === 0)
-    state.salvageSpaceSeed = localSeed((state.visitCounter += 1));
-  const sceneSeed = economy.wreckClaims.seedFor(
-    location.id,
-    sectorEvent?.fieldSeed ?? state.salvageSpaceSeed
-  );
-  const sceneField = fieldWithCareerCombatWrecks(
-    context,
-    location,
-    sceneSeed,
-    preservedField,
-    sectorEvent
-  );
-  state.salvageScene = createSalvageScene({
-    root: context.root,
-    ship: state.activeShip,
-    seed: sceneSeed,
-    location,
-    ...(sceneField ? { field: sceneField } : {}),
-    ...(sectorEvent ? { sectorEvent } : {}),
-    ...salvageCombatWreckSyncOptions(context),
-    economy: economy.salvage,
-    npcEconomy: economy.npcs,
-    sectorNpcs: economy.sectorNpcs.npcs,
-    wreckClaims: economy.wreckClaims,
-    ...salvageSecurityActions(context, playerStart),
-    getCurrentDay: () => economy.situations.currentDay,
-    player: economy.trade.player,
-    componentInventory: economy.components,
-    runtimeOptions: controllerShipRuntimeOptions(context, state.activeShip),
-    currentHullHp: currentPlayerHullHp(context),
-    hullScars:
-      context.shipOperations.snapshotAll().hulls.find((hull) => hull.shipId === state.activeShip.id)
-        ?.hullScars ?? [],
-    log: context.systemLog,
-    audio: context.audio,
-    selectedNpcId: state.selectedNpcId,
-    onSelectNpc: (id) => (state.selectedNpcId = id),
-    onAttackNpc: (id, arena, playerInitiated = true) => {
-      state.selectedNpcId = id;
-      if (context.engagements.engageNpcInArena(id, arena, playerInitiated)) {
-        state.embeddedCombat = 'salvage-space';
-        context.systemLog.write('COMBAT > GEFECHT IM WRACKFELD');
-      }
-    },
-    getCombat: () =>
-      state.embeddedCombat === 'salvage-space'
-        ? (context.engagements.activePlayerCombat()?.getSnapshot() ?? null)
-        : null,
-    isCombatActive: () => state.embeddedCombat === 'salvage-space',
-    onCombatGrapple: () => context.engagements.activePlayerCombat()?.fireGrapple('attacker'),
-    onCombatTactic: (tactic) =>
-      context.engagements.activePlayerCombat()?.setTactic('attacker', tactic),
-    ...controllerSalvageEventCallbacks(context, {
-      mountStarMap: () => mountControllerStarMap(context),
-      mountSalvage: (field) => mountControllerSalvage(context, true, field),
-    }),
-    onReturnToStarMap: controllerSalvageExitAction(context, () => mountControllerStarMap(context)),
-  });
-  if (finalCombat) state.salvageScene?.finishCombat(finalCombat);
-  mountControllerSwitcher(context);
-}
 function tickController(context: ControllerRuntimeContext, deltaSeconds: number): void {
   if (skipControllerTickForCombatResult(context, deltaSeconds)) return;
   if (

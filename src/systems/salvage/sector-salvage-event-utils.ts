@@ -203,3 +203,18 @@ export function canOfferNpcPodSignal(events: readonly SectorSalvageEvent[], day:
     )
   );
 }
+
+export function pruneSalvageEvents(events: readonly SectorSalvageEvent[], day: number): void {
+  for (const event of events) {
+    if (
+      !event.resolved &&
+      event.expiresDay <= day &&
+      !event.salvageRights &&
+      !event.claimedByNpcId &&
+      !event.playerAccepted &&
+      event.distressStage !== 'towing'
+    ) {
+      event.resolved = true;
+    }
+  }
+}

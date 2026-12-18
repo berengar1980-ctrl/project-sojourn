@@ -10,6 +10,7 @@ import {
 } from './career-salvage-events-checkpoint';
 import type { WorldMap, WorldPoint } from '../../core/world-types';
 import {
+  pruneSalvageEvents,
   preparePodTransfer,
   canOfferNpcPodSignal,
   finishSalvageTransfer,
@@ -164,7 +165,7 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
         event.playerAccepted = false;
       }
     }
-    this.prune(day);
+    pruneSalvageEvents(this.events, day);
     if (day >= this.nextSpecialDay) {
       this.spawnSpecial(day, playerPosition);
       this.nextSpecialDay = day + 1 + Math.floor(this.random() * 2);
@@ -385,21 +386,6 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
   private distress(id: string): SectorSalvageEvent | null {
     const event = this.event(id);
     return event?.type === 'distress-rescue' ? event : null;
-  }
-
-  private prune(day: number): void {
-    for (const event of this.events) {
-      if (
-        !event.resolved &&
-        event.expiresDay <= day &&
-        !event.salvageRights &&
-        !event.claimedByNpcId &&
-        !event.playerAccepted &&
-        event.distressStage !== 'towing'
-      ) {
-        event.resolved = true;
-      }
-    }
   }
 
   offerCareerSignal(

@@ -3583,3 +3583,13 @@ zur normalen Budgetvalidierung erhalten. Keine Änderung der Kampfregeln.
 ### 2026-12-18 – Fleet AI: immediate validated checkpoints
 
 Fleet lobby publishes each validated Team B revision as READY while planning continues. The session closes on cancellation or launch; the exact published plan ID remains the battle attribution. Groq quota waits and compact prompts affect only external fleet selection. Shared combat, campaign and parity status unchanged. Verification: focused planner test locally; integrated quality gate pending.
+
+## Review-Log (2026-12-18): Notbergung und Bergungskarriere
+
+**keine Statusänderung** der bestehenden Feature-IDs. Notbergung nutzt
+den bestehenden Enterkampf mit höchstens drei Crewmitgliedern, Rundenlimit,
+bergbaren Schiffskomponenten, optionalen Piraten und Evakuierung. Komponenten
+werden nur bei erfolgreicher Sicherung gutgeschrieben. Die Rangfolge der
+Bergungsmissionen 3 und 6 wurde getauscht. Die ausgelagerten Feld-, Enter-KI-
+und Aktionshelfer ändern keine Spielregeln oder Save-Autoritäten. Kein neues
+Save-Schema; visuelle Spielabnahme steht noch aus.

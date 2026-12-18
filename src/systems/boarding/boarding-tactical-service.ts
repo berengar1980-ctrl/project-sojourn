@@ -21,12 +21,11 @@ import {
   boardingHexKey,
 } from './boarding-geometry';
 import { reactToDisengagement, reactToMovement } from './boarding-reactions';
-import { resolveBoardingCone } from './boarding-area-effects';
+import { resolveBoardingCone, applyBoardingSuppression } from './boarding-area-effects';
 import { resolveBoardingAttack } from './boarding-attack-resolution';
 import { EmergencyBoardingLoot } from './emergency-boarding-loot';
 import * as encounterState from './boarding-encounter-state';
 import {
-  MAX_AP,
   attackChance,
   clamp,
   createRandom,
@@ -247,29 +246,10 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
 
   suppressArea(unitId: string, center: BoardingHex): boolean {
     const unit = this.unitForAction(unitId);
-    if (!unit || unit.ap < 1 || unit.combatUsed || !unit.weapon.canSuppress) return false;
-    if (boardingHexDistance(unit, center) > unit.weapon.range) return false;
-    if (boardingHexBlocked(this.map, this.doorStates, center.q, center.r)) return false;
-    if (!boardingHasLineOfSight(this.map, this.doorStates, unit, center)) return false;
-    unit.ap -= 1;
-    unit.combatUsed = true;
-    unit.rangedActions += 1;
-    this.suppressionZones.push({
-      ownerId: unit.id,
-      team: unit.team,
-      center: { ...center },
-    });
-    for (const target of this.units) {
-      if (
-        target.team !== unit.team &&
-        target.hp > 0 &&
-        !target.withdrawn &&
-        boardingHexDistance(target, center) <= 1 &&
-        boardingHasLineOfSight(this.map, this.doorStates, unit, target)
-      ) {
-        target.suppressed = true;
-      }
-    }
+    if (!unit) return false;
+    const zone = applyBoardingSuppression(this.map, this.doorStates, this.units, unit, center);
+    if (!zone) return false;
+    this.suppressionZones.push(zone);
     this.presentAttack(unit.id, center, false, []);
     this.writeLog(unit.name + ' legt ein Unterdrückungsfeld.');
     return true;
@@ -308,14 +288,8 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
       this.collapseEmergency();
       return this.getSnapshot();
     }
-    for (const unit of this.aliveUnits(this.activeTeam)) {
-      unit.ap = MAX_AP;
-      unit.combatUsed = false;
-      unit.overwatch = false;
-      unit.overwatchTarget = null;
-      unit.suppressed = false;
-      unit.reactionUsed = false;
-    }
+    for (const unit of this.aliveUnits(this.activeTeam))
+      encounterState.resetBoardingUnitForTurn(unit);
     this.suppressionZones = this.suppressionZones.filter((zone) => zone.team !== this.activeTeam);
     this.selectedUnitId = this.aliveUnits(this.activeTeam)[0]?.id ?? null;
     this.writeLog((this.activeTeam === 'player' ? 'Eigener' : 'Feindlicher') + ' Zug beginnt.');
