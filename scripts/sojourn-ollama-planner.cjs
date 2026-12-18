@@ -320,15 +320,24 @@ async function chooseOption(state, candidates, choices, extra = {}) {
   let correction = '';
   for (let attempt = 0; attempt < 2; attempt++) {
     state.step++;
-    const answer = await askForSelection(
-      transport,
-      prompt(context, memories, candidates, fleet, choices, lessons, correction, extra),
-      selectionFormat(choices),
-      state.step,
-      config.timeoutMs ?? MODEL_TIMEOUT_MS,
-      signal,
-      log
-    );
+    let answer;
+    try {
+      answer = await askForSelection(
+        transport,
+        prompt(context, memories, candidates, fleet, choices, lessons, correction, extra),
+        selectionFormat(choices),
+        state.step,
+        config.timeoutMs ?? MODEL_TIMEOUT_MS,
+        signal,
+        log
+      );
+    } catch (error) {
+      if (error.code !== 'GROQ_MODEL_OUTPUT' || signal.aborted) throw error;
+      log({ error: error.message });
+      if (attempt === 1) throw error;
+      correction = 'Return only valid JSON with one listed choice ID and a short rationale.';
+      continue;
+    }
     try {
       const decision = decodeChoice(answer.content, choices);
       log({
@@ -386,7 +395,14 @@ async function buildFleet(state, candidates) {
     const choices = fleetMenu(candidates, fleet, context.budget, refits, attempted);
     if (!choices.size) throw new Error('No affordable ship');
     if (choices.size === 1 && choices.has('READY')) break;
-    const choice = await chooseOption(state, candidates, choices);
+    let choice;
+    try {
+      choice = await chooseOption(state, candidates, choices);
+    } catch (error) {
+      if (!fleet.length || state.signal.aborted || error.code !== 'GROQ_MODEL_OUTPUT') throw error;
+      log({ error: 'Gültige Teilflotte bleibt erhalten: ' + error.message });
+      break;
+    }
     rationale = choice.rationale;
     if (choice.ready) break;
     if (choice.add) {
@@ -395,7 +411,13 @@ async function buildFleet(state, candidates) {
     } else {
       refits++;
       attempted.add('R' + (choice.shipIndex + 1) + ':' + choice.type + ':' + choice.slot);
-      await refitShip(state, choice);
+      try {
+        await refitShip(state, choice);
+      } catch (error) {
+        if (state.signal.aborted || error.code !== 'GROQ_MODEL_OUTPUT') throw error;
+        log({ error: 'Gültige Flotte bleibt erhalten: ' + error.message });
+        break;
+      }
     }
     log({
       fleetProgress: true,
