@@ -187,6 +187,27 @@ function stagedSubmission() {
   assert.equal(planning.fail({ ...request, error: 'Offline' }).status, 'ERROR');
   assert.equal(planning.tagForLaunch(), undefined);
   assert.deepEqual(teamA, originalA, 'Team A remains independently editable');
+  planning.begin(request);
+  const secondId = '12345678-1234-1234-1234-123456789abc';
+  planning.submit({ ...request, continuing: true });
+  assert.equal(planning.status().optimizing, true);
+  assert.equal(planning.read({ action: 'session-status', planId: request.planId }).open, true);
+  assert.equal(planning.tagForLaunch().planId, request.planId);
+  planning.submit({ ...request, planId: secondId, sessionId: request.planId, continuing: true });
+  assert.equal(planning.tagForLaunch().planId, secondId);
+  planning.stop();
+  assert.equal(planning.status().status, 'READY');
+  assert.equal(planning.status().optimizing, false);
+  assert.throws(() => planning.submit({ ...request, sessionId: request.planId }), /session/);
+  planning.begin(request);
+  planning.submit({ ...request, continuing: true });
+  active = true;
+  assert.equal(planning.read({ action: 'session-status', planId: request.planId }).open, false);
+  assert.throws(
+    () => planning.submit({ ...request, planId: secondId, sessionId: request.planId }),
+    /lobby/
+  );
+  assert.equal(planning.status().status, 'READY');
 }
 
 function flightPreview() {

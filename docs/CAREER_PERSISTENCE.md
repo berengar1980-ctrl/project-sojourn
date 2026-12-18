@@ -3355,3 +3355,7 @@ Die Empfehlung erzeugt ausschließlich flüchtige PvP-Lobbyentwürfe und
 ersetzt Team A erst auf ausdrücklichen Klick. Das vorhandene Budget- und
 Ausrüstungsmodell bleibt maßgeblich; Team B und dessen Planung bleiben
 unverändert. Kein neuer Zustand im Career Save, keine Migration.
+
+### 2026-12-18 – Fleet AI planning checkpoints (transient)
+
+The fleet lobby owns the active planning session and currently accepted revision ID. These are transient PvP lobby values, cleared on launch or configuration changes and excluded from Career Save snapshots. Each accepted revision is stored in the existing AI experience database; no new persistent gameplay owner or save schema is introduced.

@@ -74,6 +74,14 @@ function logPlanning(event) {
         event.promptCharacters +
         ' Zeichen Flottendaten'
     );
+  else if (event.checkpoint)
+    console.log(
+      'READY: ' +
+        event.ships +
+        ' Schiffe, ' +
+        event.cost +
+        ' CR. Kampf kann jetzt gestartet werden.'
+    );
   else if (event.fleetProgress)
     console.log(
       'Flotte:',
