@@ -1,6 +1,5 @@
 'use strict';
 
-const { setTimeout: delay } = require('node:timers/promises');
 const GROQ_URL = 'https://api.groq.com/openai/v1';
 const GROQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
 
@@ -86,6 +85,8 @@ async function groqRequest(path, key, signal, fetchImpl, timeoutMs, body) {
     const seconds = raw === null ? NaN : Number(raw);
     if (Number.isFinite(seconds) && seconds >= 0 && seconds <= 60) {
       console.warn('Groq-Limit erreicht. Warte ' + Math.ceil(seconds + 1) + ' Sekunden.');
+      // Vite bundles this CommonJS module into its ESM config; a native dynamic import works in both.
+      const { setTimeout: delay } = await import('node:timers/promises');
       await delay((seconds + 1) * 1000, undefined, { signal });
       response = await request();
     }

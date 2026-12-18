@@ -78,7 +78,7 @@ async function checkGroq() {
   });
   assert.throws(() => parsePlannerConfig({ provider: 'groq', model }, 'invalid'));
   assert.equal(parsePlannerConfig({ provider: 'groq', model }, key).model, model);
-  let limited = false;
+  let retryAfter = null;
   const transport = createAgentTransport({
     provider: 'groq',
     groqKey: key,
@@ -93,7 +93,11 @@ async function checkGroq() {
       assert.equal(init.headers.Authorization, 'Bearer ' + key);
       if (url.endsWith('/models'))
         return { ok: true, headers, json: async () => ({ data: [{ id: model }] }) };
-      if (limited) return { ok: false, status: 429, headers: new Headers({ 'retry-after': '90' }) };
+      if (retryAfter !== null) {
+        const value = retryAfter;
+        retryAfter = null;
+        return { ok: false, status: 429, headers: new Headers({ 'retry-after': value }) };
+      }
       const body = JSON.parse(init.body);
       assert.equal(body.model, model);
       assert.equal(body.response_format.json_schema.strict, true);
@@ -108,7 +112,7 @@ async function checkGroq() {
       };
     },
   });
-  const signal = AbortSignal.timeout(1000);
+  const signal = AbortSignal.timeout(5000);
   await transport.connect(signal);
   const answer = await transport.ask(
     [],
@@ -119,7 +123,15 @@ async function checkGroq() {
   assert.equal(answer.usage.total_tokens, 123);
   assert.equal(answer.limits.requestsRemaining, '99');
   assert(!JSON.stringify(answer).includes(key));
-  limited = true;
+  retryAfter = '0';
+  const retried = await transport.ask(
+    [],
+    { type: 'object', properties: { choice: { type: 'string', enum: ['READY'] } } },
+    { temperature: 0.1 },
+    signal
+  );
+  assert.equal(retried.content, '{"choice":"READY"}');
+  retryAfter = '90';
   await assert.rejects(
     transport.ask([], { type: 'object' }, { temperature: 0.1 }, signal),
     /Kontingent erreicht.*90/
