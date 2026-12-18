@@ -10,6 +10,7 @@ import {
 } from './career-salvage-events-checkpoint';
 import type { WorldMap, WorldPoint } from '../../core/world-types';
 import {
+  pruneSalvageEvents,
   preparePodTransfer,
   canOfferNpcPodSignal,
   finishSalvageTransfer,
@@ -39,7 +40,10 @@ export interface SectorSalvageEventService {
   readonly playerVisible: readonly SectorSalvageEvent[];
   readonly currentDay: number;
   setPlayerSalvageEligible(eligible: boolean): void;
-  offerCareerSignal(origin: WorldPoint, type: 'pod-recovery' | 'relics'): void;
+  offerCareerSignal(
+    origin: WorldPoint,
+    type: 'pod-recovery' | 'relics' | 'emergency-salvage'
+  ): void;
   extractPod(id: string): boolean;
   extractPodForNpc(id: string, npcId: string): boolean;
   offerNpcPodSignal(origin: WorldPoint): void;
@@ -161,7 +165,7 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
         event.playerAccepted = false;
       }
     }
-    this.prune(day);
+    pruneSalvageEvents(this.events, day);
     if (day >= this.nextSpecialDay) {
       this.spawnSpecial(day, playerPosition);
       this.nextSpecialDay = day + 1 + Math.floor(this.random() * 2);
@@ -306,6 +310,7 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
     if (
       !event ||
       event.type === 'relics' ||
+      event.type === 'emergency-salvage' ||
       event.playerAccepted ||
       event.distressStage === 'towing' ||
       (this.playerSalvageEligible && this.currentDay < event.playerDeadlineDay) ||
@@ -383,22 +388,10 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
     return event?.type === 'distress-rescue' ? event : null;
   }
 
-  private prune(day: number): void {
-    for (const event of this.events) {
-      if (
-        !event.resolved &&
-        event.expiresDay <= day &&
-        !event.salvageRights &&
-        !event.claimedByNpcId &&
-        !event.playerAccepted &&
-        event.distressStage !== 'towing'
-      ) {
-        event.resolved = true;
-      }
-    }
-  }
-
-  offerCareerSignal(origin: WorldPoint, type: 'pod-recovery' | 'relics'): void {
+  offerCareerSignal(
+    origin: WorldPoint,
+    type: 'pod-recovery' | 'relics' | 'emergency-salvage'
+  ): void {
     if (!this.playerSalvageEligible) return;
     const active = this.live().find((e) => e.type === type);
     if (
@@ -424,7 +417,7 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
   private spawnSpecial(
     day: number,
     origin: WorldPoint,
-    type: 'pod-recovery' | 'relics' | 'special-wreck' = 'special-wreck'
+    type: 'pod-recovery' | 'relics' | 'emergency-salvage' | 'special-wreck' = 'special-wreck'
   ): void {
     if (type === 'special-wreck' && this.standardSlotsFull()) return;
     this.serial += 1;
@@ -443,8 +436,9 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
 
   private standardSlotsFull(): boolean {
     return (
-      this.live().filter((e) => e.type !== 'pod-recovery' && e.type !== 'relics').length >=
-      MAX_ACTIVE_SALVAGE_EVENTS
+      this.live().filter(
+        (e) => e.type !== 'pod-recovery' && e.type !== 'relics' && e.type !== 'emergency-salvage'
+      ).length >= MAX_ACTIVE_SALVAGE_EVENTS
     );
   }
   private spawnDistress(day: number, origin: WorldPoint): void {

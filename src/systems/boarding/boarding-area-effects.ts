@@ -3,6 +3,7 @@ import type {
   BoardingHex,
   BoardingMapDefinition,
   BoardingUnit,
+  BoardingSuppressionZone,
 } from '../../core/boarding-types';
 import {
   boardingHasLineOfSight,
@@ -99,4 +100,37 @@ export function resolveBoardingCone(
       targetDefeated: target.hp <= 0,
     };
   });
+}
+
+export function applyBoardingSuppression(
+  map: BoardingMapDefinition,
+  doors: Readonly<Record<string, boolean>>,
+  units: readonly BoardingUnit[],
+  unit: BoardingUnit,
+  center: BoardingHex
+): BoardingSuppressionZone | null {
+  if (unit.ap < 1 || unit.combatUsed || !unit.weapon.canSuppress) return null;
+  if (boardingHexDistance(unit, center) > unit.weapon.range) return null;
+  if (boardingHexBlocked(map, doors, center.q, center.r)) return null;
+  if (!boardingHasLineOfSight(map, doors, unit, center)) return null;
+  unit.ap -= 1;
+  unit.combatUsed = true;
+  unit.rangedActions += 1;
+  const zone: BoardingSuppressionZone = {
+    ownerId: unit.id,
+    team: unit.team,
+    center: { ...center },
+  };
+  for (const target of units) {
+    if (
+      target.team !== unit.team &&
+      target.hp > 0 &&
+      !target.withdrawn &&
+      boardingHexDistance(target, center) <= 1 &&
+      boardingHasLineOfSight(map, doors, unit, target)
+    ) {
+      target.suppressed = true;
+    }
+  }
+  return zone;
 }

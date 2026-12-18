@@ -4,7 +4,7 @@ import type {
   CreateBoardingEncounterOptions,
 } from '../../core/boarding-types';
 import { boardingMapById } from '../../data/boarding/boarding-maps';
-import { createUnit, defaultMap } from './boarding-tactical-rules';
+import { MAX_AP, createUnit, defaultMap } from './boarding-tactical-rules';
 
 export function createBoardingEncounterState(options: CreateBoardingEncounterOptions) {
   const selectedMap = options.mapId ? boardingMapById(options.mapId) : null;
@@ -37,4 +37,13 @@ export function boardingEncounterOutcome(
     return units.some((unit) => unit.team === 'enemy' && unit.withdrawn) ? 'retreat' : 'player_win';
   }
   return current;
+}
+
+export function resetBoardingUnitForTurn(unit: BoardingUnit): void {
+  unit.ap = MAX_AP;
+  unit.combatUsed = false;
+  unit.overwatch = false;
+  unit.overwatchTarget = null;
+  unit.suppressed = false;
+  unit.reactionUsed = false;
 }

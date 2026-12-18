@@ -349,6 +349,7 @@ class NpcSalvageEventRuntime implements NpcSalvageEventService {
         (event) =>
           (event.type !== 'pod-recovery' || this.canRecoverPod(npc)) &&
           event.type !== 'relics' &&
+          event.type !== 'emergency-salvage' &&
           !event.claimedByNpcId &&
           !event.playerAccepted &&
           !this.options.events.playerVisible.some((visible) => visible.id === event.id)

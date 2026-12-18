@@ -1,4 +1,8 @@
-import type { BoardingEncounterSnapshot, BoardingUnitTemplate } from '../../core/boarding-types';
+import type {
+  BoardingEncounterSnapshot,
+  BoardingUnitTemplate,
+  EmergencyBoardingMission,
+} from '../../core/boarding-types';
 import { personalMeleeProfile, personalRangedProfile } from './boarding-personal-profiles';
 import { compatibleBoardingCheckpoint } from './boarding-checkpoint-service';
 import type { CrewInjuryState, CrewMember } from '../../core/crew-types';
@@ -107,13 +111,20 @@ export function createCrewBoardingEncounter(options: {
   readonly enemyUnits: readonly BoardingUnitTemplate[];
   readonly allowRetreat?: boolean;
   readonly restoreSnapshot?: BoardingEncounterSnapshot;
+  readonly selectedCrewIds?: readonly string[];
+  readonly emergency?: EmergencyBoardingMission;
 }): CrewBoardingEncounter {
   let settled = false;
   const build = (restore?: BoardingEncounterSnapshot) =>
     createBoardingTacticalService({
       seed: options.seed,
       ...(options.mapId ? { mapId: options.mapId } : {}),
-      playerUnits: crewBoardingUnits(options.roster),
+      playerUnits: options.emergency
+        ? crewBoardingUnits(options.roster)
+            .filter((unit) => options.selectedCrewIds?.includes(unit.id))
+            .slice(0, 3)
+        : crewBoardingUnits(options.roster),
+      ...(options.emergency ? { emergency: options.emergency } : {}),
       enemyUnits: options.enemyUnits,
       ...(options.allowRetreat === undefined ? {} : { allowRetreat: options.allowRetreat }),
       ...(restore ? { restore } : {}),
@@ -136,8 +147,15 @@ export function createCrewBoardingEncounter(options: {
     holdCover: (unitId) => base.holdCover(unitId),
     endTurn: () => base.endTurn(),
     retreat: (unitId) => base.retreat(unitId),
+    recoverLoot: (unitId, lootId) => base.recoverLoot(unitId, lootId),
+    unloadLoot: (unitId) => base.unloadLoot(unitId),
     restoreCheckpoint(snapshot) {
-      if (settled || !compatibleBoardingCheckpoint(base.getSnapshot(), snapshot)) return false;
+      if (
+        options.emergency ||
+        settled ||
+        !compatibleBoardingCheckpoint(base.getSnapshot(), snapshot)
+      )
+        return false;
       base = build(snapshot);
       return true;
     },
@@ -151,7 +169,10 @@ export function createCrewBoardingEncounter(options: {
       settled = true;
       for (const unit of snapshot.units.filter((entry) => entry.team === 'player')) {
         if (!options.roster.member(unit.id)) continue;
-        options.roster.setInjuryState(unit.id, injuryFromBoarding(unit.hp, unit.maxHp));
+        options.roster.setInjuryState(
+          unit.id,
+          options.emergency && !unit.withdrawn ? 'dead' : injuryFromBoarding(unit.hp, unit.maxHp)
+        );
         options.roster.accrueCombatTraining(unit.id, 'ranged', unit.rangedActions);
         options.roster.accrueCombatTraining(unit.id, 'melee', unit.meleeActions);
       }

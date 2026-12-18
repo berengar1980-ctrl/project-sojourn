@@ -1,3 +1,5 @@
+import type { ShipComponentType } from './ship-types';
+
 export type BoardingTeam = 'player' | 'enemy';
 export type BoardingOutcome = 'active' | 'player_win' | 'enemy_win' | 'retreat';
 
@@ -133,6 +135,29 @@ export interface BoardingCombatLogEntry {
   readonly text: string;
 }
 
+export interface EmergencyLoot extends BoardingHex {
+  readonly id: string;
+  readonly type: ShipComponentType;
+  readonly componentId: string;
+  readonly name: string;
+  readonly cargoTons: number;
+  readonly holderId?: string;
+  readonly secured?: boolean;
+}
+
+export interface EmergencyBoardingMission {
+  readonly roundLimit: number;
+  readonly cargoFree: number;
+  readonly loot: readonly EmergencyLoot[];
+}
+
+export interface EmergencyBoardingSnapshot {
+  readonly cargoFree: number;
+  readonly collapseVictims: readonly string[];
+  readonly roundLimit: number;
+  readonly loot: readonly EmergencyLoot[];
+}
+
 export interface BoardingEncounterSnapshot {
   readonly seed: number;
   readonly map: BoardingMapDefinition;
@@ -146,6 +171,7 @@ export interface BoardingEncounterSnapshot {
   readonly suppressionZones: readonly BoardingSuppressionZone[];
   readonly allowRetreat: boolean;
   readonly randomCalls: number;
+  readonly emergency?: EmergencyBoardingSnapshot;
 }
 
 export interface BoardingAttackResult {
@@ -191,6 +217,8 @@ export interface BoardingTacticalService {
   holdCover(unitId: string): boolean;
   endTurn(): BoardingEncounterSnapshot;
   retreat(unitId?: string): BoardingEncounterSnapshot;
+  recoverLoot(unitId: string, lootId: string): boolean;
+  unloadLoot(unitId: string): boolean;
 }
 
 export interface CreateBoardingEncounterOptions {
@@ -200,4 +228,5 @@ export interface CreateBoardingEncounterOptions {
   readonly enemyUnits: readonly BoardingUnitTemplate[];
   readonly allowRetreat?: boolean;
   readonly restore?: BoardingEncounterSnapshot;
+  readonly emergency?: EmergencyBoardingMission;
 }

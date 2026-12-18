@@ -70,7 +70,7 @@ export function salvageEventLocation(event: SectorSalvageEvent): WorldLocation {
     description: event.description,
     activities: { salvage: true, missions: event.type === 'distress-rescue' },
     dangerLevel:
-      event.type === 'pod-recovery'
+      event.type === 'pod-recovery' || event.type === 'emergency-salvage'
         ? 3
         : event.type === 'distress-rescue' && event.distressTrap
           ? 2
@@ -89,24 +89,29 @@ export function salvageSignal(
   day: number,
   serial: number,
   eligible: boolean,
-  type: 'pod-recovery' | 'relics' | 'special-wreck'
+  type: 'pod-recovery' | 'relics' | 'special-wreck' | 'emergency-salvage'
 ): SectorSalvageEvent {
   const kind = randomWreckKind(random);
   const pod = type === 'pod-recovery';
   const relic = type === 'relics';
+  const emergency = type === 'emergency-salvage';
   return {
-    id: `salvage-${relic ? 'special-relic' : pod ? 'special-pod' : 'special'}-${day}-${serial}`,
+    id: `salvage-${emergency ? 'special-emergency' : relic ? 'special-relic' : pod ? 'special-pod' : 'special'}-${day}-${serial}`,
     type,
-    title: relic
-      ? 'RELIKTJAGD · STUMMES ARCHIV'
-      : pod
-        ? 'RETTUNGSKAPSEL IM GEFECHT'
-        : 'SELTENES BERGUNGSSIGNAL',
-    description: relic
-      ? 'Flugschreiber im Wrackfeld auslesen und ein modifiziertes Schiffsmodul bergen. Der Fund gehört dir.'
-      : pod
-        ? 'Fünf Angreifer gegen sechs Verteidiger. Eine Kapselwache und freie Verteidiger greifen den Berger an. Kapsel bergen, entkommen und Überlebende abliefern. Prämie 4.500 Cr.'
-        : 'Auspexanalyse meldet ein ungewöhnlich gut erhaltenes Wrack. Modifizierte Schiffssysteme möglich.',
+    title: emergency
+      ? 'NOTBERGUNG · INSTABILES WRACK'
+      : relic
+        ? 'RELIKTJAGD · STUMMES ARCHIV'
+        : pod
+          ? 'RETTUNGSKAPSEL IM GEFECHT'
+          : 'SELTENES BERGUNGSSIGNAL',
+    description: emergency
+      ? 'Instabiles Schiff. Enterteam (maximal drei) entsenden, Komponenten sichern und vor dem Rumpfbruch evakuieren.'
+      : relic
+        ? 'Flugschreiber im Wrackfeld auslesen und ein modifiziertes Schiffsmodul bergen. Der Fund gehört dir.'
+        : pod
+          ? 'Fünf Angreifer gegen sechs Verteidiger. Eine Kapselwache und freie Verteidiger greifen den Berger an. Kapsel bergen, entkommen und Überlebende abliefern. Prämie 4.500 Cr.'
+          : 'Auspexanalyse meldet ein ungewöhnlich gut erhaltenes Wrack. Modifizierte Schiffssysteme möglich.',
     position: eventPosition(world, origin, random),
     wreckKind: kind,
     fieldSeed: Math.floor(random() * 0x7fffffff),
@@ -197,4 +202,19 @@ export function canOfferNpcPodSignal(events: readonly SectorSalvageEvent[], day:
       (event) => event.type === 'pod-recovery' && (!event.resolved || event.createdDay === day)
     )
   );
+}
+
+export function pruneSalvageEvents(events: readonly SectorSalvageEvent[], day: number): void {
+  for (const event of events) {
+    if (
+      !event.resolved &&
+      event.expiresDay <= day &&
+      !event.salvageRights &&
+      !event.claimedByNpcId &&
+      !event.playerAccepted &&
+      event.distressStage !== 'towing'
+    ) {
+      event.resolved = true;
+    }
+  }
 }

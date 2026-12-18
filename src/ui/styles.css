@@ -4390,3 +4390,48 @@ body.app-has-system-bar
 .boarding-briefing summary {
   cursor: pointer;
 }
+
+.boarding-shell.emergency-briefing {
+  display: flex;
+  align-items: flex-start;
+  overflow: auto;
+}
+
+.emergency-briefing .boarding-controls {
+  width: min(100%, 720px);
+  max-width: 720px;
+  margin: 20px auto;
+  padding: 18px;
+  overflow: auto;
+  border: 1px solid #43545d;
+  gap: 8px;
+}
+
+.emergency-contacts {
+  position: relative;
+  height: 190px;
+  background: #070f15;
+  border: 1px solid #43545d;
+  overflow: hidden;
+}
+
+.emergency-contacts img {
+  position: absolute;
+  object-fit: contain;
+}
+
+.emergency-wreck {
+  filter: grayscale(0.7) brightness(0.65);
+  width: 60%;
+  height: 95%;
+  left: 10%;
+  top: 2%;
+}
+
+.emergency-pirate {
+  width: 23%;
+  height: 55%;
+  left: 47%;
+  top: 42%;
+  transform: rotate(90deg);
+}

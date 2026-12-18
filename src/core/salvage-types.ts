@@ -202,7 +202,7 @@ export interface SalvageLocalSpaceSnapshot {
 }
 
 export type SectorSalvageEventType =
-  'special-wreck' | 'distress-rescue' | 'pod-recovery' | 'relics';
+  'special-wreck' | 'distress-rescue' | 'pod-recovery' | 'relics' | 'emergency-salvage';
 export type DistressDamageType =
   | 'nav_bus'
   | 'drive_control'

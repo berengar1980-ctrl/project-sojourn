@@ -498,6 +498,10 @@ export function createBoardingScene(onHex, onIdle) {
       let tint = extraction ? zoneTint : 0x36434b;
       if (boardingHexBlocked(snapshot.map, snapshot.doorStates, hex.q, hex.r)) tint = 0x24292c;
       if (reachable[id] > 0) tint = 0x3c6662;
+      if (
+        snapshot.emergency?.loot.some((item) => !item.holderId && !item.secured && key(item) === id)
+      )
+        tint = 0xc49b32;
       if (suppressed) tint = 0x795b35;
       if (selected) tint = 0x447f94;
       setFloorTint(floor, tint);

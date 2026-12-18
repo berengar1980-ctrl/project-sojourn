@@ -1,3 +1,4 @@
+import type { SectorSalvageEvent } from '../core/salvage-types';
 import { npcInsignia } from '../core/ship-insignia';
 import { salvageEventLocation } from '../systems/salvage/sector-salvage-event-utils';
 import { isLogisticsDepotId } from '../core/logistics-depot';
@@ -188,6 +189,24 @@ function cachedCargoMarketReport(
   });
 }
 
+function careerSalvageMapEvents(signals: readonly SectorSalvageEvent[]) {
+  return signals
+    .filter(
+      (event) =>
+        event.type === 'pod-recovery' ||
+        event.type === 'relics' ||
+        event.type === 'emergency-salvage'
+    )
+    .map((event) => ({
+      id: event.id,
+      kind: 'salvage' as const,
+      title: event.title,
+      detail: event.description,
+      locationId: event.id,
+      dangerLevel: event.type === 'relics' ? (1 as const) : (3 as const),
+    }));
+}
+
 export function createControllerStarModel(
   navigation: NavigationService,
   ship: ShipDefinition,
@@ -273,18 +292,6 @@ export function createControllerStarModel(
       eventLocations
     ),
     ...(cargoScanner ? { cargoScanner } : {}),
-    worldEvents: [
-      ...signals
-        .filter((event) => event.type === 'pod-recovery' || event.type === 'relics')
-        .map((event) => ({
-          id: event.id,
-          kind: 'salvage' as const,
-          title: event.title,
-          detail: event.description,
-          locationId: event.id,
-          dangerLevel: event.type === 'relics' ? (1 as const) : (3 as const),
-        })),
-      ...worldEvents,
-    ],
+    worldEvents: [...careerSalvageMapEvents(signals), ...worldEvents],
   };
 }
