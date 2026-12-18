@@ -225,12 +225,7 @@ function replaceComponent(draft: DuelDraft, type: ShipComponentType, slot: numbe
 }
 
 /** Detached alternatives for a single slot; no catalog or lobby changes. */
-export function fleetAiRefitDrafts(
-  draft: DuelDraft,
-  type: unknown,
-  slot: unknown,
-  budget: number
-) {
+export function fleetAiRefitDrafts(draft: DuelDraft, type: unknown, slot: unknown, budget: number) {
   const target = fleetAiRefitTargets(draft).find(
     (entry) => entry.type === type && entry.slot === slot
   );
