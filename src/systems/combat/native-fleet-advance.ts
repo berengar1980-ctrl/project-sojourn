@@ -1,4 +1,5 @@
 import { InertialPlanningBudget } from '../navigation/inertial-planning-budget';
+import type { FleetEncounterPolicy } from './native-fleet-ship-types';
 import type { NativeFleetBoarding } from './native-fleet-boarding';
 import { advanceCombatAsteroids } from './combat-asteroid-motion';
 import { getShipDefinition } from '../ships';
@@ -59,6 +60,7 @@ interface NativeFleetFrame {
   readonly bystanders: readonly StrategicCombatBystander[];
   readonly ramContacts: Map<string, number>;
   readonly boarding: NativeFleetBoarding;
+  readonly encounterPolicy?: FleetEncounterPolicy;
 }
 
 function dynamicWreckBlockers(frame: NativeFleetFrame): StrategicCombatObstacle[] {
@@ -112,6 +114,12 @@ function fleetContacts(frame: NativeFleetFrame, escaped: ReadonlySet<string>): F
   planningBudget.beginTick();
   return {
     planningBudget,
+    ...(frame.encounterPolicy
+      ? {
+          stationTarget: frame.encounterPolicy.stationTarget,
+          externalTarget: (id: string) => id === frame.encounterPolicy?.externalTargetId,
+        }
+      : {}),
     elapsedSeconds: frame.elapsed,
     isBoarding: (id) => frame.boarding.includes(id),
     additionalBoardingHostiles(shipId, targetId) {
@@ -241,6 +249,13 @@ function refreshDuelTraffic(
       position: actor.position,
       headingRadians: actor.headingRadians,
       velocity: actor.velocity,
+      ...(actor.setup.id === frame.encounterPolicy?.externalTargetId
+        ? {
+            onWeaponHit: (
+              hit: Parameters<NonNullable<StrategicCombatObstacle['onWeaponHit']>>[0]
+            ) => hit(actor),
+          }
+        : {}),
     }));
   const blockers = frame.allObstacles[index]!;
   blockers.length = 0;
@@ -253,6 +268,7 @@ function refreshDuelTraffic(
       position: ship.position,
       radius: frame.radiusById.get(ship.id) ?? 35,
       velocity: ship.velocity,
+      ...(ship.onWeaponHit ? { onWeaponHit: ship.onWeaponHit } : {}),
     }))
   );
   service.setBystanders([...others, ...traffic.neutral]);

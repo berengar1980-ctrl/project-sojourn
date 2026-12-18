@@ -16,6 +16,7 @@ import {
 } from '../navigation/route-planner';
 import { npcOrbitDestination } from './npc-orbit';
 import type { NpcSectorService } from './npc-sector-service';
+import { npcWorkTractor } from './npc-local-physical-pose';
 import { tryNpcComponentUpgrade } from './npc-upgrade-service';
 
 const FUEL_DISTANCE_SCALE = 0.025;
@@ -32,6 +33,7 @@ interface NpcSalvageEventOptions {
   readonly sector: NpcSectorService;
   readonly events: SectorSalvageEventService;
   readonly research: ShipyardResearchService;
+  readonly resolvePodRecovery?: EventRecovery;
 }
 
 function nearestShipyard(world: WorldMap, x: number, y: number): string | null {
@@ -156,6 +158,24 @@ class NpcSalvageEventRuntime implements NpcSalvageEventService {
   constructor(private readonly options: NpcSalvageEventOptions) {}
 
   tick(): void {
+    if (
+      this.options.resolvePodRecovery &&
+      this.options.events.currentDay > 0 &&
+      this.options.events.currentDay % 8 === 0 &&
+      !this.options.events.active.some((event) => event.type === 'pod-recovery')
+    ) {
+      const candidate = this.options.sector.npcs.find(
+        (npc) =>
+          !npc.travel &&
+          !npc.salvageEventId &&
+          !npc.combatMovement &&
+          npc.autonomy?.phase !== 'working' &&
+          npc.hullHp > 0 &&
+          this.canRecoverPod(npc)
+      );
+      if (candidate)
+        this.options.events.offerNpcPodSignal(this.options.sector.livePosition(candidate));
+    }
     for (const npc of this.options.sector.npcs) {
       if (npcOperationalRoleAllowed(npc, 'salvage')) this.tickSalvager(npc);
     }
@@ -163,7 +183,16 @@ class NpcSalvageEventRuntime implements NpcSalvageEventService {
   }
 
   private tickSalvager(npc: SectorNpcState): void {
-    if (npc.hullHp <= 0 || npc.combatMovement) return;
+    if (npc.hullHp <= 0) {
+      const event = this.options.events.event(npc.salvageEventId ?? null);
+      if (event?.type === 'pod-recovery' && event.claimedByNpcId === npc.id) {
+        this.options.events.resolve(event.id);
+        // Keep the virtual location valid until native recovery/replacement.
+        if (npc.locationId !== event.id) delete npc.salvageEventId;
+      }
+      return;
+    }
+    if (npc.combatMovement) return;
     this.sellAtShipyard(npc);
     if (npc.salvageEventId) {
       const event = this.options.events.event(npc.salvageEventId);
@@ -172,12 +201,15 @@ class NpcSalvageEventRuntime implements NpcSalvageEventService {
         !npc.travel &&
         npc.locationId === event.distressTowDestinationId
       ) {
-        const outcome = this.options.events.finishTowAtLocation(npc.locationId, event.id);
+        const outcome = this.options.events.finishTowAtLocation(npc.locationId, event.id, npc.id);
         if (outcome?.success) {
           npc.credits += outcome.rewardCredits;
           npc.successfulRuns += 1;
           npc.activityId = 'salvage-event-complete';
-          npc.activity = 'Havarist im Zielhafen übergeben';
+          npc.activity =
+            event.type === 'pod-recovery'
+              ? 'Überlebende übergeben'
+              : 'Havarist im Zielhafen übergeben';
         }
         delete npc.salvageEventId;
         return;
@@ -219,9 +251,11 @@ class NpcSalvageEventRuntime implements NpcSalvageEventService {
     if (npc.locationId !== event.id) return;
 
     const recovered =
-      event.type === 'distress-rescue'
-        ? this.resolveDistress(npc, event)
-        : this.resolveSpecialWreck(npc, event);
+      event.type === 'pod-recovery'
+        ? this.resolvePod(npc, event)
+        : event.type === 'distress-rescue'
+          ? this.resolveDistress(npc, event)
+          : this.resolveSpecialWreck(npc, event);
 
     const updatedEvent = this.options.events.event(event.id);
     if (updatedEvent?.distressStage === 'towing' && updatedEvent.distressTowDestinationId) {
@@ -230,7 +264,9 @@ class NpcSalvageEventRuntime implements NpcSalvageEventService {
         this.options.world,
         event.position,
         updatedEvent.distressTowDestinationId,
-        'Havarist zum Übergabehafen abschleppen'
+        event.type === 'pod-recovery'
+          ? 'Überlebende zum Übergabehafen bringen'
+          : 'Havarist zum Übergabehafen abschleppen'
       );
       if (!started) this.options.events.resolve(event.id);
       else return;
@@ -241,7 +277,25 @@ class NpcSalvageEventRuntime implements NpcSalvageEventService {
       npc.activityId = 'salvage-event-complete';
       npc.activity = 'Bergungsereignis abgeschlossen';
     }
-    this.returnToShipyard(npc, event);
+    if (npc.hullHp > 0) this.returnToShipyard(npc, event);
+  }
+
+  private canRecoverPod(npc: SectorNpcState): boolean {
+    return (
+      !!this.options.resolvePodRecovery &&
+      npcOperationalRoleAllowed(npc, 'salvage') &&
+      (npcWorkTractor(npc)?.range ?? 0) > 0
+    );
+  }
+
+  private resolvePod(npc: SectorNpcState, event: SectorSalvageEvent): boolean {
+    if (
+      this.options.resolvePodRecovery?.(npc, event) &&
+      this.options.events.extractPodForNpc(event.id, npc.id)
+    )
+      return true;
+    this.options.events.resolve(event.id);
+    return false;
   }
 
   private resolveSpecialWreck(npc: SectorNpcState, event: SectorSalvageEvent): boolean {
@@ -293,7 +347,7 @@ class NpcSalvageEventRuntime implements NpcSalvageEventService {
     const target = this.options.events.active
       .filter(
         (event) =>
-          event.type !== 'pod-recovery' &&
+          (event.type !== 'pod-recovery' || this.canRecoverPod(npc)) &&
           event.type !== 'relics' &&
           !event.claimedByNpcId &&
           !event.playerAccepted &&
@@ -305,6 +359,8 @@ class NpcSalvageEventRuntime implements NpcSalvageEventService {
       .filter(
         (other) =>
           other.job === 'salvager' &&
+          (target.type !== 'pod-recovery' ||
+            (other.autonomy?.phase !== 'working' && this.canRecoverPod(other))) &&
           other.hullHp > 0 &&
           !other.combatMovement &&
           !other.travel &&

@@ -303,7 +303,7 @@ function stopDestroyedCombatant(combatant: MutableCombatant): void {
   combatant.angularThrust = 0;
 }
 
-function movePowerlessCombatant(
+export function movePowerlessCombatant(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
   arena: StrategicCombatArenaOptions,
