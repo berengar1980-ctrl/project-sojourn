@@ -132,7 +132,11 @@ function createBridgeConnection(handler: (job: BridgeRequest) => unknown, allowC
       job.kind === 'command' &&
       !(allowCommands && (integrated ? plannerAllowed && isPlannerCommand(job) : write.checked))
     )
-      throw new Error('Befehl nicht freigegeben');
+      throw new Error(
+        integrated
+          ? 'Befehl nicht freigegeben'
+          : 'Nur Lesezugriff – Schreibzugriff nicht freigegeben'
+      );
     const data = handler(job);
     return job.kind === 'diagnostics' ? { ...(data as object), ...errors.read() } : data;
   }
