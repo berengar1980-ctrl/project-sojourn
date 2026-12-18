@@ -1,5 +1,8 @@
 'use strict';
 
+const GROQ_URL = 'https://api.groq.com/openai/v1';
+const GROQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
+
 function privateHost(host) {
   if (host === 'localhost' || host === '[::1]') return true;
   const octets = host.split('.').map(Number);
@@ -40,19 +43,126 @@ async function requestJson(fetchImpl, url, init, signal, timeoutMs) {
   return result.json();
 }
 
+async function listLocalModels(ollama, signal, fetchImpl = fetch) {
+  const tags = await requestJson(fetchImpl, localUrl(ollama) + '/api/tags', {}, signal, 10000);
+  if (!Array.isArray(tags.models)) throw new Error('Invalid Ollama model list');
+  return tags.models
+    .filter((entry) => !entry.remote_host && ['qwen3:4b', 'qwen3:8b'].includes(entry.name))
+    .map((entry) => entry.name);
+}
+
+function validateGroqKey(key) {
+  if (typeof key !== 'string' || !/^gsk_[A-Za-z0-9_-]{10,250}$/.test(key))
+    throw new Error('Bitte einen gültigen Groq API-Key hinterlegen.');
+  return key;
+}
+
+function groqLimits(headers) {
+  return {
+    requestsRemaining: headers.get('x-ratelimit-remaining-requests'),
+    requestsLimit: headers.get('x-ratelimit-limit-requests'),
+    tokensRemaining: headers.get('x-ratelimit-remaining-tokens'),
+    tokensLimit: headers.get('x-ratelimit-limit-tokens'),
+  };
+}
+
+async function groqRequest(path, key, signal, fetchImpl, timeoutMs, body) {
+  const request = () =>
+    fetchImpl(GROQ_URL + path, {
+      method: body ? 'POST' : 'GET',
+      headers: {
+        Authorization: 'Bearer ' + validateGroqKey(key),
+        'Content-Type': 'application/json',
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+      redirect: 'error',
+      cache: 'no-store',
+      signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),
+    });
+  let response = await request();
+  if (response.status === 429 && body) {
+    const raw = response.headers.get('retry-after');
+    const seconds = raw === null ? NaN : Number(raw);
+    if (Number.isFinite(seconds) && seconds >= 0 && seconds <= 60) {
+      console.warn('Groq-Limit erreicht. Warte ' + Math.ceil(seconds + 1) + ' Sekunden.');
+      // Vite bundles this CommonJS module into its ESM config; a native dynamic import works in both.
+      const { setTimeout: delay } = await import('node:timers/promises');
+      await delay((seconds + 1) * 1000, undefined, { signal });
+      response = await request();
+    }
+  }
+  if (response.status === 429)
+    throw new Error(
+      'Groq-Kontingent erreicht. Retry-After: ' +
+        (response.headers.get('retry-after') ?? 'unbekannt') +
+        ' s. Planung beendet.'
+    );
+  if (!response.ok)
+    throw new Error('Groq HTTP ' + response.status + ' – API-Key, Modell oder Kontingent prüfen.');
+  return { data: await response.json(), limits: groqLimits(response.headers) };
+}
+
+async function listGroqModels(key, signal, fetchImpl = fetch) {
+  const { data, limits } = await groqRequest('/models', key, signal, fetchImpl, 10000);
+  if (!Array.isArray(data.data)) throw new Error('Ungültige Groq-Modellliste.');
+  return {
+    models: data.data.map((entry) => entry.id).filter((id) => GROQ_MODELS.includes(id)),
+    limits,
+  };
+}
+
+async function askGroq({ key, model, messages, format, options, signal, fetchImpl, timeoutMs }) {
+  // Groq strict schemas support enum; enforce text-length locally rather than sending maxLength.
+  const schema = structuredClone(format);
+  if (schema.properties?.rationale) delete schema.properties.rationale.maxLength;
+  const started = Date.now();
+  const { data, limits } = await groqRequest(
+    '/chat/completions',
+    key,
+    signal,
+    fetchImpl,
+    timeoutMs,
+    {
+      model,
+      messages,
+      temperature: options.temperature,
+      reasoning_effort: 'medium',
+      max_completion_tokens: 2048,
+      stream: false,
+      response_format: {
+        type: 'json_schema',
+        json_schema: { name: 'fleet_choice', strict: true, schema },
+      },
+    }
+  );
+  const result = data.choices?.[0];
+  if (result?.finish_reason !== 'stop' || typeof result.message?.content !== 'string')
+    throw new Error('Unvollständige Groq-Modellantwort.');
+  return {
+    content: result.message.content,
+    seconds: (Date.now() - started) / 1000,
+    usage: data.usage,
+    limits,
+  };
+}
+
 function createAgentTransport({
   ollama,
+  provider = 'ollama',
+  groqKey = process.env.GROQ_API_KEY,
   bridge,
   token,
   model,
   fetchImpl = fetch,
   timeoutMs = 45000,
 }) {
-  ollama = localUrl(ollama);
+  if (provider !== 'ollama' && provider !== 'groq') throw new Error('Unknown AI provider');
+  if (provider === 'ollama') ollama = localUrl(ollama);
+  else validateGroqKey(groqKey);
   bridge = localUrl(bridge, true);
   if (!token || typeof token !== 'string') throw new Error('Bridge token required');
-  if (!['qwen3:4b', 'qwen3:8b'].includes(model))
-    throw new Error('Choose a tested local Qwen3 model');
+  if (!(provider === 'groq' ? GROQ_MODELS : ['qwen3:4b', 'qwen3:8b']).includes(model))
+    throw new Error('Choose a supported AI model');
   const headers = { Authorization: 'Bearer ' + token };
   const read = (path, signal) =>
     requestJson(fetchImpl, bridge + '/' + path, { headers }, signal, 10000);
@@ -61,9 +171,11 @@ function createAgentTransport({
     const health = await requestJson(fetchImpl, bridge + '/health', {}, signal, 10000);
     if (!health.connected || health.protocol !== 1)
       throw new Error('Activate the Sojourn AI Bridge first');
-    const tags = await requestJson(fetchImpl, ollama + '/api/tags', {}, signal, 10000);
-    if (!tags.models?.some((entry) => entry.name === model && !entry.remote_host))
-      throw new Error('Selected local Ollama model is not installed');
+    const models =
+      provider === 'groq'
+        ? (await listGroqModels(groqKey, signal, fetchImpl)).models
+        : await listLocalModels(ollama, signal, fetchImpl);
+    if (!models.includes(model)) throw new Error('Selected AI model is unavailable');
   }
 
   async function post(path, payload, signal) {
@@ -81,6 +193,17 @@ function createAgentTransport({
   }
 
   async function ask(messages, format, options, signal) {
+    if (provider === 'groq')
+      return askGroq({
+        key: groqKey,
+        model,
+        messages,
+        format,
+        options,
+        signal,
+        fetchImpl,
+        timeoutMs,
+      });
     const result = await requestJson(
       fetchImpl,
       ollama + '/api/chat',
@@ -98,4 +221,10 @@ function createAgentTransport({
   return { connect, read, post, ask };
 }
 
-module.exports = { createAgentTransport, localUrl };
+module.exports = {
+  createAgentTransport,
+  localUrl,
+  listLocalModels,
+  listGroqModels,
+  validateGroqKey,
+};

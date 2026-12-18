@@ -3276,3 +3276,42 @@ Budgetwerte oder KI-Planungsdaten.
 
 Die Symbolgröße wird ausschließlich aus der dargestellten Rumpfgeometrie
 abgeleitet. Keine Änderung gespeicherter Profile, NPC-Zustände oder Save-Schemata.
+
+## Integrierter Ollama-Planer (Fleet PvP)
+
+Die Verbindungspräferenzen (lokale Adresse, Port und Modell) sind reine
+Anwendungseinstellungen im Browser, getrennt vom versionierten Career Save.
+Die Bridge-Sitzung, Prozess-ID, Zugriffstoken, Planungsphase, Zeitmessung und
+Konsolenausgabe sind flüchtig und werden beim Verlassen der Sitzung verworfen.
+Der Planer verwendet die bestehende PvP-Budgetvalidierung und die bestehende
+externe SQLite-Erfahrungsdatenbank; keine zweite Gameplay-Autorität.
+Die Ausrüstung von Team A bleibt unabhängig vom noch nicht gestarteten
+KI-Entwurf editierbar. Kein Career-Checkpoint und keine Save-Migration.
+
+### Vorauswahl gültiger KI-Flottenentwürfe
+
+Die Kandidaten sind aus dem aktuellen Schiffskatalog, den vorhandenen
+Einbau- und Energiebeschränkungen sowie dem PvP-Budget abgeleitete,
+flüchtige Vorschauen. Ollama entscheidet über die Auswahl und Anzahl;
+die bestehende Prüfung beim Anwenden bleibt maßgeblich.
+Fehlgeschlagene Modellauswahlen können als technische Hinweise in der
+bereits vorhandenen externen SQLite-Erfahrungsdatenbank gespeichert werden.
+Diese Hinweise sind keine Gefechtsergebnisse und ändern weder den Career
+Save noch die Zustandsautorität. Keine Save-Migration.
+
+### Schrittweise KI-Flottenwahl und Umbau
+
+Flottenauswahl und Umbauvorschauen bleiben rein flüchtige PvP-Planungsdaten.
+Die KI wählt nummerierte, bezahlbare Schiffsgruppen und einzelne kompatible
+Modulwechsel; Restbudget und freie Schiffsplätze kommen aus der vorhandenen
+Budgetlobby. Die endgültige Flotte wird weiterhin atomar validiert und erst
+dann angewendet. Keine zusätzliche Spielzustandsautorität oder Save-Migration.
+
+### Optionaler Groq-Anbieter
+
+Anbieter- und Modellwahl sind reine Browser-Anwendungspräferenzen. Der
+Groq-API-Key bleibt im Arbeitsspeicher des lokalen Entwicklungsservers und
+wird ausschließlich für Groq-Anfragen bzw. als Prozessumgebungsvariable an
+den Planer übergeben. Er gehört weder zum Career Save noch zum SQLite-
+Erfahrungsspeicher. Flottenwahl, Validierung und Gefechtserfassung bleiben
+unverändert; keine Save-Migration.

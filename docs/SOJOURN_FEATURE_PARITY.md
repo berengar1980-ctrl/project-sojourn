@@ -3519,3 +3519,19 @@ denselben gecachten Atlas-Renderer; keine Änderungen an Flug- oder Kampflogik.
 Keine Statusänderung der Feature-IDs. Der gemeinsame Atlas-Renderer skaliert
 Wappen proportional zur dargestellten Rumpflänge ohne Pixelgrenzen.
 Keine Änderung an Flug-, Kampf- oder Speicherlogik.
+
+## Review-Log (2026-12-18): Integrierter KI-Flottenplaner (PR #505)
+
+**keine Statusänderung** der 241 historischen Feature-IDs. Die optionale
+Fleet-PvP-Budgetlobby bietet einen integrierten Planer für Ollama oder
+Groq. Der Benutzer aktiviert die Planung explizit; die KI wählt bezahlbare
+Schiffsgruppen und kompatible Modulwechsel. Die vorhandenen Preis-,
+Ausrüstungs- und Kampfregeln bleiben maßgeblich; der Planer übernimmt nur
+Team B, nicht Team A, Kartenwahl oder Kampfstart. Der manuelle WebMCP-
+Lesezugriff bleibt ohne Schreibfreigabe unverändert geschützt. Der lokale
+Erfahrungsspeicher erfasst abgeschlossene, gekennzeichnete Testgefechte,
+aber keine technischen Fehlschläge als Kampferfahrung. Groq-Zugangsdaten
+bleiben flüchtig im lokalen Server; kein neuer Career-Save-Zustand.
+Die lokale Ollama-Planung wurde bereits im Spiel erprobt, die echte
+Groq-Modellantwort mit Benutzer-Key und der vollständige neue CI-Lauf
+stehen noch aus.

@@ -67,6 +67,13 @@ async function run() {
       headers: { ...(options.headers ?? {}), ...(auth ? { authorization: 'Bearer ' + auth } : {}) },
     });
   try {
+    assert.equal((await external('/ollama-models', '', { method: 'POST' })).status, 403);
+    assert.equal(
+      (await browser('/ollama-models', '', { ollama: 'http://example.com', model: 'qwen3:8b' }))
+        .status,
+      400
+    );
+    assert.equal((await browser('/planner-start')).status, 401);
     assert.equal((await (await external('/health')).json()).connected, false);
     assert.equal((await external('/state')).status, 401);
     assert.equal((await external('/activate', '', { method: 'POST' })).status, 403);
@@ -102,8 +109,23 @@ async function run() {
     );
     assert.deepEqual(await (await pending).json(), { hello: 'Sojourn' });
     await checkPlanning(browser, external, browserToken, accessToken);
+    assert.equal((await browser('/planner-start', browserToken)).status, 403);
     assert.equal((await browser('/deactivate', browserToken)).status, 200);
     assert.equal((await external('/state', accessToken)).status, 401);
+    const integrated = await (await browser('/activate', '', { integrated: true })).json();
+    assert.equal(integrated.accessToken, '');
+    assert.equal((await browser('/planner-status', integrated.browserToken)).status, 200);
+    assert.equal(
+      (
+        await browser('/planner-start', integrated.browserToken, {
+          ollama: 'http://8.8.8.8',
+          model: 'qwen3:8b',
+        })
+      ).status,
+      400
+    );
+    assert.equal((await browser('/planner-cancel', integrated.browserToken)).status, 200);
+    assert.equal((await browser('/deactivate', integrated.browserToken)).status, 200);
   } finally {
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));

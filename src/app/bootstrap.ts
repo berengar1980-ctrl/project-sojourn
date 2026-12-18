@@ -12,6 +12,7 @@ import { withPlayerShipName, type PlayerProfile } from '../core/player-profile';
 import { launchFleetField } from './fleet-field-session';
 import { createCombatTestTabs } from '../ui/start/combat-test-tabs';
 import { createGameAudioService, createMenuMusic } from '../systems/audio/game-audio-service';
+import { bindSettingsTabs, createOllamaSettings } from '../ui/settings/ollama-settings';
 import { AUDIO_VOLUME_CONTROLS, bindAudioVolumeControl } from '../ui/settings/settings-menu';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { createNavigationService } from '../systems/navigation';
@@ -209,7 +210,15 @@ function showStartOptions(root: HTMLElement, back: () => void): void {
   title.textContent = 'HARROWDRIFT · OPTIONEN';
   const description = document.createElement('p');
   description.textContent = 'Audioeinstellungen gelten auch im Kampagnenspiel.';
-  screen.append(title, description);
+  const tabs = document.createElement('nav');
+  tabs.className = 'settings-menu__tabs';
+  tabs.innerHTML =
+    '<button type="button" data-settings-tab="audio">AUDIO</button><button type="button" data-settings-tab="ai">KI</button>';
+  const audioSettings = document.createElement('section');
+  audioSettings.dataset.settingsView = 'audio';
+  audioSettings.append(description);
+  screen.append(title, tabs, audioSettings, createOllamaSettings());
+  bindSettingsTabs(screen);
   for (const control of AUDIO_VOLUME_CONTROLS) {
     const row = document.createElement('label');
     row.className = 'harrow-options__slider';
@@ -222,7 +231,7 @@ function showStartOptions(root: HTMLElement, back: () => void): void {
     const output = document.createElement('output');
     bindAudioVolumeControl(audio, control, input, output);
     row.append(input, output);
-    screen.append(row);
+    audioSettings.append(row);
   }
   const button = document.createElement('button');
   button.textContent = 'Zurück zum Hauptmenü';

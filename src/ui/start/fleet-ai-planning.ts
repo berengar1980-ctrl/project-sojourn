@@ -28,6 +28,11 @@ import { duelCombatant, type DuelDraft } from './duel-combatant-setup';
 import { fleetTeamCost, fleetDraftCost, MAX_BUDGET_FLEET_SIZE } from './fleet-budget-roster';
 import { parseFleetBridgeTeam } from './fleet-bridge-config';
 import { previewFleetFlight } from './fleet-ai-flight-preview';
+import {
+  fleetAiCandidateDrafts,
+  fleetAiRefitDrafts,
+  fleetAiRefitTargets,
+} from './fleet-ai-candidates';
 
 export interface FleetPlanContext {
   budget: number;
@@ -181,6 +186,7 @@ function summarizeLoadout(draft: DuelDraft) {
   } = setup;
   return {
     draft,
+    refitTargets: fleetAiRefitTargets(draft),
     cost: fleetDraftCost(draft),
     shieldHp,
     hullHp,
@@ -200,6 +206,7 @@ function summarizeLoadout(draft: DuelDraft) {
     sensorRangeMeters,
     sensorCrewSkill,
     mineCount: setup.mines?.length ?? 0,
+    mineDamage: setup.mines?.map((mine) => ({ id: mine.id, ...nativeMineDamage(mine) })),
     weapons: setup.weapons.map((part, index) => ({
       id: part.id,
       nativeDamage: nativeWeaponDamage(part),
@@ -222,6 +229,18 @@ function summarizeLoadout(draft: DuelDraft) {
       accelerationMetersPerSecond2: accelerationMetersPerSecond2!,
     }),
   };
+}
+
+function refitOptions(data: Record<string, unknown>, context: FleetPlanContext) {
+  const fleet = parseFleetBridgeTeam(data.fleet, context.budget);
+  const index = data.shipIndex;
+  if (typeof index !== 'number' || !Number.isInteger(index) || !fleet[index])
+    throw new Error('Unknown fleet ship');
+  const draft = fleet[index]!;
+  const cap = context.budget - fleetTeamCost(fleet) + fleetDraftCost(draft);
+  return fleetAiRefitDrafts(draft, data.category, data.slot, cap)
+    .map(({ id, name, draft: next }) => ({ id, name, ...summarizeLoadout(next) }))
+    .filter(({ power }) => power && power.combat <= power.output);
 }
 
 export function readFleetPlanning(payload: unknown, context: FleetPlanContext): unknown {
@@ -252,6 +271,13 @@ export function readFleetPlanning(payload: unknown, context: FleetPlanContext): 
         ],
         equipmentCategories: Object.keys(SHIP_COMPONENT_CATALOG),
       };
+    case 'candidates':
+      return fleetAiCandidateDrafts(context.budget).map(({ profile, draft }) => ({
+        profile,
+        ...summarizeLoadout(parseFleetBridgeTeam([draft], context.budget)[0]!),
+      }));
+    case 'refit-options':
+      return refitOptions(data, context);
     case 'hulls':
       return page(getPlayerShipDefinitions().map(hullSummary), data.offset, 12);
     case 'hull':
