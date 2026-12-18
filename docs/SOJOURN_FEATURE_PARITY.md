@@ -3519,3 +3519,9 @@ denselben gecachten Atlas-Renderer; keine Änderungen an Flug- oder Kampflogik.
 Keine Statusänderung der Feature-IDs. Der gemeinsame Atlas-Renderer skaliert
 Wappen proportional zur dargestellten Rumpflänge ohne Pixelgrenzen.
 Keine Änderung an Flug-, Kampf- oder Speicherlogik.
+
+### Feinabstimmung der Schiffswappen
+
+Reine Darstellung: halbe Symbolgröße, entfernungsabhängige Deckkraft und
+normale Texturfilterung im gemeinsamen Renderer. Keine Änderung an
+Spielzustand, Speicherformat oder Feature-IDs.
