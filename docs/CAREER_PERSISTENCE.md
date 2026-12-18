@@ -3276,3 +3276,9 @@ Budgetwerte oder KI-Planungsdaten.
 
 Die Symbolgröße wird ausschließlich aus der dargestellten Rumpfgeometrie
 abgeleitet. Keine Änderung gespeicherter Profile, NPC-Zustände oder Save-Schemata.
+
+### Feinabstimmung der Schiffswappen
+
+Reine Darstellung: halbe Symbolgröße, entfernungsabhängige Deckkraft und
+normale Texturfilterung im gemeinsamen Renderer. Keine Änderung an
+Spielzustand, Speicherformat oder Feature-IDs.
