@@ -8,6 +8,7 @@ import type { CrewBoardingEncounter } from '../../systems/boarding/crew-boarding
 import {
   boardingCanOpenDoor,
   boardingHexDistance,
+  boardingHasLineOfSight,
   boardingInExtractionZone,
   boardingNavigationDistances,
 } from '../../systems/boarding/boarding-geometry';
@@ -117,6 +118,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
       (unit) => unit.team === 'player' && unit.hp > 0 && !unit.withdrawn
     );
     if (!enemy) return;
+    if (snapshot.emergency && this.runEmergencyEnemy(enemy, snapshot, players)) return;
     if (this.enemyWantsRetreat(snapshot)) {
       this.evacuateEnemy(enemy, snapshot);
       return;
@@ -139,6 +141,41 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     if (unit && unit.hp > 0 && unit.ap >= 2 && !unit.combatUsed) {
       this.tactical.overwatch(unit.id, target);
     }
+  }
+
+  private runEmergencyEnemy(
+    enemy: BoardingUnit,
+    snapshot: BoardingEncounterSnapshot,
+    players: readonly BoardingUnit[]
+  ): boolean {
+    const mission = snapshot.emergency;
+    if (!mission) return false;
+    const carrying = mission.loot.some((item) => item.holderId === enemy.id);
+    const entry = snapshot.map.enemyEntry;
+    const distance = entry
+      ? (boardingNavigationDistances(snapshot.map, entry)[enemy.q + ',' + enemy.r] ?? 10)
+      : 10;
+    if (carrying || mission.roundLimit - snapshot.round < Math.ceil(distance / 3) + 2) {
+      this.evacuateEnemy(enemy, snapshot);
+      return true;
+    }
+    const target = nearestPlayer(enemy, players);
+    if (target && boardingHexDistance(enemy, target) <= 2) return false;
+    const item = mission.loot
+      .filter((loot) => !loot.holderId && !loot.secured)
+      .sort((a, b) => boardingHexDistance(enemy, a) - boardingHexDistance(enemy, b))[0];
+    if (!item) {
+      this.evacuateEnemy(enemy, snapshot);
+      return true;
+    }
+    if (this.tactical.recoverLoot(enemy.id, item.id)) return true;
+    const door = snapshot.map.doors.find((candidate) =>
+      boardingCanOpenDoor(snapshot.map, snapshot.doorStates, enemy, candidate)
+    );
+    if (door) this.tactical.openDoor(enemy.id, door.id);
+    this.moveEnemyToward(enemy, item);
+    this.tactical.recoverLoot(enemy.id, item.id);
+    return true;
   }
 
   private enemyWantsRetreat(snapshot: BoardingEncounterSnapshot): boolean {
@@ -321,6 +358,50 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     `;
   }
 
+  private emergencyMarkup(snapshot: BoardingEncounterSnapshot, unavailable: boolean): string {
+    const emergency = snapshot.emergency;
+    if (!emergency) return '';
+    const selected = snapshot.units.find((unit) => unit.id === snapshot.selectedUnitId);
+    const remaining = Math.max(0, emergency.roundLimit - snapshot.round + 1);
+    const items = emergency.loot
+      .map((item) => {
+        const holder = snapshot.units.find((unit) => unit.id === item.holderId);
+        const status = item.secured
+          ? 'An Bord'
+          : holder
+            ? holder.withdrawn
+              ? holder.team === 'player'
+                ? 'Evakuiert'
+                : 'Von Piraten erbeutet'
+              : holder.name
+            : 'Gelbes Feld';
+        const disabled =
+          unavailable ||
+          snapshot.outcome !== 'active' ||
+          snapshot.activeTeam !== 'player' ||
+          !selected ||
+          item.secured ||
+          !!holder ||
+          boardingHexDistance(selected, item) > 1 ||
+          selected.ap < 1 ||
+          item.cargoTons > emergency.cargoFree ||
+          !boardingHasLineOfSight(snapshot.map, snapshot.doorStates, selected, item) ||
+          emergency.loot.some((loot) => loot.holderId === selected.id);
+        return `<div>${escapeBoardingText(item.name)} · ${item.cargoTons} t · ${escapeBoardingText(status)}
+        <button data-emergency-loot="${escapeBoardingText(item.id)}" ${disabled ? 'disabled' : ''}>BERGEN · 1 AP</button></div>`;
+      })
+      .join('');
+    const canUnload =
+      selected &&
+      selected.ap > 0 &&
+      boardingInExtractionZone(snapshot.map, selected) &&
+      snapshot.emergency.loot.some((item) => item.holderId === selected.id) &&
+      snapshot.activeTeam === 'player' &&
+      snapshot.outcome === 'active' &&
+      !unavailable;
+    return `<section class="boarding-briefing"><strong>RUMPFBRUCH IN ${remaining} RUNDEN</strong><p>Freier Frachtraum: ${emergency.cargoFree} t</p><p>Gelbe Felder: Komponenten. Je Person ein Modul; am eigenen Schott abladen oder evakuieren.</p><button data-emergency-unload ${canUnload ? '' : 'disabled'}>MODUL ABLADEN · 1 AP</button>${items}</section>`;
+  }
+
   private sceneMarkup(): string {
     return `
       <div data-boarding-scene class="boarding-scene-slot">
@@ -358,7 +439,7 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
         ${statusLabel ? `<div class="boarding-status" role="status">${escapeBoardingText(statusLabel)}</div>` : ''}
       </div>
       ${this.sceneMarkup()}
-      <aside class="boarding-log">${boardingRosterMarkup(snapshot)}${briefing ? `<details class="boarding-briefing"><summary>EINSATZBRIEFING</summary><p>${briefing}</p></details>` : ''}<h3>GEFECHTSPROTOKOLL</h3>${log}</aside>
+      <aside class="boarding-log">${boardingRosterMarkup(snapshot)}${this.emergencyMarkup(snapshot, unavailable)}${briefing ? `<details class="boarding-briefing"><summary>EINSATZBRIEFING</summary><p>${briefing}</p></details>` : ''}<h3>GEFECHTSPROTOKOLL</h3>${log}</aside>
     `;
     if (this.scene) {
       this.shell.querySelector('[data-boarding-scene]')?.append(this.scene.host);
@@ -367,7 +448,25 @@ class BoardingTacticalPanelRuntime implements BoardingTacticalPanel {
     this.bindControls();
   }
 
+  private bindEmergencyControls(): void {
+    this.shell.querySelector('[data-emergency-unload]')?.addEventListener('click', () => {
+      const id = this.tactical.getSnapshot().selectedUnitId;
+      if (id) this.tactical.unloadLoot(id);
+      this.render();
+    });
+    for (const button of this.shell.querySelectorAll<HTMLButtonElement>('[data-emergency-loot]')) {
+      button.addEventListener('click', () => {
+        if (!this.scene || this.scene.busy) return;
+        const id = this.tactical.getSnapshot().selectedUnitId;
+        if (id && button.dataset.emergencyLoot)
+          this.tactical.recoverLoot(id, button.dataset.emergencyLoot);
+        this.render();
+      });
+    }
+  }
+
   private bindControls(): void {
+    this.bindEmergencyControls();
     for (const image of this.shell.querySelectorAll<HTMLImageElement>('.boarding-portrait img')) {
       const showFallback = (): void => image.remove();
       image.addEventListener('error', showFallback, { once: true });

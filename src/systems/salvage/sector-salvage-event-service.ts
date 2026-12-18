@@ -39,7 +39,10 @@ export interface SectorSalvageEventService {
   readonly playerVisible: readonly SectorSalvageEvent[];
   readonly currentDay: number;
   setPlayerSalvageEligible(eligible: boolean): void;
-  offerCareerSignal(origin: WorldPoint, type: 'pod-recovery' | 'relics'): void;
+  offerCareerSignal(
+    origin: WorldPoint,
+    type: 'pod-recovery' | 'relics' | 'emergency-salvage'
+  ): void;
   extractPod(id: string): boolean;
   extractPodForNpc(id: string, npcId: string): boolean;
   offerNpcPodSignal(origin: WorldPoint): void;
@@ -306,6 +309,7 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
     if (
       !event ||
       event.type === 'relics' ||
+      event.type === 'emergency-salvage' ||
       event.playerAccepted ||
       event.distressStage === 'towing' ||
       (this.playerSalvageEligible && this.currentDay < event.playerDeadlineDay) ||
@@ -398,7 +402,10 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
     }
   }
 
-  offerCareerSignal(origin: WorldPoint, type: 'pod-recovery' | 'relics'): void {
+  offerCareerSignal(
+    origin: WorldPoint,
+    type: 'pod-recovery' | 'relics' | 'emergency-salvage'
+  ): void {
     if (!this.playerSalvageEligible) return;
     const active = this.live().find((e) => e.type === type);
     if (
@@ -424,7 +431,7 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
   private spawnSpecial(
     day: number,
     origin: WorldPoint,
-    type: 'pod-recovery' | 'relics' | 'special-wreck' = 'special-wreck'
+    type: 'pod-recovery' | 'relics' | 'emergency-salvage' | 'special-wreck' = 'special-wreck'
   ): void {
     if (type === 'special-wreck' && this.standardSlotsFull()) return;
     this.serial += 1;
@@ -443,8 +450,9 @@ class SectorSalvageEventRuntime implements SectorSalvageEventService {
 
   private standardSlotsFull(): boolean {
     return (
-      this.live().filter((e) => e.type !== 'pod-recovery' && e.type !== 'relics').length >=
-      MAX_ACTIVE_SALVAGE_EVENTS
+      this.live().filter(
+        (e) => e.type !== 'pod-recovery' && e.type !== 'relics' && e.type !== 'emergency-salvage'
+      ).length >= MAX_ACTIVE_SALVAGE_EVENTS
     );
   }
   private spawnDistress(day: number, origin: WorldPoint): void {

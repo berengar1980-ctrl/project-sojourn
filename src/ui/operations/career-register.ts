@@ -176,9 +176,9 @@ const paths: Record<ShipRole, CareerPath> = {
         'claims'
       ),
       stage(
-        'components',
-        'Komponentenspezialist',
-        'Schiffskomponenten bergen und analysieren',
+        'relics',
+        'Reliktjäger',
+        'Flugschreiber auslesen, das verborgene Archiv orten und ein modifiziertes Modul bergen',
         '5 Bergungsaufträge',
         'available'
       ),
@@ -197,9 +197,9 @@ const paths: Record<ShipRole, CareerPath> = {
         'available'
       ),
       stage(
-        'relics',
-        'Reliktjäger',
-        'Flugschreiber auslesen, das verborgene Archiv orten und ein modifiziertes Modul bergen',
+        'emergency-salvage',
+        'Notberger',
+        'Mit bis zu drei Crewmitgliedern ein instabiles Schiff entern, Komponenten bergen und rechtzeitig evakuieren',
         'Noch offen',
         'available'
       ),

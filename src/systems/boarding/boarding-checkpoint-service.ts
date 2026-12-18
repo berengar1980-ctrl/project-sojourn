@@ -22,7 +22,8 @@ function checkpointIdentity(
   current: BoardingEncounterSnapshot,
   candidate: BoardingEncounterSnapshot
 ): boolean {
-  if (!candidate || typeof candidate !== 'object') return false;
+  if (!candidate || typeof candidate !== 'object' || candidate.emergency || current.emergency)
+    return false;
   if (candidate.seed !== current.seed || candidate.map?.id !== current.map.id) return false;
   if (!Array.isArray(candidate.units) || candidate.units.length !== current.units.length) {
     return false;
@@ -107,7 +108,7 @@ export function compatibleBoardingCheckpoint(
 export function createBoardingCheckpointStore(storage: BoardingCheckpointStorage) {
   return {
     save(snapshot: BoardingEncounterSnapshot): void {
-      if (snapshot.outcome !== 'active') {
+      if (snapshot.outcome !== 'active' || snapshot.emergency) {
         throw new Error('Nur aktive Enterkämpfe sind speicherbar.');
       }
       const record: SavedCheckpoint = { version: 1, snapshot };

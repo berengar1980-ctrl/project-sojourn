@@ -600,6 +600,14 @@
     "src/systems/combat/combat-ai-diagnostics.ts": {
       "mode": "derived",
       "reason": "Read-only native fire eligibility/scheduler preview and detached diagnostics from current combat owners. No independent checkpoint or gameplay mutation."
+    },
+    "src/systems/boarding/emergency-boarding-loot.ts": {
+      "mode": "transient",
+      "reason": "Live emergency boarding countdown and carried loot only; career saves and tactical checkpoints are unavailable during this encounter. Settlement writes to existing crew and component inventory owners."
+    },
+    "src/systems/salvage/emergency-salvage.ts": {
+      "mode": "derived",
+      "reason": "Mission layout, pirates, timer and component candidates derive deterministically from the checkpointed salvage event seed."
     }
   }
 }

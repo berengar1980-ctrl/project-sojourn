@@ -1,3 +1,4 @@
+import { mountEmergencySalvage } from './game-controller-emergency-salvage';
 import { validateControllerRestore } from './game-controller-types';
 import { measurePerformance } from '../core/performance-diagnostics';
 import { tickControllerNpcOperations } from './game-controller-npc-tick';
@@ -28,7 +29,7 @@ import { resolveControllerCombat } from './game-controller-combat-resolution';
 import { controllerCombatWreckHooks } from './game-controller-combat-wrecks';
 import { fieldWithCareerCombatWrecks } from './game-controller-combat-salvage-field';
 import { skipControllerTickForCombatResult } from './game-controller-combat-result-guard';
-import type { SalvageField } from '../core/salvage-types';
+import type { SalvageField, SectorSalvageEvent } from '../core/salvage-types';
 import { snapshotPlayerProfile, withPlayerShipName } from '../core/player-profile';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
 import { createGameAudioService } from '../systems/audio/game-audio-service';
@@ -256,7 +257,7 @@ function mountControllerSalvage(
   finalCombat?: StrategicCombatSnapshot,
   playerStart?: WorldPoint
 ): void {
-  const { state, economy } = context;
+  const { state } = context;
   destroyScenePanels(state.panels);
   destroyControllerSalvage(context);
   destroyControllerCombat(context);
@@ -269,6 +270,32 @@ function mountControllerSalvage(
     context.systemLog.write('BERGUNG > HILFERUF NUR MIT BERGUNGSSCHIFF VERFÜGBAR');
     return mountControllerStarMap(context);
   }
+  if (sectorEvent?.type === 'emergency-salvage') {
+    if (!sectorEvent.playerAccepted && (state.missionTestLevel ?? 1) < 6)
+      return mountControllerStarMap(context);
+    return mountEmergencySalvage(context, sectorEvent, () => mountControllerStarMap(context));
+  }
+  mountControllerSalvageField(
+    context,
+    currentLocationId,
+    sectorEvent,
+    reuseSeed,
+    preservedField,
+    finalCombat,
+    playerStart
+  );
+}
+
+function mountControllerSalvageField(
+  context: ControllerRuntimeContext,
+  currentLocationId: string | null,
+  sectorEvent: SectorSalvageEvent | null,
+  reuseSeed: boolean,
+  preservedField?: SalvageField,
+  finalCombat?: StrategicCombatSnapshot,
+  playerStart?: WorldPoint
+): void {
+  const { state, economy } = context;
   const combatWrecks = currentLocationId
     ? fieldWorldFor(context).combatWrecks(currentLocationId)
     : [];
@@ -347,6 +374,12 @@ function mountControllerSalvage(
 }
 function tickController(context: ControllerRuntimeContext, deltaSeconds: number): void {
   if (skipControllerTickForCombatResult(context, deltaSeconds)) return;
+  if (
+    context.state.mode === 'boarding' &&
+    context.economy.salvageEvents.event(context.navigation.getSnapshot().currentLocationId)
+      ?.type === 'emergency-salvage'
+  )
+    return;
   const { state, economy } = context;
   economy.salvageEvents.setPlayerSalvageEligible(state.activeShip.role === 'salvage');
   measurePerformance('sim.npcs', () => tickControllerNpcOperations(economy, deltaSeconds));

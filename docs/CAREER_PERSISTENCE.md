@@ -3359,3 +3359,14 @@ unverändert. Kein neuer Zustand im Career Save, keine Migration.
 ### 2026-12-18 – Fleet AI planning checkpoints (transient)
 
 The fleet lobby owns the active planning session and currently accepted revision ID. These are transient PvP lobby values, cleared on launch or configuration changes and excluded from Career Save snapshots. Each accepted revision is stored in the existing AI experience database; no new persistent gameplay owner or save schema is introduced.
+
+### Emergency salvage boarding
+
+The emergency salvage signal is saved by the existing sector salvage event
+checkpoint. Its deck, components, pirates and time limit are derived from the
+event seed. The boarding briefing and tactical encounter are transient; Career
+Save and tactical checkpoints are unavailable during the encounter. On exit,
+only secured or evacuated components are stored through the existing component
+inventory owner, defeated pirate equipment uses the existing crew equipment
+inventory, and actual participating crew injuries/losses are settled through
+the crew roster. The signal is resolved once before loot is granted.

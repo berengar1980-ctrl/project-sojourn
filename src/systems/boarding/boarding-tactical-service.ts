@@ -23,6 +23,7 @@ import {
 import { reactToDisengagement, reactToMovement } from './boarding-reactions';
 import { resolveBoardingCone } from './boarding-area-effects';
 import { resolveBoardingAttack } from './boarding-attack-resolution';
+import { EmergencyBoardingLoot } from './emergency-boarding-loot';
 import * as encounterState from './boarding-encounter-state';
 import {
   MAX_AP,
@@ -39,6 +40,7 @@ import {
 export type { BoardingTacticalService } from '../../core/boarding-types';
 
 class BoardingTacticalRuntime implements BoardingTacticalService {
+  private readonly emergency: EmergencyBoardingLoot | null;
   private readonly random: () => number;
   private readonly map: BoardingMapDefinition;
   private readonly units: BoardingUnit[];
@@ -54,6 +56,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
 
   constructor(private readonly options: CreateBoardingEncounterOptions) {
     this.random = createRandom(options.seed);
+    this.emergency = options.emergency ? new EmergencyBoardingLoot(options.emergency) : null;
     const state = encounterState.createBoardingEncounterState(options);
     this.map = state.map;
     this.units = state.units;
@@ -73,6 +76,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     } else {
       placeTeam(this.map, this.doorStates, this.units, 'player');
       placeTeam(this.map, this.doorStates, this.units, 'enemy');
+      this.emergency?.positionRaiders(this.map, this.doorStates, this.units);
       this.selectedUnitId = this.aliveUnits('player')[0]?.id ?? null;
       this.writeLog('Entertrupps haben Position bezogen.');
       this.updateOutcome();
@@ -116,6 +120,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
       })),
       allowRetreat: (this.options.allowRetreat ?? this.options.restore?.allowRetreat) !== false,
       randomCalls: this.randomCalls,
+      ...(this.emergency ? { emergency: this.emergency.snapshot(this.units) } : {}),
     };
   }
 
@@ -299,6 +304,10 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     if (this.outcome !== 'active') return this.getSnapshot();
     this.activeTeam = this.activeTeam === 'player' ? 'enemy' : 'player';
     if (this.activeTeam === 'player') this.round += 1;
+    if (this.options.emergency && this.round > this.options.emergency.roundLimit) {
+      this.collapseEmergency();
+      return this.getSnapshot();
+    }
     for (const unit of this.aliveUnits(this.activeTeam)) {
       unit.ap = MAX_AP;
       unit.combatUsed = false;
@@ -316,7 +325,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
   retreat(unitId?: string): BoardingEncounterSnapshot {
     const allowRetreat = this.options.allowRetreat ?? this.options.restore?.allowRetreat;
     const playerAttacks = allowRetreat !== false;
-    const attacker = playerAttacks ? 'player' : 'enemy';
+    const attacker = this.emergency ? this.activeTeam : playerAttacks ? 'player' : 'enemy';
     if (this.outcome !== 'active' || this.activeTeam !== attacker) return this.getSnapshot();
     // Enemy evacuation is an explicit AI action, never a player button action.
     if (attacker === 'enemy' && !unitId) return this.getSnapshot();
@@ -340,6 +349,31 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
     this.selectedUnitId = this.aliveUnits(attacker)[0]?.id ?? null;
     this.updateOutcome();
     return this.getSnapshot();
+  }
+
+  recoverLoot(unitId: string, lootId: string): boolean {
+    const unit = this.unitForAction(unitId);
+    if (!unit || !this.emergency?.recover(unit, lootId, this.units, this.map, this.doorStates))
+      return false;
+    this.writeLog(unit.name + ' sichert eine Schiffskomponente.');
+    return true;
+  }
+
+  unloadLoot(unitId: string): boolean {
+    const unit = this.unitForAction(unitId);
+    if (!unit || unit.team !== 'player' || !boardingInExtractionZone(this.map, unit)) return false;
+    if (!this.emergency?.unload(unit)) return false;
+    this.writeLog(unit.name + ' übergibt das Modul an das eigene Schiff.');
+    return true;
+  }
+
+  private collapseEmergency(): void {
+    this.emergency?.collapse(this.units);
+    for (const unit of this.units) {
+      if (!unit.withdrawn) unit.hp = 0;
+    }
+    this.writeLog('RUMPFBRUCH · Wrack zerstört.');
+    this.updateOutcome();
   }
 
   private roll(): number {
@@ -470,6 +504,7 @@ class BoardingTacticalRuntime implements BoardingTacticalService {
   }
 
   private updateOutcome(): void {
+    if (this.emergency && this.aliveUnits('player').length > 0) return;
     this.outcome = encounterState.boardingEncounterOutcome(this.units, this.outcome);
   }
 
