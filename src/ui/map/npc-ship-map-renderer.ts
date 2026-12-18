@@ -1,5 +1,5 @@
 import type { StarMapViewModel } from '../../features/star-map/star-map-view-model';
-import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
+import { drawContactInsignia } from '../ships/pirate-insignia-renderer';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
 import type { ShipLightingCache } from '../ships/ship-lighting-cache';
@@ -135,7 +135,7 @@ export class NpcShipMapRenderer {
             timeSeconds,
             lightingCache
           );
-          if (npc.pirateMark) drawPirateInsignia(this.context, npc.pirateMark, geometry);
+          drawContactInsignia(this.context, npc, geometry);
           this.drawContactRing(model, npc.id, point.x, point.y, widthPx, geometry.height);
         };
         enqueueStellarPaint(queue, npc.position, paint);

@@ -173,6 +173,7 @@ export function snapshot(combatant: MutableCombatant): StrategicCombatantSnapsho
     strategy: combatant.strategy ? { ...combatant.strategy } : null,
     nextStrategyReviewAt: combatant.nextStrategyReviewAt,
     ...(combatant.setup.factionId ? { factionId: combatant.setup.factionId } : {}),
+    ...(combatant.setup.insignia ? { insignia: { ...combatant.setup.insignia } } : {}),
     ...(combatant.setup.pirateMark ? { pirateMark: combatant.setup.pirateMark } : {}),
     shieldImpacts: [...combatant.shieldImpacts, ...(combatant.ramShieldImpacts ?? [])].map(
       (impact) => ({ ...impact })

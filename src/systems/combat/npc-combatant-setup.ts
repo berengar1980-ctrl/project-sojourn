@@ -1,3 +1,4 @@
+import { npcInsignia } from '../../core/ship-insignia';
 import { boardingCrewUnits } from './combat-boarding-crew';
 import { createCrewMember } from '../crew/crew-performance';
 import { quoteRefuel } from '../ships/ship-operating-costs';
@@ -102,6 +103,7 @@ export function npcCombatant(npc: SectorNpcState): StrategicCombatantSetup | nul
     sensorCrewSkill: profile.sensorCrewSkill,
     sensorRangeMeters: profile.sensorRangeMeters,
     sensorRangeMultiplier: profile.sensorRangeMultiplier,
+    insignia: npcInsignia(npc),
     aiControlled: true,
     aiAggression: npc.aggression,
     ...(npc.factionId ? { factionId: npc.factionId } : {}),

@@ -1,3 +1,4 @@
+import { DEFAULT_PLAYER_INSIGNIA, validateInsignia, type ShipInsignia } from './ship-insignia';
 import type { ShipDefinition, ShipStationSkill } from './ship-types';
 
 export const PORTRAIT_IDS = [1, 2, 3, 4, 5] as const;
@@ -16,6 +17,7 @@ export const STATION_POINT_BUDGET = 245;
 
 export interface PlayerProfile {
   readonly portraitId: PortraitId;
+  readonly insignia?: ShipInsignia;
   readonly captainName: string;
   readonly shipName: string;
   readonly combatSkills: Readonly<{ ranged: number; melee: number }>;
@@ -25,6 +27,7 @@ export interface PlayerProfile {
 
 export interface PlayerProfileDraft {
   readonly portraitId: PortraitId;
+  readonly insignia?: ShipInsignia;
   readonly captainName: string;
   readonly shipName: string;
   readonly combatSkills?: PlayerProfile['combatSkills'];
@@ -81,6 +84,9 @@ export function createPlayerProfile(draft: PlayerProfileDraft): PlayerProfile {
   }
   return Object.freeze({
     portraitId: draft.portraitId,
+    insignia: Object.freeze(
+      validateInsignia(draft.insignia === undefined ? DEFAULT_PLAYER_INSIGNIA : draft.insignia)
+    ),
     captainName: validateName(draft.captainName, 'Charaktername'),
     shipName: validateName(draft.shipName, 'Schiffsname'),
     combatSkills: Object.freeze(combatSkills),
@@ -92,6 +98,7 @@ export function createPlayerProfile(draft: PlayerProfileDraft): PlayerProfile {
 export function snapshotPlayerProfile(profile: PlayerProfile): PlayerProfile {
   return {
     portraitId: profile.portraitId,
+    insignia: validateInsignia(profile.insignia ?? DEFAULT_PLAYER_INSIGNIA),
     captainName: profile.captainName,
     shipName: profile.shipName,
     combatSkills: { ...profile.combatSkills },
@@ -109,5 +116,9 @@ export function withPlayerShipName(
   profile: PlayerProfile,
   starterShipId: string = ship.id
 ): ShipDefinition {
-  return ship.id === starterShipId ? { ...ship, name: profile.shipName } : ship;
+  return {
+    ...ship,
+    ...(ship.id === starterShipId ? { name: profile.shipName } : {}),
+    insignia: profile.insignia ?? DEFAULT_PLAYER_INSIGNIA,
+  };
 }

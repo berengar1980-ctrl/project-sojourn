@@ -1,3 +1,4 @@
+import type { ShipInsignia } from '../../core/ship-insignia';
 import type { InertialNavigationCheckpoint } from '../navigation/inertial-navigation-runtime';
 import type { CombatPoint, CombatShieldGeometry } from './combat-geometry-types';
 export type { CombatPoint, CombatShieldGeometry } from './combat-geometry-types';
@@ -132,6 +133,7 @@ export interface StrategicCombatantSetup {
   readonly aiAggression?: number;
   readonly factionId?: 'civilian' | 'pirates' | 'pirates2';
   readonly pirateMark?: 'broken-spear' | 'black-tide';
+  readonly insignia?: ShipInsignia;
 }
 export interface WeaponTelemetry {
   readonly slotIndex: number;
@@ -188,6 +190,7 @@ export interface StrategicCombatantSnapshot {
   readonly tractorLocked?: boolean;
   readonly factionId?: 'civilian' | 'pirates' | 'pirates2';
   readonly pirateMark?: 'broken-spear' | 'black-tide';
+  readonly insignia?: ShipInsignia;
   readonly shieldImpacts: readonly ShieldImpactEffect[];
 }
 export interface CombatProjectileSnapshot {

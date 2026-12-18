@@ -1,3 +1,5 @@
+import { createTeamInsigniaPickers } from './insignia-picker';
+import { DEFAULT_TEAMS, validateTeamInsignias, type ShipInsignia } from '../../core/ship-insignia';
 import {
   shipMineSlots,
   shipModuleTierLimit,
@@ -295,11 +297,14 @@ function logSlowDuelFrame(
 
 function duelSetups(
   drafts: [DuelDraft, DuelDraft],
-  ships: ReturnType<typeof getPlayerShipDefinitions>
+  ships: ReturnType<typeof getPlayerShipDefinitions>,
+  insignias: readonly [ShipInsignia, ShipInsignia] = DEFAULT_TEAMS
 ) {
-  return drafts.map((draft, index) =>
-    duelCombatant(index, draft, getShipDefinition(draft.shipId) ?? ships[0]!)
-  );
+  const marks = validateTeamInsignias(insignias);
+  return drafts.map((draft, index) => ({
+    ...duelCombatant(index, draft, getShipDefinition(draft.shipId) ?? ships[0]!),
+    insignia: marks[index]!,
+  }));
 }
 
 function createDuelLobbyShell(onBack: () => void) {
@@ -386,6 +391,8 @@ export function createDuelLobby(
   const drafts = createDefaultDuelDrafts([crewDefinitions[0]!.id, crewDefinitions[1]!.id]);
   const { shell, cards, fight, boarding, mapSelect, boardingMapSelect, boardingRoleSelect } =
     createDuelLobbyShell(onBack);
+  const insignias = createTeamInsigniaPickers(['Spieler 1 · Symbol', 'Spieler 2 · Symbol']);
+  cards.before(insignias.element);
   root.replaceChildren(shell);
   let simulationPaused = false;
   const onPauseChange = (event: Event): void => {
@@ -423,7 +430,7 @@ export function createDuelLobby(
     onCombatActiveChange(true);
     boardingPanel = openDuelBoarding(
       root,
-      duelSetups(drafts, ships),
+      duelSetups(drafts, ships, insignias.values()),
       returnToLobby,
       boardingMapSelect.value,
       boardingRoleSelect.value === 'attacker'
@@ -432,7 +439,7 @@ export function createDuelLobby(
   fight.addEventListener('click', () => {
     stopSpaceDuel();
     const generation = duelGeneration;
-    const setups = duelSetups(drafts, ships);
+    const setups = duelSetups(drafts, ships, insignias.values());
     const hardpoints = getShipDefinition(setups[0]!.shipId)?.sprite.hardpoints;
     const combat = createLobbySpaceCombat(setups, mapSelect.value as DuelMapKind);
     onCombatActiveChange(true);

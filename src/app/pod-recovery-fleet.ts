@@ -1,3 +1,4 @@
+import { FACTION_INSIGNIAS } from '../core/ship-insignia';
 import type { SalvageField } from '../core/salvage-types';
 import { clearCombatSpawn } from '../systems/combat/combat-field-spawns';
 import { salvageFieldCombatArena } from '../systems/combat/field-combat-arena';
@@ -22,7 +23,16 @@ export function podRecoveryRoster(seed: number): NativeDuelShip[] {
       const draft = randomFleetDraft(hull, random);
       const id = 'rescue-' + seed + '-' + team + '-' + i;
       const name = (team === 'a' ? 'Veylan' : 'Mercator') + ' ' + (i + 1);
-      return { id, team, setup: { ...duelCombatant(i, draft, hull), id, name } };
+      return {
+        id,
+        team,
+        setup: {
+          ...duelCombatant(i, draft, hull),
+          id,
+          name,
+          insignia: FACTION_INSIGNIAS[team === 'a' ? 'veylan' : 'mercator'],
+        },
+      };
     });
   });
 }

@@ -1,3 +1,4 @@
+import { drawShipInsignia } from '../ships/pirate-insignia-renderer';
 import { shipAssetCanvasLengthMeters } from '../../core/ship-asset-scale';
 import type { LocalShipState } from '../../core/local-space-types';
 import type { PlayerShipMapView } from '../../features/star-map/star-map-view-model';
@@ -141,6 +142,7 @@ export class PlayerShipRenderer {
     }
 
     context.restore();
+    drawShipInsignia(context, ship.insignia, geometry);
 
     this.engineEffects.drawGlow(context, ship.hardpoints, geometry, engineIntensity, timeSeconds);
     this.maneuverEffects.drawGlow(context, ship.hardpoints, geometry, maneuverDemand, timeSeconds);

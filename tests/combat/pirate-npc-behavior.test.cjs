@@ -133,10 +133,9 @@ assert(
 );
 
 assert(
-  insignia.includes("mark === 'broken-spear'") &&
-    insignia.includes("'black-tide'") &&
-    mapRenderer.includes('drawPirateInsignia') &&
-    combatRenderer.includes('drawPirateInsignia'),
+  insignia.includes('pirateInsignia(mark)') &&
+    mapRenderer.includes('drawContactInsignia') &&
+    combatRenderer.includes('drawContactInsignia'),
   'both gang insignia must render on the star map and during combat'
 );
 

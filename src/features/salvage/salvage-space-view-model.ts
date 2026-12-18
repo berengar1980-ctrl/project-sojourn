@@ -1,3 +1,4 @@
+import type { ShipInsignia } from '../../core/ship-insignia';
 import {
   isLogisticsDepotId,
   type DepotDeliveryQuote,
@@ -79,6 +80,7 @@ export interface SalvageWreckView {
 }
 
 export interface SalvageNpcShipView extends Partial<ManeuveringShipControls> {
+  readonly insignia?: ShipInsignia;
   readonly pirateMark?: 'broken-spear' | 'black-tide';
   readonly id: string;
   readonly name: string;
@@ -98,6 +100,7 @@ export interface SalvageNpcShipView extends Partial<ManeuveringShipControls> {
 }
 
 export interface SalvageShipView extends Partial<ManeuveringShipControls> {
+  readonly insignia?: ShipInsignia;
   readonly hullScars?: readonly HullScar[];
   readonly hullHp?: number;
   readonly hullMaxHp?: number;
@@ -388,7 +391,10 @@ export function createSalvageSpaceViewModel(
     backgroundSeed: snapshot.field.seed,
     width: snapshot.field.width,
     height: snapshot.field.height,
-    ship: shipView(snapshot, ship, combat),
+    ship: {
+      ...shipView(snapshot, ship, combat),
+      ...(ship.insignia ? { insignia: ship.insignia } : {}),
+    },
     shieldImpacts: snapshot.shieldImpacts ?? [],
     npcShips: npcShipViews(npcShips, selectedNpcId, combat),
     wrecks,
