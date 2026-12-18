@@ -49,9 +49,24 @@ function summarizeExperience(result) {
   };
 }
 
-/** SQLite is local agent experience, not a second career-save authority. */
-function openExperienceDb(file = DEFAULT_DB) {
-  const db = connectSqlite(file);
+function planningErrorStore(db) {
+  const recordError = db.prepare(`INSERT INTO planning_errors
+    (model,catalog_key,message,last_seen) VALUES (?,?,?,?)
+    ON CONFLICT(model,catalog_key,message) DO UPDATE SET
+      last_seen=excluded.last_seen, occurrences=occurrences+1`);
+  const recallErrors = db.prepare(`SELECT message,occurrences FROM planning_errors
+    WHERE model=? AND catalog_key=? ORDER BY last_seen DESC LIMIT 3`);
+  return {
+    recordPlanningError(model, key, message) {
+      recordError.run(model, key, message.slice(0, 250), new Date().toISOString());
+    },
+    recallPlanningErrors(model, key) {
+      return recallErrors.all(model, key);
+    },
+  };
+}
+
+function initializeSchema(db) {
   db.exec(`
     PRAGMA foreign_keys = ON;
     PRAGMA busy_timeout = 5000;
@@ -67,9 +82,20 @@ function openExperienceDb(file = DEFAULT_DB) {
       created_at TEXT NOT NULL, seed INTEGER, elapsed REAL NOT NULL,
       outcome TEXT NOT NULL, result TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS planning_errors (
+      model TEXT NOT NULL, catalog_key TEXT NOT NULL, message TEXT NOT NULL,
+      last_seen TEXT NOT NULL, occurrences INTEGER NOT NULL DEFAULT 1,
+      PRIMARY KEY(model,catalog_key,message)
+    );
     CREATE INDEX IF NOT EXISTS plans_context ON plans(map, catalog_key, budget);
     CREATE INDEX IF NOT EXISTS battles_plan ON battles(plan_id);
   `);
+}
+
+/** SQLite is local agent experience, not a second career-save authority. */
+function openExperienceDb(file = DEFAULT_DB) {
+  const db = connectSqlite(file);
+  initializeSchema(db);
   const insertPlan = db.prepare(`INSERT INTO plans
     (id,created_at,model,map,budget,catalog_key,cost,fleet,rationale)
     VALUES (?,?,?,?,?,?,?,?,?)`);
@@ -84,6 +110,7 @@ function openExperienceDb(file = DEFAULT_DB) {
       AND p.budget BETWEEN ? AND ?
     ORDER BY b.created_at DESC LIMIT 3`);
   return {
+    ...planningErrorStore(db),
     stage(plan) {
       insertPlan.run(
         plan.id,

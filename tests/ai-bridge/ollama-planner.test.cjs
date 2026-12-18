@@ -3,26 +3,45 @@
 const assert = require('node:assert/strict');
 const {
   createFleetPlanner,
-  combineSelection,
-  decodePlanAction,
+  fleetMenu,
+  decodeChoice,
 } = require('../../scripts/sojourn-ollama-planner.cjs');
 const { completedBattle } = require('../../scripts/sojourn-ai-battle-result.cjs');
 
 const context = { version: 1, budget: 100, map: { id: 'empty' }, opponent: 'hidden' };
 const draft = { shipId: 'hull', crewId: 'crew', weapons: ['rail'], mines: [] };
-const preview = { draft, cost: 45, shieldHp: 120, hullHp: 80, power: { output: 100, combat: 35 } };
+const weapon = {
+  id: 'rail',
+  nativeDamage: { shieldDamage: 10, hullDamage: 25 },
+  effectiveSingleWeaponCycleSeconds: 3,
+  rangeMeters: 900,
+  arcDegrees: 120,
+};
+const preview = {
+  draft,
+  cost: 45,
+  shieldHp: 120,
+  hullHp: 80,
+  power: { output: 100, combat: 35 },
+  weapons: [weapon, weapon],
+  refitTargets: [{ type: 'weapon', slot: 0, current: 'rail' }],
+};
 const signal = new AbortController().signal;
 
 async function planningLoop() {
   const actions = [
-    { action: 'QUERY', tool: 'equipment', category: 'weapon' },
-    { action: 'PREVIEW', draft },
-    { action: 'SUBMIT', selections: [{ previewId: 1, count: 3 }] },
-    { action: 'SUBMIT', selections: [{ previewId: 1, count: 2 }], rationale: 'Zwei Schiffe' },
+    { choice: 'INVALID' },
+    { choice: 'A1x2' },
+    { choice: 'R1:weapon:0' },
+    { choice: 'C1' },
+    { choice: 'READY', rationale: 'Zwei Schiffe mit gemischter Bewaffnung' },
   ];
+  const errors = [];
   const staged = [];
   const accepted = [];
   let planningId;
+  const improvedDraft = { ...draft, weapons: ['ion'] };
+  const improved = { ...preview, draft: improvedDraft, cost: 50, id: 'ion', name: 'Ion' };
   const transport = {
     connect: async () => {},
     read: async (route) => {
@@ -38,33 +57,115 @@ async function planningLoop() {
         assert.equal(payload.action, 'submit-ai-fleet');
         assert.equal(payload.planId, planningId);
         assert.equal(payload.budget, 100);
-        assert.equal(payload.fleet.length, 2);
-        return { status: 'READY', planId: payload.planId, cost: 90, fleet: payload.fleet };
+        assert.deepEqual(payload.fleet, [improvedDraft, draft]);
+        return { status: 'READY', planId: payload.planId, cost: 95, fleet: payload.fleet };
       }
       assert.equal(route, 'planning');
       if (payload.action === 'context') return context;
-      if (payload.action === 'preview') return preview;
-      return { items: ['stub'], nextOffset: null };
+      if (payload.action === 'refit-options') {
+        assert.deepEqual(payload.fleet, [draft, draft]);
+        assert.equal(payload.shipIndex, 0);
+        return [improved, { ...improved, cost: 60 }];
+      }
+      assert.equal(payload.action, 'candidates');
+      return [preview];
     },
     ask: async (messages, format, options) => {
       assert.equal(options.num_ctx, 8192);
-      assert(format.properties.action.enum.includes('PREVIEW'));
+      const data = JSON.parse(messages[1].content);
+      const choices = format.properties.choice.enum;
+      assert(!choices.includes('A1x3'));
       assert(JSON.stringify(messages).includes('old observation'));
-      if (actions.length === 1) assert(JSON.stringify(messages).includes('exceeding budget'));
+      if (actions.length === 4) assert(JSON.stringify(messages).includes('listed option'));
+      if (actions.length === 2) {
+        assert.deepEqual(choices, ['KEEP', 'C1']);
+        assert.equal(data.refitTarget.slot, 0);
+      }
+      if (actions.length === 5) {
+        assert.deepEqual(data.weaponRows, [[1, 'rail', 10, 25, 3, 900, 120]]);
+        assert.deepEqual(data.candidateRows[0][data.candidateColumns.indexOf('weaponCounts')], [
+          [1, 2],
+        ]);
+      }
       return { content: JSON.stringify(actions.shift()), seconds: 1 };
     },
   };
   const memory = {
     recall: () => [{ outcome: 'loss', outcomeEvidence: 'old observation' }],
+    recordPlanningError: (_model, _key, message) => errors.push(message),
     stage: (plan) => staged.push(plan),
     accept: (id) => accepted.push(id),
   };
   const planner = createFleetPlanner({ model: 'qwen3:8b' }, memory, transport);
-  const plan = await planner.run(signal);
-  assert.equal(plan.cost, 90);
-  assert.equal(plan.fleet.length, 2);
+  const logs = [];
+  const plan = await planner.run(signal, (event) => logs.push(event));
+  assert.equal(plan.cost, 95);
+  assert.deepEqual(plan.fleet, [improvedDraft, draft]);
   assert.deepEqual(staged, [plan]);
   assert.deepEqual(accepted, [plan.id]);
+  assert.equal(errors.length, 1);
+  assert.equal(actions.length, 0);
+  assert.equal(logs.filter((event) => event.waitingForModel).length, 5);
+  assert.equal(logs.find((event) => event.waitingForModel).timeoutSeconds, 360);
+}
+
+async function repeatStops() {
+  let calls = 0;
+  let failed = false;
+  const transport = {
+    connect: async () => {},
+    read: async () => ({}),
+    post: async (_route, payload) => {
+      if (payload.action === 'begin-ai-planning')
+        return { status: 'PLANNING', planId: payload.planId };
+      if (payload.action === 'context') return context;
+      if (payload.action === 'candidates') return [preview];
+      assert.equal(payload.action, 'fail-ai-planning');
+      failed = true;
+      return {};
+    },
+    ask: async () => {
+      calls++;
+      return { content: '{"action":"QUERY","tool":"hull","offset":0}', seconds: 1 };
+    },
+  };
+  const planner = createFleetPlanner({ model: 'qwen3:8b' }, { recall: () => [] }, transport);
+  await assert.rejects(planner.run(signal), /listed option/);
+  assert.equal(calls, 2);
+  assert.equal(failed, true);
+}
+
+async function timeoutStops() {
+  let calls = 0;
+  let failure;
+  const transport = {
+    connect: async () => {},
+    read: async () => ({}),
+    post: async (_route, payload) => {
+      if (payload.action === 'begin-ai-planning')
+        return { status: 'PLANNING', planId: payload.planId };
+      if (payload.action === 'context') return context;
+      if (payload.action === 'candidates') return [preview];
+      assert.equal(payload.action, 'fail-ai-planning');
+      failure = payload.error;
+      return {};
+    },
+    ask: async () => {
+      calls++;
+      throw new DOMException('Timed out', 'TimeoutError');
+    },
+  };
+  const planner = createFleetPlanner(
+    { model: 'qwen3:8b', timeoutMs: 3000 },
+    { recall: () => [] },
+    transport
+  );
+  await assert.rejects(
+    planner.run(signal),
+    /KI-Anbieter antwortete nicht innerhalb von 3 Sekunden/
+  );
+  assert.equal(calls, 1);
+  assert.match(failure, /KI-Anbieter antwortete nicht/);
 }
 
 function resultEvidence() {
@@ -95,19 +196,22 @@ function resultEvidence() {
 
 function validation() {
   const candidates = new Map([[1, preview]]);
-  assert.throws(() => combineSelection([{ previewId: 2, count: 1 }], candidates, 100));
-  assert.throws(() => combineSelection([{ previewId: 1, count: 3 }], candidates, 100), /budget/);
-  assert.throws(() => decodePlanAction('{"action":"COMMAND","command":"start"}'));
-  const selection = combineSelection([{ previewId: 1, count: 2 }], candidates, 100);
-  selection.fleet[0].weapons[0] = 'changed';
-  assert.equal(selection.fleet[1].weapons[0], 'rail');
-  assert.equal(draft.weapons[0], 'rail');
+  const empty = fleetMenu(candidates, [], 100, 0, new Set());
+  assert.deepEqual([...empty.keys()], ['A1x1', 'A1x2']);
+  const full = fleetMenu(candidates, [preview, preview], 100, 0, new Set());
+  assert(!full.has('A1x1'));
+  assert(full.has('READY'));
+  assert(full.has('R1:weapon:0'));
+  assert.throws(() => decodeChoice('{"choice":"A1x3"}', empty), /listed option/);
+  assert(!fleetMenu(candidates, [preview], 100, 3, new Set()).has('R1:weapon:0'));
 }
 
 async function run() {
   validation();
   resultEvidence();
   await planningLoop();
+  await repeatStops();
+  await timeoutStops();
   console.log(
     'PASS Ollama autonomous preview selection, over-budget correction, blind opponent and completed result evidence'
   );

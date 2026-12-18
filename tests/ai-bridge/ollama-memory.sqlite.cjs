@@ -44,6 +44,8 @@ let memory;
 try {
   memory = openExperienceDb(file);
   memory.stage(plan);
+  memory.recordPlanningError(plan.model, key, 'Choose valid preview IDs');
+  memory.recordPlanningError(plan.model, key, 'Choose valid preview IDs');
   assert.throws(() => memory.record(battle), /unaccepted/);
   memory.accept('p');
   assert.deepEqual(memory.recall(context, key), [], 'plans alone are not lessons');
@@ -53,6 +55,11 @@ try {
   memory.close();
   memory = openExperienceDb(file);
   assert.deepEqual(memory.lookup('p').fleet, plan.fleet);
+  assert.deepEqual(
+    memory.recallPlanningErrors(plan.model, key).map((row) => ({ ...row })),
+    [{ message: 'Choose valid preview IDs', occurrences: 2 }]
+  );
+  assert.deepEqual(memory.recallPlanningErrors(plan.model, 'new-catalog'), []);
   const lessons = memory.recall(context, key);
   assert.equal(lessons.length, 1);
   assert.equal(lessons[0].outcome, 'win');

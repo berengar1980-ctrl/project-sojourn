@@ -596,3 +596,41 @@ body.app-has-system-bar .harrow-combat-tests {
   z-index: 20;
   max-width: min(540px, 85vw);
 }
+
+[data-settings-view][hidden],
+.sojourn-planner[hidden] {
+  display: none;
+}
+
+[data-settings-view='ai'] {
+  display: grid;
+  gap: 12px;
+  max-width: 650px;
+}
+
+[data-settings-view='ai'] label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sojourn-planner details {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.sojourn-planner pre {
+  background: #080f15;
+  padding: 8px;
+  margin: 6px 0 0;
+  color: #b7cfda;
+}
+
+.sojourn-planner--combat {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 20;
+  max-width: min(540px, 85vw);
+}

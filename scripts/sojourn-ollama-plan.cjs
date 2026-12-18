@@ -10,6 +10,7 @@ const { completedBattle } = require('./sojourn-ai-battle-result.cjs');
 function options() {
   const { values } = parseArgs({
     options: {
+      provider: { type: 'string', default: 'ollama' },
       ollama: { type: 'string', default: 'http://localhost:11434' },
       bridge: { type: 'string', default: 'http://localhost:5173/__sojourn/ai' },
       model: { type: 'string', default: 'qwen3:8b' },
@@ -19,6 +20,8 @@ function options() {
       help: { type: 'boolean', default: false },
     },
   });
+  if (values.provider === 'groq' && values.model === 'qwen3:8b')
+    values.model = 'openai/gpt-oss-120b';
   return values;
 }
 
@@ -33,14 +36,72 @@ async function requestToken() {
 }
 
 function logPlanning(event) {
-  if (event.decision)
+  if (event.decision) {
     console.log(
       'KI Schritt',
       event.step,
       (event.seconds || 0).toFixed(1) + 's',
       JSON.stringify(event.decision)
     );
-  else if (event.preview)
+    if (event.usage)
+      console.log(
+        'Tokenverbrauch (Schritt):',
+        event.usage.total_tokens ?? '–',
+        '· Input:',
+        event.usage.prompt_tokens ?? '–',
+        '· Output:',
+        event.usage.completion_tokens ?? '–'
+      );
+    if (event.limits)
+      console.log(
+        'Groq-Kontingent:',
+        event.limits.requestsRemaining ?? '–',
+        '/',
+        event.limits.requestsLimit ?? '–',
+        'Anfragen/Tag ·',
+        event.limits.tokensRemaining ?? '–',
+        '/',
+        event.limits.tokensLimit ?? '–',
+        'Token/Minute'
+      );
+  } else if (event.waitingForModel)
+    console.log(
+      'Warte auf KI · Schritt ' +
+        event.step +
+        ' · Timeout ' +
+        event.timeoutSeconds +
+        's · ' +
+        event.promptCharacters +
+        ' Zeichen Flottendaten'
+    );
+  else if (event.fleetProgress)
+    console.log(
+      'Flotte:',
+      event.ships,
+      'Schiffe ·',
+      event.cost,
+      'CR · Restbudget',
+      event.remaining,
+      'CR'
+    );
+  else if (event.refit)
+    console.log(
+      'Umbau Schiff',
+      event.refit.shipIndex + 1,
+      event.refit.type,
+      'Slot',
+      event.refit.slot + 1,
+      '·',
+      event.alternatives,
+      'zulässige Alternativen'
+    );
+  else if (event.preparedCandidates) {
+    console.log(
+      'Sojourn: ' + event.preparedCandidates.length + ' geprüfte Schiffsentwürfe zur Auswahl.'
+    );
+    for (const candidate of event.preparedCandidates)
+      console.log('Entwurf', candidate.previewId, JSON.stringify(candidate));
+  } else if (event.preview)
     console.log(
       'Vorschau',
       event.preview.previewId,
@@ -137,6 +198,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error('Ollama-Flottenplaner beendet:', error.message);
+  console.error('KI-Flottenplaner beendet:', error.message);
   process.exitCode = 1;
 });
