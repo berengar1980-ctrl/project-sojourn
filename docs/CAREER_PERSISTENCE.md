@@ -3321,3 +3321,10 @@ unverändert; keine Save-Migration.
 Reine Darstellung: halbe Symbolgröße, entfernungsabhängige Deckkraft und
 normale Texturfilterung im gemeinsamen Renderer. Keine Änderung an
 Spielzustand, Speicherformat oder Feature-IDs.
+
+### Optionale Spielerflotten-Vorauswahl
+
+Die Empfehlung erzeugt ausschließlich flüchtige PvP-Lobbyentwürfe und
+ersetzt Team A erst auf ausdrücklichen Klick. Das vorhandene Budget- und
+Ausrüstungsmodell bleibt maßgeblich; Team B und dessen Planung bleiben
+unverändert. Kein neuer Zustand im Career Save, keine Migration.

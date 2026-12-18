@@ -3541,3 +3541,13 @@ stehen noch aus.
 Reine Darstellung: halbe Symbolgröße, entfernungsabhängige Deckkraft und
 normale Texturfilterung im gemeinsamen Renderer. Keine Änderung an
 Spielzustand, Speicherformat oder Feature-IDs.
+
+## Review-Log (2026-12-18): Spielervorauswahl im Flottenmodus
+
+**keine Statusänderung** der 241 Feature-IDs. Team A erhält eine optionale,
+lokale Vorauswahl aus legalen, energieversorgten Kandidaten mit Bewertung
+von Schild- und Hüllenschaden, Reichweite, Feuerwinkeln, Mobilität und
+Haltbarkeit. Patrol und Bergung verwenden Variante 03. Die Empfehlung
+berücksichtigt den Preis, die gewählte Kartenart und die Grenze von sechs
+Schiffen, bleibt editierbar und lässt Team B unverändert. Die Bewertung ist
+eine Heuristik, keine Gefechtssimulation; keine Änderung am Kampfsystem.
