@@ -131,10 +131,10 @@ async function checkGroq() {
     signal
   );
   assert.equal(retried.content, '{"choice":"READY"}');
-  retryAfter = '90';
+  retryAfter = '7200';
   await assert.rejects(
     transport.ask([], { type: 'object' }, { temperature: 0.1 }, signal),
-    /Kontingent erreicht.*90/
+    /Tageskontingent erreicht.*7200/
   );
 }
 

@@ -3541,3 +3541,11 @@ stehen noch aus.
 Reine Darstellung: halbe Symbolgröße, entfernungsabhängige Deckkraft und
 normale Texturfilterung im gemeinsamen Renderer. Keine Änderung an
 Spielzustand, Speicherformat oder Feature-IDs.
+
+## Review-Log (2026-12-18): KI-Kontingentverwaltung
+
+Keine Statusänderung der Feature-IDs. Flüchtige Groq-Kontingentverwaltung
+mit abbrechbaren Wartezeiten, kompakter Optionsliste und Filterung nicht
+bezahlbarer Entwürfe. Bei erschöpftem Tageskontingent bleibt eine bereits
+geplante Flotte über die bestehende Budgetvalidierung nutzbar.
+Keine Änderung am Career-Save oder an der Kampfsimulation.

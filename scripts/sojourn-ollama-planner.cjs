@@ -12,6 +12,7 @@ const SYSTEM = [
   'Return JSON with choice and a short German rationale. Add ship groups, optionally refit individual slots, and choose READY when satisfied. Do not waste steps on marginal changes.',
   'All listed additions are affordable. You may stop with unspent credits. A refit changes exactly one slot on one ship; compare the options with the current ship.',
   'Compare shield and hull damage, range, fire arcs, speed, durability, crew and map. Specialization is allowed; do not blindly maximize one stat or spend all money.',
+  'Choice A<id>x<count> adds ships; R<ship>:<category>:<slot> selects a refit; C<id> replaces the selected slot. KEEP retains it.',
   'Read candidate and weapon rows using their column headers. Each candidate lists [weaponRef, count] pairs; weaponRef identifies a row in weaponRows. Damage is per weapon cycle, not guaranteed combat DPS. Real combat depends on shared fire control, arcs, aiming and obstacles.',
   'Historical battles are evidence, not the current opponent or proof of optimality.',
 ].join('\n');
@@ -187,7 +188,7 @@ function compactCandidates(candidates, budget) {
 
 function compactExperience(memories) {
   const result = [];
-  let remaining = 3000;
+  let remaining = 1200;
   for (const {
     outcome,
     fleet,
@@ -235,7 +236,7 @@ function prompt(context, memories, candidates, fleet, choices, lessons, correcti
         remainingBudget: context.budget - fleetCost(fleet),
         currentFleet: compactCandidates(indexedFleet(fleet), context.budget),
         ...compactCandidates(candidates, context.budget),
-        choices: [...choices].map(([id, value]) => [id, value]),
+        choices: [...choices.keys()],
         experience: compactExperience(memories),
         priorValidationLessons: lessons,
         correction,
@@ -386,7 +387,17 @@ async function buildFleet(state, candidates) {
     const choices = fleetMenu(candidates, fleet, context.budget, refits, attempted);
     if (!choices.size) throw new Error('No affordable ship');
     if (choices.size === 1 && choices.has('READY')) break;
-    const choice = await chooseOption(state, candidates, choices);
+    const affordable = new Map(
+      [...candidates].filter(([id]) => choices.has('A' + id + 'x1'))
+    );
+    let choice;
+    try {
+      choice = await chooseOption(state, affordable, choices);
+    } catch (error) {
+      if (error.code !== 'GROQ_QUOTA' || !fleet.length || state.signal.aborted) throw error;
+      log({ error: error.message + ' – gültige Flotte wird übernommen.' });
+      break;
+    }
     rationale = choice.rationale;
     if (choice.ready) break;
     if (choice.add) {
@@ -395,7 +406,13 @@ async function buildFleet(state, candidates) {
     } else {
       refits++;
       attempted.add('R' + (choice.shipIndex + 1) + ':' + choice.type + ':' + choice.slot);
-      await refitShip(state, choice);
+      try {
+        await refitShip(state, choice);
+      } catch (error) {
+        if (error.code !== 'GROQ_QUOTA' || state.signal.aborted) throw error;
+        log({ error: error.message + ' – gültige Flotte wird übernommen.' });
+        break;
+      }
     }
     log({
       fleetProgress: true,

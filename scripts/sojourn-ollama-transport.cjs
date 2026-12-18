@@ -63,7 +63,27 @@ function groqLimits(headers) {
     requestsLimit: headers.get('x-ratelimit-limit-requests'),
     tokensRemaining: headers.get('x-ratelimit-remaining-tokens'),
     tokensLimit: headers.get('x-ratelimit-limit-tokens'),
+    tokensReset: headers.get('x-ratelimit-reset-tokens'),
   };
+}
+
+function resetSeconds(raw) {
+  if (!raw) return 60;
+  const parts = [...raw.matchAll(/(\d+(?:\.\d+)?)(ms|s|m|h)/g)];
+  if (!parts.length) return 60;
+  return parts.reduce((sum, [, value, unit]) => {
+    return sum + Number(value) * { ms: 0.001, s: 1, m: 60, h: 3600 }[unit];
+  }, 0);
+}
+
+function quotaError(message) {
+  return Object.assign(new Error(message), { code: 'GROQ_QUOTA' });
+}
+
+async function waitForQuota(seconds, signal) {
+  console.warn('Groq-Limit erreicht. Warte ' + Math.ceil(seconds) + ' Sekunden.');
+  const { setTimeout: delay } = await import('node:timers/promises');
+  await delay(seconds * 1000, undefined, { signal });
 }
 
 async function groqRequest(path, key, signal, fetchImpl, timeoutMs, body) {
@@ -80,23 +100,15 @@ async function groqRequest(path, key, signal, fetchImpl, timeoutMs, body) {
       signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),
     });
   let response = await request();
-  if (response.status === 429 && body) {
+  while (response.status === 429 && body) {
     const raw = response.headers.get('retry-after');
-    const seconds = raw === null ? NaN : Number(raw);
-    if (Number.isFinite(seconds) && seconds >= 0 && seconds <= 60) {
-      console.warn('Groq-Limit erreicht. Warte ' + Math.ceil(seconds + 1) + ' Sekunden.');
-      // Vite bundles this CommonJS module into its ESM config; a native dynamic import works in both.
-      const { setTimeout: delay } = await import('node:timers/promises');
-      await delay((seconds + 1) * 1000, undefined, { signal });
-      response = await request();
-    }
+    const seconds = raw === null ? 60 : Number(raw);
+    if (response.headers.get('x-ratelimit-remaining-requests') === '0' || seconds > 3600)
+      throw quotaError('Groq-Tageskontingent erreicht. Retry-After: ' + raw + ' s.');
+    await waitForQuota(Number.isFinite(seconds) ? Math.max(1, seconds + 1) : 60, signal);
+    response = await request();
   }
-  if (response.status === 429)
-    throw new Error(
-      'Groq-Kontingent erreicht. Retry-After: ' +
-        (response.headers.get('retry-after') ?? 'unbekannt') +
-        ' s. Planung beendet.'
-    );
+  if (response.status === 429) throw quotaError('Groq-Kontingent erreicht.');
   if (!response.ok)
     throw new Error('Groq HTTP ' + response.status + ' – API-Key, Modell oder Kontingent prüfen.');
   return { data: await response.json(), limits: groqLimits(response.headers) };
@@ -192,9 +204,20 @@ function createAgentTransport({
     );
   }
 
+  let lastQuota;
   async function ask(messages, format, options, signal) {
-    if (provider === 'groq')
-      return askGroq({
+    if (provider === 'groq') {
+      const estimated = Math.ceil(JSON.stringify({ messages, format }).length / 2.5) + 2048;
+      if (lastQuota?.limits.requestsRemaining === '0')
+        throw quotaError('Groq-Tageskontingent erreicht.');
+      if (lastQuota?.limits.tokensRemaining != null) {
+        const remaining = Number(lastQuota.limits.tokensRemaining);
+        const limit = Number(lastQuota.limits.tokensLimit ?? Infinity);
+        const wait = lastQuota.resetAt - Date.now();
+        if (remaining < Math.min(estimated, limit) && wait > 0)
+          await waitForQuota(wait / 1000 + 1, signal);
+      }
+      const answer = await askGroq({
         key: groqKey,
         model,
         messages,
@@ -204,6 +227,12 @@ function createAgentTransport({
         fetchImpl,
         timeoutMs,
       });
+      lastQuota = {
+        limits: answer.limits,
+        resetAt: Date.now() + resetSeconds(answer.limits.tokensReset) * 1000,
+      };
+      return answer;
+    }
     const result = await requestJson(
       fetchImpl,
       ollama + '/api/chat',
