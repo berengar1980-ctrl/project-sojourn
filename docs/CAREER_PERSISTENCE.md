@@ -3272,6 +3272,11 @@ Handelsmandat ab. Im lokalen PvP und Budget-Flottenkampf sind Wappen
 flüchtige Lobbyparameter (ein Wappen pro Team); sie ändern keine Kampfregeln,
 Budgetwerte oder KI-Planungsdaten.
 
+### Zoomskalierung der Schiffsinsignien
+
+Die Symbolgröße wird ausschließlich aus der dargestellten Rumpfgeometrie
+abgeleitet. Keine Änderung gespeicherter Profile, NPC-Zustände oder Save-Schemata.
+
 ## Integrierter Ollama-Planer (Fleet PvP)
 
 Die Verbindungspräferenzen (lokale Adresse, Port und Modell) sind reine

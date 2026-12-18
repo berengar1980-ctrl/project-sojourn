@@ -3514,6 +3514,12 @@ persistierte persönliche Kampagnenwahl und getrennte Wappen pro PvP-Team.
 Sternkarte, lokale Felder, Rettungsgefecht und nativer Flottenkampf verwenden
 denselben gecachten Atlas-Renderer; keine Änderungen an Flug- oder Kampflogik.
 
+## Review-Log (2026-12-18): Zoomskalierung der Schiffswappen
+
+Keine Statusänderung der Feature-IDs. Der gemeinsame Atlas-Renderer skaliert
+Wappen proportional zur dargestellten Rumpflänge ohne Pixelgrenzen.
+Keine Änderung an Flug-, Kampf- oder Speicherlogik.
+
 ## Review-Log (2026-12-18): Integrierter KI-Flottenplaner (PR #505)
 
 **keine Statusänderung** der 241 historischen Feature-IDs. Die optionale
