@@ -76,8 +76,9 @@ async function groqError(response, key) {
     .replace(/\s+/g, ' ')
     .slice(0, 500);
   const error = new Error('Groq HTTP ' + response.status + ' – ' + message);
-  if (response.status === 400 && code === 'json_validate_failed')
+  if (response.status === 400 && code === 'json_validate_failed') {
     error.code = 'GROQ_MODEL_OUTPUT';
+  }
   return error;
 }
 
