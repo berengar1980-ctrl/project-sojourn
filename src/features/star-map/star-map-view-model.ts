@@ -1,3 +1,4 @@
+import type { ShipInsignia } from '../../core/ship-insignia';
 import type { CargoMarketScanner } from '../../systems/economy/cargo-market-scanner';
 import type { NpcCombatMovementMode } from '../../core/npc-types';
 import type { ShipDefinition, ShipHardpoints } from '../../core/ship-types';
@@ -37,6 +38,7 @@ export interface StarMapLocationView {
 }
 
 export interface NpcShipMapView {
+  readonly insignia?: ShipInsignia;
   readonly id: string;
   readonly name: string;
   /** The true station/planet where the NPC is docked or holding position. */
@@ -60,6 +62,7 @@ export interface NpcShipMapView {
 }
 
 export interface PlayerShipMapView {
+  readonly insignia?: ShipInsignia;
   readonly role?: ShipDefinition['role'];
   readonly name: string;
   readonly position: WorldPoint;
@@ -173,6 +176,7 @@ export function createStarMapViewModel(
       lateralThrust: navigation.lateralThrust,
       isTravelling: navigation.isTravelling,
       speed: navigation.speed,
+      ...(ship.insignia ? { insignia: ship.insignia } : {}),
       nominalLengthMeters: ship.nominalLengthMeters,
       spriteUrl: ship.sprite.assetUrl,
       spriteAspectRatio: ship.sprite.widthPx / ship.sprite.heightPx,

@@ -1,3 +1,4 @@
+import { withFieldInsignias } from './field-insignia-views';
 import { controllerShipRuntimeOptions } from './game-controller-runtime-options';
 export { controllerShipRuntimeOptions } from './game-controller-runtime-options';
 import { getShipDefinition } from '../systems/ships';
@@ -189,7 +190,11 @@ function fieldDepartures(context: ControllerRuntimeContext) {
 
 export function controllerLocalModel(context: ControllerRuntimeContext) {
   const patrol = patrolLocalModel(context);
-  return patrol ?? standardControllerLocalModel(context);
+  const model = patrol ?? standardControllerLocalModel(context);
+  return {
+    ...model,
+    npcShips: withFieldInsignias(model.npcShips, context.economy.sectorNpcs.npcs),
+  };
 }
 
 function localPirateContacts(context: ControllerRuntimeContext, locationId: string | undefined) {

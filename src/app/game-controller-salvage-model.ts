@@ -1,3 +1,4 @@
+import { withFieldInsignias } from './field-insignia-views';
 import { isLogisticsDepotId } from '../core/logistics-depot';
 import { stationedDroneContact } from './game-controller-field-drone-contact';
 import { createSalvageSpaceViewModel } from '../features/salvage/salvage-space-view-model';
@@ -42,6 +43,7 @@ export function salvageSceneModel(context: SalvageSceneRuntime) {
   );
   return {
     ...model,
+    npcShips: withFieldInsignias(model.npcShips, options.sectorNpcs),
     ...depotTransferPresentation(service),
     ...(options.depotTrade
       ? { depotDelivery: options.depotTrade.quote(model.cargoCapacityTons) }

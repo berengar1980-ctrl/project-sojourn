@@ -10,6 +10,24 @@ assert(fs.existsSync(spritePath), 'Drone sprite must be bundled as a public asse
 assert(fs.statSync(spritePath).size > 100, 'Drone sprite must contain image bytes');
 
 const originalImage = global.Image;
+const originalDocument = global.document;
+const atlasCrops = [];
+global.document = {
+  createElement(type) {
+    assert.equal(type, 'canvas');
+    const tile = {
+      getContext() {
+        return {
+          drawImage(...args) {
+            atlasCrops.push(args);
+          },
+          fillRect() {},
+        };
+      },
+    };
+    return tile;
+  },
+};
 class StubImage {
   complete = true;
   naturalWidth = 64;
@@ -21,8 +39,9 @@ global.Image = StubImage;
 try {
   const { drawLocalSecurityDrone, drawDroneShieldHits, localDroneShieldHits } =
     loadStandaloneTypeScriptModule(root, 'src/ui/local-space/local-security-drone-visual.ts');
-  const calls = { angles: [], draws: [], translations: [], arcs: [] };
+  const calls = { angles: [], draws: [], insignias: [], translations: [], arcs: [] };
   const ctx = {
+    globalAlpha: 1,
     save() {},
     restore() {},
     beginPath() {},
@@ -39,7 +58,8 @@ try {
       calls.angles.push(angle);
     },
     drawImage(image, x, y, width, height) {
-      calls.draws.push({ image, x, y, width, height });
+      const list = image.url ? calls.draws : calls.insignias;
+      list.push({ image, x, y, width, height });
     },
   };
   let relativeZoom = 1;
@@ -59,6 +79,11 @@ try {
   drawLocalSecurityDrone(ctx, camera, drone, 900, 650, 8);
   drawLocalSecurityDrone(ctx, camera, drone, 900, 650, 16);
   assert.equal(calls.draws.length, 3, 'Sprite is drawn each frame');
+  assert.equal(calls.insignias.length, 3, 'Directorate insignia follows the drone every frame');
+  assert.equal(atlasCrops.length, 1, 'Tinted sprite is cached');
+  assert.equal(atlasCrops[0][0].url, '/factions/insignias.png');
+  assert.deepEqual(atlasCrops[0].slice(1), [512, 896, 128, 128, 0, 0, 128, 128]);
+  assert(Math.abs(calls.insignias[0].width * (96 / 128) - (5.04 * 1.04 + 1.35)) < 1e-9);
   assert.deepEqual(
     calls.draws.map(({ x, y, width, height }) => [x, y, width, height]),
     [
@@ -76,8 +101,12 @@ try {
     'Sprite must scale with viewport zoom'
   );
   assert(Math.abs(calls.angles[0]) < 1e-9);
-  assert(Math.abs(calls.angles[1] - Math.PI) < 1e-9);
-  assert(Math.abs(calls.angles[2] - Math.PI * 2) < 1e-9);
+  assert(Math.abs(calls.angles[2] - Math.PI) < 1e-9);
+  assert(Math.abs(calls.angles[4] - Math.PI * 2) < 1e-9);
+  assert.deepEqual(
+    calls.angles.slice(0, 6).filter((_, index) => index % 2 === 1),
+    calls.angles.slice(0, 6).filter((_, index) => index % 2 === 0)
+  );
   assert.deepEqual(calls.translations.slice(0, 3), [
     [120, 80],
     [120, 80],
@@ -114,5 +143,6 @@ try {
   assert.equal(calls.draws.length, 4, 'Destroyed drone is not rendered');
 } finally {
   global.Image = originalImage;
+  global.document = originalDocument;
 }
 console.log('PASS shared security drone sprite, 12px diameter, 16-second rotation and shield hits');

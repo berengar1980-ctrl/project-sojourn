@@ -1,3 +1,5 @@
+import type { ShipInsignia } from '../../core/ship-insignia';
+import { createPersonalInsigniaPicker } from './insignia-picker';
 import { DUEL_MAPS, type DuelMapKind } from '../../systems/combat/duel-arena-presets';
 import {
   createFleetScenarioRoster,
@@ -8,6 +10,7 @@ import {
   type FleetScenarioShip,
 } from './fleet-scenario-roster';
 export interface FleetTestConfiguration {
+  readonly playerInsignia?: ShipInsignia;
   readonly map: DuelMapKind;
   readonly incident: FleetScenarioIncident;
   readonly groups: readonly FleetScenarioCounts[];
@@ -105,6 +108,14 @@ export type LaunchFleetField = (
   onExit: () => void
 ) => { destroy(): void };
 
+function fleetDescription(): HTMLElement {
+  const description = document.createElement('p');
+  description.textContent =
+    'Der Spieler ist immer dabei. Konfiguriere zivile NPCs, beide Piratengruppen ' +
+    'und Sicherheitsdrohnen für den Start oder für ein zeitversetztes Eingreifen.';
+  return description;
+}
+
 export function createFleetTestLobby(
   root: HTMLElement,
   onBack: () => void,
@@ -115,10 +126,7 @@ export function createFleetTestLobby(
   shell.className = 'harrow-duel harrow-fleet';
   const heading = document.createElement('h1');
   heading.textContent = 'FLEETCOMBAT · KAMPAGNEN-TESTLABOR';
-  const description = document.createElement('p');
-  description.textContent =
-    'Der Spieler ist immer dabei. Konfiguriere zivile NPCs, beide Piratengruppen ' +
-    'und Sicherheitsdrohnen für den Start oder für ein zeitversetztes Eingreifen.';
+  const description = fleetDescription();
   const map = labeledSelect('Kampfkarte', DUEL_MAPS);
   map.control.value = 'asteroid_field';
   const incident = labeledSelect('Konflikt zwischen Spieler und NPCs', [
@@ -129,7 +137,8 @@ export function createFleetTestLobby(
   const settings = DEFAULT_FLEET_SCENARIO.map(createGroupControls);
   const options = document.createElement('div');
   options.className = 'harrow-fleet__options';
-  options.append(map.wrapper, incident.wrapper);
+  const insignia = createPersonalInsigniaPicker('Spieler · Schiffswappen');
+  options.append(map.wrapper, incident.wrapper, insignia.element);
   const groups = document.createElement('div');
   groups.className = 'harrow-fleet__groups';
   const always = document.createElement('p');
@@ -183,7 +192,7 @@ export function createFleetTestLobby(
   start.addEventListener('click', () => {
     if (start.disabled || session) return;
     onCombatActiveChange(true);
-    session = launch(root, config, () => {
+    session = launch(root, { ...config, playerInsignia: insignia.value() }, () => {
       session?.destroy();
       session = null;
       onCombatActiveChange(false);

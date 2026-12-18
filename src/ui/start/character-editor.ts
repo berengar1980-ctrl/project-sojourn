@@ -1,3 +1,4 @@
+import { createPersonalInsigniaPicker } from './insignia-picker';
 import { createPlayerProfile, type PlayerProfile } from '../../core/player-profile';
 import { createPortraitPicker } from './character-editor-portraits';
 import { createSkillAllocator } from './character-editor-skills';
@@ -48,6 +49,7 @@ export function createCharacterEditor(
                 placeholder="Name deines Schiffs" required />
             </label>
           </div>
+          <div class="character-editor__insignia"></div>
           <h2>03 / AUSBILDUNG UND SCHIFFSDIENST</h2>
           <div class="character-editor__skills"></div>
           <p class="character-editor__note">Deine Werte gelten für den Kapitän im Crew- und Stationssystem. Spielstände folgen später.</p>
@@ -73,6 +75,8 @@ export function createCharacterEditor(
     stations,
     () => sync()
   );
+  const insignia = createPersonalInsigniaPicker('Schiffswappen');
+  shell.querySelector('.character-editor__insignia')!.append(insignia.element);
   let submitted = false;
 
   const sync = (): void => {
@@ -88,6 +92,7 @@ export function createCharacterEditor(
     if (submitted || !form.reportValidity() || !allocator.valid()) return;
     const profile = createPlayerProfile({
       portraitId: portraitPicker.selectedPortrait(),
+      insignia: insignia.value(),
       captainName: captain.value,
       shipName: ship.value,
       ...allocator.values(),

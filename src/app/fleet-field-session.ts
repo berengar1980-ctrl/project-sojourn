@@ -129,6 +129,7 @@ export const launchFleetField: LaunchFleetField = (root, config, onExit) => {
       portraitId: 1,
       captainName: 'Testpilot',
       shipName: 'Testschiff',
+      ...(config.playerInsignia ? { insignia: config.playerInsignia } : {}),
     }),
     onReturnToMainMenu: onExit,
     fieldExercise: session.exercise,

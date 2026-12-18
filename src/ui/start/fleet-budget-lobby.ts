@@ -1,3 +1,4 @@
+import { createTeamInsigniaPickers } from './insignia-picker';
 import { createDuelMapSelector } from './duel-lobby';
 import {
   fleetBudgetError,
@@ -56,8 +57,9 @@ function createFleetLobbyShell(onBack: () => void, initialBudget: number) {
   actions.append(experiment);
   const cards = document.createElement('div');
   cards.className = 'harrow-fleet-budget__teams';
-  shell.append(title, options, actions, status, cards);
-  return { shell, mapSelect, budget, start, status, cards, experiment, aiOpponent };
+  const insignias = createTeamInsigniaPickers(['Team A · Symbol', 'Team B · Symbol']);
+  shell.append(title, options, insignias.element, actions, status, cards);
+  return { shell, mapSelect, budget, start, status, cards, experiment, aiOpponent, insignias };
 }
 
 function validateFleetLobby(
@@ -232,7 +234,7 @@ export function createBudgetFleetLobby(
     const tag = planning.tagForLaunch();
     if (ui.aiOpponent.checked && !tag) throw new Error('Die externe KI ist noch nicht READY.');
     const roster = applyFleetWeaponTuning(
-      prepareBudgetFleet(teams, ui.budget.valueAsNumber),
+      prepareBudgetFleet(teams, ui.budget.valueAsNumber, ui.insignias.values()),
       tuning
     );
     battle.launch(roster, ui.mapSelect.value as DuelMapKind, seed, tag);

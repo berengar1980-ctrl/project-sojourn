@@ -1,3 +1,4 @@
+import type { ShipInsignia } from './ship-insignia';
 export type ShipUpgradeStage = 1 | 2 | 3;
 
 export type ShipRole = 'mining' | 'freighter' | 'salvage' | 'patrol';
@@ -197,6 +198,8 @@ export interface ShipNavigationStats {
 }
 
 export interface ShipDefinition {
+  /** Derived player presentation metadata; not a hull-catalog or equipment property. */
+  readonly insignia?: ShipInsignia;
   readonly upgradeStage?: ShipUpgradeStage;
   readonly designId?: string;
   readonly id: string;

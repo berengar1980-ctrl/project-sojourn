@@ -1,6 +1,6 @@
 import { drawCombatPlayerMarker } from '../combat/combat-ship-detail-renderer';
 import { DEFAULT_COMBAT_DISPLAY, type FleetDisplayPreferences } from '../combat/fleet-display-menu';
-import { drawPirateInsignia } from '../ships/pirate-insignia-renderer';
+import { drawContactInsignia, drawShipInsignia } from '../ships/pirate-insignia-renderer';
 import { drawFieldNpcShipBase } from '../ships/field-npc-ship-renderer';
 import { fieldShipInView } from '../ships/field-ship-sprite';
 import { drawFieldNpcName, drawFieldNpcSelection } from '../ships/field-ship-annotations';
@@ -46,6 +46,7 @@ export abstract class LocalSpaceSceneLayers {
   protected abstract shieldImpacts: ShieldImpactRenderer;
   protected abstract shipGeometry(width: number, height: number): ShipScreenGeometry;
   protected drawPlayerCombatAnnotations(geometry: ShipScreenGeometry): void {
+    drawShipInsignia(this.context, this.model.ship.insignia, geometry);
     if (this.model.combat)
       drawEmbeddedCombatShipTelemetry(
         this.context,
@@ -134,7 +135,7 @@ export abstract class LocalSpaceSceneLayers {
         point,
         radius: Math.max(18, Math.max(geometry.width, geometry.height) * 0.6),
       });
-      if (npc.pirateMark) drawPirateInsignia(this.context, npc.pirateMark, geometry);
+      drawContactInsignia(this.context, npc, geometry);
       if (npc.isSelected) this.drawNpcSelection(point, geometry);
       if (npc.isPirate && this.combatDisplay.names) this.drawPirateMarker(point, geometry);
 

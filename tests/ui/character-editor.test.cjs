@@ -26,6 +26,7 @@ assert.equal(profile.shipName, 'Die Wanderin');
 assert.deepEqual(Object.keys(profile).sort(), [
   'captainName',
   'combatSkills',
+  'insignia',
   'portraitId',
   'shipName',
   'stationId',
@@ -70,7 +71,8 @@ const renamed = withPlayerShipName(ship, profile);
 assert.equal(renamed.name, 'Die Wanderin');
 assert.equal(ship.name, 'Default Ship', 'original definition is never mutated');
 const unchanged = withPlayerShipName(ship, profile, 'other-ship');
-assert.strictEqual(unchanged, ship, 'other hulls retain their name');
+assert.equal(unchanged.name, ship.name, 'other hulls retain their name');
+assert.deepEqual(unchanged.insignia, profile.insignia, 'player banner follows every hull');
 
 const bootstrap = read('src/app/bootstrap.ts');
 const controller = read('src/app/game-controller.ts');
