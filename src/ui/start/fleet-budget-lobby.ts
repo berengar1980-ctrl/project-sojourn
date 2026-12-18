@@ -146,6 +146,7 @@ function createFleetLobbyHandler(options: {
       if (
         action === 'begin-ai-planning' ||
         action === 'fail-ai-planning' ||
+        action === 'finish-ai-planning' ||
         isAiFleetSubmission(job.payload)
       ) {
         try {
@@ -155,6 +156,7 @@ function createFleetLobbyHandler(options: {
             return state;
           }
           if (action === 'fail-ai-planning') return planning.fail(job.payload);
+          if (action === 'finish-ai-planning') return planning.finish(job.payload);
           return planning.submit(job.payload);
         } finally {
           validate();
@@ -201,10 +203,14 @@ function updateAiLobby(
   active: boolean
 ) {
   const state = planning.status();
-  panel?.sync(ui.aiOpponent.checked, active, state.status);
+  panel?.sync(ui.aiOpponent.checked, active, state.status, state.optimizing);
   if (!ui.aiOpponent.checked) return;
   ui.start.disabled ||= state.status !== 'READY';
-  ui.status.textContent += ' · KI: ' + state.status + (state.error ? ' – ' + state.error : '');
+  ui.status.textContent +=
+    ' · KI: ' +
+    state.status +
+    (state.optimizing ? ' (optimiert weiter)' : '') +
+    (state.error ? ' – ' + state.error : '');
 }
 
 function applyFleetLobbySetup(
@@ -341,7 +347,7 @@ export function createBudgetFleetLobby(
     })
   );
   const plannerPanel = createFleetPlannerPanel(bridge, () => {
-    planning.clear();
+    planning.stop();
     validate();
   });
   restoreLobby();

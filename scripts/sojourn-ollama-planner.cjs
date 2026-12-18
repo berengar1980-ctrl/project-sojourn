@@ -10,6 +10,7 @@ const SYSTEM = [
   'You command Team B in Project Sojourn. The current opponent is hidden. Select a fleet to win.',
   'Choose exactly one supplied choice ID per response. Sojourn computes legal additions and slot refits, including the remaining fleet budget.',
   'Return JSON with choice and a short German rationale. Add ship groups, optionally refit individual slots, and choose READY when satisfied. Do not waste steps on marginal changes.',
+  'A2x3 adds three copies of candidate 2; R1:weapon:0 refits ship 1 weapon slot 0. CurrentFleet groups map row IDs to one-based ship numbers. C1 selects replacement candidate 1.',
   'All listed additions are affordable. You may stop with unspent credits. A refit changes exactly one slot on one ship; compare the options with the current ship.',
   'Compare shield and hull damage, range, fire arcs, speed, durability, crew and map. Specialization is allowed; do not blindly maximize one stat or spend all money.',
   'Read candidate and weapon rows using their column headers. Each candidate lists [weaponRef, count] pairs; weaponRef identifies a row in weaponRows. Damage is per weapon cycle, not guaranteed combat DPS. Real combat depends on shared fire control, arcs, aiming and obstacles.',
@@ -216,10 +217,17 @@ function compactExperience(memories) {
 }
 
 function indexedFleet(fleet) {
-  return new Map(fleet.map((ship, index) => [index + 1, { ...ship, previewId: index + 1 }]));
+  const groups = new Map();
+  fleet.forEach((ship, index) => {
+    const key = JSON.stringify(ship.draft);
+    if (!groups.has(key)) groups.set(key, { ...ship, previewId: index + 1, shipIndices: [] });
+    groups.get(key).shipIndices.push(index + 1);
+  });
+  return new Map([...groups.values()].map((ship) => [ship.previewId, ship]));
 }
 
 function prompt(context, memories, candidates, fleet, choices, lessons, correction, extra) {
+  const grouped = indexedFleet(fleet);
   return [
     { role: 'system', content: SYSTEM },
     {
@@ -233,9 +241,12 @@ function prompt(context, memories, candidates, fleet, choices, lessons, correcti
           opponent: 'hidden',
         },
         remainingBudget: context.budget - fleetCost(fleet),
-        currentFleet: compactCandidates(indexedFleet(fleet), context.budget),
+        currentFleet: {
+          ...compactCandidates(grouped, context.budget),
+          groups: [...grouped.values()].map((ship) => [ship.previewId, ship.shipIndices]),
+        },
         ...compactCandidates(candidates, context.budget),
-        choices: [...choices].map(([id, value]) => [id, value]),
+        choices: [...choices.keys()],
         experience: compactExperience(memories),
         priorValidationLessons: lessons,
         correction,
@@ -254,10 +265,11 @@ async function submit(
   selection,
   rationale,
   signal,
-  planId
+  sessionId
 ) {
+  signal.throwIfAborted();
   const plan = {
-    id: planId,
+    id: randomUUID(),
     model: config.model,
     map: context.map.id,
     budget: context.budget,
@@ -272,6 +284,8 @@ async function submit(
     {
       action: 'submit-ai-fleet',
       planId: plan.id,
+      sessionId,
+      continuing: true,
       map: plan.map,
       budget: plan.budget,
       fleet: plan.fleet,
@@ -358,8 +372,8 @@ async function chooseOption(state, candidates, choices, extra = {}) {
   throw new Error('No valid option selected');
 }
 
-async function refitShip(state, target) {
-  const { fleet, context, transport, signal, log } = state;
+async function refitCandidates(state, target) {
+  const { fleet, context, transport, signal } = state;
   const options = await transport.post(
     'planning',
     {
@@ -373,52 +387,78 @@ async function refitShip(state, target) {
   );
   const cap = context.budget - fleetCost(fleet) + fleet[target.shipIndex].cost;
   const candidates = new Map();
-  const choices = new Map([['KEEP', { keep: true }]]);
   for (const option of options) {
-    if (option.cost > cap || option.power.combat > option.power.output) continue;
+    if (
+      option.cost > cap ||
+      option.power.combat > option.power.output ||
+      JSON.stringify(option.draft) === JSON.stringify(fleet[target.shipIndex].draft)
+    )
+      continue;
     const id = candidates.size + 1;
     candidates.set(id, { ...option, previewId: id, profile: option.name });
-    choices.set('C' + id, { replacement: id, component: option.id });
   }
-  log({ refit: target, alternatives: candidates.size });
-  if (!candidates.size) return;
-  const choice = await chooseOption(state, candidates, choices, { refitTarget: target });
-  if (!choice.keep) fleet[target.shipIndex] = candidates.get(choice.replacement);
+  return candidates;
 }
 
-async function buildFleet(state, candidates) {
+async function refitShip(state, target, prepared) {
+  const candidates = prepared ?? (await refitCandidates(state, target));
+  const choices = new Map([['KEEP', { keep: true }]]);
+  for (const [id, option] of candidates)
+    choices.set('C' + id, { replacement: id, component: option.id });
+  state.log({ refit: target, alternatives: candidates.size });
+  if (!candidates.size) return false;
+  const choice = await chooseOption(state, candidates, choices, { refitTarget: target });
+  if (choice.keep) return false;
+  state.fleet[target.shipIndex] = candidates.get(choice.replacement);
+  return true;
+}
+
+async function buildFleet(state, candidates, publish) {
   const { context, fleet, log } = state;
   const attempted = new Set();
   let refits = 0;
-  let rationale = '';
   for (;;) {
+    state.signal.throwIfAborted();
     const choices = fleetMenu(candidates, fleet, context.budget, refits, attempted);
     if (!choices.size) throw new Error('No affordable ship');
-    if (choices.size === 1 && choices.has('READY')) break;
-    let choice;
-    try {
-      choice = await chooseOption(state, candidates, choices);
-    } catch (error) {
-      if (!fleet.length || state.signal.aborted || error.code !== 'GROQ_MODEL_OUTPUT') throw error;
-      log({ error: 'Gültige Teilflotte bleibt erhalten: ' + error.message });
-      break;
+    const additions = new Map(
+      [...candidates].filter(([id]) => [...choices.values()].some((choice) => choice.add === id))
+    );
+    // When no additional ship fits, don't send a large candidate catalog again.
+    // Check refit feasibility locally before asking the model for another decision.
+    if (!additions.size) {
+      const seen = new Set();
+      for (const [id, target] of choices) {
+        if (target.shipIndex === undefined) continue;
+        const key = JSON.stringify([fleet[target.shipIndex].draft, target.type, target.slot]);
+        if (seen.has(key)) {
+          choices.delete(id);
+          continue;
+        }
+        seen.add(key);
+        const options = await refitCandidates(state, target);
+        if (!options.size) choices.delete(id);
+        else target.options = options;
+      }
     }
-    rationale = choice.rationale;
+    if (choices.size === 1 && choices.has('READY')) break;
+    const choice = await chooseOption(state, additions, choices);
     if (choice.ready) break;
     if (choice.add) {
       applyAddition(fleet, candidates.get(choice.add), choice.count);
       attempted.clear();
     } else {
       refits++;
-      attempted.add('R' + (choice.shipIndex + 1) + ':' + choice.type + ':' + choice.slot);
-      try {
-        await refitShip(state, choice);
-      } catch (error) {
-        if (state.signal.aborted || error.code !== 'GROQ_MODEL_OUTPUT') throw error;
-        log({ error: 'Gültige Flotte bleibt erhalten: ' + error.message });
-        break;
-      }
+      const id = 'R' + (choice.shipIndex + 1) + ':' + choice.type + ':' + choice.slot;
+      attempted.add(id);
+      const changed = await refitShip(state, choice, choices.get(id)?.options);
+      if (!changed) continue;
     }
+    await publish({
+      fleet: fleet.map((ship) => ship.draft),
+      cost: fleetCost(fleet),
+      rationale: choice.rationale,
+    });
     log({
       fleetProgress: true,
       ships: fleet.length,
@@ -426,7 +466,6 @@ async function buildFleet(state, candidates) {
       remaining: context.budget - fleetCost(fleet),
     });
   }
-  return { fleet: fleet.map((ship) => ship.draft), cost: fleetCost(fleet), rationale };
 }
 
 function createFleetPlanner(
@@ -487,18 +526,45 @@ function createFleetPlanner(
       fleet: [],
       step: 0,
     };
-    const selection = await buildFleet(state, candidates);
-    return submit(
-      transport,
-      memory,
-      config,
-      context,
-      key,
-      selection,
-      selection.rationale,
-      signal,
-      planId
-    );
+    let accepted;
+    const publish = async (selection) => {
+      state.signal.throwIfAborted();
+      accepted = await submit(
+        transport,
+        memory,
+        config,
+        context,
+        key,
+        selection,
+        selection.rationale,
+        signal,
+        planId
+      );
+      log({
+        checkpoint: accepted.id,
+        ready: true,
+        ships: accepted.fleet.length,
+        cost: accepted.cost,
+      });
+    };
+    // Only the read-only session probe is used to cancel an outstanding model request.
+    // The bridge never exposes the opponent to the planner during selection.
+    const controller = new AbortController();
+    state.signal = AbortSignal.any([signal, controller.signal]);
+    const monitor = transport.watchSession?.(planId, controller);
+    try {
+      await buildFleet(state, candidates, publish);
+    } catch (error) {
+      if (!accepted) throw error;
+      log({ error: 'Gültige Flotte bleibt erhalten: ' + error.message });
+    } finally {
+      controller.abort();
+      await monitor;
+    }
+    await transport
+      .post('command', { action: 'finish-ai-planning', planId }, signal)
+      .catch(() => {});
+    return accepted;
   }
   return { run, transport };
 }

@@ -110,7 +110,10 @@ function updateBridgeControls(
 function isPlannerCommand(job: BridgeRequest): boolean {
   const action = (job.payload as { action?: unknown } | null)?.action;
   return (
-    action === 'begin-ai-planning' || action === 'fail-ai-planning' || action === 'submit-ai-fleet'
+    action === 'begin-ai-planning' ||
+    action === 'fail-ai-planning' ||
+    action === 'finish-ai-planning' ||
+    action === 'submit-ai-fleet'
   );
 }
 

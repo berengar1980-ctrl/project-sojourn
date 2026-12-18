@@ -334,80 +334,123 @@ function validatePlanningContext(options: {
 
 export type FleetAiStatus = 'WAITING' | 'PLANNING' | 'VALIDATING' | 'READY' | 'ERROR';
 
-/** A transient planning session bound to the exact lobby configuration. */
-export function createFleetAiPlanning(options: {
+interface FleetPlanningOptions {
   context(): FleetPlanContext;
   active(): boolean;
   experimental(): boolean;
   drafts(): readonly DuelDraft[];
   configuration?(): unknown;
   replace(drafts: DuelDraft[]): void;
-}) {
-  let phase: FleetAiStatus = 'WAITING';
-  let planId: string | null = null;
-  let fingerprint: string | null = null;
-  let error: string | null = null;
+}
+
+function createPlanningSession(options: FleetPlanningOptions) {
+  const state = {
+    phase: 'WAITING' as FleetAiStatus,
+    planId: null as string | null,
+    sessionId: null as string | null,
+    fingerprint: null as string | null,
+    error: null as string | null,
+  };
   const currentFingerprint = () =>
     JSON.stringify([
       fleetPlanFingerprint(options.drafts(), options.context()),
       options.configuration?.(),
     ]);
   function clear() {
-    phase = 'WAITING';
-    planId = null;
-    fingerprint = null;
-    error = null;
+    state.phase = 'WAITING';
+    state.planId = null;
+    state.sessionId = null;
+    state.fingerprint = null;
+    state.error = null;
   }
   function status() {
     if (
-      phase !== 'VALIDATING' &&
-      fingerprint !== null &&
-      (options.experimental() || fingerprint !== currentFingerprint())
+      state.phase !== 'VALIDATING' &&
+      state.fingerprint !== null &&
+      (options.experimental() || state.fingerprint !== currentFingerprint())
     )
       clear();
-    return { status: phase, planId, error };
+    return {
+      status: state.phase,
+      planId: state.planId,
+      error: state.error,
+      optimizing: state.phase === 'READY' && state.sessionId !== null,
+    };
   }
   function fail(message: string) {
-    phase = 'ERROR';
-    error = message;
+    state.phase = state.phase === 'READY' ? 'READY' : 'ERROR';
+    state.sessionId = null;
+    state.error = message;
   }
+  return { state, currentFingerprint, clear, status, fail };
+}
+
+/** A transient planning session bound to the exact lobby configuration. */
+export function createFleetAiPlanning(options: FleetPlanningOptions) {
+  const { state, currentFingerprint, clear, status, fail } = createPlanningSession(options);
   return {
     status,
+    stop() {
+      if (status().status === 'READY') state.sessionId = null;
+      else clear();
+    },
     begin(payload: unknown) {
       const data = record(payload);
       validatePlanningContext(options);
       if (typeof data.planId !== 'string' || !/^[a-f0-9-]{36}$/i.test(data.planId))
         throw new Error('Invalid plan ID');
-      if (status().status === 'PLANNING') throw new Error('AI planning already in progress');
-      planId = data.planId;
-      fingerprint = currentFingerprint();
-      phase = 'PLANNING';
-      error = null;
+      status();
+      if (state.sessionId !== null) throw new Error('AI planning already in progress');
+      state.planId = data.planId;
+      state.sessionId = data.planId;
+      state.fingerprint = currentFingerprint();
+      state.phase = 'PLANNING';
+      state.error = null;
       return status();
     },
     fail(payload: unknown) {
       const data = record(payload);
-      const current = status();
-      if (current.planId === data.planId && current.planId !== null) {
+      status();
+      if (state.sessionId !== null && state.sessionId === data.planId) {
         fail(typeof data.error === 'string' ? data.error.slice(0, 250) : 'AI planning failed');
       }
       return status();
     },
     read(payload: unknown) {
+      const data = record(payload);
+      if (data.action === 'session-status') {
+        status();
+        return {
+          open: !options.active() && state.sessionId !== null && state.sessionId === data.planId,
+        };
+      }
       return readFleetPlanning(payload, validatePlanningContext(options));
+    },
+    finish(payload: unknown) {
+      const data = record(payload);
+      status();
+      if (state.sessionId !== null && state.sessionId === data.planId) state.sessionId = null;
+      return status();
     },
     submit(payload: unknown) {
       const data = record(payload);
       const current = status();
-      if (current.status !== 'PLANNING' || current.planId !== data.planId)
+      if (
+        state.sessionId === null ||
+        state.sessionId !== (data.sessionId ?? data.planId) ||
+        (current.status !== 'PLANNING' && current.status !== 'READY')
+      )
         throw new Error('No matching AI planning session; plan again');
-      phase = 'VALIDATING';
+      state.phase = 'VALIDATING';
       try {
         const context = validatePlanningContext(options);
         const staged = stageAiFleet(payload, context);
         options.replace(staged.drafts);
-        fingerprint = currentFingerprint();
-        phase = 'READY';
+        state.fingerprint = currentFingerprint();
+        state.phase = 'READY';
+        state.planId = staged.planId;
+        if (data.continuing !== true) state.sessionId = null;
+        state.error = null;
         return {
           status: 'READY',
           planId: staged.planId,
@@ -415,6 +458,7 @@ export function createFleetAiPlanning(options: {
           fleet: structuredClone(options.drafts()),
         };
       } catch (cause) {
+        state.phase = current.status;
         fail(cause instanceof Error ? cause.message : String(cause));
         throw cause;
       }

@@ -96,16 +96,16 @@ async function groqRequest(path, key, signal, fetchImpl, timeoutMs, body) {
       signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),
     });
   let response = await request();
-  if (response.status === 429 && body) {
+  for (let retry = 0; response.status === 429 && body && retry < 3; retry++) {
     const raw = response.headers.get('retry-after');
-    const seconds = raw === null ? NaN : Number(raw);
-    if (Number.isFinite(seconds) && seconds >= 0 && seconds <= 60) {
-      console.warn('Groq-Limit erreicht. Warte ' + Math.ceil(seconds + 1) + ' Sekunden.');
-      // Vite bundles this CommonJS module into its ESM config; a native dynamic import works in both.
-      const { setTimeout: delay } = await import('node:timers/promises');
-      await delay((seconds + 1) * 1000, undefined, { signal });
-      response = await request();
-    }
+    const seconds = raw === null ? 60 : Number(raw);
+    if (response.headers.get('x-ratelimit-remaining-requests') === '0') break;
+    if (!Number.isFinite(seconds) || seconds < 0 || seconds > 60) break;
+    console.warn('Groq-Limit erreicht. Warte ' + Math.ceil(seconds + 1) + ' Sekunden.');
+    // Vite bundles this CommonJS module into its ESM config; a native dynamic import works in both.
+    const { setTimeout: delay } = await import('node:timers/promises');
+    await delay((seconds + 1) * 1000, undefined, { signal });
+    response = await request();
   }
   if (response.status === 429)
     throw new Error(
@@ -163,6 +163,41 @@ async function askGroq({ key, model, messages, format, options, signal, fetchImp
   };
 }
 
+function createGroqAsk({ groqKey, model, fetchImpl, timeoutMs }) {
+  let lastGroq;
+  return async function askWithQuota(messages, format, options, signal) {
+    const chars = JSON.stringify([messages, format]).length;
+    const available = Number(lastGroq?.limits.tokensRemaining);
+    const limit = Number(lastGroq?.limits.tokensLimit);
+    const ratio = lastGroq?.usage?.prompt_tokens
+      ? lastGroq.usage.prompt_tokens / lastGroq.chars
+      : 0.3;
+    const estimated = Math.ceil(chars * ratio) + 2048;
+    if (lastGroq?.limits.requestsRemaining === '0')
+      throw new Error('Groq-Tageskontingent verbraucht.');
+    if (lastGroq?.limits.tokensRemaining != null && estimated > available && estimated <= limit) {
+      const seconds = Math.max(0, 60 - (Date.now() - lastGroq.at) / 1000);
+      if (seconds > 0) {
+        console.warn('Groq-Tokenkontingent: Warte ' + Math.ceil(seconds) + ' Sekunden.');
+        const { setTimeout: delay } = await import('node:timers/promises');
+        await delay(seconds * 1000, undefined, { signal });
+      }
+    }
+    const answer = await askGroq({
+      key: groqKey,
+      model,
+      messages,
+      format,
+      options,
+      signal,
+      fetchImpl,
+      timeoutMs,
+    });
+    lastGroq = { ...answer, chars, at: Date.now() };
+    return answer;
+  };
+}
+
 function createAgentTransport({
   ollama,
   provider = 'ollama',
@@ -209,18 +244,9 @@ function createAgentTransport({
     );
   }
 
+  const groqAsk = createGroqAsk({ groqKey, model, fetchImpl, timeoutMs });
   async function ask(messages, format, options, signal) {
-    if (provider === 'groq')
-      return askGroq({
-        key: groqKey,
-        model,
-        messages,
-        format,
-        options,
-        signal,
-        fetchImpl,
-        timeoutMs,
-      });
+    if (provider === 'groq') return groqAsk(messages, format, options, signal);
     const result = await requestJson(
       fetchImpl,
       ollama + '/api/chat',
@@ -235,7 +261,23 @@ function createAgentTransport({
     if (result.done_reason !== 'stop') throw new Error('Incomplete model response');
     return { content: result.message?.content, seconds: result.total_duration / 1e9 };
   }
-  return { connect, read, post, ask };
+  async function watchSession(planId, controller) {
+    const { setTimeout: delay } = await import('node:timers/promises');
+    while (!controller.signal.aborted) {
+      try {
+        await delay(2000, undefined, { signal: controller.signal });
+        const status = await post(
+          'planning',
+          { action: 'session-status', planId },
+          controller.signal
+        );
+        if (!status.open) controller.abort();
+      } catch {
+        controller.abort();
+      }
+    }
+  }
+  return { connect, read, post, ask, watchSession };
 }
 
 module.exports = {

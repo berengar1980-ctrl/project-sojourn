@@ -3579,3 +3579,7 @@ eine Heuristik, keine Gefechtssimulation; keine Änderung am Kampfsystem.
 Meldung angezeigt. JSON-Generierungsfehler erhalten einen begrenzten erneuten
 Versuch; bei wiederholtem Modellfehler bleibt eine bereits gültige Flotte
 zur normalen Budgetvalidierung erhalten. Keine Änderung der Kampfregeln.
+
+### 2026-12-18 – Fleet AI: immediate validated checkpoints
+
+Fleet lobby publishes each validated Team B revision as READY while planning continues. The session closes on cancellation or launch; the exact published plan ID remains the battle attribution. Groq quota waits and compact prompts affect only external fleet selection. Shared combat, campaign and parity status unchanged. Verification: focused planner test locally; integrated quality gate pending.

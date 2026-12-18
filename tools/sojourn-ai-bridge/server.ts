@@ -299,9 +299,12 @@ export function sojournAiBridgePlugin(): Plugin {
           current.planner.status().phase !== 'running' ||
           (path === '/command' &&
             (!object(payload) ||
-              !['begin-ai-planning', 'fail-ai-planning', 'submit-ai-fleet'].includes(
-                String(payload.action)
-              ))))
+              ![
+                'begin-ai-planning',
+                'fail-ai-planning',
+                'finish-ai-planning',
+                'submit-ai-fleet',
+              ].includes(String(payload.action)))))
       ) {
         respond(response, 403, {
           error: 'Integrated planner only permits fleet planning commands',
