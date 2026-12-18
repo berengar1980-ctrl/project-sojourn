@@ -3315,3 +3315,9 @@ wird ausschließlich für Groq-Anfragen bzw. als Prozessumgebungsvariable an
 den Planer übergeben. Er gehört weder zum Career Save noch zum SQLite-
 Erfahrungsspeicher. Flottenwahl, Validierung und Gefechtserfassung bleiben
 unverändert; keine Save-Migration.
+
+### Feinabstimmung der Schiffswappen
+
+Reine Darstellung: halbe Symbolgröße, entfernungsabhängige Deckkraft und
+normale Texturfilterung im gemeinsamen Renderer. Keine Änderung an
+Spielzustand, Speicherformat oder Feature-IDs.

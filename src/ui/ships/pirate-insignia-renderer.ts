@@ -44,13 +44,17 @@ export function drawShipInsignia(
   if (!insignia || geometry.width <= 0) return;
   const tile = tintedTile(insignia);
   if (!tile) return;
-  // Hull-relative decal: the visible motif occupies 20% of the rendered hull length.
+  // Hull-relative decal: the visible motif occupies 10% of the rendered hull length.
   // The actual atlas motif occupies 96px out of each 128px cell.
-  const cellWidth = geometry.width * 0.2 * (128 / 96);
+  const motifWidth = geometry.width * 0.1;
+  const cellWidth = motifWidth * (128 / 96);
+  const fade = Math.min(1, motifWidth / 8);
   context.save();
   context.translate(geometry.center.x, geometry.center.y);
   context.rotate(geometry.angle);
-  context.globalAlpha *= 0.92;
+  context.globalAlpha *= 0.78 * fade;
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = 'low';
   context.drawImage(tile, -cellWidth / 2, -cellWidth / 2, cellWidth, cellWidth);
   context.restore();
 }

@@ -3535,3 +3535,9 @@ bleiben flüchtig im lokalen Server; kein neuer Career-Save-Zustand.
 Die lokale Ollama-Planung wurde bereits im Spiel erprobt, die echte
 Groq-Modellantwort mit Benutzer-Key und der vollständige neue CI-Lauf
 stehen noch aus.
+
+### Feinabstimmung der Schiffswappen
+
+Reine Darstellung: halbe Symbolgröße, entfernungsabhängige Deckkraft und
+normale Texturfilterung im gemeinsamen Renderer. Keine Änderung an
+Spielzustand, Speicherformat oder Feature-IDs.
