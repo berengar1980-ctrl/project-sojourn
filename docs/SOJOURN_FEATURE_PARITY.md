@@ -3593,3 +3593,13 @@ werden nur bei erfolgreicher Sicherung gutgeschrieben. Die Rangfolge der
 Bergungsmissionen 3 und 6 wurde getauscht. Die ausgelagerten Feld-, Enter-KI-
 und Aktionshelfer ändern keine Spielregeln oder Save-Autoritäten. Kein neues
 Save-Schema; visuelle Spielabnahme steht noch aus.
+
+## Review-Log (2026-12-19): Groq-Kontingentplanung
+
+**keine Statusänderung** der Feature-IDs. Die externe Flottenplanung nutzt
+das vom Anbieter gemeldete Token-Reset-Intervall und begrenzte, abbrechbare
+Warte- und Wiederholungsversuche (höchstens drei Wiederholungen und eine
+Stunde pro Warteintervall). Bei erschöpftem Tageskontingent wird die Planung
+beendet. Der kompakte Erfahrungskontext reduziert die Promptgröße. Bereits
+validierte Flotten bleiben über den vorhandenen Checkpoint-Pfad erhalten;
+keine Änderung an Kampflogik, Spielstand oder Save-Schema.
