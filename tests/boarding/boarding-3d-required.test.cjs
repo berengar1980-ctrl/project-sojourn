@@ -28,39 +28,41 @@ assert.equal(pkg.dependencies.three, lock.packages['node_modules/three'].version
 assert(pkg.scripts.predev.includes('ensure-boarding-dependency.cjs'));
 assert(pkg.scripts.prestart.includes('ensure-boarding-dependency.cjs'));
 
-const modelPath = 'boarding/sojourn_boarding_infantry_v49_poses.glb';
-assert(scene.includes(`import.meta.env.BASE_URL + '${modelPath}'`));
+const assets = read('src/ui/boarding/boarding-assets.js');
+assert(scene.includes('loadBoardingAssets'));
 assert(!scene.includes('createObjectURL'), 'boarding must not require local file selection');
-const model = fs.readFileSync(path.join(root, 'public', modelPath));
-assert.equal(model.toString('ascii', 0, 4), 'glTF');
-assert.equal(model.readUInt32LE(4), 2);
-assert.equal(model.readUInt32LE(8), model.length);
-const manifest = JSON.parse(model.toString('utf8', 20, 20 + model.readUInt32LE(12)));
+function manifest(file) {
+  assert(assets.includes('boarding/' + file));
+  const model = fs.readFileSync(path.join(root, 'public/boarding', file));
+  assert.equal(model.toString('ascii', 0, 4), 'glTF');
+  assert.equal(model.readUInt32LE(4), 2);
+  assert.equal(model.readUInt32LE(8), model.length);
+  return JSON.parse(model.toString('utf8', 20, 20 + model.readUInt32LE(12)));
+}
+for (const file of ['boarding-trooper-01.glb', 'boarding-trooper-02.glb']) {
+  const model = manifest(file);
+  assert(model.skins.length > 0);
+  assert(model.nodes.some((node) => node.name === 'weapon_hand_r'));
+  assert(!model.animations?.length, 'character geometry must be separate from animation clips');
+}
+const animations = manifest('boarding-ual.glb');
 for (const name of [
-  'Idle_Breathing',
-  'Walk_Combat_InPlace',
-  'Idle_Aim_SingleShot_Idle',
-  'Hit_React_Rifle',
-  'Idle_Machete',
-  'Walk_Machete_InPlace',
-  'Slash_Machete',
-  'Hit_React_Machete',
-  'Death_Fall_Back',
-  'Idle_To_Walk',
-  'Walk_To_Idle',
-  'Idle_Walk_Idle_Machete',
+  'UAL1_Pistol_Idle_Loop',
+  'UAL1_Pistol_Aim_Neutral',
+  'UAL1_Pistol_Shoot',
+  'UAL1_Hit_Chest',
+  'UAL1_Sword_Idle',
+  'UAL1_Sword_Attack',
+  'UAL1_Jog_Fwd_Loop',
+  'UAL1_Death01',
 ]) {
   assert(
-    manifest.animations.some((clip) => clip.name === name),
-    'missing clip ' + name
+    animations.animations.some((clip) => clip.name === name),
+    'missing UAL clip ' + name
   );
 }
-for (const name of ['Weapon_Rifle', 'Weapon_Machete']) {
-  assert(
-    manifest.nodes.some((node) => node.name === name),
-    'missing weapon ' + name
-  );
-}
+assert(manifest('gun-revolver.glb').nodes.some((node) => node.name === 'Gun_Revolver'));
+assert(manifest('boarding-machete.glb').nodes.some((node) => node.name === 'Weapon_Machete'));
 
 // Every cap texture is shipped locally; WebP container length must be intact.
 for (const variant of ['steel', 'grate', 'maintenance', 'hazard']) {

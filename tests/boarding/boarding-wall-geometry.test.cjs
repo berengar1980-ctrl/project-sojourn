@@ -93,15 +93,15 @@ async function run() {
   assert(pillarBounds.max.x <= 0.721 && pillarBounds.min.x >= -0.721);
   assert(Math.abs(pillarBounds.max.y - WALL_HEIGHT) < 0.001);
 
-  const modelPath = '../../public/boarding/sojourn_boarding_infantry_v49_poses.glb';
-  const model = fs.readFileSync(path.resolve(__dirname, modelPath));
-  const manifest = JSON.parse(model.toString('utf8', 20, 20 + model.readUInt32LE(12)));
-  const body = manifest.meshes.find((mesh) => mesh.name === 'Infantry_Body');
-  const heights = body.primitives.map((primitive) => {
-    return manifest.accessors[primitive.attributes.POSITION].max[1];
-  });
-  const maxY = Math.max(...heights);
-  assert(maxY + 0.15 < 2.17, 'infantry must fit below the bulkhead header');
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const loader = new GLTFLoader();
+  for (const file of ['boarding-trooper-01.glb', 'boarding-trooper-02.glb']) {
+    const bytes = fs.readFileSync(path.resolve(__dirname, '../../public/boarding', file));
+    const data = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    const model = await loader.parseAsync(data, '');
+    const maxY = new THREE.Box3().setFromObject(model.scene, true).max.y;
+    assert(maxY + 0.15 < 2.17, 'infantry must fit below the bulkhead header');
+  }
   kit.destroy();
   for (const resource of resources) resource.dispose();
   delete globalThis.document;

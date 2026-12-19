@@ -1,0 +1,6 @@
+Boarding troopers: supplied Sojourn Character Workshop exports.
+Character kit, Universal Animation Library and Gun Revolver: Quaternius (CC0 1.0).
+https://creativecommons.org/publicdomain/zero/1.0/
+https://quaternius.com/
+UAL clips: selected from the workshop's male_UAL_retargeted.glb.
+Machete: original Sojourn V49 boarding asset, extracted unchanged.

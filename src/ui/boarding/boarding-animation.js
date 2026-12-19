@@ -1,17 +1,18 @@
 import { LoopOnce, LoopRepeat } from 'three';
 
+export const boardingDeathClip = 'UAL1_Death01';
 export const boardingClips = {
   rifle: {
-    idle: 'Idle_Breathing',
-    walk: 'Walk_Combat_InPlace',
-    attack: 'Idle_Aim_SingleShot_Idle',
-    hit: 'Hit_React_Rifle',
+    idle: 'UAL1_Pistol_Idle_Loop',
+    walk: 'Boarding_Pistol_Jog',
+    attack: 'UAL1_Pistol_Shoot',
+    hit: 'UAL1_Hit_Chest',
   },
   melee: {
-    idle: 'Idle_Machete',
-    walk: 'Walk_Machete_InPlace',
-    attack: 'Slash_Machete',
-    hit: 'Hit_React_Machete',
+    idle: 'UAL1_Sword_Idle',
+    walk: 'Boarding_Sword_Jog',
+    attack: 'UAL1_Sword_Attack',
+    hit: 'UAL1_Hit_Chest',
   },
 };
 
@@ -19,13 +20,12 @@ export function setBoardingWeapon(actor, mode) {
   actor.mode = mode;
   if (!actor.model) return;
   for (const [name, visible] of [
-    ['Weapon_Rifle', mode === 'rifle'],
+    ['Weapon_Revolver', mode === 'rifle'],
     ['Weapon_Machete', mode === 'melee'],
   ]) {
     const object = actor.model.getObjectByName(name);
     if (object) {
       object.visible = visible;
-      object.scale.setScalar(1);
     }
   }
 }

@@ -5,9 +5,9 @@
 **Keine Statusänderung** der bestehenden Feature-IDs. Die gemeinsame
 Enterkampf-Ansicht erhält einen orthografischen WebGL-Renderer und
 flüchtige Präsentationsereignisse. Bestehende Karten, KI, Sichtlinien,
-Reaktionsfeuer und Kampfregeln bleiben autoritativ. Die V49-GLB liegt fest unter
-`public/boarding/sojourn_boarding_infantry_v49_poses.glb` und wird beim
-Start des Enterkampfes automatisch geladen. Browser-Abnahme steht aus.
+Reaktionsfeuer und Kampfregeln bleiben autoritativ. Die beiden Workshop-Trooper werden pro Team aus `public/boarding/` geladen;
+UAL-Clips, Revolver und bisherige Machete bleiben separate Assets.
+Kampfwerte und Spielregeln bleiben unverändert. Browser-Abnahme steht aus.
 Der vorhandene Menü-Soundtrack wird auch während des Enterkampfes abgespielt;
 beim Verlassen wird die Boarding-Nutzung freigegeben. Menü und Enterkampf
 teilen sich eine Audioinstanz, keine Änderung an Career-Saves.
