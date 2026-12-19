@@ -188,7 +188,7 @@ function compactCandidates(candidates, budget) {
 
 function compactExperience(memories) {
   const result = [];
-  let remaining = 3000;
+  let remaining = 1200;
   for (const {
     outcome,
     fleet,

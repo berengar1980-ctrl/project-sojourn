@@ -75,6 +75,8 @@ async function checkGroq() {
   const headers = new Headers({
     'x-ratelimit-remaining-requests': '99',
     'x-ratelimit-remaining-tokens': '7000',
+    'x-ratelimit-limit-tokens': '10000',
+    'x-ratelimit-reset-tokens': '0s',
   });
   assert.throws(() => parsePlannerConfig({ provider: 'groq', model }, 'invalid'));
   assert.equal(parsePlannerConfig({ provider: 'groq', model }, key).model, model);
@@ -123,28 +125,30 @@ async function checkGroq() {
   });
   const signal = AbortSignal.timeout(5000);
   await transport.connect(signal);
-  const answer = await transport.ask(
-    [],
-    { type: 'object', properties: { choice: { type: 'string', enum: ['READY'] } } },
-    { temperature: 0.1 },
-    signal
-  );
+  const askReady = () =>
+    transport.ask(
+      [],
+      { type: 'object', properties: { choice: { type: 'string', enum: ['READY'] } } },
+      { temperature: 0.1 },
+      signal
+    );
+  const answer = await askReady();
   assert.equal(answer.usage.total_tokens, 123);
   assert.equal(answer.limits.requestsRemaining, '99');
+  assert.equal(answer.limits.tokensReset, '0s');
   assert(!JSON.stringify(answer).includes(key));
   retryAfter = '0';
-  const retried = await transport.ask(
-    [],
-    { type: 'object', properties: { choice: { type: 'string', enum: ['READY'] } } },
-    { temperature: 0.1 },
-    signal
-  );
+  const retried = await askReady();
   assert.equal(retried.content, '{"choice":"READY"}');
-  retryAfter = '90';
+  retryAfter = '7200';
   await assert.rejects(
     transport.ask([], { type: 'object' }, { temperature: 0.1 }, signal),
-    /Kontingent erreicht.*90/
+    (error) => error.code === 'GROQ_QUOTA' && /Kontingent erreicht.*7200/.test(error.message)
   );
+  headers.set('x-ratelimit-remaining-tokens', '1');
+  await askReady();
+  headers.set('x-ratelimit-remaining-tokens', '7000');
+  await askReady();
   badRequest = true;
   await assert.rejects(
     transport.ask([], { type: 'object' }, { temperature: 0.1 }, signal),
@@ -155,9 +159,62 @@ async function checkGroq() {
   );
 }
 
+async function checkGroqQuota() {
+  const headers = new Headers({
+    'x-ratelimit-remaining-requests': '99',
+    'x-ratelimit-remaining-tokens': '1',
+    'x-ratelimit-limit-tokens': '10000',
+    'x-ratelimit-reset-tokens': '1m2.5s',
+  });
+  let calls = 0;
+  const transport = createAgentTransport({
+    provider: 'groq',
+    groqKey: 'gsk_fake_test_key_123456',
+    model: 'openai/gpt-oss-120b',
+    bridge: 'http://localhost:5173/__sojourn/ai',
+    token: 'bridge-token',
+    fetchImpl: async () => {
+      calls++;
+      return {
+        ok: true,
+        headers,
+        json: async () => ({
+          choices: [{ finish_reason: 'stop', message: { content: '{}' } }],
+        }),
+      };
+    },
+  });
+  const ask = (signal) => transport.ask([], { type: 'object' }, { temperature: 0.1 }, signal);
+  await ask(AbortSignal.timeout(1000));
+  await assert.rejects(ask(AbortSignal.timeout(20)), { name: 'AbortError' });
+  assert.equal(calls, 1, 'No provider request while token quota is resetting');
+}
+
+async function checkGroqRetryBudget() {
+  let calls = 0;
+  const transport = createAgentTransport({
+    provider: 'groq',
+    groqKey: 'gsk_fake_test_key_123456',
+    model: 'openai/gpt-oss-120b',
+    bridge: 'http://localhost:5173/__sojourn/ai',
+    token: 'bridge-token',
+    fetchImpl: async () => {
+      calls++;
+      return { ok: false, status: 429, headers: new Headers({ 'retry-after': '0' }) };
+    },
+  });
+  await assert.rejects(
+    transport.ask([], { type: 'object' }, { temperature: 0.1 }, AbortSignal.timeout(5000)),
+    { code: 'GROQ_QUOTA' }
+  );
+  assert.equal(calls, 4, 'Initial request plus three retries');
+}
+
 checkProcess();
 checkModels()
   .then(checkGroq)
+  .then(checkGroqQuota)
+  .then(checkGroqRetryBudget)
   .then(() => console.log('PASS integrated planner process, cancellation and local models'))
   .catch((error) => {
     console.error(error);
