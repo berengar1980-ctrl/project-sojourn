@@ -3370,3 +3370,12 @@ only secured or evacuated components are stored through the existing component
 inventory owner, defeated pirate equipment uses the existing crew equipment
 inventory, and actual participating crew injuries/losses are settled through
 the crew roster. The signal is resolved once before loot is granted.
+
+## Boarding-Trooper und UAL-Animationen (PR #516)
+
+Die beiden Trooper-Modelle, die separat geladenen UAL-Animationsclips und
+Waffenmodelle sind statische Assets beziehungsweise flüchtige Darstellung.
+Die Revolverdarstellung ändert keine gespeicherten Waffen-IDs oder Kampfwerte.
+Animationszustand, Waffenhand und Mündungsposition werden aus der laufenden
+Szene abgeleitet. Bestehende taktische Snapshots und Career-Checkpoints bleiben
+maßgeblich; keine neue Speicherautorität, Save-Version oder Migration.
