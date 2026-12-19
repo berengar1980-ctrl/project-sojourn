@@ -35,6 +35,30 @@ async function requestToken() {
   }
 }
 
+function logQuota(event) {
+  if (event.usage)
+    console.log(
+      'Tokenverbrauch (Schritt):',
+      event.usage.total_tokens ?? '–',
+      '· Input:',
+      event.usage.prompt_tokens ?? '–',
+      '· Output:',
+      event.usage.completion_tokens ?? '–'
+    );
+  if (event.limits)
+    console.log(
+      'Groq-Kontingent:',
+      event.limits.requestsRemaining ?? '–',
+      '/',
+      event.limits.requestsLimit ?? '–',
+      'Anfragen/Tag ·',
+      event.limits.tokensRemaining ?? '–',
+      '/',
+      event.limits.tokensLimit ?? '–',
+      'Token/Minute'
+    );
+}
+
 function logPlanning(event) {
   if (event.decision) {
     console.log(
@@ -43,27 +67,7 @@ function logPlanning(event) {
       (event.seconds || 0).toFixed(1) + 's',
       JSON.stringify(event.decision)
     );
-    if (event.usage)
-      console.log(
-        'Tokenverbrauch (Schritt):',
-        event.usage.total_tokens ?? '–',
-        '· Input:',
-        event.usage.prompt_tokens ?? '–',
-        '· Output:',
-        event.usage.completion_tokens ?? '–'
-      );
-    if (event.limits)
-      console.log(
-        'Groq-Kontingent:',
-        event.limits.requestsRemaining ?? '–',
-        '/',
-        event.limits.requestsLimit ?? '–',
-        'Anfragen/Tag ·',
-        event.limits.tokensRemaining ?? '–',
-        '/',
-        event.limits.tokensLimit ?? '–',
-        'Token/Minute'
-      );
+    logQuota(event);
   } else if (event.waitingForModel)
     console.log(
       'Warte auf KI · Schritt ' +
@@ -73,6 +77,14 @@ function logPlanning(event) {
         's · ' +
         event.promptCharacters +
         ' Zeichen Flottendaten'
+    );
+  else if (event.checkpoint)
+    console.log(
+      'READY: ' +
+        event.ships +
+        ' Schiffe, ' +
+        event.cost +
+        ' CR. Kampf kann jetzt gestartet werden.'
     );
   else if (event.fleetProgress)
     console.log(

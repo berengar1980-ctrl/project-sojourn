@@ -28,6 +28,11 @@ const preview = {
 };
 const signal = new AbortController().signal;
 
+function assertCompactWeapons(data) {
+  assert.deepEqual(data.weaponRows, [[1, 'rail', 10, 25, 3, 900, 120]]);
+  assert.deepEqual(data.candidateRows[0][data.candidateColumns.indexOf('weaponCounts')], [[1, 2]]);
+}
+
 async function planningLoop() {
   const actions = [
     { choice: 'INVALID' },
@@ -54,17 +59,30 @@ async function planningLoop() {
           planningId = payload.planId;
           return { status: 'PLANNING', planId: planningId };
         }
+        if (payload.action === 'finish-ai-planning') {
+          assert.equal(payload.planId, planningId);
+          return { status: 'READY' };
+        }
         assert.equal(payload.action, 'submit-ai-fleet');
-        assert.equal(payload.planId, planningId);
+        assert.equal(payload.sessionId, planningId);
+        assert.equal(payload.continuing, true);
         assert.equal(payload.budget, 100);
-        assert.deepEqual(payload.fleet, [improvedDraft, draft]);
-        return { status: 'READY', planId: payload.planId, cost: 95, fleet: payload.fleet };
+        const initial = accepted.length === 0;
+        assert.deepEqual(payload.fleet, initial ? [draft, draft] : [improvedDraft, draft]);
+        return {
+          status: 'READY',
+          planId: payload.planId,
+          cost: initial ? 90 : 95,
+          fleet: payload.fleet,
+        };
       }
       assert.equal(route, 'planning');
       if (payload.action === 'context') return context;
       if (payload.action === 'refit-options') {
-        assert.deepEqual(payload.fleet, [draft, draft]);
-        assert.equal(payload.shipIndex, 0);
+        if (accepted.length === 1) {
+          assert.deepEqual(payload.fleet, [draft, draft]);
+          assert.equal(payload.shipIndex, 0);
+        }
         return [improved, { ...improved, cost: 60 }];
       }
       assert.equal(payload.action, 'candidates');
@@ -77,16 +95,16 @@ async function planningLoop() {
       assert(!choices.includes('A1x3'));
       assert(JSON.stringify(messages).includes('old observation'));
       if (actions.length === 4) assert(JSON.stringify(messages).includes('listed option'));
+      if (actions.length === 3) {
+        assert.equal(accepted.length, 1, 'first fleet already available');
+        assert.deepEqual(data.currentFleet.groups, [[1, [1, 2]]]);
+        assert.equal(data.candidateRows.length, 0);
+      }
       if (actions.length === 2) {
         assert.deepEqual(choices, ['KEEP', 'C1']);
         assert.equal(data.refitTarget.slot, 0);
       }
-      if (actions.length === 5) {
-        assert.deepEqual(data.weaponRows, [[1, 'rail', 10, 25, 3, 900, 120]]);
-        assert.deepEqual(data.candidateRows[0][data.candidateColumns.indexOf('weaponCounts')], [
-          [1, 2],
-        ]);
-      }
+      if (actions.length === 5) assertCompactWeapons(data);
       return { content: JSON.stringify(actions.shift()), seconds: 1 };
     },
   };
@@ -101,8 +119,13 @@ async function planningLoop() {
   const plan = await planner.run(signal, (event) => logs.push(event));
   assert.equal(plan.cost, 95);
   assert.deepEqual(plan.fleet, [improvedDraft, draft]);
-  assert.deepEqual(staged, [plan]);
-  assert.deepEqual(accepted, [plan.id]);
+  assert.equal(staged.length, 2);
+  assert.deepEqual(staged[1], plan);
+  assert.deepEqual(
+    accepted,
+    staged.map((p) => p.id)
+  );
+  assert.notEqual(accepted[0], accepted[1]);
   assert.equal(errors.length, 1);
   assert.equal(actions.length, 0);
   assert.equal(logs.filter((event) => event.waitingForModel).length, 5);
@@ -133,6 +156,34 @@ async function repeatStops() {
   await assert.rejects(planner.run(signal), /listed option/);
   assert.equal(calls, 2);
   assert.equal(failed, true);
+}
+
+async function quotaKeepsCheckpoint() {
+  let calls = 0;
+  const stages = [];
+  const transport = {
+    connect: async () => {},
+    read: async () => ({}),
+    post: async (_route, payload) => {
+      if (payload.action === 'begin-ai-planning')
+        return { status: 'PLANNING', planId: payload.planId };
+      if (payload.action === 'context') return context;
+      if (payload.action === 'candidates') return [preview];
+      if (payload.action === 'finish-ai-planning') return { status: 'READY' };
+      assert.equal(payload.action, 'submit-ai-fleet');
+      return { status: 'READY', planId: payload.planId, cost: 45, fleet: payload.fleet };
+    },
+    ask: async () => {
+      if (calls++ === 0) return { content: '{"choice":"A1x1"}', seconds: 1 };
+      throw new Error('Groq quota exhausted');
+    },
+  };
+  const memory = { recall: () => [], stage: (plan) => stages.push(plan), accept: () => {} };
+  const planner = createFleetPlanner({ model: 'openai/gpt-oss-20b' }, memory, transport);
+  const result = await planner.run(signal);
+  assert.equal(result.cost, 45);
+  assert.deepEqual(stages, [result]);
+  assert.equal(calls, 2);
 }
 
 async function timeoutStops() {
@@ -211,6 +262,7 @@ async function run() {
   resultEvidence();
   await planningLoop();
   await repeatStops();
+  await quotaKeepsCheckpoint();
   await timeoutStops();
   console.log(
     'PASS Ollama autonomous preview selection, over-budget correction, blind opponent and completed result evidence'

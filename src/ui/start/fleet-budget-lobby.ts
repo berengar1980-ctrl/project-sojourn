@@ -14,6 +14,7 @@ import { createAiBridgeClient, type BridgeRequest } from '../ai-bridge/bridge-cl
 import { aiBridgeCatalog } from '../ai-bridge/catalog';
 import { createFleetAiPlanning, isAiFleetSubmission } from './fleet-ai-planning';
 import { createFleetPlannerPanel } from './fleet-planner-panel';
+import { recommendPlayerFleet } from './fleet-ai-candidates';
 import {
   applyFleetWeaponTuning,
   dispatchFleetBridgeCommand,
@@ -49,7 +50,10 @@ function createFleetLobbyShell(onBack: () => void, initialBudget: number) {
   back.addEventListener('click', onBack);
   const start = document.createElement('button');
   start.textContent = 'Flottenkampf starten';
-  actions.append(back, start);
+  const recommend = document.createElement('button');
+  recommend.type = 'button';
+  recommend.textContent = 'Team A vorschlagen';
+  actions.append(back, recommend, start);
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
   const experiment = document.createElement('button');
@@ -69,6 +73,7 @@ function createFleetLobbyShell(onBack: () => void, initialBudget: number) {
     mapSelect,
     budget,
     start,
+    recommend,
     status,
     cards,
     experiment,
@@ -141,6 +146,7 @@ function createFleetLobbyHandler(options: {
       if (
         action === 'begin-ai-planning' ||
         action === 'fail-ai-planning' ||
+        action === 'finish-ai-planning' ||
         isAiFleetSubmission(job.payload)
       ) {
         try {
@@ -150,6 +156,7 @@ function createFleetLobbyHandler(options: {
             return state;
           }
           if (action === 'fail-ai-planning') return planning.fail(job.payload);
+          if (action === 'finish-ai-planning') return planning.finish(job.payload);
           return planning.submit(job.payload);
         } finally {
           validate();
@@ -196,10 +203,14 @@ function updateAiLobby(
   active: boolean
 ) {
   const state = planning.status();
-  panel?.sync(ui.aiOpponent.checked, active, state.status);
+  panel?.sync(ui.aiOpponent.checked, active, state.status, state.optimizing);
   if (!ui.aiOpponent.checked) return;
   ui.start.disabled ||= state.status !== 'READY';
-  ui.status.textContent += ' · KI: ' + state.status + (state.error ? ' – ' + state.error : '');
+  ui.status.textContent +=
+    ' · KI: ' +
+    state.status +
+    (state.optimizing ? ' (optimiert weiter)' : '') +
+    (state.error ? ' – ' + state.error : '');
 }
 
 function applyFleetLobbySetup(
@@ -222,6 +233,35 @@ function applyFleetLobbySetup(
   config.tuning = staged.weaponTuning;
   editors.forEach((editor) => editor.render());
   validate();
+}
+
+function bindPlayerRecommendation(
+  ui: ReturnType<typeof createFleetLobbyShell>,
+  team: DuelDraft[],
+  editor: ReturnType<typeof createFleetTeamEditor>,
+  experimental: () => boolean
+): void {
+  ui.recommend.addEventListener('click', () => {
+    if (experimental()) {
+      ui.status.textContent = 'Bitte zuerst das Test-Balancing zurücksetzen.';
+      return;
+    }
+    try {
+      const drafts = recommendPlayerFleet(
+        ui.budget.valueAsNumber,
+        ui.mapSelect.value as DuelMapKind
+      );
+      if (!drafts.length) {
+        ui.status.textContent = 'Keine kampffähige Vorauswahl für dieses Budget gefunden.';
+        return;
+      }
+      team.splice(0, team.length, ...drafts);
+      editor.render();
+      ui.status.textContent += ' · Team A: Empfehlung übernommen (editierbar).';
+    } catch (error) {
+      ui.status.textContent = error instanceof Error ? error.message : 'Vorauswahl fehlgeschlagen.';
+    }
+  });
 }
 
 export function createBudgetFleetLobby(
@@ -307,12 +347,13 @@ export function createBudgetFleetLobby(
     })
   );
   const plannerPanel = createFleetPlannerPanel(bridge, () => {
-    planning.clear();
+    planning.stop();
     validate();
   });
   restoreLobby();
   editors.forEach((editor) => editor.render());
   bindFleetLaunch(ui, launch, restoreLobby);
+  bindPlayerRecommendation(ui, teams[0], editors[0]!, () => config.tuning.length > 0);
   return {
     destroy() {
       plannerPanel.destroy();

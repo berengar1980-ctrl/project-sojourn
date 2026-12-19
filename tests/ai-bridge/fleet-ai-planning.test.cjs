@@ -6,8 +6,11 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { createFleetAiPlanning, readFleetPlanning } = load('src/ui/start/fleet-ai-planning.ts');
+const { recommendPlayerFleet } = load('src/ui/start/fleet-ai-candidates.ts');
 const { previewFleetFlight } = load('src/ui/start/fleet-ai-flight-preview.ts');
-const { newFleetBudgetDraft, fleetTeamCost } = load('src/ui/start/fleet-budget-roster.ts');
+const { newFleetBudgetDraft, fleetTeamCost, fleetTeamError } = load(
+  'src/ui/start/fleet-budget-roster.ts'
+);
 const { parseFleetBridgeTeam } = load('src/ui/start/fleet-bridge-config.ts');
 const { duelCombatant } = load('src/ui/start/duel-combatant-setup.ts');
 const { getPlayerShipDefinition } = load('src/systems/ships/index.ts');
@@ -67,6 +70,25 @@ function candidateShortlist() {
     assert.equal(fleetTeamCost([candidate.draft]), candidate.cost);
   }
   assert.equal(readFleetPlanning({ action: 'candidates' }, { ...context, budget: 1 }).length, 0);
+}
+
+function playerRecommendation() {
+  const fleet = recommendPlayerFleet(context.budget, context.map);
+  assert(fleet.length >= 1 && fleet.length <= 6);
+  assert.equal(fleetTeamError(fleet, context.budget), null);
+  for (const ship of fleet) {
+    if (ship.shipId.startsWith('patrol-')) assert.equal(ship.shipId, 'patrol-60m-player-03');
+    if (ship.shipId.startsWith('salvage-')) assert.equal(ship.shipId, 'salvage-100m-player-03');
+    const setup = duelCombatant(0, ship, getPlayerShipDefinition(ship.shipId));
+    assert(setup.weapons.length > 0);
+    assert(setup.power.combat <= setup.power.output);
+  }
+  const repeated = recommendPlayerFleet(context.budget, context.map);
+  assert.deepEqual(repeated, fleet);
+  assert.notEqual(repeated[0].weapons, fleet[0].weapons);
+  if (fleet.length > 1) assert.notEqual(fleet[0].weapons, fleet[1].weapons);
+  assert.deepEqual(recommendPlayerFleet(1, 'empty'), []);
+  assert.deepEqual(recommendPlayerFleet(NaN, 'empty'), []);
 }
 
 function refitOptions() {
@@ -165,6 +187,27 @@ function stagedSubmission() {
   assert.equal(planning.fail({ ...request, error: 'Offline' }).status, 'ERROR');
   assert.equal(planning.tagForLaunch(), undefined);
   assert.deepEqual(teamA, originalA, 'Team A remains independently editable');
+  planning.begin(request);
+  const secondId = '12345678-1234-1234-1234-123456789abc';
+  planning.submit({ ...request, continuing: true });
+  assert.equal(planning.status().optimizing, true);
+  assert.equal(planning.read({ action: 'session-status', planId: request.planId }).open, true);
+  assert.equal(planning.tagForLaunch().planId, request.planId);
+  planning.submit({ ...request, planId: secondId, sessionId: request.planId, continuing: true });
+  assert.equal(planning.tagForLaunch().planId, secondId);
+  planning.stop();
+  assert.equal(planning.status().status, 'READY');
+  assert.equal(planning.status().optimizing, false);
+  assert.throws(() => planning.submit({ ...request, sessionId: request.planId }), /session/);
+  planning.begin(request);
+  planning.submit({ ...request, continuing: true });
+  active = true;
+  assert.equal(planning.read({ action: 'session-status', planId: request.planId }).open, false);
+  assert.throws(
+    () => planning.submit({ ...request, planId: secondId, sessionId: request.planId }),
+    /lobby/
+  );
+  assert.equal(planning.status().status, 'READY');
 }
 
 function flightPreview() {
@@ -186,6 +229,7 @@ function flightPreview() {
 
 catalogAndPreview();
 candidateShortlist();
+playerRecommendation();
 refitOptions();
 stagedSubmission();
 flightPreview();

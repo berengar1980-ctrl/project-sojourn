@@ -160,7 +160,7 @@ export function offerSalvageMissions(context: ControllerRuntimeContext): void {
   const { state, economy, navigation } = context;
   if (state.mode === 'salvage-space') return;
   const access = { shipRole: state.activeShip.role, careerLevel: state.missionTestLevel ?? 1 };
-  for (const type of ['pod-recovery', 'relics'] as const) {
+  for (const type of ['pod-recovery', 'relics', 'emergency-salvage'] as const) {
     if (careerTabUnlocked(access, type))
       economy.salvageEvents.offerCareerSignal(navigation.getSnapshot().currentPosition, type);
   }

@@ -34,7 +34,8 @@ const requiredRanks: Readonly<Record<ShipRole, Readonly<Record<string, number>>>
     'salvage-orders': 2,
     'salvage-distress': 4,
     'pod-recovery': 5,
-    relics: 6,
+    relics: 3,
+    'emergency-salvage': 6,
   },
   patrol: {
     military: 7,
@@ -70,7 +71,8 @@ export function freightOfferVisible(m: CareerAccessModel, signal: boolean): bool
 export function salvageOfferVisible(
   m: CareerAccessModel,
   event: {
-    readonly type: 'special-wreck' | 'distress-rescue' | 'pod-recovery' | 'relics';
+    readonly type:
+      'special-wreck' | 'distress-rescue' | 'pod-recovery' | 'relics' | 'emergency-salvage';
     readonly playerAccepted: boolean;
   }
 ): boolean {
@@ -78,7 +80,7 @@ export function salvageOfferVisible(
     event.playerAccepted ||
     careerTabUnlocked(
       m,
-      event.type === 'pod-recovery' || event.type === 'relics'
+      event.type === 'pod-recovery' || event.type === 'relics' || event.type === 'emergency-salvage'
         ? event.type
         : event.type === 'distress-rescue'
           ? 'salvage-distress'

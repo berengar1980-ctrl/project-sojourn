@@ -53,6 +53,26 @@ function updatePlannerButtons(
   ui.cancel.disabled = !busy || pending;
 }
 
+function disposePlanner(element: HTMLElement, timer: ReturnType<typeof setTimeout> | undefined) {
+  clearTimeout(timer);
+  element.remove();
+}
+
+function updateCancelLabel(button: HTMLButtonElement, optimizing: boolean) {
+  button.textContent = optimizing ? 'Optimierung beenden' : 'Abbrechen';
+}
+
+function showStarting(ui: ReturnType<typeof createControls>) {
+  ui.details.open = true;
+  ui.log.textContent = '';
+  ui.status.textContent = 'Starte KI-Planer …';
+}
+
+function mountPlanner(element: HTMLElement, parent: HTMLElement, combat: boolean) {
+  element.classList.toggle('sojourn-planner--combat', combat);
+  parent.append(element);
+}
+
 export function createFleetPlannerPanel(
   bridge: ReturnType<typeof createAiBridgeClient>,
   clearPlanning: () => void
@@ -64,6 +84,7 @@ export function createFleetPlannerPanel(
   let pending = false;
   let epoch = 0;
   let state: FleetAiStatus = 'WAITING';
+  let optimizing = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const buttons = () => updatePlannerButtons(ui, enabled, active, busy, pending, state);
   function show(result: PlannerStatus) {
@@ -84,14 +105,18 @@ export function createFleetPlannerPanel(
       if (current !== epoch) return;
       show(result);
       if (result.busy) timer = setTimeout(() => void poll(current), 1000);
-      else if (!active && (state === 'PLANNING' || (state === 'READY' && result.phase === 'error')))
-        clearPlanning();
+      else if (!active && (state === 'PLANNING' || state === 'READY')) clearPlanning();
     } catch (error) {
       if (current === epoch) failed(error);
     }
   }
   async function cancel() {
     if (!busy || pending) return;
+    if (!active && state === 'READY' && optimizing) {
+      clearPlanning();
+      ui.status.textContent = 'Optimierung beendet – Flotte bereit';
+      return;
+    }
     const current = ++epoch;
     clearTimeout(timer);
     pending = true;
@@ -113,9 +138,7 @@ export function createFleetPlannerPanel(
     busy = true;
     clearPlanning();
     buttons();
-    ui.details.open = true;
-    ui.log.textContent = '';
-    ui.status.textContent = 'Starte KI-Planer …';
+    showStarting(ui);
     try {
       const result = (await bridge.plannerRequest('start', aiRequestConfig())) as PlannerStatus;
       if (current !== epoch) return;
@@ -133,22 +156,20 @@ export function createFleetPlannerPanel(
   buttons();
   return {
     element: ui.element,
-    mount(parent: HTMLElement, combat = false) {
-      ui.element.classList.toggle('sojourn-planner--combat', combat);
-      parent.append(ui.element);
-    },
-    sync(nextEnabled: boolean, nextActive: boolean, nextState: FleetAiStatus) {
-      const invalid = state !== 'WAITING' && nextState === 'WAITING' && !nextActive;
-      enabled = nextEnabled;
-      active = nextActive;
-      state = nextState;
+    mount: (parent: HTMLElement, combat = false) => mountPlanner(ui.element, parent, combat),
+    sync(on: boolean, combat: boolean, phase: FleetAiStatus, refining = false) {
+      const invalid = state !== 'WAITING' && phase === 'WAITING' && !combat;
+      enabled = on;
+      active = combat;
+      state = phase;
+      optimizing = refining;
+      updateCancelLabel(ui.cancel, optimizing);
       if (!enabled || invalid) void cancel();
       buttons();
     },
     destroy() {
       epoch++;
-      clearTimeout(timer);
-      ui.element.remove();
+      disposePlanner(ui.element, timer);
     },
   };
 }

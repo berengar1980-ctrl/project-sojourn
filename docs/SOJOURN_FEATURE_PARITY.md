@@ -3542,10 +3542,64 @@ Reine Darstellung: halbe Symbolgröße, entfernungsabhängige Deckkraft und
 normale Texturfilterung im gemeinsamen Renderer. Keine Änderung an
 Spielzustand, Speicherformat oder Feature-IDs.
 
-## Review-Log (2026-12-18): KI-Kontingentverwaltung
+### Zufällige Flottenwappen der Rettungskapsel-Mission
 
-Keine Statusänderung der Feature-IDs. Flüchtige Groq-Kontingentverwaltung
-mit abbrechbaren Wartezeiten, kompakter Optionsliste und Filterung nicht
-bezahlbarer Entwürfe. Bei erschöpftem Tageskontingent bleibt eine bereits
-geplante Flotte über die bestehende Budgetvalidierung nutzbar.
-Keine Änderung am Career-Save oder an der Kampfsimulation.
+Die beiden temporären Sechserflotten erhalten je ein zufälliges,
+unterschiedliches Symbol aus dem vorhandenen Atlas (ohne feste
+Fraktionssymbole) und ein kontrastreiches Farbpaar. Die Wappen werden aus
+dem vorhandenen Feld-Seed über einen eigenen visuellen Zufallsstrom
+abgeleitet; Schiffsauswahl, Ausrüstung und Kampf bleiben unverändert.
+Beim Wiederaufbau desselben Feldes bleiben die Wappen identisch. Keine
+neue Save-Autorität, Migration oder Feature-ID; gemeinsamer Wappen-Renderer.
+
+### Kapselwache und NPC-Bergung
+
+Rang 5: fünf Angreifer plus ziviler Berger gegen sechs Verteidiger.
+Ein Verteidiger bewacht die driftende Kapsel und greift den nahen Berger
+an. Nach dem Verlust eines Angreifers priorisiert der freie Verteidiger
+den Berger. Die Sonderkoordination ist nur für diese Mission aktiv.
+NPCs können freie Signale beanspruchen und die Mission in einer
+seedbasierten, vereinfachten Gefechtsauflösung erledigen. Die Übergabe
+verwendet den bestehenden Transfer- und Belohnungspfad. Normales
+PvP, FleetCombat und Feature-ID-Status bleiben unverändert.
+
+## Review-Log (2026-12-18): Spielervorauswahl im Flottenmodus
+
+**keine Statusänderung** der 241 Feature-IDs. Team A erhält eine optionale,
+lokale Vorauswahl aus legalen, energieversorgten Kandidaten mit Bewertung
+von Schild- und Hüllenschaden, Reichweite, Feuerwinkeln, Mobilität und
+Haltbarkeit. Patrol und Bergung verwenden Variante 03. Die Empfehlung
+berücksichtigt den Preis, die gewählte Kartenart und die Grenze von sechs
+Schiffen, bleibt editierbar und lässt Team B unverändert. Die Bewertung ist
+eine Heuristik, keine Gefechtssimulation; keine Änderung am Kampfsystem.
+
+## Review-Log (2026-12-18): Groq-Fehlerdiagnose
+
+**keine Statusänderung** der Feature-IDs. Anbieterfehler werden mit bereinigter
+Meldung angezeigt. JSON-Generierungsfehler erhalten einen begrenzten erneuten
+Versuch; bei wiederholtem Modellfehler bleibt eine bereits gültige Flotte
+zur normalen Budgetvalidierung erhalten. Keine Änderung der Kampfregeln.
+
+### 2026-12-18 – Fleet AI: immediate validated checkpoints
+
+Fleet lobby publishes each validated Team B revision as READY while planning continues. The session closes on cancellation or launch; the exact published plan ID remains the battle attribution. Groq quota waits and compact prompts affect only external fleet selection. Shared combat, campaign and parity status unchanged. Verification: focused planner test locally; integrated quality gate pending.
+
+## Review-Log (2026-12-18): Notbergung und Bergungskarriere
+
+**keine Statusänderung** der bestehenden Feature-IDs. Notbergung nutzt
+den bestehenden Enterkampf mit höchstens drei Crewmitgliedern, Rundenlimit,
+bergbaren Schiffskomponenten, optionalen Piraten und Evakuierung. Komponenten
+werden nur bei erfolgreicher Sicherung gutgeschrieben. Die Rangfolge der
+Bergungsmissionen 3 und 6 wurde getauscht. Die ausgelagerten Feld-, Enter-KI-
+und Aktionshelfer ändern keine Spielregeln oder Save-Autoritäten. Kein neues
+Save-Schema; visuelle Spielabnahme steht noch aus.
+
+## Review-Log (2026-12-19): Groq-Kontingentplanung
+
+**keine Statusänderung** der Feature-IDs. Die externe Flottenplanung nutzt
+das vom Anbieter gemeldete Token-Reset-Intervall und begrenzte, abbrechbare
+Warte- und Wiederholungsversuche (höchstens drei Wiederholungen und eine
+Stunde pro Warteintervall). Bei erschöpftem Tageskontingent wird die Planung
+beendet. Der kompakte Erfahrungskontext reduziert die Promptgröße. Bereits
+validierte Flotten bleiben über den vorhandenen Checkpoint-Pfad erhalten;
+keine Änderung an Kampflogik, Spielstand oder Save-Schema.

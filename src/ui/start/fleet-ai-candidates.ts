@@ -6,7 +6,10 @@ import { SHIP_UPGRADE_STAGES, shipWithUpgradeStage } from '../../data/ships/ship
 import { crewDefinitions } from '../../data/crew/crew-definitions';
 import type { ShipComponentType, ShipDefinition } from '../../core/ship-types';
 import { nativeWeaponDamage } from '../../systems/combat/combat-native-damage';
-import { effectiveWeaponCycleSeconds } from '../../systems/combat/combat-weapon-fire-control';
+import {
+  effectiveWeaponCycleSeconds,
+  FIRE_CONTROL_CADENCE_SECONDS,
+} from '../../systems/combat/combat-weapon-fire-control';
 import { calculateShipModeEnergy } from '../../systems/ships/ship-component-service';
 import { validShipSlotChange } from '../../systems/ships/ship-loadout-service';
 import {
@@ -14,8 +17,14 @@ import {
   getPlayerShipDefinitions,
   shipActiveCombatWeaponMounts,
 } from '../../systems/ships';
-import { duelInstalledComponents, duelShip, type DuelDraft } from './duel-combatant-setup';
-import { fleetDraftCost, fleetTeamError } from './fleet-budget-roster';
+import {
+  duelCombatant,
+  duelInstalledComponents,
+  duelShip,
+  type DuelDraft,
+} from './duel-combatant-setup';
+import { fleetDraftCost, fleetTeamError, MAX_BUDGET_FLEET_SIZE } from './fleet-budget-roster';
+import type { DuelMapKind } from '../../systems/combat/duel-arena-presets';
 
 const PROFILES = ['balanced', 'shield', 'hull', 'range', 'defense'] as const;
 type Profile = (typeof PROFILES)[number];
@@ -153,10 +162,13 @@ function estimate(draft: DuelDraft, profile: Profile): number {
 }
 
 /** Shortlist diverse, legal alternatives; the model, not this helper, chooses the fleet. */
-export function fleetAiCandidateDrafts(budget: number) {
-  const hulls = getPlayerShipDefinitions().flatMap((ship) =>
-    SHIP_UPGRADE_STAGES.map((stage) => shipWithUpgradeStage(ship, stage))
-  );
+export function fleetAiCandidateDrafts(
+  budget: number,
+  includeHull: (ship: ShipDefinition) => boolean = () => true
+) {
+  const hulls = getPlayerShipDefinitions()
+    .filter(includeHull)
+    .flatMap((ship) => SHIP_UPGRADE_STAGES.map((stage) => shipWithUpgradeStage(ship, stage)));
   const result: { profile: Profile; draft: DuelDraft }[] = [];
   const seen = new Set<string>();
   const represented = new Set<string>();
@@ -242,4 +254,93 @@ export function fleetAiRefitDrafts(draft: DuelDraft, type: unknown, slot: unknow
       draft: replaceComponent(draft, target.type, target.slot, id),
     }))
     .filter(({ draft: next }) => next.weapons.some(Boolean) && !fleetTeamError([next], budget));
+}
+
+function playerAppearance(ship: ShipDefinition): boolean {
+  if (ship.id.startsWith('patrol-')) return ship.id === 'patrol-60m-player-03';
+  if (ship.id.startsWith('salvage-')) return ship.id === 'salvage-100m-player-03';
+  return true;
+}
+
+function recommendationStats(draft: DuelDraft, map: DuelMapKind) {
+  const setup = duelCombatant(0, draft, getPlayerShipDefinition(draft.shipId)!);
+  const preferredRange = map === 'empty' ? 1200 : 750;
+  let shield = 0;
+  let hull = 0;
+  let shotRate = 0;
+  for (const [index, part] of setup.weapons.entries()) {
+    if (!part.weapon) continue;
+    const damage = nativeWeaponDamage(part);
+    const rate = 1 / effectiveWeaponCycleSeconds(part.weapon, setup.cycleTimeMultiplier);
+    const arc = Math.min(
+      part.weapon.arcDegrees ?? 360,
+      setup.weaponMounts?.[index]?.arcDegrees ?? 360
+    );
+    const coverage = 0.65 + (0.35 * arc) / 360;
+    const range = Math.min(1, part.weapon.rangeMeters / preferredRange);
+    const weight = rate * coverage * range;
+    shield += damage.shieldDamage * weight;
+    hull += damage.hullDamage * weight;
+    shotRate += rate;
+  }
+  const fireControl = Math.min(1, 1 / (FIRE_CONTROL_CADENCE_SECONDS * shotRate));
+  const mobility = 0.85 + 0.15 * Math.min(1.5, (setup.combatSpeed ?? 100) / 100);
+  const accuracy = setup.hitChance * setup.damageMultiplier * fireControl * mobility;
+  return {
+    draft,
+    cost: fleetDraftCost(draft),
+    shield: shield * accuracy,
+    hull: hull * accuracy,
+    durability: (setup.hullHp + setup.shieldHp) * (1 + setup.dodgeChance),
+  };
+}
+
+type RecommendationStats = ReturnType<typeof recommendationStats>;
+
+// Harmonic mean rewards complementary damage across the whole team, not each ship separately.
+function fleetStrength(shield: number, hull: number, durability: number): number {
+  return ((2 * shield * hull) / Math.max(1, shield + hull)) * Math.sqrt(durability);
+}
+
+/** Deterministic budgeted search of the legal shortlist; not a simulated win prediction. */
+function strongestCombination(candidates: RecommendationStats[], budget: number): DuelDraft[] {
+  let best: DuelDraft[] = [];
+  let bestScore = -1;
+  let bestCost = 0;
+  const path: DuelDraft[] = [];
+  function visit(start: number, cost: number, shield: number, hull: number, durability: number) {
+    if (path.length) {
+      const score = fleetStrength(shield, hull, durability);
+      if (score > bestScore || (score === bestScore && cost < bestCost)) {
+        best = [...path];
+        bestScore = score;
+        bestCost = cost;
+      }
+    }
+    if (path.length === MAX_BUDGET_FLEET_SIZE) return;
+    for (let i = start; i < candidates.length; i++) {
+      const ship = candidates[i]!;
+      if (cost + ship.cost > budget) continue;
+      path.push(ship.draft);
+      visit(
+        i,
+        cost + ship.cost,
+        shield + ship.shield,
+        hull + ship.hull,
+        durability + ship.durability
+      );
+      path.pop();
+    }
+  }
+  visit(0, 0, 0, 0, 0);
+  return best.map((draft) => structuredClone(draft));
+}
+
+export function recommendPlayerFleet(budget: number, map: DuelMapKind): DuelDraft[] {
+  if (!Number.isSafeInteger(budget) || budget <= 0) return [];
+  const candidates = fleetAiCandidateDrafts(budget, playerAppearance).map(({ draft }) =>
+    recommendationStats(draft, map)
+  );
+  const fleet = strongestCombination(candidates, budget);
+  return fleetTeamError(fleet, budget) ? [] : fleet;
 }

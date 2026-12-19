@@ -42,7 +42,9 @@ assert(
   'salvage boarding keeps existing wreck state'
 );
 assert(
-  controller.includes('state.salvageScene?.finishCombat(finalCombat)'),
+  source('src/app/game-controller-mount-salvage-field.ts').includes(
+    'state.salvageScene?.finishCombat(finalCombat)'
+  ),
   'salvage return restores last combat pose'
 );
 assert(

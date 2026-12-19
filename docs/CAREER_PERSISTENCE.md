@@ -3321,3 +3321,52 @@ unverändert; keine Save-Migration.
 Reine Darstellung: halbe Symbolgröße, entfernungsabhängige Deckkraft und
 normale Texturfilterung im gemeinsamen Renderer. Keine Änderung an
 Spielzustand, Speicherformat oder Feature-IDs.
+
+### Zufällige Flottenwappen der Rettungskapsel-Mission
+
+Die beiden temporären Sechserflotten erhalten je ein zufälliges,
+unterschiedliches Symbol aus dem vorhandenen Atlas (ohne feste
+Fraktionssymbole) und ein kontrastreiches Farbpaar. Die Wappen werden aus
+dem vorhandenen Feld-Seed über einen eigenen visuellen Zufallsstrom
+abgeleitet; Schiffsauswahl, Ausrüstung und Kampf bleiben unverändert.
+Beim Wiederaufbau desselben Feldes bleiben die Wappen identisch. Keine
+neue Save-Autorität, Migration oder Feature-ID; gemeinsamer Wappen-Renderer.
+
+### Kapselwache und NPC-Rettungsmission
+
+Das Rang-5-Gefecht erzeugt fünf Angreifer und sechs Verteidiger. Der zivile
+Berger ist ein extern gesteuertes Kampfziel, kein zusätzlicher physischer
+Flottenakteur. Die Kapselwache und Zielzuordnung werden ausschließlich aus
+dem Feldzustand abgeleitet. Die lokale Szene bleibt transient.
+
+NPCs verwenden dieselbe Ereignis-ID, denselben Seed und die bestehenden
+NPC-Auftrags-/Routenfelder. Das zulässige Muster für virtuelle NPC-Zielorte
+erfasst nun auch `salvage-special-pod-<day>-<serial>`. Die LOD-Auflösung
+schreibt den Hüllenschaden in den vorhandenen NPC-Zustand; der Übergabehafen,
+der Anspruch und die ausstehende Belohnung bleiben im bisherigen
+Ereignis-Checkpoint. Kein neues Speicherformat. Die Belohnung kann nur
+durch den berechtigten Auftragnehmer und einmalig am Ziel ausgezahlt werden.
+Tests: `tests/combat/pod-recovery-fleet.test.cjs`,
+`tests/combat/pod-recovery-npc.test.cjs`.
+
+### Optionale Spielerflotten-Vorauswahl
+
+Die Empfehlung erzeugt ausschließlich flüchtige PvP-Lobbyentwürfe und
+ersetzt Team A erst auf ausdrücklichen Klick. Das vorhandene Budget- und
+Ausrüstungsmodell bleibt maßgeblich; Team B und dessen Planung bleiben
+unverändert. Kein neuer Zustand im Career Save, keine Migration.
+
+### 2026-12-18 – Fleet AI planning checkpoints (transient)
+
+The fleet lobby owns the active planning session and currently accepted revision ID. These are transient PvP lobby values, cleared on launch or configuration changes and excluded from Career Save snapshots. Each accepted revision is stored in the existing AI experience database; no new persistent gameplay owner or save schema is introduced.
+
+### Emergency salvage boarding
+
+The emergency salvage signal is saved by the existing sector salvage event
+checkpoint. Its deck, components, pirates and time limit are derived from the
+event seed. The boarding briefing and tactical encounter are transient; Career
+Save and tactical checkpoints are unavailable during the encounter. On exit,
+only secured or evacuated components are stored through the existing component
+inventory owner, defeated pirate equipment uses the existing crew equipment
+inventory, and actual participating crew injuries/losses are settled through
+the crew roster. The signal is resolved once before loot is granted.
