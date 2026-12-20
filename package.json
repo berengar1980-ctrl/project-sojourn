@@ -31,7 +31,8 @@
     "hardpoints:edit": "vite --open /tools/hardpoint-editor.html",
     "parity:check": "node scripts/check-feature-parity.cjs",
     "audio:import-originals": "node scripts/import-original-audio.cjs",
-    "persistence:check": "node scripts/check-career-persistence.cjs"
+    "persistence:check": "node scripts/check-career-persistence.cjs",
+    "boarding:import": "node scripts/import-unvanquished-boarding.cjs"
   },
   "engines": {
     "node": ">=20"

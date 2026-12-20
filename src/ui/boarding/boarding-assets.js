@@ -1,6 +1,7 @@
 import { AnimationMixer, Box3, Group, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { tryLoadUnvanquished } from './boarding-unvanquished.js';
 import { boardingClips, boardingDeathClip } from './boarding-animation.js';
 
 export const boardingAssetPaths = {
@@ -126,6 +127,8 @@ export function createBoardingModel(template, weapons, clips) {
 
 export async function loadBoardingAssets(baseUrl, dispose) {
   const loader = new GLTFLoader();
+  const local = await tryLoadUnvanquished(baseUrl, loader, dispose);
+  if (local) return local;
   const entries = Object.entries(boardingAssetPaths);
   const results = await Promise.allSettled(
     entries.map(([, path]) => loader.loadAsync(baseUrl + path))

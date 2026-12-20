@@ -1,5 +1,6 @@
 /* global document, window, requestAnimationFrame, cancelAnimationFrame */
 import * as THREE from 'three';
+import { createUnvanquishedModel, rangedVisual } from './boarding-unvanquished.js';
 import { createBoardingModel, loadBoardingAssets } from './boarding-assets.js';
 import { createBoardingWallKit, WALL_HEIGHT } from './boarding-wall-kit.js';
 import { wallVisualLayout } from './boarding-wall-layout.js';
@@ -241,8 +242,11 @@ export function createBoardingScene(onHex, onIdle) {
     actor.group.rotation.y = unit.team === 'player' ? Math.PI / 2 : -Math.PI / 2;
     if (asset) {
       const template = asset.teams[unit.team];
-      actor.clips = template.clips;
-      actor.model = createBoardingModel(template.scene, asset.weapons, actor.clips);
+      const ranged = rangedVisual(unit.weapon.id);
+      actor.clips = asset.unvanquished ? asset.clipsByWeapon[ranged] : template.clips;
+      actor.model = asset.unvanquished
+        ? createUnvanquishedModel(template.scene, asset.weapons, ranged)
+        : createBoardingModel(template.scene, asset.weapons, actor.clips);
       actor.body.add(actor.model);
       actor.mixer = new THREE.AnimationMixer(actor.model);
     } else {
@@ -520,7 +524,8 @@ export function createBoardingScene(onHex, onIdle) {
     actors.clear();
     disposeBundle(asset);
     asset = bundle;
-    status.textContent = 'Mausrad: Zoom · Ziehen: Drehen';
+    status.textContent =
+      (bundle.unvanquished ? 'Unvanquished (lokal) · ' : '') + 'Mausrad: Zoom · Ziehen: Drehen';
     sync();
   }
 
