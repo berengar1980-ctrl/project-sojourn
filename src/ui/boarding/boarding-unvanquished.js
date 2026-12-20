@@ -1,5 +1,6 @@
 /* global fetch, console */
 import { Box3, Group, Vector3 } from 'three';
+import { createBoardingSword, retargetSwordAttack } from './boarding-unvanquished-sword.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { boardingClips, boardingDeathClip } from './boarding-animation.js';
 import {
@@ -23,7 +24,7 @@ export function weaponClipKey(ranged, melee) {
   return `${ranged ?? 'none'}:${melee ?? 'none'}`;
 }
 
-export function prepareUnvanquishedClips(source, ranged, melee) {
+export function prepareUnvanquishedClips(source, ranged, melee, swordMotion = null) {
   const clips = source.animations;
   const find = (name) => {
     const clip = clips.find((c) => c.name === name);
@@ -32,7 +33,7 @@ export function prepareUnvanquishedClips(source, ranged, melee) {
   };
   const upper =
     /^(spine|ribs|neck|head|shoulder|upper_arm|forearm|hand|finger_|thumb|IKhand|IKfinger|IKthumb|elbow|IKshoulder|tag_weapon)/;
-  const alias = (name, target, pose) => {
+  const alias = (name, target, pose, stance = null) => {
     const clip = find(name).clone();
     clip.name = target;
     // The exported walk repeats its starting leg pose at frame 70, then holds it
@@ -43,7 +44,7 @@ export function prepareUnvanquishedClips(source, ranged, melee) {
     }
     if (pose) {
       clip.tracks = clip.tracks.filter((track) => !upper.test(track.name));
-      for (const track of find(pose).tracks.filter((t) => upper.test(t.name))) {
+      for (const track of (stance ?? find(pose)).tracks.filter((t) => upper.test(t.name))) {
         const fixed = track.clone();
         fixed.trim(0, 0);
         clip.tracks.push(fixed);
@@ -58,17 +59,23 @@ export function prepareUnvanquishedClips(source, ranged, melee) {
   ]) {
     const names = boardingClips[mode];
     const { pose, attack } = weaponAnimationProfile(weapon, mode);
-    const stance = find(pose).clone();
+    const sword = weapon === 'sword' && swordMotion;
+    const stance = (sword ? sword.stance : find(pose)).clone();
     stance.name = names.idle;
     stance.duration = 1;
     result.push(stance);
-    result.push(alias('walk', names.walk, pose));
+    result.push(alias('walk', names.walk, pose, sword ? stance : null));
     if (mode === 'melee') {
-      result.push(
-        weapon === 'psaw'
-          ? makeSawAttack(find(attack), names.attack)
-          : makeMeleeAttack(stance, names.attack)
-      );
+      if (sword) {
+        const swing = sword.attack.clone();
+        swing.name = names.attack;
+        result.push(swing);
+      } else
+        result.push(
+          weapon === 'psaw'
+            ? makeSawAttack(find(attack), names.attack)
+            : makeMeleeAttack(stance, names.attack)
+        );
     } else result.push(makeRangedAttack(stance, find(attack), names.attack));
   }
   // Source has no verified dedicated hit reaction. A short hold is safer than a false death.
@@ -84,7 +91,7 @@ function mountVisual(tag, template, id, groupName, height) {
   const asset = template.clone(true);
   const box = new Box3().setFromObject(asset);
   const size = box.getSize(new Vector3());
-  asset.position.sub(box.getCenter(new Vector3()));
+  if (!grip.socketOrigin) asset.position.sub(box.getCenter(new Vector3()));
   const mount = new Group();
   mount.name = groupName;
   mount.add(asset);
@@ -131,11 +138,16 @@ export async function tryLoadUnvanquished(baseUrl, loader, dispose) {
     const response = await fetch(url + 'manifest.json');
     if (!response.ok || !response.headers.get('content-type')?.includes('json')) return null;
     if ((await response.json()).version !== 1) return null;
-    const entries = ['character', 'animations', ...Object.keys(weaponModels)];
+    const weaponIds = Object.keys(weaponModels).filter((id) => id !== 'sword');
+    const entries = ['character', 'animations', 'swordMotion', ...weaponIds];
     const results = await Promise.allSettled(
       entries.map((id) =>
         loader.loadAsync(
-          weaponModels[id]?.path ? baseUrl + weaponModels[id].path : url + id + '.glb'
+          id === 'swordMotion'
+            ? baseUrl + 'boarding/boarding-ual.glb'
+            : weaponModels[id]?.path
+              ? baseUrl + weaponModels[id].path
+              : url + id + '.glb'
         )
       )
     );
@@ -143,15 +155,16 @@ export async function tryLoadUnvanquished(baseUrl, loader, dispose) {
     const failed = results.find((result) => result.status === 'rejected');
     if (failed) throw failed.reason;
     const assets = Object.fromEntries(entries.map((id, i) => [id, loaded[i]]));
-    const weapons = Object.fromEntries(
-      Object.keys(weaponModels).map((id) => [id, assets[id].scene])
-    );
+    const weapons = Object.fromEntries(weaponIds.map((id) => [id, assets[id].scene]));
+    weapons.sword = createBoardingSword();
+    loaded.push({ scene: weapons.sword });
+    const swordMotion = retargetSwordAttack(assets.animations, assets.swordMotion);
     const scene = assets.character.scene;
     const clipCache = new Map();
     const clipsForWeapon = (ranged, melee) => {
       const key = weaponClipKey(ranged, melee);
       if (!clipCache.has(key)) {
-        clipCache.set(key, prepareUnvanquishedClips(assets.animations, ranged, melee));
+        clipCache.set(key, prepareUnvanquishedClips(assets.animations, ranged, melee, swordMotion));
       }
       return clipCache.get(key);
     };

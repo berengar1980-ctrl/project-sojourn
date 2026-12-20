@@ -35,14 +35,14 @@ attribution requirements are verified.
   needle pistol. Existing saves and salvage variants still resolve their stats;
   in the local renderer those retired items have no weapon mesh. Unknown IDs
   likewise do not silently select a rifle.
-- The starter knife profiles now display and are named compact combat saw, keeping
-  their stable IDs and original stats. They use the actual Pain Saw model, as do
-  the motorized saw and breaching tool. Other unmatched melee profiles remain
-  usable but have no local mesh; the old machete is not loaded in this bundle.
-- Saw attacks repeat the native `psaw_attack` six times over one second,
-  then return to the ready stance. Other melee profiles retain a provisional
-  movement. Ranged attacks preserve the grip and transfer recoil onto the
-  selected weapon stance.
+- Starter knife profiles now display as a new original Sojourn boarding sword,
+  retaining their stable IDs and original stats. Sword profiles share the blade
+  geometry. The motorized saw and breaching tool still use the Pain Saw model.
+- The sword attack uses the existing UAL Sword Attack motion, transferred onto
+  the new rig using world-space arm segment directions and a calibrated blade
+  axis. Sword motion and mesh are prepared at runtime; no new local import.
+  Saw attacks retain the native six-cycle attack. Unmatched melee profiles
+  retain a provisional movement and no local mesh.
 - Model size, rotation, pose and attack are resolved centrally from the selected
   profile. Team roles and combat mechanics are unchanged.
 - The V6 size ratios and shotgun/flamer starting orientations are used; other weapons use a provisional common -90° Y rotation for the MD3 long axis. Exact

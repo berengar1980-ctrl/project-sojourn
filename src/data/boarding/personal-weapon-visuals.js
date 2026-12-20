@@ -15,6 +15,7 @@ export const unvanquishedWeapons = {
 
 export const weaponModels = {
   ...unvanquishedWeapons,
+  sword: { size: 0.49, rotation: [0, 0, 0], pose: 'blaster', socketOrigin: true },
   revolver: {
     size: 0.16,
     rotation: [0, 90, 0],
@@ -58,18 +59,18 @@ export const retiredPersonalRangedIds = Object.keys(rangedWeaponModels).filter(
 );
 
 export const meleeWeaponModels = {
-  knife: 'psaw',
+  knife: 'sword',
   baton: null,
   'breaching-tool': 'psaw',
-  combat_knife: 'psaw',
+  combat_knife: 'sword',
   mono_knife: null,
   chainsword_short: 'psaw',
   power_axe: null,
-  power_sword: null,
+  power_sword: 'sword',
   shock_maul: null,
   shock_baton: null,
   void_hatchet: null,
-  dueling_blade: null,
+  dueling_blade: 'sword',
 };
 
 function resolveModel(id, catalog) {
