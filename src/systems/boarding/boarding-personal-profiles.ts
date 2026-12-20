@@ -1,7 +1,9 @@
 import type { BoardingMeleeProfile, BoardingWeaponProfile } from '../../core/boarding-types';
+import { retiredPersonalRangedIds } from '../../data/boarding/personal-weapon-visuals.js';
+export { retiredPersonalRangedIds } from '../../data/boarding/personal-weapon-visuals.js';
 
 /** Voidbound's explicit tactical profiles (including special salvage variants). */
-export const personalRangedProfiles: Readonly<Record<string, BoardingWeaponProfile>> = {
+const allPersonalRangedProfiles: Readonly<Record<string, BoardingWeaponProfile>> = {
   laspistol: {
     id: 'laspistol',
     name: 'Laserpistole',
@@ -116,7 +118,7 @@ export const personalRangedProfiles: Readonly<Record<string, BoardingWeaponProfi
   },
   boltgun: {
     id: 'boltgun',
-    name: 'Bolter',
+    name: 'Schweres Maschinengewehr',
     range: 5,
     hitBonus: 4,
     damage: 6,
@@ -127,7 +129,7 @@ export const personalRangedProfiles: Readonly<Record<string, BoardingWeaponProfi
   },
   plasma_pistol: {
     id: 'plasma_pistol',
-    name: 'Plasmapistole',
+    name: 'Schwere Energiepistole',
     range: 3,
     hitBonus: 0,
     damage: 7,
@@ -138,7 +140,7 @@ export const personalRangedProfiles: Readonly<Record<string, BoardingWeaponProfi
   },
   plasma_gun: {
     id: 'plasma_gun',
-    name: 'Plasmagewehr',
+    name: 'Impulsgewehr',
     range: 4,
     hitBonus: 2,
     damage: 8,
@@ -160,7 +162,7 @@ export const personalRangedProfiles: Readonly<Record<string, BoardingWeaponProfi
   },
   melta_gun: {
     id: 'melta_gun',
-    name: 'Meltergewehr',
+    name: 'Schwere Energiekanone',
     range: 2,
     hitBonus: 6,
     damage: 9,
@@ -206,7 +208,7 @@ export const personalRangedProfiles: Readonly<Record<string, BoardingWeaponProfi
   },
   needle_rifle: {
     id: 'needle_rifle',
-    name: 'Nadelgewehr',
+    name: 'Präzisionsgewehr',
     range: 6,
     hitBonus: 12,
     damage: 5,
@@ -250,6 +252,18 @@ export const personalRangedProfiles: Readonly<Record<string, BoardingWeaponProfi
   },
 };
 
+// Keep unsupported historical profiles readable for saves, but exclude them from
+// the current equipment catalog. Existing IDs and numeric profiles are not migrated.
+const retiredRanged = new Set<string>(retiredPersonalRangedIds);
+export const personalRangedProfiles: Readonly<Record<string, BoardingWeaponProfile>> =
+  Object.fromEntries(
+    Object.entries(allPersonalRangedProfiles).filter(([id]) => !retiredRanged.has(id))
+  );
+
+export function knownPersonalRangedId(id: string): boolean {
+  return Object.hasOwn(allPersonalRangedProfiles, id);
+}
+
 export const personalMeleeProfiles: Readonly<Record<string, BoardingMeleeProfile>> = {
   combat_knife: {
     id: 'combat_knife',
@@ -267,7 +281,7 @@ export const personalMeleeProfiles: Readonly<Record<string, BoardingMeleeProfile
   },
   chainsword_short: {
     id: 'chainsword_short',
-    name: 'Kurzes Kettenschwert',
+    name: 'Motorisierte Kampfsäge',
     hitBonus: 2,
     damage: 6,
     armorPenetration: 1,
@@ -319,11 +333,11 @@ export const personalMeleeProfiles: Readonly<Record<string, BoardingMeleeProfile
 export function personalRangedProfile(itemId: string | null): BoardingWeaponProfile {
   const id = itemId ?? 'off_autopistol';
   const baseId = id.startsWith('salvage_')
-    ? Object.keys(personalRangedProfiles)
+    ? Object.keys(allPersonalRangedProfiles)
         .sort((first, second) => second.length - first.length)
         .find((key) => id.startsWith('salvage_' + key + '_'))
     : id;
-  const base = personalRangedProfiles[baseId ?? ''] ?? personalRangedProfiles.off_autopistol!;
+  const base = allPersonalRangedProfiles[baseId ?? ''] ?? allPersonalRangedProfiles.off_autopistol!;
   if (!baseId || !id.startsWith('salvage_')) return base;
   if (!id.endsWith('_power')) return { ...base, id, name: base.name + ' – Kalibriert' };
   return {

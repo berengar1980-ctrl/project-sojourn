@@ -26,11 +26,22 @@ attribution requirements are verified.
 - Original source clips are retained, and the existing boarding controller uses
   aliases for idle, movement, attack and death. No dedicated hit clip was
   confirmed; a short idle is used instead.
-- Existing sidearm, rifle, shotgun and breacher profiles use blaster, rifle,
-  shotgun and pulse rifle visuals. Existing personal weapon profiles also map to
-  the Las Gun, Mass Driver, Chaingun, Flamer and Lucifer Cannon as provisional
-  visual equivalents, including salvage variants. No new gameplay equipment is added. Melee uses a Pain Saw as a
-  provisional visual regardless of the existing melee profile.
+- All ten imported models are linked to existing gameplay profiles. Legacy IDs
+  stay stable, but the old Bolter, needle rifle, plasma gun, melta gun and short
+  chainsword are shown as heavy machine gun, precision rifle, pulse rifle, heavy
+  energy cannon and motorized combat saw respectively. No duplicate combat
+  profiles or changed combat stats.
+- The active ranged catalog excludes bolt pistol, melta pistol, hand flamer and
+  needle pistol. Existing saves and salvage variants still resolve their stats;
+  in the local renderer those retired items have no weapon mesh. Unknown IDs
+  likewise do not silently select a rifle.
+- Only a saw or breaching tool mounts the Pain Saw. Existing bladed melee weapons
+  use the available Sojourn machete as a provisional visual; axes, batons and
+  other unmatched melee equipment keep their profiles but do not mount an
+  incorrect saw. The local melee animation remains provisional until additional
+  animations/models are available. The stub revolver uses the existing revolver.
+- Model size, rotation, pose and attack are resolved centrally from the selected
+  profile. Team roles and combat mechanics are unchanged.
 - The V6 size ratios and shotgun/flamer starting orientations are used; other weapons use a provisional common -90° Y rotation for the MD3 long axis. Exact
   grip placement and character facing still need a visual playtest. Weapon models
   are static. No new IK, reload clips, bare hands or body-shape editor yet.

@@ -1,6 +1,6 @@
 /* global document, window, requestAnimationFrame, cancelAnimationFrame */
 import * as THREE from 'three';
-import { createUnvanquishedModel, rangedVisual } from './boarding-unvanquished.js';
+import { createUnvanquishedModel, rangedVisual, meleeVisual } from './boarding-unvanquished.js';
 import { createBoardingModel, loadBoardingAssets } from './boarding-assets.js';
 import { createBoardingWallKit, WALL_HEIGHT } from './boarding-wall-kit.js';
 import { wallVisualLayout } from './boarding-wall-layout.js';
@@ -243,9 +243,10 @@ export function createBoardingScene(onHex, onIdle) {
     if (asset) {
       const template = asset.teams[unit.team];
       const ranged = rangedVisual(unit.weapon.id);
-      actor.clips = asset.unvanquished ? asset.clipsByWeapon[ranged] : template.clips;
+      const melee = meleeVisual(unit.meleeWeapon.id);
+      actor.clips = asset.unvanquished ? asset.clipsForWeapon(ranged, melee) : template.clips;
       actor.model = asset.unvanquished
-        ? createUnvanquishedModel(template.scene, asset.weapons, ranged)
+        ? createUnvanquishedModel(template.scene, asset.weapons, ranged, melee)
         : createBoardingModel(template.scene, asset.weapons, actor.clips);
       actor.body.add(actor.model);
       actor.mixer = new THREE.AnimationMixer(actor.model);

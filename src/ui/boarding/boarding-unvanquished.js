@@ -3,57 +3,22 @@ import { Box3, Group, Vector3 } from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { boardingClips, boardingDeathClip } from './boarding-animation.js';
 
-export const unvanquishedWeapons = {
-  blaster: { size: 0.16, rotation: [0, -90, 0] },
-  rifle: { size: 0.43, rotation: [0, -90, 0] },
-  shotgun: { size: 0.48, rotation: [0, -90, 0] },
-  lgun: { size: 0.45, rotation: [0, -90, 0] },
-  mdriver: { size: 0.52, rotation: [0, -90, 0] },
-  chaingun: { size: 0.48, rotation: [0, -90, 0] },
-  prifle: { size: 0.43, rotation: [0, -90, 0] },
-  flamer: { size: 0.48, rotation: [0, 90, 180] },
-  lcannon: { size: 0.55, rotation: [0, -90, 0] },
-  psaw: { size: 0.42, rotation: [0, -90, 0] },
-};
+import {
+  weaponModels,
+  weaponAnimationProfile,
+} from '../../data/boarding/personal-weapon-visuals.js';
 
-const rangedVisuals = {
-  sidearm: 'blaster',
-  rifle: 'rifle',
-  shotgun: 'shotgun',
-  breacher: 'prifle',
-  laspistol: 'blaster',
-  lasgun: 'lgun',
-  hotshot_laspistol: 'blaster',
-  hotshot_lasgun: 'lgun',
-  autopistol: 'blaster',
-  autogun: 'rifle',
-  stub_revolver: 'blaster',
-  naval_pistol: 'blaster',
-  bolt_pistol: 'blaster',
-  boltgun: 'chaingun',
-  plasma_pistol: 'blaster',
-  plasma_gun: 'prifle',
-  melta_pistol: 'blaster',
-  melta_gun: 'lcannon',
-  hand_flamer: 'flamer',
-  flamer: 'flamer',
-  needle_pistol: 'blaster',
-  needle_rifle: 'mdriver',
-  laslock: 'lgun',
-  off_laspistol: 'blaster',
-  off_autopistol: 'blaster',
-};
+export {
+  unvanquishedWeapons,
+  rangedVisual,
+  meleeVisual,
+} from '../../data/boarding/personal-weapon-visuals.js';
 
-export function rangedVisual(id) {
-  const base = id.startsWith('salvage_')
-    ? Object.keys(rangedVisuals)
-        .sort((a, b) => b.length - a.length)
-        .find((key) => id.startsWith('salvage_' + key + '_'))
-    : id;
-  return rangedVisuals[base] ?? 'rifle';
+export function weaponClipKey(ranged, melee) {
+  return `${ranged ?? 'none'}:${melee ?? 'none'}`;
 }
 
-export function prepareUnvanquishedClips(source, ranged) {
+export function prepareUnvanquishedClips(source, ranged, melee) {
   const clips = source.animations;
   const find = (name) => {
     const clip = clips.find((c) => c.name === name);
@@ -78,13 +43,12 @@ export function prepareUnvanquishedClips(source, ranged) {
   const result = [...clips];
   for (const [mode, weapon] of [
     ['rifle', ranged],
-    ['melee', 'psaw'],
+    ['melee', melee],
   ]) {
     const names = boardingClips[mode];
-    result.push(alias('idle', names.idle, weapon + '_delta'));
-    result.push(alias('walk', names.walk, weapon + '_delta'));
-    const attack =
-      weapon === 'psaw' ? 'psaw_attack' : weapon === 'blaster' ? 'blaster_attack' : 'attack';
+    const { pose, attack } = weaponAnimationProfile(weapon, mode);
+    result.push(alias('idle', names.idle, pose));
+    result.push(alias('walk', names.walk, pose));
     result.push(alias(attack, names.attack));
   }
   // Source has no verified dedicated hit reaction. A short hold is safer than a false death.
@@ -95,6 +59,8 @@ export function prepareUnvanquishedClips(source, ranged) {
 }
 
 function mountVisual(tag, template, id, groupName, height) {
+  if (!id || !template) return;
+  const grip = weaponModels[id];
   const asset = template.clone(true);
   const box = new Box3().setFromObject(asset);
   const size = box.getSize(new Vector3());
@@ -105,18 +71,21 @@ function mountVisual(tag, template, id, groupName, height) {
   if (groupName === 'Weapon_Revolver') {
     const muzzle = new Group();
     muzzle.name = 'Revolver_Muzzle';
-    muzzle.position.set(box.max.x, box.max.y - size.y * 0.2, box.getCenter(new Vector3()).z);
+    muzzle.position.set(
+      grip.muzzleEnd === 'min' ? box.min.x : box.max.x,
+      box.max.y - size.y * 0.2,
+      box.getCenter(new Vector3()).z
+    );
     muzzle.position.add(asset.position);
     mount.add(muzzle);
   }
-  const grip = unvanquishedWeapons[id];
   mount.scale.setScalar((height * grip.size) / Math.max(size.x, size.y, size.z));
   mount.rotation.set(...grip.rotation.map((deg) => (deg * Math.PI) / 180)); // Converted to quaternion by Three.js.
   mount.visible = false;
   tag.add(mount);
 }
 
-export function createUnvanquishedModel(template, weapons, ranged) {
+export function createUnvanquishedModel(template, weapons, ranged, melee) {
   const model = clone(template);
   const tag = model.getObjectByName('tag_weapon');
   if (!tag) throw new Error('Unvanquished weapon tag missing');
@@ -124,7 +93,7 @@ export function createUnvanquishedModel(template, weapons, ranged) {
   const height = box.getSize(new Vector3()).y;
   if (!(height > 0)) throw new Error('Unvanquished character has no geometry');
   mountVisual(tag, weapons[ranged], ranged, 'Weapon_Revolver', height);
-  mountVisual(tag, weapons.psaw, 'psaw', 'Weapon_Machete', height);
+  mountVisual(tag, weapons[melee], melee, 'Weapon_Machete', height);
   const group = new Group();
   group.add(model);
   // Source character faces +X; the boarding controller faces +Z.
@@ -142,30 +111,36 @@ export async function tryLoadUnvanquished(baseUrl, loader, dispose) {
     const response = await fetch(url + 'manifest.json');
     if (!response.ok || !response.headers.get('content-type')?.includes('json')) return null;
     if ((await response.json()).version !== 1) return null;
-    const entries = ['character', 'animations', ...Object.keys(unvanquishedWeapons)];
+    const entries = ['character', 'animations', ...Object.keys(weaponModels)];
     const results = await Promise.allSettled(
-      entries.map((id) => loader.loadAsync(url + id + '.glb'))
+      entries.map((id) =>
+        loader.loadAsync(
+          weaponModels[id]?.path ? baseUrl + weaponModels[id].path : url + id + '.glb'
+        )
+      )
     );
     for (const result of results) if (result.status === 'fulfilled') loaded.push(result.value);
     const failed = results.find((result) => result.status === 'rejected');
     if (failed) throw failed.reason;
     const assets = Object.fromEntries(entries.map((id, i) => [id, loaded[i]]));
     const weapons = Object.fromEntries(
-      Object.keys(unvanquishedWeapons).map((id) => [id, assets[id].scene])
+      Object.keys(weaponModels).map((id) => [id, assets[id].scene])
     );
     const scene = assets.character.scene;
-    const clipsByWeapon = Object.fromEntries(
-      Object.keys(unvanquishedWeapons).map((id) => [
-        id,
-        prepareUnvanquishedClips(assets.animations, id),
-      ])
-    );
+    const clipCache = new Map();
+    const clipsForWeapon = (ranged, melee) => {
+      const key = weaponClipKey(ranged, melee);
+      if (!clipCache.has(key)) {
+        clipCache.set(key, prepareUnvanquishedClips(assets.animations, ranged, melee));
+      }
+      return clipCache.get(key);
+    };
     return {
       loaded,
       weapons,
       teams: { player: { scene }, enemy: { scene } },
       unvanquished: true,
-      clipsByWeapon,
+      clipsForWeapon,
     };
   } catch (error) {
     loaded.forEach(dispose);

@@ -3379,3 +3379,15 @@ Die Revolverdarstellung ändert keine gespeicherten Waffen-IDs oder Kampfwerte.
 Animationszustand, Waffenhand und Mündungsposition werden aus der laufenden
 Szene abgeleitet. Bestehende taktische Snapshots und Career-Checkpoints bleiben
 maßgeblich; keine neue Speicherautorität, Save-Version oder Migration.
+
+## Persönliche Waffenfamilien und 3D-Zuordnung (PR #518)
+
+Die technisch gespeicherten IDs und numerischen Kampfprofile bleiben unverändert.
+Die Waffenfamilien Bolter, Nadelgewehr, Plasmagewehr, Meltergewehr und kurzes
+Kettenschwert erhalten neue Anzeigenamen entsprechend den Sojourn-Modellen.
+Vier nicht passende Fernkampfprofile werden aus dem aktiven Katalog genommen,
+bleiben aber für bestehende IDs und Salvage-Varianten vollständig auflösbar.
+Keine Migration von Crew-Ausrüstung oder Checkpoints, kein neuer State-Owner.
+Die Modelldatei, Grifftransformation und Animationszuordnung sind statische
+Präsentationsdaten; die Auswahl wird bei jeder Erstellung eines Boarding-Actors
+aus dem vorhandenen Ausrüstungsprofil abgeleitet.

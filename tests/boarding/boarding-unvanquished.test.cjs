@@ -7,18 +7,37 @@ const { AnimationMixer, Group, Vector3 } = require('three');
 
 const folder = path.resolve(__dirname, '../../public/boarding/unvanquished-local');
 
-async function load(file) {
+async function load(file, directory = folder) {
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-  const bytes = fs.readFileSync(path.join(folder, file + '.glb'));
+  const bytes = fs.readFileSync(path.join(directory, file + '.glb'));
   return new GLTFLoader().parseAsync(
     bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
     ''
   );
 }
 
+function checkCatalog(rangedVisual, meleeVisual, unvanquishedWeapons) {
+  assert.equal(Object.keys(unvanquishedWeapons).length, 10);
+  assert.equal(rangedVisual('sidearm'), 'blaster');
+  assert.equal(rangedVisual('shotgun'), 'shotgun');
+  assert.equal(rangedVisual('breacher'), 'rifle');
+  assert.equal(rangedVisual('stub_revolver'), 'revolver');
+  assert.equal(rangedVisual('bolt_pistol'), null);
+  assert.equal(rangedVisual('missing'), null);
+  assert.equal(meleeVisual('chainsword_short'), 'psaw');
+  assert.equal(meleeVisual('combat_knife'), 'machete');
+  assert.equal(meleeVisual('power_axe'), null);
+  assert.equal(rangedVisual('hotshot_lasgun'), 'lgun');
+  assert.equal(rangedVisual('salvage_needle_rifle_power'), 'mdriver');
+  assert.equal(rangedVisual('boltgun'), 'chaingun');
+  assert.equal(rangedVisual('melta_gun'), 'lcannon');
+  assert.equal(rangedVisual('flamer'), 'flamer');
+}
+
 async function run() {
   const {
     rangedVisual,
+    meleeVisual,
     unvanquishedWeapons,
     prepareUnvanquishedClips,
     createUnvanquishedModel,
@@ -31,15 +50,7 @@ async function run() {
     returnToBoardingIdle,
     setBoardingWeapon,
   } = await import('../../src/ui/boarding/boarding-animation.js');
-  assert.equal(Object.keys(unvanquishedWeapons).length, 10);
-  assert.equal(rangedVisual('sidearm'), 'blaster');
-  assert.equal(rangedVisual('shotgun'), 'shotgun');
-  assert.equal(rangedVisual('breacher'), 'prifle');
-  assert.equal(rangedVisual('hotshot_lasgun'), 'lgun');
-  assert.equal(rangedVisual('salvage_needle_rifle_power'), 'mdriver');
-  assert.equal(rangedVisual('boltgun'), 'chaingun');
-  assert.equal(rangedVisual('melta_gun'), 'lcannon');
-  assert.equal(rangedVisual('flamer'), 'flamer');
+  checkCatalog(rangedVisual, meleeVisual, unvanquishedWeapons);
   // No local proprietary conversions in a clean CI checkout.
   if (!fs.existsSync(path.join(folder, 'manifest.json'))) {
     const originalFetch = globalThis.fetch;
@@ -60,8 +71,8 @@ async function run() {
   const weapons = {};
   for (const id of Object.keys(unvanquishedWeapons)) weapons[id] = (await load(id)).scene;
   for (const ranged of Object.keys(unvanquishedWeapons).filter((id) => id !== 'psaw')) {
-    const clips = prepareUnvanquishedClips(animations, ranged);
-    const model = createUnvanquishedModel(character.scene, weapons, ranged);
+    const clips = prepareUnvanquishedClips(animations, ranged, 'psaw');
+    const model = createUnvanquishedModel(character.scene, weapons, ranged, 'psaw');
     const actor = {
       body: new Group(),
       model,
@@ -96,6 +107,28 @@ async function run() {
     playBoardingClip(actor, clips, boardingDeathClip, false, true);
     assert.equal(actor.action.getClip().name, boardingDeathClip);
   }
+  const standard = path.dirname(folder);
+  weapons.revolver = (await load('gun-revolver', standard)).scene;
+  weapons.machete = (await load('boarding-machete', standard)).scene;
+  const blades = createUnvanquishedModel(character.scene, weapons, 'revolver', 'machete');
+  const blade = blades.getObjectByName('Weapon_Machete');
+  assert(blade && blade.children[0].name === weapons.machete.name);
+  assert(blades.getObjectByName('Weapon_Revolver'));
+  assert(
+    prepareUnvanquishedClips(animations, 'revolver', 'machete').some(
+      (c) => c.name === boardingClips.melee.attack
+    )
+  );
+  assert(
+    prepareUnvanquishedClips(animations, null, null).some(
+      (c) => c.name === boardingClips.rifle.attack
+    )
+  );
+  const unsupported = createUnvanquishedModel(character.scene, weapons, null, null);
+  assert(!unsupported.getObjectByName('Weapon_Revolver'));
+  assert(!unsupported.getObjectByName('Weapon_Machete'));
+  const saw = createUnvanquishedModel(character.scene, weapons, 'rifle', 'psaw');
+  assert(saw.getObjectByName('Weapon_Machete'));
   delete globalThis.createImageBitmap;
   delete globalThis.self;
 }
