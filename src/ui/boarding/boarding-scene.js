@@ -1,6 +1,7 @@
 /* global document, window, requestAnimationFrame, cancelAnimationFrame */
 import * as THREE from 'three';
 import { createUnvanquishedModel, rangedVisual, meleeVisual } from './boarding-unvanquished.js';
+import { applyBoardingArmorPaint } from './boarding-armor-paint.js';
 import { createBoardingModel, loadBoardingAssets } from './boarding-assets.js';
 import { createBoardingWallKit, WALL_HEIGHT } from './boarding-wall-kit.js';
 import { wallVisualLayout } from './boarding-wall-layout.js';
@@ -250,11 +251,12 @@ export function createBoardingScene(onHex, onIdle) {
       actor.model = asset.unvanquished
         ? createUnvanquishedModel(template.scene, asset.weapons, ranged, melee)
         : createBoardingModel(template.scene, asset.weapons, actor.clips);
+      actor.owned.push(...applyBoardingArmorPaint(actor.model, unit.armorColor));
       actor.body.add(actor.model);
       actor.mixer = new THREE.AnimationMixer(actor.model);
     } else {
       const geometry = new THREE.CapsuleGeometry(0.23, 0.85, 4, 8);
-      const material = new THREE.MeshStandardMaterial({ color: 0x89979b });
+      const material = new THREE.MeshStandardMaterial({ color: unit.armorColor ?? 0x89979b });
       actor.owned.push(geometry, material);
       mesh(geometry, material, body, new THREE.Vector3(0, 0.68, 0));
     }

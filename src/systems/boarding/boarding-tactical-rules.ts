@@ -47,6 +47,7 @@ export function createUnit(template: BoardingUnitTemplate): BoardingUnit {
     id: template.id,
     name: template.name,
     portraitAssetUrl: template.portraitAssetUrl ?? null,
+    ...(template.armorColor ? { armorColor: template.armorColor } : {}),
     team: template.team,
     q: -1,
     r: -1,

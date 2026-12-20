@@ -3400,3 +3400,12 @@ werden keine Ausrüstungs-IDs, HP, Rüstungswerte oder persistenten Felder
 migriert. Bestehende taktische Checkpoints bleiben lesbar und behalten ihre
 gespeicherten Waffenprofile; die Trefferformel gilt zur Laufzeit. Keine neue
 Save-Version und kein neuer State-Owner.
+
+## 1vs1-Enterkampfkonfiguration (PR #518)
+
+Die individuellen Testtrupp-Ausrüstungen und Rüstungsfarben gehören ausschließlich
+zur flüchtigen lokalen PvP-Lobby. Sie überschreiben beim Start Kopien der
+bestehenden Crew-Templates, ohne Crew-Roster, Schiffsgefechte oder Karriere zu
+verändern. Die rein optische Farbe wird optional im taktischen Snapshot
+transportiert; direkte PvP-Gefechte haben weiterhin keine Checkpoints.
+Keine Änderung am Career-Save-Schema und keine Migration.

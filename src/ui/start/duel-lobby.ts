@@ -35,7 +35,9 @@ import { MINES_PER_SLOT } from '../../systems/combat/combat-loadout-mounts';
 import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
 import { createFleetNativeCombatPanel } from '../combat/fleet-native-combat-panel';
 import { createBoardingTacticalPanel } from '../boarding/boarding-tactical-panel';
-import { createDuelBoardingEncounter } from './duel-boarding';
+import { createDuelBoardingEncounter, type DuelBoardingLoadouts } from './duel-boarding';
+import { boardingSoldierCards, type SoldierDrafts } from './duel-boarding-config';
+import { combatBoardingCrew } from '../../systems/combat/combat-boarding-crew';
 import { boardingMaps, boardingWreckDecks } from '../../data/boarding/boarding-maps';
 import {
   createDuelArena,
@@ -209,7 +211,7 @@ function powerBudget(draft: DuelDraft): HTMLElement {
   return panel;
 }
 
-function crewSelector(draft: DuelDraft): HTMLLabelElement {
+function crewSelector(draft: DuelDraft, rerender = () => {}): HTMLLabelElement {
   const select = document.createElement('select');
   for (const member of crewDefinitions) {
     const option = document.createElement('option');
@@ -228,6 +230,7 @@ function crewSelector(draft: DuelDraft): HTMLLabelElement {
   select.value = draft.crewId;
   select.addEventListener('change', () => {
     draft.crewId = select.value;
+    rerender();
   });
   return createLabel('Crew / Kommandant', select);
 }
@@ -255,7 +258,7 @@ export function playerCard(
   }
   card.append(...mineSelectors(draft, ship, rerender));
   card.append(powerBudget(draft));
-  card.append(crewSelector(draft));
+  card.append(crewSelector(draft, rerender));
   return card;
 }
 
@@ -307,6 +310,27 @@ function duelSetups(
   }));
 }
 
+function duelModeTabs(space: HTMLElement, boarding: HTMLElement) {
+  const tabs = document.createElement('nav');
+  tabs.className = 'harrow-combat-tabs duel-mode-tabs';
+  tabs.setAttribute('aria-label', '1vs1 Spielmodus');
+  const spaceTab = document.createElement('button');
+  spaceTab.textContent = 'Raumkampf';
+  const boardingTab = document.createElement('button');
+  boardingTab.textContent = 'Enterkampf';
+  const show = (isBoarding: boolean) => {
+    space.hidden = isBoarding;
+    boarding.hidden = !isBoarding;
+    spaceTab.setAttribute('aria-current', isBoarding ? 'false' : 'page');
+    boardingTab.setAttribute('aria-current', isBoarding ? 'page' : 'false');
+  };
+  spaceTab.addEventListener('click', () => show(false));
+  boardingTab.addEventListener('click', () => show(true));
+  tabs.append(spaceTab, boardingTab);
+  show(false);
+  return tabs;
+}
+
 function createDuelLobbyShell(onBack: () => void) {
   const { mapLabel, mapSelect } = createDuelMapSelector();
   const boardingMapSelect = document.createElement('select');
@@ -323,31 +347,70 @@ function createDuelLobbyShell(onBack: () => void) {
   shell.className = 'harrow-duel';
   const title = document.createElement('h1');
   title.textContent = 'HARROWDRIFT · LOKALES DUELL';
-  const description = document.createElement('p');
-  description.textContent =
-    'Zwei Schiffe mit individuellen Waffen und Crewmitgliedern. Danach übernehmen die Kampf-KIs.';
-  const cards = document.createElement('div');
-  cards.className = 'harrow-duel__cards';
-  const actions = document.createElement('div');
-  actions.className = 'harrow-duel__actions';
   const back = document.createElement('button');
   back.textContent = 'Zurück zum Hauptmenü';
   back.addEventListener('click', onBack);
+  const space = document.createElement('section');
+  const boardingPane = document.createElement('section');
+  const cards = document.createElement('div');
+  cards.className = 'harrow-duel__cards';
+  const boardingCards = document.createElement('div');
+  boardingCards.className = 'harrow-duel__cards';
+  const actions = document.createElement('div');
+  actions.className = 'harrow-duel__actions';
   const fight = document.createElement('button');
   fight.textContent = 'Duell starten';
+  actions.append(fight);
+  const boardingActions = document.createElement('div');
+  boardingActions.className = 'harrow-duel__actions';
   const boarding = document.createElement('button');
   boarding.textContent = 'Enterkampf starten';
-  actions.append(back, fight, boarding);
-  shell.append(
-    title,
-    description,
-    mapLabel,
+  boardingActions.append(boarding);
+  const note = document.createElement('p');
+  note.className = 'duel-boarding-note';
+  note.textContent =
+    'Beide Trupps ausrüsten · Spieler 1 gegen KI · S = Schaden, RD = Rüstungsdurchdringung';
+  space.append(mapLabel, actions, cards);
+  boardingPane.append(
+    note,
     createLabel('Enterkampf-Karte', boardingMapSelect),
     createLabel('Enterkampf-Rolle (Spieler 1)', boardingRoleSelect),
-    actions,
-    cards
+    boardingActions,
+    boardingCards
   );
-  return { shell, cards, fight, boarding, mapSelect, boardingMapSelect, boardingRoleSelect };
+  shell.append(title, back, duelModeTabs(space, boardingPane), space, boardingPane);
+  return {
+    shell,
+    cards,
+    boardingCards,
+    fight,
+    boarding,
+    mapSelect,
+    boardingMapSelect,
+    boardingRoleSelect,
+  };
+}
+
+function boardingPlayerCard(
+  index: number,
+  draft: DuelDraft,
+  ships: readonly ShipDefinition[],
+  loadouts: SoldierDrafts,
+  rerender: () => void
+) {
+  const card = document.createElement('section');
+  card.className = 'harrow-duel__card';
+  const ship = ships.find((entry) => entry.id === draft.shipId) ?? ships[0]!;
+  const units = combatBoardingCrew(duelCombatant(index, draft, ship));
+  const title = document.createElement('h2');
+  title.textContent = 'Spieler ' + (index + 1) + ' · ' + units.length + ' Soldaten';
+  card.append(
+    title,
+    shipSelector(draft, ships, rerender),
+    crewSelector(draft, rerender),
+    ...boardingSoldierCards(units, loadouts, index)
+  );
+  return card;
 }
 
 function openDuelBoarding(
@@ -355,13 +418,15 @@ function openDuelBoarding(
   setups: ReturnType<typeof duelSetups>,
   onFinish: () => void,
   mapId: string,
-  playerAttacks: boolean
+  playerAttacks: boolean,
+  loadouts: DuelBoardingLoadouts
 ): ReturnType<typeof createBoardingTacticalPanel> {
   const seed = Math.floor(Math.random() * 0x7fffffff);
   const maps = [...boardingMaps, ...boardingWreckDecks];
   const encounter = createDuelBoardingEncounter(setups[0]!, setups[1]!, seed, {
     mapId: mapId || maps[seed % maps.length]!.id,
     playerAttacks,
+    loadouts,
   });
   return createBoardingTacticalPanel({
     root,
@@ -382,17 +447,54 @@ function createLobbySpaceCombat(setups: ReturnType<typeof duelSetups>, mapKind: 
   return createStrategicCombatService(setups[0]!, setups[1]!, seed, arena);
 }
 
+function createDuelLobbyConfiguration(onBack: () => void) {
+  const ships = getPlayerShipDefinitions();
+  const crewIds = [crewDefinitions[0]!.id, crewDefinitions[1]!.id] as const;
+  const drafts = createDefaultDuelDrafts(crewIds);
+  const boardingDrafts = createDefaultDuelDrafts(crewIds);
+  const {
+    shell,
+    cards,
+    boardingCards,
+    fight,
+    boarding,
+    mapSelect,
+    boardingMapSelect,
+    boardingRoleSelect,
+  } = createDuelLobbyShell(onBack);
+  const loadouts: [SoldierDrafts, SoldierDrafts] = [{}, {}];
+  const insignias = createTeamInsigniaPickers(['Spieler 1 · Symbol', 'Spieler 2 · Symbol']);
+  cards.before(insignias.element);
+  const render = (): void => {
+    cards.replaceChildren(...drafts.map((draft, index) => playerCard(index, draft, ships, render)));
+    boardingCards.replaceChildren(
+      ...boardingDrafts.map((draft, index) =>
+        boardingPlayerCard(index, draft, ships, loadouts[index]!, render)
+      )
+    );
+  };
+  render();
+  return {
+    shell,
+    fight,
+    boarding,
+    mapSelect,
+    boardingMapSelect,
+    boardingRoleSelect,
+    loadouts,
+    spaceSetups: () => duelSetups(drafts, ships, insignias.values()),
+    boardingSetups: () => duelSetups(boardingDrafts, ships),
+  };
+}
+
 export function createDuelLobby(
   root: HTMLElement,
   onBack: () => void,
   onCombatActiveChange: (active: boolean) => void = () => {}
 ): { destroy(): void } {
-  const ships = getPlayerShipDefinitions();
-  const drafts = createDefaultDuelDrafts([crewDefinitions[0]!.id, crewDefinitions[1]!.id]);
-  const { shell, cards, fight, boarding, mapSelect, boardingMapSelect, boardingRoleSelect } =
-    createDuelLobbyShell(onBack);
-  const insignias = createTeamInsigniaPickers(['Spieler 1 · Symbol', 'Spieler 2 · Symbol']);
-  cards.before(insignias.element);
+  const config = createDuelLobbyConfiguration(onBack);
+  const { shell, fight, boarding, mapSelect, boardingMapSelect, boardingRoleSelect, loadouts } =
+    config;
   root.replaceChildren(shell);
   let simulationPaused = false;
   const onPauseChange = (event: Event): void => {
@@ -421,25 +523,23 @@ export function createDuelLobby(
     root.replaceChildren(shell);
     onCombatActiveChange(false);
   };
-  const render = (): void => {
-    cards.replaceChildren(...drafts.map((draft, index) => playerCard(index, draft, ships, render)));
-  };
   boarding.addEventListener('click', () => {
     stopSpaceDuel();
     boardingPanel?.destroy();
     onCombatActiveChange(true);
     boardingPanel = openDuelBoarding(
       root,
-      duelSetups(drafts, ships, insignias.values()),
+      config.boardingSetups(),
       returnToLobby,
       boardingMapSelect.value,
-      boardingRoleSelect.value === 'attacker'
+      boardingRoleSelect.value === 'attacker',
+      loadouts
     );
   });
   fight.addEventListener('click', () => {
     stopSpaceDuel();
     const generation = duelGeneration;
-    const setups = duelSetups(drafts, ships, insignias.values());
+    const setups = config.spaceSetups();
     const hardpoints = getShipDefinition(setups[0]!.shipId)?.sprite.hardpoints;
     const combat = createLobbySpaceCombat(setups, mapSelect.value as DuelMapKind);
     onCombatActiveChange(true);
@@ -466,7 +566,6 @@ export function createDuelLobby(
     };
     frame = requestAnimationFrame(tick);
   });
-  render();
   return {
     destroy() {
       canceled = true;
