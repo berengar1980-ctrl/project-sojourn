@@ -3391,3 +3391,12 @@ Keine Migration von Crew-Ausrüstung oder Checkpoints, kein neuer State-Owner.
 Die Modelldatei, Grifftransformation und Animationszuordnung sind statische
 Präsentationsdaten; die Auswahl wird bei jeder Erstellung eines Boarding-Actors
 aus dem vorhandenen Ausrüstungsprofil abgeleitet.
+
+## Enterkampf-Balancing der Standardwaffen (PR #518)
+
+Die Grundtrefferchancen und vier persönliche Waffenprofile sind statische
+Kampfregeln. Neue Begegnungen erhalten die aktualisierten Waffenwerte; es
+werden keine Ausrüstungs-IDs, HP, Rüstungswerte oder persistenten Felder
+migriert. Bestehende taktische Checkpoints bleiben lesbar und behalten ihre
+gespeicherten Waffenprofile; die Trefferformel gilt zur Laufzeit. Keine neue
+Save-Version und kein neuer State-Owner.
