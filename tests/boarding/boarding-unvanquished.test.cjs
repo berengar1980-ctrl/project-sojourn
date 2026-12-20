@@ -99,29 +99,29 @@ function checkAttackMotion(actor, clips, names, play, idle) {
 }
 
 async function checkSword(character, animations, weapons, prepareClips, createModel, names) {
-  const { createBoardingSword, retargetSwordAttack } =
+  const { createBoardingSword, createSwordMotion } =
     await import('../../src/ui/boarding/boarding-unvanquished-sword.js');
-  const source = await load('boarding-ual', path.dirname(folder));
-  const motion = retargetSwordAttack(animations, source);
+  const motion = createSwordMotion(animations);
   weapons.sword = createBoardingSword();
   const model = createModel(character.scene, weapons, 'rifle', 'sword');
   const clips = prepareClips(animations, 'rifle', 'sword', motion);
   const clip = clips.find((c) => c.name === names.melee.attack);
-  assert(clip.duration > 1.5);
+  assert.equal(clip.duration, 1.75);
+  const source = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, '../../src/data/boarding/sojourn-sword-attack.json'))
+  );
+  const socket = source.tracks.find((track) => track.name === 'tag_weapon.quaternion');
+  assert.equal(socket.times.length, 11);
   const mixer = new AnimationMixer(model);
   const action = mixer.clipAction(clip).play();
   const tag = model.getObjectByName('tag_weapon');
-  mixer.setTime(0);
-  const start = tag.getWorldPosition(new Vector3());
-  mixer.setTime(clip.duration * 0.2);
-  const raised = tag.getWorldPosition(new Vector3());
-  mixer.setTime(clip.duration * 0.4);
-  const cut = tag.getWorldPosition(new Vector3());
-  assert(raised.y > start.y + 0.25, 'windup must raise the sword');
-  assert(cut.distanceTo(raised) > 0.5, 'slash must visibly traverse space');
-  assert(cut.z > start.z + 0.25, 'slash must reach forward');
-  mixer.setTime(clip.duration - 0.00001);
-  assert(tag.getWorldPosition(new Vector3()).distanceTo(start) < 0.02);
+  for (let i = 0; i < socket.times.length; i++) {
+    mixer.setTime(Math.min(socket.times[i], clip.duration - 0.000001));
+    const expected = socket.values.slice(i * 4, i * 4 + 4);
+    const actual = tag.quaternion.toArray();
+    const dot = Math.abs(expected.reduce((sum, value, j) => sum + value * actual[j], 0));
+    assert(dot > 0.999, 'edited socket rotation must be played');
+  }
   action.stop();
   assert(model.getObjectByName('Weapon_Machete').children[0].children.length >= 4);
 }

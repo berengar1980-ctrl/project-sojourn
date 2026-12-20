@@ -1,17 +1,14 @@
 import {
-  AnimationMixer,
+  AnimationClip,
   BoxGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
   Group,
   Mesh,
   MeshStandardMaterial,
-  Quaternion,
-  QuaternionKeyframeTrack,
   Shape,
-  Vector3,
 } from 'three';
-import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import swordAttackData from '../../data/boarding/sojourn-sword-attack.json' with { type: 'json' };
 
 // Original Sojourn blade. Grip origin is the weapon socket, blade extends +X.
 export function createBoardingSword() {
@@ -50,96 +47,20 @@ export function createBoardingSword() {
   return group;
 }
 
-const sourceToTarget = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2);
-const direction = (from, to) =>
-  to.getWorldPosition(new Vector3()).sub(from.getWorldPosition(new Vector3())).normalize();
-
-function alignWorldDirection(bone, current, desired) {
-  const rotation = new Quaternion().setFromUnitVectors(current, desired);
-  const world = rotation.multiply(bone.getWorldQuaternion(new Quaternion()));
-  bone.quaternion.copy(bone.parent.getWorldQuaternion(new Quaternion()).invert().multiply(world));
-  bone.updateWorldMatrix(true, true);
-}
-
-function retargetArm(from, to, side) {
-  const sourceNames = ['UpperArm_' + side, 'LowerArm_' + side, 'hand_' + side.toLowerCase()];
-  const targetNames = ['upper_arm' + side, 'forearm' + side, 'hand' + side];
-  const source = sourceNames.map((name) => from.getObjectByName(name));
-  const target = targetNames.map((name) => to.getObjectByName(name));
-  for (let i = 0; i < 2; i++) {
-    alignWorldDirection(
-      target[i],
-      direction(target[i], target[i + 1]),
-      direction(source[i], source[i + 1]).applyQuaternion(sourceToTarget)
-    );
-  }
-}
-
-// Transfer world-space segment directions rather than copying incompatible
-// local bone rotations. Preserve feet and finger grip from the target rig.
-export function retargetSwordAttack(target, source) {
-  const from = clone(source.scene);
-  const to = clone(target.scene);
-  const motion = source.animations.find((clip) => clip.name === 'UAL1_Sword_Attack');
+// The editor exports tracks already in the new rig's local coordinate system.
+// Use the authored pose data directly, rather than retargeting another clip.
+export function createSwordMotion(target) {
+  const attack = AnimationClip.parse(swordAttackData);
   const pose = target.animations.find((clip) => clip.name === 'blaster_delta');
-  if (!motion || !pose) throw new Error('Sword animation or target stance missing');
-  const fromMixer = new AnimationMixer(from);
-  fromMixer.clipAction(motion).play();
-  fromMixer.update(0);
-  const toMixer = new AnimationMixer(to);
-  toMixer.clipAction(pose).play();
-  toMixer.update(0);
-  const names = ['spine', 'upper_armR', 'forearmR', 'handR', 'upper_armL', 'forearmL'];
-  const bones = names.map((name) => to.getObjectByName(name));
-  let first = null;
-  const sourceHand = from.getObjectByName('hand_r');
-  // At the start of the source swing the sword points up and slightly forward.
-  const bladeAxis = new Vector3(0, 0.9, 0.4)
-    .normalize()
-    .applyQuaternion(sourceHand.getWorldQuaternion(new Quaternion()).invert());
-  const socket = to.getObjectByName('tag_weapon');
-  const samples = 46;
-  const times = [];
-  const values = bones.map(() => []);
-  const shoulderDirection = (rig, left, right) =>
-    direction(rig.getObjectByName(left), rig.getObjectByName(right));
-  for (let i = 0; i <= samples; i++) {
-    const time = (i / samples) * motion.duration;
-    fromMixer.setTime(Math.min(time, motion.duration - 0.00001));
-    to.updateMatrixWorld(true);
-    alignWorldDirection(
-      bones[0],
-      shoulderDirection(to, 'upper_armL', 'upper_armR'),
-      shoulderDirection(from, 'UpperArm_L', 'UpperArm_R').applyQuaternion(sourceToTarget)
-    );
-    retargetArm(from, to, 'R');
-    retargetArm(from, to, 'L');
-    const desiredBlade = bladeAxis
-      .clone()
-      .applyQuaternion(sourceHand.getWorldQuaternion(new Quaternion()))
-      .applyQuaternion(sourceToTarget);
-    const currentBlade = new Vector3(1, 0, 0).applyQuaternion(
-      socket.getWorldQuaternion(new Quaternion())
-    );
-    alignWorldDirection(bones[3], currentBlade, desiredBlade);
-    // Transport the previous frame rather than re-solving from rest; this
-    // avoids a wrist flip when two directions become almost opposite.
-    if (!first) first = bones.map((bone) => bone.quaternion.clone());
-    const recovery = Math.max(0, (i / samples - 0.85) / 0.15);
-    if (recovery > 0) bones.forEach((bone, index) => bone.quaternion.slerp(first[index], recovery));
-    times.push(time);
-    bones.forEach((bone, index) => values[index].push(...bone.quaternion.toArray()));
-  }
-  fromMixer.stopAllAction();
-  toMixer.stopAllAction();
-  const attack = pose.clone();
-  attack.duration = motion.duration;
-  attack.tracks = attack.tracks.map((track) => {
-    const index = names.indexOf(track.name.replace('.quaternion', ''));
-    return index >= 0 && track.name.endsWith('.quaternion')
-      ? new QuaternionKeyframeTrack(track.name, times, values[index])
-      : track;
-  });
+  if (!pose || !attack.validate() || !Number.isFinite(attack.duration) || attack.duration <= 0)
+    throw new Error('Invalid authored sword animation');
+  const expected = new Map(pose.tracks.map((track) => [track.name, track.getValueSize()]));
+  if (
+    attack.tracks.length !== expected.size ||
+    new Set(attack.tracks.map((track) => track.name)).size !== expected.size ||
+    attack.tracks.some((track) => expected.get(track.name) !== track.getValueSize())
+  )
+    throw new Error('Authored sword animation does not match the Unvanquished rig');
   const stance = attack.clone();
   stance.tracks.forEach((track) => track.trim(0, 0));
   stance.duration = 1;

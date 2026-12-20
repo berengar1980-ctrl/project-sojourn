@@ -38,11 +38,13 @@ attribution requirements are verified.
 - Starter knife profiles now display as a new original Sojourn boarding sword,
   retaining their stable IDs and original stats. Sword profiles share the blade
   geometry. The motorized saw and breaching tool still use the Pain Saw model.
-- The sword attack uses the existing UAL Sword Attack motion, transferred onto
-  the new rig using world-space arm segment directions and a calibrated blade
-  axis. Sword motion and mesh are prepared at runtime; no new local import.
-  Saw attacks retain the native six-cycle attack. Unmatched melee profiles
-  retain a provisional movement and no local mesh.
+- The sword attack uses the player's exported animation from the Sojourn
+  keyframe editor (1.75 seconds, 11 authored poses). It is stored as
+  `src/data/boarding/sojourn-sword-attack.json` and played directly on the
+  Unvanquished rig; the initial pose is also the sword stance. Static tracks
+  are stored once without changing their motion. The previous runtime
+  retargeting is no longer needed. Saw attacks retain the native six-cycle
+  attack; unmatched melee profiles retain a provisional movement and no mesh.
 - Model size, rotation, pose and attack are resolved centrally from the selected
   profile. Team roles and combat mechanics are unchanged.
 - The V6 size ratios and shotgun/flamer starting orientations are used; other weapons use a provisional common -90° Y rotation for the MD3 long axis. Exact

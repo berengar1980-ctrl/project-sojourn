@@ -1,6 +1,6 @@
 /* global fetch, console */
 import { Box3, Group, Vector3 } from 'three';
-import { createBoardingSword, retargetSwordAttack } from './boarding-unvanquished-sword.js';
+import { createBoardingSword, createSwordMotion } from './boarding-unvanquished-sword.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { boardingClips, boardingDeathClip } from './boarding-animation.js';
 import {
@@ -139,15 +139,11 @@ export async function tryLoadUnvanquished(baseUrl, loader, dispose) {
     if (!response.ok || !response.headers.get('content-type')?.includes('json')) return null;
     if ((await response.json()).version !== 1) return null;
     const weaponIds = Object.keys(weaponModels).filter((id) => id !== 'sword');
-    const entries = ['character', 'animations', 'swordMotion', ...weaponIds];
+    const entries = ['character', 'animations', ...weaponIds];
     const results = await Promise.allSettled(
       entries.map((id) =>
         loader.loadAsync(
-          id === 'swordMotion'
-            ? baseUrl + 'boarding/boarding-ual.glb'
-            : weaponModels[id]?.path
-              ? baseUrl + weaponModels[id].path
-              : url + id + '.glb'
+          weaponModels[id]?.path ? baseUrl + weaponModels[id].path : url + id + '.glb'
         )
       )
     );
@@ -158,7 +154,7 @@ export async function tryLoadUnvanquished(baseUrl, loader, dispose) {
     const weapons = Object.fromEntries(weaponIds.map((id) => [id, assets[id].scene]));
     weapons.sword = createBoardingSword();
     loaded.push({ scene: weapons.sword });
-    const swordMotion = retargetSwordAttack(assets.animations, assets.swordMotion);
+    const swordMotion = createSwordMotion(assets.animations);
     const scene = assets.character.scene;
     const clipCache = new Map();
     const clipsForWeapon = (ranged, melee) => {
