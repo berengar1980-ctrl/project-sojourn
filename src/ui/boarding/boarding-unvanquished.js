@@ -2,7 +2,11 @@
 import { Box3, Group, Vector3 } from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { boardingClips, boardingDeathClip } from './boarding-animation.js';
-import { makeMeleeAttack, makeRangedAttack } from './boarding-unvanquished-attacks.js';
+import {
+  makeMeleeAttack,
+  makeRangedAttack,
+  makeSawAttack,
+} from './boarding-unvanquished-attacks.js';
 
 import {
   weaponModels,
@@ -59,11 +63,13 @@ export function prepareUnvanquishedClips(source, ranged, melee) {
     stance.duration = 1;
     result.push(stance);
     result.push(alias('walk', names.walk, pose));
-    result.push(
-      mode === 'melee'
-        ? makeMeleeAttack(stance, names.attack)
-        : makeRangedAttack(stance, find(attack), names.attack)
-    );
+    if (mode === 'melee') {
+      result.push(
+        weapon === 'psaw'
+          ? makeSawAttack(find(attack), names.attack)
+          : makeMeleeAttack(stance, names.attack)
+      );
+    } else result.push(makeRangedAttack(stance, find(attack), names.attack));
   }
   // Source has no verified dedicated hit reaction. A short hold is safer than a false death.
   const hit = alias('idle', boardingClips.rifle.hit);

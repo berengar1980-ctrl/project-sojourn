@@ -26,9 +26,36 @@ export function makeRangedAttack(stance, source, name) {
   return clip;
 }
 
-// The original saw clip is a brief motor/recoil motion, not a melee swing.
-// Generate a controlled windup, forward thrust and recovery from the actual
-// weapon stance, rotating the torso as a unit so the two-handed grip stays intact.
+// Fold six native cycles into one finite attack. The existing combat queue
+// can wait for the full second, then restore the normal weapon stance.
+export function makeSawAttack(source, name) {
+  const repeats = 6;
+  const duration = 1;
+  const clip = source.clone();
+  clip.name = name;
+  clip.duration = duration;
+  clip.tracks = clip.tracks.map((track) => {
+    if (track.times.length <= 1) return track;
+    const stride = track.getValueSize();
+    const times = [];
+    const values = [];
+    for (let cycle = 0; cycle < repeats; cycle++) {
+      for (let i = 0; i < track.times.length; i++) {
+        const phase = track.times[i] / source.duration;
+        // The next cycle starts at the same instant as the previous endpoint.
+        if (phase >= 1 && cycle < repeats - 1) continue;
+        times.push(((cycle + phase) / repeats) * duration);
+        values.push(...track.values.slice(i * stride, (i + 1) * stride));
+      }
+    }
+    track.times = new Float32Array(times);
+    track.values = new Float32Array(values);
+    return track;
+  });
+  return clip;
+}
+
+// Provisional movement for other melee equipment that has no native clip.
 export function makeMeleeAttack(stance, name) {
   const clip = stance.clone();
   clip.name = name;

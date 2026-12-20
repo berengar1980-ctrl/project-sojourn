@@ -59,6 +59,21 @@ function checkWalkingCycle(prepareClips, boardingClips) {
   assert.equal(walk.tracks[0].times.length, 4);
 }
 
+function checkSawLoop(makeSawAttack) {
+  const source = new AnimationClip('psaw_attack', 1 / 6, [
+    new NumberKeyframeTrack('motor.test', [0, 1 / 12, 1 / 6], [0, 1, 0]),
+  ]);
+  const clip = makeSawAttack(source, 'saw');
+  assert.equal(clip.duration, 1);
+  assert.equal(source.tracks[0].times.length, 3);
+  const interpolant = clip.tracks[0].createInterpolant();
+  for (let cycle = 0; cycle < 6; cycle++) {
+    assert(Math.abs(interpolant.evaluate(cycle / 6)[0]) < 0.00001);
+    assert(Math.abs(interpolant.evaluate((cycle + 0.5) / 6)[0] - 1) < 0.00001);
+  }
+  assert(Math.abs(interpolant.evaluate(1)[0]) < 0.00001);
+}
+
 function checkAttackMotion(actor, clips, names, play, idle) {
   for (const mode of ['rifle', 'melee']) {
     actor.mode = mode;
@@ -71,7 +86,9 @@ function checkAttackMotion(actor, clips, names, play, idle) {
     const attack = actor.action;
     assert(attack.getClip().duration >= 0.48);
     actor.mixer.update(attack.getClip().duration * 0.45);
-    assert(initial.angleTo(hand.quaternion) < 0.001, 'attack must preserve the weapon grip');
+    if (mode === 'rifle') {
+      assert(initial.angleTo(hand.quaternion) < 0.001, 'attack must preserve the weapon grip');
+    } else assert.equal(attack.getClip().duration, 1);
     assert(position.distanceTo(tag.getWorldPosition(new Vector3())) > 0.001);
     actor.mixer.update(attack.getClip().duration);
     idle(actor, clips);
@@ -97,6 +114,8 @@ async function run() {
     returnToBoardingIdle,
     setBoardingWeapon,
   } = await import('../../src/ui/boarding/boarding-animation.js');
+  const { makeSawAttack } = await import('../../src/ui/boarding/boarding-unvanquished-attacks.js');
+  checkSawLoop(makeSawAttack);
   checkCatalog(rangedVisual, meleeVisual, unvanquishedWeapons);
   checkWalkingCycle(prepareUnvanquishedClips, boardingClips);
   // No local proprietary conversions in a clean CI checkout.

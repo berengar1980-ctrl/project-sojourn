@@ -39,9 +39,10 @@ attribution requirements are verified.
   their stable IDs and original stats. They use the actual Pain Saw model, as do
   the motorized saw and breaching tool. Other unmatched melee profiles remain
   usable but have no local mesh; the old machete is not loaded in this bundle.
-- Melee uses a new windup, thrust and recovery built on the weapon pose; ranged
-  attacks preserve the grip and transfer recoil onto the selected weapon stance.
-  The original very short saw and blaster clips are not full combat sequences.
+- Saw attacks repeat the native `psaw_attack` six times over one second,
+  then return to the ready stance. Other melee profiles retain a provisional
+  movement. Ranged attacks preserve the grip and transfer recoil onto the
+  selected weapon stance.
 - Model size, rotation, pose and attack are resolved centrally from the selected
   profile. Team roles and combat mechanics are unchanged.
 - The V6 size ratios and shotgun/flamer starting orientations are used; other weapons use a provisional common -90° Y rotation for the MD3 long axis. Exact
