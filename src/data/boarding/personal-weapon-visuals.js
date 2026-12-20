@@ -22,12 +22,6 @@ export const weaponModels = {
     pose: 'blaster',
     muzzleEnd: 'min',
   },
-  machete: {
-    size: 0.32,
-    rotation: [0, -90, 0],
-    path: 'boarding/boarding-machete.glb',
-    pose: 'psaw',
-  },
 };
 
 // These are actual Sojourn profile IDs; variants share geometry, not combat statistics.
@@ -64,18 +58,18 @@ export const retiredPersonalRangedIds = Object.keys(rangedWeaponModels).filter(
 );
 
 export const meleeWeaponModels = {
-  knife: 'machete',
+  knife: 'psaw',
   baton: null,
   'breaching-tool': 'psaw',
-  combat_knife: 'machete',
-  mono_knife: 'machete',
+  combat_knife: 'psaw',
+  mono_knife: null,
   chainsword_short: 'psaw',
   power_axe: null,
-  power_sword: 'machete',
+  power_sword: null,
   shock_maul: null,
   shock_baton: null,
   void_hatchet: null,
-  dueling_blade: 'machete',
+  dueling_blade: null,
 };
 
 function resolveModel(id, catalog) {
@@ -92,7 +86,7 @@ export const rangedVisual = (id) => resolveModel(id, rangedWeaponModels);
 export const meleeVisual = (id) => resolveModel(id, meleeWeaponModels);
 
 export function weaponAnimationProfile(id, mode) {
-  const pose = weaponModels[id]?.pose ?? id ?? (mode === 'melee' ? 'psaw' : 'rifle');
+  const pose = weaponModels[id]?.pose ?? id ?? (mode === 'melee' ? 'blaster' : 'rifle');
   const attack =
     mode === 'melee' ? 'psaw_attack' : pose === 'blaster' ? 'blaster_attack' : 'attack';
   return { pose: pose + '_delta', attack };

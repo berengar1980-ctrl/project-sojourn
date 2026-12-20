@@ -2,6 +2,7 @@
 import { Box3, Group, Vector3 } from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { boardingClips, boardingDeathClip } from './boarding-animation.js';
+import { makeMeleeAttack, makeRangedAttack } from './boarding-unvanquished-attacks.js';
 
 import {
   weaponModels,
@@ -26,7 +27,7 @@ export function prepareUnvanquishedClips(source, ranged, melee) {
     return clip;
   };
   const upper =
-    /^(shoulder|upper_arm|forearm|hand|finger_|thumb|IKhand|IKfinger|IKthumb|elbow|IKshoulder|tag_weapon)/;
+    /^(spine|ribs|neck|head|shoulder|upper_arm|forearm|hand|finger_|thumb|IKhand|IKfinger|IKthumb|elbow|IKshoulder|tag_weapon)/;
   const alias = (name, target, pose) => {
     const clip = find(name).clone();
     clip.name = target;
@@ -53,9 +54,16 @@ export function prepareUnvanquishedClips(source, ranged, melee) {
   ]) {
     const names = boardingClips[mode];
     const { pose, attack } = weaponAnimationProfile(weapon, mode);
-    result.push(alias('idle', names.idle, pose));
+    const stance = find(pose).clone();
+    stance.name = names.idle;
+    stance.duration = 1;
+    result.push(stance);
     result.push(alias('walk', names.walk, pose));
-    result.push(alias(attack, names.attack));
+    result.push(
+      mode === 'melee'
+        ? makeMeleeAttack(stance, names.attack)
+        : makeRangedAttack(stance, find(attack), names.attack)
+    );
   }
   // Source has no verified dedicated hit reaction. A short hold is safer than a false death.
   const hit = alias('idle', boardingClips.rifle.hit);

@@ -1,0 +1,67 @@
+import { Quaternion, QuaternionKeyframeTrack, Vector3 } from 'three';
+
+const recoilBones = /^(spine|ribs|shoulder|upper_arm|forearm)/;
+
+// Transfer the source recoil relative to its own first frame, not its absolute
+// rifle pose. Each weapon keeps its own grip, fingers, wrist and weapon tag.
+export function makeRangedAttack(stance, source, name) {
+  const clip = stance.clone();
+  clip.name = name;
+  clip.duration = 0.48;
+  const sourceTracks = new Map(source.tracks.map((track) => [track.name, track]));
+  clip.tracks = clip.tracks.map((track) => {
+    const motion = sourceTracks.get(track.name);
+    if (!motion || !recoilBones.test(track.name) || !track.name.endsWith('.quaternion'))
+      return track;
+    const base = new Quaternion().fromArray(track.values);
+    const inverseStart = new Quaternion().fromArray(motion.values).invert();
+    const values = [];
+    for (let i = 0; i < motion.values.length; i += 4) {
+      const delta = inverseStart.clone().multiply(new Quaternion().fromArray(motion.values, i));
+      values.push(...base.clone().multiply(delta).normalize().toArray());
+    }
+    const times = Array.from(motion.times, (time) => (time / source.duration) * clip.duration);
+    return new QuaternionKeyframeTrack(track.name, times, values);
+  });
+  return clip;
+}
+
+// The original saw clip is a brief motor/recoil motion, not a melee swing.
+// Generate a controlled windup, forward thrust and recovery from the actual
+// weapon stance, rotating the torso as a unit so the two-handed grip stays intact.
+export function makeMeleeAttack(stance, name) {
+  const clip = stance.clone();
+  clip.name = name;
+  clip.duration = 0.78;
+  const get = (bone) => clip.tracks.find((track) => track.name === bone + '.quaternion');
+  const hips = get('hips');
+  const spine = get('spine');
+  if (!hips || !spine) return clip;
+  const parent = new Quaternion().fromArray(hips.values).invert();
+  const pitchAxis = new Vector3(0, 0, 1).applyQuaternion(parent);
+  const yawAxis = new Vector3(0, 1, 0).applyQuaternion(parent);
+  const base = new Quaternion().fromArray(spine.values);
+  const values = [];
+  for (const [pitch, yaw] of [
+    [0, 0],
+    [0.15, -0.26],
+    [-0.38, 0.2],
+    [-0.17, 0.09],
+    [0, 0],
+  ]) {
+    values.push(
+      ...new Quaternion()
+        .setFromAxisAngle(pitchAxis, pitch)
+        .multiply(new Quaternion().setFromAxisAngle(yawAxis, yaw))
+        .multiply(base)
+        .normalize()
+        .toArray()
+    );
+  }
+  clip.tracks = clip.tracks.map((track) =>
+    track === spine
+      ? new QuaternionKeyframeTrack(track.name, [0, 0.19, 0.35, 0.49, 0.78], values)
+      : track
+  );
+  return clip;
+}

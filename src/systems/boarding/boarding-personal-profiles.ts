@@ -267,7 +267,7 @@ export function knownPersonalRangedId(id: string): boolean {
 export const personalMeleeProfiles: Readonly<Record<string, BoardingMeleeProfile>> = {
   combat_knife: {
     id: 'combat_knife',
-    name: 'Kampfmesser',
+    name: 'Kompakte Kampfsäge',
     hitBonus: 12,
     damage: 3,
     armorPenetration: 0,

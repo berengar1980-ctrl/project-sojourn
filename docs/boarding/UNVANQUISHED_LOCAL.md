@@ -35,11 +35,13 @@ attribution requirements are verified.
   needle pistol. Existing saves and salvage variants still resolve their stats;
   in the local renderer those retired items have no weapon mesh. Unknown IDs
   likewise do not silently select a rifle.
-- Only a saw or breaching tool mounts the Pain Saw. Existing bladed melee weapons
-  use the available Sojourn machete as a provisional visual; axes, batons and
-  other unmatched melee equipment keep their profiles but do not mount an
-  incorrect saw. The local melee animation remains provisional until additional
-  animations/models are available. The stub revolver uses the existing revolver.
+- The starter knife profiles now display and are named compact combat saw, keeping
+  their stable IDs and original stats. They use the actual Pain Saw model, as do
+  the motorized saw and breaching tool. Other unmatched melee profiles remain
+  usable but have no local mesh; the old machete is not loaded in this bundle.
+- Melee uses a new windup, thrust and recovery built on the weapon pose; ranged
+  attacks preserve the grip and transfer recoil onto the selected weapon stance.
+  The original very short saw and blaster clips are not full combat sequences.
 - Model size, rotation, pose and attack are resolved centrally from the selected
   profile. Team roles and combat mechanics are unchanged.
 - The V6 size ratios and shotgun/flamer starting orientations are used; other weapons use a provisional common -90° Y rotation for the MD3 long axis. Exact

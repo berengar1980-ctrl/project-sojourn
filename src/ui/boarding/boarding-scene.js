@@ -115,6 +115,7 @@ export function createBoardingScene(onHex, onIdle) {
   const queue = [];
   let wasBusy = false;
   let tracer = null;
+  let tracerRemaining = 0;
 
   // CylinderGeometry groups: side, top cap, bottom cap. Share the four maps
   // and the untextured sides across all cells; only the cap tint is per cell.
@@ -231,6 +232,7 @@ export function createBoardingScene(onHex, onIdle) {
       ap: unit.ap,
       name: unit.name,
       hex: { q: unit.q, r: unit.r },
+      readyMode: unit.weapon.range > 0 ? 'rifle' : 'melee',
       mode: unit.weapon.range > 0 ? 'rifle' : 'melee',
       mixer: null,
       model: null,
@@ -570,6 +572,7 @@ export function createBoardingScene(onHex, onIdle) {
       new THREE.LineBasicMaterial({ color: 0xffdd85, transparent: true, opacity: 0.9 })
     );
     scene.add(tracer);
+    tracerRemaining = 0.12;
   }
 
   function clearTracer() {
@@ -578,6 +581,7 @@ export function createBoardingScene(onHex, onIdle) {
     tracer.geometry.dispose();
     tracer.material.dispose();
     tracer = null;
+    tracerRemaining = 0;
   }
 
   function begin(event) {
@@ -606,7 +610,13 @@ export function createBoardingScene(onHex, onIdle) {
     }
     weapon(actor, event.melee ? 'melee' : 'rifle');
     face(actor, event.aim);
-    play(actor, clipNames[actor.mode].attack, false);
+    playBoardingClip(
+      actor,
+      actor.clips,
+      clipNames[actor.mode].attack,
+      false,
+      Boolean(asset?.unvanquished)
+    );
     const duration = actor.action?.getClip().duration ?? (event.melee ? 1.53 : 0.63);
     return {
       kind: 'attack',
@@ -615,6 +625,8 @@ export function createBoardingScene(onHex, onIdle) {
       elapsed: 0,
       impact: duration * (event.melee ? 0.45 : 0.28),
       duration,
+      animationDuration: duration,
+      returned: false,
       applied: false,
     };
   }
@@ -638,14 +650,18 @@ export function createBoardingScene(onHex, onIdle) {
         if (!target.mixer) target.body.rotation.x = -Math.PI / 2;
         action.duration = Math.max(action.duration, action.elapsed + 1.6);
       } else {
-        play(target, clipNames[target.mode].hit, false);
+        if (asset?.unvanquished) returnToBoardingIdle(target, target.clips);
+        else play(target, clipNames[target.mode].hit, false);
         action.duration = Math.max(action.duration, action.elapsed + 0.6);
       }
     }
   }
 
   function advance(dt) {
-    if (!active && queue.length) active = begin(queue.shift());
+    if (!active && queue.length) {
+      active = begin(queue.shift());
+      if (active) return;
+    }
     if (active) {
       active.elapsed += dt;
       const actor = active.actor;
@@ -673,9 +689,13 @@ export function createBoardingScene(onHex, onIdle) {
         }
       } else {
         if (!active.applied && active.elapsed >= active.impact) applyImpact(active);
-        if (tracer && active.elapsed > active.impact + 0.12) clearTracer();
-        if (active.elapsed >= active.duration) {
+        if (!active.returned && active.elapsed >= active.animationDuration) {
+          active.returned = true;
+          if (asset?.unvanquished) weapon(actor, actor.readyMode);
           returnToBoardingIdle(actor, actor.clips);
+        }
+        if (active.elapsed >= active.duration) {
+          clearTracer();
           for (const result of active.event.results) {
             const target = actors.get(result.targetId);
             if (target && result.hit && target !== actor) {
@@ -705,6 +725,7 @@ export function createBoardingScene(onHex, onIdle) {
     previousTime = now;
     for (const object of doors.values()) wallKit.advanceDoor(object, dt);
     if (extractionDoor) wallKit.advanceDoor(extractionDoor, dt);
+    if (tracer && (tracerRemaining -= dt) <= 0) clearTracer();
     advance(dt);
     if (!host.isConnected || viewport.clientWidth < 2 || viewport.clientHeight < 2) return;
     const w = viewport.clientWidth;

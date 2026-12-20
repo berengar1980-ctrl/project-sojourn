@@ -25,7 +25,7 @@ function checkCatalog(rangedVisual, meleeVisual, unvanquishedWeapons) {
   assert.equal(rangedVisual('bolt_pistol'), null);
   assert.equal(rangedVisual('missing'), null);
   assert.equal(meleeVisual('chainsword_short'), 'psaw');
-  assert.equal(meleeVisual('combat_knife'), 'machete');
+  assert.equal(meleeVisual('combat_knife'), 'psaw');
   assert.equal(meleeVisual('power_axe'), null);
   assert.equal(rangedVisual('hotshot_lasgun'), 'lgun');
   assert.equal(rangedVisual('salvage_needle_rifle_power'), 'mdriver');
@@ -57,6 +57,28 @@ function checkWalkingCycle(prepareClips, boardingClips) {
   }
   assert(walk.duration > end, 'the source clip must remain intact');
   assert.equal(walk.tracks[0].times.length, 4);
+}
+
+function checkAttackMotion(actor, clips, names, play, idle) {
+  for (const mode of ['rifle', 'melee']) {
+    actor.mode = mode;
+    play(actor, clips, names[mode].idle, true, true);
+    const hand = actor.model.getObjectByName('handR');
+    const initial = hand.quaternion.clone();
+    const tag = actor.model.getObjectByName('tag_weapon');
+    const position = tag.getWorldPosition(new Vector3());
+    play(actor, clips, names[mode].attack, false, true);
+    const attack = actor.action;
+    assert(attack.getClip().duration >= 0.48);
+    actor.mixer.update(attack.getClip().duration * 0.45);
+    assert(initial.angleTo(hand.quaternion) < 0.001, 'attack must preserve the weapon grip');
+    assert(position.distanceTo(tag.getWorldPosition(new Vector3())) > 0.001);
+    actor.mixer.update(attack.getClip().duration);
+    idle(actor, clips);
+    assert(initial.angleTo(hand.quaternion) < 0.001);
+    assert(!attack.isScheduled());
+  }
+  actor.mode = 'rifle';
 }
 
 async function run() {
@@ -112,6 +134,7 @@ async function run() {
     assert.equal(gun.parent.name, 'tag_weapon');
     assert.equal(saw.parent, gun.parent);
     assert(model.getObjectByName('Revolver_Muzzle'));
+    checkAttackMotion(actor, clips, boardingClips, playBoardingClip, returnToBoardingIdle);
     if (ranged === 'shotgun') {
       playBoardingClip(actor, clips, boardingClips.rifle.idle, true, true);
       model.updateMatrixWorld(true);
@@ -135,13 +158,12 @@ async function run() {
   }
   const standard = path.dirname(folder);
   weapons.revolver = (await load('gun-revolver', standard)).scene;
-  weapons.machete = (await load('boarding-machete', standard)).scene;
-  const blades = createUnvanquishedModel(character.scene, weapons, 'revolver', 'machete');
+  const blades = createUnvanquishedModel(character.scene, weapons, 'revolver', 'psaw');
   const blade = blades.getObjectByName('Weapon_Machete');
-  assert(blade && blade.children[0].name === weapons.machete.name);
+  assert(blade && blade.children[0].name === weapons.psaw.name);
   assert(blades.getObjectByName('Weapon_Revolver'));
   assert(
-    prepareUnvanquishedClips(animations, 'revolver', 'machete').some(
+    prepareUnvanquishedClips(animations, 'revolver', 'psaw').some(
       (c) => c.name === boardingClips.melee.attack
     )
   );
