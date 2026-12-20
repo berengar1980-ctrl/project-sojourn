@@ -30,6 +30,12 @@ export function prepareUnvanquishedClips(source, ranged, melee) {
   const alias = (name, target, pose) => {
     const clip = find(name).clone();
     clip.name = target;
+    // The exported walk repeats its starting leg pose at frame 70, then holds it
+    // until frame 89. Loop at the actual stride boundary, not the idle tail.
+    if (name === 'walk') {
+      clip.duration = Math.min(clip.duration, Math.fround(70 / 60));
+      clip.trim();
+    }
     if (pose) {
       clip.tracks = clip.tracks.filter((track) => !upper.test(track.name));
       for (const track of find(pose).tracks.filter((t) => upper.test(t.name))) {

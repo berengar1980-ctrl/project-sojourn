@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { AnimationMixer, Group, Vector3 } = require('three');
+const { AnimationClip, AnimationMixer, Group, NumberKeyframeTrack, Vector3 } = require('three');
 
 const folder = path.resolve(__dirname, '../../public/boarding/unvanquished-local');
 
@@ -34,6 +34,31 @@ function checkCatalog(rangedVisual, meleeVisual, unvanquishedWeapons) {
   assert.equal(rangedVisual('flamer'), 'flamer');
 }
 
+function checkWalkingCycle(prepareClips, boardingClips) {
+  const end = Math.fround(70 / 60);
+  const names = ['idle', 'walk', 'rifle_delta', 'psaw_delta', 'attack', 'psaw_attack', 'death2'];
+  const source = {
+    animations: names.map(
+      (name) =>
+        new AnimationClip(name, -1, [
+          new NumberKeyframeTrack('foot.L.test', [0, 0.6, end, 89 / 60], [0, 1, 0, 0]),
+        ])
+    ),
+  };
+  const walk = source.animations.find((clip) => clip.name === 'walk');
+  const clips = prepareClips(source, 'rifle', 'psaw');
+  for (const mode of ['rifle', 'melee']) {
+    const cycle = clips.find((clip) => clip.name === boardingClips[mode].walk);
+    assert.equal(cycle.duration, end);
+    const track = cycle.tracks[0];
+    assert.equal(track.times.at(-1), end);
+    assert.equal(track.values.at(-1), track.values[0]);
+    assert.equal(track.values.length, 3);
+  }
+  assert(walk.duration > end, 'the source clip must remain intact');
+  assert.equal(walk.tracks[0].times.length, 4);
+}
+
 async function run() {
   const {
     rangedVisual,
@@ -51,6 +76,7 @@ async function run() {
     setBoardingWeapon,
   } = await import('../../src/ui/boarding/boarding-animation.js');
   checkCatalog(rangedVisual, meleeVisual, unvanquishedWeapons);
+  checkWalkingCycle(prepareUnvanquishedClips, boardingClips);
   // No local proprietary conversions in a clean CI checkout.
   if (!fs.existsSync(path.join(folder, 'manifest.json'))) {
     const originalFetch = globalThis.fetch;
