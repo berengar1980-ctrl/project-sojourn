@@ -214,7 +214,7 @@ export function createNpcSmugglingService(
     log,
     random,
     recordLoss,
-    pressure,
+    ...(pressure && { pressure }),
     stats: {
       inspections: 0,
       cleanInspections: 0,

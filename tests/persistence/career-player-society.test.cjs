@@ -39,9 +39,14 @@ assert.deepEqual(captureCareerPlayerSociety(next), saved);
 assert.equal(player.credits, credits, 'restore must not pay charter fees');
 assert.equal(next.reputation.score('pirates'), -10);
 assert.equal(next.smuggling.state.hiddenHoldIntelDeferred, true);
-assert.equal(next.smuggling.illegalPricePressure('port'), original.smuggling.illegalPricePressure('port'));
+assert.equal(
+  next.smuggling.illegalPricePressure('port'),
+  original.smuggling.illegalPricePressure('port')
+);
 next.smuggling.recordRegionalSeizure('port', 10);
-assert(next.smuggling.illegalPricePressure('port') < original.smuggling.illegalPricePressure('port'));
+assert(
+  next.smuggling.illegalPricePressure('port') < original.smuggling.illegalPricePressure('port')
+);
 const migrated = stageCareerPlayerSociety(
   saved,
   player,

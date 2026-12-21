@@ -115,7 +115,9 @@ const resources = [
   const service = npcModule.createNpcEconomyService(markets, simulation, resources, [trader], {
     onSale: (_npc, resourceId, quantity) => existingSales.push([resourceId, quantity]),
   });
-  service.setSaleObserver((_npc, resourceId, quantity) => observedSales.push([resourceId, quantity]));
+  service.setSaleObserver((_npc, resourceId, quantity) =>
+    observedSales.push([resourceId, quantity])
+  );
   const steelBefore = simulation.getResourceTotal('steel');
 
   service.tick(0.25);

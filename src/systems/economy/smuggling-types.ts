@@ -38,11 +38,7 @@ export function customsInspectionChance(
 ): number {
   const attention = clamp(suspicion, 0, 100);
   if (exposure === null) {
-    return clamp(
-      0.03 * (0.65 + strength * 0.45) + attention * 0.00035 + modifier,
-      0.008,
-      0.14
-    );
+    return clamp(0.03 * (0.65 + strength * 0.45) + attention * 0.00035 + modifier, 0.008, 0.14);
   }
   const signal = 0.55 + 0.45 * clamp(exposure, 0.1, 1);
   return source === 'harbor'
@@ -108,7 +104,9 @@ export function changeRegionalPressure(
 ): void {
   if (!locationId || !Number.isFinite(quantity) || quantity <= 0) return;
   const previous = regionalPressure(state, locationId);
-  const effect = resourceId ? (pressureEffects[resourceId] ?? { crime: 0.8, attention: 0.8 }) : null;
+  const effect = resourceId
+    ? (pressureEffects[resourceId] ?? { crime: 0.8, attention: 0.8 })
+    : null;
   const crime = effect ? quantity * effect.crime * 0.15 : -Math.max(1, quantity * 0.18);
   const attention = effect ? quantity * effect.attention * 0.1 : Math.max(1, quantity * 0.12);
   state.locationPressure ??= {};
