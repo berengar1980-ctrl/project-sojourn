@@ -10,6 +10,15 @@ const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { createSmugglingService, HIDDEN_CARGO_HOLD } = load(
   'src/systems/economy/smuggling-service.ts'
 );
+const { customsInspectionChance } = load('src/systems/economy/smuggling-types.ts');
+assert(
+  customsInspectionChance('harbor', 0.76, 80, 1) >
+    customsInspectionChance('harbor', 0.76, 0, 1)
+);
+assert(
+  customsInspectionChance('patrol', 0.52, 0, 0.2) < customsInspectionChance('patrol', 0.52, 0, 1)
+);
+assert(customsInspectionChance('harbor', 0.76, 0, null) > 0);
 const { playerCargoUsed, createPlayerTradeService } = load(
   'src/systems/economy/player-trade-service.ts'
 );
@@ -38,6 +47,11 @@ assert.equal(HIDDEN_CARGO_HOLD.capacity, 24);
 assert.equal(HIDDEN_CARGO_HOLD.normalCargoPenalty, 12);
 assert.equal(HIDDEN_CARGO_HOLD.cost, 750000);
 assert.equal(smuggling.learnIntel(20), false, 'informant is unavailable before day 21');
+assert.equal(smuggling.deferIntel(20), false);
+assert.equal(smuggling.deferIntel(21), true);
+assert.equal(smuggling.state.hiddenHoldIntelDeferred, true);
+assert.equal(smuggling.state.hiddenHoldIntel, false);
+assert.equal(player.credits, 2500000);
 assert.equal(smuggling.learnIntel(21), true);
 assert.equal(player.credits, 2200000);
 assert.equal(smuggling.install('ship-a', 'ordinary-port', 45), false);
@@ -83,6 +97,8 @@ assert.equal(smuggling.protectionFee('ferrite', 1000), 0);
 assert.equal(smuggling.protectionFee('narcotics', 1000), 50);
 assert.equal(smuggling.recordSale('narcotics', 1000), 50);
 assert.equal(smuggling.state.totalProtectionFees, 50);
+smuggling.decaySuspicion();
+assert.equal(smuggling.state.suspicion, 1.65);
 assert.equal(pirateFleet[0].credits + pirateFleet[1].credits, 233);
 assert.equal(pirateFleet[2].credits, 100, 'other gang receives no protection money');
 
@@ -106,6 +122,7 @@ assert.equal(customs.startInspection('harbor', 'port', 0.9), true);
 const first = customs.decide('papers', 'ship-x', 40, () => 1);
 assert.equal(first.papersTried, true);
 assert.equal(first.stage, 'request');
+assert.match(first.summary, /nicht akzeptiert/);
 assert.equal(customs.decide('comply', 'ship-x', 40, () => 0).outcome, 'seized');
 assert.equal(seizedPlayer.cargo.narcotics, undefined);
 assert(seizedPlayer.credits < 1000000);

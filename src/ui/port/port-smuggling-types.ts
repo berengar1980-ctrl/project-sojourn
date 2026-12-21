@@ -1,6 +1,7 @@
 export interface SmugglingPortView {
   readonly day: number;
   readonly known: boolean;
+  readonly deferred: boolean;
   readonly installed: boolean;
   readonly hiddenCapacity: number;
   readonly hiddenUsed: number;

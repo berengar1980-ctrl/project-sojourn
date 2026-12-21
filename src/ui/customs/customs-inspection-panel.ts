@@ -60,7 +60,7 @@ export function createCustomsInspectionPanel(
       <small style="letter-spacing:.15em;color:#8fafb8">${harbor ? 'HAFENAUFSICHT' : 'FLOTTENPATROUILLE'} · VERPFLICHTENDE KONTROLLE</small>
       <h2 style="margin:12px 0 16px;color:#fff;font-size:1.6rem">Frachtprüfung angeordnet</h2>
       <p>${harbor ? 'Beim Anlegen wurden Unregelmäßigkeiten in den Ladepapieren festgestellt.' : 'Eine Patrouille verlangt Beidrehen und die Freigabe des Frachtmanifests.'}</p>
-      <p style="color:#b6c4c8">${result ? escaped(inspection.summary ?? 'Inspektion abgeschlossen') : 'Noch wurde keine verbotene Ware nachgewiesen. Du kannst Papiere vorlegen, eine physische Kontrolle zulassen oder andere Maßnahmen versuchen.'}</p>
+      <p style="color:#b6c4c8">${escaped(inspection.summary ?? (result ? 'Inspektion abgeschlossen' : 'Noch wurde keine verbotene Ware nachgewiesen. Du kannst Papiere vorlegen, eine physische Kontrolle zulassen oder andere Maßnahmen versuchen.'))}</p>
       <p style="font-size:.85rem;color:#9aafb6">VERDACHT ${Math.round(smuggling.state.suspicion)}/100 · ${harbor ? 'HAFENKONTROLLE' : 'KONTROLLE IM RAUM'}</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:24px">
       ${buttons

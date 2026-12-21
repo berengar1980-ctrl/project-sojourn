@@ -25,6 +25,7 @@ export function createSmugglingPortOptions(
   PortOptions,
   | 'smuggling'
   | 'onBuyHoldIntel'
+  | 'onDeferHoldIntel'
   | 'onInstallHiddenHold'
   | 'onConcealCargo'
   | 'onRevealCargo'
@@ -48,6 +49,7 @@ export function createSmugglingPortOptions(
     smuggling: {
       day,
       known: smuggling.state.hiddenHoldIntel,
+      deferred: smuggling.state.hiddenHoldIntelDeferred ?? false,
       installed: smuggling.hiddenCapacity(ship.id) > 0,
       hiddenCapacity: HIDDEN_CARGO_HOLD.capacity,
       hiddenUsed: smuggling.hiddenUsed(),
@@ -61,6 +63,10 @@ export function createSmugglingPortOptions(
       atPirateBase: faction !== null,
       pirateFaction: faction,
       hiddenRows,
+    },
+    onDeferHoldIntel: () => {
+      if (smuggling.deferIntel(day)) log.write('UNTERDECK > ANGEBOT ZURÜCKGESTELLT');
+      onRefresh();
     },
     onBuyHoldIntel: () => {
       if (!smuggling.learnIntel(day)) {

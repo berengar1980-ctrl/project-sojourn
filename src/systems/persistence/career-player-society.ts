@@ -44,6 +44,8 @@ function validSmugglingValues(value: Record<string, unknown>): boolean {
   return (
     typeof value.hiddenHoldIntel === 'boolean' &&
     typeof value.hiddenHoldIntelContacted === 'boolean' &&
+    (value.hiddenHoldIntelDeferred === undefined ||
+      typeof value.hiddenHoldIntelDeferred === 'boolean') &&
     typeof value.suspicion === 'number' &&
     Number.isFinite(value.suspicion) &&
     value.suspicion >= 0 &&

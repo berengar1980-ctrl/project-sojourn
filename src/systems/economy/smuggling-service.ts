@@ -6,7 +6,8 @@ import { createSmugglingCargoService } from './smuggling-cargo-service';
 import { createSmugglingCustomsService } from './smuggling-customs-service';
 
 import {
-  PIRATE_PROTECTION_RATE,
+  piracyProtectionFee,
+  piracyProtectionShare,
   type SmugglingState,
   type SmugglingService,
 } from './smuggling-types';
@@ -55,6 +56,9 @@ export function createSmugglingService(
     state,
     ...cargo,
     ...customs,
+    decaySuspicion() {
+      adjustSuspicion(-0.35);
+    },
     decide(action, shipId, normalCapacity, rng) {
       const before = Object.entries(player.cargo).map(([id, lot]) => [id, lot.qty] as const);
       const result = customs.decide(action, shipId, normalCapacity, rng);
@@ -73,13 +77,13 @@ export function createSmugglingService(
     },
     protectionFee(resourceId, gross) {
       return state.protectionFaction && isIllegalResource(resourceId)
-        ? Math.max(0, Math.round(gross * PIRATE_PROTECTION_RATE))
+        ? piracyProtectionFee(gross)
         : 0;
     },
     recordSale(resourceId, gross) {
       const fee =
         state.protectionFaction && isIllegalResource(resourceId)
-          ? Math.max(0, Math.round(gross * PIRATE_PROTECTION_RATE))
+          ? piracyProtectionFee(gross)
           : 0;
       if (fee > 0) {
         player.credits -= fee;
@@ -87,11 +91,8 @@ export function createSmugglingService(
         const fleet = sectorNpcs.filter(
           (npc) => npc.pirate && npc.factionId === state.protectionFaction
         );
-        const payout = Math.round(fee * 0.65);
-        const each = fleet.length ? Math.floor(payout / fleet.length) : 0;
-        const extra = fleet.length ? payout - each * fleet.length : 0;
         fleet.forEach((npc, index) => {
-          npc.credits += each + (index < extra ? 1 : 0);
+          npc.credits += piracyProtectionShare(fee, fleet.length, index);
         });
       }
       if (isIllegalResource(resourceId)) adjustSuspicion(2);

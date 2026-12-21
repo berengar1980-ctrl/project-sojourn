@@ -18,14 +18,16 @@ export function smugglingPane(view: SmugglingPortView): string {
             known
               ? 'Der Kontakt zur Unterwelt-Werft ist bekannt.'
               : intelAvailable
-                ? 'Ein Informant kann den geheimen Umbau freischalten.'
+                ? view.deferred
+                  ? 'Du bist zurück. Mein Angebot steht noch. Die Kontakte erfährst du erst nach der Zahlung.'
+                  : 'Ein Informant bietet dir Zugang zu einem Geschäft außerhalb der offiziellen Kanäle an.'
                 : 'Der Informant erscheint ab Wirtschaftstag ' + view.intelDay + '.'
           }</p>
           ${
             !known
               ? `<button type="button" data-buy-hold-intel ${intelAvailable ? '' : 'disabled'}>
                 KONTAKT BEZAHLEN · ${view.intelPrice.toLocaleString('de-DE')} CR
-              </button>`
+              </button>${intelAvailable && !view.deferred ? '<button type="button" data-defer-hold-intel>SPÄTER</button>' : ''}`
               : ''
           }
         </div>

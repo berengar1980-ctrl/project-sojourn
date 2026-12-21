@@ -62,6 +62,7 @@ export function canSwitchSmugglingShip(
 export function tickCustoms(context: ControllerRuntimeContext): boolean {
   if (hasPendingLegalDemand(context)) return true;
   if (!context.economy.smuggling.state.inspection) return false;
+  if (!activePanels.has(context)) showInspection(context);
   return true;
 }
 

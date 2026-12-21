@@ -3,6 +3,12 @@ import type { SectorNpcState } from '../../core/npc-types';
 import { isIllegalResource } from '../../data/economy/economy-resources';
 import type { NpcSectorService } from '../npcs/npc-sector-service';
 import {
+  customsInspectionChance,
+  piracyProtectionFee,
+  piracyProtectionShare,
+  type CustomsSource,
+} from './smuggling-types';
+import {
   resolveNpcSmugglingInspection,
   smugglingInspectorStrength,
 } from './npc-smuggling-inspection';
@@ -74,6 +80,18 @@ function harborStrength(id: string): number {
   return id === 'haven' || id === 'karth-industrial' || id === 'vigil-station' ? 0.76 : 0.48;
 }
 
+function anomalyChance(target: SectorNpcState, source: CustomsSource, strength: number): number {
+  const hasCargo = Object.entries(target.cargo).some(
+    ([id, amount]) => isIllegalResource(id) && amount > 0
+  );
+  return customsInspectionChance(
+    source,
+    strength,
+    target.smugglingSuspicion ?? 0,
+    hasCargo ? 1 - (target.smugglingConcealment ?? 0) * 0.78 : null
+  );
+}
+
 function checkHarborArrival(ctx: Runtime, target: SectorNpcState): void {
   const at = target.travel || target.combatMovement ? '' : target.locationId;
   const previous = target.smugglingLastArrivalId;
@@ -84,7 +102,7 @@ function checkHarborArrival(ctx: Runtime, target: SectorNpcState): void {
   if (previous === at) return;
   target.smugglingLastArrivalId = at;
   const strength = harborStrength(at);
-  const chance = 0.05 + strength * 0.38 + (target.smugglingSuspicion ?? 0) * 0.0035;
+  const chance = anomalyChance(target, 'harbor', strength);
   if (strength > 0 && ctx.random() < chance) inspect(ctx, target, null, strength);
 }
 
@@ -122,9 +140,10 @@ function checkPatrol(
   }
   target.smugglingPatrolElapsedSeconds = 0;
   const patrol = nearestPatrol(ctx, target, patrols);
-  const inspectionChance = 0.07 + (target.smugglingSuspicion ?? 0) * 0.003;
-  if (patrol && ctx.random() < inspectionChance) {
-    inspect(ctx, target, patrol, smugglingInspectorStrength(patrol));
+  if (!patrol) return;
+  const strength = smugglingInspectorStrength(patrol);
+  if (ctx.random() < anomalyChance(target, 'patrol', strength)) {
+    inspect(ctx, target, patrol, strength);
   }
 }
 
@@ -147,18 +166,15 @@ function tickSmuggling(ctx: Runtime, dt: number): void {
 
 function settleProtectionFee(ctx: Runtime, npc: SectorNpcState, gross: number): void {
   if (!npc.smugglingProtectionFaction) return;
-  const fee = Math.max(0, Math.round(gross * 0.05));
+  const fee = Math.min(Math.max(0, npc.credits), piracyProtectionFee(gross));
   npc.credits = Math.max(0, npc.credits - fee);
   npc.smugglingProtectionFees = (npc.smugglingProtectionFees ?? 0) + fee;
   ctx.stats.protectionFees += fee;
   const fleet = ctx.npcs.filter(
     (pirate) => pirate.pirate && pirate.factionId === npc.smugglingProtectionFaction
   );
-  if (fleet.length === 0) return;
-  const distributed = Math.round(fee * 0.65);
   fleet.forEach((pirate, index) => {
-    pirate.credits +=
-      Math.floor(distributed / fleet.length) + (index < distributed % fleet.length ? 1 : 0);
+    pirate.credits += piracyProtectionShare(fee, fleet.length, index);
   });
 }
 

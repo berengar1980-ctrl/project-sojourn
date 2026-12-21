@@ -1,5 +1,19 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-21): Schmuggel und Zoll
+
+Gemeinsame Verdachts-/Anomaliewahrscheinlichkeit für Spieler und die bestehenden
+NPC-Schmuggler; physischer Scan bleibt die Voraussetzung für Beschlagnahmung.
+Der Spieler-Verdacht sinkt beim regulären Tageswechsel. Frachtpapier-Ablehnung
+und fehlende Credits bei diskreter Zahlung werden unmittelbar angezeigt.
+Schutzgeld und anteilige Auszahlung verwenden dieselbe Berechnung.
+Das Unterwelt-Angebot kann ohne Zahlung zurückgestellt werden; die Werftdetails
+werden erst nach Zahlung angezeigt. Offene Zollkontrollen erhalten beim
+Controller-Tick wieder ihr Pflichtfenster. Das optionale Aufschub-Flag nutzt
+den bestehenden Career-Checkpoint. Keine neuen Waren oder Marktbestände.
+Status bleibt konservativ teilweise bis zur integrierten Abnahme; globale
+Schwarzmarktdynamik und echte NPC-Zollverfolgung sind nicht abgeschlossen.
+
 ## Review-Log (2026-12-13): 3D-Enterkampf
 
 **Keine Statusänderung** der bestehenden Feature-IDs. Die gemeinsame

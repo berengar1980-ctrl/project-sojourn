@@ -1,5 +1,6 @@
 import { clamp } from '../../core/numeric-geometry';
 import type { PlayerEconomyState } from '../../core/economy-types';
+import { playerCargoUsed } from '../../core/player-cargo';
 import { economyResourceById, isIllegalResource } from '../../data/economy/economy-resources';
 import type {
   ContrabandDetection,
@@ -10,7 +11,7 @@ import type {
   SmugglingService,
   SmugglingState,
 } from './smuggling-types';
-import { HIDDEN_CARGO_HOLD } from './smuggling-types';
+import { customsInspectionChance, HIDDEN_CARGO_HOLD } from './smuggling-types';
 
 function illegalCargo(player: PlayerEconomyState): ContrabandDetection[] {
   return Object.entries(player.cargo)
@@ -122,6 +123,7 @@ function attemptPapers(ctx: DecisionContext, inspection: CustomsInspection, rng:
     return finish(inspection, 'papers', 'Frachtpapiere akzeptiert · keine Durchsuchung');
   }
   ctx.adjustSuspicion(4);
+  inspection.summary = 'Frachtpapiere nicht akzeptiert · physische Kontrolle erforderlich';
   return inspection;
 }
 function attemptBribe(
@@ -132,7 +134,10 @@ function attemptBribe(
   rng: () => number
 ) {
   const quote = ctx.bribeQuote(capacity);
-  if (ctx.player.credits < quote) return inspection;
+  if (ctx.player.credits < quote) {
+    inspection.summary = 'Für die diskrete Zahlung fehlen Credits.';
+    return inspection;
+  }
   inspection.bribeTried = true;
   const chance = clamp(
     0.56 - inspection.strength * 0.25 - ctx.state.suspicion * 0.0022,
@@ -214,8 +219,11 @@ export function createSmugglingCustomsService(
       hiddenCapacity(shipId) > 0 ? HIDDEN_CARGO_HOLD.concealment : 0,
       rng
     );
-  const bribeQuote = (normalCapacity: number): number =>
-    Math.max(4000, Math.round((5500 + normalCapacity * 110 + state.suspicion * 260) / 500) * 500);
+  const bribeQuote = (): number =>
+    Math.max(
+      4000,
+      Math.round((5500 + playerCargoUsed(player) * 110 + state.suspicion * 260) / 500) * 500
+    );
   const ctx: DecisionContext = { player, state, scan, bribeQuote, adjustSuspicion };
   return {
     scan,
@@ -237,20 +245,12 @@ export function createSmugglingCustomsService(
               0.1,
               1
             );
-      if (count === 0) {
-        return clamp(0.03 * (0.65 + strength * 0.45) + state.suspicion * 0.00035, 0.008, 0.14);
-      }
-      return source === 'harbor'
-        ? clamp(
-            (0.05 + strength * 0.38 + state.suspicion * 0.0035) * (0.55 + 0.45 * exposure),
-            0.03,
-            0.8
-          )
-        : clamp(
-            (0.07 + strength * 0.3 + state.suspicion * 0.003) * (0.55 + 0.45 * exposure),
-            0.05,
-            0.68
-          );
+      return customsInspectionChance(
+        source,
+        strength,
+        state.suspicion,
+        count === 0 ? null : exposure
+      );
     },
     startInspection(source, locationId, strength, patrolId) {
       if (state.inspection) return false;

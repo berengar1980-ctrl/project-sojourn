@@ -16,8 +16,8 @@ export function showUnderworldContactNotice(root: HTMLElement): void {
     <h2 style="margin:14px 0;color:#fff">Ein Kontakt aus dem Unterdeck</h2>
     <p>Eine Nachricht erreicht dein Terminal über einen längst abgeschalteten Hafenkanal. Kein Absender, keine amtliche Kennung. Nur eine Koordinate und ein Angebot.</p>
     <p style="border-left:2px solid #d4a76f;padding:8px 14px;color:#e8d8c0;font-style:italic">
-      „Deine Fracht muss nicht immer auf dem Manifest stehen. In Blackjaw und Gallows kennen wir Werften, die mehr verstehen als die Offiziellen. Wenn du wissen willst, wo die Hohlräume liegen, bring 300.000 Credits mit.“</p>
-    <p>Der Kontakt ist jetzt im Reiter <strong>SCHMUGGEL</strong> verfügbar. Für den Umbau selbst werden später weitere 750.000 Credits fällig. Der Einbau ist nur an Piratenstützpunkten möglich.</p>
+      „Es gibt Geschäfte, über die wir nicht über offene Kanäle sprechen. Wenn du mehr wissen willst, bring 300.000 Credits mit.“</p>
+    <p>Der Kontakt ist jetzt im Reiter <strong>SCHMUGGEL</strong> verfügbar. Du kannst das Angebot auch später annehmen.</p>
     <button type="button" data-underworld-ack style="margin-top:14px;padding:12px 22px;background:#304451;color:#fff;border:1px solid #c2a77b;cursor:pointer">NACHRICHT SPEICHERN · SCHLIESSEN</button>`;
   backdrop.append(card);
   root.append(backdrop);

@@ -26,6 +26,7 @@ export function createSmugglingCargoService(
   | 'hiddenUsed'
   | 'hiddenFree'
   | 'learnIntel'
+  | 'deferIntel'
   | 'install'
   | 'conceal'
   | 'reveal'
@@ -45,6 +46,11 @@ export function createSmugglingCargoService(
     normalPenalty: (shipId) => (installed(shipId) ? HIDDEN_CARGO_HOLD.normalCargoPenalty : 0),
     hiddenUsed,
     hiddenFree,
+    deferIntel(day) {
+      if (day < HIDDEN_HOLD_INTEL_DAY || state.hiddenHoldIntel) return false;
+      state.hiddenHoldIntelDeferred = true;
+      return true;
+    },
     learnIntel(day) {
       if (state.hiddenHoldIntel) return true;
       if (day < HIDDEN_HOLD_INTEL_DAY || player.credits < HIDDEN_HOLD_INTEL_COST) return false;

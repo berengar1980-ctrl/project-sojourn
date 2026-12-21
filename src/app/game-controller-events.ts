@@ -204,6 +204,7 @@ export function advanceEconomyDay(context: ControllerRuntimeContext): void {
     }
   }
   economy.npcSmuggling.advanceDay(economy.situations.currentDay);
+  economy.smuggling.decaySuspicion();
   if (
     economy.situations.currentDay >= HIDDEN_HOLD_INTEL_DAY &&
     !economy.smuggling.state.hiddenHoldIntelContacted &&
@@ -211,7 +212,7 @@ export function advanceEconomyDay(context: ControllerRuntimeContext): void {
   ) {
     economy.smuggling.state.hiddenHoldIntelContacted = true;
     context.systemLog.write(
-      'UNTERDECK > VERSCHLÜSSELTE NACHRICHT · INFORMANT BIETET VERDECKTEN FRACHTRAUM AN'
+      'UNTERDECK > VERSCHLÜSSELTE NACHRICHT · INFORMANT BIETET EIN GESCHÄFT AN'
     );
     showUnderworldContactNotice(context.root);
   }

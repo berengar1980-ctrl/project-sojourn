@@ -1,5 +1,15 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+### Schmuggel und Zoll (2026-12-21)
+
+Das optionale Boolean-Feld `hiddenHoldIntelDeferred` wird im bestehenden
+Player-Society-Checkpoint gespeichert und validiert. Alte Spielstände ohne
+Feld bleiben gültig. Ein Aufschub verändert weder Credits noch den
+Freischaltstatus. Das Pflichtfenster einer gespeicherten Zollkontrolle wird
+beim Controller-Tick wiederhergestellt. Verdachtsabbau nutzt ausschließlich
+den vorhandenen Wirtschaftstageswechsel; kein zusätzlicher Zeit-Owner.
+
+
 ## 3D-Enterkampf – flüchtige Präsentation
 
 Die 3D-Szene und ihre Animationswarteschlange sind reine Darstellung.
