@@ -59,6 +59,28 @@ function createUnderworldContacts() {
   };
 }
 
+function regionalSmugglingActions(state: SmugglingState): Pick<
+  SmugglingService,
+  'recordRegionalSale' | 'recordRegionalSeizure' | 'illegalPricePressure' | 'regionalInspectionPressure'
+> {
+  return {
+    recordRegionalSale(locationId, resourceId, quantity) {
+      if (isIllegalResource(resourceId)) {
+        changeRegionalPressure(state, locationId, quantity, resourceId);
+      }
+    },
+    recordRegionalSeizure(locationId, quantity) {
+      changeRegionalPressure(state, locationId, quantity);
+    },
+    illegalPricePressure(locationId) {
+      return regionalPressure(state, locationId).crime * 0.0025;
+    },
+    regionalInspectionPressure(locationId) {
+      return regionalInspectionModifier(state, locationId);
+    },
+  };
+}
+
 export function createSmugglingService(
   player: PlayerEconomyState,
   sectorNpcs: readonly SectorNpcState[] = [],
@@ -76,7 +98,12 @@ export function createSmugglingService(
     state.suspicion = Math.max(0, Math.min(100, state.suspicion + delta));
   };
   const contacts = createUnderworldContacts();
-  const cargo = createSmugglingCargoService(player, state, contacts.hiddenHoldPrice, contacts.underworldAccess);
+  const cargo = createSmugglingCargoService(
+    player,
+    state,
+    contacts.hiddenHoldPrice,
+    contacts.underworldAccess
+  );
   const customs = createSmugglingCustomsService(
     player,
     state,
@@ -95,20 +122,7 @@ export function createSmugglingService(
         pressure.attention *= 0.972;
       }
     },
-    recordRegionalSale(locationId, resourceId, quantity) {
-      if (isIllegalResource(resourceId)) {
-        changeRegionalPressure(state, locationId, quantity, resourceId);
-      }
-    },
-    recordRegionalSeizure(locationId, quantity) {
-      changeRegionalPressure(state, locationId, quantity);
-    },
-    illegalPricePressure(locationId) {
-      return regionalPressure(state, locationId).crime * 0.0025;
-    },
-    regionalInspectionPressure(locationId) {
-      return regionalInspectionModifier(state, locationId);
-    },
+    ...regionalSmugglingActions(state),
     decide(action, shipId, normalCapacity, rng) {
       const before = Object.entries(player.cargo).map(([id, lot]) => [id, lot.qty] as const);
       const result = customs.decide(action, shipId, normalCapacity, rng);
@@ -124,7 +138,8 @@ export function createSmugglingService(
       return result;
     },
     protect(faction, locationId) {
-      if (pirateBase(locationId) !== faction || !contacts.underworldAccess(locationId)) return false;
+      if (pirateBase(locationId) !== faction || !contacts.underworldAccess(locationId))
+        return false;
       state.protectionFaction = faction;
       return true;
     },
@@ -147,7 +162,10 @@ export function createSmugglingService(
         });
       }
       if (isIllegalResource(resourceId)) {
-        contacts.rewardSale(state.protectionFaction ?? (locationId ? pirateBase(locationId) : null), gross);
+        contacts.rewardSale(
+          state.protectionFaction ?? (locationId ? pirateBase(locationId) : null),
+          gross
+        );
         adjustSuspicion(2);
         if (locationId && quantity) changeRegionalPressure(state, locationId, quantity, resourceId);
       }

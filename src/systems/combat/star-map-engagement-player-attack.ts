@@ -61,7 +61,10 @@ function engagementNpc(runtime: EngagementRuntime, id: string): SectorNpcState |
   return runtime.options.sectorNpcs.npcs.find((npc) => npc.id === id) ?? null;
 }
 
-function completeInboundChase(runtime: EngagementRuntime, outcome: 'caught' | 'escaped' | 'interrupted'): void {
+function completeInboundChase(
+  runtime: EngagementRuntime,
+  outcome: 'caught' | 'escaped' | 'interrupted'
+): void {
   const chase = runtime.piratePlayerChase;
   runtime.piratePlayerChase = null;
   chase?.playerCustoms?.(outcome);

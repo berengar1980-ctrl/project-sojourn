@@ -128,8 +128,11 @@ function handleWantedPatrol(
 
 /** A patrol must physically encounter the travelling player; no omniscient inspection. */
 function customsContactBlocked(context: ControllerRuntimeContext): boolean {
-  return Boolean(context.world.inForeignSystem() || context.economy.smuggling.state.inspection ||
-    context.engagements.customsPlayerPursuitActive());
+  return Boolean(
+    context.world.inForeignSystem() ||
+    context.economy.smuggling.state.inspection ||
+    context.engagements.customsPlayerPursuitActive()
+  );
 }
 export function inspectPatrolTravel(context: ControllerRuntimeContext, deltaSeconds: number): void {
   if (customsContactBlocked(context)) return;

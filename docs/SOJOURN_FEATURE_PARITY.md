@@ -3643,7 +3643,6 @@ und Modusnavigation sind in ein eigenständiges UI-Modul ausgelagert; kein
 zweiter Kampfpfad und kein neues Save-Schema. Die vollständige visuelle
 Abnahme lokaler Modelle, Animationen und Farben im Spiel steht weiterhin aus.
 
-
 ## Review-Log (2026-12-21): Unterweltruf und Abfangkurse (PR #519)
 
 Bestehender Fraktionsruf je Piratengruppe beeinflusst Zugang zu Unterwelt-Werft

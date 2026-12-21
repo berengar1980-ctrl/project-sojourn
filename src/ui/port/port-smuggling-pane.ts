@@ -1,7 +1,9 @@
 import type { SmugglingPortView } from './port-smuggling-types';
 
 function underworldReputationMarkup(view: SmugglingPortView): string {
-  return view.atPirateBase ? `<div class="port-info-box"><strong>FRAKTIONSRUF ${view.underworldReputation ?? 0} / 100</strong><p>${view.underworldAccess === false ? 'Die lokale Unterwelt verweigert dir ihre Dienste.' : 'Guter Ruf senkt den Preis der Unterwelt-Werft um bis zu 20 %.'}</p></div>` : '';
+  return view.atPirateBase
+    ? `<div class="port-info-box"><strong>FRAKTIONSRUF ${view.underworldReputation ?? 0} / 100</strong><p>${view.underworldAccess === false ? 'Die lokale Unterwelt verweigert dir ihre Dienste.' : 'Guter Ruf senkt den Preis der Unterwelt-Werft um bis zu 20 %.'}</p></div>`
+    : '';
 }
 export function smugglingPane(view: SmugglingPortView): string {
   const intelAvailable = view.day >= view.intelDay;

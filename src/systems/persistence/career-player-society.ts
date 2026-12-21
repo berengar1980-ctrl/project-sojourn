@@ -127,7 +127,13 @@ function migrateFactionReputation(
     scores.veylan = 0;
     scores.mercator = 0;
   }
-  if (factionIds.includes('pirates') && factionIds.includes('pirates2') && Object.hasOwn(scores, 'corsairs') && !Object.hasOwn(scores, 'pirates') && !Object.hasOwn(scores, 'pirates2')) {
+  if (
+    factionIds.includes('pirates') &&
+    factionIds.includes('pirates2') &&
+    Object.hasOwn(scores, 'corsairs') &&
+    !Object.hasOwn(scores, 'pirates') &&
+    !Object.hasOwn(scores, 'pirates2')
+  ) {
     scores.pirates = scores.corsairs;
     scores.pirates2 = scores.corsairs;
   }

@@ -180,7 +180,11 @@ function settleChaseContact(
   attacker: SectorNpcState,
   target: SectorNpcState,
   chase: ChaseRecord,
-  beginBackgroundCombat: (runtime: EngagementRuntime, attacker: SectorNpcState, target: SectorNpcState) => void
+  beginBackgroundCombat: (
+    runtime: EngagementRuntime,
+    attacker: SectorNpcState,
+    target: SectorNpcState
+  ) => void
 ): void {
   if (chase.customs && !chase.customs.resist) {
     releaseAbandonedChase(runtime, attacker, target, chase, 'Zollpatrouille hat Schiff eingeholt');

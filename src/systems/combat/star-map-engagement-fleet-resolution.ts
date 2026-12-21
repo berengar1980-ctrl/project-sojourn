@@ -5,7 +5,7 @@ import { createCareerFleetEncounter } from './career-fleet-encounter';
 import { campaignHullPoints } from './campaign-combat-hull';
 import type { StrategicCombatService } from './strategic-combat-service-types';
 import { measurePerformance } from '../../core/performance-diagnostics';
-import type { StrategicCombatArenaOptions } from './strategic-combat-types';
+import type { StrategicCombatArenaOptions, StrategicCombatSnapshot } from './strategic-combat-types';
 import type { CareerFleetEncounter } from './career-fleet-encounter';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { BoardingOutcome } from '../../core/boarding-types';
@@ -205,8 +205,12 @@ function settleCustomsCombat(entry: BackgroundCombat, model: StrategicCombatSnap
   const fleet = entry.fleet.fleet.getSnapshot();
   if (fleet.escapedShipIds.includes(entry.second.id) || !entry.fleet.members.has(entry.first.id)) {
     entry.customs.onFinished('escaped');
-  } else if (model.attacker.id === entry.first.id && model.defender.id === entry.second.id &&
-    model.winner === 'attacker' && (model.outcomeReason === 'boarding' || model.outcomeReason === 'surrender')) {
+  } else if (
+    model.attacker.id === entry.first.id &&
+    model.defender.id === entry.second.id &&
+    model.winner === 'attacker' &&
+    (model.outcomeReason === 'boarding' || model.outcomeReason === 'surrender')
+  ) {
     entry.customs.onFinished('caught');
   }
 }

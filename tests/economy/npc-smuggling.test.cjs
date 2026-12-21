@@ -210,3 +210,54 @@ finishPursuit('caught');
 assert.equal(settled, 'seized');
 assert.equal(fleeing.cargo.narcotics, undefined);
 assert.equal(fleeing.hullHp, hullBefore);
+
+const { createNpcSectorService } = load('src/systems/npcs/npc-sector-service.ts');
+const { createStarMapEngagementService } = load('src/systems/combat/star-map-engagement-service.ts');
+const { narrowsSector } = load('src/data/maps/narrows-sector.ts');
+const actualFleet = createSectorNpcEconomyStates();
+const actualPatrol = actualFleet.find((item) => item.job === 'patrol');
+const actualSmuggler = actualFleet.find((item) => item.smuggler);
+const sector = createNpcSectorService(narrowsSector, actualFleet, { markets: market });
+const engagements = createStarMapEngagementService({
+  sectorNpcs: sector,
+  isPlayerInCampaignSystem: () => true,
+  log: () => {},
+});
+let physicalOutcome;
+assert.equal(
+  engagements.pursueCustomsNpc(actualPatrol, actualSmuggler, false, (outcome) => {
+    physicalOutcome = outcome;
+  }),
+  true
+);
+assert.equal(actualPatrol.combatMovement.mode, 'pursue');
+assert.equal(actualSmuggler.combatMovement.mode, 'flee');
+assert.equal(physicalOutcome, undefined);
+actualSmuggler.combatMovement.position = { ...actualPatrol.combatMovement.position };
+engagements.tick(0.25);
+assert.equal(physicalOutcome, 'caught');
+assert.equal(actualSmuggler.combatMovement, undefined);
+
+const playerPatrol = createSectorNpcEconomyStates().find((item) => item.job === 'patrol');
+const playerSector = createNpcSectorService(narrowsSector, [playerPatrol], { markets: market });
+const { getShipDefinition } = load('src/systems/ships/ship-registry.ts');
+let playerPosition = { x: 0, y: 0 };
+const playerEngagements = createStarMapEngagementService({
+  sectorNpcs: playerSector,
+  navigation: { getSnapshot: () => ({ currentPosition: playerPosition }) },
+  getPlayerShip: () => getShipDefinition(actualSmuggler.shipId),
+  log: () => {},
+});
+let playerOutcome;
+assert.equal(
+  playerEngagements.pursueCustomsPlayer(playerPatrol.id, (outcome) => {
+    playerOutcome = outcome;
+  }),
+  true
+);
+assert.equal(playerEngagements.customsPlayerPursuitActive(), true);
+playerPosition = { ...playerPatrol.combatMovement.position };
+playerEngagements.tick(0.25);
+assert.equal(playerOutcome, 'caught');
+assert.equal(playerEngagements.customsPlayerPursuitActive(), false);
+assert.equal(playerEngagements.activePlayerCombat(), null);
