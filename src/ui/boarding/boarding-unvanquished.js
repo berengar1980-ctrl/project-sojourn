@@ -4,6 +4,7 @@ import { createBoardingSword, createSwordMotion } from './boarding-unvanquished-
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { boardingClips, boardingDeathClip } from './boarding-animation.js';
 import {
+  makeHitReaction,
   makeMeleeAttack,
   makeRangedAttack,
   makeSawAttack,
@@ -23,6 +24,9 @@ export {
 export function weaponClipKey(ranged, melee) {
   return `${ranged ?? 'none'}:${melee ?? 'none'}`;
 }
+
+export const unvanquishedHitClip = (mode) =>
+  mode === 'melee' ? 'Boarding_Unvanquished_MeleeHit' : boardingClips.rifle.hit;
 
 export function prepareUnvanquishedClips(source, ranged, melee, swordMotion = null) {
   const clips = source.animations;
@@ -63,7 +67,7 @@ export function prepareUnvanquishedClips(source, ranged, melee, swordMotion = nu
     const stance = (sword ? sword.stance : find(pose)).clone();
     stance.name = names.idle;
     stance.duration = 1;
-    result.push(stance);
+    result.push(stance, makeHitReaction(stance, unvanquishedHitClip(mode)));
     result.push(alias('walk', names.walk, pose, sword ? stance : null));
     if (mode === 'melee') {
       if (sword) {
@@ -78,14 +82,40 @@ export function prepareUnvanquishedClips(source, ranged, melee, swordMotion = nu
         );
     } else result.push(makeRangedAttack(stance, find(attack), names.attack));
   }
-  // Source has no verified dedicated hit reaction. A short hold is safer than a false death.
-  const hit = alias('idle', boardingClips.rifle.hit);
-  hit.duration = 0.3;
-  result.push(hit, alias('death2', boardingDeathClip));
+  result.push(alias('death2', boardingDeathClip));
   return result;
 }
 
-function mountVisual(tag, template, id, groupName, height) {
+// Match the V6 workshop's exported local socket offsets, normalized quaternions and scale.
+export function parseUnvanquishedGrips(document) {
+  if (
+    document?.version !== 6 ||
+    document.quaternionOrder !== 'xyzw' ||
+    document.rotationSpace !== 'local'
+  )
+    return {};
+  const result = {};
+  for (const id of Object.keys(weaponModels)) {
+    const grip = document.weapons?.[id];
+    if (
+      !grip ||
+      !Array.isArray(grip.position) ||
+      grip.position.length !== 3 ||
+      !grip.position.every(Number.isFinite) ||
+      !Array.isArray(grip.quaternion) ||
+      grip.quaternion.length !== 4 ||
+      !grip.quaternion.every(Number.isFinite) ||
+      Math.hypot(...grip.quaternion) < 0.001 ||
+      !Number.isFinite(grip.scale) ||
+      grip.scale <= 0
+    )
+      continue;
+    result[id] = grip;
+  }
+  return result;
+}
+
+function mountVisual(tag, template, id, groupName, height, calibration) {
   if (!id || !template) return;
   const grip = weaponModels[id];
   const asset = template.clone(true);
@@ -108,19 +138,24 @@ function mountVisual(tag, template, id, groupName, height) {
   }
   mount.scale.setScalar((height * grip.size) / Math.max(size.x, size.y, size.z));
   mount.rotation.set(...grip.rotation.map((deg) => (deg * Math.PI) / 180)); // Converted to quaternion by Three.js.
+  if (calibration) {
+    mount.position.fromArray(calibration.position);
+    mount.quaternion.fromArray(calibration.quaternion).normalize();
+    mount.scale.multiplyScalar(calibration.scale);
+  }
   mount.visible = false;
   tag.add(mount);
 }
 
-export function createUnvanquishedModel(template, weapons, ranged, melee) {
+export function createUnvanquishedModel(template, weapons, ranged, melee, grips = {}) {
   const model = clone(template);
   const tag = model.getObjectByName('tag_weapon');
   if (!tag) throw new Error('Unvanquished weapon tag missing');
   const box = new Box3().setFromObject(model);
   const height = box.getSize(new Vector3()).y;
   if (!(height > 0)) throw new Error('Unvanquished character has no geometry');
-  mountVisual(tag, weapons[ranged], ranged, 'Weapon_Revolver', height);
-  mountVisual(tag, weapons[melee], melee, 'Weapon_Machete', height);
+  mountVisual(tag, weapons[ranged], ranged, 'Weapon_Revolver', height, grips[ranged]);
+  mountVisual(tag, weapons[melee], melee, 'Weapon_Machete', height, grips[melee]);
   const group = new Group();
   group.add(model);
   // Source character faces +X; the boarding controller faces +Z.
@@ -137,7 +172,9 @@ export async function tryLoadUnvanquished(baseUrl, loader, dispose) {
   try {
     const response = await fetch(url + 'manifest.json');
     if (!response.ok || !response.headers.get('content-type')?.includes('json')) return null;
-    if ((await response.json()).version !== 1) return null;
+    const manifest = await response.json();
+    if (manifest.version !== 1) return null;
+    const grips = parseUnvanquishedGrips(manifest.grips);
     const weaponIds = Object.keys(weaponModels).filter((id) => id !== 'sword');
     const entries = ['character', 'animations', ...weaponIds];
     const results = await Promise.allSettled(
@@ -164,9 +201,14 @@ export async function tryLoadUnvanquished(baseUrl, loader, dispose) {
       }
       return clipCache.get(key);
     };
+    // Validate all supported stances before installing the bundle into a live scene.
+    if (!scene.getObjectByName('tag_weapon')) throw new Error('Unvanquished weapon tag missing');
+    for (const id of weaponIds.filter((id) => id !== 'psaw')) clipsForWeapon(id, 'psaw');
+    clipsForWeapon(null, 'sword');
     return {
       loaded,
       weapons,
+      grips,
       teams: { player: { scene }, enemy: { scene } },
       unvanquished: true,
       clipsForWeapon,

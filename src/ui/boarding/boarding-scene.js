@@ -1,6 +1,11 @@
 /* global document, window, requestAnimationFrame, cancelAnimationFrame */
 import * as THREE from 'three';
-import { createUnvanquishedModel, rangedVisual, meleeVisual } from './boarding-unvanquished.js';
+import {
+  createUnvanquishedModel,
+  rangedVisual,
+  meleeVisual,
+  unvanquishedHitClip,
+} from './boarding-unvanquished.js';
 import { applyBoardingArmorPaint } from './boarding-armor-paint.js';
 import { createBoardingModel, loadBoardingAssets } from './boarding-assets.js';
 import { createBoardingWallKit, WALL_HEIGHT } from './boarding-wall-kit.js';
@@ -249,7 +254,7 @@ export function createBoardingScene(onHex, onIdle) {
       const melee = meleeVisual(unit.meleeWeapon.id);
       actor.clips = asset.unvanquished ? asset.clipsForWeapon(ranged, melee) : template.clips;
       actor.model = asset.unvanquished
-        ? createUnvanquishedModel(template.scene, asset.weapons, ranged, melee)
+        ? createUnvanquishedModel(template.scene, asset.weapons, ranged, melee, asset.grips)
         : createBoardingModel(template.scene, asset.weapons, actor.clips);
       actor.owned.push(...applyBoardingArmorPaint(actor.model, unit.armorColor));
       actor.body.add(actor.model);
@@ -652,8 +657,9 @@ export function createBoardingScene(onHex, onIdle) {
         if (!target.mixer) target.body.rotation.x = -Math.PI / 2;
         action.duration = Math.max(action.duration, action.elapsed + 1.6);
       } else {
-        if (asset?.unvanquished) returnToBoardingIdle(target, target.clips);
-        else play(target, clipNames[target.mode].hit, false);
+        if (asset?.unvanquished) {
+          playBoardingClip(target, target.clips, unvanquishedHitClip(target.mode), false, true);
+        } else play(target, clipNames[target.mode].hit, false);
         action.duration = Math.max(action.duration, action.elapsed + 0.6);
       }
     }

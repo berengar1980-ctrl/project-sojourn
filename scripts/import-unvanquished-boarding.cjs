@@ -115,6 +115,10 @@ function importAssets(source, target) {
     )
   );
   for (const weapon of weapons) readGlb(path.join(source, weapon + '.glb'));
+  const gripsPath = path.join(source, 'weapon_grips_v6.json');
+  const grips = fs.existsSync(gripsPath)
+    ? JSON.parse(fs.readFileSync(gripsPath, 'utf8'))
+    : undefined;
   fs.mkdirSync(target, { recursive: true });
   const rig = structuredClone(json);
   delete json.animations;
@@ -136,7 +140,7 @@ function importAssets(source, target) {
     });
   fs.writeFileSync(
     path.join(target, 'manifest.json'),
-    JSON.stringify({ version: 1, source: 'Sojourn Character Viewer V6', weapons }) + '\n'
+    JSON.stringify({ version: 1, source: 'Sojourn Character Viewer V6', weapons, grips }) + '\n'
   );
 }
 

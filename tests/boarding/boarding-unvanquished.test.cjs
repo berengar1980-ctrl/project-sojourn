@@ -3,7 +3,14 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { AnimationClip, AnimationMixer, Group, NumberKeyframeTrack, Vector3 } = require('three');
+const {
+  AnimationClip,
+  AnimationMixer,
+  Group,
+  NumberKeyframeTrack,
+  QuaternionKeyframeTrack,
+  Vector3,
+} = require('three');
 
 const folder = path.resolve(__dirname, '../../public/boarding/unvanquished-local');
 
@@ -157,6 +164,36 @@ async function checkOtherWeapons(
   assert(saw.getObjectByName('Weapon_Machete'));
 }
 
+function checkHitReaction(makeHitReaction, parseGrips) {
+  const stance = new AnimationClip('stance', 1, [
+    new QuaternionKeyframeTrack('hips.quaternion', [0], [0, 0, 0, 1]),
+    new QuaternionKeyframeTrack('spine.quaternion', [0], [0, 0, 0, 1]),
+    new QuaternionKeyframeTrack('handR.quaternion', [0], [0, 0, 0, 1]),
+  ]);
+  const hit = makeHitReaction(stance, 'hit');
+  assert.equal(hit.duration, 0.4);
+  const spine = hit.tracks[1];
+  assert(Math.abs(spine.createInterpolant().evaluate(0.08)[2]) > 0.05);
+  assert.deepEqual([...spine.values.slice(-4)], [0, 0, 0, 1]);
+  assert.deepEqual([...hit.tracks[2].values], [...stance.tracks[2].values]);
+  assert.equal(stance.tracks[1].times.length, 1);
+  const rifle = { position: [1, 2, 3], quaternion: [0, 0, 0, 1], scale: 0.8 };
+  assert.deepEqual(
+    parseGrips({
+      version: 6,
+      quaternionOrder: 'xyzw',
+      rotationSpace: 'local',
+      weapons: {
+        rifle,
+        blaster: { ...rifle, scale: -1 },
+        psaw: { ...rifle, quaternion: [0, 0, 0, 0] },
+      },
+    }),
+    { rifle }
+  );
+  assert.deepEqual(parseGrips({ version: 5 }), {});
+}
+
 async function run() {
   const {
     rangedVisual,
@@ -165,6 +202,8 @@ async function run() {
     prepareUnvanquishedClips,
     createUnvanquishedModel,
     tryLoadUnvanquished,
+    parseUnvanquishedGrips,
+    unvanquishedHitClip,
   } = await import('../../src/ui/boarding/boarding-unvanquished.js');
   const {
     boardingClips,
@@ -173,8 +212,10 @@ async function run() {
     returnToBoardingIdle,
     setBoardingWeapon,
   } = await import('../../src/ui/boarding/boarding-animation.js');
-  const { makeSawAttack } = await import('../../src/ui/boarding/boarding-unvanquished-attacks.js');
+  const { makeSawAttack, makeHitReaction } =
+    await import('../../src/ui/boarding/boarding-unvanquished-attacks.js');
   checkSawLoop(makeSawAttack);
+  checkHitReaction(makeHitReaction, parseUnvanquishedGrips);
   checkCatalog(rangedVisual, meleeVisual, unvanquishedWeapons);
   checkWalkingCycle(prepareUnvanquishedClips, boardingClips);
   // No local proprietary conversions in a clean CI checkout.
@@ -221,7 +262,7 @@ async function run() {
     for (const mode of ['rifle', 'melee']) {
       setBoardingWeapon(actor, mode);
       for (const event of ['idle', 'walk', 'attack', 'hit']) {
-        const name = boardingClips[mode][event];
+        const name = event === 'hit' ? unvanquishedHitClip(mode) : boardingClips[mode][event];
         playBoardingClip(actor, clips, name, event === 'idle' || event === 'walk', true);
         actor.mixer.update(0.1);
         assert.equal(actor.action.getClip().name, name);

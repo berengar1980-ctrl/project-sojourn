@@ -92,3 +92,25 @@ export function makeMeleeAttack(stance, name) {
   );
   return clip;
 }
+
+/** A short additive recoil from the current weapon stance, with no grip changes. */
+export function makeHitReaction(stance, name) {
+  const clip = stance.clone();
+  clip.name = name;
+  clip.duration = 0.4;
+  clip.tracks.forEach((track) => track.trim(0, 0));
+  const hips = clip.tracks.find((track) => track.name === 'hips.quaternion');
+  const spine = clip.tracks.find((track) => track.name === 'spine.quaternion');
+  if (!hips || !spine) return clip;
+  const axis = new Vector3(0, 0, 1).applyQuaternion(
+    new Quaternion().fromArray(hips.values).invert()
+  );
+  const base = new Quaternion().fromArray(spine.values);
+  const values = [0, -0.22, 0.08, 0].flatMap((angle) =>
+    new Quaternion().setFromAxisAngle(axis, angle).multiply(base).normalize().toArray()
+  );
+  clip.tracks = clip.tracks.map((track) =>
+    track === spine ? new QuaternionKeyframeTrack(track.name, [0, 0.08, 0.2, 0.4], values) : track
+  );
+  return clip;
+}

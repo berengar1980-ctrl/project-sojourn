@@ -24,8 +24,8 @@ attribution requirements are verified.
 
 - Character geometry and animation files are separate; weapon models are separate.
 - Original source clips are retained, and the existing boarding controller uses
-  aliases for idle, movement, attack and death. No dedicated hit clip was
-  confirmed; a short idle is used instead.
+  aliases for idle, movement, attack and death. Hits use a short procedural
+  recoil of the active weapon stance so the grip remains unchanged.
 - All ten imported models are linked to existing gameplay profiles. Legacy IDs
   stay stable, but the old Bolter, needle rifle, plasma gun, melta gun and short
   chainsword are shown as heavy machine gun, precision rifle, pulse rifle, heavy
@@ -48,7 +48,9 @@ attribution requirements are verified.
 - Model size, rotation, pose and attack are resolved centrally from the selected
   profile. Team roles and combat mechanics are unchanged.
 - The V6 size ratios and shotgun/flamer starting orientations are used; other weapons use a provisional common -90° Y rotation for the MD3 long axis. Exact
-  grip placement and character facing still need a visual playtest. Weapon models
+  grip placement and character facing still need a visual playtest. Export
+  `weapon_grips_v6.json` from Viewer V6 and place it beside `character_v3.glb`
+  before importing to apply calibrated local socket positions, quaternions and scale. Weapon models
   are static. No new IK, reload clips, bare hands or body-shape editor yet.
 - Player and enemy use the same local character geometry; existing team markers
   distinguish them.
