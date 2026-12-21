@@ -1,6 +1,11 @@
 import type { CrewMember } from '../../core/crew-types';
 
 import type { ShipStationSkill } from '../../core/ship-types';
+import {
+  knownPersonalRangedId,
+  personalRangedProfile,
+  personalMeleeProfiles,
+} from '../../systems/boarding/boarding-personal-profiles';
 
 export interface PortCrewView {
   readonly id: string;
@@ -57,8 +62,11 @@ function crewInitials(name: string): string {
 
 function equipmentLabels(equipment: CrewMember['personalEquipment']): readonly string[] {
   return [
-    equipment.ranged,
-    equipment.melee,
+    equipment.ranged &&
+      (knownPersonalRangedId(equipment.ranged) || equipment.ranged.startsWith('salvage_')
+        ? personalRangedProfile(equipment.ranged).name
+        : equipment.ranged),
+    equipment.melee && (personalMeleeProfiles[equipment.melee]?.name ?? equipment.melee),
     equipment.armor,
     equipment.gear1,
     equipment.gear2,

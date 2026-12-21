@@ -88,6 +88,8 @@ export interface BoardingUnit {
   readonly id: string;
   readonly name: string;
   readonly portraitAssetUrl?: string | null;
+  /** Optional cosmetic paint for local test squads; no armor-stat effect. */
+  readonly armorColor?: string;
   readonly team: BoardingTeam;
   q: number;
   r: number;
@@ -114,6 +116,8 @@ export interface BoardingUnitTemplate {
   readonly id: string;
   readonly name: string;
   readonly portraitAssetUrl?: string | null;
+  /** Optional cosmetic paint for local test squads; no armor-stat effect. */
+  readonly armorColor?: string;
   readonly team: BoardingTeam;
   readonly hp?: number;
   readonly maxHp?: number;

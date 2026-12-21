@@ -47,6 +47,7 @@ export function createUnit(template: BoardingUnitTemplate): BoardingUnit {
     id: template.id,
     name: template.name,
     portraitAssetUrl: template.portraitAssetUrl ?? null,
+    ...(template.armorColor ? { armorColor: template.armorColor } : {}),
     team: template.team,
     q: -1,
     r: -1,
@@ -150,7 +151,7 @@ export function attackChance(
   const coverPenalty = covered ? COVER_PENALTY + (target.holdingCover ? 15 : 0) : 0;
   const suppressionPenalty = attacker.suppressed ? SUPPRESSION_PENALTY : 0;
   return clamp(
-    45 +
+    65 +
       Math.round((attacker.rangedSkill - 50) * 0.55) +
       attacker.weapon.hitBonus -
       (attacker.weapon.spreadMode === 'cone'
@@ -165,7 +166,7 @@ export function attackChance(
 
 export function meleeChance(attacker: BoardingUnit): number {
   return clamp(
-    58 +
+    65 +
       Math.round((attacker.meleeSkill - 50) * 0.5) +
       attacker.meleeWeapon.hitBonus +
       (attacker.weapon.meleeBonus ?? 0) -

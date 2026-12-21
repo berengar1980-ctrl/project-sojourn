@@ -13,3 +13,6 @@ Thumbs.db
 
 # Local AI planning experience database (never commit game history).
 .sojourn-ai/
+
+# Local Unvanquished preview conversions; do not redistribute until credits/licences are verified.
+/public/boarding/unvanquished-local/

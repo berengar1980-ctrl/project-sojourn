@@ -48,7 +48,12 @@ const meleeIds = [
   'void_hatchet',
   'dueling_blade',
 ];
-assert.equal(Object.keys(profiles.personalRangedProfiles).length, rangedIds.length);
+const retired = ['bolt_pistol', 'melta_pistol', 'hand_flamer', 'needle_pistol'];
+assert.deepEqual([...profiles.retiredPersonalRangedIds], retired);
+assert.deepEqual(
+  Object.keys(profiles.personalRangedProfiles),
+  rangedIds.filter((id) => !retired.includes(id))
+);
 assert.equal(Object.keys(profiles.personalMeleeProfiles).length, meleeIds.length);
 for (const id of rangedIds) {
   const weapon = profiles.personalRangedProfile(id);
@@ -62,6 +67,14 @@ for (const id of meleeIds) {
   assert.equal(weapon.id, id);
   assert(Number.isFinite(weapon.damage) && Number.isFinite(weapon.hitBonus));
 }
+assert.equal(profiles.personalRangedProfile('boltgun').name, 'Schweres Maschinengewehr');
+assert.equal(profiles.personalRangedProfile('needle_rifle').name, 'Präzisionsgewehr');
+assert.equal(profiles.personalRangedProfile('plasma_gun').name, 'Impulsgewehr');
+assert.equal(profiles.personalRangedProfile('melta_gun').name, 'Schwere Energiekanone');
+assert.equal(profiles.personalMeleeProfile('chainsword_short').name, 'Motorisierte Kampfsäge');
+// Retired equipment keeps its original stats and stable identity when loaded from a save.
+assert.equal(profiles.personalRangedProfile('bolt_pistol').damage, 5);
+assert.equal(profiles.personalRangedProfile('salvage_bolt_pistol_power').damage, 6);
 const hotshot = profiles.personalRangedProfile('hotshot_lasgun');
 assert.deepEqual(hotshot.piercing, { maxArmor: 1, bonusDamage: 1 });
 assert.equal(profiles.personalRangedProfile('flamer').spreadMode, 'cone');

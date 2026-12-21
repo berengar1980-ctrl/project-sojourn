@@ -1,5 +1,12 @@
 /* global document, window, requestAnimationFrame, cancelAnimationFrame */
 import * as THREE from 'three';
+import {
+  createUnvanquishedModel,
+  rangedVisual,
+  meleeVisual,
+  unvanquishedHitClip,
+} from './boarding-unvanquished.js';
+import { applyBoardingArmorPaint } from './boarding-armor-paint.js';
 import { createBoardingModel, loadBoardingAssets } from './boarding-assets.js';
 import { createBoardingWallKit, WALL_HEIGHT } from './boarding-wall-kit.js';
 import { wallVisualLayout } from './boarding-wall-layout.js';
@@ -114,6 +121,7 @@ export function createBoardingScene(onHex, onIdle) {
   const queue = [];
   let wasBusy = false;
   let tracer = null;
+  let tracerRemaining = 0;
 
   // CylinderGeometry groups: side, top cap, bottom cap. Share the four maps
   // and the untextured sides across all cells; only the cap tint is per cell.
@@ -230,6 +238,7 @@ export function createBoardingScene(onHex, onIdle) {
       ap: unit.ap,
       name: unit.name,
       hex: { q: unit.q, r: unit.r },
+      readyMode: unit.weapon.range > 0 ? 'rifle' : 'melee',
       mode: unit.weapon.range > 0 ? 'rifle' : 'melee',
       mixer: null,
       model: null,
@@ -241,13 +250,18 @@ export function createBoardingScene(onHex, onIdle) {
     actor.group.rotation.y = unit.team === 'player' ? Math.PI / 2 : -Math.PI / 2;
     if (asset) {
       const template = asset.teams[unit.team];
-      actor.clips = template.clips;
-      actor.model = createBoardingModel(template.scene, asset.weapons, actor.clips);
+      const ranged = rangedVisual(unit.weapon.id);
+      const melee = meleeVisual(unit.meleeWeapon.id);
+      actor.clips = asset.unvanquished ? asset.clipsForWeapon(ranged, melee) : template.clips;
+      actor.model = asset.unvanquished
+        ? createUnvanquishedModel(template.scene, asset.weapons, ranged, melee, asset.grips)
+        : createBoardingModel(template.scene, asset.weapons, actor.clips);
+      actor.owned.push(...applyBoardingArmorPaint(actor.model, unit.armorColor));
       actor.body.add(actor.model);
       actor.mixer = new THREE.AnimationMixer(actor.model);
     } else {
       const geometry = new THREE.CapsuleGeometry(0.23, 0.85, 4, 8);
-      const material = new THREE.MeshStandardMaterial({ color: 0x89979b });
+      const material = new THREE.MeshStandardMaterial({ color: unit.armorColor ?? 0x89979b });
       actor.owned.push(geometry, material);
       mesh(geometry, material, body, new THREE.Vector3(0, 0.68, 0));
     }
@@ -520,7 +534,8 @@ export function createBoardingScene(onHex, onIdle) {
     actors.clear();
     disposeBundle(asset);
     asset = bundle;
-    status.textContent = 'Mausrad: Zoom · Ziehen: Drehen';
+    status.textContent =
+      (bundle.unvanquished ? 'Unvanquished (lokal) · ' : '') + 'Mausrad: Zoom · Ziehen: Drehen';
     sync();
   }
 
@@ -564,6 +579,7 @@ export function createBoardingScene(onHex, onIdle) {
       new THREE.LineBasicMaterial({ color: 0xffdd85, transparent: true, opacity: 0.9 })
     );
     scene.add(tracer);
+    tracerRemaining = 0.12;
   }
 
   function clearTracer() {
@@ -572,6 +588,7 @@ export function createBoardingScene(onHex, onIdle) {
     tracer.geometry.dispose();
     tracer.material.dispose();
     tracer = null;
+    tracerRemaining = 0;
   }
 
   function begin(event) {
@@ -600,7 +617,13 @@ export function createBoardingScene(onHex, onIdle) {
     }
     weapon(actor, event.melee ? 'melee' : 'rifle');
     face(actor, event.aim);
-    play(actor, clipNames[actor.mode].attack, false);
+    playBoardingClip(
+      actor,
+      actor.clips,
+      clipNames[actor.mode].attack,
+      false,
+      Boolean(asset?.unvanquished)
+    );
     const duration = actor.action?.getClip().duration ?? (event.melee ? 1.53 : 0.63);
     return {
       kind: 'attack',
@@ -609,6 +632,8 @@ export function createBoardingScene(onHex, onIdle) {
       elapsed: 0,
       impact: duration * (event.melee ? 0.45 : 0.28),
       duration,
+      animationDuration: duration,
+      returned: false,
       applied: false,
     };
   }
@@ -632,14 +657,19 @@ export function createBoardingScene(onHex, onIdle) {
         if (!target.mixer) target.body.rotation.x = -Math.PI / 2;
         action.duration = Math.max(action.duration, action.elapsed + 1.6);
       } else {
-        play(target, clipNames[target.mode].hit, false);
+        if (asset?.unvanquished) {
+          playBoardingClip(target, target.clips, unvanquishedHitClip(target.mode), false, true);
+        } else play(target, clipNames[target.mode].hit, false);
         action.duration = Math.max(action.duration, action.elapsed + 0.6);
       }
     }
   }
 
   function advance(dt) {
-    if (!active && queue.length) active = begin(queue.shift());
+    if (!active && queue.length) {
+      active = begin(queue.shift());
+      if (active) return;
+    }
     if (active) {
       active.elapsed += dt;
       const actor = active.actor;
@@ -667,9 +697,13 @@ export function createBoardingScene(onHex, onIdle) {
         }
       } else {
         if (!active.applied && active.elapsed >= active.impact) applyImpact(active);
-        if (tracer && active.elapsed > active.impact + 0.12) clearTracer();
-        if (active.elapsed >= active.duration) {
+        if (!active.returned && active.elapsed >= active.animationDuration) {
+          active.returned = true;
+          if (asset?.unvanquished) weapon(actor, actor.readyMode);
           returnToBoardingIdle(actor, actor.clips);
+        }
+        if (active.elapsed >= active.duration) {
+          clearTracer();
           for (const result of active.event.results) {
             const target = actors.get(result.targetId);
             if (target && result.hit && target !== actor) {
@@ -699,6 +733,7 @@ export function createBoardingScene(onHex, onIdle) {
     previousTime = now;
     for (const object of doors.values()) wallKit.advanceDoor(object, dt);
     if (extractionDoor) wallKit.advanceDoor(extractionDoor, dt);
+    if (tracer && (tracerRemaining -= dt) <= 0) clearTracer();
     advance(dt);
     if (!host.isConnected || viewport.clientWidth < 2 || viewport.clientHeight < 2) return;
     const w = viewport.clientWidth;

@@ -46,3 +46,39 @@ assert.equal(defense.map.id, 'wreck-reactor');
 assert.equal(defense.allowRetreat, false);
 assert.equal(defending.tactical.retreat().outcome, 'active');
 assert(defense.map.extraction && defense.map.enemyEntry);
+
+const soldier = setups[0].boardingCrew[0];
+const other = setups[1].boardingCrew[0];
+const draftsForFight = [
+  { [soldier.id]: { rangedId: 'shotgun', meleeId: 'power_sword', armorColor: '#2255aa' } },
+  { [other.id]: { rangedId: 'flamer', meleeId: 'chainsword_short', armorColor: '#993322' } },
+];
+const customized = createDuelBoardingEncounter(setups[0], setups[1], 17, {
+  loadouts: draftsForFight,
+});
+const customUnits = customized.tactical.getSnapshot().units;
+for (const [index, team] of ['player', 'enemy'].entries()) {
+  const actual = customUnits.find((unit) => unit.team === team);
+  const original = setups[index].boardingCrew[0];
+  const choice = draftsForFight[index][original.id];
+  assert.equal(actual.weapon.id, choice.rangedId);
+  assert.equal(actual.meleeWeapon.id, choice.meleeId);
+  assert.equal(actual.armorColor, choice.armorColor);
+  assert.equal(actual.armor, original.armor);
+  assert.equal(actual.rangedSkill, original.rangedSkill);
+  assert.equal(setups[index].boardingCrew[0].armorColor, undefined);
+  const unchanged = customUnits.find((unit) => unit.team === team && unit.id.endsWith(':crew-1'));
+  assert.equal(unchanged.weapon.id, setups[index].boardingCrew[1].weapon.id);
+}
+draftsForFight[0][soldier.id].armorColor = '#ffffff';
+assert.equal(customized.tactical.getSnapshot().units[0].armorColor, '#2255aa');
+const invalid = createDuelBoardingEncounter(setups[0], setups[1], 17, {
+  loadouts: [
+    { [soldier.id]: { rangedId: 'bolt_pistol', meleeId: 'toString', armorColor: 'bad' } },
+    {},
+  ],
+}).tactical.getSnapshot().units[0];
+assert.equal(invalid.weapon.id, soldier.weapon.id);
+assert.equal(invalid.meleeWeapon.id, soldier.meleeWeapon.id);
+assert.equal(invalid.armorColor, undefined);
+console.log('PASS individual PvP loadouts, color, isolation and validation');

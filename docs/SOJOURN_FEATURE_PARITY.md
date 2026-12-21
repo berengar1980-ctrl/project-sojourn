@@ -780,14 +780,14 @@ Automatisiert wird das durch `scripts/check-feature-parity.cjs` und `tests/quali
 
 ### boarding
 
-| Status       | Feature-ID                 | Voidbound-Feature                                                                                                                                                       | Sojourn-Bewertung                                                                                                                    | Entscheidung |
-| ------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| 🟨 Teilweise | `boarding.ship`            | Player can board eligible defeated/close enemy ship                                                                                                                     | Rückzug führt in den laufenden Raumkampf zurück; Prisenlogik teilweise.                                                              | offen        |
-| 🟨 Teilweise | `boarding.simulation`      | Boarding resolver returns rounds/states and applies consequences                                                                                                        | Deterministische Tactical-Boarding-Runtime existiert; Konsequenzen/Integration sind unvollständig.                                   | offen        |
-| 🟨 Teilweise | `boarding.wreck`           | Wreck boarding uses the same resolver and preserves presentation state                                                                                                  | Große Wracksektionen und bewachte Spezialfunde nutzen Hex-Boarding.                                                                  | offen        |
-| 🟨 Teilweise | `boarding.save_restore`    | Active boarding/combat presentation survives save/load                                                                                                                  | Taktischer Browser-Checkpoint; Welt- und Karriere-Savegame fehlt.                                                                    | offen        |
-| 🟨 Teilweise | `boarding.tactical_hex`    | Ship and wreck boarding use the interactive hex encounter with AP movement, doors, directional cover, suppression, overwatch and melee disengagement                    | Hex-Movement, AP, Türen, Cover, Suppression und Melee sind vorhanden; volle Voidbound-Integration/Overwatch-Tiefe ist unvollständig. | offen        |
-| ✅ Umgesetzt | `boarding.weapon_profiles` | Every current personal weapon has an explicit tactical profile; ranged weapons use distance spread and selected high-energy weapons can apply separate piercing effects | 22 Fern- und 9 Nahkampfprofile, Distanzstreuung, Piercing und Sonderfunde.                                                           | offen        |
+| Status       | Feature-ID                 | Voidbound-Feature                                                                                                                                                       | Sojourn-Bewertung                                                                                                                                              | Entscheidung |
+| ------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 🟨 Teilweise | `boarding.ship`            | Player can board eligible defeated/close enemy ship                                                                                                                     | Rückzug führt in den laufenden Raumkampf zurück; Prisenlogik teilweise.                                                                                        | offen        |
+| 🟨 Teilweise | `boarding.simulation`      | Boarding resolver returns rounds/states and applies consequences                                                                                                        | Deterministische Tactical-Boarding-Runtime existiert; Konsequenzen/Integration sind unvollständig.                                                             | offen        |
+| 🟨 Teilweise | `boarding.wreck`           | Wreck boarding uses the same resolver and preserves presentation state                                                                                                  | Große Wracksektionen und bewachte Spezialfunde nutzen Hex-Boarding.                                                                                            | offen        |
+| 🟨 Teilweise | `boarding.save_restore`    | Active boarding/combat presentation survives save/load                                                                                                                  | Taktischer Browser-Checkpoint; Welt- und Karriere-Savegame fehlt.                                                                                              | offen        |
+| 🟨 Teilweise | `boarding.tactical_hex`    | Ship and wreck boarding use the interactive hex encounter with AP movement, doors, directional cover, suppression, overwatch and melee disengagement                    | Hex-Movement, AP, Türen, Cover, Suppression und Melee sind vorhanden; volle Voidbound-Integration/Overwatch-Tiefe ist unvollständig.                           | offen        |
+| ✅ Umgesetzt | `boarding.weapon_profiles` | Every current personal weapon has an explicit tactical profile; ranged weapons use distance spread and selected high-energy weapons can apply separate piercing effects | 18 aktive Fern- und 9 Nahkampfprofile; vier alte Fernkampfprofile bleiben für bestehende Ausrüstungs-IDs auflösbar. Distanzstreuung, Piercing und Sonderfunde. | offen        |
 
 ### save
 
@@ -3603,3 +3603,22 @@ Stunde pro Warteintervall). Bei erschöpftem Tageskontingent wird die Planung
 beendet. Der kompakte Erfahrungskontext reduziert die Promptgröße. Bereits
 validierte Flotten bleiben über den vorhandenen Checkpoint-Pfad erhalten;
 keine Änderung an Kampflogik, Spielstand oder Save-Schema.
+
+## Review-Log (2026-12-20): Enterkampf-Modelle, Balancing und 1vs1-Lobby (PR #518)
+
+**keine Statusänderung** der bestehenden Feature-IDs. Die gemeinsame
+Enterkampf-Engine bleibt maßgeblich für Schiff, Wrack und direktes Testduell.
+Die optionale lokale Modellintegration ergänzt Charakter, Waffen und
+Animationen; der vorhandene Trooper-Renderer bleibt Fallback. Der aktive
+Waffenkatalog umfasst 18 Fern- und neun Nahkampfprofile; vier ausgeblendete
+historische Fernkampf-IDs bleiben für alte Ausrüstung auflösbar. Die
+Grundtrefferchancen steigen auf 65 Prozent für Fern- und Nahkampf;
+Kompaktpistole, Autopistole, Laserpistole und Bordschwert erhalten höhere
+Schadenswerte. Rüstungsabzug, Lebenspunkte, Deckung und AP bleiben unverändert.
+
+Der eigene Enterkampf-Unterreiter erlaubt beiden Testtrupps individuelle
+Fern-/Nahkampfwaffen und kosmetische Rüstungsfarben, ohne Raumkampf-Loadouts
+oder Career-Roster zu verändern. Spieler 2 bleibt KI-gesteuert. Die Lobby-Hülle
+und Modusnavigation sind in ein eigenständiges UI-Modul ausgelagert; kein
+zweiter Kampfpfad und kein neues Save-Schema. Die vollständige visuelle
+Abnahme lokaler Modelle, Animationen und Farben im Spiel steht weiterhin aus.

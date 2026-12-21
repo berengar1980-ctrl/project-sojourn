@@ -3379,3 +3379,33 @@ Die Revolverdarstellung ändert keine gespeicherten Waffen-IDs oder Kampfwerte.
 Animationszustand, Waffenhand und Mündungsposition werden aus der laufenden
 Szene abgeleitet. Bestehende taktische Snapshots und Career-Checkpoints bleiben
 maßgeblich; keine neue Speicherautorität, Save-Version oder Migration.
+
+## Persönliche Waffenfamilien und 3D-Zuordnung (PR #518)
+
+Die technisch gespeicherten IDs und numerischen Kampfprofile bleiben unverändert.
+Die Waffenfamilien Bolter, Nadelgewehr, Plasmagewehr, Meltergewehr und kurzes
+Kettenschwert erhalten neue Anzeigenamen entsprechend den Sojourn-Modellen.
+Vier nicht passende Fernkampfprofile werden aus dem aktiven Katalog genommen,
+bleiben aber für bestehende IDs und Salvage-Varianten vollständig auflösbar.
+Keine Migration von Crew-Ausrüstung oder Checkpoints, kein neuer State-Owner.
+Die Modelldatei, Grifftransformation und Animationszuordnung sind statische
+Präsentationsdaten; die Auswahl wird bei jeder Erstellung eines Boarding-Actors
+aus dem vorhandenen Ausrüstungsprofil abgeleitet.
+
+## Enterkampf-Balancing der Standardwaffen (PR #518)
+
+Die Grundtrefferchancen und vier persönliche Waffenprofile sind statische
+Kampfregeln. Neue Begegnungen erhalten die aktualisierten Waffenwerte; es
+werden keine Ausrüstungs-IDs, HP, Rüstungswerte oder persistenten Felder
+migriert. Bestehende taktische Checkpoints bleiben lesbar und behalten ihre
+gespeicherten Waffenprofile; die Trefferformel gilt zur Laufzeit. Keine neue
+Save-Version und kein neuer State-Owner.
+
+## 1vs1-Enterkampfkonfiguration (PR #518)
+
+Die individuellen Testtrupp-Ausrüstungen und Rüstungsfarben gehören ausschließlich
+zur flüchtigen lokalen PvP-Lobby. Sie überschreiben beim Start Kopien der
+bestehenden Crew-Templates, ohne Crew-Roster, Schiffsgefechte oder Karriere zu
+verändern. Die rein optische Farbe wird optional im taktischen Snapshot
+transportiert; direkte PvP-Gefechte haben weiterhin keine Checkpoints.
+Keine Änderung am Career-Save-Schema und keine Migration.

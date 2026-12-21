@@ -46,7 +46,7 @@ export const boardingRangedWeapons = {
 export const boardingMeleeWeapons = {
   knife: {
     id: 'knife',
-    name: 'Bordmesser',
+    name: 'Bordschwert',
     hitBonus: 10,
     damage: 3,
     armorPenetration: 0,
