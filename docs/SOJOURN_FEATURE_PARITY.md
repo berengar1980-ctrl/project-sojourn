@@ -10,7 +10,8 @@ Schutzgeld und anteilige Auszahlung verwenden dieselbe Berechnung.
 Das Unterwelt-Angebot kann ohne Zahlung zurückgestellt werden; die Werftdetails
 werden erst nach Zahlung angezeigt. Offene Zollkontrollen erhalten beim
 Controller-Tick wieder ihr Pflichtfenster. Das optionale Aufschub-Flag nutzt
-den bestehenden Career-Checkpoint. Keine neuen Waren oder Marktbestände.
+den bestehenden Career-Checkpoint. Kontrabande-Ersatzimporte fließen ausschließlich an vorhandene Piratenmärkte;
+Produzenten werden bevorzugt. Bestehende Ersatzrate und Bilanz bleiben gleich.
 Status bleibt konservativ teilweise bis zur integrierten Abnahme; globale
 Schwarzmarktdynamik und echte NPC-Zollverfolgung sind nicht abgeschlossen.
 

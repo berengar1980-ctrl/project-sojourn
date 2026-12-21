@@ -156,15 +156,29 @@ const resources = [
 {
   const marketService = createMarketService();
   const player = { credits: 0, cargo: {} };
+  marketService.markets.push({
+    locationId: 'blackjaw-outpost',
+    produces: new Set(['narcotics']),
+    needs: new Set(),
+    entries: {
+      narcotics: { resourceId: 'narcotics', stock: 30, demand: 0.4, production: 0.8, price: 500 },
+    },
+  });
   const economy = simulation.createEconomySimulationService(marketService, player, resources, 3);
   const pool = economy.pools.narcotics;
   marketService.markets[0].entries.narcotics.stock = 1;
+  marketService.markets[2].entries.narcotics.stock = 0;
 
   economy.advanceDay(1);
 
   assert(
     pool.externalImports > 0,
     'severe contraband depletion must trigger explicit black-market replacement supply'
+  );
+  assert(marketService.markets[2].entries.narcotics.stock >= pool.externalImports);
+  assert(
+    marketService.markets[0].entries.narcotics.stock <= 1,
+    'civilian consumers must not receive imported contraband directly'
   );
   assert(
     economy.getResourceTotal('narcotics') <= pool.target * 1.1,
