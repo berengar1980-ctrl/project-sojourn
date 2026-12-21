@@ -8,6 +8,12 @@ Feld bleiben gültig. Ein Aufschub verändert weder Credits noch den
 Freischaltstatus. Das Pflichtfenster einer gespeicherten Zollkontrolle wird
 beim Controller-Tick wiederhergestellt. Verdachtsabbau nutzt ausschließlich
 den vorhandenen Wirtschaftstageswechsel; kein zusätzlicher Zeit-Owner.
+Beim Wiederanbinden des Career-Controllers bleibt der bestehende Kommissions-
+Callback erhalten und erhält den Schmuggel-Verkaufsbeobachter erneut.
+Der optionale Standortdruck im selben Society-Checkpoint speichert nur
+Kriminalität und Aufmerksamkeit (je 0–100), nicht abgeleitete Marktpreise.
+Beim Neuaufbau des Controllers wird die bestehende Marktpreisfunktion erneut
+an diesen Zustand gebunden; alte Checkpoints ohne Standortdruck bleiben gültig.
 
 ## 3D-Enterkampf – flüchtige Präsentation
 

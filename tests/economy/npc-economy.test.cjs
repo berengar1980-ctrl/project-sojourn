@@ -110,7 +110,12 @@ const resources = [
     17,
     [trader]
   );
-  const service = npcModule.createNpcEconomyService(markets, simulation, resources, [trader]);
+  const existingSales = [];
+  const observedSales = [];
+  const service = npcModule.createNpcEconomyService(markets, simulation, resources, [trader], {
+    onSale: (_npc, resourceId, quantity) => existingSales.push([resourceId, quantity]),
+  });
+  service.setSaleObserver((_npc, resourceId, quantity) => observedSales.push([resourceId, quantity]));
   const steelBefore = simulation.getResourceTotal('steel');
 
   service.tick(0.25);
@@ -138,6 +143,8 @@ const resources = [
   );
 
   assert.equal(markets.markets[1].entries.steel.stock, 30);
+  assert.deepEqual(existingSales, [['steel', 10]]);
+  assert.deepEqual(observedSales, existingSales);
   assert(trader.credits > 1000, 'completed profitable route must increase NPC credits');
   assert.equal(
     simulation.getResourceTotal('steel'),

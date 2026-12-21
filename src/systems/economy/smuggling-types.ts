@@ -24,21 +24,30 @@ export function piracyProtectionShare(fee: number, fleetSize: number, index: num
 
 export type PirateFaction = 'pirates' | 'pirates2';
 export type CustomsSource = 'harbor' | 'patrol';
+export function customsSecurityStrength(security: 'low' | 'medium' | 'high'): number {
+  return security === 'high' ? 0.76 : security === 'medium' ? 0.52 : 0.3;
+}
+
 /** Shared anomaly roll; a clear manifest can still be selected for inspection. */
 export function customsInspectionChance(
   source: CustomsSource,
   strength: number,
   suspicion: number,
-  exposure: number | null
+  exposure: number | null,
+  modifier = 0
 ): number {
   const attention = clamp(suspicion, 0, 100);
   if (exposure === null) {
-    return clamp(0.03 * (0.65 + strength * 0.45) + attention * 0.00035, 0.008, 0.14);
+    return clamp(
+      0.03 * (0.65 + strength * 0.45) + attention * 0.00035 + modifier,
+      0.008,
+      0.14
+    );
   }
   const signal = 0.55 + 0.45 * clamp(exposure, 0.1, 1);
   return source === 'harbor'
-    ? clamp((0.05 + strength * 0.38 + attention * 0.0035) * signal, 0.03, 0.8)
-    : clamp((0.07 + strength * 0.3 + attention * 0.003) * signal, 0.05, 0.68);
+    ? clamp((0.05 + strength * 0.38 + attention * 0.0035) * signal + modifier, 0.03, 0.8)
+    : clamp((0.07 + strength * 0.3 + attention * 0.003) * signal + modifier, 0.05, 0.68);
 }
 
 export type CustomsAction = 'papers' | 'bribe' | 'comply' | 'flee' | 'fight' | 'ack';
@@ -59,16 +68,59 @@ export interface CustomsInspection {
   outcome?: CustomsOutcome;
   summary?: string;
 }
+export interface RegionalSmugglingPressure {
+  crime: number;
+  attention: number;
+}
+
 export interface SmugglingState {
   hiddenHoldIntel: boolean;
   hiddenHoldIntelContacted: boolean;
   hiddenHoldIntelDeferred?: boolean;
+  locationPressure?: Record<string, RegionalSmugglingPressure>;
   holds: Record<string, HiddenCargoHold>;
   suspicion: number;
   protectionFaction?: PirateFaction;
   totalProtectionFees: number;
   inspection: CustomsInspection | null;
 }
+const pressureEffects: Readonly<Record<string, RegionalSmugglingPressure>> = {
+  narcotics: { crime: 1.15, attention: 0.45 },
+  'alien-artifacts': { crime: 0.7, attention: 1.45 },
+  'stolen-data': { crime: 0.95, attention: 1.2 },
+};
+
+export function regionalPressure(state: SmugglingState, id: string): RegionalSmugglingPressure {
+  const regions = state.locationPressure;
+  return regions && Object.hasOwn(regions, id) ? regions[id]! : { crime: 0, attention: 0 };
+}
+
+export function regionalInspectionModifier(state: SmugglingState, locationId: string): number {
+  const pressure = regionalPressure(state, locationId);
+  return clamp(pressure.attention * 0.0025 - pressure.crime * 0.0012, -0.1, 0.28);
+}
+
+export function changeRegionalPressure(
+  state: SmugglingState,
+  locationId: string,
+  quantity: number,
+  resourceId?: string
+): void {
+  if (!locationId || !Number.isFinite(quantity) || quantity <= 0) return;
+  const previous = regionalPressure(state, locationId);
+  const effect = resourceId ? (pressureEffects[resourceId] ?? { crime: 0.8, attention: 0.8 }) : null;
+  const crime = effect ? quantity * effect.crime * 0.15 : -Math.max(1, quantity * 0.18);
+  const attention = effect ? quantity * effect.attention * 0.1 : Math.max(1, quantity * 0.12);
+  state.locationPressure ??= {};
+  state.locationPressure = {
+    ...state.locationPressure,
+    [locationId]: {
+      crime: clamp(previous.crime + crime, 0, 100),
+      attention: clamp(previous.attention + attention, 0, 100),
+    },
+  };
+}
+
 export interface ContrabandDetection {
   readonly id: EconomyResourceId;
   readonly visibleQty: number;
@@ -90,11 +142,16 @@ export interface SmugglingService {
   reveal(resourceId: string, qty: number, shipId: string, normalCapacity: number): number;
   protect(faction: PirateFaction, locationId: string): boolean;
   protectionFee(resourceId: string, gross: number): number;
-  recordSale(resourceId: string, gross: number): number;
+  recordSale(resourceId: string, gross: number, locationId?: string, quantity?: number): number;
+  recordRegionalSale(locationId: string, resourceId: string, quantity: number): void;
+  recordRegionalSeizure(locationId: string, quantity: number): void;
+  illegalPricePressure(locationId: string): number;
+  regionalInspectionPressure(locationId: string): number;
   inspectionChance(
     source: CustomsSource,
     security: 'low' | 'medium' | 'high',
-    shipId: string
+    shipId: string,
+    locationId?: string
   ): number;
   startInspection(
     source: CustomsSource,

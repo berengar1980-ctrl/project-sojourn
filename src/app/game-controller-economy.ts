@@ -291,9 +291,18 @@ function createControllerCustoms(
     if (pool) pool.recordedLosses += amount;
   };
   const npcs = sector.npcs;
+  const smuggling = createSmugglingService(trade.player, npcs, recordLoss);
   return {
-    smuggling: createSmugglingService(trade.player, npcs, recordLoss),
-    npcSmuggling: createNpcSmugglingService(npcs, sector, notice, Math.random, 0, recordLoss),
+    smuggling,
+    npcSmuggling: createNpcSmugglingService(
+      npcs,
+      sector,
+      notice,
+      Math.random,
+      0,
+      recordLoss,
+      smuggling
+    ),
   };
 }
 
@@ -334,6 +343,7 @@ export function createControllerEconomy(
     onSmugglingNotice
   );
 
+  markets.setIllegalPricePressure(smuggling.illegalPricePressure);
   const npcPrisoners = new Set<string>();
   const npcEconomy = createNpcEconomyService(markets, simulation, economyResources, npcStates, {
     ...npcOperationsPolicy(blockades, npcPrisoners, trade),

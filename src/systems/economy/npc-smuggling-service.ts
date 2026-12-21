@@ -1,12 +1,16 @@
-import { piratePortFaction } from '../../core/pirate-ports';
+import { pirateGroupId, piratePortFaction } from '../../core/pirate-ports';
+import { isSecurityDrone } from '../../core/security-drone';
+import { sectorPortByLocationId } from '../../data/ports/sector-ports';
 import type { SectorNpcState } from '../../core/npc-types';
 import { isIllegalResource } from '../../data/economy/economy-resources';
 import type { NpcSectorService } from '../npcs/npc-sector-service';
 import {
   customsInspectionChance,
+  customsSecurityStrength,
   piracyProtectionFee,
   piracyProtectionShare,
   type CustomsSource,
+  type SmugglingService,
 } from './smuggling-types';
 import {
   resolveNpcSmugglingInspection,
@@ -37,8 +41,14 @@ interface Runtime {
   readonly random: () => number;
   readonly stats: NpcSmugglingStats;
   readonly recordLoss: (resourceId: string, amount: number) => void;
+  readonly pressure?: RegionalPressure;
   day: number;
 }
+
+type RegionalPressure = Pick<
+  SmugglingService,
+  'recordRegionalSale' | 'recordRegionalSeizure' | 'regionalInspectionPressure'
+>;
 
 export interface NpcSmugglingService {
   readonly stats: NpcSmugglingStats;
@@ -60,7 +70,10 @@ function inspect(
   if (result === 'seized') {
     for (const [id, amount] of Object.entries(cargoBefore)) {
       const lost = amount - (target.cargo[id] ?? 0);
-      if (lost > 0) ctx.recordLoss(id, lost);
+      if (lost > 0) {
+        ctx.recordLoss(id, lost);
+        ctx.pressure?.recordRegionalSeizure(target.locationId, lost);
+      }
     }
   }
   target.smugglingInspectionCooldownSeconds = result === 'clear' ? 12 : 24;
@@ -77,10 +90,16 @@ function inspect(
 
 function harborStrength(id: string): number {
   if (piratePortFaction(id)) return 0;
-  return id === 'haven' || id === 'karth-industrial' || id === 'vigil-station' ? 0.76 : 0.48;
+  const port = sectorPortByLocationId(id);
+  return port ? customsSecurityStrength(port.security) : 0;
 }
 
-function anomalyChance(target: SectorNpcState, source: CustomsSource, strength: number): number {
+function anomalyChance(
+  ctx: Runtime,
+  target: SectorNpcState,
+  source: CustomsSource,
+  strength: number
+): number {
   const hasCargo = Object.entries(target.cargo).some(
     ([id, amount]) => isIllegalResource(id) && amount > 0
   );
@@ -88,7 +107,8 @@ function anomalyChance(target: SectorNpcState, source: CustomsSource, strength: 
     source,
     strength,
     target.smugglingSuspicion ?? 0,
-    hasCargo ? 1 - (target.smugglingConcealment ?? 0) * 0.78 : null
+    hasCargo ? 1 - (target.smugglingConcealment ?? 0) * 0.78 : null,
+    ctx.pressure?.regionalInspectionPressure(target.locationId) ?? 0
   );
 }
 
@@ -102,7 +122,7 @@ function checkHarborArrival(ctx: Runtime, target: SectorNpcState): void {
   if (previous === at) return;
   target.smugglingLastArrivalId = at;
   const strength = harborStrength(at);
-  const chance = anomalyChance(target, 'harbor', strength);
+  const chance = anomalyChance(ctx, target, 'harbor', strength);
   if (strength > 0 && ctx.random() < chance) inspect(ctx, target, null, strength);
 }
 
@@ -142,7 +162,7 @@ function checkPatrol(
   const patrol = nearestPatrol(ctx, target, patrols);
   if (!patrol) return;
   const strength = smugglingInspectorStrength(patrol);
-  if (ctx.random() < anomalyChance(target, 'patrol', strength)) {
+  if (ctx.random() < anomalyChance(ctx, target, 'patrol', strength)) {
     inspect(ctx, target, patrol, strength);
   }
 }
@@ -150,7 +170,8 @@ function checkPatrol(
 function tickSmuggling(ctx: Runtime, dt: number): void {
   if (!Number.isFinite(dt) || dt <= 0) return;
   const patrols = ctx.npcs.filter(
-    (npc) => npc.job === 'patrol' && !npc.combatMovement && npc.hullHp > 0
+    (npc) =>
+      npc.job === 'patrol' && !npc.combatMovement && npc.hullHp > 0 && !isSecurityDrone(npc.id)
   );
   for (const target of ctx.npcs) {
     if (!target.smuggler || target.pirate || target.hullHp <= 0) continue;
@@ -171,7 +192,7 @@ function settleProtectionFee(ctx: Runtime, npc: SectorNpcState, gross: number): 
   npc.smugglingProtectionFees = (npc.smugglingProtectionFees ?? 0) + fee;
   ctx.stats.protectionFees += fee;
   const fleet = ctx.npcs.filter(
-    (pirate) => pirate.pirate && pirate.factionId === npc.smugglingProtectionFaction
+    (pirate) => pirate.pirate && pirateGroupId(pirate) === npc.smugglingProtectionFaction
   );
   fleet.forEach((pirate, index) => {
     pirate.credits += piracyProtectionShare(fee, fleet.length, index);
@@ -184,7 +205,8 @@ export function createNpcSmugglingService(
   log: (message: string) => void = () => {},
   random: () => number = Math.random,
   initialDay = 0,
-  recordLoss: (resourceId: string, amount: number) => void = () => {}
+  recordLoss: (resourceId: string, amount: number) => void = () => {},
+  pressure?: RegionalPressure
 ): NpcSmugglingService {
   const ctx: Runtime = {
     npcs,
@@ -192,6 +214,7 @@ export function createNpcSmugglingService(
     log,
     random,
     recordLoss,
+    pressure,
     stats: {
       inspections: 0,
       cleanInspections: 0,
@@ -217,6 +240,7 @@ export function createNpcSmugglingService(
     recordSale(npc, resourceId, quantity, gross) {
       if (!npc.smuggler || !isIllegalResource(resourceId) || quantity <= 0) return;
       ctx.stats.illegalUnitsSold += quantity;
+      ctx.pressure?.recordRegionalSale(npc.locationId, resourceId, quantity);
       npc.smugglingSuspicion = Math.min(100, (npc.smugglingSuspicion ?? 0) + 2);
       settleProtectionFee(ctx, npc, gross);
     },

@@ -110,5 +110,26 @@ const legalPrice = marketModule.marketTargetPrice(
   true
 );
 assert(illegalPrice > legalPrice, 'illegal goods must include a risk premium');
+const pressured = marketModule.marketTargetPrice(
+  { ...resource, legality: 'illegal' },
+  { stock: 600, demand: 0.8, production: 0 },
+  false,
+  true,
+  0,
+  0.2
+);
+assert(pressured > illegalPrice);
+assert.equal(
+  marketModule.marketTargetPrice(
+    resource,
+    { stock: 600, demand: 0.8, production: 0 },
+    false,
+    true,
+    0,
+    0.2
+  ),
+  legalPrice,
+  'regional smuggling pressure cannot change legal prices'
+);
 
 console.log('PASS economy resource catalog and persistent market pricing');

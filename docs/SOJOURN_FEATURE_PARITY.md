@@ -10,10 +10,15 @@ Schutzgeld und anteilige Auszahlung verwenden dieselbe Berechnung.
 Das Unterwelt-Angebot kann ohne Zahlung zurückgestellt werden; die Werftdetails
 werden erst nach Zahlung angezeigt. Offene Zollkontrollen erhalten beim
 Controller-Tick wieder ihr Pflichtfenster. Das optionale Aufschub-Flag nutzt
-den bestehenden Career-Checkpoint. Kontrabande-Ersatzimporte fließen ausschließlich an vorhandene Piratenmärkte;
+den bestehenden Career-Checkpoint. Nach Career-Laden werden illegale Verkäufe
+wieder über den Schmuggel-Abrechnungsbeobachter erfasst; Handelskommissionen
+bleiben erhalten. Kontrabande-Ersatzimporte fließen ausschließlich an vorhandene Piratenmärkte;
 Produzenten werden bevorzugt. Bestehende Ersatzrate und Bilanz bleiben gleich.
-Status bleibt konservativ teilweise bis zur integrierten Abnahme; globale
-Schwarzmarktdynamik und echte NPC-Zollverfolgung sind nicht abgeschlossen.
+Standortbezogener Schwarzmarktdruck entsteht aus tatsächlich verkaufter und
+beschlagnahmter Kontrabande, klingt täglich ab und beeinflusst ausschließlich
+illegale Marktpreise sowie Zollwahrscheinlichkeit. Die vollständige
+langfristige Wirtschaftskalibrierung und echte NPC-Zollverfolgung sind offen.
+Status bleibt konservativ teilweise bis zur integrierten Abnahme.
 
 ## Review-Log (2026-12-13): 3D-Enterkampf
 

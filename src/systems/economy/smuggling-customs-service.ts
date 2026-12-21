@@ -11,7 +11,12 @@ import type {
   SmugglingService,
   SmugglingState,
 } from './smuggling-types';
-import { customsInspectionChance, HIDDEN_CARGO_HOLD } from './smuggling-types';
+import {
+  customsInspectionChance,
+  customsSecurityStrength,
+  HIDDEN_CARGO_HOLD,
+  regionalInspectionModifier,
+} from './smuggling-types';
 
 function illegalCargo(player: PlayerEconomyState): ContrabandDetection[] {
   return Object.entries(player.cargo)
@@ -228,8 +233,8 @@ export function createSmugglingCustomsService(
   return {
     scan,
     bribeQuote,
-    inspectionChance(source: CustomsSource, security, shipId) {
-      const strength = security === 'high' ? 0.76 : security === 'medium' ? 0.52 : 0.3;
+    inspectionChance(source: CustomsSource, security, shipId, locationId) {
+      const strength = customsSecurityStrength(security);
       const cargo = illegalCargo(player);
       const count = cargo.reduce((sum, item) => sum + item.qty, 0);
       const visible = cargo.reduce((sum, item) => sum + item.visibleQty, 0);
@@ -245,11 +250,13 @@ export function createSmugglingCustomsService(
               0.1,
               1
             );
+      const modifier = regionalInspectionModifier(state, locationId ?? '');
       return customsInspectionChance(
         source,
         strength,
         state.suspicion,
-        count === 0 ? null : exposure
+        count === 0 ? null : exposure,
+        modifier
       );
     },
     startInspection(source, locationId, strength, patrolId) {

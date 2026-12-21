@@ -82,11 +82,31 @@ function validSmugglingInspection(value: unknown): boolean {
   );
 }
 
+function validRegionalPressure(value: unknown): boolean {
+  if (value === undefined) return true;
+  return (
+    record(value) &&
+    Object.values(value).every(
+      (entry) =>
+        record(entry) &&
+        typeof entry.crime === 'number' &&
+        Number.isFinite(entry.crime) &&
+        entry.crime >= 0 &&
+        entry.crime <= 100 &&
+        typeof entry.attention === 'number' &&
+        Number.isFinite(entry.attention) &&
+        entry.attention >= 0 &&
+        entry.attention <= 100
+    )
+  );
+}
+
 function validSmuggling(value: unknown, shipIds: ReadonlySet<string>): boolean {
   return (
     record(value) &&
     record(value.holds) &&
     validSmugglingValues(value) &&
+    validRegionalPressure(value.locationPressure) &&
     validSmugglingHolds(value.holds, shipIds) &&
     validSmugglingInspection(value.inspection)
   );

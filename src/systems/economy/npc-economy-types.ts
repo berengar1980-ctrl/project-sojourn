@@ -81,6 +81,7 @@ export interface NpcEconomyService {
     sourceId?: string
   ): number;
   setWorkPlanning(planning: NpcWorkPlanning): void;
+  setSaleObserver(observer: NonNullable<NpcEconomyServiceOptions['onSale']>): void;
   enablePhysicalDepotVisits(): void;
   setPhysicalSalvageWorker(worker: (npc: NpcEconomyState, day: number) => void): void;
   dispatchLoadedWorker(npc: NpcEconomyState): boolean;

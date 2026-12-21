@@ -1,0 +1,28 @@
+name: Schmuggel format diagnostic
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  formatter:
+    if: github.head_ref == 'feature/smuggling-customs-completion'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Produce exact formatter diff
+        run: |
+          npm exec prettier -- --write src/systems/economy/npc-economy-types.ts src/systems/economy/npc-economy-service.ts src/app/game-controller-career-economy.ts tests/economy/npc-economy.test.cjs docs/CAREER_PERSISTENCE.md docs/SOJOURN_FEATURE_PARITY.md src/systems/economy/smuggling-types.ts src/systems/economy/smuggling-customs-service.ts src/app/game-controller-customs.ts src/systems/economy/smuggling-service.ts src/systems/economy/npc-smuggling-service.ts tests/economy/smuggling-customs.test.cjs src/systems/economy/market-service.ts src/app/game-controller-economy.ts src/app/game-controller-port.ts src/app/game-controller-events.ts src/systems/persistence/career-player-society.ts tests/persistence/career-player-society.test.cjs tests/economy/market-pricing.test.cjs
+          git diff --no-color
+      - name: Check TypeScript
+        run: npm run typecheck
+      - name: Check ESLint
+        run: npm run lint

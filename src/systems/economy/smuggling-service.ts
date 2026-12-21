@@ -1,4 +1,4 @@
-import { piratePortFaction as pirateBase } from '../../core/pirate-ports';
+import { pirateGroupId, piratePortFaction as pirateBase } from '../../core/pirate-ports';
 import type { PlayerEconomyState } from '../../core/economy-types';
 import type { SectorNpcState } from '../../core/npc-types';
 import { isIllegalResource } from '../../data/economy/economy-resources';
@@ -6,8 +6,11 @@ import { createSmugglingCargoService } from './smuggling-cargo-service';
 import { createSmugglingCustomsService } from './smuggling-customs-service';
 
 import {
+  changeRegionalPressure,
   piracyProtectionFee,
   piracyProtectionShare,
+  regionalInspectionModifier,
+  regionalPressure,
   type SmugglingState,
   type SmugglingService,
 } from './smuggling-types';
@@ -58,6 +61,24 @@ export function createSmugglingService(
     ...customs,
     decaySuspicion() {
       adjustSuspicion(-0.35);
+      for (const pressure of Object.values(state.locationPressure ?? {})) {
+        pressure.crime *= 0.985;
+        pressure.attention *= 0.972;
+      }
+    },
+    recordRegionalSale(locationId, resourceId, quantity) {
+      if (isIllegalResource(resourceId)) {
+        changeRegionalPressure(state, locationId, quantity, resourceId);
+      }
+    },
+    recordRegionalSeizure(locationId, quantity) {
+      changeRegionalPressure(state, locationId, quantity);
+    },
+    illegalPricePressure(locationId) {
+      return regionalPressure(state, locationId).crime * 0.0025;
+    },
+    regionalInspectionPressure(locationId) {
+      return regionalInspectionModifier(state, locationId);
     },
     decide(action, shipId, normalCapacity, rng) {
       const before = Object.entries(player.cargo).map(([id, lot]) => [id, lot.qty] as const);
@@ -65,7 +86,10 @@ export function createSmugglingService(
       if (result?.outcome === 'seized') {
         for (const [id, amount] of before) {
           const lost = amount - (player.cargo[id]?.qty ?? 0);
-          if (lost > 0) recordLoss(id, lost);
+          if (lost > 0) {
+            recordLoss(id, lost);
+            changeRegionalPressure(state, result.locationId, lost);
+          }
         }
       }
       return result;
@@ -80,20 +104,23 @@ export function createSmugglingService(
         ? piracyProtectionFee(gross)
         : 0;
     },
-    recordSale(resourceId, gross) {
+    recordSale(resourceId, gross, locationId, quantity) {
       const fee =
         state.protectionFaction && isIllegalResource(resourceId) ? piracyProtectionFee(gross) : 0;
       if (fee > 0) {
         player.credits -= fee;
         state.totalProtectionFees += fee;
         const fleet = sectorNpcs.filter(
-          (npc) => npc.pirate && npc.factionId === state.protectionFaction
+          (npc) => npc.pirate && pirateGroupId(npc) === state.protectionFaction
         );
         fleet.forEach((npc, index) => {
           npc.credits += piracyProtectionShare(fee, fleet.length, index);
         });
       }
-      if (isIllegalResource(resourceId)) adjustSuspicion(2);
+      if (isIllegalResource(resourceId)) {
+        adjustSuspicion(2);
+        if (locationId && quantity) changeRegionalPressure(state, locationId, quantity, resourceId);
+      }
       return fee;
     },
   };

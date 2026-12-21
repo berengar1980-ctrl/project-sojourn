@@ -30,7 +30,7 @@ assert.equal(playerCargoUsed(delivery.player), 23);
 
 const pirateFleet = [
   { pirate: true, factionId: 'pirates', credits: 100 },
-  { pirate: true, factionId: 'pirates', credits: 100 },
+  { pirate: true, pirateMark: 'broken-spear', credits: 100 },
   { pirate: true, factionId: 'pirates2', credits: 100 },
 ];
 const player = {

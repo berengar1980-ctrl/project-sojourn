@@ -376,6 +376,16 @@ function salvageLocalCargo(
   return allocated;
 }
 
+function composeSaleObserver(
+  previous: NpcEconomyServiceOptions['onSale'],
+  observer: NonNullable<NpcEconomyServiceOptions['onSale']>
+): NonNullable<NpcEconomyServiceOptions['onSale']> {
+  return (...args) => {
+    previous?.(...args);
+    observer(...args);
+  };
+}
+
 export function createNpcEconomyService(
   markets: EconomyMarketService,
   allocator: PhysicalResourceAllocator,
@@ -446,6 +456,9 @@ export function createNpcEconomyService(
     },
     setWorkPlanning(planning) {
       dailyOptions = { ...dailyOptions, workPlanning: planning };
+    },
+    setSaleObserver(observer) {
+      dailyOptions = { ...dailyOptions, onSale: composeSaleObserver(options.onSale, observer) };
     },
     enablePhysicalDepotVisits() {
       dailyOptions = { ...dailyOptions, physicalDepotVisits: true };

@@ -1,4 +1,6 @@
 import type { ShipDefinition } from '../core/ship-types';
+import { customsSecurityStrength } from '../systems/economy/smuggling-types';
+import { isSecurityDrone } from '../core/security-drone';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { sectorPortByLocationId, sectorPorts } from '../data/ports/sector-ports';
 import {
@@ -75,10 +77,11 @@ export function inspectDockArrival(context: ControllerRuntimeContext): void {
   const chance = context.economy.smuggling.inspectionChance(
     'harbor',
     port.security,
-    context.state.activeShip.id
+    context.state.activeShip.id,
+    locationId
   );
   if (Math.random() >= chance) return;
-  const strength = port.security === 'high' ? 0.76 : port.security === 'medium' ? 0.52 : 0.3;
+  const strength = customsSecurityStrength(port.security);
   if (context.economy.smuggling.startInspection('harbor', locationId, strength)) {
     showInspection(context);
   }
@@ -121,7 +124,9 @@ export function inspectPatrolTravel(context: ControllerRuntimeContext, deltaSeco
   if (check.seconds < 4) return;
   check.seconds = 0;
   const patrol = context.economy.sectorNpcs.npcs
-    .filter((npc) => npc.job === 'patrol' && !npc.pirate && npc.hullHp > 0)
+    .filter(
+      (npc) => npc.job === 'patrol' && !npc.pirate && npc.hullHp > 0 && !isSecurityDrone(npc.id)
+    )
     .filter((npc) => !check.checked.has(npc.id))
     .map((npc) => ({
       npc,
@@ -152,7 +157,8 @@ export function inspectPatrolTravel(context: ControllerRuntimeContext, deltaSeco
   const chance = context.economy.smuggling.inspectionChance(
     'patrol',
     security,
-    context.state.activeShip.id
+    context.state.activeShip.id,
+    nearPort?.locationId ?? patrol.npc.locationId
   );
   if (Math.random() >= chance) return;
   const strength = security === 'high' ? 0.85 : security === 'medium' ? 0.7 : 0.5;

@@ -169,6 +169,7 @@ export function offerSalvageMissions(context: ControllerRuntimeContext): void {
 export function advanceEconomyDay(context: ControllerRuntimeContext): void {
   const economy = context.economy;
   economy.situations.advanceNextDay();
+  economy.smuggling.decaySuspicion();
   economy.blockades.advanceDay(economy.situations.currentDay);
   economy.patrol.advanceDay(economy.situations.currentDay);
   economy.simulation.advanceNextDay();
@@ -204,7 +205,6 @@ export function advanceEconomyDay(context: ControllerRuntimeContext): void {
     }
   }
   economy.npcSmuggling.advanceDay(economy.situations.currentDay);
-  economy.smuggling.decaySuspicion();
   if (
     economy.situations.currentDay >= HIDDEN_HOLD_INTEL_DAY &&
     !economy.smuggling.state.hiddenHoldIntelContacted &&

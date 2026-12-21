@@ -25,6 +25,7 @@ assert(original.reputation.change('pirates', -10));
 original.smuggling.state.suspicion = 43;
 assert.equal(original.smuggling.deferIntel(21), true);
 original.smuggling.state.hiddenHoldIntel = true;
+original.smuggling.recordRegionalSale('port', 'narcotics', 10);
 const saved = captureCareerPlayerSociety(original);
 const credits = player.credits;
 const next = stageCareerPlayerSociety(
@@ -38,6 +39,9 @@ assert.deepEqual(captureCareerPlayerSociety(next), saved);
 assert.equal(player.credits, credits, 'restore must not pay charter fees');
 assert.equal(next.reputation.score('pirates'), -10);
 assert.equal(next.smuggling.state.hiddenHoldIntelDeferred, true);
+assert.equal(next.smuggling.illegalPricePressure('port'), original.smuggling.illegalPricePressure('port'));
+next.smuggling.recordRegionalSeizure('port', 10);
+assert(next.smuggling.illegalPricePressure('port') < original.smuggling.illegalPricePressure('port'));
 const migrated = stageCareerPlayerSociety(
   saved,
   player,
