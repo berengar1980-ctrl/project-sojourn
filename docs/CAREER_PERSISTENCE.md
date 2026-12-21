@@ -15,6 +15,14 @@ Kriminalität und Aufmerksamkeit (je 0–100), nicht abgeleitete Marktpreise.
 Beim Neuaufbau des Controllers wird die bestehende Marktpreisfunktion erneut
 an diesen Zustand gebunden; alte Checkpoints ohne Standortdruck bleiben gültig.
 
+Der Unterweltzugang und Werftpreis lesen den bestehenden gespeicherten
+Fraktionsruf; nach Career-Restore bindet der Controller dieselbe Rufinstanz.
+Die Zoll-Verfolgung nutzt die bereits transienten Engagement-Chase-Records.
+Beim Laden verwaiste Bewegungsaufträge werden wie andere Verfolgungen
+freigegeben; ein noch nicht aufgelöster Zoll-Abfangkurs wird derzeit nicht
+fortgesetzt. Bereits gebuchter Verdacht, Ruf, Frachtraum und Strafen bleiben
+unverändert gespeichert. Keine neue Save-Version.
+
 ## 3D-Enterkampf – flüchtige Präsentation
 
 Die 3D-Szene und ihre Animationswarteschlange sind reine Darstellung.

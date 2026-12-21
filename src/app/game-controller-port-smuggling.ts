@@ -55,7 +55,9 @@ export function createSmugglingPortOptions(
       hiddenUsed: smuggling.hiddenUsed(),
       normalPenalty: HIDDEN_CARGO_HOLD.normalCargoPenalty,
       concealment: HIDDEN_CARGO_HOLD.concealment,
-      price: HIDDEN_CARGO_HOLD.cost,
+      price: smuggling.hiddenHoldPrice(locationId),
+      underworldReputation: smuggling.underworldReputation(locationId),
+      underworldAccess: smuggling.underworldAccess(locationId),
       intelPrice: HIDDEN_HOLD_INTEL_COST,
       intelDay: HIDDEN_HOLD_INTEL_DAY,
       suspicion: smuggling.state.suspicion,
@@ -77,7 +79,9 @@ export function createSmugglingPortOptions(
       onRefresh();
     },
     onInstallHiddenHold: () => {
-      if (smuggling.install(ship.id, locationId, cargoCapacity)) {
+      if (!smuggling.underworldAccess(locationId)) {
+        log.write('UNTERWELT > WERFT VERWEIGERT ZUGANG WEGEN FRAKTIONSRUF');
+      } else if (smuggling.install(ship.id, locationId, cargoCapacity)) {
         log.write(
           'UNTERWELT-WERFT > VERDECKTER FRACHTRAUM EINGEBAUT · 24 t VERDECKT · -12 t NORMAL'
         );

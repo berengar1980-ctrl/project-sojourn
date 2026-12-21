@@ -3642,3 +3642,21 @@ oder Career-Roster zu verändern. Spieler 2 bleibt KI-gesteuert. Die Lobby-Hüll
 und Modusnavigation sind in ein eigenständiges UI-Modul ausgelagert; kein
 zweiter Kampfpfad und kein neues Save-Schema. Die vollständige visuelle
 Abnahme lokaler Modelle, Animationen und Farben im Spiel steht weiterhin aus.
+
+
+## Review-Log (2026-12-21): Unterweltruf und Abfangkurse (PR #519)
+
+Bestehender Fraktionsruf je Piratengruppe beeinflusst Zugang zu Unterwelt-Werft
+und Schutzbrief (feindlich ab -25) sowie Werftkosten (bis zu 20 % Nachlass).
+Tatsächliche größere illegale Verkäufe verbessern den Ruf der bezahlten
+Schutzfraktion bzw. des lokalen Piratenmarkts. Kein getrenntes Rufsystem.
+Zoll-Fluchtversuche übergeben die Bewegung an vorhandene NPC- und
+Spieler-Abfangkurse; bei Erreichen der Abfangreichweite erfolgt die
+Frachtbeschlagnahme bzw. beim Spieler eine verschärfte Kontrolle. Bewaffnete
+NPC-Schmuggler können bei ausreichender Aggression, Rumpfzustand und
+realer relativer Kampfstärke einen echten Kampf beginnen; normale Frachter
+werden nicht automatisch als Feinde eingestuft. Kein künstlicher Rumpfschaden
+durch Zollentscheidungen. Die Langzeitsimulation bindet den regionalen
+Schmuggelpreisdruck und denselben Abfangdienst ein. Abfangkurse sind wie zuvor
+transient; CI, Langzeitbalance und vollständige Kampf-Folgeabrechnung bleiben
+bis zur tatsächlichen Abnahme offen. Keine vorzeitige Paritätshochstufung.

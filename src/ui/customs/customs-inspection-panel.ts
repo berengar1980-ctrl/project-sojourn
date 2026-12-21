@@ -30,7 +30,7 @@ export function createCustomsInspectionPanel(
     const harbor = inspection.source === 'harbor';
     const result = inspection.stage === 'result';
     const buttons: { action: CustomsAction; label: string; disabled?: boolean }[] = result
-      ? [{ action: 'ack', label: 'ERGEBNIS BESTÄTIGEN · FREIGABE' }]
+      ? [{ action: 'ack', label: inspection.outcome === 'resisted' ? 'GEFECHT BEGINNEN' : 'ERGEBNIS BESTÄTIGEN · FREIGABE' }]
       : [
           {
             action: 'papers',
@@ -78,7 +78,7 @@ export function createCustomsInspectionPanel(
         smuggling.decide(action, shipId, normalCapacity);
         if (!smuggling.state.inspection) {
           backdrop.remove();
-          onClosed(before?.outcome, before?.patrolId);
+          onClosed(action === 'flee' ? 'Verfolgung begonnen' : before?.outcome, before?.patrolId);
           return;
         }
         draw();

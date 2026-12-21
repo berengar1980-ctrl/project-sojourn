@@ -1,9 +1,17 @@
 import type { SectorNpcState } from '../../core/npc-types';
 import { economyResourceById, isIllegalResource } from '../../data/economy/economy-resources';
-import { npcOperationalSpeed } from '../npcs/npc-upgrade-service';
+import { raidCombatStrength } from '../npcs/npc-raid-risk';
+import { defaultInstalledShipComponents, getShipDefinition } from '../ships';
+import { combatEquippedWeapons } from '../combat/combat-loadout-mounts';
 
 type Detection = { readonly id: string; readonly qty: number };
-type InspectionOutcome = 'clear' | 'seized' | 'escaped' | 'resisted';
+type InspectionOutcome = 'clear' | 'seized' | 'escaped' | 'resisted' | 'pending';
+export type CustomsPursuit = (
+  patrol: SectorNpcState,
+  target: SectorNpcState,
+  resist: boolean,
+  onFinished: (outcome: 'caught' | 'escaped' | 'resisted' | 'interrupted') => void
+) => boolean;
 interface InspectionResponse {
   readonly flee: boolean;
   readonly resist: boolean;
@@ -46,13 +54,16 @@ function inspectionResponse(
   target: SectorNpcState,
   patrolPresent: boolean,
   value: number,
-  random: () => number
+  random: () => number,
+  patrol?: SectorNpcState
 ): InspectionResponse {
   if (!patrolPresent) return { flee: false, resist: false };
   const pressure = value / Math.max(1, value + target.credits);
   const aggression = target.aggression / 100;
   const fleeChance = Math.min(0.62, 0.1 + aggression * 0.2 + pressure * 0.3);
-  const resistChance = Math.min(0.3, 0.03 + aggression * 0.16 + pressure * 0.08);
+  const resistChance = patrol && canResistCustoms(target, patrol)
+    ? Math.min(0.65, 0.05 + aggression * 0.35 + pressure * 0.25)
+    : 0;
   const roll = random();
   return {
     resist: roll < resistChance,
@@ -60,23 +71,15 @@ function inspectionResponse(
   };
 }
 
-function escapeInspection(
-  target: SectorNpcState,
-  patrol: SectorNpcState,
-  resist: boolean,
-  random: () => number
-): boolean {
-  const speedAdvantage = (npcOperationalSpeed(target) - npcOperationalSpeed(patrol)) * 0.08;
-  const escapeChance = Math.max(
-    0.1,
-    Math.min(0.9, 0.5 + speedAdvantage + (target.aggression - 35) * 0.002)
-  );
-  if (random() >= (resist ? escapeChance * 0.55 : escapeChance)) return false;
-  target.smugglingSuspicion = Math.min(100, (target.smugglingSuspicion ?? 0) + (resist ? 28 : 18));
-  target.activity = resist ? 'Zollwiderstand: Flucht gelungen' : 'Flottenkontrolle entkommen';
-  target.smugglingEscapes = (target.smugglingEscapes ?? 0) + 1;
-  if (resist) target.hullHp = Math.max(1, target.hullHp - Math.ceil(target.hullMaxHp * 0.12));
-  return true;
+/** Only actual armed smugglers may resist a real customs contact. */
+export function canResistCustoms(target: SectorNpcState, patrol: SectorNpcState): boolean {
+  if (!target.smuggler || target.job !== 'freighter' || target.pirate) return false;
+  const ship = getShipDefinition(target.shipId);
+  if (!ship || target.hullHp < target.hullMaxHp * 0.55) return false;
+  const installed = target.installedComponents ?? defaultInstalledShipComponents(ship);
+  const armed = combatEquippedWeapons(ship, installed.weapon ?? []).length > 0;
+  const confidence = raidCombatStrength(target) / Math.max(1, raidCombatStrength(patrol));
+  return armed && target.aggression >= 55 && confidence >= 0.65;
 }
 
 function seizeCargo(target: SectorNpcState, detected: readonly Detection[]): number {
@@ -110,9 +113,6 @@ function settleConfiscation(
     100,
     (target.smugglingSuspicion ?? 0) + (response.resist ? 35 : response.flee ? 20 : 8)
   );
-  if (response.resist) {
-    target.hullHp = Math.max(1, target.hullHp - Math.ceil(target.hullMaxHp * 0.22));
-  }
   target.activity = 'Zoll: ' + seized + ' t beschlagnahmt · Strafe ' + paid + ' CR';
   return 'seized';
 }
@@ -122,7 +122,9 @@ export function resolveNpcSmugglingInspection(
   target: SectorNpcState,
   patrol: SectorNpcState | null,
   strength: number,
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  pursue?: CustomsPursuit,
+  onFinished: (outcome: InspectionOutcome) => void = () => {}
 ): InspectionOutcome {
   target.smugglingInspections = (target.smugglingInspections ?? 0) + 1;
   const detected = npcSmugglingScan(target, strength, random);
@@ -132,13 +134,21 @@ export function resolveNpcSmugglingInspection(
     return 'clear';
   }
   const value = contrabandValue(detected);
-  const response = inspectionResponse(target, Boolean(patrol), value, random);
-  if (
-    patrol &&
-    (response.flee || response.resist) &&
-    escapeInspection(target, patrol, response.resist, random)
-  ) {
-    return response.resist ? 'resisted' : 'escaped';
+  const response = inspectionResponse(target, Boolean(patrol), value, random, patrol ?? undefined);
+  if (patrol && (response.flee || response.resist) && pursue) {
+    const started = pursue(patrol, target, response.resist, (outcome) => {
+      if (outcome === 'caught') {
+        onFinished(settleConfiscation(target, detected, value, response));
+      } else if (outcome === 'escaped') {
+        target.smugglingSuspicion = Math.min(100, (target.smugglingSuspicion ?? 0) + 18);
+        target.smugglingEscapes = (target.smugglingEscapes ?? 0) + 1;
+        onFinished('escaped');
+      } else if (outcome === 'resisted') {
+        target.smugglingSuspicion = Math.min(100, (target.smugglingSuspicion ?? 0) + 35);
+        onFinished('resisted');
+      }
+    });
+    if (started) return 'pending';
   }
   return settleConfiscation(target, detected, value, response);
 }

@@ -11,6 +11,11 @@ export interface ChaseRecord {
   elapsedSeconds?: number;
   idleSeconds?: number;
   bestDistance?: number;
+  playerCustoms?: (outcome: 'caught' | 'escaped' | 'interrupted') => void;
+  customs?: {
+    readonly resist: boolean;
+    readonly onFinished: (outcome: 'caught' | 'escaped' | 'resisted' | 'interrupted') => void;
+  };
 }
 
 export interface BackgroundCombat {

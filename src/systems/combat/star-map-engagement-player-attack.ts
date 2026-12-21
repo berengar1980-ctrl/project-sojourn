@@ -78,12 +78,14 @@ export function updatePiratePlayerChase(
     pirate.combatMovement.targetId !== PLAYER_ID
   ) {
     runtime.piratePlayerChase = null;
+    chase.playerCustoms?.('interrupted');
     return;
   }
   if (runtime.options.mayInterceptPlayer?.(pirate) === false) {
     runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Abfangkurs beendet');
     cooldownNpcChase(runtime, pirate);
     runtime.piratePlayerChase = null;
+    chase.playerCustoms?.('interrupted');
     return;
   }
   const playerPosition = runtime.options.navigation.getSnapshot().currentPosition;
@@ -93,22 +95,28 @@ export function updatePiratePlayerChase(
   if (!pirateShip) {
     runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Ziel nicht verfügbar');
     runtime.piratePlayerChase = null;
+    chase.playerCustoms?.('interrupted');
     return;
   }
   const currentDistance = distance(piratePosition, playerPosition);
   if (currentDistance <= engagementRange(pirateShip, playerShip)) {
     runtime.piratePlayerChase = null;
-    beginPlayerCombat(runtime, pirate);
+    if (chase.playerCustoms) {
+      runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Zollpatrouille hat Schiff eingeholt');
+      cooldownNpcChase(runtime, pirate);
+      chase.playerCustoms('caught');
+    } else beginPlayerCombat(runtime, pirate);
     return;
   }
   if (
-    currentDistance >= NPC_ATTACK_SCAN_RANGE * 2.2 ||
+    currentDistance >= (chase.playerCustoms ? chase.initialDistance + FLEE_GAIN_REQUIRED : NPC_ATTACK_SCAN_RANGE * 2.2) ||
     npcChaseFuelLow(pirate) ||
     advanceChaseProgress(chase, currentDistance, deltaSeconds)
   ) {
     runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Abfangversuch beendet');
     cooldownNpcChase(runtime, pirate);
     runtime.piratePlayerChase = null;
+    chase.playerCustoms?.('escaped');
   }
 }
 

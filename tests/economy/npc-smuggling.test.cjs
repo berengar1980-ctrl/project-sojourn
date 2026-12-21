@@ -179,3 +179,26 @@ assert.equal(inspectedNpc.cargo.narcotics, undefined);
 assert.deepEqual(losses, [['narcotics', 9]]);
 customs.tick(0.25);
 assert.deepEqual(losses, [['narcotics', 9]], 'confiscation must be booked once');
+
+const fleeing = createSectorNpcEconomyStates().find((item) => item.smuggler);
+fleeing.cargo.narcotics = 9;
+fleeing.smugglingConcealment = 0;
+const hullBefore = fleeing.hullHp;
+let finishPursuit;
+let settled;
+const fleeingRolls = [0, 0.1];
+assert.equal(resolveNpcSmugglingInspection(
+  fleeing, patrol, 0.9, () => fleeingRolls.shift() ?? 0.99,
+  (_patrol, target, _resist, finish) => {
+    assert.equal(target, fleeing);
+    finishPursuit = finish;
+    return true;
+  },
+  (outcome) => { settled = outcome; }
+), 'pending');
+assert.equal(fleeing.cargo.narcotics, 9);
+assert.equal(fleeing.hullHp, hullBefore);
+finishPursuit('caught');
+assert.equal(settled, 'seized');
+assert.equal(fleeing.cargo.narcotics, undefined);
+assert.equal(fleeing.hullHp, hullBefore);

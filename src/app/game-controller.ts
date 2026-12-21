@@ -423,6 +423,8 @@ export function createGameController(options: GameControllerOptions): GameContro
     state,
   };
   combatContext = context;
+  economy.smuggling.bindReputation(context.reputation);
+  economy.npcSmuggling.bindPursuit(engagements.pursueCustomsNpc);
   installControllerCareer(context, options);
   const menu = controllerSettings(context, options);
   mountInitialScene(context, options);

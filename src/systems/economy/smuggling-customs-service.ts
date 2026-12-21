@@ -100,6 +100,7 @@ interface DecisionContext {
   readonly scan: SmugglingService['scan'];
   readonly bribeQuote: SmugglingService['bribeQuote'];
   readonly adjustSuspicion: (delta: number) => void;
+  pursue?: (inspection: CustomsInspection) => boolean;
 }
 function performInspection(
   ctx: DecisionContext,
@@ -157,18 +158,14 @@ function attemptBribe(
   ctx.adjustSuspicion(15);
   return performInspection(ctx, inspection, shipId, rng, true, 0.14);
 }
-function attemptFlee(
-  ctx: DecisionContext,
-  inspection: CustomsInspection,
-  shipId: string,
-  rng: () => number
-) {
-  if (rng() < 0.5) {
-    ctx.adjustSuspicion(20);
-    return finish(inspection, 'escaped', 'Flucht vor der Patrouille gelungen');
+function attemptFlee(ctx: DecisionContext, inspection: CustomsInspection): CustomsInspection | null {
+  if (!inspection.patrolId || !ctx.pursue?.(inspection)) {
+    inspection.summary = 'Du kannst dieses Abfangmanöver derzeit nicht beginnen. Weitere Optionen stehen zur Verfügung.';
+    return inspection;
   }
   ctx.adjustSuspicion(18);
-  return performInspection(ctx, inspection, shipId, rng, true, 0.18);
+  ctx.state.inspection = null;
+  return null;
 }
 function resolveCustomsDecision(
   ctx: DecisionContext,
@@ -189,7 +186,10 @@ function resolveCustomsDecision(
     return attemptBribe(ctx, inspection, shipId, normalCapacity, rng);
   }
   if (action === 'flee' && inspection.source === 'patrol') {
-    return attemptFlee(ctx, inspection, shipId, rng);
+    return attemptFlee(ctx, inspection);
+  }
+  if (action === 'capture' && inspection.source === 'patrol') {
+    return performInspection(ctx, inspection, shipId, rng, true, 0.18);
   }
   if (action === 'fight' && inspection.source === 'patrol') {
     ctx.adjustSuspicion(35);
@@ -214,7 +214,7 @@ export function createSmugglingCustomsService(
   adjustSuspicion: (delta: number) => void
 ): Pick<
   SmugglingService,
-  'scan' | 'inspectionChance' | 'startInspection' | 'bribeQuote' | 'decide'
+  'scan' | 'inspectionChance' | 'startInspection' | 'bribeQuote' | 'decide' | 'bindPlayerPursuit'
 > {
   const scan: SmugglingService['scan'] = (strength, shipId, rng = Math.random) =>
     scanCargo(
@@ -233,6 +233,7 @@ export function createSmugglingCustomsService(
   return {
     scan,
     bribeQuote,
+    bindPlayerPursuit(pursue) { ctx.pursue = pursue; },
     inspectionChance(source: CustomsSource, security, shipId, locationId) {
       const strength = customsSecurityStrength(security);
       const cargo = illegalCargo(player);

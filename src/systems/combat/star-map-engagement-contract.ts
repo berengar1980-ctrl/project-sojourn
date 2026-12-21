@@ -22,7 +22,10 @@ export interface StarMapEngagementService {
   patrolDistress(): { attackerId: string; targetId: string }[];
   interceptRaid(id: string, targetId: string): boolean;
   attackNpc(npcId: string): boolean;
+  pursueCustomsNpc(patrol: SectorNpcState, target: SectorNpcState, resist: boolean, onFinished: (outcome: 'caught' | 'escaped' | 'resisted' | 'interrupted') => void): boolean;
   engageNpcNow(npcId: string): boolean;
+  pursueCustomsPlayer(patrolId: string, onFinished: (outcome: 'caught' | 'escaped' | 'interrupted') => void): boolean;
+  customsPlayerPursuitActive(): boolean;
   engagePirateAmbush?(npcIds: readonly string[], locationId: string): boolean;
   engageNpcInArena(
     npcId: string,

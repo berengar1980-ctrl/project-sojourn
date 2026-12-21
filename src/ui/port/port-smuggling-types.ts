@@ -8,6 +8,8 @@ export interface SmugglingPortView {
   readonly normalPenalty: number;
   readonly concealment: number;
   readonly price: number;
+  readonly underworldReputation?: number;
+  readonly underworldAccess?: boolean;
   readonly intelPrice: number;
   readonly intelDay: number;
   readonly suspicion: number;

@@ -20,7 +20,7 @@ export type {
   StarMapEngagementOptions,
 } from './star-map-engagement-contract';
 import type { SectorNpcState } from '../../core/npc-types';
-import type { EngagementRuntime } from './star-map-engagement-runtime-types';
+import type { ChaseRecord, EngagementRuntime } from './star-map-engagement-runtime-types';
 
 import { canRaidCivilianCargo, pirateMayIntercept } from './pirate-interception-policy';
 import { protectedBySafeDestination } from '../navigation/route-safety';
@@ -69,8 +69,9 @@ function engagementNpc(runtime: EngagementRuntime, id: string): SectorNpcState |
 function startNpcAttack(
   runtime: EngagementRuntime,
   attacker: SectorNpcState,
-  defender: SectorNpcState
-): void {
+  defender: SectorNpcState,
+  customs?: ChaseRecord['customs']
+): boolean {
   const attackerPosition = runtime.options.sectorNpcs.livePosition(attacker);
   const defenderPosition = runtime.options.sectorNpcs.livePosition(defender);
   if (
@@ -82,10 +83,10 @@ function startNpcAttack(
       'Abfangverfolgung'
     )
   ) {
-    return;
+    return false;
   }
 
-  if (npcDefenseReaction(defender) === 'fight') {
+  if (customs?.resist ?? npcDefenseReaction(defender) === 'fight') {
     runtime.options.sectorNpcs.startPursuit(
       defender,
       'npc',
@@ -101,6 +102,7 @@ function startNpcAttack(
     attackerId: attacker.id,
     targetId: defender.id,
     initialDistance: distance(attackerPosition, defenderPosition),
+    ...(customs && { customs }),
   });
   if (
     attacker.pirate &&
@@ -114,11 +116,12 @@ function startNpcAttack(
         attacker.name +
         ' verfolgt · Aufträge → Patrouille → Eingreifen'
     );
-    return;
+    return true;
   }
   runtime.options.log(
     'NPC COMBAT > ' + attacker.name.toUpperCase() + ' VERFOLGT ' + defender.name.toUpperCase()
   );
+  return true;
 }
 
 function scanForPiratePlayerAttack(runtime: EngagementRuntime): void {
@@ -400,6 +403,19 @@ export function createStarMapEngagementService(
       cargoValue: 0,
     }),
     engageNpcNow: (npcId) => engageNpc(runtime, npcId),
+    customsPlayerPursuitActive: () => Boolean(runtime.piratePlayerChase?.playerCustoms),
+    pursueCustomsPlayer: (patrolId, onFinished) => {
+      const patrol = engagementNpc(runtime, patrolId);
+      if (!patrol || patrol.job !== 'patrol' || patrol.pirate || patrol.combatMovement ||
+          runtime.playerCombat || runtime.playerChase || runtime.piratePlayerChase ||
+          !npcChaseReady(runtime, patrol)) return false;
+      const playerPosition = options.navigation.getSnapshot().currentPosition;
+      const initialDistance = distance(options.sectorNpcs.livePosition(patrol), playerPosition);
+      if (!options.sectorNpcs.startPursuit(patrol, 'player', PLAYER_ID, playerPosition, 'Zoll-Abfangkurs')) return false;
+      runtime.piratePlayerChase = { attackerId: patrol.id, targetId: PLAYER_ID, initialDistance, playerCustoms: onFinished };
+      options.log('ZOLL > PATROUILLE NIMMT VERFOLGUNG AUF');
+      return true;
+    },
     engagePirateAmbush: (ids, locationId) =>
       startFreightAmbush(runtime, ids, locationId, beginPlayerCombat),
     engageNpcInArena: (npcId, arena, playerInitiated) =>
@@ -428,6 +444,12 @@ export function createStarMapEngagementService(
     patrolDistress: () => patrolDistress(runtime),
     interceptRaid: (id, targetId) => interceptRaid(runtime, id, targetId),
     attackNpc: (npcId) => attackNpc(runtime, npcId),
+    pursueCustomsNpc: (patrol, target, resist, onFinished) => {
+      if (patrol.job !== 'patrol' || !target.smuggler || patrol.combatMovement ||
+          target.combatMovement || !npcChaseReady(runtime, patrol) ||
+          options.fieldOwnsContact?.(patrol) || options.fieldOwnsContact?.(target)) return false;
+      return startNpcAttack(runtime, patrol, target, { resist, onFinished });
+    },
     syncPlayerPursuitTarget: () => syncPlayerPursuitTarget(runtime),
     tick: (deltaSeconds) => tickEngagements(runtime, deltaSeconds),
     activePlayerCombat: () => runtime.playerCombat,

@@ -205,8 +205,16 @@ export function updateNpcChases(
     const targetPosition = runtime.options.sectorNpcs.livePosition(target);
     const currentDistance = distance(attackerPosition, targetPosition);
     if (currentDistance <= engagementRange(attackerShip, targetShip)) {
+      if (chase.customs && !chase.customs.resist) {
+        releaseAbandonedChase(runtime, attacker, target, chase, 'Zollpatrouille hat Schiff eingeholt');
+        chase.customs.onFinished('caught');
+        continue;
+      }
       beginBackgroundCombat(runtime, attacker, target);
-      if (!runtime.npcChases.has(chase.attackerId)) continue;
+      if (!runtime.npcChases.has(chase.attackerId)) {
+        chase.customs?.onFinished('resisted');
+        continue;
+      }
       releaseAbandonedChase(runtime, attacker, target, chase, 'Gefecht nicht verfügbar');
       continue;
     }
@@ -217,6 +225,7 @@ export function updateNpcChases(
     if (escaped || lowFuel || advanceChaseProgress(chase, currentDistance, deltaSeconds)) {
       const reason = lowFuel ? 'Treibstoffreserve erreicht' : 'Abfangversuch beendet';
       releaseAbandonedChase(runtime, attacker, target, chase, reason);
+      chase.customs?.onFinished('escaped');
     }
   }
 }

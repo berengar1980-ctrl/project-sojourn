@@ -128,8 +128,12 @@ assert(seizedPlayer.credits < 1000000);
 assert.equal(customs.decide('ack', 'ship-x', 40), null);
 
 assert.equal(customs.startInspection('patrol', 'port', 0.6, 'patrol-01'), true);
-assert.equal(customs.decide('flee', 'ship-x', 40, () => 0).outcome, 'escaped');
-assert.equal(customs.decide('ack', 'ship-x', 40), null);
+assert.equal(customs.decide('flee', 'ship-x', 40, () => 0).stage, 'request');
+let pursued;
+customs.bindPlayerPursuit((inspection) => { pursued = inspection.patrolId; return true; });
+assert.equal(customs.decide('flee', 'ship-x', 40, () => 0), null);
+assert.equal(pursued, 'patrol-01');
+assert.equal(customs.state.inspection, null);
 assert.equal(customs.startInspection('patrol', 'port', 0.6, 'patrol-01'), true);
 assert.equal(customs.decide('fight', 'ship-x', 40).outcome, 'resisted');
 
@@ -149,3 +153,24 @@ assert(ui.includes('customs-mandatory-backdrop'));
 console.log(
   'PASS Voidbound-style concealed hold, physical customs, confiscation, protection and wiring'
 );
+
+const { createFactionReputationService } = load('src/systems/reputation/faction-reputation-service.ts');
+const reputation = createFactionReputationService(['pirates', 'pirates2']);
+const contactPlayer = { credits: 2000000, cargo: {} };
+const contacts = createSmugglingService(contactPlayer);
+contacts.bindReputation(reputation);
+reputation.change('pirates', 50);
+reputation.change('pirates2', -25);
+assert.equal(contacts.hiddenHoldPrice('blackjaw-outpost'), 675000);
+assert.equal(contacts.learnIntel(21), true);
+assert.equal(contacts.install('ship-a', 'gallows-anchor', 45), false);
+assert.equal(contactPlayer.credits, 1700000);
+assert.equal(contacts.protect('pirates2', 'gallows-anchor'), false);
+assert.equal(contacts.install('ship-a', 'blackjaw-outpost', 45), true);
+assert.equal(contactPlayer.credits, 1025000);
+assert.equal(contacts.protect('pirates', 'blackjaw-outpost'), true);
+contacts.recordSale('narcotics', 10000, 'haven', 10);
+assert.equal(reputation.score('pirates'), 51);
+assert.equal(reputation.score('pirates2'), -25);
+contacts.recordSale('ferrite', 10000, 'haven', 10);
+assert.equal(reputation.score('pirates'), 51);
