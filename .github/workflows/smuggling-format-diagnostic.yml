@@ -28,8 +28,21 @@ jobs:
         run: |
           node tests/economy/smuggling-customs.test.cjs
           node tests/economy/npc-smuggling.test.cjs
-      - name: Integrated economy audit
+      - run: npm run deps:check
         if: always()
+      - run: npm run persistence:check
+        if: always()
+  audit:
+    if: github.head_ref == 'feature/smuggling-customs-completion'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Integrated economy audit
         env:
           SOJOURN_AUDIT_MODE: integrated
           SOJOURN_AUDIT_DAYS: '360'
