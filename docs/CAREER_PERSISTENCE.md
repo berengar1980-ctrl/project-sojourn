@@ -9,7 +9,6 @@ Freischaltstatus. Das Pflichtfenster einer gespeicherten Zollkontrolle wird
 beim Controller-Tick wiederhergestellt. Verdachtsabbau nutzt ausschließlich
 den vorhandenen Wirtschaftstageswechsel; kein zusätzlicher Zeit-Owner.
 
-
 ## 3D-Enterkampf – flüchtige Präsentation
 
 Die 3D-Szene und ihre Animationswarteschlange sind reine Darstellung.

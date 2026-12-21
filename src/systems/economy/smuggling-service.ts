@@ -82,9 +82,7 @@ export function createSmugglingService(
     },
     recordSale(resourceId, gross) {
       const fee =
-        state.protectionFaction && isIllegalResource(resourceId)
-          ? piracyProtectionFee(gross)
-          : 0;
+        state.protectionFaction && isIllegalResource(resourceId) ? piracyProtectionFee(gross) : 0;
       if (fee > 0) {
         player.credits -= fee;
         state.totalProtectionFees += fee;

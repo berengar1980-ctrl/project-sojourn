@@ -12,8 +12,7 @@ const { createSmugglingService, HIDDEN_CARGO_HOLD } = load(
 );
 const { customsInspectionChance } = load('src/systems/economy/smuggling-types.ts');
 assert(
-  customsInspectionChance('harbor', 0.76, 80, 1) >
-    customsInspectionChance('harbor', 0.76, 0, 1)
+  customsInspectionChance('harbor', 0.76, 80, 1) > customsInspectionChance('harbor', 0.76, 0, 1)
 );
 assert(
   customsInspectionChance('patrol', 0.52, 0, 0.2) < customsInspectionChance('patrol', 0.52, 0, 1)
