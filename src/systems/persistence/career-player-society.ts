@@ -112,7 +112,7 @@ function validSmuggling(value: unknown, shipIds: ReadonlySet<string>): boolean {
   );
 }
 
-function migrateHouseReputation(
+function migrateFactionReputation(
   value: unknown,
   factionIds: readonly string[]
 ): FactionReputationSnapshot {
@@ -126,6 +126,10 @@ function migrateHouseReputation(
   ) {
     scores.veylan = 0;
     scores.mercator = 0;
+  }
+  if (factionIds.includes('pirates') && factionIds.includes('pirates2') && Object.hasOwn(scores, 'corsairs') && !Object.hasOwn(scores, 'pirates') && !Object.hasOwn(scores, 'pirates2')) {
+    scores.pirates = scores.corsairs;
+    scores.pirates2 = scores.corsairs;
   }
   return { scores } as FactionReputationSnapshot;
 }
@@ -152,8 +156,9 @@ export function stageCareerPlayerSociety(
   Object.assign(smuggling.state, saved.smuggling as SmugglingState);
   const reputation = createFactionReputationService(
     factionIds,
-    migrateHouseReputation(saved.reputation, factionIds)
+    migrateFactionReputation(saved.reputation, factionIds)
   );
+  smuggling.bindReputation(reputation);
   const freight =
     saved.freight === undefined ? undefined : stageFreightCheckpoint(saved.freight, player);
   return { charter, smuggling, reputation, ...(freight && { freight }) };

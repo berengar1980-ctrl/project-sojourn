@@ -3658,5 +3658,7 @@ realer relativer Kampfstärke einen echten Kampf beginnen; normale Frachter
 werden nicht automatisch als Feinde eingestuft. Kein künstlicher Rumpfschaden
 durch Zollentscheidungen. Die Langzeitsimulation bindet den regionalen
 Schmuggelpreisdruck und denselben Abfangdienst ein. Abfangkurse sind wie zuvor
-transient; CI, Langzeitbalance und vollständige Kampf-Folgeabrechnung bleiben
+transient; Bei regulärer Kampfauflösung werden Flucht und Aufgabe/Enterergebnis der
+ursprünglichen Zollgegner berücksichtigt; zerstörte Schiffe werden weiter
+über den bestehenden Verlust-/Wrackpfad abgewickelt. CI und Langzeitbalance bleiben
 bis zur tatsächlichen Abnahme offen. Keine vorzeitige Paritätshochstufung.

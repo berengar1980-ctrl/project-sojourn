@@ -36,10 +36,24 @@ function showInspection(context: ControllerRuntimeContext): void {
   context.economy.smuggling.bindPlayerPursuit((inspection) => {
     if (!inspection.patrolId) return false;
     return context.engagements.pursueCustomsPlayer(inspection.patrolId, (outcome) => {
-      context.systemLog.write('ZOLL > ' + (outcome === 'caught' ? 'PATROUILLE HAT DICH EINGEHOLT' : outcome === 'escaped' ? 'FLUCHT GELUNGEN' : 'ABFANGKURS BEENDET'));
+      context.systemLog.write(
+        'ZOLL > ' +
+          (outcome === 'caught'
+            ? 'PATROUILLE HAT DICH EINGEHOLT'
+            : outcome === 'escaped'
+              ? 'FLUCHT GELUNGEN'
+              : 'ABFANGKURS BEENDET')
+      );
       if (outcome !== 'caught') return;
       const smuggling = context.economy.smuggling;
-      if (smuggling.startInspection('patrol', inspection.locationId, inspection.strength, inspection.patrolId)) {
+      if (
+        smuggling.startInspection(
+          'patrol',
+          inspection.locationId,
+          inspection.strength,
+          inspection.patrolId
+        )
+      ) {
         smuggling.decide('capture', context.state.activeShip.id, normalCapacity(context));
         showInspection(context);
       }
@@ -113,8 +127,12 @@ function handleWantedPatrol(
 }
 
 /** A patrol must physically encounter the travelling player; no omniscient inspection. */
+function customsContactBlocked(context: ControllerRuntimeContext): boolean {
+  return Boolean(context.world.inForeignSystem() || context.economy.smuggling.state.inspection ||
+    context.engagements.customsPlayerPursuitActive());
+}
 export function inspectPatrolTravel(context: ControllerRuntimeContext, deltaSeconds: number): void {
-  if (context.world.inForeignSystem() || context.economy.smuggling.state.inspection || context.engagements.customsPlayerPursuitActive()) return;
+  if (customsContactBlocked(context)) return;
   const nav = context.navigation.getSnapshot();
   let check = patrolChecks.get(context);
   if (!check) {
@@ -137,7 +155,12 @@ export function inspectPatrolTravel(context: ControllerRuntimeContext, deltaSeco
   check.seconds = 0;
   const patrol = context.economy.sectorNpcs.npcs
     .filter(
-      (npc) => npc.job === 'patrol' && !npc.pirate && npc.hullHp > 0 && !npc.combatMovement && !isSecurityDrone(npc.id)
+      (npc) =>
+        npc.job === 'patrol' &&
+        !npc.pirate &&
+        npc.hullHp > 0 &&
+        !npc.combatMovement &&
+        !isSecurityDrone(npc.id)
     )
     .filter((npc) => !check.checked.has(npc.id))
     .map((npc) => ({

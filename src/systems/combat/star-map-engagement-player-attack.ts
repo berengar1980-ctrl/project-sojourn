@@ -61,6 +61,12 @@ function engagementNpc(runtime: EngagementRuntime, id: string): SectorNpcState |
   return runtime.options.sectorNpcs.npcs.find((npc) => npc.id === id) ?? null;
 }
 
+function completeInboundChase(runtime: EngagementRuntime, outcome: 'caught' | 'escaped' | 'interrupted'): void {
+  const chase = runtime.piratePlayerChase;
+  runtime.piratePlayerChase = null;
+  chase?.playerCustoms?.(outcome);
+}
+
 export function updatePiratePlayerChase(
   runtime: EngagementRuntime,
   deltaSeconds: number,
@@ -77,15 +83,13 @@ export function updatePiratePlayerChase(
     pirate.combatMovement.targetKind !== 'player' ||
     pirate.combatMovement.targetId !== PLAYER_ID
   ) {
-    runtime.piratePlayerChase = null;
-    chase.playerCustoms?.('interrupted');
+    completeInboundChase(runtime, 'interrupted');
     return;
   }
   if (runtime.options.mayInterceptPlayer?.(pirate) === false) {
     runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Abfangkurs beendet');
     cooldownNpcChase(runtime, pirate);
-    runtime.piratePlayerChase = null;
-    chase.playerCustoms?.('interrupted');
+    completeInboundChase(runtime, 'interrupted');
     return;
   }
   const playerPosition = runtime.options.navigation.getSnapshot().currentPosition;
@@ -94,8 +98,7 @@ export function updatePiratePlayerChase(
   const playerShip = runtime.options.getPlayerShip();
   if (!pirateShip) {
     runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Ziel nicht verfügbar');
-    runtime.piratePlayerChase = null;
-    chase.playerCustoms?.('interrupted');
+    completeInboundChase(runtime, 'interrupted');
     return;
   }
   const currentDistance = distance(piratePosition, playerPosition);
@@ -109,14 +112,16 @@ export function updatePiratePlayerChase(
     return;
   }
   if (
-    currentDistance >= (chase.playerCustoms ? chase.initialDistance + FLEE_GAIN_REQUIRED : NPC_ATTACK_SCAN_RANGE * 2.2) ||
+    currentDistance >=
+      (chase.playerCustoms
+        ? chase.initialDistance + FLEE_GAIN_REQUIRED
+        : NPC_ATTACK_SCAN_RANGE * 2.2) ||
     npcChaseFuelLow(pirate) ||
     advanceChaseProgress(chase, currentDistance, deltaSeconds)
   ) {
     runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Abfangversuch beendet');
     cooldownNpcChase(runtime, pirate);
-    runtime.piratePlayerChase = null;
-    chase.playerCustoms?.('escaped');
+    completeInboundChase(runtime, 'escaped');
   }
 }
 

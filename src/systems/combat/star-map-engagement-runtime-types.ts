@@ -23,6 +23,7 @@ export interface BackgroundCombat {
   readonly second: SectorNpcState;
   readonly combat: StrategicCombatService;
   readonly fleet: CareerFleetEncounter;
+  readonly customs?: ChaseRecord['customs'];
 }
 
 export interface EngagementRuntime {

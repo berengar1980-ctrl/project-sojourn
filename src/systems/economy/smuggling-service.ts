@@ -33,6 +33,32 @@ export type {
   SmugglingService,
 } from './smuggling-types';
 
+function createUnderworldContacts() {
+  let reputation: Parameters<SmugglingService['bindReputation']>[0] | undefined;
+  const underworldReputation = (locationId: string): number => {
+    const faction = pirateBase(locationId);
+    return faction ? (reputation?.score(faction) ?? 0) : 0;
+  };
+  const underworldAccess = (locationId: string): boolean => underworldReputation(locationId) > -25;
+  const hiddenHoldPrice = (locationId: string): number =>
+    Math.round(
+      HIDDEN_CARGO_HOLD.cost * (1 - Math.max(0, underworldReputation(locationId)) * 0.002)
+    );
+  return {
+    bindReputation(value: Parameters<SmugglingService['bindReputation']>[0]) {
+      reputation = value;
+    },
+    underworldReputation,
+    underworldAccess,
+    hiddenHoldPrice,
+    rewardSale(faction: string | null, gross: number) {
+      if (faction && gross >= 10000 && (reputation?.score(faction) ?? 100) < 100) {
+        reputation?.change(faction, 1);
+      }
+    },
+  };
+}
+
 export function createSmugglingService(
   player: PlayerEconomyState,
   sectorNpcs: readonly SectorNpcState[] = [],
@@ -49,15 +75,8 @@ export function createSmugglingService(
   const adjustSuspicion = (delta: number): void => {
     state.suspicion = Math.max(0, Math.min(100, state.suspicion + delta));
   };
-  let reputation: Parameters<SmugglingService['bindReputation']>[0] | undefined;
-  const underworldReputation = (locationId: string): number => {
-    const faction = pirateBase(locationId);
-    return faction ? reputation?.score(faction) ?? 0 : 0;
-  };
-  const underworldAccess = (locationId: string): boolean => underworldReputation(locationId) > -25;
-  const hiddenHoldPrice = (locationId: string): number =>
-    Math.round(HIDDEN_CARGO_HOLD.cost * (1 - Math.max(0, underworldReputation(locationId)) * 0.002));
-  const cargo = createSmugglingCargoService(player, state, hiddenHoldPrice, underworldAccess);
+  const contacts = createUnderworldContacts();
+  const cargo = createSmugglingCargoService(player, state, contacts.hiddenHoldPrice, contacts.underworldAccess);
   const customs = createSmugglingCustomsService(
     player,
     state,
@@ -66,10 +85,7 @@ export function createSmugglingService(
   );
   return {
     state,
-    bindReputation(value) { reputation = value; },
-    underworldReputation,
-    underworldAccess,
-    hiddenHoldPrice,
+    ...contacts,
     ...cargo,
     ...customs,
     decaySuspicion() {
@@ -108,7 +124,7 @@ export function createSmugglingService(
       return result;
     },
     protect(faction, locationId) {
-      if (pirateBase(locationId) !== faction || !underworldAccess(locationId)) return false;
+      if (pirateBase(locationId) !== faction || !contacts.underworldAccess(locationId)) return false;
       state.protectionFaction = faction;
       return true;
     },
@@ -131,10 +147,7 @@ export function createSmugglingService(
         });
       }
       if (isIllegalResource(resourceId)) {
-        const faction = state.protectionFaction ?? (locationId ? pirateBase(locationId) : null);
-        if (faction && gross >= 10000 && (reputation?.score(faction) ?? 100) < 100) {
-          reputation?.change(faction, 1);
-        }
+        contacts.rewardSale(state.protectionFaction ?? (locationId ? pirateBase(locationId) : null), gross);
         adjustSuspicion(2);
         if (locationId && quantity) changeRegionalPressure(state, locationId, quantity, resourceId);
       }

@@ -187,15 +187,23 @@ const hullBefore = fleeing.hullHp;
 let finishPursuit;
 let settled;
 const fleeingRolls = [0, 0.1];
-assert.equal(resolveNpcSmugglingInspection(
-  fleeing, patrol, 0.9, () => fleeingRolls.shift() ?? 0.99,
-  (_patrol, target, _resist, finish) => {
-    assert.equal(target, fleeing);
-    finishPursuit = finish;
-    return true;
-  },
-  (outcome) => { settled = outcome; }
-), 'pending');
+assert.equal(
+  resolveNpcSmugglingInspection(
+    fleeing,
+    patrol,
+    0.9,
+    () => fleeingRolls.shift() ?? 0.99,
+    (_patrol, target, _resist, finish) => {
+      assert.equal(target, fleeing);
+      finishPursuit = finish;
+      return true;
+    },
+    (outcome) => {
+      settled = outcome;
+    }
+  ),
+  'pending'
+);
 assert.equal(fleeing.cargo.narcotics, 9);
 assert.equal(fleeing.hullHp, hullBefore);
 finishPursuit('caught');

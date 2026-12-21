@@ -158,9 +158,13 @@ function attemptBribe(
   ctx.adjustSuspicion(15);
   return performInspection(ctx, inspection, shipId, rng, true, 0.14);
 }
-function attemptFlee(ctx: DecisionContext, inspection: CustomsInspection): CustomsInspection | null {
+function attemptFlee(
+  ctx: DecisionContext,
+  inspection: CustomsInspection
+): CustomsInspection | null {
   if (!inspection.patrolId || !ctx.pursue?.(inspection)) {
-    inspection.summary = 'Du kannst dieses Abfangmanöver derzeit nicht beginnen. Weitere Optionen stehen zur Verfügung.';
+    inspection.summary =
+      'Du kannst dieses Abfangmanöver derzeit nicht beginnen. Weitere Optionen stehen zur Verfügung.';
     return inspection;
   }
   ctx.adjustSuspicion(18);
@@ -233,7 +237,9 @@ export function createSmugglingCustomsService(
   return {
     scan,
     bribeQuote,
-    bindPlayerPursuit(pursue) { ctx.pursue = pursue; },
+    bindPlayerPursuit(pursue) {
+      ctx.pursue = pursue;
+    },
     inspectionChance(source: CustomsSource, security, shipId, locationId) {
       const strength = customsSecurityStrength(security);
       const cargo = illegalCargo(player);

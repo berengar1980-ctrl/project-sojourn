@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -17,7 +19,7 @@ jobs:
       - run: npm ci
       - name: Exact formatter diff
         run: |
-          npm exec prettier -- --write src/systems/economy/smuggling-types.ts src/systems/economy/smuggling-cargo-service.ts src/systems/economy/smuggling-service.ts src/app/game-controller.ts src/app/game-controller-port-smuggling.ts src/ui/port/port-smuggling-types.ts src/ui/port/port-smuggling-pane.ts tests/economy/smuggling-customs.test.cjs src/systems/economy/npc-smuggling-inspection.ts src/systems/economy/npc-smuggling-service.ts src/systems/combat/star-map-engagement-runtime-types.ts src/systems/combat/star-map-engagement-contract.ts src/systems/combat/star-map-engagement-service.ts src/systems/combat/star-map-npc-chases.ts tests/economy/npc-economy-longrun.test.cjs src/systems/combat/star-map-engagement-player-attack.ts src/systems/economy/smuggling-customs-service.ts src/app/game-controller-customs.ts src/ui/customs/customs-inspection-panel.ts tests/economy/npc-smuggling.test.cjs docs/SOJOURN_FEATURE_PARITY.md docs/CAREER_PERSISTENCE.md
+          npm exec prettier -- --write src/systems/economy/smuggling-types.ts src/systems/economy/smuggling-cargo-service.ts src/systems/economy/smuggling-service.ts src/app/game-controller.ts src/app/game-controller-port-smuggling.ts src/ui/port/port-smuggling-types.ts src/ui/port/port-smuggling-pane.ts tests/economy/smuggling-customs.test.cjs src/systems/economy/npc-smuggling-inspection.ts src/systems/economy/npc-smuggling-service.ts src/systems/combat/star-map-engagement-runtime-types.ts src/systems/combat/star-map-engagement-contract.ts src/systems/combat/star-map-engagement-service.ts src/systems/combat/star-map-npc-chases.ts tests/economy/npc-economy-longrun.test.cjs src/systems/combat/star-map-engagement-player-attack.ts src/systems/economy/smuggling-customs-service.ts src/app/game-controller-customs.ts src/ui/customs/customs-inspection-panel.ts tests/economy/npc-smuggling.test.cjs docs/SOJOURN_FEATURE_PARITY.md docs/CAREER_PERSISTENCE.md src/data/factions/faction-manifest.ts src/systems/persistence/career-player-society.ts tests/persistence/career-player-society.test.cjs src/systems/combat/star-map-engagement-fleet-resolution.ts
           git diff --no-color
       - run: npm run typecheck
         if: always()
@@ -28,6 +30,7 @@ jobs:
         run: |
           node tests/economy/smuggling-customs.test.cjs
           node tests/economy/npc-smuggling.test.cjs
+          node tests/persistence/career-player-society.test.cjs
       - run: npm run deps:check
         if: always()
       - run: npm run persistence:check

@@ -30,7 +30,15 @@ export function createCustomsInspectionPanel(
     const harbor = inspection.source === 'harbor';
     const result = inspection.stage === 'result';
     const buttons: { action: CustomsAction; label: string; disabled?: boolean }[] = result
-      ? [{ action: 'ack', label: inspection.outcome === 'resisted' ? 'GEFECHT BEGINNEN' : 'ERGEBNIS BESTÄTIGEN · FREIGABE' }]
+      ? [
+          {
+            action: 'ack',
+            label:
+              inspection.outcome === 'resisted'
+                ? 'GEFECHT BEGINNEN'
+                : 'ERGEBNIS BESTÄTIGEN · FREIGABE',
+          },
+        ]
       : [
           {
             action: 'papers',

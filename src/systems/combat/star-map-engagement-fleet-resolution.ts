@@ -10,7 +10,7 @@ import type { CareerFleetEncounter } from './career-fleet-encounter';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { BoardingOutcome } from '../../core/boarding-types';
 import { settleNpcCombatPirateLoot } from './npc-combatant-setup';
-import type { EngagementRuntime } from './star-map-engagement-runtime-types';
+import type { BackgroundCombat, EngagementRuntime } from './star-map-engagement-runtime-types';
 import {
   beginFieldCombatStep,
   registerFieldCombatActors,
@@ -200,6 +200,17 @@ export function reportNpcBoardingResults(
   }
 }
 
+function settleCustomsCombat(entry: BackgroundCombat, model: StrategicCombatSnapshot): void {
+  if (!entry.customs || !entry.fleet.members.has(entry.second.id)) return;
+  const fleet = entry.fleet.fleet.getSnapshot();
+  if (fleet.escapedShipIds.includes(entry.second.id) || !entry.fleet.members.has(entry.first.id)) {
+    entry.customs.onFinished('escaped');
+  } else if (model.attacker.id === entry.first.id && model.defender.id === entry.second.id &&
+    model.winner === 'attacker' && (model.outcomeReason === 'boarding' || model.outcomeReason === 'surrender')) {
+    entry.customs.onFinished('caught');
+  }
+}
+
 export function resolveBackgroundCombats(runtime: EngagementRuntime, deltaSeconds: number): void {
   for (const [key, entry] of [...runtime.backgroundCombats]) {
     const center = runtime.options.sectorNpcs.livePosition(entry.first);
@@ -217,6 +228,7 @@ export function resolveBackgroundCombats(runtime: EngagementRuntime, deltaSecond
     reportFieldFleetLosses(runtime, entry.fleet);
     if (!entry.fleet.fleet.isFinished()) continue;
     const model = entry.combat.getSnapshot();
+    settleCustomsCombat(entry, model);
     // The fleet may have retargeted its original service; actor identity is
     // authoritative, never the mutable attacker/defender slot after promotion.
     const initialPairIntact =

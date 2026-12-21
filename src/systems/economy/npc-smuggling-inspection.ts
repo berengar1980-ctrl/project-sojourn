@@ -60,9 +60,10 @@ function inspectionResponse(
   if (!patrolPresent) return { flee: false, resist: false };
   const pressure = value / Math.max(1, value + target.credits);
   const aggression = target.aggression / 100;
+  const risk = target.personality?.riskTolerance ?? aggression;
   const fleeChance = Math.min(0.62, 0.1 + aggression * 0.2 + pressure * 0.3);
   const resistChance = patrol && canResistCustoms(target, patrol)
-    ? Math.min(0.65, 0.05 + aggression * 0.35 + pressure * 0.25)
+    ? Math.min(0.65, 0.05 + aggression * 0.2 + risk * 0.15 + pressure * 0.25)
     : 0;
   const roll = random();
   return {

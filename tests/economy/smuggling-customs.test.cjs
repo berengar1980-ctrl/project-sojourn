@@ -130,8 +130,14 @@ assert.equal(customs.decide('ack', 'ship-x', 40), null);
 assert.equal(customs.startInspection('patrol', 'port', 0.6, 'patrol-01'), true);
 assert.equal(customs.decide('flee', 'ship-x', 40, () => 0).stage, 'request');
 let pursued;
-customs.bindPlayerPursuit((inspection) => { pursued = inspection.patrolId; return true; });
-assert.equal(customs.decide('flee', 'ship-x', 40, () => 0), null);
+customs.bindPlayerPursuit((inspection) => {
+  pursued = inspection.patrolId;
+  return true;
+});
+assert.equal(
+  customs.decide('flee', 'ship-x', 40, () => 0),
+  null
+);
 assert.equal(pursued, 'patrol-01');
 assert.equal(customs.state.inspection, null);
 assert.equal(customs.startInspection('patrol', 'port', 0.6, 'patrol-01'), true);
@@ -154,7 +160,9 @@ console.log(
   'PASS Voidbound-style concealed hold, physical customs, confiscation, protection and wiring'
 );
 
-const { createFactionReputationService } = load('src/systems/reputation/faction-reputation-service.ts');
+const { createFactionReputationService } = load(
+  'src/systems/reputation/faction-reputation-service.ts'
+);
 const reputation = createFactionReputationService(['pirates', 'pirates2']);
 const contactPlayer = { credits: 2000000, cargo: {} };
 const contacts = createSmugglingService(contactPlayer);

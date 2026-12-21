@@ -292,6 +292,7 @@ function beginBackgroundCombat(
     second: defender,
     combat: fleet.combat,
     fleet,
+    ...(runtime.npcChases.get(attacker.id)?.customs && { customs: runtime.npcChases.get(attacker.id)!.customs! }),
   });
   runtime.options.onNpcFleetStarted?.();
   runtime.npcChases.delete(attacker.id);
@@ -380,6 +381,55 @@ function tickEngagements(runtime: EngagementRuntime, deltaSeconds: number): void
   }
 }
 
+function customsEngagementActions(runtime: EngagementRuntime): Pick<StarMapEngagementService, 'customsPlayerPursuitActive' | 'pursueCustomsPlayer' | 'pursueCustomsNpc'> {
+  const options = runtime.options;
+  return {
+    customsPlayerPursuitActive: () => Boolean(runtime.piratePlayerChase?.playerCustoms),
+    pursueCustomsPlayer: (patrolId, onFinished) => {
+      const patrol = engagementNpc(runtime, patrolId);
+      if (!patrol || patrol.job !== 'patrol' || patrol.pirate || patrol.combatMovement ||
+          runtime.playerCombat || runtime.playerChase || runtime.piratePlayerChase ||
+          !npcChaseReady(runtime, patrol)) return false;
+      const playerPosition = options.navigation.getSnapshot().currentPosition;
+      const initialDistance = distance(options.sectorNpcs.livePosition(patrol), playerPosition);
+      if (!options.sectorNpcs.startPursuit(patrol, 'player', PLAYER_ID, playerPosition, 'Zoll-Abfangkurs')) return false;
+      runtime.piratePlayerChase = { attackerId: patrol.id, targetId: PLAYER_ID, initialDistance, playerCustoms: onFinished };
+      options.log('ZOLL > PATROUILLE NIMMT VERFOLGUNG AUF');
+      return true;
+    },
+    pursueCustomsNpc: (patrol, target, resist, onFinished) => {
+      if (patrol.job !== 'patrol' || !target.smuggler || patrol.combatMovement ||
+          target.combatMovement || !npcChaseReady(runtime, patrol) ||
+          options.fieldOwnsContact?.(patrol) || options.fieldOwnsContact?.(target)) return false;
+      return startNpcAttack(runtime, patrol, target, { resist, onFinished });
+    },
+  };
+}
+function arenaEngagementActions(runtime: EngagementRuntime): Pick<StarMapEngagementService, 'engageNpcsInArena'> {
+  return {
+    engageNpcsInArena: (attackerId, defenderId, arena) => {
+      if (attackerId === defenderId) return false;
+      const attacker = engagementNpc(runtime, attackerId);
+      const defender = engagementNpc(runtime, defenderId);
+      if (
+        !attacker ||
+        !defender ||
+        attacker.hullHp <= 0 ||
+        defender.hullHp <= 0 ||
+        attacker.combatMovement ||
+        defender.combatMovement ||
+        (attacker.combatRecoverySeconds ?? 0) > 0 ||
+        (defender.combatRecoverySeconds ?? 0) > 0 ||
+        runtime.backgroundCombats.has(pairKey(attackerId, defenderId)) ||
+        runtime.options.sectorNpcs.isTravelling(attacker) ||
+        runtime.options.sectorNpcs.isTravelling(defender)
+      )
+        return false;
+      beginBackgroundCombat(runtime, attacker, defender, arena);
+      return true;
+    },
+  };
+}
 export function createStarMapEngagementService(
   options: StarMapEngagementOptions
 ): StarMapEngagementService {
@@ -403,53 +453,15 @@ export function createStarMapEngagementService(
       cargoValue: 0,
     }),
     engageNpcNow: (npcId) => engageNpc(runtime, npcId),
-    customsPlayerPursuitActive: () => Boolean(runtime.piratePlayerChase?.playerCustoms),
-    pursueCustomsPlayer: (patrolId, onFinished) => {
-      const patrol = engagementNpc(runtime, patrolId);
-      if (!patrol || patrol.job !== 'patrol' || patrol.pirate || patrol.combatMovement ||
-          runtime.playerCombat || runtime.playerChase || runtime.piratePlayerChase ||
-          !npcChaseReady(runtime, patrol)) return false;
-      const playerPosition = options.navigation.getSnapshot().currentPosition;
-      const initialDistance = distance(options.sectorNpcs.livePosition(patrol), playerPosition);
-      if (!options.sectorNpcs.startPursuit(patrol, 'player', PLAYER_ID, playerPosition, 'Zoll-Abfangkurs')) return false;
-      runtime.piratePlayerChase = { attackerId: patrol.id, targetId: PLAYER_ID, initialDistance, playerCustoms: onFinished };
-      options.log('ZOLL > PATROUILLE NIMMT VERFOLGUNG AUF');
-      return true;
-    },
+    ...customsEngagementActions(runtime),
     engagePirateAmbush: (ids, locationId) =>
       startFreightAmbush(runtime, ids, locationId, beginPlayerCombat),
     engageNpcInArena: (npcId, arena, playerInitiated) =>
       engageNpc(runtime, npcId, arena, playerInitiated),
-    engageNpcsInArena: (attackerId, defenderId, arena) => {
-      if (attackerId === defenderId) return false;
-      const attacker = engagementNpc(runtime, attackerId);
-      const defender = engagementNpc(runtime, defenderId);
-      if (
-        !attacker ||
-        !defender ||
-        attacker.hullHp <= 0 ||
-        defender.hullHp <= 0 ||
-        attacker.combatMovement ||
-        defender.combatMovement ||
-        (attacker.combatRecoverySeconds ?? 0) > 0 ||
-        (defender.combatRecoverySeconds ?? 0) > 0 ||
-        runtime.backgroundCombats.has(pairKey(attackerId, defenderId)) ||
-        runtime.options.sectorNpcs.isTravelling(attacker) ||
-        runtime.options.sectorNpcs.isTravelling(defender)
-      )
-        return false;
-      beginBackgroundCombat(runtime, attacker, defender, arena);
-      return true;
-    },
+    ...arenaEngagementActions(runtime),
     patrolDistress: () => patrolDistress(runtime),
     interceptRaid: (id, targetId) => interceptRaid(runtime, id, targetId),
     attackNpc: (npcId) => attackNpc(runtime, npcId),
-    pursueCustomsNpc: (patrol, target, resist, onFinished) => {
-      if (patrol.job !== 'patrol' || !target.smuggler || patrol.combatMovement ||
-          target.combatMovement || !npcChaseReady(runtime, patrol) ||
-          options.fieldOwnsContact?.(patrol) || options.fieldOwnsContact?.(target)) return false;
-      return startNpcAttack(runtime, patrol, target, { resist, onFinished });
-    },
     syncPlayerPursuitTarget: () => syncPlayerPursuitTarget(runtime),
     tick: (deltaSeconds) => tickEngagements(runtime, deltaSeconds),
     activePlayerCombat: () => runtime.playerCombat,

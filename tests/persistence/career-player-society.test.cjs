@@ -68,3 +68,12 @@ assert.throws(
 console.log(
   'PASS player society: faction reputation, charter and smuggling resume without charges'
 );
+
+const factionIds = ['terran_directorate', 'free_traders', 'corsairs', 'veylan', 'mercator'];
+const legacy = { ...saved, reputation: { scores: Object.fromEntries(factionIds.map((id) => [id, id === 'corsairs' ? 45 : 0])) } };
+const migratedCorsairs = stageCareerPlayerSociety(legacy, player, [], ['test-ship'], [...factionIds, 'pirates', 'pirates2']);
+assert.equal(migratedCorsairs.reputation.score('pirates'), 45);
+assert.equal(migratedCorsairs.reputation.score('pirates2'), 45);
+assert.equal(migratedCorsairs.smuggling.underworldReputation('blackjaw-outpost'), 45);
+migratedCorsairs.reputation.change('pirates', -10);
+assert.equal(migratedCorsairs.reputation.score('pirates2'), 45);

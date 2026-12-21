@@ -70,27 +70,34 @@ function inspect(
   const beforeFines = target.smugglingFinesPaid ?? 0;
   const cargoBefore = { ...target.cargo };
   const settle = (result: ReturnType<typeof resolveNpcSmugglingInspection>): void => {
-  if (result === 'seized') {
-    for (const [id, amount] of Object.entries(cargoBefore)) {
-      const lost = amount - (target.cargo[id] ?? 0);
-      if (lost > 0) {
-        ctx.recordLoss(id, lost);
-        ctx.pressure?.recordRegionalSeizure(target.locationId, lost);
+    if (result === 'seized') {
+      for (const [id, amount] of Object.entries(cargoBefore)) {
+        const lost = amount - (target.cargo[id] ?? 0);
+        if (lost > 0) {
+          ctx.recordLoss(id, lost);
+          ctx.pressure?.recordRegionalSeizure(target.locationId, lost);
+        }
       }
     }
-  }
-  target.smugglingInspectionCooldownSeconds = result === 'clear' ? 12 : 24;
-  ctx.stats.confiscatedUnits += (target.smugglingConfiscated ?? 0) - beforeSeized;
-  ctx.stats.finesPaid += (target.smugglingFinesPaid ?? 0) - beforeFines;
-  if (result === 'clear') ctx.stats.cleanInspections++;
-  if (result === 'escaped') ctx.stats.escaped++;
-  if (result === 'resisted') ctx.stats.resisted++;
-  if (result !== 'clear' && result !== 'pending') {
-    ctx.log('SEKTOR-ZOLL > ' + target.name.toUpperCase() + ' · ' + target.activity.toUpperCase());
-  }
+    target.smugglingInspectionCooldownSeconds = result === 'clear' ? 12 : 24;
+    ctx.stats.confiscatedUnits += (target.smugglingConfiscated ?? 0) - beforeSeized;
+    ctx.stats.finesPaid += (target.smugglingFinesPaid ?? 0) - beforeFines;
+    if (result === 'clear') ctx.stats.cleanInspections++;
+    if (result === 'escaped') ctx.stats.escaped++;
+    if (result === 'resisted') ctx.stats.resisted++;
+    if (result !== 'clear' && result !== 'pending') {
+      ctx.log('SEKTOR-ZOLL > ' + target.name.toUpperCase() + ' · ' + target.activity.toUpperCase());
+    }
   };
   ctx.stats.inspections++;
-  const result = resolveNpcSmugglingInspection(target, patrol, strength, ctx.random, ctx.pursue, settle);
+  const result = resolveNpcSmugglingInspection(
+    target,
+    patrol,
+    strength,
+    ctx.random,
+    ctx.pursue,
+    settle
+  );
   settle(result);
 }
 
@@ -235,7 +242,9 @@ export function createNpcSmugglingService(
   };
   return {
     stats: ctx.stats,
-    bindPursuit(pursue) { ctx.pursue = pursue; },
+    bindPursuit(pursue) {
+      ctx.pursue = pursue;
+    },
     advanceDay(nextDay) {
       const days = Math.max(0, Math.floor(nextDay) - ctx.day);
       if (days === 0) return;

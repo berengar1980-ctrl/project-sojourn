@@ -17,7 +17,10 @@ an diesen Zustand gebunden; alte Checkpoints ohne Standortdruck bleiben gültig.
 
 Der Unterweltzugang und Werftpreis lesen den bestehenden gespeicherten
 Fraktionsruf; nach Career-Restore bindet der Controller dieselbe Rufinstanz.
-Die Zoll-Verfolgung nutzt die bereits transienten Engagement-Chase-Records.
+Die beiden konkreten Piratengruppen werden als feste IDs im vorhandenen
+Fraktionsrufregister geführt. Ältere Checkpoints mit dem allgemeinen
+Korsarenruf erben dessen Wert einmalig für beide Gruppen; anschließend bleiben
+sie unabhängig. Die Zoll-Verfolgung nutzt die bereits transienten Engagement-Chase-Records.
 Beim Laden verwaiste Bewegungsaufträge werden wie andere Verfolgungen
 freigegeben; ein noch nicht aufgelöster Zoll-Abfangkurs wird derzeit nicht
 fortgesetzt. Bereits gebuchter Verdacht, Ruf, Frachtraum und Strafen bleiben

@@ -1,5 +1,8 @@
 import type { SmugglingPortView } from './port-smuggling-types';
 
+function underworldReputationMarkup(view: SmugglingPortView): string {
+  return view.atPirateBase ? `<div class="port-info-box"><strong>FRAKTIONSRUF ${view.underworldReputation ?? 0} / 100</strong><p>${view.underworldAccess === false ? 'Die lokale Unterwelt verweigert dir ihre Dienste.' : 'Guter Ruf senkt den Preis der Unterwelt-Werft um bis zu 20 %.'}</p></div>` : '';
+}
 export function smugglingPane(view: SmugglingPortView): string {
   const intelAvailable = view.day >= view.intelDay;
   const known = view.known || view.installed;
@@ -12,7 +15,7 @@ export function smugglingPane(view: SmugglingPortView): string {
         <div class="port-panel-heading">
           <span>UNTERWELT · SCHMUGGEL</span><small>VERDACHT ${Math.round(view.suspicion)} / 100</small>
         </div>
-        ${view.atPirateBase ? `<div class="port-info-box"><strong>FRAKTIONSRUF ${view.underworldReputation ?? 0} / 100</strong><p>${view.underworldAccess === false ? 'Die lokale Unterwelt verweigert dir ihre Dienste.' : 'Guter Ruf senkt den Preis der Unterwelt-Werft um bis zu 20 %.'}</p></div>` : ''}
+        ${underworldReputationMarkup(view)}
         <div class="port-info-box">
           <strong>UNTERWELT-KONTAKT</strong>
           <p>${
@@ -70,7 +73,9 @@ export function smugglingPane(view: SmugglingPortView): string {
           <p>${factionLabel} · 5 % Abgabe auf Verkäufe illegaler Waren.
              Schützt vor Überfällen der jeweiligen Korsarenfraktion.</p>
           ${
-            view.atPirateBase && view.underworldAccess !== false && view.pirateFaction !== view.protectionFaction
+            view.atPirateBase &&
+            view.underworldAccess !== false &&
+            view.pirateFaction !== view.protectionFaction
               ? '<button type="button" data-pirate-protection>SCHUTZBRIEF DER LOKALEN FRAKTION ANNEHMEN</button>'
               : ''
           }
