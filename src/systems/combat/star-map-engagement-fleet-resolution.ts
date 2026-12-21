@@ -5,7 +5,10 @@ import { createCareerFleetEncounter } from './career-fleet-encounter';
 import { campaignHullPoints } from './campaign-combat-hull';
 import type { StrategicCombatService } from './strategic-combat-service-types';
 import { measurePerformance } from '../../core/performance-diagnostics';
-import type { StrategicCombatArenaOptions, StrategicCombatSnapshot } from './strategic-combat-types';
+import type {
+  StrategicCombatArenaOptions,
+  StrategicCombatSnapshot,
+} from './strategic-combat-types';
 import type { CareerFleetEncounter } from './career-fleet-encounter';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { BoardingOutcome } from '../../core/boarding-types';

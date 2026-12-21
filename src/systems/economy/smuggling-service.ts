@@ -59,9 +59,14 @@ function createUnderworldContacts() {
   };
 }
 
-function regionalSmugglingActions(state: SmugglingState): Pick<
+function regionalSmugglingActions(
+  state: SmugglingState
+): Pick<
   SmugglingService,
-  'recordRegionalSale' | 'recordRegionalSeizure' | 'illegalPricePressure' | 'regionalInspectionPressure'
+  | 'recordRegionalSale'
+  | 'recordRegionalSeizure'
+  | 'illegalPricePressure'
+  | 'regionalInspectionPressure'
 > {
   return {
     recordRegionalSale(locationId, resourceId, quantity) {

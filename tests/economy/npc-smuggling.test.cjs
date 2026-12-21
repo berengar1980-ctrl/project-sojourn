@@ -212,7 +212,9 @@ assert.equal(fleeing.cargo.narcotics, undefined);
 assert.equal(fleeing.hullHp, hullBefore);
 
 const { createNpcSectorService } = load('src/systems/npcs/npc-sector-service.ts');
-const { createStarMapEngagementService } = load('src/systems/combat/star-map-engagement-service.ts');
+const { createStarMapEngagementService } = load(
+  'src/systems/combat/star-map-engagement-service.ts'
+);
 const { narrowsSector } = load('src/data/maps/narrows-sector.ts');
 const actualFleet = createSectorNpcEconomyStates();
 const actualPatrol = actualFleet.find((item) => item.job === 'patrol');
