@@ -82,3 +82,30 @@ export function activeNativeFleetEngagements(
     ...directed.filter((link) => link.role === 'support' && !claimed.has(link.sourceId)),
   ];
 }
+
+export interface ParallelNativeDuelSnapshot {
+  readonly duels: readonly StrategicCombatSnapshot[];
+  /** One-sided original 1vs1 AI participants; defender is a shared live ship. */
+  readonly supporters: readonly StrategicCombatSnapshot[];
+  readonly elapsedSeconds: number;
+  readonly finished: boolean;
+  readonly escapedShipIds: readonly string[];
+  /** A duel draws one solid link; support is dashed; temporary player links are red. */
+  readonly engagements: readonly NativeFleetEngagement[];
+}
+
+/** Keep the renderer's primary duel intact while the spectator follows an active pair. */
+export function fleetSpectatorView(fleet: ParallelNativeDuelSnapshot) {
+  const states = [...fleet.duels, ...fleet.supporters];
+  const present = (id: string) => !fleet.escapedShipIds.includes(id);
+  const live = states.find(
+    (d) =>
+      d.winner === null &&
+      d.attacker.hullHp > 0 &&
+      d.defender.hullHp > 0 &&
+      present(d.attacker.id) &&
+      present(d.defender.id)
+  );
+  const focus = live ?? states.reduce((a, b) => (a.elapsedSeconds >= b.elapsedSeconds ? a : b));
+  return { focus, elapsedSeconds: fleet.elapsedSeconds, finished: fleet.finished };
+}

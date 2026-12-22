@@ -4,6 +4,7 @@ import { fieldStart } from './combat-field-spawns';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
 import {
   defaultFleetHostility,
+  validFleetSize,
   hasActiveFleetHostilities,
   type FleetHostility,
 } from './native-fleet-hostility';
@@ -27,9 +28,13 @@ import {
 } from './native-fleet-reassignment';
 import {
   activeNativeFleetEngagements,
-  type NativeFleetEngagement,
+  type ParallelNativeDuelSnapshot,
 } from './native-fleet-engagements';
-export type { NativeFleetEngagement } from './native-fleet-engagements';
+export {
+  fleetSpectatorView,
+  type NativeFleetEngagement,
+  type ParallelNativeDuelSnapshot,
+} from './native-fleet-engagements';
 import type {
   CombatPoint,
   MutableCombatant,
@@ -41,16 +46,7 @@ import type {
 import type { StrategicCombatService } from './strategic-combat-service-types';
 import type { NativeDuelShip, FleetEncounterPolicy } from './native-fleet-ship-types';
 export type { NativeDuelShip } from './native-fleet-ship-types';
-export interface ParallelNativeDuelSnapshot {
-  readonly duels: readonly StrategicCombatSnapshot[];
-  /** One-sided original 1vs1 AI participants; defender is a shared live ship. */
-  readonly supporters: readonly StrategicCombatSnapshot[];
-  readonly elapsedSeconds: number;
-  readonly finished: boolean;
-  readonly escapedShipIds: readonly string[];
-  /** A duel draws one solid link; support is dashed; temporary player links are red. */
-  readonly engagements: readonly NativeFleetEngagement[];
-}
+
 export interface ParallelNativeDuels {
   readonly duels: readonly StrategicCombatService[];
   readonly supporters: readonly StrategicCombatService[];
@@ -236,7 +232,7 @@ export function createParallelNativeDuels(
 ): ParallelNativeDuels {
   const first = ships.filter((ship) => ship.team === 'a');
   const second = ships.filter((ship) => ship.team === 'b');
-  if (!first.length || !second.length || first.length > 6 || second.length > 6) {
+  if (!validFleetSize(first, second, conflictKeys, hostility)) {
     throw new Error('Parallel native duels require 1 to 6 ships per faction');
   }
   if (new Set(ships.map((ship) => ship.id)).size !== ships.length) {

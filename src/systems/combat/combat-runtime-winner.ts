@@ -3,6 +3,12 @@ import type { StrategicCombatRuntime } from './strategic-combat-types';
 
 export function resolveRuntimeWinner(runtime: StrategicCombatRuntime): void {
   if (runtime.winner) return;
+  if (runtime.attacker.hullHp <= 0 && runtime.defender.hullHp <= 0) {
+    runtime.winner = 'draw';
+    runtime.outcomeReason = 'destruction';
+    runtime.lastEvent = 'UNENTSCHIEDEN · BEIDE SCHIFFE ZERSTÖRT';
+    return;
+  }
   if (runtime.defender.hullHp <= 0) {
     runtime.winner = 'attacker';
     runtime.outcomeReason = 'destruction';

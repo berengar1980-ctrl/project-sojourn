@@ -7,6 +7,11 @@ const panel = fs.readFileSync(
   path.join(root, 'src/ui/combat/fleet-native-combat-panel.ts'),
   'utf8'
 );
+assert(
+  panel.includes('focus: model,') &&
+    panel.includes('focus, finished } = fleetSpectatorView(fleet)'),
+  'both sides follow the same live pair in spectator mode and the original duel otherwise'
+);
 const css = fs.readFileSync(path.join(root, 'src/ui/styles.css'), 'utf8');
 assert(panel.includes('data-layer="engine"'), 'engine integrity bar is rendered');
 assert(panel.includes('data-layer="tractor"'), 'tractor integrity bar is rendered');
@@ -14,12 +19,12 @@ assert(panel.includes('enginePercent'), 'engine integrity uses subsystem health 
 assert(panel.includes('tractorPercent'), 'tractor integrity uses subsystem health percentage');
 assert(panel.includes('tractorRangeMeters > 0'), 'missing tractor marked unmounted');
 assert(
-  /playerHud.innerHTML = combatantHud\(\s*model\.attacker,\s*model\.elapsedSeconds,\s*display\.playerWeapons/.test(
+  /playerHud.innerHTML = combatantHud\(\s*focus\.attacker,\s*focus\.elapsedSeconds,\s*display\.playerWeapons/.test(
     panel
   )
 );
 assert(
-  /enemyHud.innerHTML = combatantHud\(\s*model\.defender,\s*model\.elapsedSeconds,\s*display\.enemyWeapons/.test(
+  /enemyHud.innerHTML = combatantHud\(\s*focus\.defender,\s*focus\.elapsedSeconds,\s*display\.enemyWeapons/.test(
     panel
   )
 );

@@ -3441,3 +3441,13 @@ Player customs inspections retain the pursuit or combat phase in the existing pl
 NPC customs pursuits additionally retain their original patrol ID, detected evidence, response and chase clock on the authoritative smuggler. A reload rebinds the existing physical chase without another random roll. Confiscation records only the cargo still present at the actual catch, not unrelated transfers during pursuit. Background NPC fleet combats are not serialized by the existing Career Save implementation; a saved customs combat is interrupted without a fabricated victory or seizure.
 
 Multi-ship customs settlement keeps the original inspector and detected smuggler IDs when the player joins an existing NPC field fight. The encounter reference is transient, just like the existing NPC fleet combat; the saved smuggling checkpoint remains authoritative. Only an explicit surrender or boarding victory of the original inspector over the smuggler confiscates cargo in an NPC fleet battle. An unrelated pirate victory or a destroyed smuggler does not. Player combat incapacitation in a multi-ship encounter does not establish a customs capture without an explicit surrender or boarding result against the original patrol. Existing witness and reinforcement policy is unchanged (no dedicated customs reinforcement).
+
+## Space combat outcomes and fleet presentation
+
+The existing strategic combat checkpoint stores mutual destruction as
+`winner: 'draw'` with reason `destruction`. Previous results remain valid.
+No separate inventory transaction is stored. The background fleet resolver
+only transfers pirate loot after destruction or surrender with a living victor.
+Spectator focus, HUD time and the visible mine event identities are
+transient projections. The engagement plan
+only orders initial actors and introduces no new persistent state.

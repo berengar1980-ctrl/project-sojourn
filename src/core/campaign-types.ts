@@ -43,7 +43,7 @@ export type CampaignEvent =
       readonly type: 'combat.ended';
       readonly attackerId: string;
       readonly defenderId: string;
-      readonly winner: 'attacker' | 'defender' | null;
+      readonly winner: 'attacker' | 'defender' | 'draw' | null;
       readonly outcomeReason: 'destruction' | 'escape' | 'boarding' | 'surrender' | null;
     }
   | {

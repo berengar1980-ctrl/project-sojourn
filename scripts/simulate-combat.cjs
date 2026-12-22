@@ -59,7 +59,7 @@ function simulate(seed) {
   for (let tick = 0; tick < 2400 && !state.winner; tick += 1) {
     state = combat.tick(0.08);
   }
-  return { seed, ...analyzeCombatLog(combat.getCombatLog()) };
+  return { seed, result: state.winner, ...analyzeCombatLog(combat.getCombatLog()) };
 }
 
 const count = Math.max(1, Math.min(200, Number(process.argv[2] ?? 16) || 16));
@@ -72,9 +72,10 @@ process.stdout.write(
       averageDurationSeconds: Number(average('durationSeconds').toFixed(2)),
       averageDamage: Number(average('totalDamage').toFixed(2)),
       winners: {
-        attacker: results.filter((entry) => entry.winner?.includes('A gewinnt')).length,
-        defender: results.filter((entry) => entry.winner?.includes('B gewinnt')).length,
-        unresolved: results.filter((entry) => !entry.winner).length,
+        attacker: results.filter((entry) => entry.result === 'attacker').length,
+        defender: results.filter((entry) => entry.result === 'defender').length,
+        draw: results.filter((entry) => entry.result === 'draw').length,
+        unresolved: results.filter((entry) => !entry.result).length,
       },
       results,
     },

@@ -1,5 +1,8 @@
 import { teamFleetStartPositions } from '../../systems/combat/combat-field-spawns';
-import { createParallelNativeDuels } from '../../systems/combat/parallel-native-duels';
+import {
+  createParallelNativeDuels,
+  fleetSpectatorView,
+} from '../../systems/combat/parallel-native-duels';
 import { createDuelArena, type DuelMapKind } from '../../systems/combat/duel-arena-presets';
 import { createFleetNativeCombatPanel } from '../combat/fleet-native-combat-panel';
 import type { NativeDuelShip } from '../../systems/combat/native-fleet-ship-types';
@@ -58,7 +61,7 @@ export function launchBudgetFleet(
     if (!active) return;
     if (!paused && !fleet.isFinished()) fleet.advance(Math.min((now - previous) / 1000, 0.08));
     previous = now;
-    const snapshot = combat.getSnapshot();
+    const snapshot = fleetSpectatorView(fleet.getSnapshot()).focus;
     const hardpoints = getShipDefinition(snapshot.attacker.shipId)?.sprite.hardpoints;
     updateCombatShipAudio(
       audio,

@@ -172,7 +172,8 @@ function createSectorFleetEncounter(
   const capturePlayerExit = () => {
     const state = primary.getSnapshot();
     if (state.attacker.id !== firstSetup.id) return;
-    if (state.attacker.hullHp <= 0) {
+    if (state.winner === 'draw') playerResult = state;
+    else if (state.attacker.hullHp <= 0) {
       playerResult = { ...state, winner: 'defender', outcomeReason: 'destruction' };
     } else if (state.winner === 'defender' && state.outcomeReason === 'escape') {
       playerResult = state;

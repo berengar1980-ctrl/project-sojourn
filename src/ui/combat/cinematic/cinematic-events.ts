@@ -36,12 +36,12 @@ export function collectShips(
 
 export class CinematicEvents {
   private readonly previous = new Map<string, CinematicShip>();
-  private readonly logCursors = new Map<string, number>();
+  private readonly visibleDetonations = new Map<string, Set<string>>();
   private missiles = new Set<string>();
 
   reset(): void {
     this.previous.clear();
-    this.logCursors.clear();
+    this.visibleDetonations.clear();
     this.missiles.clear();
   }
 
@@ -69,12 +69,17 @@ export class CinematicEvents {
 
   private mineEvents(duel: StrategicCombatSnapshot, key: string): CinematicEvent[] {
     const log = duel.combatLog ?? [];
-    const previous = this.logCursors.get(key);
-    this.logCursors.set(key, log.length);
-    if (previous === undefined || previous > log.length) return [];
+    // The snapshot is a rolling window. Keep only the mine events still
+    // visible in this pair's window so a full log never stalls the camera.
+    const previous = this.visibleDetonations.get(key);
+    const current = new Set<string>();
+    this.visibleDetonations.set(key, current);
     const events: CinematicEvent[] = [];
-    for (const entry of log.slice(previous)) {
+    for (const entry of log) {
       if (!entry.detail.startsWith('MINE_DETONATE ') || entry.side === 'system') continue;
+      const id = entry.timeSeconds + '|' + entry.side + '|' + entry.detail;
+      current.add(id);
+      if (!previous || previous.has(id)) continue;
       const target = entry.side === 'attacker' ? duel.defender : duel.attacker;
       events.push({ kind: 'mine', priority: 80, position: target.position, shipId: target.id });
     }

@@ -213,6 +213,7 @@ function isCustomsPatrol(npc: SectorNpcState | undefined): boolean {
 function customsCaptureResult(entry: BackgroundCombat, result: StrategicCombatSnapshot): boolean {
   if (
     !result.winner ||
+    result.winner === 'draw' ||
     (result.outcomeReason !== 'boarding' && result.outcomeReason !== 'surrender')
   )
     return false;
@@ -284,7 +285,12 @@ export function resolveBackgroundCombats(runtime: EngagementRuntime, deltaSecond
       model.attacker.id === entry.first.id && model.defender.id === entry.second.id;
     if (initialPairIntact) {
       runtime.options.onNpcCombatEnded?.(model, entry.first, entry.second);
-      if (model.winner && model[model.winner].hullHp > 0)
+      if (
+        model.winner &&
+        model.winner !== 'draw' &&
+        (model.outcomeReason === 'destruction' || model.outcomeReason === 'surrender') &&
+        model[model.winner].hullHp > 0
+      )
         settleNpcCombatPirateLoot(entry.first, entry.second, model.winner);
     }
     if (model.arena.backdropSeed !== undefined) {

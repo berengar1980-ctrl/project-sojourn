@@ -136,10 +136,11 @@ function drawLocalDestruction(
   if (duel.winner === null) return;
   const now = performance.now() / 1000;
   if (!destructionStarts.has(duelKey)) destructionStarts.set(duelKey, now);
-  const loser = duel.winner === 'attacker' ? duel.defender : duel.attacker;
-  // Incomplete snapshots must not be interpreted as destroyed ships.
-  if (!(loser.hullHp <= 0) || !loser.position) return;
-  const point = screen(loser.position);
-  const radius = camera.scale(getShipDefinition(loser.shipId)?.nominalLengthMeters ?? 20) * 0.55;
-  drawShipDestruction(context, point.x, point.y, radius, now - destructionStarts.get(duelKey)!);
+  for (const loser of [duel.attacker, duel.defender]) {
+    // Incomplete snapshots must not be interpreted as destroyed ships.
+    if (!(loser.hullHp <= 0) || !loser.position) continue;
+    const point = screen(loser.position);
+    const radius = camera.scale(getShipDefinition(loser.shipId)?.nominalLengthMeters ?? 20) * 0.55;
+    drawShipDestruction(context, point.x, point.y, radius, now - destructionStarts.get(duelKey)!);
+  }
 }

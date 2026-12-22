@@ -276,7 +276,7 @@ export interface StrategicCombatSnapshot {
   readonly defender: StrategicCombatantSnapshot;
   readonly elapsedSeconds: number;
   readonly exitPoint: CombatPoint;
-  readonly winner: StrategicCombatSide | null;
+  readonly winner: StrategicCombatSide | 'draw' | null;
   readonly outcomeReason?: CombatOutcomeReason | null;
   readonly boardingInitiator: StrategicCombatSide | null;
   readonly grapple: CombatGrapple | null;
@@ -470,7 +470,7 @@ export interface StrategicCombatRuntime {
   readonly thrownAsteroids: MutableThrownAsteroid[];
   elapsedSeconds: number;
   lastRamImpactAt?: number;
-  winner: StrategicCombatSide | null;
+  winner: StrategicCombatSide | 'draw' | null;
   outcomeReason?: CombatOutcomeReason | null;
   boardingInitiator: StrategicCombatSide | null;
   grapple: CombatGrapple | null;

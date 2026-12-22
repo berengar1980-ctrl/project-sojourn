@@ -2567,3 +2567,15 @@ Pfade; Hüllen- und Schildzustand werden an den Bergungsdienst übergeben.
 Die NPC-Sektorsimulation berechnet nur abstrakte Exposition und Salven
 mit derselben generierten Aufstellung und Schadensfunktion, ohne
 lokales Feld oder zusätzlichen Physiksolver. Keine neue F01–F09-Abnahme.
+
+### Space combat corrections after #519
+
+The dynamic entry uses the native 1–6 schedule for compatible teams and
+plans connected arrivals for other hostility graphs. Independent conflicts
+seed separate pairs in the same coordinator. Flight integration is unchanged.
+Mutual destruction terminates both ordinary and coupled encounters without
+a survivor. The fleet HUD and engine sound follow a live pair and the HUD
+clock uses fleet time. Cinematic mine tracking compares the visible
+detonations by time, side and detail within each rolling log window.
+Regression coverage lives in dynamic-fleet-combat, combat-grapple-boarding,
+npc-pirate-loot-victory and cinematic-camera. No new flight acceptance claim.

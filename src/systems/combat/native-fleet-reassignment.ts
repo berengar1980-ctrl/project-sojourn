@@ -69,6 +69,7 @@ function freeCombatant(
   if (driven === 'both') {
     if (state.winner !== null) {
       if (state.outcomeReason !== 'destruction' && state.outcomeReason !== 'escape') return null;
+      if (state.winner === 'draw') return null;
       const ship = actor(service, state.winner);
       return live(ship, context) ? { ship, side: state.winner } : null;
     }
