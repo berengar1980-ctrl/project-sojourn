@@ -3680,3 +3680,21 @@ Kamera und Effekte lesen dieselben Treffer. Duell und Budgetmodus verwenden
 den vorhandenen Bildzustand für die Anzeige. Die drei Testmodi verarbeiten
 lange Frames in höchstens drei Schritten zu maximal 80 ms. Die Kampagnenuhr
 bleibt unverändert. Die visuelle Abnahme steht aus.
+
+## Review-Log (2026-12-22) Raumkampf Paket 3
+
+Keine Statusänderung. Bei kombinierter Bug- und Seitenbewaffnung fließen
+Seitenreichweite und Zielbewegung in den Anflug ein. Die KI löst eine
+erfolglose Passage nach zwölf Sekunden ohne nennenswerten Schaden am
+Ziel und kann bei freier Schussbahn seitlich neu ansetzen. Verfolgung
+und Rammziel nutzen dieselbe begrenzte Vorhersage. Manuelle Steuerung,
+Schadenswerte, Energieversorgung und die Abwicklung von Rammkontakten
+bleiben unverändert. Messreihe und Grenzen stehen im Flugarchitekturprotokoll.
+
+## Review-Log (2026-12-22) Kinomodus in PR #522
+
+Keine Statusänderung. Kamera und Effekte verarbeiten neu eingetroffene
+Treffer anhand ihrer Seriennummer. Das laufende Gefecht zeichnet weiterhin
+jedes Bild. Verdeckte HUD-Elemente werden während der laufenden Kinosequenz
+übersprungen und beim nächsten regulären Bild wieder aktualisiert.
+Kamerawechsel, Zeitlupe und Simulation bleiben unverändert.

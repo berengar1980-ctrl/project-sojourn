@@ -1,3 +1,4 @@
+import { combatInterceptSeconds, predictedCombatPosition } from './combat-tactical-maneuvers';
 import { isSecurityDrone } from '../../core/security-drone';
 import type { CombatPoint, MutableCombatant } from './strategic-combat-types';
 
@@ -11,51 +12,6 @@ const RAM_SINGLE_ATTACK_RESTAGE_DISTANCE = 240;
 const RAM_MOVING_TARGET_RESTAGE_DISTANCE = 300;
 const RAM_CLOSE_RETRY_SECONDS = 2;
 const RAM_MOVING_TARGET_CLOSE_RETRY_SECONDS = 1.5;
-
-/**
- * Estimate a near-future interception window from target velocity and the
- * attacker's maximum normal speed. The conservative horizon avoids distant
- * aimpoints when an evasive ship changes direction rapidly.
- */
-function ramInterceptSeconds(ship: MutableCombatant, enemy: MutableCombatant): number {
-  const dx = enemy.position.x - ship.position.x;
-  const dy = enemy.position.y - ship.position.y;
-  const vx = enemy.velocity.x;
-  const vy = enemy.velocity.y;
-  const speed = Math.max(65, ship.setup.combatSpeed ?? 120);
-  const a = vx * vx + vy * vy - speed * speed;
-  const b = 2 * (dx * vx + dy * vy);
-  const c = dx * dx + dy * dy;
-  const discriminant = b * b - 4 * a * c;
-  let seconds = Math.hypot(dx, dy) / speed;
-  if (discriminant >= 0 && Math.abs(a) > 0.0001) {
-    const root = Math.sqrt(discriminant);
-    const first = (-b - root) / (2 * a);
-    const second = (-b + root) / (2 * a);
-    const valid = [first, second].filter((value) => value > 0);
-    if (valid.length) seconds = Math.min(...valid);
-  }
-  return Math.max(0.2, Math.min(2, seconds));
-}
-
-/**
- * Extrapolate the *motion*, not the ship's rotating side offset. For a
- * circling target the angular velocity bends the projected trajectory.
- */
-function ramPredictedPosition(enemy: MutableCombatant, seconds: number): CombatPoint {
-  const angular = enemy.turnRateRadiansPerSecond ?? 0;
-  const { x: vx, y: vy } = enemy.velocity;
-  if (Math.abs(angular) < 0.1) {
-    return { x: enemy.position.x + vx * seconds, y: enemy.position.y + vy * seconds };
-  }
-  const angle = angular * seconds;
-  const forward = Math.sin(angle) / angular;
-  const sideways = (1 - Math.cos(angle)) / angular;
-  return {
-    x: enemy.position.x + forward * vx - sideways * vy,
-    y: enemy.position.y + sideways * vx + forward * vy,
-  };
-}
 
 function shouldIntercept(enemy: MutableCombatant): boolean {
   return (
@@ -207,7 +163,7 @@ export function ramFlankTarget(
 
   const bilateral = enemy.ramApproach !== undefined;
   const restageDistance = bilateral ? RAM_RESTAGE_DISTANCE : singleAttackRestageDistance(enemy);
-  const predicted = ramPredictedPosition(enemy, ramInterceptSeconds(ship, enemy));
+  const predicted = predictedCombatPosition(enemy, combatInterceptSeconds(ship, enemy, 2));
   if (approach.intercept) {
     if (range < 470 && approach.phase !== 'impact') {
       approach.phase = 'impact';

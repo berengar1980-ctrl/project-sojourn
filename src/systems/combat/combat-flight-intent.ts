@@ -7,7 +7,18 @@ import type {
 import { normalize, wrapAngle } from './strategic-combat-geometry';
 import { weaponInArc } from './combat-weapon-geometry';
 import { hasClearCombatShot } from './combat-line-of-sight';
-import { mineBaitManeuver, pursuitManeuver } from './combat-tactical-maneuvers';
+import {
+  mineBaitManeuver,
+  pursuitManeuver,
+  approachPoint,
+  hasCrossingBattery,
+  crossingLane,
+  spentPass,
+  stalledFlank,
+  separationRange,
+  stalledCloseEncounter,
+  commitBroadside,
+} from './combat-tactical-maneuvers';
 import { ramFlankTarget } from './combat-ram-targeting';
 import {
   maneuverUtility,
@@ -61,7 +72,7 @@ function continueCommittedPass(
   const along = dx * pass.direction.x + dy * pass.direction.y;
   const crossed = along < -70 && range > pass.closestRange + 90;
   const blocked = pass.ageSeconds > 14 && range < pass.startRange * 0.6;
-  if (crossed || blocked || pass.ageSeconds >= 20) {
+  if (crossed || blocked || spentPass(ship, range) || pass.ageSeconds >= 20) {
     delete ship.flightPass;
     return null;
   }
@@ -152,7 +163,10 @@ function readyForAttackPass(
   const closing = relativeX * toward.x + relativeY * toward.y;
   // A front-gun ship with a clear aligned shot may start a passage from rest
   // rather than wait forever for speed it cannot build while orbiting.
-  const momentumReady = ship.strategy.focus === 'forward' || closing > 14;
+  const momentumReady =
+    ship.strategy.focus === 'forward' ||
+    closing > 14 ||
+    (ship.strategy.focus === 'broadside' && hasCrossingBattery(ship) && closing >= -10);
   return momentumReady && forwardPassReady(ship, enemy);
 }
 
@@ -175,14 +189,19 @@ function beginAttackPass(
   const toward = normalize(dx, dy);
   const rangeError = (range - (ship.strategy?.desiredRange ?? range)) / Math.max(1, range);
   const radial = Math.max(-0.18, Math.min(0.18, rangeError));
-  const direction = broadside
-    ? normalize(side.x + toward.x * radial, side.y + toward.y * radial)
-    : normalize(
-        dx + enemy.velocity.x * lead + side.x * Math.min(250, range * 0.36),
-        dy + enemy.velocity.y * lead + side.y * Math.min(250, range * 0.36)
-      );
-  const overshoot = Math.min(700, Math.max(350, range * 0.7));
-  const waypointOrigin = broadside ? ship.position : enemy.position;
+  const crossing = !broadside && hasCrossingBattery(ship);
+  const direction = crossing
+    ? crossingLane(ship, enemy, side, range)
+    : broadside
+      ? normalize(side.x + toward.x * radial, side.y + toward.y * radial)
+      : normalize(
+          dx + enemy.velocity.x * lead + side.x * Math.min(250, range * 0.36),
+          dy + enemy.velocity.y * lead + side.y * Math.min(250, range * 0.36)
+        );
+  const overshoot = crossing
+    ? range + Math.min(400, range * 0.55)
+    : Math.min(700, Math.max(350, range * 0.7));
+  const waypointOrigin = broadside || crossing ? ship.position : enemy.position;
   ship.flightPass = {
     direction,
     ...(ship.strategy ? { focus: ship.strategy.focus } : {}),
@@ -204,18 +223,6 @@ function droneNeedsClearShot(ship: MutableCombatant, range: number, firingLane: 
     isSecurityDrone(ship.setup.id) &&
     ship.setup.weapons.some((weapon) => (weapon.weapon?.rangeMeters ?? 0) >= range)
   );
-}
-
-function stalledCloseEncounter(
-  ship: MutableCombatant,
-  enemy: MutableCombatant,
-  range: number,
-  toward: CombatPoint
-): boolean {
-  const separating =
-    (enemy.velocity.x - ship.velocity.x) * toward.x +
-    (enemy.velocity.y - ship.velocity.y) * toward.y;
-  return range < 155 && separating < 12 && enemy.tactic !== 'flee';
 }
 
 function coolingUnderFire(ship: MutableCombatant, enemy: MutableCombatant, range: number): boolean {
@@ -264,10 +271,7 @@ function attackOptions(
   geometry: RegularGeometry
 ): RegularOption[] {
   const { range, desiredRange, toward, away, side, firingLane } = geometry;
-  const destination = {
-    x: enemy.position.x + enemy.velocity.x * 0.6,
-    y: enemy.position.y + enemy.velocity.y * 0.6,
-  };
+  const destination = approachPoint(ship, enemy);
   const options: RegularOption[] = [
     {
       label: 'approach',
@@ -354,13 +358,9 @@ function preferredAttackIntent(
     ship.shieldHp <= (ship.shieldMaxHp ?? 0) * 0.4 &&
     hostileArcDamage(enemy, ship, arena, 2) > Math.max(1, ship.hullHp + ship.shieldHp) * 0.18;
   const forward = ship.strategy?.focus === 'forward';
-  const opposedBroadsides =
-    ship.strategy?.focus === 'broadside' &&
-    enemy.strategy?.focus === 'broadside' &&
-    ship.strategy.broadsideFacing !== enemy.strategy.broadsideFacing;
   const canCommit = !cooling && !defensive;
   // Preserve aligned bow attacks and opposed parallel broadside passages.
-  if (passReady && canCommit && (forward || opposedBroadsides)) {
+  if (passReady && canCommit && (forward || commitBroadside(ship, enemy))) {
     delete ship.regularManeuver;
     return beginAttackPass(ship, enemy, arena, geometry.range, geometry.side);
   }
@@ -474,12 +474,14 @@ export function chooseCombatFlightIntent(
     };
   }
 
+  const flank = stalledFlank(ship, range, desiredRange, firingLane, side, toward);
+  if (flank) return flank;
   const ongoingPass = continueCommittedPass(ship, range, dx, dy, deltaSeconds);
   if (ongoingPass) return ongoingPass;
 
   // A ship inside its minimum useful firing envelope must not be ordered
   // towards the enemy by a separate forward-weapon alignment rule.
-  if (range < Math.max(155, desiredRange * 0.62)) {
+  if (range < separationRange(ship, desiredRange)) {
     return extendIntent(away, side);
   }
 

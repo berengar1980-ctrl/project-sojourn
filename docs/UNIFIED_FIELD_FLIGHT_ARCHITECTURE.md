@@ -2598,3 +2598,89 @@ battle replay, unified native world handoff, cinematic camera and architecture
 contract tests. Retain the prior acceptance checklist and historical hashes.
 Visual review and integrated campaign restore remain separate from this
 service-level checkpoint test. No new F01–F09 acceptance.
+
+### Space combat package 3 after #521 · F05 evidence, 2026-12-22
+
+Reference main 107ce10e. The service and fleet driver continue to use
+reviewCombatStrategy and chooseCombatFlightIntent. Mixed bow and broadside
+batteries can close inside the nominal rail range, aim past a moving target
+and start a tangential run from a lined-up broadside. The pass is released
+at its waypoint or on sustained separation. An ineffective attack can
+trigger a recovery flank after 12 s without meaningful enemy HP loss.
+The flank expires after six more seconds. This is a per-ship decision.
+It does not coordinate opponents or prescribe damage. Pursuit and ram
+targeting share the existing velocity and turn prediction with distinct
+horizons. The ram impact, navigation, manual controls, power and weapons
+remain under their existing owners. No additional persisted state or solver.
+
+Run `node scripts/audit-combat-action.cjs 3 240` and repeat with
+`stress` appended. Run the same script against the reference source.
+The two patrol duel drafts use the first two catalog crews, seeds 1001–1003,
+80 ms steps and a 240 s ceiling. Standard uses three guns, hull, engine,
+armor and mines at the listed tier, stage 3, reactor IX, shield, tractor
+and sensor I. Stress uses all six weapons, matching component tiers and
+the first compatible hull stage. Both stress ships exceed the reactor
+budget at every tier. The profiles are different scenarios, not a controlled
+estimate of reactor effects. Each row gives the mean fight length in seconds
+over three runs. These are exploratory samples of two builds.
+
+| Mk  | Standard main | Standard P3 | Stress main | Stress P3 |
+| --- | ------------: | ----------: | ----------: | --------: |
+| 1   |        122.08 |       94.27 |       62.00 |     48.21 |
+| 2   |         82.27 |       68.96 |       78.08 |     33.41 |
+| 3   |        140.93 |      114.00 |       85.55 |     68.29 |
+| 4   |         77.44 |       62.03 |       92.19 |     52.51 |
+| 5   |         36.61 |       66.43 |       90.59 |     69.44 |
+| 6   |         45.95 |       55.73 |       37.63 |     33.87 |
+| 7   |         61.20 |       37.23 |       61.28 |     35.65 |
+| 8   |         47.15 |       35.28 |       54.11 |     53.52 |
+| 9   |         49.89 |       31.55 |       51.09 |     33.15 |
+
+| Profile       | Mean duration | Mean longest gap | Worst gap | Passes/min | Drift s/min | Near misses | Ram windows | Ram contacts |
+| ------------- | ------------: | ---------------: | --------: | ---------: | ----------: | ----------: | ----------: | -----------: |
+| Standard main |         73.72 |             9.95 |      22.8 |       3.71 |        5.12 |          18 |          51 |           25 |
+| Standard P3   |         62.83 |             9.51 |     25.44 |       5.02 |        7.24 |          17 |          43 |           30 |
+| Stress main   |         68.06 |            13.77 |     33.76 |        3.1 |        4.12 |          16 |          16 |            4 |
+| Stress P3     |         47.56 |             8.45 |     28.72 |       3.55 |        4.76 |          18 |          13 |            4 |
+
+Gaps include the opening approach and end at any shield or hull loss.
+A pass counts after 40 m separation from a minimum below 400 m without
+hull contact. Below 100 m it also counts as a near miss. Drift sums ship
+seconds in a committed pass above 25% of nominal speed sideways. Rates use
+total battle time. Ram windows are continuous intervals with at least one
+ram phase active. Impacts count distinct ram timestamps, not success odds.
+The combat-intensive-action regression checks live drafts, pass geometry,
+loss and recovery of progress and pursuit. Historical references are
+unchanged. F02–F05 and F07 retain their prior checklist state. No general
+fleet balance, cinematic camera or integrated flight acceptance is implied.
+
+All 108 before/after runs ended in destruction before the cap. The
+longest simultaneous slow streak in the standard series fell from 1.92
+to 0.56 s. Damage gaps remain at Mk I seed 1002 (25.44 s) and Mk III
+seed 1001 (23.36 s). Standard Mk V and VI took longer on average.
+Revisit these cases with more seeds before drawing balance conclusions.
+Stress Mk V seed 1003 still had 28.72 s without damage during repeated
+power faults. No changes were made to reactor capacity or damage.
+
+PR #522 at aaffb803, GitHub Actions job 157699123447, npm test:
+501 passed, two failed. The star-map-engagement reproduction showed the
+turret-only patrol taking too wide a pursuit course and missing the original
+1000-step deadline. Turn prediction for pursuit now requires a directional
+battery. Turret-only ships retain their original linear lead. Both audited
+drafts have directional batteries. The local-exit-gate contract required
+the gate vector in combat-flight-intent. Restored that placement without
+changing the gate rule. Both original tests passed locally after the fix.
+No test thresholds or historical hashes changed.
+
+### Cinematic performance follow-up on #522
+
+The impact clock and cinematic observer now consume only new serials.
+The observer keeps previous health and ram timestamps instead of copying
+entire ship views. The hidden combat panel skips HUD work after the live
+renderer and defeat lifecycle run. No gameplay writes or new persistence.
+The cinematic camera test exercises 120 unchanged frames, a rolling
+window, an old target, a contact spark and reset. In a local Node sample
+of 5000 observations of six unchanged duels with 64 impacts and 80 log
+entries each, median event processing fell from 1744 ms to 307 ms over
+three runs. This isolates event processing and excludes canvas painting,
+simulation, GPU and browser frame timing. No change to F01–F09 acceptance.

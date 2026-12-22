@@ -11,6 +11,10 @@ const TOGGLE = 'sojourn-cinematic-toggle';
 const ACTIVE = 'sojourn-cinematic-active';
 const installedDocuments = new WeakSet<Document>();
 
+export function cinematicHudHidden(canvas: HTMLCanvasElement): boolean {
+  return canvas.parentElement?.classList.contains(ACTIVE) ?? false;
+}
+
 function installControls(doc: Document): void {
   if (installedDocuments.has(doc)) return;
   installedDocuments.add(doc);

@@ -1,3 +1,4 @@
+import { hasCrossingBattery } from './combat-tactical-maneuvers';
 import type {
   MutableCombatant,
   CombatStrategyPlan,
@@ -338,6 +339,44 @@ function reviewLoadedBattery(
   );
 }
 
+function reviewProgress(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  elapsed: number,
+  mixed: boolean
+) {
+  const enemyHp = enemy.shieldHp + enemy.hullHp;
+  // Observe real hits between strategic reviews. Small hits accumulate before resetting the clock.
+  if (ship.lastEnemyHpObserved === undefined || enemyHp < ship.lastEnemyHpObserved - 1) {
+    ship.lastProgressAt = elapsed;
+    ship.lastEnemyHpObserved = enemyHp;
+    delete ship.stalledPlanKind;
+    delete ship.stalledPlanFacing;
+  }
+  if (!mixed) ship.lastEnemyHpObserved = enemyHp;
+  if (!ship.strategy || elapsed - (ship.lastProgressAt ?? elapsed) < (mixed ? 12 : 3 * PERIOD))
+    return;
+  if (mixed) {
+    // Limit the recovery flank to six seconds. If it cannot restore fire,
+    // release the lateral order and let the normal attack planner take over.
+    if (elapsed - (ship.lastProgressAt ?? elapsed) >= 18) {
+      delete ship.stalledPlanKind;
+      delete ship.stalledPlanFacing;
+      return;
+    }
+    if (ship.stalledPlanKind) return;
+    delete ship.flightPass;
+    delete ship.regularManeuver;
+  }
+  ship.stalledPlanKind = ship.strategy.kind;
+  ship.stalledPlanFacing = ship.strategy.broadsideFacing;
+}
+
+function trackBatteryProgress(ship: MutableCombatant, enemy: MutableCombatant, elapsed: number) {
+  if (ship.tactic === 'flee' || ship.tactic === 'minefield' || !hasCrossingBattery(ship)) return;
+  reviewProgress(ship, enemy, elapsed, true);
+}
+
 /** Strategic reviews and bounded battery reviews own weapon posture. */
 export function reviewCombatStrategy(
   ship: MutableCombatant,
@@ -347,6 +386,7 @@ export function reviewCombatStrategy(
 ): void {
   const phaseChanged = damageLayerChanged(ship, enemy);
   if (ship.hullHp <= 0) return;
+  trackBatteryProgress(ship, enemy, elapsed);
   if (!phaseChanged && elapsed + 0.00001 < ship.nextStrategyReviewAt) {
     reviewLoadedBattery(ship, enemy, elapsed);
     return;
@@ -384,20 +424,7 @@ export function reviewCombatStrategy(
     };
     return;
   }
-  // Reassess a doctrine that has dealt no meaningful damage for 24 seconds.
-  // Penalize only that weapon posture; a fallback can be selected at the
-  // normal eight-second strategic review rather than on every motion tick.
-  const enemyHp = enemy.shieldHp + enemy.hullHp;
-  if (ship.lastEnemyHpObserved === undefined || enemyHp < ship.lastEnemyHpObserved - 1) {
-    ship.lastProgressAt = elapsed;
-    delete ship.stalledPlanKind;
-    delete ship.stalledPlanFacing;
-  }
-  ship.lastEnemyHpObserved = enemyHp;
-  if (elapsed - (ship.lastProgressAt ?? elapsed) >= 24 && ship.strategy) {
-    ship.stalledPlanKind = ship.strategy.kind;
-    ship.stalledPlanFacing = ship.strategy.broadsideFacing;
-  }
+  if (!hasCrossingBattery(ship)) reviewProgress(ship, enemy, elapsed, false);
   const candidates = candidatePlans(ship, enemy, elapsed);
   const stalled = candidates.find(
     (option) =>

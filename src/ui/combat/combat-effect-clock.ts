@@ -13,8 +13,7 @@ export function appendCombatImpacts(
   seen: number,
   sharedElapsed: number
 ): number {
-  for (const { impact } of combatImpactEvents(duel)) {
-    if (impact.serial <= seen) continue;
+  for (const { impact } of combatImpactEvents(duel, seen)) {
     seen = impact.serial;
     const delay = impact.weaponFamily ? WEAPON_VISUALS[impact.weaponFamily].impactDelaySeconds : 0;
     visible.push({ impact, startedAt: sharedElapsed + delay });

@@ -1,3 +1,4 @@
+import { cinematicHudHidden } from './cinematic/cinematic-overlay';
 import { combatFlightActor, syncAutopilotControl } from '../flight/autopilot-control';
 import { isUncrewedDrone } from '../../core/security-drone';
 import type { CombatCamera, CombatCameraPose } from './combat-camera';
@@ -406,6 +407,18 @@ export function createFleetNativeCombatPanel(
       render();
     }
   });
+  const scheduleDefeatReturn = (model: StrategicCombatSnapshot) => {
+    if (
+      !options.spectator &&
+      model.winner !== null &&
+      model.attacker.hullHp <= 0 &&
+      (options.isComplete?.() ?? true) &&
+      defeatReturnTimer === null
+    ) {
+      defeatReturnStartedAt = performance.now();
+      defeatReturnTimer = setTimeout(() => options.onReturn(), 2200);
+    }
+  };
   const panelSnapshot = (snapshot?: StrategicCombatSnapshot) =>
     snapshot ?? options.combat.getSnapshot();
   const render = (snapshot?: StrategicCombatSnapshot): void => {
@@ -420,22 +433,18 @@ export function createFleetNativeCombatPanel(
       fleet,
       options.spectator ? { ...display, playerMarker: false } : display
     );
+
+    scheduleDefeatReturn(model);
+    if (cinematicHudHidden(canvas) && !(model.winner && !fleet) && !fleet?.finished) {
+      lastHudTime = -Infinity;
+      return;
+    }
     updateParallelDuelStatus(parallelStatus, engagements);
     updateAttackTargetButton();
     setFleetOverlayVisible(parallelStatus, display.overview);
     setFleetOverlayVisible(playerHud, display.playerHud);
     setFleetOverlayVisible(enemyHud, display.enemyHud);
     setFleetOverlayVisible(event, display.events);
-    if (
-      !options.spectator &&
-      model.winner !== null &&
-      model.attacker.hullHp <= 0 &&
-      (options.isComplete?.() ?? true) &&
-      defeatReturnTimer === null
-    ) {
-      defeatReturnStartedAt = performance.now();
-      defeatReturnTimer = setTimeout(() => options.onReturn(), 2200);
-    }
     // Canvas follows every frame; rebuilding HTML/HUD controls at 60 FPS causes
     // avoidable layout and garbage-collection work during longer duels.
     const { clock, focus, finished, message } = hudView(model, options.spectator, fleet);

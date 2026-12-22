@@ -36,19 +36,28 @@ export function collectShips(
 }
 
 export class CinematicEvents {
-  private readonly previous = new Map<string, CinematicShip>();
+  private readonly previous = new Map<
+    string,
+    Pick<CinematicShip, 'hullHp' | 'shieldHp' | 'ramImpactAt'>
+  >();
+  private readonly seenHits = new Map<string, number>();
   private readonly visibleDetonations = new Map<string, Set<string>>();
   private missiles = new Set<string>();
 
   reset(): void {
     this.previous.clear();
+    this.seenHits.clear();
     this.visibleDetonations.clear();
     this.missiles.clear();
   }
 
   private shipEvents(ship: CinematicShip, escaped: ReadonlySet<string>): CinematicEvent[] {
     const old = this.previous.get(ship.id);
-    this.previous.set(ship.id, { ...ship, position: { ...ship.position } });
+    this.previous.set(ship.id, {
+      hullHp: ship.hullHp,
+      shieldHp: ship.shieldHp,
+      ...(ship.ramImpactAt === undefined ? {} : { ramImpactAt: ship.ramImpactAt }),
+    });
     if (!old || escaped.has(ship.id)) return [];
     const focus = { position: ship.position, shipId: ship.id };
     if (old.hullHp > 0 && ship.hullHp <= 0)
@@ -69,30 +78,39 @@ export class CinematicEvents {
   }
 
   private mineEvents(duel: StrategicCombatSnapshot, key: string): CinematicEvent[] {
+    // Native snapshots always include the rolling hit history. Only older
+    // log-only views need the text fallback below.
+    if (duel.recentImpacts || duel.lastImpact) {
+      const seen = this.seenHits.get(key);
+      const latest = Math.max(
+        duel.recentImpacts?.at(-1)?.serial ?? -1,
+        duel.lastImpact?.serial ?? -1
+      );
+      if (seen === latest) return [];
+      this.seenHits.set(key, latest);
+      if (seen === undefined && !this.visibleDetonations.has(key)) return [];
+      return combatImpactEvents(duel, seen ?? -1)
+        .filter((hit) => hit.kind === 'mine')
+        .map(({ impact, targetShipId }) => ({
+          kind: 'mine' as const,
+          priority: 80,
+          position: impact.position,
+          shipId: targetShipId,
+        }));
+    }
     const log = duel.combatLog ?? [];
+
     // The snapshot is a rolling window. Keep only the mine events still
     // visible in this pair's window so a full log never stalls the camera.
     const previous = this.visibleDetonations.get(key);
     const current = new Set<string>();
     this.visibleDetonations.set(key, current);
     const events: CinematicEvent[] = [];
-    const detonations = combatImpactEvents(duel).filter((hit) => hit.kind === 'mine');
-    for (const { impact, targetShipId } of detonations) {
-      const identity = 'hit:' + impact.serial;
-      current.add(identity);
-      if (previous && !previous.has(identity))
-        events.push({
-          kind: 'mine',
-          priority: 80,
-          position: impact.position,
-          shipId: targetShipId,
-        });
-    }
     for (const entry of log) {
       if (!entry.detail.startsWith('MINE_DETONATE ') || entry.side === 'system') continue;
       const id = entry.timeSeconds + '|' + entry.side + '|' + entry.detail;
       current.add(id);
-      if (detonations.length || !previous || previous.has(id)) continue;
+      if (!previous || previous.has(id)) continue;
       const target = entry.side === 'attacker' ? duel.defender : duel.attacker;
       events.push({
         kind: 'mine',

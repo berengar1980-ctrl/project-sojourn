@@ -48,9 +48,19 @@ export function analyzeCombatLog(events: readonly CombatLogEntry[]): CombatLogAn
 }
 
 /** One serial per service, even when the last hit also occurs in the rolling window. */
-export function combatImpactEvents(duel: StrategicCombatSnapshot) {
-  const hits = new Map((duel.recentImpacts ?? []).map((hit) => [hit.serial, hit]));
-  if (duel.lastImpact) hits.set(duel.lastImpact.serial, duel.lastImpact);
+export function combatImpactEvents(duel: StrategicCombatSnapshot, afterSerial = -Infinity) {
+  const recent = duel.recentImpacts ?? [];
+  const last = duel.lastImpact;
+  // Production impact history is appended in serial order. Contact sparks
+  // can advance the history without changing lastImpact.
+  if (
+    (recent.at(-1)?.serial ?? -Infinity) <= afterSerial &&
+    (last?.serial ?? -Infinity) <= afterSerial
+  )
+    return [];
+  const hits = new Map<number, StrategicCombatSnapshot['recentImpacts'][number]>();
+  for (const hit of recent) if (hit.serial > afterSerial) hits.set(hit.serial, hit);
+  if (last && last.serial > afterSerial) hits.set(last.serial, last);
   return [...hits.values()]
     .sort((a, b) => a.serial - b.serial)
     .map((impact) => ({
