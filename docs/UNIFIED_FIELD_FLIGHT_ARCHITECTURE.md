@@ -2684,3 +2684,20 @@ of 5000 observations of six unchanged duels with 64 impacts and 80 log
 entries each, median event processing fell from 1744 ms to 307 ms over
 three runs. This isolates event processing and excludes canvas painting,
 simulation, GPU and browser frame timing. No change to F01–F09 acceptance.
+
+### Cinematic camera package 4 after #522
+
+Presentation only. CinematicSession supplies the existing combat snapshots
+to CinematicDirector. ActionTracker samples relative positions and velocity
+at most six times per second while looking for an action, with a three-second
+linear horizon. It tracks selected subjects at render cadence. The forecast
+is approximate and has no collision authority. Pass highlights require
+observed separation after a close approach. New arrivals, escape, grapple,
+tractor, broadside and salvo cues use existing state. Missile shots use
+original ship IDs and projectile ID across retargets. Replay rate is a
+presentation setting only. No F01–F09 status or gameplay state changes.
+
+The cinematic-camera test covers predicted and receding crossings, action
+selection, a confirmed near pass, missile identity, live mode, replay rate,
+reset and restoration. Browser frame pacing and visual acceptance remain
+open. The no-rescan regression for unchanged impact histories remains active.

@@ -12,6 +12,8 @@ export interface CinematicEvent {
   readonly position: CombatPoint;
   readonly shipId?: string;
   readonly missileId?: number;
+  readonly sourceId?: string;
+  readonly targetId?: string;
   readonly duelId?: string;
 }
 
@@ -130,7 +132,11 @@ export class CinematicEvents {
     const events: CinematicEvent[] = [];
     for (const missile of duel.projectiles ?? []) {
       if (missile.kind !== 'missile') continue;
-      const id = key + ':' + missile.id;
+      const sourceId = missile.sourceShipId ?? duel[missile.owner]?.id;
+      const targetId =
+        missile.targetShipId ??
+        (missile.owner === 'attacker' ? duel.defender.id : duel.attacker.id);
+      const id = JSON.stringify([sourceId, targetId, missile.id]);
       active.add(id);
       if (this.missiles.has(id)) continue;
       events.push({
@@ -138,6 +144,8 @@ export class CinematicEvents {
         priority: 60,
         position: missile.position,
         missileId: missile.id,
+        sourceId,
+        targetId,
         duelId: key,
       });
     }
@@ -167,4 +175,21 @@ export function intensity(duel: StrategicCombatSnapshot): number {
   const impacts = (duel.recentImpacts ?? []).filter((impact) => impact.damage > 0).length;
   const activity = impacts * 3 + (duel.beams?.length ?? 0) * 2 + (duel.projectiles?.length ?? 0);
   return Math.min(20, activity);
+}
+
+export function trackedMissile(event: CinematicEvent, duels: readonly StrategicCombatSnapshot[]) {
+  const matches = (state: StrategicCombatSnapshot) =>
+    state.projectiles?.find(
+      (shot) =>
+        shot.kind === 'missile' &&
+        shot.id === event.missileId &&
+        (shot.sourceShipId ?? state[shot.owner]?.id) === event.sourceId &&
+        (shot.targetShipId ??
+          (shot.owner === 'attacker' ? state.defender.id : state.attacker.id)) === event.targetId
+    );
+  const duel =
+    duels.find((state) => matches(state)) ?? duels.find((state) => duelKey(state) === event.duelId);
+  const missile = duel && matches(duel);
+
+  return { duel, missile };
 }

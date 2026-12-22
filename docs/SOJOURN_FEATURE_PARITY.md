@@ -3698,3 +3698,11 @@ Treffer anhand ihrer Seriennummer. Das laufende Gefecht zeichnet weiterhin
 jedes Bild. Verdeckte HUD-Elemente werden während der laufenden Kinosequenz
 übersprungen und beim nächsten regulären Bild wieder aktualisiert.
 Kamerawechsel, Zeitlupe und Simulation bleiben unverändert.
+
+## Review-Log (2026-12-22) Raumkampf Paket 4
+
+Keine Statusänderung. Live zeigt reguläre Einstellungen ohne Ereignisschnitte.
+Kinoregie ergänzt vorausschauende Einstellungen. Kinoregie mit Zeitlupe
+nutzt dafür den vorhandenen begrenzten Bildpuffer. Die Simulation läuft
+auch während einer Wiederholung weiter. Manuell gewählte Schiffe behalten
+Vorrang. Visuelle Abnahme und Frametimes auf dem Zielgerät bleiben offen.
