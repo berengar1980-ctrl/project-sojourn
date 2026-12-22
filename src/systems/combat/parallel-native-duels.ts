@@ -4,6 +4,7 @@ import { fieldStart } from './combat-field-spawns';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
 import {
   defaultFleetHostility,
+  validFleetSize,
   hasActiveFleetHostilities,
   type FleetHostility,
 } from './native-fleet-hostility';
@@ -27,9 +28,13 @@ import {
 } from './native-fleet-reassignment';
 import {
   activeNativeFleetEngagements,
-  type NativeFleetEngagement,
+  type ParallelNativeDuelSnapshot,
 } from './native-fleet-engagements';
-export type { NativeFleetEngagement } from './native-fleet-engagements';
+export {
+  fleetSpectatorView,
+  type NativeFleetEngagement,
+  type ParallelNativeDuelSnapshot,
+} from './native-fleet-engagements';
 import type {
   CombatPoint,
   MutableCombatant,
@@ -41,16 +46,7 @@ import type {
 import type { StrategicCombatService } from './strategic-combat-service-types';
 import type { NativeDuelShip, FleetEncounterPolicy } from './native-fleet-ship-types';
 export type { NativeDuelShip } from './native-fleet-ship-types';
-export interface ParallelNativeDuelSnapshot {
-  readonly duels: readonly StrategicCombatSnapshot[];
-  /** One-sided original 1vs1 AI participants; defender is a shared live ship. */
-  readonly supporters: readonly StrategicCombatSnapshot[];
-  readonly elapsedSeconds: number;
-  readonly finished: boolean;
-  readonly escapedShipIds: readonly string[];
-  /** A duel draws one solid link; support is dashed; temporary player links are red. */
-  readonly engagements: readonly NativeFleetEngagement[];
-}
+
 export interface ParallelNativeDuels {
   readonly duels: readonly StrategicCombatService[];
   readonly supporters: readonly StrategicCombatService[];
@@ -221,37 +217,6 @@ function nativeFleetFinished(
   // Never resurrect an already resolved battle merely because the participants survived.
   if (services.every((service) => service.getStatus().winner !== null)) return true;
   return !hasActiveFleetHostilities(actors, escaped, factions, hostility);
-}
-
-function validFleetSize(
-  first: readonly NativeDuelShip[],
-  second: readonly NativeDuelShip[],
-  keys: ReadonlyMap<string, string> | undefined,
-  hostile: FleetHostility
-) {
-  if (!first.length || !second.length) return false;
-  if (first.length <= 6 && second.length <= 6) return true;
-  // A multi-faction encounter can seed more than six independent pairs.
-  // Verify that every enemy is in the same pair, never on a different row.
-  if (!keys || first.length !== second.length || first.length * 2 > MAX_INERTIAL_FLEET_SHIPS)
-    return false;
-  const key = (s: NativeDuelShip) => keys.get(s.setup.id) ?? s.team;
-  const opposed = (a: NativeDuelShip, b: NativeDuelShip) =>
-    hostile(key(a), key(b)) || hostile(key(b), key(a));
-  return first.every((left, i) => {
-    const right = second[i]!;
-    return (
-      opposed(left, right) &&
-      first.every(
-        (other, j) =>
-          i === j ||
-          (!opposed(left, other) &&
-            !opposed(right, other) &&
-            !opposed(left, second[j]!) &&
-            !opposed(right, second[j]!))
-      )
-    );
-  });
 }
 
 // The shared frame coordinator keeps its mutable world and AI-owner maps together.
@@ -526,20 +491,4 @@ export function createParallelNativeDuels(
       return getSnapshot();
     },
   };
-}
-
-/** Keep the renderer's primary duel intact while the spectator follows an active pair. */
-export function fleetSpectatorView(fleet: ParallelNativeDuelSnapshot) {
-  const states = [...fleet.duels, ...fleet.supporters];
-  const present = (id: string) => !fleet.escapedShipIds.includes(id);
-  const live = states.find(
-    (d) =>
-      d.winner === null &&
-      d.attacker.hullHp > 0 &&
-      d.defender.hullHp > 0 &&
-      present(d.attacker.id) &&
-      present(d.defender.id)
-  );
-  const focus = live ?? states.reduce((a, b) => (a.elapsedSeconds >= b.elapsedSeconds ? a : b));
-  return { focus, elapsedSeconds: fleet.elapsedSeconds, finished: fleet.finished };
 }
