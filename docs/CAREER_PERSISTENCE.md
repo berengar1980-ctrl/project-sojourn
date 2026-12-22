@@ -3471,3 +3471,10 @@ Mixed batteries now observe damage between strategic reviews. The
 existing combat checkpoint continues to capture those fields. Intercept
 points are calculated from the current actors. Audit counters exist
 only in the diagnostic script and are never restored into a session.
+
+## Space combat package 4
+
+The cinematic session owns transient shot selection, approach predictions,
+missile tracking and replay timing. It derives these from the current battle
+and buffered frames. Restoring a battle starts fresh camera tracking. No
+combat checkpoint field, save version or domain owner changes.
