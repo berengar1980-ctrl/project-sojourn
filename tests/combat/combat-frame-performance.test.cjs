@@ -5,14 +5,26 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const read = (pathName) => fs.readFileSync(path.join(root, pathName), 'utf8');
 const panel = read('src/ui/combat/fleet-native-combat-panel.ts');
+assert(panel.includes('hudView(model, options.spectator, fleet)'));
+assert(
+  panel.includes('clock: model.elapsedSeconds') &&
+    panel.includes('finished: model.winner !== null'),
+  'ordinary duels retain their own clock and completion'
+);
+assert(
+  panel.includes('const { elapsedSeconds, focus, finished } = fleetSpectatorView(fleet)') &&
+    panel.includes('clock: elapsedSeconds,') &&
+    panel.includes('lastHudTime = clock;'),
+  'spectator throttling advances with the fleet clock'
+);
 const lobby = read('src/ui/start/duel-lobby.ts');
 assert(
-  panel.includes('if (model.elapsedSeconds - lastHudTime < 0.1 && model.winner === null) return;'),
+  panel.includes('if (clock - lastHudTime < 0.1 && !finished) return;'),
   'HTML HUD updates are throttled while the canvas renders at frame rate'
 );
 assert(
-  panel.indexOf('renderer.updateEncounter(') <
-    panel.indexOf('if (model.elapsedSeconds - lastHudTime'),
+  panel.includes('renderer.updateEncounter(') &&
+    panel.indexOf('renderer.updateEncounter(') < panel.indexOf('if (clock - lastHudTime'),
   'canvas must render even when HUD is throttled'
 );
 assert(

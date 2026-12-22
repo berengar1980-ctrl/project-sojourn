@@ -3661,3 +3661,13 @@ transient; Bei regulärer Kampfauflösung werden Flucht und Aufgabe/Enterergebni
 ursprünglichen Zollgegner berücksichtigt; zerstörte Schiffe werden weiter
 über den bestehenden Verlust-/Wrackpfad abgewickelt. CI und Langzeitbalance bleiben
 bis zur tatsächlichen Abnahme offen. Keine vorzeitige Paritätshochstufung.
+
+## Review-Log (2026-12-22) Raumkampf Paket 1 (PR #520)
+
+Keine Statusänderung. Bei erfolgreicher Flucht bleibt die Fracht erhalten.
+Gegenseitige Zerstörung gilt auch bei gekoppelten Schiffen als Unentschieden.
+Der gemeinsame Flottenstart ordnet Schiffe nach Feindschaften und unterstützt
+sechs Duelle pro regulärer Seite. Im Zuschauermodus läuft die Flottenuhr
+nach dem Ausfall des ersten Paars weiter. HUD und Antriebston folgen einem
+aktiven Paar. Die Kamera erkennt Minendetonationen bei vollem Logfenster.
+Die historischen Flugreferenzen bleiben unverändert.
