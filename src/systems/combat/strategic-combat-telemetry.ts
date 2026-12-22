@@ -10,10 +10,13 @@ export function recordCombatLog(
   runtime: StrategicCombatRuntime,
   side: 'attacker' | 'defender' | 'system',
   event: 'start' | 'plan' | 'phase' | 'state' | 'impact' | 'action' | 'result',
-  detail: string
+  detail: string,
+  identity?: { sourceShipId: string; targetShipId: string },
+  time = runtime.elapsedSeconds
 ): void {
   runtime.combatLog.push({
-    timeSeconds: Number(runtime.elapsedSeconds.toFixed(2)),
+    ...identity,
+    timeSeconds: Number(time.toFixed(2)),
     side,
     event,
     detail,

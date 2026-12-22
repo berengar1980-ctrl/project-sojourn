@@ -401,8 +401,8 @@ function advanceRuntimeProjectile(
   const source = runtimeCombatant(runtime, projectile.owner);
   const target = runtimeEnemy(runtime, projectile.owner);
   if (target.hullHp <= 0) {
-    runtime.projectiles.splice(index, 1);
-    return;
+    projectile.missed = true;
+    projectile.shieldDamage = projectile.hullDamage = 0;
   }
 
   const dx = target.position.x - projectile.position.x;

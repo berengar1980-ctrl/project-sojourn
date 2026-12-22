@@ -1,3 +1,4 @@
+import { advanceCombatFrame } from '../../core/simulation-step';
 import { teamFleetStartPositions } from '../../systems/combat/combat-field-spawns';
 import {
   createParallelNativeDuels,
@@ -59,9 +60,13 @@ export function launchBudgetFleet(
   window.addEventListener('sojourn:simulation-pause-change', onPause);
   const tick = (now: number): void => {
     if (!active) return;
-    if (!paused && !fleet.isFinished()) fleet.advance(Math.min((now - previous) / 1000, 0.08));
+    if (!paused)
+      advanceCombatFrame((now - previous) / 1000, (dt) => {
+        if (!fleet.isFinished()) fleet.advance(dt);
+      });
     previous = now;
-    const snapshot = fleetSpectatorView(fleet.getSnapshot()).focus;
+    const frameState = fleet.getSnapshot();
+    const snapshot = fleetSpectatorView(frameState).focus;
     const hardpoints = getShipDefinition(snapshot.attacker.shipId)?.sprite.hardpoints;
     updateCombatShipAudio(
       audio,
@@ -69,7 +74,7 @@ export function launchBudgetFleet(
       paused || fleet.isFinished() ? null : snapshot,
       now / 1000
     );
-    panel.update();
+    panel.update(frameState.duels[0]);
     diagnostic.sample();
     if (active) frame = requestAnimationFrame(tick);
   };

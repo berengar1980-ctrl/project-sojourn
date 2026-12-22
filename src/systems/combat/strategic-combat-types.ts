@@ -1,6 +1,6 @@
 import type { ShipInsignia } from '../../core/ship-insignia';
 import type { InertialNavigationCheckpoint } from '../navigation/inertial-navigation-runtime';
-import type { CombatPoint, CombatShieldGeometry } from './combat-geometry-types';
+import type { CombatPoint, CombatShieldGeometry, FlightIdentity } from './combat-geometry-types';
 export type { CombatPoint, CombatShieldGeometry } from './combat-geometry-types';
 import type { BoardingUnitTemplate } from '../../core/boarding-types';
 import type { HullScar } from '../../core/hull-scars';
@@ -45,7 +45,7 @@ export type CombatDoctrine =
   | 'tractor_intercept'
   | 'escape';
 export type CombatPlanPhase = 'reach_range' | 'align_weapons' | 'fire' | 'regroup';
-export interface CombatLogEntry {
+export interface CombatLogEntry extends FlightIdentity {
   readonly timeSeconds: number;
   readonly side: StrategicCombatSide | 'system';
   readonly event: 'start' | 'plan' | 'phase' | 'state' | 'impact' | 'action' | 'result';
@@ -193,7 +193,7 @@ export interface StrategicCombatantSnapshot {
   readonly insignia?: ShipInsignia;
   readonly shieldImpacts: readonly ShieldImpactEffect[];
 }
-export interface CombatProjectileSnapshot {
+export interface CombatProjectileSnapshot extends FlightIdentity {
   readonly missileAgeSeconds?: number;
   readonly id: number;
   readonly owner: StrategicCombatSide;
@@ -222,7 +222,7 @@ export interface CombatBeamSnapshot {
   readonly maxTtlSeconds: number;
   readonly missed?: boolean;
 }
-export interface CombatMineSnapshot {
+export interface CombatMineSnapshot extends FlightIdentity {
   readonly id: number;
   readonly owner: StrategicCombatSide;
   readonly mineId: string;
@@ -236,7 +236,7 @@ export interface CombatMineSnapshot {
   readonly radius: number;
   readonly detection: MineContactLevel;
 }
-export interface CombatImpactSnapshot {
+export interface CombatImpactSnapshot extends FlightIdentity {
   readonly targetLocal?: CombatPoint;
   readonly serial: number;
   readonly target: StrategicCombatSide;
@@ -253,7 +253,7 @@ export interface CombatImpactSnapshot {
     readonly heading: number;
   };
 }
-export interface ThrownAsteroidSnapshot {
+export interface ThrownAsteroidSnapshot extends FlightIdentity {
   readonly debrisVariant?: SalvageDebrisVariant;
   readonly sectionVariant?: SalvageSectionVariant;
   readonly combatWreckVariant?: CombatWreckVariant;
@@ -457,7 +457,17 @@ export interface MutableThrownAsteroid {
   phase: 'capture' | 'charge' | 'flight';
   origin: CombatPoint;
 }
+export interface PendingVolley {
+  sourceId: string;
+  targetId: string;
+  aim: CombatPoint;
+  owner: StrategicCombatSide;
+  projectiles: MutableProjectile[];
+  mines: MutableMine[];
+  thrownAsteroids: MutableThrownAsteroid[];
+}
 export interface StrategicCombatRuntime {
+  pending?: PendingVolley[];
   readonly seed: number;
   randomCalls: number;
   readonly arena: StrategicCombatArenaOptions;

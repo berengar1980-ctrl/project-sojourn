@@ -109,3 +109,14 @@ export function fleetSpectatorView(fleet: ParallelNativeDuelSnapshot) {
   const focus = live ?? states.reduce((a, b) => (a.elapsedSeconds >= b.elapsedSeconds ? a : b));
   return { focus, elapsedSeconds: fleet.elapsedSeconds, finished: fleet.finished };
 }
+
+export function visibleDuelState(state: StrategicCombatSnapshot, escaped: ReadonlySet<string>) {
+  if (state.winner === null && !escaped.has(state.attacker.id) && !escaped.has(state.defender.id))
+    return state;
+  return {
+    ...state,
+    projectiles: state.projectiles.filter((p) => p.sourceShipId),
+    beams: [],
+    thrownAsteroids: state.thrownAsteroids.filter((r) => r.sourceShipId),
+  };
+}

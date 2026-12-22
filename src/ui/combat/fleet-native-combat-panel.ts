@@ -18,7 +18,7 @@ import { combatWeaponTelemetryHtml } from './combat-weapon-telemetry-panel';
 import { describeCombatStatus } from '../../systems/combat/combat-intent-labels';
 
 export interface FleetNativeCombatPanel {
-  update(): void;
+  update(snapshot?: StrategicCombatSnapshot): void;
   destroy(): void;
 }
 
@@ -406,8 +406,10 @@ export function createFleetNativeCombatPanel(
       render();
     }
   });
-  const render = (): void => {
-    const model = options.combat.getSnapshot();
+  const panelSnapshot = (snapshot?: StrategicCombatSnapshot) =>
+    snapshot ?? options.combat.getSnapshot();
+  const render = (snapshot?: StrategicCombatSnapshot): void => {
+    const model = panelSnapshot(snapshot);
     if (!options.canvas && !options.spectator)
       syncAutopilotControl(shell, model.winner ? undefined : combatFlightActor(options.combat));
     const display = displayMenu.get();

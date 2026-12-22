@@ -30,10 +30,6 @@ export function advanceCombatPower(ship: MutableCombatant, dt: number): boolean 
   return true;
 }
 
-export function combatPowerDisabled(ship: MutableCombatant): boolean {
-  return (ship.powerFaultRemaining ?? 0) > 0;
-}
-
 /** Derive authority from the existing combat subsystem and power owners. */
 export function combatFlightAuthority(ship: MutableCombatant): ShipFlightAuthority {
   return {

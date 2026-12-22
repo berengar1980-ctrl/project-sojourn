@@ -3671,3 +3671,12 @@ sechs Duelle pro regulärer Seite. Im Zuschauermodus läuft die Flottenuhr
 nach dem Ausfall des ersten Paars weiter. HUD und Antriebston folgen einem
 aktiven Paar. Die Kamera erkennt Minendetonationen bei vollem Logfenster.
 Die historischen Flugreferenzen bleiben unverändert.
+
+## Review-Log (2026-12-22) Raumkampf Paket 2
+
+Keine Statusänderung. Beim Zielwechsel bleiben abgefeuerte Projektile,
+Minen und freigegebene Würfe im Flottengefecht ihrem Ursprung zugeordnet.
+Kamera und Effekte lesen dieselben Treffer. Duell und Budgetmodus verwenden
+den vorhandenen Bildzustand für die Anzeige. Die drei Testmodi verarbeiten
+lange Frames in höchstens drei Schritten zu maximal 80 ms. Die Kampagnenuhr
+bleibt unverändert. Die visuelle Abnahme steht aus.

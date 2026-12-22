@@ -1,3 +1,4 @@
+import { combatImpactEvents } from '../../systems/combat/combat-log-analysis';
 import { WEAPON_VISUALS } from '../../core/weapon-visual-profiles';
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
 import type { VisibleCombatImpact } from './strategic-combat-renderer-types';
@@ -12,11 +13,7 @@ export function appendCombatImpacts(
   seen: number,
   sharedElapsed: number
 ): number {
-  const impacts = [
-    ...(duel.recentImpacts ?? []),
-    ...(duel.lastImpact ? [duel.lastImpact] : []),
-  ].sort((first, second) => first.serial - second.serial);
-  for (const impact of impacts) {
+  for (const { impact } of combatImpactEvents(duel)) {
     if (impact.serial <= seen) continue;
     seen = impact.serial;
     const delay = impact.weaponFamily ? WEAPON_VISUALS[impact.weaponFamily].impactDelaySeconds : 0;

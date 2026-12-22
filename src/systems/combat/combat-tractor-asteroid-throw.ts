@@ -202,6 +202,7 @@ function hitThrownAsteroid(
   previous: ThrowPoint
 ): boolean {
   const enemy = rock.owner === 'attacker' ? runtime.defender : runtime.attacker;
+  if (enemy.hullHp <= 0) return false;
   const hitRadius =
     (rock.collisionRadius ?? rock.radius) +
     Math.max(enemy.setup.shieldGeometry?.radiusX ?? 30, enemy.setup.shieldGeometry?.radiusY ?? 20);
@@ -259,7 +260,7 @@ function hitThrownAsteroid(
   enemy.hullHp = Math.max(0, before - hullDamage);
   addHullScar(enemy, rock.position, before - enemy.hullHp);
   runtime.impactSerial += 1;
-  runtime.lastImpact = {
+  recordRuntimeImpact(runtime, {
     serial: runtime.impactSerial,
     target: rock.owner === 'attacker' ? 'defender' : 'attacker',
     layer: hullDamage > 0 ? 'hull' : 'shield',
@@ -267,7 +268,7 @@ function hitThrownAsteroid(
     position: { ...rock.position },
     weaponKind: 'missile',
     source: 'tractor_asteroid',
-  };
+  });
   const isScrap = Boolean(rock.debrisVariant || rock.sectionVariant || rock.containerVariant);
   runtime.lastEvent =
     (isScrap ? 'SCHROTTTREFFER · ' : 'ASTEROIDENTREFFER · ') +
@@ -307,7 +308,10 @@ function moveHeldRock(rock: MutableThrownAsteroid, ship: MutableCombatant, dt: n
   rock.position.y = ship.position.y + direction.y * offset;
 }
 
-function releaseHeldRock(runtime: StrategicCombatRuntime, rock: MutableThrownAsteroid): void {
+export function releaseHeldRock(
+  runtime: StrategicCombatRuntime,
+  rock: MutableThrownAsteroid
+): void {
   if (rock.heldMine) {
     runtime.mines.push({ ...rock.heldMine, position: { ...rock.position } });
   } else if (rock.heldRock) {
@@ -408,6 +412,13 @@ export function advanceThrownAsteroids(
     const ship = runtime[side];
     ship.tractorThrowCooldown = Math.max(0, (ship.tractorThrowCooldown ?? 0) - dt);
   }
+  advanceThrownBodies(runtime, dt, owner);
+}
+export function advanceThrownBodies(
+  runtime: StrategicCombatRuntime,
+  dt: number,
+  owner: StrategicCombatSide | 'both' = 'both'
+) {
   for (let index = runtime.thrownAsteroids.length - 1; index >= 0; index -= 1) {
     const rock = runtime.thrownAsteroids[index]!;
     if (owner !== 'both' && rock.owner !== owner) continue;

@@ -7,17 +7,29 @@ import { mineDetection } from './combat-route-steering';
 function orientPlayerMines(model: StrategicCombatSnapshot, viewer?: MutableCombatant) {
   return model.mines.map((mine) => {
     const definition = getShipMine(mine.mineId);
+    const own = mine.sourceShipId
+      ? mine.sourceShipId === model.defender.id
+      : mine.owner === 'defender';
     return {
       ...mine,
-      owner: mine.owner === 'defender' ? ('attacker' as const) : ('defender' as const),
-      detection:
-        mine.owner === 'defender'
-          ? ('identified' as const)
-          : viewer && definition
-            ? mineDetection(definition, viewer, mine.position)
-            : ('hidden' as const),
+      owner: own ? ('attacker' as const) : ('defender' as const),
+      detection: own
+        ? ('identified' as const)
+        : viewer && definition
+          ? mineDetection(definition, viewer, mine.position)
+          : ('hidden' as const),
     };
   });
+}
+
+function flip(side: 'attacker' | 'defender') {
+  return side === 'attacker' ? ('defender' as const) : ('attacker' as const);
+}
+function flipOwner<T extends { owner: 'attacker' | 'defender' }>(item: T) {
+  return { ...item, owner: flip(item.owner) };
+}
+function flipImpact(hit: NonNullable<StrategicCombatSnapshot['lastImpact']>) {
+  return { ...hit, target: flip(hit.target) };
 }
 
 function orientPlayerSnapshot(
@@ -26,6 +38,7 @@ function orientPlayerSnapshot(
   hideEffects = false,
   viewer?: MutableCombatant
 ): StrategicCombatSnapshot {
+  if (hideEffects) model = { ...model, projectiles: [], beams: [], mines: [], thrownAsteroids: [] };
   if (model.attacker.id === playerId) return model;
   return {
     ...model,
@@ -49,7 +62,14 @@ function orientPlayerSnapshot(
     },
     grappleUsed: { attacker: model.grappleUsed.defender, defender: model.grappleUsed.attacker },
     mines: orientPlayerMines(model, viewer),
-    ...(hideEffects ? { projectiles: [], beams: [], mines: [], thrownAsteroids: [] } : {}),
+    projectiles: model.projectiles.map(flipOwner),
+    beams: model.beams.map(flipOwner),
+    thrownAsteroids: model.thrownAsteroids.map(flipOwner),
+    recentImpacts: model.recentImpacts.map(flipImpact),
+    lastImpact: model.lastImpact && flipImpact(model.lastImpact),
+    combatLog: model.combatLog.map((entry) =>
+      entry.side === 'system' ? entry : { ...entry, side: flip(entry.side) }
+    ),
   };
 }
 

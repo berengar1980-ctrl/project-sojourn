@@ -1,3 +1,4 @@
+import { visibleCombatThrows } from './fleet-native-combat-weapon-visibility';
 import { resizeMapCanvasBackingStore } from '../map/map-canvas-backing-store';
 import { FieldSceneRenderLifecycle } from '../map/field-scene-render-lifecycle';
 import { endDetailLighting } from '../space/detail-space-lighting';
@@ -293,7 +294,7 @@ export class FleetNativeCombatRenderer {
     } else this.drawArena(width, height, timeSeconds);
     paintNativeTractorThrows(
       this.context,
-      this.model.winner === null ? this.model.thrownAsteroids : [],
+      visibleCombatThrows(this.model),
       this.camera.scale(width, height, this.model.arena.width, this.model.arena.height),
       (point) => this.screen(point, width, height),
       timeSeconds

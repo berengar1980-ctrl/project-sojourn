@@ -1,4 +1,8 @@
-import type { CombatLogEntry, StrategicCombatSide } from './strategic-combat-types';
+import type {
+  CombatLogEntry,
+  StrategicCombatSide,
+  StrategicCombatSnapshot,
+} from './strategic-combat-types';
 
 export interface CombatLogAnalysis {
   readonly durationSeconds: number;
@@ -41,4 +45,19 @@ export function analyzeCombatLog(events: readonly CombatLogEntry[]): CombatLogAn
     hullHits,
     totalDamage,
   };
+}
+
+/** One serial per service, even when the last hit also occurs in the rolling window. */
+export function combatImpactEvents(duel: StrategicCombatSnapshot) {
+  const hits = new Map((duel.recentImpacts ?? []).map((hit) => [hit.serial, hit]));
+  if (duel.lastImpact) hits.set(duel.lastImpact.serial, duel.lastImpact);
+  return [...hits.values()]
+    .sort((a, b) => a.serial - b.serial)
+    .map((impact) => ({
+      kind: impact.mineBlast ? ('mine' as const) : (impact.source ?? impact.layer),
+      sourceShipId:
+        impact.sourceShipId ?? duel[impact.target === 'attacker' ? 'defender' : 'attacker']?.id,
+      targetShipId: impact.targetShipId ?? duel[impact.target]?.id,
+      impact,
+    }));
 }

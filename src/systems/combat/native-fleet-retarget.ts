@@ -1,3 +1,4 @@
+import { retainOrdnance } from './fleet-ordnance';
 import { runtimeCombatant, runtimeEnemy } from './strategic-combat-runtime';
 import { resetCombatManeuverPlan } from './combat-maneuver-state';
 import { recordCombatLog } from './strategic-combat-telemetry';
@@ -46,6 +47,11 @@ export function redirectNativeFleetTarget(
   if (runtimeEnemy(runtime, side) === opponent) return false;
   if (runtime.outcomeReason === 'boarding') return false;
   // Existing live actor objects keep their positions, shields and cooldowns.
+  retainOrdnance(runtime);
+  // Local contact anchors and the render history belong to the previous pair.
+  // Keep the durable action log, never replay these flashes on the new target.
+  runtime.lastImpact = null;
+  runtime.recentImpacts.length = 0;
   Object.assign(runtime, side === 'attacker' ? { defender: opponent } : { attacker: opponent });
   runtime.winner = null;
   runtime.outcomeReason = null;
@@ -54,13 +60,7 @@ export function redirectNativeFleetTarget(
   // Per-service timestamps belong to the former pair. The fleet guard
   // retains cooldowns for each physical pair even when drivers change.
   delete runtime.lastRamImpactAt;
-  // Old guided shots must not magically switch their target mid-flight.
-  runtime.projectiles.length = 0;
   runtime.beams.length = 0;
-  runtime.thrownAsteroids.length = 0;
-  for (let i = runtime.mines.length - 1; i >= 0; i -= 1) {
-    if (runtime.mines[i]!.owner !== side) runtime.mines.splice(i, 1);
-  }
   resetCombatManeuverPlan(survivor, runtime.elapsedSeconds);
   runtime.lastEvent = survivor.setup.name + ': NEUES ZIEL ' + opponent.setup.name;
   recordCombatLog(runtime, side, 'action', 'FLEET_RETARGET ' + opponent.setup.id);

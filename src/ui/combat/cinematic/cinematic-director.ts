@@ -225,7 +225,12 @@ export class CinematicDirector {
     const missile = duel?.projectiles?.find((candidate) => candidate.id === event.missileId);
     if (!duel || !missile) return this.missileImpactFocus(event, duel, now, viewport);
     this.missileLast = missile.position;
-    const target = missile.owner === 'attacker' ? duel.defender : duel.attacker;
+    const target = missile.targetShipId
+      ? collectShips(duels).get(missile.targetShipId)
+      : missile.owner === 'attacker'
+        ? duel.defender
+        : duel.attacker;
+    if (!target || target.hullHp <= 0) return { ...missile.position, zoom: 8, angle: 0 };
     const distance = Math.hypot(
       target.position.x - missile.position.x,
       target.position.y - missile.position.y

@@ -33,7 +33,7 @@ export function recordRuntimeImpact(
   visualPoint = impact.position
 ): void {
   const target = runtime[impact.target];
-  if (target && (impact.layer === 'shield' || impact.layer === 'hull')) {
+  if (!impact.targetShipId && target && (impact.layer === 'shield' || impact.layer === 'hull')) {
     impact = { ...impact, targetLocal: contactToLocal(visualPoint, target) };
   }
   runtime.lastImpact = impact;
