@@ -1,3 +1,4 @@
+import type { CombatAudio } from '../../systems/audio/game-audio-service';
 import { localOperationsHeader } from '../local-operations/local-operations-hud';
 
 import type { CombatTactic } from '../../systems/combat/strategic-combat-service';
@@ -9,6 +10,7 @@ import type { SalvageSpaceViewModel } from '../../features/salvage/salvage-space
 import type { WorldPoint } from '../../core/world-types';
 
 export interface SalvageSpacePanelOptions {
+  readonly audio?: CombatAudio | undefined;
   readonly root: HTMLElement;
   readonly model: SalvageSpaceViewModel;
   readonly log: SystemLogService;

@@ -1,3 +1,4 @@
+import type { CombatAudio } from '../../systems/audio/game-audio-service';
 import {
   beginDetailLighting,
   drawDetailDarkness,
@@ -82,7 +83,8 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     model: LocalSpaceViewModel,
-    combatDisplay?: FleetDisplayPreferences
+    combatDisplay?: FleetDisplayPreferences,
+    private readonly audio?: CombatAudio
   ) {
     super();
     if (combatDisplay) this.combatDisplay = combatDisplay;
@@ -138,7 +140,8 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
             );
           },
           this.camera.combat,
-          (width, height, time) => this.drawField(width, height, time)
+          (width, height, time) => this.drawField(width, height, time),
+          this.audio
         );
       } else if (resumedCombat) {
         this.sharedCombatRenderer.beginEncounter(model.combat);

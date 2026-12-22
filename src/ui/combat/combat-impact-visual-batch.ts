@@ -40,6 +40,16 @@ export function drawCombatImpactBatch(
       continue;
     }
     const point = screen(impactContact(impact, targetPose?.(impact.target)));
+    if (age < 0.24 && (impact.layer === 'shield' || impact.layer === 'hull')) {
+      drawContactFlash(
+        context,
+        point,
+        impact.layer,
+        age / 0.24,
+        shipHeight(impact.target),
+        impact.serial
+      );
+    }
     if (impact.weaponFamily && impact.layer !== 'miss') {
       const view = weaponImpactView(
         shipHeight(impact.target),
@@ -70,4 +80,34 @@ export function drawCombatImpactBatch(
       drawStrategicHullImpact(context, impact, clamp01(age / 0.7), point);
     }
   }
+}
+
+/** A coherent shield ripple or a short incandescent spray of hull fragments. */
+export function drawContactFlash(
+  ctx: CanvasRenderingContext2D,
+  point: Point,
+  layer: 'shield' | 'hull',
+  phase: number,
+  height: number,
+  serial: number
+): void {
+  if (height < 10 || phase < 0 || phase >= 1) return;
+  const radius = Math.min(34, height * 0.42);
+  ctx.save();
+  ctx.globalAlpha = (1 - phase) ** 2;
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = layer === 'shield' ? '#89ebff' : '#ffb55e';
+  ctx.beginPath();
+  if (layer === 'shield') ctx.arc(point.x, point.y, radius * (0.22 + phase), 0, Math.PI * 2);
+  else
+    for (let i = 0; i < 5; i++) {
+      const angle = serial + i * 2.4;
+      const length = radius * (0.5 + i * 0.2);
+      const dx = Math.cos(angle) * length,
+        dy = Math.sin(angle) * length;
+      ctx.moveTo(point.x + dx * phase, point.y + dy * phase);
+      ctx.lineTo(point.x + dx * (phase + 0.23), point.y + dy * (phase + 0.23));
+    }
+  ctx.stroke();
+  ctx.restore();
 }

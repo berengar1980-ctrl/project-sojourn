@@ -213,3 +213,79 @@ assert(
 );
 
 console.log('PASS bundled ambience loop, RCS audio and settings menu wiring');
+
+{
+  const calls = [];
+  const service = {
+    ...combatAudio,
+    combat: { drive: { hardpoints: combatHardpoints, state: attacker, gain: 0.4 } },
+    updatePlayerRcs: (...args) => calls.push(args),
+    clearPlayerRcs: () => calls.push('clear'),
+  };
+  updateCombatShipAudio(service, undefined, liveCombat, 6);
+  assert.deepEqual(calls[0], [combatHardpoints, attacker, 6]);
+  updateCombatShipAudio(service, undefined, null, 7);
+  service.combat.silenceDrive = true;
+  updateCombatShipAudio(service, combatHardpoints, liveCombat, 8);
+  assert.deepEqual(calls.slice(1), ['clear', 'clear']);
+}
+
+{
+  const original = globalThis.AudioContext;
+  const notes = [];
+  const pans = [];
+  let volume = 0.5;
+  const param = {
+    setValueAtTime() {},
+    linearRampToValueAtTime() {},
+    exponentialRampToValueAtTime() {},
+  };
+  function connect(node) {
+    return node;
+  }
+  globalThis.AudioContext = class {
+    state = 'running';
+    currentTime = 1;
+    createOscillator() {
+      return {
+        frequency: param,
+        connect,
+        start() {
+          notes.push(this.type);
+        },
+        stop() {},
+      };
+    }
+    createGain() {
+      return { gain: param, connect };
+    }
+    createStereoPanner() {
+      const pan = { value: 0 };
+      pans.push(pan);
+      return { pan, connect };
+    }
+    close() {
+      return Promise.resolve();
+    }
+  };
+  try {
+    const mix = new api.CombatAudio(() => volume);
+    mix.play('shield', 1, 0);
+    assert.equal(notes.length, 0);
+    mix.unlock();
+    mix.play('shield', 1, -2);
+    mix.play('hull', 1, 0.5);
+    mix.play('destruction', 1, 1);
+    volume = 0;
+    mix.play('hull', 1, 1);
+    assert.deepEqual(notes, ['sine', 'triangle', 'sawtooth']);
+    assert.deepEqual(
+      pans.map((p) => p.value),
+      [-1, 0.5, 1]
+    );
+    mix.destroy();
+  } finally {
+    if (original === undefined) delete globalThis.AudioContext;
+    else globalThis.AudioContext = original;
+  }
+}

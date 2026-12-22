@@ -32,6 +32,7 @@ export function launchBudgetFleet(
   const audio = createGameAudioService();
   const settings = createSettingsMenu(audio, onBack);
   const panel = createFleetNativeCombatPanel({
+    audio: audio.combat,
     root,
     combat,
     fleet: () => fleet.getSnapshot(),

@@ -1,3 +1,4 @@
+import type { CombatAudio } from '../../systems/audio/game-audio-service';
 import { cinematicHudHidden } from './cinematic/cinematic-overlay';
 import { combatFlightActor, syncAutopilotControl } from '../flight/autopilot-control';
 import { isUncrewedDrone } from '../../core/security-drone';
@@ -24,6 +25,7 @@ export interface FleetNativeCombatPanel {
 }
 
 interface FleetNativeCombatPanelOptions {
+  readonly audio?: CombatAudio | undefined;
   readonly root: HTMLElement;
   /** Reuse the same physical canvas when an idle world becomes a battle. */
   readonly canvas?: HTMLCanvasElement;
@@ -382,7 +384,8 @@ export function createFleetNativeCombatPanel(
     firstSnapshot,
     options.drawWorldActors,
     options.camera,
-    options.drawField
+    options.drawField,
+    options.audio
   );
   const unbindCamera = options.camera
     ? undefined

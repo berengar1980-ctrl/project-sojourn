@@ -3478,3 +3478,11 @@ The cinematic session owns transient shot selection, approach predictions,
 missile tracking and replay timing. It derives these from the current battle
 and buffered frames. Restoring a battle starts fresh camera tracking. No
 combat checkpoint field, save version or domain owner changes.
+
+## Space combat package 5
+
+The viewport keeps a transient damage comparison, listener and radio line.
+The audio service releases the optional Web Audio context on disposal.
+All effects derive from combat snapshots and the camera. No gameplay owner,
+Career field or save version changes. The existing ambience slider also
+controls hit and destruction sounds.

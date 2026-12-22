@@ -2701,3 +2701,13 @@ The cinematic-camera test covers predicted and receding crossings, action
 selection, a confirmed near pass, missile identity, live mode, replay rate,
 reset and restoration. Browser frame pacing and visual acceptance remain
 open. The no-rescan regression for unchanged impact histories remains active.
+
+### Combat presentation package 5 after #523
+
+F01-F09 checklist unchanged. The shared native renderer feeds one presentation
+per viewport in duel, fleet and embedded career encounters. No flight, hit or
+wreck state writes. The listener samples current damage at up to 12 Hz and
+selects one cue per sample. Concurrent or very short events can be omitted.
+Camera and audio regression cases cover listener direction, repeated actors,
+replay suppression, reset, mount selection and secondary flares. Frame pacing
+and listening tests on target hardware remain open.

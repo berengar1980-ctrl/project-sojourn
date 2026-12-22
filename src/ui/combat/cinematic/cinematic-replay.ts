@@ -20,6 +20,10 @@ export class CinematicReplay {
   private rate = 0.5;
   private pendingRate = 0.5;
 
+  get playing(): boolean {
+    return this.playback.length > 0;
+  }
+
   reset(highlight = 0): void {
     this.history = [];
     this.playback = [];

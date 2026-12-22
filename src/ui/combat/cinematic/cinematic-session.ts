@@ -1,3 +1,5 @@
+import { CombatPresentation } from '../combat-presentation';
+import type { CombatAudio } from '../../../systems/audio/game-audio-service';
 import { manualFlightViewActive } from '../../flight/autopilot-control';
 import type { StrategicCombatSnapshot } from '../../../systems/combat/strategic-combat-types';
 import { getShipDefinition } from '../../../systems/ships';
@@ -20,17 +22,22 @@ export class CinematicSession {
   private duels: readonly StrategicCombatSnapshot[] = [];
   private hidden: ReadonlySet<string> = new Set();
 
+  private readonly presentation: CombatPresentation;
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly camera: CombatCamera,
-    private readonly redraw: () => void
-  ) {}
+    private readonly redraw: () => void,
+    audio?: CombatAudio
+  ) {
+    this.presentation = new CombatPresentation(audio);
+  }
 
   get active(): boolean {
     return this.director.active;
   }
 
   reset(): void {
+    this.presentation.reset();
     this.director.stop(this.camera);
     this.director.configure({ interval: 5.5, rotation: true, shipId: null });
     this.replay.reset();
@@ -65,6 +72,7 @@ export class CinematicSession {
   }
 
   private toggle(): void {
+    this.presentation.reset();
     if (this.active) this.director.stop(this.camera);
     else {
       if (manualFlightViewActive(this.canvas.ownerDocument)) return;
@@ -94,6 +102,18 @@ export class CinematicSession {
   }
 
   finish(context: CanvasRenderingContext2D, width: number, height: number, now: number): void {
+    this.presentation.update(
+      this.duels,
+      this.hidden,
+      this.camera,
+      width,
+      height,
+      this.active ? this.director.angle : null,
+      now,
+      this.replay.playing,
+      (id) => getShipDefinition(id)?.sprite.hardpoints
+    );
+    if (!this.replay.playing) this.presentation.draw(context, width, height, now);
     if (!this.active) return;
     paintCinematicBars(context, width, height);
     if (!this.director.replayEnabled) return;
