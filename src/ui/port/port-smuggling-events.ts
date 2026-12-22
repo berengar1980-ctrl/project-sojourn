@@ -1,5 +1,6 @@
 interface Options {
   readonly onBuyHoldIntel: () => void;
+  readonly onDeferHoldIntel: () => void;
   readonly onInstallHiddenHold: () => void;
   readonly onConcealCargo: (resourceId: string) => void;
   readonly onRevealCargo: (resourceId: string) => void;
@@ -10,6 +11,9 @@ export function bindSmugglingPortActions(shell: HTMLElement, options: Options): 
   shell
     .querySelector<HTMLButtonElement>('[data-buy-hold-intel]')
     ?.addEventListener('click', options.onBuyHoldIntel);
+  shell
+    .querySelector<HTMLButtonElement>('[data-defer-hold-intel]')
+    ?.addEventListener('click', options.onDeferHoldIntel);
   shell
     .querySelector<HTMLButtonElement>('[data-install-hidden-hold]')
     ?.addEventListener('click', options.onInstallHiddenHold);

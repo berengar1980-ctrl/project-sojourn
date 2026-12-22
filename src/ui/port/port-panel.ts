@@ -27,6 +27,7 @@ interface PortPanelOptions {
   readonly onBuy: (resourceId: string) => void;
   readonly smuggling: SmugglingPortView;
   readonly onBuyHoldIntel: () => void;
+  readonly onDeferHoldIntel: () => void;
   readonly onInstallHiddenHold: () => void;
   readonly onConcealCargo: (resourceId: string) => void;
   readonly onRevealCargo: (resourceId: string) => void;

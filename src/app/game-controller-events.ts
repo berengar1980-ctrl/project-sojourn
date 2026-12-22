@@ -169,6 +169,7 @@ export function offerSalvageMissions(context: ControllerRuntimeContext): void {
 export function advanceEconomyDay(context: ControllerRuntimeContext): void {
   const economy = context.economy;
   economy.situations.advanceNextDay();
+  economy.smuggling.decaySuspicion();
   economy.blockades.advanceDay(economy.situations.currentDay);
   economy.patrol.advanceDay(economy.situations.currentDay);
   economy.simulation.advanceNextDay();
@@ -211,7 +212,7 @@ export function advanceEconomyDay(context: ControllerRuntimeContext): void {
   ) {
     economy.smuggling.state.hiddenHoldIntelContacted = true;
     context.systemLog.write(
-      'UNTERDECK > VERSCHLÜSSELTE NACHRICHT · INFORMANT BIETET VERDECKTEN FRACHTRAUM AN'
+      'UNTERDECK > VERSCHLÜSSELTE NACHRICHT · INFORMANT BIETET EIN GESCHÄFT AN'
     );
     showUnderworldContactNotice(context.root);
   }

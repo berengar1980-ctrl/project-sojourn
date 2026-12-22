@@ -1,5 +1,25 @@
 # Project Sojourn – Feature-Paritätsmatrix
 
+## Review-Log (2026-12-21): Schmuggel und Zoll
+
+Gemeinsame Verdachts-/Anomaliewahrscheinlichkeit für Spieler und die bestehenden
+NPC-Schmuggler; physischer Scan bleibt die Voraussetzung für Beschlagnahmung.
+Der Spieler-Verdacht sinkt beim regulären Tageswechsel. Frachtpapier-Ablehnung
+und fehlende Credits bei diskreter Zahlung werden unmittelbar angezeigt.
+Schutzgeld und anteilige Auszahlung verwenden dieselbe Berechnung.
+Das Unterwelt-Angebot kann ohne Zahlung zurückgestellt werden; die Werftdetails
+werden erst nach Zahlung angezeigt. Offene Zollkontrollen erhalten beim
+Controller-Tick wieder ihr Pflichtfenster. Das optionale Aufschub-Flag nutzt
+den bestehenden Career-Checkpoint. Nach Career-Laden werden illegale Verkäufe
+wieder über den Schmuggel-Abrechnungsbeobachter erfasst; Handelskommissionen
+bleiben erhalten. Kontrabande-Ersatzimporte fließen ausschließlich an vorhandene Piratenmärkte;
+Produzenten werden bevorzugt. Bestehende Ersatzrate und Bilanz bleiben gleich.
+Standortbezogener Schwarzmarktdruck entsteht aus tatsächlich verkaufter und
+beschlagnahmter Kontrabande, klingt täglich ab und beeinflusst ausschließlich
+illegale Marktpreise sowie Zollwahrscheinlichkeit. Die vollständige
+langfristige Wirtschaftskalibrierung und echte NPC-Zollverfolgung sind offen.
+Status bleibt konservativ teilweise bis zur integrierten Abnahme.
+
 ## Review-Log (2026-12-13): 3D-Enterkampf
 
 **Keine Statusänderung** der bestehenden Feature-IDs. Die gemeinsame
@@ -3622,3 +3642,22 @@ oder Career-Roster zu verändern. Spieler 2 bleibt KI-gesteuert. Die Lobby-Hüll
 und Modusnavigation sind in ein eigenständiges UI-Modul ausgelagert; kein
 zweiter Kampfpfad und kein neues Save-Schema. Die vollständige visuelle
 Abnahme lokaler Modelle, Animationen und Farben im Spiel steht weiterhin aus.
+
+## Review-Log (2026-12-21): Unterweltruf und Abfangkurse (PR #519)
+
+Bestehender Fraktionsruf je Piratengruppe beeinflusst Zugang zu Unterwelt-Werft
+und Schutzbrief (feindlich ab -25) sowie Werftkosten (bis zu 20 % Nachlass).
+Tatsächliche größere illegale Verkäufe verbessern den Ruf der bezahlten
+Schutzfraktion bzw. des lokalen Piratenmarkts. Kein getrenntes Rufsystem.
+Zoll-Fluchtversuche übergeben die Bewegung an vorhandene NPC- und
+Spieler-Abfangkurse; bei Erreichen der Abfangreichweite erfolgt die
+Frachtbeschlagnahme bzw. beim Spieler eine verschärfte Kontrolle. Bewaffnete
+NPC-Schmuggler können bei ausreichender Aggression, Rumpfzustand und
+realer relativer Kampfstärke einen echten Kampf beginnen; normale Frachter
+werden nicht automatisch als Feinde eingestuft. Kein künstlicher Rumpfschaden
+durch Zollentscheidungen. Die Langzeitsimulation bindet den regionalen
+Schmuggelpreisdruck und denselben Abfangdienst ein. Abfangkurse sind wie zuvor
+transient; Bei regulärer Kampfauflösung werden Flucht und Aufgabe/Enterergebnis der
+ursprünglichen Zollgegner berücksichtigt; zerstörte Schiffe werden weiter
+über den bestehenden Verlust-/Wrackpfad abgewickelt. CI und Langzeitbalance bleiben
+bis zur tatsächlichen Abnahme offen. Keine vorzeitige Paritätshochstufung.

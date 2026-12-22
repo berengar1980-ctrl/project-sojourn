@@ -17,7 +17,9 @@ function cargoVisible(player: PlayerEconomyState, id: string): number {
 
 export function createSmugglingCargoService(
   player: PlayerEconomyState,
-  state: SmugglingState
+  state: SmugglingState,
+  price: (locationId: string) => number = () => HIDDEN_CARGO_HOLD.cost,
+  access: (locationId: string) => boolean = () => true
 ): Pick<
   SmugglingService,
   | 'activateShip'
@@ -26,6 +28,7 @@ export function createSmugglingCargoService(
   | 'hiddenUsed'
   | 'hiddenFree'
   | 'learnIntel'
+  | 'deferIntel'
   | 'install'
   | 'conceal'
   | 'reveal'
@@ -45,6 +48,11 @@ export function createSmugglingCargoService(
     normalPenalty: (shipId) => (installed(shipId) ? HIDDEN_CARGO_HOLD.normalCargoPenalty : 0),
     hiddenUsed,
     hiddenFree,
+    deferIntel(day) {
+      if (day < HIDDEN_HOLD_INTEL_DAY || state.hiddenHoldIntel) return false;
+      state.hiddenHoldIntelDeferred = true;
+      return true;
+    },
     learnIntel(day) {
       if (state.hiddenHoldIntel) return true;
       if (day < HIDDEN_HOLD_INTEL_DAY || player.credits < HIDDEN_HOLD_INTEL_COST) return false;
@@ -55,14 +63,16 @@ export function createSmugglingCargoService(
     },
     install(shipId, locationId, normalCapacity) {
       if (!state.hiddenHoldIntel || installed(shipId) || !pirateBase(locationId)) return false;
+      if (!access(locationId)) return false;
+      const cost = price(locationId);
       const normalUsed = playerCargoUsed(player);
       if (
-        player.credits < HIDDEN_CARGO_HOLD.cost ||
+        player.credits < cost ||
         normalCapacity < HIDDEN_CARGO_HOLD.normalCargoPenalty ||
         normalUsed > normalCapacity - HIDDEN_CARGO_HOLD.normalCargoPenalty
       )
         return false;
-      player.credits -= HIDDEN_CARGO_HOLD.cost;
+      player.credits -= cost;
       state.holds[shipId] = { shipId, installedAt: locationId };
       player.smugglingNormalPenalty = HIDDEN_CARGO_HOLD.normalCargoPenalty;
       return true;

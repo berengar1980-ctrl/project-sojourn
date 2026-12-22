@@ -1,5 +1,6 @@
 import { clamp } from '../../core/numeric-geometry';
 import type { PlayerEconomyState } from '../../core/economy-types';
+import { playerCargoUsed } from '../../core/player-cargo';
 import { economyResourceById, isIllegalResource } from '../../data/economy/economy-resources';
 import type {
   ContrabandDetection,
@@ -10,7 +11,12 @@ import type {
   SmugglingService,
   SmugglingState,
 } from './smuggling-types';
-import { HIDDEN_CARGO_HOLD } from './smuggling-types';
+import {
+  customsInspectionChance,
+  customsSecurityStrength,
+  HIDDEN_CARGO_HOLD,
+  regionalInspectionModifier,
+} from './smuggling-types';
 
 function illegalCargo(player: PlayerEconomyState): ContrabandDetection[] {
   return Object.entries(player.cargo)
@@ -94,6 +100,8 @@ interface DecisionContext {
   readonly scan: SmugglingService['scan'];
   readonly bribeQuote: SmugglingService['bribeQuote'];
   readonly adjustSuspicion: (delta: number) => void;
+  pursue?: (inspection: CustomsInspection) => boolean;
+  resist?: (inspection: CustomsInspection) => boolean;
 }
 function performInspection(
   ctx: DecisionContext,
@@ -122,6 +130,7 @@ function attemptPapers(ctx: DecisionContext, inspection: CustomsInspection, rng:
     return finish(inspection, 'papers', 'Frachtpapiere akzeptiert · keine Durchsuchung');
   }
   ctx.adjustSuspicion(4);
+  inspection.summary = 'Frachtpapiere nicht akzeptiert · physische Kontrolle erforderlich';
   return inspection;
 }
 function attemptBribe(
@@ -132,7 +141,10 @@ function attemptBribe(
   rng: () => number
 ) {
   const quote = ctx.bribeQuote(capacity);
-  if (ctx.player.credits < quote) return inspection;
+  if (ctx.player.credits < quote) {
+    inspection.summary = 'Für die diskrete Zahlung fehlen Credits.';
+    return inspection;
+  }
   inspection.bribeTried = true;
   const chance = clamp(
     0.56 - inspection.strength * 0.25 - ctx.state.suspicion * 0.0022,
@@ -149,17 +161,61 @@ function attemptBribe(
 }
 function attemptFlee(
   ctx: DecisionContext,
-  inspection: CustomsInspection,
-  shipId: string,
-  rng: () => number
-) {
-  if (rng() < 0.5) {
-    ctx.adjustSuspicion(20);
-    return finish(inspection, 'escaped', 'Flucht vor der Patrouille gelungen');
+  inspection: CustomsInspection
+): CustomsInspection | null {
+  inspection.chaseProgress = { initialDistance: 0 };
+  if (!inspection.patrolId || !ctx.pursue?.(inspection)) {
+    delete inspection.chaseProgress;
+    inspection.summary =
+      'Du kannst dieses Abfangmanöver derzeit nicht beginnen. Weitere Optionen stehen zur Verfügung.';
+    return inspection;
   }
   ctx.adjustSuspicion(18);
-  return performInspection(ctx, inspection, shipId, rng, true, 0.18);
+  inspection.stage = 'pursuit';
+  return inspection;
 }
+function acknowledgeCustoms(
+  ctx: DecisionContext,
+  inspection: CustomsInspection
+): CustomsInspection | null {
+  if (inspection.outcome === 'resisted' && ctx.resist) {
+    if (ctx.resist(inspection)) inspection.stage = 'combat';
+    else
+      finish(
+        inspection,
+        'clear',
+        'Patrouille nicht mehr im Abfangbereich · Widerstand registriert'
+      );
+    return inspection;
+  }
+  ctx.state.inspection = null;
+  return null;
+}
+
+function resolveActiveCustoms(
+  ctx: DecisionContext,
+  inspection: CustomsInspection,
+  action: CustomsAction,
+  shipId: string,
+  rng: () => number
+): CustomsInspection {
+  if (action === 'capture') {
+    delete inspection.chaseProgress;
+    return performInspection(ctx, inspection, shipId, rng, true, 0.18);
+  }
+  if (action === 'escape' || action === 'interrupt') {
+    delete inspection.chaseProgress;
+    return finish(
+      inspection,
+      action === 'escape' ? 'escaped' : 'clear',
+      action === 'escape'
+        ? 'Patrouille entkommen · keine Beschlagnahmung'
+        : 'Zoll-Abfangkurs beendet'
+    );
+  }
+  return inspection;
+}
+
 function resolveCustomsDecision(
   ctx: DecisionContext,
   action: CustomsAction,
@@ -170,8 +226,10 @@ function resolveCustomsDecision(
   const inspection = ctx.state.inspection;
   if (!inspection) return null;
   if (action === 'ack' && inspection.stage === 'result') {
-    ctx.state.inspection = null;
-    return null;
+    return acknowledgeCustoms(ctx, inspection);
+  }
+  if (inspection.stage === 'pursuit' || inspection.stage === 'combat') {
+    return resolveActiveCustoms(ctx, inspection, action, shipId, rng);
   }
   if (inspection.stage !== 'request') return inspection;
   if (action === 'papers' && !inspection.papersTried) return attemptPapers(ctx, inspection, rng);
@@ -179,7 +237,10 @@ function resolveCustomsDecision(
     return attemptBribe(ctx, inspection, shipId, normalCapacity, rng);
   }
   if (action === 'flee' && inspection.source === 'patrol') {
-    return attemptFlee(ctx, inspection, shipId, rng);
+    return attemptFlee(ctx, inspection);
+  }
+  if (action === 'capture' && inspection.source === 'patrol') {
+    return performInspection(ctx, inspection, shipId, rng, true, 0.18);
   }
   if (action === 'fight' && inspection.source === 'patrol') {
     ctx.adjustSuspicion(35);
@@ -204,7 +265,13 @@ export function createSmugglingCustomsService(
   adjustSuspicion: (delta: number) => void
 ): Pick<
   SmugglingService,
-  'scan' | 'inspectionChance' | 'startInspection' | 'bribeQuote' | 'decide'
+  | 'scan'
+  | 'inspectionChance'
+  | 'startInspection'
+  | 'bribeQuote'
+  | 'decide'
+  | 'bindPlayerPursuit'
+  | 'bindPlayerResistance'
 > {
   const scan: SmugglingService['scan'] = (strength, shipId, rng = Math.random) =>
     scanCargo(
@@ -214,14 +281,23 @@ export function createSmugglingCustomsService(
       hiddenCapacity(shipId) > 0 ? HIDDEN_CARGO_HOLD.concealment : 0,
       rng
     );
-  const bribeQuote = (normalCapacity: number): number =>
-    Math.max(4000, Math.round((5500 + normalCapacity * 110 + state.suspicion * 260) / 500) * 500);
+  const bribeQuote = (): number =>
+    Math.max(
+      4000,
+      Math.round((5500 + playerCargoUsed(player) * 110 + state.suspicion * 260) / 500) * 500
+    );
   const ctx: DecisionContext = { player, state, scan, bribeQuote, adjustSuspicion };
   return {
     scan,
     bribeQuote,
-    inspectionChance(source: CustomsSource, security, shipId) {
-      const strength = security === 'high' ? 0.76 : security === 'medium' ? 0.52 : 0.3;
+    bindPlayerPursuit(pursue) {
+      ctx.pursue = pursue;
+    },
+    bindPlayerResistance(resist) {
+      ctx.resist = resist;
+    },
+    inspectionChance(source: CustomsSource, security, shipId, locationId) {
+      const strength = customsSecurityStrength(security);
       const cargo = illegalCargo(player);
       const count = cargo.reduce((sum, item) => sum + item.qty, 0);
       const visible = cargo.reduce((sum, item) => sum + item.visibleQty, 0);
@@ -237,20 +313,14 @@ export function createSmugglingCustomsService(
               0.1,
               1
             );
-      if (count === 0) {
-        return clamp(0.03 * (0.65 + strength * 0.45) + state.suspicion * 0.00035, 0.008, 0.14);
-      }
-      return source === 'harbor'
-        ? clamp(
-            (0.05 + strength * 0.38 + state.suspicion * 0.0035) * (0.55 + 0.45 * exposure),
-            0.03,
-            0.8
-          )
-        : clamp(
-            (0.07 + strength * 0.3 + state.suspicion * 0.003) * (0.55 + 0.45 * exposure),
-            0.05,
-            0.68
-          );
+      const modifier = regionalInspectionModifier(state, locationId ?? '');
+      return customsInspectionChance(
+        source,
+        strength,
+        state.suspicion,
+        count === 0 ? null : exposure,
+        modifier
+      );
     },
     startInspection(source, locationId, strength, patrolId) {
       if (state.inspection) return false;

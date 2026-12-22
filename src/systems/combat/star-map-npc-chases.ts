@@ -35,14 +35,15 @@ export function advanceChaseProgress(
   seconds: number
 ): boolean {
   const dt = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
-  chase.elapsedSeconds = (chase.elapsedSeconds ?? 0) + dt;
-  chase.idleSeconds = (chase.idleSeconds ?? 0) + dt;
-  const best = chase.bestDistance ?? chase.initialDistance;
+  const progress = chase.customsProgress ?? chase;
+  progress.elapsedSeconds = (progress.elapsedSeconds ?? 0) + dt;
+  progress.idleSeconds = (progress.idleSeconds ?? 0) + dt;
+  const best = progress.bestDistance ?? chase.initialDistance;
   if (best - currentDistance >= CHASE_PROGRESS_METERS) {
-    chase.bestDistance = currentDistance;
-    chase.idleSeconds = 0;
+    progress.bestDistance = currentDistance;
+    progress.idleSeconds = 0;
   }
-  return chase.idleSeconds >= CHASE_IDLE_SECONDS || chase.elapsedSeconds >= CHASE_MAX_SECONDS;
+  return progress.idleSeconds >= CHASE_IDLE_SECONDS || progress.elapsedSeconds >= CHASE_MAX_SECONDS;
 }
 
 function engagementNpc(runtime: EngagementRuntime, id: string): SectorNpcState | null {
@@ -175,6 +176,30 @@ export function recoverOrphanedNpcChases(runtime: EngagementRuntime): void {
   }
 }
 
+function settleChaseContact(
+  runtime: EngagementRuntime,
+  attacker: SectorNpcState,
+  target: SectorNpcState,
+  chase: ChaseRecord,
+  beginBackgroundCombat: (
+    runtime: EngagementRuntime,
+    attacker: SectorNpcState,
+    target: SectorNpcState
+  ) => void
+): void {
+  if (chase.customs && !chase.customs.resist) {
+    releaseAbandonedChase(runtime, attacker, target, chase, 'Zollpatrouille hat Schiff eingeholt');
+    chase.customs.onFinished('caught');
+    return;
+  }
+  beginBackgroundCombat(runtime, attacker, target);
+  if (!runtime.npcChases.has(chase.attackerId)) {
+    chase.customs?.onFinished('resisted');
+    return;
+  }
+  releaseAbandonedChase(runtime, attacker, target, chase, 'Gefecht nicht verfügbar');
+  chase.customs?.onFinished('interrupted');
+}
 export function updateNpcChases(
   runtime: EngagementRuntime,
   beginBackgroundCombat: (
@@ -193,21 +218,21 @@ export function updateNpcChases(
       !ownsNpcReaction(target, chase.attackerId)
     ) {
       releaseAbandonedChase(runtime, attacker, target, chase, 'Abfangversuch beendet');
+      chase.customs?.onFinished('interrupted');
       continue;
     }
     const attackerShip = getShipDefinition(attacker.shipId);
     const targetShip = getShipDefinition(target.shipId);
     if (!attackerShip || !targetShip) {
       releaseAbandonedChase(runtime, attacker, target, chase, 'Ziel nicht verfügbar');
+      chase.customs?.onFinished('interrupted');
       continue;
     }
     const attackerPosition = runtime.options.sectorNpcs.livePosition(attacker);
     const targetPosition = runtime.options.sectorNpcs.livePosition(target);
     const currentDistance = distance(attackerPosition, targetPosition);
     if (currentDistance <= engagementRange(attackerShip, targetShip)) {
-      beginBackgroundCombat(runtime, attacker, target);
-      if (!runtime.npcChases.has(chase.attackerId)) continue;
-      releaseAbandonedChase(runtime, attacker, target, chase, 'Gefecht nicht verfügbar');
+      settleChaseContact(runtime, attacker, target, chase, beginBackgroundCombat);
       continue;
     }
     const escaped =
@@ -217,6 +242,7 @@ export function updateNpcChases(
     if (escaped || lowFuel || advanceChaseProgress(chase, currentDistance, deltaSeconds)) {
       const reason = lowFuel ? 'Treibstoffreserve erreicht' : 'Abfangversuch beendet';
       releaseAbandonedChase(runtime, attacker, target, chase, reason);
+      chase.customs?.onFinished('escaped');
     }
   }
 }

@@ -1,4 +1,5 @@
 import { combatProfileThreat, raidOpportunity, raidTargetScore } from '../npcs/npc-raid-risk';
+import { customsEngagementActions } from './star-map-customs-engagements';
 import { startFreightAmbush } from './freight-ambush';
 import {
   approachRaid,
@@ -19,8 +20,8 @@ export type {
   StarMapEngagementService,
   StarMapEngagementOptions,
 } from './star-map-engagement-contract';
-import type { SectorNpcState } from '../../core/npc-types';
-import type { EngagementRuntime } from './star-map-engagement-runtime-types';
+import type { CustomsChaseProgress, SectorNpcState } from '../../core/npc-types';
+import type { ChaseRecord, EngagementRuntime } from './star-map-engagement-runtime-types';
 
 import { canRaidCivilianCargo, pirateMayIntercept } from './pirate-interception-policy';
 import { protectedBySafeDestination } from '../navigation/route-safety';
@@ -48,6 +49,7 @@ import {
   resolveBackgroundCombats,
   reportFieldFleetLosses,
   reportNpcBoardingResults,
+  reportJoinedCustomsBoarding,
   restorePlayerFleet,
 } from './star-map-engagement-fleet-resolution';
 import { distance, pairKey } from './npc-engagement-geometry';
@@ -69,8 +71,10 @@ function engagementNpc(runtime: EngagementRuntime, id: string): SectorNpcState |
 function startNpcAttack(
   runtime: EngagementRuntime,
   attacker: SectorNpcState,
-  defender: SectorNpcState
-): void {
+  defender: SectorNpcState,
+  customs?: ChaseRecord['customs'],
+  progress?: CustomsChaseProgress
+): boolean {
   const attackerPosition = runtime.options.sectorNpcs.livePosition(attacker);
   const defenderPosition = runtime.options.sectorNpcs.livePosition(defender);
   if (
@@ -82,10 +86,10 @@ function startNpcAttack(
       'Abfangverfolgung'
     )
   ) {
-    return;
+    return false;
   }
 
-  if (npcDefenseReaction(defender) === 'fight') {
+  if (customs?.resist ?? npcDefenseReaction(defender) === 'fight') {
     runtime.options.sectorNpcs.startPursuit(
       defender,
       'npc',
@@ -97,10 +101,14 @@ function startNpcAttack(
     runtime.options.sectorNpcs.startFlee(defender, 'npc', attacker.id, attackerPosition, 'Flucht');
   }
 
+  const initialDistance = distance(attackerPosition, defenderPosition);
+  if (progress) progress.initialDistance = initialDistance;
   runtime.npcChases.set(attacker.id, {
+    ...(progress && { customsProgress: progress }),
     attackerId: attacker.id,
     targetId: defender.id,
-    initialDistance: distance(attackerPosition, defenderPosition),
+    initialDistance,
+    ...(customs && { customs }),
   });
   if (
     attacker.pirate &&
@@ -114,11 +122,12 @@ function startNpcAttack(
         attacker.name +
         ' verfolgt · Aufträge → Patrouille → Eingreifen'
     );
-    return;
+    return true;
   }
   runtime.options.log(
     'NPC COMBAT > ' + attacker.name.toUpperCase() + ' VERFOLGT ' + defender.name.toUpperCase()
   );
+  return true;
 }
 
 function scanForPiratePlayerAttack(runtime: EngagementRuntime): void {
@@ -289,6 +298,9 @@ function beginBackgroundCombat(
     second: defender,
     combat: fleet.combat,
     fleet,
+    ...(runtime.npcChases.get(attacker.id)?.customs && {
+      customs: runtime.npcChases.get(attacker.id)!.customs!,
+    }),
   });
   runtime.options.onNpcFleetStarted?.();
   runtime.npcChases.delete(attacker.id);
@@ -372,11 +384,40 @@ function tickEngagements(runtime: EngagementRuntime, deltaSeconds: number): void
       (npc) => runtime.options.sectorNpcs.markEngaged(npc, 'player', PLAYER_ID, 'Flottengefecht')
     );
     runtime.playerFleet.tick(deltaSeconds);
-    reportNpcBoardingResults(runtime, runtime.playerFleet);
+    reportNpcBoardingResults(runtime, runtime.playerFleet, (result) =>
+      reportJoinedCustomsBoarding(runtime, result)
+    );
     reportFieldFleetLosses(runtime, runtime.playerFleet);
   }
 }
 
+function arenaEngagementActions(
+  runtime: EngagementRuntime
+): Pick<StarMapEngagementService, 'engageNpcsInArena'> {
+  return {
+    engageNpcsInArena: (attackerId, defenderId, arena) => {
+      if (attackerId === defenderId) return false;
+      const attacker = engagementNpc(runtime, attackerId);
+      const defender = engagementNpc(runtime, defenderId);
+      if (
+        !attacker ||
+        !defender ||
+        attacker.hullHp <= 0 ||
+        defender.hullHp <= 0 ||
+        attacker.combatMovement ||
+        defender.combatMovement ||
+        (attacker.combatRecoverySeconds ?? 0) > 0 ||
+        (defender.combatRecoverySeconds ?? 0) > 0 ||
+        runtime.backgroundCombats.has(pairKey(attackerId, defenderId)) ||
+        runtime.options.sectorNpcs.isTravelling(attacker) ||
+        runtime.options.sectorNpcs.isTravelling(defender)
+      )
+        return false;
+      beginBackgroundCombat(runtime, attacker, defender, arena);
+      return true;
+    },
+  };
+}
 export function createStarMapEngagementService(
   options: StarMapEngagementOptions
 ): StarMapEngagementService {
@@ -400,31 +441,12 @@ export function createStarMapEngagementService(
       cargoValue: 0,
     }),
     engageNpcNow: (npcId) => engageNpc(runtime, npcId),
+    ...customsEngagementActions(runtime, startNpcAttack),
     engagePirateAmbush: (ids, locationId) =>
       startFreightAmbush(runtime, ids, locationId, beginPlayerCombat),
     engageNpcInArena: (npcId, arena, playerInitiated) =>
       engageNpc(runtime, npcId, arena, playerInitiated),
-    engageNpcsInArena: (attackerId, defenderId, arena) => {
-      if (attackerId === defenderId) return false;
-      const attacker = engagementNpc(runtime, attackerId);
-      const defender = engagementNpc(runtime, defenderId);
-      if (
-        !attacker ||
-        !defender ||
-        attacker.hullHp <= 0 ||
-        defender.hullHp <= 0 ||
-        attacker.combatMovement ||
-        defender.combatMovement ||
-        (attacker.combatRecoverySeconds ?? 0) > 0 ||
-        (defender.combatRecoverySeconds ?? 0) > 0 ||
-        runtime.backgroundCombats.has(pairKey(attackerId, defenderId)) ||
-        runtime.options.sectorNpcs.isTravelling(attacker) ||
-        runtime.options.sectorNpcs.isTravelling(defender)
-      )
-        return false;
-      beginBackgroundCombat(runtime, attacker, defender, arena);
-      return true;
-    },
+    ...arenaEngagementActions(runtime),
     patrolDistress: () => patrolDistress(runtime),
     interceptRaid: (id, targetId) => interceptRaid(runtime, id, targetId),
     attackNpc: (npcId) => attackNpc(runtime, npcId),

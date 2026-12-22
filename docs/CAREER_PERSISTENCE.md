@@ -1,5 +1,31 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+### Schmuggel und Zoll (2026-12-21)
+
+Das optionale Boolean-Feld `hiddenHoldIntelDeferred` wird im bestehenden
+Player-Society-Checkpoint gespeichert und validiert. Alte Spielstände ohne
+Feld bleiben gültig. Ein Aufschub verändert weder Credits noch den
+Freischaltstatus. Das Pflichtfenster einer gespeicherten Zollkontrolle wird
+beim Controller-Tick wiederhergestellt. Verdachtsabbau nutzt ausschließlich
+den vorhandenen Wirtschaftstageswechsel; kein zusätzlicher Zeit-Owner.
+Beim Wiederanbinden des Career-Controllers bleibt der bestehende Kommissions-
+Callback erhalten und erhält den Schmuggel-Verkaufsbeobachter erneut.
+Der optionale Standortdruck im selben Society-Checkpoint speichert nur
+Kriminalität und Aufmerksamkeit (je 0–100), nicht abgeleitete Marktpreise.
+Beim Neuaufbau des Controllers wird die bestehende Marktpreisfunktion erneut
+an diesen Zustand gebunden; alte Checkpoints ohne Standortdruck bleiben gültig.
+
+Der Unterweltzugang und Werftpreis lesen den bestehenden gespeicherten
+Fraktionsruf; nach Career-Restore bindet der Controller dieselbe Rufinstanz.
+Die beiden konkreten Piratengruppen werden als feste IDs im vorhandenen
+Fraktionsrufregister geführt. Ältere Checkpoints mit dem allgemeinen
+Korsarenruf erben dessen Wert einmalig für beide Gruppen; anschließend bleiben
+sie unabhängig. Die Zoll-Verfolgung nutzt die bereits transienten Engagement-Chase-Records.
+Beim Laden verwaiste Bewegungsaufträge werden wie andere Verfolgungen
+freigegeben; ein noch nicht aufgelöster Zoll-Abfangkurs wird derzeit nicht
+fortgesetzt. Bereits gebuchter Verdacht, Ruf, Frachtraum und Strafen bleiben
+unverändert gespeichert. Keine neue Save-Version.
+
 ## 3D-Enterkampf – flüchtige Präsentation
 
 Die 3D-Szene und ihre Animationswarteschlange sind reine Darstellung.
@@ -3409,3 +3435,9 @@ bestehenden Crew-Templates, ohne Crew-Roster, Schiffsgefechte oder Karriere zu
 verändern. Die rein optische Farbe wird optional im taktischen Snapshot
 transportiert; direkte PvP-Gefechte haben weiterhin keine Checkpoints.
 Keine Änderung am Career-Save-Schema und keine Migration.
+
+Player customs inspections retain the pursuit or combat phase in the existing player society checkpoint. Pursuit progress (initial distance, elapsed and idle seconds, closest distance) is shared with the existing strategic chase; restore rebinds the outcome callback to the saved NPC movement without resetting its pose or clock. An unavailable patrol ends the pursuit without confiscation. A restored active player combat retains its customs context; if the combat is unavailable the inspection ends without inventing a capture. Only an actual catch or defeat by the patrol runs confiscation, and the result phase prevents duplicate settlement.
+
+NPC customs pursuits additionally retain their original patrol ID, detected evidence, response and chase clock on the authoritative smuggler. A reload rebinds the existing physical chase without another random roll. Confiscation records only the cargo still present at the actual catch, not unrelated transfers during pursuit. Background NPC fleet combats are not serialized by the existing Career Save implementation; a saved customs combat is interrupted without a fabricated victory or seizure.
+
+Multi-ship customs settlement keeps the original inspector and detected smuggler IDs when the player joins an existing NPC field fight. The encounter reference is transient, just like the existing NPC fleet combat; the saved smuggling checkpoint remains authoritative. Only an explicit surrender or boarding victory of the original inspector over the smuggler confiscates cargo in an NPC fleet battle. An unrelated pirate victory or a destroyed smuggler does not. Player combat incapacitation in a multi-ship encounter does not establish a customs capture without an explicit surrender or boarding result against the original patrol. Existing witness and reinforcement policy is unchanged (no dedicated customs reinforcement).

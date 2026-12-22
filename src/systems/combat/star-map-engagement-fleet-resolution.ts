@@ -5,12 +5,15 @@ import { createCareerFleetEncounter } from './career-fleet-encounter';
 import { campaignHullPoints } from './campaign-combat-hull';
 import type { StrategicCombatService } from './strategic-combat-service-types';
 import { measurePerformance } from '../../core/performance-diagnostics';
-import type { StrategicCombatArenaOptions } from './strategic-combat-types';
+import type {
+  StrategicCombatArenaOptions,
+  StrategicCombatSnapshot,
+} from './strategic-combat-types';
 import type { CareerFleetEncounter } from './career-fleet-encounter';
 import type { SectorNpcState } from '../../core/npc-types';
 import type { BoardingOutcome } from '../../core/boarding-types';
 import { settleNpcCombatPirateLoot } from './npc-combatant-setup';
-import type { EngagementRuntime } from './star-map-engagement-runtime-types';
+import type { BackgroundCombat, EngagementRuntime } from './star-map-engagement-runtime-types';
 import {
   beginFieldCombatStep,
   registerFieldCombatActors,
@@ -18,6 +21,7 @@ import {
 } from './field-contact-authority';
 import type { LocalAsteroid } from '../../core/local-space-types';
 import { syncFieldTrafficImpulses } from './field-combat-arena';
+import { isSecurityDrone } from '../../core/security-drone';
 
 function fieldCombatServices(runtime: EngagementRuntime, locationId: string, seed: number) {
   const services: CareerFleetEncounter[] = [];
@@ -190,14 +194,68 @@ export function reportFieldFleetLosses(
 
 export function reportNpcBoardingResults(
   runtime: EngagementRuntime,
-  encounter: CareerFleetEncounter
+  encounter: CareerFleetEncounter,
+  afterResult?: (result: StrategicCombatSnapshot) => void
 ): void {
   for (const result of encounter.fleet.drainNpcBoardingResults()) {
     const attacker = encounter.members.get(result.attacker.id);
     const defender = encounter.members.get(result.defender.id);
     if (attacker && defender) runtime.options.onNpcCombatEnded?.(result, attacker, defender);
+    afterResult?.(result);
     runtime.options.log('NPC COMBAT > ' + result.lastEvent.toUpperCase());
   }
+}
+
+function isCustomsPatrol(npc: SectorNpcState | undefined): boolean {
+  return Boolean(npc && npc.job === 'patrol' && !npc.pirate && !isSecurityDrone(npc.id));
+}
+
+function customsCaptureResult(entry: BackgroundCombat, result: StrategicCombatSnapshot): boolean {
+  if (
+    !result.winner ||
+    (result.outcomeReason !== 'boarding' && result.outcomeReason !== 'surrender')
+  )
+    return false;
+  const winner = result[result.winner];
+  const loser = result[result.winner === 'attacker' ? 'defender' : 'attacker'];
+  return (
+    winner.id === entry.first.id &&
+    winner.hullHp > 0 &&
+    loser.id === entry.second.id &&
+    loser.hullHp > 0
+  );
+}
+
+function reportCustomsBoarding(
+  entry: BackgroundCombat | undefined,
+  result: StrategicCombatSnapshot
+): void {
+  if (entry?.customs && customsCaptureResult(entry, result)) entry.customs.onFinished('caught');
+}
+
+function settleCustomsCombat(entry: BackgroundCombat): void {
+  if (!entry.customs) return;
+  const fleet = entry.fleet.fleet.getSnapshot();
+  if (!entry.fleet.members.has(entry.second.id)) {
+    entry.customs.onFinished('interrupted');
+  } else if (
+    fleet.escapedShipIds.includes(entry.second.id) ||
+    !entry.fleet.members.has(entry.first.id) ||
+    fleet.escapedShipIds.includes(entry.first.id)
+  ) {
+    entry.customs.onFinished('escaped');
+  } else if (
+    [...fleet.duels, ...fleet.supporters].some((result) => customsCaptureResult(entry, result))
+  ) {
+    entry.customs.onFinished('caught');
+  } else entry.customs.onFinished('interrupted');
+}
+
+export function reportJoinedCustomsBoarding(
+  runtime: EngagementRuntime,
+  result: StrategicCombatSnapshot
+): void {
+  reportCustomsBoarding(runtime.playerCustomsCombat, result);
 }
 
 export function resolveBackgroundCombats(runtime: EngagementRuntime, deltaSeconds: number): void {
@@ -213,10 +271,13 @@ export function resolveBackgroundCombats(runtime: EngagementRuntime, deltaSecond
       )
     );
     measurePerformance('sim.combat.advance', () => entry.fleet.tick(deltaSeconds));
-    reportNpcBoardingResults(runtime, entry.fleet);
+    reportNpcBoardingResults(runtime, entry.fleet, (result) =>
+      reportCustomsBoarding(entry, result)
+    );
     reportFieldFleetLosses(runtime, entry.fleet);
     if (!entry.fleet.fleet.isFinished()) continue;
     const model = entry.combat.getSnapshot();
+    settleCustomsCombat(entry);
     // The fleet may have retargeted its original service; actor identity is
     // authoritative, never the mutable attacker/defender slot after promotion.
     const initialPairIntact =
@@ -276,6 +337,34 @@ function releasePrimaryEnemy(
   }
 }
 
+function reportPlayerCombatEnd(
+  runtime: EngagementRuntime,
+  enemy: SectorNpcState,
+  model: StrategicCombatSnapshot,
+  playerAlive: boolean,
+  boardingOutcome?: BoardingOutcome
+): void {
+  const patrolAvailable =
+    isCustomsPatrol(enemy) &&
+    enemy.hullHp > 0 &&
+    (!runtime.playerFleet || runtime.playerFleet.members.has(enemy.id)) &&
+    !runtime.playerFleet?.fleet.hasEscaped(enemy.id);
+  const actualOpponent = model.attacker.id === 'player' && model.defender.id === enemy.id;
+  // A shared hull may be disabled by a third ship while the original duel still
+  // displays the patrol. Only an unambiguous loss or an explicit capture counts.
+  const unambiguousLoss =
+    !playerAlive &&
+    model.winner === 'defender' &&
+    (!runtime.playerFleet || runtime.playerFleet.fleet.fieldActors().length === 2);
+  const captured =
+    patrolAvailable &&
+    actualOpponent &&
+    (unambiguousLoss ||
+      boardingOutcome === 'enemy_win' ||
+      (model.winner === 'defender' && model.outcomeReason === 'surrender'));
+  runtime.options.onPlayerCombatEnded?.(enemy.id, captured);
+}
+
 export function finishPlayerCombat(
   runtime: EngagementRuntime,
   boardingOutcome?: BoardingOutcome
@@ -300,6 +389,9 @@ export function finishPlayerCombat(
   if (boardingOpponent || (runtime.playerEnemy.hullHp <= 0 && playerAlive)) {
     runtime.options.onPlayerVictory?.((boardingOpponent ?? runtime.playerEnemy).id);
   }
+  reportPlayerCombatEnd(runtime, runtime.playerEnemy, model, playerAlive, boardingOutcome);
+  if (runtime.playerCustomsCombat) settleCustomsCombat(runtime.playerCustomsCombat);
+  delete runtime.playerCustomsCombat;
   releasePrimaryEnemy(runtime, runtime.playerEnemy, boardingOpponent);
   if (!playerAlive) {
     const recovery = runtime.options.navigation.recoverToNearestDock();
@@ -325,6 +417,7 @@ export function joinBackgroundCombat(
     if (!combat) return false;
     runtime.backgroundCombats.delete(key);
     runtime.playerFleet = entry.fleet;
+    if (entry.customs) runtime.playerCustomsCombat = entry;
     runtime.playerCombat = combat;
     runtime.playerEnemy = target;
     runtime.playerChase = null;

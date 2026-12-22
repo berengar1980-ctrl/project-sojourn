@@ -4,6 +4,7 @@ import { createMiningEconomyService } from '../systems/economy/mining-economy-se
 import { createSalvageEconomyService } from '../systems/economy/salvage-economy-service';
 import { createNpcSmugglingService } from '../systems/economy/npc-smuggling-service';
 import { createNpcSalvageEventService } from '../systems/npcs/npc-salvage-event-service';
+import type { SectorNpcState } from '../core/npc-types';
 import type { StagedFullCareerSession } from '../systems/persistence/career-full-session';
 import type { ControllerEconomy } from './game-controller-economy';
 
@@ -29,8 +30,13 @@ export function controllerEconomyFromCareer(
     (id, amount) => {
       const pool = economy.simulation.pools[id];
       if (pool) pool.recordedLosses += amount;
-    }
+    },
+    society.smuggling
   );
+  economy.markets.setIllegalPricePressure(society.smuggling.illegalPricePressure);
+  economy.npcs.setSaleObserver((npc, resourceId, amount, gross) => {
+    npcSmuggling.recordSale(npc as SectorNpcState, resourceId, amount, gross);
+  });
   const npcSalvageEvents = createNpcSalvageEventService({
     resolvePodRecovery: resolveNpcPodRecovery,
     world: narrowsSector,

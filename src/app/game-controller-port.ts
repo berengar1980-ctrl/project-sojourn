@@ -182,7 +182,12 @@ function createTradeCallbacks(
       if (!context.charters.mayTrade()) return;
       const result = trade.sell(location.id, resourceId, 1, saleFeeRate);
       if (!result) return;
-      const protectionFee = context.smuggling.recordSale(resourceId, result.creditsDelta);
+      const protectionFee = context.smuggling.recordSale(
+        resourceId,
+        result.creditsDelta,
+        location.id,
+        result.quantity
+      );
       if (protectionFee) log.write('SCHMUGGEL > SCHUTZABGABE -' + protectionFee + ' CR');
       marketIntel.observeLocation(location.id, currentDay);
       const name = economyResourceById(resourceId)?.name ?? resourceId;
@@ -196,7 +201,12 @@ function createTradeCallbacks(
       const quantity = trade.player.cargo[resourceId]?.qty ?? 0;
       const result = trade.sell(location.id, resourceId, quantity, saleFeeRate);
       if (!result) return;
-      const protectionFee = context.smuggling.recordSale(resourceId, result.creditsDelta);
+      const protectionFee = context.smuggling.recordSale(
+        resourceId,
+        result.creditsDelta,
+        location.id,
+        result.quantity
+      );
       if (protectionFee) log.write('SCHMUGGEL > SCHUTZABGABE -' + protectionFee + ' CR');
       marketIntel.observeLocation(location.id, currentDay);
       const name = economyResourceById(resourceId)?.name ?? resourceId;

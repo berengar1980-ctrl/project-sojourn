@@ -20,7 +20,8 @@ export function marketTargetPrice(
   entry: Pick<EconomyMarketEntry, 'stock' | 'demand' | 'production'>,
   produces: boolean,
   needs: boolean,
-  situationModifier = 0
+  situationModifier = 0,
+  illegalPricePressure = 0
 ): number {
   const demand = clamp(entry.demand, 0, 1);
   const production = clamp(entry.production, 0, 1);
@@ -34,7 +35,9 @@ export function marketTargetPrice(
   const baseFactor =
     1 + scarcity * 0.58 + demandPressure + productionPressure + rolePressure + legalityPressure;
   const factor = clamp(
-    baseFactor * (1 + clamp(situationModifier, -0.55, 0.9)),
+    baseFactor *
+      (1 + clamp(situationModifier, -0.55, 0.9)) *
+      (resource.legality === 'illegal' ? 1 + clamp(illegalPricePressure, 0, 0.25) : 1),
     MIN_PRICE_FACTOR,
     MAX_PRICE_FACTOR
   );
@@ -49,6 +52,7 @@ export interface EconomyMarketService {
   getMarket(locationId: string): EconomyMarketState | null;
   getEntry(locationId: string, resourceId: EconomyResourceId): EconomyMarketEntry | null;
   recalculate(locationId: string, resourceId: EconomyResourceId): number | null;
+  setIllegalPricePressure(pressure: (locationId: string) => number): void;
   snapshot(): readonly EconomyMarketState[];
 }
 
@@ -59,6 +63,7 @@ export function createEconomyMarketService(
 ): EconomyMarketService {
   const resourceMap = new Map(resources.map((resource) => [resource.id, resource]));
   const markets = new Map<string, EconomyMarketState>();
+  let illegalPricePressure = (_locationId: string): number => 0;
 
   for (const port of ports) {
     const entries: Record<EconomyResourceId, EconomyMarketEntry> = {};
@@ -101,6 +106,9 @@ export function createEconomyMarketService(
     getEntry(locationId, resourceId) {
       return markets.get(locationId)?.entries[resourceId] ?? null;
     },
+    setIllegalPricePressure(pressure) {
+      illegalPricePressure = pressure;
+    },
     recalculate(locationId, resourceId) {
       const market = markets.get(locationId);
       const entry = market?.entries[resourceId];
@@ -112,7 +120,8 @@ export function createEconomyMarketService(
         entry,
         market.produces.has(resourceId),
         market.needs.has(resourceId),
-        options.situationModifier?.(locationId, resourceId) ?? 0
+        options.situationModifier?.(locationId, resourceId) ?? 0,
+        illegalPricePressure(locationId)
       );
       return entry.price;
     },

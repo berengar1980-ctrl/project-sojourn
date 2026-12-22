@@ -608,6 +608,10 @@
     "src/systems/salvage/emergency-salvage.ts": {
       "mode": "derived",
       "reason": "Mission layout, pirates, timer and component candidates derive deterministically from the checkpointed salvage event seed."
+    },
+    "src/systems/combat/star-map-customs-engagements.ts": {
+      "mode": "transient",
+      "reason": "Binds persisted customs progress to the existing strategic pursuit owner; no independent pose or state."
     }
   }
 }

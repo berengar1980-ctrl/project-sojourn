@@ -108,13 +108,17 @@ const recordConfiscation = (id, amount) => {
   const pool = physical.pools[id];
   if (pool) pool.recordedLosses += amount;
 };
+const { createSmugglingService } = load('src/systems/economy/smuggling-service.ts');
+const regionalSmuggling = createSmugglingService(player, ships);
+markets.setIllegalPricePressure(regionalSmuggling.illegalPricePressure);
 const smuggling = createNpcSmugglingService(
   ships,
   sector,
   () => {},
   nextRandom,
   0,
-  recordConfiscation
+  recordConfiscation,
+  regionalSmuggling
 );
 const economy = createNpcEconomyService(markets, physical, economyResources, ships, {
   onSale: (npc, resourceId, quantity, gross) => {
@@ -196,6 +200,7 @@ const engagements = createStarMapEngagementService({
 });
 
 fieldAudit?.bindEngagements(engagements);
+smuggling.bindPursuit(engagements.pursueCustomsNpc);
 
 const initial = {};
 const activity = {};
@@ -363,6 +368,7 @@ for (let day = 0; day < days; day += 1) {
   economy.advanceDay(day);
   sector.advanceDay(day);
   smuggling.advanceDay(day);
+  regionalSmuggling.decaySuspicion();
   fieldAudit?.balanceDay();
   if (day > 0) validateFields();
   for (let step = 0; step < secondsPerDay * 4; step += 1) {

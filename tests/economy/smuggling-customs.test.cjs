@@ -10,6 +10,14 @@ const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { createSmugglingService, HIDDEN_CARGO_HOLD } = load(
   'src/systems/economy/smuggling-service.ts'
 );
+const { customsInspectionChance } = load('src/systems/economy/smuggling-types.ts');
+assert(
+  customsInspectionChance('harbor', 0.76, 80, 1) > customsInspectionChance('harbor', 0.76, 0, 1)
+);
+assert(
+  customsInspectionChance('patrol', 0.52, 0, 0.2) < customsInspectionChance('patrol', 0.52, 0, 1)
+);
+assert(customsInspectionChance('harbor', 0.76, 0, null) > 0);
 const { playerCargoUsed, createPlayerTradeService } = load(
   'src/systems/economy/player-trade-service.ts'
 );
@@ -22,7 +30,7 @@ assert.equal(playerCargoUsed(delivery.player), 23);
 
 const pirateFleet = [
   { pirate: true, factionId: 'pirates', credits: 100 },
-  { pirate: true, factionId: 'pirates', credits: 100 },
+  { pirate: true, pirateMark: 'broken-spear', credits: 100 },
   { pirate: true, factionId: 'pirates2', credits: 100 },
 ];
 const player = {
@@ -38,6 +46,11 @@ assert.equal(HIDDEN_CARGO_HOLD.capacity, 24);
 assert.equal(HIDDEN_CARGO_HOLD.normalCargoPenalty, 12);
 assert.equal(HIDDEN_CARGO_HOLD.cost, 750000);
 assert.equal(smuggling.learnIntel(20), false, 'informant is unavailable before day 21');
+assert.equal(smuggling.deferIntel(20), false);
+assert.equal(smuggling.deferIntel(21), true);
+assert.equal(smuggling.state.hiddenHoldIntelDeferred, true);
+assert.equal(smuggling.state.hiddenHoldIntel, false);
+assert.equal(player.credits, 2500000);
 assert.equal(smuggling.learnIntel(21), true);
 assert.equal(player.credits, 2200000);
 assert.equal(smuggling.install('ship-a', 'ordinary-port', 45), false);
@@ -83,6 +96,8 @@ assert.equal(smuggling.protectionFee('ferrite', 1000), 0);
 assert.equal(smuggling.protectionFee('narcotics', 1000), 50);
 assert.equal(smuggling.recordSale('narcotics', 1000), 50);
 assert.equal(smuggling.state.totalProtectionFees, 50);
+smuggling.decaySuspicion();
+assert.equal(smuggling.state.suspicion, 1.65);
 assert.equal(pirateFleet[0].credits + pirateFleet[1].credits, 233);
 assert.equal(pirateFleet[2].credits, 100, 'other gang receives no protection money');
 
@@ -106,16 +121,35 @@ assert.equal(customs.startInspection('harbor', 'port', 0.9), true);
 const first = customs.decide('papers', 'ship-x', 40, () => 1);
 assert.equal(first.papersTried, true);
 assert.equal(first.stage, 'request');
+assert.match(first.summary, /nicht akzeptiert/);
 assert.equal(customs.decide('comply', 'ship-x', 40, () => 0).outcome, 'seized');
 assert.equal(seizedPlayer.cargo.narcotics, undefined);
 assert(seizedPlayer.credits < 1000000);
 assert.equal(customs.decide('ack', 'ship-x', 40), null);
 
 assert.equal(customs.startInspection('patrol', 'port', 0.6, 'patrol-01'), true);
-assert.equal(customs.decide('flee', 'ship-x', 40, () => 0).outcome, 'escaped');
+assert.equal(customs.decide('flee', 'ship-x', 40, () => 0).stage, 'request');
+let pursued;
+customs.bindPlayerPursuit((inspection) => {
+  pursued = inspection.patrolId;
+  return true;
+});
+assert.equal(customs.decide('flee', 'ship-x', 40, () => 0).stage, 'pursuit');
+assert.equal(pursued, 'patrol-01');
+assert.equal(customs.state.inspection.stage, 'pursuit');
+assert.equal(customs.decide('escape', 'ship-x', 40).outcome, 'escaped');
 assert.equal(customs.decide('ack', 'ship-x', 40), null);
 assert.equal(customs.startInspection('patrol', 'port', 0.6, 'patrol-01'), true);
 assert.equal(customs.decide('fight', 'ship-x', 40).outcome, 'resisted');
+customs.bindPlayerResistance(() => true);
+assert.equal(customs.decide('ack', 'ship-x', 40).stage, 'combat');
+seizedPlayer.cargo.narcotics = { qty: 3, totalCost: 3000 };
+assert.equal(customs.decide('capture', 'ship-x', 40, () => 0).outcome, 'seized');
+assert.equal(seizedPlayer.cargo.narcotics, undefined);
+const afterCapture = seizedPlayer.credits;
+customs.decide('capture', 'ship-x', 40, () => 0);
+assert.equal(seizedPlayer.credits, afterCapture, 'battle settlement must not be repeated');
+assert.equal(customs.decide('ack', 'ship-x', 40), null);
 
 const controller = readModuleSource(root, 'src/app/game-controller.ts');
 const combatResultGuard = readModuleSource(root, 'src/app/game-controller-combat-result-guard.ts');
@@ -133,3 +167,26 @@ assert(ui.includes('customs-mandatory-backdrop'));
 console.log(
   'PASS Voidbound-style concealed hold, physical customs, confiscation, protection and wiring'
 );
+
+const { createFactionReputationService } = load(
+  'src/systems/reputation/faction-reputation-service.ts'
+);
+const reputation = createFactionReputationService(['pirates', 'pirates2']);
+const contactPlayer = { credits: 2000000, cargo: {} };
+const contacts = createSmugglingService(contactPlayer);
+contacts.bindReputation(reputation);
+reputation.change('pirates', 50);
+reputation.change('pirates2', -25);
+assert.equal(contacts.hiddenHoldPrice('blackjaw-outpost'), 675000);
+assert.equal(contacts.learnIntel(21), true);
+assert.equal(contacts.install('ship-a', 'gallows-anchor', 45), false);
+assert.equal(contactPlayer.credits, 1700000);
+assert.equal(contacts.protect('pirates2', 'gallows-anchor'), false);
+assert.equal(contacts.install('ship-a', 'blackjaw-outpost', 45), true);
+assert.equal(contactPlayer.credits, 1025000);
+assert.equal(contacts.protect('pirates', 'blackjaw-outpost'), true);
+contacts.recordSale('narcotics', 10000, 'haven', 10);
+assert.equal(reputation.score('pirates'), 51);
+assert.equal(reputation.score('pirates2'), -25);
+contacts.recordSale('ferrite', 10000, 'haven', 10);
+assert.equal(reputation.score('pirates'), 51);

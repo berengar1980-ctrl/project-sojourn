@@ -1,3 +1,4 @@
+import { piratePortFaction } from '../../core/pirate-ports';
 import { clamp } from '../../core/numeric-geometry';
 import { createMulberryRandom as seededRandom } from '../../core/seeded-random';
 import { wholeQuantity as quantity } from '../../core/economy-quantity';
@@ -182,7 +183,11 @@ function illegalStabilization(
   );
   if (wanted <= 0) return 0;
 
-  const sources = markets.filter((market) => market.entries[resourceId]);
+  const pirateMarkets = markets.filter(
+    (market) => piratePortFaction(market.locationId) && market.entries[resourceId]
+  );
+  const producers = pirateMarkets.filter((market) => market.produces.has(resourceId));
+  const sources = producers.length > 0 ? producers : pirateMarkets;
   if (sources.length === 0) return 0;
   const market = [...sources].sort(
     (first, second) => marketQuantity(first, resourceId) - marketQuantity(second, resourceId)

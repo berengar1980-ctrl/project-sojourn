@@ -44,6 +44,8 @@ function validSmugglingValues(value: Record<string, unknown>): boolean {
   return (
     typeof value.hiddenHoldIntel === 'boolean' &&
     typeof value.hiddenHoldIntelContacted === 'boolean' &&
+    (value.hiddenHoldIntelDeferred === undefined ||
+      typeof value.hiddenHoldIntelDeferred === 'boolean') &&
     typeof value.suspicion === 'number' &&
     Number.isFinite(value.suspicion) &&
     value.suspicion >= 0 &&
@@ -66,17 +68,56 @@ function validSmugglingHolds(
   );
 }
 
+function validActiveCustoms(value: Record<string, unknown>): boolean {
+  if (value.stage !== 'pursuit' && value.stage !== 'combat')
+    return value.chaseProgress === undefined;
+  if (value.source !== 'patrol' || typeof value.patrolId !== 'string' || !value.patrolId)
+    return false;
+  if (value.stage === 'combat')
+    return value.outcome === 'resisted' && value.chaseProgress === undefined;
+  const progress = value.chaseProgress;
+  return (
+    record(progress) &&
+    ['initialDistance', 'elapsedSeconds', 'idleSeconds', 'bestDistance'].every((key) => {
+      const n = progress[key];
+      return (
+        (key !== 'initialDistance' && n === undefined) ||
+        (typeof n === 'number' && Number.isFinite(n) && n >= 0)
+      );
+    })
+  );
+}
 function validSmugglingInspection(value: unknown): boolean {
   if (value === null) return true;
   if (!record(value)) return false;
   return (
     ['harbor', 'patrol'].includes(value.source as string) &&
     typeof value.locationId === 'string' &&
-    ['request', 'result'].includes(value.stage as string) &&
+    ['request', 'result', 'pursuit', 'combat'].includes(value.stage as string) &&
+    validActiveCustoms(value) &&
     typeof value.papersTried === 'boolean' &&
     typeof value.bribeTried === 'boolean' &&
     typeof value.strength === 'number' &&
     Number.isFinite(value.strength)
+  );
+}
+
+function validRegionalPressure(value: unknown): boolean {
+  if (value === undefined) return true;
+  return (
+    record(value) &&
+    Object.values(value).every(
+      (entry) =>
+        record(entry) &&
+        typeof entry.crime === 'number' &&
+        Number.isFinite(entry.crime) &&
+        entry.crime >= 0 &&
+        entry.crime <= 100 &&
+        typeof entry.attention === 'number' &&
+        Number.isFinite(entry.attention) &&
+        entry.attention >= 0 &&
+        entry.attention <= 100
+    )
   );
 }
 
@@ -85,12 +126,13 @@ function validSmuggling(value: unknown, shipIds: ReadonlySet<string>): boolean {
     record(value) &&
     record(value.holds) &&
     validSmugglingValues(value) &&
+    validRegionalPressure(value.locationPressure) &&
     validSmugglingHolds(value.holds, shipIds) &&
     validSmugglingInspection(value.inspection)
   );
 }
 
-function migrateHouseReputation(
+function migrateFactionReputation(
   value: unknown,
   factionIds: readonly string[]
 ): FactionReputationSnapshot {
@@ -104,6 +146,16 @@ function migrateHouseReputation(
   ) {
     scores.veylan = 0;
     scores.mercator = 0;
+  }
+  if (
+    factionIds.includes('pirates') &&
+    factionIds.includes('pirates2') &&
+    Object.hasOwn(scores, 'corsairs') &&
+    !Object.hasOwn(scores, 'pirates') &&
+    !Object.hasOwn(scores, 'pirates2')
+  ) {
+    scores.pirates = scores.corsairs;
+    scores.pirates2 = scores.corsairs;
   }
   return { scores } as FactionReputationSnapshot;
 }
@@ -130,8 +182,9 @@ export function stageCareerPlayerSociety(
   Object.assign(smuggling.state, saved.smuggling as SmugglingState);
   const reputation = createFactionReputationService(
     factionIds,
-    migrateHouseReputation(saved.reputation, factionIds)
+    migrateFactionReputation(saved.reputation, factionIds)
   );
+  smuggling.bindReputation(reputation);
   const freight =
     saved.freight === undefined ? undefined : stageFreightCheckpoint(saved.freight, player);
   return { charter, smuggling, reputation, ...(freight && { freight }) };

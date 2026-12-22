@@ -1,9 +1,22 @@
-import { piratePortFaction } from '../../core/pirate-ports';
+import { pirateGroupId, piratePortFaction } from '../../core/pirate-ports';
+import { isSecurityDrone } from '../../core/security-drone';
+import { sectorPortByLocationId } from '../../data/ports/sector-ports';
 import type { SectorNpcState } from '../../core/npc-types';
 import { isIllegalResource } from '../../data/economy/economy-resources';
 import type { NpcSectorService } from '../npcs/npc-sector-service';
 import {
+  customsInspectionChance,
+  customsSecurityStrength,
+  piracyProtectionFee,
+  piracyProtectionShare,
+  type CustomsSource,
+  type SmugglingService,
+} from './smuggling-types';
+import {
   resolveNpcSmugglingInspection,
+  finishNpcCustomsPursuit,
+  type InspectionFinished,
+  type CustomsPursuit,
   smugglingInspectorStrength,
 } from './npc-smuggling-inspection';
 
@@ -31,47 +44,94 @@ interface Runtime {
   readonly random: () => number;
   readonly stats: NpcSmugglingStats;
   readonly recordLoss: (resourceId: string, amount: number) => void;
+  readonly pressure?: RegionalPressure;
   day: number;
+  pursue?: CustomsPursuit;
 }
+
+type RegionalPressure = Pick<
+  SmugglingService,
+  'recordRegionalSale' | 'recordRegionalSeizure' | 'regionalInspectionPressure'
+>;
 
 export interface NpcSmugglingService {
   readonly stats: NpcSmugglingStats;
+  bindPursuit(pursue: CustomsPursuit): void;
   tick(deltaSeconds: number): void;
   advanceDay(day: number): void;
   recordSale(npc: SectorNpcState, resourceId: string, quantity: number, gross: number): void;
 }
 
+function inspectionSettlement(ctx: Runtime, target: SectorNpcState): InspectionFinished {
+  const beforeSeized = target.smugglingConfiscated ?? 0;
+  const beforeFines = target.smugglingFinesPaid ?? 0;
+  const cargoBefore = { ...target.cargo };
+  return (result, settlement) => {
+    if (result === 'pending') return;
+    if (result === 'seized') {
+      const losses =
+        settlement?.losses ??
+        Object.entries(cargoBefore)
+          .map(([id, amount]) => ({ id, qty: amount - (target.cargo[id] ?? 0) }))
+          .filter((item) => item.qty > 0);
+      for (const { id, qty } of losses) {
+        ctx.recordLoss(id, qty);
+        ctx.pressure?.recordRegionalSeizure(target.locationId, qty);
+      }
+      ctx.stats.confiscatedUnits += settlement
+        ? losses.reduce((sum, item) => sum + item.qty, 0)
+        : (target.smugglingConfiscated ?? 0) - beforeSeized;
+      ctx.stats.finesPaid += settlement?.finePaid ?? (target.smugglingFinesPaid ?? 0) - beforeFines;
+    }
+    target.smugglingInspectionCooldownSeconds = result === 'clear' ? 12 : 24;
+    if (result === 'clear') ctx.stats.cleanInspections++;
+    if (result === 'escaped') ctx.stats.escaped++;
+    if (result === 'resisted') ctx.stats.resisted++;
+    if (result !== 'clear')
+      ctx.log('SEKTOR-ZOLL > ' + target.name.toUpperCase() + ' · ' + target.activity.toUpperCase());
+  };
+}
 function inspect(
   ctx: Runtime,
   target: SectorNpcState,
   patrol: SectorNpcState | null,
   strength: number
 ): void {
-  const beforeSeized = target.smugglingConfiscated ?? 0;
-  const beforeFines = target.smugglingFinesPaid ?? 0;
-  const cargoBefore = { ...target.cargo };
-  const result = resolveNpcSmugglingInspection(target, patrol, strength, ctx.random);
-  if (result === 'seized') {
-    for (const [id, amount] of Object.entries(cargoBefore)) {
-      const lost = amount - (target.cargo[id] ?? 0);
-      if (lost > 0) ctx.recordLoss(id, lost);
-    }
-  }
-  target.smugglingInspectionCooldownSeconds = result === 'clear' ? 12 : 24;
+  const settle = inspectionSettlement(ctx, target);
   ctx.stats.inspections++;
-  ctx.stats.confiscatedUnits += (target.smugglingConfiscated ?? 0) - beforeSeized;
-  ctx.stats.finesPaid += (target.smugglingFinesPaid ?? 0) - beforeFines;
-  if (result === 'clear') ctx.stats.cleanInspections++;
-  if (result === 'escaped') ctx.stats.escaped++;
-  if (result === 'resisted') ctx.stats.resisted++;
-  if (result !== 'clear') {
-    ctx.log('SEKTOR-ZOLL > ' + target.name.toUpperCase() + ' · ' + target.activity.toUpperCase());
-  }
+  const result = resolveNpcSmugglingInspection(
+    target,
+    patrol,
+    strength,
+    ctx.random,
+    ctx.pursue,
+    settle
+  );
+  settle(result);
 }
 
 function harborStrength(id: string): number {
   if (piratePortFaction(id)) return 0;
-  return id === 'haven' || id === 'karth-industrial' || id === 'vigil-station' ? 0.76 : 0.48;
+  const port = sectorPortByLocationId(id);
+  return port ? customsSecurityStrength(port.security) : 0;
+}
+
+function anomalyChance(
+  ctx: Runtime,
+  target: SectorNpcState,
+  source: CustomsSource,
+  strength: number
+): number {
+  const hasCargo = Object.entries(target.cargo).some(
+    ([id, amount]) => isIllegalResource(id) && amount > 0
+  );
+  return customsInspectionChance(
+    source,
+    strength,
+    target.smugglingSuspicion ?? 0,
+    hasCargo ? 1 - (target.smugglingConcealment ?? 0) * 0.78 : null,
+    ctx.pressure?.regionalInspectionPressure(target.locationId) ?? 0
+  );
 }
 
 function checkHarborArrival(ctx: Runtime, target: SectorNpcState): void {
@@ -84,7 +144,7 @@ function checkHarborArrival(ctx: Runtime, target: SectorNpcState): void {
   if (previous === at) return;
   target.smugglingLastArrivalId = at;
   const strength = harborStrength(at);
-  const chance = 0.05 + strength * 0.38 + (target.smugglingSuspicion ?? 0) * 0.0035;
+  const chance = anomalyChance(ctx, target, 'harbor', strength);
   if (strength > 0 && ctx.random() < chance) inspect(ctx, target, null, strength);
 }
 
@@ -122,16 +182,18 @@ function checkPatrol(
   }
   target.smugglingPatrolElapsedSeconds = 0;
   const patrol = nearestPatrol(ctx, target, patrols);
-  const inspectionChance = 0.07 + (target.smugglingSuspicion ?? 0) * 0.003;
-  if (patrol && ctx.random() < inspectionChance) {
-    inspect(ctx, target, patrol, smugglingInspectorStrength(patrol));
+  if (!patrol) return;
+  const strength = smugglingInspectorStrength(patrol);
+  if (ctx.random() < anomalyChance(ctx, target, 'patrol', strength)) {
+    inspect(ctx, target, patrol, strength);
   }
 }
 
 function tickSmuggling(ctx: Runtime, dt: number): void {
   if (!Number.isFinite(dt) || dt <= 0) return;
   const patrols = ctx.npcs.filter(
-    (npc) => npc.job === 'patrol' && !npc.combatMovement && npc.hullHp > 0
+    (npc) =>
+      npc.job === 'patrol' && !npc.combatMovement && npc.hullHp > 0 && !isSecurityDrone(npc.id)
   );
   for (const target of ctx.npcs) {
     if (!target.smuggler || target.pirate || target.hullHp <= 0) continue;
@@ -139,7 +201,12 @@ function tickSmuggling(ctx: Runtime, dt: number): void {
       0,
       (target.smugglingInspectionCooldownSeconds ?? 0) - dt
     );
-    if (target.smugglingInspectionCooldownSeconds > 0) continue;
+    if (
+      target.smugglingInspectionCooldownSeconds > 0 ||
+      target.combatMovement ||
+      target.smugglingPursuit
+    )
+      continue;
     checkHarborArrival(ctx, target);
     checkPatrol(ctx, target, patrols, dt);
   }
@@ -147,18 +214,15 @@ function tickSmuggling(ctx: Runtime, dt: number): void {
 
 function settleProtectionFee(ctx: Runtime, npc: SectorNpcState, gross: number): void {
   if (!npc.smugglingProtectionFaction) return;
-  const fee = Math.max(0, Math.round(gross * 0.05));
+  const fee = Math.min(Math.max(0, npc.credits), piracyProtectionFee(gross));
   npc.credits = Math.max(0, npc.credits - fee);
   npc.smugglingProtectionFees = (npc.smugglingProtectionFees ?? 0) + fee;
   ctx.stats.protectionFees += fee;
   const fleet = ctx.npcs.filter(
-    (pirate) => pirate.pirate && pirate.factionId === npc.smugglingProtectionFaction
+    (pirate) => pirate.pirate && pirateGroupId(pirate) === npc.smugglingProtectionFaction
   );
-  if (fleet.length === 0) return;
-  const distributed = Math.round(fee * 0.65);
   fleet.forEach((pirate, index) => {
-    pirate.credits +=
-      Math.floor(distributed / fleet.length) + (index < distributed % fleet.length ? 1 : 0);
+    pirate.credits += piracyProtectionShare(fee, fleet.length, index);
   });
 }
 
@@ -168,7 +232,8 @@ export function createNpcSmugglingService(
   log: (message: string) => void = () => {},
   random: () => number = Math.random,
   initialDay = 0,
-  recordLoss: (resourceId: string, amount: number) => void = () => {}
+  recordLoss: (resourceId: string, amount: number) => void = () => {},
+  pressure?: RegionalPressure
 ): NpcSmugglingService {
   const ctx: Runtime = {
     npcs,
@@ -176,6 +241,7 @@ export function createNpcSmugglingService(
     log,
     random,
     recordLoss,
+    ...(pressure && { pressure }),
     stats: {
       inspections: 0,
       cleanInspections: 0,
@@ -190,6 +256,29 @@ export function createNpcSmugglingService(
   };
   return {
     stats: ctx.stats,
+    bindPursuit(pursue) {
+      ctx.pursue = pursue;
+      for (const target of ctx.npcs) {
+        const pending = target.smugglingPursuit;
+        if (!pending) continue;
+        const patrol = ctx.npcs.find((npc) => npc.id === pending.patrolId);
+        const settle = inspectionSettlement(ctx, target);
+        if (
+          pending.phase === 'pursuit' &&
+          patrol &&
+          pursue(
+            patrol,
+            target,
+            pending.resist,
+            (outcome) => finishNpcCustomsPursuit(target, outcome, settle),
+            pending.progress,
+            true
+          )
+        )
+          continue;
+        finishNpcCustomsPursuit(target, 'interrupted', settle);
+      }
+    },
     advanceDay(nextDay) {
       const days = Math.max(0, Math.floor(nextDay) - ctx.day);
       if (days === 0) return;
@@ -201,6 +290,7 @@ export function createNpcSmugglingService(
     recordSale(npc, resourceId, quantity, gross) {
       if (!npc.smuggler || !isIllegalResource(resourceId) || quantity <= 0) return;
       ctx.stats.illegalUnitsSold += quantity;
+      ctx.pressure?.recordRegionalSale(npc.locationId, resourceId, quantity);
       npc.smugglingSuspicion = Math.min(100, (npc.smugglingSuspicion ?? 0) + 2);
       settleProtectionFee(ctx, npc, gross);
     },

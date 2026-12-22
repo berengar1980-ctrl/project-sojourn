@@ -1,5 +1,10 @@
 import type { SmugglingPortView } from './port-smuggling-types';
 
+function underworldReputationMarkup(view: SmugglingPortView): string {
+  return view.atPirateBase
+    ? `<div class="port-info-box"><strong>FRAKTIONSRUF ${view.underworldReputation ?? 0} / 100</strong><p>${view.underworldAccess === false ? 'Die lokale Unterwelt verweigert dir ihre Dienste.' : 'Guter Ruf senkt den Preis der Unterwelt-Werft um bis zu 20 %.'}</p></div>`
+    : '';
+}
 export function smugglingPane(view: SmugglingPortView): string {
   const intelAvailable = view.day >= view.intelDay;
   const known = view.known || view.installed;
@@ -12,20 +17,23 @@ export function smugglingPane(view: SmugglingPortView): string {
         <div class="port-panel-heading">
           <span>UNTERWELT · SCHMUGGEL</span><small>VERDACHT ${Math.round(view.suspicion)} / 100</small>
         </div>
+        ${underworldReputationMarkup(view)}
         <div class="port-info-box">
           <strong>UNTERWELT-KONTAKT</strong>
           <p>${
             known
               ? 'Der Kontakt zur Unterwelt-Werft ist bekannt.'
               : intelAvailable
-                ? 'Ein Informant kann den geheimen Umbau freischalten.'
+                ? view.deferred
+                  ? 'Du bist zurück. Mein Angebot steht noch. Die Kontakte erfährst du erst nach der Zahlung.'
+                  : 'Ein Informant bietet dir Zugang zu einem Geschäft außerhalb der offiziellen Kanäle an.'
                 : 'Der Informant erscheint ab Wirtschaftstag ' + view.intelDay + '.'
           }</p>
           ${
             !known
               ? `<button type="button" data-buy-hold-intel ${intelAvailable ? '' : 'disabled'}>
                 KONTAKT BEZAHLEN · ${view.intelPrice.toLocaleString('de-DE')} CR
-              </button>`
+              </button>${intelAvailable && !view.deferred ? '<button type="button" data-defer-hold-intel>SPÄTER</button>' : ''}`
               : ''
           }
         </div>
@@ -39,7 +47,7 @@ export function smugglingPane(view: SmugglingPortView): string {
                   : `24 t verdeckte Kapazität · Normalfracht -12 t · ${view.price.toLocaleString('de-DE')} CR. Nur an Piratenstützpunkten erhältlich.`
               }</p>
               ${
-                view.atPirateBase && !view.installed
+                view.atPirateBase && view.underworldAccess !== false && !view.installed
                   ? '<button type="button" data-install-hidden-hold>VERDECKTEN FRACHTRAUM EINBAUEN</button>'
                   : ''
               }
@@ -67,7 +75,9 @@ export function smugglingPane(view: SmugglingPortView): string {
           <p>${factionLabel} · 5 % Abgabe auf Verkäufe illegaler Waren.
              Schützt vor Überfällen der jeweiligen Korsarenfraktion.</p>
           ${
-            view.atPirateBase && view.pirateFaction !== view.protectionFaction
+            view.atPirateBase &&
+            view.underworldAccess !== false &&
+            view.pirateFaction !== view.protectionFaction
               ? '<button type="button" data-pirate-protection>SCHUTZBRIEF DER LOKALEN FRAKTION ANNEHMEN</button>'
               : ''
           }
