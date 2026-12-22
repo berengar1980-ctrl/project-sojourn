@@ -2579,3 +2579,22 @@ clock uses fleet time. Cinematic mine tracking compares the visible
 detonations by time, side and detail within each rolling log window.
 Regression coverage lives in dynamic-fleet-combat, combat-grapple-boarding,
 npc-pirate-loot-victory and cinematic-camera. No new flight acceptance claim.
+
+### Space combat package 2 after #520
+
+Inventory update for F02–F05 and F07. The native fleet coordinator steps
+detached flights once before actor updates. Target reassignment and driver
+changes move released objects into the existing service runtime. Original
+actors resolve through the fleet index. Native projectile, mine and throw
+functions still own collision and damage. Held objects return to the field.
+No extra movement or tractor cooldown tick is introduced. One impact
+projection feeds effects and cinematic mine detection. The unused fleet
+damage renderer, collision prediction wrapper, power predicate and repeater
+timing constant were removed.
+
+Local evidence on the working candidate includes the fleet-ordnance,
+player-combat-target-switch, native-fleet-target-reassignment, combined
+battle replay, unified native world handoff, cinematic camera and architecture
+contract tests. Retain the prior acceptance checklist and historical hashes.
+Visual review and integrated campaign restore remain separate from this
+service-level checkpoint test. No new F01–F09 acceptance.

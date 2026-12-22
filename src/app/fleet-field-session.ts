@@ -1,3 +1,4 @@
+import { advanceCombatFrame } from '../core/simulation-step';
 import { fleetFieldSpawns } from './fleet-field-spawn-layout';
 import {
   miningFieldCombatArena,
@@ -139,10 +140,12 @@ export const launchFleetField: LaunchFleetField = (root, config, onExit) => {
   let active = true;
   function tick(time: number) {
     if (!active) return;
-    const seconds = Math.max(0, (time - previous) / 1000);
+    const frameSeconds = (time - previous) / 1000;
     previous = time;
-    if (!game.isPaused()) session.advance(seconds);
-    game.tick(seconds);
+    advanceCombatFrame(frameSeconds, (seconds) => {
+      if (!game.isPaused()) session.advance(seconds);
+      game.tick(seconds);
+    });
     if (active) frame = requestAnimationFrame(tick);
   }
   frame = requestAnimationFrame(tick);

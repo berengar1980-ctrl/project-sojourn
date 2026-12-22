@@ -23,10 +23,16 @@ export function drawVisibleCombatProjectiles(
   above: boolean,
   drawProjectile: (projectile: CombatProjectileSnapshot) => void
 ): void {
-  if (model.winner !== null) return;
   for (const projectile of model.projectiles) {
+    if (model.winner !== null && !projectile.sourceShipId) continue;
     if (projectile.kind === 'autocannon') continue;
     if (Boolean(projectile.missed && missedShotAbove(projectile.id)) !== above) continue;
     drawProjectile(projectile);
   }
+}
+
+export function visibleCombatThrows(model: StrategicCombatSnapshot) {
+  return model.winner === null
+    ? model.thrownAsteroids
+    : model.thrownAsteroids.filter((rock) => rock.sourceShipId);
 }

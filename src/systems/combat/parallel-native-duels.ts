@@ -28,6 +28,7 @@ import {
 } from './native-fleet-reassignment';
 import {
   activeNativeFleetEngagements,
+  visibleDuelState,
   type ParallelNativeDuelSnapshot,
 } from './native-fleet-engagements';
 export {
@@ -308,16 +309,8 @@ export function createParallelNativeDuels(
     if (cachedSnapshot && revision === cachedContactRevision) return cachedSnapshot;
     cachedContactRevision = revision;
     const escaped = new Set([...escapedRecords, ...escapedNativeFleetShips(services)]);
-    const visibleState = (service: StrategicCombatService) => {
-      const state = service.getSnapshot();
-      if (
-        state.winner === null &&
-        !escaped.has(state.attacker.id) &&
-        !escaped.has(state.defender.id)
-      )
-        return state;
-      return { ...state, projectiles: [], beams: [], thrownAsteroids: [] };
-    };
+    const visibleState = (service: StrategicCombatService) =>
+      visibleDuelState(service.getSnapshot(), escaped);
     const duels = pairs.map(visibleState);
     const additional = supporters.map(visibleState);
     const states = [...duels, ...additional];
@@ -364,10 +357,13 @@ export function createParallelNativeDuels(
   const advance = (seconds: number, beforePrimaryAttackerReplacement?: () => void): void => {
     if (!Number.isFinite(seconds) || seconds <= 0) return;
     const dt = boundedSimulationStep(seconds, COMBAT_STEP_SECONDS);
-    const previousEngagements = getSnapshot().engagements;
+    const previousEngagements = playerTargeting.linkedOpponents.size
+      ? getSnapshot().engagements
+      : [];
     cachedSnapshot = null;
     if (boarding.active || services.some((service) => !service.getStatus().winner)) elapsed += dt;
     advanceNativeFleetFrame({
+      actorById,
       services,
       actors,
       baseObstacles,
@@ -376,6 +372,7 @@ export function createParallelNativeDuels(
       arena: fleetArena,
       recordedWrecks,
       escapedRecords,
+      hostile: (a, b) => hostility(teams.get(a)!, teams.get(b)!),
       radiusById,
       seed,
       elapsed,

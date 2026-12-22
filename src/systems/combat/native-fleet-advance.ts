@@ -44,6 +44,7 @@ export function escapedNativeFleetShips(services: readonly StrategicCombatServic
 }
 
 interface NativeFleetFrame {
+  readonly actorById: ReadonlyMap<string, MutableCombatant>;
   readonly services: readonly StrategicCombatService[];
   readonly actors: readonly MutableCombatant[];
   readonly baseObstacles: StrategicCombatObstacle[];
@@ -56,6 +57,7 @@ interface NativeFleetFrame {
   readonly radiusById: ReadonlyMap<string, number>;
   readonly seed: number;
   readonly elapsed: number;
+  readonly hostile: (source: string, target: string) => boolean;
   readonly dt: number;
   readonly bystanders: readonly StrategicCombatBystander[];
   readonly ramContacts: Map<string, number>;
@@ -225,15 +227,13 @@ function frameTraffic(frame: NativeFleetFrame): FrameTraffic {
   };
 }
 
-function refreshDuelTraffic(
+function duelTraffic(
   frame: NativeFleetFrame,
   traffic: FrameTraffic,
-  service: StrategicCombatService,
-  index: number,
   duelIds: ReadonlySet<string>,
   escaped: ReadonlySet<string>,
   wreckBlockers: readonly StrategicCombatObstacle[]
-): void {
+) {
   const foreign = traffic.world
     ? [...fieldCombatActors(traffic.world).values()].filter(
         (actor) => !traffic.actorIds.has(actor.setup.id)
@@ -257,9 +257,7 @@ function refreshDuelTraffic(
           }
         : {}),
     }));
-  const blockers = frame.allObstacles[index]!;
-  blockers.length = 0;
-  blockers.push(
+  const blockers = [
     ...frame.baseObstacles,
     ...wreckBlockers,
     ...traffic.neutral.map((ship) => neutralFleetBlocker(ship, frame.radiusById)),
@@ -269,12 +267,31 @@ function refreshDuelTraffic(
       radius: frame.radiusById.get(ship.id) ?? 35,
       velocity: ship.velocity,
       ...(ship.onWeaponHit ? { onWeaponHit: ship.onWeaponHit } : {}),
-    }))
-  );
-  service.setBystanders([...others, ...traffic.neutral]);
+    })),
+  ];
+  return { blockers, bystanders: [...others, ...traffic.neutral] };
 }
 
 /** One asteroid tick, one native actor tick, one recorded wreck per vessel. */
+function stepPending(frame: NativeFleetFrame, traffic: FrameTraffic, escaped: ReadonlySet<string>) {
+  const { actors, services, dt, elapsed, asteroidWorld, recordedWrecks, seed } = frame;
+  let wreckBlockers = dynamicWreckBlockers(frame);
+  const beforeOrdnance = asteroidWorld.length;
+  const ordnance = {
+    actors: frame.actorById,
+    escaped,
+    dt,
+    elapsed,
+    hostile: frame.hostile,
+    obstacles: (source: string, target: string) =>
+      duelTraffic(frame, traffic, new Set([source, target]), escaped, wreckBlockers).blockers,
+  };
+  for (const service of services) service.advanceOrdnance?.(ordnance);
+  materializeNativeFleetWrecks(actors, asteroidWorld, recordedWrecks, seed, elapsed);
+  if (asteroidWorld.length !== beforeOrdnance) wreckBlockers = dynamicWreckBlockers(frame);
+  return wreckBlockers;
+}
+
 export function advanceNativeFleetFrame(frame: NativeFleetFrame): void {
   const {
     services,
@@ -295,7 +312,7 @@ export function advanceNativeFleetFrame(frame: NativeFleetFrame): void {
   for (const id of escaped) escapedRecords.add(id);
   frame.boarding.resolve(elapsed, true);
   materializeNativeFleetWrecks(actors, asteroidWorld, recordedWrecks, seed, elapsed);
-  let wreckBlockers = dynamicWreckBlockers(frame);
+  let wreckBlockers = stepPending(frame, traffic, escaped);
   const contacts = fleetContacts(frame, escaped);
   const initialRockIds = new Set(asteroidWorld.map((rock) => rock.id));
   for (const [index, service] of services.entries()) {
@@ -307,7 +324,11 @@ export function advanceNativeFleetFrame(frame: NativeFleetFrame): void {
     if (service.getStatus().winner || escaped.has(source.setup.id) || escaped.has(target.setup.id))
       continue;
     const duelIds = new Set([source.setup.id, target.setup.id]);
-    refreshDuelTraffic(frame, traffic, service, index, duelIds, escaped, wreckBlockers);
+    const view = duelTraffic(frame, traffic, duelIds, escaped, wreckBlockers);
+    const blockers = allObstacles[index]!;
+    blockers.length = 0;
+    blockers.push(...view.blockers);
+    service.setBystanders(view.bystanders);
     const rockCount = asteroidWorld.length;
     service.advance(dt, contacts);
     const state = service.getStatus();

@@ -45,16 +45,26 @@ drawLocalNpcCombatEffects(
   600
 );
 assert.equal(calls.length, 0, 'Expired laser/tractor beams must not display at all');
-const native = source('src/ui/combat/fleet-native-combat-renderer.ts');
-const nativeWeapons = source('src/ui/combat/fleet-native-combat-weapon-visibility.ts');
-const grapple = source('src/ui/combat/combat-grapple-renderer.ts');
-assert(
-  nativeWeapons.includes('drawVisibleCombatBeams') &&
-    nativeWeapons.includes('drawVisibleCombatProjectiles') &&
-    (nativeWeapons.match(/if \(model\.winner !== null\) return;/g) ?? []).length === 2 &&
-    native.includes('this.model.winner === null ? this.model.thrownAsteroids : []'),
-  'Native renderer must also suppress frozen beams, projectiles and tractor throws'
+const { drawVisibleCombatBeams, drawVisibleCombatProjectiles, visibleCombatThrows } =
+  loadStandaloneTypeScriptModule(root, 'src/ui/combat/fleet-native-combat-weapon-visibility.ts');
+const active = { id: 3, kind: 'missile', sourceShipId: 'pirate', targetShipId: 'original' };
+const frozen = { id: 4, kind: 'missile' };
+const battle = {
+  ...finished,
+  projectiles: [active, frozen],
+  thrownAsteroids: [{ asteroidId: 'old' }, { asteroidId: 'released', sourceShipId: 'pirate' }],
+};
+const visible = [];
+drawVisibleCombatBeams(battle, false, (item) => visible.push(item));
+drawVisibleCombatProjectiles(battle, false, (item) => visible.push(item));
+assert.deepEqual(visible, [active], 'Only live fleet flights survive the original duel');
+assert.deepEqual(
+  visibleCombatThrows(battle).map((rock) => rock.asteroidId),
+  ['released']
 );
+assert.equal(visibleCombatThrows({ ...battle, winner: null }).length, 2);
+const grapple = source('src/ui/combat/combat-grapple-renderer.ts');
+
 assert(
   grapple.includes('if (!grapple || model.winner !== null) return;'),
   'Resolved combat may not leave a permanent grapple or tractor tether'

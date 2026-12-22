@@ -1,3 +1,4 @@
+import { combatImpactEvents } from '../../../systems/combat/combat-log-analysis';
 import type {
   CombatPoint,
   StrategicCombatSnapshot,
@@ -75,13 +76,30 @@ export class CinematicEvents {
     const current = new Set<string>();
     this.visibleDetonations.set(key, current);
     const events: CinematicEvent[] = [];
+    const detonations = combatImpactEvents(duel).filter((hit) => hit.kind === 'mine');
+    for (const { impact, targetShipId } of detonations) {
+      const identity = 'hit:' + impact.serial;
+      current.add(identity);
+      if (previous && !previous.has(identity))
+        events.push({
+          kind: 'mine',
+          priority: 80,
+          position: impact.position,
+          shipId: targetShipId,
+        });
+    }
     for (const entry of log) {
       if (!entry.detail.startsWith('MINE_DETONATE ') || entry.side === 'system') continue;
       const id = entry.timeSeconds + '|' + entry.side + '|' + entry.detail;
       current.add(id);
-      if (!previous || previous.has(id)) continue;
+      if (detonations.length || !previous || previous.has(id)) continue;
       const target = entry.side === 'attacker' ? duel.defender : duel.attacker;
-      events.push({ kind: 'mine', priority: 80, position: target.position, shipId: target.id });
+      events.push({
+        kind: 'mine',
+        priority: 80,
+        position: target.position,
+        shipId: entry.targetShipId ?? target.id,
+      });
     }
     return events;
   }

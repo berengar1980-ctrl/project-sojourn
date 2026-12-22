@@ -1,6 +1,12 @@
 {
   "version": 1,
   "modules": {
+    "src/systems/combat/fleet-ordnance.ts": {
+      "mode": "persisted",
+      "reason": "Released flights retain their source and target IDs within the existing strategic combat runtime checkpoint.",
+      "checkpoint": "src/systems/combat/career-strategic-combat-checkpoint.ts",
+      "test": "tests/combat/fleet-ordnance.test.cjs"
+    },
     "src/systems/combat/combat-station-movement.ts": {
       "mode": "transient",
       "reason": "Mission station goal delegates to the existing native movement owner; no independent pose or saved state."

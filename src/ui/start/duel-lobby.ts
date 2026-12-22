@@ -1,3 +1,4 @@
+import { advanceCombatFrame } from '../../core/simulation-step';
 import { createDuelLobbyShell, createLabel } from './duel-lobby-shell';
 export { createDuelMapSelector } from './duel-lobby-shell';
 import { createTeamInsigniaPickers } from './insignia-picker';
@@ -441,14 +442,14 @@ export function createDuelLobby(
     let previous = performance.now();
     const tick = (now: number): void => {
       if (canceled || !activePanel || generation !== duelGeneration) return;
-      const dt = Math.min((now - previous) / 1000, 0.08);
+      const dt = (now - previous) / 1000;
       previous = now;
       const simulationStart = performance.now();
-      if (!simulationPaused) combat.advance(dt);
+      if (!simulationPaused) advanceCombatFrame(dt, (seconds) => combat.advance(seconds));
       const snapshot = combat.getSnapshot();
       updateCombatShipAudio(audio, hardpoints, simulationPaused ? null : snapshot, now / 1000);
       const renderStart = performance.now();
-      activePanel.update();
+      activePanel.update(snapshot);
       recordPerformance('pvp.duel.simulation', renderStart - simulationStart);
       recordPerformance('pvp.duel.render', performance.now() - renderStart);
       logSlowDuelFrame(simulationStart, renderStart, 'custom', snapshot.elapsedSeconds);

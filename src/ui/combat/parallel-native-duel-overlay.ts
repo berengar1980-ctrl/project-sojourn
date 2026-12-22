@@ -1,3 +1,4 @@
+import { visibleCombatThrows } from './fleet-native-combat-weapon-visibility';
 import { drawTractorThrows } from './combat-tractor-throw-renderer';
 import { drawCombatScrap } from './combat-scrap-renderer';
 import { drawCombatGrapple } from './combat-grapple-renderer';
@@ -72,9 +73,9 @@ export function updateParallelAutocannonBursts(
   elapsed: number
 ): void {
   for (const duel of duels) {
-    if (duel.winner !== null) continue;
     const source = combatEffectSource(duel);
     for (const projectile of duel.projectiles) {
+      if (duel.winner !== null && !projectile.sourceShipId) continue;
       const id = source + ':' + projectile.id;
       if (projectile.kind !== 'autocannon' || bursts.has(id)) continue;
       const origin = projectile.origin;
@@ -130,12 +131,8 @@ export function paintParallelNativeDuels(options: {
     visualElapsed,
   } = options;
   for (const [index, duel] of duels.entries()) {
-    drawTractorThrows(
-      context,
-      duel.winner === null ? duel.thrownAsteroids : [],
-      scale,
-      project,
-      (ctx, rock, radius) => drawCombatScrap(ctx, rock, radius, timeSeconds)
+    drawTractorThrows(context, visibleCombatThrows(duel), scale, project, (ctx, rock, radius) =>
+      drawCombatScrap(ctx, rock, radius, timeSeconds)
     );
     drawCombatGrapple(context, duel, (side) => {
       const ship = duel[side];

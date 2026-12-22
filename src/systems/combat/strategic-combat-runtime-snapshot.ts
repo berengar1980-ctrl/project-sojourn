@@ -7,6 +7,8 @@ import {
 } from './combat-tractor-pulse';
 import type {
   CombatBeamSnapshot,
+  PendingVolley,
+  CombatImpactSnapshot,
   StrategicCombatRuntime,
   StrategicCombatSnapshot,
   MutableCombatant,
@@ -108,7 +110,78 @@ function snapshotCombatBeams(runtime: StrategicCombatRuntime): CombatBeamSnapsho
   return beams;
 }
 
+function flightSnapshot(runtime: StrategicCombatRuntime, pending?: PendingVolley) {
+  const group = pending ?? runtime;
+  const identity = pending
+    ? { sourceShipId: pending.sourceId, targetShipId: pending.targetId }
+    : undefined;
+  const aim = pending?.aim;
+  return {
+    projectiles: group.projectiles.map((projectile) => ({
+      ...identity,
+      id: projectile.id,
+      owner: projectile.owner,
+      kind: projectile.kind,
+      family: projectile.family,
+      origin: { ...projectile.origin },
+      position: { ...projectile.position },
+      target: {
+        ...(aim ?? projectile.visualAim ?? runtimeEnemy(runtime, projectile.owner).position),
+      },
+      ttlSeconds: projectile.ttlSeconds,
+      ...(projectile.missileAgeSeconds === undefined
+        ? {}
+        : { missileAgeSeconds: projectile.missileAgeSeconds }),
+      direction: { ...projectile.direction },
+      missed: projectile.missed === true,
+    })),
+
+    thrownAsteroids: group.thrownAsteroids.map(({ heldRock: _rock, heldMine: _mine, ...rock }) => ({
+      ...rock,
+      ...identity,
+      ...(rock.rotation3d ? { rotation3d: { ...rock.rotation3d } } : {}),
+      ...(rock.mineDefinition ? { mineDefinition: { ...rock.mineDefinition } } : {}),
+      position: { ...rock.position },
+      velocity: { ...rock.velocity },
+      origin: { ...rock.origin },
+    })),
+    mines: group.mines.map((mine) => ({
+      ...identity,
+      id: mine.id,
+      owner: mine.owner,
+      mineId: mine.definition.id,
+      kind: mine.definition.kind,
+      name: mine.definition.name,
+      tier: mine.definition.tier,
+      position: { ...mine.position },
+      armed: mine.armedSeconds <= 0,
+      ...(mine.homingHeading === undefined ? {} : { homingHeading: mine.homingHeading }),
+      ...(mine.homingSpeed === undefined ? {} : { homingSpeed: mine.homingSpeed }),
+      radius: mine.definition.triggerRadiusMeters,
+      detection: (
+        identity ? identity.sourceShipId === runtime.attacker.setup.id : mine.owner === 'attacker'
+      )
+        ? 'identified'
+        : mineDetection(mine.definition, runtime.attacker, mine.position),
+    })),
+  };
+}
+function copyImpact(hit: CombatImpactSnapshot) {
+  return {
+    ...hit,
+    position: { ...hit.position },
+    ...(hit.targetLocal ? { targetLocal: { ...hit.targetLocal } } : {}),
+    ...(hit.mineBlast ? { mineBlast: { ...hit.mineBlast } } : {}),
+  };
+}
 export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicCombatSnapshot {
+  const flights = flightSnapshot(runtime);
+  for (const pending of runtime.pending ?? []) {
+    const previous = flightSnapshot(runtime, pending);
+    flights.projectiles.push(...previous.projectiles);
+    flights.mines.push(...previous.mines);
+    flights.thrownAsteroids.push(...previous.thrownAsteroids);
+  }
   const escapeGate =
     runtime.attacker.escapeGate ?? runtime.defender.escapeGate ?? runtime.arena.exitPoint!;
   return {
@@ -127,7 +200,7 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
       tractorLocked: isTractorLocked(runtime.defender, runtime.attacker, runtime.arena),
     },
     elapsedSeconds: runtime.elapsedSeconds,
-    exitPoint: escapeGate,
+    exitPoint: { ...escapeGate },
     winner: runtime.winner,
     outcomeReason: runtime.outcomeReason ?? null,
     boardingInitiator: runtime.boardingInitiator,
@@ -141,58 +214,18 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
     grappleUsed: { ...runtime.grappleUsed },
     lastEvent: runtime.lastEvent,
     combatLog: runtime.combatLog.slice(-80).map((entry) => ({ ...entry })),
-    projectiles: runtime.projectiles.map((projectile) => ({
-      id: projectile.id,
-      owner: projectile.owner,
-      kind: projectile.kind,
-      family: projectile.family,
-      origin: { ...projectile.origin },
-      position: { ...projectile.position },
-      target: { ...(projectile.visualAim ?? runtimeEnemy(runtime, projectile.owner).position) },
-      ttlSeconds: projectile.ttlSeconds,
-      ...(projectile.missileAgeSeconds === undefined
-        ? {}
-        : { missileAgeSeconds: projectile.missileAgeSeconds }),
-      direction: { ...projectile.direction },
-      missed: projectile.missed === true,
-    })),
+    projectiles: flights.projectiles,
     beams: snapshotCombatBeams(runtime),
-    thrownAsteroids: runtime.thrownAsteroids.map(
-      ({ heldRock: _rock, heldMine: _mine, ...rock }) => ({
-        ...rock,
-        position: { ...rock.position },
-        velocity: { ...rock.velocity },
-        origin: { ...rock.origin },
-      })
-    ),
-    mines: runtime.mines.map((mine) => ({
-      id: mine.id,
-      owner: mine.owner,
-      mineId: mine.definition.id,
-      kind: mine.definition.kind,
-      name: mine.definition.name,
-      tier: mine.definition.tier,
-      position: { ...mine.position },
-      armed: mine.armedSeconds <= 0,
-      ...(mine.homingHeading === undefined ? {} : { homingHeading: mine.homingHeading }),
-      ...(mine.homingSpeed === undefined ? {} : { homingSpeed: mine.homingSpeed }),
-      radius: mine.definition.triggerRadiusMeters,
-      detection:
-        mine.owner === 'attacker'
-          ? 'identified'
-          : mineDetection(mine.definition, runtime.attacker, mine.position),
-    })),
-    lastImpact: runtime.lastImpact,
-    recentImpacts: runtime.recentImpacts.map((impact) => ({
-      ...impact,
-      position: { ...impact.position },
-      ...(impact.targetLocal ? { targetLocal: { ...impact.targetLocal } } : {}),
-    })),
+    thrownAsteroids: flights.thrownAsteroids,
+    mines: flights.mines,
+    lastImpact: runtime.lastImpact ? copyImpact(runtime.lastImpact) : null,
+    recentImpacts: runtime.recentImpacts.map(copyImpact),
     arena: {
       width: runtime.arena.width,
       height: runtime.arena.height,
-      obstacles: (runtime.arena.obstacles ?? []).map((obstacle) => ({
+      obstacles: (runtime.arena.obstacles ?? []).map(({ onWeaponHit: _hit, ...obstacle }) => ({
         ...obstacle,
+        ...(obstacle.velocity ? { velocity: { ...obstacle.velocity } } : {}),
         position: { ...obstacle.position },
       })),
       asteroids: (runtime.arena.asteroids ?? []).map(snapshotArenaAsteroid),

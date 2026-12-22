@@ -132,9 +132,54 @@ function validCombatVelocity(value: Record<string, unknown>): boolean {
   return finite(value.headingRadians, -Infinity) && finite(value.speed);
 }
 
+function validVolley(value: unknown) {
+  if (
+    !record(value) ||
+    typeof value.sourceId !== 'string' ||
+    typeof value.targetId !== 'string' ||
+    value.sourceId === value.targetId ||
+    !validPoint(value.aim)
+  )
+    return false;
+  const side = value.owner;
+  if (side !== 'attacker' && side !== 'defender') return false;
+  const owned = (item: unknown) => record(item) && item.owner === side && validPoint(item.position);
+  return (
+    Array.isArray(value.projectiles) &&
+    value.projectiles.every(
+      (p) =>
+        owned(p) &&
+        validPoint(p.origin) &&
+        validPoint(p.direction) &&
+        finite(p.ttlSeconds) &&
+        finite(p.speed) &&
+        finite(p.shieldDamage) &&
+        finite(p.hullDamage)
+    ) &&
+    Array.isArray(value.mines) &&
+    value.mines.every(
+      (m) =>
+        owned(m) && record(m.definition) && finite(m.armedSeconds) && finite(m.pursuitRemaining)
+    ) &&
+    Array.isArray(value.thrownAsteroids) &&
+    value.thrownAsteroids.every(
+      (r) =>
+        owned(r) &&
+        r.phase === 'flight' &&
+        finite(r.ageSeconds) &&
+        validPoint(r.origin) &&
+        validPoint(r.velocity)
+    )
+  );
+}
+function validWinner(winner: unknown) {
+  return winner === null || winner === 'attacker' || winner === 'defender' || winner === 'draw';
+}
 function validRuntime(value: Record<string, unknown>): boolean {
   return (
     finite(value.elapsedSeconds) &&
+    (value.pending === undefined ||
+      (Array.isArray(value.pending) && value.pending.every(validVolley))) &&
     Array.isArray(value.projectiles) &&
     Array.isArray(value.beams) &&
     Array.isArray(value.mines) &&
@@ -147,10 +192,7 @@ function validRuntime(value: Record<string, unknown>): boolean {
     finite(value.beamSerial) &&
     finite(value.mineSerial) &&
     finite(value.impactSerial) &&
-    (value.winner === null ||
-      value.winner === 'attacker' ||
-      value.winner === 'defender' ||
-      value.winner === 'draw') &&
+    validWinner(value.winner) &&
     (value.boardingInitiator === null ||
       value.boardingInitiator === 'attacker' ||
       value.boardingInitiator === 'defender')

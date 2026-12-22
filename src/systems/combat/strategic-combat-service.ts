@@ -1,3 +1,4 @@
+import { retainOrdnance, advancePendingOrdnance } from './fleet-ordnance';
 import { boardingVictoryChance } from './combat-boarding-crew';
 import { retargetNativeFleetSurvivor, redirectNativeFleetTarget } from './native-fleet-retarget';
 import { runtimeSnapshot } from './strategic-combat-runtime-snapshot';
@@ -257,6 +258,7 @@ export function createStrategicCombatService(
   });
   return {
     exportCareerState: () => captureCareerStrategicCombat(runtime),
+    advanceOrdnance: (frame) => advancePendingOrdnance(runtime, frame),
     getParallelActor: (side) => runtimeCombatant(runtime, side),
     retargetParallelSurvivor(side, opponent, orphaned = false) {
       if (!sharedArenaPhysics) return false;
@@ -276,6 +278,7 @@ export function createStrategicCombatService(
     },
     setParallelDriver(side) {
       if (!sharedArenaPhysics) return false;
+      retainOrdnance(runtime);
       fleetDrivenSide = side;
       return true;
     },

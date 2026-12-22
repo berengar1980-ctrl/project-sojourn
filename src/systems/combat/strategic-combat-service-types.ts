@@ -1,3 +1,4 @@
+import type { OrdnanceFrame } from './fleet-ordnance';
 import type { InertialPlanningBudget } from '../navigation/inertial-planning-budget';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
 import type { CareerStrategicCombatCheckpoint } from './strategic-combat-checkpoint-types';
@@ -41,6 +42,7 @@ export interface StrategicCombatService {
   getSnapshot(): StrategicCombatSnapshot;
   getStatus(): StrategicCombatStatus;
   advance(deltaSeconds: number, contacts?: FleetCombatContacts): void;
+  advanceOrdnance?(frame: OrdnanceFrame): void;
   getArena(): StrategicCombatArenaOptions;
   attachToFleet(obstacles: StrategicCombatObstacle[], asteroids: CombatVisualAsteroid[]): void;
   getCombatLog(): readonly CombatLogEntry[];

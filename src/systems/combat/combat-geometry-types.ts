@@ -14,3 +14,8 @@ export interface CombatShieldGeometry {
   readonly radiusY: number;
   readonly modifier: number;
 }
+
+export interface FlightIdentity {
+  readonly sourceShipId?: string;
+  readonly targetShipId?: string;
+}

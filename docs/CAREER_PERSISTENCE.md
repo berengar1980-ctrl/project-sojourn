@@ -3451,3 +3451,14 @@ only transfers pirate loot after destruction or surrender with a living victor.
 Spectator focus, HUD time and the visible mine event identities are
 transient projections. The engagement plan
 only orders initial actors and introduces no new persistent state.
+
+## Space combat target changes
+
+The existing strategic combat runtime owns optional pending volleys after
+a fleet target change. Each stores the original source and target IDs, side,
+last aim, live projectiles, mines and released throws. The existing combat
+checkpoint captures these as detached JSON. Staging validates the optional
+groups before restore. Older checkpoints omit them. Actor references are
+looked up in the fleet each frame. A single duel checkpoint does not restore
+an entire fleet roster. Impact events and frame subdivisions are derived.
+The fleet-ordnance regression exercises JSON round-trip and malformed input.
