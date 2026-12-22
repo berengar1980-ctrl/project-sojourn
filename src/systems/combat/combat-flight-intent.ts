@@ -16,7 +16,7 @@ import {
   spentPass,
   stalledFlank,
   separationRange,
-  escapeGateDirection,
+  stalledCloseEncounter,
   commitBroadside,
 } from './combat-tactical-maneuvers';
 import { ramFlankTarget } from './combat-ram-targeting';
@@ -29,6 +29,21 @@ import {
 } from './combat-maneuver-utility';
 export type { CombatFlightIntent } from './combat-maneuver-utility';
 import { asteroidCoverHeading } from './combat-asteroid-cover';
+
+/** Do not turn back into the arena when the ship has reached its exit marker. */
+function escapeGateDirection(
+  ship: MutableCombatant,
+  gate: CombatPoint,
+  arena: StrategicCombatArenaOptions
+): CombatPoint {
+  const dx = gate.x - ship.position.x;
+  const dy = gate.y - ship.position.y;
+  if (Math.hypot(dx, dy) > 0.001) return normalize(dx, dy);
+  const closest = Math.min(gate.x, arena.width - gate.x, gate.y, arena.height - gate.y);
+  if (gate.x === closest) return { x: -1, y: 0 };
+  if (arena.width - gate.x === closest) return { x: 1, y: 0 };
+  return gate.y === closest ? { x: 0, y: -1 } : { x: 0, y: 1 };
+}
 
 /**
  * One independent flight intention per ship. No paired action/reaction table,
@@ -208,18 +223,6 @@ function droneNeedsClearShot(ship: MutableCombatant, range: number, firingLane: 
     isSecurityDrone(ship.setup.id) &&
     ship.setup.weapons.some((weapon) => (weapon.weapon?.rangeMeters ?? 0) >= range)
   );
-}
-
-function stalledCloseEncounter(
-  ship: MutableCombatant,
-  enemy: MutableCombatant,
-  range: number,
-  toward: CombatPoint
-): boolean {
-  const separating =
-    (enemy.velocity.x - ship.velocity.x) * toward.x +
-    (enemy.velocity.y - ship.velocity.y) * toward.y;
-  return range < 155 && separating < 12 && enemy.tactic !== 'flee';
 }
 
 function coolingUnderFire(ship: MutableCombatant, enemy: MutableCombatant, range: number): boolean {

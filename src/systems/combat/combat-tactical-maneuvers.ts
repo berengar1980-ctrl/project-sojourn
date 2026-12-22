@@ -1,8 +1,4 @@
-import type {
-  CombatPoint,
-  MutableCombatant,
-  StrategicCombatArenaOptions,
-} from './strategic-combat-types';
+import type { CombatPoint, MutableCombatant } from './strategic-combat-types';
 import { normalize } from './strategic-combat-geometry';
 
 export interface TacticalManeuver {
@@ -18,9 +14,24 @@ export function pursuitManeuver(
   enemy: MutableCombatant
 ): TacticalManeuver | null {
   if (ship.tactic === 'flee' || enemy.tactic !== 'flee' || ship.subsystems.engine <= 0) return null;
-  const destination = predictedCombatPosition(enemy, combatInterceptSeconds(ship, enemy, 3));
+  // Turrets can track independently. Keep their direct pursuit instead
+  // of steering the hull around a projected turn outside gun range.
+  const directional = ship.setup.weapons?.some(
+    (part) => part.weapon?.mount === 'forward' || part.weapon?.mount === 'broadside'
+  );
+  const dx = enemy.position.x - ship.position.x;
+  const dy = enemy.position.y - ship.position.y;
+  const lead = Math.min(3, Math.hypot(dx, dy) / Math.max(65, ship.setup.combatSpeed ?? 120));
+  const destination = directional
+    ? predictedCombatPosition(enemy, combatInterceptSeconds(ship, enemy, 3))
+    : {
+        x: enemy.position.x + enemy.velocity.x * lead,
+        y: enemy.position.y + enemy.velocity.y * lead,
+      };
   return {
-    direction: normalize(destination.x - ship.position.x, destination.y - ship.position.y),
+    direction: directional
+      ? normalize(destination.x - ship.position.x, destination.y - ship.position.y)
+      : normalize(dx + enemy.velocity.x * lead, dy + enemy.velocity.y * lead),
     destination,
     speedFactor: 1,
     reason: 'ABFANGKURS',
@@ -141,19 +152,16 @@ export function spentPass(ship: MutableCombatant, range: number) {
   );
 }
 
-/** Do not turn back into the arena when the ship has reached its exit marker. */
-export function escapeGateDirection(
+export function stalledCloseEncounter(
   ship: MutableCombatant,
-  gate: CombatPoint,
-  arena: StrategicCombatArenaOptions
-): CombatPoint {
-  const dx = gate.x - ship.position.x;
-  const dy = gate.y - ship.position.y;
-  if (Math.hypot(dx, dy) > 0.001) return normalize(dx, dy);
-  const closest = Math.min(gate.x, arena.width - gate.x, gate.y, arena.height - gate.y);
-  if (gate.x === closest) return { x: -1, y: 0 };
-  if (arena.width - gate.x === closest) return { x: 1, y: 0 };
-  return gate.y === closest ? { x: 0, y: -1 } : { x: 0, y: 1 };
+  enemy: MutableCombatant,
+  range: number,
+  toward: CombatPoint
+): boolean {
+  const separating =
+    (enemy.velocity.x - ship.velocity.x) * toward.x +
+    (enemy.velocity.y - ship.velocity.y) * toward.y;
+  return range < 155 && separating < 12 && enemy.tactic !== 'flee';
 }
 
 export function commitBroadside(ship: MutableCombatant, enemy: MutableCombatant) {

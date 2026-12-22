@@ -2661,3 +2661,13 @@ seed 1001 (23.36 s). Standard Mk V and VI took longer on average.
 Revisit these cases with more seeds before drawing balance conclusions.
 Stress Mk V seed 1003 still had 28.72 s without damage during repeated
 power faults. No changes were made to reactor capacity or damage.
+
+PR #522 at aaffb803, GitHub Actions job 157699123447, npm test:
+501 passed, two failed. The star-map-engagement reproduction showed the
+turret-only patrol taking too wide a pursuit course and missing the original
+1000-step deadline. Turn prediction for pursuit now requires a directional
+battery. Turret-only ships retain their original linear lead. Both audited
+drafts have directional batteries. The local-exit-gate contract required
+the gate vector in combat-flight-intent. Restored that placement without
+changing the gate rule. Both original tests passed locally after the fix.
+No test thresholds or historical hashes changed.
