@@ -1,0 +1,75 @@
+import type { CustomsChaseProgress, SectorNpcState } from '../../core/npc-types';
+import type { ChaseRecord, EngagementRuntime } from './star-map-engagement-runtime-types';
+import type { StarMapEngagementService } from './star-map-engagement-contract';
+import { npcChaseReady } from './star-map-npc-chases';
+import { distance } from './npc-engagement-geometry';
+
+const PLAYER_ID = 'player';
+
+function engagementNpc(runtime: EngagementRuntime, id: string): SectorNpcState | null {
+  return runtime.options.sectorNpcs.npcs.find(npc => npc.id === id) ?? null;
+}
+
+export function customsEngagementActions(
+  runtime: EngagementRuntime,
+  startNpcAttack: (runtime: EngagementRuntime, attacker: SectorNpcState, defender: SectorNpcState, customs?: ChaseRecord['customs'], progress?: CustomsChaseProgress) => boolean
+): Pick<
+  StarMapEngagementService,
+  'customsPlayerPursuitActive' | 'pursueCustomsPlayer' | 'pursueCustomsNpc'
+> {
+  const options = runtime.options;
+  return {
+    customsPlayerPursuitActive: () => Boolean(runtime.piratePlayerChase?.playerCustoms),
+    pursueCustomsPlayer: (patrolId, onFinished, progress, resume = false) => {
+      const patrol = engagementNpc(runtime, patrolId);
+      if (
+        !patrol ||
+        patrol.job !== 'patrol' ||
+        patrol.pirate ||
+        runtime.playerCombat ||
+        runtime.playerChase ||
+        runtime.piratePlayerChase ||
+        !npcChaseReady(runtime, patrol)
+      )
+        return false;
+      const playerPosition = options.navigation.getSnapshot().currentPosition;
+      const initialDistance = resume && progress ? progress.initialDistance : distance(options.sectorNpcs.livePosition(patrol), playerPosition);
+      if (resume) {
+        const movement = patrol.combatMovement;
+        if (!movement || movement.mode !== 'pursue' || movement.targetKind !== 'player' || movement.targetId !== PLAYER_ID) return false;
+      } else if (patrol.combatMovement ||
+        !options.sectorNpcs.startPursuit(
+          patrol,
+          'player',
+          PLAYER_ID,
+          playerPosition,
+          'Zoll-Abfangkurs'
+        )
+      )
+        return false;
+      if (progress) progress.initialDistance = initialDistance;
+      runtime.piratePlayerChase = {
+        ...(progress && { customsProgress: progress }),
+        attackerId: patrol.id,
+        targetId: PLAYER_ID,
+        initialDistance,
+        playerCustoms: onFinished,
+      };
+      options.log('ZOLL > PATROUILLE NIMMT VERFOLGUNG AUF');
+      return true;
+    },
+    pursueCustomsNpc: (patrol, target, resist, onFinished) => {
+      if (
+        patrol.job !== 'patrol' ||
+        !target.smuggler ||
+        patrol.combatMovement ||
+        target.combatMovement ||
+        !npcChaseReady(runtime, patrol) ||
+        options.fieldOwnsContact?.(patrol) ||
+        options.fieldOwnsContact?.(target)
+      )
+        return false;
+      return startNpcAttack(runtime, patrol, target, { resist, onFinished });
+    },
+  };
+}

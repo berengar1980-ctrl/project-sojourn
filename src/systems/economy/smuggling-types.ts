@@ -1,4 +1,5 @@
 import type { FactionReputationService } from '../reputation/faction-reputation-service';
+import type { CustomsChaseProgress } from '../../core/npc-types';
 import { clamp } from '../../core/numeric-geometry';
 import type { EconomyResourceId } from '../../core/economy-types';
 
@@ -47,7 +48,7 @@ export function customsInspectionChance(
     : clamp((0.07 + strength * 0.3 + attention * 0.003) * signal + modifier, 0.05, 0.68);
 }
 
-export type CustomsAction = 'papers' | 'bribe' | 'comply' | 'flee' | 'fight' | 'ack' | 'capture';
+export type CustomsAction = 'papers' | 'bribe' | 'comply' | 'flee' | 'fight' | 'ack' | 'capture' | 'escape' | 'interrupt';
 export type CustomsOutcome = 'papers' | 'bribe' | 'clear' | 'seized' | 'escaped' | 'resisted';
 
 export interface HiddenCargoHold {
@@ -59,7 +60,8 @@ export interface CustomsInspection {
   readonly locationId: string;
   readonly patrolId?: string;
   readonly strength: number;
-  stage: 'request' | 'result';
+  stage: 'request' | 'result' | 'pursuit' | 'combat';
+  chaseProgress?: CustomsChaseProgress;
   papersTried: boolean;
   bribeTried: boolean;
   outcome?: CustomsOutcome;
@@ -130,6 +132,7 @@ export interface SmugglingService {
   readonly state: SmugglingState;
   bindReputation(reputation: FactionReputationService): void;
   bindPlayerPursuit(pursue: (inspection: CustomsInspection) => boolean): void;
+  bindPlayerResistance(resist: (inspection: CustomsInspection) => boolean): void;
   underworldReputation(locationId: string): number;
   hiddenHoldPrice(locationId: string): number;
   underworldAccess(locationId: string): boolean;

@@ -3435,3 +3435,5 @@ bestehenden Crew-Templates, ohne Crew-Roster, Schiffsgefechte oder Karriere zu
 verändern. Die rein optische Farbe wird optional im taktischen Snapshot
 transportiert; direkte PvP-Gefechte haben weiterhin keine Checkpoints.
 Keine Änderung am Career-Save-Schema und keine Migration.
+
+Player customs inspections retain the pursuit or combat phase in the existing player society checkpoint. Pursuit progress (initial distance, elapsed and idle seconds, closest distance) is shared with the existing strategic chase; restore rebinds the outcome callback to the saved NPC movement without resetting its pose or clock. An unavailable patrol ends the pursuit without confiscation. A restored active player combat retains its customs context; if the combat is unavailable the inspection ends without inventing a capture. Only an actual catch or defeat by the patrol runs confiscation, and the result phase prevents duplicate settlement.

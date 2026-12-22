@@ -35,14 +35,15 @@ export function advanceChaseProgress(
   seconds: number
 ): boolean {
   const dt = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
-  chase.elapsedSeconds = (chase.elapsedSeconds ?? 0) + dt;
-  chase.idleSeconds = (chase.idleSeconds ?? 0) + dt;
-  const best = chase.bestDistance ?? chase.initialDistance;
+  const progress = chase.customsProgress ?? chase;
+  progress.elapsedSeconds = (progress.elapsedSeconds ?? 0) + dt;
+  progress.idleSeconds = (progress.idleSeconds ?? 0) + dt;
+  const best = progress.bestDistance ?? chase.initialDistance;
   if (best - currentDistance >= CHASE_PROGRESS_METERS) {
-    chase.bestDistance = currentDistance;
-    chase.idleSeconds = 0;
+    progress.bestDistance = currentDistance;
+    progress.idleSeconds = 0;
   }
-  return chase.idleSeconds >= CHASE_IDLE_SECONDS || chase.elapsedSeconds >= CHASE_MAX_SECONDS;
+  return progress.idleSeconds >= CHASE_IDLE_SECONDS || progress.elapsedSeconds >= CHASE_MAX_SECONDS;
 }
 
 function engagementNpc(runtime: EngagementRuntime, id: string): SectorNpcState | null {

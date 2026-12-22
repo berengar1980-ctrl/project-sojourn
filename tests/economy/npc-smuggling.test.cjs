@@ -244,22 +244,30 @@ const playerPatrol = createSectorNpcEconomyStates().find((item) => item.job === 
 const playerSector = createNpcSectorService(narrowsSector, [playerPatrol], { markets: market });
 const { getShipDefinition } = load('src/systems/ships/ship-registry.ts');
 let playerPosition = { x: 0, y: 0 };
-const playerEngagements = createStarMapEngagementService({
+const playerOptions = {
   sectorNpcs: playerSector,
   navigation: { getSnapshot: () => ({ currentPosition: playerPosition }) },
   getPlayerShip: () => getShipDefinition(actualSmuggler.shipId),
   log: () => {},
-});
+};
+const playerEngagements = createStarMapEngagementService(playerOptions);
+const progress = { initialDistance: 0 };
 let playerOutcome;
 assert.equal(
   playerEngagements.pursueCustomsPlayer(playerPatrol.id, (outcome) => {
     playerOutcome = outcome;
-  }),
+  }, progress),
   true
 );
 assert.equal(playerEngagements.customsPlayerPursuitActive(), true);
+const savedMovement = JSON.parse(JSON.stringify(playerPatrol.combatMovement));
+const resumed = createStarMapEngagementService(playerOptions);
+assert.equal(resumed.pursueCustomsPlayer(playerPatrol.id, (outcome) => {
+  playerOutcome = outcome;
+}, { ...progress, elapsedSeconds: 10 }, true), true);
+assert.deepEqual(playerPatrol.combatMovement, savedMovement, 'resume must not reset patrol pose');
 playerPosition = { ...playerPatrol.combatMovement.position };
-playerEngagements.tick(0.25);
+resumed.tick(0.25);
 assert.equal(playerOutcome, 'caught');
-assert.equal(playerEngagements.customsPlayerPursuitActive(), false);
+assert.equal(resumed.customsPlayerPursuitActive(), false);
 assert.equal(playerEngagements.activePlayerCombat(), null);

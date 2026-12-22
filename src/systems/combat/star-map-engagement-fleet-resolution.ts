@@ -295,6 +295,13 @@ function releasePrimaryEnemy(
   }
 }
 
+function reportPlayerCombatEnd(runtime: EngagementRuntime, enemy: SectorNpcState, model: StrategicCombatSnapshot, playerAlive: boolean, boardingOutcome?: BoardingOutcome): void {
+  const patrolAvailable = enemy.hullHp > 0 && !runtime.playerFleet?.fleet.hasEscaped(enemy.id);
+  const captured = patrolAvailable && (!playerAlive || (boardingOutcome === 'enemy_win' && model.defender.id === enemy.id) ||
+    (model.defender.id === enemy.id && model.winner === 'defender' && model.outcomeReason === 'surrender'));
+  runtime.options.onPlayerCombatEnded?.(enemy.id, captured);
+}
+
 export function finishPlayerCombat(
   runtime: EngagementRuntime,
   boardingOutcome?: BoardingOutcome
@@ -319,6 +326,7 @@ export function finishPlayerCombat(
   if (boardingOpponent || (runtime.playerEnemy.hullHp <= 0 && playerAlive)) {
     runtime.options.onPlayerVictory?.((boardingOpponent ?? runtime.playerEnemy).id);
   }
+  reportPlayerCombatEnd(runtime, runtime.playerEnemy, model, playerAlive, boardingOutcome);
   releasePrimaryEnemy(runtime, runtime.playerEnemy, boardingOpponent);
   if (!playerAlive) {
     const recovery = runtime.options.navigation.recoverToNearestDock();

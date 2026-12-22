@@ -134,14 +134,22 @@ customs.bindPlayerPursuit((inspection) => {
   pursued = inspection.patrolId;
   return true;
 });
-assert.equal(
-  customs.decide('flee', 'ship-x', 40, () => 0),
-  null
-);
+assert.equal(customs.decide('flee', 'ship-x', 40, () => 0).stage, 'pursuit');
 assert.equal(pursued, 'patrol-01');
-assert.equal(customs.state.inspection, null);
+assert.equal(customs.state.inspection.stage, 'pursuit');
+assert.equal(customs.decide('escape', 'ship-x', 40).outcome, 'escaped');
+assert.equal(customs.decide('ack', 'ship-x', 40), null);
 assert.equal(customs.startInspection('patrol', 'port', 0.6, 'patrol-01'), true);
 assert.equal(customs.decide('fight', 'ship-x', 40).outcome, 'resisted');
+customs.bindPlayerResistance(() => true);
+assert.equal(customs.decide('ack', 'ship-x', 40).stage, 'combat');
+seizedPlayer.cargo.narcotics = { qty: 3, totalCost: 3000 };
+assert.equal(customs.decide('capture', 'ship-x', 40, () => 0).outcome, 'seized');
+assert.equal(seizedPlayer.cargo.narcotics, undefined);
+const afterCapture = seizedPlayer.credits;
+customs.decide('capture', 'ship-x', 40, () => 0);
+assert.equal(seizedPlayer.credits, afterCapture, 'battle settlement must not be repeated');
+assert.equal(customs.decide('ack', 'ship-x', 40), null);
 
 const controller = readModuleSource(root, 'src/app/game-controller.ts');
 const combatResultGuard = readModuleSource(root, 'src/app/game-controller-combat-result-guard.ts');

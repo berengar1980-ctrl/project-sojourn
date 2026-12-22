@@ -43,6 +43,14 @@ export interface NpcTravelState {
   replanCooldown?: number;
 }
 
+/** Persisted progress for customs-owned strategic chases using the existing chase clock. */
+export interface CustomsChaseProgress {
+  initialDistance: number;
+  elapsedSeconds?: number;
+  idleSeconds?: number;
+  bestDistance?: number;
+}
+
 export interface NpcCombatMovementState extends PhysicalShipState {
   mode: NpcCombatMovementMode;
   navigationCheckpoint?: InertialNavigationCheckpoint;

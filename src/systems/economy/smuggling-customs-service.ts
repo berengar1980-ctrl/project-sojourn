@@ -101,6 +101,7 @@ interface DecisionContext {
   readonly bribeQuote: SmugglingService['bribeQuote'];
   readonly adjustSuspicion: (delta: number) => void;
   pursue?: (inspection: CustomsInspection) => boolean;
+  resist?: (inspection: CustomsInspection) => boolean;
 }
 function performInspection(
   ctx: DecisionContext,
@@ -162,15 +163,40 @@ function attemptFlee(
   ctx: DecisionContext,
   inspection: CustomsInspection
 ): CustomsInspection | null {
+  inspection.chaseProgress = { initialDistance: 0 };
   if (!inspection.patrolId || !ctx.pursue?.(inspection)) {
+    delete inspection.chaseProgress;
     inspection.summary =
       'Du kannst dieses Abfangmanöver derzeit nicht beginnen. Weitere Optionen stehen zur Verfügung.';
     return inspection;
   }
   ctx.adjustSuspicion(18);
+  inspection.stage = 'pursuit';
+  return inspection;
+}
+function acknowledgeCustoms(ctx: DecisionContext, inspection: CustomsInspection): CustomsInspection | null {
+  if (inspection.outcome === 'resisted' && ctx.resist) {
+    if (ctx.resist(inspection)) inspection.stage = 'combat';
+    else finish(inspection, 'clear', 'Patrouille nicht mehr im Abfangbereich · Widerstand registriert');
+    return inspection;
+  }
   ctx.state.inspection = null;
   return null;
 }
+
+function resolveActiveCustoms(ctx: DecisionContext, inspection: CustomsInspection, action: CustomsAction, shipId: string, rng: () => number): CustomsInspection {
+  if (action === 'capture') {
+    delete inspection.chaseProgress;
+    return performInspection(ctx, inspection, shipId, rng, true, 0.18);
+  }
+  if (action === 'escape' || action === 'interrupt') {
+    delete inspection.chaseProgress;
+    return finish(inspection, action === 'escape' ? 'escaped' : 'clear',
+      action === 'escape' ? 'Patrouille entkommen · keine Beschlagnahmung' : 'Zoll-Abfangkurs beendet');
+  }
+  return inspection;
+}
+
 function resolveCustomsDecision(
   ctx: DecisionContext,
   action: CustomsAction,
@@ -181,8 +207,10 @@ function resolveCustomsDecision(
   const inspection = ctx.state.inspection;
   if (!inspection) return null;
   if (action === 'ack' && inspection.stage === 'result') {
-    ctx.state.inspection = null;
-    return null;
+    return acknowledgeCustoms(ctx, inspection);
+  }
+  if (inspection.stage === 'pursuit' || inspection.stage === 'combat') {
+    return resolveActiveCustoms(ctx, inspection, action, shipId, rng);
   }
   if (inspection.stage !== 'request') return inspection;
   if (action === 'papers' && !inspection.papersTried) return attemptPapers(ctx, inspection, rng);
@@ -218,7 +246,7 @@ export function createSmugglingCustomsService(
   adjustSuspicion: (delta: number) => void
 ): Pick<
   SmugglingService,
-  'scan' | 'inspectionChance' | 'startInspection' | 'bribeQuote' | 'decide' | 'bindPlayerPursuit'
+  'scan' | 'inspectionChance' | 'startInspection' | 'bribeQuote' | 'decide' | 'bindPlayerPursuit' | 'bindPlayerResistance'
 > {
   const scan: SmugglingService['scan'] = (strength, shipId, rng = Math.random) =>
     scanCargo(
@@ -239,6 +267,9 @@ export function createSmugglingCustomsService(
     bribeQuote,
     bindPlayerPursuit(pursue) {
       ctx.pursue = pursue;
+    },
+    bindPlayerResistance(resist) {
+      ctx.resist = resist;
     },
     inspectionChance(source: CustomsSource, security, shipId, locationId) {
       const strength = customsSecurityStrength(security);

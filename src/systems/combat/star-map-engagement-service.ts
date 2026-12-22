@@ -1,4 +1,5 @@
 import { combatProfileThreat, raidOpportunity, raidTargetScore } from '../npcs/npc-raid-risk';
+import { customsEngagementActions } from './star-map-customs-engagements';
 import { startFreightAmbush } from './freight-ambush';
 import {
   approachRaid,
@@ -383,64 +384,6 @@ function tickEngagements(runtime: EngagementRuntime, deltaSeconds: number): void
   }
 }
 
-function customsEngagementActions(
-  runtime: EngagementRuntime
-): Pick<
-  StarMapEngagementService,
-  'customsPlayerPursuitActive' | 'pursueCustomsPlayer' | 'pursueCustomsNpc'
-> {
-  const options = runtime.options;
-  return {
-    customsPlayerPursuitActive: () => Boolean(runtime.piratePlayerChase?.playerCustoms),
-    pursueCustomsPlayer: (patrolId, onFinished) => {
-      const patrol = engagementNpc(runtime, patrolId);
-      if (
-        !patrol ||
-        patrol.job !== 'patrol' ||
-        patrol.pirate ||
-        patrol.combatMovement ||
-        runtime.playerCombat ||
-        runtime.playerChase ||
-        runtime.piratePlayerChase ||
-        !npcChaseReady(runtime, patrol)
-      )
-        return false;
-      const playerPosition = options.navigation.getSnapshot().currentPosition;
-      const initialDistance = distance(options.sectorNpcs.livePosition(patrol), playerPosition);
-      if (
-        !options.sectorNpcs.startPursuit(
-          patrol,
-          'player',
-          PLAYER_ID,
-          playerPosition,
-          'Zoll-Abfangkurs'
-        )
-      )
-        return false;
-      runtime.piratePlayerChase = {
-        attackerId: patrol.id,
-        targetId: PLAYER_ID,
-        initialDistance,
-        playerCustoms: onFinished,
-      };
-      options.log('ZOLL > PATROUILLE NIMMT VERFOLGUNG AUF');
-      return true;
-    },
-    pursueCustomsNpc: (patrol, target, resist, onFinished) => {
-      if (
-        patrol.job !== 'patrol' ||
-        !target.smuggler ||
-        patrol.combatMovement ||
-        target.combatMovement ||
-        !npcChaseReady(runtime, patrol) ||
-        options.fieldOwnsContact?.(patrol) ||
-        options.fieldOwnsContact?.(target)
-      )
-        return false;
-      return startNpcAttack(runtime, patrol, target, { resist, onFinished });
-    },
-  };
-}
 function arenaEngagementActions(
   runtime: EngagementRuntime
 ): Pick<StarMapEngagementService, 'engageNpcsInArena'> {
@@ -491,7 +434,7 @@ export function createStarMapEngagementService(
       cargoValue: 0,
     }),
     engageNpcNow: (npcId) => engageNpc(runtime, npcId),
-    ...customsEngagementActions(runtime),
+    ...customsEngagementActions(runtime, startNpcAttack),
     engagePirateAmbush: (ids, locationId) =>
       startFreightAmbush(runtime, ids, locationId, beginPlayerCombat),
     engageNpcInArena: (npcId, arena, playerInitiated) =>

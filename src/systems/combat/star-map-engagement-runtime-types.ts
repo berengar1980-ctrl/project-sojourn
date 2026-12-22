@@ -1,5 +1,5 @@
 import type { StrategicCombatSnapshot } from './strategic-combat-types';
-import type { SectorNpcState } from '../../core/npc-types';
+import type { CustomsChaseProgress, SectorNpcState } from '../../core/npc-types';
 import type { StrategicCombatService } from './strategic-combat-service';
 import type { StarMapEngagementOptions } from './star-map-engagement-contract';
 import type { CareerFleetEncounter } from './career-fleet-encounter';
@@ -8,6 +8,7 @@ export interface ChaseRecord {
   readonly attackerId: string;
   readonly targetId: string;
   readonly initialDistance: number;
+  customsProgress?: CustomsChaseProgress;
   elapsedSeconds?: number;
   idleSeconds?: number;
   bestDistance?: number;

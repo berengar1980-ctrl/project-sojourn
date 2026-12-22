@@ -68,13 +68,24 @@ function validSmugglingHolds(
   );
 }
 
+function validActiveCustoms(value: Record<string, unknown>): boolean {
+  if (value.stage !== 'pursuit' && value.stage !== 'combat') return value.chaseProgress === undefined;
+  if (value.source !== 'patrol' || typeof value.patrolId !== 'string' || !value.patrolId) return false;
+  if (value.stage === 'combat') return value.outcome === 'resisted' && value.chaseProgress === undefined;
+  const progress = value.chaseProgress;
+  return record(progress) && ['initialDistance', 'elapsedSeconds', 'idleSeconds', 'bestDistance'].every(key => {
+    const n = progress[key];
+    return (key !== 'initialDistance' && n === undefined) || (typeof n === 'number' && Number.isFinite(n) && n >= 0);
+  });
+}
 function validSmugglingInspection(value: unknown): boolean {
   if (value === null) return true;
   if (!record(value)) return false;
   return (
     ['harbor', 'patrol'].includes(value.source as string) &&
     typeof value.locationId === 'string' &&
-    ['request', 'result'].includes(value.stage as string) &&
+    ['request', 'result', 'pursuit', 'combat'].includes(value.stage as string) &&
+    validActiveCustoms(value) &&
     typeof value.papersTried === 'boolean' &&
     typeof value.bribeTried === 'boolean' &&
     typeof value.strength === 'number' &&

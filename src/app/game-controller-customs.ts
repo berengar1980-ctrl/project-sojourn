@@ -1,5 +1,5 @@
 import type { ShipDefinition } from '../core/ship-types';
-import { customsSecurityStrength } from '../systems/economy/smuggling-types';
+import { customsSecurityStrength, type CustomsInspection } from '../systems/economy/smuggling-types';
 import { isSecurityDrone } from '../core/security-drone';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { sectorPortByLocationId, sectorPorts } from '../data/ports/sector-ports';
@@ -24,6 +24,32 @@ function normalCapacity(context: ControllerRuntimeContext): number {
     installed: context.loadouts.get(ship),
   }).cargoCapacityTons;
 }
+function startCustomsPursuit(context: ControllerRuntimeContext, inspection: CustomsInspection, resume = false): boolean {
+  if (!inspection.patrolId) return false;
+  return context.engagements.pursueCustomsPlayer(inspection.patrolId, (outcome) => {
+    const action = outcome === 'caught' ? 'capture' : outcome === 'escaped' ? 'escape' : 'interrupt';
+    context.economy.smuggling.decide(action, context.state.activeShip.id, normalCapacity(context));
+  }, inspection.chaseProgress, resume);
+}
+export function initializeCustoms(context: ControllerRuntimeContext): void {
+  const smuggling = context.economy.smuggling;
+  smuggling.bindPlayerPursuit((inspection) => startCustomsPursuit(context, inspection));
+  smuggling.bindPlayerResistance((inspection) =>
+    Boolean(inspection.patrolId && context.engagements.engageNpcNow(inspection.patrolId))
+  );
+  const inspection = smuggling.state.inspection;
+  if (inspection?.stage === 'pursuit' && !startCustomsPursuit(context, inspection, true)) {
+    smuggling.decide('interrupt', context.state.activeShip.id, normalCapacity(context));
+  } else if (inspection?.stage === 'combat' && !context.engagements.activePlayerCombat()) {
+    smuggling.decide('interrupt', context.state.activeShip.id, normalCapacity(context));
+  }
+}
+export function completeCustomsCombat(context: ControllerRuntimeContext, enemyId: string, captured: boolean): void {
+  const smuggling = context.economy.smuggling;
+  const inspection = smuggling.state.inspection;
+  if (inspection?.stage !== 'combat' || inspection.patrolId !== enemyId) return;
+  smuggling.decide(captured ? 'capture' : 'escape', context.state.activeShip.id, normalCapacity(context));
+}
 function showInspection(context: ControllerRuntimeContext): void {
   activePanels.get(context)?.destroy();
   const current = context.economy.smuggling.state.inspection;
@@ -33,43 +59,15 @@ function showInspection(context: ControllerRuntimeContext): void {
       ? 'ZOLL > HAFENKONTROLLE ANGEORDNET'
       : 'FLOTTENPATROUILLE > FRACHTKONTROLLE ANGEORDNET'
   );
-  context.economy.smuggling.bindPlayerPursuit((inspection) => {
-    if (!inspection.patrolId) return false;
-    return context.engagements.pursueCustomsPlayer(inspection.patrolId, (outcome) => {
-      context.systemLog.write(
-        'ZOLL > ' +
-          (outcome === 'caught'
-            ? 'PATROUILLE HAT DICH EINGEHOLT'
-            : outcome === 'escaped'
-              ? 'FLUCHT GELUNGEN'
-              : 'ABFANGKURS BEENDET')
-      );
-      if (outcome !== 'caught') return;
-      const smuggling = context.economy.smuggling;
-      if (
-        smuggling.startInspection(
-          'patrol',
-          inspection.locationId,
-          inspection.strength,
-          inspection.patrolId
-        )
-      ) {
-        smuggling.decide('capture', context.state.activeShip.id, normalCapacity(context));
-        showInspection(context);
-      }
-    });
-  });
   const panel = createCustomsInspectionPanel(
     context.root,
     context.economy.smuggling,
     context.state.activeShip.id,
     normalCapacity(context),
-    (outcome, patrolId) => {
+    (outcome) => {
       activePanels.delete(context);
       context.systemLog.write('ZOLL > ' + (outcome ?? 'FREIGABE').toUpperCase());
-      if (outcome === 'resisted' && patrolId) {
-        context.engagements.engageNpcNow(patrolId);
-      }
+
     }
   );
   activePanels.set(context, panel);
@@ -89,7 +87,8 @@ export function canSwitchSmugglingShip(
 /** An imposed customs inspection freezes sector movement while the modal is open. */
 export function tickCustoms(context: ControllerRuntimeContext): boolean {
   if (hasPendingLegalDemand(context)) return true;
-  if (!context.economy.smuggling.state.inspection) return false;
+  const inspection = context.economy.smuggling.state.inspection;
+  if (!inspection || inspection.stage === 'pursuit' || inspection.stage === 'combat') return false;
   if (!activePanels.has(context)) showInspection(context);
   return true;
 }

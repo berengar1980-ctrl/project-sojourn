@@ -4,7 +4,7 @@ import type { LocalAsteroid } from '../../core/local-space-types';
 import type { StrategicCombatBystander } from './strategic-combat-bystander-types';
 import type { FieldWitness } from './career-fleet-encounter';
 import type { ParallelNativeDuels } from './parallel-native-duels';
-import type { SectorNpcState } from '../../core/npc-types';
+import type { CustomsChaseProgress, SectorNpcState } from '../../core/npc-types';
 import type { BoardingOutcome } from '../../core/boarding-types';
 import type { ShipDefinition } from '../../core/ship-types';
 import type { WorldMap } from '../../core/world-types';
@@ -31,7 +31,9 @@ export interface StarMapEngagementService {
   engageNpcNow(npcId: string): boolean;
   pursueCustomsPlayer(
     patrolId: string,
-    onFinished: (outcome: 'caught' | 'escaped' | 'interrupted') => void
+    onFinished: (outcome: 'caught' | 'escaped' | 'interrupted') => void,
+    progress?: CustomsChaseProgress,
+    resume?: boolean
   ): boolean;
   customsPlayerPursuitActive(): boolean;
   engagePirateAmbush?(npcIds: readonly string[], locationId: string): boolean;
@@ -85,6 +87,7 @@ export interface StarMapEngagementOptions {
   readonly patrolOnDuty?: () => boolean;
   readonly onPlayerAttack?: (npc: SectorNpcState) => void;
   readonly onPlayerVictory?: (id: string) => void;
+  readonly onPlayerCombatEnded?: (enemyId: string, captured: boolean) => void;
   /** Optional diagnostics; not involved in combat decisions. */
   readonly onNpcFleetStarted?: () => void;
   readonly onNpcFleetFinished?: () => void;

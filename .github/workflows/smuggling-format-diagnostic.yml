@@ -1,0 +1,42 @@
+name: Smuggling branch diagnostic
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    if: github.head_ref == 'feature/smuggling-customs-completion'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Format and report diff
+        run: |
+          npm exec prettier -- --write src/systems/combat/star-map-customs-engagements.ts src/systems/combat/star-map-engagement-service.ts src/core/npc-types.ts src/systems/combat/star-map-engagement-runtime-types.ts src/systems/combat/star-map-npc-chases.ts src/systems/economy/smuggling-types.ts src/systems/economy/smuggling-customs-service.ts src/ui/customs/customs-inspection-panel.ts src/systems/combat/star-map-engagement-contract.ts src/systems/combat/star-map-engagement-fleet-resolution.ts src/app/game-controller-customs.ts src/app/game-controller.ts src/systems/persistence/career-player-society.ts tests/economy/smuggling-customs.test.cjs docs/CAREER_PERSISTENCE_OWNERS.json tests/persistence/career-player-society.test.cjs tests/economy/npc-smuggling.test.cjs docs/CAREER_PERSISTENCE.md
+          git diff --no-color
+      - name: TypeScript
+        if: always()
+        run: npm run typecheck
+      - name: Lint
+        if: always()
+        run: npm run lint
+      - name: Targeted tests
+        if: always()
+        run: |
+          node tests/economy/smuggling-customs.test.cjs
+          node tests/economy/npc-smuggling.test.cjs
+          node tests/persistence/career-player-society.test.cjs
+          node tests/quality/architecture.test.cjs
+      - name: Dependencies
+        if: always()
+        run: npm run deps:check
+      - name: Persistence
+        if: always()
+        run: npm run persistence:check
