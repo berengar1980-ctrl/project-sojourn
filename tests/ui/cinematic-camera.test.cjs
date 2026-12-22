@@ -134,3 +134,49 @@ console.log('PASS cinematic camera restoration, fleet framing, profiles and weig
     assert.equal(observeWindow(), undefined);
   }
 }
+
+{
+  const { appendCombatImpacts } = loadStandaloneTypeScriptModule(
+    root,
+    'src/ui/combat/combat-effect-clock.ts'
+  );
+  const tracker = new CinematicEvents();
+  const recentImpacts = Array.from({ length: 64 }, (_, serial) => ({
+    serial,
+    target: 'defender',
+    layer: 'shield',
+    position: { x: 1, y: 2 },
+  }));
+  const state = { ...first, recentImpacts, lastImpact: recentImpacts.at(-1) };
+  const live = collectShips([state]);
+  const sample = () => tracker.observe([state], live, escaped);
+  const effects = [];
+  assert.equal(sample(), undefined);
+  let scans = 0;
+  const iterator = recentImpacts[Symbol.iterator].bind(recentImpacts);
+  recentImpacts[Symbol.iterator] = () => {
+    scans++;
+    return iterator();
+  };
+  for (let i = 0; i < 120; i++) {
+    assert.equal(sample(), undefined);
+    assert.equal(appendCombatImpacts(state, effects, 63, i / 60), 63);
+  }
+  assert.equal(scans, 0, 'unchanged native history is not traversed on live frames');
+  const hit = { ...state.lastImpact, serial: 64, mineBlast: {}, targetShipId: 'former-target' };
+  recentImpacts.shift();
+  recentImpacts.push(hit);
+  state.lastImpact = hit;
+  assert.equal(sample()?.shipId, 'former-target');
+  assert.equal(sample(), undefined);
+  assert.equal(appendCombatImpacts(state, effects, 63, 2), 64);
+  assert.equal(effects.length, 1);
+  recentImpacts.push({ ...hit, serial: 65, mineBlast: undefined });
+  assert.equal(
+    appendCombatImpacts(state, effects, 64, 3),
+    65,
+    'contact spark after last weapon impact'
+  );
+  tracker.reset();
+  assert.equal(sample(), undefined);
+}

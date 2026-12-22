@@ -2671,3 +2671,16 @@ drafts have directional batteries. The local-exit-gate contract required
 the gate vector in combat-flight-intent. Restored that placement without
 changing the gate rule. Both original tests passed locally after the fix.
 No test thresholds or historical hashes changed.
+
+### Cinematic performance follow-up on #522
+
+The impact clock and cinematic observer now consume only new serials.
+The observer keeps previous health and ram timestamps instead of copying
+entire ship views. The hidden combat panel skips HUD work after the live
+renderer and defeat lifecycle run. No gameplay writes or new persistence.
+The cinematic camera test exercises 120 unchanged frames, a rolling
+window, an old target, a contact spark and reset. In a local Node sample
+of 5000 observations of six unchanged duels with 64 impacts and 80 log
+entries each, median event processing fell from 1744 ms to 307 ms over
+three runs. This isolates event processing and excludes canvas painting,
+simulation, GPU and browser frame timing. No change to F01–F09 acceptance.
