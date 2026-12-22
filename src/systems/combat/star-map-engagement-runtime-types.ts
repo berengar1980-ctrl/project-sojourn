@@ -34,6 +34,8 @@ export interface EngagementRuntime {
   playerCombat: StrategicCombatService | null;
   playerFleet: CareerFleetEncounter | null;
   playerEnemy: SectorNpcState | null;
+  /** Existing NPC customs encounter transferred to the player fleet; transient. */
+  playerCustomsCombat?: BackgroundCombat;
   piratePlayerChase: ChaseRecord | null;
   readonly npcChases: Map<string, ChaseRecord>;
   readonly npcChaseCooldowns: Map<string, number>;

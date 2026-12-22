@@ -49,6 +49,7 @@ import {
   resolveBackgroundCombats,
   reportFieldFleetLosses,
   reportNpcBoardingResults,
+  reportJoinedCustomsBoarding,
   restorePlayerFleet,
 } from './star-map-engagement-fleet-resolution';
 import { distance, pairKey } from './npc-engagement-geometry';
@@ -383,7 +384,9 @@ function tickEngagements(runtime: EngagementRuntime, deltaSeconds: number): void
       (npc) => runtime.options.sectorNpcs.markEngaged(npc, 'player', PLAYER_ID, 'Flottengefecht')
     );
     runtime.playerFleet.tick(deltaSeconds);
-    reportNpcBoardingResults(runtime, runtime.playerFleet);
+    reportNpcBoardingResults(runtime, runtime.playerFleet, (result) =>
+      reportJoinedCustomsBoarding(runtime, result)
+    );
     reportFieldFleetLosses(runtime, runtime.playerFleet);
   }
 }
