@@ -193,18 +193,24 @@ export function reportFieldFleetLosses(
 
 export function reportNpcBoardingResults(
   runtime: EngagementRuntime,
-  encounter: CareerFleetEncounter
+  encounter: CareerFleetEncounter,
+  afterResult?: (result: StrategicCombatSnapshot) => void
 ): void {
   for (const result of encounter.fleet.drainNpcBoardingResults()) {
     const attacker = encounter.members.get(result.attacker.id);
     const defender = encounter.members.get(result.defender.id);
     if (attacker && defender) runtime.options.onNpcCombatEnded?.(result, attacker, defender);
+    afterResult?.(result);
     runtime.options.log('NPC COMBAT > ' + result.lastEvent.toUpperCase());
   }
 }
 
 function settleCustomsCombat(entry: BackgroundCombat, model: StrategicCombatSnapshot): void {
-  if (!entry.customs || !entry.fleet.members.has(entry.second.id)) return;
+  if (!entry.customs) return;
+  if (!entry.fleet.members.has(entry.second.id)) {
+    entry.customs.onFinished('interrupted');
+    return;
+  }
   const fleet = entry.fleet.fleet.getSnapshot();
   if (fleet.escapedShipIds.includes(entry.second.id) || !entry.fleet.members.has(entry.first.id)) {
     entry.customs.onFinished('escaped');
@@ -215,7 +221,7 @@ function settleCustomsCombat(entry: BackgroundCombat, model: StrategicCombatSnap
     (model.outcomeReason === 'boarding' || model.outcomeReason === 'surrender')
   ) {
     entry.customs.onFinished('caught');
-  }
+  } else entry.customs.onFinished('interrupted');
 }
 
 export function resolveBackgroundCombats(runtime: EngagementRuntime, deltaSeconds: number): void {
@@ -231,7 +237,12 @@ export function resolveBackgroundCombats(runtime: EngagementRuntime, deltaSecond
       )
     );
     measurePerformance('sim.combat.advance', () => entry.fleet.tick(deltaSeconds));
-    reportNpcBoardingResults(runtime, entry.fleet);
+    reportNpcBoardingResults(runtime, entry.fleet, (result) => {
+      if (!entry.customs || !result.winner) return;
+      const winner = result[result.winner];
+      const loser = result[result.winner === 'attacker' ? 'defender' : 'attacker'];
+      if (winner.id === entry.first.id && loser.id === entry.second.id) entry.customs.onFinished('caught');
+    });
     reportFieldFleetLosses(runtime, entry.fleet);
     if (!entry.fleet.fleet.isFinished()) continue;
     const model = entry.combat.getSnapshot();

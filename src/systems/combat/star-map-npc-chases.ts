@@ -198,6 +198,7 @@ function settleChaseContact(
     return;
   }
   releaseAbandonedChase(runtime, attacker, target, chase, 'Gefecht nicht verfügbar');
+  chase.customs?.onFinished('interrupted');
 }
 export function updateNpcChases(
   runtime: EngagementRuntime,
@@ -217,12 +218,14 @@ export function updateNpcChases(
       !ownsNpcReaction(target, chase.attackerId)
     ) {
       releaseAbandonedChase(runtime, attacker, target, chase, 'Abfangversuch beendet');
+      chase.customs?.onFinished('interrupted');
       continue;
     }
     const attackerShip = getShipDefinition(attacker.shipId);
     const targetShip = getShipDefinition(target.shipId);
     if (!attackerShip || !targetShip) {
       releaseAbandonedChase(runtime, attacker, target, chase, 'Ziel nicht verfügbar');
+      chase.customs?.onFinished('interrupted');
       continue;
     }
     const attackerPosition = runtime.options.sectorNpcs.livePosition(attacker);

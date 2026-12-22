@@ -51,6 +51,14 @@ export interface CustomsChaseProgress {
   bestDistance?: number;
 }
 
+export interface NpcCustomsPursuit {
+  readonly patrolId: string;
+  readonly resist: boolean;
+  readonly evidence: readonly { readonly id: string; readonly qty: number }[];
+  readonly progress: CustomsChaseProgress;
+  phase: 'pursuit' | 'combat';
+}
+
 export interface NpcCombatMovementState extends PhysicalShipState {
   mode: NpcCombatMovementMode;
   navigationCheckpoint?: InertialNavigationCheckpoint;
@@ -84,6 +92,7 @@ export interface SectorNpcState extends NpcEconomyState {
   /** Risk traders use the same physical cargo and travel economy as other freighters. */
   smuggler?: boolean;
   smugglingConcealment?: number;
+  smugglingPursuit?: NpcCustomsPursuit;
   smugglingSuspicion?: number;
   smugglingProtectionFaction?: 'pirates' | 'pirates2';
   smugglingInspections?: number;

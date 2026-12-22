@@ -174,25 +174,44 @@ function attemptFlee(
   inspection.stage = 'pursuit';
   return inspection;
 }
-function acknowledgeCustoms(ctx: DecisionContext, inspection: CustomsInspection): CustomsInspection | null {
+function acknowledgeCustoms(
+  ctx: DecisionContext,
+  inspection: CustomsInspection
+): CustomsInspection | null {
   if (inspection.outcome === 'resisted' && ctx.resist) {
     if (ctx.resist(inspection)) inspection.stage = 'combat';
-    else finish(inspection, 'clear', 'Patrouille nicht mehr im Abfangbereich · Widerstand registriert');
+    else
+      finish(
+        inspection,
+        'clear',
+        'Patrouille nicht mehr im Abfangbereich · Widerstand registriert'
+      );
     return inspection;
   }
   ctx.state.inspection = null;
   return null;
 }
 
-function resolveActiveCustoms(ctx: DecisionContext, inspection: CustomsInspection, action: CustomsAction, shipId: string, rng: () => number): CustomsInspection {
+function resolveActiveCustoms(
+  ctx: DecisionContext,
+  inspection: CustomsInspection,
+  action: CustomsAction,
+  shipId: string,
+  rng: () => number
+): CustomsInspection {
   if (action === 'capture') {
     delete inspection.chaseProgress;
     return performInspection(ctx, inspection, shipId, rng, true, 0.18);
   }
   if (action === 'escape' || action === 'interrupt') {
     delete inspection.chaseProgress;
-    return finish(inspection, action === 'escape' ? 'escaped' : 'clear',
-      action === 'escape' ? 'Patrouille entkommen · keine Beschlagnahmung' : 'Zoll-Abfangkurs beendet');
+    return finish(
+      inspection,
+      action === 'escape' ? 'escaped' : 'clear',
+      action === 'escape'
+        ? 'Patrouille entkommen · keine Beschlagnahmung'
+        : 'Zoll-Abfangkurs beendet'
+    );
   }
   return inspection;
 }
@@ -246,7 +265,13 @@ export function createSmugglingCustomsService(
   adjustSuspicion: (delta: number) => void
 ): Pick<
   SmugglingService,
-  'scan' | 'inspectionChance' | 'startInspection' | 'bribeQuote' | 'decide' | 'bindPlayerPursuit' | 'bindPlayerResistance'
+  | 'scan'
+  | 'inspectionChance'
+  | 'startInspection'
+  | 'bribeQuote'
+  | 'decide'
+  | 'bindPlayerPursuit'
+  | 'bindPlayerResistance'
 > {
   const scan: SmugglingService['scan'] = (strength, shipId, rng = Math.random) =>
     scanCargo(

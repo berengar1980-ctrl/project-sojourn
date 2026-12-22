@@ -84,7 +84,10 @@ export function createCustomsInspectionPanel(
         const action = button.dataset.customsAction as CustomsAction;
         const before = smuggling.state.inspection;
         smuggling.decide(action, shipId, normalCapacity);
-        if (!smuggling.state.inspection || ['pursuit', 'combat'].includes(smuggling.state.inspection.stage)) {
+        if (
+          !smuggling.state.inspection ||
+          ['pursuit', 'combat'].includes(smuggling.state.inspection.stage)
+        ) {
           backdrop.remove();
           onClosed(action === 'flee' ? 'Verfolgung begonnen' : before?.outcome, before?.patrolId);
           return;

@@ -50,7 +50,12 @@ import {
 import { createInitialControllerState } from './game-controller-initial-state';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import type { WorldMap, WorldPoint } from '../core/world-types';
-import { completeCustomsCombat, initializeCustoms, inspectDockArrival, inspectPatrolTravel } from './game-controller-customs';
+import {
+  completeCustomsCombat,
+  initializeCustoms,
+  inspectDockArrival,
+  inspectPatrolTravel,
+} from './game-controller-customs';
 import { createControllerCampaignServicesWithActions } from './game-controller-campaign-setup';
 import { createCampaignNavigationTracker } from './game-controller-campaign-events';
 import { syncFieldAutopilot, tickControllerScene } from './game-controller-scene-tick';

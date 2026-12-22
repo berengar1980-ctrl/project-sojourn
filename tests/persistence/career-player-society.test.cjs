@@ -91,16 +91,33 @@ assert.equal(migratedCorsairs.reputation.score('pirates2'), 45);
 
 original.smuggling.startInspection('patrol', 'port', 0.8, 'patrol-1');
 original.smuggling.bindPlayerPursuit((inspection) => {
-  Object.assign(inspection.chaseProgress, { initialDistance: 500, elapsedSeconds: 30, idleSeconds: 4, bestDistance: 320 });
+  Object.assign(inspection.chaseProgress, {
+    initialDistance: 500,
+    elapsedSeconds: 30,
+    idleSeconds: 4,
+    bestDistance: 320,
+  });
   return true;
 });
 original.smuggling.decide('flee', 'test-ship', 40);
 const pursuitSave = captureCareerPlayerSociety(original);
-const restoredPursuit = stageCareerPlayerSociety(pursuitSave, player, [], ['test-ship'], ['directorate', 'pirates']);
+const restoredPursuit = stageCareerPlayerSociety(
+  pursuitSave,
+  player,
+  [],
+  ['test-ship'],
+  ['directorate', 'pirates']
+);
 assert.equal(restoredPursuit.smuggling.state.inspection.stage, 'pursuit');
-assert.deepEqual(restoredPursuit.smuggling.state.inspection.chaseProgress, pursuitSave.smuggling.inspection.chaseProgress);
+assert.deepEqual(
+  restoredPursuit.smuggling.state.inspection.chaseProgress,
+  pursuitSave.smuggling.inspection.chaseProgress
+);
 restoredPursuit.smuggling.state.inspection.chaseProgress.elapsedSeconds += 2;
 assert.equal(pursuitSave.smuggling.inspection.chaseProgress.elapsedSeconds, 30);
 const badPursuit = JSON.parse(JSON.stringify(pursuitSave));
 badPursuit.smuggling.inspection.chaseProgress.initialDistance = -1;
-assert.throws(() => stageCareerPlayerSociety(badPursuit, player, [], ['test-ship'], ['directorate', 'pirates']), /smuggling/);
+assert.throws(
+  () => stageCareerPlayerSociety(badPursuit, player, [], ['test-ship'], ['directorate', 'pirates']),
+  /smuggling/
+);

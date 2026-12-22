@@ -1,5 +1,8 @@
 import type { ShipDefinition } from '../core/ship-types';
-import { customsSecurityStrength, type CustomsInspection } from '../systems/economy/smuggling-types';
+import {
+  customsSecurityStrength,
+  type CustomsInspection,
+} from '../systems/economy/smuggling-types';
 import { isSecurityDrone } from '../core/security-drone';
 import { narrowsSector } from '../data/maps/narrows-sector';
 import { sectorPortByLocationId, sectorPorts } from '../data/ports/sector-ports';
@@ -24,12 +27,26 @@ function normalCapacity(context: ControllerRuntimeContext): number {
     installed: context.loadouts.get(ship),
   }).cargoCapacityTons;
 }
-function startCustomsPursuit(context: ControllerRuntimeContext, inspection: CustomsInspection, resume = false): boolean {
+function startCustomsPursuit(
+  context: ControllerRuntimeContext,
+  inspection: CustomsInspection,
+  resume = false
+): boolean {
   if (!inspection.patrolId) return false;
-  return context.engagements.pursueCustomsPlayer(inspection.patrolId, (outcome) => {
-    const action = outcome === 'caught' ? 'capture' : outcome === 'escaped' ? 'escape' : 'interrupt';
-    context.economy.smuggling.decide(action, context.state.activeShip.id, normalCapacity(context));
-  }, inspection.chaseProgress, resume);
+  return context.engagements.pursueCustomsPlayer(
+    inspection.patrolId,
+    (outcome) => {
+      const action =
+        outcome === 'caught' ? 'capture' : outcome === 'escaped' ? 'escape' : 'interrupt';
+      context.economy.smuggling.decide(
+        action,
+        context.state.activeShip.id,
+        normalCapacity(context)
+      );
+    },
+    inspection.chaseProgress,
+    resume
+  );
 }
 export function initializeCustoms(context: ControllerRuntimeContext): void {
   const smuggling = context.economy.smuggling;
@@ -44,11 +61,19 @@ export function initializeCustoms(context: ControllerRuntimeContext): void {
     smuggling.decide('interrupt', context.state.activeShip.id, normalCapacity(context));
   }
 }
-export function completeCustomsCombat(context: ControllerRuntimeContext, enemyId: string, captured: boolean): void {
+export function completeCustomsCombat(
+  context: ControllerRuntimeContext,
+  enemyId: string,
+  captured: boolean
+): void {
   const smuggling = context.economy.smuggling;
   const inspection = smuggling.state.inspection;
   if (inspection?.stage !== 'combat' || inspection.patrolId !== enemyId) return;
-  smuggling.decide(captured ? 'capture' : 'escape', context.state.activeShip.id, normalCapacity(context));
+  smuggling.decide(
+    captured ? 'capture' : 'escape',
+    context.state.activeShip.id,
+    normalCapacity(context)
+  );
 }
 function showInspection(context: ControllerRuntimeContext): void {
   activePanels.get(context)?.destroy();
@@ -67,7 +92,6 @@ function showInspection(context: ControllerRuntimeContext): void {
     (outcome) => {
       activePanels.delete(context);
       context.systemLog.write('ZOLL > ' + (outcome ?? 'FREIGABE').toUpperCase());
-
     }
   );
   activePanels.set(context, panel);

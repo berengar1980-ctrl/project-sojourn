@@ -58,18 +58,33 @@ export function customsEngagementActions(
       options.log('ZOLL > PATROUILLE NIMMT VERFOLGUNG AUF');
       return true;
     },
-    pursueCustomsNpc: (patrol, target, resist, onFinished) => {
+    pursueCustomsNpc: (patrol, target, resist, onFinished, progress, resume = false) => {
       if (
         patrol.job !== 'patrol' ||
         !target.smuggler ||
-        patrol.combatMovement ||
-        target.combatMovement ||
+        patrol.hullHp <= 0 || target.hullHp <= 0 ||
+        patrol.retiredUntilDay !== undefined || target.retiredUntilDay !== undefined ||
         !npcChaseReady(runtime, patrol) ||
         options.fieldOwnsContact?.(patrol) ||
         options.fieldOwnsContact?.(target)
       )
         return false;
-      return startNpcAttack(runtime, patrol, target, { resist, onFinished });
+      if (resume) {
+        const a = patrol.combatMovement;
+        const b = target.combatMovement;
+        if (!progress || !a || !b || a.mode !== 'pursue' ||
+          a.targetKind !== 'npc' || b.targetKind !== 'npc' ||
+          a.targetId !== target.id || b.targetId !== patrol.id ||
+          b.mode !== (resist ? 'pursue' : 'flee') ||
+          runtime.npcChases.has(patrol.id)) return false;
+        runtime.npcChases.set(patrol.id, {
+          attackerId: patrol.id, targetId: target.id, initialDistance: progress.initialDistance,
+          customsProgress: progress, customs: { resist, onFinished },
+        });
+        return true;
+      }
+      if (patrol.combatMovement || target.combatMovement) return false;
+      return startNpcAttack(runtime, patrol, target, { resist, onFinished }, progress);
     },
   };
 }

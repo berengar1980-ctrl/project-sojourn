@@ -1,3 +1,4 @@
+import { isIllegalResource } from '../../data/economy/economy-resources';
 import { salvageEventTarget } from '../../core/salvage-types';
 import { assignNpcCrew } from '../../data/crew/npc-crew';
 import { getShipDefinition } from '../ships/ship-registry';
@@ -133,6 +134,23 @@ function validDelivery(autonomy: unknown, world: WorldMap): boolean {
   return true;
 }
 
+function validCustomsPursuit(npc: Record<string, unknown>, ids: ReadonlySet<string>): boolean {
+  const pending = npc.smugglingPursuit;
+  if (pending === undefined) return true;
+  if (!record(pending) || npc.smuggler !== true || npc.job !== 'freighter' || npc.pirate ||
+    !ids.has(pending.patrolId as string) || pending.patrolId === npc.id ||
+    typeof pending.resist !== 'boolean' || !['pursuit', 'combat'].includes(pending.phase as string) ||
+    !record(pending.progress) || !number(pending.progress.initialDistance) || !Array.isArray(pending.evidence)) return false;
+  const progress = pending.progress;
+  if (!['elapsedSeconds', 'idleSeconds', 'bestDistance'].every(key => progress[key] === undefined || number(progress[key]))) return false;
+  const seen = new Set<string>();
+  return pending.evidence.length > 0 && pending.evidence.every(item => {
+    if (!record(item) || typeof item.id !== 'string' || !isIllegalResource(item.id) ||
+      seen.has(item.id) || !number(item.qty, 1) || !Number.isInteger(item.qty)) return false;
+    seen.add(item.id); return true;
+  });
+}
+
 function validNpcActivity(
   value: Record<string, unknown>,
   world: WorldMap,
@@ -141,7 +159,7 @@ function validNpcActivity(
   if (!travel(value.travel, world, value) || !movement(value.combatMovement, ids)) return false;
   if (value.travel !== undefined && value.combatMovement !== undefined) return false;
   if (!orbit(value.orbit, world, value)) return false;
-  if (!validDelivery(value.autonomy, world)) return false;
+  if (!validDelivery(value.autonomy, world) || !validCustomsPursuit(value, ids)) return false;
   if (record(value.orbit) && value.orbit.locationId !== value.locationId) return false;
   if (value.combatRecoverySeconds !== undefined && !number(value.combatRecoverySeconds)) {
     return false;

@@ -20,7 +20,7 @@ export type {
   StarMapEngagementService,
   StarMapEngagementOptions,
 } from './star-map-engagement-contract';
-import type { SectorNpcState } from '../../core/npc-types';
+import type { CustomsChaseProgress, SectorNpcState } from '../../core/npc-types';
 import type { ChaseRecord, EngagementRuntime } from './star-map-engagement-runtime-types';
 
 import { canRaidCivilianCargo, pirateMayIntercept } from './pirate-interception-policy';
@@ -71,7 +71,8 @@ function startNpcAttack(
   runtime: EngagementRuntime,
   attacker: SectorNpcState,
   defender: SectorNpcState,
-  customs?: ChaseRecord['customs']
+  customs?: ChaseRecord['customs'],
+  progress?: CustomsChaseProgress
 ): boolean {
   const attackerPosition = runtime.options.sectorNpcs.livePosition(attacker);
   const defenderPosition = runtime.options.sectorNpcs.livePosition(defender);
@@ -99,10 +100,13 @@ function startNpcAttack(
     runtime.options.sectorNpcs.startFlee(defender, 'npc', attacker.id, attackerPosition, 'Flucht');
   }
 
+  const initialDistance = distance(attackerPosition, defenderPosition);
+  if (progress) progress.initialDistance = initialDistance;
   runtime.npcChases.set(attacker.id, {
+    ...(progress && { customsProgress: progress }),
     attackerId: attacker.id,
     targetId: defender.id,
-    initialDistance: distance(attackerPosition, defenderPosition),
+    initialDistance,
     ...(customs && { customs }),
   });
   if (

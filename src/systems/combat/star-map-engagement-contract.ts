@@ -26,7 +26,9 @@ export interface StarMapEngagementService {
     patrol: SectorNpcState,
     target: SectorNpcState,
     resist: boolean,
-    onFinished: (outcome: 'caught' | 'escaped' | 'resisted' | 'interrupted') => void
+    onFinished: (outcome: 'caught' | 'escaped' | 'resisted' | 'interrupted') => void,
+    progress?: CustomsChaseProgress,
+    resume?: boolean
   ): boolean;
   engageNpcNow(npcId: string): boolean;
   pursueCustomsPlayer(

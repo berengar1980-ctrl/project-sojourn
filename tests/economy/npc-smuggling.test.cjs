@@ -206,7 +206,13 @@ assert.equal(
 );
 assert.equal(fleeing.cargo.narcotics, 9);
 assert.equal(fleeing.hullHp, hullBefore);
+assert.equal(fleeing.smugglingPursuit.phase, 'pursuit');
+fleeing.cargo.narcotics = 4;
 finishPursuit('caught');
+assert.equal(fleeing.smugglingPursuit, undefined);
+const balanceAfterCatch = fleeing.credits;
+finishPursuit('caught');
+assert.equal(fleeing.credits, balanceAfterCatch);
 assert.equal(settled, 'seized');
 assert.equal(fleeing.cargo.narcotics, undefined);
 assert.equal(fleeing.hullHp, hullBefore);
@@ -226,19 +232,33 @@ const engagements = createStarMapEngagementService({
   log: () => {},
 });
 let physicalOutcome;
+const npcProgress = { initialDistance: 0 };
 assert.equal(
   engagements.pursueCustomsNpc(actualPatrol, actualSmuggler, false, (outcome) => {
     physicalOutcome = outcome;
-  }),
+  }, npcProgress),
   true
 );
 assert.equal(actualPatrol.combatMovement.mode, 'pursue');
 assert.equal(actualSmuggler.combatMovement.mode, 'flee');
 assert.equal(physicalOutcome, undefined);
-actualSmuggler.combatMovement.position = { ...actualPatrol.combatMovement.position };
-engagements.tick(0.25);
+actualSmuggler.smugglingPursuit = { patrolId: actualPatrol.id, resist: false, phase: 'pursuit', progress: npcProgress, evidence: [{ id: 'narcotics', qty: 2 }] };
+const { captureCareerNpcs, stageCareerNpcs } = load('src/systems/persistence/career-npc-checkpoint.ts');
+const checkpoint = captureCareerNpcs(narrowsSector, actualFleet);
+const restoredFleet = stageCareerNpcs(narrowsSector, checkpoint);
+const restoredPatrol = restoredFleet.find(npc => npc.id === actualPatrol.id);
+const restoredSmuggler = restoredFleet.find(npc => npc.id === actualSmuggler.id);
+const restoredSector = createNpcSectorService(narrowsSector, restoredFleet, { markets: market });
+const restoredEngagements = createStarMapEngagementService({ sectorNpcs: restoredSector, isPlayerInCampaignSystem: () => true, log: () => {} });
+const originalPose = JSON.parse(JSON.stringify(restoredPatrol.combatMovement));
+assert.equal(restoredEngagements.pursueCustomsNpc(restoredPatrol, restoredSmuggler, false, outcome => {
+  physicalOutcome = outcome;
+}, restoredSmuggler.smugglingPursuit.progress, true), true);
+assert.deepEqual(JSON.parse(JSON.stringify(restoredPatrol.combatMovement)), originalPose);
+restoredSmuggler.combatMovement.position = { ...restoredPatrol.combatMovement.position };
+restoredEngagements.tick(0.25);
 assert.equal(physicalOutcome, 'caught');
-assert.equal(actualSmuggler.combatMovement, undefined);
+assert.equal(restoredSmuggler.combatMovement, undefined);
 
 const playerPatrol = createSectorNpcEconomyStates().find((item) => item.job === 'patrol');
 const playerSector = createNpcSectorService(narrowsSector, [playerPatrol], { markets: market });
@@ -265,7 +285,7 @@ const resumed = createStarMapEngagementService(playerOptions);
 assert.equal(resumed.pursueCustomsPlayer(playerPatrol.id, (outcome) => {
   playerOutcome = outcome;
 }, { ...progress, elapsedSeconds: 10 }, true), true);
-assert.deepEqual(playerPatrol.combatMovement, savedMovement, 'resume must not reset patrol pose');
+assert.deepEqual(JSON.parse(JSON.stringify(playerPatrol.combatMovement)), savedMovement, 'resume must not reset patrol pose');
 playerPosition = { ...playerPatrol.combatMovement.position };
 resumed.tick(0.25);
 assert.equal(playerOutcome, 'caught');

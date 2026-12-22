@@ -48,7 +48,8 @@ export function customsInspectionChance(
     : clamp((0.07 + strength * 0.3 + attention * 0.003) * signal + modifier, 0.05, 0.68);
 }
 
-export type CustomsAction = 'papers' | 'bribe' | 'comply' | 'flee' | 'fight' | 'ack' | 'capture' | 'escape' | 'interrupt';
+export type CustomsAction =
+  'papers' | 'bribe' | 'comply' | 'flee' | 'fight' | 'ack' | 'capture' | 'escape' | 'interrupt';
 export type CustomsOutcome = 'papers' | 'bribe' | 'clear' | 'seized' | 'escaped' | 'resisted';
 
 export interface HiddenCargoHold {
