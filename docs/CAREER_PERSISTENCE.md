@@ -3462,3 +3462,12 @@ groups before restore. Older checkpoints omit them. Actor references are
 looked up in the fleet each frame. A single duel checkpoint does not restore
 an entire fleet roster. Impact events and frame subdivisions are derived.
 The fleet-ordnance regression exercises JSON round-trip and malformed input.
+
+## Space combat package 3
+
+No new save keys. The combatant still owns the active pass, maneuver,
+last observed enemy HP and progress time, stalled posture and facing.
+Mixed batteries now observe damage between strategic reviews. The
+existing combat checkpoint continues to capture those fields. Intercept
+points are calculated from the current actors. Audit counters exist
+only in the diagnostic script and are never restored into a session.

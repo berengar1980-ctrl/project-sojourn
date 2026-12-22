@@ -3680,3 +3680,13 @@ Kamera und Effekte lesen dieselben Treffer. Duell und Budgetmodus verwenden
 den vorhandenen Bildzustand für die Anzeige. Die drei Testmodi verarbeiten
 lange Frames in höchstens drei Schritten zu maximal 80 ms. Die Kampagnenuhr
 bleibt unverändert. Die visuelle Abnahme steht aus.
+
+## Review-Log (2026-12-22) Raumkampf Paket 3
+
+Keine Statusänderung. Bei kombinierter Bug- und Seitenbewaffnung fließen
+Seitenreichweite und Zielbewegung in den Anflug ein. Die KI löst eine
+erfolglose Passage nach zwölf Sekunden ohne nennenswerten Schaden am
+Ziel und kann bei freier Schussbahn seitlich neu ansetzen. Verfolgung
+und Rammziel nutzen dieselbe begrenzte Vorhersage. Manuelle Steuerung,
+Schadenswerte, Energieversorgung und die Abwicklung von Rammkontakten
+bleiben unverändert. Messreihe und Grenzen stehen im Flugarchitekturprotokoll.
