@@ -140,7 +140,6 @@ export function runtimeSnapshot(runtime: StrategicCombatRuntime): StrategicComba
       : null,
     grappleUsed: { ...runtime.grappleUsed },
     lastEvent: runtime.lastEvent,
-    combatLogSize: runtime.combatLog.length,
     combatLog: runtime.combatLog.slice(-80).map((entry) => ({ ...entry })),
     projectiles: runtime.projectiles.map((projectile) => ({
       id: projectile.id,

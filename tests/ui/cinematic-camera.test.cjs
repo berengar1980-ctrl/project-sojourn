@@ -120,12 +120,16 @@ console.log('PASS cinematic camera restoration, fleet framing, profiles and weig
   const windowEvents = new CinematicEvents();
   const windowLog = Array.from({ length: 80 }, () => ({ side: 'system', detail: 'sample' }));
   const observeWindow = () => {
-    const state = { ...first, combatLog: windowLog.slice(-80), combatLogSize: windowLog.length };
+    const state = { ...first, combatLog: windowLog.slice(-80) };
     return windowEvents.observe([state], collectShips([state]), escaped);
   };
   assert.equal(observeWindow(), undefined);
   for (let count = 0; count < 2; count++) {
-    windowLog.push({ side: 'attacker', detail: 'MINE_DETONATE ion shield 10' });
+    windowLog.push({
+      timeSeconds: count + 1,
+      side: 'attacker',
+      detail: 'MINE_DETONATE ion shield 10',
+    });
     assert.equal(observeWindow()?.kind, 'mine');
     assert.equal(observeWindow(), undefined);
   }

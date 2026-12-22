@@ -3448,6 +3448,6 @@ The existing strategic combat checkpoint stores mutual destruction as
 `winner: 'draw'` with reason `destruction`. Previous results remain valid.
 No separate inventory transaction is stored. The background fleet resolver
 only transfers pirate loot after destruction or surrender with a living victor.
-The combat log count is derived from the runtime log. Spectator focus, HUD
-time and cinematic cursors are transient projections. The engagement plan
+Spectator focus, HUD time and the visible mine event identities are
+transient projections. The engagement plan
 only orders initial actors and introduces no new persistent state.

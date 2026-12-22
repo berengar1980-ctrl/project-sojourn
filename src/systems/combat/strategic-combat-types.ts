@@ -282,7 +282,6 @@ export interface StrategicCombatSnapshot {
   readonly grapple: CombatGrapple | null;
   readonly grappleUsed: Readonly<Record<StrategicCombatSide, boolean>>;
   readonly lastEvent: string;
-  readonly combatLogSize?: number;
   readonly combatLog: readonly CombatLogEntry[];
   readonly projectiles: readonly CombatProjectileSnapshot[];
   readonly beams: readonly CombatBeamSnapshot[];
