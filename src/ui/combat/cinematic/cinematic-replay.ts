@@ -5,7 +5,7 @@ interface ReplayFrame {
 
 const FRAME_INTERVAL = 1 / 24;
 const HISTORY_SECONDS = 1.5;
-const REPLAY_RATE = 0.5;
+
 const MAX_FRAMES = Math.ceil(HISTORY_SECONDS / FRAME_INTERVAL) + 2;
 
 /** Optional bounded visual replay. The live renderer and simulation never stop. */
@@ -17,6 +17,8 @@ export class CinematicReplay {
   private highlight = 0;
   private triggerAt: number | null = null;
   private startedAt = 0;
+  private rate = 0.5;
+  private pendingRate = 0.5;
 
   reset(highlight = 0): void {
     this.history = [];
@@ -69,24 +71,29 @@ export class CinematicReplay {
     width: number,
     height: number,
     now: number,
-    highlight: number
+    highlight: number,
+    rate = 0.5
   ): void {
     this.capture(canvas, now);
     if (highlight !== this.highlight) {
       this.highlight = highlight;
-      if (this.playback.length === 0) this.triggerAt = now + 0.65;
+      if (this.playback.length === 0 && (this.triggerAt === null || rate < this.pendingRate)) {
+        this.pendingRate = rate;
+        this.triggerAt = now + 0.65;
+      }
     }
     if (this.triggerAt !== null && now >= this.triggerAt) {
       this.triggerAt = null;
       if (this.history.length >= 5) {
         this.playback = [...this.history];
         this.startedAt = now;
+        this.rate = this.pendingRate;
       }
     }
     const first = this.playback[0];
     const last = this.playback.at(-1);
     if (!first || !last) return;
-    const cursor = first.at + (now - this.startedAt) * REPLAY_RATE;
+    const cursor = first.at + (now - this.startedAt) * this.rate;
     if (cursor > last.at) {
       this.finishPlayback();
       return;
@@ -101,7 +108,7 @@ export class CinematicReplay {
     context.fillStyle = '#dbeef3';
     context.font = '12px monospace';
     context.textAlign = 'center';
-    context.fillText('REPLAY 0.5× · LIVE-KAMPF LÄUFT', width / 2, height * 0.89);
+    context.fillText('REPLAY ' + this.rate + '× · LIVE-KAMPF LÄUFT', width / 2, height * 0.89);
     context.restore();
   }
 }

@@ -54,22 +54,32 @@ export function createCinematicControls(
   rotation.checked = true;
   const label = doc.createElement('label');
   label.append(rotation, doc.createTextNode('DREHUNG'));
-  const replay = doc.createElement('input');
-  replay.type = 'checkbox';
-  const replayLabel = doc.createElement('label');
-  replayLabel.append(replay, doc.createTextNode('ZEITLUPEN-REPLAY'));
+  const playback = doc.createElement('select');
+  playback.setAttribute('aria-label', 'Kameraführung');
+  for (const [value, title] of [
+    ['live', 'LIVE'],
+    ['cinema', 'KINOREGIE'],
+    ['replay', 'KINOREGIE + ZEITLUPE'],
+  ] as const) {
+    const option = doc.createElement('option');
+    option.value = value;
+    option.textContent = title;
+    playback.append(option);
+  }
+  playback.value = 'cinema';
   const emit = (): void =>
     change({
       interval: Number(frequency.value),
       rotation: rotation.checked,
       shipId: target.value || null,
-      replay: replay.checked,
+      live: playback.value === 'live',
+      replay: playback.value === 'replay',
       mode: mode.value as CinematicMode,
       shake: shake.checked,
     });
-  for (const control of [target, mode, frequency, rotation, shake, replay])
+  for (const control of [target, mode, frequency, rotation, shake, playback])
     control.addEventListener('change', emit);
-  element.append(target, mode, frequency, label, shakeLabel, replayLabel);
+  element.append(target, mode, frequency, label, shakeLabel, playback);
   let signature: string | null = null;
   return {
     element,

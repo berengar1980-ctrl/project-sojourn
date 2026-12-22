@@ -180,3 +180,125 @@ console.log('PASS cinematic camera restoration, fleet framing, profiles and weig
   tracker.reset();
   assert.equal(sample(), undefined);
 }
+
+{
+  const load = (name) =>
+    loadStandaloneTypeScriptModule(root, 'src/ui/combat/cinematic/cinematic-' + name + '.ts');
+  const { ActionTracker, approach } = load('action');
+  const { trackedMissile } = load('events');
+  const { CinematicReplay } = load('replay');
+  const a = { ...first.attacker, velocity: { x: 100, y: 0 } };
+  const b = { ...first.defender, position: { x: 1400, y: 690 }, velocity: { x: -100, y: 0 } };
+  const pair = duel(a, b);
+  assert.deepEqual(approach(a, b), { seconds: 2, distance: 90 });
+  assert.equal(approach(a, { ...b, velocity: { x: 120, y: 0 } }), null);
+  const choose = (state, tracker = new ActionTracker(), now = 0) =>
+    tracker.choose([state], escaped, now, () => 60)?.kind;
+  assert.equal(choose(pair), 'pass');
+  assert.equal(choose(duel({ ...a, ramPhase: 'impact' }, b)), 'ramRun');
+  assert.equal(choose({ ...pair, boardingInitiator: 'attacker' }), 'boarding');
+  assert.equal(choose(duel({ ...a, tractorLocked: true }, first.defender)), 'tractor');
+  assert.equal(choose(duel({ ...a, tactic: 'flee' }, first.defender)), 'escape');
+  assert.equal(
+    choose(
+      duel(
+        { ...a, strategy: { focus: 'broadside' }, weaponTelemetry: [{ cooldownRemaining: 0.2 }] },
+        first.defender
+      )
+    ),
+    'broadside'
+  );
+  assert.equal(
+    choose(duel({ ...a, strategy: { phase: 'fire' }, readyWeapons: 2 }, first.defender)),
+    'salvo'
+  );
+  const arrival = new ActionTracker();
+  choose(first, arrival);
+  assert.equal(choose(duel(first.attacker, second.attacker), arrival, 1), 'arrival');
+  assert.equal(
+    choose(
+      duel(a, first.defender, {
+        arena: { ...arena, asteroids: [{ id: 'r', position: { x: 1200, y: 675 }, radius: 25 }] },
+      })
+    ),
+    'rock'
+  );
+  const follow = new CinematicDirector();
+  follow.start(camera, 0);
+  follow.update(camera, [pair], escaped, 1600, 900, 0);
+  assert.equal(follow.highlight, 0);
+  for (let i = 1; i <= 180; i++) {
+    const time = i / 60;
+    follow.update(
+      camera,
+      [
+        duel(
+          { ...a, position: { x: 1000 + 100 * time, y: 600 } },
+          { ...b, position: { x: 1400 - 100 * time, y: 690 } }
+        ),
+      ],
+      escaped,
+      1600,
+      900,
+      time
+    );
+  }
+  assert.equal(follow.highlight, 1, 'confirmed near pass produces one highlight');
+  assert.equal(follow.replayRate, 0.55);
+  follow.stop(camera);
+  assert.deepEqual(camera.pose(), original);
+  const shot = { ...missile, owner: 'attacker' };
+  const observer = new CinematicEvents();
+  const launch = duel(a, b, { projectiles: [shot] });
+  const launchEvent = observer.observe([launch], collectShips([launch]), escaped);
+  const moved = duel(a, second.defender, {
+    projectiles: [{ ...shot, sourceShipId: 'a', targetShipId: 'b' }],
+  });
+  const other = { ...second, projectiles: [shot] };
+  assert.equal(trackedMissile(launchEvent, [other, moved]).duel, moved);
+  assert.equal(
+    observer.observe([moved], collectShips([moved]), escaped),
+    undefined,
+    'no repeat launch after reassignment'
+  );
+  const replay = new CinematicReplay();
+  const labels = [];
+  const ctx = {
+    save() {},
+    restore() {},
+    drawImage() {},
+    fillText(label) {
+      labels.push(label);
+    },
+  };
+  const canvas = {
+    width: 400,
+    height: 300,
+    ownerDocument: { createElement: () => ({ getContext: () => ctx }) },
+  };
+  for (let i = 0; i < 50; i++) replay.draw(canvas, ctx, 400, 300, i / 30, i >= 20 ? 1 : 0, 0.35);
+  assert(labels.some((label) => label.includes('0.35')));
+  replay.reset();
+  labels.length = 0;
+  replay.draw(canvas, ctx, 400, 300, 3, 0);
+  assert.equal(labels.length, 0);
+  console.log('PASS predictive tracking, near pass, missile identity and replay speed');
+}
+
+{
+  const live = new CinematicDirector();
+  live.configure({ live: true, rotation: false, shipId: null, interval: 5.5 });
+  live.start(camera, 0);
+  live.update(camera, battles, escaped, 1600, 900, 0);
+  live.update(camera, [destroyed, first], escaped, 1600, 900, 1);
+  assert.equal(live.highlight, 0, 'live shots do not cut to action highlights');
+  live.stop(camera);
+  const cinema = new CinematicDirector();
+  cinema.start(camera, 0);
+  cinema.update(camera, battles, escaped, 1600, 900, 0);
+  cinema.update(camera, [destroyed, first], escaped, 1600, 900, 1);
+  assert.equal(cinema.highlight, 1);
+  assert.equal(cinema.replayRate, 0.35);
+  cinema.stop(camera);
+  assert.deepEqual(camera.pose(), original);
+}

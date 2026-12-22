@@ -1,3 +1,4 @@
+import { ActionTracker, actionRock } from './cinematic-action';
 import type { CombatCamera, CombatCameraPose } from '../combat-camera';
 import type {
   CombatPoint,
@@ -5,6 +6,7 @@ import type {
 } from '../../../systems/combat/strategic-combat-types';
 import {
   CinematicEvents,
+  trackedMissile,
   collectShips,
   duelKey,
   intensity,
@@ -23,6 +25,7 @@ export interface CinematicSettings {
   readonly rotation: boolean;
   readonly shipId: string | null;
   readonly replay?: boolean;
+  readonly live?: boolean;
   readonly mode?: CinematicMode;
   readonly shake?: boolean;
 }
@@ -126,6 +129,17 @@ export class CinematicDirector {
   private settings = DEFAULT_SETTINGS;
   angle = 0;
   highlight = 0;
+  replayRate = 0.5;
+  private readonly action = new ActionTracker();
+  private actionKey = '';
+  private lastHighlight = -Infinity;
+
+  private markHighlight(now: number, rate: number) {
+    if (now - this.lastHighlight < 4 && rate >= this.replayRate) return;
+    this.highlight++;
+    this.replayRate = rate;
+    this.lastHighlight = now;
+  }
 
   get replayEnabled(): boolean {
     return this.settings.replay === true;
@@ -137,6 +151,9 @@ export class CinematicDirector {
 
   configure(settings: CinematicSettings): void {
     this.settings = settings;
+    this.action.reset();
+    this.event = null;
+    this.actionKey = '';
     this.nextShotAt = 0;
   }
 
@@ -147,6 +164,9 @@ export class CinematicDirector {
     this.nextShotAt = now;
     this.shot = 0;
     this.highlight = 0;
+    this.lastHighlight = -Infinity;
+    this.action.reset();
+    this.actionKey = '';
     this.pairId = null;
     this.event = null;
     this.missileLast = null;
@@ -177,12 +197,21 @@ export class CinematicDirector {
     if (!event || (this.event && now < this.eventUntil && event.priority <= this.event.priority)) {
       return;
     }
-    if (event.kind === 'missile' && now < this.missileCooldownUntil) return;
+    if (
+      event.kind === 'missile' &&
+      (now < this.missileCooldownUntil || (this.action.current?.until ?? 0) > now)
+    )
+      return;
     if (this.settings.shipId) return;
     this.event = event;
     this.eventStarted = now;
     this.eventSerial += 1;
-    if (event.priority >= 70) this.highlight += 1;
+    this.action.current = null;
+    if (event.priority >= 70)
+      this.markHighlight(
+        now,
+        event.kind === 'destruction' ? 0.35 : event.kind === 'ram' ? 0.4 : 0.6
+      );
     const durations = { destruction: 6, ram: 4, mine: 3.5, shield: 3.5, missile: 8, critical: 4 };
     this.eventUntil = now + durations[event.kind];
     if (event.kind === 'missile') this.missileCooldownUntil = now + 14;
@@ -221,10 +250,13 @@ export class CinematicDirector {
     viewport: Viewport,
     lengthFor: (shipId: string) => number
   ): Focus {
-    const duel = duels.find((candidate) => duelKey(candidate) === event.duelId);
-    const missile = duel?.projectiles?.find((candidate) => candidate.id === event.missileId);
+    if (event.missileId === undefined)
+      return this.missileImpactFocus(event, undefined, now, viewport);
+    const { duel, missile } = trackedMissile(event, duels);
     if (!duel || !missile) return this.missileImpactFocus(event, duel, now, viewport);
     this.missileLast = missile.position;
+    if (this.event && event.duelId !== duelKey(duel))
+      this.event = { ...event, duelId: duelKey(duel) };
     const target = missile.targetShipId
       ? collectShips(duels).get(missile.targetShipId)
       : missile.owner === 'attacker'
@@ -256,7 +288,12 @@ export class CinematicDirector {
       const distance = impact
         ? Math.hypot(impact.position.x - last.x, impact.position.y - last.y)
         : Infinity;
-      const hit = impact?.weaponKind === 'missile' && distance < 200;
+      const hit =
+        impact?.weaponKind === 'missile' &&
+        !impact.mineBlast &&
+        !impact.source &&
+        distance < 200 &&
+        (!impact.targetShipId || impact.targetShipId === event.targetId);
       const point = hit ? impact.position : last;
       this.event = { kind: 'missile', priority: 60, position: point };
       this.missileLast = null;
@@ -268,7 +305,7 @@ export class CinematicDirector {
   private shotChanged(now: number): boolean {
     const eventKey =
       this.event && now < this.eventUntil && !this.settings.shipId ? String(this.eventSerial) : '';
-    const shotKey = this.settings.shipId ?? String(this.shot);
+    const shotKey = this.settings.shipId ?? (this.actionKey || String(this.shot));
     const changed = shotKey !== this.lastShotKey || eventKey !== this.lastEventKey;
     this.lastShotKey = shotKey;
     this.lastEventKey = eventKey;
@@ -308,6 +345,45 @@ export class CinematicDirector {
     return selected;
   }
 
+  private actionFocus(
+    duels: readonly StrategicCombatSnapshot[],
+    ships: ReadonlyMap<string, CinematicShip>,
+    hidden: ReadonlySet<string>,
+    now: number,
+    viewport: Viewport,
+    lengthFor: (id: string) => number
+  ): Focus | null {
+    if (this.settings.live || this.settings.shipId) return null;
+    const scene = this.action.choose(duels, hidden, now, lengthFor);
+    if (!scene) return null;
+    const a = ships.get(scene.first);
+    const b = ships.get(scene.second);
+    const rock = actionRock(scene, duels);
+    if (
+      !a ||
+      !living(a, hidden) ||
+      (!rock && (!b || !living(b, hidden))) ||
+      (scene.rock && !rock)
+    ) {
+      this.action.current = null;
+      return null;
+    }
+    const length = lengthFor(a.shipId);
+    const other = rock
+      ? { ...rock.position, radius: rock.radius + 35 }
+      : subject(b!, lengthFor(b!.shipId), 0.25);
+    const target = rock?.position ?? b!.position;
+    const gap = Math.hypot(a.position.x - target.x, a.position.y - target.y);
+    const clearance = length / 2 + (rock?.radius ?? lengthFor(b!.shipId) / 2);
+    if (
+      (scene.kind === 'pass' || scene.kind === 'ramRun' || rock) &&
+      this.action.nearMiss(gap, clearance)
+    )
+      this.markHighlight(now, 0.55);
+    this.actionKey = scene.kind + scene.first + scene.second;
+    return frameSubjects([subject(a, length, 0.25), other], viewport);
+  }
+
   private focus(
     duels: readonly StrategicCombatSnapshot[],
     escaped: ReadonlySet<string>,
@@ -316,13 +392,16 @@ export class CinematicDirector {
     lengthFor: (shipId: string) => number
   ): Focus | null {
     const ships = collectShips(duels);
-    this.observe(duels, ships, escaped, now);
+    this.actionKey = '';
+    if (!this.settings.live) this.observe(duels, ships, escaped, now);
     const manual = this.settings.shipId ? ships.get(this.settings.shipId) : undefined;
     const follow = (ship: CinematicShip, detail = false): Focus =>
       shipFocus(ship, viewport, lengthFor(ship.shipId), now, detail);
     if (manual && living(manual, escaped)) return follow(manual);
     const event = this.eventFocus(duels, ships, escaped, now, viewport, lengthFor);
     if (event) return event;
+    const action = this.actionFocus(duels, ships, escaped, now, viewport, lengthFor);
+    if (action) return action;
     const pair = this.choosePair(duels, escaped, now);
     if (pair) {
       const shot = this.shot % 6;

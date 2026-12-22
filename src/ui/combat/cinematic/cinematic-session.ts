@@ -97,6 +97,14 @@ export class CinematicSession {
     if (!this.active) return;
     paintCinematicBars(context, width, height);
     if (!this.director.replayEnabled) return;
-    this.replay.draw(this.canvas, context, width, height, now, this.director.highlight);
+    this.replay.draw(
+      this.canvas,
+      context,
+      width,
+      height,
+      now,
+      this.director.highlight,
+      this.director.replayRate
+    );
   }
 }
