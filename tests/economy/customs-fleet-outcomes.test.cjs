@@ -7,9 +7,12 @@ const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { createSectorNpcEconomyStates } = load('src/data/economy/sector-npc-economy.ts');
 const { createNpcFleetEncounter } = load('src/systems/combat/career-fleet-encounter.ts');
-const { resolveBackgroundCombats, finishPlayerCombat, joinBackgroundCombat, reportJoinedCustomsBoarding } = load(
-  'src/systems/combat/star-map-engagement-fleet-resolution.ts'
-);
+const {
+  resolveBackgroundCombats,
+  finishPlayerCombat,
+  joinBackgroundCombat,
+  reportJoinedCustomsBoarding,
+} = load('src/systems/combat/star-map-engagement-fleet-resolution.ts');
 const { finishNpcCustomsPursuit } = load('src/systems/economy/npc-smuggling-inspection.ts');
 
 function ships() {
@@ -28,13 +31,21 @@ function ships() {
   const all = [patrol, secondPatrol, smuggler, pirate];
   const fleet = createNpcFleetEncounter(patrol, smuggler, all);
   const origin = { x: 0, y: 0 };
-  fleet.joinNearby(origin, all, (ship) => ship === pirate ? { x: 10000, y: 0 } : origin);
+  fleet.joinNearby(origin, all, (ship) => (ship === pirate ? { x: 10000, y: 0 } : origin));
   assert.equal(fleet.members.has(secondPatrol.id), false, 'no special customs backup');
   assert.equal(fleet.members.has(pirate.id), false, 'a distant pirate cannot join');
   fleet.joinNearby(origin, all, () => origin);
-  assert.equal(fleet.members.has(pirate.id), true, 'existing pirate hostility may create a third party');
+  assert.equal(
+    fleet.members.has(pirate.id),
+    true,
+    'existing pirate hostility may create a third party'
+  );
   fleet.joinNearby(origin, all, () => origin);
-  assert.equal(fleet.members.has(secondPatrol.id), true, 'patrol may intervene against the pirate, not as customs backup');
+  assert.equal(
+    fleet.members.has(secondPatrol.id),
+    true,
+    'patrol may intervene against the pirate, not as customs backup'
+  );
 }
 
 function result(a, b, winner, outcomeReason, aHull = 10, bHull = 10) {
@@ -49,40 +60,74 @@ function result(a, b, winner, outcomeReason, aHull = 10, bHull = 10) {
 }
 
 // Deterministic final snapshots represent the real fleet resolver after changing targets.
-function scenario({ createResults, escaped = [], destroyed = false, boarding = [], join = false, expected }) {
+function scenario({
+  createResults,
+  escaped = [],
+  destroyed = false,
+  boarding = [],
+  join = false,
+  expected,
+}) {
   const { patrol, smuggler, pirate } = ships();
   smuggler.cargo = { narcotics: 8 };
   smuggler.smugglingPursuit = {
-    patrolId: patrol.id, resist: true, phase: 'combat',
-    progress: { initialDistance: 200 }, evidence: [{ id: 'narcotics', qty: 8 }],
+    patrolId: patrol.id,
+    resist: true,
+    phase: 'combat',
+    progress: { initialDistance: 200 },
+    evidence: [{ id: 'narcotics', qty: 8 }],
   };
   const events = [];
   const settlements = [];
-  const members = new Map([patrol, smuggler, pirate].map(npc => [npc.id, npc]));
+  const members = new Map([patrol, smuggler, pirate].map((npc) => [npc.id, npc]));
   if (destroyed) members.delete(smuggler.id);
   const models = createResults(patrol, smuggler, pirate);
   const model = models[0];
   const combat = { getSnapshot: () => model };
   const fleet = {
-    members, combat, joinNearby() {}, tick() {},
+    members,
+    combat,
+    joinNearby() {},
+    tick() {},
     joinPlayer: () => combat,
     fleet: {
       getActor: () => null,
-      getSnapshot: () => ({ duels: [model], supporters: models.slice(1), escapedShipIds: escaped.map(key => ({ patrol, smuggler, pirate }[key].id)) }),
-      drainNpcBoardingResults: () => boarding.map(fn => fn(patrol, smuggler, pirate)),
+      getSnapshot: () => ({
+        duels: [model],
+        supporters: models.slice(1),
+        escapedShipIds: escaped.map((key) => ({ patrol, smuggler, pirate })[key].id),
+      }),
+      drainNpcBoardingResults: () => boarding.map((fn) => fn(patrol, smuggler, pirate)),
       isFinished: () => true,
     },
   };
   const entry = {
-    first: patrol, second: smuggler, combat, fleet,
-    customs: { resist: true, onFinished(outcome) {
-      events.push(outcome);
-      finishNpcCustomsPursuit(smuggler, outcome, (settled, details) => settlements.push([settled, details]));
-    } },
+    first: patrol,
+    second: smuggler,
+    combat,
+    fleet,
+    customs: {
+      resist: true,
+      onFinished(outcome) {
+        events.push(outcome);
+        finishNpcCustomsPursuit(smuggler, outcome, (settled, details) =>
+          settlements.push([settled, details])
+        );
+      },
+    },
   };
   const runtime = {
     backgroundCombats: new Map([['customs', entry]]),
-    options: { sectorNpcs: { npcs: [...members.values()], livePosition: () => ({ x: 0, y: 0 }), recoverFromCombat() {} }, log() {}, navigation: { stopPursuit() {} }, getPlayerCombatant: () => ({ id: 'player' }) },
+    options: {
+      sectorNpcs: {
+        npcs: [...members.values()],
+        livePosition: () => ({ x: 0, y: 0 }),
+        recoverFromCombat() {},
+      },
+      log() {},
+      navigation: { stopPursuit() {} },
+      getPlayerCombatant: () => ({ id: 'player' }),
+    },
     finishedFieldDuels: [],
   };
   if (join) {
@@ -92,7 +137,11 @@ function scenario({ createResults, escaped = [], destroyed = false, boarding = [
     reportJoinedCustomsBoarding(runtime, models[1]);
     reportJoinedCustomsBoarding(runtime, models[1]);
   } else resolveBackgroundCombats(runtime, 0.1);
-  assert.equal(settlements.length, 1, 'settlement is exactly once even if two results report capture');
+  assert.equal(
+    settlements.length,
+    1,
+    'settlement is exactly once even if two results report capture'
+  );
   assert.equal(settlements[0][0], expected);
   assert.equal(smuggler.smugglingPursuit, undefined);
   assert.equal(smuggler.cargo.narcotics, expected === 'seized' ? undefined : 8);
@@ -100,13 +149,49 @@ function scenario({ createResults, escaped = [], destroyed = false, boarding = [
   assert(events.length > 0);
 }
 
-scenario({ createResults: (p, s, r) => [result(p, r, 'attacker', 'destruction'), result(s, p, 'defender', 'surrender')], expected: 'seized' });
-scenario({ createResults: (p, s, r) => [result(p, r, 'attacker', 'destruction'), result(r, s, 'attacker', 'boarding')], expected: 'interrupted' });
-scenario({ createResults: (p, s) => [result(p, s, 'attacker', 'destruction', 10, 0)], destroyed: true, boarding: [(p, s) => result(p, s, 'attacker', 'destruction', 10, 0)], expected: 'interrupted' });
-scenario({ createResults: (p, s) => [result(p, s, 'defender', 'escape')], escaped: ['patrol'], expected: 'escaped' });
-scenario({ createResults: (p, s) => [result(p, s, 'attacker', 'escape')], escaped: ['smuggler'], expected: 'escaped' });
-scenario({ createResults: (p, s, r) => [result(p, r, 'attacker', 'destruction'), result(p, s, 'attacker', 'boarding')], boarding: [(p, s) => result(p, s, 'attacker', 'boarding')], expected: 'seized' });
-scenario({ createResults: (p, s, r) => [result(p, r, null, null), result(p, s, 'attacker', 'boarding')], join: true, expected: 'seized' });
+scenario({
+  createResults: (p, s, r) => [
+    result(p, r, 'attacker', 'destruction'),
+    result(s, p, 'defender', 'surrender'),
+  ],
+  expected: 'seized',
+});
+scenario({
+  createResults: (p, s, r) => [
+    result(p, r, 'attacker', 'destruction'),
+    result(r, s, 'attacker', 'boarding'),
+  ],
+  expected: 'interrupted',
+});
+scenario({
+  createResults: (p, s) => [result(p, s, 'attacker', 'destruction', 10, 0)],
+  destroyed: true,
+  boarding: [(p, s) => result(p, s, 'attacker', 'destruction', 10, 0)],
+  expected: 'interrupted',
+});
+scenario({
+  createResults: (p, s) => [result(p, s, 'defender', 'escape')],
+  escaped: ['patrol'],
+  expected: 'escaped',
+});
+scenario({
+  createResults: (p, s) => [result(p, s, 'attacker', 'escape')],
+  escaped: ['smuggler'],
+  expected: 'escaped',
+});
+scenario({
+  createResults: (p, s, r) => [
+    result(p, r, 'attacker', 'destruction'),
+    result(p, s, 'attacker', 'boarding'),
+  ],
+  boarding: [(p, s) => result(p, s, 'attacker', 'boarding')],
+  expected: 'seized',
+});
+scenario({
+  createResults: (p, s, r) => [result(p, r, null, null), result(p, s, 'attacker', 'boarding')],
+  join: true,
+  expected: 'seized',
+});
 
 function playerLoss({ opponent, reason, hull, boardingOutcome, thirdParty, expected }) {
   const { patrol, pirate } = ships();
@@ -139,10 +224,44 @@ function playerLoss({ opponent, reason, hull, boardingOutcome, thirdParty, expec
 }
 playerLoss({ opponent: 'patrol', reason: 'surrender', hull: 5, thirdParty: true, expected: true });
 playerLoss({ opponent: 'pirate', reason: 'surrender', hull: 5, thirdParty: true, expected: false });
-playerLoss({ opponent: 'pirate', reason: 'destruction', hull: 0, thirdParty: true, expected: false });
-playerLoss({ opponent: 'patrol', reason: 'destruction', hull: 0, thirdParty: true, expected: false });
-playerLoss({ opponent: 'patrol', reason: 'destruction', hull: 0, thirdParty: false, expected: true });
-playerLoss({ opponent: 'pirate', reason: 'boarding', hull: 5, boardingOutcome: 'enemy_win', thirdParty: true, expected: false });
-playerLoss({ opponent: 'patrol', reason: 'boarding', hull: 5, boardingOutcome: 'enemy_win', thirdParty: true, expected: true });
+playerLoss({
+  opponent: 'pirate',
+  reason: 'destruction',
+  hull: 0,
+  thirdParty: true,
+  expected: false,
+});
+playerLoss({
+  opponent: 'patrol',
+  reason: 'destruction',
+  hull: 0,
+  thirdParty: true,
+  expected: false,
+});
+playerLoss({
+  opponent: 'patrol',
+  reason: 'destruction',
+  hull: 0,
+  thirdParty: false,
+  expected: true,
+});
+playerLoss({
+  opponent: 'pirate',
+  reason: 'boarding',
+  hull: 5,
+  boardingOutcome: 'enemy_win',
+  thirdParty: true,
+  expected: false,
+});
+playerLoss({
+  opponent: 'patrol',
+  reason: 'boarding',
+  hull: 5,
+  boardingOutcome: 'enemy_win',
+  thirdParty: true,
+  expected: true,
+});
 
-console.log('PASS customs fleet outcomes: real recruitment, changing opponents, player intervention and exactly-once seizures');
+console.log(
+  'PASS customs fleet outcomes: real recruitment, changing opponents, player intervention and exactly-once seizures'
+);

@@ -211,15 +211,25 @@ function isCustomsPatrol(npc: SectorNpcState | undefined): boolean {
 }
 
 function customsCaptureResult(entry: BackgroundCombat, result: StrategicCombatSnapshot): boolean {
-  if (!result.winner || (result.outcomeReason !== 'boarding' && result.outcomeReason !== 'surrender'))
+  if (
+    !result.winner ||
+    (result.outcomeReason !== 'boarding' && result.outcomeReason !== 'surrender')
+  )
     return false;
   const winner = result[result.winner];
   const loser = result[result.winner === 'attacker' ? 'defender' : 'attacker'];
-  return winner.id === entry.first.id && winner.hullHp > 0 &&
-    loser.id === entry.second.id && loser.hullHp > 0;
+  return (
+    winner.id === entry.first.id &&
+    winner.hullHp > 0 &&
+    loser.id === entry.second.id &&
+    loser.hullHp > 0
+  );
 }
 
-function reportCustomsBoarding(entry: BackgroundCombat | undefined, result: StrategicCombatSnapshot): void {
+function reportCustomsBoarding(
+  entry: BackgroundCombat | undefined,
+  result: StrategicCombatSnapshot
+): void {
   if (entry?.customs && customsCaptureResult(entry, result)) entry.customs.onFinished('caught');
 }
 
@@ -228,15 +238,23 @@ function settleCustomsCombat(entry: BackgroundCombat): void {
   const fleet = entry.fleet.fleet.getSnapshot();
   if (!entry.fleet.members.has(entry.second.id)) {
     entry.customs.onFinished('interrupted');
-  } else if (fleet.escapedShipIds.includes(entry.second.id) || !entry.fleet.members.has(entry.first.id) ||
-    fleet.escapedShipIds.includes(entry.first.id)) {
+  } else if (
+    fleet.escapedShipIds.includes(entry.second.id) ||
+    !entry.fleet.members.has(entry.first.id) ||
+    fleet.escapedShipIds.includes(entry.first.id)
+  ) {
     entry.customs.onFinished('escaped');
-  } else if ([...fleet.duels, ...fleet.supporters].some(result => customsCaptureResult(entry, result))) {
+  } else if (
+    [...fleet.duels, ...fleet.supporters].some((result) => customsCaptureResult(entry, result))
+  ) {
     entry.customs.onFinished('caught');
   } else entry.customs.onFinished('interrupted');
 }
 
-export function reportJoinedCustomsBoarding(runtime: EngagementRuntime, result: StrategicCombatSnapshot): void {
+export function reportJoinedCustomsBoarding(
+  runtime: EngagementRuntime,
+  result: StrategicCombatSnapshot
+): void {
   reportCustomsBoarding(runtime.playerCustomsCombat, result);
 }
 
@@ -253,7 +271,9 @@ export function resolveBackgroundCombats(runtime: EngagementRuntime, deltaSecond
       )
     );
     measurePerformance('sim.combat.advance', () => entry.fleet.tick(deltaSeconds));
-    reportNpcBoardingResults(runtime, entry.fleet, (result) => reportCustomsBoarding(entry, result));
+    reportNpcBoardingResults(runtime, entry.fleet, (result) =>
+      reportCustomsBoarding(entry, result)
+    );
     reportFieldFleetLosses(runtime, entry.fleet);
     if (!entry.fleet.fleet.isFinished()) continue;
     const model = entry.combat.getSnapshot();
@@ -324,16 +344,23 @@ function reportPlayerCombatEnd(
   playerAlive: boolean,
   boardingOutcome?: BoardingOutcome
 ): void {
-  const patrolAvailable = isCustomsPatrol(enemy) && enemy.hullHp > 0 &&
+  const patrolAvailable =
+    isCustomsPatrol(enemy) &&
+    enemy.hullHp > 0 &&
     (!runtime.playerFleet || runtime.playerFleet.members.has(enemy.id)) &&
     !runtime.playerFleet?.fleet.hasEscaped(enemy.id);
   const actualOpponent = model.attacker.id === 'player' && model.defender.id === enemy.id;
   // A shared hull may be disabled by a third ship while the original duel still
   // displays the patrol. Only an unambiguous loss or an explicit capture counts.
-  const unambiguousLoss = !playerAlive && model.winner === 'defender' &&
+  const unambiguousLoss =
+    !playerAlive &&
+    model.winner === 'defender' &&
     (!runtime.playerFleet || runtime.playerFleet.fleet.fieldActors().length === 2);
-  const captured = patrolAvailable && actualOpponent &&
-    (unambiguousLoss || boardingOutcome === 'enemy_win' ||
+  const captured =
+    patrolAvailable &&
+    actualOpponent &&
+    (unambiguousLoss ||
+      boardingOutcome === 'enemy_win' ||
       (model.winner === 'defender' && model.outcomeReason === 'surrender'));
   runtime.options.onPlayerCombatEnded?.(enemy.id, captured);
 }
