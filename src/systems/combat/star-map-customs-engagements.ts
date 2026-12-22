@@ -7,12 +7,50 @@ import { distance } from './npc-engagement-geometry';
 const PLAYER_ID = 'player';
 
 function engagementNpc(runtime: EngagementRuntime, id: string): SectorNpcState | null {
-  return runtime.options.sectorNpcs.npcs.find(npc => npc.id === id) ?? null;
+  return runtime.options.sectorNpcs.npcs.find((npc) => npc.id === id) ?? null;
+}
+
+function resumeNpcCustoms(
+  runtime: EngagementRuntime,
+  patrol: SectorNpcState,
+  target: SectorNpcState,
+  customs: NonNullable<ChaseRecord['customs']>,
+  progress?: CustomsChaseProgress
+): boolean {
+  const a = patrol.combatMovement;
+  const b = target.combatMovement;
+  if (
+    !progress ||
+    !a ||
+    !b ||
+    a.mode !== 'pursue' ||
+    a.targetKind !== 'npc' ||
+    b.targetKind !== 'npc' ||
+    a.targetId !== target.id ||
+    b.targetId !== patrol.id ||
+    b.mode !== (customs.resist ? 'pursue' : 'flee') ||
+    runtime.npcChases.has(patrol.id)
+  )
+    return false;
+  runtime.npcChases.set(patrol.id, {
+    attackerId: patrol.id,
+    targetId: target.id,
+    initialDistance: progress.initialDistance,
+    customsProgress: progress,
+    customs,
+  });
+  return true;
 }
 
 export function customsEngagementActions(
   runtime: EngagementRuntime,
-  startNpcAttack: (runtime: EngagementRuntime, attacker: SectorNpcState, defender: SectorNpcState, customs?: ChaseRecord['customs'], progress?: CustomsChaseProgress) => boolean
+  startNpcAttack: (
+    runtime: EngagementRuntime,
+    attacker: SectorNpcState,
+    defender: SectorNpcState,
+    customs?: ChaseRecord['customs'],
+    progress?: CustomsChaseProgress
+  ) => boolean
 ): Pick<
   StarMapEngagementService,
   'customsPlayerPursuitActive' | 'pursueCustomsPlayer' | 'pursueCustomsNpc'
@@ -33,11 +71,21 @@ export function customsEngagementActions(
       )
         return false;
       const playerPosition = options.navigation.getSnapshot().currentPosition;
-      const initialDistance = resume && progress ? progress.initialDistance : distance(options.sectorNpcs.livePosition(patrol), playerPosition);
+      const initialDistance =
+        resume && progress
+          ? progress.initialDistance
+          : distance(options.sectorNpcs.livePosition(patrol), playerPosition);
       if (resume) {
         const movement = patrol.combatMovement;
-        if (!movement || movement.mode !== 'pursue' || movement.targetKind !== 'player' || movement.targetId !== PLAYER_ID) return false;
-      } else if (patrol.combatMovement ||
+        if (
+          !movement ||
+          movement.mode !== 'pursue' ||
+          movement.targetKind !== 'player' ||
+          movement.targetId !== PLAYER_ID
+        )
+          return false;
+      } else if (
+        patrol.combatMovement ||
         !options.sectorNpcs.startPursuit(
           patrol,
           'player',
@@ -62,27 +110,17 @@ export function customsEngagementActions(
       if (
         patrol.job !== 'patrol' ||
         !target.smuggler ||
-        patrol.hullHp <= 0 || target.hullHp <= 0 ||
-        patrol.retiredUntilDay !== undefined || target.retiredUntilDay !== undefined ||
+        patrol.hullHp <= 0 ||
+        target.hullHp <= 0 ||
+        patrol.retiredUntilDay !== undefined ||
+        target.retiredUntilDay !== undefined ||
         !npcChaseReady(runtime, patrol) ||
         options.fieldOwnsContact?.(patrol) ||
         options.fieldOwnsContact?.(target)
       )
         return false;
-      if (resume) {
-        const a = patrol.combatMovement;
-        const b = target.combatMovement;
-        if (!progress || !a || !b || a.mode !== 'pursue' ||
-          a.targetKind !== 'npc' || b.targetKind !== 'npc' ||
-          a.targetId !== target.id || b.targetId !== patrol.id ||
-          b.mode !== (resist ? 'pursue' : 'flee') ||
-          runtime.npcChases.has(patrol.id)) return false;
-        runtime.npcChases.set(patrol.id, {
-          attackerId: patrol.id, targetId: target.id, initialDistance: progress.initialDistance,
-          customsProgress: progress, customs: { resist, onFinished },
-        });
-        return true;
-      }
+      if (resume)
+        return resumeNpcCustoms(runtime, patrol, target, { resist, onFinished }, progress);
       if (patrol.combatMovement || target.combatMovement) return false;
       return startNpcAttack(runtime, patrol, target, { resist, onFinished }, progress);
     },

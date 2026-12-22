@@ -234,26 +234,54 @@ const engagements = createStarMapEngagementService({
 let physicalOutcome;
 const npcProgress = { initialDistance: 0 };
 assert.equal(
-  engagements.pursueCustomsNpc(actualPatrol, actualSmuggler, false, (outcome) => {
-    physicalOutcome = outcome;
-  }, npcProgress),
+  engagements.pursueCustomsNpc(
+    actualPatrol,
+    actualSmuggler,
+    false,
+    (outcome) => {
+      physicalOutcome = outcome;
+    },
+    npcProgress
+  ),
   true
 );
 assert.equal(actualPatrol.combatMovement.mode, 'pursue');
 assert.equal(actualSmuggler.combatMovement.mode, 'flee');
 assert.equal(physicalOutcome, undefined);
-actualSmuggler.smugglingPursuit = { patrolId: actualPatrol.id, resist: false, phase: 'pursuit', progress: npcProgress, evidence: [{ id: 'narcotics', qty: 2 }] };
-const { captureCareerNpcs, stageCareerNpcs } = load('src/systems/persistence/career-npc-checkpoint.ts');
+actualSmuggler.smugglingPursuit = {
+  patrolId: actualPatrol.id,
+  resist: false,
+  phase: 'pursuit',
+  progress: npcProgress,
+  evidence: [{ id: 'narcotics', qty: 2 }],
+};
+const { captureCareerNpcs, stageCareerNpcs } = load(
+  'src/systems/persistence/career-npc-checkpoint.ts'
+);
 const checkpoint = captureCareerNpcs(narrowsSector, actualFleet);
 const restoredFleet = stageCareerNpcs(narrowsSector, checkpoint);
-const restoredPatrol = restoredFleet.find(npc => npc.id === actualPatrol.id);
-const restoredSmuggler = restoredFleet.find(npc => npc.id === actualSmuggler.id);
+const restoredPatrol = restoredFleet.find((npc) => npc.id === actualPatrol.id);
+const restoredSmuggler = restoredFleet.find((npc) => npc.id === actualSmuggler.id);
 const restoredSector = createNpcSectorService(narrowsSector, restoredFleet, { markets: market });
-const restoredEngagements = createStarMapEngagementService({ sectorNpcs: restoredSector, isPlayerInCampaignSystem: () => true, log: () => {} });
+const restoredEngagements = createStarMapEngagementService({
+  sectorNpcs: restoredSector,
+  isPlayerInCampaignSystem: () => true,
+  log: () => {},
+});
 const originalPose = JSON.parse(JSON.stringify(restoredPatrol.combatMovement));
-assert.equal(restoredEngagements.pursueCustomsNpc(restoredPatrol, restoredSmuggler, false, outcome => {
-  physicalOutcome = outcome;
-}, restoredSmuggler.smugglingPursuit.progress, true), true);
+assert.equal(
+  restoredEngagements.pursueCustomsNpc(
+    restoredPatrol,
+    restoredSmuggler,
+    false,
+    (outcome) => {
+      physicalOutcome = outcome;
+    },
+    restoredSmuggler.smugglingPursuit.progress,
+    true
+  ),
+  true
+);
 assert.deepEqual(JSON.parse(JSON.stringify(restoredPatrol.combatMovement)), originalPose);
 restoredSmuggler.combatMovement.position = { ...restoredPatrol.combatMovement.position };
 restoredEngagements.tick(0.25);
@@ -274,18 +302,34 @@ const playerEngagements = createStarMapEngagementService(playerOptions);
 const progress = { initialDistance: 0 };
 let playerOutcome;
 assert.equal(
-  playerEngagements.pursueCustomsPlayer(playerPatrol.id, (outcome) => {
-    playerOutcome = outcome;
-  }, progress),
+  playerEngagements.pursueCustomsPlayer(
+    playerPatrol.id,
+    (outcome) => {
+      playerOutcome = outcome;
+    },
+    progress
+  ),
   true
 );
 assert.equal(playerEngagements.customsPlayerPursuitActive(), true);
 const savedMovement = JSON.parse(JSON.stringify(playerPatrol.combatMovement));
 const resumed = createStarMapEngagementService(playerOptions);
-assert.equal(resumed.pursueCustomsPlayer(playerPatrol.id, (outcome) => {
-  playerOutcome = outcome;
-}, { ...progress, elapsedSeconds: 10 }, true), true);
-assert.deepEqual(JSON.parse(JSON.stringify(playerPatrol.combatMovement)), savedMovement, 'resume must not reset patrol pose');
+assert.equal(
+  resumed.pursueCustomsPlayer(
+    playerPatrol.id,
+    (outcome) => {
+      playerOutcome = outcome;
+    },
+    { ...progress, elapsedSeconds: 10 },
+    true
+  ),
+  true
+);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(playerPatrol.combatMovement)),
+  savedMovement,
+  'resume must not reset patrol pose'
+);
 playerPosition = { ...playerPatrol.combatMovement.position };
 resumed.tick(0.25);
 assert.equal(playerOutcome, 'caught');

@@ -6,8 +6,14 @@ import { combatEquippedWeapons } from '../combat/combat-loadout-mounts';
 
 type Detection = { readonly id: string; readonly qty: number };
 type InspectionOutcome = 'clear' | 'seized' | 'escaped' | 'resisted' | 'pending' | 'interrupted';
-export type InspectionSettlement = { readonly losses: readonly Detection[]; readonly finePaid: number };
-export type InspectionFinished = (outcome: InspectionOutcome, settlement?: InspectionSettlement) => void;
+export type InspectionSettlement = {
+  readonly losses: readonly Detection[];
+  readonly finePaid: number;
+};
+export type InspectionFinished = (
+  outcome: InspectionOutcome,
+  settlement?: InspectionSettlement
+) => void;
 export type CustomsPursuit = (
   patrol: SectorNpcState,
   target: SectorNpcState,
@@ -143,12 +149,19 @@ export function resolveNpcSmugglingInspection(
   const response = inspectionResponse(target, Boolean(patrol), value, random, patrol ?? undefined);
   if (patrol && (response.flee || response.resist) && pursue) {
     target.smugglingPursuit = {
-      patrolId: patrol.id, resist: response.resist, evidence: detected,
-      phase: 'pursuit', progress: { initialDistance: 0 },
+      patrolId: patrol.id,
+      resist: response.resist,
+      evidence: detected,
+      phase: 'pursuit',
+      progress: { initialDistance: 0 },
     };
-    const started = pursue(patrol, target, response.resist,
+    const started = pursue(
+      patrol,
+      target,
+      response.resist,
       (outcome) => finishNpcCustomsPursuit(target, outcome, onFinished),
-      target.smugglingPursuit.progress);
+      target.smugglingPursuit.progress
+    );
     if (started) return 'pending';
     delete target.smugglingPursuit;
     return 'interrupted';
@@ -173,11 +186,17 @@ export function finishNpcCustomsPursuit(
   }
   delete target.smugglingPursuit;
   if (outcome === 'caught') {
-    const losses = pending.evidence.map(item => ({
-      id: item.id, qty: Math.min(item.qty, Math.max(0, Math.floor(target.cargo[item.id] ?? 0))),
-    })).filter(item => item.qty > 0);
+    const losses = pending.evidence
+      .map((item) => ({
+        id: item.id,
+        qty: Math.min(item.qty, Math.max(0, Math.floor(target.cargo[item.id] ?? 0))),
+      }))
+      .filter((item) => item.qty > 0);
     const before = target.smugglingFinesPaid ?? 0;
-    settleConfiscation(target, losses, contrabandValue(losses), { resist: pending.resist, flee: !pending.resist });
+    settleConfiscation(target, losses, contrabandValue(losses), {
+      resist: pending.resist,
+      flee: !pending.resist,
+    });
     onFinished('seized', { losses, finePaid: (target.smugglingFinesPaid ?? 0) - before });
   } else if (outcome === 'escaped') {
     target.smugglingSuspicion = Math.min(100, (target.smugglingSuspicion ?? 0) + 18);

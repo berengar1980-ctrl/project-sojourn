@@ -137,18 +137,44 @@ function validDelivery(autonomy: unknown, world: WorldMap): boolean {
 function validCustomsPursuit(npc: Record<string, unknown>, ids: ReadonlySet<string>): boolean {
   const pending = npc.smugglingPursuit;
   if (pending === undefined) return true;
-  if (!record(pending) || npc.smuggler !== true || npc.job !== 'freighter' || npc.pirate ||
-    !ids.has(pending.patrolId as string) || pending.patrolId === npc.id ||
-    typeof pending.resist !== 'boolean' || !['pursuit', 'combat'].includes(pending.phase as string) ||
-    !record(pending.progress) || !number(pending.progress.initialDistance) || !Array.isArray(pending.evidence)) return false;
+  if (
+    !record(pending) ||
+    npc.smuggler !== true ||
+    npc.job !== 'freighter' ||
+    npc.pirate ||
+    !ids.has(pending.patrolId as string) ||
+    pending.patrolId === npc.id ||
+    typeof pending.resist !== 'boolean' ||
+    !['pursuit', 'combat'].includes(pending.phase as string) ||
+    !record(pending.progress) ||
+    !number(pending.progress.initialDistance) ||
+    !Array.isArray(pending.evidence)
+  )
+    return false;
   const progress = pending.progress;
-  if (!['elapsedSeconds', 'idleSeconds', 'bestDistance'].every(key => progress[key] === undefined || number(progress[key]))) return false;
+  if (
+    !['elapsedSeconds', 'idleSeconds', 'bestDistance'].every(
+      (key) => progress[key] === undefined || number(progress[key])
+    )
+  )
+    return false;
   const seen = new Set<string>();
-  return pending.evidence.length > 0 && pending.evidence.every(item => {
-    if (!record(item) || typeof item.id !== 'string' || !isIllegalResource(item.id) ||
-      seen.has(item.id) || !number(item.qty, 1) || !Number.isInteger(item.qty)) return false;
-    seen.add(item.id); return true;
-  });
+  return (
+    pending.evidence.length > 0 &&
+    pending.evidence.every((item) => {
+      if (
+        !record(item) ||
+        typeof item.id !== 'string' ||
+        !isIllegalResource(item.id) ||
+        seen.has(item.id) ||
+        !number(item.qty, 1) ||
+        !Number.isInteger(item.qty)
+      )
+        return false;
+      seen.add(item.id);
+      return true;
+    })
+  );
 }
 
 function validNpcActivity(

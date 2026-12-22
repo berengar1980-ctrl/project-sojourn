@@ -241,7 +241,8 @@ export function resolveBackgroundCombats(runtime: EngagementRuntime, deltaSecond
       if (!entry.customs || !result.winner) return;
       const winner = result[result.winner];
       const loser = result[result.winner === 'attacker' ? 'defender' : 'attacker'];
-      if (winner.id === entry.first.id && loser.id === entry.second.id) entry.customs.onFinished('caught');
+      if (winner.id === entry.first.id && loser.id === entry.second.id)
+        entry.customs.onFinished('caught');
     });
     reportFieldFleetLosses(runtime, entry.fleet);
     if (!entry.fleet.fleet.isFinished()) continue;
@@ -306,10 +307,21 @@ function releasePrimaryEnemy(
   }
 }
 
-function reportPlayerCombatEnd(runtime: EngagementRuntime, enemy: SectorNpcState, model: StrategicCombatSnapshot, playerAlive: boolean, boardingOutcome?: BoardingOutcome): void {
+function reportPlayerCombatEnd(
+  runtime: EngagementRuntime,
+  enemy: SectorNpcState,
+  model: StrategicCombatSnapshot,
+  playerAlive: boolean,
+  boardingOutcome?: BoardingOutcome
+): void {
   const patrolAvailable = enemy.hullHp > 0 && !runtime.playerFleet?.fleet.hasEscaped(enemy.id);
-  const captured = patrolAvailable && (!playerAlive || (boardingOutcome === 'enemy_win' && model.defender.id === enemy.id) ||
-    (model.defender.id === enemy.id && model.winner === 'defender' && model.outcomeReason === 'surrender'));
+  const captured =
+    patrolAvailable &&
+    (!playerAlive ||
+      (boardingOutcome === 'enemy_win' && model.defender.id === enemy.id) ||
+      (model.defender.id === enemy.id &&
+        model.winner === 'defender' &&
+        model.outcomeReason === 'surrender'));
   runtime.options.onPlayerCombatEnded?.(enemy.id, captured);
 }
 
