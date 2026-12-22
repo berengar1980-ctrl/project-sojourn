@@ -115,3 +115,18 @@ for (const mode of modes) {
   assert.deepEqual(camera.pose(), original);
 }
 console.log('PASS cinematic camera restoration, fleet framing, profiles and weighted events');
+
+{
+  const windowEvents = new CinematicEvents();
+  const windowLog = Array.from({ length: 80 }, () => ({ side: 'system', detail: 'sample' }));
+  const observeWindow = () => {
+    const state = { ...first, combatLog: windowLog.slice(-80), combatLogSize: windowLog.length };
+    return windowEvents.observe([state], collectShips([state]), escaped);
+  };
+  assert.equal(observeWindow(), undefined);
+  for (let count = 0; count < 2; count++) {
+    windowLog.push({ side: 'attacker', detail: 'MINE_DETONATE ion shield 10' });
+    assert.equal(observeWindow()?.kind, 'mine');
+    assert.equal(observeWindow(), undefined);
+  }
+}

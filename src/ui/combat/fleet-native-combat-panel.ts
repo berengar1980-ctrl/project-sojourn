@@ -8,9 +8,10 @@ import type {
 import { FleetNativeCombatRenderer } from './fleet-native-combat-renderer';
 import { bindCombatCamera } from './fleet-native-combat-input';
 import { createFleetDisplayMenu } from './fleet-display-menu';
-import type {
-  NativeFleetEngagement,
-  ParallelNativeDuelSnapshot,
+import {
+  fleetSpectatorView,
+  type NativeFleetEngagement,
+  type ParallelNativeDuelSnapshot,
 } from '../../systems/combat/parallel-native-duels';
 import { analyzeCombatLog } from '../../systems/combat/combat-log-analysis';
 import { combatWeaponTelemetryHtml } from './combat-weapon-telemetry-panel';
@@ -316,6 +317,26 @@ function combatPanelDisplay(shell: HTMLElement, options: FleetNativeCombatPanelO
   ]);
 }
 
+function hudView(
+  model: StrategicCombatSnapshot,
+  spectator?: boolean,
+  fleet?: ParallelNativeDuelSnapshot
+) {
+  if (!spectator || !fleet)
+    return {
+      clock: model.elapsedSeconds,
+      focus: model,
+      finished: model.winner !== null,
+      message: model.lastEvent,
+    };
+  const { elapsedSeconds, focus, finished } = fleetSpectatorView(fleet);
+  return {
+    clock: elapsedSeconds,
+    focus,
+    finished,
+    message: finished ? 'FLOTTENGEFECHT BEENDET' : focus.lastEvent,
+  };
+}
 // eslint-disable-next-line max-lines-per-function -- one panel lifecycle owns canvas input, combat rendering, and HUD updates.
 export function createFleetNativeCombatPanel(
   options: FleetNativeCombatPanelOptions
@@ -415,18 +436,19 @@ export function createFleetNativeCombatPanel(
     }
     // Canvas follows every frame; rebuilding HTML/HUD controls at 60 FPS causes
     // avoidable layout and garbage-collection work during longer duels.
-    if (model.elapsedSeconds - lastHudTime < 0.1 && model.winner === null) return;
-    lastHudTime = model.elapsedSeconds;
+    const { clock, focus, finished, message } = hudView(model, options.spectator, fleet);
+    if (clock - lastHudTime < 0.1 && !finished) return;
+    lastHudTime = clock;
     if (display.playerHud)
       playerHud.innerHTML = combatantHud(
-        model.attacker,
-        model.elapsedSeconds,
+        focus.attacker,
+        focus.elapsedSeconds,
         display.playerWeapons
       );
     if (display.enemyHud)
-      enemyHud.innerHTML = combatantHud(model.defender, model.elapsedSeconds, display.enemyWeapons);
-    event.textContent = model.lastEvent;
-    updateCombatEncounterTime(shell, options.encounterName ?? 'Freies Duell', model.elapsedSeconds);
+      enemyHud.innerHTML = combatantHud(focus.defender, focus.elapsedSeconds, display.enemyWeapons);
+    event.textContent = message;
+    updateCombatEncounterTime(shell, options.encounterName ?? 'Freies Duell', clock);
     updateCombatReturnButton(returnButton, options, model, defeatReturnStartedAt);
     updateCombatActionButtons(grappleButton, fleeButton, surrenderButton, model);
   };

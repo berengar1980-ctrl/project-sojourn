@@ -96,3 +96,49 @@ actors.find((actor) => actor.setup.id === 'civilian').hullHp = 0;
 fleet.tick(0.08);
 assert.equal(fleet.getSnapshot().finished, true);
 console.log('PASS dynamic native fleet: five factions, joining, unique ownership and completion');
+
+{
+  const { fleetSpectatorView } = loadStandaloneTypeScriptModule(
+    root,
+    'src/systems/combat/parallel-native-duels.ts'
+  );
+  for (const size of [5, 6]) {
+    const teams = ['a', 'b'].flatMap((team) =>
+      Array.from({ length: size }, (_, i) => ship(team + i, team))
+    );
+    const match = createDynamicFleetCombat(teams, arena, 77);
+    assert.equal(match.duels.length, size);
+    assert.equal(match.supporters.length, 0);
+    match.advance(0.08);
+    const initial = match.duels[0];
+    for (const side of ['attacker', 'defender']) initial.getParallelActor(side).hullHp = 0;
+    for (let i = 0; i < 15; i++) match.advance(0.08);
+    assert.equal(initial.getStatus().winner, 'draw');
+    const view = fleetSpectatorView(match.getSnapshot());
+    assert.equal(view.finished, false);
+    assert.ok(Math.abs(view.elapsedSeconds - 1.28) < 1e-8);
+    assert.ok(view.elapsedSeconds > initial.getSnapshot().elapsedSeconds);
+    assert.equal(view.focus.winner, null);
+    assert.notEqual(view.focus.attacker.id, 'a0');
+  }
+  const opposed = (a, b) => ['ab', 'bd', 'cd'].includes([a, b].sort().join(''));
+  for (const order of ['abcd', 'abdc', 'cdab', 'dcba']) {
+    const group = createDynamicFleetCombat(
+      [...order].map((id) => ship(id, id)),
+      arena,
+      7,
+      opposed
+    );
+    assert.equal(group.fieldActors().length, 4);
+    for (const link of group.getSnapshot().engagements)
+      assert(opposed(link.sourceId, link.targetId));
+  }
+  const separate = createDynamicFleetCombat(
+    [...'abcd'].map((id) => ship(id, id)),
+    arena,
+    7,
+    (a, b) => ['ab', 'cd'].includes([a, b].sort().join(''))
+  );
+  assert.equal(separate.duels.length, 2);
+  assert.equal(separate.tick(0.08).duels[1].elapsedSeconds, 0.08);
+}

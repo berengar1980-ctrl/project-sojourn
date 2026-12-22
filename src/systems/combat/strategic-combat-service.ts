@@ -130,17 +130,22 @@ function initializeStrategicCombatLog(
 function settleNpcBoarding(runtime: StrategicCombatRuntime, bothDestroyed: boolean): void {
   const initiator = runtime.boardingInitiator;
   if (!initiator) return;
-  const chance = boardingVictoryChance(runtime.attacker.setup, runtime.defender.setup);
-  const winner = runtime.random() < chance ? 'attacker' : 'defender';
-  runtimeEnemy(runtime, winner).hullHp = 0;
-  if (bothDestroyed) runtimeCombatant(runtime, winner).hullHp = 0;
-  runtime.winner = winner;
+  if (bothDestroyed) {
+    runtime.attacker.hullHp = 0;
+    runtime.defender.hullHp = 0;
+    runtime.winner = 'draw';
+    runtime.lastEvent = 'ENTERKAMPF > BEIDE GEKOPPELTEN SCHIFFE ZERSTÖRT';
+  } else {
+    const chance = boardingVictoryChance(runtime.attacker.setup, runtime.defender.setup);
+    const winner = runtime.random() < chance ? 'attacker' : 'defender';
+    runtimeEnemy(runtime, winner).hullHp = 0;
+    runtime.winner = winner;
+    runtime.lastEvent = 'ENTERKAMPF > ' + runtimeCombatant(runtime, winner).setup.name + ' SIEGT';
+  }
   runtime.outcomeReason = 'destruction';
   runtime.boardingInitiator = null;
   runtime.grapple = null;
-  runtime.lastEvent = bothDestroyed
-    ? 'ENTERKAMPF > BEIDE GEKOPPELTEN SCHIFFE ZERSTÖRT'
-    : 'ENTERKAMPF > ' + runtimeCombatant(runtime, winner).setup.name + ' SIEGT';
+
   recordCombatLog(runtime, 'system', 'result', runtime.lastEvent);
 }
 

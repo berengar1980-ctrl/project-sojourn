@@ -18,7 +18,7 @@ export interface DuelTelemetry {
   readonly name: string;
   readonly seed: number;
   readonly durationSeconds: number;
-  readonly winner: StrategicCombatSide | null;
+  readonly winner: StrategicCombatSide | 'draw' | null;
   readonly timedOut: boolean;
   readonly exchanges: number;
   readonly planChanges: number;

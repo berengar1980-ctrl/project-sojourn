@@ -29,61 +29,62 @@ export function createDynamicFleetCombat(
   if (new Set(ships.map((ship) => ship.setup.id)).size !== ships.length)
     throw new Error('Native fleet encounter ship IDs must be unique');
   const key = (ship: NativeDuelShip): string => conflictKeys.get(ship.setup.id) ?? ship.team;
-  // Preserve the exact legacy 1v1 pairing and 5v5 scheduling in the PvP lab.
-  // Both paths still return the SAME native fleet simulation implementation.
+  const opposed = (a: NativeDuelShip, b: NativeDuelShip) =>
+    hostility(key(a), key(b)) || hostility(key(b), key(a));
+  const a = ships.filter((ship) => ship.team === 'a');
+  const b = ships.filter((ship) => ship.team === 'b');
+  // Only use the native two-team schedule when every possible pairing is legal.
   if (
-    ships.every((ship) => ship.team === 'a' || ship.team === 'b') &&
-    ships.filter((ship) => ship.team === 'a').length <= 5 &&
-    ships.filter((ship) => ship.team === 'b').length <= 5 &&
-    ships.some((ship) => ship.team === 'a') &&
-    ships.some((ship) => ship.team === 'b') &&
-    ships.every((ship) =>
-      ships.some(
-        (other) =>
-          other !== ship && (hostility(key(ship), key(other)) || hostility(key(other), key(ship)))
-      )
-    )
+    a.length + b.length === ships.length &&
+    a.length &&
+    b.length &&
+    a.length <= 6 &&
+    b.length <= 6 &&
+    a.every((left) => b.every((right) => opposed(left, right)))
   ) {
     return createParallelNativeDuels(ships, arena, seed, hostility, conflictKeys);
   }
-  const firstIndex = ships.findIndex((ship, index) =>
-    ships.some(
-      (other, otherIndex) =>
-        otherIndex !== index &&
-        (hostility(key(ship), key(other)) || hostility(key(other), key(ship)))
-    )
-  );
-  if (firstIndex < 0) throw new Error('A fleet encounter needs at least two hostile participants');
-  const opponentIndex = ships.findIndex(
-    (other, index) =>
-      index !== firstIndex &&
-      (hostility(key(ships[firstIndex]!), key(other)) ||
-        hostility(key(other), key(ships[firstIndex]!)))
-  );
-  const first = ships[firstIndex]!;
-  const second = ships[opponentIndex]!;
+  const { pairs, arrivals } = planFleetEntries(ships, opposed);
   const native = createParallelNativeDuels(
-    [
-      { ...first, team: 'a' },
-      { ...second, team: 'b' },
-    ],
+    pairs,
     arena,
     seed,
     hostility,
-    new Map([
-      [first.setup.id, key(first)],
-      [second.setup.id, key(second)],
-    ])
+    new Map(ships.map((ship) => [ship.setup.id, key(ship)]))
   );
-  // The initial duel creates exactly two owning actors. Each additional
-  // participant is attached once through the SAME native service coordinator.
-  for (const ship of ships) {
-    if (ship === first || ship === second) continue;
-    if (!native.addShip(ship, key(ship))) {
-      throw new Error('Fleet ship has no hostile target: ' + ship.setup.id);
-    }
+  for (const ship of arrivals) {
+    if (!native.addShip(ship, key(ship)))
+      throw new Error('Unable to place fleet ship: ' + ship.setup.id);
   }
   return native;
+}
+
+// Seed one native duel per independent conflict. Order later arrivals so that
+// at least one of their enemies is already present before each join.
+function planFleetEntries(
+  ships: readonly NativeDuelShip[],
+  opposed: (a: NativeDuelShip, b: NativeDuelShip) => boolean
+) {
+  const pending = new Set(ships);
+  const pairs: NativeDuelShip[] = [];
+  const arrivals: NativeDuelShip[] = [];
+  for (const first of pending) {
+    pending.delete(first);
+    const second = [...pending].find((other) => opposed(first, other));
+    if (!second) throw new Error('Fleet ship has no hostile target: ' + first.setup.id);
+    pending.delete(second);
+    pairs.push({ ...first, team: 'a' }, { ...second, team: 'b' });
+    const connected = [first, second];
+    for (const actor of connected) {
+      for (const next of pending) {
+        if (!opposed(actor, next)) continue;
+        pending.delete(next);
+        connected.push(next);
+        arrivals.push(next);
+      }
+    }
+  }
+  return { pairs, arrivals };
 }
 
 /** Every native driver whose actors are mirrored into a local field. */

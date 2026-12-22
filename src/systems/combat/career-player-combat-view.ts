@@ -32,7 +32,11 @@ function orientPlayerSnapshot(
     attacker: model.defender,
     defender: model.attacker,
     winner:
-      model.winner === 'attacker' ? 'defender' : model.winner === 'defender' ? 'attacker' : null,
+      model.winner === 'attacker'
+        ? 'defender'
+        : model.winner === 'defender'
+          ? 'attacker'
+          : model.winner,
     boardingInitiator:
       model.boardingInitiator === 'attacker'
         ? 'defender'
@@ -95,7 +99,7 @@ export function playerCombatView(
             ? 'defender'
             : status.winner === 'defender'
               ? 'attacker'
-              : null,
+              : status.winner,
       };
     },
     setTactic(side, tactic) {

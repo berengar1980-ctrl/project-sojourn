@@ -113,6 +113,12 @@ for (let seed = 1; seed <= 20 && !victorious; seed += 1) {
   if (!fight.getSnapshot().grapple.success) continue;
   for (let i = 0; i < 250 && !fight.getSnapshot().winner; i += 1) fight.tick(0.08);
   assert.equal(fight.getSnapshot().boardingInitiator, 'attacker');
+  fight.resolveNpcBoarding(true);
+  const destroyed = fight.getSnapshot();
+  assert.equal(destroyed.winner, 'draw');
+  assert.equal(destroyed.attacker.hullHp, 0);
+  assert.equal(destroyed.defender.hullHp, 0);
+  assert.equal(destroyed.boardingInitiator, null);
   victorious = true;
 }
 assert(victorious, 'successful grapple must lead to boarding');
@@ -185,4 +191,51 @@ for (const droneFirst of [true, false]) {
   assert.equal(state.grappleUsed.attacker, false);
   assert.equal(state.grappleUsed.defender, false);
   assert.equal(state.boardingInitiator, null);
+}
+
+{
+  const { SHIP_COMPONENT_CATALOG } = loadStandaloneTypeScriptModule(
+    root,
+    'src/data/ships/ship-component-catalog.ts'
+  );
+  const rail = SHIP_COMPONENT_CATALOG.weapon.find((item) => item.id === 'weapon-railgun-1');
+  const armed = (id) => ({
+    ...ship(id, true),
+    hullHp: 1,
+    hitChance: 1,
+    dodgeChance: 0,
+    combatSpeed: 120,
+    aiAggression: 90,
+    accelerationMetersPerSecond2: 35,
+    turnRateRadiansPerSecond: 0.8,
+    weapons: [rail],
+    weaponMounts: [{ slotIndex: 0, x: 0, y: 0, facing: 'forward' }],
+  });
+  const double = combat.createStrategicCombatService(armed('A'), armed('B'), 1, {
+    width: 2400,
+    height: 1600,
+    attackerPosition: { x: 1000, y: 800 },
+    defenderPosition: { x: 1200, y: 800 },
+    attackerHeadingRadians: 0,
+    defenderHeadingRadians: Math.PI,
+    obstacles: [],
+    asteroids: [],
+  });
+  for (let i = 0; i < 100 && !double.getStatus().winner; i++) double.advance(0.08);
+  const final = double.getSnapshot();
+  assert.equal(final.winner, 'draw');
+  assert.equal(final.attacker.hullHp, 0);
+  assert.equal(final.defender.hullHp, 0);
+  assert.equal(final.outcomeReason, 'destruction');
+  assert.equal(double.tick(0.08).elapsedSeconds, final.elapsedSeconds);
+  assert.match(double.getCombatLog().at(-1).detail, /UNENTSCHIEDEN/);
+  const restored = combat.createStrategicCombatService(
+    armed('A'),
+    armed('B'),
+    1,
+    {},
+    JSON.parse(JSON.stringify(double.exportCareerState()))
+  );
+  assert.equal(restored.getStatus().winner, 'draw');
+  assert.equal(restored.getSnapshot().elapsedSeconds, final.elapsedSeconds);
 }

@@ -13,19 +13,20 @@ export function paintNativeDuelDestruction(
 ): number | null {
   if (duel.winner === null) return null;
   const start = startedAt ?? now;
-  const loser = duel.winner === 'attacker' ? duel.defender : duel.attacker;
-  if (loser.hullHp <= 0 && !physicalWreckIds.has(loser.id)) {
-    const shape = geometry(loser);
-    drawDestroyedCombatant(
-      context,
-      shape.center,
-      Math.max(shape.width, shape.height),
-      loser.headingRadians,
-      loser.id,
-      duel.arena.backdropSeed ?? 0,
-      duel.elapsedSeconds,
-      now - start
-    );
+  for (const loser of [duel.attacker, duel.defender]) {
+    if (loser.hullHp <= 0 && !physicalWreckIds.has(loser.id)) {
+      const shape = geometry(loser);
+      drawDestroyedCombatant(
+        context,
+        shape.center,
+        Math.max(shape.width, shape.height),
+        loser.headingRadians,
+        loser.id,
+        duel.arena.backdropSeed ?? 0,
+        duel.elapsedSeconds,
+        now - start
+      );
+    }
   }
   return start;
 }

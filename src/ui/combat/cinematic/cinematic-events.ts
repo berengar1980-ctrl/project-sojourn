@@ -70,10 +70,12 @@ export class CinematicEvents {
   private mineEvents(duel: StrategicCombatSnapshot, key: string): CinematicEvent[] {
     const log = duel.combatLog ?? [];
     const previous = this.logCursors.get(key);
-    this.logCursors.set(key, log.length);
-    if (previous === undefined || previous > log.length) return [];
+    const total = duel.combatLogSize ?? log.length;
+    this.logCursors.set(key, total);
+    if (previous === undefined || previous >= total) return [];
+    const offset = Math.max(0, log.length - (total - previous));
     const events: CinematicEvent[] = [];
-    for (const entry of log.slice(previous)) {
+    for (const entry of log.slice(offset)) {
       if (!entry.detail.startsWith('MINE_DETONATE ') || entry.side === 'system') continue;
       const target = entry.side === 'attacker' ? duel.defender : duel.attacker;
       events.push({ kind: 'mine', priority: 80, position: target.position, shipId: target.id });

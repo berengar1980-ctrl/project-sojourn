@@ -223,6 +223,37 @@ function nativeFleetFinished(
   return !hasActiveFleetHostilities(actors, escaped, factions, hostility);
 }
 
+function validFleetSize(
+  first: readonly NativeDuelShip[],
+  second: readonly NativeDuelShip[],
+  keys: ReadonlyMap<string, string> | undefined,
+  hostile: FleetHostility
+) {
+  if (!first.length || !second.length) return false;
+  if (first.length <= 6 && second.length <= 6) return true;
+  // A multi-faction encounter can seed more than six independent pairs.
+  // Verify that every enemy is in the same pair, never on a different row.
+  if (!keys || first.length !== second.length || first.length * 2 > MAX_INERTIAL_FLEET_SHIPS)
+    return false;
+  const key = (s: NativeDuelShip) => keys.get(s.setup.id) ?? s.team;
+  const opposed = (a: NativeDuelShip, b: NativeDuelShip) =>
+    hostile(key(a), key(b)) || hostile(key(b), key(a));
+  return first.every((left, i) => {
+    const right = second[i]!;
+    return (
+      opposed(left, right) &&
+      first.every(
+        (other, j) =>
+          i === j ||
+          (!opposed(left, other) &&
+            !opposed(right, other) &&
+            !opposed(left, second[j]!) &&
+            !opposed(right, second[j]!))
+      )
+    );
+  });
+}
+
 // The shared frame coordinator keeps its mutable world and AI-owner maps together.
 // eslint-disable-next-line max-lines-per-function
 export function createParallelNativeDuels(
@@ -236,7 +267,7 @@ export function createParallelNativeDuels(
 ): ParallelNativeDuels {
   const first = ships.filter((ship) => ship.team === 'a');
   const second = ships.filter((ship) => ship.team === 'b');
-  if (!first.length || !second.length || first.length > 6 || second.length > 6) {
+  if (!validFleetSize(first, second, conflictKeys, hostility)) {
     throw new Error('Parallel native duels require 1 to 6 ships per faction');
   }
   if (new Set(ships.map((ship) => ship.id)).size !== ships.length) {
@@ -495,4 +526,20 @@ export function createParallelNativeDuels(
       return getSnapshot();
     },
   };
+}
+
+/** Keep the renderer's primary duel intact while the spectator follows an active pair. */
+export function fleetSpectatorView(fleet: ParallelNativeDuelSnapshot) {
+  const states = [...fleet.duels, ...fleet.supporters];
+  const present = (id: string) => !fleet.escapedShipIds.includes(id);
+  const live = states.find(
+    (d) =>
+      d.winner === null &&
+      d.attacker.hullHp > 0 &&
+      d.defender.hullHp > 0 &&
+      present(d.attacker.id) &&
+      present(d.defender.id)
+  );
+  const focus = live ?? states.reduce((a, b) => (a.elapsedSeconds >= b.elapsedSeconds ? a : b));
+  return { focus, elapsedSeconds: fleet.elapsedSeconds, finished: fleet.finished };
 }

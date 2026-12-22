@@ -147,7 +147,10 @@ function validRuntime(value: Record<string, unknown>): boolean {
     finite(value.beamSerial) &&
     finite(value.mineSerial) &&
     finite(value.impactSerial) &&
-    (value.winner === null || value.winner === 'attacker' || value.winner === 'defender') &&
+    (value.winner === null ||
+      value.winner === 'attacker' ||
+      value.winner === 'defender' ||
+      value.winner === 'draw') &&
     (value.boardingInitiator === null ||
       value.boardingInitiator === 'attacker' ||
       value.boardingInitiator === 'defender')

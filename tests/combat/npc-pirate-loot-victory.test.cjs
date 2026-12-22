@@ -70,3 +70,64 @@ function ship(job, pirate, cargo) {
 }
 
 console.log('PASS pirate combat victory transfers disabled civilian cargo only');
+
+{
+  const { resolveBackgroundCombats } = loadStandaloneTypeScriptModule(
+    root,
+    'src/systems/combat/star-map-engagement-fleet-resolution.ts'
+  );
+  for (const reason of ['escape', 'destruction', 'surrender', 'draw']) {
+    const first = { ...ship('pirate', true, {}), id: 'p', hullHp: reason === 'draw' ? 0 : 100 };
+    const second = {
+      ...ship('freighter', false, { steel: 8 }),
+      id: 'f',
+      hullHp: reason === 'escape' || reason === 'surrender' ? 40 : 0,
+    };
+    const model = {
+      attacker: first,
+      defender: second,
+      arena: {},
+      winner: reason === 'draw' ? 'draw' : 'attacker',
+      outcomeReason: reason === 'draw' ? 'destruction' : reason,
+      lastEvent: reason,
+    };
+    const fleet = {
+      getSnapshot: () => ({ duels: [model], escapedShipIds: reason === 'escape' ? ['f'] : [] }),
+      getActor: () => null,
+      isFinished: () => true,
+      drainNpcBoardingResults: () => [],
+    };
+    const entry = {
+      first,
+      second,
+      combat: { getSnapshot: () => model },
+      fleet: {
+        fleet,
+        joinNearby() {},
+        tick() {},
+        members: new Map([
+          ['p', first],
+          ['f', second],
+        ]),
+      },
+    };
+    const runtime = {
+      backgroundCombats: new Map([[1, entry]]),
+      options: {
+        log() {},
+        sectorNpcs: {
+          livePosition() {
+            return { x: 0, y: 0 };
+          },
+          recoverFromCombat() {},
+          npcs: [],
+        },
+      },
+    };
+    resolveBackgroundCombats(runtime, 0.08);
+    assert.equal(runtime.backgroundCombats.size, 0);
+    const stolen = reason === 'escape' || reason === 'draw' ? 0 : 8;
+    assert.equal(first.cargo.steel ?? 0, stolen);
+    assert.equal(second.cargo.steel ?? 0, 8 - stolen);
+  }
+}
