@@ -2756,3 +2756,7 @@ Salvage handles targets faster than the old arrival limit. Manual routes
 still require a stop. Regression coverage in mining-selection-runtime and
 salvage-local-space-loop exercises spinning, receding targets through yield.
 Windows process startup unavailable. Local preflight unverified, use CI.
+
+F01–F09 follow-up after 18662e9. Both moving-target integration tests
+passed. Salvage approach now reuses advanceSalvageWorkStationKeeping
+directly so the work module retains its advancePositionKeeping boundary.

@@ -22,10 +22,11 @@ import {
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import {
   shipFlightBounds,
+  turnShipTowardHeading,
   type ShipFlightBounds,
   type ShipFlightPerformance,
 } from '../../core/ship-flight-physics';
-import { trackWorkPosition } from '../local-space/local-space-station-keeping';
+import { advancePositionKeeping } from '../local-space/local-space-station-keeping';
 import {
   FIELD_WORK_STANDOFF,
   withinWorkRange,
@@ -81,7 +82,14 @@ export function advanceSalvageWorkStationKeeping(
   bounds: ShipFlightBounds,
   targetVelocity?: WorldPoint
 ): void {
-  trackWorkPosition(ship, hold, target, deltaSeconds, performance, bounds, targetVelocity);
+  turnShipTowardHeading(
+    ship,
+    Math.atan2(target.y - ship.position.y, target.x - ship.position.x),
+    performance?.turnRateRadiansPerSecond ?? 0.4,
+    deltaSeconds,
+    performance?.authority
+  );
+  advancePositionKeeping(ship, hold, deltaSeconds, performance, 8, 0.4, bounds, targetVelocity, 30);
 }
 
 export function advanceSalvageWorkPosition(

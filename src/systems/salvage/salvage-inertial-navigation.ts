@@ -1,4 +1,3 @@
-import { trackWorkPosition } from '../local-space/local-space-station-keeping';
 import {
   leadWorkPoint,
   relativeWorkSpeed,
@@ -13,6 +12,7 @@ import type { InertialNavigationRuntime } from '../navigation/inertial-navigatio
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { fieldTrafficObstacles } from '../navigation/field-traffic-obstacles';
 import {
+  advanceSalvageWorkStationKeeping,
   clampPoint,
   salvageApproachInRange,
   salvageTrafficSolids,
@@ -36,7 +36,7 @@ export function advanceSalvageInertialNavigation(
     const distance = Math.hypot(ship.position.x - hold.x, ship.position.y - hold.y);
     const closing = relativeWorkSpeed(ship, drift);
     if (distance <= 32 && (fast ? closing <= 32 : relativeWorkSpeed(ship) <= 2)) {
-      trackWorkPosition(
+      advanceSalvageWorkStationKeeping(
         ship,
         hold,
         wreck.position,
