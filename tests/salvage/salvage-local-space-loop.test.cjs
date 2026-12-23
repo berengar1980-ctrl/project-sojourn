@@ -302,4 +302,46 @@ assert(
   'salvage beams use emitters while particles travel to individual collection points'
 );
 
+const driftingField = generator.generateSalvageField('moving-work', 31337, 2);
+const drifting = driftingField.wrecks.find((entry) => entry.containerVariant);
+drifting.position = { x: 900, y: 900 };
+drifting.driftVelocity = { x: 12, y: 2 };
+drifting.spin3d = { x: 0, y: 0, z: 0.3 };
+driftingField.wrecks = [drifting];
+driftingField.debris = [];
+let recovered = 0;
+const tracking = local.createSalvageLocalSpaceService({
+  field: driftingField,
+  setup: {
+    available: true,
+    yieldMultiplier: 1,
+    chanceBonus: 0,
+    cycleSeconds: 0.1,
+    cargoCapacityTons: 260,
+    reactorOutput: 40,
+    continuousPowerUsed: 16,
+  },
+  crewSkill: 60,
+  approachSpeed: 120,
+  collect(_id, amount) {
+    recovered += amount;
+    return amount;
+  },
+});
+tracking.syncCombatPose({ x: 780 - drifting.radius, y: 900 }, 0, { x: 0, y: 0 });
+tracking.startInspect(drifting.id);
+for (let frame = 0; frame < 320 && !drifting.inspected; frame++) tracking.tick(0.05);
+assert(drifting.inspected && drifting.position.x > 950, 'inspect a moving container');
+const event = tracking.getSnapshot().salvageEvent;
+if (event) {
+  tracking.resolveSalvageEvent(event.choices.find((choice) => choice.risk === 'safe').id);
+  for (let frame = 0; frame < 200; frame++) tracking.tick(0.05);
+}
+const holdX = drifting.position.x - drifting.radius - 105;
+tracking.syncCombatPose({ x: holdX, y: drifting.position.y }, 0, { x: -4, y: 0 });
+const order = tracking.startStrip(drifting.id, drifting.resources[0].resourceId);
+assert.equal(order.phase, 'approaching', 'reject a flyby despite being inside work range');
+for (let frame = 0; frame < 240 && !recovered; frame++) tracking.tick(0.05);
+assert(recovered > 0, 'match drift and collect salvage');
+
 console.log('PASS live salvage approach, inspection, stripping, cargo and wreck-field UI');

@@ -11,7 +11,11 @@ import type { FieldRouteObstacle } from '../navigation/field-ship-routing';
 import type { ShieldWorldGeometry } from './local-space-collision';
 import { planMiningApproachRoute, planPointRoute } from './local-space-navigation';
 import { solidFieldRockObstacles } from './local-asteroid-footprint';
-import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
+import {
+  MINING_STANDOFF,
+  workPointFromDirection,
+  workSurfaceDistance,
+} from './local-space-work-geometry';
 import { routeGoalMoved } from '../../core/field-geometry';
 import { crewAvoidsAsteroid, findRouteAsteroidHazard } from './local-space-hazard-avoidance';
 
@@ -91,7 +95,7 @@ export class LocalSpaceAutopilotHazards {
           workPointFromDirection(
             workTarget.position,
             0,
-            workSurfaceDistance(workTarget.radius, 120),
+            workSurfaceDistance(workTarget.radius, MINING_STANDOFF),
             { x: endpoint.x - workTarget.position.x, y: endpoint.y - workTarget.position.y }
           )
         ))

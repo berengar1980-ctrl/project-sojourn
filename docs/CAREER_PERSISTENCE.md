@@ -3502,3 +3502,12 @@ No new save version or independent equipment owner.
 Radio message history, reply windows and channel timers are local to the
 viewport. Fleet snapshots carry a detached radioTeams lookup derived from
 existing team keys. No commands, faction assignments or saved fields change.
+
+### Moving mining and salvage targets after 823f04c
+
+Lead points, relative speeds and range checks derive from the current
+field bodies. Reacquiring a distress target reuses resumeWorkElapsed.
+No additional persistent state, field owner or save migration.
+
+Follow-up after 18662e9 reuses the salvage hold controller without
+adding state to either the field or the ship.

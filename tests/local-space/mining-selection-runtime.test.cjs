@@ -157,3 +157,43 @@ assert(
     JSON.stringify({ position: shipAfterCombat.position, velocity: shipAfterCombat.velocity })
 );
 assert.equal(shipAfterCombat.lateralThrust, 0);
+
+// Start behind a receding, spinning rock with the bow facing away.
+const moving = asteroid('moving', 700, 'surveyed');
+moving.physics.velocity = { x: 10, y: 3 };
+moving.physics.angularVelocity = 0.35;
+const tracking = localSpace.createLocalSpaceService({
+  instance: {
+    ...instance,
+    asteroids: [moving],
+    chunks: [],
+    ship: {
+      position: { x: 530, y: 300 },
+      velocity: { x: 0, y: 0 },
+      headingRadians: Math.PI,
+      speed: 0,
+      turnRateRadiansPerSecond: 0,
+      angularThrust: 0,
+      lateralThrust: 0,
+    },
+  },
+  approachSpeed: 120,
+  hardpoints: ship.sprite.hardpoints,
+  nominalLengthMeters: ship.nominalLengthMeters,
+  mining: { enabled: true, cycleSeconds: 0.5, yieldMultiplier: 1 },
+});
+tracking.selectAsteroid(moving.id);
+tracking.startShortRangeScan([{ x: 545, y: 300 }]);
+for (let frame = 0; frame < 360 && moving.scanLevel !== 'analyzed'; frame++) {
+  tracking.tick(0.05);
+}
+assert.equal(moving.scanLevel, 'analyzed', 'match drift and complete the short scan');
+assert(moving.position.x > 740 && moving.rotation !== 0);
+tracking.startMining([{ x: moving.position.x - 155, y: moving.position.y }]);
+for (let frame = 0; frame < 160; frame++) {
+  tracking.tick(0.05);
+}
+assert(
+  moving.deposits.some((entry) => entry.oreRemaining < 60),
+  'extract while tracking'
+);

@@ -1,3 +1,8 @@
+import {
+  leadWorkPoint,
+  relativeWorkSpeed,
+  stoppedAtPoint,
+} from '../local-space/local-space-work-geometry';
 import { advanceManualFlight, type ManualFlightInput } from '../navigation/manual-flight-control';
 import type { SalvageWreck } from '../../core/salvage-types';
 import type { LocalShipState } from '../../core/local-space-types';
@@ -7,6 +12,7 @@ import type { InertialNavigationRuntime } from '../navigation/inertial-navigatio
 import { solidFieldRockObstacles } from '../local-space/local-asteroid-footprint';
 import { fieldTrafficObstacles } from '../navigation/field-traffic-obstacles';
 import {
+  advanceSalvageWorkStationKeeping,
   clampPoint,
   salvageApproachInRange,
   salvageTrafficSolids,
@@ -19,12 +25,34 @@ export function advanceSalvageInertialNavigation(
   options: SalvageRuntimeOptions,
   ship: LocalShipState,
   targetPoint: WorldPoint,
-  deltaSeconds: number
+  deltaSeconds: number,
+  wreck?: SalvageWreck | null
 ): void {
+  const drift = wreck?.driftVelocity;
+  let target = targetPoint;
+  if (wreck && drift && Math.hypot(drift.x, drift.y) > 0) {
+    const fast = Math.hypot(drift.x, drift.y) > 8;
+    const hold = workPoint(ship, wreck);
+    const distance = Math.hypot(ship.position.x - hold.x, ship.position.y - hold.y);
+    const closing = relativeWorkSpeed(ship, drift);
+    if (distance <= 32 && (fast ? closing <= 32 : relativeWorkSpeed(ship) <= 2)) {
+      advanceSalvageWorkStationKeeping(
+        ship,
+        hold,
+        wreck.position,
+        deltaSeconds,
+        options.flightPerformance,
+        shipFlightBounds(options.field.width, options.field.height),
+        drift
+      );
+      return;
+    }
+    if (fast) target = leadWorkPoint(ship, hold, drift, options.approachSpeed, options.field);
+  }
   runtime.advance(
     {
       ship,
-      target: targetPoint,
+      target,
       performance: options.flightPerformance ?? {
         combatSpeed: options.approachSpeed,
         accelerationMetersPerSecond2: 30,
@@ -49,9 +77,16 @@ export function salvageNavigationArrived(
   wreck: SalvageWreck | null,
   diagnosing: boolean
 ): boolean {
-  const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
-  if (wreck && salvageApproachInRange(ship.position, wreck, diagnosing) && speed <= 8) return true;
-  return Math.hypot(ship.position.x - target.x, ship.position.y - target.y) <= 0.5 && speed <= 0.1;
+  if (!wreck) return stoppedAtPoint(ship, target);
+  const inRange = salvageApproachInRange(ship.position, wreck, diagnosing);
+  return inRange && salvageSpeedMatched(ship, wreck);
+}
+
+export function salvageSpeedMatched(ship: LocalShipState, wreck: SalvageWreck): boolean {
+  const drift = wreck.driftVelocity;
+  const speed = relativeWorkSpeed(ship, drift);
+  if (!drift || Math.hypot(drift.x, drift.y) > 8) return speed <= 8;
+  return relativeWorkSpeed(ship) <= 8 && speed <= 12;
 }
 
 export function salvageApproachPoint(

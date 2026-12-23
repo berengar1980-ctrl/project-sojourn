@@ -2746,3 +2746,17 @@ Events and wording are suppressed across camera changes until encounter reset.
 Tests cover repeated damage, actual drive loss, ally identification, drone
 silence and conditional replies. No change to flight, weapon or replay inputs.
 Windows process startup unavailable during this follow-up. Verify via CI.
+
+### Moving mining and salvage targets after 823f04c
+
+F01–F09 checklist unchanged. Lead the approach to a moving work point
+and match drift through the existing velocity command and turn integrator.
+Mining scan and extraction share formation keeping and range checks.
+Salvage handles targets faster than the old arrival limit. Manual routes
+still require a stop. Regression coverage in mining-selection-runtime and
+salvage-local-space-loop exercises spinning, receding targets through yield.
+Windows process startup unavailable. Local preflight unverified, use CI.
+
+F01–F09 follow-up after 18662e9. Both moving-target integration tests
+passed. Salvage approach now reuses advanceSalvageWorkStationKeeping
+directly so the work module retains its advancePositionKeeping boundary.

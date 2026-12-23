@@ -3722,3 +3722,12 @@ steuern und bremsen. Die manuelle Kamera folgt dem gesteuerten Schiff. Minen pr�
 bewegte Asteroiden. Traktorwürfe behalten das Aussehen der Nutzlast und melden
 blockierte Wurfbahnen. Bordfunk und offener Kanal reagieren auf Gefechtsereignisse.
 Die Hörprobe und die Bildrate mit zwölf bewaffneten Schiffen bleiben offen.
+
+### Nahscan, Abbau und Bergung bewegter Ziele
+
+Review nach 823f04c, keine Statusänderung. Der Spielerautopilot gleicht
+die Drift beim Anflug auf Asteroiden und schnelle Wracks aus. Der Nahscan
+folgt dem Asteroiden auch nach dem Stabilisieren. Außer Reichweite ruhen
+Messung und Abbau. Die Tests prüfen die Materialgewinnung an beiden Zielen
+und einen Vorbeiflug am Bergungscontainer. Ertrag, Scanzeit, manuelle
+Steuerung und NPC-Auftragswahl bleiben unverändert.

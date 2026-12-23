@@ -3,7 +3,11 @@ import type { WorldPoint } from '../../core/world-types';
 import { distance, squaredDistance } from '../../core/field-geometry';
 import { localAsteroidContactRadius } from './local-asteroid-footprint';
 import { planFieldPatrolRoute } from '../navigation/field-patrol-route';
-import { workPointFromDirection, workSurfaceDistance } from './local-space-work-geometry';
+import {
+  MINING_STANDOFF,
+  workPointFromDirection,
+  workSurfaceDistance,
+} from './local-space-work-geometry';
 import {
   fastFlankRoute,
   routeObstacleVelocity,
@@ -387,7 +391,7 @@ export function planMiningApproachRoute(options: RoutePlanningOptions): readonly
       ],
     },
     options.target.position,
-    workSurfaceDistance(options.target.radius, options.surfaceDistance ?? 120),
+    workSurfaceDistance(options.target.radius, options.surfaceDistance ?? MINING_STANDOFF),
     options.preferredApproach ?? options.start,
     options.avoidApproach
   );

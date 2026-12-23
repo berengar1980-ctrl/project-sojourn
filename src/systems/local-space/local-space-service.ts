@@ -1,3 +1,4 @@
+import { stoppedAtPoint } from './local-space-work-geometry';
 import { manualFlightInput } from '../navigation/manual-flight-control';
 import type { HullCondition } from '../../core/hull-scars';
 import { boundedSimulationStep, LOCAL_PHYSICS_STEP_SECONDS } from '../../core/simulation-step';
@@ -33,7 +34,11 @@ import {
   setLocalShipVelocity,
 } from './local-space-ship-velocity';
 import { hasMineableDeposits } from './mining-chunk-service';
-import { advanceFieldMiningFormation } from './local-space-mining-formation';
+import {
+  advanceFieldMiningFormation,
+  miningInRange,
+  miningRendezvous,
+} from './local-space-mining-formation';
 import { selectedAsteroid } from './local-space-scanning';
 import {
   createIdleStationKeepingState,
@@ -122,6 +127,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     return this.instance.ship;
   }
   getSnapshot(): LocalSpaceSnapshot {
+    const miningImpact = this.currentMiningImpact();
     return {
       instance: this.instance,
       selectedAsteroidId: this.selectedAsteroidId,
@@ -138,8 +144,8 @@ class LocalSpaceRuntime implements LocalSpaceService {
       miningRecoverySeconds: this.miningEvents.recoverySeconds,
       ...this.shipSystems.snapshot(),
       ...this.miningResources.snapshot(),
-      laserActive: this.miningPhase === 'extracting' && !this.miningEvents.extractionPaused,
-      miningImpact: this.currentMiningImpact(),
+      laserActive: miningImpact !== null,
+      miningImpact,
     };
   }
   selectAsteroid(id: string | null): LocalSpaceSnapshot {
@@ -370,7 +376,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
   private currentMiningImpact(): MiningImpact | null {
     if (this.miningPhase !== 'extracting' || this.miningEvents.extractionPaused) return null;
     const asteroid = selectedAsteroid(this.instance, this.miningTargetId);
-    if (!asteroid) return null;
+    if (!asteroid || !miningInRange(this.instance.ship, asteroid)) return null;
     const { hardpoints, nominalLengthMeters } = this.options;
     return calculateMiningImpact(this.instance.ship, asteroid, hardpoints, nominalLengthMeters);
   }
@@ -394,10 +400,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
     const target = this.navigationTarget;
     if (!target) return;
     const ship = this.instance.ship;
-    if (
-      Math.hypot(ship.position.x - target.x, ship.position.y - target.y) <= 0.5 &&
-      Math.hypot(ship.velocity.x, ship.velocity.y) <= 0.1
-    ) {
+    if (stoppedAtPoint(ship, target)) {
       this.finishManualNavigation();
       return;
     }
@@ -416,44 +419,30 @@ class LocalSpaceRuntime implements LocalSpaceService {
     resetIdleStationKeeping(this.idleStationKeeping, this.instance.ship);
   }
   private updateApproach(deltaSeconds: number, asteroid: LocalAsteroid): void {
-    const reviewed = this.hazards.review(
-      deltaSeconds,
-      this.approachRoute,
-      this.approachIndex,
-      asteroid
-    );
+    const { approachRoute, approachIndex } = this;
+    const reviewed = this.hazards.review(deltaSeconds, approachRoute, approachIndex, asteroid);
     this.approachRoute = reviewed.route;
     this.approachIndex = reviewed.index;
-    if (this.approachRoute.length && this.approachIndex >= this.approachRoute.length) {
-      this.finishApproachFacing(deltaSeconds, asteroid);
-      return;
-    }
-    const target = this.approachRoute.at(-1);
+    const target = reviewed.route.at(-1);
     if (!target) return;
     const ship = this.instance.ship;
-    if (
-      Math.hypot(ship.position.x - target.x, ship.position.y - target.y) <= 0.5 &&
-      Math.hypot(ship.velocity.x, ship.velocity.y) <= 0.1
-    ) {
-      this.approachIndex = this.approachRoute.length;
+    const drift = asteroid.physics.velocity;
+    const stale = reviewed.index >= reviewed.route.length && !miningInRange(ship, asteroid);
+    if (stale || Math.hypot(drift.x, drift.y) > 0.01) {
+      const result = miningRendezvous(this.options, asteroid, target, deltaSeconds);
+      if (typeof result !== 'boolean') {
+        this.advanceInertial(result, deltaSeconds);
+        return;
+      }
       this.inertialNavigation.reset();
+      if (!result) return;
+    } else if (reviewed.index < reviewed.route.length) {
+      if (stoppedAtPoint(ship, target)) {
+        this.approachIndex = reviewed.route.length;
+        this.inertialNavigation.reset();
+      } else this.advanceInertial(target, deltaSeconds);
       return;
-    }
-    this.advanceInertial(target, deltaSeconds);
-  }
-  private finishApproachFacing(deltaSeconds: number, asteroid: LocalAsteroid): void {
-    const ship = this.instance.ship;
-    if (
-      !faceAutopilotTarget(
-        ship,
-        asteroid.position,
-        deltaSeconds,
-        this.turnRateMultiplier,
-        this.options.flightPerformance,
-        shipFlightBounds(this.instance.width, this.instance.height)
-      )
-    )
-      return;
+    } else if (!this.finishApproachFacing(deltaSeconds, asteroid)) return;
     this.miningHoldOffset = {
       x: ship.position.x - asteroid.position.x,
       y: ship.position.y - asteroid.position.y,
@@ -473,6 +462,13 @@ class LocalSpaceRuntime implements LocalSpaceService {
     this.miningEvents.begin(asteroid);
     this.miningPhase = 'extracting';
   }
+  private finishApproachFacing(dt: number, asteroid: LocalAsteroid): boolean {
+    const { ship, width, height } = this.instance;
+    const bounds = shipFlightBounds(width, height);
+    const { flightPerformance: performance } = this.options;
+    const rate = this.turnRateMultiplier;
+    return faceAutopilotTarget(ship, asteroid.position, dt, rate, performance, bounds);
+  }
   private updateMining(deltaSeconds: number, asteroid: LocalAsteroid): void {
     advanceFieldMiningFormation(
       this.instance,
@@ -482,6 +478,7 @@ class LocalSpaceRuntime implements LocalSpaceService {
       deltaSeconds,
       this.options.flightPerformance
     );
+    if (!miningInRange(this.instance.ship, asteroid)) return;
     if (this.miningEvents.pauseExtraction(asteroid, deltaSeconds)) return;
     this.miningAccumulator += deltaSeconds;
     const cycleSeconds = this.miningEvents.cycleSeconds(this.miningCycleSeconds);
