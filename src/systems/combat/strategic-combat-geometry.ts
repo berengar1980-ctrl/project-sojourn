@@ -139,6 +139,7 @@ export function snapshot(combatant: MutableCombatant): StrategicCombatantSnapsho
     turnRateRadiansPerSecond: combatant.turnRateRadiansPerSecond,
     angularThrust: combatant.angularThrust,
     lateralThrust: combatant.lateralThrust ?? 0,
+    ...(combatant.rcsOnly ? { rcsOnly: true } : {}),
     longitudinalThrust: combatant.longitudinalThrust ?? 0,
     ...(combatant.cruiseThrust ? { cruiseThrust: true } : {}),
     ...(combatant.lateralCruiseThrust

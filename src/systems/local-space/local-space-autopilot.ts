@@ -26,6 +26,7 @@ import {
 } from '../navigation/field-traffic-priority';
 import {
   autopilotEscape,
+  emergencyRouteStep,
   intendedRouteStep,
   recoveryTraffic,
   autopilotTrafficStepClear,
@@ -228,15 +229,17 @@ export function advanceAutopilotRoute(
   const waypoint = escape ?? route[index]!;
   const finalWaypoint = !escape && index === route.length - 1;
   const trial = traffic ? copyFlightPose(ship) : ship;
-  const motion = advanceCommittedRouteStep(trial, route, index, waypoint, Boolean(escape), {
-    cruiseSpeed,
-    deltaSeconds,
-    brakeAtFinalWaypoint,
-    allowReverseCorrection,
-    turnRateMultiplier,
-    performance,
-    bounds,
-  });
+  const motion =
+    emergencyRouteStep(ship, trial, waypoint, performance, deltaSeconds, traffic, bounds) ??
+    advanceCommittedRouteStep(trial, route, index, waypoint, Boolean(escape), {
+      cruiseSpeed,
+      deltaSeconds,
+      brakeAtFinalWaypoint,
+      allowReverseCorrection,
+      turnRateMultiplier,
+      performance,
+      bounds,
+    });
   const arrived = routeWaypointReached(
     trial,
     route,
@@ -396,7 +399,8 @@ function commitFlightPose(ship: LocalShipState, trial: LocalShipState): void {
     lateralThrust: trial.lateralThrust,
     longitudinalThrust: trial.longitudinalThrust,
   });
-  if (!trial.rcsOnly) delete ship.rcsOnly;
+  if (trial.rcsOnly) ship.rcsOnly = true;
+  else delete ship.rcsOnly;
 }
 
 function routeCommandContext(

@@ -3714,3 +3714,11 @@ Sekundärexplosionen und kurze Funktexte. Räumliche Trefferklänge folgen dem
 Bild. Im Kinomodus folgt der Antrieb dem Schiff nahe der Bildmitte. Keine
 Änderung an Schadenswerten, Wracks oder Flugsteuerung. Sicht- und Hörprobe
 auf dem Zielgerät offen.
+
+### Raumkampf Paket 5, Nachbesserung
+
+Bei intakter Stromversorgung können die Manövrierdüsen nach Ausfall des Hauptantriebs
+steuern und bremsen. Die manuelle Kamera folgt dem gesteuerten Schiff. Minen prüfen
+bewegte Asteroiden. Traktorwürfe behalten das Aussehen der Nutzlast und melden
+blockierte Wurfbahnen. Bordfunk und offener Kanal reagieren auf Gefechtsereignisse.
+Die Hörprobe und die Bildrate mit zwölf bewaffneten Schiffen bleiben offen.

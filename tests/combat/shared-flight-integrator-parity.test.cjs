@@ -309,6 +309,11 @@ for (const authority of [
       assertClose(civilian.velocity[axis], fighter.velocity[axis], 'disabled velocity.' + axis);
     }
     assertClose(civilian.headingRadians, fighter.headingRadians, 'disabled heading');
+    if (authority.powerAvailable) {
+      assert.equal(fighter.rcsOnly, true);
+      assert.equal(civilian.rcsOnly, true);
+      continue;
+    }
     assertClose(civilian.longitudinalThrust, 0, 'disabled main thrust');
     assertClose(civilian.lateralThrust, 0, 'disabled RCS translation');
   }
@@ -369,3 +374,18 @@ for (let frame = 0; frame < 20; frame++) {
   }
   assertClose(boostedWorker.longitudinalThrust, fighter.longitudinalThrust, 'boost thrust');
 }
+
+const disabled = createLocalShip(0, { x: 0, y: 0 });
+const corners = [
+  { x: 10100, y: 10000 },
+  { x: 10100, y: 10100 },
+];
+let next = 0;
+for (let frame = 0; frame < 3000 && next < 2; frame++) {
+  next = advanceAutopilotRoute(disabled, corners, next, 120, 0.05, true, false, 1, undefined, {
+    ...flightPerformance,
+    authority: { powerAvailable: true, engineAvailable: false },
+  }).nextIndex;
+}
+assert.equal(next, 2);
+assert.ok(Math.hypot(disabled.velocity.x, disabled.velocity.y) < 1);

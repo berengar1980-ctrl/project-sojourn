@@ -47,6 +47,17 @@ advanceManualFlight(
   bounds,
   0.1
 );
-assert.deepEqual(ship.velocity, velocityBefore, 'failed engine cannot deliver manual thrust');
+assert.ok(ship.velocity.x > velocityBefore.x);
+assert.equal(ship.rcsOnly, true);
+assert.equal(ship.cruiseThrust, undefined);
+const powerless = { ...ship.velocity };
+advanceManualFlight(
+  ship,
+  { ...neutral, forward: 1 },
+  { ...flightPerformance, authority: { engineAvailable: false, powerAvailable: false } },
+  bounds,
+  0.1
+);
+assert.deepEqual(ship.velocity, powerless);
 setManualFlightInput(ship, null);
 assert.equal(manualFlightInput(ship), undefined, 'autopilot releases the input lease');

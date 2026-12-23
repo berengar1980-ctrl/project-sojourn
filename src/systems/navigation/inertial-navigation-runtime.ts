@@ -1,3 +1,4 @@
+import { emergencyPerformance } from '../../core/ship-flight-performance';
 import type { WorldPoint } from '../../core/world-types';
 import {
   advanceManeuverSequence,
@@ -94,6 +95,13 @@ export class InertialNavigationRuntime {
     budget?: InertialPlanningBudget
   ): readonly WorldPoint[] {
     if (seconds <= 0) return this.plan?.trajectory ?? [];
+    const emergency = emergencyPerformance(input.performance);
+    if (emergency) {
+      const result = this.advance({ ...input, performance: emergency }, seconds, budget);
+      input.ship.rcsOnly = true;
+      delete input.ship.cruiseThrust;
+      return result;
+    }
     if (this.advanceDisabledDrive(input, seconds)) return [{ ...input.ship.position }];
     input = this.resolveGoal(input, seconds);
     const ship = input.ship;

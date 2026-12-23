@@ -1,3 +1,4 @@
+import { impactBank, type CombatSound } from './combat-impact-audio';
 import type { ShipHardpoints } from '../../core/ship-types';
 import {
   activeManeuverThrusterBursts,
@@ -21,7 +22,7 @@ export interface GameAudioSettings {
   readonly rcsVolume: number;
 }
 
-export type CombatSound = 'shield' | 'hull' | 'destruction';
+export type { CombatSound } from './combat-impact-audio';
 
 interface CameraDrive {
   readonly hardpoints: ShipHardpoints;
@@ -31,6 +32,7 @@ interface CameraDrive {
 
 /** One short, spatialized voice per selected hit. The existing ambience slider also mutes battle effects. */
 export class CombatAudio {
+  private bank?: ReturnType<typeof impactBank>;
   private context?: AudioContext;
   silenceDrive = false;
   drive: CameraDrive | null = null;
@@ -40,6 +42,7 @@ export class CombatAudio {
     if (typeof AudioContext === 'undefined') return;
     try {
       this.context ??= new AudioContext();
+      this.bank ??= impactBank(this.context);
       if (this.context.state === 'suspended') void this.context.resume().catch(() => {});
     } catch {
       /* Optional output on devices without Web Audio. */
@@ -50,23 +53,16 @@ export class CombatAudio {
     const ctx = this.context;
     const level = clampVolume(gain) * this.volume();
     if (!ctx || ctx.state !== 'running' || level < 0.003) return;
-    const shield = kind === 'shield';
-    const blast = kind === 'destruction';
-    const duration = blast ? 0.86 : shield ? 0.21 : 0.14;
-    const start = ctx.currentTime;
-    const sound = ctx.createOscillator();
+    if (!this.bank) return;
+    const sound = ctx.createBufferSource();
+    sound.buffer = this.bank[kind];
+    sound.playbackRate.value = 0.89 + Math.random() * 0.18;
     const envelope = ctx.createGain();
     const stereo = ctx.createStereoPanner();
     stereo.pan.value = Math.max(-1, Math.min(1, pan));
-    sound.type = shield ? 'sine' : blast ? 'sawtooth' : 'triangle';
-    sound.frequency.setValueAtTime(shield ? 1260 : blast ? 124 : 380, start);
-    sound.frequency.exponentialRampToValueAtTime(shield ? 470 : blast ? 28 : 62, start + duration);
-    envelope.gain.setValueAtTime(0, start);
-    envelope.gain.linearRampToValueAtTime(level * (shield ? 0.24 : 0.42), start + 0.006);
-    envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    envelope.gain.value = level * (kind === 'destruction' ? 0.77 : kind === 'shield' ? 0.35 : 0.54);
     sound.connect(envelope).connect(stereo).connect(ctx.destination);
-    sound.start(start);
-    sound.stop(start + duration);
+    sound.start();
   }
 
   destroy(): void {

@@ -246,14 +246,21 @@ console.log('PASS bundled ambience loop, RCS audio and settings menu wiring');
   globalThis.AudioContext = class {
     state = 'running';
     currentTime = 1;
-    createOscillator() {
+    sampleRate = 24000;
+    createBuffer(_, size, rate) {
+      const data = new Float32Array(size);
+      return { duration: size / rate, getChannelData: () => data };
+    }
+    createBufferSource() {
       return {
-        frequency: param,
+        playbackRate: {},
         connect,
         start() {
-          notes.push(this.type);
+          const data = this.buffer.getChannelData(0);
+          assert.ok(data.every(Number.isFinite));
+          assert.ok(data.some((n) => Math.abs(n) > 0.1));
+          notes.push(this.buffer.duration);
         },
-        stop() {},
       };
     }
     createGain() {
@@ -278,7 +285,7 @@ console.log('PASS bundled ambience loop, RCS audio and settings menu wiring');
     mix.play('destruction', 1, 1);
     volume = 0;
     mix.play('hull', 1, 1);
-    assert.deepEqual(notes, ['sine', 'triangle', 'sawtooth']);
+    assert.deepEqual(notes, [0.68, 1.32, 2.8]);
     assert.deepEqual(
       pans.map((p) => p.value),
       [-1, 0.5, 1]

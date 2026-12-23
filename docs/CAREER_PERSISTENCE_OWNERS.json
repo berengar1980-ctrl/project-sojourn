@@ -1,6 +1,14 @@
 {
   "version": 1,
   "modules": {
+    "src/systems/audio/combat-impact-audio.ts": {
+      "mode": "transient",
+      "reason": "Audio buffers are generated per listener and never affect simulation state."
+    },
+    "src/systems/combat/mine-field-contact.ts": {
+      "mode": "derived",
+      "reason": "Swept contact reads arena motion and records impacts through the existing combat runtime."
+    },
     "src/systems/combat/fleet-ordnance.ts": {
       "mode": "persisted",
       "reason": "Released flights retain their source and target IDs within the existing strategic combat runtime checkpoint.",

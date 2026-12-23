@@ -3486,3 +3486,13 @@ The audio service releases the optional Web Audio context on disposal.
 All effects derive from combat snapshots and the camera. No gameplay owner,
 Career field or save version changes. The existing ambience slider also
 controls hit and destruction sounds.
+
+### PR #524 combat follow-up
+
+Existing runtime checkpoints carry optional asteroidKind and initialRotation
+on tractor payloads, including pending volleys. Fleet ordnance tests round-trip
+both fields. Older records fall back to a resource body and zero rotation.
+Mine contacts consume the runtime mine and use existing impact events.
+Emergency performance derives from engine and power state. Camera focus,
+route planning caches, radio cooldowns and sound buffers are transient.
+No new save version or independent equipment owner.

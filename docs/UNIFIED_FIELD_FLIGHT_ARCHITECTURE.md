@@ -2711,3 +2711,29 @@ selects one cue per sample. Concurrent or very short events can be omitted.
 Camera and audio regression cases cover listener direction, repeated actors,
 replay suppression, reset, mount selection and secondary flares. Frame pacing
 and listening tests on target hardware remain open.
+
+### Package 5 follow-up on db6d055, PR #524
+
+F01–F09 checklist unchanged. Reopened powered main-drive failure for manual
+input and waypoint movement. The shared inertial navigation runtime uses a
+reduced performance envelope with no boost. A blackout keeps inertial drift.
+Manual input, combat/local parity, a two-leg stop and the three strict combat
+replays passed locally. Historical reference hashes remain unchanged.
+
+The fleet contact precheck skips body construction in empty space. A possible
+contact retains the complete solver and chain response. Blocker synchronization
+uses a single ID index per pass. On Linux, seed 212, asteroid_field, 199 bodies,
+two equal patrol teams without weapons, 240 steps at 1/60 s, first 40 discarded,
+advance plus snapshot median / p95 in ms versus db6d055 were 3.04 / 6.74 to
+2.00 / 5.76 for six and 6.26 / 14.18 to 3.14 / 10.82 for twelve. First ship
+end coordinates matched in each pair. Rendering, armed battle frame pacing and
+speaker playback on target hardware remain open.
+
+Armed follow-up, same field and seed, 480 warm-up steps then 240 frames
+with forward railguns and the patrol-60m-variant-01 replay setup. Impact,
+beam or projectile state present on all 240 frames. Under concurrent test
+load, twelve ships measured 11.10 / 29.12 to 4.54 / 16.09 ms median / p95.
+Six ships measured 5.09 / 11.14 to 3.21 / 12.97 ms, so the tail did not
+consistently improve. These timings exclude graphics. The campaign winch
+test now provides neutral controls to both ships to isolate the hook from
+powered RCS and retains its exact midpoint tolerance.

@@ -1,6 +1,6 @@
 import { CombatPresentation } from '../combat-presentation';
 import type { CombatAudio } from '../../../systems/audio/game-audio-service';
-import { manualFlightViewActive } from '../../flight/autopilot-control';
+import { manualFlightViewActive, manualCameraTarget } from '../../flight/autopilot-control';
 import type { StrategicCombatSnapshot } from '../../../systems/combat/strategic-combat-types';
 import { getShipDefinition } from '../../../systems/ships';
 import type { CombatCamera } from '../combat-camera';
@@ -85,6 +85,12 @@ export class CinematicSession {
   }
 
   frame(width: number, height: number, now: number): void {
+    const target = manualCameraTarget(this.canvas.ownerDocument);
+    const arena = this.duels[0]?.arena;
+    if (target && arena) {
+      this.camera.follow(target, width, height, arena.width, arena.height);
+      return;
+    }
     if (!this.active) return;
     this.director.update(
       this.camera,

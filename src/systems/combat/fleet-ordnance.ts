@@ -1,3 +1,4 @@
+import { mineFieldContact } from './mine-field-contact';
 import type {
   MutableCombatant,
   PendingVolley,
@@ -81,7 +82,7 @@ function advanceGroup(runtime: StrategicCombatRuntime, group: PendingVolley, fra
   advanceThrownBodies(context, frame.dt);
   advanceRuntimeProjectiles(context, frame.dt);
   if (available && target.hullHp > 0) advanceRuntimeMines(context, frame.dt);
-  else rearmMines(runtime, group, frame);
+  else rearmMines(context, group, frame);
   runtime.impactSerial = context.impactSerial;
   const ids = { sourceShipId: group.sourceId, targetShipId: group.targetId };
   for (const hit of context.recentImpacts) {
@@ -110,6 +111,10 @@ function advanceGroup(runtime: StrategicCombatRuntime, group: PendingVolley, fra
 function rearmMines(runtime: StrategicCombatRuntime, group: PendingVolley, frame: OrdnanceFrame) {
   for (const mine of [...group.mines]) {
     mine.armedSeconds = Math.max(0, mine.armedSeconds - frame.dt);
+    if (mineFieldContact(runtime, mine, mine.position, frame.dt)) {
+      group.mines.splice(group.mines.indexOf(mine), 1);
+      continue;
+    }
     delete mine.homingHeading;
     delete mine.homingSpeed;
     if (mine.armedSeconds > 0) continue;

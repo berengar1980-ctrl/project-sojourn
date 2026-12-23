@@ -2,7 +2,11 @@ import { applyShieldHit } from '../shields/shield-service';
 import { asteroidCollisionDamage } from '../../core/asteroid-collision-damage';
 import type { LocalAsteroid } from '../../core/local-space-types';
 import { resolveShieldCollisions } from '../local-space/local-space-collision';
-import { nativeCombatAsteroids, syncCombatAsteroidMotion } from './combat-asteroid-motion';
+import {
+  nativeCombatAsteroids,
+  syncCombatAsteroidMotion,
+  syncCombatBlockers,
+} from './combat-asteroid-motion';
 import { addHullScar } from './combat-hull-scars';
 import { directionalHullDamage } from './strategic-combat-damage';
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
@@ -50,17 +54,32 @@ export function resolveCombatAsteroidContacts(
   if (!arena.asteroids?.length && !arena.obstacles?.length) return;
   const geometry = ship.setup.shieldGeometry;
   const { length, geometry: contactShield } = resolveCombatContactProfile(ship);
+  const shape = shipPhysicalContactGeometry(length, contactShield, ship.shieldHp > 0);
+  const reach = length + Math.max(shape.radiusX, shape.radiusY);
+  const nearby = (a: {
+    position: { x: number; y: number };
+    radius: number;
+    collisionRadius?: number;
+  }) => {
+    const limit = reach + Math.max(a.radius, a.collisionRadius ?? 0);
+    return (
+      Math.abs(a.position.x - ship.position.x) <= limit &&
+      Math.abs(a.position.y - ship.position.y) <= limit
+    );
+  };
+  if (!arena.asteroids?.some(nearby) && !arena.obstacles?.some(nearby)) return;
   const native = nativeCombatAsteroids(arena);
   const hits = resolveShieldCollisions(
     ship,
     ship.velocity,
     [...native, ...fixedArenaBodies(arena)],
-    shipPhysicalContactGeometry(length, contactShield, ship.shieldHp > 0),
+    shape,
     shipContactMassProperties(length, contactShield).mass,
     undefined,
     claimImpact ? (asteroid) => claimImpact(ship.setup.id, asteroid.id) : undefined
   );
-  native.forEach((body, index) => syncCombatAsteroidMotion(arena.asteroids![index]!, body, arena));
+  native.forEach((body, index) => syncCombatAsteroidMotion(arena.asteroids![index]!, body));
+  syncCombatBlockers(arena);
   for (const hit of hits) {
     const damage =
       asteroidCollisionDamage(hit.impactSpeed, hit.asteroidMassRatio ?? 1) /

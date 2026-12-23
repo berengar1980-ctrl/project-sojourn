@@ -57,6 +57,21 @@ for (const kind of ['ion', 'shaped-charge', 'hunter']) {
     combatLog: [],
     elapsedSeconds: 0,
   };
+  for (const armedSeconds of [0, 1]) {
+    const crossing = {
+      ...runtime,
+      recentImpacts: [],
+      mines: [{ ...mine, armedSeconds }],
+      arena: {
+        ...arena,
+        asteroids: [{ position: { x: 550, y: 500 }, velocity: { x: 1000, y: 0 }, radius: 6 }],
+      },
+    };
+    advanceRuntimeMines(crossing, 0.1);
+    assert.equal(crossing.mines.length, 0);
+    assert.equal(crossing.recentImpacts.length, armedSeconds ? 0 : 1);
+    assert.equal(defender.shieldHp, 100);
+  }
   advanceRuntimeMines(runtime, 0.8);
   assert.equal(mine.position.x, 500, 'armed mines must wait outside activation range');
   assert.equal(mine.pursuitRemaining, definition.pursuitSeconds);

@@ -1,3 +1,4 @@
+import { isUncrewedDrone } from '../../core/security-drone';
 import type { CombatAudio, CombatSound } from '../../systems/audio/game-audio-service';
 import type { ShipHardpoints } from '../../core/ship-types';
 import type { CombatCamera } from './combat-camera';
@@ -56,6 +57,9 @@ export class CombatPresentation {
   private previous = new Map<string, Damage>();
   private sampled = -Infinity;
   private radioAt = -Infinity;
+  private externalAt = -Infinity;
+  private previousSignal = '';
+  private previousOrder = '';
   private priority = 0;
   private message = '';
   private driveId = '';
@@ -63,6 +67,8 @@ export class CombatPresentation {
 
   reset(): void {
     this.previous.clear();
+    this.externalAt = -Infinity;
+    this.previousSignal = this.previousOrder = '';
     this.sampled = this.radioAt = -Infinity;
     this.message = this.driveId = '';
     if (this.audio) {
@@ -109,9 +115,34 @@ export class CombatPresentation {
         drive = ship;
       }
     }
-    this.previous = next;
     this.mix(drive, gain, mounts, angle !== null || replay);
-    if (best) this.emit(best, now);
+    if (best) this.audio?.play(best.kind, best.gain, best.pan);
+    this.radio(duels[0]!, hidden, now, replay);
+    this.previous = next;
+  }
+
+  private radio(
+    duel: StrategicCombatSnapshot,
+    hidden: ReadonlySet<string>,
+    now: number,
+    replay: boolean
+  ) {
+    const { attacker: a, defender: b } = duel;
+    const old = this.previous.get(a.id);
+    const { connected, order, signal } = radioSignals(duel, hidden);
+    const freshOrder = order !== this.previousOrder;
+    const freshSignal = signal !== this.previousSignal;
+    this.previousSignal = signal;
+    this.previousOrder = order;
+    if (replay || !old || !connected(a)) return;
+    const hit = damageCue(a, old, { pan: 0, gain: 1 });
+    const board = 'BORD / ' + (a.name || a.id) + ' · ';
+    if (hit && hit.priority >= 5) this.emit('BORD / ' + hit.message, hit.priority, now);
+    else if (freshOrder && order) this.emit(board + order, 4, now);
+    else if (freshSignal && signal && now - this.externalAt >= 18 && now - this.radioAt >= 4) {
+      this.emit('OFFENER KANAL / ' + (b.name || b.id) + ' · ' + signal, 2, now);
+      this.externalAt = now;
+    } else if (hit) this.emit('BORD / ' + hit.message, hit.priority, now);
   }
 
   private select(best: Cue | undefined, ship: CinematicShip, source: Source): Cue | undefined {
@@ -133,14 +164,12 @@ export class CombatPresentation {
     this.audio.silenceDrive = cinema && !this.audio.drive;
   }
 
-  private emit(cue: Cue, now: number): void {
-    this.audio?.play(cue.kind, cue.gain, cue.pan);
-    if (now - this.radioAt < 4 && (cue.priority <= this.priority || now - this.radioAt < 1)) return;
+  private emit(message: string, priority: number, now: number) {
+    if (now - this.radioAt < 4 && (priority <= this.priority || now - this.radioAt < 1)) return;
     this.radioAt = now;
-    this.priority = cue.priority;
-    this.message = cue.message;
+    this.priority = priority;
+    this.message = message;
   }
-
   draw(ctx: CanvasRenderingContext2D, width: number, height: number, now: number): void {
     const age = now - this.radioAt;
     if (!this.message || age >= 2.6 || width < 180) return;
@@ -156,4 +185,35 @@ export class CombatPresentation {
     ctx.fillText(this.message, width / 2, y, w - 18);
     ctx.restore();
   }
+}
+
+function radioSignals(duel: StrategicCombatSnapshot, hidden: ReadonlySet<string>) {
+  const { attacker: a, defender: b, grapple } = duel;
+  const connected = (s: CinematicShip) =>
+    s.hullHp > 0 &&
+    s.powerFault !== 'total' &&
+    !hidden.has(s.id) &&
+    !isUncrewedDrone(s.id, s.shipId);
+  const live = connected(a) && b.hullHp > 0 && !hidden.has(b.id);
+  const order = !live
+    ? ''
+    : a.tactic === 'flee'
+      ? 'Rückzug. Löst euch vom Gegner.'
+      : a.ramPhase === 'flank'
+        ? 'Seitlich ansetzen. Rammstoß vorbereiten.'
+        : a.ramPhase === 'impact'
+          ? 'Rammkurs. Alle Mann sichern!'
+          : '';
+  const signal =
+    !live || !connected(b)
+      ? ''
+      : grapple?.owner === 'defender' && grapple.success && grapple.resolved
+        ? 'Die Leine sitzt. Legt die Waffen nieder.'
+        : a.tractorLocked &&
+            a.tactic === 'flee' &&
+            b.tractorRangeMeters > 0 &&
+            duel.beams?.some((beam) => beam.owner === 'defender' && beam.kind === 'tractor')
+          ? 'Ihr hängt an unserem Strahl. Stellt den Antrieb ab.'
+          : '';
+  return { connected, order, signal };
 }

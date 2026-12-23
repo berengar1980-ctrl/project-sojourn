@@ -39,6 +39,10 @@ export function combatFlightActor(combat: StrategicCombatService): PhysicalShipS
     : combat.getParallelActor?.('attacker');
 }
 
+const focus = new WeakMap<Document, PhysicalShipState>();
+export function manualCameraTarget(doc: Document) {
+  return focus.get(doc)?.position;
+}
 export function manualFlightViewActive(doc: Document): boolean {
   return [
     ...doc.querySelectorAll<HTMLButtonElement>('.sojourn-autopilot-toggle[data-manual="true"]'),
@@ -95,6 +99,9 @@ class AutopilotControl {
   }
 
   private publish(): void {
+    const doc = this.button.ownerDocument;
+    if (this.manual) focus.set(doc, this.ship);
+    else if (focus.get(doc) === this.ship) focus.delete(doc);
     const held = (code: string) => Number(this.keys.has(code));
     setManualFlightInput(
       this.ship,
@@ -164,6 +171,8 @@ class AutopilotControl {
 
   dispose(): void {
     this.listeners.abort();
+    const doc = this.button.ownerDocument;
+    if (focus.get(doc) === this.ship) focus.delete(doc);
     setManualFlightInput(this.ship, null);
     this.button.remove();
   }

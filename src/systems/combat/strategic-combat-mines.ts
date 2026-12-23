@@ -1,3 +1,4 @@
+import { mineFieldContact } from './mine-field-contact';
 import { nativeMineDamage } from './combat-native-damage';
 import { usefulEscapeMine } from './combat-commitment';
 import type { ShipMineDefinition } from '../../core/combat-types';
@@ -195,8 +196,13 @@ function advanceRuntimeMine(
     runtime.mines.splice(index, 1);
     return;
   }
-  if (mine.armedSeconds > 0) return;
-  if (!advanceMineApproach(mine, target, dt)) return;
+  const previous = { ...mine.position };
+  const hit = mine.armedSeconds <= 0 && advanceMineApproach(mine, target, dt);
+  if (mineFieldContact(runtime, mine, previous, deltaSeconds)) {
+    runtime.mines.splice(index, 1);
+    return;
+  }
+  if (!hit) return;
   const contact = mine.position;
   const heading = mine.homingHeading ?? 0;
   // Cast from just outside the contact point to retain the shield's visual anchor.

@@ -7,7 +7,7 @@ type Fighter = Pick<
   StrategicCombatSnapshot['attacker'],
   'id' | 'position' | 'velocity' | 'hullHp' | 'hullMaxHp' | 'hullScars'
 > &
-  Partial<Pick<StrategicCombatSnapshot['attacker'], 'subsystems'>>;
+  Partial<Pick<StrategicCombatSnapshot['attacker'], 'subsystems' | 'tractorRangeMeters'>>;
 type Point = { x: number; y: number };
 interface Particle extends Point {
   vx: number;
@@ -163,10 +163,12 @@ export function drawSubsystemLeaks(
   geometry: ShipScreenGeometry,
   hardpoints: ShipHardpoints,
   health: NonNullable<Fighter['subsystems']>,
-  now: number
+  now: number,
+  tractorFitted = true
 ): void {
   if (geometry.width < 18 || health.maximum <= 0) return;
   for (const key of ['engine', 'tractor'] as const) {
+    if (key === 'tractor' && !tractorFitted) continue;
     const severity = 1 - health[key] / health.maximum;
     if (severity <= 0) continue;
     const mount = key === 'engine' ? hardpoints.engines[0] : hardpoints.tractorBeams?.[0];
@@ -207,7 +209,14 @@ export function drawCombatDamageParticles(
   scale: number
 ): void {
   if (hardpoints && combatant.subsystems)
-    drawSubsystemLeaks(context, geometry, hardpoints, combatant.subsystems, now);
+    drawSubsystemLeaks(
+      context,
+      geometry,
+      hardpoints,
+      combatant.subsystems,
+      now,
+      combatant.tractorRangeMeters !== 0
+    );
   const scars = combatant.hullScars ?? [];
   if (!scars.length && !particlesById.has(combatant.id)) return;
   drawHullMask(context, image, geometry, hardpoints, scars, length, now);

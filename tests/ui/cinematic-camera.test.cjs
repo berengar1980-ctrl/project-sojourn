@@ -354,6 +354,11 @@ console.log('PASS cinematic camera restoration, fleet framing, profiles and weig
   };
   effects.draw(ctx, 1200, 800, 1.4);
   assert.match(lines[0], /Antrieb/);
+  assert.match(lines[0], /^BORD/);
+  view.follow(a.position, 1200, 800, 3000, 2600);
+  assert.deepEqual(view.project(a.position, 1200, 800, 3000, 2600), { x: 600, y: 400 });
+  view.offsetX = 0;
+  view.offsetY = 0;
   a.hullHp = 20;
   update(1.6, true);
   assert.equal(calls.length, 2);
@@ -374,6 +379,36 @@ console.log('PASS cinematic camera restoration, fleet framing, profiles and weig
   assert.equal(calls.length, 3);
   effects.draw(ctx, 1200, 800, 3);
   assert.equal(lines.length, 1);
+  const radio = new CombatPresentation();
+  const receive = (t, resolved) =>
+    radio.update(
+      [
+        duel(
+          { ...a, hullHp: 100 },
+          { ...b, hullHp: 100 },
+          { grapple: { owner: 'defender', success: true, resolved } }
+        ),
+      ],
+      new Set(),
+      view,
+      1200,
+      800,
+      0,
+      t,
+      false,
+      () => ({})
+    );
+  receive(0, false);
+  receive(1, false);
+  radio.draw(ctx, 1200, 800, 1);
+  assert.equal(lines.length, 1);
+  receive(2, true);
+  radio.draw(ctx, 1200, 800, 2);
+  assert.match(lines[1], /^OFFENER KANAL/);
+  receive(9, false);
+  receive(10, true);
+  radio.draw(ctx, 1200, 800, 10);
+  assert.equal(lines.length, 2);
 
   const { drawSubsystemLeaks } = load('combat-damage-visual');
   const { drawContactFlash } = load('combat-impact-visual-batch');

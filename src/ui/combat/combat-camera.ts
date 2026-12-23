@@ -14,6 +14,17 @@ export class CombatCamera {
   offsetX = 0;
   offsetY = 0;
 
+  follow(
+    target: CombatViewportPoint,
+    width: number,
+    height: number,
+    worldWidth: number,
+    worldHeight: number
+  ): void {
+    const scale = this.scale(width, height, worldWidth, worldHeight);
+    this.offsetX = (worldWidth / 2 - target.x) * scale;
+    this.offsetY = (worldHeight / 2 - target.y) * scale;
+  }
   pose(): CombatCameraPose {
     return { zoom: this.zoom, offsetX: this.offsetX, offsetY: this.offsetY };
   }
