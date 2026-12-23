@@ -184,9 +184,13 @@ const tracking = localSpace.createLocalSpaceService({
 });
 tracking.selectAsteroid(moving.id);
 tracking.startShortRangeScan([{ x: 545, y: 300 }]);
-for (let frame = 0; frame < 360 && moving.scanLevel !== 'analyzed'; frame++) tracking.tick(0.05);
+for (let frame = 0; frame < 360 && moving.scanLevel !== 'analyzed'; frame++) {
+  tracking.tick(0.05);
+}
 assert.equal(moving.scanLevel, 'analyzed', 'match drift and complete the short scan');
 assert(moving.position.x > 740 && moving.rotation !== 0);
 tracking.startMining([{ x: moving.position.x - 155, y: moving.position.y }]);
-for (let frame = 0; frame < 160; frame++) tracking.tick(0.05);
+for (let frame = 0; frame < 160; frame++) {
+  tracking.tick(0.05);
+}
 assert(moving.deposits.some((entry) => entry.oreRemaining < 60), 'extract while tracking');
