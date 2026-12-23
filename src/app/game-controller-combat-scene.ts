@@ -27,6 +27,7 @@ export function mountCombatScene(context: ControllerRuntimeContext, returnToMap:
   const returnOptions = context.finishFieldExercise ? { returnLabel: 'ZUM FLEETCOMBAT-MENÜ' } : {};
   state.combatPanel = fleet
     ? createFleetNativeCombatPanel({
+        audio: context.audio.combat,
         root: context.root,
         combat,
         onReturn,
@@ -45,7 +46,13 @@ export function mountCombatScene(context: ControllerRuntimeContext, returnToMap:
         onAttackTarget: (targetId) => context.engagements.attackActiveFleetTarget(targetId),
         isComplete: () => Boolean(fleet.boardingService('player')) || fleet.isFinished(),
       })
-    : createFleetNativeCombatPanel({ root: context.root, combat, onReturn, ...returnOptions });
+    : createFleetNativeCombatPanel({
+        audio: context.audio.combat,
+        root: context.root,
+        combat,
+        onReturn,
+        ...returnOptions,
+      });
   state.shipSwitcher?.destroy();
   state.shipSwitcher = null;
 }

@@ -321,6 +321,7 @@ export function createParallelNativeDuels(
           : link
     );
     cachedSnapshot = {
+      radioTeams: Object.fromEntries(teams),
       duels,
       supporters: additional,
       elapsedSeconds: elapsed,

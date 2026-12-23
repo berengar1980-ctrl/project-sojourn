@@ -3,9 +3,12 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
+const manualPath = 'src/systems/navigation/manual-flight-control.ts';
+const manual = loadStandaloneTypeScriptModule(root, manualPath);
 const { createCareerFleetEncounter, createNpcFleetEncounter } = loadStandaloneTypeScriptModule(
   root,
-  'src/systems/combat/career-fleet-encounter.ts'
+  'src/systems/combat/career-fleet-encounter.ts',
+  { [manualPath]: manual }
 );
 
 function npc(id, job, aggression = 80) {
@@ -179,6 +182,15 @@ for (let attempt = 0; attempt < 20; attempt++) {
   if (!support.getSnapshot().grapple.success) continue;
   target.subsystems.engine = 0;
   attacker.subsystems.engine = 0;
+  // The disabled main drive still permits RCS. Isolate the winch impulse with neutral controls.
+  for (const ship of [target, attacker])
+    manual.setManualFlightInput(ship, {
+      forward: 0,
+      lateral: 0,
+      turn: 0,
+      brake: false,
+      boost: false,
+    });
   target.position = { ...playerSpot };
   const farX = playerSpot.x + 250;
   attacker.position = { x: farX, y: playerSpot.y };

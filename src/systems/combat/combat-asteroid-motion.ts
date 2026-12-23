@@ -65,11 +65,7 @@ export function nativeCombatAsteroids(arena: StrategicCombatArenaOptions): Local
 }
 
 /** Publish live physical state without losing rotation on legacy or salvage bodies. */
-export function syncCombatAsteroidMotion(
-  visual: CombatVisualAsteroid,
-  body: LocalAsteroid,
-  arena?: StrategicCombatArenaOptions
-): void {
+export function syncCombatAsteroidMotion(visual: CombatVisualAsteroid, body: LocalAsteroid): void {
   Object.assign(visual.position, body.position);
   Object.assign(visual.velocity, body.physics.velocity);
   Object.assign(visual, { angularVelocity: body.physics.angularVelocity });
@@ -79,8 +75,14 @@ export function syncCombatAsteroidMotion(
     visual.physics.angularVelocity = body.physics.angularVelocity;
   }
   if (visual.spin3d) Object.assign(visual.spin3d, { z: body.physics.angularVelocity });
-  for (const obstacle of arena?.obstacles ?? []) {
-    if (obstacle.id === body.id) Object.assign(obstacle.position, body.position);
+}
+
+export function syncCombatBlockers(arena: StrategicCombatArenaOptions): void {
+  if (!arena.obstacles?.length) return;
+  const positions = new Map(arena.asteroids?.map((a) => [a.id, a.position]));
+  for (const obstacle of arena.obstacles) {
+    const pos = positions.get(obstacle.id);
+    if (pos && obstacle.position !== pos) Object.assign(obstacle.position, pos);
   }
 }
 
@@ -92,11 +94,12 @@ export function advanceCombatAsteroids(arena: StrategicCombatArenaOptions, dt: n
   advanceFieldBodies(native, dt, arena.width, arena.height);
   native.forEach((body, index) => {
     const visual = source[index] as CombatVisualAsteroid;
-    syncCombatAsteroidMotion(visual, body, arena);
+    syncCombatAsteroidMotion(visual, body);
     if (visual.rotation3d) {
       visual.rotation3d.x = (visual.rotation3d.x + (visual.spin3d?.x ?? 0) * dt) % (Math.PI * 2);
       visual.rotation3d.y = (visual.rotation3d.y + (visual.spin3d?.y ?? 0) * dt) % (Math.PI * 2);
       visual.rotation3d.z = body.rotation;
     }
   });
+  syncCombatBlockers(arena);
 }

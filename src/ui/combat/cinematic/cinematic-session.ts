@@ -1,4 +1,6 @@
-import { manualFlightViewActive } from '../../flight/autopilot-control';
+import { CombatPresentation } from '../combat-presentation';
+import type { CombatAudio } from '../../../systems/audio/game-audio-service';
+import { manualFlightViewActive, manualCameraTarget } from '../../flight/autopilot-control';
 import type { StrategicCombatSnapshot } from '../../../systems/combat/strategic-combat-types';
 import { getShipDefinition } from '../../../systems/ships';
 import type { CombatCamera } from '../combat-camera';
@@ -14,23 +16,29 @@ import {
 
 /** Owns the presentation lifecycle for one native combat viewport. */
 export class CinematicSession {
+  radioTeams: Readonly<Record<string, string>> | undefined;
   private readonly director = new CinematicDirector();
   private readonly replay = new CinematicReplay();
   private overlay: CinematicOverlay | null = null;
   private duels: readonly StrategicCombatSnapshot[] = [];
   private hidden: ReadonlySet<string> = new Set();
 
+  private readonly presentation: CombatPresentation;
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly camera: CombatCamera,
-    private readonly redraw: () => void
-  ) {}
+    private readonly redraw: () => void,
+    audio?: CombatAudio
+  ) {
+    this.presentation = new CombatPresentation(audio);
+  }
 
   get active(): boolean {
     return this.director.active;
   }
 
   reset(): void {
+    this.presentation.reset();
     this.director.stop(this.camera);
     this.director.configure({ interval: 5.5, rotation: true, shipId: null });
     this.replay.reset();
@@ -65,6 +73,7 @@ export class CinematicSession {
   }
 
   private toggle(): void {
+    this.presentation.reset(false);
     if (this.active) this.director.stop(this.camera);
     else {
       if (manualFlightViewActive(this.canvas.ownerDocument)) return;
@@ -77,6 +86,12 @@ export class CinematicSession {
   }
 
   frame(width: number, height: number, now: number): void {
+    const target = manualCameraTarget(this.canvas.ownerDocument);
+    const arena = this.duels[0]?.arena;
+    if (target && arena) {
+      this.camera.follow(target, width, height, arena.width, arena.height);
+      return;
+    }
     if (!this.active) return;
     this.director.update(
       this.camera,
@@ -94,6 +109,19 @@ export class CinematicSession {
   }
 
   finish(context: CanvasRenderingContext2D, width: number, height: number, now: number): void {
+    this.presentation.update(
+      this.duels,
+      this.hidden,
+      this.camera,
+      width,
+      height,
+      this.active ? this.director.angle : null,
+      now,
+      this.replay.playing,
+      (id) => getShipDefinition(id)?.sprite.hardpoints,
+      this.radioTeams
+    );
+    if (!this.replay.playing) this.presentation.draw(context, width, height, now);
     if (!this.active) return;
     paintCinematicBars(context, width, height);
     if (!this.director.replayEnabled) return;

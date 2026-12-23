@@ -396,7 +396,7 @@ export function createSalvageSpacePanel(options: SalvageSpacePanelOptions): Salv
   const display = createEmbeddedCombatDisplay(shell);
   const ui = controls(shell);
   let model = options.model;
-  const renderer = new SalvageSpaceRenderer(ui.canvas, model, display.get());
+  const renderer = new SalvageSpaceRenderer(ui.canvas, model, display.get(), options.audio);
   const workSelector = new SalvageWorkSelector(
     ui.resources,
     ui.workButton,

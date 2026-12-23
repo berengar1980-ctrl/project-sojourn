@@ -1,3 +1,4 @@
+import { mineFieldContact } from './mine-field-contact';
 import { addHullScar } from './combat-hull-scars';
 import { nativeMineDamage } from './combat-native-damage';
 import { applyDamage, directionalHullDamage } from './strategic-combat-damage';
@@ -116,6 +117,7 @@ function queueTractorThrow(
     owner: side,
     asteroidId: rock?.id ?? 'mine-' + mine!.id,
     ...thrownRockVisuals(rock),
+    ...(rock ? { asteroidKind: rock.kind, initialRotation: rock.rotation ?? 0 } : {}),
     ...(mine ? { mineDefinition: mine.definition, heldMine: mine } : {}),
     ...(rock ? { heldRock: rock } : {}),
     position: { ...position },
@@ -351,6 +353,14 @@ function advanceHeldRock(
   rock.ageSeconds += dt;
   moveHeldRock(rock, ship, dt);
   if (ship.hullHp <= 0 || ship.subsystems.tractor <= 0 || ship.powerFault === 'total') {
+    runtime.lastEvent =
+      ship.setup.name +
+      ' · Traktorverbindung verloren · ' +
+      (ship.hullHp <= 0
+        ? 'Schiff zerstört'
+        : ship.subsystems.tractor <= 0
+          ? 'Emitter ausgefallen'
+          : 'Stromausfall');
     releaseHeldRock(runtime, rock);
     return true;
   }
@@ -374,6 +384,7 @@ function advanceHeldRock(
     return false;
   }
   if (rock.ageSeconds < CAPTURE_SECONDS + CHARGE_SECONDS + MAX_BLOCKED_SECONDS) return false;
+  runtime.lastEvent = ship.setup.name + ' · Wurf abgebrochen · Kein sicherer Wurfkorridor';
   releaseHeldRock(runtime, rock);
   return true;
 }
@@ -387,6 +398,21 @@ function advanceFlyingRock(
   rock.ageSeconds += dt;
   rock.position.x += rock.velocity.x * dt;
   rock.position.y += rock.velocity.y * dt;
+  if (
+    rock.mineDefinition &&
+    mineFieldContact(
+      runtime,
+      {
+        owner: rock.owner,
+        position: rock.position,
+        definition: rock.mineDefinition,
+        armedSeconds: 0,
+      },
+      previous,
+      dt
+    )
+  )
+    return true;
   const owner = runtime[rock.owner];
   if (
     relativePathDistance(previous, rock.position, owner.position, { x: 0, y: 0 }, 0) <

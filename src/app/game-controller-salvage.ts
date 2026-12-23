@@ -68,10 +68,9 @@ function exitSalvageField(context: SalvageSceneRuntime) {
   if (rescue) options.onPodExit?.(field.sourceLocationId, rescue.recovered);
   options.onReturnToStarMap();
 }
-function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
-  const { options, service, state } = context;
-  const refresh = (): void => refreshSalvageScene(context);
-  const claims = createWreckClaimActions({
+function sceneClaims(context: SalvageSceneRuntime, refresh: () => void) {
+  const { options } = context;
+  return createWreckClaimActions({
     field: context.field,
     role: options.ship.role,
     player: options.player,
@@ -80,7 +79,13 @@ function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
     log: options.log,
     refresh,
   });
+}
+function createSalvagePanel(context: SalvageSceneRuntime): SalvageSpacePanel {
+  const { options, service, state } = context;
+  const refresh = (): void => refreshSalvageScene(context);
+  const claims = sceneClaims(context, refresh);
   return createSalvageSpacePanel({
+    audio: options.audio.combat,
     root: options.root,
     model: salvageSceneModel(context),
     log: options.log,

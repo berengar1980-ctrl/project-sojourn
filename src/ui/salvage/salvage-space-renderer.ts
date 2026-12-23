@@ -1,3 +1,5 @@
+import { manualCameraTarget } from '../flight/autopilot-control';
+import type { CombatAudio } from '../../systems/audio/game-audio-service';
 import { drawMissionBeacons } from './salvage-sector-event';
 import {
   applyDetailBodyLighting,
@@ -79,7 +81,8 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     model: SalvageSpaceViewModel,
-    combatDisplay?: FleetDisplayPreferences
+    combatDisplay?: FleetDisplayPreferences,
+    private readonly audio?: CombatAudio
   ) {
     super();
     if (combatDisplay) this.combatDisplay = combatDisplay;
@@ -115,7 +118,8 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
             this.npcHitAreas = this.drawNpcShips(width, height, timeSeconds, active);
           },
           this.camera.combat,
-          (width, height, time) => this.drawField(width, height, time)
+          (width, height, time) => this.drawField(width, height, time),
+          this.audio
         );
       } else if (resumedCombat) {
         this.sharedCombatRenderer.beginEncounter(model.combat);
@@ -249,6 +253,8 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     const height = rect.height;
     if (width <= 0 || height <= 0) return;
     const timeSeconds = performance.now() / 1000;
+    const focus = manualCameraTarget(this.canvas.ownerDocument);
+    if (focus) this.camera.combat.follow(focus, width, height, this.model.width, this.model.height);
     const geometry = this.shipGeometry(width, height);
     beginDetailLighting(this.context, () => [
       ...shipDetailLights(geometry, this.model.ship.spriteUrl, this.model.ship.hardpoints),

@@ -75,6 +75,8 @@ function scenario(switchTarget = true) {
     phase: 'flight',
     owner: 'attacker',
     asteroidId: 'rock',
+    asteroidKind: 'resource',
+    initialRotation: 0.73,
     ageSeconds: 0,
     radius: 12,
     position: { x: 1200, y: 1400 },
@@ -117,6 +119,8 @@ const restored = create(
   true
 );
 assert.deepEqual(restored.getSnapshot().projectiles, before.projectiles);
+assert.deepEqual(restored.getSnapshot().thrownAsteroids, before.thrownAsteroids);
+assert.equal(restored.getSnapshot().thrownAsteroids[0].asteroidKind, 'resource');
 saved.runtime.pending[0].projectiles[0].direction.x = null;
 assert.throws(() =>
   create(

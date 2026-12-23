@@ -200,7 +200,7 @@ export function createLocalSpacePanel(options: LocalSpacePanelOptions): LocalSpa
 
   let model = options.model;
   let selectedCombatWreckId: string | null = null;
-  const renderer = new LocalSpaceRenderer(canvas, model, display.get());
+  const renderer = new LocalSpaceRenderer(canvas, model, display.get(), options.audio);
   display.onChange(() => renderer.update(model, display.get()));
   const systemLog = createSystemLogPanel({
     root: shell,

@@ -1,12 +1,13 @@
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
 import type { ShipHardpoints } from '../../core/ship-types';
-import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { projectHardpoint, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 import { drawHullMask, scarLocalScreen, scarUV } from './combat-hull-mask';
 
 type Fighter = Pick<
   StrategicCombatSnapshot['attacker'],
   'id' | 'position' | 'velocity' | 'hullHp' | 'hullMaxHp' | 'hullScars'
->;
+> &
+  Partial<Pick<StrategicCombatSnapshot['attacker'], 'subsystems' | 'tractorRangeMeters'>>;
 type Point = { x: number; y: number };
 interface Particle extends Point {
   vx: number;
@@ -156,6 +157,46 @@ export class CombatHullParticles {
   }
 }
 
+/** Vent at the real mount, including ships whose hull has no scar yet. */
+export function drawSubsystemLeaks(
+  ctx: CanvasRenderingContext2D,
+  geometry: ShipScreenGeometry,
+  hardpoints: ShipHardpoints,
+  health: NonNullable<Fighter['subsystems']>,
+  now: number,
+  tractorFitted = true
+): void {
+  if (geometry.width < 18 || health.maximum <= 0) return;
+  for (const key of ['engine', 'tractor'] as const) {
+    if (key === 'tractor' && !tractorFitted) continue;
+    const severity = 1 - health[key] / health.maximum;
+    if (severity <= 0) continue;
+    const mount = key === 'engine' ? hardpoints.engines[0] : hardpoints.tractorBeams?.[0];
+    if (!mount) continue;
+    const origin = projectHardpoint(mount, hardpoints, geometry);
+    const angle = Math.atan2(origin.y - geometry.center.y, origin.x - geometry.center.x);
+    const size = Math.min(48, geometry.width * 0.26) * (0.35 + 0.65 * severity);
+    ctx.save();
+    ctx.translate(origin.x, origin.y);
+    ctx.rotate(angle);
+    for (let i = 0; i < 6; i++) {
+      const phase = (now * (i === 0 ? 3.7 : 1.55) + i * 0.37) % 1;
+      const spark = i === 0 || i === 3;
+      ctx.globalAlpha = (1 - phase) * (spark ? 0.95 : 0.38) * (0.35 + 0.65 * severity);
+      ctx.fillStyle = spark ? (key === 'engine' ? '#ffb25b' : '#79e5ff') : '#b9dbe5';
+      const x = size * phase;
+      const y = x * Math.sin(i * 2.4 + now) * 0.38;
+      if (spark) ctx.fillRect(x, y, Math.max(2, size * 0.15), 1.4);
+      else {
+        ctx.beginPath();
+        ctx.arc(x, y, 1 + x * 0.21, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+}
+
 export function drawCombatDamageParticles(
   context: CanvasRenderingContext2D,
   combatant: Fighter,
@@ -167,6 +208,15 @@ export function drawCombatDamageParticles(
   length: number,
   scale: number
 ): void {
+  if (hardpoints && combatant.subsystems)
+    drawSubsystemLeaks(
+      context,
+      geometry,
+      hardpoints,
+      combatant.subsystems,
+      now,
+      combatant.tractorRangeMeters !== 0
+    );
   const scars = combatant.hullScars ?? [];
   if (!scars.length && !particlesById.has(combatant.id)) return;
   drawHullMask(context, image, geometry, hardpoints, scars, length, now);

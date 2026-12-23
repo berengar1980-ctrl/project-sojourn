@@ -168,6 +168,7 @@ export interface StrategicCombatantSnapshot {
   readonly turnRateRadiansPerSecond: number;
   readonly angularThrust: number;
   readonly lateralThrust?: number;
+  readonly rcsOnly?: boolean;
   readonly longitudinalThrust?: number;
   readonly cruiseThrust?: boolean;
   readonly lateralCruiseThrust?: number;
@@ -253,13 +254,17 @@ export interface CombatImpactSnapshot extends FlightIdentity {
     readonly heading: number;
   };
 }
-export interface ThrownAsteroidSnapshot extends FlightIdentity {
+interface ThrowAppearance {
+  readonly asteroidKind?: 'resource' | 'debris';
+  readonly initialRotation?: number;
   readonly debrisVariant?: SalvageDebrisVariant;
   readonly sectionVariant?: SalvageSectionVariant;
   readonly combatWreckVariant?: CombatWreckVariant;
   readonly containerVariant?: SalvageContainerVariant;
   readonly rotation3d?: Readonly<{ x: number; y: number; z: number }>;
   readonly effectSeed?: number;
+}
+export interface ThrownAsteroidSnapshot extends FlightIdentity, ThrowAppearance {
   readonly owner: StrategicCombatSide;
   readonly asteroidId: string;
   readonly mineDefinition?: ShipMineDefinition;
@@ -437,13 +442,7 @@ export interface MutableMine {
   definition: ShipMineDefinition;
 }
 export type { ShieldSegmentHit } from './combat-shield-segment-types';
-export interface MutableThrownAsteroid {
-  readonly debrisVariant?: SalvageDebrisVariant;
-  readonly sectionVariant?: SalvageSectionVariant;
-  readonly combatWreckVariant?: CombatWreckVariant;
-  readonly containerVariant?: SalvageContainerVariant;
-  readonly rotation3d?: Readonly<{ x: number; y: number; z: number }>;
-  readonly effectSeed?: number;
+export interface MutableThrownAsteroid extends ThrowAppearance {
   owner: StrategicCombatSide;
   heldRock?: CombatVisualAsteroid;
   heldMine?: MutableMine;

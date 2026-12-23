@@ -1,3 +1,5 @@
+import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
+import type { ShipFlightPerformance } from '../../core/ship-flight-physics';
 import type { LocalShipState } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import type { FieldRouteObstacle } from '../../core/field-traffic-types';
@@ -74,4 +76,42 @@ export function autopilotTrafficStepClear(
     trafficStepClear(start, next, deltaSeconds, traffic.obstacles, traffic.clearance, ship) &&
     trafficStepClear(start, intendedNext, deltaSeconds, traffic.obstacles, traffic.clearance, ship)
   );
+}
+
+const emergencyRoutes = new WeakMap<LocalShipState, InertialNavigationRuntime>();
+export function emergencyRouteStep(
+  owner: LocalShipState,
+  ship: LocalShipState,
+  target: WorldPoint,
+  performance: ShipFlightPerformance | undefined,
+  seconds: number,
+  traffic?: AutopilotTraffic,
+  bounds?: ShipFlightBounds
+) {
+  if (
+    !performance?.authority ||
+    performance.authority.engineAvailable ||
+    !performance.authority.powerAvailable
+  ) {
+    emergencyRoutes.delete(owner);
+    return;
+  }
+  let clock = emergencyRoutes.get(owner);
+  if (!clock) {
+    clock = new InertialNavigationRuntime();
+    emergencyRoutes.set(owner, clock);
+  }
+  clock.advance(
+    {
+      ship,
+      target,
+      performance,
+      obstacles: traffic?.obstacles ?? [],
+      clearance: traffic?.clearance ?? 30,
+      adaptiveSearch: true,
+      ...(bounds ? { bounds } : {}),
+    },
+    seconds
+  );
+  return { stop: true, speed: performance.combatSpeed * 0.25, constrained: false };
 }

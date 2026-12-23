@@ -1,6 +1,6 @@
 import { visibleCombatThrows } from './fleet-native-combat-weapon-visibility';
-import { drawTractorThrows } from './combat-tractor-throw-renderer';
-import { drawCombatScrap } from './combat-scrap-renderer';
+import { paintNativeTractorThrows } from './combat-native-weapon-painters';
+
 import { drawCombatGrapple } from './combat-grapple-renderer';
 import { drawCombatMineMarker } from './combat-ship-detail-renderer';
 import { drawCombatImpactBatch } from './combat-impact-visual-batch';
@@ -131,9 +131,7 @@ export function paintParallelNativeDuels(options: {
     visualElapsed,
   } = options;
   for (const [index, duel] of duels.entries()) {
-    drawTractorThrows(context, visibleCombatThrows(duel), scale, project, (ctx, rock, radius) =>
-      drawCombatScrap(ctx, rock, radius, timeSeconds)
-    );
+    paintNativeTractorThrows(context, visibleCombatThrows(duel), scale, project, timeSeconds);
     drawCombatGrapple(context, duel, (side) => {
       const ship = duel[side];
       const shape = geometry(ship);

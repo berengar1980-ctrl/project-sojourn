@@ -435,6 +435,7 @@ export function createDuelLobby(
     const combat = createLobbySpaceCombat(setups, mapSelect.value as DuelMapKind);
     onCombatActiveChange(true);
     activePanel = createFleetNativeCombatPanel({
+      audio: audio.combat,
       root,
       combat,
       onReturn: returnToLobby,

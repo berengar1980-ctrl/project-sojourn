@@ -3706,3 +3706,19 @@ Kinoregie ergänzt vorausschauende Einstellungen. Kinoregie mit Zeitlupe
 nutzt dafür den vorhandenen begrenzten Bildpuffer. Die Simulation läuft
 auch während einer Wiederholung weiter. Manuell gewählte Schiffe behalten
 Vorrang. Visuelle Abnahme und Frametimes auf dem Zielgerät bleiben offen.
+
+## Review-Log (2026-12-22) Raumkampf Paket 5
+
+Die gemeinsame Gefechtsansicht zeigt Treffer, Lecks an Antrieb und Traktor,
+Sekundärexplosionen und kurze Funktexte. Räumliche Trefferklänge folgen dem
+Bild. Im Kinomodus folgt der Antrieb dem Schiff nahe der Bildmitte. Keine
+Änderung an Schadenswerten, Wracks oder Flugsteuerung. Sicht- und Hörprobe
+auf dem Zielgerät offen.
+
+### Raumkampf Paket 5, Nachbesserung
+
+Bei intakter Stromversorgung können die Manövrierdüsen nach Ausfall des Hauptantriebs
+steuern und bremsen. Die manuelle Kamera folgt dem gesteuerten Schiff. Minen prüfen
+bewegte Asteroiden. Traktorwürfe behalten das Aussehen der Nutzlast und melden
+blockierte Wurfbahnen. Bordfunk und offener Kanal reagieren auf Gefechtsereignisse.
+Die Hörprobe und die Bildrate mit zwölf bewaffneten Schiffen bleiben offen.

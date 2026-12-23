@@ -1,3 +1,4 @@
+import { emergencyPerformance } from '../../core/ship-flight-performance';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import {
   advanceShipDrift,
@@ -52,6 +53,13 @@ export function advanceManualFlight(
   dt: number
 ): void {
   if (dt <= 0) return;
+  const emergency = emergencyPerformance(performance);
+  if (emergency) {
+    advanceManualFlight(ship, input, emergency, bounds, dt);
+    ship.rcsOnly = true;
+    delete ship.cruiseThrust;
+    return;
+  }
   const { authority, turnRateRadiansPerSecond: turnRate, combatSpeed } = performance;
   turnShipTowardHeading(ship, ship.headingRadians + input.turn * turnRate, turnRate, dt, authority);
   if (authority && (!authority.engineAvailable || !authority.powerAvailable)) {

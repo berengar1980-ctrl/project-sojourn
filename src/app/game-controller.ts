@@ -223,6 +223,7 @@ function mountControllerMining(
     return mountControllerStarMap(context);
   }
   state.panels.local = createLocalSpacePanel({
+    audio: context.audio.combat,
     root: context.root,
     model: controllerLocalModel(context),
     log: context.systemLog,

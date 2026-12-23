@@ -1,3 +1,4 @@
+import { impactBank, type CombatSound } from './combat-impact-audio';
 import type { ShipHardpoints } from '../../core/ship-types';
 import {
   activeManeuverThrusterBursts,
@@ -21,7 +22,57 @@ export interface GameAudioSettings {
   readonly rcsVolume: number;
 }
 
+export type { CombatSound } from './combat-impact-audio';
+
+interface CameraDrive {
+  readonly hardpoints: ShipHardpoints;
+  readonly state: Partial<ManeuverDemand>;
+  readonly gain: number;
+}
+
+/** One short, spatialized voice per selected hit. The existing ambience slider also mutes battle effects. */
+export class CombatAudio {
+  private bank?: ReturnType<typeof impactBank>;
+  private context?: AudioContext;
+  silenceDrive = false;
+  drive: CameraDrive | null = null;
+  constructor(private readonly volume: () => number) {}
+
+  unlock(): void {
+    if (typeof AudioContext === 'undefined') return;
+    try {
+      this.context ??= new AudioContext();
+      this.bank ??= impactBank(this.context);
+      if (this.context.state === 'suspended') void this.context.resume().catch(() => {});
+    } catch {
+      /* Optional output on devices without Web Audio. */
+    }
+  }
+
+  play(kind: CombatSound, gain: number, pan: number): void {
+    const ctx = this.context;
+    const level = clampVolume(gain) * this.volume();
+    if (!ctx || ctx.state !== 'running' || level < 0.003) return;
+    if (!this.bank) return;
+    const sound = ctx.createBufferSource();
+    sound.buffer = this.bank[kind];
+    sound.playbackRate.value = 0.89 + Math.random() * 0.18;
+    const envelope = ctx.createGain();
+    const stereo = ctx.createStereoPanner();
+    stereo.pan.value = Math.max(-1, Math.min(1, pan));
+    envelope.gain.value = level * (kind === 'destruction' ? 0.77 : kind === 'shield' ? 0.35 : 0.54);
+    sound.connect(envelope).connect(stereo).connect(ctx.destination);
+    sound.start();
+  }
+
+  destroy(): void {
+    this.drive = null;
+    void this.context?.close().catch(() => {});
+  }
+}
+
 export interface GameAudioService {
+  readonly combat?: CombatAudio;
   getSettings(): GameAudioSettings;
   setAmbienceVolume(volume: number): void;
   setEngineVolume(volume: number): void;
@@ -49,6 +100,15 @@ export function updateCombatShipAudio(
     | undefined,
   timeSeconds: number
 ): void {
+  if (audio.combat?.silenceDrive) {
+    audio.clearPlayerRcs();
+    return;
+  }
+  const drive = audio.combat?.drive;
+  if (combat && drive && combat.winner === null) {
+    audio.updatePlayerRcs(drive.hardpoints, drive.state, timeSeconds);
+    return;
+  }
   if (!hardpoints || !combat || combat.winner !== null || combat.attacker.hullHp <= 0) {
     audio.clearPlayerRcs();
     return;
@@ -212,6 +272,7 @@ function createThrustLoop(
       update();
     },
     setVolume(next: number) {
+      if (volume === next) return;
       volume = next;
       update();
     },
@@ -294,6 +355,7 @@ function releaseAudio(elements: readonly HTMLAudioElement[], objectUrl: string |
 
 export function createGameAudioService(): GameAudioService {
   let settings = loadStoredSettings();
+  const combat = new CombatAudio(() => settings.ambienceVolume);
   const ambience = createAudio('', settings.ambienceVolume);
   ambience.loop = true;
   const engine = createThrustLoop(ENGINE_URL, settings.engineVolume, engineLoopLevel, 0.12, 0.12);
@@ -319,6 +381,7 @@ export function createGameAudioService(): GameAudioService {
     if (destroyed) return;
     unlocked = true;
     playAmbience();
+    combat.unlock();
     engine.unlock();
     rcs.unlock();
   };
@@ -327,6 +390,7 @@ export function createGameAudioService(): GameAudioService {
   window.addEventListener('keydown', unlock);
 
   return {
+    combat,
     getSettings() {
       return { ...settings };
     },
@@ -350,6 +414,9 @@ export function createGameAudioService(): GameAudioService {
     },
 
     updatePlayerRcs(hardpoints, state, timeSeconds) {
+      const gain = combat.drive?.gain ?? 1;
+      engine.setVolume(settings.engineVolume * gain);
+      rcs.setVolume(settings.rcsVolume * gain);
       playAmbience();
       const raw: ManeuverDemand = {
         turnRateRadiansPerSecond: state.turnRateRadiansPerSecond ?? 0,
@@ -367,6 +434,7 @@ export function createGameAudioService(): GameAudioService {
     },
 
     setEngineThrust(thrust) {
+      engine.setVolume(settings.engineVolume);
       presentation.reset();
       rcs.setThrust(0);
       engine.setThrust(thrust);
@@ -383,6 +451,7 @@ export function createGameAudioService(): GameAudioService {
       destroyed = true;
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
+      combat.destroy();
       engine.destroy();
       releaseAudio([ambience], ambienceObjectUrl);
       rcs.destroy();

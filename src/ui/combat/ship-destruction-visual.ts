@@ -15,12 +15,14 @@ export function drawShipDestruction(
   if (flash > 0) {
     ctx.globalAlpha = flash * 0.92;
     ctx.shadowColor = '#ffb25d';
-    ctx.shadowBlur = size * 0.8;
+    ctx.shadowBlur = Math.min(42, size * 0.8);
     ctx.fillStyle = '#fff2cf';
     ctx.beginPath();
     ctx.arc(x, y, size * (0.24 + seconds * 1.8), 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 1;
   // Several delayed ruptures along the hull.
   for (let i = 0; i < 4; i++) {
     const start = i * 0.105;
@@ -40,6 +42,20 @@ export function drawShipDestruction(
     ctx.arc(px, py, size * (0.25 + phase * 1.35), 0, Math.PI * 2);
     ctx.fill();
   }
+  // A central rupture overtakes the initial local flashes.
+  const wave = (seconds - 0.32) / 0.64;
+  if (wave >= 0 && wave < 1) {
+    ctx.globalAlpha = (1 - wave) ** 2;
+    ctx.fillStyle = '#ffda91';
+    ctx.beginPath();
+    ctx.arc(x, y, size * (0.5 + wave), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffbd78';
+    ctx.lineWidth = Math.max(1, size * 0.055 * (1 - wave));
+    ctx.beginPath();
+    ctx.arc(x, y, size * (0.55 + wave * 2.4), 0, Math.PI * 2);
+    ctx.stroke();
+  }
   // Debris keeps moving outwards after the bright flash has died.
   for (let i = 0; i < 30; i++) {
     const angle = i * 2.399963 + seed;
@@ -49,6 +65,15 @@ export function drawShipDestruction(
     const py = y + Math.sin(angle) * distance;
     const fade = Math.max(0, 1 - seconds / (1.3 + (i % 5) * 0.35));
     if (fade <= 0) continue;
+    // Two hot fragments flare again on their own ballistic paths.
+    const burst = (seconds - (i === 7 ? 0.94 : 1.43)) / 0.42;
+    if ((i === 7 || i === 13) && burst >= 0 && burst < 1) {
+      ctx.globalAlpha = (1 - burst) ** 2;
+      ctx.fillStyle = '#ffc777';
+      ctx.beginPath();
+      ctx.arc(px, py, size * (0.09 + burst * 0.39), 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.globalAlpha = fade * (i % 3 === 0 ? 0.8 : 0.65);
     ctx.fillStyle = i % 4 === 0 ? '#ffb46c' : '#737c80';
     const fragment = Math.max(1, size * (0.015 + (i % 4) * 0.009));

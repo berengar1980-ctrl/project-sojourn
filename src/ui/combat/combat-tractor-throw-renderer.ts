@@ -18,25 +18,9 @@ function drawTractorLink(
   drawCombatTractorLink(ctx, start, center, rock.ageSeconds, 'pull', 0.6 + energy * 0.4);
 }
 
-function drawRock(ctx: CanvasRenderingContext2D, radius: number, age: number): void {
-  ctx.rotate(age * 7);
-  ctx.fillStyle = '#746d65';
-  ctx.beginPath();
-  for (let i = 0; i < 9; i += 1) {
-    const angle = (i / 9) * Math.PI * 2;
-    const extent = radius * (0.81 + Math.sin(i * 9.17) * 0.19);
-    const x = Math.cos(angle) * extent;
-    const y = Math.sin(angle) * extent;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#b9d8cd';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-}
-
+import { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
+import { drawCombatMineMarker } from './combat-ship-detail-renderer';
+const renders = new WeakMap<CanvasRenderingContext2D, ProceduralSpaceBodyRenderer>();
 export function drawTractorThrows(
   ctx: CanvasRenderingContext2D,
   rocks: readonly ThrownAsteroidSnapshot[],
@@ -95,18 +79,60 @@ export function drawTractorThrows(
       ctx.arc(0, 0, radius * (1.6 + charge), 0, Math.PI * 2 * charge);
       ctx.stroke();
     }
+    ctx.shadowBlur = 0;
     if (rock.mineDefinition) {
-      ctx.rotate(rock.ageSeconds * 5);
-      ctx.fillStyle = '#c7b9a2';
-      ctx.strokeStyle = '#ee987a';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else if (!renderScrap?.(ctx, rock, radius)) {
-      drawRock(ctx, radius, rock.ageSeconds);
+      const m = rock.mineDefinition;
+      drawCombatMineMarker(
+        ctx,
+        {
+          id: Number(rock.asteroidId.slice(5)) || 0,
+          owner: rock.owner,
+          mineId: m.id,
+          kind: m.kind,
+          name: m.name,
+          tier: m.tier,
+          position: rock.position,
+          armed: true,
+          homingHeading: Math.atan2(rock.velocity.y, rock.velocity.x),
+          radius: rock.radius,
+          detection: 'identified',
+        },
+        { x: 0, y: 0 },
+        scale,
+        rock.ageSeconds
+      );
+    } else if (
+      !(
+        rock.debrisVariant ||
+        rock.sectionVariant ||
+        rock.containerVariant ||
+        rock.combatWreckVariant
+      ) ||
+      !renderScrap?.(ctx, rock, radius)
+    ) {
+      drawPayloadRock(ctx, rock, radius);
     }
     ctx.restore();
   }
+}
+
+function drawPayloadRock(
+  ctx: CanvasRenderingContext2D,
+  rock: ThrownAsteroidSnapshot,
+  radius: number
+) {
+  let renderer = renders.get(ctx);
+  if (!renderer) {
+    renderer = new ProceduralSpaceBodyRenderer(ctx);
+    renders.set(ctx, renderer);
+  }
+  renderer.drawAsteroid({
+    id: rock.asteroidId,
+    x: 0,
+    y: 0,
+    radius,
+    rotation: (rock.initialRotation ?? 0) + rock.ageSeconds * 1.6,
+    kind: rock.asteroidKind ?? 'resource',
+    light: { x: -0.6, y: -0.8 },
+  });
 }

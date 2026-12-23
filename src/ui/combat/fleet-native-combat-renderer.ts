@@ -1,3 +1,4 @@
+import type { CombatAudio } from '../../systems/audio/game-audio-service';
 import { visibleCombatThrows } from './fleet-native-combat-weapon-visibility';
 import { resizeMapCanvasBackingStore } from '../map/map-canvas-backing-store';
 import { FieldSceneRenderLifecycle } from '../map/field-scene-render-lifecycle';
@@ -100,7 +101,8 @@ export class FleetNativeCombatRenderer {
       timeSeconds: number
     ) => void,
     private readonly camera = new CombatCamera(),
-    private readonly drawField?: (width: number, height: number, time: number) => void
+    private readonly drawField?: (width: number, height: number, time: number) => void,
+    audio?: CombatAudio
   ) {
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Strategic combat canvas context unavailable.');
@@ -108,7 +110,7 @@ export class FleetNativeCombatRenderer {
     this.spaceBodies = new ProceduralSpaceBodyRenderer(context);
     this.asteroidBackdrop = new CombatAsteroidBackdrop(context, model.arena);
     this.model = model;
-    this.cinematic = new CinematicSession(canvas, this.camera, () => this.draw());
+    this.cinematic = new CinematicSession(canvas, this.camera, () => this.draw(), audio);
     this.resize();
   }
   /** Retain sprite and camera resources, but reset transient effects for a new fight. */
@@ -151,6 +153,7 @@ export class FleetNativeCombatRenderer {
     fleet?: ParallelNativeDuelSnapshot | null,
     display?: FleetDisplayPreferences
   ): void {
+    this.cinematic.radioTeams = fleet?.radioTeams;
     const sources = fleet && fleetRenderSources(model, fleet.duels, fleet.supporters);
     // The player result can be frozen before later fleet wrecks are created.
     const liveArena = fleet?.duels[0]?.arena;

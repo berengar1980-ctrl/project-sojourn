@@ -302,3 +302,156 @@ console.log('PASS cinematic camera restoration, fleet framing, profiles and weig
   cinema.stop(camera);
   assert.deepEqual(camera.pose(), original);
 }
+
+{
+  const load = (file) => loadStandaloneTypeScriptModule(root, 'src/ui/combat/' + file + '.ts');
+  const { CombatPresentation, listenerPosition } = load('combat-presentation');
+  const calls = [];
+  const audio = { play: (...args) => calls.push(args) };
+  const effects = new CombatPresentation(audio);
+  const view = new CombatCamera();
+  const a = {
+    ...ship('alpha', 600, 1300),
+    hullMaxHp: 100,
+    subsystems: { maximum: 50, engine: 50, tractor: 50 },
+  };
+  const b = { ...ship('beta', 2100, 1300), hullMaxHp: 100 };
+  const hidden = new Set();
+  const update = (time, replay = false, angle = 0) =>
+    effects.update(
+      [duel(a, b), duel(a, b)],
+      hidden,
+      view,
+      1200,
+      800,
+      angle,
+      time,
+      replay,
+      () => ({})
+    );
+  update(0);
+  assert.equal(audio.drive.state.id, 'beta');
+  assert.equal(calls.length, 0);
+  assert(listenerPosition(100, 400, 1200, 800, 0).gain < 1);
+  assert(listenerPosition(100, 400, 1200, 800, Math.PI).pan > 0);
+  a.shieldHp = 70;
+  update(0.1);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], 'shield');
+  assert(calls[0][2] < 0);
+  update(0.3);
+  assert.equal(calls.length, 1);
+  a.subsystems = { ...a.subsystems, engine: 25 };
+  update(1.3);
+  assert.equal(calls[1][0], 'hull');
+  const lines = [];
+  const ctx = {
+    save() {},
+    restore() {},
+    measureText: () => ({ width: 200 }),
+    fillRect() {},
+    fillText: (line) => lines.push(line),
+  };
+  effects.draw(ctx, 1200, 800, 1.4);
+  assert.match(lines[0], /Antrieb/);
+  assert.match(lines[0], /^BORD/);
+  view.follow(a.position, 1200, 800, 3000, 2600);
+  assert.deepEqual(view.project(a.position, 1200, 800, 3000, 2600), { x: 600, y: 400 });
+  view.offsetX = 0;
+  view.offsetY = 0;
+  a.hullHp = 20;
+  update(1.6, true);
+  assert.equal(calls.length, 2);
+  assert(audio.silenceDrive);
+  update(1.9, false, null);
+  assert.equal(audio.drive, null);
+  assert(!audio.silenceDrive);
+  assert.equal(calls.length, 2);
+  hidden.add('beta');
+  b.hullHp = 0;
+  update(2.4);
+  assert.equal(calls.length, 2);
+  a.hullHp = 0;
+  update(2.6);
+  assert.equal(calls[2][0], 'destruction');
+  effects.reset();
+  update(3);
+  assert.equal(calls.length, 3);
+  effects.draw(ctx, 1200, 800, 3);
+  assert.equal(lines.length, 1);
+  const radio = new CombatPresentation();
+  const receive = (t, resolved) =>
+    radio.update(
+      [
+        duel(
+          { ...a, hullHp: 100 },
+          { ...b, hullHp: 100 },
+          { grapple: { owner: 'defender', success: true, resolved } }
+        ),
+      ],
+      new Set(),
+      view,
+      1200,
+      800,
+      0,
+      t,
+      false,
+      () => ({})
+    );
+  receive(0, false);
+  receive(1, false);
+  radio.draw(ctx, 1200, 800, 1);
+  assert.equal(lines.length, 1);
+  receive(2, true);
+  radio.draw(ctx, 1200, 800, 2);
+  assert.match(lines[1], /^OFFENER KANAL/);
+  receive(9, false);
+  receive(10, true);
+  radio.draw(ctx, 1200, 800, 10);
+  assert.equal(lines.length, 2);
+
+  const { drawSubsystemLeaks } = load('combat-damage-visual');
+  const { drawContactFlash } = load('combat-impact-visual-batch');
+  const { drawShipDestruction } = load('ship-destruction-visual');
+  const origins = [],
+    arcs = [],
+    rays = [];
+  const paint = {
+    save() {},
+    restore() {},
+    translate: (...args) => origins.push(args),
+    rotate() {},
+    beginPath() {},
+    fill() {},
+    stroke() {},
+    moveTo() {},
+    lineTo: (...args) => rays.push(args),
+    arc: (...args) => arcs.push(args),
+    fillRect() {},
+    createRadialGradient: () => ({ addColorStop() {} }),
+  };
+  const geometry = { center: { x: 50, y: 25 }, width: 100, height: 50, angle: 0 };
+  const mounts = {
+    pivot: geometry.center,
+    sourceWidth: 100,
+    sourceHeight: 50,
+    engines: [{ x: 5, y: 25 }],
+    tractorBeams: [{ x: 86, y: 20 }],
+  };
+  drawSubsystemLeaks(paint, geometry, mounts, a.subsystems, 1);
+  assert.deepEqual(origins, [[5, 25]]);
+  drawSubsystemLeaks(paint, geometry, mounts, { engine: 50, tractor: 0, maximum: 50 }, 2);
+  assert.deepEqual(origins[1], [86, 20]);
+  arcs.length = 0;
+  drawContactFlash(paint, geometry.center, 'shield', 0.4, 50, 1);
+  assert.equal(arcs.length, 1);
+  drawContactFlash(paint, geometry.center, 'hull', 0.4, 50, 1);
+  assert.equal(rays.length, 5);
+  arcs.length = 0;
+  drawShipDestruction(paint, 0, 0, 100, 1.5);
+  assert.equal(arcs.length, 1, 'secondary flare on departing debris');
+  assert(Math.hypot(arcs[0][0], arcs[0][1]) > 100);
+  drawShipDestruction(paint, 0, 0, 100, 3);
+  assert.equal(arcs.length, 1);
+  console.log('PASS camera listener, radio, subsystem vents, hit layers and secondary breakup');
+}

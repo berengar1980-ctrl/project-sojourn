@@ -3478,3 +3478,27 @@ The cinematic session owns transient shot selection, approach predictions,
 missile tracking and replay timing. It derives these from the current battle
 and buffered frames. Restoring a battle starts fresh camera tracking. No
 combat checkpoint field, save version or domain owner changes.
+
+## Space combat package 5
+
+The viewport keeps a transient damage comparison, listener and radio line.
+The audio service releases the optional Web Audio context on disposal.
+All effects derive from combat snapshots and the camera. No gameplay owner,
+Career field or save version changes. The existing ambience slider also
+controls hit and destruction sounds.
+
+### PR #524 combat follow-up
+
+Existing runtime checkpoints carry optional asteroidKind and initialRotation
+on tractor payloads, including pending volleys. Fleet ordnance tests round-trip
+both fields. Older records fall back to a resource body and zero rotation.
+Mine contacts consume the runtime mine and use existing impact events.
+Emergency performance derives from engine and power state. Camera focus,
+route planning caches, radio cooldowns and sound buffers are transient.
+No new save version or independent equipment owner.
+
+### Package 5 text radio after 3fb758e
+
+Radio message history, reply windows and channel timers are local to the
+viewport. Fleet snapshots carry a detached radioTeams lookup derived from
+existing team keys. No commands, faction assignments or saved fields change.

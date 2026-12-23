@@ -1,3 +1,4 @@
+import type { CombatAudio } from '../../systems/audio/game-audio-service';
 import { localOperationsHeader } from '../local-operations/local-operations-hud';
 
 import type { CombatTactic } from '../../systems/combat/strategic-combat-service';
@@ -11,6 +12,7 @@ import type { SystemLogService } from '../../core/system-log-types';
 import { type SystemLogPanel } from '../system-log/system-log-panel';
 
 export interface LocalSpacePanelOptions {
+  readonly audio?: CombatAudio | undefined;
   readonly root: HTMLElement;
   readonly model: LocalSpaceViewModel;
   readonly onSelectAsteroid: (id: string | null) => void;

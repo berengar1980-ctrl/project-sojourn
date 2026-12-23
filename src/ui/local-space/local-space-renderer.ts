@@ -1,3 +1,5 @@
+import { manualCameraTarget } from '../flight/autopilot-control';
+import type { CombatAudio } from '../../systems/audio/game-audio-service';
 import {
   beginDetailLighting,
   drawDetailDarkness,
@@ -82,7 +84,8 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     model: LocalSpaceViewModel,
-    combatDisplay?: FleetDisplayPreferences
+    combatDisplay?: FleetDisplayPreferences,
+    private readonly audio?: CombatAudio
   ) {
     super();
     if (combatDisplay) this.combatDisplay = combatDisplay;
@@ -138,7 +141,8 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
             );
           },
           this.camera.combat,
-          (width, height, time) => this.drawField(width, height, time)
+          (width, height, time) => this.drawField(width, height, time),
+          this.audio
         );
       } else if (resumedCombat) {
         this.sharedCombatRenderer.beginEncounter(model.combat);
@@ -302,6 +306,8 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     const { width, height } = rect;
     if (width <= 0 || height <= 0) return;
     const timeSeconds = performance.now() / 1000;
+    const focus = manualCameraTarget(this.canvas.ownerDocument);
+    if (focus) this.camera.combat.follow(focus, width, height, this.model.width, this.model.height);
     const geometry = this.shipGeometry(width, height);
     beginDetailLighting(this.context, () => [
       ...shipDetailLights(geometry, this.model.ship.spriteUrl, this.model.ship.hardpoints),
