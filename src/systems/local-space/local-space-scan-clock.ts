@@ -8,7 +8,7 @@ import {
   scanMeasurementProgress,
 } from '../scanning/scanner-service';
 import { runLongRangeAsteroidScan } from './local-space-scanning';
-import { advanceFieldMiningFormation } from './local-space-mining-formation';
+import { advanceFieldMiningFormation, miningInRange } from './local-space-mining-formation';
 import {
   updateIdleStationKeeping,
   updateScanStationKeeping,
@@ -100,7 +100,7 @@ export class LocalSpaceScanClock {
     holdOffset: WorldPoint | null,
     shieldRadiusX: number
   ): boolean {
-    if (!stabilizing) return this.advanceShort(seconds, asteroid, idle, station);
+    if (!holdOffset && !stabilizing) return this.advanceShort(seconds, asteroid, idle, station);
     advanceFieldMiningFormation(
       this.instance,
       asteroid,
@@ -110,7 +110,8 @@ export class LocalSpaceScanClock {
       this.performance
     );
     Object.assign(station, this.instance.ship.position);
-    return false;
+    if (stabilizing || !miningInRange(this.instance.ship, asteroid)) return false;
+    return this.measure(seconds, asteroid);
   }
 
   advanceShort(
@@ -119,7 +120,6 @@ export class LocalSpaceScanClock {
     idle: IdleStationKeepingState,
     station: WorldPoint
   ): boolean {
-    const complete = this.advanceShortTime(seconds);
     updateScanStationKeeping(
       idle,
       this.instance.ship,
@@ -129,7 +129,11 @@ export class LocalSpaceScanClock {
       this.performance,
       shipFlightBounds(this.instance.width, this.instance.height)
     );
-    if (!complete) return false;
+    return this.measure(seconds, asteroid);
+  }
+
+  private measure(seconds: number, asteroid: LocalAsteroid): boolean {
+    if (!this.advanceShortTime(seconds)) return false;
     asteroid.scanLevel = 'analyzed';
     for (const deposit of asteroid.deposits) deposit.identified = true;
     return true;

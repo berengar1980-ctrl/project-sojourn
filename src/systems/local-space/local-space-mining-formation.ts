@@ -11,7 +11,15 @@ import {
   type ShipFlightBounds,
 } from '../../core/ship-flight-physics';
 import { heading } from './local-space-motion';
-import { advancePositionKeeping } from './local-space-station-keeping';
+import { advancePositionKeeping, trackWorkPosition } from './local-space-station-keeping';
+import {
+  leadWorkPoint,
+  MINING_STANDOFF,
+  relativeWorkSpeed,
+  withinWorkRange,
+  workPointFromDirection,
+} from './local-space-work-geometry';
+import type { LocalSpaceServiceOptions } from './local-space-options';
 
 const MAX_TURN_RATE = 1.15;
 const MINING_CORRECTION_SPEED = Math.hypot(4.5, 3.5);
@@ -113,4 +121,43 @@ export function advanceFieldMiningFormation(
     ...(performance ? { performance } : {}),
     bounds: shipFlightBounds(instance.width, instance.height),
   });
+}
+
+export function miningInRange(ship: LocalShipState, rock: LocalAsteroid): boolean {
+  return withinWorkRange(ship.position, rock.position, rock.radius, MINING_STANDOFF, 12);
+}
+
+/** Match a drifting rock before committing to the hold. */
+export function miningRendezvous(
+  options: LocalSpaceServiceOptions,
+  rock: LocalAsteroid,
+  endpoint: WorldPoint,
+  dt: number
+): WorldPoint | boolean {
+  const { instance, flightPerformance, approachSpeed } = options;
+  const { ship } = instance;
+  const drift = rock.physics.velocity;
+  const dx = ship.position.x - rock.position.x;
+  const dy = ship.position.y - rock.position.y;
+  const gap = Math.hypot(dx, dy) - rock.radius;
+  const direction = { x: dx, y: dy };
+  const hold = workPointFromDirection(rock.position, rock.radius, MINING_STANDOFF, direction);
+  if (gap > MINING_STANDOFF + 32 || relativeWorkSpeed(ship, drift) > 32) {
+    const speed = flightPerformance?.combatSpeed ?? approachSpeed;
+    const error = Math.hypot(endpoint.x - rock.position.x, endpoint.y - rock.position.y);
+    const stale = Math.abs(error - rock.radius - MINING_STANDOFF) > 12;
+    return leadWorkPoint(ship, stale ? hold : endpoint, drift, speed, instance);
+  }
+  const angle = trackWorkPosition(
+    ship,
+    hold,
+    rock.position,
+    dt,
+    flightPerformance,
+    shipFlightBounds(instance.width, instance.height),
+    drift,
+    MAX_TURN_RATE * (options.turnRateMultiplier ?? 1)
+  );
+  const settled = Math.abs(angle) <= 0.06 && relativeWorkSpeed(ship, drift) <= 2;
+  return settled && miningInRange(ship, rock);
 }

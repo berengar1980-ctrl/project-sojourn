@@ -12,7 +12,6 @@ import {
   reviewSalvageNavigation,
   SALVAGE_WORK_PHASE,
   salvageCombatReturnRoute,
-  salvageApproachInRange,
   salvageWorkInRange,
   type SalvageApproachPurpose,
 } from './salvage-work-navigation';
@@ -46,6 +45,7 @@ import {
   advanceSalvageInertialNavigation,
   advanceSalvageManualFlight,
   salvageNavigationArrived,
+  salvageSpeedMatched,
   salvageApproachPoint,
 } from './salvage-inertial-navigation';
 import { createSalvageEventController, resolveSalvageLocalEvent } from './salvage-event-service';
@@ -331,11 +331,14 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     resourceId: EconomyResourceId | null,
     inRange: boolean
   ): void {
+    this.resumeWorkElapsed = null;
     this.selectedWreckId = wreck.id;
     this.workTargetId = wreck.id;
     this.activeResourceId = resourceId;
     if (purpose !== 'strip') this.materialWork.clear();
-    if (!inRange) return this.beginApproach(wreck, purpose);
+    if (!inRange || !salvageSpeedMatched(this.ship, wreck)) {
+      return this.beginApproach(wreck, purpose);
+    }
     this.beginWorkPhase(SALVAGE_WORK_PHASE[purpose]);
   }
 
@@ -381,20 +384,16 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     const targetPoint = this.navigationRoute.at(-1) ?? this.navigationTarget;
     if (!targetPoint) return;
     const wreck = findSalvageWreck(this.options.field, this.workTargetId);
-    if (
-      !salvageNavigationArrived(
-        this.ship,
-        targetPoint,
-        this.phase === 'approaching' ? wreck : null,
-        this.approachPurpose === 'diagnose'
-      )
-    ) {
+    const work = this.phase === 'approaching' ? wreck : null;
+    const diagnosing = this.approachPurpose === 'diagnose';
+    if (!salvageNavigationArrived(this.ship, targetPoint, work, diagnosing)) {
       advanceSalvageInertialNavigation(
         this.inertialNavigation,
         this.options,
         this.ship,
         targetPoint,
-        deltaSeconds
+        deltaSeconds,
+        work
       );
       return;
     }
@@ -406,13 +405,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
       this.finishIdle();
       return;
     }
-    if (
-      wreck &&
-      !salvageApproachInRange(this.ship.position, wreck, this.approachPurpose === 'diagnose')
-    ) {
-      this.beginApproach(wreck, this.approachPurpose ?? 'inspect');
-      return;
-    }
+    if (!wreck) return this.finishIdle();
     if (this.approachPurpose) {
       this.beginWorkPhase(SALVAGE_WORK_PHASE[this.approachPurpose], this.resumeWorkElapsed ?? 0);
       this.resumeWorkElapsed = null;
@@ -444,6 +437,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
     const target = findSalvageWreck(this.options.field, this.workTargetId);
     if (!target) return this.finishIdle();
     if (!distressDiagnosisInRange(this.ship.position, target)) {
+      this.resumeWorkElapsed = this.elapsed;
       this.beginApproach(target, 'diagnose');
       return;
     }
@@ -490,6 +484,7 @@ class SalvageLocalSpaceRuntime implements SalvageLocalSpaceService {
   }
 
   private finishIdle(): void {
+    this.resumeWorkElapsed = null;
     this.inertialNavigation.reset();
     this.materialWork.clear();
     resetSalvageWorkState(this, this.ship);

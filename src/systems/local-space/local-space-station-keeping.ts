@@ -76,6 +76,28 @@ export function advancePositionKeeping(
   });
 }
 
+/** Turn and match the moving reference frame in the same physics step. */
+export function trackWorkPosition(
+  ship: PhysicalShipState,
+  hold: WorldPoint,
+  target: WorldPoint,
+  deltaSeconds: number,
+  performance: ShipFlightPerformance | undefined,
+  bounds: ShipFlightBounds,
+  targetVelocity?: WorldPoint,
+  turnRate = 0.4
+): number {
+  const remaining = turnShipTowardHeading(
+    ship,
+    Math.atan2(target.y - ship.position.y, target.x - ship.position.x),
+    performance?.turnRateRadiansPerSecond ?? turnRate,
+    deltaSeconds,
+    performance?.authority
+  );
+  advancePositionKeeping(ship, hold, deltaSeconds, performance, 8, 0.4, bounds, targetVelocity, 30);
+  return remaining;
+}
+
 export function createIdleStationKeepingState(
   seed: number,
   ship: LocalShipState
