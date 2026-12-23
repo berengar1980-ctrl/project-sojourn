@@ -193,4 +193,7 @@ tracking.startMining([{ x: moving.position.x - 155, y: moving.position.y }]);
 for (let frame = 0; frame < 160; frame++) {
   tracking.tick(0.05);
 }
-assert(moving.deposits.some((entry) => entry.oreRemaining < 60), 'extract while tracking');
+assert(
+  moving.deposits.some((entry) => entry.oreRemaining < 60),
+  'extract while tracking'
+);
