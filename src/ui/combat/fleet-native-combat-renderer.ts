@@ -153,6 +153,7 @@ export class FleetNativeCombatRenderer {
     fleet?: ParallelNativeDuelSnapshot | null,
     display?: FleetDisplayPreferences
   ): void {
+    this.cinematic.radioTeams = fleet?.radioTeams;
     const sources = fleet && fleetRenderSources(model, fleet.duels, fleet.supporters);
     // The player result can be frozen before later fleet wrecks are created.
     const liveArena = fleet?.duels[0]?.arena;

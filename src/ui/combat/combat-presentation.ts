@@ -1,4 +1,4 @@
-import { isUncrewedDrone } from '../../core/security-drone';
+import { CombatRadio } from './combat-radio';
 import type { CombatAudio, CombatSound } from '../../systems/audio/game-audio-service';
 import type { ShipHardpoints } from '../../core/ship-types';
 import type { CombatCamera } from './combat-camera';
@@ -7,7 +7,7 @@ import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-com
 
 type Damage = Pick<CinematicShip, 'hullHp' | 'shieldHp' | 'subsystems'>;
 type Source = { gain: number; pan: number };
-type Cue = Source & { kind: CombatSound; priority: number; message: string };
+type Cue = Source & { kind: CombatSound; priority: number };
 
 export function listenerPosition(
   x: number,
@@ -26,29 +26,21 @@ export function listenerPosition(
 
 function damageCue(ship: CinematicShip, old: Damage, source: Source): Cue | undefined {
   if (old.hullHp <= 0) return;
-  const name = ship.name || ship.id;
-  const cue = (kind: CombatSound, priority: number, line: string): Cue => ({
-    ...source,
-    kind,
-    priority,
-    message: name + '  /  ' + line,
-  });
-  if (ship.hullHp <= 0) return cue('destruction', 10, 'Kontakt verloren.');
+  const cue = (kind: CombatSound, priority: number): Cue => ({ ...source, kind, priority });
+  if (ship.hullHp <= 0) return cue('destruction', 10);
   if (
     ship.hullHp < old.hullHp &&
     ship.hullHp <= ship.hullMaxHp * 0.3 &&
     old.hullHp > ship.hullMaxHp * 0.3
   )
-    return cue('hull', 8, 'Hülle kritisch! Schotten schließen!');
+    return cue('hull', 8);
   if (ship.subsystems && old.subsystems) {
-    if (ship.subsystems.engine < old.subsystems.engine)
-      return cue('hull', 7, 'Treffer am Antrieb!');
-    if (ship.subsystems.tractor < old.subsystems.tractor)
-      return cue('hull', 6, 'Traktoremitter beschädigt!');
+    if (ship.subsystems.engine < old.subsystems.engine) return cue('hull', 7);
+    if (ship.subsystems.tractor < old.subsystems.tractor) return cue('hull', 6);
   }
-  if (old.shieldHp > 0 && ship.shieldHp <= 0) return cue('shield', 5, 'Schilde ausgefallen!');
-  if (ship.hullHp < old.hullHp) return cue('hull', 3, 'Hüllentreffer!');
-  if (ship.shieldHp < old.shieldHp) return cue('shield', 1, 'Schilde unter Beschuss.');
+  if (old.shieldHp > 0 && ship.shieldHp <= 0) return cue('shield', 5);
+  if (ship.hullHp < old.hullHp) return cue('hull', 3);
+  if (ship.shieldHp < old.shieldHp) return cue('shield', 1);
   return;
 }
 
@@ -56,21 +48,16 @@ function damageCue(ship: CinematicShip, old: Damage, source: Source): Cue | unde
 export class CombatPresentation {
   private previous = new Map<string, Damage>();
   private sampled = -Infinity;
-  private radioAt = -Infinity;
-  private externalAt = -Infinity;
-  private previousSignal = '';
-  private previousOrder = '';
-  private priority = 0;
-  private message = '';
+  private radio = new CombatRadio();
   private driveId = '';
   constructor(private readonly audio?: CombatAudio) {}
 
-  reset(): void {
+  reset(newEncounter = true): void {
     this.previous.clear();
-    this.externalAt = -Infinity;
-    this.previousSignal = this.previousOrder = '';
-    this.sampled = this.radioAt = -Infinity;
-    this.message = this.driveId = '';
+    if (newEncounter) this.radio = new CombatRadio();
+    else this.radio.silence();
+    this.sampled = -Infinity;
+    this.driveId = '';
     if (this.audio) {
       this.audio.drive = null;
       this.audio.silenceDrive = false;
@@ -86,7 +73,8 @@ export class CombatPresentation {
     angle: number | null,
     now: number,
     replay: boolean,
-    mounts: (id: string) => ShipHardpoints | undefined
+    mounts: (id: string) => ShipHardpoints | undefined,
+    teams: Readonly<Record<string, string>> = {}
   ): void {
     const arena = duels[0]?.arena;
     if (!arena || width <= 0 || height <= 0 || now - this.sampled < 1 / 12) return;
@@ -117,32 +105,8 @@ export class CombatPresentation {
     }
     this.mix(drive, gain, mounts, angle !== null || replay);
     if (best) this.audio?.play(best.kind, best.gain, best.pan);
-    this.radio(duels[0]!, hidden, now, replay);
+    this.radio.update(duels, teams, hidden, this.previous, now, replay);
     this.previous = next;
-  }
-
-  private radio(
-    duel: StrategicCombatSnapshot,
-    hidden: ReadonlySet<string>,
-    now: number,
-    replay: boolean
-  ) {
-    const { attacker: a, defender: b } = duel;
-    const old = this.previous.get(a.id);
-    const { connected, order, signal } = radioSignals(duel, hidden);
-    const freshOrder = order !== this.previousOrder;
-    const freshSignal = signal !== this.previousSignal;
-    this.previousSignal = signal;
-    this.previousOrder = order;
-    if (replay || !old || !connected(a)) return;
-    const hit = damageCue(a, old, { pan: 0, gain: 1 });
-    const board = 'BORD / ' + (a.name || a.id) + ' · ';
-    if (hit && hit.priority >= 5) this.emit('BORD / ' + hit.message, hit.priority, now);
-    else if (freshOrder && order) this.emit(board + order, 4, now);
-    else if (freshSignal && signal && now - this.externalAt >= 18 && now - this.radioAt >= 4) {
-      this.emit('OFFENER KANAL / ' + (b.name || b.id) + ' · ' + signal, 2, now);
-      this.externalAt = now;
-    } else if (hit) this.emit('BORD / ' + hit.message, hit.priority, now);
   }
 
   private select(best: Cue | undefined, ship: CinematicShip, source: Source): Cue | undefined {
@@ -164,56 +128,7 @@ export class CombatPresentation {
     this.audio.silenceDrive = cinema && !this.audio.drive;
   }
 
-  private emit(message: string, priority: number, now: number) {
-    if (now - this.radioAt < 4 && (priority <= this.priority || now - this.radioAt < 1)) return;
-    this.radioAt = now;
-    this.priority = priority;
-    this.message = message;
-  }
   draw(ctx: CanvasRenderingContext2D, width: number, height: number, now: number): void {
-    const age = now - this.radioAt;
-    if (!this.message || age >= 2.6 || width < 180) return;
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, (2.6 - age) * 3);
-    ctx.font = 'bold 13px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(4,12,16,0.82)';
-    const w = Math.min(width - 32, ctx.measureText(this.message).width + 36);
-    const y = height * 0.82;
-    ctx.fillRect((width - w) / 2, y - 18, w, 26);
-    ctx.fillStyle = this.priority >= 7 ? '#ffc294' : '#c2e8ee';
-    ctx.fillText(this.message, width / 2, y, w - 18);
-    ctx.restore();
+    this.radio.draw(ctx, width, height, now);
   }
-}
-
-function radioSignals(duel: StrategicCombatSnapshot, hidden: ReadonlySet<string>) {
-  const { attacker: a, defender: b, grapple } = duel;
-  const connected = (s: CinematicShip) =>
-    s.hullHp > 0 &&
-    s.powerFault !== 'total' &&
-    !hidden.has(s.id) &&
-    !isUncrewedDrone(s.id, s.shipId);
-  const live = connected(a) && b.hullHp > 0 && !hidden.has(b.id);
-  const order = !live
-    ? ''
-    : a.tactic === 'flee'
-      ? 'Rückzug. Löst euch vom Gegner.'
-      : a.ramPhase === 'flank'
-        ? 'Seitlich ansetzen. Rammstoß vorbereiten.'
-        : a.ramPhase === 'impact'
-          ? 'Rammkurs. Alle Mann sichern!'
-          : '';
-  const signal =
-    !live || !connected(b)
-      ? ''
-      : grapple?.owner === 'defender' && grapple.success && grapple.resolved
-        ? 'Die Leine sitzt. Legt die Waffen nieder.'
-        : a.tractorLocked &&
-            a.tactic === 'flee' &&
-            b.tractorRangeMeters > 0 &&
-            duel.beams?.some((beam) => beam.owner === 'defender' && beam.kind === 'tractor')
-          ? 'Ihr hängt an unserem Strahl. Stellt den Antrieb ab.'
-          : '';
-  return { connected, order, signal };
 }

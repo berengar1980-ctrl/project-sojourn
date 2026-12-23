@@ -84,6 +84,7 @@ export function activeNativeFleetEngagements(
 }
 
 export interface ParallelNativeDuelSnapshot {
+  readonly radioTeams?: Readonly<Record<string, string>>;
   readonly duels: readonly StrategicCombatSnapshot[];
   /** One-sided original 1vs1 AI participants; defender is a shared live ship. */
   readonly supporters: readonly StrategicCombatSnapshot[];

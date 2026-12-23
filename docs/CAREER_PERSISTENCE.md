@@ -3496,3 +3496,9 @@ Mine contacts consume the runtime mine and use existing impact events.
 Emergency performance derives from engine and power state. Camera focus,
 route planning caches, radio cooldowns and sound buffers are transient.
 No new save version or independent equipment owner.
+
+### Package 5 text radio after 3fb758e
+
+Radio message history, reply windows and channel timers are local to the
+viewport. Fleet snapshots carry a detached radioTeams lookup derived from
+existing team keys. No commands, faction assignments or saved fields change.

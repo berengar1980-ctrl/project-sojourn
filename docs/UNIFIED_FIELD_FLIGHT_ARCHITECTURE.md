@@ -2737,3 +2737,12 @@ Six ships measured 5.09 / 11.14 to 3.21 / 12.97 ms, so the tail did not
 consistently improve. These timings exclude graphics. The campaign winch
 test now provides neutral controls to both ships to isolate the hook from
 powered RCS and retains its exact midpoint tolerance.
+
+### Package 5 text radio after 3fb758e
+
+F01–F09 checklist unchanged. CombatPresentation delegates text to CombatRadio.
+The native fleet snapshot projects existing team keys for the renderer.
+Events and wording are suppressed across camera changes until encounter reset.
+Tests cover repeated damage, actual drive loss, ally identification, drone
+silence and conditional replies. No change to flight, weapon or replay inputs.
+Windows process startup unavailable during this follow-up. Verify via CI.

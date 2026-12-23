@@ -16,6 +16,7 @@ import {
 
 /** Owns the presentation lifecycle for one native combat viewport. */
 export class CinematicSession {
+  radioTeams: Readonly<Record<string, string>> | undefined;
   private readonly director = new CinematicDirector();
   private readonly replay = new CinematicReplay();
   private overlay: CinematicOverlay | null = null;
@@ -72,7 +73,7 @@ export class CinematicSession {
   }
 
   private toggle(): void {
-    this.presentation.reset();
+    this.presentation.reset(false);
     if (this.active) this.director.stop(this.camera);
     else {
       if (manualFlightViewActive(this.canvas.ownerDocument)) return;
@@ -117,7 +118,8 @@ export class CinematicSession {
       this.active ? this.director.angle : null,
       now,
       this.replay.playing,
-      (id) => getShipDefinition(id)?.sprite.hardpoints
+      (id) => getShipDefinition(id)?.sprite.hardpoints,
+      this.radioTeams
     );
     if (!this.replay.playing) this.presentation.draw(context, width, height, now);
     if (!this.active) return;
