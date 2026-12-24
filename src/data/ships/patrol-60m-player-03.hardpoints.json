@@ -9,14 +9,14 @@
     {
       "id": "engine-upper",
       "x": 10,
-      "y": 43,
+      "y": 44,
       "width": 24,
       "layer": "below"
     },
     {
       "id": "engine-center",
       "x": 10,
-      "y": 83,
+      "y": 84,
       "width": 34,
       "layer": "below"
     },
@@ -161,8 +161,8 @@
     },
     {
       "id": "rcs-front-upper",
-      "x": 247,
-      "y": 76,
+      "x": 223,
+      "y": 62,
       "width": 5,
       "layer": "below",
       "forceX": -1,
@@ -170,8 +170,8 @@
     },
     {
       "id": "rcs-front-lower",
-      "x": 247,
-      "y": 89,
+      "x": 223,
+      "y": 107,
       "width": 5,
       "layer": "below",
       "forceX": -1,
@@ -220,7 +220,7 @@
     {
       "id": "headlight-starboard",
       "x": 241,
-      "y": 89,
+      "y": 92,
       "width": 3,
       "layer": "above",
       "angleDegrees": 5,

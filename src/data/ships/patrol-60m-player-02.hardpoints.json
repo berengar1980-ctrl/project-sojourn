@@ -154,8 +154,8 @@
     },
     {
       "id": "rcs-front-upper",
-      "x": 241,
-      "y": 69,
+      "x": 218,
+      "y": 59,
       "width": 5,
       "forceX": -1,
       "forceY": 0,
@@ -163,8 +163,8 @@
     },
     {
       "id": "rcs-front-lower",
-      "x": 246,
-      "y": 90,
+      "x": 218,
+      "y": 104,
       "width": 5,
       "forceX": -1,
       "forceY": 0,
@@ -212,8 +212,8 @@
     },
     {
       "id": "headlight-starboard",
-      "x": 240,
-      "y": 90,
+      "x": 236,
+      "y": 92,
       "width": 3,
       "layer": "above",
       "angleDegrees": 5,

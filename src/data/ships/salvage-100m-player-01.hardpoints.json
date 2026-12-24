@@ -9,7 +9,7 @@
     {
       "id": "engine-upper",
       "x": 16,
-      "y": 110,
+      "y": 112,
       "width": 36,
       "layer": "below"
     },
@@ -118,8 +118,8 @@
   "maneuverThrusters": [
     {
       "id": "rcs-bow-upper",
-      "x": 300,
-      "y": 87,
+      "x": 346,
+      "y": 93,
       "width": 9,
       "forceX": 0,
       "forceY": 1,
@@ -127,8 +127,8 @@
     },
     {
       "id": "rcs-bow-lower",
-      "x": 300,
-      "y": 174,
+      "x": 346,
+      "y": 173,
       "width": 9,
       "forceX": 0,
       "forceY": -1,
@@ -137,7 +137,7 @@
     {
       "id": "rcs-stern-upper",
       "x": 81,
-      "y": 60,
+      "y": 58,
       "width": 9,
       "forceX": 0,
       "forceY": 1,
@@ -146,7 +146,7 @@
     {
       "id": "rcs-stern-lower",
       "x": 81,
-      "y": 211,
+      "y": 216,
       "width": 9,
       "forceX": 0,
       "forceY": -1,
@@ -154,8 +154,8 @@
     },
     {
       "id": "rcs-front-upper",
-      "x": 410,
-      "y": 116,
+      "x": 378,
+      "y": 107,
       "width": 9,
       "forceX": -1,
       "forceY": 0,
@@ -163,8 +163,8 @@
     },
     {
       "id": "rcs-front-lower",
-      "x": 410,
-      "y": 147,
+      "x": 378,
+      "y": 161,
       "width": 9,
       "forceX": -1,
       "forceY": 0,
@@ -227,7 +227,7 @@
     {
       "id": "headlight-starboard",
       "x": 399,
-      "y": 147,
+      "y": 150,
       "width": 4,
       "layer": "above",
       "angleDegrees": 15,

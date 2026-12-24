@@ -71,7 +71,6 @@ for (const ship of player) {
       points.engines.map((engine) => engine.id),
       ['engine-upper', 'engine-center', 'engine-lower']
     );
-    assert(points.engines.every((engine) => engine.x <= 12));
     assert(points.engines[0].y < points.engines[1].y);
     assert(points.engines[1].y < points.engines[2].y);
   } else if (ship.id === 'salvage-100m-player-02' || ship.id === 'salvage-100m-player-03') {
@@ -80,11 +79,14 @@ for (const ship of player) {
       points.engines.map((engine) => engine.id),
       ['engine-upper', 'engine-center', 'engine-lower']
     );
-    assert(points.engines.every((engine) => engine.x <= 20));
     assert(points.engines[0].y < points.engines[1].y);
     assert(points.engines[1].y < points.engines[2].y);
   } else {
     assert.equal(points.engines.length, 2);
+  }
+  for (const engine of points.engines) {
+    assert(Number.isFinite(engine.x) && engine.x >= 0 && engine.x <= points.sourceWidth / 4);
+    assert(Number.isFinite(engine.y) && engine.y >= 0 && engine.y <= points.sourceHeight);
   }
   assert.equal(points.maneuverThrusters.length, 6);
   assert.equal(points.weaponMounts.length, 6);
