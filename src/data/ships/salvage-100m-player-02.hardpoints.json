@@ -8,22 +8,22 @@
   "engines": [
     {
       "id": "engine-upper",
-      "x": 18,
-      "y": 69,
+      "x": 19,
+      "y": 76,
       "width": 34,
       "layer": "below"
     },
     {
       "id": "engine-center",
-      "x": 18,
-      "y": 140,
+      "x": 19,
+      "y": 146,
       "width": 38,
       "layer": "below"
     },
     {
       "id": "engine-lower",
-      "x": 18,
-      "y": 210,
+      "x": 19,
+      "y": 213,
       "width": 34,
       "layer": "below"
     }
@@ -39,8 +39,14 @@
       "facing": "forward",
       "layer": "below",
       "arcDegrees": 60,
-      "allowedMounts": ["forward"],
-      "allowedFamilies": ["railgun", "front_repeater", "flux_projector"]
+      "allowedMounts": [
+        "forward"
+      ],
+      "allowedFamilies": [
+        "railgun",
+        "front_repeater",
+        "flux_projector"
+      ]
     },
     {
       "id": "weapon-port",
@@ -51,8 +57,14 @@
       "facing": "port",
       "layer": "below",
       "arcDegrees": 90,
-      "allowedMounts": ["broadside"],
-      "allowedFamilies": ["plasma_battery", "ion_cannon", "autocannon"]
+      "allowedMounts": [
+        "broadside"
+      ],
+      "allowedFamilies": [
+        "plasma_battery",
+        "ion_cannon",
+        "autocannon"
+      ]
     },
     {
       "id": "weapon-starboard",
@@ -63,8 +75,14 @@
       "facing": "starboard",
       "layer": "below",
       "arcDegrees": 90,
-      "allowedMounts": ["broadside"],
-      "allowedFamilies": ["plasma_battery", "ion_cannon", "autocannon"]
+      "allowedMounts": [
+        "broadside"
+      ],
+      "allowedFamilies": [
+        "plasma_battery",
+        "ion_cannon",
+        "autocannon"
+      ]
     },
     {
       "id": "weapon-universal-primary",
@@ -75,8 +93,16 @@
       "facing": "forward",
       "layer": "below",
       "arcDegrees": 360,
-      "allowedMounts": ["turret", "guided"],
-      "allowedFamilies": ["pulse_laser", "ion_laser", "guided_missile", "he_missile"]
+      "allowedMounts": [
+        "turret",
+        "guided"
+      ],
+      "allowedFamilies": [
+        "pulse_laser",
+        "ion_laser",
+        "guided_missile",
+        "he_missile"
+      ]
     },
     {
       "id": "weapon-universal-secondary",
@@ -87,8 +113,16 @@
       "facing": "forward",
       "layer": "below",
       "arcDegrees": 360,
-      "allowedMounts": ["turret", "guided"],
-      "allowedFamilies": ["pulse_laser", "ion_laser", "guided_missile", "he_missile"]
+      "allowedMounts": [
+        "turret",
+        "guided"
+      ],
+      "allowedFamilies": [
+        "pulse_laser",
+        "ion_laser",
+        "guided_missile",
+        "he_missile"
+      ]
     },
     {
       "id": "weapon-front-secondary",
@@ -99,8 +133,14 @@
       "facing": "forward",
       "layer": "below",
       "arcDegrees": 60,
-      "allowedMounts": ["forward"],
-      "allowedFamilies": ["railgun", "front_repeater", "flux_projector"]
+      "allowedMounts": [
+        "forward"
+      ],
+      "allowedFamilies": [
+        "railgun",
+        "front_repeater",
+        "flux_projector"
+      ]
     }
   ],
   "miningLasers": [],
@@ -125,8 +165,8 @@
   "maneuverThrusters": [
     {
       "id": "rcs-bow-upper",
-      "x": 309,
-      "y": 30,
+      "x": 304,
+      "y": 32,
       "width": 9,
       "forceX": 0,
       "forceY": 1,
@@ -134,7 +174,7 @@
     },
     {
       "id": "rcs-bow-lower",
-      "x": 307,
+      "x": 302,
       "y": 229,
       "width": 9,
       "forceX": 0,
@@ -144,7 +184,7 @@
     {
       "id": "rcs-stern-upper",
       "x": 99,
-      "y": 16,
+      "y": 18,
       "width": 9,
       "forceX": 0,
       "forceY": 1,
@@ -162,7 +202,7 @@
     {
       "id": "rcs-front-upper",
       "x": 385,
-      "y": 99,
+      "y": 104,
       "width": 9,
       "forceX": -1,
       "forceY": 0,
@@ -170,8 +210,8 @@
     },
     {
       "id": "rcs-front-lower",
-      "x": 377,
-      "y": 194,
+      "x": 382,
+      "y": 186,
       "width": 9,
       "forceX": -1,
       "forceY": 0,
@@ -205,8 +245,8 @@
   "headlights": [
     {
       "id": "headlight-port",
-      "x": 374,
-      "y": 99,
+      "x": 364,
+      "y": 93,
       "width": 4,
       "layer": "above",
       "angleDegrees": -15,
