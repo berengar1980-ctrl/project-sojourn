@@ -3731,3 +3731,10 @@ folgt dem Asteroiden auch nach dem Stabilisieren. Außer Reichweite ruhen
 Messung und Abbau. Die Tests prüfen die Materialgewinnung an beiden Zielen
 und einen Vorbeiflug am Bergungscontainer. Ertrag, Scanzeit, manuelle
 Steuerung und NPC-Auftragswahl bleiben unverändert.
+
+## Review-Log (2026-12-24): Hardpoint-Kalibrierung (PR #526)
+
+**keine Statusänderung**. Die Positionen bestehender Triebwerke, RCS-Düsen
+und Scheinwerfer wurden für sechs Spielerschiffe kalibriert. IDs, Anzahl
+und Ausrüstung bleiben unverändert. Der Katalogtest prüft die Positionen
+relativ zur Sprite-Geometrie statt anhand starrer Pixelgrenzen.
