@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const { isDeepStrictEqual } = require('node:util');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
@@ -24,6 +25,39 @@ function changedFiles(base, root = path.resolve(__dirname, '..')) {
         path: columns[columns.length - 1].replaceAll('\\', '/'),
       };
     });
+}
+
+function isCoordinateOnlyHardpointChange(entry, base, root) {
+  if (entry.status !== 'M' || !/^src\/data\/ships\/[^/]+\.hardpoints\.json$/.test(entry.path)) {
+    return false;
+  }
+  try {
+    const ancestor = execFileSync('git', ['merge-base', base, 'HEAD'], {
+      cwd: root,
+      encoding: 'utf8',
+    }).trim();
+    const read = (ref) =>
+      JSON.parse(
+        execFileSync('git', ['show', ref + ':' + entry.path], {
+          cwd: root,
+          encoding: 'utf8',
+        })
+      );
+    const normalize = (definition) => {
+      for (const key of ['engines', 'maneuverThrusters', 'headlights']) {
+        for (const point of definition[key] ?? []) {
+          if (Number.isFinite(point.x) && Number.isFinite(point.y)) {
+            point.x = 0;
+            point.y = 0;
+          }
+        }
+      }
+      return definition;
+    };
+    return isDeepStrictEqual(normalize(read(ancestor)), normalize(read('HEAD')));
+  } catch {
+    return false;
+  }
 }
 
 function isFeatureFile(file) {
@@ -120,7 +154,9 @@ function reviewCurrentBranch(root = path.resolve(__dirname, '..')) {
     git(['rev-parse', '--verify', candidate], root)
   );
   if (!base) throw new Error('Cannot verify persistence review: main ref unavailable.');
-  const changes = changedFiles(base, root);
+  const changes = changedFiles(base, root).filter(
+    (entry) => !isCoordinateOnlyHardpointChange(entry, base, root)
+  );
   return { checked: true, base, ...enforcePersistenceReview(changes, owners) };
 }
 
