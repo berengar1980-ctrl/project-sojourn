@@ -3511,3 +3511,10 @@ No additional persistent state, field owner or save migration.
 
 Follow-up after 18662e9 reuses the salvage hold controller without
 adding state to either the field or the ship.
+
+## Hardpoint-Kalibrierung (PR #526)
+
+Nur X/Y-Koordinaten bestehender Triebwerks-, RCS- und Scheinwerferpunkte
+wurden angepasst. Statische Definitionen werden beim Laden neu abgeleitet.
+IDs, Checkpoint-Schema und Save-Version bleiben unverändert. Keine Migration
+oder neue Zustandsautorität erforderlich.
