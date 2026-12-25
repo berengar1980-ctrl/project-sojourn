@@ -1,3 +1,5 @@
+import { drawAmbientSpaceParticles } from '../space/ambient-space-particles';
+import { hash } from './strategic-combat-renderer-math';
 import { isSecurityDrone } from '../../core/security-drone';
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-service';
 import { getShipDefinition } from '../../systems/ships';
@@ -44,6 +46,15 @@ export function drawNativeCombatArena(
 ): void {
   drawCombatBackground(context, width, height, model.attacker.id, model.defender.id);
   backdrop.draw(width, height, camera);
+  drawAmbientSpaceParticles(context, {
+    width,
+    height,
+    offsetX: camera.offsetX,
+    offsetY: camera.offsetY,
+    timeSeconds,
+    density: 0.8,
+    seed: model.arena.backdropSeed ?? hash(model.attacker.id + ':' + model.defender.id),
+  });
   drawDetailDarkness(context, width, height);
   drawCombatAsteroids(
     bodies,
