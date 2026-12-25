@@ -1,3 +1,4 @@
+import { drawFieldDust } from '../space/ambient-clouds';
 import { drawAmbientSpaceParticles } from '../space/ambient-space-particles';
 import { manualCameraTarget } from '../flight/autopilot-control';
 import type { CombatAudio } from '../../systems/audio/game-audio-service';
@@ -232,6 +233,9 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       seed: this.model.backgroundSeed,
     });
     drawDetailDarkness(this.context, width, height);
+    drawFieldDust(this.context, width, height, this.model.width, this.model.height,
+      (point) => this.camera.worldToScreen(point, width, height),
+      zoom, this.model.backgroundSeed, timeSeconds, 0.9);
     drawNativeDepotAsteroids(this.nativeRocks, this.camera, this.model, width, height);
     drawSalvageFieldFragments(
       this.context,
