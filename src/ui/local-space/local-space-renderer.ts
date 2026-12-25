@@ -370,6 +370,9 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     if (this.debugHardpoints) {
       this.hardpointDebug.draw(this.context, this.model.ship.hardpoints, geometry);
     }
+    drawFieldDust(this.context, width, height, this.model.width, this.model.height,
+      (point) => this.camera.worldToScreen(point, width, height),
+      this.camera.getZoom(), this.model.backgroundSeed, timeSeconds, 1.3, true);
     endDetailLighting(this.context);
   }
   protected ensureNpcImage(url: string): HTMLImageElement {
