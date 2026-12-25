@@ -236,7 +236,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     drawFieldDust(this.context, width, height, this.model.width, this.model.height,
       (point) => this.camera.worldToScreen(point, width, height),
       zoom, this.model.backgroundSeed, timeSeconds, 0.9);
-    drawNativeDepotAsteroids(this.nativeRocks, this.camera, this.model, width, height);
+    drawNativeDepotAsteroids(this.nativeRocks, this.camera, this.model, width, height, this.context, timeSeconds);
     drawSalvageFieldFragments(
       this.context,
       this.camera,
