@@ -45,7 +45,7 @@ export function drawDustCloud(
 export function drawFieldDust(
   ctx: CanvasRenderingContext2D, width: number, height: number,
   worldWidth: number, worldHeight: number, project: Project, scale: number,
-  seed: number, time: number, density: number
+  seed: number, time: number, density: number, foreground = false
 ): void {
   const count = Math.round(14 * density);
   for (let i = 0; i < count; i++) {
@@ -59,11 +59,11 @@ export function drawFieldDust(
     const radius = Math.min(worldWidth, worldHeight) * (0.055 + random(key + 43) * 0.07) * scale;
     if (point.x + radius < 0 || point.y + radius < 0 ||
         point.x - radius > width || point.y - radius > height) continue;
-    drawDustCloud(ctx, point, radius, random(key + 71) * Math.PI + time * 0.003, 0.7);
+    drawDustCloud(ctx, point, radius, random(key + 71) * Math.PI + time * 0.003, foreground ? 0.48 : 0.7);
   }
 }
 
-/** A thin translucent expanding gas fan, not a smoke-particle emitter. */
+/** Irregular, separated gas filaments with fading ends. */
 export function drawAsteroidGas(
   ctx: CanvasRenderingContext2D, id: string, point: Point, radius: number,
   rotation: number, time: number
@@ -72,23 +72,28 @@ export function drawAsteroidGas(
   for (let i = 0; i < id.length; i++) seed = Math.imul(seed, 31) + id.charCodeAt(i) | 0;
   if (random(seed) > 0.16 || radius < 5) return;
   const angle = rotation + random(seed + 13) * Math.PI * 2;
-  const pulse = 0.55 + 0.45 * Math.sin(time * 0.7 + seed);
-  const length = radius * (1.4 + pulse);
   ctx.save();
   ctx.translate(point.x + Math.cos(angle) * radius * 0.86, point.y + Math.sin(angle) * radius * 0.86);
   ctx.rotate(angle);
-  const gradient = ctx.createLinearGradient(0, 0, length, 0);
-  gradient.addColorStop(0, 'rgba(195,232,239,0.42)');
-  gradient.addColorStop(0.3, 'rgba(130,205,222,0.20)');
-  gradient.addColorStop(1, 'rgba(130,205,222,0)');
-  ctx.globalAlpha *= 0.45 + pulse * 0.55;
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  ctx.moveTo(0, -radius * 0.025);
-  ctx.quadraticCurveTo(length * 0.5, -radius * 0.08, length, -radius * 0.24);
-  ctx.lineTo(length, radius * 0.24);
-  ctx.quadraticCurveTo(length * 0.5, radius * 0.08, 0, radius * 0.025);
-  ctx.closePath();
-  ctx.fill();
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 7; i++) {
+    const phase = ((time * (0.32 + i * 0.018) + random(seed + i * 37)) % 1 + 1) % 1;
+    const start = radius * phase * 1.65;
+    const length = radius * (0.25 + random(seed + i * 51) * 0.6);
+    const bend = Math.sin(time * 0.8 + i * 2.3) * radius * 0.17 * phase;
+    const spread = (i - 3) * radius * 0.035 * (1 + phase);
+    const gradient = ctx.createLinearGradient(start, 0, start + length, 0);
+    gradient.addColorStop(0, 'rgba(170,215,225,0)');
+    gradient.addColorStop(0.35, 'rgba(170,215,225,0.25)');
+    gradient.addColorStop(1, 'rgba(170,215,225,0)');
+    ctx.globalAlpha = (1 - phase) * 0.85;
+    ctx.strokeStyle = gradient;
+    ctx.lineWidth = Math.max(0.6, radius * (0.025 + phase * 0.045));
+    ctx.beginPath();
+    ctx.moveTo(start, spread);
+    ctx.bezierCurveTo(start + length * 0.3, spread + bend,
+      start + length * 0.7, spread - bend, start + length, spread + bend * 0.5);
+    ctx.stroke();
+  }
   ctx.restore();
 }
