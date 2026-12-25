@@ -1,3 +1,4 @@
+import { drawAsteroidGas } from '../space/ambient-clouds';
 import { applyDetailBodyLighting } from '../space/detail-space-lighting';
 import type { CombatVisualAsteroid } from '../../systems/combat/strategic-combat-types';
 import type { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
@@ -37,6 +38,8 @@ export function drawCombatAsteroids(
       context.restore();
       continue;
     }
+    if (context && asteroid.kind === 'resource')
+      drawAsteroidGas(context, asteroid.id, center, radius, asteroid.rotation, timeSeconds);
     renderer.drawAsteroid({
       id: asteroid.id,
       x: center.x,
