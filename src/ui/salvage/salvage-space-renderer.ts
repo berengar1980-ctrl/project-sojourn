@@ -319,6 +319,9 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       (url) => this.ensureNpcImage(url)
     );
     this.drawShip(geometry, timeSeconds);
+    drawFieldDust(this.context, width, height, this.model.width, this.model.height,
+      (point) => this.camera.worldToScreen(point, width, height),
+      this.camera.getZoom(), this.model.backgroundSeed, timeSeconds, 0.9, true);
     endDetailLighting(this.context);
   }
   protected ensureNpcImage(url: string): HTMLImageElement {
