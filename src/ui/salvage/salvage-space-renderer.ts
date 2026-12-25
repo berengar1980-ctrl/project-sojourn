@@ -1,3 +1,4 @@
+import { drawAmbientSpaceParticles } from '../space/ambient-space-particles';
 import { manualCameraTarget } from '../flight/autopilot-control';
 import type { CombatAudio } from '../../systems/audio/game-audio-service';
 import { drawMissionBeacons } from './salvage-sector-event';
@@ -218,6 +219,17 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       cameraCenter: this.camera.getCenter(),
       cameraZoom: this.camera.getZoom(),
       timeSeconds,
+    });
+    const center = this.camera.getCenter();
+    const zoom = this.camera.getZoom();
+    drawAmbientSpaceParticles(this.context, {
+      width,
+      height,
+      offsetX: -center.x * zoom,
+      offsetY: -center.y * zoom,
+      timeSeconds,
+      density: 0.9,
+      seed: this.model.backgroundSeed,
     });
     drawDetailDarkness(this.context, width, height);
     drawNativeDepotAsteroids(this.nativeRocks, this.camera, this.model, width, height);
