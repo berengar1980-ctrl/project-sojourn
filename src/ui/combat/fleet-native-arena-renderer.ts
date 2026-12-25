@@ -1,3 +1,4 @@
+import { drawFieldDust } from '../space/ambient-clouds';
 import { drawAmbientSpaceParticles } from '../space/ambient-space-particles';
 import { hash } from './strategic-combat-renderer-math';
 import { isSecurityDrone } from '../../core/security-drone';
@@ -56,6 +57,10 @@ export function drawNativeCombatArena(
     seed: model.arena.backdropSeed ?? hash(model.attacker.id + ':' + model.defender.id),
   });
   drawDetailDarkness(context, width, height);
+  drawFieldDust(context, width, height, model.arena.width, model.arena.height,
+    (point) => camera.project(point, width, height, model.arena.width, model.arena.height),
+    camera.scale(width, height, model.arena.width, model.arena.height),
+    model.arena.backdropSeed ?? hash(model.attacker.id + ':' + model.defender.id), timeSeconds, 0.7);
   drawCombatAsteroids(
     bodies,
     model.arena.asteroids ?? [],
