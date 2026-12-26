@@ -1,5 +1,5 @@
 import {
-  DUST_WAKE_LIFETIME,
+  dustWakeAppearance,
   FieldDustWake,
   type DustShip,
   type FieldDustCloud,
@@ -224,13 +224,11 @@ function paintDustWake(ctx: CanvasRenderingContext2D, frame: DustFrame, foregrou
   const baseAlpha = ctx.globalAlpha;
   for (const puff of frame.wake.visiblePuffs()) {
     const age = Math.max(0, frame.time - puff.born);
-    const life = Math.max(0, 1 - age / DUST_WAKE_LIFETIME);
-    const point = frame.project({
-      x: puff.position.x + puff.drift.x * age,
-      y: puff.position.y + puff.drift.y * age,
-    });
-    const radius = puff.radius * frame.scale * (1 + age * 0.16);
+    const appearance = dustWakeAppearance(puff, age, frame.clouds);
+    const point = frame.project(appearance.position);
+    const radius = appearance.radius * frame.scale;
     if (
+      appearance.opacity <= 0 ||
       radius < 1 ||
       point.x + radius * 2 < 0 ||
       point.y + radius * 2 < 0 ||
@@ -243,7 +241,7 @@ function paintDustWake(ctx: CanvasRenderingContext2D, frame: DustFrame, foregrou
     ctx.save();
     ctx.translate(point.x, point.y);
     ctx.rotate(puff.angle + Math.sin(puff.seed * 2.4) * 0.35);
-    ctx.globalAlpha = baseAlpha * puff.opacity * life * life * (foreground ? 0.8 : 0.55);
+    ctx.globalAlpha = baseAlpha * appearance.opacity * (foreground ? 0.8 : 0.55);
     ctx.drawImage(sprite, -radius * 1.45, -radius * 0.7, radius * 2.9, radius * 1.4);
     ctx.restore();
   }

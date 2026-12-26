@@ -3539,3 +3539,7 @@ not affect flight, targeting, collision or visibility rules.
 The forward-travel integration limits the preference to longer field routes
 outside precision approaches and traffic escape maneuvers. It remains a
 derived command policy with no additional checkpoint fields.
+
+Die seit dem Wolkenaustritt zurückgelegte Strecke ist ebenfalls rein
+visueller, flüchtiger Renderzustand. Die Staubspur wird räumlich auf 60 m
+begrenzt; keine Änderung am Save-Format.

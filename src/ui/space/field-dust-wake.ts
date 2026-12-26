@@ -35,10 +35,16 @@ interface ShipTrail {
   position: DustPoint;
   carry: number;
   lastSeen: number;
+  outsideTravel: number;
+  inside: boolean;
 }
 
 const SAMPLE_SECONDS = 0.13;
 export const DUST_WAKE_LIFETIME = 5.5;
+// The patrol hulls in the ship catalog are 60 m long. This is a fixed world-space limit.
+export const DUST_EXIT_REACH_METERS = 60;
+// Half-diagonal of the rendered wisp (2.9 × 1.4 times its radius).
+const WISP_EXTENT = Math.hypot(1.45, 0.7);
 const MAX_PUFFS = 144;
 
 export function dustDensityAt(point: DustPoint, clouds: readonly FieldDustCloud[]): number {
@@ -53,6 +59,44 @@ export function dustDensityAt(point: DustPoint, clouds: readonly FieldDustCloud[
     clear *= 1 - density * density;
   }
   return 1 - clear;
+}
+
+/** Conservative signed edge distance for the same elliptical support as dustDensityAt. */
+export function dustEdgeDistance(point: DustPoint, clouds: readonly FieldDustCloud[]): number {
+  let nearest = Infinity;
+  for (const cloud of clouds) {
+    const dx = point.x - cloud.position.x;
+    const dy = point.y - cloud.position.y;
+    const c = Math.cos(cloud.angle);
+    const s = Math.sin(cloud.angle);
+    const major = cloud.radius * 1.15;
+    const minor = major * 0.72;
+    const normalized = Math.hypot((dx * c + dy * s) / major, (-dx * s + dy * c) / minor);
+    // Inside, use a lower bound to the edge; outside, use an upper bound. This
+    // conservatively bounds the whole sprite, including its rotated corners.
+    nearest = Math.min(nearest, (normalized - 1) * (normalized > 1 ? major : minor));
+  }
+  return nearest;
+}
+
+export function dustWakeAppearance(
+  puff: DustWakePuff,
+  age: number,
+  clouds: readonly FieldDustCloud[]
+): { position: DustPoint; radius: number; opacity: number } {
+  const position = {
+    x: puff.position.x + puff.drift.x * age,
+    y: puff.position.y + puff.drift.y * age,
+  };
+  const edge = dustEdgeDistance(position, clouds);
+  const life = Math.max(0, 1 - age / DUST_WAKE_LIFETIME);
+  const radius = Math.max(
+    0,
+    Math.min(puff.radius * (1 + age * 0.16), (DUST_EXIT_REACH_METERS - edge) / WISP_EXTENT)
+  );
+  // Dense at the cloud boundary, diminishing by distance, not faster by time.
+  const exitFade = Math.max(0, 1 - Math.max(0, edge) / DUST_EXIT_REACH_METERS) ** 2;
+  return { position, radius, opacity: puff.opacity * life * life * exitFade };
 }
 
 function exhaust(ship: DustShip): DustPoint {
@@ -99,9 +143,24 @@ export class FieldDustWake {
     const density = dustDensityAt(ship.position, clouds);
     const previous = this.trails.get(ship.id);
     const carry = Math.max(density, (previous?.carry ?? 0) * Math.exp(-dt / 2.4));
-    const trail = { position: { ...ship.position }, carry, lastSeen: time };
+    const inside = density > 0;
+    const step = previous
+      ? Math.hypot(ship.position.x - previous.position.x, ship.position.y - previous.position.y)
+      : 0;
+    const outsideTravel = inside
+      ? 0
+      : previous?.inside
+        ? Math.min(step, Math.max(0, dustEdgeDistance(ship.position, clouds)))
+        : (previous?.outsideTravel ?? 0) + step;
+    const trail = {
+      position: { ...ship.position },
+      carry,
+      lastSeen: time,
+      inside,
+      outsideTravel,
+    };
     this.trails.set(ship.id, trail);
-    if (!previous || dt > 0.8 || carry < 0.025) return;
+    if (!previous || dt > 0.8 || carry < 0.025 || outsideTravel >= DUST_EXIT_REACH_METERS) return;
     const motion = trailMotion(ship, previous, dt);
     const speed = Math.hypot(motion.x, motion.y);
     const jet = exhaust(ship);
