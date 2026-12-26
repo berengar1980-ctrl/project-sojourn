@@ -2782,3 +2782,10 @@ checkout of the exact full main revision was blocked by the proxy; full
 format, lint, dependency, persistence, test and build preflight remains
 unverified locally. Verify on the PR head via CI; live-game acceptance
 remains open.
+
+Integration follow-up: the full local test run exposed an NPC salvage approach
+regression with the unconditional forward-travel preference. Ordinary field
+travel now prefers forward flight beyond 500 m, while shorter approach and
+traffic escape maneuvers retain their established steering policy.
+The original NPC salvage traffic lifecycle and the stern-first recovery
+regression both passed with this correction. No new integrator or save field.

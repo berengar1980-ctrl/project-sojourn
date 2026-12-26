@@ -1,4 +1,5 @@
-import { drawFieldDust } from '../space/ambient-clouds';
+import { drawFieldDustForeground } from '../space/ambient-clouds';
+import { combatDustShips } from '../space/field-dust-actors';
 import type { CombatAudio } from '../../systems/audio/game-audio-service';
 import { visibleCombatThrows } from './fleet-native-combat-weapon-visibility';
 import { resizeMapCanvasBackingStore } from '../map/map-canvas-backing-store';
@@ -45,7 +46,7 @@ import { CombatCamera, type CombatCameraPose } from './combat-camera';
 import { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
 import { drawCombatEscapeGate } from './combat-escape-gate-renderer';
 import { drawCombatBeamVisual } from './combat-beam-visual';
-import { clamp01, hash } from './strategic-combat-renderer-math';
+import { clamp01 } from './strategic-combat-renderer-math';
 import { type CombatHullParticles, drawCombatDamageParticles } from './combat-damage-visual';
 import { paintNativeDuelDestruction } from './fleet-native-destruction-visual';
 import { CombatFleetWreckEffects, nativeFleetVisibility } from './combat-fleet-wreck-effects';
@@ -262,9 +263,8 @@ export class FleetNativeCombatRenderer {
       this.camera,
       this.asteroidBackdrop,
       this.spaceBodies,
-      width,
-      height,
-      timeSeconds
+      { width, height, timeSeconds },
+      combatDustShips([this.model, ...this.parallelDuels], this.hiddenShipIds)
     );
   }
   private draw(): void {
@@ -356,25 +356,10 @@ export class FleetNativeCombatRenderer {
     );
     this.fleetMarkers.drawBadges(this.context, (ship) => this.shipGeometry(ship, width, height));
     this.drawCareerActors?.(this.camera.pose(), width, height, timeSeconds);
-    this.drawForegroundDust(width, height, timeSeconds);
+    drawFieldDustForeground(this.context);
     endDetailLighting(this.context);
     this.context.restore();
     this.cinematic.finish(this.context, width, height, timeSeconds);
-  }
-  private drawForegroundDust(width: number, height: number, timeSeconds: number): void {
-    drawFieldDust(
-      this.context,
-      width,
-      height,
-      this.model.arena.width,
-      this.model.arena.height,
-      (point) => this.screen(point, width, height),
-      this.camera.scale(width, height, this.model.arena.width, this.model.arena.height),
-      this.model.arena.backdropSeed ?? hash(this.model.attacker.id + ':' + this.model.defender.id),
-      timeSeconds,
-      this.drawField ? 1.0 : 0.7,
-      true
-    );
   }
   private drawAdditionalDuels(
     width: number,

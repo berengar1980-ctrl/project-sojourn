@@ -1,3 +1,4 @@
+import type { DustShip } from '../space/field-dust-wake';
 import { drawFieldDust } from '../space/ambient-clouds';
 import { drawAmbientSpaceParticles } from '../space/ambient-space-particles';
 import { hash } from './strategic-combat-renderer-math';
@@ -41,10 +42,10 @@ export function drawNativeCombatArena(
   camera: CombatCamera,
   backdrop: CombatAsteroidBackdrop,
   bodies: ProceduralSpaceBodyRenderer,
-  width: number,
-  height: number,
-  timeSeconds: number
+  frame: { width: number; height: number; timeSeconds: number },
+  ships: readonly DustShip[]
 ): void {
+  const { width, height, timeSeconds } = frame;
   drawCombatBackground(context, width, height, model.attacker.id, model.defender.id);
   backdrop.draw(width, height, camera);
   drawAmbientSpaceParticles(context, {
@@ -67,7 +68,8 @@ export function drawNativeCombatArena(
     camera.scale(width, height, model.arena.width, model.arena.height),
     model.arena.backdropSeed ?? hash(model.attacker.id + ':' + model.defender.id),
     timeSeconds,
-    0.7
+    0.7,
+    ships
   );
   drawCombatAsteroids(
     bodies,

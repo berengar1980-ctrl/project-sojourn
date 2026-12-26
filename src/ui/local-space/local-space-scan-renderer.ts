@@ -117,3 +117,21 @@ export function drawLocalScanCallout(
   });
   context.restore();
 }
+
+export function localScanCalloutLines(asteroid: LocalAsteroidView): readonly string[] {
+  if (asteroid.surveyResult === 'empty') return ['LEER'];
+  if (asteroid.scanLevel === 'unscanned') {
+    return asteroid.deposits
+      .filter((deposit) => deposit.resourceName !== null)
+      .map((deposit) => deposit.resourceName!.toUpperCase());
+  }
+  if (asteroid.scanLevel === 'surveyed') {
+    return asteroid.deposits.map((deposit) => deposit.resourceName?.toUpperCase() ?? '???');
+  }
+
+  return asteroid.deposits.map((deposit) => {
+    const name = deposit.resourceName?.toUpperCase() ?? '???';
+    const amount = Math.round(deposit.estimatedAmount ?? 0);
+    return name + ' · ~' + amount;
+  });
+}

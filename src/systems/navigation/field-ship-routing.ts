@@ -225,7 +225,8 @@ function advancePhysicalFieldOrder(
         obstacles,
         clearance,
         adaptiveSearch: true,
-        preferForwardTravel: true,
+        // Prefer bow-first cruising, not precision work approaches or traffic escapes.
+        preferForwardTravel: !escape && distance(ship.position, target) > 500,
         ...(bounds ? { bounds } : {}),
       },
       dt

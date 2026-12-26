@@ -3530,3 +3530,12 @@ Ambient flight particles, asteroid gas and animated dust layers are transient
 rendering effects derived from field seeds, time and the existing scene
 geometry. Their cached density sprites and animation phases have no gameplay
 or collision authority and are not included in Career Save checkpoints.
+
+Dust wakes are bounded, transient world-space presentation samples. A ship's
+existing position and thrust are read to displace and entrain nearby visual
+dust. Wake age, cached sprites and retained dust density are not saved and do
+not affect flight, targeting, collision or visibility rules.
+
+The forward-travel integration limits the preference to longer field routes
+outside precision approaches and traffic escape maneuvers. It remains a
+derived command policy with no additional checkpoint fields.
