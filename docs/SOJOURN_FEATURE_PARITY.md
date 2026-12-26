@@ -3738,3 +3738,17 @@ Steuerung und NPC-Auftragswahl bleiben unverändert.
 und Scheinwerfer wurden für sechs Spielerschiffe kalibriert. IDs, Anzahl
 und Ausrüstung bleiben unverändert. Der Katalogtest prüft die Positionen
 relativ zur Sprite-Geometrie statt anhand starrer Pixelgrenzen.
+
+## Review-Log (2026-12-26): NPC-Flugrichtung und Umgebungspartikel
+
+Keine Statusänderung. Lang andauernder Rückwärtsflug auf gewöhnlichen
+NPC-Routen wird mit der bestehenden Vorwärtsflug-Policy korrigiert.
+Die lokalen Felder und die native Gefechtsansicht verwenden eine gemeinsame
+visuelle Staubschicht mit langsamen Verwirbelungen, Schubverdrängung und
+abklingenden Staubspuren. Keine Änderungen an Sichtregeln, Ressourcen,
+Kollisionen oder Speicherformat. Die optische Abnahme im Spiel bleibt offen.
+
+Die Staubspur am Wolkenrand reicht höchstens 60 m in den freien Raum
+(eine Patrouillenschiffslänge). Die Dichte nimmt räumlich ab; die bisherige
+zeitliche Auflösung und die Verwirbelungen innerhalb der Wolke bleiben
+erhalten. Keine Statusänderung.

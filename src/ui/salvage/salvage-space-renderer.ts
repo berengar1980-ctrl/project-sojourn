@@ -1,13 +1,9 @@
+import { drawCareerFieldAmbient, beginCareerFieldLighting } from '../space/career-field-ambient';
+import { drawFieldDustForeground } from '../space/ambient-clouds';
 import { manualCameraTarget } from '../flight/autopilot-control';
 import type { CombatAudio } from '../../systems/audio/game-audio-service';
 import { drawMissionBeacons } from './salvage-sector-event';
-import {
-  applyDetailBodyLighting,
-  beginDetailLighting,
-  drawDetailDarkness,
-  endDetailLighting,
-  shipDetailLights,
-} from '../space/detail-space-lighting';
+import { applyDetailBodyLighting, endDetailLighting } from '../space/detail-space-lighting';
 import { isLogisticsDepotId } from '../../core/logistics-depot';
 import { drawFieldHullDamage, type CombatHullParticles } from '../combat/combat-damage-visual';
 import type { FleetDisplayPreferences } from '../combat/fleet-display-menu';
@@ -39,11 +35,7 @@ import { PvPMapCamera } from '../combat/pvp-map-camera';
 import { ShieldImpactRenderer } from '../ships/shield-impact-renderer';
 import { ShipEngineEffectsRenderer } from '../ships/ship-engine-effects-renderer';
 import { type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
-import {
-  drawFieldShipSprite,
-  fieldShipInView,
-  projectFieldShipGeometry,
-} from '../ships/field-ship-sprite';
+import { drawFieldShipSprite, projectFieldShipGeometry } from '../ships/field-ship-sprite';
 import { FieldSceneRenderLifecycle } from '../map/field-scene-render-lifecycle';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { ShipManeuverEffectsRenderer } from '../ships/ship-maneuver-effects-renderer';
@@ -219,8 +211,16 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       cameraZoom: this.camera.getZoom(),
       timeSeconds,
     });
-    drawDetailDarkness(this.context, width, height);
-    drawNativeDepotAsteroids(this.nativeRocks, this.camera, this.model, width, height);
+    drawCareerFieldAmbient(this.context, this.model, this.camera, width, height, timeSeconds, 0.9);
+    drawNativeDepotAsteroids(
+      this.nativeRocks,
+      this.camera,
+      this.model,
+      width,
+      height,
+      this.context,
+      timeSeconds
+    );
     drawSalvageFieldFragments(
       this.context,
       this.camera,
@@ -256,17 +256,15 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     const focus = manualCameraTarget(this.canvas.ownerDocument);
     if (focus) this.camera.combat.follow(focus, width, height, this.model.width, this.model.height);
     const geometry = this.shipGeometry(width, height);
-    beginDetailLighting(this.context, () => [
-      ...shipDetailLights(geometry, this.model.ship.spriteUrl, this.model.ship.hardpoints),
-      ...this.model.npcShips
-        .filter((npc) => fieldShipInView(this.camera, npc, width, height))
-        .slice(0, 8)
-        .flatMap((npc) => {
-          const image = this.ensureNpcImage(npc.spriteUrl);
-          const npcGeometry = projectFieldShipGeometry(this.camera, npc, image, width, height);
-          return shipDetailLights(npcGeometry, npc.spriteUrl, npc.hardpoints);
-        }),
-    ]);
+    beginCareerFieldLighting(
+      this.context,
+      this.camera,
+      this.model,
+      geometry,
+      width,
+      height,
+      (url) => this.ensureNpcImage(url)
+    );
     this.drawField(width, height, timeSeconds);
     this.npcHitAreas = this.drawNpcShips(width, height, timeSeconds);
     this.distressParticles.drawScene(
@@ -303,6 +301,7 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       (url) => this.ensureNpcImage(url)
     );
     this.drawShip(geometry, timeSeconds);
+    drawFieldDustForeground(this.context);
     endDetailLighting(this.context);
   }
   protected ensureNpcImage(url: string): HTMLImageElement {

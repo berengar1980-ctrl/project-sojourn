@@ -1,3 +1,4 @@
+import { drawAsteroidGas } from '../space/ambient-clouds';
 import type { SalvageSpaceViewModel } from '../../features/salvage/salvage-space-view-model';
 import type { MapCamera } from '../map/map-camera';
 import type { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
@@ -8,7 +9,9 @@ export function drawNativeDepotAsteroids(
   camera: MapCamera,
   model: SalvageSpaceViewModel,
   width: number,
-  height: number
+  height: number,
+  context?: CanvasRenderingContext2D,
+  timeSeconds = 0
 ): void {
   if (!model.nativeAsteroids?.length) return;
   const thrown = new Set((model.combat?.thrownAsteroids ?? []).map((rock) => rock.asteroidId));
@@ -24,6 +27,8 @@ export function drawNativeDepotAsteroids(
       point.y > height + padding
     )
       continue;
+    if (context && rock.kind === 'resource')
+      drawAsteroidGas(context, rock.id, point, radius, rock.rotation, timeSeconds);
     renderer.drawAsteroid({
       id: rock.id,
       x: point.x,

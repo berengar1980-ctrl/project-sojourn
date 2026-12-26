@@ -1,3 +1,5 @@
+import { drawFieldDustForeground } from '../space/ambient-clouds';
+import { combatDustShips } from '../space/field-dust-actors';
 import type { CombatAudio } from '../../systems/audio/game-audio-service';
 import { visibleCombatThrows } from './fleet-native-combat-weapon-visibility';
 import { resizeMapCanvasBackingStore } from '../map/map-canvas-backing-store';
@@ -261,9 +263,8 @@ export class FleetNativeCombatRenderer {
       this.camera,
       this.asteroidBackdrop,
       this.spaceBodies,
-      width,
-      height,
-      timeSeconds
+      { width, height, timeSeconds },
+      combatDustShips([this.model, ...this.parallelDuels], this.hiddenShipIds)
     );
   }
   private draw(): void {
@@ -355,6 +356,7 @@ export class FleetNativeCombatRenderer {
     );
     this.fleetMarkers.drawBadges(this.context, (ship) => this.shipGeometry(ship, width, height));
     this.drawCareerActors?.(this.camera.pose(), width, height, timeSeconds);
+    drawFieldDustForeground(this.context);
     endDetailLighting(this.context);
     this.context.restore();
     this.cinematic.finish(this.context, width, height, timeSeconds);

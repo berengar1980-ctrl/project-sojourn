@@ -158,3 +158,52 @@ for (const mode of ['pursue', 'flee']) {
   assert.equal(restored.combatMovement.navigationMode, restored.combatMovement.mode);
 }
 console.log('PASS campaign NPC pursuit and escape match the shared PvP flight integrator');
+
+const { moveFieldShip } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/navigation/field-ship-routing.ts'
+);
+
+function assertForwardCruise(ship, direction, label) {
+  const speed = Math.hypot(ship.velocity.x, ship.velocity.y);
+  const alignment =
+    (Math.cos(ship.headingRadians) * ship.velocity.x +
+      Math.sin(ship.headingRadians) * ship.velocity.y) /
+    speed;
+  assert(speed > 10, label + ': keeps travelling');
+  assert(alignment > 0.7, label + ': turns into the travel direction');
+  assert(ship.velocity.x * direction > 10, label + ': proceeds toward the destination');
+}
+
+// Enter a travel order already drifting stern-first, as after a turn or collision.
+const worker = {
+  position: { x: 1000, y: 1000 },
+  velocity: { x: 45, y: 0 },
+  headingRadians: Math.PI,
+  turnRateRadiansPerSecond: 0,
+  angularThrust: 0,
+  lateralThrust: 0,
+  longitudinalThrust: 0,
+  get speed() {
+    return Math.hypot(this.velocity.x, this.velocity.y);
+  },
+};
+const destination = { x: 4000, y: 1000 };
+for (let frame = 0; frame < 80; frame++) {
+  moveFieldShip(worker, destination, 100, 0.1, [], 30);
+}
+assertForwardCruise(worker, 1, 'civilian field route');
+
+for (const mode of ['pursue', 'flee']) {
+  const direction = mode === 'pursue' ? 1 : -1;
+  const { npc } = createNpc(mode, direction > 0 ? Math.PI : 0, {
+    x: direction * 45,
+    y: 0,
+  });
+  const target = { x: 20_000, y: 10_000 };
+  for (let frame = 0; frame < 80; frame++) {
+    advanceNpcCombatMovement(arena, npc, target, 0.1);
+  }
+  assertForwardCruise(npc.combatMovement, direction, mode);
+}
+console.log('PASS field travel, NPC pursuit and escape recover from stern-first drift');

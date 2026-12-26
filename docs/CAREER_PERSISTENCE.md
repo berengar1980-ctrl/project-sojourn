@@ -3518,3 +3518,28 @@ Nur X/Y-Koordinaten bestehender Triebwerks-, RCS- und Scheinwerferpunkte
 wurden angepasst. Statische Definitionen werden beim Laden neu abgeleitet.
 IDs, Checkpoint-Schema und Save-Version bleiben unverändert. Keine Migration
 oder neue Zustandsautorität erforderlich.
+
+### NPC forward travel and ambient field effects
+
+Civilian field orders and misaligned NPC pursuit or escape select the existing
+forward-travel preference from the current route and ship heading. Saved
+position, velocity, heading, navigation mode and combat progress retain their
+existing owners and formats. No new state or migration is required.
+
+Ambient flight particles, asteroid gas and animated dust layers are transient
+rendering effects derived from field seeds, time and the existing scene
+geometry. Their cached density sprites and animation phases have no gameplay
+or collision authority and are not included in Career Save checkpoints.
+
+Dust wakes are bounded, transient world-space presentation samples. A ship's
+existing position and thrust are read to displace and entrain nearby visual
+dust. Wake age, cached sprites and retained dust density are not saved and do
+not affect flight, targeting, collision or visibility rules.
+
+The forward-travel integration limits the preference to longer field routes
+outside precision approaches and traffic escape maneuvers. It remains a
+derived command policy with no additional checkpoint fields.
+
+Die seit dem Wolkenaustritt zurückgelegte Strecke ist ebenfalls rein
+visueller, flüchtiger Renderzustand. Die Staubspur wird räumlich auf 60 m
+begrenzt; keine Änderung am Save-Format.

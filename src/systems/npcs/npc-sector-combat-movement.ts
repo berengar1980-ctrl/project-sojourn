@@ -94,6 +94,10 @@ export function advanceNpcCombatMovement(
       clearance: 30,
       bounds,
       adaptiveSearch: true,
+      // Reorient misaligned travel without changing aligned pursuit commands.
+      preferForwardTravel:
+        dx * Math.cos(movement.headingRadians) + dy * Math.sin(movement.headingRadians) <
+        length * 0.5,
       continuousFlight: true,
     },
     deltaSeconds
