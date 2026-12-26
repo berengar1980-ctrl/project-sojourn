@@ -3752,3 +3752,11 @@ Die Staubspur am Wolkenrand reicht höchstens 60 m in den freien Raum
 (eine Patrouillenschiffslänge). Die Dichte nimmt räumlich ab; die bisherige
 zeitliche Auflösung und die Verwirbelungen innerhalb der Wolke bleiben
 erhalten. Keine Statusänderung.
+
+## Review-Log (2026-12-26): Kampftreffer-Samples
+
+Keine Statusänderung. Schild- und Hüllentreffer verwenden die vom Spieler
+bereitgestellten OGG-Dateien. Die gemeinsame Audioinstanz lädt und dekodiert
+sie beim Freischalten einmalig. Treffererkennung, räumliche Wiedergabe,
+Lautstärke, Effekte bei Zerstörung und Kampfsimulation bleiben unverändert.
+Eine Hörprobe im Spiel steht noch aus.

@@ -1,4 +1,4 @@
-import { impactBank, type CombatSound } from './combat-impact-audio';
+import { impactBank, loadCombatImpacts, type CombatSound } from './combat-impact-audio';
 import type { ShipHardpoints } from '../../core/ship-types';
 import {
   activeManeuverThrusterBursts,
@@ -42,7 +42,10 @@ export class CombatAudio {
     if (typeof AudioContext === 'undefined') return;
     try {
       this.context ??= new AudioContext();
-      this.bank ??= impactBank(this.context);
+      if (!this.bank) {
+        this.bank = impactBank(this.context);
+        void loadCombatImpacts(this.context, this.bank, loadOggData);
+      }
       if (this.context.state === 'suspended') void this.context.resume().catch(() => {});
     } catch {
       /* Optional output on devices without Web Audio. */
@@ -53,9 +56,10 @@ export class CombatAudio {
     const ctx = this.context;
     const level = clampVolume(gain) * this.volume();
     if (!ctx || ctx.state !== 'running' || level < 0.003) return;
-    if (!this.bank) return;
+    const buffer = this.bank?.[kind];
+    if (!buffer) return;
     const sound = ctx.createBufferSource();
-    sound.buffer = this.bank[kind];
+    sound.buffer = buffer;
     sound.playbackRate.value = 0.89 + Math.random() * 0.18;
     const envelope = ctx.createGain();
     const stereo = ctx.createStereoPanner();
@@ -160,7 +164,7 @@ function createAudio(url: string, volume: number): HTMLAudioElement {
   return audio;
 }
 
-async function loadOptionalOgg(url: string): Promise<string | null> {
+async function loadOggData(url: string): Promise<ArrayBuffer | null> {
   try {
     const response = await fetch(url);
     if (!response.ok) return null;
@@ -168,10 +172,15 @@ async function loadOptionalOgg(url: string): Promise<string | null> {
     const header = new Uint8Array(data, 0, Math.min(data.byteLength, 4));
     // Vite may return index.html for a missing public file: reject non-Ogg data.
     if (header.length < 4 || String.fromCharCode(...header) !== 'OggS') return null;
-    return URL.createObjectURL(new Blob([data], { type: 'audio/ogg' }));
+    return data;
   } catch {
     return null;
   }
+}
+
+async function loadOptionalOgg(url: string): Promise<string | null> {
+  const data = await loadOggData(url);
+  return data ? URL.createObjectURL(new Blob([data], { type: 'audio/ogg' })) : null;
 }
 
 function attachOptionalAudio(
