@@ -247,7 +247,8 @@ async function testCombatImpactSamples() {
     assert(bytes, `unexpected combat audio request: ${url}`);
     return {
       ok: true,
-      arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+      arrayBuffer: async () =>
+        bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
     };
   };
   const notes = [];
