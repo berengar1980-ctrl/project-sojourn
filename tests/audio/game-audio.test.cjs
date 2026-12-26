@@ -230,8 +230,26 @@ console.log('PASS bundled ambience loop, RCS audio and settings menu wiring');
   assert.deepEqual(calls.slice(1), ['clear', 'clear']);
 }
 
-{
+async function testCombatImpactSamples() {
   const original = globalThis.AudioContext;
+  const originalFetch = globalThis.fetch;
+  const samples = new Map(
+    ['shield', 'hull'].map((kind) => {
+      const bytes = fs.readFileSync(path.join(root, `public/audio/${kind}-impact.ogg`));
+      assert.equal(bytes.subarray(0, 4).toString('ascii'), 'OggS');
+      return [`/audio/${kind}-impact.ogg`, bytes];
+    })
+  );
+  const requested = [];
+  globalThis.fetch = async (url) => {
+    requested.push(url);
+    const bytes = samples.get(url);
+    assert(bytes, `unexpected combat audio request: ${url}`);
+    return {
+      ok: true,
+      arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+    };
+  };
   const notes = [];
   const pans = [];
   let volume = 0.5;
@@ -250,6 +268,12 @@ console.log('PASS bundled ambience loop, RCS audio and settings menu wiring');
     createBuffer(_, size, rate) {
       const data = new Float32Array(size);
       return { duration: size / rate, getChannelData: () => data };
+    }
+    async decodeAudioData(data) {
+      const bytes = Buffer.from(data);
+      const duration = bytes.equals(samples.get('/audio/shield-impact.ogg')) ? 0.7 : 1.3;
+      assert([...samples.values()].some((sample) => bytes.equals(sample)));
+      return { duration, getChannelData: () => Float32Array.of(0.5) };
     }
     createBufferSource() {
       return {
@@ -281,18 +305,29 @@ console.log('PASS bundled ambience loop, RCS audio and settings menu wiring');
     assert.equal(notes.length, 0);
     mix.unlock();
     mix.play('shield', 1, -2);
+    assert.equal(notes.length, 0, 'old synthesized hits must never play');
+    mix.unlock();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(requested.sort(), [...samples.keys()].sort());
+    mix.play('shield', 1, -2);
     mix.play('hull', 1, 0.5);
     mix.play('destruction', 1, 1);
     volume = 0;
     mix.play('hull', 1, 1);
-    assert.deepEqual(notes, [0.68, 1.32, 2.8]);
+    assert.deepEqual(notes, [0.7, 1.3, 2.8]);
     assert.deepEqual(
       pans.map((p) => p.value),
       [-1, 0.5, 1]
     );
     mix.destroy();
   } finally {
+    globalThis.fetch = originalFetch;
     if (original === undefined) delete globalThis.AudioContext;
     else globalThis.AudioContext = original;
   }
 }
+
+testCombatImpactSamples().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
