@@ -2760,3 +2760,25 @@ Windows process startup unavailable. Local preflight unverified, use CI.
 F01–F09 follow-up after 18662e9. Both moving-target integration tests
 passed. Salvage approach now reuses advanceSalvageWorkStationKeeping
 directly so the work module retains its advancePositionKeeping boundary.
+
+### NPC forward travel after 54ee8c09
+
+F01–F09 checklist unchanged. Reopened the specific F04 regression of sustained
+stern-first travel on ordinary local NPC routes and sector pursuit or escape.
+Field routing now requests the same existing forward-travel preference as
+player navigation. Sector pursuit and escape request it when the bow is more
+than 60 degrees from the intended travel direction; aligned pursuit retains
+its existing policy. Tactical combat posture, manual translation, obstacle
+safety, braking, drift and the shared integrator are unchanged. No new
+persistent state or physics owner.
+
+A dedicated regression in campaign-npc-flight-parity drives civilian field
+travel, pursuit and escape from an initially stern-first drift and asserts
+forward travel after eight seconds. The existing aligned pursuit and escape
+parity and checkpoint roundtrip tests, field-traffic-stress,
+inertial-maneuver-planner and the architecture contract passed in the local
+verification copy with the current planner and runtime overlaid. Local
+checkout of the exact full main revision was blocked by the proxy; full
+format, lint, dependency, persistence, test and build preflight remains
+unverified locally. Verify on the PR head via CI; live-game acceptance
+remains open.
