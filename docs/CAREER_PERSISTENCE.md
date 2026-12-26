@@ -3543,3 +3543,10 @@ derived command policy with no additional checkpoint fields.
 Die seit dem Wolkenaustritt zurückgelegte Strecke ist ebenfalls rein
 visueller, flüchtiger Renderzustand. Die Staubspur wird räumlich auf 60 m
 begrenzt; keine Änderung am Save-Format.
+
+### Combat impact audio samples
+
+Shield and hull sample buffers are transient Web Audio presentation resources.
+They are decoded from bundled OGG files on audio unlock and are not gameplay
+state. The existing volume preference, combat events and Career save schema
+are unchanged. No additional checkpoint fields or migration are required.
