@@ -282,9 +282,18 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
       seed: this.model.backgroundSeed,
     });
     drawDetailDarkness(this.context, width, height);
-    drawFieldDust(this.context, width, height, this.model.width, this.model.height,
+    drawFieldDust(
+      this.context,
+      width,
+      height,
+      this.model.width,
+      this.model.height,
       (point) => this.camera.worldToScreen(point, width, height),
-      zoom, this.model.backgroundSeed, timeSeconds, 1.3);
+      zoom,
+      this.model.backgroundSeed,
+      timeSeconds,
+      1.3
+    );
     this.hitAreas = measurePerformance('canvas.local.asteroids', () => {
       const areas: AsteroidHitArea[] = [];
       for (const asteroid of this.model.asteroids) {
@@ -370,9 +379,19 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     if (this.debugHardpoints) {
       this.hardpointDebug.draw(this.context, this.model.ship.hardpoints, geometry);
     }
-    drawFieldDust(this.context, width, height, this.model.width, this.model.height,
+    drawFieldDust(
+      this.context,
+      width,
+      height,
+      this.model.width,
+      this.model.height,
       (point) => this.camera.worldToScreen(point, width, height),
-      this.camera.getZoom(), this.model.backgroundSeed, timeSeconds, 1.3, true);
+      this.camera.getZoom(),
+      this.model.backgroundSeed,
+      timeSeconds,
+      1.3,
+      true
+    );
     endDetailLighting(this.context);
   }
   protected ensureNpcImage(url: string): HTMLImageElement {
@@ -403,9 +422,18 @@ export class LocalSpaceRenderer extends LocalSpaceSceneLayers {
     }
 
     if (asteroid.kind === 'resource') {
-      drawAsteroidGas(this.context, asteroid.id, point, radius, asteroid.rotation, performance.now() / 1000);
-      if ((asteroid.isMiningTarget && this.model.laserActive) ||
-          this.model.npcShips.some((npc) => npc.laserActive && npc.targetAsteroidId === asteroid.id)) {
+      drawAsteroidGas(
+        this.context,
+        asteroid.id,
+        point,
+        radius,
+        asteroid.rotation,
+        performance.now() / 1000
+      );
+      if (
+        (asteroid.isMiningTarget && this.model.laserActive) ||
+        this.model.npcShips.some((npc) => npc.laserActive && npc.targetAsteroidId === asteroid.id)
+      ) {
         drawDustCloud(this.context, point, radius * 2.8, asteroid.rotation, 0.65);
       }
     }

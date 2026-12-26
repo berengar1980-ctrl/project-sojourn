@@ -57,10 +57,18 @@ export function drawNativeCombatArena(
     seed: model.arena.backdropSeed ?? hash(model.attacker.id + ':' + model.defender.id),
   });
   drawDetailDarkness(context, width, height);
-  drawFieldDust(context, width, height, model.arena.width, model.arena.height,
+  drawFieldDust(
+    context,
+    width,
+    height,
+    model.arena.width,
+    model.arena.height,
     (point) => camera.project(point, width, height, model.arena.width, model.arena.height),
     camera.scale(width, height, model.arena.width, model.arena.height),
-    model.arena.backdropSeed ?? hash(model.attacker.id + ':' + model.defender.id), timeSeconds, 0.7);
+    model.arena.backdropSeed ?? hash(model.attacker.id + ':' + model.defender.id),
+    timeSeconds,
+    0.7
+  );
   drawCombatAsteroids(
     bodies,
     model.arena.asteroids ?? [],

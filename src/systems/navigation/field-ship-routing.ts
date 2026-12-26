@@ -225,6 +225,7 @@ function advancePhysicalFieldOrder(
         obstacles,
         clearance,
         adaptiveSearch: true,
+        preferForwardTravel: true,
         ...(bounds ? { bounds } : {}),
       },
       dt

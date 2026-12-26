@@ -3518,3 +3518,15 @@ Nur X/Y-Koordinaten bestehender Triebwerks-, RCS- und Scheinwerferpunkte
 wurden angepasst. Statische Definitionen werden beim Laden neu abgeleitet.
 IDs, Checkpoint-Schema und Save-Version bleiben unverändert. Keine Migration
 oder neue Zustandsautorität erforderlich.
+
+### NPC forward travel and ambient field effects
+
+Civilian field orders and misaligned NPC pursuit or escape select the existing
+forward-travel preference from the current route and ship heading. Saved
+position, velocity, heading, navigation mode and combat progress retain their
+existing owners and formats. No new state or migration is required.
+
+Ambient flight particles, asteroid gas and animated dust layers are transient
+rendering effects derived from field seeds, time and the existing scene
+geometry. Their cached density sprites and animation phases have no gameplay
+or collision authority and are not included in Career Save checkpoints.

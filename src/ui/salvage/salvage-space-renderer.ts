@@ -233,10 +233,27 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       seed: this.model.backgroundSeed,
     });
     drawDetailDarkness(this.context, width, height);
-    drawFieldDust(this.context, width, height, this.model.width, this.model.height,
+    drawFieldDust(
+      this.context,
+      width,
+      height,
+      this.model.width,
+      this.model.height,
       (point) => this.camera.worldToScreen(point, width, height),
-      zoom, this.model.backgroundSeed, timeSeconds, 0.9);
-    drawNativeDepotAsteroids(this.nativeRocks, this.camera, this.model, width, height, this.context, timeSeconds);
+      zoom,
+      this.model.backgroundSeed,
+      timeSeconds,
+      0.9
+    );
+    drawNativeDepotAsteroids(
+      this.nativeRocks,
+      this.camera,
+      this.model,
+      width,
+      height,
+      this.context,
+      timeSeconds
+    );
     drawSalvageFieldFragments(
       this.context,
       this.camera,
@@ -319,9 +336,19 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       (url) => this.ensureNpcImage(url)
     );
     this.drawShip(geometry, timeSeconds);
-    drawFieldDust(this.context, width, height, this.model.width, this.model.height,
+    drawFieldDust(
+      this.context,
+      width,
+      height,
+      this.model.width,
+      this.model.height,
       (point) => this.camera.worldToScreen(point, width, height),
-      this.camera.getZoom(), this.model.backgroundSeed, timeSeconds, 0.9, true);
+      this.camera.getZoom(),
+      this.model.backgroundSeed,
+      timeSeconds,
+      0.9,
+      true
+    );
     endDetailLighting(this.context);
   }
   protected ensureNpcImage(url: string): HTMLImageElement {
