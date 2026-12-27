@@ -1,5 +1,6 @@
 import type { SalvageSpaceViewModel } from '../../features/salvage/salvage-space-view-model';
 import type { WorldPoint } from '../../core/world-types';
+import { paintDamageSmoke, smokeVentVelocity } from '../ships/damage-smoke';
 import type { MapCamera } from '../map/map-camera';
 
 interface Particle {
@@ -10,6 +11,8 @@ interface Particle {
   life: number;
   maxLife: number;
   radius: number;
+  angle: number;
+  seed: number;
   kind: 'smoke' | 'fire' | 'spark';
 }
 const SOURCES = [
@@ -68,13 +71,14 @@ export class DistressDamageParticles {
     height: number,
     hullFraction = 0
   ): void {
-    const dt = this.lastTime ? Math.max(0, Math.min(0.05, now - this.lastTime)) : 0;
+    const elapsed = this.lastTime ? Math.max(0, now - this.lastTime) : 0;
+    const dt = Math.min(0.05, elapsed);
     this.lastTime = now;
     if (!dt) return;
     this.elapsed += dt;
     if (this.fading) this.fade = Math.max(0, this.fade - dt / 5.5);
-    const vx = this.previous ? (position.x - this.previous.x) / dt : 0;
-    const vy = this.previous ? (position.y - this.previous.y) / dt : 0;
+    const vx = this.previous ? (position.x - this.previous.x) / elapsed : 0;
+    const vy = this.previous ? (position.y - this.previous.y) / elapsed : 0;
     this.previous = { ...position };
     this.emitSources(now, position, heading, length, dt, vx, vy, hullFraction);
     this.renderParticles(dt, camera, ctx, width, height);
@@ -111,11 +115,18 @@ export class DistressDamageParticles {
         };
         const kind: Particle['kind'] = fireActive && random() < 0.45 ? 'fire' : 'smoke';
         const life = kind === 'fire' ? 0.3 + random() * 0.55 : 1.4 + random() * 2.1;
+        const outward = Math.atan2(y - position.y, x - position.x);
+        const motion =
+          kind === 'smoke'
+            ? smokeVentVelocity({ x: vx, y: vy }, outward, 1 - hullFraction, random)
+            : { x: vx * 0.55 + (random() - 0.5) * 18, y: vy * 0.55 + (random() - 0.5) * 18 };
         this.particles.push({
           x,
           y,
-          vx: vx * 0.55 + (random() - 0.5) * 18,
-          vy: vy * 0.55 + (random() - 0.5) * 18,
+          vx: motion.x,
+          vy: motion.y,
+          angle: outward,
+          seed: random(),
           life,
           maxLife: life,
           radius: kind === 'fire' ? 2.2 : 3.5 + random() * 3,
@@ -131,6 +142,8 @@ export class DistressDamageParticles {
           life: 0.5,
           maxLife: 0.5,
           radius: 1.5,
+          angle: 0,
+          seed: 0,
           kind: 'spark',
         });
       }
@@ -149,15 +162,21 @@ export class DistressDamageParticles {
       p.life -= dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.vx *= Math.exp(-0.19 * dt);
-      p.vy *= Math.exp(-0.19 * dt);
+      if (p.kind !== 'smoke') {
+        p.vx *= Math.exp(-0.19 * dt);
+        p.vy *= Math.exp(-0.19 * dt);
+      }
       if (p.life <= 0) continue;
       const screen = camera.worldToScreen(p, width, height);
       const progress = 1 - p.life / p.maxLife;
-      const radius = camera.scale(p.radius * (1 + progress * (p.kind === 'smoke' ? 2.2 : 0.5)));
-      const alpha = Math.min(0.7, p.life / p.maxLife) * (p.kind === 'smoke' ? 0.4 : 0.9);
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = p.kind === 'smoke' ? '#6b7172' : p.kind === 'spark' ? '#ffda86' : '#ff7b2e';
+      if (p.kind === 'smoke') {
+        ctx.globalAlpha = 1;
+        paintDamageSmoke(ctx, screen, camera.scale(p.radius), progress, p.angle, p.seed);
+        continue;
+      }
+      const radius = camera.scale(p.radius * (1 + progress * 0.5));
+      ctx.globalAlpha = Math.min(0.7, p.life / p.maxLife) * 0.9;
+      ctx.fillStyle = p.kind === 'spark' ? '#ffda86' : '#ff7b2e';
       ctx.beginPath();
       ctx.arc(screen.x, screen.y, Math.max(0.4, radius), 0, Math.PI * 2);
       ctx.fill();

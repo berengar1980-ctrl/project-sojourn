@@ -3573,3 +3573,12 @@ Incoming ram risk and the detached charging-opponent forecast are derived
 from existing movement state, armor and ram phase. The existing navigation
 order and checkpoint own the replacement command; no new state fields,
 snapshot owner, save schema or migration.
+
+### Damage smoke and hull impact variation
+
+Combat and distress damage renderers share a cached, procedural smoke-wisp
+atlas with the existing ambient dust texture generator. Vent velocity, puff
+size, opacity, sprite selection and age are presentation-only. Hull-hit audio
+adds bounded per-voice pitch/playback-rate and high-shelf variation to the
+existing decoded OGG. Shield and destruction voice settings are unchanged.
+No gameplay state, damage law, save field or schema is added or modified.

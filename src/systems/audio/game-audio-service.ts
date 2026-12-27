@@ -1,4 +1,9 @@
-import { impactBank, loadCombatImpacts, type CombatSound } from './combat-impact-audio';
+import {
+  impactBank,
+  loadCombatImpacts,
+  connectImpactVoice,
+  type CombatSound,
+} from './combat-impact-audio';
 import type { ShipHardpoints } from '../../core/ship-types';
 import {
   activeManeuverThrusterBursts,
@@ -60,12 +65,12 @@ export class CombatAudio {
     if (!buffer) return;
     const sound = ctx.createBufferSource();
     sound.buffer = buffer;
-    sound.playbackRate.value = 0.89 + Math.random() * 0.18;
     const envelope = ctx.createGain();
     const stereo = ctx.createStereoPanner();
     stereo.pan.value = Math.max(-1, Math.min(1, pan));
     envelope.gain.value = level * (kind === 'destruction' ? 0.77 : kind === 'shield' ? 0.35 : 0.54);
-    sound.connect(envelope).connect(stereo).connect(ctx.destination);
+    connectImpactVoice(ctx, sound, envelope, kind);
+    envelope.connect(stereo).connect(ctx.destination);
     sound.start();
   }
 

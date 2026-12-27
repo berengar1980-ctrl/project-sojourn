@@ -12,6 +12,18 @@ const audio = read(audioPath);
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const api = loadStandaloneTypeScriptModule(root, audioPath);
 const { engineLoopLevel, rcsLoopLevel, resolveAudioSettings, updateCombatShipAudio } = api;
+const { hullImpactVariation } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/audio/combat-impact-audio.ts'
+);
+assert.deepEqual(
+  hullImpactVariation(() => 0),
+  { rate: 0.82, shelfDb: -5, shelfHz: 1800 }
+);
+const upper = hullImpactVariation(() => 1);
+assert(Math.abs(upper.rate - 1.18) < 1e-9);
+assert.equal(upper.shelfDb, 3);
+assert.equal(upper.shelfHz, 3000);
 
 assert.deepEqual(resolveAudioSettings({ ambienceVolume: 0.32, rcsVolume: 1 }), {
   ambienceVolume: 0.32,
@@ -230,6 +242,62 @@ console.log('PASS bundled ambience loop, RCS audio and settings menu wiring');
   assert.deepEqual(calls.slice(1), ['clear', 'clear']);
 }
 
+function createImpactAudioMock(samples, notes, rates, filters, pans) {
+  const param = {
+    setValueAtTime() {},
+    linearRampToValueAtTime() {},
+    exponentialRampToValueAtTime() {},
+  };
+  function connect(node) {
+    return node;
+  }
+  return class {
+    state = 'running';
+    currentTime = 1;
+    sampleRate = 24000;
+    createBuffer(_, size, rate) {
+      const data = new Float32Array(size);
+      return { duration: size / rate, getChannelData: () => data };
+    }
+    async decodeAudioData(data) {
+      const bytes = Buffer.from(data);
+      const duration = bytes.equals(samples.get('/audio/shield-impact.ogg')) ? 0.7 : 1.3;
+      assert([...samples.values()].some((sample) => bytes.equals(sample)));
+      return { duration, getChannelData: () => Float32Array.of(0.5) };
+    }
+    createBufferSource() {
+      return {
+        playbackRate: {},
+        connect,
+        disconnect() {},
+        start() {
+          const data = this.buffer.getChannelData(0);
+          assert.ok(data.every(Number.isFinite));
+          assert.ok(data.some((n) => Math.abs(n) > 0.1));
+          notes.push(this.buffer.duration);
+          rates.push(this.playbackRate.value);
+        },
+      };
+    }
+    createBiquadFilter() {
+      const filter = { type: null, frequency: {}, gain: {}, connect, disconnect() {} };
+      filters.push(filter);
+      return filter;
+    }
+    createGain() {
+      return { gain: param, connect, disconnect() {} };
+    }
+    createStereoPanner() {
+      const pan = { value: 0 };
+      pans.push(pan);
+      return { pan, connect };
+    }
+    close() {
+      return Promise.resolve();
+    }
+  };
+}
+
 async function testCombatImpactSamples() {
   const original = globalThis.AudioContext;
   const originalFetch = globalThis.fetch;
@@ -252,54 +320,11 @@ async function testCombatImpactSamples() {
     };
   };
   const notes = [];
+  const rates = [];
+  const filters = [];
   const pans = [];
   let volume = 0.5;
-  const param = {
-    setValueAtTime() {},
-    linearRampToValueAtTime() {},
-    exponentialRampToValueAtTime() {},
-  };
-  function connect(node) {
-    return node;
-  }
-  globalThis.AudioContext = class {
-    state = 'running';
-    currentTime = 1;
-    sampleRate = 24000;
-    createBuffer(_, size, rate) {
-      const data = new Float32Array(size);
-      return { duration: size / rate, getChannelData: () => data };
-    }
-    async decodeAudioData(data) {
-      const bytes = Buffer.from(data);
-      const duration = bytes.equals(samples.get('/audio/shield-impact.ogg')) ? 0.7 : 1.3;
-      assert([...samples.values()].some((sample) => bytes.equals(sample)));
-      return { duration, getChannelData: () => Float32Array.of(0.5) };
-    }
-    createBufferSource() {
-      return {
-        playbackRate: {},
-        connect,
-        start() {
-          const data = this.buffer.getChannelData(0);
-          assert.ok(data.every(Number.isFinite));
-          assert.ok(data.some((n) => Math.abs(n) > 0.1));
-          notes.push(this.buffer.duration);
-        },
-      };
-    }
-    createGain() {
-      return { gain: param, connect };
-    }
-    createStereoPanner() {
-      const pan = { value: 0 };
-      pans.push(pan);
-      return { pan, connect };
-    }
-    close() {
-      return Promise.resolve();
-    }
-  };
+  globalThis.AudioContext = createImpactAudioMock(samples, notes, rates, filters, pans);
   try {
     const mix = new api.CombatAudio(() => volume);
     mix.play('shield', 1, 0);
@@ -319,6 +344,36 @@ async function testCombatImpactSamples() {
     assert.deepEqual(
       pans.map((p) => p.value),
       [-1, 0.5, 1]
+    );
+    assert.equal(filters.length, 1, 'only hull hits receive a timbre filter');
+    assert.equal(filters[0].type, 'highshelf');
+    assert(rates[0] >= 0.89 && rates[0] <= 1.07);
+    assert(rates[1] >= 0.82 && rates[1] <= 1.18);
+    assert(rates[2] >= 0.89 && rates[2] <= 1.07);
+    volume = 0.5;
+    const originalRandom = Math.random;
+    let seed = 127;
+    try {
+      Math.random = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      for (let i = 0; i < 80; i++) mix.play('hull', 1, 0);
+    } finally {
+      Math.random = originalRandom;
+    }
+    assert.equal(requested.length, 2, 'variation uses the decoded original, no new fetches');
+    assert.equal(filters.length, 81);
+    assert(filters.every((filter) => filter.gain.value >= -5 && filter.gain.value <= 3));
+    assert(
+      Math.max(...rates.slice(3)) - Math.min(...rates.slice(3)) > 0.25,
+      'varied playback duration'
+    );
+    assert(
+      Math.max(...filters.map((filter) => filter.gain.value)) -
+        Math.min(...filters.map((filter) => filter.gain.value)) >
+        6,
+      'varied spectral brightness'
     );
     mix.destroy();
   } finally {
