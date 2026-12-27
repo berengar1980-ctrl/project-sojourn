@@ -1,3 +1,4 @@
+import { SHIP_RCS_ACCELERATION_FACTOR } from '../../core/ship-flight-performance';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import type { FieldRouteObstacle } from '../../core/field-traffic-types';
 import type { WorldPoint } from '../../core/world-types';
@@ -19,6 +20,20 @@ export type {
   FlightManeuverSequence,
 } from '../../core/inertial-navigation-types';
 
+export interface FlightForecastSample {
+  readonly seconds: number;
+  readonly position: WorldPoint;
+  readonly velocity: WorldPoint;
+  readonly headingRadians: number;
+}
+
+/** Optional goal utility; the same commands, swept contacts and integrator remain authoritative. */
+export interface FlightManeuverPreference {
+  readonly commands: () => readonly FlightManeuver[];
+  readonly routeWeight: number;
+  readonly score: (samples: readonly FlightForecastSample[]) => number;
+}
+
 export interface ManeuverPlanningInput {
   readonly ship: PhysicalShipState;
   readonly target: WorldPoint;
@@ -37,6 +52,7 @@ export interface ManeuverPlanningInput {
   readonly continuousFlight?: boolean;
   /** Tactical impact is a through-target pass, not an arrival or docking order. */
   readonly committedImpact?: boolean;
+  readonly preference?: FlightManeuverPreference;
 }
 
 export interface ManeuverPlan {
@@ -138,7 +154,7 @@ function advancePoweredManeuver(
     ...(maneuver.kind === 'translate' || maneuver.kind === 'turn-translate'
       ? {
           translation: maneuver.direction,
-          translationMultiplier: performance.omnidirectional ? 1 : 0.4,
+          translationMultiplier: performance.omnidirectional ? 1 : SHIP_RCS_ACCELERATION_FACTOR,
         }
       : performance.omnidirectional && maneuver.kind === 'drive'
         ? {
@@ -250,7 +266,7 @@ function candidates(
     });
   }
   addCompositeCandidates(commands, input, bearing, speed);
-  return commands;
+  return commands.concat(input.preference?.commands() ?? []);
 }
 
 function forwardTravelWeight(input: ManeuverPlanningInput): number {
@@ -344,6 +360,34 @@ function remainingFlightDistance(input: ManeuverPlanningInput, position: WorldPo
   return (x * dx + y * dy + Math.abs(x * dy - y * dx)) / distance;
 }
 
+function sampleForecast(
+  preference: FlightManeuverPreference | undefined,
+  samples: FlightForecastSample[],
+  trial: PhysicalShipState,
+  time: number,
+  horizon: number
+): void {
+  if (!preference || (time < (samples.length + 1) * 0.75 - 0.000001 && time < horizon - 0.000001))
+    return;
+  samples.push({
+    seconds: time,
+    position: { ...trial.position },
+    velocity: { ...trial.velocity },
+    headingRadians: trial.headingRadians,
+  });
+}
+
+function goalUtility(
+  input: ManeuverPlanningInput,
+  remaining: number,
+  samples: readonly FlightForecastSample[]
+): number {
+  return (
+    (range(input.ship.position, input.target) - remaining) * (input.preference?.routeWeight ?? 1) +
+    (input.preference?.score(samples) ?? 0)
+  );
+}
+
 function forecast(
   input: ManeuverPlanningInput,
   maneuver: FlightManeuver,
@@ -355,6 +399,7 @@ function forecast(
   const trial = detachedPose(input.ship);
   const trialPerformance = detachedFlightPerformance(input.performance);
   const trajectory: WorldPoint[] = recordTrajectory ? [{ ...trial.position }] : [];
+  const samples: FlightForecastSample[] = [];
   let effort = 0;
   for (let time = 0; time < horizon - 0.000001;) {
     const seconds = Math.min(STEP, horizon - time);
@@ -380,6 +425,7 @@ function forecast(
         Math.abs(trial.longitudinalThrust)) *
       seconds;
     time += seconds;
+    sampleForecast(input.preference, samples, trial, time, horizon);
   }
   const remaining = remainingFlightDistance(input, trial.position);
   const speed = Math.hypot(trial.velocity.x, trial.velocity.y);
@@ -392,17 +438,16 @@ function forecast(
       ? Math.max(0, speed - commandedSpeed * (input.performance.maneuver?.boostActive ? 1.65 : 1))
       : 0;
   const score =
-    range(input.ship.position, input.target) -
-    remaining -
+    goalUtility(input, remaining, samples) -
     overshoot * 2 -
     excessSpeed * horizon * 2 -
     effort * 0.5 -
-    forwardTravelPenalty(input, trial) -
+    forwardTravelPenalty(input, trial) * (input.preference ? 0.25 : 1) -
     impactVelocityPenalty(input, trial) -
     (input.preferredHeading === undefined
       ? 0
       : 35 * Math.abs(Math.sin((trial.headingRadians - input.preferredHeading) / 2))) +
-    (maneuver === previous ? Math.min(3, remaining * 0.05) : 0);
+    (maneuver === previous ? Math.min(input.preference ? 12 : 3, remaining * 0.05) : 0);
   return { maneuver, trajectory, safe: true, score, durationSeconds: horizon };
 }
 

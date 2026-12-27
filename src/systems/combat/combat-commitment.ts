@@ -189,7 +189,12 @@ export function usefulEscapeMine(
 ): boolean {
   const gate = ship.escapeGate ?? arena.exitPoint;
   if (ship.tactic !== 'flee' || !gate || ship.subsystems.engine <= 0) return false;
-  const towardExit = normalize(gate.x - ship.position.x, gate.y - ship.position.y);
+  // A sideways or stern-first escape leaves its mine trail along actual motion,
+  // not the bow or the direct line to a distant gate.
+  const towardExit =
+    Math.hypot(ship.velocity.x, ship.velocity.y) >= 10
+      ? normalize(ship.velocity.x, ship.velocity.y)
+      : normalize(gate.x - ship.position.x, gate.y - ship.position.y);
   const rear =
     (enemy.position.x - ship.position.x) * towardExit.x +
     (enemy.position.y - ship.position.y) * towardExit.y;

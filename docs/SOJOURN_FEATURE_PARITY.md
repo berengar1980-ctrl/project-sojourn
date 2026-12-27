@@ -3760,3 +3760,13 @@ bereitgestellten OGG-Dateien. Die gemeinsame Audioinstanz lädt und dekodiert
 sie beim Freischalten einmalig. Treffererkennung, räumliche Wiedergabe,
 Lautstärke, Effekte bei Zerstörung und Kampfsimulation bleiben unverändert.
 Eine Hörprobe im Spiel steht noch aus.
+
+## Review-Log (2026-12-27): Taktische Abstandskontrolle und RCS
+
+Keine Statusänderung. Native Kampfakteure verwenden dieselbe bestehende
+Navigation zur Bewertung von Rückwärts-, Seiten-, Vorbeiflug- und
+Vorwärtsmanövern sowie Stoppen. Eigene und gegnerische Schussfenster werden
+an prognostizierten Posen bewertet. Flucht behält den Kartenausgang.
+RCS-Translationsbeschleunigung von 40 auf 60 Prozent geändert; Arbeits-
+und Notfallparameter bleiben erhalten. Minen folgen der tatsächlichen
+Fluchtbewegung. Keine zweite Physik oder neue Speicherautorität.

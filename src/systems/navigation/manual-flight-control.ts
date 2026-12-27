@@ -1,3 +1,4 @@
+import { SHIP_RCS_ACCELERATION_FACTOR } from '../../core/ship-flight-performance';
 import { emergencyPerformance } from '../../core/ship-flight-performance';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import {
@@ -70,8 +71,8 @@ export function advanceManualFlight(
     brakeShip(ship, dt, performance, bounds);
     return;
   }
-  const forward = input.forward < 0 ? input.forward * 0.4 : input.forward;
-  const lateral = input.lateral * 0.4;
+  const forward = input.forward < 0 ? input.forward * SHIP_RCS_ACCELERATION_FACTOR : input.forward;
+  const lateral = input.lateral * SHIP_RCS_ACCELERATION_FACTOR;
   const strength = Math.hypot(forward, lateral);
   if (strength === 0) {
     drift(ship, dt, bounds);

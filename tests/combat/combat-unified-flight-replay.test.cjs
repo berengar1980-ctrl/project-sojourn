@@ -59,13 +59,12 @@ const scenarios = [
     second: setup('beta', front),
   },
 ];
-// Tactical planning baseline: CI 48877905724 confirmed deterministic repeat
-// and all twelve seeded motion regressions. Previous c7eacd0 values are
-// retained in git history and the persistence review.
+// Tactical spacing / 60% RCS baseline, with deterministic repeats and
+// twelve seeded motion regressions. Previous values at 68e1d298.
 const referenceTraces = {
-  'front vs broadside': 'c680a4b03799506c0598423a6848758b311953ca1961dfc85ee692dcff1a94f9',
-  'fast vs slow': '9927c71a5f7a2efb510b9abf748f5a3dd317d83e82da946288200383b395015b',
-  'both front': '19e59a3ca3b4e656cfd71f607ab421a6dd0ca70e0fb15a0c9432210375cc81e1',
+  'front vs broadside': 'fbe71a5054a7041a3a3f5c43b00fbbff5fffd28beff9cddccd2c9e5493b944e2',
+  'fast vs slow': '2a4636bc8e52992d1ede92e1c84fe66b967089995f2f22b923a1cf23b736f123',
+  'both front': '57bc6942b817f3efbfccf16ae27a596a964301c50b26eace06b7abc8d5dac336',
 };
 function replayDigest(label, first, second) {
   assert(label, 'replay scenario identity');

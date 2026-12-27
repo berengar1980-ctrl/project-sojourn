@@ -11,6 +11,11 @@ import { updateTractorLock } from './combat-tractor-pulse';
 import { usefulRamAttempt } from './combat-ram-opportunity';
 import { advancePowerlessDrift, combatFlightAuthority } from './combat-power-service';
 import { chooseCombatFlightIntent } from './combat-flight-intent';
+import {
+  combatSpacingPreference,
+  spacingKindForIntent,
+  type SpacingKind,
+} from './combat-spacing-policy';
 import { boardingApproachIntent } from './combat-boarding-approach';
 import { steerCombatRoute } from './combat-route-steering';
 export { mineDetection, avoidDetectedMine } from './combat-route-steering';
@@ -215,7 +220,8 @@ export function performCombatThrust(
   claimImpact?: AsteroidImpactClaim,
   budget?: InertialPlanningBudget,
   deliberateRam = false,
-  intendedDestination?: CombatPoint
+  intendedDestination?: CombatPoint,
+  spacingKind?: SpacingKind
 ): void {
   const { target, obstacles, bounds } = combatNavigationGoal(
     combatant,
@@ -229,7 +235,19 @@ export function performCombatThrust(
   const shield = combatant.setup.shieldGeometry;
   const navigationPolicy = combatNavigationPolicy(combatant, enemy, deliberateRam);
   const tractorLocked = updateTractorLock(combatant, enemy, arena);
-  const order = [combatant.tactic, deliberateRam, combatant.ramApproach?.phase ?? ''].join(':');
+  const preference = spacingKind
+    ? combatSpacingPreference({
+        ship: combatant,
+        enemy,
+        arena,
+        desiredRange: combatant.strategy?.desiredRange ?? preferredRange(combatant),
+        kind: spacingKind,
+        speedFactor: targetSpeedFactor,
+      })
+    : undefined;
+  const order =
+    [combatant.tactic, deliberateRam, combatant.ramApproach?.phase ?? ''].join(':') +
+    (preference ? ':' + spacingKind : '');
   const previousOrder = combatant.navigationOrder;
   const changed = previousOrder !== undefined && previousOrder !== order;
   combatant.navigationOrder = order;
@@ -247,9 +265,11 @@ export function performCombatThrust(
       speedFactor: targetSpeedFactor,
       continuousFlight: targetSpeedFactor > 0 && combatant.tactic !== 'flee',
       ...navigationPolicy,
-      ...(strafeDirection
-        ? { preferredHeading: Math.atan2(headingDirection.y, headingDirection.x) }
-        : {}),
+      ...(preference
+        ? { preference }
+        : strafeDirection
+          ? { preferredHeading: Math.atan2(headingDirection.y, headingDirection.x) }
+          : {}),
     },
     deltaSeconds,
     changed ? undefined : budget
@@ -464,6 +484,7 @@ export function moveCombatant(
     budget,
     deliberateRam,
     steering.destination ??
-      (intent.kind === 'pass' && steering.clear ? combatant.flightPass?.destination : undefined)
+      (intent.kind === 'pass' && steering.clear ? combatant.flightPass?.destination : undefined),
+    spacingKindForIntent(intent.kind, steering.clear)
   );
 }

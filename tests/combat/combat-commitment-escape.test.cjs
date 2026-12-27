@@ -125,6 +125,23 @@ assert.equal(usefulEscapeMine(runner, hunter, arena), false, 'no mine on off-axi
 hunter.position.y = 500;
 hunter.velocity.x = 130;
 assert.equal(usefulEscapeMine(runner, hunter, arena), false, 'no mine on pursuer moving away');
+// A lateral escape can leave a mine on a pursuer's path even though the
+// exit marker lies in a totally different direction.
+runner.velocity = { x: 0, y: 45 };
+hunter.position = { x: runner.position.x, y: runner.position.y - 220 };
+hunter.velocity = { x: 0, y: 65 };
+assert.equal(
+  usefulEscapeMine(runner, hunter, arena),
+  true,
+  'actual lateral flight creates a mine corridor'
+);
+runner.headingRadians = Math.PI;
+assert.equal(
+  usefulEscapeMine(runner, hunter, arena),
+  true,
+  'mine corridor does not depend on hull heading'
+);
+runner.velocity = { x: 0, y: 0 };
 // Reproducible 100-condition matrix: no immediate fight/flee oscillation.
 for (let seed = 1; seed <= 100; seed += 1) {
   const fighter = ship('freighter-' + seed, 700 + (seed % 40));

@@ -38,11 +38,12 @@ function setup(id, hull, shield) {
     aiAggression: 100,
   };
 }
+// Start inside a credible ram opportunity even against the improved evasive pilot.
 const arena = {
   width: 2600,
   height: 1600,
   attackerPosition: { x: 850, y: 800 },
-  defenderPosition: { x: 1300, y: 800 },
+  defenderPosition: { x: 1250, y: 800 },
   attackerHeadingRadians: 0,
   defenderHeadingRadians: Math.PI,
 };

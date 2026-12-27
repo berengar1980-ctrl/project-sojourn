@@ -44,7 +44,8 @@ export function hostileArcDamage(
   source: MutableCombatant,
   target: MutableCombatant,
   arena: StrategicCombatArenaOptions,
-  seconds: number
+  seconds: number,
+  forecastClock?: { readyAt: number[]; startsAt: number }
 ): number {
   if (source.powerFault || !source.setup?.weapons?.length) return 0;
   const range = Math.hypot(
@@ -53,7 +54,12 @@ export function hostileArcDamage(
   );
   return source.setup.weapons.reduce((total, part, index) => {
     const gun = part.weapon;
-    const ready = source.cooldowns?.[index] ?? 0;
+    const ready = Math.max(
+      0,
+      forecastClock
+        ? (forecastClock.readyAt[index] ?? 0) - forecastClock.startsAt
+        : (source.cooldowns?.[index] ?? 0)
+    );
     if (!gun || ready > seconds || gun.rangeMeters < range) return total;
     if (!weaponInArc(source, target.position, index, gun)) return total;
     if (!hasClearCombatShot(source, target, index, arena)) return total;
@@ -68,9 +74,10 @@ export function hostileArcDamage(
       0.98
     );
     const multiplier = Math.max(0, source.setup.damageMultiplier ?? 1);
-    return (
-      total + Math.max(0, damage) * hit * multiplier * (1 + Math.floor((seconds - ready) / cycle))
-    );
+    const shots = 1 + Math.floor((seconds - ready) / cycle);
+    if (forecastClock)
+      forecastClock.readyAt[index] = forecastClock.startsAt + ready + shots * cycle;
+    return total + Math.max(0, damage) * hit * multiplier * shots;
   }, 0);
 }
 

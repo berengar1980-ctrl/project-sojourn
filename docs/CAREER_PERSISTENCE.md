@@ -3550,3 +3550,12 @@ Shield and hull sample buffers are transient Web Audio presentation resources.
 They are decoded from bundled OGG files on audio unlock and are not gameplay
 state. The existing volume preference, combat events and Career save schema
 are unchanged. No additional checkpoint fields or migration are required.
+
+### Tactical spacing and powered RCS
+
+The 60% powered RCS acceleration is a derived static flight parameter. Work
+station and precision speed/throttle limits remain separate order parameters.
+Combat spacing and escape preferences are derived each planning tick from
+the existing actor and target. Forecast samples and projected cooldown clocks
+are transient; the existing navigation checkpoint retains the selected command
+and elapsed time. No schema or save version changes.

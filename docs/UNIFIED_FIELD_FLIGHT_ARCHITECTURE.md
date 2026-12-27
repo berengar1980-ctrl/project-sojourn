@@ -2789,3 +2789,37 @@ travel now prefers forward flight beyond 500 m, while shorter approach and
 traffic escape maneuvers retain their established steering policy.
 The original NPC salvage traffic lifecycle and the stern-first recovery
 regression both passed with this correction. No new integrator or save field.
+
+### F02/F04/F05 – tactical spacing and RCS (2026-12-27)
+
+Base 68e1d298, branch feat/tactical-combat-spacing. The user explicitly
+requests 60% powered RCS acceleration and tactical separation retaining
+weapon arcs, including rear/lateral drift, crossing and full escape.
+Manual input, inertial planner, core steered thrust and legacy lateral and
+reverse corrections use the common acceleration constant in ship-flight-performance. Precision working
+throttles and braking remain their prior explicit order policies.
+
+Combat moveCombatant passes a transient preference to the existing
+InertialNavigationRuntime for spacing and escape. All candidate commands
+use the same advanceFlightManeuver, swept obstacle check and live execution.
+The candidate sample score considers actual predicted headings, gun arcs,
+line of sight, cooldowns, range and danger; direct exit progress remains
+the escape objective. Mine trail direction follows actual movement.
+No new physical state writes, checkpoint fields or class-specific solver.
+Existing F01-F09 checklist unchanged; integrated live-game acceptance
+remains open.
+
+The strict combined and unified replay references intentionally change for the
+new steering and RCS dynamics; the exact previous SHA-256 references remain in
+base 68e1d298 (the two replay test files). Deterministic repeats, finite and
+bounded poses, independent projectile laws and the twelve seeded stall limits
+remain asserted. The ram ability fixture starts 50 m closer so the same ram
+and forward-fire assertions test a viable approach against the improved evasion.
+Degraded propulsion retains the existing shared emergency control rather than
+applying powered tactical candidates to an engine-disabled ship.
+
+Regression follow-up: the stronger translation exposed an oscillatory approach
+to slowly drifting wrecks. Salvage now hands off to the existing shared work
+positioning within its established relative-motion rendezvous envelope, rather
+than waiting for almost zero absolute motion. The existing inspection deadline
+assertions in both autopilot-main-parity and salvage-local-space-loop pass.
