@@ -10,7 +10,8 @@ import {
   type ShipManeuverContext,
   type ShipManeuverAnchor,
 } from '../../core/ship-flight-physics';
-import { EDGE_PADDING } from './strategic-combat-geometry';
+import { combatFlightAuthority } from './combat-power-service';
+import { EDGE_PADDING, DEFAULT_TURN_RATE, DEFAULT_ACCELERATION } from './strategic-combat-geometry';
 
 // Visual-only observation of the last physical command; never a save or physics owner.
 const tractorAnchors = new WeakMap<MutableCombatant, ShipManeuverAnchor>();
@@ -36,6 +37,27 @@ export function combatManeuver(
     tractorRangeMeters: ship.setup.tractorRangeMeters ?? 0,
     anchors: arena.asteroids ?? [],
     onTractorAnchor: (anchor) => tractorAnchors.set(ship, anchor),
+  };
+}
+
+export function combatFlightPerformance(
+  combatant: MutableCombatant,
+  arena: StrategicCombatArenaOptions,
+  tractorLocked: boolean
+) {
+  return {
+    combatSpeed: Math.max(65, combatant.setup.combatSpeed ?? 120),
+    turnRateRadiansPerSecond: Math.max(
+      0.25,
+      combatant.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE
+    ),
+    accelerationMetersPerSecond2: Math.max(
+      12,
+      combatant.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION
+    ),
+    authority: combatFlightAuthority(combatant),
+    maneuver: combatManeuver(combatant, arena, tractorLocked),
+    omnidirectional: isUncrewedDrone(combatant.setup.id, combatant.setup.shipId),
   };
 }
 

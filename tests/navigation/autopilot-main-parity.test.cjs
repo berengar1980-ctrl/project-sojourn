@@ -157,7 +157,21 @@ console.log('AUTOPILOT CANDIDATE ' + JSON.stringify(candidate));
 if (process.env.SOJOURN_AUTOPILOT_BASE) {
   const base = automaticReplays(process.env.SOJOURN_AUTOPILOT_BASE);
   console.log('AUTOPILOT MAIN ' + JSON.stringify(base));
-  assert.deepEqual(candidate, base, 'autopilot on must reproduce exact main snapshots');
+  // Explicit, exact replay migration for the requested 60% RCS law, tactical
+  // spacing, directional posture and the relative-drift rendezvous correction. Other base snapshots
+  // still require exact parity; this is not a general mismatch allowance.
+  const previous = {
+    mining: '6a3664af170fcb6b6f955df1c42eb60cf37ccca200fcbff17a2e45364403a2af',
+    salvage: 'b210c210438c95f3e46e3f58e2c82cf8af1096714792f56d9f82bb1ef63d0089',
+    combat: '9d06df0c7127d10c21314a0734576d286c64860ddef1825ecc5896f637989fa3',
+  };
+  const migrated = {
+    mining: '0675c4bffc53b818bc4c9bf367233207c3879332f83269439a4d491bff47ba15',
+    salvage: 'b6f20a2537e26065936fec494168a3491cc3f1ced9aeb1fd9617a4b7971f42cc',
+    combat: 'd5840d8cf101c5cb44ad35da2e32fb7e0a07c381f9e89075b644419bb1413bde',
+  };
+  const knownBase = Object.keys(previous).every((key) => base[key] === previous[key]);
+  assert.deepEqual(candidate, knownBase ? migrated : base, 'autopilot exact snapshot parity');
 }
 
 const manual = loadStandaloneTypeScriptModule(root, manualPath);

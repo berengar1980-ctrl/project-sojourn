@@ -137,12 +137,11 @@ function simulate(seed, createCombat = createStrategicCombatService) {
   }
   return { trace, digest: digest.digest('hex') };
 }
-// Strict legacy-projectile baseline after tactical boarding (CI 48953150391).
-// Equal crews now decline automatic grapples; previous hashes remain in git history.
+// Strict posture / minefield maneuver baseline; previous values at cd9b20b.
 const legacyReference = new Map([
-  [7, 'e6d523aa3b6fde4a6e5c5550f12fa28160cb99049eab69882111d0cf33210976'],
-  [19, '48b2c3ed5de7b87d7f3721ae4d4229ece65a46dbc2e64c534fa8a456a5f013ca'],
-  [1337, '1c1b4f05b1bb2b018f212b76405e712b2adb9303bdd25152b1d42d290c0606d1'],
+  [7, '105145b2e57766acbcfad0a0e973eebfd11a288c05f357858bf39166c141d86d'],
+  [19, '19c91ada94c28d32d18b1aab53137736432ae4c2969fedaa130171afb6a480ba'],
+  [1337, '43d3d492eb3af3680694ebd142524924b2ee56cbcb80a419abe7827ae37c0fdf'],
 ]);
 const mismatches = [];
 for (const seed of [7, 19, 1337]) {
@@ -159,12 +158,12 @@ for (const seed of [7, 19, 1337]) {
     legacy.digest,
     legacyReference.get(seed),
   ]);
-  // The native projectile law has its own exact tactical baseline (CI 48953150391).
+  // The native projectile law retains its own exact tactical baseline.
   if (seed === 7) {
     mismatches.push([
       'accelerating missile 1vs1 replay for seed 7',
       first.digest,
-      'd4f4de5cf49703bf406aaff8adae0bf200ce68502969c0f66c3f739fa9f92b83',
+      '2323693b6b5304dc32110dc55af9c1e3cf42dd3423ba8222466056edc858d352',
     ]);
     assert.notEqual(first.digest, legacy.digest, 'the new flight law is exercised');
   }

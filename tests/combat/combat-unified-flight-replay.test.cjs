@@ -59,13 +59,12 @@ const scenarios = [
     second: setup('beta', front),
   },
 ];
-// Tactical planning baseline: CI 48877905724 confirmed deterministic repeat
-// and all twelve seeded motion regressions. Previous c7eacd0 values are
-// retained in git history and the persistence review.
+// Directional posture / minefield baseline, with deterministic repeats and
+// twelve seeded motion regressions. Previous values at cd9b20b.
 const referenceTraces = {
-  'front vs broadside': 'c680a4b03799506c0598423a6848758b311953ca1961dfc85ee692dcff1a94f9',
-  'fast vs slow': '9927c71a5f7a2efb510b9abf748f5a3dd317d83e82da946288200383b395015b',
-  'both front': '19e59a3ca3b4e656cfd71f607ab421a6dd0ca70e0fb15a0c9432210375cc81e1',
+  'front vs broadside': '494d047eb293dae5b54b5e02f28b105dae8096bc226be50aa2897a48a299316d',
+  'fast vs slow': '37f33721a8ff4cf0069f9335a7b78f7f4f79e2143decdc7996b01a831df5e2fc',
+  'both front': 'bb4cb8f17ff69ee886edbff962c9e4552c87e8fc75658ba21b17ca5bf1874423',
 };
 function replayDigest(label, first, second) {
   assert(label, 'replay scenario identity');

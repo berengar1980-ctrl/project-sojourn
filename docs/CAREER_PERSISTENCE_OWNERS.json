@@ -87,6 +87,10 @@
       "mode": "derived",
       "reason": "Computes bounded tactical forecasts from detached actor projections and existing weapon data; does not retain or mutate authoritative combat state."
     },
+    "src/systems/combat/combat-spacing-policy.ts": {
+      "mode": "derived",
+      "reason": "Stateless combat goal scoring over detached navigation forecasts and local projected weapon clocks; reuses existing maneuver checkpoint without new state."
+    },
     "src/systems/combat/combat-projectile-flight.ts": {
       "mode": "derived",
       "reason": "Stateless flight integration updates the supplied authoritative MutableProjectile, including its optional missile age; the existing native combat checkpoint owns and copies projectile state."

@@ -2789,3 +2789,89 @@ travel now prefers forward flight beyond 500 m, while shorter approach and
 traffic escape maneuvers retain their established steering policy.
 The original NPC salvage traffic lifecycle and the stern-first recovery
 regression both passed with this correction. No new integrator or save field.
+
+### F02/F04/F05 – tactical spacing and RCS (2026-12-27)
+
+Base 68e1d298, branch feat/tactical-combat-spacing. The user explicitly
+requests 60% powered RCS acceleration and tactical separation retaining
+weapon arcs, including rear/lateral drift, crossing and full escape.
+Manual input, inertial planner, core steered thrust and legacy lateral and
+reverse corrections use the common acceleration constant in ship-flight-performance. Precision working
+throttles and braking remain their prior explicit order policies.
+
+Combat moveCombatant passes a transient preference to the existing
+InertialNavigationRuntime for spacing and escape. All candidate commands
+use the same advanceFlightManeuver, swept obstacle check and live execution.
+The candidate sample score considers actual predicted headings, gun arcs,
+line of sight, cooldowns, range and danger; direct exit progress remains
+the escape objective. Mine trail direction follows actual movement.
+No new physical state writes, checkpoint fields or class-specific solver.
+Existing F01-F09 checklist unchanged; integrated live-game acceptance
+remains open.
+
+The strict combined and unified replay references intentionally change for the
+new steering and RCS dynamics; the exact previous SHA-256 references remain in
+base 68e1d298 (the two replay test files). Deterministic repeats, finite and
+bounded poses, independent projectile laws and the twelve seeded stall limits
+remain asserted. The ram ability fixture starts 50 m closer so the same ram
+and forward-fire assertions test a viable approach against the improved evasion.
+Degraded propulsion retains the existing shared emergency control rather than
+applying powered tactical candidates to an engine-disabled ship.
+
+Regression follow-up: the stronger translation exposed an oscillatory approach
+to slowly drifting wrecks. Salvage now hands off to the existing shared work
+positioning within its established relative-motion rendezvous envelope, rather
+than waiting for almost zero absolute motion. The existing inspection deadline
+assertions in both autopilot-main-parity and salvage-local-space-loop pass.
+
+### F05 – directional weapon posture during engagement and minefield (PR #531)
+
+The user's observed broadside and stern-first mine-layer regression reopens
+the tactical selection, not the physical integrator. Previously only extend
+and escape used the sampled maneuver utility, while minefield focus bypassed
+directional aiming. The same preference now evaluates ordinary engagement
+and minefield commands with actual mounted weapon groups, future directional
+alignment during reload, live firing arcs and cooldowns. Mine corridor
+prediction has one implementation in combat-tactical-maneuvers, shared by
+deployment and the forecast. RCS, swept contact detection, explicit ram and
+boarding, exit goals and immediate hazard avoidance retain their owners.
+When the gun lane is blocked, route progress takes precedence over alignment.
+No new physical or persistent state; existing navigation order invalidates
+the old command when the selected posture changes.
+
+Behavioral comparison against cd9b20b: a slow port-battery ship initially
+misaligned against a moving target has 61 of 100 frames in arc versus 38.
+A stern-first minelayer with a slow turn regains 32 of 100 frames in arc
+(previously zero in the same sweep); an already aligned minelayer retains the
+forward arc through 60 of 60 frames. Existing close-pass, asteroid priority
+and dense detour assertions remain binding. Historical hashes are preserved
+in cd9b20b; intentional replay changes retain strict deterministic checks and
+the twelve motion limits. F01–F09 checklist unchanged; visual acceptance open.
+
+### F05 – defensive reaction to a committed ram (PR #531)
+
+The user's observed lateral-RCS broadside exposure during an enemy charge
+reopens tactical utility, not flight physics. A nearby opposing impact phase
+changes the existing navigation order immediately, invalidating a stale
+spacing command. The existing maneuver search has additional full-engine
+and turning candidates while its normal spacing and weapon objectives remain.
+A detached opponent forecast runs the same command integrator using the
+existing velocity-led intercept target and actual drive, boost and authority
+parameters. The score weighs approaching contact using the canonical oriented
+contact geometry, kinetic damage, directional exposure and armor; equally
+imminent unavoidable contacts have a damage-informed tiebreaker. Swept
+obstacle safety remains authoritative, and deliberate mutual ramming keeps
+its own objective. The exit destination and manual flight remain unchanged.
+There are no new ship-specific branches, save fields, or physical integrators.
+The forecast applies to the opponent of the existing combat movement order;
+it does not implement a separate multi-attacker threat selection policy.
+
+The tactical spacing regression starts with an existing lateral command,
+switches the opposing ram approach to impact, and verifies immediate
+replanning. At 230 m a broadside exposure of 1.95 falls to 0.91 and modeled
+impact damage from 49.30 to 21.46; at 380 m powered evasion reduces modeled
+impact damage from 54.23 to 11.22. The charge is simulated with the same live
+flight integrator and the defender may still be hit if outrun. Normal spacing
+and directional fire tests retain their existing assertions. The previous PR
+head 6564fa77 had completed successful GitHub quality runs. F01–F09 checklist
+unchanged; live-game acceptance and balancing remain open.

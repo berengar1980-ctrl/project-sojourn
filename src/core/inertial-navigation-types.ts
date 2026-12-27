@@ -22,6 +22,22 @@ export interface FlightManeuverSequence {
 
 export type FlightManeuver = FlightCommand | FlightManeuverSequence;
 
+export interface FlightForecastSample {
+  readonly seconds: number;
+  readonly position: WorldPoint;
+  readonly velocity: WorldPoint;
+  readonly headingRadians: number;
+}
+
+/** Optional goal utility; the same commands, swept contacts and integrator remain authoritative. */
+export interface FlightManeuverPreference {
+  readonly commands: () => readonly FlightManeuver[];
+  readonly routeWeight: number;
+  readonly score: (samples: readonly FlightForecastSample[]) => number;
+  /** Optional tactical tiebreaker for equally imminent unavoidable contacts. */
+  readonly contactScore?: (sample: FlightForecastSample) => number;
+}
+
 export interface FlightPlanCheckpoint {
   readonly maneuver: FlightManeuver;
   readonly trajectory: readonly WorldPoint[];

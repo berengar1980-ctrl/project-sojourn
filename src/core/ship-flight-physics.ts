@@ -1,4 +1,17 @@
 import type { PhysicalShipState } from './physical-ship-state';
+import {
+  SHIP_BOOST_RAMP_SECONDS,
+  SHIP_RCS_ACCELERATION_FACTOR,
+  type ShipFlightAuthority,
+  type ShipFlightPerformance,
+  type ShipManeuverContext,
+} from './ship-flight-performance';
+export type {
+  ShipFlightAuthority,
+  ShipFlightPerformance,
+  ShipManeuverAnchor,
+  ShipManeuverContext,
+} from './ship-flight-performance';
 import type { WorldPoint } from './world-types';
 import { clamp, wrapAngle } from './numeric-geometry';
 import type { FieldRouteObstacle } from './field-traffic-types';
@@ -20,41 +33,6 @@ export function shipFlightBounds(width: number, height: number, inset = 0): Ship
     bottom: Math.max(inset, height - inset),
   };
 }
-
-/** Physical authority is independent of the order or game mode. */
-export interface ShipFlightAuthority {
-  readonly engineAvailable: boolean;
-  readonly powerAvailable: boolean;
-}
-
-export interface ShipFlightPerformance {
-  readonly combatSpeed: number;
-  readonly omnidirectional?: boolean;
-  readonly turnRateRadiansPerSecond: number;
-  readonly accelerationMetersPerSecond2: number;
-  readonly authority?: ShipFlightAuthority;
-  readonly maneuver?: ShipManeuverContext;
-}
-
-export interface ShipManeuverAnchor {
-  readonly kind: string;
-  readonly position: WorldPoint;
-  readonly radius: number;
-}
-
-/** Transient order inputs, not a second owner of ship or equipment state. */
-export interface ShipManeuverContext {
-  readonly boostActive?: boolean;
-  readonly boostRampSeconds?: number;
-  readonly tractorLocked?: boolean;
-  readonly tractorAvailable?: boolean;
-  readonly tractorRangeMeters?: number;
-  readonly anchors?: readonly ShipManeuverAnchor[];
-  /** Optional visual observer of the actual anchor selected by the flight command. */
-  readonly onTractorAnchor?: (anchor: ShipManeuverAnchor) => void;
-}
-
-export const SHIP_BOOST_RAMP_SECONDS = 2;
 
 export function shipTractorAccelerationFactor(
   position: WorldPoint,
@@ -234,7 +212,7 @@ export function applySteeredShipThrust(
   const {
     headingError,
     translation,
-    translationMultiplier = 0.4,
+    translationMultiplier = SHIP_RCS_ACCELERATION_FACTOR,
     referenceSpeed,
     maneuver,
     ...velocityCommand

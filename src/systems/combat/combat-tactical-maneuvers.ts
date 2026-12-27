@@ -208,3 +208,27 @@ export function stalledFlank(
   }
   return null;
 }
+
+/** A minefield ship waits until its present track intersects the enemy's
+ * predicted approach, so inventory creates a real route denial rather than
+ * an arbitrary trail of mines.
+ */
+export function usefulMineCorridor(source: MutableCombatant, target: MutableCombatant): boolean {
+  const dx = source.position.x - target.position.x;
+  const dy = source.position.y - target.position.y;
+  const distanceToShip = Math.hypot(dx, dy);
+  if (distanceToShip > 720 || distanceToShip < 135) return false;
+  // Mines stay at the deployment point: the target must approach that point,
+  // not necessarily close the gap to the moving minelayer.
+  const speed = Math.hypot(target.velocity.x, target.velocity.y);
+  if (speed < 10) return distanceToShip < 400;
+  const closing = target.velocity.x * dx + target.velocity.y * dy;
+  if (closing <= 0) return false;
+  const approach = Math.max(
+    0,
+    Math.min(3, (dx * target.velocity.x + dy * target.velocity.y) / (speed * speed))
+  );
+  const closestX = target.position.x + target.velocity.x * approach;
+  const closestY = target.position.y + target.velocity.y * approach;
+  return Math.hypot(closestX - source.position.x, closestY - source.position.y) < 240;
+}

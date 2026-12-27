@@ -9,13 +9,20 @@ import { resolveCombatAsteroidContacts } from './combat-asteroid-contacts';
 import type { AsteroidImpactClaim } from './field-contact-authority';
 import { updateTractorLock } from './combat-tractor-pulse';
 import { usefulRamAttempt } from './combat-ram-opportunity';
-import { advancePowerlessDrift, combatFlightAuthority } from './combat-power-service';
+import { advancePowerlessDrift } from './combat-power-service';
 import { chooseCombatFlightIntent } from './combat-flight-intent';
+import {
+  combatSpacingPreference,
+  combatNavigationOrder,
+  spacingKindForIntent,
+  incomingRamThreat,
+  type SpacingKind,
+} from './combat-spacing-policy';
 import { boardingApproachIntent } from './combat-boarding-approach';
 import { steerCombatRoute } from './combat-route-steering';
 export { mineDetection, avoidDetectedMine } from './combat-route-steering';
 import { updateStandardCombatBoost } from './combat-standard-boost';
-import { combatManeuver, clearCombatTractorAnchor } from './combat-inertial-thrust';
+import { combatFlightPerformance, clearCombatTractorAnchor } from './combat-inertial-thrust';
 import { InertialNavigationRuntime } from '../navigation/inertial-navigation-runtime';
 import type { InertialPlanningBudget } from '../navigation/inertial-planning-budget';
 import {
@@ -34,12 +41,7 @@ import type {
   MutableMine,
 } from './strategic-combat-types';
 
-import {
-  EDGE_PADDING,
-  normalize,
-  DEFAULT_TURN_RATE,
-  DEFAULT_ACCELERATION,
-} from './strategic-combat-geometry';
+import { EDGE_PADDING, normalize } from './strategic-combat-geometry';
 
 export function resolveArenaObstacles(
   combatant: MutableCombatant,
@@ -143,27 +145,6 @@ function combatFlightObstacles(
   return obstacles;
 }
 
-function combatFlightPerformance(
-  combatant: MutableCombatant,
-  arena: StrategicCombatArenaOptions,
-  tractorLocked: boolean
-) {
-  return {
-    combatSpeed: Math.max(65, combatant.setup.combatSpeed ?? 120),
-    turnRateRadiansPerSecond: Math.max(
-      0.25,
-      combatant.setup.turnRateRadiansPerSecond ?? DEFAULT_TURN_RATE
-    ),
-    accelerationMetersPerSecond2: Math.max(
-      12,
-      combatant.setup.accelerationMetersPerSecond2 ?? DEFAULT_ACCELERATION
-    ),
-    authority: combatFlightAuthority(combatant),
-    maneuver: combatManeuver(combatant, arena, tractorLocked),
-    omnidirectional: isUncrewedDrone(combatant.setup.id, combatant.setup.shipId),
-  };
-}
-
 function combatNavigationGoal(
   combatant: MutableCombatant,
   enemy: MutableCombatant,
@@ -215,7 +196,8 @@ export function performCombatThrust(
   claimImpact?: AsteroidImpactClaim,
   budget?: InertialPlanningBudget,
   deliberateRam = false,
-  intendedDestination?: CombatPoint
+  intendedDestination?: CombatPoint,
+  spacingKind?: SpacingKind
 ): void {
   const { target, obstacles, bounds } = combatNavigationGoal(
     combatant,
@@ -229,7 +211,30 @@ export function performCombatThrust(
   const shield = combatant.setup.shieldGeometry;
   const navigationPolicy = combatNavigationPolicy(combatant, enemy, deliberateRam);
   const tractorLocked = updateTractorLock(combatant, enemy, arena);
-  const order = [combatant.tactic, deliberateRam, combatant.ramApproach?.phase ?? ''].join(':');
+  const ramThreat = !deliberateRam && incomingRamThreat(combatant, enemy);
+  const preference = combatSpacingPreference({
+    ship: combatant,
+    enemy,
+    arena,
+    desiredRange: combatant.strategy?.desiredRange ?? preferredRange(combatant),
+    kind: spacingKind,
+    ...(ramThreat
+      ? {
+          ramThreat: {
+            performance: combatFlightPerformance(enemy, arena, Boolean(enemy.tractorLockSourceId)),
+            bounds,
+          },
+        }
+      : {}),
+    speedFactor: targetSpeedFactor,
+    travel: normalize(target.x - combatant.position.x, target.y - combatant.position.y),
+  });
+  const order = combatNavigationOrder(
+    combatant,
+    deliberateRam,
+    preference ? spacingKind : undefined,
+    ramThreat && Boolean(preference)
+  );
   const previousOrder = combatant.navigationOrder;
   const changed = previousOrder !== undefined && previousOrder !== order;
   combatant.navigationOrder = order;
@@ -247,9 +252,11 @@ export function performCombatThrust(
       speedFactor: targetSpeedFactor,
       continuousFlight: targetSpeedFactor > 0 && combatant.tactic !== 'flee',
       ...navigationPolicy,
-      ...(strafeDirection
-        ? { preferredHeading: Math.atan2(headingDirection.y, headingDirection.x) }
-        : {}),
+      ...(preference
+        ? { preference }
+        : strafeDirection
+          ? { preferredHeading: Math.atan2(headingDirection.y, headingDirection.x) }
+          : {}),
     },
     deltaSeconds,
     changed ? undefined : budget
@@ -464,6 +471,7 @@ export function moveCombatant(
     budget,
     deliberateRam,
     steering.destination ??
-      (intent.kind === 'pass' && steering.clear ? combatant.flightPass?.destination : undefined)
+      (intent.kind === 'pass' && steering.clear ? combatant.flightPass?.destination : undefined),
+    spacingKindForIntent(intent.kind, steering.clear)
   );
 }

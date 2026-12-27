@@ -35,7 +35,9 @@ export function advanceSalvageInertialNavigation(
     const hold = workPoint(ship, wreck);
     const distance = Math.hypot(ship.position.x - hold.x, ship.position.y - hold.y);
     const closing = relativeWorkSpeed(ship, drift);
-    if (distance <= 32 && (fast ? closing <= 32 : relativeWorkSpeed(ship) <= 2)) {
+    // Match relative drift inside the normal rendezvous envelope; requiring
+    // near-zero world speed here causes repeated approach/brake cycles.
+    if (distance <= 32 && closing <= 32) {
       advanceSalvageWorkStationKeeping(
         ship,
         hold,

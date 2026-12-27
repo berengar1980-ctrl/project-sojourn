@@ -1,3 +1,4 @@
+import { SHIP_RCS_ACCELERATION_FACTOR } from '../../core/ship-flight-performance';
 import type { LocalShipState } from '../../core/local-space-types';
 import type { WorldPoint } from '../../core/world-types';
 import {
@@ -101,7 +102,7 @@ function advanceFixedHeadingCorrection(
   const targetSpeed = terminalApproachSpeed(
     correctionSpeed,
     remainingDistance,
-    (performance?.accelerationMetersPerSecond2 ?? 30) * (lateral ? 0.4 : 1),
+    (performance?.accelerationMetersPerSecond2 ?? 30) * SHIP_RCS_ACCELERATION_FACTOR,
     deltaSeconds
   );
   const direction = heading(ship.position, waypoint);
@@ -111,7 +112,7 @@ function advanceFixedHeadingCorrection(
     headingError: 0,
     referenceSpeed: performance?.combatSpeed ?? cruiseSpeed,
     translation: { x: Math.cos(direction), y: Math.sin(direction) },
-    translationMultiplier: lateral ? 0.4 : 1,
+    translationMultiplier: SHIP_RCS_ACCELERATION_FACTOR,
     maneuver: { ...performance?.maneuver, boostActive: false },
     targetSpeed,
     acceleration: performance?.accelerationMetersPerSecond2 ?? 30,

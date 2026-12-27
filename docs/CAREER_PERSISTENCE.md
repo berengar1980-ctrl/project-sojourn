@@ -3550,3 +3550,26 @@ Shield and hull sample buffers are transient Web Audio presentation resources.
 They are decoded from bundled OGG files on audio unlock and are not gameplay
 state. The existing volume preference, combat events and Career save schema
 are unchanged. No additional checkpoint fields or migration are required.
+
+### Tactical spacing and powered RCS
+
+The 60% powered RCS acceleration is a derived static flight parameter. Work
+station and precision speed/throttle limits remain separate order parameters.
+Combat spacing and escape preferences are derived each planning tick from
+the existing actor and target. Forecast samples and projected cooldown clocks
+are transient; the existing navigation checkpoint retains the selected command
+and elapsed time. No schema or save version changes.
+
+### Directional combat posture and minefield follow-up
+
+Weapon alignment and predicted mine corridor are derived from existing
+mounted weapons, strategy, cooldowns and pose at planning time. The existing
+navigation order/checkpoint owns the selected command. No fields or save
+schema changes.
+
+### Defensive reaction to committed ram
+
+Incoming ram risk and the detached charging-opponent forecast are derived
+from existing movement state, armor and ram phase. The existing navigation
+order and checkpoint own the replacement command; no new state fields,
+snapshot owner, save schema or migration.

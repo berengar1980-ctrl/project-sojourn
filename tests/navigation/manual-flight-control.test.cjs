@@ -61,3 +61,21 @@ advanceManualFlight(
 assert.deepEqual(ship.velocity, powerless);
 setManualFlightInput(ship, null);
 assert.equal(manualFlightInput(ship), undefined, 'autopilot releases the input lease');
+
+// Same hull, identical starting pose: lateral and reverse commands use 60%
+// of the main engine acceleration, without changing the separate brake.
+for (const [command, x, y] of [
+  [{ forward: -1 }, -1.8, 0],
+  [{ lateral: 1 }, 0, 1.8],
+  [{ forward: 1 }, 3, 0],
+]) {
+  const pilot = {
+    ...ship,
+    headingRadians: 0,
+    position: { x: 500, y: 500 },
+    velocity: { x: 0, y: 0 },
+  };
+  advanceManualFlight(pilot, { ...neutral, ...command }, flightPerformance, bounds, 0.1);
+  assert(Math.abs(pilot.velocity.x - x) < 1e-8);
+  assert(Math.abs(pilot.velocity.y - y) < 1e-8);
+}
