@@ -3559,3 +3559,10 @@ Combat spacing and escape preferences are derived each planning tick from
 the existing actor and target. Forecast samples and projected cooldown clocks
 are transient; the existing navigation checkpoint retains the selected command
 and elapsed time. No schema or save version changes.
+
+### Directional combat posture and minefield follow-up
+
+Weapon alignment and predicted mine corridor are derived from existing
+mounted weapons, strategy, cooldowns and pose at planning time. The existing
+navigation order/checkpoint owns the selected command. No fields or save
+schema changes.

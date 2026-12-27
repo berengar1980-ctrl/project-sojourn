@@ -137,11 +137,11 @@ function simulate(seed, createCombat = createStrategicCombatService) {
   }
   return { trace, digest: digest.digest('hex') };
 }
-// Strict tactical spacing / 60% RCS baseline; previous values at 68e1d298.
+// Strict posture / minefield maneuver baseline; previous values at cd9b20b.
 const legacyReference = new Map([
-  [7, 'dec7f979c71bd4d303ae555561188dd8202e0ac1ae8d0c79944c955e1fe9a17b'],
-  [19, 'e9cec05fff53b427a2f92867a2643914bec5674aa0453199a50c5dd727da60c5'],
-  [1337, '8ad28cf8073c33e89946f7ae5cdc4ca69a65181824f6a4250e1eca04d18e7ea3'],
+  [7, '105145b2e57766acbcfad0a0e973eebfd11a288c05f357858bf39166c141d86d'],
+  [19, '19c91ada94c28d32d18b1aab53137736432ae4c2969fedaa130171afb6a480ba'],
+  [1337, '43d3d492eb3af3680694ebd142524924b2ee56cbcb80a419abe7827ae37c0fdf'],
 ]);
 const mismatches = [];
 for (const seed of [7, 19, 1337]) {
@@ -163,7 +163,7 @@ for (const seed of [7, 19, 1337]) {
     mismatches.push([
       'accelerating missile 1vs1 replay for seed 7',
       first.digest,
-      'a30b32cc4b6724d88d4360babddb0dbbc4252b1d870bed25b1f8de2f950b975e',
+      '2323693b6b5304dc32110dc55af9c1e3cf42dd3423ba8222466056edc858d352',
     ]);
     assert.notEqual(first.digest, legacy.digest, 'the new flight law is exercised');
   }

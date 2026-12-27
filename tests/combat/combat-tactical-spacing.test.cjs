@@ -143,3 +143,151 @@ assert(
   Math.abs(pass.trajectory.at(-1).y - crossing.position.y) > 60,
   'passing trajectory is lateral to the collision line'
 );
+
+// A slow directional ship must recover a broadside that started stern-on,
+// not follow an orbit/route indefinitely with every battery pointing away.
+const plasma =
+  SHIP_COMPONENT_CATALOG.weapon.find((part) => part.id === 'weapon-plasma-1') ??
+  SHIP_COMPONENT_CATALOG.weapon.find((part) => part.weapon?.family === 'plasma_battery');
+assert(plasma);
+const broadsideSetup = {
+  ...setup('salvage'),
+  combatSpeed: 70,
+  accelerationMetersPerSecond2: 22,
+  turnRateRadiansPerSecond: 0.45,
+  weapons: [plasma],
+  weaponMounts: [{ slotIndex: 0, x: 0, y: -20, facing: 'port' }],
+};
+const broadsideShip = createCombatant(broadsideSetup, 'attacker', arena);
+const targetShip = createCombatant(setup('target'), 'defender', arena);
+broadsideShip.headingRadians = Math.PI;
+broadsideShip.velocity = { x: 45, y: 0 };
+targetShip.position.x = broadsideShip.position.x + 260;
+targetShip.velocity = { x: -20, y: 10 };
+broadsideShip.strategy = {
+  kind: 'broadside',
+  focus: 'broadside',
+  broadsideFacing: 'port',
+  desiredRange: 330,
+  score: 1,
+  reason: 'broadside',
+};
+broadsideShip.cooldowns = [10]; // align during reload, not only after it becomes ready
+let alignedFrames = 0;
+for (let frame = 0; frame < 100; frame++) {
+  moveCombatant(broadsideShip, targetShip, 'attacker', 0.08, arena, []);
+  targetShip.position.x += targetShip.velocity.x * 0.08;
+  targetShip.position.y += targetShip.velocity.y * 0.08;
+  if (weaponInArc(broadsideShip, targetShip.position, 0, plasma.weapon)) alignedFrames++;
+}
+console.log(
+  'broadside frames',
+  alignedFrames,
+  broadsideShip.position,
+  broadsideShip.headingRadians
+);
+assert(
+  alignedFrames >= 55,
+  'broadside steering recovers and maintains its real firing arc while reloading'
+);
+
+const mineShip = createCombatant(setup('mine-ship'), 'attacker', arena);
+const pursuer = createCombatant(setup('pursuer'), 'defender', arena);
+mineShip.tactic = 'minefield';
+mineShip.mineStock = [{ id: 'test-mine' }];
+mineShip.strategy = {
+  kind: 'minefield',
+  focus: 'mine',
+  desiredRange: 460,
+  score: 999,
+  reason: 'mine',
+};
+mineShip.cooldowns = [10];
+pursuer.headingRadians = Math.PI;
+pursuer.velocity = { x: -35, y: 0 };
+let mineFireFrames = 0;
+for (let frame = 0; frame < 60; frame++) {
+  moveCombatant(mineShip, pursuer, 'attacker', 0.08, arena, []);
+  if (weaponInArc(mineShip, pursuer.position, 0, rail.weapon)) mineFireFrames++;
+}
+console.log('mine firing frames', mineFireFrames, mineShip.position, mineShip.headingRadians);
+assert(mineFireFrames >= 45, 'minelayer retains front-gun posture during its tactical movement');
+assert(
+  mineShip.position.x < 1780,
+  'minelayer can separate through RCS without stern-first turning'
+);
+
+// The reported failure also occurs when the minelayer is ALREADY stern-first.
+// It must turn back while translating, instead of keeping that heading forever.
+const recoveringMiner = createCombatant(
+  {
+    ...setup('recovering-minelayer'),
+    combatSpeed: 70,
+    accelerationMetersPerSecond2: 22,
+    turnRateRadiansPerSecond: 0.45,
+  },
+  'attacker',
+  arena
+);
+const closingEnemy = createCombatant(setup('closing'), 'defender', arena);
+recoveringMiner.headingRadians = Math.PI;
+recoveringMiner.tactic = 'minefield';
+recoveringMiner.strategy = { ...mineShip.strategy };
+recoveringMiner.mineStock = [{ id: 'test-mine' }];
+recoveringMiner.cooldowns = [10];
+closingEnemy.position.x = recoveringMiner.position.x + 460;
+closingEnemy.velocity = { x: -20, y: 10 };
+let recoveredFrames = 0;
+for (let frame = 0; frame < 100; frame++) {
+  moveCombatant(recoveringMiner, closingEnemy, 'attacker', 0.08, arena, []);
+  closingEnemy.position.x += closingEnemy.velocity.x * 0.08;
+  closingEnemy.position.y += closingEnemy.velocity.y * 0.08;
+  if (weaponInArc(recoveringMiner, closingEnemy.position, 0, rail.weapon)) recoveredFrames++;
+}
+console.log('stern-first mine recovery frames', recoveredFrames);
+assert(
+  recoveredFrames >= 24,
+  'stern-first minelayer recovers the front arc at its physical turning rate'
+);
+
+// Full native duel: an evasive opponent denied the mine corridor. The
+// minelayer must still use its gun rather than indefinitely show its stern.
+const { createStrategicCombatService } = load(
+  root,
+  'src/systems/combat/strategic-combat-service.ts'
+);
+const { getShipMine } = load(root, 'src/data/combat/ship-mines.ts');
+const ion = getShipMine('mine-ion-1');
+const turret = SHIP_COMPONENT_CATALOG.weapon.find((part) => part.id === 'weapon1');
+const duel = createStrategicCombatService(
+  {
+    ...setup('mine-duel'),
+    combatSpeed: 70,
+    accelerationMetersPerSecond2: 22,
+    turnRateRadiansPerSecond: 0.45,
+    mines: [ion, ion, ion],
+    hullHp: 1000,
+    shieldHp: 500,
+  },
+  {
+    ...setup('mine-dodger'),
+    weapons: [turret],
+    weaponMounts: [{ slotIndex: 0, x: 0, y: 0, facing: 'forward' }],
+    hullHp: 1000,
+    shieldHp: 500,
+  },
+  1001,
+  {
+    ...arena,
+    attackerHeadingRadians: Math.PI,
+    defenderHeadingRadians: Math.PI,
+    defenderPosition: { x: 2260, y: 1300 },
+  }
+);
+duel.setTactic('attacker', 'minefield');
+let duelState = duel.getSnapshot();
+for (let frame = 0; frame < 200; frame++) duelState = duel.tick(0.08);
+assert(
+  duelState.attacker.weaponTelemetry[0].shotsFired > 0,
+  'a minelayer with only a fixed forward gun fires during a real evasive duel'
+);

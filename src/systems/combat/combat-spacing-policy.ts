@@ -5,13 +5,22 @@ import type {
 } from '../navigation/inertial-maneuver-planner';
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
 import { hostileArcDamage } from './combat-maneuver-utility';
-import { crossingLane, predictedCombatPosition } from './combat-tactical-maneuvers';
+import {
+  crossingLane,
+  predictedCombatPosition,
+  usefulMineCorridor,
+} from './combat-tactical-maneuvers';
+import { aimedHeading, weaponGroup, type WeaponPostureGroup } from './combat-weapon-posture-score';
+import { weaponInArc } from './combat-weapon-geometry';
+import { hasClearCombatShot } from './combat-line-of-sight';
 import { normalize } from './strategic-combat-geometry';
 
-export type SpacingKind = 'extend' | 'escape';
+export type SpacingKind = 'extend' | 'escape' | 'engage' | 'minefield';
 
 export function spacingKindForIntent(kind: string, clear: boolean): SpacingKind | undefined {
-  return clear && (kind === 'extend' || kind === 'escape') ? kind : undefined;
+  if (!clear || kind === 'ram' || kind === 'boarding') return undefined;
+  if (kind === 'escape' || kind === 'extend' || kind === 'minefield') return kind;
+  return 'engage';
 }
 
 interface SpacingInput {
@@ -21,6 +30,7 @@ interface SpacingInput {
   readonly desiredRange: number;
   readonly kind: SpacingKind;
   readonly speedFactor: number;
+  readonly travel?: { x: number; y: number };
 }
 
 function separation(a: MutableCombatant, b: MutableCombatant): number {
@@ -40,9 +50,60 @@ function escapeUnderThreat(input: SpacingInput): boolean {
   return separation(ship, enemy) < Math.max(250, weaponReach(enemy), weaponReach(ship)) + 100;
 }
 
+interface DirectionalBattery {
+  readonly group: WeaponPostureGroup;
+  readonly slot: number;
+  readonly range: number;
+}
+
+function directionalBatteries(input: SpacingInput): DirectionalBattery[] {
+  return input.ship.setup.weapons.flatMap((part, slot) => {
+    const group = weaponGroup(input.ship, slot);
+    if (!part.weapon || !group || group.focus === 'turret') return [];
+    return [{ group, slot, range: part.weapon.rangeMeters }];
+  });
+}
+
+function selectedBatteries(
+  input: SpacingInput,
+  batteries: DirectionalBattery[]
+): DirectionalBattery[] {
+  const strategy = input.ship.strategy;
+  if (strategy?.focus !== 'forward' && strategy?.focus !== 'broadside') return batteries;
+  const selected = batteries.filter(
+    ({ group }) =>
+      group.focus === strategy.focus &&
+      (group.focus !== 'broadside' ||
+        !strategy.broadsideFacing ||
+        group.facing === strategy.broadsideFacing)
+  );
+  return selected.length ? selected : batteries;
+}
+
+/** Directional readiness matters even while guns reload. Angular alignment
+ * gives a graded approach to the real arc rather than rewarding a blind turn. */
+function alignmentValue(
+  ours: MutableCombatant,
+  theirs: MutableCombatant,
+  batteries: DirectionalBattery[]
+): number {
+  const range = separation(ours, theirs);
+  return Math.max(
+    0,
+    ...batteries.map(({ group, slot, range: reach }) => {
+      if (range > reach * 1.15) return 0;
+      const gun = ours.setup.weapons[slot]?.weapon;
+      if (!gun) return 0;
+      const heading = aimedHeading(ours, theirs, group);
+      const alignment = (1 + Math.cos(ours.headingRadians - heading)) / 2;
+      return weaponInArc(ours, theirs.position, slot, gun) ? 1 : alignment * 0.75;
+    })
+  );
+}
+
 /** Generate tactical directions, not a second flight controller. Every command
  * is forecast and executed by the existing navigation runtime. */
-function spacingCommands(input: SpacingInput): FlightCommand[] {
+function spacingCommands(input: SpacingInput, batteries: DirectionalBattery[]): FlightCommand[] {
   const { ship, enemy, speedFactor } = input;
   const speed = Math.max(65, ship.setup.combatSpeed ?? 120) * speedFactor;
   const toward = normalize(enemy.position.x - ship.position.x, enemy.position.y - ship.position.y);
@@ -50,6 +111,18 @@ function spacingCommands(input: SpacingInput): FlightCommand[] {
   const directions = [Math.PI, Math.PI * 0.5, -Math.PI * 0.5, Math.PI * 0.75, -Math.PI * 0.75];
   const headings = [bearing, bearing + Math.PI / 2, bearing - Math.PI / 2];
   const commands: FlightCommand[] = [];
+  if (input.kind === 'engage') {
+    const direction = input.travel ?? toward;
+    const aimHeadings = [
+      ...new Set(batteries.map(({ group }) => aimedHeading(ship, enemy, group))),
+    ];
+    for (const heading of aimHeadings) {
+      commands.push({ kind: 'turn-translate', heading, direction, speed });
+      commands.push({ kind: 'turn', heading });
+      commands.push({ kind: 'turn-translate', heading, direction, speed: speed * 0.45 });
+    }
+    return commands;
+  }
   for (const offset of directions) {
     const direction = { x: Math.cos(bearing + offset), y: Math.sin(bearing + offset) };
     commands.push({ kind: 'translate', direction, speed });
@@ -77,7 +150,11 @@ function projectedEnemy(enemy: MutableCombatant, seconds: number): MutableCombat
   };
 }
 
-function spacingScore(input: SpacingInput, samples: readonly FlightForecastSample[]): number {
+function spacingScore(
+  input: SpacingInput,
+  samples: readonly FlightForecastSample[],
+  batteries: DirectionalBattery[]
+): number {
   const { ship, enemy, arena, desiredRange, kind } = input;
   const initialRange = separation(ship, enemy);
   const ownClock = { readyAt: [...ship.cooldowns], startsAt: 0 };
@@ -86,6 +163,8 @@ function spacingScore(input: SpacingInput, samples: readonly FlightForecastSampl
   let receivedDamage = 0;
   let range = initialRange;
   let unsafe = 0;
+  let alignment = 0;
+  let mineWindow = 0;
   const minimum = 155;
   for (const sample of samples) {
     const ours = { ...ship, ...sample };
@@ -96,6 +175,13 @@ function spacingScore(input: SpacingInput, samples: readonly FlightForecastSampl
     ownClock.startsAt = enemyClock.startsAt = sample.seconds;
     range = separation(ours, theirs);
     unsafe = Math.max(unsafe, minimum - range);
+    if (kind !== 'escape') alignment += alignmentValue(ours, theirs, batteries);
+    if (
+      kind === 'minefield' &&
+      ship.mineCooldown <= sample.seconds &&
+      usefulMineCorridor(ours, theirs)
+    )
+      mineWindow = 1;
   }
   const speed = Math.max(65, ship.setup.combatSpeed ?? 120);
   const damageValue =
@@ -103,9 +189,20 @@ function spacingScore(input: SpacingInput, samples: readonly FlightForecastSampl
     (2 * Math.min(1, ownDamage / health(enemy)) - 3 * Math.min(1, receivedDamage / health(ship)));
   // A short exposure can justify a crossing, but never reward staying
   // pinned at close range. Full escape retains independent exit progress.
-  const goal = Math.max(minimum, desiredRange);
-  const rangeValue = kind === 'extend' ? Math.abs(initialRange - goal) - Math.abs(range - goal) : 0;
-  return rangeValue * 0.85 + damageValue - unsafe * 2;
+  const batteryReach = Math.max(0, ...batteries.map((battery) => battery.range));
+  const goal = Math.max(
+    minimum,
+    kind === 'minefield' && batteryReach > 0
+      ? Math.min(desiredRange, batteryReach * 0.85)
+      : desiredRange
+  );
+  const rangeValue =
+    kind === 'extend' || kind === 'minefield'
+      ? Math.abs(initialRange - goal) - Math.abs(range - goal)
+      : 0;
+  const aimValue =
+    (speed * (kind === 'extend' ? 0.9 : 2.4) * alignment) / Math.max(1, samples.length);
+  return rangeValue * 0.85 + damageValue + aimValue + mineWindow * speed * 0.35 - unsafe * 2;
 }
 
 export function combatSpacingPreference(input: SpacingInput): FlightManeuverPreference | undefined {
@@ -113,9 +210,29 @@ export function combatSpacingPreference(input: SpacingInput): FlightManeuverPref
   // Degraded propulsion already uses the shared emergency-flight authority.
   if (input.ship.subsystems.engine <= 0) return undefined;
   if (input.kind === 'escape' && !escapeUnderThreat(input)) return undefined;
+  const batteries = selectedBatteries(input, directionalBatteries(input));
+  if (
+    input.kind === 'engage' &&
+    !batteries.some(
+      (battery) =>
+        separation(input.ship, input.enemy) <= battery.range * 1.2 &&
+        hasClearCombatShot(input.ship, input.enemy, battery.slot, input.arena)
+    )
+  )
+    return undefined;
   return {
-    commands: () => spacingCommands(input),
-    routeWeight: input.kind === 'escape' ? 1 : 0.15,
-    score: (samples) => spacingScore(input, samples),
+    commands: () => spacingCommands(input, batteries),
+    routeWeight: input.kind === 'escape' ? 1 : input.kind === 'engage' ? 0.75 : 0.15,
+    score: (samples) => spacingScore(input, samples, batteries),
   };
+}
+
+export function combatNavigationOrder(
+  ship: MutableCombatant,
+  ram: boolean,
+  kind?: SpacingKind
+): string {
+  const values = [ship.tactic, ram, ship.ramApproach?.phase ?? ''];
+  if (kind) values.push(kind, ship.strategy?.focus ?? '', ship.strategy?.broadsideFacing ?? '');
+  return values.join(':');
 }

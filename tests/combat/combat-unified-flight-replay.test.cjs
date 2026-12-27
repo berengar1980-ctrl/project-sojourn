@@ -59,12 +59,12 @@ const scenarios = [
     second: setup('beta', front),
   },
 ];
-// Tactical spacing / 60% RCS baseline, with deterministic repeats and
-// twelve seeded motion regressions. Previous values at 68e1d298.
+// Directional posture / minefield baseline, with deterministic repeats and
+// twelve seeded motion regressions. Previous values at cd9b20b.
 const referenceTraces = {
-  'front vs broadside': 'fbe71a5054a7041a3a3f5c43b00fbbff5fffd28beff9cddccd2c9e5493b944e2',
-  'fast vs slow': '2a4636bc8e52992d1ede92e1c84fe66b967089995f2f22b923a1cf23b736f123',
-  'both front': '57bc6942b817f3efbfccf16ae27a596a964301c50b26eace06b7abc8d5dac336',
+  'front vs broadside': '494d047eb293dae5b54b5e02f28b105dae8096bc226be50aa2897a48a299316d',
+  'fast vs slow': '37f33721a8ff4cf0069f9335a7b78f7f4f79e2143decdc7996b01a831df5e2fc',
+  'both front': 'bb4cb8f17ff69ee886edbff962c9e4552c87e8fc75658ba21b17ca5bf1874423',
 };
 function replayDigest(label, first, second) {
   assert(label, 'replay scenario identity');

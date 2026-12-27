@@ -13,6 +13,7 @@ import { advancePowerlessDrift, combatFlightAuthority } from './combat-power-ser
 import { chooseCombatFlightIntent } from './combat-flight-intent';
 import {
   combatSpacingPreference,
+  combatNavigationOrder,
   spacingKindForIntent,
   type SpacingKind,
 } from './combat-spacing-policy';
@@ -243,11 +244,14 @@ export function performCombatThrust(
         desiredRange: combatant.strategy?.desiredRange ?? preferredRange(combatant),
         kind: spacingKind,
         speedFactor: targetSpeedFactor,
+        travel: normalize(target.x - combatant.position.x, target.y - combatant.position.y),
       })
     : undefined;
-  const order =
-    [combatant.tactic, deliberateRam, combatant.ramApproach?.phase ?? ''].join(':') +
-    (preference ? ':' + spacingKind : '');
+  const order = combatNavigationOrder(
+    combatant,
+    deliberateRam,
+    preference ? spacingKind : undefined
+  );
   const previousOrder = combatant.navigationOrder;
   const changed = previousOrder !== undefined && previousOrder !== order;
   combatant.navigationOrder = order;

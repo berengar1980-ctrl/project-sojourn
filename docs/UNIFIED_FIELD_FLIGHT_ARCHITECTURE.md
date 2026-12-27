@@ -2823,3 +2823,27 @@ to slowly drifting wrecks. Salvage now hands off to the existing shared work
 positioning within its established relative-motion rendezvous envelope, rather
 than waiting for almost zero absolute motion. The existing inspection deadline
 assertions in both autopilot-main-parity and salvage-local-space-loop pass.
+
+### F05 – directional weapon posture during engagement and minefield (PR #531)
+
+The user's observed broadside and stern-first mine-layer regression reopens
+the tactical selection, not the physical integrator. Previously only extend
+and escape used the sampled maneuver utility, while minefield focus bypassed
+directional aiming. The same preference now evaluates ordinary engagement
+and minefield commands with actual mounted weapon groups, future directional
+alignment during reload, live firing arcs and cooldowns. Mine corridor
+prediction has one implementation in combat-tactical-maneuvers, shared by
+deployment and the forecast. RCS, swept contact detection, explicit ram and
+boarding, exit goals and immediate hazard avoidance retain their owners.
+When the gun lane is blocked, route progress takes precedence over alignment.
+No new physical or persistent state; existing navigation order invalidates
+the old command when the selected posture changes.
+
+Behavioral comparison against cd9b20b: a slow port-battery ship initially
+misaligned against a moving target has 61 of 100 frames in arc versus 38.
+A stern-first minelayer with a slow turn regains 32 of 100 frames in arc
+(previously zero in the same sweep); an already aligned minelayer retains the
+forward arc through 60 of 60 frames. Existing close-pass, asteroid priority
+and dense detour assertions remain binding. Historical hashes are preserved
+in cd9b20b; intentional replay changes retain strict deterministic checks and
+the twelve motion limits. F01–F09 checklist unchanged; visual acceptance open.

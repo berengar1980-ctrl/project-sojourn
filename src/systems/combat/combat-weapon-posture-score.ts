@@ -35,7 +35,7 @@ function matches(a: WeaponPostureGroup, b: WeaponPostureGroup): boolean {
   return a.focus === b.focus && a.facing === b.facing;
 }
 
-function aimedHeading(
+export function aimedHeading(
   ship: MutableCombatant,
   enemy: MutableCombatant,
   group: WeaponPostureGroup
