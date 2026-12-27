@@ -3566,3 +3566,10 @@ Weapon alignment and predicted mine corridor are derived from existing
 mounted weapons, strategy, cooldowns and pose at planning time. The existing
 navigation order/checkpoint owns the selected command. No fields or save
 schema changes.
+
+### Defensive reaction to committed ram
+
+Incoming ram risk and the detached charging-opponent forecast are derived
+from existing movement state, armor and ram phase. The existing navigation
+order and checkpoint own the replacement command; no new state fields,
+snapshot owner, save schema or migration.

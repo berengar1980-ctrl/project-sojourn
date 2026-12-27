@@ -291,3 +291,119 @@ assert(
   duelState.attacker.weaponTelemetry[0].shotsFired > 0,
   'a minelayer with only a fixed forward gun fires during a real evasive duel'
 );
+
+// The attacker switches from ordinary motion to a charge while the existing
+// spacing command is still active. The response must invalidate that command,
+// not wait for its normal replan interval or require a particular ship class.
+const { performCombatThrust } = load(root, 'src/systems/combat/strategic-combat-movement.ts');
+const { advanceFlightManeuver } = load(root, 'src/systems/navigation/inertial-maneuver-planner.ts');
+const { shipContact } = load(root, 'src/systems/combat/combat-ship-contact-geometry.ts');
+const { ramExposure, ramKineticDamage } = load(root, 'src/systems/combat/combat-ram-risk.ts');
+
+function chargeTrial(gap, turnRate, warn) {
+  const defender = createCombatant(
+    {
+      ...setup('spacing-defender'),
+      weapons: [plasma],
+      weaponMounts: [{ slotIndex: 0, x: 0, y: 0, facing: 'port' }],
+      shieldHp: 70,
+      hullHp: 120,
+      combatSpeed: 90,
+      accelerationMetersPerSecond2: 35,
+      turnRateRadiansPerSecond: turnRate,
+    },
+    'attacker',
+    arena
+  );
+  const rammer = createCombatant(
+    {
+      ...setup('rammer'),
+      combatSpeed: 180,
+      accelerationMetersPerSecond2: 55,
+      turnRateRadiansPerSecond: 0.7,
+    },
+    'defender',
+    arena
+  );
+  defender.headingRadians = Math.PI / 2;
+  defender.velocity = { x: -25, y: 0 };
+  rammer.position = { x: defender.position.x + gap, y: defender.position.y };
+  rammer.headingRadians = Math.PI;
+  rammer.velocity = { x: -95, y: 0 };
+  defender.strategy = { ...broadsideShip.strategy, desiredRange: 450 };
+  let initialCommand,
+    reaction,
+    damage = 0,
+    exposure = 0;
+  let mainDrive = false;
+  for (let frame = 0; frame < 80; frame++) {
+    if (frame === 1 && warn) rammer.ramApproach = { phase: 'impact', side: 1 };
+    const before = JSON.stringify(rammer);
+    performCombatThrust(
+      defender,
+      rammer,
+      0.08,
+      arena,
+      { x: 0, y: 1 },
+      0.88,
+      { x: -1, y: 0 },
+      undefined,
+      undefined,
+      false,
+      undefined,
+      'extend'
+    );
+    assert.equal(JSON.stringify(rammer), before, 'opponent prediction is detached');
+    const command = defender.navigationCheckpoint.plan.maneuver;
+    if (frame === 0) initialCommand = command.kind;
+    if (frame === 1) reaction = command.kind;
+    mainDrive ||= defender.longitudinalThrust > 0.5;
+    advanceFlightManeuver(
+      rammer,
+      {
+        kind: 'drive',
+        heading: Math.atan2(
+          defender.position.y - rammer.position.y,
+          defender.position.x - rammer.position.x
+        ),
+        speed: 180,
+      },
+      {
+        combatSpeed: 180,
+        accelerationMetersPerSecond2: 55,
+        turnRateRadiansPerSecond: 0.7,
+      },
+      0.08
+    );
+    const contact = shipContact(defender, rammer);
+    if (contact.distance <= contact.required) {
+      exposure = ramExposure(defender, contact.normal.x, contact.normal.y);
+      const closing =
+        (defender.velocity.x - rammer.velocity.x) * contact.normal.x +
+        (defender.velocity.y - rammer.velocity.y) * contact.normal.y;
+      damage = ramKineticDamage(closing) * exposure;
+      break;
+    }
+  }
+  return { initialCommand, reaction, mainDrive, damage, exposure };
+}
+
+const blindClose = chargeTrial(230, 0.75, false);
+const warnedClose = chargeTrial(230, 0.75, true);
+assert.equal(blindClose.initialCommand, 'translate');
+assert.equal(warnedClose.initialCommand, 'translate', 'normal spacing still uses RCS');
+assert.notEqual(
+  warnedClose.reaction,
+  'translate',
+  'ram phase immediately invalidates lateral drift'
+);
+assert(
+  warnedClose.exposure < 1.3 && blindClose.exposure > 1.8,
+  'close charge turns a broadside hit into a protected contact'
+);
+assert(warnedClose.damage < blindClose.damage * 0.7, 'close charge reduces impact damage');
+const blindFar = chargeTrial(380, 0.75, false);
+const warnedFar = chargeTrial(380, 0.75, true);
+assert(warnedFar.mainDrive, 'a distant charging opponent prompts powered evasion');
+assert(warnedFar.damage < blindFar.damage * 0.7, 'powered evasion reduces closing impact damage');
+console.log('ram defense', { blindClose, warnedClose, blindFar, warnedFar });

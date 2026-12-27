@@ -13,26 +13,20 @@ import {
   type ShipFlightPerformance,
 } from '../../core/ship-flight-physics';
 
-import type { FlightCommand, FlightManeuver } from '../../core/inertial-navigation-types';
+import type {
+  FlightCommand,
+  FlightManeuver,
+  FlightForecastSample,
+  FlightManeuverPreference,
+  FlightPlanCheckpoint,
+} from '../../core/inertial-navigation-types';
 export type {
   FlightCommand,
   FlightManeuver,
   FlightManeuverSequence,
+  FlightForecastSample,
+  FlightManeuverPreference,
 } from '../../core/inertial-navigation-types';
-
-export interface FlightForecastSample {
-  readonly seconds: number;
-  readonly position: WorldPoint;
-  readonly velocity: WorldPoint;
-  readonly headingRadians: number;
-}
-
-/** Optional goal utility; the same commands, swept contacts and integrator remain authoritative. */
-export interface FlightManeuverPreference {
-  readonly commands: () => readonly FlightManeuver[];
-  readonly routeWeight: number;
-  readonly score: (samples: readonly FlightForecastSample[]) => number;
-}
 
 export interface ManeuverPlanningInput {
   readonly ship: PhysicalShipState;
@@ -55,16 +49,12 @@ export interface ManeuverPlanningInput {
   readonly preference?: FlightManeuverPreference;
 }
 
-export interface ManeuverPlan {
-  readonly maneuver: FlightManeuver;
-  readonly trajectory: readonly WorldPoint[];
-  readonly safe: boolean;
+/** Runtime score augments the existing persisted flight-plan shape. */
+export interface ManeuverPlan extends FlightPlanCheckpoint {
   readonly score: number;
-  readonly contactSeconds?: number;
-  readonly durationSeconds: number;
 }
 
-const STEP = 0.05;
+export const FLIGHT_FORECAST_STEP_SECONDS = 0.05;
 
 function range(a: WorldPoint, b: WorldPoint): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -402,7 +392,7 @@ function forecast(
   const samples: FlightForecastSample[] = [];
   let effort = 0;
   for (let time = 0; time < horizon - 0.000001;) {
-    const seconds = Math.min(STEP, horizon - time);
+    const seconds = Math.min(FLIGHT_FORECAST_STEP_SECONDS, horizon - time);
     const start = obstacles.length ? { ...trial.position } : trial.position;
     advanceManeuverSequence(trial, maneuver, trialPerformance, time, seconds, input.bounds);
     if (recordTrajectory) trajectory.push({ ...trial.position });
@@ -414,7 +404,13 @@ function forecast(
         maneuver,
         trajectory,
         safe: false,
-        score: -Infinity,
+        score:
+          input.preference?.contactScore?.({
+            seconds: time + seconds,
+            position: trial.position,
+            velocity: trial.velocity,
+            headingRadians: trial.headingRadians,
+          }) ?? -Infinity,
         contactSeconds: time + seconds,
         durationSeconds: time + seconds,
       };
@@ -463,7 +459,12 @@ function impactVelocityPenalty(input: ManeuverPlanningInput, trial: PhysicalShip
 
 function betterPlan(plan: ManeuverPlan, best: ManeuverPlan | undefined): boolean {
   if (!best || (plan.safe && (!best.safe || plan.score > best.score))) return true;
-  return !best.safe && !plan.safe && (plan.contactSeconds ?? 0) > (best.contactSeconds ?? 0);
+  return (
+    !best.safe &&
+    !plan.safe &&
+    ((plan.contactSeconds ?? 0) > (best.contactSeconds ?? 0) ||
+      (plan.contactSeconds === best.contactSeconds && plan.score > best.score))
+  );
 }
 
 function searchCandidates(
@@ -483,7 +484,7 @@ function searchCandidates(
 
 /** Bounded receding-horizon search. Samples commands, never a reference polyline. */
 export function planFlightManeuver(input: ManeuverPlanningInput): ManeuverPlan {
-  const horizon = Math.max(STEP, Math.min(6, input.horizonSeconds ?? 3));
+  const horizon = Math.max(FLIGHT_FORECAST_STEP_SECONDS, Math.min(6, input.horizonSeconds ?? 3));
   const obstacles = nearbyObstacles(input, horizon);
   const previous = remainingManeuver(input);
   const compact =

@@ -1,3 +1,12 @@
+import type { ShipFlightBounds, ShipFlightPerformance } from '../../core/ship-flight-physics';
+import {
+  advanceFlightManeuver,
+  FLIGHT_FORECAST_STEP_SECONDS,
+  detachedFlightPerformance,
+} from '../navigation/inertial-maneuver-planner';
+import { ramExposure, ramKineticDamage } from './combat-ram-risk';
+import { shipContact } from './combat-ship-contact-geometry';
+import { directionalHullDamage } from './strategic-combat-damage';
 import type { FlightCommand } from '../../core/inertial-navigation-types';
 import type {
   FlightForecastSample,
@@ -6,6 +15,7 @@ import type {
 import type { MutableCombatant, StrategicCombatArenaOptions } from './strategic-combat-types';
 import { hostileArcDamage } from './combat-maneuver-utility';
 import {
+  combatInterceptSeconds,
   crossingLane,
   predictedCombatPosition,
   usefulMineCorridor,
@@ -28,9 +38,79 @@ interface SpacingInput {
   readonly enemy: MutableCombatant;
   readonly arena: StrategicCombatArenaOptions;
   readonly desiredRange: number;
-  readonly kind: SpacingKind;
+  readonly kind?: SpacingKind | undefined;
+  readonly ramThreat?: RamThreat | undefined;
   readonly speedFactor: number;
   readonly travel?: { x: number; y: number };
+}
+
+interface RamThreat {
+  readonly performance: ShipFlightPerformance;
+  readonly bounds: ShipFlightBounds;
+}
+
+/** Only an actual committed charge near enough to intercept changes the order. */
+export function incomingRamThreat(ship: MutableCombatant, enemy: MutableCombatant): boolean {
+  if (ship === enemy || enemy.hullHp <= 0 || enemy.ramApproach?.phase !== 'impact') return false;
+  const { distance, required } = shipContact(ship, enemy);
+  const ownSpeed = Math.hypot(ship.velocity.x, ship.velocity.y);
+  const enemySpeed = Math.max(
+    Math.hypot(enemy.velocity.x, enemy.velocity.y),
+    Math.max(65, enemy.setup.combatSpeed ?? 120) * (enemy.boostActive ? 1.65 : 1)
+  );
+  return distance - required <= (ownSpeed + enemySpeed) * 4.5;
+}
+
+/** Use the actual flight integrator to forecast a powered, velocity-led charge,
+ * once per preference evaluation. The attacker itself is never mutated. */
+function ramForecast(input: SpacingInput) {
+  const { ship, enemy, ramThreat } = input;
+  if (!ramThreat) return undefined;
+  const trial = { ...enemy, position: { ...enemy.position }, velocity: { ...enemy.velocity } };
+  const performance = detachedFlightPerformance(ramThreat.performance);
+  const target = predictedCombatPosition(ship, combatInterceptSeconds(enemy, ship, 2));
+  const command: FlightCommand = {
+    kind: 'drive',
+    heading: Math.atan2(target.y - enemy.position.y, target.x - enemy.position.x),
+    speed: performance.combatSpeed,
+  };
+  const frames: MutableCombatant[] = [
+    { ...trial, position: { ...trial.position }, velocity: { ...trial.velocity } },
+  ];
+  // Same integration step as normal command forecasts. Cache the samples for
+  // all candidate evaluations instead of running a second search for the enemy.
+  const at = (seconds: number): MutableCombatant => {
+    const index = Math.round(seconds / FLIGHT_FORECAST_STEP_SECONDS);
+    while (frames.length <= index) {
+      advanceFlightManeuver(
+        trial,
+        command,
+        performance,
+        FLIGHT_FORECAST_STEP_SECONDS,
+        ramThreat.bounds
+      );
+      frames.push({ ...trial, position: { ...trial.position }, velocity: { ...trial.velocity } });
+    }
+    return frames[index]!;
+  };
+  return at;
+}
+
+/** Risk grows with predicted closing speed and time to the actual contact
+ * envelope. A clear crossing is preferred; if contact is imminent the same
+ * directional damage law used by live impacts values the protected bow. */
+function ramRisk(ours: MutableCombatant, theirs: MutableCombatant): number {
+  const { distance, required, normal } = shipContact(ours, theirs);
+  const closing =
+    (ours.velocity.x - theirs.velocity.x) * normal.x +
+    (ours.velocity.y - theirs.velocity.y) * normal.y;
+  if (closing <= 0) return 0;
+  const timeToContact = Math.max(0, distance - required) / closing;
+  const urgency = Math.max(0, 1 - timeToContact / 2.5);
+  const damage = ramKineticDamage(closing) * ramExposure(ours, normal.x, normal.y);
+  const shield = Math.min(ours.shieldHp, damage);
+  const hull = directionalHullDamage(ours, damage - shield, theirs.position);
+  return urgency * (damage / 90 + hull / health(ours));
 }
 
 function separation(a: MutableCombatant, b: MutableCombatant): number {
@@ -111,6 +191,21 @@ function spacingCommands(input: SpacingInput, batteries: DirectionalBattery[]): 
   const directions = [Math.PI, Math.PI * 0.5, -Math.PI * 0.5, Math.PI * 0.75, -Math.PI * 0.75];
   const headings = [bearing, bearing + Math.PI / 2, bearing - Math.PI / 2];
   const commands: FlightCommand[] = [];
+  if (input.ramThreat && input.kind) {
+    // Full main-engine thrust along either crossing lane, away from the
+    // charge, or toward it for protected-bow alignment. No prescribed turn.
+    for (const heading of [
+      ship.headingRadians,
+      bearing,
+      bearing + Math.PI,
+      bearing + Math.PI / 2,
+      bearing - Math.PI / 2,
+    ]) {
+      commands.push({ kind: 'drive', heading, speed: Math.max(65, ship.setup.combatSpeed ?? 120) });
+    }
+    commands.push({ kind: 'turn', heading: bearing });
+  }
+  if (!input.kind) return commands;
   if (input.kind === 'engage') {
     const direction = input.travel ?? toward;
     const aimHeadings = [
@@ -153,7 +248,8 @@ function projectedEnemy(enemy: MutableCombatant, seconds: number): MutableCombat
 function spacingScore(
   input: SpacingInput,
   samples: readonly FlightForecastSample[],
-  batteries: DirectionalBattery[]
+  batteries: DirectionalBattery[],
+  enemyAt?: (seconds: number) => MutableCombatant
 ): number {
   const { ship, enemy, arena, desiredRange, kind } = input;
   const initialRange = separation(ship, enemy);
@@ -165,10 +261,13 @@ function spacingScore(
   let unsafe = 0;
   let alignment = 0;
   let mineWindow = 0;
+  let impactRisk = 0;
   const minimum = 155;
   for (const sample of samples) {
     const ours = { ...ship, ...sample };
-    const theirs = projectedEnemy(enemy, sample.seconds);
+    const theirs = enemyAt?.(sample.seconds) ?? projectedEnemy(enemy, sample.seconds);
+    if (enemyAt) impactRisk = Math.max(impactRisk, ramRisk(ours, theirs));
+    if (!kind) continue;
     const interval = sample.seconds - ownClock.startsAt;
     ownDamage += hostileArcDamage(ours, theirs, arena, interval, ownClock);
     receivedDamage += hostileArcDamage(theirs, ours, arena, interval, enemyClock);
@@ -184,6 +283,9 @@ function spacingScore(
       mineWindow = 1;
   }
   const speed = Math.max(65, ship.setup.combatSpeed ?? 120);
+  // An imminent kinetic hit can outweigh the marginal value of a gun arc.
+  const ramPenalty = speed * 12 * impactRisk;
+  if (!kind) return -ramPenalty;
   const damageValue =
     speed *
     (2 * Math.min(1, ownDamage / health(enemy)) - 3 * Math.min(1, receivedDamage / health(ship)));
@@ -202,16 +304,20 @@ function spacingScore(
       : 0;
   const aimValue =
     (speed * (kind === 'extend' ? 0.9 : 2.4) * alignment) / Math.max(1, samples.length);
-  return rangeValue * 0.85 + damageValue + aimValue + mineWindow * speed * 0.35 - unsafe * 2;
+  return (
+    rangeValue * 0.85 + damageValue + aimValue + mineWindow * speed * 0.35 - unsafe * 2 - ramPenalty
+  );
 }
 
 export function combatSpacingPreference(input: SpacingInput): FlightManeuverPreference | undefined {
+  if (!input.kind && !input.ramThreat) return undefined;
   if (input.ship === input.enemy || input.enemy.hullHp <= 0) return undefined;
   // Degraded propulsion already uses the shared emergency-flight authority.
   if (input.ship.subsystems.engine <= 0) return undefined;
-  if (input.kind === 'escape' && !escapeUnderThreat(input)) return undefined;
+  if (!input.ramThreat && input.kind === 'escape' && !escapeUnderThreat(input)) return undefined;
   const batteries = selectedBatteries(input, directionalBatteries(input));
   if (
+    !input.ramThreat &&
     input.kind === 'engage' &&
     !batteries.some(
       (battery) =>
@@ -220,19 +326,28 @@ export function combatSpacingPreference(input: SpacingInput): FlightManeuverPref
     )
   )
     return undefined;
+  const enemyAt = ramForecast(input);
   return {
     commands: () => spacingCommands(input, batteries),
-    routeWeight: input.kind === 'escape' ? 1 : input.kind === 'engage' ? 0.75 : 0.15,
-    score: (samples) => spacingScore(input, samples, batteries),
+    routeWeight: !input.kind || input.kind === 'escape' ? 1 : input.kind === 'engage' ? 0.75 : 0.15,
+    score: (samples) => spacingScore(input, samples, batteries, enemyAt),
+    ...(enemyAt
+      ? {
+          contactScore: (sample: FlightForecastSample) =>
+            -ramRisk({ ...input.ship, ...sample }, enemyAt(sample.seconds)),
+        }
+      : {}),
   };
 }
 
 export function combatNavigationOrder(
   ship: MutableCombatant,
   ram: boolean,
-  kind?: SpacingKind
+  kind?: SpacingKind,
+  ramThreat = false
 ): string {
   const values = [ship.tactic, ram, ship.ramApproach?.phase ?? ''];
   if (kind) values.push(kind, ship.strategy?.focus ?? '', ship.strategy?.broadsideFacing ?? '');
+  if (ramThreat) values.push('incoming-ram');
   return values.join(':');
 }

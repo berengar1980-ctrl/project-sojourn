@@ -2847,3 +2847,31 @@ forward arc through 60 of 60 frames. Existing close-pass, asteroid priority
 and dense detour assertions remain binding. Historical hashes are preserved
 in cd9b20b; intentional replay changes retain strict deterministic checks and
 the twelve motion limits. F01–F09 checklist unchanged; visual acceptance open.
+
+### F05 – defensive reaction to a committed ram (PR #531)
+
+The user's observed lateral-RCS broadside exposure during an enemy charge
+reopens tactical utility, not flight physics. A nearby opposing impact phase
+changes the existing navigation order immediately, invalidating a stale
+spacing command. The existing maneuver search has additional full-engine
+and turning candidates while its normal spacing and weapon objectives remain.
+A detached opponent forecast runs the same command integrator using the
+existing velocity-led intercept target and actual drive, boost and authority
+parameters. The score weighs approaching contact using the canonical oriented
+contact geometry, kinetic damage, directional exposure and armor; equally
+imminent unavoidable contacts have a damage-informed tiebreaker. Swept
+obstacle safety remains authoritative, and deliberate mutual ramming keeps
+its own objective. The exit destination and manual flight remain unchanged.
+There are no new ship-specific branches, save fields, or physical integrators.
+The forecast applies to the opponent of the existing combat movement order;
+it does not implement a separate multi-attacker threat selection policy.
+
+The tactical spacing regression starts with an existing lateral command,
+switches the opposing ram approach to impact, and verifies immediate
+replanning. At 230 m a broadside exposure of 1.95 falls to 0.91 and modeled
+impact damage from 49.30 to 21.46; at 380 m powered evasion reduces modeled
+impact damage from 54.23 to 11.22. The charge is simulated with the same live
+flight integrator and the defender may still be hit if outrun. Normal spacing
+and directional fire tests retain their existing assertions. The previous PR
+head 6564fa77 had completed successful GitHub quality runs. F01–F09 checklist
+unchanged; live-game acceptance and balancing remain open.

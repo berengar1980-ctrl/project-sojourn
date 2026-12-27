@@ -1,7 +1,8 @@
 import { addHullScar } from './combat-hull-scars';
 import { absorbDamage } from '../../core/layered-damage';
 import { isSecurityDrone } from '../../core/security-drone';
-import type { MutableCombatant, StrategicCombatRuntime } from './strategic-combat-types';
+import type { StrategicCombatRuntime } from './strategic-combat-types';
+import { ramExposure, ramKineticDamage } from './combat-ram-risk';
 import { shipContact } from './combat-ship-contact-geometry';
 import { directionalHullDamage } from './strategic-combat-damage';
 import {
@@ -9,19 +10,6 @@ import {
   emitRamContactSpark,
   flashCombatShipContact,
 } from './combat-ram-visual-events';
-
-function ramExposure(
-  ship: MutableCombatant,
-  contactDirectionX: number,
-  contactDirectionY: number
-): number {
-  if (isSecurityDrone(ship.setup?.id)) return 1;
-  const heading = ship.headingRadians;
-  const facing = Math.cos(heading) * contactDirectionX + Math.sin(heading) * contactDirectionY;
-  // A true side contact takes 50% more impact damage than before.
-  const normal = facing >= 0 ? 1.3 - 0.6 * facing : 1.3 - 0.3 * facing;
-  return Math.abs(facing) <= 0.45 ? normal * 1.5 : normal;
-}
 
 /** Apply one impact impulse, not continuous damage while hulls remain entangled. */
 export function applyCombatRamImpact(
@@ -50,8 +38,7 @@ export function applyCombatRamImpact(
     delete ship.ramApproach;
   }
   // Monotonic kinetic damage: boost speed always matters, with diminishing returns.
-  const energy = Math.max(0, closing - 35) ** 2;
-  const damage = closing < 35 ? 0.2 : 0.2 + 90 * (1 - Math.exp(-energy / 30000));
+  const damage = ramKineticDamage(closing);
   const firstDamage = damage * ramExposure(attacker, nx, ny);
   const secondDamage = damage * ramExposure(defender, -nx, -ny);
   flashCombatShipContact(attacker, defender, normal, closing, firstDamage, secondDamage);
