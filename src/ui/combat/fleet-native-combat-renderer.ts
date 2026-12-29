@@ -76,6 +76,10 @@ export class FleetNativeCombatRenderer {
   private readonly sprites = new FleetNativeShipSprites(this.lifecycle.requestRedraw);
   private readonly damageParticles = new Map<string, CombatHullParticles>();
   private readonly paintedShips = new Set<string>();
+  private readonly frameGeometry = new Map<
+    StrategicCombatSnapshot['attacker'],
+    ShipScreenGeometry
+  >();
   private readonly fleetWreckEffects = new CombatFleetWreckEffects();
   private hiddenShipIds: ReadonlySet<string> = new Set();
   private hiddenDamageIds: ReadonlySet<string> = new Set();
@@ -237,7 +241,7 @@ export class FleetNativeCombatRenderer {
       ships.set(duel.defender.id, duel.defender);
     }
     return pickNativeCombatShip([...ships.values()], this.hiddenShipIds, x, y, (ship) =>
-      this.shipGeometry(ship, rect.width, rect.height)
+      this.sprites.geometry(ship, rect.width, rect.height, this.camera, this.model.arena)
     );
   }
   private screen(point: Point, width: number, height: number): Point {
@@ -254,7 +258,11 @@ export class FleetNativeCombatRenderer {
     width: number,
     height: number
   ): ShipScreenGeometry {
-    return this.sprites.geometry(combatant, width, height, this.camera, this.model.arena);
+    const cached = this.frameGeometry.get(combatant);
+    if (cached) return cached;
+    const geometry = this.sprites.geometry(combatant, width, height, this.camera, this.model.arena);
+    this.frameGeometry.set(combatant, geometry);
+    return geometry;
   }
   private drawArena(width: number, height: number, timeSeconds: number): void {
     drawNativeCombatArena(
@@ -270,6 +278,7 @@ export class FleetNativeCombatRenderer {
   private draw(): void {
     if (!this.active) return;
     this.paintedShips.clear();
+    this.frameGeometry.clear();
     const rect = this.canvas.getBoundingClientRect();
     const width = rect.width;
     const height = rect.height;
@@ -360,6 +369,7 @@ export class FleetNativeCombatRenderer {
     endDetailLighting(this.context);
     this.context.restore();
     this.cinematic.finish(this.context, width, height, timeSeconds);
+    this.frameGeometry.clear();
   }
   private drawAdditionalDuels(
     width: number,

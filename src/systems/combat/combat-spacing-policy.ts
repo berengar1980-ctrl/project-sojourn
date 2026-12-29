@@ -245,11 +245,24 @@ function projectedEnemy(enemy: MutableCombatant, seconds: number): MutableCombat
   };
 }
 
+/** All candidates in one preference use the same detached opponent samples. */
+function cachedEnemyForecast(enemy: MutableCombatant) {
+  const poses = new Map<number, MutableCombatant>();
+  return (seconds: number): MutableCombatant => {
+    let pose = poses.get(seconds);
+    if (!pose) {
+      pose = projectedEnemy(enemy, seconds);
+      poses.set(seconds, pose);
+    }
+    return pose;
+  };
+}
+
 function spacingScore(
   input: SpacingInput,
   samples: readonly FlightForecastSample[],
   batteries: DirectionalBattery[],
-  enemyAt?: (seconds: number) => MutableCombatant
+  enemyAt: (seconds: number) => MutableCombatant
 ): number {
   const { ship, enemy, arena, desiredRange, kind } = input;
   const initialRange = separation(ship, enemy);
@@ -265,8 +278,8 @@ function spacingScore(
   const minimum = 155;
   for (const sample of samples) {
     const ours = { ...ship, ...sample };
-    const theirs = enemyAt?.(sample.seconds) ?? projectedEnemy(enemy, sample.seconds);
-    if (enemyAt) impactRisk = Math.max(impactRisk, ramRisk(ours, theirs));
+    const theirs = enemyAt(sample.seconds);
+    if (input.ramThreat) impactRisk = Math.max(impactRisk, ramRisk(ours, theirs));
     if (!kind) continue;
     const interval = sample.seconds - ownClock.startsAt;
     ownDamage += hostileArcDamage(ours, theirs, arena, interval, ownClock);
@@ -326,15 +339,16 @@ export function combatSpacingPreference(input: SpacingInput): FlightManeuverPref
     )
   )
     return undefined;
-  const enemyAt = ramForecast(input);
+  const ramAt = ramForecast(input);
+  const enemyAt = ramAt ?? cachedEnemyForecast(input.enemy);
   return {
     commands: () => spacingCommands(input, batteries),
     routeWeight: !input.kind || input.kind === 'escape' ? 1 : input.kind === 'engage' ? 0.75 : 0.15,
     score: (samples) => spacingScore(input, samples, batteries, enemyAt),
-    ...(enemyAt
+    ...(ramAt
       ? {
           contactScore: (sample: FlightForecastSample) =>
-            -ramRisk({ ...input.ship, ...sample }, enemyAt(sample.seconds)),
+            -ramRisk({ ...input.ship, ...sample }, ramAt(sample.seconds)),
         }
       : {}),
   };

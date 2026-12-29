@@ -185,10 +185,26 @@ function remainingManeuver(input: ManeuverPlanningInput): FlightManeuver | undef
   return remaining > 0 ? { ...previous, switchSeconds: remaining } : previous.second;
 }
 
+const COMPACT_OFFSETS = [0, -0.35, 0.35];
+const EXPANDED_OFFSETS = [-0.75, 0.75, -1.2, 1.2, -1.57, 1.57];
+const FULL_OFFSETS = [...COMPACT_OFFSETS, ...EXPANDED_OFFSETS];
+
+function addDriveCandidates(
+  commands: FlightManeuver[],
+  bearing: number,
+  speed: number,
+  offsets: readonly number[]
+): void {
+  for (const offset of offsets) {
+    commands.push({ kind: 'drive', heading: bearing + offset, speed });
+    commands.push({ kind: 'drive', heading: bearing + offset, speed: speed * 0.55 });
+  }
+}
+
 function candidates(
   input: ManeuverPlanningInput,
   previous: FlightManeuver | undefined,
-  compact: boolean
+  search: 'compact' | 'full' | 'expanded'
 ): FlightManeuver[] {
   const { ship, target, performance } = input;
   const dx = target.x - ship.position.x;
@@ -201,6 +217,11 @@ function candidates(
       ? performance.combatSpeed
       : Math.sqrt(2 * performance.accelerationMetersPerSecond2 * distance)
   );
+  if (search === 'expanded') {
+    const commands: FlightManeuver[] = [];
+    addDriveCandidates(commands, bearing, speed, EXPANDED_OFFSETS);
+    return commands;
+  }
   const commands: FlightManeuver[] = [{ kind: 'brake' }, { kind: 'coast' }];
   for (const body of input.obstacles) {
     const gap = range(ship.position, body.position);
@@ -223,13 +244,12 @@ function candidates(
     }
   }
   if (previous) commands.push(previous);
-  const offsets = compact
-    ? [0, -0.35, 0.35]
-    : [0, -0.35, 0.35, -0.75, 0.75, -1.2, 1.2, -1.57, 1.57];
-  for (const offset of offsets) {
-    commands.push({ kind: 'drive', heading: bearing + offset, speed });
-    commands.push({ kind: 'drive', heading: bearing + offset, speed: speed * 0.55 });
-  }
+  addDriveCandidates(
+    commands,
+    bearing,
+    speed,
+    search === 'compact' ? COMPACT_OFFSETS : FULL_OFFSETS
+  );
   if (distance > 0) {
     for (const offset of [0, -0.65, 0.65]) {
       commands.push({
@@ -472,10 +492,10 @@ function searchCandidates(
   obstacles: readonly FieldRouteObstacle[],
   horizon: number,
   previous: FlightManeuver | undefined,
-  compact: boolean,
+  search: 'compact' | 'full' | 'expanded',
   best?: ManeuverPlan
 ): ManeuverPlan | undefined {
-  for (const command of candidates(input, previous, compact)) {
+  for (const command of candidates(input, previous, search)) {
     const plan = forecast(input, command, obstacles, horizon, previous);
     if (betterPlan(plan, best)) best = plan;
   }
@@ -489,9 +509,11 @@ export function planFlightManeuver(input: ManeuverPlanningInput): ManeuverPlan {
   const previous = remainingManeuver(input);
   const compact =
     input.adaptiveSearch === true && (obstacles.length === 0 || input.backgroundSearch === true);
-  let best = searchCandidates(input, obstacles, horizon, previous, compact);
+  let best = searchCandidates(input, obstacles, horizon, previous, compact ? 'compact' : 'full');
   if (input.backgroundSearch && compact && obstacles.length && (!best?.safe || best.score < 1)) {
-    best = searchCandidates(input, obstacles, horizon, previous, false, best);
+    // The compact winner already includes every unchanged candidate, with
+    // its original hysteresis and tie order. Only score the additional offsets.
+    best = searchCandidates(input, obstacles, horizon, previous, 'expanded', best);
   }
   return forecast(input, best!.maneuver, obstacles, horizon, previous, true);
 }
