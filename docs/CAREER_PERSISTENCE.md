@@ -3573,3 +3573,18 @@ Incoming ram risk and the detached charging-opponent forecast are derived
 from existing movement state, armor and ram phase. The existing navigation
 order and checkpoint own the replacement command; no new state fields,
 snapshot owner, save schema or migration.
+
+### Shared flight and combat rendering performance (PR #533)
+
+The existing inertial navigation checkpoint retains its selected maneuver,
+forecast trajectory, elapsed time and other saved fields. Combat may skip
+materializing the unused presentation path; the underlying checkpoint is
+unchanged. The expanded search retains the original candidate order and
+selection semantics. Reused enemy forecasts are local to one tactical
+preference, and weapon clocks remain independent for each candidate.
+
+Static hull overlays, projected dust and wake samples, and per-frame ship
+geometry are transient rendering caches. They are rebuilt from existing
+state and are never serialized. No new gameplay owner, checkpoint field,
+save version or migration is required. Navigation checkpoint parity and
+strict combat replay tests retain their existing expected behavior.
