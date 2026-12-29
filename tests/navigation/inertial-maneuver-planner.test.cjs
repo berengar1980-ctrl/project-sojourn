@@ -160,3 +160,36 @@ assert(forwardCoast.longitudinalThrust < 0);
 advanceManeuverSequence(sideCoast, { kind: 'brake' }, flightPerformance, 0, 0.1);
 assert.equal(sideCoast.lateralCruiseThrust, undefined);
 console.log('PASS aligned coast presentation, physical thrust isolation and braking cutoff');
+
+// An unused preview must not alter navigation, RCS presentation or the checkpoint.
+const visibleClock = new InertialNavigationRuntime();
+const simulationClock = new InertialNavigationRuntime();
+const visibleInput = { ...input, ship: structuredClone(ship), obstacles: [obstacle] };
+const simulationInput = { ...visibleInput, ship: structuredClone(ship) };
+for (let frame = 0; frame < 80; frame++) {
+  visibleClock.advance(visibleInput, 0.05);
+  assert.deepEqual(simulationClock.advance(simulationInput, 0.05, undefined, false), []);
+  assert.deepEqual(simulationInput.ship, visibleInput.ship);
+  assert.deepEqual(simulationClock.exportState(), visibleClock.exportState());
+}
+console.log('PASS simulation-only navigation retains the exact pose and checkpoint');
+
+// A low-utility compact result forces expansion; common candidates are not evaluated twice.
+let commandLists = 0;
+const blocked = planFlightManeuver({
+  ...input,
+  obstacles: [{ id: 'overlap', position: { x: 0, y: 1 }, radius: 100 }],
+  adaptiveSearch: true,
+  backgroundSearch: true,
+  preference: {
+    commands: () => {
+      commandLists++;
+      return [];
+    },
+    routeWeight: 1,
+    score: () => -100000,
+  },
+});
+assert(!blocked.safe || blocked.score < 1);
+assert.equal(commandLists, 1, 'expanded search must not regenerate or forecast common candidates');
+console.log('PASS blocked navigation expands only the remaining drive candidates');

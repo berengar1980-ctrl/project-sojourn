@@ -3770,3 +3770,17 @@ an prognostizierten Posen bewertet. Flucht behält den Kartenausgang.
 RCS-Translationsbeschleunigung von 40 auf 60 Prozent geändert; Arbeits-
 und Notfallparameter bleiben erhalten. Minen folgen der tatsächlichen
 Fluchtbewegung. Keine zweite Physik oder neue Speicherautorität.
+
+## Review-Log (2026-12-29): Performance-Optimierung (PR #533)
+
+Keine Statusänderung. Die gemeinsame Flugplanung vermeidet wiederholte
+Kandidatenprognosen und unnötige Kopien des Anzeige-Flugpfads. Die taktische
+KI verwendet dieselben Gegnerprognosen und unabhängige Waffenbewertungen.
+Statische Hüllenspuren, Staubprojektionen und Schiffsgeometrie werden
+zwischengespeichert, animierte Feuerstellen bleiben vollständig erhalten.
+Die bestehende Flugphysik, Kollisionsregeln, Schadenswerte und Save-Daten
+bleiben unverändert. Die Kandidatenerzeugung und Sprite-Geometrie sind
+getrennte Zuständigkeiten innerhalb des gemeinsamen Pfads. Der letzte
+CI-Testlauf bestand 505 Tests; die beiden Architekturprüfungen werden nach
+dieser Aufteilung und Dokumentation erneut ausgeführt. Eine FPS-Messung
+auf Zielhardware sowie die visuelle Abnahme stehen noch aus.

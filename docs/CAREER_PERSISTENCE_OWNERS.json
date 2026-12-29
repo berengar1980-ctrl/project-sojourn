@@ -357,6 +357,10 @@
       "mode": "transient",
       "reason": "Per-live-pose traffic priority, progress and committed escape waypoint are reconstructed from the current route after loading; no independent physics state."
     },
+    "src/systems/navigation/inertial-maneuver-candidates.ts": {
+      "mode": "derived",
+      "reason": "Builds detached search commands from existing ship pose and performance; no gameplay state or checkpoint authority."
+    },
     "src/systems/navigation/inertial-maneuver-planner.ts": {
       "mode": "derived",
       "reason": "Pure bounded command search over detached poses; no independent mutable state or checkpoint authority."

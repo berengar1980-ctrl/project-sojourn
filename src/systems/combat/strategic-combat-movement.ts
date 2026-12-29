@@ -259,7 +259,8 @@ export function performCombatThrust(
           : {}),
     },
     deltaSeconds,
-    changed ? undefined : budget
+    changed ? undefined : budget,
+    false
   );
   combatant.navigationCheckpoint = clock.exportState();
   resolveArenaObstacles(combatant, arena, claimImpact);

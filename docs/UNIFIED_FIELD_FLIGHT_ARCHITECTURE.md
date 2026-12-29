@@ -2875,3 +2875,42 @@ flight integrator and the defender may still be hit if outrun. Normal spacing
 and directional fire tests retain their existing assertions. The previous PR
 head 6564fa77 had completed successful GitHub quality runs. F01–F09 checklist
 unchanged; live-game acceptance and balancing remain open.
+
+### F04/F05 – shared-path performance follow-up (2026-12-29)
+
+Base `9769a076`, branch `perf/shared-flight-and-combat-rendering`.
+The compact background search retains its winner and evaluates only the
+additional full-search drive offsets on expansion. Candidate order, previous
+command bonus, forecast step, swept contacts, trajectory and physical integrator
+are unchanged. Combat uses the same command clock without requesting a detached
+presentation route; checkpoint and internal predictions remain intact. Ordinary
+tactical opponent samples are reused inside one preference, with independent
+weapon clocks and line-of-sight evaluations per candidate. Ram prediction and
+order invalidation retain their existing owners.
+
+Presentation caches one static hull overlay per sprite (animated flames still
+render in original scar order), shares the frame-local projected dust clouds,
+displacement lists and wake appearance between depth layers, skips individual
+wisps only when their conservative transformed bounds are outside the canvas,
+and reuses projected combatant geometry for the current draw. The caches are
+transient and do not change game-state owners, save fields, particle density,
+texture resolution, or F01–F09 acceptance status.
+
+Local verification uses the changed files and exact base dependencies fetched
+from GitHub. All 180 seeded planner outputs matched the baseline in the local
+comparison, including the complete maneuver, score and trajectory. In the
+mixed sample the number of forecasts fell from 22,640 to 17,412; isolated
+wall-clock timing varied by scenario and did not establish a general speedup.
+Navigation, simulation-only checkpoint parity, blocked search, presentation
+cache tests, directional spacing and incoming ram tests passed. The combined
+weapon, ram approach and unified flight replays passed with their existing
+strict hashes and motion limits. Changed-file Prettier and ESLint passed. Full checkout preflight, integrated render timing,
+and target-hardware visual acceptance remain open; use the PR quality gate.
+
+Architecture follow-up after `cd6ca88d`: candidate construction is now
+located in a derived helper module and frame projections in the existing
+sprite manager. No search order, command evaluation or integrator changes.
+The prior CI run passed navigation audit and autopilot parity plus 505 unit
+test files, failing only the module-size and feature-parity gates. Local
+navigation, tactical combat, frame-cache invalidation and presentation
+regressions passed after the extraction; full updated CI remains pending.
