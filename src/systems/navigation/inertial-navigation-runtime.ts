@@ -15,6 +15,8 @@ import type { InertialPlanningBudget } from './inertial-planning-budget';
 import type { InertialNavigationCheckpoint } from '../../core/inertial-navigation-types';
 export type { InertialNavigationCheckpoint } from '../../core/inertial-navigation-types';
 
+const EMPTY_TRAJECTORY: readonly WorldPoint[] = [];
+
 /** Command clock; predicted points are never steering inputs. */
 export class InertialNavigationRuntime {
   private plan: ManeuverPlan | undefined;
@@ -92,17 +94,32 @@ export class InertialNavigationRuntime {
   advance(
     input: ManeuverPlanningInput,
     seconds: number,
-    budget?: InertialPlanningBudget
+    budget?: InertialPlanningBudget,
+    includeTrajectory = true
   ): readonly WorldPoint[] {
-    if (seconds <= 0) return this.plan?.trajectory ?? [];
+    if (seconds <= 0)
+      return includeTrajectory ? (this.plan?.trajectory ?? EMPTY_TRAJECTORY) : EMPTY_TRAJECTORY;
+    const planned = this.advanceStep(input, seconds, budget);
+    if (!includeTrajectory) return EMPTY_TRAJECTORY;
+    const plan = planned ? this.plan : undefined;
+    if (!plan) return [{ ...input.ship.position }];
+    const index = Math.min(plan.trajectory.length, Math.ceil(this.elapsed / 0.05));
+    return [{ ...input.ship.position }, ...plan.trajectory.slice(index + 1)];
+  }
+
+  private advanceStep(
+    input: ManeuverPlanningInput,
+    seconds: number,
+    budget?: InertialPlanningBudget
+  ): boolean {
     const emergency = emergencyPerformance(input.performance);
     if (emergency) {
-      const result = this.advance({ ...input, performance: emergency }, seconds, budget);
+      const result = this.advanceStep({ ...input, performance: emergency }, seconds, budget);
       input.ship.rcsOnly = true;
       delete input.ship.cruiseThrust;
       return result;
     }
-    if (this.advanceDisabledDrive(input, seconds)) return [{ ...input.ship.position }];
+    if (this.advanceDisabledDrive(input, seconds)) return false;
     input = this.resolveGoal(input, seconds);
     const ship = input.ship;
     const distance = Math.hypot(input.target.x - ship.position.x, input.target.y - ship.position.y);
@@ -111,7 +128,7 @@ export class InertialNavigationRuntime {
     this.checks++;
     const urgent = this.plan ? this.contactAhead(input) : this.contactWhileWaiting(input);
     if (this.holdWaitingPosition(input, seconds, distance, urgent)) {
-      return [{ ...ship.position }];
+      return false;
     }
     const due = !this.plan || this.elapsed >= routineInterval;
     if ((urgent || due) && (!budget || budget.claim(urgent))) {
@@ -129,7 +146,7 @@ export class InertialNavigationRuntime {
     if (!plan) {
       brakeShip(ship, seconds, input.performance, input.bounds);
       this.commandKind = 'brake';
-      return [{ ...ship.position }];
+      return false;
     }
     this.noteCommandKind(plan);
     advanceManeuverSequence(
@@ -142,8 +159,7 @@ export class InertialNavigationRuntime {
     );
     this.presentExecutedManeuver(input, plan, seconds);
     this.elapsed += seconds;
-    const index = Math.min(plan.trajectory.length, Math.ceil(this.elapsed / 0.05));
-    return [{ ...ship.position }, ...plan.trajectory.slice(index + 1)];
+    return true;
   }
 
   private presentExecutedManeuver(

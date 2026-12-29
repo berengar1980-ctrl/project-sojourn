@@ -5,14 +5,13 @@ import {
   type FieldDustCloud,
 } from './field-dust-wake';
 
-import { dustNoiseHash, getWispSprites } from './wisp-textures';
+import { dustNoiseHash, getWispSprites, wispVisibility } from './wisp-textures';
 
 type Point = { readonly x: number; readonly y: number };
 type Project = (point: Point) => Point;
 
 const TAU = Math.PI * 2;
 const WISP_COUNT = 22;
-
 function random(seed: number): number {
   return (Math.imul(seed ^ (seed >>> 16), 0x45d9f3b) >>> 0) / 4294967296;
 }
@@ -31,6 +30,7 @@ export function drawDustCloud(
   const sprites = getWispSprites('dust');
   const baseAlpha = ctx.globalAlpha * Math.min(1, opacity);
   ctx.save();
+  const visible = wispVisibility(ctx);
   const c = Math.cos(angle);
   const s = Math.sin(angle);
   for (let i = 0; i < WISP_COUNT; i++) {
@@ -55,7 +55,6 @@ export function drawDustCloud(
     const density = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(flow * 0.63 + bearing));
     const sprite = sprites[Math.floor(sample(7) * sprites.length)];
     if (!sprite) continue;
-    ctx.save();
     const center = displaceDust(
       {
         x: point.x + (x * c - y * s) * radius,
@@ -63,6 +62,8 @@ export function drawDustCloud(
       },
       displacement
     );
+    if (!visible(center, Math.hypot(size, thickness))) continue;
+    ctx.save();
     ctx.translate(center.x, center.y);
     ctx.rotate(angle + bearing * 0.5 + Math.sin(flow * 0.8) * 0.65);
     ctx.globalAlpha = baseAlpha * density;
@@ -93,15 +94,26 @@ function displaceDust(point: Point, ships: readonly DustDisplacement[]): Point {
   return { x, y };
 }
 
+interface ProjectedCloud {
+  readonly cloud: FieldDustCloud;
+  readonly point: Point;
+  readonly radius: number;
+  readonly nearby: readonly DustDisplacement[];
+}
+
+interface ProjectedPuff {
+  readonly point: Point;
+  readonly radius: number;
+  readonly opacity: number;
+  readonly angle: number;
+  readonly seed: number;
+}
+
 interface DustFrame {
   readonly key: string;
   readonly wake: FieldDustWake;
-  readonly clouds: readonly FieldDustCloud[];
-  readonly ships: readonly DustDisplacement[];
-  readonly project: Project;
-  readonly scale: number;
-  readonly width: number;
-  readonly height: number;
+  readonly clouds: readonly ProjectedCloud[];
+  readonly puffs: readonly ProjectedPuff[];
   readonly time: number;
 }
 
@@ -128,25 +140,71 @@ function fieldClouds(
   });
 }
 
+interface DustProjection {
+  readonly project: Project;
+  readonly scale: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+function outsideFrame(point: Point, extent: number, view: DustProjection): boolean {
+  return (
+    point.x + extent < 0 ||
+    point.y + extent < 0 ||
+    point.x - extent > view.width ||
+    point.y - extent > view.height
+  );
+}
+
+function projectClouds(
+  clouds: readonly FieldDustCloud[],
+  ships: readonly DustDisplacement[],
+  view: DustProjection
+): ProjectedCloud[] {
+  const result: ProjectedCloud[] = [];
+  for (const cloud of clouds) {
+    const point = view.project(cloud.position);
+    const radius = cloud.radius * view.scale;
+    const extent = radius * 2;
+    if (outsideFrame(point, extent, view)) continue;
+    const nearby = ships.filter(
+      (ship) => Math.hypot(ship.center.x - point.x, ship.center.y - point.y) < extent + ship.reach
+    );
+    result.push({ cloud, point, radius, nearby });
+  }
+  return result;
+}
+
+function projectPuffs(
+  wake: FieldDustWake,
+  clouds: readonly FieldDustCloud[],
+  time: number,
+  view: DustProjection
+): ProjectedPuff[] {
+  const result: ProjectedPuff[] = [];
+  for (const puff of wake.visiblePuffs()) {
+    const age = Math.max(0, time - puff.born);
+    const appearance = dustWakeAppearance(puff, age, clouds);
+    const point = view.project(appearance.position);
+    const radius = appearance.radius * view.scale;
+    if (appearance.opacity <= 0 || radius < 1 || outsideFrame(point, radius * 2, view)) continue;
+    result.push({
+      point,
+      radius,
+      opacity: appearance.opacity,
+      angle: puff.angle + Math.sin(puff.seed * 2.4) * 0.35,
+      seed: puff.seed,
+    });
+  }
+  return result;
+}
+
 function paintFieldDust(
   ctx: CanvasRenderingContext2D,
   frame: DustFrame,
   foreground: boolean
 ): void {
-  for (const cloud of frame.clouds) {
-    const point = frame.project(cloud.position);
-    const radius = cloud.radius * frame.scale;
-    const extent = radius * 2;
-    if (
-      point.x + extent < 0 ||
-      point.y + extent < 0 ||
-      point.x - extent > frame.width ||
-      point.y - extent > frame.height
-    )
-      continue;
-    const nearby = frame.ships.filter(
-      (ship) => Math.hypot(ship.center.x - point.x, ship.center.y - point.y) < extent + ship.reach
-    );
+  for (const { cloud, point, radius, nearby } of frame.clouds) {
     drawDustCloud(
       ctx,
       point,
@@ -164,26 +222,13 @@ function paintFieldDust(
 function paintDustWake(ctx: CanvasRenderingContext2D, frame: DustFrame, foreground: boolean): void {
   const sprites = getWispSprites('dust');
   const baseAlpha = ctx.globalAlpha;
-  for (const puff of frame.wake.visiblePuffs()) {
-    const age = Math.max(0, frame.time - puff.born);
-    const appearance = dustWakeAppearance(puff, age, frame.clouds);
-    const point = frame.project(appearance.position);
-    const radius = appearance.radius * frame.scale;
-    if (
-      appearance.opacity <= 0 ||
-      radius < 1 ||
-      point.x + radius * 2 < 0 ||
-      point.y + radius * 2 < 0 ||
-      point.x - radius * 2 > frame.width ||
-      point.y - radius * 2 > frame.height
-    )
-      continue;
-    const sprite = sprites[puff.seed % sprites.length];
+  for (const { point, radius, opacity, angle, seed } of frame.puffs) {
+    const sprite = sprites[seed % sprites.length];
     if (!sprite) continue;
     ctx.save();
     ctx.translate(point.x, point.y);
-    ctx.rotate(puff.angle + Math.sin(puff.seed * 2.4) * 0.35);
-    ctx.globalAlpha = baseAlpha * appearance.opacity * (foreground ? 0.8 : 0.55);
+    ctx.rotate(angle);
+    ctx.globalAlpha = baseAlpha * opacity * (foreground ? 0.8 : 0.55);
     ctx.drawImage(sprite, -radius * 1.45, -radius * 0.7, radius * 2.9, radius * 1.4);
     ctx.restore();
   }
@@ -208,20 +253,18 @@ export function drawFieldDust(
   const wake = previous?.key === key ? previous.wake : new FieldDustWake();
   const clouds = fieldClouds(worldWidth, worldHeight, seed, time, density);
   wake.advance(time, ships, clouds);
+  const view = { project, scale, width, height };
+  const displacement = ships.map((ship) => ({
+    center: project(ship.position),
+    reach: ship.nominalLengthMeters * scale * 2.8,
+    strength: 1.15,
+  }));
   const frame: DustFrame = {
     key,
     wake,
-    clouds,
-    project,
-    scale,
-    width,
-    height,
+    clouds: projectClouds(clouds, displacement, view),
+    puffs: projectPuffs(wake, clouds, time, view),
     time,
-    ships: ships.map((ship) => ({
-      center: project(ship.position),
-      reach: ship.nominalLengthMeters * scale * 2.8,
-      strength: 1.15,
-    })),
   };
   dustFrames.set(ctx, frame);
   paintFieldDust(ctx, frame, false);

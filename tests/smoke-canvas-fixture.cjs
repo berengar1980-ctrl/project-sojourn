@@ -29,4 +29,16 @@ function smokeCanvasFixture() {
     },
   };
 }
-module.exports = { smokeCanvasFixture };
+// A physical canvas transform may include camera roll, translation and HiDPI.
+function smokeVisibilityFixture(hidden) {
+  return {
+    canvas: { width: 800, height: 600 },
+    globalCompositeOperation: 'source-over',
+    filter: 'none',
+    shadowBlur: 0,
+    shadowOffsetX: 0,
+    shadowOffsetY: 0,
+    getTransform: () => ({ a: 2, b: 0, c: 0, d: 2, e: hidden() ? 10000 : 0, f: 100 }),
+  };
+}
+module.exports = { smokeCanvasFixture, smokeVisibilityFixture };

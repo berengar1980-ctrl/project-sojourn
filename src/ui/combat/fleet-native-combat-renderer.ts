@@ -58,7 +58,7 @@ import type {
 } from '../../systems/combat/strategic-combat-service';
 import { getShipDefinition } from '../../systems/ships';
 import { drawEmbeddedCombatThrusters } from './embedded-combat-thrusters';
-import { projectHardpoint, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { projectHardpoint } from '../ships/ship-hardpoint-projector';
 import { drawContactInsignia } from '../ships/pirate-insignia-renderer';
 import { ShipLightingRenderer } from '../ships/ship-lighting-renderer';
 import { ShieldImpactRenderer } from '../ships/shield-impact-renderer';
@@ -237,7 +237,7 @@ export class FleetNativeCombatRenderer {
       ships.set(duel.defender.id, duel.defender);
     }
     return pickNativeCombatShip([...ships.values()], this.hiddenShipIds, x, y, (ship) =>
-      this.shipGeometry(ship, rect.width, rect.height)
+      this.sprites.geometry(ship, rect.width, rect.height, this.camera, this.model.arena)
     );
   }
   private screen(point: Point, width: number, height: number): Point {
@@ -253,8 +253,8 @@ export class FleetNativeCombatRenderer {
     combatant: StrategicCombatSnapshot['attacker'],
     width: number,
     height: number
-  ): ShipScreenGeometry {
-    return this.sprites.geometry(combatant, width, height, this.camera, this.model.arena);
+  ) {
+    return this.sprites.frameGeometry(combatant, width, height, this.camera, this.model.arena);
   }
   private drawArena(width: number, height: number, timeSeconds: number): void {
     drawNativeCombatArena(
@@ -270,6 +270,7 @@ export class FleetNativeCombatRenderer {
   private draw(): void {
     if (!this.active) return;
     this.paintedShips.clear();
+    this.sprites.clearFrameGeometry();
     const rect = this.canvas.getBoundingClientRect();
     const width = rect.width;
     const height = rect.height;
@@ -360,6 +361,7 @@ export class FleetNativeCombatRenderer {
     endDetailLighting(this.context);
     this.context.restore();
     this.cinematic.finish(this.context, width, height, timeSeconds);
+    this.sprites.clearFrameGeometry();
   }
   private drawAdditionalDuels(
     width: number,
@@ -457,15 +459,8 @@ export class FleetNativeCombatRenderer {
         'below'
       );
     }
-    drawCombatShipBody(
-      this.context,
-      spriteGeometry,
-      hullRatio,
-      this.sprites.image(combatant.shipId, isDrone),
-      hardpoints,
-      this.lighting
-    );
     const image = this.sprites.image(combatant.shipId, isDrone);
+    drawCombatShipBody(this.context, spriteGeometry, hullRatio, image, hardpoints, this.lighting);
     const scale = this.camera.scale(width, height, this.model.arena.width, this.model.arena.height);
     drawCombatDamageParticles(
       this.context,

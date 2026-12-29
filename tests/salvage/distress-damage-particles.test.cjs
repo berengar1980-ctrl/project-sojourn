@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
-const { smokeCanvasFixture } = require('../smoke-canvas-fixture.cjs');
+const { smokeCanvasFixture, smokeVisibilityFixture } = require('../smoke-canvas-fixture.cjs');
 const atlas = smokeCanvasFixture();
 const root = path.resolve(__dirname, '../..');
 const { DistressDamageParticles } = loadStandaloneTypeScriptModule(
@@ -47,6 +47,29 @@ for (let i = 211; i <= 330; i++) {
 const before = smokeDraws;
 particles.update(331 / 20, { x: 651, y: 0 }, 0, 80, camera, context, 800, 600);
 assert.equal(smokeDraws, before, 'all smoke dissipates after repair');
+function smokeTrace(hideUntil) {
+  const effects = new DistressDamageParticles();
+  let frame = 0;
+  const trace = [];
+  const ctx = {
+    ...context,
+    ...smokeVisibilityFixture(() => frame <= hideUntil),
+    drawImage(sprite, x, y, w, h) {
+      trace.push({ frame, sprite, x, y, w, h, alpha: this.globalAlpha });
+    },
+  };
+  for (frame = 1; frame <= 80; frame++) {
+    effects.update(frame / 20, { x: 100 + frame, y: 100 }, 0, 80, camera, ctx, 800, 600);
+  }
+  return trace;
+}
+const visibleTrace = smokeTrace(0);
+assert(visibleTrace.some((draw) => draw.frame <= 40));
+assert.deepEqual(
+  smokeTrace(40),
+  visibleTrace.filter((draw) => draw.frame > 40),
+  'local map smoke keeps aging and drifting while outside the canvas'
+);
 atlas.restore();
 assert(read('src/ui/salvage/distress-damage-particles.ts').includes('SOURCES = ['));
 assert(read('src/app/game-controller-events.ts').includes('beginDistressRepair()'));

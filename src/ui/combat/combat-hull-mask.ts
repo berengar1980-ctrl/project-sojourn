@@ -15,6 +15,7 @@ interface SpriteMask {
   readonly hull: HullPixelMask;
   readonly canvas: HTMLCanvasElement;
   readonly context: CanvasRenderingContext2D;
+  staticKey?: string | undefined;
 }
 const masks = new WeakMap<HTMLImageElement, SpriteMask>();
 const anchors = new WeakMap<HTMLImageElement, Map<string, Point | null>>();
@@ -125,10 +126,39 @@ export function drawHullMask(
   if (!image || !scars.length) return;
   const mask = spriteMask(image);
   if (!mask) return;
+  const aspect = geometry.width / geometry.height;
+  const p = pivot(hardpoints);
+  // Dynamic flames are interleaved with the scars. Keep that exact compositing
+  // order; cache only wholly static overlays using the existing sprite canvas.
+  const key = scars.some((scar) => scar.severity >= 0.65)
+    ? undefined
+    : JSON.stringify([length, aspect, p, scars]);
+  if (key === undefined || mask.staticKey !== key) {
+    repaintHullMask(mask, image, scars, length, aspect, hardpoints, now);
+    mask.staticKey = key;
+  }
+  ctx.save();
+  ctx.translate(geometry.center.x, geometry.center.y);
+  ctx.rotate(geometry.angle);
+  const offsetX = -p.x * geometry.width;
+  const offsetY = -p.y * geometry.height;
+  ctx.drawImage(mask.canvas, offsetX, offsetY, geometry.width, geometry.height);
+  ctx.restore();
+}
+
+function repaintHullMask(
+  mask: SpriteMask,
+  image: HTMLImageElement,
+  scars: readonly HullScar[],
+  length: number,
+  aspect: number,
+  hardpoints: ShipHardpoints | undefined,
+  now: number
+): void {
   const layer = mask.context;
   layer.clearRect(0, 0, mask.width, mask.height);
   for (const scar of scars) {
-    const uv = scarUV(scar, length, geometry.width / geometry.height, image, hardpoints);
+    const uv = scarUV(scar, length, aspect, image, hardpoints);
     if (!uv) continue;
     const x = uv.x * mask.width;
     const y = uv.y * mask.height;
@@ -156,14 +186,6 @@ export function drawHullMask(
   layer.globalCompositeOperation = 'destination-in';
   layer.drawImage(image, 0, 0, mask.width, mask.height);
   layer.globalCompositeOperation = 'source-over';
-  const p = pivot(hardpoints);
-  ctx.save();
-  ctx.translate(geometry.center.x, geometry.center.y);
-  ctx.rotate(geometry.angle);
-  const offsetX = -p.x * geometry.width;
-  const offsetY = -p.y * geometry.height;
-  ctx.drawImage(mask.canvas, offsetX, offsetY, geometry.width, geometry.height);
-  ctx.restore();
 }
 
 /** Flames are attached to the damaged sprite and clipped with the same alpha mask. */

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
-const { smokeCanvasFixture } = require('../smoke-canvas-fixture.cjs');
+const { smokeCanvasFixture, smokeVisibilityFixture } = require('../smoke-canvas-fixture.cjs');
 const atlas = smokeCanvasFixture();
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
@@ -30,12 +30,14 @@ assert.equal(ship.hullScars.length, 2, 'different hits retain their individual m
 assert(Math.abs(ship.hullScars[1].weaponSource.x - 20) < 0.00001);
 assert(Math.abs(ship.hullScars[1].weaponSource.y - 100) < 0.00001);
 
-function simulate(severity) {
+function simulate(severity, hideUntil = 0) {
+  let frame = 0;
   const effects = new CombatHullParticles();
   const colors = new Map();
   const smoke = [];
   const alphaStack = [];
   const context = {
+    ...smokeVisibilityFixture(() => frame <= hideUntil),
     save() {
       alphaStack.push(this.globalAlpha);
     },
@@ -51,7 +53,7 @@ function simulate(severity) {
     arc() {},
     globalAlpha: 1,
     drawImage(sprite, x, y, w, h) {
-      smoke.push({ sprite, x, y, w, h, opacity: this.globalAlpha });
+      smoke.push({ frame, sprite, x, y, w, h, opacity: this.globalAlpha });
     },
     set fillStyle(value) {
       this.color = value;
@@ -66,6 +68,7 @@ function simulate(severity) {
   };
   const geometry = { center: { x: 200, y: 100 }, angle: 0, width: 80, height: 40 };
   for (let i = 1; i <= 100; i += 1) {
+    frame = i;
     effects.update(context, fighter, geometry, null, undefined, 80, i * 0.05, 1);
   }
   return { colors, smoke };
@@ -91,6 +94,17 @@ for (const texture of atlas.textures) {
   assert(new Set(alpha).size > 100, 'soft textured opacity, not a filled circle');
   assert(new Set(texture.pixels.filter((_, i) => i % 4 === 0)).size > 30, 'varied density shading');
 }
+
+const hidden = simulate(0.5, 50);
+assert(
+  hidden.smoke.every((draw) => draw.frame > 50),
+  'invisible smoke does not draw'
+);
+assert.deepEqual(
+  hidden.smoke,
+  medium.smoke.filter((draw) => draw.frame > 50),
+  'returning camera reveals the same living puffs without restarting their simulation'
+);
 
 const heavy = simulate(1);
 assert(heavy.colors.has('#ff8427'), 'heavy hits emit fire');

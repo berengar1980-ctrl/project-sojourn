@@ -9,6 +9,10 @@ import type { ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
 /** Shared native combat ship art and projected geometry for 1v1 and fleet. */
 export class FleetNativeShipSprites {
   private readonly images = new Map<string, HTMLImageElement>();
+  private readonly frameGeometries = new Map<
+    StrategicCombatSnapshot['attacker'],
+    ShipScreenGeometry
+  >();
 
   constructor(private readonly redraw: () => void) {}
 
@@ -28,6 +32,26 @@ export class FleetNativeShipSprites {
   destroy(): void {
     for (const image of this.images.values()) image.onload = null;
     this.images.clear();
+    this.clearFrameGeometry();
+  }
+
+  /** Only drawing uses cached projections; picking always uses geometry directly. */
+  clearFrameGeometry(): void {
+    this.frameGeometries.clear();
+  }
+
+  frameGeometry(
+    combatant: StrategicCombatSnapshot['attacker'],
+    width: number,
+    height: number,
+    camera: CombatCamera,
+    arena: StrategicCombatSnapshot['arena']
+  ): ShipScreenGeometry {
+    const cached = this.frameGeometries.get(combatant);
+    if (cached) return cached;
+    const geometry = this.geometry(combatant, width, height, camera, arena);
+    this.frameGeometries.set(combatant, geometry);
+    return geometry;
   }
 
   geometry(

@@ -1,5 +1,6 @@
 import type { SalvageSpaceViewModel } from '../../features/salvage/salvage-space-view-model';
 import type { WorldPoint } from '../../core/world-types';
+import { wispVisibility } from '../space/wisp-textures';
 import { paintDamageSmoke, smokeVentVelocity } from '../ships/damage-smoke';
 import type { MapCamera } from '../map/map-camera';
 
@@ -158,6 +159,8 @@ export class DistressDamageParticles {
     height: number
   ): void {
     ctx.save();
+    const visible = wispVisibility(ctx);
+    let alive = 0;
     for (const p of this.particles) {
       p.life -= dt;
       p.x += p.vx * dt;
@@ -167,11 +170,12 @@ export class DistressDamageParticles {
         p.vy *= Math.exp(-0.19 * dt);
       }
       if (p.life <= 0) continue;
+      this.particles[alive++] = p;
       const screen = camera.worldToScreen(p, width, height);
       const progress = 1 - p.life / p.maxLife;
       if (p.kind === 'smoke') {
         ctx.globalAlpha = 1;
-        paintDamageSmoke(ctx, screen, camera.scale(p.radius), progress, p.angle, p.seed);
+        paintDamageSmoke(ctx, screen, camera.scale(p.radius), progress, p.angle, p.seed, visible);
         continue;
       }
       const radius = camera.scale(p.radius * (1 + progress * 0.5));
@@ -182,7 +186,8 @@ export class DistressDamageParticles {
       ctx.fill();
     }
     ctx.restore();
-    this.particles = this.particles.filter((p) => p.life > 0).slice(-260);
+    this.particles.length = alive;
+    if (alive > 260) this.particles.splice(0, alive - 260);
   }
 }
 function randomSpark(seed: number, now: number, index: number): boolean {

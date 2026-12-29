@@ -87,3 +87,31 @@ export function getWispSprites(kind: WispKind): HTMLCanvasElement[] {
   wispSprites.set(kind, sprites);
   return sprites;
 }
+
+/** A rotated rectangle fits inside this circle. Check physical canvas bounds
+ * using the full current transform (including cinematic roll and HiDPI). */
+export function wispVisibility(
+  ctx: CanvasRenderingContext2D
+): (point: { readonly x: number; readonly y: number }, radius: number) => boolean {
+  if (
+    typeof ctx.getTransform !== 'function' ||
+    ctx.globalCompositeOperation !== 'source-over' ||
+    ctx.filter !== 'none' ||
+    ctx.shadowBlur !== 0 ||
+    ctx.shadowOffsetX !== 0 ||
+    ctx.shadowOffsetY !== 0
+  ) {
+    return () => true;
+  }
+  const { a, b, c, d, e, f } = ctx.getTransform();
+  const scaleX = Math.hypot(a, c);
+  const scaleY = Math.hypot(b, d);
+  const { width, height } = ctx.canvas;
+  return (point, radius) => {
+    const x = point.x * a + point.y * c + e;
+    const y = point.x * b + point.y * d + f;
+    const rx = radius * scaleX + 2;
+    const ry = radius * scaleY + 2;
+    return x + rx >= 0 && y + ry >= 0 && x - rx <= width && y - ry <= height;
+  };
+}

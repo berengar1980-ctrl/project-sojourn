@@ -3770,3 +3770,30 @@ an prognostizierten Posen bewertet. Flucht behält den Kartenausgang.
 RCS-Translationsbeschleunigung von 40 auf 60 Prozent geändert; Arbeits-
 und Notfallparameter bleiben erhalten. Minen folgen der tatsächlichen
 Fluchtbewegung. Keine zweite Physik oder neue Speicherautorität.
+
+## Review-Log (2026-12-29): Performance-Optimierung (PR #533)
+
+Keine Statusänderung. Die gemeinsame Flugplanung vermeidet wiederholte
+Kandidatenprognosen und unnötige Kopien des Anzeige-Flugpfads. Die taktische
+KI verwendet dieselben Gegnerprognosen und unabhängige Waffenbewertungen.
+Statische Hüllenspuren, Staubprojektionen und Schiffsgeometrie werden
+zwischengespeichert, animierte Feuerstellen bleiben vollständig erhalten.
+Die bestehende Flugphysik, Kollisionsregeln, Schadenswerte und Save-Daten
+bleiben unverändert. Die Kandidatenerzeugung und Sprite-Geometrie sind
+getrennte Zuständigkeiten innerhalb des gemeinsamen Pfads. Der letzte
+CI-Testlauf bestand 505 Tests; die beiden Architekturprüfungen werden nach
+dieser Aufteilung und Dokumentation erneut ausgeführt. Eine FPS-Messung
+auf Zielhardware sowie die visuelle Abnahme stehen noch aus.
+
+## Review-Log (2026-12-29): Schadensrauch und Hüllentreffer-Variation (PR #532)
+
+Keine Statusänderung. Raumkampf und lokale Karten teilen die prozedurale
+Rauchtextur und die transformierte Sichtbarkeitsprüfung mit dem Staub.
+Unsichtbare Rauch-Wisps werden nicht gezeichnet, altern und driften jedoch
+weiter. Partikelzahl, Lebensdauer, Reihenfolge und Textur bleiben unverändert;
+alte Hüllenspuren werden nur bei einer Emission erneut projiziert. Die
+Flugplanung, Gegnerprognosen, Staubprojektionen und Geometrie-Caches aus
+PR #533 bleiben erhalten. Nur Hüllentreffer erhalten die zusätzliche
+Klangvariation; die OGG-Dateien werden weiterhin einmal dekodiert. Keine
+Änderung an Gameplay oder Save-Schema. Visuelle Abnahme, Hörprobe und
+FPS-Messung auf Zielhardware stehen aus.

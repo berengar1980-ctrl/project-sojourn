@@ -1,4 +1,4 @@
-import { getWispSprites } from '../space/wisp-textures';
+import { getWispSprites, type wispVisibility } from '../space/wisp-textures';
 import type { WorldPoint } from '../../core/world-types';
 
 /** Ballistic vent gas inherits the hull's velocity at emission; it does not
@@ -36,10 +36,12 @@ export function paintDamageSmoke(
   size: number,
   progress: number,
   angle: number,
-  seed: number
+  seed: number,
+  visible: ReturnType<typeof wispVisibility>
 ): void {
   const { radius, opacity, stretch, spin } = damageSmokeAppearance(progress, size, seed);
   if (radius < 0.45 || opacity <= 0) return;
+  if (!visible(position, Math.hypot(radius * stretch, radius))) return;
   const sprites = getWispSprites('smoke');
   const sprite = sprites[Math.min(sprites.length - 1, Math.floor(seed * sprites.length))];
   if (!sprite) return;
