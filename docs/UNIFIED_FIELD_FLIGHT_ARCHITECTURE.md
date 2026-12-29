@@ -2906,3 +2906,11 @@ cache tests, directional spacing and incoming ram tests passed. The combined
 weapon, ram approach and unified flight replays passed with their existing
 strict hashes and motion limits. Changed-file Prettier and ESLint passed. Full checkout preflight, integrated render timing,
 and target-hardware visual acceptance remain open; use the PR quality gate.
+
+Architecture follow-up after `cd6ca88d`: candidate construction is now
+located in a derived helper module and frame projections in the existing
+sprite manager. No search order, command evaluation or integrator changes.
+The prior CI run passed navigation audit and autopilot parity plus 505 unit
+test files, failing only the module-size and feature-parity gates. Local
+navigation, tactical combat, frame-cache invalidation and presentation
+regressions passed after the extraction; full updated CI remains pending.

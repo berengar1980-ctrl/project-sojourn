@@ -3588,3 +3588,7 @@ geometry are transient rendering caches. They are rebuilt from existing
 state and are never serialized. No new gameplay owner, checkpoint field,
 save version or migration is required. Navigation checkpoint parity and
 strict combat replay tests retain their existing expected behavior.
+
+The follow-up separates pure candidate construction into its registered
+`derived` module and moves the frame cache to `FleetNativeShipSprites`.
+Neither is a new state owner; the same commands and projections are reused.

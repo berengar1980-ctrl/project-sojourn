@@ -1,3 +1,4 @@
+import { addCompositeCandidates, addDriveCandidates } from './inertial-maneuver-candidates';
 import { SHIP_RCS_ACCELERATION_FACTOR } from '../../core/ship-flight-performance';
 import type { PhysicalShipState } from '../../core/physical-ship-state';
 import type { FieldRouteObstacle } from '../../core/field-traffic-types';
@@ -189,18 +190,6 @@ const COMPACT_OFFSETS = [0, -0.35, 0.35];
 const EXPANDED_OFFSETS = [-0.75, 0.75, -1.2, 1.2, -1.57, 1.57];
 const FULL_OFFSETS = [...COMPACT_OFFSETS, ...EXPANDED_OFFSETS];
 
-function addDriveCandidates(
-  commands: FlightManeuver[],
-  bearing: number,
-  speed: number,
-  offsets: readonly number[]
-): void {
-  for (const offset of offsets) {
-    commands.push({ kind: 'drive', heading: bearing + offset, speed });
-    commands.push({ kind: 'drive', heading: bearing + offset, speed: speed * 0.55 });
-  }
-}
-
 function candidates(
   input: ManeuverPlanningInput,
   previous: FlightManeuver | undefined,
@@ -275,7 +264,7 @@ function candidates(
       speed: Math.min(speed, performance.combatSpeed * 0.4),
     });
   }
-  addCompositeCandidates(commands, input, bearing, speed);
+  addCompositeCandidates(commands, ship, performance, bearing, speed);
   return commands.concat(input.preference?.commands() ?? []);
 }
 
@@ -294,41 +283,6 @@ function forwardTravelPenalty(input: ManeuverPlanningInput, trial: PhysicalShipS
   );
   const error = Math.abs(flightAngleDelta(trial.headingRadians, bearing));
   return weight * input.performance.combatSpeed * 1.5 * (1 - Math.cos(error));
-}
-
-function addCompositeCandidates(
-  commands: FlightManeuver[],
-  input: ManeuverPlanningInput,
-  bearing: number,
-  speed: number
-): void {
-  const drive: FlightCommand = { kind: 'drive', heading: bearing, speed };
-  for (const offset of [-0.75, 0.75]) {
-    const heading = bearing + offset;
-    const direction = { x: Math.cos(heading), y: Math.sin(heading) };
-    const first: FlightCommand = { kind: 'drive', heading, speed };
-    commands.push({ kind: 'sequence', first, second: drive, switchSeconds: 1.2 });
-    commands.push({
-      kind: 'turn-translate',
-      heading: bearing,
-      direction,
-      speed: Math.min(speed, input.performance.combatSpeed * 0.4),
-    });
-  }
-  commands.push({ kind: 'sequence', first: { kind: 'coast' }, second: drive, switchSeconds: 0.8 });
-  const velocity = input.ship.velocity;
-  if (Math.hypot(velocity.x, velocity.y) < 1) return;
-  const reverseHeading = Math.atan2(-velocity.y, -velocity.x);
-  const angle = Math.atan2(
-    Math.sin(reverseHeading - input.ship.headingRadians),
-    Math.cos(reverseHeading - input.ship.headingRadians)
-  );
-  commands.push({
-    kind: 'sequence',
-    first: { kind: 'turn', heading: reverseHeading },
-    second: { kind: 'brake' },
-    switchSeconds: Math.abs(angle) / Math.max(0.01, input.performance.turnRateRadiansPerSecond),
-  });
 }
 
 export function detachedFlightPerformance(

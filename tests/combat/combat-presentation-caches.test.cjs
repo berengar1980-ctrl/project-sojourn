@@ -120,3 +120,32 @@ drawFieldDustForeground(frame);
 assert.equal(projections, backgroundProjections, 'both layers share projected clouds and wakes');
 assert(frame.draws > backgroundDraws, 'foreground still paints its independent wisps');
 console.log('PASS cached hull overlays, unchanged visible density and transformed dust culling');
+
+const { FleetNativeShipSprites } = load(root, 'src/ui/combat/fleet-native-ship-sprites.ts');
+const sprites = new FleetNativeShipSprites(() => {});
+const actor = {
+  id: 'test-actor',
+  shipId: 'unknown-ship',
+  position: { x: 10, y: 20 },
+  headingRadians: 0,
+};
+const arena = { width: 1000, height: 1000 };
+let shipProjections = 0;
+const camera = {
+  scale: () => 1,
+  project: (point) => {
+    shipProjections++;
+    return { ...point };
+  },
+};
+const first = sprites.frameGeometry(actor, 100, 100, camera, arena);
+assert.equal(sprites.frameGeometry(actor, 100, 100, camera, arena), first);
+assert.equal(shipProjections, 1, 'a repeated projection reuses the current drawing cache');
+const another = { ...actor, position: { x: 50, y: 60 } };
+assert.notDeepEqual(sprites.frameGeometry(another, 100, 100, camera, arena).center, first.center);
+actor.position = { x: 30, y: 40 };
+assert.notDeepEqual(sprites.geometry(actor, 100, 100, camera, arena).center, first.center);
+sprites.clearFrameGeometry();
+assert.notDeepEqual(sprites.frameGeometry(actor, 100, 100, camera, arena).center, first.center);
+sprites.destroy();
+console.log('PASS per-frame geometry reuse, snapshot identity, uncached picking and invalidation');
