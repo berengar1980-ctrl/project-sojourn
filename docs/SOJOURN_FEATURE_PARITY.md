@@ -3784,3 +3784,16 @@ getrennte Zuständigkeiten innerhalb des gemeinsamen Pfads. Der letzte
 CI-Testlauf bestand 505 Tests; die beiden Architekturprüfungen werden nach
 dieser Aufteilung und Dokumentation erneut ausgeführt. Eine FPS-Messung
 auf Zielhardware sowie die visuelle Abnahme stehen noch aus.
+
+## Review-Log (2026-12-29): Schadensrauch und Hüllentreffer-Variation (PR #532)
+
+Keine Statusänderung. Raumkampf und lokale Karten teilen die prozedurale
+Rauchtextur und die transformierte Sichtbarkeitsprüfung mit dem Staub.
+Unsichtbare Rauch-Wisps werden nicht gezeichnet, altern und driften jedoch
+weiter. Partikelzahl, Lebensdauer, Reihenfolge und Textur bleiben unverändert;
+alte Hüllenspuren werden nur bei einer Emission erneut projiziert. Die
+Flugplanung, Gegnerprognosen, Staubprojektionen und Geometrie-Caches aus
+PR #533 bleiben erhalten. Nur Hüllentreffer erhalten die zusätzliche
+Klangvariation; die OGG-Dateien werden weiterhin einmal dekodiert. Keine
+Änderung an Gameplay oder Save-Schema. Visuelle Abnahme, Hörprobe und
+FPS-Messung auf Zielhardware stehen aus.

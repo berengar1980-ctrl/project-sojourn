@@ -3592,3 +3592,16 @@ strict combat replay tests retain their existing expected behavior.
 The follow-up separates pure candidate construction into its registered
 `derived` module and moves the frame cache to `FleetNativeShipSprites`.
 Neither is a new state owner; the same commands and projections are reused.
+
+### Damage smoke and hull impact variation
+
+Combat and distress damage renderers share a cached, procedural smoke-wisp
+atlas with the existing ambient dust texture generator. Vent velocity, puff
+size, opacity, sprite selection and age are presentation-only. Hull-hit audio
+adds bounded per-voice pitch/playback-rate and high-shelf variation to the
+existing decoded OGG. Shield and destruction voice settings are unchanged.
+No gameplay state, damage law, save field or schema is added or modified.
+
+Damage-particle visibility uses the shared transformed canvas bounds test;
+particle aging, emission, cap and ordering are retained. The visibility
+predicate and compacted presentation arrays are transient, not saved.

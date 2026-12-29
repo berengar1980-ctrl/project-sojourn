@@ -51,3 +51,39 @@ export async function loadCombatImpacts(
     })
   );
 }
+
+/** Restrained variation keeps the recorded impact's attack and natural tail.
+ * Playback speed changes pitch AND duration; a broad shelf varies timbre
+ * independently so repeated hits do not sound like a pitched sequence. */
+export function hullImpactVariation(random = Math.random) {
+  return {
+    rate: 0.82 + random() * 0.36,
+    shelfDb: -5 + random() * 8,
+    shelfHz: 1800 + random() * 1200,
+  };
+}
+
+export function connectImpactVoice(
+  ctx: AudioContext,
+  source: AudioBufferSourceNode,
+  envelope: GainNode,
+  kind: CombatSound
+): void {
+  if (kind !== 'hull') {
+    source.playbackRate.value = 0.89 + Math.random() * 0.18;
+    source.connect(envelope);
+    return;
+  }
+  const variation = hullImpactVariation();
+  source.playbackRate.value = variation.rate;
+  const tone = ctx.createBiquadFilter();
+  tone.type = 'highshelf';
+  tone.frequency.value = variation.shelfHz;
+  tone.gain.value = variation.shelfDb;
+  source.connect(tone).connect(envelope);
+  source.onended = () => {
+    source.disconnect();
+    tone.disconnect();
+    envelope.disconnect();
+  };
+}

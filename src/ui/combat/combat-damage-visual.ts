@@ -1,6 +1,8 @@
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
 import type { ShipHardpoints } from '../../core/ship-types';
 import { projectHardpoint, type ShipScreenGeometry } from '../ships/ship-hardpoint-projector';
+import { wispVisibility } from '../space/wisp-textures';
+import { paintDamageSmoke, smokeVentVelocity } from '../ships/damage-smoke';
 import { drawHullMask, scarLocalScreen, scarUV } from './combat-hull-mask';
 
 type Fighter = Pick<
@@ -16,6 +18,7 @@ interface Particle extends Point {
   life: number;
   size: number;
   angle: number;
+  seed: number;
   kind: 'smoke' | 'fire' | 'metal' | 'spark';
 }
 
@@ -42,14 +45,22 @@ export class CombatHullParticles {
     const r = this.random();
     const speed = kind === 'metal' ? 12 + severity * 34 : kind === 'spark' ? 28 : 4;
     const direction = angle + (this.random() - 0.5) * 1.8;
+    const motion =
+      kind === 'smoke'
+        ? smokeVentVelocity(velocity, angle, severity, () => this.random())
+        : {
+            x: velocity.x + Math.cos(direction) * speed,
+            y: velocity.y + Math.sin(direction) * speed,
+          };
     this.particles.push({
       ...origin,
-      vx: velocity.x + Math.cos(direction) * speed,
-      vy: velocity.y + Math.sin(direction) * speed,
+      vx: motion.x,
+      vy: motion.y,
       age: 0,
       life: kind === 'metal' ? 2 + r * 3 : kind === 'smoke' ? 1.5 + r * 2 : 0.25 + r * 0.5,
-      size: kind === 'smoke' ? 1.8 + r * 2.5 : kind === 'metal' ? 0.6 + severity * r * 2 : 0.7 + r,
-      angle: r * Math.PI * 2,
+      size: kind === 'smoke' ? 2.4 + r * 3.2 : kind === 'metal' ? 0.6 + severity * r * 2 : 0.7 + r,
+      angle: kind === 'smoke' ? direction : r * Math.PI * 2,
+      seed: r,
       kind,
     });
   }
@@ -74,12 +85,14 @@ export class CombatHullParticles {
     }
     const cos = Math.cos(geometry.angle);
     const sin = Math.sin(geometry.angle);
-    const fresh = scars.filter((scar) => scar.id > this.latest);
-    this.latest = Math.max(this.latest, ...scars.map((scar) => scar.id));
+    const previousLatest = this.latest;
     this.emission += dt * 12;
     const emit = Math.floor(this.emission);
     this.emission -= emit;
     for (const scar of scars) {
+      this.latest = Math.max(this.latest, scar.id);
+      const fresh = scar.id > previousLatest;
+      if (!fresh && (emit === 0 || scar.severity < 0.38)) continue;
       const uv = scarUV(scar, length, geometry.width / geometry.height, image, hardpoints);
       if (!uv) continue;
       const local = scarLocalScreen(uv, geometry, hardpoints);
@@ -88,7 +101,7 @@ export class CombatHullParticles {
         y: ship.position.y + (local.x * sin + local.y * cos) / Math.max(scale, 0.0001),
       };
       const angle = Math.atan2(origin.y - ship.position.y, origin.x - ship.position.x);
-      if (fresh.includes(scar)) {
+      if (fresh) {
         const count = 2 + Math.floor(scar.severity * 10);
         for (let i = 0; i < count; i += 1) {
           this.spawn(
@@ -112,13 +125,17 @@ export class CombatHullParticles {
         }
       }
     }
-    this.particles = this.particles.filter((p) => p.age < p.life);
+    const visible = wispVisibility(ctx);
+    let alive = 0;
     for (const p of this.particles) {
+      if (p.age >= p.life) continue;
+      this.particles[alive++] = p;
       p.age += dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      this.paint(ctx, p, ship.position, geometry, scale);
+      this.paint(ctx, p, ship.position, geometry, scale, visible);
     }
+    this.particles.length = alive;
   }
 
   private paint(
@@ -126,15 +143,21 @@ export class CombatHullParticles {
     p: Particle,
     center: Point,
     geometry: ShipScreenGeometry,
-    scale: number
+    scale: number,
+    visible: ReturnType<typeof wispVisibility>
   ): void {
+    const point = {
+      x: geometry.center.x + (p.x - center.x) * scale,
+      y: geometry.center.y + (p.y - center.y) * scale,
+    };
+    if (p.kind === 'smoke') {
+      paintDamageSmoke(ctx, point, p.size * scale, p.age / p.life, p.angle, p.seed, visible);
+      return;
+    }
     const alpha = Math.max(0, 1 - p.age / p.life);
-    const radius = Math.max(0.55, p.size * scale * (p.kind === 'smoke' ? 1 + p.age : 1));
+    const radius = Math.max(0.55, p.size * scale);
     ctx.save();
-    ctx.translate(
-      geometry.center.x + (p.x - center.x) * scale,
-      geometry.center.y + (p.y - center.y) * scale
-    );
+    ctx.translate(point.x, point.y);
     ctx.globalAlpha = alpha;
     if (p.kind === 'metal') {
       ctx.rotate(p.angle + p.age * 4);
@@ -147,8 +170,7 @@ export class CombatHullParticles {
       ctx.closePath();
       ctx.fill();
     } else {
-      ctx.fillStyle = p.kind === 'smoke' ? '#55565b' : p.kind === 'fire' ? '#ff8427' : '#ffe4a8';
-      if (p.kind === 'smoke') ctx.globalAlpha *= 0.35;
+      ctx.fillStyle = p.kind === 'fire' ? '#ff8427' : '#ffe4a8';
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, Math.PI * 2);
       ctx.fill();
