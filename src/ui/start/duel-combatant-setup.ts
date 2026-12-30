@@ -9,6 +9,8 @@ import type { ShipUpgradeStage } from '../../core/ship-types';
 import { resolveShipCombatProfile, type ShipDefinition } from '../../systems/ships';
 import { createCombatShieldGeometry, type StrategicCombatantSetup } from '../../systems/combat';
 import { boardingCrewUnits, shipCrewFromCaptain } from '../../systems/combat/combat-boarding-crew';
+import { resolveShipGameplayStats } from '../../systems/ships/ship-stats';
+import { combatRadioCrew } from '../../systems/crew/crew-performance';
 import { crewDefinitionById } from '../../data/crew/crew-definitions';
 
 export interface DuelDraft {
@@ -123,9 +125,15 @@ export function duelCombatant(
     weapons: crew?.skills.weapons ?? 50,
     engineering: crew?.skills.engineering ?? 50,
   });
+  const members = crew ? shipCrewFromCaptain(ship, crew) : [];
   return {
     id: 'duelist-' + index,
-    ...(crew ? { boardingCrew: boardingCrewUnits(shipCrewFromCaptain(ship, crew)) } : {}),
+    ...(crew
+      ? {
+          boardingCrew: boardingCrewUnits(members),
+          radioCrew: combatRadioCrew(members, resolveShipGameplayStats(ship).stations),
+        }
+      : {}),
     name: 'Spieler ' + (index + 1) + ' · ' + ship.name,
     shipId: ship.id,
     nominalLengthMeters: ship.nominalLengthMeters,

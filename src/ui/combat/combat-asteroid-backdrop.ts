@@ -2,16 +2,19 @@ import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-com
 import { AsteroidBackdropRenderer } from '../space/asteroid-backdrop-renderer';
 import type { CombatCamera } from './combat-camera';
 import { hash } from './strategic-combat-renderer-math';
+import { isWreckAtmosphereArena } from '../space/wreck-field-atmosphere';
 
 type CombatArena = StrategicCombatSnapshot['arena'];
 
 /** Backdrop only on real asteroid arenas; never in empty space or wreck fields. */
 export class CombatAsteroidBackdrop {
+  readonly isWreckField: boolean;
   private readonly backdrop: AsteroidBackdropRenderer | null;
   private readonly worldWidth: number;
   private readonly worldHeight: number;
 
   constructor(context: CanvasRenderingContext2D, arena: CombatArena) {
+    this.isWreckField = isWreckAtmosphereArena(arena.asteroids ?? []);
     this.worldWidth = arena.width;
     this.worldHeight = arena.height;
     const rock = arena.asteroids?.find(
@@ -19,7 +22,8 @@ export class CombatAsteroidBackdrop {
         item.kind === 'resource' &&
         !item.debrisVariant &&
         !item.sectionVariant &&
-        !item.containerVariant
+        !item.containerVariant &&
+        !item.combatWreckVariant
     );
     if (!rock) {
       this.backdrop = null;
@@ -42,7 +46,8 @@ export class CombatAsteroidBackdrop {
           item.kind === 'resource' &&
           !item.debrisVariant &&
           !item.sectionVariant &&
-          !item.containerVariant
+          !item.containerVariant &&
+          !item.combatWreckVariant
       ).length ?? 0;
     this.backdrop = new AsteroidBackdropRenderer(
       context,

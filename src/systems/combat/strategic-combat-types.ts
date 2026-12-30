@@ -1,3 +1,4 @@
+import type { CombatRadioCrewProjection } from '../../core/crew-types';
 import type { ShipInsignia } from '../../core/ship-insignia';
 import type { InertialNavigationCheckpoint } from '../navigation/inertial-navigation-runtime';
 import type { CombatPoint, CombatShieldGeometry, FlightIdentity } from './combat-geometry-types';
@@ -92,7 +93,7 @@ export interface CombatGrapple {
   readonly tension: number;
   readonly tractorAssisted: boolean;
 }
-export interface StrategicCombatantSetup {
+export interface StrategicCombatantSetup extends CombatRadioCrewProjection {
   readonly boardingCrew?: readonly BoardingUnitTemplate[];
   readonly boardingRepairBudget?: number;
   readonly boardingRiskTolerance?: number;
@@ -150,7 +151,7 @@ export interface WeaponTelemetrySnapshot extends Readonly<WeaponTelemetry> {
   readonly mountLabel: string;
   readonly displayOrder: number;
 }
-export interface StrategicCombatantSnapshot {
+export interface StrategicCombatantSnapshot extends CombatRadioCrewProjection {
   readonly boardingCrew?: readonly BoardingUnitTemplate[];
   readonly hullScars?: readonly HullScar[];
   readonly id: string;

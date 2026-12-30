@@ -1,23 +1,15 @@
 import { createPersonalInsigniaPicker } from './insignia-picker';
-import { createPlayerProfile, type PlayerProfile } from '../../core/player-profile';
+import {
+  createPlayerProfile,
+  PORTRAIT_DEFAULTS,
+  type PortraitId,
+  type PlayerProfile,
+} from '../../core/player-profile';
 import { createPortraitPicker } from './character-editor-portraits';
 import { createSkillAllocator } from './character-editor-skills';
 import type { ShipStationDefinition } from '../../core/ship-types';
 
-export interface CharacterEditor {
-  destroy(): void;
-}
-
-export function createCharacterEditor(
-  root: HTMLElement,
-  onStart: (profile: PlayerProfile) => void,
-  onBack: () => void,
-  stations: readonly ShipStationDefinition[]
-): CharacterEditor {
-  const shell = document.createElement('section');
-  shell.className = 'character-editor';
-  shell.setAttribute('aria-label', 'Charakter erstellen');
-  shell.innerHTML = `
+const CHARACTER_EDITOR_MARKUP = `
     <div class="character-editor__shade" aria-hidden="true"></div>
     <main class="character-editor__layout">
       <header class="character-editor__header">
@@ -61,6 +53,21 @@ export function createCharacterEditor(
       </div>
     </main>`;
 
+export interface CharacterEditor {
+  destroy(): void;
+}
+
+export function createCharacterEditor(
+  root: HTMLElement,
+  onStart: (profile: PlayerProfile) => void,
+  onBack: () => void,
+  stations: readonly ShipStationDefinition[]
+): CharacterEditor {
+  const shell = document.createElement('section');
+  shell.className = 'character-editor';
+  shell.setAttribute('aria-label', 'Charakter erstellen');
+  shell.innerHTML = CHARACTER_EDITOR_MARKUP;
+
   const gallery = shell.querySelector<HTMLElement>('.character-editor__portraits')!;
   const previewImage = shell.querySelector<HTMLElement>('.character-editor__preview-image')!;
   const form = shell.querySelector<HTMLFormElement>('.character-editor__form')!;
@@ -69,7 +76,10 @@ export function createCharacterEditor(
   const launch = form.querySelector<HTMLButtonElement>('.character-editor__launch')!;
   const previewCaptain = shell.querySelector<HTMLElement>('[data-preview-captain]')!;
   const previewShip = shell.querySelector<HTMLElement>('[data-preview-ship]')!;
-  const portraitPicker = createPortraitPicker(gallery, previewImage);
+  const portraitPicker = createPortraitPicker(gallery, previewImage, (id) => {
+    applyPortraitDefaults(id);
+    sync();
+  });
   const allocator = createSkillAllocator(
     shell.querySelector<HTMLElement>('.character-editor__skills')!,
     stations,
@@ -78,6 +88,11 @@ export function createCharacterEditor(
   const insignia = createPersonalInsigniaPicker('Schiffswappen');
   shell.querySelector('.character-editor__insignia')!.append(insignia.element);
   let submitted = false;
+
+  const applyPortraitDefaults = (id: PortraitId): void => {
+    captain.value = PORTRAIT_DEFAULTS[id].captainName;
+    ship.value = PORTRAIT_DEFAULTS[id].shipName;
+  };
 
   const sync = (): void => {
     previewCaptain.textContent = captain.value.trim() || 'UNBENANNT';
@@ -105,6 +120,7 @@ export function createCharacterEditor(
     .querySelector<HTMLButtonElement>('.character-editor__back')!
     .addEventListener('click', onBack);
 
+  applyPortraitDefaults(portraitPicker.selectedPortrait());
   sync();
   root.replaceChildren(shell);
   return { destroy: () => shell.remove() };

@@ -3605,3 +3605,26 @@ No gameplay state, damage law, save field or schema is added or modified.
 Damage-particle visibility uses the shared transformed canvas bounds test;
 particle aging, emission, cap and ordering are retained. The visibility
 predicate and compacted presentation arrays are transient, not saved.
+
+### Crew combat radio
+
+The combat setup projects the existing, available roster and station assignments
+into deeply frozen presentation-only radio crew metadata. For synthetic duels
+and NPC rosters without manual station assignments the existing crew order is
+mapped to the ship's station list. The runtime snapshot reuses this immutable
+projection rather than allocating a second crew roster each frame. It is
+reconstructed when the combat setup is created/restored; no combat checkpoint
+or career save field changes. Radio event cursors, cooldowns, chosen dialogue
+variants, portrait load state and window minimization are transient viewport
+state. The independent full-hide setting uses the existing display preference
+storage, not Career Save. The actual damage, weapons and simulation RNG remain
+unchanged.
+
+### Portrait presets and expendable combat debris
+
+Portrait presets only initialize the existing captainName and shipName
+draft fields. User edits use the unchanged PlayerProfile persistence path.
+The combat-only throwProtected flag is derived from the native field
+owner (salvage target or asteroid deposits), not a new persistent property.
+The existing field owner and resource inventories remain authoritative.
+Radio sides and current opponent are transient viewport presentation.

@@ -1,11 +1,15 @@
 import {
   dustWakeAppearance,
   FieldDustWake,
+  hullDustDeflection,
   type DustShip,
   type FieldDustCloud,
 } from './field-dust-wake';
 
 import { dustNoiseHash, getWispSprites, wispVisibility } from './wisp-textures';
+import { drawWreckFieldAtmosphere } from './wreck-field-atmosphere';
+
+export type FieldAtmosphere = 'dust' | 'wreck';
 
 type Point = { readonly x: number; readonly y: number };
 type Project = (point: Point) => Point;
@@ -76,7 +80,9 @@ export function drawDustCloud(
 interface DustDisplacement {
   readonly center: Point;
   readonly reach: number;
-  readonly strength: number;
+  readonly length: number;
+  readonly cosine: number;
+  readonly sine: number;
 }
 
 function displaceDust(point: Point, ships: readonly DustDisplacement[]): Point {
@@ -85,11 +91,12 @@ function displaceDust(point: Point, ships: readonly DustDisplacement[]): Point {
   for (const ship of ships) {
     const dx = point.x - ship.center.x;
     const dy = point.y - ship.center.y;
-    const distance = Math.hypot(dx, dy);
-    if (distance >= ship.reach || distance < 0.001) continue;
-    const force = (1 - distance / ship.reach) ** 2 * ship.strength;
-    x += dx * force;
-    y += dy * force;
+    if (Math.abs(dx) >= ship.reach || Math.abs(dy) >= ship.reach || ship.length <= 0) continue;
+    const forward = (dx * ship.cosine + dy * ship.sine) / ship.length;
+    const lateral = (-dx * ship.sine + dy * ship.cosine) / ship.length;
+    const offset = hullDustDeflection(forward, lateral) * ship.length;
+    x -= ship.sine * offset;
+    y += ship.cosine * offset;
   }
   return { x, y };
 }
@@ -246,19 +253,31 @@ export function drawFieldDust(
   seed: number,
   time: number,
   density: number,
-  ships: readonly DustShip[] = []
+  ships: readonly DustShip[] = [],
+  atmosphere: FieldAtmosphere = 'dust'
 ): void {
+  const view = { project, scale, width, height };
+  const displacement = ships.map((ship) => ({
+    center: project(ship.position),
+    reach: ship.nominalLengthMeters * scale * 1.25,
+    length: ship.nominalLengthMeters * scale,
+    cosine: Math.cos(ship.headingRadians),
+    sine: Math.sin(ship.headingRadians),
+  }));
+  if (atmosphere === 'wreck') {
+    // Never paint a stale dense foreground cloud after a scene/mode switch.
+    dustFrames.delete(ctx);
+    const nearby = displacement.filter((ship) => !outsideFrame(ship.center, ship.reach, view));
+    drawWreckFieldAtmosphere(ctx, { ...view, worldWidth, worldHeight, seed, time }, (point) =>
+      displaceDust(point, nearby)
+    );
+    return;
+  }
   const key = seed + ':' + worldWidth + ':' + worldHeight + ':' + density;
   const previous = dustFrames.get(ctx);
   const wake = previous?.key === key ? previous.wake : new FieldDustWake();
   const clouds = fieldClouds(worldWidth, worldHeight, seed, time, density);
   wake.advance(time, ships, clouds);
-  const view = { project, scale, width, height };
-  const displacement = ships.map((ship) => ({
-    center: project(ship.position),
-    reach: ship.nominalLengthMeters * scale * 2.8,
-    strength: 1.15,
-  }));
   const frame: DustFrame = {
     key,
     wake,

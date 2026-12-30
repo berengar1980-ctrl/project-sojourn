@@ -56,9 +56,17 @@ for (const seed of [1, 53, 415, 9001]) {
 
 const arena = createDuelArena('scrap_scattered', 4242);
 const throwable = arena.asteroids.find(
-  (rock) => rock.debrisVariant && rock.radius >= 5 && rock.radius <= 35
+  (rock) => rock.debrisVariant && !rock.throwProtected && rock.radius >= 5 && rock.radius <= 35
 );
 assert(throwable, 'native salvage field must supply throwable debris');
+assert(
+  arena.asteroids.some((rock) => rock.debrisVariant && rock.throwProtected),
+  'lootable fragments must be identified separately'
+);
+assert(
+  arena.asteroids.filter((rock) => rock.containerVariant).every((rock) => rock.throwProtected)
+);
+
 const actor = {
   // Approach a real fragment; the duel generator must not add practice objects.
   position: { x: throwable.position.x - 180, y: throwable.position.y },
@@ -105,6 +113,7 @@ assert.equal(
   'captured mesh must be removed from the drifting field exactly once'
 );
 const projectile = runtime.thrownAsteroids[0];
+assert(!projectile.heldRock.throwProtected, 'the chosen fragment must not be a salvage target');
 assert(
   projectile.debrisVariant || projectile.containerVariant || projectile.sectionVariant,
   'captured projectile must keep its original 3D wreck model, not turn into an asteroid sprite'

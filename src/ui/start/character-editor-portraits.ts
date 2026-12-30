@@ -29,16 +29,14 @@ function portraitButton(portraitId: PortraitId, onSelect: () => void): HTMLButto
   button.setAttribute('aria-label', 'Porträt ' + portraitId);
   button.setAttribute('aria-pressed', 'false');
   button.append(portraitElement(portraitId));
-  const caption = document.createElement('span');
-  caption.textContent = 'PORTRÄT ' + String(portraitId).padStart(2, '0');
-  button.append(caption);
   button.addEventListener('click', onSelect);
   return button;
 }
 
 export function createPortraitPicker(
   gallery: HTMLElement,
-  previewImage: HTMLElement
+  previewImage: HTMLElement,
+  onChange: (portraitId: PortraitId) => void
 ): PortraitPicker {
   const portraitButtons = new Map<PortraitId, HTMLButtonElement>();
   let selectedPortrait: PortraitId = 1;
@@ -53,7 +51,11 @@ export function createPortraitPicker(
   };
 
   for (const portraitId of PORTRAIT_IDS) {
-    const button = portraitButton(portraitId, () => selectPortrait(portraitId));
+    const button = portraitButton(portraitId, () => {
+      if (selectedPortrait === portraitId) return;
+      selectPortrait(portraitId);
+      onChange(portraitId);
+    });
     portraitButtons.set(portraitId, button);
     gallery.append(button);
   }

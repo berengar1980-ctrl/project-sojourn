@@ -1,5 +1,6 @@
 import type { WorldPoint } from '../../core/world-types';
 import { createAsteroidOutline } from '../../core/asteroid-silhouette';
+import { getWispSprites } from './wisp-textures';
 
 interface BackdropView {
   readonly width: number;
@@ -71,6 +72,33 @@ function drawDistantRock(
   context.fill();
 }
 
+/** Bake a low-density, non-interactive haze into the existing parallax texture. */
+function bakeBackgroundDust(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  seed: number
+): void {
+  context.save();
+  context.fillStyle = 'rgba(155, 133, 111, 0.055)';
+  context.fillRect(0, 0, width, height);
+  const sprites = getWispSprites('dust');
+  const random = createRandom(seed ^ 0x31a7de05);
+  for (let row = 0; row < 4; row++) {
+    for (let column = 0; column < 4; column++) {
+      const sprite = sprites[Math.floor(random() * sprites.length)];
+      if (!sprite) continue;
+      const x = ((column + 0.25 + random() * 0.5) / 4) * width;
+      const y = ((row + 0.25 + random() * 0.5) / 4) * height;
+      const rx = width * (0.18 + random() * 0.12);
+      const ry = height * (0.18 + random() * 0.12);
+      context.globalAlpha = 0.12 + random() * 0.08;
+      context.drawImage(sprite, x - rx, y - ry, rx * 2, ry * 2);
+    }
+  }
+  context.restore();
+}
+
 /**
  * A decorative, single-texture asteroid layer. It is never part of the
  * local-space simulation and therefore cannot block routes or be selected.
@@ -102,6 +130,8 @@ export class AsteroidBackdropRenderer {
 
     const random = createRandom(seed ^ 0x6d8a72f1);
     offscreen.scale(texture.width / this.spanWidth, texture.height / this.spanHeight);
+
+    bakeBackgroundDust(offscreen, this.spanWidth, this.spanHeight, seed);
 
     const placed: { x: number; y: number; radius: number }[] = [];
     for (let index = 0; index < ROCK_COUNT[density]; index += 1) {

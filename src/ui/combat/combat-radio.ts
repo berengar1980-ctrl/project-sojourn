@@ -1,68 +1,132 @@
 import { isUncrewedDrone } from '../../core/security-drone';
+import type { CombatRadioCrewMember } from '../../core/crew-types';
+import type { ShipStationSkill } from '../../core/ship-types';
 import type { StrategicCombatSnapshot as Duel } from '../../systems/combat/strategic-combat-types';
+import { personalRadioLines, type RadioEvent } from './combat-radio-lines';
+import {
+  radioDamageCause,
+  RadioImpactTracker,
+  type RadioDamage,
+  type DamageCause,
+} from './combat-radio-impacts';
 
 type Ship = Duel['attacker'];
-type Damage = Pick<Ship, 'hullHp' | 'shieldHp' | 'subsystems'>;
 type Channel = 'BORD' | 'VERBAND' | 'OFFENER KANAL';
+type Role = ShipStationSkill | 'captain';
 type Transmission = {
-  key: string;
+  key: RadioEvent;
   priority: number;
   channel: Channel;
   sender: Ship;
-  lines: string[];
+  role: Role;
+  repeatAfter: number;
+  detail?: string;
+};
+export interface RadioMessage {
+  readonly channel: Channel;
+  readonly side: 'player' | 'opponent';
+  readonly ship: string;
+  readonly speaker: string;
+  readonly position: string;
+  readonly portrait: string | null;
+  readonly line: string;
+  readonly priority: number;
+  readonly at: number;
+}
+
+const ROLE_LABELS: Record<ShipStationSkill, string> = {
+  piloting: 'Steuerstand',
+  engineering: 'Maschinenraum',
+  weapons: 'Feuerleitung',
+  sensors: 'Sensorik',
+  mining: 'Förderdeck',
+  salvage: 'Bergungsdeck',
+  logistics: 'Logistik',
 };
 
 function connected(ship: Ship, hidden: ReadonlySet<string>) {
   return (
     ship.hullHp > 0 &&
+    ship.radioCrew?.length !== 0 &&
     ship.powerFault !== 'total' &&
     !hidden.has(ship.id) &&
     !isUncrewedDrone(ship.id, ship.shipId)
   );
 }
 
-function board(sender: Ship, key: string, priority: number, ...lines: string[]): Transmission {
-  return { sender, key, priority, lines, channel: 'BORD' };
+function opposing(
+  a: Ship,
+  b: Ship,
+  teams: Readonly<Record<string, string>>,
+  hidden: ReadonlySet<string>
+) {
+  return b.hullHp > 0 && !hidden.has(b.id) && !(teams[a.id] && teams[a.id] === teams[b.id]);
 }
 
-function damage(ship: Ship, old: Damage): Transmission | undefined {
+function call(
+  sender: Ship,
+  key: RadioEvent,
+  priority: number,
+  role: Role,
+  repeatAfter = Infinity,
+  channel: Channel = 'BORD',
+  detail?: string
+): Transmission {
+  return { sender, key, priority, role, repeatAfter, channel, ...(detail ? { detail } : {}) };
+}
+
+function causedDamage(ship: Ship, cause: DamageCause, old: RadioDamage): Transmission | undefined {
+  const down = ship.shieldHp <= 0 && old.shieldHp > 0;
+  const detail = down ? 'Schilde ausgefallen!' : undefined;
+  if (cause === 'asteroid' || cause === 'ship-contact')
+    return call(ship, cause, down ? 7 : 4, 'piloting', down ? 0 : 12, 'BORD', detail);
+  if (cause === 'mine' || cause === 'thrown-rock')
+    return call(ship, cause, down ? 7 : 5, 'sensors', down ? 0 : 12, 'BORD', detail);
+}
+
+function damage(ship: Ship, old: RadioDamage, cause: DamageCause): Transmission | undefined {
   const hp = ship.subsystems;
   const before = old.subsystems;
   if (hp && before && hp.engine < before.engine) {
-    if (hp.engine <= 0) {
-      return board(ship, 'drive-out', 10, 'Hauptantrieb ausgefallen. Nur noch Manövrierdüsen.');
-    }
-    return board(ship, 'drive', 7, 'Treffer am Antrieb!', 'Maschinenraum meldet Antriebsschaden.');
+    return hp.engine <= 0
+      ? call(ship, 'drive-out', 10, 'engineering')
+      : call(ship, 'drive', 7, 'engineering', 20);
   }
+  if (
+    ship.hullHp < old.hullHp &&
+    ship.hullHp <= ship.hullMaxHp * 0.3 &&
+    old.hullHp > ship.hullMaxHp * 0.3
+  )
+    return call(ship, 'critical', 9, 'engineering');
   if (hp && before && hp.tractor < before.tractor) {
-    if (hp.tractor <= 0) return board(ship, 'beam-out', 8, 'Traktoremitter ausgefallen.');
-    return board(ship, 'beam', 6, 'Emitter getroffen.', 'Schaden am Traktorsystem.');
+    return hp.tractor <= 0
+      ? call(ship, 'beam-out', 8, 'engineering')
+      : call(ship, 'beam', 6, 'engineering', 20);
   }
-  if (ship.hullHp < old.hullHp) {
-    if (ship.hullHp <= ship.hullMaxHp * 0.3) {
-      return board(ship, 'critical', 9, 'Hülle kritisch. Schotten zu!', 'Rumpf kurz vor Bruch!');
-    }
-    return board(ship, 'hull', 3, 'Hüllentreffer!', 'Einschlag im Rumpf. Schäden prüfen.');
-  }
-  if (ship.shieldHp < old.shieldHp) {
-    if (ship.shieldHp <= 0) return board(ship, 'down', 6, 'Schilde weg!', 'Schildfeld weg.');
-    return board(ship, 'shield', 1, 'Schilde unter Beschuss.', 'Einschläge auf dem Schild.');
-  }
+  if (ship.hullHp >= old.hullHp && ship.shieldHp >= old.shieldHp) return;
+  const collision = causedDamage(ship, cause, old);
+  if (collision) return collision;
+  if (ship.shieldHp <= 0 && old.shieldHp > 0) return call(ship, 'down', 7, 'engineering');
+  if (ship.hullHp < old.hullHp)
+    return call(ship, cause === 'weapon' ? 'hull-fire' : 'hull', 3, 'engineering', 14);
+  return call(ship, cause === 'weapon' ? 'shield' : 'shield-unknown', 1, 'engineering', 14);
 }
 
 function order(ship: Ship) {
-  if (ship.tactic === 'flee') {
-    return board(ship, 'retreat', 5, 'Kontakt abbrechen. Absetzen!', 'Loslösen. Wir ziehen ab.');
-  }
-  if (ship.ramPhase === 'flank') {
-    return board(ship, 'flank', 4, 'Seitlich ansetzen. Rammstoß vorbereiten.', 'In die Flanke!');
-  }
-  if (ship.ramPhase === 'impact') {
-    return board(ship, 'ram', 7, 'Rammkurs. Alle sichern!', 'Festhalten. Wir gehen auf Kontakt!');
-  }
+  if (ship.tactic === 'flee') return call(ship, 'retreat', 5, 'captain');
+  if (ship.ramPhase === 'flank') return call(ship, 'flank', 4, 'piloting');
+  if (ship.ramPhase === 'impact') return call(ship, 'ram', 7, 'piloting');
 }
 
-function threat(duel: Duel) {
+type Demand = 'hook' | 'lock' | 'ramming' | 'exposed';
+const response: Record<Demand, RadioEvent> = {
+  hook: 'reply-hook',
+  lock: 'reply-lock',
+  ramming: 'reply-ramming',
+  exposed: 'reply-exposed',
+};
+
+function threat(duel: Duel): Demand | undefined {
   const { attacker: a, defender: b, grapple } = duel;
   if (grapple?.owner === 'defender' && grapple.success && grapple.resolved) return 'hook';
   if (
@@ -70,101 +134,101 @@ function threat(duel: Duel) {
     a.tactic === 'flee' &&
     b.tractorRangeMeters > 0 &&
     duel.beams.some((beam) => beam.owner === 'defender' && beam.kind === 'tractor')
-  ) {
+  )
     return 'lock';
-  }
   if (b.tactic === 'flee' || b.hullHp <= b.hullMaxHp * 0.3) return;
   if (b.ramPhase === 'impact' && a.shieldHp <= 0) return 'ramming';
   if (a.shieldHp <= 0 && a.hullHp <= a.hullMaxHp * 0.3 && b.readyWeapons > 0) return 'exposed';
 }
 
-const demands = {
-  hook: [
-    'Die Leine sitzt. Legt die Waffen nieder.',
-    'Wir haben euch am Haken. Öffnet die Schleusen.',
-    'Die Verbindung steht. Spart euch den Widerstand.',
-  ],
-  lock: [
-    'Ihr hängt im Strahl. Antrieb abschalten.',
-    'Ihr kommt hier nicht mehr weg. Spart den Treibstoff.',
-    'Wir halten euch fest. Stellt die Maschinen ab.',
-  ],
-  ramming: [
-    'Räumt den Kurs oder wir brechen durch.',
-    'Mal sehen, was euer Kiel noch aushält.',
-    'Wir schneiden euch in zwei.',
-  ],
-  exposed: [
-    'Ihre Hülle versagt. Stellen Sie das Feuer ein.',
-    'Euer Kahn bricht auf. Wollt ihr mit ihm sterben?',
-    'Noch eine Salve. Oder ihr streicht die Flagge.',
-  ],
-};
-
-const replies = {
-  hook: 'Ihr wollt an Bord? Wir erwarten euch an der Schleuse.',
-  lock: 'Ihr habt uns am Strahl. Noch habt ihr uns nicht an Bord.',
-  ramming: 'Rudergänger, aus seiner Bahn! Schnell!',
-  exposed: 'Hier spricht die Brücke. Wir ergeben uns nicht.',
-};
-
-function warning(sender: Ship, key: keyof typeof demands): Transmission {
-  const pirate = sender.pirateMark || sender.factionId === 'pirates';
-  const second = sender.pirateMark === 'black-tide' || sender.factionId === 'pirates2';
-  const voice = second ? 2 : pirate ? 1 : 0;
-  return { sender, key, priority: 3, lines: [demands[key][voice]!], channel: 'OFFENER KANAL' };
+function chooseSpeaker(ship: Ship, role: Role): CombatRadioCrewMember | undefined {
+  const crew = ship.radioCrew ?? [];
+  const captain = crew.find((member) => member.captain);
+  if (role === 'captain') return captain ?? crew[0];
+  return crew.find((member) => member.station === role) ?? captain ?? crew[0];
 }
 
-function support(
-  duels: readonly Duel[],
-  teams: Readonly<Record<string, string>>,
-  hidden: ReadonlySet<string>,
-  previous: ReadonlyMap<string, Damage>
-): Transmission | undefined {
-  const { attacker: lead, defender: target } = duels[0]!;
-  const team = teams[lead.id];
-  if (!team || team === teams[target.id]) return;
-  for (const duel of duels) {
-    const sender = duel.attacker;
-    if (sender.id === lead.id || teams[sender.id] !== team) continue;
-    if (duel.winner || duel.defender.id !== target.id || !connected(sender, hidden)) continue;
-    const old = previous.get(sender.id);
-    if (!old) continue;
-    const channel = 'VERBAND';
-    if (sender.shieldHp <= 0 && old.shieldHp > 0) {
-      const lines = ['Schilde ausgefallen. Brauchen Deckung!', 'Wir liegen offen. Deckt uns!'];
-      return { sender, key: 'cover', priority: 5, channel, lines };
-    }
-    if (sender.ramPhase === 'impact' && sender.tactic !== 'flee') {
-      const lines = ['Haltet unsere Bahn frei. Wir rammen!', 'Aus der Flugbahn. Rammstoß!'];
-      return { sender, key: 'clear', priority: 4, channel, lines };
-    }
-  }
+function position(member: CombatRadioCrewMember | undefined, role: Role): string {
+  if (role === 'captain') return 'Kapitän · Brücke';
+  if (member?.captain)
+    return 'Kapitän · ' + (member.station ? ROLE_LABELS[member.station] : 'Brücke');
+  return ROLE_LABELS[member?.station ?? role];
 }
 
-/** Per encounter. A repeated event stays suppressed even if another wording is available. */
+/** Encounter-local, independent from simulation RNG. No immediate repetition, and
+ * recurring damage may speak again only after its event cooldown. */
 export class CombatRadio {
-  private readonly used = new Set<string>();
-  private readonly spoken = new Set<string>();
+  private readonly used = new Map<string, number>();
+  private readonly spoken = new Map<string, string>();
+  private readonly impacts = new RadioImpactTracker();
   private externalAt = -Infinity;
-  private reply?: { enemy: string; key: keyof typeof demands; at: number };
+  private reply?: { enemy: string; key: Demand; at: number };
   private at = -Infinity;
   private priority = 0;
-  private message = '';
+  private message: RadioMessage | null = null;
+  private pending?: { call: Transmission; until: number };
+  private contact = '';
+  private contactAt = -Infinity;
+  private ownId = '';
+  private opponentId = '';
+  private mineContact = false;
 
-  private send(call: Transmission, now: number): boolean {
-    const { channel, key, priority, sender, lines } = call;
-    const event = JSON.stringify([sender.id, channel, key]);
-    if (this.used.has(event)) return false;
-    if (now - this.at < 4 && (priority <= this.priority || now - this.at < 1)) return false;
-    const options = lines.filter((line) => !this.spoken.has(line));
-    if (!options.length) return false;
-    const line = options[Math.floor(now * 1000) % options.length]!;
-    this.used.add(event);
-    this.spoken.add(line);
+  constructor(private readonly random: () => number = Math.random) {}
+
+  private eventId(transmission: Transmission): string {
+    return JSON.stringify([transmission.sender.id, transmission.channel, transmission.key]);
+  }
+
+  private send(transmission: Transmission, now: number): boolean {
+    const { channel, key, priority, sender, role, repeatAfter, detail } = transmission;
+    const event = this.eventId(transmission);
+    const last = this.used.get(event);
+    if (last !== undefined && now - last < repeatAfter) return false;
+    if (now - this.at < 4 && (priority <= this.priority || now - this.at < 0.35)) return false;
+    const member = chooseSpeaker(sender, role);
+    const voice = JSON.stringify([sender.id, member?.id ?? role, key]);
+    const pirate = Boolean(
+      sender.pirateMark || sender.factionId === 'pirates' || sender.factionId === 'pirates2'
+    );
+    const options = personalRadioLines(key, member, pirate).filter(
+      (line) => line !== this.spoken.get(voice)
+    );
+    const line = options[Math.floor(this.random() * options.length)] ?? options[0]!;
+    this.used.set(event, now);
+    this.spoken.set(voice, line);
     this.at = now;
     this.priority = priority;
-    this.message = channel + ' / ' + (sender.name || sender.id) + ' · ' + line;
+    this.message = {
+      channel,
+      side: sender.id === this.ownId ? 'player' : 'opponent',
+      ship: sender.name || sender.id,
+      speaker: member?.name ?? (role === 'captain' ? sender.name || sender.id : ROLE_LABELS[role]),
+      position: position(member, role),
+      portrait: member?.portraitAssetUrl ?? null,
+      line: detail ? line + ' ' + detail : line,
+      priority,
+      at: now,
+    };
+    return true;
+  }
+
+  private queueHit(hit: Transmission | undefined, now: number) {
+    if (!hit) return;
+    const last = this.used.get(this.eventId(hit));
+    if (last !== undefined && now - last < hit.repeatAfter) return;
+    if (!this.pending || now > this.pending.until || hit.priority >= this.pending.call.priority)
+      this.pending = { call: hit, until: now + 4 };
+  }
+
+  private sendPending(now: number, minimum: number) {
+    const pending = this.pending;
+    if (!pending) return false;
+    if (now > pending.until) {
+      delete this.pending;
+      return false;
+    }
+    if (pending.call.priority < minimum || !this.send(pending.call, now)) return false;
+    delete this.pending;
     return true;
   }
 
@@ -172,47 +236,111 @@ export class CombatRadio {
     duels: readonly Duel[],
     teams: Readonly<Record<string, string>>,
     hidden: ReadonlySet<string>,
-    previous: ReadonlyMap<string, Damage>,
+    previous: ReadonlyMap<string, RadioDamage>,
     now: number,
     replay: boolean
   ): void {
-    const duel = duels[0]!;
-    const { attacker: a, defender: b } = duel;
-    const old = previous.get(a.id);
-    if (replay || !old || !connected(a, hidden) || duel.winner) {
+    const impacts = this.impacts.sample(duels);
+    const duel = duels[0];
+    if (!duel || replay) {
       this.silence();
       return;
     }
-    const hit = damage(a, old);
-    if (hit && hit.priority >= 5 && this.send(hit, now)) return;
-    if (b.hullHp <= 0 || hidden.has(b.id)) {
+    const { attacker: a, defender: b } = duel;
+    this.focus(a, b);
+    const old = previous.get(a.id);
+    if (!old || !connected(a, hidden) || duel.winner) {
+      this.silence();
+      return;
+    }
+    const cause =
+      a.hullHp < old.hullHp || a.shieldHp < old.shieldHp
+        ? radioDamageCause(a, old, impacts.get(a.id) ?? [])
+        : 'unknown';
+    const hit = damage(a, old, cause);
+    this.queueHit(hit, now);
+    if (this.sendPending(now, 5)) return;
+    if (!opposing(a, b, teams, hidden)) {
+      if (this.message?.side === 'opponent') this.message = null;
       delete this.reply;
+      this.sendPending(now, 0);
       return;
     }
     const command = order(a);
     if (command && this.send(command, now)) return;
-    const ally = support(duels, teams, hidden, previous);
-    if (ally && this.send(ally, now)) return;
-    if (this.exchange(duel, hidden, now)) return;
-    if (hit && hit.priority < 5) this.send(hit, now);
+    if (this.exchange(duel, hidden, now) || this.sendPending(now, 0)) return;
+    if (this.observations(duel, impacts.get(b.id) ?? [], now)) return;
+    this.hail(b, hidden, now);
+  }
+
+  private focus(a: Ship, b: Ship) {
+    if (this.ownId !== a.id || this.opponentId !== b.id) {
+      this.silence();
+      this.ownId = a.id;
+      this.opponentId = b.id;
+      this.contact = '';
+      this.contactAt = -Infinity;
+      this.mineContact = false;
+    }
+  }
+
+  private hail(b: Ship, hidden: ReadonlySet<string>, now: number) {
+    if (
+      connected(b, hidden) &&
+      this.contact === b.id &&
+      now - this.contactAt >= 8 &&
+      now - this.externalAt >= 18 &&
+      this.send(call(b, 'enemy-contact', 2, 'captain', Infinity, 'OFFENER KANAL'), now)
+    ) {
+      this.externalAt = now;
+    }
+  }
+
+  private observations(duel: Duel, hits: readonly Duel['recentImpacts'][number][], now: number) {
+    const { attacker: a, defender: b } = duel;
+    const mines = (duel.mines ?? []).some(
+      (mine) =>
+        mine.owner === 'defender' && (mine.detection === 'mine' || mine.detection === 'identified')
+    );
+    if (mines && !this.mineContact && this.send(call(a, 'mine-detected', 5, 'sensors', 20), now)) {
+      this.mineContact = true;
+      return true;
+    }
+    if (!mines) this.mineContact = false;
+    if (this.contact !== b.id) {
+      // The target may be a drone, but its detection is reported by our manned ship.
+      if (this.send(call(a, 'contact', 2, 'sensors', 10), now)) {
+        this.contact = b.id;
+        this.contactAt = now;
+        return true;
+      }
+    }
+    if (hits.some((hit) => (hit.weaponFamily || hit.weaponKind) && hit.sourceShipId === a.id))
+      return this.send(call(a, 'weapon-hit', 1, 'weapons', 18), now);
+    return false;
   }
 
   private exchange(duel: Duel, hidden: ReadonlySet<string>, now: number) {
     const { attacker: a, defender: b } = duel;
     const key = connected(b, hidden) ? threat(duel) : undefined;
     const pending = this.reply;
-    if (!key || pending?.enemy !== b.id || pending.key !== key || now - pending.at > 7) {
+    if (!key || pending?.enemy !== b.id || pending.key !== key || now - pending.at > 9)
       delete this.reply;
-    }
     if (!key) return false;
     if (this.reply && now - this.reply.at >= 4) {
-      delete this.reply;
-      const response = board(a, 'reply-' + key, 4, replies[key]);
-      if (key !== 'ramming') response.channel = 'OFFENER KANAL';
-      return this.send(response, now);
+      const channel = key === 'ramming' ? 'BORD' : 'OFFENER KANAL';
+      if (
+        this.send(
+          call(a, response[key], 4, key === 'ramming' ? 'piloting' : 'captain', Infinity, channel),
+          now
+        )
+      ) {
+        delete this.reply;
+        return true;
+      }
     }
     if (now - this.externalAt < 18 || now - this.at < 4) return false;
-    if (!this.send(warning(b, key), now)) return false;
+    if (!this.send(call(b, key, 3, 'captain', Infinity, 'OFFENER KANAL'), now)) return false;
     this.externalAt = now;
     this.reply = { enemy: b.id, key, at: now };
     return true;
@@ -220,22 +348,12 @@ export class CombatRadio {
 
   silence(): void {
     delete this.reply;
-    this.message = '';
+    delete this.pending;
+    this.message = null;
   }
 
-  draw(ctx: CanvasRenderingContext2D, width: number, height: number, now: number): void {
-    const age = now - this.at;
-    if (!this.message || age >= 2.6 || width < 180) return;
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, (2.6 - age) * 3);
-    ctx.font = 'bold 13px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(4,12,16,0.82)';
-    const w = Math.min(width - 32, ctx.measureText(this.message).width + 36);
-    const y = height * 0.82;
-    ctx.fillRect((width - w) / 2, y - 18, w, 26);
-    ctx.fillStyle = this.priority >= 7 ? '#ffc294' : '#c2e8ee';
-    ctx.fillText(this.message, width / 2, y, w - 18);
-    ctx.restore();
+  current(now: number): RadioMessage | null {
+    if (!this.message || now - this.at >= 5) return null;
+    return this.message;
   }
 }

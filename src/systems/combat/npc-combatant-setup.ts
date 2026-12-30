@@ -1,6 +1,7 @@
 import { npcInsignia } from '../../core/ship-insignia';
 import { boardingCrewUnits } from './combat-boarding-crew';
-import { createCrewMember } from '../crew/crew-performance';
+import { resolveShipGameplayStats } from '../ships/ship-stats';
+import { combatRadioCrew, createCrewMember } from '../crew/crew-performance';
 import { quoteRefuel } from '../ships/ship-operating-costs';
 import { DRONE_SHIELD_RADIUS_METERS, isSecurityDrone } from '../../core/security-drone';
 import {
@@ -59,11 +60,15 @@ export function npcCombatant(npc: SectorNpcState): StrategicCombatantSetup | nul
   const armor = drone && profile.armor ? radialDroneArmor(profile.armor) : profile.armor;
   const equippedWeapons = combatEquippedWeapons(ship, installed.weapon ?? []);
   const mines = combatEquippedMines(installed.mine ?? []);
+  const crew = (npc.npcCrew ?? []).map(createCrewMember);
 
   return {
     id: npc.id,
     name: npc.name,
-    boardingCrew: boardingCrewUnits((npc.npcCrew ?? []).map(createCrewMember)),
+    boardingCrew: boardingCrewUnits(crew),
+    ...(crew.length
+      ? { radioCrew: combatRadioCrew(crew, resolveShipGameplayStats(ship).stations) }
+      : {}),
     boardingRiskTolerance: npc.personality?.riskTolerance ?? 0.5,
     boardingRepairBudget: Math.max(
       0,

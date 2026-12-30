@@ -180,6 +180,7 @@ export class FleetNativeCombatRenderer {
     display?: FleetDisplayPreferences,
     fleetElapsed?: number
   ): void {
+    this.cinematic.radioEnabled = display?.radio !== false;
     this.markedPlayerId = display?.playerMarker ? model.attacker.id : null;
     model = liveFleetCombatView(model, parallelDuels);
     this.parallelDuels = parallelDuels;

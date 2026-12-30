@@ -2914,3 +2914,32 @@ The prior CI run passed navigation audit and autopilot parity plus 505 unit
 test files, failing only the module-size and feature-parity gates. Local
 navigation, tactical combat, frame-cache invalidation and presentation
 regressions passed after the extraction; full updated CI remains pending.
+
+### Crew combat radio follow-up after 605bf7e0
+
+F01–F09 checklist unchanged. Identified presentation defect: the shared
+CombatRadio treated any decrease in shield HP as hostile fire. It now consumes
+new shield-impact provenance and the existing per-duel impact stream; unknown
+damage uses neutral wording. No collision solver, damage calculation, flight
+controller, gameplay RNG or effect/audio parameter is changed. The single
+CombatPresentation/CinematicSession path is used by standalone duels, fleet
+tests and the embedded mining/salvage renderer. The immutable crew projection
+uses existing setup/roster data; the dialog and animated signal are viewport
+only. Behavioral coverage: source distinction including fresh/stale impact
+effects, assigned stations, personal five-line variants, cooldown and critical
+priority, disabled/uncrewed ships, channel visibility and portrait fallback.
+
+### Direct duel radio and expendable tractor payloads (PR #534 follow-up)
+
+F05/F07: identified new user requirement replacing the radius-only payload
+selection in `maybeLaunchTractorAsteroid`. Only small non-resource debris
+(5–35 m nominal radius) is eligible; salvage targets receive derived
+`throwProtected` metadata in the shared field projection, including small
+lootable fragments and containers. Resource-class bodies, structural
+sections, full wrecks and route blockers remain in the physical field.
+Own armed mines retain their existing independent eligibility rules.
+No changes to damage, throw trajectory, integrator or save schema.
+Radio remains viewport-only, with player calls on the left and direct
+opponent calls on the right, no other fleet transmitters; a target change
+clears the old transmission. Character creation merely prepopulates the
+existing editable profile fields.

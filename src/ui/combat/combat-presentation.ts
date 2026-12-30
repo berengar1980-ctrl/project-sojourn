@@ -1,11 +1,12 @@
-import { CombatRadio } from './combat-radio';
+import { CombatRadio, type RadioMessage } from './combat-radio';
+import type { RadioDamage } from './combat-radio-impacts';
 import type { CombatAudio, CombatSound } from '../../systems/audio/game-audio-service';
 import type { ShipHardpoints } from '../../core/ship-types';
 import type { CombatCamera } from './combat-camera';
 import { collectShips, type CinematicShip } from './cinematic/cinematic-events';
 import type { StrategicCombatSnapshot } from '../../systems/combat/strategic-combat-types';
 
-type Damage = Pick<CinematicShip, 'hullHp' | 'shieldHp' | 'subsystems'>;
+type Damage = RadioDamage;
 type Source = { gain: number; pan: number };
 type Cue = Source & { kind: CombatSound; priority: number };
 
@@ -90,6 +91,7 @@ export class CombatPresentation {
         hullHp: ship.hullHp,
         shieldHp: ship.shieldHp,
         subsystems: ship.subsystems,
+        shieldImpacts: ship.shieldImpacts,
       });
       if (replay) continue;
       const point = camera.project(ship.position, width, height, arena.width, arena.height);
@@ -128,7 +130,7 @@ export class CombatPresentation {
     this.audio.silenceDrive = cinema && !this.audio.drive;
   }
 
-  draw(ctx: CanvasRenderingContext2D, width: number, height: number, now: number): void {
-    this.radio.draw(ctx, width, height, now);
+  radioMessage(now: number): RadioMessage | null {
+    return this.radio.current(now);
   }
 }

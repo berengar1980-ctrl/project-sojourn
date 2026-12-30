@@ -12,6 +12,7 @@ import { drawSalvageContainer3d } from './salvage-container-mesh';
 import { drawSalvageDebris3d } from './salvage-debris-mesh';
 import { drawSalvageSection3d } from './salvage-section-mesh';
 import { drawCombatWreck3d } from './combat-wreck-mesh';
+import { drawWreckResidualEffects, wreckEffectSeed } from '../space/wreck-field-atmosphere';
 
 let depotImage: HTMLImageElement | undefined;
 
@@ -104,6 +105,15 @@ export function drawSalvageWreckBody(
       wreck.rotation3d ?? { x: 0, y: 0, z: wreck.rotation }
     );
   }
+  if (!isLogisticsDepotId(wreck.id) && (wreck.combatWreckVariant || wreck.sectionVariant)) {
+    drawWreckResidualEffects(
+      context,
+      radius,
+      wreck.rotation3d?.z ?? wreck.rotation,
+      timeSeconds,
+      wreckEffectSeed(wreck.id, wreck.effectSeed)
+    );
+  }
 }
 
 export function drawSalvageFieldFragments(
@@ -131,6 +141,13 @@ export function drawSalvageFieldFragments(
     applyDetailBodyLighting(context, point, radius);
     context.translate(point.x, point.y);
     drawSalvageSection3d(context, section, radius, timeSeconds);
+    drawWreckResidualEffects(
+      context,
+      radius,
+      section.rotation3d.z,
+      timeSeconds,
+      wreckEffectSeed(section.id, section.effectSeed)
+    );
     context.restore();
   }
   for (const part of debris) {

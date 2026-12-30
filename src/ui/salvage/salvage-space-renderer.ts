@@ -18,7 +18,7 @@ import {
 } from '../local-space/local-space-navigation-route';
 import { drawPlayerSalvageWorkEffect } from './salvage-work-effect-renderer';
 import { drawSalvageFieldFragments, drawSalvageWreckBody } from './salvage-body-renderer';
-import { drawWreckSelection } from './salvage-wreck-selection-renderer';
+import { drawWreckSelection, drawWreckScanCallout } from './salvage-wreck-selection-renderer';
 import { DistressDamageParticles } from './distress-damage-particles';
 import { drawDistressRammingShield } from './distress-ramming-shield-effect';
 import type {
@@ -46,6 +46,7 @@ import { type NpcHitArea, SalvageSceneLayers, type WreckHitArea } from './salvag
 export class SalvageSpaceRenderer extends SalvageSceneLayers {
   protected readonly context: CanvasRenderingContext2D;
   private readonly nativeRocks: ProceduralSpaceBodyRenderer;
+  private readonly atmosphere: 'dust' | 'wreck';
   private sharedCombatRenderer: FleetNativeCombatRenderer | null = null;
   private sharedCombatActive = false;
   private readonly lifecycle = new FieldSceneRenderLifecycle(() => this.draw());
@@ -83,6 +84,14 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     this.context = context;
     this.nativeRocks = new ProceduralSpaceBodyRenderer(context);
     this.model = model;
+    const isDepot = model.wrecks.some((wreck) => isLogisticsDepotId(wreck.id));
+    const hasWreckScenery =
+      model.sections.length > 0 ||
+      model.debris.length > 0 ||
+      model.wrecks.some(
+        (wreck) => wreck.sectionVariant || wreck.containerVariant || wreck.debrisVariant
+      );
+    this.atmosphere = !isDepot && hasWreckScenery ? 'wreck' : 'dust';
     this.camera = new PvPMapCamera(model.width, model.height);
     this.background = new SpaceBackgroundRenderer(context, model.backgroundSeed);
     this.resize();
@@ -211,7 +220,16 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       cameraZoom: this.camera.getZoom(),
       timeSeconds,
     });
-    drawCareerFieldAmbient(this.context, this.model, this.camera, width, height, timeSeconds, 0.9);
+    drawCareerFieldAmbient(
+      this.context,
+      this.model,
+      this.camera,
+      width,
+      height,
+      timeSeconds,
+      0.9,
+      this.atmosphere
+    );
     drawNativeDepotAsteroids(
       this.nativeRocks,
       this.camera,
@@ -347,49 +365,9 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       drawSalvageWreckBody(this.context, wreck, radius, performance.now() / 1000);
     }
     this.context.restore();
-    this.drawWreckScanCallout(wreck, point, radius);
+    drawWreckScanCallout(this.context, wreck, point, radius, this.scanLabelsVisible);
     drawWreckSelection(this.context, wreck, point, radius);
     return { id: wreck.id, point, radius: hitRadius };
-  }
-  private drawWreckScanCallout(
-    wreck: SalvageWreckView,
-    point: { x: number; y: number },
-    radius: number
-  ): void {
-    if (isLogisticsDepotId(wreck.id)) {
-      this.context.fillStyle = '#d1e4eb';
-      this.context.font = '12px ui-monospace, monospace';
-      this.context.fillText(wreck.name.toUpperCase(), point.x + radius + 8, point.y);
-      return;
-    }
-    if (!this.scanLabelsVisible) return;
-    if (wreck.scanLevel === 'surveyed' || wreck.scanLevel === 'analyzed') {
-      const lines =
-        wreck.scanLevel === 'analyzed'
-          ? wreck.resources.length > 0
-            ? wreck.resources.map(
-                (resource) =>
-                  resource.name.toUpperCase() + ' · ' + Math.round(resource.remaining) + ' t'
-              )
-            : ['LEER']
-          : ['???'];
-      const x = point.x + radius * 0.72;
-      const y = point.y - radius * 0.72;
-      this.context.save();
-      this.context.strokeStyle = wreck.inspected
-        ? 'rgba(121,220,237,.82)'
-        : 'rgba(139,192,153,.72)';
-      this.context.fillStyle = wreck.inspected ? 'rgba(179,235,244,.92)' : 'rgba(168,205,178,.84)';
-      this.context.lineWidth = 1;
-      this.context.beginPath();
-      this.context.moveTo(x, y);
-      this.context.lineTo(x + 10, y - 10);
-      this.context.lineTo(x + 18, y - 10);
-      this.context.stroke();
-      this.context.font = '9px ui-monospace, monospace';
-      lines.forEach((line, index) => this.context.fillText(line, x + 22, y - 10 + index * 12));
-      this.context.restore();
-    }
   }
   protected drawLongRangeSalvageScan(width: number, height: number, timeSeconds: number): void {
     const progress = this.model.longRangeScanProgress;

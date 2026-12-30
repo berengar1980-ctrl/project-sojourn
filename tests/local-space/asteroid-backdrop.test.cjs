@@ -19,6 +19,9 @@ function createContext() {
     images: [],
     points: [],
     scale() {},
+    save() {},
+    restore() {},
+    fillRect() {},
     createLinearGradient() {
       return { addColorStop() {} };
     },
@@ -59,6 +62,7 @@ vm.runInNewContext(compiled, {
   exports: moduleInstance.exports,
   document: fakeDocument,
   require(specifier) {
+    if (specifier === './wisp-textures') return { getWispSprites: () => [{}] };
     assert.equal(specifier, '../../core/asteroid-silhouette');
     return silhouette;
   },
@@ -70,6 +74,7 @@ const backdrop = new AsteroidBackdropRenderer(display, 12345, 4400, 2570);
 assert.equal(generatedCanvases.length, 1, 'build one persistent background texture');
 assert.equal(generatedCanvases[0].canvas.width, 2048, 'keep backdrop texture bounded');
 assert.ok(generatedCanvases[0].ctx.points.length > 0, 'generate rock silhouettes');
+assert.equal(generatedCanvases[0].ctx.images.length, 16, 'bake cached dust only once');
 
 const centered = {
   width: 1200,

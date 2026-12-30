@@ -11,7 +11,17 @@ const {
   dustDensityAt,
   dustEdgeDistance,
   dustWakeAppearance,
+  hullDustDeflection,
 } = loadStandaloneTypeScriptModule(root, 'src/ui/space/field-dust-wake.ts');
+
+// Hull-local deflection starts close to the nose and widens toward the stern.
+assert.equal(hullDustDeflection(0.65, 0.05), 0);
+assert(hullDustDeflection(0.55, 0.05) > 0);
+assert.equal(hullDustDeflection(0.5, 0.35), 0);
+assert(hullDustDeflection(-0.4, 0.35) > 0);
+assert.equal(hullDustDeflection(-1.1, 0.05), 0);
+assert.equal(hullDustDeflection(0, 0.7), 0);
+assert.equal(hullDustDeflection(0, -0.15), -hullDustDeflection(0, 0.15));
 
 const cloud = { position: { x: 0, y: 0 }, radius: 300, angle: 0, seed: 1 };
 const clouds = [cloud];

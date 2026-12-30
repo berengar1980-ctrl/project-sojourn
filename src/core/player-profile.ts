@@ -3,6 +3,13 @@ import type { ShipDefinition, ShipStationSkill } from './ship-types';
 
 export const PORTRAIT_IDS = [1, 2, 3, 4, 5] as const;
 export type PortraitId = (typeof PORTRAIT_IDS)[number];
+export const PORTRAIT_DEFAULTS = {
+  1: { captainName: 'Tiber Krane', shipName: 'Iron Oath' },
+  2: { captainName: 'Expharius', shipName: 'Exsequor' },
+  3: { captainName: 'Mara Veyne', shipName: 'Iron Meridian' },
+  4: { captainName: 'Karg Flint', shipName: 'Orebreaker' },
+  5: { captainName: 'Berengar', shipName: 'Schinder' },
+} as const satisfies Record<PortraitId, { captainName: string; shipName: string }>;
 export const STATION_SKILLS = [
   'piloting',
   'sensors',

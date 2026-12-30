@@ -13,6 +13,7 @@ export interface FleetDisplayPreferences {
   readonly enemyWeapons: boolean;
   readonly playerMarker: boolean;
   readonly events: boolean;
+  readonly radio: boolean;
 }
 
 export interface FleetDisplayMenu {
@@ -35,6 +36,7 @@ export const DEFAULT_COMBAT_DISPLAY: FleetDisplayPreferences = {
   enemyWeapons: true,
   playerMarker: false,
   events: true,
+  radio: true,
 };
 
 const CONTROLS: readonly { key: keyof FleetDisplayPreferences; label: string }[] = [
@@ -51,6 +53,7 @@ const CONTROLS: readonly { key: keyof FleetDisplayPreferences; label: string }[]
   { key: 'enemyWeapons', label: 'Waffenstatistik Gegner' },
   { key: 'playerMarker', label: 'Spielerschiff markieren' },
   { key: 'events', label: 'Kampfmeldungen' },
+  { key: 'radio', label: 'Funkfenster' },
 ];
 
 function restorePreferences(): FleetDisplayPreferences {

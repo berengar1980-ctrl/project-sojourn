@@ -27,6 +27,8 @@ export interface CombatVisualAsteroid {
   readonly collisionRadius?: number;
   rotation: number;
   readonly kind: 'resource' | 'debris';
+  /** Derived from the field owner: recoverable wrecks are never expendable ammunition. */
+  readonly throwProtected?: boolean;
   /** Physical route classification carried across combat/local-space transitions. */
   readonly routeBlocking?: boolean;
 }
