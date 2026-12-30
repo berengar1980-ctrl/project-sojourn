@@ -2943,3 +2943,47 @@ Radio remains viewport-only, with player calls on the left and direct
 opponent calls on the right, no other fleet transmitters; a target change
 clears the old transmission. Character creation merely prepopulates the
 existing editable profile fields.
+
+### F04/F05 – terminal ram guidance (2026-12-30)
+
+Base `56b00f1`, branch `fix/ram-terminal-guidance`. The user reports
+charges starting too early and missing or abandoning their target at
+the end. The existing impact phase led rotating hulls as if their
+velocity rotated with them, held its maneuver for up to 0.6 s even
+near contact and allowed boost at a fixed 450 m. In a controlled
+production-path sweep of 18 committed charges against laterally
+drifting targets, including independent positive and negative hull yaw,
+main reached the contact envelope in 13 cases and restaged in five.
+
+The ram lead now blends measured translational velocity into its
+existing orbital forecast as distance decreases (fully linear inside
+120 m, the original curved forecast from 280 m). The shared command
+clock replans a committed impact within 300 m of the intercept after
+0.16 s instead of 0.6 s. The existing fleet planning budget, swept
+contact/obstacle checks and single physical integrator remain unchanged.
+The boost launch range scales with normal ship speed and remaining
+charge, preserving the finite burst for the terminal run; an ongoing
+burst is still subject to the existing alignment and hazard checks.
+No forced hit, damage, cooldown, physical authority, or save field
+change. Retreat, engine failure, collisions and genuinely stalled
+approaches retain their existing exit rules.
+
+Controlled production-movement regression: 18/18 terminal contacts,
+versus 13/18 on the base, without a second attempt. The integrated
+64-second ram replays on the same fixtures record four bilateral
+contacts (unchanged), four against the moving target (previously three),
+and three around an asteroid (previously one); no asteroid contacts.
+Strict combined-combat and unified-flight replay hashes, directional
+ram defense, and autopilot production parity retain their previous
+assertions. These are deterministic regression scenarios, not a
+general gameplay hit-rate estimate. Visual acceptance and full fleet
+performance measurement remain open; the F01–F09 checklist is unchanged.
+
+Exploratory wider sweep (108 drift/rotation charges, three attacker
+speeds, three starting distances, four target speeds and three yaw
+choices): 60 to 76 first-attempt contacts; two formerly successful
+cases miss in the new trace, while eighteen former misses reach contact.
+Observed command-clock replans rise from 1,037 to 1,407 in this
+ram-specific sweep (not a whole-game performance measurement). The
+existing planning budget is retained; the increased cadence is limited
+to committed terminal impact orders, not general combat navigation.

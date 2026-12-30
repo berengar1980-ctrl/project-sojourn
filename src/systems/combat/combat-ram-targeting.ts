@@ -142,6 +142,29 @@ function ramRestageTarget(
   };
 }
 
+function ramLeadTarget(
+  ship: MutableCombatant,
+  enemy: MutableCombatant,
+  range: number
+): CombatPoint {
+  const lead = combatInterceptSeconds(ship, enemy, 2);
+  // Long-range orbital interception retains the curved forecast. Inside
+  // the terminal approach prioritize measured translation: a hull turning
+  // with RCS can keep drifting along its previous velocity.
+  const curveWeight = Math.max(0, Math.min(1, (range - 120) / 160));
+  const curved = predictedCombatPosition(enemy, lead);
+  return {
+    x:
+      enemy.position.x +
+      enemy.velocity.x * lead * (1 - curveWeight) +
+      (curved.x - enemy.position.x) * curveWeight,
+    y:
+      enemy.position.y +
+      enemy.velocity.y * lead * (1 - curveWeight) +
+      (curved.y - enemy.position.y) * curveWeight,
+  };
+}
+
 /**
  * One persistent approach choice. Slow targets permit a deliberate flank;
  * circling targets require a velocity-led interception, not pursuit of a
@@ -163,7 +186,7 @@ export function ramFlankTarget(
 
   const bilateral = enemy.ramApproach !== undefined;
   const restageDistance = bilateral ? RAM_RESTAGE_DISTANCE : singleAttackRestageDistance(enemy);
-  const predicted = predictedCombatPosition(enemy, combatInterceptSeconds(ship, enemy, 2));
+  const predicted = ramLeadTarget(ship, enemy, range);
   if (approach.intercept) {
     if (range < 470 && approach.phase !== 'impact') {
       approach.phase = 'impact';

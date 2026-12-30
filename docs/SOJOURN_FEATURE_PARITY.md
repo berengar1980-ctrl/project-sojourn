@@ -3831,3 +3831,15 @@ die Autorität für Identität, Beruf, Ausrüstung und Fortschritt; bestehende
 Karrieren und Simulationslabore werden nicht automatisch neu bevölkert.
 Die Spielstand-, Berufswechsel- und Werftkaufregressionen prüfen die
 persistente Grundlage für spätere erzählerische Begegnungen.
+
+## Review-Log (2026-12-30): Zielnachführung beim Rammen
+
+Keine Statusänderung. Im bestehenden gemeinsamen Raumkampfpfad
+wird der Endanflug mit der gemessenen Gegnertranslation genauer
+nachgeführt. Der gemeinsame Manöverplan aktualisiert einen gebundenen
+Rammkurs im Nahbereich häufiger; die endliche Boostreserve wird
+abhängig von Geschwindigkeit und verbleibender Ladung erst später
+freigegeben. Hindernisse, physische Kontaktgeometrie, Ramm-Schaden,
+Abbruch bei blockiertem Kurs und Rückzugsregeln bleiben unverändert.
+Der neue Regressionstest vergleicht definierte Endanflüge auf driftende
+und unabhängig rotierende Ziele. Kein zusätzliches Speicherfeld.
