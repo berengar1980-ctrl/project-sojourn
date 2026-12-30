@@ -1,9 +1,10 @@
+import { shipRoleSupports } from '../core/ship-types';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import { controllerLocalModel } from './game-controller-models';
 
 export function toggleControllerAsteroidClaim(context: ControllerRuntimeContext): void {
   const { state, economy } = context;
-  if (state.activeShip.role !== 'mining') {
+  if (!shipRoleSupports(state.activeShip.role, 'mining')) {
     context.systemLog.write('MINING > KONZESSION NUR MIT MINENSCHIFF');
     return;
   }

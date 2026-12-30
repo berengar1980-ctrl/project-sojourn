@@ -1,5 +1,5 @@
 import { shipModuleTierLimit } from '../data/ships/ship-upgrade-rules';
-import { portHullOffers } from './game-controller-port-hulls';
+import { portHullOffers, PORT_SHIPYARD_COMPONENT_TYPES } from './game-controller-port-hulls';
 import type { ShipDefinition } from '../core/ship-types';
 import type { SystemLogService } from '../core/system-log-types';
 import { economyResourceById } from '../data/economy/economy-resources';
@@ -20,6 +20,7 @@ import { createSmugglingPortOptions } from './game-controller-port-smuggling';
 import { createCrewMember, crewCapacity, type CrewRosterService } from '../systems/crew';
 import type { NavigationService } from '../systems/navigation';
 import {
+  calculateShipModeEnergy,
   canShipCarryResource,
   resolveShipGameplayStats,
   resolveShipRuntimeSetup,
@@ -78,20 +79,7 @@ interface ActivePortContext {
 
 function createActivePortModel(context: ActivePortContext): PortPanelOptions['model'] {
   const { port, market, trade, location, ship, crew, installed, runtime, gameplay } = context;
-  const shipyardTypes = [
-    'reactor',
-    'engine',
-    'shield',
-    'hull',
-    'armor',
-    'sensor',
-    'weapon',
-    'mine',
-    'tractor',
-    'cargo',
-    'mining',
-    'salvage',
-  ] as const;
+  const modeEnergy = calculateShipModeEnergy(installed);
 
   return createPortViewModel(
     port,
@@ -113,8 +101,8 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
       installed,
       weaponSlots: gameplay.weaponSlots,
       reactorOutput: runtime.energy.output,
-      combatPowerUsed: runtime.energy.combatUsed,
-      combatPowerFree: runtime.energy.combatFree,
+      combatPowerUsed: modeEnergy.combat,
+      combatPowerFree: modeEnergy.output - modeEnergy.combat,
       hullMaxHp: runtime.hullMaxHp,
       shieldMaxHp: runtime.shieldMaxHp,
     },
@@ -124,7 +112,7 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
     ship.role === 'freighter' ? context.charters.saleFeeRate(0) : 0.1,
     {
       loose: context.componentInventory.list(),
-      variants: shipyardTypes.flatMap((type) =>
+      variants: PORT_SHIPYARD_COMPONENT_TYPES.flatMap((type) =>
         context.shipyardResearch
           .variants(type, shipModuleTierLimit(ship, type))
           .filter(
@@ -132,7 +120,7 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
               type !== 'weapon' || (component.weapon && shipCanFitWeapon(ship, component.weapon))
           )
       ),
-      catalog: shipyardTypes.flatMap((type) =>
+      catalog: PORT_SHIPYARD_COMPONENT_TYPES.flatMap((type) =>
         [
           ...getCompatibleShipComponents(type, shipModuleTierLimit(ship, type)),
           ...context.shipyardResearch.variants(type, shipModuleTierLimit(ship, type)),

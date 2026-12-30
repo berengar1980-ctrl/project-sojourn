@@ -37,6 +37,34 @@ function stage(
 }
 
 const paths: Record<ShipRole, CareerPath> = {
+  allrounder: {
+    title: 'Ziviler Allrounder',
+    stages: [
+      stage(
+        'starter',
+        'Unabhängiger Pilot',
+        'Freier Handel, Erzabbau und Wrackbergung',
+        'Kostenloses Startschiff',
+        'available',
+        'claims'
+      ),
+      stage(
+        'freight',
+        'Auftragspilot',
+        'Einfache Frachtaufträge und Bergungssignale',
+        'Karriererang 2',
+        'available',
+        'freight'
+      ),
+      stage(
+        'specialize',
+        'Spezialisierung',
+        'Für größere Ladungen und spezialisierte Karriereaufträge ein entsprechendes Schiff erwerben',
+        'Schiff in der Werft erwerben',
+        'available'
+      ),
+    ],
+  },
   freighter: {
     title: 'Handelskarriere',
     stages: [
@@ -328,6 +356,8 @@ const labels: Record<Readiness, string> = {
 
 function careerStatistics(m: CareerRegisterModel): string {
   switch (m.shipRole) {
+    case 'allrounder':
+      return `<span>Eigene Konzessionen <b>${m.claims.filter((c) => c.ownerId === 'player').length}</b></span><span>Eigene Wrackansprüche <b>${m.wreckClaims.filter((c) => c.ownerId === 'player').length}</b></span>`;
     case 'freighter':
       return `<span>Frachtangebote <b>${m.freight?.offers.filter((o) => !o.signal).length ?? 0}</b></span><span>Veylan / Mercator <b>${m.freight?.reputation.veylan ?? 0} / ${m.freight?.reputation.mercator ?? 0}</b></span>`;
     case 'mining':
@@ -371,7 +401,7 @@ function confidentialMarkup(m: CareerRegisterModel): string {
 
 export function careerMarkup(m: CareerRegisterModel): string {
   const path = careerPath(m.shipRole);
-  const level = currentCareerLevel(m);
+  const level = Math.min(currentCareerLevel(m), path.stages.length);
   const next = path.stages[level];
   return `<section class="career-register"><header class="career-heading"><div><small>SOJOURN // BERUFSREGISTER</small><h3>${path.title}</h3><span>${path.stages[level - 1]!.title} · Rang ${String(level).padStart(2, '0')} / ${String(path.stages.length).padStart(2, '0')}</span></div></header>
     <div class="career-statistics">${careerStatistics(m)}</div>

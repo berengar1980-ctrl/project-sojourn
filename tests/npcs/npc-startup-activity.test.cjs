@@ -95,12 +95,25 @@ const havenTraffic = civilian.filter((npc) => {
 assert(havenTraffic.length <= 3);
 
 const mapSource = readModuleSource(root, 'src/app/game-controller-star-map.ts');
-const economySource = readModuleSource(root, 'src/app/game-controller-economy.ts');
 const startupSource = readModuleSource(root, 'src/app/bootstrap.ts');
 assert(mapSource.includes('if (npc.hullHp <= 0) return []'));
 assert(!mapSource.includes('npcVisibleInSpace'));
-const scenarioCall = 'initializeNpcOpeningScenario(npcStates, sectorNpcs, npcEconomy, markets)';
-assert(economySource.includes(scenarioCall));
+// The actual campaign factory must seed regular traffic, not merely contain a
+// particular call expression. Story captains are tested separately.
+const { createControllerEconomy } = load('src/app/game-controller-economy.ts');
+const campaign = createControllerEconomy({
+  getSnapshot: () => ({ currentPosition: world.star.position }),
+});
+const seeded = campaign.sectorNpcs.npcs;
+assert.equal(seeded.filter((npc) => npc.job === 'freighter' && npc.travel).length, 8);
+assert.equal(
+  seeded.filter((npc) => npc.job === 'miner' && npc.autonomy?.phase === 'working').length,
+  3
+);
+assert.equal(
+  seeded.filter((npc) => npc.job === 'salvager' && npc.autonomy?.phase === 'working').length,
+  2
+);
 assert(!startupSource.includes('warmStartTraffic'));
 
 console.log('PASS funded freight, real work, resource conservation and no time warp');

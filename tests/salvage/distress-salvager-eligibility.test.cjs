@@ -73,7 +73,9 @@ assert(
 );
 
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-assert(read('src/app/game-controller.ts').includes("state.activeShip.role !== 'salvage'"));
+assert(
+  read('src/app/game-controller.ts').includes("!shipRoleSupports(state.activeShip.role, 'salvage')")
+);
 assert(
   read('src/ui/salvage/salvage-space-renderer.ts').includes('drawWreckSelection') &&
     read('src/ui/salvage/salvage-wreck-selection-renderer.ts').includes(

@@ -6,11 +6,15 @@ const path = require('node:path');
 
 const shipsDir = path.resolve(__dirname, '../../src/data/ships');
 const files = fs.readdirSync(shipsDir).filter((name) => name.endsWith('.hardpoints.json'));
-assert.equal(files.length, 38);
+assert.equal(files.length, 40);
 
 for (const file of files) {
   const ship = JSON.parse(fs.readFileSync(path.join(shipsDir, file), 'utf8'));
   const mounts = ship.weaponMounts;
+  if (file.startsWith('allrounder-')) {
+    assert.deepEqual(mounts, [], 'starter has no combat hardpoints');
+    continue;
+  }
   assert.equal(mounts.length, 6, file + ': six independent weapon slots');
   const universalFamilies = ['pulse_laser', 'ion_laser', 'guided_missile', 'he_missile'];
   const expected = [
@@ -32,4 +36,6 @@ for (const file of files) {
     assert(mount.y >= 0 && mount.y <= ship.sourceHeight, file + ': mount y');
   });
 }
-console.log('PASS 38 ships have six slots with dual front, two broadside and two universal mounts');
+console.log(
+  'PASS starter is unarmed; 39 ships have six slots with dual front, two broadside and two universal mounts'
+);

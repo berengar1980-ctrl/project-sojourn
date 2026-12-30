@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../core/ship-types';
 import { mountControllerSalvageField } from './game-controller-mount-salvage-field';
 import { mountEmergencySalvage } from './game-controller-emergency-salvage';
 import { validateControllerRestore } from './game-controller-types';
@@ -180,7 +181,9 @@ function mountControllerPort(context: ControllerRuntimeContext, announce = true)
         context.crew.transferAssignments(state.activeShip, nextShip);
       state.activeShip = withPlayerShipName(nextShip, state.playerProfile, state.starterShipId);
       economy.legal.registerShip(state.activeShip.id, 'player');
-      context.economy.salvageEvents.setPlayerSalvageEligible(nextShip.role === 'salvage');
+      context.economy.salvageEvents.setPlayerSalvageEligible(
+        shipRoleSupports(nextShip.role, 'salvage')
+      );
       mountControllerPort(context, false);
     },
     context.shipOperations,
@@ -205,7 +208,7 @@ function mountControllerMining(
   if (
     !preserveField &&
     site &&
-    state.activeShip.role === 'salvage' &&
+    shipRoleSupports(state.activeShip.role, 'salvage') &&
     fieldWorldFor(context)
       .combatWrecks(site)
       .some((wreck) => wreck.resources.some((resource) => resource.remainingAmount > 0))
@@ -262,7 +265,7 @@ function mountControllerSalvage(
   state.localNpcMining = null;
   const currentLocationId = context.navigation.getSnapshot().currentLocationId;
   const sectorEvent = context.economy.salvageEvents.event(currentLocationId);
-  if (sectorEvent && state.activeShip.role !== 'salvage') {
+  if (sectorEvent && !shipRoleSupports(state.activeShip.role, 'salvage')) {
     context.systemLog.write('BERGUNG > HILFERUF NUR MIT BERGUNGSSCHIFF VERFÜGBAR');
     return mountControllerStarMap(context);
   }
@@ -296,7 +299,9 @@ function tickController(context: ControllerRuntimeContext, deltaSeconds: number)
   )
     return;
   const { state, economy } = context;
-  economy.salvageEvents.setPlayerSalvageEligible(state.activeShip.role === 'salvage');
+  economy.salvageEvents.setPlayerSalvageEligible(
+    shipRoleSupports(state.activeShip.role, 'salvage')
+  );
   measurePerformance('sim.npcs', () => tickControllerNpcOperations(economy, deltaSeconds));
   measurePerformance('sim.navigation-threats', () => updateSectorNavigationThreats(context));
   context.engagements.syncPlayerPursuitTarget();
@@ -350,14 +355,23 @@ function mountInitialScene(context: ControllerRuntimeContext, options: GameContr
   const start = exercise.spawns?.get('player');
   mountControllerSalvage(context, true, exercise.salvage, undefined, start);
 }
+function initialControllerEconomy(options: GameControllerOptions, log: (message: string) => void) {
+  return options.restoredSession
+    ? controllerEconomyFromCareer(options.restoredSession, log)
+    : createControllerEconomy(
+        options.navigation,
+        log,
+        undefined,
+        options.fieldExercise?.npcs,
+        options.fieldExercise ? undefined : options.playerProfile.portraitId
+      );
+}
 export function createGameController(options: GameControllerOptions): GameController {
   const saved = options.restoredSession;
   validateControllerRestore(options);
   const systemLog = createControllerLog();
   const log = (message: string) => systemLog.write(message);
-  const economy = saved
-    ? controllerEconomyFromCareer(saved, log)
-    : createControllerEconomy(options.navigation, log, undefined, options.fieldExercise?.npcs);
+  const economy = initialControllerEconomy(options, log);
   if (!saved) economy.smuggling.activateShip(options.ship.id);
   const state = createInitialControllerState(options, economy);
   const crew = saved?.crew ?? createCrewRosterService(state.playerProfile);

@@ -1,3 +1,6 @@
+import { equipCareerCastShip } from './npc-career-cast';
+import { careerCastMember, CAREER_STARTER_SHIP_ID } from '../../core/career-cast';
+import { createCareerCastNpcs } from '../../data/economy/career-cast-npcs';
 import { isSecurityDrone } from '../../core/security-drone';
 import {
   stageNpcPopulationCheckpoint,
@@ -79,17 +82,28 @@ export function createNpcPopulationService(
   recordLoss: (id: string, units: number) => void = () => {},
   checkpoint?: NpcPopulationCheckpoint
 ): NpcPopulationService {
-  const templates = new Map(createSectorNpcEconomyStates().map((npc) => [npc.id, npc]));
+  const templates = new Map(
+    [...createSectorNpcEconomyStates(), ...createCareerCastNpcs()].map((npc) => [npc.id, npc])
+  );
   const restored = checkpoint ? stageNpcPopulationCheckpoint(checkpoint) : null;
   let fund = restored?.fundCredits ?? INITIAL_FUND;
   let replacementCount = restored?.replacementCount ?? 0;
   let externalFunding = restored?.externalFunding ?? 0;
   const restore = (npc: SectorNpcState): boolean => {
-    const original = templates.get(npc.id);
-    if (!original) return false;
-    const ship = getShipDefinition(original.shipId);
+    const template = templates.get(npc.id);
+    if (!template) return false;
+    const member = careerCastMember(npc.id);
+    const original = structuredClone(template);
+    const ship = getShipDefinition(
+      member && npc.shipId !== CAREER_STARTER_SHIP_ID ? member.preferredShipId : original.shipId
+    );
     if (!ship) return false;
-    const capital = Math.max(300000, npcWorkingCapital(original) * 3);
+    if (member && ship.id !== CAREER_STARTER_SHIP_ID) equipCareerCastShip(original, member, ship);
+    const capital = Math.max(
+      300000,
+      npcWorkingCapital(original) * 3,
+      member ? original.credits : 0
+    );
     const cost = shipPurchasePrice(ship) + capital;
     returnRetiredCargo(npc, original, markets, recordLoss);
     const insured = original.pirate || original.job === 'patrol' ? 0 : Math.min(fund, cost);
@@ -102,7 +116,7 @@ export function createNpcPopulationService(
     for (const field of Object.keys(npc)) delete (npc as unknown as Record<string, unknown>)[field];
     Object.assign(npc, structuredClone(original), {
       id: key,
-      name: original.name + ' · Nachfolger ' + generation,
+      name: member ? original.name : original.name + ' · Nachfolger ' + generation,
       credits: capital,
       cargo: {},
       marketIntel: {},

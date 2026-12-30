@@ -1,5 +1,23 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Allrounder-Startschiff
+
+Neue Karrieren erhalten die statische ID `allrounder-30m-light-01` und die regulären
+Besitz-, Ausrüstungs- und Betriebszustände; keine neue Speicherautorität oder
+Save-Version. Bestehende Karrieren behalten ihre bisherige Starter-ID
+(`salvage-100m-player-01` bzw. `salvage-100m-variant-01`). Der Starter wird nicht
+als zusätzliches Schiff an alte Karrieren verkauft. Seine Fähigkeiten, Bewegungswerte
+und Piraten-Zielausnahme werden aus der statischen Rolle abgeleitet. Der Allrounder
+hat keine Kampfwaffen oder Minen und kann keinen Angriff einleiten.
+
+## Spieler-Miner: Sprite-Aktualisierung
+
+Die vorhandenen Rumpf-IDs `miner-80m-player-01` und `miner-80m-player-02`
+bleiben unverändert. `miner-80m-player-03` ist ein zusätzlicher kaufbarer
+Spielerrumpf mit derselben Miner-Klassenkonfiguration. Die Sprite- und
+Hardpoint-Daten sind statisch; Save-Version und Besitz-/Ausrüstungszustände
+bleiben unverändert.
+
 ### Schmuggel und Zoll (2026-12-21)
 
 Das optionale Boolean-Feld `hiddenHoldIntelDeferred` wird im bestehenden
@@ -3628,3 +3646,16 @@ The combat-only throwProtected flag is derived from the native field
 owner (salvage target or asteroid deposits), not a new persistent property.
 The existing field owner and resource inventories remain authoritative.
 Radio sides and current opponent are transient viewport presentation.
+
+### Wiederkehrende Kapitäne aus der Charakterauswahl
+
+Neue Karrieren erzeugen ausschließlich die vier nicht gewählten Porträt-IDs
+als stabile `career-captain-1` bis `career-captain-5`-Identitäten in der
+vorhandenen Sektor-NPC-Liste. Startort, Credits, Rumpf, Beruf, Ausrüstung,
+Autonomie und Fahrtfortschritt verwenden den bestehenden NPC-Checkpoint.
+Die bevorzugte Werftanschaffung und das Kontaktporträt werden aus der
+Identität abgeleitet; kein zusätzlicher Fortschrittszähler und keine
+Save-Schemaänderung. Bei einem Schiffsverlust bleibt der Charakter als
+Überlebender erhalten und die vorhandene Versicherungs-/Ersatzlogik
+beschafft den zuletzt erreichten Rumpftyp. Alte Karrieren werden
+unverändert geladen; die Initialisierung findet nur beim Neustart statt.

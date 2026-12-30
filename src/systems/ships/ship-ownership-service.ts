@@ -42,7 +42,7 @@ export function shipPurchasePrice(ship: ShipDefinition): number {
 
 export function shipUpgradePrice(ship: ShipDefinition): number | null {
   const stage = shipUpgradeStage(ship);
-  return stage === 3
+  return stage === 3 || ship.role === 'allrounder'
     ? null
     : shipPurchasePrice(ship) * SHIP_UPGRADE_RULES[stage === 1 ? 2 : 3].cost;
 }
@@ -109,7 +109,7 @@ export function createShipOwnershipService(
     },
     purchase(shipId) {
       const ship = getPlayerShipDefinition(shipId);
-      if (!ship || owned.has(shipId)) return null;
+      if (!ship || ship.role === 'allrounder' || owned.has(shipId)) return null;
       const price = shipPurchasePrice(ship);
       if (price === 0 || !wallet.takeCredits(price)) return null;
       owned.add(shipId);
@@ -159,6 +159,14 @@ export function shipActivationBlock(
   return null;
 }
 
+function validOwnedDesign(base: ShipDefinition, designId: string | undefined): boolean {
+  if (designId === undefined) return true;
+  const design = getPlayerShipDefinition(designId);
+  return Boolean(
+    design && design.role === base.role && design.nominalLengthMeters === base.nominalLengthMeters
+  );
+}
+
 /** Stage ownership without charging again for previously purchased hulls. */
 export function stageCareerShipOwnership(
   checkpoint: ShipOwnershipSnapshot,
@@ -184,16 +192,13 @@ export function stageCareerShipOwnership(
   const upgrades = checkpoint.upgrades ?? {};
   for (const [id, upgrade] of Object.entries(upgrades)) {
     const base = getShipDefinition(id);
-    const design = upgrade?.designId ? getPlayerShipDefinition(upgrade.designId) : null;
     if (
       !ids.includes(id) ||
       !base ||
       !upgrade ||
       !isShipUpgradeStage(upgrade.stage) ||
-      (upgrade.designId !== undefined &&
-        (!design ||
-          design.role !== base.role ||
-          design.nominalLengthMeters !== base.nominalLengthMeters))
+      upgrade.stage !== shipUpgradeStage(shipWithUpgradeStage(base, upgrade.stage)) ||
+      !validOwnedDesign(base, upgrade.designId)
     )
       throw new Error('Invalid owned ship upgrade');
   }

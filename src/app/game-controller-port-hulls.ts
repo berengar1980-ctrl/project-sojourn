@@ -22,6 +22,7 @@ export function portHullOffers(ship: ShipDefinition, ownership: ShipOwnershipSer
         }
       : undefined,
     ships: getPlayerShipDefinitions()
+      .filter((offer) => offer.role !== 'allrounder' || ownership.owns(offer.id))
       .map((base) => ownership.resolve(base.id) ?? base)
       .map((offer) => {
         const stats = resolveShipGameplayStats(offer);
@@ -45,3 +46,18 @@ export function portHullOffers(ship: ShipDefinition, ownership: ShipOwnershipSer
       }),
   };
 }
+
+export const PORT_SHIPYARD_COMPONENT_TYPES = [
+  'reactor',
+  'engine',
+  'shield',
+  'hull',
+  'armor',
+  'sensor',
+  'weapon',
+  'mine',
+  'tractor',
+  'cargo',
+  'mining',
+  'salvage',
+] as const;

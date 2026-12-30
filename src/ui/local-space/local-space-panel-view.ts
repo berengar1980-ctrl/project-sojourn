@@ -206,7 +206,7 @@ function renderContactInspection(context: LocalOverlayContext, selectedId: strin
   warningButton.disabled = stage !== 'refused';
   shortScanButton.hidden = stage !== 'stopped';
   shortScanButton.disabled = !target || target.active || !model.scanAvailable;
-  attackButton.hidden = Boolean(inspection);
+  attackButton.hidden = Boolean(inspection) || model.ship.hardpoints.weaponMounts?.length === 0;
   if (!target) return;
   const labels = {
     approaching: target.stopInRange

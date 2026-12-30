@@ -45,7 +45,9 @@ export function bindShipyardBrowser(shell: HTMLElement): void {
     if (count) count.textContent = filtered.length + ' MODELLE';
     updateShip();
   };
-  roleSelect.value = lastYardRole;
+  roleSelect.value = [...roleSelect.options].some((option) => option.value === lastYardRole)
+    ? lastYardRole
+    : (roleSelect.options[0]?.value ?? '');
   roleSelect.addEventListener('change', updateRole);
   shipSelect.addEventListener('change', updateShip);
   updateRole();

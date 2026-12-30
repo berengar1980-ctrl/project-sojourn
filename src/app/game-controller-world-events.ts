@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../core/ship-types';
 import { freightFor } from './game-controller-freight';
 import {
   careerTabUnlocked,
@@ -78,7 +79,7 @@ function miningReports(
   const counts = new Map<string, number>();
   for (const claim of economy.asteroidClaims.snapshot().claims) {
     if (claim.ownerId !== 'player' && !careerTabUnlocked(access, 'claims')) continue;
-    if (claim.ownerId !== 'player' && access.shipRole !== 'mining') continue;
+    if (claim.ownerId !== 'player' && !shipRoleSupports(access.shipRole, 'mining')) continue;
     counts.set(claim.locationId, (counts.get(claim.locationId) ?? 0) + 1);
   }
   return [...counts].map(([locationId, count]) => ({
@@ -99,7 +100,7 @@ function wreckReports(
   const counts = new Map<string, number>();
   for (const claim of economy.wreckClaims.snapshot(economy.situations.currentDay)) {
     if (claim.ownerId !== 'player' && !careerTabUnlocked(access, 'claims')) continue;
-    if (claim.ownerId !== 'player' && access.shipRole !== 'salvage') continue;
+    if (claim.ownerId !== 'player' && !shipRoleSupports(access.shipRole, 'salvage')) continue;
     counts.set(claim.fieldId, (counts.get(claim.fieldId) ?? 0) + 1);
   }
   return [...counts].map(([locationId, count]) => {

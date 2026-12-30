@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../core/ship-types';
 import { freightServiceFor } from '../systems/operations/freight-contract-service';
 import type { SalvageField } from '../core/salvage-types';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
@@ -24,7 +25,7 @@ export function recoveryCollectors(
     const claim = options.wreckClaims.claim(field.id, wreckId, options.getCurrentDay());
     if (!claim || claim.ownerId === 'player') {
       const wreck = field.wrecks.find((w) => w.id === wreckId);
-      if (wreck && options.ship.role === 'salvage')
+      if (wreck && shipRoleSupports(options.ship.role, 'salvage'))
         freightServiceFor(options.player)?.recordField({
           fieldId: field.sourceLocationId,
           wreck,

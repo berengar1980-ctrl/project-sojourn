@@ -40,6 +40,7 @@ function contactStatus(npc: NpcShipMapView): string {
 const CONTACT_GROUPS = [
   'GEFECHTSKONTAKTE',
   'VERFOLGUNG',
+  'KAMPAGNENFIGUREN',
   'PIRATEN',
   'PATROUILLE',
   'BERGUNG',
@@ -50,6 +51,7 @@ const CONTACT_GROUPS = [
 function contactGroup(npc: NpcShipMapView): (typeof CONTACT_GROUPS)[number] {
   if (npc.combatMode) return 'GEFECHTSKONTAKTE';
   if (npc.isPursuitTarget) return 'VERFOLGUNG';
+  if (npc.careerCharacter) return 'KAMPAGNENFIGUREN';
   if (npc.job === 'pirate') return 'PIRATEN';
   if (npc.job === 'patrol') return 'PATROUILLE';
   if (npc.job === 'salvager') return 'BERGUNG';
@@ -77,16 +79,25 @@ export function renderStarMapContacts(
         npc.position.y - model.playerShip.position.y
       )
     );
-    return {
-      group: contactGroup(npc),
-      distance,
-      row: createRow(
-        npc.name,
-        npc.job.toUpperCase() + ' · ' + distance + ' u · ' + contactStatus(npc),
-        npc.isSelected === true,
-        () => actions.onSelectNpc(npc.id)
-      ),
-    };
+    const character = npc.careerCharacter;
+    const detail = character
+      ? character.shipName + ' · ' + character.hullName
+      : npc.job.toUpperCase();
+    const row = createRow(
+      npc.name,
+      detail + ' · ' + distance + ' u · ' + contactStatus(npc),
+      npc.isSelected === true,
+      () => actions.onSelectNpc(npc.id)
+    );
+    if (character) {
+      const portrait = document.createElement('img');
+      portrait.src = character.portraitUrl;
+      portrait.alt = '';
+      portrait.loading = 'lazy';
+      row.classList.add('star-map-directory__character');
+      row.prepend(portrait);
+    }
+    return { group: contactGroup(npc), distance, row };
   });
   entries.sort((a, b) => {
     const priority = CONTACT_GROUPS.indexOf(a.group) - CONTACT_GROUPS.indexOf(b.group);

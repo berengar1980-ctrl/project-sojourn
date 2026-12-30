@@ -58,6 +58,9 @@ import {
   type SectorSalvageEventService,
 } from '../systems/salvage';
 import { createNpcSectorService, type NpcSectorService } from '../systems/npcs/npc-sector-service';
+import { createCareerCastNpcs } from '../data/economy/career-cast-npcs';
+import type { PortraitId } from '../core/player-profile';
+import { careerCastMember } from '../core/career-cast';
 import { initializeNpcOpeningScenario } from '../systems/npcs/npc-opening-scenario';
 import {
   createNpcSalvageEventService,
@@ -306,11 +309,35 @@ function createControllerCustoms(
   };
 }
 
+function createInitialCareerPopulation(selectedPortraitId?: PortraitId): SectorNpcState[] {
+  return [
+    ...createSectorNpcEconomyStates(),
+    ...(selectedPortraitId === undefined ? [] : createCareerCastNpcs(selectedPortraitId)),
+  ];
+}
+
+function seedOpeningPopulation(
+  npcStates: SectorNpcState[],
+  sectorNpcs: NpcSectorService,
+  npcEconomy: NpcEconomyService,
+  markets: EconomyMarketService
+): void {
+  npcEconomy.advanceDay(0);
+  initializeNpcOpeningScenario(
+    npcStates.filter((npc) => !careerCastMember(npc.id)),
+    sectorNpcs,
+    npcEconomy,
+    markets
+  );
+  registerSecurityDroneCombatants(npcStates);
+}
+
 export function createControllerEconomy(
   navigation: NavigationService,
   onSmugglingNotice: (message: string) => void = () => {},
   restoredRegistries?: RestoredOperationalRegistries,
-  initialPopulation?: SectorNpcState[]
+  initialPopulation?: SectorNpcState[],
+  selectedPortraitId?: PortraitId
 ): ControllerEconomy {
   const situations = createMarketSituationService(sectorPorts, economyResources, 73);
   const markets = createEconomyMarketService(sectorPorts, economyResources, {
@@ -321,7 +348,7 @@ export function createControllerEconomy(
   const charters = createTradeCharterService(trade.player);
   const marketIntel = createMarketIntelService(markets);
   marketIntel.recordHistory(0);
-  const npcStates: SectorNpcState[] = initialPopulation ?? createSectorNpcEconomyStates();
+  const npcStates = initialPopulation ?? createInitialCareerPopulation(selectedPortraitId);
   const shipyardResearch = createShipyardResearchService();
   const { simulation, population } = createSectorPopulation(markets, trade, npcStates);
   const sectorNpcs = createNpcSectorService(narrowsSector, npcStates, {
@@ -366,11 +393,7 @@ export function createControllerEconomy(
           : sectorNpcs.quoteTravel(npc as SectorNpcState, destinationId, availableCredits),
     },
   });
-  if (!initialPopulation) {
-    npcEconomy.advanceDay(0);
-    initializeNpcOpeningScenario(npcStates, sectorNpcs, npcEconomy, markets);
-    registerSecurityDroneCombatants(npcStates);
-  }
+  if (!initialPopulation) seedOpeningPopulation(npcStates, sectorNpcs, npcEconomy, markets);
   const salvageEvents = initializeSalvageEvents(navigation);
   const npcSalvageEvents = makeNpcSalvageEvents(sectorNpcs, salvageEvents, shipyardResearch);
 

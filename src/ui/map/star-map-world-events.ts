@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../../core/ship-types';
 import type { ShipRole } from '../../core/ship-types';
 import type {
   StarMapViewModel,
@@ -7,15 +8,10 @@ import type {
 import type { MissionFilters } from './star-map-event-filters';
 
 export function eventRelevant(kind: WorldEventKind, role: ShipRole): boolean {
-  return kind === 'trade' || kind === 'blockade' || kind === 'distress'
-    ? role === 'freighter'
-    : kind === 'mining'
-      ? role === 'mining'
-      : kind === 'salvage'
-        ? role === 'salvage'
-        : kind === 'patrol'
-          ? role === 'patrol'
-          : false;
+  if (kind === 'trade' || kind === 'distress') return shipRoleSupports(role, 'freighter');
+  if (kind === 'mining' || kind === 'salvage') return shipRoleSupports(role, kind);
+  if (kind === 'blockade') return role === 'freighter';
+  return kind === 'patrol' && role === 'patrol';
 }
 
 export function visibleWorldEvents(

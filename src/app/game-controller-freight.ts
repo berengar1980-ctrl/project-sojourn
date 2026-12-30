@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../core/ship-types';
 import type { SectorNpcState } from '../core/npc-types';
 import { careerTabUnlocked, freightOfferVisible } from '../core/career-access';
 import { narrowsSector } from '../data/maps/narrows-sector';
@@ -55,7 +56,7 @@ export function installFreight(context: ControllerRuntimeContext, saved?: Freigh
 
 function freightIdle(context: ControllerRuntimeContext): string | null {
   const nav = context.navigation.getSnapshot();
-  return context.state.activeShip.role === 'freighter' &&
+  return shipRoleSupports(context.state.activeShip.role, 'freighter') &&
     !context.world.inForeignSystem() &&
     !nav.isTravelling &&
     !nav.isPursuing &&

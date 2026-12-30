@@ -57,6 +57,17 @@ assert.equal(baseline.available, true, 'a standard miner must have a usable mini
 assert.equal(baseline.laserCount, 3);
 assert.equal(baseline.yieldMultiplier, 1);
 assert.equal(baseline.cycleSeconds, 0.42, 'three Mk I lasers must preserve current mining pace');
+const registry = loadStandaloneTypeScriptModule(root, 'src/systems/ships/ship-registry.ts');
+const playerMiners = registry.getPlayerShipDefinitions('mining');
+assert.equal(playerMiners.length, 3);
+for (const ship of playerMiners) {
+  const setup = mining.resolveShipMiningSetup(ship);
+  assert(setup.available, ship.id + ': default mining equipment remains usable');
+  assert.equal(setup.laserCount, baseline.laserCount);
+  assert.equal(setup.cycleSeconds, baseline.cycleSeconds);
+  assert.equal(setup.cargoCapacityTons, baseline.cargoCapacityTons);
+}
+
 assert.equal(baseline.cargoCapacityTons, 390);
 assert.equal(baseline.reactorOutput, 40);
 assert.equal(

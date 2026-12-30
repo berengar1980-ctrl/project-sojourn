@@ -154,7 +154,7 @@ export interface NpcResourceSideTradePlan {
 
 export interface NpcEconomyState {
   readonly id: string;
-  readonly role: NpcEconomyRole;
+  role: NpcEconomyRole;
   locationId: EconomyLocationId;
   credits: number;
   cargoCapacity: number;

@@ -67,12 +67,17 @@ export function resolveShipCombatMovementStats(
   const drive = installed ? engineSpeedMultiplier(installed) : 1;
   const crewSpeed = pilotingTravelSpeedMultiplier(pilotingSkill);
   const crewTurn = pilotingTurnRateMultiplier(pilotingSkill);
-  const acceleration = Math.max(20, Math.min(38, 46 - ship.nominalLengthMeters * 0.18));
+  const role = getShipRoleProfile(ship.role);
+  const acceleration =
+    role.combatAcceleration ?? Math.max(20, Math.min(38, 46 - ship.nominalLengthMeters * 0.18));
   return {
     combatSpeed: Math.round(baseSpeed * patrolSpeedFactor * drive * crewSpeed),
     ...(ship.id === SECURITY_DRONE_SHIP_ID ? { omnidirectional: true } : {}),
     turnRateRadiansPerSecond:
-      Math.max(0.4, Math.min(0.86, 1.02 - ship.nominalLengthMeters * 0.006)) * drive * crewTurn,
+      (role.combatTurnRate ??
+        Math.max(0.4, Math.min(0.86, 1.02 - ship.nominalLengthMeters * 0.006))) *
+      drive *
+      crewTurn,
     accelerationMetersPerSecond2: acceleration * (1 + (drive - 1) * 0.5),
   };
 }

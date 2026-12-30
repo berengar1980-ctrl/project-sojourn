@@ -154,6 +154,7 @@ export function equipmentPane(): string {
 }
 
 const SHIP_ROLE_NAMES: Readonly<Record<string, string>> = {
+  allrounder: 'ALLROUNDER',
   patrol: 'PATROUILLE',
   mining: 'MINING',
   salvage: 'BERGUNG',
@@ -241,6 +242,7 @@ export function shipyardPane(model: PortViewModel): string {
           <div class="port-yard-browse">
             <label>SCHIFFSTYP
               <select data-yard-role-select>
+                ${model.shipyard.ships.some((offer) => offer.role === 'allrounder') ? '<option value="allrounder">ALLROUNDER</option>' : ''}
                 <option value="patrol">PATROUILLE</option>
                 <option value="mining">MINING</option>
                 <option value="salvage">BERGUNG</option>

@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../core/ship-types';
 import { freightFor } from './game-controller-freight';
 import type { WorldLocation } from '../core/world-types';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
@@ -47,7 +48,7 @@ export function ensureMiningCombatWorld(
     field.instance,
     {
       recordField: (e) => {
-        if (state.activeShip.role === 'mining' && !context.world.inForeignSystem())
+        if (shipRoleSupports(state.activeShip.role, 'mining') && !context.world.inForeignSystem())
           freightFor(economy.trade)?.recordField(e);
       },
       hullScars:

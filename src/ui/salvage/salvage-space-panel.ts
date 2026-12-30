@@ -127,7 +127,7 @@ function showSalvageNpc(model: SalvageSpaceViewModel, ui: SalvageControls, npc: 
         ? 'GEFECHT · NEUES ZIEL MIT ANGREIFEN BESTÄTIGEN'
         : 'SCHIFF · ' + npc.phase.toUpperCase();
   ui.integrity.style.width = '100%';
-  ui.attackButton.hidden = false;
+  ui.attackButton.hidden = model.ship.hardpoints.weaponMounts?.length === 0;
 }
 
 function showSalvageContactHint(model: SalvageSpaceViewModel, ui: SalvageControls): void {

@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../../core/ship-types';
 import type { ShipRole } from '../../core/ship-types';
 import type { StarMapLocationView } from '../../features/star-map/star-map-view-model';
 
@@ -38,10 +39,10 @@ export function signalKind(location: StarMapLocationView): SignalKind | null {
 export function defaultMissionFilters(role: ShipRole): MissionFilters {
   return {
     distress: true,
-    salvage: role === 'salvage',
+    salvage: shipRoleSupports(role, 'salvage'),
     campaign: true,
-    trade: role === 'freighter',
-    mining: role === 'mining',
+    trade: shipRoleSupports(role, 'freighter'),
+    mining: shipRoleSupports(role, 'mining'),
     patrol: role === 'patrol',
     blockade: role === 'freighter',
     relevantFirst: true,

@@ -36,6 +36,7 @@ export function mountCombatScene(context: ControllerRuntimeContext, returnToMap:
         canAttackTarget: (targetId) => {
           const target = fleet.getActor(targetId);
           return Boolean(
+            state.activeShip.role !== 'allrounder' &&
             target &&
             targetId !== 'player' &&
             target.hullHp > 0 &&

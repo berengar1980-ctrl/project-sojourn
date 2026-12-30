@@ -17,14 +17,15 @@ const physics = load('src/core/ship-flight-physics.ts');
 const grapplePhysics = load('src/systems/combat/combat-grapple-physics.ts');
 const throwLogic = load('src/systems/combat/combat-tractor-asteroid-throw.ts');
 
-const maxWeapons = { patrol: 6, freighter: 4, mining: 3, salvage: 3 };
+const maxWeapons = { patrol: 6, freighter: 4, mining: 3, salvage: 3, allrounder: 0 };
 const activeSlots = {
   patrol: [0, 1, 2, 3, 4, 5],
   freighter: [0, 1, 2, 3],
   mining: [0, 1, 2],
   salvage: [0, 1, 2],
+  allrounder: [],
 };
-const isIndustrial = (role) => role === 'mining' || role === 'salvage';
+const isIndustrial = (role) => ['mining', 'salvage'].includes(role);
 const fitting = [
   'weapon-front-repeater-1',
   'weapon-plasma-battery-1',
@@ -101,19 +102,20 @@ for (const ship of ships.getAllShipDefinitions()) {
     .filter((mount) => mount.facing === 'port' || mount.facing === 'starboard');
   assert.deepEqual(
     sideMounts.map((mount) => mount.facing),
-    ['port', 'starboard'],
+    role === 'allrounder' ? [] : ['port', 'starboard'],
     ship.id + ': both broadside guns are available'
   );
 
-  const configured = { ...equipment.defaultInstalledShipComponents(ship), weapon: fitting };
-  const armed = mounts.combatEquippedWeapons(ship, fitting);
+  const roleFitting = role === 'allrounder' ? [] : fitting;
+  const configured = { ...equipment.defaultInstalledShipComponents(ship), weapon: roleFitting };
+  const armed = mounts.combatEquippedWeapons(ship, roleFitting);
   assert.equal(armed.length, maxWeapons[role], ship.id + ': invalid slots are ignored');
   assert.equal(mounts.combatWeaponMounts(ship, armed).length, maxWeapons[role]);
 
   const player = campaign.createPlayerCombatant(ship, { installed: configured });
   const competitor = duel.duelCombatant(
     0,
-    { shipId: ship.id, weapons: [...fitting], mines: [], crewId: '' },
+    { shipId: ship.id, weapons: [...roleFitting], mines: [], crewId: '' },
     ship
   );
   for (const setup of [player, competitor]) {
@@ -129,7 +131,7 @@ for (const ship of ships.getAllShipDefinitions()) {
     assert.equal(loadout.setSlot(ship, 'weapon', slot, fitting[slot]), false);
   }
 }
-assert.equal(ships.getAllShipDefinitions().length, 38, 'all 38 ship variants checked');
+assert.equal(ships.getAllShipDefinitions().length, 40, 'all 40 ship variants checked');
 const freighter = ships.getAllShipDefinitions().find((ship) => ship.role === 'freighter');
 assert.equal(stats.shipHullMaxHp(freighter), 115, 'freighter is sturdier than a patrol vessel');
 assert.equal(
@@ -246,5 +248,5 @@ assert.equal(runtime.thrownAsteroids.length, 1, 'miner/salvager can manipulate r
 assert.equal(runtime.arena.asteroids.length, 0, 'captured industrial projectile leaves world');
 
 console.log(
-  'PASS 38 shared ship-class loadouts, tractor anchor, boarding and industrial-only throws'
+  'PASS 40 shared ship-class loadouts, tractor anchor, boarding and industrial-only throws'
 );

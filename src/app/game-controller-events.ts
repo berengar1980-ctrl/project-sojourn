@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../core/ship-types';
 import { syncAutopilotControl } from '../ui/flight/autopilot-control';
 import { salvageEventLocation } from '../systems/salvage/sector-salvage-event-utils';
 import { careerTabUnlocked } from '../core/career-access';
@@ -221,7 +222,7 @@ export function advanceEconomyDay(context: ControllerRuntimeContext): void {
   economy.salvageEvents.advanceDay(
     economy.situations.currentDay,
     context.navigation.getSnapshot().currentPosition,
-    context.state.activeShip.role === 'salvage'
+    shipRoleSupports(context.state.activeShip.role, 'salvage')
   );
   offerSalvageMissions(context);
   for (const event of economy.salvageEvents.playerVisible) {

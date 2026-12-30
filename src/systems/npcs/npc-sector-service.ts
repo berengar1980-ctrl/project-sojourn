@@ -393,7 +393,7 @@ class SectorService implements NpcSectorService {
       );
     const travel = npc.travel;
     if (!travel) {
-      serviceIdleNpc(this.world, npc, this.options);
+      serviceIdleNpc(this.world, npc, this.options, this.requestTravel);
       return;
     }
 

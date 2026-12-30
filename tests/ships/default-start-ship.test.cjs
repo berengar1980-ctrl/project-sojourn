@@ -9,12 +9,10 @@ const controller = fs.readFileSync(path.join(root, 'src/app/game-controller.ts')
 
 assert(
   bootstrap.includes('getShipDefinition(DEFAULT_PLAYER_SHIP_ID)'),
-  'new games must start with the player salvager prototype'
+  'new games must start with the player allrounder'
 );
 assert(
-  controller.includes("state.activeShip.role === 'salvage'"),
+  controller.includes("shipRoleSupports(state.activeShip.role, 'salvage')"),
   'initial world events must use the role of the actual starting ship'
 );
-console.log(
-  'PASS 100m player salvager prototype is the starting ship with salvage event eligibility'
-);
+console.log('PASS 30m player allrounder is the starting ship with salvage event eligibility');

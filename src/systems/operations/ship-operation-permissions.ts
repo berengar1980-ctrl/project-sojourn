@@ -1,4 +1,4 @@
-import type { ShipRole } from '../../core/ship-types';
+import { shipRoleSupports, type ShipRole } from '../../core/ship-types';
 import type { SectorNpcState } from '../../core/npc-types';
 import { getShipDefinition } from '../ships';
 
@@ -7,6 +7,7 @@ export function operationalRoleAllowed(
   role: ShipRole,
   operation: 'blockade' | 'patrol' | 'mining' | 'salvage'
 ): boolean {
+  if (operation === 'mining' || operation === 'salvage') return shipRoleSupports(role, operation);
   return (
     role ===
     ({ blockade: 'freighter', patrol: 'patrol', mining: 'mining', salvage: 'salvage' } as const)[

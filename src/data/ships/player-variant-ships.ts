@@ -5,11 +5,13 @@ import hardpoints2 from './patrol-60m-player-02.hardpoints.json';
 import hardpointsPatrol03 from './patrol-60m-player-03.hardpoints.json';
 import hardpoints3 from './miner-80m-player-01.hardpoints.json';
 import hardpoints4 from './miner-80m-player-02.hardpoints.json';
+import hardpointsMiner03 from './miner-80m-player-03.hardpoints.json';
 import hardpoints5 from './salvage-100m-player-01.hardpoints.json';
 import hardpoints6 from './salvage-100m-player-02.hardpoints.json';
 import hardpointsSalvage03 from './salvage-100m-player-03.hardpoints.json';
 import hardpoints7 from './freighter-120m-player-01.hardpoints.json';
 import hardpoints8 from './freighter-120m-player-02.hardpoints.json';
+import allrounderHardpoints from './allrounder-30m-light-01.hardpoints.json';
 
 /** Player hull definitions use the same schema and class profiles as NPC hulls. */
 export const playerVariantShips: readonly ShipDefinition[] = [
@@ -68,7 +70,7 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       assetUrl: new URL('../../../resources/ships/mining/miner-80m-player-01.png', import.meta.url)
         .href,
       widthPx: 346,
-      heightPx: 215,
+      heightPx: 237,
       facing: 'right',
       hardpoints: hardpoints3 as ShipHardpoints,
     },
@@ -83,9 +85,24 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       assetUrl: new URL('../../../resources/ships/mining/miner-80m-player-02.png', import.meta.url)
         .href,
       widthPx: 346,
-      heightPx: 211,
+      heightPx: 243,
       facing: 'right',
       hardpoints: hardpoints4 as ShipHardpoints,
+    },
+  },
+  {
+    id: 'miner-80m-player-03',
+    name: '80 m Miner III',
+    role: 'mining',
+    nominalLengthMeters: 80,
+    ...STANDARD_HULL_DEFAULTS.mining,
+    sprite: {
+      assetUrl: new URL('../../../resources/ships/mining/miner-80m-player-03.png', import.meta.url)
+        .href,
+      widthPx: 346,
+      heightPx: 218,
+      facing: 'right',
+      hardpoints: hardpointsMiner03 as ShipHardpoints,
     },
   },
   {
@@ -151,7 +168,7 @@ export const playerVariantShips: readonly ShipDefinition[] = [
         import.meta.url
       ).href,
       widthPx: 518,
-      heightPx: 322,
+      heightPx: 284,
       facing: 'right',
       hardpoints: hardpoints7 as ShipHardpoints,
     },
@@ -168,9 +185,26 @@ export const playerVariantShips: readonly ShipDefinition[] = [
         import.meta.url
       ).href,
       widthPx: 518,
-      heightPx: 316,
+      heightPx: 376,
       facing: 'right',
       hardpoints: hardpoints8 as ShipHardpoints,
+    },
+  },
+  {
+    id: 'allrounder-30m-light-01',
+    name: '30 m Allrounder',
+    role: 'allrounder',
+    nominalLengthMeters: 30,
+    ...STANDARD_HULL_DEFAULTS.allrounder,
+    sprite: {
+      assetUrl: new URL(
+        '../../../resources/ships/allrounder/allrounder-30m-light-01.png',
+        import.meta.url
+      ).href,
+      widthPx: 136,
+      heightPx: 78,
+      facing: 'right',
+      hardpoints: allrounderHardpoints as ShipHardpoints,
     },
   },
 ];

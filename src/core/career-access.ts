@@ -10,6 +10,7 @@ export const ESCORT_SECONDS = 30;
 export const ESCORT_RANGE = 350;
 
 const requiredRanks: Readonly<Record<ShipRole, Readonly<Record<string, number>>>> = {
+  allrounder: { freight: 2, claims: 1, 'salvage-orders': 2 },
   freighter: {
     expedition: 7,
     freight: 2,

@@ -1,9 +1,10 @@
+import { shipRoleSupports } from '../../core/ship-types';
 import { defenseMarkup } from './defense-markup';
 import { supplyDetails } from './supply-details';
 import { ESCORT_RANGE, ESCORT_SECONDS } from '../../core/career-access';
 import { freightMarkup } from './freight-contract-markup';
 import { careerMarkup, careerTabMarkup, careerTabUnlocked } from './career-register';
-import { mountOperationsLaunchers } from './operations-launchers';
+import { createOperationsSurface } from './operations-launchers';
 import type { FreightContractService } from '../../systems/operations/freight-contract-service';
 import type { ShipRole } from '../../core/ship-types';
 import type { WreckClaim } from '../../systems/operations/wreck-claim-registry';
@@ -249,7 +250,7 @@ function activeOrdersMarkup(m: OperationsModel): string {
   if (freight) {
     const destination = escape(m.names[freight.targetId] ?? freight.targetId);
     cargo.push(
-      `<li>Frachtauftrag · ${freight.tons} t · Ziel: ${destination}${freight.deadline ? ' · Eilfracht bis Tag ' + freight.deadline : ''}${button('navigate', 'Kurs zum Ziel setzen', freight.targetId)}${button('freight-deliver', 'Fracht abliefern', '', !m.port || m.locationId !== freight.targetId || m.shipRole !== 'freighter')}</li>`
+      `<li>Frachtauftrag · ${freight.tons} t · Ziel: ${destination}${freight.deadline ? ' · Eilfracht bis Tag ' + freight.deadline : ''}${button('navigate', 'Kurs zum Ziel setzen', freight.targetId)}${button('freight-deliver', 'Fracht abliefern', '', !m.port || m.locationId !== freight.targetId || !shipRoleSupports(m.shipRole, 'freighter'))}</li>`
     );
   }
   return `<h3>Laufende Verpflichtungen</h3><p>Auch nach einem Schiffswechsel sichtbar.</p>
@@ -257,24 +258,30 @@ function activeOrdersMarkup(m: OperationsModel): string {
 }
 
 function concessionMarkup(m: OperationsModel): string {
-  if (m.shipRole === 'salvage') {
-    const rows = m.wreckClaims
-      .map(
-        (claim) =>
-          `<li><strong>${escape(claim.fieldId)} / ${escape(claim.wreckId)}</strong>
+  if (m.shipRole === 'allrounder') return miningConcessionMarkup(m) + wreckConcessionMarkup(m);
+  return m.shipRole === 'salvage' ? wreckConcessionMarkup(m) : miningConcessionMarkup(m);
+}
+
+function wreckConcessionMarkup(m: OperationsModel): string {
+  const rows = m.wreckClaims
+    .map(
+      (claim) =>
+        `<li><strong>${escape(claim.fieldId)} / ${escape(claim.wreckId)}</strong>
       <p>${
         claim.ownerId === 'player'
           ? 'EIGENER BERGUNGSANSPRUCH'
           : 'FREMDER BERGUNGSANSPRUCH · ' + escape(m.names[claim.ownerId] ?? claim.ownerId)
       }
       · gültig bis Tag ${claim.expiresDay}</p></li>`
-      )
-      .join('');
-    return `<h3>Wrackregister</h3>
+    )
+    .join('');
+  return `<h3>Wrackregister</h3>
       <p>Registrierung erfolgt direkt am analysierten Wrack in der Bergungskarte.
       Ansprüche gelten 14 Tage und werden im Karriere-Spielstand gespeichert.</p>
       <ul>${rows || '<li>Keine aktiven Wrackansprüche.</li>'}</ul>`;
-  }
+}
+
+function miningConcessionMarkup(m: OperationsModel): string {
   const claims = [...m.claims].sort((a, b) => b.registeredDay - a.registeredDay);
   const rows = claims
     .map((claim) => {
@@ -325,6 +332,12 @@ function operationsTabs(m: OperationsModel): [string, string][] {
       ['blockades', 'Blockaden']
     );
   }
+  if (m.shipRole === 'allrounder') {
+    tabs.push(
+      ['freight', 'Frachtaufträge (' + (m.freight?.offers.length ?? 0) + ')'],
+      ['claims', 'Konzessionen / Wracks']
+    );
+  }
   if (m.shipRole === 'patrol') tabs.push(['patrol', 'Patrouille']);
   if (m.shipRole === 'mining' || m.shipRole === 'salvage')
     tabs.push(['supply', m.shipRole === 'mining' ? 'Rohstoffaufträge' : 'Materialbergung']);
@@ -356,22 +369,6 @@ function operationsContent(m: OperationsModel, tab: string): string {
     default:
       return patrolMarkup(m);
   }
-}
-
-function createOperationsSurface(root: HTMLElement) {
-  const launch = document.createElement('button');
-  launch.type = 'button';
-  launch.className = 'operations-launch';
-  launch.textContent = 'AUFTRÄGE';
-  const career = document.createElement('button');
-  career.type = 'button';
-  career.className = 'operations-launch operations-career-launch';
-  career.textContent = 'KARRIERE';
-  const dialog = document.createElement('dialog');
-  dialog.className = 'operations-dialog';
-  root.append(dialog);
-  mountOperationsLaunchers(root, launch, career);
-  return { launch, career, dialog };
 }
 
 function closeOnSuccess(action: OperationsAction, message: string) {

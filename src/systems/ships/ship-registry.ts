@@ -14,6 +14,7 @@ import {
 } from '../../data/ships/ship-catalog';
 import { careerMk4Ships } from '../../data/ships/career-mk4-ships';
 import { pirateClassShips } from '../../data/ships/pirate-class-ships';
+import { CAREER_STARTER_SHIP_ID } from '../../core/career-cast';
 import { SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';
 import { resolveShipGameplayStats } from './ship-stats';
 import { shipWithUpgradeStage } from '../../data/ships/ship-upgrade-rules';
@@ -130,14 +131,17 @@ const definitions: readonly CatalogShip[] = [
   ...withShipAvailability([securityDrone, ...pirateClassShips, ...careerMk4Ships], 'special'),
 ].map((ship) => ({ ...ensureUtilityHardpoints(ship), availability: ship.availability }));
 
-export const DEFAULT_PLAYER_SHIP_ID = 'salvage-100m-player-01';
+export const DEFAULT_PLAYER_SHIP_ID = CAREER_STARTER_SHIP_ID;
+const PREVIOUS_PLAYER_STARTER_SHIP_ID = 'salvage-100m-player-01';
 const LEGACY_STARTER_SHIP_ID = 'salvage-100m-variant-01';
 
 /** Preserve the original named hull in a pre-player-catalog career. */
 export function starterShipIdForOwnedShips(ownedShipIds: readonly string[]): string {
-  return ownedShipIds.includes(LEGACY_STARTER_SHIP_ID)
-    ? LEGACY_STARTER_SHIP_ID
-    : DEFAULT_PLAYER_SHIP_ID;
+  if (ownedShipIds.includes(DEFAULT_PLAYER_SHIP_ID)) return DEFAULT_PLAYER_SHIP_ID;
+  if (ownedShipIds.includes(LEGACY_STARTER_SHIP_ID)) return LEGACY_STARTER_SHIP_ID;
+  if (ownedShipIds.includes(PREVIOUS_PLAYER_STARTER_SHIP_ID))
+    return PREVIOUS_PLAYER_STARTER_SHIP_ID;
+  return DEFAULT_PLAYER_SHIP_ID;
 }
 
 const expandedDefinitions = new Map<string, ShipDefinition>();
@@ -150,7 +154,10 @@ export function getShipDefinition(id: string): ShipDefinition | null {
   const match = /^(.*)-upgrade-([23])$/.exec(id);
   if (!match) return null;
   const base = definitions.find(
-    (definition) => definition.id === match[1] && definition.availability !== 'special'
+    (definition) =>
+      definition.id === match[1] &&
+      definition.availability !== 'special' &&
+      definition.role !== 'allrounder'
   );
   if (!base) return null;
   const expanded = { ...shipWithUpgradeStage(base, Number(match[2]) as ShipUpgradeStage), id };
