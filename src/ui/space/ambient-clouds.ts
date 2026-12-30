@@ -7,6 +7,9 @@ import {
 } from './field-dust-wake';
 
 import { dustNoiseHash, getWispSprites, wispVisibility } from './wisp-textures';
+import { drawWreckFieldAtmosphere } from './wreck-field-atmosphere';
+
+export type FieldAtmosphere = 'dust' | 'wreck';
 
 type Point = { readonly x: number; readonly y: number };
 type Project = (point: Point) => Point;
@@ -250,13 +253,9 @@ export function drawFieldDust(
   seed: number,
   time: number,
   density: number,
-  ships: readonly DustShip[] = []
+  ships: readonly DustShip[] = [],
+  atmosphere: FieldAtmosphere = 'dust'
 ): void {
-  const key = seed + ':' + worldWidth + ':' + worldHeight + ':' + density;
-  const previous = dustFrames.get(ctx);
-  const wake = previous?.key === key ? previous.wake : new FieldDustWake();
-  const clouds = fieldClouds(worldWidth, worldHeight, seed, time, density);
-  wake.advance(time, ships, clouds);
   const view = { project, scale, width, height };
   const displacement = ships.map((ship) => ({
     center: project(ship.position),
@@ -265,6 +264,20 @@ export function drawFieldDust(
     cosine: Math.cos(ship.headingRadians),
     sine: Math.sin(ship.headingRadians),
   }));
+  if (atmosphere === 'wreck') {
+    // Never paint a stale dense foreground cloud after a scene/mode switch.
+    dustFrames.delete(ctx);
+    const nearby = displacement.filter((ship) => !outsideFrame(ship.center, ship.reach, view));
+    drawWreckFieldAtmosphere(ctx, { ...view, worldWidth, worldHeight, seed, time }, (point) =>
+      displaceDust(point, nearby)
+    );
+    return;
+  }
+  const key = seed + ':' + worldWidth + ':' + worldHeight + ':' + density;
+  const previous = dustFrames.get(ctx);
+  const wake = previous?.key === key ? previous.wake : new FieldDustWake();
+  const clouds = fieldClouds(worldWidth, worldHeight, seed, time, density);
+  wake.advance(time, ships, clouds);
   const frame: DustFrame = {
     key,
     wake,

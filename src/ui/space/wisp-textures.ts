@@ -1,5 +1,5 @@
 /** Shared cached density textures for diffuse world particles. */
-type WispKind = 'dust' | 'smoke';
+type WispKind = 'dust' | 'smoke' | 'wreck';
 
 const WISP_VARIANTS = 6;
 const WISP_RESOLUTION = 96;
@@ -14,6 +14,16 @@ const PALETTES = {
     blueRange: 19,
     edge: 1.6,
     opacity: 0.82,
+  },
+  wreck: {
+    red: 87,
+    green: 91,
+    blue: 96,
+    redRange: 24,
+    greenRange: 24,
+    blueRange: 26,
+    edge: 1.6,
+    opacity: 0.72,
   },
   smoke: {
     red: 58,

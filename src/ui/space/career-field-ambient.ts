@@ -7,7 +7,7 @@ import {
   projectFieldShipGeometry,
   type FieldShipGeometrySource,
 } from '../ships/field-ship-sprite';
-import { drawFieldDust } from './ambient-clouds';
+import { drawFieldDust, type FieldAtmosphere } from './ambient-clouds';
 import { drawAmbientSpaceParticles } from './ambient-space-particles';
 import { beginDetailLighting, drawDetailDarkness, shipDetailLights } from './detail-space-lighting';
 import { careerDustShips } from './field-dust-actors';
@@ -31,7 +31,8 @@ export function drawCareerFieldAmbient(
   width: number,
   height: number,
   timeSeconds: number,
-  density: number
+  density: number,
+  atmosphere: FieldAtmosphere = 'dust'
 ): void {
   const center = camera.getCenter();
   const zoom = camera.getZoom();
@@ -41,7 +42,7 @@ export function drawCareerFieldAmbient(
     offsetX: -center.x * zoom,
     offsetY: -center.y * zoom,
     timeSeconds,
-    density,
+    density: atmosphere === 'wreck' ? density * 0.45 : density,
     seed: model.backgroundSeed,
   });
   drawDetailDarkness(ctx, width, height);
@@ -60,7 +61,8 @@ export function drawCareerFieldAmbient(
       ...(model.fleet?.duels ?? []),
       ...(model.fleet?.supporters ?? []),
       ...(model.npcCombats ?? []),
-    ])
+    ]),
+    atmosphere
   );
 }
 

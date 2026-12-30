@@ -54,7 +54,7 @@ export function drawNativeCombatArena(
     offsetX: camera.offsetX,
     offsetY: camera.offsetY,
     timeSeconds,
-    density: 0.8,
+    density: backdrop.isWreckField ? 0.35 : 0.8,
     seed: model.arena.backdropSeed ?? hash(model.attacker.id + ':' + model.defender.id),
   });
   drawDetailDarkness(context, width, height);
@@ -69,7 +69,8 @@ export function drawNativeCombatArena(
     model.arena.backdropSeed ?? hash(model.attacker.id + ':' + model.defender.id),
     timeSeconds,
     0.7,
-    ships
+    ships,
+    backdrop.isWreckField ? 'wreck' : 'dust'
   );
   drawCombatAsteroids(
     bodies,

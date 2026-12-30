@@ -46,6 +46,7 @@ import { type NpcHitArea, SalvageSceneLayers, type WreckHitArea } from './salvag
 export class SalvageSpaceRenderer extends SalvageSceneLayers {
   protected readonly context: CanvasRenderingContext2D;
   private readonly nativeRocks: ProceduralSpaceBodyRenderer;
+  private readonly atmosphere: 'dust' | 'wreck';
   private sharedCombatRenderer: FleetNativeCombatRenderer | null = null;
   private sharedCombatActive = false;
   private readonly lifecycle = new FieldSceneRenderLifecycle(() => this.draw());
@@ -83,6 +84,14 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
     this.context = context;
     this.nativeRocks = new ProceduralSpaceBodyRenderer(context);
     this.model = model;
+    const isDepot = model.wrecks.some((wreck) => isLogisticsDepotId(wreck.id));
+    const hasWreckScenery =
+      model.sections.length > 0 ||
+      model.debris.length > 0 ||
+      model.wrecks.some(
+        (wreck) => wreck.sectionVariant || wreck.containerVariant || wreck.debrisVariant
+      );
+    this.atmosphere = !isDepot && hasWreckScenery ? 'wreck' : 'dust';
     this.camera = new PvPMapCamera(model.width, model.height);
     this.background = new SpaceBackgroundRenderer(context, model.backgroundSeed);
     this.resize();
@@ -211,7 +220,16 @@ export class SalvageSpaceRenderer extends SalvageSceneLayers {
       cameraZoom: this.camera.getZoom(),
       timeSeconds,
     });
-    drawCareerFieldAmbient(this.context, this.model, this.camera, width, height, timeSeconds, 0.9);
+    drawCareerFieldAmbient(
+      this.context,
+      this.model,
+      this.camera,
+      width,
+      height,
+      timeSeconds,
+      0.9,
+      this.atmosphere
+    );
     drawNativeDepotAsteroids(
       this.nativeRocks,
       this.camera,

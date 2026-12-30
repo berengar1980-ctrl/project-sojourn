@@ -3,6 +3,7 @@ import { applyDetailBodyLighting } from '../space/detail-space-lighting';
 import type { CombatVisualAsteroid } from '../../systems/combat/strategic-combat-types';
 import type { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body-renderer';
 import { drawCombatScrap, isCombatScrap } from './combat-scrap-renderer';
+import { drawWreckResidualEffects, wreckEffectSeed } from '../space/wreck-field-atmosphere';
 
 export function drawCombatAsteroids(
   renderer: ProceduralSpaceBodyRenderer,
@@ -35,6 +36,15 @@ export function drawCombatAsteroids(
       applyDetailBodyLighting(context, center, radius);
       context.translate(center.x, center.y);
       drawCombatScrap(context, asteroid, radius, timeSeconds);
+      if (asteroid.combatWreckVariant || asteroid.sectionVariant) {
+        drawWreckResidualEffects(
+          context,
+          radius,
+          asteroid.rotation3d?.z ?? asteroid.rotation,
+          timeSeconds,
+          wreckEffectSeed(asteroid.id, asteroid.effectSeed)
+        );
+      }
       context.restore();
       continue;
     }
