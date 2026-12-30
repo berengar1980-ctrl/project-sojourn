@@ -123,7 +123,14 @@ export class InertialNavigationRuntime {
     input = this.resolveGoal(input, seconds);
     const ship = input.ship;
     const distance = Math.hypot(input.target.x - ship.position.x, input.target.y - ship.position.y);
-    const interval = distance < 35 ? 0.15 : 0.6 + Math.max(0, Math.min(0.15, this.phase));
+    // A fast committed ram can cross an entire hull during a routine 0.6 s
+    // command. Re-plan sooner only near its moving intercept, with the same budget.
+    const interval =
+      input.committedImpact && distance < 300
+        ? 0.16
+        : distance < 35
+          ? 0.15
+          : 0.6 + Math.max(0, Math.min(0.15, this.phase));
     const routineInterval = input.backgroundSearch && distance >= 35 ? interval * 2 : interval;
     this.checks++;
     const urgent = this.plan ? this.contactAhead(input) : this.contactWhileWaiting(input);

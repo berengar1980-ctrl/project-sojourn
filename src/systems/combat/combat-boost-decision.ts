@@ -1,5 +1,6 @@
 import type { MutableCombatant } from './strategic-combat-types';
 import { weaponInArc } from './combat-weapon-geometry';
+import { BOOST_DURATION_SECONDS } from '../../core/ship-flight-physics';
 
 /** Ready guns with a real firing line, not merely installed weapon slots. */
 function canFireSoon(ship: MutableCombatant, enemy: MutableCombatant, range: number): boolean {
@@ -42,7 +43,14 @@ export function usefulCombatBoost(
 ): boolean {
   if (ship.tactic === 'flee') return true;
   if (deliberateRam) {
-    return ship.ramApproach?.phase === 'impact' && range <= 450;
+    if (ship.ramApproach?.phase !== 'impact') return false;
+    if (ship.boostActive) return true;
+    // Keep a finite burst for the last part of the charge. Faster ships can
+    // cover more distance, and a partially recharged drive should wait longer.
+    const charge = ship.boostSeconds ?? BOOST_DURATION_SECONDS;
+    const speed = Math.max(65, ship.setup?.combatSpeed ?? 120);
+    const launchRange = Math.min(450, 50 + speed * Math.max(0.6, charge - 1));
+    return range <= launchRange;
   }
   if (targetSpeedFactor < 0.7 || ship.subsystems.engine <= 0) return false;
   const ownCanFire = canFireSoon(ship, enemy, range);

@@ -3659,3 +3659,19 @@ Save-Schemaänderung. Bei einem Schiffsverlust bleibt der Charakter als
 Überlebender erhalten und die vorhandene Versicherungs-/Ersatzlogik
 beschafft den zuletzt erreichten Rumpftyp. Alte Karrieren werden
 unverändert geladen; die Initialisierung findet nur beim Neustart statt.
+
+### Zielnachführung und Boost beim Rammen (PR #538)
+
+Der kürzere Vorhalt im Endanflug wird aus der bestehenden Position,
+Geschwindigkeit und Drehbewegung des Zielschiffs abgeleitet. Die frühere
+Neuplanung innerhalb von 300 m nutzt denselben Navigationszustand mit
+bereits vorhandenem Manöver, Zeitablauf und Sicherheitsprüfungen. Der
+Boost-Start wird aus der vorhandenen Geschwindigkeit, Ladung und
+Rammphase berechnet. Es gibt keinen zusätzlichen Timer, keine neue
+Rammphase und keine zweite Flugautorität. Die bestehenden Zustands- und
+Checkpoint-Schnittstellen bleiben unverändert; ältere Spielstände
+benötigen weder eine Migration noch eine neue Save-Version. Nach dem
+Laden gilt die aktualisierte Steuerungsentscheidung aus den vorhandenen
+Zuständen. Der Regressionstest für 18 Endanflüge prüft die tatsächliche
+Kontaktgeometrie; die bestehenden Navigations- und Career-Checkpoint-Tests
+prüfen weiterhin die unveränderten Persistenzschnittstellen.

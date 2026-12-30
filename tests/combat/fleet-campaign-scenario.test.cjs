@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
-const { createFleetScenarioRoster } = loadStandaloneTypeScriptModule(
+const { createFleetScenarioRoster, randomFleetDraft } = loadStandaloneTypeScriptModule(
   root,
   'src/ui/start/fleet-scenario-roster.ts'
 );
@@ -199,6 +199,14 @@ for (const map of ['asteroid_field', 'scrap_field']) {
     { group: 'pirates-red', initial: 1, joining: 1, afterSeconds: 8 },
   ];
   const config = { map, incident: 'none', ships: createFleetScenarioRoster(stagedGroups, map) };
+  // This scenario initiates armed combat. Do not randomly select the unarmed starter.
+  const playerDraftShip = getShipDefinition(
+    map === 'asteroid_field' ? 'patrol-60m-player-01' : 'patrol-60m-player-02'
+  );
+  config.ships.find((ship) => ship.id === 'player').draft = randomFleetDraft(
+    playerDraftShip,
+    () => 0.25
+  );
   config.ships.find((ship) => ship.id === 'pirates-yellow-1').draft.campaignNpcId = 'pirate-02';
   config.ships.find((ship) => ship.id === 'pirates-red-1').draft.campaignNpcId = 'pirate-06';
   const session = prepareFleetField(config, 4321);
