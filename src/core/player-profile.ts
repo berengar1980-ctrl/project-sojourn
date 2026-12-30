@@ -6,7 +6,7 @@ export type PortraitId = (typeof PORTRAIT_IDS)[number];
 export const PORTRAIT_DEFAULTS = {
   1: { captainName: 'Tiber Krane', shipName: 'Iron Oath' },
   2: { captainName: 'Expharius', shipName: 'Exsequor' },
-  3: { captainName: 'Mara Veyne', shipName: 'Deep Prospector' },
+  3: { captainName: 'Mara Veyne', shipName: 'Iron Meridian' },
   4: { captainName: 'Karg Flint', shipName: 'Orebreaker' },
   5: { captainName: 'Berengar', shipName: 'Schinder' },
 } as const satisfies Record<PortraitId, { captainName: string; shipName: string }>;

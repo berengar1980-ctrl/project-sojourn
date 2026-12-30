@@ -1,6 +1,7 @@
 import {
   dustWakeAppearance,
   FieldDustWake,
+  hullDustDeflection,
   type DustShip,
   type FieldDustCloud,
 } from './field-dust-wake';
@@ -76,7 +77,9 @@ export function drawDustCloud(
 interface DustDisplacement {
   readonly center: Point;
   readonly reach: number;
-  readonly strength: number;
+  readonly length: number;
+  readonly cosine: number;
+  readonly sine: number;
 }
 
 function displaceDust(point: Point, ships: readonly DustDisplacement[]): Point {
@@ -85,11 +88,12 @@ function displaceDust(point: Point, ships: readonly DustDisplacement[]): Point {
   for (const ship of ships) {
     const dx = point.x - ship.center.x;
     const dy = point.y - ship.center.y;
-    const distance = Math.hypot(dx, dy);
-    if (distance >= ship.reach || distance < 0.001) continue;
-    const force = (1 - distance / ship.reach) ** 2 * ship.strength;
-    x += dx * force;
-    y += dy * force;
+    if (Math.abs(dx) >= ship.reach || Math.abs(dy) >= ship.reach || ship.length <= 0) continue;
+    const forward = (dx * ship.cosine + dy * ship.sine) / ship.length;
+    const lateral = (-dx * ship.sine + dy * ship.cosine) / ship.length;
+    const offset = hullDustDeflection(forward, lateral) * ship.length;
+    x -= ship.sine * offset;
+    y += ship.cosine * offset;
   }
   return { x, y };
 }
@@ -256,8 +260,10 @@ export function drawFieldDust(
   const view = { project, scale, width, height };
   const displacement = ships.map((ship) => ({
     center: project(ship.position),
-    reach: ship.nominalLengthMeters * scale * 2.8,
-    strength: 1.15,
+    reach: ship.nominalLengthMeters * scale * 1.25,
+    length: ship.nominalLengthMeters * scale,
+    cosine: Math.cos(ship.headingRadians),
+    sine: Math.sin(ship.headingRadians),
   }));
   const frame: DustFrame = {
     key,

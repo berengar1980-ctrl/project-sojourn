@@ -52,7 +52,7 @@ assert.deepEqual(
 );
 assert.deepEqual(
   PORTRAIT_IDS.map((id) => PORTRAIT_DEFAULTS[id].shipName),
-  ['Iron Oath', 'Exsequor', 'Deep Prospector', 'Orebreaker', 'Schinder']
+  ['Iron Oath', 'Exsequor', 'Iron Meridian', 'Orebreaker', 'Schinder']
 );
 assert.equal(new Set(Object.values(PORTRAIT_DEFAULTS).map((entry) => entry.shipName)).size, 5);
 for (const portraitId of PORTRAIT_IDS) {

@@ -14,6 +14,27 @@ export interface DustShip {
   readonly cruiseThrust?: boolean;
 }
 
+/** Local dust deflection in projected ship-length units, independent of the wake. */
+export function hullDustDeflection(forward: number, lateral: number): number {
+  // The bow is at +0.5. Begin just ahead of it, not several hull lengths away.
+  const bow = 0.64;
+  const stern = -1.08;
+  if (forward >= bow || forward <= stern) return 0;
+  const smooth = (t: number): number => {
+    const clamped = Math.max(0, Math.min(1, t));
+    return clamped * clamped * (3 - 2 * clamped);
+  };
+  const flow = smooth((0.52 - forward) / 0.7);
+  const envelope = smooth((bow - forward) / 0.21) * smooth((forward - stern) / 0.45);
+  // A narrow bow zone flares around the hull toward the stern.
+  const width = 0.22 + flow * 0.29;
+  const distance = Math.abs(lateral);
+  if (distance >= width) return 0;
+  const edgeFade = smooth(1 - distance / width);
+  const side = Math.max(-1, Math.min(1, lateral / 0.055));
+  return side * envelope * edgeFade * (0.22 + flow * 0.16);
+}
+
 export interface FieldDustCloud {
   readonly position: DustPoint;
   readonly radius: number;
