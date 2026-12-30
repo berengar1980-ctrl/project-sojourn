@@ -121,8 +121,15 @@ export function createCombatant(
   };
 }
 
+function snapshotRadioCrew(
+  setup: StrategicCombatantSetup
+): Pick<StrategicCombatantSnapshot, 'radioCrew'> {
+  return setup.radioCrew ? { radioCrew: setup.radioCrew } : {};
+}
+
 export function snapshot(combatant: MutableCombatant): StrategicCombatantSnapshot {
   return {
+    ...snapshotRadioCrew(combatant.setup),
     id: combatant.setup.id,
     name: combatant.setup.name,
     shipId: combatant.setup.shipId,

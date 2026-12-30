@@ -3,6 +3,8 @@ import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat
 import type { NavigationSnapshot } from '../systems/navigation/navigation-types';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import { controllerShipRuntimeOptions } from './game-controller-runtime-options';
+import { combatRadioCrew } from '../systems/crew/crew-performance';
+import { resolveShipGameplayStats } from '../systems/ships/ship-stats';
 import { resolveShipRuntimeSetup } from '../systems/ships';
 import type { ShipDefinition } from '../core/ship-types';
 import type { ControllerRuntimeState } from './game-controller-runtime-types';
@@ -124,6 +126,11 @@ export function servicedPlayerCombatant(
   return {
     ...setup,
     boardingCrew: crewBoardingUnits(crew),
+    radioCrew: combatRadioCrew(
+      crew.list(),
+      resolveShipGameplayStats(ship).stations,
+      crew.assignments(ship)
+    ),
     shieldHp: Math.max(0, fieldCondition?.shieldHp ?? setup.shieldHp),
     shieldMaxHp: setup.shieldHp,
     hullHp: Math.max(1, fieldCondition?.hullHp ?? operations.snapshot(ship, setup.hullHp).hullHp),

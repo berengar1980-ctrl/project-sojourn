@@ -344,17 +344,8 @@ console.log('PASS cinematic camera restoration, fleet framing, profiles and weig
   a.subsystems = { ...a.subsystems, engine: 25 };
   update(1.3);
   assert.equal(calls[1][0], 'hull');
-  const lines = [];
-  const ctx = {
-    save() {},
-    restore() {},
-    measureText: () => ({ width: 200 }),
-    fillRect() {},
-    fillText: (line) => lines.push(line),
-  };
-  effects.draw(ctx, 1200, 800, 1.4);
-  assert.match(lines[0], /Antrieb/);
-  assert.match(lines[0], /^BORD/);
+  assert.match(effects.radioMessage(1.4).line, /Antrieb/);
+  assert.equal(effects.radioMessage(1.4).channel, 'BORD');
   view.follow(a.position, 1200, 800, 3000, 2600);
   assert.deepEqual(view.project(a.position, 1200, 800, 3000, 2600), { x: 600, y: 400 });
   view.offsetX = 0;
@@ -377,8 +368,7 @@ console.log('PASS cinematic camera restoration, fleet framing, profiles and weig
   effects.reset();
   update(3);
   assert.equal(calls.length, 3);
-  effects.draw(ctx, 1200, 800, 3);
-  assert.equal(lines.length, 1);
+  assert.equal(effects.radioMessage(3), null);
   const radio = new CombatPresentation();
   const receive = (t, resolved) =>
     radio.update(
@@ -400,15 +390,13 @@ console.log('PASS cinematic camera restoration, fleet framing, profiles and weig
     );
   receive(0, false);
   receive(1, false);
-  radio.draw(ctx, 1200, 800, 1);
-  assert.equal(lines.length, 1);
-  receive(2, true);
-  radio.draw(ctx, 1200, 800, 2);
-  assert.match(lines[1], /^OFFENER KANAL/);
-  receive(9, false);
-  receive(10, true);
-  radio.draw(ctx, 1200, 800, 10);
-  assert.equal(lines.length, 2);
+  // The new sensor contact is internal, not an external threat.
+  assert.equal(radio.radioMessage(1)?.channel, 'BORD');
+  receive(5, true);
+  assert.equal(radio.radioMessage(5)?.channel, 'OFFENER KANAL');
+  receive(11, false);
+  receive(12, true);
+  assert.equal(radio.radioMessage(12), null);
 
   const { drawSubsystemLeaks } = load('combat-damage-visual');
   const { drawContactFlash } = load('combat-impact-visual-batch');

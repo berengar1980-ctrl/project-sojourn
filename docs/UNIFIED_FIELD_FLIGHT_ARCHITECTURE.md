@@ -2914,3 +2914,17 @@ The prior CI run passed navigation audit and autopilot parity plus 505 unit
 test files, failing only the module-size and feature-parity gates. Local
 navigation, tactical combat, frame-cache invalidation and presentation
 regressions passed after the extraction; full updated CI remains pending.
+
+### Crew combat radio follow-up after 605bf7e0
+
+F01–F09 checklist unchanged. Identified presentation defect: the shared
+CombatRadio treated any decrease in shield HP as hostile fire. It now consumes
+new shield-impact provenance and the existing per-duel impact stream; unknown
+damage uses neutral wording. No collision solver, damage calculation, flight
+controller, gameplay RNG or effect/audio parameter is changed. The single
+CombatPresentation/CinematicSession path is used by standalone duels, fleet
+tests and the embedded mining/salvage renderer. The immutable crew projection
+uses existing setup/roster data; the dialog and animated signal are viewport
+only. Behavioral coverage: source distinction including fresh/stale impact
+effects, assigned stations, personal five-line variants, cooldown and critical
+priority, disabled/uncrewed ships, channel visibility and portrait fallback.

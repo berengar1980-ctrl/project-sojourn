@@ -3797,3 +3797,13 @@ PR #533 bleiben erhalten. Nur Hüllentreffer erhalten die zusätzliche
 Klangvariation; die OGG-Dateien werden weiterhin einmal dekodiert. Keine
 Änderung an Gameplay oder Save-Schema. Visuelle Abnahme, Hörprobe und
 FPS-Messung auf Zielhardware stehen aus.
+
+## Review-Log (2026-12-30): Crew-Funk im Raumkampf
+
+Keine Statusänderung. Das gemeinsame Funkfenster im PvP, FleetCombat und den
+eingebetteten Kampfkarten verwendet die vorhandenen Crewmitglieder und
+Stationszuweisungen, fünf individuelle Textvarianten pro Ereignis, ein
+Porträt mit Platzhalter und ein animiertes Signal. Schildtreffer werden nur
+bei nachgewiesenen Waffentreffern als Beschuss gemeldet, Kollisionen und
+Minentreffer erhalten eigene Meldungen. Anzeige, Frequenzband und
+Cooldowns des Funks ändern keine Kampfparameter, Ausrüstung oder Spielstände.

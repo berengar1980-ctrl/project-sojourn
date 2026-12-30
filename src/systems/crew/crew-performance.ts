@@ -1,10 +1,15 @@
 import type {
+  CombatRadioCrewMember,
   CrewDefinition,
   CrewManningStatus,
   CrewMember,
   CrewSocialTraits,
 } from '../../core/crew-types';
-import type { ShipDefinition, ShipStationSkill } from '../../core/ship-types';
+import type {
+  ShipDefinition,
+  ShipStationDefinition,
+  ShipStationSkill,
+} from '../../core/ship-types';
 import { defaultCrewEquipment } from '../../core/crew-types';
 import { shipCrewCapacity } from '../../data/ships/ship-role-profiles';
 export { defaultCrewEquipment } from '../../core/crew-types';
@@ -163,4 +168,33 @@ export function combatRoundsNeeded(skill: number): number {
   if (skill < 85) return 14;
   if (skill < 95) return 25;
   return 50;
+}
+
+/** Capture the speaking crew once per setup. Player assignments are authoritative;
+ * generated test/NPC rosters use station order and their existing captain. */
+export function combatRadioCrew(
+  members: readonly CrewMember[],
+  stations: readonly ShipStationDefinition[],
+  assignments?: Readonly<Record<string, string | undefined>>
+): readonly CombatRadioCrewMember[] {
+  return Object.freeze(
+    members
+      .map((member, index) => {
+        if (member.injuryState === 'incapacitated' || member.injuryState === 'dead') return null;
+        const station = assignments
+          ? stations.find((post) => assignments[post.id] === member.id)
+          : stations[index];
+        const captain = assignments ? member.id === 'player' : index === 0;
+        if (!captain && !station) return null;
+        return Object.freeze({
+          id: member.id,
+          name: member.name,
+          portraitAssetUrl: member.portraitAssetUrl,
+          station: station?.skill ?? null,
+          captain,
+          socialTraits: Object.freeze({ ...member.socialTraits }),
+        });
+      })
+      .filter((member): member is CombatRadioCrewMember => member !== null)
+  );
 }

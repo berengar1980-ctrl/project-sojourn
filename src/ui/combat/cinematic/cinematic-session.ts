@@ -1,3 +1,4 @@
+import { createCombatRadioPanel, type CombatRadioPanel } from '../combat-radio-panel';
 import { CombatPresentation } from '../combat-presentation';
 import type { CombatAudio } from '../../../systems/audio/game-audio-service';
 import { manualFlightViewActive, manualCameraTarget } from '../../flight/autopilot-control';
@@ -17,6 +18,8 @@ import {
 /** Owns the presentation lifecycle for one native combat viewport. */
 export class CinematicSession {
   radioTeams: Readonly<Record<string, string>> | undefined;
+  radioEnabled = true;
+  private radioPanel: CombatRadioPanel | null = null;
   private readonly director = new CinematicDirector();
   private readonly replay = new CinematicReplay();
   private overlay: CinematicOverlay | null = null;
@@ -42,6 +45,8 @@ export class CinematicSession {
     this.director.stop(this.camera);
     this.director.configure({ interval: 5.5, rotation: true, shipId: null });
     this.replay.reset();
+    this.radioPanel?.dispose();
+    this.radioPanel = null;
     this.overlay?.dispose();
     this.overlay = null;
     this.duels = [];
@@ -59,6 +64,7 @@ export class CinematicSession {
         this.replay.reset(this.director.highlight);
       }
     );
+    this.radioPanel ??= createCombatRadioPanel(this.canvas);
     this.syncTargets();
   }
 
@@ -121,7 +127,10 @@ export class CinematicSession {
       (id) => getShipDefinition(id)?.sprite.hardpoints,
       this.radioTeams
     );
-    if (!this.replay.playing) this.presentation.draw(context, width, height, now);
+    this.radioPanel?.update(
+      this.replay.playing ? null : this.presentation.radioMessage(now),
+      this.radioEnabled
+    );
     if (!this.active) return;
     paintCinematicBars(context, width, height);
     if (!this.director.replayEnabled) return;

@@ -11,11 +11,12 @@ const { npcCombatant } = load('src/systems/combat/npc-combatant-setup.ts');
 const { createFleetScenarioRoster } = load('src/ui/start/fleet-scenario-roster.ts');
 
 function combatValues(setup) {
-  const { id, name, boardingCrew, ...values } = setup;
+  const { id, name, boardingCrew, radioCrew, ...values } = setup;
   assert(id && name);
   return {
     ...values,
     boardingCrew: boardingCrew?.map((unit) => ({ ...unit, id: '', name: '' })),
+    radioCrew: radioCrew?.map((member) => ({ ...member, id: '' })),
   };
 }
 
@@ -41,6 +42,15 @@ for (const template of presets.campaignCombatPresets()) {
   if (group === 'drone') assert.equal(assignedCrew.length, 0);
   else assert.equal(assignedCrew[0].id, arrival.npc.id);
   const fleet = npcCombatant(arrival.npc);
+  if (group !== 'drone') {
+    assert.equal(fleet.radioCrew[0].id, arrival.npc.id);
+    assert.equal(fleet.radioCrew[0].captain, true);
+    assert(
+      fleet.radioCrew.every((member) =>
+        assignedCrew.some((crewMember) => crewMember.id === member.id)
+      )
+    );
+  }
   assert.deepEqual(combatValues(fleet), combatValues(expected), template.id + ' FleetCombat');
 }
 const roster = createFleetScenarioRoster([

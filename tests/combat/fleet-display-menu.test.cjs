@@ -61,6 +61,7 @@ const keys = [
   'enemyWeapons',
   'playerMarker',
   'events',
+  'radio',
 ];
 assert.equal(details.tag, 'details');
 assert.equal(rows.length, keys.length);
@@ -104,6 +105,7 @@ assert.equal(legacy.get().playerHud, false);
 assert.equal(legacy.get().enemyHud, false);
 assert.equal(legacy.get().maneuvers, false);
 assert.equal(legacy.get().playerMarker, false);
+assert.equal(legacy.get().radio, true);
 
 const { createEmbeddedCombatHud } = loadStandaloneTypeScriptModule(
   root,

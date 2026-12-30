@@ -30,6 +30,21 @@ export interface CrewDefinition {
   readonly personalEquipment?: CrewPersonalEquipment;
 }
 
+/** Detached, read-only presentation data for the current ship's combat radio. */
+export interface CombatRadioCrewMember {
+  readonly id: string;
+  readonly name: string;
+  readonly portraitAssetUrl: string | null;
+  readonly station: ShipStationSkill | null;
+  readonly captain: boolean;
+  readonly socialTraits: CrewSocialTraits;
+}
+
+/** Shared optional presentation projection for setup and snapshot. */
+export interface CombatRadioCrewProjection {
+  readonly radioCrew?: readonly CombatRadioCrewMember[];
+}
+
 export type CrewInjuryState = 'healthy' | 'light_wound' | 'severe_wound' | 'incapacitated' | 'dead';
 
 export interface CrewMoraleState {
