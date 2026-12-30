@@ -81,6 +81,19 @@ for (const ship of player) {
     );
     assert(points.engines[0].y < points.engines[1].y);
     assert(points.engines[1].y < points.engines[2].y);
+  } else if (ship.role === 'freighter') {
+    const first = ship.id === 'freighter-120m-player-01';
+    assert.equal(points.sourceHeight, first ? 284 : 376);
+    assert.deepEqual(
+      points.engines.map((engine) => engine.id),
+      first
+        ? ['engine-upper', 'engine-center', 'engine-lower']
+        : ['engine-upper', 'engine-center-upper', 'engine-center-lower', 'engine-lower']
+    );
+    assert(
+      points.engines.every((engine, index) => index === 0 || engine.y > points.engines[index - 1].y)
+    );
+    assert(points.engines.every((engine) => engine.x < 40));
   } else {
     assert.equal(points.engines.length, 2);
   }

@@ -151,7 +151,7 @@ export const playerVariantShips: readonly ShipDefinition[] = [
         import.meta.url
       ).href,
       widthPx: 518,
-      heightPx: 322,
+      heightPx: 284,
       facing: 'right',
       hardpoints: hardpoints7 as ShipHardpoints,
     },
@@ -168,7 +168,7 @@ export const playerVariantShips: readonly ShipDefinition[] = [
         import.meta.url
       ).href,
       widthPx: 518,
-      heightPx: 316,
+      heightPx: 376,
       facing: 'right',
       hardpoints: hardpoints8 as ShipHardpoints,
     },
