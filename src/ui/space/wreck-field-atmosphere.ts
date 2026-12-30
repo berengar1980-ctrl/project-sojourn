@@ -96,7 +96,7 @@ function getHaze(): HTMLCanvasElement | undefined {
   canvas.width = canvas.height = HAZE_SIZE;
   const ctx = canvas.getContext('2d');
   if (!ctx) return undefined;
-  ctx.fillStyle = 'rgba(86, 89, 94, 0.13)';
+  ctx.fillStyle = 'rgba(86, 89, 94, 0.17)';
   ctx.fillRect(0, 0, HAZE_SIZE, HAZE_SIZE);
   const wisps = getWispSprites('wreck');
   for (let i = 0; i < 16; i++) {
@@ -152,6 +152,26 @@ function getFragments(): HTMLCanvasElement | undefined {
   return canvas;
 }
 
+/** Screen-covering parallax veil, independent of the playable field boundary. */
+function drawWreckHaze(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  fieldCenter: Point
+): void {
+  // Overscan the diagonal so that even a rolled cinematic camera has no hard edge.
+  const span = Math.hypot(width, height) * 1.25;
+  const x = (width - span) / 2 + Math.tanh((fieldCenter.x - width / 2) / width) * span * 0.05;
+  const y = (height - span) / 2 + Math.tanh((fieldCenter.y - height / 2) / height) * span * 0.05;
+  const haze = getHaze();
+  if (haze) {
+    ctx.drawImage(haze, x, y, span, span);
+  } else {
+    ctx.fillStyle = 'rgba(86, 89, 94, 0.17)';
+    ctx.fillRect(x, y, span, span);
+  }
+}
+
 /** One cached haze texture and a hard-capped number of small decorative sprites. */
 export function drawWreckFieldAtmosphere(
   ctx: CanvasRenderingContext2D,
@@ -169,19 +189,13 @@ export function drawWreckFieldAtmosphere(
 ): void {
   const { width, height, worldWidth, worldHeight, project, scale, seed, time } = view;
   const origin = project({ x: 0, y: 0 });
-  const grid = wreckFragmentGrid(worldWidth, worldHeight, origin, scale, width, height);
-  if (!grid) return;
+  if (width <= 0 || height <= 0) return;
   const baseAlpha = ctx.globalAlpha;
   ctx.save();
-  // A faint uniform layer avoids black gaps between broad gray wisps.
-  ctx.fillStyle = 'rgba(91, 94, 99, 0.045)';
-  ctx.fillRect(0, 0, width, height);
-  const haze = getHaze();
-  if (haze) {
-    ctx.drawImage(haze, origin.x, origin.y, worldWidth * scale, worldHeight * scale);
-  }
-  const atlas = getFragments();
-  if (!atlas) {
+  drawWreckHaze(ctx, width, height, project({ x: worldWidth / 2, y: worldHeight / 2 }));
+  const grid = wreckFragmentGrid(worldWidth, worldHeight, origin, scale, width, height);
+  const atlas = grid ? getFragments() : undefined;
+  if (!grid || !atlas) {
     ctx.restore();
     return;
   }

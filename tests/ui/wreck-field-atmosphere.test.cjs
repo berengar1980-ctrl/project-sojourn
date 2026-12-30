@@ -52,6 +52,7 @@ function fakeContext() {
   return {
     globalAlpha: 1,
     images: 0,
+    imageRects: [],
     save() {
       stack.push(this.globalAlpha);
     },
@@ -59,8 +60,9 @@ function fakeContext() {
       this.globalAlpha = stack.pop();
     },
     fillRect() {},
-    drawImage() {
+    drawImage(...args) {
       this.images++;
+      if (args.length === 5) this.imageRects.push(args.slice(1));
     },
     translate() {},
     rotate() {},
@@ -107,6 +109,27 @@ assert.equal(ctx.globalAlpha, 0.75);
 const built = textureBuilds;
 drawWreckFieldAtmosphere(ctx, { ...view, time: 1 }, (point) => point);
 assert.equal(textureBuilds, built, 'no textures are rebuilt each frame');
+
+// At map overview, close zoom or even when panned completely beyond the map,
+// the single cached veil must cover the screen, including cinematic roll.
+for (const scale of [0.05, 0.5, 1, 8]) {
+  const offscreen = fakeContext();
+  drawWreckFieldAtmosphere(
+    offscreen,
+    {
+      ...view,
+      scale,
+      project: (point) => ({ x: point.x * scale + 10000, y: point.y * scale - 10000 }),
+    },
+    (point) => point
+  );
+  assert.equal(offscreen.images, 1, 'haze remains visible without any visible map fragments');
+  const [x, y, w, h] = offscreen.imageRects[0];
+  const halfDiagonal = Math.hypot(view.width, view.height) / 2;
+  assert(x <= view.width / 2 - halfDiagonal && x + w >= view.width / 2 + halfDiagonal);
+  assert(y <= view.height / 2 - halfDiagonal && y + h >= view.height / 2 + halfDiagonal);
+}
+assert.equal(textureBuilds, built, 'pan and zoom reuse the same texture');
 
 const scene = fakeContext();
 drawFieldDust(scene, 800, 600, 800, 600, (point) => point, 1, 77, 0, 1);
