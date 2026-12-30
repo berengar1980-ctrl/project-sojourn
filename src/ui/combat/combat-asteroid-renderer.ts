@@ -5,6 +5,29 @@ import type { ProceduralSpaceBodyRenderer } from '../space/procedural-space-body
 import { drawCombatScrap, isCombatScrap } from './combat-scrap-renderer';
 import { drawWreckResidualEffects, wreckEffectSeed } from '../space/wreck-field-atmosphere';
 
+function drawLitCombatScrap(
+  context: CanvasRenderingContext2D,
+  asteroid: CombatVisualAsteroid,
+  center: { readonly x: number; readonly y: number },
+  radius: number,
+  timeSeconds: number
+): void {
+  context.save();
+  applyDetailBodyLighting(context, center, radius);
+  context.translate(center.x, center.y);
+  drawCombatScrap(context, asteroid, radius, timeSeconds);
+  if (asteroid.combatWreckVariant || asteroid.sectionVariant) {
+    drawWreckResidualEffects(
+      context,
+      radius,
+      asteroid.rotation3d?.z ?? asteroid.rotation,
+      timeSeconds,
+      wreckEffectSeed(asteroid.id, asteroid.effectSeed)
+    );
+  }
+  context.restore();
+}
+
 export function drawCombatAsteroids(
   renderer: ProceduralSpaceBodyRenderer,
   asteroids: readonly CombatVisualAsteroid[],
@@ -32,20 +55,7 @@ export function drawCombatAsteroids(
       continue;
 
     if (context && isCombatScrap(asteroid)) {
-      context.save();
-      applyDetailBodyLighting(context, center, radius);
-      context.translate(center.x, center.y);
-      drawCombatScrap(context, asteroid, radius, timeSeconds);
-      if (asteroid.combatWreckVariant || asteroid.sectionVariant) {
-        drawWreckResidualEffects(
-          context,
-          radius,
-          asteroid.rotation3d?.z ?? asteroid.rotation,
-          timeSeconds,
-          wreckEffectSeed(asteroid.id, asteroid.effectSeed)
-        );
-      }
-      context.restore();
+      drawLitCombatScrap(context, asteroid, center, radius, timeSeconds);
       continue;
     }
     if (context && asteroid.kind === 'resource')
