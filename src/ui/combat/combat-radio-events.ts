@@ -198,6 +198,13 @@ export const radioLines = {
     'Gegner auf dem taktischen Schirm.',
     'Feindkontakt steht.',
   ],
+  'enemy-contact': [
+    'Hier spricht die Brücke. Stellen Sie das Feuer ein.',
+    'Wir haben euch erfasst. Brecht den Angriff ab.',
+    'Euer Schiff ist auf unserem taktischen Schirm. Haltet Abstand.',
+    'Wir verlangen, dass ihr euch aus diesem Gefecht zurückzieht.',
+    'Wir werden uns verteidigen. Beendet den Angriff.',
+  ],
   'weapon-hit': [
     'Bestätigter Waffentreffer am Gegner.',
     'Unsere Salve hat getroffen.',

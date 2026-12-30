@@ -12,10 +12,11 @@ function installStyles(doc: Document): void {
   installed.add(doc);
   const style = doc.createElement('style');
   style.textContent = `
-    .sojourn-combat-radio { position:absolute; z-index:41; bottom:11%; left:50%; transform:translateX(-50%);
+    .sojourn-combat-radio { position:absolute; z-index:41; bottom:11%; left:16px;
       width:min(440px, calc(100% - 32px)); max-width:100%; box-sizing:border-box;
       background:rgba(7,15,20,.96); color:#d5e6e9; border:1px solid #547786; border-left:3px solid #76aaa7;
       box-shadow:0 6px 26px #0009; font:12px ui-monospace,monospace; }
+    .sojourn-combat-radio[data-side="opponent"] { left:auto; right:16px; }
     .sojourn-combat-radio[hidden], .sojourn-combat-radio [hidden] { display:none !important; }
     .sojourn-combat-radio[data-urgent="true"] { border-left-color:#dfa17a; }
     .sojourn-combat-radio[data-channel="OFFENER KANAL"] { border-left-color:#d6a86f; }
@@ -115,6 +116,7 @@ export function createCombatRadioPanel(canvas: HTMLCanvasElement): CombatRadioPa
       if (!enabled || !message || message === last) return;
       last = message;
       panel.dataset.channel = message.channel;
+      panel.dataset.side = message.side;
       panel.dataset.urgent = String(message.priority >= 7);
       channel.textContent = message.channel;
       ship.textContent = message.ship;

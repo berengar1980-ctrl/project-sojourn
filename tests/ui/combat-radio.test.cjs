@@ -91,6 +91,7 @@ assert.equal(message.speaker, 'Torven Kray');
 assert.equal(message.position, 'Steuerstand');
 assert.equal(message.portrait, null);
 assert.equal(message.channel, 'BORD');
+assert.equal(message.side, 'player');
 // A repeat is suppressed, then the next eligible occurrence must not repeat the same wording.
 e.pilot.shieldHp = 80;
 e.pilot.shieldImpacts = [shieldHit('asteroid', 2)];
@@ -132,7 +133,7 @@ assert.equal(e.tick(53, true), null);
 
 const support = encounter();
 support.ally.shieldHp = 0;
-assert.equal(support.tick(1).channel, 'VERBAND');
+assert.notEqual(support.tick(1)?.channel, 'VERBAND');
 support.ally.ramPhase = 'impact';
 support.teams.three = 'c';
 assert.notEqual(support.tick(8)?.channel, 'VERBAND');
@@ -145,10 +146,12 @@ external.primary.grapple = { owner: 'defender', resolved: true, success: true };
 message = external.tick(1);
 assert.equal(message.channel, 'OFFENER KANAL');
 assert.equal(message.ship, 'two');
+assert.equal(message.side, 'opponent');
 assert.match(message.line, /Haken/);
 message = external.tick(5);
 assert.equal(message.channel, 'OFFENER KANAL');
 assert.equal(message.speaker, 'Tiber Krane');
+assert.equal(message.side, 'player');
 assert.match(message.line, /Schleuse/);
 assert.notEqual(external.tick(20)?.channel, 'OFFENER KANAL');
 external.primary.grapple = null;
@@ -160,6 +163,19 @@ external.primary.beams = [{ kind: 'tractor', owner: 'defender' }];
 assert.equal(external.tick(31).channel, 'OFFENER KANAL');
 external.pilot.tractorLocked = false;
 assert.notEqual(external.tick(38)?.channel, 'OFFENER KANAL');
+
+// The direct opponent can hail without a grapple or other special maneuver.
+const hail = encounter();
+assert.equal(hail.tick(1).side, 'player');
+assert.equal(hail.tick(9).side, 'opponent');
+assert.equal(hail.radio.current(9).ship, 'two');
+assert.equal(hail.radio.current(9).channel, 'OFFENER KANAL');
+hail.primary.defender = { ...hail.enemy, id: 'new-target' };
+assert.notEqual(hail.tick(10)?.ship, 'two', 'switching opponents clears the previous transmission');
+const unrelated = encounter();
+unrelated.wing.defender = { ...unrelated.enemy, id: 'unrelated' };
+unrelated.wing.grapple = { owner: 'defender', resolved: true, success: true };
+assert.notEqual(unrelated.tick(1)?.ship, 'unrelated');
 
 const drone = encounter({ shipId: '24m-security-drone' });
 drone.pilot.shieldHp = 0;

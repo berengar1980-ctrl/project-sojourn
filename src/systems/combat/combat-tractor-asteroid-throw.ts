@@ -43,7 +43,18 @@ function selectThrowable(
   mine: StrategicCombatRuntime['mines'][number] | undefined;
 } {
   const rock = (runtime.arena.asteroids ?? [])
-    .filter((candidate) => candidate.radius >= 5 && candidate.radius <= MAX_RADIUS)
+    .filter(
+      (candidate) =>
+        candidate.kind === 'debris' &&
+        !candidate.throwProtected &&
+        !candidate.routeBlocking &&
+        !candidate.containerVariant &&
+        !candidate.sectionVariant &&
+        !candidate.combatWreckVariant &&
+        !candidate.destroyedShipId &&
+        candidate.radius >= 5 &&
+        candidate.radius <= MAX_RADIUS
+    )
     .filter((candidate) => distance(ship.position, candidate.position) <= reach)
     .filter(
       (candidate) => !runtime.thrownAsteroids.some((thrown) => thrown.asteroidId === candidate.id)

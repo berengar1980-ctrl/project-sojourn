@@ -13,6 +13,7 @@ const {
   withPlayerShipName,
   playerPortraitUrl,
   PORTRAIT_IDS,
+  PORTRAIT_DEFAULTS,
 } = loadStandaloneTypeScriptModule(root, 'src/core/player-profile.ts');
 
 const profile = createPlayerProfile({
@@ -45,6 +46,19 @@ assert.notStrictEqual(detached.stationSkills, profile.stationSkills);
 detached.stationSkills.piloting = 11;
 assert.equal(profile.stationSkills.piloting, 35);
 assert.deepEqual(PORTRAIT_IDS, [1, 2, 3, 4, 5]);
+assert.deepEqual(
+  PORTRAIT_IDS.map((id) => PORTRAIT_DEFAULTS[id].captainName),
+  ['Tiber Krane', 'Expharius', 'Mara Veyne', 'Karg Brecher', 'Berengar']
+);
+assert.equal(new Set(Object.values(PORTRAIT_DEFAULTS).map((entry) => entry.shipName)).size, 5);
+for (const portraitId of PORTRAIT_IDS) {
+  const suggested = createPlayerProfile({ portraitId, ...PORTRAIT_DEFAULTS[portraitId] });
+  assert.equal(suggested.captainName, PORTRAIT_DEFAULTS[portraitId].captainName);
+  assert.equal(
+    createPlayerProfile({ ...suggested, captainName: 'Custom', shipName: 'Custom ship' }).shipName,
+    'Custom ship'
+  );
+}
 for (const id of PORTRAIT_IDS) {
   const url = '/portraits/portrait-' + id + '.webp';
   assert.equal(playerPortraitUrl(id), url);
@@ -84,6 +98,43 @@ assert(
     portraitSource.includes('image.replaceWith(placeholder)'),
   'unavailable portrait assets must render placeholders instead of broken images'
 );
+const { createPortraitPicker } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/start/character-editor-portraits.ts'
+);
+function mockElement() {
+  return {
+    children: [],
+    callbacks: {},
+    classList: { toggle() {} },
+    setAttribute() {},
+    addEventListener(name, callback) {
+      this.callbacks[name] = callback;
+    },
+    append(node) {
+      this.children.push(node);
+    },
+    replaceChildren(node) {
+      this.children = [node];
+    },
+  };
+}
+global.document = { createElement: mockElement };
+const gallery = mockElement();
+const preview = mockElement();
+const choices = [];
+const picker = createPortraitPicker(gallery, preview, (id) => choices.push(id));
+assert.equal(picker.selectedPortrait(), 1);
+assert.equal(gallery.children.length, 5);
+assert(
+  gallery.children.every((button) => button.children.length === 1),
+  'no caption beneath portraits'
+);
+gallery.children[2].callbacks.click();
+assert.equal(picker.selectedPortrait(), 3);
+gallery.children[2].callbacks.click();
+assert.deepEqual(choices, [3], 'click on selected portrait does not reset manually edited names');
+delete global.document;
 const editorStyles = read('src/ui/start/character-editor.css');
 const allocator = read('src/ui/start/character-editor-skills.ts');
 const bar = read('src/ui/settings/settings-menu.ts');

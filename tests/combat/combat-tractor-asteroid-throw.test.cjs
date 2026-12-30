@@ -136,3 +136,32 @@ assert.equal(blockedRuntime.thrownAsteroids.length, 0, 'blocked throw eventually
 assert.equal(blockedRuntime.arena.asteroids.length, 1, 'aborted capture returns the original rock');
 assert.equal(blockedTarget.shieldHp, 120, 'blocked throw deals no damage');
 console.log('PASS own-ship clearance and blocked-release recovery');
+
+// Resource-class rocks, tagged salvage targets and larger environmental debris are protected
+// even when the object would otherwise fit the tractor's range and aim.
+for (const protectedBody of [
+  { kind: 'resource' },
+  { throwProtected: true, debrisVariant: 'truss' },
+  { containerVariant: 'standard' },
+  { sectionVariant: 'bridge' },
+  { combatWreckVariant: 'miner' },
+  { radius: 36 },
+  { routeBlocking: true },
+]) {
+  const source = ship(200, 0);
+  const target = ship(650, 120);
+  const body = { ...asteroid, position: { x: 300, y: 250 }, ...protectedBody };
+  const state = {
+    arena: { asteroids: [body], obstacles: [] },
+    attacker: source,
+    defender: target,
+    thrownAsteroids: [],
+    mines: [],
+    combatLog: [],
+  };
+  maybeLaunchTractorAsteroid(state, 'attacker', source, target);
+  assert.equal(state.thrownAsteroids.length, 0, JSON.stringify(protectedBody));
+  assert.deepEqual(state.arena.asteroids, [body]);
+  assert.equal(source.tractorThrowCooldown, undefined);
+}
+console.log('PASS protected resource bodies and large debris cannot be captured');

@@ -49,6 +49,7 @@ assert.equal(panel.hidden, true);
 assert.equal(panel.querySelector('.sojourn-radio-wave').children.length, 38);
 const message = {
   channel: 'BORD',
+  side: 'player',
   ship: 'Testschiff',
   speaker: 'Maevis Holt',
   position: 'Maschinenraum',
@@ -60,6 +61,7 @@ const message = {
 controller.update(message, true);
 assert.equal(panel.hidden, false);
 assert.equal(panel.dataset.urgent, 'true');
+assert.equal(panel.dataset.side, 'player');
 assert.equal(panel.querySelector('.sojourn-radio-name').textContent, 'Maevis Holt');
 assert.equal(panel.querySelector('.sojourn-radio-line').textContent, message.line);
 const image = panel.querySelector('img');
@@ -73,7 +75,8 @@ const button = panel.querySelector('button');
 button.fire('click');
 assert.equal(panel.querySelector('.sojourn-radio-body').hidden, true);
 assert.equal(button.attributes.get('aria-expanded'), 'false');
-controller.update({ ...message, speaker: 'Harlan Voss', portrait: null }, true);
+controller.update({ ...message, side: 'opponent', speaker: 'Harlan Voss', portrait: null }, true);
+assert.equal(panel.dataset.side, 'opponent');
 assert.equal(panel.querySelector('.sojourn-radio-body').hidden, true);
 assert.equal(image.src, undefined);
 assert.equal(panel.querySelector('.sojourn-radio-portrait span').textContent, 'HV');

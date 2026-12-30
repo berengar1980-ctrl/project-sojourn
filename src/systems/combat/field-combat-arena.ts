@@ -35,6 +35,7 @@ function nativeAsteroidCombatBody(asteroid: LocalAsteroid): CombatVisualAsteroid
     {
       id: asteroid.id,
       kind: asteroid.kind,
+      ...(asteroid.deposits.length > 0 ? { throwProtected: true } : {}),
       routeBlocking: asteroid.routeBlocking,
       position: { ...asteroid.position },
       velocity: { ...asteroid.physics.velocity },
@@ -93,6 +94,7 @@ export function wreckCombatBody(wreck: SalvageWreck): CombatVisualAsteroid {
   return {
     id: wreck.id,
     kind,
+    throwProtected: true,
     routeBlocking: heavy,
     position: { ...wreck.position },
     radius: wreck.radius,

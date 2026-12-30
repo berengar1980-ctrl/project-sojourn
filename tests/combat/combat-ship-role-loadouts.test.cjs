@@ -195,7 +195,8 @@ const tether = grapplePhysics.advanceCombatGrappleTether(grapple, source, victim
 assert.equal(tether.tractorAssisted, true, 'all ship classes can accelerate boarding by tractor');
 assert(tether.ropeLength < grapple.ropeLength, 'tractor winch reels in faster');
 
-const rock = { ...anchor, radius: 12, position: { x: 340, y: 300 } };
+// Industrial payloads are small expendable debris, not mineable anchor bodies.
+const rock = { ...anchor, kind: 'debris', radius: 12, position: { x: 340, y: 300 } };
 const enemy = {
   position: { x: 650, y: 300 },
   velocity: { x: 0, y: 0 },
@@ -236,6 +237,10 @@ throwLogic.maybeLaunchTractorAsteroid(runtime, 'attacker', industrial, enemy);
 assert.equal(runtime.thrownAsteroids.length, 0, 'industrial tractor must not throw through itself');
 assert.equal(runtime.arena.asteroids.length, 1, 'unsafe rock stays in the field');
 rock.position.x = 340;
+runtime.arena.asteroids[0] = { ...rock, kind: 'resource' };
+throwLogic.maybeLaunchTractorAsteroid(runtime, 'attacker', industrial, enemy);
+assert.equal(runtime.thrownAsteroids.length, 0, 'industrial tractor cannot consume resource rocks');
+runtime.arena.asteroids[0] = rock;
 throwLogic.maybeLaunchTractorAsteroid(runtime, 'attacker', industrial, enemy);
 assert.equal(runtime.thrownAsteroids.length, 1, 'miner/salvager can manipulate rocks');
 assert.equal(runtime.arena.asteroids.length, 0, 'captured industrial projectile leaves world');

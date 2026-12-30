@@ -3619,3 +3619,12 @@ variants, portrait load state and window minimization are transient viewport
 state. The independent full-hide setting uses the existing display preference
 storage, not Career Save. The actual damage, weapons and simulation RNG remain
 unchanged.
+
+### Portrait presets and expendable combat debris
+
+Portrait presets only initialize the existing captainName and shipName
+draft fields. User edits use the unchanged PlayerProfile persistence path.
+The combat-only throwProtected flag is derived from the native field
+owner (salvage target or asteroid deposits), not a new persistent property.
+The existing field owner and resource inventories remain authoritative.
+Radio sides and current opponent are transient viewport presentation.

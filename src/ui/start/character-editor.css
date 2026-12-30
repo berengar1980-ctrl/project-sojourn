@@ -104,7 +104,7 @@
   display: grid;
   gap: 6px;
   min-width: 0;
-  padding: 4px 4px 9px;
+  padding: 4px;
   border: 1px solid #41505c;
   background: #111b22;
   color: #8094a1;
@@ -114,11 +114,6 @@
 .character-editor__portrait .character-editor__placeholder {
   width: 100%;
   aspect-ratio: 1;
-}
-.character-editor__portrait > span:last-child {
-  text-align: center;
-  font-size: 9px;
-  letter-spacing: 0.02em;
 }
 .character-editor__placeholder {
   display: grid;
@@ -266,9 +261,6 @@
   .character-editor__portraits {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 4px;
-  }
-  .character-editor__portrait > span:last-child {
-    font-size: 7px;
   }
   .character-editor__fields {
     grid-template-columns: 1fr;
