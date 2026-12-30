@@ -1,5 +1,13 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Spieler-Miner: Sprite-Aktualisierung
+
+Die vorhandenen Rumpf-IDs `miner-80m-player-01` und `miner-80m-player-02`
+bleiben unverändert. `miner-80m-player-03` ist ein zusätzlicher kaufbarer
+Spielerrumpf mit derselben Miner-Klassenkonfiguration. Die Sprite- und
+Hardpoint-Daten sind statisch; Save-Version und Besitz-/Ausrüstungszustände
+bleiben unverändert.
+
 ### Schmuggel und Zoll (2026-12-21)
 
 Das optionale Boolean-Feld `hiddenHoldIntelDeferred` wird im bestehenden

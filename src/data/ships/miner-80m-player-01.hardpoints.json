@@ -1,23 +1,30 @@
 {
   "sourceWidth": 346,
-  "sourceHeight": 215,
+  "sourceHeight": 237,
   "pivot": {
     "x": 173,
-    "y": 108
+    "y": 118
   },
   "engines": [
     {
       "id": "engine-upper",
       "x": 14,
-      "y": 70,
-      "width": 29,
+      "y": 63,
+      "width": 44,
+      "layer": "below"
+    },
+    {
+      "id": "engine-center",
+      "x": 26,
+      "y": 119,
+      "width": 42,
       "layer": "below"
     },
     {
       "id": "engine-lower",
       "x": 14,
-      "y": 145,
-      "width": 29,
+      "y": 176,
+      "width": 44,
       "layer": "below"
     }
   ],
@@ -26,8 +33,8 @@
     {
       "id": "weapon-front-primary",
       "slotIndex": 0,
-      "x": 290,
-      "y": 87,
+      "x": 291,
+      "y": 105,
       "width": 8,
       "facing": "forward",
       "layer": "below",
@@ -38,8 +45,8 @@
     {
       "id": "weapon-port",
       "slotIndex": 1,
-      "x": 220,
-      "y": 53,
+      "x": 211,
+      "y": 36,
       "width": 8,
       "facing": "port",
       "layer": "below",
@@ -50,8 +57,8 @@
     {
       "id": "weapon-starboard",
       "slotIndex": 2,
-      "x": 220,
-      "y": 161,
+      "x": 211,
+      "y": 203,
       "width": 8,
       "facing": "starboard",
       "layer": "below",
@@ -62,8 +69,8 @@
     {
       "id": "weapon-universal-primary",
       "slotIndex": 3,
-      "x": 139,
-      "y": 107,
+      "x": 111,
+      "y": 119,
       "width": 8,
       "facing": "forward",
       "layer": "below",
@@ -74,8 +81,8 @@
     {
       "id": "weapon-universal-secondary",
       "slotIndex": 4,
-      "x": 213,
-      "y": 107,
+      "x": 182,
+      "y": 119,
       "width": 8,
       "facing": "forward",
       "layer": "below",
@@ -86,8 +93,8 @@
     {
       "id": "weapon-front-secondary",
       "slotIndex": 5,
-      "x": 290,
-      "y": 127,
+      "x": 291,
+      "y": 132,
       "width": 8,
       "facing": "forward",
       "layer": "below",
@@ -99,22 +106,22 @@
   "miningLasers": [
     {
       "id": "mining-laser-upper",
-      "x": 250,
-      "y": 69,
+      "x": 260,
+      "y": 31,
       "width": 7,
       "layer": "below"
     },
     {
       "id": "mining-laser-center",
-      "x": 285,
-      "y": 107,
+      "x": 279,
+      "y": 111,
       "width": 7,
       "layer": "above"
     },
     {
       "id": "mining-laser-lower",
-      "x": 250,
-      "y": 147,
+      "x": 260,
+      "y": 206,
       "width": 7,
       "layer": "below"
     }
@@ -122,8 +129,8 @@
   "tractorBeams": [
     {
       "id": "tractor-main",
-      "x": 264,
-      "y": 107,
+      "x": 320,
+      "y": 119,
       "width": 8,
       "layer": "above"
     }
@@ -131,8 +138,8 @@
   "grapplingHooks": [
     {
       "id": "utility-grapple",
-      "x": 85,
-      "y": 107,
+      "x": 94,
+      "y": 119,
       "width": 6,
       "layer": "below"
     }
@@ -140,8 +147,8 @@
   "maneuverThrusters": [
     {
       "id": "rcs-bow-upper",
-      "x": 240,
-      "y": 55,
+      "x": 233,
+      "y": 23,
       "width": 7,
       "forceX": 0,
       "forceY": 1,
@@ -149,8 +156,8 @@
     },
     {
       "id": "rcs-bow-lower",
-      "x": 240,
-      "y": 159,
+      "x": 234,
+      "y": 215,
       "width": 7,
       "forceX": 0,
       "forceY": -1,
@@ -158,8 +165,8 @@
     },
     {
       "id": "rcs-stern-upper",
-      "x": 65,
-      "y": 30,
+      "x": 54,
+      "y": 39,
       "width": 7,
       "forceX": 0,
       "forceY": 1,
@@ -167,8 +174,8 @@
     },
     {
       "id": "rcs-stern-lower",
-      "x": 65,
-      "y": 184,
+      "x": 54,
+      "y": 197,
       "width": 7,
       "forceX": 0,
       "forceY": -1,
@@ -176,8 +183,8 @@
     },
     {
       "id": "rcs-front-upper",
-      "x": 327,
-      "y": 93,
+      "x": 325,
+      "y": 101,
       "width": 7,
       "forceX": -1,
       "forceY": 0,
@@ -186,7 +193,7 @@
     {
       "id": "rcs-front-lower",
       "x": 325,
-      "y": 122,
+      "y": 136,
       "width": 7,
       "forceX": -1,
       "forceY": 0,
@@ -195,24 +202,24 @@
   ],
   "shield": {
     "centerX": 173,
-    "centerY": 108,
+    "centerY": 118,
     "radiusX": 184,
-    "radiusY": 134,
+    "radiusY": 153,
     "maxHp": 100,
     "modifier": 1
   },
   "visibleWidthPx": 320,
   "hull": {
     "centerX": 173,
-    "centerY": 108,
+    "centerY": 118,
     "radiusX": 161.92,
-    "radiusY": 117.92
+    "radiusY": 134.64
   },
   "collectionPoints": [
     {
       "id": "collection-1",
-      "x": 264,
-      "y": 107,
+      "x": 320,
+      "y": 119,
       "width": 8,
       "layer": "above"
     }
@@ -220,8 +227,8 @@
   "headlights": [
     {
       "id": "headlight-port",
-      "x": 318,
-      "y": 93,
+      "x": 315,
+      "y": 101,
       "width": 3,
       "layer": "above",
       "angleDegrees": -15,
@@ -234,8 +241,8 @@
     },
     {
       "id": "headlight-center",
-      "x": 310,
-      "y": 108,
+      "x": 329,
+      "y": 119,
       "width": 3,
       "layer": "above",
       "angleDegrees": 0,
@@ -248,8 +255,8 @@
     },
     {
       "id": "headlight-starboard",
-      "x": 316,
-      "y": 122,
+      "x": 315,
+      "y": 137,
       "width": 3,
       "layer": "above",
       "angleDegrees": 15,

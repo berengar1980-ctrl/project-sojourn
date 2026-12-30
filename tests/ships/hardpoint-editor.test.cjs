@@ -10,6 +10,7 @@ const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 
 
 const shipIdsMatch = editor.match(/const SHIP_IDS=\[([\s\S]*?)\];/);
 assert(shipIdsMatch, 'editor must declare ship IDs');
+assert(shipIdsMatch[1].includes('"miner-80m-player-03"'), 'third player miner must be editable');
 assert(
   shipIdsMatch[1].includes('"patrol-60m-player-03"'),
   'third player patrol sprite must be selectable and editable'

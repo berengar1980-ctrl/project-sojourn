@@ -129,7 +129,7 @@ for (const ship of ships.getAllShipDefinitions()) {
     assert.equal(loadout.setSlot(ship, 'weapon', slot, fitting[slot]), false);
   }
 }
-assert.equal(ships.getAllShipDefinitions().length, 38, 'all 38 ship variants checked');
+assert.equal(ships.getAllShipDefinitions().length, 39, 'all 39 ship variants checked');
 const freighter = ships.getAllShipDefinitions().find((ship) => ship.role === 'freighter');
 assert.equal(stats.shipHullMaxHp(freighter), 115, 'freighter is sturdier than a patrol vessel');
 assert.equal(
@@ -246,5 +246,5 @@ assert.equal(runtime.thrownAsteroids.length, 1, 'miner/salvager can manipulate r
 assert.equal(runtime.arena.asteroids.length, 0, 'captured industrial projectile leaves world');
 
 console.log(
-  'PASS 38 shared ship-class loadouts, tractor anchor, boarding and industrial-only throws'
+  'PASS 39 shared ship-class loadouts, tractor anchor, boarding and industrial-only throws'
 );
