@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../core/ship-types';
 import { installFreight } from './game-controller-freight';
 import { patrolLocalActive } from './game-controller-patrol-local';
 import { createSettingsMenu } from '../ui/settings/settings-menu';
@@ -42,7 +43,7 @@ export function installControllerCareer(
     context.economy.salvageEvents.advanceDay(
       context.economy.situations.currentDay,
       context.navigation.getSnapshot().currentPosition,
-      context.state.activeShip.role === 'salvage'
+      shipRoleSupports(context.state.activeShip.role, 'salvage')
     );
   }
 }

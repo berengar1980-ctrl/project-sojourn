@@ -69,7 +69,7 @@ function jobFor(ship: FleetScenarioShip): NpcJob {
   const role = getShipDefinition(ship.draft.shipId)?.role;
   if (role === 'mining') return 'miner';
   if (role === 'salvage') return 'salvager';
-  if (role === 'freighter') return 'freighter';
+  if (role === 'freighter' || role === 'allrounder') return 'freighter';
   return 'patrol';
 }
 

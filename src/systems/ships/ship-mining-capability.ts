@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../../core/ship-types';
 import type { ShipDefinition } from '../../core/ship-types';
 import {
   calculateShipEnergy,
@@ -75,13 +76,19 @@ export function defaultInstalledShipComponents(ship: ShipDefinition): InstalledS
     weapon: Array.from({ length: slotCount }, (_, index) =>
       index === starterSlot ? compatibleStarters[index]! : ''
     ),
-    mine: [''],
-    tractor: [ship.role === 'mining' || ship.role === 'salvage' ? 'tractor1' : ''],
+    mine: ship.role === 'allrounder' ? [] : [''],
+    tractor: [
+      shipRoleSupports(ship.role, 'mining') || shipRoleSupports(ship.role, 'salvage')
+        ? 'tractor1'
+        : '',
+    ],
   };
 
-  if (ship.role === 'mining') return { ...common, mining: ['mining1'] };
-  if (ship.role === 'salvage') return { ...common, salvage: ['salvage1'] };
-  return common;
+  return {
+    ...common,
+    ...(shipRoleSupports(ship.role, 'mining') && { mining: ['mining1'] }),
+    ...(shipRoleSupports(ship.role, 'salvage') && { salvage: ['salvage1'] }),
+  };
 }
 
 function compatibleMiningModuleIds(

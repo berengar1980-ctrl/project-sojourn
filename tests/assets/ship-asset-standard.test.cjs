@@ -17,6 +17,7 @@ const LENGTH_TOLERANCE_PX = 2;
 const ALPHA_THRESHOLD = 8;
 
 const STANDARD_LENGTH_METERS = {
+  allrounder: 30,
   patrol: 60,
   miner: 80,
   salvage: 100,
@@ -26,6 +27,7 @@ const STANDARD_LENGTH_METERS = {
 const LARGE_MK4_LENGTH_METERS = 160;
 
 const ROLE_BY_FOLDER = {
+  allrounder: 'allrounder',
   mining: 'miner',
   freight: 'freighter',
   cargo: 'freighter',
@@ -177,15 +179,17 @@ function inferSpec(file) {
   const folderRole = ROLE_BY_FOLDER[parts[0]];
   const base = path.basename(file, path.extname(file));
   const lengthMatch = base.match(/(?:^|-)(\d+(?:\.\d+)?)m(?:-|$)/i);
-  const filenameRole = /^miner(?:-|$)/i.test(base)
-    ? 'miner'
-    : /^freighter(?:-|$)|^trader(?:-|$)/i.test(base)
-      ? 'freighter'
-      : /^patrol(?:-|$)|^cutter(?:-|$)/i.test(base)
-        ? 'patrol'
-        : /^salvag(?:e|er)(?:-|$)|^boarding(?:-|$)/i.test(base)
-          ? 'salvage'
-          : null;
+  const filenameRole = /^allrounder(?:-|$)/i.test(base)
+    ? 'allrounder'
+    : /^miner(?:-|$)/i.test(base)
+      ? 'miner'
+      : /^freighter(?:-|$)|^trader(?:-|$)/i.test(base)
+        ? 'freighter'
+        : /^patrol(?:-|$)|^cutter(?:-|$)/i.test(base)
+          ? 'patrol'
+          : /^salvag(?:e|er)(?:-|$)|^boarding(?:-|$)/i.test(base)
+            ? 'salvage'
+            : null;
 
   const type = filenameRole || folderRole || null;
   const isMk4 = /(?:^|-)mk4(?:-|$)/i.test(base);
@@ -255,6 +259,27 @@ function allowedMarginRange(target) {
   };
 }
 
+function validateAllrounder(spec, metrics, hardpointsFile) {
+  const failures = [];
+  if (!fs.existsSync(hardpointsFile))
+    return [`${spec.relative}: allrounder requires editor hardpoints`];
+  const hp = JSON.parse(fs.readFileSync(hardpointsFile, 'utf8'));
+  if (hp.sourceWidth !== metrics.width || hp.sourceHeight !== metrics.height)
+    failures.push(`${spec.relative}: allrounder hardpoint canvas must match sprite`);
+  for (const type of [
+    'engines',
+    'miningLasers',
+    'tractorBeams',
+    'collectionPoints',
+    'grapplingHooks',
+  ]) {
+    if (!Array.isArray(hp[type]) || hp[type].length === 0)
+      failures.push(`${spec.relative}: allrounder requires ${type}`);
+  }
+
+  return failures;
+}
+
 function validateTypeSpecific(spec, metrics) {
   const failures = [];
   const hardpointsFile = path.join(hardpointsRoot, `${spec.base}.hardpoints.json`);
@@ -279,6 +304,8 @@ function validateTypeSpecific(spec, metrics) {
       failures.push(`${spec.relative}: freighter must not declare mining-laser hardpoints`);
     }
   }
+
+  if (spec.type === 'allrounder') return validateAllrounder(spec, metrics, hardpointsFile);
 
   if (spec.type === 'miner') {
     if (!fs.existsSync(hardpointsFile)) {

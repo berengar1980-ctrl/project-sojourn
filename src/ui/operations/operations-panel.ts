@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../../core/ship-types';
 import { defenseMarkup } from './defense-markup';
 import { supplyDetails } from './supply-details';
 import { ESCORT_RANGE, ESCORT_SECONDS } from '../../core/career-access';
@@ -249,7 +250,7 @@ function activeOrdersMarkup(m: OperationsModel): string {
   if (freight) {
     const destination = escape(m.names[freight.targetId] ?? freight.targetId);
     cargo.push(
-      `<li>Frachtauftrag · ${freight.tons} t · Ziel: ${destination}${freight.deadline ? ' · Eilfracht bis Tag ' + freight.deadline : ''}${button('navigate', 'Kurs zum Ziel setzen', freight.targetId)}${button('freight-deliver', 'Fracht abliefern', '', !m.port || m.locationId !== freight.targetId || m.shipRole !== 'freighter')}</li>`
+      `<li>Frachtauftrag · ${freight.tons} t · Ziel: ${destination}${freight.deadline ? ' · Eilfracht bis Tag ' + freight.deadline : ''}${button('navigate', 'Kurs zum Ziel setzen', freight.targetId)}${button('freight-deliver', 'Fracht abliefern', '', !m.port || m.locationId !== freight.targetId || !shipRoleSupports(m.shipRole, 'freighter'))}</li>`
     );
   }
   return `<h3>Laufende Verpflichtungen</h3><p>Auch nach einem Schiffswechsel sichtbar.</p>
@@ -257,24 +258,30 @@ function activeOrdersMarkup(m: OperationsModel): string {
 }
 
 function concessionMarkup(m: OperationsModel): string {
-  if (m.shipRole === 'salvage') {
-    const rows = m.wreckClaims
-      .map(
-        (claim) =>
-          `<li><strong>${escape(claim.fieldId)} / ${escape(claim.wreckId)}</strong>
+  if (m.shipRole === 'allrounder') return miningConcessionMarkup(m) + wreckConcessionMarkup(m);
+  return m.shipRole === 'salvage' ? wreckConcessionMarkup(m) : miningConcessionMarkup(m);
+}
+
+function wreckConcessionMarkup(m: OperationsModel): string {
+  const rows = m.wreckClaims
+    .map(
+      (claim) =>
+        `<li><strong>${escape(claim.fieldId)} / ${escape(claim.wreckId)}</strong>
       <p>${
         claim.ownerId === 'player'
           ? 'EIGENER BERGUNGSANSPRUCH'
           : 'FREMDER BERGUNGSANSPRUCH · ' + escape(m.names[claim.ownerId] ?? claim.ownerId)
       }
       · gültig bis Tag ${claim.expiresDay}</p></li>`
-      )
-      .join('');
-    return `<h3>Wrackregister</h3>
+    )
+    .join('');
+  return `<h3>Wrackregister</h3>
       <p>Registrierung erfolgt direkt am analysierten Wrack in der Bergungskarte.
       Ansprüche gelten 14 Tage und werden im Karriere-Spielstand gespeichert.</p>
       <ul>${rows || '<li>Keine aktiven Wrackansprüche.</li>'}</ul>`;
-  }
+}
+
+function miningConcessionMarkup(m: OperationsModel): string {
   const claims = [...m.claims].sort((a, b) => b.registeredDay - a.registeredDay);
   const rows = claims
     .map((claim) => {
@@ -323,6 +330,12 @@ function operationsTabs(m: OperationsModel): [string, string][] {
       ['freight', 'Frachtaufträge (' + (m.freight?.offers.length ?? 0) + ')'],
       ['supply', 'Engpasslieferungen'],
       ['blockades', 'Blockaden']
+    );
+  }
+  if (m.shipRole === 'allrounder') {
+    tabs.push(
+      ['freight', 'Frachtaufträge (' + (m.freight?.offers.length ?? 0) + ')'],
+      ['claims', 'Konzessionen / Wracks']
     );
   }
   if (m.shipRole === 'patrol') tabs.push(['patrol', 'Patrouille']);

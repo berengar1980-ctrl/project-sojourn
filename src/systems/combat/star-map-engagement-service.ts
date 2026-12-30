@@ -1,4 +1,9 @@
-import { combatProfileThreat, raidOpportunity, raidTargetScore } from '../npcs/npc-raid-risk';
+import {
+  combatProfileThreat,
+  ignoredByPirateRaids,
+  raidOpportunity,
+  raidTargetScore,
+} from '../npcs/npc-raid-risk';
 import { customsEngagementActions } from './star-map-customs-engagements';
 import { startFreightAmbush } from './freight-ambush';
 import {
@@ -131,6 +136,7 @@ function startNpcAttack(
 }
 
 function scanForPiratePlayerAttack(runtime: EngagementRuntime): void {
+  if (ignoredByPirateRaids(runtime.options.getPlayerShip())) return;
   if (runtime.options.isPlayerInCampaignSystem?.()) return;
   if (runtime.playerCombat || runtime.playerChase || runtime.piratePlayerChase) return;
   const navigation = runtime.options.navigation.getSnapshot();
@@ -317,6 +323,9 @@ function engageNpc(
 ): boolean {
   const target = engagementNpc(runtime, npcId);
   if (!target || target.hullHp <= 0) return false;
+  if (playerInitiated && runtime.options.getPlayerShip().role === 'allrounder') return false;
+  if (!playerInitiated && target.pirate && ignoredByPirateRaids(runtime.options.getPlayerShip()))
+    return false;
   if (runtime.playerCombat)
     return Boolean(playerInitiated && arena && attackPlayerFleetNpc(runtime, target, arena));
   if (runtime.options.isPlayerInCampaignSystem?.()) return false;
@@ -328,7 +337,7 @@ function engageNpc(
 }
 
 function attackNpc(runtime: EngagementRuntime, npcId: string): boolean {
-  if (runtime.playerCombat) return false;
+  if (runtime.playerCombat || runtime.options.getPlayerShip().role === 'allrounder') return false;
   const target = engagementNpc(runtime, npcId);
   if (!target || target.hullHp <= 0 || target.combatMovement) return false;
   const playerPosition = runtime.options.navigation.getSnapshot().currentPosition;
@@ -437,10 +446,11 @@ export function createStarMapEngagementService(
 
   return {
     playerRaidTarget: () => ({
+      ignored: ignoredByPirateRaids(options.getPlayerShip()),
       strength: combatProfileThreat(options.getPlayerCombatant()),
       cargoValue: 0,
     }),
-    engageNpcNow: (npcId) => engageNpc(runtime, npcId),
+    engageNpcNow: (npcId, playerInitiated) => engageNpc(runtime, npcId, undefined, playerInitiated),
     ...customsEngagementActions(runtime, startNpcAttack),
     engagePirateAmbush: (ids, locationId) =>
       startFreightAmbush(runtime, ids, locationId, beginPlayerCombat),

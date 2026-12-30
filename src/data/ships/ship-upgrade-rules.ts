@@ -1,4 +1,9 @@
-import type { ShipComponentType, ShipDefinition, ShipUpgradeStage } from '../../core/ship-types';
+import {
+  shipRoleSupports,
+  type ShipComponentType,
+  type ShipDefinition,
+  type ShipUpgradeStage,
+} from '../../core/ship-types';
 
 export const SHIP_UPGRADE_STAGES = [1, 2, 3] as const;
 export const MAX_COMPONENT_TIER = 9;
@@ -26,28 +31,30 @@ export function isShipUpgradeStage(value: unknown): value is ShipUpgradeStage {
 }
 
 export function shipUpgradeStage(ship: ShipDefinition): ShipUpgradeStage {
-  return ship.upgradeStage ?? 1;
+  return ship.role === 'allrounder' ? 1 : (ship.upgradeStage ?? 1);
 }
 
 export function shipWithUpgradeStage(
   ship: ShipDefinition,
   stage: ShipUpgradeStage
 ): ShipDefinition {
-  return { ...ship, upgradeStage: stage };
+  return { ...ship, upgradeStage: ship.role === 'allrounder' ? 1 : stage };
 }
 
 /** Special legacy pirate/drone hulls retain their explicit caps independently of ordinary upgrades. */
 export function shipModuleTierLimit(ship: ShipDefinition, type?: ShipComponentType): number {
+  if (ship.role === 'allrounder')
+    return type === 'armor' || type === 'hull' || type === 'mine' || type === 'weapon' ? 0 : 1;
   const stage = shipUpgradeStage(ship);
   if (ship.upgradeStage === undefined && ship.gameplayOverrides?.maxComponentTier !== undefined)
     return type === 'armor' ? 6 : ship.gameplayOverrides.maxComponentTier;
   if (type === 'armor' && stage < 3) return 0;
   if (type === 'hull' && stage < 2) return 0;
-  if (type === 'mining' && ship.role !== 'mining') return 0;
-  if (type === 'salvage' && ship.role !== 'salvage') return 0;
+  if (type === 'mining' && !shipRoleSupports(ship.role, 'mining')) return 0;
+  if (type === 'salvage' && !shipRoleSupports(ship.role, 'salvage')) return 0;
   return SHIP_UPGRADE_RULES[stage].maxTier;
 }
 
 export function shipMineSlots(ship: ShipDefinition): number {
-  return SHIP_UPGRADE_RULES[shipUpgradeStage(ship)].mineSlots;
+  return ship.role === 'allrounder' ? 0 : SHIP_UPGRADE_RULES[shipUpgradeStage(ship)].mineSlots;
 }

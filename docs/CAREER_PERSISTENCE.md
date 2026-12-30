@@ -1,5 +1,15 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Allrounder-Startschiff
+
+Neue Karrieren erhalten die statische ID `allrounder-30m-light-01` und die regulären
+Besitz-, Ausrüstungs- und Betriebszustände; keine neue Speicherautorität oder
+Save-Version. Bestehende Karrieren behalten ihre bisherige Starter-ID
+(`salvage-100m-player-01` bzw. `salvage-100m-variant-01`). Der Starter wird nicht
+als zusätzliches Schiff an alte Karrieren verkauft. Seine Fähigkeiten, Bewegungswerte
+und Piraten-Zielausnahme werden aus der statischen Rolle abgeleitet. Der Allrounder
+hat keine Kampfwaffen oder Minen und kann keinen Angriff einleiten.
+
 ## Spieler-Miner: Sprite-Aktualisierung
 
 Die vorhandenen Rumpf-IDs `miner-80m-player-01` und `miner-80m-player-02`

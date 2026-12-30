@@ -1,3 +1,4 @@
+import type { ShipDefinition } from '../../core/ship-types';
 import type { SectorNpcState } from '../../core/npc-types';
 import { isSecurityDrone } from '../../core/security-drone';
 import { pirateGroupId } from '../../core/pirate-ports';
@@ -12,9 +13,16 @@ import type { StrategicCombatantSetup } from '../combat/strategic-combat-types';
 import { npcCombatSkill } from './npc-upgrade-service';
 
 export interface RaidTarget {
+  readonly ignored?: boolean;
   readonly strength: number;
   readonly cargoValue: number;
   readonly rival?: boolean;
+}
+
+// Small starter vessels are not profitable enough for unsolicited pirate raids.
+// This does not grant immunity against attacks the player initiates or customs.
+export function ignoredByPirateRaids(ship: Pick<ShipDefinition, 'role'>): boolean {
+  return ship.role === 'allrounder';
 }
 
 type ThreatProfile = Pick<
@@ -113,7 +121,7 @@ export function raidTargetScore(
   target: RaidTarget,
   securityStrength: number
 ): number {
-  if (!npcAvailableForCombat(pirate)) return 0;
+  if (target.ignored || !npcAvailableForCombat(pirate)) return 0;
   const own = raidCombatStrength(pirate);
   const advantage = own / Math.max(1, target.strength + securityStrength);
   const riskTolerance = Math.max(0, Math.min(1, pirate.aggression / 100));

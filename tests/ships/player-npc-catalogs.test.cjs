@@ -11,13 +11,14 @@ const economy = loadStandaloneTypeScriptModule(root, 'src/data/economy/sector-np
 const catalog = loadStandaloneTypeScriptModule(root, 'src/data/ships/ship-catalog.ts');
 const player = registry.getPlayerShipDefinitions();
 const npc = registry.getNpcShipDefinitions();
-assert.equal(player.length, 11);
+assert.equal(player.length, 12);
 assert.equal(npc.length, 28);
-assert.equal(registry.getAllShipDefinitions().length, 39);
+assert.equal(registry.getAllShipDefinitions().length, 40);
 const playerIds = new Set(player.map((ship) => ship.id));
-assert.equal(playerIds.size, 11);
+assert.equal(playerIds.size, 12);
 assert(playerIds.has('patrol-60m-player-03'));
 assert(playerIds.has('miner-80m-player-03'));
+assert(playerIds.has('allrounder-30m-light-01'));
 assert(playerIds.has('salvage-100m-player-03'));
 assert(!npc.some((ship) => ship.id === 'patrol-60m-player-03'));
 assert(npc.every((ship) => !playerIds.has(ship.id)));
@@ -45,7 +46,7 @@ for (const actor of economy.createSectorNpcEconomyStates().filter((entry) => !en
   assert(npcIds.has(actor.shipId), actor.id + ': civilian NPC uses the NPC catalog');
 }
 assert(playerIds.has(registry.DEFAULT_PLAYER_SHIP_ID));
-assert.equal(registry.getShipDefinition(registry.DEFAULT_PLAYER_SHIP_ID).role, 'salvage');
+assert.equal(registry.getShipDefinition(registry.DEFAULT_PLAYER_SHIP_ID).role, 'allrounder');
 assert.equal(
   registry.starterShipIdForOwnedShips([registry.DEFAULT_PLAYER_SHIP_ID]),
   registry.DEFAULT_PLAYER_SHIP_ID
@@ -88,6 +89,19 @@ for (const ship of player) {
     );
     assert(points.engines[0].y < points.engines[1].y);
     assert(points.engines[1].y < points.engines[2].y);
+  } else if (ship.role === 'freighter') {
+    const first = ship.id === 'freighter-120m-player-01';
+    assert.equal(points.sourceHeight, first ? 284 : 376);
+    assert.deepEqual(
+      points.engines.map((engine) => engine.id),
+      first
+        ? ['engine-upper', 'engine-center', 'engine-lower']
+        : ['engine-upper', 'engine-center-upper', 'engine-center-lower', 'engine-lower']
+    );
+    assert(
+      points.engines.every((engine, index) => index === 0 || engine.y > points.engines[index - 1].y)
+    );
+    assert(points.engines.every((engine) => engine.x < 40));
   } else {
     assert.equal(points.engines.length, 2);
   }
@@ -96,8 +110,11 @@ for (const ship of player) {
     assert(Number.isFinite(engine.y) && engine.y >= 0 && engine.y <= points.sourceHeight);
   }
   assert.equal(points.maneuverThrusters.length, 6);
-  assert.equal(points.weaponMounts.length, 6);
-  assert.equal(points.miningLasers.length, ship.role === 'mining' ? 3 : 0);
+  assert.equal(points.weaponMounts.length, ship.role === 'allrounder' ? 0 : 6);
+  assert.equal(
+    points.miningLasers.length,
+    ship.role === 'mining' ? 3 : ship.role === 'allrounder' ? 1 : 0
+  );
 }
 for (const file of [
   'src/app/game-controller-ship-switcher.ts',

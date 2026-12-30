@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../../core/ship-types';
 import type { ShipDefinition } from '../../core/ship-types';
 import {
   calculateShipEnergy,
@@ -45,7 +46,7 @@ export function resolveShipSalvageSetup(
   const hasPower = energy.output > 0 && energy.baseFree >= 0;
 
   return {
-    available: ship.role === 'salvage' && hasModule && hasPower,
+    available: shipRoleSupports(ship.role, 'salvage') && hasModule && hasPower,
     yieldMultiplier,
     chanceBonus: salvageChanceBonus(effectiveInstalled),
     cycleSeconds: BASE_SALVAGE_CYCLE_SECONDS / Math.max(0.25, yieldMultiplier),

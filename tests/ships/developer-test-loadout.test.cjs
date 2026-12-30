@@ -9,7 +9,7 @@ const load = (name) => loadStandaloneTypeScriptModule(root, name);
 const { getAllShipDefinitions } = load('src/systems/ships/ship-registry.ts');
 const { createShipLoadoutService } = load('src/systems/ships/ship-loadout-service.ts');
 const { equipDeveloperTestShip } = load('src/systems/ships/ship-developer-test-loadout.ts');
-const { getShipComponent, calculateShipEnergy } = load(
+const { getShipComponent, calculateShipEnergy, calculateShipModeEnergy } = load(
   'src/systems/ships/ship-component-service.ts'
 );
 const { isShipCombatWeaponSlotActive } = load('src/systems/ships/ship-combat-role-policy.ts');
@@ -24,6 +24,17 @@ for (const ship of getAllShipDefinitions()) {
   assert.equal(getShipComponent('engine', service.get(ship).engine[0]).tier, 1);
   equipDeveloperTestShip(ship, service);
   const installed = service.get(ship);
+  if (ship.role === 'allrounder') {
+    for (const type of [...nonReactor, 'reactor', 'tractor', 'mining', 'salvage']) {
+      assert.equal(getShipComponent(type, installed[type][0]).tier, 1);
+    }
+    assert.deepEqual(installed.weapon, []);
+    const mode = calculateShipModeEnergy(installed);
+    assert(mode.output >= Math.max(mode.combat, mode.industrial, mode.travel));
+    equipDeveloperTestShip(ship, service);
+    assert.deepEqual(service.get(ship), installed);
+    continue;
+  }
   for (const type of [...nonReactor, ...(expectedOptional[ship.role] ?? [])]) {
     const part = getShipComponent(type, installed[type][0]);
     const expectedTier = type === 'shield' || type === 'hull' ? 3 : 2;
