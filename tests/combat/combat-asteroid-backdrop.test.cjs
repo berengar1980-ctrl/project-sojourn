@@ -23,6 +23,13 @@ function makeContext() {
     images: [],
     points: [],
     scale() {},
+    save() {},
+    restore() {},
+    fillRect() {},
+    createImageData(w, h) {
+      return { data: new Uint8ClampedArray(w * h * 4) };
+    },
+    putImageData() {},
     createLinearGradient() {
       return { addColorStop() {} };
     },
@@ -75,7 +82,11 @@ try {
 
   const arena = { width, height, asteroids: [rock], backdropSeed: 917 };
   const field = new CombatAsteroidBackdrop(screen, arena);
-  assert.equal(generated.length, 1, 'real rock field prepares exactly one cached canvas');
+  const backdropCanvases = () => generated.filter((entry) => entry.canvas.width === 2048);
+  assert.equal(backdropCanvases().length, 1, 'real rock field prepares one cached backdrop canvas');
+  const preparedTextures = generated.length;
+  assert.ok(preparedTextures > 1, 'background wisps are prepared at construction');
+  assert.equal(backdropCanvases()[0].context.images.length, 16, 'bake dust into the backdrop once');
   field.draw(1200, 800, camera);
   camera.pan(110, 0);
   field.draw(1200, 800, camera);
@@ -95,13 +106,13 @@ try {
   );
   camera.zoomAt(1.4, 600, 400, 1200, 800);
   field.draw(1200, 800, camera);
-  assert.equal(generated.length, 1, 'zoom must never rebuild the texture');
+  assert.equal(generated.length, preparedTextures, 'zoom must never rebuild the textures');
 
   const reference = new AsteroidBackdropRenderer(makeContext(), arena.backdropSeed, width, height);
   assert.ok(reference, 'same reusable renderer is available to local mining');
   assert.deepEqual(
-    generated[0].context.points,
-    generated[1].context.points,
+    backdropCanvases()[0].context.points,
+    backdropCanvases()[1].context.points,
     'campaign mining and its combat use exactly the same seeded rock silhouettes'
   );
 } finally {

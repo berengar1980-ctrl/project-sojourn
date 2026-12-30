@@ -1,4 +1,5 @@
 import type { SalvageWreckView } from '../../features/salvage/salvage-space-view-model';
+import { isLogisticsDepotId } from '../../core/logistics-depot';
 
 export function drawWreckSelection(
   context: CanvasRenderingContext2D,
@@ -31,4 +32,45 @@ export function drawWreckSelection(
   }
   context.stroke();
   context.restore();
+}
+
+export function drawWreckScanCallout(
+  context: CanvasRenderingContext2D,
+  wreck: SalvageWreckView,
+  point: { x: number; y: number },
+  radius: number,
+  scanLabelsVisible: boolean
+): void {
+  if (isLogisticsDepotId(wreck.id)) {
+    context.fillStyle = '#d1e4eb';
+    context.font = '12px ui-monospace, monospace';
+    context.fillText(wreck.name.toUpperCase(), point.x + radius + 8, point.y);
+    return;
+  }
+  if (!scanLabelsVisible) return;
+  if (wreck.scanLevel === 'surveyed' || wreck.scanLevel === 'analyzed') {
+    const lines =
+      wreck.scanLevel === 'analyzed'
+        ? wreck.resources.length > 0
+          ? wreck.resources.map(
+              (resource) =>
+                resource.name.toUpperCase() + ' · ' + Math.round(resource.remaining) + ' t'
+            )
+          : ['LEER']
+        : ['???'];
+    const x = point.x + radius * 0.72;
+    const y = point.y - radius * 0.72;
+    context.save();
+    context.strokeStyle = wreck.inspected ? 'rgba(121,220,237,.82)' : 'rgba(139,192,153,.72)';
+    context.fillStyle = wreck.inspected ? 'rgba(179,235,244,.92)' : 'rgba(168,205,178,.84)';
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(x, y);
+    context.lineTo(x + 10, y - 10);
+    context.lineTo(x + 18, y - 10);
+    context.stroke();
+    context.font = '9px ui-monospace, monospace';
+    lines.forEach((line, index) => context.fillText(line, x + 22, y - 10 + index * 12));
+    context.restore();
+  }
 }

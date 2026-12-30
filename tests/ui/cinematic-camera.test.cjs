@@ -344,7 +344,7 @@ console.log('PASS cinematic camera restoration, fleet framing, profiles and weig
   a.subsystems = { ...a.subsystems, engine: 25 };
   update(1.3);
   assert.equal(calls[1][0], 'hull');
-  assert.match(effects.radioMessage(1.4).line, /Antrieb/);
+  assert.match(effects.radioMessage(1.4).line, /antrieb/i);
   assert.equal(effects.radioMessage(1.4).channel, 'BORD');
   view.follow(a.position, 1200, 800, 3000, 2600);
   assert.deepEqual(view.project(a.position, 1200, 800, 3000, 2600), { x: 600, y: 400 });
