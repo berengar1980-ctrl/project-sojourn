@@ -48,7 +48,11 @@ assert.equal(profile.stationSkills.piloting, 35);
 assert.deepEqual(PORTRAIT_IDS, [1, 2, 3, 4, 5]);
 assert.deepEqual(
   PORTRAIT_IDS.map((id) => PORTRAIT_DEFAULTS[id].captainName),
-  ['Tiber Krane', 'Expharius', 'Mara Veyne', 'Karg Brecher', 'Berengar']
+  ['Tiber Krane', 'Expharius', 'Mara Veyne', 'Karg Flint', 'Berengar']
+);
+assert.deepEqual(
+  PORTRAIT_IDS.map((id) => PORTRAIT_DEFAULTS[id].shipName),
+  ['Iron Oath', 'Exsequor', 'Deep Prospector', 'Orebreaker', 'Schinder']
 );
 assert.equal(new Set(Object.values(PORTRAIT_DEFAULTS).map((entry) => entry.shipName)).size, 5);
 for (const portraitId of PORTRAIT_IDS) {
