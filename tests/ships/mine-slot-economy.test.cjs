@@ -68,7 +68,15 @@ for (const draft of createDefaultDuelDrafts(['crew-a', 'crew-b'])) {
 const source = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const player = source('src/app/game-controller-combat.ts');
 const npc = source('src/systems/combat/npc-combatant-setup.ts');
-const ship = source('src/systems/ships/ship-mining-capability.ts');
+const { defaultInstalledShipComponents } = loadStandaloneTypeScriptModule(
+  root,
+  'src/systems/ships/ship-mining-capability.ts'
+);
+const starter = getShipDefinition('allrounder-30m-light-01');
+const patrol = getShipDefinition('patrol-60m-player-01');
+assert.deepEqual(defaultInstalledShipComponents(patrol).mine, ['']);
+assert.deepEqual(defaultInstalledShipComponents(starter).mine, []);
+assert(!createShipLoadoutService().canSetSlot(starter, 'mine', 0, 'mine-ion-1'));
 const port = source('src/app/game-controller-port.ts');
 const shop = source('src/systems/ships/shipyard-component-transactions.ts');
 const localNpc = source('src/systems/npcs/npc-local-salvage-service.ts');
@@ -77,8 +85,10 @@ assert(player.includes('runtime.installed.mine'));
 assert(npc.includes('installed.mine'));
 assert(!player.includes("getShipMine('mine-ion-'"));
 assert(!npc.includes("getShipMine('mine-ion-'"));
-assert(ship.includes("mine: ['']"), 'ship starts with empty dedicated mine slot');
-assert(port.includes("'mine'"), 'mine modules must appear in shipyard catalog');
+assert(
+  source('src/app/game-controller-port-hulls.ts').includes("'mine'"),
+  'mine modules must appear in shipyard catalog'
+);
 assert(localNpc.includes('salvage.recoverComponent(wreck.id)'));
 assert(localNpc.includes('npc.salvageComponents = stored'));
 assert(port.includes('installShipyardComponent(shipyardTransactions(context)'));

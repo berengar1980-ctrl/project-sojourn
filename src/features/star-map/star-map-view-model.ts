@@ -38,6 +38,11 @@ export interface StarMapLocationView {
 }
 
 export interface NpcShipMapView {
+  readonly careerCharacter?: {
+    readonly portraitUrl: string;
+    readonly shipName: string;
+    readonly hullName: string;
+  };
   readonly insignia?: ShipInsignia;
   readonly id: string;
   readonly name: string;

@@ -634,6 +634,14 @@
     "src/systems/combat/star-map-customs-engagements.ts": {
       "mode": "transient",
       "reason": "Binds persisted customs progress to the existing strategic pursuit owner; no independent pose or state."
+    },
+    "src/systems/npcs/npc-career-cast.ts": {
+      "mode": "derived",
+      "reason": "Paid career hull and job transition writes to authoritative SectorNpcState; preferences derive from stable captain IDs and the existing checkpoint owns all progression."
+    },
+    "src/systems/combat/star-map-engagement-arena.ts": {
+      "mode": "derived",
+      "reason": "Validates the existing sector participants and delegates arena engagement to the existing fleet combat owner; no independent state."
     }
   }
 }

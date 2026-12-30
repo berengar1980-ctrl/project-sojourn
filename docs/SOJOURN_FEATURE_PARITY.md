@@ -3817,3 +3817,17 @@ unverändert. Funk beschränkt sich auf das primäre Gefecht, mit eigener
 Anzeige links und Gegner rechts. Die Charaktererstellung ersetzt sichtbare
 Porträtbeschriftungen durch editierbare Namensvorschläge im bestehenden
 Profilformular. Kein neues Speicherfeld.
+
+## Review-Log (2026-12-30): Startschiff, Frachtersprites und wiederkehrende Kapitäne (PR #537)
+
+Keine Statusänderung der Legacy-Matrix. Die neuen Spieler-Sprites behalten
+ihre eigenen Hardpoints. Das unbewaffnete Allrounder-Startschiff hat weder
+Waffen- noch Minenausrüstung; die Kampf- und Werfttests unterscheiden
+Startschiff und reguläre Kampfrümpfe. Die nicht gewählten Charaktere
+erscheinen in einer neuen Karriere als vier individuelle NPCs, mit
+eigenen Startplaneten, regulären Marktaufträgen, realen Werftflügen und
+festen bevorzugten Schiffen. Bestehende NPC- und Save-Systeme bleiben
+die Autorität für Identität, Beruf, Ausrüstung und Fortschritt; bestehende
+Karrieren und Simulationslabore werden nicht automatisch neu bevölkert.
+Die Spielstand-, Berufswechsel- und Werftkaufregressionen prüfen die
+persistente Grundlage für spätere erzählerische Begegnungen.

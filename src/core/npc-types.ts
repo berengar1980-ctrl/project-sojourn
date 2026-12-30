@@ -72,7 +72,7 @@ export type NpcInstalledComponents = Partial<Record<ShipComponentType, string[]>
 
 export interface SectorNpcState extends NpcEconomyState {
   readonly name: string;
-  readonly job: NpcJob;
+  job: NpcJob;
   shipId: string;
   /** Assigned crew definitions, including the captain; initially identical skills and gear. */
   npcCrew?: readonly CrewDefinition[];

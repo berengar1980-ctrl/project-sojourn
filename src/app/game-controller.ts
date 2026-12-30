@@ -355,14 +355,23 @@ function mountInitialScene(context: ControllerRuntimeContext, options: GameContr
   const start = exercise.spawns?.get('player');
   mountControllerSalvage(context, true, exercise.salvage, undefined, start);
 }
+function initialControllerEconomy(options: GameControllerOptions, log: (message: string) => void) {
+  return options.restoredSession
+    ? controllerEconomyFromCareer(options.restoredSession, log)
+    : createControllerEconomy(
+        options.navigation,
+        log,
+        undefined,
+        options.fieldExercise?.npcs,
+        options.fieldExercise ? undefined : options.playerProfile.portraitId
+      );
+}
 export function createGameController(options: GameControllerOptions): GameController {
   const saved = options.restoredSession;
   validateControllerRestore(options);
   const systemLog = createControllerLog();
   const log = (message: string) => systemLog.write(message);
-  const economy = saved
-    ? controllerEconomyFromCareer(saved, log)
-    : createControllerEconomy(options.navigation, log, undefined, options.fieldExercise?.npcs);
+  const economy = initialControllerEconomy(options, log);
   if (!saved) economy.smuggling.activateShip(options.ship.id);
   const state = createInitialControllerState(options, economy);
   const crew = saved?.crew ?? createCrewRosterService(state.playerProfile);

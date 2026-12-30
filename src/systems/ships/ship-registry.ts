@@ -14,6 +14,7 @@ import {
 } from '../../data/ships/ship-catalog';
 import { careerMk4Ships } from '../../data/ships/career-mk4-ships';
 import { pirateClassShips } from '../../data/ships/pirate-class-ships';
+import { CAREER_STARTER_SHIP_ID } from '../../core/career-cast';
 import { SECURITY_DRONE_SHIP_ID } from '../../core/security-drone';
 import { resolveShipGameplayStats } from './ship-stats';
 import { shipWithUpgradeStage } from '../../data/ships/ship-upgrade-rules';
@@ -130,7 +131,7 @@ const definitions: readonly CatalogShip[] = [
   ...withShipAvailability([securityDrone, ...pirateClassShips, ...careerMk4Ships], 'special'),
 ].map((ship) => ({ ...ensureUtilityHardpoints(ship), availability: ship.availability }));
 
-export const DEFAULT_PLAYER_SHIP_ID = 'allrounder-30m-light-01';
+export const DEFAULT_PLAYER_SHIP_ID = CAREER_STARTER_SHIP_ID;
 const PREVIOUS_PLAYER_STARTER_SHIP_ID = 'salvage-100m-player-01';
 const LEGACY_STARTER_SHIP_ID = 'salvage-100m-variant-01';
 

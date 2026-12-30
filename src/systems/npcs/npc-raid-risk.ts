@@ -1,3 +1,4 @@
+import { CAREER_STARTER_SHIP_ID } from '../../core/career-cast';
 import type { ShipDefinition } from '../../core/ship-types';
 import type { SectorNpcState } from '../../core/npc-types';
 import { isSecurityDrone } from '../../core/security-drone';
@@ -145,6 +146,7 @@ export function raidOpportunity(
   nearby: readonly SectorNpcState[]
 ): number {
   if (
+    victim.shipId === CAREER_STARTER_SHIP_ID ||
     !npcAvailableForCombat(victim) ||
     pirate.id === victim.id ||
     protectedFromPirate(pirate, victim)

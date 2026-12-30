@@ -628,3 +628,16 @@
     flex-direction: column;
   }
 }
+
+.star-map-directory__character {
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 9px;
+}
+
+.star-map-directory__character img {
+  grid-row: span 2;
+  width: 36px;
+  height: 44px;
+  object-fit: cover;
+  border: 1px solid rgba(97, 140, 156, 0.4);
+}

@@ -4,6 +4,7 @@ import {
   raidOpportunity,
   raidTargetScore,
 } from '../npcs/npc-raid-risk';
+import { arenaEngagementActions } from './star-map-engagement-arena';
 import { customsEngagementActions } from './star-map-customs-engagements';
 import { startFreightAmbush } from './freight-ambush';
 import {
@@ -400,33 +401,6 @@ function tickEngagements(runtime: EngagementRuntime, deltaSeconds: number): void
   }
 }
 
-function arenaEngagementActions(
-  runtime: EngagementRuntime
-): Pick<StarMapEngagementService, 'engageNpcsInArena'> {
-  return {
-    engageNpcsInArena: (attackerId, defenderId, arena) => {
-      if (attackerId === defenderId) return false;
-      const attacker = engagementNpc(runtime, attackerId);
-      const defender = engagementNpc(runtime, defenderId);
-      if (
-        !attacker ||
-        !defender ||
-        attacker.hullHp <= 0 ||
-        defender.hullHp <= 0 ||
-        attacker.combatMovement ||
-        defender.combatMovement ||
-        (attacker.combatRecoverySeconds ?? 0) > 0 ||
-        (defender.combatRecoverySeconds ?? 0) > 0 ||
-        runtime.backgroundCombats.has(pairKey(attackerId, defenderId)) ||
-        runtime.options.sectorNpcs.isTravelling(attacker) ||
-        runtime.options.sectorNpcs.isTravelling(defender)
-      )
-        return false;
-      beginBackgroundCombat(runtime, attacker, defender, arena);
-      return true;
-    },
-  };
-}
 export function createStarMapEngagementService(
   options: StarMapEngagementOptions
 ): StarMapEngagementService {
@@ -456,7 +430,7 @@ export function createStarMapEngagementService(
       startFreightAmbush(runtime, ids, locationId, beginPlayerCombat),
     engageNpcInArena: (npcId, arena, playerInitiated) =>
       engageNpc(runtime, npcId, arena, playerInitiated),
-    ...arenaEngagementActions(runtime),
+    ...arenaEngagementActions(runtime, beginBackgroundCombat),
     patrolDistress: () => patrolDistress(runtime),
     interceptRaid: (id, targetId) => interceptRaid(runtime, id, targetId),
     attackNpc: (npcId) => attackNpc(runtime, npcId),

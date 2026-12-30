@@ -1,6 +1,7 @@
 import type { SectorNpcState } from '../../core/npc-types';
 import type { WorldMap } from '../../core/world-types';
 import type { NpcSectorServiceOptions } from './npc-sector-types';
+import { progressCareerCast } from './npc-career-cast';
 import { serviceNpcAtPort } from './npc-port-servicing';
 import { tryNpcComponentUpgrade, tryNpcHullUpgrade } from './npc-upgrade-service';
 import { sellPirateLootAtHome } from '../economy/pirate-loot-market';
@@ -21,10 +22,12 @@ export function serviceNpcAtLocation(world: WorldMap, npc: SectorNpcState): void
 export function serviceIdleNpc(
   world: WorldMap,
   npc: SectorNpcState,
-  options: NpcSectorServiceOptions
+  options: NpcSectorServiceOptions,
+  requestTravel: (npc: SectorNpcState, destinationId: string, reason: string) => boolean
 ): void {
   if (npc.pirate && options.markets) sellPirateLootAtHome(npc, options.markets);
   serviceNpcAtLocation(world, npc);
+  if (progressCareerCast(world, npc, requestTravel)) return;
   const current = world.locations.find((location) => location.id === npc.locationId);
   if (!current?.activities.shipyard) return;
   const creditsBefore = npc.credits;

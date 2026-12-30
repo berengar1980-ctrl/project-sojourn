@@ -3646,3 +3646,16 @@ The combat-only throwProtected flag is derived from the native field
 owner (salvage target or asteroid deposits), not a new persistent property.
 The existing field owner and resource inventories remain authoritative.
 Radio sides and current opponent are transient viewport presentation.
+
+### Wiederkehrende Kapitäne aus der Charakterauswahl
+
+Neue Karrieren erzeugen ausschließlich die vier nicht gewählten Porträt-IDs
+als stabile `career-captain-1` bis `career-captain-5`-Identitäten in der
+vorhandenen Sektor-NPC-Liste. Startort, Credits, Rumpf, Beruf, Ausrüstung,
+Autonomie und Fahrtfortschritt verwenden den bestehenden NPC-Checkpoint.
+Die bevorzugte Werftanschaffung und das Kontaktporträt werden aus der
+Identität abgeleitet; kein zusätzlicher Fortschrittszähler und keine
+Save-Schemaänderung. Bei einem Schiffsverlust bleibt der Charakter als
+Überlebender erhalten und die vorhandene Versicherungs-/Ersatzlogik
+beschafft den zuletzt erreichten Rumpftyp. Alte Karrieren werden
+unverändert geladen; die Initialisierung findet nur beim Neustart statt.

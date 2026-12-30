@@ -1,5 +1,5 @@
 import { shipModuleTierLimit } from '../data/ships/ship-upgrade-rules';
-import { portHullOffers } from './game-controller-port-hulls';
+import { portHullOffers, PORT_SHIPYARD_COMPONENT_TYPES } from './game-controller-port-hulls';
 import type { ShipDefinition } from '../core/ship-types';
 import type { SystemLogService } from '../core/system-log-types';
 import { economyResourceById } from '../data/economy/economy-resources';
@@ -80,20 +80,6 @@ interface ActivePortContext {
 function createActivePortModel(context: ActivePortContext): PortPanelOptions['model'] {
   const { port, market, trade, location, ship, crew, installed, runtime, gameplay } = context;
   const modeEnergy = calculateShipModeEnergy(installed);
-  const shipyardTypes = [
-    'reactor',
-    'engine',
-    'shield',
-    'hull',
-    'armor',
-    'sensor',
-    'weapon',
-    'mine',
-    'tractor',
-    'cargo',
-    'mining',
-    'salvage',
-  ] as const;
 
   return createPortViewModel(
     port,
@@ -126,7 +112,7 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
     ship.role === 'freighter' ? context.charters.saleFeeRate(0) : 0.1,
     {
       loose: context.componentInventory.list(),
-      variants: shipyardTypes.flatMap((type) =>
+      variants: PORT_SHIPYARD_COMPONENT_TYPES.flatMap((type) =>
         context.shipyardResearch
           .variants(type, shipModuleTierLimit(ship, type))
           .filter(
@@ -134,7 +120,7 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
               type !== 'weapon' || (component.weapon && shipCanFitWeapon(ship, component.weapon))
           )
       ),
-      catalog: shipyardTypes.flatMap((type) =>
+      catalog: PORT_SHIPYARD_COMPONENT_TYPES.flatMap((type) =>
         [
           ...getCompatibleShipComponents(type, shipModuleTierLimit(ship, type)),
           ...context.shipyardResearch.variants(type, shipModuleTierLimit(ship, type)),

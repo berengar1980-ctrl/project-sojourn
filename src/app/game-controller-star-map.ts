@@ -1,4 +1,6 @@
 import type { SectorSalvageEvent } from '../core/salvage-types';
+import { careerCastMember } from '../core/career-cast';
+import { playerPortraitUrl } from '../core/player-profile';
 import { npcInsignia } from '../core/ship-insignia';
 import { salvageEventLocation } from '../systems/salvage/sector-salvage-event-utils';
 import { isLogisticsDepotId } from '../core/logistics-depot';
@@ -239,6 +241,7 @@ export function createControllerStarModel(
         });
         const assigned = npc.id === inspectionTarget || npc.id === bountyTarget;
         if (!contact.visible && !assigned) return [];
+        const member = contact.identified || assigned ? careerCastMember(npc.id) : undefined;
         return [
           {
             id: npc.id,
@@ -246,6 +249,15 @@ export function createControllerStarModel(
             isInspectionTarget: npc.id === inspectionTarget,
             locationId: npc.locationId,
             name: contact.identified || assigned ? npc.name : 'Unbekannter Kontakt',
+            ...(member
+              ? {
+                  careerCharacter: {
+                    portraitUrl: playerPortraitUrl(member.portraitId),
+                    shipName: member.shipName,
+                    hullName: definition.name,
+                  },
+                }
+              : {}),
             job: contact.identified || assigned ? npc.job : 'patrol',
             ...(contact.identified && npc.factionId ? { factionId: npc.factionId } : {}),
             ...(contact.identified ? { insignia: npcInsignia(npc) } : {}),

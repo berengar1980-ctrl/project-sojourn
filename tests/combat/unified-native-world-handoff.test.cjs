@@ -254,6 +254,10 @@ const fieldEngagements = createStarMapEngagementService({
     markEngaged() {},
   },
   getPlayerCombatant: () => setup('player'),
+  getPlayerShip: () =>
+    loadStandaloneTypeScriptModule(root, 'src/systems/ships/ship-registry.ts').getShipDefinition(
+      setup('player').shipId
+    ),
   log() {},
 });
 assert(fieldEngagements.engageNpcInArena(freshEnemy.id, arena));

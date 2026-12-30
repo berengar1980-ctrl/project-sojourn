@@ -4,7 +4,7 @@ import { supplyDetails } from './supply-details';
 import { ESCORT_RANGE, ESCORT_SECONDS } from '../../core/career-access';
 import { freightMarkup } from './freight-contract-markup';
 import { careerMarkup, careerTabMarkup, careerTabUnlocked } from './career-register';
-import { mountOperationsLaunchers } from './operations-launchers';
+import { createOperationsSurface } from './operations-launchers';
 import type { FreightContractService } from '../../systems/operations/freight-contract-service';
 import type { ShipRole } from '../../core/ship-types';
 import type { WreckClaim } from '../../systems/operations/wreck-claim-registry';
@@ -369,22 +369,6 @@ function operationsContent(m: OperationsModel, tab: string): string {
     default:
       return patrolMarkup(m);
   }
-}
-
-function createOperationsSurface(root: HTMLElement) {
-  const launch = document.createElement('button');
-  launch.type = 'button';
-  launch.className = 'operations-launch';
-  launch.textContent = 'AUFTRÄGE';
-  const career = document.createElement('button');
-  career.type = 'button';
-  career.className = 'operations-launch operations-career-launch';
-  career.textContent = 'KARRIERE';
-  const dialog = document.createElement('dialog');
-  dialog.className = 'operations-dialog';
-  root.append(dialog);
-  mountOperationsLaunchers(root, launch, career);
-  return { launch, career, dialog };
 }
 
 function closeOnSuccess(action: OperationsAction, message: string) {

@@ -1,3 +1,4 @@
+import { CAREER_STARTER_SHIP_ID } from '../../core/career-cast';
 import { pirateGroupId } from '../../core/pirate-ports';
 import { DRONE_SCAN_RADIUS, isSecurityDrone } from '../../core/security-drone';
 import type { SectorNpcState } from '../../core/npc-types';
@@ -15,7 +16,8 @@ export function fieldInterceptRange(id: string, pirate: boolean): number {
 
 export function localArmedTraffic(npc: SectorNpcState): boolean {
   return (
-    npc.pirate || npc.job === 'freighter' || (npc.job === 'patrol' && !isStationedDrone(npc.id))
+    npc.shipId !== CAREER_STARTER_SHIP_ID &&
+    (npc.pirate || npc.job === 'freighter' || (npc.job === 'patrol' && !isStationedDrone(npc.id)))
   );
 }
 
@@ -50,7 +52,12 @@ export function npcLooksHostileToPatrol(npc: SectorNpcState): boolean {
 
 export function npcIsPiratePrey(npc: SectorNpcState): boolean {
   const civilianWorker = npc.job === 'freighter' || npc.job === 'miner' || npc.job === 'salvager';
-  return npcAvailableForCombat(npc) && !npc.pirate && civilianWorker;
+  return (
+    npcAvailableForCombat(npc) &&
+    npc.shipId !== CAREER_STARTER_SHIP_ID &&
+    !npc.pirate &&
+    civilianWorker
+  );
 }
 
 /** Hostile pirate outfits can encounter and attack one another on the sector map. */

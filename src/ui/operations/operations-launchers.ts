@@ -27,3 +27,19 @@ function configureMapTool(button: HTMLButtonElement, label: string, icon: string
   button.title = label;
   button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg><span>${label}</span>`;
 }
+
+export function createOperationsSurface(root: HTMLElement) {
+  const launch = document.createElement('button');
+  launch.type = 'button';
+  launch.className = 'operations-launch';
+  launch.textContent = 'AUFTRÄGE';
+  const career = document.createElement('button');
+  career.type = 'button';
+  career.className = 'operations-launch operations-career-launch';
+  career.textContent = 'KARRIERE';
+  const dialog = document.createElement('dialog');
+  dialog.className = 'operations-dialog';
+  root.append(dialog);
+  mountOperationsLaunchers(root, launch, career);
+  return { launch, career, dialog };
+}
