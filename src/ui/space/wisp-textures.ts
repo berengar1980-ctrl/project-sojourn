@@ -1,5 +1,5 @@
 /** Shared cached density textures for diffuse world particles. */
-type WispKind = 'dust' | 'smoke' | 'wreck';
+type WispKind = 'dust' | 'smoke' | 'wreck' | 'wreck-gas-blue' | 'wreck-gas-green';
 
 const WISP_VARIANTS = 6;
 const WISP_RESOLUTION = 96;
@@ -24,6 +24,26 @@ const PALETTES = {
     blueRange: 26,
     edge: 1.6,
     opacity: 0.72,
+  },
+  'wreck-gas-blue': {
+    red: 72,
+    green: 145,
+    blue: 185,
+    redRange: 44,
+    greenRange: 43,
+    blueRange: 38,
+    edge: 1.45,
+    opacity: 1.15,
+  },
+  'wreck-gas-green': {
+    red: 79,
+    green: 155,
+    blue: 106,
+    redRange: 47,
+    greenRange: 43,
+    blueRange: 39,
+    edge: 1.45,
+    opacity: 1.15,
   },
   smoke: {
     red: 58,

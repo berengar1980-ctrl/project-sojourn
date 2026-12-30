@@ -53,6 +53,7 @@ function fakeContext() {
     globalAlpha: 1,
     images: 0,
     imageRects: [],
+    imageSources: [],
     save() {
       stack.push(this.globalAlpha);
     },
@@ -62,6 +63,7 @@ function fakeContext() {
     fillRect() {},
     drawImage(...args) {
       this.images++;
+      this.imageSources.push(args[0]);
       if (args.length === 5) this.imageRects.push(args.slice(1));
     },
     translate() {},
@@ -82,7 +84,17 @@ let textureBuilds = 0;
 global.document = {
   createElement() {
     textureBuilds++;
-    return { getContext: () => fakeContext() };
+    const canvas = {
+      sample: null,
+      getContext() {
+        const context = fakeContext();
+        context.putImageData = (image) => {
+          canvas.sample = [...image.data.slice(0, 3)];
+        };
+        return context;
+      },
+    };
+    return canvas;
   },
 };
 const ctx = fakeContext();
@@ -144,7 +156,21 @@ const residual = fakeContext();
 drawWreckResidualEffects(residual, 10, 0, 1, 0);
 assert.equal(residual.images, 0, 'distant leaks are culled');
 drawWreckResidualEffects(residual, 40, 0, 1, 0);
-assert.equal(residual.images, 2, 'at most two cached gas wisps per eligible wreck');
+assert.equal(residual.images, 4, 'one source jet plus three cached gas wisps per eligible wreck');
+const blue = residual.imageSources[0].sample;
+assert(blue[2] > blue[1] && blue[1] > blue[0], 'blue coolant gas palette');
+const greenScene = fakeContext();
+drawWreckResidualEffects(greenScene, 40, 0, 1, 7);
+assert.equal(greenScene.images, 4);
+const green = greenScene.imageSources[0].sample;
+assert(green[1] > green[2] && green[1] > green[0], 'green gas palette');
+const dry = fakeContext();
+drawWreckResidualEffects(dry, 40, 0, 1, 2);
+assert.equal(dry.images, 0, 'most wrecks do not emit gas');
+const afterGasTextures = textureBuilds;
+drawWreckResidualEffects(greenScene, 40, 0, 2, 7);
+drawWreckResidualEffects(residual, 40, 0, 2, 0);
+assert.equal(textureBuilds, afterGasTextures, 'colored textures are cached');
 delete global.document;
 
 console.log('PASS wreck haze, capped world fragments, cached textures and dense-fog isolation');
