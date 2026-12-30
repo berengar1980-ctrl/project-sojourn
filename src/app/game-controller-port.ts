@@ -20,6 +20,7 @@ import { createSmugglingPortOptions } from './game-controller-port-smuggling';
 import { createCrewMember, crewCapacity, type CrewRosterService } from '../systems/crew';
 import type { NavigationService } from '../systems/navigation';
 import {
+  calculateShipModeEnergy,
   canShipCarryResource,
   resolveShipGameplayStats,
   resolveShipRuntimeSetup,
@@ -78,6 +79,7 @@ interface ActivePortContext {
 
 function createActivePortModel(context: ActivePortContext): PortPanelOptions['model'] {
   const { port, market, trade, location, ship, crew, installed, runtime, gameplay } = context;
+  const modeEnergy = calculateShipModeEnergy(installed);
   const shipyardTypes = [
     'reactor',
     'engine',
@@ -113,8 +115,8 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
       installed,
       weaponSlots: gameplay.weaponSlots,
       reactorOutput: runtime.energy.output,
-      combatPowerUsed: runtime.energy.combatUsed,
-      combatPowerFree: runtime.energy.combatFree,
+      combatPowerUsed: modeEnergy.combat,
+      combatPowerFree: modeEnergy.output - modeEnergy.combat,
       hullMaxHp: runtime.hullMaxHp,
       shieldMaxHp: runtime.shieldMaxHp,
     },

@@ -1,4 +1,8 @@
-import { combatProfileThreat, type RaidTarget } from '../systems/npcs/npc-raid-risk';
+import {
+  combatProfileThreat,
+  ignoredByPirateRaids,
+  type RaidTarget,
+} from '../systems/npcs/npc-raid-risk';
 import { createPlayerCombatant } from './game-controller-combat';
 import type { SalvageSceneOptions } from './game-controller-salvage-types';
 import { npcDepotVisitor } from '../core/logistics-depot';
@@ -201,6 +205,7 @@ export function advanceSalvagePirateResponse(options: SalvagePirateResponseOptio
 
 export function salvagePlayerThreat(options: SalvageSceneOptions): RaidTarget {
   return {
+    ignored: ignoredByPirateRaids(options.ship),
     strength: combatProfileThreat({
       ...createPlayerCombatant(options.ship, options.runtimeOptions ?? {}),
       ...(options.currentHullHp !== undefined && { hullHp: options.currentHullHp }),

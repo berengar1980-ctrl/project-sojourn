@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../core/ship-types';
 import { offerSalvageMissions } from './game-controller-events';
 import { mountControllerOperations } from './game-controller-operations';
 import { equipDeveloperTestShip } from '../systems/ships/ship-developer-test-loadout';
@@ -21,7 +22,9 @@ export function mountControllerShipSwitcher(
       if (!canSwitchSmugglingShip(context, nextShip)) return;
       equipDeveloperTestShip(nextShip, context.loadouts);
       state.activeShip = withPlayerShipName(nextShip, state.playerProfile, state.starterShipId);
-      context.economy.salvageEvents.setPlayerSalvageEligible(nextShip.role === 'salvage');
+      context.economy.salvageEvents.setPlayerSalvageEligible(
+        shipRoleSupports(nextShip.role, 'salvage')
+      );
       offerSalvageMissions(context);
       context.systemLog.write('TEST > SCHIFF ' + nextShip.name.toUpperCase());
       onSceneRefresh(state.mode);

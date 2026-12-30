@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../../core/ship-types';
 import { shipMineSlots, shipModuleTierLimit } from '../../data/ships/ship-upgrade-rules';
 import type {
   LooseShipComponent,
@@ -144,8 +145,8 @@ function componentTypesForShip(ship: ShipDefinition): ShipComponentType[] {
     'mine',
     'tractor',
   ];
-  if (ship.role === 'mining') types.push('mining');
-  if (ship.role === 'salvage') types.push('salvage');
+  if (shipRoleSupports(ship.role, 'mining')) types.push('mining');
+  if (shipRoleSupports(ship.role, 'salvage')) types.push('salvage');
   return types.filter((type) => shipModuleTierLimit(ship, type) > 0 && type !== 'mine');
 }
 

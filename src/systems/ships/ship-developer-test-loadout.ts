@@ -2,6 +2,7 @@ import type { ShipComponentType, ShipDefinition } from '../../core/ship-types';
 import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
 import {
   calculateShipEnergy,
+  calculateShipModeEnergy,
   createShipyardVariantId,
   getShipComponent,
 } from './ship-component-service';
@@ -38,7 +39,12 @@ function powerDeveloperTestShip(ship: ShipDefinition, loadouts: ShipLoadoutServi
     .filter((component) => component.tier <= reactorTier)
     .at(-1);
   if (!reactor || !loadouts.setSlot(ship, 'reactor', 0, reactor.id)) return;
-  const required = calculateShipEnergy(loadouts.get(ship)).combatUsed;
+  const installed = loadouts.get(ship);
+  const mode = calculateShipModeEnergy(installed);
+  const required =
+    ship.role === 'allrounder'
+      ? Math.max(mode.combat, mode.industrial, mode.travel)
+      : calculateShipEnergy(installed).combatUsed;
   if ((reactor.output ?? 0) >= required) return;
   const enhanced = createShipyardVariantId('reactor', reactor.id, 'performance', 100);
   if (enhanced && loadouts.canSetSlot(ship, 'reactor', 0, enhanced)) {

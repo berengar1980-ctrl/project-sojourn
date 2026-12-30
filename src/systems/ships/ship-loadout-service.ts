@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../../core/ship-types';
 import type { ShipComponentType, ShipDefinition, ShipWeaponProfile } from '../../core/ship-types';
 import { shipMineSlots, shipModuleTierLimit } from '../../data/ships/ship-upgrade-rules';
 import { SHIP_COMPONENT_CATALOG } from '../../data/ships/ship-component-catalog';
@@ -70,8 +71,8 @@ export function shipComponentSlotLimit(ship: ShipDefinition, type: ShipComponent
     );
   if (type === 'mine') return shipMineSlots(ship);
   if (type === 'tractor') return 1;
-  if (type === 'mining') return ship.role === 'mining' ? 1 : 0;
-  if (type === 'salvage') return ship.role === 'salvage' ? 1 : 0;
+  if (type === 'mining') return shipRoleSupports(ship.role, 'mining') ? 1 : 0;
+  if (type === 'salvage') return shipRoleSupports(ship.role, 'salvage') ? 1 : 0;
   return 1;
 }
 

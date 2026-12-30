@@ -22,6 +22,7 @@ export function portHullOffers(ship: ShipDefinition, ownership: ShipOwnershipSer
         }
       : undefined,
     ships: getPlayerShipDefinitions()
+      .filter((offer) => offer.role !== 'allrounder' || ownership.owns(offer.id))
       .map((base) => ownership.resolve(base.id) ?? base)
       .map((offer) => {
         const stats = resolveShipGameplayStats(offer);

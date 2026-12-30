@@ -30,7 +30,7 @@ export interface StarMapEngagementService {
     progress?: CustomsChaseProgress,
     resume?: boolean
   ): boolean;
-  engageNpcNow(npcId: string): boolean;
+  engageNpcNow(npcId: string, playerInitiated?: boolean): boolean;
   pursueCustomsPlayer(
     patrolId: string,
     onFinished: (outcome: 'caught' | 'escaped' | 'interrupted') => void,

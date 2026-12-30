@@ -31,10 +31,22 @@ for (const ship of ships.getAllShipDefinitions()) {
     freighter: [0, 1, 2, 3],
     mining: [0, 1, 2],
     salvage: [0, 1, 2],
+    allrounder: [],
   }[ship.role];
   assert.equal(weaponSlots, activeSlots.length, ship.id + ' role weapon limit');
   // Installed arrays keep physical slot indices (e.g. freighter turret at index 3).
   assert.equal(installed.weapon?.length, ship.sprite.hardpoints.weaponMounts.length);
+  if (ship.role === 'allrounder') {
+    const mode = components.calculateShipModeEnergy(installed);
+    assert(mode.output >= Math.max(mode.combat, mode.mining, mode.salvage, mode.travel));
+    assert.deepEqual(installed.weapon, []);
+    assert.equal(installed.mining[0], 'mining1');
+    assert.equal(installed.salvage[0], 'salvage1');
+    assert.equal(service.canSetSlot(ship, 'weapon', 0, 'weapon1'), false);
+    assert.equal(service.canSetSlot(ship, 'weapon', 0, 'weapon-railgun-1'), false);
+    assert.equal(service.canSetSlot(ship, 'weapon', 1, 'weapon1'), false);
+    continue;
+  }
   assert(
     components.calculateShipEnergy(installed).combatFree >= 0,
     ship.id + ' must power its starting gun without overloading the Mk I reactor'

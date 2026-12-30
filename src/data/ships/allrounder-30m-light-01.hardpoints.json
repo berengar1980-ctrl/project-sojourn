@@ -1,0 +1,163 @@
+{
+  "sourceWidth": 136,
+  "sourceHeight": 78,
+  "visibleWidthPx": 120,
+  "pivot": {
+    "x": 68,
+    "y": 39
+  },
+  "engines": [
+    {
+      "id": "engine-upper",
+      "x": 9,
+      "y": 30,
+      "width": 12,
+      "layer": "below"
+    },
+    {
+      "id": "engine-lower",
+      "x": 9,
+      "y": 47,
+      "width": 12,
+      "layer": "below"
+    }
+  ],
+  "headlights": [
+    {
+      "id": "headlight-port",
+      "x": 114,
+      "y": 17,
+      "width": 2,
+      "layer": "above",
+      "angleDegrees": -12,
+      "arcDegrees": 55,
+      "range": 3.5,
+      "intensity": 0.65,
+      "color": "#c3e1ff",
+      "softness": 0.85,
+      "spill": 0.72
+    },
+    {
+      "id": "headlight-starboard",
+      "x": 114,
+      "y": 62,
+      "width": 2,
+      "layer": "above",
+      "angleDegrees": 12,
+      "arcDegrees": 55,
+      "range": 3.5,
+      "intensity": 0.65,
+      "color": "#c3e1ff",
+      "softness": 0.85,
+      "spill": 0.72
+    }
+  ],
+  "weaponLasers": [],
+  "weaponMounts": [],
+  "miningLasers": [
+    {
+      "id": "mining-laser-center",
+      "x": 125,
+      "y": 39,
+      "width": 4,
+      "layer": "below"
+    }
+  ],
+  "tractorBeams": [
+    {
+      "id": "tractor-main",
+      "x": 113,
+      "y": 57,
+      "width": 4,
+      "layer": "above"
+    }
+  ],
+  "collectionPoints": [
+    {
+      "id": "collection-1",
+      "x": 113,
+      "y": 57,
+      "width": 4,
+      "layer": "above"
+    }
+  ],
+  "grapplingHooks": [
+    {
+      "id": "utility-grapple",
+      "x": 43,
+      "y": 39,
+      "width": 4,
+      "layer": "below"
+    }
+  ],
+  "maneuverThrusters": [
+    {
+      "id": "rcs-bow-upper",
+      "x": 103,
+      "y": 8,
+      "width": 3,
+      "layer": "below",
+      "forceX": 0,
+      "forceY": 1
+    },
+    {
+      "id": "rcs-bow-lower",
+      "x": 103,
+      "y": 69,
+      "width": 3,
+      "layer": "below",
+      "forceX": 0,
+      "forceY": -1
+    },
+    {
+      "id": "rcs-stern-upper",
+      "x": 31,
+      "y": 13,
+      "width": 3,
+      "layer": "below",
+      "forceX": 0,
+      "forceY": 1
+    },
+    {
+      "id": "rcs-stern-lower",
+      "x": 31,
+      "y": 65,
+      "width": 3,
+      "layer": "below",
+      "forceX": 0,
+      "forceY": -1
+    },
+    {
+      "id": "rcs-front-upper",
+      "x": 113,
+      "y": 18,
+      "width": 3,
+      "layer": "below",
+      "forceX": -1,
+      "forceY": 0
+    },
+    {
+      "id": "rcs-front-lower",
+      "x": 113,
+      "y": 60,
+      "width": 3,
+      "layer": "below",
+      "forceX": -1,
+      "forceY": 0
+    }
+  ],
+  "shield": {
+    "centerX": 68,
+    "centerY": 39,
+    "radiusX": 69,
+    "radiusY": 43,
+    "maxHp": 100,
+    "modifier": 1
+  },
+  "hull": {
+    "centerX": 68,
+    "centerY": 39,
+    "radiusX": 60,
+    "radiusY": 35
+  }
+}

@@ -10,6 +10,7 @@ import hardpoints6 from './salvage-100m-player-02.hardpoints.json';
 import hardpointsSalvage03 from './salvage-100m-player-03.hardpoints.json';
 import hardpoints7 from './freighter-120m-player-01.hardpoints.json';
 import hardpoints8 from './freighter-120m-player-02.hardpoints.json';
+import allrounderHardpoints from './allrounder-30m-light-01.hardpoints.json';
 
 /** Player hull definitions use the same schema and class profiles as NPC hulls. */
 export const playerVariantShips: readonly ShipDefinition[] = [
@@ -171,6 +172,23 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       heightPx: 376,
       facing: 'right',
       hardpoints: hardpoints8 as ShipHardpoints,
+    },
+  },
+  {
+    id: 'allrounder-30m-light-01',
+    name: '30 m Allrounder',
+    role: 'allrounder',
+    nominalLengthMeters: 30,
+    ...STANDARD_HULL_DEFAULTS.allrounder,
+    sprite: {
+      assetUrl: new URL(
+        '../../../resources/ships/allrounder/allrounder-30m-light-01.png',
+        import.meta.url
+      ).href,
+      widthPx: 136,
+      heightPx: 78,
+      facing: 'right',
+      hardpoints: allrounderHardpoints as ShipHardpoints,
     },
   },
 ];

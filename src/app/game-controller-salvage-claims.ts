@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../core/ship-types';
 import type { WorldPoint } from '../core/world-types';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
 import type { SalvageField } from '../core/salvage-types';
@@ -20,7 +21,7 @@ export function createWreckClaimActions(options: WreckClaimActionsOptions) {
   const { field, wreckClaims, getCurrentDay, log, player, refresh } = options;
   const claim = (wreckId: string): void => {
     const wreck = field.wrecks.find((entry) => entry.id === wreckId);
-    if (!wreck || options.role !== 'salvage') return;
+    if (!wreck || !shipRoleSupports(options.role, 'salvage')) return;
     if (wreckClaims.claim(field.id, wreckId, getCurrentDay())) {
       log.write('BERGUNG > WRACK HAT BEREITS EINEN ANSPRUCH');
       refresh();

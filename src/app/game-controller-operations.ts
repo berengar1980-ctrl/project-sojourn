@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../core/ship-types';
 import { freightManagedNpc } from '../systems/operations/freight-contract-service';
 import { careerTabUnlocked, freightOfferVisible } from '../core/career-access';
 import { assignPatrolInspection, interceptPatrolInspection } from './game-controller-free-patrol';
@@ -60,7 +61,9 @@ function patrolTargets(
 function operationsModel(c: ControllerRuntimeContext): OperationsModel {
   const { economy: e, state } = c;
   const p = permissions(c);
-  const freight = freightFor(e.trade)?.snapshot(state.activeShip.role === 'freighter');
+  const freight = freightFor(e.trade)?.snapshot(
+    shipRoleSupports(state.activeShip.role, 'freighter')
+  );
   const access = { shipRole: state.activeShip.role, careerLevel: state.missionTestLevel ?? 1 };
   return {
     ...(freight && {
@@ -298,7 +301,7 @@ function act(c: ControllerRuntimeContext, action: OperationsAction, values: stri
     ].includes(action)
   )
     ok = patrolAction(c, m, action, values);
-  if (action === 'claim-route' && m.shipRole === 'mining') {
+  if (action === 'claim-route' && shipRoleSupports(m.shipRole, 'mining')) {
     const [fieldId, asteroidId] = id.split('|');
     const known = e.asteroidClaims
       .snapshot()

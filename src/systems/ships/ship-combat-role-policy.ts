@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../../core/ship-types';
 import type { ShipDefinition, ShipRole, ShipWeaponHardpoint } from '../../core/ship-types';
 import { getShipComponent, type InstalledShipComponents } from './ship-component-service';
 
@@ -7,6 +8,7 @@ import { getShipComponent, type InstalledShipComponents } from './ship-component
  * to arm them. All entry points (lobby, shipyard, NPC and combat) use this rule.
  */
 const ACTIVE_WEAPON_SLOTS: Readonly<Record<ShipRole, readonly number[]>> = {
+  allrounder: [],
   patrol: [0, 1, 2, 3, 4, 5],
   freighter: [0, 1, 2, 3],
   mining: [0, 1, 2],
@@ -28,7 +30,10 @@ export function shipActiveCombatWeaponMounts(ship: ShipDefinition): readonly Shi
 
 /** Heavy manipulation of asteroids, wreckage and armed mines needs an industrial tractor. */
 export function shipHasIndustrialTractor(ship: ShipDefinition): boolean {
-  return ship.role === 'mining' || ship.role === 'salvage';
+  return (
+    ship.role !== 'allrounder' &&
+    (shipRoleSupports(ship.role, 'mining') || shipRoleSupports(ship.role, 'salvage'))
+  );
 }
 
 export function shipCombatTractorRange(installed?: InstalledShipComponents): number {
