@@ -37,18 +37,22 @@ export function paintDamageSmoke(
   progress: number,
   angle: number,
   seed: number,
-  visible: ReturnType<typeof wispVisibility>
+  visible: ReturnType<typeof wispVisibility>,
+  options: {
+    readonly kind?: 'smoke' | 'wreck-gas-blue' | 'wreck-gas-green';
+    readonly opacityMultiplier?: number;
+  } = {}
 ): void {
   const { radius, opacity, stretch, spin } = damageSmokeAppearance(progress, size, seed);
   if (radius < 0.45 || opacity <= 0) return;
   if (!visible(position, Math.hypot(radius * stretch, radius))) return;
-  const sprites = getWispSprites('smoke');
+  const sprites = getWispSprites(options.kind ?? 'smoke');
   const sprite = sprites[Math.min(sprites.length - 1, Math.floor(seed * sprites.length))];
   if (!sprite) return;
   ctx.save();
   ctx.translate(position.x, position.y);
   ctx.rotate(angle + spin);
-  ctx.globalAlpha *= opacity;
+  ctx.globalAlpha *= Math.min(1, opacity * (options.opacityMultiplier ?? 1));
   ctx.drawImage(sprite, -radius * stretch, -radius, radius * 2 * stretch, radius * 2);
   ctx.restore();
 }

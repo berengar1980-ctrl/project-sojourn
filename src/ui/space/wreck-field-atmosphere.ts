@@ -1,4 +1,5 @@
-import { dustNoiseHash, getWispSprites } from './wisp-textures';
+import { dustNoiseHash, getWispSprites, wispVisibility } from './wisp-textures';
+import { paintDamageSmoke } from '../ships/damage-smoke';
 
 type Point = { readonly x: number; readonly y: number };
 type Project = (point: Point) => Point;
@@ -242,31 +243,39 @@ export function wreckEffectSeed(id: string | undefined, seed = 0): number {
   return hash >>> 0;
 }
 
-/** Four cached wisps form a narrow source and a slowly expanding free-space plume. */
+/** Same textured, expanding puffs as ship damage smoke, but with visible gas colors. */
 function drawWreckGas(
   ctx: CanvasRenderingContext2D,
   radius: number,
   time: number,
-  seed: number,
-  baseAlpha: number
+  seed: number
 ): void {
   const kind = Math.floor(seed / 7) % 2 === 0 ? 'wreck-gas-blue' : 'wreck-gas-green';
-  const sprites = getWispSprites(kind);
-  const jet = sprites[seed % 6];
-  if (!jet) return;
-  // A persistent narrow mouth keeps the escaping flow attached to the torn hull.
-  ctx.globalAlpha = baseAlpha * (0.53 + Math.sin(time * 1.15 + (seed % 29)) * 0.12);
-  ctx.drawImage(jet, radius * 0.56, -radius * 0.095, radius * 0.75, radius * 0.19);
-  for (let i = 0; i < 3; i++) {
-    const sprite = sprites[(seed + i + 1) % 6];
-    if (!sprite) continue;
-    const phase = (((time * 0.4 + i / 3 + (seed % 100) / 100) % 1) + 1) % 1;
-    const x = radius * (0.85 + phase * 1.7);
-    const length = radius * (0.28 + phase * 0.48);
-    const spread = radius * (0.075 + phase * 0.28);
-    const bend = Math.sin(time * 0.85 + phase * 5 + (seed % 19)) * radius * 0.14 * phase;
-    ctx.globalAlpha = baseAlpha * (0.3 + Math.sin(phase * Math.PI) * 0.7) * (1 - phase) * 0.9;
-    ctx.drawImage(sprite, x - length, bend - spread, length * 2, spread * 2);
+  // Body lighting and depleted-wreck transparency must not darken the gas.
+  // The caller has already saved the canvas state.
+  ctx.filter = 'none';
+  ctx.globalAlpha = 1;
+  const visible = wispVisibility(ctx);
+  const count = 8;
+  const options = { kind, opacityMultiplier: 2.4 } as const;
+  for (let i = 0; i < count; i++) {
+    const variation = dustNoiseHash(seed, i, 274);
+    const phase = (((time * 0.39 + i / count + (seed % 100) / 100) % 1) + 1) % 1;
+    const spread = radius * phase * 0.45;
+    const position = {
+      x: radius * (0.62 + phase * 2.2),
+      y: Math.sin(time * 0.75 + phase * 4 + variation * 5) * spread,
+    };
+    paintDamageSmoke(
+      ctx,
+      position,
+      Math.max(2.2, radius * (0.18 + variation * 0.08)),
+      phase,
+      (variation - 0.5) * 0.8,
+      variation,
+      visible,
+      options
+    );
   }
 }
 
@@ -278,13 +287,13 @@ export function drawWreckResidualEffects(
   time: number,
   seed: number
 ): void {
-  if (radius < 15 || seed % 7 > 1) return;
+  if (radius < (seed % 7 === 0 ? 10 : 15) || seed % 7 > 1) return;
   const baseAlpha = ctx.globalAlpha;
   const angle = rotation + dustNoiseHash(seed, 1, 73) * Math.PI * 2;
   ctx.save();
   ctx.rotate(angle);
   if (seed % 7 === 0) {
-    drawWreckGas(ctx, radius, time, seed, baseAlpha);
+    drawWreckGas(ctx, radius, time, seed);
   } else {
     // Irregular low-frequency emergency beacon. No shadowBlur or per-frame gradient.
     const pulse = Math.sin(time * 2.4 + (seed % 31)) + Math.sin(time * 4.1 + (seed % 17));

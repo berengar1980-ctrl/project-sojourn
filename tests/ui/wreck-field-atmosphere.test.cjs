@@ -51,19 +51,26 @@ function fakeContext() {
   const stack = [];
   return {
     globalAlpha: 1,
+    filter: 'none',
+    imageAlphas: [],
+    imageFilters: [],
     images: 0,
     imageRects: [],
     imageSources: [],
     save() {
-      stack.push(this.globalAlpha);
+      stack.push({ alpha: this.globalAlpha, filter: this.filter });
     },
     restore() {
-      this.globalAlpha = stack.pop();
+      const state = stack.pop();
+      this.globalAlpha = state.alpha;
+      this.filter = state.filter;
     },
     fillRect() {},
     drawImage(...args) {
       this.images++;
       this.imageSources.push(args[0]);
+      this.imageAlphas.push(this.globalAlpha);
+      this.imageFilters.push(this.filter);
       if (args.length === 5) this.imageRects.push(args.slice(1));
     },
     translate() {},
@@ -153,15 +160,27 @@ const afterWreck = scene.images;
 drawFieldDustForeground(scene);
 assert.equal(scene.images, afterWreck, 'no dense dust foreground may leak into wreck maps');
 const residual = fakeContext();
-drawWreckResidualEffects(residual, 10, 0, 1, 0);
+drawWreckResidualEffects(residual, 8, 0, 1, 0);
 assert.equal(residual.images, 0, 'distant leaks are culled');
+residual.filter = 'brightness(0.23)';
+residual.globalAlpha = 0.38;
 drawWreckResidualEffects(residual, 40, 0, 1, 0);
-assert.equal(residual.images, 4, 'one source jet plus three cached gas wisps per eligible wreck');
+assert(residual.images >= 7 && residual.images <= 8, 'bounded overlapping ship-smoke puffs');
+assert(
+  residual.imageAlphas.some((alpha) => alpha >= 0.8),
+  'gas stays visible on dim wrecks'
+);
+assert(
+  residual.imageFilters.every((filter) => filter === 'none'),
+  'gas bypasses body lighting'
+);
+assert.equal(residual.globalAlpha, 0.38, 'body alpha restored');
+assert.equal(residual.filter, 'brightness(0.23)', 'body lighting restored');
 const blue = residual.imageSources[0].sample;
 assert(blue[2] > blue[1] && blue[1] > blue[0], 'blue coolant gas palette');
 const greenScene = fakeContext();
 drawWreckResidualEffects(greenScene, 40, 0, 1, 7);
-assert.equal(greenScene.images, 4);
+assert(greenScene.images >= 7 && greenScene.images <= 8);
 const green = greenScene.imageSources[0].sample;
 assert(green[1] > green[2] && green[1] > green[0], 'green gas palette');
 const dry = fakeContext();
