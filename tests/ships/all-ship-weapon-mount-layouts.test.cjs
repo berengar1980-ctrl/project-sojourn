@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const shipsDir = path.resolve(__dirname, '../../src/data/ships');
 const files = fs.readdirSync(shipsDir).filter((name) => name.endsWith('.hardpoints.json'));
-assert.equal(files.length, 39);
+assert.equal(files.length, 40);
 
 for (const file of files) {
   const ship = JSON.parse(fs.readFileSync(path.join(shipsDir, file), 'utf8'));
@@ -37,5 +37,5 @@ for (const file of files) {
   });
 }
 console.log(
-  'PASS starter is unarmed; 38 ships have six slots with dual front, two broadside and two universal mounts'
+  'PASS starter is unarmed; 39 ships have six slots with dual front, two broadside and two universal mounts'
 );

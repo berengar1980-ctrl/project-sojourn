@@ -5,6 +5,7 @@ import hardpoints2 from './patrol-60m-player-02.hardpoints.json';
 import hardpointsPatrol03 from './patrol-60m-player-03.hardpoints.json';
 import hardpoints3 from './miner-80m-player-01.hardpoints.json';
 import hardpoints4 from './miner-80m-player-02.hardpoints.json';
+import hardpointsMiner03 from './miner-80m-player-03.hardpoints.json';
 import hardpoints5 from './salvage-100m-player-01.hardpoints.json';
 import hardpoints6 from './salvage-100m-player-02.hardpoints.json';
 import hardpointsSalvage03 from './salvage-100m-player-03.hardpoints.json';
@@ -69,7 +70,7 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       assetUrl: new URL('../../../resources/ships/mining/miner-80m-player-01.png', import.meta.url)
         .href,
       widthPx: 346,
-      heightPx: 215,
+      heightPx: 237,
       facing: 'right',
       hardpoints: hardpoints3 as ShipHardpoints,
     },
@@ -84,9 +85,24 @@ export const playerVariantShips: readonly ShipDefinition[] = [
       assetUrl: new URL('../../../resources/ships/mining/miner-80m-player-02.png', import.meta.url)
         .href,
       widthPx: 346,
-      heightPx: 211,
+      heightPx: 243,
       facing: 'right',
       hardpoints: hardpoints4 as ShipHardpoints,
+    },
+  },
+  {
+    id: 'miner-80m-player-03',
+    name: '80 m Miner III',
+    role: 'mining',
+    nominalLengthMeters: 80,
+    ...STANDARD_HULL_DEFAULTS.mining,
+    sprite: {
+      assetUrl: new URL('../../../resources/ships/mining/miner-80m-player-03.png', import.meta.url)
+        .href,
+      widthPx: 346,
+      heightPx: 218,
+      facing: 'right',
+      hardpoints: hardpointsMiner03 as ShipHardpoints,
     },
   },
   {

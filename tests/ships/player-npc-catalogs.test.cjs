@@ -11,20 +11,19 @@ const economy = loadStandaloneTypeScriptModule(root, 'src/data/economy/sector-np
 const catalog = loadStandaloneTypeScriptModule(root, 'src/data/ships/ship-catalog.ts');
 const player = registry.getPlayerShipDefinitions();
 const npc = registry.getNpcShipDefinitions();
-assert.equal(player.length, 11);
+assert.equal(player.length, 12);
 assert.equal(npc.length, 28);
-assert.equal(registry.getAllShipDefinitions().length, 39);
+assert.equal(registry.getAllShipDefinitions().length, 40);
 const playerIds = new Set(player.map((ship) => ship.id));
-assert.equal(playerIds.size, 11);
+assert.equal(playerIds.size, 12);
 assert(playerIds.has('patrol-60m-player-03'));
+assert(playerIds.has('miner-80m-player-03'));
+assert(playerIds.has('allrounder-30m-light-01'));
 assert(playerIds.has('salvage-100m-player-03'));
 assert(!npc.some((ship) => ship.id === 'patrol-60m-player-03'));
 assert(npc.every((ship) => !playerIds.has(ship.id)));
 for (const role of ['patrol', 'mining', 'salvage', 'freighter']) {
-  assert.equal(
-    player.filter((ship) => ship.role === role).length,
-    role === 'patrol' || role === 'salvage' ? 3 : 2
-  );
+  assert.equal(player.filter((ship) => ship.role === role).length, role === 'freighter' ? 2 : 3);
   assert.equal(registry.getShipsByRole(role).length, 7);
   const oldHulls = catalog.selectCatalogShips(catalog.standardShipCatalog, 'npc', role);
   assert.deepEqual(
@@ -65,7 +64,16 @@ for (const ship of player) {
   assert.equal(png.readUInt32BE(20), points.sourceHeight);
   assert.equal(ship.sprite.widthPx, points.sourceWidth);
   assert.equal(ship.sprite.heightPx, points.sourceHeight);
-  if (ship.id === 'patrol-60m-player-03') {
+  if (ship.role === 'mining') {
+    const expectedHeight = [237, 243, 218][Number(ship.id.slice(-2)) - 1];
+    assert.equal(points.sourceHeight, expectedHeight);
+    assert.equal(points.visibleWidthPx, 320);
+    assert.equal(points.sourceWidth, 346);
+    assert.equal(points.engines.length, ship.id.endsWith('-03') ? 5 : 3);
+    assert(
+      points.engines.every((engine, index) => !index || points.engines[index - 1].y < engine.y)
+    );
+  } else if (ship.id === 'patrol-60m-player-03') {
     assert.equal(points.engines.length, 3);
     assert.deepEqual(
       points.engines.map((engine) => engine.id),
