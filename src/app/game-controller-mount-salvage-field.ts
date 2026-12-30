@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../core/ship-types';
 import type { SalvageField, SectorSalvageEvent } from '../core/salvage-types';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
 import type { WorldPoint } from '../core/world-types';
@@ -35,7 +36,7 @@ export function mountControllerSalvageField(
     ? fieldWorldFor(context).combatWrecks(currentLocationId)
     : [];
   const wreckLocation =
-    state.activeShip.role === 'salvage' && combatWrecks.length > 0
+    shipRoleSupports(state.activeShip.role, 'salvage') && combatWrecks.length > 0
       ? narrowsSector.locations.find((entry) => entry.id === currentLocationId)
       : undefined;
   const location =

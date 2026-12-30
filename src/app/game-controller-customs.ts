@@ -144,7 +144,7 @@ function handleWantedPatrol(
   if (!context.economy.legal.isRecognizedWanted(shipId, Math.random() < 0.35)) return false;
   offerLegalDemand(context, shipId, 'DIREKTORUM-PATROUILLE ' + patrol.name, () => {
     context.systemLog.write('PATROUILLE > ZAHLUNG VERWEIGERT · GEFECHT ODER FLUCHT');
-    context.engagements.engageNpcNow(patrol.id);
+    context.engagements.engageNpcNow(patrol.id, false);
   });
   return true;
 }

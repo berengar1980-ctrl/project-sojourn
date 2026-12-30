@@ -193,12 +193,13 @@ const SHIP_IDS=[
  "salvage-100m-player-02",
  "salvage-100m-player-03",
  "freighter-120m-player-01",
- "freighter-120m-player-02"
+ "freighter-120m-player-02",
+ "allrounder-30m-light-01"
 ];
 const state={ships:[],ship:null,mode:"hardpoints",type:"miningLasers",selected:null,image:null,zoom:1,panX:0,panY:0,dragging:false,dragKind:null,dirty:new Set()};
 
 function setStatus(text,error=false){els.status.textContent=text;els.status.style.color=error?"#ff8e95":""}
-function spriteFolder(id){if(id.startsWith("miner-"))return"mining";if(id.startsWith("freighter-"))return"freighter";if(id.startsWith("patrol-"))return"patrol";if(id.startsWith("salvage-"))return"salvage";return""}
+function spriteFolder(id){if(id.startsWith("allrounder-"))return"allrounder";if(id.startsWith("miner-"))return"mining";if(id.startsWith("freighter-"))return"freighter";if(id.startsWith("patrol-"))return"patrol";if(id.startsWith("salvage-"))return"salvage";return""}
 function normalize(data){
  if(!data.hull)data.hull={centerX:data.pivot.x,centerY:data.pivot.y,radiusX:data.shield.radiusX*.88,radiusY:data.shield.radiusY*.88};
  if(!Array.isArray(data.collectionPoints))data.collectionPoints=(data.tractorBeams||[]).map((hp,i)=>({...hp,id:"collection-"+(i+1)}));

@@ -149,7 +149,7 @@ export function duelCombatant(
     damageMultiplier: profile.damageMultiplier,
     criticalChance: profile.criticalChance,
     cycleTimeMultiplier: profile.cycleTimeMultiplier,
-    preferredTactic: 'fight',
+    preferredTactic: ship.role === 'allrounder' ? 'flee' : 'fight',
     combatSpeed: profile.combatSpeed,
     turnRateRadiansPerSecond: profile.turnRateRadiansPerSecond,
     accelerationMetersPerSecond2: profile.accelerationMetersPerSecond2,

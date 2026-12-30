@@ -1,3 +1,4 @@
+import { ignoredByPirateRaids } from '../npcs/npc-raid-risk';
 import { getShipDefinition } from '../ships';
 import { distance, engagementRange } from './npc-engagement-geometry';
 import { advanceChaseProgress, cooldownNpcChase, npcChaseFuelLow } from './star-map-npc-chases';
@@ -25,6 +26,7 @@ export function attackExistingPlayerFleetTarget(
   runtime: EngagementRuntime,
   npcId: string
 ): boolean {
+  if (runtime.options.getPlayerShip().role === 'allrounder') return false;
   const encounter = runtime.playerFleet;
   const target = encounter?.members.get(npcId);
   const actor = encounter?.fleet.getActor(npcId);
@@ -70,6 +72,17 @@ function completeInboundChase(
   chase?.playerCustoms?.(outcome);
 }
 
+function inboundChaseBlocked(
+  runtime: EngagementRuntime,
+  pirate: NonNullable<ReturnType<typeof engagementNpc>>,
+  customs: boolean
+): boolean {
+  return (
+    runtime.options.mayInterceptPlayer?.(pirate) === false ||
+    (pirate.pirate === true && !customs && ignoredByPirateRaids(runtime.options.getPlayerShip()))
+  );
+}
+
 export function updatePiratePlayerChase(
   runtime: EngagementRuntime,
   deltaSeconds: number,
@@ -89,7 +102,7 @@ export function updatePiratePlayerChase(
     completeInboundChase(runtime, 'interrupted');
     return;
   }
-  if (runtime.options.mayInterceptPlayer?.(pirate) === false) {
+  if (inboundChaseBlocked(runtime, pirate, chase.playerCustoms !== undefined)) {
     runtime.options.sectorNpcs.recoverFromCombat(pirate, 'Abfangkurs beendet');
     cooldownNpcChase(runtime, pirate);
     completeInboundChase(runtime, 'interrupted');

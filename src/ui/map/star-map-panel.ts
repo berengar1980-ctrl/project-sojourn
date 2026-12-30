@@ -198,7 +198,9 @@ function createSelectionUpdater(
       ? 'ABFANGEN / KONTROLLIEREN'
       : 'ANGREIFEN';
     attackButton.hidden =
-      selected.combatMode !== null || selected.id === model.navigation.pursuitTargetId;
+      model.playerShip.role === 'allrounder' ||
+      selected.combatMode !== null ||
+      selected.id === model.navigation.pursuitTargetId;
     return true;
   };
 

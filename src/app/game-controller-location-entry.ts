@@ -1,3 +1,4 @@
+import { shipRoleSupports } from '../core/ship-types';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import { salvageOfferVisible } from '../core/career-access';
 import { enteredMiningLocation, enteredSalvageLocation } from './game-controller-models';
@@ -16,7 +17,7 @@ export function handleControllerLocationEntry(
     state.mode === 'star-map' &&
     state.previousLocationId !== currentLocationId &&
     currentLocationId &&
-    state.activeShip.role === 'salvage' &&
+    shipRoleSupports(state.activeShip.role, 'salvage') &&
     fieldWorldFor(context)
       .combatWrecks(currentLocationId)
       .some((wreck) => wreck.resources.some((resource) => resource.remainingAmount > 0))
