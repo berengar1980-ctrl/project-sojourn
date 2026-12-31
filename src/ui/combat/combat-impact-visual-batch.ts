@@ -1,6 +1,10 @@
 import { impactContact, type CombatContactPose } from '../../core/combat-contact-anchor';
-import type { StrategicCombatSide } from '../../systems/combat/strategic-combat-service';
+import type {
+  CombatImpactSnapshot,
+  StrategicCombatSide,
+} from '../../systems/combat/strategic-combat-service';
 import type { VisibleCombatImpact, Point } from './strategic-combat-renderer-types';
+import { isLab04Family } from './combat-weapon-lab04-primitives';
 import { drawVisionWeaponImpact } from './combat-weapon-vision-renderer';
 import { weaponImpactView, clamp01 } from './strategic-combat-renderer-math';
 import { drawMineDetonation } from './combat-mine-detonation-visual';
@@ -40,6 +44,7 @@ export function drawCombatImpactBatch(
       continue;
     }
     const point = screen(impactContact(impact, targetPose?.(impact.target)));
+    if (drawSelectedContact(context, impact, point, age, shipHeight, targetCenter)) continue;
     if (age < 0.24 && (impact.layer === 'shield' || impact.layer === 'hull')) {
       drawContactFlash(
         context,
@@ -80,6 +85,31 @@ export function drawCombatImpactBatch(
       drawStrategicHullImpact(context, impact, clamp01(age / 0.7), point);
     }
   }
+}
+
+/** The six new effects have their own bounded, screen-space contact geometry. */
+function drawSelectedContact(
+  context: CanvasRenderingContext2D,
+  impact: CombatImpactSnapshot,
+  point: Point,
+  age: number,
+  shipHeight: (side: StrategicCombatSide) => number,
+  targetCenter?: (side: StrategicCombatSide) => Point
+): boolean {
+  if (!impact.weaponFamily || !isLab04Family(impact.weaponFamily) || impact.layer === 'miss')
+    return false;
+  const center = impact.layer !== 'obstacle' ? targetCenter?.(impact.target) : undefined;
+  drawVisionWeaponImpact(
+    context,
+    impact.weaponFamily,
+    point,
+    age,
+    impact.serial,
+    impact.layer === 'shield',
+    shipHeight(impact.target),
+    center ? Math.atan2(center.y - point.y, center.x - point.x) : 0
+  );
+  return true;
 }
 
 /** A coherent shield ripple or a short incandescent spray of hull fragments. */

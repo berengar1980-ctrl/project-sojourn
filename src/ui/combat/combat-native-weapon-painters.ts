@@ -39,7 +39,8 @@ export function paintNativeProjectile(
       elapsedSeconds,
       projectile.id,
       scale,
-      projectile.kind === 'missile' ? (projectile.missileAgeSeconds ?? 10) : progress
+      projectile.kind === 'missile' ? (projectile.missileAgeSeconds ?? 10) : progress,
+      travelled * scale
     )
   ) {
     return;

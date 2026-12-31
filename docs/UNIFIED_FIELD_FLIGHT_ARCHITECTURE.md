@@ -2987,3 +2987,25 @@ Observed command-clock replans rise from 1,037 to 1,407 in this
 ram-specific sweep (not a whole-game performance measurement). The
 existing planning budget is retained; the increased cadence is limited
 to committed terminal impact orders, not general combat navigation.
+
+## 2026-12-31 – Waffenlabor 04 visual replacement
+
+The selected six variant-B designs use the existing shared
+`drawCombatBeamVisual`, `paintNativeProjectile`, and
+`drawCombatImpactBatch` paths. Fleet, embedded duel, and local-space
+renderers continue to consume the same authoritative combat snapshots.
+The rail tracer decays over 245 ms independently of hit resolution;
+plasma is drawn around the actual simulated projectile and its travelled
+distance. Impact effects stay anchored at the physical contact, with
+bounded screen-space sizes and separate shield/hull signatures.
+The other four weapon families and mines keep their existing visual paths.
+No new physics, timing authority, audio, or persistent state is introduced.
+Weapon FX, scale, contact, missile, and embedded-combat regression tests
+cover the common paths; interactive visual acceptance and full fleet
+performance measurement remain open.
+
+Production Canvas sample check: all 60 sampled shot, shield and hull
+frames (five animation ages per signature) for Ion Cannon, Autocannon,
+Guided Missile and HE Missile match the preceding renderer pixel for
+pixel. The six selected signatures were also rendered in a comparison
+gallery using the actual production drawing functions.

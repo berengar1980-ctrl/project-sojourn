@@ -3675,3 +3675,11 @@ Laden gilt die aktualisierte Steuerungsentscheidung aus den vorhandenen
 Zuständen. Der Regressionstest für 18 Endanflüge prüft die tatsächliche
 Kontaktgeometrie; die bestehenden Navigations- und Career-Checkpoint-Tests
 prüfen weiterhin die unveränderten Persistenzschnittstellen.
+
+### Waffenlabor 04 – sechs neue Waffeneffekte (2026-12-31)
+
+Die sechs ausgewählten Waffen erhalten rein visuelle Schuss- und
+Kontaktanimationen im gemeinsamen Renderer. Alle Treffer, Projektilpositionen,
+Schildkontakte und Phasen werden aus den bestehenden Snapshots und
+Animationsuhren abgeleitet. Keine zusätzlichen gespeicherten Zustände,
+kein neuer Schadens- oder Flugpfad und keine Save-Migration.

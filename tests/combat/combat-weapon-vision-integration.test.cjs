@@ -18,18 +18,27 @@ function recordingCanvas() {
     globalAlpha: 1,
     save() {},
     restore() {},
-    translate() {},
-    rotate() {},
+    translate(x, y) {
+      operations.push({ type: 'translate', x, y });
+    },
+    rotate(angle) {
+      operations.push({ type: 'rotate', angle });
+    },
     scale(x, y) {
       operations.push({ type: 'scale', x, y });
     },
     beginPath() {},
     closePath() {},
     rect() {},
-    clip() {},
+    clip() {
+      operations.push({ type: 'clip' });
+    },
     arc() {},
     moveTo() {},
     lineTo() {},
+    createRadialGradient() {
+      return { addColorStop() {} };
+    },
     fillRect() {
       operations.push({ type: 'rect', color: this.fillStyle });
     },
@@ -48,6 +57,14 @@ const from = { x: 30, y: 50 },
 const lab = loadStandaloneTypeScriptModule(root, 'src/ui/combat/combat-weapon-lab03.ts');
 const families = Object.keys(lab.LAB_IMPACT_SECONDS);
 assert.equal(families.length, 10);
+const selected = new Set([
+  'pulse_laser',
+  'front_repeater',
+  'flux_projector',
+  'ion_laser',
+  'railgun',
+  'plasma_battery',
+]);
 const beams = {
   pulse_laser: [timing.VISION_PULSE_SECONDS, 0.42],
   front_repeater: [timing.VISION_REPEATER_SECONDS, 0.045],
@@ -61,9 +78,9 @@ for (const [family, [lifetime, delay]] of Object.entries(beams)) {
     const image = recordingCanvas();
     lab.labBeam(image.context, family, from, to, 0.02, lifetime, delay, scale);
     assert.deepEqual(
-      image.operations[0],
-      { type: 'scale', x: scale, y: scale },
-      family + ' uses camera scale exactly once'
+      image.operations.find((op) => op.type === 'scale'),
+      { type: 'scale', x: selected.has(family) ? 1 : scale, y: selected.has(family) ? 1 : scale },
+      family + ' uses one transform; the new effects size their screen geometry directly'
     );
     assert(image.operations.length > 1, family + ' draws visible shot geometry');
     const expired = recordingCanvas();
@@ -77,7 +94,14 @@ for (const family of ['plasma_battery', 'guided_missile', 'he_missile']) {
     assert(
       effects.drawVisionProjectile(image.context, family, to, { x: 1, y: 0 }, 0.25, 5, scale, 0.8)
     );
-    assert.deepEqual(image.operations[0], { type: 'scale', x: scale, y: scale });
+    assert.deepEqual(
+      image.operations.find((op) => op.type === 'scale'),
+      {
+        type: 'scale',
+        x: selected.has(family) ? 1 : scale,
+        y: selected.has(family) ? 1 : scale,
+      }
+    );
     assert(image.operations.length > 1);
   }
 }
@@ -115,8 +139,112 @@ effects.drawVisionWeaponImpact(cannonImpact.context, 'ion_cannon', to, 0.2, 19, 
 assert.notDeepEqual(
   ionImpact.operations,
   cannonImpact.operations,
-  'Interferometer and Koronafalle have distinct contact visuals'
+  'Lichtbogenfaser and unchanged Koronafalle have distinct contact visuals'
 );
+
+const { drawCombatBeamVisual } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/combat/combat-beam-visual.ts'
+);
+const { drawCombatImpactBatch } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/combat/combat-impact-visual-batch.ts'
+);
+const { paintNativeProjectile } = loadStandaloneTypeScriptModule(
+  root,
+  'src/ui/combat/combat-native-weapon-painters.ts'
+);
+const railWake = recordingCanvas();
+drawCombatBeamVisual(
+  railWake.context,
+  { family: 'railgun', kind: 'railgun', maxTtlSeconds: 0.245, ttlSeconds: 0.165, id: 5 },
+  from,
+  to,
+  0.25
+);
+assert(
+  railWake.operations.some((op) => op.type === 'stroke'),
+  'production rail wake remains visible after 80 ms'
+);
+assert.deepEqual(
+  railWake.operations.find((op) => op.type === 'translate'),
+  { type: 'translate', ...from }
+);
+for (const family of selected) {
+  for (const layer of ['shield', 'hull']) {
+    const event = {
+      startedAt: 0,
+      impact: {
+        serial: 2,
+        weaponFamily: family,
+        layer,
+        target: 'defender',
+        damage: 5,
+        position: { x: 2, y: 3 },
+        targetLocal: { x: 10, y: 0 },
+      },
+    };
+    const screen = (p) => ({ x: p.x * 2, y: p.y * 2 });
+    const pose = { position: { x: 100, y: 50 }, headingRadians: Math.PI / 2 };
+    const frame = recordingCanvas();
+    drawCombatImpactBatch(
+      frame.context,
+      [event],
+      0.13,
+      screen,
+      () => 8,
+      () => screen(pose.position),
+      () => pose
+    );
+    assert.deepEqual(
+      frame.operations.find((op) => op.type === 'translate'),
+      { type: 'translate', x: 200, y: 120 },
+      family + ' follows the exact moving contact at tactical zoom'
+    );
+    assert.equal(frame.operations.find((op) => op.type === 'rotate').angle, -Math.PI / 2);
+    assert(
+      !frame.operations.some((op) => op.type === 'clip'),
+      family + ' is not clipped away at small ship sizes'
+    );
+    assert(
+      frame.operations.some((op) => op.type === 'stroke'),
+      family + ' visible at 8px ship height'
+    );
+    const expired = recordingCanvas();
+    drawCombatImpactBatch(
+      expired.context,
+      [event],
+      lab.LAB_IMPACT_SECONDS[family] + 0.01,
+      screen,
+      () => 8
+    );
+    assert.equal(expired.operations.length, 0, family + ' batch expires cleanly');
+  }
+}
+const plasma = recordingCanvas();
+paintNativeProjectile(
+  plasma.context,
+  {
+    id: 3,
+    family: 'plasma_battery',
+    kind: 'plasma',
+    origin: { x: 0, y: 0 },
+    position: { x: 15, y: 20 },
+    target: { x: 60, y: 80 },
+    direction: { x: 0.6, y: 0.8 },
+  },
+  { x: 120, y: 160 },
+  to,
+  1,
+  0.25
+);
+assert.deepEqual(
+  plasma.operations.find((op) => op.type === 'translate'),
+  { type: 'translate', x: 120, y: 160 },
+  'plasma uses the real projectile position'
+);
+assert.equal(plasma.operations.find((op) => op.type === 'rotate').angle, Math.atan2(0.8, 0.6));
+
 const runtime = fs.readFileSync(
   path.join(root, 'src/systems/combat/strategic-combat-weapons.ts'),
   'utf8'
@@ -170,4 +298,6 @@ assert(
   !runtime.includes('AUTOCANNON_ROUNDS'),
   'visual seven-shot salvo never multiplies real weapon damage'
 );
-console.log('PASS ten selected Waffenlabor 03 effects, scale, expiry and native integration');
+console.log(
+  'PASS Waffenlabor 04 replacements and four unchanged weapon effects, scale, expiry and native integration'
+);
