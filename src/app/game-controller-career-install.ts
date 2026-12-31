@@ -21,7 +21,7 @@ export function installControllerCareer(
   installFreight(context, saved?.society.freight);
   // Older Career saves contain mining drones but no salvage drone defender.
   const activeNpcs = context.economy.sectorNpcs.npcs as SectorNpcState[];
-  if (saved) registerSecurityDroneCombatants(activeNpcs);
+  if (saved) registerSecurityDroneCombatants(activeNpcs, context.economy.scenario.world);
   registerSectorShips(context);
   if (saved) {
     restoreControllerDayElapsed(context, saved.controllerSecondsIntoDay ?? 0);
@@ -65,7 +65,9 @@ export function saveControllerCareer(context: ControllerRuntimeContext): void {
   ) {
     throw new Error('Speichern ist derzeit nur im ruhenden Orbit oder Hafen möglich.');
   }
-  createCareerSaveStore(window.localStorage).save(captureControllerCareer(context));
+  createCareerSaveStore(window.localStorage, context.economy.scenario.world.id).save(
+    captureControllerCareer(context)
+  );
   systemLog.write('KARRIERE > SPIELSTAND GESPEICHERT');
 }
 

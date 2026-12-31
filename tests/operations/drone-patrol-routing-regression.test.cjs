@@ -79,6 +79,7 @@ const registry = new WreckClaimRegistry();
 const context = {
   navigation: { getSnapshot: () => ({ destinationId: null, currentLocationId: null }) },
   economy: {
+    scenario: { world: narrowsSector },
     simulation,
     npcs: createNpcEconomyService(markets, simulation, economyResources, ships),
     salvage: createSalvageEconomyService(simulation, { player }),

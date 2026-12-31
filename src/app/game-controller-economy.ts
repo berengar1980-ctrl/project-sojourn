@@ -12,9 +12,8 @@ import { equipSecurityDroneMk3 } from './game-controller-security-drone-loadout'
 import type { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import { PatrolCareerService } from '../systems/operations/patrol-career-service';
 import { economyResources } from '../data/economy/economy-resources';
-import { createSectorNpcEconomyStates } from '../data/economy/sector-npc-economy';
-import { narrowsSector } from '../data/maps/narrows-sector';
-import { sectorPorts } from '../data/ports/sector-ports';
+import { mainScenario, type CampaignScenario } from '../data/campaigns/campaign-scenarios';
+import type { WorldMap, WorldLocation } from '../core/world-types';
 import {
   createEconomyMarketService,
   type EconomyMarketService,
@@ -58,7 +57,6 @@ import {
   type SectorSalvageEventService,
 } from '../systems/salvage';
 import { createNpcSectorService, type NpcSectorService } from '../systems/npcs/npc-sector-service';
-import { createCareerCastNpcs } from '../data/economy/career-cast-npcs';
 import type { PortraitId } from '../core/player-profile';
 import { careerCastMember } from '../core/career-cast';
 import { initializeNpcOpeningScenario } from '../systems/npcs/npc-opening-scenario';
@@ -92,6 +90,7 @@ interface RestoredOperationalRegistries {
 }
 
 export interface ControllerEconomy {
+  readonly scenario: CampaignScenario;
   readonly blockades: BlockadeService;
   readonly asteroidClaims: AsteroidClaimRegistry;
   readonly wreckClaims: WreckClaimRegistry;
@@ -123,7 +122,8 @@ export interface ControllerEconomy {
 function npcOperationsPolicy(
   blockades: BlockadeService,
   prisoners: ReadonlySet<string>,
-  trade: PlayerTradeService
+  trade: PlayerTradeService,
+  world: WorldMap
 ): NpcEconomyServiceOptions {
   return {
     isManaged: (npc) =>
@@ -133,13 +133,9 @@ function npcOperationsPolicy(
       (npc.role === 'miner' &&
         npc.workLocationId === npc.locationId &&
         npc.autonomy?.phase === 'working' &&
-        narrowsSector.locations.some(
-          (entry) => entry.id === npc.locationId && entry.activities.mine
-        )) ||
+        world.locations.some((entry) => entry.id === npc.locationId && entry.activities.mine)) ||
       (Boolean('pirate' in npc && npc.pirate) &&
-        narrowsSector.locations.some(
-          (entry) => entry.id === npc.locationId && entry.activities.mine
-        ) &&
+        world.locations.some((entry) => entry.id === npc.locationId && entry.activities.mine) &&
         !('travel' in npc && npc.travel)) ||
       blockades.assigned(npc.id),
     canTrade: (npc, locationId, resourceId) =>
@@ -152,10 +148,11 @@ function createOperationsEconomy(
   sectorNpcs: NpcSectorService,
   trade: PlayerTradeService,
   simulation: EconomySimulationService,
-  onSmugglingNotice: (message: string) => void
+  onSmugglingNotice: (message: string) => void,
+  world: WorldMap
 ) {
   const npcStates = sectorNpcs.npcs;
-  const patrol = new PatrolCareerService(narrowsSector, npcStates, trade.player);
+  const patrol = new PatrolCareerService(world, npcStates, trade.player);
   const blockades = new BlockadeService({
     sector: sectorNpcs,
     markets,
@@ -169,15 +166,18 @@ function createOperationsEconomy(
   return { patrol, blockades };
 }
 
-function securityDroneCountForLocation(location: (typeof narrowsSector.locations)[number]): number {
+function securityDroneCountForLocation(location: WorldLocation): number {
   return isLogisticsDepotId(location.id) ? 2 : fieldSecurityDroneCount(location.dangerLevel);
 }
 
-export function registerSecurityDroneCombatants(npcStates: SectorNpcState[]): void {
+export function registerSecurityDroneCombatants(
+  npcStates: SectorNpcState[],
+  world: WorldMap = mainScenario.world
+): void {
   // Drones have normal sector NPC combatants so the existing two-ship AI
   // combat mode can be entered without creating a second combat engine.
   // The local drone service remains the authority for field sensor movement.
-  const fields = narrowsSector.locations.filter(
+  const fields = world.locations.filter(
     (location) =>
       location.activities.mine || location.activities.salvage || isLogisticsDepotId(location.id)
   );
@@ -248,19 +248,23 @@ export function registerSecurityDroneCombatants(npcStates: SectorNpcState[]): vo
 function makeNpcSalvageEvents(
   sector: ControllerEconomy['sectorNpcs'],
   events: ControllerEconomy['salvageEvents'],
-  research: ControllerEconomy['shipyardResearch']
+  research: ControllerEconomy['shipyardResearch'],
+  world: WorldMap
 ) {
   return createNpcSalvageEventService({
     resolvePodRecovery: resolveNpcPodRecovery,
-    world: narrowsSector,
+    world,
     sector,
     events,
     research,
   });
 }
 
-function initializeSalvageEvents(navigation: NavigationService): SectorSalvageEventService {
-  const events = createSectorSalvageEventService(narrowsSector, 0x50a7a9e);
+function initializeSalvageEvents(
+  navigation: NavigationService,
+  world: WorldMap
+): SectorSalvageEventService {
+  const events = createSectorSalvageEventService(world, 0x50a7a9e);
   events.advanceDay(0, navigation.getSnapshot().currentPosition, false);
   return events;
 }
@@ -268,7 +272,8 @@ function initializeSalvageEvents(navigation: NavigationService): SectorSalvageEv
 function createSectorPopulation(
   markets: EconomyMarketService,
   trade: PlayerTradeService,
-  npcStates: SectorNpcState[]
+  npcStates: SectorNpcState[],
+  scenario: CampaignScenario
 ) {
   const simulation = createEconomySimulationService(
     markets,
@@ -277,17 +282,24 @@ function createSectorPopulation(
     41,
     npcStates
   );
-  const population = createNpcPopulationService(npcStates, markets, (id, quantity) => {
-    const pool = simulation.pools[id];
-    if (pool) pool.recordedLosses += quantity;
-  });
+  const population = createNpcPopulationService(
+    npcStates,
+    markets,
+    (id, quantity) => {
+      const pool = simulation.pools[id];
+      if (pool) pool.recordedLosses += quantity;
+    },
+    undefined,
+    scenario.replacementPopulation?.()
+  );
   return { simulation, population };
 }
 function createControllerCustoms(
   trade: PlayerTradeService,
   sector: NpcSectorService,
   simulation: EconomySimulationService,
-  notice: (message: string) => void
+  notice: (message: string) => void,
+  scenario: CampaignScenario
 ) {
   const recordLoss = (id: string, amount: number): void => {
     const pool = simulation.pools[id];
@@ -304,23 +316,18 @@ function createControllerCustoms(
       Math.random,
       0,
       recordLoss,
-      smuggling
+      smuggling,
+      (id) => scenario.ports.find((port) => port.locationId === id) ?? null
     ),
   };
-}
-
-function createInitialCareerPopulation(selectedPortraitId?: PortraitId): SectorNpcState[] {
-  return [
-    ...createSectorNpcEconomyStates(),
-    ...(selectedPortraitId === undefined ? [] : createCareerCastNpcs(selectedPortraitId)),
-  ];
 }
 
 function seedOpeningPopulation(
   npcStates: SectorNpcState[],
   sectorNpcs: NpcSectorService,
   npcEconomy: NpcEconomyService,
-  markets: EconomyMarketService
+  markets: EconomyMarketService,
+  world: WorldMap
 ): void {
   npcEconomy.advanceDay(0);
   initializeNpcOpeningScenario(
@@ -329,7 +336,7 @@ function seedOpeningPopulation(
     npcEconomy,
     markets
   );
-  registerSecurityDroneCombatants(npcStates);
+  registerSecurityDroneCombatants(npcStates, world);
 }
 
 export function createControllerEconomy(
@@ -337,10 +344,12 @@ export function createControllerEconomy(
   onSmugglingNotice: (message: string) => void = () => {},
   restoredRegistries?: RestoredOperationalRegistries,
   initialPopulation?: SectorNpcState[],
-  selectedPortraitId?: PortraitId
+  selectedPortraitId?: PortraitId,
+  scenario: CampaignScenario = mainScenario
 ): ControllerEconomy {
-  const situations = createMarketSituationService(sectorPorts, economyResources, 73);
-  const markets = createEconomyMarketService(sectorPorts, economyResources, {
+  const { world, ports } = scenario;
+  const situations = createMarketSituationService(ports, economyResources, 73);
+  const markets = createEconomyMarketService(ports, economyResources, {
     situationModifier: (locationId, resourceId) => situations.modifier(locationId, resourceId),
   });
   situations.advanceDay(0);
@@ -348,10 +357,10 @@ export function createControllerEconomy(
   const charters = createTradeCharterService(trade.player);
   const marketIntel = createMarketIntelService(markets);
   marketIntel.recordHistory(0);
-  const npcStates = initialPopulation ?? createInitialCareerPopulation(selectedPortraitId);
+  const npcStates = initialPopulation ?? scenario.createPopulation(selectedPortraitId);
   const shipyardResearch = createShipyardResearchService();
-  const { simulation, population } = createSectorPopulation(markets, trade, npcStates);
-  const sectorNpcs = createNpcSectorService(narrowsSector, npcStates, {
+  const { simulation, population } = createSectorPopulation(markets, trade, npcStates, scenario);
+  const sectorNpcs = createNpcSectorService(world, npcStates, {
     getPlayerPosition: () => navigation.getSnapshot().currentPosition,
     markets,
     population,
@@ -361,26 +370,28 @@ export function createControllerEconomy(
     sectorNpcs,
     trade,
     simulation,
-    onSmugglingNotice
+    onSmugglingNotice,
+    world
   );
   const { smuggling, npcSmuggling } = createControllerCustoms(
     trade,
     sectorNpcs,
     simulation,
-    onSmugglingNotice
+    onSmugglingNotice,
+    scenario
   );
 
   markets.setIllegalPricePressure(smuggling.illegalPricePressure);
   const npcPrisoners = new Set<string>();
   const npcEconomy = createNpcEconomyService(markets, simulation, economyResources, npcStates, {
-    ...npcOperationsPolicy(blockades, npcPrisoners, trade),
+    ...npcOperationsPolicy(blockades, npcPrisoners, trade, world),
     depotPlayer: trade.player,
     onSale: (npc, resourceId, quantity, gross) => {
       npcSmuggling.recordSale(npc as SectorNpcState, resourceId, quantity, gross);
       population.collectTradeCommission(Math.max(0, Math.round((gross * 0.06) / 0.94)));
     },
     positions: Object.fromEntries(
-      narrowsSector.locations.map((location) => [location.id, location.position])
+      world.locations.map((location) => [location.id, location.position])
     ),
     travel: {
       requestTravel: (npc, destinationId, reason) =>
@@ -393,16 +404,15 @@ export function createControllerEconomy(
           : sectorNpcs.quoteTravel(npc as SectorNpcState, destinationId, availableCredits),
     },
   });
-  if (!initialPopulation) seedOpeningPopulation(npcStates, sectorNpcs, npcEconomy, markets);
-  const salvageEvents = initializeSalvageEvents(navigation);
-  const npcSalvageEvents = makeNpcSalvageEvents(sectorNpcs, salvageEvents, shipyardResearch);
+  if (!initialPopulation) seedOpeningPopulation(npcStates, sectorNpcs, npcEconomy, markets, world);
+  const salvageEvents = initializeSalvageEvents(navigation, world);
+  const npcSalvageEvents = makeNpcSalvageEvents(sectorNpcs, salvageEvents, shipyardResearch, world);
 
   return {
+    scenario,
     protectsPirate: (factionId) =>
-      Boolean(
-        factionId &&
-        (smuggling.state.protectionFaction === factionId || charters.protectsPirate(factionId))
-      ),
+      !!factionId &&
+      (smuggling.state.protectionFaction === factionId || charters.protectsPirate(factionId)),
     blockades,
     asteroidClaims: restoredRegistries?.claims ?? new AsteroidClaimRegistry(),
     wreckClaims: restoredRegistries?.wreckClaims ?? new WreckClaimRegistry(),

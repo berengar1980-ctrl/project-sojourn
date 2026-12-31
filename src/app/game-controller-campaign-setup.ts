@@ -1,5 +1,4 @@
 import { factionDefinitions } from '../data/factions/faction-manifest';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import { createCampaignWorldService } from '../systems/campaigns/campaign-world-service';
 import type { CrewRosterService } from '../systems/crew/crew-roster-service';
 import type { StarMapEngagementService } from '../systems/combat/star-map-engagement-service';
@@ -23,7 +22,7 @@ export function createControllerCampaignServicesWithActions(
   options: Pick<GameControllerOptions, 'navigation' | 'campaignSelection'>
 ) {
   const { navigation } = options;
-  const world = createCampaignWorldService(narrowsSector, navigation);
+  const world = createCampaignWorldService(economy.scenario.world, navigation);
   const reputation = createFactionReputationService(
     factionDefinitions.map((faction) => faction.id)
   );
@@ -45,7 +44,7 @@ export function createControllerCampaignServicesWithActions(
     state.playerProfile,
     state.activeShip.id,
     navigation.getSnapshot(),
-    undefined,
+    economy.scenario.packages,
     actionPort,
     options.campaignSelection
   );

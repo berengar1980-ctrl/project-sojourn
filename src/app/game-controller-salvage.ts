@@ -194,6 +194,7 @@ function tickSalvageTraffic(
   }
   advanceSalvagePirateResponse({
     field: context.field,
+    location: options.location,
     allowOutOfRegionPirates: Boolean(options.spawnPositions),
     drone: context.drone,
     pirates: context.pirates,

@@ -37,7 +37,7 @@ function commodity(
   };
 }
 
-function makePort(profile: PortProfile): PortDefinition {
+export function makePort(profile: PortProfile): PortDefinition {
   const produced = new Set(profile.produces);
   const needed = new Set(profile.needs);
   const commodityIds = [

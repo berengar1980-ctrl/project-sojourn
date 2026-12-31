@@ -1,3 +1,4 @@
+import type { WorldMap } from '../../core/world-types';
 import type { PlayerEconomyState } from '../../core/economy-types';
 import type { SectorNpcState } from '../../core/npc-types';
 import {
@@ -166,7 +167,8 @@ export function stageCareerPlayerSociety(
   npcs: readonly SectorNpcState[],
   shipIds: readonly string[],
   factionIds: readonly string[],
-  recordLoss?: (resourceId: string, amount: number) => void
+  recordLoss?: (resourceId: string, amount: number) => void,
+  world?: WorldMap
 ): StagedCareerPlayerSociety {
   const saved = cloneCareerJson(candidate);
   if (
@@ -186,7 +188,7 @@ export function stageCareerPlayerSociety(
   );
   smuggling.bindReputation(reputation);
   const freight =
-    saved.freight === undefined ? undefined : stageFreightCheckpoint(saved.freight, player);
+    saved.freight === undefined ? undefined : stageFreightCheckpoint(saved.freight, player, world);
   return { charter, smuggling, reputation, ...(freight && { freight }) };
 }
 

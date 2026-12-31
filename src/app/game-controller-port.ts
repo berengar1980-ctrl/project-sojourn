@@ -3,8 +3,9 @@ import { portHullOffers, PORT_SHIPYARD_COMPONENT_TYPES } from './game-controller
 import type { ShipDefinition } from '../core/ship-types';
 import type { SystemLogService } from '../core/system-log-types';
 import { economyResourceById } from '../data/economy/economy-resources';
-import { narrowsSector } from '../data/maps/narrows-sector';
-import { sectorPortByLocationId } from '../data/ports/sector-ports';
+import { mainScenario, type CampaignScenario } from '../data/campaigns/campaign-scenarios';
+import type { WorldLocation } from '../core/world-types';
+import type { PortDefinition } from '../core/port-types';
 import { createPortViewModel } from '../features/port/port-view-model';
 import { createPortRegistrationOptions } from './game-controller-port-registration';
 import type { SectorLegalRegistry } from '../systems/operations/sector-legal-registry';
@@ -44,14 +45,15 @@ import {
 } from '../systems/ships/shipyard-component-transactions';
 
 type PortPanelOptions = Parameters<typeof createPortPanel>[0];
-type ActivePortLocation = (typeof narrowsSector.locations)[number];
-type ActivePortDefinition = NonNullable<ReturnType<typeof sectorPortByLocationId>>;
+type ActivePortLocation = WorldLocation;
+type ActivePortDefinition = PortDefinition;
 type ActivePortMarket = NonNullable<ReturnType<EconomyMarketService['getMarket']>>;
 type ActivePortRuntime = ReturnType<typeof resolveShipRuntimeSetup>;
 type ActivePortGameplay = ReturnType<typeof resolveShipGameplayStats>;
 type ActivePortInstalled = ReturnType<ShipLoadoutService['get']>;
 
 interface ActivePortContext {
+  readonly scenario: CampaignScenario;
   readonly location: ActivePortLocation;
   readonly port: ActivePortDefinition;
   readonly market: ActivePortMarket;
@@ -86,7 +88,7 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
     market,
     trade.player,
     location,
-    narrowsSector.star.position,
+    context.scenario.world.star.position,
     ship,
     {
       available: crew.availableDefinitions().map(createCrewMember),
@@ -106,7 +108,7 @@ function createActivePortModel(context: ActivePortContext): PortPanelOptions['mo
       hullMaxHp: runtime.hullMaxHp,
       shieldMaxHp: runtime.shieldMaxHp,
     },
-    systemMarketRows(location.id, context.marketIntel),
+    systemMarketRows(location.id, context.marketIntel, context.scenario),
     Math.max(0, context.currentDay),
     runtime.cargoCapacityTons - context.smuggling.normalPenalty(ship.id),
     ship.role === 'freighter' ? context.charters.saleFeeRate(0) : 0.1,
@@ -409,11 +411,12 @@ export function createActivePortPanel(
   shipOperations: ShipOperatingService,
   smuggling: SmugglingService,
   charters?: TradeCharterService,
-  legal?: SectorLegalRegistry
+  legal?: SectorLegalRegistry,
+  scenario: CampaignScenario = mainScenario
 ): PortPanel | null {
   const locationId = navigation.getSnapshot().currentLocationId;
-  const location = narrowsSector.locations.find((entry) => entry.id === locationId);
-  const port = locationId ? sectorPortByLocationId(locationId) : null;
+  const location = scenario.world.locations.find((entry) => entry.id === locationId);
+  const port = scenario.ports.find((entry) => entry.locationId === locationId);
   const market = locationId ? markets.getMarket(locationId) : null;
   if (!location || !port || !market) return null;
 
@@ -429,6 +432,7 @@ export function createActivePortPanel(
 
   if (!charters) throw new Error('Trade charter service required for port commerce');
   const context: ActivePortContext = {
+    scenario,
     location,
     port,
     market,

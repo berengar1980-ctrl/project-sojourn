@@ -1,12 +1,13 @@
 import { careerTabUnlocked } from '../../core/career-access';
+import type { WorldMap } from '../../core/world-types';
 import { narrowsSector } from '../../data/maps/narrows-sector';
 import type { FieldEvidence, SupplyOrder } from './field-assignments';
 import type { SalvageWreck } from '../../core/salvage-types';
 
-const routes = {
-  mining: narrowsSector.locations.filter((l) => l.activities.mine && l.dangerLevel >= 2),
-  salvage: narrowsSector.locations.filter((l) => l.activities.salvage && !l.activities.dock),
-};
+const routes = (world: WorldMap) => ({
+  mining: world.locations.filter((l) => l.activities.mine && l.dangerLevel >= 2),
+  salvage: world.locations.filter((l) => l.activities.salvage && !l.activities.dock),
+});
 const assignments = {
   mining: { key: 'mining-expedition', goal: 4, reward: 7200 },
   salvage: { key: 'salvage-expedition', goal: 3, reward: 8000 },
@@ -36,7 +37,8 @@ export function expeditionOffer(
   careerLevel: number,
   day: number,
   port: string,
-  offers: SupplyOrder[]
+  offers: SupplyOrder[],
+  world = narrowsSector
 ): SupplyOrder | undefined {
   if (day < 0) return;
   if (role === 'freighter') {
@@ -46,7 +48,7 @@ export function expeditionOffer(
   }
   if (role !== 'mining' && role !== 'salvage') return;
   const { key, goal, reward } = assignments[role];
-  const sites = routes[role];
+  const sites = routes(world)[role];
   if (!careerTabUnlocked({ shipRole: role, careerLevel }, key) || sites.length < 2) return;
   const index = Math.floor(day / 3) % sites.length;
   return {
@@ -95,11 +97,11 @@ function append(s: SupplyOrder, key: string): SupplyOrder {
   return { ...s, collected: s.collected + 1, trail: { ...t, samples: [...t.samples, key] } };
 }
 
-function validTrail(s: SupplyOrder): boolean {
+function validTrail(s: SupplyOrder, world: WorldMap): boolean {
   const t = s.trail;
   if (!t || s.role === 'freighter' || s.work || s.chain || !Array.isArray(t.samples)) return false;
   const a = assignments[s.role];
-  const fields = routes[s.role];
+  const fields = routes(world)[s.role];
   if (
     s.tons !== a.goal ||
     s.reward !== a.reward ||
@@ -118,8 +120,8 @@ function validTrail(s: SupplyOrder): boolean {
       : key.startsWith('section|') || (i === 2 && key === 'technology');
   });
 }
-export function validExpedition(s: SupplyOrder): boolean {
-  if (s.trail !== undefined) return validTrail(s);
+export function validExpedition(s: SupplyOrder, world = narrowsSector): boolean {
+  if (s.trail !== undefined) return validTrail(s, world);
   if (s.chain === undefined) return true;
   if (!s.chain || s.role !== 'freighter' || s.work || s.collected !== 0) return false;
   if (s.chain.leg === 2) return s.chain.next === undefined;

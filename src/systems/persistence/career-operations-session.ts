@@ -53,7 +53,8 @@ export function stageCareerOperationsSession(
   markets: EconomyMarketService,
   simulation: EconomySimulationService,
   player: PlayerEconomyState,
-  getPlayerPosition?: () => WorldPoint
+  getPlayerPosition?: () => WorldPoint,
+  replacementTemplates?: readonly SectorNpcState[]
 ): StagedCareerOperationsSession {
   if (
     !checkpoint ||
@@ -69,7 +70,8 @@ export function stageCareerOperationsSession(
     npcs,
     markets,
     (id, count) => recordLoss(simulation, id, count),
-    checkpoint.population
+    checkpoint.population,
+    replacementTemplates
   );
   const sector = createNpcSectorService(world, npcs, {
     ...(getPlayerPosition ? { getPlayerPosition } : {}),

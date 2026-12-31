@@ -3,6 +3,7 @@ import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat
 import type { ShipDefinition } from '../core/ship-types';
 import type { WorldLocation } from '../core/world-types';
 import { narrowsSector } from '../data/maps/narrows-sector';
+import type { WorldMap } from '../core/world-types';
 import { createLocalSpaceViewModel } from '../features/local-space/local-space-view-model';
 import type { LocalSpaceService } from '../systems/local-space';
 import type { NavigationService } from '../systems/navigation';
@@ -62,15 +63,21 @@ function createActiveLocalModel(
   );
 }
 
-export function miningLocationById(locationId: string | null): WorldLocation | null {
+export function miningLocationById(
+  locationId: string | null,
+  world: WorldMap = narrowsSector
+): WorldLocation | null {
   if (!locationId) return null;
-  const location = narrowsSector.locations.find((entry) => entry.id === locationId);
+  const location = world.locations.find((entry) => entry.id === locationId);
   return location?.activities.mine ? location : null;
 }
 
-export function salvageLocationById(locationId: string | null): WorldLocation | null {
+export function salvageLocationById(
+  locationId: string | null,
+  world: WorldMap = narrowsSector
+): WorldLocation | null {
   if (!locationId) return null;
-  const location = narrowsSector.locations.find((entry) => entry.id === locationId);
+  const location = world.locations.find((entry) => entry.id === locationId);
   return location && (location.activities.salvage || isLogisticsDepotId(location.id))
     ? location
     : null;
@@ -82,9 +89,10 @@ export function createControllerLocalModel(
   navigation: NavigationService,
   npcMining: NpcLocalMiningService | null,
   selectedNpcId: string | null = null,
-  combat: StrategicCombatSnapshot | null = null
+  combat: StrategicCombatSnapshot | null = null,
+  world: WorldMap = narrowsSector
 ) {
-  const locationName = miningLocationById(navigation.getSnapshot().currentLocationId)?.name;
+  const locationName = miningLocationById(navigation.getSnapshot().currentLocationId, world)?.name;
   return createActiveLocalModel(
     service,
     ship,

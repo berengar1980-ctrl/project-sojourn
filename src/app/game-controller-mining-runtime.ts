@@ -75,7 +75,10 @@ export function prepareControllerMining(
   preserveField: boolean
 ): boolean {
   const { state } = context;
-  const location = miningLocationById(context.navigation.getSnapshot().currentLocationId);
+  const location = miningLocationById(
+    context.navigation.getSnapshot().currentLocationId,
+    context.economy.scenario.world
+  );
   if (!location) return false;
   if (!preserveField) rememberMiningField(context);
   if (!reuseSeed || state.localSpaceSeed === 0) {

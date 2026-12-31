@@ -1,5 +1,13 @@
 export type StartMenuAction =
-  'campaign' | 'continue' | 'load' | 'campaigns' | 'pvp' | 'options' | 'quit';
+  | 'campaign'
+  | 'tutorial'
+  | 'tutorial-load'
+  | 'continue'
+  | 'load'
+  | 'campaigns'
+  | 'pvp'
+  | 'options'
+  | 'quit';
 
 export interface StartMenu {
   destroy(): void;
@@ -8,7 +16,8 @@ export interface StartMenu {
 export function createStartMenu(
   root: HTMLElement,
   onAction: (action: StartMenuAction) => void,
-  hasCareerSave = false
+  hasCareerSave = false,
+  hasTutorialSave = false
 ): StartMenu {
   const shell = document.createElement('section');
   shell.className = 'harrow-start';
@@ -27,6 +36,8 @@ export function createStartMenu(
   nav.setAttribute('aria-label', 'Hauptmenü');
   const entries: readonly { label: string; action?: StartMenuAction | undefined }[] = [
     { label: 'Neues Spiel', action: 'campaign' },
+    { label: 'Tutorial-Kampagne', action: 'tutorial' },
+    { label: 'Tutorial fortsetzen', action: hasTutorialSave ? 'tutorial-load' : undefined },
     { label: 'PvP-Modus', action: 'pvp' },
     { label: 'Kampagnen', action: 'campaigns' },
     { label: 'Karriere fortsetzen', action: hasCareerSave ? 'continue' : undefined },

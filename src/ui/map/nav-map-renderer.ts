@@ -144,6 +144,8 @@ export class NavMapRenderer {
       research: 3,
       pirate: 7,
       utility: 2,
+      prison: 3,
+      'wormhole-generator': 6,
     };
     for (let index = 0; index < spokes[stationType]; index += 1) {
       const angle = (index / spokes[stationType]) * Math.PI * 2;

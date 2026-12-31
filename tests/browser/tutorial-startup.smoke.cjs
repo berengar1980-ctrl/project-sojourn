@@ -1,0 +1,102 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+// Start Vite beforehand. Optional browser smoke verifies the production controller,
+// not a separate demo or mock map.
+async function run() {
+  const browser = await chromium.launch({
+    ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  try {
+    await page.goto(process.env.SOJOURN_SMOKE_URL ?? 'http://127.0.0.1:5187');
+    await page.getByText('Tutorial-Kampagne', { exact: true }).click();
+    await page.locator('.character-editor').waitFor({ timeout: 10000 });
+    const result = await page.evaluate(async () => {
+      const { tutorialScenario, mainScenario } =
+        await import('/src/data/campaigns/campaign-scenarios.ts');
+      const { createGameController } = await import('/src/app/game-controller.ts');
+      const { createNavigationService } = await import('/src/systems/navigation/index.ts');
+      const { createPlayerProfile } = await import('/src/core/player-profile.ts');
+      const { getShipDefinition, DEFAULT_PLAYER_SHIP_ID } =
+        await import('/src/systems/ships/ship-registry.ts');
+      const { prepareControllerCareer } = await import('/src/app/game-controller-career-resume.ts');
+      const { createCareerSaveStore } =
+        await import('/src/systems/persistence/career-save-store.ts');
+      const root = globalThis.document.querySelector('#app');
+      const ship = getShipDefinition(DEFAULT_PLAYER_SHIP_ID);
+      const profile = createPlayerProfile({
+        portraitId: 1,
+        captainName: 'Tutorialtest',
+        shipName: 'Test',
+      });
+      const { world } = tutorialScenario;
+      const navigation = createNavigationService(
+        world,
+        world.startLocationId,
+        ship.navigation.cruiseSpeed
+      );
+      const makeOptions = (nav) => ({
+        root,
+        ship,
+        navigation: nav,
+        playerProfile: profile,
+        scenario: tutorialScenario,
+        onReturnToMainMenu() {},
+      });
+      const game = createGameController(makeOptions(navigation));
+      for (let i = 0; i < 30; i++) game.tick(1 / 60);
+      const saved = game.careerSnapshot();
+      const tutorialStore = createCareerSaveStore(globalThis.localStorage, world.id);
+      tutorialStore.save(saved);
+      const mainAbsent = !createCareerSaveStore(
+        globalThis.localStorage,
+        mainScenario.world.id
+      ).read().ok;
+      game.destroy();
+      const startup = prepareControllerCareer(tutorialStore.read().snapshot);
+      if (startup.scenario.world.id !== world.id) throw new Error('Wrong restored scenario');
+      const resumed = createGameController({
+        ...makeOptions(startup.session.navigationWorld.navigation),
+        restoredSession: startup.session,
+        onCareerContextReady: startup.bindController,
+      });
+      for (let i = 0; i < 30; i++) resumed.tick(1 / 60);
+      const restored = resumed.careerSnapshot();
+      const before = saved.sections.player.player.credits;
+      const after = restored.sections.player.player.credits;
+      const worldId = restored.sections.npcs.worldId;
+      const fieldIds = Object.keys(restored.sections.fields.fields);
+      resumed.destroy();
+      return {
+        worldId,
+        mainAbsent,
+        before,
+        after,
+        fieldIds,
+        npcs: restored.sections.npcs.npcs.length,
+      };
+    });
+    assert.equal(result.worldId, 'tutorial-system');
+    assert(result.mainAbsent);
+    assert(result.npcs >= 8);
+    assert.deepEqual(result.fieldIds.sort(), ['tutorial-belt-1', 'tutorial-belt-2']);
+    assert.equal(result.before, result.after);
+    assert.deepEqual(errors, []);
+    console.log(
+      'PASS browser: tutorial launch, real controller ticks and isolated save/reload',
+      result
+    );
+  } finally {
+    await browser.close();
+  }
+}
+run().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

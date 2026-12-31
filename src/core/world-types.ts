@@ -4,7 +4,15 @@ export type LocationKind = 'planet' | 'moon' | 'station' | 'asteroid-field' | 'w
 export type PlanetBiome = 'scorched' | 'desert' | 'temperate' | 'ice' | 'barren' | 'gas-giant';
 export type PlanetRingStyle = 'thin' | 'broad' | 'asteroid';
 export type StationType =
-  'trade' | 'shipyard' | 'military' | 'refinery' | 'research' | 'pirate' | 'utility';
+  | 'trade'
+  | 'shipyard'
+  | 'military'
+  | 'refinery'
+  | 'research'
+  | 'pirate'
+  | 'utility'
+  | 'prison'
+  | 'wormhole-generator';
 
 export interface WorldPoint {
   readonly x: number;

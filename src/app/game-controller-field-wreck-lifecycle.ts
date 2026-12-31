@@ -1,7 +1,6 @@
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import type { AsteroidFieldWorld } from '../systems/operations/asteroid-field-world';
 import { invalidateSalvagePhysics } from '../systems/salvage/salvage-container-motion';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import { backgroundSalvagePatrol } from './game-controller-salvage-drone-world';
 
 export function advanceFieldWreckLifetime(
@@ -40,7 +39,7 @@ export function advanceRemainingWreckMotion(
       ? context.state.salvageScene?.getField().sourceLocationId
       : null;
   // Permanent salvage runtimes own their own wreck drift and combat poses.
-  for (const location of narrowsSector.locations)
+  for (const location of context.economy.scenario.world.locations)
     if (backgroundSalvagePatrol(context, location.id)) combatLocations.add(location.id);
   fieldWorld.advanceCombatWreckMotion(
     deltaSeconds,

@@ -1,3 +1,4 @@
+import type { WorldMap } from '../../core/world-types';
 import { validExpedition } from './expedition-orders';
 import { validFieldWork, type SupplyOrder } from './field-assignments';
 import type { PlayerEconomyState } from '../../core/economy-types';
@@ -110,7 +111,8 @@ function validActive(saved: FreightCheckpoint, player: PlayerEconomyState): bool
 
 export function stageFreightCheckpoint(
   value: unknown,
-  player: PlayerEconomyState
+  player: PlayerEconomyState,
+  world?: WorldMap
 ): FreightCheckpoint {
   if (!record(value) || !validBoard(value)) {
     throw new Error('Invalid freight contract checkpoint');
@@ -118,7 +120,7 @@ export function stageFreightCheckpoint(
   const saved = value as unknown as FreightCheckpoint;
   if (
     saved.supply !== undefined &&
-    (!validSupply(saved.supply) || saved.active || saved.closed.includes(saved.supply.id))
+    (!validSupply(saved.supply, world) || saved.active || saved.closed.includes(saved.supply.id))
   )
     throw new Error('Invalid supply order');
   if (!validActive(saved, player)) {
@@ -133,15 +135,15 @@ export function stageFreightCheckpoint(
   return structuredClone(saved);
 }
 
-function validSupply(s: SupplyOrder): boolean {
+function validSupply(s: SupplyOrder, world?: WorldMap): boolean {
   return (
     record(s) &&
     id(s.id) &&
     id(s.targetId) &&
     id(s.resourceId) &&
     (s.role === 'mining' || s.role === 'salvage' || s.role === 'freighter') &&
-    validFieldWork(s) &&
-    validExpedition(s) &&
+    validFieldWork(s, world) &&
+    validExpedition(s, world) &&
     positive(s.tons) &&
     positive(s.reward) &&
     positive(s.deadline) &&

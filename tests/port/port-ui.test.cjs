@@ -120,7 +120,7 @@ assert(
 );
 
 assert(
-  portController.includes('sectorPorts.flatMap') &&
+  portController.includes('scenario.ports.flatMap') &&
     portController.includes('expectation: produced.has(commodity.id)') &&
     portPanel.includes('KEINE MARKTDATEN') &&
     portPanel.includes('ERWARTUNG:') &&
@@ -178,7 +178,7 @@ assert(
     portModel.includes('planetBiome: location.planetBiome') &&
     portModel.includes('ringStyle: location.ringStyle') &&
     portModel.includes('starPosition.x - location.position.x') &&
-    portController.includes('narrowsSector.star.position'),
+    portController.includes('scenario.world.star.position'),
   'docked visuals must preserve the star-map identity, biome, rings and star-relative lighting'
 );
 assert(
@@ -186,7 +186,7 @@ assert(
   'port must be a dedicated application scene'
 );
 assert(
-  portController.includes('sectorPortByLocationId') &&
+  portController.includes('scenario.ports.find((entry) => entry.locationId === locationId)') &&
     portController.includes('createPortViewModel'),
   'controller must resolve docked UI by stable location id'
 );

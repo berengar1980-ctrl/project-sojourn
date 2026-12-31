@@ -49,7 +49,6 @@ import {
   rememberMiningField,
 } from './game-controller-career-install';
 import { createInitialControllerState } from './game-controller-initial-state';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import type { WorldMap, WorldPoint } from '../core/world-types';
 import {
   completeCustomsCombat,
@@ -189,7 +188,8 @@ function mountControllerPort(context: ControllerRuntimeContext, announce = true)
     context.shipOperations,
     economy.smuggling,
     economy.charters,
-    economy.legal
+    economy.legal,
+    economy.scenario
   );
   if (!state.panels.port) return;
   state.mode = 'port';
@@ -357,13 +357,14 @@ function mountInitialScene(context: ControllerRuntimeContext, options: GameContr
 }
 function initialControllerEconomy(options: GameControllerOptions, log: (message: string) => void) {
   return options.restoredSession
-    ? controllerEconomyFromCareer(options.restoredSession, log)
+    ? controllerEconomyFromCareer(options.restoredSession, log, options.scenario)
     : createControllerEconomy(
         options.navigation,
         log,
         undefined,
         options.fieldExercise?.npcs,
-        options.fieldExercise ? undefined : options.playerProfile.portraitId
+        options.fieldExercise ? undefined : options.playerProfile.portraitId,
+        options.scenario
       );
 }
 export function createGameController(options: GameControllerOptions): GameController {
@@ -380,7 +381,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     saved?.commerce.ships.operating ?? createShipOperatingService(economy.trade);
   const fuelJourney = createFuelJourneyService();
   let foreignWorld = () => false;
-  let engagementWorld: () => WorldMap = () => narrowsSector;
+  let engagementWorld: () => WorldMap = () => economy.scenario.world;
   let combatContext: ControllerRuntimeContext | null = null;
   const engagements = createStarMapEngagementService({
     navigation: options.navigation,

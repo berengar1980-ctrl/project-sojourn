@@ -3683,3 +3683,20 @@ Kontaktanimationen im gemeinsamen Renderer. Alle Treffer, Projektilpositionen,
 Schildkontakte und Phasen werden aus den bestehenden Snapshots und
 Animationsuhren abgeleitet. Keine zusätzlichen gespeicherten Zustände,
 kein neuer Schadens- oder Flugpfad und keine Save-Migration.
+
+### Eigenständiges Tutorial-System
+
+Die unveränderliche Szenario-Konfiguration liefert Basiswelt, Hafenprofile,
+Startpopulation und Kampagnenpakete an dieselben Controller und Fachservices.
+Die Tutorial-Karte ist keine temporäre Missionswelt der Hauptkarriere.
+Der bestehende NPC-Checkpoint enthält die Basiswelt-ID; die Wiederherstellung
+wählt damit vor dem atomaren Staging dieselben Szenariodaten aus.
+Der bestehende Hauptspiel-Slot `sojourn.career.v1` bleibt unverändert;
+die Tutorial-Karriere nutzt denselben Save-Vertrag unter
+`sojourn.career.v1.tutorial-system`. Keine Übertragung von Fortschritt,
+Waren, Ausrüstung, NPC-Zuständen oder Credits zwischen den Slots.
+Die Depotkonzessionen werden gegen die tatsächlich vorhandenen Depot-IDs
+geprüft, nicht gegen eine zweite Logistikimplementation. Feldaufträge und
+Expeditionen verwenden die aktive Basiswelt auch bei der Save-Validierung.
+Gefängnis und Wurmlochgenerator sind zunächst statische Orte;
+Transitfreigabe und Tutorialhandlung haben noch keine Zustände.

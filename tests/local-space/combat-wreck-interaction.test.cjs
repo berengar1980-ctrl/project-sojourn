@@ -66,9 +66,6 @@ const { advanceRemainingWreckMotion } = loadStandaloneTypeScriptModule(
   'src/app/game-controller-field-wreck-lifecycle.ts',
   {
     [motionPath]: motion,
-    'src/data/maps/narrows-sector.ts': {
-      narrowsSector: { locations: ids.map((id) => ({ id })) },
-    },
     'src/app/game-controller-salvage-drone-world.ts': {
       backgroundSalvagePatrol: (_context, id) => id === 'background-salvage',
     },
@@ -86,7 +83,13 @@ for (const id of ids) {
 function assertMotion(state, localId, expected) {
   moved.length = 0;
   const combatLocations = new Set(['npc-duel']);
-  advanceRemainingWreckMotion({ state }, fieldWorld, 0.05, localId, combatLocations);
+  advanceRemainingWreckMotion(
+    { state, economy: { scenario: { world: { locations: ids.map((id) => ({ id })) } } } },
+    fieldWorld,
+    0.05,
+    localId,
+    combatLocations
+  );
   assert.deepEqual(
     moved.map((entry) => entry.locationId).sort(),
     [...expected].sort(),

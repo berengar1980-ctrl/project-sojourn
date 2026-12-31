@@ -4,7 +4,7 @@ import type {
   PlayerEconomyState,
 } from '../../core/economy-types';
 import {
-  isLogisticsDepotId,
+  LOGISTICS_DEPOT_IDS,
   PLAYER_DEPOT_APPLICANT,
   type DepotDeliveryQuote,
 } from '../../core/logistics-depot';
@@ -21,6 +21,7 @@ import type {
 } from './npc-depot-logistics-types';
 
 interface PlayerDepotContext {
+  depotIds: readonly string[];
   state: NpcDepotCheckpoint;
   player: PlayerEconomyState;
   pools: Readonly<Record<string, EconomyResourcePool>>;
@@ -74,7 +75,7 @@ function requestPlayerDepot(
   rotate: (day: number) => void
 ): boolean {
   reconcilePaidCargo(context);
-  if (!isLogisticsDepotId(depotId) || context.state.playerRequest) return false;
+  if (!context.depotIds.includes(depotId) || context.state.playerRequest) return false;
   const lease = playerLease(context.state);
   if (lease && (lease.remaining > 0 || Object.keys(lease.lots).length)) return false;
   context.state.playerRequest = depotId;
@@ -94,7 +95,7 @@ function quotePlayerDepot(
     0
   );
   const base = { depotId, stock, quantity: 0, payout: 0, eligible: false };
-  if (!isLogisticsDepotId(depotId)) return base;
+  if (!context.depotIds.includes(depotId)) return base;
   const lease = playerLease(context.state);
   if (!lease) {
     const request = context.state.playerRequest;
@@ -187,9 +188,10 @@ export function createPlayerDepotOperations(
   player: PlayerEconomyState,
   pools: Readonly<Record<string, EconomyResourcePool>>,
   resources: readonly EconomyResourceDefinition[],
-  rotate: (day: number) => void
+  rotate: (day: number) => void,
+  depotIds: readonly string[] = LOGISTICS_DEPOT_IDS
 ): PlayerDepotOperations {
-  const context = { state, player, pools, resources };
+  const context = { state, player, pools, resources, depotIds };
   observePlayerDepotSales(player, (id, moved, gross) =>
     settleDepotFreight(state, PLAYER_DEPOT_APPLICANT, player, id, moved, gross)
   );

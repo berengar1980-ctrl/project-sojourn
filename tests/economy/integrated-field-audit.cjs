@@ -69,6 +69,7 @@ function createIntegratedFieldAudit(
   const { getShipDefinition } = load('src/systems/ships/ship-registry.ts');
   const context = {
     economy: {
+      scenario: { world },
       simulation: physical,
       legal: new SectorLegalRegistry(),
       trade: { player },

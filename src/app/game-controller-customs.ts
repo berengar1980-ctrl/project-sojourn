@@ -4,8 +4,6 @@ import {
   type CustomsInspection,
 } from '../systems/economy/smuggling-types';
 import { isSecurityDrone } from '../core/security-drone';
-import { narrowsSector } from '../data/maps/narrows-sector';
-import { sectorPortByLocationId, sectorPorts } from '../data/ports/sector-ports';
 import {
   createCustomsInspectionPanel,
   type CustomsInspectionPanel,
@@ -121,7 +119,7 @@ export function inspectDockArrival(context: ControllerRuntimeContext): void {
   if (context.world.inForeignSystem()) return;
   const locationId = context.navigation.getSnapshot().currentLocationId;
   if (!locationId || locationId === 'blackjaw-outpost' || locationId === 'gallows-anchor') return;
-  const port = sectorPortByLocationId(locationId);
+  const port = context.economy.scenario.ports.find((entry) => entry.locationId === locationId);
   if (!port || context.economy.smuggling.state.inspection) return;
   const chance = context.economy.smuggling.inspectionChance(
     'harbor',
@@ -201,9 +199,9 @@ export function inspectPatrolTravel(context: ControllerRuntimeContext, deltaSeco
   if (!patrol) return;
   check.checked.add(patrol.npc.id);
   if (handleWantedPatrol(context, patrol.npc)) return;
-  const nearPort = [...sectorPorts]
+  const nearPort = [...context.economy.scenario.ports]
     .map((port) => {
-      const position = narrowsSector.locations.find(
+      const position = context.economy.scenario.world.locations.find(
         (entry) => entry.id === port.locationId
       )?.position;
       return {

@@ -63,12 +63,13 @@ export class ProceduralStationRenderer {
     sprite.save();
     sprite.rotate(layout.rotation);
 
-    this.drawArms(layout, options.radius, dockDetail);
+    if (options.type !== 'wormhole-generator') this.drawArms(layout, options.radius, dockDetail);
     this.drawRing(layout, options.radius, options.type, dockDetail);
     for (const module of layout.modules) {
       this.drawModule(module, options.radius, options.type, dockDetail);
     }
-    this.drawCore(layout, options.radius, options.type, dockDetail);
+    if (options.type !== 'wormhole-generator')
+      this.drawCore(layout, options.radius, options.type, dockDetail);
     if (dockDetail) this.drawServiceDetails(layout, options.radius, options.type);
     this.applyDirectionalLight(options.radius, layout.rotation, options.light);
     sprite.restore();
@@ -156,7 +157,8 @@ export class ProceduralStationRenderer {
     const context = this.spriteContext;
     const ringRadius = radius * layout.ringRadius;
     context.strokeStyle = type === 'military' ? '#68767d' : '#74898f';
-    context.lineWidth = Math.max(dockDetail ? 4 : 1.2, radius * 0.055);
+    const widthRatio = type === 'wormhole-generator' ? 0.16 : 0.055;
+    context.lineWidth = Math.max(dockDetail ? 4 : 1.2, radius * widthRatio);
     context.beginPath();
     context.arc(0, 0, ringRadius, 0, Math.PI * 2);
     context.stroke();

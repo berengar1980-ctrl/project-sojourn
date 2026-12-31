@@ -104,7 +104,7 @@ function bestDepotDelivery(
   let best:
     | { pricing: DepotPricingOptions; lots: DepotDeliveryLot[]; payout: number; score: number }
     | undefined;
-  for (const depotId of LOGISTICS_DEPOT_IDS) {
+  for (const depotId of LOGISTICS_DEPOT_IDS.filter((id) => options.positions[id])) {
     if (npc.locationId === depotId && npc.autonomy?.depotVisit === 'complete') continue;
     const pricing = { ...options, depotId };
     const lots = planDepotDelivery(pricing, (id) => quantity(npc.cargo[id] ?? 0));

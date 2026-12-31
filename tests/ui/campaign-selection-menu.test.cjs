@@ -74,20 +74,49 @@ try {
   const actions = [];
   const menu = createStartMenu(host, (action) => actions.push(action));
   const buttons = descendants(host, 'button');
-  assert.equal(buttons[2].textContent, 'Kampagnen');
-  assert.equal(buttons[2].disabled, false, 'campaign manager must be enabled');
-  buttons[2].dispatch('click');
-  assert.deepEqual(actions, ['campaigns']);
-  assert.equal(buttons[3].textContent, 'Karriere fortsetzen');
-  assert.equal(buttons[3].disabled, true, 'without a valid Career save resume is disabled');
+  const byLabel = (label) => buttons.find((button) => button.textContent === label);
+  assert.equal(byLabel('Kampagnen').disabled, false, 'campaign manager must be enabled');
+  byLabel('Kampagnen').dispatch('click');
+  byLabel('Tutorial-Kampagne').dispatch('click');
+  assert.deepEqual(actions, ['campaigns', 'tutorial']);
+  assert.equal(
+    byLabel('Karriere fortsetzen').disabled,
+    true,
+    'without a valid Career save resume is disabled'
+  );
+  assert.equal(byLabel('Tutorial fortsetzen').disabled, true, 'tutorial needs its own save');
   menu.destroy();
 
-  const resumed = createStartMenu(host, (action) => actions.push(action), true);
-  const resumeButton = descendants(host, 'button')[3];
+  const resumed = createStartMenu(host, (action) => actions.push(action), true, false);
+  const resumeButton = descendants(host, 'button').find(
+    (button) => button.textContent === 'Karriere fortsetzen'
+  );
   assert.equal(resumeButton.disabled, false, 'saved Career can be continued');
+  assert.equal(
+    descendants(host, 'button').find((button) => button.textContent === 'Tutorial fortsetzen')
+      .disabled,
+    true
+  );
   resumeButton.dispatch('click');
-  assert.deepEqual(actions, ['campaigns', 'continue']);
   resumed.destroy();
+
+  const tutorialResumed = createStartMenu(host, (action) => actions.push(action), false, true);
+  const tutorialButtons = descendants(host, 'button');
+  assert.equal(
+    tutorialButtons.find((button) => button.textContent === 'Karriere fortsetzen').disabled,
+    true
+  );
+  const tutorialResumeButton = tutorialButtons.find(
+    (button) => button.textContent === 'Tutorial fortsetzen'
+  );
+  assert.equal(
+    tutorialResumeButton.disabled,
+    false,
+    'saved tutorial can be continued independently'
+  );
+  tutorialResumeButton.dispatch('click');
+  assert.deepEqual(actions, ['campaigns', 'tutorial', 'continue', 'tutorial-load']);
+  tutorialResumed.destroy();
 
   let backs = 0;
   let launches = 0;

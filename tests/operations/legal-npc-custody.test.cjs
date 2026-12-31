@@ -6,6 +6,7 @@ const { loadStandaloneTypeScriptModule } = require('../ts-module-loader.cjs');
 const root = path.resolve(__dirname, '../..');
 const load = (file) => loadStandaloneTypeScriptModule(root, file);
 const { SectorLegalRegistry } = load('src/systems/operations/sector-legal-registry.ts');
+const { mainScenario } = load('src/data/campaigns/campaign-scenarios.ts');
 const { advanceNpcPenalCustody } = load('src/app/game-controller-law-enforcement.ts');
 
 const npc = {
@@ -25,6 +26,7 @@ const prisonerIds = new Set();
 const player = { credits: 0 };
 const context = {
   economy: {
+    scenario: mainScenario,
     legal,
     sectorNpcs: { npcs: [npc], isTravelling: () => false },
     npcPrisoners: prisonerIds,

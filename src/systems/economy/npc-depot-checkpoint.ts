@@ -31,30 +31,43 @@ function validateHeader(saved: NpcDepotCheckpoint, ids: ReadonlySet<string>): vo
   }
 }
 
+function validateActiveDepots(saved: NpcDepotCheckpoint, depotIds: readonly string[]): void {
+  if (
+    [
+      ...Object.keys(saved.repaid),
+      ...Object.keys(saved.extraSlots ?? {}),
+      ...Object.keys(saved.cash ?? {}),
+    ].some((id) => !depotIds.includes(id))
+  )
+    throw new Error('Unknown active logistics depot');
+}
+
 export function stageNpcDepotCheckpoint(
   saved: NpcDepotCheckpoint | undefined,
   npcs: readonly NpcEconomyState[],
   resources: readonly EconomyResourceDefinition[],
-  playerAvailable = false
+  playerAvailable = false,
+  depotIds: readonly string[] = LOGISTICS_DEPOT_IDS
 ): NpcDepotCheckpoint {
   if (!saved) return { serial: 0, lastWon: {}, leases: [], repaid: {} };
   const ids = new Set(npcs.filter((npc) => npc.role === 'freighter').map((npc) => npc.id));
   if (playerAvailable) ids.add(PLAYER_DEPOT_APPLICANT);
   if (
     saved.playerRequest !== undefined &&
-    (!playerAvailable || !isLogisticsDepotId(saved.playerRequest))
+    (!playerAvailable || !depotIds.includes(saved.playerRequest))
   ) {
     throw new Error('Invalid player depot application');
   }
   const resourceIds = new Set(resources.filter((r) => r.legality === 'legal').map((r) => r.id));
   validateHeader(saved, ids);
-  for (const id of LOGISTICS_DEPOT_IDS) {
+  validateActiveDepots(saved, depotIds);
+  for (const id of depotIds) {
     if (saved.leases.filter((lease) => lease.depotId === id).length > 4)
       throw new Error('Too many depot concessions');
   }
   for (const lease of saved.leases) {
     if (
-      !isLogisticsDepotId(lease.depotId) ||
+      !depotIds.includes(lease.depotId) ||
       !ids.has(lease.npcId) ||
       !count(lease.remaining) ||
       lease.remaining > 3 ||
