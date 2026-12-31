@@ -70,6 +70,12 @@ function mockContext() {
       vertices.push({ x, y });
     },
     ellipse() {},
+    createRadialGradient() {
+      return { addColorStop() {} };
+    },
+    fillRect() {
+      fills.push({ opacity: this.globalAlpha });
+    },
     arc() {},
     stroke() {
       strokes.push({ opacity: this.globalAlpha, width: this.lineWidth });
@@ -84,15 +90,27 @@ function mockContext() {
 
 const initial = mockContext();
 effects.drawRailgunLance(initial.context, start, end, 0.02);
-assert.equal(initial.strokes.length, 4, 'railgun renders its needle and three compression fronts');
-assert.equal(initial.fills.length, 0, 'Stoßnadel replaces old vapor and glitter');
+assert(initial.strokes.length >= 5, 'railgun draws its needle and tapered kinetic wake');
+assert(initial.fills.length > 0, 'muzzle impulse is visible');
 assert(
-  initial.paths.flat().every((p) => p.x > 250 && p.x < 320),
-  'the rail needle is detached and compact, never a muzzle-to-target trail'
+  initial.paths.flat().some((p) => p.x === 0),
+  'wake starts at the real muzzle'
+);
+assert(
+  initial.paths.flat().every((p) => p.x <= 320),
+  'the kinetic head has not reached the target'
+);
+const stepped = mockContext();
+effects.drawRailgunLance(stepped.context, start, end, 0.08);
+assert(stepped.strokes.length > 0, 'the wake survives an entire 80 ms combat step');
+assert(
+  stepped.paths.flat().some((p) => p.x === 700),
+  'wake reaches the recorded contact'
 );
 const late = mockContext();
-effects.drawRailgunLance(late.context, start, end, 0.05);
-assert.equal(late.strokes.length, 0, 'railgun leaves no line after the projectile arrives');
+effects.drawRailgunLance(late.context, start, end, 0.245);
+assert.equal(late.strokes.length, 0, 'the finite wake expires, never becoming a permanent beam');
+assert.equal(late.fills.length, 0);
 const corona = mockContext();
 effects.drawIonCannonArc(corona.context, start, end, 0.04, 7);
 assert(
@@ -106,14 +124,14 @@ assert.equal(RAIL_LANCE_SECONDS, 1.35);
 const flechettes = mockContext();
 effects.drawVisionFrontRepeater(flechettes.context, start, end, 0.04);
 assert(
-  flechettes.strokes.length >= 1 && flechettes.fills.length >= 3,
-  'one repeater fire event renders a Morse packet with trailing dots'
+  flechettes.strokes.length >= 5 && flechettes.fills.length >= 1,
+  'one repeater fire event renders a sharp pulse and muzzle impulse'
 );
 const shattered = mockContext();
 effects.drawVisionRepeaterImpact(shattered.context, end, 0.1, 13, false);
 assert(
   shattered.strokes.length >= 2 && shattered.fills.length >= 4,
-  'hull strike draws a staggered Morse signature'
+  'hull strike draws a staggered splitter signature'
 );
 
 const burst = mockContext();

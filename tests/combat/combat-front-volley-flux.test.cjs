@@ -93,16 +93,29 @@ const check = {
   moveTo() {},
   lineTo() {},
   arc() {},
+  createRadialGradient() {
+    return { addColorStop() {} };
+  },
+  fillRect() {},
+  fill() {},
   stroke() {
     this.strokes += 1;
   },
   strokes: 0,
 };
 fx.drawFluxProjectorPulse(check, { x: 0, y: 0 }, { x: 200, y: 0 }, 0.08);
-assert.equal(check.strokes, 3, 'Möbius pulse draws two intertwined paths and an envelope');
+assert.equal(
+  check.strokes,
+  7,
+  'Feldkompression draws five staggered rings, guide and muzzle pulse'
+);
 check.strokes = 0;
 fx.drawFluxProjectorImpact(check, { x: 200, y: 0 }, 0.15, 7, true);
-assert.equal(check.strokes, 2, 'Möbius shield contact draws two independent field paths');
+assert.equal(
+  check.strokes,
+  11,
+  'Feldkompression draws two expanding double arcs and seven field marks'
+);
 
 const mountsDir = path.join(root, 'src/data/ships');
 const mounts = fs.readdirSync(mountsDir).filter((name) => name.endsWith('.hardpoints.json'));

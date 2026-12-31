@@ -50,11 +50,12 @@ export function drawVisionProjectile(
   elapsedSeconds: number,
   _seed: number,
   scale = 1,
-  progress = 0
+  progress = 0,
+  travelledPixels?: number
 ): boolean {
   if (family !== 'plasma_battery' && family !== 'guided_missile' && family !== 'he_missile')
     return false;
-  labProjectile(ctx, family, point, direction, elapsedSeconds, scale, progress);
+  labProjectile(ctx, family, point, direction, elapsedSeconds, scale, progress, travelledPixels);
   return true;
 }
 export function drawVisionAutocannon(
@@ -73,7 +74,9 @@ export function drawVisionWeaponImpact(
   point: WeaponFxPoint,
   ageSeconds: number,
   _seed: number,
-  shield: boolean
+  shield: boolean,
+  shipHeightPx?: number,
+  angle?: number
 ): void {
-  labImpact(ctx, family, point, ageSeconds, shield);
+  labImpact(ctx, family, point, ageSeconds, shield, shipHeightPx, angle);
 }

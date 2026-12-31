@@ -84,6 +84,7 @@ assert.equal(
 );
 delete global.Image;
 
+const { LAB04_COLORS } = load('src/ui/combat/combat-weapon-lab04-primitives.ts');
 const { labImpact, LAB_IMPACT_SECONDS } = load('src/ui/combat/combat-weapon-lab03-impacts.ts');
 function impactColors(family, shield) {
   const colors = new Set();
@@ -95,6 +96,10 @@ function impactColors(family, shield) {
     scale() {},
     beginPath() {},
     closePath() {},
+    createRadialGradient() {
+      return { addColorStop() {} };
+    },
+    fillRect() {},
     moveTo() {},
     lineTo() {},
     arc() {},
@@ -111,7 +116,30 @@ function impactColors(family, shield) {
 for (const family of Object.keys(LAB_IMPACT_SECONDS)) {
   const shield = impactColors(family, true);
   assert(shield.size > 0, family + ' has a shield impact');
-  assert([...shield].every((color) => color === '#8ed7ff' || color === '#f5fbff'));
+  const cool = ['#8ed7ff', '#f5fbff'];
+  if (Object.hasOwn(LAB04_COLORS, family))
+    cool.push(
+      '#92dce9',
+      '#e0fbff',
+      '#d5faff',
+      '#bdeeff',
+      '#f7f5e5',
+      '#b9efff',
+      '#e7fbff',
+      '#68f2e6',
+      '#a1e5ef',
+      '#c5f7ff',
+      '#48eacb',
+      '#e3ffff',
+      '#f6fbf7'
+    );
+  assert(
+    [...shield].every((color) => cool.includes(color)),
+    family + ' shield has no hot hull debris'
+  );
 }
-assert(impactColors('plasma_battery', false).has('#ac4f38'), 'hull retains its damage effect');
+assert(
+  impactColors('plasma_battery', false).has('#ff9361'),
+  'plasma hull strike draws molten particles'
+);
 console.log('PASS selectable primary drone, zoom-scaled floating mines and shield-only impact FX');

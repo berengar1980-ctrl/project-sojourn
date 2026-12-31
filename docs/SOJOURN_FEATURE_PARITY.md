@@ -3843,3 +3843,12 @@ freigegeben. Hindernisse, physische Kontaktgeometrie, Ramm-Schaden,
 Abbruch bei blockiertem Kurs und Rückzugsregeln bleiben unverändert.
 Der neue Regressionstest vergleicht definierte Endanflüge auf driftende
 und unabhängig rotierende Ziele. Kein zusätzliches Speicherfeld.
+
+## Review-Log (2026-12-31): Waffenlabor 04
+
+Keine Änderung der Legacy-Matrix. Die ausgewählte Variante B ersetzt
+Schuss, Schild- und Rumpftreffer von Pulse Laser, Front Repeater, Flux
+Projector, Plasma Battery, Ion Laser und Railgun im gemeinsamen nativen
+Kampf-Renderer. Ion Cannon, Autocannon und beide Raketen behalten ihre
+vorherigen Animationen. Die bestehenden Waffenprofile, Trefferzeiten,
+Schadenswerte, Projektilphysik und Save-Schnittstellen bleiben unverändert.

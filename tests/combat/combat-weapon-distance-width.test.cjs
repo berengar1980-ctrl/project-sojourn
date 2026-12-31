@@ -36,6 +36,12 @@ function recorder() {
     arc(x, y, radius) {
       vertices.push({ x, y: y - radius }, { x, y: y + radius });
     },
+    createRadialGradient() {
+      return { addColorStop() {} };
+    },
+    fillRect(_x, y, _w, h) {
+      values.push(y, y + h);
+    },
     closePath() {},
     rect() {},
     clip() {},
@@ -78,7 +84,7 @@ function beamAt(family, distance, scale, age, lifetime, delay) {
     delay,
     scale
   );
-  assert.deepEqual(record.scales[0], [scale, scale]);
+  assert.deepEqual(record.scales[0], family === 'ion_cannon' ? [scale, scale] : [1, 1]);
   return record;
 }
 
@@ -86,16 +92,17 @@ for (const [family, [lifetime, delay, age]] of Object.entries(profiles)) {
   for (const scale of [0.25, 1, 2]) {
     const near = beamAt(family, 90, scale, age, lifetime, delay);
     const far = beamAt(family, 900, scale, age, lifetime, delay);
+    assert(
+      Math.abs(width(near) - width(far)) < 0.15,
+      family + ' transverse width must not depend on range'
+    );
     if (family === 'ion_laser') {
-      assert(width(near) <= 7.35 && width(far) <= 7.35, 'Fadenblitz has a fixed width limit');
-      assert(far.strokes.length > near.strokes.length, 'range adds branches, not width');
-      assert.equal(near.strokes[0][0].y, 0);
-      assert.equal(far.strokes[0][0].y, 0);
-    } else {
-      assert(
-        Math.abs(width(near) - width(far)) < 0.15,
-        family + ' transverse world width must not depend on range'
+      assert.equal(
+        far.strokes.length,
+        near.strokes.length,
+        'three bounded fibers use a fixed segment budget'
       );
+      assert(width(near) <= 24 * Math.max(0.72, scale), 'ion fiber and contact glow stay bounded');
     }
   }
 }
@@ -123,7 +130,7 @@ for (const family of ['plasma_battery', 'guided_missile', 'he_missile', 'autocan
       0.8
     );
     assert.equal(width(near), width(far), family + ' body width stays fixed');
-    assert.deepEqual(near.scales, [[scale, scale]]);
+    assert.deepEqual(near.scales, family === 'plasma_battery' ? [[1, 1]] : [[scale, scale]]);
     assert.deepEqual(far.scales, near.scales);
   }
 }
@@ -135,4 +142,4 @@ assert.deepEqual(
   arcFar.map((point) => point.y),
   'legacy arc amplitude is distance independent'
 );
-console.log('PASS all ten weapon families retain world-space width across range and zoom');
+console.log('PASS all ten weapon families retain bounded transverse width across range and zoom');
