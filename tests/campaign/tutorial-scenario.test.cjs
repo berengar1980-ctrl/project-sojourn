@@ -17,6 +17,34 @@ const { createCareerSaveStore, CAREER_SAVE_STORAGE_KEY } = load(
   'src/systems/persistence/career-save-store.ts'
 );
 const { CAREER_SAVE_SECTIONS } = load('src/systems/persistence/career-save-contract.ts');
+const { prisonReleaseCampaign } = load('src/data/campaigns/prison-release.ts');
+for (const portraitId of [1, 2, 3, 4, 5]) {
+  const { dialogue } = prisonReleaseCampaign.present(
+    {
+      version: 1,
+      status: 'active',
+      data: { captainName: 'Testkapitän', portraitId, page: 2 },
+    },
+    'tutorial-prison'
+  );
+  const playerLines = dialogue.lines.filter((line) => line.speaker === 'Testkapitän');
+  assert.equal(
+    playerLines.some((line) => line.text === 'Nicht mein einziges Laster.'),
+    portraitId === 4
+  );
+  assert.equal(
+    playerLines.some((line) => line.text === 'Ich habe andere Laster.'),
+    portraitId !== 4
+  );
+  assert.equal(
+    dialogue.lines.some((line) => line.text.includes('greift zu')),
+    portraitId === 4
+  );
+  assert.equal(
+    dialogue.lines.some((line) => line.text.includes('Kopfschütteln abgelehnt')),
+    portraitId !== 4
+  );
+}
 const { world, ports } = tutorialScenario;
 const locations = new Set(world.locations.map((location) => location.id));
 assert.equal(locations.size, 14);

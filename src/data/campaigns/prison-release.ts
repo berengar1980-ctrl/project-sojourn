@@ -11,6 +11,7 @@ import { kessler, storyCharacters } from '../crew/crew-definitions';
 
 const ID = 'prison-release';
 const PRISON = 'tutorial-prison';
+const CIGAR_PORTRAIT_ID = 4;
 
 function pages(progress: CampaignProgress): readonly (readonly CampaignDialogueLine[])[] {
   const name = String(progress.data.captainName ?? 'Kapitän');
@@ -28,14 +29,40 @@ function pages(progress: CampaignProgress): readonly (readonly CampaignDialogueL
     say(storyCharacters.kessler.name, storyCharacters.kessler.portraitAssetUrl, text);
   const narrate = (text: string): CampaignDialogueLine => ({ text });
   const speakers = { player, voss, soldier, narrate };
-  return [...releasePages(name, specialty, speakers), ...boardingPages(name, speakers)];
+  return [
+    ...releasePages(name, specialty, speakers, portrait === CIGAR_PORTRAIT_ID),
+    ...boardingPages(name, speakers),
+  ];
 }
 
 type Speakers = Readonly<
   Record<'player' | 'voss' | 'soldier' | 'narrate', (text: string) => CampaignDialogueLine>
 >;
 
-function releasePages(name: string, specialty: string, speakers: Speakers) {
+function cigaretteDialogue(name: string, speakers: Speakers, acceptsCigarette: boolean) {
+  const { player, soldier, narrate } = speakers;
+  if (acceptsCigarette) {
+    return [
+      narrate('Kessler bietet eine Zigarette an. ' + name + ' greift zu.'),
+      soldier('Schlechte Angewohnheit.'),
+      player('Nicht mein einziges Laster.'),
+      narrate('Kessler entzündet seine Zigarette und reicht das Feuerzeug hinüber.'),
+    ];
+  }
+  return [
+    narrate('Kessler bietet eine Zigarette an. Die Geste wird mit einem Kopfschütteln abgelehnt.'),
+    soldier('Rauchst du nicht?'),
+    player('Ich habe andere Laster.'),
+    narrate('Kessler entzündet die Zigarette.'),
+  ];
+}
+
+function releasePages(
+  name: string,
+  specialty: string,
+  speakers: Speakers,
+  acceptsCigarette: boolean
+) {
   const { player, voss, soldier, narrate } = speakers;
   return [
     [
@@ -80,12 +107,7 @@ function releasePages(name: string, specialty: string, speakers: Speakers) {
       soldier('Wie viel hattest du noch?'),
       player('Einundsechzig Jahre.'),
       soldier('Scheiße. Und ich dachte, meine vierunddreißig wären eine großzügige Begnadigung.'),
-      narrate(
-        'Kessler bietet eine Zigarette an. Die Geste wird mit einem Kopfschütteln abgelehnt.'
-      ),
-      soldier('Rauchst du nicht?'),
-      player('Ich habe andere Laster.'),
-      narrate('Kessler entzündet die Zigarette.'),
+      ...cigaretteDialogue(name, speakers, acceptsCigarette),
       soldier(
         'Dreiundvierzigstes Expeditionsregiment. Infanterie. Hundertachtzig Dienstjahre beim Direktorum. Und du?'
       ),
