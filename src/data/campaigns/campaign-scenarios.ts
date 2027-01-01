@@ -11,9 +11,11 @@ import { createSectorNpcEconomyStates } from '../economy/sector-npc-economy';
 import { createTutorialNpcEconomyStates } from '../economy/tutorial-npc-economy';
 import { createCareerCastNpcs } from '../economy/career-cast-npcs';
 import { campaignPackages } from './manifest';
+import { prisonReleaseCampaign } from './prison-release';
 
 export interface CampaignScenario {
   readonly world: WorldMap;
+  readonly startWithCompanion?: boolean;
   readonly ports: readonly PortDefinition[];
   readonly packages: readonly CampaignDefinition[];
   readonly directoratePorts: ReadonlySet<string>;
@@ -22,6 +24,7 @@ export interface CampaignScenario {
 }
 export const mainScenario: CampaignScenario = {
   world: narrowsSector,
+  startWithCompanion: true,
   ports: sectorPorts,
   packages: campaignPackages,
   directoratePorts: new Set(['haven', 'vigil-station', 'karth-industrial', 'helix-shipyards']),
@@ -33,7 +36,7 @@ export const mainScenario: CampaignScenario = {
 export const tutorialScenario: CampaignScenario = {
   world: tutorialCluster,
   ports: tutorialPorts,
-  packages: [],
+  packages: [prisonReleaseCampaign],
   directoratePorts: new Set(['tutorial-colony', 'tutorial-prison']),
   replacementPopulation: createTutorialNpcEconomyStates,
   createPopulation: createTutorialNpcEconomyStates,

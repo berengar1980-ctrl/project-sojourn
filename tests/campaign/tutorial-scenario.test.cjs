@@ -28,7 +28,8 @@ assert(
   world.locations.some((location) => location.stationType === 'prison' && location.activities.dock)
 );
 assert(world.locations.some((location) => location.stationType === 'wormhole-generator'));
-assert.equal(tutorialScenario.packages.length, 0);
+assert.equal(tutorialScenario.packages.length, 1);
+assert.equal(world.startLocationId, 'tutorial-prison');
 assert(mainScenario.packages.length > 0);
 assert.equal(scenarioForWorld(world.id), tutorialScenario);
 assert.throws(() => scenarioForWorld('nonexistent'));
@@ -186,6 +187,34 @@ const { controllerEconomyFromCareer } = load('src/app/game-controller-career-eco
 const restoredEconomy = controllerEconomyFromCareer(resumed.session, () => {});
 assert.equal(restoredEconomy.scenario.world.id, world.id);
 verifyRoster(restoredEconomy.sectorNpcs.npcs);
+const intro = campaignServices.campaigns;
+const prison = world.startLocationId;
+assert.equal(prison, 'tutorial-prison');
+assert.equal(crew.member('kessler'), null);
+for (let index = 0; index < 7; index++) {
+  const view = intro.journal(prison)[0].dialogue;
+  assert.equal(view.id, 'release-' + index);
+  assert(view.blocking);
+  assert(view.lines.length > 0);
+  campaignServices.campaignEvents.emit({
+    type: 'dialogue.choice',
+    campaignId: 'prison-release',
+    dialogueId: view.id,
+    choiceId: 'continue',
+    locationId: prison,
+  });
+}
+assert.equal(intro.snapshot().campaigns['prison-release'].outcome, 'aboard-message-pending');
+assert.equal(crew.member('kessler').share, 0);
+assert.equal(crew.member('kessler').portraitAssetUrl, '/crew/kessler.webp');
+assert.equal(crew.dismiss('kessler'), null);
+assert.equal(crew.shareRate(), 0);
+assert(!crew.availableDefinitions().some((definition) => definition.id === 'kessler'));
+assert.equal(crew.hire('kessler', ship), null);
+const restoredCrew = createCrewRosterService(profile, crew.exportState());
+assert.equal(restoredCrew.member('kessler').name, 'Kessler');
+assert.equal(restoredCrew.dismiss('kessler'), null);
+assert.equal(resumed.session.campaigns.campaigns.journal(prison)[0].dialogue.id, 'release-0');
 resumed.session.campaigns.campaigns.destroy();
 campaignServices.campaigns.destroy();
 console.log(

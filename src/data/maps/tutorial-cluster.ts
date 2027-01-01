@@ -8,7 +8,7 @@ export const tutorialCluster: WorldMap = {
   name: 'Tutorial-System',
   width: 3600,
   height: 3200,
-  startLocationId: 'tutorial-colony',
+  startLocationId: 'tutorial-prison',
   star: {
     id: 'tutorial-star',
     name: 'Sol',

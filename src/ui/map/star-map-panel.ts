@@ -4,6 +4,7 @@ import {
   bindDepotRequestButton,
   depotSelectionDescription,
 } from './star-map-depot-directory';
+import { bindBlockingCampaignDialogue } from './star-map-campaign-journal';
 import { renderStarMapMissionPane } from './star-map-mission-pane';
 import type { StarMapViewModel } from '../../features/star-map/star-map-view-model';
 import type { SystemLogService } from '../../core/system-log-types';
@@ -356,6 +357,18 @@ function bindStarMapActions(
   return unbindInput;
 }
 
+function createBlockingDialogueRefresher(shell: HTMLElement, options: StarMapPanelOptions) {
+  const refresh: () => void = bindBlockingCampaignDialogue(
+    shell,
+    () => options.getCampaignJournal?.() ?? [],
+    (id, dialogueId, choiceId) => {
+      options.onCampaignChoice?.(id, dialogueId, choiceId);
+      refresh();
+    }
+  );
+  return refresh;
+}
+
 export function createStarMapPanel(options: StarMapPanelOptions): StarMapPanel {
   const controls = createStarMapControls(options);
   const {
@@ -436,6 +449,8 @@ export function createStarMapPanel(options: StarMapPanelOptions): StarMapPanel {
     systemLog,
     options
   );
+  const refreshDialogue = createBlockingDialogueRefresher(shell, options);
+  refreshDialogue();
   let lastAuxiliaryUpdate = -Infinity;
   updateSelection();
   updateTicker();
@@ -450,6 +465,7 @@ export function createStarMapPanel(options: StarMapPanelOptions): StarMapPanel {
         lastAuxiliaryUpdate = now;
         updateTicker();
         refreshMenuContent();
+        refreshDialogue();
       }
     },
     destroy(): void {

@@ -1,5 +1,17 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Tutorial-Entlassung und Kessler
+
+Neue Tutorial-Karrieren beginnen an der Gefängnisstation. Die Seitenposition,
+der Name, das gewählte Porträt und der Beruf werden im vorhandenen
+CampaignProgress gespeichert. Der letzte Dialog legt Kessler über das
+bestehende Crew-Hire-Gateway an. Der Aktionsbeleg verhindert Wiederholung.
+Beim Hauptspiel-Neustart wird Kessler direkt angelegt. Bestehende Karrieren
+werden nicht nachträglich verändert. Der Crew-Checkpoint speichert ihn wie
+jedes andere Crewmitglied; sein Anteil ist null und die Entlassung wird
+vom Roster anhand seiner festen ID abgelehnt. Keine neue Save-Version.
+Die Nachricht bleibt inhaltlich offen.
+
 ## Allrounder-Startschiff
 
 Neue Karrieren erhalten die statische ID `allrounder-30m-light-01` und die regulären

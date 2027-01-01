@@ -28,6 +28,7 @@ export type CampaignEvent =
       readonly portraitId: number;
       readonly shipId: string;
       readonly stationId: string;
+      readonly specialty?: string;
     }
   | {
       readonly type: 'travel.started';
@@ -130,11 +131,19 @@ export interface CampaignDialogueChoice {
   readonly label: string;
 }
 
+export interface CampaignDialogueLine {
+  readonly speaker?: string;
+  readonly portraitAssetUrl?: string;
+  readonly text: string;
+}
+
 export interface CampaignDialogue {
   readonly id: string;
   readonly speaker: string;
   readonly text: string;
   readonly choices: readonly CampaignDialogueChoice[];
+  readonly blocking?: boolean;
+  readonly lines?: readonly CampaignDialogueLine[];
 }
 
 export interface CampaignJournalView {

@@ -11,6 +11,7 @@ import type {
   ShipStationSkill,
 } from '../../core/ship-types';
 import { defaultCrewEquipment } from '../../core/crew-types';
+import { storyCharacters } from '../../data/crew/crew-definitions';
 import { shipCrewCapacity } from '../../data/ships/ship-role-profiles';
 export { defaultCrewEquipment } from '../../core/crew-types';
 
@@ -86,6 +87,7 @@ const CREW_PORTRAIT_IDS = new Set([
 ]);
 
 export function crewPortraitUrl(id: string): string | null {
+  if (id === 'kessler') return storyCharacters.kessler.portraitAssetUrl;
   return CREW_PORTRAIT_IDS.has(id) ? '/crew/' + id + '.webp' : null;
 }
 

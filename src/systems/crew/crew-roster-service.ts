@@ -3,7 +3,7 @@ import { playerPortraitUrl, type PlayerProfile } from '../../core/player-profile
 import type { ShipDefinition, ShipStationSkill } from '../../core/ship-types';
 import type { ShipRuntimeOptions } from '../ships/ship-runtime';
 import { resolveShipGameplayStats } from '../ships/ship-stats';
-import { crewDefinitions } from '../../data/crew/crew-definitions';
+import { crewDefinitionById, crewDefinitions, kessler } from '../../data/crew/crew-definitions';
 import { stageCareerCrewCheckpoint, type CareerCrewCheckpoint } from './career-crew-checkpoint';
 import type { ShipCrewMember, ShipStationAssignments } from '../ships/station-performance';
 import {
@@ -87,7 +87,7 @@ function createRosterManagement(
       if (members.some((member) => member.id === id)) return null;
       if (1 + members.filter((member) => member.id !== 'player').length >= crewCapacity(ship))
         return null;
-      const definition = crewDefinitions.find((entry) => entry.id === id);
+      const definition = crewDefinitionById(id);
       if (!definition) return null;
       const member = createCrewMember(definition);
       members.push(member);
@@ -95,7 +95,7 @@ function createRosterManagement(
     },
 
     dismiss(id) {
-      if (id === 'player') return null;
+      if (id === 'player' || id === kessler.id) return null;
       const index = members.findIndex((member) => member.id === id);
       if (index < 0) return null;
       const [member] = members.splice(index, 1);

@@ -114,6 +114,23 @@ export function snapshotPlayerProfile(profile: PlayerProfile): PlayerProfile {
   };
 }
 
+/** Highest trained ship discipline; tied values follow the displayed skill order. */
+export function playerSpecialty(profile: PlayerProfile): string {
+  const labels: Record<ShipStationSkill, string> = {
+    piloting: 'Schiffsführung',
+    sensors: 'Sensorik',
+    weapons: 'Waffensysteme',
+    engineering: 'Schiffstechnik',
+    salvage: 'Bergung',
+    mining: 'Bergbau',
+    logistics: 'Logistik',
+  };
+  const skill = STATION_SKILLS.reduce((best, candidate) =>
+    profile.stationSkills[candidate] > profile.stationSkills[best] ? candidate : best
+  );
+  return labels[skill];
+}
+
 export function playerPortraitUrl(portraitId: PortraitId): string {
   return '/portraits/portrait-' + portraitId + '.webp';
 }
