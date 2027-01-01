@@ -199,6 +199,15 @@ and UI interaction tests.
 
 ## Tutorialabschluss und Übergang ins Hauptspiel
 
+Die optionale Auswahl `tutorial` erscheint in der Kampagnenverwaltung. Sie
+bestimmt bei jedem neuen Spiel vor der Charaktererstellung das Startsystem:
+aktiv = Gefängnisstation im Tutorial-System, inaktiv = Hauptsystem Narrows.
+Die Auswahl startet standardmäßig deaktiviert. Der Hauptmenü-Kurzweg
+„Tutorial-Kampagne“ aktiviert dieselbe Auswahl und startet über denselben
+Pfad. Der Menüeintrag ist kein Paket in der Laufzeit des Hauptsystems.
+Das Dialogpaket `prison-release` bleibt im Tutorial verpflichtend.
+Vorhandene Spielstände werden wie bisher in ihrem gespeicherten System geladen.
+
 Kessler ist ein festes Mitglied der gemeinsamen Hauptspiel-Crew. Der
 Entlassungsdialog rekrutiert ihn vor den Tutorial-Aufträgen. Ein neues
 Hauptspiel ohne Tutorial stellt ihn direkt als erstes Crewmitglied neben

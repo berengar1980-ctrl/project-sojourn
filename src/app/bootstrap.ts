@@ -1,7 +1,7 @@
 import { createStartMenu, type StartMenuAction } from '../ui/start/start-menu';
 import { measurePerformance, recordPerformance } from '../core/performance-diagnostics';
 import { createCampaignSelectionMenu } from '../ui/start/campaign-selection-menu';
-import { campaignPackages } from '../data/campaigns/manifest';
+import { campaignMenuPackages, TUTORIAL_SELECTION_ID } from '../data/campaigns/manifest';
 import {
   createCampaignSelection,
   type CampaignSelection,
@@ -16,6 +16,7 @@ import { bindSettingsTabs, createOllamaSettings } from '../ui/settings/ollama-se
 import { AUDIO_VOLUME_CONTROLS, bindAudioVolumeControl } from '../ui/settings/settings-menu';
 import {
   mainScenario,
+  scenarioForCampaignSelection,
   tutorialScenario,
   type CampaignScenario,
 } from '../data/campaigns/campaign-scenarios';
@@ -36,7 +37,7 @@ import type { GameController } from './game-controller-types';
 
 export function bootstrap(root: HTMLElement | null): void {
   if (!root) throw new Error('HARROWDRIFT app root is missing.');
-  showMainMenu(root, createCampaignSelection(campaignPackages), createMenuMusic());
+  showMainMenu(root, createCampaignSelection(campaignMenuPackages), createMenuMusic());
 }
 
 function launchCampaign(
@@ -155,7 +156,8 @@ function showMainMenu(
   const navigate = (action: StartMenuAction): void => {
     current?.destroy();
     if (action === 'campaign' || action === 'tutorial') {
-      const scenario = action === 'tutorial' ? tutorialScenario : mainScenario;
+      if (action === 'tutorial') selection.setEnabled(TUTORIAL_SELECTION_ID, true);
+      const scenario = scenarioForCampaignSelection(selection.snapshot());
       current = createCharacterEditor(
         root,
         (profile) => {

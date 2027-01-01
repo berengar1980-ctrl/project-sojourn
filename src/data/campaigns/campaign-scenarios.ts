@@ -10,7 +10,7 @@ import { tutorialPorts } from '../ports/tutorial-ports';
 import { createSectorNpcEconomyStates } from '../economy/sector-npc-economy';
 import { createTutorialNpcEconomyStates } from '../economy/tutorial-npc-economy';
 import { createCareerCastNpcs } from '../economy/career-cast-npcs';
-import { campaignPackages } from './manifest';
+import { campaignPackages, TUTORIAL_SELECTION_ID } from './manifest';
 import { prisonReleaseCampaign } from './prison-release';
 
 export interface CampaignScenario {
@@ -41,6 +41,13 @@ export const tutorialScenario: CampaignScenario = {
   replacementPopulation: createTutorialNpcEconomyStates,
   createPopulation: createTutorialNpcEconomyStates,
 };
+/** Choose the base world before a new career or its navigation service is created. */
+export function scenarioForCampaignSelection(
+  selection: Readonly<Record<string, boolean>>
+): CampaignScenario {
+  return selection[TUTORIAL_SELECTION_ID] === true ? tutorialScenario : mainScenario;
+}
+
 export function scenarioForWorld(id: string): CampaignScenario {
   if (id === mainScenario.world.id) return mainScenario;
   if (id === tutorialScenario.world.id) return tutorialScenario;

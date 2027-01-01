@@ -53,6 +53,8 @@ try {
   const { createCampaignSelection } = load('src/systems/campaigns/campaign-selection.ts');
   const { createCampaignSelectionMenu } = load('src/ui/start/campaign-selection-menu.ts');
   const { createStartMenu } = load('src/ui/start/start-menu.ts');
+  const { campaignMenuPackages, TUTORIAL_SELECTION_ID } = load('src/data/campaigns/manifest.ts');
+  const actualSelection = createCampaignSelection(campaignMenuPackages);
   const selections = createCampaignSelection([
     {
       id: 'story_a',
@@ -152,6 +154,28 @@ try {
   assert.equal(restored[0].checked, true, 'menu reopening keeps the pending selection');
   assert.equal(restored[1].checked, false);
   reopened.destroy();
+
+  const starts = [];
+  const actualMenu = createCampaignSelectionMenu(
+    host,
+    actualSelection,
+    () => {},
+    () => starts.push(actualSelection.snapshot())
+  );
+  const tutorialCheckbox = descendants(host, 'input').find(
+    (input) => input.attributes.get('aria-label') === 'Tutorial-Kampagne aktivieren'
+  );
+  assert(tutorialCheckbox && !tutorialCheckbox.disabled);
+  const launch = descendants(host, 'button')[1];
+  tutorialCheckbox.checked = true;
+  tutorialCheckbox.dispatch('change');
+  launch.dispatch('click');
+  tutorialCheckbox.checked = false;
+  tutorialCheckbox.dispatch('change');
+  launch.dispatch('click');
+  assert.equal(starts[0][TUTORIAL_SELECTION_ID], true);
+  assert.equal(starts[1][TUTORIAL_SELECTION_ID], false);
+  actualMenu.destroy();
   console.log('PASS campaign menu: all packages, toggles, core lock and return navigation');
 } finally {
   global.document = previous;

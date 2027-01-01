@@ -9,6 +9,23 @@ const root = path.resolve(__dirname, '../..');
 const load = (name) => loadStandaloneTypeScriptModule(root, name);
 const { createCampaignSelection } = load('src/systems/campaigns/campaign-selection.ts');
 const { silentSignalCampaign } = load('src/data/campaigns/silent-signal.ts');
+const { campaignMenuPackages, campaignPackages, TUTORIAL_SELECTION_ID } = load(
+  'src/data/campaigns/manifest.ts'
+);
+const { scenarioForCampaignSelection } = load('src/data/campaigns/campaign-scenarios.ts');
+const menuSelection = createCampaignSelection(campaignMenuPackages);
+assert.equal(menuSelection.list()[0].title, 'Tutorial-Kampagne');
+assert.equal(menuSelection.list()[0].category, 'optional');
+assert.equal(scenarioForCampaignSelection(menuSelection.snapshot()).world.id, 'narrows-sector');
+assert(menuSelection.setEnabled(TUTORIAL_SELECTION_ID, true));
+const tutorialStart = scenarioForCampaignSelection(menuSelection.snapshot());
+assert.equal(tutorialStart.world.id, 'tutorial-system');
+assert.equal(tutorialStart.world.startLocationId, 'tutorial-prison');
+assert(tutorialStart.packages.some((entry) => entry.id === 'prison-release'));
+assert(!campaignPackages.some((entry) => entry.id === TUTORIAL_SELECTION_ID));
+assert(menuSelection.setEnabled(TUTORIAL_SELECTION_ID, false));
+assert.equal(scenarioForCampaignSelection(menuSelection.snapshot()).world.id, 'narrows-sector');
+assert.equal(scenarioForCampaignSelection(menuSelection.snapshot()).startWithCompanion, true);
 const { createControllerCampaignServices } = load('src/app/game-controller-campaign-events.ts');
 
 const required = { id: 'required', title: 'Required', version: 1, category: 'core' };
@@ -77,7 +94,8 @@ const manifest = fs.readFileSync(path.join(root, 'src/data/campaigns/manifest.ts
 const bootstrap = fs.readFileSync(path.join(root, 'src/app/bootstrap.ts'), 'utf8');
 const controller = fs.readFileSync(path.join(root, 'src/app/game-controller.ts'), 'utf8');
 assert(manifest.includes('silentSignalCampaign'), 'the manifest is the package registry');
-assert(bootstrap.includes('createCampaignSelection(campaignPackages)'));
+assert(bootstrap.includes('createCampaignSelection(campaignMenuPackages)'));
+assert(bootstrap.includes('scenarioForCampaignSelection(selection.snapshot())'));
 assert(bootstrap.includes('campaignSelection: selection.snapshot()'));
 assert(controller.includes('options'), 'game controller receives game options');
 console.log('PASS campaign selection: manifest, core locking, startup and detached state');

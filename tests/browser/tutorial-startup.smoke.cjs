@@ -3,6 +3,32 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
+async function verifyStartSelection(browser, enabled) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  try {
+    await page.goto(process.env.SOJOURN_SMOKE_URL ?? 'http://127.0.0.1:5187');
+    await page.getByText('Kampagnen', { exact: true }).click();
+    const tutorial = page.getByRole('checkbox', { name: 'Tutorial-Kampagne aktivieren' });
+    await tutorial.setChecked(enabled);
+    await page.getByRole('button', { name: 'NEUES SPIEL →' }).click();
+    await page.locator('.character-editor__launch').click();
+    await page.locator('.star-map-canvas').waitFor({ timeout: 60000 });
+    if (enabled) {
+      await page.locator('.campaign-dialogue[open]').waitFor();
+      assert(await page.locator('.campaign-dialogue img[alt="Voss"]').count());
+    } else {
+      assert.equal(await page.locator('.campaign-dialogue[open]').count(), 0);
+    }
+    const title = await page.locator('.map-title strong').textContent();
+    assert(title.includes(enabled ? 'Tutorial-System' : 'The Narrows'));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+}
+
 // Start Vite beforehand. Optional browser smoke verifies the production controller,
 // not a separate demo or mock map.
 async function run() {
@@ -14,6 +40,8 @@ async function run() {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   try {
+    await verifyStartSelection(browser, true);
+    await verifyStartSelection(browser, false);
     await page.goto(process.env.SOJOURN_SMOKE_URL ?? 'http://127.0.0.1:5187');
     await page.getByText('Tutorial-Kampagne', { exact: true }).click();
     await page.locator('.character-editor').waitFor({ timeout: 10000 });
