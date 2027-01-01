@@ -9,6 +9,7 @@ import type { ProceduralStationRenderer } from '../space/procedural-station-rend
 import type { SpaceViewOrientation } from '../space/space-view-projection';
 import type { StationCacheOptions } from './stellar-station-cache';
 import { mapLocationVisualRadius, mapSymbolScale } from './map-visual-scale';
+import { drawWormholeProjection } from './wormhole-projection';
 
 export function stellarStarOptions(
   model: StarMapViewModel,
@@ -106,6 +107,15 @@ export function drawStarMapStation(
   options: Omit<StationCacheOptions, 'orientation'>,
   orientation: SpaceViewOrientation | undefined
 ): void {
+  if (options.type === 'wormhole-generator') {
+    drawWormholeProjection(
+      context,
+      options.point,
+      options.radius,
+      performance.now() / 1000,
+      orientation
+    );
+  }
   if (orientation && stellar?.drawStation(context, { ...options, orientation })) return;
   stations.draw({
     ...options,

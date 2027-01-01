@@ -17,7 +17,29 @@ async function verifyStartSelection(browser, enabled) {
     await page.locator('.star-map-canvas').waitFor({ timeout: 60000 });
     if (enabled) {
       await page.locator('.campaign-dialogue[open]').waitFor();
-      assert(await page.locator('.campaign-dialogue img[alt="Voss"]').count());
+      const scene = page.locator('.campaign-dialogue');
+      assert.equal(await scene.locator('img[alt="Voss"]').count(), 1);
+      assert(
+        (await scene.locator('.campaign-dialogue__narration').textContent()).includes('Zellentür')
+      );
+      assert.equal(await scene.evaluate((node) => node.scrollTop), 0);
+      assert.equal(
+        await scene.locator('.campaign-dialogue__body').evaluate((node) => node.scrollTop),
+        0
+      );
+      // One local page advances, not the campaign; going back shows the opening sentence.
+      await scene.getByRole('button', { name: 'Weiter', exact: true }).click();
+      assert.equal(
+        await scene
+          .locator('.campaign-dialogue__progress')
+          .textContent()
+          .then((text) => text.split(' / ')[0]),
+        '2'
+      );
+      await scene.getByRole('button', { name: 'Zurück', exact: true }).click();
+      assert(
+        (await scene.locator('.campaign-dialogue__narration').textContent()).includes('Zellentür')
+      );
     } else {
       assert.equal(await page.locator('.campaign-dialogue[open]').count(), 0);
     }

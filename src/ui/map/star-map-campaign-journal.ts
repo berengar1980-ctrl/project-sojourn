@@ -1,4 +1,5 @@
 import type { CampaignDialogue, CampaignJournalEntry } from '../../core/campaign-types';
+import { mountDialogueScene } from './campaign-dialogue-scene';
 
 export interface CampaignJournalActions {
   readonly selectLocation: (id: string) => void;
@@ -21,7 +22,7 @@ function button(text: string, onClick: () => void): HTMLButtonElement {
   return element;
 }
 
-/** Shared portrait dialogue renderer for the journal and opening scene. */
+/** Compact inline renderer for non-blocking journal conversations. */
 function appendDialogue(
   container: HTMLElement,
   dialogue: CampaignDialogue,
@@ -71,8 +72,6 @@ export function bindBlockingCampaignDialogue(
 ): () => void {
   const dialog = document.createElement('dialog');
   dialog.className = 'campaign-dialogue';
-  dialog.style.cssText =
-    'width:min(720px,92vw);max-height:86vh;overflow:auto;background:#0d151c;color:#e3e7e9;border:1px solid #9a8059;padding:24px;box-shadow:0 0 0 100vmax #05080cbb';
   dialog.addEventListener('cancel', (event) => event.preventDefault());
   root.append(dialog);
   let current = '';
@@ -87,12 +86,9 @@ export function bindBlockingCampaignDialogue(
     const key = entry.id + ':' + dialogue.id;
     if (key === current) return;
     current = key;
-    const heading = document.createElement('h2');
-    heading.textContent = entry.title;
-    dialog.replaceChildren(heading, line(entry.chapter, 'star-map-directory__group'));
-    appendDialogue(dialog, dialogue, (choiceId) => choose(entry.id, dialogue.id, choiceId));
-    dialog.scrollTop = 0;
-    if (!dialog.open) dialog.showModal();
+    mountDialogueScene(dialog, entry.title, entry.chapter, dialogue, (choiceId) =>
+      choose(entry.id, dialogue.id, choiceId)
+    );
   };
 }
 
@@ -128,7 +124,7 @@ export function renderCampaignJournal(
         button('ZIEL AUF STERNKARTE WÄHLEN', () => actions.selectLocation(entry.targetLocationId!))
       );
     }
-    if (entry.status === 'active' && entry.dialogue) {
+    if (entry.status === 'active' && entry.dialogue && !entry.dialogue.blocking) {
       const dialogue = entry.dialogue;
       appendDialogue(article, dialogue, (choiceId) =>
         actions.choose(entry.id, dialogue.id, choiceId)
