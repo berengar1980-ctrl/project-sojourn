@@ -1,7 +1,6 @@
 import { shipRoleSupports } from '../core/ship-types';
 import type { SectorNpcState } from '../core/npc-types';
 import { careerTabUnlocked, freightOfferVisible } from '../core/career-access';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import { resolveShipRuntimeSetup } from '../systems/ships';
 import {
   FreightContractService,
@@ -19,7 +18,7 @@ export function installFreight(context: ControllerRuntimeContext, saved?: Freigh
   if (context.finishFieldExercise) return;
   const { economy, reputation } = context;
   const civilianPorts = new Set(
-    narrowsSector.locations
+    context.economy.scenario.world.locations
       .filter((location) => location.activities.dock && location.stationType !== 'pirate')
       .map((location) => location.id)
   );
@@ -33,7 +32,7 @@ export function installFreight(context: ControllerRuntimeContext, saved?: Freigh
       npc.retiredUntilDay === undefined &&
       !economy.blockades.assigned(npc.id) &&
       !economy.protectsPirate(npc.factionId) &&
-      !narrowsSector.locations.some(
+      !context.economy.scenario.world.locations.some(
         (location) =>
           location.id === npc.locationId &&
           (location.activities.mine || location.activities.salvage)
@@ -41,6 +40,7 @@ export function installFreight(context: ControllerRuntimeContext, saved?: Freigh
     );
   const service = new FreightContractService(
     {
+      world: economy.scenario.world,
       markets: economy.markets,
       trade: economy.trade,
       reputation,

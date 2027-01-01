@@ -1,5 +1,4 @@
 import { freightFor } from './game-controller-freight';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import type { CareerSnapshot } from '../systems/persistence/career-save-contract';
 import {
   captureCareerFullSession,
@@ -74,7 +73,7 @@ export function captureControllerCareer(context: ControllerRuntimeContext): Care
     combat: context.engagements.activePlayerCombat(),
     activate() {},
   };
-  return captureCareerFullSession(session, narrowsSector);
+  return captureCareerFullSession(session, economy.scenario.world);
 }
 
 export function controllerSnapshots(

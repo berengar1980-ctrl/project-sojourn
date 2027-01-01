@@ -1,5 +1,4 @@
 import { pirateHuntAllowedAt } from '../systems/npcs/npc-pirate-classes';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import { fieldBattleMotion } from './game-controller-field-combat-pose';
 import { localArmedTraffic } from '../systems/npcs/npc-combat-ai';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
@@ -68,7 +67,9 @@ export function tickFieldPirates(
   const space =
     state.localSpace?.getSnapshot().instance === field.instance ? state.localSpace : null;
   const traffic = field.pirates;
-  const location = narrowsSector.locations.find((entry) => entry.id === locationId);
+  const location = context.economy.scenario.world.locations.find(
+    (entry) => entry.id === locationId
+  );
   const pirates = economy.sectorNpcs.npcs.filter(
     (npc) =>
       localArmedTraffic(npc) &&

@@ -220,6 +220,36 @@ const partialRestore = new AsteroidFieldWorld(
 );
 assert.deepEqual(JSON.parse(JSON.stringify(partialRestore.exportState())), partialSave);
 assert(!partialRestore.field(fieldId).instance.asteroids.some((body) => body.id === removedRockId));
+// A save retains spent ammo, and a later combat-free visit replenishes only that ammo.
+const partialInstance = partialRestore.field(fieldId).instance;
+const ammo = partialInstance.asteroids.find(
+  (body) =>
+    body.kind === 'debris' &&
+    !body.routeBlocking &&
+    body.deposits.length === 0 &&
+    body.radius >= 5 &&
+    body.radius <= 35
+);
+assert(ammo);
+partialInstance.asteroids.splice(partialInstance.asteroids.indexOf(ammo), 1);
+const spentSave = partialRestore.exportState();
+const spentRestore = new AsteroidFieldWorld(
+  narrowsSector.locations,
+  freshClaims,
+  factory,
+  JSON.parse(JSON.stringify(spentSave)),
+  []
+);
+assert.deepEqual(spentRestore.exportState(), spentSave, 'load must not replenish spent ammunition');
+assert(!spentRestore.field(fieldId).instance.asteroids.some((body) => body.id === ammo.id));
+assert.equal(spentRestore.replenishAmbientDebris(fieldId), 1);
+assert(spentRestore.field(fieldId).instance.asteroids.some((body) => body.id === ammo.id));
+assert(
+  !spentRestore.field(fieldId).instance.asteroids.some((body) => body.id === removedRockId),
+  'the missing resource body must not return with the ambient fragments'
+);
+assert.equal(spentRestore.replenishAmbientDebris(fieldId), 0);
+
 const duplicateMotion = JSON.parse(JSON.stringify(partialSave));
 duplicateMotion.fields[fieldId].asteroidMotion.push(
   duplicateMotion.fields[fieldId].asteroidMotion[0]

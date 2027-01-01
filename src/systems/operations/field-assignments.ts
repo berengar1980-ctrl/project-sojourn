@@ -1,4 +1,5 @@
 import type { LocalAsteroid } from '../../core/local-space-types';
+import type { WorldMap } from '../../core/world-types';
 import { narrowsSector } from '../../data/maps/narrows-sector';
 export interface SupplyOrder {
   readonly id: string;
@@ -34,8 +35,10 @@ export interface FieldWork {
   readonly fieldId: string;
   readonly samples: readonly { id: string; amount: number }[];
 }
-const fields = narrowsSector.locations.filter((l) => l.activities.mine && l.dangerLevel >= 2);
-export function fieldOffers(day: number, port: string): SupplyOrder[] {
+const workFields = (world: WorldMap) =>
+  world.locations.filter((l) => l.activities.mine && l.dangerLevel >= 2);
+export function fieldOffers(day: number, port: string, world = narrowsSector): SupplyOrder[] {
+  const fields = workFields(world);
   if (!fields.length) return [];
   return (Object.keys(jobs) as FieldJob[]).map((kind, i) => {
     const fieldId = fields[(Math.floor(day / 3) + i) % fields.length]!.id;
@@ -53,14 +56,14 @@ export function fieldOffers(day: number, port: string): SupplyOrder[] {
     };
   });
 }
-export function validFieldWork(s: SupplyOrder): boolean {
+export function validFieldWork(s: SupplyOrder, world = narrowsSector): boolean {
   const w = s.work;
   if (w === undefined) return true;
   if (
     !w ||
     s.role !== 'mining' ||
     !Object.hasOwn(jobs, w.kind) ||
-    !fields.some((l) => l.id === w.fieldId) ||
+    !workFields(world).some((l) => l.id === w.fieldId) ||
     !Array.isArray(w.samples)
   )
     return false;

@@ -1,5 +1,5 @@
 import { resolveNpcPodRecovery } from './pod-recovery-lod';
-import { narrowsSector } from '../data/maps/narrows-sector';
+import { scenarioForWorld, type CampaignScenario } from '../data/campaigns/campaign-scenarios';
 import { createMiningEconomyService } from '../systems/economy/mining-economy-service';
 import { createSalvageEconomyService } from '../systems/economy/salvage-economy-service';
 import { createNpcSmugglingService } from '../systems/economy/npc-smuggling-service';
@@ -14,7 +14,8 @@ import type { ControllerEconomy } from './game-controller-economy';
  */
 export function controllerEconomyFromCareer(
   session: StagedFullCareerSession,
-  notice: (message: string) => void
+  notice: (message: string) => void,
+  scenario: CampaignScenario = scenarioForWorld(session.navigationWorld.world.baseWorld().id)
 ): ControllerEconomy {
   const { commerce } = session.commerce;
   const { economy, trade } = commerce;
@@ -31,7 +32,8 @@ export function controllerEconomyFromCareer(
       const pool = economy.simulation.pools[id];
       if (pool) pool.recordedLosses += amount;
     },
-    society.smuggling
+    society.smuggling,
+    (id) => scenario.ports.find((port) => port.locationId === id) ?? null
   );
   economy.markets.setIllegalPricePressure(society.smuggling.illegalPricePressure);
   economy.npcs.setSaleObserver((npc, resourceId, amount, gross) => {
@@ -39,12 +41,13 @@ export function controllerEconomyFromCareer(
   });
   const npcSalvageEvents = createNpcSalvageEventService({
     resolvePodRecovery: resolveNpcPodRecovery,
-    world: narrowsSector,
+    world: scenario.world,
     sector,
     events: salvageEvents,
     research,
   });
   return {
+    scenario,
     protectsPirate: (id) =>
       Boolean(
         id &&

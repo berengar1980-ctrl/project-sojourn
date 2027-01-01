@@ -436,7 +436,11 @@ export class StarMapRenderer {
       this.context.stroke();
     }
     if (this.labelsVisible && this.shouldDrawLabel(location)) {
-      drawLocationLabel(this.context, this.displayMode, location, point.x, point.y + radius + 20);
+      const labelY =
+        location.stationType === 'wormhole-generator' && orientation
+          ? point.y - radius - 14
+          : point.y + radius + 20;
+      drawLocationLabel(this.context, this.displayMode, location, point.x, labelY);
     }
     return hit;
   }

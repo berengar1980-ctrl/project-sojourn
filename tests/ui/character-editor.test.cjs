@@ -143,7 +143,10 @@ const editorStyles = read('src/ui/start/character-editor.css');
 const allocator = read('src/ui/start/character-editor-skills.ts');
 const bar = read('src/ui/settings/settings-menu.ts');
 assert(bootstrap.includes('createCharacterEditor('), 'campaign enters character editor');
-assert(bootstrap.includes('launchCampaign(root, profile, selection, music)'), 'campaign launch');
+assert(
+  bootstrap.includes('launchCampaign(root, profile, selection, music, undefined, scenario)'),
+  'campaign launch'
+);
 assert(bootstrap.includes('withPlayerShipName(ship, profile)'), 'starter gets chosen name');
 assert(controller.includes('snapshotPlayerProfile(state.playerProfile)'), 'profile snapshot');
 const renameOnSwitch = 'withPlayerShipName(nextShip, state.playerProfile, state.starterShipId)';

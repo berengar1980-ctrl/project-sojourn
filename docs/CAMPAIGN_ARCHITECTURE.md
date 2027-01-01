@@ -196,3 +196,33 @@ for integration testing. No selection is written to persistent storage;
 restarting the application resets to package defaults because full-game
 save/persistence is not implemented. This behavior is covered by runtime
 and UI interaction tests.
+
+## Tutorialabschluss und Übergang ins Hauptspiel
+
+Die optionale Auswahl `tutorial` erscheint in der Kampagnenverwaltung. Sie
+bestimmt bei jedem neuen Spiel vor der Charaktererstellung das Startsystem:
+aktiv = Gefängnisstation im Tutorial-System, inaktiv = Hauptsystem Narrows.
+Die Auswahl startet standardmäßig deaktiviert. Der Hauptmenü-Kurzweg
+„Tutorial-Kampagne“ aktiviert dieselbe Auswahl und startet über denselben
+Pfad. Der Menüeintrag ist kein Paket in der Laufzeit des Hauptsystems.
+Das Dialogpaket `prison-release` bleibt im Tutorial verpflichtend.
+Vorhandene Spielstände werden wie bisher in ihrem gespeicherten System geladen.
+
+Kessler ist ein festes Mitglied der gemeinsamen Hauptspiel-Crew. Der
+Entlassungsdialog rekrutiert ihn vor den Tutorial-Aufträgen. Ein neues
+Hauptspiel ohne Tutorial stellt ihn direkt als erstes Crewmitglied neben
+dem Spieler bereit. Beide Wege verwenden dieselbe ID `kessler`, dieselben
+Charakterdaten, denselben Nullanteil und dieselbe Entlassungssperre.
+
+Der abschließende Wurmlochtransit ins Hauptsystem ist noch umzusetzen.
+Bei diesem Übergang muss der vorhandene Crew-Checkpoint der Tutorial-Karriere
+mit Kesslers Identität, Fertigkeiten, Training, Ausrüstung und Zustand in die
+Hauptkarriere übernommen werden. Kessler wird dabei weder neu erzeugt noch
+doppelt hinzugefügt. Im Hauptsystem steht er weiterhin an erster Stelle der
+Crew hinter dem Spieler.
+
+Dialoge beziehen den Anzeigenamen und das Porträt aus dem Spielerprofil.
+Die Berufsbezeichnung wird aus dem höchsten Schiffsdienstwert abgeleitet;
+bei Gleichstand gilt die Reihenfolge der Werte in der Charaktererstellung.
+Der Text setzt diese Werte ein und bleibt unabhängig von Geschlecht,
+Porträt und Berufsauswahl.

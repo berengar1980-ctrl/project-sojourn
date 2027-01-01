@@ -1,4 +1,4 @@
-import type { PlayerProfile } from '../core/player-profile';
+import { playerSpecialty, type PlayerProfile } from '../core/player-profile';
 import type { CampaignActionPort } from '../core/campaign-types';
 import type { CampaignEventBus } from '../systems/campaigns/campaign-event-bus';
 import { createCampaignEventBus } from '../systems/campaigns/campaign-event-bus';
@@ -69,6 +69,7 @@ export function createControllerCampaignServices(
     portraitId: profile.portraitId,
     shipId,
     stationId: profile.stationId,
+    specialty: playerSpecialty(profile),
   });
   return { campaignEvents, campaigns, campaignNavigation };
 }

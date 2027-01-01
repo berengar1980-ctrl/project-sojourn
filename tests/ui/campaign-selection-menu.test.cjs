@@ -53,6 +53,8 @@ try {
   const { createCampaignSelection } = load('src/systems/campaigns/campaign-selection.ts');
   const { createCampaignSelectionMenu } = load('src/ui/start/campaign-selection-menu.ts');
   const { createStartMenu } = load('src/ui/start/start-menu.ts');
+  const { campaignMenuPackages, TUTORIAL_SELECTION_ID } = load('src/data/campaigns/manifest.ts');
+  const actualSelection = createCampaignSelection(campaignMenuPackages);
   const selections = createCampaignSelection([
     {
       id: 'story_a',
@@ -74,20 +76,49 @@ try {
   const actions = [];
   const menu = createStartMenu(host, (action) => actions.push(action));
   const buttons = descendants(host, 'button');
-  assert.equal(buttons[2].textContent, 'Kampagnen');
-  assert.equal(buttons[2].disabled, false, 'campaign manager must be enabled');
-  buttons[2].dispatch('click');
-  assert.deepEqual(actions, ['campaigns']);
-  assert.equal(buttons[3].textContent, 'Karriere fortsetzen');
-  assert.equal(buttons[3].disabled, true, 'without a valid Career save resume is disabled');
+  const byLabel = (label) => buttons.find((button) => button.textContent === label);
+  assert.equal(byLabel('Kampagnen').disabled, false, 'campaign manager must be enabled');
+  byLabel('Kampagnen').dispatch('click');
+  byLabel('Tutorial-Kampagne').dispatch('click');
+  assert.deepEqual(actions, ['campaigns', 'tutorial']);
+  assert.equal(
+    byLabel('Karriere fortsetzen').disabled,
+    true,
+    'without a valid Career save resume is disabled'
+  );
+  assert.equal(byLabel('Tutorial fortsetzen').disabled, true, 'tutorial needs its own save');
   menu.destroy();
 
-  const resumed = createStartMenu(host, (action) => actions.push(action), true);
-  const resumeButton = descendants(host, 'button')[3];
+  const resumed = createStartMenu(host, (action) => actions.push(action), true, false);
+  const resumeButton = descendants(host, 'button').find(
+    (button) => button.textContent === 'Karriere fortsetzen'
+  );
   assert.equal(resumeButton.disabled, false, 'saved Career can be continued');
+  assert.equal(
+    descendants(host, 'button').find((button) => button.textContent === 'Tutorial fortsetzen')
+      .disabled,
+    true
+  );
   resumeButton.dispatch('click');
-  assert.deepEqual(actions, ['campaigns', 'continue']);
   resumed.destroy();
+
+  const tutorialResumed = createStartMenu(host, (action) => actions.push(action), false, true);
+  const tutorialButtons = descendants(host, 'button');
+  assert.equal(
+    tutorialButtons.find((button) => button.textContent === 'Karriere fortsetzen').disabled,
+    true
+  );
+  const tutorialResumeButton = tutorialButtons.find(
+    (button) => button.textContent === 'Tutorial fortsetzen'
+  );
+  assert.equal(
+    tutorialResumeButton.disabled,
+    false,
+    'saved tutorial can be continued independently'
+  );
+  tutorialResumeButton.dispatch('click');
+  assert.deepEqual(actions, ['campaigns', 'tutorial', 'continue', 'tutorial-load']);
+  tutorialResumed.destroy();
 
   let backs = 0;
   let launches = 0;
@@ -123,6 +154,28 @@ try {
   assert.equal(restored[0].checked, true, 'menu reopening keeps the pending selection');
   assert.equal(restored[1].checked, false);
   reopened.destroy();
+
+  const starts = [];
+  const actualMenu = createCampaignSelectionMenu(
+    host,
+    actualSelection,
+    () => {},
+    () => starts.push(actualSelection.snapshot())
+  );
+  const tutorialCheckbox = descendants(host, 'input').find(
+    (input) => input.attributes.get('aria-label') === 'Tutorial-Kampagne aktivieren'
+  );
+  assert(tutorialCheckbox && !tutorialCheckbox.disabled);
+  const launch = descendants(host, 'button')[1];
+  tutorialCheckbox.checked = true;
+  tutorialCheckbox.dispatch('change');
+  launch.dispatch('click');
+  tutorialCheckbox.checked = false;
+  tutorialCheckbox.dispatch('change');
+  launch.dispatch('click');
+  assert.equal(starts[0][TUTORIAL_SELECTION_ID], true);
+  assert.equal(starts[1][TUTORIAL_SELECTION_ID], false);
+  actualMenu.destroy();
   console.log('PASS campaign menu: all packages, toggles, core lock and return navigation');
 } finally {
   global.document = previous;

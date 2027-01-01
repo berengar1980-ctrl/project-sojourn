@@ -1,7 +1,7 @@
 import { createStartMenu, type StartMenuAction } from '../ui/start/start-menu';
 import { measurePerformance, recordPerformance } from '../core/performance-diagnostics';
 import { createCampaignSelectionMenu } from '../ui/start/campaign-selection-menu';
-import { campaignPackages } from '../data/campaigns/manifest';
+import { campaignMenuPackages, TUTORIAL_SELECTION_ID } from '../data/campaigns/manifest';
 import {
   createCampaignSelection,
   type CampaignSelection,
@@ -14,7 +14,12 @@ import { createCombatTestTabs } from '../ui/start/combat-test-tabs';
 import { createGameAudioService, createMenuMusic } from '../systems/audio/game-audio-service';
 import { bindSettingsTabs, createOllamaSettings } from '../ui/settings/ollama-settings';
 import { AUDIO_VOLUME_CONTROLS, bindAudioVolumeControl } from '../ui/settings/settings-menu';
-import { narrowsSector } from '../data/maps/narrows-sector';
+import {
+  mainScenario,
+  scenarioForCampaignSelection,
+  tutorialScenario,
+  type CampaignScenario,
+} from '../data/campaigns/campaign-scenarios';
 import { createNavigationService } from '../systems/navigation';
 import {
   DEFAULT_PLAYER_SHIP_ID,
@@ -32,7 +37,7 @@ import type { GameController } from './game-controller-types';
 
 export function bootstrap(root: HTMLElement | null): void {
   if (!root) throw new Error('HARROWDRIFT app root is missing.');
-  showMainMenu(root, createCampaignSelection(campaignPackages), createMenuMusic());
+  showMainMenu(root, createCampaignSelection(campaignMenuPackages), createMenuMusic());
 }
 
 function launchCampaign(
@@ -40,7 +45,8 @@ function launchCampaign(
   profile: PlayerProfile,
   selection: CampaignSelection,
   music: ReturnType<typeof createMenuMusic>,
-  restored?: PreparedControllerCareer
+  restored?: PreparedControllerCareer,
+  scenario: CampaignScenario = restored?.scenario ?? mainScenario
 ): void {
   const ship = restored
     ? restored.session.commerce.ships.ownership.resolve(
@@ -71,8 +77,8 @@ function launchCampaign(
       const navigation =
         restored?.session.navigationWorld.navigation ??
         createNavigationService(
-          narrowsSector,
-          narrowsSector.startLocationId,
+          scenario.world,
+          scenario.world.startLocationId,
           ship.navigation.cruiseSpeed
         );
       game = createGameController({
@@ -88,6 +94,7 @@ function launchCampaign(
           : withPlayerShipName(ship, profile),
         playerProfile: profile,
         navigation,
+        scenario,
         campaignSelection: selection.snapshot(),
         ...(restored
           ? {
@@ -97,7 +104,7 @@ function launchCampaign(
           : {}),
         onLoadCareer: () => {
           // Prepare and validate the replacement before touching the running session.
-          const result = createCareerSaveStore(window.localStorage).read();
+          const result = createCareerSaveStore(window.localStorage, scenario.world.id).read();
           if (!result.ok) throw new Error('Kein gültiger Karriere-Spielstand vorhanden.');
           const staged = prepareControllerCareer(result.snapshot);
           running = false;
@@ -129,9 +136,9 @@ function launchCampaign(
   requestAnimationFrame(() => requestAnimationFrame(start));
 }
 
-function canContinueCareer(): boolean {
+function canContinueCareer(scenario: CampaignScenario = mainScenario): boolean {
   try {
-    return createCareerSaveStore(window.localStorage).read().ok;
+    return createCareerSaveStore(window.localStorage, scenario.world.id).read().ok;
   } catch {
     return false;
   }
@@ -148,19 +155,22 @@ function showMainMenu(
   let current: { destroy(): void } | null = null;
   const navigate = (action: StartMenuAction): void => {
     current?.destroy();
-    if (action === 'campaign') {
+    if (action === 'campaign' || action === 'tutorial') {
+      if (action === 'tutorial') selection.setEnabled(TUTORIAL_SELECTION_ID, true);
+      const scenario = scenarioForCampaignSelection(selection.snapshot());
       current = createCharacterEditor(
         root,
         (profile) => {
           current?.destroy();
-          launchCampaign(root, profile, selection, music);
+          launchCampaign(root, profile, selection, music, undefined, scenario);
         },
         () => showMainMenu(root, selection, music),
         resolveShipGameplayStats(getShipDefinition(DEFAULT_PLAYER_SHIP_ID)!).stations
       );
-    } else if (action === 'continue' || action === 'load') {
+    } else if (action === 'continue' || action === 'load' || action === 'tutorial-load') {
       try {
-        const saved = createCareerSaveStore(window.localStorage).read();
+        const scenario = action === 'tutorial-load' ? tutorialScenario : mainScenario;
+        const saved = createCareerSaveStore(window.localStorage, scenario.world.id).read();
         if (!saved.ok) throw new Error('Kein gültiger Karriere-Spielstand vorhanden.');
         const staged = prepareControllerCareer(saved.snapshot);
         launchCampaign(root, staged.session.profile, selection, music, staged);
@@ -199,7 +209,12 @@ function showMainMenu(
       root.append(button);
     }
   };
-  current = createStartMenu(root, navigate, canContinueCareer());
+  current = createStartMenu(
+    root,
+    navigate,
+    canContinueCareer(),
+    canContinueCareer(tutorialScenario)
+  );
 }
 
 function showStartOptions(root: HTMLElement, back: () => void): void {

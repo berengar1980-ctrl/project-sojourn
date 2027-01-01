@@ -1,3 +1,4 @@
+import { replenishDepartedField } from './game-controller-field-debris-reset';
 import { shipRoleSupports } from '../core/ship-types';
 import { mountControllerSalvageField } from './game-controller-mount-salvage-field';
 import { mountEmergencySalvage } from './game-controller-emergency-salvage';
@@ -49,7 +50,6 @@ import {
   rememberMiningField,
 } from './game-controller-career-install';
 import { createInitialControllerState } from './game-controller-initial-state';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import type { WorldMap, WorldPoint } from '../core/world-types';
 import {
   completeCustomsCombat,
@@ -105,6 +105,7 @@ function mountControllerSwitcher(context: ControllerRuntimeContext): void {
 function mountControllerStarMap(context: ControllerRuntimeContext): void {
   const { state } = context;
   rememberMiningField(context);
+  replenishDepartedField(context);
   destroyPatrolLocal(context);
   destroyScenePanels(state.panels);
   destroyControllerSalvage(context);
@@ -189,7 +190,8 @@ function mountControllerPort(context: ControllerRuntimeContext, announce = true)
     context.shipOperations,
     economy.smuggling,
     economy.charters,
-    economy.legal
+    economy.legal,
+    economy.scenario
   );
   if (!state.panels.port) return;
   state.mode = 'port';
@@ -357,13 +359,14 @@ function mountInitialScene(context: ControllerRuntimeContext, options: GameContr
 }
 function initialControllerEconomy(options: GameControllerOptions, log: (message: string) => void) {
   return options.restoredSession
-    ? controllerEconomyFromCareer(options.restoredSession, log)
+    ? controllerEconomyFromCareer(options.restoredSession, log, options.scenario)
     : createControllerEconomy(
         options.navigation,
         log,
         undefined,
         options.fieldExercise?.npcs,
-        options.fieldExercise ? undefined : options.playerProfile.portraitId
+        options.fieldExercise ? undefined : options.playerProfile.portraitId,
+        options.scenario
       );
 }
 export function createGameController(options: GameControllerOptions): GameController {
@@ -375,12 +378,15 @@ export function createGameController(options: GameControllerOptions): GameContro
   if (!saved) economy.smuggling.activateShip(options.ship.id);
   const state = createInitialControllerState(options, economy);
   const crew = saved?.crew ?? createCrewRosterService(state.playerProfile);
+  if (!saved && !options.fieldExercise && economy.scenario.startWithCompanion) {
+    crew.hire('kessler', state.activeShip);
+  }
   const loadouts = saved?.commerce.ships.loadouts ?? createShipLoadoutService();
   const shipOperations =
     saved?.commerce.ships.operating ?? createShipOperatingService(economy.trade);
   const fuelJourney = createFuelJourneyService();
   let foreignWorld = () => false;
-  let engagementWorld: () => WorldMap = () => narrowsSector;
+  let engagementWorld: () => WorldMap = () => economy.scenario.world;
   let combatContext: ControllerRuntimeContext | null = null;
   const engagements = createStarMapEngagementService({
     navigation: options.navigation,

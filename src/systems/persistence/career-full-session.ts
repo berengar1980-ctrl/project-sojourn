@@ -106,6 +106,7 @@ export interface StagedFullCareerSession {
 
 export interface CareerFullSessionDependencies {
   readonly baseWorld: WorldMap;
+  readonly replacementTemplates?: readonly SectorNpcState[];
   readonly ports: readonly PortDefinition[];
   readonly resources: readonly EconomyResourceDefinition[];
   readonly factionIds: readonly string[];
@@ -236,7 +237,8 @@ function stageCareerCommerceOperations(
         markets,
         simulation,
         player,
-        () => navigationWorld.navigation.getSnapshot().currentPosition
+        () => navigationWorld.navigation.getSnapshot().currentPosition,
+        deps.replacementTemplates
       );
       return {
         isManaged: (npc) =>
@@ -295,9 +297,10 @@ function stageCareerCommerceOperations(
 function stageFullCareerSociety(
   saved: CareerPlayerSocietyCheckpoint,
   commerce: StagedCareerCommerceShipSession,
-  factionIds: readonly string[]
+  factionIds: readonly string[],
+  world: WorldMap
 ): StagedCareerPlayerSociety {
-  return stageCareerPlayerSociety(
+  const society = stageCareerPlayerSociety(
     saved,
     commerce.commerce.trade.player,
     commerce.commerce.npcs,
@@ -306,8 +309,17 @@ function stageFullCareerSociety(
     (id, amount) => {
       const pool = commerce.commerce.economy.simulation.pools[id];
       if (pool) pool.recordedLosses += amount;
-    }
+    },
+    world
   );
+  if (society.freight) {
+    validateFreightReferences(
+      society.freight,
+      commerce.commerce.economy.markets,
+      new Set(world.locations.map((location) => location.id))
+    );
+  }
+  return society;
 }
 
 function validateCareerDayClock(player: CareerPlayerDomainCheckpoint): void {
@@ -346,14 +358,12 @@ export function stageCareerFullSession(
     navigationWorld,
     prisoners
   );
-  const society = stageFullCareerSociety(savedPlayer.society, commerce, deps.factionIds);
-  if (society.freight) {
-    validateFreightReferences(
-      society.freight,
-      commerce.commerce.economy.markets,
-      new Set(deps.baseWorld.locations.map((location) => location.id))
-    );
-  }
+  const society = stageFullCareerSociety(
+    savedPlayer.society,
+    commerce,
+    deps.factionIds,
+    deps.baseWorld
+  );
   const crew = createCrewRosterService(profile, section<CareerCrewCheckpoint>(sections.crew));
   validateCrewShips(crew, commerce);
   const fieldsLegal = stageCareerFieldLegalSession(

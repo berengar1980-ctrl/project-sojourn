@@ -1,7 +1,6 @@
 import type { NpcEconomyState } from '../core/economy-types';
 import type { LocalAsteroid } from '../core/local-space-types';
 import { economyResources } from '../data/economy/economy-resources';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import { knownWorkPrice, type NpcWorksite } from '../systems/economy/npc-work-planning';
 import type { AsteroidFieldWorld } from '../systems/operations/asteroid-field-world';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
@@ -19,7 +18,7 @@ export function installNpcWorkPlanning(
   salvageResources: (danger: number) => readonly string[]
 ): void {
   const sites: NpcWorksite[] = [];
-  for (const location of narrowsSector.locations) {
+  for (const location of context.economy.scenario.world.locations) {
     const base = {
       id: location.id,
       position: location.position,

@@ -1,10 +1,8 @@
 import type { CampaignActionPort } from '../core/campaign-types';
 import { createPlayerProfile, withPlayerShipName } from '../core/player-profile';
 import { economyResources } from '../data/economy/economy-resources';
-import { campaignPackages } from '../data/campaigns/manifest';
 import { factionDefinitions } from '../data/factions/faction-manifest';
-import { narrowsSector } from '../data/maps/narrows-sector';
-import { sectorPorts } from '../data/ports/sector-ports';
+import { scenarioForWorld, type CampaignScenario } from '../data/campaigns/campaign-scenarios';
 import { createCampaignActionGateway } from '../systems/campaigns/campaign-action-gateway';
 import { createCampaignCombatActions } from '../systems/campaigns/campaign-combat-actions';
 import { createCampaignShipActions } from '../systems/campaigns/campaign-ship-actions';
@@ -29,18 +27,23 @@ import { miningTrafficObstacles } from './game-controller-mining-traffic';
 
 export interface PreparedControllerCareer {
   readonly session: StagedFullCareerSession;
+  readonly scenario: CampaignScenario;
   bindController(context: ControllerRuntimeContext): void;
 }
 
 function careerDependencies(
   snapshot: CareerSnapshot,
-  binding: { context: ControllerRuntimeContext | null; actions: CampaignActionPort | null }
+  binding: { context: ControllerRuntimeContext | null; actions: CampaignActionPort | null },
+  scenario: CampaignScenario
 ): CareerFullSessionDependencies {
   const shipCheckpoint = snapshot.sections.ships as unknown as CareerPlayerShipCheckpoint;
   const starterShipId = starterShipIdForOwnedShips(shipCheckpoint?.progression?.ownedShipIds ?? []);
   return {
-    baseWorld: narrowsSector,
-    ports: sectorPorts,
+    baseWorld: scenario.world,
+    ...(scenario.replacementPopulation && {
+      replacementTemplates: scenario.replacementPopulation(),
+    }),
+    ports: scenario.ports,
     resources: economyResources,
     factionIds: factionDefinitions.map((faction) => faction.id),
     economySeed: 41,
@@ -49,7 +52,7 @@ function careerDependencies(
       (snapshot.sections.player as unknown as CareerPlayerDomainCheckpoint).profile
     ),
     initialCruiseSpeed: getShipDefinition(starterShipId)!.navigation.cruiseSpeed,
-    campaignDefinitions: campaignPackages,
+    campaignDefinitions: scenario.packages,
     makeMinerFactory:
       ({ commerce, operations }) =>
       (location, instance, checkpoint) =>
@@ -134,9 +137,12 @@ export function prepareControllerCareer(snapshot: CareerSnapshot): PreparedContr
       context: null,
       actions: null,
     };
-  const session = stageCareerFullSession(snapshot, careerDependencies(snapshot, binding));
+  const worldId = (snapshot.sections.npcs as { worldId?: string }).worldId;
+  const scenario = scenarioForWorld(worldId ?? '');
+  const session = stageCareerFullSession(snapshot, careerDependencies(snapshot, binding, scenario));
   return {
     session,
+    scenario,
     bindController(context) {
       if (binding.context) throw new Error('Career controller already bound');
       if (context.navigation !== session.navigationWorld.navigation) {

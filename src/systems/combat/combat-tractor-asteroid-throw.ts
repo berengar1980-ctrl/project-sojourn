@@ -1,3 +1,4 @@
+import { isExpendableTractorPayload } from '../../core/tractor-payload';
 import { mineFieldContact } from './mine-field-contact';
 import { addHullScar } from './combat-hull-scars';
 import { nativeMineDamage } from './combat-native-damage';
@@ -22,7 +23,6 @@ import type {
   StrategicCombatSide,
 } from './strategic-combat-types';
 
-const MAX_RADIUS = 35;
 const COOLDOWN_SECONDS = 6;
 const CAPTURE_SECONDS = 0.65;
 const CHARGE_SECONDS = 0.85;
@@ -43,18 +43,7 @@ function selectThrowable(
   mine: StrategicCombatRuntime['mines'][number] | undefined;
 } {
   const rock = (runtime.arena.asteroids ?? [])
-    .filter(
-      (candidate) =>
-        candidate.kind === 'debris' &&
-        !candidate.throwProtected &&
-        !candidate.routeBlocking &&
-        !candidate.containerVariant &&
-        !candidate.sectionVariant &&
-        !candidate.combatWreckVariant &&
-        !candidate.destroyedShipId &&
-        candidate.radius >= 5 &&
-        candidate.radius <= MAX_RADIUS
-    )
+    .filter(isExpendableTractorPayload)
     .filter((candidate) => distance(ship.position, candidate.position) <= reach)
     .filter(
       (candidate) => !runtime.thrownAsteroids.some((thrown) => thrown.asteroidId === candidate.id)

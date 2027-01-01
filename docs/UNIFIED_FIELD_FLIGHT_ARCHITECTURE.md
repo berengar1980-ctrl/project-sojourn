@@ -3009,3 +3009,20 @@ frames (five animation ages per signature) for Ion Cannon, Autocannon,
 Guided Missile and HE Missile match the preceding renderer pixel for
 pixel. The six selected signatures were also rendered in a comparison
 gallery using the actual production drawing functions.
+
+### F07 – Replenishment of expendable field debris (PR #540)
+
+New user requirement: repeated tractor throws must not permanently empty
+career asteroid and salvage fields. The existing F05 eligibility rule is now
+shared with the field replenishment policy without changing throw selection,
+cooldown, flight, impacts or damage. At field generation, a derived template
+records only throwable, loot-free ambient bodies. When leaving a player field for the star map or visiting it again,
+only missing template IDs are inserted, at clear positions away from the gate
+and remaining obstacles. The authoritative native field arrays remain the
+single source for both civilian and combat motion. No insertion occurs on a
+same-field combat/boarding return or while any shared combat world owns the
+field. Resource asteroids, salvageable wrecks, transient combat wrecks and
+mines are never restored by this mechanism. Existing live body positions are
+not reset; salvage physics adapters are invalidated only when the roster
+actually changes. See the persistence note and the field-debris-replenishment
+regression test. F01–F09 acceptance status is unchanged.

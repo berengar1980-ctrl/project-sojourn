@@ -5,7 +5,6 @@ import { careerTabUnlocked } from '../core/career-access';
 import { freightManagedNpc } from '../systems/operations/freight-contract-service';
 import type { DistressActionResult, SalvageField } from '../core/salvage-types';
 import { HIDDEN_HOLD_INTEL_DAY } from '../systems/economy/smuggling-service';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import { showUnderworldContactNotice } from '../ui/customs/underworld-contact-notice';
 import type { WorldLocation } from '../core/world-types';
 import {
@@ -179,7 +178,9 @@ export function advanceEconomyDay(context: ControllerRuntimeContext): void {
   // Pirate raiders travel along real sector routes to a mineable field.
   // They must arrive before the local pirate traffic controller can spawn them.
   if (economy.situations.currentDay % 5 === 1) {
-    const fields = narrowsSector.locations.filter((location) => location.activities.mine);
+    const fields = context.economy.scenario.world.locations.filter(
+      (location) => location.activities.mine
+    );
     const target = fields[economy.situations.currentDay % fields.length];
     if (target) {
       const pirate = economy.sectorNpcs.npcs.find(
@@ -207,6 +208,7 @@ export function advanceEconomyDay(context: ControllerRuntimeContext): void {
   }
   economy.npcSmuggling.advanceDay(economy.situations.currentDay);
   if (
+    economy.scenario.world.locations.some((location) => location.stationType === 'pirate') &&
     economy.situations.currentDay >= HIDDEN_HOLD_INTEL_DAY &&
     !economy.smuggling.state.hiddenHoldIntelContacted &&
     !economy.smuggling.state.hiddenHoldIntel

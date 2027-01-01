@@ -1,3 +1,4 @@
+import type { WorldMap } from '../core/world-types';
 import { withFieldInsignias } from './field-insignia-views';
 import { controllerShipRuntimeOptions } from './game-controller-runtime-options';
 export { controllerShipRuntimeOptions } from './game-controller-runtime-options';
@@ -56,17 +57,25 @@ export function localSeed(visit: number): number {
 export function enteredMiningLocation(
   mode: SceneMode,
   previousId: string | null,
-  currentId: string | null
+  currentId: string | null,
+  world?: WorldMap
 ): boolean {
-  return mode === 'star-map' && previousId !== currentId && miningLocationById(currentId) !== null;
+  return (
+    mode === 'star-map' && previousId !== currentId && miningLocationById(currentId, world) !== null
+  );
 }
 
 export function enteredSalvageLocation(
   mode: SceneMode,
   previousId: string | null,
-  currentId: string | null
+  currentId: string | null,
+  world?: WorldMap
 ): boolean {
-  return mode === 'star-map' && previousId !== currentId && salvageLocationById(currentId) !== null;
+  return (
+    mode === 'star-map' &&
+    previousId !== currentId &&
+    salvageLocationById(currentId, world) !== null
+  );
 }
 
 /** Dynamic traffic changes route exposure, never a location's permanent danger level. */
@@ -244,7 +253,8 @@ function standardControllerLocalModel(context: ControllerRuntimeContext) {
     context.state.selectedNpcId,
     context.state.embeddedCombat === 'local-space'
       ? (context.engagements.activePlayerCombat()?.getSnapshot() ?? null)
-      : null
+      : null,
+    context.economy.scenario.world
   );
   const locationId = context.state.localSpace?.getSnapshot().instance.sourceLocationId;
   const asteroidId = model.selectedAsteroid?.id;

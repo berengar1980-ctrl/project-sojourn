@@ -25,7 +25,14 @@ export function handleControllerLocationEntry(
     runSceneZoomTransition(context.root, mountSalvage);
     return;
   }
-  if (enteredMiningLocation(state.mode, state.previousLocationId, currentLocationId)) {
+  if (
+    enteredMiningLocation(
+      state.mode,
+      state.previousLocationId,
+      currentLocationId,
+      economy.scenario.world
+    )
+  ) {
     runSceneZoomTransition(context.root, mountMining);
     return;
   }
@@ -39,7 +46,13 @@ export function handleControllerLocationEntry(
   const enteredSalvage =
     state.mode === 'star-map' &&
     state.previousLocationId !== currentLocationId &&
-    (enteredSalvageLocation(state.mode, state.previousLocationId, currentLocationId) || visible);
+    (enteredSalvageLocation(
+      state.mode,
+      state.previousLocationId,
+      currentLocationId,
+      economy.scenario.world
+    ) ||
+      visible);
   if (enteredSalvage) {
     if (visible) {
       economy.salvageEvents.acceptForPlayer(currentLocationId!);

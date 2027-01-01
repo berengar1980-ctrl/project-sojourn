@@ -1,5 +1,17 @@
 # Career-Persistenz: sichere Grundlage (Issue #300, PR 3)
 
+## Tutorial-Entlassung und Kessler
+
+Neue Tutorial-Karrieren beginnen an der Gefängnisstation. Die Seitenposition,
+der Name, das gewählte Porträt und der Beruf werden im vorhandenen
+CampaignProgress gespeichert. Der letzte Dialog legt Kessler über das
+bestehende Crew-Hire-Gateway an. Der Aktionsbeleg verhindert Wiederholung.
+Beim Hauptspiel-Neustart wird Kessler direkt angelegt. Bestehende Karrieren
+werden nicht nachträglich verändert. Der Crew-Checkpoint speichert ihn wie
+jedes andere Crewmitglied; sein Anteil ist null und die Entlassung wird
+vom Roster anhand seiner festen ID abgelehnt. Keine neue Save-Version.
+Die Nachricht bleibt inhaltlich offen.
+
 ## Allrounder-Startschiff
 
 Neue Karrieren erhalten die statische ID `allrounder-30m-light-01` und die regulären
@@ -3683,3 +3695,35 @@ Kontaktanimationen im gemeinsamen Renderer. Alle Treffer, Projektilpositionen,
 Schildkontakte und Phasen werden aus den bestehenden Snapshots und
 Animationsuhren abgeleitet. Keine zusätzlichen gespeicherten Zustände,
 kein neuer Schadens- oder Flugpfad und keine Save-Migration.
+
+### Eigenständiges Tutorial-System
+
+Die unveränderliche Szenario-Konfiguration liefert Basiswelt, Hafenprofile,
+Startpopulation und Kampagnenpakete an dieselben Controller und Fachservices.
+Die Tutorial-Karte ist keine temporäre Missionswelt der Hauptkarriere.
+Der bestehende NPC-Checkpoint enthält die Basiswelt-ID; die Wiederherstellung
+wählt damit vor dem atomaren Staging dieselben Szenariodaten aus.
+Der bestehende Hauptspiel-Slot `sojourn.career.v1` bleibt unverändert;
+die Tutorial-Karriere nutzt denselben Save-Vertrag unter
+`sojourn.career.v1.tutorial-system`. Keine Übertragung von Fortschritt,
+Waren, Ausrüstung, NPC-Zuständen oder Credits zwischen den Slots.
+Die Depotkonzessionen werden gegen die tatsächlich vorhandenen Depot-IDs
+geprüft, nicht gegen eine zweite Logistikimplementation. Feldaufträge und
+Expeditionen verwenden die aktive Basiswelt auch bei der Save-Validierung.
+Gefängnis und Wurmlochgenerator sind zunächst statische Orte;
+Transitfreigabe und Tutorialhandlung haben noch keine Zustände.
+
+### Ambient tractor-debris replenishment (PR #540)
+
+The original field generators provide a derived, cloned template of only the
+non-resource asteroid debris and non-lootable salvage fragments eligible for
+the existing tractor throw. The templates are rebuilt before asteroid-motion
+restore and at permanent salvage generation; they are weakly associated with
+the authoritative field objects, not a second simulation or save schema.
+Leaving a player field for the star map, or visiting it again, adds missing
+eligible IDs at clear seeded or nearby positions only if combat does not own it. Remounts of the same scene, boarding
+returns, special-event salvage and active NPC/player engagements do not
+replenish. Existing bodies, mining chunks, claims, wreck inventories, combat
+wreck lifetimes and held/thrown mines are not modified. The mining checkpoint
+continues to preserve removal until the next eligible visit; the existing
+permanent-salvage geometry is derived on career load. No version change.

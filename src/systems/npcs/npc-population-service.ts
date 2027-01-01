@@ -76,15 +76,19 @@ export interface NpcPopulationService {
   advanceDay(day: number): void;
 }
 
+function populationTemplates(initial?: readonly SectorNpcState[]): Map<string, SectorNpcState> {
+  const roster = initial ?? [...createSectorNpcEconomyStates(), ...createCareerCastNpcs()];
+  return new Map(roster.map((npc) => [npc.id, npc]));
+}
+
 export function createNpcPopulationService(
   npcs: readonly SectorNpcState[],
   markets: EconomyMarketService,
   recordLoss: (id: string, units: number) => void = () => {},
-  checkpoint?: NpcPopulationCheckpoint
+  checkpoint?: NpcPopulationCheckpoint,
+  initialTemplates?: readonly SectorNpcState[]
 ): NpcPopulationService {
-  const templates = new Map(
-    [...createSectorNpcEconomyStates(), ...createCareerCastNpcs()].map((npc) => [npc.id, npc])
-  );
+  const templates = populationTemplates(initialTemplates);
   const restored = checkpoint ? stageNpcPopulationCheckpoint(checkpoint) : null;
   let fund = restored?.fundCredits ?? INITIAL_FUND;
   let replacementCount = restored?.replacementCount ?? 0;

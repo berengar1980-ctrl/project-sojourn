@@ -1,3 +1,4 @@
+import { rememberSalvageDebrisTemplate } from '../systems/operations/field-debris-replenishment';
 import { isLogisticsDepotId } from '../core/logistics-depot';
 import { createLogisticsDepotField } from '../systems/salvage/logistics-depot-field';
 import type { SalvageField, SalvageWreck } from '../core/salvage-types';
@@ -105,6 +106,7 @@ export function permanentSalvageField(
   if (!depot && seed === canonicalSeed) {
     for (const wreck of field.wrecks) applyRegionalStockProfile(wreck, location.dangerLevel);
   }
+  rememberSalvageDebrisTemplate(field);
   wreckClaims.restoreField(field);
   registerPermanentSalvageStocks(simulation, field);
   fields.set(location.id, field);

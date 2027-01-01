@@ -69,7 +69,8 @@ assert(
 );
 assert(
   controllerEconomySource.includes('const markets = createEconomyMarketService(') &&
-    controllerEconomySource.includes('sectorPorts, economyResources'),
+    controllerEconomySource.includes('const { world, ports } = scenario') &&
+    controllerEconomySource.includes('ports, economyResources'),
   'game controller must own persistent market state instead of rebuilding prices per view'
 );
 

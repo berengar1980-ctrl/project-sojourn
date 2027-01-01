@@ -1,3 +1,4 @@
+import type { WorldMap } from '../../core/world-types';
 import { expeditionOffer, recordExpedition, type SalvageEvidence } from './expedition-orders';
 import { fieldOffers, recordFieldWork, type FieldEvidence } from './field-assignments';
 import { careerTabUnlocked } from '../../core/career-access';
@@ -24,6 +25,7 @@ import {
 import { generateFreightOffers, supplyOffers } from './freight-contract-offers';
 
 interface FreightOptions {
+  readonly world?: WorldMap;
   readonly markets: EconomyMarketService;
   readonly trade: PlayerTradeService;
   readonly reputation: FactionReputationService;
@@ -111,7 +113,7 @@ export class FreightContractService {
     saved?: FreightCheckpoint
   ) {
     this.state = saved
-      ? stageFreightCheckpoint(saved, options.trade.player)
+      ? stageFreightCheckpoint(saved, options.trade.player, options.world)
       : {
           version: 1,
           day: -1,
@@ -180,13 +182,20 @@ export class FreightContractService {
     const port = [...this.options.civilianPorts][0];
     if (port && role === 'mining' && available)
       offers.unshift(
-        ...fieldOffers(this.state.day, port).filter(
+        ...fieldOffers(this.state.day, port, this.options.world).filter(
           (o) =>
             this.isOpen(o.id) && careerTabUnlocked({ shipRole: role, careerLevel }, o.work!.kind)
         )
       );
     if (port && available) {
-      const expedition = expeditionOffer(role, careerLevel, this.state.day, port, offers);
+      const expedition = expeditionOffer(
+        role,
+        careerLevel,
+        this.state.day,
+        port,
+        offers,
+        this.options.world
+      );
       if (expedition && this.isOpen(expedition.id)) offers.unshift(expedition);
     }
     return {

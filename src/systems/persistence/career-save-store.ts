@@ -55,11 +55,18 @@ function decodeRecord(raw: string): CareerReadResult {
   }
 }
 
-export function createCareerSaveStore(storage: CareerStorage) {
+export function createCareerSaveStore(storage: CareerStorage, worldId = 'narrows-sector') {
+  const key =
+    worldId === 'narrows-sector'
+      ? CAREER_SAVE_STORAGE_KEY
+      : CAREER_SAVE_STORAGE_KEY + '.' + worldId;
   return {
     /** Only one complete, validated JSON string is committed. No partial writes. */
     save(snapshot: CareerSnapshot): void {
       const detached = validateCareerSnapshot(snapshot);
+      const savedWorldId = (detached.sections.npcs as { worldId?: string } | null)?.worldId;
+      if (savedWorldId && savedWorldId !== worldId)
+        throw new Error('Spielstand gehört zu einem anderen System.');
       const payload = JSON.stringify(detached);
       const envelope: SaveEnvelope = {
         format: 'sojourn-career',
@@ -71,12 +78,19 @@ export function createCareerSaveStore(storage: CareerStorage) {
       if (serialized.length > MAX_CAREER_SAVE_BYTES) {
         throw new Error('Spielstand überschreitet die Speichergrenze.');
       }
-      storage.setItem(CAREER_SAVE_STORAGE_KEY, serialized);
+      storage.setItem(key, serialized);
     },
     /** Read and validate without mutating any live subsystem. */
     read(): CareerReadResult {
-      const raw = storage.getItem(CAREER_SAVE_STORAGE_KEY);
-      return raw === null ? { ok: false, reason: 'missing' } : decodeRecord(raw);
+      const raw = storage.getItem(key);
+      if (raw === null) return { ok: false, reason: 'missing' };
+      const result = decodeRecord(raw);
+      if (result.ok) {
+        const savedWorldId = (result.snapshot.sections.npcs as { worldId?: string } | null)
+          ?.worldId;
+        if (savedWorldId && savedWorldId !== worldId) return { ok: false, reason: 'invalid' };
+      }
+      return result;
     },
   };
 }

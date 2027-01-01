@@ -92,10 +92,7 @@ export function createCampaignActionGateway(services: CampaignActionServices): C
         case 'world.system.return':
           return applyWorldAction(action, campaignId, services.world);
         case 'crew.hire':
-          return (
-            crew.availableDefinitions().some((entry) => entry.id === action.crewId) &&
-            crew.hire(action.crewId, getShip()) !== null
-          );
+          return crew.hire(action.crewId, getShip()) !== null;
         case 'crew.dismiss':
           return action.crewId !== 'player' && crew.dismiss(action.crewId) !== null;
         case 'crew.assign':

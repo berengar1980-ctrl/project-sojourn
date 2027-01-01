@@ -1,3 +1,4 @@
+import type { CampaignScenario } from '../data/campaigns/campaign-scenarios';
 import type { WorldPoint } from '../core/world-types';
 import type { SalvageField } from '../core/salvage-types';
 import type { LocalSpaceInstance } from '../core/local-space-types';
@@ -18,6 +19,7 @@ export interface GameControllerOptions {
     readonly spawns?: ReadonlyMap<string, WorldPoint>;
     prepare(context: ControllerRuntimeContext): void;
   };
+  readonly scenario?: CampaignScenario;
   readonly root: HTMLElement;
   readonly ship: ShipDefinition;
   readonly playerProfile: PlayerProfile;
@@ -42,6 +44,13 @@ export interface GameController {
 
 export function validateControllerRestore(options: GameControllerOptions): void {
   const saved = options.restoredSession;
+  if (
+    saved &&
+    options.scenario &&
+    saved.navigationWorld.world.baseWorld().id !== options.scenario.world.id
+  ) {
+    throw new Error('Career scenario mismatch');
+  }
   if (saved && saved.navigationWorld.navigation !== options.navigation) {
     throw new Error('Career navigation must use the staged navigation authority');
   }

@@ -6,7 +6,6 @@ import { actFreight, freightFor, observeFreight } from './game-controller-freigh
 import { operationalRoleAllowed } from '../systems/operations/ship-operation-permissions';
 import type { SectorNpcState } from '../core/npc-types';
 import type { ControllerEconomy } from './game-controller-economy';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import { economyResources } from '../data/economy/economy-resources';
 import { miningResources } from '../data/resources/mining-resources';
 import {
@@ -18,7 +17,7 @@ import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 
 function permissions(c: ControllerRuntimeContext) {
   const nav = c.navigation.getSnapshot();
-  const location = narrowsSector.locations.find((l) => l.id === nav.currentLocationId);
+  const location = c.economy.scenario.world.locations.find((l) => l.id === nav.currentLocationId);
   const idle = !nav.isTravelling && !nav.isPursuing && !c.engagements.activePlayerCombat();
   return {
     location,
@@ -90,7 +89,9 @@ function operationsModel(c: ControllerRuntimeContext): OperationsModel {
       .filter((m) => m.needs.size > 0)
       .map((m) => ({
         id: m.locationId,
-        name: narrowsSector.locations.find((l) => l.id === m.locationId)?.name ?? m.locationId,
+        name:
+          c.economy.scenario.world.locations.find((l) => l.id === m.locationId)?.name ??
+          m.locationId,
         resources: [...m.needs].map((id) => ({
           id,
           name: economyResources.find((r) => r.id === id)?.name ?? id,
@@ -103,7 +104,7 @@ function operationsModel(c: ControllerRuntimeContext): OperationsModel {
     claims: e.asteroidClaims.snapshot().claims,
     names: Object.fromEntries(
       [
-        ...narrowsSector.locations,
+        ...c.economy.scenario.world.locations,
         ...economyResources,
         ...miningResources,
         ...e.sectorNpcs.npcs,

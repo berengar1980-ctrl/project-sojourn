@@ -106,6 +106,28 @@ const PROFILES: Readonly<Record<StationType, StationProfile>> = {
     moduleMax: 12,
     irregularity: 0.28,
   },
+  prison: {
+    armMin: 3,
+    armMax: 3,
+    coreScale: 0.42,
+    ringScale: 0.48,
+    moduleKinds: ['armor', 'armor', 'habitat', 'sensor', 'dock'],
+    requiredModules: ['armor', 'armor', 'habitat', 'dock'],
+    moduleMin: 6,
+    moduleMax: 8,
+    irregularity: 0.04,
+  },
+  'wormhole-generator': {
+    armMin: 6,
+    armMax: 6,
+    coreScale: 0.12,
+    ringScale: 0.78,
+    moduleKinds: ['utility', 'radiator', 'sensor'],
+    requiredModules: ['utility', 'radiator', 'sensor'],
+    moduleMin: 6,
+    moduleMax: 8,
+    irregularity: 0.02,
+  },
   utility: {
     armMin: 3,
     armMax: 4,
@@ -165,7 +187,7 @@ export function createStationLayout(id: string, type: StationType): StationLayou
   const moduleCount = randomInt(random, profile.moduleMin, profile.moduleMax);
   for (let index = 0; index < moduleCount; index += 1) {
     const arm = arms[index % arms.length]!;
-    const radial = 0.38 + random() * 0.45;
+    const radial = type === 'wormhole-generator' ? profile.ringScale : 0.38 + random() * 0.45;
     const lateral = (random() - 0.5) * profile.irregularity * 0.65;
     const tangentX = -Math.sin(arm.angle);
     const tangentY = Math.cos(arm.angle);

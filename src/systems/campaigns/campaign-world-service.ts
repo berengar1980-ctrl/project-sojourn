@@ -17,6 +17,7 @@ export type { CampaignWorldSnapshot } from './career-campaign-world-checkpoint';
 /** Runtime-owned, transient campaign worlds. No savegame or persistent storage. */
 export interface CampaignWorldService {
   world(): WorldMap;
+  baseWorld(): WorldMap;
   inForeignSystem(): boolean;
   addLocation(campaignId: string, location: WorldLocation): boolean;
   addSystem(campaignId: string, system: CampaignSystem): boolean;
@@ -251,6 +252,7 @@ export function createCampaignWorldService(
   }
 
   return {
+    baseWorld: () => baseWorld,
     world() {
       return foreign()?.map ?? baseView;
     },

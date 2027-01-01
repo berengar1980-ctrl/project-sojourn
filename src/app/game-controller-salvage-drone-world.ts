@@ -7,7 +7,6 @@ import { warmFieldLocation } from './game-controller-field-simulation-lod';
 import { isLogisticsDepotId } from '../core/logistics-depot';
 import type { SalvageField } from '../core/salvage-types';
 import { measurePerformance } from '../core/performance-diagnostics';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import { permanentSalvageField } from './game-controller-salvage-stocks';
 import type { AsteroidSecurityDrone } from '../systems/operations/asteroid-security-drone';
 import { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
@@ -72,7 +71,9 @@ export function careerSalvageDrone(
   const id = 'security-drone:' + field.sourceLocationId;
   const npc = context.economy.sectorNpcs.npcs.find((entry) => entry.id === id);
   if (!npc?.combatMovement) drone.syncAvailability(npc);
-  const location = narrowsSector.locations.find((entry) => entry.id === field.sourceLocationId);
+  const location = context.economy.scenario.world.locations.find(
+    (entry) => entry.id === field.sourceLocationId
+  );
   if (location && (location.activities.salvage || isLogisticsDepotId(location.id))) {
     const salvagers = createNpcSalvageRuntime(
       {
@@ -107,13 +108,15 @@ function restoreKnownPatrols(context: ControllerRuntimeContext): void {
   restoredWorlds.add(context);
   for (const saved of context.economy.wreckClaims.droneLocations()) {
     if (worlds(context).has(saved.locationId)) continue;
-    const location = narrowsSector.locations.find((entry) => entry.id === saved.locationId);
+    const location = context.economy.scenario.world.locations.find(
+      (entry) => entry.id === saved.locationId
+    );
     if (!location || (!location.activities.salvage && !isLogisticsDepotId(location.id))) continue;
     const field = permanentSalvageField(context, location, saved.seed);
     careerSalvageDrone(context, field);
   }
   // Permanent salvage security exists before the player visits a field.
-  for (const location of narrowsSector.locations) {
+  for (const location of context.economy.scenario.world.locations) {
     if (!location.activities.salvage && !isLogisticsDepotId(location.id)) continue;
     if (worlds(context).has(location.id)) continue;
     careerSalvageDrone(context, permanentSalvageField(context, location));
@@ -151,7 +154,9 @@ export function advanceCareerSalvageDrones(
       const phase = ++index / fields.size;
       if (locationId === activeLocation || phase <= from || phase > to) continue;
       // One-off event maps retain their existing on-entry lifecycle.
-      const location = narrowsSector.locations.find((entry) => entry.id === locationId);
+      const location = context.economy.scenario.world.locations.find(
+        (entry) => entry.id === locationId
+      );
       if (!location || (!location.activities.salvage && !isLogisticsDepotId(location.id))) continue;
       const lod = fieldSimulationLod(locationId, activeLocation ?? null, warmLocation);
       measurePerformance('sim.salvage-world.field', () =>
@@ -290,6 +295,7 @@ function advanceSalvageField(
   for (let i = 0; i < elapsed * 5; i += 1) {
     measurePerformance('sim.salvage-world.traffic', () =>
       advanceSalvagePirateResponse({
+        location: context.economy.scenario.world.locations.find((entry) => entry.id === locationId),
         field: world.field,
         drone: world.drone,
         pirates: traffic,

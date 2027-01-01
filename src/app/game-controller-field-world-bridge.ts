@@ -17,7 +17,6 @@ import type { SectorNpcState } from '../core/npc-types';
 import { groupDuelsBySeed, shouldTickFieldDrone } from './field-combat-tick-index';
 import { localFieldDuels } from '../systems/combat/dynamic-fleet-combat';
 import { syncMiningCombatField } from '../systems/combat/field-combat-arena';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import { createNpcLocalMiningService } from '../systems/npcs/npc-local-mining-service';
 import {
   AsteroidFieldWorld,
@@ -130,7 +129,7 @@ function releaseExpiredEventStocks(context: ControllerRuntimeContext): void {
 function balanceDailySalvage(context: ControllerRuntimeContext, day: number): void {
   const { simulation, wreckClaims } = context.economy;
   const mounted = context.state.salvageScene?.getField();
-  for (const location of narrowsSector.locations) {
+  for (const location of context.economy.scenario.world.locations) {
     if (!location.activities.salvage) continue;
     if (mounted?.sourceLocationId === location.id) {
       balancePermanentSalvageStocks(simulation, mounted, () => false);
@@ -153,7 +152,9 @@ function installPermanentSalvageEconomy(context: ControllerRuntimeContext): void
   npcSalvageEvents.setPhysicalEventRecovery?.((npc, event) =>
     recoverNpcEventField(context, npc, event)
   );
-  const locations = narrowsSector.locations.filter((location) => location.activities.salvage);
+  const locations = context.economy.scenario.world.locations.filter(
+    (location) => location.activities.salvage
+  );
   for (const location of locations) {
     wreckClaims.rememberField(permanentSalvageField(context, location));
   }
@@ -201,7 +202,7 @@ export function bindCareerFieldWorld(
   );
   lastAsteroidBalanceDay.set(context, context.economy.simulation.currentDay);
   fieldWorlds.set(context, fields);
-  for (const location of narrowsSector.locations) {
+  for (const location of context.economy.scenario.world.locations) {
     const field = fields.field(location.id);
     if (!field) continue;
     bindMiningTraffic(context, field);
@@ -221,8 +222,10 @@ export function fieldWorldFor(
   const { economy, state } = context;
   const fields = new AsteroidFieldWorld(
     exerciseLocationId
-      ? narrowsSector.locations.filter((location) => location.id === exerciseLocationId)
-      : narrowsSector.locations,
+      ? context.economy.scenario.world.locations.filter(
+          (location) => location.id === exerciseLocationId
+        )
+      : context.economy.scenario.world.locations,
     economy.asteroidClaims,
     (location, instance) =>
       createNpcLocalMiningService({
@@ -275,7 +278,7 @@ export function fieldWorldFor(
   registerInitialAsteroidStocks(context, fields);
   lastAsteroidBalanceDay.set(context, context.economy.simulation.currentDay);
   fieldWorlds.set(context, fields);
-  for (const location of narrowsSector.locations) {
+  for (const location of context.economy.scenario.world.locations) {
     const field = fields.field(location.id);
     if (!field) continue;
     bindMiningTraffic(context, field);
@@ -472,7 +475,7 @@ function activeFieldContact(context: ControllerRuntimeContext | null, npc: Secto
   // Both the primary drone and its escort belong to the local field runtime.
   if (
     npc.id.startsWith('security-drone:') &&
-    narrowsSector.locations.some(
+    context.economy.scenario.world.locations.some(
       (location) =>
         location.id === npc.locationId && (location.activities.mine || location.activities.salvage)
     )

@@ -70,7 +70,8 @@ function rotate(
   day: number,
   pools: Readonly<Record<string, EconomyResourcePool>>,
   managed?: (npc: NpcEconomyState) => boolean,
-  player?: PlayerEconomyState
+  player?: PlayerEconomyState,
+  depotIds: readonly string[] = LOGISTICS_DEPOT_IDS
 ): void {
   const active = npcs.filter(activeFreighter);
   for (let i = state.leases.length - 1; i >= 0; i--) {
@@ -97,7 +98,7 @@ function rotate(
       state.leases.splice(i, 1);
     }
   }
-  grantLeases(state, active, day, pools, managed, player);
+  grantLeases(state, active, day, pools, managed, player, depotIds);
 }
 
 function preferReadyApplicants(
@@ -151,14 +152,19 @@ function grantLeases(
   day: number,
   pools: Readonly<Record<string, EconomyResourcePool>>,
   managed?: (npc: NpcEconomyState) => boolean,
-  player?: PlayerEconomyState
+  player?: PlayerEconomyState,
+  depotIds: readonly string[] = LOGISTICS_DEPOT_IDS
 ): void {
-  const targets = depotSlotTargets(pools, active, state.extraSlots ?? {});
+  const targets = depotSlotTargets(pools, active, state.extraSlots ?? {}, depotIds);
   Object.assign(state, { extraSlots: targets.extra });
-  const cap = Math.max(0, Math.min(8, active.length - ORDINARY_FREIGHTERS));
+  const reserve =
+    depotIds.length === LOGISTICS_DEPOT_IDS.length
+      ? ORDINARY_FREIGHTERS
+      : Math.min(ORDINARY_FREIGHTERS, Math.max(1, active.length - 1));
+  const cap = Math.max(0, Math.min(8, active.length - reserve));
   grantPriorityPlayer(state, day, cap, player);
   const order = [
-    ...LOGISTICS_DEPOT_IDS.map((depotId) => ({ depotId, slots: BASE_SLOTS })),
+    ...depotIds.map((depotId) => ({ depotId, slots: BASE_SLOTS })),
     ...targets.order.map((depotId) => ({
       depotId,
       slots: BASE_SLOTS + (targets.extra[depotId] ?? 0),
@@ -274,15 +280,16 @@ export function createNpcDepotLogistics(
   saved?: NpcDepotCheckpoint,
   player?: PlayerEconomyState
 ): NpcDepotLogistics | undefined {
-  if (!pools || !LOGISTICS_DEPOT_IDS.every((id) => positions[id])) {
+  const depotIds = LOGISTICS_DEPOT_IDS.filter((id) => positions[id]);
+  if (!pools || !depotIds.length) {
     if (saved) throw new Error('Depot checkpoint without depot locations');
     return undefined;
   }
-  const state = stageNpcDepotCheckpoint(saved, npcs, resources, Boolean(player));
-  const rotateLeases = (day: number) => rotate(state, npcs, day, pools, managed, player);
+  const state = stageNpcDepotCheckpoint(saved, npcs, resources, Boolean(player), depotIds);
+  const rotateLeases = (day: number) => rotate(state, npcs, day, pools, managed, player, depotIds);
   let onDecision: ((decision: WorkerDepotDecision) => void) | undefined;
   const playerOperations = player
-    ? createPlayerDepotOperations(state, player, pools, resources, rotateLeases)
+    ? createPlayerDepotOperations(state, player, pools, resources, rotateLeases, depotIds)
     : undefined;
   return {
     ...(playerOperations ? { player: playerOperations } : {}),

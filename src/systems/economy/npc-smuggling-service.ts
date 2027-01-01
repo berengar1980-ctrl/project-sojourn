@@ -1,5 +1,6 @@
 import { pirateGroupId, piratePortFaction } from '../../core/pirate-ports';
 import { isSecurityDrone } from '../../core/security-drone';
+import type { PortDefinition } from '../../core/port-types';
 import { sectorPortByLocationId } from '../../data/ports/sector-ports';
 import type { SectorNpcState } from '../../core/npc-types';
 import { isIllegalResource } from '../../data/economy/economy-resources';
@@ -44,6 +45,7 @@ interface Runtime {
   readonly random: () => number;
   readonly stats: NpcSmugglingStats;
   readonly recordLoss: (resourceId: string, amount: number) => void;
+  readonly portById: (id: string) => PortDefinition | null;
   readonly pressure?: RegionalPressure;
   day: number;
   pursue?: CustomsPursuit;
@@ -110,9 +112,9 @@ function inspect(
   settle(result);
 }
 
-function harborStrength(id: string): number {
+function harborStrength(ctx: Runtime, id: string): number {
   if (piratePortFaction(id)) return 0;
-  const port = sectorPortByLocationId(id);
+  const port = ctx.portById(id);
   return port ? customsSecurityStrength(port.security) : 0;
 }
 
@@ -143,7 +145,7 @@ function checkHarborArrival(ctx: Runtime, target: SectorNpcState): void {
   }
   if (previous === at) return;
   target.smugglingLastArrivalId = at;
-  const strength = harborStrength(at);
+  const strength = harborStrength(ctx, at);
   const chance = anomalyChance(ctx, target, 'harbor', strength);
   if (strength > 0 && ctx.random() < chance) inspect(ctx, target, null, strength);
 }
@@ -233,7 +235,8 @@ export function createNpcSmugglingService(
   random: () => number = Math.random,
   initialDay = 0,
   recordLoss: (resourceId: string, amount: number) => void = () => {},
-  pressure?: RegionalPressure
+  pressure?: RegionalPressure,
+  portById = sectorPortByLocationId
 ): NpcSmugglingService {
   const ctx: Runtime = {
     npcs,
@@ -241,6 +244,7 @@ export function createNpcSmugglingService(
     log,
     random,
     recordLoss,
+    portById,
     ...(pressure && { pressure }),
     stats: {
       inspections: 0,

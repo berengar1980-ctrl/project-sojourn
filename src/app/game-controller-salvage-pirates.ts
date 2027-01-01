@@ -15,7 +15,7 @@ import { syncSalvagePhysicsContacts } from '../systems/salvage/salvage-container
 import { localArmedTraffic } from '../systems/npcs/npc-combat-ai';
 import type { SectorNpcState } from '../core/npc-types';
 import type { SalvageField } from '../core/salvage-types';
-import type { WorldPoint } from '../core/world-types';
+import type { WorldPoint, WorldLocation } from '../core/world-types';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-service';
 import type { LocalPirateTraffic } from '../systems/npcs/npc-local-pirate-service';
 import type { NpcLocalSalvageService } from '../systems/npcs/npc-local-salvage-service';
@@ -28,6 +28,7 @@ import {
 
 export interface SalvagePirateResponseOptions {
   readonly field: SalvageField;
+  readonly location?: WorldLocation | undefined;
   readonly allowOutOfRegionPirates?: boolean;
   readonly drone: AsteroidSecurityDrone;
   readonly pirates: LocalPirateTraffic;
@@ -186,9 +187,9 @@ function advancePirateTraffic(
 
 /** Combat owns fighting ship poses; regular traffic owns everyone else. */
 export function advanceSalvagePirateResponse(options: SalvagePirateResponseOptions): void {
-  const location = narrowsSector.locations.find(
-    (entry) => entry.id === options.field.sourceLocationId
-  );
+  const location =
+    options.location ??
+    narrowsSector.locations.find((entry) => entry.id === options.field.sourceLocationId);
   const livePirates = options.sectorNpcs.filter(
     (npc) =>
       localArmedTraffic(npc) &&

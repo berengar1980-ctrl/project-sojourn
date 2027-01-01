@@ -1,8 +1,8 @@
+import { replenishSalvageVisit } from './game-controller-field-debris-reset';
 import { shipRoleSupports } from '../core/ship-types';
 import type { SalvageField, SectorSalvageEvent } from '../core/salvage-types';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
 import type { WorldPoint } from '../core/world-types';
-import { narrowsSector } from '../data/maps/narrows-sector';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import { fieldWorldFor, salvageCombatWreckSyncOptions } from './game-controller-field-world-bridge';
 import { fieldWithCareerCombatWrecks } from './game-controller-combat-salvage-field';
@@ -37,10 +37,10 @@ export function mountControllerSalvageField(
     : [];
   const wreckLocation =
     shipRoleSupports(state.activeShip.role, 'salvage') && combatWrecks.length > 0
-      ? narrowsSector.locations.find((entry) => entry.id === currentLocationId)
+      ? context.economy.scenario.world.locations.find((entry) => entry.id === currentLocationId)
       : undefined;
   const location =
-    salvageLocationById(currentLocationId) ??
+    salvageLocationById(currentLocationId, context.economy.scenario.world) ??
     wreckLocation ??
     sectorEventLocation(context, currentLocationId);
   if (!location) return actions.mountStarMap();
@@ -59,6 +59,7 @@ export function mountControllerSalvageField(
     preservedField,
     sectorEvent
   );
+  replenishSalvageVisit(context, sceneField, reuseSeed, preservedField, sectorEvent);
   state.salvageScene = createSalvageScene({
     root: context.root,
     ship: state.activeShip,

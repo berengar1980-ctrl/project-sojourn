@@ -94,7 +94,7 @@ function scoreSite(
   };
   let revenue = marketRevenue;
   let score = scoreRoute(revenue, marketTrip);
-  if (markets && LOGISTICS_DEPOT_IDS.every((id) => positions[id])) {
+  if (markets && LOGISTICS_DEPOT_IDS.some((id) => positions[id])) {
     const legal = resources.filter(
       (resource) => resource.legality === 'legal' && site.resourceIds.includes(resource.id)
     );
@@ -103,7 +103,7 @@ function scoreSite(
         legal.reduce((sum, resource) => sum + sectorDepotUnitPrice(markets, resource), 0) /
         legal.length;
       const depotRevenue = expectedUnits * averageDepotPrice;
-      for (const id of LOGISTICS_DEPOT_IDS) {
+      for (const id of LOGISTICS_DEPOT_IDS.filter((depotId) => positions[depotId])) {
         const trip = outbound + distance(site.position, positions[id]!);
         const depotScore = scoreRoute(depotRevenue, trip);
         if (depotScore > score) {

@@ -16,7 +16,7 @@ const html = read('index.html');
 
 assert(
   bootstrap.includes(
-    'showMainMenu(root, createCampaignSelection(campaignPackages), createMenuMusic());'
+    'showMainMenu(root, createCampaignSelection(campaignMenuPackages), createMenuMusic());'
   ),
   'game boots with a campaign selection'
 );

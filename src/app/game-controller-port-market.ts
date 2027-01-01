@@ -1,20 +1,22 @@
-import { narrowsSector } from '../data/maps/narrows-sector';
-import { sectorPorts } from '../data/ports/sector-ports';
+import { mainScenario, type CampaignScenario } from '../data/campaigns/campaign-scenarios';
 import { planRouteWithProfile } from '../systems/navigation';
 import type { MarketIntelService } from '../systems/economy/market-intel-service';
 import type { PortSystemMarketInput } from '../features/port/port-view-model';
 
 export function systemMarketRows(
   fromLocationId: string,
-  intel: MarketIntelService
+  intel: MarketIntelService,
+  scenario: CampaignScenario = mainScenario
 ): readonly PortSystemMarketInput[] {
-  return sectorPorts.flatMap((port) => {
-    const destination = narrowsSector.locations.find((location) => location.id === port.locationId);
+  return scenario.ports.flatMap((port) => {
+    const destination = scenario.world.locations.find(
+      (location) => location.id === port.locationId
+    );
     if (!destination) return [];
     const route =
       port.locationId === fromLocationId
         ? null
-        : planRouteWithProfile(narrowsSector, fromLocationId, port.locationId, 'balanced');
+        : planRouteWithProfile(scenario.world, fromLocationId, port.locationId, 'balanced');
     const produced = new Set(port.producedCommodityIds);
     const needed = new Set(port.neededCommodityIds);
 

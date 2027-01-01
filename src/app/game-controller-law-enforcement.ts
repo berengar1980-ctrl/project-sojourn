@@ -1,3 +1,4 @@
+import { mainScenario } from '../data/campaigns/campaign-scenarios';
 import type { ControllerRuntimeContext } from './game-controller-runtime-types';
 import {
   captureCareerCustody,
@@ -6,7 +7,6 @@ import {
 } from '../systems/persistence/career-custody-checkpoint';
 import { advanceEconomyDay } from './game-controller-events';
 import { PENAL_LABOR_CREDITS_PER_DAY } from '../systems/operations/sector-legal-registry';
-import { sectorPortByLocationId } from '../data/ports/sector-ports';
 import { createDetentionPanel, type DetentionPanel } from '../ui/legal/legal-detention-panel';
 import { settleLegalDebt, transferCredit } from './game-controller-legal-ledger';
 export { transferCredit } from './game-controller-legal-ledger';
@@ -68,12 +68,7 @@ export function stageControllerCustody(
 
 // Central Directorate institutions make arrests. Other lawful ports report
 // sightings but do not perform Directorate detention. Pirate docks do neither.
-export const DIRECTORATE_PORTS: ReadonlySet<string> = new Set([
-  'haven',
-  'vigil-station',
-  'karth-industrial',
-  'helix-shipyards',
-]);
+export const DIRECTORATE_PORTS = mainScenario.directoratePorts;
 
 export function registerSectorShips(context: ControllerRuntimeContext): void {
   const register = context.economy.legal;
@@ -129,9 +124,14 @@ export function reportLegalOrbitalArrival(
   context: ControllerRuntimeContext,
   locationId: string | null
 ): void {
-  if (context.world.inForeignSystem() || !locationId || DIRECTORATE_PORTS.has(locationId)) return;
+  if (
+    context.world.inForeignSystem() ||
+    !locationId ||
+    context.economy.scenario.directoratePorts.has(locationId)
+  )
+    return;
   const location = context.world.world().locations.find((entry) => entry.id === locationId);
-  if (location?.stationType === 'pirate' || !sectorPortByLocationId(locationId)) return;
+  if (location?.stationType === 'pirate' || !context.economy.markets.getMarket(locationId)) return;
   const shipId = context.state.activeShip.id;
   if (!context.economy.legal.isRecognizedWanted(shipId, Math.random() < 0.15)) return;
   const report = context.economy.legal.reportSighting(
@@ -151,11 +151,11 @@ export function inspectLegalDockArrival(context: ControllerRuntimeContext): void
   const locationId = context.navigation.getSnapshot().currentLocationId;
   if (!locationId) return;
   const location = context.world.world().locations.find((entry) => entry.id === locationId);
-  if (location?.stationType === 'pirate' || !sectorPortByLocationId(locationId)) return;
+  if (location?.stationType === 'pirate' || !context.economy.markets.getMarket(locationId)) return;
   const { legal } = context.economy;
   const shipId = context.state.activeShip.id;
   legal.registerShip(shipId, 'player');
-  const directorate = DIRECTORATE_PORTS.has(locationId);
+  const directorate = context.economy.scenario.directoratePorts.has(locationId);
   const recognized = legal.isRecognizedWanted(shipId, Math.random() < (directorate ? 0.7 : 0.15));
   if (!recognized) return;
   const report = legal.reportSighting(
@@ -206,7 +206,7 @@ export function reportLegalDeparture(
 ): void {
   if (context.world.inForeignSystem() || !originId) return;
   const location = context.world.world().locations.find((entry) => entry.id === originId);
-  if (location?.stationType === 'pirate' || !sectorPortByLocationId(originId)) return;
+  if (location?.stationType === 'pirate' || !context.economy.markets.getMarket(originId)) return;
   if (!context.economy.legal.isRecognizedWanted(context.state.activeShip.id, Math.random() < 0.15))
     return;
   const report = context.economy.legal.reportSighting(
@@ -249,7 +249,7 @@ export function advanceNpcPenalCustody(context: ControllerRuntimeContext): void 
       continue;
     }
     if (
-      !DIRECTORATE_PORTS.has(npc.locationId) ||
+      !context.economy.scenario.directoratePorts.has(npc.locationId) ||
       economy.sectorNpcs.isTravelling(npc) ||
       !legal.isWanted(shipId)
     )
