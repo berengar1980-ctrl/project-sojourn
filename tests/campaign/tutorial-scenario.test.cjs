@@ -29,6 +29,8 @@ assert(
 );
 assert(world.locations.some((location) => location.stationType === 'wormhole-generator'));
 assert.equal(tutorialScenario.packages.length, 1);
+assert.equal(mainScenario.startWithCompanion, true);
+assert.equal(tutorialScenario.startWithCompanion, undefined);
 assert.equal(world.startLocationId, 'tutorial-prison');
 assert(mainScenario.packages.length > 0);
 assert.equal(scenarioForWorld(world.id), tutorialScenario);
@@ -137,9 +139,18 @@ const { registerSectorShips } = load('src/app/game-controller-law-enforcement.ts
 
 const ship = getShipDefinition(DEFAULT_PLAYER_SHIP_ID);
 const profile = createPlayerProfile({
-  portraitId: 1,
+  portraitId: 3,
   captainName: 'Testpilot',
   shipName: 'Tutorialtest',
+  stationSkills: {
+    piloting: 30,
+    sensors: 30,
+    weapons: 65,
+    engineering: 30,
+    salvage: 30,
+    mining: 30,
+    logistics: 30,
+  },
 });
 const state = createInitialControllerState(
   { ship, playerProfile: profile, navigation: nav },
@@ -196,6 +207,14 @@ for (let index = 0; index < 7; index++) {
   assert.equal(view.id, 'release-' + index);
   assert(view.blocking);
   assert(view.lines.length > 0);
+  assert(
+    view.lines.some(
+      (line) =>
+        line.speaker === profile.captainName &&
+        line.portraitAssetUrl === '/portraits/portrait-3.webp'
+    )
+  );
+  if (index === 2) assert(view.lines.some((line) => line.text === 'Flotte. Waffensysteme.'));
   campaignServices.campaignEvents.emit({
     type: 'dialogue.choice',
     campaignId: 'prison-release',
@@ -211,8 +230,13 @@ assert.equal(crew.dismiss('kessler'), null);
 assert.equal(crew.shareRate(), 0);
 assert(!crew.availableDefinitions().some((definition) => definition.id === 'kessler'));
 assert.equal(crew.hire('kessler', ship), null);
+const initialRoster = createCrewRosterService(profile);
+assert(initialRoster.hire('kessler', ship));
+assert.equal(initialRoster.list()[1].id, 'kessler');
+assert.equal(initialRoster.shareRate(), 0);
 const restoredCrew = createCrewRosterService(profile, crew.exportState());
-assert.equal(restoredCrew.member('kessler').name, 'Kessler');
+assert.deepEqual(restoredCrew.member('kessler'), crew.member('kessler'));
+assert.equal(restoredCrew.list()[1].id, 'kessler');
 assert.equal(restoredCrew.dismiss('kessler'), null);
 assert.equal(resumed.session.campaigns.campaigns.journal(prison)[0].dialogue.id, 'release-0');
 resumed.session.campaigns.campaigns.destroy();
