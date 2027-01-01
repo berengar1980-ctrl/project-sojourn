@@ -29,6 +29,7 @@ const { createStarMapEngagementService } = load(
 
 const starter = registry.getShipDefinition(registry.DEFAULT_PLAYER_SHIP_ID);
 assert.equal(starter.role, 'allrounder');
+assert.equal(starter.name, 'MULE-30');
 assert.equal(starter.nominalLengthMeters, 30);
 const runtime = resolveShipRuntimeSetup(starter);
 assert(runtime.mining.available, 'starter must actually be able to mine');

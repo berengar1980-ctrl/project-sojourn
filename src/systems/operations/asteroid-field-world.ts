@@ -16,6 +16,7 @@ import type { LocalPirateCheckpoint } from '../npcs/npc-local-pirate-checkpoint'
 import type { SecurityDroneCheckpoint } from './asteroid-security-drone-checkpoint';
 import type { WorldLocation, WorldPoint } from '../../core/world-types';
 import { generateMiningSpace } from '../local-space/local-space-generator';
+import { rememberMiningDebrisTemplate, replenishMiningDebris } from './field-debris-replenishment';
 import type { NpcLocalMiningService } from '../npcs/npc-mining-targets';
 import { LocalPirateTraffic } from '../npcs/npc-local-pirate-service';
 import { hashId } from '../npcs/npc-mining-targets';
@@ -148,7 +149,7 @@ function restoreAsteroidMotion(
     rock.physics.angularVelocity = entry.angularVelocity;
     byId.delete(entry.id);
   }
-  // Bodies removed by combat/tractor capture must not regenerate on load.
+  // Bodies removed by combat stay absent on load; ambient payloads return at the next safe visit.
   for (let index = instance.asteroids.length - 1; index >= 0; index -= 1) {
     if (byId.has(instance.asteroids[index]!.id)) instance.asteroids.splice(index, 1);
   }
@@ -256,6 +257,7 @@ export class AsteroidFieldWorld {
     for (const location of locations) {
       if (!location.activities.mine) continue;
       const instance = createFieldInstance(location, claims, initial);
+      rememberMiningDebrisTemplate(instance);
       const seed = instance.seed;
       claims.restoreField(location.id, instance.asteroids);
       const saved = checkpoint?.fields[location.id];
@@ -310,6 +312,12 @@ export class AsteroidFieldWorld {
 
   combatWrecks(locationId: string): SalvageWreck[] {
     return this.combatWrecksByLocation.get(locationId) ?? [];
+  }
+
+  /** Called on a fresh, combat-free map visit, never by the continuous physics tick. */
+  replenishAmbientDebris(locationId: string): number {
+    const field = this.fields.get(locationId);
+    return field ? replenishMiningDebris(field.instance, this.combatWrecks(locationId)) : 0;
   }
 
   registerCombatWrecks(locationId: string, wrecks: readonly SalvageWreck[]): void {

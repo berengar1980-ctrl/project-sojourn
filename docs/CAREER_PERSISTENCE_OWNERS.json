@@ -449,6 +449,10 @@
       "mode": "derived",
       "reason": "Generates expedition objectives and validates evidence held in the existing supply checkpoint."
     },
+    "src/systems/operations/field-debris-replenishment.ts": {
+      "mode": "derived",
+      "reason": "Non-lootable debris templates are cloned from the existing seeded field at generation. Fresh safe visits refill missing ambient bodies in the existing field arrays; ore, wreck stocks, live poses and checkpoints retain their original owners."
+    },
     "src/systems/operations/field-assignments.ts": {
       "mode": "derived",
       "reason": "Computes field evidence for orders held in the existing freight checkpoint."

@@ -1,4 +1,5 @@
 import type { ShipDefinition, ShipHardpoints } from '../../core/ship-types';
+import { CAREER_STARTER_SHIP_CLASS } from '../../core/career-cast';
 import { STANDARD_HULL_DEFAULTS } from './ship-role-profiles';
 import hardpoints1 from './patrol-60m-player-01.hardpoints.json';
 import hardpoints2 from './patrol-60m-player-02.hardpoints.json';
@@ -192,7 +193,7 @@ export const playerVariantShips: readonly ShipDefinition[] = [
   },
   {
     id: 'allrounder-30m-light-01',
-    name: '30 m Allrounder',
+    name: CAREER_STARTER_SHIP_CLASS,
     role: 'allrounder',
     nominalLengthMeters: 30,
     ...STANDARD_HULL_DEFAULTS.allrounder,

@@ -5,6 +5,7 @@ import type {
   CampaignEvent,
   CampaignProgress,
 } from '../../core/campaign-types';
+import { CAREER_STARTER_SHIP_CLASS } from '../../core/career-cast';
 import { playerPortraitUrl, PORTRAIT_IDS } from '../../core/player-profile';
 import { kessler, storyCharacters } from '../crew/crew-definitions';
 
@@ -155,6 +156,20 @@ function boardingPages(name: string, speakers: Speakers) {
         'Hinter der Schleuse liegt ein menschenleerer Korridor. Die Beleuchtung ist eingeschaltet. Auf der Brücke laufen die Instrumente, doch sämtliche Plätze sind unbesetzt.'
       ),
       soldier('Keiner an Bord.'),
+      narrate(
+        'Kessler streicht über eine grobe Schweißnaht am Schott. Auf der Brücke fehlen Verkleidungen; blanke Leitungen verschwinden hinter einer mit Kabelbindern befestigten Konsole.'
+      ),
+      soldier(
+        'Eine ' +
+          CAREER_STARTER_SHIP_CLASS +
+          '. Scheiße. Die Dinger wurden doch schon ausgemustert, als ich noch beim Regiment war.'
+      ),
+      narrate(
+        'Die Systemdiagnose läuft an. Neben einer Reihe gelber Warnmeldungen leuchten die Anzeigen für die Arbeitsgeräte grün.'
+      ),
+      player('Abbaulaser und Bergungsgerät sind betriebsbereit. Bewaffnung Fehlanzeige.'),
+      soldier('Zumindest können wir die Teile aufsammeln, die uns unterwegs abfallen.'),
+      player('Solange der Antrieb nicht darunter ist.'),
       narrate(
         'Kessler stellt seine Tasche ab. Auf dem Bildschirm des Bordcomputers blinkt eine ungelesene Nachricht.'
       ),

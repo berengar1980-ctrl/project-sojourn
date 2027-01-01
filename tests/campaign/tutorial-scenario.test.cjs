@@ -215,6 +215,17 @@ for (let index = 0; index < 7; index++) {
     )
   );
   if (index === 2) assert(view.lines.some((line) => line.text === 'Flotte. Waffensysteme.'));
+  if (index === 6) {
+    assert(view.lines.some((line) => line.speaker === 'Kessler' && line.text.includes('MULE-30')));
+    assert(
+      view.lines.some(
+        (line) =>
+          line.speaker === profile.captainName &&
+          line.text.includes('Abbaulaser') &&
+          line.text.includes('Bergungsgerät')
+      )
+    );
+  }
   campaignServices.campaignEvents.emit({
     type: 'dialogue.choice',
     campaignId: 'prison-release',

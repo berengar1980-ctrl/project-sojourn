@@ -1,3 +1,4 @@
+import { replenishSalvageVisit } from './game-controller-field-debris-reset';
 import { shipRoleSupports } from '../core/ship-types';
 import type { SalvageField, SectorSalvageEvent } from '../core/salvage-types';
 import type { StrategicCombatSnapshot } from '../systems/combat/strategic-combat-types';
@@ -58,6 +59,7 @@ export function mountControllerSalvageField(
     preservedField,
     sectorEvent
   );
+  replenishSalvageVisit(context, sceneField, reuseSeed, preservedField, sectorEvent);
   state.salvageScene = createSalvageScene({
     root: context.root,
     ship: state.activeShip,

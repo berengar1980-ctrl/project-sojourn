@@ -1,3 +1,4 @@
+import { replenishMiningVisit } from './game-controller-field-debris-reset';
 import { shipRoleSupports } from '../core/ship-types';
 import { freightFor } from './game-controller-freight';
 import type { WorldLocation } from '../core/world-types';
@@ -86,6 +87,7 @@ export function prepareControllerMining(
       localSeed((state.visitCounter += 1))
     );
   }
+  if (!reuseSeed && !preserveField) replenishMiningVisit(context, location.id);
   ensureMiningCombatWorld(context, location, preserveField);
   if (state.selectedClaimTarget?.locationId === location.id)
     state.localSpace?.selectAsteroid(state.selectedClaimTarget.asteroidId);

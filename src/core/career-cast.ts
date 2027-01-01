@@ -3,6 +3,7 @@ import type { NpcJob } from './npc-types';
 import { PORTRAIT_DEFAULTS, type PortraitId } from './player-profile';
 
 export const CAREER_STARTER_SHIP_ID = 'allrounder-30m-light-01';
+export const CAREER_STARTER_SHIP_CLASS = 'MULE-30';
 
 export interface CareerCastMember {
   readonly id: string;

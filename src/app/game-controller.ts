@@ -1,3 +1,4 @@
+import { replenishDepartedField } from './game-controller-field-debris-reset';
 import { shipRoleSupports } from '../core/ship-types';
 import { mountControllerSalvageField } from './game-controller-mount-salvage-field';
 import { mountEmergencySalvage } from './game-controller-emergency-salvage';
@@ -104,6 +105,7 @@ function mountControllerSwitcher(context: ControllerRuntimeContext): void {
 function mountControllerStarMap(context: ControllerRuntimeContext): void {
   const { state } = context;
   rememberMiningField(context);
+  replenishDepartedField(context);
   destroyPatrolLocal(context);
   destroyScenePanels(state.panels);
   destroyControllerSalvage(context);
