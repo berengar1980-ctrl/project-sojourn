@@ -153,11 +153,11 @@ function boardingPages(name: string, speakers: Speakers) {
     ],
     [
       narrate(
-        'Hinter der Schleuse liegt ein menschenleerer Korridor. Die Beleuchtung ist eingeschaltet. Auf der Brücke laufen die Instrumente, doch sämtliche Plätze sind unbesetzt.'
+        'Die Schleuse mündet unmittelbar in die enge Kanzel. Zwei Sitze, die Konsolen und kaum Platz für die Taschen. Die Instrumente sind eingeschaltet.'
       ),
       soldier('Keiner an Bord.'),
       narrate(
-        'Kessler streicht über eine grobe Schweißnaht am Schott. Auf der Brücke fehlen Verkleidungen; blanke Leitungen verschwinden hinter einer mit Kabelbindern befestigten Konsole.'
+        'Kessler streicht über eine grobe Schweißnaht am Schott. Unter den Konsolen fehlen Verkleidungen; blanke Leitungen sind mit Kabelbindern zusammengefasst.'
       ),
       soldier(
         'Eine ' +
@@ -173,8 +173,8 @@ function boardingPages(name: string, speakers: Speakers) {
       narrate(
         'Kessler stellt seine Tasche ab. Auf dem Bildschirm des Bordcomputers blinkt eine ungelesene Nachricht.'
       ),
-      soldier('Wenigstens etwas. Ich bleibe erst mal bei dir.'),
-      player('Bis wir wissen, wem wir diese Scheiße verdanken.'),
+      soldier('Von unserem Wohltäter, nehme ich an.'),
+      player('Jetzt kommt die Rechnung.'),
       narrate('Der Bordcomputer wartet auf den Abruf der Nachricht.'),
     ],
   ];
