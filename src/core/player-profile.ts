@@ -116,6 +116,7 @@ export function snapshotPlayerProfile(profile: PlayerProfile): PlayerProfile {
 
 /** Highest trained ship discipline; tied values follow the displayed skill order. */
 export function playerSpecialty(profile: PlayerProfile): string {
+  if (!profile.stationSkills) return 'Schiffsdienst';
   const labels: Record<ShipStationSkill, string> = {
     piloting: 'Schiffsführung',
     sensors: 'Sensorik',
